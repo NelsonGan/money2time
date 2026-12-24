@@ -82,14 +82,12 @@
     "ariaLabel": "App-skjermbilder",
     "alts": {
       "home": "Money2Time-skjermbilde som viser den månedlige transaksjonslisten med inntekts- og utgiftssummer og arbeidstimene bak hvert kjøp",
-      "privacy": "Money2Time-skjermbilde om personvern: vurdert til 4,8 av over 70 000 brukere, data lagret på telefonen din med valgfri synkronisering, ingen annonser, fungerer uten nett og uten konto, inspirert av Your Money or Your Life",
       "assets": "Skjermbilde fra Money2Time som viser nettoformue og kontosaldoer",
       "addExpense": "Skjermbilde fra Money2Time som viser rask registrering av utgift med skjermtastatur og taleinndata",
       "splitBill": "Skjermbilde fra Money2Time som viser en regning delt likt mellom flere personer med hver persons andel",
       "insights": "Skjermbilde fra Money2Time som viser et sektordiagram med utgiftsfordeling per kategori",
       "budgeting": "Skjermbilde fra Money2Time som viser månedlige kategoribudsjetter med fremdriftslinjer og hvor mye som er igjen i hvert",
-      "recurrings": "Skjermbilde fra Money2Time som viser faste forpliktelser og intervall",
-      "hourlyRates": "Skjermbilde fra Money2Time som viser historikk for timeverdi per måned"
+      "recurrings": "Skjermbilde fra Money2Time som viser faste forpliktelser og intervall"
     }
   },
   "home": {
@@ -103,12 +101,11 @@
     },
     "hero": {
       "title": "Hver pris har to tall.",
-      "subtitle": "Money2Time følger utgiftene dine som enhver annen app, og viser deretter det samme beløpet i timer av livet ditt.",
-      "badges": {
-        "onDevice": "Blir på telefonen din",
-        "noBank": "Ingen bankinnlogging",
-        "quick": "Registreres på sekunder"
-      }
+      "subtitle": "Money2Time følger utgiftene dine som enhver annen app, og viser deretter det samme beløpet i timer av livet ditt."
+    },
+    "cost": {
+      "pay": "Nettolønna di i måneden",
+      "rate": "{amount} i timen"
     },
     "units": {
       "min": "{value} min",
@@ -131,107 +128,52 @@
       "iceCream": "Is"
     },
     "logging": {
-      "eyebrow": "Registrering",
       "title": "Aldri skriv inn en post igjen.",
-      "body": "De fleste utgiftsapper dør fordi registrering er arbeid. Her er tre veier inn.",
-      "videoPlaceholder": "Skjermopptak kommer snart",
       "receiptScan": {
         "tab": "Skann en kvittering",
         "title": "Sikt på kvitteringen.",
-        "body": "Kameraet åpnes inne i registreringsarket, ikke på en egen skjerm. Sum, butikk og dato kommer ferdig utfylt, og bildet blir liggende ved.",
-        "points": {
-          "one": "Leser sum, dato og butikk",
-          "two": "Tar vare på bildet til senere"
-        }
+        "body": "Kameraet åpnes inne i registreringsarket, ikke på en egen skjerm. Sum, butikk og dato kommer ferdig utfylt, og bildet blir liggende ved."
       },
       "backTap": {
         "tab": "Trykk på baksiden",
         "title": "Trykk to ganger på baksiden.",
-        "body": "En snarvei via Trykk på baksiden i iOS åpner tastaturet med siste konto og kategori klar. Ferdig før du forlater kassen.",
-        "points": {
-          "one": "Fra lomma til registrert på sekunder",
-          "two": "Ingen opplåsing, ingen leting etter appen"
-        }
+        "body": "En snarvei via Trykk på baksiden i iOS åpner tastaturet med siste konto og kategori klar. Ferdig før du forlater kassen."
       },
       "applePay": {
         "tab": "Apple Pay",
         "title": "Eller bare betal som vanlig.",
-        "body": "En automasjon oppdager et Apple Pay-kjøp og gjør posten klar. Ett varsel, et blikk på kategorien, sveip vekk.",
-        "points": {
-          "one": "Fanger opp det du aldri ville ført inn for hånd",
-          "two": "Ingenting lagres før du sier fra"
-        }
-      }
-    },
-    "review": {
-      "eyebrow": "Oversikt",
-      "title": "Se hvor det ble av.",
-      "body": "Velg en uke, en måned eller et år. Ett beløp, timene bak det og kategoriene dine i rekkefølge. Trykk på en for å se hva som ligger i den.",
-      "points": {
-        "one": "Sammenlignet med ditt eget snitt, ikke en fremmeds budsjett",
-        "two": "Utelat en kategori eller en konto, så regner tallene seg om",
-        "three": "Observasjoner, ikke pekefingre"
-      },
-      "chip": "{hours} timer",
-      "mock": {
-        "title": "Gå gjennom forbruk",
-        "week": "Uke",
-        "month": "Måned",
-        "year": "År",
-        "spent": "Brukt denne uken",
-        "calmer": "Roligere enn vanlig.",
-        "categories": {
-          "groceries": "Dagligvarer",
-          "eatingOut": "Spise ute",
-          "transport": "Transport"
-        }
+        "body": "En automasjon oppdager et Apple Pay-kjøp og gjør posten klar. Ett varsel, et blikk på kategorien, sveip vekk."
       }
     },
     "features": {
-      "eyebrow": "Funksjoner",
-      "title": "Alt det andre du venter deg, uten støy.",
+      "title": "Alt det andre du venter deg.",
       "sentiment": {
         "title": "Hvordan det føltes",
-        "body": "Merk et kjøp som fornøyd, nøytralt eller angret. Mønsteret sier mer enn summen.",
-        "legend": "Var det verdt"
+        "body": "Merk et kjøp som fornøyd, nøytralt eller angret. Mønsteret sier mer enn summen."
       },
       "commitments": {
         "title": "Faste utgifter",
-        "body": "Husleie, forsikring, treningssenteret du stadig skal si opp. Se måneden før den skjer.",
-        "lockedIn": "/mnd bundet opp"
+        "body": "Husleie, forsikring, treningssenteret du stadig skal si opp. Se måneden før den skjer."
       },
       "reimbursements": {
         "title": "Penger på vei tilbake",
-        "body": "Merk en utgift som refunderbar, så venter den i sin egen liste til den kommer inn.",
-        "employer": "Arbeidsgiver",
-        "insurer": "Helseforsikring"
+        "body": "Merk en utgift som refunderbar, så venter den i sin egen liste til den kommer inn."
       },
       "insights": {
         "title": "Ni innsikter",
-        "body": "Fordelinger, trender, sparerate, følelse, formue. Alt fra én meny.",
-        "savingsRate": "Sparerate",
-        "incomeTrend": "Inntektstrend",
-        "assets": "Formue"
+        "body": "Fordelinger, trender, sparerate, følelse, formue. Alt fra én meny."
       },
       "split": {
         "title": "Dele regningen",
-        "body": "Skann kvitteringen og fordel varene rundt bordet. Bare din del teller.",
-        "yourShare": "Din del"
+        "body": "Skann kvitteringen og fordel varene rundt bordet. Bare din del teller."
       },
       "modes": {
         "title": "Enkelt eller fullt",
-        "body": "Start med én lommebok og et tastatur. Legg til kontoer, overføringer og valutaer når du trenger dem.",
-        "simple": "Enkelt",
-        "simpleNote": "Én lommebok",
-        "full": "Fullt",
-        "fullNote": "Alt påslått"
+        "body": "Start med én lommebok og et tastatur. Legg til kontoer, overføringer og valutaer når du trenger dem."
       },
       "budgets": {
         "title": "Budsjetter som holder takten",
-        "body": "Sett et månedstak per kategori. Stolpen viser hvor du burde ligge i dag.",
-        "category": "Dagligvarer",
-        "of": "av {total}",
-        "pace": "I rute, {days} dager igjen"
+        "body": "Sett et månedstak per kategori. Stolpen viser hvor du burde ligge i dag."
       },
       "calendar": {
         "title": "En måned du kan lese",
@@ -239,9 +181,7 @@
       },
       "currency": {
         "title": "Enhver valuta",
-        "body": "Registrer i valutaen du betalte i. Summene regnes om, og originalbeløpet blir stående på linjen.",
-        "item": "Billån",
-        "paidIn": "Betalt i {currency}"
+        "body": "Registrer i valutaen du betalte i. Summene regnes om, og originalbeløpet blir stående på linjen."
       },
       "receipts": {
         "title": "Hver kvittering, arkivert",
@@ -249,38 +189,21 @@
       },
       "search": {
         "title": "Finn hva som helst",
-        "body": "Søk på notat eller butikk, og avgrens så på kategori, konto, beløp eller følelse.",
-        "query": "kaffe",
-        "filterCategory": "Mat",
-        "filterAccount": "Kontant",
-        "filterSentiment": "Angret"
+        "body": "Søk på notat eller butikk, og avgrens så på kategori, konto, beløp eller følelse."
       },
       "assets": {
         "title": "Hva du eier",
         "body": "Følg kontoer og eiendeler ved siden av forbruket, så det lange bildet også teller."
       }
     },
-    "testimonials": {
-      "eyebrow": "Vurderinger",
-      "title": "Hva folk sier etter en måned.",
-      "usersChoice": "Brukernes valg"
+    "shelf": {
+      "previous": "Forrige skjerm",
+      "next": "Neste skjerm"
     },
-    "privacy": {
-      "eyebrow": "Personvern",
-      "title": "Forbruket ditt blir på telefonen din.",
-      "body": "Ingen konto å opprette, ingen bank å koble til. Alt bor på enheten din, og du kan eksportere eller slette alt når du vil.",
-      "onDevice": {
-        "title": "Bare på enheten",
-        "body": "Ingen sky, ingen synkronisering, ingen annonser."
-      },
-      "import": {
-        "title": "Ta med historikken din",
-        "body": "Importer en sikkerhetskopi fra Money Manager og fortsett."
-      },
-      "link": "Les personvernerklæringen"
+    "testimonials": {
+      "eyebrow": "Vurderinger"
     },
     "why": {
-      "eyebrow": "Fra utvikleren",
       "title": "Hvorfor jeg bygde dette",
       "bookAlt": "Your Money or Your Life av Vicki Robin",
       "quote": "Du bytter livsenergien din mot penger",
@@ -292,7 +215,12 @@
     },
     "closing": {
       "title": "Se hva pengene dine egentlig koster.",
-      "body": "Gratis og uten konto. Legg inn timeverdien din på ett minutt, så får hvert tall en ekstra betydning."
+      "body": "Gratis og uten konto.",
+      "facts": {
+        "onDevice": "Blir på telefonen din",
+        "noBank": "Ingen bankinnlogging",
+        "quick": "Registreres på sekunder"
+      }
     },
     "community": {
       "body": "Få kontakt med andre brukere, del tilbakemeldinger, og få tips på Discord-serveren vår.",
@@ -341,7 +269,7 @@
   },
   "notFound": {
     "title": "Siden ble ikke funnet",
-    "body": "Denne siden finnes ikke. Kanskje den uansett koster for mye av tiden din.",
+    "body": "Denne siden finnes ikke.",
     "home": "Gå hjem"
   },
   "privacy": {
@@ -956,13 +884,10 @@
     }
   },
   "costInHours": {
-    "eyebrow": "Lønn i timer",
     "title": "Hva en arbeidstime kjøper, land for land",
     "intro": "Hver pris har et tall til: tiden du jobbet for den. Denne siden setter hvert lands publiserte lønn opp mot ett produkt som er likt overalt, slik at man kan sammenligne hva en time kjøper uten først å bli enige om handlekurven.",
     "compare": {
-      "base": "Utgangspunkt",
       "with": "Sammenlign med",
-      "measure": "Hva det måler",
       "caption": "Publisert lønn og arbeidet bak én Big Mac, i to land",
       "priceSource": "Big Mac-priser:"
     },
@@ -1043,7 +968,6 @@
     }
   },
   "tutorials": {
-    "eyebrow": "Veiledninger",
     "title": "Veiledninger",
     "intro": "Korte gjennomganger bilde for bilde av alt Money2Time kan. Hvert skjermbilde er den ekte appen, med knappen du skal trykke på markert i rødt.",
     "searchPlaceholder": "Søk i veiledninger",

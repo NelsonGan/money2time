@@ -2,21 +2,9 @@ import { ImageResponse } from "next/og";
 import { getTranslations } from "next-intl/server";
 
 import { isLocale, type Locale, routing } from "@/i18n/routing";
-import {
-  clayIconAsset,
-  fitHeadline,
-  OG_COLORS,
-  OG_CONTENT_TYPE,
-  OG_SIZE,
-  ogFonts,
-  OgBackdrop,
-  OgEyebrow,
-  OgPhone,
-  OgWordmark,
-  tutorialShotAsset,
-} from "@/lib/og";
+import { OG_CONTENT_TYPE, OG_SIZE, ogFonts, OgGuide, tutorialShotAsset } from "@/lib/og";
 import { cachedCard, cardNotFound, type DrawnCard } from "@/lib/og-cache";
-import { getTutorial, TUTORIALS, tutorialIcon } from "@/lib/tutorials";
+import { getTutorial, TUTORIALS } from "@/lib/tutorials";
 
 export const alt = "Money2Time tutorial";
 export const size = OG_SIZE;
@@ -54,88 +42,18 @@ async function draw(
   tutorial: NonNullable<ReturnType<typeof getTutorial>>,
 ): Promise<DrawnCard> {
   const t = await getTranslations({ locale, namespace: "tutorials" });
-  const eyebrow = `${t("title")} · ${t("stepCount", { count: tutorial.steps.length })}`;
+  const note = t("stepCount", { count: tutorial.steps.length });
 
+  // The tutorial pages are almost entirely screenshots, so the card shows one.
   const cover = tutorial.steps.find((step) => step.image)?.image;
 
-  const [{ complete, fonts }, icon, screenshot] = await Promise.all([
-    ogFonts([eyebrow, tutorial.title, tutorial.summary].join(""), locale),
-    clayIconAsset(tutorialIcon(tutorial.id)),
+  const [{ complete, fonts }, screenshot] = await Promise.all([
+    ogFonts([note, tutorial.title, tutorial.summary].join(""), locale),
     cover ? tutorialShotAsset(cover) : undefined,
   ]);
 
   const image = new ImageResponse(
-    (
-      <OgBackdrop>
-        <OgWordmark />
-
-        <div style={{ display: "flex", flex: 1, gap: 56, paddingTop: 24 }}>
-          <div
-            style={{
-              alignItems: "center",
-              display: "flex",
-              gap: 26,
-              width: screenshot ? 668 : 1072,
-            }}
-          >
-            <img src={icon} alt="" width={88} height={88} />
-
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                flex: 1,
-                minWidth: 0,
-              }}
-            >
-              <OgEyebrow>{eyebrow}</OgEyebrow>
-
-              <div
-                style={{
-                  display: "flex",
-                  fontSize: fitHeadline({
-                    lines: 2,
-                    max: 60,
-                    min: 38,
-                    text: tutorial.title,
-                    width: screenshot ? 554 : 958,
-                  }),
-                  fontWeight: 800,
-                  letterSpacing: -2,
-                  lineHeight: 1.05,
-                  marginTop: 14,
-                }}
-              >
-                {tutorial.title}
-              </div>
-
-              <div
-                style={{
-                  color: OG_COLORS.foregroundSoft,
-                  display: "flex",
-                  fontSize: 25,
-                  lineHeight: 1.4,
-                  marginTop: 20,
-                }}
-              >
-                {tutorial.summary}
-              </div>
-            </div>
-          </div>
-
-          {/*
-            The first screenshot of the walkthrough, rising off the bottom
-            edge the way the hero crops its phone — the tutorial pages are
-            almost entirely screenshots, so the card should look like one.
-          */}
-          {screenshot ? (
-            <div style={{ display: "flex", paddingTop: 6 }}>
-              <OgPhone height={560} screenshot={screenshot} width={286} />
-            </div>
-          ) : null}
-        </div>
-      </OgBackdrop>
-    ),
+    <OgGuide title={tutorial.title} body={tutorial.summary} note={note} screenshot={screenshot} />,
     { ...size, fonts },
   );
 

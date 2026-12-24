@@ -1,0 +1,634 @@
+/*
+ * The marketing site. Three rules make its look:
+ *
+ * - White paper, near-black ink and the app's own typeface.
+ * - One colour, the brand's rosewood, and it only ever means time.
+ * - The app is shown with the app: real screens and real footage.
+ *
+ * Everything is nested under `.site`, because the framework also links this
+ * sheet on the dashboard and groups hosts, through the 404 page they share.
+ */
+
+body:has(> .site) {
+  background: #fff;
+}
+
+.site {
+  --background: #fff;
+  --background-subtle: #f6f4f2;
+  --surface-muted: #f6f4f2;
+  --border: #e6e2de;
+  --foreground: #171412;
+  --foreground-soft: #67605b;
+  --foreground-muted: #766e68;
+
+  /* The name keeps to the rule: money in ink, time in its colour. */
+  --wordmark-money: var(--foreground);
+  --wordmark-two: var(--primary);
+  --wordmark-time: var(--primary);
+
+  --gutter: clamp(20px, 4.2vw, 64px);
+  --tracking: -0.045em;
+  --leading: 1.02;
+
+  background: var(--background);
+  color: var(--foreground);
+
+  /* Scripts whose letters join, stack or sit in squares are not squeezed together. */
+  &:is(:lang(hi), :lang(ja), :lang(ko), :lang(th), :lang(zh)) {
+    --tracking: 0em;
+    --leading: 1.24;
+  }
+
+  :is(a, button, input, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 3px;
+  }
+
+  /* ------------------------------------------------------------- type ---- */
+
+  .title,
+  .heading,
+  .figure {
+    font-weight: 600;
+    letter-spacing: var(--tracking);
+    line-height: var(--leading);
+  }
+
+  .title {
+    font-size: clamp(42px, 7vw, 100px);
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  /* Where one word, such as "Datenschutzerklärung", can be wider than a phone. */
+  &:is(:lang(da), :lang(de), :lang(nb), :lang(nl), :lang(pl), :lang(ru), :lang(sv), :lang(uk))
+    .title {
+    hyphens: auto;
+    hyphenate-limit-chars: 13 5 5;
+  }
+
+  .heading {
+    font-size: clamp(34px, 4.5vw, 64px);
+    text-wrap: balance;
+  }
+
+  .lead {
+    max-width: 34em;
+    color: var(--foreground-soft);
+    font-size: clamp(17px, 1.4vw, 20px);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .subheading {
+    font-size: clamp(24px, 2.1vw, 30px);
+    font-weight: 600;
+    letter-spacing: calc(var(--tracking) * 0.7);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .item-title {
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: calc(var(--tracking) * 0.5);
+    line-height: 1.3;
+  }
+
+  .link {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    text-underline-offset: 0.22em;
+
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 10px 24px;
+    border-radius: 999px;
+    background: var(--foreground);
+    color: #fff;
+    font-weight: 600;
+    transition: background-color 0.2s;
+
+    &:hover {
+      background: color-mix(in srgb, var(--foreground) 80%, #fff);
+    }
+  }
+
+  .field {
+    display: block;
+    width: 100%;
+    padding: 13px 16px;
+    border: 1px solid #8f8882;
+    border-radius: 12px;
+    background: #fff;
+    font-size: 17px;
+
+    &::placeholder {
+      color: var(--foreground-muted);
+    }
+  }
+
+  /* A heading in the margin and what it heads beside it. */
+  .split,
+  .doc > section {
+    display: grid;
+    align-items: start;
+    gap: 24px 48px;
+
+    @media (min-width: 1024px) {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 9fr);
+    }
+  }
+
+  /* ------------------------------------------------- pages of text ---- */
+
+  .doc {
+    padding: 0 var(--gutter) clamp(80px, 9vw, 140px);
+
+    > * {
+      padding-block: clamp(32px, 3.6vw, 52px);
+      border-top: 1px solid var(--border);
+    }
+
+    h2 {
+      max-width: 15em;
+      font-size: clamp(22px, 1.8vw, 26px);
+      font-weight: 600;
+      letter-spacing: calc(var(--tracking) * 0.6);
+      line-height: 1.25;
+    }
+
+    section > div {
+      min-width: 0;
+      max-width: 44em;
+    }
+
+    h3,
+    strong {
+      font-weight: 600;
+    }
+
+    /* A part of a section, set apart from the part before it. */
+    section > div > * + div:has(> h3) {
+      margin-top: 32px;
+    }
+
+    :is(ul, ol) {
+      padding-left: 1.3em;
+      list-style: disc;
+
+      li {
+        padding-block: 3px;
+      }
+
+      li::marker {
+        color: var(--foreground-muted);
+      }
+    }
+
+    ol {
+      list-style: decimal;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+      text-align: left;
+    }
+
+    :is(th, td) {
+      padding: 10px 20px 10px 0;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      font-weight: 600;
+    }
+  }
+
+  /* ------------------------------------------------------ two numbers ---- */
+
+  /* A figure as large as its column. `--ems` is how wide the widest one sets. */
+  .figure {
+    font-size: min(calc(var(--column) / var(--ems)), 30svh);
+    letter-spacing: -0.055em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  /* The figure that was there leaves upwards as the next one comes up from below. */
+  .roll {
+    display: grid;
+    overflow: hidden;
+    /* Room for a comma's tail and a taller script's marks. */
+    padding-block: 0.12em;
+    margin-block: -0.12em;
+
+    > span {
+      grid-area: 1 / 1;
+      white-space: pre;
+    }
+
+    i {
+      display: inline-block;
+      font-style: normal;
+      animation: 0.5s cubic-bezier(0.2, 0.75, 0.2, 1) calc(var(--i) * 28ms) both;
+    }
+
+    [data-roll="in"] i {
+      animation-name: roll-in;
+    }
+
+    [data-roll="out"] i {
+      animation: roll-out 0.22s ease-in calc(var(--i) * 16ms) both;
+    }
+  }
+
+  /* ---------------------------------------------------------- opening ---- */
+
+  .opening-frame {
+    container-type: inline-size;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .opening {
+    --phone: min(76cqi, 330px);
+    --column: calc(100cqi - var(--gutter) * 2);
+
+    display: grid;
+    grid-template: "price" "hours" "things" "title" "get" "phone" / minmax(0, 1fr);
+    padding: 12px var(--gutter) 0;
+    overflow: hidden;
+
+    .heading {
+      font-size: clamp(34px, 3.7cqi, 58px);
+    }
+  }
+
+  .opening-title {
+    grid-area: title;
+  }
+
+  .opening-price {
+    grid-area: price;
+  }
+
+  .opening-hours {
+    grid-area: hours;
+    color: var(--primary);
+  }
+
+  .opening-get {
+    grid-area: get;
+  }
+
+  .opening-things {
+    display: flex;
+    grid-area: things;
+    flex-wrap: wrap;
+    gap: 2px 18px;
+    margin: 14px 0 34px;
+    color: var(--foreground-muted);
+    font-weight: 500;
+
+    button {
+      padding: 4px 0;
+      transition: color 0.2s;
+    }
+
+    button:is(:hover, [aria-pressed="true"]) {
+      color: var(--foreground);
+    }
+  }
+
+  .opening-rate {
+    display: none;
+    grid-area: rate;
+    color: var(--foreground-muted);
+    font-weight: 500;
+  }
+
+  .opening .lead {
+    margin-top: 18px;
+  }
+
+  .opening-phone {
+    grid-area: phone;
+    height: 420px;
+    margin: 52px auto 0;
+  }
+
+  @media (min-width: 1024px) {
+    .opening {
+      --phone: min(25cqi, 460px, calc((100svh - 130px) * 0.47));
+      --gap: clamp(24px, 3cqi, 52px);
+      --column: calc((100cqi - var(--phone)) / 2 - var(--gutter) - var(--gap));
+
+      grid-template:
+        "price phone hours" auto "things phone rate" 1fr "title phone get" auto / minmax(0, 1fr)
+        var(--phone) minmax(0, 1fr);
+      column-gap: var(--gap);
+      height: clamp(540px, calc(100svh - 72px), 1080px);
+      padding-block: 1.5svh 0;
+    }
+
+    .opening-title,
+    .opening-get {
+      padding-bottom: 44px;
+    }
+
+    .opening-title {
+      align-self: end;
+    }
+
+    .opening-hours,
+    .opening-rate {
+      justify-self: end;
+      text-align: right;
+    }
+
+    /* As wide as the buttons, so the words above them share their edge. */
+    .opening-get {
+      width: min-content;
+      min-width: min(340px, 100%);
+      justify-self: end;
+    }
+
+    .opening-things {
+      flex-direction: column;
+      margin: 18px 0 0;
+      font-size: 17px;
+    }
+
+    .opening-rate {
+      display: block;
+      margin-top: 22px;
+      font-size: 17px;
+    }
+
+    .opening .lead {
+      margin-top: 0;
+    }
+
+    .opening-phone {
+      align-self: end;
+      height: auto;
+      margin: 0 0 calc(var(--phone) * -0.1);
+    }
+  }
+
+  /* ------------------------------------------------------------- cost ---- */
+
+  .cost-row {
+    display: grid;
+    grid-template-columns: minmax(6.6em, 10em) 5em 1fr;
+    align-items: center;
+    height: 42px;
+    font-weight: 500;
+
+    @media (min-width: 1024px) {
+      grid-template-columns: 11em 6em 1fr;
+      height: 50px;
+      font-size: 19px;
+    }
+  }
+
+  .cost-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 100%;
+    color: var(--primary);
+
+    /* Fourteen hours reach the page's edge. */
+    i {
+      flex: none;
+      width: calc(var(--hours) / 14 * 100%);
+      min-width: 2px;
+      height: calc(100% - 2px);
+      background: currentColor;
+      transition: width 0.4s cubic-bezier(0.2, 0.75, 0.2, 1);
+    }
+
+    b {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    &[data-roomy] {
+      display: grid;
+
+      > * {
+        grid-area: 1 / 1;
+      }
+
+      b {
+        padding-left: 14px;
+        color: #fff;
+      }
+    }
+  }
+
+  .pay {
+    height: 28px;
+    appearance: none;
+    background: linear-gradient(var(--foreground), var(--foreground)) center / 100% 2px no-repeat;
+    cursor: grab;
+
+    &::-webkit-slider-thumb {
+      width: 28px;
+      height: 28px;
+      appearance: none;
+      border: 2px solid var(--foreground);
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    &::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border: 2px solid var(--foreground);
+      border-radius: 50%;
+      background: #fff;
+    }
+  }
+
+  /* --------------------------------------------------- cost in hours ---- */
+
+  .country,
+  .country-picker > button {
+    display: flex;
+    align-items: center;
+    height: 44px;
+    font-size: clamp(17px, 1.6vw, 21px);
+    font-weight: 600;
+    letter-spacing: calc(var(--tracking) * 0.5);
+  }
+
+  .country-picker > button {
+    max-width: 100%;
+  }
+
+  .compare-figure {
+    font-size: clamp(30px, 4.4vw, 60px);
+    font-weight: 600;
+    letter-spacing: var(--tracking);
+    line-height: 1.1;
+    color: var(--primary);
+  }
+
+  .ranking {
+    :is(th, td) {
+      padding: 13px 28px 13px 0;
+      vertical-align: middle;
+
+      &:first-child {
+        padding-left: var(--gutter);
+      }
+
+      &:last-child {
+        width: 34%;
+        padding-right: var(--gutter);
+      }
+    }
+
+    thead th {
+      padding-bottom: 14px;
+      font-weight: 500;
+      vertical-align: bottom;
+    }
+
+    tbody tr {
+      border-top: 1px solid var(--border);
+
+      &[aria-current] {
+        background: var(--background-subtle);
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------ shelf ---- */
+
+  /* A row that scrolls sideways where it does not fit, from gutter to page edge. */
+  .shelf {
+    display: grid;
+    grid-auto-columns: min(74vw, 330px);
+    grid-auto-flow: column;
+    gap: 24px;
+    overflow-x: auto;
+    padding: 0 var(--gutter);
+    scroll-padding: 0 var(--gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    > li {
+      scroll-snap-align: start;
+    }
+
+    @media (min-width: 1024px) {
+      grid-auto-columns: calc((100% - 48px) / 3);
+    }
+  }
+
+  .reviews {
+    grid-auto-columns: min(80vw, 380px);
+    gap: 40px;
+
+    @media (min-width: 1024px) {
+      grid-auto-columns: 400px;
+      gap: 56px;
+    }
+  }
+
+  .screens {
+    --phone: min(62vw, 284px);
+
+    grid-auto-columns: min(74vw, 330px);
+    gap: 0;
+
+    @media (min-width: 1024px) {
+      --phone: 300px;
+
+      grid-auto-columns: 368px;
+    }
+  }
+
+  /* The phones stand behind one line that runs under all of them. */
+  .screens-view {
+    height: calc(var(--phone) * 1.62);
+    padding: 10px 10px 0;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .closing-figures {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 0.4em;
+    font-size: clamp(88px, 21vw, 340px);
+    font-weight: 600;
+    letter-spacing: -0.055em;
+    line-height: 0.9;
+  }
+
+  /* ------------------------------------------------------------ phone ---- */
+
+  /*
+   * One of the store captures, cropped to the screen of the phone in it. That
+   * phone is in the same place in every one: 1152 of the picture's 1284 pixels
+   * wide, 57 in from the left and 668 down. It runs off the picture's bottom
+   * edge, so a phone here always runs off something too.
+   */
+  .phone {
+    position: relative;
+    width: var(--phone);
+    aspect-ratio: 1152 / 2100;
+    overflow: hidden;
+    border-radius: calc(var(--phone) * 0.13) calc(var(--phone) * 0.13) 0 0;
+    background: #fbf9f6;
+    box-shadow: 0 0 0 calc(var(--phone) * 0.024) var(--foreground);
+
+    img {
+      position: absolute;
+      top: 0;
+      left: calc(57 / 1152 * -100%);
+      width: calc(1284 / 1152 * 100%);
+      max-width: none;
+      height: auto;
+      transform: translateY(calc(668 / 2778 * -100%));
+    }
+  }
+}
+
+@keyframes roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(70%);
+  }
+}
+
+@keyframes roll-out {
+  to {
+    opacity: 0;
+    transform: translateY(-45%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site .roll i {
+    animation-duration: 0.01ms;
+    animation-delay: 0ms;
+  }
+}

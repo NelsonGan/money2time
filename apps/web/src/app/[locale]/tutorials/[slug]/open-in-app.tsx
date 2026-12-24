@@ -66,7 +66,7 @@ export function OpenInApp({ id }: { id: string }) {
     <button
       type="button"
       onClick={open}
-      className="inline-flex h-12 items-center justify-center rounded-full bg-primary px-6 text-[15px] font-bold text-card transition hover:bg-primary-dark"
+      className="button"
     >
       {t("openInApp")}
     </button>

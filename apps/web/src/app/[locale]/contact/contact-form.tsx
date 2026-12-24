@@ -7,13 +7,7 @@ import { EVENTS, track } from "@/lib/analytics";
 import { submitContactForm } from "./actions";
 import { initialContactFormState } from "./form-state";
 
-function FieldError({
-  error,
-  id,
-}: {
-  error?: string;
-  id: string;
-}) {
+function FieldError({ error, id }: { error?: string; id: string }) {
   if (!error) {
     return null;
   }
@@ -68,20 +62,12 @@ export function ContactForm() {
     <form ref={formRef} action={formAction} className="space-y-5">
       <div className="absolute left-[-9999px] top-auto h-px w-px overflow-hidden">
         <label htmlFor="company">{t("honeypot")}</label>
-        <input
-          id="company"
-          name="company"
-          autoComplete="off"
-          tabIndex={-1}
-        />
+        <input id="company" name="company" autoComplete="off" tabIndex={-1} />
       </div>
 
       <div className="grid gap-5 md:grid-cols-2">
         <div className="space-y-2">
-          <label
-            htmlFor="name"
-            className="block text-sm font-semibold text-foreground"
-          >
+          <label htmlFor="name" className="block font-medium">
             {t("name")}
           </label>
           <input
@@ -92,17 +78,14 @@ export function ContactForm() {
             maxLength={80}
             aria-invalid={Boolean(state.errors?.name)}
             aria-describedby={state.errors?.name ? "name-error" : undefined}
-            className="w-full rounded-2xl border border-border bg-surface px-4 py-3 text-base text-foreground outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
+            className="field"
             placeholder={t("namePlaceholder")}
           />
           <FieldError id="name-error" error={state.errors?.name} />
         </div>
 
         <div className="space-y-2">
-          <label
-            htmlFor="email"
-            className="block text-sm font-semibold text-foreground"
-          >
+          <label htmlFor="email" className="block font-medium">
             {t("email")}
           </label>
           <input
@@ -113,7 +96,7 @@ export function ContactForm() {
             maxLength={160}
             aria-invalid={Boolean(state.errors?.email)}
             aria-describedby={state.errors?.email ? "email-error" : undefined}
-            className="w-full rounded-2xl border border-border bg-surface px-4 py-3 text-base text-foreground outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
+            className="field"
             placeholder={t("emailPlaceholder")}
           />
           <FieldError id="email-error" error={state.errors?.email} />
@@ -121,10 +104,7 @@ export function ContactForm() {
       </div>
 
       <div className="space-y-2">
-        <label
-          htmlFor="message"
-          className="block text-sm font-semibold text-foreground"
-        >
+        <label htmlFor="message" className="block font-medium">
           {t("message")}
         </label>
         <textarea
@@ -135,7 +115,7 @@ export function ContactForm() {
           rows={7}
           aria-invalid={Boolean(state.errors?.message)}
           aria-describedby={state.errors?.message ? "message-error" : undefined}
-          className="w-full rounded-[24px] border border-border bg-surface px-4 py-3 text-base text-foreground outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
+          className="field"
           placeholder={t("messagePlaceholder")}
         />
         <FieldError id="message-error" error={state.errors?.message} />
@@ -144,21 +124,19 @@ export function ContactForm() {
       {state.message ? (
         <p
           aria-live="polite"
-          className={`rounded-2xl border px-4 py-3 text-sm ${statusTone}`}
+          className={`rounded-xl border px-4 py-3 ${statusTone}`}
         >
           {state.message}
         </p>
       ) : null}
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <button
-          type="submit"
-          disabled={pending}
-          className="inline-flex items-center justify-center gap-2 rounded-2xl bg-foreground px-6 py-3 text-base font-bold text-surface transition hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-70"
-        >
-          {pending ? t("sending") : t("send")}
-        </button>
-      </div>
+      <button
+        type="submit"
+        disabled={pending}
+        className="button disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {pending ? t("sending") : t("send")}
+      </button>
     </form>
   );
 }

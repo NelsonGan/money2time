@@ -82,14 +82,12 @@
     "ariaLabel": "App-Screenshots",
     "alts": {
       "home": "Money2Time-Screenshot mit der monatlichen Transaktionsliste mit Einnahmen- und Ausgabensummen und den Arbeitsstunden hinter jedem Kauf",
-      "privacy": "Money2Time-Screenshot zum Datenschutz: mit 4,8 von über 70.000 Nutzern bewertet, Daten auf deinem Handy mit optionalem Sync, keine Werbung, funktioniert offline ohne Konto, inspiriert von Your Money or Your Life",
       "assets": "Money2Time-Screenshot mit Nettovermögen und Kontoständen",
       "addExpense": "Money2Time-Screenshot mit schneller Ausgabenerfassung, Bildschirmtastatur und Spracheingabe",
       "splitBill": "Money2Time-Screenshot mit einer gleichmäßig auf mehrere Personen aufgeteilten Rechnung und dem Anteil jeder Person",
       "insights": "Money2Time-Screenshot mit Kreisdiagramm zur Ausgabenaufteilung nach Kategorie",
       "budgeting": "Money2Time-Screenshot mit monatlichen Kategoriebudgets, Fortschrittsbalken und dem jeweils verbleibenden Betrag",
-      "recurrings": "Money2Time-Screenshot mit wiederkehrenden Verpflichtungen und Rhythmus",
-      "hourlyRates": "Money2Time-Screenshot mit Verlauf des Stundenwerts nach Monat"
+      "recurrings": "Money2Time-Screenshot mit wiederkehrenden Verpflichtungen und Rhythmus"
     }
   },
   "home": {
@@ -103,12 +101,11 @@
     },
     "hero": {
       "title": "Jeder Preis hat zwei Zahlen.",
-      "subtitle": "Money2Time erfasst deine Ausgaben wie jede andere App und zeigt dieselbe Zahl dann in Stunden deines Lebens.",
-      "badges": {
-        "onDevice": "Bleibt auf deinem Handy",
-        "noBank": "Kein Bank-Login",
-        "quick": "In Sekunden erfasst"
-      }
+      "subtitle": "Money2Time erfasst deine Ausgaben wie jede andere App und zeigt dieselbe Zahl dann in Stunden deines Lebens."
+    },
+    "cost": {
+      "pay": "Dein Nettolohn im Monat",
+      "rate": "{amount} pro Stunde"
     },
     "units": {
       "min": "{value} Min.",
@@ -131,107 +128,52 @@
       "iceCream": "Eis"
     },
     "logging": {
-      "eyebrow": "Erfassen",
       "title": "Nie wieder einen Eintrag tippen.",
-      "body": "Die meisten Tracker scheitern, weil das Erfassen Arbeit ist. Hier sind drei Wege hinein.",
-      "videoPlaceholder": "Bildschirmaufnahme folgt in Kürze",
       "receiptScan": {
         "tab": "Beleg scannen",
         "title": "Halte drauf.",
-        "body": "Die Kamera öffnet sich direkt im Eingabeblatt, nicht auf einem eigenen Bildschirm. Betrag, Händler und Datum kommen ausgefüllt zurück, und das Foto bleibt angehängt.",
-        "points": {
-          "one": "Liest Betrag, Datum und Händler",
-          "two": "Behält das Foto für später"
-        }
+        "body": "Die Kamera öffnet sich direkt im Eingabeblatt, nicht auf einem eigenen Bildschirm. Betrag, Händler und Datum kommen ausgefüllt zurück, und das Foto bleibt angehängt."
       },
       "backTap": {
         "tab": "Auf Rückseite tippen",
         "title": "Zweimal auf die Rückseite tippen.",
-        "body": "Ein Kurzbefehl über „Auf Rückseite tippen“ öffnet das Zahlenfeld mit deinem letzten Konto und deiner letzten Kategorie. Erledigt, bevor du die Kasse verlässt.",
-        "points": {
-          "one": "Von der Hosentasche zum Eintrag in Sekunden",
-          "two": "Kein Entsperren, kein Suchen nach der App"
-        }
+        "body": "Ein Kurzbefehl über „Auf Rückseite tippen“ öffnet das Zahlenfeld mit deinem letzten Konto und deiner letzten Kategorie. Erledigt, bevor du die Kasse verlässt."
       },
       "applePay": {
         "tab": "Apple Pay",
         "title": "Oder zahl einfach wie immer.",
-        "body": "Eine Automation erkennt einen Apple-Pay-Kauf und legt den Eintrag als Entwurf an. Eine Mitteilung, ein Blick auf die Kategorie, weggewischt.",
-        "points": {
-          "one": "Erfasst, was du von Hand nie eintragen würdest",
-          "two": "Nichts wird gespeichert, bevor du es sagst"
-        }
-      }
-    },
-    "review": {
-      "eyebrow": "Auswerten",
-      "title": "Sieh, wohin es geflossen ist.",
-      "body": "Wähle eine Woche, einen Monat oder ein Jahr. Eine Zahl, die Stunden dahinter und deine Kategorien im Ranking. Tippe eine an und sieh, was darin steckt.",
-      "points": {
-        "one": "Verglichen mit deinem eigenen Durchschnitt, nicht mit fremden Budgets",
-        "two": "Schließe eine Kategorie oder ein Konto aus und die Zahlen rechnen sich neu",
-        "three": "Beobachtungen statt Belehrungen"
-      },
-      "chip": "{hours} Stunden",
-      "mock": {
-        "title": "Ausgaben prüfen",
-        "week": "Woche",
-        "month": "Monat",
-        "year": "Jahr",
-        "spent": "Diese Woche ausgegeben",
-        "calmer": "Ruhiger als sonst.",
-        "categories": {
-          "groceries": "Lebensmittel",
-          "eatingOut": "Essen gehen",
-          "transport": "Transport"
-        }
+        "body": "Eine Automation erkennt einen Apple-Pay-Kauf und legt den Eintrag als Entwurf an. Eine Mitteilung, ein Blick auf die Kategorie, weggewischt."
       }
     },
     "features": {
-      "eyebrow": "Funktionen",
-      "title": "Alles andere, was du erwartest, dezent gehalten.",
+      "title": "Alles andere, was du erwartest.",
       "sentiment": {
         "title": "Wie es sich anfühlte",
-        "body": "Markiere einen Kauf als gut, neutral oder bereut. Das Muster sagt mehr als die Summe.",
-        "legend": "Hat sich gelohnt"
+        "body": "Markiere einen Kauf als gut, neutral oder bereut. Das Muster sagt mehr als die Summe."
       },
       "commitments": {
         "title": "Feste Ausgaben",
-        "body": "Miete, Versicherung, das Fitnessstudio, das du kündigen willst. Sieh den Monat, bevor er passiert.",
-        "lockedIn": "/Mon. fest gebunden"
+        "body": "Miete, Versicherung, das Fitnessstudio, das du kündigen willst. Sieh den Monat, bevor er passiert."
       },
       "reimbursements": {
         "title": "Geld, das zurückkommt",
-        "body": "Markiere eine Ausgabe als erstattungsfähig und sie wartet in einer eigenen Liste, bis sie eintrifft.",
-        "employer": "Arbeitgeber",
-        "insurer": "Krankenkasse"
+        "body": "Markiere eine Ausgabe als erstattungsfähig und sie wartet in einer eigenen Liste, bis sie eintrifft."
       },
       "insights": {
         "title": "Neun Auswertungen",
-        "body": "Aufschlüsselungen, Trends, Sparquote, Stimmung, Vermögen. Alles aus einem Menü.",
-        "savingsRate": "Sparquote",
-        "incomeTrend": "Einkommenstrend",
-        "assets": "Vermögen"
+        "body": "Aufschlüsselungen, Trends, Sparquote, Stimmung, Vermögen. Alles aus einem Menü."
       },
       "split": {
         "title": "Rechnung teilen",
-        "body": "Beleg scannen, Positionen am Tisch verteilen. Nur dein Anteil zählt.",
-        "yourShare": "Dein Anteil"
+        "body": "Beleg scannen, Positionen am Tisch verteilen. Nur dein Anteil zählt."
       },
       "modes": {
         "title": "Einfach oder komplett",
-        "body": "Starte mit einer Geldbörse und einem Zahlenfeld. Konten, Umbuchungen und Währungen kommen dazu, wenn du sie brauchst.",
-        "simple": "Einfach",
-        "simpleNote": "Eine Geldbörse",
-        "full": "Komplett",
-        "fullNote": "Alles aktiv"
+        "body": "Starte mit einer Geldbörse und einem Zahlenfeld. Konten, Umbuchungen und Währungen kommen dazu, wenn du sie brauchst."
       },
       "budgets": {
         "title": "Budgets, die mitgehen",
-        "body": "Lege pro Kategorie eine monatliche Grenze fest. Der Balken zeigt, wo du heute stehen solltest.",
-        "category": "Lebensmittel",
-        "of": "von {total}",
-        "pace": "Im Plan, noch {days} Tage"
+        "body": "Lege pro Kategorie eine monatliche Grenze fest. Der Balken zeigt, wo du heute stehen solltest."
       },
       "calendar": {
         "title": "Ein Monat, den man lesen kann",
@@ -239,9 +181,7 @@
       },
       "currency": {
         "title": "Jede Währung",
-        "body": "Erfasse in der Währung, in der du gezahlt hast. Summen werden umgerechnet, das Original bleibt in der Zeile.",
-        "item": "Autokredit",
-        "paidIn": "Gezahlt in {currency}"
+        "body": "Erfasse in der Währung, in der du gezahlt hast. Summen werden umgerechnet, das Original bleibt in der Zeile."
       },
       "receipts": {
         "title": "Jeder Beleg, abgelegt",
@@ -249,38 +189,21 @@
       },
       "search": {
         "title": "Alles wiederfinden",
-        "body": "Suche nach Notiz oder Händler und filtere dann nach Kategorie, Konto, Betrag oder Gefühl.",
-        "query": "kaffee",
-        "filterCategory": "Essen",
-        "filterAccount": "Bargeld",
-        "filterSentiment": "Bereut"
+        "body": "Suche nach Notiz oder Händler und filtere dann nach Kategorie, Konto, Betrag oder Gefühl."
       },
       "assets": {
         "title": "Was dir gehört",
         "body": "Verfolge Konten und Vermögen neben den Ausgaben, damit auch der lange Blick zählt."
       }
     },
-    "testimonials": {
-      "eyebrow": "Bewertungen",
-      "title": "Was Leute nach einem Monat sagen.",
-      "usersChoice": "Nutzerfavorit"
+    "shelf": {
+      "previous": "Vorheriger Bildschirm",
+      "next": "Nächster Bildschirm"
     },
-    "privacy": {
-      "eyebrow": "Datenschutz",
-      "title": "Deine Ausgaben bleiben auf deinem Handy.",
-      "body": "Kein Konto, keine Bankverbindung. Alles liegt auf deinem Gerät, und du kannst jederzeit alles exportieren oder löschen.",
-      "onDevice": {
-        "title": "Nur auf dem Gerät",
-        "body": "Keine Cloud, keine Synchronisierung, keine Werbung."
-      },
-      "import": {
-        "title": "Bring deine Historie mit",
-        "body": "Importiere ein Money-Manager-Backup und mach weiter."
-      },
-      "link": "Datenschutzerklärung lesen"
+    "testimonials": {
+      "eyebrow": "Bewertungen"
     },
     "why": {
-      "eyebrow": "Vom Entwickler",
       "title": "Warum ich das gebaut habe",
       "bookAlt": "Your Money or Your Life von Vicki Robin",
       "quote": "Du tauschst deine Lebensenergie gegen Geld",
@@ -292,7 +215,12 @@
     },
     "closing": {
       "title": "Sieh, was dein Geld wirklich kostet.",
-      "body": "Kostenlos, ohne Konto. Trag deinen Stundenwert in einer Minute ein und jede Zahl bekommt eine zweite Bedeutung."
+      "body": "Kostenlos, ohne Konto.",
+      "facts": {
+        "onDevice": "Bleibt auf deinem Handy",
+        "noBank": "Kein Bank-Login",
+        "quick": "In Sekunden erfasst"
+      }
     },
     "community": {
       "body": "Vernetze dich mit anderen Nutzern, teile Feedback und erhalte Tipps auf unserem Discord-Server.",
@@ -341,7 +269,7 @@
   },
   "notFound": {
     "title": "Seite nicht gefunden",
-    "body": "Diese Seite existiert nicht. Vielleicht kostet sie ohnehin zu viel von deiner Zeit.",
+    "body": "Diese Seite existiert nicht.",
     "home": "Zur Startseite"
   },
   "privacy": {
@@ -956,13 +884,10 @@
     }
   },
   "costInHours": {
-    "eyebrow": "Löhne in Stunden",
     "title": "Was eine Arbeitsstunde kauft, Land für Land",
     "intro": "Jeder Preis hat eine zweite Zahl: die Zeit, die du dafür gearbeitet hast. Diese Seite stellt den amtlich veröffentlichten Lohn jedes Landes einem Produkt gegenüber, das überall dasselbe ist — so lässt sich vergleichen, was eine Stunde kauft, ohne vorher über den Warenkorb zu streiten.",
     "compare": {
-      "base": "Ausgangspunkt",
       "with": "Vergleichen mit",
-      "measure": "Was gemessen wird",
       "caption": "Veröffentlichter Lohn und die Arbeit für einen Big Mac, in zwei Ländern",
       "priceSource": "Big-Mac-Preise:"
     },
@@ -1043,7 +968,6 @@
     }
   },
   "tutorials": {
-    "eyebrow": "Anleitungen",
     "title": "Anleitungen",
     "intro": "Kurze Durchläufe Bild für Bild für alles, was Money2Time kann. Jeder Screenshot ist die echte App, mit der Schaltfläche rot markiert.",
     "searchPlaceholder": "Anleitungen durchsuchen",

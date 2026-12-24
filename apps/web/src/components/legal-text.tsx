@@ -18,8 +18,6 @@ const LEGAL_LINKS: Record<string, { href: string; external: boolean }> = {
 
 const TOKEN = /\{([A-Za-z][A-Za-z0-9_]*)\}/;
 
-const linkClassName = "text-primary font-semibold hover:underline";
-
 /** One paragraph or list item of a legal page, with its `{token}` links. */
 export function LegalText({
   text,
@@ -42,12 +40,12 @@ export function LegalText({
         href={link.href}
         target="_blank"
         rel="noopener noreferrer"
-        className={linkClassName}
+        className="link"
       >
         {label}
       </a>
     ) : (
-      <Link key={index} href={link.href} className={linkClassName}>
+      <Link key={index} href={link.href} className="link">
         {label}
       </Link>
     );

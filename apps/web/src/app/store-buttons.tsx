@@ -7,18 +7,13 @@ import { AppleIcon, PlayIcon } from "@/components/icons";
 import { EVENTS, trackLeaving, type DownloadPlacement } from "@/lib/analytics";
 import { APP_STORE_URL, PLAY_STORE_URL } from "@/lib/app-links";
 
-/** `on-primary` swaps the fill so the buttons read on the rosewood band. */
-type Variant = "default" | "on-primary";
-
-const fills: Record<Variant, string> = {
-  default: "bg-foreground text-surface hover:bg-foreground/90",
-  "on-primary": "bg-card text-foreground hover:bg-card/90",
-};
+const BUTTON =
+  "inline-flex h-[54px] items-center gap-3 rounded-[14px] bg-foreground px-5 text-surface transition-colors hover:bg-foreground/80";
 
 function AppleGlyph() {
   return (
     <svg
-      className="w-5 h-5 sm:w-[22px] sm:h-[22px]"
+      className="size-[22px]"
       viewBox="0 0 22 26"
       fill="currentColor"
       aria-hidden="true"
@@ -31,7 +26,7 @@ function AppleGlyph() {
 function PlayGlyph() {
   return (
     <svg
-      className="w-5 h-5 sm:w-[22px] sm:h-[22px]"
+      className="size-[22px]"
       viewBox="0 0 24 24"
       aria-hidden="true"
     >
@@ -57,18 +52,15 @@ function PlayGlyph() {
 
 export function StoreButtons({
   location,
-  variant = "default",
   className = "",
 }: {
-  location: Extract<DownloadPlacement, "home_hero">;
-  variant?: Variant;
+  location: Extract<DownloadPlacement, "home_closing" | "home_hero">;
   className?: string;
 }) {
   const t = useTranslations("storeButtons");
-  const button = `inline-flex items-center gap-2.5 sm:gap-3 px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl font-bold transition-all hover:scale-[1.02] active:scale-[0.98] ${fills[variant]}`;
 
   return (
-    <div className={`flex flex-row flex-wrap gap-3 ${className}`}>
+    <div className={`flex flex-wrap gap-2.5 ${className}`}>
       <a
         href={APP_STORE_URL}
         target="_blank"
@@ -79,14 +71,12 @@ export function StoreButtons({
             target: "app_store",
           })
         }
-        className={button}
+        className={BUTTON}
       >
         <AppleGlyph />
         <span className="flex flex-col items-start leading-tight">
-          <span className="text-[9px] sm:text-[10px] font-normal -mb-0.5">
-            {t("appStorePrefix")}
-          </span>
-          <span className="text-sm sm:text-lg">{t("appStore")}</span>
+          <span className="text-[11px] font-medium">{t("appStorePrefix")}</span>
+          <span className="text-[17px] font-semibold tracking-[-0.02em]">{t("appStore")}</span>
         </span>
       </a>
       <a
@@ -99,14 +89,12 @@ export function StoreButtons({
             target: "google_play",
           })
         }
-        className={button}
+        className={BUTTON}
       >
         <PlayGlyph />
         <span className="flex flex-col items-start leading-tight">
-          <span className="text-[9px] sm:text-[10px] font-normal -mb-0.5">
-            {t("playStorePrefix")}
-          </span>
-          <span className="text-sm sm:text-lg">{t("playStore")}</span>
+          <span className="text-[11px] font-medium">{t("playStorePrefix")}</span>
+          <span className="text-[17px] font-semibold tracking-[-0.02em]">{t("playStore")}</span>
         </span>
       </a>
     </div>
@@ -120,12 +108,13 @@ export function StoreLinks({
   location: Extract<DownloadPlacement, "footer">;
 }) {
   const t = useTranslations("storeButtons");
+  const link = "inline-flex items-center gap-2 font-medium transition-opacity hover:opacity-60";
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
       <DiscordButton
         location={location}
-        className="inline-flex h-9 items-center gap-2 rounded-full bg-[#5865F2] px-3.5 text-[13px] font-bold text-white transition-colors hover:bg-[#4752C4]"
+        className={link}
       >
         Discord
       </DiscordButton>
@@ -139,9 +128,9 @@ export function StoreLinks({
             target: "app_store",
           })
         }
-        className="card-surface inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-[13px] font-bold transition-colors hover:border-primary-muted"
+        className={link}
       >
-        <AppleIcon className="h-[14px] w-[14px]" />
+        <AppleIcon className="size-4" />
         {t("appStore")}
       </a>
       <a
@@ -154,9 +143,9 @@ export function StoreLinks({
             target: "google_play",
           })
         }
-        className="card-surface inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-[13px] font-bold transition-colors hover:border-primary-muted"
+        className={link}
       >
-        <PlayIcon className="h-[14px] w-[14px]" />
+        <PlayIcon className="size-4" />
         {t("playStore")}
       </a>
     </div>

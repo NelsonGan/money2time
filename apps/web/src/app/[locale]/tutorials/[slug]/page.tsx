@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 
-import { ClayIcon } from "@/components/clay-icon";
-import { Footer, Header } from "@/components/site-chrome";
+import { PageHead } from "@/components/page-head";
+import { SiteShell } from "@/components/site-shell";
 import { Link } from "@/i18n/navigation";
 import { isLocale, type Locale, routing } from "@/i18n/routing";
 import {
@@ -21,11 +21,11 @@ import { media, responsiveMedia } from "@/lib/media";
 import {
   getTutorial,
   TUTORIALS,
-  tutorialIcon,
   tutorialImagePath,
   tutorialNeighbours,
 } from "@/lib/tutorials";
 
+import { TutorialMeta } from "../tutorial-meta";
 import { OpenInApp } from "./open-in-app";
 
 export function generateStaticParams() {
@@ -113,130 +113,83 @@ export default async function TutorialDetail({
   };
 
   return (
-    <>
+    <SiteShell>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd([breadcrumb, howToLd]) }}
       />
-      <Header />
-
-      <main className="mx-auto w-full max-w-[760px] px-5 pt-32 pb-24 sm:px-8">
-        <Link
-          href="/tutorials"
-          className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-foreground-soft transition-colors hover:text-primary"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            width={16}
-            height={16}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="m14 6-6 6 6 6" />
-          </svg>
-          {t("title")}
-        </Link>
-
-        <header className="mt-6 flex gap-4">
-          <ClayIcon name={tutorialIcon(tutorial.id)} size={52} className="mt-1" />
-          <div className="min-w-0">
-            <h1 className="headline text-3xl sm:text-4xl">{tutorial.title}</h1>
-            <p className="mt-3 text-[17px] leading-relaxed text-foreground-soft">
-              {tutorial.summary}
-            </p>
-            <p className="mt-3 flex flex-wrap items-center gap-2 text-[13px] font-semibold text-primary">
-              {t("stepCount", { count: tutorial.steps.length })}
-              {tutorial.pro ? (
-                <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold tracking-wide text-card">
-                  {t("badgePro")}
-                </span>
-              ) : null}
-              {tutorial.platform === "ios" ? (
-                <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-bold tracking-wide text-primary">
-                  {t("badgeIos")}
-                </span>
-              ) : null}
-            </p>
-          </div>
-        </header>
-
-        <div className="mt-8">
+      <PageHead title={tutorial.title} lead={tutorial.summary}>
+        <TutorialMeta tutorial={tutorial} className="mt-4" />
+        <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
           <OpenInApp id={tutorial.id} />
+          <Link href="/tutorials" className="link font-medium">
+            {t("title")}
+          </Link>
         </div>
+      </PageHead>
 
-        <ol className="mt-12 flex flex-col gap-12">
-          {tutorial.steps.map((step, index) => (
-            <li key={`${tutorial.id}-${index}`} id={`step-${index + 1}`} className="scroll-mt-28">
-              <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:gap-8">
-                {step.image || step.screenshot ? (
-                  <div className="card-surface mx-auto w-full max-w-[260px] shrink-0 overflow-hidden rounded-[26px] sm:mx-0 sm:w-[260px]">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- resized at the edge, see responsiveMedia */}
-                    <img
-                      {...(step.image ? responsiveMedia(tutorialImagePath(step.image), 260, 90) : { src: step.screenshot?.url })}
-                      alt={step.title}
-                      width={step.screenshot?.width ?? 820}
-                      height={step.screenshot?.height ?? 1783}
-                      loading="lazy"
-                      decoding="async"
-                      sizes="260px"
-                      className="block h-auto w-full"
-                    />
-                  </div>
-                ) : null}
-                <div className="min-w-0 flex-1 sm:pt-4">
-                  <p className="text-[13px] font-bold tracking-[0.14em] text-foreground-muted uppercase">
-                    {t("stepCounter", { current: index + 1, total: tutorial.steps.length })}
-                  </p>
-                  <h2 className="mt-2 text-[22px] font-extrabold tracking-tight">{step.title}</h2>
-                  <p className="mt-2 text-[16px] leading-relaxed text-foreground-soft [overflow-wrap:anywhere]">
-                    {step.body}
-                  </p>
-                  {step.website ? (
-                    <a href={step.website} target="_blank" rel="noopener noreferrer" className="mt-2 block font-semibold text-primary underline [overflow-wrap:anywhere]">
-                      {step.website.slice(0, step.website.lastIndexOf("/") + 1)}<wbr />{step.website.slice(step.website.lastIndexOf("/") + 1)}
-                    </a>
-                  ) : null}
-                </div>
-              </div>
-            </li>
-          ))}
-        </ol>
-
-        <nav className="mt-16 grid gap-4 border-t border-border pt-8 sm:grid-cols-2">
-          {previous ? (
-            <Link
-              href={`/tutorials/${previous.id}`}
-              className="card-surface card-lift rounded-[var(--radius-card)] p-5"
-            >
-              <span className="block text-[12px] font-bold tracking-[0.14em] text-foreground-muted uppercase">
-                {t("previous")}
+      <ol className="grid gap-x-12 gap-y-20 border-t border-border px-(--gutter) pt-16 pb-24 sm:grid-cols-2 lg:pt-24 lg:pb-36 xl:grid-cols-3">
+        {tutorial.steps.map((step, index) => (
+          <li
+            key={`${tutorial.id}-${index}`}
+            id={`step-${index + 1}`}
+            className="scroll-mt-28 max-w-[380px]"
+          >
+            {step.image || step.screenshot ? (
+              /* eslint-disable-next-line @next/next/no-img-element -- resized at the edge, see responsiveMedia */
+              <img
+                {...(step.image ? responsiveMedia(tutorialImagePath(step.image), 260, 90) : { src: step.screenshot?.url })}
+                alt={step.title}
+                width={step.screenshot?.width ?? 820}
+                height={step.screenshot?.height ?? 1783}
+                loading="lazy"
+                decoding="async"
+                sizes="300px"
+                className="mb-7 block h-auto w-full max-w-[300px] rounded-[32px] border border-border"
+              />
+            ) : null}
+            <h2 className="item-title">
+              <span className="sr-only">
+                {t("stepCounter", { current: index + 1, total: tutorial.steps.length })}.{" "}
               </span>
-              <span className="mt-1 block text-[16px] font-bold tracking-tight">
-                {previous.title}
+              <span aria-hidden="true" className="text-foreground-muted">
+                {index + 1}{" "}
+              </span>
+              {step.title}
+            </h2>
+            <p className="mt-2 text-foreground-soft text-pretty [overflow-wrap:anywhere]">
+              {step.body}
+            </p>
+            {step.website ? (
+              <a href={step.website} target="_blank" rel="noopener noreferrer" className="link mt-2 block font-medium [overflow-wrap:anywhere]">
+                {step.website.slice(0, step.website.lastIndexOf("/") + 1)}<wbr />{step.website.slice(step.website.lastIndexOf("/") + 1)}
+              </a>
+            ) : null}
+          </li>
+        ))}
+      </ol>
+
+      <div className="grid border-t border-border px-(--gutter) sm:grid-cols-2">
+        {[
+          { label: t("previous"), to: previous },
+          { label: t("next"), to: next },
+        ].map(({ label, to }) =>
+          to ? (
+            <Link
+              key={label}
+              href={`/tutorials/${to.id}`}
+              className="group border-b border-border py-8 last:border-0 sm:border-0 sm:py-12 sm:even:text-right"
+            >
+              <span className="text-foreground-soft">{label}</span>
+              <span className="subheading mt-1 block transition-opacity group-hover:opacity-60">
+                {to.title}
               </span>
             </Link>
           ) : (
-            <span />
-          )}
-          {next ? (
-            <Link
-              href={`/tutorials/${next.id}`}
-              className="card-surface card-lift rounded-[var(--radius-card)] p-5 sm:text-right"
-            >
-              <span className="block text-[12px] font-bold tracking-[0.14em] text-foreground-muted uppercase">
-                {t("next")}
-              </span>
-              <span className="mt-1 block text-[16px] font-bold tracking-tight">{next.title}</span>
-            </Link>
-          ) : null}
-        </nav>
-      </main>
-
-      <Footer />
-    </>
+            <span key={label} />
+          ),
+        )}
+      </div>
+    </SiteShell>
   );
 }

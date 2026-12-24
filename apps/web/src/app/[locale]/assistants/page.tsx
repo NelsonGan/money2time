@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 
-import { Footer, Header } from "@/components/site-chrome";
+import { PageHead } from "@/components/page-head";
+import { SiteShell } from "@/components/site-shell";
 import { Link } from "@/i18n/navigation";
 import { isLocale } from "@/i18n/routing";
 import { CONTACT_EMAIL } from "@/lib/contact";
@@ -76,7 +77,7 @@ const EXAMPLES = [
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h2 className="text-xl font-bold text-foreground mb-3">{title}</h2>
+      <h2>{title}</h2>
       <div className="space-y-3">{children}</div>
     </section>
   );
@@ -85,12 +86,12 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function ToolTable({ rows }: { rows: [string, string][] }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-left text-[14px]">
+      <table>
         <tbody>
           {rows.map(([name, what]) => (
-            <tr key={name} className="border-b border-border align-top">
-              <td className="py-2 pr-4 font-mono text-[13px] text-foreground whitespace-nowrap">{name}</td>
-              <td className="py-2">{what}</td>
+            <tr key={name}>
+              <td className="font-mono text-[14px] whitespace-nowrap">{name}</td>
+              <td>{what}</td>
             </tr>
           ))}
         </tbody>
@@ -102,19 +103,16 @@ function ToolTable({ rows }: { rows: [string, string][] }) {
 export default async function Assistants({ params }: PageProps<"/[locale]/assistants">) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const link = "text-primary font-semibold hover:underline";
   return (
-    <>
-      <Header />
-      <main className="pt-32 pb-24 max-w-3xl mx-auto px-6">
-        <h1 className="text-4xl font-extrabold tracking-tight mb-4">{TITLE}</h1>
-        <p className="text-foreground-soft text-[17px] leading-relaxed mb-12">
-          Money2Time connects to AI assistants through the Model Context Protocol (MCP). Ask about your spending, balances, budgets and bills in plain words, and have your assistant add or fix entries. You choose what it may do, and you can disconnect it at any time.
-        </p>
+    <SiteShell>
+      <PageHead
+        title={TITLE}
+        lead="Money2Time connects to AI assistants through the Model Context Protocol (MCP). Ask about your spending, balances, budgets and bills in plain words, and have your assistant add or fix entries. You choose what it may do, and you can disconnect it at any time."
+      />
 
-        <div className="prose-m2t space-y-10 text-foreground-soft text-[15px] leading-relaxed">
+      <div className="doc">
           <Section title="What you need">
-            <ul className="list-disc pl-5 space-y-1">
+            <ul>
               <li>Money2Time on your phone with an active Pro plan.</li>
               <li>Cloud Sync turned on in Settings, with your phone done syncing. Your assistant reads your Cloud Sync copy, so it sees what your phone last synced.</li>
               <li>An assistant that supports remote MCP connectors with sign-in, such as Claude, ChatGPT or Gemini.</li>
@@ -122,37 +120,37 @@ export default async function Assistants({ params }: PageProps<"/[locale]/assist
             <p>
               Copy the server address below, or use the copy button in Money2Time under Settings → Data → MCP.
             </p>
-            <code className="block select-all break-all rounded-xl border border-border bg-card p-3 text-sm text-foreground">{SERVER_URL}</code>
+            <code className="block select-all break-all rounded-xl bg-background-subtle p-4 text-[15px]">{SERVER_URL}</code>
           </Section>
 
           <Section title="Connect your assistant">
             <p>Use your phone’s browser to set up the connection on your assistant’s website. Choose a tutorial to see each step.</p>
-            <ul className="list-disc space-y-2 pl-5">
+            <ul>
               {TUTORIALS.filter((tutorial) => tutorial.assistant).map(({ id, title }) => (
-                <li key={id}><Link className={link} href={`/tutorials/${id}`}>{title}</Link></li>
+                <li key={id}><Link className="link" href={`/tutorials/${id}`}>{title}</Link></li>
               ))}
             </ul>
           </Section>
 
           <Section title="Choose what your assistant may do">
-            <ul className="list-disc pl-5 space-y-1">
+            <ul>
               <li>
-                <strong className="text-foreground">Read only:</strong> answers questions and changes nothing.
+                <strong>Read only:</strong> answers questions and changes nothing.
               </li>
               <li>
-                <strong className="text-foreground">Confirm in agent:</strong> proposes changes and shows you each one before it is saved. Turn off automatic approvals in your assistant if you want to confirm every edit yourself.
+                <strong>Confirm in agent:</strong> proposes changes and shows you each one before it is saved. Turn off automatic approvals in your assistant if you want to confirm every edit yourself.
               </li>
               <li>
-                <strong className="text-foreground">Full allow:</strong> adds, edits and deletes immediately. Only the account owner can choose it.
+                <strong>Full allow:</strong> adds, edits and deletes immediately. Only the account owner can choose it.
               </li>
             </ul>
             <p>
-              Change the access or disconnect any assistant at <a href="https://mcp.money2time.com/" className={link}>mcp.money2time.com</a>. Changing it cancels changes still waiting for you. To give a read-only assistant more access, connect it again.
+              Change the access or disconnect any assistant at <a href="https://mcp.money2time.com/" className="link">mcp.money2time.com</a>. Changing it cancels changes still waiting for you. To give a read-only assistant more access, connect it again.
             </p>
           </Section>
 
           <Section title="Things to ask">
-            <ul className="list-disc pl-5 space-y-1">
+            <ul>
               {EXAMPLES.map((example) => (
                 <li key={example}>“{example}”</li>
               ))}
@@ -175,7 +173,7 @@ export default async function Assistants({ params }: PageProps<"/[locale]/assist
           <Section title="Privacy">
             <p>
               What your assistant reads is sent to the company that runs it, under that company&apos;s own terms and privacy policy. Money2Time keeps only what the connection needs. See{" "}
-              <Link href="/privacy" className={link}>
+              <Link href="/privacy" className="link">
                 our privacy policy
               </Link>{" "}
               (section 13) for what is stored and for how long.
@@ -183,15 +181,15 @@ export default async function Assistants({ params }: PageProps<"/[locale]/assist
           </Section>
 
           <Section title="Troubleshooting">
-            <ul className="list-disc pl-5 space-y-1">
+            <ul>
               <li>
-                <strong className="text-foreground">“Turn on Cloud Sync…” when connecting:</strong> sign in with the same account as on your phone, check Pro is active, and let your phone finish syncing.
+                <strong>“Turn on Cloud Sync…” when connecting:</strong> sign in with the same account as on your phone, check Pro is active, and let your phone finish syncing.
               </li>
               <li>
-                <strong className="text-foreground">Answers miss recent entries:</strong> open Money2Time on your phone so it syncs, then ask again.
+                <strong>Answers miss recent entries:</strong> open Money2Time on your phone so it syncs, then ask again.
               </li>
               <li>
-                <strong className="text-foreground">The assistant stops working after a while:</strong> a connection lasts 30 days and renews while you use it. Connect again if it lapsed.
+                <strong>The assistant stops working after a while:</strong> a connection lasts 30 days and renews while you use it. Connect again if it lapsed.
               </li>
             </ul>
           </Section>
@@ -199,19 +197,17 @@ export default async function Assistants({ params }: PageProps<"/[locale]/assist
           <Section title="Support">
             <p>
               Write to{" "}
-              <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("MCP connector")}`} className={link}>
+              <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("MCP connector")}`} className="link">
                 {CONTACT_EMAIL}
               </a>{" "}
               or use the{" "}
-              <Link href="/contact" className={link}>
+              <Link href="/contact" className="link">
                 contact form
               </Link>
               .
             </p>
           </Section>
-        </div>
-      </main>
-      <Footer />
-    </>
+      </div>
+    </SiteShell>
   );
 }

@@ -82,14 +82,12 @@
     "ariaLabel": "Ảnh chụp màn hình ứng dụng",
     "alts": {
       "home": "Ảnh chụp màn hình Money2Time hiển thị danh sách giao dịch hàng tháng với tổng thu nhập và chi tiêu cùng số giờ làm việc đằng sau mỗi lần mua",
-      "privacy": "Ảnh chụp màn hình Money2Time về quyền riêng tư: 4,8 sao từ hơn 70.000 người dùng, dữ liệu lưu trên điện thoại và đồng bộ là tùy chọn, không quảng cáo, dùng ngoại tuyến không cần tài khoản, lấy cảm hứng từ Your Money or Your Life",
       "assets": "Ảnh chụp màn hình Money2Time hiển thị tài sản ròng và số dư tài khoản",
       "addExpense": "Ảnh chụp màn hình Money2Time hiển thị thao tác nhập nhanh khoản chi với bàn phím trên màn hình và nhập bằng giọng nói",
       "splitBill": "Ảnh chụp màn hình Money2Time hiển thị hóa đơn được chia đều cho nhiều người kèm phần của mỗi người",
       "insights": "Ảnh chụp màn hình Money2Time hiển thị biểu đồ tròn phân tích chi tiêu theo danh mục",
       "budgeting": "Ảnh chụp màn hình Money2Time hiển thị ngân sách hằng tháng theo danh mục với thanh tiến độ và số tiền còn lại của mỗi mục",
-      "recurrings": "Ảnh chụp màn hình Money2Time hiển thị các cam kết định kỳ và chu kỳ lặp",
-      "hourlyRates": "Ảnh chụp màn hình Money2Time hiển thị lịch sử giá trị theo giờ theo từng tháng"
+      "recurrings": "Ảnh chụp màn hình Money2Time hiển thị các cam kết định kỳ và chu kỳ lặp"
     }
   },
   "home": {
@@ -103,12 +101,11 @@
     },
     "hero": {
       "title": "Mỗi mức giá đều có hai con số.",
-      "subtitle": "Money2Time ghi chi tiêu như mọi ứng dụng khác, rồi hiện chính con số đó dưới dạng số giờ đời bạn.",
-      "badges": {
-        "onDevice": "Chỉ nằm trong máy bạn",
-        "noBank": "Không cần đăng nhập ngân hàng",
-        "quick": "Ghi xong trong vài giây"
-      }
+      "subtitle": "Money2Time ghi chi tiêu như mọi ứng dụng khác, rồi hiện chính con số đó dưới dạng số giờ đời bạn."
+    },
+    "cost": {
+      "pay": "Lương thực nhận mỗi tháng",
+      "rate": "{amount} một giờ"
     },
     "units": {
       "min": "{value} phút",
@@ -131,107 +128,52 @@
       "iceCream": "Kem"
     },
     "logging": {
-      "eyebrow": "Ghi chép",
       "title": "Không bao giờ phải gõ tay nữa.",
-      "body": "Hầu hết ứng dụng chi tiêu chết vì việc ghi chép quá mệt. Đây là ba lối đi tắt.",
-      "videoPlaceholder": "Video quay màn hình sắp có",
       "receiptScan": {
         "tab": "Quét hoá đơn",
         "title": "Chỉ cần chĩa vào hoá đơn.",
-        "body": "Camera mở ngay trong phiếu nhập, không phải màn hình riêng. Tổng tiền, cửa hàng và ngày quay lại đã điền sẵn, ảnh vẫn đính kèm.",
-        "points": {
-          "one": "Đọc tổng tiền, ngày và cửa hàng",
-          "two": "Giữ lại ảnh để dùng sau"
-        }
+        "body": "Camera mở ngay trong phiếu nhập, không phải màn hình riêng. Tổng tiền, cửa hàng và ngày quay lại đã điền sẵn, ảnh vẫn đính kèm."
       },
       "backTap": {
         "tab": "Chạm mặt lưng",
         "title": "Chạm hai lần vào mặt lưng.",
-        "body": "Một phím tắt gắn với Chạm Mặt Lưng của iOS sẽ mở bàn phím số cùng tài khoản và hạng mục gần nhất. Xong trước khi bạn rời quầy.",
-        "points": {
-          "one": "Từ trong túi đến ghi xong chỉ vài giây",
-          "two": "Không mở khoá, không phải tìm ứng dụng"
-        }
+        "body": "Một phím tắt gắn với Chạm Mặt Lưng của iOS sẽ mở bàn phím số cùng tài khoản và hạng mục gần nhất. Xong trước khi bạn rời quầy."
       },
       "applePay": {
         "tab": "Apple Pay",
         "title": "Hoặc cứ thanh toán như thường.",
-        "body": "Một tự động hoá nhận ra giao dịch Apple Pay và soạn sẵn khoản chi. Một thông báo, liếc qua hạng mục, vuốt đi là xong.",
-        "points": {
-          "one": "Bắt được những khoản bạn chẳng bao giờ tự ghi",
-          "two": "Chưa lưu gì cho tới khi bạn đồng ý"
-        }
-      }
-    },
-    "review": {
-      "eyebrow": "Nhìn lại",
-      "title": "Xem tiền đã đi đâu.",
-      "body": "Chọn một tuần, một tháng hay một năm. Một con số, số giờ đằng sau nó, và các hạng mục xếp theo thứ tự. Chạm vào bất kỳ mục nào để xem bên trong.",
-      "points": {
-        "one": "So với mức trung bình của chính bạn, không phải ngân sách của người lạ",
-        "two": "Bỏ một hạng mục hay một tài khoản, các con số tự tính lại",
-        "three": "Chỉ ghi nhận, không trách móc"
-      },
-      "chip": "{hours} giờ",
-      "mock": {
-        "title": "Xem lại chi tiêu",
-        "week": "Tuần",
-        "month": "Tháng",
-        "year": "Năm",
-        "spent": "Đã chi tuần này",
-        "calmer": "Yên ắng hơn mọi khi.",
-        "categories": {
-          "groceries": "Đi chợ",
-          "eatingOut": "Ăn ngoài",
-          "transport": "Đi lại"
-        }
+        "body": "Một tự động hoá nhận ra giao dịch Apple Pay và soạn sẵn khoản chi. Một thông báo, liếc qua hạng mục, vuốt đi là xong."
       }
     },
     "features": {
-      "eyebrow": "Tính năng",
-      "title": "Tất cả những gì còn lại bạn mong đợi, không ồn ào.",
+      "title": "Tất cả những gì còn lại bạn mong đợi.",
       "sentiment": {
         "title": "Lúc đó thấy thế nào",
-        "body": "Gắn nhãn hài lòng, bình thường hay tiếc cho mỗi khoản chi. Quy luật nói nhiều hơn con số tổng.",
-        "legend": "Thấy đáng"
+        "body": "Gắn nhãn hài lòng, bình thường hay tiếc cho mỗi khoản chi. Quy luật nói nhiều hơn con số tổng."
       },
       "commitments": {
         "title": "Khoản cố định",
-        "body": "Tiền nhà, bảo hiểm, phòng gym mà bạn cứ định huỷ. Nhìn thấy cả tháng trước khi nó xảy ra.",
-        "lockedIn": "/tháng đã bị khoá"
+        "body": "Tiền nhà, bảo hiểm, phòng gym mà bạn cứ định huỷ. Nhìn thấy cả tháng trước khi nó xảy ra."
       },
       "reimbursements": {
         "title": "Tiền sẽ quay lại",
-        "body": "Đánh dấu một khoản là được hoàn, nó sẽ chờ trong danh sách riêng cho tới khi tiền về.",
-        "employer": "Công ty",
-        "insurer": "Bảo hiểm y tế"
+        "body": "Đánh dấu một khoản là được hoàn, nó sẽ chờ trong danh sách riêng cho tới khi tiền về."
       },
       "insights": {
         "title": "Chín góc phân tích",
-        "body": "Cơ cấu, xu hướng, tỷ lệ tiết kiệm, cảm xúc, tài sản. Tất cả từ một menu.",
-        "savingsRate": "Tỷ lệ tiết kiệm",
-        "incomeTrend": "Xu hướng thu nhập",
-        "assets": "Tài sản"
+        "body": "Cơ cấu, xu hướng, tỷ lệ tiết kiệm, cảm xúc, tài sản. Tất cả từ một menu."
       },
       "split": {
         "title": "Chia hoá đơn",
-        "body": "Quét hoá đơn rồi chia từng món cho cả bàn. Chỉ phần của bạn được tính.",
-        "yourShare": "Phần của bạn"
+        "body": "Quét hoá đơn rồi chia từng món cho cả bàn. Chỉ phần của bạn được tính."
       },
       "modes": {
         "title": "Đơn giản hay đầy đủ",
-        "body": "Bắt đầu với một ví và một bàn phím số. Thêm tài khoản, chuyển khoản và ngoại tệ khi bạn cần.",
-        "simple": "Đơn giản",
-        "simpleNote": "Một ví",
-        "full": "Đầy đủ",
-        "fullNote": "Bật tất cả"
+        "body": "Bắt đầu với một ví và một bàn phím số. Thêm tài khoản, chuyển khoản và ngoại tệ khi bạn cần."
       },
       "budgets": {
         "title": "Ngân sách giữ nhịp cho bạn",
-        "body": "Đặt trần chi tiêu hằng tháng cho từng hạng mục. Thanh tiến độ cho biết hôm nay bạn nên ở đâu.",
-        "category": "Đi chợ",
-        "of": "trên {total}",
-        "pace": "Đúng nhịp, còn {days} ngày"
+        "body": "Đặt trần chi tiêu hằng tháng cho từng hạng mục. Thanh tiến độ cho biết hôm nay bạn nên ở đâu."
       },
       "calendar": {
         "title": "Một tháng đọc được",
@@ -239,9 +181,7 @@
       },
       "currency": {
         "title": "Mọi loại tiền tệ",
-        "body": "Ghi bằng đúng đồng tiền bạn đã trả. Tổng số được quy đổi, còn số gốc vẫn nằm trên dòng đó.",
-        "item": "Trả góp xe",
-        "paidIn": "Trả bằng {currency}"
+        "body": "Ghi bằng đúng đồng tiền bạn đã trả. Tổng số được quy đổi, còn số gốc vẫn nằm trên dòng đó."
       },
       "receipts": {
         "title": "Mọi hoá đơn đều được lưu",
@@ -249,38 +189,21 @@
       },
       "search": {
         "title": "Tìm được mọi thứ",
-        "body": "Tìm theo ghi chú hoặc cửa hàng, rồi lọc theo hạng mục, tài khoản, số tiền hay cảm giác lúc đó.",
-        "query": "cà phê",
-        "filterCategory": "Ăn uống",
-        "filterAccount": "Tiền mặt",
-        "filterSentiment": "Tiếc"
+        "body": "Tìm theo ghi chú hoặc cửa hàng, rồi lọc theo hạng mục, tài khoản, số tiền hay cảm giác lúc đó."
       },
       "assets": {
         "title": "Những gì bạn có",
         "body": "Theo dõi tài khoản và tài sản song song với chi tiêu, để bức tranh dài hạn cũng được tính đến."
       }
     },
-    "testimonials": {
-      "eyebrow": "Đánh giá",
-      "title": "Mọi người nói gì sau một tháng.",
-      "usersChoice": "Lựa chọn của người dùng"
+    "shelf": {
+      "previous": "Màn hình trước",
+      "next": "Màn hình tiếp theo"
     },
-    "privacy": {
-      "eyebrow": "Riêng tư",
-      "title": "Chi tiêu của bạn nằm lại trong máy bạn.",
-      "body": "Không cần tạo tài khoản, không cần kết nối ngân hàng. Mọi thứ nằm trên thiết bị của bạn, và bạn có thể xuất hoặc xoá toàn bộ bất cứ lúc nào.",
-      "onDevice": {
-        "title": "Chỉ trên thiết bị",
-        "body": "Không đám mây, không đồng bộ, không quảng cáo."
-      },
-      "import": {
-        "title": "Mang lịch sử của bạn theo",
-        "body": "Nhập bản sao lưu từ Money Manager rồi tiếp tục."
-      },
-      "link": "Đọc chính sách quyền riêng tư"
+    "testimonials": {
+      "eyebrow": "Đánh giá"
     },
     "why": {
-      "eyebrow": "Từ nhà phát triển",
       "title": "Vì sao tôi xây dựng ứng dụng này",
       "bookAlt": "Your Money or Your Life của Vicki Robin",
       "quote": "Bạn đang đánh đổi năng lượng sống của mình để lấy tiền",
@@ -292,7 +215,12 @@
     },
     "closing": {
       "title": "Xem tiền của bạn thực sự đáng giá bao nhiêu.",
-      "body": "Miễn phí và không cần tài khoản. Nhập giá trị mỗi giờ của bạn trong một phút, mọi con số sẽ có thêm một tầng nghĩa."
+      "body": "Miễn phí và không cần tài khoản.",
+      "facts": {
+        "onDevice": "Chỉ nằm trong máy bạn",
+        "noBank": "Không cần đăng nhập ngân hàng",
+        "quick": "Ghi xong trong vài giây"
+      }
     },
     "community": {
       "body": "Kết nối với người dùng khác, chia sẻ phản hồi và nhận mẹo trên máy chủ Discord của chúng tôi.",
@@ -341,7 +269,7 @@
   },
   "notFound": {
     "title": "Không tìm thấy trang",
-    "body": "Trang này không tồn tại. Có lẽ dù sao nó cũng tốn quá nhiều thời gian của bạn.",
+    "body": "Trang này không tồn tại.",
     "home": "Về trang chủ"
   },
   "privacy": {
@@ -956,13 +884,10 @@
     }
   },
   "costInHours": {
-    "eyebrow": "Lương tính bằng giờ",
     "title": "Một giờ làm việc mua được gì, theo từng nước",
     "intro": "Mọi mức giá đều có con số thứ hai: thời gian bạn đã làm để có nó. Trang này đặt mức lương chính thức của từng nước cạnh một món hàng giống nhau ở mọi nơi, nên có thể so xem một giờ mua được gì mà không phải tranh cãi trước về việc bỏ gì vào giỏ.",
     "compare": {
-      "base": "Mốc",
       "with": "So với",
-      "measure": "Đo cái gì",
       "caption": "Lương công bố và công sức cho một chiếc Big Mac, ở hai nước",
       "priceSource": "Giá Big Mac:"
     },
@@ -1043,7 +968,6 @@
     }
   },
   "tutorials": {
-    "eyebrow": "Hướng dẫn",
     "title": "Hướng dẫn",
     "intro": "Các hướng dẫn ngắn, đi từng màn hình, cho mọi thứ Money2Time làm được. Mỗi ảnh đều là ứng dụng thật, nút cần chạm được khoanh đỏ.",
     "searchPlaceholder": "Tìm hướng dẫn",

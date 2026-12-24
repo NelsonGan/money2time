@@ -12,15 +12,11 @@ export type LoggingClip = {
 };
 
 /**
- * Screen recordings for the "Never type an entry again" section.
- *
- * These are filmed on a real phone rather than captured off the screen, so
- * they are shown without the device frame the rest of the page uses — a phone
- * inside a phone reads as a mistake. A `null` slot falls back to a neutral
- * placeholder inside the frame, which is still the right treatment for a
- * screen capture if one ever replaces these.
+ * Films for the logging section, shot over a shoulder on a real phone, so they
+ * are shown without a drawn device frame: a phone inside a phone reads as a
+ * mistake.
  */
-export const LOGGING_VIDEOS: Record<LoggingMethod, LoggingClip | null> = {
+export const LOGGING_VIDEOS: Record<LoggingMethod, LoggingClip> = {
   receiptScan: {
     src: media("/videos/receipt-scan.mp4"),
     poster: media("/videos/receipt-scan.webp"),

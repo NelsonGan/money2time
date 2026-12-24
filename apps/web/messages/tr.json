@@ -82,14 +82,12 @@
     "ariaLabel": "Uygulama ekran görüntüleri",
     "alts": {
       "home": "Aylık işlem listesini, gelir ve gider toplamlarını ve her satın almanın arkasındaki çalışma saatlerini gösteren Money2Time ekran görüntüsü",
-      "privacy": "Gizliliği anlatan Money2Time ekran görüntüsü: 70.000+ kullanıcıdan 4,8 puan, veriler telefonunda saklanır ve senkronizasyon isteğe bağlıdır, reklam yok, hesap olmadan çevrimdışı çalışır, Your Money or Your Life'tan ilham alır",
       "assets": "Net varlıkları ve hesap bakiyelerini gösteren Money2Time ekran görüntüsü",
       "addExpense": "Ekran klavyesi ve sesli giriş ile hızlı gider girişi gösteren Money2Time ekran görüntüsü",
       "splitBill": "Bir hesabın birkaç kişi arasında eşit bölüşüldüğünü ve herkesin payını gösteren Money2Time ekran görüntüsü",
       "insights": "Kategoriye göre gider dağılımı pasta grafiğini gösteren Money2Time ekran görüntüsü",
       "budgeting": "Kategorilere göre aylık bütçeleri, ilerleme çubuklarını ve her birinde kalan tutarı gösteren Money2Time ekran görüntüsü",
-      "recurrings": "Düzenli yükümlülükleri ve sıklıklarını gösteren Money2Time ekran görüntüsü",
-      "hourlyRates": "Aylara göre saatlik değer geçmişini gösteren Money2Time ekran görüntüsü"
+      "recurrings": "Düzenli yükümlülükleri ve sıklıklarını gösteren Money2Time ekran görüntüsü"
     }
   },
   "home": {
@@ -103,12 +101,11 @@
     },
     "hero": {
       "title": "Her fiyatın iki sayısı vardır.",
-      "subtitle": "Money2Time harcamalarını her uygulama gibi kaydeder, sonra aynı tutarı hayatının saatleri olarak gösterir.",
-      "badges": {
-        "onDevice": "Telefonunda kalır",
-        "noBank": "Banka girişi yok",
-        "quick": "Saniyeler içinde kaydedilir"
-      }
+      "subtitle": "Money2Time harcamalarını her uygulama gibi kaydeder, sonra aynı tutarı hayatının saatleri olarak gösterir."
+    },
+    "cost": {
+      "pay": "Aylık net maaşın",
+      "rate": "Saatte {amount}"
     },
     "units": {
       "min": "{value} dk",
@@ -131,107 +128,52 @@
       "iceCream": "Dondurma"
     },
     "logging": {
-      "eyebrow": "Kayıt",
       "title": "Bir daha elle kayıt girme.",
-      "body": "Çoğu harcama uygulaması ölür, çünkü kayıt tutmak iştir. İşte üç kısa yol.",
-      "videoPlaceholder": "Ekran kaydı yakında",
       "receiptScan": {
         "tab": "Fiş tara",
         "title": "Fişe doğrult.",
-        "body": "Kamera ayrı bir ekranda değil, kayıt formunun içinde açılır. Tutar, satıcı ve tarih dolu olarak döner, fotoğraf da ekli kalır.",
-        "points": {
-          "one": "Tutarı, tarihi ve satıcıyı okur",
-          "two": "Fotoğrafı sonrası için saklar"
-        }
+        "body": "Kamera ayrı bir ekranda değil, kayıt formunun içinde açılır. Tutar, satıcı ve tarih dolu olarak döner, fotoğraf da ekli kalır."
       },
       "backTap": {
         "tab": "Arkaya dokunma",
         "title": "Telefonun arkasına iki kez dokun.",
-        "body": "iOS'un Arkaya Dokunma özelliğine bağlı bir kısayol, son hesabın ve kategorin hazır şekilde tuş takımını açar. Kasadan ayrılmadan biter.",
-        "points": {
-          "one": "Cepten kayda saniyeler içinde",
-          "two": "Kilit açmak yok, uygulama aramak yok"
-        }
+        "body": "iOS'un Arkaya Dokunma özelliğine bağlı bir kısayol, son hesabın ve kategorin hazır şekilde tuş takımını açar. Kasadan ayrılmadan biter."
       },
       "applePay": {
         "tab": "Apple Pay",
         "title": "Ya da her zamanki gibi öde.",
-        "body": "Bir otomasyon Apple Pay ödemesini fark eder ve kaydı hazırlar. Tek bildirim, kategoriye bir bakış, kaydır geç.",
-        "points": {
-          "one": "Elle asla girmeyeceğin şeyleri yakalar",
-          "two": "Sen onaylamadan hiçbir şey kaydedilmez"
-        }
-      }
-    },
-    "review": {
-      "eyebrow": "Değerlendirme",
-      "title": "Nereye gittiğini gör.",
-      "body": "Bir hafta, bir ay ya da bir yıl seç. Tek bir tutar, arkasındaki saatler ve kategorilerin sıralı halde. Birine dokun, içinde ne olduğunu gör.",
-      "points": {
-        "one": "Bir yabancının bütçesiyle değil, kendi ortalamanla karşılaştırılır",
-        "two": "Bir kategoriyi ya da hesabı çıkar, sayılar kendini yeniden hesaplar",
-        "three": "Gözlem var, azar yok"
-      },
-      "chip": "{hours} saat",
-      "mock": {
-        "title": "Harcamaları incele",
-        "week": "Hafta",
-        "month": "Ay",
-        "year": "Yıl",
-        "spent": "Bu hafta harcanan",
-        "calmer": "Her zamankinden sakin.",
-        "categories": {
-          "groceries": "Market",
-          "eatingOut": "Dışarıda yemek",
-          "transport": "Ulaşım"
-        }
+        "body": "Bir otomasyon Apple Pay ödemesini fark eder ve kaydı hazırlar. Tek bildirim, kategoriye bir bakış, kaydır geç."
       }
     },
     "features": {
-      "eyebrow": "Özellikler",
-      "title": "Beklediğin diğer her şey, gürültü çıkarmadan.",
+      "title": "Beklediğin diğer her şey.",
       "sentiment": {
         "title": "Nasıl hissettirdi",
-        "body": "Bir alışverişi mutlu, nötr ya da pişman diye işaretle. Örüntü toplamdan çok şey söyler.",
-        "legend": "Değdi"
+        "body": "Bir alışverişi mutlu, nötr ya da pişman diye işaretle. Örüntü toplamdan çok şey söyler."
       },
       "commitments": {
         "title": "Sabit giderler",
-        "body": "Kira, sigorta, iptal etmeyi düşünüp durduğun spor salonu. Ayı, gelmeden gör.",
-        "lockedIn": "/ay bağlı"
+        "body": "Kira, sigorta, iptal etmeyi düşünüp durduğun spor salonu. Ayı, gelmeden gör."
       },
       "reimbursements": {
         "title": "Geri gelen para",
-        "body": "Bir gideri geri ödenecek diye işaretle, gelene kadar kendi listesinde beklesin.",
-        "employer": "İşveren",
-        "insurer": "Sağlık sigortası"
+        "body": "Bir gideri geri ödenecek diye işaretle, gelene kadar kendi listesinde beklesin."
       },
       "insights": {
         "title": "Dokuz analiz",
-        "body": "Dağılımlar, eğilimler, tasarruf oranı, duygu, varlıklar. Hepsi tek bir menüden.",
-        "savingsRate": "Tasarruf oranı",
-        "incomeTrend": "Gelir eğilimi",
-        "assets": "Varlıklar"
+        "body": "Dağılımlar, eğilimler, tasarruf oranı, duygu, varlıklar. Hepsi tek bir menüden."
       },
       "split": {
         "title": "Hesabı bölüşmek",
-        "body": "Fişi tara, kalemleri masadakilere dağıt. Yalnızca senin payın sayılır.",
-        "yourShare": "Senin payın"
+        "body": "Fişi tara, kalemleri masadakilere dağıt. Yalnızca senin payın sayılır."
       },
       "modes": {
         "title": "Basit ya da tam",
-        "body": "Tek bir cüzdan ve bir tuş takımıyla başla. Hesapları, transferleri ve para birimlerini gerektiğinde ekle.",
-        "simple": "Basit",
-        "simpleNote": "Tek cüzdan",
-        "full": "Tam",
-        "fullNote": "Her şey açık"
+        "body": "Tek bir cüzdan ve bir tuş takımıyla başla. Hesapları, transferleri ve para birimlerini gerektiğinde ekle."
       },
       "budgets": {
         "title": "Sana tempo tutan bütçeler",
-        "body": "Kategori başına aylık bir tavan belirle. Çubuk bugün nerede olman gerektiğini gösterir.",
-        "category": "Market",
-        "of": "/ {total}",
-        "pace": "Tempoda, {days} gün kaldı"
+        "body": "Kategori başına aylık bir tavan belirle. Çubuk bugün nerede olman gerektiğini gösterir."
       },
       "calendar": {
         "title": "Okunabilen bir ay",
@@ -239,9 +181,7 @@
       },
       "currency": {
         "title": "Her para birimi",
-        "body": "Hangi para birimiyle ödediysen onunla kaydet. Toplamlar çevrilir, orijinal tutar satırda kalır.",
-        "item": "Taşıt kredisi",
-        "paidIn": "{currency} ile ödendi"
+        "body": "Hangi para birimiyle ödediysen onunla kaydet. Toplamlar çevrilir, orijinal tutar satırda kalır."
       },
       "receipts": {
         "title": "Her fiş dosyalanmış",
@@ -249,38 +189,21 @@
       },
       "search": {
         "title": "Her şeyi bul",
-        "body": "Nota ya da satıcıya göre ara, sonra kategoriye, hesaba, tutara veya hissine göre daralt.",
-        "query": "kahve",
-        "filterCategory": "Yemek",
-        "filterAccount": "Nakit",
-        "filterSentiment": "Pişman"
+        "body": "Nota ya da satıcıya göre ara, sonra kategoriye, hesaba, tutara veya hissine göre daralt."
       },
       "assets": {
         "title": "Neyin var",
         "body": "Hesapları ve varlıkları harcamaların yanında takip et, uzun vade de sayılsın."
       }
     },
-    "testimonials": {
-      "eyebrow": "Yorumlar",
-      "title": "İnsanlar bir ay sonra ne diyor.",
-      "usersChoice": "Kullanıcıların tercihi"
+    "shelf": {
+      "previous": "Önceki ekran",
+      "next": "Sonraki ekran"
     },
-    "privacy": {
-      "eyebrow": "Gizlilik",
-      "title": "Harcamaların telefonunda kalır.",
-      "body": "Açılacak hesap yok, bağlanacak banka yok. Her şey cihazında yaşar ve istediğin an tümünü dışa aktarabilir ya da silebilirsin.",
-      "onDevice": {
-        "title": "Yalnızca cihazda",
-        "body": "Bulut yok, senkronizasyon yok, reklam yok."
-      },
-      "import": {
-        "title": "Geçmişini yanında getir",
-        "body": "Money Manager yedeğini içe aktar ve kaldığın yerden devam et."
-      },
-      "link": "Gizlilik politikasını oku"
+    "testimonials": {
+      "eyebrow": "Yorumlar"
     },
     "why": {
-      "eyebrow": "Geliştiriciden",
       "title": "Bunu Neden Yaptım",
       "bookAlt": "Vicki Robin'in Your Money or Your Life kitabı",
       "quote": "Yaşam enerjinizi para karşılığında takas ediyorsunuz",
@@ -292,7 +215,12 @@
     },
     "closing": {
       "title": "Paranın gerçekte neye mal olduğunu gör.",
-      "body": "Ücretsiz ve hesap gerekmiyor. Saatlik değerini bir dakikada gir, her sayı ikinci bir anlam kazansın."
+      "body": "Ücretsiz ve hesap gerekmiyor.",
+      "facts": {
+        "onDevice": "Telefonunda kalır",
+        "noBank": "Banka girişi yok",
+        "quick": "Saniyeler içinde kaydedilir"
+      }
     },
     "community": {
       "body": "Diğer kullanıcılarla bağlantı kurun, geri bildirim paylaşın ve Discord sunucumuzda ipuçları alın.",
@@ -341,7 +269,7 @@
   },
   "notFound": {
     "title": "Sayfa bulunamadı",
-    "body": "Bu sayfa yok. Belki de zamanınızdan gereğinden fazla götürüyordur.",
+    "body": "Bu sayfa yok.",
     "home": "Ana sayfaya git"
   },
   "privacy": {
@@ -956,13 +884,10 @@
     }
   },
   "costInHours": {
-    "eyebrow": "Saat cinsinden maaşlar",
     "title": "Bir saatlik çalışma neye yetiyor, ülke ülke",
     "intro": "Her fiyatın ikinci bir sayısı vardır: onun için çalıştığınız süre. Bu sayfa her ülkenin resmi maaş verisini, her yerde aynı olan tek bir ürünle karşılaştırır; böylece bir saatin neye yettiği, sepete ne konduğu tartışılmadan kıyaslanabilir.",
     "compare": {
-      "base": "Temel",
       "with": "Şununla karşılaştır",
-      "measure": "Neyi ölçüyor",
       "caption": "Yayımlanan maaş ve bir Big Mac için gereken çalışma, iki ülkede",
       "priceSource": "Big Mac fiyatları:"
     },
@@ -1043,7 +968,6 @@
     }
   },
   "tutorials": {
-    "eyebrow": "Kılavuzlar",
     "title": "Kılavuzlar",
     "intro": "Money2Time'ın yaptığı her şey için kısa, ekran ekran ilerleyen kılavuzlar. Her görüntü gerçek uygulamadan ve dokunulacak düğme kırmızıyla işaretli.",
     "searchPlaceholder": "Kılavuzlarda ara",

@@ -82,14 +82,12 @@
     "ariaLabel": "Captures d'écran de l'app",
     "alts": {
       "home": "Capture d'écran de Money2Time montrant la liste mensuelle des transactions avec les totaux des revenus et des dépenses et les heures de travail derrière chaque achat",
-      "privacy": "Capture d'écran de Money2Time sur la confidentialité : noté 4,8 par plus de 70 000 utilisateurs, données stockées sur votre téléphone avec synchro facultative, sans publicité, fonctionne hors ligne sans compte, inspiré de Your Money or Your Life",
       "assets": "Capture d'écran de Money2Time montrant le patrimoine net et les soldes des comptes",
       "addExpense": "Capture d'écran de Money2Time montrant la saisie rapide d'une dépense avec le clavier à l'écran et la saisie vocale",
       "splitBill": "Capture d'écran de Money2Time montrant une note partagée à parts égales entre plusieurs personnes avec la part de chacun",
       "insights": "Capture d'écran de Money2Time montrant un graphique circulaire de répartition des dépenses par catégorie",
       "budgeting": "Capture d'écran de Money2Time montrant les budgets mensuels par catégorie avec des barres de progression et le montant restant pour chacun",
-      "recurrings": "Capture d'écran de Money2Time montrant les engagements récurrents et leur fréquence",
-      "hourlyRates": "Capture d'écran de Money2Time montrant l'historique mensuel de la valeur horaire"
+      "recurrings": "Capture d'écran de Money2Time montrant les engagements récurrents et leur fréquence"
     }
   },
   "home": {
@@ -103,12 +101,11 @@
     },
     "hero": {
       "title": "Chaque prix a deux chiffres.",
-      "subtitle": "Money2Time suit vos dépenses comme n'importe quelle autre app, puis affiche le même montant en heures de votre vie.",
-      "badges": {
-        "onDevice": "Reste sur votre téléphone",
-        "noBank": "Aucun accès bancaire",
-        "quick": "Saisi en quelques secondes"
-      }
+      "subtitle": "Money2Time suit vos dépenses comme n'importe quelle autre app, puis affiche le même montant en heures de votre vie."
+    },
+    "cost": {
+      "pay": "Votre salaire net par mois",
+      "rate": "{amount} de l'heure"
     },
     "units": {
       "min": "{value} min",
@@ -131,107 +128,52 @@
       "iceCream": "Glace"
     },
     "logging": {
-      "eyebrow": "Saisie",
       "title": "Ne tapez plus jamais une dépense.",
-      "body": "La plupart des applis meurent parce que saisir, c'est du travail. Voici trois façons d'entrer.",
-      "videoPlaceholder": "Capture d'écran bientôt disponible",
       "receiptScan": {
         "tab": "Scanner un ticket",
         "title": "Visez le ticket.",
-        "body": "L'appareil photo s'ouvre dans la fiche de saisie, pas sur un écran à part. Le total, le commerçant et la date reviennent remplis, et la photo reste attachée.",
-        "points": {
-          "one": "Lit le total, la date et le commerçant",
-          "two": "Garde la photo pour plus tard"
-        }
+        "body": "L'appareil photo s'ouvre dans la fiche de saisie, pas sur un écran à part. Le total, le commerçant et la date reviennent remplis, et la photo reste attachée."
       },
       "backTap": {
         "tab": "Toucher l'arrière",
         "title": "Touchez deux fois l'arrière.",
-        "body": "Un raccourci sur « Toucher l'arrière » d'iOS ouvre le clavier avec votre dernier compte et votre dernière catégorie prêts. C'est fait avant de quitter la caisse.",
-        "points": {
-          "one": "De la poche à la dépense enregistrée en quelques secondes",
-          "two": "Sans déverrouiller, sans chercher l'app"
-        }
+        "body": "Un raccourci sur « Toucher l'arrière » d'iOS ouvre le clavier avec votre dernier compte et votre dernière catégorie prêts. C'est fait avant de quitter la caisse."
       },
       "applePay": {
         "tab": "Apple Pay",
         "title": "Ou payez simplement comme d'habitude.",
-        "body": "Une automatisation repère un achat Apple Pay et prépare la dépense. Une notification, un coup d'œil à la catégorie, et c'est balayé.",
-        "points": {
-          "one": "Capte ce que vous ne noteriez jamais à la main",
-          "two": "Rien n'est enregistré tant que vous ne le dites pas"
-        }
-      }
-    },
-    "review": {
-      "eyebrow": "Bilan",
-      "title": "Voyez où c'est parti.",
-      "body": "Choisissez une semaine, un mois ou une année. Un montant, les heures derrière, et vos catégories classées. Touchez-en une pour voir ce qu'elle contient.",
-      "points": {
-        "one": "Comparé à votre propre moyenne, pas au budget d'un inconnu",
-        "two": "Excluez une catégorie ou un compte et les chiffres se recalculent",
-        "three": "Des observations, pas des reproches"
-      },
-      "chip": "{hours} heures",
-      "mock": {
-        "title": "Bilan des dépenses",
-        "week": "Semaine",
-        "month": "Mois",
-        "year": "Année",
-        "spent": "Dépensé cette semaine",
-        "calmer": "Plus calme que d'habitude.",
-        "categories": {
-          "groceries": "Courses",
-          "eatingOut": "Restaurants",
-          "transport": "Transport"
-        }
+        "body": "Une automatisation repère un achat Apple Pay et prépare la dépense. Une notification, un coup d'œil à la catégorie, et c'est balayé."
       }
     },
     "features": {
-      "eyebrow": "Fonctionnalités",
-      "title": "Tout le reste, sans faire de bruit.",
+      "title": "Tout le reste.",
       "sentiment": {
         "title": "Ce que ça vous a fait",
-        "body": "Marquez un achat content, neutre ou regretté. Le motif en dit plus que le total.",
-        "legend": "Ça valait le coup"
+        "body": "Marquez un achat content, neutre ou regretté. Le motif en dit plus que le total."
       },
       "commitments": {
         "title": "Engagements",
-        "body": "Loyer, assurance, la salle que vous voulez résilier. Voyez le mois avant qu'il arrive.",
-        "lockedIn": "/mois déjà engagés"
+        "body": "Loyer, assurance, la salle que vous voulez résilier. Voyez le mois avant qu'il arrive."
       },
       "reimbursements": {
         "title": "L'argent qui revient",
-        "body": "Marquez une dépense comme remboursable et elle attend dans sa propre liste jusqu'à ce qu'elle rentre.",
-        "employer": "Employeur",
-        "insurer": "Mutuelle"
+        "body": "Marquez une dépense comme remboursable et elle attend dans sa propre liste jusqu'à ce qu'elle rentre."
       },
       "insights": {
         "title": "Neuf analyses",
-        "body": "Répartitions, tendances, taux d'épargne, ressenti, patrimoine. Le tout depuis un seul menu.",
-        "savingsRate": "Taux d'épargne",
-        "incomeTrend": "Tendance des revenus",
-        "assets": "Patrimoine"
+        "body": "Répartitions, tendances, taux d'épargne, ressenti, patrimoine. Le tout depuis un seul menu."
       },
       "split": {
         "title": "Partager l'addition",
-        "body": "Scannez le ticket, attribuez les articles autour de la table. Seule votre part compte.",
-        "yourShare": "Votre part"
+        "body": "Scannez le ticket, attribuez les articles autour de la table. Seule votre part compte."
       },
       "modes": {
         "title": "Simple ou complet",
-        "body": "Commencez avec un portefeuille et un clavier. Ajoutez comptes, virements et devises quand vous en avez besoin.",
-        "simple": "Simple",
-        "simpleNote": "Un portefeuille",
-        "full": "Complet",
-        "fullNote": "Tout activé"
+        "body": "Commencez avec un portefeuille et un clavier. Ajoutez comptes, virements et devises quand vous en avez besoin."
       },
       "budgets": {
         "title": "Des budgets qui suivent le rythme",
-        "body": "Fixez un plafond mensuel par catégorie. La barre montre où vous devriez en être aujourd'hui.",
-        "category": "Courses",
-        "of": "sur {total}",
-        "pace": "Dans les temps, encore {days} jours"
+        "body": "Fixez un plafond mensuel par catégorie. La barre montre où vous devriez en être aujourd'hui."
       },
       "calendar": {
         "title": "Un mois qui se lit",
@@ -239,9 +181,7 @@
       },
       "currency": {
         "title": "Toutes les devises",
-        "body": "Saisissez dans la devise payée. Les totaux sont convertis, l'original reste sur la ligne.",
-        "item": "Crédit auto",
-        "paidIn": "Payé en {currency}"
+        "body": "Saisissez dans la devise payée. Les totaux sont convertis, l'original reste sur la ligne."
       },
       "receipts": {
         "title": "Chaque ticket, classé",
@@ -249,38 +189,21 @@
       },
       "search": {
         "title": "Retrouvez tout",
-        "body": "Cherchez par note ou commerçant, puis affinez par catégorie, compte, montant ou ressenti.",
-        "query": "café",
-        "filterCategory": "Alimentation",
-        "filterAccount": "Espèces",
-        "filterSentiment": "Regretté"
+        "body": "Cherchez par note ou commerçant, puis affinez par catégorie, compte, montant ou ressenti."
       },
       "assets": {
         "title": "Ce que vous possédez",
         "body": "Suivez comptes et actifs à côté des dépenses, pour que la vision longue compte aussi."
       }
     },
-    "testimonials": {
-      "eyebrow": "Avis",
-      "title": "Ce que les gens disent après un mois.",
-      "usersChoice": "Choix des utilisateurs"
+    "shelf": {
+      "previous": "Écran précédent",
+      "next": "Écran suivant"
     },
-    "privacy": {
-      "eyebrow": "Confidentialité",
-      "title": "Vos dépenses restent sur votre téléphone.",
-      "body": "Aucun compte à créer, aucune banque à connecter. Tout vit sur votre appareil, et vous pouvez tout exporter ou tout supprimer quand vous voulez.",
-      "onDevice": {
-        "title": "Sur l'appareil uniquement",
-        "body": "Pas de cloud, pas de synchro, pas de pub."
-      },
-      "import": {
-        "title": "Emportez votre historique",
-        "body": "Importez une sauvegarde Money Manager et continuez."
-      },
-      "link": "Lire la politique de confidentialité"
+    "testimonials": {
+      "eyebrow": "Avis"
     },
     "why": {
-      "eyebrow": "Mot du développeur",
       "title": "Pourquoi j'ai créé cette app",
       "bookAlt": "Your Money or Your Life de Vicki Robin",
       "quote": "Vous échangez votre énergie de vie contre de l'argent",
@@ -292,7 +215,12 @@
     },
     "closing": {
       "title": "Voyez ce que votre argent coûte vraiment.",
-      "body": "Gratuit, sans compte. Indiquez votre valeur horaire en une minute et chaque chiffre prend un second sens."
+      "body": "Gratuit, sans compte.",
+      "facts": {
+        "onDevice": "Reste sur votre téléphone",
+        "noBank": "Aucun accès bancaire",
+        "quick": "Saisi en quelques secondes"
+      }
     },
     "community": {
       "body": "Échangez avec d'autres utilisateurs, partagez vos retours et obtenez des astuces sur notre serveur Discord.",
@@ -341,7 +269,7 @@
   },
   "notFound": {
     "title": "Page introuvable",
-    "body": "Cette page n'existe pas. Peut-être qu'elle coûte trop cher en temps de toute façon.",
+    "body": "Cette page n'existe pas.",
     "home": "Accueil"
   },
   "privacy": {
@@ -956,13 +884,10 @@
     }
   },
   "costInHours": {
-    "eyebrow": "Salaires en heures",
     "title": "Ce qu'achète une heure de travail, pays par pays",
     "intro": "Chaque prix a un second chiffre : le temps que vous avez travaillé pour l'obtenir. Cette page confronte le salaire officiel de chaque pays à un produit identique partout, de sorte que l'on peut comparer ce qu'achète une heure sans discuter d'abord du contenu du panier.",
     "compare": {
-      "base": "Référence",
       "with": "Comparer avec",
-      "measure": "Ce qui est mesuré",
       "caption": "Salaire publié et le travail pour un Big Mac, dans deux pays",
       "priceSource": "Prix du Big Mac :"
     },
@@ -1043,7 +968,6 @@
     }
   },
   "tutorials": {
-    "eyebrow": "Guides",
     "title": "Tutoriels",
     "intro": "Des parcours courts, image par image, pour tout ce que fait Money2Time. Chaque capture vient de la vraie application, avec le bouton à toucher entouré en rouge.",
     "searchPlaceholder": "Rechercher un tutoriel",

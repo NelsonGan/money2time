@@ -9,7 +9,7 @@ import type { Locale } from "@/i18n/routing";
  */
 export const WORK_HOURS_PER_MONTH = 178;
 
-/** The things the price ticker prices up. */
+/** The things the home page prices up. */
 export type PriceKey =
   | "coffee"
   | "lunch"
@@ -52,12 +52,6 @@ export type Market = {
   /** What each thing costs in that market. These are local price points, not
    *  conversions of the US ones — a coffee is not a coffee at the same rate. */
   prices: Record<PriceKey, number>;
-  /** The multi-currency card needs a purchase made in someone else's money,
-   *  so each market gets a trip it plausibly takes. `local` is roughly what
-   *  it comes to back home. It must never be a currency the locales served by
-   *  this market spend at home — the US market backs every language-only
-   *  locale, so its choice has to be foreign to all of them. */
-  foreign: { currency: string; amount: number; local: number };
 };
 
 const US: Market = {
@@ -80,11 +74,6 @@ const US: Market = {
     rent: 1850,
     flight: 318,
     iceCream: 6.2,
-  },
-  foreign: {
-    currency: "AUD",
-    amount: 400,
-    local: 265,
   },
 };
 
@@ -109,11 +98,6 @@ const GB: Market = {
     flight: 180,
     iceCream: 4.2,
   },
-  foreign: {
-    currency: "EUR",
-    amount: 250,
-    local: 215,
-  },
 };
 
 const AU: Market = {
@@ -136,11 +120,6 @@ const AU: Market = {
     rent: 2200,
     flight: 320,
     iceCream: 7,
-  },
-  foreign: {
-    currency: "THB",
-    amount: 9500,
-    local: 430,
   },
 };
 
@@ -165,11 +144,6 @@ const CA: Market = {
     flight: 295,
     iceCream: 6.5,
   },
-  foreign: {
-    currency: "USD",
-    amount: 250,
-    local: 345,
-  },
 };
 
 const IN: Market = {
@@ -192,11 +166,6 @@ const IN: Market = {
     rent: 32000,
     flight: 6500,
     iceCream: 150,
-  },
-  foreign: {
-    currency: "AED",
-    amount: 900,
-    local: 21000,
   },
 };
 
@@ -221,11 +190,6 @@ const MY: Market = {
     flight: 320,
     iceCream: 9.5,
   },
-  foreign: {
-    currency: "THB",
-    amount: 9500,
-    local: 1250,
-  },
 };
 
 const NZ: Market = {
@@ -248,11 +212,6 @@ const NZ: Market = {
     rent: 2400,
     flight: 260,
     iceCream: 7.5,
-  },
-  foreign: {
-    currency: "AUD",
-    amount: 400,
-    local: 440,
   },
 };
 
@@ -277,11 +236,6 @@ const PH: Market = {
     flight: 4500,
     iceCream: 120,
   },
-  foreign: {
-    currency: "JPY",
-    amount: 45000,
-    local: 17000,
-  },
 };
 
 const SG: Market = {
@@ -304,11 +258,6 @@ const SG: Market = {
     rent: 2800,
     flight: 380,
     iceCream: 5,
-  },
-  foreign: {
-    currency: "MYR",
-    amount: 1200,
-    local: 360,
   },
 };
 
@@ -333,11 +282,6 @@ const BR: Market = {
     flight: 800,
     iceCream: 15,
   },
-  foreign: {
-    currency: "USD",
-    amount: 250,
-    local: 1350,
-  },
 };
 
 const ZA: Market = {
@@ -360,11 +304,6 @@ const ZA: Market = {
     rent: 9500,
     flight: 1800,
     iceCream: 60,
-  },
-  foreign: {
-    currency: "EUR",
-    amount: 250,
-    local: 5100,
   },
 };
 
@@ -415,37 +354,6 @@ export function marketFor(locale: string): Market {
 }
 
 /**
- * The mock UIs also show figures that are not prices — a month's spend, a
- * budget, a net worth. They are held as a share of take-home pay so they
- * stay plausible in every market without another table of magic numbers.
- */
-const SCENE = {
-  monthlyCommitments: 0.5618,
-  weekSpend: 0.1062,
-  weekGroceries: 0.0398,
-  weekEatingOut: 0.02795,
-  weekTransport: 0.021,
-  reimbursedEmployer: 0.0543,
-  reimbursedInsurer: 0.0201,
-  transaction: 0.00747,
-  budgetSpent: 0.1354,
-  budgetTotal: 0.1747,
-  netWorth: 10.526,
-} as const;
-
-export type SceneKey = keyof typeof SCENE;
-
-/**
- * Rounds a derived figure to a step that suits its size, so it reads like a
- * real number on a real screen rather than a conversion to four decimals.
- */
-function tidy(value: number, decimals: 0 | 2) {
-  const magnitude = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(value, 1))) - 1);
-  const step = decimals === 0 ? Math.max(10, magnitude) : Math.max(0.05, magnitude / 10);
-  return Math.round((Math.round(value / step) * step) * 100) / 100;
-}
-
-/**
  * Minor units appear only when the amount actually has them, so a price reads
  * "$4.50" while a month's total reads "$2,570" rather than "$2,570.00".
  */
@@ -468,45 +376,27 @@ export function formatAmount(locale: string, value: number) {
 }
 
 /**
- * Every money figure on the marketing page, priced in the visitor's market
- * and converted to time at that market's take-home rate.
+ * Every money figure on the marketing pages, priced in the visitor's market
+ * and converted to time at that market's take-home rate, or at `takeHome` a
+ * month once the visitor has said what they earn.
  */
-export function useMoney() {
+export function useMoney(takeHome?: number) {
   const locale = useLocale();
   const format = useFormatter();
   const tu = useTranslations("home.units");
 
   const market = marketFor(locale);
-  const perHour = market.takeHome / WORK_HOURS_PER_MONTH;
+  const perHour = (takeHome ?? market.takeHome) / WORK_HOURS_PER_MONTH;
 
   /** Formats a figure already expressed in the market's currency. */
-  const amount = (value: number) =>
-    format.number(value, currencyOptions(market, value));
-
-  /** What a thing costs here. */
-  const price = (key: PriceKey) => amount(market.prices[key]);
-
-  /** The foreign-currency purchase, in the money it was actually paid in. */
-  const foreignAmount = () =>
-    format.number(market.foreign.amount, {
-      style: "currency",
-      currency: market.foreign.currency,
-      maximumFractionDigits: 0,
-    });
-
-  /** One of the mock-UI figures, sized to this market's take-home pay. */
-  const scene = (key: SceneKey) => tidy(SCENE[key] * market.takeHome, market.decimals);
+  const amount = (value: number) => format.number(value, currencyOptions(market, value));
 
   /** How long you work for a given amount, in hours. */
   const hoursFor = (value: number) => value / perHour;
 
-  /** Just the number of hours, formatted for the locale. */
-  const hoursLabel = (value: number) =>
-    format.number(hoursFor(value), { maximumFractionDigits: 1 });
-
   /**
-   * The same figure as a phrase: minutes under the hour, then one decimal,
-   * then whole hours once a tenth of an hour stops meaning anything.
+   * That time as a phrase: minutes under the hour, then one decimal, then
+   * whole hours once a tenth of an hour stops meaning anything.
    */
   const duration = (value: number) => {
     const hours = hoursFor(value);
@@ -516,24 +406,17 @@ export function useMoney() {
     }
 
     return tu("hours", {
-      value: format.number(hours, {
-        maximumFractionDigits: hours < 10 ? 1 : 0,
-      }),
+      value: format.number(hours, { maximumFractionDigits: hours < 10 ? 1 : 0 }),
     });
   };
 
   return {
     amount,
     duration,
-    foreign: market.foreign,
-    foreignAmount,
     hoursFor,
-    hoursLabel,
-    price,
-    /** Time cost of one of the priced things. */
+    perHour,
+    /** What a thing costs here, and the same in time. */
+    price: (key: PriceKey) => amount(market.prices[key]),
     priceDuration: (key: PriceKey) => duration(market.prices[key]),
-    scene,
-    /** A scene figure, formatted. */
-    sceneAmount: (key: SceneKey) => amount(scene(key)),
   };
 }

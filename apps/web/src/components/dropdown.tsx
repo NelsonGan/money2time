@@ -76,7 +76,7 @@ export function Dropdown<T extends string>({
       <button
         id={buttonId}
         type="button"
-        aria-label={ariaLabel}
+        aria-label={`${ariaLabel}: ${selectedOption.label}`}
         aria-controls={listboxId}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
