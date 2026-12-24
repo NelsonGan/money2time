@@ -243,7 +243,15 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
     category: 'organize',
     title: 'Spend in another currency',
     summary: 'Track a second currency and keep your totals in one place.',
-    keywords: ['currency', 'exchange rate', 'foreign', 'fx', 'travel money', 'conversion'],
+    keywords: [
+      'currency',
+      'exchange rate',
+      'foreign',
+      'fx',
+      'travel money',
+      'conversion',
+      'converter',
+    ],
     steps: [
       {
         image: 'multi-currency-1',
@@ -253,20 +261,25 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
       {
         image: 'multi-currency-2',
         title: 'Confirm your main currency',
-        body: 'Every chart and total is reported in this one. Everything else converts into it.',
+        body: 'It is the note at the top. Every chart and total is reported in this one, and everything else converts into it.',
       },
       {
         image: 'multi-currency-3',
         title: 'Add the one you need',
-        body: 'Tap Add and choose it. The free plan includes one extra currency.',
+        body: 'Tap + and choose it. The free plan includes one extra currency.',
       },
       {
         image: 'multi-currency-4',
-        title: 'Keep rates fresh',
-        body: 'Update rates pulls the latest. You can also tap a currency and type a rate yourself.',
+        title: 'Check a price on a trip',
+        body: 'Tap a currency to put its note at the top, then type what the price tag says. The board shows what that is in yours.',
       },
       {
         image: 'multi-currency-5',
+        title: 'Keep rates fresh',
+        body: 'The round button gets the latest. To use a rate of your own, tap the one on the note.',
+      },
+      {
+        image: 'multi-currency-6',
         title: 'Log in either one',
         body: 'The entry screen gets a currency button. The rate is saved with the entry, so old totals never drift when rates move.',
       },

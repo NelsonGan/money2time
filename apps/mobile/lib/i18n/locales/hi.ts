@@ -174,7 +174,6 @@ const hi = {
     manual_badge: 'मैनुअल',
     use_automatic: 'स्वचालित दर का उपयोग करें',
     add_currency: 'मुद्रा जोड़ें',
-    add: 'जोड़ें',
     choose_currency: 'मुद्रा चुनें',
     search_currency: 'मुद्रा खोजें',
     no_currency_match: 'कोई मेल खाती मुद्रा नहीं',

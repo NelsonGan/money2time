@@ -175,7 +175,6 @@ const nb = {
     manual_badge: 'Manuell',
     use_automatic: 'Bruk automatisk kurs',
     add_currency: 'Legg til valuta',
-    add: 'Legg til',
     choose_currency: 'Velg valuta',
     search_currency: 'Søk valuta',
     no_currency_match: 'Ingen samsvarende valuta',

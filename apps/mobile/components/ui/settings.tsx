@@ -113,6 +113,12 @@ export function HeaderIconButton({
   );
 }
 
+/**
+ * Hindi and Thai write signs over and under their letters. Android counts each as a
+ * letter when it tightens a text, makes it that much too narrow, and cuts it off.
+ */
+const HAS_SIGNS = /[\u0900-\u097F\u0E00-\u0E7F]/;
+
 interface SettingsHeaderProps {
   title: string;
   subtitle?: React.ReactElement;
@@ -171,7 +177,10 @@ export function SettingsHeader({
             <Text
               variant="subheading"
               numberOfLines={1}
-              className="min-w-0 shrink tracking-tight text-center"
+              className={cn(
+                'min-w-0 shrink text-center',
+                !HAS_SIGNS.test(title) && 'tracking-tight',
+              )}
             >
               {title}
             </Text>

@@ -173,7 +173,6 @@ const ko = {
     manual_badge: '수동',
     use_automatic: '자동 환율 사용',
     add_currency: '통화 추가',
-    add: '추가',
     choose_currency: '통화 선택',
     search_currency: '통화 검색',
     no_currency_match: '일치하는 통화 없음',

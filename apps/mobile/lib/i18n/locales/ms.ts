@@ -174,7 +174,6 @@ const ms = {
     manual_badge: 'Manual',
     use_automatic: 'Guna kadar automatik',
     add_currency: 'Tambah mata wang',
-    add: 'Tambah',
     choose_currency: 'Pilih mata wang',
     search_currency: 'Cari mata wang',
     no_currency_match: 'Tiada mata wang sepadan',

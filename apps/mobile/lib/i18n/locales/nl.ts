@@ -176,7 +176,6 @@ const nl = {
     manual_badge: 'Handmatig',
     use_automatic: 'Automatische koers gebruiken',
     add_currency: 'Valuta toevoegen',
-    add: 'Toevoegen',
     choose_currency: 'Valuta kiezen',
     search_currency: 'Valuta zoeken',
     no_currency_match: 'Geen overeenkomende valuta',

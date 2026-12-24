@@ -175,7 +175,6 @@ const pl = {
     manual_badge: 'Ręcznie',
     use_automatic: 'Użyj kursu automatycznego',
     add_currency: 'Dodaj walutę',
-    add: 'Dodaj',
     choose_currency: 'Wybierz walutę',
     search_currency: 'Szukaj waluty',
     no_currency_match: 'Brak pasującej waluty',

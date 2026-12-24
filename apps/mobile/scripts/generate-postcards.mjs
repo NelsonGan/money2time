@@ -9,6 +9,8 @@
 // chick-day.webp and chick-night.webp. Where each piece lies in the picture, and where it stands
 // on the card, goes to components/postcard/scenes.generated.ts. To look at a
 // place while drawing it: node scripts/postcards/preview.mjs out.png both <id>.
+// The banknotes are engraved from the same drawings: after changing one, also run
+// scripts/generate-banknotes.mjs.
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
