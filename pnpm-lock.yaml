@@ -5,6 +5,9 @@ settings:
   excludeLinksFromLockfile: false
 
 patchedDependencies:
+  '@hot-updater/react-native@1.2.5':
+    hash: 558405c61d0c54a423b21c7b481a06124597539d956f671e6e00bfac92e17e5c
+    path: patches/@hot-updater__react-native@1.2.5.patch
   '@react-native-firebase/app@26.4.0':
     hash: ea9b536ac6c2e820257e480c16bea096c666bfd6e14c1132fcd8ee745b07cdfd
     path: patches/@react-native-firebase__app@26.4.0.patch
@@ -227,7 +230,7 @@ importers:
         version: 0.4.2
       '@hot-updater/react-native':
         specifier: 1.2.5
-        version: 1.2.5(@hot-updater/plugin-core@1.2.5)(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.1(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
+        version: 1.2.5(patch_hash=558405c61d0c54a423b21c7b481a06124597539d956f671e6e00bfac92e17e5c)(@hot-updater/plugin-core@1.2.5)(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.1(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
       '@noble/ciphers':
         specifier: ^2.4.0
         version: 2.4.0
@@ -12776,7 +12779,7 @@ snapshots:
 
   '@hot-updater/protocol@1.2.5': {}
 
-  '@hot-updater/react-native@1.2.5(@hot-updater/plugin-core@1.2.5)(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.1(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)':
+  '@hot-updater/react-native@1.2.5(patch_hash=558405c61d0c54a423b21c7b481a06124597539d956f671e6e00bfac92e17e5c)(@hot-updater/plugin-core@1.2.5)(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.1(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)':
     dependencies:
       '@hot-updater/plugin-insights': 1.2.5(@hot-updater/plugin-core@1.2.5)
       '@hot-updater/plugin-remote-config': 1.2.5(@hot-updater/plugin-core@1.2.5)

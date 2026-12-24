@@ -1,7 +1,7 @@
 {
   "ios": {
     "engine": "hot-updater/interface@1",
-    "hash": "ace1c3132040ccd10ce64f6fd9528c2f583f3e3d25bcc013891719ad643474f8",
+    "hash": "53e939b55f77992276d0ac835aabe4188c0fa83431f31955d3c3e6eb8aef2e2a",
     "sources": [
       {
         "type": "contents",
@@ -525,7 +525,13 @@
         "type": "file",
         "filePath": "../../package.json",
         "reasons": ["extra-source"],
-        "hash": "34486add6b6f477a8a0f849077ca3e806d61abaf2be76940d047ac7d3c3a6f34"
+        "hash": "12e88931fb228b96ae466adae6682310ff3c4cc1cfd8d87560cc6785e860c130"
+      },
+      {
+        "type": "file",
+        "filePath": "../../patches/@hot-updater__react-native@1.2.5.patch",
+        "reasons": ["native-dependency-patch"],
+        "hash": "558405c61d0c54a423b21c7b481a06124597539d956f671e6e00bfac92e17e5c"
       },
       {
         "type": "file",
@@ -1185,7 +1191,7 @@
   },
   "android": {
     "engine": "hot-updater/interface@1",
-    "hash": "65ff4fa83495a45986dfad2fb1ee54e196b1304d45e63102bdaa79b9fd7e6f0f",
+    "hash": "00823f221abab951a4b3385612ac1144765c24dc909ade9b4c749647fd97588d",
     "sources": [
       {
         "type": "contents",
@@ -1688,7 +1694,13 @@
         "type": "file",
         "filePath": "../../package.json",
         "reasons": ["extra-source"],
-        "hash": "34486add6b6f477a8a0f849077ca3e806d61abaf2be76940d047ac7d3c3a6f34"
+        "hash": "12e88931fb228b96ae466adae6682310ff3c4cc1cfd8d87560cc6785e860c130"
+      },
+      {
+        "type": "file",
+        "filePath": "../../patches/@hot-updater__react-native@1.2.5.patch",
+        "reasons": ["native-dependency-patch"],
+        "hash": "558405c61d0c54a423b21c7b481a06124597539d956f671e6e00bfac92e17e5c"
       },
       {
         "type": "file",
