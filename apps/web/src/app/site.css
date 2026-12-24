@@ -1071,7 +1071,10 @@ body:has(> .site) {
       }
     }
 
+    /* In front by order as well as by depth, for wherever the depth is not drawn. */
     img {
+      position: relative;
+      z-index: 1;
       width: 100%;
       height: 100%;
       border-radius: 2px 4px 4px 2px;
