@@ -266,7 +266,18 @@ export function MoneyChanger({
         />
         <View style={[styles.slot, { backgroundColor: machine.slot }]} />
         {keys}
-        <View style={[styles.board, { backgroundColor: machine.board }]}>{children}</View>
+        <View style={[styles.board, { backgroundColor: machine.board }]}>
+          {children}
+          {/* Over the rows, which are as wide as the board. */}
+          <View
+            pointerEvents="none"
+            style={[
+              StyleSheet.absoluteFill,
+              styles.recess,
+              { boxShadow: `inset 0 1.5px 4px ${machine.recess}` },
+            ]}
+          />
+        </View>
         <View style={styles.foot}>
           <Text
             variant="caption"
@@ -286,6 +297,7 @@ export function MoneyChanger({
 }
 
 const CASING_RADIUS = 30;
+const BOARD_RADIUS = 20;
 
 const styles = StyleSheet.create({
   casing: {
@@ -331,9 +343,10 @@ const styles = StyleSheet.create({
   keyText: { fontSize: 15, lineHeight: 20 },
   board: {
     marginHorizontal: BOARD_INSET,
-    borderRadius: 20,
+    borderRadius: BOARD_RADIUS,
     overflow: 'hidden',
   },
+  recess: { borderRadius: BOARD_RADIUS },
   foot: {
     paddingTop: 11,
     paddingLeft: BOARD_INSET + 12,

@@ -93,7 +93,7 @@ export function noteStock(code: string, isDark: boolean): NoteStock {
   return (isDark ? DARK : LIGHT)[name];
 }
 
-/** The money changer's machine: a matte casing with a dark board let into it. */
+/** The money changer's machine: a matte casing with the board let into it. */
 export interface Machine {
   casing: readonly [string, string];
   /** The light along its top edge, and the shade under its foot. */
@@ -106,6 +106,8 @@ export interface Machine {
   keyEdge: string;
   keyInk: string;
   board: string;
+  /** The shade its edge casts on it. */
+  recess: string;
   rule: string;
   /** A flap's upper and lower half, and the gap they fold at. */
   flap: string;
@@ -127,14 +129,15 @@ const LIGHT_MACHINE: Machine = {
   key: '#FFFBF3',
   keyEdge: '#D6C8AF',
   keyInk: '#4A4036',
-  board: '#292521',
-  rule: '#3A3530',
-  flap: '#433D37',
-  flapLow: '#3A342F',
-  fold: '#1B1815',
-  digit: '#FBF3E2',
-  soft: '#B8AD9D',
-  mark: '#F3C06B',
+  board: '#FFFCF5',
+  recess: 'rgba(122, 100, 58, 0.2)',
+  rule: '#EFE6D6',
+  flap: '#F3EBDC',
+  flapLow: '#EADFCB',
+  fold: '#D3C5AB',
+  digit: '#3A332B',
+  soft: '#786B59',
+  mark: '#99560B',
 };
 
 const DARK_MACHINE: Machine = {
@@ -147,6 +150,7 @@ const DARK_MACHINE: Machine = {
   keyEdge: '#1C212B',
   keyInk: '#EEF1F6',
   board: '#12161E',
+  recess: 'rgba(0, 0, 0, 0.5)',
   rule: '#232936',
   flap: '#2E3543',
   flapLow: '#262C39',

@@ -48,7 +48,7 @@ interface RateRowProps {
   onPress: (code: string) => void;
 }
 
-/** Lights up a row while it is being moved, which a shadow on a dark board would not show. */
+/** Tints a row while it is being moved, so that it stands out in the dark theme too. */
 function Lifted({ color }: { color: string }) {
   const { activationAnimationProgress } = useItemContext();
   const style = useAnimatedStyle(() => ({ opacity: activationAnimationProgress.value }));
