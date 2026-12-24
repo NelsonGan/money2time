@@ -1,7 +1,7 @@
 name: OTA storage
 on:
   schedule:
-    - cron: '17 19 * * 3'
+    - cron: '17 19 * * *'
   workflow_dispatch: {} # Preview only
 
 permissions:
@@ -24,6 +24,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             .github
+            apps/cloudflare/d1/ota/migrations
             apps/mobile
             patches
       - &pnpm
