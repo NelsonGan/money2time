@@ -8,7 +8,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { Text } from '~/components/ui/text';
-import { NOTE_PERIODS, type NotePeriod } from '~/features/settings/lib/hourNote';
+import { type Period, PERIODS } from '~/features/settings/lib/hourlyValue';
 import { triggerHaptic } from '~/services/haptics';
 import { fitFontSize } from '~/utils/fitFontSize';
 
@@ -19,19 +19,19 @@ const TEXT_MARGIN = 5;
 const SLIDE = { mass: 1, stiffness: 260, damping: 27 };
 
 interface PeriodSwitchProps {
-  period: NotePeriod;
-  labels: Record<NotePeriod, string>;
+  period: Period;
+  labels: Record<Period, string>;
   /** What each one pays, short enough for a quarter of the row. */
-  amounts: Record<NotePeriod, string>;
+  amounts: Record<Period, string>;
   width: number;
-  onChange: (period: NotePeriod) => void;
+  onChange: (period: Period) => void;
 }
 
 /** An hour, a week, a month or a year of the user's work, each with what it pays. */
 export function PeriodSwitch({ period, labels, amounts, width, onChange }: PeriodSwitchProps) {
   const reduceMotion = useReducedMotion();
-  const segment = (width - PADDING * 2) / NOTE_PERIODS.length;
-  const place = NOTE_PERIODS.indexOf(period) * segment;
+  const segment = (width - PADDING * 2) / PERIODS.length;
+  const place = PERIODS.indexOf(period) * segment;
   const x = useSharedValue(place);
   useEffect(() => {
     x.value = reduceMotion ? place : withSpring(place, SLIDE);
@@ -41,11 +41,11 @@ export function PeriodSwitch({ period, labels, amounts, width, onChange }: Perio
 
   const room = segment - TEXT_MARGIN * 2;
   // One size for all four, so they read as a set.
-  const sizeOf = (texts: Record<NotePeriod, string>, largest: number) =>
-    Math.min(...NOTE_PERIODS.map((key) => fitFontSize(texts[key], room, largest)));
+  const sizeOf = (texts: Record<Period, string>, largest: number) =>
+    Math.min(...PERIODS.map((key) => fitFontSize(texts[key], room, largest)));
   const labelSize = sizeOf(labels, 13.5);
   const amountSize = sizeOf(amounts, 11.5);
-  const print = (key: NotePeriod, isMarked: boolean) => (
+  const print = (key: Period, isMarked: boolean) => (
     <>
       <Text
         variant="caption"
@@ -75,7 +75,7 @@ export function PeriodSwitch({ period, labels, amounts, width, onChange }: Perio
       className="flex-row rounded-[20px] bg-card shadow-soft"
       style={{ width, padding: PADDING }}
     >
-      {NOTE_PERIODS.map((key) => (
+      {PERIODS.map((key) => (
         <Pressable
           key={key}
           onPress={() => {
@@ -100,8 +100,8 @@ export function PeriodSwitch({ period, labels, amounts, width, onChange }: Perio
         className="rounded-2xl bg-primary"
         style={[styles.mark, { width: segment }, markStyle]}
       >
-        <Animated.View style={[styles.held, { width: segment * NOTE_PERIODS.length }, heldStyle]}>
-          {NOTE_PERIODS.map((key) => (
+        <Animated.View style={[styles.held, { width: segment * PERIODS.length }, heldStyle]}>
+          {PERIODS.map((key) => (
             <View key={key} style={[styles.segment, { width: segment }]}>
               {print(key, true)}
             </View>

@@ -1967,11 +1967,6 @@ const nl = {
     hourly_suffix_hourly: '/u',
     hourly_suffix_monthly: '/mnd',
     hourly_suffix_yearly: '/jr',
-    hourly_worth_hour: 'Wat je uur waard is',
-    hourly_worth_week: 'Wat je week waard is',
-    hourly_worth_month: 'Wat je maand waard is',
-    hourly_worth_year: 'Wat je jaar waard is',
-    hourly_note_words: 'ÉÉN UUR',
     hourly_history: 'Geschiedenis',
     hourly_delete_title: 'Maandelijks uurtarief verwijderen?',
     hourly_delete_message:

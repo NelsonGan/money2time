@@ -1972,11 +1972,6 @@ const de = {
     hourly_suffix_hourly: '/Std',
     hourly_suffix_monthly: '/Mon',
     hourly_suffix_yearly: '/Jahr',
-    hourly_worth_hour: 'Wert deiner Stunde',
-    hourly_worth_week: 'Wert deiner Woche',
-    hourly_worth_month: 'Wert deines Monats',
-    hourly_worth_year: 'Wert deines Jahres',
-    hourly_note_words: 'EINE STUNDE',
     hourly_history: 'Verlauf',
     hourly_delete_title: 'Monatlichen Stundenwert löschen?',
     hourly_delete_message:

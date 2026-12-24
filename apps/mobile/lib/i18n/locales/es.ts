@@ -1959,11 +1959,6 @@ const es = {
     hourly_suffix_hourly: '/h',
     hourly_suffix_monthly: '/mes',
     hourly_suffix_yearly: '/año',
-    hourly_worth_hour: 'Lo que vale tu hora',
-    hourly_worth_week: 'Lo que vale tu semana',
-    hourly_worth_month: 'Lo que vale tu mes',
-    hourly_worth_year: 'Lo que vale tu año',
-    hourly_note_words: 'UNA HORA',
     hourly_history: 'Historial',
     hourly_delete_title: '¿Eliminar valor por hora mensual?',
     hourly_delete_message:

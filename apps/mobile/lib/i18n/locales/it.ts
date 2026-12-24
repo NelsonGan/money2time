@@ -1955,11 +1955,6 @@ const it = {
     hourly_suffix_hourly: '/h',
     hourly_suffix_monthly: '/mese',
     hourly_suffix_yearly: '/anno',
-    hourly_worth_hour: 'Quanto vale la tua ora',
-    hourly_worth_week: 'Quanto vale la tua settimana',
-    hourly_worth_month: 'Quanto vale il tuo mese',
-    hourly_worth_year: 'Quanto vale il tuo anno',
-    hourly_note_words: "UN'ORA",
     hourly_history: 'Cronologia',
     hourly_delete_title: 'Eliminare il valore orario mensile?',
     hourly_delete_message:

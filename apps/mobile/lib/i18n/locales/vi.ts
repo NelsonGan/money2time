@@ -1935,11 +1935,6 @@ const vi = {
     hourly_suffix_hourly: '/giờ',
     hourly_suffix_monthly: '/tháng',
     hourly_suffix_yearly: '/năm',
-    hourly_worth_hour: 'Giá trị một giờ của bạn',
-    hourly_worth_week: 'Giá trị một tuần của bạn',
-    hourly_worth_month: 'Giá trị một tháng của bạn',
-    hourly_worth_year: 'Giá trị một năm của bạn',
-    hourly_note_words: 'MỘT GIỜ',
     hourly_history: 'Lịch sử',
     hourly_delete_title: 'Xóa giá trị giờ của tháng này?',
     hourly_delete_message:

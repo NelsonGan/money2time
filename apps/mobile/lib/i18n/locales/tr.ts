@@ -1961,11 +1961,6 @@ const tr = {
     hourly_suffix_hourly: '/sa',
     hourly_suffix_monthly: '/ay',
     hourly_suffix_yearly: '/yıl',
-    hourly_worth_hour: 'Saatinizin değeri',
-    hourly_worth_week: 'Haftanızın değeri',
-    hourly_worth_month: 'Ayınızın değeri',
-    hourly_worth_year: 'Yılınızın değeri',
-    hourly_note_words: 'BİR SAAT',
     hourly_history: 'Geçmiş',
     hourly_delete_title: 'Aylık saatlik değer silinsin mi?',
     hourly_delete_message:

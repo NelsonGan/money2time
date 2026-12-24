@@ -1955,11 +1955,6 @@ const ru = {
     hourly_suffix_hourly: '/ч',
     hourly_suffix_monthly: '/мес',
     hourly_suffix_yearly: '/год',
-    hourly_worth_hour: 'Столько стоит ваш час',
-    hourly_worth_week: 'Столько стоит ваша неделя',
-    hourly_worth_month: 'Столько стоит ваш месяц',
-    hourly_worth_year: 'Столько стоит ваш год',
-    hourly_note_words: 'ОДИН ЧАС',
     hourly_history: 'История',
     hourly_delete_title: 'Удалить ежемесячную ставку?',
     hourly_delete_message:

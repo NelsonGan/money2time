@@ -1959,11 +1959,6 @@ const pl = {
     hourly_suffix_hourly: '/godz.',
     hourly_suffix_monthly: '/mies.',
     hourly_suffix_yearly: '/rok',
-    hourly_worth_hour: 'Tyle jest warta twoja godzina',
-    hourly_worth_week: 'Tyle jest wart twój tydzień',
-    hourly_worth_month: 'Tyle jest wart twój miesiąc',
-    hourly_worth_year: 'Tyle jest wart twój rok',
-    hourly_note_words: 'JEDNA GODZINA',
     hourly_history: 'Historia',
     hourly_delete_title: 'Usunąć miesięczną stawkę godzinową?',
     hourly_delete_message:

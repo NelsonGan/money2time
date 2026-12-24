@@ -5,18 +5,19 @@ import Svg, { Circle, Defs, LinearGradient, Path, Stop, Text as SvgText } from '
 
 import { Text } from '~/components/ui/text';
 import type { CardStock } from '~/features/instalments/lib/paymentCard';
-import { minutesPath, NOTE_WIDTH, noteLength, wavesPath } from '~/features/settings/lib/hourNote';
+import { minutesPath, noteLength, wavesPath } from '~/features/settings/lib/hourlyValue';
 import { usePressScale } from '~/hooks/usePressScale';
 import { withColorAlpha } from '~/utils/color';
 import { fitFontSize } from '~/utils/fitFontSize';
 
-import { NOTE_CORNER } from './NoteFace';
-
+/** The waves are drawn for a note this wide, then stretched over the longest. */
+const DRAWN_WIDTH = 362;
 /** A tucked note's whole height, and how much of it the next one leaves showing. */
 const STRIP_HEIGHT = 74;
 const STRIP_SHOWN = 60;
 /** The last one, which nothing covers: all of it shows, down to the frame's foot. */
 const LAST_HEIGHT = 63;
+const CORNER = 12;
 /** The printed frame, this far in from the edge. */
 const FRAME = 4.5;
 const SIDE = 13;
@@ -32,7 +33,7 @@ const DETAIL_EM = 0.54;
 let waves: string | null = null;
 function stripWaves(): string {
   waves ??= wavesPath({
-    width: NOTE_WIDTH,
+    width: DRAWN_WIDTH,
     top: -10,
     height: STRIP_HEIGHT + 20,
     lines: 9,
@@ -62,7 +63,7 @@ interface NoteStripProps {
   onPress: () => void;
 }
 
-/** An hour note from the pile of every month's, most of it under the next one. */
+/** What an hour was worth in a month, as a note in the pile of them all, most of it under the next. */
 export function NoteStrip({
   stock,
   title,
@@ -118,7 +119,7 @@ export function NoteStrip({
             <Svg
               width={width}
               height={STRIP_HEIGHT}
-              viewBox={`0 0 ${NOTE_WIDTH} ${STRIP_HEIGHT}`}
+              viewBox={`0 0 ${DRAWN_WIDTH} ${STRIP_HEIGHT}`}
               preserveAspectRatio="none"
             >
               {/* Clear paper behind the month and its pay. */}
@@ -127,7 +128,7 @@ export function NoteStrip({
                   id="fade"
                   x1={0}
                   y1={0}
-                  x2={NOTE_WIDTH}
+                  x2={DRAWN_WIDTH}
                   y2={0}
                   gradientUnits="userSpaceOnUse"
                 >
@@ -212,12 +213,12 @@ export function NoteStrip({
 
 const styles = StyleSheet.create({
   note: {
-    borderRadius: NOTE_CORNER,
+    borderRadius: CORNER,
     boxShadow: '0 -2px 9px rgba(58, 44, 24, 0.12)',
   },
   paper: {
     ...StyleSheet.absoluteFill,
-    borderRadius: NOTE_CORNER,
+    borderRadius: CORNER,
     overflow: 'hidden',
   },
   frame: {

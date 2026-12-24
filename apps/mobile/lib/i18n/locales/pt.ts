@@ -1959,11 +1959,6 @@ const pt = {
     hourly_suffix_hourly: '/h',
     hourly_suffix_monthly: '/mês',
     hourly_suffix_yearly: '/ano',
-    hourly_worth_hour: 'Quanto vale sua hora',
-    hourly_worth_week: 'Quanto vale sua semana',
-    hourly_worth_month: 'Quanto vale seu mês',
-    hourly_worth_year: 'Quanto vale seu ano',
-    hourly_note_words: 'UMA HORA',
     hourly_history: 'Histórico',
     hourly_delete_title: 'Excluir valor/hora mensal?',
     hourly_delete_message:

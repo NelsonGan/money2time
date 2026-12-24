@@ -1972,11 +1972,6 @@ const fil = {
     hourly_suffix_hourly: '/oras',
     hourly_suffix_monthly: '/buwan',
     hourly_suffix_yearly: '/taon',
-    hourly_worth_hour: 'Halaga ng oras mo',
-    hourly_worth_week: 'Halaga ng linggo mo',
-    hourly_worth_month: 'Halaga ng buwan mo',
-    hourly_worth_year: 'Halaga ng taon mo',
-    hourly_note_words: 'ISANG ORAS',
     hourly_history: 'History',
     hourly_delete_title: 'Burahin ang buwanang hourly value?',
     hourly_delete_message:

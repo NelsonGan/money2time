@@ -1957,11 +1957,6 @@ const id = {
     hourly_suffix_hourly: '/jam',
     hourly_suffix_monthly: '/bln',
     hourly_suffix_yearly: '/thn',
-    hourly_worth_hour: 'Nilai satu jammu',
-    hourly_worth_week: 'Nilai satu minggumu',
-    hourly_worth_month: 'Nilai satu bulanmu',
-    hourly_worth_year: 'Nilai satu tahunmu',
-    hourly_note_words: 'SATU JAM',
     hourly_history: 'Riwayat',
     hourly_delete_title: 'Hapus nilai per jam bulanan?',
     hourly_delete_message:

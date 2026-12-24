@@ -1939,11 +1939,6 @@ const hi = {
     hourly_suffix_hourly: '/घंटा',
     hourly_suffix_monthly: '/माह',
     hourly_suffix_yearly: '/वर्ष',
-    hourly_worth_hour: 'आपके एक घंटे की कीमत',
-    hourly_worth_week: 'आपके एक सप्ताह की कीमत',
-    hourly_worth_month: 'आपके एक महीने की कीमत',
-    hourly_worth_year: 'आपके एक साल की कीमत',
-    hourly_note_words: 'एक घंटा',
     hourly_history: 'इतिहास',
     hourly_delete_title: 'मासिक प्रति घंटा मूल्य हटाएं?',
     hourly_delete_message:

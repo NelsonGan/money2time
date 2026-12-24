@@ -1950,11 +1950,6 @@ const nb = {
     hourly_suffix_hourly: '/t',
     hourly_suffix_monthly: '/mnd',
     hourly_suffix_yearly: '/år',
-    hourly_worth_hour: 'Hva timen din er verdt',
-    hourly_worth_week: 'Hva uken din er verdt',
-    hourly_worth_month: 'Hva måneden din er verdt',
-    hourly_worth_year: 'Hva året ditt er verdt',
-    hourly_note_words: 'EN TIME',
     hourly_history: 'Historikk',
     hourly_delete_title: 'Slette månedlig timeverdi?',
     hourly_delete_message:

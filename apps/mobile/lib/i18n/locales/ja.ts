@@ -1937,11 +1937,6 @@ const ja = {
     hourly_suffix_hourly: '/時',
     hourly_suffix_monthly: '/月',
     hourly_suffix_yearly: '/年',
-    hourly_worth_hour: 'あなたの1時間の価値',
-    hourly_worth_week: 'あなたの1週間の価値',
-    hourly_worth_month: 'あなたの1か月の価値',
-    hourly_worth_year: 'あなたの1年の価値',
-    hourly_note_words: '壱時間',
     hourly_history: '履歴',
     hourly_delete_title: '月次時給を削除しますか？',
     hourly_delete_message:

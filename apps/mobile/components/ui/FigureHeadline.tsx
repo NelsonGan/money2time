@@ -109,6 +109,21 @@ function StatPill({
   );
 }
 
+/** Pills side by side over `width`: what stays put on a page while its figure changes. */
+export function StatPills({ stats, width }: { stats: readonly HeadlineStat[]; width: number }) {
+  return (
+    <View className="flex-row gap-2.5" style={{ width }}>
+      {stats.map((stat) => (
+        <StatPill
+          key={stat.label}
+          {...stat}
+          width={(width - PILL_GAP * (stats.length - 1)) / stats.length}
+        />
+      ))}
+    </View>
+  );
+}
+
 /**
  * The one amount a page is about, over the thing it draws (a calendar, a pile
  * of cards). The figure rolls and the line under it fades when they change;
@@ -134,14 +149,8 @@ export function FigureHeadline({
           {caption}
         </Text>
       </Animated.View>
-      <View className="mt-3 flex-row gap-2.5" style={{ width }}>
-        {stats.map((stat) => (
-          <StatPill
-            key={stat.label}
-            {...stat}
-            width={(width - PILL_GAP * (stats.length - 1)) / stats.length}
-          />
-        ))}
+      <View className="mt-3">
+        <StatPills stats={stats} width={width} />
       </View>
     </View>
   );

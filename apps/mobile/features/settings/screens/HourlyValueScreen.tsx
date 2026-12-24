@@ -7,6 +7,7 @@ import { ColumnCornerView } from '~/components/layout/ColumnGutter';
 import { ADD_FAB_BOTTOM_GAP, ADD_FAB_SIZE, AddFabButton } from '~/components/navigation/AddFab';
 import { useBottomNavContentInset } from '~/components/navigation/BottomNavMinimize';
 import { TabActiveContext } from '~/components/navigation/TabActiveContext';
+import { placeForCurrency } from '~/components/postcard/places';
 import {
   HeaderIconButton,
   SETTINGS_HORIZONTAL_PADDING,
@@ -19,11 +20,13 @@ import {
 import { useApp } from '~/context/AppContext';
 import { useResolvedTheme } from '~/context/ThemeContext';
 import { CARD_MAX_WIDTH, cardStocks } from '~/features/instalments/lib/paymentCard';
-import { BlankNote } from '~/features/settings/components/hourNote/BlankNote';
-import { HourlyValueHero } from '~/features/settings/components/hourNote/HourlyValueHero';
-import { NoteStrip } from '~/features/settings/components/hourNote/NoteStrip';
+import { EmptyScales } from '~/features/settings/components/hourlyValue/EmptyScales';
+import { HourlyValueHero } from '~/features/settings/components/hourlyValue/HourlyValueHero';
+import { NoteStrip } from '~/features/settings/components/hourlyValue/NoteStrip';
+import type { PanMoney } from '~/features/settings/components/hourlyValue/Scales';
+import { noteStock } from '~/features/settings/components/moneyChanger/noteStock';
 import { useWhenShown } from '~/features/settings/hooks/useWhenShown';
-import { paidMinutes } from '~/features/settings/lib/hourNote';
+import { paidMinutes } from '~/features/settings/lib/hourlyValue';
 import {
   formatHours,
   formatMonthLabel,
@@ -36,7 +39,7 @@ import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { useProGate } from '~/hooks/useProGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { useToday } from '~/hooks/useToday';
-import { I18n } from '~/lib/i18n';
+import { getDeviceRegionCode, I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import type { MonthlyWageSettings } from '~/types';
 import { financialMonthKeyForIso, monthCycleOf } from '~/utils/financialMonth';
@@ -63,8 +66,8 @@ function formatChange(percent: number): string {
 }
 
 /**
- * What an hour of the user's work is worth, as a banknote of their own, and
- * the note of every month it changed, the more valuable the longer. Pay is
+ * What an hour of the user's work is worth, on scales with the money it pays,
+ * and a note for every month it changed, the more valuable the longer. Pay is
  * added from the + and changed from the pills or a note.
  */
 export function HourlyValueScreen({
@@ -83,9 +86,10 @@ export function HourlyValueScreen({
   const isTabActive = useContext(TabActiveContext);
   const isShown = isFocused && isTabActive;
   const locale = settings.locale ?? I18n.locale ?? 'en';
-  const { currencySymbol } = settings;
+  const { currencyCode, currencySymbol } = settings;
+  const isDark = useResolvedTheme() === 'dark';
 
-  const stocks = cardStocks(useResolvedTheme() === 'dark');
+  const stocks = cardStocks(isDark);
   /** From the first month on, so a note keeps its colour as others follow it. */
   const colorOf = useCallback(
     (month: string) => {
@@ -97,15 +101,22 @@ export function HourlyValueScreen({
 
   // Pay changed in the editor lands here once it has closed.
   const now = useMemo(
-    () =>
-      currentMonthWage
-        ? { wage: currentMonthWage, currencySymbol, color: colorOf(currentMonthWage.month) }
-        : null,
-    [colorOf, currencySymbol, currentMonthWage],
+    () => (currentMonthWage ? { wage: currentMonthWage, currencyCode, currencySymbol } : null),
+    [currencyCode, currencySymbol, currentMonthWage],
   );
   const held = useWhenShown(now, isShown);
   // Nothing to wait for with the first pay, or without any.
   const current = held && now ? held : now;
+  const shownCode = current?.currencyCode ?? currencyCode;
+  const shownSymbol = current?.currencySymbol ?? currencySymbol;
+  const money = useMemo<PanMoney>(
+    () => ({
+      symbol: shownSymbol,
+      stock: noteStock(shownCode, isDark),
+      place: placeForCurrency(shownCode, locale, getDeviceRegionCode()),
+    }),
+    [isDark, locale, shownCode, shownSymbol],
+  );
 
   const openMonth = useCallback(
     (month: string) => {
@@ -128,7 +139,7 @@ export function HourlyValueScreen({
     if (isFromEarlier) addMonth();
     else onOpenWageEditor(currentMonthWage.month);
   };
-  /** Left out when the only month is the note above, which opens it. */
+  /** Left out when the only month is the one on the scales, which the pills open. */
   const hasHistory = monthlyWages.length > 1 || isFromEarlier;
 
   const highest = useMemo(
@@ -213,13 +224,10 @@ export function HourlyValueScreen({
             <View>
               <HourlyValueHero
                 wage={current.wage}
-                stock={stocks[current.color]!}
-                currencySymbol={current.currencySymbol}
-                locale={locale}
+                money={money}
                 width={width}
                 isShown={isShown}
                 onChangePay={changePay}
-                changeHint={I18n.t(isFromEarlier ? 'settings.hourly_add_title' : 'common.edit')}
               />
               {hasHistory ? (
                 <Text variant="subheading" className="pb-3 pt-6">
@@ -228,7 +236,7 @@ export function HourlyValueScreen({
               ) : null}
             </View>
           ) : (
-            <BlankNote width={width} onSetPay={addMonth} />
+            <EmptyScales money={money} width={width} isShown={isShown} onSetPay={addMonth} />
           )
         }
       />

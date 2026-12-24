@@ -1953,11 +1953,6 @@ const da = {
     hourly_suffix_hourly: '/t',
     hourly_suffix_monthly: '/md',
     hourly_suffix_yearly: '/år',
-    hourly_worth_hour: 'Hvad din time er værd',
-    hourly_worth_week: 'Hvad din uge er værd',
-    hourly_worth_month: 'Hvad din måned er værd',
-    hourly_worth_year: 'Hvad dit år er værd',
-    hourly_note_words: 'EN TIME',
     hourly_history: 'Historik',
     hourly_delete_title: 'Slet månedlig timeværdi?',
     hourly_delete_message:

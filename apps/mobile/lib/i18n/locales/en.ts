@@ -1924,11 +1924,6 @@ const en = {
     hourly_suffix_hourly: '/hr',
     hourly_suffix_monthly: '/mo',
     hourly_suffix_yearly: '/yr',
-    hourly_worth_hour: 'What your hour is worth',
-    hourly_worth_week: 'What your week is worth',
-    hourly_worth_month: 'What your month is worth',
-    hourly_worth_year: 'What your year is worth',
-    hourly_note_words: 'ONE HOUR',
     hourly_history: 'History',
     hourly_delete_title: 'Delete monthly hourly value?',
     hourly_delete_message:

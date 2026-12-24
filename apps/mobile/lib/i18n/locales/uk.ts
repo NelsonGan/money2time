@@ -1954,11 +1954,6 @@ const uk = {
     hourly_suffix_hourly: '/год',
     hourly_suffix_monthly: '/міс',
     hourly_suffix_yearly: '/рік',
-    hourly_worth_hour: 'Стільки коштує ваша година',
-    hourly_worth_week: 'Стільки коштує ваш тиждень',
-    hourly_worth_month: 'Стільки коштує ваш місяць',
-    hourly_worth_year: 'Стільки коштує ваш рік',
-    hourly_note_words: 'ОДНА ГОДИНА',
     hourly_history: 'Історія',
     hourly_delete_title: 'Видалити місячну погодинну ставку?',
     hourly_delete_message:

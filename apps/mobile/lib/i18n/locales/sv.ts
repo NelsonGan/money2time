@@ -1951,11 +1951,6 @@ const sv = {
     hourly_suffix_hourly: '/tim',
     hourly_suffix_monthly: '/mån',
     hourly_suffix_yearly: '/år',
-    hourly_worth_hour: 'Vad din timme är värd',
-    hourly_worth_week: 'Vad din vecka är värd',
-    hourly_worth_month: 'Vad din månad är värd',
-    hourly_worth_year: 'Vad ditt år är värt',
-    hourly_note_words: 'EN TIMME',
     hourly_history: 'Historik',
     hourly_delete_title: 'Ta bort månadstimlön?',
     hourly_delete_message:

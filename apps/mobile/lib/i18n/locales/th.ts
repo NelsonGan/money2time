@@ -1923,11 +1923,6 @@ const th = {
     hourly_suffix_hourly: '/ชม.',
     hourly_suffix_monthly: '/เดือน',
     hourly_suffix_yearly: '/ปี',
-    hourly_worth_hour: 'มูลค่าหนึ่งชั่วโมงของคุณ',
-    hourly_worth_week: 'มูลค่าหนึ่งสัปดาห์ของคุณ',
-    hourly_worth_month: 'มูลค่าหนึ่งเดือนของคุณ',
-    hourly_worth_year: 'มูลค่าหนึ่งปีของคุณ',
-    hourly_note_words: 'หนึ่งชั่วโมง',
     hourly_history: 'ประวัติ',
     hourly_delete_title: 'ลบมูลค่าต่อชั่วโมงรายเดือน?',
     hourly_delete_message:
