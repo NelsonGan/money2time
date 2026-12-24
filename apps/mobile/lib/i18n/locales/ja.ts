@@ -1181,6 +1181,7 @@ const ja = {
         choose_file: 'ファイルを選択（PDFまたは画像）',
         share: '共有',
         file_too_large: 'このファイルは大きすぎます。15 MB未満のファイルを選んでください。',
+        file_wrong_type: 'PDFまたは画像を選んでください。',
         replace: '置き換える',
         save_to_photos: '写真に保存',
         save_success: 'レシートを写真に保存しました。',

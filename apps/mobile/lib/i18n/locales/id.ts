@@ -1186,6 +1186,7 @@ const id = {
         choose_file: 'Pilih file (PDF atau gambar)',
         share: 'Bagikan',
         file_too_large: 'File ini terlalu besar. Pilih yang di bawah 15 MB.',
+        file_wrong_type: 'Pilih PDF atau gambar.',
         replace: 'Ganti',
         save_to_photos: 'Simpan ke Foto',
         save_success: 'Struk disimpan ke Foto.',

@@ -55,8 +55,8 @@ interface ReceiptViewerModalProps {
  * Full-screen receipt preview. A transparent modal with an opaque black backdrop
  * (an opaque `transparent={false}` modal over the editor's own transparentModal
  * corrupts its safe area on dismiss). Opened from the editor's action-row receipt
- * button once an image is attached. A photo can be pinched or double-tapped to
- * zoom; an iOS PDF zooms in its own web view.
+ * button once an image is attached. A photo, or a PDF's first page, can
+ * be pinched or double-tapped to zoom.
  */
 export function ReceiptViewerModal({
   visible,

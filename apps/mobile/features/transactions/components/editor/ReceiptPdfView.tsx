@@ -35,8 +35,40 @@ const styles = StyleSheet.create({
   },
 });
 
-/** The document card, when the PDF cannot be drawn. */
-function PdfCard() {
+/**
+ * A PDF its first page cannot be drawn from. iOS's web view asks for the
+ * password of a locked one; otherwise a document card, whose Share still works.
+ */
+function UndrawnPdf({ fileUri }: { fileUri: string }) {
+  const WebView = Platform.OS === 'ios' ? loadWebView() : null;
+  const webRef = useRef<WebViewType>(null);
+  const [failed, setFailed] = useState(false);
+  if (WebView && !failed) {
+    return (
+      <View {...REPLAY_PRIVATE} style={styles.web}>
+        <WebView
+          ref={webRef}
+          source={{ uri: fileUri }}
+          originWhitelist={['*']}
+          allowingReadAccessToURL={fileUri}
+          // Only files on the phone: a web link inside the PDF does not
+          // navigate the viewer.
+          onShouldStartLoadWithRequest={(request) => request.url.startsWith('file://')}
+          // The first web view of a session can take seconds to start.
+          startInLoadingState
+          renderLoading={() => (
+            <View style={styles.loading}>
+              <ActivityIndicator color="#FFFFFF" />
+            </View>
+          )}
+          onError={() => setFailed(true)}
+          // iOS can stop a web view's process in the background; draw it again.
+          onContentProcessDidTerminate={() => webRef.current?.reload()}
+          style={styles.web}
+        />
+      </View>
+    );
+  }
   return (
     <View className="items-center gap-3 rounded-3xl bg-white/10 px-10 py-8">
       <CategoryEmoji icon="document" size={72} />
@@ -48,54 +80,19 @@ function PdfCard() {
 }
 
 /**
- * The PDF's first page drawn as an image, zoomable like a photo receipt:
- * Android's viewer (its web view cannot show a PDF; Share opens the whole
- * document in another app), and iOS's when the web view cannot. The document
- * card while it is drawn, and when it cannot be.
- */
-function PdfFirstPage({ fileUri }: { fileUri: string }) {
-  // The screen's longer side, so turning the phone keeps the same drawing
-  // (and the zoom).
-  const { width, height } = useWindowDimensions();
-  const preview = usePdfPreview(fileUri, Math.max(width, height));
-  if (!preview.uri) return <PdfCard />;
-  return <ZoomableReceiptImage fileUri={preview.uri} onError={preview.onError} />;
-}
-
-/**
- * A receipt kept as a PDF, in the full-screen receipt viewer. iOS draws every
- * page in a web view, which renders PDFs; Android shows the first page (see
- * PdfFirstPage).
+ * A receipt kept as a PDF, in the full-screen receipt viewer: its first page
+ * drawn as an image, zoomable like a photo receipt. Share opens the whole
+ * document in another app. Not a web view first, even on iOS, where one shows
+ * every page: on a user's iPhone (iOS 27.3.1) it stayed black and reported no
+ * error, though the same file's thumbnail drew.
  */
 export function ReceiptPdfView({ fileUri }: { fileUri: string }) {
-  const WebView = Platform.OS === 'ios' ? loadWebView() : null;
-  const webRef = useRef<WebViewType>(null);
-  const [failed, setFailed] = useState(false);
-  if (!WebView || failed) return <PdfFirstPage fileUri={fileUri} />;
-  const folder = fileUri.slice(0, fileUri.lastIndexOf('/') + 1);
-  return (
-    <View {...REPLAY_PRIVATE} style={styles.web}>
-      <WebView
-        ref={webRef}
-        source={{ uri: fileUri }}
-        originWhitelist={['*']}
-        allowingReadAccessToURL={folder}
-        allowFileAccess
-        // Only files on the phone: a web link inside the PDF does not
-        // navigate the viewer.
-        onShouldStartLoadWithRequest={(request) => request.url.startsWith('file://')}
-        // The first web view of a session can take seconds to start.
-        startInLoadingState
-        renderLoading={() => (
-          <View style={styles.loading}>
-            <ActivityIndicator color="#FFFFFF" />
-          </View>
-        )}
-        onError={() => setFailed(true)}
-        // iOS can stop a web view's process in the background; draw it again.
-        onContentProcessDidTerminate={() => webRef.current?.reload()}
-        style={styles.web}
-      />
-    </View>
-  );
+  // The screen's longer side, so turning the phone keeps the same drawing
+  // (and the zoom); it fills the page's shorter side, so a long receipt stays
+  // readable when zoomed.
+  const { width, height } = useWindowDimensions();
+  const preview = usePdfPreview(fileUri, Math.max(width, height), { cover: true });
+  if (preview.failed) return <UndrawnPdf fileUri={fileUri} />;
+  if (!preview.uri) return <ActivityIndicator color="#FFFFFF" />;
+  return <ZoomableReceiptImage fileUri={preview.uri} onError={preview.onError} fullResolution />;
 }

@@ -1,11 +1,9 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Image } from 'expo-image';
-import { Images, X } from 'lucide-react-native';
+import { FileText, Images, type LucideIcon, X } from 'lucide-react-native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
 
-import { CategoryEmoji } from '~/components/ui';
-import { ClayIcon } from '~/components/ui/ClayIcon';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { Text } from '~/components/ui/text';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -94,6 +92,43 @@ function Bracket({ top, left }: { top: boolean; left: boolean }) {
         },
       ]}
     />
+  );
+}
+
+/** Room for a control and its caption; two each side and the shutter fit the narrowest phone. */
+const CONTROL_WIDTH = 54;
+
+/** A round button beside the shutter, named by the caption under it. */
+function CameraControl({
+  icon: Icon,
+  caption,
+  accessibilityLabel = caption,
+  onPress,
+  disabled,
+}: {
+  icon: LucideIcon;
+  caption: string;
+  accessibilityLabel?: string;
+  onPress: () => void;
+  disabled?: boolean;
+}) {
+  const themeColors = useThemeColors();
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      className="items-center gap-1 active:opacity-70"
+      style={{ width: CONTROL_WIDTH }}
+    >
+      <View className="h-11 w-11 items-center justify-center rounded-full border border-border/50 bg-secondary/60">
+        <Icon size={20} color={themeColors.text} />
+      </View>
+      <Text variant="caption" tone="muted" numberOfLines={1} adjustsFontSizeToFit>
+        {caption}
+      </Text>
+    </Pressable>
   );
 }
 
@@ -288,7 +323,7 @@ export function InlineReceiptCamera({
 
   // The side slots match, so the shutter stays centred with the Files button.
   const showFiles = !!(onFilePicked || onSavedMany);
-  const sideWidth = showFiles ? 96 : 48;
+  const sideWidth = CONTROL_WIDTH * (showFiles ? 2 : 1);
   const granted = permission?.granted ?? false;
   const holding = capturedUri != null;
 
@@ -371,26 +406,21 @@ export function InlineReceiptCamera({
         </View>
       ) : (
         <View className="flex-row items-center pt-4">
-          <View className="flex-row items-center" style={{ width: sideWidth }}>
-            <Pressable
+          <View className="flex-row" style={{ width: sideWidth }}>
+            <CameraControl
+              icon={Images}
+              caption={I18n.t('receiptScan.camera_album')}
               onPress={() => void handleAlbum()}
               disabled={busy}
-              accessibilityRole="button"
-              accessibilityLabel={I18n.t('receiptScan.camera_album')}
-              className="h-12 w-12 items-center justify-center active:opacity-70"
-            >
-              <ClayIcon name="entry/image-plus" size={46} flatSize={26} flat={{ icon: Images }} />
-            </Pressable>
+            />
             {showFiles ? (
-              <Pressable
+              <CameraControl
+                icon={FileText}
+                caption="PDF"
+                accessibilityLabel={I18n.t('transactions.editor.receipt.choose_file')}
                 onPress={() => void handleFile()}
                 disabled={busy}
-                accessibilityRole="button"
-                accessibilityLabel={I18n.t('transactions.editor.receipt.choose_file')}
-                className="h-12 w-12 items-center justify-center active:opacity-70"
-              >
-                <CategoryEmoji icon="document" size={38} />
-              </Pressable>
+              />
             ) : null}
           </View>
 
@@ -417,22 +447,13 @@ export function InlineReceiptCamera({
             </Pressable>
           </View>
 
-          <View className="h-12 items-end justify-center" style={{ width: sideWidth }}>
+          <View className="items-end" style={{ width: sideWidth }}>
             {onClose ? (
-              <Pressable
+              <CameraControl
+                icon={X}
+                caption={I18n.t('receiptScan.camera_close')}
                 onPress={onClose}
-                accessibilityRole="button"
-                accessibilityLabel={I18n.t('receiptScan.camera_close')}
-                className="active:opacity-70"
-              >
-                <ClayIcon
-                  name="entry/close-round"
-                  size={46}
-                  flatSize={26}
-                  flat={{ icon: X }}
-                  flatTone="muted"
-                />
-              </Pressable>
+              />
             ) : null}
           </View>
         </View>

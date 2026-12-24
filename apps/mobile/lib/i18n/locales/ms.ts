@@ -1188,6 +1188,7 @@ const ms = {
         choose_file: 'Pilih fail (PDF atau imej)',
         share: 'Kongsi',
         file_too_large: 'Fail ini terlalu besar. Pilih fail di bawah 15 MB.',
+        file_wrong_type: 'Pilih PDF atau imej.',
         replace: 'Ganti',
         save_to_photos: 'Simpan ke Foto',
         save_success: 'Resit disimpan ke Foto.',

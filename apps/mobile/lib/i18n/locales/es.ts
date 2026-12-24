@@ -1189,6 +1189,7 @@ const es = {
         choose_file: 'Elegir archivo (PDF o imagen)',
         share: 'Compartir',
         file_too_large: 'Este archivo es demasiado grande. Elige uno de menos de 15 MB.',
+        file_wrong_type: 'Elige un PDF o una imagen.',
         replace: 'Reemplazar',
         save_to_photos: 'Guardar en Fotos',
         save_success: 'Recibo guardado en Fotos.',

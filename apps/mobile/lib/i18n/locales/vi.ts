@@ -1184,6 +1184,7 @@ const vi = {
         choose_file: 'Chọn tệp (PDF hoặc ảnh)',
         share: 'Chia sẻ',
         file_too_large: 'Tệp này quá lớn. Hãy chọn tệp dưới 15 MB.',
+        file_wrong_type: 'Hãy chọn tệp PDF hoặc hình ảnh.',
         replace: 'Thay thế',
         save_to_photos: 'Lưu vào Ảnh',
         save_success: 'Đã lưu biên lai vào Ảnh.',

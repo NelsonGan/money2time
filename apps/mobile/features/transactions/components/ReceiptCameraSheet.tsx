@@ -1,6 +1,6 @@
 import { ChevronLeft } from 'lucide-react-native';
 import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, Pressable, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppErrorBoundary } from '~/components/feedback/AppErrorBoundary';
@@ -13,6 +13,7 @@ import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import type { PickedReceiptAsset } from '~/services/receiptPicker';
 import { type ScanIntent, subscribeOpenScanCamera } from '~/services/scanCameraNavigation';
+import { sheetViewfinderHeight } from '~/utils/receiptCameraSize';
 
 // expo-camera is a native module; lazy-load the viewfinder so the rest of the
 // app keeps working on a dev client that hasn't been rebuilt with the native
@@ -22,8 +23,6 @@ const InlineReceiptCamera = lazy(() =>
     default: m.InlineReceiptCamera,
   })),
 );
-
-const VIEWFINDER_HEIGHT = 296;
 
 /**
  * The receipt-scan camera, as a bottom sheet over whatever screen asked for it,
@@ -40,6 +39,7 @@ export function ReceiptCameraSheet() {
   const insets = useSafeAreaInsets();
   const sheetColumnStyle = useSheetColumnStyle();
   const themeColors = useThemeColors();
+  const viewfinderHeight = sheetViewfinderHeight(useWindowDimensions().height);
   const { scanReceiptImage, scanReceiptBatch, receiptPickLimit } = useReceiptScans();
   const [intent, setIntent] = useState<ScanIntent | null>(null);
 
@@ -102,14 +102,14 @@ export function ReceiptCameraSheet() {
                     fallback={
                       <View
                         className="mx-4 items-center justify-center rounded-[22px] bg-black"
-                        style={{ height: VIEWFINDER_HEIGHT }}
+                        style={{ height: viewfinderHeight }}
                       >
                         <ActivityIndicator color="#fff" />
                       </View>
                     }
                   >
                     <InlineReceiptCamera
-                      viewfinderHeight={VIEWFINDER_HEIGHT}
+                      viewfinderHeight={viewfinderHeight}
                       onCaptured={handleCaptured}
                       albumPickLimit={receiptPickLimit(intent ?? 'quick')}
                       onPickedBatch={handlePickedBatch}
@@ -131,5 +131,5 @@ function CameraUnavailable({ onDismiss }: { onDismiss: () => void }) {
   useEffect(() => {
     onDismiss();
   }, [onDismiss]);
-  return <View style={{ height: VIEWFINDER_HEIGHT }} />;
+  return null;
 }

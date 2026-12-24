@@ -1,7 +1,7 @@
 import * as DocumentPicker from 'expo-document-picker';
-import { File } from 'expo-file-system';
+import { File, FileMode } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
-import { Alert } from 'react-native';
+import { Alert, Platform } from 'react-native';
 
 import { I18n } from '~/lib/i18n';
 import { withReportedOverlay } from '~/services/overlayPresence';
@@ -13,6 +13,46 @@ export type ReceiptSource = 'camera' | 'library' | 'file';
 
 /** Cloud Sync stores files up to 15 MB (the cloud-sync Worker's `MAX_BYTES`). */
 const MAX_RECEIPT_FILE_BYTES = 15 * 1024 * 1024;
+
+/**
+ * What the file picker offers. On iOS every file, checked once picked: asked
+ * for PDFs by type, it let a user on iOS 27.3.1 select none of theirs.
+ */
+const PICKER_TYPES = Platform.OS === 'ios' ? ['*/*'] : ['application/pdf', 'image/*'];
+
+type ReceiptFileKind = 'pdf' | 'image';
+
+/** What a file is by its first bytes, for one whose name does not say. */
+function kindFromContents(uri: string): ReceiptFileKind | null {
+  try {
+    const handle = new File(uri).open(FileMode.ReadOnly);
+    try {
+      const start = String.fromCharCode(...handle.readBytesSync(12));
+      if (start.startsWith('%PDF')) return 'pdf';
+      // JPEG, PNG, HEIC, WebP, GIF, TIFF and BMP.
+      return /^(\xff\xd8\xff|\x89PNG|.{4}ftyp(hei|mif)|RIFF.{4}WEBP|GIF8|II\*\0|MM\0\*|BM)/s.test(
+        start,
+      )
+        ? 'image'
+        : null;
+    } finally {
+      handle.close();
+    }
+  } catch {
+    return null;
+  }
+}
+
+/** Whether a picked file is a PDF or an image; null for neither. */
+function receiptFileKind(asset: DocumentPicker.DocumentPickerAsset): ReceiptFileKind | null {
+  const type = asset.mimeType ?? '';
+  const name = asset.name ?? '';
+  if (type === 'application/pdf' || /\.pdf$/i.test(name)) return 'pdf';
+  if (type.startsWith('image/') || /\.(jpe?g|png|hei[cf]|webp|gif|tiff?|bmp)$/i.test(name)) {
+    return 'image';
+  }
+  return kindFromContents(asset.uri);
+}
 
 /**
  * Outcome of a receipt pick. Callers that offer an automatic camera→library
@@ -170,30 +210,37 @@ async function pickAndSaveReceiptFile(): Promise<PickReceiptResult> {
 
 /**
  * The file picker for up to `limit` receipts. A PDF over Cloud Sync's size
- * limit is skipped with an alert; the others are kept.
+ * limit, or a file that is neither a PDF nor an image, is skipped with an alert;
+ * the others are kept.
  */
 async function pickAndSaveReceiptFiles(limit: number): Promise<PickReceiptsResult> {
   const paths: string[] = [];
   try {
     const result = await withReportedOverlay(() =>
       DocumentPicker.getDocumentAsync({
-        type: ['application/pdf', 'image/*'],
+        type: PICKER_TYPES,
         copyToCacheDirectory: true,
         multiple: limit > 1,
       }),
     );
     // The file picker has no limit of its own: past it, files are left out,
     // and the user is told.
-    const chosen = result.canceled ? [] : (result.assets ?? []);
-    const assets = chosen.slice(0, limit);
-    if (assets.length === 0) return { status: 'cancelled' };
+    const picked = result.canceled ? [] : (result.assets ?? []);
+    if (picked.length === 0) return { status: 'cancelled' };
+    // Other files go first, so they take no receipt's place in the limit.
+    const chosen = picked.flatMap((asset) => {
+      const kind = receiptFileKind(asset);
+      return kind ? [{ asset, kind }] : [];
+    });
+    if (chosen.length < picked.length) {
+      Alert.alert(I18n.t('transactions.editor.receipt.file_wrong_type'));
+    }
     if (chosen.length > limit) {
       Alert.alert(I18n.t('transactions.editor.receipt.too_many', { count: limit }));
     }
     let tooLarge = false;
-    for (const asset of assets) {
-      const pdf = asset.mimeType === 'application/pdf' || /\.pdf$/i.test(asset.name ?? '');
-      if (!pdf) {
+    for (const { asset, kind } of chosen.slice(0, limit)) {
+      if (kind === 'image') {
         paths.push(await saveReceiptAsset({ uri: asset.uri, width: 0, height: 0 }));
         continue;
       }

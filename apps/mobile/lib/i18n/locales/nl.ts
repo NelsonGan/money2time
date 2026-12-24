@@ -1190,6 +1190,7 @@ const nl = {
         choose_file: 'Bestand kiezen (pdf of afbeelding)',
         share: 'Delen',
         file_too_large: 'Dit bestand is te groot. Kies er een kleiner dan 15 MB.',
+        file_wrong_type: 'Kies een pdf of een afbeelding.',
         replace: 'Vervangen',
         save_to_photos: 'Bewaar in Foto’s',
         save_success: 'Bonnetje bewaard in Foto’s.',

@@ -1179,6 +1179,7 @@ const ko = {
         choose_file: '파일 선택(PDF 또는 이미지)',
         share: '공유',
         file_too_large: '파일이 너무 큽니다. 15MB 미만의 파일을 선택하세요.',
+        file_wrong_type: 'PDF 또는 이미지를 선택하세요.',
         replace: '교체',
         save_to_photos: '사진에 저장',
         save_success: '영수증을 사진에 저장했습니다.',

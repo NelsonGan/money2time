@@ -33,6 +33,8 @@ const styles = StyleSheet.create({
 interface ZoomableReceiptImageProps {
   fileUri: string;
   onError: () => void;
+  /** Keeps every pixel rather than the screen's worth, so small print stays sharp zoomed in. */
+  fullResolution?: boolean;
 }
 
 /**
@@ -41,7 +43,11 @@ interface ZoomableReceiptImageProps {
  * zoom in on a spot or back out. Mount it keyed by the file, so a replaced or
  * cropped receipt opens at 1x.
  */
-export function ZoomableReceiptImage({ fileUri, onError }: ZoomableReceiptImageProps) {
+export function ZoomableReceiptImage({
+  fileUri,
+  onError,
+  fullResolution = false,
+}: ZoomableReceiptImageProps) {
   const [viewer, setViewer] = useState<Size>({ width: 0, height: 0 });
   const [imageSize, setImageSize] = useState<Size | null>(null);
   const content = containedSize(viewer, imageSize);
@@ -212,6 +218,7 @@ export function ZoomableReceiptImage({ fileUri, onError }: ZoomableReceiptImageP
               source={{ uri: fileUri }}
               style={styles.image}
               contentFit="contain"
+              allowDownscaling={!fullResolution}
               onLoad={(event) => {
                 const { width, height } = event.source;
                 if (width > 0 && height > 0) setImageSize({ width, height });

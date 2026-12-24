@@ -1182,6 +1182,7 @@ const hi = {
         choose_file: 'फ़ाइल चुनें (PDF या चित्र)',
         share: 'शेयर करें',
         file_too_large: 'यह फ़ाइल बहुत बड़ी है। 15 MB से छोटी फ़ाइल चुनें।',
+        file_wrong_type: 'कोई PDF या इमेज चुनें।',
         replace: 'बदलें',
         save_to_photos: 'फ़ोटो में सेव करें',
         save_success: 'रसीद फ़ोटो में सेव हो गई।',

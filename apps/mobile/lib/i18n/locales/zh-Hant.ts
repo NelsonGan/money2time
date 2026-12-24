@@ -1142,6 +1142,7 @@ const zhHant = {
         choose_file: '選擇檔案（PDF 或圖片）',
         share: '分享',
         file_too_large: '檔案太大。請選擇小於 15 MB 的檔案。',
+        file_wrong_type: '請選擇 PDF 或圖片。',
         replace: '替換',
         save_to_photos: '儲存到照片',
         save_success: '收據已儲存到照片。',

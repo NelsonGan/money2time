@@ -1190,6 +1190,7 @@ const pl = {
         choose_file: 'Wybierz plik (PDF lub obraz)',
         share: 'Udostępnij',
         file_too_large: 'Ten plik jest za duży. Wybierz plik mniejszy niż 15 MB.',
+        file_wrong_type: 'Wybierz plik PDF lub obraz.',
         replace: 'Zamień',
         save_to_photos: 'Zapisz w Zdjęciach',
         save_success: 'Paragon zapisano w Zdjęciach.',

@@ -49,7 +49,7 @@ const TUTORIAL_UPDATED_DATES: Record<string, string> = {
   'restore-pro-on-android': '2026-12-23',
   'restore-pro-on-iphone': '2026-12-23',
   review: '2026-12-17',
-  'scan-a-receipt': '2026-12-23',
+  'scan-a-receipt': '2026-12-24',
   'see-prices-in-hours': '2026-12-23',
   'settle-up': '2026-12-23',
   'spending-map': '2026-12-23',
