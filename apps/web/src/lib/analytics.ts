@@ -50,6 +50,7 @@ export type DownloadPlacement =
   | "footer"
   | "header_desktop"
   | "header_mobile"
+  | "home_closing"
   | "home_hero";
 
 type PageType =
@@ -149,7 +150,7 @@ type AnalyticsPlan = {
   };
   [EVENTS.carouselSlideChanged]: {
     index: number;
-    method: "dot" | "swipe" | "tap";
+    method: "swipe" | "tap";
     screenshot: string;
   };
   [EVENTS.contactFormResult]: {

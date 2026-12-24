@@ -82,14 +82,12 @@
     "ariaLabel": "Mga screenshot ng app",
     "alts": {
       "home": "Screenshot ng Money2Time na nagpapakita ng buwanang listahan ng mga transaksyon na may kabuuang kita at gastos at ang mga oras ng trabaho sa likod ng bawat pagbili",
-      "privacy": "Screenshot ng Money2Time tungkol sa privacy: 4.8 na rating mula sa 70,000+ na user, naka-save sa phone mo ang data at opsyonal ang sync, walang ads, gumagana offline nang walang account, hango sa Your Money or Your Life",
       "assets": "Screenshot ng Money2Time na nagpapakita ng net assets at mga balanse ng account",
       "addExpense": "Screenshot ng Money2Time na nagpapakita ng mabilis na paglagay ng gastos gamit ang on-screen keyboard at voice input",
       "splitBill": "Screenshot ng Money2Time na nagpapakita ng bill na hinati nang pantay sa ilang tao kasama ang parte ng bawat isa",
       "insights": "Screenshot ng Money2Time na nagpapakita ng pie chart ng breakdown ng gastos ayon sa kategorya",
       "budgeting": "Screenshot ng Money2Time na nagpapakita ng buwanang budget bawat kategorya na may progress bar at kung magkano ang natitira sa bawat isa",
-      "recurrings": "Screenshot ng Money2Time na nagpapakita ng mga paulit-ulit na commitment at iskedyul",
-      "hourlyRates": "Screenshot ng Money2Time na nagpapakita ng kasaysayan ng halaga kada oras ayon sa buwan"
+      "recurrings": "Screenshot ng Money2Time na nagpapakita ng mga paulit-ulit na commitment at iskedyul"
     }
   },
   "home": {
@@ -103,12 +101,11 @@
     },
     "hero": {
       "title": "May dalawang numero ang bawat presyo.",
-      "subtitle": "Itinatala ng Money2Time ang gastos mo gaya ng ibang app, tapos ipinapakita ang parehong halaga bilang oras ng buhay mo.",
-      "badges": {
-        "onDevice": "Nananatili sa telepono mo",
-        "noBank": "Walang bank login",
-        "quick": "Ilang segundo lang ang pagtatala"
-      }
+      "subtitle": "Itinatala ng Money2Time ang gastos mo gaya ng ibang app, tapos ipinapakita ang parehong halaga bilang oras ng buhay mo."
+    },
+    "cost": {
+      "pay": "Take-home pay mo kada buwan",
+      "rate": "{amount} kada oras"
     },
     "units": {
       "min": "{value} min",
@@ -131,107 +128,52 @@
       "iceCream": "Ice cream"
     },
     "logging": {
-      "eyebrow": "Pagtatala",
       "title": "Hindi ka na magta-type ng entry.",
-      "body": "Namamatay ang karamihan ng expense app dahil trabaho ang pagtatala. Narito ang tatlong shortcut.",
-      "videoPlaceholder": "Malapit nang mailagay ang screen recording",
       "receiptScan": {
         "tab": "Mag-scan ng resibo",
         "title": "Itutok lang sa resibo.",
-        "body": "Bumubukas ang camera sa loob mismo ng entry sheet, hindi sa ibang screen. Balik na punong-puno ang total, tindahan at petsa, at nakakabit pa rin ang litrato.",
-        "points": {
-          "one": "Binabasa ang total, petsa at tindahan",
-          "two": "Itinatago ang litrato para sa susunod"
-        }
+        "body": "Bumubukas ang camera sa loob mismo ng entry sheet, hindi sa ibang screen. Balik na punong-puno ang total, tindahan at petsa, at nakakabit pa rin ang litrato."
       },
       "backTap": {
         "tab": "Back Tap",
         "title": "I-tap nang dalawang beses ang likod.",
-        "body": "Isang shortcut sa Back Tap ng iOS ang nagbubukas ng keypad kasama ang huli mong account at kategorya. Tapos bago ka pa umalis sa counter.",
-        "points": {
-          "one": "Mula bulsa hanggang naitala, ilang segundo lang",
-          "two": "Walang pag-unlock, walang paghahanap ng app"
-        }
+        "body": "Isang shortcut sa Back Tap ng iOS ang nagbubukas ng keypad kasama ang huli mong account at kategorya. Tapos bago ka pa umalis sa counter."
       },
       "applePay": {
         "tab": "Apple Pay",
         "title": "O magbayad na lang gaya ng dati.",
-        "body": "May automation na nakakahalata ng bayad sa Apple Pay at inihahanda na ang entry. Isang notification, sulyap sa kategorya, i-swipe at tapos.",
-        "points": {
-          "one": "Nahuhuli ang mga hindi mo talaga itatala nang manual",
-          "two": "Walang nase-save hangga't hindi mo sinasabi"
-        }
-      }
-    },
-    "review": {
-      "eyebrow": "Balikan",
-      "title": "Tingnan kung saan napunta.",
-      "body": "Pumili ng isang linggo, buwan o taon. Isang halaga, ang mga oras sa likod nito, at nakaayos na mga kategorya. I-tap ang alinman para makita ang laman.",
-      "points": {
-        "one": "Ikinukumpara sa sarili mong average, hindi sa badyet ng iba",
-        "two": "Alisin ang isang kategorya o account at kusang magre-recompute ang mga numero",
-        "three": "Obserbasyon, hindi sermon"
-      },
-      "chip": "{hours} oras",
-      "mock": {
-        "title": "Balikan ang gastos",
-        "week": "Linggo",
-        "month": "Buwan",
-        "year": "Taon",
-        "spent": "Nagastos ngayong linggo",
-        "calmer": "Mas kalmado kaysa dati.",
-        "categories": {
-          "groceries": "Grocery",
-          "eatingOut": "Kain sa labas",
-          "transport": "Transportasyon"
-        }
+        "body": "May automation na nakakahalata ng bayad sa Apple Pay at inihahanda na ang entry. Isang notification, sulyap sa kategorya, i-swipe at tapos."
       }
     },
     "features": {
-      "eyebrow": "Mga feature",
-      "title": "Lahat ng iba pang inaasahan mo, tahimik lang.",
+      "title": "Lahat ng iba pang inaasahan mo.",
       "sentiment": {
         "title": "Kung ano ang pakiramdam",
-        "body": "Tagan ang isang bili bilang masaya, neutral o pinagsisihan. Mas marami pang sinasabi ang pattern kaysa sa total.",
-        "legend": "Sulit naman"
+        "body": "Tagan ang isang bili bilang masaya, neutral o pinagsisihan. Mas marami pang sinasabi ang pattern kaysa sa total."
       },
       "commitments": {
         "title": "Mga fixed na gastos",
-        "body": "Upa, insurance, ang gym na balak mo nang i-cancel. Makikita mo ang buwan bago pa ito dumating.",
-        "lockedIn": "/buwan nakalaan na"
+        "body": "Upa, insurance, ang gym na balak mo nang i-cancel. Makikita mo ang buwan bago pa ito dumating."
       },
       "reimbursements": {
         "title": "Perang babalik",
-        "body": "Markahan ang gastos bilang mare-reimburse at maghihintay ito sa sarili nitong listahan hanggang dumating.",
-        "employer": "Kompanya",
-        "insurer": "Health insurance"
+        "body": "Markahan ang gastos bilang mare-reimburse at maghihintay ito sa sarili nitong listahan hanggang dumating."
       },
       "insights": {
         "title": "Siyam na pagsusuri",
-        "body": "Hatian, trend, savings rate, damdamin, ari-arian. Lahat mula sa isang menu.",
-        "savingsRate": "Savings rate",
-        "incomeTrend": "Trend ng kita",
-        "assets": "Ari-arian"
+        "body": "Hatian, trend, savings rate, damdamin, ari-arian. Lahat mula sa isang menu."
       },
       "split": {
         "title": "Hatian ang bill",
-        "body": "I-scan ang resibo, hatiin ang bawat item sa mesa. Ang parte mo lang ang binibilang.",
-        "yourShare": "Parte mo"
+        "body": "I-scan ang resibo, hatiin ang bawat item sa mesa. Ang parte mo lang ang binibilang."
       },
       "modes": {
         "title": "Simple o buo",
-        "body": "Magsimula sa isang wallet at keypad. Magdagdag ng account, transfer at currency kapag kailangan mo na.",
-        "simple": "Simple",
-        "simpleNote": "Isang wallet",
-        "full": "Buo",
-        "fullNote": "Lahat naka-on"
+        "body": "Magsimula sa isang wallet at keypad. Magdagdag ng account, transfer at currency kapag kailangan mo na."
       },
       "budgets": {
         "title": "Badyet na nagtatakda ng bilis",
-        "body": "Maglagay ng buwanang limit kada kategorya. Ipinapakita ng bar kung nasaan ka dapat ngayong araw.",
-        "category": "Grocery",
-        "of": "sa {total}",
-        "pace": "Nasa tamang bilis, {days} araw pa"
+        "body": "Maglagay ng buwanang limit kada kategorya. Ipinapakita ng bar kung nasaan ka dapat ngayong araw."
       },
       "calendar": {
         "title": "Isang buwan na kayang basahin",
@@ -239,9 +181,7 @@
       },
       "currency": {
         "title": "Kahit anong currency",
-        "body": "Itala sa currency na ibinayad mo. Kino-convert ang kabuuan, at nananatili sa linya ang orihinal na halaga.",
-        "item": "Hulog sa sasakyan",
-        "paidIn": "Binayaran sa {currency}"
+        "body": "Itala sa currency na ibinayad mo. Kino-convert ang kabuuan, at nananatili sa linya ang orihinal na halaga."
       },
       "receipts": {
         "title": "Bawat resibo, nakaimbak",
@@ -249,38 +189,21 @@
       },
       "search": {
         "title": "Hanapin ang kahit ano",
-        "body": "Maghanap gamit ang note o tindahan, tapos paliitin ayon sa kategorya, account, halaga o pakiramdam.",
-        "query": "kape",
-        "filterCategory": "Pagkain",
-        "filterAccount": "Cash",
-        "filterSentiment": "Pinagsisihan"
+        "body": "Maghanap gamit ang note o tindahan, tapos paliitin ayon sa kategorya, account, halaga o pakiramdam."
       },
       "assets": {
         "title": "Kung ano ang meron ka",
         "body": "Subaybayan ang mga account at ari-arian katabi ng gastos, para mabilang din ang mas malayong tanaw."
       }
     },
-    "testimonials": {
-      "eyebrow": "Mga review",
-      "title": "Ang sabi ng mga tao pagkatapos ng isang buwan.",
-      "usersChoice": "Pinili ng mga user"
+    "shelf": {
+      "previous": "Nakaraang screen",
+      "next": "Susunod na screen"
     },
-    "privacy": {
-      "eyebrow": "Privacy",
-      "title": "Nananatili sa telepono mo ang gastos mo.",
-      "body": "Walang account na gagawin, walang bangkong ikokonekta. Nasa device mo ang lahat, at kaya mong i-export o burahin ang lahat kahit kailan.",
-      "onDevice": {
-        "title": "Nasa device lang",
-        "body": "Walang cloud, walang sync, walang ads."
-      },
-      "import": {
-        "title": "Dalhin ang dati mong record",
-        "body": "Mag-import ng backup mula sa Money Manager at magpatuloy."
-      },
-      "link": "Basahin ang privacy policy"
+    "testimonials": {
+      "eyebrow": "Mga review"
     },
     "why": {
-      "eyebrow": "Mula sa Developer",
       "title": "Bakit Ko Ito Ginawa",
       "bookAlt": "Your Money or Your Life ni Vicki Robin",
       "quote": "Ipinagpapalit mo ang enerhiya ng iyong buhay para sa pera",
@@ -292,7 +215,12 @@
     },
     "closing": {
       "title": "Tingnan kung magkano talaga ang pera mo.",
-      "body": "Libre, at walang kailangang account. Ilagay ang halaga mo kada oras sa loob ng isang minuto at magkakaroon ng pangalawang kahulugan ang bawat numero."
+      "body": "Libre, at walang kailangang account.",
+      "facts": {
+        "onDevice": "Nananatili sa telepono mo",
+        "noBank": "Walang bank login",
+        "quick": "Ilang segundo lang ang pagtatala"
+      }
     },
     "community": {
       "body": "Kumonekta sa ibang users, magbahagi ng feedback, at kumuha ng mga tip sa aming Discord server.",
@@ -341,7 +269,7 @@
   },
   "notFound": {
     "title": "Hindi nahanap ang page",
-    "body": "Hindi umiiral ang page na ito. Baka masyado rin nitong kinakain ang oras mo.",
+    "body": "Hindi umiiral ang page na ito.",
     "home": "Pumunta sa home"
   },
   "privacy": {
@@ -956,13 +884,10 @@
     }
   },
   "costInHours": {
-    "eyebrow": "Sahod sa oras",
     "title": "Ano ang kayang bilhin ng isang oras ng trabaho, bawat bansa",
     "intro": "May pangalawang numero ang bawat presyo: ang oras na pinagtrabahuhan mo para dito. Inilalagay ng pahinang ito ang opisyal na sahod ng bawat bansa katabi ng isang produktong pareho saanman, kaya maihahambing kung ano ang kayang bilhin ng isang oras nang hindi muna nagtatalo kung ano ang ilalagay sa basket.",
     "compare": {
-      "base": "Batayan",
       "with": "Ihambing sa",
-      "measure": "Ano ang sinusukat",
       "caption": "Inilathalang sahod at ang trabaho para sa isang Big Mac, sa dalawang bansa",
       "priceSource": "Presyo ng Big Mac:"
     },
@@ -1043,7 +968,6 @@
     }
   },
   "tutorials": {
-    "eyebrow": "Mga gabay",
     "title": "Mga tutorial",
     "intro": "Maiikling gabay, larawan sa larawan, para sa lahat ng kayang gawin ng Money2Time. Totoong app ang bawat screenshot, may pulang marka sa button na dapat pindutin.",
     "searchPlaceholder": "Maghanap ng tutorial",

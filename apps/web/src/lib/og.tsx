@@ -1,3 +1,4 @@
+import { figureEms } from "@/lib/figure";
 import { settledCache } from "@/lib/isolate-cache";
 import { jpegMedia, media } from "@/lib/media";
 import { tutorialImagePath } from "@/lib/tutorials";
@@ -8,30 +9,21 @@ import { tutorialImagePath } from "@/lib/tutorials";
  *
  * The renderer behind `next/og` is satori, which is not a browser: it has no
  * cascade, no `em` units and no font fallback of its own, so everything here
- * is absolute pixels and every colour is a literal. The values are the same
- * ones `globals.css` defines as custom properties — kept in sync by hand,
- * because a stylesheet cannot reach this renderer.
+ * is absolute pixels and every colour is a literal. The values are the ones
+ * `site.css` and `globals.css` define as custom properties — kept in sync
+ * by hand, because a stylesheet cannot reach this renderer.
  */
 
 export const OG_SIZE = { width: 1200, height: 630 };
 export const OG_CONTENT_TYPE = "image/png";
 
-/** From the `rosewood` light theme in `globals.css`. */
+/** From `site.css`, where the one colour always means time. */
 export const OG_COLORS = {
-  background: "#FCFAF5",
-  card: "#FFFFFF",
-  border: "#E4DFD1",
-  foreground: "#1A2E2A",
-  foregroundSoft: "#6B7A77",
-  foregroundMuted: "#94A39F",
-  primary: "#B1525F",
-  primarySoft: "#F8E7EA",
-  /** The three colours of the wordmark, in the order it sets them. */
-  wordmarkMoney: "#F37D57",
-  wordmarkTwo: "#F6B750",
-  wordmarkTime: "#B1525F",
-  /** The hardware shell in `components/home/device-frame.tsx`. */
-  bezel: "#14100F",
+  background: "#FFFFFF",
+  panel: "#F7F4F0",
+  foreground: "#171412",
+  foregroundSoft: "#67605B",
+  time: "#B1525F",
 } as const;
 
 /* ------------------------------------------------------------------ fonts -- */
@@ -279,14 +271,6 @@ export function appIconAsset() {
   return inline("icon", () => fetch(media("/icon.png")));
 }
 
-export function clayIconAsset(name: string) {
-  return inline(`clay-icons/${name}`, () => fetch(media(`/clay-icons/${name}.png`)));
-}
-
-export function categoryIconAsset(name: string) {
-  return inline(`category-icons/${name}`, () => fetch(media(`/category-icons/${name}.png`)));
-}
-
 /**
  * One step's capture, by the `image` name the tutorial catalog carries. The
  * captures are WebP, which satori cannot read, so this asks for a JPEG copy.
@@ -310,20 +294,12 @@ export function tutorialShotAsset(name: string) {
 
 /* ---------------------------------------------------------------- lockups -- */
 
-/**
- * The page background: the flat off-white the site uses, with two soft blooms
- * in the brand colours so a 1200x630 field of one colour does not read as a
- * blank slide.
- */
+/** The page every card is set on: white, as the site is. */
 export function OgBackdrop({ children }: { children: React.ReactNode }) {
   return (
     <div
       style={{
         backgroundColor: OG_COLORS.background,
-        backgroundImage: [
-          `radial-gradient(760px 520px at 88% -12%, ${OG_COLORS.primarySoft} 0%, rgba(248,231,234,0) 62%)`,
-          "radial-gradient(620px 440px at -6% 108%, rgba(246,183,80,0.20) 0%, rgba(246,183,80,0) 60%)",
-        ].join(","),
         color: OG_COLORS.foreground,
         display: "flex",
         flexDirection: "column",
@@ -366,47 +342,25 @@ export async function OgWordmark({ size = 34 }: { size?: number }) {
           letterSpacing: -size * 0.04,
         }}
       >
-        <span style={{ color: OG_COLORS.wordmarkMoney }}>Money</span>
+        <span style={{ color: OG_COLORS.foreground }}>Money</span>
         <span
           style={{
-            color: OG_COLORS.wordmarkTwo,
+            color: OG_COLORS.time,
             fontSize: size * 0.5,
             transform: `translateY(${-size * 0.44}px)`,
           }}
         >
           2
         </span>
-        <span style={{ color: OG_COLORS.wordmarkTime }}>Time</span>
+        <span style={{ color: OG_COLORS.time }}>Time</span>
       </div>
     </div>
   );
 }
 
-/** The small uppercase label above a heading, from the `.eyebrow` class. */
-export function OgEyebrow({ children }: { children: React.ReactNode }) {
-  return (
-    <div
-      style={{
-        color: OG_COLORS.primary,
-        display: "flex",
-        fontSize: 20,
-        fontWeight: 700,
-        letterSpacing: 2.8,
-        textTransform: "uppercase",
-      }}
-    >
-      {children}
-    </div>
-  );
-}
-
 /**
- * A phone, cropped by the bottom of the card the way the hero crops its
- * carousel. `height` is the height of the visible part, not of the phone.
- *
- * The proportions are `components/home/device-frame.tsx`: a bezel about a
- * thirtieth of the width, and a screen radius concentric with the shell's
- * rather than an independent guess.
+ * A phone, cropped by the bottom of the card. `height` is the height of the
+ * visible part, not of the phone. The proportions are `.phone` in `site.css`.
  */
 export function OgPhone({
   height,
@@ -417,16 +371,15 @@ export function OgPhone({
   screenshot: string;
   width: number;
 }) {
-  const bezel = Math.round(width * 0.032);
-  const radius = width * 0.145;
+  const bezel = Math.round(width * 0.024);
+  const radius = width * 0.15;
   const screen = width - bezel * 2;
 
   return (
     <div
       style={{
-        backgroundColor: OG_COLORS.bezel,
+        backgroundColor: OG_COLORS.foreground,
         borderRadius: radius,
-        boxShadow: "0 30px 70px rgba(26,46,42,0.28)",
         display: "flex",
         height,
         overflow: "hidden",
@@ -453,14 +406,10 @@ export function OgPhone({
 /* ------------------------------------------------------------------- type -- */
 
 /**
- * Picks a display size that keeps a headline inside `lines` rows of `width`
+ * Picks the largest size that keeps a headline inside `lines` rows of `width`
  * pixels. The 32 locales say the same thing in wildly different lengths, and
- * satori has no way to shrink text to fit, so the size is chosen up front
- * from how much text there is.
- *
- * The width of a character is estimated at a share of the font size — 0.52
- * for the Latin scripts DM Sans draws, and 1.05 for the ideographic ones,
- * which are square and set without spaces.
+ * satori has no way to shrink text to fit, so the size is chosen up front, by
+ * breaking the words into rows as satori will.
  */
 export function fitHeadline({
   lines,
@@ -475,10 +424,93 @@ export function fitHeadline({
   text: string;
   width: number;
 }) {
-  const wide = (text.match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/g) ?? [])
-    .length;
-  const cost = text.length - wide + wide * 2.02;
-  const size = (width * lines) / (cost * 0.52);
+  // Chinese, Japanese and Korean are set without spaces and can break anywhere.
+  const words = text.match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]|[^\s\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]+\s*/g) ?? [];
 
-  return Math.round(Math.max(min, Math.min(max, size)));
+  for (let size = max; size > min; size -= 1) {
+    let rows = 1;
+    let used = 0;
+    let fits = true;
+    for (const word of words) {
+      const needs = figureEms(word.trimEnd()) * size;
+      if (needs > width) fits = false;
+      if (used > 0 && used + needs > width) {
+        rows += 1;
+        used = 0;
+      }
+      used += figureEms(word) * size;
+    }
+    if (fits && rows <= lines) return size;
+  }
+
+  return min;
+}
+
+/** A guide's card, and the tutorials page's: its title and summary beside a screen of the app. */
+export async function OgGuide({
+  title,
+  body,
+  note,
+  screenshot,
+}: {
+  title: string;
+  body: string;
+  note?: string;
+  screenshot?: string;
+}) {
+  const width = screenshot ? 690 : 1072;
+
+  return (
+    <OgBackdrop>
+      <OgWordmark />
+
+      <div style={{ display: "flex", flex: 1, justifyContent: "space-between" }}>
+        <div
+          style={{ display: "flex", flexDirection: "column", justifyContent: "flex-end", width }}
+        >
+          <div
+            style={{
+              display: "flex",
+              fontSize: fitHeadline({ lines: 2, max: 92, min: 46, text: title, width }),
+              fontWeight: 700,
+              letterSpacing: -3.4,
+              lineHeight: 1.02,
+            }}
+          >
+            {title}
+          </div>
+          <div
+            style={{
+              color: OG_COLORS.foregroundSoft,
+              display: "flex",
+              fontSize: 27,
+              lineHeight: 1.42,
+              marginTop: 22,
+            }}
+          >
+            {body}
+          </div>
+          {note ? (
+            <div
+              style={{
+                color: OG_COLORS.foregroundSoft,
+                display: "flex",
+                fontSize: 24,
+                marginTop: 14,
+              }}
+            >
+              {note}
+            </div>
+          ) : null}
+        </div>
+
+        {/* Rises off the bottom edge, as the phone does on the home page. */}
+        {screenshot ? (
+          <div style={{ display: "flex", marginTop: -42 }}>
+            <OgPhone height={640} screenshot={screenshot} width={312} />
+          </div>
+        ) : null}
+      </div>
+    </OgBackdrop>
+  );
 }

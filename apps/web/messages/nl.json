@@ -82,14 +82,12 @@
     "ariaLabel": "App-screenshots",
     "alts": {
       "home": "Money2Time-screenshot met de maandelijkse transactielijst met inkomsten- en uitgaventotalen en de werkuren achter elke aankoop",
-      "privacy": "Money2Time-screenshot over privacy: beoordeeld met 4,8 door 70.000+ gebruikers, gegevens opgeslagen op je telefoon met optionele synchronisatie, geen advertenties, werkt offline zonder account, geïnspireerd door Your Money or Your Life",
       "assets": "Money2Time-schermafbeelding met nettovermogen en rekeningsaldi",
       "addExpense": "Money2Time-schermafbeelding met snelle invoer van uitgaven, het schermtoetsenbord en spraakinvoer",
       "splitBill": "Money2Time-schermafbeelding met een rekening die gelijk is verdeeld over meerdere personen en ieders aandeel",
       "insights": "Money2Time-schermafbeelding met een cirkeldiagram van uitgaven per categorie",
       "budgeting": "Money2Time-schermafbeelding met maandbudgetten per categorie, voortgangsbalken en het resterende bedrag per budget",
-      "recurrings": "Money2Time-schermafbeelding met terugkerende verplichtingen en frequentie",
-      "hourlyRates": "Money2Time-schermafbeelding met de geschiedenis van je uurwaarde per maand"
+      "recurrings": "Money2Time-schermafbeelding met terugkerende verplichtingen en frequentie"
     }
   },
   "home": {
@@ -103,12 +101,11 @@
     },
     "hero": {
       "title": "Elke prijs heeft twee getallen.",
-      "subtitle": "Money2Time houdt je uitgaven bij zoals elke andere app en laat hetzelfde bedrag daarna zien in uren van je leven.",
-      "badges": {
-        "onDevice": "Blijft op je telefoon",
-        "noBank": "Geen bankkoppeling",
-        "quick": "In seconden vastgelegd"
-      }
+      "subtitle": "Money2Time houdt je uitgaven bij zoals elke andere app en laat hetzelfde bedrag daarna zien in uren van je leven."
+    },
+    "cost": {
+      "pay": "Je nettoloon per maand",
+      "rate": "{amount} per uur"
     },
     "units": {
       "min": "{value} min",
@@ -131,107 +128,52 @@
       "iceCream": "IJsje"
     },
     "logging": {
-      "eyebrow": "Vastleggen",
       "title": "Nooit meer een boeking typen.",
-      "body": "De meeste uitgaven-apps sneuvelen omdat vastleggen werk is. Hier zijn drie manieren om binnen te komen.",
-      "videoPlaceholder": "Schermopname volgt binnenkort",
       "receiptScan": {
         "tab": "Bon scannen",
         "title": "Richt op de bon.",
-        "body": "De camera opent in het invoerscherm zelf, niet op een apart scherm. Totaal, winkel en datum komen ingevuld terug, en de foto blijft eraan hangen.",
-        "points": {
-          "one": "Leest het totaal, de datum en de winkel",
-          "two": "Bewaart de foto voor later"
-        }
+        "body": "De camera opent in het invoerscherm zelf, niet op een apart scherm. Totaal, winkel en datum komen ingevuld terug, en de foto blijft eraan hangen."
       },
       "backTap": {
         "tab": "Tik op achterkant",
         "title": "Tik twee keer op de achterkant.",
-        "body": "Een opdracht via Tik op achterkant in iOS opent het toetsenblok met je laatste rekening en categorie klaar. Klaar voordat je bij de kassa wegloopt.",
-        "points": {
-          "one": "Van broekzak naar boeking in seconden",
-          "two": "Geen ontgrendelen, geen zoeken naar de app"
-        }
+        "body": "Een opdracht via Tik op achterkant in iOS opent het toetsenblok met je laatste rekening en categorie klaar. Klaar voordat je bij de kassa wegloopt."
       },
       "applePay": {
         "tab": "Apple Pay",
         "title": "Of betaal gewoon zoals altijd.",
-        "body": "Een automatisering ziet een Apple Pay-betaling en zet de boeking klaar. Eén melding, een blik op de categorie, wegvegen.",
-        "points": {
-          "one": "Vangt op wat je met de hand nooit zou noteren",
-          "two": "Er wordt niets bewaard tot jij het zegt"
-        }
-      }
-    },
-    "review": {
-      "eyebrow": "Terugkijken",
-      "title": "Zie waar het heen ging.",
-      "body": "Kies een week, een maand of een jaar. Eén bedrag, de uren erachter en je categorieën op volgorde. Tik er een aan om te zien wat erin zit.",
-      "points": {
-        "one": "Vergeleken met je eigen gemiddelde, niet met het budget van een vreemde",
-        "two": "Sluit een categorie of rekening uit en de cijfers rekenen zichzelf opnieuw uit",
-        "three": "Observaties, geen preek"
-      },
-      "chip": "{hours} uur",
-      "mock": {
-        "title": "Uitgaven bekijken",
-        "week": "Week",
-        "month": "Maand",
-        "year": "Jaar",
-        "spent": "Deze week uitgegeven",
-        "calmer": "Rustiger dan normaal.",
-        "categories": {
-          "groceries": "Boodschappen",
-          "eatingOut": "Uit eten",
-          "transport": "Vervoer"
-        }
+        "body": "Een automatisering ziet een Apple Pay-betaling en zet de boeking klaar. Eén melding, een blik op de categorie, wegvegen."
       }
     },
     "features": {
-      "eyebrow": "Functies",
-      "title": "Al het andere dat je verwacht, zonder ophef.",
+      "title": "Al het andere dat je verwacht.",
       "sentiment": {
         "title": "Hoe het voelde",
-        "body": "Markeer een aankoop als blij, neutraal of spijt. Het patroon zegt meer dan het totaal.",
-        "legend": "Was het waard"
+        "body": "Markeer een aankoop als blij, neutraal of spijt. Het patroon zegt meer dan het totaal."
       },
       "commitments": {
         "title": "Vaste lasten",
-        "body": "Huur, verzekering, de sportschool die je steeds wilt opzeggen. Zie de maand voordat hij gebeurt.",
-        "lockedIn": "/mnd vastgelegd"
+        "body": "Huur, verzekering, de sportschool die je steeds wilt opzeggen. Zie de maand voordat hij gebeurt."
       },
       "reimbursements": {
         "title": "Geld dat terugkomt",
-        "body": "Markeer een uitgave als declarabel en die wacht in een eigen lijst tot hij binnenkomt.",
-        "employer": "Werkgever",
-        "insurer": "Zorgverzekeraar"
+        "body": "Markeer een uitgave als declarabel en die wacht in een eigen lijst tot hij binnenkomt."
       },
       "insights": {
         "title": "Negen inzichten",
-        "body": "Verdelingen, trends, spaarquote, gevoel, bezittingen. Allemaal uit één menu.",
-        "savingsRate": "Spaarquote",
-        "incomeTrend": "Inkomenstrend",
-        "assets": "Bezittingen"
+        "body": "Verdelingen, trends, spaarquote, gevoel, bezittingen. Allemaal uit één menu."
       },
       "split": {
         "title": "Rekening delen",
-        "body": "Scan de bon en verdeel de posten rond de tafel. Alleen jouw deel telt.",
-        "yourShare": "Jouw deel"
+        "body": "Scan de bon en verdeel de posten rond de tafel. Alleen jouw deel telt."
       },
       "modes": {
         "title": "Eenvoudig of volledig",
-        "body": "Begin met één portemonnee en een toetsenblok. Voeg rekeningen, overboekingen en valuta toe wanneer je ze nodig hebt.",
-        "simple": "Eenvoudig",
-        "simpleNote": "Eén portemonnee",
-        "full": "Volledig",
-        "fullNote": "Alles aan"
+        "body": "Begin met één portemonnee en een toetsenblok. Voeg rekeningen, overboekingen en valuta toe wanneer je ze nodig hebt."
       },
       "budgets": {
         "title": "Budgetten die je tempo aangeven",
-        "body": "Stel per categorie een maandplafond in. De balk laat zien waar je vandaag zou moeten staan.",
-        "category": "Boodschappen",
-        "of": "van {total}",
-        "pace": "Op schema, nog {days} dagen"
+        "body": "Stel per categorie een maandplafond in. De balk laat zien waar je vandaag zou moeten staan."
       },
       "calendar": {
         "title": "Een maand die je kunt lezen",
@@ -239,9 +181,7 @@
       },
       "currency": {
         "title": "Elke valuta",
-        "body": "Leg vast in de valuta waarin je betaalde. Totalen worden omgerekend en het origineel blijft op de regel staan.",
-        "item": "Autolening",
-        "paidIn": "Betaald in {currency}"
+        "body": "Leg vast in de valuta waarin je betaalde. Totalen worden omgerekend en het origineel blijft op de regel staan."
       },
       "receipts": {
         "title": "Elke bon, opgeborgen",
@@ -249,38 +189,21 @@
       },
       "search": {
         "title": "Vind alles terug",
-        "body": "Zoek op notitie of winkel en filter daarna op categorie, rekening, bedrag of gevoel.",
-        "query": "koffie",
-        "filterCategory": "Eten",
-        "filterAccount": "Contant",
-        "filterSentiment": "Spijt"
+        "body": "Zoek op notitie of winkel en filter daarna op categorie, rekening, bedrag of gevoel."
       },
       "assets": {
         "title": "Wat je bezit",
         "body": "Volg rekeningen en bezittingen naast je uitgaven, zodat het lange verhaal ook meetelt."
       }
     },
-    "testimonials": {
-      "eyebrow": "Beoordelingen",
-      "title": "Wat mensen na een maand zeggen.",
-      "usersChoice": "Keuze van gebruikers"
+    "shelf": {
+      "previous": "Vorig scherm",
+      "next": "Volgend scherm"
     },
-    "privacy": {
-      "eyebrow": "Privacy",
-      "title": "Je uitgaven blijven op je telefoon.",
-      "body": "Geen account aanmaken, geen bank koppelen. Alles staat op je toestel en je kunt alles exporteren of wissen wanneer je wilt.",
-      "onDevice": {
-        "title": "Alleen op het toestel",
-        "body": "Geen cloud, geen synchronisatie, geen advertenties."
-      },
-      "import": {
-        "title": "Neem je geschiedenis mee",
-        "body": "Importeer een back-up van Money Manager en ga verder."
-      },
-      "link": "Lees het privacybeleid"
+    "testimonials": {
+      "eyebrow": "Beoordelingen"
     },
     "why": {
-      "eyebrow": "Van de ontwikkelaar",
       "title": "Waarom ik dit heb gebouwd",
       "bookAlt": "Your Money or Your Life van Vicki Robin",
       "quote": "Je ruilt je levensenergie voor geld",
@@ -292,7 +215,12 @@
     },
     "closing": {
       "title": "Zie wat je geld echt kost.",
-      "body": "Gratis en zonder account. Vul in een minuut je uurwaarde in en elk getal krijgt een tweede betekenis."
+      "body": "Gratis en zonder account.",
+      "facts": {
+        "onDevice": "Blijft op je telefoon",
+        "noBank": "Geen bankkoppeling",
+        "quick": "In seconden vastgelegd"
+      }
     },
     "community": {
       "body": "Maak contact met andere gebruikers, deel feedback en krijg tips op onze Discord-server.",
@@ -341,7 +269,7 @@
   },
   "notFound": {
     "title": "Pagina niet gevonden",
-    "body": "Deze pagina bestaat niet. Misschien kost hij sowieso te veel van je tijd.",
+    "body": "Deze pagina bestaat niet.",
     "home": "Naar startpagina"
   },
   "privacy": {
@@ -956,13 +884,10 @@
     }
   },
   "costInHours": {
-    "eyebrow": "Lonen in uren",
     "title": "Wat een werkuur koopt, land voor land",
     "intro": "Elke prijs heeft een tweede getal: de tijd die je ervoor gewerkt hebt. Deze pagina zet het officieel gepubliceerde loon van elk land naast één product dat overal hetzelfde is, zodat je kunt vergelijken wat een uur koopt zonder eerst over de boodschappenmand te hoeven praten.",
     "compare": {
-      "base": "Uitgangspunt",
       "with": "Vergelijk met",
-      "measure": "Wat het meet",
       "caption": "Gepubliceerd loon en het werk voor één Big Mac, in twee landen",
       "priceSource": "Big Mac-prijzen:"
     },
@@ -1043,7 +968,6 @@
     }
   },
   "tutorials": {
-    "eyebrow": "Handleidingen",
     "title": "Handleidingen",
     "intro": "Korte uitleg, beeld voor beeld, voor alles wat Money2Time kan. Elke schermafbeelding is de echte app, met de knop die je moet tikken in het rood.",
     "searchPlaceholder": "Zoek in handleidingen",

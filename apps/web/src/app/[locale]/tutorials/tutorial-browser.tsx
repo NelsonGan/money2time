@@ -3,74 +3,40 @@
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 
-import { ClayIcon } from "@/components/clay-icon";
 import { Link } from "@/i18n/navigation";
 import { EVENTS, track } from "@/lib/analytics";
-import {
-  groupByCategory,
-  searchTutorials,
-  tutorialIcon,
-  type Tutorial,
-} from "@/lib/tutorials";
+import { groupByCategory, searchTutorials, type Tutorial } from "@/lib/tutorials";
 
-function Badges({ tutorial }: { tutorial: Tutorial }) {
-  const t = useTranslations("tutorials");
+import { TutorialMeta } from "./tutorial-meta";
 
+/** Guides in columns: a title, what it covers and how long it is. */
+function TutorialList({ tutorials, results }: { tutorials: Tutorial[]; results?: number }) {
   return (
-    <>
-      {tutorial.pro ? (
-        <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold tracking-wide text-card">
-          {t("badgePro")}
-        </span>
-      ) : null}
-      {tutorial.platform === "ios" ? (
-        <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-bold tracking-wide text-primary">
-          {t("badgeIos")}
-        </span>
-      ) : null}
-    </>
-  );
-}
-
-export function TutorialCard({
-  tutorial,
-  source,
-  results,
-}: {
-  tutorial: Tutorial;
-  source: "browse" | "search";
-  results?: number;
-}) {
-  const t = useTranslations("tutorials");
-
-  return (
-    <Link
-      href={`/tutorials/${tutorial.id}`}
-      onClick={() =>
-        track(EVENTS.tutorialSelected, {
-          tutorial: tutorial.id,
-          source,
-          ...(results === undefined ? {} : { results }),
-        })
-      }
-      className="card-surface card-lift flex gap-4 rounded-[var(--radius-card)] p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-    >
-      <ClayIcon name={tutorialIcon(tutorial.id)} size={40} />
-      <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-center gap-2">
-          <span className="text-[17px] font-bold tracking-tight text-foreground">
-            {tutorial.title}
-          </span>
-          <Badges tutorial={tutorial} />
-        </span>
-        <span className="mt-1 block text-[14px] leading-relaxed text-foreground-soft">
-          {tutorial.summary}
-        </span>
-        <span className="mt-2 block text-[13px] font-semibold text-primary">
-          {t("stepCount", { count: tutorial.steps.length })}
-        </span>
-      </span>
-    </Link>
+    <ul className="grid gap-x-12 gap-y-9 sm:grid-cols-2 xl:grid-cols-3">
+      {tutorials.map((tutorial) => (
+        <li key={tutorial.id}>
+          <Link
+            href={`/tutorials/${tutorial.id}`}
+            onClick={() =>
+              track(EVENTS.tutorialSelected, {
+                tutorial: tutorial.id,
+                source: results === undefined ? "browse" : "search",
+                ...(results === undefined ? {} : { results }),
+              })
+            }
+            className="group block"
+          >
+            <span className="item-title block transition-opacity group-hover:opacity-60">
+              {tutorial.title}
+            </span>
+            <span className="mt-1 block max-w-[24em] text-foreground-soft text-pretty">
+              {tutorial.summary}
+            </span>
+            <TutorialMeta tutorial={tutorial} className="mt-2" />
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -86,26 +52,22 @@ export function TutorialBrowser() {
   const results = useMemo(() => searchTutorials(query), [query]);
   // Category sections are for browsing. Once there is a query they would fight
   // the ranking, pushing a title match below a category that happens to sort
-  // earlier, so a search flattens to one relevance-ordered grid.
+  // earlier, so a search flattens to one relevance-ordered list.
   const searching = query.trim().length > 0;
-  const sections = useMemo(
-    () => (searching ? [] : groupByCategory(results)),
-    [results, searching],
-  );
 
   return (
-    <>
-      <div className="sticky top-[72px] z-20 -mx-5 mb-10 bg-background/85 px-5 py-4 backdrop-blur-xl sm:-mx-8 sm:px-8">
-        <div className="card-surface flex h-14 items-center gap-3 rounded-full px-5">
+    <div className="pb-24 lg:pb-36">
+      <div className="sticky top-[72px] z-20 border-y border-border bg-background">
+        <label className="flex h-16 items-center gap-3 px-(--gutter)">
           <svg
             viewBox="0 0 24 24"
-            width={18}
-            height={18}
+            width={20}
+            height={20}
             fill="none"
             stroke="currentColor"
             strokeWidth={2}
             strokeLinecap="round"
-            className="shrink-0 text-foreground-muted"
+            className="shrink-0"
             aria-hidden="true"
           >
             <circle cx="11" cy="11" r="7" />
@@ -119,19 +81,19 @@ export function TutorialBrowser() {
             aria-label={t("searchPlaceholder")}
             // Safari draws its own clear button on a search input, which would
             // sit beside the one below.
-            className="h-full w-full bg-transparent text-[16px] font-medium text-foreground outline-none placeholder:text-foreground-muted [&::-webkit-search-cancel-button]:appearance-none"
+            className="h-full w-full bg-transparent text-[19px] outline-none placeholder:text-foreground-muted [&::-webkit-search-cancel-button]:appearance-none"
           />
           {query ? (
             <button
               type="button"
               onClick={() => setQuery("")}
               aria-label={t("clear")}
-              className="shrink-0 rounded-full p-1 text-foreground-muted transition-colors hover:text-foreground"
+              className="grid size-10 shrink-0 place-items-center transition-opacity hover:opacity-60"
             >
               <svg
                 viewBox="0 0 24 24"
-                width={18}
-                height={18}
+                width={20}
+                height={20}
                 fill="none"
                 stroke="currentColor"
                 strokeWidth={2}
@@ -142,43 +104,29 @@ export function TutorialBrowser() {
               </svg>
             </button>
           ) : null}
-        </div>
+        </label>
       </div>
 
       {results.length === 0 ? (
-        <div className="card-surface rounded-[var(--radius-card)] px-6 py-14 text-center">
-          <p className="text-[19px] font-bold tracking-tight">{t("emptyTitle")}</p>
-          <p className="mt-2 text-[15px] text-foreground-soft">{t("emptyDescription")}</p>
+        <div className="px-(--gutter) pt-16">
+          <p className="item-title">{t("emptyTitle")}</p>
+          <p className="mt-1 text-foreground-soft">{t("emptyDescription")}</p>
         </div>
       ) : searching ? (
-        <div className="grid gap-4 md:grid-cols-2">
-          {results.map((tutorial) => (
-            <TutorialCard
-              key={tutorial.id}
-              tutorial={tutorial}
-              source="search"
-              results={results.length}
-            />
-          ))}
+        <div className="px-(--gutter) pt-12">
+          <TutorialList tutorials={results} results={results.length} />
         </div>
       ) : (
-        <div className="flex flex-col gap-12">
-          {sections.map((section) => (
-            <section key={section.category}>
-              <h2 className="eyebrow mb-4">{t(`category.${section.category}`)}</h2>
-              <div className="grid gap-4 md:grid-cols-2">
-                {section.tutorials.map((tutorial) => (
-                  <TutorialCard
-                    key={tutorial.id}
-                    tutorial={tutorial}
-                    source="browse"
-                  />
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
+        groupByCategory(results).map(({ category, tutorials }) => (
+          <section
+            key={category}
+            className="split border-b border-border px-(--gutter) py-14 last:border-0 lg:py-20"
+          >
+            <h2 className="subheading">{t(`category.${category}`)}</h2>
+            <TutorialList tutorials={tutorials} />
+          </section>
+        ))
       )}
-    </>
+    </div>
   );
 }

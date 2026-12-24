@@ -1,0 +1,1324 @@
+/*
+ * The marketing site. Three rules make its look:
+ *
+ * - White paper, near-black ink and the app's own typeface at a middling weight,
+ *   with soft panels set into the page for what deserves a room of its own.
+ * - One colour, the brand's rosewood, and it only ever means time. Time is drawn
+ *   as ticks, ten minutes each.
+ * - The app is shown with the app: real screens and real footage.
+ *
+ * Everything is nested under `.site`, because the framework also links this
+ * sheet on the dashboard and groups hosts, through the 404 page they share.
+ */
+
+body:has(> .site) {
+  background: #fff;
+}
+
+.site {
+  --background: #fff;
+  --background-subtle: #f7f4f0;
+  --surface-muted: #f6f4f2;
+  --border: #e6e2de;
+  --foreground: #171412;
+  --foreground-soft: #67605b;
+  --foreground-muted: #766e68;
+
+  /* The name keeps to the rule: money in ink, time in its colour. */
+  --wordmark-money: var(--foreground);
+  --wordmark-two: var(--primary);
+  --wordmark-time: var(--primary);
+
+  --gutter: clamp(20px, 4.2vw, 64px);
+  /* How far a panel stands in from the page's edge. */
+  --inset: clamp(10px, 1.7vw, 24px);
+  --space: clamp(80px, 9vw, 136px);
+  --tracking: -0.04em;
+  --leading: 1.06;
+
+  background: var(--background);
+  color: var(--foreground);
+
+  /* Scripts whose letters join, stack or sit in squares are not squeezed together. */
+  &:is(:lang(hi), :lang(ja), :lang(ko), :lang(th), :lang(zh)) {
+    --tracking: 0em;
+    --leading: 1.24;
+  }
+
+  :is(a, button, input, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 3px;
+  }
+
+  /* ------------------------------------------------------------- type ---- */
+
+  .title,
+  .heading,
+  .figure {
+    font-weight: 500;
+    letter-spacing: var(--tracking);
+    line-height: var(--leading);
+  }
+
+  .title {
+    font-size: clamp(40px, 5.6vw, 80px);
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  /* Where one word, such as "Datenschutzerklärung", can be wider than a phone. */
+  &:is(:lang(da), :lang(de), :lang(nb), :lang(nl), :lang(pl), :lang(ru), :lang(sv), :lang(uk))
+    .title {
+    hyphens: auto;
+    hyphenate-limit-chars: 13 5 5;
+  }
+
+  .heading {
+    font-size: clamp(32px, 3.7vw, 52px);
+    text-wrap: balance;
+  }
+
+  .lead {
+    max-width: 34em;
+    color: var(--foreground-soft);
+    font-size: clamp(17px, 1.3vw, 19px);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .subheading {
+    font-size: clamp(21px, 1.7vw, 24px);
+    font-weight: 500;
+    letter-spacing: calc(var(--tracking) * 0.7);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .item-title {
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: calc(var(--tracking) * 0.5);
+    line-height: 1.3;
+  }
+
+  .link {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    text-underline-offset: 0.22em;
+
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 10px 24px;
+    border-radius: 999px;
+    background: var(--foreground);
+    color: #fff;
+    font-weight: 600;
+    transition: background-color 0.2s;
+
+    &:hover {
+      background: color-mix(in srgb, var(--foreground) 80%, #fff);
+    }
+  }
+
+  .field {
+    display: block;
+    width: 100%;
+    padding: 13px 16px;
+    border: 1px solid #8f8882;
+    border-radius: 12px;
+    background: #fff;
+    font-size: 17px;
+
+    &::placeholder {
+      color: var(--foreground-muted);
+    }
+  }
+
+  /* A heading in the margin and what it heads beside it. */
+  .split,
+  .doc > section {
+    display: grid;
+    align-items: start;
+    gap: 24px 48px;
+
+    @media (min-width: 1024px) {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 9fr);
+    }
+  }
+
+  /* ---------------------------------------------------------- grounds ---- */
+
+  :is(.on-ink, .on-time) {
+    --foreground-soft: #ffffffb8;
+
+    color: #fff;
+
+    :is(a, button):focus-visible {
+      outline-color: #fff;
+    }
+  }
+
+  .on-ink {
+    background: var(--foreground);
+  }
+
+  .on-time {
+    --foreground-soft: #fff;
+
+    background: var(--primary);
+  }
+
+  /* ------------------------------------------------- pages of text ---- */
+
+  .doc {
+    padding: 0 var(--gutter) clamp(80px, 9vw, 140px);
+
+    > * {
+      padding-block: clamp(32px, 3.6vw, 52px);
+      border-top: 1px solid var(--border);
+    }
+
+    h2 {
+      max-width: 15em;
+      font-size: clamp(22px, 1.8vw, 26px);
+      font-weight: 600;
+      letter-spacing: calc(var(--tracking) * 0.6);
+      line-height: 1.25;
+    }
+
+    section > div {
+      min-width: 0;
+      max-width: 44em;
+    }
+
+    h3,
+    strong {
+      font-weight: 600;
+    }
+
+    /* A part of a section, set apart from the part before it. */
+    section > div > * + div:has(> h3) {
+      margin-top: 32px;
+    }
+
+    :is(ul, ol) {
+      padding-left: 1.3em;
+      list-style: disc;
+
+      li {
+        padding-block: 3px;
+      }
+
+      li::marker {
+        color: var(--foreground-muted);
+      }
+    }
+
+    ol {
+      list-style: decimal;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+      text-align: left;
+    }
+
+    :is(th, td) {
+      padding: 10px 20px 10px 0;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      font-weight: 600;
+    }
+  }
+
+  /* ------------------------------------------------------ two numbers ---- */
+
+  .figure {
+    letter-spacing: -0.045em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  /* The figure that was there leaves upwards as the next one comes up from below. */
+  .roll {
+    display: grid;
+    overflow: hidden;
+    /* Room for a comma's tail and a taller script's marks. */
+    padding-block: 0.12em;
+    margin-block: -0.12em;
+
+    > span {
+      grid-area: 1 / 1;
+      white-space: pre;
+    }
+
+    i {
+      display: inline-block;
+      font-style: normal;
+      animation: 0.5s cubic-bezier(0.2, 0.75, 0.2, 1) calc(var(--i) * 28ms) both;
+    }
+
+    [data-roll="in"] i {
+      animation-name: roll-in;
+    }
+
+    [data-roll="out"] i {
+      animation: roll-out 0.22s ease-in calc(var(--i) * 16ms) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      [data-roll] i {
+        animation: none;
+      }
+
+      [data-roll="out"] {
+        display: none;
+      }
+    }
+  }
+
+  /* ----------------------------------------------------- panels, ticks ---- */
+
+  /* A soft room of its own, set in from the page's edge. */
+  .panel {
+    border-radius: clamp(22px, 2.2vw, 32px);
+    background-color: var(--background-subtle);
+
+    &.on-ink {
+      background-color: var(--foreground);
+    }
+
+    &.on-time {
+      background-color: var(--primary);
+    }
+  }
+
+  /* One tick is ten minutes of work, wherever it is drawn: lit in the colour of time. */
+  .ticks {
+    --tick: 0.2;
+
+    fill: none;
+    stroke: #ddd6ce;
+    stroke-dasharray: var(--tick) calc(1 - var(--tick));
+    stroke-dashoffset: calc((var(--tick) - 1) / 2);
+  }
+
+  .dial {
+    display: block;
+    overflow: visible;
+
+    /* Drawn large there is room for finer ones, of five minutes. */
+    @media (min-width: 640px) {
+      .ticks {
+        --tick: 0.13;
+
+        stroke-dasharray: var(--tick) calc(0.5 - var(--tick));
+        stroke-dashoffset: calc((var(--tick) - 0.5) / 2);
+      }
+    }
+  }
+
+  .ticks-lit {
+    /* Paler ring by ring, as light is further from where it comes from. */
+    stroke: color-mix(in oklab, var(--primary), #f0b9a6 calc(var(--ring) * 9%));
+  }
+
+  .dial-reach {
+    fill: none;
+    stroke: #fff;
+    stroke-dasharray: var(--lit) 2;
+    transition: stroke-dasharray 0.7s cubic-bezier(0.2, 0.75, 0.2, 1) calc(var(--ring) * 45ms);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .tick-line {
+    position: relative;
+    display: block;
+    height: 14px;
+
+    svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      stroke-width: 14px;
+    }
+  }
+
+  .tick-line-lit {
+    clip-path: inset(0 calc(100% - var(--lit) * 100%) 0 0);
+
+    .ticks {
+      stroke: var(--primary);
+    }
+  }
+
+  /* ---------------------------------------------------------- opening ---- */
+
+  .opening {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: clamp(10px, 2.4svh, 32px) var(--inset) 0;
+    text-align: center;
+
+    > .heading {
+      max-width: 12em;
+      font-size: clamp(38px, 4.6vw, 66px);
+    }
+
+    > .lead {
+      max-width: 36em;
+      text-wrap: balance;
+      margin-block: 14px 22px;
+    }
+
+    > :is(.heading, .lead) {
+      padding-inline: calc(var(--gutter) - var(--inset));
+    }
+
+    > .panel {
+      width: 100%;
+      margin-top: clamp(22px, 3svh, 40px);
+    }
+
+    @media (min-width: 640px) {
+      > .heading {
+        max-width: none;
+      }
+    }
+  }
+
+  .scene-frame {
+    container-type: inline-size;
+    overflow: clip;
+  }
+
+  /*
+   * Everything hangs off the dial: `--r` is its radius, and its two feet stand
+   * on the line the price and the hours are set under.
+   */
+  .scene {
+    --r: min(45cqi, 400px, max(36svh, 230px));
+    --phone: calc(var(--r) * 0.84);
+    --feet: calc(var(--r) + 38px);
+    --side: calc(50cqi - var(--phone) / 2 - 18px);
+
+    position: relative;
+    height: calc(var(--feet) + 158px);
+
+    /* The light behind it, up as the hours are. */
+    &::before {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle calc(var(--r) * 1.5) at 50% var(--feet),
+        #e9a08e8c,
+        #f0b9a63d 48%,
+        transparent
+      );
+      content: "";
+      opacity: var(--level);
+      transition: opacity 0.9s;
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+
+    > .dial {
+      position: absolute;
+      top: 38px;
+      left: calc(50% - var(--r));
+      width: calc(var(--r) * 2);
+    }
+
+    @media (min-width: 640px) {
+      --phone: calc(var(--r) * 0.72);
+      --side: calc(var(--r) * 1.08 - var(--phone) / 2 - 24px);
+
+      height: calc(var(--feet) + 198px);
+    }
+  }
+
+  .scene-mark {
+    position: absolute;
+    top: var(--feet);
+    left: 50%;
+    color: var(--foreground-soft);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    transform: translate(-50%, -50%) rotate(var(--turn)) translateY(calc(var(--r) * -1 - 15px))
+      rotate(calc(var(--turn) * -1));
+  }
+
+  .scene-phone {
+    position: absolute;
+    top: calc(var(--feet) - var(--r) * 0.36);
+    bottom: 0;
+    left: calc(50% - var(--phone) / 2);
+    clip-path: inset(-120px -120px 0);
+
+    .phone {
+      box-shadow:
+        0 0 0 calc(var(--phone) * 0.022) var(--foreground),
+        0 30px 60px -20px #3a241466;
+    }
+
+    @media (min-width: 640px) {
+      top: calc(var(--feet) - var(--r) * 0.42);
+    }
+  }
+
+  .scene-side {
+    position: absolute;
+    top: calc(var(--feet) + 12px);
+    right: calc(50% + var(--phone) / 2 + 9px);
+    width: var(--side);
+    color: var(--foreground-soft);
+    font-size: 13px;
+    line-height: 1.3;
+
+    + .scene-side {
+      right: auto;
+      left: calc(50% + var(--phone) / 2 + 9px);
+    }
+
+    .figure {
+      display: grid;
+      justify-content: center;
+      margin-bottom: 5px;
+      color: var(--foreground);
+      font-size: min(calc(var(--side) / var(--ems)), 72px);
+
+      &.text-primary {
+        color: var(--primary);
+      }
+    }
+
+    @media (min-width: 640px) {
+      top: calc(var(--feet) + 20px);
+      font-size: 15px;
+    }
+  }
+
+  /* A switch that floats over the foot of the scene. */
+  .scene-things {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    display: flex;
+    max-width: calc(100% - 24px);
+    padding: 4px;
+    overflow-x: auto;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px #3a24140f,
+      0 1px 2px #3a241414,
+      0 12px 32px -6px #3a241440;
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+    transform: translateX(-50%);
+    scrollbar-width: none;
+
+    button {
+      height: 40px;
+      padding-inline: 15px;
+      border-radius: 999px;
+      color: var(--foreground-soft);
+      transition:
+        color 0.2s,
+        background-color 0.2s;
+
+      &:hover {
+        color: var(--foreground);
+      }
+
+      &[aria-pressed="true"] {
+        background: var(--foreground);
+        color: #fff;
+      }
+
+      &:focus-visible {
+        outline-offset: -3px;
+      }
+
+      &[aria-pressed="true"]:focus-visible {
+        outline-color: #fff;
+      }
+    }
+
+    @media (min-width: 640px) {
+      bottom: 22px;
+    }
+  }
+
+  /* ------------------------------------------------------------- cost ---- */
+
+  .cost {
+    display: grid;
+    gap: 40px;
+    max-width: 1320px;
+    margin-inline: auto;
+    padding: var(--space) var(--gutter);
+
+    @media (min-width: 1024px) {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+      gap: 104px;
+    }
+  }
+
+  /* Stays beside the list it redraws. */
+  .cost-pay {
+    @media (min-width: 1024px) {
+      position: sticky;
+      top: 120px;
+      align-self: start;
+    }
+  }
+
+  .cost-list {
+    > div {
+      display: grid;
+      grid-template-columns: max-content 1fr max-content;
+      align-items: baseline;
+      gap: 9px 10px;
+      padding-block: 15px;
+      font-weight: 500;
+      /* Safari would otherwise break a name rather than widen its column. */
+      white-space: nowrap;
+
+      @media (max-width: 359px) {
+        column-gap: 8px;
+        font-size: 14px;
+      }
+
+      &:first-child {
+        padding-top: 0;
+      }
+
+      @media (min-width: 1024px) {
+        padding-block: 17px;
+        font-size: 17px;
+      }
+    }
+
+    .cost-time {
+      color: var(--primary);
+      text-align: right;
+    }
+  }
+
+  .cost-ticks {
+    display: grid;
+    grid-column: 1 / -1;
+    gap: 5px;
+  }
+
+  /* A ruler to drag along. Money, so it is in ink. */
+  .pay {
+    position: relative;
+    height: 48px;
+    margin-top: 14px;
+
+    svg {
+      position: absolute;
+      inset: 14px 0;
+      width: 100%;
+      height: 20px;
+      stroke-width: 20px;
+    }
+
+    .ticks {
+      stroke: #b9b0a7;
+    }
+
+    input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 48px;
+      appearance: none;
+      background: none;
+      cursor: grab;
+
+      &:active {
+        cursor: grabbing;
+      }
+
+      &::-webkit-slider-thumb {
+        width: 26px;
+        height: 44px;
+        appearance: none;
+        border: 0;
+        border-radius: 13px;
+        background:
+          linear-gradient(var(--foreground), var(--foreground)) center / 2px 16px no-repeat,
+          #fff;
+        box-shadow:
+          0 0 0 1px #3a24141f,
+          0 2px 3px #3a241414,
+          0 8px 18px -4px #3a24144d;
+      }
+
+      &::-moz-range-thumb {
+        width: 26px;
+        height: 44px;
+        border: 0;
+        border-radius: 13px;
+        background:
+          linear-gradient(var(--foreground), var(--foreground)) center / 2px 16px no-repeat,
+          #fff;
+        box-shadow:
+          0 0 0 1px #3a24141f,
+          0 2px 3px #3a241414,
+          0 8px 18px -4px #3a24144d;
+      }
+    }
+  }
+
+  /* --------------------------------------------------- cost in hours ---- */
+
+  .country,
+  .country-picker > button {
+    display: flex;
+    align-items: center;
+    height: 44px;
+    font-size: clamp(17px, 1.6vw, 21px);
+    font-weight: 600;
+    letter-spacing: calc(var(--tracking) * 0.5);
+  }
+
+  .country-picker {
+    width: fit-content;
+    max-width: 100%;
+
+    > button {
+      max-width: 100%;
+    }
+
+    /* The list hangs from the button's left edge where there is room for it. */
+    @media (min-width: 640px) {
+      > div {
+        right: auto;
+        left: 0;
+      }
+    }
+  }
+
+  .compare-figure {
+    font-size: clamp(30px, 4.4vw, 60px);
+    font-weight: 500;
+    letter-spacing: var(--tracking);
+    line-height: 1.1;
+    color: var(--primary);
+  }
+
+  .ranking {
+    :is(th, td) {
+      padding: 13px 28px 13px 0;
+      vertical-align: middle;
+
+      &:first-child {
+        padding-left: var(--gutter);
+      }
+
+      &:last-child {
+        width: 34%;
+        padding-right: var(--gutter);
+      }
+    }
+
+    thead th {
+      padding-bottom: 14px;
+      font-weight: 500;
+      vertical-align: bottom;
+    }
+
+    tbody tr {
+      border-top: 1px solid var(--border);
+
+      &[aria-current] {
+        background: var(--background-subtle);
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------ shelf ---- */
+
+  /* A row that scrolls sideways where it does not fit, from gutter to page edge. */
+  .shelf {
+    display: grid;
+    grid-auto-columns: min(76vw, 330px);
+    grid-auto-flow: column;
+    gap: 14px;
+    overflow-x: auto;
+    padding: 0 var(--gutter);
+    scroll-padding: 0 var(--gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    > li {
+      scroll-snap-align: start;
+    }
+
+    @media (min-width: 1024px) {
+      grid-auto-columns: 372px;
+      gap: 20px;
+    }
+  }
+
+  .features {
+    padding-block: var(--space);
+  }
+
+  .screens {
+    --phone: min(56vw, 248px);
+
+    @media (min-width: 1024px) {
+      --phone: 264px;
+    }
+  }
+
+  /* Each screen rises from the foot of its panel, and steps up when pointed at. */
+  .screens-view {
+    display: grid;
+    justify-content: center;
+    height: calc(var(--phone) * 1.62);
+    padding-top: calc(var(--phone) * 0.17);
+    overflow: hidden;
+
+    .phone {
+      box-shadow:
+        0 0 0 calc(var(--phone) * 0.022) var(--foreground),
+        0 24px 44px -12px #3a241459;
+
+      @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        transition: transform 0.5s cubic-bezier(0.2, 0.75, 0.2, 1);
+
+        li:hover > .screens-view > & {
+          transform: translateY(-10px);
+        }
+      }
+    }
+  }
+
+  /* What there is no picture for: two short columns on a phone. */
+  .also {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 20px;
+    margin-top: 56px;
+    padding-inline: var(--gutter);
+
+    dt {
+      hyphens: auto;
+      font-size: 16px;
+    }
+
+    dd {
+      margin-top: 4px;
+      color: var(--foreground-soft);
+      font-size: 15px;
+      line-height: 1.45;
+      text-wrap: pretty;
+    }
+
+    @media (min-width: 640px) {
+      gap: 40px 48px;
+
+      dt {
+        font-size: 18px;
+      }
+
+      dd {
+        max-width: 27em;
+        font-size: 16px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-top: 80px;
+    }
+  }
+
+  .testimonials {
+    padding-bottom: var(--space);
+  }
+
+  .reviews-title {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    align-items: baseline;
+  }
+
+  .rating {
+    display: flex;
+    gap: 5px;
+    align-items: baseline;
+    color: var(--foreground-soft);
+    font-size: clamp(20px, 2vw, 26px);
+    font-weight: 500;
+
+    svg {
+      width: 0.72em;
+      height: 0.72em;
+    }
+  }
+
+  .reviews > li {
+    padding: 26px;
+
+    figure {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    figcaption {
+      margin-top: auto;
+      padding-top: 24px;
+    }
+  }
+
+  /* ------------------------------------------------------------ films ---- */
+
+  .logging {
+    margin-inline: var(--inset);
+    padding-block: clamp(56px, 7vw, 104px);
+    overflow: clip;
+
+    > .heading {
+      max-width: 11em;
+      padding-inline: var(--gutter);
+    }
+  }
+
+  .films {
+    margin-top: 36px;
+  }
+
+  .film {
+    display: block;
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #000;
+
+    > * {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  /* A line that fills as the film plays, in the colour of time. */
+  .film-text {
+    position: relative;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #ffffff38;
+
+    i {
+      position: absolute;
+      top: -2px;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: var(--primary);
+      transform-origin: left;
+      transition: scale 0.3s linear;
+    }
+
+    p {
+      color: #ffffffb8;
+    }
+  }
+
+  /* With room for it, the words on one side and the films on a stage on the other. */
+  @media (min-width: 1024px) {
+    .logging {
+      display: grid;
+      grid-template: 1fr auto auto auto / minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: 48px;
+      padding-inline: var(--gutter);
+
+      > .heading {
+        grid-area: 1 / 1;
+        padding: 0 0 56px;
+      }
+    }
+
+    .films {
+      display: grid;
+      grid-area: 1 / 1 / -1 / -1;
+      grid-template: subgrid / subgrid;
+      gap: inherit;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+      pointer-events: none;
+
+      > li {
+        display: contents;
+        pointer-events: auto;
+      }
+    }
+
+    .film-text {
+      grid-area: 2 / 1;
+      margin: 0;
+      padding-block: 22px 26px;
+      color: #ffffffa6;
+      transition: color 0.4s;
+
+      p {
+        color: inherit;
+      }
+
+      [data-place="0"] > & {
+        color: #fff;
+      }
+
+      li:nth-child(2) > & {
+        grid-row: 3;
+      }
+
+      li:nth-child(3) > & {
+        grid-row: 4;
+      }
+    }
+
+    .film {
+      grid-area: 1 / 2 / -1;
+      place-self: center;
+      width: min(52%, 400px, 44svh);
+      transition:
+        transform 0.7s cubic-bezier(0.2, 0.75, 0.2, 1),
+        filter 0.7s;
+
+      [data-place="0"] > & {
+        z-index: 1;
+        box-shadow: 0 30px 80px #000000b3;
+      }
+
+      [data-place="1"] > & {
+        filter: brightness(0.42);
+        transform: translateX(57%) scale(0.8);
+      }
+
+      [data-place="2"] > & {
+        filter: brightness(0.42);
+        transform: translateX(-57%) scale(0.8);
+      }
+
+      :is([data-place="1"], [data-place="2"]) > &:hover {
+        filter: brightness(0.7);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+  }
+
+  /* ----------------------------------------------------------- letter ---- */
+
+  .letter {
+    display: grid;
+    /* The heading, the book with its line beside it, then the letter. */
+    grid-template: "title title" "book quote" "text text" / auto minmax(0, 1fr);
+    gap: 32px 34px;
+    max-width: 1320px;
+    margin-inline: auto;
+    padding: 0 var(--gutter) var(--space);
+
+    > .book {
+      grid-area: book;
+    }
+
+    @media (max-width: 1023px) {
+      > :not(.book) {
+        display: contents;
+      }
+
+      .heading {
+        grid-area: title;
+      }
+
+      .letter-quote {
+        hyphens: auto;
+        font-size: clamp(18px, 5.9vw, 34px);
+      }
+
+      figure {
+        grid-area: quote;
+        align-self: center;
+        margin: 0;
+      }
+
+      .letter-text {
+        grid-area: text;
+        margin: 0;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      grid-template: "book text" / minmax(0, 5fr) minmax(0, 7fr);
+      gap: 48px;
+    }
+  }
+
+  .letter-quote {
+    max-width: 15em;
+    font-size: clamp(24px, 2.2vw, 32px);
+    font-weight: 500;
+    letter-spacing: calc(var(--tracking) * 0.8);
+    line-height: calc(var(--leading) + 0.1);
+    text-wrap: balance;
+  }
+
+  /* The book as it stands on a table: a cover, and the edge of its pages. */
+  .book {
+    --width: clamp(92px, 30vw, 200px);
+    --thick: calc(var(--width) * 0.15);
+
+    align-self: center;
+    width: var(--width);
+
+    @media (min-width: 1024px) {
+      --width: clamp(170px, 21vw, 300px);
+
+      margin-left: calc(var(--width) * 0.12);
+    }
+
+    perspective: 1500px;
+
+    > div {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      transform: rotateY(-28deg);
+      transform-style: preserve-3d;
+      transition: transform 0.7s cubic-bezier(0.2, 0.75, 0.2, 1);
+
+      &::before {
+        position: absolute;
+        inset: 1.2% 0 1.2% auto;
+        width: var(--thick);
+        background: repeating-linear-gradient(90deg, #fdfaf4 0 2px, #ddd5c8 2px 3px);
+        content: "";
+        transform: translateX(calc(var(--thick) / 2 - 3px)) rotateY(90deg)
+          translateX(calc(var(--thick) / 2));
+      }
+
+      &::after {
+        position: absolute;
+        inset: 0;
+        border-radius: 2px;
+        background: #c99a00;
+        box-shadow: -14px 26px 60px 6px #3a241473;
+        content: "";
+        transform: translateZ(calc(var(--thick) * -1));
+      }
+    }
+
+    /* In front by order as well as by depth, for wherever the depth is not drawn. */
+    img {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      border-radius: 2px 4px 4px 2px;
+      object-fit: cover;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      &:hover > div {
+        transform: rotateY(-8deg);
+      }
+    }
+  }
+
+  /* ---------------------------------------------------------- closing ---- */
+
+  /* Both store buttons across a phone's width. */
+  @media (max-width: 639px) {
+    :is(.opening > div:not(.panel), .closing-text > div) {
+      width: 100%;
+      padding-inline: calc(var(--gutter) - var(--inset));
+
+      a {
+        flex: 1 1 auto;
+        justify-content: center;
+        padding-inline: 12px;
+      }
+    }
+  }
+
+  .closing {
+    display: grid;
+    justify-items: center;
+    margin: 0 var(--inset) var(--inset);
+    padding: clamp(36px, 5vw, 72px) 14px clamp(36px, 4vw, 56px);
+    background-image: linear-gradient(transparent 30%, #7a33418c);
+    text-align: center;
+    container-type: inline-size;
+
+    .ticks {
+      stroke: #ffffff70;
+    }
+
+    .heading {
+      max-width: 13em;
+      margin-inline: auto;
+    }
+
+    .lead {
+      margin: 12px auto 26px;
+    }
+
+    .closing-text > div {
+      justify-content: center;
+    }
+
+    a {
+      background: #fff;
+      color: var(--foreground);
+
+      &:hover {
+        background: #ffffffe0;
+      }
+    }
+
+    ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 28px;
+      justify-content: center;
+      margin-top: 30px;
+      font-size: 15px;
+      font-weight: 500;
+    }
+  }
+
+  /* The opening's dial, empty, with the app's price at its feet. */
+  .closing-dial {
+    --r: min(46cqi, 580px);
+
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: calc(var(--r) * 2);
+
+    .dial {
+      grid-column: 1 / -1;
+    }
+
+    /* Each centred under its foot of the arc. */
+    p {
+      justify-self: start;
+      width: calc(var(--r) * 0.42);
+      margin-top: 12px;
+      font-size: clamp(21px, 2.4vw, 32px);
+      font-weight: 500;
+      letter-spacing: var(--tracking);
+      line-height: 1.1;
+      white-space: nowrap;
+
+      + p {
+        justify-self: end;
+      }
+    }
+  }
+
+  .closing-text {
+    width: 100%;
+    margin-top: 28px;
+  }
+
+  /* With room for it, the words stand inside the arc. */
+  @media (min-width: 1024px) {
+    .closing-dial,
+    .closing-text {
+      grid-area: 1 / 1;
+    }
+
+    .closing-text {
+      z-index: 1;
+      align-self: end;
+      width: auto;
+      margin: 0;
+    }
+
+    .closing .heading {
+      max-width: 12em;
+      font-size: clamp(32px, 3vw, 44px);
+    }
+  }
+
+  /* ------------------------------------------------------------ phone ---- */
+
+  /*
+   * One of the store captures, cropped to the screen of the phone in it. That
+   * phone is in the same place in every one: 1152 of the picture's 1284 pixels
+   * wide, 57 in from the left and 668 down. It runs off the picture's bottom
+   * edge, so a phone here always runs off something too.
+   */
+  .phone {
+    position: relative;
+    width: var(--phone);
+    aspect-ratio: 1152 / 2100;
+    overflow: hidden;
+    border-radius: calc(var(--phone) * 0.13) calc(var(--phone) * 0.13) 0 0;
+    background: #fbf9f6;
+    box-shadow:
+      0 0 0 calc(var(--phone) * 0.024) var(--foreground),
+      0 40px 90px -10px #2a0f1499;
+
+    img {
+      position: absolute;
+      top: 0;
+      left: calc(57 / 1152 * -100%);
+      width: calc(1284 / 1152 * 100%);
+      max-width: none;
+      height: auto;
+      transform: translateY(calc(668 / 2778 * -100%));
+    }
+  }
+}
+
+@keyframes roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(70%);
+  }
+}
+
+@keyframes roll-out {
+  to {
+    opacity: 0;
+    transform: translateY(-45%);
+  }
+}

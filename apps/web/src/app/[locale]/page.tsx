@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { DeveloperSection } from "@/components/home/developer-section";
-import { FeatureGrid } from "@/components/home/feature-grid";
+import { Closing } from "@/components/home/closing";
+import { Cost } from "@/components/home/cost";
+import { Features } from "@/components/home/features";
 import { Hero } from "@/components/home/hero";
+import { Letter } from "@/components/home/letter";
 import { Logging } from "@/components/home/logging";
-import { PriceTicker } from "@/components/home/price-ticker";
-import { Testimonials } from "@/components/home/testimonials";
-import { ScrollReveal } from "@/components/scroll-reveal";
-import { Footer, Header } from "@/components/site-chrome";
+import { Reviews } from "@/components/home/reviews";
+import { SiteShell } from "@/components/site-shell";
 import { isLocale, type Locale } from "@/i18n/routing";
 import { APP_STORE_URL, PLAY_STORE_URL } from "@/lib/app-links";
 import { marketFor } from "@/lib/money";
@@ -116,22 +116,18 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
   ];
 
   return (
-    <>
+    <SiteShell withSectionLinks>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(jsonLdGraph) }}
       />
-      <ScrollReveal />
-      <Header withSectionLinks />
-      <main>
-        <Hero locale={locale as Locale} />
-        <PriceTicker />
-        <Logging />
-        <FeatureGrid />
-        <Testimonials />
-        <DeveloperSection />
-      </main>
-      <Footer />
-    </>
+      <Hero />
+      <Cost />
+      <Logging />
+      <Features />
+      <Reviews />
+      <Letter />
+      <Closing />
+    </SiteShell>
   );
 }

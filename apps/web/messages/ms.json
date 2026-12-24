@@ -82,14 +82,12 @@
     "ariaLabel": "Tangkapan skrin aplikasi",
     "alts": {
       "home": "Tangkapan skrin Money2Time menunjukkan senarai transaksi bulanan dengan jumlah pendapatan dan perbelanjaan serta jam kerja di sebalik setiap pembelian",
-      "privacy": "Tangkapan skrin Money2Time tentang privasi: dinilai 4.8 oleh 70,000+ pengguna, data disimpan dalam telefon anda dengan penyegerakan pilihan, tiada iklan, berfungsi luar talian tanpa akaun, diilhamkan daripada Your Money or Your Life",
       "assets": "Tangkapan skrin Money2Time yang menunjukkan aset bersih dan baki akaun",
       "addExpense": "Tangkapan skrin Money2Time yang menunjukkan kemasukan perbelanjaan pantas dengan papan kekunci pada skrin dan input suara",
       "splitBill": "Tangkapan skrin Money2Time yang menunjukkan bil dibahagi sama rata antara beberapa orang berserta bahagian setiap orang",
       "insights": "Tangkapan skrin Money2Time yang menunjukkan carta pai pecahan perbelanjaan mengikut kategori",
       "budgeting": "Tangkapan skrin Money2Time yang menunjukkan bajet bulanan mengikut kategori dengan bar kemajuan dan baki setiap satu",
-      "recurrings": "Tangkapan skrin Money2Time yang menunjukkan komitmen berulang dan kekerapannya",
-      "hourlyRates": "Tangkapan skrin Money2Time yang menunjukkan sejarah nilai sejam mengikut bulan"
+      "recurrings": "Tangkapan skrin Money2Time yang menunjukkan komitmen berulang dan kekerapannya"
     }
   },
   "home": {
@@ -103,12 +101,11 @@
     },
     "hero": {
       "title": "Setiap harga ada dua nombor.",
-      "subtitle": "Money2Time merekod perbelanjaan anda seperti apl lain, kemudian memaparkan jumlah yang sama dalam jam hidup anda.",
-      "badges": {
-        "onDevice": "Kekal dalam telefon anda",
-        "noBank": "Tiada log masuk bank",
-        "quick": "Direkod dalam beberapa saat"
-      }
+      "subtitle": "Money2Time merekod perbelanjaan anda seperti apl lain, kemudian memaparkan jumlah yang sama dalam jam hidup anda."
+    },
+    "cost": {
+      "pay": "Gaji bersih anda sebulan",
+      "rate": "{amount} sejam"
     },
     "units": {
       "min": "{value} min",
@@ -131,107 +128,52 @@
       "iceCream": "Aiskrim"
     },
     "logging": {
-      "eyebrow": "Merekod",
       "title": "Jangan taip rekod lagi.",
-      "body": "Kebanyakan apl perbelanjaan mati sebab merekod itu memenatkan. Ini tiga jalan pintasnya.",
-      "videoPlaceholder": "Rakaman skrin akan menyusul",
       "receiptScan": {
         "tab": "Imbas resit",
         "title": "Halakan sahaja ke resit.",
-        "body": "Kamera terbuka di dalam helaian rekod, bukan di skrin berasingan. Jumlah, nama kedai dan tarikh kembali sudah diisi, dan gambarnya kekal dilampirkan.",
-        "points": {
-          "one": "Membaca jumlah, tarikh dan nama kedai",
-          "two": "Menyimpan gambar untuk kemudian"
-        }
+        "body": "Kamera terbuka di dalam helaian rekod, bukan di skrin berasingan. Jumlah, nama kedai dan tarikh kembali sudah diisi, dan gambarnya kekal dilampirkan."
       },
       "backTap": {
         "tab": "Ketik Belakang",
         "title": "Ketik belakang telefon dua kali.",
-        "body": "Pintasan pada Ketik Belakang iOS membuka papan nombor dengan akaun dan kategori terakhir anda sedia. Selesai sebelum anda meninggalkan kaunter.",
-        "points": {
-          "one": "Dari poket ke rekod dalam beberapa saat",
-          "two": "Tak perlu buka kunci, tak perlu cari apl"
-        }
+        "body": "Pintasan pada Ketik Belakang iOS membuka papan nombor dengan akaun dan kategori terakhir anda sedia. Selesai sebelum anda meninggalkan kaunter."
       },
       "applePay": {
         "tab": "Apple Pay",
         "title": "Atau bayar macam biasa sahaja.",
-        "body": "Automasi mengesan pembayaran Apple Pay dan menyediakan draf rekodnya. Satu pemberitahuan, satu pandangan pada kategori, leret dan selesai.",
-        "points": {
-          "one": "Menangkap perkara yang anda takkan rekod sendiri",
-          "two": "Tiada apa disimpan sebelum anda setuju"
-        }
-      }
-    },
-    "review": {
-      "eyebrow": "Semakan",
-      "title": "Lihat ke mana ia pergi.",
-      "body": "Pilih seminggu, sebulan atau setahun. Satu angka, jam di sebaliknya, dan kategori anda tersusun. Ketik mana-mana untuk lihat isinya.",
-      "points": {
-        "one": "Dibandingkan dengan purata anda sendiri, bukan bajet orang lain",
-        "two": "Keluarkan satu kategori atau akaun dan nombornya dikira semula",
-        "three": "Pemerhatian, bukan leteran"
-      },
-      "chip": "{hours} jam",
-      "mock": {
-        "title": "Semak perbelanjaan",
-        "week": "Minggu",
-        "month": "Bulan",
-        "year": "Tahun",
-        "spent": "Dibelanjakan minggu ini",
-        "calmer": "Lebih tenang daripada biasa.",
-        "categories": {
-          "groceries": "Barang dapur",
-          "eatingOut": "Makan di luar",
-          "transport": "Pengangkutan"
-        }
+        "body": "Automasi mengesan pembayaran Apple Pay dan menyediakan draf rekodnya. Satu pemberitahuan, satu pandangan pada kategori, leret dan selesai."
       }
     },
     "features": {
-      "eyebrow": "Ciri",
-      "title": "Semua yang lain yang anda jangkakan, tanpa bising.",
+      "title": "Semua yang lain yang anda jangkakan.",
       "sentiment": {
         "title": "Bagaimana rasanya",
-        "body": "Tandakan pembelian sebagai puas, biasa atau menyesal. Coraknya bercerita lebih daripada jumlahnya.",
-        "legend": "Berbaloi"
+        "body": "Tandakan pembelian sebagai puas, biasa atau menyesal. Coraknya bercerita lebih daripada jumlahnya."
       },
       "commitments": {
         "title": "Komitmen tetap",
-        "body": "Sewa, insurans, gim yang asyik nak dibatalkan. Lihat bulan itu sebelum ia tiba.",
-        "lockedIn": "/bln sudah terikat"
+        "body": "Sewa, insurans, gim yang asyik nak dibatalkan. Lihat bulan itu sebelum ia tiba."
       },
       "reimbursements": {
         "title": "Wang yang akan pulang",
-        "body": "Tandakan satu perbelanjaan boleh tuntut, dan ia menunggu dalam senarainya sendiri sampai wangnya masuk.",
-        "employer": "Majikan",
-        "insurer": "Insurans kesihatan"
+        "body": "Tandakan satu perbelanjaan boleh tuntut, dan ia menunggu dalam senarainya sendiri sampai wangnya masuk."
       },
       "insights": {
         "title": "Sembilan analisis",
-        "body": "Pecahan, arah aliran, kadar simpanan, perasaan, aset. Semuanya dari satu menu.",
-        "savingsRate": "Kadar simpanan",
-        "incomeTrend": "Arah aliran pendapatan",
-        "assets": "Aset"
+        "body": "Pecahan, arah aliran, kadar simpanan, perasaan, aset. Semuanya dari satu menu."
       },
       "split": {
         "title": "Kongsi bil",
-        "body": "Imbas resit, agihkan setiap item kepada orang di meja. Hanya bahagian anda dikira.",
-        "yourShare": "Bahagian anda"
+        "body": "Imbas resit, agihkan setiap item kepada orang di meja. Hanya bahagian anda dikira."
       },
       "modes": {
         "title": "Ringkas atau penuh",
-        "body": "Mula dengan satu dompet dan papan nombor. Tambah akaun, pemindahan dan mata wang bila anda perlukan.",
-        "simple": "Ringkas",
-        "simpleNote": "Satu dompet",
-        "full": "Penuh",
-        "fullNote": "Semua dihidupkan"
+        "body": "Mula dengan satu dompet dan papan nombor. Tambah akaun, pemindahan dan mata wang bila anda perlukan."
       },
       "budgets": {
         "title": "Bajet yang menetapkan rentak",
-        "body": "Tetapkan had bulanan bagi setiap kategori. Bar menunjukkan di mana anda sepatutnya berada hari ini.",
-        "category": "Barang dapur",
-        "of": "daripada {total}",
-        "pace": "Mengikut rentak, tinggal {days} hari"
+        "body": "Tetapkan had bulanan bagi setiap kategori. Bar menunjukkan di mana anda sepatutnya berada hari ini."
       },
       "calendar": {
         "title": "Sebulan yang boleh dibaca",
@@ -239,9 +181,7 @@
       },
       "currency": {
         "title": "Apa-apa mata wang",
-        "body": "Rekod dalam mata wang yang anda bayar. Jumlahnya ditukar, dan angka asal kekal pada barisnya.",
-        "item": "Pinjaman kereta",
-        "paidIn": "Dibayar dalam {currency}"
+        "body": "Rekod dalam mata wang yang anda bayar. Jumlahnya ditukar, dan angka asal kekal pada barisnya."
       },
       "receipts": {
         "title": "Setiap resit difailkan",
@@ -249,38 +189,21 @@
       },
       "search": {
         "title": "Cari apa sahaja",
-        "body": "Cari ikut nota atau nama kedai, kemudian tapis ikut kategori, akaun, jumlah atau perasaan anda ketika itu.",
-        "query": "kopi",
-        "filterCategory": "Makanan",
-        "filterAccount": "Tunai",
-        "filterSentiment": "Menyesal"
+        "body": "Cari ikut nota atau nama kedai, kemudian tapis ikut kategori, akaun, jumlah atau perasaan anda ketika itu."
       },
       "assets": {
         "title": "Apa yang anda miliki",
         "body": "Jejak akaun dan aset bersebelahan perbelanjaan, supaya gambaran jangka panjang turut dikira."
       }
     },
-    "testimonials": {
-      "eyebrow": "Ulasan",
-      "title": "Apa kata orang selepas sebulan.",
-      "usersChoice": "Pilihan pengguna"
+    "shelf": {
+      "previous": "Skrin sebelumnya",
+      "next": "Skrin seterusnya"
     },
-    "privacy": {
-      "eyebrow": "Privasi",
-      "title": "Perbelanjaan anda kekal dalam telefon anda.",
-      "body": "Tiada akaun untuk dibuka, tiada bank untuk disambung. Semuanya berada pada peranti anda, dan anda boleh eksport atau padam semuanya bila-bila masa.",
-      "onDevice": {
-        "title": "Pada peranti sahaja",
-        "body": "Tiada awan, tiada penyegerakan, tiada iklan."
-      },
-      "import": {
-        "title": "Bawa sejarah anda",
-        "body": "Import sandaran Money Manager dan teruskan."
-      },
-      "link": "Baca dasar privasi"
+    "testimonials": {
+      "eyebrow": "Ulasan"
     },
     "why": {
-      "eyebrow": "Daripada Pembangun",
       "title": "Mengapa Saya Membinanya",
       "bookAlt": "Your Money or Your Life oleh Vicki Robin",
       "quote": "Anda menukar tenaga hidup anda untuk wang",
@@ -292,7 +215,12 @@
     },
     "closing": {
       "title": "Lihat berapa sebenarnya harga wang anda.",
-      "body": "Percuma dan tanpa akaun. Isi nilai sejam anda dalam seminit, dan setiap nombor mendapat makna kedua."
+      "body": "Percuma dan tanpa akaun.",
+      "facts": {
+        "onDevice": "Kekal dalam telefon anda",
+        "noBank": "Tiada log masuk bank",
+        "quick": "Direkod dalam beberapa saat"
+      }
     },
     "community": {
       "body": "Berhubung dengan pengguna lain, kongsi maklum balas, dan dapatkan tip di pelayan Discord kami.",
@@ -341,7 +269,7 @@
   },
   "notFound": {
     "title": "Halaman tidak ditemui",
-    "body": "Halaman ini tidak wujud. Mungkin ia memang terlalu mahal untuk masa anda.",
+    "body": "Halaman ini tidak wujud.",
     "home": "Pergi ke laman utama"
   },
   "privacy": {
@@ -956,13 +884,10 @@
     }
   },
   "costInHours": {
-    "eyebrow": "Gaji dalam jam",
     "title": "Apa yang dibeli sejam kerja, negara demi negara",
     "intro": "Setiap harga ada nombor kedua: masa yang anda bekerja untuknya. Halaman ini meletakkan gaji rasmi setiap negara bersebelahan satu produk yang sama di mana-mana, jadi kita boleh banding apa yang dibeli sejam tanpa perlu berbahas dahulu tentang isi bakul.",
     "compare": {
-      "base": "Asas",
       "with": "Banding dengan",
-      "measure": "Apa yang diukur",
       "caption": "Gaji rasmi dan kerja untuk satu Big Mac, di dua negara",
       "priceSource": "Harga Big Mac:"
     },
@@ -1043,7 +968,6 @@
     }
   },
   "tutorials": {
-    "eyebrow": "Panduan",
     "title": "Tutorial",
     "intro": "Panduan ringkas, gambar demi gambar, untuk semua yang boleh dibuat Money2Time. Setiap tangkapan skrin ialah aplikasi sebenar, dengan butang yang perlu ditekan ditanda merah.",
     "searchPlaceholder": "Cari tutorial",

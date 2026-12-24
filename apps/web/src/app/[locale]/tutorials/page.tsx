@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { Footer, Header } from "@/components/site-chrome";
+import { PageHead } from "@/components/page-head";
+import { SiteShell } from "@/components/site-shell";
 import { isLocale, type Locale, routing } from "@/i18n/routing";
 import {
   breadcrumbLd,
@@ -72,7 +73,7 @@ export default async function Tutorials({ params }: PageProps<"/[locale]/tutoria
   };
 
   return (
-    <>
+    <SiteShell>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -82,21 +83,8 @@ export default async function Tutorials({ params }: PageProps<"/[locale]/tutoria
           ]),
         }}
       />
-      <Header />
-
-      <main className="mx-auto w-full max-w-[900px] px-5 pt-32 pb-24 sm:px-8">
-        <p className="eyebrow mb-3">{t("eyebrow")}</p>
-        <h1 className="headline text-4xl sm:text-5xl">{t("title")}</h1>
-        <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-foreground-soft">
-          {t("intro")}
-        </p>
-
-        <div className="mt-10">
-          <TutorialBrowser />
-        </div>
-      </main>
-
-      <Footer />
-    </>
+      <PageHead title={t("title")} lead={t("intro")} />
+      <TutorialBrowser />
+    </SiteShell>
   );
 }

@@ -82,14 +82,12 @@
     "ariaLabel": "App screenshots",
     "alts": {
       "home": "Money2Time screenshot showing the monthly transaction list with income and expense totals and the work hours behind each purchase",
-      "privacy": "Money2Time screenshot on privacy: rated 4.8 by 70K+ users, data stored on your phone with optional sync, no ads, works offline with no account, inspired by Your Money or Your Life",
       "assets": "Money2Time screenshot showing net assets and account balances",
       "addExpense": "Money2Time screenshot showing quick expense entry with the on-screen keyboard and voice input",
       "splitBill": "Money2Time screenshot showing a bill split evenly between several people with each person's share",
       "insights": "Money2Time screenshot showing an expense breakdown pie chart by category",
       "budgeting": "Money2Time screenshot showing monthly category budgets with progress bars and how much is left in each",
-      "recurrings": "Money2Time screenshot showing recurring commitments and cadence",
-      "hourlyRates": "Money2Time screenshot showing the hourly value history by month"
+      "recurrings": "Money2Time screenshot showing recurring commitments and cadence"
     }
   },
   "home": {
@@ -103,12 +101,11 @@
     },
     "hero": {
       "title": "Every price has two numbers.",
-      "subtitle": "Money2Time tracks your spending like any other app, then shows the same figure in hours of your life.",
-      "badges": {
-        "onDevice": "Stays on your phone",
-        "noBank": "No bank login",
-        "quick": "Logs in seconds"
-      }
+      "subtitle": "Money2Time tracks your spending like any other app, then shows the same figure in hours of your life."
+    },
+    "cost": {
+      "pay": "Your take-home pay a month",
+      "rate": "{amount} an hour"
     },
     "units": {
       "min": "{value} min",
@@ -131,107 +128,52 @@
       "iceCream": "Ice cream"
     },
     "logging": {
-      "eyebrow": "Logging",
       "title": "Never type an entry again.",
-      "body": "Most trackers die because logging is work. Here are three ways in.",
-      "videoPlaceholder": "Screen recording coming soon",
       "receiptScan": {
         "tab": "Scan a receipt",
         "title": "Point at the receipt.",
-        "body": "The camera opens inside the entry sheet, not on a separate screen. The total, merchant and date come back filled in, and the photo stays attached.",
-        "points": {
-          "one": "Reads the total, date and merchant",
-          "two": "Keeps the photo for later"
-        }
+        "body": "The camera opens inside the entry sheet, not on a separate screen. The total, merchant and date come back filled in, and the photo stays attached."
       },
       "backTap": {
         "tab": "Back Tap",
         "title": "Tap the back twice.",
-        "body": "A shortcut on iOS Back Tap opens the keypad with your last account and category ready. Done before you leave the counter.",
-        "points": {
-          "one": "Pocket to logged in seconds",
-          "two": "No unlocking, no hunting for the app"
-        }
+        "body": "A shortcut on iOS Back Tap opens the keypad with your last account and category ready. Done before you leave the counter."
       },
       "applePay": {
         "tab": "Apple Pay",
         "title": "Or just pay as usual.",
-        "body": "An automation spots an Apple Pay purchase and drafts the entry. One notification, a glance at the category, swipe away.",
-        "points": {
-          "one": "Catches what you would never log by hand",
-          "two": "Nothing saves until you say so"
-        }
-      }
-    },
-    "review": {
-      "eyebrow": "Review",
-      "title": "See where it went.",
-      "body": "Pick a week, a month or a year. One figure, the hours behind it, and your categories ranked. Tap any of them to see what is inside.",
-      "points": {
-        "one": "Compared against your own average, not a stranger's budget",
-        "two": "Exclude a category or an account and the numbers redo themselves",
-        "three": "Observations, not scolding"
-      },
-      "chip": "{hours} hours",
-      "mock": {
-        "title": "Review Spending",
-        "week": "Week",
-        "month": "Month",
-        "year": "Year",
-        "spent": "Spent this week",
-        "calmer": "Calmer than usual.",
-        "categories": {
-          "groceries": "Groceries",
-          "eatingOut": "Eating out",
-          "transport": "Transport"
-        }
+        "body": "An automation spots an Apple Pay purchase and drafts the entry. One notification, a glance at the category, swipe away."
       }
     },
     "features": {
-      "eyebrow": "Features",
-      "title": "Everything else you would expect, kept quiet.",
+      "title": "Everything else you would expect.",
       "sentiment": {
         "title": "How it felt",
-        "body": "Tag a purchase happy, neutral or regretted. The pattern says more than the total.",
-        "legend": "Felt worth it"
+        "body": "Tag a purchase happy, neutral or regretted. The pattern says more than the total."
       },
       "commitments": {
         "title": "Commitments",
-        "body": "Rent, insurance, the gym you keep meaning to cancel. See the month before it happens.",
-        "lockedIn": "/mo locked in"
+        "body": "Rent, insurance, the gym you keep meaning to cancel. See the month before it happens."
       },
       "reimbursements": {
         "title": "Money coming back",
-        "body": "Mark an expense reimbursable and it waits in its own list until it lands.",
-        "employer": "Employer",
-        "insurer": "Health insurer"
+        "body": "Mark an expense reimbursable and it waits in its own list until it lands."
       },
       "insights": {
         "title": "Nine insights",
-        "body": "Breakdowns, trends, savings rate, sentiment, assets. All from one dropdown.",
-        "savingsRate": "Savings rate",
-        "incomeTrend": "Income trend",
-        "assets": "Assets"
+        "body": "Breakdowns, trends, savings rate, sentiment, assets. All from one dropdown."
       },
       "split": {
         "title": "Splitting a bill",
-        "body": "Scan the receipt, assign items round the table. Only your share counts.",
-        "yourShare": "Your share"
+        "body": "Scan the receipt, assign items round the table. Only your share counts."
       },
       "modes": {
         "title": "Simple or full",
-        "body": "Start with one wallet and a keypad. Add accounts, transfers and currencies when you need them.",
-        "simple": "Simple",
-        "simpleNote": "One wallet",
-        "full": "Full",
-        "fullNote": "Everything on"
+        "body": "Start with one wallet and a keypad. Add accounts, transfers and currencies when you need them."
       },
       "budgets": {
         "title": "Budgets that pace you",
-        "body": "Set a monthly ceiling per category. The bar shows where you should be by today.",
-        "category": "Groceries",
-        "of": "of {total}",
-        "pace": "On pace with {days} days to go"
+        "body": "Set a monthly ceiling per category. The bar shows where you should be by today."
       },
       "calendar": {
         "title": "A month you can read",
@@ -239,9 +181,7 @@
       },
       "currency": {
         "title": "Any currency",
-        "body": "Log in the currency you paid. Totals convert, and the original stays on the row.",
-        "item": "Car loan",
-        "paidIn": "Paid in {currency}"
+        "body": "Log in the currency you paid. Totals convert, and the original stays on the row."
       },
       "receipts": {
         "title": "Every receipt, filed",
@@ -249,38 +189,21 @@
       },
       "search": {
         "title": "Find anything",
-        "body": "Search by note or merchant, then narrow by category, account, amount or how it felt.",
-        "query": "coffee",
-        "filterCategory": "Food",
-        "filterAccount": "Cash",
-        "filterSentiment": "Regretted"
+        "body": "Search by note or merchant, then narrow by category, account, amount or how it felt."
       },
       "assets": {
         "title": "What you own",
         "body": "Track accounts and assets alongside spending, so the long view counts too."
       }
     },
-    "testimonials": {
-      "eyebrow": "Reviews",
-      "title": "What people say after a month.",
-      "usersChoice": "Users' Choice"
+    "shelf": {
+      "previous": "Previous screen",
+      "next": "Next screen"
     },
-    "privacy": {
-      "eyebrow": "Privacy",
-      "title": "Your spending stays on your phone.",
-      "body": "No account to make, no bank to connect. Everything lives on your device, and you can export or delete all of it whenever you like.",
-      "onDevice": {
-        "title": "On-device only",
-        "body": "No cloud, no sync, no ads."
-      },
-      "import": {
-        "title": "Bring your history",
-        "body": "Import a Money Manager backup and carry on."
-      },
-      "link": "Read the privacy policy"
+    "testimonials": {
+      "eyebrow": "Reviews"
     },
     "why": {
-      "eyebrow": "From the developer",
       "title": "Why I built this",
       "bookAlt": "Your Money or Your Life by Vicki Robin",
       "quote": "You are trading your life energy for money.",
@@ -292,7 +215,12 @@
     },
     "closing": {
       "title": "See what your money really costs.",
-      "body": "Free, and no account needed. Add your hourly value in a minute and every number gains a second meaning."
+      "body": "Free, and no account needed.",
+      "facts": {
+        "onDevice": "Stays on your phone",
+        "noBank": "No bank login",
+        "quick": "Logs in seconds"
+      }
     },
     "community": {
       "body": "Connect with other users, share feedback and get tips on our Discord server.",
@@ -341,7 +269,7 @@
   },
   "notFound": {
     "title": "Page not found",
-    "body": "This page doesn't exist. Maybe it costs too much of your time anyway.",
+    "body": "This page doesn't exist.",
     "home": "Go home"
   },
   "privacy": {
@@ -956,13 +884,10 @@
     }
   },
   "costInHours": {
-    "eyebrow": "Wages in hours",
     "title": "What an hour of work buys, country by country",
     "intro": "Every price has a second number: the time you worked for it. This page sets each country's own published wage against one product that is the same everywhere, so what an hour buys can be compared without first arguing about what went in the basket.",
     "compare": {
-      "base": "Base",
       "with": "Compare with",
-      "measure": "What it measures",
       "caption": "Published pay and the work behind one Big Mac, in two countries",
       "priceSource": "Big Mac prices:"
     },
@@ -1043,7 +968,6 @@
     }
   },
   "tutorials": {
-    "eyebrow": "Guides",
     "title": "Tutorials",
     "intro": "Short, picture by picture walkthroughs for everything Money2Time can do. Every screenshot is the real app, with the button to tap marked in red.",
     "searchPlaceholder": "Search tutorials",

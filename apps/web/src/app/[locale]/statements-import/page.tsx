@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { Footer, Header } from "@/components/site-chrome";
+import { PageHead } from "@/components/page-head";
+import { SiteShell } from "@/components/site-shell";
 import { isLocale, type Locale } from "@/i18n/routing";
 import {
   breadcrumbLd,
@@ -21,7 +22,10 @@ export async function generateMetadata({
     return NO_CARD;
   }
 
-  const t = await getTranslations({ locale, namespace: "metadata.statementsImport" });
+  const t = await getTranslations({
+    locale,
+    namespace: "metadata.statementsImport",
+  });
   const title = t("title");
   const description = t("description");
 
@@ -48,7 +52,7 @@ export default async function StatementsImport({
   const t = await getTranslations("statementsImport");
 
   return (
-    <>
+    <SiteShell>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -61,28 +65,17 @@ export default async function StatementsImport({
           ),
         }}
       />
-      <Header />
+      <PageHead title={t("title")} lead={t("intro")} />
 
-      <main className="pt-32 pb-24 max-w-3xl mx-auto px-6">
-        <h1 className="text-4xl font-extrabold tracking-tight mb-2">
-          {t("title")}
-        </h1>
-        <p className="text-foreground-muted text-[15px] mb-10">
-          {t("intro")}
-        </p>
-
-        <div className="mx-auto w-full max-w-[360px] aspect-[9/16] rounded-2xl overflow-hidden border border-border/60 bg-black">
-          <iframe
-            src="https://www.youtube.com/embed/3XC6Zjwl7eM"
-            title={t("videoTitle")}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
-            className="w-full h-full"
-          />
-        </div>
-      </main>
-
-      <Footer />
-    </>
+      <div className="px-(--gutter) pb-24 lg:pb-36">
+        <iframe
+          src="https://www.youtube.com/embed/3XC6Zjwl7eM"
+          title={t("videoTitle")}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowFullScreen
+          className="aspect-[9/16] w-full max-w-[400px] rounded-[20px] bg-foreground"
+        />
+      </div>
+    </SiteShell>
   );
 }

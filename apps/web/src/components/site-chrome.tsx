@@ -1,7 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { StoreLinks } from "@/app/store-buttons";
-import { Wordmark } from "@/components/brand";
 import { Link } from "@/i18n/navigation";
 import { appUrl, GROUPS_ORIGIN } from "@/lib/platform";
 
@@ -22,44 +21,33 @@ export async function Footer({ includeTerms = true }: { includeTerms?: boolean }
     ...(includeTerms ? [{ href: "/terms", label: t("terms") }] : []),
   ];
 
-  return (
-    <footer className="border-t border-border">
-      <div className="mx-auto max-w-[1280px] px-5 py-10 sm:px-8 sm:py-12">
-        <div className="flex flex-wrap items-center gap-x-10 gap-y-6">
-          <Link href="/" aria-label="Money2Time">
-            <Wordmark className="text-[19px]" />
-          </Link>
+  const link = "transition-opacity hover:opacity-60";
 
-          <nav className="flex basis-full flex-wrap items-center gap-x-7 gap-y-3 sm:flex-1 sm:basis-auto">
-            {links.map((link) =>
-              // The dashboard and albums are on their own hosts: plain links, not localised ones.
-              link.href.startsWith("https://") ? (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  className="py-0.5 text-sm font-semibold text-foreground-soft transition-colors hover:text-primary"
-                >
-                  {link.label}
+  return (
+    <footer className="mt-auto border-t border-border px-(--gutter) py-12 text-[15px]">
+      <div className="flex flex-wrap items-start justify-between gap-x-12 gap-y-10">
+        <ul className="flex max-w-[46rem] flex-wrap gap-x-8 gap-y-3 font-medium">
+          {links.map(({ href, label }) => (
+            <li key={href}>
+              {/* The dashboard and albums are on their own hosts: plain links, not localised ones. */}
+              {href.startsWith("https://") ? (
+                <a href={href} className={link}>
+                  {label}
                 </a>
               ) : (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="py-0.5 text-sm font-semibold text-foreground-soft transition-colors hover:text-primary"
-                >
-                  {link.label}
+                <Link href={href} className={link}>
+                  {label}
                 </Link>
-              ),
-            )}
-          </nav>
-
-          <StoreLinks location="footer" />
-        </div>
-
-        <p className="mt-8 border-t border-border/50 pt-6 text-sm text-foreground-muted">
-          {t("copyright", { year: new Date().getFullYear() })}
-        </p>
+              )}
+            </li>
+          ))}
+        </ul>
+        <StoreLinks location="footer" />
       </div>
+
+      <p className="mt-12 text-[14px] text-foreground-muted">
+        {t("copyright", { year: new Date().getFullYear() })}
+      </p>
     </footer>
   );
 }

@@ -11,6 +11,9 @@ type Route = {
   priority: number;
 };
 
+/** The day every marketing page was redesigned. A page's own later change still counts. */
+const REDESIGNED = '2026-12-24';
+
 /** Baseline date for tutorials without a newer content update. */
 const TUTORIALS_UPDATED = '2026-08-27';
 const TUTORIAL_UPDATED_DATES: Record<string, string> = {
@@ -137,7 +140,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return routes.flatMap(({ changeFrequency, lastModified, path, priority }) => {
     return routing.locales.map((locale) => ({
       url: localizedUrl(path, locale),
-      lastModified: new Date(lastModified),
+      lastModified: new Date(lastModified > REDESIGNED ? lastModified : REDESIGNED),
       changeFrequency,
       priority,
       images: path === '' ? [localizedUrl('/opengraph-image', locale)] : undefined,
