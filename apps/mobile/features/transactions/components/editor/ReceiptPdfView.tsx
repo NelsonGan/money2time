@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
-import type { WebViewProps } from 'react-native-webview';
+import type { WebView as WebViewType, WebViewProps } from 'react-native-webview';
 
 import { CategoryEmoji, Text } from '~/components/ui';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
@@ -14,10 +14,12 @@ import { ZoomableReceiptImage } from './ZoomableReceiptImage';
  * build made before the dependency landed throws at import time (see
  * features/cloudSync/components/Turnstile.tsx).
  */
-function loadWebView(): ComponentType<WebViewProps> | null {
+function loadWebView(): ComponentType<WebViewProps & React.RefAttributes<WebViewType>> | null {
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports -- see above
-    return require('react-native-webview').default as ComponentType<WebViewProps>;
+    return require('react-native-webview').default as ComponentType<
+      WebViewProps & React.RefAttributes<WebViewType>
+    >;
   } catch {
     return null;
   }
@@ -25,6 +27,12 @@ function loadWebView(): ComponentType<WebViewProps> | null {
 
 const styles = StyleSheet.create({
   web: { flex: 1, width: '100%', backgroundColor: '#000' },
+  loading: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#000',
+  },
 });
 
 /**
@@ -33,18 +41,29 @@ const styles = StyleSheet.create({
  */
 function UndrawnPdf({ fileUri }: { fileUri: string }) {
   const WebView = Platform.OS === 'ios' ? loadWebView() : null;
+  const webRef = useRef<WebViewType>(null);
   const [failed, setFailed] = useState(false);
   if (WebView && !failed) {
     return (
       <View {...REPLAY_PRIVATE} style={styles.web}>
         <WebView
+          ref={webRef}
           source={{ uri: fileUri }}
           originWhitelist={['*']}
           allowingReadAccessToURL={fileUri}
           // Only files on the phone: a web link inside the PDF does not
           // navigate the viewer.
           onShouldStartLoadWithRequest={(request) => request.url.startsWith('file://')}
+          // The first web view of a session can take seconds to start.
+          startInLoadingState
+          renderLoading={() => (
+            <View style={styles.loading}>
+              <ActivityIndicator color="#FFFFFF" />
+            </View>
+          )}
           onError={() => setFailed(true)}
+          // iOS can stop a web view's process in the background; draw it again.
+          onContentProcessDidTerminate={() => webRef.current?.reload()}
           style={styles.web}
         />
       </View>

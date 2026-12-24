@@ -29,8 +29,12 @@ function kindFromContents(uri: string): ReceiptFileKind | null {
     try {
       const start = String.fromCharCode(...handle.readBytesSync(12));
       if (start.startsWith('%PDF')) return 'pdf';
-      // JPEG, PNG, and HEIC.
-      return /^(\xff\xd8\xff|\x89PNG|.{4}ftyp(hei|mif))/s.test(start) ? 'image' : null;
+      // JPEG, PNG, HEIC, WebP, GIF, TIFF and BMP.
+      return /^(\xff\xd8\xff|\x89PNG|.{4}ftyp(hei|mif)|RIFF.{4}WEBP|GIF8|II\*\0|MM\0\*|BM)/s.test(
+        start,
+      )
+        ? 'image'
+        : null;
     } finally {
       handle.close();
     }

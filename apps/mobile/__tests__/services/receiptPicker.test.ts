@@ -86,11 +86,18 @@ describe('receipts picked from Files', () => {
     mockContents.bill = '%PDF-1.7';
     mockContents.photo = '\xff\xd8\xff\xe0';
     mockContents.iphone = '\0\0\0\x18ftypheic';
+    mockContents.sticker = 'RIFF\x10\0\0\0WEBP';
     mockContents.movie = '\0\0\0\x18ftypqt  ';
-    picks({ name: 'bill' }, { name: 'photo' }, { name: 'iphone' }, { name: 'movie' });
+    picks(
+      { name: 'bill' },
+      { name: 'photo' },
+      { name: 'iphone' },
+      { name: 'sticker' },
+      { name: 'movie' },
+    );
     await expect(pickAndSaveReceipts('file', 5)).resolves.toEqual({
       status: 'saved',
-      paths: ['bill:pdf', 'photo:image', 'iphone:image'],
+      paths: ['bill:pdf', 'photo:image', 'iphone:image', 'sticker:image'],
     });
   });
 

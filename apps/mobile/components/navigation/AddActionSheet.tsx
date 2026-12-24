@@ -149,10 +149,10 @@ export function AddActionSheet({
   const { canStartScan, scanReceiptImage, scanReceiptBatch, receiptPickLimit } = useReceiptScans();
   const [accountPickerVisible, setAccountPickerVisible] = useState(false);
   const [tab, setTab] = useState<SheetTab>('add');
+  const viewfinderHeight = sheetViewfinderHeight(useWindowDimensions().height);
   // Non-null while the viewfinder has taken over the tile grid. The scan tiles
   // swap this sheet's body rather than dismissing it and raising a second one,
   // so the account chip stays put and cancelling lands back on the tiles.
-  const viewfinderHeight = sheetViewfinderHeight(useWindowDimensions().height);
   const [scanIntent, setScanIntent] = useState<ScanIntent | null>(null);
   // Same idea for voice: the Voice tile swaps the grid for the listening panel
   // rather than dimming the whole app behind a floating mic.
