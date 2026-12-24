@@ -67,6 +67,7 @@ export function HourlyValueHero({
   width,
   isShown,
   onChangePay,
+  changeHint,
 }: {
   /** The wage the app converts today's amounts with. */
   wage: MonthlyWageSettings;
@@ -77,6 +78,8 @@ export function HourlyValueHero({
   isShown: boolean;
   /** Opens the pay for the current month, from the pills and from the note. */
   onChangePay: () => void;
+  /** What that does, read out for the note. */
+  changeHint: string;
 }) {
   const [period, setPeriod] = useState<NotePeriod>('hour');
   const worth = worthByPeriod(wage);
@@ -144,6 +147,7 @@ export function HourlyValueHero({
           ]
             .filter(Boolean)
             .join(', ')}
+          accessibilityHint={changeHint}
           onPress={onChangePay}
         />
       </View>

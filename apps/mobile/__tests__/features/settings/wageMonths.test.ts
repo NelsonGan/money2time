@@ -2,7 +2,6 @@ import {
   formatPay,
   hasHourlyRate,
   incomeByPeriod,
-  latestWageEntry,
   rateChangePercent,
   sameWageConfig,
   startsNewMonth,
@@ -30,16 +29,6 @@ function entry(overrides: Partial<MonthlyWageSettings>): MonthlyWageSettings {
 }
 
 describe('wageMonths', () => {
-  it('starts a new month from the latest one', () => {
-    const history = [
-      entry({ id: 'march', month: '2026-03' }),
-      entry({ id: 'may', month: '2026-05' }),
-      entry({ id: 'april', month: '2026-04' }),
-    ];
-    expect(latestWageEntry(history)?.id).toBe('may');
-    expect(latestWageEntry([])).toBeUndefined();
-  });
-
   it('reads the editable config, rounding a converted amount to cents', () => {
     expect(
       wageConfigOf(

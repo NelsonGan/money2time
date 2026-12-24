@@ -11,9 +11,9 @@ import {
   buildMonthOptions,
   formatMonthLabel,
   hasHourlyRate,
-  latestWageEntry,
   sameWageConfig,
   wageConfigOf,
+  wageForMonth,
 } from '~/features/settings/lib/wageMonths';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -48,11 +48,11 @@ export function WageEditorScreen({ monthKey, onClose }: WageEditorScreenProps) {
       : financialMonthKeyForDate(new Date(), monthCycleOf(settings)),
   );
   const [initialConfig] = useState<WageConfig>(() => {
-    // Editing starts from that month; a new month from the latest one, since
-    // a raise or a new job usually changes only the pay.
+    // Editing starts from that month; a new month from the pay it has so far,
+    // since a raise or a new job usually changes only the pay.
     const entry = monthKey
       ? history.find((item) => item.month === initialMonth)
-      : latestWageEntry(history);
+      : wageForMonth(history, initialMonth);
     return entry ? wageConfigOf(entry) : { ...DEFAULT_WAGE_CONFIG };
   });
   const [config, setConfig] = useState<WageConfig>(initialConfig);

@@ -67,14 +67,6 @@ export function sameWageConfig(a: WageConfig, b: WageConfig): boolean {
   );
 }
 
-/** The newest month's entry, which a new month starts from. */
-export function latestWageEntry(history: MonthlyWageSettings[]): MonthlyWageSettings | undefined {
-  return history.reduce<MonthlyWageSettings | undefined>(
-    (latest, item) => (!latest || item.month > latest.month ? item : latest),
-    undefined,
-  );
-}
-
 /**
  * Whether new pay starts an entry for `currentMonth` rather than change the
  * one in force. An earlier month keeps its pay, which its amounts are converted at.

@@ -28,7 +28,6 @@ import {
   pileScale,
 } from '~/features/settings/lib/hourNote';
 import { usePressScale } from '~/hooks/usePressScale';
-import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 
 import { NOTE_CORNER, NoteFace, type NotePrint } from './NoteFace';
@@ -143,6 +142,7 @@ interface NotePileProps {
   /** On screen, so the security thread follows the phone as it is tilted. */
   isShown: boolean;
   accessibilityLabel: string;
+  accessibilityHint: string;
   onPress: () => void;
 }
 
@@ -159,6 +159,7 @@ export function NotePile({
   width,
   isShown,
   accessibilityLabel,
+  accessibilityHint,
   onPress,
 }: NotePileProps) {
   const reduceMotion = useReducedMotion();
@@ -224,12 +225,15 @@ export function NotePile({
 
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => {
+        void triggerHaptic('selection');
+        onPress();
+      }}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityHint={I18n.t('common.edit')}
+      accessibilityHint={accessibilityHint}
       style={{ width, height: (NOTE_HEIGHT + PILE_ROOM) * scale }}
     >
       <Animated.View style={animatedStyle}>

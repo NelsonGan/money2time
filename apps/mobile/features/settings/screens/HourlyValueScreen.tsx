@@ -35,10 +35,11 @@ import {
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { useProGate } from '~/hooks/useProGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
+import { useToday } from '~/hooks/useToday';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import type { MonthlyWageSettings } from '~/types';
-import { financialMonthKeyForDate, monthCycleOf } from '~/utils/financialMonth';
+import { financialMonthKeyForIso, monthCycleOf } from '~/utils/financialMonth';
 import { formatCurrency } from '~/utils/formatters';
 
 interface HourlyValueScreenProps {
@@ -119,9 +120,9 @@ export function HourlyValueScreen({
     onOpenWageEditor();
   }, [checkLimit, monthlyWages.length, onOpenWageEditor]);
 
-  const isFromEarlier =
-    currentMonthWage !== null &&
-    startsNewMonth(currentMonthWage, financialMonthKeyForDate(new Date(), monthCycleOf(settings)));
+  // Follows the date, for a page left open into a new month.
+  const currentMonth = financialMonthKeyForIso(useToday(), monthCycleOf(settings));
+  const isFromEarlier = currentMonthWage !== null && startsNewMonth(currentMonthWage, currentMonth);
   const changePay = () => {
     if (!currentMonthWage) return;
     if (isFromEarlier) addMonth();
@@ -218,6 +219,7 @@ export function HourlyValueScreen({
                 width={width}
                 isShown={isShown}
                 onChangePay={changePay}
+                changeHint={I18n.t(isFromEarlier ? 'settings.hourly_add_title' : 'common.edit')}
               />
               {hasHistory ? (
                 <Text variant="subheading" className="pb-3 pt-6">
