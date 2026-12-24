@@ -3627,6 +3627,7 @@ export function AccountsScreen({
     slots: pagerSlots,
     handleMomentumEnd: handlePagerMomentumEnd,
     handleScrollEndDrag: handlePagerScrollEndDrag,
+    handleScroll: handlePagerScroll,
     handleScrollToIndexFailed: handlePagerScrollToIndexFailed,
     getItemLayout: getPagerItemLayout,
     keyExtractor: pagerKeyExtractor,
@@ -4699,6 +4700,7 @@ export function AccountsScreen({
               getItemLayout={getPagerItemLayout}
               onScrollEndDrag={handlePagerScrollEndDrag}
               onMomentumScrollEnd={handlePagerMomentumEnd}
+              onScroll={handlePagerScroll}
               onScrollToIndexFailed={handlePagerScrollToIndexFailed}
             />
           </View>

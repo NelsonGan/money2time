@@ -107,6 +107,7 @@ export function AlbumMonthPicker({ selectedIds, onChange }: AlbumMonthPickerProp
     slots,
     handleMomentumEnd,
     handleScrollEndDrag,
+    handleScroll,
     handleScrollToIndexFailed,
     getItemLayout,
     keyExtractor,
@@ -229,6 +230,7 @@ export function AlbumMonthPicker({ selectedIds, onChange }: AlbumMonthPickerProp
           getItemLayout={getItemLayout}
           onScrollEndDrag={handleScrollEndDrag}
           onMomentumScrollEnd={handleMomentumEnd}
+          onScroll={handleScroll}
           onScrollToIndexFailed={handleScrollToIndexFailed}
         />
       </View>
