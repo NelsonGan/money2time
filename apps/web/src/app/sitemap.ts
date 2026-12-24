@@ -41,7 +41,7 @@ const TUTORIAL_UPDATED_DATES: Record<string, string> = {
   'log-an-expense': '2026-12-23',
   'log-by-voice': '2026-12-23',
   'log-from-bank-notifications': '2026-12-12',
-  'multi-currency': '2026-12-23',
+  'multi-currency': '2026-12-24',
   notifications: '2026-12-23',
   recurring: '2026-12-23',
   reimbursements: '2026-12-23',

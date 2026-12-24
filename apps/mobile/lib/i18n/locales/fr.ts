@@ -176,7 +176,6 @@ const fr = {
     manual_badge: 'Manuel',
     use_automatic: 'Utiliser le taux automatique',
     add_currency: 'Ajouter une devise',
-    add: 'Ajouter',
     choose_currency: 'Choisir une devise',
     search_currency: 'Rechercher une devise',
     no_currency_match: 'Aucune devise correspondante',

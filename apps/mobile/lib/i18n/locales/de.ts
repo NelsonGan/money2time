@@ -177,7 +177,6 @@ const de = {
     manual_badge: 'Manuell',
     use_automatic: 'Automatischen Kurs verwenden',
     add_currency: 'Währung hinzufügen',
-    add: 'Hinzufügen',
     choose_currency: 'Währung wählen',
     search_currency: 'Währung suchen',
     no_currency_match: 'Keine passende Währung',

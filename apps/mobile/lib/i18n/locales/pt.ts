@@ -175,7 +175,6 @@ const pt = {
     manual_badge: 'Manual',
     use_automatic: 'Usar taxa automática',
     add_currency: 'Adicionar moeda',
-    add: 'Adicionar',
     choose_currency: 'Escolher moeda',
     search_currency: 'Buscar moeda',
     no_currency_match: 'Nenhuma moeda correspondente',

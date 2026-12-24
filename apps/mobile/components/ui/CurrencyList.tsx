@@ -20,6 +20,8 @@ export interface CurrencyListProps {
   restrictToCodes?: readonly string[];
   /** The likely picks, listed first in this order rather than under their letter. */
   pinnedCodes?: readonly string[];
+  /** Drawn in place of a currency's symbol. */
+  renderSymbol?: (currency: { code: string; symbol: string }) => React.ReactNode;
   /** Footer action rendered below the list (e.g. "Add subcurrency"). */
   footer?: React.ReactNode;
 }
@@ -36,6 +38,7 @@ export function CurrencyList({
   excludeCodes,
   restrictToCodes,
   pinnedCodes,
+  renderSymbol,
   footer,
 }: CurrencyListProps) {
   const themeColors = useThemeColors();
@@ -141,7 +144,11 @@ export function CurrencyList({
               )}
             >
               <View className="w-11 items-center">
-                <Text variant="bodyStrong">{item.symbol}</Text>
+                {renderSymbol ? (
+                  renderSymbol(item)
+                ) : (
+                  <Text variant="bodyStrong">{item.symbol}</Text>
+                )}
               </View>
               <View className="flex-1 min-w-0">
                 <Text variant="body" numberOfLines={1}>

@@ -174,7 +174,6 @@ const vi = {
     manual_badge: 'Thủ công',
     use_automatic: 'Dùng tỷ giá tự động',
     add_currency: 'Thêm tiền tệ',
-    add: 'Thêm',
     choose_currency: 'Chọn tiền tệ',
     search_currency: 'Tìm tiền tệ',
     no_currency_match: 'Không có tiền tệ phù hợp',

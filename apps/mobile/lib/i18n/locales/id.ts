@@ -173,7 +173,6 @@ const id = {
     manual_badge: 'Manual',
     use_automatic: 'Gunakan kurs otomatis',
     add_currency: 'Tambah mata uang',
-    add: 'Tambah',
     choose_currency: 'Pilih mata uang',
     search_currency: 'Cari mata uang',
     no_currency_match: 'Tidak ada mata uang yang cocok',
