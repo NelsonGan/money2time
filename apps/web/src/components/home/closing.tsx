@@ -1,28 +1,40 @@
+import type { CSSProperties } from "react";
 import { useTranslations } from "next-intl";
 
 import { StoreButtons } from "@/app/store-buttons";
+import { figureEms } from "@/lib/figure";
 import { useMoney } from "@/lib/money";
 
-/** The app's own price, in both numbers. */
+/** The app's own price in both numbers, each on its own colour. */
 export function Closing() {
   const t = useTranslations("home.closing");
   const money = useMoney();
+  const price = money.amount(0);
+  const hours = money.duration(0);
 
   return (
-    <section className="border-t border-border px-(--gutter) py-24 lg:py-36">
-      <p className="closing-figures" aria-hidden="true">
-        <span>{money.amount(0)}</span>
-        <span className="text-primary">{money.duration(0)}</span>
-      </p>
-      <div className="mt-14 flex flex-wrap items-end justify-between gap-x-12 gap-y-8 lg:mt-20">
-        <div>
+    <section
+      className="closing"
+      style={{ "--ems": Math.max(figureEms(price), figureEms(hours)) } as CSSProperties}
+    >
+      <div className="closing-half on-ink">
+        <p className="figure" aria-hidden="true">
+          {price}
+        </p>
+        <div className="mt-auto">
           <h2 className="heading max-w-[11em]">{t("title")}</h2>
           <p className="lead mt-5">{t("body")}</p>
         </div>
-        <div>
-          <ul className="mb-8 divide-y divide-border border-y border-border font-medium">
+      </div>
+
+      <div className="closing-half on-time">
+        <p className="figure" aria-hidden="true">
+          {hours}
+        </p>
+        <div className="mt-auto">
+          <ul className="mb-9 divide-y divide-white/30 border-y border-white/30 text-[clamp(18px,1.5vw,22px)] font-medium">
             {(["onDevice", "noBank", "quick"] as const).map((fact) => (
-              <li key={fact} className="py-3">
+              <li key={fact} className="py-3.5">
                 {t(`facts.${fact}`)}
               </li>
             ))}

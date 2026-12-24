@@ -1,7 +1,8 @@
 /*
  * The marketing site. Three rules make its look:
  *
- * - White paper, near-black ink and the app's own typeface.
+ * - White paper, near-black ink and the app's own typeface, with a dark and a
+ *   warm ground between them so the page has rooms rather than one long sheet.
  * - One colour, the brand's rosewood, and it only ever means time.
  * - The app is shown with the app: real screens and real footage.
  *
@@ -15,7 +16,7 @@ body:has(> .site) {
 
 .site {
   --background: #fff;
-  --background-subtle: #f6f4f2;
+  --background-subtle: #f7f4f0;
   --surface-muted: #f6f4f2;
   --border: #e6e2de;
   --foreground: #171412;
@@ -149,6 +150,28 @@ body:has(> .site) {
     }
   }
 
+  /* ---------------------------------------------------------- grounds ---- */
+
+  :is(.on-ink, .on-time) {
+    --foreground-soft: #ffffffb8;
+
+    color: #fff;
+
+    :is(a, button):focus-visible {
+      outline-color: #fff;
+    }
+  }
+
+  .on-ink {
+    background: var(--foreground);
+  }
+
+  .on-time {
+    --foreground-soft: #fff;
+
+    background: var(--primary);
+  }
+
   /* ------------------------------------------------- pages of text ---- */
 
   .doc {
@@ -269,17 +292,17 @@ body:has(> .site) {
 
   .opening-frame {
     container-type: inline-size;
-    border-bottom: 1px solid var(--border);
   }
 
   .opening {
     --phone: min(76cqi, 330px);
     --column: calc(100cqi - var(--gutter) * 2);
 
+    position: relative;
     display: grid;
     grid-template: "price" "hours" "things" "title" "get" "phone" / minmax(0, 1fr);
     padding: 12px var(--gutter) 0;
-    overflow: hidden;
+    overflow: clip;
 
     .heading {
       font-size: clamp(34px, 3.7cqi, 58px);
@@ -292,6 +315,10 @@ body:has(> .site) {
 
   .opening-price {
     grid-area: price;
+  }
+
+  .opening-time {
+    display: contents;
   }
 
   .opening-hours {
@@ -324,7 +351,6 @@ body:has(> .site) {
 
   .opening-rate {
     display: none;
-    grid-area: rate;
     color: var(--foreground-muted);
     font-weight: 500;
   }
@@ -333,10 +359,28 @@ body:has(> .site) {
     margin-top: 18px;
   }
 
-  .opening-phone {
+  /* On a phone it rises behind the app only, where there are no words to cross. */
+  .opening-field {
     grid-area: phone;
-    height: 420px;
-    margin: 52px auto 0;
+    margin: 40px calc(var(--gutter) * -1) 0;
+    background: var(--primary);
+    clip-path: inset(calc(100% - var(--level) * 100%) 0 0);
+    transition: clip-path 0.7s cubic-bezier(0.2, 0.75, 0.2, 1);
+
+    .opening-time {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .opening-phone {
+    position: relative;
+    grid-area: phone;
+    height: 440px;
+    margin: 88px auto 0;
   }
 
   @media (min-width: 1024px) {
@@ -344,13 +388,14 @@ body:has(> .site) {
       --phone: min(25cqi, 460px, calc((100svh - 130px) * 0.47));
       --gap: clamp(24px, 3cqi, 52px);
       --column: calc((100cqi - var(--phone)) / 2 - var(--gutter) - var(--gap));
+      --top: 1.5svh;
 
       grid-template:
-        "price phone hours" auto "things phone rate" 1fr "title phone get" auto / minmax(0, 1fr)
+        "price phone ." auto "things phone ." 1fr "title phone ." auto / minmax(0, 1fr)
         var(--phone) minmax(0, 1fr);
       column-gap: var(--gap);
       height: clamp(540px, calc(100svh - 72px), 1080px);
-      padding-block: 1.5svh 0;
+      padding-block: var(--top) 0;
     }
 
     .opening-title,
@@ -362,9 +407,34 @@ body:has(> .site) {
       align-self: end;
     }
 
-    .opening-hours,
+    .opening-things {
+      flex-direction: column;
+      margin: 18px 0 0;
+      font-size: 17px;
+    }
+
+    /* Placed from the page's edge, so the copy inside the field lands on it exactly. */
+    .opening-time,
+    .opening-field .opening-time {
+      position: absolute;
+      top: var(--top);
+      right: var(--gutter);
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      width: var(--column);
+    }
+
+    /* The figure leaving may be wider, and the next still ends at the edge. */
+    .opening-hours {
+      text-align: right;
+    }
+
     .opening-rate {
-      justify-self: end;
+      display: block;
+      margin-top: 22px;
+      font-size: 17px;
       text-align: right;
     }
 
@@ -372,23 +442,32 @@ body:has(> .site) {
     .opening-get {
       width: min-content;
       min-width: min(340px, 100%);
-      justify-self: end;
-    }
-
-    .opening-things {
-      flex-direction: column;
-      margin: 18px 0 0;
-      font-size: 17px;
-    }
-
-    .opening-rate {
-      display: block;
-      margin-top: 22px;
-      font-size: 17px;
+      margin-top: auto;
     }
 
     .opening .lead {
       margin-top: 0;
+    }
+
+    /* The field covers the words it repeats, but never the buttons. */
+    .opening-get a {
+      position: relative;
+      z-index: 1;
+    }
+
+    .opening-field {
+      position: absolute;
+      grid-area: auto;
+      inset: 0 0 0 50%;
+      margin: 0;
+
+      :is(.opening-hours, .opening-rate, .lead) {
+        color: #fff;
+      }
+
+      a {
+        visibility: hidden;
+      }
     }
 
     .opening-phone {
@@ -400,11 +479,19 @@ body:has(> .site) {
 
   /* ------------------------------------------------------------- cost ---- */
 
+  .cost {
+    padding-top: clamp(96px, 10vw, 144px);
+    /* Not hidden: that would make it the scroller the bars below watch. */
+    overflow: clip;
+  }
+
   /* Names and prices take what they need in each language, and the bars the rest. */
   .cost-list {
+    --row: 42px;
+
     display: grid;
     grid-template-columns: fit-content(8.5em) auto 1fr;
-    grid-auto-rows: minmax(42px, auto);
+    grid-auto-rows: minmax(var(--row), auto);
     align-items: center;
     column-gap: 10px;
     font-weight: 500;
@@ -415,8 +502,9 @@ body:has(> .site) {
     }
 
     @media (min-width: 1024px) {
+      --row: 50px;
+
       grid-template-columns: 11em 6em 1fr;
-      grid-auto-rows: minmax(50px, auto);
       column-gap: 0;
       font-size: 19px;
     }
@@ -424,46 +512,157 @@ body:has(> .site) {
 
   .cost-row {
     display: contents;
+
+    > * {
+      transition: opacity 0.25s;
+    }
+  }
+
+  /* The one pointed at, and the rest step back. The marks stay for all of them. */
+  @media (hover: hover) {
+    .cost-list:has(.cost-row:hover) .cost-row:not(:hover) > :is(dt, .tabular),
+    .cost-list:has(.cost-row:hover) .cost-row:not(:hover) > .cost-bar > :is(i, b) {
+      opacity: 0.35;
+    }
+  }
+
+  .cost-mark {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    color: var(--foreground-muted);
+    font-size: 14px;
+    white-space: nowrap;
+    /* Before its line on a phone, where the last one stands close to the edge. */
+    transform: translateX(calc(-100% + 2px));
+
+    @media (min-width: 1024px) {
+      transform: translateX(-50%);
+    }
+
+    /* No room between the others in languages with a long word for it. */
+    @media (max-width: 639px) {
+      &:nth-of-type(2) {
+        display: none;
+      }
+    }
   }
 
   .cost-bar {
-    --length: calc(var(--hours) / 14 * 100%);
+    --hour: calc(100% / 14);
+    --length: calc(var(--rest) * 100%);
 
-    display: flex;
+    position: relative;
+    display: grid;
     align-items: center;
     align-self: stretch;
-    gap: 8px;
+    container-type: inline-size;
     color: var(--primary);
+    /* The marks, carried down through every row. */
+    background: repeating-linear-gradient(
+      90deg,
+      transparent 0 calc(var(--hour) * 4 - 1px),
+      var(--border) calc(var(--hour) * 4 - 1px) calc(var(--hour) * 4)
+    );
 
-    /* Fourteen hours reach the page's edge. */
+    > :is(i, b) {
+      grid-area: 1 / 1;
+    }
+
+    /* As wide as a line, a cell to the hour, and cut to length. */
     i {
-      flex: none;
       align-self: stretch;
-      width: var(--length);
-      min-width: 2px;
-      margin-block: 1px;
-      background: currentColor;
-      transition: width 0.4s cubic-bezier(0.2, 0.75, 0.2, 1);
+      background:
+        repeating-linear-gradient(
+          90deg,
+          transparent 0 calc(var(--hour) - 1px),
+          #ffffff4d calc(var(--hour) - 1px) var(--hour)
+        ),
+        currentColor;
+      clip-path: inset(1px calc(100% - max(var(--length), 2px)) 1px 0);
     }
 
     b {
+      z-index: 1;
+      justify-self: start;
+      margin-left: calc(var(--length) + 6px);
+      padding-inline: 4px;
+      background: #fff;
       font-weight: 600;
       white-space: nowrap;
     }
 
-    &[data-roomy] {
-      display: grid;
+    /* White on the bar, and the bar's own colour where a phone's shorter bar ends first. */
+    &[data-size="roomy"] b {
+      justify-self: stretch;
+      margin: 0;
+      padding: 0 0 0 12px;
+      background: linear-gradient(90deg, #fff var(--length), currentColor var(--length));
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
 
-      > * {
-        grid-area: 1 / 1;
+    /* Whole lines first, then what is left on a line of its own. */
+    &[data-size="folded"] {
+      --full: calc(var(--lines) * var(--row));
+
+      align-self: start;
+      height: calc((var(--lines) + 1) * var(--row));
+
+      i {
+        background:
+          repeating-linear-gradient(
+            transparent 0 calc(var(--row) - 1px),
+            #ffffff4d calc(var(--row) - 1px) var(--row)
+          ),
+          repeating-linear-gradient(
+            90deg,
+            transparent 0 calc(var(--hour) - 1px),
+            #ffffff4d calc(var(--hour) - 1px) var(--hour)
+          ),
+          currentColor;
+        clip-path: polygon(
+          0 1px,
+          100% 1px,
+          100% var(--full),
+          var(--length) var(--full),
+          var(--length) 100%,
+          0 100%
+        );
       }
 
-      /* White on the bar, and the bar's own colour where a phone's shorter bar ends first. */
       b {
-        padding-left: 12px;
-        background: linear-gradient(90deg, #fff var(--length), currentColor var(--length));
-        background-clip: text;
-        -webkit-text-fill-color: transparent;
+        align-self: start;
+        margin: 0;
+        padding: 0 0 0 12px;
+        background: none;
+        color: #fff;
+        font-size: min(var(--full) * 0.74, (100cqi - 28px) / var(--ems), 230px);
+        letter-spacing: -0.05em;
+        line-height: var(--full);
+      }
+    }
+  }
+
+  /* A name and its price stay level with the first line of a folded bar. */
+  .cost-row:has([data-size="folded"]) > :is(dt, .tabular) {
+    display: flex;
+    align-items: center;
+    align-self: start;
+    min-height: var(--row);
+  }
+
+  /* The bars run out from the left as they come into view, where the browser can. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .cost-bar i {
+        animation: bar-out linear backwards;
+        animation-timeline: view();
+        animation-range: entry 0% entry 220%;
+      }
+
+      .cost-bar[data-size="folded"] i {
+        animation-name: block-out;
+        animation-range: entry 0% entry 60%;
       }
     }
   }
@@ -582,13 +781,49 @@ body:has(> .site) {
     }
   }
 
+  /* The rating holds one side, and the row runs off the other. */
+  .testimonials {
+    padding-block: clamp(96px, 10vw, 144px);
+
+    @media (min-width: 1024px) {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+
+      > :first-child {
+        flex-direction: column;
+        align-items: flex-start;
+        padding-right: 0;
+      }
+
+      > .shelf {
+        margin: 0;
+        padding-left: 24px;
+        scroll-padding-left: 24px;
+      }
+    }
+  }
+
+  .rating {
+    display: flex;
+    gap: 0.06em;
+    margin: 0.12em 0 0 -0.04em;
+    font-size: clamp(132px, 17vw, 260px);
+    line-height: 0.92;
+
+    svg {
+      width: 0.36em;
+      height: 0.36em;
+      margin-top: 0.1em;
+    }
+  }
+
   .reviews {
     grid-auto-columns: min(80vw, 380px);
     gap: 40px;
 
     @media (min-width: 1024px) {
-      grid-auto-columns: 400px;
-      gap: 56px;
+      grid-auto-columns: 420px;
+      gap: 48px;
     }
   }
 
@@ -605,23 +840,272 @@ body:has(> .site) {
     }
   }
 
-  /* The phones stand behind one line that runs under all of them. */
-  .screens-view {
-    height: calc(var(--phone) * 1.62);
-    padding: 10px 10px 0;
-    overflow: hidden;
-    border-bottom: 1px solid var(--border);
+  .features {
+    background: var(--background-subtle);
   }
 
-  .closing-figures {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0 0.4em;
-    font-size: clamp(88px, 21vw, 340px);
+  /* The phones stand behind one line that runs under all of them, and step up when pointed at. */
+  .screens-view {
+    height: calc(var(--phone) * 1.62);
+    padding: 24px 10px 0;
+    overflow: hidden;
+    border-bottom: 1px solid var(--foreground);
+
+    .phone {
+      box-shadow:
+        0 0 0 calc(var(--phone) * 0.024) var(--foreground),
+        0 24px 44px -8px #3a24148c;
+    }
+
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+      .phone {
+        transform: translateY(26px);
+        transition: transform 0.5s cubic-bezier(0.2, 0.75, 0.2, 1);
+      }
+
+      li:hover > & .phone {
+        transform: none;
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------ films ---- */
+
+  .logging {
+    padding-block: clamp(96px, 10vw, 144px);
+    overflow: clip;
+
+    > .heading {
+      max-width: 11em;
+      padding-inline: var(--gutter);
+    }
+  }
+
+  .films {
+    margin-top: 56px;
+  }
+
+  .film {
+    display: block;
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #000;
+
+    > * {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  /* A line that fills as the film plays, in the colour of time. */
+  .film-text {
+    position: relative;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #ffffff38;
+
+    i {
+      position: absolute;
+      top: -2px;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: var(--primary);
+      transform-origin: left;
+      transition: scale 0.3s linear;
+    }
+
+    p {
+      color: #ffffffb8;
+    }
+  }
+
+  /* With room for it, the words on one side and the films on a stage on the other. */
+  @media (min-width: 1024px) {
+    .logging {
+      display: grid;
+      grid-template: 1fr auto auto auto / minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: 48px;
+      padding-inline: var(--gutter);
+
+      > .heading {
+        grid-area: 1 / 1;
+        padding: 0 0 56px;
+      }
+    }
+
+    .films {
+      display: grid;
+      grid-area: 1 / 1 / -1 / -1;
+      grid-template: subgrid / subgrid;
+      gap: inherit;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+      pointer-events: none;
+
+      > li {
+        display: contents;
+        pointer-events: auto;
+      }
+    }
+
+    .film-text {
+      grid-area: 2 / 1;
+      margin: 0;
+      padding-block: 22px 26px;
+      color: #ffffffa6;
+      transition: color 0.4s;
+
+      p {
+        color: inherit;
+      }
+
+      [data-place="0"] > & {
+        color: #fff;
+      }
+
+      li:nth-child(2) > & {
+        grid-row: 3;
+      }
+
+      li:nth-child(3) > & {
+        grid-row: 4;
+      }
+    }
+
+    .film {
+      grid-area: 1 / 2 / -1;
+      place-self: center;
+      width: min(52%, 400px, 44svh);
+      transition:
+        transform 0.7s cubic-bezier(0.2, 0.75, 0.2, 1),
+        filter 0.7s;
+
+      [data-place="0"] > & {
+        z-index: 1;
+        box-shadow: 0 30px 80px #000000b3;
+      }
+
+      [data-place="1"] > & {
+        filter: brightness(0.42);
+        transform: translateX(57%) scale(0.8);
+      }
+
+      [data-place="2"] > & {
+        filter: brightness(0.42);
+        transform: translateX(-57%) scale(0.8);
+      }
+
+      :is([data-place="1"], [data-place="2"]) > &:hover {
+        filter: brightness(0.7);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+  }
+
+  /* ----------------------------------------------------------- letter ---- */
+
+  .letter {
+    display: grid;
+    gap: 64px;
+    padding: clamp(96px, 10vw, 144px) var(--gutter);
+    background: var(--background-subtle);
+
+    @media (min-width: 1024px) {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 48px;
+    }
+  }
+
+  .letter-quote {
+    max-width: 15em;
+    font-size: clamp(28px, 3vw, 44px);
     font-weight: 600;
-    letter-spacing: -0.055em;
-    line-height: 0.9;
+    letter-spacing: calc(var(--tracking) * 0.8);
+    line-height: calc(var(--leading) + 0.1);
+    text-wrap: balance;
+  }
+
+  /* The book as it stands on a table: a cover, and the edge of its pages. */
+  .book {
+    --width: clamp(170px, 21vw, 300px);
+    --thick: calc(var(--width) * 0.15);
+
+    align-self: center;
+    width: var(--width);
+    margin-left: calc(var(--width) * 0.12);
+    perspective: 1500px;
+
+    > div {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      transform: rotateY(-28deg);
+      transform-style: preserve-3d;
+      transition: transform 0.7s cubic-bezier(0.2, 0.75, 0.2, 1);
+
+      &::before {
+        position: absolute;
+        inset: 1.2% 0 1.2% auto;
+        width: var(--thick);
+        background: repeating-linear-gradient(90deg, #fdfaf4 0 2px, #ddd5c8 2px 3px);
+        content: "";
+        transform: translateX(calc(var(--thick) / 2 - 3px)) rotateY(90deg)
+          translateX(calc(var(--thick) / 2));
+      }
+
+      &::after {
+        position: absolute;
+        inset: 0;
+        border-radius: 2px;
+        background: #c99a00;
+        box-shadow: -14px 26px 60px 6px #3a241473;
+        content: "";
+        transform: translateZ(calc(var(--thick) * -1));
+      }
+    }
+
+    img {
+      width: 100%;
+      height: 100%;
+      border-radius: 2px 4px 4px 2px;
+      object-fit: cover;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      &:hover > div {
+        transform: rotateY(-8deg);
+      }
+    }
+  }
+
+  /* ---------------------------------------------------------- closing ---- */
+
+  .closing {
+    display: grid;
+
+    .figure {
+      font-size: min(calc(100cqi / var(--ems)), 340px);
+    }
+
+    @media (min-width: 1024px) {
+      grid-template-columns: 1fr 1fr;
+      min-height: min(100svh, 940px);
+    }
+  }
+
+  .closing-half {
+    display: flex;
+    flex-direction: column;
+    gap: 72px;
+    padding: clamp(56px, 6vw, 96px) var(--gutter);
+    container-type: inline-size;
   }
 
   /* ------------------------------------------------------------ phone ---- */
@@ -639,7 +1123,9 @@ body:has(> .site) {
     overflow: hidden;
     border-radius: calc(var(--phone) * 0.13) calc(var(--phone) * 0.13) 0 0;
     background: #fbf9f6;
-    box-shadow: 0 0 0 calc(var(--phone) * 0.024) var(--foreground);
+    box-shadow:
+      0 0 0 calc(var(--phone) * 0.024) var(--foreground),
+      0 40px 90px -10px #2a0f1499;
 
     img {
       position: absolute;
@@ -664,5 +1150,18 @@ body:has(> .site) {
   to {
     opacity: 0;
     transform: translateY(-45%);
+  }
+}
+
+/* From nothing to the length each bar is cut to. */
+@keyframes bar-out {
+  from {
+    clip-path: inset(1px 100% 1px 0);
+  }
+}
+
+@keyframes block-out {
+  from {
+    clip-path: polygon(0 1px, 0 1px, 0 var(--full), 0 var(--full), 0 100%, 0 100%);
   }
 }

@@ -17,11 +17,13 @@ function nextMethod(current: LoggingMethod): LoggingMethod {
 
 const prefersStill = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Three ways to log without typing, as three films. One plays at a time. */
+/** Three ways to log without typing, as three films. One plays at a time, in front of the others. */
 export function Logging() {
   const t = useTranslations("home.logging");
   const [active, setActive] = useState<LoggingMethod>("receiptScan");
   const [seen, setSeen] = useState(false);
+  /** How much of the film has played, from 0 to 1. */
+  const [played, setPlayed] = useState(0);
   const films = useRef<HTMLUListElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   /** The visitor paused it, so only they start it again. */
@@ -48,12 +50,17 @@ export function Logging() {
     return () => observer.disconnect();
   }, []);
 
+  const show = (method: LoggingMethod) => {
+    setActive(method);
+    setPlayed(0);
+  };
+
   /** Plays a film from its start, or pauses the one that is playing. */
   const pick = (method: LoggingMethod) => {
     const playing = video.current;
     paused.current = method === active && playing !== null && !playing.paused;
     if (method !== active || !playing) {
-      setActive(method);
+      show(method);
       setSeen(true);
     } else if (playing.paused) {
       playing.play().catch(() => {});
@@ -63,23 +70,25 @@ export function Logging() {
   };
 
   return (
-    <section id="logging" className="border-t border-border py-24 lg:py-36">
-      <h2 className="heading max-w-[11em] px-(--gutter)">{t("title")}</h2>
+    <section id="logging" className="on-ink logging">
+      <h2 className="heading">{t("title")}</h2>
 
-      <ul ref={films} className="shelf mt-14 lg:mt-20">
-        {LOGGING_METHODS.map((method) => {
+      <ul ref={films} className="shelf films">
+        {LOGGING_METHODS.map((method, index) => {
           const film = LOGGING_VIDEOS[method];
+          const playing = method === active;
 
           return (
-            <li key={method}>
+            <li key={method} data-place={(index - LOGGING_METHODS.indexOf(active) + 3) % 3}>
+              {/* For a mouse or a finger. The title below is the same button for everyone else. */}
               <button
                 type="button"
-                aria-pressed={method === active}
-                aria-label={t(`${method}.tab`)}
+                tabIndex={-1}
+                aria-hidden="true"
                 onClick={() => pick(method)}
-                className="block aspect-[9/16] w-full overflow-hidden rounded-[20px] bg-foreground *:size-full *:object-cover"
+                className="film"
               >
-                {seen && method === active ? (
+                {seen && playing ? (
                   <video
                     ref={video}
                     src={film.src}
@@ -88,9 +97,12 @@ export function Logging() {
                     muted
                     playsInline
                     preload="auto"
+                    onTimeUpdate={({ currentTarget: { currentTime, duration } }) =>
+                      setPlayed(duration ? currentTime / duration : 0)
+                    }
                     /* No loop: each clip hands over to the next, unless less motion is asked for. */
                     onEnded={() => {
-                      if (!prefersStill()) setActive(nextMethod(active));
+                      if (!prefersStill()) show(nextMethod(active));
                     }}
                   />
                 ) : (
@@ -105,10 +117,20 @@ export function Logging() {
                   />
                 )}
               </button>
-              <h3 className="item-title mt-6">{t(`${method}.title`)}</h3>
-              <p className="mt-2 max-w-[27em] text-foreground-soft text-pretty">
-                {t(`${method}.body`)}
-              </p>
+              <div className="film-text">
+                {playing ? <i style={{ scale: `${played} 1` }} /> : null}
+                <h3 className="subheading">
+                  <button
+                    type="button"
+                    aria-pressed={playing}
+                    onClick={() => pick(method)}
+                    className="text-left"
+                  >
+                    {t(`${method}.title`)}
+                  </button>
+                </h3>
+                <p className="mt-2 max-w-[30em] text-pretty">{t(`${method}.body`)}</p>
+              </div>
             </li>
           );
         })}

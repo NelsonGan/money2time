@@ -9,6 +9,9 @@ import type { Locale } from "@/i18n/routing";
  */
 export const WORK_HOURS_PER_MONTH = 178;
 
+/** The hours one line of the home page's bars holds, and the opening's field when full. */
+export const LINE_HOURS = 14;
+
 /** The things the home page prices up. */
 export type PriceKey =
   | "coffee"
@@ -415,6 +418,7 @@ export function useMoney(takeHome?: number) {
     duration,
     hoursFor,
     perHour,
+    prices: market.prices,
     /** What a thing costs here, and the same in time. */
     price: (key: PriceKey) => amount(market.prices[key]),
     priceDuration: (key: PriceKey) => duration(market.prices[key]),

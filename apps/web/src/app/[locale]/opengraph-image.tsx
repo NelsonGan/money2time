@@ -36,7 +36,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
   return cachedCard(`${locale}/home`, () => draw(locale));
 }
 
-/** The top of the home page: a price, the same price in hours, and the line that says so. */
+/** The top of the home page: a price on white, the same price in hours on the colour of time. */
 async function draw(locale: Locale): Promise<DrawnCard> {
   const [hero, units] = await Promise.all([
     getTranslations({ locale, namespace: "home.hero" }),
@@ -57,11 +57,23 @@ async function draw(locale: Locale): Promise<DrawnCard> {
 
   const { complete, fonts } = await ogFonts([title, amount, duration].join(""), locale);
 
-  const width = OG_SIZE.width - 128;
-  const figure = Math.min(214, width / (figureEms(amount) + figureEms(duration) + 0.4));
+  const half = OG_SIZE.width / 2;
+  /** Inside the page's margin on one side and clear of the seam on the other. */
+  const width = half - 64 - 36;
+  const figure = Math.min(214, width / Math.max(figureEms(amount), figureEms(duration)));
 
   const image = new ImageResponse(
     <OgBackdrop>
+      <div
+        style={{
+          backgroundColor: OG_COLORS.time,
+          height: OG_SIZE.height,
+          left: half,
+          position: "absolute",
+          top: 0,
+          width: half,
+        }}
+      />
       <OgWordmark />
 
       <div
@@ -78,16 +90,17 @@ async function draw(locale: Locale): Promise<DrawnCard> {
         }}
       >
         <span>{amount}</span>
-        <span style={{ color: OG_COLORS.time }}>{duration}</span>
+        <span style={{ color: OG_COLORS.background }}>{duration}</span>
       </div>
 
       <div
         style={{
           display: "flex",
-          fontSize: fitHeadline({ lines: 1, max: 58, min: 34, text: title, width }),
+          fontSize: fitHeadline({ lines: 2, max: 58, min: 34, text: title, width: width * 0.92 }),
           fontWeight: 700,
           letterSpacing: -2,
           lineHeight: 1.1,
+          width,
         }}
       >
         {title}

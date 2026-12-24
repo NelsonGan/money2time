@@ -11,18 +11,18 @@ export function Reviews() {
   const format = useFormatter();
 
   return (
-    <section className="border-t border-border py-24 lg:py-36">
+    <section className="testimonials">
       <Shelf
         title={
-          <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
+          <div>
             <h2 className="heading">{t("eyebrow")}</h2>
             {SOCIAL_PROOF.rating ? (
-              <p className="flex items-center gap-1.5 text-[20px] font-semibold tracking-[-0.02em]">
+              <p className="rating figure">
                 {format.number(SOCIAL_PROOF.rating, {
                   maximumFractionDigits: 1,
                   minimumFractionDigits: 1,
                 })}
-                <StarIcon width={20} height={20} />
+                <StarIcon />
               </p>
             ) : null}
           </div>
@@ -31,9 +31,9 @@ export function Reviews() {
         className="reviews"
       >
         {TESTIMONIALS.map((review) => (
-          <li key={`${review.author}-${review.date}`} className="border-t border-border pt-6">
+          <li key={`${review.author}-${review.date}`} className="border-t border-foreground pt-6">
             <figure>
-              <blockquote className="text-pretty">{review.quote}</blockquote>
+              <blockquote className="text-[clamp(18px,1.4vw,20px)] leading-[1.5] text-pretty">{review.quote}</blockquote>
               <figcaption className="mt-5 text-[15px] text-foreground-muted">
                 {review.author}
                 <br />

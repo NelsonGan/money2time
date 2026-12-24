@@ -1,21 +1,28 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 
-import { marketFor, useMoney, type PriceKey } from "@/lib/money";
+import { figureEms } from "@/lib/figure";
+import { LINE_HOURS, marketFor, useMoney, type PriceKey } from "@/lib/money";
 
 /** From here up the label sits on the bar instead of after it. */
 const ROOMY_HOURS = 4;
 
+/** The hours marked along the top. */
+const MARKS = [4, 8, 12] as const;
+
 /**
- * Prices drawn as the time they take: every bar is on one scale, so a coffee
- * is a sliver and the rent runs off the page. The visitor's own pay redraws it.
+ * Prices drawn as the time they take, hour by hour and on one scale. A line
+ * holds fourteen hours and what takes longer folds onto the next, so a coffee
+ * is a sliver and the rent a block. The visitor's own pay redraws it.
  */
 export function Cost() {
   const t = useTranslations("home.cost");
   const names = useTranslations("home.ticker");
+  const units = useTranslations("home.units");
   const title = useTranslations("common.footer")("costInHours");
+  const format = useFormatter();
   const { prices, takeHome: usual } = marketFor(useLocale());
   const [takeHome, setTakeHome] = useState(usual);
   const money = useMoney(takeHome);
@@ -26,7 +33,7 @@ export function Cost() {
   const things = (Object.keys(prices) as PriceKey[]).sort((a, b) => prices[a] - prices[b]);
 
   return (
-    <section className="overflow-hidden py-24 lg:py-36">
+    <section className="cost">
       <div className="flex flex-wrap items-end justify-between gap-x-16 gap-y-10 px-(--gutter)">
         <h2 className="heading">{title}</h2>
 
@@ -37,7 +44,7 @@ export function Cost() {
           <output htmlFor="pay" className="col-start-2 text-right text-foreground-soft">
             {t("rate", { amount: money.amount(Math.round(money.perHour * 100) / 100) })}
           </output>
-          <span className="text-[28px] leading-tight font-semibold tracking-[-0.03em]">
+          <span className="tabular text-[clamp(34px,3.2vw,46px)] leading-tight font-semibold tracking-[-0.04em]">
             {money.amount(takeHome)}
           </span>
           <input
@@ -55,20 +62,41 @@ export function Cost() {
         </div>
       </div>
 
-      <dl className="cost-list mt-14 pl-(--gutter) lg:mt-20">
-        {things.map((key) => {
+      <dl className="cost-list mt-20 pl-(--gutter) lg:mt-28">
+        {things.map((key, index) => {
           const hours = money.hoursFor(prices[key]);
+          const label = money.priceDuration(key);
+          const lines = Math.floor(hours / LINE_HOURS);
+
           return (
             <div key={key} className="cost-row">
               <dt>{names(key)}</dt>
               <dd className="tabular text-foreground-soft">{money.price(key)}</dd>
               <dd
                 className="cost-bar"
-                data-roomy={hours >= ROOMY_HOURS || undefined}
-                style={{ "--hours": hours.toFixed(3) } as CSSProperties}
+                data-size={lines ? "folded" : hours >= ROOMY_HOURS ? "roomy" : undefined}
+                style={
+                  {
+                    "--ems": figureEms(label),
+                    "--lines": lines,
+                    "--rest": (hours / LINE_HOURS - lines).toFixed(4),
+                  } as CSSProperties
+                }
               >
+                {index === 0
+                  ? MARKS.map((mark) => (
+                      <span
+                        key={mark}
+                        aria-hidden="true"
+                        className="cost-mark"
+                        style={{ left: `${(mark / LINE_HOURS) * 100}%` }}
+                      >
+                        {units("hours", { value: format.number(mark) })}
+                      </span>
+                    ))
+                  : null}
                 <i />
-                <b>{money.priceDuration(key)}</b>
+                <b>{label}</b>
               </dd>
             </div>
           );

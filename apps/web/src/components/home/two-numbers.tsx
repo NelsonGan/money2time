@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { Roll } from "@/components/home/roll";
 import { figureEms } from "@/lib/figure";
-import { useMoney, type PriceKey } from "@/lib/money";
+import { LINE_HOURS, useMoney, type PriceKey } from "@/lib/money";
 
 /** Cheapest first in every market, so running through them only ever climbs. */
 const THINGS: readonly PriceKey[] = ["coffee", "lunch", "tshirt", "groceries", "flight", "rent"];
@@ -13,8 +13,10 @@ const THINGS: readonly PriceKey[] = ["coffee", "lunch", "tshirt", "groceries", "
 /**
  * The page's opening, and the product in one line: a price on the left, the
  * same price in working hours on the right, and the app that does it between
- * them. It runs up from a coffee to the rent once, then stays put; picking
- * something from the list shows that instead.
+ * them. Behind the app a field of time rises with the hours, on the scale the
+ * bars further down use: a sliver for a coffee, and the rent fills it. It runs
+ * up from one to the other once, then stays put; picking something from the
+ * list shows that instead.
  */
 export function TwoNumbers({
   title,
@@ -33,8 +35,11 @@ export function TwoNumbers({
 
   useEffect(() => {
     if (picked || index === THINGS.length - 1) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setTimeout(() => setIndex(index + 1), index === 0 ? 1500 : 850);
+    // Where less motion is asked for, straight to where it would come to rest.
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timer = still
+      ? window.setTimeout(() => setIndex(THINGS.length - 1), 0)
+      : window.setTimeout(() => setIndex(index + 1), index === 0 ? 1500 : 850);
     return () => window.clearTimeout(timer);
   }, [index, picked]);
 
@@ -46,23 +51,38 @@ export function TwoNumbers({
   const figures = THINGS.map((key) => ({
     hours: money.priceDuration(key),
     key,
+    level: Math.min(1, money.hoursFor(money.prices[key]) / LINE_HOURS),
     price: money.price(key),
   }));
   const widest = Math.max(
     ...figures.flatMap(({ hours, price }) => [figureEms(hours), figureEms(price)]),
   );
 
+  const { hours, level, price } = figures[index];
+
+  const time = (
+    <div className="opening-time">
+      <p className="figure opening-hours" aria-hidden="true">
+        <Roll text={hours} />
+      </p>
+      <p className="opening-rate">
+        {t("rate", { amount: money.amount(Math.round(money.perHour * 100) / 100) })}
+      </p>
+      <div className="opening-get">{get}</div>
+    </div>
+  );
+
   return (
     <section className="opening-frame">
-      <div className="opening" style={{ "--ems": widest } as CSSProperties}>
+      <div
+        className="opening"
+        style={{ "--ems": widest, "--level": level.toFixed(3) } as CSSProperties}
+      >
         <div className="opening-title">{title}</div>
 
         {/* The list says all of this in words. */}
         <p className="figure opening-price" aria-hidden="true">
-          <Roll text={figures[index].price} />
-        </p>
-        <p className="figure opening-hours" aria-hidden="true">
-          <Roll text={figures[index].hours} />
+          <Roll text={price} />
         </p>
 
         <ul className="opening-things">
@@ -84,11 +104,12 @@ export function TwoNumbers({
             </li>
           ))}
         </ul>
-        <p className="opening-rate">
-          {t("rate", { amount: money.amount(Math.round(money.perHour * 100) / 100) })}
-        </p>
 
-        <div className="opening-get">{get}</div>
+        {time}
+        {/* The same words in white, seen only where the field has reached them. */}
+        <div className="opening-field" aria-hidden="true" inert>
+          {time}
+        </div>
         <div className="opening-phone">{phone}</div>
       </div>
     </section>
