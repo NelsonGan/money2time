@@ -4,6 +4,7 @@ import './bootstrap/perfStart';
 import './services/otaUpdates';
 import 'react-native-gesture-handler';
 import './bootstrap/logbox';
+import './bootstrap/skiaViewIds';
 
 import { registerRootComponent } from 'expo';
 import { configureReanimatedLogger, ReanimatedLogLevel } from 'react-native-reanimated';
