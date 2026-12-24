@@ -85,21 +85,21 @@ export function HourlyValueScreen({
 
   const stocks = cardStocks(useResolvedTheme() === 'dark');
   /** From the first month on, so a note keeps its colour as others follow it. */
-  const stockOf = useCallback(
+  const colorOf = useCallback(
     (month: string) => {
       const index = monthlyWages.findIndex((wage) => wage.month === month);
-      return stocks[(monthlyWages.length - 1 - Math.max(0, index)) % stocks.length]!;
+      return (monthlyWages.length - 1 - Math.max(0, index)) % stocks.length;
     },
-    [monthlyWages, stocks],
+    [monthlyWages, stocks.length],
   );
 
   // Pay changed in the editor lands here once it has closed.
   const now = useMemo(
     () =>
       currentMonthWage
-        ? { wage: currentMonthWage, currencySymbol, stock: stockOf(currentMonthWage.month) }
+        ? { wage: currentMonthWage, currencySymbol, color: colorOf(currentMonthWage.month) }
         : null,
-    [currencySymbol, currentMonthWage, stockOf],
+    [colorOf, currencySymbol, currentMonthWage],
   );
   const held = useWhenShown(now, isShown);
   // Nothing to wait for with the first pay, or without any.
@@ -145,7 +145,7 @@ export function HourlyValueScreen({
       const hours = formatHours(wage.hoursWorkedPerWeek);
       return (
         <NoteStrip
-          stock={stockOf(wage.month)}
+          stock={stocks[colorOf(wage.month)]!}
           title={title}
           detail={`${pay} · ${hours}`}
           worthLabel={worthLabel}
@@ -169,7 +169,7 @@ export function HourlyValueScreen({
         />
       );
     },
-    [currencySymbol, highest, locale, monthlyWages, openMonth, stockOf, width],
+    [colorOf, currencySymbol, highest, locale, monthlyWages, openMonth, stocks, width],
   );
 
   return (
@@ -211,12 +211,13 @@ export function HourlyValueScreen({
             <View>
               <HourlyValueHero
                 wage={current.wage}
-                stock={current.stock}
+                stock={stocks[current.color]!}
                 currencySymbol={current.currencySymbol}
                 locale={locale}
                 width={width}
                 isShown={isShown}
-                onOpenNote={openMonth}
+                // Not the month drawn: just after it is deleted, that one is still there.
+                onOpenNote={() => currentMonthWage && openMonth(currentMonthWage.month)}
                 onChangePay={changePay}
               />
               {monthlyWages.length > 1 ? (

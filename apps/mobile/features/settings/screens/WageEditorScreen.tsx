@@ -106,7 +106,6 @@ export function WageEditorScreen({ monthKey, onClose }: WageEditorScreenProps) {
   };
 
   const handleDelete = () => {
-    void triggerHaptic('warning');
     Alert.alert(
       I18n.t('settings.hourly_delete_title'),
       I18n.t('settings.hourly_delete_message', {

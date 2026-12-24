@@ -77,7 +77,7 @@ export function HourlyValueHero({
   width: number;
   isShown: boolean;
   /** Opens the month the note is from. */
-  onOpenNote: (month: string) => void;
+  onOpenNote: () => void;
   /** Opens the pay for the current month. */
   onChangePay: () => void;
 }) {
@@ -140,7 +140,7 @@ export function HourlyValueHero({
           width={width}
           isShown={isShown}
           accessibilityLabel={`${month}, ${money(worth.hour)}${I18n.t('settings.hourly_suffix_hourly')}`}
-          onPress={() => onOpenNote(wage.month)}
+          onPress={onOpenNote}
         />
       </View>
       <PeriodSwitch

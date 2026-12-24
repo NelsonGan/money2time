@@ -75,13 +75,13 @@ export function NoteStrip({
   onPress,
 }: NoteStripProps) {
   const { animatedStyle, handlePressIn, handlePressOut } = usePressScale({ depth: 0.985 });
-  const least =
-    SIDE * 2 +
-    DIAL +
-    GAP * 2 +
+  const chrome = SIDE * 2 + DIAL + GAP * 2;
+  const text =
     Math.max(title.length * TITLE_SIZE * TITLE_EM, detail.length * DETAIL_SIZE * DETAIL_EM) +
     worthLabel.length * TITLE_SIZE * TITLE_EM;
-  const length = noteLength(worth, highest, { width, least });
+  const length = noteLength(worth, highest, { width, least: chrome + text });
+  // Millions of rupiah on a small phone: smaller text rather than a cut line.
+  const fit = Math.min(1, (width - chrome) / text);
   const height = isLast ? LAST_HEIGHT : STRIP_HEIGHT;
   const middle = DIAL / 2;
 
@@ -144,14 +144,14 @@ export function NoteStrip({
               variant="bodyStrong"
               numberOfLines={1}
               className="leading-[21px]"
-              style={{ color: stock.ink, fontSize: TITLE_SIZE }}
+              style={{ color: stock.ink, fontSize: TITLE_SIZE * fit }}
             >
               {title}
             </Text>
             <Text
               numberOfLines={1}
               className="leading-[17px]"
-              style={{ color: stock.soft, fontSize: DETAIL_SIZE }}
+              style={{ color: stock.soft, fontSize: DETAIL_SIZE * fit }}
             >
               {detail}
             </Text>
@@ -161,7 +161,7 @@ export function NoteStrip({
               variant="bodyStrong"
               numberOfLines={1}
               className="leading-[21px]"
-              style={{ color: stock.ink, fontSize: TITLE_SIZE }}
+              style={{ color: stock.ink, fontSize: TITLE_SIZE * fit }}
             >
               {worthLabel}
             </Text>

@@ -13,10 +13,11 @@ const FIGURE_SIZE = 46;
 const PILL_CLASS =
   'flex-1 flex-row items-center gap-2 rounded-2xl bg-card py-2 pl-2.5 pr-3 shadow-soft';
 
-const PILL_GAP = 10;
+/** `gap-2.5`: a rem is 14 here. */
+const PILL_GAP = 8.75;
 const PILL_LABEL_SIZE = 11;
 /** What a button pill spends beside its text: the icon, the arrow and the space round them. */
-const PILL_CHROME = 79;
+const PILL_CHROME = 75;
 /** Rough width of a character of its figure and of its label, in ems. */
 const FIGURE_EM = 0.6;
 const LABEL_EM = Platform.select({ ios: 0.55, default: 0.61 });
@@ -133,7 +134,7 @@ export function FigureHeadline({
           {caption}
         </Text>
       </Animated.View>
-      <View className="mt-3 flex-row" style={{ width, gap: PILL_GAP }}>
+      <View className="mt-3 flex-row gap-2.5" style={{ width }}>
         {stats.map((stat) => (
           <StatPill
             key={stat.label}
