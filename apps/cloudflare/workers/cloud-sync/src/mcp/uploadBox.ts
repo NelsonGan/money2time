@@ -70,7 +70,7 @@ button{font:inherit;cursor:pointer}
 // Plain ES2017, no build step. Every host message arrives through
 // window.parent (a web host's sandbox proxy, or the host itself).
 const SCRIPT = String.raw`(function(){
-var host=window.parent,nextId=1,waiting={},slots=[],link='',expired=false,sent=false;
+var host=window.parent,nextId=1,waiting={},slots=[],link='',expired=false,sent=false,timer,polls=0;
 var MAX=15*1024*1024;
 var $=function(id){return document.getElementById(id)};
 var box=$('box'),list=$('list'),sub=$('sub'),done=$('done'),open=$('open'),note=$('note');
@@ -116,16 +116,30 @@ function onResult(r){
   expired=!!v.expiresAt&&Date.parse(v.expiresAt)<=Date.now();
   render();
   if(expired)return expire();
-  // A chat reopened later shows the box again: ask the link what already happened.
+  polls=0;check();
+}
+// The assistant may send the files itself, and a chat reopened later shows the
+// box again: ask the link what arrived, every 3 seconds for the first two
+// minutes and every 15 after that, until every file is in or the link closes.
+function check(){
+  clearTimeout(timer);
+  if(document.hidden)return again();
   fetch(link+'/files').then(function(res){
     if(res.status===404)return expire();
     if(!res.ok)return;
     return res.json().then(function(b){
-      (b.files||[]).forEach(function(f){slots.forEach(function(s){if(s.path===f.path&&s.state==='waiting'&&f.state!=='waiting')s.state=f.state})});
-      if(slots.every(function(s){return s.state==='attached'}))sent=true;
-      render();
+      var changed=false;
+      (b.files||[]).forEach(function(f){slots.forEach(function(s){
+        if(s.path!==f.path||s.state===f.state||f.state==='waiting'||s.state==='uploading')return;
+        s.state=f.state;changed=true;
+      })});
+      if(changed)render();
     });
-  }).catch(function(){});
+  }).catch(function(){}).then(again);
+}
+function again(){
+  if(expired||slots.every(function(s){return s.state==='uploaded'||s.state==='attached'}))return;
+  timer=setTimeout(check,polls++<40?3000:15000);
 }
 function expire(){expired=true;render()}
 function message(status,slot){
@@ -144,7 +158,10 @@ function upload(slot,file){
   slot.state='uploading';slot.file=file.name;render();
   fetch(slot.url,{method:'PUT',body:file}).then(function(res){
     if(!res.ok)throw res.status;
-    slot.state='uploaded';render();tellModel();
+    // Attached at once when the assistant named the transaction and may save.
+    return res.json().catch(function(){return{}}).then(function(b){
+      slot.here=true;slot.state=b.attached?'attached':'uploaded';render();tellModel();
+    });
   }).catch(function(status){
     if(status===404)return expire();
     slot.state=status===409?'attached':'error';slot.error=message(typeof status==='number'?status:undefined,slot);render();
@@ -191,25 +208,28 @@ function render(){
     list.appendChild(li);
   });
   var ready=slots.length&&slots.every(function(s){return s.state==='uploaded'||s.state==='attached'});
-  var some=slots.some(function(s){return s.state==='uploaded'});
-  done.hidden=!(ready&&some)||expired;
-  open.hidden=!link||expired||sent;
+  var fixed=slots.length&&slots.every(function(s){return s.state==='attached'});
+  // Files the assistant sent need no word from the user: it knows.
+  done.hidden=!(ready&&mine().length)||expired;
+  open.hidden=!link||expired||sent||fixed;
   done.disabled=sent;done.textContent=sent?'Sent to your assistant':'Done, attach them';
   if(expired)say('This upload link has closed. If a file is still missing, ask your assistant for a new link.');
-  else if(ready)say(sent?'Your assistant will attach them now.':'All in. Tell your assistant to attach them.');
+  else if(fixed)say(slots.length>1?'All attached.':'Attached.');
+  else if(ready)say(sent?'Your assistant will attach them now.':mine().length?'All in. Tell your assistant to attach them.':'All in. There is nothing for you to upload.');
   else say(slots.length>1?'Choose each file, or drop them all here.':'Choose the file, or drop it here.');
 }
+function mine(){return slots.filter(function(s){return s.here&&s.state==='uploaded'})}
 done.addEventListener('click',function(){
-  var names=slots.map(function(s){return s.name}).join(', ');
+  var up=mine(),names=up.map(function(s){return s.name}).join(', ');
   done.disabled=true;
-  request('ui/message',{role:'user',content:[{type:'text',text:'I uploaded '+names+' in the upload box. Please attach '+(slots.length>1?'them':'it')+'.'}]})
+  request('ui/message',{role:'user',content:[{type:'text',text:'I uploaded '+names+' in the upload box. Please attach '+(up.length>1?'them':'it')+'.'}]})
     .then(function(){sent=true;render()})
     .catch(function(){done.disabled=false;say('Tell your assistant the files are uploaded.')});
 });
 open.addEventListener('click',function(){
   request('ui/open-link',{url:link}).catch(function(){note.textContent=link;note.hidden=false;resize()});
 });
-function closed(){return expired||sent||!slots.some(function(s){return s.url})}
+function closed(){return expired||sent||!slots.some(replaceable)||!slots.some(function(s){return s.url})}
 ['dragenter','dragover'].forEach(function(t){box.addEventListener(t,function(e){if(closed())return;e.preventDefault();box.classList.add('over')})});
 ['dragleave','drop'].forEach(function(t){box.addEventListener(t,function(){box.classList.remove('over')})});
 box.addEventListener('drop',function(e){if(closed())return;e.preventDefault();if(e.dataTransfer&&e.dataTransfer.files.length)place(e.dataTransfer.files)});

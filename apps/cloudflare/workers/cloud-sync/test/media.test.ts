@@ -4,14 +4,18 @@ import { DatabaseSync } from 'node:sqlite';
 import { test, type TestContext } from 'node:test';
 
 import type { Env } from '../src/env.ts';
+import { isStorable, typeOf } from '../src/fileTypes.ts';
 import {
   contentTypeFor,
   deleteAllMedia,
+  deleteMedia,
   existingMedia,
   getMedia,
+  ledgerSpace,
   putMedia,
   userSpace,
 } from '../src/media.ts';
+import { MAX_ACCOUNT_BYTES, MAX_SHARED_BYTES, recountSpaces } from '../src/mediaUsage.ts';
 
 // The error R2 threw in production on 2026-11-06 (PostHog 01a1ae5f, 01a1ae9d).
 const R2_INTERNAL = 'We encountered an internal error. Please try again. (10001)';
@@ -33,7 +37,8 @@ function fakeBucket(fail: Partial<Record<Op, number>>, error = R2_INTERNAL) {
   const bucket = {
     async head(key: string) {
       failing('head');
-      return objects.has(key) ? { key } : null;
+      const held = objects.get(key);
+      return held ? { key, size: held.byteLength } : null;
     },
     async put(key: string, value: ReadableStream | ArrayBuffer | Uint8Array) {
       putBodies.push(value instanceof ReadableStream ? 'stream' : 'buffer');
@@ -52,12 +57,15 @@ function fakeBucket(fail: Partial<Record<Op, number>>, error = R2_INTERNAL) {
     },
     async list({ prefix }: { prefix: string }) {
       failing('list');
-      const keys = [...objects.keys()].filter((k) => k.startsWith(prefix));
-      return { objects: keys.map((key) => ({ key })), truncated: false };
+      const held = [...objects].filter(([key]) => key.startsWith(prefix));
+      return {
+        objects: held.map(([key, bytes]) => ({ key, size: bytes.byteLength })),
+        truncated: false,
+      };
     },
-    async delete(keys: string[]) {
+    async delete(keys: string | string[]) {
       failing('delete');
-      for (const key of keys) objects.delete(key);
+      for (const key of [keys].flat()) objects.delete(key);
     },
   };
   return { bucket, objects, calls, putBodies };
@@ -86,6 +94,9 @@ function fixture(t: TestContext, fail: Partial<Record<Op, number>>, error?: stri
       async first() {
         return statement.get(values) ?? null;
       },
+      async all() {
+        return { results: statement.all(values) };
+      },
       async run() {
         return { meta: { changes: Number(statement.run(values).changes) } };
       },
@@ -99,8 +110,32 @@ function fixture(t: TestContext, fail: Partial<Record<Op, number>>, error?: stri
         | { objects: number }
         | undefined
     )?.objects ?? 0;
-  return { env, r2, count };
+  /** What the space is charged, or null when it was never measured. */
+  const charged = (prefix = 'u/u1/') =>
+    (
+      db.prepare('SELECT bytes FROM media_bytes WHERE prefix = ?').get(prefix) as
+        | { bytes: number }
+        | undefined
+    )?.bytes ?? null;
+  return { env, r2, count, charged, db };
 }
+
+// workerd's own: a stream R2 can be given, whose length is known up front.
+(globalThis as any).FixedLengthStream ??= class extends TransformStream<Uint8Array, Uint8Array> {
+  constructor(length: number) {
+    let left = length;
+    super({
+      transform(chunk, controller) {
+        left -= chunk.byteLength;
+        if (left < 0) throw new TypeError('Attempt to write too many bytes');
+        controller.enqueue(chunk);
+      },
+      flush() {
+        if (left > 0) throw new TypeError('FixedLengthStream did not see all expected bytes');
+      },
+    });
+  }
+};
 
 const space = userSpace('u1');
 const image = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]);
@@ -202,6 +237,7 @@ test('R2 being briefly unavailable (10043) is retried too', async (t) => {
 test('an image over 4 MB still streams to R2 once, without a retry', async (t) => {
   const { env, r2, count } = fixture(t, { put: 1 });
   const big = new Uint8Array(4 * 1024 * 1024 + 1);
+  big.set(image);
   await assert.rejects(putMedia(env, space, 'receipts/big.jpg', upload(big)), /10001/);
   assert.deepEqual(r2.putBodies, ['stream']);
   assert.equal(count(), 0);
@@ -219,8 +255,11 @@ test('reading an image survives R2 failing once', async (t) => {
 });
 
 test('deleting every image survives R2 failing the list and the delete once', async (t) => {
-  const { env, r2 } = fixture(t, { list: 1, delete: 1 });
+  const fail: Partial<Record<Op, number>> = {};
+  const { env, r2 } = fixture(t, fail);
   await putMedia(env, space, 'receipts/a.jpg', upload());
+  Object.assign(fail, { list: 1, delete: 1 });
+  r2.calls.list = 0;
   await deleteAllMedia(env, space);
   assert.equal(r2.objects.size, 0);
   assert.equal(r2.calls.list, 2);
@@ -250,4 +289,228 @@ test('a PDF is stored as a receipt only, and served as a PDF', () => {
   // Every other folder holds images: a PDF there is refused.
   assert.equal(contentTypeFor('album-covers/a1.pdf'), null);
   assert.equal(contentTypeFor('avatars/a1.pdf'), null);
+});
+
+const text = (value: string) => new TextEncoder().encode(value);
+const samples: Record<string, Uint8Array> = {
+  jpg: image,
+  png: new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+  webp: text('RIFF\x10\0\0\0WEBPVP8 '),
+  heic: text('\0\0\0\x18ftypheic\0\0\0\0'),
+  avif: text('\0\0\0\x18ftypavif\0\0\0\0'),
+  gif: text('GIF89a\x01\0\x01\0'),
+  bmp: text('BM\x36\0\0\0\0\0\0\0'),
+  tiff: text('II*\0\x08\0\0\0'),
+  pdf: text('%PDF-1.7\n'),
+};
+
+test('a file is known by its first bytes', () => {
+  for (const [type, bytes] of Object.entries(samples)) assert.equal(typeOf(bytes), type);
+  for (const other of ['<!doctype html>', 'PK\x03\x04', 'BMW invoice', '\0\0\0\x18ftypisom', ''])
+    assert.equal(typeOf(text(other)), null, other);
+});
+
+test('the app may store any real image under an image name, and only a PDF as a PDF', () => {
+  const { pdf, ...images } = samples;
+  // The app names a type it does not know .png, and an old app stops syncing
+  // for good at an image that is refused.
+  for (const bytes of Object.values(images)) {
+    for (const ext of ['jpg', 'jpeg', 'png', 'webp', 'heic', 'gif', 'JPG'])
+      assert.ok(isStorable(`receipts/a.${ext}`, bytes));
+    assert.ok(!isStorable('receipts/a.pdf', bytes));
+  }
+  assert.ok(isStorable('receipts/a.pdf', pdf));
+  assert.ok(isStorable('receipts/a.pdf', text('\n\n%PDF-1.4')));
+  assert.ok(!isStorable('receipts/a.jpg', pdf));
+});
+
+test('data that is no image is refused, small or streamed, and charged to nobody', async (t) => {
+  const { env, r2, count, charged } = fixture(t, {});
+  const page = text('<!doctype html><script>');
+  const large = new Uint8Array(4 * 1024 * 1024 + 1);
+  large.set(page);
+  for (const body of [page, large]) {
+    const res = await putMedia(env, space, 'receipts/a.jpg', upload(body));
+    assert.equal(res.status, 415);
+    assert.deepEqual(await res.json(), { error: 'wrong_type' });
+  }
+  // Streamed, it is read to the end first: workerd drops the connection of a
+  // refusal sent while the body is still arriving, and the phone sees no 415.
+  let left = 6;
+  const stream = new ReadableStream({
+    pull(controller) {
+      if (left-- > 0) controller.enqueue(new Uint8Array(1024 * 1024).fill(32));
+      else controller.close();
+    },
+  });
+  const streamed = await putMedia(
+    env,
+    space,
+    'receipts/a.jpg',
+    new Request('https://sync.test/v1/media/receipts/a.jpg', {
+      method: 'PUT',
+      body: stream,
+      duplex: 'half',
+      headers: { 'content-length': String(6 * 1024 * 1024) },
+    } as RequestInit),
+  );
+  assert.equal(streamed.status, 415);
+  assert.equal(left, -1);
+  assert.equal(r2.calls.put, 0);
+  assert.equal(count(), 0);
+  assert.equal(charged() ?? 0, 0);
+  const gif = await putMedia(env, space, 'receipts/a.gif', upload(samples.gif));
+  assert.equal(gif.status, 200);
+});
+
+/** Shares a ledger of u1's, and returns its space. */
+function share(db: DatabaseSync, id: string) {
+  db.prepare(
+    `INSERT INTO shared_ledgers (id, ledger_id, owner_user_id, name, db_name, db_url, created_at)
+     VALUES (?1, ?1, 'u1', 'Home', ?1, 'http://local', 0)`,
+  ).run(id);
+  return ledgerSpace(id, 'u1');
+}
+const sized = (bytes: number) => {
+  const body = new Uint8Array(bytes);
+  body.set(image);
+  return body;
+};
+const put = async (env: Env, where: typeof space, path: string, bytes: number) =>
+  (await putMedia(env, where, path, upload(sized(bytes)))).status;
+const setCharged = (db: DatabaseSync, prefix: string, bytes: number, measuredAt = Date.now()) =>
+  db
+    .prepare('UPDATE media_bytes SET bytes = ?, measured_at = ? WHERE prefix = ?')
+    .run(bytes, measuredAt, prefix);
+
+test('what was stored before the cap is measured with the first upload, with every ledger', async (t) => {
+  const { env, r2, db, charged } = fixture(t, {});
+  const home = share(db, 'home');
+  r2.objects.set('u/u1/receipts/old.jpg', sized(700));
+  r2.objects.set('l/home/receipts/old.jpg', sized(300));
+  assert.equal(await put(env, space, 'receipts/new.jpg', 50), 200);
+  assert.equal(charged(), 750);
+  assert.equal(charged(home.prefix), 300);
+  // Measured once: the next upload lists nothing.
+  const { list } = r2.calls;
+  assert.equal(await put(env, home, 'receipts/new.jpg', 50), 200);
+  assert.equal(charged(home.prefix), 350);
+  assert.equal(r2.calls.list, list);
+  // A ledger shared later is measured before anything more is charged.
+  share(db, 'later');
+  assert.equal(await put(env, space, 'receipts/more.jpg', 50), 200);
+  assert.equal(charged('l/later/'), 0);
+});
+
+test('replacing a file charges the difference, and deleting it gives it back', async (t) => {
+  const { env, count, charged } = fixture(t, {});
+  assert.equal(await put(env, space, 'receipts/a.jpg', 100), 200);
+  assert.equal(await put(env, space, 'receipts/a.jpg', 160), 200);
+  assert.equal(charged(), 160);
+  assert.equal(await put(env, space, 'receipts/a.jpg', 40), 200);
+  assert.equal(charged(), 40);
+  assert.equal(count(), 1);
+  await deleteMedia(env, space, 'receipts/a.jpg');
+  assert.equal(charged(), 0);
+  assert.equal(count(), 0);
+  await deleteMedia(env, space, 'receipts/a.jpg');
+  assert.equal(count(), 0);
+});
+
+test('a write R2 refuses gives back what it took, and frees nothing of the file it would replace', async (t) => {
+  const { env, r2, count, charged } = fixture(t, {});
+  assert.equal(await put(env, space, 'receipts/a.jpg', 100), 200);
+  const { bucket } = r2;
+  const { put: write } = bucket;
+  bucket.put = async () => {
+    throw new Error('Unauthorized (10002)');
+  };
+  for (const [path, bytes] of [
+    ['receipts/a.jpg', 500],
+    ['receipts/a.jpg', 20],
+    ['receipts/b.jpg', 50],
+  ] as const)
+    await assert.rejects(put(env, space, path, bytes), /10002/);
+  bucket.put = write;
+  assert.equal(charged(), 100);
+  assert.equal(count(), 1);
+});
+
+test('one cap covers an owner’s copy, ledgers and albums', async (t) => {
+  const { env, db, charged, count } = fixture(t, {});
+  const home = share(db, 'home');
+  assert.equal(await put(env, space, 'receipts/a.jpg', 100), 200);
+  setCharged(db, home.prefix, 1000);
+  setCharged(db, space.prefix, MAX_ACCOUNT_BYTES - 1000 - 60);
+  assert.equal(await put(env, space, 'receipts/b.jpg', 61), 507);
+  assert.equal(await put(env, home, 'receipts/b.jpg', 61), 507);
+  assert.equal(count(), 1);
+  assert.equal(await put(env, home, 'receipts/b.jpg', 60), 200);
+  assert.equal(charged(home.prefix), 1060);
+  // Full, a file can still be replaced by one no larger.
+  assert.equal(await put(env, space, 'receipts/a.jpg', 100), 200);
+  assert.equal(await put(env, space, 'receipts/a.jpg', 101), 507);
+});
+
+test('a shared ledger cannot take all its owner’s storage', async (t) => {
+  const { env, db } = fixture(t, {});
+  const home = share(db, 'home');
+  assert.equal(await put(env, home, 'receipts/a.jpg', 100), 200);
+  setCharged(db, home.prefix, MAX_SHARED_BYTES - 10);
+  assert.equal(await put(env, home, 'receipts/b.jpg', 11), 507);
+  assert.equal(await put(env, space, 'receipts/b.jpg', 11), 200);
+});
+
+test('uploads at once cannot pass the cap together', async (t) => {
+  const { env, r2, db, charged } = fixture(t, {});
+  assert.equal(await put(env, space, 'receipts/a.jpg', 100), 200);
+  setCharged(db, space.prefix, MAX_ACCOUNT_BYTES - 250);
+  const answers = await Promise.all(
+    Array.from({ length: 8 }, (_, i) => put(env, space, `receipts/p${i}.jpg`, 100)),
+  );
+  assert.deepEqual(answers.sort(), [200, 200, 507, 507, 507, 507, 507, 507]);
+  assert.equal(charged(), MAX_ACCOUNT_BYTES - 50);
+  assert.equal(r2.objects.size, 3);
+});
+
+test('the first uploads of an account, at once, are all charged', async (t) => {
+  const { env, r2, charged } = fixture(t, {});
+  r2.objects.set('u/u1/receipts/old.jpg', sized(500));
+  const answers = await Promise.all(
+    Array.from({ length: 6 }, (_, i) => put(env, space, `receipts/p${i}.jpg`, 100)),
+  );
+  assert.deepEqual(new Set(answers), new Set([200]));
+  assert.equal(charged(), 1100);
+});
+
+test('nobody is refused on a total that drifted: it is measured first, though not on every try', async (t) => {
+  const { env, r2, db, charged, count } = fixture(t, {});
+  assert.equal(await put(env, space, 'receipts/a.jpg', 100), 200);
+  setCharged(db, space.prefix, MAX_ACCOUNT_BYTES, Date.now() - 60 * 60 * 1000);
+  assert.equal(await put(env, space, 'receipts/b.jpg', 50), 200);
+  assert.equal(charged(), 150);
+  assert.equal(count(), 2);
+  setCharged(db, space.prefix, MAX_ACCOUNT_BYTES);
+  const { list } = r2.calls;
+  assert.equal(await put(env, space, 'receipts/c.jpg', 50), 507);
+  assert.equal(r2.calls.list, list);
+});
+
+test('the daily run measures every space once, then puts drift right', async (t) => {
+  const { env, r2, db, charged } = fixture(t, {});
+  const home = share(db, 'home');
+  r2.objects.set('u/u1/receipts/a.jpg', sized(700));
+  r2.objects.set('l/home/receipts/a.jpg', sized(300));
+  db.exec(
+    "INSERT INTO media_usage VALUES ('u1', 1); INSERT INTO ledger_media_usage VALUES ('home', 1)",
+  );
+  await recountSpaces(env);
+  assert.equal(charged(), 700);
+  assert.equal(charged(home.prefix), 300);
+  setCharged(db, space.prefix, 5);
+  await recountSpaces(env);
+  assert.equal(charged(), 700);
+  // A ledger no longer shared stops counting with its row.
+  db.exec("PRAGMA foreign_keys = ON; DELETE FROM shared_ledgers WHERE id = 'home'");
+  assert.equal(charged(home.prefix), null);
 });

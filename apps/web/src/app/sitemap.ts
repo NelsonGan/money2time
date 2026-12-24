@@ -110,7 +110,7 @@ const routes: Route[] = [
   {
     path: '/assistants',
     changeFrequency: 'monthly',
-    lastModified: '2026-12-22T10:15:00.000Z',
+    lastModified: '2026-12-24T06:00:00.000Z',
     priority: 0.6,
   },
   {

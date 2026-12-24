@@ -491,6 +491,7 @@ and the runbooks for Workers, App Studio and the test harnesses.
 | Caught errors                | `reportError(error, context)` from [errorReporting](apps/mobile/services/errorReporting.native.ts)              | Existing call sites keep their `scope` context (`app_load`, `notifications`, `revenueCat.restore`, …). Context keys are snake-cased; only scalar values are kept.               |
 | OTA checks                   | [otaUpdates.native.ts](apps/mobile/services/otaUpdates.native.ts) → `reportError`                               | A check with no answer from the server is retried first and carries `scope=ota_updates`, `stage=lifecycle` only when the retry fails too; an HTTP error is reported at once.    |
 | OTA downloads                | [otaUpdates.native.ts](apps/mobile/services/otaUpdates.native.ts) → `reportError`                               | A rejected or unsuccessful staging attempt, including a retry, carries `scope=ota_updates`, `stage=download` and the target `bundle_id`. The usual deduplication and cap apply. |
+| Refused images               | [syncEngine.ts](apps/mobile/features/cloudSync/services/syncEngine.ts) → `reportError`                          | An image the cloud refuses (411, 413, 415, 429 or 507) no longer fails the sync. It carries `scope=cloud_sync`, `stage=image_refused`, once per status and launch.              |
 | Breadcrumbs                  | `addErrorStep` on every visible-screen change                                                                   | Local only; attached to the next exception as `$exception_steps`.                                                                                                               |
 
 ### Feature flags
@@ -1350,25 +1351,26 @@ a password), is under [Listing the connector in directories](#listing-the-connec
 or call tools without asking a person. Disable automatic approvals in the
 client to review edits. Choose read-only access to prevent writes entirely.
 
-| Tool                     | What it does                                                                                                                                                                                                                                 |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `get_profile`            | Identifies the connected account by its stable ID and name.                                                                                                                                                                                  |
-| `describe_data`          | Without a table: the access mode, the tables, and a directory of ledgers, accounts, categories and trips with their IDs. With a table: its fields, allowed values, references, operations, rules and the assets with a market price.         |
-| `account_balances`       | Every account's current balance, with net worth, assets and liabilities in the main currency, what a card's last statement still bills and what was spent since, loan details, investments with their gain and what selling made, and goals. |
-| `balance_history`        | Every account's month-end balance and net worth for each month since the first transaction, in one call.                                                                                                                                     |
-| `summarize_transactions` | Spending, income or any kind of entry totalled as the app counts it, grouped by up to two of category, account, trip, note, period or weekday, with hours of work and the largest entries.                                                   |
-| `find_transactions`      | Searches transactions by date, text, category, account, trip, amount and more, sorted newest, oldest or by size, with names resolved and each row's `rev`.                                                                                   |
-| `budget_status`          | A month's budget against spending, line by line, as the Budget screen shows it, with days left and pace.                                                                                                                                     |
-| `list_recurring`         | Subscriptions, bills, salary and repeating transfers, with the next date and the cost per month.                                                                                                                                             |
-| `split_balances`         | Who owes whom from split bills, per person, with the open bills.                                                                                                                                                                             |
-| `app_help`               | How to use the app: where a screen or setting is, the steps for a task, whether a feature exists, free limits against Pro, and iPhone or Android differences. Answers from the in-app tutorials and a written guide, not from your data.     |
-| `read_rows`              | Returns rows and revisions. Use exact `where` matches, inclusive transaction dates, `includeDeleted`, `after` pagination (up to 100 rows) and `fields` to return only some columns.                                                          |
-| `find_icons`             | Finds the app's logos, icons and card designs by brand or by what they show, and the pictures you added before, to set with `write_changes`.                                                                                                 |
-| `write_changes`          | Creates, updates, deletes or restores up to 20 records together. Supply the current `rev` for existing rows. Full allow requires a stable ID on creates to make retries safe.                                                                |
-| `upload_receipts`        | Shows an upload box in the chat and returns a one-hour upload link for PDF or photo receipts (pdf, jpg, png, webp, heic, 15 MB each), to attach to transactions or tax claims with `write_changes`.                                          |
-| `upload_images`          | The same upload for your own picture (jpg, png, webp) as a logo, an icon, or the cover of a trip or goal.                                                                                                                                    |
-| `confirm_changes`        | Submits an in-chat approval or decline for a pending batch when the client lacks form support.                                                                                                                                               |
-| `change_status`          | Checks the result. Only `applied` confirms success. On conflict, read again. If the result is unknown, verify records before retrying.                                                                                                       |
+| Tool                     | What it does                                                                                                                                                                                                                                                            |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `get_profile`            | Identifies the connected account by its stable ID and name.                                                                                                                                                                                                             |
+| `describe_data`          | Without a table: the access mode, the tables, and a directory of ledgers, accounts, categories and trips with their IDs. With a table: its fields, allowed values, references, operations, rules and the assets with a market price.                                    |
+| `account_balances`       | Every account's current balance, with net worth, assets and liabilities in the main currency, what a card's last statement still bills and what was spent since, loan details, investments with their gain and what selling made, and goals.                            |
+| `balance_history`        | Every account's month-end balance and net worth for each month since the first transaction, in one call.                                                                                                                                                                |
+| `summarize_transactions` | Spending, income or any kind of entry totalled as the app counts it, grouped by up to two of category, account, trip, note, period or weekday, with hours of work and the largest entries.                                                                              |
+| `find_transactions`      | Searches transactions by date, text, category, account, trip, amount and more, sorted newest, oldest or by size, with names resolved and each row's `rev`.                                                                                                              |
+| `budget_status`          | A month's budget against spending, line by line, as the Budget screen shows it, with days left and pace.                                                                                                                                                                |
+| `list_recurring`         | Subscriptions, bills, salary and repeating transfers, with the next date and the cost per month.                                                                                                                                                                        |
+| `split_balances`         | Who owes whom from split bills, per person, with the open bills.                                                                                                                                                                                                        |
+| `app_help`               | How to use the app: where a screen or setting is, the steps for a task, whether a feature exists, free limits against Pro, and iPhone or Android differences. Answers from the in-app tutorials and a written guide, not from your data.                                |
+| `read_rows`              | Returns rows and revisions. Use exact `where` matches, inclusive transaction dates, `includeDeleted`, `after` pagination (up to 100 rows) and `fields` to return only some columns.                                                                                     |
+| `find_icons`             | Finds the app's logos, icons and card designs by brand or by what they show, and the pictures you added before, to set with `write_changes`.                                                                                                                            |
+| `write_changes`          | Creates, updates, deletes or restores up to 20 records together. Supply the current `rev` for existing rows. Full allow requires a stable ID on creates to make retries safe.                                                                                           |
+| `upload_receipts`        | Reserves a one-hour upload link for PDF or photo receipts (pdf, jpg, png, webp, heic, 15 MB each) and shows an upload box in the chat, to attach to transactions or tax claims with `write_changes`. With a `transaction_id` and Full allow they attach as they arrive. |
+| `upload_images`          | The same upload for your own picture (jpg, png, webp) as a logo, an icon, or the cover of a trip or goal.                                                                                                                                                               |
+| `upload_chat_files`      | ChatGPT only: saves up to 10 files attached to the chat, without a link or a box, for either use.                                                                                                                                                                       |
+| `confirm_changes`        | Submits an in-chat approval or decline for a pending batch when the client lacks form support.                                                                                                                                                                          |
+| `change_status`          | Checks the result. Only `applied` confirms success. On conflict, read again. If the result is unknown, verify records before retrying.                                                                                                                                  |
 
 The question tools (`account_balances` to `split_balances`) read the whole
 history in one call and count it as the app does, so an assistant can answer
@@ -1420,11 +1422,14 @@ approved. `price_source` `auto` takes only an asset with a market price
 (`market_assets` in `describe_data`); a wrong name is answered with close ones.
 
 Receipt files go through `upload_receipts`, since tool calls carry text, not
-files (a file you attach to the chat included). An agent that runs commands
-sends each file with `curl --fail-with-body -sS -T <file> <uploadUrl>`. Chat
-apps that show MCP Apps (Claude, ChatGPT) put an upload box under the call:
-pick or drop the files there, then press Done to tell the assistant. Anywhere
-else, you open the link and pick the files. They land in your cloud copy's media, where the phone keeps
+files. The assistant is told to always try curl first, for files attached to the
+chat too (`curl --fail-with-body -sS -T <file> <uploadUrl>`). If its network
+blocks that, it names `mcp.money2time.com` as the domain to allow and falls back
+to the upload box, which chat apps with MCP Apps (Claude, ChatGPT) show under the
+call: pick or drop the files there, then press Done to tell the assistant. The
+box also asks the link what has arrived (every 3 seconds, then every 15), so a
+file the assistant sent itself shows as uploaded and is not asked for again.
+Anywhere else, you open the link and pick the files. They land in your cloud copy's media, where the phone keeps
 its own receipts, and reach the phone when `write_changes` sets `receipt_uri`
 and `extra_receipt_uris` to the returned paths, under the usual confirmation.
 A write that points a row at a file your cloud copy does not hold is refused,
@@ -1433,6 +1438,21 @@ longer be replaced. The link stops working after an hour, when access drops to
 read only, or when you disconnect the assistant; the next day, files uploaded
 but never named in a write are deleted. A connection can hold up to 100 open
 uploads.
+
+`transaction_id` on `upload_receipts` names the one existing transaction the
+files are for. With Full allow each file is attached as it arrives
+(`src/mcp/attach.ts`), after the receipts already there and through the same
+checks as a write. In Confirm in agent nothing saves by itself: the result
+holds the `write_changes` arguments to send for approval.
+
+ChatGPT can hand over a file itself, as a short-lived link, to a tool that names
+the argument in `_meta["openai/fileParams"]`. Only connections whose callback is
+on `chatgpt.com` see that tool, `upload_chat_files` (`src/mcp/chatFiles.ts`).
+OpenAI does not document the host of those links: the Worker fetches only
+`https://*.oaiusercontent.com`, checks again at each of up to 3 redirects, and
+logs the host of any other link it refuses (`chat file host refused`). If
+ChatGPT starts sending files from elsewhere, that log says where. The file then
+passes the size, type and storage checks of any upload.
 
 A chat keeps the tool list it connected with, so one from before
 `upload_images` sends a logo through `upload_receipts`. `write_changes` takes
@@ -1593,6 +1613,41 @@ in Google Connected Console (OAuth: dynamic client registration), verify the
 domain, give the sample account, the reviewer instructions and three example
 prompts (the `defaultPrompt` list), and choose the Gemini app as the surface.
 
+#### Image storage and its limits
+
+The app's uploads (`PUT /v1/media/…` and `/v1/ledgers/<id>/media/…`) and the
+assistants' share these rules:
+
+| Limit                                            | Value                                         | Answer | Where               |
+| ------------------------------------------------ | --------------------------------------------- | ------ | ------------------- |
+| One file                                         | 15 MB                                         | 413    | `src/media.ts`      |
+| One account, with the ledgers and albums it owns | 5 GB                                          | 507    | `src/mediaUsage.ts` |
+| One shared ledger or album                       | 1 GB of its owner's 5                         | 507    | `src/mediaUsage.ts` |
+| Files in one space                               | 20,000                                        | 507    | `src/mediaUsage.ts` |
+| Uploads from the app, per person                 | 1,200 a minute                                | 429    | `MEDIA_LIMITER`     |
+| What the file is                                 | a real image, or a PDF where the name says so | 415    | `src/fileTypes.ts`  |
+
+**An app from before 2026-12-24 stops syncing at a refused image**: it sends
+images before rows, and one that keeps failing keeps every row on the phone.
+Newer ones leave the image behind, sync the rest and try it again later (6 hours,
+an hour when storage is full, a minute after a 429). So never tighten these
+without asking what the older app does. The app route takes any image under any
+image extension because the app names a photo of a type it does not know `.png`;
+an assistant's file must be what its extension says.
+
+`media_bytes` holds what each space stores. An upload takes its bytes there
+before it is written and gives them back if the write fails; a replaced file
+counts the difference. A space without a row is measured from R2 with its
+owner's next upload or by the daily cron (200 spaces a run, the longest
+unmeasured first), and a full account is measured again before an upload is
+refused. The heaviest accounts, once the cron has been round:
+
+```bash
+cd apps/cloudflare/workers/cloud-sync
+pnpm exec wrangler d1 execute money2time-cloud-sync-auth --remote --command \
+  "SELECT owner_user_id, SUM(bytes)/1048576 AS mb, COUNT(*) AS spaces FROM media_bytes GROUP BY 1 ORDER BY 2 DESC LIMIT 20"
+```
+
 #### AccountPro RPC
 
 `AccountPro.installHasPro(appUserId)` (`src/accountProEntrypoint.ts`) answers
@@ -1621,7 +1676,7 @@ Made for this feature on 2026-10-28, all new (nothing existing is shared):
 | Worker + custom domains  | `money2time-workers-cloud-sync`, hosts `workers-cloud-sync.money2time.com`, `ledger.money2time.com` and `mcp.money2time.com`, cron `17 3 * * *` (the website serves `group.money2time.com`)                 | `pnpm exec wrangler delete` in `workers/cloud-sync` (removes the domain route and cron too)      |
 | D1 database              | `money2time-cloud-sync-auth`, `2154e310-6fce-49eb-aa4b-565e343c9eb7`                                                                                                                                        | `pnpm exec wrangler d1 delete money2time-cloud-sync-auth`                                        |
 | R2 bucket (private)      | `money2time-cloud-sync-media-apac` (APAC, added 2026-11-10)                                                                                                                                                 | empty it, then `pnpm exec wrangler r2 bucket delete money2time-cloud-sync-media-apac`            |
-| Rate limit namespaces    | `2402` (`AUTH_LIMITER`), `2403` (`OTP_LIMITER`)                                                                                                                                                             | go with the Worker                                                                               |
+| Rate limit namespaces    | `2402` (`AUTH_LIMITER`), `2403` (`OTP_LIMITER`), `2404` (`NOTIFY_LIMITER`), `2405` (`MCP_LIMITER`), `2407` (`MEDIA_LIMITER`)                                                                                | go with the Worker                                                                               |
 | Worker secrets           | `BETTER_AUTH_SECRET`, `TURSO_API_TOKEN`, `APPLE_PRIVATE_KEY`                                                                                                                                                | go with the Worker                                                                               |
 | Apple App ID capability  | Sign in with Apple (`APPLE_ID_AUTH`, primary) on `com.nelsongan.money2time`                                                                                                                                 | `asc bundle-ids capabilities remove --id 2ASN39AS8V_APPLE_ID_AUTH --confirm` (then rebuild)      |
 | Apple Services ID        | `Money2Time Web`, `com.nelsongan.money2time.web` (id `5HFWSSDNU7`, added 2026-11-15): Sign in with Apple, under the app's App ID, domain `group.money2time.com`, return URL `https://group.money2time.com/` | remove it in the Apple Developer portal, Identifiers > Services IDs, and from `APPLE_CLIENT_IDS` |
@@ -1630,7 +1685,7 @@ Made for this feature on 2026-10-28, all new (nothing existing is shared):
 | Turso databases          | `m2t-sync-*`, one per user, in group `m2t-sync`                                                                                                                                                             | `turso db destroy <name>`, or the Turso dashboard                                                |
 | Turso databases (shared) | `m2t-ledger-*`, one per shared ledger, in group `m2t-sync` (added 2026-10-28)                                                                                                                               | `turso db destroy <name>`, or the Turso dashboard                                                |
 | Turso databases (albums) | `m2t-album-*`, one per shared album, in group `m2t-sync` (from 2026-11-19; albums shared before then kept `m2t-ledger-*`; `shared_albums` in D1 tells them apart)                                           | `turso db destroy <name>`, or the Turso dashboard                                                |
-| D1 tables (shared)       | `shared_ledgers`, `ledger_members`, `ledger_links`, `ledger_media_usage` in `money2time-cloud-sync-auth`                                                                                                    | go with the D1 database                                                                          |
+| D1 tables (shared)       | `shared_ledgers`, `ledger_members`, `ledger_links`, `ledger_media_usage`, `media_bytes` (added 2026-12-24, also personal) in `money2time-cloud-sync-auth`                                                   | go with the D1 database                                                                          |
 | Durable Object class     | `SyncHub` (live updates, one per user, SQLite-backed, added 2026-10-28)                                                                                                                                     | goes with the Worker                                                                             |
 | Turso Platform API token | the Worker secret `TURSO_API_TOKEN` (copy in `~/.config/money2time/turso-api-token`)                                                                                                                        | revoke it in the Turso dashboard, Settings > API Tokens                                          |
 | PostHog feature flag     | `cloud_sync`, the retired allow list for the Cloud Sync UI (no longer read, see Availability)                                                                                                               | archive or delete in PostHog                                                                     |

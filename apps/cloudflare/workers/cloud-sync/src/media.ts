@@ -6,7 +6,20 @@
 // same name on every phone.
 
 import type { Env } from './env';
+import { HEAD_BYTES, isStorable } from './fileTypes';
 import { json } from './http';
+import {
+  forEachPage,
+  forget,
+  ledgerSpace,
+  type MediaSpace,
+  type Reservation,
+  reserve,
+  userSpace,
+} from './mediaUsage';
+import { withR2Retry } from './r2';
+
+export { ledgerSpace, type MediaSpace, userSpace };
 
 /** One folder and one file name, as `services/userAssets.ts` writes them. */
 const ASSET_PATH = /^[a-z][a-z-]{1,40}\/[A-Za-z0-9][A-Za-z0-9._-]{0,120}$/;
@@ -39,32 +52,6 @@ const CONTENT_TYPES: Record<string, string> = {
   gif: 'image/gif',
 };
 
-/** Where a space's images live, and the D1 row that counts them for the quota. */
-export interface MediaSpace {
-  prefix: string;
-  usageTable: 'media_usage' | 'ledger_media_usage';
-  usageColumn: 'user_id' | 'ledger_id';
-  usageId: string;
-}
-
-export function userSpace(userId: string): MediaSpace {
-  return {
-    prefix: `u/${userId}/`,
-    usageTable: 'media_usage',
-    usageColumn: 'user_id',
-    usageId: userId,
-  };
-}
-
-export function ledgerSpace(sharedLedgerId: string): MediaSpace {
-  return {
-    prefix: `l/${sharedLedgerId}/`,
-    usageTable: 'ledger_media_usage',
-    usageColumn: 'ledger_id',
-    usageId: sharedLedgerId,
-  };
-}
-
 export function isValidAssetPath(path: string): boolean {
   return ASSET_PATH.test(path);
 }
@@ -86,42 +73,6 @@ export function contentTypeFor(path: string): string | null {
   const document = DOCUMENT_TYPES[ext];
   if (document) return path.startsWith(`${document.folder}/`) ? document.contentType : null;
   return CONTENT_TYPES[ext] ?? null;
-}
-
-/**
- * R2 sometimes fails a call with "We encountered an internal error. Please try
- * again. (10001)" and succeeds when asked again. On 2026-11-06 a burst of these
- * failed image uploads and checks for several phones within seconds, each one
- * a 500 the app reported as a sync error. R2 ends every error message with its
- * code; these are the ones its docs say to retry (internal error, service
- * unavailable, too many requests). Anything else (a missing object, a bad
- * request) would fail the same way again. The last wait is about a second
- * because R2 allows about one write per second to the same object, the usual
- * cause of a too-many-requests answer.
- */
-const RETRYABLE_R2_CODES = new Set(['10001', '10043', '10058']);
-const R2_RETRY_DELAYS_MS = [200, 1000];
-
-function isRetryableR2Error(error: unknown): boolean {
-  const code = error instanceof Error ? /\((\d+)\)\s*$/.exec(error.message)?.[1] : undefined;
-  return code !== undefined && RETRYABLE_R2_CODES.has(code);
-}
-
-/**
- * Runs one R2 call, again after a short wait while R2 says to try again. The
- * wait is jittered so the parallel calls of one request (and of other phones
- * hit by the same blip) do not all come back at the same moment.
- */
-export async function withR2Retry<T>(call: () => Promise<T>): Promise<T> {
-  for (let attempt = 0; ; attempt++) {
-    try {
-      return await call();
-    } catch (error) {
-      const delay = R2_RETRY_DELAYS_MS[attempt];
-      if (delay === undefined || !isRetryableR2Error(error)) throw error;
-      await new Promise((resolve) => setTimeout(resolve, delay * (0.5 + Math.random())));
-    }
-  }
 }
 
 /**
@@ -163,40 +114,95 @@ export async function putMedia(
   }
   if (length > MAX_MEDIA_BYTES) return json({ error: 'too_large' }, 413);
   const key = mediaKey(space, path);
-  let counted: 'replaced' | 'counted' | 'full';
-  let body: ArrayBuffer | ReadableStream = request.body;
-  if (length <= RETRYABLE_UPLOAD_BYTES) {
-    // Overlap reading the small image body with the R2 HEAD + D1 quota check.
-    // A phone that drops mid-upload fails the read: its client error, not ours.
-    const [countResult, read] = await Promise.all([
-      countNewImage(env, space, key),
-      request.arrayBuffer().catch(() => null),
-    ]);
-    counted = countResult;
-    if (counted === 'full') return json({ error: 'quota' }, 507);
-    if (!read || read.byteLength !== length) {
-      if (counted === 'counted') await adjustCount(env, space, -1);
-      return json({ error: 'incomplete_body' }, 400);
-    }
-    body = read;
-  } else {
-    counted = await countNewImage(env, space, key);
-    if (counted === 'full') return json({ error: 'quota' }, 507);
+  if (length > RETRYABLE_UPLOAD_BYTES) return putLarge(env, space, path, request.body, length);
+  // Overlap reading the small image body with the R2 HEAD + D1 quota check.
+  // A phone that drops mid-upload fails the read: its client error, not ours.
+  const [room, bytes] = await Promise.all([
+    reserve(env, space, key, length),
+    request.arrayBuffer().catch(() => null),
+  ]);
+  if (!room) return json({ error: 'quota' }, 507);
+  const refused =
+    !bytes || bytes.byteLength !== length
+      ? json({ error: 'incomplete_body' }, 400)
+      : isStorable(path, headOf(bytes))
+        ? null
+        : json({ error: 'wrong_type' }, 415);
+  if (refused) {
+    await room.release();
+    return refused;
   }
-  const uncount = () => (counted === 'counted' ? adjustCount(env, space, -1) : undefined);
-  const write = () => env.MEDIA.put(key, body, { httpMetadata: { contentType } });
+  await write(room, () =>
+    withR2Retry(() => env.MEDIA.put(key, bytes!, { httpMetadata: { contentType } })),
+  );
+  return json({ ok: true });
+}
+
+export const headOf = (bytes: ArrayBuffer) =>
+  new Uint8Array(bytes, 0, Math.min(HEAD_BYTES, bytes.byteLength));
+
+/** Runs the R2 write a reservation is for, which is given back if it fails. */
+async function write(room: Reservation, put: () => Promise<unknown>): Promise<void> {
   try {
-    await (body instanceof ArrayBuffer ? withR2Retry(write) : write());
+    await put();
   } catch (error) {
-    await uncount();
+    await room.release();
     throw error;
   }
+  await room.settle();
+}
+
+/** Checks a large upload's first bytes, then streams it to R2 without holding it. */
+async function putLarge(
+  env: Env,
+  space: MediaSpace,
+  path: string,
+  body: ReadableStream<Uint8Array>,
+  length: number,
+): Promise<Response> {
+  const reader = body.getReader();
+  let head: Uint8Array = new Uint8Array();
+  try {
+    while (head.byteLength < HEAD_BYTES) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const longer = new Uint8Array(head.byteLength + value.byteLength);
+      longer.set(head);
+      longer.set(value, head.byteLength);
+      head = longer;
+    }
+  } catch {
+    return json({ error: 'incomplete_body' }, 400);
+  }
+  const refuse = async (error: string, status: number) => {
+    // Read to the end: answering with the body still arriving drops the
+    // connection, and the phone never learns why it was refused.
+    while (!(await reader.read().catch(() => ({ done: true }))).done);
+    return json({ error }, status);
+  };
+  if (!isStorable(path, head.subarray(0, HEAD_BYTES))) return refuse('wrong_type', 415);
+  const key = mediaKey(space, path);
+  const room = await reserve(env, space, key, length);
+  if (!room) return refuse('quota', 507);
+  // R2 takes only a stream whose length is known.
+  const { readable, writable } = new FixedLengthStream(length);
+  const sent = (async () => {
+    const writer = writable.getWriter();
+    await writer.write(head);
+    writer.releaseLock();
+    reader.releaseLock();
+    await body.pipeTo(writable);
+  })();
+  // A phone that drops fails the write below too, which is what answers.
+  sent.catch(() => undefined);
+  const contentType = contentTypeFor(path)!;
+  await write(room, () => env.MEDIA.put(key, readable, { httpMetadata: { contentType } }));
   return json({ ok: true });
 }
 
 /**
- * Stores bytes already read and checked (an MCP receipt upload), counted
- * against the quota as putMedia counts them. Returns false when the space is full.
+ * Stores bytes already read and checked (an assistant's upload), charged as
+ * putMedia charges them. Returns false when there is no room.
  */
 export async function storeMedia(
   env: Env,
@@ -209,92 +215,21 @@ export async function storeMedia(
     throw new Error('bad_path');
   }
   const key = mediaKey(space, path);
-  const counted = await countNewImage(env, space, key);
-  if (counted === 'full') return false;
-  try {
-    await withR2Retry(() => env.MEDIA.put(key, bytes, { httpMetadata: { contentType } }));
-  } catch (error) {
-    if (counted === 'counted') await adjustCount(env, space, -1);
-    throw error;
-  }
+  const room = await reserve(env, space, key, bytes.byteLength);
+  if (!room) return false;
+  await write(room, () =>
+    withR2Retry(() => env.MEDIA.put(key, bytes, { httpMetadata: { contentType } })),
+  );
   return true;
 }
 
-/** Deletes one stored file and gives its place in the quota back. */
+/** Deletes one stored file and gives its storage back. */
 export async function deleteMedia(env: Env, space: MediaSpace, path: string): Promise<void> {
   const key = mediaKey(space, path);
-  if (!(await withR2Retry(() => env.MEDIA.head(key)))) return;
+  const stored = await withR2Retry(() => env.MEDIA.head(key));
+  if (!stored) return;
   await withR2Retry(() => env.MEDIA.delete(key));
-  await adjustCount(env, space, -1);
-}
-
-/** At most this many images per space, a backstop against runaway uploads. */
-const MAX_OBJECTS = 20_000;
-
-/**
- * Counts a new image against the space's quota. Replacing an image adds
- * nothing. The counter can drift (parallel uploads of one new path, images
- * the app no longer uses are not deleted), so when it says full the real
- * count is read from R2 before refusing.
- */
-async function countNewImage(
-  env: Env,
-  space: MediaSpace,
-  key: string,
-): Promise<'replaced' | 'counted' | 'full'> {
-  if (await withR2Retry(() => env.MEDIA.head(key))) return 'replaced';
-  if (await incrementBelowCap(env, space)) return 'counted';
-  const actual = await countObjects(env, space);
-  await env.AUTH_DB.prepare(
-    `UPDATE ${space.usageTable} SET objects = ?2 WHERE ${space.usageColumn} = ?1`,
-  )
-    .bind(space.usageId, actual)
-    .run();
-  return (await incrementBelowCap(env, space)) ? 'counted' : 'full';
-}
-
-async function incrementBelowCap(env: Env, space: MediaSpace): Promise<boolean> {
-  const row = await env.AUTH_DB.prepare(
-    `INSERT INTO ${space.usageTable} (${space.usageColumn}, objects) VALUES (?1, 1)
-     ON CONFLICT(${space.usageColumn}) DO UPDATE SET objects = objects + 1
-     WHERE objects < ?2
-     RETURNING objects`,
-  )
-    .bind(space.usageId, MAX_OBJECTS)
-    .first<{ objects: number }>();
-  return row !== null;
-}
-
-async function adjustCount(env: Env, space: MediaSpace, delta: number): Promise<void> {
-  await env.AUTH_DB.prepare(
-    `UPDATE ${space.usageTable} SET objects = MAX(0, objects + ?2) WHERE ${space.usageColumn} = ?1`,
-  )
-    .bind(space.usageId, delta)
-    .run();
-}
-
-/** Visits every stored key of the space, a page at a time. */
-async function forEachPage(
-  env: Env,
-  space: MediaSpace,
-  visit: (keys: string[]) => Promise<void>,
-): Promise<void> {
-  let cursor: string | undefined;
-  do {
-    const listed = await withR2Retry(() =>
-      env.MEDIA.list({ prefix: space.prefix, cursor, limit: 1000 }),
-    );
-    if (listed.objects.length) await visit(listed.objects.map((o) => o.key));
-    cursor = listed.truncated ? listed.cursor : undefined;
-  } while (cursor);
-}
-
-async function countObjects(env: Env, space: MediaSpace): Promise<number> {
-  let total = 0;
-  await forEachPage(env, space, async (keys) => {
-    total += keys.length;
-  });
-  return total;
+  await forget(env, space, stored.size);
 }
 
 export async function getMedia(env: Env, space: MediaSpace, path: string): Promise<Response> {
@@ -328,7 +263,12 @@ export async function existingMedia(
   return json({ existing: valid.filter((_, index) => heads[index] !== null) });
 }
 
-/** Deletes every image of the space (account deletion, a ledger no longer shared). */
+/**
+ * Deletes every image of the space (account deletion, a ledger no longer
+ * shared). What it stored goes with the user's or ledger's D1 row.
+ */
 export async function deleteAllMedia(env: Env, space: MediaSpace): Promise<void> {
-  await forEachPage(env, space, (keys) => withR2Retry(() => env.MEDIA.delete(keys)));
+  await forEachPage(env, space, (files) =>
+    withR2Retry(() => env.MEDIA.delete(files.map(({ key }) => key))),
+  );
 }

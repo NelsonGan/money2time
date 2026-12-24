@@ -15,6 +15,8 @@ export interface Env {
   MCP_LIMITER?: RateLimit;
   /** Live-update nudges per user. */
   NOTIFY_LIMITER?: RateLimit;
+  /** Image uploads from the app, per user. */
+  MEDIA_LIMITER?: RateLimit;
   /** Sign-in codes per recipient address. */
   OTP_LIMITER?: RateLimit;
   /**

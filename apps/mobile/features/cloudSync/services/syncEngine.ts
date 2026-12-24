@@ -146,6 +146,16 @@ const UPLOAD_CONCURRENCY = 4;
  * first.
  */
 const UPLOAD_RETRY_DELAYS_MS = [500, 2_000];
+/**
+ * Answers that refuse one image for good: empty, too large, or not an image.
+ * It is left out, and tried again later in case the Worker comes to take it.
+ */
+const REFUSED_IMAGE = new Set([411, 413, 415]);
+const REFUSED_IMAGE_RETRY_MS = 6 * 60 * 60_000;
+/** Answers that refuse every image for a while (too many at once, storage full), and how long. */
+const UPLOADS_PAUSED_MS: Readonly<Record<number, number>> = { 429: 60_000, 507: 60 * 60_000 };
+/** Each kind of refusal is reported once per launch. */
+const reportedRefusals = new Set<number>();
 /** The `sync_info` key that names one phone (`origin` in `sync_rows`). */
 const deviceNameKey = (origin: string) => `device_name:${origin}`;
 
@@ -1520,6 +1530,7 @@ export class SyncEngine {
       if (this.isPersonal) await this.recordLastDevice();
     }
     // Images first: a row must never reach another phone before its image can.
+    // Only an image the cloud refuses is left behind, and the row's fallback shows.
     await this.uploadPendingMedia();
     const pushed = hasUnpushedChanges(this.channel) || attaching;
     // A push costs two round trips even with nothing to send, so it runs only
@@ -2149,8 +2160,39 @@ export class SyncEngine {
   // -------------------------------------------------------------------------
   // Images
 
+  /** Images the cloud refused, and when each is next tried. */
+  private readonly refusedImages = new Map<string, number>();
+  private uploadsPausedUntil = 0;
+
+  /**
+   * Uploads one image, and says whether the cloud has it now. A refusal does
+   * not throw: the image stays queued, and the rows still sync without it. One
+   * refused image used to stop every later sync, so nothing the user entered
+   * left the phone.
+   */
+  private async sendImage(token: string, path: string): Promise<boolean> {
+    if (Date.now() < this.uploadsPausedUntil) return false;
+    try {
+      await uploadWithRetry(() => uploadMedia(token, this.config.mediaPath, path, assetFile(path)));
+      return true;
+    } catch (error) {
+      const status = Number((error as { status?: unknown } | null)?.status);
+      const pause = UPLOADS_PAUSED_MS[status];
+      if (pause) this.uploadsPausedUntil = Date.now() + pause;
+      else if (REFUSED_IMAGE.has(status)) {
+        this.refusedImages.set(path, Date.now() + REFUSED_IMAGE_RETRY_MS);
+      } else throw error;
+      if (!reportedRefusals.has(status)) {
+        reportedRefusals.add(status);
+        reportError(error, { scope: 'cloud_sync', stage: 'image_refused' });
+      }
+      return false;
+    }
+  }
+
   /** Uploads every queued image the cloud does not have yet. */
   private async uploadPendingMedia(): Promise<void> {
+    if (Date.now() < this.uploadsPausedUntil) return;
     const db = getSQLite();
     const channel = this.channel;
     const queued = db
@@ -2164,8 +2206,8 @@ export class SyncEngine {
     // An image no longer on disk cannot go up; nothing references it either.
     const onDisk: string[] = [];
     for (const path of queued) {
-      if (assetFile(path).exists) onDisk.push(path);
-      else done(path);
+      if (!assetFile(path).exists) done(path);
+      else if (Date.now() >= (this.refusedImages.get(path) ?? 0)) onDisk.push(path);
     }
     if (!onDisk.length) return;
     const token = await this.config.getSessionToken();
@@ -2174,18 +2216,14 @@ export class SyncEngine {
     // uploads directly, saving an entire HTTP + D1 + R2 HEAD round trip.
     if (onDisk.length === 1) {
       const path = onDisk[0];
-      await uploadWithRetry(() => uploadMedia(token, mediaPath, path, assetFile(path)));
-      done(path);
+      if (await this.sendImage(token, path)) done(path);
       return;
     }
     for (let i = 0; i < onDisk.length; i += MEDIA_BATCH) {
       const slice = onDisk.slice(i, i + MEDIA_BATCH);
       const existing = await existingMedia(token, mediaPath, slice);
       await inParallel(slice, UPLOAD_CONCURRENCY, async (path) => {
-        if (!existing.has(path)) {
-          await uploadWithRetry(() => uploadMedia(token, mediaPath, path, assetFile(path)));
-        }
-        done(path);
+        if (existing.has(path) || (await this.sendImage(token, path))) done(path);
       });
     }
   }
@@ -2299,7 +2337,8 @@ async function inParallel<T>(
  * Runs one image upload, again after a short wait while the failure looks
  * passing: the upload broke on the phone (`network`), the server failed
  * (`server` without a 4xx status), or something on the way timed it out (a
- * 408, which the Worker never sends). A refused session, Pro or image is final.
+ * 408, which the Worker never sends). A refused session, Pro or image is
+ * final, and so is a full cloud (507).
  */
 async function uploadWithRetry(upload: () => Promise<void>): Promise<void> {
   for (let attempt = 0; ; attempt++) {
@@ -2308,7 +2347,9 @@ async function uploadWithRetry(upload: () => Promise<void>): Promise<void> {
       return;
     } catch (error) {
       const { code, status } = (error ?? {}) as { code?: unknown; status?: unknown };
-      const refused = typeof status === 'number' && status >= 400 && status < 500 && status !== 408;
+      const refused =
+        status === 507 ||
+        (typeof status === 'number' && status >= 400 && status < 500 && status !== 408);
       const passing = code === 'network' || (code === 'server' && !refused);
       if (!passing || attempt >= UPLOAD_RETRY_DELAYS_MS.length) throw error;
       await new Promise((resolve) => setTimeout(resolve, UPLOAD_RETRY_DELAYS_MS[attempt]));

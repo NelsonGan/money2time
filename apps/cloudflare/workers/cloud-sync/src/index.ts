@@ -82,6 +82,7 @@ import {
   putMedia,
   userSpace,
 } from './media';
+import { recountSpaces } from './mediaUsage';
 import { connectLive, isValidChannel, isValidDeviceId, notifyUsers } from './live';
 import { pushDeviceRoute, quietly } from './push';
 import {
@@ -241,6 +242,7 @@ export default {
     ]);
     // Upload rows outlive their grant (ON DELETE SET NULL) until swept here.
     await sweepUploads(env);
+    await recountSpaces(env);
   },
 } satisfies ExportedHandler<Env>;
 
@@ -489,6 +491,7 @@ async function routeAuthenticated(
     return mediaRoute(
       request,
       env,
+      auth.user.id,
       userSpace(auth.user.id),
       pathname.slice('/v1/media/'.length),
       canWrite,
@@ -508,7 +511,14 @@ async function routeAuthenticated(
     if (!ledger) return json({ error: 'not_found' }, 404);
     // A shared ledger's images: writing needs the ledger active (anyone in it Pro).
     const canWrite = () => isLedgerActive(env, ledger);
-    return mediaRoute(request, env, ledgerSpace(ledger.id), ledgerMedia[2], canWrite);
+    return mediaRoute(
+      request,
+      env,
+      auth.user.id,
+      ledgerSpace(ledger.id, ledger.owner_user_id),
+      ledgerMedia[2],
+      canWrite,
+    );
   }
 
   const ledgerRoute = /^\/v1\/ledgers\/([^/]+)(?:\/|$)/.exec(pathname);
@@ -616,6 +626,7 @@ async function route(request: Request, url: URL, env: Env, user: SessionUser): P
 async function mediaRoute(
   request: Request,
   env: Env,
+  userId: string,
   space: MediaSpace,
   rest: string,
   canWrite: () => Promise<boolean>,
@@ -629,6 +640,10 @@ async function mediaRoute(
   if (path === null) return json({ error: 'bad_path' }, 400);
   if (request.method === 'GET') return getMedia(env, space, path);
   if (request.method === 'PUT') {
+    // Per person, not per space: whoever sends, wherever to.
+    if (env.MEDIA_LIMITER && !(await env.MEDIA_LIMITER.limit({ key: userId })).success) {
+      return json({ error: 'rate_limited' }, 429);
+    }
     if (!(await canWrite())) return json({ error: 'not_pro' }, 403);
     return putMedia(env, space, path, request);
   }

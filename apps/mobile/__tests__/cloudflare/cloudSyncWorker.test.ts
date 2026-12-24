@@ -64,9 +64,13 @@ describe('cloud-sync media paths', () => {
 
   it('keeps each user and each shared ledger under their own prefix', () => {
     expect(mediaKey(userSpace('user1'), 'receipts/x.jpg')).toBe('u/user1/receipts/x.jpg');
-    expect(mediaKey(ledgerSpace('abc123'), 'receipts/x.jpg')).toBe('l/abc123/receipts/x.jpg');
+    expect(mediaKey(ledgerSpace('abc123', 'user1'), 'receipts/x.jpg')).toBe(
+      'l/abc123/receipts/x.jpg',
+    );
     expect(userSpace('user1').usageTable).toBe('media_usage');
-    expect(ledgerSpace('abc123').usageTable).toBe('ledger_media_usage');
+    expect(ledgerSpace('abc123', 'user1').usageTable).toBe('ledger_media_usage');
+    // A shared ledger's images count against its owner's storage.
+    expect(ledgerSpace('abc123', 'user1').ownerId).toBe('user1');
   });
 
   it('keeps KNOWN_MEDIA_FOLDERS in exact parity with USER_ASSET_KINDS', () => {

@@ -15,6 +15,8 @@ export interface Grant {
   mode: Mode;
   access: string;
   name: string;
+  /** The client's callback, which says whose assistant this is. */
+  redirect: string;
 }
 type Channel = 'chat' | 'form' | 'full';
 const lifetime = 10 * 60 * 1000;
