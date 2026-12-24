@@ -1,4 +1,4 @@
-// Run from apps/mobile with pnpm exec node. Only the weekly main job applies.
+// Run from apps/mobile with pnpm exec node. Only the daily main job applies.
 import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 

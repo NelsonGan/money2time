@@ -1096,7 +1096,7 @@ jobs:
       # JS bundle. This marks the store build and deletes the binaries,
       # keeping every registered build (README: OTA storage and retention).
       # The registration above already succeeded, so a failure here only
-      # warns; the weekly OTA storage run deletes what is left.
+      # warns; the daily OTA storage run deletes what is left.
       - name: Mark the store build and delete the binaries
         if: steps.artifact.outputs.found == 'true'
         env:
@@ -1106,7 +1106,7 @@ jobs:
           HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
         run: |
           pnpm exec node ../../.github/scripts/ota-native-builds.mjs --platform "$PLATFORM" --apply \
-            || echo "::warning::Could not mark the $PLATFORM store build or delete its binaries; the weekly OTA storage run tries again."
+            || echo "::warning::Could not mark the $PLATFORM store build or delete its binaries; the daily OTA storage run tries again."
 
   # Deploys main's JavaScript to the `beta` channel as a signed HotUpdater
   # bundle, on every merge that changes the app (and on an `ota` dispatch), on
@@ -1128,7 +1128,7 @@ jobs:
       (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.event.inputs.profile == 'ota'))
       && needs.plan.outputs.ota != '[]' && needs.plan.outputs.ota != ''
     environment: ota
-    # Never overlap an upload with the weekly storage prune.
+    # Never overlap an upload with the daily storage prune.
     concurrency:
       group: ota-storage
       queue: max
