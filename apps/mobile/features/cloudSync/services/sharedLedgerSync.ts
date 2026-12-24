@@ -950,15 +950,15 @@ class SharedLedgerSync {
   /**
    * Whether entries made on this phone have not all reached a ledger's
    * database, paused or not: still queued, or flushed into its replica by a
-   * sync whose push failed (recorded, so it holds across a restart). So is an
-   * image the cloud refused, whose row went up without it: the only copy may
-   * be here.
+   * sync whose push failed (recorded, so it holds across a restart). An image
+   * the cloud refused counts too, since its row went up without it and leaves
+   * the only copy here. Not an album's cover: the phone keeps the album.
    */
   private hasUnsent(ledger: SharedLedger): boolean {
     return (
       pendingSharedChangeCount([ledger.ledgerId]) > 0 ||
       hasUnpushedChanges(ledger.shareId) ||
-      hasPendingImages(ledger.shareId)
+      (ledger.kind !== 'album' && hasPendingImages(ledger.shareId))
     );
   }
 

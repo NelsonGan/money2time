@@ -5233,10 +5233,10 @@ const id = {
     changes_for_everyone:
       'Buku ini dibagikan, jadi perubahan ini berlaku untuk semua orang di dalamnya.',
     leave_unsent:
-      'Entri terbaru Anda di buku ini belum terkirim. Jika keluar sekarang, entri tersebut akan hilang.',
+      'Beberapa entri atau foto di buku ini belum terkirim. Jika keluar sekarang, semuanya akan hilang.',
     leave_anyway: 'Tetap keluar',
     sign_out_unsent:
-      'Beberapa entri di buku yang dibagikan kepada Anda belum terkirim. Keluar akan menghapus buku tersebut dari ponsel ini beserta entrinya.',
+      'Beberapa entri atau foto di buku yang dibagikan kepada Anda belum terkirim. Keluar akan menghapus buku tersebut dari ponsel ini, dan yang belum terkirim akan hilang.',
     sign_out_anyway: 'Tetap keluar',
     sign_out_joined_note:
       'Buku yang dibagikan kepada Anda dihapus dari ponsel ini sampai Anda masuk lagi.',

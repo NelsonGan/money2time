@@ -5287,10 +5287,10 @@ const fil = {
       'Hindi babaguhin ang mga shared ledger. Para alisin ang isa, umalis dito o itigil ang pag-share nito.',
     changes_for_everyone: 'Shared ang ledger na ito, kaya mababago ito para sa lahat ng kasali.',
     leave_unsent:
-      'Hindi pa naipapadala ang pinakabago mong mga entry sa ledger na ito. Kapag umalis ka ngayon, mawawala ang mga ito.',
+      'May ilang entry o larawan sa ledger na ito na hindi pa naipapadala. Kapag umalis ka ngayon, mawawala ang mga ito.',
     leave_anyway: 'Umalis pa rin',
     sign_out_unsent:
-      'May ilang entry sa mga ledger na shinare sa iyo na hindi pa naipapadala. Kapag nag-sign out ka, aalisin ang mga ledger na iyon sa phone na ito, kasama ang mga entry.',
+      'May ilang entry o larawan sa mga ledger na shinare sa iyo na hindi pa naipapadala. Kapag nag-sign out ka, aalisin ang mga ledger na iyon sa phone na ito, at mawawala ang mga hindi pa naipapadala.',
     sign_out_anyway: 'Mag-sign out pa rin',
     sign_out_joined_note:
       'Aalisin sa phone na ito ang mga ledger na shinare sa iyo hanggang mag-sign in ka ulit.',

@@ -5226,10 +5226,10 @@ const pl = {
     changes_for_everyone:
       'Ta księga jest udostępniona, więc zmiana dotyczy wszystkich jej uczestników.',
     leave_unsent:
-      'Twoje najnowsze wpisy w tej księdze nie zostały jeszcze wysłane. Jeśli ją teraz opuścisz, przepadną.',
+      'Niektóre wpisy lub zdjęcia w tej księdze nie zostały jeszcze wysłane. Jeśli ją teraz opuścisz, przepadną.',
     leave_anyway: 'Opuść mimo to',
     sign_out_unsent:
-      'Niektóre wpisy w udostępnionych Ci księgach nie zostały jeszcze wysłane. Wylogowanie usunie te księgi z telefonu razem z tymi wpisami.',
+      'Niektóre wpisy lub zdjęcia w udostępnionych Ci księgach nie zostały jeszcze wysłane. Wylogowanie usunie te księgi z telefonu, a to, co niewysłane, przepadnie.',
     sign_out_anyway: 'Wyloguj mimo to',
     sign_out_joined_note:
       'Księgi udostępnione Ci znikają z tego telefonu do ponownego zalogowania.',

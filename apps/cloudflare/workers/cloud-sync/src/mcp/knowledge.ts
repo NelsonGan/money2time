@@ -2251,7 +2251,7 @@ export const topics: Topic[] = [
       'Adding a month that already has an entry asks whether to Replace it.',
       'The page shows a pair of scales with your time in the left pan and the money it pays in the right one: 1h = what your hour is worth now. Hourly, Weekly, Monthly and Yearly under the scales weigh that much work, with the hours that go into it.',
       'Below the scales are your take-home pay and your hours per week plus extra work time. Tap one to change it. If your last entry is from an earlier month, that adds this month and keeps the old entry.',
-      'Each entry under History is a note, longer the more the hour was worth. With only an entry for this month there is no History yet. Tap one to change that month. To delete a month, open it and tap the bin at the top right.',
+      'Each entry under History is a note, longer the more the hour was worth. Tap one to change that month. To delete a month, open it and tap the bin at the top right. While this month is your only entry there is no History: open it from the take-home pay under the scales.',
       `Free plan: up to ${limits.FREE_MAX_WAGE_ENTRIES} hourly rate entries. Pro: unlimited.`,
       'Your hourly value comes only from what you enter in Hourly value. Logging income, such as a bonus, does not change it. To count a yearly bonus, choose Yearly and enter your take-home pay for the year with the bonus included.',
     ],

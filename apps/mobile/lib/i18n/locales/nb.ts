@@ -5217,10 +5217,10 @@ const nb = {
       'Delte regnskap endres ikke. Forlat et regnskap eller slutt å dele det for å fjerne det.',
     changes_for_everyone: 'Dette regnskapet er delt, så dette endrer det for alle i det.',
     leave_unsent:
-      'De nyeste postene dine i dette regnskapet er ikke sendt ennå. Hvis du forlater det nå, går de tapt.',
+      'Noen poster eller bilder i dette regnskapet er ikke sendt ennå. Hvis du forlater det nå, går de tapt.',
     leave_anyway: 'Forlat likevel',
     sign_out_unsent:
-      'Noen poster i regnskap som er delt med deg, er ikke sendt ennå. Når du logger ut, fjernes disse regnskapene fra telefonen sammen med postene.',
+      'Noen poster eller bilder i regnskap som er delt med deg, er ikke sendt ennå. Når du logger ut, fjernes disse regnskapene fra telefonen, og det som ikke er sendt, går tapt.',
     sign_out_anyway: 'Logg ut likevel',
     sign_out_joined_note:
       'Regnskap som er delt med deg, fjernes fra telefonen til du logger inn igjen.',

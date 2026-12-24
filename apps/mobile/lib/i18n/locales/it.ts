@@ -5246,10 +5246,10 @@ const it = {
     changes_for_everyone:
       'Questo registro è condiviso, quindi la modifica vale per tutti i suoi membri.',
     leave_unsent:
-      'Le tue ultime voci in questo registro non sono ancora state inviate. Se lo abbandoni ora, andranno perse.',
+      'Alcune voci o foto in questo registro non sono ancora state inviate. Se lo abbandoni ora, andranno perse.',
     leave_anyway: 'Abbandona comunque',
     sign_out_unsent:
-      'Alcune voci nei registri condivisi con te non sono ancora state inviate. Uscendo, quei registri vengono rimossi da questo telefono insieme alle voci.',
+      'Alcune voci o foto nei registri condivisi con te non sono ancora state inviate. Uscendo, quei registri vengono rimossi da questo telefono e ciò che non è stato inviato va perso.',
     sign_out_anyway: 'Esci comunque',
     sign_out_joined_note:
       'I registri condivisi con te vengono rimossi da questo telefono finché non accedi di nuovo.',

@@ -5250,10 +5250,10 @@ const ms = {
     changes_for_everyone:
       'Buku ini dikongsi, jadi perubahan ini berlaku untuk semua orang di dalamnya.',
     leave_unsent:
-      'Catatan terkini anda dalam buku ini belum dihantar. Jika anda meninggalkannya sekarang, ia akan hilang.',
+      'Beberapa catatan atau foto dalam buku ini belum dihantar. Jika anda meninggalkannya sekarang, semuanya akan hilang.',
     leave_anyway: 'Tinggalkan juga',
     sign_out_unsent:
-      'Beberapa catatan dalam buku yang dikongsi dengan anda belum dihantar. Log keluar akan membuang buku itu daripada telefon ini bersama catatannya.',
+      'Beberapa catatan atau foto dalam buku yang dikongsi dengan anda belum dihantar. Log keluar akan membuang buku itu daripada telefon ini, dan apa yang belum dihantar akan hilang.',
     sign_out_anyway: 'Log keluar juga',
     sign_out_joined_note:
       'Buku yang dikongsi dengan anda dibuang daripada telefon ini sehingga anda log masuk semula.',

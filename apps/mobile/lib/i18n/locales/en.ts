@@ -5194,10 +5194,10 @@ const en = {
       'Shared ledgers are not changed. To remove one, leave it or stop sharing it.',
     changes_for_everyone: 'This ledger is shared, so this changes it for everyone in it.',
     leave_unsent:
-      "Your latest entries in this ledger haven't been sent yet. If you leave now, they're lost.",
+      "Some entries or photos in this ledger haven't been sent yet. If you leave now, they're lost.",
     leave_anyway: 'Leave anyway',
     sign_out_unsent:
-      "Some entries in ledgers shared with you haven't been sent yet. Signing out removes those ledgers from this phone, and those entries with them.",
+      "Some entries or photos in ledgers shared with you haven't been sent yet. Signing out removes those ledgers from this phone, and what hasn't been sent is lost.",
     sign_out_anyway: 'Sign out anyway',
     sign_out_joined_note: 'Ledgers shared with you leave this phone until you sign in again.',
     removed_title: 'Shared ledger removed',

@@ -953,11 +953,17 @@ export function hasUnpushedChanges(channel: string): boolean {
   return getState(unpushedKey(channel)) === '1';
 }
 
-/** Whether a channel has images the cloud does not have yet, such as ones it refused. */
+/**
+ * Whether this phone still holds images of a channel that the cloud does not
+ * have, such as ones it refused. One no longer on disk was deleted by the user:
+ * its place in the queue goes with the next upload.
+ */
 export function hasPendingImages(channel: string): boolean {
-  return !!getSQLite().getFirstSync('SELECT 1 FROM sync_media_pending WHERE channel = ? LIMIT 1', [
-    channel,
-  ]);
+  return getSQLite()
+    .getAllSync<{ path: string }>('SELECT path FROM sync_media_pending WHERE channel = ?', [
+      channel,
+    ])
+    .some(({ path }) => assetFile(path).exists);
 }
 
 /** Forgets everything this phone knew about the cloud copy (sign-out, account switch). */

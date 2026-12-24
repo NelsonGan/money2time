@@ -5222,10 +5222,10 @@ const da = {
       'Delte regnskaber ændres ikke. Forlad et eller stop med at dele det for at fjerne det.',
     changes_for_everyone: 'Dette regnskab er delt, så det ændres for alle i det.',
     leave_unsent:
-      'Dine seneste poster i dette regnskab er ikke sendt endnu. Hvis du forlader det nu, går de tabt.',
+      'Nogle poster eller billeder i dette regnskab er ikke sendt endnu. Hvis du forlader det nu, går de tabt.',
     leave_anyway: 'Forlad alligevel',
     sign_out_unsent:
-      'Nogle poster i regnskaber, der er delt med dig, er ikke sendt endnu. Når du logger ud, fjernes de regnskaber fra telefonen sammen med posterne.',
+      'Nogle poster eller billeder i regnskaber, der er delt med dig, er ikke sendt endnu. Når du logger ud, fjernes de regnskaber fra telefonen, og det, der ikke er sendt, går tabt.',
     sign_out_anyway: 'Log ud alligevel',
     sign_out_joined_note:
       'Regnskaber, der er delt med dig, forsvinder fra telefonen, indtil du logger ind igen.',

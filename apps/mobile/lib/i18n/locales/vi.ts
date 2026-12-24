@@ -5186,10 +5186,10 @@ const vi = {
       'Sổ dùng chung không bị thay đổi. Để gỡ một sổ, hãy rời sổ hoặc ngừng chia sẻ.',
     changes_for_everyone: 'Sổ này được chia sẻ, nên thay đổi này áp dụng cho mọi người trong sổ.',
     leave_unsent:
-      'Các mục mới nhất của bạn trong sổ này chưa được gửi. Nếu rời sổ bây giờ, chúng sẽ bị mất.',
+      'Một số mục hoặc ảnh trong sổ này chưa được gửi. Nếu rời sổ bây giờ, chúng sẽ bị mất.',
     leave_anyway: 'Vẫn rời sổ',
     sign_out_unsent:
-      'Một số mục trong sổ được chia sẻ với bạn chưa được gửi. Đăng xuất sẽ gỡ các sổ đó khỏi điện thoại này cùng các mục.',
+      'Một số mục hoặc ảnh trong sổ được chia sẻ với bạn chưa được gửi. Đăng xuất sẽ gỡ các sổ đó khỏi điện thoại này, và những gì chưa gửi sẽ bị mất.',
     sign_out_anyway: 'Vẫn đăng xuất',
     sign_out_joined_note:
       'Các sổ được chia sẻ với bạn sẽ bị gỡ khỏi điện thoại này cho đến khi bạn đăng nhập lại.',

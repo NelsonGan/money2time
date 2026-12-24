@@ -5220,10 +5220,10 @@ const sv = {
       'Delade kassaböcker ändras inte. Lämna en eller sluta dela den för att ta bort den.',
     changes_for_everyone: 'Den här kassaboken är delad, så det här ändrar den för alla i den.',
     leave_unsent:
-      'Dina senaste poster i den här kassaboken har inte skickats än. Om du lämnar den nu går de förlorade.',
+      'Vissa poster eller foton i den här kassaboken har inte skickats än. Om du lämnar den nu går de förlorade.',
     leave_anyway: 'Lämna ändå',
     sign_out_unsent:
-      'Vissa poster i kassaböcker som delas med dig har inte skickats än. Om du loggar ut tas de kassaböckerna bort från telefonen, med posterna.',
+      'Vissa poster eller foton i kassaböcker som delas med dig har inte skickats än. Om du loggar ut tas de kassaböckerna bort från telefonen, och det som inte har skickats går förlorat.',
     sign_out_anyway: 'Logga ut ändå',
     sign_out_joined_note:
       'Kassaböcker som delas med dig tas bort från telefonen tills du loggar in igen.',
