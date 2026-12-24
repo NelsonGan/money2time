@@ -21,15 +21,17 @@ export const Banknote = memo(function BanknoteImpl({
   place,
   width,
   corner = 9,
+  shadow = '0 -2px 12px rgba(58, 44, 24, 0.16)',
 }: {
   stock: NoteStock;
   place: PlaceId;
   width: number;
   corner?: number;
+  shadow?: string;
 }) {
   const scale = width / NOTE_WIDTH;
   return (
-    <View style={[styles.note, { width, height: noteHeight(width), borderRadius: corner }]}>
+    <View style={{ width, height: noteHeight(width), borderRadius: corner, boxShadow: shadow }}>
       <LinearGradient
         colors={stock.paper}
         start={{ x: 0, y: 0 }}
@@ -107,9 +109,6 @@ export const renderCurrencyNote = (currency: { code: string; symbol: string }) =
 );
 
 const styles = StyleSheet.create({
-  note: {
-    boxShadow: '0 -2px 12px rgba(58, 44, 24, 0.16)',
-  },
   small: {
     borderRadius: 4,
     alignItems: 'center',

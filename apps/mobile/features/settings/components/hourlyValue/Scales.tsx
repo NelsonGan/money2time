@@ -293,6 +293,7 @@ const PanNote = React.memo(function PanNoteImpl({
         place={money.place}
         width={NOTE_SIZE.width * scale}
         corner={3.5 * scale}
+        shadow="0 1px 4px rgba(58, 38, 24, 0.32)"
       />
       <Text
         variant="title"
