@@ -57,8 +57,9 @@ const READ_TOOLS: [string, string][] = [
 ];
 const WRITE_TOOLS: [string, string][] = [
   ["write_changes", "Adds, edits, deletes or restores up to 20 records at once. In Confirm in agent, nothing is saved until you approve it."],
-  ["upload_receipts", "Shows an upload box in the chat, or a one-hour link, for receipt PDFs and photos (up to 15 MB each), which write_changes then attaches to transactions or tax claims."],
+  ["upload_receipts", "Takes receipt PDFs and photos (up to 15 MB each) from the assistant, or from you through an upload box in the chat or a one-hour link, for write_changes to attach to transactions or tax claims. With Full allow, receipts for a transaction you name attach as they arrive."],
   ["upload_images", "The same upload for your own picture, as a logo, an icon, or the cover of a trip or goal."],
+  ["upload_chat_files", "In ChatGPT, saves files you attached to the chat, with no upload box needed."],
   ["confirm_changes", "Passes on your approval or decline of a pending change, in assistants that can't show a confirmation form."],
 ];
 const EXAMPLES = [

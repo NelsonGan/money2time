@@ -7,7 +7,15 @@ import { digest } from '../src/mcp/access.ts';
 import { apply as applyChanges } from '../src/mcp/data.ts';
 import { followedAsset, position, readHoldings } from '../src/mcp/investments.ts';
 import { CODE_LIFETIME } from '../src/mcp/oauth.ts';
-import { fixture, origin } from './mcpFixture.ts';
+import {
+  authorization,
+  connected,
+  fixture,
+  origin,
+  redirect_uri,
+  resource,
+  verifier,
+} from './mcpFixture.ts';
 import { generate, withPhone } from './mcpSchema.mjs';
 import { generate as generateProduct, generateIcons } from './mcpProduct.mjs';
 
@@ -36,70 +44,6 @@ test(
     );
   },
 );
-
-type Fixture = ReturnType<typeof fixture>;
-const redirect_uri = 'https://assistant.example/callback';
-const resource = origin + '/mcp';
-const verifier = 'v'.repeat(64);
-async function authorization(f: Fixture) {
-  const { client_id } = await (
-    await f.post('/oauth/register', { redirect_uris: [redirect_uri] })
-  ).json();
-  const params = new URLSearchParams({
-    client_id,
-    redirect_uri,
-    resource,
-    response_type: 'code',
-    state: 'test-state',
-    code_challenge: await digest(verifier),
-    code_challenge_method: 'S256',
-  });
-  const authorize = () => f.send('/oauth/authorize?' + params);
-  const response = await authorize();
-  assert.equal(response.status, 302);
-  const location = response.headers.get('location')!;
-  // The connection page is on the MCP host itself, not the groups website.
-  assert.match(location, new RegExp('^' + origin + '/connect/[a-f0-9]{64}$'));
-  const id = location.split('/').pop()!;
-  async function token(body: Record<string, string>) {
-    return f.send('/oauth/token', {
-      method: 'POST',
-      body: new URLSearchParams({ client_id, resource, ...body }),
-    });
-  }
-  async function exchange(readOnly = false) {
-    const answer = await f.post('/v1/mcp', {
-      id,
-      action: 'approve',
-      kind: 'connect',
-      account: 'lee',
-      mode: readOnly ? 'read' : 'confirm',
-    });
-    assert.equal(answer.status, 200);
-    const url = new URL((await answer.json()).redirect);
-    assert.equal(url.searchParams.get('state'), 'test-state');
-    assert.equal(url.searchParams.get('iss'), origin);
-    const code = url.searchParams.get('code')!;
-    return { code, code_verifier: verifier, redirect_uri, grant_type: 'authorization_code' };
-  }
-  return { token, exchange, id, params, authorize };
-}
-
-async function connected(f: Fixture) {
-  assert.equal((await f.link()).status, 200);
-  const a = await authorization(f);
-  const tokens = await (await a.token(await a.exchange())).json();
-  const rpc = (method: string, params = {}, token = tokens.access_token) =>
-    f.post('/mcp', { jsonrpc: '2.0', id: 1, method, params }, token);
-  const call = async (name: string, args = {}) => {
-    const res = await rpc('tools/call', { name, arguments: args });
-    assert.equal(res.status, 200);
-    const { result } = await res.json();
-    assert.ok(!result.isError, result.content[0].text);
-    return JSON.parse(result.content[0].text);
-  };
-  return { rpc, call, tokens, ...a };
-}
 
 test('discovery, exact callbacks, S256, one-use codes, rotating refresh and disconnect', async (t) => {
   const f = fixture();
@@ -2032,7 +1976,7 @@ test('uploads stay honest after the link: sweeps, locks, caps, big files and fil
   await call('confirm_changes', { id: declined.id, decision: 'decline' });
   assert.equal((await put(abandoned.uploadUrl, pdf)).status, 200);
   const link = new URL(abandoned.uploadUrl).pathname.split('/').slice(0, 3).join('/');
-  assert.doesNotMatch(await (await f.send(link)).text(), /Attached/);
+  assert.doesNotMatch(await (await f.send(link)).text(), /<span class="state">Attached/);
   // A conflict saves nothing either; an applied write keeps its file locked.
   const conflicted = await call('write_changes', {
     changes: [update({ receipt_uri: abandoned.path })],

@@ -182,6 +182,20 @@ CREATE TABLE IF NOT EXISTS ledger_media_usage (
   objects INTEGER NOT NULL DEFAULT 0
 );
 
+-- What each space stores in R2, for the caps in src/mediaUsage.ts: a user's own
+-- (`u/<user>/`) or a shared ledger's or album's (`l/<id>/`), charged to its
+-- owner. No row: not measured yet. A table of its own rather than columns on
+-- the two above, since ALTER TABLE is not safe to repeat.
+CREATE TABLE IF NOT EXISTS media_bytes (
+  prefix TEXT NOT NULL PRIMARY KEY,
+  owner_user_id TEXT NOT NULL REFERENCES "user" ("id") ON DELETE CASCADE,
+  ledger_id TEXT REFERENCES shared_ledgers ("id") ON DELETE CASCADE,
+  bytes INTEGER NOT NULL,
+  measured_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS media_bytes_owner_idx ON media_bytes (owner_user_id);
+CREATE INDEX IF NOT EXISTS media_bytes_ledger_idx ON media_bytes (ledger_id);
+
 -- A shared album's log entries already pushed to the people they concern
 -- (src/albumPush.ts): claimed before the send, so a retry or the writer's
 -- other phone naming the same entry sends nothing twice. The daily cron
@@ -250,6 +264,15 @@ CREATE TABLE IF NOT EXISTS mcp_uploads (
 CREATE INDEX IF NOT EXISTS mcp_uploads_grant ON mcp_uploads(grant_id);
 CREATE INDEX IF NOT EXISTS mcp_uploads_user_path ON mcp_uploads(user_id, path);
 CREATE INDEX IF NOT EXISTS mcp_uploads_expiry ON mcp_uploads(expires_at);
+-- The transaction a link's files are attached to as they arrive (Full allow
+-- only, src/mcp/attach.ts). A table of its own, so adding it is safe to repeat.
+CREATE TABLE IF NOT EXISTS mcp_upload_targets (
+  link TEXT NOT NULL PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES "user"(id) ON DELETE CASCADE,
+  transaction_id TEXT NOT NULL,
+  expires_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS mcp_upload_targets_expiry ON mcp_upload_targets(expires_at);
 
 -- Credentials can be requested before the user chooses which copy to keep.
 -- The app sends its install id on /account/status only once linked.

@@ -84,6 +84,15 @@ name = "NOTIFY_LIMITER"
 namespace_id = "2404"
 simple = { limit = 60, period = 60 }
 
+# Image uploads from the app per user per minute (PUT /v1/media and
+# /v1/ledgers/<id>/media). A phone sends four at a time, each a few hundred
+# milliseconds, so a first sync stays well under it. Refusing one stops that
+# phone's whole sync on an app from before 2026-12-24: do not lower it.
+[[ratelimits]]
+name = "MEDIA_LIMITER"
+namespace_id = "2407"
+simple = { limit = 1200, period = 60 }
+
 # Sign-in codes per recipient address per minute, whatever the IP.
 [[ratelimits]]
 name = "OTP_LIMITER"

@@ -3,6 +3,7 @@
 import type { Env } from '../env';
 import { json, readJson } from '../http';
 import { digest, existingCloud } from './access';
+import { isChatGpt, MAX_CHAT_FILES, saveChatFiles } from './chatFiles';
 import { appHelp } from './help';
 import { agentPreview, describe, plan, readRows, tableOf } from './data';
 import {
@@ -33,6 +34,11 @@ import {
 const text = { type: 'string' };
 const table = { ...text, enum: Object.keys(schema) };
 const fields = { type: 'object', additionalProperties: { type: ['string', 'number', 'null'] } };
+/** The write_changes arguments that attach the files, ready to send. */
+const attach = {
+  type: 'object',
+  properties: { changes: { type: 'array', items: { type: 'object' } } },
+};
 const uploaded = {
   properties: {
     status: text,
@@ -46,6 +52,7 @@ const uploaded = {
         required: ['name', 'path', 'uploadUrl'],
       },
     },
+    attach,
     instructions: text,
   },
   required: ['link', 'files'],
@@ -187,6 +194,23 @@ const outputs = {
   },
   upload_receipts: uploaded,
   upload_images: uploaded,
+  upload_chat_files: {
+    properties: {
+      status: text,
+      files: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: { name: text, path: text },
+          required: ['name', 'path'],
+        },
+      },
+      failed: { type: 'array', items: { type: 'object' } },
+      attach,
+      instructions: text,
+    },
+    required: ['status', 'files'],
+  },
   find_icons: {
     properties: {
       icons: {
@@ -234,6 +258,8 @@ function tool(
       ...(uploadTools.has(name)
         ? { ui: { resourceUri: UPLOAD_BOX_URI }, 'ui/resourceUri': UPLOAD_BOX_URI }
         : {}),
+      // ChatGPT fills these arguments with files from the chat.
+      ...(name === 'upload_chat_files' ? { 'openai/fileParams': ['files'] } : {}),
     },
     description,
     inputSchema: { type: 'object', properties, required, additionalProperties: false },
@@ -247,6 +273,17 @@ function tool(
     },
   };
 }
+const use = {
+  type: 'string',
+  enum: Object.keys(UPLOAD_FOLDERS),
+  description:
+    'What the pictures are for: account_logo accounts.logo_id, investment_logo investment_holdings.logo_id, subscription_logo recurring_rules.logo_id, category_icon the icon of a category, trip, goal or budget, item_icon items.icon_id, trip_cover albums.cover_photo_uri, goal_cover accounts.goal_cover_uri.',
+};
+const transactionId = {
+  ...text,
+  description:
+    'The existing transaction these receipts are for, from find_transactions. Leave out for a tax claim, several transactions or one not created yet.',
+};
 const ledger = { ...text, description: 'Ledger id. Defaults to the main ledger.' };
 const day = { ...text, pattern: '^\\d{4}-\\d{2}-\\d{2}$' };
 const names = { anyOf: [text, { type: 'array', items: text, minItems: 1, maxItems: 50 }] };
@@ -491,7 +528,7 @@ const tools = [
   ),
   tool(
     'upload_receipts',
-    'Attach receipt files (PDF invoices or photos: pdf, jpg, png, webp, heic, up to 15 MB each) to transactions or tax claims. Tool calls cannot carry files, files attached to the chat included, so this reserves a receipts/… path per file name and returns an upload link valid for an hour. Upload each file to its uploadUrl with an HTTP PUT if you can run commands. Otherwise the user picks the files in the upload box chat apps show with the result, or opens the link in a browser where no box appears. Then set receipt_uri (the first path) and extra_receipt_uris (a JSON array of the rest) with write_changes. Saves nothing to any record on its own.',
+    'Attach receipt files (PDF invoices or photos: pdf, jpg, png, webp, heic, up to 15 MB each) to transactions or tax claims. Reserves a receipts/… path per file name and returns an upload link valid for an hour. If you can run commands, always try to upload each file to its uploadUrl with curl first, files attached to this chat included. If that is blocked or you cannot, the user picks the files in the upload box chat apps show with the result, or opens the link in a browser where no box appears. Then set receipt_uri (the first path) and extra_receipt_uris (a JSON array of the rest) with write_changes. For one existing transaction, give its transaction_id: with Full allow the files attach themselves as they arrive, otherwise the result holds the change to send. Receipts it already has are kept.',
     {
       files: {
         type: 'array',
@@ -500,6 +537,7 @@ const tools = [
         maxItems: 20,
         description: 'File names with their extension, e.g. ["invoice-51378.pdf"].',
       },
+      transaction_id: transactionId,
     },
     ['files'],
     false,
@@ -507,7 +545,7 @@ const tools = [
   ),
   tool(
     'upload_images',
-    "Add the user's own picture as a logo, icon or cover (jpg, png or webp, up to 15 MB each). First look with find_icons: the app has most banks, brokers, subscriptions, stocks, coins and everyday icons. Works as upload_receipts does: it reserves a path per file name and returns an upload link valid for an hour. Upload each file to its uploadUrl with an HTTP PUT if you can run commands, otherwise the user picks it in the upload box or opens the link. A square picture fits a logo or icon best. Then set the path with write_changes in the field it is for. Saves nothing to any record on its own.",
+    "Add the user's own picture as a logo, icon or cover (jpg, png or webp, up to 15 MB each). First look with find_icons: the app has most banks, brokers, subscriptions, stocks, coins and everyday icons. Works as upload_receipts does: it reserves a path per file name and returns an upload link valid for an hour. If you can run commands, always try to upload each file to its uploadUrl with curl first, files attached to this chat included. If that is blocked or you cannot, the user picks it in the upload box or opens the link. A square picture fits a logo or icon best. Then set the path with write_changes in the field it is for. Saves nothing to any record on its own.",
     {
       files: {
         type: 'array',
@@ -516,14 +554,32 @@ const tools = [
         maxItems: 20,
         description: 'File names with their extension, e.g. ["my-bank.png"].',
       },
-      use: {
-        type: 'string',
-        enum: Object.keys(UPLOAD_FOLDERS),
-        description:
-          'What the pictures are for: account_logo accounts.logo_id, investment_logo investment_holdings.logo_id, subscription_logo recurring_rules.logo_id, category_icon the icon of a category, trip, goal or budget, item_icon items.icon_id, trip_cover albums.cover_photo_uri, goal_cover accounts.goal_cover_uri.',
-      },
+      use,
     },
     ['files', 'use'],
+    false,
+    false,
+  ),
+  tool(
+    'upload_chat_files',
+    'Save files the user attached to this chat to Money2Time, up to 15 MB each: receipts (pdf, jpg, png, webp or heic), or with use their own picture for a logo, icon or cover (jpg, png or webp). Use this first for any file in the chat. Then set the returned paths with write_changes. For receipts of one existing transaction, give its transaction_id: with Full allow they are attached at once, otherwise the result holds the change to send. If a file cannot be passed on, use upload_receipts or upload_images.',
+    {
+      files: {
+        type: 'array',
+        minItems: 1,
+        maxItems: MAX_CHAT_FILES,
+        description: 'The files attached to this chat.',
+        items: {
+          type: 'object',
+          properties: { download_url: text, file_id: text, mime_type: text, file_name: text },
+          required: ['download_url', 'file_id'],
+          additionalProperties: false,
+        },
+      },
+      use,
+      transaction_id: transactionId,
+    },
+    ['files'],
     false,
     false,
   ),
@@ -547,7 +603,7 @@ export async function mcp(request: Request, env: Env) {
   const grant =
     bearer &&
     (await env.AUTH_DB.prepare(
-      'SELECT g.id,g.user_id,g.mode,g.access,u.name FROM mcp_grants g JOIN user u ON u.id=g.user_id WHERE g.access=? AND g.access_until>? AND g.expires_at>?',
+      'SELECT g.id,g.user_id,g.mode,g.access,g.redirect,u.name FROM mcp_grants g JOIN user u ON u.id=g.user_id WHERE g.access=? AND g.access_until>? AND g.expires_at>?',
     )
       .bind(await digest(bearer[1]), Date.now(), Date.now())
       .first<Grant>());
@@ -578,9 +634,11 @@ export async function mcp(request: Request, env: Env) {
     return result({ contents: [uploadBoxContents(env)], ...rpc.cache });
   }
   const channel = grant.mode === 'full' ? 'full' : rpc.formMode ? 'form' : 'chat';
+  // Only ChatGPT can fill a file argument; another client would guess at it.
+  const offered = isChatGpt(grant) ? tools : tools.filter((t) => t.name !== 'upload_chat_files');
   if (rpc.method === 'tools/list')
     return result({
-      tools: tools
+      tools: offered
         .filter(
           (t) =>
             t.annotations.readOnlyHint ||
@@ -594,7 +652,7 @@ export async function mcp(request: Request, env: Env) {
       ...rpc.cache,
     });
   const { name, arguments: args = {} } = params;
-  const spec = tools.find((t) => t.name === name);
+  const spec = offered.find((t) => t.name === name);
   if (
     !spec ||
     !object(args) ||
@@ -689,11 +747,14 @@ export async function mcp(request: Request, env: Env) {
         value = await findIcons(cloud, args);
         break;
       case 'upload_receipts':
-        value = await reserveUploads(env, grant, args.files);
+        value = await reserveUploads(env, cloud, grant, args.files, undefined, args.transaction_id);
         break;
       case 'upload_images':
         check(args.use !== undefined, 'Say what the pictures are for in use');
-        value = await reserveUploads(env, grant, args.files, args.use);
+        value = await reserveUploads(env, cloud, grant, args.files, args.use);
+        break;
+      case 'upload_chat_files':
+        value = await saveChatFiles(env, cloud, grant, args.files, args.use, args.transaction_id);
         break;
       case 'confirm_changes':
         check(

@@ -1089,7 +1089,6 @@ describe('images', () => {
   it.each([
     ['the session was refused', 'unauthorized', 401],
     ['Pro was refused', 'not_pro', 403],
-    ['the image was refused', 'server', 413],
     ['the request was malformed', 'server', 400],
   ] as const)('do not try again when %s', async (_case, code, status) => {
     const { CloudSyncApiError } = jest.requireActual<
@@ -1100,6 +1099,111 @@ describe('images', () => {
     addTransaction('t0', 1, { receipt_uri: 'receipts/r0.jpg' });
     await expect(engine.syncNow()).rejects.toThrow(code);
     expect(apiUploadMedia).toHaveBeenCalledTimes(1);
+  });
+
+  it('given up on are asked for once per launch, and fetched when they arrived after all', async () => {
+    (apiDownloadMedia as jest.Mock).mockResolvedValue(undefined);
+    (apiExistingMedia as jest.Mock).mockClear();
+    app.exec(`INSERT INTO sync_media_missing (path, channel, attempts) VALUES
+      ('receipts/late.jpg', 'personal', 10), ('receipts/gone.jpg', 'personal', 10)`);
+    (apiExistingMedia as jest.Mock).mockResolvedValueOnce(new Set(['receipts/late.jpg']));
+    await engine.syncNow();
+    expect((apiDownloadMedia as jest.Mock).mock.calls.map((call) => call[2])).toEqual([
+      'receipts/late.jpg',
+    ]);
+    expect(app.prepare('SELECT path FROM sync_media_missing').all()).toEqual([
+      { path: 'receipts/gone.jpg' },
+    ]);
+    const clock = jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 11 * 60_000);
+    await engine.syncNow();
+    clock.mockRestore();
+    expect(apiExistingMedia).toHaveBeenCalledTimes(1);
+  });
+
+  it('given up on stay that way when asking fails, and the sync goes on', async () => {
+    app.exec(
+      "INSERT INTO sync_media_missing (path, channel, attempts) VALUES ('receipts/gone.jpg', 'personal', 10)",
+    );
+    (apiExistingMedia as jest.Mock).mockRejectedValueOnce(new Error('offline'));
+    addTransaction('lunch', 12);
+    await expect(engine.syncNow()).resolves.toMatchObject({ pushed: true });
+  });
+
+  describe('the cloud refuses', () => {
+    const { CloudSyncApiError } = jest.requireActual<
+      typeof import('~/features/cloudSync/services/cloudSyncApi')
+    >('~/features/cloudSync/services/cloudSyncApi');
+    const queued = () =>
+      app
+        .prepare('SELECT path FROM sync_media_pending ORDER BY path')
+        .all()
+        .map((row) => row.path);
+    const sent = () => (apiUploadMedia as jest.Mock).mock.calls.map((call) => call[2]);
+    const refuse = (status: number, only?: string) =>
+      (apiUploadMedia as jest.Mock).mockImplementation(async (_token, _media, path: string) => {
+        if (!only || path === only) {
+          throw new CloudSyncApiError(status === 429 ? 'rate_limited' : 'server', status);
+        }
+      });
+    let clock: jest.SpyInstance<number, []>;
+    beforeEach(() => {
+      clock = jest.spyOn(Date, 'now');
+      for (let i = 0; i < 6; i++) {
+        files.add(`user-assets/receipts/r${i}.jpg`);
+        addTransaction(`t${i}`, i, { receipt_uri: `receipts/r${i}.jpg` });
+      }
+    });
+    afterEach(() => clock.mockRestore());
+    const later = (ms: number) => {
+      const at = Date.now() + ms;
+      clock.mockImplementation(() => at);
+    };
+
+    it.each([411, 413, 415])(
+      'one with %i: everything else still syncs, and it waits hours for another try',
+      async (status) => {
+        refuse(status, 'receipts/r2.jpg');
+        await expect(engine.syncNow()).resolves.toMatchObject({ pushed: true });
+        expect(pushedRow('t2')?.receipt_uri).toBe('receipts/r2.jpg');
+        expect(sent()).toHaveLength(6);
+        expect(queued()).toEqual(['receipts/r2.jpg']);
+
+        // Not sent again with every sync: that is up to 15 MB of the user's data.
+        (apiUploadMedia as jest.Mock).mockClear();
+        addTransaction('later', 9);
+        await expect(engine.syncNow()).resolves.toMatchObject({ pushed: true });
+        expect(sent()).toEqual([]);
+
+        (apiUploadMedia as jest.Mock).mockReset().mockResolvedValue(undefined);
+        later(7 * 60 * 60_000);
+        await engine.syncNow();
+        expect(sent()).toEqual(['receipts/r2.jpg']);
+        expect(queued()).toEqual([]);
+      },
+    );
+
+    it.each([
+      [429, 61_000],
+      [507, 61 * 60_000],
+    ])(
+      'all of them with %i: the rows still sync, and the images go up later',
+      async (status, wait) => {
+        refuse(status);
+        await expect(engine.syncNow()).resolves.toMatchObject({ pushed: true });
+        expect(pushedRow('t5')).not.toBeNull();
+        // Only the four already on their way were tried, each once.
+        expect(sent()).toHaveLength(4);
+        expect(queued()).toHaveLength(6);
+
+        (apiUploadMedia as jest.Mock).mockReset().mockResolvedValue(undefined);
+        await engine.syncNow();
+        expect(sent()).toEqual([]);
+        later(wait);
+        await engine.syncNow();
+        expect(sent()).toHaveLength(6);
+        expect(queued()).toEqual([]);
+      },
+    );
   });
 
   // Ledger icons were not synced before: phones that already have the rows

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import type { Env } from '../src/env.ts';
 import worker from '../src/index.ts';
+import { digest } from '../src/mcp/access.ts';
 import { CLOUD_SCHEMA_SQL } from '../src/turso.ts';
 
 export const origin = 'https://mcp.money2time.com';
@@ -49,7 +50,14 @@ export function fixture() {
   const env = {
     MEDIA: {
       async head(key: string) {
-        return media.has(key) ? { key } : null;
+        const held = media.get(key);
+        return held ? { key, size: held.bytes.byteLength } : null;
+      },
+      async list({ prefix }: { prefix: string }) {
+        const objects = [...media]
+          .filter(([key]) => key.startsWith(prefix))
+          .map(([key, { bytes }]) => ({ key, size: bytes.byteLength }));
+        return { objects, truncated: false };
       },
       async get(key: string) {
         const held = media.get(key);
@@ -182,4 +190,75 @@ export function fixture() {
       cloud.close();
     },
   };
+}
+
+export type Fixture = ReturnType<typeof fixture>;
+export const redirect_uri = 'https://assistant.example/callback';
+export const resource = origin + '/mcp';
+export const verifier = 'v'.repeat(64);
+/** An assistant registered with `callback`, waiting for the user to allow it. */
+export async function authorization(f: Fixture, callback = redirect_uri) {
+  const { client_id } = await (
+    await f.post('/oauth/register', { redirect_uris: [callback] })
+  ).json();
+  const params = new URLSearchParams({
+    client_id,
+    redirect_uri: callback,
+    resource,
+    response_type: 'code',
+    state: 'test-state',
+    code_challenge: await digest(verifier),
+    code_challenge_method: 'S256',
+  });
+  const authorize = () => f.send('/oauth/authorize?' + params);
+  const response = await authorize();
+  assert.equal(response.status, 302);
+  const location = response.headers.get('location')!;
+  // The connection page is on the MCP host itself, not the groups website.
+  assert.match(location, new RegExp('^' + origin + '/connect/[a-f0-9]{64}$'));
+  const id = location.split('/').pop()!;
+  async function token(body: Record<string, string>) {
+    return f.send('/oauth/token', {
+      method: 'POST',
+      body: new URLSearchParams({ client_id, resource, ...body }),
+    });
+  }
+  async function exchange(readOnly = false) {
+    const answer = await f.post('/v1/mcp', {
+      id,
+      action: 'approve',
+      kind: 'connect',
+      account: 'lee',
+      mode: readOnly ? 'read' : 'confirm',
+    });
+    assert.equal(answer.status, 200);
+    const url = new URL((await answer.json()).redirect);
+    assert.equal(url.searchParams.get('state'), 'test-state');
+    assert.equal(url.searchParams.get('iss'), origin);
+    const code = url.searchParams.get('code')!;
+    return {
+      code,
+      code_verifier: verifier,
+      redirect_uri: callback,
+      grant_type: 'authorization_code',
+    };
+  }
+  return { token, exchange, id, params, authorize };
+}
+
+/** An assistant connected in Confirm mode, with its tools ready to call. */
+export async function connected(f: Fixture, callback = redirect_uri) {
+  assert.equal((await f.link()).status, 200);
+  const a = await authorization(f, callback);
+  const tokens = await (await a.token(await a.exchange())).json();
+  const rpc = (method: string, params = {}, token = tokens.access_token) =>
+    f.post('/mcp', { jsonrpc: '2.0', id: 1, method, params }, token);
+  const call = async (name: string, args = {}) => {
+    const res = await rpc('tools/call', { name, arguments: args });
+    assert.equal(res.status, 200);
+    const { result } = await res.json();
+    assert.ok(!result.isError, result.content[0].text);
+    return JSON.parse(result.content[0].text);
+  };
+  return { rpc, call, tokens, ...a };
 }

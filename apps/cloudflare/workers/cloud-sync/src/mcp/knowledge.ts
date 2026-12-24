@@ -3350,6 +3350,7 @@ export const topics: Topic[] = [
     facts: [
       'Cloud Sync copies the same data a backup holds: accounts, categories, transactions, splits, recurring rules, hourly value history, budgets, items, albums, ledgers, tax relief profiles and claims, and your settings.',
       'Images you add sync too, such as receipt photos, covers, logos and payment QR codes.',
+      'An account can hold 5 GB of images and PDF receipts, up to 15 MB each. A ledger or trip you share counts towards yours, up to 1 GB each and 4 GB together. When it is full, everything but new images keeps syncing.',
       'Some settings stay on each phone: App Lock, the app icon, notification and automation setup, the backup destination, location tagging, and which ledger is open.',
       'Bank notifications captured for logging, and the merchant categories the app learned from them, stay on the phone that received them.',
       'Exchange rates you typed yourself sync. Rates downloaded automatically are refreshed by each phone on its own.',
@@ -3847,7 +3848,7 @@ export const topics: Topic[] = [
       'mcp privacy',
     ],
     facts: [
-      'It can read balances, investments, net worth history, spending and income totals, budgets, recurring payments and split balances, search transactions, and with write access add, edit, delete or restore up to 20 records at once. It can also attach receipt PDFs or photos (up to 15 MB each), and set logos and icons.',
+      'It can read balances, investments, net worth history, spending and income totals, budgets, recurring payments and split balances, search transactions, and with write access add, edit, delete or restore up to 20 records at once. It can also attach receipt PDFs or photos (up to 15 MB each), and set logos and icons. If it cannot upload a file by itself, allow mcp.money2time.com in the network settings of the assistant, or use the upload box it shows.',
       "It cannot move money, pay bills or trade. It cannot read your sign-in details, look at your images, read device preferences, or other people's shared ledgers and albums.",
       'What the assistant reads goes to the company that runs it, under its own privacy terms.',
       'If answers miss recent entries, open Money2Time on your phone so it syncs, then ask again.',

@@ -504,7 +504,7 @@ async function destroy(env: Env, ledger: SharedLedgerRow): Promise<void> {
   const audience = await ledgerAudience(env, ledger);
   await Promise.all([
     deleteDatabase(env, ledger.db_name),
-    deleteAllMedia(env, ledgerSpace(ledger.id)),
+    deleteAllMedia(env, ledgerSpace(ledger.id, ledger.owner_user_id)),
   ]);
   await env.AUTH_DB.prepare('DELETE FROM shared_ledgers WHERE id = ?1').bind(ledger.id).run();
   await notifyUsers(env, audience, ledger.id, null, 'access');
@@ -1111,7 +1111,8 @@ export async function announceAlbumEvents(
 ): Promise<string[]> {
   const notifications = env.NOTIFICATIONS;
   if (!ids.length || !notifications) return [];
-  const share = ledger ?? (channel ? ((await access(env, channel, actorId))?.ledger ?? null) : null);
+  const share =
+    ledger ?? (channel ? ((await access(env, channel, actorId))?.ledger ?? null) : null);
   if (!share || kindOf(share) !== 'album') return [];
   return announceAlbumNews(
     { id: share.id, ledgerId: share.ledger_id, name: share.name },
