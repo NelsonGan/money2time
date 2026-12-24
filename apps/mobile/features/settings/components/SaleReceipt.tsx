@@ -18,9 +18,10 @@ import { Text } from '~/components/ui';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import { darkenColor } from '~/utils/color';
+import { fitFontSize } from '~/utils/fitFontSize';
 import { FONT } from '~/utils/fonts';
 
-import { fitFontSize, type LifetimeSaleOffer } from '../lib/lifetimeSale';
+import type { LifetimeSaleOffer } from '../lib/lifetimeSale';
 
 // Paper is paper in both themes, so its colours are fixed rather than tokens.
 const PAPER = '#FFFDF8';

@@ -1,6 +1,11 @@
 import { I18n } from '~/lib/i18n';
 import type { MonthlyWageSettings, WageConfig, WageType } from '~/types';
-import { computeHourlyRates, normalizeMoneyAmount, normalizeMonthKey } from '~/utils/formatters';
+import {
+  computeHourlyRates,
+  formatCurrency,
+  normalizeMoneyAmount,
+  normalizeMonthKey,
+} from '~/utils/formatters';
 
 /** The "/hr", "/mo" or "/yr" after a pay amount. */
 export const WAGE_SUFFIX_KEY: Record<WageType, string> = {
@@ -68,6 +73,11 @@ export function latestWageEntry(history: MonthlyWageSettings[]): MonthlyWageSett
     (latest, item) => (!latest || item.month > latest.month ? item : latest),
     undefined,
   );
+}
+
+/** "RM4,800" or "RM4,812.50": the cents only when there are any. */
+export function formatPay(amount: number, currencySymbol: string): string {
+  return formatCurrency(amount, currencySymbol).replace(/\.00$/, '');
 }
 
 /** "37.5h", to two decimals at most. */

@@ -1,4 +1,5 @@
 import {
+  formatPay,
   hasHourlyRate,
   incomeByPeriod,
   latestWageEntry,
@@ -50,6 +51,12 @@ describe('wageMonths', () => {
       workdaysPerWeek: 5,
       commuteMinutesPerWorkday: 45,
     });
+  });
+
+  it('writes pay without empty cents', () => {
+    expect(formatPay(4800, 'RM')).toBe('RM4,800');
+    expect(formatPay(4812.5, 'RM')).toBe('RM4,812.50');
+    expect(formatPay(28500000, 'Rp')).toBe('Rp28,500,000');
   });
 
   it('needs pay and hours for an hourly value', () => {
