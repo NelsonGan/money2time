@@ -1101,6 +1101,34 @@ describe('images', () => {
     expect(apiUploadMedia).toHaveBeenCalledTimes(1);
   });
 
+  it('given up on are asked for once per launch, and fetched when they arrived after all', async () => {
+    (apiDownloadMedia as jest.Mock).mockResolvedValue(undefined);
+    (apiExistingMedia as jest.Mock).mockClear();
+    app.exec(`INSERT INTO sync_media_missing (path, channel, attempts) VALUES
+      ('receipts/late.jpg', 'personal', 10), ('receipts/gone.jpg', 'personal', 10)`);
+    (apiExistingMedia as jest.Mock).mockResolvedValueOnce(new Set(['receipts/late.jpg']));
+    await engine.syncNow();
+    expect((apiDownloadMedia as jest.Mock).mock.calls.map((call) => call[2])).toEqual([
+      'receipts/late.jpg',
+    ]);
+    expect(app.prepare('SELECT path FROM sync_media_missing').all()).toEqual([
+      { path: 'receipts/gone.jpg' },
+    ]);
+    const clock = jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 11 * 60_000);
+    await engine.syncNow();
+    clock.mockRestore();
+    expect(apiExistingMedia).toHaveBeenCalledTimes(1);
+  });
+
+  it('given up on stay that way when asking fails, and the sync goes on', async () => {
+    app.exec(
+      "INSERT INTO sync_media_missing (path, channel, attempts) VALUES ('receipts/gone.jpg', 'personal', 10)",
+    );
+    (apiExistingMedia as jest.Mock).mockRejectedValueOnce(new Error('offline'));
+    addTransaction('lunch', 12);
+    await expect(engine.syncNow()).resolves.toMatchObject({ pushed: true });
+  });
+
   describe('the cloud refuses', () => {
     const { CloudSyncApiError } = jest.requireActual<
       typeof import('~/features/cloudSync/services/cloudSyncApi')

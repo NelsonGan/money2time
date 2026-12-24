@@ -22,7 +22,8 @@ export const MAX_CHAT_FILES = 10;
 /** OpenAI documents no host; these are where its download links point. */
 const FILE_HOST = /^(?:[a-z0-9-]+\.)+oaiusercontent\.com$/;
 const MAX_REDIRECTS = 3;
-const TIMEOUT_MS = 20_000;
+/** For all the files of a call together: ChatGPT does not wait for minutes. */
+const TIMEOUT_MS = 40_000;
 
 export const isChatGpt = (grant: Pick<Grant, 'redirect'>) =>
   URL.canParse(grant.redirect) && new URL(grant.redirect).origin === 'https://chatgpt.com';
@@ -43,8 +44,7 @@ function fileUrl(value: string, base?: URL): URL {
 }
 
 /** The file's bytes, or an InputError saying why not. */
-async function download(link: string): Promise<ArrayBuffer> {
-  const signal = AbortSignal.timeout(TIMEOUT_MS);
+async function download(link: string, signal: AbortSignal): Promise<ArrayBuffer> {
   let url = fileUrl(link);
   for (let hop = 0; ; hop++) {
     const res = await fetch(url, { redirect: 'manual', signal });
@@ -105,6 +105,7 @@ export async function saveChatFiles(
   const link = 'chat:' + random();
   const saved: { name: string; path: string }[] = [];
   const failed: { name: string; error: string }[] = [];
+  const signal = AbortSignal.timeout(TIMEOUT_MS);
   // One at a time: a Worker has not the memory for ten files of 15 MB at once.
   for (const [order, file] of files.entries()) {
     const given = object(file) && typeof file.file_name === 'string' ? file.file_name : '';
@@ -118,7 +119,7 @@ export async function saveChatFiles(
         object(file) && typeof file.download_url === 'string',
         'ChatGPT did not pass the file itself',
       );
-      const bytes = await download(file.download_url).catch((error: unknown) => {
+      const bytes = await download(file.download_url, signal).catch((error: unknown) => {
         if (error instanceof InputError) throw error;
         throw new InputError('ChatGPT did not send it in time');
       });

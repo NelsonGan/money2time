@@ -70,7 +70,7 @@ button{font:inherit;cursor:pointer}
 // Plain ES2017, no build step. Every host message arrives through
 // window.parent (a web host's sandbox proxy, or the host itself).
 const SCRIPT = String.raw`(function(){
-var host=window.parent,nextId=1,waiting={},slots=[],link='',expired=false,sent=false,timer,polls=0;
+var host=window.parent,nextId=1,waiting={},slots=[],link='',expired=false,sent=false,timer,polls=0,first=true;
 var MAX=15*1024*1024;
 var $=function(id){return document.getElementById(id)};
 var box=$('box'),list=$('list'),sub=$('sub'),done=$('done'),open=$('open'),note=$('note');
@@ -116,7 +116,7 @@ function onResult(r){
   expired=!!v.expiresAt&&Date.parse(v.expiresAt)<=Date.now();
   render();
   if(expired)return expire();
-  polls=0;check();
+  polls=0;first=true;check();
 }
 // The assistant may send the files itself, and a chat reopened later shows the
 // box again: ask the link what arrived, every 3 seconds for the first two
@@ -130,9 +130,15 @@ function check(){
     return res.json().then(function(b){
       var changed=false;
       (b.files||[]).forEach(function(f){slots.forEach(function(s){
-        if(s.path!==f.path||s.state===f.state||f.state==='waiting'||s.state==='uploading')return;
+        // Only ever forward: this answer can be older than an upload made here.
+        if(s.path!==f.path||s.state===f.state||f.state==='waiting'||s.state==='uploading'||s.state==='attached')return;
+        // The link still holds the file a failed replacement was for.
+        if(s.state==='error'&&s.held&&f.state==='uploaded')return;
         s.state=f.state;changed=true;
+        // In already when the box opened: a reopened chat, where the user may not have pressed Done.
+        if(first)s.here=true;
       })});
+      first=false;
       if(changed)render();
     });
   }).catch(function(){}).then(again);
@@ -155,7 +161,7 @@ function message(status,slot){
 }
 function upload(slot,file){
   if(file.size>MAX){slot.state='error';slot.error='Too large (15 MB max)';return render()}
-  slot.state='uploading';slot.file=file.name;render();
+  slot.held=slot.held||slot.state==='uploaded';slot.state='uploading';slot.file=file.name;render();
   fetch(slot.url,{method:'PUT',body:file}).then(function(res){
     if(!res.ok)throw res.status;
     // Attached at once when the assistant named the transaction and may save.

@@ -297,6 +297,8 @@ const samples: Record<string, Uint8Array> = {
   png: new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
   webp: text('RIFF\x10\0\0\0WEBPVP8 '),
   heic: text('\0\0\0\x18ftypheic\0\0\0\0'),
+  heif: text('\0\0\0\x18ftypmiaf\0\0\0\0'),
+  jxl: new Uint8Array([0xff, 0x0a, 0x10, 0x20]),
   avif: text('\0\0\0\x18ftypavif\0\0\0\0'),
   gif: text('GIF89a\x01\0\x01\0'),
   bmp: text('BM\x36\0\0\0\0\0\0\0'),
@@ -481,6 +483,32 @@ test('the first uploads of an account, at once, are all charged', async (t) => {
   );
   assert.deepEqual(new Set(answers), new Set([200]));
   assert.equal(charged(), 1100);
+});
+
+test('a first upload that finds the account just measured by another is not refused', async (t) => {
+  const { env, charged } = fixture(t, {});
+  const { prepare } = env.AUTH_DB;
+  // The second upload looks for a row before the first has made it, and asks
+  // what to measure only after.
+  let release = () => {};
+  const measured = new Promise<void>((done) => (release = done));
+  let asked = 0;
+  env.AUTH_DB.prepare = ((sql: string) => {
+    const statement = prepare(sql) as any;
+    if (sql.includes('FROM (SELECT 1) LEFT JOIN media_bytes') && ++asked === 2) {
+      const { all } = statement;
+      statement.all = async function () {
+        await measured;
+        return all.call(this);
+      };
+    }
+    return statement;
+  }) as typeof prepare;
+  const first = put(env, space, 'receipts/a.jpg', 100).then((status) => (release(), status));
+  const second = put(env, space, 'receipts/b.jpg', 100);
+  assert.deepEqual(await Promise.all([first, second]), [200, 200]);
+  assert.equal(asked, 2);
+  assert.equal(charged(), 200);
 });
 
 test('nobody is refused on a total that drifted: it is measured first, though not on every try', async (t) => {

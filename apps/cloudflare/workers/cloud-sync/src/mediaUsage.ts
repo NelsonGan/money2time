@@ -98,11 +98,11 @@ export async function reserve(
   const replaced = await withR2Retry(() => env.MEDIA.head(key));
   const files = replaced ? 0 : 1;
   const growth = size - (replaced?.size ?? 0);
-  if (
-    !(await take(env, space, files, growth)) &&
-    !((await recount(env, space)) && (await take(env, space, files, growth)))
-  ) {
-    return null;
+  if (!(await take(env, space, files, growth))) {
+    await recount(env, space);
+    // Tried again whatever was measured here: an upload beside this one may
+    // have just done it.
+    if (!(await take(env, space, files, growth))) return null;
   }
   return {
     settle: () => giveBack(env, space, 0, Math.max(0, -growth)),
@@ -188,10 +188,9 @@ interface Known {
 }
 
 /**
- * Measures the owner's spaces that were never measured, or not lately, and says
- * whether there were any (else the totals already are what R2 holds).
+ * Measures the owner's spaces that were never measured, or not lately.
  */
-async function recount(env: Env, space: MediaSpace): Promise<boolean> {
+async function recount(env: Env, space: MediaSpace): Promise<void> {
   const { results } = await env.AUTH_DB.prepare(
     `SELECT ?1 AS owner, NULL AS ledger, b.bytes, b.measured_at
      FROM (SELECT 1) LEFT JOIN media_bytes b ON b.prefix = 'u/' || ?1 || '/'
@@ -205,7 +204,6 @@ async function recount(env: Env, space: MediaSpace): Promise<boolean> {
   const before = Date.now() - RECOUNT_AFTER_MS;
   const due = results.filter((known) => (known.measured_at ?? 0) < before);
   await inBatches(due, (known) => measure(env, known));
-  return due.length > 0;
 }
 
 /**

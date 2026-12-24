@@ -11,6 +11,8 @@ const isBox = (bytes: Uint8Array, brands: Set<string>) =>
 
 // HEIF brands a photo (not a video or an AVIF) is written with.
 const HEIC = new Set(['heic', 'heix', 'heim', 'heis', 'hevc', 'hevx', 'mif1', 'msf1']);
+/** And the others, which an assistant's `.heic` may not be but the app may hold. */
+const HEIF = new Set(['heif', 'hevm', 'hevs', 'avci', 'avcs', 'miaf', 'mif2', 'mif3', 'jpeg']);
 const AVIF = new Set(['avif', 'avis']);
 
 const matchers = {
@@ -18,6 +20,8 @@ const matchers = {
   png: (b) => b[0] === 0x89 && ascii(b, 1, 4) === 'PNG',
   webp: (b) => ascii(b, 0, 4) === 'RIFF' && ascii(b, 8, 12) === 'WEBP',
   heic: (b) => isBox(b, HEIC),
+  heif: (b) => isBox(b, HEIF),
+  jxl: (b) => (b[0] === 0xff && b[1] === 0x0a) || ascii(b, 0, 12) === '\0\0\0\x0cJXL \r\n\x87\n',
   gif: (b) => /^GIF8[79]a/.test(ascii(b, 0, 6)),
   avif: (b) => isBox(b, AVIF),
   // Two letters alone say little: the four bytes after its size are always zero.

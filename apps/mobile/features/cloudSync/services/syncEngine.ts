@@ -2228,6 +2228,42 @@ export class SyncEngine {
     }
   }
 
+  private askedForGivenUp = false;
+
+  /**
+   * Once per launch, asks in one request whether any image this phone gave up
+   * on has arrived since: one the cloud refused at first (its storage was
+   * full) goes up long after its row. Those are downloaded like new ones.
+   */
+  private async askForGivenUpImages(): Promise<void> {
+    if (this.askedForGivenUp) return;
+    this.askedForGivenUp = true;
+    const db = getSQLite();
+    const paths = db
+      .getAllSync<{
+        path: string;
+      }>('SELECT path FROM sync_media_missing WHERE channel = ? AND attempts >= ?', [
+        this.channel,
+        MAX_DOWNLOAD_ATTEMPTS,
+      ])
+      .map((row) => row.path)
+      .filter(isUserAssetRelativePath);
+    try {
+      for (let i = 0; i < paths.length; i += MEDIA_BATCH) {
+        const token = await this.config.getSessionToken();
+        const slice = paths.slice(i, i + MEDIA_BATCH);
+        for (const path of await existingMedia(token, this.config.mediaPath, slice)) {
+          db.runSync('UPDATE sync_media_missing SET attempts = 0 WHERE path = ? AND channel = ?', [
+            path,
+            this.channel,
+          ]);
+        }
+      }
+    } catch {
+      // Asked again at the next launch: a missing image must not stop the data.
+    }
+  }
+
   /**
    * Downloads `paths` that are not on disk, plus (at most every 10 minutes)
    * any earlier download that failed. Never throws: a missing image must not
@@ -2244,6 +2280,7 @@ export class SyncEngine {
     );
     const retryAll = Date.now() >= this.missingRetryAt;
     if (!retryAll && !paths.size) return;
+    if (retryAll) await this.askForGivenUpImages();
     const rawMissing = db
       .getAllSync<{
         path: string;

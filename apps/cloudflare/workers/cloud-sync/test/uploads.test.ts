@@ -393,7 +393,13 @@ test('a chat file over 15 MB is refused whatever size it claims, and one over th
 });
 
 /** Runs the upload box's script against just enough of a page to see what it shows. */
-function openBox(t: TestContext, answer: () => { status: number; states?: string[] }) {
+function openBox(
+  t: TestContext,
+  answer: () =>
+    | Promise<{ status: number; states?: string[] }>
+    | { status: number; states?: string[] },
+  put: () => { status: number; body?: object } = () => ({ status: 200 }),
+) {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const element = (): any => ({
     children: [] as any[],
@@ -443,9 +449,12 @@ function openBox(t: TestContext, answer: () => { status: number; states?: string
     setTimeout,
     clearTimeout,
     fetch: async (_url: string, init?: any) => {
-      if (init?.method === 'PUT') return { ok: true, status: 200, json: async () => ({}) };
+      if (init?.method === 'PUT') {
+        const { status, body = {} } = put();
+        return { ok: status === 200, status, json: async () => body };
+      }
       asked += 1;
-      const { status, states } = answer();
+      const { status, states } = await answer();
       return {
         ok: status === 200,
         status,
@@ -461,6 +470,13 @@ function openBox(t: TestContext, answer: () => { status: number; states?: string
     settle,
     states: () => byId.list.children.map((li: any) => li.children[1].textContent),
     pickers: () => byId.list.children.filter((li: any) => li.children.length > 2).length,
+    async pick(index: number) {
+      const input = byId.list.children[index].children[2].children[1];
+      input.files = [{ name: 'x.pdf', size: 10 }];
+      input.listeners.change();
+      await settle();
+      await settle();
+    },
     async start() {
       receive({
         source: parent,
@@ -528,14 +544,75 @@ test('the upload box closes when its link does', async (t) => {
   assert.equal(box.asked(), asked);
 });
 
-test('files picked in the box still bring up Done', async (t) => {
-  const box = openBox(t, () => ({ status: 200, states: ['uploaded', 'waiting'] }));
+test('files picked in the box bring up Done, also in a chat reopened before it was pressed', async (t) => {
+  let states = ['waiting', 'waiting'];
+  const box = openBox(t, () => ({ status: 200, states }));
   await box.start();
-  const input = box.byId.list.children[1].children[2].children[1];
-  input.files = [{ name: 'b.pdf', size: 10 }];
-  input.listeners.change();
-  await box.settle();
-  await box.settle();
+  await box.pick(0);
+  assert.equal(box.byId.done.hidden, true, 'one is still missing');
+  await box.pick(1);
   assert.deepEqual(box.states(), ['Uploaded', 'Uploaded']);
   assert.equal(box.byId.done.hidden, false);
+  states = ['uploaded', 'uploaded'];
+  await box.start();
+  assert.equal(box.byId.done.hidden, false);
+});
+
+test('an answer older than an upload does not undo it', async (t) => {
+  let answer = async () => ({ status: 200, states: ['attached', 'waiting'] });
+  const box = openBox(
+    t,
+    () => answer(),
+    () => ({ status: 200, body: { attached: true } }),
+  );
+  await box.start();
+  let late = (_: { status: number; states: string[] }) => {};
+  answer = () => new Promise((done) => (late = done));
+  await box.wait(3000);
+  await box.pick(1);
+  assert.deepEqual(box.states(), ['Attached', 'Attached']);
+  late({ status: 200, states: ['attached', 'uploaded'] });
+  await box.settle();
+  await box.settle();
+  assert.deepEqual(box.states(), ['Attached', 'Attached']);
+  assert.equal(box.byId.done.hidden, true);
+});
+
+test('a replacement that failed keeps saying so while the link still holds the older file', async (t) => {
+  const box = openBox(
+    t,
+    () => ({ status: 200, states: ['uploaded', 'waiting'] }),
+    () => ({ status: 415 }),
+  );
+  await box.start();
+  await box.pick(0);
+  assert.deepEqual(box.states(), ['Not a PDF file', '']);
+  await box.wait(3000);
+  assert.deepEqual(box.states(), ['Not a PDF file', '']);
+});
+
+test('ten slow chat files share one deadline, and the ones that came are kept', async (t) => {
+  const { call } = await setup(t, { callback: chatgpt });
+  const timeouts: number[] = [];
+  const controller = new AbortController();
+  t.mock.method(AbortSignal, 'timeout', (ms: number) => (timeouts.push(ms), controller.signal));
+  const inner = globalThis.fetch;
+  t.after(() => (globalThis.fetch = inner));
+  let asked = 0;
+  globalThis.fetch = (async (input: any, init?: RequestInit) => {
+    if (String(input).startsWith('http://local/')) return inner(input, init);
+    asked += 1;
+    if (asked === 3) controller.abort();
+    init!.signal!.throwIfAborted();
+    return new Response(pdf);
+  }) as typeof fetch;
+  const result = await call('upload_chat_files', {
+    files: Array.from({ length: 10 }, (_, i) =>
+      file('https://files.oaiusercontent.com/a', `r${i}.pdf`),
+    ),
+  });
+  assert.deepEqual(timeouts, [40_000]);
+  assert.equal(result.files.length, 2);
+  assert.equal(result.failed.length, 8);
+  assert.match(result.failed[0].error, /in time/);
 });
