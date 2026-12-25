@@ -43,7 +43,7 @@ if [ "$sha" != "$main" ]; then
   # GitHub lists at most 300 files, so a full list counts as an app change.
   files=$(gh api "$repo/compare/$sha...$main" --jq '
     if (.files | length) >= 300 then "more than GitHub lists" else .files[] | .filename, (.previous_filename // empty) end')
-  app=$(sed '/^$/d' <<< "$files" | grep -vE "$non_app" || true)
+  app=$(sed '/^$/d' <<< "$files" | grep -vE "$non_app" || [ $? -eq 1 ])
   if [ -n "$app" ]; then
     echo "main has moved on from ${sha:0:7} to ${main:0:7}, whose own run builds the app; not retried."
     exit 0
