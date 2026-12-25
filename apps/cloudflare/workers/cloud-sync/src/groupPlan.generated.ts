@@ -435,11 +435,9 @@ const WEB_AUTHOR_PREFIX = 'web:';
 
 /**
  * Who a bill or payment says wrote it last (`created_by`): the writer's
- * account, or `web:<account>` when they wrote it on the website. A phone puts
- * a bill on the user's default account only when they wrote it themselves on
- * one of their phones (the app's albumGroupSync.ts compares `created_by` with
- * the user's account), so a bill or payment entered on the website, where
- * nobody has accounts, lands with no account in the app, to be chosen there.
+ * account, or `web:<account>` when they wrote it on the website, where nobody
+ * has accounts. A bill or payment not saved on this very phone lands with no
+ * account in the app, to be chosen there (albumGroupSync.ts never guesses).
  */
 export function authorStamp(ctx: Pick<PlanContext, 'userId' | 'via'>): string {
   return ctx.via === 'web' ? `${WEB_AUTHOR_PREFIX}${ctx.userId}` : ctx.userId;

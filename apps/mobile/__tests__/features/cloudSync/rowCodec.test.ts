@@ -5,6 +5,7 @@ import {
   diffRevs,
   encodeRow,
   generatedElsewhere,
+  groupEntryStands,
   makeRev,
   sameExceptUpdatedAt,
 } from '~/features/cloudSync/lib/rowCodec';
@@ -207,6 +208,44 @@ describe('sameExceptUpdatedAt', () => {
   it('treats a row without updated_at, or unreadable JSON, as changed', () => {
     expect(sameExceptUpdatedAt('{"id":"a","n":1}', '{"id":"a","n":2}')).toBe(false);
     expect(sameExceptUpdatedAt('not json', 'not json either')).toBe(false);
+  });
+});
+
+describe('groupEntryStands', () => {
+  const entry = (created: string, account: string | null, extra = {}) => ({
+    id: 'bill',
+    album_group_id: 'trip',
+    created_at: created,
+    account_id: account,
+    ...extra,
+  });
+
+  it('keeps the entry made first, and one with an account over one without', () => {
+    expect(groupEntryStands('transactions', entry('1', 'dong'), entry('2', 'bank'))).toBe(true);
+    expect(groupEntryStands('transactions', entry('2', 'bank'), entry('1', 'dong'))).toBe(false);
+    expect(groupEntryStands('transactions', entry('2', 'dong'), entry('1', null))).toBe(true);
+    expect(groupEntryStands('transactions', entry('1', null), entry('2', 'dong'))).toBe(false);
+  });
+
+  it('leaves ordinary edits, and everything that is not a shared album’s, to the later one', () => {
+    expect(groupEntryStands('transactions', entry('1', 'dong'), entry('1', 'bank'))).toBe(false);
+    const own = { album_group_id: null };
+    expect(groupEntryStands('transactions', entry('1', 'a', own), entry('2', 'b', own))).toBe(
+      false,
+    );
+    expect(groupEntryStands('albums', entry('1', 'a'), entry('2', 'b'))).toBe(false);
+  });
+
+  it('knows a payback’s transfer and a share by their ids', () => {
+    const made = (created_at: string) => ({ id: 'bill:t:s1', created_at, from_account_id: 'dong' });
+    expect(groupEntryStands('transactions', made('1'), made('2'))).toBe(true);
+    const share = (created_at: string) => ({
+      id: 'bill:aisha',
+      transaction_id: 'bill',
+      created_at,
+      payback_account_id: 'dong',
+    });
+    expect(groupEntryStands('transaction_splits', share('1'), share('2'))).toBe(true);
   });
 });
 

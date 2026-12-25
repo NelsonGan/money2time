@@ -348,8 +348,10 @@ export type PaybackDayEntry<T> =
       kind: 'settlement';
       /** Stable within a day: the batch or scope+person key. */
       groupKey: string;
-      personName: string | null;
-      personKey: string;
+      /** Who it came from, first appearance first, without repeats. */
+      personNames: string[];
+      /** The one person it came from; null when a batch went along several. */
+      personKey: string | null;
       albumGroupId: string | null;
       albumName: string | null;
       /** Distinct bills covered by this lump-sum payback. */
@@ -360,10 +362,11 @@ export type PaybackDayEntry<T> =
 
 /**
  * One day's rows with paybacks folded:
- * 1. A person's lump-sum payback across two or more bills that day (either one
- *    group settlement batch, or multiple bills from the same person in the same
- *    group / outside groups) becomes one `settlement` entry where its first row
- *    was.
+ * 1. A lump-sum payback across two or more bills that day becomes one
+ *    `settlement` entry where its first row was: one group settlement batch,
+ *    whoever's bills it went along (with "Simplify group debts" on, one
+ *    payment is spread over several members' shares), or multiple bills from
+ *    the same person in the same group / outside groups.
  * 2. Remaining paybacks for the same bill (two or more that day) become one
  *    `paybacks` entry where its first payback was.
  * 3. A lone payback and everything else keep their place as rows.
@@ -377,8 +380,8 @@ export function foldPaybackRows<T extends { id: string }>(
   const batchTxs = new Map<string, string[]>();
   for (const tx of transactions) {
     const link = index.get(tx.id);
-    if (!link?.settlementBatch || !link.personKey) continue;
-    const key = `batch:${link.settlementBatch}\u0000${link.personKey}`;
+    if (!link?.settlementBatch) continue;
+    const key = `batch:${link.settlementBatch}`;
     let bills = batchBills.get(key);
     if (!bills) {
       bills = new Set();
@@ -448,8 +451,8 @@ export function foldPaybackRows<T extends { id: string }>(
         settlement = {
           kind: 'settlement',
           groupKey: settlementKey,
-          personName: link.personName,
-          personKey: link.personKey!,
+          personNames: link.personName ? [link.personName] : [],
+          personKey: link.personKey,
           albumGroupId: link.albumGroupId,
           albumName: link.albumName,
           billCount: settlementBillCount.get(settlementKey) ?? 1,
@@ -458,7 +461,10 @@ export function foldPaybackRows<T extends { id: string }>(
         settlements.set(settlementKey, settlement);
         entries.push(settlement);
       } else {
-        if (!settlement.personName && link.personName) settlement.personName = link.personName;
+        if (settlement.personKey !== link.personKey) settlement.personKey = null;
+        if (link.personName && !settlement.personNames.includes(link.personName)) {
+          settlement.personNames.push(link.personName);
+        }
         if (!settlement.albumName && link.albumName) settlement.albumName = link.albumName;
       }
       settlement.transactions.push(tx);

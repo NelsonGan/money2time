@@ -1,7 +1,10 @@
 import { DatabaseSync } from 'node:sqlite';
 
 import { DEFAULT_ALBUM_CATEGORY_LIST } from '~/features/albums/lib/albumCategories';
-import { type GroupEnv, projectGroup } from '~/features/albums/services/albumGroupSync';
+import type {
+  GroupEnv,
+  projectGroup as projectEntries,
+} from '~/features/albums/services/albumGroupSync';
 import { saveSharedLedger } from '~/features/cloudSync/services/sharedLedgerStore';
 import { getDb, getSQLite } from '~/lib/db/client';
 import { accountsRepository } from '~/lib/repositories/accountsRepository';
@@ -10,6 +13,7 @@ import { computeCreditCycleSummary } from '~/utils/statementPeriods';
 
 import { groupRows } from '../helpers/albumGroupRows';
 import { openAppDatabase } from '../helpers/appDatabase';
+import { projectAsSaved } from '../helpers/projectAsSaved';
 
 // What an assistant is told about balances and card bills, against what the
 // app shows, on the same rows: the app's own database, repositories and
@@ -63,11 +67,14 @@ const env: GroupEnv = {
   rateTable: { base: 'MYR', rates: { MYR: 1 }, asOfDate: null },
   reportingCurrency: 'MYR',
   currencyOf: () => 'MYR',
-  defaultAccountId: 'card',
   defaultPaybackAccountId: 'bank',
   categoryIdFor: () => 'food',
   categories: DEFAULT_ALBUM_CATEGORY_LIST,
 };
+
+/** The user's own bills and payments were saved on this phone, from 'card'. */
+const projectGroup = (...args: Parameters<typeof projectEntries>) =>
+  projectAsSaved('card', ...args);
 
 let app: ReturnType<typeof openAppDatabase>;
 

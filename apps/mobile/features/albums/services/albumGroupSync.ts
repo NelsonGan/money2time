@@ -71,8 +71,6 @@ export interface GroupEnv {
    */
   fixedRateFor?: (currency: string) => number | null;
   currencyOf: (accountId: string) => string | null;
-  /** The account a new entry lands on, or null without one. */
-  defaultAccountId: string | null;
   /** The account money paid back lands in, or null to use the bill's own. */
   defaultPaybackAccountId: string | null;
   /** The user's own expense category for an album category: their matching one, else Other. */
@@ -99,9 +97,14 @@ export interface ProjectHints {
    * The account the user picked here for a settlement's money, by settlement
    * id. Null is no pick (none was offered: a debt between two others that runs
    * along the user's bills), so the settlement goes where any other phone of
-   * theirs would put it.
+   * theirs would put it: never on a guessed account.
    */
   accounts?: ReadonlyMap<string, string | null>;
+  /**
+   * Every bill gets its entry now, even while the user's own data is on its
+   * way: the group's rows are about to leave this phone.
+   */
+  allEntries?: boolean;
 }
 
 interface TxRow {
@@ -126,6 +129,17 @@ interface TxRow {
   album_category_name: string | null;
   album_category_icon: string | null;
   deleted_at: string | null;
+}
+
+/**
+ * Whether the user's own data is still on its way to this phone (set by Cloud
+ * Sync). Entries it does not have yet are not made meanwhile: they are most
+ * likely about to come down, with the accounts the user picked.
+ */
+let ownDataOnItsWay: (() => boolean) | null = null;
+
+export function holdNewEntriesWhile(waiting: (() => boolean) | null): void {
+  ownDataOnItsWay = waiting;
 }
 
 const TX_COLUMNS =
@@ -170,7 +184,7 @@ function readTxs(ids: readonly string[]): Map<string, TxRow> {
 function preload(
   groupId: string,
   billIds: string[],
-  paid: ReadonlyMap<string, readonly AlbumSettlement[]>,
+  madeIds: ReadonlyMap<string, readonly string[]>,
 ): Preloaded {
   const db = getSQLite();
   const entries = readTxs(billIds);
@@ -187,10 +201,7 @@ function preload(
     for (const split of rows) if (split.paidTransactionId) linkedIds.add(split.paidTransactionId);
   }
   for (const billId of billIds) {
-    for (const payment of paid.get(billId) ?? []) {
-      linkedIds.add(linkedIdFor(billId, 'received', payment.id));
-      linkedIds.add(linkedIdFor(billId, 'sent_part', payment.id));
-    }
+    for (const id of madeIds.get(billId) ?? []) linkedIds.add(id);
   }
   const found = readTxs([...linkedIds]);
   const linked = new Map<string, TxRow | null>(
@@ -469,26 +480,51 @@ function writeSplit(transactionId: string, row: DesiredSplit, existing: Transact
 }
 
 /** Removes the user's side of a bill: the entry, its shares and the entries its payments made. */
-function removeLocalBill(tx: TxRow, splits: readonly TransactionSplit[]): void {
+function removeLocalBill(
+  tx: TxRow,
+  splits: readonly TransactionSplit[],
+  made: readonly string[],
+): void {
   const linked = splits.flatMap((split) =>
     split.paidTransactionId ? [split.paidTransactionId] : [],
   );
   transactionSplitsRepository.softDeleteByTransactionId(tx.id);
-  transactionsRepository.softDeleteMany([tx.id, ...linked]);
+  transactionsRepository.softDeleteMany([...new Set([tx.id, ...linked, ...made])]);
 }
+
+/**
+ * The ids the entries of each bill's payments have, undone payments' too: a
+ * share may no longer name one (another phone of the user's kept the money on
+ * the bill's own account), and it would then go on moving money.
+ */
+function paymentEntryIds(settlements: readonly AlbumSettlement[]): Map<string, string[]> {
+  const ids = new Map<string, string[]>();
+  for (const { id, expenseId } of settlements) {
+    if (!expenseId) continue;
+    const list = ids.get(expenseId) ?? [];
+    list.push(linkedIdFor(expenseId, 'received', id), linkedIdFor(expenseId, 'sent_part', id));
+    ids.set(expenseId, list);
+  }
+  return ids;
+}
+
+/** Reads an entry a payment made (or would make), by id. */
+type LinkedRead = (id: string) => TxRow | null;
 
 /**
  * The account a bill the user paid is on: the one the editor picked as it was
  * saved here (`ProjectHints.entry`), else the one its entry has (kept through
- * a delete, so a restore brings it back), else, for a bill the user saved on
- * another phone of theirs, their default account. A bill someone else says
- * the user paid waits on no account until the user picks one.
+ * a delete, so a restore brings it back), else the one its paybacks' transfers
+ * left from (the bill's entry was lost, they were not). Otherwise it waits on
+ * no account until the user picks one, or until the entry another phone of
+ * theirs made comes down: a guess would sync over what they chose.
  */
 function paidBillAccount(
   expense: AlbumExpense,
   existing: TxRow | null,
-  env: GroupEnv,
   hints: ProjectHints,
+  settlements: readonly AlbumSettlement[],
+  readLinked: LinkedRead,
 ): string | null {
   const remembered =
     existing && (!existing.deleted_at || existing.album_group_id === expense.groupId)
@@ -497,8 +533,41 @@ function paidBillAccount(
   return (
     hints.entry?.accountId ??
     remembered?.account_id ??
-    (expense.createdBy === env.userId && !remembered ? env.defaultAccountId : null)
+    paybackSource(expense.id, settlements, readLinked)
   );
+}
+
+/** The account the transfers of a bill's paybacks left from, or null without one. */
+function paybackSource(
+  billId: string,
+  settlements: readonly AlbumSettlement[],
+  readLinked: LinkedRead,
+): string | null {
+  for (const settlement of settlements) {
+    const made = readLinked(linkedIdFor(billId, 'received', settlement.id));
+    if (made?.type === 'transfer' && !made.deleted_at && made.from_account_id) {
+      return made.from_account_id;
+    }
+  }
+  return null;
+}
+
+/** The account a payment's own entry says it went through, or null without one. */
+function linkedAccount(
+  billId: string,
+  payment: LocalPayment,
+  readLinked: LinkedRead,
+): string | null {
+  if (payment.kind === 'sent_final') return null;
+  const made = readLinked(linkedIdFor(billId, payment.kind, payment.settlementId));
+  if (!made || made.deleted_at || made.album_group_id) return null;
+  return payment.kind === 'received'
+    ? made.type === 'transfer'
+      ? made.to_account_id
+      : null
+    : made.type === 'expense'
+      ? made.account_id
+      : null;
 }
 
 /**
@@ -508,7 +577,9 @@ function paidBillAccount(
  * back for a bill paid from a đồng wallet stays in that wallet, rather than
  * turning into ringgit in a bank. `stored` is what the share's row already
  * says: the "Paid to" account written there by default is no choice of the
- * user's, so it gives way the same.
+ * user's, so it gives way the same. While the bill waits for its own account,
+ * so does this: which one fits depends on it, and a guess written on the
+ * share would pass for the user's choice.
  */
 export function paybackAccountFor(
   env: Pick<GroupEnv, 'currencyOf' | 'defaultPaybackAccountId'>,
@@ -518,8 +589,9 @@ export function paybackAccountFor(
 ): string | null {
   const preferred = env.defaultPaybackAccountId;
   if (stored && stored !== preferred) return stored;
+  if (!billAccountId) return null;
   if (!preferred) return stored ?? billAccountId;
-  if (!billAccountId || billAccountId === preferred) return preferred;
+  if (billAccountId === preferred) return preferred;
   const preferredCurrency = env.currencyOf(preferred);
   if (!preferredCurrency || preferredCurrency === billCurrency) return preferred;
   return env.currencyOf(billAccountId) === billCurrency ? billAccountId : preferred;
@@ -537,6 +609,7 @@ function projectExpense(
   hints: ProjectHints,
   loaded: Preloaded | null,
   setOff: SetOffAccounts,
+  madeIds: readonly string[],
 ): boolean {
   const groupId = expense.groupId;
   const self = selfMember(members, env.userId);
@@ -551,12 +624,39 @@ function projectExpense(
       ? (loaded.splits.get(expense.id) ?? [])
       : transactionSplitsRepository.listByTransactionId(expense.id);
 
+  const readLinked: LinkedRead = (id) =>
+    loaded?.linked.has(id) ? (loaded.linked.get(id) ?? null) : readTx(id);
+  // The payments' entries there are now, whether or not a share names them.
+  const madeNow = () =>
+    madeIds.filter((id) => {
+      const made = readLinked(id);
+      return !!made && !made.deleted_at && !made.album_group_id;
+    });
+
   if (!bill) {
     // Not the user's bill (any more): their side of it goes. Only an entry
     // the group has marked as its own is touched.
-    if (!live || live.album_group_id !== groupId) return false;
-    removeLocalBill(live, splits);
+    if (existing && existing.album_group_id !== groupId) return false;
+    if (!live) {
+      // Gone already, but another phone's copy of a payment's entry came since.
+      const left = madeNow();
+      transactionsRepository.softDeleteMany(left);
+      return left.length > 0;
+    }
+    removeLocalBill(live, splits, madeNow());
     return true;
+  }
+
+  // Not made yet while the user's own data is on its way, unless the user is
+  // saving this bill, or paying on it, right now.
+  if (
+    !existing &&
+    ownDataOnItsWay?.() &&
+    !hints.entry &&
+    !hints.allEntries &&
+    !bill.payments.some((payment) => hints.accounts?.has(payment.settlementId))
+  ) {
+    return false;
   }
 
   let changed = false;
@@ -583,23 +683,20 @@ function projectExpense(
     const picked = hints.accounts?.get(payment.settlementId);
     if (picked != null) return picked;
     const known = prior.get(payment.settlementId);
-    if (known) return known.accountId;
-    return fallback;
+    if (known?.accountId) return known.accountId;
+    return linkedAccount(expense.id, payment, readLinked) ?? fallback;
   };
 
   // --- The entry itself ---------------------------------------------------
   const finalPayment = bill.payments.find((payment) => payment.kind === 'sent_final') ?? null;
   // Money the user sent lands on an account only they chose: one this phone
-  // picked, the one the entry already has, or, when the user recorded it
-  // (on another phone of theirs), their default account. Someone else saying
-  // the user paid leaves it on no account until the user picks one. An entry
-  // already here never falls back to the default account: the account the
-  // user's other phone gave it is on its way.
-  const sentAccount = (payment: LocalPayment) =>
-    paymentAccount(payment, payment.recordedBy === env.userId ? env.defaultAccountId : null);
+  // picked, or the one the entry already has. Otherwise it waits on no account
+  // until the user picks one: someone else recorded it, or another phone of
+  // the user's did, and the account it was given there is on its way.
+  const sentAccount = (payment: LocalPayment) => paymentAccount(payment, null);
   const accountId =
     bill.kind === 'paid'
-      ? paidBillAccount(expense, existing, env, hints)
+      ? paidBillAccount(expense, existing, hints, settlements, readLinked)
       : finalPayment
         ? sentAccount(finalPayment)
         : null;
@@ -620,7 +717,8 @@ function projectExpense(
     albumCategoryName: look.name,
     albumCategoryIcon: look.icon,
     note: expense.note,
-    ...(live
+    // One brought back (its bill was restored) still has the user's own fields.
+    ...(live || (existing && !hints.entry)
       ? null
       : {
           details: hints.entry?.details ?? null,
@@ -682,7 +780,8 @@ function projectExpense(
   // else the bill's own. Kept as written, so a bill moved later to another
   // account leaves no earlier one behind on its unpaid shares.
   const shareAccount = (memberId: string) =>
-    rootOf(memberId)?.paybackAccountId ?? env.defaultPaybackAccountId ?? tx.account_id;
+    rootOf(memberId)?.paybackAccountId ??
+    (tx.account_id ? (env.defaultPaybackAccountId ?? tx.account_id) : null);
   // Where a payment that came in goes when nobody chose: that, unless it is
   // only "paid to" in another currency than the bill's (`paybackAccountFor`).
   const expectedAccount = (memberId: string) =>
@@ -761,9 +860,7 @@ function projectExpense(
 
   // --- The entries its payments make ---------------------------------------
   for (const entry of linked.values()) {
-    const before = loaded?.linked.has(entry.id)
-      ? (loaded.linked.get(entry.id) ?? null)
-      : readTx(entry.id);
+    const before = readLinked(entry.id);
     // The entry a payment makes is never a bill of a group.
     if (before?.album_group_id) continue;
     if (entry.payment.kind === 'received') {
@@ -876,11 +973,10 @@ function projectExpense(
   }
   // Entries of payments that are no longer there: undone, past the share, or
   // made on this entry while it was not the group's (so the group has none).
-  const stale = splits.flatMap((split) =>
-    split.paidTransactionId && !linked.has(split.paidTransactionId)
-      ? [split.paidTransactionId]
-      : [],
+  const named = splits.flatMap((split) =>
+    split.paidTransactionId ? [split.paidTransactionId] : [],
   );
+  const stale = [...new Set([...named, ...madeNow()])].filter((id) => !linked.has(id));
   if (stale.length) {
     transactionsRepository.softDeleteMany(stale);
     changed = true;
@@ -904,7 +1000,9 @@ export function projectGroup(
   const self = selfMember(members, env.userId);
   if (!self) return false;
   const memberIds = new Set(members.map((member) => member.id));
-  const paid = settlementsByBill(albumGroupsRepository.listSettlements(groupId, memberIds));
+  const settlements = albumGroupsRepository.listSettlements(groupId, memberIds);
+  const paid = settlementsByBill(settlements);
+  const madeIds = paymentEntryIds(settlements);
   const all = albumGroupsRepository.listExpenses(groupId, memberIds, env.categories);
   const hints = options.hints ?? {};
   let changed = false;
@@ -915,7 +1013,7 @@ export function projectGroup(
       : preload(
           groupId,
           all.map((item) => item.id),
-          paid,
+          madeIds,
         );
     const read = cachedReads({
       // An entry with a bill's id that is not the group's is never one of its bills.
@@ -940,7 +1038,12 @@ export function projectGroup(
       projected ? new Map([...legs].filter(([, leg]) => projected.has(leg.expense.id))) : legs,
       env,
       hints,
-      { ...read, projecting: options.expenseId },
+      {
+        ...read,
+        projecting: options.expenseId,
+        settlementsOf: (billId) => paid.get(billId) ?? [],
+        linkedOf: (id) => (loaded?.linked.has(id) ? (loaded.linked.get(id) ?? null) : readTx(id)),
+      },
     );
     for (const expense of all) {
       if (projected && !projected.has(expense.id)) continue;
@@ -949,8 +1052,18 @@ export function projectGroup(
       const own =
         !options.expenseId || expense.id === options.expenseId
           ? hints
-          : { accounts: hints.accounts };
-      changed = projectExpense(expense, payments, members, env, own, loaded, setOff) || changed;
+          : { accounts: hints.accounts, allEntries: hints.allEntries };
+      changed =
+        projectExpense(
+          expense,
+          payments,
+          members,
+          env,
+          own,
+          loaded,
+          setOff,
+          madeIds.get(expense.id) ?? [],
+        ) || changed;
     }
   });
   return changed;
@@ -1140,6 +1253,8 @@ function setOffAccounts(
   read: BillReads & {
     /** The one bill being brought in step, which the editor's pick is for. */
     projecting?: string;
+    settlementsOf: (billId: string) => readonly AlbumSettlement[];
+    linkedOf: LinkedRead;
   },
 ): SetOffAccounts {
   const received = new Map<string, string | null>();
@@ -1154,8 +1269,9 @@ function setOffAccounts(
     return paidBillAccount(
       expense,
       read.entryOf(expense.id),
-      env,
       expense.id === read.projecting ? hints : {},
+      read.settlementsOf(expense.id),
+      read.linkedOf,
     );
   };
   // A bill's shares as this phone holds them: none before its entry is written.
@@ -1169,11 +1285,10 @@ function setOffAccounts(
   // this phone chose for it before, else the default.
   const ownAccount = (id: string): string | null => {
     const prior = priorOf(id);
-    if (prior) return prior.paybackAccountId;
+    if (prior?.paybackAccountId) return prior.paybackAccountId;
     const { expense, payment } = legs.get(id)!;
-    if (payment.kind !== 'received') {
-      return payment.recordedBy === env.userId ? env.defaultAccountId : null;
-    }
+    const made = linkedAccount(expense.id, payment, read.linkedOf);
+    if (made || payment.kind !== 'received') return made;
     const roots = splitsOf(expense.id).filter(
       (split) => !split.isSelf && !split.partOfSplitId && split.albumMemberId === payment.memberId,
     );

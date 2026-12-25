@@ -508,7 +508,7 @@ export function TxList({ txs, pageSize = 30, selection, onPage }: { txs: Tx[]; p
             const expanded = openGroups.has(groupId) || hasPicked;
             const title =
               entry.kind === "settlement"
-                ? entry.personName || te("split.someone")
+                ? entry.personNames.join(", ") || te("split.someone")
                 : entry.billTitle || te("split.untitledBill");
             const subtitle =
               entry.kind === "settlement"
@@ -565,7 +565,11 @@ export function TxList({ txs, pageSize = 30, selection, onPage }: { txs: Tx[]; p
                       <div key={tx.id}>
                         {renderTxRow(tx, {
                           nested: true,
-                          titleOverride: entry.kind === "settlement" ? (tx.paybackMeta?.billTitle ?? null) : null,
+                          // Paid along several members' bills: each row says whose.
+                          titleOverride:
+                            entry.kind === "settlement"
+                              ? [tx.paybackMeta?.billTitle, entry.personNames.length > 1 ? tx.paybackMeta?.personName : null].filter(Boolean).join(" · ") || null
+                              : null,
                         })}
                       </div>
                     ))}

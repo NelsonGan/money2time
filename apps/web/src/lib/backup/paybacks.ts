@@ -142,8 +142,8 @@ export type PaybackDayEntry<T> =
   | {
       kind: "settlement";
       groupKey: string;
-      personName: string | null;
-      personKey: string;
+      /** Who it came from: one person, or several in one settlement batch. */
+      personNames: string[];
       albumGroupId: string | null;
       albumName: string | null;
       billCount: number;
@@ -171,8 +171,9 @@ export function dayPageStarts(rows: readonly { dayKey: string }[], pageSize: num
 
 /**
  * One day's rows with paybacks folded the same way the mobile app does:
- * 1. A person's lump-sum payback covering 2+ distinct bills on the day (by
- *    settlement batch first, then by scope + person) folds into one settlement.
+ * 1. A lump-sum payback covering 2+ distinct bills on the day folds into one
+ *    settlement: a settlement batch, whoever's bills it went along, then what
+ *    is left by scope + person.
  * 2. Remaining paybacks (2+) for the same bill fold into one per-bill group.
  * 3. Everything else stays a plain row in its original order.
  */
@@ -183,8 +184,8 @@ export function foldPaybackDay<T extends { id: string; paybackMeta?: PaybackMeta
   const batchIds = new Map<string, string[]>();
   for (const tx of txs) {
     const meta = tx.paybackMeta;
-    if (!meta?.settlementBatch || !meta.personKey) continue;
-    const key = `batch:${meta.settlementBatch}\u0000${meta.personKey}`;
+    if (!meta?.settlementBatch) continue;
+    const key = `batch:${meta.settlementBatch}`;
     let bills = batchBills.get(key);
     if (!bills) {
       bills = new Set();
@@ -251,8 +252,7 @@ export function foldPaybackDay<T extends { id: string; paybackMeta?: PaybackMeta
         settlement = {
           kind: "settlement",
           groupKey: settlementKey,
-          personName: meta.personName,
-          personKey: meta.personKey!,
+          personNames: meta.personName ? [meta.personName] : [],
           albumGroupId: meta.albumGroupId,
           albumName: meta.albumName,
           billCount: settlementBillCount.get(settlementKey) ?? 1,
@@ -261,7 +261,7 @@ export function foldPaybackDay<T extends { id: string; paybackMeta?: PaybackMeta
         settlements.set(settlementKey, settlement);
         entries.push(settlement);
       } else {
-        if (!settlement.personName && meta.personName) settlement.personName = meta.personName;
+        if (meta.personName && !settlement.personNames.includes(meta.personName)) settlement.personNames.push(meta.personName);
         if (!settlement.albumName && meta.albumName) settlement.albumName = meta.albumName;
       }
       settlement.txs.push(tx);

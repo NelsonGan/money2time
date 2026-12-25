@@ -57,6 +57,8 @@ import {
   diffRevs,
   encodeRow,
   generatedElsewhere,
+  groupEntryAccount,
+  groupEntryStands,
   makeRev,
   parseStored,
   type RevEntry,
@@ -64,6 +66,7 @@ import {
   rowKey,
   type RowValue,
   sameExceptUpdatedAt,
+  withOwnFields,
 } from '../lib/rowCodec';
 import {
   ASSET_COLUMNS,
@@ -516,6 +519,33 @@ function writeRowSafely(table: string, row: Row, shared = false): boolean | Erro
     db.execSync('ROLLBACK TO m2t_sync_row; RELEASE m2t_sync_row');
     return new Error(`Could not apply a pulled ${table} row`, { cause: error });
   }
+}
+
+/**
+ * Whether a copy of a shared album's entry was deleted, and its bill is no
+ * longer in a group on this phone: the entry is then the user's own, and the
+ * delete stands. While the group has the bill, deleted there or not (it can be
+ * restored), the entry follows the group and keeps the account it had.
+ */
+function deletedForGood(table: string, row: Row): boolean {
+  if (row.deleted_at == null) return false;
+  const bill =
+    table === 'transaction_splits' ? row.transaction_id : String(row.id).replace(/:[tx]:.*$/, '');
+  return !getSQLite().getFirstSync('SELECT 1 FROM album_expenses WHERE id = ?', [bill ?? '']);
+}
+
+/** Whether this phone's copy of a shared album's entry stands over the cloud's. */
+function localGroupEntryStands(table: string, local: Row, stored: Row): boolean {
+  return groupEntryStands(table, local, stored) && !deletedForGood(table, stored);
+}
+
+/** This phone's copy of a shared album's entry when it stands over a pulled one, else null. */
+function groupEntryKeptHere(table: string, pulled: Row): Row | null {
+  if (table !== 'transactions' && table !== 'transaction_splits') return null;
+  const local = getSQLite().getFirstSync<Row>(`SELECT * FROM "${table}" WHERE id = ?`, [
+    String(pulled.id ?? ''),
+  ]);
+  return local && localGroupEntryStands(table, local, pulled) ? local : null;
 }
 
 function collectAssetRefs(
@@ -995,7 +1025,24 @@ function summaryOf(side: LiveRows): DataSummary {
 /** This phone's own data, without the shared ledgers (they sync on their own). */
 export function summarizeLocal(): DataSummary {
   const db = getSQLite();
-  const live = (table: SyncTable) => `deleted_at IS NULL AND ${personalRowsSql(table)}`;
+  // What came down with a shared album comes down again: its album, and the
+  // entries made for its bills that the user has given nothing of their own.
+  const albums = listAlbumShares().map((share) => share.ledgerId);
+  const shared = inLedgersSql('ledgers', albums);
+  const fromGroups: Partial<Record<SyncTable, string>> = albums.length
+    ? {
+        albums: shared,
+        transactions: `account_id IS NULL AND type = 'expense' AND details IS NULL AND tags IS NULL
+          AND receipt_uri IS NULL AND extra_receipt_uris IS NULL AND sentiment = 'neutral'
+          AND reimbursable = 0 AND latitude IS NULL AND place_name IS NULL
+          AND (album_group_id IS NOT NULL OR id LIKE '%:x:%')
+          AND id IN (SELECT transaction_id FROM album_transactions
+                     WHERE deleted_at IS NULL
+                       AND album_id IN (SELECT id FROM albums WHERE ${shared}))`,
+      }
+    : {};
+  const live = (table: SyncTable) =>
+    `deleted_at IS NULL AND ${personalRowsSql(table)} AND NOT (${fromGroups[table] ?? '0'})`;
   return summaryOf({
     count: (table) =>
       tableExists(table)
@@ -1528,11 +1575,11 @@ export class SyncEngine {
     // Until it is applied below: a push that fails first must not lose sight of it.
     const pendingKey = this.isPersonal ? 'apply_pending' : `apply_pending:${this.channel}`;
     if (pulled) setState(pendingKey, '1');
-    const droppedRows =
-      this.isPersonal && getState(REPLACE_STATE_KEY) === '1'
-        ? await this.dropCloudRowsNotHere()
-        : 0;
-    const { pushed: pushedRows, adopted } = await this.flushOutbox();
+    const replacing = this.isPersonal && getState(REPLACE_STATE_KEY) === '1';
+    const droppedRows = replacing ? await this.dropCloudRowsNotHere() : 0;
+    const { pushed: pushedRows, adopted } = await this.flushOutbox(replacing);
+    // Only now: a flush cut short still replaces the copy on the next sync.
+    if (replacing) setState(REPLACE_STATE_KEY, null);
     appliedRows += adopted;
     // Kept until a push succeeds, across restarts: a failed push leaves the
     // rows in the replica, out of the outbox, and the retry that sends them
@@ -1609,6 +1656,30 @@ export class SyncEngine {
       ))
         here.add(rowKey(table, row.id));
     }
+    // The transfers of paybacks whose shares this phone takes from the cloud
+    // (`mergeGroupEntry`: its own wait for an account) come along with them.
+    let taken = false;
+    for (const row of await replica.all(
+      `SELECT data FROM sync_rows WHERE table_name = 'transaction_splits'`,
+    )) {
+      const stored = parseStored(String(row.data));
+      if (stored.paid_transaction_id == null) continue;
+      const key = rowKey('transactions', String(stored.paid_transaction_id));
+      if (here.has(key)) continue;
+      const local = db.getFirstSync<Row>('SELECT * FROM transaction_splits WHERE id = ?', [
+        stored.id,
+      ]);
+      if (!local || groupEntryAccount('transaction_splits', local) !== null) continue;
+      if (!groupEntryStands('transaction_splits', stored, local)) continue;
+      // Only between accounts that stay: the cloud's others go with this.
+      const id = String(stored.paid_transaction_id);
+      const made = parseStored((await this.storedRows('transactions', [id])).get(id)?.data ?? null);
+      const accounts = [stored.payback_account_id, made.from_account_id ?? made.account_id];
+      if (!accounts.every((account) => here.has(rowKey('accounts', String(account))))) continue;
+      here.add(key);
+      taken = true;
+    }
+    if (taken) setState('apply_pending', '1');
     const gone = new Map<string, string[]>();
     let count = 0;
     for (const row of await replica.all('SELECT table_name, row_id FROM sync_rows')) {
@@ -1634,7 +1705,6 @@ export class SyncEngine {
       });
       setState(unpushedKey(this.channel), '1');
     }
-    setState(REPLACE_STATE_KEY, null);
     return count;
   }
 
@@ -1751,7 +1821,7 @@ export class SyncEngine {
    * Copies this channel's outbox rows into the replica. Returns how many rows
    * changed there, and how many local rows took a delete from the cloud.
    */
-  private async flushOutbox(): Promise<{ pushed: number; adopted: number }> {
+  private async flushOutbox(replacing = false): Promise<{ pushed: number; adopted: number }> {
     const db = getSQLite();
     const replica = this.db();
     const origin = deviceId();
@@ -1843,15 +1913,28 @@ export class SyncEngine {
           if (
             !restoring &&
             before &&
-            (deletedElsewhere(seen ?? null, before, local) ||
+            ((deletedElsewhere(seen ?? null, before, local) &&
+              !localGroupEntryStands(table, local, parseStored(before.data))) ||
               (!seen && generatedElsewhere(JSON.parse(before.data) as Row, local)))
           ) {
             adopted.push({ table, id, data: before.data });
             results.push({ table, id, seq: entry.seq, rev: before.rev });
             continue;
           }
+          const groupEntry =
+            before && !restoring
+              ? await this.mergeGroupEntry(table, before, local, replacing)
+              : null;
+          if (groupEntry === 'stored') {
+            if (before) {
+              adopted.push({ table, id, data: before.data });
+              results.push({ table, id, seq: entry.seq, rev: before.rev });
+            }
+            continue;
+          }
           const merged =
-            before && !restoring ? mergeMigratedSettings(table, seen, before, local) : null;
+            groupEntry ??
+            (before && !restoring ? mergeMigratedSettings(table, seen, before, local) : null);
           const data = encodeRow(table, merged ?? local, before?.data ?? null, !this.isPersonal);
           if (merged) adopted.push({ table, id, data, from: local });
           // Only device-local columns changed (a backup timestamp, say), with
@@ -1950,6 +2033,51 @@ export class SyncEngine {
       setState(MIGRATED_BASE_KEY, null);
     }
     return { pushed: changedRows, adopted: adoptedRows };
+  }
+
+  /**
+   * What goes up for a shared album's entry the cloud has another copy of
+   * (`groupEntryStands`): the copy that stands, with what the user added to
+   * the other. 'stored' when that is the cloud's as it is, null when it is
+   * this phone's as it is (or both are one copy: an ordinary edit).
+   */
+  private async mergeGroupEntry(
+    table: string,
+    before: StoredRow,
+    local: Row,
+    replacing: boolean,
+  ): Promise<Row | 'stored' | null> {
+    const stored = parseStored(before.data);
+    if (replacing) {
+      // This phone's data is to be the cloud's: only an entry still waiting
+      // for its account takes the cloud's, which knows it.
+      const waiting =
+        groupEntryAccount(table, local) === null && groupEntryAccount(table, stored) !== null;
+      if (!waiting) return null;
+    }
+    if (await this.storedGroupEntryStands(table, stored, local)) {
+      const merged = withOwnFields(stored, local);
+      return merged === stored ? 'stored' : merged;
+    }
+    if (replacing) return null;
+    if (!groupEntryStands(table, local, stored)) return null;
+    if (deletedForGood(table, stored)) return 'stored';
+    const merged = withOwnFields(local, stored);
+    return merged === local ? null : merged;
+  }
+
+  /**
+   * Whether the cloud's copy stands. Not when its account is gone from both
+   * sides (this phone's data has just replaced the cloud copy).
+   */
+  private async storedGroupEntryStands(table: string, stored: Row, local: Row): Promise<boolean> {
+    if (!groupEntryStands(table, stored, local) || deletedForGood(table, local)) return false;
+    const account = groupEntryAccount(table, stored);
+    return (
+      !account ||
+      !!getSQLite().getFirstSync('SELECT 1 FROM accounts WHERE id = ?', [account]) ||
+      (await this.storedRows('accounts', [account])).size > 0
+    );
   }
 
   /** Rows other phones changed or removed, minus those this phone is still sending. */
@@ -2057,6 +2185,22 @@ export class SyncEngine {
           // Edited here while signed out: this phone's copy goes up instead.
           db.runSync(ENQUEUE_ROW_SQL, [item.table, item.id]);
           recordRev(item.table, item.id, item.rev, this.channel);
+          continue;
+        }
+        const here = this.isPersonal ? groupEntryKeptHere(item.table, row) : null;
+        if (here) {
+          // Another phone made this entry again (an older app guesses its
+          // account): the user's own stays, and goes back up, with what the
+          // user added to the other copy.
+          const merged = withOwnFields(here, row);
+          if (merged !== here) {
+            const [sql, params] = buildWrite(item.table, merged, true);
+            db.runSync(sql, params);
+            collectAssetRefs(item.table, merged, assets);
+          }
+          db.runSync(ENQUEUE_ROW_SQL, [item.table, item.id]);
+          recordRev(item.table, item.id, item.rev, this.channel);
+          applied += 1;
           continue;
         }
         const written = writeRowSafely(item.table, row, !this.isPersonal);
