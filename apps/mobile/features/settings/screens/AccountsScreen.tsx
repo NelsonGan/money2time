@@ -4601,10 +4601,12 @@ export function AccountsScreen({
                   variant="bodyStrong"
                   className={cn(
                     'text-center',
-                    getNetAssetContribution(account.type, accountBalance) < 0
+                    getNetAssetContribution(account.type, normalizeMoneyAmount(accountBalance)) < 0
                       ? 'text-destructive'
                       : 'text-muted-foreground',
                   )}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.7}
                   numberOfLines={1}
                 >
                   {isInvestmentCash ? `${I18n.t('investments.cash')} ` : ''}

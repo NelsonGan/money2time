@@ -50,18 +50,22 @@ function cashWithout(account: Account, own: OwnEntry | null): number {
 
 /**
  * The most that can be taken out of a holding on a day, in its own currency,
- * leaving everything taken out since still there to take. Line `own` counts as
- * never written, and keeps its place in the day it is on.
+ * leaving everything taken out since still there to take. Line `ownId` counts
+ * as never written; `createdAt` is its place in that day.
  */
-function mostOn(holding: InvestmentHolding, day: string, own: InvestmentEntry | null): number {
+function mostOn(
+  holding: InvestmentHolding,
+  day: string,
+  ownId: string | null,
+  createdAt: string,
+): number {
   const entries = investmentsRepository
     .listEntries([holding])
-    .filter((entry) => entry.id !== own?.id);
+    .filter((entry) => entry.id !== ownId);
   const history = investmentsRepository.historyOf(holding, entries);
-  const now = nowIso();
   const already = new Set(shortLines(holding, history).map(({ id }) => id));
   const saleOf = (taken: number): InvestmentEntry => ({
-    id: own?.id ?? 'taken',
+    id: ownId ?? 'taken',
     holdingId: holding.id,
     type: 'sell',
     date: day,
@@ -73,11 +77,12 @@ function mostOn(holding: InvestmentHolding, day: string, own: InvestmentEntry | 
     moveId: null,
     moveIncome: null,
     source: TRANSFER_SOURCE,
-    createdAt: own?.date === day ? own.createdAt : now,
-    updatedAt: now,
+    createdAt,
+    updatedAt: createdAt,
     deletedAt: null,
   });
-  const marker = saleOf(0);
+  // Of something: of nothing it would not sort as a sale, behind what came in at the same moment.
+  const marker = saleOf(1);
   const ordered = sortInvestmentEntries([...history, marker]);
   const { quantity } = holdingPosition(holding, ordered.slice(0, ordered.indexOf(marker)));
   if (quantity <= 0) return 0;
@@ -183,6 +188,25 @@ const lineId = (transactionId: string, holdingId: string) => `${transactionId}:$
 const lineExists = (id: string) =>
   getSQLite().getFirstSync('SELECT 1 FROM investment_entries WHERE id = ?', [id]) !== null;
 
+/** Whether a line, one deleted since too, still names this transfer as its money. */
+const holdsOn = (id: string, transactionId: string) =>
+  getSQLite().getFirstSync('SELECT 1 FROM investment_entries WHERE id = ? AND transaction_id = ?', [
+    id,
+    transactionId,
+  ]) !== null;
+
+/**
+ * When a line counts as recorded on a day: where it already was, if it is on
+ * that day, or else `otherwise`, as a price moved to another day comes last there.
+ */
+function placeOf(id: string, day: string, otherwise: string): string {
+  const row = getSQLite().getFirstSync<{ date: string; created: string }>(
+    'SELECT date, created_at AS created FROM investment_entries WHERE id = ?',
+    [id],
+  );
+  return row?.date === day ? row.created : otherwise;
+}
+
 function settleSide(
   transfer: Transaction,
   side: 'in' | 'out',
@@ -202,6 +226,13 @@ function settleSide(
       ? (amount * current.quantity) / Math.abs(current.cashAmount)
       : convert(amount, account.currency, holding.currency, rates).value;
   const day = dayKeyFromIsoLocal(transfer.date);
+  const id = current?.id ?? lineId(transfer.id, holding.id);
+  // One a sync lost goes back to when it was made, not after all recorded there since.
+  const createdAt = placeOf(
+    id,
+    day,
+    !current && capped && lineExists(id) ? transfer.createdAt : now,
+  );
 
   let cash = side === 'in' ? (transfer.toAmount ?? transfer.amount) : transfer.amount;
   let quantity = normalizeMoneyAmount(inHolding(cash));
@@ -213,7 +244,7 @@ function settleSide(
       cash = Math.min(cash, Math.max(0, -cashWithout(account, own)));
     }
     const wanted = inHolding(cash);
-    const most = mostOn(holding, day, current);
+    const most = mostOn(holding, day, id, createdAt);
     // Less than a cent over is rounding.
     if (wanted > most + 0.01) {
       if (!capped) {
@@ -226,10 +257,9 @@ function settleSide(
     quantity = normalizeMoneyAmount(Math.min(wanted, most));
   }
 
-  const id = current?.id ?? lineId(transfer.id, holding.id);
   if (quantity <= 0) {
     // Let go of the transfer, so a sync does not take it for a line it lost.
-    if (current) {
+    if (current || holdsOn(id, transfer.id)) {
       investmentsRepository.updateEntry(id, { deletedAt: now, transactionId: null }, now);
     }
     return current !== null;
@@ -243,8 +273,7 @@ function settleSide(
     cashAmount: side === 'in' ? -cash : cash,
     transactionId: transfer.id,
     source: current?.source ?? TRANSFER_SOURCE,
-    // On another day it comes after what is there, as a price moved to one does.
-    ...(current?.date === day ? {} : { createdAt: now }),
+    createdAt,
   };
   // It can have gone to another account and come back.
   if (current || lineExists(id))
@@ -285,7 +314,9 @@ export function mostToTransferOut(
   }
   // Money its own Add money put in stays there when the transfer turns round.
   const goes = own && (own.source === TRANSFER_SOURCE || own.type === 'sell');
-  const held = mostOn(holding, dayKeyFromIsoLocal(date), goes ? own : null);
+  const day = dayKeyFromIsoLocal(date);
+  const ownId = goes ? own.id : edited && lineId(edited.id, holding.id);
+  const held = mostOn(holding, day, ownId, ownId ? placeOf(ownId, day, nowIso()) : nowIso());
   // Corrected, it stays at the rate it was made at.
   const inAccount =
     own?.type === 'sell' && own.cashAmount && own.quantity
@@ -300,7 +331,7 @@ export function mostToTransferOut(
  * and lost its line: two phones ran the same one and each changed a half.
  */
 export function restoreLostTransferLines(): void {
-  // Oldest first, and what came in before what went out, which can need it.
+  // Oldest first: what came in, then between two of them, then what went out.
   const lost = getSQLite().getAllSync<{ id: string }>(
     `SELECT tx.id FROM investment_entries AS entry
      JOIN investment_holdings AS holding
@@ -315,11 +346,29 @@ export function restoreLostTransferLines(): void {
            AND live.deleted_at IS NULL
        )
      GROUP BY tx.id
-     ORDER BY substr(tx.date, 1, 10), MAX(holding.account_id = tx.from_account_id), tx.created_at`,
+     ORDER BY substr(tx.date, 1, 10),
+       CASE WHEN MAX(holding.account_id = tx.from_account_id) = 0 THEN 0
+         WHEN MAX(holding.account_id = tx.to_account_id) = 1 THEN 1 ELSE 2 END,
+       tx.created_at`,
     [getActiveLedgerId()],
   );
   if (lost.length === 0) return;
   getSQLite().withTransactionSync(() => {
     for (const { id } of lost) settleInvestmentTransfer(id, true);
   });
+}
+
+/** What a change to transfers has to know of each, read lightly: a bulk edit can have thousands. */
+export function transfersAsStored(
+  ids: readonly string[],
+): ReadonlyMap<string, Pick<Transaction, 'type' | 'fromAccountId' | 'toAccountId' | 'date'>> {
+  const rows = getSQLite().getAllSync<
+    Pick<Transaction, 'id' | 'type' | 'fromAccountId' | 'toAccountId' | 'date'>
+  >(
+    `SELECT id, type, from_account_id AS fromAccountId, to_account_id AS toAccountId, date
+     FROM transactions
+     WHERE deleted_at IS NULL AND id IN (SELECT value FROM json_each(?))`,
+    [JSON.stringify(ids)],
+  );
+  return new Map(rows.map((row) => [row.id, row]));
 }

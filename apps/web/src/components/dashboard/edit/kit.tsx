@@ -687,7 +687,7 @@ export function accountSections(model: Model, keep?: (string | null | undefined)
 /** Tabs that stand as a sheet's title: its words side by side, the open one underlined. */
 function TitleTabs<T extends string>({ options, value, onChange, label }: { options: { value: T; label: string }[]; value: T; onChange: (value: T) => void; label: string }) {
   return (
-    <span role="tablist" aria-label={label} className="flex items-center gap-4">
+    <span role="tablist" aria-label={label} className="flex min-w-0 items-center gap-4">
       {options.map((option) => (
         <button
           key={option.value}
@@ -695,7 +695,7 @@ function TitleTabs<T extends string>({ options, value, onChange, label }: { opti
           role="tab"
           aria-selected={option.value === value}
           onClick={() => onChange(option.value)}
-          className={`border-b-2 pb-1 font-extrabold transition-colors ${option.value === value ? "border-primary text-foreground" : "border-transparent text-foreground-muted hover:text-foreground"}`}
+          className={`min-w-0 truncate border-b-2 pb-1 font-extrabold transition-colors ${option.value === value ? "border-primary text-foreground" : "border-transparent text-foreground-muted hover:text-foreground"}`}
         >
           {option.label}
         </button>

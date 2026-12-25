@@ -452,15 +452,17 @@ export function AccountPickerSheet(props: AccountPickerSheetProps) {
   const picked = accounts.filter(({ id }) => id === singleSelectedId || selectedIdSet.has(id));
   const selectedIsInvestment =
     picked.length > 0 && picked.every(({ type }) => type === 'investment');
-  const [pickedSide, setPickedSide] = useState<PickerSide | null>(null);
+  // Kept while it is open: clearing what is ticked is no reason to turn the page.
+  const opensOn: PickerSide = selectedIsInvestment ? 'investments' : 'accounts';
+  const [pickedSide, setPickedSide] = useState(opensOn);
   const [wasVisible, setWasVisible] = useState(visible);
   if (wasVisible !== visible) {
     setWasVisible(visible);
-    if (visible) setPickedSide(null);
+    if (visible) setPickedSide(opensOn);
   }
   const hasBothSides = sectionsBySide.accounts.length > 0 && sectionsBySide.investments.length > 0;
   const side: PickerSide = hasBothSides
-    ? (pickedSide ?? (selectedIsInvestment ? 'investments' : 'accounts'))
+    ? pickedSide
     : sectionsBySide.investments.length > 0
       ? 'investments'
       : 'accounts';
@@ -512,9 +514,9 @@ export function AccountPickerSheet(props: AccountPickerSheetProps) {
                 }}
                 accessibilityRole="button"
                 accessibilityLabel={I18n.t('common.clear')}
-                className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 active:opacity-85"
+                className="shrink-0 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 active:opacity-85"
               >
-                <Text variant="caption" className="text-primary font-medium">
+                <Text variant="caption" numberOfLines={1} className="text-primary font-medium">
                   {I18n.t('common.clear')}
                 </Text>
               </Pressable>

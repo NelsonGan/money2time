@@ -279,6 +279,7 @@ import {
 import {
   changeTransfers,
   settleInvestmentTransfer,
+  transfersAsStored,
   worthAccountIds,
 } from '~/lib/repositories/investmentTransfers';
 import { itemsRepository } from '~/lib/repositories/itemsRepository';
@@ -5179,21 +5180,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         try {
           // What a transfer put into an investment follows its new amount, day or accounts.
           let invested = false;
-          const worth = worthAccountIds();
-          // As stored now: a write queued before this one may not have drawn yet.
-          const storedById = new Map(
-            worth.size > 0
-              ? transactionsRepository.listByIds(writtenIds).map((tx) => [tx.id, tx] as const)
-              : [],
+          const edited = normalizedUpdates.filter(
+            ({ input }) =>
+              movesOtherAccounts(input) ||
+              'amount' in input ||
+              'toAmount' in input ||
+              'date' in input,
           );
-          const moved = normalizedUpdates
-            .filter(
-              ({ input }) =>
-                movesOtherAccounts(input) ||
-                'amount' in input ||
-                'toAmount' in input ||
-                'date' in input,
-            )
+          const worth: ReadonlySet<string> = edited.length > 0 ? worthAccountIds() : new Set();
+          // As stored now: a write queued before this one may not have drawn yet.
+          const storedById = transfersAsStored(worth.size > 0 ? edited.map(({ id }) => id) : []);
+          const moved = edited
             .flatMap(({ id, input }) => {
               const before = storedById.get(id);
               if (!before) return [];

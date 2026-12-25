@@ -463,3 +463,84 @@ it('does not delete what another investment has spent since', () => {
   expect(() => investmentsRepository.deleteHolding(holdingOf(kdi).id)).toThrow();
   expect(state(epf)).toMatchObject({ value: 0, cash: 0 });
 });
+
+it('moves a deposit and the withdrawal that needs it in one moment, whatever their ids', () => {
+  jest.useFakeTimers({ now: new Date('2026-10-20T10:00:00Z') });
+  try {
+    move(bank, kdi, 500, 'z-in');
+    move(kdi, bank, 1500, 'a-out');
+    transactionsRepository.updateMany(
+      ['z-in', 'a-out'].map((id) => ({ id, input: { date: '2026-10-10' } })),
+      undefined,
+      (write) =>
+        changeTransfers(['z-in', 'a-out'], () => {
+          write();
+          settleInvestmentTransfer('z-in');
+          settleInvestmentTransfer('a-out');
+        }),
+    );
+    expect(state(kdi)).toMatchObject({ value: 0, cash: 0 });
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+describe('a line that a sync lost', () => {
+  const lose = (...ids: string[]) =>
+    ids.forEach((id) =>
+      app.db.runSync("UPDATE investment_entries SET deleted_at = 'x' WHERE transaction_id = ?", [
+        id,
+      ]),
+    );
+
+  it('goes back before the worth typed after it that day', () => {
+    move(bank, kdi, 500);
+    app.db.runSync(
+      "UPDATE investment_entries SET created_at = '2026-10-05T10:00:00Z' WHERE transaction_id = 't1'",
+    );
+    investmentsRepository.insertEntry(
+      holdingOf(kdi).id,
+      { type: 'price', date: '2026-10-05', price: 1550, createdAt: '2026-10-05T12:00:00Z' },
+      '2026-10-05T12:00:00Z',
+    );
+    expect(state(kdi)).toMatchObject({ value: 1550, gain: 50 });
+    lose('t1');
+    restoreLostTransferLines();
+    expect(state(kdi)).toMatchObject({ value: 1550, gain: 50 });
+  });
+
+  it('comes in from another investment before it goes on from there', () => {
+    const epf = invest('EPF', 'value');
+    move(kdi, epf, 500);
+    move(epf, bank, 1500, 't2');
+    app.db.runSync("UPDATE transactions SET created_at = '2026-01-01' WHERE id = 't2'");
+    lose('t1', 't2');
+    restoreLostTransferLines();
+    expect(state(epf)).toMatchObject({ value: 0, cash: 0 });
+    expect(state(kdi)).toMatchObject({ value: 500, cash: 0 });
+  });
+
+  it('is not one that cash covered when the transfer came back', () => {
+    move(kdi, bank, 400);
+    const other = accountsRepository.create({
+      name: 'Other',
+      type: 'debit',
+      currency: 'MYR',
+      includeInTotals: true,
+      startingBalance: 1000,
+    });
+    edit({ fromAccountId: other });
+    transactionsRepository.createWithId('cash', {
+      type: 'income',
+      amount: 500,
+      currency: 'MYR',
+      date: '2026-09-02',
+      accountId: kdi,
+    });
+    edit({ fromAccountId: kdi });
+    expect(state(kdi)).toMatchObject({ value: 1000, cash: 100 });
+    transactionsRepository.softDelete('cash');
+    restoreLostTransferLines();
+    expect(state(kdi)).toMatchObject({ value: 1000, cash: -400 });
+  });
+});
