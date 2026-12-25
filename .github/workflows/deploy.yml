@@ -345,8 +345,7 @@ jobs:
       # keyed by the file's contents and by its own configuration (the Babel
       # config and every transform option), so a restored cache only skips
       # files whose result would be the same. Resolving imports and assets, the
-      # thing this job is here to check, is never cached. With the cache the
-      # bundle takes about half the time. Each platform has its own cache: a
+      # thing this job is here to check, is never cached. Each platform has its own cache: a
       # file is transformed once per platform.
       #
       # The key adds what changes a transform without Metro noticing: the
@@ -361,7 +360,7 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ${{ runner.temp }}/metro-cache
-          key: metro-${{ runner.os }}-${{ matrix.platform }}-${{ hashFiles('pnpm-lock.yaml', 'patches/**', 'apps/mobile/babel.config.js', 'apps/mobile/metro.config.js', 'apps/mobile/tailwind.config.js', 'apps/mobile/global.css', 'apps/mobile/scripts/babel/**', 'apps/mobile/scripts/metro/**') }}
+          key: metro-dev-${{ runner.os }}-${{ matrix.platform }}-${{ hashFiles('pnpm-lock.yaml', 'patches/**', 'apps/mobile/babel.config.js', 'apps/mobile/metro.config.js', 'apps/mobile/tailwind.config.js', 'apps/mobile/global.css', 'apps/mobile/scripts/babel/**', 'apps/mobile/scripts/metro/**') }}
           lookup-only: ${{ github.event_name == 'push' }}
 
       - name: Set up dependencies
@@ -371,11 +370,23 @@ jobs:
           directory: apps/mobile
           node-version: 24
 
+      # Nobody runs this bundle, so it is not minified or optimized: turning a
+      # finished bundle into optimized bytecode takes longer than the rest of a
+      # cached run. Hermes still compiles it, without optimizing, so code it
+      # does not accept fails here. The store build and the update make the
+      # real bytecode, and fail before they upload if they cannot.
       - name: Bundle app
         if: github.event_name == 'pull_request' || steps.metro.outputs.cache-hit != 'true'
         env:
           EXPO_METRO_CACHE_OUTPUT_DIR: ${{ runner.temp }}/metro-cache
-        run: pnpm exec expo export --platform ${{ matrix.platform }} --output-dir "$RUNNER_TEMP/expo-export"
+        run: |
+          pnpm exec expo export --platform ${{ matrix.platform }} --no-minify --no-bytecode --output-dir "$RUNNER_TEMP/expo-export"
+          # The compiler React Native itself depends on, as in a real build.
+          hermes=$(node -p "path.dirname(require.resolve('hermes-compiler/package.json', { paths: [path.dirname(require.resolve('react-native/package.json'))] }))")
+          bundle=$(find "$RUNNER_TEMP/expo-export/_expo/static/js/${{ matrix.platform }}" -name '*.js' | head -n 1)
+          [ -s "$bundle" ] || { echo "::error::expo export wrote no JavaScript bundle."; exit 1; }
+          "$hermes/hermesc/linux64-bin/hermesc" -emit-binary -O0 -w -out "$RUNNER_TEMP/check.hbc" "$bundle"
+          ls -l "$RUNNER_TEMP/check.hbc"
 
   # The one check to read on a pull request: green means `checks`, `lint` and
   # both `bundle` jobs passed (or `bundle` had nothing to do). They are separate jobs
