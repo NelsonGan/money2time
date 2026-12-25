@@ -1,0 +1,590 @@
+import type * as AppContextModule from '~/context/AppContext';
+import { getDb, getSQLite } from '~/lib/db/client';
+import { accountsRepository } from '~/lib/repositories/accountsRepository';
+import { albumsRepository } from '~/lib/repositories/albumsRepository';
+import { exchangeRatesRepository } from '~/lib/repositories/exchangeRatesRepository';
+import { transactionSplitsRepository } from '~/lib/repositories/transactionSplitsRepository';
+import {
+  type CreateTransactionInput,
+  transactionsRepository,
+} from '~/lib/repositories/transactionsRepository';
+import type { TransactionSplit, TransactionWithRelations } from '~/types';
+
+import { openAppDatabase } from '../helpers/appDatabase';
+import { renderProvider, resetHooks } from '../helpers/hooksRuntime';
+
+// Split bill and payback actions read back only the rows they wrote. These run
+// the app's real provider and repositories on real SQLite and hold the result
+// against a full reload: the same rows, fields, order and balances.
+
+jest.mock('react', () => require('../helpers/hooksRuntime').hooksReact);
+jest.mock('react-native', () => require('../helpers/hooksRuntime').anyModule());
+jest.mock('expo-sqlite', () => require('../helpers/hooksRuntime').anyModule());
+jest.mock('expo-splash-screen', () => require('../helpers/hooksRuntime').anyModule());
+jest.mock('expo-file-system/next', () => require('../helpers/hooksRuntime').anyModule());
+jest.mock('expo-secure-store', () => require('../helpers/hooksRuntime').anyModule());
+jest.mock('expo-document-picker', () => require('../helpers/hooksRuntime').anyModule());
+jest.mock('expo-sharing', () => require('../helpers/hooksRuntime').anyModule());
+jest.mock('~/services/haptics', () => require('../helpers/hooksRuntime').anyModule());
+jest.mock('~/services/notifications', () => require('../helpers/hooksRuntime').anyModule());
+jest.mock('~/services/autoBackup', () => ({
+  registerBackgroundTask: jest.fn(),
+  unregisterBackgroundTask: jest.fn(),
+  runAutoBackupIfDue: async () => ({ skipped: true }),
+}));
+// No network: the rates are the ones stored below.
+jest.mock('~/services/exchangeRates', () => ({
+  ...jest.requireActual('~/services/exchangeRates'),
+  runRateRefreshIfDue: async () => ({ skipped: true }),
+  refreshRatesNow: async () => undefined,
+}));
+jest.mock('~/services/userAssetGc', () => ({
+  runUserAssetGc: jest.fn(),
+  runUserAssetGcBackfillOnce: jest.fn(),
+}));
+jest.mock('~/lib/db/client', () => ({
+  getSQLite: jest.fn(),
+  getDb: jest.fn(),
+  initializeDatabase: () => ({ isDowngrade: false }),
+}));
+jest.mock('drizzle-orm', () => ({
+  ...jest.requireActual('../../node_modules/drizzle-orm/index.cjs'),
+  ...jest.requireActual('../../node_modules/drizzle-orm/sqlite-core/index.cjs'),
+}));
+
+const {
+  AppProvider,
+  useApp: readApp,
+  useTransactions: readTransactions,
+} = require('~/context/AppContext') as typeof AppContextModule;
+
+let db: ReturnType<typeof openAppDatabase>;
+let list: jest.SpyInstance;
+
+const render = () => renderProvider(AppProvider as never);
+const app = () => readApp();
+const rows = () => readTransactions().transactions;
+const row = (id: string) => rows().find((tx) => tx.id === id);
+const splitsOf = (id: string) => row(id)?.splits ?? [];
+
+/** Lets every deferred write and the reads after it finish. */
+function settle() {
+  for (let step = 0; step < 4; step += 1) {
+    render();
+    jest.advanceTimersByTime(1);
+  }
+  jest.advanceTimersByTime(400);
+  render();
+}
+
+/** What is on screen is what a full reload would put there. */
+function expectSameAsReload() {
+  const calls = list.mock.calls.length;
+  const reloaded = transactionsRepository.list();
+  expect(rows().map((tx) => tx.id)).toEqual(reloaded.map((tx) => tx.id));
+  expect(rows()).toEqual(reloaded);
+  const balances = (all: { accountId: string; balance: number }[]) =>
+    new Map(all.map(({ accountId, balance }) => [accountId, balance]));
+  expect(balances(readTransactions().accountBalances)).toEqual(
+    balances(accountsRepository.getBalances()),
+  );
+  list.mock.calls.length = calls;
+}
+
+type SplitDraftInput = AppContextModule.SplitDraftInput;
+const me = (amount: number): SplitDraftInput => ({
+  personName: null,
+  amount,
+  isSelf: true,
+  paybackAccountId: null,
+});
+const friend = (name: string, amount: number, extra: Partial<SplitDraftInput> = {}) => ({
+  personName: name,
+  amount,
+  isSelf: false,
+  paybackAccountId: null,
+  ...extra,
+});
+const expense = (amount: number, extra: Partial<CreateTransactionInput> = {}) =>
+  ({
+    type: 'expense',
+    amount,
+    currency: 'MYR',
+    date: '2026-12-10',
+    accountId: 'bank',
+    categoryId: 'food',
+    note: 'Dinner',
+    ...extra,
+  }) as CreateTransactionInput;
+const draftOf = (split: TransactionSplit): SplitDraftInput => ({ ...split, paid: undefined });
+
+function addBill(friends: SplitDraftInput[] = [friend('Ana', 30), friend('Ben', 30)]) {
+  const id = app().createTransactionWithSplits(expense(90), [me(30), ...friends]);
+  settle();
+  return id;
+}
+/** A bill Ana paid, of which the user owes 40. */
+function addFriendPaidBill() {
+  const id = app().createTransactionWithSplits(expense(40, { accountId: null }), [
+    me(40),
+    friend('Ana', 0, { isPayer: true, shareAmount: 20 }),
+    friend('Ben', 0, { shareAmount: 20 }),
+  ]);
+  settle();
+  return id;
+}
+
+beforeEach(() => {
+  jest.useFakeTimers({ now: new Date('2026-12-25T10:00:00.000Z') });
+  db = openAppDatabase();
+  (getSQLite as jest.Mock).mockReturnValue(db.db);
+  (getDb as jest.Mock).mockReturnValue(db.orm);
+  db.db.execSync(`
+    INSERT INTO settings (id,app_user_id,currency_code,currency_symbol,created_at,updated_at)
+      VALUES ('primary','test','MYR','RM','x','x');
+    INSERT INTO categories (id,name,type,icon,created_at,updated_at)
+      VALUES ('food','Food','expense','utensils','x','x');
+    INSERT INTO accounts (id,name,type,currency,created_at,updated_at) VALUES
+      ('bank','Bank','bank','MYR','x','x'),('cash','Cash','cash','MYR','x','x'),
+      ('usd','Dollars','bank','USD','x','x'),('eur','Euros','bank','EUR','x','x');
+  `);
+  exchangeRatesRepository.setManualRate('MYR', 'USD', 0.23, '2026-12-01');
+  exchangeRatesRepository.setManualRate('MYR', 'EUR', 0.21, '2026-12-01');
+  list = jest.spyOn(transactionsRepository, 'list');
+  render();
+  settle();
+  list.mockClear();
+});
+afterEach(() => {
+  resetHooks();
+  jest.restoreAllMocks();
+  jest.useRealTimers();
+  db.close();
+});
+
+const friendRow = (billId: string, name = 'Ana') =>
+  splitsOf(billId).find((split) => split.personName === name && !split.paidAt)!;
+const payerRow = (billId: string) => splitsOf(billId).find((split) => split.isPayer)!;
+
+describe('each action reads back only what it wrote', () => {
+  it.each<[string, () => void]>([
+    ['a new bill', () => void addBill()],
+    [
+      'a new bill with a friend who paid into another account',
+      () =>
+        void addBill([
+          friend('Ana', 30, {
+            paybackAccountId: 'cash',
+            paid: { paidAt: '2026-12-10T00:00:00.000Z', paidTransactionId: null },
+          }),
+          friend('Ben', 30),
+        ]),
+    ],
+    [
+      'Mark paid into the same account',
+      () => app().markSplitPaid(friendRow(addBill()).id, { paybackAccountId: 'bank' }),
+    ],
+    [
+      'Mark paid into an account in another currency',
+      () => app().markSplitPaid(friendRow(addBill()).id, { paybackAccountId: 'usd' }),
+    ],
+    [
+      'a part payment',
+      () => app().recordSplitPayment(friendRow(addBill()).id, 12.5, { paybackAccountId: 'cash' }),
+    ],
+    [
+      'undoing a part payment, which folds it back into the share',
+      () => {
+        const bill = addBill();
+        app().recordSplitPayment(friendRow(bill).id, 12.5, { paybackAccountId: 'cash' });
+        settle();
+        app().markSplitUnpaid(splitsOf(bill).find((split) => split.paidAt)!.id);
+      },
+    ],
+    [
+      'another payback account',
+      () => app().updateSplitPaybackAccount(friendRow(addBill()).id, 'eur'),
+    ],
+    [
+      'removing a paid share',
+      () => {
+        const bill = addBill();
+        const { id } = friendRow(bill);
+        app().markSplitPaid(id, { paybackAccountId: 'cash' });
+        settle();
+        app().deleteSplit(id);
+      },
+    ],
+    [
+      'edited shares',
+      () => {
+        const bill = addBill();
+        const [self, ana] = splitsOf(bill);
+        app().updateTransactionSplits(bill, [
+          { ...draftOf(self!), amount: 50 },
+          { ...draftOf(ana!), personName: 'Anna' },
+          friend('Cy', 10),
+        ]);
+      },
+    ],
+    [
+      'paying a friend back in full, and undoing it',
+      () => {
+        const bill = addFriendPaidBill();
+        app().recordPayBack(payerRow(bill).id, 40, { accountId: 'usd' });
+        settle();
+        expectSameAsReload();
+        app().undoPayBackPayer(payerRow(bill).id);
+      },
+    ],
+    [
+      'paying a friend back in part, and undoing it',
+      () => {
+        const bill = addFriendPaidBill();
+        app().recordPayBack(payerRow(bill).id, 15, { accountId: 'usd' });
+        settle();
+        expect(rows()).toHaveLength(3);
+        expectSameAsReload();
+        app().undoPayBackPart(splitsOf(bill).find((split) => split.partOfSplitId)!.id);
+      },
+    ],
+    [
+      'deleting a payback, which reopens the share',
+      () => {
+        const bill = addBill();
+        app().markSplitPaid(friendRow(bill).id, { paybackAccountId: 'usd' });
+        settle();
+        app().deleteTransaction(rows().find((tx) => tx.type === 'transfer')!.id);
+      },
+    ],
+    [
+      'deleting a refund, which reopens the expense',
+      () => {
+        const id = app().createTransaction(expense(20, { reimbursable: true }));
+        settle();
+        app().markTransactionReimbursed(id, { accountId: 'cash' });
+        settle();
+        app().deleteTransaction(row(id)!.reimbursementTransactionId!);
+      },
+    ],
+  ])('%s', (_name, act) => {
+    transactionsRepository.createWithId('other', expense(5, { date: '2026-12-11' }));
+    app().refreshAll();
+    settle();
+    list.mockClear();
+    act();
+    settle();
+    expect(list).not.toHaveBeenCalled();
+    expectSameAsReload();
+  });
+
+  it.each(['markSplitUnpaid', 'deleteSplit', 'deleteTransaction'] as const)(
+    '%s takes out a fee the list was given back before the write',
+    (action) => {
+      const bill = addBill();
+      const { id } = friendRow(bill);
+      app().markSplitPaid(id, { paybackAccountId: 'cash' });
+      settle();
+      const transfer = rows().find((tx) => tx.type === 'transfer')!;
+      // From another phone: stored, and not in the list when the user taps.
+      transactionsRepository.createWithId('fee', expense(1, { feeOfId: transfer.id }));
+      app()[action](action === 'deleteTransaction' ? transfer.id : id);
+      app().refreshAll(); // a sync lands between the tap and its write
+      render();
+      expect(row('fee')).toBeDefined();
+      list.mockClear();
+      settle();
+      expect(row('fee')).toBeUndefined();
+      expect(row(transfer.id)).toBeUndefined();
+      expect(list).not.toHaveBeenCalled();
+      expectSameAsReload();
+    },
+  );
+});
+
+describe('the whole ledger is still read', () => {
+  it('when a write fails halfway, and nothing of it stays', () => {
+    const bill = addBill();
+    list.mockClear();
+    const before = transactionsRepository.list();
+    list.mockClear();
+    jest.spyOn(transactionSplitsRepository, 'update').mockImplementationOnce(() => {
+      throw new Error('disk I/O error');
+    });
+    app().markSplitPaid(friendRow(bill).id, { paybackAccountId: 'cash' });
+    settle();
+    expect(list).toHaveBeenCalled();
+    expect(rows()).toEqual(before);
+    expectSameAsReload();
+  });
+
+  it('when the rows cannot be read back by id', () => {
+    const bill = addBill();
+    list.mockClear();
+    jest.spyOn(transactionsRepository, 'listByIds').mockImplementationOnce(() => {
+      throw new Error('disk I/O error');
+    });
+    app().markSplitPaid(friendRow(bill).id, { paybackAccountId: 'cash' });
+    settle();
+    expect(list).toHaveBeenCalledTimes(1);
+    expectSameAsReload();
+  });
+
+  it("for a bill that is a shared album's", () => {
+    const bill = addBill();
+    db.db.runSync("UPDATE transactions SET album_group_id = 'group' WHERE id = ?", [bill]);
+    app().refreshAll();
+    settle();
+    list.mockClear();
+    app().markSplitPaid(friendRow(bill).id, { paybackAccountId: 'cash' });
+    settle();
+    expect(list).toHaveBeenCalledTimes(1);
+    list.mockClear();
+    app().deleteTransaction(rows().find((tx) => tx.type === 'transfer')!.id);
+    settle();
+    expect(list).toHaveBeenCalledTimes(1);
+    expectSameAsReload();
+  });
+});
+
+it('paying a part back on a bill in an album ends as a reload would show it', () => {
+  const bill = addFriendPaidBill();
+  const album = albumsRepository.create({ name: 'Trip' } as never);
+  albumsRepository.addTransactions(album, [bill]);
+  app().recordPayBack(payerRow(bill).id, 15, { accountId: 'usd' });
+  settle();
+  expectSameAsReload();
+});
+
+it('two quick taps on one share pay it once', () => {
+  const bill = addBill();
+  const { id } = friendRow(bill);
+  app().markSplitPaid(id, { paybackAccountId: 'cash' });
+  app().markSplitPaid(id, { paybackAccountId: 'cash' });
+  settle();
+  expect(rows()).toHaveLength(2);
+  expectSameAsReload();
+});
+
+it('a second tap that finds the share already paid leaves no transfer behind', () => {
+  const bill = addBill();
+  const { id } = friendRow(bill);
+  app().markSplitPaid(id, { paybackAccountId: 'cash' });
+  render();
+  app().refreshAll(); // a sync reloads before the write: the share reads as owed again
+  render();
+  app().markSplitPaid(id, { paybackAccountId: 'usd' });
+  render();
+  expect(rows()).toHaveLength(2);
+  settle();
+  expect(rows()).toHaveLength(2);
+  expectSameAsReload();
+});
+
+it.each(['a plain delete', 'a new fee'])(
+  '%s holds when a sync reloads before its write',
+  (what) => {
+    const bill = addBill();
+    app().markSplitPaid(friendRow(bill).id, { paybackAccountId: 'cash' });
+    const plain = app().createTransaction(expense(5));
+    settle();
+    const transfer = rows().find((tx) => tx.type === 'transfer')!;
+    if (what === 'a new fee') {
+      app().saveTransferFee(transfer, { amount: 1, side: 'from', categoryId: 'food' });
+    } else {
+      app().deleteTransaction(plain);
+    }
+    render();
+    app().refreshAll();
+    settle();
+    expect(rows()).toHaveLength(what === 'a new fee' ? 4 : 2);
+    expectSameAsReload();
+  },
+);
+
+it.each(['marking a refund', 'undoing a refund'])(
+  '%s holds when a sync reloads before its write',
+  (what) => {
+    const id = app().createTransaction(expense(20, { reimbursable: true }));
+    settle();
+    if (what === 'undoing a refund') {
+      app().markTransactionReimbursed(id, { accountId: 'cash' });
+      settle();
+      app().unmarkTransactionReimbursed(id);
+    } else {
+      app().markTransactionReimbursed(id, { accountId: 'cash' });
+    }
+    render();
+    app().refreshAll();
+    settle();
+    expect(rows()).toHaveLength(what === 'undoing a refund' ? 1 : 2);
+    expectSameAsReload();
+  },
+);
+
+it('a delete too big to read back row by row holds when a sync reloads before its write', () => {
+  const ids = Array.from({ length: 501 }, (_, index) => `plain-${index}`);
+  ids.forEach((id) => transactionsRepository.createWithId(id, expense(1)));
+  transactionsRepository.createWithId('kept', expense(5));
+  app().refreshAll();
+  settle();
+  app().deleteTransactionsBulk(ids);
+  render();
+  app().refreshAll();
+  settle();
+  expect(rows().map((tx) => tx.id)).toEqual(['kept']);
+  expectSameAsReload();
+});
+
+// A small generator, so a failing sequence can be run again by its seed.
+function randomFrom(seed: number) {
+  let state = seed;
+  const next = () => {
+    state = (state * 1664525 + 1013904223) % 4294967296;
+    return state / 4294967296;
+  };
+  return {
+    chance: (odds: number) => next() < odds,
+    pick: <T>(items: readonly T[]): T | undefined => items[Math.floor(next() * items.length)],
+    amount: (max: number) => Math.max(0.01, Math.round(next() * max * 100) / 100),
+  };
+}
+
+const SEEDS = Array.from({ length: 24 }, (_, index) => index + 1);
+it.each(SEEDS)('any sequence of taps ends as a reload would show it (seed %i)', (seed) => {
+  const { chance, pick, amount } = randomFrom(seed);
+  const days = ['2026-12-08', '2026-12-10', '2026-12-10T09:30:00.000', '2026-12-25'];
+  const account = () => pick(['bank', 'cash', 'usd', 'eur'])!;
+  for (let index = 0; index < 12; index += 1) {
+    transactionsRepository.create(
+      expense(amount(50), {
+        date: pick(days)!,
+        accountId: account(),
+        currency: pick(['MYR', 'USD'])!,
+        reimbursable: chance(0.4),
+      }),
+    );
+  }
+  db.db.execSync('UPDATE transactions SET day_order = 30000 WHERE rowid % 5 = 0');
+  app().refreshAll();
+  settle();
+
+  const bills = () => rows().filter((tx) => tx.splits?.length);
+  const shares = (wanted: (split: TransactionSplit, bill: TransactionWithRelations) => boolean) =>
+    bills().flatMap((bill) => bill.splits!.filter((split) => wanted(split, bill)));
+  const owedToMe = () =>
+    pick(shares((s, bill) => !s.isSelf && !s.paidAt && !bill.splits!.some((o) => o.isPayer)));
+  const payer = (paid: boolean) => pick(shares((s) => s.isPayer && !!s.paidAt === paid));
+
+  const actions: Record<string, () => void> = {
+    bill: () => {
+      const [ana, ben, mine] = [amount(60), amount(60), amount(60)];
+      const paid = { paidAt: '2026-12-10T00:00:00.000Z', paidTransactionId: null };
+      app().createTransactionWithSplits(
+        expense(chance(0.3) ? mine + ben : mine + ana + ben, {
+          date: pick(days)!,
+          accountId: account(),
+          currency: pick(['MYR', 'USD', 'EUR'])!,
+        }),
+        [
+          me(mine),
+          friend('Ana', ana, chance(0.3) ? { paid, paybackAccountId: account() } : {}),
+          friend('Ben', ben),
+        ],
+      );
+    },
+    friendPaid: () => {
+      const mine = amount(60);
+      app().createTransactionWithSplits(
+        expense(mine, { date: pick(days)!, accountId: null, currency: pick(['MYR', 'USD'])! }),
+        [me(mine), friend('Ana', 0, { isPayer: true, shareAmount: amount(60) })],
+      );
+    },
+    markPaid: () => {
+      const split = owedToMe();
+      if (split) app().markSplitPaid(split.id, { paybackAccountId: account() });
+    },
+    partPaid: () => {
+      const split = owedToMe();
+      if (split)
+        app().recordSplitPayment(split.id, amount(split.amount), { paybackAccountId: account() });
+    },
+    unpaid: () => {
+      const split = pick(
+        shares((s) => !s.isSelf && !!s.paidAt && !s.isPayer && s.shareAmount == null),
+      );
+      if (split) app().markSplitUnpaid(split.id);
+    },
+    paybackAccount: () => {
+      const split = owedToMe();
+      if (split) app().updateSplitPaybackAccount(split.id, account());
+    },
+    removeShare: () => {
+      const split = pick(shares((s) => !s.isSelf && !s.isPayer && s.shareAmount == null));
+      if (split) app().deleteSplit(split.id);
+    },
+    editShares: () => {
+      const bill = pick(bills().filter((tx) => !tx.splits!.some((s) => s.isPayer)));
+      if (!bill) return;
+      const kept = bill.splits!.filter((s) => s.isSelf || chance(0.8));
+      app().updateTransactionSplits(bill.id, [
+        ...kept.map((s) => ({
+          ...draftOf(s),
+          personName: s.isSelf ? null : pick(['Ana', 'Zed'])!,
+        })),
+        ...(chance(0.4) ? [friend('Cy', amount(20))] : []),
+      ]);
+      if (chance(0.5)) app().updateTransaction(bill.id, { note: 'Edited', amount: amount(90) });
+    },
+    payBack: () => {
+      const split = payer(false);
+      const owed = split && splitsOf(split.transactionId).find((s) => s.isSelf)!.amount;
+      if (split && owed) app().recordPayBack(split.id, owed, { accountId: account() });
+    },
+    undoPayBack: () => {
+      const split = payer(true);
+      if (split) app().undoPayBackPayer(split.id);
+    },
+    payBackPart: () => {
+      const split = payer(false);
+      if (split) app().recordPayBack(split.id, amount(30), { accountId: account() });
+    },
+    undoPayBackPart: () => {
+      const split = pick(shares((s) => !!s.partOfSplitId && s.shareAmount != null));
+      if (split) app().undoPayBackPart(split.id);
+    },
+    fee: () => {
+      const transfer = pick(rows().filter((tx) => tx.type === 'transfer'));
+      if (transfer)
+        app().saveTransferFee(transfer, { amount: 1, side: 'from', categoryId: 'food' });
+    },
+    refund: () => {
+      const tx = pick(rows().filter((item) => item.reimbursable && !item.reimbursedAt));
+      if (tx) app().markTransactionReimbursed(tx.id, { accountId: account() });
+    },
+    remove: () => {
+      const ids = [pick(rows())?.id, chance(0.5) ? pick(rows())?.id : undefined];
+      app().deleteTransactionsBulk(ids.filter((id) => id !== undefined));
+    },
+    removeLinked: () => {
+      const tx = pick(rows().filter((item) => item.type === 'transfer' || item.reimbursementOfId));
+      if (tx) app().deleteTransaction(tx.id);
+    },
+  };
+  const names = [...Object.keys(actions), 'bill', 'markPaid', 'partPaid', 'markPaid'];
+  for (let step = 0; step < 40; step += 1) {
+    const name = pick(names)!;
+    actions[name]!();
+    // Sometimes the next tap comes before this one is drawn, written or read
+    // back, and sometimes a sync reloads everything in between.
+    if (chance(0.7)) render();
+    if (chance(0.15)) app().refreshAll();
+    if (chance(0.3)) jest.advanceTimersByTime(pick([0, 1])!);
+    if (chance(0.6)) {
+      settle();
+      expectSameAsReload();
+    }
+  }
+  settle();
+  expectSameAsReload();
+});

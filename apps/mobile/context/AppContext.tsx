@@ -2906,6 +2906,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [scheduleRefreshTransactions],
   );
 
+  // After a split bill's write. `otherIds`: every row it wrote or deleted
+  // besides the bill itself. Reads only those again, or the whole ledger when
+  // they are not all known: `billId` null (the write failed, or stopped as the
+  // share had changed since the tap), the bill gone, or a shared album's bill,
+  // whose entries follow the album's group.
+  const refreshBillRows = useCallback(
+    (billId: string | null, otherIds: readonly string[] = []) => {
+      try {
+        const bill = billId ? transactionsRepository.getStored(billId) : null;
+        if (bill && !bill.albumGroupId) {
+          reconcileStoredTransactions([bill.id, ...otherIds]);
+          return;
+        }
+      } catch {
+        // Not readable row by row: the reload reports what is wrong.
+      }
+      scheduleRefreshTransactions();
+    },
+    [reconcileStoredTransactions, scheduleRefreshTransactions],
+  );
+
   useEffect(() => {
     perfMark('data_load_start');
     setIsLoading(true);
@@ -4534,6 +4555,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         ...resolveRelationNames(normalizedInput),
       };
       setTransactions((prev) => insertTransactionsByDateDesc(prev, [optimistic]));
+      const reloadsAtInsert = transactionReloadsRef.current;
       runDeferredWrite(() => {
         try {
           // The transfer's write ran first; without it the fee has no transfer.
@@ -4554,7 +4576,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             setAlbums(albumsRepository.list());
           }
           const persisted = transactionsRepository.getById(id);
-          setTransactions((prev) => reconcileTransactionRow(prev, id, persisted));
+          const reloaded = transactionReloadsRef.current !== reloadsAtInsert;
+          setTransactions((prev) => reconcileTransactionRow(prev, id, persisted, reloaded));
         } catch (error) {
           setTransactions((prev) => prev.filter((tx) => tx.id !== id));
           reportError(error, { scope: 'transfer_fee_create' });
@@ -6385,6 +6408,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         });
       });
 
+      // The bills whose own row or shares change below.
+      const restoredBillIds = new Set([
+        ...restoreByParentId.keys(),
+        ...droppedPayBackParts.values(),
+      ]);
+      // A shared album's entries follow its group, so those are read whole.
+      const touchesSharedAlbum =
+        groupTaken.size > 0 ||
+        linkedRef.current.bills.some((tx) => tx.albumGroupId && restoredBillIds.has(tx.id));
+
       const reopenExpenseIdSet = new Set(reopenExpenseIds);
       setTransactions((prev) =>
         updateTransactionsByDateDesc(prev, (tx) => {
@@ -6452,15 +6485,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       // and rides along in every backup forever.
       const deletedHadReceipt = linkedRef.current.receipts.some((tx) => idSet.has(tx.id));
       // With no split or refund to put back, the rows taken out above are the
-      // whole change, so only the balances need reading again.
+      // whole change.
       const removedRowsOnly =
         parentTxIdsWithSplits.size === 0 &&
         restoreByParentId.size === 0 &&
         droppedPayBackParts.size === 0 &&
         reopenExpenseIds.length === 0;
       runDeferredWrite(() => {
-        let reload = !removedRowsOnly;
+        let reload = !removedRowsOnly && touchesSharedAlbum;
+        // Every row this write changes or deletes.
+        const writtenIds = [...uniqueIds, ...restoredBillIds, ...reopenExpenseIds];
         try {
+          writtenIds.push(...transactionsRepository.feeIdsOf(uniqueIds));
           transactionsRepository.softDeleteMany(uniqueIds);
           // A trade it paid for is not paid for from anywhere any more.
           if (investmentEntriesRef.current.some((entry) => idSet.has(entry.transactionId ?? ''))) {
@@ -6542,13 +6578,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           reload = true;
         }
         if (reload) scheduleRefreshTransactions();
-        else refreshAccountBalances();
+        // Also for rows only taken out: a reload since the tap put them back.
+        else reconcileStoredTransactions(writtenIds);
       });
     },
     [
       accountCurrencyOf,
       deleteGroupEntries,
-      refreshAccountBalances,
+      reconcileStoredTransactions,
       refreshInvestments,
       scheduleRefreshTransactions,
     ],
@@ -6858,13 +6895,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         } catch {
           scheduleRefreshTransactions();
         }
-        refreshAccountBalances();
+        reconcileStoredTransactions([id, refundId]);
       });
     },
     [
       accounts,
       buildSnapshot,
-      refreshAccountBalances,
+      reconcileStoredTransactions,
       resolveRelationNames,
       scheduleRefreshTransactions,
     ],
@@ -6906,10 +6943,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         } catch {
           scheduleRefreshTransactions();
         }
-        refreshAccountBalances();
+        reconcileStoredTransactions(refundId ? [id, refundId] : [id]);
       });
     },
-    [refreshAccountBalances, scheduleRefreshTransactions],
+    [reconcileStoredTransactions, scheduleRefreshTransactions],
   );
 
   const createTransactionWithSplits = useCallback(
@@ -7068,6 +7105,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         insertTransactionsByDateDesc(prev, [optimisticParent, ...optimisticTransfers]),
       );
       runDeferredWrite(() => {
+        let writtenBillId: string | null = null;
         try {
           transactionsRepository.createWithId(txId, normalizedInput);
           // File the primary transaction into the requested album (or active
@@ -7139,10 +7177,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           ) {
             requestLocationsOffer();
           }
+          if (!targetAlbumId || !sharedAlbumFor(targetAlbumId)) writtenBillId = txId;
         } catch {
           // optimistic rollback handled by refresh
         }
-        scheduleRefreshTransactions();
+        refreshBillRows(
+          writtenBillId,
+          transfersToCreate.map((t) => t.id),
+        );
       });
       return txId;
     },
@@ -7151,7 +7193,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       accountCurrencyOf,
       buildSnapshot,
       prepareFirstEntry,
-      scheduleRefreshTransactions,
+      refreshBillRows,
       resolveRelationNames,
     ],
   );
@@ -7230,6 +7272,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         }),
       );
       runDeferredWrite(() => {
+        let writtenBillId: string | null = null;
         try {
           const existingPersisted = transactionSplitsRepository.listByTransactionId(transactionId);
           const wasSplitBill = existingPersisted.some((s) => !s.isSelf);
@@ -7279,13 +7322,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           });
           foldOwedRowsInDb(transactionId, markingPaidIds);
           if (!wasSplitBill) trackSplitBillCreated(optimisticSplits);
+          writtenBillId = transactionId;
         } catch {
           // ignore; refresh below restores truth
         }
-        scheduleRefreshTransactions();
+        refreshBillRows(writtenBillId);
       });
     },
-    [scheduleRefreshTransactions],
+    [refreshBillRows],
   );
 
   const updateTransactionReceiptSplit = useCallback(
@@ -7419,6 +7463,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       // written any brand-new rows, so this works for both existing and newly
       // inserted paid splits.
       runDeferredWrite(() => {
+        let writtenBillId: string | null = null;
         try {
           const split = transactionSplitsRepository.findById(splitId);
           if (!split || split.isSelf || split.paidAt) return;
@@ -7450,10 +7495,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             payback_account_changed: !sameAccount,
             same_account: sameAccount,
           });
+          writtenBillId = parent.id;
         } catch {
-          // ignore; refresh below restores truth
+          // the refresh below restores truth
+        } finally {
+          refreshBillRows(writtenBillId, [transferTxId]);
         }
-        scheduleRefreshTransactions();
       });
     },
     [
@@ -7462,7 +7509,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       recordGroupPayment,
       resolvePaybackAccountId,
       resolveRelationNames,
-      scheduleRefreshTransactions,
+      refreshBillRows,
     ],
   );
 
@@ -7567,6 +7614,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       // meanwhile (paid elsewhere, or now owing less than this payment) is left
       // for the refresh to show as it is.
       runDeferredWrite(() => {
+        let writtenBillId: string | null = null;
         try {
           const split = transactionSplitsRepository.findById(splitId);
           if (!split || split.isSelf || split.paidAt) return;
@@ -7606,10 +7654,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             });
           });
           void trackEvent(AnalyticsEvents.SPLIT_PART_PAID, { same_account: sameAccount });
+          writtenBillId = parent.id;
         } catch {
-          // ignore; refresh below restores truth
+          // the refresh below restores truth
+        } finally {
+          refreshBillRows(writtenBillId, [transferTxId]);
         }
-        scheduleRefreshTransactions();
       });
     },
     [
@@ -7619,7 +7669,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       recordGroupPayment,
       resolvePaybackAccountId,
       resolveRelationNames,
-      scheduleRefreshTransactions,
+      refreshBillRows,
     ],
   );
 
@@ -7669,6 +7719,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       // Always queue persistence; read from DB to avoid the React 19 batching
       // race where setTransactions updaters run after this synchronous code.
       runDeferredWrite(() => {
+        let writtenBillId: string | null = null;
+        const otherIds: string[] = [];
         try {
           const split = transactionSplitsRepository.findById(splitId);
           if (!split || !split.paidAt) return;
@@ -7686,25 +7738,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               );
             }
             if (split.paidTransactionId) {
+              // Its fee goes with it (softDeleteMany).
+              otherIds.push(
+                split.paidTransactionId,
+                ...transactionsRepository.feeIdsOf([split.paidTransactionId]),
+              );
               transactionsRepository.softDelete(split.paidTransactionId);
             }
             transactionSplitsRepository.markUnpaid(splitId);
             foldReopenedSplitInDb(splitId);
           });
           void trackEvent(AnalyticsEvents.SPLIT_MARKED_UNPAID, {});
+          writtenBillId = split.transactionId;
         } catch {
-          // ignore
+          // the refresh below restores truth
+        } finally {
+          refreshBillRows(writtenBillId, otherIds);
         }
-        scheduleRefreshTransactions();
       });
     },
-    [
-      accountCurrencyOf,
-      groupBillOf,
-      scheduleRefreshTransactions,
-      undoGroupPayment,
-      undonePaybackOf,
-    ],
+    [accountCurrencyOf, groupBillOf, refreshBillRows, undoGroupPayment, undonePaybackOf],
   );
 
   // Re-point an unpaid split's payback account (no amount/transfer change). Only
@@ -7722,15 +7775,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         }),
       );
       runDeferredWrite(() => {
+        let writtenBillId: string | null = null;
         try {
           transactionSplitsRepository.update(splitId, { paybackAccountId });
+          writtenBillId = transactionSplitsRepository.findById(splitId)?.transactionId ?? null;
         } catch {
-          // ignore
+          // the refresh below restores truth
+        } finally {
+          refreshBillRows(writtenBillId);
         }
-        scheduleRefreshTransactions();
       });
     },
-    [scheduleRefreshTransactions],
+    [refreshBillRows],
   );
 
   // Remove a single split request. If it had already been marked paid, reverse
@@ -7771,6 +7827,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         });
       });
       runDeferredWrite(() => {
+        let writtenBillId: string | null = null;
+        const otherIds: string[] = [];
         try {
           const split = transactionSplitsRepository.findById(splitId);
           if (!split) return;
@@ -7786,18 +7844,25 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                 );
               }
               if (split.paidTransactionId) {
+                // Its fee goes with it (softDeleteMany).
+                otherIds.push(
+                  split.paidTransactionId,
+                  ...transactionsRepository.feeIdsOf([split.paidTransactionId]),
+                );
                 transactionsRepository.softDelete(split.paidTransactionId);
               }
             }
             softDeleteSplitInDb(split);
           });
+          writtenBillId = split.transactionId;
         } catch {
-          // ignore
+          // the refresh below restores truth
+        } finally {
+          refreshBillRows(writtenBillId, otherIds);
         }
-        scheduleRefreshTransactions();
       });
     },
-    [accountCurrencyOf, scheduleRefreshTransactions, undonePaybackOf],
+    [accountCurrencyOf, refreshBillRows, undonePaybackOf],
   );
 
   // The user pays a friend back for a bill that friend paid. Until now the
@@ -7845,6 +7910,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         }),
       );
       runDeferredWrite(() => {
+        let writtenBillId: string | null = null;
         try {
           const split = transactionSplitsRepository.findById(payerSplitId);
           if (!split || !split.isPayer || split.isSelf || split.paidAt) return;
@@ -7865,19 +7931,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             via,
             part: false,
           });
+          writtenBillId = parent.id;
         } catch {
-          // ignore; refresh below restores truth
+          // the refresh below restores truth
+        } finally {
+          refreshBillRows(writtenBillId);
         }
-        scheduleRefreshTransactions();
       });
     },
-    [
-      accountCurrencyOf,
-      groupBillOf,
-      recordGroupPayment,
-      resolveRelationNames,
-      scheduleRefreshTransactions,
-    ],
+    [accountCurrencyOf, groupBillOf, recordGroupPayment, resolveRelationNames, refreshBillRows],
   );
 
   // Undo: the user owes the share again, and the expense leaves the account.
@@ -7910,6 +7972,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         }),
       );
       runDeferredWrite(() => {
+        let writtenBillId: string | null = null;
         try {
           const split = transactionSplitsRepository.findById(payerSplitId);
           if (!split || !split.isPayer || !split.paidAt) return;
@@ -7924,13 +7987,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             });
           });
           void trackEvent(AnalyticsEvents.SPLIT_DEBT_REOPENED, { part: false });
+          writtenBillId = split.transactionId;
         } catch {
-          // ignore
+          // the refresh below restores truth
+        } finally {
+          refreshBillRows(writtenBillId);
         }
-        scheduleRefreshTransactions();
       });
     },
-    [groupBillOf, scheduleRefreshTransactions, undoGroupPayment],
+    [groupBillOf, refreshBillRows, undoGroupPayment],
   );
 
   // The user pays a friend back part of what they owe on a bill that friend
@@ -8035,6 +8100,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       });
 
       runDeferredWrite(() => {
+        let writtenBillId: string | null = null;
         try {
           const payer = transactionSplitsRepository.findById(payerSplitId);
           if (!payer || !payer.isPayer || payer.isSelf || payer.paidAt) return;
@@ -8095,10 +8161,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             via: 'bill',
             part: true,
           });
+          writtenBillId = parent.id;
         } catch {
-          // ignore; refresh below restores truth
+          // the refresh below restores truth
+        } finally {
+          refreshBillRows(writtenBillId, [paymentTxId]);
         }
-        scheduleRefreshTransactions();
       });
     },
     [
@@ -8107,7 +8175,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       payBackPayer,
       recordGroupPayment,
       resolveRelationNames,
-      scheduleRefreshTransactions,
+      refreshBillRows,
     ],
   );
 
