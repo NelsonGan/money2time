@@ -25,7 +25,7 @@ name: CI / CD
 # update: it waits for the next store build.
 #
 # Such a push also uploads to TestFlight and Play production review; one that
-# only touches the website, the Workers, App Studio, the app's tests, CI or docs
+# only touches the website, the Workers, App Studio, CI or docs
 # would upload the same app again, so it does not (NON_APP_PATHS below).
 # Play managed publishing holds approved releases until manual publication.
 #
@@ -79,8 +79,10 @@ env:
   # its local build plugin is named after it too.
   EAS_CLI_VERSION: 27.5.0
   # Paths that cannot change the shipped binary; anything else is an app
-  # change. Read by `changes` and by `promote`.
-  NON_APP_PATHS: '^(apps/cloudflare/|apps/web/|apps/app-studio/|apps/mobile/__tests__/|\.github/|\.claude/|\.agents/|\.codex/|\.vscode/)|(^|/)[^/]*\.md$|^LICENSE$'
+  # change. Read by `changes`, `promote` and retry-unstarted-builds.sh. The
+  # app's tests are not here: an app change whose tests fail on main ships
+  # nothing, and the merge that repairs only the test has to ship it.
+  NON_APP_PATHS: '^(apps/cloudflare/|apps/web/|apps/app-studio/|\.github/|\.claude/|\.agents/|\.codex/|\.vscode/)|(^|/)[^/]*\.md$|^LICENSE$'
 
 jobs:
   # Classifies the diff into the three flags the jobs below gate on:

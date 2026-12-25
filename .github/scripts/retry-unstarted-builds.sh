@@ -7,9 +7,10 @@
 # nothing reached a store. That is the only case this retries: a build that
 # failed, or that a person cancelled after it started, stays as it is.
 #
-# Only the newest commit on main is retried. EAS gives every build the next
-# build number, so building an older commit again would put older code above a
-# newer build in TestFlight.
+# A commit is retried only while no later one on main changes the app. EAS gives
+# every build the next build number, so building it again after that would put
+# older code above a newer build in TestFlight. A later push that cannot change
+# the app (NON_APP_PATHS in deploy.yml) builds nothing, so it does not count.
 #
 # Needs GH_TOKEN with `actions: write`. DRY_RUN=1 says what it would do.
 set -euo pipefail
@@ -37,8 +38,16 @@ if [ "$attempt" -ge "$max_attempts" ]; then
 fi
 main=$(gh api "$repo/commits/main" --jq .sha)
 if [ "$sha" != "$main" ]; then
-  echo "main has moved on from ${sha:0:7} to ${main:0:7}, whose own run builds it; not retried."
-  exit 0
+  non_app=$(sed -n "s/^  NON_APP_PATHS: '\(.*\)'\$/\1/p" "$(dirname "$0")/../workflows/deploy.yml")
+  : "${non_app:?NON_APP_PATHS not found in deploy.yml}"
+  # GitHub lists at most 300 files, so a full list counts as an app change.
+  files=$(gh api "$repo/compare/$sha...$main" --jq '
+    if (.files | length) >= 300 then "more than GitHub lists" else .files[] | .filename, (.previous_filename // empty) end')
+  app=$(sed '/^$/d' <<< "$files" | grep -vE "$non_app" || [ $? -eq 1 ])
+  if [ -n "$app" ]; then
+    echo "main has moved on from ${sha:0:7} to ${main:0:7}, whose own run builds the app; not retried."
+    exit 0
+  fi
 fi
 
 echo "::notice::GitHub never started the store build of ${sha:0:7} (run $run); starting it again."
