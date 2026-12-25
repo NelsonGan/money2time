@@ -13,7 +13,8 @@ import { useMoveTargets } from '~/features/investments/hooks/useMoveTargets';
 import {
   decimalInputValue,
   formatQuantity,
-  parseDecimal,
+  typedMoney,
+  typedNumber,
 } from '~/features/investments/lib/investmentFormat';
 import { roundingSlack, unitsToTake } from '~/features/investments/lib/investmentMath';
 import { useNewAccountGate } from '~/hooks/useNewAccountGate';
@@ -64,7 +65,9 @@ function MoveForm({
   const canGoThere = target === SINGLE ? canBeSingle : portfolios.some(({ id }) => id === target);
   const [quantity, setQuantity] = useState(decimalInputValue(position.quantity));
 
-  const typed = parseDecimal(quantity);
+  const typed = byValue
+    ? typedMoney(quantity, holding.currency, position.quantity)
+    : typedNumber(quantity, position.quantity);
   const slack = roundingSlack(holding, position.quantity);
   const errors = {
     target: !canGoThere && I18n.t('transactions.editor.choose_account'),

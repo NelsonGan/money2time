@@ -17,6 +17,7 @@ import {
   type OpenCategoryAllocationParams,
   useAllocationDraft,
 } from '~/features/budget/hooks/useAllocationDraft';
+import { allocationText } from '~/features/budget/lib/allocationAmount';
 import {
   budgetCurrencyOf,
   budgetRateToFreeze,
@@ -88,11 +89,11 @@ export function PeriodBudgetEditorScreen({
 
   const draft = useAllocationDraft({
     categories,
-    initialTotal: budget ? String(budget.totalAmount) : '',
+    initialTotal: budget ? allocationText(budget.totalAmount) : '',
     initialAmounts: () => {
       const initial: Record<string, string> = {};
       for (const line of budget?.lines ?? []) {
-        if (line.amount > 0) initial[line.categoryId] = String(line.amount);
+        if (line.amount > 0) initial[line.categoryId] = allocationText(line.amount);
       }
       return initial;
     },

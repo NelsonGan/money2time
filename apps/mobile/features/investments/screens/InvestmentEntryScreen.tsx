@@ -17,7 +17,8 @@ import { canDeleteEntry } from '~/features/investments/lib/interestLines';
 import {
   decimalInputValue,
   formatQuantity,
-  parseDecimal,
+  typedMoney,
+  typedNumber,
 } from '~/features/investments/lib/investmentFormat';
 import {
   breaksHistory,
@@ -124,18 +125,22 @@ function EntryForm({
   const before = positionBefore(holding, entries, date, entry);
   const inHolding = (typed: number | null) =>
     typed === null ? null : figureInHolding(typed, currency, holding, rateTable);
-  const typedAmount = parseDecimal(amount);
+  const typedAmount = typedMoney(
+    amount,
+    currency,
+    type === 'price' ? entry?.price : entry?.quantity,
+  );
   // Tracked by its worth, units are money, so they are counted in the holding's.
-  const typedQuantity = byValue ? inHolding(typedAmount) : parseDecimal(quantity);
+  const typedQuantity = byValue ? inHolding(typedAmount) : typedNumber(quantity, entry?.quantity);
   const typedPrice = isFree
     ? 0
     : !byValue
-      ? parseDecimal(price)
+      ? typedNumber(price, entry?.price)
       : type === 'price'
         ? typedAmount
         : 1;
   const priceInHolding = inHolding(typedPrice);
-  const typedFee = fee.trim() ? parseDecimal(fee) : 0;
+  const typedFee = fee.trim() ? typedMoney(fee, currency, entry?.fee) : 0;
 
   const required = (value: number | null, text: string) =>
     value === null
@@ -271,6 +276,7 @@ function EntryForm({
           required
           error={form.errorFor(errors.amount)}
           value={amount}
+          typed={typedAmount}
           onChangeText={setAmount}
           known={type === 'price' ? before.value : 0}
           autoFocus={!entry}
@@ -304,6 +310,7 @@ function EntryForm({
               required
               error={form.errorFor(errors.price)}
               value={price}
+              typed={typedPrice}
               onChangeText={setPrice}
               known={before.price}
               autoFocus={!entry && type === 'price'}

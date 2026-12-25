@@ -175,6 +175,7 @@ export function WageEditorScreen({ monthKey, onClose }: WageEditorScreenProps) {
         <WageForm
           config={config}
           currencySymbol={settings.currencySymbol}
+          currency={settings.currencyCode}
           onChange={setConfig}
           askHoursForHourly
         />

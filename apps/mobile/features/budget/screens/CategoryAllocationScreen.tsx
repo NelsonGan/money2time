@@ -4,10 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CategoryEmoji, InfoTooltipButton, Input, SettingsHeader, Text } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
-import {
-  AllocationFooter,
-  parseAllocationAmount,
-} from '~/features/budget/components/AllocationEditor';
+import { AllocationFooter } from '~/features/budget/components/AllocationEditor';
+import { isBadAllocation, parseAllocationAmount } from '~/features/budget/lib/allocationAmount';
 import { withBudgetCurrency } from '~/features/budget/lib/budgetCurrency';
 import { childAllocationExceedsParent } from '~/features/budget/lib/budgetMath';
 import { money } from '~/features/budget/lib/format';
@@ -55,12 +53,15 @@ export function CategoryAllocationScreen({
   const [amounts, setAmounts] = useState<Record<string, string>>(initialAmounts);
 
   const currencySymbol = settings.currencySymbol;
-  const parentAmount = parseAllocationAmount(amounts[categoryId] ?? '');
+  const parentAmount = parseAllocationAmount(amounts[categoryId] ?? '', currency);
   const childAllocations = childCategories.map((child) => ({
-    amount: parseAllocationAmount(amounts[child.id] ?? ''),
+    amount: parseAllocationAmount(amounts[child.id] ?? '', currency),
   }));
   const childAllocated = childAllocations.reduce((sum, entry) => sum + entry.amount, 0);
   const childOverAllocated = childAllocationExceedsParent(parentAmount, childAllocations);
+  const isBad = (id: string) => isBadAllocation(amounts[id] ?? '', currency);
+  const cannotSave =
+    childOverAllocated || isBad(categoryId) || childCategories.some((child) => isBad(child.id));
   const remainingLeft = normalizeMoneyAmount(remainingExcludingThis - parentAmount);
 
   const handleChange = useCallback((id: string, next: string) => {
@@ -68,11 +69,11 @@ export function CategoryAllocationScreen({
   }, []);
 
   const handleSave = useCallback(() => {
-    if (childOverAllocated) return;
+    if (cannotSave) return;
     void triggerHaptic('success');
     onDone(amounts);
     onClose();
-  }, [amounts, childOverAllocated, onClose, onDone]);
+  }, [amounts, cannotSave, onClose, onDone]);
 
   if (!category) return null;
 
@@ -104,6 +105,7 @@ export function CategoryAllocationScreen({
                 label={I18n.t('transactions.editor.amount')}
                 variant="currency"
                 currencySymbol={currencySymbol}
+                invalid={isBad(categoryId)}
                 value={amounts[categoryId] ?? ''}
                 onChangeText={(next) => handleChange(categoryId, next)}
                 placeholder="0"
@@ -153,6 +155,7 @@ export function CategoryAllocationScreen({
                       <Input
                         variant="currency"
                         currencySymbol={currencySymbol}
+                        invalid={isBad(child.id)}
                         value={amounts[child.id] ?? ''}
                         onChangeText={(next) => handleChange(child.id, next)}
                         placeholder="0"
@@ -178,7 +181,7 @@ export function CategoryAllocationScreen({
         themeColors={themeColors}
         onCancel={onClose}
         onSave={handleSave}
-        saveDisabled={childOverAllocated}
+        saveDisabled={cannotSave}
       />
     </SafeAreaView>
   );

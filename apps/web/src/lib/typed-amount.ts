@@ -16,11 +16,15 @@ export function decimalMark(locale: string): string {
  * `mark` that is neither, as in Arabic, leaves both as decimals.
  */
 export function pointAmount(text: string, currency: string, mark: string): string {
+  return pointNumber(text, THREE_DECIMALS.has(currency), mark);
+}
+
+function pointNumber(text: string, hasThreeDecimals: boolean, mark: string): string {
   const comma = text.lastIndexOf(",");
   const dot = text.lastIndexOf(".");
   if (comma >= 0 && dot >= 0) return comma > dot ? text.replace(/\./g, "").replace(",", ".") : text.replace(/,/g, "");
   const typed = comma >= 0 ? "," : ".";
-  const threeDecimals = THREE_DECIMALS.has(currency) && text.split(typed).length === 2 && (mark === typed || !/^[.,]$/.test(mark));
+  const threeDecimals = hasThreeDecimals && text.split(typed).length === 2 && (mark === typed || !/^[.,]$/.test(mark));
   if (!threeDecimals && /^-?[1-9]\d{0,2}(?:(?:,\d{2,3})*,\d{3}|(?:\.\d{3})+)$/.test(text)) return text.replace(/[.,]/g, "");
   return text.replace(",", ".");
 }
@@ -28,6 +32,23 @@ export function pointAmount(text: string, currency: string, mark: string): strin
 /** One number: plain, or grouped in thousands (or lakhs) with one mark and a decimal part after the other. */
 const ONE_AMOUNT = /^(?:\d+(?:[.,]\d+)?|[.,]\d+|\d{1,3}(?:,\d{2,3})*,\d{3}(?:\.\d+)?|\d{1,3}(?:\.\d{3})+(?:,\d+)?)$/;
 const SUM = /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[+\-*/](?:\d+(?:\.\d+)?|\.\d+))*$/;
+
+/** One amount of money as typed, unrounded; null when it is not one. */
+export function parseAmount(text: string, currency: string, mark: string): number | null {
+  const clean = text.replace(/\s/g, "");
+  return ONE_AMOUNT.test(clean) ? Number(pointAmount(clean, currency, mark)) : null;
+}
+
+/**
+ * A plain number as typed, unrounded; null when it is not one. Three digits
+ * after `mark` are decimals, and after the other mark thousands: "16,500" in
+ * English is a rate of 16500. Without a mark, as for a percentage, which is
+ * never in the thousands, a mark on its own is a decimal mark.
+ */
+export function parseDecimal(text: string, mark = ""): number | null {
+  const clean = text.replace(/\s/g, "");
+  return ONE_AMOUNT.test(clean) ? Number(pointNumber(clean, true, mark)) : null;
+}
 
 /**
  * An amount as typed, in this browser's decimal mark, with the app's

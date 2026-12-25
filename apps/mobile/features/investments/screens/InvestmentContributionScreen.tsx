@@ -14,7 +14,7 @@ import {
   useHolding,
 } from '~/features/investments/hooks/useInvestmentAccounts';
 import { contributionFrom } from '~/features/investments/lib/contributions';
-import { decimalInputValue, parseDecimal } from '~/features/investments/lib/investmentFormat';
+import { decimalInputValue, typedMoney } from '~/features/investments/lib/investmentFormat';
 import { priceInCurrency } from '~/features/investments/lib/priceCurrency';
 import { IntervalStepper } from '~/features/settings/components/IntervalStepper';
 import { formatCadence } from '~/features/settings/lib/recurringCadence';
@@ -75,7 +75,7 @@ function ContributionForm({
   const [moneyAccountId, setMoneyAccountId] = useState(contribution.moneyAccountId);
 
   const stored = storedRecurrenceOf(every.frequency, every.interval);
-  const typed = parseDecimal(amount);
+  const typed = typedMoney(amount, currency, contribution.amount);
   const converted =
     typed === null ? null : priceInCurrency(typed, currency, holding.currency, rateTable);
   const inHolding = converted === null ? null : normalizeMoneyAmount(converted);
@@ -139,6 +139,7 @@ function ContributionForm({
         required
         error={form.errorFor(errors.amount)}
         value={amount}
+        typed={typed}
         onChangeText={setAmount}
         known={0}
       />

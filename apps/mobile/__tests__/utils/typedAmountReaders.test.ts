@@ -6,12 +6,20 @@ const mockRegion = { locales: [] as Record<string, string | null>[] };
 jest.mock('expo-localization', () => ({ getLocales: () => mockRegion.locales }));
 
 import { ALL_CURRENCIES } from '~/constants/appDefaults';
+import { parseAllocationAmount } from '~/features/budget/lib/allocationAmount';
+import { parseTaxAmount } from '~/features/taxRelief/lib/format';
 import { parseAutoLogAmount } from '~/features/transactions/lib/autoLog';
 import {
   parseQuickInput,
   parseTaggedQuickInput,
 } from '~/features/transactions/utils/parseQuickInput';
-import { deviceNumberFormat, parseTypedAmount } from '~/utils/typedAmount';
+import {
+  amountCharacters,
+  deviceNumberFormat,
+  parseTypedAmount,
+  parseTypedDecimal,
+  parseTypedPercent,
+} from '~/utils/typedAmount';
 
 const region = (decimalSeparator: string | null, digitGroupingSeparator: string | null) => [
   { decimalSeparator, digitGroupingSeparator },
@@ -108,6 +116,55 @@ const oldLabel = (raw: string, currency: string | null) => {
   if (last < 0 || (oneKind && (marks.length > 1 || thousands)))
     return finite(Number(digits.replace(/[.,]/g, '')));
   return finite(Number(`${digits.slice(0, last).replace(/[.,]/g, '')}.${digits.slice(last + 1)}`));
+};
+
+const oldAllocation = (value: string) => {
+  const groups = value.split(',');
+  const text = value.includes('.')
+    ? value.replace(/,/g, '')
+    : groups.length === 2 && groups[1].length !== 3
+      ? groups.join('.')
+      : groups.join('');
+  const parsed = Number.parseFloat(text);
+  return parsed > 0 ? parsed : 0;
+};
+/** The field rewrote itself after each key: one point, and two decimals at most. */
+const oldWage = (value: string) => {
+  let shown = '';
+  for (const key of value) {
+    const [whole, ...rest] = (shown + key)
+      .replace(/,/g, '.')
+      .replace(/[^0-9.]/g, '')
+      .split('.');
+    shown = rest.length ? `${whole}.${rest.join('').slice(0, 2)}` : whole;
+  }
+  return Number(shown || 0) || 0;
+};
+/** The field refused a second mark, and every key after it that left one. */
+const oldFee = (value: string) => {
+  let shown = '';
+  for (const key of value) {
+    const next = (shown + key).replace(/[^0-9.,]/g, '');
+    if (/^\d*(?:[.,]\d*)?$/.test(next)) shown = next;
+  }
+  return shown ? finite(Number(shown.replace(',', '.'))) : null;
+};
+const oldDecimal = (value: string) => (value ? finite(Number(value.replace(',', '.'))) : null);
+const oldTax = (value: string) => {
+  const text = value.replace(/\s/g, '');
+  const last = Math.max(text.lastIndexOf(','), text.lastIndexOf('.'));
+  const both = text.includes(',') && text.includes('.');
+  const lone =
+    last >= 0 && text.split(text[last]).length === 2 && /^\d{1,2}$/.test(text.slice(last + 1));
+  const decimal = both || lone ? text[last] : null;
+  const digits =
+    decimal === ','
+      ? text.replace(/\./g, '')
+      : decimal === '.'
+        ? text.replace(/,/g, '')
+        : text.replace(/[.,]/g, '');
+  const parsed = Number(digits.replace(',', '.'));
+  return parsed > 0 ? Math.round(parsed * 100) / 100 : 0;
 };
 
 // ---- Inputs -----------------------------------------------------------------
@@ -311,6 +368,318 @@ describe('old reader against the new one', () => {
         '١٢،٥٠: null -> 12.5',
         '١٬٢٠٠: null -> 1200',
         '٫٥٠٠: null -> 0.5',
+      ]),
+    );
+  });
+  it('budget amounts', () => {
+    expect(new Set(differences(oldAllocation, parseAllocationAmount))).toEqual(
+      new Set([
+        // A lone mark is a decimal mark where nothing groups that way.
+        ',500: 500 -> 0.5',
+        '0,500: 500 -> 0.5',
+        '1234,567: 1234567 -> 1234.567',
+        // Three digits after one mark: thousands, or decimals where there can be three.
+        '1,200: 1200 -> 1.2 (dinar/comma dinar/spaced dinar/arabic dinar/unknown dinar/none)',
+        '1,250: 1250 -> 1.25 (dinar/comma dinar/spaced dinar/arabic dinar/unknown dinar/none)',
+        '1.200: 1.2 -> 1200 (money dinar/comma dinar/spaced)',
+        '1.250: 1.25 -> 1250 (money dinar/comma dinar/spaced)',
+        '12,345: 12345 -> 12.345 (dinar/comma dinar/spaced dinar/arabic dinar/unknown dinar/none)',
+        '12.345: 12.345 -> 12345 (money dinar/comma dinar/spaced)',
+        '123,456: 123456 -> 123.456 (dinar/comma dinar/spaced dinar/arabic dinar/unknown dinar/none)',
+        '123.456: 123.456 -> 123456 (money dinar/comma dinar/spaced)',
+        // Both marks: the last one is the decimal mark.
+        '1.234,567: 1.234567 -> 1234.567',
+        '1.234,56: 1.23456 -> 1234.56',
+        '1.234.567,89: 1.234 -> 1234567.89',
+        // A mark that repeats groups, in thousands or lakhs.
+        '1.234.567: 1.234 -> 1234567',
+        // Spaces and apostrophes group.
+        '1 200: 1 -> 1200',
+        '1 234,56: 1 -> 1234.56',
+        "1'200.50: 1 -> 1200.5",
+        "1'200: 1 -> 1200",
+        '1\u00a0200: 1 -> 1200',
+        '1’200: 1 -> 1200',
+        '1\u202f234,56: 1 -> 1234.56',
+        // Not one amount: nothing, rather than a part of it.
+        '1,2,3: 123 -> 0',
+        '1.2.3: 1.2 -> 0',
+        '1.234.56: 1.234 -> 0',
+        '12.50.5: 12.5 -> 0',
+        '12.500.00: 12.5 -> 0',
+        '12a: 12 -> 0',
+        // Arabic digits and marks, which were not read at all.
+        '١٢،٥٠: 0 -> 12.5',
+        '١٢٫٥٠: 0 -> 12.5',
+        '١٬٢٠٠: 0 -> 1200',
+        '٫٥٠٠: 0 -> 0.5',
+      ]),
+    );
+  });
+  it('wages', () => {
+    const wage = (text: string, currency: string) =>
+      Math.round((parseTypedAmount(amountCharacters(text), currency) ?? 0) * 100) / 100;
+    expect(new Set(differences(oldWage, wage))).toEqual(
+      new Set([
+        // A lone mark is a decimal mark where nothing groups that way.
+        '1234,567: 1234.56 -> 1234.57',
+        '1234.567: 1234.56 -> 1234.57',
+        // Three digits after one mark: thousands, or decimals where there can be three.
+        '1,200: 1.2 -> 1200 (money dinar/dot)',
+        '1,250: 1.25 -> 1250 (money dinar/dot)',
+        '1.200: 1.2 -> 1200 (money dinar/comma dinar/spaced)',
+        '1.250: 1.25 -> 1250 (money dinar/comma dinar/spaced)',
+        '12,345: 12.34 -> 12.35 (dinar/comma dinar/spaced dinar/arabic dinar/unknown dinar/none)',
+        '12,345: 12.34 -> 12345 (money dinar/dot)',
+        '12.345: 12.34 -> 12.35 (dinar/dot dinar/arabic dinar/unknown dinar/none)',
+        '12.345: 12.34 -> 12345 (money dinar/comma dinar/spaced)',
+        '123,456: 123.45 -> 123.46 (dinar/comma dinar/spaced dinar/arabic dinar/unknown dinar/none)',
+        '123,456: 123.45 -> 123456 (money dinar/dot)',
+        '123.456: 123.45 -> 123.46 (dinar/dot dinar/arabic dinar/unknown dinar/none)',
+        '123.456: 123.45 -> 123456 (money dinar/comma dinar/spaced)',
+        // Both marks: the last one is the decimal mark.
+        '1,20,000.50: 1.2 -> 120000.5',
+        '1,234,567.89: 1.23 -> 1234567.89',
+        '1,234.567: 1.23 -> 1234.57',
+        '1,234.56: 1.23 -> 1234.56',
+        '1.234,567: 1.23 -> 1234.57',
+        '1.234,56: 1.23 -> 1234.56',
+        '1.234.567,89: 1.23 -> 1234567.89',
+        // A mark that repeats groups, in thousands or lakhs.
+        '1,20,000: 1.2 -> 120000',
+        '1,234,567: 1.23 -> 1234567',
+        '1.234.567: 1.23 -> 1234567',
+        // Not one amount: nothing, rather than a part of it.
+        '1,2,3: 1.23 -> 0',
+        '1.2.3: 1.23 -> 0',
+        '1.234.56: 1.23 -> 0',
+        '12.50.5: 12.5 -> 0',
+        '12.500.00: 12.5 -> 0',
+        // Arabic digits and marks, which were not read at all.
+        '١٢،٥٠: 0 -> 12.5',
+        '١٢٫٥٠: 0 -> 12.5',
+        '١٬٢٠٠: 0 -> 1200',
+        '٫٥٠٠: 0 -> 0.5',
+      ]),
+    );
+  });
+  it('instalment fees in money', () => {
+    const fee = (text: string, currency: string) =>
+      parseTypedAmount(amountCharacters(text), currency);
+    expect(new Set(differences(oldFee, fee))).toEqual(
+      new Set([
+        // Three digits after one mark: thousands, or decimals where there can be three.
+        '1,200: 1.2 -> 1200 (money dinar/dot)',
+        '1,250: 1.25 -> 1250 (money dinar/dot)',
+        '1.200: 1.2 -> 1200 (money dinar/comma dinar/spaced)',
+        '1.250: 1.25 -> 1250 (money dinar/comma dinar/spaced)',
+        '12,345: 12.345 -> 12345 (money dinar/dot)',
+        '12.345: 12.345 -> 12345 (money dinar/comma dinar/spaced)',
+        '123,456: 123.456 -> 123456 (money dinar/dot)',
+        '123.456: 123.456 -> 123456 (money dinar/comma dinar/spaced)',
+        // Both marks: the last one is the decimal mark.
+        '1,20,000.50: 1.200005 -> 120000.5',
+        '1,234,567.89: 1.23456789 -> 1234567.89',
+        '1,234.567: 1.234567 -> 1234.567',
+        '1,234.56: 1.23456 -> 1234.56',
+        '1.234,567: 1.234567 -> 1234.567',
+        '1.234,56: 1.23456 -> 1234.56',
+        '1.234.567,89: 1.23456789 -> 1234567.89',
+        // A mark that repeats groups, in thousands or lakhs.
+        '1,20,000: 1.2 -> 120000',
+        '1,234,567: 1.234567 -> 1234567',
+        '1.234.567: 1.234567 -> 1234567',
+        // Not one amount: nothing, rather than a part of it.
+        '1,2,3: 1.23 -> null',
+        '1.2.3: 1.23 -> null',
+        '1.234.56: 1.23456 -> null',
+        '12.50.5: 12.505 -> null',
+        '12.500.00: 12.5 -> null',
+        // Arabic digits and marks, which were not read at all.
+        '١٢،٥٠: null -> 12.5',
+        '١٢٫٥٠: null -> 12.5',
+        '١٬٢٠٠: null -> 1200',
+        '٫٥٠٠: null -> 0.5',
+      ]),
+    );
+  });
+  it('instalment fees in percent', () => {
+    const fee = (text: string) => parseTypedPercent(amountCharacters(text));
+    expect(new Set(differences(oldFee, fee))).toEqual(
+      new Set([
+        // Both marks: the last one is the decimal mark.
+        '1,20,000.50: 1.200005 -> 120000.5',
+        '1,234,567.89: 1.23456789 -> 1234567.89',
+        '1,234.567: 1.234567 -> 1234.567',
+        '1,234.56: 1.23456 -> 1234.56',
+        '1.234,567: 1.234567 -> 1234.567',
+        '1.234,56: 1.23456 -> 1234.56',
+        '1.234.567,89: 1.23456789 -> 1234567.89',
+        // A mark that repeats groups, in thousands or lakhs.
+        '1,20,000: 1.2 -> 120000',
+        '1,234,567: 1.234567 -> 1234567',
+        '1.234.567: 1.234567 -> 1234567',
+        // Not one amount: nothing, rather than a part of it.
+        '1,2,3: 1.23 -> null',
+        '1.2.3: 1.23 -> null',
+        '1.234.56: 1.23456 -> null',
+        '12.50.5: 12.505 -> null',
+        '12.500.00: 12.5 -> null',
+        // Arabic digits and marks, which were not read at all.
+        '١٢،٥٠: null -> 12.5',
+        '١٢٫٥٠: null -> 12.5',
+        '١٬٢٠٠: null -> 1200',
+        '٫٥٠٠: null -> 0.5',
+      ]),
+    );
+  });
+  it('investment money', () => {
+    expect(new Set(differences(oldDecimal, parseTypedAmount))).toEqual(
+      new Set([
+        // Three digits after one mark: thousands, or decimals where there can be three.
+        '1,200: 1.2 -> 1200 (money dinar/dot)',
+        '1,250: 1.25 -> 1250 (money dinar/dot)',
+        '1.200: 1.2 -> 1200 (money dinar/comma dinar/spaced)',
+        '1.250: 1.25 -> 1250 (money dinar/comma dinar/spaced)',
+        '12,345: 12.345 -> 12345 (money dinar/dot)',
+        '12.345: 12.345 -> 12345 (money dinar/comma dinar/spaced)',
+        '123,456: 123.456 -> 123456 (money dinar/dot)',
+        '123.456: 123.456 -> 123456 (money dinar/comma dinar/spaced)',
+        // Both marks: the last one is the decimal mark.
+        '1,20,000.50: null -> 120000.5',
+        '1,234,567.89: null -> 1234567.89',
+        '1,234.567: null -> 1234.567',
+        '1,234.56: null -> 1234.56',
+        '1.234,567: null -> 1234.567',
+        '1.234,56: null -> 1234.56',
+        '1.234.567,89: null -> 1234567.89',
+        // A mark that repeats groups, in thousands or lakhs.
+        '1,20,000: null -> 120000',
+        '1,234,567: null -> 1234567',
+        '1.234.567: null -> 1234567',
+        // Spaces and apostrophes group.
+        '1 200: null -> 1200',
+        '1 234,56: null -> 1234.56',
+        "1'200.50: null -> 1200.5",
+        "1'200: null -> 1200",
+        '1\u00a0200: null -> 1200',
+        '1’200: null -> 1200',
+        '1\u202f234,56: null -> 1234.56',
+        // Arabic digits and marks, which were not read at all.
+        '١٢،٥٠: null -> 12.5',
+        '١٢٫٥٠: null -> 12.5',
+        '١٬٢٠٠: null -> 1200',
+        '٫٥٠٠: null -> 0.5',
+      ]),
+    );
+  });
+  it('investment prices and units', () => {
+    expect(new Set(differences(oldDecimal, parseTypedDecimal))).toEqual(
+      new Set([
+        // Three digits after one mark: thousands, or decimals where there can be three.
+        '1,200: 1.2 -> 1200 (money/dot dinar/dot)',
+        '1,250: 1.25 -> 1250 (money/dot dinar/dot)',
+        '1.200: 1.2 -> 1200 (money/comma money/spaced dinar/comma dinar/spaced)',
+        '1.250: 1.25 -> 1250 (money/comma money/spaced dinar/comma dinar/spaced)',
+        '12,345: 12.345 -> 12345 (money/dot dinar/dot)',
+        '12.345: 12.345 -> 12345 (money/comma money/spaced dinar/comma dinar/spaced)',
+        '123,456: 123.456 -> 123456 (money/dot dinar/dot)',
+        '123.456: 123.456 -> 123456 (money/comma money/spaced dinar/comma dinar/spaced)',
+        // Both marks: the last one is the decimal mark.
+        '1,20,000.50: null -> 120000.5',
+        '1,234,567.89: null -> 1234567.89',
+        '1,234.567: null -> 1234.567',
+        '1,234.56: null -> 1234.56',
+        '1.234,567: null -> 1234.567',
+        '1.234,56: null -> 1234.56',
+        '1.234.567,89: null -> 1234567.89',
+        // A mark that repeats groups, in thousands or lakhs.
+        '1,20,000: null -> 120000',
+        '1,234,567: null -> 1234567',
+        '1.234.567: null -> 1234567',
+        // Spaces and apostrophes group.
+        '1 200: null -> 1200',
+        '1 234,56: null -> 1234.56',
+        "1'200.50: null -> 1200.5",
+        "1'200: null -> 1200",
+        '1\u00a0200: null -> 1200',
+        '1’200: null -> 1200',
+        '1\u202f234,56: null -> 1234.56',
+        // Arabic digits and marks, which were not read at all.
+        '١٢،٥٠: null -> 12.5',
+        '١٢٫٥٠: null -> 12.5',
+        '١٬٢٠٠: null -> 1200',
+        '٫٥٠٠: null -> 0.5',
+      ]),
+    );
+  });
+  it('investment percentages', () => {
+    const percent = (text: string) => parseTypedPercent(text);
+    expect(new Set(differences(oldDecimal, percent))).toEqual(
+      new Set([
+        // Both marks: the last one is the decimal mark.
+        '1,20,000.50: null -> 120000.5',
+        '1,234,567.89: null -> 1234567.89',
+        '1,234.567: null -> 1234.567',
+        '1,234.56: null -> 1234.56',
+        '1.234,567: null -> 1234.567',
+        '1.234,56: null -> 1234.56',
+        '1.234.567,89: null -> 1234567.89',
+        // A mark that repeats groups, in thousands or lakhs.
+        '1,20,000: null -> 120000',
+        '1,234,567: null -> 1234567',
+        '1.234.567: null -> 1234567',
+        // Spaces and apostrophes group.
+        '1 200: null -> 1200',
+        '1 234,56: null -> 1234.56',
+        "1'200.50: null -> 1200.5",
+        "1'200: null -> 1200",
+        '1\u00a0200: null -> 1200',
+        '1’200: null -> 1200',
+        '1\u202f234,56: null -> 1234.56',
+        // Arabic digits and marks, which were not read at all.
+        '١٢،٥٠: null -> 12.5',
+        '١٢٫٥٠: null -> 12.5',
+        '١٬٢٠٠: null -> 1200',
+        '٫٥٠٠: null -> 0.5',
+      ]),
+    );
+  });
+  it('tax income', () => {
+    const tax = (text: string, currency: string) => parseTaxAmount(text, currency);
+    expect(new Set(differences(oldTax, tax))).toEqual(
+      new Set([
+        // A lone mark is a decimal mark where nothing groups that way.
+        ',500: 500 -> 0.5',
+        '.500: 500 -> 0.5',
+        '0,500: 500 -> 0.5',
+        '0.500: 500 -> 0.5',
+        '1234,567: 1234567 -> 1234.57',
+        '1234.567: 1234567 -> 1234.57',
+        // Three digits after one mark: thousands, or decimals where there can be three.
+        '1,200: 1200 -> 1.2 (dinar/comma dinar/spaced dinar/arabic dinar/unknown dinar/none)',
+        '1,250: 1250 -> 1.25 (dinar/comma dinar/spaced dinar/arabic dinar/unknown dinar/none)',
+        '1.200: 1200 -> 1.2 (dinar/dot dinar/arabic dinar/unknown dinar/none)',
+        '1.250: 1250 -> 1.25 (dinar/dot dinar/arabic dinar/unknown dinar/none)',
+        '12,345: 12345 -> 12.35 (dinar/comma dinar/spaced dinar/arabic dinar/unknown dinar/none)',
+        '12.345: 12345 -> 12.35 (dinar/dot dinar/arabic dinar/unknown dinar/none)',
+        '123,456: 123456 -> 123.46 (dinar/comma dinar/spaced dinar/arabic dinar/unknown dinar/none)',
+        '123.456: 123456 -> 123.46 (dinar/dot dinar/arabic dinar/unknown dinar/none)',
+        // Spaces and apostrophes group.
+        "1'200.50: 0 -> 1200.5",
+        "1'200: 0 -> 1200",
+        '1’200: 0 -> 1200',
+        // Not one amount: nothing, rather than a part of it.
+        '1,2,3: 123 -> 0',
+        '1.2.3: 123 -> 0',
+        '1.234.56: 123456 -> 0',
+        '12.50.5: 12505 -> 0',
+        '12.500.00: 1250000 -> 0',
+        // Arabic digits and marks, which were not read at all.
+        '١٢،٥٠: 0 -> 12.5',
+        '١٢٫٥٠: 0 -> 12.5',
+        '١٬٢٠٠: 0 -> 1200',
+        '٫٥٠٠: 0 -> 0.5',
       ]),
     );
   });

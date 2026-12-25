@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 
 import type { DashboardEditAction } from "@/lib/analytics";
 import { dayKeyOf, parseLocalDate } from "@/lib/backup/dates";
-import { decimalMark, evaluateAmount } from "@/lib/typed-amount";
+import { decimalMark, evaluateAmount, parseDecimal as parsePlain } from "@/lib/typed-amount";
 import type { Account, Category, Model } from "@/lib/backup/model";
 import type { RecurringRuleRow } from "@/lib/backup/types";
 import type { EditError as EditErrorCode, EditOp, EditResult, Sentiment } from "@/lib/cloud/edits";
@@ -352,18 +352,14 @@ export function SentimentIcon({ value, size = 18 }: { value: Sentiment; size?: n
 
 export { evaluateAmount };
 
-/** A plain number as typed in this browser's decimal mark (a rate, a percentage), unrounded; null when it is not one. */
+/** A rate as typed in this browser's decimal mark, unrounded; null when it is not one. */
 export function parseDecimal(text: string, locale: string): number | null {
-  const decimal = decimalMark(locale);
-  const clean = text.replace(/\s/g, "").split(decimal === "," ? "." : ",").join("").replace(decimal, ".");
-  if (!/^\d*\.?\d+$/.test(clean)) return null;
-  const value = Number(clean);
-  return Number.isFinite(value) ? value : null;
+  return parsePlain(text, decimalMark(locale));
 }
 
-/** A number as typed in this browser's decimal mark; NaN when it is not one, null when empty. */
-export function readNumber(text: string, locale: string): number | null {
-  return text.trim() ? (parseDecimal(text, locale) ?? NaN) : null;
+/** A percentage or a count as typed, with either decimal mark; NaN when it is not one, null when empty. */
+export function readNumber(text: string): number | null {
+  return text.trim() ? (parsePlain(text) ?? NaN) : null;
 }
 
 /** A number in this browser's decimal mark, ungrouped, for an input to show. */

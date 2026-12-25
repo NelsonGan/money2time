@@ -10,6 +10,7 @@ import type { WageConfig } from '~/types';
 interface OnboardingIncomeStepProps {
   config: WageConfig;
   currencySymbol: string;
+  currency: string;
   onChange: (config: WageConfig) => void;
   onBack: () => void;
   onContinue: () => void;
@@ -23,6 +24,7 @@ interface OnboardingIncomeStepProps {
 export function OnboardingIncomeStep({
   config,
   currencySymbol,
+  currency,
   onChange,
   onBack,
   onContinue,
@@ -49,7 +51,12 @@ export function OnboardingIncomeStep({
         },
       }}
     >
-      <WageForm config={config} currencySymbol={currencySymbol} onChange={onChange} />
+      <WageForm
+        config={config}
+        currencySymbol={currencySymbol}
+        currency={currency}
+        onChange={onChange}
+      />
     </OnboardingStepLayout>
   );
 }

@@ -1,4 +1,5 @@
 import { I18n } from '~/lib/i18n';
+import { parseTypedPercent } from '~/utils/typedAmount';
 
 import {
   accrue,
@@ -8,7 +9,7 @@ import {
   termLength,
   worthAtEnd,
 } from './interest';
-import { decimalInputValue, parseDecimal } from './investmentFormat';
+import { decimalInputValue } from './investmentFormat';
 
 /** The terms offered with one tap, in months. */
 export const TERM_MONTHS = [1, 3, 6, 12, 24] as const;
@@ -96,7 +97,7 @@ export function draftTerms(draft: InterestDraft, startDate: string): InterestTer
   return {
     every,
     effective,
-    tax: parseDecimal(draft.tax) ?? 0,
+    tax: parseTypedPercent(draft.tax) ?? 0,
     paidOut,
     startDate: maturesOn && startDate,
     maturesOn,
@@ -106,8 +107,8 @@ export function draftTerms(draft: InterestDraft, startDate: string): InterestTer
 
 /** What keeps a form from being saved, by field. */
 export function interestErrors(draft: InterestDraft, startDate: string, rateRequired: boolean) {
-  const rate = parseDecimal(draft.rate);
-  const tax = parseDecimal(draft.tax);
+  const rate = parseTypedPercent(draft.rate);
+  const tax = parseTypedPercent(draft.tax);
   const maturesOn = maturityOf(draft, startDate);
   return {
     rate:

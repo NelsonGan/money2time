@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { parseAllocationAmount } from '~/features/budget/components/AllocationEditor';
+import { isBadAllocation, parseAllocationAmount } from '~/features/budget/lib/allocationAmount';
 import {
   childAllocationExceedsParent,
   computeAllocationRemaining,
@@ -110,10 +110,10 @@ export function useAllocationDraft({
       rootExpenseCategories
         .map((category) => ({
           categoryId: category.id,
-          amount: parseAllocationAmount(amounts[category.id] ?? ''),
+          amount: parseAllocationAmount(amounts[category.id] ?? '', currency),
         }))
         .filter((allocation) => allocation.amount > 0),
-    [amounts, rootExpenseCategories],
+    [amounts, currency, rootExpenseCategories],
   );
 
   const allocatedSum = normalizeMoneyAmount(
@@ -122,8 +122,10 @@ export function useAllocationDraft({
 
   // A blank/zero total defaults to the allocated sum, so a category-first
   // budget always saves — even if the user typed a total and cleared it.
-  const typedTotal = parseAllocationAmount(total);
-  const parsedTotal = typedTotal > 0 ? typedTotal : allocatedSum;
+  // One that is not an amount is missing, not blank: it is asked for again.
+  const typedTotal = parseAllocationAmount(total, currency);
+  const parsedTotal =
+    typedTotal > 0 ? typedTotal : isBadAllocation(total, currency) ? 0 : allocatedSum;
 
   useEffect(() => {
     if (totalTouched) return;
@@ -140,7 +142,7 @@ export function useAllocationDraft({
       const children = childrenByParent.get(allocation.categoryId) ?? [];
       if (children.length === 0) continue;
       const childAllocations = children.map((child) => ({
-        amount: parseAllocationAmount(amounts[child.id] ?? ''),
+        amount: parseAllocationAmount(amounts[child.id] ?? '', currency),
       }));
       if (childAllocationExceedsParent(allocation.amount, childAllocations)) {
         gaps.set(
@@ -150,7 +152,7 @@ export function useAllocationDraft({
       }
     }
     return gaps;
-  }, [amounts, childrenByParent, rootAllocations]);
+  }, [amounts, childrenByParent, currency, rootAllocations]);
 
   const allocationsValid =
     parsedTotal > 0 && rootAllocations.length > 0 && remaining === 0 && childGaps.size === 0;
@@ -169,7 +171,7 @@ export function useAllocationDraft({
         categoryId,
         initialAmounts: initial,
         remainingExcludingThis: normalizeMoneyAmount(
-          remaining + parseAllocationAmount(amounts[categoryId] ?? ''),
+          remaining + parseAllocationAmount(amounts[categoryId] ?? '', currency),
         ),
         currency,
         onDone: (next) => setAmounts((previous) => ({ ...previous, ...next })),
@@ -183,12 +185,12 @@ export function useAllocationDraft({
     const allocations = [...rootAllocations];
     for (const rootAllocation of rootAllocations) {
       for (const child of childrenByParent.get(rootAllocation.categoryId) ?? []) {
-        const amount = parseAllocationAmount(amounts[child.id] ?? '');
+        const amount = parseAllocationAmount(amounts[child.id] ?? '', currency);
         if (amount > 0) allocations.push({ categoryId: child.id, amount });
       }
     }
     return allocations;
-  }, [amounts, childrenByParent, rootAllocations]);
+  }, [amounts, childrenByParent, currency, rootAllocations]);
 
   return {
     total,

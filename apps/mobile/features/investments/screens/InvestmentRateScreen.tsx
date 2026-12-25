@@ -9,11 +9,12 @@ import { useDeleteEntry } from '~/features/investments/hooks/useDeleteEntry';
 import { useHoldingEntry } from '~/features/investments/hooks/useHoldingEntry';
 import { interestErrors, newInterest } from '~/features/investments/lib/interestForm';
 import { rateOn } from '~/features/investments/lib/interestLines';
-import { decimalInputValue, parseDecimal } from '~/features/investments/lib/investmentFormat';
+import { decimalInputValue } from '~/features/investments/lib/investmentFormat';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import type { InvestmentEntry, InvestmentHolding } from '~/types';
 import { dayKeyFromDateLocal } from '~/utils/formatters';
+import { parseTypedPercent } from '~/utils/typedAmount';
 
 interface InvestmentRateScreenProps {
   holdingId: string;
@@ -61,7 +62,7 @@ function RateForm({
   const errors = { rate: interestErrors(draft, date, true).rate };
 
   const handleSave = () => {
-    const typed = parseDecimal(rate);
+    const typed = parseTypedPercent(rate);
     if (!form.validate(errors) || typed === null) return;
     saveInvestmentRate(holding.id, { date, rate: typed }, entry?.id);
     void triggerHaptic('success');

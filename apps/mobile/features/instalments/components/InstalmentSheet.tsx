@@ -26,7 +26,7 @@ import { triggerHaptic } from '~/services/haptics';
 import { cn } from '~/utils';
 import { currencySymbolForCode } from '~/utils/currency';
 import { dayKeyFromIsoLocal, formatAmount } from '~/utils/formatters';
-import { parseTypedAmount } from '~/utils/typedAmount';
+import { amountCharacters, parseTypedAmount, parseTypedPercent } from '~/utils/typedAmount';
 
 import { formatPlanDay } from '../lib/format';
 import {
@@ -179,13 +179,18 @@ export function InstalmentSheet({
     setFeeOpen(false);
   }, [visible, value, draft]);
 
-  const parsedFeeValue = Number(feeText.replace(',', '.'));
+  const savedFee = (draft ?? value)?.fee?.value;
+  const readFee = (text: string) =>
+    feeMode === 'amount'
+      ? parseTypedAmount(text, currency, savedFee)
+      : parseTypedPercent(text, savedFee);
+  const parsedFeeValue = readFee(feeText);
   const activeFee = useMemo<InstalmentFee | null>(
     () =>
-      feeText.trim().length > 0 && Number.isFinite(parsedFeeValue) && parsedFeeValue > 0
+      parsedFeeValue !== null && parsedFeeValue > 0
         ? { mode: feeMode, value: parsedFeeValue }
         : null,
-    [feeMode, feeText, parsedFeeValue],
+    [feeMode, parsedFeeValue],
   );
   const purchaseAmount = totalOverride ?? total;
   const feeSummary = computeInstalmentFee(purchaseAmount, choice.count, activeFee);
@@ -207,7 +212,7 @@ export function InstalmentSheet({
   const hasTotal = Number.isFinite(effectiveTotal) && effectiveTotal > 0;
   // A total under a cent a payment would make payments of zero.
   const canSplit = canSplitInstalments(effectiveTotal, choice.count);
-  const canApply = canSplit && plan.valid;
+  const canApply = canSplit && plan.valid && (feeText.trim() === '' || parsedFeeValue !== null);
   const startsToday =
     dayKeyFromIsoLocal(firstPaymentIso) === dayKeyFromIsoLocal(new Date().toISOString());
   const alreadyDue = canApply ? paymentsAlreadyDue(plan.dates) : 0;
@@ -443,10 +448,9 @@ export function InstalmentSheet({
                               testID="instalment-fee-input"
                               value={feeText}
                               onChangeText={(text) => {
-                                const next = text.replace(/[^0-9.,]/g, '');
-                                if (!/^\d*(?:[.,]\d*)?$/.test(next)) return;
+                                const next = amountCharacters(text);
                                 setFeeText(next);
-                                if (choice.amount != null && Number(next.replace(',', '.')) > 0) {
+                                if (choice.amount != null && (readFee(next) ?? 0) > 0) {
                                   setChoice((previous) => ({ ...previous, amount: null }));
                                 }
                               }}

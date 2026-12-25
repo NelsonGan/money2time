@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useDashboard, useFormat } from "../state";
 import { AccountLogo, ClayImg } from "../ui";
 import { AccountPickerSheet, MAX_AMOUNT, Sheet, Toggle, currencyAmount, formatDecimal } from "./kit";
-import { decimalMark } from "@/lib/typed-amount";
+import { decimalMark, parseAmount } from "@/lib/typed-amount";
 import {
   MAX_SPLIT_ROWS,
   applyFriendGroupRows,
@@ -76,7 +76,7 @@ export function SplitBillSheet({
   const [newlyPaid, setNewlyPaid] = useState<ReadonlySet<string>>(initialNewlyPaid);
   const [pickerFor, setPickerFor] = useState<string | null>(null);
   // The amount being typed shows as typed; the others in the browser's format.
-  const [focused, setFocused] = useState<string | null>(null);
+  const [typing, setTyping] = useState<{ key: string; text: string } | null>(null);
   const mark = decimalMark(f.locale);
 
   const rebalance = (next: SplitDraftRow[], amount: number, on = evenly) => (itemized ? next : on ? evenAcrossUnpaid(next, amount) : balanceSelf(next, amount));
@@ -88,17 +88,17 @@ export function SplitBillSheet({
   const matches = !tooLarge && (itemized ? sum > 0.004 : Math.abs(diff) < 0.005);
   const money = (value: number) => currencyAmount(value, currency, f.locale);
   const shown = (row: SplitDraftRow) =>
-    focused === row.key ? row.amount.split(".").join(mark) : formatDecimal(num(row.amount), f.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    typing?.key === row.key ? typing.text : formatDecimal(num(row.amount), f.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   const changeAmount = (index: number, value: string) => {
     const target = rows[index];
     if (!target || target.paid) return;
-    // Kept with a decimal point: the browser's mark becomes one ("12,50" in
-    // German is twelve and a half), group marks go, and so does anything
-    // else but digits. Going over is allowed, the sum bar shows it.
-    const group = mark === "," ? "." : ",";
-    const cleaned = value.split(group).join("").split(mark).join(".").replace(/[^0-9.]/g, "");
-    const next = rows.map((row, i) => (i === index ? { ...row, amount: cleaned } : row));
+    // The field keeps what is typed, the row the amount it reads as: nothing
+    // while it is not one. Going over is allowed, the sum bar shows it.
+    const text = value.replace(/[^\d.,\s]/g, "");
+    setTyping({ key: target.key, text });
+    const amount = String(parseAmount(text, currency, mark) ?? "");
+    const next = rows.map((row, i) => (i === index ? { ...row, amount } : row));
     setEvenly(false);
     setRows(itemized ? next : target.isSelf ? balanceFriends(next, total) : balanceSelf(next, total, index));
   };
@@ -263,12 +263,12 @@ export function SplitBillSheet({
                       aria-label={row.isSelf ? t("me") : row.name || t("personPlaceholder")}
                       onChange={(event) => changeAmount(index, event.target.value)}
                       onFocus={(event) => {
-                        setFocused(row.key);
+                        setTyping({ key: row.key, text: row.amount.replace(".", mark) });
                         // Selected once it shows as typed.
                         const input = event.target;
                         requestAnimationFrame(() => input.select());
                       }}
-                      onBlur={() => setFocused(null)}
+                      onBlur={() => setTyping(null)}
                       className="tabular w-[92px] rounded-lg border border-border/70 bg-card px-2 py-1 text-right text-[15px] text-foreground outline-none focus:border-primary disabled:border-transparent disabled:bg-transparent disabled:text-foreground-muted"
                     />
                   </label>

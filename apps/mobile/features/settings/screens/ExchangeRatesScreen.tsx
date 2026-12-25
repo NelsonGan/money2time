@@ -19,7 +19,6 @@ import { useApp } from '~/context/AppContext';
 import { useResolvedTheme } from '~/context/ThemeContext';
 import { myGroupsCurrencies } from '~/features/albums/services/albumGroupStore';
 import { formatPlanDay } from '~/features/instalments/lib/format';
-import { sanitizeAmountInput } from '~/features/onboarding/lib/onboardingMath';
 import { MainCurrencySheet } from '~/features/settings/components/MainCurrencySheet';
 import { renderCurrencyNote } from '~/features/settings/components/moneyChanger/Banknote';
 import {
@@ -62,6 +61,7 @@ import {
   isAutoRateSupported,
   resolveRate,
 } from '~/utils/currency';
+import { amountCharacters } from '~/utils/typedAmount';
 
 interface ExchangeRatesScreenProps {
   onBack: () => void;
@@ -234,7 +234,7 @@ export function ExchangeRatesScreen({ onBack }: ExchangeRatesScreenProps) {
       updateCounter({
         type: 'type',
         code: onCounter,
-        text: sanitizeAmountInput(text).slice(0, MAX_TYPED),
+        text: amountCharacters(text).slice(0, MAX_TYPED),
       }),
     onEnd: () => updateCounter({ type: 'endTyping' }),
   };

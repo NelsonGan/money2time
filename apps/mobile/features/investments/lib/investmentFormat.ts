@@ -7,6 +7,7 @@ import {
   formatShortDate,
   formatTimeOfDay,
 } from '~/utils/formatters';
+import { parseTypedAmount, parseTypedDecimal } from '~/utils/typedAmount';
 
 import type { InterestSchedule } from './interest';
 
@@ -78,20 +79,30 @@ export function formatGain(amount: string, ratio: number | null): string {
   return ratio === null ? amount : `${amount} · ${formatGainRatio(ratio).replace(/^[+-]/, '')}`;
 }
 
-/** A typed number, with either decimal mark; null when it is not one. */
-export function parseDecimal(text: string): number | null {
-  const trimmed = text.trim().replace(',', '.');
-  if (!trimmed) return null;
-  const value = Number(trimmed);
-  return Number.isFinite(value) ? value : null;
+/** Money typed in; `saved` itself while the text it filled the field with is untouched. */
+export function typedMoney(text: string, currency: string, saved?: number | null): number | null {
+  return isUntouched(text, saved) ? saved : parseTypedAmount(text, currency);
+}
+
+/** A price or a number of units typed in; `saved` itself while its text is untouched. */
+export function typedNumber(text: string, saved?: number | null): number | null {
+  return isUntouched(text, saved) ? saved : parseTypedDecimal(text);
+}
+
+function isUntouched(text: string, saved?: number | null): saved is number {
+  return saved != null && text === decimalInputValue(saved);
 }
 
 /**
  * A typed price, or for something tracked by its worth, that worth; null when
  * it is neither. A share can become worthless, so its price may be zero.
  */
-export function typedPrice(holding: Pick<InvestmentHolding, 'unit'>, text: string): number | null {
-  const typed = parseDecimal(text);
+export function typedPrice(
+  holding: Pick<InvestmentHolding, 'unit'>,
+  text: string,
+  currency: string,
+): number | null {
+  const typed = holding.unit === 'value' ? typedMoney(text, currency) : typedNumber(text);
   return typed === null || typed < 0 || (typed === 0 && holding.unit === 'value') ? null : typed;
 }
 

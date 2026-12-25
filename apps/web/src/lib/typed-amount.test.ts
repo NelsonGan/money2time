@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { decimalMark, evaluateAmount, pointAmount } from "./typed-amount.ts";
+import { decimalMark, evaluateAmount, parseAmount, parseDecimal, pointAmount } from "./typed-amount.ts";
 
 test("a typed amount reads as it does in the app's Quick entry", () => {
   const cases: [text: string, value: number, currency?: string, mark?: string][] = [
@@ -72,4 +72,39 @@ test("a form's amount is one amount or a sum, else nothing, in every language", 
     assert.equal(evaluateAmount(text, "en"), en, `${text} en`);
     for (const locale of ["de", "fr", "pl", "id"]) assert.equal(evaluateAmount(text, locale), de, `${text} ${locale}`);
   }
+});
+
+test("a rate keeps its decimals, and either mark can be the decimal one", () => {
+  // Before, the mark that is not the browser's was dropped: "3,5" in English was 35.
+  const cases: [text: string, en: number | null, de: number | null, percent: number | null][] = [
+    ["3,5", 3.5, 3.5, 3.5],
+    ["3.5", 3.5, 3.5, 3.5],
+    ["4.725", 4.725, 4725, 4.725],
+    ["4,725", 4725, 4.725, 4.725],
+    ["0,125", 0.125, 0.125, 0.125],
+    ["0.1234", 0.1234, 0.1234, 0.1234],
+    ["16,500", 16500, 16.5, 16.5],
+    ["1,234.5678", 1234.5678, 1234.5678, 1234.5678],
+    ["16 500", 16500, 16500, 16500],
+    ["360", 360, 360, 360],
+    ["1.2.3", null, null, null],
+    ["1.234.56", null, null, null],
+    ["5.", null, null, null],
+    ["abc", null, null, null],
+    ["", null, null, null],
+  ];
+  for (const [text, en, de, percent] of cases) {
+    assert.equal(parseDecimal(text, "."), en, `${text} en`);
+    assert.equal(parseDecimal(text, ","), de, `${text} de`);
+    assert.equal(parseDecimal(text), percent, `${text} percent`);
+  }
+});
+
+test("a share typed in a split is one amount of money, or nothing", () => {
+  assert.equal(parseAmount("12,50", "USD", "."), 12.5);
+  assert.equal(parseAmount("1.200", "EUR", ","), 1200);
+  assert.equal(parseAmount("1.250", "KWD", "."), 1.25);
+  assert.equal(parseAmount("1,250", "TND", ","), 1.25);
+  assert.equal(parseAmount("1.2.3", "USD", "."), null);
+  assert.equal(parseAmount("", "USD", "."), null);
 });

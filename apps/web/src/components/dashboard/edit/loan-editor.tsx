@@ -215,14 +215,14 @@ function LoanForm({ account, onClose }: { account: Account | null; onClose: () =
   // ---- the contract, worked out as the app's form does while it is typed
   const principal = evaluateAmount(draft.principal, f.locale);
   const principalValue = principal ?? 0;
-  const term = readNumber(draft.term, f.locale);
+  const term = readNumber(draft.term);
   const termValue = term ?? 0;
   const fields = contractFields({
     model: draft.model,
     principal: principalValue,
     termMonths: termValue,
     driver: draft.driver,
-    rate: readNumber(draft.rate, f.locale),
+    rate: readNumber(draft.rate),
     total: draft.driver === "total" ? evaluateAmount(draft.total, f.locale) : null,
   });
   const total = fields.total;
@@ -230,7 +230,7 @@ function LoanForm({ account, onClose }: { account: Account | null; onClose: () =
   const typedInstalment = evaluateAmount(draft.instalment, f.locale);
   const instalment = draft.manual ? typedInstalment : derivedInstalment;
   const derivedRate = total != null ? rateForTotalRepayable(principalValue, total, termValue) : null;
-  const paidPeriods = draft.paidPeriods.trim() ? readNumber(draft.paidPeriods, f.locale) : 0;
+  const paidPeriods = draft.paidPeriods.trim() ? readNumber(draft.paidPeriods) : 0;
   // Where an existing loan stands, read off the balance typed, as the app's form reads it.
   const typedBalance = account ? evaluateAmount(draft.balance, f.locale) : null;
   const progressPayment = instalment ?? row?.loan_monthly_payment ?? 0;

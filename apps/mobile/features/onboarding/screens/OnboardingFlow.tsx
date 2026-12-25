@@ -343,6 +343,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
             <OnboardingIncomeStep
               config={wageDraft}
               currencySymbol={settings.currencySymbol}
+              currency={settings.currencyCode}
               onChange={setWageDraft}
               onBack={goBack}
               onContinue={() => {

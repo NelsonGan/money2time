@@ -22,7 +22,11 @@ import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMo
 import { isJoinedPrice } from '~/features/investments/lib/autoPrice';
 import { INTEREST_SOURCE } from '~/features/investments/lib/interest';
 import { canDeleteEntry, isJoinedInterest } from '~/features/investments/lib/interestLines';
-import { decimalInputValue, parseDecimal } from '~/features/investments/lib/investmentFormat';
+import {
+  decimalInputValue,
+  typedMoney,
+  typedNumber,
+} from '~/features/investments/lib/investmentFormat';
 import {
   breaksHistory,
   isKeptIn,
@@ -136,8 +140,8 @@ function PayoutForm({
 
   const reinvests = paidTo === REINVESTED;
   const keptIn = paidTo === KEPT_IN;
-  const typedAmount = parseDecimal(amount);
-  const typedUnits = parseDecimal(units);
+  const typedAmount = typedMoney(amount, currency, entry?.price ?? due?.amount);
+  const typedUnits = typedNumber(units);
   const converted =
     typedAmount === null
       ? null
@@ -247,6 +251,7 @@ function PayoutForm({
         required
         error={form.errorFor(errors.amount)}
         value={amount}
+        typed={typedAmount}
         onChangeText={setAmount}
         known={0}
         autoFocus={!entry && !due}

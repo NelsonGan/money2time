@@ -234,6 +234,18 @@ describe('a goal field the screen filled in without an exchange rate', () => {
     expect(saved).toHaveBeenLastCalledWith(expect.objectContaining({ goalTargetAmount: 12345 }));
   });
 
+  it('keeps a starting amount below zero', () => {
+    mockApp.settings = { currencyCode: 'KWD', locale: 'en' };
+    open(GoalEditorScreen, { onClose: jest.fn(), onOpenIconPicker: jest.fn() });
+    find((element, props) => element === 'Input' && !props.variant)[0].onChangeText('Trip');
+    render();
+    typeInto(amounts()[0], '50');
+    typeInto(amounts()[1], '-12.345');
+    switchTo('USD');
+    save();
+    expect(saved).toHaveBeenCalledWith(expect.objectContaining({ startingBalance: -12.345 }));
+  });
+
   it.each([
     ['12,345', 12.345],
     ['-12,345', -12.345],

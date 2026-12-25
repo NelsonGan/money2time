@@ -2,7 +2,7 @@
 // for. Pure, so it is tested without a screen.
 
 import type { RateTable } from '~/types';
-import { parseEditableFxValue } from '~/utils/currency';
+import { parseTypedAmount } from '~/utils/typedAmount';
 
 import { handyAmount } from './board';
 
@@ -23,11 +23,17 @@ export type CounterAction =
   | { type: 'set'; code: string; amount: number }
   | { type: 'put'; code: string | null };
 
+/** The amount typed on a note; null when it is not one, or nothing. */
+function typedOn(code: string, text: string): number | null {
+  const amount = parseTypedAmount(text, code);
+  return amount !== null && amount > 0 ? amount : null;
+}
+
 /** Typing is over: what was typed stays on its note, and nothing typed changes nothing. */
 function settled(state: CounterState): CounterState {
   if (!state.typing) return state;
   const { code, text } = state.typing;
-  const amount = parseEditableFxValue(text);
+  const amount = typedOn(code, text);
   return {
     ...state,
     typing: null,
@@ -73,7 +79,7 @@ export function counterOf(
   const code = picked !== null && tracked.includes(picked) ? picked : main;
   const handy = handyAmount(code, table);
   const draft = typing?.code === code ? typing.text : null;
-  const typed = draft === null ? null : parseEditableFxValue(draft);
+  const typed = draft === null ? null : typedOn(code, draft);
   const amount = typed ?? amounts[code] ?? handy;
   return { code, handy, amount, draft, worth: draft && typed === null ? 0 : amount };
 }

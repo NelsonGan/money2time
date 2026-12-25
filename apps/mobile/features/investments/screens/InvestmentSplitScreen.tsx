@@ -11,7 +11,7 @@ import type { HoldingView } from '~/features/investments/hooks/useInvestmentAcco
 import {
   decimalInputValue,
   formatQuantity,
-  parseDecimal,
+  typedNumber,
 } from '~/features/investments/lib/investmentFormat';
 import { breaksHistory, positionBefore } from '~/features/investments/lib/investmentMath';
 import { I18n } from '~/lib/i18n';
@@ -50,7 +50,7 @@ function SplitForm({
   const [date, setDate] = useState(entry?.date ?? dayKeyFromDateLocal(new Date()));
 
   const before = positionBefore(holding, entries, date, entry);
-  const [typedTo, typedFrom] = [parseDecimal(to), parseDecimal(from)];
+  const [typedTo, typedFrom] = [typedNumber(to, entry?.quantity), typedNumber(from, entry?.price)];
   const positive = (value: number | null, text: string) =>
     value === null
       ? I18n.t(text.trim() ? 'form_errors.amount_invalid' : 'form_errors.amount_required')

@@ -455,11 +455,11 @@ describe('review fixes', () => {
   });
 
   it('reads typed amounts with a decimal comma or thousands separators', () => {
-    expect(parseTaxAmount('5000,50')).toBe(5000.5);
-    expect(parseTaxAmount('84,000')).toBe(84_000);
-    expect(parseTaxAmount('84,000.25')).toBe(84_000.25);
-    expect(parseTaxAmount('1.234,5')).toBe(1234.5);
-    expect(parseTaxAmount('abc')).toBe(0);
+    expect(parseTaxAmount('5000,50', 'MYR')).toBe(5000.5);
+    expect(parseTaxAmount('84,000', 'MYR')).toBe(84_000);
+    expect(parseTaxAmount('84,000.25', 'MYR')).toBe(84_000.25);
+    expect(parseTaxAmount('1.234,5', 'MYR')).toBe(1234.5);
+    expect(parseTaxAmount('abc', 'MYR')).toBe(0);
   });
 
   it('counts an amount as typed, whatever its tagged entry is worth now', () => {

@@ -53,6 +53,17 @@ export function readAmount(text: string, options: ParseNumberOptions): number | 
 const ONE_AMOUNT =
   /^-?(?:\d+[.,]?\d*|[.,]\d+|\d{1,3}(?:,\d{2,3})*,\d{3}(?:\.\d*)?|\d{1,3}(?:\.\d{3})+(?:,\d*)?)$/;
 
+function readTyped(text: string, options: ParseNumberOptions, saved?: number | null) {
+  if (saved != null && text === String(saved)) return saved;
+  const clean = latinNumbers(text).replace(/[\s'’]/g, '');
+  const latin = clean.replace(/٫/g, '.');
+  if (!ONE_AMOUNT.test(latin)) return null;
+  // ".500" typed here is half: no currency sign is in the field.
+  if (/^-?[.,]/.test(latin)) return Number(latin.replace(',', '.'));
+  const value = readAmount(clean, options);
+  return value !== null && clean.startsWith('-') ? -value : value;
+}
+
 /**
  * The money typed into an amount field, by the rule of {@link readAmount}, or
  * null when the text is not one amount. Text the field itself put there for
@@ -63,12 +74,24 @@ export function parseTypedAmount(
   currency: string,
   saved?: number | null,
 ): number | null {
-  if (saved != null && text === String(saved)) return saved;
-  const clean = latinNumbers(text).replace(/[\s'’]/g, '');
-  const latin = clean.replace(/٫/g, '.');
-  if (!ONE_AMOUNT.test(latin)) return null;
-  // ".500" typed here is half: no currency sign is in the field.
-  if (/^-?[.,]/.test(latin)) return Number(latin.replace(',', '.'));
-  const value = readAmount(clean, { currency, decimalMark: deviceNumberFormat().decimalMark });
-  return value !== null && clean.startsWith('-') ? -value : value;
+  return readTyped(text, { currency, decimalMark: deviceNumberFormat().decimalMark }, saved);
+}
+
+/**
+ * A price or a number of units, which can have three decimals or more: three
+ * digits after the phone's own decimal mark are decimals, and after the other
+ * mark thousands. "1,200" is twelve hundred on an English phone.
+ */
+export function parseTypedDecimal(text: string): number | null {
+  return readTyped(text, { threeDecimals: true, decimalMark: deviceNumberFormat().decimalMark });
+}
+
+/** A percentage: never in the thousands, so a mark on its own is a decimal mark. */
+export function parseTypedPercent(text: string, saved?: number | null): number | null {
+  return readTyped(text, { threeDecimals: true }, saved);
+}
+
+/** What was typed or pasted without anything an amount never has, such as a currency sign. */
+export function amountCharacters(text: string): string {
+  return text.replace(/[^\d٠-٩۰-۹.,٫٬،'’\s]/g, '');
 }
