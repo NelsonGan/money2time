@@ -33,10 +33,13 @@ function pointNumber(text: string, hasThreeDecimals: boolean, mark: string): str
 const ONE_AMOUNT = /^(?:\d+(?:[.,]\d+)?|[.,]\d+|\d{1,3}(?:,\d{2,3})*,\d{3}(?:\.\d+)?|\d{1,3}(?:\.\d{3})+(?:,\d+)?)$/;
 const SUM = /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[+\-*/](?:\d+(?:\.\d+)?|\.\d+))*$/;
 
+/** As `ONE_AMOUNT`, also while its decimals are still to be typed: "12.", "1,234.". */
+const TYPING_AMOUNT = /^(?:\d+[.,]?\d*|[.,]\d+|\d{1,3}(?:,\d{2,3})*,\d{3}(?:\.\d*)?|\d{1,3}(?:\.\d{3})+(?:,\d*)?)$/;
+
 /** One amount of money as typed, unrounded; null when it is not one. */
 export function parseAmount(text: string, currency: string, mark: string): number | null {
   const clean = text.replace(/\s/g, "");
-  return ONE_AMOUNT.test(clean) ? Number(pointAmount(clean, currency, mark)) : null;
+  return TYPING_AMOUNT.test(clean) ? Number(pointAmount(clean, currency, mark)) : null;
 }
 
 /**

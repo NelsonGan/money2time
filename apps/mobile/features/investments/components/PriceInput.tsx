@@ -4,12 +4,13 @@ import { Pressable, type TextInputInstance } from 'react-native';
 
 import { CurrencyPickerSheet, Input, Text } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
-import { decimalInputValue, formatUnitPrice } from '~/features/investments/lib/investmentFormat';
+import { formatUnitPrice } from '~/features/investments/lib/investmentFormat';
 import { priceCurrencies, priceInCurrency } from '~/features/investments/lib/priceCurrency';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import { currencySymbolForCode } from '~/utils/currency';
+import { numberInputText } from '~/utils/typedAmount';
 
 interface PriceInputProps extends Omit<
   React.ComponentProps<typeof Input>,
@@ -69,7 +70,7 @@ export function PriceInput({
         value={value}
         placeholder={
           knownHere > 0
-            ? decimalInputValue(knownHere >= 1 ? Math.round(knownHere * 100) / 100 : knownHere)
+            ? numberInputText(knownHere >= 1 ? Math.round(knownHere * 100) / 100 : knownHere)
             : '0.00'
         }
         helperText={

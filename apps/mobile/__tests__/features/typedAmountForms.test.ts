@@ -121,6 +121,31 @@ describe('item prices', () => {
     expect(saved).toHaveBeenCalledWith(expect.objectContaining({ purchasePrice, salePrice }));
   });
 
+  it.each(['.', ',', '٫', null])(
+    'changes one digit of saved prices on a phone writing %p',
+    (mark) => {
+      Object.assign(mockLocale, { decimalSeparator: mark });
+      mockApp.items = [
+        {
+          id: 'a',
+          name: 'Camera',
+          purchasePrice: 1.234,
+          salePrice: 2.345,
+          endDate: '2026-01-05',
+          currency: 'KWD',
+        },
+      ];
+      open(ItemEditorScreen, { itemId: 'a', onClose: jest.fn(), onOpenIconPicker: jest.fn() });
+      typeInto(amounts()[0], amounts()[0].value.slice(0, -1) + '5');
+      typeInto(amounts()[1], amounts()[1].value.slice(0, -1) + '6');
+      save();
+      Object.assign(mockLocale, { decimalSeparator: '.' });
+      expect(saved).toHaveBeenCalledWith(
+        expect.objectContaining({ purchasePrice: 1.235, salePrice: 2.346 }),
+      );
+    },
+  );
+
   it('does not save half of something that is not one amount', () => {
     saveItem('1.2.3', '5');
     expect(saved).not.toHaveBeenCalled();
@@ -150,6 +175,34 @@ describe('savings goal amounts', () => {
     expect(saved).toHaveBeenCalledWith(
       expect.objectContaining({ goalTargetAmount: 1500.75, startingBalance: 12.5 }),
     );
+  });
+});
+
+describe('changing one digit of a saved goal', () => {
+  afterEach(() => Object.assign(mockLocale, { decimalSeparator: '.' }));
+
+  it.each(['.', ',', '٫', null])('on a phone writing %p', (mark) => {
+    Object.assign(mockLocale, { decimalSeparator: mark });
+    mockApp.accounts = [
+      {
+        id: 'g',
+        type: 'goal',
+        name: 'Trip',
+        currency: 'KWD',
+        goalTargetAmount: 12.345,
+        startingBalance: 1.234,
+      },
+    ];
+    const updated = jest.fn();
+    mockApp.updateAccount = (_id: string, updates: unknown) => updated(updates);
+    mockApp.createTransaction = saved;
+    mockAlert.mockImplementation((_title, _message, buttons) => buttons[1].onPress());
+    open(GoalEditorScreen, { accountId: 'g', onClose: jest.fn(), onOpenIconPicker: jest.fn() });
+    typeInto(amounts()[0], amounts()[0].value.slice(0, -1) + '6');
+    typeInto(amounts()[1], amounts()[1].value.slice(0, -1) + '5');
+    save();
+    expect(updated).toHaveBeenCalledWith(expect.objectContaining({ goalTargetAmount: 12.346 }));
+    expect(saved.mock.calls[0][0].amount).toBeCloseTo(0.001, 9);
   });
 });
 
@@ -185,10 +238,10 @@ describe('changing the currency of a saved goal', () => {
     ];
     open(GoalEditorScreen, { accountId: 'g', onClose: jest.fn(), onOpenIconPicker: jest.fn() });
     const shown = () => amounts().map((field) => field.value);
-    expect(shown()).toEqual(['12.345', '0', '1.125']);
+    expect(shown()).toEqual(['12,345', '0', '1,125']);
     find((element) => element === 'CurrencyPickerSheet')[0].onSelect('USD');
     render();
-    expect(shown()).toEqual(['24.69', '0', '2.25']);
+    expect(shown()).toEqual(['24,69', '0', '2,25']);
   });
 });
 
@@ -216,7 +269,7 @@ describe('a goal field the screen filled in without an exchange rate', () => {
     typeInto(amounts()[1], '1.125');
     typeInto(amounts()[2], '2.375');
     switchTo('USD');
-    expect(amounts().map((field) => field.value)).toEqual(['12.345', '1.125', '2.375']);
+    expect(amounts().map((field) => field.value)).toEqual(['12.35', '1.13', '2.38']);
     find((element, props) => element === 'AccountPickerSheet' && 'onSelect' in props)[0].onSelect(
       'a',
     );
@@ -308,10 +361,23 @@ describe('received amount of a transfer between currencies', () => {
   it('does not take the decimals it worked out from a rate for thousands', () => {
     openModal();
     typeInto(fields()[1], '0,300025');
-    expect(fields()[0].value).toBe('12.001');
+    expect(fields()[0].value).toBe('12');
     done();
     expect(Number(saved.mock.calls[0][0])).toBe(12.001);
   });
+
+  it.each(['.', ',', '٫', null])(
+    'changes one digit of the amount on a phone writing %p',
+    (mark) => {
+      Object.assign(mockLocale, { decimalSeparator: mark });
+      mockApp.rateTable = { base: 'USD', rates: { USD: 1, KWD: 0.3 }, asOfDate: null };
+      openModal({ toCurrency: 'KWD', toAmount: '12.345', rateTable: mockApp.rateTable });
+      typeInto(fields()[0], fields()[0].value.slice(0, -1) + '6');
+      done();
+      Object.assign(mockLocale, { decimalSeparator: '.' });
+      expect(Number(saved.mock.calls[0][0])).toBe(12.346);
+    },
+  );
 
   it('keeps an amount saved with three decimals', () => {
     openModal({ toAmount: '12.345' });

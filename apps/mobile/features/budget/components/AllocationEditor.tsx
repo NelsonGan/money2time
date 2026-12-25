@@ -16,7 +16,10 @@ import {
   Text,
 } from '~/components/ui';
 import type { ColorPalette } from '~/constants/designSystem';
-import { parseAllocationAmount } from '~/features/budget/lib/allocationAmount';
+import {
+  type FilledAllocations,
+  parseAllocationAmount,
+} from '~/features/budget/lib/allocationAmount';
 import { money } from '~/features/budget/lib/format';
 import { useKeyboardHeight } from '~/hooks/useKeyboardHeight';
 import { I18n } from '~/lib/i18n';
@@ -177,6 +180,7 @@ function AllocationStatusBar({
 export function AllocationCategoryList({
   rootCategories,
   amounts,
+  filled,
   childGaps,
   onPressCategory,
   onReorder,
@@ -188,6 +192,7 @@ export function AllocationCategoryList({
 }: {
   rootCategories: Category[];
   amounts: Record<string, string>;
+  filled: FilledAllocations;
   /** Root category ids whose subcategory breakdown exceeds the parent. */
   childGaps: Map<string, number>;
   onPressCategory: (categoryId: string) => void;
@@ -228,7 +233,11 @@ export function AllocationCategoryList({
             void triggerHaptic('selection');
           }}
           renderItem={({ item: category, index }) => {
-            const amount = parseAllocationAmount(amounts[category.id] ?? '', settings.currencyCode);
+            const amount = parseAllocationAmount(
+              amounts[category.id] ?? '',
+              settings.currencyCode,
+              filled[category.id],
+            );
             const hasGap = childGaps.has(category.id);
             return (
               <View

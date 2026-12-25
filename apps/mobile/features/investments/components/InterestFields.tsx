@@ -14,11 +14,12 @@ import {
   withTerm,
   yieldName,
 } from '~/features/investments/lib/interestForm';
-import { decimalInputValue, scheduleLabel } from '~/features/investments/lib/investmentFormat';
+import { scheduleLabel } from '~/features/investments/lib/investmentFormat';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import { cn } from '~/utils';
+import { numberInputText } from '~/utils/typedAmount';
 
 type Form = ReturnType<typeof useFormValidation>;
 
@@ -74,7 +75,7 @@ export function RateInput({
       variant="numeric"
       value={value}
       onChangeText={onChange}
-      placeholder={known > 0 ? decimalInputValue(known) : '0.00'}
+      placeholder={known > 0 ? numberInputText(known) : '0.00'}
       autoFocus={autoFocus}
       leftIcon={
         <Text variant="bodyStrong" tone="muted">

@@ -1,5 +1,5 @@
 import { I18n } from '~/lib/i18n';
-import { parseTypedPercent } from '~/utils/typedAmount';
+import { numberInputText, parseTypedPercent } from '~/utils/typedAmount';
 
 import {
   accrue,
@@ -9,7 +9,6 @@ import {
   termLength,
   worthAtEnd,
 } from './interest';
-import { decimalInputValue } from './investmentFormat';
 
 /** The terms offered with one tap, in months. */
 export const TERM_MONTHS = [1, 3, 6, 12, 24] as const;
@@ -65,7 +64,7 @@ export function interestDraft(terms: InterestTerms): InterestDraft {
     rate: '',
     effective,
     every,
-    tax: tax > 0 ? decimalInputValue(tax) : '',
+    tax: tax > 0 ? numberInputText(tax) : '',
     paidOut,
     term: !length ? null : (TERM_MONTHS.find((known) => known === months) ?? 'date'),
     maturesOn,

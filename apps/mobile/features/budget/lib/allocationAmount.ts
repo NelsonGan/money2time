@@ -1,13 +1,24 @@
-import { parseTypedAmount } from '~/utils/typedAmount';
+import { type Filled, filledMoney, parseTypedAmount } from '~/utils/typedAmount';
 
-/** A saved amount as its field shows it: with three decimals, a zero more keeps them from grouping. */
-export function allocationText(amount: number): string {
-  return String(amount).replace(/(\.\d{3})$/, '$10');
+/** The saved amounts a budget's fields were filled with, by category id. */
+export type FilledAllocations = Readonly<Record<string, Filled | null>>;
+
+export function fillAllocations(
+  amounts: Record<string, number>,
+  currency: string,
+): FilledAllocations {
+  return Object.fromEntries(
+    Object.entries(amounts).map(([id, amount]) => [id, filledMoney(amount, currency)]),
+  );
 }
 
 /** A typed amount, or 0 when it is empty, not one, or not above zero. */
-export function parseAllocationAmount(value: string, currency: string): number {
-  return Math.max(0, parseTypedAmount(value, currency) ?? 0);
+export function parseAllocationAmount(
+  value: string,
+  currency: string,
+  filled?: Filled | null,
+): number {
+  return Math.max(0, parseTypedAmount(value, currency, filled) ?? 0);
 }
 
 /** Whether something is typed that is not one amount. */

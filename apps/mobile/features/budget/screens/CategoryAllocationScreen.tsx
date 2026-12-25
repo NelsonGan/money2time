@@ -5,7 +5,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { CategoryEmoji, InfoTooltipButton, Input, SettingsHeader, Text } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
 import { AllocationFooter } from '~/features/budget/components/AllocationEditor';
-import { isBadAllocation, parseAllocationAmount } from '~/features/budget/lib/allocationAmount';
+import {
+  type FilledAllocations,
+  isBadAllocation,
+  parseAllocationAmount,
+} from '~/features/budget/lib/allocationAmount';
 import { withBudgetCurrency } from '~/features/budget/lib/budgetCurrency';
 import { childAllocationExceedsParent } from '~/features/budget/lib/budgetMath';
 import { money } from '~/features/budget/lib/format';
@@ -13,11 +17,14 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import { normalizeMoneyAmount } from '~/utils/formatters';
+import { moneyInputText } from '~/utils/typedAmount';
 
 interface CategoryAllocationScreenProps {
   categoryId: string;
   /** Draft amounts for this category and its children, keyed by category id. */
   initialAmounts: Record<string, string>;
+  /** The saved amounts among them, which read back exactly while untouched. */
+  filled: FilledAllocations;
   /** Unallocated remainder across root categories, excluding this category. */
   remainingExcludingThis: number;
   /** The budget's currency, which the amounts are in. */
@@ -38,6 +45,7 @@ const SCROLL_CONTENT = { paddingBottom: 40 } as const;
 export function CategoryAllocationScreen({
   categoryId,
   initialAmounts,
+  filled,
   remainingExcludingThis,
   currency,
   onDone,
@@ -53,9 +61,13 @@ export function CategoryAllocationScreen({
   const [amounts, setAmounts] = useState<Record<string, string>>(initialAmounts);
 
   const currencySymbol = settings.currencySymbol;
-  const parentAmount = parseAllocationAmount(amounts[categoryId] ?? '', currency);
+  const parentAmount = parseAllocationAmount(
+    amounts[categoryId] ?? '',
+    currency,
+    filled[categoryId],
+  );
   const childAllocations = childCategories.map((child) => ({
-    amount: parseAllocationAmount(amounts[child.id] ?? '', currency),
+    amount: parseAllocationAmount(amounts[child.id] ?? '', currency, filled[child.id]),
   }));
   const childAllocated = childAllocations.reduce((sum, entry) => sum + entry.amount, 0);
   const childOverAllocated = childAllocationExceedsParent(parentAmount, childAllocations);
@@ -115,7 +127,7 @@ export function CategoryAllocationScreen({
               <Pressable
                 onPress={() => {
                   void triggerHaptic('selection');
-                  handleChange(categoryId, String(normalizeMoneyAmount(remainingExcludingThis)));
+                  handleChange(categoryId, moneyInputText(remainingExcludingThis, currency));
                 }}
                 accessibilityRole="button"
                 accessibilityLabel={I18n.t('budget.fill_remainder')}

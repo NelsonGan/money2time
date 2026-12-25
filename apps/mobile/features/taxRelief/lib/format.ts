@@ -1,7 +1,7 @@
 import { I18n } from '~/lib/i18n';
 import { currencySymbolForCode } from '~/utils/currency';
 import { dateFromDayKeyLocal, dayKeyFromIsoLocal, formatCurrency } from '~/utils/formatters';
-import { parseTypedAmount } from '~/utils/typedAmount';
+import { type Filled, parseTypedAmount } from '~/utils/typedAmount';
 
 /**
  * An amount in the profile's currency: whole when it has no cents ("RM9,000"),
@@ -27,8 +27,12 @@ export function formatTaxDate(value: string): string {
   });
 }
 
-/** A typed amount to the cent, or `saved` while its text is untouched; 0 for anything that is not a positive one. */
-export function parseTaxAmount(text: string, currency: string, saved?: number): number {
-  const value = parseTypedAmount(text, currency, saved) ?? 0;
-  return value > 0 ? (value === saved ? value : Math.round(value * 100) / 100) : 0;
+/**
+ * A typed amount to the cent, 0 when it is empty or not above zero. What is
+ * not one amount changes nothing: it is what the field was filled with.
+ */
+export function parseTaxAmount(text: string, currency: string, filled?: Filled | null): number {
+  const typed = text.trim() ? parseTypedAmount(text, currency, filled) : 0;
+  if (typed === null) return filled?.value ?? 0;
+  return typed > 0 ? (typed === filled?.value ? typed : Math.round(typed * 100) / 100) : 0;
 }

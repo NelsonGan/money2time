@@ -105,6 +105,11 @@ test("a share typed in a split is one amount of money, or nothing", () => {
   assert.equal(parseAmount("1.200", "EUR", ","), 1200);
   assert.equal(parseAmount("1.250", "KWD", "."), 1.25);
   assert.equal(parseAmount("1,250", "TND", ","), 1.25);
-  assert.equal(parseAmount("1.2.3", "USD", "."), null);
+  // On the way to the next digit, as on the phone.
+  assert.equal(parseAmount("12.", "USD", "."), 12);
+  assert.equal(parseAmount("12,", "EUR", ","), 12);
+  assert.equal(parseAmount("1,234.", "USD", "."), 1234);
+  assert.equal(parseAmount("1.234,", "EUR", ","), 1234);
+  for (const text of ["1.2.3", "1,2,3", "1.2.", "12..", "1,2.", "."]) assert.equal(parseAmount(text, "USD", "."), null, text);
   assert.equal(parseAmount("", "USD", "."), null);
 });

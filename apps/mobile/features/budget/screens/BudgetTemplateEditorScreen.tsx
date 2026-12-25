@@ -27,7 +27,6 @@ import {
   type OpenCategoryAllocationParams,
   useAllocationDraft,
 } from '~/features/budget/hooks/useAllocationDraft';
-import { allocationText } from '~/features/budget/lib/allocationAmount';
 import {
   budgetCurrencyOf,
   budgetRateToFreeze,
@@ -116,12 +115,11 @@ export function BudgetTemplateEditorScreen({
 
   const draft = useAllocationDraft({
     categories,
-    initialTotal: seed ? allocationText(seed.totalAmount) : '',
+    initialTotal: seed?.totalAmount ?? null,
     initialAmounts: () => {
-      const initial: Record<string, string> = {};
+      const initial: Record<string, number> = {};
       for (const allocation of seed?.allocations ?? []) {
-        if (allocation.amount > 0)
-          initial[allocation.categoryId] = allocationText(allocation.amount);
+        if (allocation.amount > 0) initial[allocation.categoryId] = allocation.amount;
       }
       return initial;
     },
@@ -303,6 +301,7 @@ export function BudgetTemplateEditorScreen({
           <AllocationCategoryList
             rootCategories={draft.rootExpenseCategories}
             amounts={draft.amounts}
+            filled={draft.filled}
             childGaps={draft.childGaps}
             onPressCategory={draft.openCategoryAllocation}
             onReorder={draft.reorderRootCategories}

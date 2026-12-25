@@ -79,20 +79,6 @@ export function formatGain(amount: string, ratio: number | null): string {
   return ratio === null ? amount : `${amount} · ${formatGainRatio(ratio).replace(/^[+-]/, '')}`;
 }
 
-/** Money typed in; `saved` itself while the text it filled the field with is untouched. */
-export function typedMoney(text: string, currency: string, saved?: number | null): number | null {
-  return isUntouched(text, saved) ? saved : parseTypedAmount(text, currency);
-}
-
-/** A price or a number of units typed in; `saved` itself while its text is untouched. */
-export function typedNumber(text: string, saved?: number | null): number | null {
-  return isUntouched(text, saved) ? saved : parseTypedDecimal(text);
-}
-
-function isUntouched(text: string, saved?: number | null): saved is number {
-  return saved != null && text === decimalInputValue(saved);
-}
-
 /**
  * A typed price, or for something tracked by its worth, that worth; null when
  * it is neither. A share can become worthless, so its price may be zero.
@@ -102,7 +88,8 @@ export function typedPrice(
   text: string,
   currency: string,
 ): number | null {
-  const typed = holding.unit === 'value' ? typedMoney(text, currency) : typedNumber(text);
+  const typed =
+    holding.unit === 'value' ? parseTypedAmount(text, currency) : parseTypedDecimal(text);
   return typed === null || typed < 0 || (typed === 0 && holding.unit === 'value') ? null : typed;
 }
 
@@ -120,16 +107,6 @@ export function formatPriceTime(iso: string, locale: string): string {
   return day === dayKeyFromDateLocal(new Date())
     ? formatTimeOfDay(at.getHours(), at.getMinutes())
     : formatPastDay(day, locale);
-}
-
-/** A number back into a field, without float noise or an exponent. */
-export function decimalInputValue(value: number): string {
-  return value === 0
-    ? '0'
-    : value.toLocaleString('en-US', {
-        useGrouping: false,
-        maximumSignificantDigits: 12,
-      });
 }
 
 /** Calm, distinct fills for the allocation bar; the same kind keeps its colour everywhere. */

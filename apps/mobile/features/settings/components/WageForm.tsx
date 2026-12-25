@@ -15,7 +15,7 @@ import type { WageConfig, WageType } from '~/types';
 import { cn } from '~/utils';
 import { FONT } from '~/utils/fonts';
 import { computeHourlyRates, formatCurrency } from '~/utils/formatters';
-import { amountCharacters, parseTypedAmount } from '~/utils/typedAmount';
+import { amountCharacters, moneyInputText, parseTypedAmount } from '~/utils/typedAmount';
 
 const WAGE_TYPES: WageType[] = ['hourly', 'monthly', 'yearly'];
 const MAX_AMOUNT = 1_000_000_000_000;
@@ -38,11 +38,15 @@ function roundTwo(value: number): number {
  * A field's text follows the number it shows, unless the text already says
  * that number to `read` (so "12." keeps its point while typing).
  */
-function useNumberText(value: number, read: (text: string) => number) {
-  const [text, setText] = useState(() => numberToText(value));
+function useNumberText(
+  value: number,
+  read: (text: string) => number,
+  write: (value: number) => string,
+) {
+  const [text, setText] = useState(() => write(value));
   useEffect(() => {
-    setText((current) => (read(current) === value ? current : numberToText(value)));
-  }, [value, read]);
+    setText((current) => (read(current) === value ? current : write(value)));
+  }, [value, read, write]);
   return [text, setText] as const;
 }
 
@@ -78,7 +82,11 @@ export function WageForm({
     (text: string) => roundTwo(parseTypedAmount(text, currency) ?? 0),
     [currency],
   );
-  const [amountText, setAmountText] = useNumberText(config.wageAmount, readPay);
+  const writePay = useCallback(
+    (value: number) => (value > 0 ? moneyInputText(value, currency) : ''),
+    [currency],
+  );
+  const [amountText, setAmountText] = useNumberText(config.wageAmount, readPay, writePay);
   // Open when the wage already counts extra time, so editing it shows it.
   const [showExtras, setShowExtras] = useState(() => config.commuteMinutesPerWorkday > 0);
 
@@ -345,6 +353,7 @@ function StepperField({
     value,
     // An empty field says the number its placeholder shows.
     useCallback((typed: string) => Number(typed || range.min), [range.min]),
+    numberToText,
   );
 
   const step = (direction: 1 | -1) => {

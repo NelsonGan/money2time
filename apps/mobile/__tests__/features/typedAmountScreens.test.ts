@@ -100,6 +100,7 @@ import {
 } from '~/features/settings/components/moneyChanger/counter';
 import { WageForm } from '~/features/settings/components/WageForm';
 import { parseTaxAmount } from '~/features/taxRelief/lib/format';
+import { filledMoney } from '~/utils/typedAmount';
 
 import { renderProvider, resetHooks } from '../helpers/hooksRuntime';
 
@@ -155,16 +156,22 @@ beforeEach(() => {
 describe('budgets', () => {
   type Draft = ReturnType<typeof allocationDraft>;
   let draft: Draft;
-  const openDraft = (total: string, amounts: Record<string, string>, currency = 'USD') => {
+  const openDraft = (total: number | null, food: number | null, currency = 'USD') => {
     resetHooks();
     screen = () =>
       (draft = allocationDraft({
         categories: mockApp.categories,
         initialTotal: total,
-        initialAmounts: () => amounts,
+        initialAmounts: (): Record<string, number> => (food === null ? {} : { food }),
         currency,
         onOpenCategoryAllocation: saved,
       }));
+    render();
+  };
+  const typeBudget = (total: string, food: string) => {
+    draft.setTotal(total);
+    draft.openCategoryAllocation('food');
+    saved.mock.calls[0][0].onDone({ food });
     render();
   };
 
@@ -176,22 +183,53 @@ describe('budgets', () => {
     ['1.250', 'KWD', 1.25],
     ['١٬٢٠٠', 'SAR', 1200],
   ])('reads a total and a category of %p in %s', (text, currency, amount) => {
-    openDraft(text, { food: text }, currency);
+    openDraft(null, null, currency);
+    typeBudget(text, text);
     expect(draft.parsedTotal).toBe(amount);
     expect(draft.buildAllocations()).toEqual([{ categoryId: 'food', amount }]);
     expect(draft.allocationsValid).toBe(true);
   });
 
   it('asks again for a total that is not one amount', () => {
-    openDraft('1.2.3', { food: '50' });
+    openDraft(null, null);
+    typeBudget('1.2.3', '50');
     expect(draft.parsedTotal).toBe(0);
     expect(draft.allocationsValid).toBe(false);
+  });
+
+  it.each(['.', ',', '٫', null])(
+    'changes one digit of a saved budget on a phone writing %p',
+    (mark) => {
+      region(mark);
+      openDraft(12.345, 12.345, 'KWD');
+      expect(draft.parsedTotal).toBe(12.345);
+      expect(draft.buildAllocations()).toEqual([{ categoryId: 'food', amount: 12.345 }]);
+      const next = draft.total.slice(0, -1) + '6';
+      typeBudget(next, next);
+      expect(draft.parsedTotal).toBe(12.346);
+      expect(draft.buildAllocations()).toEqual([{ categoryId: 'food', amount: 12.346 }]);
+    },
+  );
+
+  it('keeps a saved budget exact, also with more decimals than its currency has', () => {
+    region(',', '.');
+    openDraft(12.345, 12.345);
+    expect(draft.parsedTotal).toBe(12.345);
+    expect(draft.buildAllocations()).toEqual([{ categoryId: 'food', amount: 12.345 }]);
+    draft.openCategoryAllocation('food');
+    open(CategoryAllocationScreen, {
+      ...saved.mock.calls[0][0],
+      onDone: saved,
+      onClose: jest.fn(),
+    });
+    expect(find((_type, props) => !!props && 'saveDisabled' in props)[0].total).toBe(12.345);
   });
 
   it('does not save a category amount that is not one amount', () => {
     open(CategoryAllocationScreen, {
       categoryId: 'food',
       initialAmounts: { food: '100', lunch: '' },
+      filled: {},
       remainingExcludingThis: 0,
       currency: 'USD',
       onDone: saved,
@@ -252,21 +290,25 @@ describe('wage', () => {
     expect(config.wageAmount).toBe(amount);
   });
 
-  it('shows a saved wage and leaves it exact', () => {
+  it('shows a saved wage in the phone’s own mark and leaves it exact', () => {
     region(',', '.');
+    openWage(1234.5);
+    expect(field().value).toBe('1234,5');
+    typeInto(field(), '1234,6');
+    expect(config.wageAmount).toBe(1234.6);
     openWage(12.345);
-    expect(field().value).toBe('12.345');
+    expect(field().value).toBe('12,35');
     expect(config.wageAmount).toBe(12.345);
   });
 });
 
 describe('instalment fee', () => {
-  const openFee = (fee: Props | null) =>
+  const openFee = (fee: Props | null, currency = 'USD') =>
     open(InstalmentSheet, {
       visible: true,
       value: { count: 3, frequency: 'monthly', amount: null, fee },
       total: 6000,
-      currency: 'USD',
+      currency,
       firstPaymentIso: '2027-01-15',
       onApply: saved,
       onClose: jest.fn(),
@@ -295,6 +337,29 @@ describe('instalment fee', () => {
     apply.onPress();
     expect(saved.mock.calls[0][0].fee).toEqual({ mode, value });
     expect(added()).toBe(true);
+  });
+
+  it.each([
+    ['.', 'amount'],
+    [',', 'amount'],
+    ['٫', 'amount'],
+    [null, 'amount'],
+    [',', 'percent'],
+  ])('changes one digit of a saved fee on a phone writing %p, in %s', (mark, mode) => {
+    region(mark);
+    openFee({ mode, value: 1.234 }, 'KWD');
+    typeInto(feeField(), feeField().value.slice(0, -1) + '5');
+    find((_type, props) => props?.testID === 'instalment-sheet-done')[0].onPress();
+    expect(saved.mock.calls[0][0].fee).toEqual({ mode, value: 1.235 });
+  });
+
+  it('says that a fee cannot be read, where it is typed', () => {
+    openFee({ mode: 'amount', value: 5 });
+    const shown = () => JSON.stringify(tree).includes('form_errors.amount_invalid');
+    typeInto(feeField(), '1.2');
+    expect(shown()).toBe(false);
+    typeInto(feeField(), '1.2.3');
+    expect(shown()).toBe(true);
   });
 
   it('keeps a saved fee exact, and applies nothing that is not one amount', () => {
@@ -434,6 +499,53 @@ describe('investments', () => {
     expect(saved).toHaveBeenCalledWith(expect.objectContaining({ to: 1.125, from: 1 }));
   });
 
+  describe.each(['.', ',', '٫', null])(
+    'a stored number with one digit changed on a phone writing %p',
+    (mark) => {
+      beforeEach(() => region(mark));
+      const change = (field: Props, digit: string) =>
+        typeInto(field, field.value.slice(0, -1) + digit);
+
+      it('in a trade', () => {
+        show('share', line({ quantity: 12.345, price: 1.2345, fee: 1.234 }), 'KWD');
+        openEntry('buy', { entryId: 'e' });
+        change(all('Input')[0], '6');
+        change(all('PriceInput')[0], '');
+        change(all('Input')[1], '5');
+        save();
+        expect(saved).toHaveBeenCalledWith(
+          expect.objectContaining({ quantity: 12.346, price: 1.234, fee: 1.235 }),
+        );
+      });
+
+      it('in a split and a move', () => {
+        show('share', line({ type: 'split', date: '2026-02-05', quantity: 1.125, price: 1 }));
+        mockApp.saveInvestmentSplit = (_id: string, split: unknown) => saved(split);
+        openForm(InvestmentSplitScreen, { holdingId: 'h', entryId: 'e', onClose: jest.fn() });
+        change(all('Input')[0], '6');
+        save();
+        expect(saved).toHaveBeenLastCalledWith(expect.objectContaining({ to: 1.126, from: 1 }));
+
+        show('share', null);
+        mockFound.item.position.quantity = 12.345;
+        mockApp.moveInvestment = (_id: string, move: unknown) => saved(move);
+        openForm(InvestmentMoveScreen, { holdingId: 'h', onClose: jest.fn(), onMoved: jest.fn() });
+        change(all('Input')[0], '4');
+        save();
+        expect(saved).toHaveBeenLastCalledWith(expect.objectContaining({ quantity: 12.344 }));
+      });
+
+      it('in a payout', () => {
+        show('share', null, 'TND');
+        mockApp.accounts = [];
+        const due = { date: '2026-02-05', amount: 1.234 };
+        openForm(InvestmentPayoutScreen, { holdingId: 'h', due, onClose: jest.fn() });
+        change(all('PriceInput')[0], '5');
+        expect(all('PriceInput')[0].typed).toBe(1.235);
+      });
+    },
+  );
+
   it('reads a listed price by what it is the price of', () => {
     expect(typedPrice({ unit: 'share' }, '1.234', 'USD')).toBe(1.234);
     expect(typedPrice({ unit: 'value' }, '1.234', 'USD')).toBe(1234);
@@ -496,7 +608,11 @@ describe('amounts nobody had listed', () => {
     region(',', '.');
     expect(parseTaxAmount('0,500', 'EUR')).toBe(0.5);
     expect(parseTaxAmount('1.2.3', 'EUR')).toBe(0);
-    expect(parseTaxAmount('12.345', 'EUR', 12.345)).toBe(12.345);
+    const filled = filledMoney(12.345, 'EUR');
+    expect(parseTaxAmount(filled!.text, 'EUR', filled)).toBe(12.345);
+    // Not one amount: what was saved stays, rather than a silent 0.
+    expect(parseTaxAmount('84,00,0', 'EUR', filled)).toBe(12.345);
+    expect(parseTaxAmount('', 'EUR', filled)).toBe(0);
     expect(parseTaxAmount('12.345', 'EUR')).toBe(12345);
     expect(parseTaxAmount('-5', 'EUR')).toBe(0);
   });

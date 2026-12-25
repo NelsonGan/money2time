@@ -22,7 +22,7 @@ import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import { currencySymbolForCode } from '~/utils/currency';
 import { dayKeyFromDateLocal, formatRelativeDate } from '~/utils/formatters';
-import { parseTypedAmount } from '~/utils/typedAmount';
+import { filledMoney, parseTypedAmount } from '~/utils/typedAmount';
 
 interface ItemEditorScreenProps {
   itemId?: string;
@@ -41,7 +41,11 @@ export function ItemEditorScreen({ itemId, onClose, onOpenIconPicker }: ItemEdit
 
   const [name, setName] = useState(existing?.name ?? '');
   const [iconId, setIconId] = useState<string | null>(existing?.iconId ?? null);
-  const [price, setPrice] = useState(existing ? String(existing.purchasePrice) : '');
+  const [filled] = useState(() => ({
+    price: existing ? filledMoney(existing.purchasePrice, existing.currency) : null,
+    salePrice: existing ? filledMoney(existing.salePrice, existing.currency) : null,
+  }));
+  const [price, setPrice] = useState(filled.price?.text ?? '');
   const [currency, setCurrency] = useState(existing?.currency ?? settings.currencyCode);
   const [purchaseDate, setPurchaseDate] = useState(
     existing?.purchaseDate ?? dayKeyFromDateLocal(new Date()),
@@ -49,9 +53,7 @@ export function ItemEditorScreen({ itemId, onClose, onOpenIconPicker }: ItemEdit
   const [isInactive, setIsInactive] = useState(existing?.endDate != null);
   const [endDate, setEndDate] = useState(existing?.endDate ?? dayKeyFromDateLocal(new Date()));
   const [hasSalePrice, setHasSalePrice] = useState(existing?.salePrice != null);
-  const [salePrice, setSalePrice] = useState(
-    existing?.salePrice != null ? String(existing.salePrice) : '',
-  );
+  const [salePrice, setSalePrice] = useState(filled.salePrice?.text ?? '');
   const [note, setNote] = useState(existing?.note ?? '');
 
   const [showCurrencyPicker, setShowCurrencyPicker] = useState(false);
@@ -59,7 +61,7 @@ export function ItemEditorScreen({ itemId, onClose, onOpenIconPicker }: ItemEdit
   const [showEndPicker, setShowEndPicker] = useState(false);
 
   const currencySymbol = currencySymbolForCode(currency);
-  const parsedPrice = parseTypedAmount(price, currency, existing?.purchasePrice);
+  const parsedPrice = parseTypedAmount(price, currency, filled.price);
   // Save stays tappable; a gap is named under its field and scrolled to.
   const form = useFormValidation();
   const nameError = name.trim().length === 0 && I18n.t('form_errors.name_required');
@@ -75,7 +77,7 @@ export function ItemEditorScreen({ itemId, onClose, onOpenIconPicker }: ItemEdit
 
   const handleSave = useCallback(() => {
     if (!form.validate({ name: nameError, price: priceError }) || parsedPrice === null) return;
-    const parsedSale = parseTypedAmount(salePrice, currency, existing?.salePrice);
+    const parsedSale = parseTypedAmount(salePrice, currency, filled.salePrice);
     const input = {
       name: name.trim(),
       iconId,
@@ -98,6 +100,7 @@ export function ItemEditorScreen({ itemId, onClose, onOpenIconPicker }: ItemEdit
     currency,
     endDate,
     existing,
+    filled,
     form,
     hasSalePrice,
     iconId,

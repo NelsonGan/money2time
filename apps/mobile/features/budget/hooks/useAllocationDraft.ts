@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { isBadAllocation, parseAllocationAmount } from '~/features/budget/lib/allocationAmount';
+import {
+  fillAllocations,
+  type FilledAllocations,
+  isBadAllocation,
+  parseAllocationAmount,
+} from '~/features/budget/lib/allocationAmount';
 import {
   childAllocationExceedsParent,
   computeAllocationRemaining,
@@ -8,11 +13,14 @@ import {
 } from '~/features/budget/lib/budgetMath';
 import type { Category } from '~/types';
 import { normalizeMoneyAmount } from '~/utils/formatters';
+import { filledMoney, moneyInputText } from '~/utils/typedAmount';
 
 /** Params for the full-page per-category allocation editor. */
 export interface OpenCategoryAllocationParams {
   categoryId: string;
   initialAmounts: Record<string, string>;
+  /** The saved amounts among them, which read back exactly while untouched. */
+  filled: FilledAllocations;
   remainingExcludingThis: number;
   /** The budget's currency, which the editor's amounts are in. */
   currency: string;
@@ -36,9 +44,10 @@ export function useAllocationDraft({
   categories: Category[];
   /** The budget's currency code, handed on to the per-category editor. */
   currency: string;
-  initialTotal: string;
+  /** The saved total; null for a new budget. */
+  initialTotal: number | null;
   /** Lazy so the seed lines are only flattened once, on first render. */
-  initialAmounts: () => Record<string, string>;
+  initialAmounts: () => Record<string, number>;
   /**
    * Lazy seed of the root-category display order (by id), e.g. an existing
    * template's saved allocation order. Ids not listed here fall in after, in
@@ -91,12 +100,20 @@ export function useAllocationDraft({
     return map;
   }, [categories]);
 
-  const [total, setTotalState] = useState(initialTotal);
+  const [filledTotal] = useState(() => filledMoney(initialTotal, currency));
+  const [filled] = useState(() => fillAllocations(initialAmounts(), currency));
+  const [total, setTotalState] = useState(filledTotal?.text ?? '');
   // Whether the user has typed a total themselves (or one was seeded). Until
   // then the total follows the allocated sum, so filling out category amounts
   // without a budget just builds the budget.
-  const [totalTouched, setTotalTouched] = useState(initialTotal !== '');
-  const [amounts, setAmounts] = useState<Record<string, string>>(initialAmounts);
+  const [totalTouched, setTotalTouched] = useState(filledTotal !== null);
+  const [amounts, setAmounts] = useState<Record<string, string>>(() =>
+    Object.fromEntries(Object.entries(filled).map(([id, saved]) => [id, saved?.text ?? ''])),
+  );
+  const amountOf = useCallback(
+    (id: string) => parseAllocationAmount(amounts[id] ?? '', currency, filled[id]),
+    [amounts, currency, filled],
+  );
 
   const setTotal = useCallback((next: string) => {
     setTotalTouched(true);
@@ -110,10 +127,10 @@ export function useAllocationDraft({
       rootExpenseCategories
         .map((category) => ({
           categoryId: category.id,
-          amount: parseAllocationAmount(amounts[category.id] ?? '', currency),
+          amount: amountOf(category.id),
         }))
         .filter((allocation) => allocation.amount > 0),
-    [amounts, currency, rootExpenseCategories],
+    [amountOf, rootExpenseCategories],
   );
 
   const allocatedSum = normalizeMoneyAmount(
@@ -123,14 +140,14 @@ export function useAllocationDraft({
   // A blank/zero total defaults to the allocated sum, so a category-first
   // budget always saves — even if the user typed a total and cleared it.
   // One that is not an amount is missing, not blank: it is asked for again.
-  const typedTotal = parseAllocationAmount(total, currency);
+  const typedTotal = parseAllocationAmount(total, currency, filledTotal);
   const parsedTotal =
     typedTotal > 0 ? typedTotal : isBadAllocation(total, currency) ? 0 : allocatedSum;
 
   useEffect(() => {
     if (totalTouched) return;
-    setTotalState(allocatedSum > 0 ? String(allocatedSum) : '');
-  }, [allocatedSum, totalTouched]);
+    setTotalState(allocatedSum > 0 ? moneyInputText(allocatedSum, currency) : '');
+  }, [allocatedSum, currency, totalTouched]);
 
   const remaining = computeAllocationRemaining(parsedTotal, rootAllocations);
 
@@ -142,7 +159,7 @@ export function useAllocationDraft({
       const children = childrenByParent.get(allocation.categoryId) ?? [];
       if (children.length === 0) continue;
       const childAllocations = children.map((child) => ({
-        amount: parseAllocationAmount(amounts[child.id] ?? '', currency),
+        amount: amountOf(child.id),
       }));
       if (childAllocationExceedsParent(allocation.amount, childAllocations)) {
         gaps.set(
@@ -152,7 +169,7 @@ export function useAllocationDraft({
       }
     }
     return gaps;
-  }, [amounts, childrenByParent, currency, rootAllocations]);
+  }, [amountOf, childrenByParent, rootAllocations]);
 
   const allocationsValid =
     parsedTotal > 0 && rootAllocations.length > 0 && remaining === 0 && childGaps.size === 0;
@@ -170,14 +187,13 @@ export function useAllocationDraft({
       onOpenCategoryAllocation({
         categoryId,
         initialAmounts: initial,
-        remainingExcludingThis: normalizeMoneyAmount(
-          remaining + parseAllocationAmount(amounts[categoryId] ?? '', currency),
-        ),
+        filled,
+        remainingExcludingThis: normalizeMoneyAmount(remaining + amountOf(categoryId)),
         currency,
         onDone: (next) => setAmounts((previous) => ({ ...previous, ...next })),
       });
     },
-    [amounts, childrenByParent, currency, onOpenCategoryAllocation, remaining],
+    [amountOf, amounts, childrenByParent, currency, filled, onOpenCategoryAllocation, remaining],
   );
 
   /** Root allocations plus any child breakdowns (already validated not to exceed their parents). */
@@ -185,16 +201,17 @@ export function useAllocationDraft({
     const allocations = [...rootAllocations];
     for (const rootAllocation of rootAllocations) {
       for (const child of childrenByParent.get(rootAllocation.categoryId) ?? []) {
-        const amount = parseAllocationAmount(amounts[child.id] ?? '', currency);
+        const amount = amountOf(child.id);
         if (amount > 0) allocations.push({ categoryId: child.id, amount });
       }
     }
     return allocations;
-  }, [amounts, childrenByParent, currency, rootAllocations]);
+  }, [amountOf, childrenByParent, rootAllocations]);
 
   return {
     total,
     setTotal,
+    filled,
     parsedTotal,
     amounts,
     rootExpenseCategories,

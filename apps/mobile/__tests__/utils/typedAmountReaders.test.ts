@@ -16,6 +16,9 @@ import {
 import {
   amountCharacters,
   deviceNumberFormat,
+  type Filled,
+  filledMoney,
+  filledNumber,
   parseTypedAmount,
   parseTypedDecimal,
   parseTypedPercent,
@@ -91,6 +94,62 @@ describe('amounts written in Arabic', () => {
     if (amount !== null) {
       expect(parseQuickInput(`قهوة ${text}`, { currency })).toEqual({ amount, note: 'قهوة' });
     }
+  });
+});
+
+describe('a stored number in its field', () => {
+  const VALUES = [
+    0, 0.5, 0.004, 0.125, 1.234, 1.2345, 12, 12.345, 123.456, 999.999, 1200, 1234.5, 1234.567,
+    1234567.89, -12.345,
+  ];
+  const kinds: [
+    string,
+    (value: number) => Filled | null,
+    (text: string, filled?: Filled | null) => number | null,
+  ][] = [
+    [
+      'USD',
+      (value) => filledMoney(value, 'USD'),
+      (text, filled) => parseTypedAmount(text, 'USD', filled),
+    ],
+    [
+      'KWD',
+      (value) => filledMoney(value, 'KWD'),
+      (text, filled) => parseTypedAmount(text, 'KWD', filled),
+    ],
+    ['a price', filledNumber, parseTypedDecimal],
+    ['a percentage', filledNumber, parseTypedPercent],
+  ];
+  const plain = (text: string) => Number(text.replace(',', '.'));
+
+  it.each(kinds)(
+    'in %s stays exact, and changes by the digit that is changed',
+    (_kind, fill, read) => {
+      for (const name of REGION_NAMES) {
+        setRegion(name);
+        for (const value of VALUES) {
+          const filled = fill(value)!;
+          expect(read(filled.text, filled)).toBe(value);
+          // The last digit changed, then the text taken away key by key.
+          for (const digit of '1379') {
+            const text = filled.text.slice(0, -1) + digit;
+            if (text !== filled.text) expect(read(text, filled)).toBe(plain(text));
+          }
+          for (let text = filled.text.slice(0, -1); /\d/.test(text); text = text.slice(0, -1)) {
+            expect([name, text, read(text, filled)]).toEqual([name, text, plain(text)]);
+          }
+        }
+      }
+    },
+  );
+
+  it('is written as the phone writes numbers', () => {
+    setRegion('comma');
+    expect(filledNumber(1.2345)?.text).toBe('1,2345');
+    expect(filledMoney(12.345, 'TND')?.text).toBe('12,345');
+    expect(filledMoney(12.345, 'EUR')?.text).toBe('12,35');
+    setRegion('arabic');
+    expect(filledNumber(1.2345)?.text).toBe('1.2345');
   });
 });
 
@@ -574,7 +633,7 @@ describe('old reader against the new one', () => {
     );
   });
   it('investment prices and units', () => {
-    expect(new Set(differences(oldDecimal, parseTypedDecimal))).toEqual(
+    expect(new Set(differences(oldDecimal, (text) => parseTypedDecimal(text)))).toEqual(
       new Set([
         // Three digits after one mark: thousands, or decimals where there can be three.
         '1,200: 1.2 -> 1200 (money/dot dinar/dot)',

@@ -1,6 +1,6 @@
 import { getLocales } from 'expo-localization';
 
-import { parseNumber, type ParseNumberOptions } from './moneyText';
+import { minorUnitDigits, parseNumber, type ParseNumberOptions } from './moneyText';
 
 /** How numbers are written where the text comes from, for what the text alone cannot tell. */
 export interface NumberFormat {
@@ -53,8 +53,46 @@ export function readAmount(text: string, options: ParseNumberOptions): number | 
 const ONE_AMOUNT =
   /^-?(?:\d+[.,]?\d*|[.,]\d+|\d{1,3}(?:,\d{2,3})*,\d{3}(?:\.\d*)?|\d{1,3}(?:\.\d{3})+(?:,\d*)?)$/;
 
-function readTyped(text: string, options: ParseNumberOptions, saved?: number | null) {
-  if (saved != null && text === String(saved)) return saved;
+/** A stored number a field was filled with, and the text it was filled with. */
+export interface Filled {
+  text: string;
+  value: number;
+}
+
+/** Text of digits with a point, with the phone's own decimal mark instead, which its keypad types. */
+export function phoneMark(text: string): string {
+  return deviceNumberFormat().decimalMark === ',' ? text.replace('.', ',') : text;
+}
+
+/** A price, a number of units or a percentage as a field shows it, without float noise or an exponent. */
+export function numberInputText(value: number): string {
+  return value === 0
+    ? '0'
+    : phoneMark(
+        value.toLocaleString('en-US', { useGrouping: false, maximumSignificantDigits: 12 }),
+      );
+}
+
+/**
+ * Money as a field shows it: no more decimals than its currency has, or
+ * changing a digit of "12.345" dollars would make thousands of it.
+ */
+export function moneyInputText(value: number, currency: string): string {
+  const scale = 10 ** minorUnitDigits(currency);
+  const rounded = Math.round(value * scale) / scale;
+  return rounded === 0 ? numberInputText(value) : phoneMark(String(rounded));
+}
+
+export function filledMoney(value: number | null | undefined, currency: string): Filled | null {
+  return value == null ? null : { text: moneyInputText(value, currency), value };
+}
+
+export function filledNumber(value: number | null | undefined): Filled | null {
+  return value == null ? null : { text: numberInputText(value), value };
+}
+
+function readTyped(text: string, options: ParseNumberOptions, filled?: Filled | null) {
+  if (filled && text === filled.text) return filled.value;
   const clean = latinNumbers(text).replace(/[\s'’]/g, '');
   const latin = clean.replace(/٫/g, '.');
   if (!ONE_AMOUNT.test(latin)) return null;
@@ -66,15 +104,15 @@ function readTyped(text: string, options: ParseNumberOptions, saved?: number | n
 
 /**
  * The money typed into an amount field, by the rule of {@link readAmount}, or
- * null when the text is not one amount. Text the field itself put there for
- * `saved` reads as that value, whatever its decimals.
+ * null when the text is not one amount. The text a field was `filled` with
+ * reads as exactly that value.
  */
 export function parseTypedAmount(
   text: string,
   currency: string,
-  saved?: number | null,
+  filled?: Filled | null,
 ): number | null {
-  return readTyped(text, { currency, decimalMark: deviceNumberFormat().decimalMark }, saved);
+  return readTyped(text, { currency, decimalMark: deviceNumberFormat().decimalMark }, filled);
 }
 
 /**
@@ -82,13 +120,17 @@ export function parseTypedAmount(
  * digits after the phone's own decimal mark are decimals, and after the other
  * mark thousands. "1,200" is twelve hundred on an English phone.
  */
-export function parseTypedDecimal(text: string): number | null {
-  return readTyped(text, { threeDecimals: true, decimalMark: deviceNumberFormat().decimalMark });
+export function parseTypedDecimal(text: string, filled?: Filled | null): number | null {
+  return readTyped(
+    text,
+    { threeDecimals: true, decimalMark: deviceNumberFormat().decimalMark },
+    filled,
+  );
 }
 
 /** A percentage: never in the thousands, so a mark on its own is a decimal mark. */
-export function parseTypedPercent(text: string, saved?: number | null): number | null {
-  return readTyped(text, { threeDecimals: true }, saved);
+export function parseTypedPercent(text: string, filled?: Filled | null): number | null {
+  return readTyped(text, { threeDecimals: true }, filled);
 }
 
 /** What was typed or pasted without anything an amount never has, such as a currency sign. */

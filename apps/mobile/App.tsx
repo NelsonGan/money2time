@@ -2614,6 +2614,7 @@ function BudgetCategoryAllocationRouteScreen({
     <CategoryAllocationScreen
       categoryId={session.categoryId}
       initialAmounts={session.initialAmounts}
+      filled={session.filled}
       remainingExcludingThis={session.remainingExcludingThis}
       currency={session.currency}
       onDone={session.onDone}

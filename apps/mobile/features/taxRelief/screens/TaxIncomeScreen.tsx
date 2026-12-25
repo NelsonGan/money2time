@@ -15,6 +15,7 @@ import { I18n } from '~/lib/i18n';
 import type { RootStackParamList } from '~/navigation/rootStack';
 import { triggerHaptic } from '~/services/haptics';
 import { currencySymbolForCode } from '~/utils/currency';
+import { type Filled, filledMoney } from '~/utils/typedAmount';
 
 import { TaxSectionLabel } from '../components/TaxUi';
 import { useSalaryPrefill } from '../hooks/useSalaryPrefill';
@@ -68,17 +69,20 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
   const prefill = useSalaryPrefill(profile.year, currency, view.claimedAsIncome);
 
   const prefilled = !income.confirmed && income.salary === 0 && prefill.count > 0;
-  const [initial] = useState(() => ({
-    ...income,
-    salary: prefilled ? prefill.salary : income.salary,
-  }));
+  const [filled] = useState(() => {
+    const initial = { ...income, salary: prefilled ? prefill.salary : income.salary };
+    return Object.fromEntries(
+      FIELDS.map((field) => [field, initial[field] ? filledMoney(initial[field], currency) : null]),
+    ) as Record<Field, Filled | null>;
+  });
   const [draft, setDraft] = useState<Record<Field, string>>(
     () =>
-      Object.fromEntries(
-        FIELDS.map((field) => [field, initial[field] ? String(initial[field]) : '']),
-      ) as Record<Field, string>,
+      Object.fromEntries(FIELDS.map((field) => [field, filled[field]?.text ?? ''])) as Record<
+        Field,
+        string
+      >,
   );
-  const read = (field: Field) => parseTaxAmount(draft[field], currency, initial[field]);
+  const read = (field: Field) => parseTaxAmount(draft[field], currency, filled[field]);
   const [salaryEdited, setSalaryEdited] = useState(false);
   const [focused, setFocused] = useState<Field | null>(null);
   const saved = useRef(false);

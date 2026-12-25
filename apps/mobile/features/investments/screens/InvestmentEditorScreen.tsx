@@ -37,13 +37,7 @@ import {
   newInterest,
   worthAtMaturity,
 } from '~/features/investments/lib/interestForm';
-import {
-  decimalInputValue,
-  formatPriceTime,
-  formatUnitPrice,
-  typedMoney,
-  typedNumber,
-} from '~/features/investments/lib/investmentFormat';
+import { formatPriceTime, formatUnitPrice } from '~/features/investments/lib/investmentFormat';
 import { priceCurrencies } from '~/features/investments/lib/priceCurrency';
 import { saveOrExplain } from '~/features/investments/lib/saveOrExplain';
 import type { AccountLogoPickerSession } from '~/features/settings/lib/accountLogoPickerBridge';
@@ -62,7 +56,12 @@ import {
 import { cn } from '~/utils';
 import { currencySymbolForCode, resolveRate } from '~/utils/currency';
 import { dayKeyFromDateLocal, formatShortDate, normalizeMoneyAmount } from '~/utils/formatters';
-import { parseTypedPercent } from '~/utils/typedAmount';
+import {
+  numberInputText,
+  parseTypedAmount,
+  parseTypedDecimal,
+  parseTypedPercent,
+} from '~/utils/typedAmount';
 
 /** Shares, coins and units differ in name only; a gram, an ounce or a whole worth do not. */
 const isCount = (unit: InvestmentUnit) => unit === 'share' || unit === 'coin' || unit === 'unit';
@@ -173,8 +172,9 @@ function EditorForm({
   const follows = marketPrice !== null && wantsAuto;
 
   // Something counted has a price each; anything else is money.
-  const read = (text: string) => (byValue ? typedMoney(text, currency) : typedNumber(text));
-  const typedQuantity = typedNumber(quantity);
+  const read = (text: string) =>
+    byValue ? parseTypedAmount(text, currency) : parseTypedDecimal(text);
+  const typedQuantity = parseTypedDecimal(quantity);
   const typedWorth = follows ? marketPrice : read(worth);
   // Left out, what it cost is what it is worth: a purchase made today.
   const typedCost = cost.trim() && !isSavings ? read(cost) : typedWorth;
@@ -501,7 +501,7 @@ function EditorForm({
                   onChangeText={setCost}
                   placeholder={
                     (follows
-                      ? decimalInputValue(
+                      ? numberInputText(
                           marketPrice >= 1 ? normalizeMoneyAmount(marketPrice) : marketPrice,
                         )
                       : worth.trim()) || '0.00'
