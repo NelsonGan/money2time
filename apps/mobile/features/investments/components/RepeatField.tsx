@@ -25,7 +25,12 @@ export function RepeatField({
       onChange={(next) => onChange(RECURRENCE_FREQUENCIES.find((known) => known === next) ?? null)}
       options={options.map((option) => ({
         value: option,
-        label: String(I18n.t(`transactions.editor.${option}`)),
+        // `never` is spelled out so the test of used keys sees it.
+        label: String(
+          option === NEVER
+            ? I18n.t('transactions.editor.never')
+            : I18n.t(`transactions.editor.${option}`),
+        ),
       }))}
       optionsLayout="list"
       listItemAlignment="center"

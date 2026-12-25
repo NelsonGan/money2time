@@ -1241,6 +1241,7 @@ const es = {
       quarterly: 'Trimestral',
       semiannually: 'Semestral',
       yearly: 'Anual',
+      never: 'Nunca',
       every_interval: 'Intervalo',
       end_date: 'Fecha de fin',
       sentiment_label: '¿Cómo te sientes?',

@@ -1239,6 +1239,7 @@ const uk = {
       quarterly: 'Щокварталу',
       semiannually: 'Раз на пів року',
       yearly: 'Щороку',
+      never: 'Ніколи',
       every_interval: 'Інтервал',
       end_date: 'Дата завершення',
       sentiment_label: 'Як ви себе почуваєте?',

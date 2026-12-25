@@ -1240,6 +1240,7 @@ const fil = {
       quarterly: 'Kada tatlong buwan',
       semiannually: 'Kada anim na buwan',
       yearly: 'Taon-taon',
+      never: 'Hindi kailanman',
       every_interval: 'Agwat',
       end_date: 'Petsa ng pagtatapos',
       sentiment_label: 'Ano ang naramdaman mo?',

@@ -1231,6 +1231,7 @@ const th = {
       quarterly: 'ทุกไตรมาส',
       semiannually: 'ทุกครึ่งปี',
       yearly: 'ทุกปี',
+      never: 'ไม่ทำซ้ำ',
       every_interval: 'ช่วงเวลา',
       end_date: 'วันสิ้นสุด',
       sentiment_label: 'คุณรู้สึกอย่างไร?',

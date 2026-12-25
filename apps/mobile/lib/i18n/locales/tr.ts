@@ -1237,6 +1237,7 @@ const tr = {
       quarterly: 'Üç aylık',
       semiannually: 'Altı aylık',
       yearly: 'Yıllık',
+      never: 'Hiçbir Zaman',
       every_interval: 'Aralık',
       end_date: 'Bitiş tarihi',
       sentiment_label: 'Nasıl hissediyorsunuz?',

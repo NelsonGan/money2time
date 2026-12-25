@@ -1236,6 +1236,7 @@ const da = {
       quarterly: 'Kvartalsvis',
       semiannually: 'Halvårligt',
       yearly: 'Årligt',
+      never: 'Aldrig',
       every_interval: 'Interval',
       end_date: 'Slutdato',
       sentiment_label: 'Hvordan føles det?',

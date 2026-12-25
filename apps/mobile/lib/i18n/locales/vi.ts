@@ -1234,6 +1234,7 @@ const vi = {
       quarterly: 'Hàng quý',
       semiannually: 'Nửa năm một lần',
       yearly: 'Hàng năm',
+      never: 'Không bao giờ',
       every_interval: 'Khoảng cách',
       end_date: 'Ngày kết thúc',
       sentiment_label: 'Bạn cảm thấy thế nào?',
