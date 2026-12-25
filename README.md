@@ -748,13 +748,13 @@ The app's JavaScript updates over the air through [HotUpdater](https://hot-updat
 
 ### How a release ships
 
-Every push to `main` builds both platforms. App changes also follow the independent update process below.
+Every push to `main` that changes the app builds both platforms and follows the independent update process below. A push that only touches the website, the Workers, App Studio, `.github/` or docs (`NON_APP_PATHS` in `deploy.yml`) does neither: its store build would be the same app under a new build number.
 
 | When                                    | What ships                                                                 | Who it reaches                        |
 | --------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------- |
 | A merge to `main` that changes the app  | An update on the `beta` channel, minutes after the merge (`beta`)          | TestFlight installs                   |
 | An hour later                           | The same bundle, promoted to `production` at 100% (`soak`, then `promote`) | Every App Store and Play install      |
-| Every push to `main`                    | Upload iOS to TestFlight and Android to Google Play production review      | TestFlight testers and Play reviewers |
+| A push to `main` that changes the app   | Upload iOS to TestFlight and Android to Google Play production review      | TestFlight testers and Play reviewers |
 | `deploy.yml` with `profile: production` | Build the selected platforms                                               | Same                                  |
 
 ```sh
@@ -786,7 +786,7 @@ gh workflow run deploy.yml -f profile=ota                          # send main a
 
 HotUpdater creates a channel with its first deploy, so before the first update `beta` does not exist; the scripts read a channel the server has not got as empty. A disabled bundle does not count, so dispatching `profile: ota` for a rolled-back commit sends it to beta again (its promotion still sees production had it, and skips). Beta uploads, native imports and pruning share a queue. Promotions have a separate queue and recheck eligibility when they start. Every step is safe to re-run.
 
-**Store builds** queue per platform on every push to `main`, even when no OTA is possible. A manual `production` run can select one platform or both. Checks and backend deployment must pass before upload. Set the release version manually in `apps/mobile/version.json` before a new release. EAS increments only the internal iOS build number and Android version code. Keep the version out of `app.json` so it stays outside the native fingerprint.
+**Store builds** queue per platform on every push to `main` that changes the app, even when no OTA is possible. A manual `production` run can select one platform or both. Checks and backend deployment must pass before upload. Set the release version manually in `apps/mobile/version.json` before a new release. EAS increments only the internal iOS build number and Android version code. Keep the version out of `app.json` so it stays outside the native fingerprint.
 
 Create the iOS release in App Store Connect. Android goes to Google Play's production track for review (`releaseStatus: completed`). Keep managed publishing enabled in Play Console to hold approved changes until you click Publish.
 
