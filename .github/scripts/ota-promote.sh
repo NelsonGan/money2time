@@ -106,7 +106,7 @@ if ! newer=$(git rev-list --first-parent "$GITHUB_SHA..origin/main"); then
 fi
 
 # The newest commit on main after this one that changes the app and keeps
-# this platform's fingerprint (fingerprint.json, which Checks keeps current),
+# this platform's fingerprint (fingerprint.json, which the Fingerprint job keeps current),
 # or nothing. Squash merges, so each first-parent commit is one merge.
 newer_same_fingerprint() { # <platform>
   local own commit files fingerprint

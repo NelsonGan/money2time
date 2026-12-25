@@ -7,6 +7,7 @@ import {
 } from '~/utils/formatters';
 import { countsAsExpenseRow } from '~/utils/spending';
 import { isZonedDate, timeOfStoredDate } from '~/utils/transactionDate';
+import { compareText } from '~/utils/transactionSorting';
 
 const AVERAGE_DAYS_PER_YEAR = 365.2425;
 const AVERAGE_DAYS_PER_MONTH = AVERAGE_DAYS_PER_YEAR / 12;
@@ -425,7 +426,7 @@ export function projectRecurringOccurrences(
   });
 
   return occurrences.sort(
-    (a, b) => a.dayKey.localeCompare(b.dayKey) || a.dateIso.localeCompare(b.dateIso),
+    (a, b) => compareText(a.dayKey, b.dayKey) || compareText(a.dateIso, b.dateIso),
   );
 }
 

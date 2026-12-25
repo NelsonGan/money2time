@@ -1200,6 +1200,7 @@ const zh = {
       quarterly: '每季度',
       semiannually: '每半年',
       yearly: '每年',
+      never: '永不',
       every_interval: '间隔',
       end_date: '结束日期',
       sentiment_label: '你感觉如何？',

@@ -12,6 +12,7 @@ import { withReportedOverlay } from '~/services/overlayPresence';
 import type { TransactionWithRelations } from '~/types';
 import { dayKeyFromIsoLocal } from '~/utils/formatters';
 import { allReceipts } from '~/utils/receiptList';
+import { compareText } from '~/utils/transactionSorting';
 import { buildXlsx, type XlsxCell, xlsxDate, type XlsxSheet } from '~/utils/xlsx';
 
 /**
@@ -28,9 +29,7 @@ export function buildReimbursementSheet(
 ): XlsxSheet {
   const rows = [...pending]
     // Oldest first, like the full export: a claim reads in the order spent.
-    .sort((a, b) =>
-      a.date === b.date ? a.createdAt.localeCompare(b.createdAt) : a.date.localeCompare(b.date),
-    )
+    .sort((a, b) => compareText(a.date, b.date) || compareText(a.createdAt, b.createdAt))
     .map((transaction): XlsxCell[] => {
       const [category, subcategory] = transaction.categoryParentName
         ? [transaction.categoryParentName, transaction.categoryName ?? '']

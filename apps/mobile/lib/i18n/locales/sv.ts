@@ -1237,6 +1237,7 @@ const sv = {
       quarterly: 'Kvartalsvis',
       semiannually: 'Halvårsvis',
       yearly: 'Årsvis',
+      never: 'Aldrig',
       every_interval: 'Intervall',
       end_date: 'Slutdatum',
       sentiment_label: 'Hur känner du dig?',

@@ -1241,6 +1241,7 @@ const pl = {
       quarterly: 'Co kwartał',
       semiannually: 'Co pół roku',
       yearly: 'Co rok',
+      never: 'Nigdy',
       every_interval: 'Interwał',
       end_date: 'Data końcowa',
       sentiment_label: 'Jak się czujesz?',

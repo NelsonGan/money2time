@@ -1233,6 +1233,7 @@ const hi = {
       quarterly: 'त्रैमासिक',
       semiannually: 'अर्धवार्षिक',
       yearly: 'वार्षिक',
+      never: 'कभी नहीं',
       every_interval: 'अंतराल',
       end_date: 'समाप्ति तारीख',
       sentiment_label: 'आप कैसा महसूस करते हैं?',

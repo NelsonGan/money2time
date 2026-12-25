@@ -23,6 +23,7 @@ import type {
   RecurringTransactionRule,
   TransactionWithRelations,
 } from '~/types';
+import { compareText } from '~/utils/transactionSorting';
 import { buildXlsx, type XlsxCell, xlsxDate, type XlsxSheet } from '~/utils/xlsx';
 
 export type { ExcelExportLabels } from '~/services/excelWorkbookSchema';
@@ -57,9 +58,7 @@ function buildTransactionsSheet(data: ExcelExportData): XlsxSheet {
   const rows = [...data.transactions]
     // Oldest first: an export reads like a ledger, and Excel's own sort can
     // flip it in one click if the user wants newest first.
-    .sort((a, b) =>
-      a.date === b.date ? a.createdAt.localeCompare(b.createdAt) : a.date.localeCompare(b.date),
-    )
+    .sort((a, b) => compareText(a.date, b.date) || compareText(a.createdAt, b.createdAt))
     .map((transaction): XlsxCell[] => {
       const [category, subcategory] = categoryPair(transaction);
       return [

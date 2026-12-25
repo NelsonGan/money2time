@@ -41,7 +41,11 @@ for app in "${apps[@]}"; do
   case "$app" in
     mobile)
       deps apps/mobile
-      (cd apps/mobile && pnpm run check && pnpm test --silent && ../../.github/scripts/check-fingerprint.sh) ;;
+      # `pnpm run check`, with a cache for Prettier. The flags are here and not in
+      # package.json because its scripts are part of the native fingerprint.
+      (cd apps/mobile && pnpm run typecheck && pnpm run lint \
+        && pnpm run format:check --cache --cache-strategy content --cache-location .expo/cache/prettier.json \
+        && pnpm test --silent && ../../.github/scripts/check-fingerprint.sh) ;;
     web)
       deps apps/web
       (cd apps/web && pnpm run lint && pnpm test && node scripts/validate-messages.mjs \
