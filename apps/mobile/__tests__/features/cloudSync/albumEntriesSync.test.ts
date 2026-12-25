@@ -423,6 +423,75 @@ it('a blank entry another phone made first never clears the account picked here'
   expect(balances(second)).toEqual(EXPECTED);
 });
 
+/** Two phones that each made the trip's entries; only the first one's are in the cloud. */
+async function twoCopies() {
+  const original = await originalPhone();
+  await later();
+  const second = openPhone('second');
+  receiveTrip();
+  project(second);
+  return { original, second };
+}
+const entryOf = (phone: Phone, id: string) =>
+  phone.app.all('SELECT * FROM transactions WHERE id = ?', id)[0];
+
+it('keeps a note and a receipt added to either copy, whichever one stands', async () => {
+  const { original, second } = await twoCopies();
+  second.app.connection.exec(
+    `UPDATE transactions SET details = 'window seat', receipt_uri = 'receipts/b.jpg' WHERE id = 'pho'`,
+  );
+  original.app.connection.exec(`UPDATE transactions SET tags = '#food' WHERE id = 'pho'`);
+  await round(original);
+  await round(second);
+  await round(original);
+  for (const phone of [original, second]) {
+    expect(entryOf(phone, 'pho')).toMatchObject({
+      account_id: 'dong',
+      details: 'window seat',
+      receipt_uri: 'receipts/b.jpg',
+      tags: '#food',
+    });
+    expect(balances(phone)).toEqual(EXPECTED);
+  }
+});
+
+it('keeps what an older app’s copy added when this phone’s own copy stands', async () => {
+  const original = await originalPhone();
+  const row = cloud.prepare(`SELECT data FROM sync_rows WHERE row_id = 'pho'`).get() as {
+    data: string;
+  };
+  const again = { account_id: 'bank', details: 'late', created_at: '2027-01-01T00:00:00.000Z' };
+  cloud
+    .prepare(`UPDATE sync_rows SET data = ?, rev = 'older' WHERE row_id = 'pho'`)
+    .run(JSON.stringify({ ...JSON.parse(row.data), ...again }));
+  await round(original);
+  await round(original);
+  expect(entryOf(original, 'pho')).toMatchObject({ account_id: 'dong', details: 'late' });
+});
+
+it('an entry deleted after the trip is no longer shared stays deleted', async () => {
+  const original = await originalPhone();
+  pointAt(original);
+  original.app.connection.exec(`
+    DELETE FROM album_expenses; DELETE FROM album_settlements; DELETE FROM album_members;
+    UPDATE transactions SET album_group_id = NULL;`);
+  await original.sync();
+  // Deleted on another phone, whose copy of the entry was made later.
+  const row = cloud
+    .prepare(`SELECT data FROM sync_rows WHERE row_id = 'grab:t:p2' OR row_id = 'hotel:t:p3'`)
+    .get() as {
+    data: string;
+  };
+  const made = '2027-01-01T00:00:00.000Z';
+  const gone = { created_at: made, updated_at: made, deleted_at: made };
+  const data = JSON.parse(row.data);
+  cloud
+    .prepare(`UPDATE sync_rows SET data = ?, rev = 'gone' WHERE row_id = ?`)
+    .run(JSON.stringify({ ...data, ...gone }), data.id);
+  await original.sync();
+  expect(entryOf(original, data.id).deleted_at).toBe(made);
+});
+
 it('keeping this phone’s data over the cloud’s never leaves an entry on an account that is gone', async () => {
   await originalPhone();
   await later();

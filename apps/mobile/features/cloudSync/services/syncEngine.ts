@@ -66,6 +66,7 @@ import {
   rowKey,
   type RowValue,
   sameExceptUpdatedAt,
+  withOwnFields,
 } from '../lib/rowCodec';
 import {
   ASSET_COLUMNS,
@@ -520,13 +521,29 @@ function writeRowSafely(table: string, row: Row, shared = false): boolean | Erro
   }
 }
 
-/** Whether this phone's copy of a shared album's entry stands over a pulled one. */
-function groupEntryKeptHere(table: string, pulled: Row): boolean {
-  if (table !== 'transactions' && table !== 'transaction_splits') return false;
+/**
+ * Whether a copy of a shared album's entry was deleted, and its bill is no
+ * longer in a group on this phone: the entry is then the user's own, and the
+ * delete stands. While the group has the bill, the entry follows the group.
+ */
+function deletedForGood(table: string, row: Row): boolean {
+  if (row.deleted_at == null) return false;
+  const bill =
+    table === 'transaction_splits' ? row.transaction_id : String(row.id).replace(/:[tx]:.*$/, '');
+  return !getSQLite().getFirstSync(
+    'SELECT 1 FROM album_expenses WHERE id = ? AND deleted_at IS NULL',
+    [bill ?? ''],
+  );
+}
+
+/** This phone's copy of a shared album's entry when it stands over a pulled one, else null. */
+function groupEntryKeptHere(table: string, pulled: Row): Row | null {
+  if (table !== 'transactions' && table !== 'transaction_splits') return null;
   const local = getSQLite().getFirstSync<Row>(`SELECT * FROM "${table}" WHERE id = ?`, [
     String(pulled.id ?? ''),
   ]);
-  return !!local && groupEntryStands(table, local, pulled);
+  if (!local || !groupEntryStands(table, local, pulled)) return null;
+  return deletedForGood(table, pulled) ? null : local;
 }
 
 function collectAssetRefs(
@@ -1870,15 +1887,24 @@ export class SyncEngine {
             !restoring &&
             before &&
             (deletedElsewhere(seen ?? null, before, local) ||
-              (await this.storedGroupEntryStands(table, before, local)) ||
               (!seen && generatedElsewhere(JSON.parse(before.data) as Row, local)))
           ) {
             adopted.push({ table, id, data: before.data });
             results.push({ table, id, seq: entry.seq, rev: before.rev });
             continue;
           }
+          const groupEntry =
+            before && !restoring ? await this.mergeGroupEntry(table, before, local) : null;
+          if (groupEntry === 'stored') {
+            if (before) {
+              adopted.push({ table, id, data: before.data });
+              results.push({ table, id, seq: entry.seq, rev: before.rev });
+            }
+            continue;
+          }
           const merged =
-            before && !restoring ? mergeMigratedSettings(table, seen, before, local) : null;
+            groupEntry ??
+            (before && !restoring ? mergeMigratedSettings(table, seen, before, local) : null);
           const data = encodeRow(table, merged ?? local, before?.data ?? null, !this.isPersonal);
           if (merged) adopted.push({ table, id, data, from: local });
           // Only device-local columns changed (a backup timestamp, say), with
@@ -1980,17 +2006,32 @@ export class SyncEngine {
   }
 
   /**
-   * Whether the cloud's copy of a shared album's entry stands over the one
-   * this phone made again (`groupEntryStands`). Not when its account is gone
-   * from both sides (this phone's data has just replaced the cloud copy).
+   * What goes up for a shared album's entry the cloud has another copy of
+   * (`groupEntryStands`): the copy that stands, with what the user added to
+   * the other. 'stored' when that is the cloud's as it is, null when it is
+   * this phone's as it is (or both are one copy: an ordinary edit).
    */
-  private async storedGroupEntryStands(
+  private async mergeGroupEntry(
     table: string,
     before: StoredRow,
     local: Row,
-  ): Promise<boolean> {
+  ): Promise<Row | 'stored' | null> {
     const stored = parseStored(before.data);
-    if (!groupEntryStands(table, stored, local)) return false;
+    if (await this.storedGroupEntryStands(table, stored, local)) {
+      const merged = withOwnFields(stored, local);
+      return merged === stored ? 'stored' : merged;
+    }
+    if (!groupEntryStands(table, local, stored)) return null;
+    const merged = withOwnFields(local, stored);
+    return merged === local ? null : merged;
+  }
+
+  /**
+   * Whether the cloud's copy stands. Not when its account is gone from both
+   * sides (this phone's data has just replaced the cloud copy).
+   */
+  private async storedGroupEntryStands(table: string, stored: Row, local: Row): Promise<boolean> {
+    if (!groupEntryStands(table, stored, local) || deletedForGood(table, local)) return false;
     const account = groupEntryAccount(table, stored);
     return (
       !account ||
@@ -2106,10 +2147,17 @@ export class SyncEngine {
           recordRev(item.table, item.id, item.rev, this.channel);
           continue;
         }
-        const here = this.isPersonal && groupEntryKeptHere(item.table, row);
+        const here = this.isPersonal ? groupEntryKeptHere(item.table, row) : null;
         if (here) {
           // Another phone made this entry again (an older app guesses its
-          // account): the user's own stays, and goes back up.
+          // account): the user's own stays, and goes back up, with what the
+          // user added to the other copy.
+          const merged = withOwnFields(here, row);
+          if (merged !== here) {
+            const [sql, params] = buildWrite(item.table, merged, true);
+            db.runSync(sql, params);
+            collectAssetRefs(item.table, merged, assets);
+          }
           db.runSync(ENQUEUE_ROW_SQL, [item.table, item.id]);
           recordRev(item.table, item.id, item.rev, this.channel);
           applied += 1;

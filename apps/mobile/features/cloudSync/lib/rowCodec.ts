@@ -169,6 +169,36 @@ export function groupEntryStands(table: string, kept: Row, other: Row): boolean 
 }
 
 /**
+ * What the user adds to a shared album's entry themselves, which making it
+ * again never fills in. Each group goes together, read by its first column.
+ */
+const OWN_ENTRY_FIELDS: readonly (readonly string[])[] = [
+  ['details'],
+  ['tags'],
+  ['receipt_uri', 'extra_receipt_uris'],
+  ['sentiment'],
+  ['reimbursable', 'reimbursed_at', 'reimbursement_account_id', 'reimbursement_transaction_id'],
+  ['latitude', 'longitude', 'place_name', 'place_address', 'place_id', 'place_category'],
+];
+/** What a column holds when the user has given nothing. */
+const UNFILLED: ReadonlySet<unknown> = new Set([undefined, null, '', 0, 'neutral']);
+
+/**
+ * `kept`, with what the user added only to `other`: the copy of a group entry
+ * that stands (`groupEntryStands`) replaces the whole row, and a note or a
+ * receipt added to the other copy must not go with it. `kept` itself when
+ * there is nothing to take.
+ */
+export function withOwnFields(kept: Row, other: Row): Row {
+  const taken: Row = {};
+  for (const fields of OWN_ENTRY_FIELDS) {
+    if (!UNFILLED.has(kept[fields[0]]) || UNFILLED.has(other[fields[0]])) continue;
+    for (const field of fields) if (field in other) taken[field] = other[field];
+  }
+  return Object.keys(taken).length ? { ...kept, ...taken } : kept;
+}
+
+/**
  * SQL to write one decoded row, as `[sql, params]`: an UPDATE when this phone
  * already has the row, else an INSERT. Not an upsert: SQLite checks NOT NULL
  * on the insert half first, and a settings row arrives without its
