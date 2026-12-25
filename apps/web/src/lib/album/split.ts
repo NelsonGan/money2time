@@ -7,6 +7,7 @@
  */
 
 import type { Share } from "./group";
+import { pointAmount } from "../typed-amount.ts";
 
 export type SplitMethod = "even" | "amount" | "percent" | "shares" | "adjust";
 
@@ -25,6 +26,14 @@ export function readValue(value: string | undefined): number {
   const parsed = Number(normalized);
   return Number.isFinite(parsed) ? parsed : 0;
 }
+
+/** As `readValue`, for money: "1,200" is twelve hundred, where a percentage or a number of shares has decimals. */
+export function readAmount(value: string | undefined, currency: string, decimalMark: string): number {
+  const parsed = Number(pointAmount((value ?? "").trim(), currency, decimalMark));
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+const readerFor = ({ method, currency, decimalMark }: SplitInput) => (method === "amount" || method === "adjust" ? (value: string | undefined) => readAmount(value, currency, decimalMark) : readValue);
 
 /** A number as a field shows it: at most two decimals, no trailing zeros. */
 export function trimNumber(value: number): string {
@@ -83,6 +92,9 @@ export type SplitProblem =
 
 export type SplitInput = {
   method: SplitMethod;
+  currency: string;
+  /** The reader's own decimal mark (`decimalMark`). */
+  decimalMark: string;
   /** The bill's total, in cents. */
   totalCents: number;
   /** Who is on the bill, in the order they are listed. */
@@ -94,9 +106,11 @@ export type SplitInput = {
 };
 
 /** Each person's share in cents, in `people` order, from what was typed. */
-export function splitCents({ method, totalCents, people, values, selfId }: SplitInput): number[] {
+export function splitCents(input: SplitInput): number[] {
+  const { method, totalCents, people, values, selfId } = input;
   const prefer = Math.max(0, people.indexOf(selfId ?? ""));
-  const typed = people.map((id) => readValue(values[id]));
+  const read = readerFor(input);
+  const typed = people.map((id) => read(values[id]));
   switch (method) {
     case "even":
       return evenCents(totalCents, people.length, prefer);
@@ -174,8 +188,9 @@ export function valuesFor(method: SplitMethod, current: SplitInput): Record<stri
 export function balanceSelf(input: SplitInput, changedId: string): Record<string, string> {
   const { method, people, values, selfId, totalCents } = input;
   if ((method !== "amount" && method !== "percent") || !selfId || changedId === selfId || !people.includes(selfId)) return { ...values };
+  const read = readerFor(input);
   const whole = method === "amount" ? totalCents : 10000;
-  const others = people.filter((id) => id !== selfId).reduce((sum, id) => sum + Math.max(0, toCents(readValue(values[id]))), 0);
+  const others = people.filter((id) => id !== selfId).reduce((sum, id) => sum + Math.max(0, toCents(read(values[id]))), 0);
   return { ...values, [selfId]: trimNumber(Math.max(0, whole - others) / 100) };
 }
 

@@ -26,6 +26,7 @@ import {
 import type { Account, Category, TransactionType } from '~/types';
 import { isAccountArchived } from '~/utils/accountArchive';
 import { dayKeyFromDateLocal } from '~/utils/formatters';
+import { languageNumberFormat } from '~/utils/typedAmount';
 
 import { findFallbackCategory, pickDefaultAccountId } from '../lib/entryDefaults';
 import { matchCategoryByKeywords } from '../utils/categoryKeywords';
@@ -111,7 +112,10 @@ export function VoiceQuickAddOverlay({ onEditDetailed, handleRef }: VoiceQuickAd
     (transcript: string): VoicePreviewData | null => {
       const trimmed = transcript.trim();
       if (!trimmed) return null;
-      const parsed = parseQuickInput(trimmed);
+      const parsed = parseQuickInput(trimmed, {
+        ...languageNumberFormat(settings.locale),
+        currency: settings.currencyCode,
+      });
       if (!parsed.amount || parsed.amount <= 0) return null;
       const type: TransactionType = 'expense';
 
@@ -162,6 +166,8 @@ export function VoiceQuickAddOverlay({ onEditDetailed, handleRef }: VoiceQuickAd
       quickEntryPrefs.categoryMap,
       quickEntryPrefs.defaultAccountId,
       quickEntryPrefs.defaultExpenseCategoryId,
+      settings.currencyCode,
+      settings.locale,
       transactions,
     ],
   );

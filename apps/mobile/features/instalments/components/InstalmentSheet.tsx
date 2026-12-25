@@ -26,6 +26,7 @@ import { triggerHaptic } from '~/services/haptics';
 import { cn } from '~/utils';
 import { currencySymbolForCode } from '~/utils/currency';
 import { dayKeyFromIsoLocal, formatAmount } from '~/utils/formatters';
+import { parseTypedAmount } from '~/utils/typedAmount';
 
 import { formatPlanDay } from '../lib/format';
 import {
@@ -578,8 +579,8 @@ function PaymentAmount({
     if (!editing) return;
     setEditing(false);
     Keyboard.dismiss();
-    const parsed = Number(text.replace(',', '.'));
-    if (!text.trim() || !Number.isFinite(parsed) || parsed <= 0) return;
+    const parsed = parseTypedAmount(text, currency);
+    if (parsed === null || parsed <= 0) return;
     const cents = Math.round(parsed * 100) / 100;
     onChange(cents === evenAmount ? null : cents);
   };

@@ -67,6 +67,12 @@ export interface ParseNumberOptions {
    * and a quarter rather than twelve hundred and fifty.
    */
   currency?: string | null;
+  /**
+   * The decimal mark where the number was written, when the caller knows it.
+   * In a three-decimal currency it tells "1.250" (one and a quarter) from
+   * "1,250" (grouped); without it either mark is read as the decimal one.
+   */
+  decimalMark?: string;
 }
 
 /**
@@ -93,8 +99,14 @@ export function parseNumber(raw: string, options: ParseNumberOptions = {}): numb
     // A lone separator trailed by exactly three digits is a thousands mark
     // ("1,234" and "1.234" both mean 1234), because currency amounts carry at
     // most two decimals. The three-decimal currencies are the exception, and
-    // only when the caller says the amount is in one of them.
-    const isDecimal = tail.length !== 3 || maxDecimals === 3;
+    // only when the caller says the amount is in one of them. Nothing groups
+    // as "0,500" or "1234.567" either, so those are decimals. With no digit
+    // before it, the mark is the end of a currency sign ("Rs. 500").
+    const head = digits.slice(0, digits.indexOf(sep));
+    const isDecimal =
+      tail.length !== 3 ||
+      (head !== '' && !/^[1-9]\d{0,2}$/.test(head)) ||
+      (maxDecimals === 3 && (!options.decimalMark || options.decimalMark === sep));
     decimalSep = occurrences === 1 && isDecimal ? sep : null;
   }
 

@@ -7,7 +7,13 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import type { RateTable } from '~/types';
-import { convert, currencySymbolForCode, resolveRate } from '~/utils/currency';
+import {
+  convert,
+  currencySymbolForCode,
+  parseEditableFxValue,
+  resolveRate,
+} from '~/utils/currency';
+import { parseTypedAmount } from '~/utils/typedAmount';
 
 interface TransferFxModalProps {
   visible: boolean;
@@ -24,6 +30,7 @@ interface TransferFxModalProps {
   title?: string;
   targetAmountLabel?: string;
   onClose: () => void;
+  /** `toAmount` is a plain number ("22.5"), whatever marks were typed. */
   onApply: (toAmount: string, rate?: number) => void;
 }
 
@@ -49,44 +56,56 @@ export function TransferFxModal({
   const themeColors = useThemeColors();
   const [rateStr, setRateStr] = useState('');
   const [receivedStr, setReceivedStr] = useState('');
+  // A received amount this modal worked out can have more decimals than money
+  // ("12.001"), so only one the user typed is read for grouping marks.
+  const [receivedTyped, setReceivedTyped] = useState(false);
+  const readReceived = (text: string) => {
+    const value = parseTypedAmount(text, toCurrency);
+    return value !== null && value > 0 ? value : null;
+  };
+  const rate = parseEditableFxValue(rateStr);
+  const received = receivedTyped ? readReceived(receivedStr) : parseEditableFxValue(receivedStr);
 
   // Seed the fields whenever the sheet opens from the current received amount
   // (or the latest cached rate when the user hasn't overridden it).
   useEffect(() => {
     if (!visible) return;
     const fallbackRate = resolveRate(fromCurrency, toCurrency, rateTable) ?? 0;
-    const received = toAmount.trim()
+    const initial = toAmount.trim()
       ? Number(toAmount)
       : convert(fromAmount, fromCurrency, toCurrency, rateTable).value;
     const effectiveRate =
       initialRate != null && Number.isFinite(initialRate) && initialRate > 0
         ? initialRate
-        : fromAmount > 0 && Number.isFinite(received) && received > 0
-          ? received / fromAmount
+        : fromAmount > 0 && Number.isFinite(initial) && initial > 0
+          ? initial / fromAmount
           : fallbackRate;
     setRateStr(fmt(effectiveRate));
-    setReceivedStr(toAmount.trim() ? toAmount : fmt(received));
+    setReceivedStr(toAmount.trim() ? toAmount : fmt(initial));
+    setReceivedTyped(false);
   }, [visible, fromCurrency, toCurrency, fromAmount, rateTable, toAmount, initialRate]);
 
   const handleRateChange = (text: string) => {
     setRateStr(text);
-    const r = Number(text.replace(',', '.'));
-    if (Number.isFinite(r) && r > 0 && fromAmount > 0) setReceivedStr(fmt(r * fromAmount));
+    const r = parseEditableFxValue(text);
+    if (r !== null && fromAmount > 0) {
+      setReceivedStr(fmt(r * fromAmount));
+      setReceivedTyped(false);
+    }
   };
 
   const handleReceivedChange = (text: string) => {
     setReceivedStr(text);
-    const v = Number(text.replace(',', '.'));
-    if (Number.isFinite(v) && v > 0 && fromAmount > 0) setRateStr(fmt(v / fromAmount));
+    setReceivedTyped(true);
+    const v = readReceived(text);
+    if (v !== null && fromAmount > 0) setRateStr(fmt(v / fromAmount));
   };
 
   const handleDone = () => {
-    const rate = Number(rateStr.replace(',', '.'));
-    const received = Number(receivedStr.replace(',', '.'));
-    if (!Number.isFinite(rate) || rate <= 0 || !Number.isFinite(received) || received <= 0) return;
+    if (rate === null || received === null) return;
     void triggerHaptic('selection');
     Keyboard.dismiss();
-    onApply(receivedStr.trim(), rate);
+    onApply(String(received), rate);
     onClose();
   };
 
@@ -95,11 +114,7 @@ export function TransferFxModal({
     onClose();
   };
 
-  const valid =
-    Number.isFinite(Number(rateStr.replace(',', '.'))) &&
-    Number(rateStr.replace(',', '.')) > 0 &&
-    Number.isFinite(Number(receivedStr.replace(',', '.'))) &&
-    Number(receivedStr.replace(',', '.')) > 0;
+  const valid = rate !== null && received !== null;
   const rateLabel = I18n.t('transactions.editor.fx_rate');
   const amountLabel = targetAmountLabel ?? I18n.t('transactions.editor.fx_received');
 

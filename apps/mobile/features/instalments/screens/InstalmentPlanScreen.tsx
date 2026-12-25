@@ -36,6 +36,7 @@ import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import { cn } from '~/utils';
 import { formatAmount, formatShortDate } from '~/utils/formatters';
+import { parseTypedAmount } from '~/utils/typedAmount';
 
 import { PaymentCard } from '../components/PaymentCard';
 import { usePayNext } from '../hooks/usePayNext';
@@ -389,13 +390,9 @@ function InstalmentPlanEditSheet({
   const account = accountId ? getAccountById(accountId) : undefined;
   const trimmed = name.trim();
   const money = (value: number) => formatAmount(value, settings, { currencyCode: rule.currency });
-  const parsedAmount = Math.round(Number(amountText.replace(',', '.')) * 100) / 100;
+  const parsedAmount = Math.round((parseTypedAmount(amountText, rule.currency) ?? 0) * 100) / 100;
   // A cleared or zero field is no change, not an amount that fails to fit.
-  const amountChanged =
-    canEditAmount &&
-    Number.isFinite(parsedAmount) &&
-    parsedAmount > 0 &&
-    parsedAmount !== rule.amount;
+  const amountChanged = canEditAmount && parsedAmount > 0 && parsedAmount !== rule.amount;
   // What is left to pay, as the upcoming payments at the new amount with the
   // last one taking the rest.
   const amountValid =
