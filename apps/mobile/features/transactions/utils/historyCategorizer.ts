@@ -41,10 +41,6 @@ interface HistoryMatchResult {
   matchedNote: string;
 }
 
-function escapeRegex(input: string) {
-  return input.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
 function extractCjkPhrases(text: string): string[] {
   const phrases: string[] = [];
   let current = '';
@@ -70,10 +66,17 @@ function extractLatinTokens(text: string): string[] {
   return matches.filter(isHistoryWord);
 }
 
+function isLatinWordChar(text: string, index: number): boolean {
+  const code = text.charCodeAt(index);
+  return (code >= 97 && code <= 122) || (code >= 48 && code <= 57);
+}
+
+/** Whether lowercased text has the token (a-z and 0-9 only) as a whole word. */
 function matchesLatinWord(text: string, token: string): boolean {
-  if (!token) return false;
-  const pattern = new RegExp(`(?:^|[^a-z0-9])${escapeRegex(token)}(?:[^a-z0-9]|$)`, 'i');
-  return pattern.test(text);
+  for (let at = text.indexOf(token); at !== -1; at = text.indexOf(token, at + 1)) {
+    if (!isLatinWordChar(text, at - 1) && !isLatinWordChar(text, at + token.length)) return true;
+  }
+  return false;
 }
 
 function needleScore(needle: string, candidateNote: string): number {

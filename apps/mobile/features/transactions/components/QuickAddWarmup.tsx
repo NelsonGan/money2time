@@ -5,7 +5,7 @@ import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller
 
 import { resolveCategoryIcon } from '~/utils/categoryIcons';
 
-import { matchCategoryByKeywords } from '../utils/categoryKeywords';
+import { matchKeywordBucket } from '../utils/categoryKeywords';
 import { categorizeFromHistory } from '../utils/historyCategorizer';
 import { parseQuickInput } from '../utils/parseQuickInput';
 
@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
  * Off-screen, non-interactive warm-up for the quick-add sheet.
  *
  * With Metro `inlineRequires` (Expo default), the quick-add sheet's dependency
- * modules — the keyword matcher (regex bucket compile), history categorizer,
+ * modules — the keyword matcher (keyword tables), history categorizer,
  * keyboard-controller and the lucide icons it uses — are only evaluated on the
  * user's *first* open. The native `TextInput` view class is likewise cold,
  * because no screen before quick-add mounts a text input. All of that lands on
@@ -47,7 +47,8 @@ export function QuickAddWarmup() {
     // Touch the inline-required modules so their factories evaluate now rather
     // than on the first keystroke/open. Empty inputs return immediately.
     parseQuickInput('warm 1');
-    matchCategoryByKeywords('warm', [], {});
+    // This one also builds the keyword tables, the app language's included.
+    matchKeywordBucket('warm');
     categorizeFromHistory('warm', [], { type: 'expense' });
     resolveCategoryIcon(undefined, undefined, 'price-tag');
   }, []);
