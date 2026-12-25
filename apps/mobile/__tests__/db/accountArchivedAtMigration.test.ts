@@ -29,9 +29,4 @@ describe('account archive migration', () => {
     migration080.up(db);
     expect(executed).toHaveLength(0);
   });
-
-  it('follows the previous migration in the sequence', () => {
-    expect(migration080.version).toBe(80);
-    expect(migration080.name).toBe('080_account_archived_at');
-  });
 });

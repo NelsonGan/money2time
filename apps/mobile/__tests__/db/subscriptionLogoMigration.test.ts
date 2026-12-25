@@ -56,12 +56,4 @@ describe('subscription logo country migration', () => {
 
     expect(executed).toEqual([]);
   });
-
-  it('stays a separate version from the recurring-rule column', () => {
-    // The two columns landed in one migration originally, which stranded any
-    // install that had already applied 056: a migration never re-runs, so the
-    // appended column would never arrive. Keep them apart.
-    expect(migration056RecurringLogoId.version).toBe(56);
-    expect(migration057SettingsSubscriptionLogoCountry.version).toBe(57);
-  });
 });

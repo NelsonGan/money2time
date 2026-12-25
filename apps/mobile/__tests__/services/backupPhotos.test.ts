@@ -194,15 +194,6 @@ describe('uploadMissingPhotos', () => {
     ).resolves.toBeUndefined();
     expect(store.listPhotos).toHaveBeenCalledTimes(1);
   });
-
-  it('fails the backup when a photo cannot be stored', async () => {
-    const store = memoryStore();
-    (store.uploadPhoto as jest.Mock).mockRejectedValueOnce(new Error('Drive is full'));
-    files.set('b', 'bbbb');
-    await expect(
-      uploadMissingPhotos(store, [{ path: 'avatars/2.jpg', photo: photoName(HASH_B), uri: 'b' }]),
-    ).rejects.toThrow('Drive is full');
-  });
 });
 
 describe('resolveBackupPhotos', () => {

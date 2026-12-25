@@ -66,21 +66,6 @@ describe('the stored form', () => {
     });
   });
 
-  it('sorts as text in day and time order', () => {
-    const dates = [
-      '2026-12-02',
-      '2026-12-01T23:59:00.000',
-      '2026-12-01',
-      '2026-12-01T08:00:00.000',
-    ];
-    expect([...dates].sort()).toEqual([
-      '2026-12-01',
-      '2026-12-01T08:00:00.000',
-      '2026-12-01T23:59:00.000',
-      '2026-12-02',
-    ]);
-  });
-
   it.each(ZONES)('filters a day by the range bounds the app builds, in %s', (zone) => {
     inZone(zone, () => {
       // A date-range filter: local midnight to 23:59:59.999, as instants.

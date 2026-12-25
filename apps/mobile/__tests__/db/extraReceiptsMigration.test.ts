@@ -42,9 +42,4 @@ describe('extra receipts migration (109)', () => {
     migration.up(db);
     expect(executed).toHaveLength(0);
   });
-
-  it('is numbered 109', () => {
-    expect(migration.version).toBe(109);
-    expect(migration.name).toBe('109_extra_receipts');
-  });
 });

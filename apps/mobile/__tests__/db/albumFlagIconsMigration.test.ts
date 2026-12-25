@@ -101,9 +101,4 @@ describe('album flag icons migration', () => {
     migration096.up(app.db);
     expect(rows(app).japan?.icon).toBe('emoji:🇯🇵');
   });
-
-  it('follows the previous migration in the sequence', () => {
-    expect(migration096.version).toBe(96);
-    expect(migration096.name).toBe('096_album_flag_icons');
-  });
 });

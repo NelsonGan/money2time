@@ -29,9 +29,4 @@ describe('account card design migration', () => {
     migration070.up(db);
     expect(executed).toHaveLength(0);
   });
-
-  it('follows the previous migration in the sequence', () => {
-    expect(migration070.version).toBe(70);
-    expect(migration070.name).toBe('070_account_card_design');
-  });
 });

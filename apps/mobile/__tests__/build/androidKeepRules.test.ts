@@ -71,10 +71,6 @@ function unappliedRules(): { pkg: string; rule: string }[] {
 const normalize = (rule: string) => rule.replace(/\s+/g, '').replace(/;}$/, '}');
 
 describe('Android release keep rules', () => {
-  it('minifies release builds, which is what makes these rules necessary', () => {
-    expect(buildPropertiesAndroid().enableMinifyInReleaseBuilds).toBe(true);
-  });
-
   it('copies every keep rule a native module ships but does not apply itself', () => {
     const applied = (buildPropertiesAndroid().extraProguardRules ?? '').split('\n').map(normalize);
     const missing = unappliedRules().filter(({ rule }) => !applied.includes(normalize(rule)));

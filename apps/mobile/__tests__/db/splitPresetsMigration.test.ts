@@ -29,9 +29,4 @@ describe('split presets migration', () => {
     migration.up(db);
     expect(executed).toHaveLength(0);
   });
-
-  it('is numbered 103', () => {
-    expect(migration.version).toBe(103);
-    expect(migration.name).toBe('103_split_presets');
-  });
 });

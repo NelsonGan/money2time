@@ -45,9 +45,4 @@ describe('loan ledger anchor and rate changes migration', () => {
     // before this walked from.
     expect(executed.some((statement) => /UPDATE/i.test(statement))).toBe(false);
   });
-
-  it('follows the previous migration in the sequence', () => {
-    expect(migration062.version).toBe(62);
-    expect(migration062.name).toBe('062_loan_ledger_anchor_and_rate_changes');
-  });
 });

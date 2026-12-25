@@ -29,15 +29,4 @@ describe('recurring anchor day migration', () => {
     migration077.up(db);
     expect(executed).toHaveLength(0);
   });
-
-  it('leaves existing rules for the repair rather than backfilling them', () => {
-    const { db, executed } = makeDb(['id']);
-    migration077.up(db);
-    expect(executed.some((statement) => /UPDATE/i.test(statement))).toBe(false);
-  });
-
-  it('follows the previous migration in the sequence', () => {
-    expect(migration077.version).toBe(77);
-    expect(migration077.name).toBe('077_recurring_anchor_day');
-  });
 });

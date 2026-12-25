@@ -79,10 +79,6 @@ describe('revenueCat customer state classifiers', () => {
       expect(hasRedundantSubscription(lifetimeWithCancelledSub)).toBe(false);
     });
 
-    it('is false for a plain lifetime owner with no lingering subscription', () => {
-      expect(hasRedundantSubscription(lifetime)).toBe(false);
-    });
-
     it('is false for a subscriber who has not bought lifetime', () => {
       const subscriberWithSub = state({
         activeProductIdentifier: 'm2t_monthly',

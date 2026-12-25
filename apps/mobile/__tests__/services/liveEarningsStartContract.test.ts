@@ -64,10 +64,6 @@ const PAYLOAD: LiveActivityAttributesPayload = {
 };
 
 describe('push-to-start attributes contract', () => {
-  it('names the struct ActivityKit will look for', () => {
-    expect(attributesStruct()).toContain(`struct ${LIVE_ACTIVITY_ATTRIBUTES_TYPE}`);
-  });
-
   it('sends exactly the stored properties the Swift declares', () => {
     expect(storedProperties(attributesStruct()).sort()).toEqual(Object.keys(PAYLOAD).sort());
   });

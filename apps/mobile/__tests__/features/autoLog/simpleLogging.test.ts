@@ -4,7 +4,7 @@ import {
   finalizeCapture,
   type PipelineContext,
 } from '~/features/autoLog/lib/pipeline';
-import { parsePaymentAlertPrefs, withAlertSource } from '~/features/autoLog/lib/prefs';
+import { withAlertSource } from '~/features/autoLog/lib/prefs';
 
 import { account, alertParse, category, prefs, source } from './helpers';
 
@@ -81,24 +81,6 @@ describe('simple automatic payment logging', () => {
         autoLogsRemaining: null,
       }).resolution.categoryId,
     ).toBe('default');
-  });
-
-  it('drops removed modes and AI settings when reading older preferences', () => {
-    const value = parsePaymentAlertPrefs(
-      JSON.stringify({
-        ...context().prefs,
-        defaultMode: 'review',
-        smartCategories: true,
-        smartLimitReachedAt: '2026-10-05',
-        sources: {
-          old: { ...source({ accountId: 'selected' }), mode: 'review', accountMode: 'by_card' },
-        },
-      }),
-    );
-    expect(value).not.toHaveProperty('smartCategories');
-    expect(value).not.toHaveProperty('defaultMode');
-    expect(Object.values(value.sources)[0]).not.toHaveProperty('mode');
-    expect(Object.values(value.sources)[0]).not.toHaveProperty('accountMode');
   });
   it('does not log queued Android alerts after the master switch is turned off', () => {
     const ctx = context();

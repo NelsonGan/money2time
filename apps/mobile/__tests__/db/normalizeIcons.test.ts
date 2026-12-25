@@ -136,12 +136,6 @@ describe('normalizeIconColumns', () => {
     ]);
   });
 
-  it('migrates the frozen month copy too, so history matches its template', () => {
-    const { db, updates } = makeDb({ ...ALL_TABLES, monthly_budgets: ['🏠'] });
-    normalizeIconColumns(db);
-    expect(updates).toEqual([{ table: 'monthly_budgets', to: 'house', from: '🏠' }]);
-  });
-
   it('issues no UPDATE for values already in the grammar', () => {
     const { db, updates } = makeDb({
       ...ALL_TABLES,

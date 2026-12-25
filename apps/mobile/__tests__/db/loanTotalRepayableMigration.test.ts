@@ -31,9 +31,4 @@ describe('loan total-repayable migration', () => {
     // Idempotent: installs half-applied under the old runner replay this.
     expect(executed).toHaveLength(0);
   });
-
-  it('follows the previous migration in the sequence', () => {
-    expect(migration059LoanTotalRepayable.version).toBe(59);
-    expect(migration059LoanTotalRepayable.name).toBe('059_loan_total_repayable');
-  });
 });

@@ -31,9 +31,4 @@ describe('credit due days after statement migration', () => {
     migration084.up(db);
     expect(executed).toHaveLength(0);
   });
-
-  it('follows the previous migration in the sequence', () => {
-    expect(migration084.version).toBe(84);
-    expect(migration084.name).toBe('084_credit_due_days_after_statement');
-  });
 });

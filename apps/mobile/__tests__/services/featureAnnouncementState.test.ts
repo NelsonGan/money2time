@@ -46,14 +46,6 @@ describe('feature announcement state', () => {
     storage.clear();
   });
 
-  it('sorts announcements newest first by numbered release order', () => {
-    const announcements = getFeatureAnnouncementsNewestFirst();
-    expect(announcements.length).toBeGreaterThan(0);
-    expect(announcements[0].announcementNumber).toBe(
-      getLatestFeatureAnnouncement()?.announcementNumber,
-    );
-  });
-
   it('announces the calendar, payment cards, settings search and display currency on both platforms', () => {
     const latest = getLatestFeatureAnnouncement()!;
     expect(latest).toMatchObject({

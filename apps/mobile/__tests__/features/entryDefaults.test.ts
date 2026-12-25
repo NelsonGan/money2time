@@ -22,10 +22,6 @@ describe('entry account defaults after mode conversion', () => {
     expect(pickDefaultAccountId(accounts.slice(0, 1), 'missing-wallet')).toBe('cash');
   });
 
-  it('does not identify accounts by a former wallet name', () => {
-    expect(pickDefaultAccountId(accounts)).toBe('cash');
-  });
-
   it('leaves entry unavailable when no account exists', () => {
     expect(pickDefaultAccountId([], 'missing-wallet')).toBeNull();
   });

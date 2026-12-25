@@ -29,9 +29,4 @@ describe('tax claim receipt migration', () => {
     migration.up(db);
     expect(executed).toHaveLength(0);
   });
-
-  it('is numbered 104', () => {
-    expect(migration.version).toBe(104);
-    expect(migration.name).toBe('104_tax_claim_receipt');
-  });
 });

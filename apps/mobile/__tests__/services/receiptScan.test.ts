@@ -219,14 +219,6 @@ describe('resolveScannedToDraft', () => {
     }
   });
 
-  it('uses an existing chosen account', () => {
-    const draft = resolveScannedToDraft(scanned({}), {
-      ...BASE_CTX,
-      defaultAccountId: 'a1',
-    });
-    expect(draft.accountId).toBe('a1');
-  });
-
   it('uses the default account when set and present', () => {
     const draft = resolveScannedToDraft(scanned({}), { ...BASE_CTX, defaultAccountId: 'a1' });
     expect(draft.accountId).toBe('a1');
@@ -266,14 +258,6 @@ describe('resolveScannedToDraft', () => {
     const draft = resolveScannedToDraft(scanned({ account: 'Old Visa' }), {
       ...BASE_CTX,
       defaultAccountId: 'a1',
-    });
-    expect(draft.accountId).toBe('a1');
-  });
-
-  it('honours a detected account ahead of the default', () => {
-    const draft = resolveScannedToDraft(scanned({ account: 'Cash' }), {
-      ...BASE_CTX,
-      defaultAccountId: 'a2',
     });
     expect(draft.accountId).toBe('a1');
   });

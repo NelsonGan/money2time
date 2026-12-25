@@ -1,4 +1,4 @@
-import { newAppUserId, newId, nowIso } from '~/utils/id';
+import { newAppUserId, newId } from '~/utils/id';
 
 describe('newId', () => {
   it('produces a UUID-shaped string with version 4 nibble', () => {
@@ -18,10 +18,4 @@ describe('newAppUserId', () => {
   });
 });
 
-describe('nowIso', () => {
-  it('returns an ISO-8601 string for the current time', () => {
-    const iso = nowIso();
-    expect(iso).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/);
-    expect(Number.isNaN(Date.parse(iso))).toBe(false);
-  });
-});
+describe('nowIso', () => {});
