@@ -1247,6 +1247,7 @@ const de = {
       quarterly: 'Vierteljährlich',
       semiannually: 'Halbjährlich',
       yearly: 'Jährlich',
+      never: 'Nie',
       every_interval: 'Intervall',
       end_date: 'Enddatum',
       sentiment_label: 'Wie fühlst du dich?',

@@ -1237,6 +1237,7 @@ const ru = {
       quarterly: 'Ежеквартально',
       semiannually: 'Раз в полгода',
       yearly: 'Ежегодно',
+      never: 'Никогда',
       every_interval: 'Интервал',
       end_date: 'Дата окончания',
       sentiment_label: 'Как вы себя чувствуете?',

@@ -1229,6 +1229,7 @@ const ko = {
       quarterly: '분기별',
       semiannually: '반기별',
       yearly: '매년',
+      never: '안 함',
       every_interval: '간격',
       end_date: '종료 날짜',
       sentiment_label: '기분이 어떠세요?',

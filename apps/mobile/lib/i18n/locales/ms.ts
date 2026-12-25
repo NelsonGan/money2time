@@ -1239,6 +1239,7 @@ const ms = {
       quarterly: 'Suku tahunan',
       semiannually: 'Setengah tahunan',
       yearly: 'Tahunan',
+      never: 'Tidak pernah',
       every_interval: 'Selang',
       end_date: 'Tarikh tamat',
       sentiment_label: 'Bagaimana perasaan anda?',

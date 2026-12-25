@@ -1242,6 +1242,7 @@ const nl = {
       quarterly: 'Per kwartaal',
       semiannually: 'Halfjaarlijks',
       yearly: 'Jaarlijks',
+      never: 'Nooit',
       every_interval: 'Interval',
       end_date: 'Einddatum',
       sentiment_label: 'Hoe voel je je?',

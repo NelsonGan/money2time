@@ -1240,6 +1240,7 @@ const pt = {
       quarterly: 'Trimestral',
       semiannually: 'Semestral',
       yearly: 'Anual',
+      never: 'Nunca',
       every_interval: 'Intervalo',
       end_date: 'Data de fim',
       sentiment_label: 'Como você se sente?',

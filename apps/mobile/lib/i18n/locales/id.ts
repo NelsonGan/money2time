@@ -1237,6 +1237,7 @@ const id = {
       quarterly: 'Triwulanan',
       semiannually: 'Semesteran',
       yearly: 'Tahunan',
+      never: 'Tidak Pernah',
       every_interval: 'Interval',
       end_date: 'Tanggal akhir',
       sentiment_label: 'Bagaimana perasaanmu?',

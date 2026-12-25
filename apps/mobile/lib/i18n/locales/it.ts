@@ -1241,6 +1241,7 @@ const it = {
       quarterly: 'Trimestrale',
       semiannually: 'Semestrale',
       yearly: 'Annuale',
+      never: 'Mai',
       every_interval: 'Intervallo',
       end_date: 'Data fine',
       sentiment_label: 'Come ti senti?',

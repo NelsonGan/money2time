@@ -1232,6 +1232,7 @@ const ja = {
       quarterly: '四半期ごと',
       semiannually: '半年ごと',
       yearly: '毎年',
+      never: 'なし',
       every_interval: '間隔',
       end_date: '終了日',
       sentiment_label: '気分はどうですか？',
