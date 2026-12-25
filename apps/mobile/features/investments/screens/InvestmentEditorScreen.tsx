@@ -284,7 +284,7 @@ function EditorForm({
         onPress: () => {
           void triggerHaptic('warning');
           // Gone, it closes the screen itself (useDismissWhenMissing).
-          deleteInvestment(holding.id);
+          saveOrExplain(() => deleteInvestment(holding.id));
         },
       },
     ]);

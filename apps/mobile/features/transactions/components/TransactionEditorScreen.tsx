@@ -2506,6 +2506,13 @@ export function TransactionEditorScreen({
       activateField('amount');
       return;
     }
+    if (isUntracked && purchaseAmount <= 0) {
+      const message = I18n.t('form_errors.amount_positive');
+      setFieldErrors({ amount: message });
+      showToast(message);
+      activateField('amount');
+      return;
+    }
     const numericAmount =
       instalmentActive && instalmentChoice?.fee
         ? computeInstalmentFee(purchaseAmount, instalmentChoice.count, instalmentChoice.fee).total
@@ -2622,9 +2629,9 @@ export function TransactionEditorScreen({
           toAccountId,
           accountId: null,
           // Only a counted transfer has a reporting category.
-          categoryId: transferCounted ? transferCategoryId : null,
-          countsAsExpense: transferReporting === 'expense',
-          countsAsIncome: transferReporting === 'income',
+          categoryId: transferCounted && !isUntracked ? transferCategoryId : null,
+          countsAsExpense: !isUntracked && transferReporting === 'expense',
+          countsAsIncome: !isUntracked && transferReporting === 'income',
           note: resolvedNote,
           tags,
           details: resolvedDetails,
@@ -3649,6 +3656,7 @@ export function TransactionEditorScreen({
               onPress={handleSwapTransferAccounts}
               accessibilityRole="button"
               accessibilityLabel={I18n.t('transactions.editor.swap_accounts')}
+              style={{ opacity: isActive && isUntracked ? 0.35 : 1 }}
               className="mx-2.5 h-9 w-9 items-center justify-center rounded-full border border-primary/35 bg-primary/10 active:opacity-85"
             >
               <ArrowLeftRight size={16} color={themeColors.primary} />

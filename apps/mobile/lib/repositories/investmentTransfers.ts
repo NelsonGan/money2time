@@ -51,7 +51,7 @@ function cashWithout(account: Account, own: OwnEntry | null): number {
 /**
  * The most that can be taken out of a holding on a day, in its own currency,
  * leaving everything taken out since still there to take. Line `own` counts as
- * never written, and keeps its place in the day.
+ * never written, and keeps its place in the day it is on.
  */
 function mostOn(holding: InvestmentHolding, day: string, own: InvestmentEntry | null): number {
   const entries = investmentsRepository
@@ -73,7 +73,7 @@ function mostOn(holding: InvestmentHolding, day: string, own: InvestmentEntry | 
     moveId: null,
     moveIncome: null,
     source: TRANSFER_SOURCE,
-    createdAt: own?.createdAt ?? now,
+    createdAt: own?.date === day ? own.createdAt : now,
     updatedAt: now,
     deletedAt: null,
   });
@@ -228,7 +228,10 @@ function settleSide(
 
   const id = current?.id ?? lineId(transfer.id, holding.id);
   if (quantity <= 0) {
-    if (current) investmentsRepository.updateEntry(id, { deletedAt: now }, now);
+    // Let go of the transfer, so a sync does not take it for a line it lost.
+    if (current) {
+      investmentsRepository.updateEntry(id, { deletedAt: now, transactionId: null }, now);
+    }
     return current !== null;
   }
   const columns = {
@@ -240,6 +243,8 @@ function settleSide(
     cashAmount: side === 'in' ? -cash : cash,
     transactionId: transfer.id,
     source: current?.source ?? TRANSFER_SOURCE,
+    // On another day it comes after what is there, as a price moved to one does.
+    ...(current?.date === day ? {} : { createdAt: now }),
   };
   // It can have gone to another account and come back.
   if (current || lineExists(id))
@@ -286,7 +291,8 @@ export function mostToTransferOut(
     own?.type === 'sell' && own.cashAmount && own.quantity
       ? (held * Math.abs(own.cashAmount)) / own.quantity
       : convert(held, holding.currency, account.currency, rates).value;
-  return normalizeMoneyAmount(Math.max(0, cash) + inAccount);
+  // Whole cents of it: rounded up, it would come to more than there is.
+  return Math.floor((Math.max(0, cash) + inAccount) * 100 + 1e-6) / 100;
 }
 
 /**
@@ -294,8 +300,9 @@ export function mostToTransferOut(
  * and lost its line: two phones ran the same one and each changed a half.
  */
 export function restoreLostTransferLines(): void {
+  // Oldest first, and what came in before what went out, which can need it.
   const lost = getSQLite().getAllSync<{ id: string }>(
-    `SELECT DISTINCT tx.id FROM investment_entries AS entry
+    `SELECT tx.id FROM investment_entries AS entry
      JOIN investment_holdings AS holding
        ON holding.id = entry.holding_id AND holding.deleted_at IS NULL
      JOIN transactions AS tx ON tx.id = entry.transaction_id
@@ -306,7 +313,9 @@ export function restoreLostTransferLines(): void {
          SELECT 1 FROM investment_entries AS live
          WHERE live.transaction_id = tx.id AND live.holding_id = holding.id
            AND live.deleted_at IS NULL
-       )`,
+       )
+     GROUP BY tx.id
+     ORDER BY substr(tx.date, 1, 10), MAX(holding.account_id = tx.from_account_id), tx.created_at`,
     [getActiveLedgerId()],
   );
   if (lost.length === 0) return;

@@ -415,3 +415,51 @@ it('puts back the line of a transfer a sync kept', () => {
   restoreLostTransferLines();
   expect(state(kdi)).toMatchObject({ value: 1200, cash: 0 });
 });
+
+it('moves a withdrawal to a later day behind the deposit made there', () => {
+  move(kdi, bank, 500);
+  move(bank, kdi, 500, 't2');
+  app.db.runSync("UPDATE investment_entries SET created_at = '2026-10-05T10:00:00Z' WHERE id = ?", [
+    lineOf(kdi, 't1')!.id,
+  ]);
+  app.db.runSync(
+    "UPDATE investment_entries SET date = '2026-10-06', created_at = '2026-10-06T11:00:00Z' WHERE id = ?",
+    [lineOf(kdi, 't2')!.id],
+  );
+  expect(mostToTransferOut(kdi, '2026-10-06', 't1')).toBe(1500);
+  edit({ date: '2026-10-06', amount: 1500 });
+  expect(state(kdi)).toMatchObject({ value: 0, cash: 0 });
+});
+
+it('puts back lost lines oldest first, and leaves one that cash covered', () => {
+  move(kdi, bank, 1000);
+  move(bank, kdi, 500, 't2');
+  transactionsRepository.update('t2', { date: '2026-10-01' });
+  transactionsRepository.update('t1', { amount: 1500 });
+  app.db.runSync("UPDATE investment_entries SET deleted_at = 'x' WHERE source = 'transfer'");
+  restoreLostTransferLines();
+  expect(state(kdi)).toMatchObject({ value: 0, cash: 0 });
+
+  const epf = invest('EPF', 'value');
+  transactionsRepository.createWithId('cash', {
+    type: 'income',
+    amount: 200,
+    currency: 'MYR',
+    date: '2026-09-02',
+    accountId: epf,
+  });
+  move(epf, bank, 400, 't3');
+  transactionsRepository.update('t3', { amount: 150 });
+  settleInvestmentTransfer('t3');
+  transactionsRepository.softDelete('cash');
+  restoreLostTransferLines();
+  expect(state(epf)).toMatchObject({ value: 1000, cash: -150 });
+});
+
+it('does not delete what another investment has spent since', () => {
+  const epf = invest('EPF', 'value');
+  move(kdi, epf, 500);
+  move(epf, bank, 1500, 't2');
+  expect(() => investmentsRepository.deleteHolding(holdingOf(kdi).id)).toThrow();
+  expect(state(epf)).toMatchObject({ value: 0, cash: 0 });
+});

@@ -230,13 +230,14 @@ class InvestmentsRepository {
 
   /** Removes a holding as if it had never been bought: its history and the transfers that paid for it go too. */
   deleteHolding(id: string) {
-    getSQLite().withTransactionSync(() => {
+    this.write(() => {
       const now = nowIso();
       forgetLostTradeTransfers(now);
-      transactionsRepository.softDeleteMany(
-        this.entriesOf(id).flatMap((entry) => (entry.transactionId ? [entry.transactionId] : [])),
-      );
+      const moneyIds = this.entriesOf(id).flatMap(({ transactionId }) => transactionId ?? []);
+      const linked = moneyIds.flatMap((moneyId) => this.holdingsOf(moneyId));
+      transactionsRepository.softDeleteMany(moneyIds);
       this.retireHolding(id, now);
+      this.settleMoves([...new Set(linked)], now);
     });
   }
 

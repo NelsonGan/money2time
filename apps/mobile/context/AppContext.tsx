@@ -5180,32 +5180,36 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           // What a transfer put into an investment follows its new amount, day or accounts.
           let invested = false;
           const worth = worthAccountIds();
-          const touches = (id: string) => {
-            const before = transactionById.get(id);
-            const after = { ...before, ...inputById.get(id) };
-            return [before, after].some(
-              (side) =>
-                side?.type === 'transfer' &&
-                (worth.has(side.fromAccountId ?? '') || worth.has(side.toAccountId ?? '')),
-            );
-          };
-          const moved = normalizedUpdates.filter(
-            ({ id, input }) =>
-              (movesOtherAccounts(input) ||
+          // As stored now: a write queued before this one may not have drawn yet.
+          const storedById = new Map(
+            worth.size > 0
+              ? transactionsRepository.listByIds(writtenIds).map((tx) => [tx.id, tx] as const)
+              : [],
+          );
+          const moved = normalizedUpdates
+            .filter(
+              ({ input }) =>
+                movesOtherAccounts(input) ||
                 'amount' in input ||
                 'toAmount' in input ||
-                'date' in input) &&
-              touches(id),
-          );
-          // Oldest first, and what comes in before what goes out: a withdrawal
-          // can need the deposit that moves with it.
-          const dayOf = ({ id, input }: (typeof moved)[number]) =>
-            dayKeyFromIsoLocal(input.date ?? transactionById.get(id)?.date ?? '');
-          const goesOut = ({ id, input }: (typeof moved)[number]) =>
-            worth.has((input.fromAccountId ?? transactionById.get(id)?.fromAccountId) || '')
-              ? 1
-              : 0;
-          moved.sort((a, b) => compareText(dayOf(a), dayOf(b)) || goesOut(a) - goesOut(b));
+                'date' in input,
+            )
+            .flatMap(({ id, input }) => {
+              const before = storedById.get(id);
+              if (!before) return [];
+              const after = { ...before, ...input };
+              const goesTo = (side: typeof after) => worth.has(side.toAccountId ?? '');
+              const comesFrom = (side: typeof after) => worth.has(side.fromAccountId ?? '');
+              const touches = [before, after].some(
+                (side) => side.type === 'transfer' && (goesTo(side) || comesFrom(side)),
+              );
+              if (!touches) return [];
+              // What comes in, then between two of them, then what goes out: a
+              // withdrawal can need the deposit that moves with it.
+              const rank = !comesFrom(after) ? 0 : goesTo(after) ? 1 : 2;
+              return [{ id, day: dayKeyFromIsoLocal(after.date), rank }];
+            })
+            .sort((a, b) => compareText(a.day, b.day) || a.rank - b.rank);
           transactionsRepository.updateMany(normalizedUpdates, nextUpdatedAt, (write) => {
             if (moved.length === 0) {
               write();

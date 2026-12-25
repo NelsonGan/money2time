@@ -2,15 +2,13 @@ import {
   ArrowRight,
   CalendarClock,
   CalendarOff,
-  Minus,
   Pencil,
-  Plus,
   Power,
   Repeat,
   Timer,
   Trash2,
 } from 'lucide-react-native';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -36,6 +34,7 @@ import {
   KEYBOARD_FOOTER_OFFSET,
   KeyboardFooter,
 } from '~/features/investments/components/KeyboardFooter';
+import { IntervalStepper } from '~/features/settings/components/IntervalStepper';
 import { ChargeTile } from '~/features/settings/components/recurringCalendar/ChargeSticker';
 import { formatCadence } from '~/features/settings/lib/recurringCadence';
 import {
@@ -62,7 +61,6 @@ import {
 } from '~/utils/recurringRules';
 
 const TILE_SIZE = 60;
-const MAX_INTERVAL = 999;
 const SCROLL_CONTENT = { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 32, gap: 20 };
 
 function formatDay(dayKey: string): string {
@@ -136,9 +134,11 @@ export function RecurringRuleScreen({
       })),
     [],
   );
-  const endError = endsBeforeNextRun(details, opened)
-    ? String(I18n.t('transactions.editor.error.valid_end_date'))
-    : undefined;
+  // From no account it has no last day, though one can be left from before that was picked.
+  const endError =
+    !untracked && endsBeforeNextRun(details, opened)
+      ? String(I18n.t('transactions.editor.error.valid_end_date'))
+      : undefined;
 
   const handleSave = () => {
     if (endError) {
@@ -388,99 +388,7 @@ function AccountName({ account }: { account: Account }) {
   );
 }
 
-/** Buttons for a step at a time, and a number to type for a long one ("every 45 days"). */
-function IntervalStepper({
-  value,
-  onChange,
-}: {
-  value: number;
-  onChange: (value: number) => void;
-}) {
-  const themeColors = useThemeColors();
-  /** What is typed, which may be nothing yet. */
-  const [draft, setDraft] = useState<string | null>(null);
-  const step = useCallback(
-    (by: number) => {
-      void triggerHaptic('selection');
-      setDraft(null);
-      onChange(Math.min(MAX_INTERVAL, Math.max(1, value + by)));
-    },
-    [onChange, value],
-  );
-  useEffect(() => setDraft(null), [value]);
-  return (
-    <View className="flex-row items-center rounded-full bg-secondary p-1">
-      <StepButton
-        label={`${I18n.t('transactions.editor.every_interval')} -1`}
-        disabled={value <= 1}
-        onPress={() => step(-1)}
-      >
-        <Minus size={15} color={themeColors.text} />
-      </StepButton>
-      <TextInput
-        value={draft ?? String(value)}
-        onChangeText={(text) => {
-          const digits = text.replace(/\D/g, '').slice(0, String(MAX_INTERVAL).length);
-          const next = Number(digits);
-          if (next >= 1 && next !== value) onChange(next);
-          else setDraft(digits);
-        }}
-        onBlur={() => setDraft(null)}
-        keyboardType="number-pad"
-        selectTextOnFocus
-        accessibilityLabel={I18n.t('transactions.editor.every_interval')}
-        selectionColor={themeColors.primary}
-        style={[SINGLE_LINE_TEXT_INPUT_STYLE, styles.interval, { color: themeColors.text }]}
-      />
-      <StepButton
-        label={`${I18n.t('transactions.editor.every_interval')} +1`}
-        disabled={value >= MAX_INTERVAL}
-        onPress={() => step(1)}
-      >
-        <Plus size={15} color={themeColors.text} />
-      </StepButton>
-    </View>
-  );
-}
-
-function StepButton({
-  label,
-  disabled,
-  onPress,
-  children,
-}: {
-  label: string;
-  disabled: boolean;
-  onPress: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      hitSlop={6}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      className={cn(
-        'h-8 w-8 items-center justify-center rounded-full bg-card',
-        disabled ? 'opacity-40' : 'active:opacity-60',
-      )}
-    >
-      {children}
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   name: { flex: 1, minWidth: 0, fontFamily: FONT.bold, fontSize: 22, fontWeight: '700' },
-  interval: {
-    minWidth: 40,
-    fontFamily: FONT.semibold,
-    fontSize: 16,
-    fontWeight: '600',
-    textAlign: 'center',
-    fontVariant: ['tabular-nums'],
-  },
 });

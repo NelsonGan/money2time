@@ -113,3 +113,14 @@ it('makes what a rule from no account gives', () => {
     startDate: '2027-01-31',
   });
 });
+
+it('gives nothing when it rounds to nothing', () => {
+  expect(
+    untrackedContribution(
+      { amount: 0.001, currency: 'MYR' },
+      newRecurringDetails('2027-01-31'),
+      epf,
+      buildRateTable('MYR', []),
+    ),
+  ).toBeNull();
+});

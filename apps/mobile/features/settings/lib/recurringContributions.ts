@@ -138,7 +138,7 @@ export function untrackedTargets(
   return targets;
 }
 
-/** What a new rule from no account gives `holding` by itself; null without a rate for it. */
+/** What a new rule from no account gives `holding` by itself; null without a rate, or with nothing to give. */
 export function untrackedContribution(
   { amount, currency }: Pick<CreateTransactionInput, 'amount' | 'currency'>,
   { frequency, interval, nextRunDate }: RecurringDetails,
@@ -146,11 +146,12 @@ export function untrackedContribution(
   rateTable: RateTable,
 ): InvestmentContribution | null {
   const converted = priceInCurrency(amount, currency, holding.currency, rateTable);
-  if (converted === null) return null;
+  const given = converted === null ? 0 : normalizeMoneyAmount(converted);
+  if (given <= 0) return null;
   const startDate = dayKeyFromIsoLocal(nextRunDate);
   return {
     id: newId(),
-    amount: normalizeMoneyAmount(converted),
+    amount: given,
     moneyAccountId: null,
     ...storedRecurrenceOf(frequency, interval),
     anchorDay: runDayOf(startDate)?.day ?? null,
