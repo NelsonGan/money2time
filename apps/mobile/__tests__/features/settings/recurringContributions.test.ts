@@ -44,8 +44,14 @@ it('lists the money an investment is given by itself, on its next day', () => {
 
 it('finds each time it was added, paid by an account or not, and once stopped too', () => {
   const entry = (id: string, transactionId: string | null) =>
-    ({ id, holdingId: 'epf', type: 'buy', date: '2026-11-30', quantity: 500, transactionId }) as
-      InvestmentEntry;
+    ({
+      id,
+      holdingId: 'epf',
+      type: 'buy',
+      date: '2026-11-30',
+      quantity: 500,
+      transactionId,
+    }) as InvestmentEntry;
   const paid = { id: 't1', type: 'transfer', amount: 120 } as TransactionWithRelations;
   const runs = contributionRuns(
     [entry('ic:c1:2026-11-30', 't1'), entry('ic:c1:2026-10-31', null), entry('typed', null)],

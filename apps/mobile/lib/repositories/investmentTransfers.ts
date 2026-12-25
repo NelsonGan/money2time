@@ -61,22 +61,22 @@ function mostOn(holding: InvestmentHolding, day: string, own: InvestmentEntry | 
   const now = nowIso();
   const already = new Set(shortLines(holding, history).map(({ id }) => id));
   const saleOf = (taken: number): InvestmentEntry => ({
-      id: own?.id ?? 'taken',
-      holdingId: holding.id,
-      type: 'sell',
-      date: day,
-      quantity: taken,
-      price: 1,
-      fee: 0,
-      cashAmount: null,
-      transactionId: null,
-      moveId: null,
-      moveIncome: null,
-      source: TRANSFER_SOURCE,
-      createdAt: own?.createdAt ?? now,
-      updatedAt: now,
-      deletedAt: null,
-    });
+    id: own?.id ?? 'taken',
+    holdingId: holding.id,
+    type: 'sell',
+    date: day,
+    quantity: taken,
+    price: 1,
+    fee: 0,
+    cashAmount: null,
+    transactionId: null,
+    moveId: null,
+    moveIncome: null,
+    source: TRANSFER_SOURCE,
+    createdAt: own?.createdAt ?? now,
+    updatedAt: now,
+    deletedAt: null,
+  });
   const marker = saleOf(0);
   const ordered = sortInvestmentEntries([...history, marker]);
   const { quantity } = holdingPosition(holding, ordered.slice(0, ordered.indexOf(marker)));
@@ -150,7 +150,10 @@ export function settleInvestmentTransfer(transactionId: string, capped = false):
      WHERE id = ? AND type = 'transfer' AND deleted_at IS NULL`,
     [transactionId],
   );
-  if (!worthHoldingOf(sides?.sent ?? null, holdings) && !worthHoldingOf(sides?.got ?? null, holdings)) {
+  if (
+    !worthHoldingOf(sides?.sent ?? null, holdings) &&
+    !worthHoldingOf(sides?.got ?? null, holdings)
+  ) {
     return false;
   }
   const transfer = transactionsRepository.getById(transactionId);
