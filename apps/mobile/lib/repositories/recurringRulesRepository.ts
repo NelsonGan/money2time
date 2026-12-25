@@ -165,8 +165,6 @@ interface RunContext {
   accountCurrencyById: Map<string, string>;
   /** Live accounts only. */
   accountTypeById: Map<string, AccountType>;
-  /** Investments on their own, which have no cash to pay a fee with. */
-  soloAccounts: ReadonlySet<string>;
 }
 
 function buildRunContext(): RunContext {
@@ -187,8 +185,7 @@ function buildRunContext(): RunContext {
   const accountTypeById = new Map(
     accounts.filter((row) => !row.deletedAt).map((row) => [row.id, row.type as AccountType]),
   );
-  const soloAccounts = soloAccountIds(investmentsRepository.listHoldings());
-  return { reporting, rateTable, accountCurrencyById, accountTypeById, soloAccounts };
+  return { reporting, rateTable, accountCurrencyById, accountTypeById };
 }
 
 /**
@@ -206,12 +203,15 @@ function transferFeeRunInput(
   note: string,
 ): CreateTransactionInput | null {
   const amount = normalizeMoneyAmount(rule.feeAmount ?? 0);
+  if (!(amount > 0)) return null;
   const accountId = transferFeeAccountId(rule.feeSide === 'to' ? 'to' : 'from', rule);
+  // An investment on its own has no cash to pay a fee with.
+  const solo = soloAccountIds(investmentsRepository.listHoldings());
   const chargeable = recurringRuleChargesFee(rule, (id) => {
     const type = context.accountTypeById.get(id);
-    return type ? { type, solo: context.soloAccounts.has(id) } : undefined;
+    return type ? { type, solo: solo.has(id) } : undefined;
   });
-  if (!chargeable || !accountId || !rule.feeCurrency || !(amount > 0)) return null;
+  if (!chargeable || !accountId || !rule.feeCurrency) return null;
   const { reporting, rateTable } = context;
   const accountCurrency = context.accountCurrencyById.get(accountId) ?? rule.feeCurrency;
   const { value: reportingAmount, rateUsed } = convert(
