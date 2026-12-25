@@ -603,7 +603,7 @@ export function QuickAddSheet({
       const exists = candidateCategories.find((c) => c.id === historyInference.categoryId);
       if (exists) return exists.id;
     }
-    // Keyword match runs on the *live* note — the compiled-regex cache makes
+    // Keyword match runs on the *live* note — the keyword tables make
     // each match sub-millisecond, so there's no debounce reason to wait. This
     // is what eliminates the "Other → Transport" flash when typing "uber 30":
     // by the time the live keystroke renders, the keyword match has already
