@@ -9,11 +9,11 @@ import { useDeleteEntry } from '~/features/investments/hooks/useDeleteEntry';
 import { useHoldingEntry } from '~/features/investments/hooks/useHoldingEntry';
 import { interestErrors, newInterest } from '~/features/investments/lib/interestForm';
 import { rateOn } from '~/features/investments/lib/interestLines';
-import { decimalInputValue, parseDecimal } from '~/features/investments/lib/investmentFormat';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import type { InvestmentEntry, InvestmentHolding } from '~/types';
 import { dayKeyFromDateLocal } from '~/utils/formatters';
+import { filledNumber, parseTypedPercent } from '~/utils/typedAmount';
 
 interface InvestmentRateScreenProps {
   holdingId: string;
@@ -55,13 +55,14 @@ function RateForm({
   const { saveInvestmentRate } = useApp();
   const form = useFormValidation();
   const confirmDelete = useDeleteEntry();
-  const [rate, setRate] = useState(entry ? decimalInputValue(entry.price) : '');
+  const filled = filledNumber(entry?.price);
+  const [rate, setRate] = useState(filled?.text ?? '');
   const [date, setDate] = useState(entry?.date ?? dayKeyFromDateLocal(new Date()));
   const draft = { ...newInterest('daily', holding.currency, false), rate };
   const errors = { rate: interestErrors(draft, date, true).rate };
 
   const handleSave = () => {
-    const typed = parseDecimal(rate);
+    const typed = parseTypedPercent(rate, filled);
     if (!form.validate(errors) || typed === null) return;
     saveInvestmentRate(holding.id, { date, rate: typed }, entry?.id);
     void triggerHaptic('success');

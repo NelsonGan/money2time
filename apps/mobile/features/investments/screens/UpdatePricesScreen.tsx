@@ -97,7 +97,7 @@ export function UpdatePricesScreen({
     const text = typed[item.holding.id]?.trim();
     if (!text) return [];
     const { id, currency } = item.holding;
-    const price = typedPrice(item.holding, text);
+    const price = typedPrice(item.holding, text, currencies[id] ?? currency);
     return [
       {
         item,
@@ -208,6 +208,11 @@ export function UpdatePricesScreen({
                         }
                         holdingCurrency={holding.currency}
                         value={typed[holding.id] ?? ''}
+                        typed={typedPrice(
+                          holding,
+                          typed[holding.id] ?? '',
+                          currencies[holding.id] ?? holding.currency,
+                        )}
                         onChangeText={(text) =>
                           setTyped((current) => ({ ...current, [holding.id]: text }))
                         }

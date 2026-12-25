@@ -26,7 +26,14 @@ import { triggerHaptic } from '~/services/haptics';
 import { cn } from '~/utils';
 import { currencySymbolForCode } from '~/utils/currency';
 import { dayKeyFromIsoLocal, formatAmount } from '~/utils/formatters';
-import { parseTypedAmount } from '~/utils/typedAmount';
+import {
+  amountCharacters,
+  filledMoney,
+  filledNumber,
+  parseTypedAmount,
+  parseTypedPercent,
+  phoneMark,
+} from '~/utils/typedAmount';
 
 import { formatPlanDay } from '../lib/format';
 import {
@@ -126,6 +133,11 @@ export function describeInstalmentChoice(
   };
 }
 
+function fillFee(fee: InstalmentFee | null | undefined, currency: string) {
+  if (!fee?.value) return null;
+  return fee.mode === 'amount' ? filledMoney(fee.value, currency) : filledNumber(fee.value);
+}
+
 /**
  * Turns the form's amount into a plan: how many payments, how often, from
  * when. The payment it works out is the hero; everything else is one tap.
@@ -161,9 +173,8 @@ export function InstalmentSheet({
   const [feeMode, setFeeMode] = useState<InstalmentFeeMode>(
     (draft ?? value)?.fee?.mode ?? 'percent_per_payment',
   );
-  const [feeText, setFeeText] = useState<string>(
-    (draft ?? value)?.fee?.value ? String((draft ?? value)?.fee?.value) : '',
-  );
+  const filledFee = fillFee((draft ?? value)?.fee, currency);
+  const [feeText, setFeeText] = useState<string>(filledFee?.text ?? '');
   const [totalOverride, setTotalOverride] = useState<number | null>(draft?.totalOverride ?? null);
   const [feeOpen, setFeeOpen] = useState(false);
 
@@ -174,18 +185,23 @@ export function InstalmentSheet({
     const initial = draft ?? value ?? DEFAULT_INSTALMENT_CHOICE;
     setChoice({ count: initial.count, frequency: initial.frequency, amount: initial.amount });
     setFeeMode(initial.fee?.mode ?? 'percent_per_payment');
-    setFeeText(initial.fee?.value ? String(initial.fee.value) : '');
+    setFeeText(fillFee(initial.fee, currency)?.text ?? '');
     setTotalOverride(draft?.totalOverride ?? null);
     setFeeOpen(false);
-  }, [visible, value, draft]);
+  }, [visible, value, draft, currency]);
 
-  const parsedFeeValue = Number(feeText.replace(',', '.'));
+  const readFee = (text: string) =>
+    feeMode === 'amount'
+      ? parseTypedAmount(text, currency, filledFee)
+      : parseTypedPercent(text, filledFee);
+  const parsedFeeValue = readFee(feeText);
+  const badFee = feeText.trim() !== '' && parsedFeeValue === null;
   const activeFee = useMemo<InstalmentFee | null>(
     () =>
-      feeText.trim().length > 0 && Number.isFinite(parsedFeeValue) && parsedFeeValue > 0
+      parsedFeeValue !== null && parsedFeeValue > 0
         ? { mode: feeMode, value: parsedFeeValue }
         : null,
-    [feeMode, feeText, parsedFeeValue],
+    [feeMode, parsedFeeValue],
   );
   const purchaseAmount = totalOverride ?? total;
   const feeSummary = computeInstalmentFee(purchaseAmount, choice.count, activeFee);
@@ -207,7 +223,7 @@ export function InstalmentSheet({
   const hasTotal = Number.isFinite(effectiveTotal) && effectiveTotal > 0;
   // A total under a cent a payment would make payments of zero.
   const canSplit = canSplitInstalments(effectiveTotal, choice.count);
-  const canApply = canSplit && plan.valid;
+  const canApply = canSplit && plan.valid && !badFee;
   const startsToday =
     dayKeyFromIsoLocal(firstPaymentIso) === dayKeyFromIsoLocal(new Date().toISOString());
   const alreadyDue = canApply ? paymentsAlreadyDue(plan.dates) : 0;
@@ -418,7 +434,7 @@ export function InstalmentSheet({
                         }}
                       />
                       {/* Optional interest or BNPL processing fee, opened in place. */}
-                      {feeOpen ? (
+                      {feeOpen || badFee ? (
                         <View className="gap-2.5 px-4 pb-4">
                           <Segments<InstalmentFeeMode>
                             options={INSTALMENT_FEE_MODES.map((mode) => ({
@@ -433,20 +449,26 @@ export function InstalmentSheet({
                             value={feeMode}
                             onChange={(mode) => {
                               void triggerHaptic('selection');
+                              // 3.125% is not a fee of 3.125: it is typed again.
+                              if ((mode === 'amount') !== (feeMode === 'amount')) setFeeText('');
                               setFeeMode(mode);
                             }}
                             size="small"
                             testIDPrefix="instalment-fee-mode-"
                           />
-                          <View className="h-11 flex-row items-center gap-2 rounded-xl bg-background/60 px-3.5">
+                          <View
+                            className={cn(
+                              'h-11 flex-row items-center gap-2 rounded-xl border bg-background/60 px-3.5',
+                              badFee ? 'border-destructive/40' : 'border-transparent',
+                            )}
+                          >
                             <TextInput
                               testID="instalment-fee-input"
                               value={feeText}
                               onChangeText={(text) => {
-                                const next = text.replace(/[^0-9.,]/g, '');
-                                if (!/^\d*(?:[.,]\d*)?$/.test(next)) return;
+                                const next = amountCharacters(text);
                                 setFeeText(next);
-                                if (choice.amount != null && Number(next.replace(',', '.')) > 0) {
+                                if (choice.amount != null && (readFee(next) ?? 0) > 0) {
                                   setChoice((previous) => ({ ...previous, amount: null }));
                                 }
                               }}
@@ -482,6 +504,11 @@ export function InstalmentSheet({
                               </Pressable>
                             ) : null}
                           </View>
+                          {badFee ? (
+                            <Text variant="caption" tone="error">
+                              {I18n.t('form_errors.amount_invalid')}
+                            </Text>
+                          ) : null}
                           {activeFee && feeSummary.feeAmount > 0 ? (
                             <Text variant="caption" tone="muted">
                               <Text variant="caption" tone="primary" className="font-semibold">
@@ -509,6 +536,8 @@ export function InstalmentSheet({
                         : formatPlanDay(firstPaymentIso)
                     }
                     onPress={() => {
+                      // The sheet comes back with what it leaves with, so not without the fee.
+                      if (badFee) return;
                       void triggerHaptic('selection');
                       onPickFirstPayment({ ...nextChoiceWithFee(), totalOverride });
                     }}
@@ -597,7 +626,7 @@ function PaymentAmount({
           onBlur={commit}
           onSubmitEditing={commit}
           autoFocus
-          placeholder={amount.toFixed(2)}
+          placeholder={phoneMark(amount.toFixed(2))}
           placeholderTextColor={themeColors.textMuted}
           keyboardType="decimal-pad"
           returnKeyType="done"

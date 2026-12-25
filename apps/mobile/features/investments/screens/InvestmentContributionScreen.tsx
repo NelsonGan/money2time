@@ -14,7 +14,6 @@ import {
   useHolding,
 } from '~/features/investments/hooks/useInvestmentAccounts';
 import { contributionFrom } from '~/features/investments/lib/contributions';
-import { decimalInputValue, parseDecimal } from '~/features/investments/lib/investmentFormat';
 import { priceInCurrency } from '~/features/investments/lib/priceCurrency';
 import { IntervalStepper } from '~/features/settings/components/IntervalStepper';
 import { formatCadence } from '~/features/settings/lib/recurringCadence';
@@ -25,6 +24,7 @@ import { triggerHaptic } from '~/services/haptics';
 import type { InvestmentContribution } from '~/types';
 import { dayKeyFromDateLocal, normalizeMoneyAmount } from '~/utils/formatters';
 import { recurrenceFrequencyOf, runDayOf, storedRecurrenceOf } from '~/utils/recurringRules';
+import { filledMoney, parseTypedAmount } from '~/utils/typedAmount';
 
 interface InvestmentContributionScreenProps {
   holdingId: string;
@@ -58,7 +58,8 @@ function ContributionForm({
 }) {
   const { rateTable, saveInvestmentContribution } = useApp();
   const form = useFormValidation();
-  const [amount, setAmount] = useState(decimalInputValue(contribution.amount));
+  const filled = filledMoney(contribution.amount, holding.currency);
+  const [amount, setAmount] = useState(filled?.text ?? '');
   const [currency, setCurrency] = useState(holding.currency);
   const [every, setEvery] = useState(() =>
     recurrenceFrequencyOf(contribution.pattern, contribution.interval),
@@ -75,7 +76,7 @@ function ContributionForm({
   const [moneyAccountId, setMoneyAccountId] = useState(contribution.moneyAccountId);
 
   const stored = storedRecurrenceOf(every.frequency, every.interval);
-  const typed = parseDecimal(amount);
+  const typed = parseTypedAmount(amount, currency, filled);
   const converted =
     typed === null ? null : priceInCurrency(typed, currency, holding.currency, rateTable);
   const inHolding = converted === null ? null : normalizeMoneyAmount(converted);
@@ -139,6 +140,7 @@ function ContributionForm({
         required
         error={form.errorFor(errors.amount)}
         value={amount}
+        typed={typed}
         onChangeText={setAmount}
         known={0}
       />

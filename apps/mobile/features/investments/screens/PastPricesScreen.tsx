@@ -73,7 +73,7 @@ function PastPricesForm({ item, onClose }: { item: HoldingView; onClose: () => v
   const filled = rows
     .filter((row) => row.text.trim())
     .map((row) => {
-      const typed = typedPrice(holding, row.text);
+      const typed = typedPrice(holding, row.text, currency);
       return {
         ...row,
         price: typed === null ? null : figureInHolding(typed, currency, holding, rateTable),
@@ -146,6 +146,7 @@ function PastPricesForm({ item, onClose }: { item: HoldingView; onClose: () => v
                     onCurrencyChange={setCurrency}
                     holdingCurrency={holding.currency}
                     value={row.text}
+                    typed={typedPrice(holding, row.text, currency)}
                     onChangeText={(text) => change(row.id, { text })}
                     known={byValue ? known.value : known.price}
                     error={form.errorFor(errors[row.id])}

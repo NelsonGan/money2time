@@ -4,16 +4,13 @@ import { Pressable, type TextInputInstance } from 'react-native';
 
 import { CurrencyPickerSheet, Input, Text } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
-import {
-  decimalInputValue,
-  formatUnitPrice,
-  parseDecimal,
-} from '~/features/investments/lib/investmentFormat';
+import { formatUnitPrice } from '~/features/investments/lib/investmentFormat';
 import { priceCurrencies, priceInCurrency } from '~/features/investments/lib/priceCurrency';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import { currencySymbolForCode } from '~/utils/currency';
+import { numberInputText } from '~/utils/typedAmount';
 
 interface PriceInputProps extends Omit<
   React.ComponentProps<typeof Input>,
@@ -21,6 +18,8 @@ interface PriceInputProps extends Omit<
 > {
   ref?: React.Ref<TextInputInstance>;
   value: string;
+  /** The number the screen reads `value` as; null when it is not one. */
+  typed: number | null;
   /** The currency being typed in, and the one the holding is priced in. */
   currency: string;
   onCurrencyChange: (currency: string) => void;
@@ -36,6 +35,7 @@ interface PriceInputProps extends Omit<
 export function PriceInput({
   ref,
   value,
+  typed,
   currency,
   onCurrencyChange,
   holdingCurrency,
@@ -50,7 +50,6 @@ export function PriceInput({
     [holdingCurrency, rateTable],
   );
 
-  const typed = parseDecimal(value);
   const converted =
     typed !== null && typed >= 0 && currency !== holdingCurrency
       ? priceInCurrency(typed, currency, holdingCurrency, rateTable)
@@ -71,7 +70,7 @@ export function PriceInput({
         value={value}
         placeholder={
           knownHere > 0
-            ? decimalInputValue(knownHere >= 1 ? Math.round(knownHere * 100) / 100 : knownHere)
+            ? numberInputText(knownHere >= 1 ? Math.round(knownHere * 100) / 100 : knownHere)
             : '0.00'
         }
         helperText={

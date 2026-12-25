@@ -15,6 +15,7 @@ import { I18n } from '~/lib/i18n';
 import type { RootStackParamList } from '~/navigation/rootStack';
 import { triggerHaptic } from '~/services/haptics';
 import { currencySymbolForCode } from '~/utils/currency';
+import { type Filled, filledMoney } from '~/utils/typedAmount';
 
 import { TaxSectionLabel } from '../components/TaxUi';
 import { useSalaryPrefill } from '../hooks/useSalaryPrefill';
@@ -68,25 +69,30 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
   const prefill = useSalaryPrefill(profile.year, currency, view.claimedAsIncome);
 
   const prefilled = !income.confirmed && income.salary === 0 && prefill.count > 0;
-  const [draft, setDraft] = useState<Record<Field, string>>(() => {
-    const initial = {
-      ...income,
-      salary: prefilled ? prefill.salary : income.salary,
-    };
+  const [filled] = useState(() => {
+    const initial = { ...income, salary: prefilled ? prefill.salary : income.salary };
     return Object.fromEntries(
-      FIELDS.map((field) => [field, initial[field] ? String(initial[field]) : '']),
-    ) as Record<Field, string>;
+      FIELDS.map((field) => [field, initial[field] ? filledMoney(initial[field], currency) : null]),
+    ) as Record<Field, Filled | null>;
   });
+  const [draft, setDraft] = useState<Record<Field, string>>(
+    () =>
+      Object.fromEntries(FIELDS.map((field) => [field, filled[field]?.text ?? ''])) as Record<
+        Field,
+        string
+      >,
+  );
+  const read = (field: Field) => parseTaxAmount(draft[field], currency, filled[field]);
   const [salaryEdited, setSalaryEdited] = useState(false);
   const [focused, setFocused] = useState<Field | null>(null);
   const saved = useRef(false);
 
   const figures: TaxIncomeFigures = {
-    salary: parseTaxAmount(draft.salary),
-    withheld: parseTaxAmount(draft.withheld),
-    other: parseTaxAmount(draft.other),
-    instalments: parseTaxAmount(draft.instalments),
-    spouse: rules.joint ? parseTaxAmount(draft.spouse) : 0,
+    salary: read('salary'),
+    withheld: read('withheld'),
+    other: read('other'),
+    instalments: read('instalments'),
+    spouse: rules.joint ? read('spouse') : 0,
     confirmed: true,
   };
   const claimedByLine = new Map(
@@ -125,7 +131,7 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
   };
 
   const inputRow = (field: Field, label: string, info?: string, first = false) => {
-    const value = parseTaxAmount(draft[field]);
+    const value = read(field);
     return (
       <View
         className={`flex-row items-center gap-3 px-4 py-2.5 ${first ? '' : 'border-t border-border/20'}`}

@@ -88,11 +88,11 @@ export function PeriodBudgetEditorScreen({
 
   const draft = useAllocationDraft({
     categories,
-    initialTotal: budget ? String(budget.totalAmount) : '',
+    initialTotal: budget?.totalAmount ?? null,
     initialAmounts: () => {
-      const initial: Record<string, string> = {};
+      const initial: Record<string, number> = {};
       for (const line of budget?.lines ?? []) {
-        if (line.amount > 0) initial[line.categoryId] = String(line.amount);
+        if (line.amount > 0) initial[line.categoryId] = line.amount;
       }
       return initial;
     },
@@ -181,6 +181,7 @@ export function PeriodBudgetEditorScreen({
           <AllocationCategoryList
             rootCategories={draft.rootExpenseCategories}
             amounts={draft.amounts}
+            filled={draft.filled}
             childGaps={draft.childGaps}
             onPressCategory={draft.openCategoryAllocation}
             onReorder={draft.reorderRootCategories}

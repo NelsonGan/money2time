@@ -4,11 +4,15 @@ import {
   MAX_SPLIT_ROWS,
   applyFriendGroupRows,
   balanceFriends,
+  balanceSelf,
   canApplyFriendGroup,
   draftRows,
   evenAcrossUnpaid,
   evenOwedAmounts,
   missingFriendGroupMembers,
+  isUnread,
+  savedRows,
+  typeShare,
   unpaidSplitBills,
   type SplitDraftRow,
   type SplitRecord,
@@ -161,4 +165,25 @@ test("applyFriendGroupRows still fills blank rows at MAX_SPLIT_ROWS without exce
   // Once the last blank row is taken, a group with missing members can no longer be applied.
   assert.equal(canApplyFriendGroup(next, ["Zoe", "Yuki"]), false);
   assert.equal(applyFriendGroupRows(next, ["Zoe", "Yuki"], null), null);
+});
+
+test("a share that is not one amount is never a quiet 0", () => {
+  const typed = (text: string, mark = ".") => typeShare(row("5", { id: "a" }), text, "USD", mark);
+  assert.equal(typed("12.").amount, "12");
+  assert.equal(typed("12,", ",").amount, "12");
+  assert.equal(typed("1,234.").amount, "1234");
+  assert.equal(isUnread(typed("12.")), false);
+  assert.equal(isUnread(typed("")), false);
+
+  const bad = typed("1,2,3");
+  assert.equal(isUnread(bad), true);
+  assert.equal(bad.unread, "1,2,3");
+  // Me takes what is left meanwhile, which adds up: the row still says no.
+  const rows = balanceSelf([row("95", { id: "me", isSelf: true }), bad], 100, 1);
+  assert.deepEqual(rows.map((item) => isUnread(item)), [false, true]);
+  // Splitting evenly gives it an amount again, and nothing of it is saved.
+  const even = evenAcrossUnpaid(rows, 100);
+  assert.deepEqual(even.map((item) => isUnread(item)), [false, false]);
+  assert.equal(savedRows(even).some((item) => "unread" in item), false);
+  assert.equal(isUnread(typeShare(bad, "3", "USD", ".")), false);
 });

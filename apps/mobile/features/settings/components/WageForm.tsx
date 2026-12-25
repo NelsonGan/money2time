@@ -1,5 +1,5 @@
 import { Minus, Plus, SlidersHorizontal } from 'lucide-react-native';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text as RNText, TextInput, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
@@ -15,6 +15,7 @@ import type { WageConfig, WageType } from '~/types';
 import { cn } from '~/utils';
 import { FONT } from '~/utils/fonts';
 import { computeHourlyRates, formatCurrency } from '~/utils/formatters';
+import { amountCharacters, moneyInputText, parseTypedAmount } from '~/utils/typedAmount';
 
 const WAGE_TYPES: WageType[] = ['hourly', 'monthly', 'yearly'];
 const MAX_AMOUNT = 1_000_000_000_000;
@@ -35,20 +36,25 @@ function roundTwo(value: number): number {
 
 /**
  * A field's text follows the number it shows, unless the text already says
- * that number (so "12." keeps its point while typing). An empty field says
- * `emptyValue`, the number its placeholder shows.
+ * that number to `read` (so "12." keeps its point while typing).
  */
-function useNumberText(value: number, emptyValue = 0) {
-  const [text, setText] = useState(() => numberToText(value));
+function useNumberText(
+  value: number,
+  read: (text: string) => number,
+  write: (value: number) => string,
+) {
+  const [text, setText] = useState(() => write(value));
   useEffect(() => {
-    setText((current) => (Number(current || emptyValue) === value ? current : numberToText(value)));
-  }, [value, emptyValue]);
+    setText((current) => (read(current) === value ? current : write(value)));
+  }, [value, read, write]);
   return [text, setText] as const;
 }
 
 interface WageFormProps {
   config: WageConfig;
   currencySymbol: string;
+  /** The code of the currency the pay is in. */
+  currency: string;
   onChange: (config: WageConfig) => void;
   /**
    * Asks an hourly earner for their hours too. Settings does: the Hourly
@@ -66,11 +72,21 @@ interface WageFormProps {
 export function WageForm({
   config,
   currencySymbol,
+  currency,
   onChange,
   askHoursForHourly = false,
 }: WageFormProps) {
   const themeColors = useThemeColors();
-  const [amountText, setAmountText] = useNumberText(config.wageAmount);
+  // Pay is kept to the cent; what is not one amount is no pay.
+  const readPay = useCallback(
+    (text: string) => roundTwo(parseTypedAmount(text, currency) ?? 0),
+    [currency],
+  );
+  const writePay = useCallback(
+    (value: number) => (value > 0 ? moneyInputText(value, currency) : ''),
+    [currency],
+  );
+  const [amountText, setAmountText] = useNumberText(config.wageAmount, readPay, writePay);
   // Open when the wage already counts extra time, so editing it shows it.
   const [showExtras, setShowExtras] = useState(() => config.commuteMinutesPerWorkday > 0);
 
@@ -126,9 +142,10 @@ export function WageForm({
           <TextInput
             value={amountText}
             onChangeText={(raw) => {
-              const next = sanitizeAmountInput(raw);
-              const amount = Number(next || 0);
-              if (!Number.isFinite(amount) || amount > MAX_AMOUNT) return;
+              // Kept as typed: whether "1,20" becomes 1,200 is not known yet.
+              const next = amountCharacters(raw);
+              const amount = readPay(next);
+              if (amount > MAX_AMOUNT) return;
               setAmountText(next);
               onChange({ ...config, wageAmount: amount });
             }}
@@ -332,7 +349,12 @@ function StepperField({
   onChange,
 }: StepperFieldProps) {
   const themeColors = useThemeColors();
-  const [text, setText] = useNumberText(value, range.min);
+  const [text, setText] = useNumberText(
+    value,
+    // An empty field says the number its placeholder shows.
+    useCallback((typed: string) => Number(typed || range.min), [range.min]),
+    numberToText,
+  );
 
   const step = (direction: 1 | -1) => {
     const next = roundTwo(

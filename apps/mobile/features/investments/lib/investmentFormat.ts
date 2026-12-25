@@ -7,6 +7,7 @@ import {
   formatShortDate,
   formatTimeOfDay,
 } from '~/utils/formatters';
+import { parseTypedAmount, parseTypedDecimal } from '~/utils/typedAmount';
 
 import type { InterestSchedule } from './interest';
 
@@ -78,20 +79,17 @@ export function formatGain(amount: string, ratio: number | null): string {
   return ratio === null ? amount : `${amount} · ${formatGainRatio(ratio).replace(/^[+-]/, '')}`;
 }
 
-/** A typed number, with either decimal mark; null when it is not one. */
-export function parseDecimal(text: string): number | null {
-  const trimmed = text.trim().replace(',', '.');
-  if (!trimmed) return null;
-  const value = Number(trimmed);
-  return Number.isFinite(value) ? value : null;
-}
-
 /**
  * A typed price, or for something tracked by its worth, that worth; null when
  * it is neither. A share can become worthless, so its price may be zero.
  */
-export function typedPrice(holding: Pick<InvestmentHolding, 'unit'>, text: string): number | null {
-  const typed = parseDecimal(text);
+export function typedPrice(
+  holding: Pick<InvestmentHolding, 'unit'>,
+  text: string,
+  currency: string,
+): number | null {
+  const typed =
+    holding.unit === 'value' ? parseTypedAmount(text, currency) : parseTypedDecimal(text);
   return typed === null || typed < 0 || (typed === 0 && holding.unit === 'value') ? null : typed;
 }
 
@@ -109,16 +107,6 @@ export function formatPriceTime(iso: string, locale: string): string {
   return day === dayKeyFromDateLocal(new Date())
     ? formatTimeOfDay(at.getHours(), at.getMinutes())
     : formatPastDay(day, locale);
-}
-
-/** A number back into a field, without float noise or an exponent. */
-export function decimalInputValue(value: number): string {
-  return value === 0
-    ? '0'
-    : value.toLocaleString('en-US', {
-        useGrouping: false,
-        maximumSignificantDigits: 12,
-      });
 }
 
 /** Calm, distinct fills for the allocation bar; the same kind keeps its colour everywhere. */

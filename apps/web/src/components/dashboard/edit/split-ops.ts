@@ -9,6 +9,7 @@ import { firstAccount } from "../../../lib/backup/default-account.ts";
 import { billPayer } from "../../../lib/backup/split-payer.ts";
 import type { TransactionSplitRow } from "@/lib/backup/types";
 import type { TxFields } from "@/lib/cloud/edits";
+import { parseAmount } from "../../../lib/typed-amount.ts";
 
 /** One Split Bill row as the phone takes it. `id` and `paid` only on an update. */
 type SplitRowOp = {
@@ -102,7 +103,25 @@ export type SplitDraftRow = {
   paybackAccountId: string | null;
   paid: boolean;
   paidAt: string | null;
+  /** What was typed that is not one amount (`isUnread`). */
+  unread?: string;
 };
+
+/** `row` with a share typed in: the amount it reads as, or none, and then the text itself. */
+export function typeShare(row: SplitDraftRow, text: string, currency: string, mark: string): SplitDraftRow {
+  const amount = parseAmount(text, currency, mark);
+  return { ...row, amount: amount === null ? "" : String(amount), unread: amount === null && text.trim() ? text : undefined };
+}
+
+/** Whether a row still shows text that is not one amount; it stops doing so once it is given an amount. */
+export const isUnread = (row: SplitDraftRow) => row.amount === "" && row.unread !== undefined;
+
+/** The rows without what only the sheet needs. */
+export const savedRows = (rows: readonly SplitDraftRow[]): SplitDraftRow[] => rows.map((row) => {
+    const saved = { ...row };
+    delete saved.unread;
+    return saved;
+  });
 
 /**
  * A row's amount as the sheet keeps it: always with a decimal point, whatever

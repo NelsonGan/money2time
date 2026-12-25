@@ -1,5 +1,5 @@
 import { ArrowRight, ArrowRightLeft, X } from 'lucide-react-native';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Keyboard, Pressable, TextInput, View } from 'react-native';
 
 import { Text, ThemeModal } from '~/components/ui';
@@ -13,7 +13,7 @@ import {
   parseEditableFxValue,
   resolveRate,
 } from '~/utils/currency';
-import { parseTypedAmount } from '~/utils/typedAmount';
+import { type Filled, filledMoney, parseTypedAmount } from '~/utils/typedAmount';
 
 interface TransferFxModalProps {
   visible: boolean;
@@ -56,15 +56,23 @@ export function TransferFxModal({
   const themeColors = useThemeColors();
   const [rateStr, setRateStr] = useState('');
   const [receivedStr, setReceivedStr] = useState('');
-  // A received amount this modal worked out can have more decimals than money
-  // ("12.001"), so only one the user typed is read for grouping marks.
-  const [receivedTyped, setReceivedTyped] = useState(false);
+  // An amount this modal worked out can have more decimals than it shows.
+  const [receivedFilled, setReceivedFilled] = useState<Filled | null>(null);
   const readReceived = (text: string) => {
-    const value = parseTypedAmount(text, toCurrency);
+    const value = parseTypedAmount(text, toCurrency, receivedFilled);
     return value !== null && value > 0 ? value : null;
   };
   const rate = parseEditableFxValue(rateStr);
-  const received = receivedTyped ? readReceived(receivedStr) : parseEditableFxValue(receivedStr);
+  const received = readReceived(receivedStr);
+  const fillReceived = useCallback(
+    (value: number) => {
+      const known = Number.isFinite(value) && value > 0;
+      const filled = known ? filledMoney(Math.round(value * 1e6) / 1e6, toCurrency) : null;
+      setReceivedStr(filled?.text ?? '');
+      setReceivedFilled(filled);
+    },
+    [toCurrency],
+  );
 
   // Seed the fields whenever the sheet opens from the current received amount
   // (or the latest cached rate when the user hasn't overridden it).
@@ -81,22 +89,28 @@ export function TransferFxModal({
           ? initial / fromAmount
           : fallbackRate;
     setRateStr(fmt(effectiveRate));
-    setReceivedStr(toAmount.trim() ? toAmount : fmt(initial));
-    setReceivedTyped(false);
-  }, [visible, fromCurrency, toCurrency, fromAmount, rateTable, toAmount, initialRate]);
+    fillReceived(initial);
+  }, [
+    visible,
+    fromCurrency,
+    toCurrency,
+    fromAmount,
+    rateTable,
+    toAmount,
+    initialRate,
+    fillReceived,
+  ]);
 
   const handleRateChange = (text: string) => {
     setRateStr(text);
     const r = parseEditableFxValue(text);
     if (r !== null && fromAmount > 0) {
-      setReceivedStr(fmt(r * fromAmount));
-      setReceivedTyped(false);
+      fillReceived(r * fromAmount);
     }
   };
 
   const handleReceivedChange = (text: string) => {
     setReceivedStr(text);
-    setReceivedTyped(true);
     const v = readReceived(text);
     if (v !== null && fromAmount > 0) setRateStr(fmt(v / fromAmount));
   };

@@ -36,7 +36,8 @@ import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import { cn } from '~/utils';
 import { formatAmount, formatShortDate } from '~/utils/formatters';
-import { parseTypedAmount } from '~/utils/typedAmount';
+import { minorUnitDigits } from '~/utils/moneyText';
+import { parseTypedAmount, phoneMark } from '~/utils/typedAmount';
 
 import { PaymentCard } from '../components/PaymentCard';
 import { usePayNext } from '../hooks/usePayNext';
@@ -365,7 +366,11 @@ function InstalmentPlanEditSheet({
   // whatever balances the plan, so there is nothing to set.
   const upcomingCount = plan.entries.filter((entry) => entry.status === 'upcoming').length;
   const canEditAmount = upcomingCount >= 2;
-  const [amountText, setAmountText] = useState(rule.amount.toFixed(2));
+  const filled = {
+    text: phoneMark(rule.amount.toFixed(minorUnitDigits(rule.currency))),
+    value: rule.amount,
+  };
+  const [amountText, setAmountText] = useState(filled.text);
 
   // Save stays tappable; a missing name turns its row red and says so.
   const form = useFormValidation();
@@ -374,12 +379,12 @@ function InstalmentPlanEditSheet({
     if (!visible) return;
     // The sheet stays mounted while hidden: each opening starts unmarked.
     resetForm();
-    setAmountText(rule.amount.toFixed(2));
+    setAmountText(filled.text);
     setName(rule.name);
     setAccountId(rule.accountId);
     setCategoryId(rule.categoryId);
     setPicker(null);
-  }, [resetForm, rule.accountId, rule.amount, rule.categoryId, rule.name, visible]);
+  }, [filled.text, resetForm, rule.accountId, rule.categoryId, rule.name, visible]);
 
   const categoryOptions = useMemo(
     () => buildCategoryPickerOptions(categories.filter((category) => category.type === 'expense')),
@@ -390,7 +395,9 @@ function InstalmentPlanEditSheet({
   const account = accountId ? getAccountById(accountId) : undefined;
   const trimmed = name.trim();
   const money = (value: number) => formatAmount(value, settings, { currencyCode: rule.currency });
-  const parsedAmount = Math.round((parseTypedAmount(amountText, rule.currency) ?? 0) * 100) / 100;
+  const typedAmount = parseTypedAmount(amountText, rule.currency, filled) ?? 0;
+  const parsedAmount =
+    typedAmount === rule.amount ? rule.amount : Math.round(typedAmount * 100) / 100;
   // A cleared or zero field is no change, not an amount that fails to fit.
   const amountChanged = canEditAmount && parsedAmount > 0 && parsedAmount !== rule.amount;
   // What is left to pay, as the upcoming payments at the new amount with the

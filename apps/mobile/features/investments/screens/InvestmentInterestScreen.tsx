@@ -12,12 +12,12 @@ import {
   interestErrors,
   newInterest,
 } from '~/features/investments/lib/interestForm';
-import { parseDecimal } from '~/features/investments/lib/investmentFormat';
 import { sortInvestmentEntries } from '~/features/investments/lib/investmentMath';
 import { useDismissWhenMissing } from '~/hooks/useDismissWhenMissing';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import { dayKeyFromDateLocal } from '~/utils/formatters';
+import { parseTypedPercent } from '~/utils/typedAmount';
 
 interface InvestmentInterestScreenProps {
   holdingId: string;
@@ -52,7 +52,7 @@ function InterestForm({ item, onClose }: { item: HoldingView; onClose: () => voi
 
   const handleSave = () => {
     if (!form.validate(errors)) return;
-    const rate = parseDecimal(draft.rate);
+    const rate = parseTypedPercent(draft.rate);
     saveInvestmentInterest(
       holding.id,
       draftTerms(draft, startDate),

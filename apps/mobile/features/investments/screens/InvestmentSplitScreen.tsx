@@ -8,16 +8,13 @@ import { DayField } from '~/features/investments/components/InvestmentFields';
 import { useDeleteEntry } from '~/features/investments/hooks/useDeleteEntry';
 import { useHoldingEntry } from '~/features/investments/hooks/useHoldingEntry';
 import type { HoldingView } from '~/features/investments/hooks/useInvestmentAccounts';
-import {
-  decimalInputValue,
-  formatQuantity,
-  parseDecimal,
-} from '~/features/investments/lib/investmentFormat';
+import { formatQuantity } from '~/features/investments/lib/investmentFormat';
 import { breaksHistory, positionBefore } from '~/features/investments/lib/investmentMath';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import type { InvestmentEntry } from '~/types';
 import { dayKeyFromDateLocal } from '~/utils/formatters';
+import { filledNumber, parseTypedDecimal } from '~/utils/typedAmount';
 
 /** Records, or corrects, a split: every so many units becoming more, or fewer. */
 export function InvestmentSplitScreen({
@@ -45,12 +42,16 @@ function SplitForm({
   const { saveInvestmentSplit } = useApp();
   const form = useFormValidation();
   const confirmDelete = useDeleteEntry();
-  const [to, setTo] = useState(entry ? decimalInputValue(entry.quantity) : '');
-  const [from, setFrom] = useState(entry ? decimalInputValue(entry.price) : '1');
+  const filled = { to: filledNumber(entry?.quantity), from: filledNumber(entry?.price) };
+  const [to, setTo] = useState(filled.to?.text ?? '');
+  const [from, setFrom] = useState(filled.from?.text ?? '1');
   const [date, setDate] = useState(entry?.date ?? dayKeyFromDateLocal(new Date()));
 
   const before = positionBefore(holding, entries, date, entry);
-  const [typedTo, typedFrom] = [parseDecimal(to), parseDecimal(from)];
+  const [typedTo, typedFrom] = [
+    parseTypedDecimal(to, filled.to),
+    parseTypedDecimal(from, filled.from),
+  ];
   const positive = (value: number | null, text: string) =>
     value === null
       ? I18n.t(text.trim() ? 'form_errors.amount_invalid' : 'form_errors.amount_required')

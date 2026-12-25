@@ -10,17 +10,19 @@ import type {
   InvestmentAccountView,
 } from '~/features/investments/hooks/useInvestmentAccounts';
 import { useMoveTargets } from '~/features/investments/hooks/useMoveTargets';
-import {
-  decimalInputValue,
-  formatQuantity,
-  parseDecimal,
-} from '~/features/investments/lib/investmentFormat';
+import { formatQuantity } from '~/features/investments/lib/investmentFormat';
 import { roundingSlack, unitsToTake } from '~/features/investments/lib/investmentMath';
 import { useNewAccountGate } from '~/hooks/useNewAccountGate';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import { currencySymbolForCode } from '~/utils/currency';
 import { formatAmount } from '~/utils/formatters';
+import {
+  filledMoney,
+  filledNumber,
+  parseTypedAmount,
+  parseTypedDecimal,
+} from '~/utils/typedAmount';
 
 const SINGLE = '__single__';
 
@@ -62,9 +64,14 @@ function MoveForm({
   const [target, setTarget] = useState(portfolios[0]?.id ?? SINGLE);
   // It can be deleted or archived since, on another phone: that asks again.
   const canGoThere = target === SINGLE ? canBeSingle : portfolios.some(({ id }) => id === target);
-  const [quantity, setQuantity] = useState(decimalInputValue(position.quantity));
+  const filled = byValue
+    ? filledMoney(position.quantity, holding.currency)
+    : filledNumber(position.quantity);
+  const [quantity, setQuantity] = useState(filled?.text ?? '');
 
-  const typed = parseDecimal(quantity);
+  const typed = byValue
+    ? parseTypedAmount(quantity, holding.currency, filled)
+    : parseTypedDecimal(quantity, filled);
   const slack = roundingSlack(holding, position.quantity);
   const errors = {
     target: !canGoThere && I18n.t('transactions.editor.choose_account'),

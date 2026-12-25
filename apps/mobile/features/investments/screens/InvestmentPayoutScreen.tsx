@@ -22,7 +22,6 @@ import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMo
 import { isJoinedPrice } from '~/features/investments/lib/autoPrice';
 import { INTEREST_SOURCE } from '~/features/investments/lib/interest';
 import { canDeleteEntry, isJoinedInterest } from '~/features/investments/lib/interestLines';
-import { decimalInputValue, parseDecimal } from '~/features/investments/lib/investmentFormat';
 import {
   breaksHistory,
   isKeptIn,
@@ -38,6 +37,7 @@ import type { InvestmentEntry } from '~/types';
 import { resolveRate } from '~/utils/currency';
 import { dayKeyFromDateLocal, normalizeMoneyAmount } from '~/utils/formatters';
 import { nowIso } from '~/utils/id';
+import { filledMoney, parseTypedAmount, parseTypedDecimal } from '~/utils/typedAmount';
 
 interface InvestmentPayoutScreenProps {
   holdingId: string;
@@ -108,9 +108,8 @@ function PayoutForm({
         type === 'buy' && createdAt === entry.createdAt && cashAmount !== null,
     );
   const canKeep = (keepsPayouts(holding) && !boughtMore) || (entry !== null && isKeptIn(entry));
-  const [amount, setAmount] = useState(
-    entry ? decimalInputValue(entry.price) : due ? decimalInputValue(due.amount) : '',
-  );
+  const filled = filledMoney(entry?.price ?? due?.amount, holding.currency);
+  const [amount, setAmount] = useState(filled?.text ?? '');
   const [currency, setCurrency] = useState(holding.currency);
   const [date, setDate] = useState(entry?.date ?? due?.date ?? dayKeyFromDateLocal(new Date()));
   const [paidTo, setPaidTo] = useState<string | null>(
@@ -136,8 +135,8 @@ function PayoutForm({
 
   const reinvests = paidTo === REINVESTED;
   const keptIn = paidTo === KEPT_IN;
-  const typedAmount = parseDecimal(amount);
-  const typedUnits = parseDecimal(units);
+  const typedAmount = parseTypedAmount(amount, currency, filled);
+  const typedUnits = parseTypedDecimal(units);
   const converted =
     typedAmount === null
       ? null
@@ -247,6 +246,7 @@ function PayoutForm({
         required
         error={form.errorFor(errors.amount)}
         value={amount}
+        typed={typedAmount}
         onChangeText={setAmount}
         known={0}
         autoFocus={!entry && !due}

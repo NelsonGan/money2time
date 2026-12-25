@@ -14,11 +14,7 @@ import type {
 } from '~/features/investments/hooks/useInvestmentAccounts';
 import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMoney';
 import { canDeleteEntry } from '~/features/investments/lib/interestLines';
-import {
-  decimalInputValue,
-  formatQuantity,
-  parseDecimal,
-} from '~/features/investments/lib/investmentFormat';
+import { formatQuantity } from '~/features/investments/lib/investmentFormat';
 import {
   breaksHistory,
   isFreeUnits,
@@ -34,6 +30,12 @@ import { triggerHaptic } from '~/services/haptics';
 import type { InvestmentEntry } from '~/types';
 import { currencySymbolForCode, resolveRate } from '~/utils/currency';
 import { dayKeyFromDateLocal, formatAmount } from '~/utils/formatters';
+import {
+  filledMoney,
+  filledNumber,
+  parseTypedAmount,
+  parseTypedDecimal,
+} from '~/utils/typedAmount';
 
 interface InvestmentEntryScreenProps {
   holdingId: string;
@@ -95,18 +97,20 @@ function EntryForm({
   const [date, setDate] = useState(entry?.date ?? dayKeyFromDateLocal(new Date()));
   // Something tracked by its worth is typed as money: what went in or out, or
   // what it all came to.
-  const [amount, setAmount] = useState(
-    byValue && entry
-      ? decimalInputValue(entry.type === 'price' ? entry.price : entry.quantity)
-      : '',
-  );
-  const [quantity, setQuantity] = useState(
-    entry?.quantity ? decimalInputValue(entry.quantity) : '',
-  );
-  const [price, setPrice] = useState(entry ? decimalInputValue(entry.price) : '');
+  const filled = {
+    amount: byValue
+      ? filledMoney(entry?.type === 'price' ? entry.price : entry?.quantity, holding.currency)
+      : null,
+    quantity: entry?.quantity ? filledNumber(entry.quantity) : null,
+    price: filledNumber(entry?.price),
+    fee: entry?.fee ? filledMoney(entry.fee, holding.currency) : null,
+  };
+  const [amount, setAmount] = useState(filled.amount?.text ?? '');
+  const [quantity, setQuantity] = useState(filled.quantity?.text ?? '');
+  const [price, setPrice] = useState(filled.price?.text ?? '');
   // What the figures are being typed in; they are saved in the holding's own.
   const [currency, setCurrency] = useState(holding.currency);
-  const [fee, setFee] = useState(entry?.fee ? decimalInputValue(entry.fee) : '');
+  const [fee, setFee] = useState(filled.fee?.text ?? '');
   const [moneyAccountId, setMoneyAccountId] = useState<string | null>(
     // A new trade uses the cash sitting in the account, when there is some.
     isFree
@@ -124,18 +128,20 @@ function EntryForm({
   const before = positionBefore(holding, entries, date, entry);
   const inHolding = (typed: number | null) =>
     typed === null ? null : figureInHolding(typed, currency, holding, rateTable);
-  const typedAmount = parseDecimal(amount);
+  const typedAmount = parseTypedAmount(amount, currency, filled.amount);
   // Tracked by its worth, units are money, so they are counted in the holding's.
-  const typedQuantity = byValue ? inHolding(typedAmount) : parseDecimal(quantity);
+  const typedQuantity = byValue
+    ? inHolding(typedAmount)
+    : parseTypedDecimal(quantity, filled.quantity);
   const typedPrice = isFree
     ? 0
     : !byValue
-      ? parseDecimal(price)
+      ? parseTypedDecimal(price, filled.price)
       : type === 'price'
         ? typedAmount
         : 1;
   const priceInHolding = inHolding(typedPrice);
-  const typedFee = fee.trim() ? parseDecimal(fee) : 0;
+  const typedFee = fee.trim() ? parseTypedAmount(fee, currency, filled.fee) : 0;
 
   const required = (value: number | null, text: string) =>
     value === null
@@ -271,6 +277,7 @@ function EntryForm({
           required
           error={form.errorFor(errors.amount)}
           value={amount}
+          typed={typedAmount}
           onChangeText={setAmount}
           known={type === 'price' ? before.value : 0}
           autoFocus={!entry}
@@ -304,6 +311,7 @@ function EntryForm({
               required
               error={form.errorFor(errors.price)}
               value={price}
+              typed={typedPrice}
               onChangeText={setPrice}
               known={before.price}
               autoFocus={!entry && type === 'price'}

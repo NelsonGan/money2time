@@ -33,14 +33,9 @@ import { deleteGoalCover, getGoalCoverUri, saveGoalCover } from '~/services/user
 import { cn } from '~/utils';
 import { suggestCategoryIcon } from '~/utils/categoryIconMatcher';
 import { convert, currencySymbolForCode } from '~/utils/currency';
-import {
-  dayKeyFromDateLocal,
-  formatAmount,
-  formatShortDate,
-  toBalanceInputValue,
-} from '~/utils/formatters';
+import { dayKeyFromDateLocal, formatAmount, formatShortDate } from '~/utils/formatters';
 import { storedDateNow } from '~/utils/transactionDate';
-import { parseTypedAmount } from '~/utils/typedAmount';
+import { type Filled, filledMoney, parseTypedAmount } from '~/utils/typedAmount';
 
 interface GoalEditorScreenProps {
   accountId?: string;
@@ -115,7 +110,7 @@ export function GoalEditorScreen({ accountId, onClose, onOpenIconPicker }: GoalE
   const [coverPath, setCoverPath] = useState<string | null>(existing?.goalCoverUri ?? null);
   const [emojiManuallyPicked, setEmojiManuallyPicked] = useState(isEditing);
   const [target, setTarget] = useState(
-    existing?.goalTargetAmount != null ? String(existing.goalTargetAmount) : '',
+    () => filledMoney(existing?.goalTargetAmount, existing?.currency ?? '')?.text ?? '',
   );
   const [currency, setCurrency] = useState(existing?.currency ?? settings.currencyCode);
   const [hasTargetDate, setHasTargetDate] = useState(existing?.goalTargetDate != null);
@@ -123,12 +118,16 @@ export function GoalEditorScreen({ accountId, onClose, onOpenIconPicker }: GoalE
   const [startingAmount, setStartingAmount] = useState('');
   // Edit mode: correcting the saved amount, recorded as a transaction on save
   // (the account editor's current-balance pattern).
-  const [balanceInput, setBalanceInput] = useState(() => {
-    if (!existing) return '';
-    const balance =
-      accountBalances.find((b) => b.accountId === existing.id)?.balance ?? existing.startingBalance;
-    return toBalanceInputValue(balance);
-  });
+  const [filledBalance] = useState(() =>
+    existing
+      ? filledMoney(
+          accountBalances.find((b) => b.accountId === existing.id)?.balance ??
+            existing.startingBalance,
+          existing.currency,
+        )
+      : null,
+  );
+  const [balanceInput, setBalanceInput] = useState(filledBalance?.text ?? '');
   const [includeInTotals, setIncludeInTotals] = useState(existing?.includeInTotals ?? true);
   // Edit mode: the auto-save rule the goal already has, read once so a refresh
   // mid-edit cannot swap the rule the form was seeded from. A rule the inline
@@ -142,15 +141,18 @@ export function GoalEditorScreen({ accountId, onClose, onOpenIconPicker }: GoalE
   const showAutoSave =
     !isEditing || (existing?.goalArchivedAt == null && existingAutoSave?.inlineEditable !== false);
   const [autoSaveEnabled, setAutoSaveEnabled] = useState(inlineRule != null);
-  const [autoSaveAmount, setAutoSaveAmount] = useState(inlineRule ? String(inlineRule.amount) : '');
-  // The values the screen itself wrote into the fields, which can have more
-  // decimals than typed money: that text reads back as exactly the value.
+  // What the screen itself wrote into the fields, which reads back exactly.
   const [written, setWritten] = useState<{
-    target?: number | null;
-    starting?: number;
-    balance?: number;
-    autoSave?: number;
-  }>({ target: existing?.goalTargetAmount, autoSave: inlineRule?.amount });
+    target?: Filled | null;
+    starting?: Filled | null;
+    balance?: Filled | null;
+    autoSave?: Filled | null;
+  }>(() => ({
+    target: filledMoney(existing?.goalTargetAmount, existing?.currency ?? ''),
+    balance: filledBalance,
+    autoSave: filledMoney(inlineRule?.amount, inlineRule?.currency ?? ''),
+  }));
+  const [autoSaveAmount, setAutoSaveAmount] = useState(written.autoSave?.text ?? '');
   const [autoSaveCadence, setAutoSaveCadence] = useState<GoalAutoSaveCadence>(
     inlineRule?.recurrencePattern === 'weekly' ? 'weekly' : 'monthly',
   );
@@ -862,10 +864,11 @@ export function GoalEditorScreen({ accountId, onClose, onOpenIconPicker }: GoalE
             // balance pattern) so what the user sees next to the new symbol
             // is what gets saved, with no hidden save-time conversion.
             const convertField = (parsed: number, set: (v: string) => void) => {
-              if (!Number.isFinite(parsed)) return undefined;
+              if (!Number.isFinite(parsed)) return null;
               const value = parsed > 0 ? convert(parsed, currency, code, rateTable).value : parsed;
-              set(String(value));
-              return value;
+              const filled = filledMoney(value, code);
+              set(filled?.text ?? '');
+              return filled;
             };
             setWritten({
               target: convertField(parsedTarget, setTarget),

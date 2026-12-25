@@ -115,11 +115,11 @@ export function BudgetTemplateEditorScreen({
 
   const draft = useAllocationDraft({
     categories,
-    initialTotal: seed ? String(seed.totalAmount) : '',
+    initialTotal: seed?.totalAmount ?? null,
     initialAmounts: () => {
-      const initial: Record<string, string> = {};
+      const initial: Record<string, number> = {};
       for (const allocation of seed?.allocations ?? []) {
-        if (allocation.amount > 0) initial[allocation.categoryId] = String(allocation.amount);
+        if (allocation.amount > 0) initial[allocation.categoryId] = allocation.amount;
       }
       return initial;
     },
@@ -301,6 +301,7 @@ export function BudgetTemplateEditorScreen({
           <AllocationCategoryList
             rootCategories={draft.rootExpenseCategories}
             amounts={draft.amounts}
+            filled={draft.filled}
             childGaps={draft.childGaps}
             onPressCategory={draft.openCategoryAllocation}
             onReorder={draft.reorderRootCategories}

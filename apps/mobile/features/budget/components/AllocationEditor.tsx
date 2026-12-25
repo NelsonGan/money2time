@@ -16,6 +16,10 @@ import {
   Text,
 } from '~/components/ui';
 import type { ColorPalette } from '~/constants/designSystem';
+import {
+  type FilledAllocations,
+  parseAllocationAmount,
+} from '~/features/budget/lib/allocationAmount';
 import { money } from '~/features/budget/lib/format';
 import { useKeyboardHeight } from '~/hooks/useKeyboardHeight';
 import { I18n } from '~/lib/i18n';
@@ -112,31 +116,6 @@ export function allocationSaveErrors(
 }
 
 /**
- * Parses a typed/pasted amount, tolerating both decimal commas ("12,5") and
- * thousands separators ("1,000" / "1,234.56") — naively swapping the first
- * comma for a dot would silently turn "1,000" into 1.
- */
-export function parseAllocationAmount(value: string): number {
-  const text = value.trim();
-  let normalized: string;
-  if (text.includes('.')) {
-    // A dot is the decimal point; any commas are thousands separators.
-    normalized = text.replace(/,/g, '');
-  } else {
-    const commaGroups = text.split(',');
-    // A single comma followed by exactly three digits reads as a thousands
-    // separator ("1,000"); one or two trailing digits read as decimals
-    // ("12,5"). Multiple commas are always thousands separators.
-    normalized =
-      commaGroups.length === 2 && commaGroups[1].length !== 3
-        ? commaGroups.join('.')
-        : commaGroups.join('');
-  }
-  const parsed = Number.parseFloat(normalized);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
-}
-
-/**
  * Visual allocation state: a bar filling as the total gets distributed, with
  * the allocated/remaining figures underneath. Rendered inside
  * `AllocationFooter`, pinned above the Cancel/Save bar.
@@ -201,6 +180,7 @@ function AllocationStatusBar({
 export function AllocationCategoryList({
   rootCategories,
   amounts,
+  filled,
   childGaps,
   onPressCategory,
   onReorder,
@@ -212,6 +192,7 @@ export function AllocationCategoryList({
 }: {
   rootCategories: Category[];
   amounts: Record<string, string>;
+  filled: FilledAllocations;
   /** Root category ids whose subcategory breakdown exceeds the parent. */
   childGaps: Map<string, number>;
   onPressCategory: (categoryId: string) => void;
@@ -252,7 +233,11 @@ export function AllocationCategoryList({
             void triggerHaptic('selection');
           }}
           renderItem={({ item: category, index }) => {
-            const amount = parseAllocationAmount(amounts[category.id] ?? '');
+            const amount = parseAllocationAmount(
+              amounts[category.id] ?? '',
+              settings.currencyCode,
+              filled[category.id],
+            );
             const hasGap = childGaps.has(category.id);
             return (
               <View

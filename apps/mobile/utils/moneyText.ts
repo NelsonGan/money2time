@@ -61,6 +61,8 @@ export function minorUnitDigits(currency: string | null | undefined): 2 | 3 {
 }
 
 export interface ParseNumberOptions {
+  /** Not money but a price or a count, which can have three decimals in any currency. */
+  threeDecimals?: boolean;
   /**
    * The currency the number is known to be in, when the caller knows it. Only
    * changes the outcome for the three-decimal currencies, where "1.250" is one
@@ -86,7 +88,7 @@ export function parseNumber(raw: string, options: ParseNumberOptions = {}): numb
   const digits = cleaned.replace(/-/g, '');
   const lastDot = digits.lastIndexOf('.');
   const lastComma = digits.lastIndexOf(',');
-  const maxDecimals = minorUnitDigits(options.currency);
+  const maxDecimals = options.threeDecimals ? 3 : minorUnitDigits(options.currency);
 
   let decimalSep: string | null = null;
   if (lastDot >= 0 && lastComma >= 0) {

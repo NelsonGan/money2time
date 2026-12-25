@@ -15,9 +15,12 @@ import {
   canApplyFriendGroup,
   evenAcrossUnpaid,
   hasFriend,
+  isUnread,
   missingFriendGroupMembers,
   newRowKey,
   num,
+  savedRows,
+  typeShare,
   unpaidSum,
   type SplitDraftRow,
 } from "./split-ops";
@@ -76,7 +79,7 @@ export function SplitBillSheet({
   const [newlyPaid, setNewlyPaid] = useState<ReadonlySet<string>>(initialNewlyPaid);
   const [pickerFor, setPickerFor] = useState<string | null>(null);
   // The amount being typed shows as typed; the others in the browser's format.
-  const [focused, setFocused] = useState<string | null>(null);
+  const [typing, setTyping] = useState<{ key: string; text: string } | null>(null);
   const mark = decimalMark(f.locale);
 
   const rebalance = (next: SplitDraftRow[], amount: number, on = evenly) => (itemized ? next : on ? evenAcrossUnpaid(next, amount) : balanceSelf(next, amount));
@@ -85,20 +88,21 @@ export function SplitBillSheet({
   // The phone saves amounts up to its MAX_AMOUNT.
   const tooLarge = rows.some((row) => num(row.amount) > MAX_AMOUNT);
   // Itemized has no total to match: Done needs something to commit.
-  const matches = !tooLarge && (itemized ? sum > 0.004 : Math.abs(diff) < 0.005);
+  const unread = rows.some(isUnread);
+  const matches = !tooLarge && !unread && (itemized ? sum > 0.004 : Math.abs(diff) < 0.005);
   const money = (value: number) => currencyAmount(value, currency, f.locale);
   const shown = (row: SplitDraftRow) =>
-    focused === row.key ? row.amount.split(".").join(mark) : formatDecimal(num(row.amount), f.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    typing?.key === row.key ? typing.text : isUnread(row) ? (row.unread ?? "") : formatDecimal(num(row.amount), f.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   const changeAmount = (index: number, value: string) => {
     const target = rows[index];
     if (!target || target.paid) return;
-    // Kept with a decimal point: the browser's mark becomes one ("12,50" in
-    // German is twelve and a half), group marks go, and so does anything
-    // else but digits. Going over is allowed, the sum bar shows it.
-    const group = mark === "," ? "." : ",";
-    const cleaned = value.split(group).join("").split(mark).join(".").replace(/[^0-9.]/g, "");
-    const next = rows.map((row, i) => (i === index ? { ...row, amount: cleaned } : row));
+    // The field keeps what is typed, the row the amount it reads as: nothing
+    // while it is not one, and then Done waits. Going over is allowed, the
+    // sum bar shows it.
+    const text = value.replace(/[^\d.,\s]/g, "");
+    setTyping({ key: target.key, text });
+    const next = rows.map((row, i) => (i === index ? typeShare(row, text, currency, mark) : row));
     setEvenly(false);
     setRows(itemized ? next : target.isSelf ? balanceFriends(next, total) : balanceSelf(next, total, index));
   };
@@ -154,7 +158,7 @@ export function SplitBillSheet({
     // Itemized: the rows' sum is the amount, and later edits go to Me alone.
     const amount = itemized ? sum : total;
     if (!hasFriend(rows)) onDone([], false, amount, newlyPaid);
-    else onDone(rows, itemized ? false : evenly, amount, newlyPaid);
+    else onDone(savedRows(rows), itemized ? false : evenly, amount, newlyPaid);
   };
 
   const picking = pickerFor ? rows.find((row) => row.key === pickerFor) : null;
@@ -258,18 +262,19 @@ export function SplitBillSheet({
                     <span className="text-[12px] text-foreground-muted">{currency}</span>
                     <input
                       inputMode="decimal"
+                      aria-invalid={isUnread(row) || undefined}
                       value={shown(row)}
                       disabled={row.paid}
                       aria-label={row.isSelf ? t("me") : row.name || t("personPlaceholder")}
                       onChange={(event) => changeAmount(index, event.target.value)}
                       onFocus={(event) => {
-                        setFocused(row.key);
+                        setTyping({ key: row.key, text: isUnread(row) ? (row.unread ?? "") : row.amount.replace(".", mark) });
                         // Selected once it shows as typed.
                         const input = event.target;
                         requestAnimationFrame(() => input.select());
                       }}
-                      onBlur={() => setFocused(null)}
-                      className="tabular w-[92px] rounded-lg border border-border/70 bg-card px-2 py-1 text-right text-[15px] text-foreground outline-none focus:border-primary disabled:border-transparent disabled:bg-transparent disabled:text-foreground-muted"
+                      onBlur={() => setTyping(null)}
+                      className="tabular w-[92px] rounded-lg border border-border/70 bg-card px-2 py-1 text-right text-[15px] text-foreground outline-none focus:border-primary aria-invalid:border-error disabled:border-transparent disabled:bg-transparent disabled:text-foreground-muted"
                     />
                   </label>
                 </div>
