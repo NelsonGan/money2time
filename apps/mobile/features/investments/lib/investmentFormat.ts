@@ -12,18 +12,30 @@ import type { InterestSchedule } from './interest';
 
 const QUANTITY = new Intl.NumberFormat('en-US', { maximumFractionDigits: 8 });
 
+const numberFormats = new Map<string, Intl.NumberFormat>();
+
+/** Made once, on first use: building one costs over 100 times using it on Android. */
+function numberFormat(options: Intl.NumberFormatOptions): Intl.NumberFormat {
+  const key = JSON.stringify(options);
+  let format = numberFormats.get(key);
+  if (!format) {
+    format = new Intl.NumberFormat('en-US', options);
+    numberFormats.set(key, format);
+  }
+  return format;
+}
+
 /**
  * A unit's price. Money reads to the cent, but a coin worth a fraction of one
  * needs the digits that tell it from zero. Never shown as hours: it is what
  * the market asks, not what the user has.
  */
 export function formatUnitPrice(price: number, currency: string): string {
-  const digits =
-    price > 0 && price < 1 ? { maximumSignificantDigits: 4 } : { maximumFractionDigits: 2 };
-  const number = new Intl.NumberFormat('en-US', {
-    minimumFractionDigits: price > 0 && price < 1 ? undefined : 2,
-    ...digits,
-  }).format(price);
+  const number = numberFormat(
+    price > 0 && price < 1
+      ? { maximumSignificantDigits: 4 }
+      : { minimumFractionDigits: 2, maximumFractionDigits: 2 },
+  ).format(price);
   return `${currencySymbolForCode(currency)}${number}`;
 }
 
@@ -49,7 +61,7 @@ export function formatGainRatio(ratio: number): string {
 
 /** A yearly rate as banks print it: `3.55%`. */
 export function formatRate(rate: number): string {
-  return `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 }).format(rate)}%`;
+  return `${numberFormat({ maximumFractionDigits: 3 }).format(rate)}%`;
 }
 
 /** How often interest is paid. */

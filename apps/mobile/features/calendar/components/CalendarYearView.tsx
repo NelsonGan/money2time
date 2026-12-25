@@ -8,6 +8,7 @@ import {
 import { Text } from '~/components/ui';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import type { WeekStartsOn } from '~/types';
+import { utcDayLabel } from '~/utils/dateFormat';
 
 import type { CalendarDayAggregate } from '../lib/calendarBuild';
 import { weekdayColumnIndex } from '../lib/calendarBuild';
@@ -71,7 +72,7 @@ const MiniMonth = memo(function MiniMonthImpl({
 
   const monthName = useMemo(() => {
     const date = new Date(Date.UTC(year, monthIndex, 1));
-    return date.toLocaleDateString(locale, { month: 'short', timeZone: 'UTC' });
+    return utcDayLabel(date, locale, { month: 'short' });
   }, [year, monthIndex, locale]);
 
   const cells: (number | null)[] = useMemo(() => {

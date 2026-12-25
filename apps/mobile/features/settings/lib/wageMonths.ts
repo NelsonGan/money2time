@@ -1,5 +1,6 @@
 import { I18n } from '~/lib/i18n';
 import type { MonthlyWageSettings, WageConfig, WageType } from '~/types';
+import { utcDayLabel } from '~/utils/dateFormat';
 import {
   computeHourlyRates,
   formatCurrency,
@@ -22,7 +23,7 @@ export function formatMonthLabel(monthKey: string, locale: string): string {
   const month = Number(monthRaw);
   if (!Number.isInteger(year) || !Number.isInteger(month)) return normalizedMonth;
   if (month < 1 || month > 12) return normalizedMonth;
-  return new Date(year, month - 1, 1).toLocaleDateString(locale, {
+  return utcDayLabel(new Date(Date.UTC(year, month - 1, 1)), locale, {
     month: 'long',
     year: 'numeric',
   });
