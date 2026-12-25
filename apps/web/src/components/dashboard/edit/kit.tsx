@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 
 import type { DashboardEditAction } from "@/lib/analytics";
 import { dayKeyOf, parseLocalDate } from "@/lib/backup/dates";
+import { decimalMark, evaluateAmount } from "@/lib/typed-amount";
 import type { Account, Category, Model } from "@/lib/backup/model";
 import type { RecurringRuleRow } from "@/lib/backup/types";
 import type { EditError as EditErrorCode, EditOp, EditResult, Sentiment } from "@/lib/cloud/edits";
@@ -349,49 +350,7 @@ export function SentimentIcon({ value, size = 18 }: { value: Sentiment; size?: n
 
 // ------------------------------------------------------------------- amount --
 
-/**
- * An amount as typed, in this browser's decimal mark, with the app's
- * calculator: `12+3.5`, `30/3`, `4x2.5`. Null when it does not read as one.
- */
-export function evaluateAmount(text: string, locale: string): number | null {
-  const decimal = decimalMark(locale);
-  const group = decimal === "," ? "." : ",";
-  let clean = text.replace(/\s/g, "").replace(/×|x|X|\*/g, "*").replace(/÷|\//g, "/").replace(/−/g, "-");
-  if (!clean) return null;
-  // Group marks go; the decimal mark becomes a point. "1,500" in English is
-  // fifteen hundred, "1,5" in German is one and a half.
-  clean = clean.split(group).join("").split(decimal).join(".");
-  if (!/^[\d.+\-*/]+$/.test(clean) || /[+\-*/]{2,}/.test(clean) || /^[*/]|[+\-*/]$/.test(clean)) return null;
-  const tokens = clean.match(/\d*\.?\d+|[+\-*/]/g);
-  if (!tokens || tokens.join("") !== clean) return null;
-  // Multiplication and division first, as the app's calculator does.
-  const terms: number[] = [];
-  let sign = 1;
-  let current: number | null = null;
-  let op: string | null = null;
-  for (const token of tokens) {
-    if (/^[\d.]/.test(token)) {
-      const value = Number(token);
-      if (!Number.isFinite(value)) return null;
-      current = current === null ? value : op === "*" ? current * value : op === "/" ? (value === 0 ? NaN : current / value) : value;
-      op = null;
-    } else if (token === "*" || token === "/") {
-      op = token;
-    } else {
-      if (current !== null) terms.push(sign * current);
-      sign = token === "-" ? -1 : 1;
-      current = null;
-    }
-  }
-  if (current !== null) terms.push(sign * current);
-  const total = terms.reduce((sum, value) => sum + value, 0);
-  return Number.isFinite(total) ? Math.round(total * 100) / 100 : null;
-}
-
-/** This browser's decimal mark: "." in English, "," in German. */
-export function decimalMark(locale: string): string {
-  return new Intl.NumberFormat(locale).formatToParts(1.1).find((part) => part.type === "decimal")?.value ?? ".";
-}
+export { evaluateAmount };
 
 /** A plain number as typed in this browser's decimal mark (a rate, a percentage), unrounded; null when it is not one. */
 export function parseDecimal(text: string, locale: string): number | null {

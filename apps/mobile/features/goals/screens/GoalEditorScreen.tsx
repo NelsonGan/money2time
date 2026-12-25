@@ -40,6 +40,7 @@ import {
   toBalanceInputValue,
 } from '~/utils/formatters';
 import { storedDateNow } from '~/utils/transactionDate';
+import { parseTypedAmount } from '~/utils/typedAmount';
 
 interface GoalEditorScreenProps {
   accountId?: string;
@@ -142,6 +143,14 @@ export function GoalEditorScreen({ accountId, onClose, onOpenIconPicker }: GoalE
     !isEditing || (existing?.goalArchivedAt == null && existingAutoSave?.inlineEditable !== false);
   const [autoSaveEnabled, setAutoSaveEnabled] = useState(inlineRule != null);
   const [autoSaveAmount, setAutoSaveAmount] = useState(inlineRule ? String(inlineRule.amount) : '');
+  // The values the screen itself wrote into the fields, which can have more
+  // decimals than typed money: that text reads back as exactly the value.
+  const [written, setWritten] = useState<{
+    target?: number | null;
+    starting?: number;
+    balance?: number;
+    autoSave?: number;
+  }>({ target: existing?.goalTargetAmount, autoSave: inlineRule?.amount });
   const [autoSaveCadence, setAutoSaveCadence] = useState<GoalAutoSaveCadence>(
     inlineRule?.recurrencePattern === 'weekly' ? 'weekly' : 'monthly',
   );
@@ -220,9 +229,9 @@ export function GoalEditorScreen({ accountId, onClose, onOpenIconPicker }: GoalE
   }, [name, emojiManuallyPicked]);
 
   const currencySymbol = currencySymbolForCode(currency);
-  const parsedTarget = Number.parseFloat(target);
-  const parsedStarting = Number.parseFloat(startingAmount);
-  const parsedAutoSave = Number.parseFloat(autoSaveAmount);
+  const parsedTarget = parseTypedAmount(target, currency, written.target) ?? NaN;
+  const parsedStarting = parseTypedAmount(startingAmount, currency, written.starting) ?? NaN;
+  const parsedAutoSave = parseTypedAmount(autoSaveAmount, currency, written.autoSave) ?? NaN;
   const todayKey = dayKeyFromDateLocal(new Date());
   const targetDateValid = !hasTargetDate || targetDate > todayKey;
   // Inline auto-save keeps v1 simple: only accounts already denominated in the
@@ -241,9 +250,9 @@ export function GoalEditorScreen({ accountId, onClose, onOpenIconPicker }: GoalE
     !showAutoSave ||
     !autoSaveEnabled ||
     (Number.isFinite(parsedAutoSave) && parsedAutoSave > 0 && autoSaveSource != null);
-  // Strict (Number, not parseFloat) so a typo like "1.2.3" blocks Save instead
+  // Strict (null for what is not one amount) so a typo like "1.2.3" blocks Save instead
   // of silently writing an adjustment to 1.2 — this field moves real money.
-  const parsedBalance = Number(balanceInput);
+  const parsedBalance = parseTypedAmount(balanceInput, currency, written.balance) ?? NaN;
   const balanceValid =
     !isEditing || (balanceInput.trim().length > 0 && Number.isFinite(parsedBalance));
   // Save stays tappable; a gap is named under its field and scrolled to.
@@ -852,19 +861,19 @@ export function GoalEditorScreen({ accountId, onClose, onOpenIconPicker }: GoalE
             // Convert the visible inputs in place (the account editor's
             // balance pattern) so what the user sees next to the new symbol
             // is what gets saved, with no hidden save-time conversion.
-            const convertField = (raw: string, set: (v: string) => void) => {
-              const parsed = Number.parseFloat(raw);
-              if (Number.isFinite(parsed) && parsed > 0) {
-                set(String(convert(parsed, currency, code, rateTable).value));
-              }
+            const convertField = (parsed: number, set: (v: string) => void) => {
+              if (!Number.isFinite(parsed)) return undefined;
+              const value = parsed > 0 ? convert(parsed, currency, code, rateTable).value : parsed;
+              set(String(value));
+              return value;
             };
-            convertField(target, setTarget);
-            convertField(autoSaveAmount, setAutoSaveAmount);
-            if (isEditing) {
-              convertField(balanceInput, setBalanceInput);
-            } else {
-              convertField(startingAmount, setStartingAmount);
-            }
+            setWritten({
+              target: convertField(parsedTarget, setTarget),
+              autoSave: convertField(parsedAutoSave, setAutoSaveAmount),
+              ...(isEditing
+                ? { balance: convertField(parsedBalance, setBalanceInput) }
+                : { starting: convertField(parsedStarting, setStartingAmount) }),
+            });
             // The source must share the goal's currency, so a new currency
             // needs a new source; re-picking the same one keeps it.
             setAutoSaveSourceId(null);

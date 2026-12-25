@@ -58,6 +58,7 @@ import {
   normalizeMoneyAmount,
 } from '~/utils/formatters';
 import { perfInteraction } from '~/utils/perfTrace';
+import { deviceNumberFormat } from '~/utils/typedAmount';
 
 import { findFallbackCategory, pickDefaultAccountId } from '../lib/entryDefaults';
 import { activeTag, extractTags } from '../lib/tags';
@@ -523,10 +524,14 @@ export function QuickAddSheet({
     transform: [{ translateY: keyboard.height.value }],
   }));
 
-  const parsedLive = useMemo(() => parseTaggedQuickInput(text), [text]);
+  const [numberFormat] = useState(deviceNumberFormat);
+  const parsedLive = useMemo(() => parseTaggedQuickInput(text, numberFormat), [numberFormat, text]);
   const fragment = activeTag(text);
   const typingTag = fragment !== null;
-  const parsedSettled = useMemo(() => parseTaggedQuickInput(settledText), [settledText]);
+  const parsedSettled = useMemo(
+    () => parseTaggedQuickInput(settledText, numberFormat),
+    [numberFormat, settledText],
+  );
 
   // Clear manual category override once the user types over the description
   // anchored when they last picked a category.
@@ -705,13 +710,19 @@ export function QuickAddSheet({
   const canPickCurrency = !!onChangeEntryCurrency && currencyChoices.length > 1;
   const [showCurrencyPicker, setShowCurrencyPicker] = useState(false);
 
+  // The amount waits for the currency, which decides whether "1.250" has three
+  // decimals; the note does not depend on it.
+  const amount = useMemo(
+    () => parseTaggedQuickInput(text, { ...numberFormat, currency: entryCurrency }).amount,
+    [entryCurrency, numberFormat, text],
+  );
   const submitDisabled = useMemo(() => {
-    if (!parsedLive.amount || parsedLive.amount <= 0) return true;
+    if (!amount || amount <= 0) return true;
     return !effectiveAccountId;
-  }, [effectiveAccountId, parsedLive.amount]);
+  }, [effectiveAccountId, amount]);
 
   const handleSubmit = useCallback(() => {
-    if (submitDisabled || !parsedLive.amount) return;
+    if (submitDisabled || !amount) return;
     // Guard against racing close paths — if the sheet is already exiting
     // (expand/settings button just navigated away), don't fire another submit
     // and create a phantom transaction during the unmount.
@@ -722,7 +733,7 @@ export function QuickAddSheet({
     const fallbackNote = activeCategory?.name?.trim() ?? null;
     const submission: CreateTransactionInput = {
       type,
-      amount: parsedLive.amount,
+      amount,
       currency: entryCurrency,
       date,
       tags: parsedLive.tags,
@@ -745,7 +756,7 @@ export function QuickAddSheet({
     closeWithAnimation,
     date,
     onSubmit,
-    parsedLive.amount,
+    amount,
     parsedLive.note,
     parsedLive.tags,
     entryCurrency,
@@ -770,7 +781,7 @@ export function QuickAddSheet({
         setText(applyTagSuggestion(text, suggestion));
         return;
       }
-      const nextText = replaceNoteInQuickInput(text, suggestion);
+      const nextText = replaceNoteInQuickInput(text, suggestion, numberFormat);
       setText(nextText);
       setSettledText(nextText);
       setNoteSuggestions([]);
@@ -790,7 +801,7 @@ export function QuickAddSheet({
         }
       }
     },
-    [text, type],
+    [numberFormat, text, type],
   );
 
   const refocusInput = useCallback(() => {
@@ -813,11 +824,11 @@ export function QuickAddSheet({
 
   const handleCategorySelect = useCallback(
     (id: string) => {
-      manualNoteAnchorRef.current = parseTaggedQuickInput(text).note.trim();
+      manualNoteAnchorRef.current = parseTaggedQuickInput(text, numberFormat).note.trim();
       setManualCategoryByType((prev) => ({ ...prev, [type]: id }));
       closePicker();
     },
-    [closePicker, text, type],
+    [closePicker, numberFormat, text, type],
   );
 
   const handleDateSelect = useCallback(
@@ -846,7 +857,7 @@ export function QuickAddSheet({
     Keyboard.dismiss();
     const values: ExpandToDetailedValues = {
       type,
-      amount: parsedLive.amount && parsedLive.amount > 0 ? parsedLive.amount.toString() : '',
+      amount: amount && amount > 0 ? amount.toString() : '',
       date,
       accountId: effectiveAccountId,
       fromAccountId: null,
@@ -863,7 +874,7 @@ export function QuickAddSheet({
     manualCategoryId,
     date,
     onExpandToDetailed,
-    parsedLive.amount,
+    amount,
     parsedLive.note,
     parsedLive.tags,
     type,
@@ -895,8 +906,8 @@ export function QuickAddSheet({
 
   if (!renderSheet) return null;
 
-  const showAmountChip = parsedLive.amount !== null && parsedLive.amount > 0;
-  const displayAmount = parsedLive.amount ?? 0;
+  const showAmountChip = amount !== null && amount > 0;
+  const displayAmount = amount ?? 0;
   // For a foreign entry currency the worktime estimate would be meaningless
   // (the hourly rate is in the reporting currency), so we mirror the full
   // editor: hide the time sentence and show the reporting-currency equivalent.

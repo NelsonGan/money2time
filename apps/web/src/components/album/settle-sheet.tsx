@@ -6,7 +6,8 @@ import { useState, type FormEvent } from "react";
 import { cents } from "@/lib/backup/album-group";
 import { paidFrom } from "@/lib/album/debts";
 import type { Group } from "@/lib/album/group";
-import { readValue, trimNumber } from "@/lib/album/split";
+import { readAmount, trimNumber } from "@/lib/album/split";
+import { decimalMark } from "@/lib/typed-amount";
 import { settleRows, type GroupRowWrite } from "@/lib/album/writes";
 
 import type { AlbumActions } from "./album-screen";
@@ -43,8 +44,9 @@ export function SettleSheet({
   const selfId = group.selfId;
   const realName = (id: string) => group.members.find((member) => member.id === id)?.name ?? t("someone");
   const nameOf = (id: string) => (id === selfId ? t("people.you") : realName(id));
-  const amount = Math.min(cents(readValue(amountText)), cents(target.amount));
-  const valid = amount > 0 && cents(readValue(amountText)) <= cents(target.amount);
+  const typed = cents(readAmount(amountText, target.currency, decimalMark(locale)));
+  const amount = Math.min(typed, cents(target.amount));
+  const valid = amount > 0 && typed <= cents(target.amount);
 
   const title = target.from === selfId ? t("settle.payTitle", { name: nameOf(target.to) }) : target.to === selfId ? t("settle.receivedTitle", { name: nameOf(target.from) }) : t("settle.othersTitle");
 

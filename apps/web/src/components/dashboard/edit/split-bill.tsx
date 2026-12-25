@@ -5,7 +5,8 @@ import { useState } from "react";
 
 import { useDashboard, useFormat } from "../state";
 import { AccountLogo, ClayImg } from "../ui";
-import { AccountPickerSheet, MAX_AMOUNT, Sheet, Toggle, currencyAmount, decimalMark, formatDecimal } from "./kit";
+import { AccountPickerSheet, MAX_AMOUNT, Sheet, Toggle, currencyAmount, formatDecimal } from "./kit";
+import { decimalMark } from "@/lib/typed-amount";
 import {
   MAX_SPLIT_ROWS,
   applyFriendGroupRows,

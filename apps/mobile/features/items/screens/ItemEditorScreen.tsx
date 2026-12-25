@@ -22,6 +22,7 @@ import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import { currencySymbolForCode } from '~/utils/currency';
 import { dayKeyFromDateLocal, formatRelativeDate } from '~/utils/formatters';
+import { parseTypedAmount } from '~/utils/typedAmount';
 
 interface ItemEditorScreenProps {
   itemId?: string;
@@ -58,12 +59,12 @@ export function ItemEditorScreen({ itemId, onClose, onOpenIconPicker }: ItemEdit
   const [showEndPicker, setShowEndPicker] = useState(false);
 
   const currencySymbol = currencySymbolForCode(currency);
-  const parsedPrice = Number.parseFloat(price);
+  const parsedPrice = parseTypedAmount(price, currency, existing?.purchasePrice);
   // Save stays tappable; a gap is named under its field and scrolled to.
   const form = useFormValidation();
   const nameError = name.trim().length === 0 && I18n.t('form_errors.name_required');
   const priceError =
-    !(Number.isFinite(parsedPrice) && parsedPrice >= 0) && I18n.t('form_errors.amount_required');
+    (parsedPrice === null || parsedPrice < 0) && I18n.t('form_errors.amount_required');
 
   // Currency choices = the main currency + the user's sub-currencies (plus the
   // item's own currency, so an existing value is always selectable).
@@ -73,8 +74,8 @@ export function ItemEditorScreen({ itemId, onClose, onOpenIconPicker }: ItemEdit
   );
 
   const handleSave = useCallback(() => {
-    if (!form.validate({ name: nameError, price: priceError })) return;
-    const parsedSale = Number.parseFloat(salePrice);
+    if (!form.validate({ name: nameError, price: priceError }) || parsedPrice === null) return;
+    const parsedSale = parseTypedAmount(salePrice, currency, existing?.salePrice);
     const input = {
       name: name.trim(),
       iconId,
@@ -82,7 +83,7 @@ export function ItemEditorScreen({ itemId, onClose, onOpenIconPicker }: ItemEdit
       currency,
       purchaseDate,
       endDate: isInactive ? endDate : null,
-      salePrice: isInactive && hasSalePrice && Number.isFinite(parsedSale) ? parsedSale : null,
+      salePrice: isInactive && hasSalePrice ? parsedSale : null,
       note: note.trim() || null,
     };
     void triggerHaptic('success');

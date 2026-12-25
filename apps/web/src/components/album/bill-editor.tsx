@@ -6,7 +6,8 @@ import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "rea
 import { cents } from "@/lib/backup/album-group";
 import { albumCategoryForText, albumCategoryIconOf, type AlbumCategoryKey } from "@/lib/album/categories";
 import { billHasPayments, billPeople, MAX_NOTE, type Bill, type Group } from "@/lib/album/group";
-import { balanceSelf, methodOf, readValue, splitCents, splitShares, trimNumber, valuesFor, type SplitInput, type SplitMethod, type SplitProblem } from "@/lib/album/split";
+import { balanceSelf, methodOf, readAmount, splitCents, splitShares, trimNumber, valuesFor, type SplitInput, type SplitMethod, type SplitProblem } from "@/lib/album/split";
+import { decimalMark } from "@/lib/typed-amount";
 import { loadKeywords } from "@/lib/album/keywords";
 import { billBase, billRow, deletedBillRow, newId, undonePaymentRows } from "@/lib/album/writes";
 import { marketFor } from "@/lib/money";
@@ -90,10 +91,11 @@ export function BillEditor({ group, bill, actions, onClose, onSaved }: { group: 
   const [confirm, setConfirm] = useState<"delete" | "paid_edit" | null>(null);
   const [touched, setTouched] = useState(false);
 
-  const total = readValue(amountText);
+  const mark = decimalMark(locale);
+  const total = readAmount(amountText, currency, mark);
   const totalCents = total > 0 && total <= MAX_AMOUNT ? cents(total) : 0;
   const peopleOnBill = ordered.filter((member) => onBill.includes(member.id)).map((member) => member.id);
-  const input: SplitInput = { method, totalCents, people: peopleOnBill, values, selfId };
+  const input: SplitInput = { method, currency, decimalMark: mark, totalCents, people: peopleOnBill, values, selfId };
   const split = splitShares(input);
   // An even bill keeps its own odd cents while its total and people stay the
   // same: splitting it again would move them to the user, and change the bill.
