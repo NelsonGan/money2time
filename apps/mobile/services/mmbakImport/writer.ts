@@ -4,7 +4,10 @@ import { accountGroupsRepository } from '~/lib/repositories/accountGroupsReposit
 import { accountsRepository } from '~/lib/repositories/accountsRepository';
 import { categoriesRepository } from '~/lib/repositories/categoriesRepository';
 import { recurringRulesRepository } from '~/lib/repositories/recurringRulesRepository';
-import { transactionsRepository } from '~/lib/repositories/transactionsRepository';
+import {
+  type CreateTransactionInput,
+  transactionsRepository,
+} from '~/lib/repositories/transactionsRepository';
 import type { AccountType, CategoryType } from '~/types';
 import { suggestCategoryIcon } from '~/utils/categoryIconMatcher';
 
@@ -544,6 +547,8 @@ export function writeImportedData(data: MMBackupData, currencySymbol: string): M
     return null;
   };
 
+  const newTransactions: CreateTransactionInput[] = [];
+
   nonTransferRows.forEach((row) => {
     const typed = inferTxType(row);
     if (!typed) {
@@ -588,7 +593,7 @@ export function writeImportedData(data: MMBackupData, currencySymbol: string): M
         null;
     }
 
-    transactionsRepository.create({
+    newTransactions.push({
       type: typed.type,
       amount: typed.amount,
       currency: currencySymbol,
@@ -628,7 +633,7 @@ export function writeImportedData(data: MMBackupData, currencySymbol: string): M
       return;
     }
 
-    transactionsRepository.create({
+    newTransactions.push({
       type: 'transfer',
       amount,
       currency: currencySymbol,
@@ -639,6 +644,8 @@ export function writeImportedData(data: MMBackupData, currencySymbol: string): M
     });
     summary.transfers += 1;
   });
+
+  transactionsRepository.createMany(newTransactions);
 
   recurringRows.forEach((row) => {
     if ((asNumber(row.isDeleted) ?? 0) !== 0) return;

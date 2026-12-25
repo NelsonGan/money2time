@@ -1,4 +1,4 @@
-import { and, eq, gte, inArray, isNull, lte, or, sql } from 'drizzle-orm';
+import { and, eq, getTableColumns, gte, inArray, isNull, lte, or, sql } from 'drizzle-orm';
 
 import type { AlbumCategoryKey } from '~/features/albums/lib/groupPlan';
 import { withEntryStamp } from '~/features/sharedLedgers/lib/entryStamp';
@@ -208,6 +208,8 @@ export function withNormalizedLocation<T extends Partial<CreateTransactionInput>
 const ID_LOOKUP_CHUNK = 900;
 /** Ids per soft-delete statement (each bound twice, well under SQLite's limit). */
 const SOFT_DELETE_CHUNK = 5000;
+/** Rows per statement of a bulk insert: bounds the JSON held at once. */
+const BULK_INSERT_CHUNK = 500;
 
 const DEFAULT_TRANSACTION_QUERY: TransactionFilters = {
   search: '',
@@ -246,6 +248,89 @@ function normalizeTransactionInput<T extends Partial<CreateTransactionInput>>(in
     ...dated,
     amount: normalizeMoneyAmount(dated.amount),
   };
+}
+
+/** The row a new entry is stored as in the open ledger, every column named. */
+function newTransactionRow(
+  id: string,
+  input: CreateTransactionInput,
+  now: string,
+  createdAt: string,
+) {
+  const ledgerId = getActiveLedgerId();
+  const normalizedInput = withEntryStamp(normalizeTransactionInput(input), ledgerId);
+  return {
+    id,
+    ledgerId,
+    type: normalizedInput.type,
+    amount: normalizedInput.amount,
+    currency: normalizedInput.currency,
+    reportingCurrency: normalizedInput.reportingCurrency ?? null,
+    reportingAmount: normalizedInput.reportingAmount ?? null,
+    fxRate: normalizedInput.fxRate ?? null,
+    toAmount: normalizedInput.toAmount ?? null,
+    accountAmount: normalizedInput.accountAmount ?? null,
+    date: normalizedInput.date,
+    accountId: normalizedInput.accountId ?? null,
+    fromAccountId: normalizedInput.fromAccountId ?? null,
+    toAccountId: normalizedInput.toAccountId ?? null,
+    categoryId: normalizedInput.categoryId ?? null,
+    note: normalizedInput.note ?? null,
+    details: normalizedInput.details ?? null,
+    tags: normalizedInput.tags ?? null,
+    receiptUri: normalizedInput.receiptUri ?? null,
+    extraReceiptUris: normalizedInput.extraReceiptUris ?? [],
+    sentiment: normalizedInput.sentiment ?? 'neutral',
+    reimbursable: normalizedInput.reimbursable ?? false,
+    reimbursedAt: normalizedInput.reimbursedAt ?? null,
+    reimbursementAccountId: normalizedInput.reimbursementAccountId ?? null,
+    reimbursementTransactionId: normalizedInput.reimbursementTransactionId ?? null,
+    reimbursementOfId: normalizedInput.reimbursementOfId ?? null,
+    countsAsExpense: normalizedInput.countsAsExpense ?? false,
+    countsAsIncome: normalizedInput.countsAsIncome ?? false,
+    feeOfId: normalizedInput.feeOfId ?? null,
+    dayOrder: null,
+    instalmentRuleId: normalizedInput.instalmentRuleId ?? null,
+    instalmentNumber: normalizedInput.instalmentNumber ?? null,
+    createdBy: normalizedInput.createdBy,
+    memberId: normalizedInput.memberId,
+    albumGroupId: normalizedInput.albumGroupId ?? null,
+    albumCategory: normalizedInput.albumCategory ?? null,
+    albumCategoryName: normalizedInput.albumCategoryName ?? null,
+    albumCategoryIcon: normalizedInput.albumCategoryIcon ?? null,
+    latitude: normalizedInput.latitude ?? null,
+    longitude: normalizedInput.longitude ?? null,
+    placeName: normalizedInput.placeName ?? null,
+    placeAddress: normalizedInput.placeAddress ?? null,
+    placeId: normalizedInput.placeId ?? null,
+    placeCategory: normalizedInput.placeCategory ?? null,
+    recurrencePattern: 'none',
+    recurrenceInterval: 1,
+    recurrenceEndDate: null,
+    recurrenceParentId: null,
+    createdAt,
+    updatedAt: now,
+    deletedAt: null,
+  } satisfies Required<typeof transactionsTable.$inferInsert>;
+}
+
+/**
+ * JSON has no Infinity (an amount past 1e306 rounds to it) and would write
+ * null. A REAL column reads this text as the same number.
+ */
+function jsonNumber(value: unknown): unknown {
+  if (value === Infinity) return '9e999';
+  return value === -Infinity ? '-9e999' : value;
+}
+
+/** `rows` as JSON that SQLite reads back as what binding each value stores. */
+function bulkInsertJson(rows: unknown[][]): string {
+  const json = JSON.stringify(rows);
+  if (!json.includes('\\ud')) return json;
+  // Half an emoji has no UTF-8 form: binding stores the replacement character,
+  // its JSON escape would store broken text. An escaped backslash is matched
+  // first, so a note that spells out such an escape is left alone.
+  return json.replace(/\\\\|\\ud[0-9a-f]{3}/g, (match) => (match === '\\\\' ? match : '\ufffd'));
 }
 
 /** Whether an edit can take a transfer away from the accounts it was between. */
@@ -791,65 +876,40 @@ class TransactionsRepository {
     now: string = nowIso(),
     createdAt: string = now,
   ) {
-    const db = getDb();
-    const ledgerId = getActiveLedgerId();
-    const normalizedInput = withEntryStamp(normalizeTransactionInput(input), ledgerId);
-
-    db.insert(transactionsTable)
-      .values({
-        id,
-        ledgerId,
-        type: normalizedInput.type,
-        amount: normalizedInput.amount,
-        currency: normalizedInput.currency,
-        reportingCurrency: normalizedInput.reportingCurrency ?? null,
-        reportingAmount: normalizedInput.reportingAmount ?? null,
-        fxRate: normalizedInput.fxRate ?? null,
-        toAmount: normalizedInput.toAmount ?? null,
-        accountAmount: normalizedInput.accountAmount ?? null,
-        date: normalizedInput.date,
-        accountId: normalizedInput.accountId ?? null,
-        fromAccountId: normalizedInput.fromAccountId ?? null,
-        toAccountId: normalizedInput.toAccountId ?? null,
-        categoryId: normalizedInput.categoryId ?? null,
-        note: normalizedInput.note ?? null,
-        details: normalizedInput.details ?? null,
-        tags: normalizedInput.tags ?? null,
-        receiptUri: normalizedInput.receiptUri ?? null,
-        extraReceiptUris: normalizedInput.extraReceiptUris ?? [],
-        sentiment: normalizedInput.sentiment ?? 'neutral',
-        reimbursable: normalizedInput.reimbursable ?? false,
-        reimbursedAt: normalizedInput.reimbursedAt ?? null,
-        reimbursementAccountId: normalizedInput.reimbursementAccountId ?? null,
-        reimbursementTransactionId: normalizedInput.reimbursementTransactionId ?? null,
-        reimbursementOfId: normalizedInput.reimbursementOfId ?? null,
-        countsAsExpense: normalizedInput.countsAsExpense ?? false,
-        countsAsIncome: normalizedInput.countsAsIncome ?? false,
-        feeOfId: normalizedInput.feeOfId ?? null,
-        dayOrder: null,
-        instalmentRuleId: normalizedInput.instalmentRuleId ?? null,
-        instalmentNumber: normalizedInput.instalmentNumber ?? null,
-        createdBy: normalizedInput.createdBy,
-        memberId: normalizedInput.memberId,
-        albumGroupId: normalizedInput.albumGroupId ?? null,
-        albumCategory: normalizedInput.albumCategory ?? null,
-        albumCategoryName: normalizedInput.albumCategoryName ?? null,
-        albumCategoryIcon: normalizedInput.albumCategoryIcon ?? null,
-        latitude: normalizedInput.latitude ?? null,
-        longitude: normalizedInput.longitude ?? null,
-        placeName: normalizedInput.placeName ?? null,
-        placeAddress: normalizedInput.placeAddress ?? null,
-        placeId: normalizedInput.placeId ?? null,
-        placeCategory: normalizedInput.placeCategory ?? null,
-        recurrencePattern: 'none',
-        recurrenceInterval: 1,
-        recurrenceEndDate: null,
-        recurrenceParentId: null,
-        createdAt,
-        updatedAt: now,
-        deletedAt: null,
-      })
+    getDb()
+      .insert(transactionsTable)
+      .values(newTransactionRow(id, input, now, createdAt))
       .run();
+  }
+
+  /**
+   * Adds many entries at once (an import), in order: the same rows
+   * `createWithId` writes, sent to SQLite as JSON in chunks, which is far
+   * faster than an insert each. A chunk is one statement, so callers wrap this
+   * in a transaction to get all or nothing.
+   *
+   * Entries of the same moment sort by `createdAt`, so each row gets its own
+   * millisecond, counted back from now to never land in the future.
+   */
+  createMany(inputs: CreateTransactionInput[]) {
+    if (inputs.length === 0) return;
+    const end = Date.now();
+    const now = new Date(end).toISOString();
+    const columns = Object.entries(getTableColumns(transactionsTable));
+    const names = sql.raw(columns.map(([, column]) => `"${column.name}"`).join(', '));
+    const values = sql.raw(columns.map((_, i) => `json_extract(value, '$[${i}]')`).join(', '));
+    for (let start = 0; start < inputs.length; start += BULK_INSERT_CHUNK) {
+      const rows = inputs.slice(start, start + BULK_INSERT_CHUNK).map((input, index) => {
+        const createdAt = new Date(end - (inputs.length - 1 - start - index)).toISOString();
+        const row: Record<string, unknown> = newTransactionRow(newId(), input, now, createdAt);
+        return columns.map(([key, column]) =>
+          row[key] === null ? null : jsonNumber(column.mapToDriverValue(row[key])),
+        );
+      });
+      getDb().run(
+        sql`INSERT INTO transactions (${names}) SELECT ${values} FROM json_each(${bulkInsertJson(rows)})`,
+      );
+    }
   }
 
   update(id: string, updates: Partial<CreateTransactionInput>) {
