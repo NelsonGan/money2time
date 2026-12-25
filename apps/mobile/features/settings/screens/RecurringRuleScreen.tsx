@@ -83,6 +83,11 @@ interface RecurringRuleScreenProps {
   onOpenLogoPicker: (session: SubscriptionLogoPickerSession) => void;
   onSave: (fallbackName: string) => void;
   onDelete?: () => void;
+  /**
+   * The money comes from no account. What it goes into keeps it then, under its
+   * own name and with no last day.
+   */
+  untracked?: boolean;
 }
 
 /** A recurring rule: the transaction it writes on top, then when it repeats. */
@@ -96,6 +101,7 @@ export function RecurringRuleScreen({
   onOpenLogoPicker,
   onSave,
   onDelete,
+  untracked = false,
 }: RecurringRuleScreenProps) {
   const themeColors = useThemeColors();
   const { accounts, settings, getCategoryById } = useApp();
@@ -166,49 +172,53 @@ export function RecurringRuleScreen({
           contentContainerStyle={SCROLL_CONTENT}
         >
           <View className="overflow-hidden rounded-3xl border border-border/30 bg-card">
-            <View className="flex-row items-center gap-4 px-4 py-4">
-              <Pressable
-                onPress={() => {
-                  void triggerHaptic('selection');
-                  onOpenLogoPicker({
-                    selectedLogoId: logoId,
-                    onSelect: (next) => onDetailsChange({ logoId: next }),
-                  });
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={I18n.t('recurring.logo.label')}
-                className="active:opacity-70"
-              >
-                <ChargeTile
-                  size={TILE_SIZE}
-                  art={{
-                    type: isTransfer
-                      ? 'transfer'
-                      : transaction.type === 'income'
-                        ? 'income'
-                        : 'expense',
-                    logoId,
-                    categoryIcon: category?.icon ?? null,
-                    categoryParentIcon: categoryParent?.icon ?? null,
-                  }}
-                />
-                <View className="absolute -bottom-1.5 -right-1.5 h-6 w-6 items-center justify-center rounded-full border-2 border-card bg-primary">
-                  <Pencil size={10} color="#FFFFFF" />
+            {untracked ? null : (
+              <>
+                <View className="flex-row items-center gap-4 px-4 py-4">
+                  <Pressable
+                    onPress={() => {
+                      void triggerHaptic('selection');
+                      onOpenLogoPicker({
+                        selectedLogoId: logoId,
+                        onSelect: (next) => onDetailsChange({ logoId: next }),
+                      });
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel={I18n.t('recurring.logo.label')}
+                    className="active:opacity-70"
+                  >
+                    <ChargeTile
+                      size={TILE_SIZE}
+                      art={{
+                        type: isTransfer
+                          ? 'transfer'
+                          : transaction.type === 'income'
+                            ? 'income'
+                            : 'expense',
+                        logoId,
+                        categoryIcon: category?.icon ?? null,
+                        categoryParentIcon: categoryParent?.icon ?? null,
+                      }}
+                    />
+                    <View className="absolute -bottom-1.5 -right-1.5 h-6 w-6 items-center justify-center rounded-full border-2 border-card bg-primary">
+                      <Pencil size={10} color="#FFFFFF" />
+                    </View>
+                  </Pressable>
+                  <TextInput
+                    value={details.name ?? suggestedName}
+                    onChangeText={(name) => onDetailsChange({ name })}
+                    placeholder={suggestedName}
+                    placeholderTextColor={`${themeColors.mutedForeground}99`}
+                    accessibilityLabel={I18n.t('transactions.editor.rule_name')}
+                    returnKeyType="done"
+                    autoCorrect={false}
+                    selectionColor={themeColors.primary}
+                    style={[SINGLE_LINE_TEXT_INPUT_STYLE, styles.name, { color: themeColors.text }]}
+                  />
                 </View>
-              </Pressable>
-              <TextInput
-                value={details.name ?? suggestedName}
-                onChangeText={(name) => onDetailsChange({ name })}
-                placeholder={suggestedName}
-                placeholderTextColor={`${themeColors.mutedForeground}99`}
-                accessibilityLabel={I18n.t('transactions.editor.rule_name')}
-                returnKeyType="done"
-                autoCorrect={false}
-                selectionColor={themeColors.primary}
-                style={[SINGLE_LINE_TEXT_INPUT_STYLE, styles.name, { color: themeColors.text }]}
-              />
-            </View>
-            <View className="mx-4 h-[1px] bg-border/40" />
+                <View className="mx-4 h-[1px] bg-border/40" />
+              </>
+            )}
             <Pressable
               onPress={() => {
                 void triggerHaptic('selection');
@@ -235,6 +245,11 @@ export function RecurringRuleScreen({
                 </Text>
                 <View className="flex-row flex-wrap items-center gap-x-3 gap-y-1">
                   {from ? <AccountName account={from} /> : null}
+                  {untracked ? (
+                    <Text variant="caption" tone="muted" numberOfLines={1}>
+                      {I18n.t('investments.not_tracked')}
+                    </Text>
+                  ) : null}
                   {to ? (
                     <>
                       <ArrowRight size={13} color={themeColors.textMuted} />
@@ -299,17 +314,19 @@ export function RecurringRuleScreen({
                 value={formatDay(details.nextRunDate)}
                 onPress={() => setDatePicker('next')}
               />
-              <SettingsSwitchRow
-                icon={CalendarOff}
-                label={I18n.t('transactions.editor.end_date')}
-                detail={details.endDate ? formatDay(details.endDate) : undefined}
-                value={details.endDate !== null}
-                onPress={details.endDate ? () => setDatePicker('end') : undefined}
-                onValueChange={(on) => {
-                  if (on) setDatePicker('end');
-                  else onDetailsChange({ endDate: null });
-                }}
-              />
+              {untracked ? null : (
+                <SettingsSwitchRow
+                  icon={CalendarOff}
+                  label={I18n.t('transactions.editor.end_date')}
+                  detail={details.endDate ? formatDay(details.endDate) : undefined}
+                  value={details.endDate !== null}
+                  onPress={details.endDate ? () => setDatePicker('end') : undefined}
+                  onValueChange={(on) => {
+                    if (on) setDatePicker('end');
+                    else onDetailsChange({ endDate: null });
+                  }}
+                />
+              )}
             </SettingsRowGroup>
             <FormFieldError className="mt-1.5" message={showsErrors ? endError : undefined} />
           </View>

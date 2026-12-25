@@ -1,13 +1,25 @@
 import { GENERATED_ID } from '~/features/cloudSync/lib/rowCodec';
 import { contributionFrom } from '~/features/investments/lib/contributions';
+import { priceInCurrency } from '~/features/investments/lib/priceCurrency';
+import { soloHoldingOf } from '~/features/investments/lib/soloInvestments';
+import type { CreateTransactionInput } from '~/lib/repositories/transactionsRepository';
 import type {
+  Account,
+  InvestmentContribution,
   InvestmentEntry,
   InvestmentHolding,
+  RateTable,
   RecurringTransactionRule,
   TransactionWithRelations,
 } from '~/types';
+import { isAccountArchived } from '~/utils/accountArchive';
+import { resolveRate } from '~/utils/currency';
+import { dayKeyFromIsoLocal, normalizeMoneyAmount } from '~/utils/formatters';
+import { newId } from '~/utils/id';
+import { runDayOf, storedRecurrenceOf } from '~/utils/recurringRules';
 
 import type { RecurringRun } from './recurringMonth';
+import type { RecurringDetails } from './recurringRuleDraft';
 
 /**
  * Money an investment is given by itself is kept on the investment, but it is
@@ -104,4 +116,44 @@ export function contributionRuns(
       } as TransactionWithRelations);
     return [{ ruleId: contributionRuleId(holding.id), dayKey: entry.date, transaction, spend: 0 }];
   });
+}
+
+/**
+ * The investments that can be given money from no account: on their own,
+ * tracked by their worth, and not given any by themselves yet. By account id.
+ */
+export function untrackedTargets(
+  accounts: readonly Account[],
+  holdings: readonly InvestmentHolding[],
+  rateTable: RateTable,
+): ReadonlyMap<string, InvestmentHolding> {
+  const targets = new Map<string, InvestmentHolding>();
+  for (const account of accounts) {
+    const holding = soloHoldingOf(account.id, holdings);
+    if (!holding || holding.unit !== 'value' || holding.contribution) continue;
+    if (isAccountArchived(account)) continue;
+    if (resolveRate(account.currency, holding.currency, rateTable) === null) continue;
+    targets.set(account.id, holding);
+  }
+  return targets;
+}
+
+/** What a new rule from no account gives `holding` by itself; null without a rate for it. */
+export function untrackedContribution(
+  { amount, currency }: Pick<CreateTransactionInput, 'amount' | 'currency'>,
+  { frequency, interval, nextRunDate }: RecurringDetails,
+  holding: InvestmentHolding,
+  rateTable: RateTable,
+): InvestmentContribution | null {
+  const converted = priceInCurrency(amount, currency, holding.currency, rateTable);
+  if (converted === null) return null;
+  const startDate = dayKeyFromIsoLocal(nextRunDate);
+  return {
+    id: newId(),
+    amount: normalizeMoneyAmount(converted),
+    moneyAccountId: null,
+    ...storedRecurrenceOf(frequency, interval),
+    anchorDay: runDayOf(startDate)?.day ?? null,
+    startDate,
+  };
 }

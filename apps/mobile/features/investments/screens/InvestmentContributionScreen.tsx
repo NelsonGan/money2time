@@ -21,7 +21,6 @@ import { contributionDaysAdded } from '~/lib/repositories/investmentContribution
 import { triggerHaptic } from '~/services/haptics';
 import type { InvestmentContribution } from '~/types';
 import { dayKeyFromDateLocal, normalizeMoneyAmount } from '~/utils/formatters';
-import { newId } from '~/utils/id';
 import { recurrenceFrequencyOf, runDayOf, storedRecurrenceOf } from '~/utils/recurringRules';
 
 interface InvestmentContributionScreenProps {
@@ -29,7 +28,7 @@ interface InvestmentContributionScreenProps {
   onClose: () => void;
 }
 
-/** Starts, changes or stops the money an investment is given by itself. The Recurring page opens it. */
+/** Changes or stops the money an investment is given by itself. The Recurring page opens it. */
 export function InvestmentContributionScreen({
   holdingId,
   onClose,
@@ -37,10 +36,9 @@ export function InvestmentContributionScreen({
   const { isLoading } = useApp();
   const found = useHolding(holdingId);
   const contribution = found?.item.holding.contribution ?? null;
-  const [starts] = useState(contribution === null);
   // Stopped, here or on another phone, there is nothing left to change.
-  useDismissWhenMissing((!found || (contribution === null && !starts)) && !isLoading, onClose);
-  if (!found || (!contribution && !starts)) return null;
+  useDismissWhenMissing(contribution === null && !isLoading, onClose);
+  if (!found || !contribution) return null;
   return <ContributionForm {...found} contribution={contribution} onClose={onClose} />;
 }
 
@@ -52,33 +50,26 @@ function ContributionForm({
 }: {
   view: InvestmentAccountView;
   item: HoldingView;
-  /** Null to start one. */
-  contribution: InvestmentContribution | null;
+  contribution: InvestmentContribution;
   onClose: () => void;
 }) {
   const { rateTable, saveInvestmentContribution } = useApp();
   const form = useFormValidation();
-  const [amount, setAmount] = useState(contribution ? decimalInputValue(contribution.amount) : '');
+  const [amount, setAmount] = useState(decimalInputValue(contribution.amount));
   const [currency, setCurrency] = useState(holding.currency);
   const [every, setEvery] = useState(() =>
-    contribution
-      ? recurrenceFrequencyOf(contribution.pattern, contribution.interval)
-      : { frequency: 'monthly' as const, interval: 1 },
+    recurrenceFrequencyOf(contribution.pattern, contribution.interval),
   );
   // From the first day still to be added on: what was added already stays as it was.
   const [upcoming] = useState(() =>
-    contribution
-      ? contributionFrom(
-          contribution,
-          contributionDaysAdded(contribution.id),
-          dayKeyFromDateLocal(new Date()),
-        )
-      : null,
+    contributionFrom(
+      contribution,
+      contributionDaysAdded(contribution.id),
+      dayKeyFromDateLocal(new Date()),
+    ),
   );
-  const [nextDate, setNextDate] = useState(
-    () => upcoming?.startDate ?? dayKeyFromDateLocal(new Date()),
-  );
-  const [moneyAccountId, setMoneyAccountId] = useState(contribution?.moneyAccountId ?? null);
+  const [nextDate, setNextDate] = useState(upcoming.startDate);
+  const [moneyAccountId, setMoneyAccountId] = useState(contribution.moneyAccountId);
 
   const typed = parseDecimal(amount);
   const converted =
@@ -94,13 +85,12 @@ function ContributionForm({
   const handleSave = () => {
     if (!form.validate(errors) || inHolding === null) return;
     saveInvestmentContribution(holding.id, {
-      id: contribution?.id ?? newId(),
+      id: contribution.id,
       amount: inHolding,
       moneyAccountId,
       ...storedRecurrenceOf(every.frequency, every.interval),
       // Left where it was, the 31st stays the 31st after a February. Weeks have no such day.
       anchorDay:
-        upcoming &&
         nextDate === upcoming.startDate &&
         (upcoming.pattern === 'monthly' || upcoming.pattern === 'yearly')
           ? upcoming.anchorDay
@@ -129,14 +119,12 @@ function ContributionForm({
 
   return (
     <EntryFormLayout
-      title={String(
-        I18n.t(contribution ? 'investments.next_contribution' : 'investments.add_money'),
-      )}
+      title={String(I18n.t('investments.next_contribution'))}
       holdingName={holding.name}
       form={form}
       onClose={onClose}
       onSave={handleSave}
-      onDelete={contribution ? handleStop : undefined}
+      onDelete={handleStop}
     >
       <PriceInput
         ref={form.field('amount')}

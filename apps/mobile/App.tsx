@@ -173,7 +173,11 @@ import {
   setPendingCategoryIconPicker,
 } from '~/features/settings/lib/categoryIconPickerBridge';
 import { LIFETIME_SALE_OTHER_PLANS_SOURCE } from '~/features/settings/lib/lifetimeSale';
-import { holdingOfContributionRule } from '~/features/settings/lib/recurringContributions';
+import {
+  holdingOfContributionRule,
+  untrackedContribution,
+  untrackedTargets,
+} from '~/features/settings/lib/recurringContributions';
 import {
   newRecurringRuleBridge,
   recurringTemplateBridge,
@@ -3360,6 +3364,8 @@ function RecurringRuleRouteScreen({ route, navigation }: RootStackRouteProps<'Re
     createRecurringRule,
     updateRecurringRule,
     deleteRecurringRule,
+    investmentHoldings,
+    saveInvestmentContribution,
     rateTable,
   } = useApp();
   // Read once, like the state below: a quick tap on another rule changes the
@@ -3423,9 +3429,30 @@ function RecurringRuleRouteScreen({ route, navigation }: RootStackRouteProps<'Re
     navigation.navigate('RecurringEditor');
   };
 
+  // Money from no account is the investment's own to add, as a transfer needs both ends.
+  const untracked =
+    !rule && template.transaction.type === 'transfer' && !template.transaction.fromAccountId;
+
   const save = (fallbackName: string) => {
     // A second tap would save a new rule twice and close the pages below.
     if (!navigation.isFocused()) return;
+    if (untracked) {
+      const { transaction } = template;
+      const holding = untrackedTargets(accounts, investmentHoldings, rateTable).get(
+        transaction.toAccountId ?? '',
+      );
+      const contribution =
+        holding && untrackedContribution(transaction, details, holding, rateTable);
+      if (!holding || !contribution) {
+        void triggerHaptic('error');
+        Alert.alert(I18n.t('errors.generic_operation_failed'));
+        return;
+      }
+      void triggerHaptic('success');
+      navigation.pop(2);
+      runAfterInteractions(() => saveInvestmentContribution(holding.id, contribution));
+      return;
+    }
     const input = recurringRuleInputOf({
       template,
       details,
@@ -3474,6 +3501,7 @@ function RecurringRuleRouteScreen({ route, navigation }: RootStackRouteProps<'Re
       }}
       onSave={save}
       onDelete={rule ? () => confirmDelete(rule) : undefined}
+      untracked={untracked}
     />
   );
 }

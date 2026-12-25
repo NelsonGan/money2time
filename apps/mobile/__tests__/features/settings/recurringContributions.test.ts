@@ -3,8 +3,17 @@ import {
   contributionRules,
   contributionRuns,
   holdingOfContributionRule,
+  untrackedContribution,
+  untrackedTargets,
 } from '~/features/settings/lib/recurringContributions';
-import type { InvestmentEntry, InvestmentHolding, TransactionWithRelations } from '~/types';
+import { newRecurringDetails } from '~/features/settings/lib/recurringRuleDraft';
+import type {
+  Account,
+  InvestmentEntry,
+  InvestmentHolding,
+  TransactionWithRelations,
+} from '~/types';
+import { buildRateTable } from '~/utils/currency';
 
 const epf = {
   id: 'epf',
@@ -61,4 +70,46 @@ it('finds each time it was added, paid by an account or not, and once stopped to
   expect(runs).toHaveLength(2);
   expect(runs[0]).toMatchObject({ ruleId: contributionRuleId('epf'), transaction: paid });
   expect(runs[1]!.transaction).toMatchObject({ amount: 500, currency: 'MYR', note: 'EPF' });
+});
+
+it('offers no account only for what can be given money that way, and once', () => {
+  const account = (id: string) => ({ id, type: 'investment', currency: 'MYR' }) as Account;
+  const holding = (id: string, more: Partial<InvestmentHolding>) =>
+    ({
+      id,
+      accountId: id,
+      solo: true,
+      unit: 'value',
+      currency: 'MYR',
+      ...more,
+    }) as InvestmentHolding;
+  const targets = untrackedTargets(
+    [account('kdi'), account('epf'), account('gold'), account('broker'), account('bank')],
+    [
+      holding('kdi', {}),
+      holding('epf', { contribution: epf.contribution }),
+      holding('gold', { unit: 'gram' }),
+      holding('broker', { solo: false }),
+    ],
+    buildRateTable('MYR', []),
+  );
+  expect([...targets.keys()]).toEqual(['kdi']);
+});
+
+it('makes what a rule from no account gives', () => {
+  expect(
+    untrackedContribution(
+      { amount: 100, currency: 'MYR' },
+      { ...newRecurringDetails('2027-01-31'), interval: 2 },
+      epf,
+      buildRateTable('MYR', []),
+    ),
+  ).toMatchObject({
+    amount: 100,
+    moneyAccountId: null,
+    pattern: 'monthly',
+    interval: 2,
+    anchorDay: 31,
+    startDate: '2027-01-31',
+  });
 });

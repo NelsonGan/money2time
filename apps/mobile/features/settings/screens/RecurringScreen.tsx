@@ -1,10 +1,4 @@
-import {
-  ArrowDownWideNarrow,
-  CalendarDays,
-  Repeat,
-  Settings2,
-  TrendingUp,
-} from 'lucide-react-native';
+import { ArrowDownWideNarrow, CalendarDays, Settings2 } from 'lucide-react-native';
 import React, { useCallback, useDeferredValue, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, LinearTransition, useSharedValue } from 'react-native-reanimated';
@@ -25,10 +19,6 @@ import {
 import { spacing } from '~/constants/designSystem';
 import { useApp, useTransactions } from '~/context/AppContext';
 import { getCalendarWeekdayLabels } from '~/features/calendar/lib/calendarBuild';
-import {
-  type HoldingMenuItem,
-  HoldingMenuSheet,
-} from '~/features/investments/components/HoldingMenuSheet';
 import { countRepeating } from '~/features/investments/lib/contributions';
 import { soloAccountIds } from '~/features/investments/lib/soloInvestments';
 import {
@@ -49,7 +39,6 @@ import { RecurringHeadline } from '~/features/settings/components/RecurringHeadl
 import { RecurringRow, type RecurringRowProps } from '~/features/settings/components/RecurringRow';
 import { formatCadence } from '~/features/settings/lib/recurringCadence';
 import {
-  contributionRuleId,
   contributionRules,
   contributionRuns,
 } from '~/features/settings/lib/recurringContributions';
@@ -74,7 +63,6 @@ import { I18n } from '~/lib/i18n';
 import { contributionDaysAdded } from '~/lib/repositories/investmentContributions';
 import { triggerHaptic } from '~/services/haptics';
 import type { RecurringTransactionRule } from '~/types';
-import { isAccountArchived } from '~/utils/accountArchive';
 import { convert } from '~/utils/currency';
 import { dateFormat } from '~/utils/dateFormat';
 import {
@@ -408,39 +396,10 @@ export function RecurringScreen({
   const turnTo = useCallback((offset: number) => calendarRef.current?.turnTo(offset), []);
   const reachFor = useCallback((offset: number) => calendarRef.current?.reachFor(offset), []);
 
-  const [choosing, setChoosing] = useState(false);
-  /** Investments tracked by their worth, which can be given money from no account too. */
-  const fundable = useMemo(() => {
-    const open = new Set(
-      accounts.flatMap((account) => (isAccountArchived(account) ? [] : [account.id])),
-    );
-    return investmentHoldings.filter(
-      ({ unit, contribution, accountId }) =>
-        unit === 'value' && !contribution && open.has(accountId),
-    );
-  }, [accounts, investmentHoldings]);
   const openCreate = useCallback(() => {
     if (!checkLimit('recurring', countRepeating(storedRules, investmentHoldings))) return;
-    if (fundable.length > 0) setChoosing(true);
-    else onOpenEditor();
-  }, [checkLimit, fundable, investmentHoldings, onOpenEditor, storedRules]);
-  const createChoices = useMemo(
-    (): HoldingMenuItem[] => [
-      {
-        key: 'rule',
-        label: String(I18n.t('recurring.new_rule')),
-        icon: Repeat,
-        onPress: () => onOpenEditor(),
-      },
-      ...fundable.map(({ id, name }) => ({
-        key: id,
-        label: `${I18n.t('investments.add_money')} · ${name}`,
-        icon: TrendingUp,
-        onPress: () => onOpenEditor(contributionRuleId(id)),
-      })),
-    ],
-    [fundable, onOpenEditor],
-  );
+    onOpenEditor();
+  }, [checkLimit, investmentHoldings, onOpenEditor, storedRules]);
 
   const openEdit = useCallback((id: string) => onOpenEditor(id), [onOpenEditor]);
 
@@ -833,12 +792,6 @@ export function RecurringScreen({
       <View pointerEvents="box-none" style={[styles.fab, { bottom: fabBottom }]}>
         <AddFabButton onPress={openCreate} accessibilityLabel={I18n.t('recurring.new_rule')} />
       </View>
-      <HoldingMenuSheet
-        visible={choosing}
-        title={String(I18n.t('recurring.title'))}
-        items={createChoices}
-        onClose={() => setChoosing(false)}
-      />
     </SettingsPageLayout>
   );
 

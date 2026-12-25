@@ -56,6 +56,7 @@ import { AppErrorBoundary } from '~/components/feedback/AppErrorBoundary';
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
 import {
   AccountLogo,
+  type AccountPickerChoice,
   AccountPickerSheet,
   CategoryEmoji,
   CategoryGrid,
@@ -94,10 +95,12 @@ import {
   computeInstalmentFee,
   isRegularAmountValid,
 } from '~/features/instalments/lib/instalmentPlan';
+import { NOT_TRACKED, notTrackedChoice } from '~/features/investments/components/InvestmentFields';
 import { soloAccountIds } from '~/features/investments/lib/soloInvestments';
 import { PlacePickerSheet, type PlaceSource } from '~/features/places/components/PlacePickerSheet';
 import { useCurrentPlace } from '~/features/places/hooks/useCurrentPlace';
 import { toTransactionLocation } from '~/features/places/lib/placeLocation';
+import { untrackedTargets } from '~/features/settings/lib/recurringContributions';
 import { selfMemberIdFor } from '~/features/sharedLedgers/lib/entryStamp';
 import { useOpenLedgerPeople } from '~/features/sharedLedgers/lib/ledgerPeople';
 import {
@@ -165,6 +168,7 @@ import { triggerHaptic } from '~/services/haptics';
 import { deleteReceiptImage, getReceiptUri, saveReceiptImage } from '~/services/userAssets';
 import {
   type Category,
+  type InvestmentHolding,
   NO_TRANSACTION_LOCATION,
   type TransactionLocation,
   type TransactionSentiment,
@@ -357,6 +361,8 @@ function selfSplitRow(
 
 /** How long a sheet takes to fade out before the next modal can open over it. */
 const MODAL_HANDOFF_MS = 320;
+const NO_TARGETS: ReadonlyMap<string, InvestmentHolding> = new Map();
+
 interface TransactionEditorInitialValues {
   id?: string;
   albumGroupId?: string | null;
@@ -1425,7 +1431,11 @@ export function TransactionEditorScreen({
   const isBalanceAdjustmentType = type === 'balance_adjustment';
   // The amount is entered in `entryCurrency` (selectable on the numpad for
   // expense/income). Transfers always use the from-account's currency.
-  const effectiveEntryCurrency = isTransferType ? accountCurrency(fromAccountId) : entryCurrency;
+  // From no account, it is in the currency of what it goes into.
+  const isUntracked = isTransferType && fromAccountId === NOT_TRACKED;
+  const effectiveEntryCurrency = isTransferType
+    ? accountCurrency(isUntracked ? toAccountId : fromAccountId)
+    : entryCurrency;
   const showTypeSelector = availableTypeCards.length > 1;
 
   useEffect(() => {
@@ -1476,7 +1486,8 @@ export function TransactionEditorScreen({
           ? nextSelection.accountId
           : previousType === 'transfer'
             ? // An investment on its own takes transfers only.
-              fromAccountId && soloAccountIds(investmentHoldings).has(fromAccountId)
+              fromAccountId === NOT_TRACKED ||
+              (fromAccountId && soloAccountIds(investmentHoldings).has(fromAccountId))
               ? null
               : fromAccountId
             : accountId;
@@ -2590,7 +2601,7 @@ export function TransactionEditorScreen({
           setTransferFeeSheetVisible(true);
           return;
         }
-        const fromCurrency = accountCurrency(fromAccountId);
+        const fromCurrency = accountCurrency(isUntracked ? toAccountId : fromAccountId);
         const toCurrency = accountCurrency(toAccountId);
         // Cross-currency transfer: credit the destination in its own currency.
         // Prefer the user-entered received amount; otherwise convert at the
@@ -2607,7 +2618,7 @@ export function TransactionEditorScreen({
           currency: fromCurrency,
           toAmount: crossCurrency ? computedToAmount : null,
           date: txDate,
-          fromAccountId,
+          fromAccountId: isUntracked ? null : fromAccountId,
           toAccountId,
           accountId: null,
           // Only a counted transfer has a reporting category.
@@ -3210,7 +3221,7 @@ export function TransactionEditorScreen({
   const showOptionsButton =
     // A rule keeps only a transfer's reporting, and one into a loan takes the loan's own.
     recurringTemplate
-      ? type === 'transfer' && selectedToAccount?.type !== 'loan'
+      ? type === 'transfer' && !isUntracked && selectedToAccount?.type !== 'loan'
       : type === 'expense' || type === 'income' || type === 'transfer';
   // Another type, or a loan to pay into, can take the panel's rows away.
   useEffect(() => {
@@ -3224,7 +3235,7 @@ export function TransactionEditorScreen({
   // Receipt attach rides at the right end of the action row (money-in/out).
   const showReceiptButton = !recurringTemplate && (type === 'expense' || type === 'income');
   const receiptTrayVisible = receiptTrayOpen && showReceiptButton && receipts.length > 0;
-  const showTransferFeeButton = isTransferType;
+  const showTransferFeeButton = isTransferType && !isUntracked;
   // Currency now lives on the amount card, not the action row.
   const showActionRow =
     showAccountChip ||
@@ -3324,12 +3335,34 @@ export function TransactionEditorScreen({
     [accountCurrency, clearActiveField, isAlbumBill, mode, resetCustomFx],
   );
 
+  /** What a new rule can give money to from no account, such as an employer's into EPF. */
+  const startsRule = !!recurringTemplate && mode === 'create';
+  const untrackedInto = useMemo(
+    () => (startsRule ? untrackedTargets(accounts, investmentHoldings, rateTable) : NO_TARGETS),
+    [accounts, investmentHoldings, rateTable, startsRule],
+  );
+  const fromChoices = useMemo(
+    () => (untrackedInto.size > 0 ? [notTrackedChoice()] : undefined),
+    [untrackedInto],
+  );
+  const toAccounts = useMemo(
+    () => (isUntracked ? accounts.filter(({ id }) => untrackedInto.has(id)) : accounts),
+    [accounts, isUntracked, untrackedInto],
+  );
+
   const handleFromAccountSelect = useCallback(
     (nextAccountId: string) => {
       setFromAccountId(nextAccountId);
-      activateField(toAccountId ? null : 'toAccount');
+      let to = toAccountId;
+      if (nextAccountId === NOT_TRACKED) {
+        // No account pays a fee, and only some investments can be given it.
+        setTransferFee(null);
+        if (to && !untrackedInto.has(to)) to = null;
+        setToAccountId(to);
+      }
+      activateField(to ? null : 'toAccount');
     },
-    [activateField, toAccountId],
+    [activateField, toAccountId, untrackedInto],
   );
 
   const handleToAccountSelect = useCallback(
@@ -3520,6 +3553,8 @@ export function TransactionEditorScreen({
     field: 'account' | 'fromAccount' | 'toAccount',
     isActive: boolean,
     hasError: boolean,
+    /** Picked instead of an account. */
+    choice?: AccountPickerChoice,
   ) => (
     <Pressable
       disabled={!isActive}
@@ -3537,6 +3572,8 @@ export function TransactionEditorScreen({
             goalEmoji={account.goalEmoji}
             size={28}
           />
+        ) : choice ? (
+          choice.icon
         ) : (
           <CreditCard size={20} color={themeColors.textMuted} />
         )}
@@ -3548,9 +3585,9 @@ export function TransactionEditorScreen({
         <Text
           variant="subheading"
           numberOfLines={1}
-          className={cn(account ? '' : 'text-muted-foreground/60')}
+          className={cn(account || choice ? '' : 'text-muted-foreground/60')}
         >
-          {account?.name ?? I18n.t('transactions.editor.choose_account')}
+          {account?.name ?? choice?.label ?? I18n.t('transactions.editor.choose_account')}
         </Text>
       </View>
     </Pressable>
@@ -3602,11 +3639,13 @@ export function TransactionEditorScreen({
             'fromAccount',
             isActive,
             isActive && !!fieldErrors.from_account,
+            pageSel.fromAccountId === NOT_TRACKED ? fromChoices?.[0] : undefined,
           )}
           <View className="my-2 flex-row items-center">
             <View className="h-[1px] flex-1 bg-border/15" />
             <Pressable
-              disabled={!isActive}
+              // Money only comes from no account, never goes to it.
+              disabled={!isActive || isUntracked}
               onPress={handleSwapTransferAccounts}
               accessibilityRole="button"
               accessibilityLabel={I18n.t('transactions.editor.swap_accounts')}
@@ -4674,6 +4713,7 @@ export function TransactionEditorScreen({
       <AccountPickerSheet
         visible={activeField === 'fromAccount'}
         forTransfer
+        choices={fromChoices}
         onClose={clearActiveField}
         accounts={accounts}
         accountGroups={accountGroups}
@@ -4685,7 +4725,7 @@ export function TransactionEditorScreen({
         visible={activeField === 'toAccount'}
         forTransfer
         onClose={clearActiveField}
-        accounts={accounts}
+        accounts={toAccounts}
         accountGroups={accountGroups}
         selectedAccountId={toAccountId}
         disabledId={fromAccountId}
