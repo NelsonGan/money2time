@@ -29,6 +29,13 @@ function loadMigrations(): DbMigration[] {
     .map((file) => (require(join(MIGRATIONS_DIR, file)) as { default: DbMigration }).default);
 }
 
+/**
+ * A fresh install's database, as bytes: the first test of a file to open one
+ * runs every migration, and the others start from a copy, which takes a
+ * fraction of the time.
+ */
+let freshInstall: Uint8Array | undefined;
+
 export function openAppDatabase() {
   const connection = new DatabaseSync(':memory:');
   const flat = (params: unknown[]) => params.flat() as Param[];
@@ -76,7 +83,12 @@ export function openAppDatabase() {
       };
     },
   } as unknown as SQLiteDatabase;
-  applyMigrations(db, loadMigrations());
+  if (freshInstall) {
+    connection.deserialize(freshInstall);
+  } else {
+    applyMigrations(db, loadMigrations());
+    freshInstall = connection.serialize();
+  }
   const orm = drizzle(db);
   const all = (sql: string, ...params: Param[]) =>
     connection.prepare(sql).all(...params) as Record<string, unknown>[];
