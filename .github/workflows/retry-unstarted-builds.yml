@@ -1,0 +1,42 @@
+name: Retry unstarted store builds
+
+# When GitHub has no free machine for a store build within 15 minutes, it drops
+# the job and the whole CI / CD run fails, although nothing is wrong with the
+# commit. This starts that one job again once the run has finished (GitHub
+# cannot re-run a job of a run that is still going), at most twice, and only
+# while its commit is still the newest on main
+# (.github/scripts/retry-unstarted-builds.sh).
+run-name: 'Retry unstarted store builds · ${{ github.event.workflow_run.head_sha }}'
+
+on:
+  workflow_run:
+    workflows: [CI / CD]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  retry:
+    name: Retry
+    if: >-
+      github.event.workflow_run.event == 'push'
+      && contains(fromJSON('["failure", "cancelled"]'), github.event.workflow_run.conclusion)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      # Reads the run's jobs and starts one again.
+      actions: write
+      # Reads why GitHub ended the job.
+      checks: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: .github/scripts
+      - name: Start the build again if it never got a machine
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+        run: .github/scripts/retry-unstarted-builds.sh "$RUN"
