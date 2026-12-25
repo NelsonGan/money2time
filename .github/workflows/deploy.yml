@@ -195,7 +195,7 @@ jobs:
   # `pnpm run check` (typecheck, lint, format) and `pnpm test`, split over
   # runners so the slowest one, not their sum, is what a pull request waits
   # for. The typecheck and the format check use one core each, so they share
-  # `checks`; jest and ESLint use every core they get, so each has its own.
+  # `checks`; jest and ESLint take the longest, so each has two of its own.
   # A release waits for all of them by name (wait-for-jobs.sh): a job added
   # here has to be added there and to `test`.
   #
@@ -313,9 +313,13 @@ jobs:
         run: pnpm test --shard=${{ matrix.shard }}/2 --cacheDirectory="$RUNNER_TEMP/jest-cache"
 
   lint:
-    name: Lint
+    name: Lint (${{ matrix.part }}/2)
     needs: changes
     if: needs.changes.outputs.checks == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -352,9 +356,16 @@ jobs:
             exit 1
           fi
 
-      # One thread per core, because this job has the runner to itself.
-      - name: Lint
-        run: pnpm run lint --concurrency 4
+      # features/ is a little under half of the linting. The other part is
+      # everything except it, so a new directory is always linted. Two threads:
+      # four were no faster on the runner's four cores.
+      - name: Lint features
+        if: matrix.part == 1
+        run: pnpm exec eslint features --concurrency 2
+
+      - name: Lint everything else
+        if: matrix.part == 2
+        run: pnpm run lint --concurrency 2 --ignore-pattern 'features/**'
 
   # Typecheck and jest never run Metro, so without this a PR that breaks the
   # bundle (an import or asset only Metro resolves) would first fail in the
@@ -481,7 +492,7 @@ jobs:
             exit 1
           fi
           if [ "$LINT" != success ]; then
-            echo "::error::The Lint job did not pass ($LINT)."
+            echo "::error::The Lint jobs did not pass ($LINT)."
             exit 1
           fi
           if [ "$BUNDLE" != success ] && [ "$BUNDLE" != skipped ]; then
@@ -963,7 +974,7 @@ jobs:
       - name: Wait for the checks
         env:
           GH_TOKEN: ${{ github.token }}
-        run: .github/scripts/wait-for-jobs.sh Checks 'Tests (1/2)' 'Tests (2/2)' Lint
+        run: .github/scripts/wait-for-jobs.sh Checks 'Tests (1/2)' 'Tests (2/2)' 'Lint (1/2)' 'Lint (2/2)'
 
       # The backend this commit calls must be live before the app that calls
       # it reaches a store: a successful `cloudflare.yml` run that includes the newest Worker change (.github/scripts/wait-for-backend.sh). A build usually takes long enough
@@ -1252,7 +1263,7 @@ jobs:
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
-        run: .github/scripts/wait-for-jobs.sh Checks 'Tests (1/2)' 'Tests (2/2)' Lint
+        run: .github/scripts/wait-for-jobs.sh Checks 'Tests (1/2)' 'Tests (2/2)' 'Lint (1/2)' 'Lint (2/2)'
 
       # An update is out in minutes, so it must not reach a phone before the
       # Workers its JavaScript calls. Beta phones use the production backend.
