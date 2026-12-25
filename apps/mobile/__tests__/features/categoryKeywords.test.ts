@@ -1,7 +1,9 @@
 import {
   CATEGORY_KEYWORDS,
+  CATEGORY_NAME_TO_KEY,
   matchCategoryByKeywords,
   matchKeywordBucket,
+  resolveBucketCategoryIds,
 } from '~/features/transactions/utils/categoryKeywords';
 import { I18n, SUPPORTED_LOCALES } from '~/lib/i18n';
 import type { Category } from '~/types';
@@ -57,6 +59,29 @@ function referenceScores(text: string, buckets: Buckets[]) {
 function winner(scores: { bucket: string; score: number }[]) {
   const score = Math.max(...scores.map((entry) => entry.score));
   return score > 0 ? scores.find((entry) => entry.score === score)! : null;
+}
+
+/** The buckets a category's name stands for: the whole name first, then a word in it. */
+function referenceKeys(name: string): string[] {
+  const lower = name.trim().toLowerCase();
+  if (!lower) return [];
+  const aliases = Object.entries(CATEGORY_NAME_TO_KEY);
+  const found =
+    aliases.find(([alias]) => alias === lower) ??
+    aliases.find(([alias]) =>
+      new RegExp(`(?:^|[^a-z0-9])${alias}(?:[^a-z0-9]|$)`, 'i').test(lower),
+    );
+  return found?.[1] ?? [];
+}
+
+/** Each bucket's category: the user's choice if it is offered, else the first one named for it. */
+function referenceOwners(list: Category[], map: Record<string, string>) {
+  return Object.keys(CATEGORY_KEYWORDS).flatMap((bucket) => {
+    const owner =
+      list.find((category) => category.id === map[bucket]) ??
+      list.find((category) => referenceKeys(category.name).includes(bucket));
+    return owner ? [[bucket, owner.id]] : [];
+  });
 }
 
 /** The same "random" numbers on every run. */
@@ -173,6 +198,44 @@ describe('category keywords', () => {
       ]);
     }
     expect(matched).toBeGreaterThan(40);
+  });
+
+  it('gives each bucket to the same category whatever the names', () => {
+    const names = [
+      ...Object.keys(CATEGORY_NAME_TO_KEY),
+      ...['', '  ', 'x', 'Topf', 'My food fund', 'Seafood', 'food2', 'Food_Bills', 'RENT/Bills'],
+      ...['อาหาร', 'ของชำ food', '餐饮', '餐饮Food', 'Кафе', 'طعام', '🍜 Dining', 'éfood', 'Gıfts'],
+      ...['Bİlls', '\u212aids', 'Penſion', ' Health & Fitness ', 'Health and Fitness', 'Food\n'],
+    ];
+    const bucketNames = Object.keys(CATEGORY_KEYWORDS);
+    const random = seededRandom(99);
+    for (let i = 0; i < 1200; i++) {
+      I18n.locale = SUPPORTED_LOCALES[i % SUPPORTED_LOCALES.length];
+      // Ids and names both repeat, and now and then a name is one never seen before.
+      const list = Array.from({ length: random(20) }, () => {
+        const name = names[random(names.length)];
+        const typed = [name, name.toUpperCase(), `${name} ${i}`, name.slice(1)][random(4)];
+        return { id: `c${random(15)}`, name: typed } as Category;
+      });
+      const map: Record<string, string> = {};
+      for (let k = random(4); k > 0; k--) {
+        map[bucketNames[random(bucketNames.length)]] = `c${random(18)}`;
+      }
+      const owners = referenceOwners(list, map);
+      expect([list, [...resolveBucketCategoryIds(list, map)]]).toEqual([list, owners]);
+
+      const lunch = new Map(owners.map(([bucket, id]) => [bucket, id])).get('food');
+      if (lunch) expect(matchCategoryByKeywords('lunch', list, map)?.categoryId).toBe(lunch);
+    }
+  });
+
+  it('follows a category that is renamed', () => {
+    const category = { id: 'a', name: 'Food' } as Category;
+    expect(matchCategoryByKeywords('lunch', [category])?.categoryId).toBe('a');
+    category.name = 'Fun';
+    expect(matchCategoryByKeywords('lunch', [category])).toBeNull();
+    category.name = 'Dining out';
+    expect(matchCategoryByKeywords('lunch', [category])?.categoryId).toBe('a');
   });
 
   it('finds every keyword of every language in its own text', () => {

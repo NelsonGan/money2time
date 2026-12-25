@@ -60,7 +60,7 @@ export const CATEGORY_KEYWORDS: Record<KeywordCategoryKey, string[]> = Object.fr
   ]),
 ) as Record<KeywordCategoryKey, string[]>;
 
-const CATEGORY_NAME_TO_KEY: Record<string, KeywordCategoryKey[]> = {
+export const CATEGORY_NAME_TO_KEY: Record<string, KeywordCategoryKey[]> = {
   food: ['food'],
   'food & dining': ['food'],
   'food and dining': ['food'],
@@ -228,10 +228,7 @@ function longestKeyword(
   return found ? { bucket: BUCKETS[31 - Math.clz32(found & -found)], score } : null;
 }
 
-// Precompile alias patterns once at module load. `categoryKeyForName` is
-// called per user-category during every quick-add categorization
-// (via resolveBucketCategoryIds), so allocating ~25 RegExps on each call adds
-// up. With this cache, the per-call cost drops to a few `.test()` invocations.
+// Compiled once at module load; a name with no alias runs all of them.
 const COMPILED_ALIASES: { pattern: RegExp; keys: KeywordCategoryKey[] }[] = Object.entries(
   CATEGORY_NAME_TO_KEY,
 )
@@ -256,6 +253,22 @@ function categoryKeyForName(name: string): KeywordCategoryKey[] {
   return [];
 }
 
+// Every keystroke asks for the same few names, so each one's answer is kept. It
+// depends on the name alone, not the app's language: a renamed category is a
+// new name. Emptied when full, so old names cannot pile up.
+const MAX_REMEMBERED_NAMES = 500;
+const keysByName = new Map<string, KeywordCategoryKey[]>();
+
+function rememberedKeysForName(name: string): KeywordCategoryKey[] {
+  let keys = keysByName.get(name);
+  if (!keys) {
+    keys = categoryKeyForName(name);
+    if (keysByName.size >= MAX_REMEMBERED_NAMES) keysByName.clear();
+    keysByName.set(name, keys);
+  }
+  return keys;
+}
+
 interface MatchResult {
   categoryId: string;
   score: number;
@@ -272,6 +285,7 @@ export function resolveBucketCategoryIds(
   categoryMap: Partial<Record<string, string>> = {},
 ): Map<KeywordCategoryKey, string> {
   const candidateIds = new Set(categories.map((c) => c.id));
+  const categoryKeys = categories.map((c) => rememberedKeysForName(c.name));
   const result = new Map<KeywordCategoryKey, string>();
   BUCKETS.forEach((bucket) => {
     const override = categoryMap[bucket];
@@ -280,13 +294,8 @@ export function resolveBucketCategoryIds(
       return;
     }
     // Fall back to name-based auto-detection
-    for (const category of categories) {
-      const keys = categoryKeyForName(category.name);
-      if (keys.includes(bucket)) {
-        result.set(bucket, category.id);
-        return;
-      }
-    }
+    const index = categoryKeys.findIndex((keys) => keys.includes(bucket));
+    if (index !== -1) result.set(bucket, categories[index].id);
   });
   return result;
 }
