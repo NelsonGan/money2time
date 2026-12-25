@@ -5312,6 +5312,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       accountCurrencyOf,
       accounts,
       buildSnapshot,
+      investmentHoldings,
       reconcileStoredTransactions,
       refreshInvestments,
       scheduleRefreshTransactions,
