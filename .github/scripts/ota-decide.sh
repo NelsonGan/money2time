@@ -25,7 +25,7 @@ case "$platform" in ios | android) ;; *) echo "usage: $0 <ios|android>" >&2; exi
 
 # The fingerprint as the current configuration computes it. fingerprint.json is
 # what every store build embeds and what an OTA targets, so a stale file (the
-# Checks job should have stopped it) means no OTA.
+# Fingerprint job should have stopped it) means no OTA.
 before=$(mktemp)
 cp fingerprint.json "$before"
 if ! pnpm exec hot-updater fingerprint create > /dev/null 2>&1 || ! cmp -s "$before" fingerprint.json; then
