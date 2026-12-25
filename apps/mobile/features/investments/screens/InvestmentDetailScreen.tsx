@@ -6,7 +6,6 @@ import {
   Ellipsis,
   Gift,
   type LucideIcon,
-  Pencil,
   Percent,
   Plus,
   RefreshCw,
@@ -18,6 +17,9 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
+  ACCOUNT_HERO_LOGO_SIZE,
+  AccountEditButton,
+  AccountHero,
   SETTINGS_HORIZONTAL_PADDING,
   SettingsHeader,
   SettingsPageLayout,
@@ -396,18 +398,7 @@ export function InvestmentDetailScreen({
         onBack={onClose}
         title={holding.name}
         rightAccessory={
-          <Pressable
-            onPress={() => {
-              void triggerHaptic('selection');
-              onEdit();
-            }}
-            hitSlop={8}
-            className="h-10 w-10 items-center justify-center rounded-full border border-border/30 bg-card"
-            accessibilityRole="button"
-            accessibilityLabel={I18n.t('investments.edit')}
-          >
-            <Pencil size={18} color={themeColors.textMuted} />
-          </Pressable>
+          <AccountEditButton label={String(I18n.t('investments.edit'))} onPress={onEdit} />
         }
       />
       <ScrollView
@@ -418,11 +409,16 @@ export function InvestmentDetailScreen({
         scrollEnabled={!scrubbing}
         showsVerticalScrollIndicator={false}
       >
-        <View className="items-center">
-          <InvestmentLogo logoId={holding.logoId} kind={holding.kind} size={64} />
-          <Text variant="title" className="mt-3" adjustsFontSizeToFit numberOfLines={1}>
-            {money(item.value, account.currency)}
-          </Text>
+        <AccountHero
+          logo={
+            <InvestmentLogo
+              logoId={holding.logoId}
+              kind={holding.kind}
+              size={ACCOUNT_HERO_LOGO_SIZE}
+            />
+          }
+          amount={money(item.value, account.currency)}
+        >
           {holding.currency !== account.currency && !inHours ? (
             <Text variant="caption" tone="muted" className="mt-0.5">
               {money(position.value, holding.currency)}
@@ -436,7 +432,7 @@ export function InvestmentDetailScreen({
               />
             </View>
           ) : null}
-        </View>
+        </AccountHero>
 
         <ActionCircles actions={actions} />
 

@@ -46,6 +46,7 @@ import { repairRecurringSchedule } from '~/utils/recurringScheduleRepair';
 import { storedDateNow, toStoredDate, toStoredDateOrNull } from '~/utils/transactionDate';
 
 import { exchangeRatesRepository } from './exchangeRatesRepository';
+import { settleInvestmentTransfer } from './investmentTransfers';
 import { ledgersRepository } from './ledgersRepository';
 import { toRecurringRule } from './mappers';
 import {
@@ -1040,18 +1041,16 @@ class RecurringRulesRepository {
               };
               const transferId = recurringRunTransactionId(rule.id, cursor);
               const fee = transferFeeRunInput(rule, context, cursor, transferId, feeNote);
-              if (!fee) {
-                createRun(input);
-              } else {
-                // The transfer and its fee land together: a fee is only
-                // written beside a transfer this pass wrote (a run made
-                // before, maybe deleted since, already had its fee or none),
-                // so a transfer saved without it would never get one.
-                getSQLite().withTransactionSync(() => {
-                  const now = nowIso();
-                  if (createRun(input, now)) writeRunFee(transferId, fee, now);
-                });
-              }
+              const now = nowIso();
+              // The transfer, its fee and what it adds to an investment land
+              // together: a fee is only written beside a transfer this pass
+              // wrote (a run made before, maybe deleted since, already had its
+              // fee or none), so a transfer saved without it would never get one.
+              getSQLite().withTransactionSync(() => {
+                if (!createRun(input, fee ? now : undefined)) return;
+                if (fee) writeRunFee(transferId, fee, now);
+                settleInvestmentTransfer(transferId, true);
+              });
             }
           } else if (rule.accountId && rule.categoryId) {
             createRun(categorizedRunInput(rule, context, cursor, rule.amount));

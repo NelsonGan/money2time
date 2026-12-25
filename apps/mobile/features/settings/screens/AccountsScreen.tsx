@@ -36,6 +36,9 @@ import { ADD_FAB_SIZE, AddFabButton } from '~/components/navigation/AddFab';
 import { EdgeSwipeBackContainer } from '~/components/navigation/EdgeSwipeBackContainer';
 import { MonthControlsHeader } from '~/components/navigation/MonthControlsHeader';
 import {
+  ACCOUNT_HERO_LOGO_SIZE,
+  AccountEditButton,
+  AccountHero,
   AccountLogo,
   AccountPickerSheet,
   AddIconButton,
@@ -153,6 +156,7 @@ import { isAccountArchived } from '~/utils/accountArchive';
 import {
   accountsForNetAssets,
   flowTypeForBalanceDelta,
+  getNetAssetContribution,
   isLiabilityAccountType,
 } from '~/utils/accountBalances';
 import { amountMaskOf } from '~/utils/amountMask';
@@ -4511,6 +4515,7 @@ export function AccountsScreen({
     const account = selectedAccount;
 
     const isCredit = account.type === 'credit';
+    const accountBalance = pageBalanceMap.get(account.id) ?? account.startingBalance;
     const loanSummaryNode = selectedLoanSummary ? (
       <>
         <View className="flex-1 rounded-[18px] border border-border/40 bg-secondary/25 px-3 py-2.5">
@@ -4591,16 +4596,10 @@ export function AccountsScreen({
                 // Goals reached via "View all activity" edit from GoalDetail's
                 // own pencil, not the bank account editor.
                 !isSelectionMode && account.type !== 'goal' ? (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    className="h-8 px-3"
-                    onPress={() => {
-                      onOpenAccountEditor?.({ accountId: account.id });
-                    }}
-                  >
-                    <Text>{I18n.t('accounts.edit_account')}</Text>
-                  </Button>
+                  <AccountEditButton
+                    label={String(I18n.t('accounts.edit_account'))}
+                    onPress={() => onOpenAccountEditor?.({ accountId: account.id })}
+                  />
                 ) : null
               }
             />
@@ -4678,15 +4677,47 @@ export function AccountsScreen({
               </TabletContentContainer>
             </View>
           ) : (
-            <MonthControlsHeader
-              monthLabel={activePagerPeriod.label}
-              monthRangeLabel={activePagerPeriod.rangeLabel}
-              onPrevMonth={() => scrollToRelativePage(-1)}
-              onNextMonth={() => scrollToRelativePage(1)}
-              onMonthPress={() => setIsMonthPickerOpen(true)}
-              hideTitleRow
-              summary={detailSummaryNode}
-            />
+            <>
+              <View className="px-5 pb-4">
+                <AccountHero
+                  logo={
+                    <AccountLogo
+                      logoId={account.logoId}
+                      type={account.type}
+                      goalEmoji={account.goalEmoji}
+                      size={ACCOUNT_HERO_LOGO_SIZE}
+                    />
+                  }
+                  amount={formatVisibleBalance(accountBalance, account.currency)}
+                  amountClassName={
+                    getNetAssetContribution(account.type, accountBalance) < 0
+                      ? 'text-destructive'
+                      : undefined
+                  }
+                >
+                  {/* Where an investment's page has its gain, in the same pill. */}
+                  <View className="mt-2.5 rounded-full bg-secondary/60 px-3 py-1">
+                    <Text
+                      variant="bodyStrong"
+                      tone="muted"
+                      className="text-[14px]"
+                      numberOfLines={1}
+                    >
+                      {account.accountGroup?.trim() || accountTypeLabel(account.type)}
+                    </Text>
+                  </View>
+                </AccountHero>
+              </View>
+              <MonthControlsHeader
+                monthLabel={activePagerPeriod.label}
+                monthRangeLabel={activePagerPeriod.rangeLabel}
+                onPrevMonth={() => scrollToRelativePage(-1)}
+                onNextMonth={() => scrollToRelativePage(1)}
+                onMonthPress={() => setIsMonthPickerOpen(true)}
+                hideTitleRow
+                summary={detailSummaryNode}
+              />
+            </>
           )}
           <View className="flex-1 overflow-hidden bg-background">
             <FlatList

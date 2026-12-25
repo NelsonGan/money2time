@@ -152,6 +152,7 @@ import { useStableSafeAreaInsets } from '~/hooks/useStableSafeAreaInsets';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { getActiveLedgerId } from '~/lib/db/ledgerScope';
 import { I18n } from '~/lib/i18n';
+import { mostToTransferOut } from '~/lib/repositories/investmentTransfers';
 import type { CreateTransactionInput } from '~/lib/repositories/transactionsRepository';
 import {
   getDistinctNotesSuggestions,
@@ -2536,6 +2537,23 @@ export function TransactionEditorScreen({
         if (fromAccountId && toAccountId && fromAccountId === toAccountId) {
           transferErrors.to_account = I18n.t('transactions.editor.error.must_be_different_account');
         }
+        // An investment tracked by its worth cannot give more than it has, as
+        // its own Take out says. A rule's runs are later, when it may have more.
+        const most =
+          fromAccountId && !recurringTemplate
+            ? mostToTransferOut(fromAccountId, txDate, initialValues?.id ?? null)
+            : null;
+        if (most !== null && numericAmount > most + 0.005) {
+          const message = I18n.t('investments.only_have', {
+            quantity: formatAmount(most, settings, {
+              currencyCode: accountCurrency(fromAccountId),
+            }),
+          });
+          setFieldErrors({ amount: message });
+          showToast(message);
+          activateField('amount');
+          return;
+        }
         if (Object.keys(transferErrors).length > 0) {
           setFieldErrors(transferErrors);
           showToast(I18n.t('transactions.editor.error.complete_required'));
@@ -4637,6 +4655,7 @@ export function TransactionEditorScreen({
       />
       <AccountPickerSheet
         visible={activeField === 'fromAccount'}
+        forTransfer
         onClose={clearActiveField}
         accounts={accounts}
         accountGroups={accountGroups}
@@ -4646,6 +4665,7 @@ export function TransactionEditorScreen({
       />
       <AccountPickerSheet
         visible={activeField === 'toAccount'}
+        forTransfer
         onClose={clearActiveField}
         accounts={accounts}
         accountGroups={accountGroups}

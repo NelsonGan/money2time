@@ -13,7 +13,7 @@ import type { EditError as EditErrorCode, EditOp, EditResult, Sentiment } from "
 import { FREE_MAX_ACCOUNTS, FREE_MAX_LOANS, FREE_MAX_SAVINGS_GOALS } from "../pro-limits";
 import { useDashboard, useFormat } from "../state";
 import { usePaywall } from "../paywall";
-import { AccountLogo, CategoryGlyph, ClayImg } from "../ui";
+import { AccountLogo, CategoryGlyph, ClayImg, Segmented } from "../ui";
 import { albumCategoryIconOf, DEFAULT_ALBUM_CATEGORY_LIST, isDefaultAlbumCategoryKey, type AlbumCategoryDef, type AlbumCategoryKey } from "@/lib/album/categories";
 
 /*
@@ -727,8 +727,10 @@ export function accountSections(model: Model, keep?: (string | null | undefined)
 
 /**
  * The app's account picker: grouped tiles with balances, an eye to hide them.
- * An investment on its own is left out, as in the app: money goes into it
- * through its own page there, which says what it bought.
+ * Accounts and investments are on two tabs. An investment on its own is left
+ * out, as in the app: money goes into it through its own page there, which says
+ * what it bought. A transfer (`forTransfer`) lists one tracked by its worth,
+ * where the money is all there is to record.
  */
 export function AccountPickerSheet({
   value,
@@ -737,25 +739,35 @@ export function AccountPickerSheet({
   disabledId,
   filter,
   title,
+  forTransfer = false,
 }: {
   value: string | null;
   onChange: (id: string) => void;
   onClose: () => void;
   disabledId?: string | null;
+  forTransfer?: boolean;
   filter?: (account: Account) => boolean;
   title?: string;
 }) {
   const t = useTranslations("dashboard.edit");
+  const cashLabel = useTranslations("dashboard.accounts.investment")("cash");
   const { fullModel: model, hidden: masked } = useDashboard();
   const f = useFormat();
   const [hide, setHide] = useState(() => readHideBalances() || masked);
-  const sections = useMemo(
-    () =>
+  const sides = useMemo(() => {
+    const offered = (account: Account) => {
+      const single = account.investment?.solo ? account.investment.holdings[0] : null;
+      return account.id === value || ((!single || (forTransfer && single.unit === "value")) && (!filter || filter(account)));
+    };
+    const side = (invests: boolean) =>
       accountSections(model, [value])
-        .map((section) => ({ ...section, accounts: section.accounts.filter((account) => (!account.investment?.solo && (!filter || filter(account))) || account.id === value) }))
-        .filter((section) => section.accounts.length),
-    [model, value, filter],
-  );
+        .map((section) => ({ ...section, accounts: section.accounts.filter((account) => !!account.investment === invests && offered(account)) }))
+        .filter((section) => section.accounts.length);
+    return { accounts: side(false), investments: side(true) };
+  }, [model, value, filter, forTransfer]);
+  const [picked, setPicked] = useState<"accounts" | "investments">(() => (value && model.accountById.get(value)?.investment ? "investments" : "accounts"));
+  const bothSides = sides.accounts.length > 0 && sides.investments.length > 0;
+  const sections = bothSides ? sides[picked] : sides.accounts.length ? sides.accounts : sides.investments;
   const toggleHide = () => {
     setHide((current) => {
       writeHideBalances(!current);
@@ -777,6 +789,19 @@ export function AccountPickerSheet({
         </button>
       }
     >
+      {bothSides ? (
+        <div className="mb-4 flex justify-center">
+          <Segmented
+            label={title ?? t("accounts")}
+            value={picked}
+            onChange={setPicked}
+            options={[
+              { value: "accounts", label: t("accounts") },
+              { value: "investments", label: t("investments") },
+            ]}
+          />
+        </div>
+      ) : null}
       {sections.length ? (
         <div className="space-y-4">
           {sections.map((section, index) => (
@@ -790,8 +815,9 @@ export function AccountPickerSheet({
                 {section.accounts.map((account) => {
                   const active = account.id === value;
                   const disabled = account.id === disabledId;
-                  // Only the cash of an investment account can pay or be paid.
-                  const balance = account.investment?.cash ?? account.balance;
+                  // Only the cash of a portfolio can pay or be paid.
+                  const portfolio = account.investment && !account.investment.solo ? account.investment : null;
+                  const balance = portfolio?.cash ?? account.balance;
                   const negative = account.investment ? balance < 0 : account.netBase < 0;
                   return (
                     <button
@@ -811,7 +837,7 @@ export function AccountPickerSheet({
                       <span className="min-w-0 flex-1">
                         <span className={`block truncate text-[14px] font-bold ${active ? "text-primary-dark" : "text-foreground"}`}>{account.name}</span>
                         <span className={`block truncate text-[12px] tabular ${negative ? "text-error" : "text-foreground-muted"}`}>
-                          {hide ? "•••••" : f.foreign(balance, account.currency)}
+                          {hide ? "•••••" : `${portfolio ? `${cashLabel} ` : ""}${f.foreign(balance, account.currency)}`}
                         </span>
                       </span>
                       {active ? <Check /> : null}

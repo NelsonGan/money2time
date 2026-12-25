@@ -1,0 +1,169 @@
+import { holdingPosition } from '~/features/investments/lib/investmentMath';
+import { getDb, getSQLite } from '~/lib/db/client';
+import { setActiveLedgerId } from '~/lib/db/ledgerScope';
+import { accountsRepository } from '~/lib/repositories/accountsRepository';
+import { investmentsRepository } from '~/lib/repositories/investmentsRepository';
+import {
+  mostToTransferOut,
+  settleInvestmentTransfer,
+} from '~/lib/repositories/investmentTransfers';
+import { recurringRulesRepository } from '~/lib/repositories/recurringRulesRepository';
+import { transactionsRepository } from '~/lib/repositories/transactionsRepository';
+
+import { openAppDatabase } from '../helpers/appDatabase';
+
+// Transfers to and from an investment that is one thing, on real SQLite.
+
+jest.mock('~/lib/db/client', () => ({ getSQLite: jest.fn(), getDb: jest.fn() }));
+jest.mock('expo-sqlite', () => ({ addDatabaseChangeListener: jest.fn() }));
+jest.mock('drizzle-orm', () => ({
+  ...jest.requireActual('../../node_modules/drizzle-orm/index.cjs'),
+  ...jest.requireActual('../../node_modules/drizzle-orm/sqlite-core/index.cjs'),
+}));
+
+let app: ReturnType<typeof openAppDatabase>;
+let bank: string;
+let kdi: string;
+let gold: string;
+
+function invest(name: string, unit: 'value' | 'gram') {
+  const accountId = accountsRepository.create({
+    name,
+    type: 'investment',
+    currency: 'MYR',
+    includeInTotals: true,
+    startingBalance: 0,
+  });
+  getSQLite().withTransactionSync(() => {
+    investmentsRepository.insertHolding(
+      {
+        accountId,
+        kind: unit === 'value' ? 'savings' : 'metal',
+        name,
+        symbol: null,
+        logoId: null,
+        unit,
+        currency: 'MYR',
+        assetId: null,
+        priceSource: 'manual',
+      },
+      true,
+      {
+        trade: {
+          type: 'buy',
+          date: '2026-09-01',
+          quantity: 1000,
+          price: 1,
+          fee: 0,
+          cashAmount: null,
+          transfer: null,
+        },
+        price: null,
+        priceDate: '2026-09-01',
+      },
+    );
+  });
+  return accountId;
+}
+
+beforeEach(() => {
+  app = openAppDatabase();
+  (getSQLite as jest.Mock).mockReturnValue(app.db);
+  (getDb as jest.Mock).mockReturnValue(app.orm);
+  setActiveLedgerId('default');
+  bank = accountsRepository.create({
+    name: 'Bank',
+    type: 'debit',
+    currency: 'MYR',
+    includeInTotals: true,
+    startingBalance: 5000,
+  });
+  kdi = invest('KDI Save', 'value');
+  gold = invest('Gold', 'gram');
+});
+
+afterEach(() => app.close());
+
+const move = (fromAccountId: string, toAccountId: string, amount: number, id = 't1') => {
+  getSQLite().withTransactionSync(() => {
+    transactionsRepository.createWithId(id, {
+      type: 'transfer',
+      amount,
+      currency: 'MYR',
+      date: '2026-10-05',
+      fromAccountId,
+      toAccountId,
+    });
+    settleInvestmentTransfer(id, true);
+  });
+};
+/** What an investment holds, what was put in, and the cash beside it. */
+const state = (accountId: string) => {
+  const holding = investmentsRepository.listHoldings().find((h) => h.accountId === accountId)!;
+  const { value, invested, gain } = holdingPosition(
+    holding,
+    investmentsRepository.listEntries([holding]),
+  );
+  const balance = accountsRepository.getBalances().find((b) => b.accountId === accountId)!.balance;
+  return { value, invested, gain, cash: balance + investmentsRepository.cashDelta(accountId) };
+};
+const bankBalance = () =>
+  accountsRepository.getBalances().find((b) => b.accountId === bank)!.balance;
+
+it('adds a transfer in to the investment, with no gain and no cash left over', () => {
+  move(bank, kdi, 200);
+  expect(state(kdi)).toEqual({ value: 1200, invested: 1200, gain: 0, cash: 0 });
+  expect(bankBalance()).toBe(4800);
+});
+
+it('takes a transfer out of the investment, and says the most there is', () => {
+  expect(mostToTransferOut(kdi, '2026-10-05', null)).toBe(1000);
+  expect(mostToTransferOut(bank, '2026-10-05', null)).toBeNull();
+  move(kdi, bank, 300);
+  expect(state(kdi)).toEqual({ value: 700, invested: 700, gain: 0, cash: 0 });
+  expect(bankBalance()).toBe(5300);
+  // Editing it counts its own money as still there.
+  expect(mostToTransferOut(kdi, '2026-10-05', 't1')).toBe(1000);
+  expect(mostToTransferOut(kdi, '2026-10-05', null)).toBe(700);
+});
+
+it('follows a transfer that is changed, sent elsewhere or deleted', () => {
+  move(bank, kdi, 200);
+  transactionsRepository.update('t1', { amount: 350 });
+  settleInvestmentTransfer('t1', false);
+  expect(state(kdi)).toMatchObject({ value: 1350, cash: 0 });
+
+  transactionsRepository.update('t1', { toAccountId: gold });
+  settleInvestmentTransfer('t1', true);
+  expect(state(kdi)).toMatchObject({ value: 1000, cash: 0 });
+
+  transactionsRepository.update('t1', { toAccountId: kdi });
+  settleInvestmentTransfer('t1', true);
+  expect(state(kdi)).toMatchObject({ value: 1350, cash: 0 });
+
+  transactionsRepository.softDelete('t1');
+  expect(state(kdi)).toMatchObject({ value: 1000, invested: 1000, cash: 0 });
+});
+
+it('keeps the money as cash where units would have to be bought', () => {
+  move(bank, gold, 200);
+  expect(state(gold)).toMatchObject({ value: 1000, cash: 200 });
+});
+
+it('adds every run of a recurring transfer, once', () => {
+  recurringRulesRepository.create({
+    name: 'Save',
+    type: 'transfer',
+    amount: 100,
+    currency: 'MYR',
+    fromAccountId: bank,
+    toAccountId: kdi,
+    recurrencePattern: 'monthly',
+    recurrenceInterval: 1,
+    nextRunDate: '2026-10-01',
+  } as Parameters<typeof recurringRulesRepository.create>[0]);
+  recurringRulesRepository.runDueTransactions('2026-12-02');
+  recurringRulesRepository.runDueTransactions('2026-12-02');
+  expect(state(kdi)).toEqual({ value: 1300, invested: 1300, gain: 0, cash: 0 });
+  expect(bankBalance()).toBe(4700);
+});

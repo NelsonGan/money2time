@@ -686,8 +686,8 @@ function TxForm({ tx, onClose }: { tx: Tx | null; onClose: () => void }) {
       </form>
 
       {picker === "account" ? <AccountPickerSheet value={draft.accountId} onClose={() => setPicker(null)} onChange={(id) => set({ accountId: id, currency: model.accountById.get(id)?.currency ?? draft.currency })} /> : null}
-      {picker === "from" ? <AccountPickerSheet value={draft.fromAccountId} disabledId={draft.toAccountId} onClose={() => setPicker(null)} onChange={(id) => set({ fromAccountId: id, toAmount: "" })} /> : null}
-      {picker === "to" ? <AccountPickerSheet value={draft.toAccountId} disabledId={draft.fromAccountId} onClose={() => setPicker(null)} onChange={(id) => set({ toAccountId: id, toAmount: "" })} /> : null}
+      {picker === "from" ? <AccountPickerSheet forTransfer value={draft.fromAccountId} disabledId={draft.toAccountId} onClose={() => setPicker(null)} onChange={(id) => set({ fromAccountId: id, toAmount: "" })} /> : null}
+      {picker === "to" ? <AccountPickerSheet forTransfer value={draft.toAccountId} disabledId={draft.fromAccountId} onClose={() => setPicker(null)} onChange={(id) => set({ toAccountId: id, toAmount: "" })} /> : null}
       {splitSeed ? (
         <SplitBillSheet
           total={amount ?? 0}

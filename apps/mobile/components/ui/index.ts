@@ -1,3 +1,4 @@
+export { ACCOUNT_HERO_LOGO_SIZE, AccountEditButton, AccountHero } from './AccountHero';
 export { AccountLogo } from './AccountLogo';
 export { AccountLogoPickerSheet } from './AccountLogoPickerSheet';
 export {

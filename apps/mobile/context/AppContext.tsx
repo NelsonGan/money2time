@@ -287,6 +287,7 @@ import {
   investmentsRepository,
   type InvestmentTradeInput,
 } from '~/lib/repositories/investmentsRepository';
+import { settleInvestmentTransfer } from '~/lib/repositories/investmentTransfers';
 import { itemsRepository } from '~/lib/repositories/itemsRepository';
 import { type LedgerInput, ledgersRepository } from '~/lib/repositories/ledgersRepository';
 import { transactionLocationFields } from '~/lib/repositories/mappers';
@@ -3430,12 +3431,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         current,
       );
       const hadTransfer = current?.transactionId != null;
-      runMutation(() => investmentsRepository.saveTrade(holdingId, trade, entryId), {
-        refresh: () => {
-          refreshInvestments();
-          if (trade.transfer || hadTransfer) refreshTransactions();
+      runMutation(
+        () => {
+          investmentsRepository.saveTrade(holdingId, trade, entryId);
+          // Money moved between two investments: the other one follows.
+          const transferId = current?.transactionId;
+          if (
+            transferId &&
+            investmentEntries.some(
+              (entry) => entry.id !== entryId && entry.transactionId === transferId,
+            )
+          ) {
+            getSQLite().withTransactionSync(() => {
+              settleInvestmentTransfer(transferId, false);
+            });
+          }
         },
-      });
+        {
+          refresh: () => {
+            refreshInvestments();
+            if (trade.transfer || hadTransfer) refreshTransactions();
+          },
+        },
+      );
       if (!entryId) {
         void trackEvent(AnalyticsEvents.INVESTMENT_TRADED, {
           // Units got for nothing: a bonus share, an airdrop, a staking reward.
@@ -4715,7 +4733,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           if (meta?.source !== 'autolog' && meta?.source !== 'notification_review') {
             // The ledger this was drafted in may be gone since (see the error).
             assertInOpenLedger(normalizedInput);
-            transactionsRepository.createWithId(id, normalizedInput, now);
+            if (normalizedInput.type === 'transfer') {
+              let invested = false;
+              getSQLite().withTransactionSync(() => {
+                transactionsRepository.createWithId(id, normalizedInput, now);
+                invested = settleInvestmentTransfer(id, true);
+              });
+              if (invested) refreshInvestments();
+            } else {
+              transactionsRepository.createWithId(id, normalizedInput, now);
+            }
           }
           // File into the requested album (when added/duplicated from one),
           // else auto-file into the active album, if one is set.
@@ -4816,6 +4843,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       insertTransferFeeRow,
       prepareFirstEntry,
       refreshAccountBalances,
+      refreshInvestments,
       resolveRelationNames,
       transferIsCrossCurrency,
     ],
@@ -5156,8 +5184,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         try {
           transactionsRepository.updateMany(normalizedUpdates, nextUpdatedAt);
           stored = true;
+          // What a transfer put into an investment follows its new amount, day or accounts.
+          let invested = false;
+          const moved = normalizedUpdates.filter(
+            ({ input }) =>
+              movesOtherAccounts(input) ||
+              'amount' in input ||
+              'toAmount' in input ||
+              'date' in input,
+          );
+          if (moved.length > 0) {
+            getSQLite().withTransactionSync(() => {
+              for (const { id, input } of moved) {
+                const before = transactionById.get(id);
+                const starts = (['type', 'fromAccountId', 'toAccountId'] as const).some(
+                  (key) => key in input && input[key] !== before?.[key],
+                );
+                if (settleInvestmentTransfer(id, starts)) invested = true;
+              }
+            });
+          }
           // A transfer that no longer pays for its trade: the trade let go of it.
           if (
+            invested ||
             normalizedUpdates.some(
               ({ id, input }) =>
                 movesOtherAccounts(input) &&

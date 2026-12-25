@@ -9,6 +9,10 @@ jest.mock('~/lib/db/client', () => ({
 jest.mock('~/lib/repositories/transactionsRepository', () => ({
   transactionsRepository: { create: jest.fn(), createWithId: jest.fn() },
 }));
+// What a run adds to an investment is tested on a real database, in db/investmentTransfers.test.ts.
+jest.mock('~/lib/repositories/investmentTransfers', () => ({
+  settleInvestmentTransfer: jest.fn(),
+}));
 jest.mock('~/lib/repositories/exchangeRatesRepository', () => ({
   exchangeRatesRepository: { listByBase: () => [] },
 }));

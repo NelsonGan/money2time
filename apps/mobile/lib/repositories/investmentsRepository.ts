@@ -11,6 +11,7 @@ import {
 } from '~/features/investments/lib/interestLines';
 import {
   groupEntriesByHolding,
+  holdingPosition,
   leavingWith,
   shortLines,
   sortInvestmentEntries,
@@ -33,7 +34,7 @@ import {
 import { newId, nowIso } from '~/utils/id';
 
 import { toInvestmentEntry, toInvestmentHolding } from './mappers';
-import { forgetLostTradeTransfers } from './tradeTransfers';
+import { forgetLostTradeTransfers, TRANSFER_SOURCE } from './tradeTransfers';
 import { type CreateTransactionInput, transactionsRepository } from './transactionsRepository';
 
 export type InvestmentHoldingInput = Pick<
@@ -277,12 +278,23 @@ class InvestmentsRepository {
         });
         transactionId = linked.id;
       } else {
-        if (linked) transactionsRepository.softDelete(linked.id);
+        // Let go of first: a line made by a transfer would be deleted with it.
+        if (linked) {
+          this.updateEntry(current.id, { transactionId: null }, now);
+          transactionsRepository.softDelete(linked.id);
+        }
         if (transfer) transactionId = transactionsRepository.create(transfer);
       }
+      const { source } = current;
       getDb()
         .update(investmentEntriesTable)
-        .set({ ...columns, transactionId, updatedAt: now })
+        .set({
+          ...columns,
+          transactionId,
+          // With no transfer left it is a line of the investment's own.
+          source: source === TRANSFER_SOURCE && !transactionId ? 'manual' : source,
+          updatedAt: now,
+        })
         .where(eq(investmentEntriesTable.id, current.id))
         .run();
       this.settleMoves([holdingId], now);
@@ -468,6 +480,16 @@ class InvestmentsRepository {
         now,
       );
     });
+  }
+
+  /** How much of a holding there was on a day and still is now, interest included. */
+  heldThrough(holding: InvestmentHolding, entries: InvestmentEntry[], day: string): number {
+    const history = this.historyOf(holding, entries);
+    const today = dayKeyFromDateLocal(new Date());
+    return Math.min(
+      holdingPosition(holding, history, day).quantity,
+      holdingPosition(holding, history, today).quantity,
+    );
   }
 
   /** What one move wrote in the open ledger: units leaving, units arriving, and the price that came along. */

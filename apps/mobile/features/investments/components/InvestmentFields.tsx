@@ -178,8 +178,9 @@ export function MoneyAccountField({
       ...accounts.filter(
         (other) =>
           other.id !== account?.id &&
-          // An investment on its own has no cash to pay with.
-          !solo.has(other.id) &&
+          // An investment on its own has no cash to pay with. One a transfer
+          // already goes to or comes from stays.
+          (other.id === value || !solo.has(other.id)) &&
           // The one already picked stays, even archived since.
           (other.id === value ||
             ((other.type === 'debit' || other.type === 'goal' || other.type === 'investment') &&
