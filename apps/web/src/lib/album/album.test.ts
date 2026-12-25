@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { billEffect, groupTotals, openShares, paidFrom, pairwiseDebts, simplifyDebts } from "./debts.ts";
 import { albumsOf, billPeople, parseGroup, type Bill, type Payment } from "./group.ts";
-import { balanceSelf, readValue, splitShares, valuesFor, type SplitInput } from "./split.ts";
+import { balanceSelf, readAmount, readValue, splitShares, valuesFor, type SplitInput } from "./split.ts";
 import { billBase, billRow, deletedBillRow, evenGroupRows, recordsPayment, settleRows, simplifyRow, undonePaymentRows } from "./writes.ts";
 
 const T = "2026-11-14T10:00:00.000Z";
@@ -260,6 +260,15 @@ test("a typed amount reads with either decimal mark", () => {
   assert.equal(readValue("1,234.50"), 1234.5);
   assert.equal(readValue("1.234,50"), 1234.5);
   assert.equal(readValue(""), 0);
+});
+
+test("1,200 is twelve hundred as money, and a decimal as a percentage", () => {
+  assert.equal(readAmount("1,200"), 1200);
+  assert.equal(readAmount("12,50"), 12.5);
+  assert.equal(readAmount(""), 0);
+  const input: SplitInput = { method: "amount", totalCents: 200000, people: ["a", "b"], values: { a: "", b: "1,200" }, selfId: "a" };
+  assert.deepEqual(balanceSelf(input, "b"), { a: "800", b: "1,200" });
+  assert.equal(readValue("33,333"), 33.333);
 });
 
 test("a change names the revisions it was planned from, so the Worker can refuse it as stale", () => {

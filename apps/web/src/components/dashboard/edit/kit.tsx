@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 
 import type { DashboardEditAction } from "@/lib/analytics";
 import { dayKeyOf, parseLocalDate } from "@/lib/backup/dates";
+import { pointAmount } from "@/lib/typed-amount";
 import type { Account, Category, Model } from "@/lib/backup/model";
 import type { RecurringRuleRow } from "@/lib/backup/types";
 import type { EditError as EditErrorCode, EditOp, EditResult, Sentiment } from "@/lib/cloud/edits";
@@ -358,9 +359,9 @@ export function evaluateAmount(text: string, locale: string): number | null {
   const group = decimal === "," ? "." : ",";
   let clean = text.replace(/\s/g, "").replace(/×|x|X|\*/g, "*").replace(/÷|\//g, "/").replace(/−/g, "-");
   if (!clean) return null;
-  // Group marks go; the decimal mark becomes a point. "1,500" in English is
-  // fifteen hundred, "1,5" in German is one and a half.
-  clean = clean.split(group).join("").split(decimal).join(".");
+  // The decimal mark becomes a point. A number with the other mark reads as in
+  // the app: "1,500" in English is fifteen hundred, "12,50" twelve and a half.
+  clean = clean.replace(/[\d.,]+/g, (number) => (number.includes(group) ? pointAmount(number) : number.replaceAll(decimal, ".")));
   if (!/^[\d.+\-*/]+$/.test(clean) || /[+\-*/]{2,}/.test(clean) || /^[*/]|[+\-*/]$/.test(clean)) return null;
   const tokens = clean.match(/\d*\.?\d+|[+\-*/]/g);
   if (!tokens || tokens.join("") !== clean) return null;

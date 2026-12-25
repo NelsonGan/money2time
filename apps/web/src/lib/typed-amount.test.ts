@@ -1,0 +1,22 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { pointAmount } from "./typed-amount.ts";
+
+test("a typed amount reads as it does in the app's Quick entry", () => {
+  const cases: [string, number, string?][] = [
+    ["12,50", 12.5],
+    ["12.5", 12.5],
+    ["1,200", 1200],
+    ["1.200", 1200],
+    ["-1,200", -1200],
+    ["1,234.56", 1234.56],
+    ["1.234,56", 1234.56],
+    ["1,234,567", 1234567],
+    ["1,20,000", 120000],
+    ["0,500", 0.5],
+    ["1.250", 1.25, "KWD"],
+    ["1,200", 1200, "KWD"],
+  ];
+  for (const [text, value, currency] of cases) assert.equal(Number(pointAmount(text, currency)), value, text);
+});

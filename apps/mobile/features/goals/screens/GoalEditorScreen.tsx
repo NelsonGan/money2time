@@ -40,6 +40,7 @@ import {
   toBalanceInputValue,
 } from '~/utils/formatters';
 import { storedDateNow } from '~/utils/transactionDate';
+import { parseTypedAmount } from '~/utils/typedAmount';
 
 interface GoalEditorScreenProps {
   accountId?: string;
@@ -220,9 +221,9 @@ export function GoalEditorScreen({ accountId, onClose, onOpenIconPicker }: GoalE
   }, [name, emojiManuallyPicked]);
 
   const currencySymbol = currencySymbolForCode(currency);
-  const parsedTarget = Number.parseFloat(target);
-  const parsedStarting = Number.parseFloat(startingAmount);
-  const parsedAutoSave = Number.parseFloat(autoSaveAmount);
+  const parsedTarget = parseTypedAmount(target, currency, existing?.goalTargetAmount) ?? NaN;
+  const parsedStarting = parseTypedAmount(startingAmount, currency) ?? NaN;
+  const parsedAutoSave = parseTypedAmount(autoSaveAmount, currency, inlineRule?.amount) ?? NaN;
   const todayKey = dayKeyFromDateLocal(new Date());
   const targetDateValid = !hasTargetDate || targetDate > todayKey;
   // Inline auto-save keeps v1 simple: only accounts already denominated in the
@@ -241,9 +242,9 @@ export function GoalEditorScreen({ accountId, onClose, onOpenIconPicker }: GoalE
     !showAutoSave ||
     !autoSaveEnabled ||
     (Number.isFinite(parsedAutoSave) && parsedAutoSave > 0 && autoSaveSource != null);
-  // Strict (Number, not parseFloat) so a typo like "1.2.3" blocks Save instead
+  // Strict (null for what is not one amount) so a typo like "1.2.3" blocks Save instead
   // of silently writing an adjustment to 1.2 — this field moves real money.
-  const parsedBalance = Number(balanceInput);
+  const parsedBalance = parseTypedAmount(balanceInput, currency) ?? NaN;
   const balanceValid =
     !isEditing || (balanceInput.trim().length > 0 && Number.isFinite(parsedBalance));
   // Save stays tappable; a gap is named under its field and scrolled to.
@@ -853,8 +854,8 @@ export function GoalEditorScreen({ accountId, onClose, onOpenIconPicker }: GoalE
             // balance pattern) so what the user sees next to the new symbol
             // is what gets saved, with no hidden save-time conversion.
             const convertField = (raw: string, set: (v: string) => void) => {
-              const parsed = Number.parseFloat(raw);
-              if (Number.isFinite(parsed) && parsed > 0) {
+              const parsed = parseTypedAmount(raw, currency);
+              if (parsed !== null && parsed > 0) {
                 set(String(convert(parsed, currency, code, rateTable).value));
               }
             };

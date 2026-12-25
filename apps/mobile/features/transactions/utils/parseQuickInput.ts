@@ -1,76 +1,82 @@
 import { MAJOR_CURRENCIES } from '~/constants/appDefaults';
+import { parseNumber } from '~/utils/moneyText';
+import type { NumberFormat } from '~/utils/typedAmount';
 
 import { extractTags } from '../lib/tags';
-
-export function parseTaggedQuickInput(raw: string) {
-  // A pending # opens suggestions. It must not change the note and clear
-  // a category the user chose before typing the hashtag.
-  const { text, tags } = extractTags(raw.replace(/(?:^|\s)#$/, ''));
-  return { ...parseAmountAndNote(text, true), tags: tags || null };
-}
 
 export interface ParsedQuickInput {
   amount: number | null;
   note: string;
 }
 
-const NUMBER_TOKEN_PATTERN = /(?:^|\s)([+\-]?\d{1,12}(?:[.,]\d{1,4})?)(?=\s|$)/g;
-const NUMBER_ANYWHERE_PATTERN = /([+\-]?\d{1,12}(?:[.,]\d{1,4})?)/;
-
-function toNumber(token: string): number | null {
-  const normalized = token.replace(/,/g, '.');
-  const value = Number(normalized);
-  if (!Number.isFinite(value)) return null;
-  return Math.abs(value);
+/** What the text alone cannot tell about its amount. */
+export interface QuickInputFormat extends NumberFormat {
+  /** The entry's currency: some have three decimals. */
+  currency?: string;
 }
 
-export function parseQuickInput(raw: string): ParsedQuickInput {
-  return parseAmountAndNote(raw, false);
+export function parseTaggedQuickInput(raw: string, format: QuickInputFormat = {}) {
+  // A pending # opens suggestions. It must not change the note and clear
+  // a category the user chose before typing the hashtag.
+  const { text, tags } = extractTags(raw.replace(/(?:^|\s)#$/, ''));
+  return { ...parseAmountAndNote(text, true, format), tags: tags || null };
 }
 
-// Never read an amount out of a rejected hashtag such as #trip.2026.
-// Voice entry still uses the original number-anywhere fallback.
-function fallbackNumber(text: string, typed: boolean) {
-  if (!typed) return text.match(NUMBER_ANYWHERE_PATTERN);
-  for (const match of text.matchAll(/(?:^|\s)#\S*|([+\-]?\d{1,12}(?:[.,]\d{1,4})?)/g)) {
-    if (match[1]) return match;
-  }
-  return null;
+export function parseQuickInput(raw: string, format: QuickInputFormat = {}): ParsedQuickInput {
+  return parseAmountAndNote(raw, false, format);
 }
 
-function parseAmountAndNote(raw: string, typed: boolean): ParsedQuickInput {
+function amountPatterns(spaces: string) {
+  // Grouped digits first, else "1,200.50" would stop at "1,200". Commas also
+  // group in lakhs (1,20,000). parseNumber decides what the marks mean.
+  const grouped = [
+    '\\d{1,3}(?:,\\d{3})+(?:\\.\\d{1,4})?',
+    '\\d{1,2}(?:,\\d{2})+,\\d{3}(?:\\.\\d{1,4})?',
+    '\\d{1,3}(?:\\.\\d{3})+(?:,\\d{1,4})?',
+    `\\d{1,3}(?:[${spaces}'’]\\d{3})+(?:[.,]\\d{1,4})?`,
+  ].join('|');
+  const amount = `[+-]?(?:(?:${grouped})(?!\\d)|\\d{1,12}(?:[.,]\\d{1,4})?)`;
+  return {
+    token: new RegExp(`(?:^|\\s)(${amount})(?=\\s|$)`, 'g'),
+    anywhere: new RegExp(`(${amount})`, 'g'),
+    outsideHashtags: new RegExp(`(?:^|\\s)#\\S*|(${amount})`, 'g'),
+  };
+}
+// No-break spaces only ever group. An ordinary space also separates "iPhone 15"
+// from its price, so it groups only where numbers are written that way.
+const NO_BREAK_SPACES = '\\u00a0\\u202f\\u2009';
+const PATTERNS = amountPatterns(NO_BREAK_SPACES);
+const SPACED_PATTERNS = amountPatterns(` ${NO_BREAK_SPACES}`);
+
+/** The last number that stands alone, else the first one glued to other text. */
+function findAmount(text: string, typed: boolean, format: QuickInputFormat) {
+  const patterns = format.groupsWithSpaces ? SPACED_PATTERNS : PATTERNS;
+  const standalone = [...text.matchAll(patterns.token)];
+  // Never read an amount out of a rejected hashtag such as #trip.2026.
+  // Voice entry still reads a number anywhere.
+  const match =
+    standalone[standalone.length - 1] ??
+    [...text.matchAll(typed ? patterns.outsideHashtags : patterns.anywhere)].find(
+      (candidate) => candidate[1],
+    );
+  if (!match) return null;
+  const token = match[1];
+  const start = (match.index ?? 0) + match[0].length - token.length;
+  return { token, start, end: start + token.length };
+}
+
+function parseAmountAndNote(
+  raw: string,
+  typed: boolean,
+  format: QuickInputFormat,
+): ParsedQuickInput {
   const trimmed = raw.trim();
-  if (!trimmed) return { amount: null, note: '' };
-
-  const standaloneNumbers: { token: string; start: number; end: number }[] = [];
-  for (const match of trimmed.matchAll(NUMBER_TOKEN_PATTERN)) {
-    const token = match[1];
-    const leadOffset = match[0].length - token.length;
-    const start = (match.index ?? 0) + leadOffset;
-    const end = start + token.length;
-    standaloneNumbers.push({ token, start, end });
-  }
-
-  if (standaloneNumbers.length > 0) {
-    const pick = standaloneNumbers[standaloneNumbers.length - 1];
-    const amount = toNumber(pick.token);
-    const note = (trimmed.slice(0, pick.start) + ' ' + trimmed.slice(pick.end))
-      .replace(/\s+/g, ' ')
-      .trim();
-    return { amount, note };
-  }
-
-  const fallback = fallbackNumber(trimmed, typed);
-  if (fallback) {
-    const token = fallback[1];
-    const start = fallback.index ?? 0;
-    const end = start + token.length;
-    const amount = toNumber(token);
-    const note = (trimmed.slice(0, start) + trimmed.slice(end)).replace(/\s+/g, ' ').trim();
-    return { amount, note };
-  }
-
-  return { amount: null, note: trimmed };
+  const found = findAmount(trimmed, typed, format);
+  if (!found) return { amount: null, note: trimmed };
+  return {
+    amount: parseNumber(found.token, format),
+    note: (trimmed.slice(0, found.start) + trimmed.slice(found.end)).replace(/\s+/g, ' ').trim(),
+  };
 }
 
 function escapeRegex(input: string): string {
@@ -113,40 +119,22 @@ export function stripCurrencyTokens(note: string): string {
  * Replace just the note portion of `originalText` with `newNote`, preserving
  * the user's amount position. Returns `newNote` if no amount is present.
  */
-export function replaceNoteInQuickInput(originalText: string, newNote: string): string {
+export function replaceNoteInQuickInput(
+  originalText: string,
+  newNote: string,
+  format: QuickInputFormat = {},
+): string {
   const { text, tags } = extractTags(originalText);
-  const replaced = replaceNote(text, newNote);
+  const replaced = replaceNote(text, newNote, format);
   return tags ? `${replaced} ${tags}` : replaced;
 }
 
-function replaceNote(trimmed: string, newNote: string) {
-  if (!trimmed) return newNote;
-
-  let amountToken: string | null = null;
-  let amountStart = -1;
-  let amountEnd = -1;
-  let lastMatch: RegExpExecArray | null = null;
-  for (const m of trimmed.matchAll(NUMBER_TOKEN_PATTERN)) {
-    lastMatch = m as unknown as RegExpExecArray;
-  }
-  if (lastMatch) {
-    amountToken = lastMatch[1];
-    const leadOffset = lastMatch[0].length - amountToken.length;
-    amountStart = (lastMatch.index ?? 0) + leadOffset;
-    amountEnd = amountStart + amountToken.length;
-  } else {
-    const fallback = fallbackNumber(trimmed, true);
-    if (fallback) {
-      amountToken = fallback[1];
-      amountStart = fallback.index ?? 0;
-      amountEnd = amountStart + amountToken.length;
-    }
-  }
-
-  if (amountToken == null) return newNote;
-
-  const before = trimmed.slice(0, amountStart).trim();
-  const after = trimmed.slice(amountEnd).trim();
+function replaceNote(trimmed: string, newNote: string, format: QuickInputFormat) {
+  const found = findAmount(trimmed, true, format);
+  if (!found) return newNote;
+  const amountToken = found.token;
+  const before = trimmed.slice(0, found.start).trim();
+  const after = trimmed.slice(found.end).trim();
 
   // amount at start (and only at start): "20 he" → "20 newNote"
   if (before.length === 0) return `${amountToken} ${newNote}`;
