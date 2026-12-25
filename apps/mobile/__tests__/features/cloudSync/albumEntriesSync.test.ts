@@ -435,6 +435,36 @@ async function twoCopies() {
 const entryOf = (phone: Phone, id: string) =>
   phone.app.all('SELECT * FROM transactions WHERE id = ?', id)[0];
 
+it('data replaced on one phone never comes back on the accounts it had', async () => {
+  const original = await originalPhone();
+  const second = openPhone('second', { accounts: false, ownTrip: false });
+  await second.sync();
+  receiveTrip();
+  await round(second);
+  await later();
+  // An import or a reset: the accounts and entries go, the trip is still shared.
+  pointAt(original);
+  original.app.connection.exec(`
+    DELETE FROM transaction_splits; DELETE FROM transactions; DELETE FROM accounts;
+    INSERT INTO accounts (id, ledger_id, name, type, currency, starting_balance, sort_order, created_at, updated_at)
+      VALUES ('new', 'default', 'New', 'cash', 'MYR', 0, 0, '${START}', '${START}');`);
+  const now = { ...env, currencyOf: () => 'MYR', defaultPaybackAccountId: 'new' };
+  for (const phone of [original, original, second, original, second]) {
+    await phone.sync();
+    projectGroup(TRIP, now);
+  }
+  for (const phone of [original, second]) {
+    expect(entryOf(phone, 'hotel')).toMatchObject({ account_id: null, deleted_at: null });
+  }
+  // The user chooses the account: what was paid back is on it too.
+  pointAt(original);
+  projectGroup(TRIP, now, { expenseId: 'hotel', hints: { entry: { accountId: 'new' } } });
+  expect(entryOf(original, 'hotel')).toMatchObject({ account_id: 'new', amount: 600 });
+  expect(
+    original.app.all(`SELECT id FROM transactions WHERE type = 'transfer' AND deleted_at IS NULL`),
+  ).toEqual([]);
+});
+
 it('keeps a note and a receipt added to either copy, whichever one stands', async () => {
   const { original, second } = await twoCopies();
   second.app.connection.exec(

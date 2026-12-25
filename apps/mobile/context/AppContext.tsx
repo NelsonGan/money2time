@@ -2608,15 +2608,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         // The rules still run, on the day their next run date shows.
         reportError(error, { scope: 'recurring_repair' });
       }
-      const processedRules = recurringRulesRepository.runDueTransactions(storedDateNow(), 10, {
-        feeNote: I18n.t('transactions.editor.transfer_fee.row_note'),
-      });
+      // Before the rules: a recurring transfer out can need the money these add.
       try {
         runDueContributions(({ name }) => String(I18n.t('investments.bought_note', { name })));
       } catch (error) {
         // They stay due, and the rest of the app still loads.
         reportError(error, { scope: 'investment_contributions' });
       }
+      const processedRules = recurringRulesRepository.runDueTransactions(storedDateNow(), 10, {
+        feeNote: I18n.t('transactions.editor.transfer_fee.row_note'),
+      });
       perfMark('recurring_run');
       const trueHourlyRate = effectiveCurrentWage?.trueHourlyRate ?? 0;
 
@@ -3681,19 +3682,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         interest,
       };
       const source = accounts.find((item) => item.id === holding.accountId);
+      const move = (into: Parameters<typeof accountsRepository.moveInvestment>[1]) => {
+        accountsRepository.moveInvestment(from, into);
+        // Put away with nothing left in it: as with any archived account, what
+        // repeats to or from it pauses, or it would go on out of sight.
+        if (from.emptied && accountsRepository.getById(from.emptied)?.archivedAt) {
+          recurringRulesRepository.deactivateRulesForAccount(from.emptied);
+        }
+      };
       runMutation(
         () => {
           if (same) {
             const there = holdingPosition(same, entriesOf(same.id));
             // The fresher price of the two is what all of it is worth.
             const fresher = (before.priceDate ?? '') > (there.priceDate ?? '');
-            accountsRepository.moveInvestment(from, {
+            move({
               holdingId: same.id,
               price: fresher ? price : null,
             });
             return;
           }
-          accountsRepository.moveInvestment(from, {
+          move({
             account: accountId ?? {
               name,
               type: 'investment',
@@ -3713,6 +3722,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         {
           refresh: () => {
             if (accountId === null || from.emptied) refreshAccountsAndGroups();
+            if (from.emptied) refreshRecurringRules();
             refreshInvestments();
           },
         },
@@ -3728,6 +3738,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       investmentHoldings,
       refreshAccountsAndGroups,
       refreshInvestments,
+      refreshRecurringRules,
       runMutation,
     ],
   );

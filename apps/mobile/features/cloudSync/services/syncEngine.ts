@@ -539,13 +539,23 @@ function localGroupEntryStands(table: string, local: Row, stored: Row): boolean 
   return groupEntryStands(table, local, stored) && !deletedForGood(table, stored);
 }
 
-/** This phone's copy of a shared album's entry when it stands over a pulled one, else null. */
+/**
+ * This phone's copy of a shared album's entry when it stands over a pulled
+ * one, else null. Not on an account that is gone (another phone replaced or
+ * erased the user's data): it would come back on it, on every phone.
+ */
 function groupEntryKeptHere(table: string, pulled: Row): Row | null {
   if (table !== 'transactions' && table !== 'transaction_splits') return null;
-  const local = getSQLite().getFirstSync<Row>(`SELECT * FROM "${table}" WHERE id = ?`, [
+  const db = getSQLite();
+  const local = db.getFirstSync<Row>(`SELECT * FROM "${table}" WHERE id = ?`, [
     String(pulled.id ?? ''),
   ]);
-  return local && localGroupEntryStands(table, local, pulled) ? local : null;
+  if (!local || !localGroupEntryStands(table, local, pulled)) return null;
+  const account = groupEntryAccount(table, local);
+  const gone =
+    account !== null &&
+    !db.getFirstSync('SELECT 1 FROM accounts WHERE id = ? AND deleted_at IS NULL', [account]);
+  return gone ? null : local;
 }
 
 function collectAssetRefs(

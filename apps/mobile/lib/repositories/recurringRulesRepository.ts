@@ -48,7 +48,7 @@ import { storedDateNow, toStoredDate, toStoredDateOrNull } from '~/utils/transac
 
 import { exchangeRatesRepository } from './exchangeRatesRepository';
 import { investmentsRepository } from './investmentsRepository';
-import { settleInvestmentTransfer } from './investmentTransfers';
+import { settleInvestmentTransfer, worthAccountIds } from './investmentTransfers';
 import { ledgersRepository } from './ledgersRepository';
 import { toRecurringRule } from './mappers';
 import {
@@ -965,6 +965,16 @@ class RecurringRulesRepository {
       .slice(0, maxRules);
 
     if (dueRules.length === 0) return [];
+
+    // Each rule catches up on all its days at once. What goes into an investment
+    // is there first, then between two, then what comes out: a withdrawal only
+    // takes what there was on its own day, but has to find it.
+    if (dueRules.filter(({ type }) => type === 'transfer').length > 1) {
+      const worth = worthAccountIds();
+      const rank = ({ fromAccountId, toAccountId }: RecurringTransactionRule) =>
+        !worth.has(fromAccountId ?? '') ? 0 : worth.has(toAccountId ?? '') ? 1 : 2;
+      dueRules.sort((a, b) => rank(a) - rank(b));
+    }
 
     // Build the FX context so generated transactions carry the same frozen
     // reporting snapshot / account-currency value / cross-currency to-amount

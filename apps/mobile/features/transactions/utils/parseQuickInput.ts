@@ -145,11 +145,14 @@ function replaceNote(trimmed: string, newNote: string, format: QuickInputFormat)
   const amountToken = found.token;
   const before = trimmed.slice(0, found.start).trim();
   const after = trimmed.slice(found.end).trim();
+  // Where a space groups thousands, "Bus 42" and 150 would read as 42,150.
+  // Two spaces never group.
+  const gap = format.groupsWithSpaces && /\d$/.test(latinNumbers(newNote)) ? '  ' : ' ';
 
   // amount at start (and only at start): "20 he" → "20 newNote"
   if (before.length === 0) return `${amountToken} ${newNote}`;
   // amount at end (and only at end): "he 20" → "newNote 20"
-  if (after.length === 0) return `${newNote} ${amountToken}`;
+  if (after.length === 0) return `${newNote}${gap}${amountToken}`;
   // amount somewhere in the middle: preserve "newNote amount" ordering
-  return `${newNote} ${amountToken}`;
+  return `${newNote}${gap}${amountToken}`;
 }

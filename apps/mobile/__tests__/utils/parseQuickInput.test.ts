@@ -96,6 +96,19 @@ describe('commas, dots and spaces in an amount', () => {
     );
   });
 
+  it.each([
+    ['bus 150', 'Bus 42', 150],
+    ['bus 150,50', 'Bus 42', 150.5],
+    ['iph 1 200', 'iPhone 15', 1200],
+    ['my iph 999 now', 'iPhone 15', 999],
+    ['caf 150 #trip', 'Room 7', 150],
+    ['bus 150', 'حافلة ٤٢', 150],
+  ])('keeps the amount of %p when the suggestion %p ends in a number', (text, note, amount) => {
+    const format = languageNumberFormat('fr');
+    const next = replaceNoteInQuickInput(text, note, format);
+    expect(parseTaggedQuickInput(next, format)).toMatchObject({ amount, note });
+  });
+
   it('knows how each language writes numbers', () => {
     expect(languageNumberFormat('en')).toEqual({ decimalMark: '.', groupsWithSpaces: false });
     expect(languageNumberFormat('de')).toEqual({ decimalMark: ',', groupsWithSpaces: false });
