@@ -303,6 +303,8 @@ describe('wage', () => {
 });
 
 describe('instalment fee', () => {
+  const picked = jest.fn();
+  beforeEach(() => picked.mockReset());
   const openFee = (fee: Props | null, currency = 'USD') =>
     open(InstalmentSheet, {
       visible: true,
@@ -311,6 +313,7 @@ describe('instalment fee', () => {
       currency,
       firstPaymentIso: '2027-01-15',
       onApply: saved,
+      onPickFirstPayment: picked,
       onClose: jest.fn(),
     });
   const feeField = () => {
@@ -351,6 +354,39 @@ describe('instalment fee', () => {
     typeInto(feeField(), feeField().value.slice(0, -1) + '5');
     find((_type, props) => props?.testID === 'instalment-sheet-done')[0].onPress();
     expect(saved.mock.calls[0][0].fee).toEqual({ mode, value: 1.235 });
+  });
+
+  it('does not leave for the date with a fee that cannot be read', () => {
+    openFee({ mode: 'amount', value: 5 });
+    const pickDate = () =>
+      find((_type, props) => props?.label === 'instalments.first_payment')[0].onPress();
+    typeInto(feeField(), '1.2.3');
+    pickDate();
+    expect(picked).not.toHaveBeenCalled();
+    typeInto(feeField(), '1.2');
+    pickDate();
+    expect(picked).toHaveBeenCalledWith(
+      expect.objectContaining({ fee: { mode: 'amount', value: 1.2 } }),
+    );
+  });
+
+  it('starts over when the fee changes between a percentage and money', () => {
+    const switchTo = (mode: string) => {
+      find((_type, props) => props?.testIDPrefix === 'instalment-fee-mode-')[0].onChange(mode);
+      render();
+    };
+    region(',', '.');
+    openFee({ mode: 'percent', value: 3.125 });
+    typeInto(feeField(), '3,126');
+    switchTo('percent_per_payment');
+    expect(feeField().value).toBe('3,126');
+    switchTo('amount');
+    expect(feeField().value).toBe('');
+    typeInto(feeField(), '50');
+    switchTo('amount');
+    expect(feeField().value).toBe('50');
+    switchTo('percent');
+    expect(feeField().value).toBe('');
   });
 
   it('says that a fee cannot be read, where it is typed', () => {

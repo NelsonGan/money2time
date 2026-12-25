@@ -449,6 +449,8 @@ export function InstalmentSheet({
                             value={feeMode}
                             onChange={(mode) => {
                               void triggerHaptic('selection');
+                              // 3.125% is not a fee of 3.125: it is typed again.
+                              if ((mode === 'amount') !== (feeMode === 'amount')) setFeeText('');
                               setFeeMode(mode);
                             }}
                             size="small"
@@ -534,6 +536,8 @@ export function InstalmentSheet({
                         : formatPlanDay(firstPaymentIso)
                     }
                     onPress={() => {
+                      // The sheet comes back with what it leaves with, so not without the fee.
+                      if (badFee) return;
                       void triggerHaptic('selection');
                       onPickFirstPayment({ ...nextChoiceWithFee(), totalOverride });
                     }}
