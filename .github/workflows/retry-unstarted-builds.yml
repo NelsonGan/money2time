@@ -4,7 +4,7 @@ name: Retry unstarted store builds
 # the job and the whole CI / CD run fails, although nothing is wrong with the
 # commit. This starts that one job again once the run has finished (GitHub
 # cannot re-run a job of a run that is still going), at most twice, and only
-# while its commit is still the newest on main
+# while no later commit on main changes the app
 # (.github/scripts/retry-unstarted-builds.sh).
 run-name: 'Retry unstarted store builds · ${{ github.event.workflow_run.head_sha }}'
 
@@ -34,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          sparse-checkout: .github/scripts
+          sparse-checkout: .github
       - name: Start the build again if it never got a machine
         env:
           GH_TOKEN: ${{ github.token }}

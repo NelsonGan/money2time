@@ -748,7 +748,7 @@ The app's JavaScript updates over the air through [HotUpdater](https://hot-updat
 
 ### How a release ships
 
-Every push to `main` that changes the app builds both platforms and follows the independent update process below. A push that only touches the website, the Workers, App Studio, the app's tests, `.github/` or docs (`NON_APP_PATHS` in `deploy.yml`) does neither: its store build would be the same app under a new build number.
+Every push to `main` that changes the app builds both platforms and follows the independent update process below. A push that only touches the website, the Workers, App Studio, `.github/` or docs (`NON_APP_PATHS` in `deploy.yml`) does neither: its store build would be the same app under a new build number. A push that only touches the app's tests does both, because it may repair the test that held an earlier merge back.
 
 | When                                    | What ships                                                                 | Who it reaches                        |
 | --------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------- |
@@ -794,7 +794,7 @@ Create the iOS release in App Store Connect. Android goes to Google Play's produ
 
 The beta deploy preloads `ota-store-base.mjs` for HotUpdater 1.2.5. The CLI normally looks for an imported store binary on the channel it deploys to. Only that lookup switches from beta to production, matching the same platform and fingerprint. Older OTA patch bases still come from beta. HotUpdater picks one eligible store build, preferring the one marked as live and otherwise using the newest registration. A newly uploaded build may still be in review. Phones on other builds can download the full entry file. Promotion reuses the same patches. On a CLI upgrade, check both the lookup and the import against the installed CLI before releasing.
 
-When GitHub has no machine for a store build within 15 minutes, it drops the job ("not acquired by Runner") and the run fails. `retry-unstarted-builds.yml` starts that job again after the run ends, up to twice, only while the commit is still the newest on `main`: an older commit's build would take a higher build number than a newer one's.
+When GitHub has no machine for a store build within 15 minutes, it drops the job ("not acquired by Runner") and the run fails. `retry-unstarted-builds.yml` starts that job again after the run ends, up to twice, only while no later commit on `main` changes the app: an older commit's build would take a higher build number than a newer one's.
 
 A build counts once it is uploaded, not once it is released: until you release it nobody runs it, and updates to its fingerprint wait for it. If a store rejects it, cut a new one (`profile: production`).
 
