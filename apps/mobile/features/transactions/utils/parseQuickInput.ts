@@ -29,12 +29,12 @@ function amountPatterns(spaces: string) {
   // Grouped digits first, else "1,200.50" would stop at "1,200". Commas also
   // group in lakhs (1,20,000). parseNumber decides what the marks mean.
   const grouped = [
-    '\\d{1,3}(?:,\\d{3})+(?:\\.\\d{1,4})?',
-    '\\d{1,2}(?:,\\d{2})+,\\d{3}(?:\\.\\d{1,4})?',
+    '\\d{1,3}(?:,\\d{3})+(?:[.٫]\\d{1,4})?',
+    '\\d{1,2}(?:,\\d{2})+,\\d{3}(?:[.٫]\\d{1,4})?',
     '\\d{1,3}(?:\\.\\d{3})+(?:,\\d{1,4})?',
-    `\\d{1,3}(?:[${spaces}'’]\\d{3})+(?:[.,]\\d{1,4})?`,
+    `\\d{1,3}(?:[${spaces}'’]\\d{3})+(?:[.,٫]\\d{1,4})?`,
   ].join('|');
-  const amount = `[+-]?(?:(?:${grouped})(?!\\d)|\\d{1,12}(?:[.,]\\d{1,4})?)`;
+  const amount = `[+-]?(?:(?:${grouped})(?!\\d)|\\d{1,12}(?:[.,٫]\\d{1,4})?|٫\\d{1,4})`;
   return {
     token: new RegExp(`(?:^|\\s)(${amount})(?=\\s|$)`, 'g'),
     anywhere: new RegExp(`(${amount})`, 'g'),
@@ -62,7 +62,17 @@ function findAmount(raw: string, typed: boolean, format: QuickInputFormat) {
   if (!match) return null;
   const end = (match.index ?? 0) + match[0].length;
   const start = end - match[1].length;
-  return { token: raw.slice(start, end), start, end };
+  const token = raw.slice(start, end);
+  // Arabic digits that go on past the match, or start with a mark, are not one
+  // amount, and a part of one is never read.
+  if (
+    /[٠-٩۰-۹]/.test(token) &&
+    (/^[.,٫'’]?\d/.test(text.slice(end)) ||
+      /(?:\d[.,٫'’]?|(?:^|\s)[.,])$/.test(text.slice(0, start)))
+  ) {
+    return null;
+  }
+  return { token, start, end };
 }
 
 function parseAmountAndNote(

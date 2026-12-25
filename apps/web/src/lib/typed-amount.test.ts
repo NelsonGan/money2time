@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { decimalMark, pointAmount } from "./typed-amount.ts";
+import { decimalMark, evaluateAmount, pointAmount } from "./typed-amount.ts";
 
 test("a typed amount reads as it does in the app's Quick entry", () => {
   const cases: [text: string, value: number, currency?: string, mark?: string][] = [
@@ -32,4 +32,44 @@ test("a typed amount reads as it does in the app's Quick entry", () => {
 test("the decimal mark follows the language", () => {
   assert.equal(decimalMark("en"), ".");
   assert.equal(decimalMark("fr"), ",");
+});
+
+test("a form's amount is one amount or a sum, else nothing, in every language", () => {
+  const cases: [text: string, en: number | null, de: number | null][] = [
+    ["12,50", 12.5, 12.5],
+    ["12.50", 12.5, 12.5],
+    ["1200", 1200, 1200],
+    [".5", 0.5, 0.5],
+    ["-5", -5, -5],
+    ["1,234.56", 1234.56, 1234.56],
+    ["1.234,56", 1234.56, 1234.56],
+    // The browser's own mark is a decimal mark, the other one groups.
+    ["1,200", 1200, 1.2],
+    ["1.200", 1.2, 1200],
+    ["1,200+50", 1250, 51.2],
+    ["1.200+50", 51.2, 1250],
+    ["12+3.5", 15.5, 15.5],
+    ["30/3", 10, 10],
+    ["4x2,5", 10, 10],
+    ["100-2x10", 80, 80],
+    ["1,234,567+1", 1234568, null],
+    ["1.234.567+1", null, 1234568],
+    ["1.234.56", null, null],
+    ["1,234,56", null, null],
+    ["12.500.00", null, null],
+    ["12,500,00", null, null],
+    ["1.2.3", null, null],
+    ["1,2,3", null, null],
+    ["1.2.3+5", null, null],
+    ["5+1.234.56", null, null],
+    ["1,2.5", null, null],
+    ["5+", null, null],
+    ["5++5", null, null],
+    ["abc", null, null],
+    ["", null, null],
+  ];
+  for (const [text, en, de] of cases) {
+    assert.equal(evaluateAmount(text, "en"), en, `${text} en`);
+    for (const locale of ["de", "fr", "pl", "id"]) assert.equal(evaluateAmount(text, locale), de, `${text} ${locale}`);
+  }
 });

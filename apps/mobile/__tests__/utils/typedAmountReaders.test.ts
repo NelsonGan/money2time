@@ -7,7 +7,10 @@ jest.mock('expo-localization', () => ({ getLocales: () => mockRegion.locales }))
 
 import { ALL_CURRENCIES } from '~/constants/appDefaults';
 import { parseAutoLogAmount } from '~/features/transactions/lib/autoLog';
-import { parseQuickInput } from '~/features/transactions/utils/parseQuickInput';
+import {
+  parseQuickInput,
+  parseTaggedQuickInput,
+} from '~/features/transactions/utils/parseQuickInput';
 import { deviceNumberFormat, parseTypedAmount } from '~/utils/typedAmount';
 
 const region = (decimalSeparator: string | null, digitGroupingSeparator: string | null) => [
@@ -36,6 +39,29 @@ describe('deviceNumberFormat', () => {
   ])('%s region', (name, decimalMark, groupsWithSpaces) => {
     setRegion(name);
     expect(deviceNumberFormat()).toEqual({ decimalMark, groupsWithSpaces });
+  });
+});
+
+describe('Arabic text in Quick entry', () => {
+  it.each<[string, string, number | null, string]>([
+    ['قهوة ١٢،٥٠', 'SAR', 12.5, 'قهوة'],
+    ['قهوة ٫٥٠٠', 'KWD', 0.5, 'قهوة'],
+    ['قهوة ٫٥٠', 'SAR', 0.5, 'قهوة'],
+    ['إيجار ١٬٢٣٤،٥٠', 'SAR', 1234.5, 'إيجار'],
+    ['قهوة، ١٢', 'SAR', 12, 'قهوة،'],
+    ['1200 شقة ٥', 'SAR', 5, '1200 شقة'],
+    // Not one amount: nothing, rather than a part of it.
+    ['قهوة ١٢٫٥٠٫٣', 'SAR', null, 'قهوة ١٢٫٥٠٫٣'],
+    ['قهوة ١٢،٥٠،٣', 'SAR', null, 'قهوة ١٢،٥٠،٣'],
+    ['قهوة .٥٠٠', 'KWD', null, 'قهوة .٥٠٠'],
+    ['قهوة ١٢٣٤٥٦٧٨٩٠١٢٣', 'SAR', null, 'قهوة ١٢٣٤٥٦٧٨٩٠١٢٣'],
+  ])('%p in %s', (text, currency, amount, note) => {
+    for (const name of REGION_NAMES) {
+      setRegion(name);
+      const format = { ...deviceNumberFormat(), currency };
+      expect(parseQuickInput(text, format)).toEqual({ amount, note });
+      expect(parseTaggedQuickInput(text, format)).toEqual({ amount, note, tags: null });
+    }
   });
 });
 
@@ -138,6 +164,13 @@ const INPUTS = [
   '1.2.3',
   '1,2,3',
   '12.50.5',
+  '1.234.56',
+  '12.500.00',
+  '١٢٫٥٠',
+  '١٢،٥٠',
+  '١٬٢٠٠',
+  '٫٥٠٠',
+  '١٢٫٥٠٫٣',
   '12a',
   'abc',
   '',
@@ -226,6 +259,13 @@ describe('old reader against the new one', () => {
         '1,2,3: 1 -> null',
         '12.50.5: 12.5 -> null',
         '12a: 12 -> null',
+        '1.234.56: 1.234 -> null',
+        '12.500.00: 12.5 -> null',
+        // Arabic digits and marks, which were not read at all.
+        '١٢٫٥٠: null -> 12.5',
+        '١٢،٥٠: null -> 12.5',
+        '١٬٢٠٠: null -> 1200',
+        '٫٥٠٠: null -> 0.5',
       ]),
     );
   });
@@ -263,6 +303,14 @@ describe('old reader against the new one', () => {
         "1'200: 1 -> 1200",
         "1'200.50: 1 -> 1200.5",
         '1’200: 1 -> 1200',
+        // Not one amount: the part before the last mark was read already, and now by the rule.
+        '1.234.56: 1.234 -> 1234 (money dinar/comma dinar/spaced)',
+        '12.500.00: 12.5 -> 12500 (money dinar/comma dinar/spaced)',
+        // Arabic digits and marks, which were not read at all.
+        '١٢٫٥٠: null -> 12.5',
+        '١٢،٥٠: null -> 12.5',
+        '١٬٢٠٠: null -> 1200',
+        '٫٥٠٠: null -> 0.5',
       ]),
     );
   });

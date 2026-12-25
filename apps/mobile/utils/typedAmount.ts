@@ -30,19 +30,23 @@ export function languageNumberFormat(locale: string): NumberFormat {
   return formatOf(decimalMark, groupMark);
 }
 
-/** Arabic-Indic and Persian digits and marks as Latin ones, one character for one. */
+/**
+ * Arabic-Indic and Persian digits and marks as Latin ones, one character for
+ * one. The decimal mark ٫ stays, as it never groups; ٬ only groups, like an
+ * apostrophe; the Arabic comma ، is typed for a comma.
+ */
 export function latinNumbers(text: string): string {
   return text
     .replace(/[٠-٩۰-۹]/g, (digit) => String(digit.charCodeAt(0) & 0xf))
-    .replace(/٫/g, '.')
-    .replace(/٬/g, ',');
+    .replace(/٬/g, "'")
+    .replace(/،/g, ',');
 }
 
-/** {@link parseNumber}, also for Arabic digits. The marks ٫ and ٬ have one meaning each. */
+/** {@link parseNumber}, also for Arabic digits and marks. */
 export function readAmount(text: string, options: ParseNumberOptions): number | null {
   const latin = latinNumbers(text);
-  if (!/[٫٬]/.test(text)) return parseNumber(latin, options);
-  const value = Number(latin.replace(/[,\s'’]/g, ''));
+  if (!latin.includes('٫')) return parseNumber(latin, options);
+  const value = Number(latin.replace(/[,\s'’]/g, '').replace('٫', '.'));
   return Number.isFinite(value) ? Math.abs(value) : null;
 }
 
@@ -60,8 +64,8 @@ export function parseTypedAmount(
   saved?: number | null,
 ): number | null {
   if (saved != null && text === String(saved)) return saved;
-  const clean = text.replace(/[\s'’]/g, '');
-  const latin = latinNumbers(clean);
+  const clean = latinNumbers(text).replace(/[\s'’]/g, '');
+  const latin = clean.replace(/٫/g, '.');
   if (!ONE_AMOUNT.test(latin)) return null;
   // ".500" typed here is half: no currency sign is in the field.
   if (/^-?[.,]/.test(latin)) return Number(latin.replace(',', '.'));

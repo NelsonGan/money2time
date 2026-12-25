@@ -2,10 +2,11 @@
 // a field, saves, and sees what would be stored.
 
 jest.mock('react', () => jest.requireActual('../helpers/hooksRuntime').hooksReact);
+const mockAlert = jest.fn();
 const mockLocale = { decimalSeparator: '.', digitGroupingSeparator: ',' };
 jest.mock('expo-localization', () => ({ getLocales: () => [mockLocale] }));
 jest.mock('react-native', () => ({
-  Alert: {},
+  Alert: { alert: (...args: unknown[]) => mockAlert(...args) },
   Keyboard: { dismiss: jest.fn() },
   Pressable: 'Pressable',
   TextInput: 'TextInput',
@@ -29,6 +30,7 @@ jest.mock('~/components/ui', () => ({
   FormSwitchRow: 'FormSwitchRow',
   SettingsActionBar: 'SettingsActionBar',
   CurrencyPickerSheet: 'CurrencyPickerSheet',
+  AccountPickerSheet: 'AccountPickerSheet',
   fieldErrorClassName: () => '',
   useFormValidation: () => ({
     field: () => undefined,
@@ -187,6 +189,76 @@ describe('changing the currency of a saved goal', () => {
     find((element) => element === 'CurrencyPickerSheet')[0].onSelect('USD');
     render();
     expect(shown()).toEqual(['24.69', '0', '2.25']);
+  });
+});
+
+describe('a goal field the screen filled in without an exchange rate', () => {
+  const switchTo = (code: string) => {
+    find((element) => element === 'CurrencyPickerSheet')[0].onSelect(code);
+    render();
+  };
+  afterEach(() =>
+    Object.assign(mockLocale, { decimalSeparator: '.', digitGroupingSeparator: ',' }),
+  );
+
+  it('saves what a new goal shows', () => {
+    mockApp.settings = { currencyCode: 'KWD', locale: 'en' };
+    mockApp.accounts = [{ id: 'a', type: 'cash', name: 'Cash', currency: 'USD' }];
+    mockApp.createRecurringRule = jest.fn();
+    open(GoalEditorScreen, { onClose: jest.fn(), onOpenIconPicker: jest.fn() });
+    find((element, props) => element === 'Input' && !props.variant)[0].onChangeText('Trip');
+    render();
+    find((element, props) => element === 'FormSwitchRow' && 'value' in props)
+      .filter((props) => props.value === false)
+      .forEach((props) => props.onValueChange(true));
+    render();
+    typeInto(amounts()[0], '12.345');
+    typeInto(amounts()[1], '1.125');
+    typeInto(amounts()[2], '2.375');
+    switchTo('USD');
+    expect(amounts().map((field) => field.value)).toEqual(['12.345', '1.125', '2.375']);
+    find((element, props) => element === 'AccountPickerSheet' && 'onSelect' in props)[0].onSelect(
+      'a',
+    );
+    render();
+    save();
+    expect(saved).toHaveBeenCalledWith(
+      expect.objectContaining({ goalTargetAmount: 12.345, startingBalance: 1.125 }),
+    );
+    expect(mockApp.createRecurringRule).toHaveBeenCalledWith(
+      expect.objectContaining({ amount: 2.375 }),
+    );
+    // Typed again, it is the user's text and follows the rule.
+    typeInto(amounts()[0], '12,345');
+    save();
+    expect(saved).toHaveBeenLastCalledWith(expect.objectContaining({ goalTargetAmount: 12345 }));
+  });
+
+  it.each([
+    ['12,345', 12.345],
+    ['-12,345', -12.345],
+  ])('keeps a saved amount of %p there and back', (text, balance) => {
+    // A comma phone, where the "12.345" the screen writes would group.
+    Object.assign(mockLocale, { decimalSeparator: ',', digitGroupingSeparator: '.' });
+    mockApp.accounts = [
+      {
+        id: 'g',
+        type: 'goal',
+        name: 'Trip',
+        currency: 'KWD',
+        goalTargetAmount: 50,
+        startingBalance: 0,
+      },
+    ];
+    mockApp.updateAccount = jest.fn();
+    mockApp.createTransaction = saved;
+    mockAlert.mockImplementation((_title, _message, buttons) => buttons[1].onPress());
+    open(GoalEditorScreen, { accountId: 'g', onClose: jest.fn(), onOpenIconPicker: jest.fn() });
+    typeInto(amounts()[1], text);
+    switchTo('USD');
+    switchTo('KWD');
+    save();
+    expect(saved).toHaveBeenCalledWith(expect.objectContaining({ amount: balance }));
   });
 });
 
