@@ -113,22 +113,37 @@ it('pauses what repeats into an investment that was moved away', () => {
       },
     );
   });
-  recurringRulesRepository.create({
-    name: 'Save',
-    type: 'transfer',
-    amount: 100,
-    currency: 'MYR',
-    fromAccountId: bank,
-    toAccountId: fund,
-    recurrencePattern: 'monthly',
-    recurrenceInterval: 1,
-    nextRunDate: '2027-01-05',
-  } as Parameters<typeof recurringRulesRepository.create>[0]);
+  const monthly = (name: string, isActive: boolean) =>
+    recurringRulesRepository.create({
+      name,
+      type: 'transfer',
+      amount: 100,
+      currency: 'MYR',
+      fromAccountId: bank,
+      toAccountId: fund,
+      recurrencePattern: 'monthly',
+      recurrenceInterval: 1,
+      nextRunDate: '2027-01-05',
+      isActive,
+    } as Parameters<typeof recurringRulesRepository.create>[0]);
+  monthly('Save', true);
+  monthly('Stopped before', false);
   settle();
 
   const { id } = readApp().investmentHoldings.find(({ accountId }) => accountId === fund)!;
+  // Each write at its own time, as by hand.
+  jest.advanceTimersByTime(1000);
   readApp().moveInvestment(id, { quantity: 1000, accountId: broker });
   settle();
   expect(accountsRepository.getById(fund)?.archivedAt).toBeTruthy();
-  expect(readApp().recurringRules.map(({ isActive }) => isActive)).toEqual([false]);
+  expect(readApp().recurringRules.map(({ isActive }) => isActive)).toEqual([false, false]);
+
+  // Taken back, only what the move paused goes on.
+  jest.advanceTimersByTime(1000);
+  const line = readApp().investmentEntries.find(({ type }) => type === 'move')!;
+  readApp().deleteInvestmentEntry(line.id);
+  settle();
+  expect(accountsRepository.getById(fund)?.archivedAt).toBeNull();
+  const on = readApp().recurringRules.filter(({ isActive }) => isActive);
+  expect(on.map(({ name }) => name)).toEqual(['Save']);
 });

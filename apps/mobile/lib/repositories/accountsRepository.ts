@@ -72,6 +72,18 @@ interface CreateAccountInput {
   deletedAt?: string | null;
 }
 
+/** The live rules that pay into or out of an account; an instalment plan is kept going. */
+const rulesOf = (accountId: string) =>
+  and(
+    isNull(recurringRulesTable.deletedAt),
+    isNull(recurringRulesTable.instalmentCount),
+    or(
+      eq(recurringRulesTable.accountId, accountId),
+      eq(recurringRulesTable.fromAccountId, accountId),
+      eq(recurringRulesTable.toAccountId, accountId),
+    ),
+  );
+
 class AccountsRepository {
   list(): Account[] {
     const db = getDb();
@@ -267,7 +279,16 @@ class AccountsRepository {
         // Cash left in it would go out of sight with it.
         const [{ balance = 0 } = {}] = this.getBalances([emptied]);
         const cash = balance + investmentsRepository.cashDelta(emptied.id);
-        if (normalizeMoneyAmount(cash) === 0) this.update(emptied.id, { archivedAt: recordedAt });
+        if (normalizeMoneyAmount(cash) === 0) {
+          this.update(emptied.id, { archivedAt: recordedAt });
+          // As with any archived account, what repeats to or from it pauses, or
+          // it would go on out of sight. Stamped as the move, for its undo.
+          getDb()
+            .update(recurringRulesTable)
+            .set({ isActive: false, updatedAt: recordedAt })
+            .where(and(eq(recurringRulesTable.isActive, true), rulesOf(emptied.id)))
+            .run();
+        }
       }
     });
   }
@@ -275,7 +296,7 @@ class AccountsRepository {
   /**
    * Takes a move back: everything it wrote goes, a holding that only it brought
    * units to goes with it, and a single investment it emptied is back in use,
-   * with the money that was added to it by itself.
+   * with the money that was added to it by itself and the rules the move paused.
    */
   undoInvestmentMove(moveId: string) {
     const undo = () => {
@@ -302,6 +323,17 @@ class AccountsRepository {
             `UPDATE accounts SET archived_at = NULL, updated_at = ? WHERE id = ? AND archived_at = ?`,
             [now, holding.account_id, line.createdAt],
           );
+          getDb()
+            .update(recurringRulesTable)
+            .set({ isActive: true, updatedAt: now })
+            .where(
+              and(
+                eq(recurringRulesTable.isActive, false),
+                eq(recurringRulesTable.updatedAt, line.createdAt),
+                rulesOf(holding.account_id),
+              ),
+            )
+            .run();
         } else if (holding.lines === 0) {
           if (holding.solo) this.softDelete(holding.account_id);
           else investmentsRepository.retireHolding(line.holdingId, now);

@@ -961,10 +961,7 @@ class RecurringRulesRepository {
       .map(toRecurringRule)
       .map((rule) => ({ ...rule, nextRunDate: ruleDay(rule.nextRunDate) }))
       .filter((rule) => rule.nextRunDate <= todayIso)
-      .sort((a, b) => (a.nextRunDate < b.nextRunDate ? -1 : a.nextRunDate > b.nextRunDate ? 1 : 0))
-      .slice(0, maxRules);
-
-    if (dueRules.length === 0) return [];
+      .sort((a, b) => (a.nextRunDate < b.nextRunDate ? -1 : a.nextRunDate > b.nextRunDate ? 1 : 0));
 
     // Each rule catches up on all its days at once. What goes into an investment
     // is there first, then between two, then what comes out: a withdrawal only
@@ -975,6 +972,10 @@ class RecurringRulesRepository {
         !worth.has(fromAccountId ?? '') ? 0 : worth.has(toAccountId ?? '') ? 1 : 2;
       dueRules.sort((a, b) => rank(a) - rank(b));
     }
+
+    // Cut last, so that a deposit is never left for later than what it pays for.
+    dueRules.splice(maxRules);
+    if (dueRules.length === 0) return [];
 
     // Build the FX context so generated transactions carry the same frozen
     // reporting snapshot / account-currency value / cross-currency to-amount

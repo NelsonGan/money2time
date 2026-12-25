@@ -3682,27 +3682,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         interest,
       };
       const source = accounts.find((item) => item.id === holding.accountId);
-      const move = (into: Parameters<typeof accountsRepository.moveInvestment>[1]) => {
-        accountsRepository.moveInvestment(from, into);
-        // Put away with nothing left in it: as with any archived account, what
-        // repeats to or from it pauses, or it would go on out of sight.
-        if (from.emptied && accountsRepository.getById(from.emptied)?.archivedAt) {
-          recurringRulesRepository.deactivateRulesForAccount(from.emptied);
-        }
-      };
       runMutation(
         () => {
           if (same) {
             const there = holdingPosition(same, entriesOf(same.id));
             // The fresher price of the two is what all of it is worth.
             const fresher = (before.priceDate ?? '') > (there.priceDate ?? '');
-            move({
+            accountsRepository.moveInvestment(from, {
               holdingId: same.id,
               price: fresher ? price : null,
             });
             return;
           }
-          move({
+          accountsRepository.moveInvestment(from, {
             account: accountId ?? {
               name,
               type: 'investment',
