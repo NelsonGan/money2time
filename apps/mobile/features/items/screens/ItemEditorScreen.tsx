@@ -62,11 +62,19 @@ export function ItemEditorScreen({ itemId, onClose, onOpenIconPicker }: ItemEdit
 
   const currencySymbol = currencySymbolForCode(currency);
   const parsedPrice = parseTypedAmount(price, currency, filled.price);
+  const parsedSale = parseTypedAmount(salePrice, currency, filled.salePrice);
   // Save stays tappable; a gap is named under its field and scrolled to.
   const form = useFormValidation();
   const nameError = name.trim().length === 0 && I18n.t('form_errors.name_required');
   const priceError =
     (parsedPrice === null || parsedPrice < 0) && I18n.t('form_errors.amount_required');
+  // Left empty, it was sold for an unknown price.
+  const salePriceError =
+    isInactive &&
+    hasSalePrice &&
+    salePrice.trim() !== '' &&
+    (parsedSale === null || parsedSale < 0) &&
+    I18n.t('form_errors.amount_invalid');
 
   // Currency choices = the main currency + the user's sub-currencies (plus the
   // item's own currency, so an existing value is always selectable).
@@ -76,8 +84,8 @@ export function ItemEditorScreen({ itemId, onClose, onOpenIconPicker }: ItemEdit
   );
 
   const handleSave = useCallback(() => {
-    if (!form.validate({ name: nameError, price: priceError }) || parsedPrice === null) return;
-    const parsedSale = parseTypedAmount(salePrice, currency, filled.salePrice);
+    const errors = { name: nameError, price: priceError, salePrice: salePriceError };
+    if (!form.validate(errors) || parsedPrice === null) return;
     const input = {
       name: name.trim(),
       iconId,
@@ -100,7 +108,6 @@ export function ItemEditorScreen({ itemId, onClose, onOpenIconPicker }: ItemEdit
     currency,
     endDate,
     existing,
-    filled,
     form,
     hasSalePrice,
     iconId,
@@ -110,9 +117,10 @@ export function ItemEditorScreen({ itemId, onClose, onOpenIconPicker }: ItemEdit
     note,
     onClose,
     parsedPrice,
+    parsedSale,
     priceError,
     purchaseDate,
-    salePrice,
+    salePriceError,
     updateItem,
   ]);
 
@@ -260,7 +268,9 @@ export function ItemEditorScreen({ itemId, onClose, onOpenIconPicker }: ItemEdit
 
               {hasSalePrice ? (
                 <Input
+                  ref={form.field('salePrice')}
                   label={I18n.t('items.sale_price_label')}
+                  error={form.errorFor(salePriceError)}
                   variant="currency"
                   currencySymbol={currencySymbol}
                   value={salePrice}

@@ -151,6 +151,21 @@ describe('item prices', () => {
     expect(saved).not.toHaveBeenCalled();
   });
 
+  it.each(['1.2.3', '1.200.5', '-5'])('does not drop a sale price typed as %p', (text) => {
+    saveItem('5', text);
+    expect(saved).not.toHaveBeenCalled();
+  });
+
+  it('saves an item sold for an unknown price, and ignores a sale price that is off', () => {
+    saveItem('5', '');
+    expect(saved).toHaveBeenLastCalledWith(expect.objectContaining({ salePrice: null }));
+    typeInto(amounts()[1], '1.2.3');
+    find((element) => element === 'FormSwitchRow')[1].onValueChange(false);
+    render();
+    save();
+    expect(saved).toHaveBeenCalledTimes(2);
+  });
+
   it('keeps a saved price nobody retyped', () => {
     mockApp.items = [
       { id: 'a', name: 'Camera', purchasePrice: 1.234, salePrice: 2.345, currency: 'USD' },

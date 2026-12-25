@@ -2608,15 +2608,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         // The rules still run, on the day their next run date shows.
         reportError(error, { scope: 'recurring_repair' });
       }
-      const processedRules = recurringRulesRepository.runDueTransactions(storedDateNow(), 10, {
-        feeNote: I18n.t('transactions.editor.transfer_fee.row_note'),
-      });
+      // Before the rules: a recurring transfer out can need the money these add.
       try {
         runDueContributions(({ name }) => String(I18n.t('investments.bought_note', { name })));
       } catch (error) {
         // They stay due, and the rest of the app still loads.
         reportError(error, { scope: 'investment_contributions' });
       }
+      const processedRules = recurringRulesRepository.runDueTransactions(storedDateNow(), 10, {
+        feeNote: I18n.t('transactions.editor.transfer_fee.row_note'),
+      });
       perfMark('recurring_run');
       const trueHourlyRate = effectiveCurrentWage?.trueHourlyRate ?? 0;
 
@@ -3713,6 +3714,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         {
           refresh: () => {
             if (accountId === null || from.emptied) refreshAccountsAndGroups();
+            if (from.emptied) refreshRecurringRules();
             refreshInvestments();
           },
         },
@@ -3728,6 +3730,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       investmentHoldings,
       refreshAccountsAndGroups,
       refreshInvestments,
+      refreshRecurringRules,
       runMutation,
     ],
   );

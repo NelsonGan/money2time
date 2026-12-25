@@ -48,7 +48,7 @@ import { storedDateNow, toStoredDate, toStoredDateOrNull } from '~/utils/transac
 
 import { exchangeRatesRepository } from './exchangeRatesRepository';
 import { investmentsRepository } from './investmentsRepository';
-import { settleInvestmentTransfer } from './investmentTransfers';
+import { settleInvestmentTransfer, worthAccountIds } from './investmentTransfers';
 import { ledgersRepository } from './ledgersRepository';
 import { toRecurringRule } from './mappers';
 import {
@@ -961,9 +961,20 @@ class RecurringRulesRepository {
       .map(toRecurringRule)
       .map((rule) => ({ ...rule, nextRunDate: ruleDay(rule.nextRunDate) }))
       .filter((rule) => rule.nextRunDate <= todayIso)
-      .sort((a, b) => (a.nextRunDate < b.nextRunDate ? -1 : a.nextRunDate > b.nextRunDate ? 1 : 0))
-      .slice(0, maxRules);
+      .sort((a, b) => (a.nextRunDate < b.nextRunDate ? -1 : a.nextRunDate > b.nextRunDate ? 1 : 0));
 
+    // Each rule catches up on all its days at once. What goes into an investment
+    // is there first, then between two, then what comes out: a withdrawal only
+    // takes what there was on its own day, but has to find it.
+    if (dueRules.filter(({ type }) => type === 'transfer').length > 1) {
+      const worth = worthAccountIds();
+      const rank = ({ fromAccountId, toAccountId }: RecurringTransactionRule) =>
+        !worth.has(fromAccountId ?? '') ? 0 : worth.has(toAccountId ?? '') ? 1 : 2;
+      dueRules.sort((a, b) => rank(a) - rank(b));
+    }
+
+    // Cut last, so that a deposit is never left for later than what it pays for.
+    dueRules.splice(maxRules);
     if (dueRules.length === 0) return [];
 
     // Build the FX context so generated transactions carry the same frozen

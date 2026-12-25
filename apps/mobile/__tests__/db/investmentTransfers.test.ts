@@ -586,3 +586,34 @@ describe('a transfer that comes back after a worth was typed', () => {
     expect(state(kdi)).toMatchObject({ value: 1550, gain: 50, cash: 0 });
   });
 });
+
+it.each([0, 9])('catches up on a withdrawal after its deposits, with %i more due', (others) => {
+  const [wallet, jar] = ['Wallet', 'Jar'].map((name) =>
+    accountsRepository.create({
+      name,
+      type: 'debit',
+      currency: 'MYR',
+      includeInTotals: true,
+      startingBalance: 0,
+    }),
+  );
+  const monthly = (fromAccountId: string, toAccountId: string, nextRunDate: string) =>
+    recurringRulesRepository.create({
+      name: 'Monthly',
+      type: 'transfer',
+      amount: 900,
+      currency: 'MYR',
+      fromAccountId,
+      toAccountId,
+      recurrencePattern: 'monthly',
+      recurrenceInterval: 1,
+      nextRunDate,
+    } as Parameters<typeof recurringRulesRepository.create>[0]);
+  monthly(kdi, bank, '2026-10-01');
+  for (let index = 0; index < others; index += 1) monthly(wallet, jar, '2026-10-02');
+  monthly(bank, kdi, '2026-10-05');
+  recurringRulesRepository.runDueTransactions('2026-12-10');
+  recurringRulesRepository.runDueTransactions('2026-12-10');
+  expect(state(kdi)).toEqual({ value: 1000, invested: 1000, gain: 0, cash: 0 });
+  expect(bankBalance()).toBe(5000);
+});

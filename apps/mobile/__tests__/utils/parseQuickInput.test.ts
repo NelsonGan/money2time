@@ -96,6 +96,35 @@ describe('commas, dots and spaces in an amount', () => {
     );
   });
 
+  it.each([
+    ['bus 150', 'Bus 42', 150],
+    ['bus 150,50', 'Bus 42', 150.5],
+    ['iph 1 200', 'iPhone 15', 1200],
+    ['my iph 999 now', 'iPhone 15', 999],
+    ['caf 150 #trip', 'Room 7', 150],
+    ['bus 150', 'حافلة ٤٢', 150],
+    ['150 bus', 'Bus 42', 150],
+    ['5 plus', '100 Plus', 5],
+    ['5 coffee', 'Coffee', 5],
+  ])('keeps the amount of %p when the suggestion %p ends in a number', (text, note, amount) => {
+    const format = languageNumberFormat('fr');
+    const next = replaceNoteInQuickInput(text, note, format);
+    expect(parseTaggedQuickInput(next, format)).toMatchObject({ amount, note });
+  });
+
+  it('keeps an amount typed first when the suggestion has a number, in any language', () => {
+    expect(replaceNoteInQuickInput('999 iph', 'iPhone 15')).toBe('iPhone 15 999');
+    expect(replaceNoteInQuickInput('999 iph', 'iPhone')).toBe('999 iPhone');
+  });
+
+  it('reads an amount typed after a suggestion that ends in a number', () => {
+    const format = languageNumberFormat('fr');
+    for (const typed of ['150', ' 150']) {
+      const text = replaceNoteInQuickInput('bus', 'Bus 42', format) + typed;
+      expect(parseTaggedQuickInput(text, format)).toMatchObject({ amount: 150, note: 'Bus 42' });
+    }
+  });
+
   it('knows how each language writes numbers', () => {
     expect(languageNumberFormat('en')).toEqual({ decimalMark: '.', groupsWithSpaces: false });
     expect(languageNumberFormat('de')).toEqual({ decimalMark: ',', groupsWithSpaces: false });

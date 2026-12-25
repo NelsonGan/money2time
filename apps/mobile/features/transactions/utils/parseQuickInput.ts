@@ -141,15 +141,21 @@ export function replaceNoteInQuickInput(
 
 function replaceNote(trimmed: string, newNote: string, format: QuickInputFormat) {
   const found = findAmount(trimmed, true, format);
-  if (!found) return newNote;
+  // Where a space groups thousands, "Bus 42" and 150 would read as 42,150.
+  // Two spaces never group.
+  const gap = format.groupsWithSpaces && /\d$/.test(latinNumbers(newNote)) ? '  ' : ' ';
+  // Ready for the amount that is typed next.
+  if (!found) return gap === '  ' ? `${newNote}${gap}` : newNote;
   const amountToken = found.token;
   const before = trimmed.slice(0, found.start).trim();
-  const after = trimmed.slice(found.end).trim();
 
-  // amount at start (and only at start): "20 he" → "20 newNote"
-  if (before.length === 0) return `${amountToken} ${newNote}`;
-  // amount at end (and only at end): "he 20" → "newNote 20"
-  if (after.length === 0) return `${newNote} ${amountToken}`;
-  // amount somewhere in the middle: preserve "newNote amount" ordering
-  return `${newNote} ${amountToken}`;
+  // amount at start: "20 he" → "20 newNote", unless a number in the note would
+  // be taken for the amount
+  if (before.length === 0) {
+    const amountFirst = `${amountToken} ${newNote}`;
+    const read = findAmount(amountFirst, true, format);
+    if (read?.start === 0 && read.token === amountToken) return amountFirst;
+  }
+  // amount at the end or in the middle: "he 20" → "newNote 20"
+  return `${newNote}${gap}${amountToken}`;
 }
