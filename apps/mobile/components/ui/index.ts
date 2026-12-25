@@ -72,5 +72,6 @@ export {
   TIME_VALUE_ICON_STROKE_WIDTH,
   TimeValueInline,
 } from './time-value-inline';
+export { TitleTabs } from './TitleTabs';
 export { SegmentedToggle } from './toggle';
 export { WHEEL_HEIGHT, WHEEL_ITEM_HEIGHT, WheelPicker } from './WheelPicker';

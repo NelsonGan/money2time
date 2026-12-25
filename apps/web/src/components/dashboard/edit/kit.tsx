@@ -13,7 +13,7 @@ import type { EditError as EditErrorCode, EditOp, EditResult, Sentiment } from "
 import { FREE_MAX_ACCOUNTS, FREE_MAX_LOANS, FREE_MAX_SAVINGS_GOALS } from "../pro-limits";
 import { useDashboard, useFormat } from "../state";
 import { usePaywall } from "../paywall";
-import { AccountLogo, CategoryGlyph, ClayImg, Segmented } from "../ui";
+import { AccountLogo, CategoryGlyph, ClayImg } from "../ui";
 import { albumCategoryIconOf, DEFAULT_ALBUM_CATEGORY_LIST, isDefaultAlbumCategoryKey, type AlbumCategoryDef, type AlbumCategoryKey } from "@/lib/album/categories";
 
 /*
@@ -725,6 +725,26 @@ export function accountSections(model: Model, keep?: (string | null | undefined)
   return sections;
 }
 
+/** Tabs that stand as a sheet's title: its words side by side, the open one underlined. */
+function TitleTabs<T extends string>({ options, value, onChange, label }: { options: { value: T; label: string }[]; value: T; onChange: (value: T) => void; label: string }) {
+  return (
+    <span role="tablist" aria-label={label} className="flex items-center gap-4">
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          role="tab"
+          aria-selected={option.value === value}
+          onClick={() => onChange(option.value)}
+          className={`border-b-2 pb-1 font-extrabold transition-colors ${option.value === value ? "border-primary text-foreground" : "border-transparent text-foreground-muted hover:text-foreground"}`}
+        >
+          {option.label}
+        </button>
+      ))}
+    </span>
+  );
+}
+
 /**
  * The app's account picker: grouped tiles with balances, an eye to hide them.
  * Accounts and investments are on two tabs. An investment on its own is left
@@ -777,9 +797,21 @@ export function AccountPickerSheet({
       return !current;
     });
   };
+  // The two sides are the title, unless the sheet has one of its own.
+  const tabs = bothSides ? (
+    <TitleTabs
+      label={t("accounts")}
+      value={picked}
+      onChange={setPicked}
+      options={[
+        { value: "accounts", label: t("accounts") },
+        { value: "investments", label: t("investments") },
+      ]}
+    />
+  ) : null;
   return (
     <Sheet
-      title={title ?? t("accounts")}
+      title={title ?? tabs ?? t("accounts")}
       onClose={onClose}
       headerAction={
         <button
@@ -792,19 +824,7 @@ export function AccountPickerSheet({
         </button>
       }
     >
-      {bothSides ? (
-        <div className="mb-4 flex justify-center">
-          <Segmented
-            label={title ?? t("accounts")}
-            value={picked}
-            onChange={setPicked}
-            options={[
-              { value: "accounts", label: t("accounts") },
-              { value: "investments", label: t("investments") },
-            ]}
-          />
-        </div>
-      ) : null}
+      {title && tabs ? <div className="mb-4">{tabs}</div> : null}
       {sections.length ? (
         <div className="space-y-4">
           {sections.map((section, index) => (

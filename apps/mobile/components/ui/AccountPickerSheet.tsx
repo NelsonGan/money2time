@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AccountLogo } from '~/components/ui/AccountLogo';
 import { Text } from '~/components/ui/text';
 import { ThemeModal } from '~/components/ui/theme-modal';
-import { SegmentedToggle } from '~/components/ui/toggle';
+import { TitleTabs } from '~/components/ui/TitleTabs';
 import { useApp, useTransactions } from '~/context/AppContext';
 import { soloAccountIds } from '~/features/investments/lib/soloInvestments';
 import { useSheetColumnStyle } from '~/hooks/useSheetColumnStyle';
@@ -482,27 +482,28 @@ export function AccountPickerSheet(props: AccountPickerSheetProps) {
             band, and the last row still scrolls clear of the home indicator. */}
         <View className="bg-card rounded-t-[28px] flex-1">
           <View className="px-5 pt-5 pb-5 flex-row items-center gap-2">
-            <Text variant="subheading" numberOfLines={1} className="shrink">
-              {title ?? I18n.t('accounts.title')}
-            </Text>
-            {/* Hides the balances outright rather than masking them, so the
-                tiles go back to one line. The choice is saved for every
-                picker in the app. */}
-            <Pressable
-              onPress={handleToggleBalances}
-              accessibilityRole="button"
-              accessibilityLabel={I18n.t(
-                showBalances ? 'accounts.hide_balances' : 'accounts.show_balances',
-              )}
-              hitSlop={8}
-              className="h-8 w-8 rounded-full items-center justify-center bg-secondary/50 active:opacity-70"
-            >
-              {showBalances ? (
-                <Eye size={16} color={themeColors.textMuted} />
-              ) : (
-                <EyeOff size={16} color={themeColors.textMuted} />
-              )}
-            </Pressable>
+            {/* The two sides are the title; what it is for goes small above them. */}
+            {hasBothSides ? (
+              <View className="shrink">
+                {title ? (
+                  <Text variant="caption" tone="muted" numberOfLines={1}>
+                    {title}
+                  </Text>
+                ) : null}
+                <TitleTabs
+                  value={side}
+                  onChange={setPickedSide}
+                  options={[
+                    { value: 'accounts', label: String(I18n.t('assets.tab_accounts')) },
+                    { value: 'investments', label: String(I18n.t('assets.tab_investments')) },
+                  ]}
+                />
+              </View>
+            ) : (
+              <Text variant="subheading" numberOfLines={1} className="shrink">
+                {title ?? I18n.t('accounts.title')}
+              </Text>
+            )}
             {isMultiSelect && props.onClear && selectedIdSet.size > 0 ? (
               <Pressable
                 onPress={() => {
@@ -519,6 +520,24 @@ export function AccountPickerSheet(props: AccountPickerSheetProps) {
               </Pressable>
             ) : null}
             <View className="flex-1" />
+            {/* Hides the balances outright rather than masking them, so the
+                tiles go back to one line. The choice is saved for every
+                picker in the app. */}
+            <Pressable
+              onPress={handleToggleBalances}
+              accessibilityRole="button"
+              accessibilityLabel={I18n.t(
+                showBalances ? 'accounts.hide_balances' : 'accounts.show_balances',
+              )}
+              hitSlop={8}
+              className="h-9 w-9 rounded-full items-center justify-center bg-secondary/50 active:opacity-70"
+            >
+              {showBalances ? (
+                <Eye size={18} color={themeColors.textMuted} />
+              ) : (
+                <EyeOff size={18} color={themeColors.textMuted} />
+              )}
+            </Pressable>
             <Pressable
               onPress={onClose}
               accessibilityRole="button"
@@ -529,18 +548,6 @@ export function AccountPickerSheet(props: AccountPickerSheetProps) {
               <X size={18} color={themeColors.textMuted} />
             </Pressable>
           </View>
-          {hasBothSides ? (
-            <SegmentedToggle
-              className="mx-5 mb-4"
-              size="compact"
-              value={side}
-              onChange={setPickedSide}
-              options={[
-                { value: 'accounts', label: String(I18n.t('assets.tab_accounts')) },
-                { value: 'investments', label: String(I18n.t('assets.tab_investments')) },
-              ]}
-            />
-          ) : null}
           <AccountPickerSections
             // Each side starts at its top.
             key={side}
