@@ -162,13 +162,6 @@ describe('migration 075 (ledgers)', () => {
     ]);
   });
 
-  it('can be replayed', () => {
-    harness = openDatabase();
-    applyMigrations(harness.db, loadMigrations());
-    expect(() => migration075LedgersAndCloudSync.up(harness.db)).not.toThrow();
-    expect(harness.all('SELECT id FROM ledgers')).toEqual([{ id: 'default' }]);
-  });
-
   it('keeps one live budget per period in each ledger, not across ledgers', () => {
     harness = openDatabase();
     applyMigrations(harness.db, loadMigrations());

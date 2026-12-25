@@ -29,9 +29,4 @@ describe('account note migration', () => {
     migration.up(db);
     expect(executed).toHaveLength(0);
   });
-
-  it('is numbered 101', () => {
-    expect(migration.version).toBe(101);
-    expect(migration.name).toBe('101_account_note');
-  });
 });

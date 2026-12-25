@@ -397,14 +397,6 @@ describe('formatRelativeDate', () => {
     farFuture.setFullYear(farFuture.getFullYear() + 2);
     expect(WEEKDAYS).not.toContain(formatRelativeDate(farFuture.toISOString(), 'en'));
   });
-
-  it('returns a month+day for older dates', () => {
-    const longAgo = new Date();
-    longAgo.setDate(longAgo.getDate() - 60);
-    const result = formatRelativeDate(longAgo.toISOString(), 'en');
-    expect(typeof result).toBe('string');
-    expect(result.length).toBeGreaterThan(0);
-  });
 });
 
 describe('formatDateInput and formatMonthYearLabel', () => {

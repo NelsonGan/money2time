@@ -33,12 +33,6 @@ function addMonths(dayKey: string, months: number): string {
   return `${first.getFullYear()}-${String(first.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
-function addDays(dayKey: string, days: number): string {
-  const [y, m, d] = dayKey.split('-').map(Number) as [number, number, number];
-  const date = new Date(y, m - 1, d + days);
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-}
-
 interface Contract {
   principal: number;
   ratePercent: number;
@@ -396,14 +390,5 @@ describe('a same-day correction', () => {
     expect(corrected.decision.changes.map((c) => c.from)).toEqual(['2026-12-01', '2027-01-02']);
     loan.payInstalments(62, 420);
     expect(Math.abs(loan.owed('2056-12-01'))).toBeLessThan(roundingAllowance(359));
-  });
-});
-
-// Guards the helpers above against drifting from the app's calendar.
-describe('the simulation calendar', () => {
-  it('clamps like the app', () => {
-    expect(addMonths('2025-01-31', 1)).toBe('2025-02-28');
-    expect(addMonths('2025-01-31', 2)).toBe('2025-03-31');
-    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
   });
 });

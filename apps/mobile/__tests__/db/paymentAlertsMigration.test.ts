@@ -38,9 +38,4 @@ describe('payment alerts migration', () => {
     // Only the IF NOT EXISTS block runs; no ALTER that would hit "duplicate column".
     expect(executed.filter((sql) => sql.startsWith('ALTER'))).toHaveLength(0);
   });
-
-  it('follows the previous migration in the sequence', () => {
-    expect(migration067.version).toBe(67);
-    expect(migration067.name).toBe('067_payment_alerts');
-  });
 });

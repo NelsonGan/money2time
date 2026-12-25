@@ -1,4 +1,7 @@
 import { createNativeStackSwipeHapticListeners } from '~/navigation/swipeBackHaptics';
+import { triggerNavigationHaptic } from '~/services/haptics';
+
+jest.mock('~/services/haptics', () => ({ triggerNavigationHaptic: jest.fn() }));
 
 type ListenerCtx = {
   route: { key: string; name: string };
@@ -21,16 +24,20 @@ function makeEvent(closing: boolean) {
 }
 
 describe('createNativeStackSwipeHapticListeners', () => {
+  beforeEach(() => jest.clearAllMocks());
+
   it('does nothing when the transition is not closing', () => {
     const listeners = createNativeStackSwipeHapticListeners()(makeContext('a', 'Main'));
-    expect(() => listeners.transitionStart(makeEvent(false))).not.toThrow();
+    listeners.transitionStart(makeEvent(false));
+    expect(triggerNavigationHaptic).not.toHaveBeenCalled();
   });
 
   it('skips routes named in skipRouteNames', () => {
     const listeners = createNativeStackSwipeHapticListeners({ skipRouteNames: ['Settings'] })(
       makeContext('a', 'Settings'),
     );
-    expect(() => listeners.transitionStart(makeEvent(true))).not.toThrow();
+    listeners.transitionStart(makeEvent(true));
+    expect(triggerNavigationHaptic).not.toHaveBeenCalled();
   });
 
   it('skips when shouldSuppress returns true', () => {
@@ -40,15 +47,18 @@ describe('createNativeStackSwipeHapticListeners', () => {
     );
     listeners.transitionStart(makeEvent(true));
     expect(suppress).toHaveBeenCalled();
+    expect(triggerNavigationHaptic).not.toHaveBeenCalled();
   });
 
   it('skips when the route is not the top of the stack', () => {
     const listeners = createNativeStackSwipeHapticListeners()(makeContext('a', 'Main', 'b'));
-    expect(() => listeners.transitionStart(makeEvent(true))).not.toThrow();
+    listeners.transitionStart(makeEvent(true));
+    expect(triggerNavigationHaptic).not.toHaveBeenCalled();
   });
 
-  it('runs without throwing on a normal closing transition', () => {
+  it('plays once on a normal closing transition', () => {
     const listeners = createNativeStackSwipeHapticListeners()(makeContext('a', 'Main'));
-    expect(() => listeners.transitionStart(makeEvent(true))).not.toThrow();
+    listeners.transitionStart(makeEvent(true));
+    expect(triggerNavigationHaptic).toHaveBeenCalledTimes(1);
   });
 });

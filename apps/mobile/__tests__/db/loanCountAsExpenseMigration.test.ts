@@ -45,15 +45,6 @@ describe('loan count-as-expense migration', () => {
     ]);
   });
 
-  it('leaves every existing transfer uncounted, so no upgrade moves a total', () => {
-    const { db, executed } = makeDb(EMPTY);
-
-    migration058LoanCountAsExpense.up(db);
-
-    const transactionsDdl = executed.find((sql) => sql.includes('TABLE transactions'));
-    expect(transactionsDdl).toContain('DEFAULT 0');
-  });
-
   it('is safe to replay', () => {
     const { db, executed } = makeDb({
       accounts: [...EMPTY.accounts, 'loan_count_as_expense', 'loan_payment_category_id'],

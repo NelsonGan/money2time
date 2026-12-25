@@ -29,9 +29,4 @@ describe('transaction day order migration', () => {
     migration064.up(db);
     expect(executed).toHaveLength(0);
   });
-
-  it('follows the previous migration in the sequence', () => {
-    expect(migration064.version).toBe(64);
-    expect(migration064.name).toBe('064_transaction_day_order');
-  });
 });

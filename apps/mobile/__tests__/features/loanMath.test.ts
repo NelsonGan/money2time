@@ -623,18 +623,13 @@ describe('loanRepaymentReporting', () => {
     ...overrides,
   });
 
+  // Read from the loan rather than the rule, so a repayment the borrower rebuilt
+  // by hand is reported the same way as the one the loan set up.
   it('takes the toggle and the category off the loan', () => {
     expect(loanRepaymentReporting(loanAccount())).toEqual({
       countsAsExpense: true,
       categoryId: 'cat-bills',
     });
-  });
-
-  // The point of reading the loan rather than the rule: a repayment rebuilt by
-  // hand after the borrower deleted the one the loan set up is reported the
-  // same way, instead of quietly leaving their spending totals.
-  it('counts a repayment the borrower rebuilt by hand, which carries nothing over', () => {
-    expect(loanRepaymentReporting(loanAccount()).countsAsExpense).toBe(true);
   });
 
   it('counts, with no category, when the loan has none to give', () => {

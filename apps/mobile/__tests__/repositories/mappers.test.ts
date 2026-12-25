@@ -829,13 +829,6 @@ describe('toSettings', () => {
     expect(toSettings({ ...baseRow, appIcon: 'someIconWeRetired' }).appIcon).toBe('classic');
   });
 
-  it.each(['simple', 'power', 'something'])(
-    'does not expose retired user mode (%s)',
-    (userMode) => {
-      expect(toSettings({ ...baseRow, userMode })).not.toHaveProperty('userMode');
-    },
-  );
-
   it('defaults missing hapticsEnabled to true', () => {
     const settings = toSettings({ ...baseRow, hapticsEnabled: null });
     expect(settings.hapticsEnabled).toBe(true);

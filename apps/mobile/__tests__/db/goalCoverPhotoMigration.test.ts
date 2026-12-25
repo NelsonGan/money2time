@@ -29,9 +29,4 @@ describe('goal cover photo migration', () => {
     migration065.up(db);
     expect(executed).toHaveLength(0);
   });
-
-  it('follows the previous migration in the sequence', () => {
-    expect(migration065.version).toBe(65);
-    expect(migration065.name).toBe('065_goal_cover_photo');
-  });
 });

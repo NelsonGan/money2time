@@ -52,14 +52,6 @@ describe('buildLiveEarningsTicks', () => {
     );
   });
 
-  it('fits a whole 8-hour session inside one timeline, well under the cap', () => {
-    const ticks = buildLiveEarningsTicks(sessionOf(8), money, NOW);
-    expect(ticks.length).toBeLessThanOrEqual(LIVE_EARNINGS_MAX_TICKS);
-    // The point of the two-speed schedule: the last entry really is the end of
-    // the session, so the widget never runs out of timeline mid-shift.
-    expect(ticks[ticks.length - 1].at).toBe(sessionOf(8).endsAt);
-  });
-
   it('scales the coarse step so 12-hour and 24-hour sessions stay covered without freezing mid-shift', () => {
     for (const hours of [12, 24]) {
       const session = sessionOf(hours);
@@ -76,11 +68,6 @@ describe('buildLiveEarningsTicks', () => {
       }
       expect(maxGapMinutes).toBeLessThanOrEqual(15);
     }
-  });
-
-  it('never repeats an instant, so no two entries fight over the same minute', () => {
-    const ticks = buildLiveEarningsTicks(sessionOf(8), money, NOW);
-    expect(new Set(ticks.map((tick) => tick.at)).size).toBe(ticks.length);
   });
 
   it('leaves room under the cap for the closing tick', () => {

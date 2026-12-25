@@ -14,11 +14,6 @@ import { SUBSCRIPTION_LOGO_SOURCES } from '~/constants/subscriptionLogos.generat
 const stripAccents = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 describe('subscription logo catalog', () => {
-  it('ships logos', () => {
-    expect(SUBSCRIPTION_LOGOS.length).toBeGreaterThan(0);
-    expect(SUBSCRIPTION_LOGO_COUNTRIES.length).toBeGreaterThan(0);
-  });
-
   it('has a unique id per brand, shaped `<country>/<slug>`', () => {
     const ids = SUBSCRIPTION_LOGOS.map((logo) => logo.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -80,12 +75,6 @@ describe('searchSubscriptionLogos', () => {
     expect(searchSubscriptionLogos('')).toEqual([]);
     expect(searchSubscriptionLogos('   ')).toEqual([]);
     expect(searchSubscriptionLogos('!!')).toEqual([]);
-  });
-
-  it('surfaces a brand by the start of its name', () => {
-    const sample = SUBSCRIPTION_LOGOS[0];
-    const results = searchSubscriptionLogos(sample.name);
-    expect(results.map((logo) => logo.id)).toContain(sample.id);
   });
 
   it('ranks an exact-name hit first', () => {

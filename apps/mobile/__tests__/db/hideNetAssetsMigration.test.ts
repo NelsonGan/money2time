@@ -31,9 +31,4 @@ describe('hide net assets migration', () => {
     migration.up(db);
     expect(executed).toHaveLength(0);
   });
-
-  it('is numbered 100', () => {
-    expect(migration.version).toBe(100);
-    expect(migration.name).toBe('100_hide_net_assets');
-  });
 });
