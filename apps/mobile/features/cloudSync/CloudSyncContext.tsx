@@ -25,6 +25,7 @@ import { useApp } from '~/context/AppContext';
 import { usePro } from '~/context/ProContext';
 import { settingsRow } from '~/features/albums/lib/groupRows';
 import { albumCoverPath } from '~/features/albums/services/albumGroupStore';
+import { holdNewEntriesWhile } from '~/features/albums/services/albumGroupSync';
 import { writeGroup } from '~/features/albums/services/albumGroupWrites';
 import { albumNewsFor } from '~/features/albums/services/albumPushEvents';
 import { ownAlbumName, writeOwnLedgerProfiles } from '~/features/sharedLedgers/lib/ledgerPeople';
@@ -347,7 +348,19 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
   switchLedgerRef.current = switchLedger;
   const syncAlbumGroupsRef = useRef(syncAlbumGroups);
   syncAlbumGroupsRef.current = syncAlbumGroups;
+  /**
+   * The user's own data has not come down in this session yet: the entries of
+   * shared albums it lacks are not made meanwhile (`holdNewEntriesWhile`).
+   */
+  const ownDataBehindRef = useRef(true);
   useEffect(() => {
+    // With Cloud Sync off or paused, nothing is on its way.
+    holdNewEntriesWhile(() => {
+      const session = sessionRef.current;
+      return (
+        !!session && !session.syncOff && ownDataBehindRef.current && statusRef.current !== 'notPro'
+      );
+    });
     // Ending, leaving or losing a shared album keeps the user's own entries
     // for the bills its last download brought.
     sharedLedgerSync.beforeAlbumRelease = (groupId) => {
@@ -355,6 +368,7 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
     };
     return () => {
       sharedLedgerSync.beforeAlbumRelease = null;
+      holdNewEntriesWhile(null);
     };
   }, []);
 
@@ -386,6 +400,19 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
       refreshAllRef.current();
     }
   }, []);
+
+  /** Makes the shared albums' entries that waited for the user's own data. */
+  const applyHeldEntries = useCallback(() => {
+    try {
+      if (syncAlbumGroupsRef.current()) refreshAllRef.current();
+    } catch (error) {
+      console.warn('[cloudSync] could not apply shared albums', error);
+    }
+  }, []);
+  // Paused, or turned off while linking: they wait for nothing any more.
+  useEffect(() => {
+    if (status === 'notPro' || status === 'syncOff') applyHeldEntries();
+  }, [applyHeldEntries, status]);
 
   // This account's name and photo in each of its shared ledgers, so the
   // others see who added an entry. Written again when the list or the
@@ -776,6 +803,8 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
         const engine = await openEngine();
         const outcome = await engine.syncNow();
         if (generation !== generationRef.current) return;
+        const caughtUp = ownDataBehindRef.current;
+        ownDataBehindRef.current = false;
         if (outcome.pushed) announce(PERSONAL_CHANNEL);
         setStatus('ready');
         setPhoneLimited(false);
@@ -783,6 +812,7 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
         // No image sweep here: a photo just picked in an editor is not in a
         // row yet, and the sweep would delete it.
         if (outcome.appliedRows > 0) reloadAfterApply(!outcome.applyError);
+        else if (caughtUp) applyHeldEntries();
         if (outcome.applyError) {
           // A pulled row could not be written: it is retried, and shown until it is.
           retryRef.current = true;
@@ -803,7 +833,15 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
         await runSharedSync({ channels: shared });
       }
     },
-    [announce, handleError, openEngine, refreshAccountPro, reloadAfterApply, runSharedSync],
+    [
+      announce,
+      applyHeldEntries,
+      handleError,
+      openEngine,
+      refreshAccountPro,
+      reloadAfterApply,
+      runSharedSync,
+    ],
   );
 
   /**
@@ -880,6 +918,7 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
   const adoptCloudCopy = useCallback(
     async (engine: SyncEngine, mode: 'downloaded' | 'kept_cloud') => {
       await engine.replaceLocalWithCloud();
+      ownDataBehindRef.current = false;
       reloadAfterApply();
       runUserAssetGc();
       await markLinked(mode);
@@ -923,6 +962,8 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
         const decision = decideLink(cloud, local);
         if (decision === 'upload') {
           await engine.uploadAllReplacingCloud();
+          ownDataBehindRef.current = false;
+          applyHeldEntries();
           await markLinked('uploaded');
         } else if (decision === 'download') {
           await adoptCloudCopy(engine, 'downloaded');
@@ -968,6 +1009,7 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
     },
     [
       adoptCloudCopy,
+      applyHeldEntries,
       closeEngine,
       forgetSession,
       keepSyncOff,
@@ -992,6 +1034,8 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
           await adoptCloudCopy(engine, 'kept_cloud');
         } else {
           await engine.uploadAllReplacingCloud();
+          ownDataBehindRef.current = false;
+          applyHeldEntries();
           await markLinked('kept_phone');
         }
       } catch (error) {
@@ -999,7 +1043,7 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
         throw error;
       }
     },
-    [adoptCloudCopy, handleError, markLinked, openEngine],
+    [adoptCloudCopy, applyHeldEntries, handleError, markLinked, openEngine],
   );
 
   const completeSignIn = useCallback(
@@ -1028,6 +1072,7 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
       const session: StoredSession = resume
         ? { token, user: signedIn, linked: true }
         : { token, user: signedIn, linked: false, syncOff: true };
+      ownDataBehindRef.current = true;
       sessionRef.current = session;
       bindShared(session);
       await saveSession(session);

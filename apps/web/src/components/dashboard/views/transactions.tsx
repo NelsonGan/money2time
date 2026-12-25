@@ -508,7 +508,7 @@ export function TxList({ txs, pageSize = 30, selection, onPage }: { txs: Tx[]; p
             const expanded = openGroups.has(groupId) || hasPicked;
             const title =
               entry.kind === "settlement"
-                ? entry.personName || te("split.someone")
+                ? entry.personNames.join(", ") || te("split.someone")
                 : entry.billTitle || te("split.untitledBill");
             const subtitle =
               entry.kind === "settlement"

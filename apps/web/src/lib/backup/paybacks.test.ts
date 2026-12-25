@@ -157,7 +157,7 @@ test("foldPaybackDay folds group lump sums per person/batch and falls back to pe
       entry.kind === "row"
         ? ["row", entry.tx.id]
         : entry.kind === "settlement"
-          ? ["settlement", entry.personName, entry.billCount, entry.txs.map((t) => t.id)]
+          ? ["settlement", entry.personNames.join(", "), entry.billCount, entry.txs.map((t) => t.id)]
           : ["paybacks", entry.billId, entry.txs.map((t) => t.id)],
     ),
     [
@@ -167,6 +167,17 @@ test("foldPaybackDay folds group lump sums per person/batch and falls back to pe
       ["paybacks", "flight", ["s1", "s2"]],
     ],
   );
+});
+
+test("foldPaybackDay keeps one settlement paid along several members' bills in one entry", () => {
+  const leg = (id: string, billId: string, person: string) => ({
+    id,
+    paybackMeta: { billId, billTitle: billId, personName: person, personKey: `album-member:${person}`, albumGroupId: "vn", albumName: "Vietnam Trip", settlementBatch: "act" },
+  });
+  const [entry, ...rest] = foldPaybackDay([leg("a1", "pho", "Aisha"), leg("b1", "hotel", "Ben"), leg("a2", "grab", "Aisha")]);
+  assert.equal(rest.length, 0);
+  assert.ok(entry.kind === "settlement");
+  assert.deepEqual([entry.personNames, entry.billCount, entry.txs.length], [["Aisha", "Ben"], 3, 3]);
 });
 
 test("dayPageStarts runs a page on to its day's end, so its lump sums fold together", () => {

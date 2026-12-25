@@ -196,7 +196,7 @@ describe('foldPaybackRows', () => {
           ? entry.transaction.id
           : entry.kind === 'paybacks'
             ? [entry.billId, entry.transactions.map((tx) => tx.id), entry.personNames]
-            : ['settlement', entry.personName],
+            : ['settlement', entry.personNames.join(', ')],
       ),
     ).toEqual(['coffee', ['flight', ['p1', 'p2', 'p3'], ['Aisha', 'Ben']], 'q1', 'lunch']);
   });
@@ -257,8 +257,8 @@ describe('foldPaybackRows', () => {
       { kind: 'row', transaction: { id: 'coffee' } },
       {
         kind: 'settlement',
-        groupKey: 'batch:batch-c\u0000album-member:c',
-        personName: 'chun fei bi',
+        groupKey: 'batch:batch-c',
+        personNames: ['chun fei bi'],
         personKey: 'album-member:c',
         albumGroupId: 'vn',
         albumName: 'Vietnam Trip',
@@ -267,14 +267,45 @@ describe('foldPaybackRows', () => {
       },
       {
         kind: 'settlement',
-        groupKey: 'batch:batch-m\u0000album-member:m',
-        personName: 'Ming Hui',
+        groupKey: 'batch:batch-m',
+        personNames: ['Ming Hui'],
         personKey: 'album-member:m',
         albumGroupId: 'vn',
         albumName: 'Vietnam Trip',
         billCount: 2,
         transactions: [{ id: 'm1' }, { id: 'm2' }],
       },
+    ]);
+  });
+
+  it('folds one settlement paid along several members’ bills into one card', () => {
+    const leg = (billId: string, person: string): PaybackLink =>
+      linkOf({
+        billId,
+        personName: person,
+        personKey: `album-member:${person}`,
+        albumGroupId: 'vn',
+        albumName: 'Vietnam Trip',
+        settlementBatch: 'act',
+      });
+    const index = new Map<string, PaybackLink>([
+      ['a1', leg('pho', 'Aisha')],
+      ['b1', leg('hotel', 'Ben')],
+      ['c1', leg('hotel', 'Chloe')],
+      ['a2', leg('grab', 'Aisha')],
+    ]);
+    expect(foldPaybackRows(rows('a1', 'b1', 'coffee', 'c1', 'a2'), index)).toEqual([
+      {
+        kind: 'settlement',
+        groupKey: 'batch:act',
+        personNames: ['Aisha', 'Ben', 'Chloe'],
+        personKey: null,
+        albumGroupId: 'vn',
+        albumName: 'Vietnam Trip',
+        billCount: 3,
+        transactions: [{ id: 'a1' }, { id: 'b1' }, { id: 'c1' }, { id: 'a2' }],
+      },
+      { kind: 'row', transaction: { id: 'coffee' } },
     ]);
   });
 

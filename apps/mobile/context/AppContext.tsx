@@ -185,10 +185,7 @@ import {
   countInvestmentAccounts,
 } from '~/features/transactions/lib/accountEntryGate';
 import { accountAmountAfterMove } from '~/features/transactions/lib/bulkEdit';
-import {
-  pickDefaultAccountId,
-  pickPaybackAccountId,
-} from '~/features/transactions/lib/entryDefaults';
+import { pickPaybackAccountId } from '~/features/transactions/lib/entryDefaults';
 import { linkedTransactions } from '~/features/transactions/lib/linkedTransactions';
 import {
   type AccountCurrencyLookup,
@@ -5262,7 +5259,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         reportingCurrency: reportingCurrencyRef.current,
         fixedRateFor: (currency) => (ownRates[currency] ? 1 / ownRates[currency] : null),
         currencyOf: (accountId) => accountCurrencyOf(accountId) ?? null,
-        defaultAccountId: pickDefaultAccountId(accountsRef.current),
         defaultPaybackAccountId: pickPaybackAccountId(
           accountsRef.current,
           settingsRef.current?.defaultPaybackAccountId,
@@ -5422,7 +5418,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               })
               .finally(() => joiningGroupsRef.current.delete(groupId));
           }
-          changed = projectGroup(groupId, env) || changed;
+          // One group alone is about to be let go of: its entries wait no more.
+          changed =
+            projectGroup(groupId, env, { hints: { allEntries: only !== undefined } }) || changed;
           if (syncAlbumCover(groupId)) coverChanged = true;
         } catch (error) {
           reportError(error, { scope: 'album_group_project' });

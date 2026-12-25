@@ -929,7 +929,7 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
                 return (
                   <PaybackSettlementRow
                     key={`settlement:${item.dayKey}:${entry.groupKey}`}
-                    personName={entry.personName}
+                    personNames={entry.personNames}
                     personKey={entry.personKey}
                     albumGroupId={entry.albumGroupId}
                     albumName={entry.albumName}

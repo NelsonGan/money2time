@@ -132,6 +132,43 @@ export function deletedElsewhere(
 }
 
 /**
+ * Whether a row is the user's own side of a shared album's bill, which every
+ * phone of theirs makes again from the group when it lacks it, under the same
+ * id: the bill's entry, a payment's entry (`<bill>:t:…`, `<bill>:x:…`) or a
+ * share (`<bill>:…`). See features/albums/services/albumGroupSync.ts.
+ */
+function isGroupEntry(table: string, row: Row): boolean {
+  if (table === 'transactions') return row.album_group_id != null || /:[tx]:/.test(String(row.id));
+  return table === 'transaction_splits' && String(row.id).startsWith(`${row.transaction_id}:`);
+}
+
+/** The account a `isGroupEntry` row says its money went through, if any. */
+export function groupEntryAccount(table: string, row: Row): string | null {
+  const account =
+    table === 'transaction_splits'
+      ? row.payback_account_id
+      : (row.account_id ?? row.from_account_id);
+  return account == null ? null : String(account);
+}
+
+/**
+ * Whether `kept` stands over `other`, two copies of one group entry that were
+ * made apart: a phone without the user's entry made it again. When it was
+ * made tells them apart, since no edit changes `created_at`. The copy with an
+ * account stands over one waiting for it, and else the one made first, which
+ * is the one the user has been keeping. False for two versions of one copy:
+ * an ordinary edit, where the later one wins.
+ */
+export function groupEntryStands(table: string, kept: Row, other: Row): boolean {
+  if (!isGroupEntry(table, kept) && !isGroupEntry(table, other)) return false;
+  const [mine, theirs] = [String(kept.created_at ?? ''), String(other.created_at ?? '')];
+  if (!mine || !theirs || mine === theirs) return false;
+  const placed = groupEntryAccount(table, kept) !== null;
+  if (placed !== (groupEntryAccount(table, other) !== null)) return placed;
+  return mine < theirs;
+}
+
+/**
  * SQL to write one decoded row, as `[sql, params]`: an UPDATE when this phone
  * already has the row, else an INSERT. Not an upsert: SQLite checks NOT NULL
  * on the insert half first, and a settings row arrives without its

@@ -26,7 +26,7 @@ import {
   evenGroupPayments,
   type GroupEnv,
   paybackAccountFor,
-  projectGroup,
+  projectGroup as projectEntries,
   setPaymentAccountAmount,
 } from '~/features/albums/services/albumGroupSync';
 import { writeGroup } from '~/features/albums/services/albumGroupWrites';
@@ -48,6 +48,7 @@ import { transactionsRepository } from '~/lib/repositories/transactionsRepositor
 
 import { groupRows } from '../helpers/albumGroupRows';
 import { openAppDatabase } from '../helpers/appDatabase';
+import { projectAsSaved } from '../helpers/projectAsSaved';
 
 // A shared album's group turned into the user's own entries. Real SQL against
 // real SQLite, through the real repositories: what lands in `transactions`
@@ -84,11 +85,14 @@ const env: GroupEnv = {
   rateTable: { base: 'MYR', rates: { MYR: 1 }, asOfDate: null },
   reportingCurrency: 'MYR',
   currencyOf: () => 'MYR',
-  defaultAccountId: 'cash',
   defaultPaybackAccountId: 'bank',
   categoryIdFor: () => 'food',
   categories: DEFAULT_ALBUM_CATEGORY_LIST,
 };
+
+/** The user's own bills and payments were saved on this phone, from 'cash'. */
+const projectGroup = (...args: Parameters<typeof projectEntries>) =>
+  projectAsSaved('cash', ...args);
 
 let app: ReturnType<typeof openAppDatabase>;
 
@@ -1033,10 +1037,24 @@ describe('which account a bill is on', () => {
     expect(tx('dinner')).toMatchObject({ amount: 90, account_id: 'cash' });
   });
 
-  it('a bill the user saved from another phone of theirs lands on their account', () => {
+  it('a bill the user saved from another phone of theirs waits for the account it has there', () => {
     addBill('dinner', 'me', 90, 'u-me');
-    projectGroup(GROUP, env);
-    expect(tx('dinner')).toMatchObject({ account_id: 'cash' });
+    projectEntries(GROUP, env);
+    expect(tx('dinner')).toMatchObject({ amount: 90, account_id: null });
+  });
+
+  it('an entry that went missing takes its account from the transfers its paybacks made', () => {
+    addBill('dinner', 'me', 90, 'u-me');
+    projectEntries(GROUP, env, { expenseId: 'dinner', hints: { entry: { accountId: 'wallet' } } });
+    pay('s1', 'dinner', 'aisha', 'me', 30, '2026-11-13T08:00:00.000Z');
+    projectEntries(GROUP, env, { hints: { accounts: new Map([['s1', 'cash']]) } });
+    app.connection.exec(
+      `DELETE FROM transaction_splits; DELETE FROM transactions WHERE id = 'dinner'`,
+    );
+    projectEntries(GROUP, env);
+    expect(tx('dinner')).toMatchObject({ amount: 60, account_id: 'wallet' });
+    expect(tx('dinner:t:s1')).toMatchObject({ from_account_id: 'wallet', to_account_id: 'cash' });
+    expect(projectEntries(GROUP, env)).toBe(false);
   });
 
   it('turned into one the user paid by someone else, it waits for the account too', () => {
@@ -1127,11 +1145,11 @@ describe('which account a bill is on', () => {
     expect(balances()).toEqual({ Aisha: 0 });
   });
 
-  it('a payment the user recorded on another phone lands on their default account', () => {
+  it('a payment the user recorded on another phone waits for the account it has there', () => {
     addBill('dinner', 'aisha');
     pay('s1', 'dinner', 'me', 'aisha', 30, '2026-11-13T08:00:00.000Z', 'u-me');
-    projectGroup(GROUP, env);
-    expect(tx('dinner')).toMatchObject({ amount: 30, account_id: 'cash' });
+    projectEntries(GROUP, env);
+    expect(tx('dinner')).toMatchObject({ amount: 30, account_id: null });
   });
 
   it('a bill the user only owed on, deleted by someone else, goes', () => {
@@ -1378,14 +1396,14 @@ describe('an act that both pays the user and has them pay', () => {
     expect(projectGroup(GROUP, env)).toBe(false);
   });
 
-  it('a part of such a debt on no bill leaves the rest where any phone puts it', () => {
+  it('a part of such a debt on no bill, with no account to pick, waits for one', () => {
     // Aisha owes the user on no bill, the user owes Ben for the boat: the
     // user records Aisha paying Ben, which pays the boat with no account offered.
     add('boat', 'ben', { ben: 30, me: 30 });
     pay('act.0', null, 'aisha', 'me', 30, at, 'u-me');
     pay('act.1', 'boat', 'me', 'ben', 30, at, 'u-me');
     projectGroup(GROUP, env, { hints: { accounts: new Map([['act.1', null]]) } });
-    expect(tx('boat')).toMatchObject({ amount: 30, account_id: 'cash' });
+    expect(tx('boat')).toMatchObject({ amount: 30, account_id: null });
     expect(projectGroup(GROUP, env)).toBe(false);
   });
 

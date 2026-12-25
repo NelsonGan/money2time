@@ -416,7 +416,10 @@ const TransactionItemBody = memo(
             ? I18n.t('transactions.settleUp.person_paid', {
                 name: friendPayer.personName?.trim() || I18n.t('transactions.settleUp.someone'),
               })
-            : I18n.t('common.no_account')))
+            : // A bill of a shared album the user paid: only they know from where.
+              transaction.albumGroupId
+              ? I18n.t('albums.bill.payment_choose_account')
+              : I18n.t('common.no_account')))
         : null;
     // A bill from a shared album: someone else can add, change or remove it,
     // so the row says where it came from.

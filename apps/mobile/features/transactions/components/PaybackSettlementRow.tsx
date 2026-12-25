@@ -21,8 +21,9 @@ import { currencySymbolForCode } from '~/utils/currency';
 import { formatAmount, formatCurrency, normalizeMoneyAmount } from '~/utils/formatters';
 
 interface PaybackSettlementRowProps {
-  personName: string | null;
-  personKey: string;
+  /** Everyone whose shares it paid: one person, or several in one settlement. */
+  personNames: readonly string[];
+  personKey: string | null;
   albumGroupId: string | null;
   albumName: string | null;
   billCount: number;
@@ -73,7 +74,7 @@ function destinationTotalOf(
  * sum; tapping expands a clean bill-by-bill breakdown inside the same card.
  */
 export function PaybackSettlementRow({
-  personName,
+  personNames,
   personKey,
   albumGroupId,
   albumName,
@@ -99,9 +100,10 @@ export function PaybackSettlementRow({
   }
   const destinationTotal = destinationTotalOf(transactions, totals, getAccountById);
 
+  const personName = personNames.length ? personNames.join(', ') : null;
   const displayName = personName ?? I18n.t('transactions.settleUp.someone');
   // Match the avatar color used in Balances & Settle Up for the same person.
-  const avatarPartyKey = personName ? debtPartyKey(personName) : personKey;
+  const avatarPartyKey = personName ? debtPartyKey(personName) : (personKey ?? '');
   const billsLabel = I18n.t('transactions.settleUp.payback_bills', { count: billCount });
   const subtitle = albumName
     ? `${albumName} · ${billsLabel}`
@@ -285,9 +287,13 @@ export function PaybackSettlementRow({
               const txFromName =
                 tx.fromAccountName || txFromAccount?.name || I18n.t('common.no_account');
               const txToName = tx.toAccountName || txToAccount?.name || I18n.t('common.no_account');
-              const txFlow = rowIsVirtual
+              const accountFlow = rowIsVirtual
                 ? `${I18n.t('transactions.settleUp.section_paid')} · ${txFromName}`
                 : `${txFromName} → ${txToName}`;
+              const txFlow =
+                personNames.length > 1 && link?.personName
+                  ? `${link.personName} · ${accountFlow}`
+                  : accountFlow;
               const txAmountText = formatAmount(normalizeMoneyAmount(tx.amount), settings, {
                 neutralSign: true,
                 trueHourlyRate: 0,

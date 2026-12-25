@@ -10,7 +10,7 @@ import {
 import {
   evenGroupPayments,
   type GroupEnv,
-  projectGroup,
+  type projectGroup as projectEntries,
 } from '~/features/albums/services/albumGroupSync';
 import { saveSharedLedger } from '~/features/cloudSync/services/sharedLedgerStore';
 import { getDb, getSQLite } from '~/lib/db/client';
@@ -18,6 +18,7 @@ import { albumGroupsRepository } from '~/lib/repositories/albumGroupsRepository'
 
 import { groupRows } from '../helpers/albumGroupRows';
 import { openAppDatabase } from '../helpers/appDatabase';
+import { projectAsSaved } from '../helpers/projectAsSaved';
 
 // A shared album's group through many random histories, as a user's phone
 // sees them: bills added, edited (amount, payer, currency) and deleted, debts
@@ -60,11 +61,14 @@ const baseEnv: GroupEnv = {
   rateTable: { base: 'MYR', rates: { MYR: 1, THB: 7.5 }, asOfDate: null },
   reportingCurrency: 'MYR',
   currencyOf: (id) => (id === 'thb' ? 'THB' : 'MYR'),
-  defaultAccountId: 'cash',
   defaultPaybackAccountId: 'bank',
   categoryIdFor: () => 'food',
   categories: DEFAULT_ALBUM_CATEGORY_LIST,
 };
+
+/** The user's own bills and payments were saved on this phone, from 'cash'. */
+const projectGroup = (...args: Parameters<typeof projectEntries>) =>
+  projectAsSaved('cash', ...args);
 
 type Phone = ReturnType<typeof openAppDatabase>;
 

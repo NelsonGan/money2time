@@ -57,6 +57,8 @@ import {
   diffRevs,
   encodeRow,
   generatedElsewhere,
+  groupEntryAccount,
+  groupEntryStands,
   makeRev,
   parseStored,
   type RevEntry,
@@ -516,6 +518,15 @@ function writeRowSafely(table: string, row: Row, shared = false): boolean | Erro
     db.execSync('ROLLBACK TO m2t_sync_row; RELEASE m2t_sync_row');
     return new Error(`Could not apply a pulled ${table} row`, { cause: error });
   }
+}
+
+/** Whether this phone's copy of a shared album's entry stands over a pulled one. */
+function groupEntryKeptHere(table: string, pulled: Row): boolean {
+  if (table !== 'transactions' && table !== 'transaction_splits') return false;
+  const local = getSQLite().getFirstSync<Row>(`SELECT * FROM "${table}" WHERE id = ?`, [
+    String(pulled.id ?? ''),
+  ]);
+  return !!local && groupEntryStands(table, local, pulled);
 }
 
 function collectAssetRefs(
@@ -995,7 +1006,22 @@ function summaryOf(side: LiveRows): DataSummary {
 /** This phone's own data, without the shared ledgers (they sync on their own). */
 export function summarizeLocal(): DataSummary {
   const db = getSQLite();
-  const live = (table: SyncTable) => `deleted_at IS NULL AND ${personalRowsSql(table)}`;
+  // What came down with a shared album comes down again: its album, and the
+  // entries made for its bills that the user has given nothing of their own.
+  const albums = listAlbumShares().map((share) => share.ledgerId);
+  const shared = inLedgersSql('ledgers', albums);
+  const fromGroups: Partial<Record<SyncTable, string>> = albums.length
+    ? {
+        albums: shared,
+        transactions: `account_id IS NULL AND type = 'expense' AND details IS NULL AND tags IS NULL
+          AND receipt_uri IS NULL
+          AND id IN (SELECT transaction_id FROM album_transactions
+                     WHERE deleted_at IS NULL
+                       AND album_id IN (SELECT id FROM albums WHERE ${shared}))`,
+      }
+    : {};
+  const live = (table: SyncTable) =>
+    `deleted_at IS NULL AND ${personalRowsSql(table)} AND NOT (${fromGroups[table] ?? '0'})`;
   return summaryOf({
     count: (table) =>
       tableExists(table)
@@ -1844,6 +1870,7 @@ export class SyncEngine {
             !restoring &&
             before &&
             (deletedElsewhere(seen ?? null, before, local) ||
+              (await this.storedGroupEntryStands(table, before, local)) ||
               (!seen && generatedElsewhere(JSON.parse(before.data) as Row, local)))
           ) {
             adopted.push({ table, id, data: before.data });
@@ -1952,6 +1979,26 @@ export class SyncEngine {
     return { pushed: changedRows, adopted: adoptedRows };
   }
 
+  /**
+   * Whether the cloud's copy of a shared album's entry stands over the one
+   * this phone made again (`groupEntryStands`). Not when its account is gone
+   * from both sides (this phone's data has just replaced the cloud copy).
+   */
+  private async storedGroupEntryStands(
+    table: string,
+    before: StoredRow,
+    local: Row,
+  ): Promise<boolean> {
+    const stored = parseStored(before.data);
+    if (!groupEntryStands(table, stored, local)) return false;
+    const account = groupEntryAccount(table, stored);
+    return (
+      !account ||
+      !!getSQLite().getFirstSync('SELECT 1 FROM accounts WHERE id = ?', [account]) ||
+      (await this.storedRows('accounts', [account])).size > 0
+    );
+  }
+
   /** Rows other phones changed or removed, minus those this phone is still sending. */
   private async remoteChanges(): Promise<{
     changed: RevEntry[];
@@ -2057,6 +2104,15 @@ export class SyncEngine {
           // Edited here while signed out: this phone's copy goes up instead.
           db.runSync(ENQUEUE_ROW_SQL, [item.table, item.id]);
           recordRev(item.table, item.id, item.rev, this.channel);
+          continue;
+        }
+        const here = this.isPersonal && groupEntryKeptHere(item.table, row);
+        if (here) {
+          // Another phone made this entry again (an older app guesses its
+          // account): the user's own stays, and goes back up.
+          db.runSync(ENQUEUE_ROW_SQL, [item.table, item.id]);
+          recordRev(item.table, item.id, item.rev, this.channel);
+          applied += 1;
           continue;
         }
         const written = writeRowSafely(item.table, row, !this.isPersonal);
