@@ -1,6 +1,6 @@
 ---
 name: expo-eas-release
-description: Release the money2time app via the GitHub Actions pipeline, where every app merge sends an OTA update through HotUpdater to beta (TestFlight) and an hour later to production, and store builds go out on every push to main or on dispatch. Use when cutting a release, triggering or debugging the deploy workflow, submitting to TestFlight / App Store / Play, bumping the version, deciding between an update and a store build, or rolling back, promoting, changing the rollout of or disabling an OTA bundle. Releases run only through CI.
+description: Release the money2time app via the GitHub Actions pipeline, where every app merge sends an OTA update through HotUpdater to beta (TestFlight) and an hour later to production, and store builds go out on every push to main that changes the app or on dispatch. Use when cutting a release, triggering or debugging the deploy workflow, submitting to TestFlight / App Store / Play, bumping the version, deciding between an update and a store build, or rolling back, promoting, changing the rollout of or disabling an OTA bundle. Releases run only through CI.
 ---
 
 # Expo EAS release (money2time)
@@ -18,7 +18,7 @@ description: Release the money2time app via the GitHub Actions pipeline, where e
 
 Every step is safe to re-run.
 
-**Store builds** run on every push to `main`, or on `gh workflow run deploy.yml -f profile=production -f platform=<ios|android|all>`. `store_plan` reads `apps/mobile/version.json` and passes it as `APP_VERSION`. `deploy` uploads iOS to TestFlight and Android to Play's production track, which sends it for review (`releaseStatus: completed`); the user submits iOS for review and publishes both (Play's managed publishing holds an approved build). `register` records each build's fingerprint and version (`ota-store-builds.sh`) and imports it into HotUpdater.
+**Store builds** run on every push to `main` that changes the app (the same `NON_APP_PATHS`), or on `gh workflow run deploy.yml -f profile=production -f platform=<ios|android|all>`. `store_plan` reads `apps/mobile/version.json` and passes it as `APP_VERSION`. `deploy` uploads iOS to TestFlight and Android to Play's production track, which sends it for review (`releaseStatus: completed`); the user submits iOS for review and publishes both (Play's managed publishing holds an approved build). `register` records each build's fingerprint and version (`ota-store-builds.sh`) and imports it into HotUpdater.
 
 ## What needs a store build
 

@@ -1,7 +1,8 @@
 name: CI / CD
 
-# Every push to main builds both store binaries. Path filters limit OTA
-# updates, bundle checks and PR checks to relevant changes.
+# Every push to main that changes the app builds both store binaries. Path
+# filters limit store builds, OTA updates, bundle checks and PR checks to
+# relevant changes.
 #
 # `checks`, `lint` and `bundle` run side by side on their own runners, all
 # from the pnpm store cache in .github/actions/node-deps, and `test` is the
@@ -21,7 +22,9 @@ name: CI / CD
 # newer (ota-promote.sh). A native change (a new fingerprint) ships in no
 # update: it waits for the next store build.
 #
-# Every push to main also uploads to TestFlight and Play production review.
+# Such a push also uploads to TestFlight and Play production review; one that
+# only touches the website, the Workers, App Studio, the app's tests, CI or docs
+# would upload the same app again, so it does not (NON_APP_PATHS below).
 # Play managed publishing holds approved releases until manual publication.
 #
 # Both a store build and an update first check that the update server accepts
@@ -75,12 +78,12 @@ env:
   EAS_CLI_VERSION: 27.5.0
   # Paths that cannot change the shipped binary; anything else is an app
   # change. Read by `changes` and by `promote`.
-  NON_APP_PATHS: '^(apps/cloudflare/|apps/web/|apps/app-studio/|\.github/|\.claude/|\.agents/|\.codex/|\.vscode/)|(^|/)[^/]*\.md$|^LICENSE$'
+  NON_APP_PATHS: '^(apps/cloudflare/|apps/web/|apps/app-studio/|apps/mobile/__tests__/|\.github/|\.claude/|\.agents/|\.codex/|\.vscode/)|(^|/)[^/]*\.md$|^LICENSE$'
 
 jobs:
   # Classifies the diff into the three flags the jobs below gate on:
   #   app     — anything that can reach the mobile binary (gates the
-  #             OTA update)
+  #             OTA update and the store builds)
   #   checks  — every push to main, and PRs touching anything the app's `pnpm run check` / `pnpm test` can see (the
   #             `checks` and `lint` jobs), i.e. everything outside apps/web/
   #             and apps/app-studio/. prettier only sees apps/mobile, the
@@ -524,11 +527,13 @@ jobs:
           echo "updates=$updates" >> "$GITHUB_OUTPUT"
           echo "Updates:      $(join "${ota[@]+"${ota[@]}"}")"
 
-  # Store builds never wait for OTA eligibility or deployment.
+  # Store builds never wait for OTA eligibility or deployment, only for
+  # `changes`: a push that cannot change the app builds nothing.
   store_plan:
     name: Plan store builds
+    needs: changes
     if: >-
-      (github.event_name == 'push' && github.ref == 'refs/heads/main')
+      (github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.app == 'true')
       || (github.event_name == 'workflow_dispatch' && inputs.profile == 'production')
     runs-on: ubuntu-latest
     timeout-minutes: 5
