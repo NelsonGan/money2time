@@ -4,9 +4,10 @@ name: CI / CD
 # filters limit store builds, OTA updates, bundle checks and PR checks to
 # relevant changes.
 #
-# `checks`, `lint` and `bundle` run side by side on their own runners, all
-# from the pnpm store cache in .github/actions/node-deps, and `test` is the
-# one check that says all three passed.
+# `checks`, `lint` and `bundle` run side by side on their own runners. `checks`
+# installs everything (.github/actions/node-deps), because the fingerprint
+# hashes the native libraries; the other two restore node_modules without them
+# (.github/actions/js-deps). `test` is the one check that says all three passed.
 #
 # Releases (README: OTA updates). RiceCal's CI / CD works the same way.
 #
@@ -281,10 +282,7 @@ jobs:
             patches
 
       - name: Set up dependencies
-        uses: ./.github/actions/node-deps
-        with:
-          directory: apps/mobile
-          node-version: 24
+        uses: ./.github/actions/js-deps
 
       # `checks` and this job together are `pnpm run check`, taken apart. If
       # package.json's `check` script changes, this fails until the two jobs
@@ -365,10 +363,7 @@ jobs:
 
       - name: Set up dependencies
         if: github.event_name == 'pull_request' || steps.metro.outputs.cache-hit != 'true'
-        uses: ./.github/actions/node-deps
-        with:
-          directory: apps/mobile
-          node-version: 24
+        uses: ./.github/actions/js-deps
 
       # Nobody runs this bundle, so it is not minified or optimized: turning a
       # finished bundle into optimized bytecode takes longer than the rest of a

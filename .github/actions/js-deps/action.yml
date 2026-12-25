@@ -1,0 +1,68 @@
+name: Set up pnpm, Node.js and the app's JavaScript dependencies
+description: >-
+  Like node-deps, for jobs that only run JavaScript (ESLint, Metro): restores
+  apps/mobile's installed node_modules without the prebuilt iOS and Android
+  libraries, and installs only when the dependencies changed.
+
+# node-deps downloads the whole pnpm store (about 770 MB, most of it prebuilt
+# native libraries) and links it into node_modules, which takes most of 40
+# seconds in every job. This keeps node_modules itself, without the files only
+# a native build reads, so there is no install after a hit.
+#
+# Never use it for a job that builds native code or computes the fingerprint
+# (check-fingerprint.sh, `plan`, `beta`): the fingerprint hashes the files this
+# leaves out.
+#
+# The key is everything that decides what `pnpm install` writes, with no
+# fallback to an older cache: a near match would be a wrong install.
+runs:
+  using: composite
+  steps:
+    - name: Restore node_modules
+      id: modules
+      uses: actions/cache/restore@v5
+      with:
+        path: |
+          node_modules
+          apps/mobile/node_modules
+        key: js-deps-v1-${{ runner.os }}-${{ runner.arch }}-node24-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', 'package.json', 'apps/mobile/package.json', 'patches/**', '.github/actions/js-deps/action.yml') }}
+
+    - name: Set up pnpm
+      if: steps.modules.outputs.cache-hit == 'true'
+      uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+
+    - name: Set up Node.js
+      if: steps.modules.outputs.cache-hit == 'true'
+      uses: actions/setup-node@v5
+      with:
+        node-version: 24
+        package-manager-cache: false
+
+    - name: Install dependencies
+      if: steps.modules.outputs.cache-hit != 'true'
+      uses: ./.github/actions/node-deps
+      with:
+        directory: apps/mobile
+        node-version: 24
+
+    # Only what a native build links, and source maps of libraries.
+    # Shared libraries of Node.js addons (sharp's libvips) stay.
+    - name: Leave out the native libraries
+      if: steps.modules.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        find node_modules/.pnpm -type d \( -name '*.xcframework' -o -name xcframeworks \) -prune -exec rm -rf {} +
+        find node_modules/.pnpm -type f \( -name '*.a' -o -name '*.aar' -o -name '*.map' \) -delete
+        find node_modules/.pnpm -type f -name '*.so' -path '*/android/*' -delete
+        du -sh node_modules
+
+    # A second job that finishes at the same time finds the name taken, which
+    # only warns.
+    - name: Save node_modules
+      if: steps.modules.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v5
+      with:
+        path: |
+          node_modules
+          apps/mobile/node_modules
+        key: ${{ steps.modules.outputs.cache-primary-key }}
