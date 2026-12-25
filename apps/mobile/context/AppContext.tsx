@@ -256,19 +256,7 @@ import {
   setActiveLedgerId,
   withLedgerScope,
 } from '~/lib/db/ledgerScope';
-import { normalizeCurrencyColumns } from '~/lib/db/normalizeCurrencies';
-import { normalizeIconColumns } from '~/lib/db/normalizeIcons';
-import {
-  accountGroupsTable,
-  accountsTable,
-  autoLogCapturesTable,
-  budgetTemplatesTable,
-  categoriesTable,
-  monthlyBudgetsTable,
-  monthlyWageSettingsTable,
-  recurringRulesTable,
-  transactionsTable,
-} from '~/lib/db/schema';
+import { autoLogCapturesTable, monthlyWageSettingsTable, transactionsTable } from '~/lib/db/schema';
 import { I18n, setAppLocale } from '~/lib/i18n';
 import { accountGroupsRepository } from '~/lib/repositories/accountGroupsRepository';
 import { accountsRepository } from '~/lib/repositories/accountsRepository';
@@ -2074,37 +2062,6 @@ function purgeAllData() {
   // remains stable across in-app data resets. The ID only rotates on
   // uninstall/reinstall (when SQLite itself is wiped).
   settingsRepository.reset();
-}
-
-/** Replaces the open ledger's data only; the other ledgers keep theirs. */
-function purgeDataForImport() {
-  const db = getDb();
-  const sqlite = getSQLite();
-  const ledgerId = getActiveLedgerId();
-  // The import replaces every category id, so budget allocation lines can't
-  // survive it — drop budgets rather than leave them pointing at ghosts. The
-  // lines go first, while their parents still say which ledger they are in.
-  sqlite.runSync(
-    'DELETE FROM budget_template_categories WHERE template_id IN (SELECT id FROM budget_templates WHERE ledger_id = ?)',
-    [ledgerId],
-  );
-  sqlite.runSync(
-    'DELETE FROM monthly_budget_categories WHERE budget_id IN (SELECT id FROM monthly_budgets WHERE ledger_id = ?)',
-    [ledgerId],
-  );
-  db.delete(transactionsTable).where(inActiveLedger(transactionsTable)).run();
-  db.delete(categoriesTable).where(inActiveLedger(categoriesTable)).run();
-  db.delete(accountsTable).where(inActiveLedger(accountsTable)).run();
-  investmentsRepository.purgeOpenLedger();
-  db.delete(recurringRulesTable).where(inActiveLedger(recurringRulesTable)).run();
-  db.delete(accountGroupsTable).where(inActiveLedger(accountGroupsTable)).run();
-  db.delete(budgetTemplatesTable).where(inActiveLedger(budgetTemplatesTable)).run();
-  db.delete(monthlyBudgetsTable).where(inActiveLedger(monthlyBudgetsTable)).run();
-  // Same for payment alerts: their transaction, account and category ids are
-  // all replaced by the import.
-  db.delete(autoLogCapturesTable).where(inActiveLedger(autoLogCapturesTable)).run();
-  // Unused legacy merchant memory, cleared like every other import.
-  sqlite.execSync('DELETE FROM merchant_categories');
 }
 
 /** Clears the open ledger's transactions only. */
@@ -9543,23 +9500,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
 
       try {
-        // Preserve app-level settings and hourly wage settings on manual imports.
-        purgeDataForImport();
-        resetAutomationCaptureData(settings?.appUserId);
-
         const symbol = settings?.currencySymbol ?? '$';
-        const summary = await importMoneyManagerBackupFromUri(uri, symbol);
-        // Money Manager rows are written with the currency symbol — normalize to
-        // ISO codes so multi-currency treats them correctly, in the currency of
-        // the ledger they were imported into.
-        normalizeCurrencyColumns(getSQLite(), {
-          mainCode: ledgersRepository.activeReportingCurrency().code,
-        });
-        // The importer writes icons via suggestCategoryIcon, but a re-import of
-        // an older export can still carry bare glyphs; fold them in too.
-        normalizeIconColumns(getSQLite());
+        const summary = await importMoneyManagerBackupFromUri(uri, symbol, settings?.appUserId);
         refreshAll();
-        // The pre-import purge orphaned any prior receipt/cover files; reclaim them.
+        // The import's purge orphaned any prior receipt/cover files; reclaim them.
         runDeferredWrite(() => {
           runUserAssetGc();
         });
