@@ -2,6 +2,8 @@
 // a field, saves, and sees what would be stored.
 
 jest.mock('react', () => jest.requireActual('../helpers/hooksRuntime').hooksReact);
+const mockLocale = { decimalSeparator: '.', digitGroupingSeparator: ',' };
+jest.mock('expo-localization', () => ({ getLocales: () => [mockLocale] }));
 jest.mock('react-native', () => ({
   Alert: {},
   Keyboard: { dismiss: jest.fn() },
@@ -27,6 +29,7 @@ jest.mock('~/components/ui', () => ({
   FormSwitchRow: 'FormSwitchRow',
   SettingsActionBar: 'SettingsActionBar',
   CurrencyPickerSheet: 'CurrencyPickerSheet',
+  fieldErrorClassName: () => '',
   useFormValidation: () => ({
     field: () => undefined,
     errorFor: () => undefined,
@@ -145,6 +148,45 @@ describe('savings goal amounts', () => {
     expect(saved).toHaveBeenCalledWith(
       expect.objectContaining({ goalTargetAmount: 1500.75, startingBalance: 12.5 }),
     );
+  });
+});
+
+describe('changing the currency of a saved goal', () => {
+  afterEach(() =>
+    Object.assign(mockLocale, { decimalSeparator: '.', digitGroupingSeparator: ',' }),
+  );
+
+  it('converts the saved target and auto-save, not a regrouped reading of them', () => {
+    Object.assign(mockLocale, { decimalSeparator: ',', digitGroupingSeparator: '.' });
+    mockApp.rateTable = { base: 'USD', rates: { USD: 1, TND: 0.5 }, asOfDate: null };
+    mockApp.accounts = [
+      {
+        id: 'g',
+        type: 'goal',
+        name: 'Trip',
+        currency: 'TND',
+        goalTargetAmount: 12.345,
+        startingBalance: 0,
+      },
+    ];
+    mockApp.recurringRules = [
+      {
+        isActive: true,
+        type: 'transfer',
+        toAccountId: 'g',
+        fromAccountId: 'a',
+        currency: 'TND',
+        amount: 1.125,
+        recurrencePattern: 'monthly',
+        recurrenceInterval: 1,
+      },
+    ];
+    open(GoalEditorScreen, { accountId: 'g', onClose: jest.fn(), onOpenIconPicker: jest.fn() });
+    const shown = () => amounts().map((field) => field.value);
+    expect(shown()).toEqual(['12.345', '0', '1.125']);
+    find((element) => element === 'CurrencyPickerSheet')[0].onSelect('USD');
+    render();
+    expect(shown()).toEqual(['24.69', '0', '2.25']);
   });
 });
 

@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 
 import type { DashboardEditAction } from "@/lib/analytics";
 import { dayKeyOf, parseLocalDate } from "@/lib/backup/dates";
-import { pointAmount } from "@/lib/typed-amount";
+import { decimalMark, pointAmount } from "@/lib/typed-amount";
 import type { Account, Category, Model } from "@/lib/backup/model";
 import type { RecurringRuleRow } from "@/lib/backup/types";
 import type { EditError as EditErrorCode, EditOp, EditResult, Sentiment } from "@/lib/cloud/edits";
@@ -361,7 +361,7 @@ export function evaluateAmount(text: string, locale: string): number | null {
   if (!clean) return null;
   // The decimal mark becomes a point. A number with the other mark reads as in
   // the app: "1,500" in English is fifteen hundred, "12,50" twelve and a half.
-  clean = clean.replace(/[\d.,]+/g, (number) => (number.includes(group) ? pointAmount(number) : number.replaceAll(decimal, ".")));
+  clean = clean.replace(/[\d.,]+/g, (number) => (number.includes(group) ? pointAmount(number, "", decimal) : number.replaceAll(decimal, ".")));
   if (!/^[\d.+\-*/]+$/.test(clean) || /[+\-*/]{2,}/.test(clean) || /^[*/]|[+\-*/]$/.test(clean)) return null;
   const tokens = clean.match(/\d*\.?\d+|[+\-*/]/g);
   if (!tokens || tokens.join("") !== clean) return null;
@@ -387,11 +387,6 @@ export function evaluateAmount(text: string, locale: string): number | null {
   if (current !== null) terms.push(sign * current);
   const total = terms.reduce((sum, value) => sum + value, 0);
   return Number.isFinite(total) ? Math.round(total * 100) / 100 : null;
-}
-
-/** This browser's decimal mark: "." in English, "," in German. */
-export function decimalMark(locale: string): string {
-  return new Intl.NumberFormat(locale).formatToParts(1.1).find((part) => part.type === "decimal")?.value ?? ".";
 }
 
 /** A plain number as typed in this browser's decimal mark (a rate, a percentage), unrounded; null when it is not one. */

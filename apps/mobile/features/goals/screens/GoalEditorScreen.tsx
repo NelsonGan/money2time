@@ -853,14 +853,14 @@ export function GoalEditorScreen({ accountId, onClose, onOpenIconPicker }: GoalE
             // Convert the visible inputs in place (the account editor's
             // balance pattern) so what the user sees next to the new symbol
             // is what gets saved, with no hidden save-time conversion.
-            const convertField = (raw: string, set: (v: string) => void) => {
-              const parsed = parseTypedAmount(raw, currency);
+            const convertField = (raw: string, set: (v: string) => void, saved?: number | null) => {
+              const parsed = parseTypedAmount(raw, currency, saved);
               if (parsed !== null && parsed > 0) {
                 set(String(convert(parsed, currency, code, rateTable).value));
               }
             };
-            convertField(target, setTarget);
-            convertField(autoSaveAmount, setAutoSaveAmount);
+            convertField(target, setTarget, existing?.goalTargetAmount);
+            convertField(autoSaveAmount, setAutoSaveAmount, inlineRule?.amount);
             if (isEditing) {
               convertField(balanceInput, setBalanceInput);
             } else {

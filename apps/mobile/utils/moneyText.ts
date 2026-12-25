@@ -100,10 +100,12 @@ export function parseNumber(raw: string, options: ParseNumberOptions = {}): numb
     // ("1,234" and "1.234" both mean 1234), because currency amounts carry at
     // most two decimals. The three-decimal currencies are the exception, and
     // only when the caller says the amount is in one of them. Nothing groups
-    // as "0,500" or "1234.567" either, so those are decimals.
+    // as "0,500" or "1234.567" either, so those are decimals. With no digit
+    // before it, the mark is the end of a currency sign ("Rs. 500").
+    const head = digits.slice(0, digits.indexOf(sep));
     const isDecimal =
       tail.length !== 3 ||
-      !/^[1-9]\d{0,2}$/.test(digits.slice(0, digits.indexOf(sep))) ||
+      (head !== '' && !/^[1-9]\d{0,2}$/.test(head)) ||
       (maxDecimals === 3 && (!options.decimalMark || options.decimalMark === sep));
     decimalSep = occurrences === 1 && isDecimal ? sep : null;
   }

@@ -74,6 +74,13 @@ function ctx(overrides: Partial<AutoLogResolveContext> = {}): AutoLogResolveCont
 }
 
 describe('parseAutoLogAmount', () => {
+  it.each(['Rs. 500', 'Rs.500', 'kr. 500', 'Rp.500', 'Rp. 500', 'B/. 500', 'Nu. 500', 'د.ك 500'])(
+    'does not take the dot of the currency in %p for a decimal mark',
+    (raw) => {
+      expect(parseAutoLogAmount(raw)?.amount).toBe(500);
+    },
+  );
+
   it('parses a plain en-US amount', () => {
     expect(parseAutoLogAmount('12.34')).toEqual({ amount: 12.34, currency: null });
   });

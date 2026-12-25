@@ -225,7 +225,7 @@ test("undoing a payment undoes its whole act, by exact prefix", () => {
 });
 
 test("each split method fills in amounts that add up to the bill", () => {
-  const base: SplitInput = { method: "even", totalCents: 10000, people: ["me", "tess", "ben"], values: {}, selfId: "me" };
+  const base: SplitInput = { method: "even", currency: "USD", decimalMark: ".", totalCents: 10000, people: ["me", "tess", "ben"], values: {}, selfId: "me" };
   assert.deepEqual(
     splitShares(base).shares.map((s) => s.amount),
     [33.34, 33.33, 33.33],
@@ -263,12 +263,34 @@ test("a typed amount reads with either decimal mark", () => {
 });
 
 test("1,200 is twelve hundred as money, and a decimal as a percentage", () => {
-  assert.equal(readAmount("1,200"), 1200);
-  assert.equal(readAmount("12,50"), 12.5);
-  assert.equal(readAmount(""), 0);
-  const input: SplitInput = { method: "amount", totalCents: 200000, people: ["a", "b"], values: { a: "", b: "1,200" }, selfId: "a" };
+  assert.equal(readAmount("1,200", "USD", "."), 1200);
+  assert.equal(readAmount("12,50", "USD", "."), 12.5);
+  assert.equal(readAmount("", "USD", "."), 0);
+  const input: SplitInput = { method: "amount", currency: "USD", decimalMark: ".", totalCents: 200000, people: ["a", "b"], values: { a: "", b: "1,200" }, selfId: "a" };
   assert.deepEqual(balanceSelf(input, "b"), { a: "800", b: "1,200" });
   assert.equal(readValue("33,333"), 33.333);
+});
+
+test("a dinar bill splits by amount and by adjustment with three decimals", () => {
+  for (const [currency, decimalMark, share] of [
+    ["KWD", ".", "1.250"],
+    ["TND", ",", "1,250"],
+  ]) {
+    const bill: SplitInput = { method: "amount", currency, decimalMark, totalCents: 250, people: ["me", "tess"], values: { me: share, tess: share }, selfId: "me" };
+    const even = [
+      { memberId: "me", amount: 1.25 },
+      { memberId: "tess", amount: 1.25 },
+    ];
+    assert.deepEqual(splitShares(bill), { shares: even, problem: null });
+    assert.equal(balanceSelf({ ...bill, values: { me: "", tess: share } }, "tess").me, "1.25");
+    assert.deepEqual(splitShares({ ...bill, method: "adjust", values: { tess: share } }), {
+      shares: [
+        { memberId: "me", amount: 0.63 },
+        { memberId: "tess", amount: 1.87 },
+      ],
+      problem: null,
+    });
+  }
 });
 
 test("a change names the revisions it was planned from, so the Worker can refuse it as stale", () => {

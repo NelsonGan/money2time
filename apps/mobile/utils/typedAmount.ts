@@ -1,6 +1,6 @@
 import { getLocales } from 'expo-localization';
 
-import { parseNumber } from './moneyText';
+import { parseNumber, type ParseNumberOptions } from './moneyText';
 
 /** How numbers are written where the text comes from, for what the text alone cannot tell. */
 export interface NumberFormat {
@@ -11,7 +11,8 @@ export interface NumberFormat {
 
 function formatOf(decimalMark?: string | null, groupMark?: string | null): NumberFormat {
   return {
-    decimalMark: decimalMark ?? undefined,
+    // An Arabic mark (٫) says nothing about a typed dot or comma.
+    decimalMark: decimalMark === '.' || decimalMark === ',' ? decimalMark : undefined,
     groupsWithSpaces: !!groupMark && /^\s$/.test(groupMark),
   };
 }
@@ -29,11 +30,27 @@ export function languageNumberFormat(locale: string): NumberFormat {
   return formatOf(decimalMark, groupMark);
 }
 
+/** Arabic-Indic and Persian digits and marks as Latin ones, one character for one. */
+export function latinNumbers(text: string): string {
+  return text
+    .replace(/[٠-٩۰-۹]/g, (digit) => String(digit.charCodeAt(0) & 0xf))
+    .replace(/٫/g, '.')
+    .replace(/٬/g, ',');
+}
+
+/** {@link parseNumber}, also for Arabic digits. The marks ٫ and ٬ have one meaning each. */
+export function readAmount(text: string, options: ParseNumberOptions): number | null {
+  const latin = latinNumbers(text);
+  if (!/[٫٬]/.test(text)) return parseNumber(latin, options);
+  const value = Number(latin.replace(/[,\s'’]/g, ''));
+  return Number.isFinite(value) ? Math.abs(value) : null;
+}
+
 const ONE_AMOUNT =
   /^-?(?:\d+[.,]?\d*|[.,]\d+|\d{1,3}(?:,\d{2,3})*,\d{3}(?:\.\d*)?|\d{1,3}(?:\.\d{3})+(?:,\d*)?)$/;
 
 /**
- * The money typed into an amount field, by the rule of {@link parseNumber}, or
+ * The money typed into an amount field, by the rule of {@link readAmount}, or
  * null when the text is not one amount. Text the field itself put there for
  * `saved` reads as that value, whatever its decimals.
  */
@@ -44,7 +61,10 @@ export function parseTypedAmount(
 ): number | null {
   if (saved != null && text === String(saved)) return saved;
   const clean = text.replace(/[\s'’]/g, '');
-  if (!ONE_AMOUNT.test(clean)) return null;
-  const value = parseNumber(clean, { currency, decimalMark: deviceNumberFormat().decimalMark });
+  const latin = latinNumbers(clean);
+  if (!ONE_AMOUNT.test(latin)) return null;
+  // ".500" typed here is half: no currency sign is in the field.
+  if (/^-?[.,]/.test(latin)) return Number(latin.replace(',', '.'));
+  const value = readAmount(clean, { currency, decimalMark: deviceNumberFormat().decimalMark });
   return value !== null && clean.startsWith('-') ? -value : value;
 }

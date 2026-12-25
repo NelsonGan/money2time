@@ -1,6 +1,5 @@
 import { MAJOR_CURRENCIES } from '~/constants/appDefaults';
-import { parseNumber } from '~/utils/moneyText';
-import type { NumberFormat } from '~/utils/typedAmount';
+import { latinNumbers, type NumberFormat, readAmount } from '~/utils/typedAmount';
 
 import { extractTags } from '../lib/tags';
 
@@ -49,7 +48,8 @@ const PATTERNS = amountPatterns(NO_BREAK_SPACES);
 const SPACED_PATTERNS = amountPatterns(` ${NO_BREAK_SPACES}`);
 
 /** The last number that stands alone, else the first one glued to other text. */
-function findAmount(text: string, typed: boolean, format: QuickInputFormat) {
+function findAmount(raw: string, typed: boolean, format: QuickInputFormat) {
+  const text = latinNumbers(raw);
   const patterns = format.groupsWithSpaces ? SPACED_PATTERNS : PATTERNS;
   const standalone = [...text.matchAll(patterns.token)];
   // Never read an amount out of a rejected hashtag such as #trip.2026.
@@ -60,9 +60,9 @@ function findAmount(text: string, typed: boolean, format: QuickInputFormat) {
       (candidate) => candidate[1],
     );
   if (!match) return null;
-  const token = match[1];
-  const start = (match.index ?? 0) + match[0].length - token.length;
-  return { token, start, end: start + token.length };
+  const end = (match.index ?? 0) + match[0].length;
+  const start = end - match[1].length;
+  return { token: raw.slice(start, end), start, end };
 }
 
 function parseAmountAndNote(
@@ -74,7 +74,7 @@ function parseAmountAndNote(
   const found = findAmount(trimmed, typed, format);
   if (!found) return { amount: null, note: trimmed };
   return {
-    amount: parseNumber(found.token, format),
+    amount: readAmount(found.token, format),
     note: (trimmed.slice(0, found.start) + trimmed.slice(found.end)).replace(/\s+/g, ' ').trim(),
   };
 }

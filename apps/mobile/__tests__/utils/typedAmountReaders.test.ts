@@ -1,0 +1,303 @@
+// What this app read from a typed amount before the shared reader, against what
+// it reads now, over many inputs, currencies and phone regions. A difference
+// that is not written down here is a bug.
+
+const mockRegion = { locales: [] as Record<string, string | null>[] };
+jest.mock('expo-localization', () => ({ getLocales: () => mockRegion.locales }));
+
+import { ALL_CURRENCIES } from '~/constants/appDefaults';
+import { parseAutoLogAmount } from '~/features/transactions/lib/autoLog';
+import { parseQuickInput } from '~/features/transactions/utils/parseQuickInput';
+import { deviceNumberFormat, parseTypedAmount } from '~/utils/typedAmount';
+
+const region = (decimalSeparator: string | null, digitGroupingSeparator: string | null) => [
+  { decimalSeparator, digitGroupingSeparator },
+];
+const REGIONS = {
+  dot: region('.', ','),
+  comma: region(',', '.'),
+  spaced: region(',', '\u202f'),
+  arabic: region('٫', '٬'),
+  unknown: region(null, null),
+  none: [],
+};
+type Region = keyof typeof REGIONS;
+const REGION_NAMES = Object.keys(REGIONS) as Region[];
+const setRegion = (name: Region) => (mockRegion.locales = REGIONS[name]);
+
+describe('deviceNumberFormat', () => {
+  it.each<[Region, string | undefined, boolean]>([
+    ['dot', '.', false],
+    ['comma', ',', false],
+    ['spaced', ',', true],
+    ['arabic', undefined, false],
+    ['unknown', undefined, false],
+    ['none', undefined, false],
+  ])('%s region', (name, decimalMark, groupsWithSpaces) => {
+    setRegion(name);
+    expect(deviceNumberFormat()).toEqual({ decimalMark, groupsWithSpaces });
+  });
+});
+
+describe('amounts written in Arabic', () => {
+  it.each<[string, string, number | null]>([
+    ['١٢٫٥٠', 'EGP', 12.5],
+    ['۱۲٫۵۰', 'IRR', 12.5],
+    ['١٬٢٠٠', 'KWD', 1200],
+    ['١٬٢٣٤٫٥٦', 'SAR', 1234.56],
+    ['١٫٢٥٠', 'KWD', 1.25],
+    ['١٫٢٥٠', 'USD', 1.25],
+    ['١٢٠٠', 'SAR', 1200],
+    ['١٫٢٫٣', 'SAR', null],
+  ])('%p in %s', (text, currency, amount) => {
+    for (const name of REGION_NAMES) {
+      setRegion(name);
+      expect(parseTypedAmount(text, currency)).toBe(amount);
+    }
+    if (amount !== null) {
+      expect(parseQuickInput(`قهوة ${text}`, { currency })).toEqual({ amount, note: 'قهوة' });
+    }
+  });
+});
+
+// ---- What the app did before ------------------------------------------------
+
+const finite = (value: number) => (Number.isFinite(value) ? value : null);
+const oldField = (text: string) => finite(Number.parseFloat(text));
+const oldQuick = (text: string) => {
+  const standalone = [...text.matchAll(/(?:^|\s)([+-]?\d{1,12}(?:[.,]\d{1,4})?)(?=\s|$)/g)];
+  const token =
+    standalone[standalone.length - 1]?.[1] ?? text.match(/([+-]?\d{1,12}(?:[.,]\d{1,4})?)/)?.[1];
+  return token === undefined ? null : Math.abs(Number(token.replace(/,/g, '.')));
+};
+const THREE_DECIMALS = ['BHD', 'IQD', 'JOD', 'KWD', 'LYD', 'OMR', 'TND'];
+const oldLabel = (raw: string, currency: string | null) => {
+  const digits = raw.replace(/[^\d.,]/g, '');
+  if (!/\d/.test(digits)) return null;
+  const marks = digits.replace(/\d/g, '');
+  const last = Math.max(digits.lastIndexOf('.'), digits.lastIndexOf(','));
+  const oneKind = new Set(marks).size === 1;
+  const thousands =
+    digits.length - last - 1 === 3 && !(currency && THREE_DECIMALS.includes(currency));
+  if (last < 0 || (oneKind && (marks.length > 1 || thousands)))
+    return finite(Number(digits.replace(/[.,]/g, '')));
+  return finite(Number(`${digits.slice(0, last).replace(/[.,]/g, '')}.${digits.slice(last + 1)}`));
+};
+
+// ---- Inputs -----------------------------------------------------------------
+
+const INPUTS = [
+  '0',
+  '5',
+  '12',
+  '1200',
+  '1234567',
+  '12.',
+  '12,',
+  '.5',
+  ',5',
+  '.500',
+  ',500',
+  '12.5',
+  '12,5',
+  '12.50',
+  '12,50',
+  '0.99',
+  '0,99',
+  '1200.50',
+  '1200,50',
+  '1.200',
+  '1,200',
+  '1.250',
+  '1,250',
+  '12.345',
+  '12,345',
+  '123.456',
+  '123,456',
+  '0.500',
+  '0,500',
+  '1234.567',
+  '1234,567',
+  '1,234.56',
+  '1.234,56',
+  '1,234.567',
+  '1.234,567',
+  '1,234,567',
+  '1.234.567',
+  '1,234,567.89',
+  '1.234.567,89',
+  '1,20,000',
+  '1,20,000.50',
+  '1 200',
+  '1 234,56',
+  '1\u00a0200',
+  '1\u202f234,56',
+  "1'200",
+  "1'200.50",
+  '1’200',
+  '1.2.3',
+  '1,2,3',
+  '12.50.5',
+  '12a',
+  'abc',
+  '',
+];
+
+/** "input: old -> new", with the currencies (dinar: three decimals) and regions it is true for. */
+function differences(
+  before: (text: string, currency: string) => number | null,
+  now: (text: string, currency: string) => number | null,
+) {
+  const found: string[] = [];
+  for (const text of INPUTS) {
+    const byResult = new Map<string, string[]>();
+    let cases = 0;
+    for (const [kind, currencies] of [
+      ['money', ['USD', 'EUR', 'JPY']],
+      ['dinar', ['KWD', 'TND', 'BHD']],
+    ] as const) {
+      for (const name of REGION_NAMES) {
+        setRegion(name);
+        const results = currencies.map((code) => `${before(text, code)} -> ${now(text, code)}`);
+        expect(new Set(results).size).toBe(1);
+        byResult.set(results[0], [...(byResult.get(results[0]) ?? []), `${kind}/${name}`]);
+        cases += 1;
+      }
+    }
+    for (const [result, where] of byResult) {
+      const [old, next] = result.split(' -> ');
+      if (old === next) continue;
+      const all = where.filter((at) => at.startsWith('money')).length === REGION_NAMES.length;
+      const short = all ? ['money', ...where.filter((at) => !at.startsWith('money'))] : where;
+      found.push(`${text}: ${result}${where.length === cases ? '' : ` (${short.join(' ')})`}`);
+    }
+  }
+  return found;
+}
+
+describe('old reader against the new one', () => {
+  it('amount fields', () => {
+    expect(new Set(differences(oldField, parseTypedAmount))).toEqual(
+      new Set([
+        // A lone mark is a decimal mark, also where nothing groups that way.
+        ',5: null -> 0.5',
+        ',500: null -> 0.5',
+        '12,5: 12 -> 12.5',
+        '12,50: 12 -> 12.5',
+        '0,99: 0 -> 0.99',
+        '1200,50: 1200 -> 1200.5',
+        '0,500: 0 -> 0.5',
+        '1234,567: 1234 -> 1234.567',
+        // Three digits after one mark are thousands, or a dinar's decimals after the phone's own mark.
+        '1.200: 1.2 -> 1200 (money dinar/comma dinar/spaced)',
+        '1,200: 1 -> 1200 (money dinar/dot)',
+        '1,200: 1 -> 1.2 (dinar/comma dinar/spaced dinar/arabic dinar/unknown dinar/none)',
+        '1.250: 1.25 -> 1250 (money dinar/comma dinar/spaced)',
+        '1,250: 1 -> 1250 (money dinar/dot)',
+        '1,250: 1 -> 1.25 (dinar/comma dinar/spaced dinar/arabic dinar/unknown dinar/none)',
+        '12.345: 12.345 -> 12345 (money dinar/comma dinar/spaced)',
+        '12,345: 12 -> 12345 (money dinar/dot)',
+        '12,345: 12 -> 12.345 (dinar/comma dinar/spaced dinar/arabic dinar/unknown dinar/none)',
+        '123.456: 123.456 -> 123456 (money dinar/comma dinar/spaced)',
+        '123,456: 123 -> 123456 (money dinar/dot)',
+        '123,456: 123 -> 123.456 (dinar/comma dinar/spaced dinar/arabic dinar/unknown dinar/none)',
+        // Both marks: the last one is the decimal mark.
+        '1,234.56: 1 -> 1234.56',
+        '1.234,56: 1.234 -> 1234.56',
+        '1,234.567: 1 -> 1234.567',
+        '1.234,567: 1.234 -> 1234.567',
+        '1,234,567.89: 1 -> 1234567.89',
+        '1.234.567,89: 1.234 -> 1234567.89',
+        '1,20,000.50: 1 -> 120000.5',
+        // A mark that repeats groups, in thousands or lakhs.
+        '1,234,567: 1 -> 1234567',
+        '1.234.567: 1.234 -> 1234567',
+        '1,20,000: 1 -> 120000',
+        // Spaces and apostrophes group. In Quick entry an ordinary space does so only where numbers are written that way.
+        '1 200: 1 -> 1200',
+        '1 234,56: 1 -> 1234.56',
+        '1\u00a0200: 1 -> 1200',
+        '1\u202f234,56: 1 -> 1234.56',
+        "1'200: 1 -> 1200",
+        "1'200.50: 1 -> 1200.5",
+        '1’200: 1 -> 1200',
+        // Not one amount: the form asks again instead of saving the start of it.
+        '1.2.3: 1.2 -> null',
+        '1,2,3: 1 -> null',
+        '12.50.5: 12.5 -> null',
+        '12a: 12 -> null',
+      ]),
+    );
+  });
+  it('Quick entry', () => {
+    const quick = (text: string, currency: string) =>
+      parseQuickInput(text, { ...deviceNumberFormat(), currency }).amount;
+    expect(new Set(differences(oldQuick, quick))).toEqual(
+      new Set([
+        // Three digits after one mark are thousands, or a dinar's decimals after the phone's own mark.
+        '1.200: 1.2 -> 1200 (money dinar/comma dinar/spaced)',
+        '1,200: 1.2 -> 1200 (money dinar/dot)',
+        '1.250: 1.25 -> 1250 (money dinar/comma dinar/spaced)',
+        '1,250: 1.25 -> 1250 (money dinar/dot)',
+        '12.345: 12.345 -> 12345 (money dinar/comma dinar/spaced)',
+        '12,345: 12.345 -> 12345 (money dinar/dot)',
+        '123.456: 123.456 -> 123456 (money dinar/comma dinar/spaced)',
+        '123,456: 123.456 -> 123456 (money dinar/dot)',
+        // Both marks: the last one is the decimal mark.
+        '1,234.56: 1.234 -> 1234.56',
+        '1.234,56: 1.234 -> 1234.56',
+        '1,234.567: 1.234 -> 1234.567',
+        '1.234,567: 1.234 -> 1234.567',
+        '1,234,567.89: 1.234 -> 1234567.89',
+        '1.234.567,89: 1.234 -> 1234567.89',
+        '1,20,000.50: 1.2 -> 120000.5',
+        // A mark that repeats groups, in thousands or lakhs.
+        '1,234,567: 1.234 -> 1234567',
+        '1.234.567: 1.234 -> 1234567',
+        '1,20,000: 1.2 -> 120000',
+        // Spaces and apostrophes group. In Quick entry an ordinary space does so only where numbers are written that way.
+        '1 200: 200 -> 1200 (money/spaced dinar/spaced)',
+        '1 234,56: 234.56 -> 1234.56 (money/spaced dinar/spaced)',
+        '1\u00a0200: 200 -> 1200',
+        '1\u202f234,56: 234.56 -> 1234.56',
+        "1'200: 1 -> 1200",
+        "1'200.50: 1 -> 1200.5",
+        '1’200: 1 -> 1200',
+      ]),
+    );
+  });
+  it('Apple Pay labels, with every currency sign the app knows on either side', () => {
+    const found = new Set<string>();
+    const dotted = ALL_CURRENCIES.filter(({ symbol }) => symbol.includes('.'));
+    expect(dotted.length).toBeGreaterThan(10);
+    const signs = [
+      ...ALL_CURRENCIES.flatMap(({ code, symbol }) => [code, symbol]),
+      'Rs.',
+      'kr.',
+      'Rp.',
+      'B/.',
+      'Fr.',
+      '',
+    ];
+    for (const sign of signs) {
+      for (const text of INPUTS) {
+        for (const label of [`${sign} ${text}`, `${sign}${text}`, `${text} ${sign}`]) {
+          const now = parseAutoLogAmount(label);
+          const code = ALL_CURRENCIES.find((entry) => entry.code === sign)?.code ?? null;
+          const before = oldLabel(label, code) || null;
+          if (before !== (now?.amount ?? null))
+            found.add(`${text}: ${before} -> ${now?.amount ?? null}`);
+        }
+      }
+    }
+    expect(found).toEqual(
+      new Set([
+        // A lone mark is a decimal mark, also where nothing groups that way.
+        '0.500: 500 -> 0.5',
+        '0,500: 500 -> 0.5',
+        '1234.567: 1234567 -> 1234.567',
+        '1234,567: 1234567 -> 1234.567',
+      ]),
+    );
+  });
+});
