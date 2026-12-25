@@ -26,6 +26,8 @@ const PAGES: [SettingsPageId, string][] = [
   ['widgets', 'Widgets'],
   ['accounts', 'Accounts'],
   ['investments', 'Investments'],
+  ['goals', 'Goals'],
+  ['money', 'Money'],
   ['items', 'Items'],
   ['budget', 'Budget'],
   ['categories', 'Categories'],

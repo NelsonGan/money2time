@@ -96,6 +96,7 @@ import {
   rateForTotalRepayable,
   totalRepayableFor,
 } from '~/features/loans/lib/loanMath';
+import { MONEY_PAGE_META } from '~/features/money/lib/moneyPages';
 import {
   AccountCardStack,
   type LoanCardSummary,
@@ -4838,18 +4839,13 @@ export function AccountsScreen({
         gainRatio === null
           ? []
           : hideTotals
-            ? [
-                {
-                  text: MASKED_BALANCE_VALUE,
-                  accessibilityLabel: `${I18n.t('investments.gain')}, ${MASKED_BALANCE_VALUE}`,
-                },
-              ]
+            ? [{ label: String(I18n.t('investments.gain')), value: MASKED_BALANCE_VALUE }]
             : [
                 {
+                  label: String(I18n.t('investments.gain')),
+                  value: formatGainRatio(gainRatio),
                   icon: gainRatio < 0 ? ArrowDownRight : ArrowUpRight,
-                  text: formatGainRatio(gainRatio),
-                  tone: gainRatio === 0 ? 'muted' : gainRatio < 0 ? 'error' : 'success',
-                  accessibilityLabel: `${I18n.t('investments.gain')}, ${formatGainRatio(gainRatio)}`,
+                  tone: gainRatio === 0 ? undefined : gainRatio < 0 ? 'error' : 'success',
                 },
               ]
       }
@@ -4863,16 +4859,14 @@ export function AccountsScreen({
       onPress={onOpenNetAssetsInsight}
       stats={[
         {
-          icon: ArrowUpRight,
-          text: summaryValue(assetsTotal),
+          label: String(I18n.t('accounts.assets')),
+          value: summaryValue(assetsTotal),
           tone: 'success',
-          accessibilityLabel: `${I18n.t('accounts.assets')}, ${summaryValue(assetsTotal)}`,
         },
         {
-          icon: ArrowDownRight,
-          text: summaryValue(debtTotal),
+          label: String(I18n.t('accounts.debt')),
+          value: summaryValue(debtTotal),
           tone: 'error',
-          accessibilityLabel: `${I18n.t('accounts.debt')}, ${summaryValue(debtTotal)}`,
         },
       ]}
     />
@@ -4883,6 +4877,7 @@ export function AccountsScreen({
       <EmptyState
         title={I18n.t('investments.empty_title')}
         message={I18n.t('investments.tab_empty')}
+        tutorial={MONEY_PAGE_META.investments.tutorial}
         mascotMood="curious"
         action={{
           label: String(I18n.t('investments.add')),
@@ -4894,11 +4889,25 @@ export function AccountsScreen({
         overview={investmentsOverview}
         className="mb-6"
         hideTotal
-        hideBalances={hideAccountBalances}
+        hideBalances={hideTotals}
         onUpdatePrices={() => onUpdatePrices?.()}
         onOpenInsights={() => onOpenInvestmentInsights?.()}
       />
     );
+
+  const accountsHeader =
+    stackAccounts.length === 0 && archivedAccounts.length === 0 ? (
+      <EmptyState
+        title={I18n.t('accounts.empty_title')}
+        message={I18n.t('accounts.empty_message')}
+        tutorial={MONEY_PAGE_META.accounts.tutorial}
+        mascotMood="curious"
+        action={{
+          label: String(I18n.t('accounts.new_account')),
+          onPress: () => onOpenAccountEditor?.(),
+        }}
+      />
+    ) : undefined;
 
   return withBackGesture(
     <SettingsPageLayout
@@ -4910,7 +4919,7 @@ export function AccountsScreen({
           <SettingsHeader
             className="px-0 pt-5 pb-3"
             onBack={onBack}
-            title={I18n.t('accounts.title')}
+            title={I18n.t('accounts.groups_title')}
             rightAccessory={
               <AddIconButton
                 onPress={startCreateGroup}
@@ -4969,7 +4978,7 @@ export function AccountsScreen({
         <>
           {overviewHeader}
           <AccountCardStack
-            header={investmentsOnly ? investmentsHeader : undefined}
+            header={investmentsOnly ? investmentsHeader : accountsHeader}
             accounts={stackAccounts}
             archivedAccounts={archivedAccounts}
             accountGroups={accountGroups}
@@ -4983,6 +4992,7 @@ export function AccountsScreen({
             settings={settings}
             trueHourlyRate={trueHourlyRate}
             hideBalances={hideAccountBalances}
+            hideGroupTotals={hideTotals}
             onOpenAccount={(id) => {
               void triggerHaptic('selection');
               if (onOpenAccount) {

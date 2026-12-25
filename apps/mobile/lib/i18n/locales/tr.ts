@@ -123,7 +123,6 @@ const tr = {
     name: 'Money2Time',
   },
   nav: {
-    tab_goals: 'Hedefler',
     tab_recurring: 'Tekrarlayan',
     tab_reimbursements: 'Geri ödemeler',
     tab_receipts: 'Fişler',
@@ -399,7 +398,7 @@ const tr = {
       },
       bottomBar: {
         title: 'Alt çubuğu kişiselleştirin',
-        body: 'Alt çubukta hangi sayfaların olacağını seçin ve istediğiniz sıraya sürükleyin. Hedefler, Tekrarlayan, Fişler ve daha fazlasını ekleyin. İlk sayfa ana ekranınız olur. Ayarlar > Görünüm > Alt çubuk bölümünde bulabilirsiniz.',
+        body: 'Alt çubukta hangi sayfaların olacağını seçin ve istediğiniz sıraya sürükleyin. Fişler, Bakiyeler, Geri ödemeler ve daha fazlasını ekleyin. İlk sayfa ana ekranınız olur. Ayarlar > Görünüm > Alt çubuk bölümünde bulabilirsiniz.',
       },
     },
     transaction_updates: {
@@ -1810,8 +1809,10 @@ const tr = {
     },
     section_personal: 'Tercihler',
     section_money: 'Para',
+    stay_on_last_page: 'Son sayfada kal',
+    stay_on_last_page_hint:
+      'Hesaplar sekmesi bıraktığınız sayfada açılır. Kapalıyken her zaman ilk sayfada açılır.',
     section_trips: 'Geziler ve paylaşım',
-    section_claims: 'Fişler ve geri ödemeler',
     section_data: 'Veri',
     section_support: 'Yardım ve hakkında',
     profile_member_since: '{{date}} tarihinden beri takip',
@@ -2251,7 +2252,6 @@ const tr = {
     delete_confirm: '“{{name}}” silinsin mi? Bu işlem geri alınamaz.',
     due_tomorrow: 'Yarın',
     paused_section: 'Duraklatıldı',
-    settings_title: 'Tekrarlayan ayarları',
     highlight_label: 'Tekrarlayan kayıtları renklendir',
     highlight_hint:
       'Tekrarlayan kurallarının eklediği kayıtlar işlem listelerinde yumuşak lavanta bir arka plan alır, böylece kendi girdiklerinden ayırt edebilirsin.',
@@ -2581,6 +2581,7 @@ const tr = {
     pay_credit_card: 'Kredi kartını öde',
     pay_from: 'Kaynak hesap',
     payment_note_placeholder: 'Ödeme notu',
+    groups_title: 'Hesap grupları',
     create_group: 'Grup oluştur',
     create_group_placeholder: 'Harcamalar',
     group_name: 'Grup adı',
@@ -2590,6 +2591,8 @@ const tr = {
     empty_group_accounts: 'Bu grupta henüz hesap yok',
     delete_group_title: 'Grup silinsin mi?',
     delete_group_message: "Bu gruptaki hesaplar Grupsuz'a taşınacak.",
+    empty_title: 'Henüz hesap yok',
+    empty_message: 'Ne kadar paran olduğunu görmek için bankanı, nakdini veya kartını ekle.',
     empty_groups_title: 'Henüz grup yok',
     empty_groups_message: 'Hesapları düzenlemek için bir grup oluşturun',
     empty_period_title: 'Bu dönemde işlem yok',
@@ -4005,8 +4008,6 @@ const tr = {
       tax: 'Tahmini vergi',
       balance: 'Tahmini ödenecek tutar',
       even: 'Ödenecek başka bir şey yok',
-      detail: 'Ödenecek vergi {{payable}} · Ödenen {{paid}}',
-      chargeable_detail: 'Vergilendirilebilir gelir {{chargeable}}',
       tax_saved: 'Tasarruf edilen vergi',
       add_income: 'İadenizi görmek için gelirinizi ekleyin.',
       add_income_tax: 'Tahmini verginizi görmek için gelirinizi ekleyin.',

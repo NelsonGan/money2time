@@ -136,7 +136,7 @@ export const tutorials: Tutorial[] = [
       ],
       [
         "Accounts holds your money",
-        "Balances, savings goals, and the things you own. Net assets sit at the top, and the eye hides your amounts when someone is looking over your shoulder."
+        "Balances, investments, goals, budgets, bills and more, each a page in the row of icons. Net assets sit at the top, and the eye hides your amounts when someone is looking over your shoulder."
       ],
       [
         "Insights explains it",
@@ -182,7 +182,7 @@ export const tutorials: Tutorial[] = [
       ],
       [
         "Add a page",
-        "More pages lists the rest: Goals, Recurring, Instalments, Reimbursements, Receipts, Balances, and Tax Relief. Tap the plus on the one you want."
+        "More pages lists the rest: Reimbursements, Receipts, and Balances. Tap the plus on the one you want."
       ],
       [
         "It is in the bar",
@@ -650,7 +650,7 @@ export const tutorials: Tutorial[] = [
     "steps": [
       [
         "Open the account and type the real number",
-        "Settings, then Accounts, then the account. Current balance near the bottom takes whatever your bank says."
+        "In the Accounts tab, tap the account, then its gear. Current balance near the bottom takes whatever your bank says."
       ],
       [
         "Say what the difference was",
@@ -681,8 +681,8 @@ export const tutorials: Tutorial[] = [
         "The Accounts tab totals everything you own and everything you owe into one net figure. Tap the eye once to hide that figure, twice to hide every amount."
       ],
       [
-        "Open Accounts in Settings",
-        "This is where you add, rename, reorder, and hide accounts."
+        "Open Account groups",
+        "Tap the gear beside the figure on the Accounts tab, then Account groups. This is where you add, rename, and reorder accounts and their groups."
       ],
       [
         "Add one",
@@ -764,16 +764,16 @@ export const tutorials: Tutorial[] = [
     ],
     "steps": [
       [
-        "Open Recurring transactions",
-        "Settings, then Recurring transactions."
+        "Open Recurring",
+        "It is in the row at the top of the Accounts tab. Settings, then Recurring under Money, opens it too."
       ],
       [
         "See the month at a glance",
-        "The figure on top is what is left to pay this month. Below it, every commitment sits on its day of the calendar and gets a tick once it is paid: swipe to turn the page, or tap a day to see only what is due then. The button in the top right changes the calendar design: two are free, the rest come with Pro."
+        "The figure on top is what is left to pay this month. Below it, every commitment sits on its day of the calendar and gets a tick once it is paid: swipe to turn the page, or tap a day to see only what is due then. The gear beside the figure, then Calendar design, changes its look: two are free, the rest come with Pro."
       ],
       [
         "Fill in the entry",
-        "Tap the plus in the bottom right and add the entry the way you add any other, then Next. A repeating transfer can carry a fee or count as an expense too. The free plan includes five rules."
+        "Tap the plus in the top right and add the entry the way you add any other, then Next. A repeating transfer can carry a fee or count as an expense too. The free plan includes five rules."
       ],
       [
         "Give it a brand",
@@ -857,7 +857,7 @@ export const tutorials: Tutorial[] = [
     "steps": [
       [
         "Open the Items tab",
-        "It is in the row at the top of the Accounts tab. The free plan includes five items."
+        "It is the last one in the row at the top of the Accounts tab: swipe the row to the left. The free plan includes five items."
       ],
       [
         "Enter what you paid",
@@ -970,7 +970,7 @@ export const tutorials: Tutorial[] = [
     "steps": [
       [
         "Open the card",
-        "Settings, then Accounts. A card is an account with the Credit type."
+        "In the Accounts tab, tap the card, then its gear. A card is an account with the Credit type."
       ],
       [
         "Enter the two days",
@@ -1008,8 +1008,8 @@ export const tutorials: Tutorial[] = [
     ],
     "steps": [
       [
-        "Open Budgeting",
-        "On the Insights tab, tap the icon in the top left and pick Budgeting."
+        "Open Budget",
+        "It is in the row at the top of the Accounts tab. Insights has it too, under Budgeting."
       ],
       [
         "Create a template",
@@ -1030,6 +1030,52 @@ export const tutorials: Tutorial[] = [
       [
         "Find the category that is blowing it",
         "Each row shows what is left and the percentage used. Tap one to see every expense behind it."
+      ]
+    ]
+  },
+  {
+    "id": "investments",
+    "category": "plan",
+    "title": "Track your investments",
+    "summary": "See what your stocks, crypto, gold and funds are worth, and what they have gained.",
+    "keywords": [
+      "invest",
+      "portfolio",
+      "shares",
+      "etf",
+      "bitcoin",
+      "broker",
+      "dividend",
+      "interest",
+      "fixed deposit",
+      "retirement",
+      "net worth",
+      "profit"
+    ],
+    "steps": [
+      [
+        "Open Investments",
+        "It is in the row at the top of the Accounts tab. Tap the plus to add your first one."
+      ],
+      [
+        "Pick what it is",
+        "Portfolio is a broker or exchange that holds many investments. Single investment is one kept by itself, such as gold or a fund. The free plan includes 3."
+      ],
+      [
+        "Find it in the list",
+        "The ones marked with small arrows update their price by themselves. Not in the list? Add something else takes any name."
+      ],
+      [
+        "Enter what you own",
+        "Type how many you have, the price now, and your average cost, so the gain is right. Total value suits things without units, such as a retirement fund."
+      ],
+      [
+        "Keep the prices fresh",
+        "Update prices lists every investment whose price you type yourself, all on one page."
+      ],
+      [
+        "Record what happens",
+        "Open an investment to buy more, sell, or add a dividend. Each one lands in its history with the gain it made."
       ]
     ]
   },
@@ -1094,7 +1140,7 @@ export const tutorials: Tutorial[] = [
     "steps": [
       [
         "Add a Loan account",
-        "Settings, then Accounts, then the plus on a group. Pick Loan as the type. The free plan includes one loan."
+        "In the Accounts tab, tap the plus in the top right. Pick Loan as the type. The free plan includes one loan."
       ],
       [
         "Enter the loan terms",
@@ -1152,7 +1198,7 @@ export const tutorials: Tutorial[] = [
       ],
       [
         "Track every plan",
-        "Settings, then Instalments shows what is left to pay and a card for every plan, stamped with each payment. Tap a card to open it. The free plan includes 2 plans at a time."
+        "Instalments, in the row at the top of the Accounts tab, shows what is left to pay and a card for every plan, stamped with each payment. Tap a card to open it. The free plan includes 2 plans at a time."
       ],
       [
         "Pay early when you can",
@@ -1181,7 +1227,7 @@ export const tutorials: Tutorial[] = [
     "steps": [
       [
         "Open Tax relief",
-        "Settings, then Tax relief. You can also add it to the bottom bar from Display."
+        "It is in the row at the top of the Accounts tab: swipe the row to the left."
       ],
       [
         "Pick where you file",
@@ -1205,7 +1251,7 @@ export const tutorials: Tutorial[] = [
       ],
       [
         "Watch your estimate",
-        "The card at the top adds up what you have claimed. With Pro, once you add your income under Income & tax paid, it also works out your estimated refund or tax to pay, and how much the reliefs saved you."
+        "The top of the page adds up what you have claimed. With Pro, once you add your income under Income & tax paid, it also works out your estimated refund or tax to pay, and how much the reliefs saved you."
       ],
       [
         "Open the filing checklist",

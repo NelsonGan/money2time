@@ -59,7 +59,7 @@ export function BottomBarScreen({ onBack }: BottomBarScreenProps) {
   const tabs = useMemo(() => parseNavTabs(settings.navTabsJson), [settings.navTabsJson]);
   const morePages = useMemo(() => availableNavTabs(tabs), [tabs]);
   const isFull = tabs.length >= MAX_NAV_TABS;
-  const isDefault = settings.navTabsJson === null;
+  const isDefault = serializeNavTabs(tabs) === null;
 
   const save = useCallback(
     (next: TabName[], change: 'add' | 'remove' | 'reorder' | 'reset') => {

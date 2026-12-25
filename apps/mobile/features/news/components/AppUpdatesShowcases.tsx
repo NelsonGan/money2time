@@ -206,8 +206,14 @@ export function CardDesignsShowcase({ width }: ShowcaseProps) {
   );
 }
 
-const SHOWCASE_BAR: readonly TabName[] = ['calendar', 'goals', 'insights', 'receipts', 'settings'];
-const SHOWCASE_MORE: readonly TabName[] = ['recurring', 'reimbursements', 'settleUp'];
+const SHOWCASE_BAR: readonly TabName[] = [
+  'calendar',
+  'accounts',
+  'insights',
+  'receipts',
+  'settings',
+];
+const SHOWCASE_MORE: readonly TabName[] = ['albums', 'reimbursements', 'settleUp'];
 
 export function BottomBarShowcase({ width }: ShowcaseProps) {
   const colors = useThemeColors();

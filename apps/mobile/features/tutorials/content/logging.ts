@@ -348,7 +348,7 @@ export const LOGGING_TUTORIALS: Tutorial[] = [
       {
         image: 'fix-a-balance-1',
         title: 'Open the account and type the real number',
-        body: 'Settings, then Accounts, then the account. Current balance near the bottom takes whatever your bank says.',
+        body: 'In the Accounts tab, tap the account, then its gear. Current balance near the bottom takes whatever your bank says.',
       },
       {
         image: 'fix-a-balance-2',

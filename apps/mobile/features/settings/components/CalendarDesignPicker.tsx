@@ -23,7 +23,7 @@ const SLIDE_MS = 320;
 /** Leaves room for a few frames between two designs. */
 const NEXT_PRINT_MS = 50;
 
-const NAME_KEYS: Record<RecurringCalendarDesign, string> = {
+export const CALENDAR_DESIGN_NAME_KEYS: Record<RecurringCalendarDesign, string> = {
   spiral: 'recurring.design_spiral',
   kuda: 'recurring.design_kuda',
   journal: 'recurring.design_journal',
@@ -73,7 +73,7 @@ export function CalendarDesignPicker({
       {RECURRING_CALENDAR_DESIGNS.map((design, index) => {
         const selected = design === value;
         const locked = !isPro && !isFreeCalendarDesign(design);
-        const name = I18n.t(NAME_KEYS[design]);
+        const name = I18n.t(CALENDAR_DESIGN_NAME_KEYS[design]);
         return (
           <Pressable
             key={design}

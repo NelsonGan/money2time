@@ -393,6 +393,10 @@ export interface UserSettings {
   recurringCalendarDesign: RecurringCalendarDesign;
   /** The bottom bar's tabs as stored. Null means the default set; read with parseNavTabs. */
   navTabsJson: string | null;
+  /** The order of the Money tab's pages as stored. Null means the usual one; read with parseMoneyPages. */
+  moneyPagesJson: string | null;
+  /** The Money tab opens on the page it was left on, not the first one. Off by default. */
+  stayOnMoneyPage: boolean;
   /** Saved offline split-bill friend presets as stored JSON. Null means none. */
   splitPresetsJson?: string | null;
   /**

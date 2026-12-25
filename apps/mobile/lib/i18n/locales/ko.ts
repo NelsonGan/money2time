@@ -121,7 +121,6 @@ const ko = {
     name: 'Money2Time',
   },
   nav: {
-    tab_goals: '목표',
     tab_recurring: '반복',
     tab_reimbursements: '환급',
     tab_receipts: '영수증',
@@ -397,7 +396,7 @@ const ko = {
       },
       bottomBar: {
         title: '나만의 하단 바',
-        body: '하단 바에 둘 페이지를 고르고 원하는 순서로 끌어서 옮기세요. 목표, 반복, 영수증 등을 추가할 수 있어요. 첫 번째 페이지가 홈 화면이 돼요. 설정 > 화면 > 하단 바에서 바꿀 수 있어요.',
+        body: '하단 바에 둘 페이지를 고르고 원하는 순서로 끌어서 옮기세요. 영수증, 주고받을 돈, 환급 등을 추가할 수 있어요. 첫 번째 페이지가 홈 화면이 돼요. 설정 > 화면 > 하단 바에서 바꿀 수 있어요.',
       },
     },
     transaction_updates: {
@@ -1775,8 +1774,10 @@ const ko = {
     },
     section_personal: '환경설정',
     section_money: '금융',
+    stay_on_last_page: '마지막 페이지 유지',
+    stay_on_last_page_hint:
+      '계좌 탭이 마지막으로 본 페이지에서 열려요. 끄면 항상 첫 페이지에서 열려요.',
     section_trips: '여행 및 공유',
-    section_claims: '영수증 및 청구',
     section_data: '데이터',
     section_support: '도움말 및 정보',
     profile_member_since: '{{date}}부터 기록 중',
@@ -2211,7 +2212,6 @@ const ko = {
     delete_confirm: '"{{name}}"을(를) 삭제할까요? 이 작업은 되돌릴 수 없습니다.',
     due_tomorrow: '내일',
     paused_section: '일시정지',
-    settings_title: '반복 설정',
     highlight_label: '반복 내역에 색 입히기',
     highlight_hint:
       '반복 규칙이 추가한 내역은 거래 목록에서 연한 라벤더색 배경으로 표시되어 직접 입력한 내역과 구분할 수 있어요.',
@@ -2540,6 +2540,7 @@ const ko = {
     pay_credit_card: '신용카드 결제',
     pay_from: '출금 계좌',
     payment_note_placeholder: '결제 메모',
+    groups_title: '계좌 그룹',
     create_group: '그룹 생성',
     create_group_placeholder: '지출 내역',
     group_name: '그룹 이름',
@@ -2549,6 +2550,8 @@ const ko = {
     empty_group_accounts: '이 그룹에 아직 계좌가 없습니다',
     delete_group_title: '그룹을 삭제하시겠어요?',
     delete_group_message: '이 그룹의 계좌는 그룹 없음으로 이동합니다.',
+    empty_title: '아직 계좌가 없어요',
+    empty_message: '은행, 현금, 카드를 추가하면 가진 돈을 볼 수 있어요.',
     empty_groups_title: '그룹 없음',
     empty_groups_message: '계좌를 정리할 그룹을 만드세요',
     empty_period_title: '이 기간에 거래 없음',
@@ -3943,8 +3946,6 @@ const ko = {
       tax: '예상 세금',
       balance: '예상 납부액',
       even: '더 낼 금액이 없습니다',
-      detail: '납부할 세금 {{payable}} · 이미 납부 {{paid}}',
-      chargeable_detail: '과세 소득 {{chargeable}}',
       tax_saved: '절세액',
       add_income: '소득을 추가하면 환급액을 볼 수 있습니다.',
       add_income_tax: '소득을 추가하면 예상 세금을 볼 수 있습니다.',

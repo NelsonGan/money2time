@@ -93,6 +93,8 @@ interface AccountCardStackProps {
   settings: UserSettings;
   trueHourlyRate: number;
   hideBalances: boolean;
+  /** Hides the total of each group: with one group, it is the page's own. */
+  hideGroupTotals: boolean;
   onOpenAccount: (accountId: string) => void;
   onEditAccount: (accountId: string) => void;
   onPayAccount: (accountId: string) => void;
@@ -1486,6 +1488,7 @@ export function AccountCardStack({
   settings,
   trueHourlyRate,
   hideBalances,
+  hideGroupTotals,
   onOpenAccount,
   onEditAccount,
   onPayAccount,
@@ -1591,7 +1594,7 @@ export function AccountCardStack({
         return sum + getNetAssetContribution(a.type, bal);
       }, 0),
     );
-    const sectionTotalLabel = hideBalances
+    const sectionTotalLabel = hideGroupTotals
       ? MASKED_BALANCE_VALUE
       : formatAmount(sectionTotal, settings, {
           showSign: false,
@@ -1612,7 +1615,7 @@ export function AccountCardStack({
               styles.sectionLabel,
               {
                 color:
-                  !hideBalances && isNegativeForDisplay(sectionTotal)
+                  !hideGroupTotals && isNegativeForDisplay(sectionTotal)
                     ? themeColors.error
                     : themeColors.success,
               },

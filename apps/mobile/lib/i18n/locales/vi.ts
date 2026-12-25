@@ -122,7 +122,6 @@ const vi = {
     name: 'Money2Time',
   },
   nav: {
-    tab_goals: 'Mục tiêu',
     tab_recurring: 'Định kỳ',
     tab_reimbursements: 'Hoàn tiền',
     tab_receipts: 'Biên lai',
@@ -398,7 +397,7 @@ const vi = {
       },
       bottomBar: {
         title: 'Thanh dưới cùng theo ý bạn',
-        body: 'Chọn những trang nằm trên thanh dưới cùng và kéo để sắp xếp theo thứ tự bất kỳ. Thêm Mục tiêu, Định kỳ, Biên lai và nhiều hơn nữa. Trang đầu tiên sẽ là màn hình chính. Tìm trong Cài đặt > Hiển thị > Thanh dưới cùng.',
+        body: 'Chọn những trang nằm trên thanh dưới cùng và kéo để sắp xếp theo thứ tự bất kỳ. Thêm Biên lai, Công nợ, Hoàn tiền và nhiều hơn nữa. Trang đầu tiên sẽ là màn hình chính. Tìm trong Cài đặt > Hiển thị > Thanh dưới cùng.',
       },
     },
     transaction_updates: {
@@ -1787,8 +1786,10 @@ const vi = {
     },
     section_personal: 'Tùy chọn',
     section_money: 'Tài chính',
+    stay_on_last_page: 'Giữ trang gần nhất',
+    stay_on_last_page_hint:
+      'Tài khoản mở ở trang bạn vừa rời đi. Khi tắt, luôn mở ở trang đầu tiên.',
     section_trips: 'Chuyến đi & chia sẻ',
-    section_claims: 'Biên lai & hoàn tiền',
     section_data: 'Dữ liệu',
     section_support: 'Hỗ trợ & Giới thiệu',
     profile_member_since: 'Theo dõi từ {{date}}',
@@ -2225,7 +2226,6 @@ const vi = {
     delete_confirm: 'Xóa “{{name}}”? Hành động này không thể hoàn tác.',
     due_tomorrow: 'Ngày mai',
     paused_section: 'Tạm dừng',
-    settings_title: 'Cài đặt định kỳ',
     highlight_label: 'Tô màu mục định kỳ',
     highlight_hint:
       'Các mục do quy tắc định kỳ thêm sẽ có nền oải hương nhạt trong danh sách giao dịch, để bạn phân biệt với các mục tự nhập.',
@@ -2555,6 +2555,7 @@ const vi = {
     pay_credit_card: 'Thanh toán thẻ tín dụng',
     pay_from: 'Từ',
     payment_note_placeholder: 'Ghi chú thanh toán',
+    groups_title: 'Nhóm tài khoản',
     create_group: 'Tạo nhóm',
     create_group_placeholder: 'Chi tiêu',
     group_name: 'Tên nhóm',
@@ -2564,6 +2565,8 @@ const vi = {
     empty_group_accounts: 'Chưa có tài khoản trong nhóm này',
     delete_group_title: 'Xóa nhóm?',
     delete_group_message: 'Các tài khoản trong nhóm này sẽ chuyển sang Chưa nhóm.',
+    empty_title: 'Chưa có tài khoản',
+    empty_message: 'Thêm ngân hàng, tiền mặt hoặc thẻ để xem bạn đang có bao nhiêu.',
     empty_groups_title: 'Chưa có nhóm',
     empty_groups_message: 'Tạo nhóm để sắp xếp tài khoản',
     empty_period_title: 'Không có giao dịch trong kỳ này',
@@ -3971,8 +3974,6 @@ const vi = {
       tax: 'Thuế ước tính',
       balance: 'Thuế còn phải nộp ước tính',
       even: 'Không phải nộp thêm',
-      detail: 'Thuế phải nộp {{payable}} · Đã nộp {{paid}}',
-      chargeable_detail: 'Thu nhập chịu thuế {{chargeable}}',
       tax_saved: 'Thuế tiết kiệm',
       add_income: 'Thêm thu nhập để xem khoản hoàn thuế.',
       add_income_tax: 'Thêm thu nhập để xem thuế ước tính.',

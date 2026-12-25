@@ -112,21 +112,6 @@ export const NAV_TAB_META: Record<TabName, NavTabMeta> = {
     flatIcon: SettingsIcon,
     labelKey: 'nav.tab_settings',
   },
-  goals: {
-    icon: 'status/goal-target',
-    activeIcon: 'status/goal-target',
-    labelKey: 'nav.tab_goals',
-  },
-  recurring: {
-    icon: 'settings/recurring',
-    activeIcon: 'settings/recurring',
-    labelKey: 'nav.tab_recurring',
-  },
-  instalments: {
-    icon: 'settings/instalments',
-    activeIcon: 'settings/instalments',
-    labelKey: 'nav.tab_instalments',
-  },
   reimbursements: {
     icon: 'money-time/wallet-in',
     activeIcon: 'money-time/wallet-in',
@@ -142,11 +127,6 @@ export const NAV_TAB_META: Record<TabName, NavTabMeta> = {
     icon: 'settings/settle-up',
     activeIcon: 'settings/settle-up',
     labelKey: 'nav.tab_settle_up',
-  },
-  taxRelief: {
-    icon: 'settings/tax-relief',
-    activeIcon: 'settings/tax-relief',
-    labelKey: 'nav.tab_tax_relief',
   },
 };
 

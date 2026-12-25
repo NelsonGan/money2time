@@ -124,7 +124,6 @@ const nl = {
     name: 'Money2Time',
   },
   nav: {
-    tab_goals: 'Doelen',
     tab_recurring: 'Terugkerend',
     tab_reimbursements: 'Vergoedingen',
     tab_receipts: 'Bonnen',
@@ -400,7 +399,7 @@ const nl = {
       },
       bottomBar: {
         title: 'Maak de onderbalk van jou',
-        body: 'Kies welke pagina’s in de onderbalk staan en sleep ze in elke gewenste volgorde. Voeg Doelen, Terugkerend, Bonnen en meer toe. De eerste pagina wordt je startscherm. Je vindt het in Instellingen > Weergave > Onderbalk.',
+        body: 'Kies welke pagina’s in de onderbalk staan en sleep ze in elke gewenste volgorde. Voeg Bonnen, Saldi, Vergoedingen en meer toe. De eerste pagina wordt je startscherm. Je vindt het in Instellingen > Weergave > Onderbalk.',
       },
     },
     transaction_updates: {
@@ -1816,8 +1815,10 @@ const nl = {
     },
     section_personal: 'Voorkeuren',
     section_money: 'Geld',
+    stay_on_last_page: 'Op laatste pagina blijven',
+    stay_on_last_page_hint:
+      'Rekeningen opent op de pagina die je verliet. Als dit uit staat, altijd op de eerste pagina.',
     section_trips: 'Reizen & delen',
-    section_claims: 'Bonnen & declaraties',
     section_data: 'Gegevens',
     section_support: 'Help en info',
     profile_member_since: 'Bijhouden sinds {{date}}',
@@ -2261,7 +2262,6 @@ const nl = {
     delete_confirm: '“{{name}}” verwijderen? Dit kan niet ongedaan worden gemaakt.',
     due_tomorrow: 'Morgen',
     paused_section: 'Gepauzeerd',
-    settings_title: 'Instellingen terugkerend',
     highlight_label: 'Terugkerende items kleuren',
     highlight_hint:
       'Items die je terugkerende regels toevoegen krijgen een zachte lavendelkleurige achtergrond in je transactielijsten, zodat je ze onderscheidt van wat je zelf invoerde.',
@@ -2593,6 +2593,7 @@ const nl = {
     pay_credit_card: 'Creditcard betalen',
     pay_from: 'Betalen van',
     payment_note_placeholder: 'Betalingsnotitie',
+    groups_title: 'Rekeninggroepen',
     create_group: 'Groep aanmaken',
     create_group_placeholder: 'Uitgaven',
     group_name: 'Groepsnaam',
@@ -2602,6 +2603,8 @@ const nl = {
     empty_group_accounts: 'Nog geen rekeningen in deze groep',
     delete_group_title: 'Groep verwijderen?',
     delete_group_message: 'Rekeningen in deze groep worden verplaatst naar Niet gegroepeerd.',
+    empty_title: 'Nog geen rekeningen',
+    empty_message: 'Voeg je bank, contant geld of kaart toe en zie wat je hebt.',
     empty_groups_title: 'Nog geen groepen',
     empty_groups_message: 'Maak een groep aan om rekeningen te organiseren',
     empty_period_title: 'Geen transacties in deze periode',
@@ -4035,8 +4038,6 @@ const nl = {
       tax: 'Geschatte belasting',
       balance: 'Geschat bedrag om te betalen',
       even: 'Niets meer te betalen',
-      detail: 'Verschuldigde belasting {{payable}} · Al betaald {{paid}}',
-      chargeable_detail: 'Belastbaar inkomen {{chargeable}}',
       tax_saved: 'Belasting bespaard',
       add_income: 'Voeg je inkomen toe om je teruggave te zien.',
       add_income_tax: 'Voeg je inkomen toe om je geschatte belasting te zien.',

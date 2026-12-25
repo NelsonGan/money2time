@@ -46,8 +46,8 @@ describe('parseNavTabs', () => {
   });
 
   it('reads a stored bar in its stored order', () => {
-    const stored = JSON.stringify(['calendar', 'recurring', 'settleUp', 'settings']);
-    expect(parseNavTabs(stored)).toEqual(['calendar', 'recurring', 'settleUp', 'settings']);
+    const stored = JSON.stringify(['calendar', 'receipts', 'settleUp', 'settings']);
+    expect(parseNavTabs(stored)).toEqual(['calendar', 'receipts', 'settleUp', 'settings']);
   });
 
   it('reads a bar without Calendar, whose first page is then home', () => {
@@ -67,7 +67,7 @@ describe('parseNavTabs', () => {
     );
     expect(
       parseNavTabs(
-        JSON.stringify(['calendar', 'accounts', 'insights', 'albums', 'goals', 'settings']),
+        JSON.stringify(['calendar', 'accounts', 'insights', 'albums', 'receipts', 'settings']),
       ),
     ).toEqual(DEFAULT_NAV_TABS);
     expect(parseNavTabs('{"tabs":[]}')).toEqual(DEFAULT_NAV_TABS);
@@ -75,9 +75,17 @@ describe('parseNavTabs', () => {
   });
 
   it('drops a page it does not know and keeps the rest', () => {
-    const stored = JSON.stringify(['calendar', 'future-page', 'goals', 'settings']);
-    expect(parseNavTabs(stored)).toEqual(['calendar', 'goals', 'settings']);
+    const stored = JSON.stringify(['calendar', 'future-page', 'receipts', 'settings']);
+    expect(parseNavTabs(stored)).toEqual(['calendar', 'receipts', 'settings']);
   });
+
+  it.each(['goals', 'recurring', 'instalments', 'taxRelief'])(
+    'is the default bar when the stored one has %s, now only in the Accounts tab',
+    (page) => {
+      const stored = JSON.stringify([page, 'receipts', 'settings']);
+      expect(parseNavTabs(stored)).toEqual(DEFAULT_NAV_TABS);
+    },
+  );
 });
 
 describe('serializeNavTabs', () => {
@@ -86,7 +94,7 @@ describe('serializeNavTabs', () => {
   });
 
   it('stores a custom bar and reads it back unchanged', () => {
-    const tabs = ['settings', 'goals', 'calendar'] as const;
+    const tabs = ['settings', 'receipts', 'calendar'] as const;
     const stored = serializeNavTabs(tabs);
     expect(stored).not.toBeNull();
     expect(parseNavTabs(stored)).toEqual(tabs);
@@ -100,30 +108,34 @@ describe('serializeNavTabs', () => {
 describe('editing the bar', () => {
   it('adds a page before Settings when Settings is last', () => {
     const tabs = removeNavTab(DEFAULT_NAV_TABS, 'albums');
-    expect(addNavTab(tabs, 'recurring')).toEqual([
+    expect(addNavTab(tabs, 'receipts')).toEqual([
       'calendar',
       'accounts',
       'insights',
-      'recurring',
+      'receipts',
       'settings',
     ]);
   });
 
   it('adds at the end when Settings has been moved', () => {
-    expect(addNavTab(['settings', 'calendar'], 'goals')).toEqual(['settings', 'calendar', 'goals']);
+    expect(addNavTab(['settings', 'calendar'], 'receipts')).toEqual([
+      'settings',
+      'calendar',
+      'receipts',
+    ]);
   });
 
   it('never grows past the maximum or adds a page twice', () => {
     expect(DEFAULT_NAV_TABS).toHaveLength(MAX_NAV_TABS);
-    expect(addNavTab(DEFAULT_NAV_TABS, 'goals')).toEqual(DEFAULT_NAV_TABS);
+    expect(addNavTab(DEFAULT_NAV_TABS, 'receipts')).toEqual(DEFAULT_NAV_TABS);
     expect(addNavTab(['calendar', 'settings'], 'calendar')).toEqual(['calendar', 'settings']);
   });
 
   it('keeps Settings and never shrinks the bar below two pages', () => {
     expect(removeNavTab(DEFAULT_NAV_TABS, 'settings')).toEqual(DEFAULT_NAV_TABS);
     expect(canRemoveNavTab(DEFAULT_NAV_TABS, 'settings')).toBe(false);
-    expect(removeNavTab(['goals', 'settings'], 'goals')).toEqual(['goals', 'settings']);
-    expect(canRemoveNavTab(['goals', 'settings'], 'goals')).toBe(false);
+    expect(removeNavTab(['receipts', 'settings'], 'receipts')).toEqual(['receipts', 'settings']);
+    expect(canRemoveNavTab(['receipts', 'settings'], 'receipts')).toBe(false);
     expect(removeNavTab(DEFAULT_NAV_TABS, 'calendar')).toEqual([
       'accounts',
       'insights',
@@ -140,19 +152,11 @@ describe('editing the bar', () => {
 
   it('makes the first page home', () => {
     expect(homeNavTab(DEFAULT_NAV_TABS)).toBe('calendar');
-    expect(homeNavTab(['settings', 'goals'])).toBe('settings');
+    expect(homeNavTab(['settings', 'receipts'])).toBe('settings');
   });
 
   it('lists the pages not in the bar', () => {
-    expect(availableNavTabs(DEFAULT_NAV_TABS)).toEqual([
-      'goals',
-      'recurring',
-      'instalments',
-      'reimbursements',
-      'receipts',
-      'settleUp',
-      'taxRelief',
-    ]);
+    expect(availableNavTabs(DEFAULT_NAV_TABS)).toEqual(['reimbursements', 'receipts', 'settleUp']);
   });
 });
 

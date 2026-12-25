@@ -102,6 +102,7 @@ export const CLAY_ICONS = [
   "settings/groups",
   "settings/hourly-value",
   "settings/instalments",
+  "settings/investments",
   "settings/items",
   "settings/news",
   "settings/notifications",

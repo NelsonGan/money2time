@@ -1,3 +1,4 @@
+import type { MoneyPage } from '~/features/money/lib/moneyPages';
 import type { OpenableSettingsScreen } from '~/services/settingsNavigation';
 import { UNSPACED_SCRIPT } from '~/utils/singleWord';
 
@@ -12,14 +13,11 @@ export type SettingsPageId =
   | 'automation'
   | 'appLock'
   | 'widgets'
-  | 'accounts'
-  | 'investments'
-  | 'items'
-  | 'budget'
+  | MoneyPage
+  /** The settings of the money pages. */
+  | 'money'
   | 'categories'
   | 'tags'
-  | 'recurring'
-  | 'instalments'
   | 'exchangeRates'
   | 'albums'
   | 'groups'
@@ -27,7 +25,6 @@ export type SettingsPageId =
   | 'receipts'
   | 'settleUp'
   | 'reimbursements'
-  | 'taxRelief'
   | 'cloudSync'
   | 'statementImport'
   | 'dataManagement'
@@ -187,12 +184,14 @@ export const INDEXED_SETTINGS: readonly IndexedSetting[] = [
     label: 'settings.app_lock.toggle_label',
     words: ['settings.app_lock.delay_section'],
   },
-  { page: 'investments', screen: 'Investments', label: 'investments.show_in_accounts' },
-  { page: 'investments', screen: 'Investments', label: 'investments.include_in_net_assets' },
-  { page: 'recurring', screen: 'RecurringSettings', label: 'recurring.highlight_label' },
+  { page: 'money', label: 'settings.stay_on_last_page' },
+  { page: 'money', label: 'accounts.groups_title' },
+  { page: 'money', label: 'investments.show_in_accounts' },
+  { page: 'money', label: 'investments.include_in_net_assets' },
+  { page: 'money', label: 'budget.templates_title' },
+  { page: 'money', label: 'recurring.highlight_label' },
   {
-    page: 'recurring',
-    screen: 'RecurringSettings',
+    page: 'money',
     label: 'recurring.calendar_design',
     words: [
       'recurring.design_spiral',
@@ -227,6 +226,18 @@ export const INDEXED_SETTINGS: readonly IndexedSetting[] = [
   data('data_management.import_money_manager_title'),
   { ...data('settings.reset_data_title'), explicit: true },
 ];
+
+/** What the search calls each money page: in full, where its tab is shortened. */
+export const MONEY_SEARCH_LABEL_KEYS: Record<MoneyPage, string> = {
+  accounts: 'settings.accounts',
+  investments: 'assets.tab_investments',
+  goals: 'assets.tab_goals',
+  items: 'items.title',
+  budget: 'budget.title',
+  recurring: 'settings.recurring',
+  instalments: 'instalments.title',
+  taxRelief: 'tax_relief.tile_label',
+};
 
 /** What a page is called elsewhere in the app, by i18n key. */
 const PAGE_NAMES: Partial<Record<SettingsPageId, readonly string[]>> = {

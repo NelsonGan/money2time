@@ -12,6 +12,7 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import type { BudgetPeriod, BudgetTemplate, Category, UserSettings } from '~/types';
+import { MASKED_AMOUNT } from '~/utils/amountMask';
 
 interface BudgetTemplatePickerSheetProps {
   visible: boolean;
@@ -104,10 +105,12 @@ export function BudgetTemplatePickerSheet({
                         ) : null}
                       </View>
                       <Text variant="caption" tone="muted" className="mt-0.5">
-                        {money(
-                          template.totalAmount,
-                          withBudgetCurrency(settings, template.currency),
-                        )}{' '}
+                        {settings.hideAccountBalances
+                          ? MASKED_AMOUNT
+                          : money(
+                              template.totalAmount,
+                              withBudgetCurrency(settings, template.currency),
+                            )}{' '}
                         ·{' '}
                         {categoriesCountLabel(
                           countRootAllocations(template.allocations, categories),

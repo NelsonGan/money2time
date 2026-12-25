@@ -3,22 +3,23 @@ import React, { useContext, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { EmptyState } from '~/components/feedback/EmptyState';
-import { EdgeSwipeBackContainer } from '~/components/navigation/EdgeSwipeBackContainer';
+import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
 import { TabActiveContext } from '~/components/navigation/TabActiveContext';
 import {
-  AddIconButton,
   SETTINGS_HORIZONTAL_PADDING,
   SETTINGS_LIST_BOTTOM_PADDING,
-  SettingsHeader,
   SettingsPageLayout,
   Text,
   useSettingsBottomNavInset,
 } from '~/components/ui';
-import { FigureHeadline, type HeadlineStat } from '~/components/ui/FigureHeadline';
 import { useApp } from '~/context/AppContext';
 import { useResolvedTheme } from '~/context/ThemeContext';
+import { AssetsHeader, type AssetsHeaderStat } from '~/features/items/components/AssetsHeader';
+import { MONEY_PAGE_META } from '~/features/money/lib/moneyPages';
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
+import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
+import { amountMaskOf, MASKED_AMOUNT } from '~/utils/amountMask';
 import {
   financialMonthKeyForDate,
   financialMonthRange,
@@ -34,25 +35,21 @@ import { formatPlanDay, formatPlanMonth } from '../lib/format';
 import { instalmentDueBetween, type InstalmentProgress } from '../lib/instalmentPlan';
 import { CARD_MAX_WIDTH, cardStocks, lastPaymentDate, stockIndexes } from '../lib/paymentCard';
 
+/** The card's words for its figure, as a heading. */
+const capitalized = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
+
 interface InstalmentPlansScreenProps {
-  onBack?: () => void;
   onOpenPlan: (planId: string) => void;
   /** Opens the add form, where an expense becomes a plan. */
   onAddPlan: () => void;
-  useNativeBackGesture?: boolean;
 }
 
 /**
- * Settings › Instalments: what is left to pay in all, over a pile of payment
+ * Instalments: what is left to pay in all, over a pile of payment
  * cards, one for each plan. The one due next is open. A plan is started from
  * the add form (the Instalments chip), so the add button here opens that form.
  */
-export function InstalmentPlansScreen({
-  onBack,
-  onOpenPlan,
-  onAddPlan,
-  useNativeBackGesture = false,
-}: InstalmentPlansScreenProps) {
+export function InstalmentPlansScreen({ onOpenPlan, onAddPlan }: InstalmentPlansScreenProps) {
   const bottomNavInset = useSettingsBottomNavInset(SETTINGS_LIST_BOTTOM_PADDING);
   const { settings, instalmentPlans, convertToReporting } = useApp();
   const { contentWidth } = useDeviceLayout();
@@ -86,19 +83,18 @@ export function InstalmentPlansScreen({
     };
   }, [active, convertToReporting, settings]);
 
+  const { maxWidth } = useWideTabColumns();
+  const mask = amountMaskOf(settings);
+  const figure = (amount: number) =>
+    mask === 'none' ? formatAmount(amount, settings) : MASKED_AMOUNT;
   const lastPayment = lastPaymentDate(active);
-  const stats: HeadlineStat[] = [
-    {
-      icon: 'insights/calendar-clock',
-      value: formatAmount(dueThisMonth, settings),
-      label: I18n.t('instalments.due_this_month'),
-    },
+  const stats: AssetsHeaderStat[] = [
+    { label: String(I18n.t('instalments.due_this_month')), value: figure(dueThisMonth) },
     ...(lastPayment
       ? [
           {
-            icon: 'status/goal-target' as const,
+            label: String(I18n.t('instalments.last_payment')),
             value: formatPlanMonth(lastPayment),
-            label: I18n.t('instalments.last_payment'),
           },
         ]
       : []),
@@ -109,7 +105,9 @@ export function InstalmentPlansScreen({
     const { id } = plan.rule;
     const isOpen = id === openId;
     const money = (amount: number) =>
-      formatAmount(amount, settings, { currencyCode: plan.rule.currency });
+      mask === 'all'
+        ? MASKED_AMOUNT
+        : formatAmount(amount, settings, { currencyCode: plan.rule.currency });
     return (
       <PaymentCard
         plan={plan}
@@ -117,6 +115,7 @@ export function InstalmentPlansScreen({
         width={width}
         isOpen={isOpen}
         isShown={isShown}
+        hideAmounts={mask === 'all'}
         meta={
           plan.next
             ? I18n.t('instalments.next_payment_short', {
@@ -132,69 +131,52 @@ export function InstalmentPlansScreen({
     );
   };
 
-  const content = (
-    <SettingsPageLayout>
-      <View style={styles.headerWrap}>
-        <SettingsHeader
-          className="px-0 pb-3 pt-5"
-          onBack={onBack}
-          title={I18n.t('instalments.title')}
-          rightAccessory={
-            <AddIconButton
-              onPress={onAddPlan}
-              accessibilityLabel={I18n.t('instalments.new_plan')}
+  return (
+    <SettingsPageLayout
+      edges={[]}
+      // The header is as wide as on the tab's other pages; the rest keeps to a column.
+      contentMaxWidth={maxWidth}
+    >
+      <AssetsHeader
+        label={capitalized(I18n.t('instalments.left_label'))}
+        value={figure(leftToPay)}
+        stats={stats}
+      />
+      <TabletContentContainer style={{ flex: 1 }}>
+        <ScrollView
+          contentContainerStyle={[styles.listContent, bottomNavInset]}
+          showsVerticalScrollIndicator={false}
+        >
+          {instalmentPlans.length === 0 ? (
+            <EmptyState
+              title={I18n.t('instalments.empty_title')}
+              message={I18n.t('instalments.empty_message')}
+              tutorial={MONEY_PAGE_META.instalments.tutorial}
+              mascotMood="curious"
+              action={{ label: I18n.t('instalments.empty_action'), onPress: onAddPlan }}
             />
-          }
-        />
-      </View>
-      <ScrollView
-        contentContainerStyle={[styles.listContent, bottomNavInset]}
-        showsVerticalScrollIndicator={false}
-      >
-        {instalmentPlans.length === 0 ? (
-          <EmptyState
-            title={I18n.t('instalments.empty_title')}
-            message={I18n.t('instalments.empty_message')}
-            mascotMood="curious"
-            action={{ label: I18n.t('instalments.empty_action'), onPress: onAddPlan }}
-          />
-        ) : (
-          <View className="items-center pt-1">
-            {pile.length > 0 ? (
-              <>
-                <FigureHeadline
-                  amount={formatAmount(leftToPay, settings)}
-                  caption={I18n.t('instalments.left_label')}
-                  stats={stats}
-                  width={width}
-                />
-                <View className="pt-6">
-                  <CardPile plans={pile} openId={openId} width={width} renderCard={renderCard} />
-                </View>
-              </>
-            ) : null}
-            {finished.length > 0 ? (
-              <>
-                <Text variant="subheading" className="pb-3 pt-7" style={{ width }}>
-                  {I18n.t('instalments.section_finished')}
-                </Text>
-                <CardPile plans={finished} openId={null} width={width} renderCard={renderCard} />
-              </>
-            ) : null}
-          </View>
-        )}
-      </ScrollView>
+          ) : (
+            <View className="items-center pt-3">
+              {pile.length > 0 ? (
+                <CardPile plans={pile} openId={openId} width={width} renderCard={renderCard} />
+              ) : null}
+              {finished.length > 0 ? (
+                <>
+                  <Text variant="subheading" className="pb-3 pt-7" style={{ width }}>
+                    {I18n.t('instalments.section_finished')}
+                  </Text>
+                  <CardPile plans={finished} openId={null} width={width} renderCard={renderCard} />
+                </>
+              ) : null}
+            </View>
+          )}
+        </ScrollView>
+      </TabletContentContainer>
     </SettingsPageLayout>
   );
-
-  if (useNativeBackGesture || !onBack) return content;
-  return <EdgeSwipeBackContainer onBack={onBack}>{content}</EdgeSwipeBackContainer>;
 }
 
 const styles = StyleSheet.create({
-  headerWrap: {
-    paddingHorizontal: SETTINGS_HORIZONTAL_PADDING,
-  },
   listContent: {
     paddingHorizontal: SETTINGS_HORIZONTAL_PADDING,
     paddingBottom: SETTINGS_LIST_BOTTOM_PADDING,

@@ -1,4 +1,3 @@
-import { CircleCheck, Target } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
@@ -16,6 +15,7 @@ import { useApp } from '~/context/AppContext';
 import { GoalCard } from '~/features/goals/components/GoalCard';
 import { useGoals } from '~/features/goals/useGoals';
 import { AssetsHeader } from '~/features/items/components/AssetsHeader';
+import { MONEY_PAGE_META } from '~/features/money/lib/moneyPages';
 import { useProGate } from '~/hooks/useProGate';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
@@ -27,18 +27,16 @@ const GOAL_CARD_GAP = 10;
 const MASKED_VALUE = '••••';
 
 interface GoalsScreenProps {
-  /** Under the assets tab, whose buttons and tabs sit in this page's header. */
-  embedded?: boolean;
   onOpenGoal: (accountId: string) => void;
   onOpenGoalEditor: (params?: { accountId?: string }) => void;
 }
 
 /**
- * The Goals pane of the assets page (Accounts | Goals | Items). Mirrors the
+ * The Goals pane of the Money tab. Mirrors the
  * Items pane's structure — pinned header over an inset scroll of cards,
  * EmptyState when there is nothing yet — so switching sub-tabs lines up.
  */
-export function GoalsScreen({ embedded = false, onOpenGoal, onOpenGoalEditor }: GoalsScreenProps) {
+export function GoalsScreen({ onOpenGoal, onOpenGoalEditor }: GoalsScreenProps) {
   const { settings, currentMonthWage, convertToReporting } = useApp();
   const mask = amountMaskOf(settings);
   const hideBalances = mask === 'all';
@@ -81,15 +79,14 @@ export function GoalsScreen({ embedded = false, onOpenGoal, onOpenGoalEditor }: 
           trueHourlyRate,
         });
 
-  const count = (label: string, value: number) => `${label} ${value}`;
   const header = (
     <AssetsHeader
       label={String(I18n.t('goals.summary_total_saved'))}
       value={totalSavedLabel}
       timeValue={settings.displayMode === 'time' && trueHourlyRate > 0 && mask === 'none'}
       stats={[
-        { icon: Target, text: count(String(I18n.t('goals.summary_active')), active.length) },
-        { icon: CircleCheck, text: count(String(I18n.t('goals.pace_achieved')), achievedCount) },
+        { label: String(I18n.t('goals.summary_active')), value: String(active.length) },
+        { label: String(I18n.t('goals.pace_achieved')), value: String(achievedCount) },
       ]}
     />
   );
@@ -97,10 +94,11 @@ export function GoalsScreen({ embedded = false, onOpenGoal, onOpenGoalEditor }: 
   if (active.length === 0 && archived.length === 0) {
     return (
       <SettingsPageLayout edges={[]} contentMaxWidth={wideColumns.maxWidth}>
-        {embedded ? header : null}
+        {header}
         <EmptyState
           title={I18n.t('goals.empty_title')}
           message={I18n.t('goals.empty_message')}
+          tutorial={MONEY_PAGE_META.goals.tutorial}
           mascotMood="curious"
           animateIn={false}
           action={{ label: I18n.t('goals.new_goal'), onPress: handleAdd }}

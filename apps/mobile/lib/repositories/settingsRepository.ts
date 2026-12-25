@@ -190,6 +190,8 @@ class SettingsRepository {
         | 'highlightRecurringTransactions'
         | 'recurringCalendarDesign'
         | 'navTabsJson'
+        | 'moneyPagesJson'
+        | 'stayOnMoneyPage'
         | 'splitPresetsJson'
       >
     >,
@@ -498,6 +500,8 @@ class SettingsRepository {
         highlightRecurringTransactions: false,
         recurringCalendarDesign: DEFAULT_RECURRING_CALENDAR_DESIGN,
         navTabsJson: null,
+        moneyPagesJson: null,
+        stayOnMoneyPage: false,
         splitPresetsJson: null,
         activeLedgerId: null,
         updatedAt: now,

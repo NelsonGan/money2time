@@ -124,7 +124,6 @@ const it = {
     name: 'Money2Time',
   },
   nav: {
-    tab_goals: 'Obiettivi',
     tab_recurring: 'Ricorrenti',
     tab_reimbursements: 'Rimborsi',
     tab_receipts: 'Ricevute',
@@ -400,7 +399,7 @@ const it = {
       },
       bottomBar: {
         title: 'Una barra in basso tutta tua',
-        body: 'Scegli quali pagine stanno nella barra in basso e trascinale nell’ordine che preferisci. Aggiungi Obiettivi, Ricorrenti, Ricevute e altro. La prima pagina diventa la tua schermata iniziale. La trovi in Impostazioni > Visualizzazione > Barra in basso.',
+        body: 'Scegli quali pagine stanno nella barra in basso e trascinale nell’ordine che preferisci. Aggiungi Ricevute, Saldi, Rimborsi e altro. La prima pagina diventa la tua schermata iniziale. La trovi in Impostazioni > Visualizzazione > Barra in basso.',
       },
     },
     transaction_updates: {
@@ -1804,8 +1803,10 @@ const it = {
     },
     section_personal: 'Preferenze',
     section_money: 'Denaro',
+    stay_on_last_page: 'Resta sull’ultima pagina',
+    stay_on_last_page_hint:
+      'Conti si apre sulla pagina che hai lasciato. Se disattivato, si apre sempre sulla prima.',
     section_trips: 'Viaggi e condivisione',
-    section_claims: 'Ricevute e rimborsi',
     section_data: 'Dati',
     section_support: 'Aiuto e informazioni',
     profile_member_since: 'Monitoraggio da {{date}}',
@@ -2244,7 +2245,6 @@ const it = {
     delete_confirm: 'Eliminare “{{name}}”? L’azione non può essere annullata.',
     due_tomorrow: 'Domani',
     paused_section: 'In pausa',
-    settings_title: 'Impostazioni ricorrenti',
     highlight_label: 'Colora le voci ricorrenti',
     highlight_hint:
       'Le voci aggiunte dalle tue regole ricorrenti hanno un tenue sfondo lavanda negli elenchi delle transazioni, così le distingui da quelle inserite da te.',
@@ -2577,6 +2577,7 @@ const it = {
     pay_credit_card: 'Paga carta di credito',
     pay_from: 'Da',
     payment_note_placeholder: 'Nota pagamento',
+    groups_title: 'Gruppi conto',
     create_group: 'Crea gruppo',
     create_group_placeholder: 'Spese',
     group_name: 'Nome gruppo',
@@ -2586,6 +2587,8 @@ const it = {
     empty_group_accounts: 'Ancora nessun conto in questo gruppo',
     delete_group_title: 'Eliminare il gruppo?',
     delete_group_message: 'I conti in questo gruppo passeranno a Senza gruppo.',
+    empty_title: 'Ancora nessun conto',
+    empty_message: 'Aggiungi banca, contanti o carta per vedere quanto hai.',
     empty_groups_title: 'Nessun gruppo',
     empty_groups_message: 'Crea un gruppo per organizzare i conti',
     empty_period_title: 'Nessuna transazione nel periodo',
@@ -4016,8 +4019,6 @@ const it = {
       tax: 'Imposta stimata',
       balance: 'Saldo stimato da pagare',
       even: 'Nient’altro da pagare',
-      detail: 'Imposta dovuta {{payable}} · Già pagato {{paid}}',
-      chargeable_detail: 'Reddito imponibile {{chargeable}}',
       tax_saved: 'Imposta risparmiata',
       add_income: 'Aggiungi il tuo reddito per vedere il rimborso.',
       add_income_tax: 'Aggiungi il tuo reddito per vedere l’imposta stimata.',

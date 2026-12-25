@@ -31,14 +31,10 @@ export type SettingsStackParamList = {
   HourlyValue: undefined;
   HourlyValueSettings: undefined;
   Accounts: undefined;
-  Investments: undefined;
-  Items: undefined;
   ExchangeRates: undefined;
   Categories: undefined;
   Tags: undefined;
   Version: undefined;
-  Recurring: undefined;
-  RecurringSettings: undefined;
   Notifications: undefined;
   NotificationDetail: { type: NotificationDetailType };
   /** One credit card's bill reminders. */
@@ -77,7 +73,6 @@ export type SettingsStackParamList = {
   Receipts: undefined;
   ReceiptSettings: undefined;
   Reimbursements: undefined;
-  TaxRelief: undefined;
   ReimbursementSettings: undefined;
   Widgets: undefined;
   LiveEarnings: undefined;

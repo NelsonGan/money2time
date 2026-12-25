@@ -1472,6 +1472,8 @@ export function toSettings(row: SettingsRow): UserSettings {
     highlightRecurringTransactions: row.highlightRecurringTransactions ?? false,
     recurringCalendarDesign: asRecurringCalendarDesign(row.recurringCalendarDesign),
     navTabsJson: row.navTabsJson ?? null,
+    moneyPagesJson: row.moneyPagesJson ?? null,
+    stayOnMoneyPage: row.stayOnMoneyPage ?? false,
     splitPresetsJson: row.splitPresetsJson ?? null,
     activeLedgerId: row.activeLedgerId || DEFAULT_LEDGER_ID,
     createdAt: row.createdAt,

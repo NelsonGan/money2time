@@ -19,6 +19,7 @@ import { usePageFade } from '~/hooks/usePageFade';
 import { usePressScale } from '~/hooks/usePressScale';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
+import { MASKED_AMOUNT } from '~/utils/amountMask';
 import { formatAmount } from '~/utils/formatters';
 
 import { useStrikes } from '../hooks/useStrikes';
@@ -122,6 +123,8 @@ interface PaymentCardProps {
   isOpen: boolean;
   /** On screen, so a payment made now is stamped for the user to see. */
   isShown: boolean;
+  /** The eye hides every amount. */
+  hideAmounts?: boolean;
   /** Under the name: the next payment, or what the plan is filed under. */
   meta: string;
   /** At the foot of a plan still being paid, beside Pay now. */
@@ -147,6 +150,7 @@ export function PaymentCard({
   width,
   isOpen,
   isShown,
+  hideAmounts = false,
   meta,
   figure,
   icon,
@@ -161,7 +165,8 @@ export function PaymentCard({
   const { rule } = plan;
   const category = rule.categoryId ? getCategoryById(rule.categoryId) : undefined;
   const parent = category?.parentId ? getCategoryById(category.parentId) : undefined;
-  const money = (amount: number) => formatAmount(amount, settings, { currencyCode: rule.currency });
+  const money = (amount: number) =>
+    hideAmounts ? MASKED_AMOUNT : formatAmount(amount, settings, { currencyCode: rule.currency });
   const fullyPaid = isFullyPaid(plan);
 
   const layout = useMemo(() => cardSpaceLayout(plan, width), [plan, width]);

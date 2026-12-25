@@ -9,6 +9,7 @@ import { handleMoney2TimeDeepLink } from '~/services/deepLinks';
 import { requestFocusInsight } from '~/services/insightsNavigation';
 import { requestOpenLedger } from '~/services/ledgerNavigation';
 import { consumePendingLiveEarningsStart } from '~/services/liveEarningsNavigation';
+import { consumeMoneyPageRequest } from '~/services/moneyNavigation';
 import { requestReviewZoom } from '~/services/reviewNavigation';
 import { requestOpenSettingsScreen } from '~/services/settingsNavigation';
 import { requestOpenTab } from '~/services/tabNavigation';
@@ -190,6 +191,12 @@ describe('handleMoney2TimeDeepLink', () => {
     const handled = handleMoney2TimeDeepLink('money2time://calendar', ref);
     expect(handled).toBe(true);
     expect(requestOpenTab).toHaveBeenCalledWith('calendar');
+  });
+
+  it('opens Tax Relief in the Accounts tab for its reminder', () => {
+    expect(handleMoney2TimeDeepLink('money2time://tax-relief', makeNavigationRef())).toBe(true);
+    expect(requestOpenTab).toHaveBeenCalledWith('accounts');
+    expect(consumeMoneyPageRequest()).toBe('taxRelief');
   });
 
   it('focuses the savings-rate insight for the savings widget', () => {

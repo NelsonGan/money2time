@@ -123,7 +123,6 @@ const pl = {
     name: 'Money2Time',
   },
   nav: {
-    tab_goals: 'Cele',
     tab_recurring: 'Cykliczne',
     tab_reimbursements: 'Zwroty kosztów',
     tab_receipts: 'Paragony',
@@ -399,7 +398,7 @@ const pl = {
       },
       bottomBar: {
         title: 'Dolny pasek po Twojemu',
-        body: 'Wybierz, które strony są na dolnym pasku, i przeciągnij je w dowolnej kolejności. Dodaj Cele, Cykliczne, Paragony i więcej. Pierwsza strona staje się ekranem głównym. Znajdziesz to w Ustawienia > Wyświetlanie > Dolny pasek.',
+        body: 'Wybierz, które strony są na dolnym pasku, i przeciągnij je w dowolnej kolejności. Dodaj Paragony, Rozliczenia, Zwroty kosztów i więcej. Pierwsza strona staje się ekranem głównym. Znajdziesz to w Ustawienia > Wyświetlanie > Dolny pasek.',
       },
     },
     transaction_updates: {
@@ -1807,8 +1806,10 @@ const pl = {
     },
     section_personal: 'Preferencje',
     section_money: 'Finanse',
+    stay_on_last_page: 'Zostań na ostatniej stronie',
+    stay_on_last_page_hint:
+      'Konta otwierają się na stronie, którą opuszczono. Po wyłączeniu zawsze otwiera się pierwsza strona.',
     section_trips: 'Podróże i wspólne wydatki',
-    section_claims: 'Paragony i zwroty',
     section_data: 'Dane',
     section_support: 'Pomoc i informacje',
     profile_member_since: 'Śledzenie od {{date}}',
@@ -2249,7 +2250,6 @@ const pl = {
     delete_confirm: 'Usunąć „{{name}}”? Tej operacji nie można cofnąć.',
     due_tomorrow: 'Jutro',
     paused_section: 'Wstrzymane',
-    settings_title: 'Ustawienia płatności cyklicznych',
     highlight_label: 'Wyróżniaj wpisy cykliczne',
     highlight_hint:
       'Wpisy dodane przez reguły cykliczne mają w listach transakcji delikatne lawendowe tło, więc odróżnisz je od tych wpisanych ręcznie.',
@@ -2580,6 +2580,7 @@ const pl = {
     pay_credit_card: 'Opłać kartę kredytową',
     pay_from: 'Opłać z',
     payment_note_placeholder: 'Notatka płatności',
+    groups_title: 'Grupy kont',
     create_group: 'Utwórz grupę',
     create_group_placeholder: 'Wydatki',
     group_name: 'Nazwa grupy',
@@ -2589,6 +2590,8 @@ const pl = {
     empty_group_accounts: 'Brak kont w tej grupie',
     delete_group_title: 'Usunąć grupę?',
     delete_group_message: 'Konta w tej grupie zostaną przeniesione do Bez grupy.',
+    empty_title: 'Nie masz jeszcze kont',
+    empty_message: 'Dodaj bank, gotówkę lub kartę, aby zobaczyć, ile masz.',
     empty_groups_title: 'Brak grup',
     empty_groups_message: 'Utwórz grupę, by organizować konta',
     empty_period_title: 'Brak transakcji w tym okresie',
@@ -4005,8 +4008,6 @@ const pl = {
       tax: 'Szacowany podatek',
       balance: 'Szacowana kwota do zapłaty',
       even: 'Nic więcej do zapłaty',
-      detail: 'Podatek do zapłaty {{payable}} · Już zapłacono {{paid}}',
-      chargeable_detail: 'Dochód do opodatkowania {{chargeable}}',
       tax_saved: 'Zaoszczędzony podatek',
       add_income: 'Dodaj swój dochód, aby zobaczyć zwrot.',
       add_income_tax: 'Dodaj swój dochód, aby zobaczyć szacowany podatek.',

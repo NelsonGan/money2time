@@ -150,13 +150,11 @@ export type RootStackParamList = {
   RecurringEditor: undefined;
   /** When a rule repeats: a saved one, or a new one through newRecurringRuleBridge. */
   RecurringRule: { ruleId: string } | undefined;
-  SettingsRecurring: undefined;
-  SettingsRecurringSettings: undefined;
-  /** Investment settings, from the gear on their tab. */
-  SettingsInvestments: undefined;
-  SettingsInstalments: undefined;
   InstalmentPlan: { planId: string };
   SettingsAccounts: undefined;
+  /** The settings of every page of the Money tab, a section each. */
+  MoneySettings: undefined;
+  CalendarDesign: undefined;
   SettingsHourlyValue: undefined;
   /** Root-level alias so the auto-start reminder's deep link can reach it. */
   SettingsLiveEarnings: undefined;

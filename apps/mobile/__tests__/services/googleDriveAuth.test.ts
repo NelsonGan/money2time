@@ -557,7 +557,7 @@ describe('token calls on Android', () => {
   it('reads a fresh token after a clear instead of sharing the one read before it', async () => {
     liveSession();
     let cached = 'old-token';
-    const reads: Array<() => void> = [];
+    const reads: (() => void)[] = [];
     // Each read settles only when the test lets it, with the token cached when it started.
     googleSignin.getTokens.mockImplementation(() => {
       const token = cached;

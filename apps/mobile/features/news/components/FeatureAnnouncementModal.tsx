@@ -23,9 +23,9 @@ import { I18n } from '~/lib/i18n';
 import { paymentAlertCapturesRepository } from '~/lib/repositories/paymentAlertCapturesRepository';
 import { requestRunAddAction } from '~/services/addActionNavigation';
 import { requestOpenAlbumsTab } from '~/services/albumsNavigation';
-import { requestOpenInvestments } from '~/services/assetsNavigation';
 import { triggerHaptic } from '~/services/haptics';
 import { requestFocusInsight, requestOpenBudget } from '~/services/insightsNavigation';
+import { requestOpenMoneyPage } from '~/services/moneyNavigation';
 import { isNotificationAiAvailable } from '~/services/notificationAi';
 import { requestOpenPaymentAlerts } from '~/services/paymentAlertsNavigation';
 import { requestOpenTab } from '~/services/tabNavigation';
@@ -386,7 +386,7 @@ export function FeatureAnnouncementModal({
     openLocations: onOpenLocations,
     openTaxRelief: onOpenTaxRelief,
     openReimbursements: onOpenReimbursements,
-    openAccountsTab: () => requestOpenTab('accounts'),
+    openAccountsTab: () => requestOpenMoneyPage('accounts'),
     openFriendGroups: onOpenFriendGroups,
     openDisplaySettings: onOpenDisplaySettings,
     // Its page only shows in a build with Cloud Sync (see the pages above).
@@ -394,7 +394,7 @@ export function FeatureAnnouncementModal({
     openReceipts: onOpenReceipts,
     openNotifications: onOpenNotifications,
     // A tab inside the Accounts page, reached through its bridge.
-    openInvestments: requestOpenInvestments,
+    openInvestments: () => requestOpenMoneyPage('investments'),
     // Budget is an Insights page, and Scan receipt one of the + button's flows:
     // both are reached through their bridges, the same from every caller.
     openBudget: requestOpenBudget,

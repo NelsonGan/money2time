@@ -124,7 +124,6 @@ const es = {
     name: 'Money2Time',
   },
   nav: {
-    tab_goals: 'Metas',
     tab_recurring: 'Recurrentes',
     tab_reimbursements: 'Reembolsos',
     tab_receipts: 'Recibos',
@@ -400,7 +399,7 @@ const es = {
       },
       bottomBar: {
         title: 'Una barra inferior a tu medida',
-        body: 'Elige qué páginas van en la barra inferior y arrástralas en el orden que quieras. Añade Metas, Recurrentes, Recibos y más. La primera página será tu pantalla de inicio. Lo encontrarás en Ajustes > Pantalla > Barra inferior.',
+        body: 'Elige qué páginas van en la barra inferior y arrástralas en el orden que quieras. Añade Recibos, Saldos, Reembolsos y más. La primera página será tu pantalla de inicio. Lo encontrarás en Ajustes > Pantalla > Barra inferior.',
       },
     },
     transaction_updates: {
@@ -1809,8 +1808,10 @@ const es = {
     },
     section_personal: 'Preferencias',
     section_money: 'Dinero',
+    stay_on_last_page: 'Mantener la última página',
+    stay_on_last_page_hint:
+      'Cuentas se abre en la página que dejaste. Si está desactivado, siempre se abre en la primera.',
     section_trips: 'Viajes y gastos compartidos',
-    section_claims: 'Recibos y reembolsos',
     section_data: 'Datos',
     section_support: 'Ayuda y acerca de',
     profile_member_since: 'Registrando desde {{date}}',
@@ -2249,7 +2250,6 @@ const es = {
     delete_confirm: '¿Eliminar “{{name}}”? Esta acción no se puede deshacer.',
     due_tomorrow: 'Mañana',
     paused_section: 'Pausados',
-    settings_title: 'Ajustes de recurrentes',
     highlight_label: 'Colorear entradas recurrentes',
     highlight_hint:
       'Las entradas que añaden tus reglas recurrentes tienen un suave fondo lavanda en tus listas de transacciones, para distinguirlas de las que escribiste tú.',
@@ -2581,6 +2581,7 @@ const es = {
     pay_credit_card: 'Pagar tarjeta de crédito',
     pay_from: 'Pagar desde',
     payment_note_placeholder: 'Nota del pago',
+    groups_title: 'Grupos de cuentas',
     create_group: 'Crear grupo',
     create_group_placeholder: 'Gastos',
     group_name: 'Nombre del grupo',
@@ -2590,6 +2591,8 @@ const es = {
     empty_group_accounts: 'Aún no hay cuentas en este grupo',
     delete_group_title: '¿Eliminar grupo?',
     delete_group_message: 'Las cuentas de este grupo se moverán a Sin grupo.',
+    empty_title: 'Aún no hay cuentas',
+    empty_message: 'Añade tu banco, efectivo o tarjeta para ver lo que tienes.',
     empty_groups_title: 'Sin grupos aún',
     empty_groups_message: 'Crea un grupo para organizar tus cuentas',
     empty_period_title: 'Sin movimientos en este período',
@@ -4017,8 +4020,6 @@ const es = {
       tax: 'Impuesto estimado',
       balance: 'Saldo estimado a pagar',
       even: 'Nada más que pagar',
-      detail: 'Impuesto a pagar {{payable}} · Ya pagado {{paid}}',
-      chargeable_detail: 'Renta imponible {{chargeable}}',
       tax_saved: 'Impuesto ahorrado',
       add_income: 'Añade tus ingresos para ver tu devolución.',
       add_income_tax: 'Añade tus ingresos para ver tu impuesto estimado.',

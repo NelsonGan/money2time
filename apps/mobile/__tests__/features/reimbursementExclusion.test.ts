@@ -60,6 +60,8 @@ const baseSettings: UserSettings = {
   highlightRecurringTransactions: false,
   recurringCalendarDesign: 'spiral',
   navTabsJson: null,
+  moneyPagesJson: null,
+  stayOnMoneyPage: false,
   activeLedgerId: 'default',
   createdAt: '2026-06-01T00:00:00.000Z',
   updatedAt: '2026-06-01T00:00:00.000Z',

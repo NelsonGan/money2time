@@ -99,7 +99,7 @@ export const START_TUTORIALS: Tutorial[] = [
       {
         image: 'find-your-way-around-2',
         title: 'Accounts holds your money',
-        body: 'Balances, savings goals, and the things you own. Net assets sit at the top, and the eye hides your amounts when someone is looking over your shoulder.',
+        body: 'Balances, investments, goals, budgets, bills and more, each a page in the row of icons. Net assets sit at the top, and the eye hides your amounts when someone is looking over your shoulder.',
       },
       {
         image: 'find-your-way-around-3',
@@ -152,7 +152,7 @@ export const START_TUTORIALS: Tutorial[] = [
       {
         image: 'bottom-bar-4',
         title: 'Add a page',
-        body: 'More pages lists the rest: Goals, Recurring, Instalments, Reimbursements, Receipts, Balances, and Tax Relief. Tap the plus on the one you want.',
+        body: 'More pages lists the rest: Reimbursements, Receipts, and Balances. Tap the plus on the one you want.',
       },
       {
         image: 'bottom-bar-5',

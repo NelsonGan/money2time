@@ -123,7 +123,6 @@ const nb = {
     name: 'Money2Time',
   },
   nav: {
-    tab_goals: 'Mål',
     tab_recurring: 'Faste',
     tab_reimbursements: 'Refusjoner',
     tab_receipts: 'Kvitteringer',
@@ -399,7 +398,7 @@ const nb = {
       },
       bottomBar: {
         title: 'Gjør bunnlinjen til din',
-        body: 'Velg hvilke sider som skal ligge i bunnlinjen, og dra dem i den rekkefølgen du vil. Legg til Mål, Faste, Kvitteringer og mer. Den første siden blir startskjermen din. Du finner det under Innstillinger > Visning > Bunnlinje.',
+        body: 'Velg hvilke sider som skal ligge i bunnlinjen, og dra dem i den rekkefølgen du vil. Legg til Kvitteringer, Mellomværender, Refusjoner og mer. Den første siden blir startskjermen din. Du finner det under Innstillinger > Visning > Bunnlinje.',
       },
     },
     transaction_updates: {
@@ -1801,8 +1800,10 @@ const nb = {
     },
     section_personal: 'Preferanser',
     section_money: 'Penger',
+    stay_on_last_page: 'Bli på siste side',
+    stay_on_last_page_hint:
+      'Kontoer åpnes på siden du forlot. Når dette er av, åpnes alltid den første siden.',
     section_trips: 'Reiser og deling',
-    section_claims: 'Kvitteringer og refusjon',
     section_data: 'Data',
     section_support: 'Hjelp og om',
     profile_member_since: 'Fører regnskap siden {{date}}',
@@ -2240,7 +2241,6 @@ const nb = {
     delete_confirm: 'Slette «{{name}}»? Dette kan ikke angres.',
     due_tomorrow: 'I morgen',
     paused_section: 'Pauset',
-    settings_title: 'Innstillinger for faste poster',
     highlight_label: 'Fargelegg faste poster',
     highlight_hint:
       'Poster som de faste reglene dine legger til, får en myk lavendelbakgrunn i transaksjonslistene, så du kan skille dem fra dem du har skrevet inn selv.',
@@ -2571,6 +2571,7 @@ const nb = {
     pay_credit_card: 'Betal kredittkort',
     pay_from: 'Betal fra',
     payment_note_placeholder: 'Betalingsnotat',
+    groups_title: 'Kontogrupper',
     create_group: 'Opprett gruppe',
     create_group_placeholder: 'Forbruk',
     group_name: 'Gruppenavn',
@@ -2580,6 +2581,8 @@ const nb = {
     empty_group_accounts: 'Ingen kontoer i denne gruppen ennå',
     delete_group_title: 'Slette gruppe?',
     delete_group_message: 'Kontoer i denne gruppen flyttes til Ugruppert.',
+    empty_title: 'Ingen kontoer ennå',
+    empty_message: 'Legg til bank, kontanter eller kort for å se hva du har.',
     empty_groups_title: 'Ingen grupper ennå',
     empty_groups_message: 'Opprett en gruppe for å organisere kontoer',
     empty_period_title: 'Ingen transaksjoner i denne perioden',
@@ -3996,8 +3999,6 @@ const nb = {
       tax: 'Beregnet skatt',
       balance: 'Beregnet restskatt',
       even: 'Ingenting mer å betale',
-      detail: 'Skatt å betale {{payable}} · Allerede betalt {{paid}}',
-      chargeable_detail: 'Skattbar inntekt {{chargeable}}',
       tax_saved: 'Spart skatt',
       add_income: 'Legg til inntekten din for å se refusjonen.',
       add_income_tax: 'Legg til inntekten din for å se beregnet skatt.',

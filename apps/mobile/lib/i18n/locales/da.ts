@@ -123,7 +123,6 @@ const da = {
     name: 'Money2Time',
   },
   nav: {
-    tab_goals: 'Mål',
     tab_recurring: 'Faste',
     tab_reimbursements: 'Refusioner',
     tab_receipts: 'Kvitteringer',
@@ -399,7 +398,7 @@ const da = {
       },
       bottomBar: {
         title: 'Gør bundbjælken til din',
-        body: 'Vælg, hvilke sider der skal være i bundbjælken, og træk dem i den rækkefølge, du vil. Tilføj Mål, Faste, Kvitteringer og mere. Den første side bliver din startskærm. Du finder det under Indstillinger > Visning > Bundbjælke.',
+        body: 'Vælg, hvilke sider der skal være i bundbjælken, og træk dem i den rækkefølge, du vil. Tilføj Kvitteringer, Mellemværender, Refusioner og mere. Den første side bliver din startskærm. Du finder det under Indstillinger > Visning > Bundbjælke.',
       },
     },
     transaction_updates: {
@@ -1804,8 +1803,10 @@ const da = {
     },
     section_personal: 'Præferencer',
     section_money: 'Økonomi',
+    stay_on_last_page: 'Bliv på sidste side',
+    stay_on_last_page_hint:
+      'Konti åbner på den side, du forlod. Når det er slået fra, åbner den altid på den første side.',
     section_trips: 'Rejser og deling',
-    section_claims: 'Kvitteringer og refusion',
     section_data: 'Data',
     section_support: 'Hjælp og om',
     profile_member_since: 'Registrerer siden {{date}}',
@@ -2244,7 +2245,6 @@ const da = {
     delete_confirm: 'Slet “{{name}}”? Dette kan ikke fortrydes.',
     due_tomorrow: 'I morgen',
     paused_section: 'Sat på pause',
-    settings_title: 'Indstillinger for tilbagevendende',
     highlight_label: 'Farv tilbagevendende poster',
     highlight_hint:
       'Poster, som dine tilbagevendende regler tilføjer, får en blød lavendelbaggrund i dine transaktionslister, så du kan skelne dem fra dem, du selv har indtastet.',
@@ -2575,6 +2575,7 @@ const da = {
     pay_credit_card: 'Betal kreditkort',
     pay_from: 'Betal fra',
     payment_note_placeholder: 'Betalingsnote',
+    groups_title: 'Kontogrupper',
     create_group: 'Opret gruppe',
     create_group_placeholder: 'Forbrug',
     group_name: 'Gruppenavn',
@@ -2584,6 +2585,8 @@ const da = {
     empty_group_accounts: 'Ingen konti i denne gruppe endnu',
     delete_group_title: 'Slet gruppe?',
     delete_group_message: 'Konti i denne gruppe flyttes til Ugrupperet.',
+    empty_title: 'Ingen konti endnu',
+    empty_message: 'Tilføj din bank, kontanter eller dit kort for at se, hvad du har.',
     empty_groups_title: 'Ingen grupper endnu',
     empty_groups_message: 'Opret en gruppe for at organisere konti',
     empty_period_title: 'Ingen transaktioner i denne periode',
@@ -3999,8 +4002,6 @@ const da = {
       tax: 'Anslået skat',
       balance: 'Anslået restskat',
       even: 'Ikke mere at betale',
-      detail: 'Skat at betale {{payable}} · Allerede betalt {{paid}}',
-      chargeable_detail: 'Skattepligtig indkomst {{chargeable}}',
       tax_saved: 'Sparet skat',
       add_income: 'Tilføj din indkomst for at se din tilbagebetaling.',
       add_income_tax: 'Tilføj din indkomst for at se din anslåede skat.',
