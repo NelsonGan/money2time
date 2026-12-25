@@ -509,6 +509,112 @@ it('keeping this phone’s data over the cloud’s never leaves an entry on an a
   ).toEqual([]);
 });
 
+const pick = (expenseId: string, accountId: string) =>
+  projectGroup(TRIP, env, { expenseId, hints: { entry: { accountId } } });
+const shareOf = (phone: Phone, id: string) =>
+  phone.app.all('SELECT * FROM transaction_splits WHERE id = ?', id)[0];
+
+it('a phone that has no account for a bill guesses none for its paybacks either', async () => {
+  // The phone that knows nothing makes the entries first, and sends them.
+  const second = openPhone('second');
+  receiveTrip();
+  project(second);
+  expect(shareOf(second, 'pho:aisha').payback_account_id).toBeNull();
+  await second.sync();
+  await later();
+  const original = openPhone('original');
+  receiveTrip();
+  pick('pho', 'dong');
+  projectGroup(TRIP, env, { hints: { accounts: new Map([['p1', 'dong']]) } });
+  await round(original);
+  await round(second);
+  await round(original);
+  for (const phone of [original, second]) {
+    expect(shareOf(phone, 'pho:aisha').payback_account_id).toBe('dong');
+    expect(balances(phone).dong).toBe(-200000);
+  }
+});
+
+it('a payback waits with its bill, then goes where it fits the bill’s account', () => {
+  const phone = openPhone('one');
+  receiveTrip();
+  project(phone);
+  pick('pho', 'dong');
+  pick('hotel', 'card');
+  // Đồng stays in the đồng wallet; ringgit goes to "Paid to".
+  expect(entryOf(phone, 'pho:t:p1')).toBeUndefined();
+  expect(entryOf(phone, 'hotel:t:p3')).toMatchObject({ to_account_id: 'bank' });
+  expect(project(phone)).toBe(false);
+});
+
+it('a blank copy never replaces the entry once the trip is no longer shared', async () => {
+  const { original, second } = await twoCopies();
+  pointAt(original);
+  original.app.connection.exec('UPDATE transactions SET album_group_id = NULL');
+  await original.sync();
+  pointAt(second);
+  second.app.connection.exec(`
+    UPDATE transactions SET album_group_id = NULL;
+    DELETE FROM album_expenses; DELETE FROM album_settlements;`);
+  await second.sync();
+  await original.sync();
+  expect(balances(original)).toEqual(EXPECTED);
+  expect(balances(second)).toEqual(EXPECTED);
+});
+
+it('a bill deleted in the trip and restored comes back on its account, with its note', async () => {
+  const { original, second } = await twoCopies();
+  original.app.connection.exec(`UPDATE transactions SET details = 'broth' WHERE id = 'pho'`);
+  await original.sync();
+  for (const phone of [second, original]) {
+    pointAt(phone);
+    groupRows.softDeleteExpense(TRIP, 'pho', 'u-aisha');
+    project(phone);
+    await round(phone);
+  }
+  await round(second);
+  for (const phone of [second, original]) {
+    phone.app.connection.exec(`UPDATE album_expenses SET deleted_at = NULL`);
+    project(phone);
+    await round(phone);
+  }
+  await round(second);
+  for (const phone of [original, second]) {
+    expect(entryOf(phone, 'pho')).toMatchObject({ account_id: 'dong', details: 'broth' });
+    expect(balances(phone)).toEqual(EXPECTED);
+  }
+});
+
+it('keeping this phone’s data keeps the accounts picked on it', async () => {
+  const { second } = await twoCopies();
+  pointAt(second);
+  pick('pho', 'wallet');
+  await second.engine.uploadAllReplacingCloud();
+  expect(entryOf(second, 'pho').account_id).toBe('wallet');
+  // One this phone never gave an account still takes the one the cloud has.
+  expect(entryOf(second, 'hotel').account_id).toBe('card');
+});
+
+it('a payback’s transfer no share names any more stops moving money', async () => {
+  const original = await originalPhone();
+  // Another phone of the user's put the payback back on the bill's own account.
+  original.app.connection.exec(
+    `UPDATE transaction_splits SET payback_account_id = 'card', paid_transaction_id = NULL
+     WHERE settlement_id = 'p3'`,
+  );
+  project(original);
+  expect(balances(original)).toEqual({ ...EXPECTED, bank: 0, card: EXPECTED.card + 300 });
+  expect(project(original)).toBe(false);
+});
+
+it('what the user marked on a trip’s bill is theirs to keep', () => {
+  const phone = openPhone('fresh', { accounts: false });
+  receiveTrip();
+  project(phone);
+  phone.app.connection.exec(`UPDATE transactions SET reimbursable = 1 WHERE id = 'boat'`);
+  expect(summarizeLocal().hasMeaningfulData).toBe(true);
+});
+
 it('a trip that only came down with the group is nothing of the user’s to keep', () => {
   const phone = openPhone('fresh', { accounts: false });
   receiveTrip();

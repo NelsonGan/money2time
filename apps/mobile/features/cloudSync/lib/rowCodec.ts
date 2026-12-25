@@ -135,10 +135,15 @@ export function deletedElsewhere(
  * Whether a row is the user's own side of a shared album's bill, which every
  * phone of theirs makes again from the group when it lacks it, under the same
  * id: the bill's entry, a payment's entry (`<bill>:t:…`, `<bill>:x:…`) or a
- * share (`<bill>:…`). See features/albums/services/albumGroupSync.ts.
+ * share (`<bill>:…`). A bill keeps its album category once the album is no
+ * longer shared, which `album_group_id` does not outlive. See features/albums/services/albumGroupSync.ts.
  */
 function isGroupEntry(table: string, row: Row): boolean {
-  if (table === 'transactions') return row.album_group_id != null || /:[tx]:/.test(String(row.id));
+  if (table === 'transactions') {
+    return (
+      row.album_group_id != null || row.album_category != null || /:[tx]:/.test(String(row.id))
+    );
+  }
   return table === 'transaction_splits' && String(row.id).startsWith(`${row.transaction_id}:`);
 }
 
@@ -180,8 +185,12 @@ const OWN_ENTRY_FIELDS: readonly (readonly string[])[] = [
   ['reimbursable', 'reimbursed_at', 'reimbursement_account_id', 'reimbursement_transaction_id'],
   ['latitude', 'longitude', 'place_name', 'place_address', 'place_id', 'place_category'],
 ];
-/** What a column holds when the user has given nothing. */
-const UNFILLED: ReadonlySet<unknown> = new Set([undefined, null, '', 0, 'neutral']);
+/** Whether a column holds what it does when the user has given nothing. */
+const unfilled = (field: string, value: RowValue | undefined) =>
+  value == null ||
+  value === '' ||
+  (field === 'sentiment' && value === 'neutral') ||
+  (field === 'reimbursable' && value === 0);
 
 /**
  * `kept`, with what the user added only to `other`: the copy of a group entry
@@ -192,8 +201,9 @@ const UNFILLED: ReadonlySet<unknown> = new Set([undefined, null, '', 0, 'neutral
 export function withOwnFields(kept: Row, other: Row): Row {
   const taken: Row = {};
   for (const fields of OWN_ENTRY_FIELDS) {
-    if (!UNFILLED.has(kept[fields[0]]) || UNFILLED.has(other[fields[0]])) continue;
-    for (const field of fields) if (field in other) taken[field] = other[field];
+    const [first] = fields;
+    if (!unfilled(first, kept[first]) || unfilled(first, other[first])) continue;
+    for (const field of fields) taken[field] = other[field] ?? null;
   }
   return Object.keys(taken).length ? { ...kept, ...taken } : kept;
 }

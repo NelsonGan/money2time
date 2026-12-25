@@ -353,9 +353,12 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
    * shared albums it lacks are not made meanwhile (`holdNewEntriesWhile`).
    */
   const ownDataBehindRef = useRef(true);
+  /** Whether this launch has read who is signed in: until then, someone may be. */
+  const sessionReadRef = useRef(false);
   useEffect(() => {
     // With Cloud Sync off or paused, nothing is on its way.
     holdNewEntriesWhile(() => {
+      if (!sessionReadRef.current) return isCloudSyncAvailable();
       const session = sessionRef.current;
       return (
         !!session && !session.syncOff && ownDataBehindRef.current && statusRef.current !== 'notPro'
@@ -409,9 +412,9 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
       console.warn('[cloudSync] could not apply shared albums', error);
     }
   }, []);
-  // Paused, or turned off while linking: they wait for nothing any more.
+  // Signed out, paused, or turned off while linking: they wait for nothing any more.
   useEffect(() => {
-    if (status === 'notPro' || status === 'syncOff') applyHeldEntries();
+    if (status === 'signedOut' || status === 'notPro' || status === 'syncOff') applyHeldEntries();
   }, [applyHeldEntries, status]);
 
   // This account's name and photo in each of its shared ledgers, so the
@@ -1073,6 +1076,7 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
         ? { token, user: signedIn, linked: true }
         : { token, user: signedIn, linked: false, syncOff: true };
       ownDataBehindRef.current = true;
+      sessionReadRef.current = true;
       sessionRef.current = session;
       bindShared(session);
       await saveSession(session);
@@ -1333,6 +1337,7 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
       await waitForAccountPro();
       if (cancelled) return;
       sessionRef.current = session;
+      sessionReadRef.current = true;
       bindShared(session);
       if (!session) {
         // An answer kept for an expired session of the account this phone
