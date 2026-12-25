@@ -4,10 +4,10 @@ name: CI / CD
 # filters limit store builds, OTA updates, bundle checks and PR checks to
 # relevant changes.
 #
-# `checks`, `tests`, `lint` and `bundle` run side by side on their own runners.
-# `checks` installs everything (.github/actions/node-deps), because the
-# fingerprint hashes the native libraries; the others restore node_modules
-# without them (.github/actions/js-deps). `test` is the one check that says all
+# `checks`, `fingerprint`, `tests`, `lint` and `bundle` run side by side on
+# their own runners. `fingerprint` installs everything
+# (.github/actions/node-deps), because it hashes the native libraries; the
+# others restore node_modules without them (.github/actions/js-deps). `test` is the one check that says all
 # of them passed.
 #
 # Releases (README: OTA updates). RiceCal's CI / CD works the same way.
@@ -87,7 +87,7 @@ jobs:
   #   app     — anything that can reach the mobile binary (gates the
   #             OTA update and the store builds)
   #   checks  — every push to main, and PRs touching anything the app's `pnpm run check` / `pnpm test` can see (the
-  #             `checks`, `tests` and `lint` jobs), i.e. everything outside apps/web/
+  #             `checks`, `fingerprint`, `tests` and `lint` jobs), i.e. everything outside apps/web/
   #             and apps/app-studio/. prettier only sees apps/mobile, the
   #             root docs and .github/, but jest, the typecheck and eslint's
   #             import rules also read the Workers: __tests__/cloudflare/ and
@@ -169,7 +169,7 @@ jobs:
 
           app=false
           checks=false
-          # Every main build waits for Checks, Tests and Lint before uploading.
+          # Every main build waits for Checks, Fingerprint, Tests and Lint before uploading.
           [ "$EVENT" = push ] && checks=true
           bundle=false
           # These classifications write each grep's matches to a file and test
@@ -231,10 +231,7 @@ jobs:
             patches
 
       - name: Set up dependencies
-        uses: ./.github/actions/node-deps
-        with:
-          directory: apps/mobile
-          node-version: 24
+        uses: ./.github/actions/js-deps
 
       # Side by side: neither writes a file the other reads. The format check's
       # output is printed once both have finished, so they never interleave.
@@ -251,6 +248,32 @@ jobs:
             exit 1
           fi
           exit "$typecheck"
+
+  fingerprint:
+    name: Fingerprint
+    needs: changes
+    if: needs.changes.outputs.checks == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            .github
+            apps/mobile
+            patches
+
+      - name: Set up dependencies
+        uses: ./.github/actions/node-deps
+        with:
+          directory: apps/mobile
+          node-version: 24
 
       # fingerprint.json is the fingerprint every store build embeds and that
       # an update checks against the recorded store builds (`plan`). A
@@ -449,15 +472,15 @@ jobs:
           "$hermes/hermesc/linux64-bin/hermesc" -emit-binary -O0 -w -out "$RUNNER_TEMP/check.hbc" "$bundle"
           ls -l "$RUNNER_TEMP/check.hbc"
 
-  # The one check to read on a pull request: green means `checks`, `tests`, `lint` and
+  # The one check to read on a pull request: green means `checks`, `fingerprint`, `tests`, `lint` and
   # both `bundle` jobs passed (or `bundle` had nothing to do). They are separate jobs
   # so they can run at the same time, and without this a pull request with one
   # of them red would look green on the others. Nothing waits for this job: the
-  # store build checks `checks`, `tests` and `lint` before it submits, as it did when
+  # store build checks `checks`, `fingerprint`, `tests` and `lint` before it submits, as it did when
   # the bundle was a pull-request-only step.
   test:
     name: Test
-    needs: [changes, checks, tests, lint, bundle]
+    needs: [changes, checks, fingerprint, tests, lint, bundle]
     # Runs when the jobs it reports on failed, too; that is its purpose. That
     # includes `changes`: if it fails, every job after it is skipped, and a
     # skipped check looks like a passed one.
@@ -466,16 +489,18 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
-      - name: Check that the checks, tests, lint and the bundle passed
+      - name: Check that every job above passed
         env:
           CHANGES: ${{ needs.changes.result }}
           CHECKS: ${{ needs.checks.result }}
+          FINGERPRINT: ${{ needs.fingerprint.result }}
           TESTS: ${{ needs.tests.result }}
           LINT: ${{ needs.lint.result }}
           BUNDLE: ${{ needs.bundle.result }}
         run: |
           echo "changes: $CHANGES"
           echo "checks: $CHECKS"
+          echo "fingerprint: $FINGERPRINT"
           echo "tests: $TESTS"
           echo "lint: $LINT"
           echo "bundle: $BUNDLE"
@@ -485,6 +510,10 @@ jobs:
           fi
           if [ "$CHECKS" != success ]; then
             echo "::error::The Checks job did not pass ($CHECKS)."
+            exit 1
+          fi
+          if [ "$FINGERPRINT" != success ]; then
+            echo "::error::The Fingerprint job did not pass ($FINGERPRINT)."
             exit 1
           fi
           if [ "$TESTS" != success ]; then
@@ -965,7 +994,7 @@ jobs:
           command -v ccache > /dev/null || exit 0
           ccache --show-stats || true
 
-      # `checks`, `tests` and `lint` are what stand between a commit and both stores,
+      # `checks`, `fingerprint`, `tests` and `lint` are what stand between a commit and both stores,
       # and this job no longer waits for them to start (see `plan`), so it
       # waits here instead. They take about two minutes and the build about
       # twenty, so this normally finds them finished. It runs on a build-only
@@ -974,7 +1003,7 @@ jobs:
       - name: Wait for the checks
         env:
           GH_TOKEN: ${{ github.token }}
-        run: .github/scripts/wait-for-jobs.sh Checks 'Tests (1/2)' 'Tests (2/2)' 'Lint (1/2)' 'Lint (2/2)'
+        run: .github/scripts/wait-for-jobs.sh Checks Fingerprint 'Tests (1/2)' 'Tests (2/2)' 'Lint (1/2)' 'Lint (2/2)'
 
       # The backend this commit calls must be live before the app that calls
       # it reaches a store: a successful `cloudflare.yml` run that includes the newest Worker change (.github/scripts/wait-for-backend.sh). A build usually takes long enough
@@ -1263,7 +1292,7 @@ jobs:
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
-        run: .github/scripts/wait-for-jobs.sh Checks 'Tests (1/2)' 'Tests (2/2)' 'Lint (1/2)' 'Lint (2/2)'
+        run: .github/scripts/wait-for-jobs.sh Checks Fingerprint 'Tests (1/2)' 'Tests (2/2)' 'Lint (1/2)' 'Lint (2/2)'
 
       # An update is out in minutes, so it must not reach a phone before the
       # Workers its JavaScript calls. Beta phones use the production backend.
@@ -1445,7 +1474,7 @@ jobs:
 
   dev-build:
     name: Dev · Build (${{ github.event.inputs.platform }})
-    needs: [checks, tests, lint]
+    needs: [checks, fingerprint, tests, lint]
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.profile == 'development'
     runs-on: ubuntu-latest
     timeout-minutes: 30
