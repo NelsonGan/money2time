@@ -100,7 +100,10 @@ export interface FeatureAnnouncementPage {
     | 'recurringCalendar'
     | 'paymentCard'
     | 'settingsSearch'
-    | 'displayCurrency';
+    | 'displayCurrency'
+    | 'moneyTab'
+    | 'moneyOrder'
+    | 'barDefault';
   /**
    * Optional call-to-action for this page. On the last page it replaces the
    * primary button; on earlier pages it sits above the Back/Next row so the
@@ -140,6 +143,7 @@ export interface FeatureAnnouncementPage {
     | 'openTaxRelief'
     | 'openReimbursements'
     | 'openAccountsTab'
+    | 'openMoneySettings'
     | 'openFriendGroups'
     | 'openDisplaySettings'
     | 'openMcp'
@@ -349,6 +353,8 @@ export function announcementCtaLabel(cta: NonNullable<FeatureAnnouncementPage['c
       return I18n.t('news.cta.open_reimbursements');
     case 'openAccountsTab':
       return I18n.t('news.cta.open_accounts_tab');
+    case 'openMoneySettings':
+      return I18n.t('news.cta.open_money');
     case 'openFriendGroups':
       return I18n.t('news.cta.open_friend_groups');
     case 'openDisplaySettings':

@@ -4013,6 +4013,7 @@ function AppContent() {
           requestOpenSettingsScreen('Reimbursements');
         }}
         onOpenFriendGroups={() => navigationRef.navigate('FriendGroups')}
+        onOpenMoneySettings={() => navigationRef.navigate('MoneySettings')}
         onOpenDisplaySettings={() => {
           requestOpenTab('settings');
           requestOpenSettingsScreen('DisplaySettings');

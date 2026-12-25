@@ -187,6 +187,21 @@ const fr = {
       'Ce taux peut différer des taux d’origine. Les comptes, opérations et budgets gardent leurs montants et devises.',
   },
   news: {
+    money_in_one_tab: {
+      title: 'Un onglet pour toutes vos finances',
+      oneTab: {
+        title: 'Toutes vos finances dans un seul onglet',
+        body: 'Placements, factures, objectifs, budgets, paiements en plusieurs fois, allègements et objets se trouvent maintenant à côté de vos comptes, en haut de Comptes. Touchez une icône pour changer.',
+      },
+      order: {
+        title: 'Dans l’ordre que vous voulez',
+        body: 'Dans Réglages > Finances, touchez les flèches en haut et faites glisser votre page préférée en premier. Activez « Rester sur la dernière page » pour revenir là où vous étiez.',
+      },
+      bottomBar: {
+        title: 'Votre barre du bas a peut-être changé',
+        body: 'Objectifs, Récurrents, Paiements en plusieurs fois et Allègements sont passés de la barre du bas à Comptes. Si vous en aviez un dans la barre, elle est revenue à celle par défaut et l’app s’ouvre sur Calendrier. Pour rouvrir l’app sur cette page, placez Comptes en premier dans la barre, et la page en premier dans Réglages > Finances.',
+      },
+    },
     calendar_cards_search_totals: {
       title: 'Calendrier des factures, cartes et plus',
       calendar: {
@@ -642,6 +657,7 @@ const fr = {
       open_tax_relief: 'Ouvrir Allègements fiscaux',
       open_reimbursements: 'Ouvrir Remboursements',
       open_accounts_tab: 'Ouvrir Comptes',
+      open_money: 'Ouvrir Finances',
       open_friend_groups: "Ouvrir les groupes d'amis",
       open_display_settings: 'Ouvrir Affichage',
       open_mcp: 'Configurer MCP',

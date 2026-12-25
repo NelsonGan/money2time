@@ -186,6 +186,21 @@ const fil = {
       'Maaaring iba ang rate na ito sa mga dating rate. Mananatili ang halaga at pera ng mga account, tala at badyet.',
   },
   news: {
+    money_in_one_tab: {
+      title: 'Isang tab para sa lahat ng pera mo',
+      oneTab: {
+        title: 'Lahat ng pera mo sa isang tab',
+        body: 'Katabi na ng mga account mo ang mga investment, bayarin, goal, budget, hulugan, tax relief at item, sa itaas ng Mga account. Mag-tap ng icon para lumipat.',
+      },
+      order: {
+        title: 'Ayusin ayon sa gusto mo',
+        body: 'Sa Mga setting > Pera, i-tap ang mga arrow sa itaas at i-drag sa unahan ang paborito mong page. I-on ang "Manatili sa huling page" para bumalik kung saan ka huminto.',
+      },
+      bottomBar: {
+        title: 'Maaaring nagbago ang bottom bar mo',
+        body: 'Lumipat sa Mga account ang Mga Goal, Paulit-ulit, Hulugan at Tax Relief mula sa bottom bar. Kung may isa ka roon, bumalik na sa default ang bar mo at sa Kalendaryo na nagbubukas ang app. Para magbukas ulit sa page na iyon, unahin ang Mga account sa bar at unahin ang page sa Mga setting > Pera.',
+      },
+    },
     calendar_cards_search_totals: {
       title: 'Kalendaryo ng bayarin, payment card at iba pa',
       calendar: {
@@ -641,6 +656,7 @@ const fil = {
       open_tax_relief: 'Buksan ang Tax Relief',
       open_reimbursements: 'Buksan ang Mga reimbursement',
       open_accounts_tab: 'Buksan ang Mga Account',
+      open_money: 'Buksan ang Pera',
       open_friend_groups: 'Buksan ang mga grupo ng kaibigan',
       open_display_settings: 'Buksan ang Display',
       open_mcp: 'I-set up ang MCP',

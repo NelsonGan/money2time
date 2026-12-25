@@ -186,6 +186,21 @@ const da = {
       'Denne kurs kan afvige fra de oprindelige kurser. Konti, poster og budgetter beholder deres beløb og valuta.',
   },
   news: {
+    money_in_one_tab: {
+      title: 'Én fane til hele din økonomi',
+      oneTab: {
+        title: 'Hele din økonomi i én fane',
+        body: 'Investeringer, regninger, mål, budgetter, afbetalinger, skattefradrag og ting ligger nu ved siden af dine konti øverst i Konti. Tryk på et ikon for at skifte.',
+      },
+      order: {
+        title: 'Vælg din egen rækkefølge',
+        body: 'Gå til Indstillinger > Økonomi, tryk på pilene øverst, og træk din favoritside forrest. Slå "Bliv på sidste side" til for at vende tilbage til der, hvor du slap.',
+      },
+      bottomBar: {
+        title: 'Din bundbjælke kan være ændret',
+        body: 'Mål, Faste, Afbetalinger og Skattefradrag er flyttet fra bundbjælken til Konti. Havde du en af dem der, er bjælken nulstillet, og appen åbner på Kalender. Vil du åbne på den side igen, så sæt Konti først i bjælken og siden først i Indstillinger > Økonomi.',
+      },
+    },
     calendar_cards_search_totals: {
       title: 'Regningskalender, betalingskort og mere',
       calendar: {
@@ -641,6 +656,7 @@ const da = {
       open_tax_relief: 'Åbn Skattefradrag',
       open_reimbursements: 'Åbn Refusioner',
       open_accounts_tab: 'Åbn Konti',
+      open_money: 'Åbn Økonomi',
       open_friend_groups: 'Åbn vennegrupper',
       open_display_settings: 'Åbn Visning',
       open_mcp: 'Opsæt MCP',

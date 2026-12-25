@@ -187,6 +187,21 @@ const it = {
       'Questo tasso può differire da quelli originali. Conti, movimenti e budget manterranno importi e valute originali.',
   },
   news: {
+    money_in_one_tab: {
+      title: 'Una scheda per tutti i tuoi soldi',
+      oneTab: {
+        title: 'Tutti i tuoi soldi in una scheda',
+        body: 'Investimenti, bollette, obiettivi, budget, rate, detrazioni e oggetti sono ora accanto ai tuoi conti, in alto in Conti. Tocca un’icona per cambiare.',
+      },
+      order: {
+        title: 'Mettili nel tuo ordine',
+        body: 'In Impostazioni > Denaro, tocca le frecce in alto e trascina la tua pagina preferita per prima. Attiva "Resta sull’ultima pagina" per tornare dove eri rimasto.',
+      },
+      bottomBar: {
+        title: 'La barra in basso potrebbe essere cambiata',
+        body: 'Obiettivi, Ricorrenti, Pagamenti a rate e Detrazioni fiscali sono passati dalla barra in basso a Conti. Se ne avevi uno lì, la barra è tornata a quella predefinita e l’app si apre su Calendario. Per aprire di nuovo su quella pagina, metti Conti per primo nella barra e la pagina per prima in Impostazioni > Denaro.',
+      },
+    },
     calendar_cards_search_totals: {
       title: 'Calendario delle spese, schede e altro',
       calendar: {
@@ -642,6 +657,7 @@ const it = {
       open_tax_relief: 'Apri Detrazioni fiscali',
       open_reimbursements: 'Apri Rimborsi',
       open_accounts_tab: 'Apri Conti',
+      open_money: 'Apri Denaro',
       open_friend_groups: 'Apri gruppi di amici',
       open_display_settings: 'Apri Visualizzazione',
       open_mcp: 'Configura MCP',

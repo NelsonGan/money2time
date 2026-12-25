@@ -187,6 +187,21 @@ const nl = {
       'Deze koers kan afwijken van de oorspronkelijke koersen. Rekeningen, transacties en budgetten behouden hun bedragen en valuta.',
   },
   news: {
+    money_in_one_tab: {
+      title: 'Eén tab voor al je geld',
+      oneTab: {
+        title: 'Al je geld in één tab',
+        body: 'Beleggingen, rekeningen, doelen, budgetten, termijnen, belastingaftrek en spullen staan nu naast elkaar, bovenaan in Rekeningen. Tik op een icoon om te wisselen.',
+      },
+      order: {
+        title: 'Zet het in jouw volgorde',
+        body: 'Ga naar Instellingen > Geld, tik bovenaan op de pijlen en sleep je favoriete pagina naar voren. Zet "Op laatste pagina blijven" aan om terug te keren naar waar je was.',
+      },
+      bottomBar: {
+        title: 'Je onderbalk is misschien veranderd',
+        body: 'Doelen, Terugkerend, Termijnbetalingen en Belastingaftrek zijn van de onderbalk naar Rekeningen verhuisd. Had je er een in de balk, dan staat die weer op standaard en opent de app op Agenda. Wil je weer op die pagina openen, zet dan Rekeningen vooraan in de balk en de pagina vooraan in Instellingen > Geld.',
+      },
+    },
     calendar_cards_search_totals: {
       title: 'Rekeningenkalender, betaalkaarten en meer',
       calendar: {
@@ -642,6 +657,7 @@ const nl = {
       open_tax_relief: 'Belastingaftrek openen',
       open_reimbursements: 'Vergoedingen openen',
       open_accounts_tab: 'Rekeningen openen',
+      open_money: 'Geld openen',
       open_friend_groups: 'Vriendengroepen openen',
       open_display_settings: 'Weergave openen',
       open_mcp: 'MCP instellen',

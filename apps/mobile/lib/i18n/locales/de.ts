@@ -188,6 +188,21 @@ const de = {
       'Dieser Kurs kann von den ursprünglichen Kursen abweichen. Konten, Buchungen und Budgets behalten ihre Beträge und Währungen.',
   },
   news: {
+    money_in_one_tab: {
+      title: 'Ein Tab für alle deine Finanzen',
+      oneTab: {
+        title: 'Alle deine Finanzen in einem Tab',
+        body: 'Anlagen, Rechnungen, Ziele, Budgets, Raten, Steuervorteile und Artikel liegen jetzt neben deinen Konten, oben unter Konten. Tippe auf ein Symbol, um zu wechseln.',
+      },
+      order: {
+        title: 'Deine eigene Reihenfolge',
+        body: 'Tippe unter Einstellungen > Finanzen oben auf die Pfeile und zieh deine Lieblingsseite nach vorn. Mit „Auf letzter Seite bleiben“ kommst du dorthin zurück, wo du aufgehört hast.',
+      },
+      bottomBar: {
+        title: 'Deine Leiste unten sieht vielleicht anders aus',
+        body: 'Ziele, Wiederkehrend, Ratenzahlungen und Steuervorteile sind von der Leiste unten zu Konten umgezogen. Hattest du eine davon dort, ist die Leiste wieder auf Standard und die App startet mit Kalender. Um wieder mit dieser Seite zu starten, setze Konten in der Leiste und die Seite unter Einstellungen > Finanzen an die erste Stelle.',
+      },
+    },
     calendar_cards_search_totals: {
       title: 'Rechnungskalender, Zahlungskarten und mehr',
       calendar: {
@@ -643,6 +658,7 @@ const de = {
       open_tax_relief: 'Steuererleichterungen öffnen',
       open_reimbursements: 'Erstattungen öffnen',
       open_accounts_tab: 'Konten öffnen',
+      open_money: 'Finanzen öffnen',
       open_friend_groups: 'Freundesgruppen öffnen',
       open_display_settings: 'Anzeige öffnen',
       open_mcp: 'MCP einrichten',

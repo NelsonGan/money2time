@@ -158,6 +158,21 @@ const zh = {
     },
   },
   news: {
+    money_in_one_tab: {
+      title: '一个标签页管理所有资金',
+      oneTab: {
+        title: '所有资金都在一个标签页',
+        body: '投资、账单、目标、预算、分期付款、税务减免和物品，现在都和你的账户并排在“账户”顶部。点击图标即可切换。',
+      },
+      order: {
+        title: '按你的习惯排序',
+        body: '在“设置”>“资金”点击上方的箭头，把常用页面拖到最前面。开启“停留在上次的页面”，就能回到上次离开的地方。',
+      },
+      bottomBar: {
+        title: '你的底部栏可能有变',
+        body: '“目标”、“定期”、“分期付款”和“税务减免”已从底部栏移到“账户”。如果你曾把其中一个放在底部栏，它已恢复为默认，应用会从“日历”打开。想再从那个页面打开，请在底部栏把“账户”放在第一个，并在“设置”>“资金”把该页面放在第一个。',
+      },
+    },
     calendar_cards_search_totals: {
       title: '账单日历、缴款卡等新功能',
       calendar: {
@@ -613,6 +628,7 @@ const zh = {
       open_tax_relief: '打开税务减免',
       open_reimbursements: '打开报销',
       open_accounts_tab: '打开账户',
+      open_money: '打开资金',
       open_friend_groups: '打开好友群组',
       open_display_settings: '打开显示设置',
       open_mcp: '设置 MCP',

@@ -184,6 +184,21 @@ const id = {
       'Kurs ini mungkin berbeda dari kurs awal. Jumlah dan mata uang asli rekening, transaksi, dan anggaran tetap sama.',
   },
   news: {
+    money_in_one_tab: {
+      title: 'Satu tab untuk semua keuangan Anda',
+      oneTab: {
+        title: 'Semua keuangan Anda di satu tab',
+        body: 'Investasi, tagihan, target, anggaran, cicilan, keringanan pajak, dan barang kini berada di samping akun Anda, di bagian atas Akun. Ketuk ikon untuk berpindah.',
+      },
+      order: {
+        title: 'Susun sesuai keinginan Anda',
+        body: 'Di Pengaturan > Keuangan, ketuk panah di atas lalu seret halaman favorit Anda ke depan. Aktifkan "Tetap di halaman terakhir" untuk kembali ke halaman terakhir Anda.',
+      },
+      bottomBar: {
+        title: 'Bilah bawah Anda mungkin berubah',
+        body: 'Target, Berulang, Cicilan, dan Keringanan Pajak pindah dari bilah bawah ke Akun. Jika salah satunya ada di sana, bilah Anda kembali ke bawaan dan aplikasi terbuka di Kalender. Agar kembali terbuka di halaman itu, letakkan Akun paling depan di bilah, dan halaman itu paling depan di Pengaturan > Keuangan.',
+      },
+    },
     calendar_cards_search_totals: {
       title: 'Kalender tagihan, kartu pembayaran, dan lainnya',
       calendar: {
@@ -639,6 +654,7 @@ const id = {
       open_tax_relief: 'Buka Keringanan Pajak',
       open_reimbursements: 'Buka Penggantian',
       open_accounts_tab: 'Buka Akun',
+      open_money: 'Buka Keuangan',
       open_friend_groups: 'Buka grup teman',
       open_display_settings: 'Buka Tampilan',
       open_mcp: 'Atur MCP',

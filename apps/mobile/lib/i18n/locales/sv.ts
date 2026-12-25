@@ -187,6 +187,21 @@ const sv = {
       'Den här kursen kan skilja sig från de ursprungliga kurserna. Konton, poster och budgetar behåller sina belopp och valutor.',
   },
   news: {
+    money_in_one_tab: {
+      title: 'En flik för all din ekonomi',
+      oneTab: {
+        title: 'All din ekonomi i en flik',
+        body: 'Investeringar, räkningar, mål, budgetar, delbetalningar, skatteavdrag och föremål ligger nu bredvid dina konton, högst upp i Konton. Tryck på en ikon för att byta.',
+      },
+      order: {
+        title: 'Välj din egen ordning',
+        body: 'Gå till Inställningar > Pengar, tryck på pilarna högst upp och dra din favoritsida först. Slå på "Stanna på senaste sidan" för att komma tillbaka dit du var.',
+      },
+      bottomBar: {
+        title: 'Ditt nedre fält kan ha ändrats',
+        body: 'Mål, Återkommande, Delbetalning och Skatteavdrag har flyttat från det nedre fältet till Konton. Hade du någon av dem där är fältet återställt till standard och appen öppnas på Kalender. För att öppna på den sidan igen, lägg Konton först i fältet och sidan först i Inställningar > Pengar.',
+      },
+    },
     calendar_cards_search_totals: {
       title: 'Räkningskalender, betalkort och mer',
       calendar: {
@@ -642,6 +657,7 @@ const sv = {
       open_tax_relief: 'Öppna Skatteavdrag',
       open_reimbursements: 'Öppna Ersättningar',
       open_accounts_tab: 'Öppna Konton',
+      open_money: 'Öppna Pengar',
       open_friend_groups: 'Öppna vängrupper',
       open_display_settings: 'Öppna Visning',
       open_mcp: 'Ställ in MCP',

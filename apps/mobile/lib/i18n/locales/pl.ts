@@ -186,6 +186,21 @@ const pl = {
       'Ten kurs może różnić się od pierwotnych kursów. Konta, wpisy i budżety zachowają pierwotne kwoty i waluty.',
   },
   news: {
+    money_in_one_tab: {
+      title: 'Jedna zakładka na wszystkie finanse',
+      oneTab: {
+        title: 'Wszystkie finanse w jednej zakładce',
+        body: 'Inwestycje, rachunki, cele, budżety, raty, ulgi podatkowe i przedmioty są teraz obok Twoich kont, u góry zakładki Konta. Dotknij ikony, aby przejść dalej.',
+      },
+      order: {
+        title: 'Ułóż je po swojemu',
+        body: 'W sekcji Ustawienia > Finanse dotknij strzałek u góry i przeciągnij ulubioną stronę na początek. Włącz „Zostań na ostatniej stronie”, aby wracać tam, gdzie skończono.',
+      },
+      bottomBar: {
+        title: 'Twój dolny pasek mógł się zmienić',
+        body: 'Cele, Cykliczne, Raty i Ulgi podatkowe trafiły z dolnego paska do zakładki Konta. Jeśli któraś z tych stron była na pasku, wrócił on do ustawień domyślnych, a aplikacja otwiera się na stronie Kalendarz. Aby znów otwierała się na tamtej stronie, ustaw Konta jako pierwsze na pasku, a tę stronę jako pierwszą w sekcji Ustawienia > Finanse.',
+      },
+    },
     calendar_cards_search_totals: {
       title: 'Kalendarz rachunków, karty płatności i więcej',
       calendar: {
@@ -641,6 +656,7 @@ const pl = {
       open_tax_relief: 'Otwórz Ulgi podatkowe',
       open_reimbursements: 'Otwórz Zwroty kosztów',
       open_accounts_tab: 'Otwórz Konta',
+      open_money: 'Otwórz Finanse',
       open_friend_groups: 'Otwórz grupy znajomych',
       open_display_settings: 'Otwórz Wyświetlanie',
       open_mcp: 'Skonfiguruj MCP',

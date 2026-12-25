@@ -187,6 +187,21 @@ const es = {
       'Este tipo de cambio puede ser distinto al original. Las cuentas, los movimientos y los presupuestos conservarán sus importes y monedas.',
   },
   news: {
+    money_in_one_tab: {
+      title: 'Una pestaña para todo tu dinero',
+      oneTab: {
+        title: 'Todo tu dinero en una pestaña',
+        body: 'Inversiones, facturas, metas, presupuestos, pagos a plazos, desgravaciones y objetos están ahora junto a tus cuentas, arriba en Cuentas. Toca un icono para cambiar.',
+      },
+      order: {
+        title: 'Ponlo en tu orden',
+        body: 'En Ajustes > Dinero, toca las flechas de arriba y arrastra tu página favorita al principio. Activa «Mantener la última página» para volver a donde lo dejaste.',
+      },
+      bottomBar: {
+        title: 'Tu barra inferior puede haber cambiado',
+        body: 'Metas, Recurrentes, Pagos a plazos y Desgravaciones han pasado de la barra inferior a Cuentas. Si tenías alguna allí, tu barra vuelve a ser la predeterminada y la app se abre en Calendario. Para abrir de nuevo en esa página, pon Cuentas primero en la barra y la página primero en Ajustes > Dinero.',
+      },
+    },
     calendar_cards_search_totals: {
       title: 'Calendario de pagos, tarjetas y más',
       calendar: {
@@ -642,6 +657,7 @@ const es = {
       open_tax_relief: 'Abrir Desgravaciones fiscales',
       open_reimbursements: 'Abrir Reembolsos',
       open_accounts_tab: 'Abrir Cuentas',
+      open_money: 'Abrir Dinero',
       open_friend_groups: 'Abrir grupos de amigos',
       open_display_settings: 'Abrir Pantalla',
       open_mcp: 'Configurar MCP',

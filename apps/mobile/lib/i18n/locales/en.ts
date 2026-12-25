@@ -162,6 +162,21 @@ const en = {
     },
   },
   news: {
+    money_in_one_tab: {
+      title: 'One tab for all your money',
+      oneTab: {
+        title: 'All your money in one tab',
+        body: 'Investments, bills, goals, budgets, instalments, tax relief and items now sit beside your accounts, at the top of Accounts. Tap an icon to switch.',
+      },
+      order: {
+        title: 'Put it in your order',
+        body: 'In Settings > Money, tap the arrows at the top and drag your favourite page to the front. Turn on "Stay on last page" to come back to where you left off.',
+      },
+      bottomBar: {
+        title: 'Your bottom bar may have changed',
+        body: 'Goals, Recurring, Instalments and Tax Relief moved from the bottom bar into Accounts. If you had one there, your bar is back to default and the app opens on Calendar. To open on that page again, put Accounts first in the bar, and the page first in Settings > Money.',
+      },
+    },
     calendar_cards_search_totals: {
       title: 'Bill calendar, payment cards and more',
       calendar: {
@@ -628,6 +643,7 @@ const en = {
       open_tax_relief: 'Open Tax Relief',
       open_reimbursements: 'Open Reimbursements',
       open_accounts_tab: 'Open Accounts',
+      open_money: 'Open Money',
       open_friend_groups: 'Open friend groups',
       open_display_settings: 'Open Display',
       open_mcp: 'Set up MCP',

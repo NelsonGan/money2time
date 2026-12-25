@@ -424,6 +424,7 @@ export function SettingsStack({
               onOpenTaxRelief={() => requestOpenMoneyPage('taxRelief')}
               onOpenReimbursements={() => props.navigation.navigate('Reimbursements')}
               onOpenFriendGroups={onOpenFriendGroups}
+              onOpenMoneySettings={onOpenMoneySettings}
               onOpenDisplaySettings={() => props.navigation.navigate('DisplaySettings')}
               onOpenMcp={() => props.navigation.navigate('Mcp')}
               onOpenReceipts={() => props.navigation.navigate('Receipts')}

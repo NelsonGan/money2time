@@ -185,6 +185,21 @@ const ms = {
       'Kadar ini mungkin berbeza daripada kadar asal. Amaun dan mata wang asal akaun, transaksi dan bajet dikekalkan.',
   },
   news: {
+    money_in_one_tab: {
+      title: 'Satu tab untuk semua wang anda',
+      oneTab: {
+        title: 'Semua wang anda dalam satu tab',
+        body: 'Pelaburan, bil, matlamat, bajet, ansuran, pelepasan cukai dan item kini berada di sebelah akaun anda, di bahagian atas Akaun. Ketik ikon untuk bertukar.',
+      },
+      order: {
+        title: 'Susun ikut cara anda',
+        body: 'Di Tetapan > Wang, ketik anak panah di atas dan seret halaman kegemaran anda ke hadapan. Hidupkan "Kekal di halaman terakhir" untuk kembali ke tempat anda berhenti.',
+      },
+      bottomBar: {
+        title: 'Bar bawah anda mungkin berubah',
+        body: 'Matlamat, Berulang, Ansuran dan Pelepasan Cukai telah berpindah dari bar bawah ke Akaun. Jika ada antaranya di situ, bar anda kembali kepada lalai dan aplikasi dibuka di Kalendar. Untuk dibuka di halaman itu semula, letakkan Akaun paling depan di bar, dan halaman itu paling depan di Tetapan > Wang.',
+      },
+    },
     calendar_cards_search_totals: {
       title: 'Kalendar bil, kad bayaran dan banyak lagi',
       calendar: {
@@ -640,6 +655,7 @@ const ms = {
       open_tax_relief: 'Buka Pelepasan Cukai',
       open_reimbursements: 'Buka Bayaran balik',
       open_accounts_tab: 'Buka Akaun',
+      open_money: 'Buka Wang',
       open_friend_groups: 'Buka kumpulan rakan',
       open_display_settings: 'Buka Paparan',
       open_mcp: 'Sediakan MCP',

@@ -184,6 +184,21 @@ const ko = {
       '이 환율은 당시 환율과 다를 수 있습니다. 계좌, 거래 및 예산의 원래 금액과 통화는 유지됩니다.',
   },
   news: {
+    money_in_one_tab: {
+      title: '모든 돈 관리를 탭 하나에서',
+      oneTab: {
+        title: '모든 돈 관리를 탭 하나에',
+        body: '투자, 청구서, 목표, 예산, 할부, 세금 공제, 물건이 이제 계좌 상단에 계좌와 나란히 있어요. 아이콘을 탭해 전환하세요.',
+      },
+      order: {
+        title: '원하는 순서로 정리하기',
+        body: '설정 > 금융에서 위쪽 화살표를 탭하고 자주 쓰는 페이지를 맨 앞으로 끌어 놓으세요. "마지막 페이지 유지"를 켜면 마지막에 보던 곳으로 돌아가요.',
+      },
+      bottomBar: {
+        title: '하단 바가 달라졌을 수 있어요',
+        body: '목표, 반복, 할부, 세금 공제 페이지가 하단 바에서 계좌 탭으로 옮겨졌어요. 하단 바에 있었다면 바가 기본값으로 돌아가고 앱은 캘린더에서 열려요. 다시 그 페이지에서 열려면 바에서 계좌 탭을 맨 앞에 두고, 설정 > 금융에서 그 페이지를 맨 앞에 두세요.',
+      },
+    },
     calendar_cards_search_totals: {
       title: '청구 캘린더, 납부 카드 등',
       calendar: {
@@ -639,6 +654,7 @@ const ko = {
       open_tax_relief: '세금 공제 열기',
       open_reimbursements: '환급 열기',
       open_accounts_tab: '계좌 열기',
+      open_money: '금융 열기',
       open_friend_groups: '친구 그룹 열기',
       open_display_settings: '화면 설정 열기',
       open_mcp: 'MCP 설정',

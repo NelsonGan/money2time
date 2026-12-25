@@ -186,6 +186,21 @@ const tr = {
       'Bu kur önceki kurlardan farklı olabilir. Hesaplar, kayıtlar ve bütçeler ilk tutarlarını ve para birimlerini koruyacak.',
   },
   news: {
+    money_in_one_tab: {
+      title: 'Tüm paran için tek sekme',
+      oneTab: {
+        title: 'Tüm paran tek sekmede',
+        body: 'Yatırımlar, faturalar, hedefler, bütçeler, taksitler, vergi indirimi ve eşyalar artık Hesaplar sekmesinin üstünde, hesaplarının yanında. Geçmek için bir simgeye dokun.',
+      },
+      order: {
+        title: 'Kendi sırana koy',
+        body: 'Ayarlar > Para bölümünde üstteki oklara dokun ve en sevdiğin sayfayı en başa sürükle. Kaldığın yere dönmek için "Son sayfada kal" seçeneğini aç.',
+      },
+      bottomBar: {
+        title: 'Alt çubuğun değişmiş olabilir',
+        body: 'Hedefler, Tekrarlayan, Taksitler ve Vergi İndirimi alt çubuktan Hesaplar sekmesine taşındı. Bunlardan biri çubuğundaysa çubuk varsayılana döndü ve uygulama Takvim ile açılıyor. Yine o sayfayla açmak için çubukta Hesaplar sekmesini, Ayarlar > Para bölümünde de o sayfayı en başa koy.',
+      },
+    },
     calendar_cards_search_totals: {
       title: 'Fatura takvimi, ödeme kartları ve dahası',
       calendar: {
@@ -641,6 +656,7 @@ const tr = {
       open_tax_relief: 'Vergi İndirimi sayfasını aç',
       open_reimbursements: 'Geri ödemeler sayfasını aç',
       open_accounts_tab: 'Hesaplar sayfasını aç',
+      open_money: 'Para bölümünü aç',
       open_friend_groups: 'Arkadaş gruplarını aç',
       open_display_settings: "Görünüm'ü aç",
       open_mcp: 'MCP’yi kur',

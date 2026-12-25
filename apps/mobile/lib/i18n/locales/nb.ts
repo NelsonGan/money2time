@@ -186,6 +186,21 @@ const nb = {
       'Denne kursen kan avvike fra de opprinnelige kursene. Kontoer, poster og budsjetter beholder beløp og valuta.',
   },
   news: {
+    money_in_one_tab: {
+      title: 'Én fane for all økonomien din',
+      oneTab: {
+        title: 'All økonomien din i én fane',
+        body: 'Investeringer, regninger, mål, budsjetter, delbetalinger, skattefradrag og gjenstander ligger nå ved siden av kontoene dine, øverst i Kontoer. Trykk på et ikon for å bytte.',
+      },
+      order: {
+        title: 'Velg din egen rekkefølge',
+        body: 'Gå til Innstillinger > Penger, trykk på pilene øverst og dra favorittsiden din først. Slå på "Bli på siste side" for å komme tilbake dit du slapp.',
+      },
+      bottomBar: {
+        title: 'Bunnlinjen din kan være endret',
+        body: 'Mål, Faste, Delbetalinger og Skattefradrag er flyttet fra bunnlinjen til Kontoer. Hadde du en av dem der, er bunnlinjen tilbake til standard, og appen åpner på Kalender. Vil du åpne på den siden igjen, setter du Kontoer først i bunnlinjen og siden først i Innstillinger > Penger.',
+      },
+    },
     calendar_cards_search_totals: {
       title: 'Regningskalender, betalingskort og mer',
       calendar: {
@@ -641,6 +656,7 @@ const nb = {
       open_tax_relief: 'Åpne Skattefradrag',
       open_reimbursements: 'Åpne Refusjoner',
       open_accounts_tab: 'Åpne Kontoer',
+      open_money: 'Åpne Penger',
       open_friend_groups: 'Åpne vennegrupper',
       open_display_settings: 'Åpne Visning',
       open_mcp: 'Sett opp MCP',

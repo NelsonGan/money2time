@@ -186,6 +186,21 @@ const pt = {
       'Esta taxa pode ser diferente das taxas originais. Contas, transações e orçamentos manterão os valores e moedas originais.',
   },
   news: {
+    money_in_one_tab: {
+      title: 'Uma aba para todo o seu dinheiro',
+      oneTab: {
+        title: 'Todo o seu dinheiro em uma aba',
+        body: 'Investimentos, contas a pagar, metas, orçamentos, parcelamentos, deduções e itens agora ficam ao lado das suas contas, no topo de Contas. Toque em um ícone para trocar.',
+      },
+      order: {
+        title: 'Coloque na sua ordem',
+        body: 'Em Configurações > Dinheiro, toque nas setas no topo e arraste sua página favorita para o início. Ative "Ficar na última página" para voltar de onde parou.',
+      },
+      bottomBar: {
+        title: 'Sua barra inferior pode ter mudado',
+        body: 'Metas, Recorrentes, Parcelamentos e Deduções fiscais saíram da barra inferior e foram para Contas. Se você tinha uma delas ali, a barra voltou ao padrão e o app abre em Calendário. Para abrir de novo naquela página, coloque Contas em primeiro na barra e a página em primeiro em Configurações > Dinheiro.',
+      },
+    },
     calendar_cards_search_totals: {
       title: 'Calendário de contas, cartões e mais',
       calendar: {
@@ -641,6 +656,7 @@ const pt = {
       open_tax_relief: 'Abrir Deduções fiscais',
       open_reimbursements: 'Abrir Reembolsos',
       open_accounts_tab: 'Abrir Contas',
+      open_money: 'Abrir Dinheiro',
       open_friend_groups: 'Abrir grupos de amigos',
       open_display_settings: 'Abrir Exibição',
       open_mcp: 'Configurar MCP',

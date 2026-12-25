@@ -124,6 +124,7 @@ import { LoanInstalmentShowcase } from './LoanInstalmentShowcase';
 import { LoanInterestShowcase } from './LoanInterestShowcase';
 import { LocationTaggingShowcase } from './LocationTaggingShowcase';
 import { MascotsShowcase } from './MascotsShowcase';
+import { BarDefaultShowcase, MoneyOrderShowcase, MoneyTabShowcase } from './MoneyInOneTabShowcases';
 import { MonthCycleShowcase } from './MonthCycleShowcase';
 import { MultiCurrencyShowcase } from './MultiCurrencyShowcase';
 import { ReceiptSplitShowcase } from './ReceiptSplitShowcase';
@@ -205,6 +206,8 @@ export interface FeatureAnnouncementCtaHandlers {
   onOpenTaxRelief?: () => void;
   /** Open Settings > Reimbursements. */
   onOpenReimbursements?: () => void;
+  /** Open the Money settings, where the pages are put in order. */
+  onOpenMoneySettings?: () => void;
   /** Open Friend groups (from Balances). */
   onOpenFriendGroups?: () => void;
   /** Open Settings > Display, where Show time lives. */
@@ -294,6 +297,7 @@ export function FeatureAnnouncementModal({
   onOpenLocations,
   onOpenTaxRelief,
   onOpenReimbursements,
+  onOpenMoneySettings,
   onOpenFriendGroups,
   onOpenDisplaySettings,
   onOpenMcp,
@@ -387,6 +391,7 @@ export function FeatureAnnouncementModal({
     openTaxRelief: onOpenTaxRelief,
     openReimbursements: onOpenReimbursements,
     openAccountsTab: () => requestOpenMoneyPage('accounts'),
+    openMoneySettings: onOpenMoneySettings,
     openFriendGroups: onOpenFriendGroups,
     openDisplaySettings: onOpenDisplaySettings,
     // Its page only shows in a build with Cloud Sync (see the pages above).
@@ -574,6 +579,12 @@ export function FeatureAnnouncementModal({
                   <SettingsSearchShowcase width={Math.round(showcaseWidth * 0.92)} />
                 ) : page.visual === 'displayCurrency' ? (
                   <DisplayCurrencyShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'moneyTab' ? (
+                  <MoneyTabShowcase width={Math.round(showcaseWidth * 0.96)} />
+                ) : page.visual === 'moneyOrder' ? (
+                  <MoneyOrderShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'barDefault' ? (
+                  <BarDefaultShowcase width={Math.round(showcaseWidth * 0.92)} />
                 ) : page.visual === 'investments' ? (
                   <InvestmentsShowcase width={Math.round(showcaseWidth * 0.92)} />
                 ) : page.visual === 'transactionTags' ? (

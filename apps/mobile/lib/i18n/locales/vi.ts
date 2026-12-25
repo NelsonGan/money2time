@@ -185,6 +185,21 @@ const vi = {
       'Tỷ giá này có thể khác với tỷ giá ban đầu. Tài khoản, giao dịch và ngân sách giữ nguyên số tiền và loại tiền.',
   },
   news: {
+    money_in_one_tab: {
+      title: 'Một thẻ cho mọi khoản tiền',
+      oneTab: {
+        title: 'Mọi khoản tiền trong một thẻ',
+        body: 'Đầu tư, hóa đơn, mục tiêu, ngân sách, trả góp, giảm trừ thuế và vật dụng giờ nằm cạnh các tài khoản của bạn, ở đầu Tài khoản. Chạm một biểu tượng để chuyển.',
+      },
+      order: {
+        title: 'Sắp xếp theo ý bạn',
+        body: 'Trong Cài đặt > Tài chính, chạm mũi tên ở trên cùng rồi kéo trang bạn thích lên đầu. Bật "Giữ trang gần nhất" để quay lại nơi bạn đã dừng.',
+      },
+      bottomBar: {
+        title: 'Thanh dưới cùng của bạn có thể đã đổi',
+        body: 'Mục tiêu, Định kỳ, Trả góp và Giảm trừ thuế đã chuyển từ thanh dưới cùng vào Tài khoản. Nếu bạn từng đặt một trang ở đó, thanh đã trở về mặc định và ứng dụng mở ở Lịch. Để lại mở ở trang đó, hãy đặt Tài khoản đầu tiên trên thanh, và trang đó đầu tiên trong Cài đặt > Tài chính.',
+      },
+    },
     calendar_cards_search_totals: {
       title: 'Lịch hóa đơn, thẻ trả góp và hơn thế',
       calendar: {
@@ -640,6 +655,7 @@ const vi = {
       open_tax_relief: 'Mở Giảm trừ thuế',
       open_reimbursements: 'Mở Hoàn tiền',
       open_accounts_tab: 'Mở Tài khoản',
+      open_money: 'Mở Tài chính',
       open_friend_groups: 'Mở nhóm bạn bè',
       open_display_settings: 'Mở Hiển thị',
       open_mcp: 'Thiết lập MCP',

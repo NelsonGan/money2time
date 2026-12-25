@@ -158,6 +158,21 @@ const zhHant = {
     },
   },
   news: {
+    money_in_one_tab: {
+      title: '一個分頁管理所有資金',
+      oneTab: {
+        title: '所有資金都在一個分頁',
+        body: '投資、帳單、目標、預算、分期付款、稅務減免和物品，現在都和你的帳戶並排在「帳戶」頂部。點選圖示即可切換。',
+      },
+      order: {
+        title: '依你的習慣排序',
+        body: '在「設定」>「資金」點選上方的箭頭，把常用頁面拖到最前面。開啟「停留在上次的頁面」，就能回到上次離開的地方。',
+      },
+      bottomBar: {
+        title: '你的底部列可能有變',
+        body: '「目標」、「定期」、「分期付款」和「稅務減免」已從底部列移到「帳戶」。如果你曾把其中一個放在底部列，它已恢復為預設，App 會從「日曆」開啟。想再從那個頁面開啟，請在底部列把「帳戶」放在第一個，並在「設定」>「資金」把該頁面放在第一個。',
+      },
+    },
     calendar_cards_search_totals: {
       title: '帳單日曆、繳款卡等新功能',
       calendar: {
@@ -613,6 +628,7 @@ const zhHant = {
       open_tax_relief: '開啟稅務減免',
       open_reimbursements: '開啟報銷',
       open_accounts_tab: '開啟帳戶',
+      open_money: '開啟資金',
       open_friend_groups: '開啟好友群組',
       open_display_settings: '開啟顯示設定',
       open_mcp: '設定 MCP',
