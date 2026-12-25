@@ -4,10 +4,11 @@ name: CI / CD
 # filters limit store builds, OTA updates, bundle checks and PR checks to
 # relevant changes.
 #
-# `checks`, `lint` and `bundle` run side by side on their own runners. `checks`
-# installs everything (.github/actions/node-deps), because the fingerprint
-# hashes the native libraries; the other two restore node_modules without them
-# (.github/actions/js-deps). `test` is the one check that says all three passed.
+# `checks`, `tests`, `lint` and `bundle` run side by side on their own runners.
+# `checks` installs everything (.github/actions/node-deps), because the
+# fingerprint hashes the native libraries; the others restore node_modules
+# without them (.github/actions/js-deps). `test` is the one check that says all
+# of them passed.
 #
 # Releases (README: OTA updates). RiceCal's CI / CD works the same way.
 #
@@ -86,7 +87,7 @@ jobs:
   #   app     — anything that can reach the mobile binary (gates the
   #             OTA update and the store builds)
   #   checks  — every push to main, and PRs touching anything the app's `pnpm run check` / `pnpm test` can see (the
-  #             `checks` and `lint` jobs), i.e. everything outside apps/web/
+  #             `checks`, `tests` and `lint` jobs), i.e. everything outside apps/web/
   #             and apps/app-studio/. prettier only sees apps/mobile, the
   #             root docs and .github/, but jest, the typecheck and eslint's
   #             import rules also read the Workers: __tests__/cloudflare/ and
@@ -168,7 +169,7 @@ jobs:
 
           app=false
           checks=false
-          # Every main build waits for Checks and Lint before uploading.
+          # Every main build waits for Checks, Tests and Lint before uploading.
           [ "$EVENT" = push ] && checks=true
           bundle=false
           # These classifications write each grep's matches to a file and test
@@ -191,13 +192,14 @@ jobs:
           echo "app=$app | checks=$checks | bundle=$bundle"
           printf 'app=%s\nchecks=%s\nbundle=%s\n' "$app" "$checks" "$bundle" >> "$GITHUB_OUTPUT"
 
-  # `pnpm run check` (typecheck, lint, format) and `pnpm test`, split over two
-  # runners because lint takes almost as long as the other three together.
-  # Running the three checks side by side on one runner was tried first and
-  # saved almost nothing: they compete for the same cores, and finished in
-  # 102 seconds where one after another they take about 115.
+  # `pnpm run check` (typecheck, lint, format) and `pnpm test`, split over
+  # runners so the slowest one, not their sum, is what a pull request waits
+  # for. The typecheck and the format check use one core each, so they share
+  # `checks`; jest and ESLint use every core they get, so each has its own.
+  # A release waits for all of them by name (wait-for-jobs.sh): a job added
+  # here has to be added there and to `test`.
   #
-  # Both jobs run inside apps/mobile. They also read the Workers (jest, the
+  # They all run inside apps/mobile. They also read the Workers (jest, the
   # typecheck and ESLint's import rules follow the tests' imports into
   # apps/cloudflare/workers/*/src). Of apps/web/ jest reads a few files it checks
   # the app against, and of apps/app-studio/ nothing, so a PR confined to those
@@ -206,6 +208,66 @@ jobs:
     name: Checks
     needs: changes
     if: needs.changes.outputs.checks == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      # The typecheck follows the tests' imports into the Workers and the
+      # website; the format check reads .github/ and the root docs.
+      - name: Check out repository
+        uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            .agents
+            .claude
+            .github
+            apps/cloudflare
+            apps/mobile
+            apps/web/src/lib
+            patches
+
+      - name: Set up dependencies
+        uses: ./.github/actions/node-deps
+        with:
+          directory: apps/mobile
+          node-version: 24
+
+      # Side by side: neither writes a file the other reads. The format check's
+      # output is printed once both have finished, so they never interleave.
+      - name: Typecheck and check formatting
+        run: |
+          pnpm run --silent format:check > "$RUNNER_TEMP/format.log" 2>&1 &
+          format=$!
+          typecheck=0
+          pnpm run typecheck || typecheck=$?
+          [ "$typecheck" -eq 0 ] || echo "::error::The typecheck failed. Run \`pnpm run typecheck\` in apps/mobile to reproduce."
+          if ! wait "$format"; then
+            cat "$RUNNER_TEMP/format.log"
+            echo "::error::Files are not formatted. Run \`pnpm run format\` in apps/mobile."
+            exit 1
+          fi
+          exit "$typecheck"
+
+      # fingerprint.json is the fingerprint every store build embeds and that
+      # an update checks against the recorded store builds (`plan`). A
+      # native change that does not update it could go out as an update to
+      # binaries without that native code, so a stale file fails here.
+      - name: Check that fingerprint.json is current
+        run: ../../.github/scripts/check-fingerprint.sh
+
+  tests:
+    name: Tests (${{ matrix.shard }}/2)
+    needs: changes
+    if: needs.changes.outputs.checks == 'true'
+    strategy:
+      # Both halves report, so one run shows every failing test.
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -236,26 +298,19 @@ jobs:
             patches
 
       - name: Set up dependencies
-        uses: ./.github/actions/node-deps
+        uses: ./.github/actions/js-deps
+
+      # Jest's compiled copy of each file, named after the file's contents and
+      # the Jest config, so a restored copy only skips files that did not
+      # change. Saved once per set of dependencies, like the Metro cache below.
+      - name: Restore Jest's cache
+        uses: actions/cache@v5
         with:
-          directory: apps/mobile
-          node-version: 24
-
-      - name: Typecheck
-        run: pnpm run typecheck
-
-      - name: Check formatting
-        run: pnpm run format:check
+          path: ${{ runner.temp }}/jest-cache
+          key: jest-${{ runner.os }}-${{ matrix.shard }}-${{ hashFiles('pnpm-lock.yaml', 'patches/**', 'apps/mobile/jest.config.js') }}
 
       - name: Run tests
-        run: pnpm test
-
-      # fingerprint.json is the fingerprint every store build embeds and that
-      # an update checks against the recorded store builds (`plan`). A
-      # native change that does not update it could go out as an update to
-      # binaries without that native code, so a stale file fails here.
-      - name: Check that fingerprint.json is current
-        run: ../../.github/scripts/check-fingerprint.sh
+        run: pnpm test --shard=${{ matrix.shard }}/2 --cacheDirectory="$RUNNER_TEMP/jest-cache"
 
   lint:
     name: Lint
@@ -269,7 +324,7 @@ jobs:
       run:
         working-directory: apps/mobile
     steps:
-      # The same files as `checks`: ESLint lints only the app, but its
+      # The app and the Workers: ESLint lints only the app, but its
       # import/no-unresolved rule follows the tests' imports into the Workers
       # and reports each one it cannot find.
       - name: Check out repository
@@ -297,13 +352,13 @@ jobs:
             exit 1
           fi
 
-      # Two threads, because this job has the runner to itself.
+      # One thread per core, because this job has the runner to itself.
       - name: Lint
-        run: pnpm run lint --concurrency 2
+        run: pnpm run lint --concurrency 4
 
   # Typecheck and jest never run Metro, so without this a PR that breaks the
   # bundle (an import or asset only Metro resolves) would first fail in the
-  # store build after merge. It runs beside `checks` and `lint`, one runner
+  # store build after merge. It runs beside the checks, one runner
   # per platform: bundling both on one runner took about twice as long.
   #
   # On a push to main it only keeps the Metro cache warm for the pull requests
@@ -383,15 +438,15 @@ jobs:
           "$hermes/hermesc/linux64-bin/hermesc" -emit-binary -O0 -w -out "$RUNNER_TEMP/check.hbc" "$bundle"
           ls -l "$RUNNER_TEMP/check.hbc"
 
-  # The one check to read on a pull request: green means `checks`, `lint` and
+  # The one check to read on a pull request: green means `checks`, `tests`, `lint` and
   # both `bundle` jobs passed (or `bundle` had nothing to do). They are separate jobs
   # so they can run at the same time, and without this a pull request with one
   # of them red would look green on the others. Nothing waits for this job: the
-  # store build checks `checks` and `lint` before it submits, as it did when
+  # store build checks `checks`, `tests` and `lint` before it submits, as it did when
   # the bundle was a pull-request-only step.
   test:
     name: Test
-    needs: [changes, checks, lint, bundle]
+    needs: [changes, checks, tests, lint, bundle]
     # Runs when the jobs it reports on failed, too; that is its purpose. That
     # includes `changes`: if it fails, every job after it is skipped, and a
     # skipped check looks like a passed one.
@@ -400,15 +455,17 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
-      - name: Check that the checks, lint and the bundle passed
+      - name: Check that the checks, tests, lint and the bundle passed
         env:
           CHANGES: ${{ needs.changes.result }}
           CHECKS: ${{ needs.checks.result }}
+          TESTS: ${{ needs.tests.result }}
           LINT: ${{ needs.lint.result }}
           BUNDLE: ${{ needs.bundle.result }}
         run: |
           echo "changes: $CHANGES"
           echo "checks: $CHECKS"
+          echo "tests: $TESTS"
           echo "lint: $LINT"
           echo "bundle: $BUNDLE"
           if [ "$CHANGES" != success ]; then
@@ -417,6 +474,10 @@ jobs:
           fi
           if [ "$CHECKS" != success ]; then
             echo "::error::The Checks job did not pass ($CHECKS)."
+            exit 1
+          fi
+          if [ "$TESTS" != success ]; then
+            echo "::error::The Tests jobs did not pass ($TESTS)."
             exit 1
           fi
           if [ "$LINT" != success ]; then
@@ -893,7 +954,7 @@ jobs:
           command -v ccache > /dev/null || exit 0
           ccache --show-stats || true
 
-      # `checks` and `lint` are what stand between a commit and both stores,
+      # `checks`, `tests` and `lint` are what stand between a commit and both stores,
       # and this job no longer waits for them to start (see `plan`), so it
       # waits here instead. They take about two minutes and the build about
       # twenty, so this normally finds them finished. It runs on a build-only
@@ -902,7 +963,7 @@ jobs:
       - name: Wait for the checks
         env:
           GH_TOKEN: ${{ github.token }}
-        run: .github/scripts/wait-for-jobs.sh Checks Lint
+        run: .github/scripts/wait-for-jobs.sh Checks 'Tests (1/2)' 'Tests (2/2)' Lint
 
       # The backend this commit calls must be live before the app that calls
       # it reaches a store: a successful `cloudflare.yml` run that includes the newest Worker change (.github/scripts/wait-for-backend.sh). A build usually takes long enough
@@ -1191,7 +1252,7 @@ jobs:
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
-        run: .github/scripts/wait-for-jobs.sh Checks Lint
+        run: .github/scripts/wait-for-jobs.sh Checks 'Tests (1/2)' 'Tests (2/2)' Lint
 
       # An update is out in minutes, so it must not reach a phone before the
       # Workers its JavaScript calls. Beta phones use the production backend.
@@ -1373,7 +1434,7 @@ jobs:
 
   dev-build:
     name: Dev · Build (${{ github.event.inputs.platform }})
-    needs: [checks, lint]
+    needs: [checks, tests, lint]
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.profile == 'development'
     runs-on: ubuntu-latest
     timeout-minutes: 30
