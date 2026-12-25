@@ -1,14 +1,18 @@
 import { openDatabaseAsync } from 'expo-sqlite';
 
 import { captureTriggersSql } from '~/features/cloudSync/lib/capture';
+import { sharedLedgerFor } from '~/features/cloudSync/services/sharedLedgerStore';
 import { getDb, getSQLite } from '~/lib/db/client';
 import { setActiveLedgerId } from '~/lib/db/ledgerScope';
 import { transactionsRepository } from '~/lib/repositories/transactionsRepository';
+import { reportError } from '~/services/errorReporting';
 import type { MMBackupData, MMTxRow } from '~/services/mmbakImport/types';
 import {
   importMoneyManagerBackupFromUri,
   replaceLedgerWithBackup,
 } from '~/services/mmbakImportService';
+import { resetAutomationCaptureData } from '~/services/resetAutomationCaptureData';
+import { suggestCategoryIcon } from '~/utils/categoryIconMatcher';
 
 import { openAppDatabase } from '../helpers/appDatabase';
 
@@ -17,6 +21,14 @@ jest.mock('expo-sqlite', () => ({
   addDatabaseChangeListener: jest.fn(),
   openDatabaseAsync: jest.fn(),
 }));
+jest.mock('~/services/errorReporting', () => ({ reportError: jest.fn() }));
+jest.mock('~/services/resetAutomationCaptureData', () => ({
+  resetAutomationCaptureData: jest.fn(),
+}));
+jest.mock('~/features/cloudSync/services/sharedLedgerStore', () => ({
+  sharedLedgerFor: jest.fn(),
+}));
+jest.mock('~/utils/categoryIconMatcher', () => ({ suggestCategoryIcon: jest.fn(() => 'meal') }));
 jest.mock('drizzle-orm', () => ({
   ...jest.requireActual('../../node_modules/drizzle-orm/index.cjs'),
   ...jest.requireActual('../../node_modules/drizzle-orm/sqlite-core/index.cjs'),
@@ -44,6 +56,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   jest.restoreAllMocks();
+  jest.clearAllMocks();
   setActiveLedgerId('default');
   app.close();
 });
@@ -228,13 +241,29 @@ it('replaces the open ledger only', () => {
   expect(app.all('SELECT id FROM budget_templates')).toEqual([]);
 });
 
+it('stamps the entries of a member of a shared ledger with their account', () => {
+  jest.mocked(sharedLedgerFor).mockReturnValue({ role: 'member', userId: 'user-ana' } as never);
+  replaceLedgerWithBackup(backup([{ content: 'New' }]), 'RM');
+  jest.mocked(sharedLedgerFor).mockReset();
+  expect(
+    app.all("SELECT created_by, member_id FROM transactions WHERE ledger_id = 'default'"),
+  ).toEqual([{ created_by: 'user-ana', member_id: 'user-ana' }]);
+});
+
+it('stores icons the way the app reads them', () => {
+  jest.mocked(suggestCategoryIcon).mockReturnValueOnce('🍕');
+  replaceLedgerWithBackup(backup([]), 'RM');
+  expect(app.all("SELECT icon FROM categories WHERE name = 'Salary'")).toEqual([{ icon: 'meal' }]);
+});
+
 it('leaves the whole database as it was when the import fails halfway', () => {
   captureChanges();
   app.db.execSync(`CREATE TRIGGER fail_import BEFORE INSERT ON transactions
     WHEN NEW.note = 'n800' BEGIN SELECT RAISE(ABORT, 'disk full'); END`);
   const before = wholeDatabase();
   const rows = Array.from({ length: 1200 }, (_, i) => ({ content: `n${i}` }));
-  expect(() => replaceLedgerWithBackup(backup(rows), 'RM')).toThrow();
+  // The screen shows this message, so it is SQLite's own, without the SQL.
+  expect(() => replaceLedgerWithBackup(backup(rows), 'RM')).toThrow(/^disk full$/);
   expect(wholeDatabase()).toEqual(before);
   // The connection is usable again: no transaction was left open.
   app.db.execSync('DROP TRIGGER fail_import');
@@ -257,6 +286,7 @@ describe('reading the file', () => {
     const before = wholeDatabase();
     await expect(importMoneyManagerBackupFromUri('file:///tmp/a.mmbak', 'RM')).rejects.toThrow();
     expect(wholeDatabase()).toEqual(before);
+    expect(resetAutomationCaptureData).not.toHaveBeenCalled();
   });
 
   it('never replaces a ledger that opened while the file was read', async () => {
@@ -267,5 +297,19 @@ describe('reading the file', () => {
     const before = wholeDatabase();
     await expect(importMoneyManagerBackupFromUri('file:///tmp/a.mmbak', 'RM')).rejects.toThrow();
     expect(wholeDatabase()).toEqual(before);
+    expect(resetAutomationCaptureData).not.toHaveBeenCalled();
+  });
+
+  it('succeeds when the file was read but will not close', async () => {
+    jest.mocked(openDatabaseAsync).mockResolvedValue({
+      ...file(['ZINOUTCOME', 'ZASSET', 'ZCATEGORY']),
+      closeAsync: () => Promise.reject(new Error('busy')),
+    } as never);
+    await expect(
+      importMoneyManagerBackupFromUri('file:///tmp/a.mmbak', 'RM', 'user-1'),
+    ).resolves.toMatchObject({ transactions: 0 });
+    expect(app.all('SELECT id FROM transactions')).toEqual([{ id: 'other' }]);
+    expect(reportError).toHaveBeenCalledTimes(1);
+    expect(resetAutomationCaptureData).toHaveBeenCalledWith('user-1');
   });
 });

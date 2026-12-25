@@ -9433,8 +9433,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       try {
         const symbol = settings?.currencySymbol ?? '$';
-        const summary = await importMoneyManagerBackupFromUri(uri, symbol);
-        resetAutomationCaptureData(settings?.appUserId);
+        const summary = await importMoneyManagerBackupFromUri(uri, symbol, settings?.appUserId);
         refreshAll();
         // The import's purge orphaned any prior receipt/cover files; reclaim them.
         runDeferredWrite(() => {

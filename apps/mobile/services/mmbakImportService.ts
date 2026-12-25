@@ -18,6 +18,7 @@ import { I18n } from '~/lib/i18n';
 import { investmentsRepository } from '~/lib/repositories/investmentsRepository';
 import { ledgersRepository } from '~/lib/repositories/ledgersRepository';
 
+import { reportError } from './errorReporting';
 import { androidAdapter } from './mmbakImport/androidAdapter';
 import { iosAdapter } from './mmbakImport/iosAdapter';
 import type {
@@ -27,6 +28,7 @@ import type {
   MMSourceDatabase,
 } from './mmbakImport/types';
 import { writeImportedData } from './mmbakImport/writer';
+import { resetAutomationCaptureData } from './resetAutomationCaptureData';
 
 export type { MMImportSummary } from './mmbakImport/types';
 
@@ -97,19 +99,25 @@ export function replaceLedgerWithBackup(
 ): MMImportSummary {
   const sqlite = getSQLite();
   let summary: MMImportSummary | null = null;
-  sqlite.withTransactionSync(() => {
-    purgeDataForImport();
-    summary = writeImportedData(data, currencySymbol);
-    // Money Manager rows are written with the currency symbol — normalize to
-    // ISO codes so multi-currency treats them correctly, in the currency of
-    // the ledger they were imported into.
-    normalizeCurrencyColumns(sqlite, {
-      mainCode: ledgersRepository.activeReportingCurrency().code,
+  try {
+    sqlite.withTransactionSync(() => {
+      purgeDataForImport();
+      summary = writeImportedData(data, currencySymbol);
+      // Money Manager rows are written with the currency symbol — normalize to
+      // ISO codes so multi-currency treats them correctly, in the currency of
+      // the ledger they were imported into.
+      normalizeCurrencyColumns(sqlite, {
+        mainCode: ledgersRepository.activeReportingCurrency().code,
+      });
+      // The importer writes icons via suggestCategoryIcon, but a re-import of
+      // an older export can still carry bare glyphs; fold them in too.
+      normalizeIconColumns(sqlite);
     });
-    // The importer writes icons via suggestCategoryIcon, but a re-import of
-    // an older export can still carry bare glyphs; fold them in too.
-    normalizeIconColumns(sqlite);
-  });
+  } catch (error) {
+    // Drizzle wraps a failed query in an error whose message is the whole SQL,
+    // and the screen shows the message: pass on what SQLite said.
+    throw (error instanceof Error && error.cause) || error;
+  }
   if (!summary) throw new Error(I18n.t('errors.import_failed_generic'));
   return summary;
 }
@@ -117,11 +125,13 @@ export function replaceLedgerWithBackup(
 export async function importMoneyManagerBackupFromUri(
   uri: string,
   currencySymbol: string,
+  appUserId?: string,
 ): Promise<MMImportSummary> {
   const ledgerId = getActiveLedgerId();
   const { fileName, directory } = parseFileUri(uri);
   const sourceDb = await openDatabaseAsync(fileName, undefined, directory);
 
+  let data: MMBackupData;
   try {
     const tableNames = await listTableNames(sourceDb);
     const adapter = pickAdapter(tableNames);
@@ -133,14 +143,22 @@ export async function importMoneyManagerBackupFromUri(
       throw new Error(I18n.t('errors.mm_unsupported_backup_schema'));
     }
 
-    const data = await adapter.extract(sourceDb);
-    // Sync can close the open ledger while the file is read (deleted on another
-    // phone): never replace a ledger the user did not pick.
-    if (getActiveLedgerId() !== ledgerId) {
-      throw new Error(I18n.t('errors.import_failed_generic'));
-    }
-    return replaceLedgerWithBackup(data, currencySymbol);
+    data = await adapter.extract(sourceDb);
   } finally {
-    await sourceDb.closeAsync();
+    // Closed before the write, so nothing is left to wait for or fail once the
+    // ledger is replaced. A file that will not close was still read in full.
+    await sourceDb
+      .closeAsync()
+      .catch((error: unknown) => reportError(error, { scope: 'mmbak_close' }));
   }
+
+  // Sync can close the open ledger while the file is read (deleted on another
+  // phone): never replace a ledger the user did not pick.
+  if (getActiveLedgerId() !== ledgerId) {
+    throw new Error(I18n.t('errors.import_failed_generic'));
+  }
+  const summary = replaceLedgerWithBackup(data, currencySymbol);
+  // The queued payment alerts belong to the data just replaced.
+  resetAutomationCaptureData(appUserId);
+  return summary;
 }
