@@ -748,7 +748,7 @@ The app's JavaScript updates over the air through [HotUpdater](https://hot-updat
 
 ### How a release ships
 
-Every push to `main` that changes the app builds both platforms and follows the independent update process below. A push that only touches the website, the Workers, App Studio, `.github/` or docs (`NON_APP_PATHS` in `deploy.yml`) does neither: its store build would be the same app under a new build number.
+Every push to `main` that changes the app builds both platforms and follows the independent update process below. A push that only touches the website, the Workers, App Studio, the app's tests, `.github/` or docs (`NON_APP_PATHS` in `deploy.yml`) does neither: its store build would be the same app under a new build number.
 
 | When                                    | What ships                                                                 | Who it reaches                        |
 | --------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------- |
