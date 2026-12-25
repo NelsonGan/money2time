@@ -857,6 +857,8 @@ class TransactionsRepository {
   updateMany(
     updates: { id: string; input: Partial<CreateTransactionInput> }[],
     now: string = nowIso(),
+    /** Runs the write with whatever has to be saved with it, or not at all. */
+    around: (write: () => void) => void = (write) => write(),
   ) {
     if (updates.length === 0) return;
     const sqlite = getSQLite();
@@ -864,20 +866,22 @@ class TransactionsRepository {
 
     sqlite.execSync('BEGIN');
     try {
-      for (let index = 0; index < updates.length; index += 1) {
-        const update = updates[index];
-        if (!update) continue;
-        const { id } = update;
-        const input = normalizeTransactionInput(withoutCreator(update.input));
-        db.update(transactionsTable)
-          .set({
-            ...input,
-            updatedAt: now,
-          })
-          .where(and(eq(transactionsTable.id, id), isNull(transactionsTable.deletedAt)))
-          .run();
-      }
-      if (updates.some(({ input }) => movesOtherAccounts(input))) letGoOfTrades(now);
+      around(() => {
+        for (let index = 0; index < updates.length; index += 1) {
+          const update = updates[index];
+          if (!update) continue;
+          const { id } = update;
+          const input = normalizeTransactionInput(withoutCreator(update.input));
+          db.update(transactionsTable)
+            .set({
+              ...input,
+              updatedAt: now,
+            })
+            .where(and(eq(transactionsTable.id, id), isNull(transactionsTable.deletedAt)))
+            .run();
+        }
+        if (updates.some(({ input }) => movesOtherAccounts(input))) letGoOfTrades(now);
+      });
       sqlite.execSync('COMMIT');
     } catch (error) {
       sqlite.execSync('ROLLBACK');

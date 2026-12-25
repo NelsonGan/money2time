@@ -25,7 +25,9 @@ import { normalizeMoneyAmount } from '~/utils/formatters';
 import { evaluateExpression, sanitizeInitialAmount } from './calculatorEngine';
 import { MiniNumpad } from './MiniNumpad';
 
-type SheetAccount = Pick<Account, 'id' | 'name' | 'currency' | 'logoId' | 'type' | 'goalEmoji'>;
+type SheetAccount = Pick<Account, 'id' | 'name' | 'currency' | 'logoId' | 'type' | 'goalEmoji'> & {
+  solo?: boolean;
+};
 
 interface TransferFeeSheetProps {
   visible: boolean;

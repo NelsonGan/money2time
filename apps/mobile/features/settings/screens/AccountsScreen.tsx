@@ -2751,6 +2751,7 @@ function accountTypeLabel(type: AccountType): string {
   if (type === 'loan') return String(I18n.t('accounts.type_loan'));
   if (type === 'debit') return String(I18n.t('accounts.type_debit'));
   if (type === 'investment') return String(I18n.t('accounts.type_investment'));
+  if (type === 'goal') return String(I18n.t('goals.picker_group'));
   return ACCOUNT_TYPE_OPTIONS.find((option) => option.value === type)?.label ?? type;
 }
 
@@ -4068,6 +4069,7 @@ export function AccountsScreen({
   );
 
   const investmentByAccountId = useInvestmentAccounts();
+  const { money } = useInvestmentMoney();
   // As Net Assets does: every account that counts, archived ones too.
   const investmentsOverview = useMemo(() => {
     const views = investmentsOnly ? [...investmentByAccountId.values()] : [];
@@ -4515,7 +4517,12 @@ export function AccountsScreen({
     const account = selectedAccount;
 
     const isCredit = account.type === 'credit';
-    const accountBalance = pageBalanceMap.get(account.id) ?? account.startingBalance;
+    // An investment's page here is its cash: what it holds has a page of its own.
+    const isInvestmentCash = account.type === 'investment';
+    const accountBalance =
+      (isInvestmentCash
+        ? accountBalances.find(({ accountId: id }) => id === account.id)?.cash
+        : pageBalanceMap.get(account.id)) ?? account.startingBalance;
     const loanSummaryNode = selectedLoanSummary ? (
       <>
         <View className="flex-1 rounded-[18px] border border-border/40 bg-secondary/25 px-3 py-2.5">
@@ -4688,7 +4695,7 @@ export function AccountsScreen({
                       size={ACCOUNT_HERO_LOGO_SIZE}
                     />
                   }
-                  amount={formatVisibleBalance(accountBalance, account.currency)}
+                  amount={money(accountBalance, account.currency)}
                   amountClassName={
                     getNetAssetContribution(account.type, accountBalance) < 0
                       ? 'text-destructive'
@@ -4703,7 +4710,9 @@ export function AccountsScreen({
                       className="text-[14px]"
                       numberOfLines={1}
                     >
-                      {account.accountGroup?.trim() || accountTypeLabel(account.type)}
+                      {isInvestmentCash
+                        ? I18n.t('investments.cash')
+                        : account.accountGroup?.trim() || accountTypeLabel(account.type)}
                     </Text>
                   </View>
                 </AccountHero>

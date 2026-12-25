@@ -1049,7 +1049,7 @@ class RecurringRulesRepository {
               getSQLite().withTransactionSync(() => {
                 if (!createRun(input, fee ? now : undefined)) return;
                 if (fee) writeRunFee(transferId, fee, now);
-                settleInvestmentTransfer(transferId, true);
+                settleInvestmentTransfer(transferId, true, true);
               });
             }
           } else if (rule.accountId && rule.categoryId) {

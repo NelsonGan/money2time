@@ -49,7 +49,11 @@ export function dropTransferLines(now: string): void {
        JOIN investment_holdings AS holding ON holding.id = entry.holding_id
        JOIN transactions AS tx ON tx.id = entry.transaction_id
        WHERE entry.deleted_at IS NULL AND entry.source = '${TRANSFER_SOURCE}' AND (
-         tx.deleted_at IS NOT NULL OR tx.type <> 'transfer'
+         (tx.deleted_at IS NOT NULL AND NOT EXISTS (
+           SELECT 1 FROM accounts AS gone
+           WHERE gone.deleted_at IS NOT NULL AND gone.id IN (tx.from_account_id, tx.to_account_id)
+         ))
+         OR tx.type <> 'transfer'
          OR (entry.type = 'buy' AND tx.to_account_id IS NOT holding.account_id)
          OR (entry.type = 'sell' AND tx.from_account_id IS NOT holding.account_id)
        )

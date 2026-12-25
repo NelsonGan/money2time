@@ -284,10 +284,11 @@ import { runDueContributions } from '~/lib/repositories/investmentContributions'
 import {
   type InvestmentHoldingInput,
   type InvestmentPriceInput,
+  InvestmentRefusedError,
   investmentsRepository,
   type InvestmentTradeInput,
 } from '~/lib/repositories/investmentsRepository';
-import { settleInvestmentTransfer } from '~/lib/repositories/investmentTransfers';
+import { changeTransfers, settleInvestmentTransfer } from '~/lib/repositories/investmentTransfers';
 import { itemsRepository } from '~/lib/repositories/itemsRepository';
 import { type LedgerInput, ledgersRepository } from '~/lib/repositories/ledgersRepository';
 import { transactionLocationFields } from '~/lib/repositories/mappers';
@@ -1514,6 +1515,11 @@ function createPaybackTransferInDb(
     ...(input.createdBy !== undefined ? { createdBy: input.createdBy } : null),
     memberId: input.memberId,
   });
+}
+
+/** Says why an investment could not take a change that was undone; other errors are not for the user. */
+function explainRefusal(error: unknown): void {
+  if (error instanceof InvestmentRefusedError) Alert.alert(error.message);
 }
 
 /** An account's currency by id, read from the accounts already in memory. */
@@ -3433,19 +3439,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const hadTransfer = current?.transactionId != null;
       runMutation(
         () => {
-          investmentsRepository.saveTrade(holdingId, trade, entryId);
           // Money moved between two investments: the other one follows.
           const transferId = current?.transactionId;
-          if (
-            transferId &&
-            investmentEntries.some(
-              (entry) => entry.id !== entryId && entry.transactionId === transferId,
-            )
-          ) {
-            getSQLite().withTransactionSync(() => {
-              settleInvestmentTransfer(transferId, false);
-            });
-          }
+          investmentsRepository.saveTrade(holdingId, trade, entryId, () => {
+            if (transferId) settleInvestmentTransfer(transferId, false);
+          });
         },
         {
           refresh: () => {
@@ -4822,6 +4820,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             if (error instanceof EntryLedgerGoneError) {
               Alert.alert(I18n.t('ledgers.entry_ledger_gone'));
             }
+            explainRefusal(error);
           }
         }
         refreshAccountBalances();
@@ -5182,19 +5181,28 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         let reload = false;
         let stored = false;
         try {
-          transactionsRepository.updateMany(normalizedUpdates, nextUpdatedAt);
-          stored = true;
           // What a transfer put into an investment follows its new amount, day or accounts.
           let invested = false;
           const moved = normalizedUpdates.filter(
-            ({ input }) =>
-              movesOtherAccounts(input) ||
-              'amount' in input ||
-              'toAmount' in input ||
-              'date' in input,
+            ({ id, input }) =>
+              (input.type ?? transactionById.get(id)?.type) === 'transfer' &&
+              (movesOtherAccounts(input) ||
+                'amount' in input ||
+                'toAmount' in input ||
+                'date' in input),
           );
-          if (moved.length > 0) {
-            getSQLite().withTransactionSync(() => {
+          const unlinked = normalizedUpdates.filter(
+            ({ id, input }) =>
+              movesOtherAccounts(input) && transactionById.get(id)?.type === 'transfer',
+          );
+          const touched = [...new Set([...moved, ...unlinked].map(({ id }) => id))];
+          transactionsRepository.updateMany(normalizedUpdates, nextUpdatedAt, (write) => {
+            if (touched.length === 0) {
+              write();
+              return;
+            }
+            changeTransfers(touched, () => {
+              write();
               for (const { id, input } of moved) {
                 const before = transactionById.get(id);
                 const starts = (['type', 'fromAccountId', 'toAccountId'] as const).some(
@@ -5203,7 +5211,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                 if (settleInvestmentTransfer(id, starts)) invested = true;
               }
             });
-          }
+          });
+          stored = true;
           // A transfer that no longer pays for its trade: the trade let go of it.
           if (
             invested ||
@@ -5261,8 +5270,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             });
             writtenIds.push(refundId);
           });
-        } catch {
+        } catch (error) {
           // rollback on failure
+          explainRefusal(error);
           reload = true;
         }
         if (reload) scheduleRefreshTransactions();
@@ -6510,7 +6520,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       runDeferredWrite(() => {
         let reload = !removedRowsOnly;
         try {
-          transactionsRepository.softDeleteMany(uniqueIds);
+          getSQLite().withTransactionSync(() =>
+            changeTransfers(uniqueIds, () => transactionsRepository.softDeleteMany(uniqueIds)),
+          );
           // A trade it paid for is not paid for from anywhere any more.
           if (investmentEntriesRef.current.some((entry) => idSet.has(entry.transactionId ?? ''))) {
             refreshInvestments();
@@ -6586,8 +6598,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               { count: requestedDeleteCount },
             );
           }
-        } catch {
+        } catch (error) {
           // rollback on failure
+          explainRefusal(error);
           reload = true;
         }
         if (reload) scheduleRefreshTransactions();

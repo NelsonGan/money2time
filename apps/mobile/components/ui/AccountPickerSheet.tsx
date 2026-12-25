@@ -98,21 +98,21 @@ const styles = StyleSheet.create({
  * which only mounts while the sheet is open, so the many screens that keep a
  * picker mounted do not re-render on every transaction write.
  */
-function useAccountBalanceLabel(enabled: boolean) {
+function useAccountBalanceLabel(enabled: boolean, cashOnly: boolean) {
   const { settings, currentMonthWage, investmentHoldings } = useApp();
   const { accountBalances } = useTransactions();
   const trueHourlyRate = currentMonthWage?.trueHourlyRate ?? 0;
   const balanceById = useMemo(() => {
     // Money can only come out of a portfolio's cash, not its holdings. An
     // investment on its own is worth all of it.
-    const solo = soloAccountIds(investmentHoldings);
+    const solo = cashOnly ? new Set<string>() : soloAccountIds(investmentHoldings);
     return new Map(
       accountBalances.map(({ accountId, balance, cash }) => [
         accountId,
         { balance: solo.has(accountId) ? balance : (cash ?? balance), solo: solo.has(accountId) },
       ]),
     );
-  }, [accountBalances, investmentHoldings]);
+  }, [accountBalances, cashOnly, investmentHoldings]);
   return useCallback(
     (account: Account): { text: string; negative: boolean } | null => {
       if (!enabled) return null;
@@ -201,6 +201,8 @@ interface AccountPickerSectionsProps {
   choices?: AccountPickerChoice[];
   sections: { key: string; label: string; accounts: Account[] }[];
   showBalances: boolean;
+  /** Only an investment's cash can be picked, one on its own too. */
+  cashOnly: boolean;
   /** Space below the last row, so it can scroll clear of the home indicator. */
   bottomInset: number;
   disabledId?: string | null;
@@ -212,12 +214,13 @@ function AccountPickerSections({
   choices,
   sections,
   showBalances,
+  cashOnly,
   bottomInset,
   disabledId,
   isAccountSelected,
   onPressAccount,
 }: AccountPickerSectionsProps) {
-  const balanceLabel = useAccountBalanceLabel(showBalances);
+  const balanceLabel = useAccountBalanceLabel(showBalances, cashOnly);
 
   return (
     <ScrollView
@@ -333,7 +336,7 @@ export function AccountPickerSheet(props: AccountPickerSheetProps) {
 
   const hasChoices = !!choices?.length;
   const sectionsBySide = useMemo(() => {
-    const sectionsOf = (listed: Account[]) => {
+    const sectionsOf = (listed: Account[], label: string) => {
       type Section = { key: string; label: string; accounts: Account[] };
       const groupNames = new Set(accountGroups.map((g) => g.name));
       const buckets = new Map<string, Account[]>();
@@ -401,7 +404,7 @@ export function AccountPickerSheet(props: AccountPickerSheetProps) {
               ? String(I18n.t('common.ungrouped'))
               : // Tells them apart from the choices above.
                 hasChoices
-                ? String(I18n.t('accounts.title'))
+                ? label
                 : '',
           accounts: ungrouped,
         });
@@ -424,8 +427,14 @@ export function AccountPickerSheet(props: AccountPickerSheetProps) {
     };
     const isInvestment = ({ type }: Account) => type === 'investment';
     return {
-      accounts: sectionsOf(accounts.filter((account) => !isInvestment(account))),
-      investments: sectionsOf(accounts.filter(isInvestment)),
+      accounts: sectionsOf(
+        accounts.filter((account) => !isInvestment(account)),
+        String(I18n.t('accounts.title')),
+      ),
+      investments: sectionsOf(
+        accounts.filter(isInvestment),
+        String(I18n.t('assets.tab_investments')),
+      ),
     };
   }, [
     accounts,
@@ -440,9 +449,9 @@ export function AccountPickerSheet(props: AccountPickerSheetProps) {
   ]);
 
   // Opens on the side of what is picked, and on Accounts otherwise.
-  const selectedIsInvestment = accounts.some(
-    ({ id, type }) => id === singleSelectedId && type === 'investment',
-  );
+  const picked = accounts.filter(({ id }) => id === singleSelectedId || selectedIdSet.has(id));
+  const selectedIsInvestment =
+    picked.length > 0 && picked.every(({ type }) => type === 'investment');
   const [pickedSide, setPickedSide] = useState<PickerSide | null>(null);
   const [wasVisible, setWasVisible] = useState(visible);
   if (wasVisible !== visible) {
@@ -538,6 +547,7 @@ export function AccountPickerSheet(props: AccountPickerSheetProps) {
             choices={choices}
             sections={sectionsBySide[side]}
             showBalances={showBalances}
+            cashOnly={includeSolo}
             bottomInset={Math.max(insets.bottom, 16) + 8}
             disabledId={disabledId}
             isAccountSelected={isAccountSelected}

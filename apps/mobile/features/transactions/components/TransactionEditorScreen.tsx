@@ -94,6 +94,7 @@ import {
   computeInstalmentFee,
   isRegularAmountValid,
 } from '~/features/instalments/lib/instalmentPlan';
+import { soloAccountIds } from '~/features/investments/lib/soloInvestments';
 import { PlacePickerSheet, type PlaceSource } from '~/features/places/components/PlacePickerSheet';
 import { useCurrentPlace } from '~/features/places/hooks/useCurrentPlace';
 import { toTransactionLocation } from '~/features/places/lib/placeLocation';
@@ -707,6 +708,7 @@ export function TransactionEditorScreen({
     quickEntryPrefs,
     getReceiptCount,
     getUnpaidSplitBillCount,
+    investmentHoldings,
   } = useApp();
   const { checkLimit, requirePro, isPro } = useProGate();
 
@@ -1473,7 +1475,10 @@ export function TransactionEditorScreen({
         const fallbackAccountId = hasSavedNextSelection
           ? nextSelection.accountId
           : previousType === 'transfer'
-            ? fromAccountId
+            ? // An investment on its own takes transfers only.
+              fromAccountId && soloAccountIds(investmentHoldings).has(fromAccountId)
+              ? null
+              : fromAccountId
             : accountId;
         setAccountId(fallbackAccountId);
         setCategoryId(
@@ -1504,7 +1509,15 @@ export function TransactionEditorScreen({
         return next;
       });
     },
-    [accountId, categoryId, fromAccountId, mapActiveFieldForType, toAccountId, type],
+    [
+      accountId,
+      categoryId,
+      fromAccountId,
+      investmentHoldings,
+      mapActiveFieldForType,
+      toAccountId,
+      type,
+    ],
   );
 
   useEffect(() => {
@@ -1602,8 +1615,13 @@ export function TransactionEditorScreen({
     () => new Map(accounts.map((account) => [account.id, account])),
     [accounts],
   );
-  const selectedFromAccount = fromAccountId ? (accountById.get(fromAccountId) ?? null) : null;
-  const selectedToAccount = toAccountId ? (accountById.get(toAccountId) ?? null) : null;
+  const soloInvestments = useMemo(() => soloAccountIds(investmentHoldings), [investmentHoldings]);
+  const transferSide = (id: string | null) => {
+    const account = id ? accountById.get(id) : undefined;
+    return account ? { ...account, solo: soloInvestments.has(account.id) } : null;
+  };
+  const selectedFromAccount = transferSide(fromAccountId);
+  const selectedToAccount = transferSide(toAccountId);
   const selectedAccount = accountId ? (accountById.get(accountId) ?? null) : null;
 
   useEffect(() => {

@@ -1,5 +1,7 @@
+import { holdingPosition, shortLines } from '~/features/investments/lib/investmentMath';
 import { soloHoldingOf } from '~/features/investments/lib/soloInvestments';
 import { getSQLite } from '~/lib/db/client';
+import { I18n } from '~/lib/i18n';
 import type { Account, InvestmentEntry, InvestmentHolding, Transaction } from '~/types';
 import { buildRateTable, convert, resolveRate } from '~/utils/currency';
 import { dayKeyFromIsoLocal, normalizeMoneyAmount } from '~/utils/formatters';
@@ -7,7 +9,7 @@ import { nowIso } from '~/utils/id';
 
 import { accountsRepository } from './accountsRepository';
 import { exchangeRatesRepository } from './exchangeRatesRepository';
-import { investmentsRepository } from './investmentsRepository';
+import { InvestmentRefusedError, investmentsRepository } from './investmentsRepository';
 import { ledgersRepository } from './ledgersRepository';
 import { TRANSFER_SOURCE } from './tradeTransfers';
 import { transactionsRepository } from './transactionsRepository';
@@ -41,21 +43,89 @@ function cashWithout(account: Account, own: OwnEntry | null): number {
   return balance + investmentsRepository.cashDelta(account.id) - (own?.cashAmount ?? 0);
 }
 
-/** What was in a holding on a day and still is, in its own currency, leaving out line `ownId`. */
-function heldOn(holding: InvestmentHolding, day: string, ownId: string | null): number {
+/**
+ * The most that can be taken out of a holding on a day, in its own currency,
+ * leaving everything taken out since still there to take. Line `ownId` counts
+ * as never written.
+ */
+function mostOn(holding: InvestmentHolding, day: string, ownId: string | null): number {
   const entries = investmentsRepository
     .listEntries([holding])
     .filter((entry) => entry.id !== ownId);
-  return investmentsRepository.heldThrough(holding, entries, day);
+  const history = investmentsRepository.historyOf(holding, entries);
+  const { quantity } = holdingPosition(holding, history, day);
+  if (quantity <= 0) return 0;
+  const already = new Set(shortLines(holding, history).map(({ id }) => id));
+  const fits = (taken: number) => {
+    const now = nowIso();
+    const sale: InvestmentEntry = {
+      id: 'taken',
+      holdingId: holding.id,
+      type: 'sell',
+      date: day,
+      quantity: taken,
+      price: 1,
+      fee: 0,
+      cashAmount: null,
+      transactionId: null,
+      moveId: null,
+      moveIncome: null,
+      source: TRANSFER_SOURCE,
+      createdAt: now,
+      updatedAt: now,
+      deletedAt: null,
+    };
+    // With the interest as it would be then, which less money earns less of.
+    const after = investmentsRepository.historyOf(holding, [...entries, sale]);
+    return !shortLines(holding, after).some(({ id }) => !already.has(id));
+  };
+  if (fits(quantity)) return quantity;
+  let fit = 0;
+  let over = Math.ceil(quantity * 100);
+  while (over - fit > 1) {
+    const middle = Math.floor((fit + over) / 2);
+    if (fits(middle / 100)) fit = middle;
+    else over = middle;
+  }
+  return fit / 100;
+}
+
+/**
+ * Makes a change to transfers together with what it does to investments, or
+ * not at all: refused when it leaves something taken out of one since with
+ * nothing to take it from. In a transaction the caller has open.
+ */
+export function changeTransfers(transactionIds: readonly string[], change: () => void): void {
+  const ids = new Set(transactionIds);
+  const holdings = investmentsRepository.listHoldings();
+  if (holdings.length === 0) {
+    change();
+    return;
+  }
+  const linked = investmentsRepository
+    .listEntries(holdings)
+    .flatMap((entry) =>
+      entry.transactionId && ids.has(entry.transactionId) ? [entry.holdingId] : [],
+    );
+  investmentsRepository.refuseShortfalls(() => {
+    change();
+    if (linked.length > 0) investmentsRepository.settleMoves([...new Set(linked)], nowIso());
+  });
 }
 
 /**
  * Makes the investments on either side of a transfer follow it. `starts` when it
  * was just made or now goes between other accounts; otherwise only what already
- * follows it is corrected. Returns whether a line was written. In a transaction
+ * follows it is corrected. One that takes out more than there is is refused; a
+ * recurring one, with nobody to tell, takes what there is (`capped`) and the
+ * rest shows as cash owed. Returns whether a line was written. In a transaction
  * the caller has open, with the transfer's own write.
  */
-export function settleInvestmentTransfer(transactionId: string, starts: boolean): boolean {
+export function settleInvestmentTransfer(
+  transactionId: string,
+  starts: boolean,
+  capped = false,
+): boolean {
   const holdings = investmentsRepository.listHoldings();
   if (!holdings.some(({ solo, unit }) => solo && unit === 'value')) return false;
   const transfer = transactionsRepository.getById(transactionId);
@@ -72,13 +142,20 @@ export function settleInvestmentTransfer(transactionId: string, starts: boolean)
     );
     if (!holding) continue;
     const current = linked.find((entry) => entry.holdingId === holding.id) ?? null;
-    // Its own Add money made that one, and corrects it.
-    if (current ? current.source !== TRANSFER_SOURCE : !starts) continue;
-    if (settleSide(transfer, side, holding, current, now)) settled.push(holding.id);
+    // One it had that came to nothing meanwhile (cash covered it) can be needed again.
+    if (!current && !starts && !lineExists(lineId(transfer.id, holding.id))) continue;
+    if (settleSide(transfer, side, holding, current, now, capped)) settled.push(holding.id);
   }
   if (settled.length > 0) investmentsRepository.settleMoves(settled, now);
   return settled.length > 0;
 }
+
+/** Named after the transfer, so two phones that both run it write the same row. */
+const lineId = (transactionId: string, holdingId: string) => `${transactionId}:${holdingId}`;
+
+/** Whether a line was ever written, one deleted since too. */
+const lineExists = (id: string) =>
+  getSQLite().getFirstSync('SELECT 1 FROM investment_entries WHERE id = ?', [id]) !== null;
 
 function settleSide(
   transfer: Transaction,
@@ -86,6 +163,7 @@ function settleSide(
   holding: InvestmentHolding,
   current: InvestmentEntry | null,
   now: string,
+  capped: boolean,
 ): boolean {
   const account = accountsRepository.getById(holding.accountId);
   if (!account) return false;
@@ -102,17 +180,27 @@ function settleSide(
   let cash = side === 'in' ? (transfer.toAmount ?? transfer.amount) : transfer.amount;
   let quantity = normalizeMoneyAmount(inHolding(cash));
   if (side === 'out') {
-    const own = current && { id: current.id, cashAmount: current.cashAmount ?? 0 };
-    // Cash waiting there goes first; the investment gives the rest, up to what it has.
-    const short = Math.min(cash, Math.max(0, -cashWithout(account, own)));
-    const wanted = inHolding(short);
-    const held = heldOn(holding, day, current?.id ?? null);
-    quantity = normalizeMoneyAmount(Math.min(wanted, held));
-    cash = wanted > held ? normalizeMoneyAmount((short * held) / wanted) : short;
+    // Its own Take out leaves the cash there alone. Otherwise cash goes first,
+    // and the investment gives the rest.
+    if (!current || current.source === TRANSFER_SOURCE) {
+      const own = current && { id: current.id, cashAmount: current.cashAmount ?? 0 };
+      cash = Math.min(cash, Math.max(0, -cashWithout(account, own)));
+    }
+    const wanted = inHolding(cash);
+    const most = mostOn(holding, day, current?.id ?? null);
+    // Less than a cent over is rounding.
+    if (wanted > most + 0.01) {
+      if (!capped) {
+        throw new InvestmentRefusedError(
+          I18n.t('investments.only_have', { quantity: `${holding.currency} ${most.toFixed(2)}` }),
+        );
+      }
+      cash = normalizeMoneyAmount((cash * most) / wanted);
+    }
+    quantity = normalizeMoneyAmount(Math.min(wanted, most));
   }
 
-  // Named after the transfer, so two phones that both run it write the same row.
-  const id = current?.id ?? `${transfer.id}:${holding.id}`;
+  const id = current?.id ?? lineId(transfer.id, holding.id);
   if (quantity <= 0) {
     if (current) investmentsRepository.updateEntry(id, { deletedAt: now }, now);
     return current !== null;
@@ -125,13 +213,11 @@ function settleSide(
     fee: 0,
     cashAmount: side === 'in' ? -cash : cash,
     transactionId: transfer.id,
-    source: TRANSFER_SOURCE,
+    source: current?.source ?? TRANSFER_SOURCE,
   };
   // It can have gone to another account and come back.
-  const exists =
-    current !== null ||
-    getSQLite().getFirstSync('SELECT 1 FROM investment_entries WHERE id = ?', [id]) !== null;
-  if (exists) investmentsRepository.updateEntry(id, { ...columns, deletedAt: null }, now);
+  if (current || lineExists(id))
+    investmentsRepository.updateEntry(id, { ...columns, deletedAt: null }, now);
   else investmentsRepository.insertEntry(holding.id, { ...columns, id }, now);
   return true;
 }
@@ -162,7 +248,9 @@ export function mostToTransferOut(
     if (edited.fromAccountId === accountId) cash += edited.amount;
     if (edited.toAccountId === accountId) cash -= edited.toAmount ?? edited.amount;
   }
-  const held = heldOn(holding, dayKeyFromIsoLocal(date), own?.id ?? null);
+  // Money its own Add money put in stays there when the transfer turns round.
+  const goes = own && (own.source === TRANSFER_SOURCE || own.type === 'sell');
+  const held = mostOn(holding, dayKeyFromIsoLocal(date), goes ? own.id : null);
   return normalizeMoneyAmount(
     Math.max(0, cash + convert(held, holding.currency, account.currency, rates).value),
   );

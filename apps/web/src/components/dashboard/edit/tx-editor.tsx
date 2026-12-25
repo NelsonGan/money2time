@@ -259,14 +259,16 @@ function TxForm({ tx, onClose }: { tx: Tx | null; onClose: () => void }) {
   const switchType = (next: TxType) => {
     if (next === type) return;
     const keepCategory = draft.categoryId ? model.categories.get(draft.categoryId)?.type === next : false;
-    const base = account ?? from ?? firstAccount(model.accounts);
+    // An investment on its own takes transfers only.
+    const spender = next !== "transfer" && from?.investment?.solo ? null : from;
+    const base = account ?? spender ?? firstAccount(model.accounts);
     set({
       type: next,
       categoryId: keepCategory ? draft.categoryId : null,
-      accountId: next === "transfer" ? null : (account?.id ?? from?.id ?? base?.id ?? null),
+      accountId: next === "transfer" ? null : (account?.id ?? spender?.id ?? base?.id ?? null),
       fromAccountId: next === "transfer" ? (from?.id ?? account?.id ?? base?.id ?? null) : null,
       toAccountId: next === "transfer" ? draft.toAccountId : null,
-      currency: next === "transfer" ? draft.currency : (account ?? from ?? base)?.currency ?? model.currency,
+      currency: next === "transfer" ? draft.currency : (account ?? spender ?? base)?.currency ?? model.currency,
       sentiment: next === "expense" ? draft.sentiment : "neutral",
       reimbursable: next === "expense" ? draft.reimbursable : false,
       countsAsIncome: next === "transfer" ? draft.countsAsIncome : false,
