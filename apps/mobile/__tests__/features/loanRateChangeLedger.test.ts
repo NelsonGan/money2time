@@ -392,6 +392,3 @@ describe('a same-day correction', () => {
     expect(Math.abs(loan.owed('2056-12-01'))).toBeLessThan(roundingAllowance(359));
   });
 });
-
-// Guards the helpers above against drifting from the app's calendar.
-describe('the simulation calendar', () => {});

@@ -17,5 +17,3 @@ describe('newAppUserId', () => {
     expect(newAppUserId()).toMatch(/^m2t_[0-9a-f-]+$/);
   });
 });
-
-describe('nowIso', () => {});

@@ -236,6 +236,12 @@ describe('buildScheduleRegistration', () => {
     expect(build({ shiftHours: 0 }).durationMinutes).toBe(1);
     expect(build({ shiftHours: 7.5 }).durationMinutes).toBe(450);
   });
+
+  it('registers the shift length, not the hand-started session length', () => {
+    // The regression this pins: the two used to be one field, so clocking in
+    // for two hours of overtime rewrote every scheduled day to two hours.
+    expect(build({ hours: 2, shiftHours: 8 }).durationMinutes).toBe(480);
+  });
 });
 
 describe('scheduledSessionTotal', () => {

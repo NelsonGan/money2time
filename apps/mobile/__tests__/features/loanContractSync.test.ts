@@ -54,6 +54,28 @@ const quoteFor = (s: Record<string, string>, paidPeriods = 0) =>
     instalment: s.instalment ? Number(s.instalment) : null,
   });
 
+it('the reported flow: entering the total gives the payment the bank charges', () => {
+  const entered = sync({ principal: '120000', term: '60', total: '133920' }, 'total');
+  expect(entered.rate).toBe('4.41');
+  expect(entered.instalment).toBe('2232');
+  expect(quoteFor(entered)!.instalment).toBe(2232);
+});
+
+it('reopening the saved loan and saving again does not move the payment', () => {
+  const stored = { principal: 120000, rate: 4.41, term: 60, instalment: 2232 };
+  // The load effect: rate from the column, instalment and total from the
+  // stored payment, drivenBy 'rate'.
+  const reopened = {
+    principal: toBalanceInputValue(stored.principal),
+    rate: String(stored.rate),
+    term: String(stored.term),
+    instalment: toBalanceInputValue(stored.instalment),
+    total: toBalanceInputValue(normalizeMoneyAmount(stored.instalment * stored.term)),
+  };
+  expect(reopened.total).toBe('133920');
+  expect(quoteFor(reopened)!.instalment).toBe(2232);
+});
+
 it('typing the payment directly rewrites the rate and the total under it', () => {
   const typed = sync(
     { principal: '120000', term: '60', rate: '4.5', instalment: '2232' },

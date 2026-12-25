@@ -33,6 +33,14 @@ describe('AI auto-review prefs', () => {
     ).toEqual({ enabled: false, logTypes: 'expense', skipDuplicates: true, pairTransfers: true });
   });
 
+  it('drops an account filter saved by an earlier build: every linked account is covered', () => {
+    expect(
+      parsePaymentAlertPrefs(
+        JSON.stringify({ aiReview: { enabled: true, logTypes: 'both', accountIds: ['a1'] } }),
+      ).aiReview,
+    ).toEqual({ enabled: true, logTypes: 'both', skipDuplicates: true, pairTransfers: true });
+  });
+
   it('skips duplicates unless the user turned it off', () => {
     expect(
       parsePaymentAlertPrefs(JSON.stringify({ aiReview: { enabled: true, skipDuplicates: false } }))
