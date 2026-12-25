@@ -14,6 +14,7 @@ import {
   recurringRunSpend,
 } from '~/utils/recurringRules';
 import { countsAsExpenseRow } from '~/utils/spending';
+import { compareText } from '~/utils/transactionSorting';
 
 /**
  * One month of the Recurring page's calendar: what the rules already charged
@@ -185,7 +186,7 @@ export function buildRecurringMonth({
       });
     });
   }
-  charges.sort((a, b) => a.dayKey.localeCompare(b.dayKey));
+  charges.sort((a, b) => compareText(a.dayKey, b.dayKey));
 
   const chargesByDay = new Map<string, RecurringCharge[]>();
   let dueSpend = 0;

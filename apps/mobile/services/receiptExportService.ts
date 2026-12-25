@@ -7,6 +7,7 @@ import { receiptFileForUpload } from '~/services/userAssets';
 import type { TransactionWithRelations } from '~/types';
 import { dayKeyFromIsoLocal, timeFromDateLocal } from '~/utils/formatters';
 import { allReceipts } from '~/utils/receiptList';
+import { compareText } from '~/utils/transactionSorting';
 import {
   crc32,
   type DosDateTime,
@@ -106,7 +107,7 @@ export function planReceiptArchive(
 ): ReceiptArchiveEntry[] {
   const sorted = [...transactions].sort((a, b) => {
     const byTime = timeFromDateLocal(a.date) - timeFromDateLocal(b.date);
-    return byTime !== 0 ? byTime : a.createdAt.localeCompare(b.createdAt);
+    return byTime !== 0 ? byTime : compareText(a.createdAt, b.createdAt);
   });
   const taken = new Set<string>();
   const entries: ReceiptArchiveEntry[] = [];

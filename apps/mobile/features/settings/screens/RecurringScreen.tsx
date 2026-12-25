@@ -78,6 +78,7 @@ import {
   recurringExpenseDueBetween,
   recurringMonthlyExpenseTotal,
 } from '~/utils/recurringRules';
+import { compareText } from '~/utils/transactionSorting';
 
 const MS_PER_DAY = 86_400_000;
 /** Space between the + and the home indicator, on the root-stack page (no bar there). */
@@ -508,7 +509,7 @@ export function RecurringScreen({
       }, 0);
     const inOrder = (groups: RecurringChargeGroup[]) =>
       [...groups].sort((a, b) =>
-        sortOrder === 'amount' ? worth(b) - worth(a) : rowDayOf(a).localeCompare(rowDayOf(b)),
+        sortOrder === 'amount' ? worth(b) - worth(a) : compareText(rowDayOf(a), rowDayOf(b)),
       );
     const chargeRow = (group: RecurringChargeGroup, prefix = ''): ListRow => {
       const { rule, status } = group.charges[0]!;
@@ -551,7 +552,7 @@ export function RecurringScreen({
     const byNextRun = (a: RecurringTransactionRule, b: RecurringTransactionRule) =>
       sortOrder === 'amount'
         ? toReporting(b.amount, b.currency) - toReporting(a.amount, a.currency)
-        : dayKeyFromIsoLocal(a.nextRunDate).localeCompare(dayKeyFromIsoLocal(b.nextRunDate));
+        : compareText(dayKeyFromIsoLocal(a.nextRunDate), dayKeyFromIsoLocal(b.nextRunDate));
     const restOf = (isActive: boolean): ListRow[] =>
       recurringRules
         .filter((rule) => rule.isActive === isActive && !charging.has(rule.id))

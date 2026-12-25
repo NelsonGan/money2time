@@ -1,5 +1,6 @@
 import type { PersonDebt, TransactionDebt } from '~/types';
 import { dayKeyFromIsoLocal } from '~/utils/formatters';
+import { compareText } from '~/utils/transactionSorting';
 
 export interface SettleUpDateGroup<T> {
   dayKey: string;
@@ -23,7 +24,7 @@ export function groupSettleUpItemsByDate<T>(
     else byDay.set(dayKey, [item]);
   }
   return Array.from(byDay, ([dayKey, groupedItems]) => ({ dayKey, items: groupedItems })).sort(
-    (a, b) => b.dayKey.localeCompare(a.dayKey),
+    (a, b) => compareText(b.dayKey, a.dayKey),
   );
 }
 
@@ -126,6 +127,6 @@ export function groupSettleUpSearchResultsByDate(
     byDay.set(group.dayKey, items);
   }
   return Array.from(byDay, ([dayKey, items]) => ({ dayKey, items })).sort((a, b) =>
-    b.dayKey.localeCompare(a.dayKey),
+    compareText(b.dayKey, a.dayKey),
   );
 }
