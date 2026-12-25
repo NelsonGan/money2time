@@ -196,8 +196,8 @@ const holdsOn = (id: string, transactionId: string) =>
   ]) !== null;
 
 /**
- * When a line counts as recorded on a day: where it already was, if it is on
- * that day, or else `otherwise`, as a price moved to another day comes last there.
+ * When a line a sync lost counts as recorded on a day: where it was, if it was on
+ * that day, or else `otherwise`.
  */
 function placeOf(id: string, day: string, otherwise: string): string {
   const row = getSQLite().getFirstSync<{ date: string; created: string }>(
@@ -227,12 +227,14 @@ function settleSide(
       : convert(amount, account.currency, holding.currency, rates).value;
   const day = dayKeyFromIsoLocal(transfer.date);
   const id = current?.id ?? lineId(transfer.id, holding.id);
-  // One a sync lost goes back to when it was made, not after all recorded there since.
-  const createdAt = placeOf(
-    id,
-    day,
-    !current && capped && lineExists(id) ? transfer.createdAt : now,
-  );
+  // Corrected on its own day it keeps its place there. One a sync lost goes back
+  // to where it was. Any other is recorded now, after all that is there already.
+  const createdAt =
+    current?.date === day
+      ? current.createdAt
+      : !current && capped
+        ? placeOf(id, day, lineExists(id) ? transfer.createdAt : now)
+        : now;
 
   let cash = side === 'in' ? (transfer.toAmount ?? transfer.amount) : transfer.amount;
   let quantity = normalizeMoneyAmount(inHolding(cash));
@@ -315,8 +317,9 @@ export function mostToTransferOut(
   // Money its own Add money put in stays there when the transfer turns round.
   const goes = own && (own.source === TRANSFER_SOURCE || own.type === 'sell');
   const day = dayKeyFromIsoLocal(date);
-  const ownId = goes ? own.id : edited && lineId(edited.id, holding.id);
-  const held = mostOn(holding, day, ownId, ownId ? placeOf(ownId, day, nowIso()) : nowIso());
+  // Turned round, it is a new line, recorded now.
+  const createdAt = own?.type === 'sell' && own.date === day ? own.createdAt : nowIso();
+  const held = mostOn(holding, day, goes ? own.id : null, createdAt);
   // Corrected, it stays at the rate it was made at.
   const inAccount =
     own?.type === 'sell' && own.cashAmount && own.quantity

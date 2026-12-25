@@ -544,3 +544,45 @@ describe('a line that a sync lost', () => {
     expect(state(kdi)).toMatchObject({ value: 1000, cash: -400 });
   });
 });
+
+describe('a transfer that comes back after a worth was typed', () => {
+  const at = (time: string) => jest.setSystemTime(new Date(`2026-10-05T${time}:00Z`));
+  const worth = (price: number) =>
+    investmentsRepository.setPrices([{ holdingId: holdingOf(kdi).id, date: '2026-10-05', price }]);
+  beforeEach(() => {
+    jest.useFakeTimers();
+    at('02:00');
+  });
+  afterEach(() => jest.useRealTimers());
+
+  it('sells from what it is worth now, once cash no longer covers it', () => {
+    transactionsRepository.createWithId('cash', {
+      type: 'income',
+      amount: 500,
+      currency: 'MYR',
+      date: '2026-09-02',
+      accountId: kdi,
+    });
+    move(kdi, bank, 600);
+    at('03:00');
+    edit({ amount: 400 });
+    at('04:00');
+    worth(1500);
+    at('05:00');
+    expect(mostToTransferOut(kdi, '2026-10-05', 't1')).toBe(2000);
+    edit({ amount: 700 });
+    // What was sold took its share of the gain along.
+    expect(state(kdi)).toMatchObject({ value: 1300, gain: 433.33, cash: 0 });
+  });
+
+  it('adds to it when a deposit was sent elsewhere meanwhile', () => {
+    move(bank, kdi, 500);
+    at('03:00');
+    edit({ toAccountId: gold });
+    at('04:00');
+    worth(1050);
+    at('05:00');
+    edit({ toAccountId: kdi });
+    expect(state(kdi)).toMatchObject({ value: 1550, gain: 50, cash: 0 });
+  });
+});
