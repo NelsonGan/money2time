@@ -12,6 +12,7 @@ import {
   paymentRowsForPlan,
   scheduleOfPlan,
 } from '~/features/instalments/lib/instalmentPlan';
+import { soloAccountIds } from '~/features/investments/lib/soloInvestments';
 import { selfMemberIdFor } from '~/features/sharedLedgers/lib/entryStamp';
 import {
   recurringRuleChargesFee,
@@ -46,6 +47,7 @@ import { repairRecurringSchedule } from '~/utils/recurringScheduleRepair';
 import { storedDateNow, toStoredDate, toStoredDateOrNull } from '~/utils/transactionDate';
 
 import { exchangeRatesRepository } from './exchangeRatesRepository';
+import { investmentsRepository } from './investmentsRepository';
 import { settleInvestmentTransfer } from './investmentTransfers';
 import { ledgersRepository } from './ledgersRepository';
 import { toRecurringRule } from './mappers';
@@ -163,6 +165,8 @@ interface RunContext {
   accountCurrencyById: Map<string, string>;
   /** Live accounts only. */
   accountTypeById: Map<string, AccountType>;
+  /** Investments on their own, which have no cash to pay a fee with. */
+  soloAccounts: ReadonlySet<string>;
 }
 
 function buildRunContext(): RunContext {
@@ -183,7 +187,8 @@ function buildRunContext(): RunContext {
   const accountTypeById = new Map(
     accounts.filter((row) => !row.deletedAt).map((row) => [row.id, row.type as AccountType]),
   );
-  return { reporting, rateTable, accountCurrencyById, accountTypeById };
+  const soloAccounts = soloAccountIds(investmentsRepository.listHoldings());
+  return { reporting, rateTable, accountCurrencyById, accountTypeById, soloAccounts };
 }
 
 /**
@@ -204,7 +209,7 @@ function transferFeeRunInput(
   const accountId = transferFeeAccountId(rule.feeSide === 'to' ? 'to' : 'from', rule);
   const chargeable = recurringRuleChargesFee(rule, (id) => {
     const type = context.accountTypeById.get(id);
-    return type ? { type } : undefined;
+    return type ? { type, solo: context.soloAccounts.has(id) } : undefined;
   });
   if (!chargeable || !accountId || !rule.feeCurrency || !(amount > 0)) return null;
   const { reporting, rateTable } = context;
@@ -1049,7 +1054,7 @@ class RecurringRulesRepository {
               getSQLite().withTransactionSync(() => {
                 if (!createRun(input, fee ? now : undefined)) return;
                 if (fee) writeRunFee(transferId, fee, now);
-                settleInvestmentTransfer(transferId, true, true);
+                settleInvestmentTransfer(transferId, true);
               });
             }
           } else if (rule.accountId && rule.categoryId) {

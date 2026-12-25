@@ -4,7 +4,7 @@ import {
   contributionRuns,
   holdingOfContributionRule,
 } from '~/features/settings/lib/recurringContributions';
-import type { InvestmentHolding, TransactionWithRelations } from '~/types';
+import type { InvestmentEntry, InvestmentHolding, TransactionWithRelations } from '~/types';
 
 const epf = {
   id: 'epf',
@@ -24,7 +24,11 @@ const epf = {
 const gold = { id: 'gold', accountId: 'gold', name: 'Gold' } as InvestmentHolding;
 
 it('lists the money an investment is given by itself, on its next day', () => {
-  const rules = contributionRules([epf, gold], '2026-12-25');
+  const rules = contributionRules(
+    [epf, gold],
+    '2026-12-25',
+    () => new Set(['2026-10-31', '2026-11-30']),
+  );
   expect(rules).toHaveLength(1);
   expect(rules[0]).toMatchObject({
     name: 'EPF',
@@ -38,13 +42,17 @@ it('lists the money an investment is given by itself, on its next day', () => {
   expect(holdingOfContributionRule('an-ordinary-rule')).toBeNull();
 });
 
-it('finds the transfers that paid for it, and no other', () => {
-  const paid = (id: string) =>
-    ({ id, type: 'transfer', date: '2026-11-30' }) as TransactionWithRelations;
+it('finds each time it was added, paid by an account or not, and once stopped too', () => {
+  const entry = (id: string, transactionId: string | null) =>
+    ({ id, holdingId: 'epf', type: 'buy', date: '2026-11-30', quantity: 500, transactionId }) as
+      InvestmentEntry;
+  const paid = { id: 't1', type: 'transfer', amount: 120 } as TransactionWithRelations;
   const runs = contributionRuns(
-    [paid('ic:c1:2026-11-30:transfer'), paid('ic:other:2026-11-30:transfer'), paid('t1')],
-    [epf, gold],
+    [entry('ic:c1:2026-11-30', 't1'), entry('ic:c1:2026-10-31', null), entry('typed', null)],
+    [{ ...epf, contribution: null }, gold],
+    new Map([['t1', paid]]),
   );
-  expect(runs).toHaveLength(1);
-  expect(runs[0]).toMatchObject({ ruleId: contributionRuleId('epf'), dayKey: '2026-11-30' });
+  expect(runs).toHaveLength(2);
+  expect(runs[0]).toMatchObject({ ruleId: contributionRuleId('epf'), transaction: paid });
+  expect(runs[1]!.transaction).toMatchObject({ amount: 500, currency: 'MYR', note: 'EPF' });
 });

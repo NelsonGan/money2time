@@ -6,6 +6,7 @@ import { investmentsRepository } from '~/lib/repositories/investmentsRepository'
 import {
   changeTransfers,
   mostToTransferOut,
+  restoreLostTransferLines,
   settleInvestmentTransfer,
 } from '~/lib/repositories/investmentTransfers';
 import { recurringRulesRepository } from '~/lib/repositories/recurringRulesRepository';
@@ -95,7 +96,7 @@ const move = (fromAccountId: string, toAccountId: string, amount: number, id = '
       fromAccountId,
       toAccountId,
     });
-    settleInvestmentTransfer(id, true);
+    settleInvestmentTransfer(id);
   });
 };
 /** What an investment holds, what was put in, and the cash beside it. */
@@ -131,15 +132,15 @@ it('takes a transfer out of the investment, and says the most there is', () => {
 it('follows a transfer that is changed, sent elsewhere or deleted', () => {
   move(bank, kdi, 200);
   transactionsRepository.update('t1', { amount: 350 });
-  settleInvestmentTransfer('t1', false);
+  settleInvestmentTransfer('t1');
   expect(state(kdi)).toMatchObject({ value: 1350, cash: 0 });
 
   transactionsRepository.update('t1', { toAccountId: gold });
-  settleInvestmentTransfer('t1', true);
+  settleInvestmentTransfer('t1');
   expect(state(kdi)).toMatchObject({ value: 1000, cash: 0 });
 
   transactionsRepository.update('t1', { toAccountId: kdi });
-  settleInvestmentTransfer('t1', true);
+  settleInvestmentTransfer('t1');
   expect(state(kdi)).toMatchObject({ value: 1350, cash: 0 });
 
   transactionsRepository.softDelete('t1');
@@ -175,24 +176,21 @@ it('keeps the rate a transfer was made at when only its day is corrected', () =>
   // Made when 200 was worth 50 of what the investment is priced in.
   app.db.runSync('UPDATE investment_entries SET quantity = 50 WHERE transaction_id = ?', ['t1']);
   transactionsRepository.update('t1', { date: '2026-10-06' });
-  settleInvestmentTransfer('t1', false);
+  settleInvestmentTransfer('t1');
   const line = () =>
     investmentsRepository.listEntries([holding]).find((entry) => entry.transactionId === 't1');
   expect(line()).toMatchObject({ date: '2026-10-06', quantity: 50, cashAmount: -200 });
   transactionsRepository.update('t1', { amount: 400 });
-  settleInvestmentTransfer('t1', false);
+  settleInvestmentTransfer('t1');
   expect(line()).toMatchObject({ quantity: 100, cashAmount: -400 });
 });
 
 /** As the app saves an edit: the transfer and what follows it, or neither. */
-const edit = (
-  input: Parameters<typeof transactionsRepository.update>[1],
-  starts = 'toAccountId' in input || 'fromAccountId' in input,
-) =>
+const edit = (input: Parameters<typeof transactionsRepository.update>[1]) =>
   transactionsRepository.updateMany([{ id: 't1', input }], undefined, (write) =>
     changeTransfers(['t1'], () => {
       write();
-      settleInvestmentTransfer('t1', starts);
+      settleInvestmentTransfer('t1');
     }),
   );
 const remove = (id = 't1') =>
@@ -246,7 +244,7 @@ describe('between two investments', () => {
           },
         },
         line.id,
-        () => settleInvestmentTransfer('t1', false),
+        () => settleInvestmentTransfer('t1'),
       );
     expect(raise).toThrow();
     expect(state(kdi)).toMatchObject({ value: 700, cash: 0 });
@@ -356,7 +354,64 @@ it('lets a transfer made by Add money be corrected or turned round', () => {
     .listEntries([holdingOf(kdi)])
     .find((entry) => entry.transactionId)!.transactionId!;
   transactionsRepository.update(made, { amount: 250 });
-  settleInvestmentTransfer(made, false);
+  settleInvestmentTransfer(made);
   expect(state(kdi)).toMatchObject({ value: 1250, cash: 0 });
   expect(mostToTransferOut(kdi, '2026-10-05', made)).toBe(1250);
+});
+
+it('sells for a transfer that cash covered at first', () => {
+  transactionsRepository.createWithId('cash', {
+    type: 'income',
+    amount: 200,
+    currency: 'MYR',
+    date: '2026-09-02',
+    accountId: kdi,
+  });
+  move(kdi, bank, 150);
+  expect(state(kdi)).toMatchObject({ value: 1000, cash: 50 });
+  edit({ amount: 400 });
+  expect(state(kdi)).toMatchObject({ value: 800, cash: 0 });
+});
+
+it('keeps the place in its day of a transfer that is corrected', () => {
+  move(kdi, bank, 500);
+  const { id } = lineOf(kdi)!;
+  app.db.runSync("UPDATE investment_entries SET created_at = '2026-10-05T10:00:00Z' WHERE id = ?", [
+    id,
+  ]);
+  investmentsRepository.insertEntry(
+    holdingOf(kdi).id,
+    { type: 'price', date: '2026-10-05', price: 200, createdAt: '2026-10-05T12:00:00Z' },
+    '2026-10-05T12:00:00Z',
+  );
+  expect(mostToTransferOut(kdi, '2026-10-05', 't1')).toBeGreaterThan(999);
+  edit({ amount: 400 });
+  expect(state(kdi)).toMatchObject({ value: 200, cash: 0 });
+});
+
+it('charges no fee to an investment on its own', () => {
+  recurringRulesRepository.create({
+    name: 'Save',
+    type: 'transfer',
+    amount: 100,
+    currency: 'MYR',
+    fromAccountId: bank,
+    toAccountId: kdi,
+    recurrencePattern: 'monthly',
+    recurrenceInterval: 1,
+    nextRunDate: '2026-12-01',
+    feeAmount: 2,
+    feeCurrency: 'MYR',
+    feeSide: 'to',
+  } as Parameters<typeof recurringRulesRepository.create>[0]);
+  recurringRulesRepository.runDueTransactions('2026-12-02');
+  expect(state(kdi)).toMatchObject({ value: 1100, cash: 0 });
+});
+
+it('puts back the line of a transfer a sync kept', () => {
+  move(bank, kdi, 200);
+  app.db.runSync("UPDATE investment_entries SET deleted_at = 'x' WHERE transaction_id = 't1'");
+  expect(state(kdi)).toMatchObject({ value: 1000, cash: 200 });
+  restoreLostTransferLines();
+  expect(state(kdi)).toMatchObject({ value: 1200, cash: 0 });
 });

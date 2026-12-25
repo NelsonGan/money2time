@@ -397,7 +397,7 @@ export function recurringRuleFeeDraft(
  */
 export function recurringRuleChargesFee(
   rule: RuleWithFee,
-  accountOf: (accountId: string) => Pick<Account, 'type'> | null | undefined,
+  accountOf: (accountId: string) => FeeAccount | null | undefined,
 ): boolean {
   if (rule.type !== 'transfer' || !rule.feeCurrency || !rule.feeAmount || rule.feeAmount <= 0) {
     return false;

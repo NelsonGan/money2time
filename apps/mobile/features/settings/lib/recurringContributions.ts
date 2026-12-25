@@ -1,11 +1,11 @@
 import { GENERATED_ID } from '~/features/cloudSync/lib/rowCodec';
-import { dueContributions } from '~/features/investments/lib/contributions';
+import { contributionFrom } from '~/features/investments/lib/contributions';
 import type {
+  InvestmentEntry,
   InvestmentHolding,
   RecurringTransactionRule,
   TransactionWithRelations,
 } from '~/types';
-import { dayKeyFromIsoLocal } from '~/utils/formatters';
 
 import type { RecurringRun } from './recurringMonth';
 
@@ -28,10 +28,17 @@ export function holdingOfContributionRule(ruleId: string): string | null {
 export function contributionRules(
   holdings: readonly InvestmentHolding[],
   today: string,
+  /** The days one was ever added on, by its id (`contributionDaysAdded`). */
+  daysAdded: (contributionId: string) => ReadonlySet<string>,
 ): RecurringTransactionRule[] {
   return holdings.flatMap((holding): RecurringTransactionRule[] => {
-    const { contribution } = holding;
-    if (!contribution) return [];
+    if (!holding.contribution) return [];
+    // From the first day still to be added.
+    const contribution = contributionFrom(
+      holding.contribution,
+      daysAdded(holding.contribution.id),
+      today,
+    );
     return [
       {
         id: contributionRuleId(holding.id),
@@ -48,8 +55,7 @@ export function contributionRules(
         logoId: null,
         recurrencePattern: contribution.pattern,
         recurrenceInterval: contribution.interval,
-        // What is due by today was added already.
-        nextRunDate: dueContributions(contribution, today).nextDate,
+        nextRunDate: contribution.startDate,
         anchorDay: contribution.anchorDay,
         endDate: null,
         isActive: true,
@@ -70,23 +76,32 @@ export function contributionRules(
   });
 }
 
-/** The transfers that paid for them. One that is not tracked has none. */
+/**
+ * Every time one was added, those of one stopped since too. Paid from another
+ * account it is that transfer; otherwise no transaction was made, and what the
+ * investment got stands in for one.
+ */
 export function contributionRuns(
-  transactions: readonly TransactionWithRelations[],
+  entries: readonly InvestmentEntry[],
   holdings: readonly InvestmentHolding[],
+  transactionById: ReadonlyMap<string, TransactionWithRelations>,
 ): RecurringRun[] {
-  const ruleIds = new Map(
-    holdings.flatMap(({ id, contribution }) =>
-      contribution ? [[contribution.id, contributionRuleId(id)] as const] : [],
-    ),
-  );
-  if (ruleIds.size === 0) return [];
-  return transactions.flatMap((transaction) => {
-    if (transaction.type !== 'transfer' || !transaction.id.startsWith(GENERATED_ID)) return [];
-    const contributionId = transaction.id.slice(GENERATED_ID.length).split(':')[0]!;
-    const ruleId = ruleIds.get(contributionId);
-    return ruleId
-      ? [{ ruleId, dayKey: dayKeyFromIsoLocal(transaction.date), transaction, spend: 0 }]
-      : [];
+  const holdingById = new Map(holdings.map((holding) => [holding.id, holding]));
+  return entries.flatMap((entry) => {
+    const holding = holdingById.get(entry.holdingId);
+    if (entry.type !== 'buy' || !entry.id.startsWith(GENERATED_ID) || !holding) return [];
+    const paid = entry.transactionId ? transactionById.get(entry.transactionId) : undefined;
+    const transaction =
+      paid ??
+      ({
+        id: entry.id,
+        type: 'transfer',
+        amount: entry.quantity,
+        currency: holding.currency,
+        date: entry.date,
+        note: holding.name,
+        categoryId: null,
+      } as TransactionWithRelations);
+    return [{ ruleId: contributionRuleId(holding.id), dayKey: entry.date, transaction, spend: 0 }];
   });
 }

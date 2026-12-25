@@ -198,14 +198,16 @@ function RuleForm({ rule, onClose }: { rule: RecurringRule | null; onClose: () =
   const switchType = (next: RuleType) => {
     if (next === type) return;
     const keepCategory = next !== "transfer" && category?.type === next;
-    const base = account ?? from ?? firstAccount(model.accounts);
+    // An investment on its own takes transfers only.
+    const spender = next !== "transfer" && from?.investment?.solo ? null : from;
+    const base = account ?? spender ?? firstAccount(model.accounts);
     set({
       type: next,
       categoryId: keepCategory ? draft.categoryId : null,
       countsAsExpense: false,
       countsAsIncome: false,
-      accountId: next === "transfer" ? null : (account?.id ?? from?.id ?? base?.id ?? null),
-      currency: next === "transfer" || account ? draft.currency : ((from ?? base)?.currency ?? draft.currency),
+      accountId: next === "transfer" ? null : (account?.id ?? spender?.id ?? base?.id ?? null),
+      currency: next === "transfer" || account ? draft.currency : ((spender ?? base)?.currency ?? draft.currency),
       fromAccountId: next === "transfer" ? (from?.id ?? account?.id ?? base?.id ?? null) : null,
       toAccountId: next === "transfer" ? draft.toAccountId : null,
     });

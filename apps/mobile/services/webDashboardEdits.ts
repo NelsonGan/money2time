@@ -220,6 +220,9 @@ export type ProFeature =
   | 'subcurrencies'
   | 'wage_entries';
 
+/** The phone refused an edit when saving it, and saved none of it. */
+export class EditRefusedError extends Error {}
+
 /** One thing to save, in AppContext's terms. Applied in order. */
 export type EditStep =
   | { kind: 'tx.create'; input: Record<string, unknown> }

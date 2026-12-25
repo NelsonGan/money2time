@@ -32,6 +32,7 @@ import { ownAlbumName, writeOwnLedgerProfiles } from '~/features/sharedLedgers/l
 import { DEFAULT_LEDGER_ID, getActiveLedgerId } from '~/lib/db/ledgerScope';
 import { I18n } from '~/lib/i18n';
 import { investmentsRepository } from '~/lib/repositories/investmentsRepository';
+import { restoreLostTransferLines } from '~/lib/repositories/investmentTransfers';
 import { ledgersRepository } from '~/lib/repositories/ledgersRepository';
 import {
   clearAccountPro,
@@ -392,6 +393,7 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
     if (settled) {
       try {
         investmentsRepository.reconcile();
+        restoreLostTransferLines();
       } catch (error) {
         reportError(error, { scope: 'cloud_sync', stage: 'investments' });
       }

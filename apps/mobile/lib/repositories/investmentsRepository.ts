@@ -261,6 +261,8 @@ class InvestmentsRepository {
       const linked = current.transactionId
         ? transactionsRepository.getById(current.transactionId)
         : null;
+      // Between two investments, what the other one's units cost can change too.
+      const settles = [holdingId, ...this.holdingsOf(linked?.id ?? null)];
       if (
         linked &&
         transfer &&
@@ -305,7 +307,7 @@ class InvestmentsRepository {
         })
         .where(eq(investmentEntriesTable.id, current.id))
         .run();
-      this.settleMoves([holdingId], now);
+      this.settleMoves(settles, now);
       follow?.();
     });
   }
@@ -590,11 +592,7 @@ class InvestmentsRepository {
       if (!entry) return;
       const { transactionId } = entry;
       // Between two investments, the other one's line goes too.
-      const linked = transactionId
-        ? this.listEntries().flatMap((line) =>
-            line.transactionId === transactionId ? [line.holdingId] : [],
-          )
-        : [];
+      const linked = this.holdingsOf(transactionId);
       if (transactionId) transactionsRepository.softDelete(transactionId);
       this.updateEntry(id, { deletedAt: now }, now);
       this.settleMoves([...new Set([entry.holdingId, ...linked])], now);
@@ -745,6 +743,14 @@ class InvestmentsRepository {
        WHERE (cash_amount IS NOT NULL OR transaction_id IS NOT NULL)
          AND holding_id IN (SELECT id FROM investment_holdings WHERE ledger_id = ?)`,
       [nowIso(), getActiveLedgerId()],
+    );
+  }
+
+  /** The holdings with a line this transaction moved money for. */
+  private holdingsOf(transactionId: string | null): string[] {
+    if (!transactionId) return [];
+    return this.listEntries().flatMap((line) =>
+      line.transactionId === transactionId ? [line.holdingId] : [],
     );
   }
 

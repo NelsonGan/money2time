@@ -288,7 +288,11 @@ import {
   investmentsRepository,
   type InvestmentTradeInput,
 } from '~/lib/repositories/investmentsRepository';
-import { changeTransfers, settleInvestmentTransfer } from '~/lib/repositories/investmentTransfers';
+import {
+  changeTransfers,
+  settleInvestmentTransfer,
+  worthAccountIds,
+} from '~/lib/repositories/investmentTransfers';
 import { itemsRepository } from '~/lib/repositories/itemsRepository';
 import { type LedgerInput, ledgersRepository } from '~/lib/repositories/ledgersRepository';
 import { transactionLocationFields } from '~/lib/repositories/mappers';
@@ -437,6 +441,7 @@ import {
   dateForNewTransaction,
   dateKeepingTimeOfDay,
   dayKeyFromDateLocal,
+  dayKeyFromIsoLocal,
   formatHours,
   normalizeMoneyAmount,
   normalizeMonthKey,
@@ -457,6 +462,7 @@ import {
   updateTransactionsByDateDesc,
 } from '~/utils/transactions';
 import {
+  compareText,
   editDropsDayOrder,
   insertTransactionsByDateDesc,
   transactionsAfterTimeZoneChange,
@@ -1035,7 +1041,12 @@ interface AppContextValue extends Omit<AppState, 'transactions'> {
 
   /** Returns the id of the newly created (optimistically inserted) transaction. */
   createTransaction: (input: CreateTransactionInput, meta?: CreateTransactionMeta) => string;
-  updateTransaction: (id: string, input: Partial<CreateTransactionInput>) => void;
+  updateTransaction: (
+    id: string,
+    input: Partial<CreateTransactionInput>,
+    /** Told once the write has landed, or was refused. */
+    afterWrite?: (stored: boolean) => void,
+  ) => void;
   /**
    * Adds, changes or removes a transfer's fee (null or 0 removes it). Pass the
    * transfer as it stands after the save. See `features/transactions/lib/transferFee.ts`.
@@ -3442,7 +3453,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           // Money moved between two investments: the other one follows.
           const transferId = current?.transactionId;
           investmentsRepository.saveTrade(holdingId, trade, entryId, () => {
-            if (transferId) settleInvestmentTransfer(transferId, false);
+            if (transferId) settleInvestmentTransfer(transferId);
           });
         },
         {
@@ -4735,7 +4746,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               let invested = false;
               getSQLite().withTransactionSync(() => {
                 transactionsRepository.createWithId(id, normalizedInput, now);
-                invested = settleInvestmentTransfer(id, true);
+                invested = settleInvestmentTransfer(id);
               });
               if (invested) refreshInvestments();
             } else {
@@ -4953,12 +4964,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             const nextAccount = nextAccountId
               ? accounts.find((account) => account.id === nextAccountId)
               : null;
-            // A loan cannot pay one; the fee then stays where it was.
+            // A loan or an investment on its own cannot pay one; the fee then stays where it was.
             if (
               transfer &&
               nextAccountId &&
               nextAccountId !== fee.accountId &&
-              canChargeTransferFee(nextAccount)
+              canChargeTransferFee(
+                nextAccount && {
+                  ...nextAccount,
+                  solo: soloHoldingOf(nextAccount.id, investmentHoldings) !== null,
+                },
+              )
             ) {
               follow.accountId = nextAccountId;
               // The fee's charge is in its current account's currency, which
@@ -5183,34 +5199,45 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         try {
           // What a transfer put into an investment follows its new amount, day or accounts.
           let invested = false;
+          const worth = worthAccountIds();
+          const touches = (id: string) => {
+            const before = transactionById.get(id);
+            const after = { ...before, ...inputById.get(id) };
+            return [before, after].some(
+              (side) =>
+                side?.type === 'transfer' &&
+                (worth.has(side.fromAccountId ?? '') || worth.has(side.toAccountId ?? '')),
+            );
+          };
           const moved = normalizedUpdates.filter(
             ({ id, input }) =>
-              (input.type ?? transactionById.get(id)?.type) === 'transfer' &&
               (movesOtherAccounts(input) ||
                 'amount' in input ||
                 'toAmount' in input ||
-                'date' in input),
+                'date' in input) &&
+              touches(id),
           );
-          const unlinked = normalizedUpdates.filter(
-            ({ id, input }) =>
-              movesOtherAccounts(input) && transactionById.get(id)?.type === 'transfer',
-          );
-          const touched = [...new Set([...moved, ...unlinked].map(({ id }) => id))];
+          // Oldest first, and what comes in before what goes out: a withdrawal
+          // can need the deposit that moves with it.
+          const dayOf = ({ id, input }: (typeof moved)[number]) =>
+            dayKeyFromIsoLocal(input.date ?? transactionById.get(id)?.date ?? '');
+          const goesOut = ({ id, input }: (typeof moved)[number]) =>
+            worth.has((input.fromAccountId ?? transactionById.get(id)?.fromAccountId) || '')
+              ? 1
+              : 0;
+          moved.sort((a, b) => compareText(dayOf(a), dayOf(b)) || goesOut(a) - goesOut(b));
           transactionsRepository.updateMany(normalizedUpdates, nextUpdatedAt, (write) => {
-            if (touched.length === 0) {
+            if (moved.length === 0) {
               write();
               return;
             }
-            changeTransfers(touched, () => {
-              write();
-              for (const { id, input } of moved) {
-                const before = transactionById.get(id);
-                const starts = (['type', 'fromAccountId', 'toAccountId'] as const).some(
-                  (key) => key in input && input[key] !== before?.[key],
-                );
-                if (settleInvestmentTransfer(id, starts)) invested = true;
-              }
-            });
+            changeTransfers(
+              moved.map(({ id }) => id),
+              () => {
+                write();
+                for (const { id } of moved) if (settleInvestmentTransfer(id)) invested = true;
+              },
+            );
           });
           stored = true;
           // A transfer that no longer pays for its trade: the trade let go of it.
@@ -6617,8 +6644,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const updateTransaction = useCallback(
-    (id: string, input: Partial<CreateTransactionInput>) => {
-      updateTransactionsBulk([{ id, input }]);
+    (
+      id: string,
+      input: Partial<CreateTransactionInput>,
+      afterWrite?: (stored: boolean) => void,
+    ) => {
+      updateTransactionsBulk([{ id, input }], { afterWrite });
     },
     [updateTransactionsBulk],
   );

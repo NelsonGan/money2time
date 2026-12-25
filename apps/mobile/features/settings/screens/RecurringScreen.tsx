@@ -30,6 +30,7 @@ import {
   HoldingMenuSheet,
 } from '~/features/investments/components/HoldingMenuSheet';
 import { countRepeating } from '~/features/investments/lib/contributions';
+import { soloAccountIds } from '~/features/investments/lib/soloInvestments';
 import {
   CalendarPage,
   calendarPageHeight,
@@ -70,6 +71,7 @@ import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { useProGate } from '~/hooks/useProGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
+import { contributionDaysAdded } from '~/lib/repositories/investmentContributions';
 import { triggerHaptic } from '~/services/haptics';
 import type { RecurringTransactionRule } from '~/types';
 import { isAccountArchived } from '~/utils/accountArchive';
@@ -172,6 +174,7 @@ export function RecurringScreen({
     recurringRules: storedRules,
     instalmentPlans,
     investmentHoldings,
+    investmentEntries,
     getCategoryById,
     getTrueHourlyRateForDate,
     rateTable,
@@ -188,7 +191,13 @@ export function RecurringScreen({
   accountsRef.current = accounts;
   const ownRules = useMemo(() => {
     if (!storedRules.some((rule) => rule.feeAmount != null)) return storedRules;
-    const accountById = new Map(accountsRef.current.map((account) => [account.id, account]));
+    const solo = soloAccountIds(investmentHoldings);
+    const accountById = new Map(
+      accountsRef.current.map((account) => [
+        account.id,
+        { type: account.type, solo: solo.has(account.id) },
+      ]),
+    );
     return storedRules.map((rule) =>
       rule.feeAmount != null && !recurringRuleChargesFee(rule, (id) => accountById.get(id))
         ? { ...rule, ...NO_RECURRING_RULE_FEE }
@@ -196,7 +205,7 @@ export function RecurringScreen({
     );
     // accountTypesKey stands in for the accounts: only their types matter here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accountTypesKey, storedRules]);
+  }, [accountTypesKey, investmentHoldings, storedRules]);
   const monthCycle = monthCycleOf(settings);
   // Changed on the screen over this one, which should not wait for these pages.
   const design = useDeferredValue(settings.recurringCalendarDesign);
@@ -213,7 +222,7 @@ export function RecurringScreen({
   const todayKey = dayKeyFromDateLocal(new Date());
   /** The rules, and the money investments are given by themselves. */
   const recurringRules = useMemo(() => {
-    const contributions = contributionRules(investmentHoldings, todayKey);
+    const contributions = contributionRules(investmentHoldings, todayKey, contributionDaysAdded);
     return contributions.length > 0 ? [...ownRules, ...contributions] : ownRules;
   }, [investmentHoldings, ownRules, todayKey]);
 
@@ -298,9 +307,13 @@ export function RecurringScreen({
   const runs = useMemo(
     () => [
       ...collectRecurringRuns(transactions, planRuleIds, toReporting),
-      ...contributionRuns(transactions, investmentHoldings),
+      ...contributionRuns(
+        investmentEntries,
+        investmentHoldings,
+        new Map(transactions.map((transaction) => [transaction.id, transaction])),
+      ),
     ],
-    [investmentHoldings, planRuleIds, toReporting, transactions],
+    [investmentEntries, investmentHoldings, planRuleIds, toReporting, transactions],
   );
 
   const monthKeyAt = useCallback(
