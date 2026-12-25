@@ -34,7 +34,7 @@ import { ColumnCornerView } from '~/components/layout/ColumnGutter';
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
 import { ADD_FAB_SIZE, AddFabButton } from '~/components/navigation/AddFab';
 import { EdgeSwipeBackContainer } from '~/components/navigation/EdgeSwipeBackContainer';
-import { MonthControlsHeader } from '~/components/navigation/MonthControlsHeader';
+import { MonthSectionHeader } from '~/components/navigation/MonthSectionHeader';
 import {
   ACCOUNT_HERO_LOGO_SIZE,
   AccountEditButton,
@@ -4717,13 +4717,12 @@ export function AccountsScreen({
                   </View>
                 </AccountHero>
               </View>
-              <MonthControlsHeader
+              <MonthSectionHeader
                 monthLabel={activePagerPeriod.label}
                 monthRangeLabel={activePagerPeriod.rangeLabel}
                 onPrevMonth={() => scrollToRelativePage(-1)}
                 onNextMonth={() => scrollToRelativePage(1)}
                 onMonthPress={() => setIsMonthPickerOpen(true)}
-                hideTitleRow
                 summary={detailSummaryNode}
               />
             </>
