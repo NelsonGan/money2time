@@ -91,9 +91,12 @@ function settleSide(
   if (!account) return false;
   const rates = openRates();
   // With no rate it waits as cash.
-  if (resolveRate(account.currency, holding.currency, rates) === null) return false;
+  if (!current && resolveRate(account.currency, holding.currency, rates) === null) return false;
+  // Corrected, it stays at the rate it was made at: a new date is not a new price.
   const inHolding = (amount: number) =>
-    convert(amount, account.currency, holding.currency, rates).value;
+    current?.cashAmount
+      ? (amount * current.quantity) / Math.abs(current.cashAmount)
+      : convert(amount, account.currency, holding.currency, rates).value;
   const day = dayKeyFromIsoLocal(transfer.date);
 
   let cash = side === 'in' ? (transfer.toAmount ?? transfer.amount) : transfer.amount;

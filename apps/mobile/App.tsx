@@ -173,6 +173,7 @@ import {
   setPendingCategoryIconPicker,
 } from '~/features/settings/lib/categoryIconPickerBridge';
 import { LIFETIME_SALE_OTHER_PLANS_SOURCE } from '~/features/settings/lib/lifetimeSale';
+import { holdingOfContributionRule } from '~/features/settings/lib/recurringContributions';
 import {
   newRecurringRuleBridge,
   recurringTemplateBridge,
@@ -1020,7 +1021,10 @@ function MainShellScreen({
 
   const openRecurringEditor = useCallback(
     (ruleId?: string) => {
-      if (ruleId) {
+      const holdingId = ruleId ? holdingOfContributionRule(ruleId) : null;
+      if (holdingId) {
+        navigation.navigate('InvestmentContribution', { holdingId });
+      } else if (ruleId) {
         navigation.navigate('RecurringRule', { ruleId });
       } else {
         navigation.navigate('RecurringEditor');
@@ -2405,7 +2409,6 @@ function InvestmentDetailRouteScreen({
       onAddFreeUnits={() =>
         navigation.navigate('InvestmentEntry', { holdingId, type: 'buy', free: true })
       }
-      onOpenContribution={() => navigation.navigate('InvestmentContribution', { holdingId })}
       onOpenInterest={() => navigation.navigate('InvestmentInterest', { holdingId })}
       onCorrectInterest={(due) => navigation.navigate('InvestmentPayout', { holdingId, due })}
       onMove={() => navigation.navigate('InvestmentMove', { holdingId })}
@@ -3091,6 +3094,11 @@ function SettingsRecurringRouteScreen({ navigation }: RootStackRouteProps<'Setti
     <RecurringScreen
       onBack={() => navigation.goBack()}
       onOpenEditor={(ruleId) => {
+        const holdingId = ruleId ? holdingOfContributionRule(ruleId) : null;
+        if (holdingId) {
+          navigation.navigate('InvestmentContribution', { holdingId });
+          return;
+        }
         if (ruleId) {
           navigation.navigate('RecurringRule', { ruleId });
           return;

@@ -1,5 +1,4 @@
 import {
-  contributionAfter,
   contributionFrom,
   contributionTrade,
   dueContributions,
@@ -28,8 +27,7 @@ describe('money an investment is given by itself', () => {
   });
 
   it('goes on from the first, keeping its day after a shorter month', () => {
-    const contribution = contributionAfter('2026-01-31', monthly, money)!;
-    expect(contribution).toEqual({ ...money, ...monthly, anchorDay: 31, startDate: '2026-02-28' });
+    const contribution = { ...money, ...monthly, anchorDay: 31, startDate: '2026-02-28' };
     expect(dueContributions(contribution, '2026-04-30')).toEqual({
       days: ['2026-02-28', '2026-03-31', '2026-04-30'],
       nextDate: '2026-05-31',
@@ -77,7 +75,7 @@ describe('money an investment is given by itself', () => {
   });
 
   it('has none due before its day', () => {
-    const contribution = contributionAfter('2026-12-01', monthly, money)!;
+    const contribution = { ...money, ...monthly, anchorDay: 1, startDate: '2027-01-01' };
     expect(dueContributions(contribution, '2026-12-31').days).toEqual([]);
     expect(dueContributions(contribution, '2027-01-01').days).toEqual(['2027-01-01']);
   });

@@ -29,7 +29,6 @@ import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
 import { ActionCircles, type CircleAction } from '~/features/investments/components/ActionCircles';
 import { CashRow } from '~/features/investments/components/CashRow';
-import { ContributionRow } from '~/features/investments/components/ContributionRow';
 import { EarnedRows } from '~/features/investments/components/EarnedRows';
 import { GainPill } from '~/features/investments/components/GainPill';
 import { HistoryRow } from '~/features/investments/components/HistoryRow';
@@ -45,7 +44,6 @@ import { useHolding } from '~/features/investments/hooks/useInvestmentAccounts';
 import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMoney';
 import { useMoveTargets } from '~/features/investments/hooks/useMoveTargets';
 import { isJoinedPrice, marketPriceHistory } from '~/features/investments/lib/autoPrice';
-import { dueContributions } from '~/features/investments/lib/contributions';
 import type { EntryTone } from '~/features/investments/lib/entryTone';
 import {
   interestByMonth,
@@ -85,8 +83,6 @@ interface InvestmentDetailScreenProps {
   onCorrectInterest: (due: { date: string; amount: number }) => void;
   /** Record units got for nothing. */
   onAddFreeUnits: () => void;
-  /** Change or stop the money it is given by itself. */
-  onOpenContribution: () => void;
   onMove: () => void;
   /** Fill in what it was worth on earlier days. */
   onAddPastPrices: () => void;
@@ -103,7 +99,6 @@ export function InvestmentDetailScreen({
   onOpenInterest,
   onCorrectInterest,
   onAddFreeUnits,
-  onOpenContribution,
   onMove,
   onAddPastPrices,
   onOpenCash,
@@ -486,17 +481,6 @@ export function InvestmentDetailScreen({
           realisedGain={position.realisedGain}
           money={(amount) => money(amount, holding.currency, true)}
         />
-
-        {holding.contribution ? (
-          <ContributionRow
-            amount={money(holding.contribution.amount, holding.currency, true)}
-            when={formatShortDate(
-              dueContributions(holding.contribution, today).nextDate,
-              settings.locale,
-            )}
-            onPress={onOpenContribution}
-          />
-        ) : null}
 
         {/* Its account's balance counts this money, so it has to show here. */}
         {solo && cash !== 0 ? (

@@ -751,20 +751,23 @@ export function AccountPickerSheet({
 }) {
   const t = useTranslations("dashboard.edit");
   const cashLabel = useTranslations("dashboard.accounts.investment")("cash");
-  const { fullModel: model, hidden: masked } = useDashboard();
+  const { fullModel: model, hidden: masked, link } = useDashboard();
   const f = useFormat();
   const [hide, setHide] = useState(() => readHideBalances() || masked);
   const sides = useMemo(() => {
     const offered = (account: Account) => {
       const single = account.investment?.solo ? account.investment.holdings[0] : null;
-      return account.id === value || ((!single || (forTransfer && single.unit === "value")) && (!filter || filter(account)));
+      return account.id === value || ((!single || (forTransfer && link.investmentTransfers && single.unit === "value")) && (!filter || filter(account)));
     };
-    const side = (invests: boolean) =>
-      accountSections(model, [value])
+    const side = (invests: boolean) => {
+      const listed = accountSections(model, [value])
         .map((section) => ({ ...section, accounts: section.accounts.filter((account) => !!account.investment === invests && offered(account)) }))
         .filter((section) => section.accounts.length);
+      // Alone, the ungrouped ones need no heading to tell them apart.
+      return listed.length === 1 && listed[0].title === "" ? [{ ...listed[0], title: null }] : listed;
+    };
     return { accounts: side(false), investments: side(true) };
-  }, [model, value, filter, forTransfer]);
+  }, [model, value, filter, forTransfer, link.investmentTransfers]);
   const [picked, setPicked] = useState<"accounts" | "investments">(() => (value && model.accountById.get(value)?.investment ? "investments" : "accounts"));
   const bothSides = sides.accounts.length > 0 && sides.investments.length > 0;
   const sections = bothSides ? sides[picked] : sides.accounts.length ? sides.accounts : sides.investments;

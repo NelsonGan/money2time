@@ -725,6 +725,7 @@ export function DashboardApp() {
       endedAlbumDelete: phoneTakesEndedAlbumDelete(cached.meta),
       issuerCards: Array.isArray(cached.meta.features) && cached.meta.features.includes("issuer-cards"),
       incomeTransfers: Array.isArray(cached.meta?.features) && cached.meta.features.includes("income-transfers"),
+      investmentTransfers: Array.isArray(cached.meta?.features) && cached.meta.features.includes("investment-transfers"),
       countedTransferRules: phoneTakesCountedTransferRules(cached.meta),
       error,
       needsPhone,

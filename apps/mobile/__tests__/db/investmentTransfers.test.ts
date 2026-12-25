@@ -167,3 +167,18 @@ it('adds every run of a recurring transfer, once', () => {
   expect(state(kdi)).toEqual({ value: 1300, invested: 1300, gain: 0, cash: 0 });
   expect(bankBalance()).toBe(4700);
 });
+
+it('keeps the rate a transfer was made at when only its day is corrected', () => {
+  const holding = investmentsRepository.listHoldings().find((h) => h.accountId === kdi)!;
+  move(bank, kdi, 200);
+  // Made when 200 was worth 50 of what the investment is priced in.
+  app.db.runSync('UPDATE investment_entries SET quantity = 50 WHERE transaction_id = ?', ['t1']);
+  transactionsRepository.update('t1', { date: '2026-10-06' });
+  settleInvestmentTransfer('t1', false);
+  const line = () =>
+    investmentsRepository.listEntries([holding]).find((entry) => entry.transactionId === 't1');
+  expect(line()).toMatchObject({ date: '2026-10-06', quantity: 50, cashAmount: -200 });
+  transactionsRepository.update('t1', { amount: 400 });
+  settleInvestmentTransfer('t1', false);
+  expect(line()).toMatchObject({ quantity: 100, cashAmount: -400 });
+});

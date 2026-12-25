@@ -109,7 +109,8 @@ export type TransferMeta = {
    * `ended-album-delete` that it deletes an album no longer shared;
    * `counted-transfer-rules` that a recurring transfer rule may carry
    * `countsAsExpense` and its category; `issuer-cards` that account edits
-   * may set a bank or wallet design. Absent
+   * may set a bank or wallet design; `investment-transfers` that a transfer
+   * to an investment on its own adds to it. Absent
    * from an older app, which refuses a field or module it does not know.
    *
    * This page does not name `issuer-cards`, `credit-due-days-after`, `ended-album-delete` or
