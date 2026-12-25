@@ -1,7 +1,10 @@
 import { openDatabaseAsync } from 'expo-sqlite';
 
 import { captureTriggersSql } from '~/features/cloudSync/lib/capture';
-import { sharedLedgerFor } from '~/features/cloudSync/services/sharedLedgerStore';
+import {
+  getDeferredLedgerDeletes,
+  sharedLedgerFor,
+} from '~/features/cloudSync/services/sharedLedgerStore';
 import { getDb, getSQLite } from '~/lib/db/client';
 import { setActiveLedgerId } from '~/lib/db/ledgerScope';
 import { transactionsRepository } from '~/lib/repositories/transactionsRepository';
@@ -27,6 +30,7 @@ jest.mock('~/services/resetAutomationCaptureData', () => ({
 }));
 jest.mock('~/features/cloudSync/services/sharedLedgerStore', () => ({
   sharedLedgerFor: jest.fn(),
+  getDeferredLedgerDeletes: jest.fn(() => []),
 }));
 jest.mock('~/utils/categoryIconMatcher', () => ({ suggestCategoryIcon: jest.fn(() => 'meal') }));
 jest.mock('drizzle-orm', () => ({
@@ -174,14 +178,19 @@ function imported(): Row[] {
     );
 }
 
-/** The transactions waiting to be uploaded, as their place in the ledger, in upload order. */
-function queued(): unknown[] {
-  return app
-    .all(
-      `SELECT t.note, t.amount, t.type FROM sync_outbox o JOIN transactions t ON t.id = o.row_id
-        WHERE o.table_name = 'transactions' ORDER BY o.seq`,
-    )
-    .map(Object.values);
+/** The transactions waiting to be uploaded, in upload order: the ids of deleted ones, and the rows still there. */
+function queued(): { deleted: unknown[]; written: unknown[] } {
+  const rows = app.all(
+    `SELECT o.row_id, t.id, t.note, t.amount, t.type
+      FROM sync_outbox o LEFT JOIN transactions t ON t.id = o.row_id
+      WHERE o.table_name = 'transactions' ORDER BY o.seq`,
+  );
+  return {
+    deleted: rows.filter((row) => row.id === null).map((row) => row.row_id),
+    written: rows
+      .filter((row) => row.id !== null)
+      .map(({ note, amount, type }) => [note, amount, type]),
+  };
 }
 
 /** Every table's rows. */
@@ -200,20 +209,26 @@ it('writes the rows and upload queue an insert per entry writes', () => {
     ...Array.from({ length: 1100 }, (_, i) => ({ amount: (i * 7919) / 100, content: `n${i}` })),
     ...ODD_ROWS.slice(0, 11),
   ];
-  const bulk = replaceLedgerWithBackup(backup(rows), 'RM');
+  // A currency code, not a symbol: the clean-up after the write then changes
+  // no row, and only the insert itself can put an entry in the queue.
+  const bulk = replaceLedgerWithBackup(backup(rows), 'CHF');
   const bulkRows = imported();
   const bulkQueue = queued();
+  const bulkIds = app.all("SELECT id FROM transactions WHERE ledger_id = 'default'");
 
   jest.spyOn(transactionsRepository, 'createMany').mockImplementation((inputs) => {
     for (const input of inputs) transactionsRepository.create(input);
   });
-  const oneByOne = replaceLedgerWithBackup(backup(rows), 'RM');
+  const oneByOne = replaceLedgerWithBackup(backup(rows), 'CHF');
 
   expect(bulk).toEqual(oneByOne);
   expect(bulkRows).toHaveLength(bulk.transactions + bulk.transfers);
   expect(bulkRows).toEqual(imported());
-  expect(bulkQueue).toHaveLength(bulkRows.length);
-  expect(bulkQueue).toEqual(queued());
+  expect(bulkQueue.deleted).toEqual(['kept']);
+  expect(bulkQueue.written).toHaveLength(bulkRows.length);
+  expect(bulkQueue.written).toEqual(queued().written);
+  // The second import deleted every entry of the first, and says so too.
+  expect(new Set(queued().deleted)).toEqual(new Set(['kept', ...bulkIds.map(({ id }) => id)]));
 });
 
 it('keeps entries of the same moment in the order of the backup', () => {
@@ -297,6 +312,35 @@ describe('reading the file', () => {
     const before = wholeDatabase();
     await expect(importMoneyManagerBackupFromUri('file:///tmp/a.mmbak', 'RM')).rejects.toThrow();
     expect(wholeDatabase()).toEqual(before);
+    expect(resetAutomationCaptureData).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [
+      'was deleted by sync',
+      () => app.db.execSync("UPDATE ledgers SET deleted_at = 'x' WHERE id = 'work'"),
+    ],
+    [
+      'is a shared one this phone let go of',
+      () => jest.mocked(getDeferredLedgerDeletes).mockReturnValue(['work']),
+    ],
+  ])('never writes into a ledger that %s while the file was read', async (_, goes) => {
+    setActiveLedgerId('work');
+    let before = {};
+    const readTables = ['ZINOUTCOME', 'ZASSET', 'ZCATEGORY'];
+    jest.mocked(openDatabaseAsync).mockResolvedValue(
+      file(readTables, () => {
+        goes();
+        before = wholeDatabase();
+      }) as never,
+    );
+    // It is still the open ledger: closing it waits for a later write.
+    await expect(importMoneyManagerBackupFromUri('file:///tmp/a.mmbak', 'RM')).rejects.toThrow();
+    jest.mocked(getDeferredLedgerDeletes).mockReturnValue([]);
+    expect(wholeDatabase()).toEqual(before);
+    expect(app.all("SELECT id FROM transactions WHERE ledger_id = 'work'")).toEqual([
+      { id: 'other' },
+    ]);
     expect(resetAutomationCaptureData).not.toHaveBeenCalled();
   });
 

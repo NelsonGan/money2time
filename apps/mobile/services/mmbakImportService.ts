@@ -1,7 +1,8 @@
 import { openDatabaseAsync } from 'expo-sqlite';
 
+import { getDeferredLedgerDeletes } from '~/features/cloudSync/services/sharedLedgerStore';
 import { getDb, getSQLite } from '~/lib/db/client';
-import { getActiveLedgerId, inActiveLedger } from '~/lib/db/ledgerScope';
+import { DEFAULT_LEDGER_ID, getActiveLedgerId, inActiveLedger } from '~/lib/db/ledgerScope';
 import { normalizeCurrencyColumns } from '~/lib/db/normalizeCurrencies';
 import { normalizeIconColumns } from '~/lib/db/normalizeIcons';
 import {
@@ -89,18 +90,34 @@ function purgeDataForImport() {
 }
 
 /**
+ * Whether `ledgerId` is still the open ledger and here to stay. While the file
+ * is read, sync can delete the ledger or let go of a shared one. It stays open
+ * for a moment after that, so being open is not enough.
+ */
+function canReplaceLedger(ledgerId: string): boolean {
+  return (
+    getActiveLedgerId() === ledgerId &&
+    !getDeferredLedgerDeletes().includes(ledgerId) &&
+    (ledgerId === DEFAULT_LEDGER_ID || ledgersRepository.getById(ledgerId) !== null)
+  );
+}
+
+/**
  * Replaces the open ledger's data with a backup's, all or nothing: a failure
- * anywhere leaves the ledger as it was. App-level and hourly wage settings
- * are kept.
+ * anywhere leaves the ledger as it was, and so does a ledger other than
+ * `ledgerId` being open, or that one going away. App-level and hourly wage
+ * settings are kept.
  */
 export function replaceLedgerWithBackup(
   data: MMBackupData,
   currencySymbol: string,
+  ledgerId: string = getActiveLedgerId(),
 ): MMImportSummary {
   const sqlite = getSQLite();
   let summary: MMImportSummary | null = null;
   try {
     sqlite.withTransactionSync(() => {
+      if (!canReplaceLedger(ledgerId)) throw new Error(I18n.t('errors.import_failed_generic'));
       purgeDataForImport();
       summary = writeImportedData(data, currencySymbol);
       // Money Manager rows are written with the currency symbol — normalize to
@@ -152,12 +169,7 @@ export async function importMoneyManagerBackupFromUri(
       .catch((error: unknown) => reportError(error, { scope: 'mmbak_close' }));
   }
 
-  // Sync can close the open ledger while the file is read (deleted on another
-  // phone): never replace a ledger the user did not pick.
-  if (getActiveLedgerId() !== ledgerId) {
-    throw new Error(I18n.t('errors.import_failed_generic'));
-  }
-  const summary = replaceLedgerWithBackup(data, currencySymbol);
+  const summary = replaceLedgerWithBackup(data, currencySymbol, ledgerId);
   // The queued payment alerts belong to the data just replaced.
   resetAutomationCaptureData(appUserId);
   return summary;
