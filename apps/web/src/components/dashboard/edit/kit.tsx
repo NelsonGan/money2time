@@ -684,10 +684,32 @@ export function accountSections(model: Model, keep?: (string | null | undefined)
   return sections;
 }
 
+/** Tabs that stand as a sheet's title: its words side by side, the open one underlined. */
+function TitleTabs<T extends string>({ options, value, onChange, label }: { options: { value: T; label: string }[]; value: T; onChange: (value: T) => void; label: string }) {
+  return (
+    <span role="tablist" aria-label={label} className="flex min-w-0 items-center gap-4">
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          role="tab"
+          aria-selected={option.value === value}
+          onClick={() => onChange(option.value)}
+          className={`min-w-0 truncate border-b-2 pb-1 font-extrabold transition-colors ${option.value === value ? "border-primary text-foreground" : "border-transparent text-foreground-muted hover:text-foreground"}`}
+        >
+          {option.label}
+        </button>
+      ))}
+    </span>
+  );
+}
+
 /**
  * The app's account picker: grouped tiles with balances, an eye to hide them.
- * An investment on its own is left out, as in the app: money goes into it
- * through its own page there, which says what it bought.
+ * Accounts and investments are on two tabs. An investment on its own is left
+ * out, as in the app: money goes into it through its own page there, which says
+ * what it bought. A transfer (`forTransfer`) lists one tracked by its worth,
+ * where the money is all there is to record.
  */
 export function AccountPickerSheet({
   value,
@@ -696,34 +718,59 @@ export function AccountPickerSheet({
   disabledId,
   filter,
   title,
+  forTransfer = false,
 }: {
   value: string | null;
   onChange: (id: string) => void;
   onClose: () => void;
   disabledId?: string | null;
+  forTransfer?: boolean;
   filter?: (account: Account) => boolean;
   title?: string;
 }) {
   const t = useTranslations("dashboard.edit");
-  const { fullModel: model, hidden: masked } = useDashboard();
+  const cashLabel = useTranslations("dashboard.accounts.investment")("cash");
+  const { fullModel: model, hidden: masked, link } = useDashboard();
   const f = useFormat();
   const [hide, setHide] = useState(() => readHideBalances() || masked);
-  const sections = useMemo(
-    () =>
-      accountSections(model, [value])
-        .map((section) => ({ ...section, accounts: section.accounts.filter((account) => (!account.investment?.solo && (!filter || filter(account))) || account.id === value) }))
-        .filter((section) => section.accounts.length),
-    [model, value, filter],
-  );
+  const sides = useMemo(() => {
+    const offered = (account: Account) => {
+      const single = account.investment?.solo ? account.investment.holdings[0] : null;
+      return account.id === value || ((!single || (forTransfer && link.investmentTransfers && single.unit === "value")) && (!filter || filter(account)));
+    };
+    const side = (invests: boolean) => {
+      const listed = accountSections(model, [value])
+        .map((section) => ({ ...section, accounts: section.accounts.filter((account) => !!account.investment === invests && offered(account)) }))
+        .filter((section) => section.accounts.length);
+      // Alone, the ungrouped ones need no heading to tell them apart.
+      return listed.length === 1 && listed[0].title === "" ? [{ ...listed[0], title: null }] : listed;
+    };
+    return { accounts: side(false), investments: side(true) };
+  }, [model, value, filter, forTransfer, link.investmentTransfers]);
+  const [picked, setPicked] = useState<"accounts" | "investments">(() => (value && model.accountById.get(value)?.investment ? "investments" : "accounts"));
+  const bothSides = sides.accounts.length > 0 && sides.investments.length > 0;
+  const sections = bothSides ? sides[picked] : sides.accounts.length ? sides.accounts : sides.investments;
   const toggleHide = () => {
     setHide((current) => {
       writeHideBalances(!current);
       return !current;
     });
   };
+  // The two sides are the title, unless the sheet has one of its own.
+  const tabs = bothSides ? (
+    <TitleTabs
+      label={t("accounts")}
+      value={picked}
+      onChange={setPicked}
+      options={[
+        { value: "accounts", label: t("accounts") },
+        { value: "investments", label: t("investments") },
+      ]}
+    />
+  ) : null;
   return (
     <Sheet
-      title={title ?? t("accounts")}
+      title={title ?? tabs ?? t("accounts")}
       onClose={onClose}
       headerAction={
         <button
@@ -736,6 +783,7 @@ export function AccountPickerSheet({
         </button>
       }
     >
+      {title && tabs ? <div className="mb-4">{tabs}</div> : null}
       {sections.length ? (
         <div className="space-y-4">
           {sections.map((section, index) => (
@@ -749,8 +797,9 @@ export function AccountPickerSheet({
                 {section.accounts.map((account) => {
                   const active = account.id === value;
                   const disabled = account.id === disabledId;
-                  // Only the cash of an investment account can pay or be paid.
-                  const balance = account.investment?.cash ?? account.balance;
+                  // Only the cash of a portfolio can pay or be paid.
+                  const portfolio = account.investment && !account.investment.solo ? account.investment : null;
+                  const balance = portfolio?.cash ?? account.balance;
                   const negative = account.investment ? balance < 0 : account.netBase < 0;
                   return (
                     <button
@@ -770,7 +819,7 @@ export function AccountPickerSheet({
                       <span className="min-w-0 flex-1">
                         <span className={`block truncate text-[14px] font-bold ${active ? "text-primary-dark" : "text-foreground"}`}>{account.name}</span>
                         <span className={`block truncate text-[12px] tabular ${negative ? "text-error" : "text-foreground-muted"}`}>
-                          {hide ? "•••••" : f.foreign(balance, account.currency)}
+                          {hide ? "•••••" : `${portfolio ? `${cashLabel} ` : ""}${f.foreign(balance, account.currency)}`}
                         </span>
                       </span>
                       {active ? <Check /> : null}

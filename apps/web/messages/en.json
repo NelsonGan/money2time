@@ -1656,6 +1656,7 @@
       "differentAccount": "Must be different account",
       "accountLabel": "Account",
       "accounts": "Accounts",
+      "investments": "Investments",
       "categoryLabel": "Category",
       "categories": "Categories",
       "options": "Transaction options",

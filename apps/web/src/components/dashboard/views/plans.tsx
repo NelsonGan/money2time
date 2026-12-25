@@ -241,7 +241,9 @@ export function RecurringView() {
   const [deleting, setDeleting] = useState<string | null>(null);
   // As the app's create button: the free plan stops at its limit before the form opens.
   const openNew = () => {
-    if (!link.pro && fullModel.recurring.length >= FREE_MAX_RECURRING_RULES) paywall("recurring");
+    // Money an investment is given by itself counts too, as in the app.
+    const contributions = fullModel.accounts.flatMap((account) => account.investment?.holdings.filter((holding) => holding.contribution) ?? []);
+    if (!link.pro && fullModel.recurring.length + contributions.length >= FREE_MAX_RECURRING_RULES) paywall("recurring");
     else setEditing(null);
   };
   const hrs = (v: number) => hoursAt(model, v);

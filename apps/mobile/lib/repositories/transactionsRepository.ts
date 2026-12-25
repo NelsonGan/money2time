@@ -34,7 +34,7 @@ import {
   type TransactionRelationLookups,
   transactionRelations,
 } from './mappers';
-import { forgetLostTradeTransfers } from './tradeTransfers';
+import { dropTransferLines, forgetLostTradeTransfers } from './tradeTransfers';
 import { transactionSplitsRepository } from './transactionSplitsRepository';
 
 /**
@@ -336,6 +336,12 @@ function bulkInsertJson(rows: unknown[][]): string {
 /** Whether an edit can take a transfer away from the accounts it was between. */
 export function movesOtherAccounts(input: Partial<CreateTransactionInput>): boolean {
   return 'type' in input || 'fromAccountId' in input || 'toAccountId' in input;
+}
+
+/** After transfers were deleted or sent elsewhere: what they did to investments follows. */
+function letGoOfTrades(now: string) {
+  dropTransferLines(now);
+  forgetLostTradeTransfers(now);
 }
 
 /** Who added an entry is fixed at its insert: an update never carries it. */
@@ -917,7 +923,7 @@ class TransactionsRepository {
       })
       .where(and(eq(transactionsTable.id, id), isNull(transactionsTable.deletedAt)))
       .run();
-    if (movesOtherAccounts(updates)) forgetLostTradeTransfers(now);
+    if (movesOtherAccounts(updates)) letGoOfTrades(now);
   }
 
   /**
@@ -928,6 +934,8 @@ class TransactionsRepository {
   updateMany(
     updates: { id: string; input: Partial<CreateTransactionInput> }[],
     now: string = nowIso(),
+    /** Runs the write with whatever has to be saved with it, or not at all. */
+    around: (write: () => void) => void = (write) => write(),
   ) {
     if (updates.length === 0) return;
     const sqlite = getSQLite();
@@ -935,20 +943,22 @@ class TransactionsRepository {
 
     sqlite.execSync('BEGIN');
     try {
-      for (let index = 0; index < updates.length; index += 1) {
-        const update = updates[index];
-        if (!update) continue;
-        const { id } = update;
-        const input = normalizeTransactionInput(withoutCreator(update.input));
-        db.update(transactionsTable)
-          .set({
-            ...input,
-            updatedAt: now,
-          })
-          .where(and(eq(transactionsTable.id, id), isNull(transactionsTable.deletedAt)))
-          .run();
-      }
-      if (updates.some(({ input }) => movesOtherAccounts(input))) forgetLostTradeTransfers(now);
+      around(() => {
+        for (let index = 0; index < updates.length; index += 1) {
+          const update = updates[index];
+          if (!update) continue;
+          const { id } = update;
+          const input = normalizeTransactionInput(withoutCreator(update.input));
+          db.update(transactionsTable)
+            .set({
+              ...input,
+              updatedAt: now,
+            })
+            .where(and(eq(transactionsTable.id, id), isNull(transactionsTable.deletedAt)))
+            .run();
+        }
+        if (updates.some(({ input }) => movesOtherAccounts(input))) letGoOfTrades(now);
+      });
       sqlite.execSync('COMMIT');
     } catch (error) {
       sqlite.execSync('ROLLBACK');
@@ -998,7 +1008,7 @@ class TransactionsRepository {
         )
         .run();
     }
-    forgetLostTradeTransfers(now);
+    letGoOfTrades(now);
   }
 
   /** Moves every non-deleted transaction in `fromCategoryIds` to `toCategoryId`. */

@@ -20,6 +20,7 @@ import { spacing } from '~/constants/designSystem';
 import { useApp, useTransactions } from '~/context/AppContext';
 import { getCalendarWeekdayLabels } from '~/features/calendar/lib/calendarBuild';
 import { countRepeating } from '~/features/investments/lib/contributions';
+import { soloAccountIds } from '~/features/investments/lib/soloInvestments';
 import {
   CalendarPage,
   calendarPageHeight,
@@ -38,6 +39,10 @@ import { RecurringHeadline } from '~/features/settings/components/RecurringHeadl
 import { RecurringRow, type RecurringRowProps } from '~/features/settings/components/RecurringRow';
 import { formatCadence } from '~/features/settings/lib/recurringCadence';
 import {
+  contributionRules,
+  contributionRuns,
+} from '~/features/settings/lib/recurringContributions';
+import {
   buildRecurringMonth,
   collectRecurringRuns,
   groupChargesByRule,
@@ -55,6 +60,7 @@ import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { useProGate } from '~/hooks/useProGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
+import { contributionDaysAdded } from '~/lib/repositories/investmentContributions';
 import { triggerHaptic } from '~/services/haptics';
 import type { RecurringTransactionRule } from '~/types';
 import { convert } from '~/utils/currency';
@@ -156,6 +162,7 @@ export function RecurringScreen({
     recurringRules: storedRules,
     instalmentPlans,
     investmentHoldings,
+    investmentEntries,
     getCategoryById,
     getTrueHourlyRateForDate,
     rateTable,
@@ -170,9 +177,15 @@ export function RecurringScreen({
   );
   const accountsRef = useRef(accounts);
   accountsRef.current = accounts;
-  const recurringRules = useMemo(() => {
+  const ownRules = useMemo(() => {
     if (!storedRules.some((rule) => rule.feeAmount != null)) return storedRules;
-    const accountById = new Map(accountsRef.current.map((account) => [account.id, account]));
+    const solo = soloAccountIds(investmentHoldings);
+    const accountById = new Map(
+      accountsRef.current.map((account) => [
+        account.id,
+        { type: account.type, solo: solo.has(account.id) },
+      ]),
+    );
     return storedRules.map((rule) =>
       rule.feeAmount != null && !recurringRuleChargesFee(rule, (id) => accountById.get(id))
         ? { ...rule, ...NO_RECURRING_RULE_FEE }
@@ -180,7 +193,7 @@ export function RecurringScreen({
     );
     // accountTypesKey stands in for the accounts: only their types matter here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accountTypesKey, storedRules]);
+  }, [accountTypesKey, investmentHoldings, storedRules]);
   const monthCycle = monthCycleOf(settings);
   // Changed on the screen over this one, which should not wait for these pages.
   const design = useDeferredValue(settings.recurringCalendarDesign);
@@ -195,6 +208,11 @@ export function RecurringScreen({
   const touched = useSharedValue<string | null>(null);
 
   const todayKey = dayKeyFromDateLocal(new Date());
+  /** The rules, and the money investments are given by themselves. */
+  const recurringRules = useMemo(() => {
+    const contributions = contributionRules(investmentHoldings, todayKey, contributionDaysAdded);
+    return contributions.length > 0 ? [...ownRules, ...contributions] : ownRules;
+  }, [investmentHoldings, ownRules, todayKey]);
 
   const hourlyRate = useMemo(
     () => getTrueHourlyRateForDate(new Date().toISOString()),
@@ -275,8 +293,15 @@ export function RecurringScreen({
     [instalmentPlans],
   );
   const runs = useMemo(
-    () => collectRecurringRuns(transactions, planRuleIds, toReporting),
-    [planRuleIds, toReporting, transactions],
+    () => [
+      ...collectRecurringRuns(transactions, planRuleIds, toReporting),
+      ...contributionRuns(
+        investmentEntries,
+        investmentHoldings,
+        new Map(transactions.map((transaction) => [transaction.id, transaction])),
+      ),
+    ],
+    [investmentEntries, investmentHoldings, planRuleIds, toReporting, transactions],
   );
 
   const monthKeyAt = useCallback(
@@ -372,9 +397,9 @@ export function RecurringScreen({
   const reachFor = useCallback((offset: number) => calendarRef.current?.reachFor(offset), []);
 
   const openCreate = useCallback(() => {
-    if (!checkLimit('recurring', countRepeating(recurringRules, investmentHoldings))) return;
+    if (!checkLimit('recurring', countRepeating(storedRules, investmentHoldings))) return;
     onOpenEditor();
-  }, [checkLimit, investmentHoldings, onOpenEditor, recurringRules]);
+  }, [checkLimit, investmentHoldings, onOpenEditor, storedRules]);
 
   const openEdit = useCallback((id: string) => onOpenEditor(id), [onOpenEditor]);
 

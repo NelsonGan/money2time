@@ -12,6 +12,7 @@ import {
   paymentRowsForPlan,
   scheduleOfPlan,
 } from '~/features/instalments/lib/instalmentPlan';
+import { soloAccountIds } from '~/features/investments/lib/soloInvestments';
 import { selfMemberIdFor } from '~/features/sharedLedgers/lib/entryStamp';
 import {
   recurringRuleChargesFee,
@@ -46,6 +47,8 @@ import { repairRecurringSchedule } from '~/utils/recurringScheduleRepair';
 import { storedDateNow, toStoredDate, toStoredDateOrNull } from '~/utils/transactionDate';
 
 import { exchangeRatesRepository } from './exchangeRatesRepository';
+import { investmentsRepository } from './investmentsRepository';
+import { settleInvestmentTransfer } from './investmentTransfers';
 import { ledgersRepository } from './ledgersRepository';
 import { toRecurringRule } from './mappers';
 import {
@@ -200,12 +203,15 @@ function transferFeeRunInput(
   note: string,
 ): CreateTransactionInput | null {
   const amount = normalizeMoneyAmount(rule.feeAmount ?? 0);
+  if (!(amount > 0)) return null;
   const accountId = transferFeeAccountId(rule.feeSide === 'to' ? 'to' : 'from', rule);
+  // An investment on its own has no cash to pay a fee with.
+  const solo = soloAccountIds(investmentsRepository.listHoldings());
   const chargeable = recurringRuleChargesFee(rule, (id) => {
     const type = context.accountTypeById.get(id);
-    return type ? { type } : undefined;
+    return type ? { type, solo: solo.has(id) } : undefined;
   });
-  if (!chargeable || !accountId || !rule.feeCurrency || !(amount > 0)) return null;
+  if (!chargeable || !accountId || !rule.feeCurrency) return null;
   const { reporting, rateTable } = context;
   const accountCurrency = context.accountCurrencyById.get(accountId) ?? rule.feeCurrency;
   const { value: reportingAmount, rateUsed } = convert(
@@ -1040,18 +1046,16 @@ class RecurringRulesRepository {
               };
               const transferId = recurringRunTransactionId(rule.id, cursor);
               const fee = transferFeeRunInput(rule, context, cursor, transferId, feeNote);
-              if (!fee) {
-                createRun(input);
-              } else {
-                // The transfer and its fee land together: a fee is only
-                // written beside a transfer this pass wrote (a run made
-                // before, maybe deleted since, already had its fee or none),
-                // so a transfer saved without it would never get one.
-                getSQLite().withTransactionSync(() => {
-                  const now = nowIso();
-                  if (createRun(input, now)) writeRunFee(transferId, fee, now);
-                });
-              }
+              const now = nowIso();
+              // The transfer, its fee and what it adds to an investment land
+              // together: a fee is only written beside a transfer this pass
+              // wrote (a run made before, maybe deleted since, already had its
+              // fee or none), so a transfer saved without it would never get one.
+              getSQLite().withTransactionSync(() => {
+                if (!createRun(input, fee ? now : undefined)) return;
+                if (fee) writeRunFee(transferId, fee, now);
+                settleInvestmentTransfer(transferId, true);
+              });
             }
           } else if (rule.accountId && rule.categoryId) {
             createRun(categorizedRunInput(rule, context, cursor, rule.amount));

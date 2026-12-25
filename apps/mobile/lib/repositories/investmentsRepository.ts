@@ -33,7 +33,7 @@ import {
 import { newId, nowIso } from '~/utils/id';
 
 import { toInvestmentEntry, toInvestmentHolding } from './mappers';
-import { forgetLostTradeTransfers } from './tradeTransfers';
+import { dropTransferLines, forgetLostTradeTransfers, TRANSFER_SOURCE } from './tradeTransfers';
 import { type CreateTransactionInput, transactionsRepository } from './transactionsRepository';
 
 export type InvestmentHoldingInput = Pick<
@@ -119,6 +119,9 @@ export interface InvestmentPriceInput {
   price: number;
   date: string;
 }
+
+/** A change to money in an investment that it cannot take; the message says why. */
+export class InvestmentRefusedError extends Error {}
 
 class InvestmentsRepository {
   /** The open ledger's live holdings. */
@@ -227,18 +230,25 @@ class InvestmentsRepository {
 
   /** Removes a holding as if it had never been bought: its history and the transfers that paid for it go too. */
   deleteHolding(id: string) {
-    getSQLite().withTransactionSync(() => {
+    this.write(() => {
       const now = nowIso();
       forgetLostTradeTransfers(now);
-      transactionsRepository.softDeleteMany(
-        this.entriesOf(id).flatMap((entry) => (entry.transactionId ? [entry.transactionId] : [])),
-      );
+      const moneyIds = this.entriesOf(id).flatMap(({ transactionId }) => transactionId ?? []);
+      const linked = moneyIds.flatMap((moneyId) => this.holdingsOf(moneyId));
+      transactionsRepository.softDeleteMany(moneyIds);
       this.retireHolding(id, now);
+      this.settleMoves([...new Set(linked)], now);
     });
   }
 
   /** Records a buy or a sale, or rewrites one (`entryId`), with the transfer that goes with it. */
-  saveTrade(holdingId: string, trade: InvestmentTradeInput, entryId?: string) {
+  saveTrade(
+    holdingId: string,
+    trade: InvestmentTradeInput,
+    entryId?: string,
+    /** What has to follow it, saved with it or not at all. */
+    follow?: () => void,
+  ) {
     this.write(() => {
       const now = nowIso();
       const current = entryId ? this.getEntry(entryId) : null;
@@ -252,6 +262,8 @@ class InvestmentsRepository {
       const linked = current.transactionId
         ? transactionsRepository.getById(current.transactionId)
         : null;
+      // Between two investments, what the other one's units cost can change too.
+      const settles = [holdingId, ...this.holdingsOf(linked?.id ?? null)];
       if (
         linked &&
         transfer &&
@@ -277,15 +289,27 @@ class InvestmentsRepository {
         });
         transactionId = linked.id;
       } else {
-        if (linked) transactionsRepository.softDelete(linked.id);
+        // Let go of first: a line made by a transfer would be deleted with it.
+        if (linked) {
+          this.updateEntry(current.id, { transactionId: null }, now);
+          transactionsRepository.softDelete(linked.id);
+        }
         if (transfer) transactionId = transactionsRepository.create(transfer);
       }
+      const { source } = current;
       getDb()
         .update(investmentEntriesTable)
-        .set({ ...columns, transactionId, updatedAt: now })
+        .set({
+          ...columns,
+          transactionId,
+          // With no transfer left it is a line of the investment's own.
+          source: source === TRANSFER_SOURCE && !transactionId ? 'manual' : source,
+          updatedAt: now,
+        })
         .where(eq(investmentEntriesTable.id, current.id))
         .run();
-      this.settleMoves([holdingId], now);
+      this.settleMoves(settles, now);
+      follow?.();
     });
   }
 
@@ -431,7 +455,7 @@ class InvestmentsRepository {
     const before = short();
     change();
     if (short().some((id) => !before.includes(id))) {
-      throw new Error(I18n.t('investments.move_used'));
+      throw new InvestmentRefusedError(I18n.t('investments.move_used'));
     }
   }
 
@@ -450,6 +474,7 @@ class InvestmentsRepository {
   reconcile() {
     getSQLite().withTransactionSync(() => {
       const now = nowIso();
+      dropTransferLines(now);
       forgetLostTradeTransfers(now);
       const stranded = getSQLite().getAllSync<{ id: string; money: string | null }>(
         // Only money of the same ledger is the entry's to take along.
@@ -566,9 +591,12 @@ class InvestmentsRepository {
       forgetLostTradeTransfers(now);
       const entry = this.getEntry(id);
       if (!entry) return;
-      if (entry.transactionId) transactionsRepository.softDelete(entry.transactionId);
+      const { transactionId } = entry;
+      // Between two investments, the other one's line goes too.
+      const linked = this.holdingsOf(transactionId);
+      if (transactionId) transactionsRepository.softDelete(transactionId);
       this.updateEntry(id, { deletedAt: now }, now);
-      this.settleMoves([entry.holdingId], now);
+      this.settleMoves([...new Set([entry.holdingId, ...linked])], now);
     });
   }
 
@@ -716,6 +744,14 @@ class InvestmentsRepository {
        WHERE (cash_amount IS NOT NULL OR transaction_id IS NOT NULL)
          AND holding_id IN (SELECT id FROM investment_holdings WHERE ledger_id = ?)`,
       [nowIso(), getActiveLedgerId()],
+    );
+  }
+
+  /** The holdings with a line this transaction moved money for. */
+  private holdingsOf(transactionId: string | null): string[] {
+    if (!transactionId) return [];
+    return this.listEntries().flatMap((line) =>
+      line.transactionId === transactionId ? [line.holdingId] : [],
     );
   }
 

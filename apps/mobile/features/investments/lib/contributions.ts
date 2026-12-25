@@ -6,25 +6,9 @@ import type {
   RecurringTransactionRule,
 } from '~/types';
 import { convert, resolveRate } from '~/utils/currency';
-import {
-  effectiveAnchorDay,
-  nextRunAfter,
-  type RepeatingPattern,
-  runDayOf,
-} from '~/utils/recurringRules';
+import { effectiveAnchorDay, nextRunAfter, runDayOf } from '~/utils/recurringRules';
 
 import { convertToday, type InvestmentTradeDraft, planTradeMoney } from './tradeMoney';
-
-/** One that follows money added on `date`, which is the first of them. */
-export function contributionAfter(
-  date: string,
-  every: { pattern: RepeatingPattern; interval: number },
-  money: Pick<InvestmentContribution, 'id' | 'amount' | 'moneyAccountId'>,
-): InvestmentContribution | null {
-  const anchorDay = runDayOf(date)?.day ?? null;
-  const startDate = nextRunAfter(date, every.pattern, every.interval, anchorDay);
-  return startDate === null ? null : { ...money, ...every, anchorDay, startDate };
-}
 
 /** The day of the month every step keeps: a start that is not on its anchor was moved, and the move wins. */
 function anchorOf(startDate: string, anchorDay: number | null): number | null {

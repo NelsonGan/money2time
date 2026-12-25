@@ -77,19 +77,22 @@ export function transferFeeAccountId(
   return (side === 'to' ? transfer.toAccountId : transfer.fromAccountId) ?? null;
 }
 
+type FeeAccount = Pick<Account, 'type'> & { solo?: boolean };
+
 /**
  * Whether a fee can be charged to `account`. Not to a loan: its balance is
  * walked from its repayments (`accrueReducingBalance`), so an expense on it
- * would not count; the bank charges the fee to the paying account anyway.
+ * would not count; the bank charges the fee to the paying account anyway. Nor
+ * to an investment on its own (`solo`), which has no cash to pay with.
  */
-export function canChargeTransferFee(account: Pick<Account, 'type'> | null | undefined): boolean {
-  return !!account && account.type !== 'loan';
+export function canChargeTransferFee(account: FeeAccount | null | undefined): boolean {
+  return !!account && account.type !== 'loan' && !account.solo;
 }
 
 /** The side a new fee starts on: the from account, unless it cannot pay one. */
 export function defaultTransferFeeSide(
-  from: Pick<Account, 'type'> | null | undefined,
-  to: Pick<Account, 'type'> | null | undefined,
+  from: FeeAccount | null | undefined,
+  to: FeeAccount | null | undefined,
 ): TransferFeeSide {
   return !canChargeTransferFee(from) && canChargeTransferFee(to) ? 'to' : 'from';
 }
@@ -394,7 +397,7 @@ export function recurringRuleFeeDraft(
  */
 export function recurringRuleChargesFee(
   rule: RuleWithFee,
-  accountOf: (accountId: string) => Pick<Account, 'type'> | null | undefined,
+  accountOf: (accountId: string) => FeeAccount | null | undefined,
 ): boolean {
   if (rule.type !== 'transfer' || !rule.feeCurrency || !rule.feeAmount || rule.feeAmount <= 0) {
     return false;

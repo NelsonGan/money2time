@@ -86,11 +86,21 @@ export function DayField({
   );
 }
 
-const NOT_TRACKED = 'none';
+/** Chosen instead of an account: the app should touch none of them. */
+export const NOT_TRACKED = 'none';
 /** Chosen instead of an account: what was paid out bought more at once. */
 export const REINVESTED = 'reinvested';
 /** Chosen instead of an account: it was never paid out, as EPF credits its dividend. */
 export const KEPT_IN = 'kept_in';
+
+/** The choice of no account, as a picker lists it. */
+export function notTrackedChoice(): AccountPickerChoice {
+  return {
+    value: NOT_TRACKED,
+    label: String(I18n.t('investments.not_tracked')),
+    icon: <ChoiceIcon icon={CircleSlash} />,
+  };
+}
 
 /** Stands where an account's logo does, for a choice that is not an account. */
 function ChoiceIcon({ icon: Icon }: { icon: LucideIcon }) {
@@ -153,11 +163,7 @@ export function MoneyAccountField({
         ),
       });
     }
-    list.push({
-      value: NOT_TRACKED,
-      label: String(I18n.t('investments.not_tracked')),
-      icon: <ChoiceIcon icon={CircleSlash} />,
-    });
+    list.push(notTrackedChoice());
     if (reinvestsIn && resolveRate(currency, reinvestsIn, rateTable) !== null) {
       list.push({
         value: REINVESTED,
@@ -178,8 +184,9 @@ export function MoneyAccountField({
       ...accounts.filter(
         (other) =>
           other.id !== account?.id &&
-          // An investment on its own has no cash to pay with.
-          !solo.has(other.id) &&
+          // An investment on its own has no cash to pay with. One a transfer
+          // already goes to or comes from stays.
+          (other.id === value || !solo.has(other.id)) &&
           // The one already picked stays, even archived since.
           (other.id === value ||
             ((other.type === 'debit' || other.type === 'goal' || other.type === 'investment') &&

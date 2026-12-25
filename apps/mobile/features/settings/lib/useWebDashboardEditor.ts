@@ -10,7 +10,7 @@ import type { CreateRecurringRuleInput } from '~/lib/repositories/recurringRules
 import { transactionsRepository } from '~/lib/repositories/transactionsRepository';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import type { WebDashboardEditor } from '~/services/webDashboard';
-import type { EditPlan, EditStep } from '~/services/webDashboardEdits';
+import { type EditPlan, EditRefusedError, type EditStep } from '~/services/webDashboardEdits';
 import type { Account, Category } from '~/types';
 import { suggestCategoryIcon } from '~/utils/categoryIconMatcher';
 import { convert } from '~/utils/currency';
@@ -91,11 +91,16 @@ export function useWebDashboardEditor(onApplied: (count: number) => void): WebDa
       if (went.some((ok) => !ok)) throw new Error('not sent');
       // The app's deferred writes report nothing back; check the rows did land.
       const { created, deleted, checks } = track;
-      if (created.some((id) => !transactionsRepository.getById(id))) throw new Error('not saved');
-      if (deleted.length && transactionsRepository.listByIds(deleted).length) {
-        throw new Error('not deleted');
-      }
-      if (checks.some((check) => !check())) throw new Error('not applied');
+      const landed =
+        created.every((id) => transactionsRepository.getById(id)) &&
+        (deleted.length === 0 || transactionsRepository.listByIds(deleted).length === 0) &&
+        checks.every((check) => check());
+      if (landed) return;
+      // Transactions are written whole or not at all, so nothing was saved: an
+      // investment it took too much from refuses it, for one.
+      const [only, ...rest] = plan.steps;
+      if (rest.length === 0 && only?.kind.startsWith('tx.')) throw new EditRefusedError();
+      throw new Error('not saved');
     },
     onApplied: (count) => latest.current.onApplied(count),
   };

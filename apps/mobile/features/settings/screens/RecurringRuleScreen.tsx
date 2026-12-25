@@ -2,15 +2,13 @@ import {
   ArrowRight,
   CalendarClock,
   CalendarOff,
-  Minus,
   Pencil,
-  Plus,
   Power,
   Repeat,
   Timer,
   Trash2,
 } from 'lucide-react-native';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -36,6 +34,7 @@ import {
   KEYBOARD_FOOTER_OFFSET,
   KeyboardFooter,
 } from '~/features/investments/components/KeyboardFooter';
+import { IntervalStepper } from '~/features/settings/components/IntervalStepper';
 import { ChargeTile } from '~/features/settings/components/recurringCalendar/ChargeSticker';
 import { formatCadence } from '~/features/settings/lib/recurringCadence';
 import {
@@ -62,7 +61,6 @@ import {
 } from '~/utils/recurringRules';
 
 const TILE_SIZE = 60;
-const MAX_INTERVAL = 999;
 const SCROLL_CONTENT = { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 32, gap: 20 };
 
 function formatDay(dayKey: string): string {
@@ -83,6 +81,11 @@ interface RecurringRuleScreenProps {
   onOpenLogoPicker: (session: SubscriptionLogoPickerSession) => void;
   onSave: (fallbackName: string) => void;
   onDelete?: () => void;
+  /**
+   * The money comes from no account. What it goes into keeps it then, under its
+   * own name and with no last day.
+   */
+  untracked?: boolean;
 }
 
 /** A recurring rule: the transaction it writes on top, then when it repeats. */
@@ -96,6 +99,7 @@ export function RecurringRuleScreen({
   onOpenLogoPicker,
   onSave,
   onDelete,
+  untracked = false,
 }: RecurringRuleScreenProps) {
   const themeColors = useThemeColors();
   const { accounts, settings, getCategoryById } = useApp();
@@ -130,9 +134,11 @@ export function RecurringRuleScreen({
       })),
     [],
   );
-  const endError = endsBeforeNextRun(details, opened)
-    ? String(I18n.t('transactions.editor.error.valid_end_date'))
-    : undefined;
+  // From no account it has no last day, though one can be left from before that was picked.
+  const endError =
+    !untracked && endsBeforeNextRun(details, opened)
+      ? String(I18n.t('transactions.editor.error.valid_end_date'))
+      : undefined;
 
   const handleSave = () => {
     if (endError) {
@@ -166,49 +172,53 @@ export function RecurringRuleScreen({
           contentContainerStyle={SCROLL_CONTENT}
         >
           <View className="overflow-hidden rounded-3xl border border-border/30 bg-card">
-            <View className="flex-row items-center gap-4 px-4 py-4">
-              <Pressable
-                onPress={() => {
-                  void triggerHaptic('selection');
-                  onOpenLogoPicker({
-                    selectedLogoId: logoId,
-                    onSelect: (next) => onDetailsChange({ logoId: next }),
-                  });
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={I18n.t('recurring.logo.label')}
-                className="active:opacity-70"
-              >
-                <ChargeTile
-                  size={TILE_SIZE}
-                  art={{
-                    type: isTransfer
-                      ? 'transfer'
-                      : transaction.type === 'income'
-                        ? 'income'
-                        : 'expense',
-                    logoId,
-                    categoryIcon: category?.icon ?? null,
-                    categoryParentIcon: categoryParent?.icon ?? null,
-                  }}
-                />
-                <View className="absolute -bottom-1.5 -right-1.5 h-6 w-6 items-center justify-center rounded-full border-2 border-card bg-primary">
-                  <Pencil size={10} color="#FFFFFF" />
+            {untracked ? null : (
+              <>
+                <View className="flex-row items-center gap-4 px-4 py-4">
+                  <Pressable
+                    onPress={() => {
+                      void triggerHaptic('selection');
+                      onOpenLogoPicker({
+                        selectedLogoId: logoId,
+                        onSelect: (next) => onDetailsChange({ logoId: next }),
+                      });
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel={I18n.t('recurring.logo.label')}
+                    className="active:opacity-70"
+                  >
+                    <ChargeTile
+                      size={TILE_SIZE}
+                      art={{
+                        type: isTransfer
+                          ? 'transfer'
+                          : transaction.type === 'income'
+                            ? 'income'
+                            : 'expense',
+                        logoId,
+                        categoryIcon: category?.icon ?? null,
+                        categoryParentIcon: categoryParent?.icon ?? null,
+                      }}
+                    />
+                    <View className="absolute -bottom-1.5 -right-1.5 h-6 w-6 items-center justify-center rounded-full border-2 border-card bg-primary">
+                      <Pencil size={10} color="#FFFFFF" />
+                    </View>
+                  </Pressable>
+                  <TextInput
+                    value={details.name ?? suggestedName}
+                    onChangeText={(name) => onDetailsChange({ name })}
+                    placeholder={suggestedName}
+                    placeholderTextColor={`${themeColors.mutedForeground}99`}
+                    accessibilityLabel={I18n.t('transactions.editor.rule_name')}
+                    returnKeyType="done"
+                    autoCorrect={false}
+                    selectionColor={themeColors.primary}
+                    style={[SINGLE_LINE_TEXT_INPUT_STYLE, styles.name, { color: themeColors.text }]}
+                  />
                 </View>
-              </Pressable>
-              <TextInput
-                value={details.name ?? suggestedName}
-                onChangeText={(name) => onDetailsChange({ name })}
-                placeholder={suggestedName}
-                placeholderTextColor={`${themeColors.mutedForeground}99`}
-                accessibilityLabel={I18n.t('transactions.editor.rule_name')}
-                returnKeyType="done"
-                autoCorrect={false}
-                selectionColor={themeColors.primary}
-                style={[SINGLE_LINE_TEXT_INPUT_STYLE, styles.name, { color: themeColors.text }]}
-              />
-            </View>
-            <View className="mx-4 h-[1px] bg-border/40" />
+                <View className="mx-4 h-[1px] bg-border/40" />
+              </>
+            )}
             <Pressable
               onPress={() => {
                 void triggerHaptic('selection');
@@ -235,6 +245,11 @@ export function RecurringRuleScreen({
                 </Text>
                 <View className="flex-row flex-wrap items-center gap-x-3 gap-y-1">
                   {from ? <AccountName account={from} /> : null}
+                  {untracked ? (
+                    <Text variant="caption" tone="muted" numberOfLines={1}>
+                      {I18n.t('investments.not_tracked')}
+                    </Text>
+                  ) : null}
                   {to ? (
                     <>
                       <ArrowRight size={13} color={themeColors.textMuted} />
@@ -299,17 +314,19 @@ export function RecurringRuleScreen({
                 value={formatDay(details.nextRunDate)}
                 onPress={() => setDatePicker('next')}
               />
-              <SettingsSwitchRow
-                icon={CalendarOff}
-                label={I18n.t('transactions.editor.end_date')}
-                detail={details.endDate ? formatDay(details.endDate) : undefined}
-                value={details.endDate !== null}
-                onPress={details.endDate ? () => setDatePicker('end') : undefined}
-                onValueChange={(on) => {
-                  if (on) setDatePicker('end');
-                  else onDetailsChange({ endDate: null });
-                }}
-              />
+              {untracked ? null : (
+                <SettingsSwitchRow
+                  icon={CalendarOff}
+                  label={I18n.t('transactions.editor.end_date')}
+                  detail={details.endDate ? formatDay(details.endDate) : undefined}
+                  value={details.endDate !== null}
+                  onPress={details.endDate ? () => setDatePicker('end') : undefined}
+                  onValueChange={(on) => {
+                    if (on) setDatePicker('end');
+                    else onDetailsChange({ endDate: null });
+                  }}
+                />
+              )}
             </SettingsRowGroup>
             <FormFieldError className="mt-1.5" message={showsErrors ? endError : undefined} />
           </View>
@@ -371,99 +388,7 @@ function AccountName({ account }: { account: Account }) {
   );
 }
 
-/** Buttons for a step at a time, and a number to type for a long one ("every 45 days"). */
-function IntervalStepper({
-  value,
-  onChange,
-}: {
-  value: number;
-  onChange: (value: number) => void;
-}) {
-  const themeColors = useThemeColors();
-  /** What is typed, which may be nothing yet. */
-  const [draft, setDraft] = useState<string | null>(null);
-  const step = useCallback(
-    (by: number) => {
-      void triggerHaptic('selection');
-      setDraft(null);
-      onChange(Math.min(MAX_INTERVAL, Math.max(1, value + by)));
-    },
-    [onChange, value],
-  );
-  useEffect(() => setDraft(null), [value]);
-  return (
-    <View className="flex-row items-center rounded-full bg-secondary p-1">
-      <StepButton
-        label={`${I18n.t('transactions.editor.every_interval')} -1`}
-        disabled={value <= 1}
-        onPress={() => step(-1)}
-      >
-        <Minus size={15} color={themeColors.text} />
-      </StepButton>
-      <TextInput
-        value={draft ?? String(value)}
-        onChangeText={(text) => {
-          const digits = text.replace(/\D/g, '').slice(0, String(MAX_INTERVAL).length);
-          const next = Number(digits);
-          if (next >= 1 && next !== value) onChange(next);
-          else setDraft(digits);
-        }}
-        onBlur={() => setDraft(null)}
-        keyboardType="number-pad"
-        selectTextOnFocus
-        accessibilityLabel={I18n.t('transactions.editor.every_interval')}
-        selectionColor={themeColors.primary}
-        style={[SINGLE_LINE_TEXT_INPUT_STYLE, styles.interval, { color: themeColors.text }]}
-      />
-      <StepButton
-        label={`${I18n.t('transactions.editor.every_interval')} +1`}
-        disabled={value >= MAX_INTERVAL}
-        onPress={() => step(1)}
-      >
-        <Plus size={15} color={themeColors.text} />
-      </StepButton>
-    </View>
-  );
-}
-
-function StepButton({
-  label,
-  disabled,
-  onPress,
-  children,
-}: {
-  label: string;
-  disabled: boolean;
-  onPress: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      hitSlop={6}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      className={cn(
-        'h-8 w-8 items-center justify-center rounded-full bg-card',
-        disabled ? 'opacity-40' : 'active:opacity-60',
-      )}
-    >
-      {children}
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   name: { flex: 1, minWidth: 0, fontFamily: FONT.bold, fontSize: 22, fontWeight: '700' },
-  interval: {
-    minWidth: 40,
-    fontFamily: FONT.semibold,
-    fontSize: 16,
-    fontWeight: '600',
-    textAlign: 'center',
-    fontVariant: ['tabular-nums'],
-  },
 });

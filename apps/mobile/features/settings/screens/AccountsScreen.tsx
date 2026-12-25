@@ -36,6 +36,7 @@ import { ADD_FAB_SIZE, AddFabButton } from '~/components/navigation/AddFab';
 import { EdgeSwipeBackContainer } from '~/components/navigation/EdgeSwipeBackContainer';
 import { MonthControlsHeader } from '~/components/navigation/MonthControlsHeader';
 import {
+  AccountEditButton,
   AccountLogo,
   AccountPickerSheet,
   AddIconButton,
@@ -153,6 +154,7 @@ import { isAccountArchived } from '~/utils/accountArchive';
 import {
   accountsForNetAssets,
   flowTypeForBalanceDelta,
+  getNetAssetContribution,
   isLiabilityAccountType,
 } from '~/utils/accountBalances';
 import { amountMaskOf } from '~/utils/amountMask';
@@ -4064,6 +4066,7 @@ export function AccountsScreen({
   );
 
   const investmentByAccountId = useInvestmentAccounts();
+  const { money } = useInvestmentMoney();
   // As Net Assets does: every account that counts, archived ones too.
   const investmentsOverview = useMemo(() => {
     const views = investmentsOnly ? [...investmentByAccountId.values()] : [];
@@ -4511,6 +4514,12 @@ export function AccountsScreen({
     const account = selectedAccount;
 
     const isCredit = account.type === 'credit';
+    // An investment's page here is its cash: what it holds has a page of its own.
+    const isInvestmentCash = account.type === 'investment';
+    const accountBalance =
+      (isInvestmentCash
+        ? accountBalances.find(({ accountId: id }) => id === account.id)?.cash
+        : pageBalanceMap.get(account.id)) ?? account.startingBalance;
     const loanSummaryNode = selectedLoanSummary ? (
       <>
         <View className="flex-1 rounded-[18px] border border-border/40 bg-secondary/25 px-3 py-2.5">
@@ -4587,20 +4596,31 @@ export function AccountsScreen({
               className="px-0 pt-5 pb-3"
               onBack={isSelectionMode ? clearSelection : closeSelectedAccount}
               title={account.name}
+              subtitle={
+                <Text
+                  variant="bodyStrong"
+                  className={cn(
+                    'text-center',
+                    getNetAssetContribution(account.type, normalizeMoneyAmount(accountBalance)) < 0
+                      ? 'text-destructive'
+                      : 'text-muted-foreground',
+                  )}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.7}
+                  numberOfLines={1}
+                >
+                  {isInvestmentCash ? `${I18n.t('investments.cash')} ` : ''}
+                  {money(accountBalance, account.currency)}
+                </Text>
+              }
               rightAccessory={
                 // Goals reached via "View all activity" edit from GoalDetail's
                 // own pencil, not the bank account editor.
                 !isSelectionMode && account.type !== 'goal' ? (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    className="h-8 px-3"
-                    onPress={() => {
-                      onOpenAccountEditor?.({ accountId: account.id });
-                    }}
-                  >
-                    <Text>{I18n.t('accounts.edit_account')}</Text>
-                  </Button>
+                  <AccountEditButton
+                    label={String(I18n.t('accounts.edit_account'))}
+                    onPress={() => onOpenAccountEditor?.({ accountId: account.id })}
+                  />
                 ) : null
               }
             />

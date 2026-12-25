@@ -422,8 +422,10 @@ function TransactionEditor({
         applyAlbum('transfer');
         return;
       }
-      updateTransaction(transaction.id, input);
-      saveFeeFor(input, extras?.transferFee ?? null);
+      updateTransaction(transaction.id, input, (stored) => {
+        // A transfer an investment refused stays as it was, its fee too.
+        if (stored) saveFeeFor(input, extras?.transferFee ?? null);
+      });
       applyAlbum(input.type ?? transaction.type);
     },
     [

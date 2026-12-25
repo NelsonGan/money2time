@@ -1,7 +1,8 @@
+import { Timer } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { Alert } from 'react-native';
 
-import { useFormValidation } from '~/components/ui';
+import { SettingsRow, SettingsRowGroup, useFormValidation } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
 import { EntryFormLayout } from '~/features/investments/components/EntryFormLayout';
 import { DayField, MoneyAccountField } from '~/features/investments/components/InvestmentFields';
@@ -15,6 +16,8 @@ import {
 import { contributionFrom } from '~/features/investments/lib/contributions';
 import { decimalInputValue, parseDecimal } from '~/features/investments/lib/investmentFormat';
 import { priceInCurrency } from '~/features/investments/lib/priceCurrency';
+import { IntervalStepper } from '~/features/settings/components/IntervalStepper';
+import { formatCadence } from '~/features/settings/lib/recurringCadence';
 import { useDismissWhenMissing } from '~/hooks/useDismissWhenMissing';
 import { I18n } from '~/lib/i18n';
 import { contributionDaysAdded } from '~/lib/repositories/investmentContributions';
@@ -28,7 +31,7 @@ interface InvestmentContributionScreenProps {
   onClose: () => void;
 }
 
-/** Changes or stops the money an investment is given by itself. Add money starts it. */
+/** Changes or stops the money an investment is given by itself. The Recurring page opens it. */
 export function InvestmentContributionScreen({
   holdingId,
   onClose,
@@ -71,6 +74,7 @@ function ContributionForm({
   const [nextDate, setNextDate] = useState(upcoming.startDate);
   const [moneyAccountId, setMoneyAccountId] = useState(contribution.moneyAccountId);
 
+  const stored = storedRecurrenceOf(every.frequency, every.interval);
   const typed = parseDecimal(amount);
   const converted =
     typed === null ? null : priceInCurrency(typed, currency, holding.currency, rateTable);
@@ -88,11 +92,11 @@ function ContributionForm({
       id: contribution.id,
       amount: inHolding,
       moneyAccountId,
-      ...storedRecurrenceOf(every.frequency, every.interval),
+      ...stored,
       // Left where it was, the 31st stays the 31st after a February. Weeks have no such day.
       anchorDay:
         nextDate === upcoming.startDate &&
-        (contribution.pattern === 'monthly' || contribution.pattern === 'yearly')
+        (upcoming.pattern === 'monthly' || upcoming.pattern === 'yearly')
           ? upcoming.anchorDay
           : (runDayOf(nextDate)?.day ?? null),
       startDate: nextDate,
@@ -142,9 +146,22 @@ function ContributionForm({
       <RepeatField
         value={every.frequency}
         onChange={(frequency) => {
-          if (frequency) setEvery({ frequency, interval: 1 });
+          // Picking the one it has keeps its interval.
+          if (frequency !== every.frequency) setEvery({ frequency, interval: 1 });
         }}
       />
+      <SettingsRowGroup>
+        <SettingsRow
+          icon={Timer}
+          label={I18n.t('transactions.editor.every_interval')}
+          detail={every.interval > 1 ? formatCadence(stored.pattern, stored.interval) : undefined}
+        >
+          <IntervalStepper
+            value={every.interval}
+            onChange={(interval) => setEvery({ ...every, interval })}
+          />
+        </SettingsRow>
+      </SettingsRowGroup>
       <MoneyAccountField
         account={solo && cash === 0 && moneyAccountId !== account.id ? null : account}
         currency={holding.currency}

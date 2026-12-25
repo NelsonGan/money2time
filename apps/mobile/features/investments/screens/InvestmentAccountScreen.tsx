@@ -1,10 +1,14 @@
-import { Pencil, Plus } from 'lucide-react-native';
+import { Plus } from 'lucide-react-native';
 import React, { useMemo } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EmptyState } from '~/components/feedback/EmptyState';
 import {
+  ACCOUNT_HERO_LOGO_SIZE,
+  AccountEditButton,
+  AccountHero,
+  AccountLogo,
   SETTINGS_HORIZONTAL_PADDING,
   SettingsHeader,
   SettingsPageLayout,
@@ -13,6 +17,7 @@ import {
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
 import { CashRow } from '~/features/investments/components/CashRow';
+import { GainPill } from '~/features/investments/components/GainPill';
 import { InvestmentLogo } from '~/features/investments/components/InvestmentLogo';
 import { InvestmentSummary } from '~/features/investments/components/InvestmentSummary';
 import {
@@ -99,18 +104,10 @@ export function InvestmentAccountScreen({
         onBack={onClose}
         title={account.name}
         rightAccessory={
-          <Pressable
-            onPress={() => {
-              void triggerHaptic('selection');
-              onEditAccount();
-            }}
-            hitSlop={8}
-            className="h-10 w-10 items-center justify-center rounded-full border border-border/30 bg-card"
-            accessibilityRole="button"
-            accessibilityLabel={I18n.t('accounts.edit_account')}
-          >
-            <Pencil size={18} color={themeColors.textMuted} />
-          </Pressable>
+          <AccountEditButton
+            label={String(I18n.t('accounts.edit_account'))}
+            onPress={onEditAccount}
+          />
         }
       />
       <ScrollView
@@ -120,7 +117,25 @@ export function InvestmentAccountScreen({
         }}
         showsVerticalScrollIndicator={false}
       >
+        <AccountHero
+          logo={
+            <AccountLogo
+              logoId={account.logoId}
+              type={account.type}
+              size={ACCOUNT_HERO_LOGO_SIZE}
+            />
+          }
+          amount={money(overview.balance)}
+        >
+          {overview.gainRatio === null ? null : (
+            <View className="mt-2.5">
+              <GainPill amount={money(overview.gain, true)} ratio={overview.gainRatio} />
+            </View>
+          )}
+        </AccountHero>
         <InvestmentSummary
+          className="mt-5"
+          hideTotal
           overview={overview}
           onUpdatePrices={onUpdatePrices}
           onOpenInsights={onOpenInsights}

@@ -417,12 +417,16 @@ type SessionEvents = {
  *   carry `countsAsExpense` and its category.
  * - `issuer-cards`: accepts bank and wallet design ids in account edits.
  * - `income-transfers`: accepts `countsAsIncome` on transfers and their rules.
+ * - `investment-transfers`: a transfer to or from an investment on its own
+ *   that is tracked by its worth adds to it or takes from it. An older app
+ *   leaves the money as cash beside it.
  */
 export const WANT_FEATURES = [
   'album-categories',
   'budget-currencies',
   'counted-transfer-rules',
   'income-transfers',
+  'investment-transfers',
   'issuer-cards',
   'credit-due-days-after',
   'ended-album-delete',

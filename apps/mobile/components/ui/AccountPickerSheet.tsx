@@ -1,11 +1,12 @@
 import { Check, Eye, EyeOff, X } from 'lucide-react-native';
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AccountLogo } from '~/components/ui/AccountLogo';
 import { Text } from '~/components/ui/text';
 import { ThemeModal } from '~/components/ui/theme-modal';
+import { TitleTabs } from '~/components/ui/TitleTabs';
 import { useApp, useTransactions } from '~/context/AppContext';
 import { soloAccountIds } from '~/features/investments/lib/soloInvestments';
 import { useSheetColumnStyle } from '~/hooks/useSheetColumnStyle';
@@ -18,6 +19,8 @@ import { isAccountArchived } from '~/utils/accountArchive';
 import { getNetAssetContribution } from '~/utils/accountBalances';
 import { formatAmount } from '~/utils/formatters';
 
+type PickerSide = 'accounts' | 'investments';
+
 interface AccountPickerSheetBaseProps {
   visible: boolean;
   onClose: () => void;
@@ -28,6 +31,12 @@ interface AccountPickerSheetBaseProps {
   title?: string;
   /** Lists an investment on its own too, for a caller that has already left out those it cannot use. */
   includeSolo?: boolean;
+  /**
+   * For either end of a transfer: also lists an investment on its own that is
+   * tracked by its worth, as moving money in or out of one is all there is to
+   * record. One counted in units still takes money only through its own Buy.
+   */
+  forTransfer?: boolean;
   /** Render as an absolute-fill View instead of a native Modal (for use inside another modal). */
   overlay?: boolean;
 }
@@ -89,23 +98,38 @@ const styles = StyleSheet.create({
  * which only mounts while the sheet is open, so the many screens that keep a
  * picker mounted do not re-render on every transaction write.
  */
-function useAccountBalanceLabel(enabled: boolean) {
-  const { settings, currentMonthWage } = useApp();
+function useAccountBalanceLabel(enabled: boolean, cashOnly: boolean) {
+  const { settings, currentMonthWage, investmentHoldings } = useApp();
   const { accountBalances } = useTransactions();
   const trueHourlyRate = currentMonthWage?.trueHourlyRate ?? 0;
-  const balanceById = useMemo(
-    // Money can only come out of an investment account's cash, not its holdings.
-    () => new Map(accountBalances.map((entry) => [entry.accountId, entry.cash ?? entry.balance])),
-    [accountBalances],
-  );
+  const balanceById = useMemo(() => {
+    // Money can only come out of a portfolio's cash, not its holdings. An
+    // investment on its own is worth all of it.
+    const solo = cashOnly ? new Set<string>() : soloAccountIds(investmentHoldings);
+    return new Map(
+      accountBalances.map(({ accountId, balance, cash }) => [
+        accountId,
+        { balance: solo.has(accountId) ? balance : (cash ?? balance), solo: solo.has(accountId) },
+      ]),
+    );
+  }, [accountBalances, cashOnly, investmentHoldings]);
   return useCallback(
     (account: Account): { text: string; negative: boolean } | null => {
       if (!enabled) return null;
       // An account with no rows yet has no balance entry; it holds its
       // starting balance.
-      const balance = balanceById.get(account.id) ?? account.startingBalance;
+      const entry = balanceById.get(account.id);
+      const balance = entry?.balance ?? account.startingBalance;
+      const amount = formatAmount(balance, settings, {
+        trueHourlyRate,
+        currencyCode: account.currency,
+      });
       return {
-        text: formatAmount(balance, settings, { trueHourlyRate, currencyCode: account.currency }),
+        // Said, as its card on the Investments tab shows what all of it is worth.
+        text:
+          account.type === 'investment' && !entry?.solo
+            ? `${I18n.t('investments.cash')} ${amount}`
+            : amount,
         // For a card or loan a positive balance is money owed, so "against
         // you" is the net-asset sign, not the raw one.
         negative: getNetAssetContribution(account.type, balance) < 0,
@@ -177,6 +201,8 @@ interface AccountPickerSectionsProps {
   choices?: AccountPickerChoice[];
   sections: { key: string; label: string; accounts: Account[] }[];
   showBalances: boolean;
+  /** Only an investment's cash can be picked, one on its own too. */
+  cashOnly: boolean;
   /** Space below the last row, so it can scroll clear of the home indicator. */
   bottomInset: number;
   disabledId?: string | null;
@@ -188,12 +214,13 @@ function AccountPickerSections({
   choices,
   sections,
   showBalances,
+  cashOnly,
   bottomInset,
   disabledId,
   isAccountSelected,
   onPressAccount,
 }: AccountPickerSectionsProps) {
-  const balanceLabel = useAccountBalanceLabel(showBalances);
+  const balanceLabel = useAccountBalanceLabel(showBalances, cashOnly);
 
   return (
     <ScrollView
@@ -276,6 +303,7 @@ export function AccountPickerSheet(props: AccountPickerSheetProps) {
     title,
     choices,
     includeSolo = false,
+    forTransfer = false,
     overlay = false,
   } = props;
   const isMultiSelect = 'selectedIds' in props && props.selectedIds !== undefined;
@@ -307,88 +335,111 @@ export function AccountPickerSheet(props: AccountPickerSheetProps) {
   };
 
   const hasChoices = !!choices?.length;
-  const sections = useMemo(() => {
-    type Section = { key: string; label: string; accounts: Account[] };
-    const groupNames = new Set(accountGroups.map((g) => g.name));
-    const buckets = new Map<string, Account[]>();
-    const goals: Account[] = [];
-    const archived: Account[] = [];
-    const soloInvestments = soloAccountIds(investmentHoldings);
-    for (const account of accounts) {
-      const isSelected = account.id === singleSelectedId || selectedIdSet.has(account.id);
-      // An investment on its own takes money through its own Buy or Add money,
-      // which says what it bought; a filter still lists it.
-      if (soloInvestments.has(account.id) && !includeSolo && !isMultiSelect && !isSelected) {
-        continue;
-      }
-      if (account.type === 'goal') {
-        // Archived goals drop out (a currently selected one stays visible);
-        // active goals sit under their own pinned section, never a bank group.
-        if (account.goalArchivedAt != null && !isSelected) continue;
-        goals.push(account);
-        continue;
-      }
-      // An archived account (a closed card, a settled loan) is history: it
-      // is not offered as somewhere to put an entry (a currently selected one
-      // stays visible, as with goals). A filter (multi-select) still lists it,
-      // always in its own section last so ticking it does not move it,
-      // because its transactions still count in the views being filtered.
-      if (isAccountArchived(account)) {
-        if (isMultiSelect) {
-          archived.push(account);
+  const sectionsBySide = useMemo(() => {
+    const sectionsOf = (listed: Account[], label: string) => {
+      type Section = { key: string; label: string; accounts: Account[] };
+      const groupNames = new Set(accountGroups.map((g) => g.name));
+      const buckets = new Map<string, Account[]>();
+      const goals: Account[] = [];
+      const archived: Account[] = [];
+      const soloInvestments = soloAccountIds(investmentHoldings);
+      const worthInvestments = new Set(
+        investmentHoldings.flatMap(({ accountId, unit }) => (unit === 'value' ? [accountId] : [])),
+      );
+      for (const account of listed) {
+        const isSelected = account.id === singleSelectedId || selectedIdSet.has(account.id);
+        // An investment on its own takes money through its own Buy or Add money,
+        // which says what it bought; a filter still lists it.
+        if (
+          soloInvestments.has(account.id) &&
+          !includeSolo &&
+          !(forTransfer && worthInvestments.has(account.id)) &&
+          !isMultiSelect &&
+          !isSelected
+        ) {
           continue;
         }
-        if (!isSelected) continue;
+        if (account.type === 'goal') {
+          // Archived goals drop out (a currently selected one stays visible);
+          // active goals sit under their own pinned section, never a bank group.
+          if (account.goalArchivedAt != null && !isSelected) continue;
+          goals.push(account);
+          continue;
+        }
+        // An archived account (a closed card, a settled loan) is history: it
+        // is not offered as somewhere to put an entry (a currently selected one
+        // stays visible, as with goals). A filter (multi-select) still lists it,
+        // always in its own section last so ticking it does not move it,
+        // because its transactions still count in the views being filtered.
+        if (isAccountArchived(account)) {
+          if (isMultiSelect) {
+            archived.push(account);
+            continue;
+          }
+          if (!isSelected) continue;
+        }
+        const key = account.accountGroup?.trim() || '__ungrouped__';
+        const list = buckets.get(key) ?? [];
+        list.push(account);
+        buckets.set(key, list);
       }
-      const key = account.accountGroup?.trim() || '__ungrouped__';
-      const list = buckets.get(key) ?? [];
-      list.push(account);
-      buckets.set(key, list);
-    }
-    const out: Section[] = [];
-    for (const group of accountGroups) {
-      const list = buckets.get(group.name);
-      if (list && list.length > 0) {
-        out.push({ key: group.id, label: group.name, accounts: list });
+      const out: Section[] = [];
+      for (const group of accountGroups) {
+        const list = buckets.get(group.name);
+        if (list && list.length > 0) {
+          out.push({ key: group.id, label: group.name, accounts: list });
+        }
       }
-    }
-    for (const [key, list] of buckets) {
-      if (key === '__ungrouped__') continue;
-      if (groupNames.has(key)) continue;
-      out.push({ key, label: key, accounts: list });
-    }
-    const ungrouped = buckets.get('__ungrouped__');
-    if (ungrouped && ungrouped.length > 0) {
-      out.push({
-        key: '__ungrouped__',
-        label:
-          out.length > 0
-            ? String(I18n.t('common.ungrouped'))
-            : // Tells them apart from the choices above.
-              hasChoices
-              ? String(I18n.t('accounts.title'))
-              : '',
-        accounts: ungrouped,
-      });
-    }
-    if (goals.length > 0) {
-      out.push({
-        key: '__goals__',
-        label: String(I18n.t('goals.picker_group')),
-        accounts: goals,
-      });
-    }
-    if (archived.length > 0) {
-      out.push({
-        key: '__archived__',
-        label: String(I18n.t('accounts.archived_section')),
-        accounts: archived,
-      });
-    }
-    return out;
+      for (const [key, list] of buckets) {
+        if (key === '__ungrouped__') continue;
+        if (groupNames.has(key)) continue;
+        out.push({ key, label: key, accounts: list });
+      }
+      const ungrouped = buckets.get('__ungrouped__');
+      if (ungrouped && ungrouped.length > 0) {
+        out.push({
+          key: '__ungrouped__',
+          label:
+            out.length > 0
+              ? String(I18n.t('common.ungrouped'))
+              : // Tells them apart from the choices above.
+                hasChoices
+                ? label
+                : '',
+          accounts: ungrouped,
+        });
+      }
+      if (goals.length > 0) {
+        out.push({
+          key: '__goals__',
+          label: String(I18n.t('goals.picker_group')),
+          accounts: goals,
+        });
+      }
+      if (archived.length > 0) {
+        out.push({
+          key: '__archived__',
+          label: String(I18n.t('accounts.archived_section')),
+          accounts: archived,
+        });
+      }
+      return out;
+    };
+    const isInvestment = ({ type }: Account) => type === 'investment';
+    return {
+      accounts: sectionsOf(
+        accounts.filter((account) => !isInvestment(account)),
+        String(I18n.t('accounts.title')),
+      ),
+      investments: sectionsOf(
+        accounts.filter(isInvestment),
+        String(I18n.t('assets.tab_investments')),
+      ),
+    };
   }, [
     accounts,
     accountGroups,
+    forTransfer,
     hasChoices,
     includeSolo,
     investmentHoldings,
@@ -396,6 +447,25 @@ export function AccountPickerSheet(props: AccountPickerSheetProps) {
     selectedIdSet,
     singleSelectedId,
   ]);
+
+  // Opens on the side of what is picked, and on Accounts otherwise.
+  const picked = accounts.filter(({ id }) => id === singleSelectedId || selectedIdSet.has(id));
+  const selectedIsInvestment =
+    picked.length > 0 && picked.every(({ type }) => type === 'investment');
+  // Kept while it is open: clearing what is ticked is no reason to turn the page.
+  const opensOn: PickerSide = selectedIsInvestment ? 'investments' : 'accounts';
+  const [pickedSide, setPickedSide] = useState(opensOn);
+  const [wasVisible, setWasVisible] = useState(visible);
+  if (wasVisible !== visible) {
+    setWasVisible(visible);
+    if (visible) setPickedSide(opensOn);
+  }
+  const hasBothSides = sectionsBySide.accounts.length > 0 && sectionsBySide.investments.length > 0;
+  const side: PickerSide = hasBothSides
+    ? pickedSide
+    : sectionsBySide.investments.length > 0
+      ? 'investments'
+      : 'accounts';
 
   // A hidden overlay renders nothing, so don't build its rows either. Hosts keep
   // the picker mounted and re-render it with their own state (the quick-add
@@ -414,9 +484,44 @@ export function AccountPickerSheet(props: AccountPickerSheetProps) {
             band, and the last row still scrolls clear of the home indicator. */}
         <View className="bg-card rounded-t-[28px] flex-1">
           <View className="px-5 pt-5 pb-5 flex-row items-center gap-2">
-            <Text variant="subheading" numberOfLines={1} className="shrink">
-              {title ?? I18n.t('accounts.title')}
-            </Text>
+            {/* The two sides are the title; what it is for goes small above them. */}
+            {hasBothSides ? (
+              <View className="shrink">
+                {title ? (
+                  <Text variant="caption" tone="muted" numberOfLines={1}>
+                    {title}
+                  </Text>
+                ) : null}
+                <TitleTabs
+                  value={side}
+                  onChange={setPickedSide}
+                  options={[
+                    { value: 'accounts', label: String(I18n.t('assets.tab_accounts')) },
+                    { value: 'investments', label: String(I18n.t('assets.tab_investments')) },
+                  ]}
+                />
+              </View>
+            ) : (
+              <Text variant="subheading" numberOfLines={1} className="shrink">
+                {title ?? I18n.t('accounts.title')}
+              </Text>
+            )}
+            {isMultiSelect && props.onClear && selectedIdSet.size > 0 ? (
+              <Pressable
+                onPress={() => {
+                  void triggerHaptic('selection');
+                  props.onClear!();
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={I18n.t('common.clear')}
+                className="shrink-0 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 active:opacity-85"
+              >
+                <Text variant="caption" numberOfLines={1} className="text-primary font-medium">
+                  {I18n.t('common.clear')}
+                </Text>
+              </Pressable>
+            ) : null}
+            <View className="flex-1" />
             {/* Hides the balances outright rather than masking them, so the
                 tiles go back to one line. The choice is saved for every
                 picker in the app. */}
@@ -427,30 +532,14 @@ export function AccountPickerSheet(props: AccountPickerSheetProps) {
                 showBalances ? 'accounts.hide_balances' : 'accounts.show_balances',
               )}
               hitSlop={8}
-              className="h-8 w-8 rounded-full items-center justify-center bg-secondary/50 active:opacity-70"
+              className="h-9 w-9 rounded-full items-center justify-center bg-secondary/50 active:opacity-70"
             >
               {showBalances ? (
-                <Eye size={16} color={themeColors.textMuted} />
+                <Eye size={18} color={themeColors.textMuted} />
               ) : (
-                <EyeOff size={16} color={themeColors.textMuted} />
+                <EyeOff size={18} color={themeColors.textMuted} />
               )}
             </Pressable>
-            {isMultiSelect && props.onClear && selectedIdSet.size > 0 ? (
-              <Pressable
-                onPress={() => {
-                  void triggerHaptic('selection');
-                  props.onClear!();
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={I18n.t('common.clear')}
-                className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 active:opacity-85"
-              >
-                <Text variant="caption" className="text-primary font-medium">
-                  {I18n.t('common.clear')}
-                </Text>
-              </Pressable>
-            ) : null}
-            <View className="flex-1" />
             <Pressable
               onPress={onClose}
               accessibilityRole="button"
@@ -462,9 +551,12 @@ export function AccountPickerSheet(props: AccountPickerSheetProps) {
             </Pressable>
           </View>
           <AccountPickerSections
+            // Each side starts at its top.
+            key={side}
             choices={choices}
-            sections={sections}
+            sections={sectionsBySide[side]}
             showBalances={showBalances}
+            cashOnly={includeSolo}
             bottomInset={Math.max(insets.bottom, 16) + 8}
             disabledId={disabledId}
             isAccountSelected={isAccountSelected}

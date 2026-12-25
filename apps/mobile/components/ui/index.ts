@@ -1,3 +1,4 @@
+export { ACCOUNT_HERO_LOGO_SIZE, AccountEditButton, AccountHero } from './AccountHero';
 export { AccountLogo } from './AccountLogo';
 export { AccountLogoPickerSheet } from './AccountLogoPickerSheet';
 export {
@@ -71,5 +72,6 @@ export {
   TIME_VALUE_ICON_STROKE_WIDTH,
   TimeValueInline,
 } from './time-value-inline';
+export { TitleTabs } from './TitleTabs';
 export { SegmentedToggle } from './toggle';
 export { WHEEL_HEIGHT, WHEEL_ITEM_HEIGHT, WheelPicker } from './WheelPicker';

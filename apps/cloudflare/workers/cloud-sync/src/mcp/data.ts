@@ -165,7 +165,8 @@ const choices: Record<string, readonly Value[]> = {
   'investment_holdings.interest_every': [...INTEREST_SCHEDULES],
   'investment_holdings.repeat_pattern': ['daily', 'weekly', 'monthly', 'yearly'],
   'investment_entries.type': ['buy', 'sell', 'price', 'dividend', 'split', 'move', 'rate'],
-  'investment_entries.source': ['manual', INTEREST_SOURCE],
+  // `transfer` marks a line the app wrote for a transfer; it takes it away with the transfer.
+  'investment_entries.source': ['manual', INTEREST_SOURCE, 'transfer'],
   'categories.type': ['expense', 'income'],
   'transactions.type': ['income', 'expense', 'transfer', 'balance_adjustment'],
   'recurring_rules.type': ['income', 'expense', 'transfer'],

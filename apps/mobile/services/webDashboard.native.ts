@@ -58,6 +58,7 @@ import { type WebAlbumGroup, withWebDashboardAlbumGroups } from './webDashboardA
 import { toBase64Url } from './webDashboardCrypto';
 import {
   type EditRefusal,
+  EditRefusedError,
   editTransactionIds,
   planEdit,
   planKind,
@@ -732,13 +733,13 @@ export class WebDashboardConnections {
     dataVersion += 1;
     try {
       await editor.apply(result.plan);
-    } catch {
+    } catch (error) {
       // Saved in steps, so a later step failing can leave earlier ones saved:
       // the browser is told it may or may not be, and gets the data to see.
       dataVersion += 1;
       this.editTokens.clear();
       this.offerAll();
-      return refuse('unknown');
+      return refuse(error instanceof EditRefusedError ? 'invalid' : 'unknown');
     }
     // Raised again once every write has landed: a copy read while they were
     // landing has the version in between, so it neither counts as the change

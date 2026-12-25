@@ -198,14 +198,16 @@ function RuleForm({ rule, onClose }: { rule: RecurringRule | null; onClose: () =
   const switchType = (next: RuleType) => {
     if (next === type) return;
     const keepCategory = next !== "transfer" && category?.type === next;
-    const base = account ?? from ?? firstAccount(model.accounts);
+    // An investment on its own takes transfers only.
+    const spender = next !== "transfer" && from?.investment?.solo ? null : from;
+    const base = account ?? spender ?? firstAccount(model.accounts);
     set({
       type: next,
       categoryId: keepCategory ? draft.categoryId : null,
       countsAsExpense: false,
       countsAsIncome: false,
-      accountId: next === "transfer" ? null : (account?.id ?? from?.id ?? base?.id ?? null),
-      currency: next === "transfer" || account ? draft.currency : ((from ?? base)?.currency ?? draft.currency),
+      accountId: next === "transfer" ? null : (account?.id ?? spender?.id ?? base?.id ?? null),
+      currency: next === "transfer" || account ? draft.currency : ((spender ?? base)?.currency ?? draft.currency),
       fromAccountId: next === "transfer" ? (from?.id ?? account?.id ?? base?.id ?? null) : null,
       toAccountId: next === "transfer" ? draft.toAccountId : null,
     });
@@ -561,8 +563,8 @@ function RuleForm({ rule, onClose }: { rule: RecurringRule | null; onClose: () =
       </form>
 
       {picker === "account" ? <AccountPickerSheet value={draft.accountId} onClose={() => setPicker(null)} onChange={(id) => set({ accountId: id, currency: model.accountById.get(id)?.currency ?? draft.currency })} /> : null}
-      {picker === "from" ? <AccountPickerSheet value={draft.fromAccountId} disabledId={draft.toAccountId} onClose={() => setPicker(null)} onChange={(id) => set({ fromAccountId: id })} /> : null}
-      {picker === "to" ? <AccountPickerSheet value={draft.toAccountId} disabledId={draft.fromAccountId} onClose={() => setPicker(null)} onChange={(id) => set({ toAccountId: id })} /> : null}
+      {picker === "from" ? <AccountPickerSheet forTransfer value={draft.fromAccountId} disabledId={draft.toAccountId} onClose={() => setPicker(null)} onChange={(id) => set({ fromAccountId: id })} /> : null}
+      {picker === "to" ? <AccountPickerSheet forTransfer value={draft.toAccountId} disabledId={draft.fromAccountId} onClose={() => setPicker(null)} onChange={(id) => set({ toAccountId: id })} /> : null}
       {picker === "transferCategory" ? <CategoryPickerSheet type={draft.countsAsIncome ? "income" : "expense"} value={draft.categoryId} onChange={(id) => set({ categoryId: id })} onClose={() => setPicker(null)} /> : null}
       {picker === "category" && flow ? <CategoryPickerSheet type={type as "expense" | "income"} value={draft.categoryId} onChange={(id) => set({ categoryId: id })} onClose={() => setPicker(null)} /> : null}
       {picker === "logo" ? (

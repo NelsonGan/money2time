@@ -10,6 +10,7 @@ import { AccountPickerSheet } from '~/components/ui/AccountPickerSheet';
 import { ClayIcon } from '~/components/ui/ClayIcon';
 import { Text } from '~/components/ui/text';
 import { ThemeModal } from '~/components/ui/theme-modal';
+import { TitleTabs } from '~/components/ui/TitleTabs';
 import { useReceiptScans } from '~/context/ReceiptScanContext';
 import { useIsFlatIcons } from '~/context/ThemeContext';
 import { VoiceCaptureOverlay } from '~/features/transactions/components/VoiceCaptureOverlay';
@@ -497,37 +498,16 @@ export function AddActionSheet({
                   </Text>
                 </View>
               ) : (
-                <View className="flex-row gap-6">
-                  {TAB_ORDER.map((t) => {
-                    const isActive = t === tab;
-                    return (
-                      <Pressable
-                        key={t}
-                        onPress={() => {
-                          if (isActive) return;
-                          void triggerHaptic('selection');
-                          setTab(t);
-                        }}
-                        accessibilityRole="tab"
-                        accessibilityState={{ selected: isActive }}
-                        className="relative py-2"
-                      >
-                        <Text
-                          variant="subheading"
-                          className={cn(isActive ? 'text-foreground' : 'text-muted-foreground')}
-                        >
-                          {I18n.t(t === 'add' ? 'add_action.tab_add' : 'add_action.tab_split')}
-                        </Text>
-                        <View
-                          className="absolute inset-x-0 bottom-0 h-0.5 rounded-full"
-                          style={{
-                            backgroundColor: isActive ? themeColors.primary : 'transparent',
-                          }}
-                        />
-                      </Pressable>
-                    );
-                  })}
-                </View>
+                <TitleTabs
+                  value={tab}
+                  onChange={setTab}
+                  options={TAB_ORDER.map((value) => ({
+                    value,
+                    label: String(
+                      I18n.t(value === 'add' ? 'add_action.tab_add' : 'add_action.tab_split'),
+                    ),
+                  }))}
+                />
               )}
 
               <View className="flex-1" />

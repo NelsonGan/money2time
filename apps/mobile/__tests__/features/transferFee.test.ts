@@ -325,6 +325,9 @@ describe('which account can pay a fee', () => {
     expect(canChargeTransferFee({ type: 'credit' })).toBe(true);
     expect(canChargeTransferFee({ type: 'goal' })).toBe(true);
     expect(canChargeTransferFee({ type: 'loan' })).toBe(false);
+    // One on its own has no cash to pay with; a portfolio has.
+    expect(canChargeTransferFee({ type: 'investment', solo: true })).toBe(false);
+    expect(canChargeTransferFee({ type: 'investment' })).toBe(true);
     expect(canChargeTransferFee(null)).toBe(false);
   });
 
