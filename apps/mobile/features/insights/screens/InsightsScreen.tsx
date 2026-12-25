@@ -221,6 +221,7 @@ import { foldSpan, readableColumn, wideTabColumns } from '~/utils/adaptiveLayout
 import { resolveCategoryIcon } from '~/utils/categoryIcons';
 import { withColorAlpha } from '~/utils/color';
 import { convert } from '~/utils/currency';
+import { utcDayLabel } from '~/utils/dateFormat';
 import {
   addFinancialMonths,
   financialMonthAnchorForToday,
@@ -1267,11 +1268,7 @@ function monthLabelFromMonthKey(monthKey: string, locale: string) {
   if (cached) return cached;
   const monthStart = monthStartUtcDateFromMonthKey(monthKey);
   if (!monthStart) return monthKey;
-  const label = monthStart.toLocaleDateString(locale, {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
+  const label = utcDayLabel(monthStart, locale, { month: 'long', year: 'numeric' });
   MONTH_LABEL_BY_KEY_CACHE.set(cacheKey, label);
   return label;
 }
@@ -1283,11 +1280,7 @@ function monthShortYearLabel(monthKey: string, locale: string): string {
   if (cached) return cached;
   const monthStart = monthStartUtcDateFromMonthKey(monthKey);
   if (!monthStart) return monthKey;
-  const label = monthStart.toLocaleDateString(locale, {
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
+  const label = utcDayLabel(monthStart, locale, { month: 'short', year: 'numeric' });
   MONTH_SHORT_YEAR_LABEL_CACHE.set(cacheKey, label);
   return label;
 }
@@ -1310,10 +1303,7 @@ function monthLabelsForYear(year: number, locale: string): string[] {
   if (cached) return cached;
 
   const labels = Array.from({ length: 12 }, (_, monthIndex) =>
-    new Date(Date.UTC(year, monthIndex, 1)).toLocaleDateString(locale, {
-      month: 'short',
-      timeZone: 'UTC',
-    }),
+    utcDayLabel(new Date(Date.UTC(year, monthIndex, 1)), locale, { month: 'short' }),
   );
   YEAR_MONTH_LABELS_CACHE.set(cacheKey, labels);
   return labels;
@@ -1347,8 +1337,8 @@ function dayLabelShort(dayKey: string, locale: string): string {
   const cached = DAY_LABEL_CACHE.get(cacheKey);
   if (cached) return cached;
   const parts = dayKey.split('-');
-  const date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-  const label = date.toLocaleDateString(locale, { month: 'short', day: 'numeric' });
+  const date = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
+  const label = utcDayLabel(date, locale, { month: 'short', day: 'numeric' });
   DAY_LABEL_CACHE.set(cacheKey, label);
   return label;
 }
@@ -1360,8 +1350,8 @@ function weekdayLabelShort(dayKey: string, locale: string): string {
   const cached = WEEKDAY_LABEL_CACHE.get(cacheKey);
   if (cached) return cached;
   const parts = dayKey.split('-');
-  const date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-  const label = date.toLocaleDateString(locale, { weekday: 'short' });
+  const date = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
+  const label = utcDayLabel(date, locale, { weekday: 'short' });
   WEEKDAY_LABEL_CACHE.set(cacheKey, label);
   return label;
 }
@@ -1383,8 +1373,8 @@ function numericDateLabelShort(dayKey: string, locale: string): string {
   const cached = NUMERIC_DATE_LABEL_CACHE.get(cacheKey);
   if (cached) return cached;
   const parts = dayKey.split('-');
-  const date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-  const label = date.toLocaleDateString(locale, { month: 'numeric', day: 'numeric' });
+  const date = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
+  const label = utcDayLabel(date, locale, { month: 'numeric', day: 'numeric' });
   NUMERIC_DATE_LABEL_CACHE.set(cacheKey, label);
   return label;
 }

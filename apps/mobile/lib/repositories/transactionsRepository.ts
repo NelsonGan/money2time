@@ -755,6 +755,23 @@ class TransactionsRepository {
     return found;
   }
 
+  /** The live fee rows charged on `ids`, which {@link softDeleteMany} deletes with them. */
+  feeIdsOf(ids: readonly string[]): string[] {
+    const found: string[] = [];
+    for (let start = 0; start < ids.length; start += ID_LOOKUP_CHUNK) {
+      const chunk = ids.slice(start, start + ID_LOOKUP_CHUNK);
+      const placeholders = chunk.map(() => '?').join(',');
+      for (const [id] of rawRows(
+        `SELECT id FROM transactions
+          WHERE fee_of_id IN (${placeholders}) AND deleted_at IS NULL`,
+        chunk,
+      )) {
+        found.push(id as string);
+      }
+    }
+    return found;
+  }
+
   create(input: CreateTransactionInput): string {
     const id = newId();
     this.createWithId(id, input);

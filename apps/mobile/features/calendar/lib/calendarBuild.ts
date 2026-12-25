@@ -1,5 +1,6 @@
 import { countsTowardSpending } from '~/features/reimbursements/lib/reimbursementMath';
 import type { MonthCycleInput, TransactionWithRelations, WeekStartsOn } from '~/types';
+import { utcDayLabel } from '~/utils/dateFormat';
 import { financialMonthDayKeys, financialMonthKeyForDate } from '~/utils/financialMonth';
 import { dayKeyFromIsoLocal } from '~/utils/formatters';
 import { countsAsExpenseRow, countsAsIncomeRow } from '~/utils/spending';
@@ -135,11 +136,7 @@ export function monthLabelFromMonthKey(monthKey: string, locale: string): string
   if (!Number.isInteger(year) || !Number.isInteger(month)) return monthKey;
   const date = new Date(Date.UTC(year, month - 1, 1));
   if (Number.isNaN(date.getTime())) return monthKey;
-  const label = date.toLocaleDateString(locale, {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
+  const label = utcDayLabel(date, locale, { month: 'long', year: 'numeric' });
   MONTH_LABEL_CACHE.set(cacheKey, label);
   return label;
 }
@@ -152,12 +149,11 @@ export function formatCalendarDate(dayKey: string, locale: string): string {
 
   const dayDate = dayKeyToUtcDate(dayKey);
   if (!dayDate) return dayKey;
-  const label = dayDate.toLocaleDateString(locale, {
+  const label = utcDayLabel(dayDate, locale, {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
     year: dayDate.getUTCFullYear() !== currentUtcYear ? 'numeric' : undefined,
-    timeZone: 'UTC',
   });
   CALENDAR_DATE_LABEL_CACHE.set(cacheKey, label);
   return label;

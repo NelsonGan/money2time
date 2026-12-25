@@ -16,6 +16,8 @@ What no check catches:
 - The Web Dashboard (`apps/web`) rebuilds the app's data from the phone's Export Database JSON. When the app stores or shows something new, make the dashboard read it in the same change, and keep accepting backups from older apps.
 - A new or changed analytics event needs its trigger and properties in README.md's Analytics tables: the test checks names, not meaning.
 - `apps/web` runs on vinext, not Next.js: check `node_modules/vinext/README.md` before relying on a Next.js feature. When a page changes, bump that route's `lastModified` in `src/app/sitemap.ts`.
+- This repo is public. Amounts, balances, names, emails and business figures from the conversation never go into code, tests, commits or a PR: show the same case with made-up round numbers.
+- New UI speaks in labels of a few words, values and icons. A sentence that explains a control goes behind its info button (`info`) or is left out.
 - Never commit screenshots, recordings or store credentials, and never run a store upload (`asc`, `gplay`) unless asked.
 - Never push a hot update unless the user asks for it in that conversation: no `hot-updater deploy`, no change to a bundle's rollout, no enabling, promoting or force-updating a bundle, and no dispatching the release jobs (`deploy.yml` with `profile: ota` or `production`, `ota.yml`). A merge to `main` sends an update to TestFlight at once and to every store install an hour later (README: OTA updates), so merging stays the user's decision.
 - When the user asks for a merge, wait for green CI, then squash merge directly. Never turn on auto-merge: `main` requires neither an approval nor passing checks, so GitHub would not wait for CI. Only merge PRs opened by NelsonGan, unless the user names the PR.
