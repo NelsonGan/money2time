@@ -595,6 +595,32 @@ it('keeping this phone’s data keeps the accounts picked on it', async () => {
   expect(entryOf(second, 'hotel').account_id).toBe('card');
 });
 
+it('keeping this phone’s data keeps its notes, and the transfers of the paybacks it takes', async () => {
+  const { original, second } = await twoCopies();
+  // What the bank really got, which no rate would give again.
+  original.app.connection.exec(`UPDATE transactions SET to_amount = 290 WHERE id = 'hotel:t:p3'`);
+  await original.sync();
+  second.app.connection.exec(`UPDATE transactions SET details = 'here' WHERE id = 'hotel'`);
+  pointAt(second);
+  await second.engine.uploadAllReplacingCloud();
+  // As it would stay were the trip no longer shared: nothing makes entries again.
+  expect(entryOf(second, 'hotel')).toMatchObject({ account_id: 'card', details: 'here' });
+  expect(entryOf(second, 'hotel:t:p3')).toMatchObject({ to_amount: 290, deleted_at: null });
+  await original.sync();
+  expect(entryOf(original, 'hotel:t:p3')).toMatchObject({ to_amount: 290, deleted_at: null });
+});
+
+it('a transfer that comes down after its bill was deleted in the trip goes too', async () => {
+  const phone = await originalPhone();
+  groupRows.softDeleteExpense(TRIP, 'hotel', 'u-aisha');
+  project(phone);
+  expect(entryOf(phone, 'hotel:t:p3').deleted_at).not.toBeNull();
+  phone.app.connection.exec(`UPDATE transactions SET deleted_at = NULL WHERE id = 'hotel:t:p3'`);
+  project(phone);
+  expect(entryOf(phone, 'hotel:t:p3').deleted_at).not.toBeNull();
+  expect(project(phone)).toBe(false);
+});
+
 it('a payback’s transfer no share names any more stops moving money', async () => {
   const original = await originalPhone();
   // Another phone of the user's put the payback back on the bill's own account.

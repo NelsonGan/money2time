@@ -1656,6 +1656,30 @@ export class SyncEngine {
       ))
         here.add(rowKey(table, row.id));
     }
+    // The transfers of paybacks whose shares this phone takes from the cloud
+    // (`mergeGroupEntry`: its own wait for an account) come along with them.
+    let taken = false;
+    for (const row of await replica.all(
+      `SELECT data FROM sync_rows WHERE table_name = 'transaction_splits'`,
+    )) {
+      const stored = parseStored(String(row.data));
+      if (stored.paid_transaction_id == null) continue;
+      const key = rowKey('transactions', String(stored.paid_transaction_id));
+      if (here.has(key)) continue;
+      const local = db.getFirstSync<Row>('SELECT * FROM transaction_splits WHERE id = ?', [
+        stored.id,
+      ]);
+      if (!local || groupEntryAccount('transaction_splits', local) !== null) continue;
+      if (!groupEntryStands('transaction_splits', stored, local)) continue;
+      // Only between accounts that stay: the cloud's others go with this.
+      const id = String(stored.paid_transaction_id);
+      const made = parseStored((await this.storedRows('transactions', [id])).get(id)?.data ?? null);
+      const accounts = [stored.payback_account_id, made.from_account_id ?? made.account_id];
+      if (!accounts.every((account) => here.has(rowKey('accounts', String(account))))) continue;
+      here.add(key);
+      taken = true;
+    }
+    if (taken) setState('apply_pending', '1');
     const gone = new Map<string, string[]>();
     let count = 0;
     for (const row of await replica.all('SELECT table_name, row_id FROM sync_rows')) {
@@ -2029,12 +2053,13 @@ export class SyncEngine {
       // for its account takes the cloud's, which knows it.
       const waiting =
         groupEntryAccount(table, local) === null && groupEntryAccount(table, stored) !== null;
-      return waiting && (await this.storedGroupEntryStands(table, stored, local)) ? 'stored' : null;
+      if (!waiting) return null;
     }
     if (await this.storedGroupEntryStands(table, stored, local)) {
       const merged = withOwnFields(stored, local);
       return merged === stored ? 'stored' : merged;
     }
+    if (replacing) return null;
     if (!groupEntryStands(table, local, stored)) return null;
     if (deletedForGood(table, stored)) return 'stored';
     const merged = withOwnFields(local, stored);

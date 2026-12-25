@@ -636,7 +636,13 @@ function projectExpense(
   if (!bill) {
     // Not the user's bill (any more): their side of it goes. Only an entry
     // the group has marked as its own is touched.
-    if (!live || live.album_group_id !== groupId) return false;
+    if (existing && existing.album_group_id !== groupId) return false;
+    if (!live) {
+      // Gone already, but another phone's copy of a payment's entry came since.
+      const left = madeNow();
+      transactionsRepository.softDeleteMany(left);
+      return left.length > 0;
+    }
     removeLocalBill(live, splits, madeNow());
     return true;
   }
