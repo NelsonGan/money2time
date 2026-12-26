@@ -77,3 +77,9 @@ it('holds schooling and a student’s rent to 1,100 together', () => {
   expect(estimate.line('pt_education').value).toBe(800);
   expect(estimate.line('pt_student_rent').value).toBe(300);
 });
+
+it('gives pay and a pension a deduction each', () => {
+  const both = pt({ income: { salary: 20_000, other: 9_000 } });
+  expect(both.line('pt_specific').allowed).toBe(2 * 4_587.09);
+  expect(pt({ income: { other: 3_000 } }).line('pt_specific').allowed).toBe(3_000);
+});

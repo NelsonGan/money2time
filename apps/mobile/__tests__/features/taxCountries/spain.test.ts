@@ -119,3 +119,11 @@ it('adds €600 for each child beyond a large family’s three', () => {
     ).value;
   expect([credit(3), credit(4), credit(5)]).toEqual([1_200, 1_800, 2_400]);
 });
+
+it('taxes a pension like pay, without contributions or the low-wage credit', () => {
+  const estimate = es({ answers: { pensioner: true }, income: { salary: 17_000 } });
+  expect(estimate.line('es_social').value).toBe(0);
+  expect(estimate.line('es_low_wage').value).toBe(0);
+  expect(estimate.line('es_flat_costs').allowed).toBe(2_000);
+  expect(estimate.line('es_work_cut').allowed).toBeGreaterThan(3_500);
+});

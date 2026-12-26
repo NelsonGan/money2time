@@ -10,7 +10,6 @@ import {
   incomeLines,
   incomeQuestion,
   instalment,
-  OTHER_INCOME_APART,
   RESIDENT,
   statement,
   sum,
@@ -131,7 +130,7 @@ export const germany = defineCountry({
     salary: 'Bruttoarbeitslohn (Zeile 3)',
     withheld: 'Lohnsteuer, Soli, Kirchensteuer (Zeile 4-7)',
   },
-  copy: { otherIncomeInfo: OTHER_INCOME_APART },
+  copy: { otherIncomeInfo: 'tax_country.de_other_income' },
   years: [Y2026, Y2027],
   questions: [
     {

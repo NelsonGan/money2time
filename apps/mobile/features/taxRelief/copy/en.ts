@@ -39,6 +39,20 @@ const en = {
   summary_footer:
     'Estimate from Money2Time. Check it against your {{document}} and yearly statements.',
   hk_provisional: 'Provisional tax already paid',
+  hk_other_income:
+    'A pension and other income taxed like your salary. Interest, dividends and share gains are not taxed: leave them out.',
+  tw_other_income:
+    'The taxed part of a pension, royalties and other income on your return. Interest and dividends have rows of their own.',
+  de_other_income:
+    'The taxed part of a pension (Besteuerungsanteil), royalties and income from abroad. Leave out interest and dividends: they are taxed apart.',
+  kr_other_income:
+    'A public pension after its own deduction (연금소득공제), royalties and other income taxed with your pay. Leave out interest and dividends: they are taxed apart.',
+  th_other_income:
+    'Royalties, income from abroad and anything else taxed with your pay. A pension goes under salary. Leave out interest and dividends: they are taxed apart.',
+  pensions_income:
+    'Pensions, income from abroad and anything else taxed with your pay. Leave out interest and dividends: they are taxed apart.',
+  pension_free_income:
+    'Income from abroad and anything else taxed with your pay. Leave out a state pension, which is not taxed, and interest and dividends, which are taxed apart.',
   payment_dates: 'If you pay tax in instalments',
   other_dates: 'Other dates',
   vn_rent_return: 'Return for rent (01/BĐS)',
@@ -64,7 +78,7 @@ const en = {
   nl_other_income:
     'State and other pensions, benefits and partner alimony you received. Leave out savings and investments: they are taxed apart, in box 3.',
   es_other_income:
-    'Pensions, benefits and other income on the general scale, with the imputed rent of a second home. Interest and dividends have their own row.',
+    'Benefits and other income on the general scale, with the imputed rent of a second home. A pension goes under salary. Interest and dividends have their own row.',
   id_other_income:
     'Royalties, vehicle rent, income from abroad and other income on your return. Leave out what is under final tax, such as bank interest and dividends.',
   ph_other_income:
@@ -83,7 +97,7 @@ const en = {
   cn_other_income:
     'The taxed part of author’s fees (56%) and royalties (80%). Leave out interest and dividends: they are taxed at source.',
   nz_other_income:
-    'Interest, dividends with their imputation credits, and contractor pay. Leave out PIE and KiwiSaver income: it is taxed apart.',
+    'NZ Super, interest, dividends with their imputation credits, and contractor pay. Leave out PIE and KiwiSaver income: it is taxed apart.',
   jp_other_income:
     'Public pensions after their own deduction (公的年金等控除), royalties and other income taxed with your pay. Leave out interest and dividends: they are taxed apart.',
   section: { donations: 'Donations' },
@@ -782,7 +796,7 @@ const en = {
       title: 'Income your town leaves free',
       info: 'Below it the town takes nothing; above it, all of your income counts. 0 when there is no such limit.',
     },
-    it_pensioner: {
+    pension_as_pay: {
       title: 'Do you get a pension instead of pay?',
       info: 'Enter the pension as your salary.',
     },

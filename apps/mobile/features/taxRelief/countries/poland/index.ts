@@ -7,7 +7,6 @@ import {
   incomeLines,
   incomeQuestion,
   instalment,
-  OTHER_INCOME_APART,
   RESIDENT,
   statement,
   sum,
@@ -79,7 +78,7 @@ export const poland = defineCountry({
     salary: 'Przychód ze stosunku pracy',
     withheld: 'Zaliczka pobrana przez płatnika',
   },
-  copy: { otherIncomeInfo: OTHER_INCOME_APART },
+  copy: { otherIncomeInfo: 'tax_country.pensions_income' },
   years: [Y2026, Y2027],
   questions: [
     {

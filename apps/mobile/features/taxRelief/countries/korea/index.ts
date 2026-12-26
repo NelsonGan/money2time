@@ -11,7 +11,6 @@ import {
   incomeQuestion,
   interim,
   MARITAL,
-  OTHER_INCOME_APART,
   RESIDENT,
   statement,
   sum,
@@ -118,7 +117,7 @@ export const korea = defineCountry({
     salary: '총급여',
     withheld: '소득세 + 지방소득세',
   },
-  copy: { otherIncomeInfo: OTHER_INCOME_APART },
+  copy: { otherIncomeInfo: 'tax_country.kr_other_income' },
   years: KOREA_YEARS,
   questions: [
     {

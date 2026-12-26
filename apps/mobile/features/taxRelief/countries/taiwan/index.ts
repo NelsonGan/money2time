@@ -93,6 +93,7 @@ export const taiwan = defineCountry({
     salary: '給付總額',
     withheld: '扣繳稅額',
   },
+  copy: { otherIncomeInfo: 'tax_country.tw_other_income' },
   years: [Y2026, Y2027],
   yearLabel: (year) => `${year} (${year - 1911}年度)`,
   questions: [

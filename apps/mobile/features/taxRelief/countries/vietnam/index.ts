@@ -6,7 +6,6 @@ import {
   expense,
   incomeLines,
   incomeQuestion,
-  OTHER_INCOME_APART,
   RESIDENT,
   statement,
   sum,
@@ -107,7 +106,10 @@ export const vietnam = defineCountry({
     salary: 'Tổng thu nhập chịu thuế đã trả',
     withheld: 'Số thuế TNCN đã khấu trừ',
   },
-  copy: { otherIncomeInfo: OTHER_INCOME_APART, deadlinesSection: 'tax_country.other_dates' },
+  copy: {
+    otherIncomeInfo: 'tax_country.pension_free_income',
+    deadlinesSection: 'tax_country.other_dates',
+  },
   years: [Y2026, Y2027],
   questions: [
     {

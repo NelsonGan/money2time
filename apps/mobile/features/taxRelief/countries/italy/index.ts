@@ -127,7 +127,7 @@ export const italy = defineCountry({
         incomeQuestion(['salary', 'business', 'rental']),
         {
           key: 'pensioner',
-          copy: 'it_pensioner',
+          copy: 'pension_as_pay',
           type: 'yes_no',
           initial: false,
           when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('salary'),

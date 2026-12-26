@@ -9,7 +9,6 @@ import {
   incomeLines,
   incomeQuestion,
   instalment,
-  OTHER_INCOME_APART,
   RESIDENT,
   statement,
   sum,
@@ -114,7 +113,7 @@ export const portugal = defineCountry({
     salary: 'Rendimento bruto',
     withheld: 'Retenções na fonte',
   },
-  copy: { otherIncomeInfo: OTHER_INCOME_APART },
+  copy: { otherIncomeInfo: 'tax_country.pensions_income' },
   years: [Y2026, Y2027],
   questions: [
     {
@@ -269,11 +268,13 @@ export const portugal = defineCountry({
           }),
         ]
       : [];
+    const fromSalary = (pay: number) => (pay > 0 ? Math.min(pay, social(pay)) : 0);
+    /** Off pay and, on its own, off a pension. */
     const specific = (c: TaxContext) => {
-      const own = c.income.salary + c.income.other;
       return (
-        Math.min(own, social(c.income.salary)) +
-        Math.min(c.income.spouse, c.income.spouse > 0 ? social(c.income.spouse) : 0)
+        fromSalary(c.income.salary) +
+        Math.min(c.income.other, SPECIFIC) +
+        fromSalary(c.income.spouse)
       );
     };
     /** Nothing is taxed up to about the minimum wage, then less and less is left out (CIRS 70). */
@@ -298,13 +299,13 @@ export const portugal = defineCountry({
         own + listed > 0 && own + listed >= (own + receipts(c)) / 2
           ? kept(
               own + receipts(c),
-              Math.min(own, social(c.income.salary)) + receipts(c) - business(c),
+              fromSalary(c.income.salary) +
+                Math.min(c.income.other, SPECIFIC) +
+                receipts(c) -
+                business(c),
             )
           : 0;
-      const theirs =
-        c.income.spouse > 0
-          ? kept(c.income.spouse, Math.min(c.income.spouse, social(c.income.spouse)))
-          : 0;
+      const theirs = c.income.spouse > 0 ? kept(c.income.spouse, fromSalary(c.income.spouse)) : 0;
       return mine + theirs;
     };
 

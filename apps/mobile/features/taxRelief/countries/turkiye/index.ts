@@ -9,7 +9,6 @@ import {
   incomeQuestion,
   instalment,
   interim,
-  OTHER_INCOME_APART,
   RESIDENT,
   statement,
   sum,
@@ -124,7 +123,7 @@ export const turkiye = defineCountry({
     salary: 'Brüt ücret',
     withheld: 'Gelir vergisi stopajı',
   },
-  copy: { otherIncomeInfo: OTHER_INCOME_APART },
+  copy: { otherIncomeInfo: 'tax_country.pension_free_income' },
   years: [Y2026, Y2027],
   questions: [
     {

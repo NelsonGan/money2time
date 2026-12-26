@@ -33,7 +33,10 @@ export const hongKong = defineCountry({
     withheld: '',
   },
   withholdsFromPay: false,
-  copy: { instalments: 'tax_country.hk_provisional' },
+  copy: {
+    otherIncomeInfo: 'tax_country.hk_other_income',
+    instalments: 'tax_country.hk_provisional',
+  },
   years: HONG_KONG_YEARS,
   period: (year) => ({ start: `${year}-04-01`, end: `${year + 1}-03-31` }),
   yearLabel: (year) => `${year}/${String(year + 1).slice(2)}`,

@@ -8,7 +8,6 @@ import {
   incomeQuestion,
   instalment,
   investment,
-  OTHER_INCOME_APART,
   RESIDENT,
   statement,
   sum,
@@ -73,7 +72,7 @@ export const ukraine = defineCountry({
     salary: 'Нарахований дохід',
     withheld: 'ПДФО + військовий збір',
   },
-  copy: { otherIncomeInfo: OTHER_INCOME_APART },
+  copy: { otherIncomeInfo: 'tax_country.pension_free_income' },
   years: [Y2026, Y2027],
   questions: [
     {

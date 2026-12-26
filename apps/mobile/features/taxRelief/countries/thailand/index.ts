@@ -10,7 +10,6 @@ import {
   incomeLines,
   incomeQuestion,
   MARITAL,
-  OTHER_INCOME_APART,
   RESIDENT,
   statement,
   sum,
@@ -98,7 +97,7 @@ export const thailand = defineCountry({
     salary: 'จำนวนเงินที่จ่าย',
     withheld: 'ภาษีหัก ณ ที่จ่าย',
   },
-  copy: { otherIncomeInfo: OTHER_INCOME_APART },
+  copy: { otherIncomeInfo: 'tax_country.th_other_income' },
   years: [Y2026, Y2027],
   questions: [
     {

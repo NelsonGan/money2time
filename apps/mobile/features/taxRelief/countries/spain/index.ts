@@ -86,6 +86,13 @@ export const spain = defineCountry({
         { key: 'spouseAge', copy: 'es_spouse_age', ...AGE, when: (a) => a.filing === 'joint' },
         incomeQuestion(['salary', 'business', 'rental', 'investment']),
         {
+          key: 'pensioner',
+          copy: 'pension_as_pay',
+          type: 'yes_no',
+          initial: false,
+          when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('salary'),
+        },
+        {
           key: 'letting',
           copy: 'es_letting',
           type: 'choice',
@@ -165,9 +172,10 @@ export const spain = defineCountry({
     ];
 
     const social = statement('es_social', 'globe-shield', null, {
+      // A pension is taxed like pay, with no contributions to take from it.
       assumed: (c) =>
         sum(
-          [c.income.salary, c.income.spouse].map((pay) => {
+          [a.pensioner ? 0 : c.income.salary, c.income.spouse].map((pay) => {
             const month = pay / 12;
             const { rate, ceiling, above } = y.social;
             const solidarity = throughBands(month, [[ceiling, 0], ...above]);
@@ -427,7 +435,7 @@ export const spain = defineCountry({
 
     const lowWage = (c: TaxContext) => {
       const [most, upTo] = y.lowWage;
-      if (pay(c) === 0 || beside(c) > 6_500) return 0;
+      if (pay(c) === 0 || a.pensioner || beside(c) > 6_500) return 0;
       const [state, region] = quotas(c);
       // No more than the tax on the pay itself.
       const work = Math.max(0, afterDues(c) - flatCosts(c) - workCut(c));
