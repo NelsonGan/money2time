@@ -1,0 +1,241 @@
+import {
+  auto,
+  type Bands,
+  defineCountry,
+  donation,
+  expense,
+  incomeLines,
+  incomeQuestion,
+  OTHER_INCOME_APART,
+  RESIDENT,
+  statement,
+  sum,
+  type TaxYearFigures,
+  throughBands,
+} from '../../lib/standard';
+
+/** What changes between Vietnam's tax years, in dong. */
+interface VietnamFigures extends TaxYearFigures {
+  bands: Bands;
+  self: number;
+  /** A dependant for the whole year (6.2m a month). */
+  dependant: number;
+  /** The base salary of each month's insurance ceiling (20 times it), with how many months it holds. */
+  insuranceBase: readonly (readonly [months: number, base: number])[];
+  /** Monthly pay up to which unemployment insurance is paid, by wage region. */
+  unemploymentCeiling: Record<'I' | 'II' | 'III' | 'IV', number>;
+  medical: number;
+  tuition: number;
+  pensionLife: number;
+  /** Business and rental revenue free of tax, and the revenue up to which a rate on revenue is allowed. */
+  revenueFree: number;
+  revenueMethodUpTo: number;
+}
+
+const Y2026: VietnamFigures = {
+  year: 2026,
+  status: 'enacted',
+  sources: [
+    'Law 109/2025/QH15 on personal income tax, for the whole 2026 tax year (Art. 9, 10, 29): https://lawplayer.com/vn/act/vn-vbpl-187045',
+    'Decree 253/2026 (dependants Art. 47, medical and tuition costs Art. 49): https://lawplayer.com/vn/act/vn-congbao-469959',
+    'Base salary, Decree 161/2026; unemployment insurance, Decree 374/2025; wages by region, Decree 293/2025',
+    'Business and rent: Law 109/2025 Art. 7, Decree 68/2026, and the 30% cut of Resolution 43/2026/QH16',
+  ],
+  opens: '2027-01-01',
+  due: '2027-04-30',
+  bands: [
+    [120_000_000, 0.05],
+    [360_000_000, 0.1],
+    [720_000_000, 0.2],
+    [1_200_000_000, 0.3],
+    [Infinity, 0.35],
+  ],
+  self: 186_000_000,
+  dependant: 74_400_000,
+  insuranceBase: [
+    [6, 2_340_000],
+    [6, 2_530_000],
+  ],
+  unemploymentCeiling: { I: 106_200_000, II: 94_600_000, III: 82_800_000, IV: 74_000_000 },
+  medical: 23_000_000,
+  tuition: 24_000_000,
+  pensionLife: 36_000_000,
+  revenueFree: 1_000_000_000,
+  revenueMethodUpTo: 3_000_000_000,
+};
+
+const Y2027: VietnamFigures = {
+  ...Y2026,
+  year: 2027,
+  sources: [
+    ...Y2026.sources,
+    'Law 33/2026/QH16 (a rate on revenue up to 10bn) and Decree 399/2026 (wages by region)',
+    'Not set yet, so as in 2026: a new base salary, and the health insurance rate a draft would raise',
+  ],
+  opens: '2028-01-01',
+  due: '2028-04-30',
+  insuranceBase: [[12, 2_530_000]],
+  unemploymentCeiling: { I: 114_000_000, II: 101_600_000, III: 89_000_000, IV: 80_800_000 },
+  revenueMethodUpTo: 10_000_000_000,
+};
+
+/** Tax on business revenue, by trade (Law 109/2025 Art. 7). */
+const REVENUE_RATES = { goods: 0.005, production: 0.015, services: 0.02, other: 0.01 };
+
+/** Vietnam (Cục Thuế): one scale for pay, with business and rent taxed on their own. */
+export const vietnam = defineCountry({
+  code: 'VN',
+  currency: 'VND',
+  terms: {
+    authority: 'Cục Thuế',
+    portal: 'eTax Mobile',
+    login: 'VNeID',
+    document: 'Chứng từ khấu trừ thuế TNCN',
+    salary: 'Tổng thu nhập chịu thuế đã trả',
+    withheld: 'Số thuế TNCN đã khấu trừ',
+  },
+  copy: { otherIncomeInfo: OTHER_INCOME_APART },
+  years: [Y2026, Y2027],
+  questions: [
+    {
+      key: 'about',
+      questions: [
+        RESIDENT,
+        {
+          key: 'region',
+          copy: 'vn_region',
+          type: 'choice',
+          options: ['I', 'II', 'III', 'IV'],
+          initial: 'I',
+          names: { I: 'I', II: 'II', III: 'III', IV: 'IV' },
+        },
+        incomeQuestion(['salary', 'business', 'rental']),
+        {
+          key: 'trade',
+          copy: 'trade',
+          type: 'choice',
+          options: ['services', 'goods', 'production', 'other'],
+          initial: 'services',
+          when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('business'),
+        },
+      ],
+    },
+    {
+      key: 'family',
+      questions: [
+        {
+          key: 'family',
+          copy: 'vn_dependants',
+          type: 'counts',
+          rows: [{ key: 'dependants', copy: 'dependants' }],
+        },
+      ],
+    },
+  ],
+  rules: (y, a) => {
+    /** What an employee pays for social (8%), health (1.5%) and unemployment (1%) insurance. */
+    const insurance = (salary: number) => {
+      const monthly = salary / 12;
+      if (monthly <= 0) return 0;
+      const social = sum(
+        y.insuranceBase.map(
+          ([months, base]) => months * Math.min(Math.max(monthly, base), 20 * base) * 0.095,
+        ),
+      );
+      return social + 12 * Math.min(monthly, y.unemploymentCeiling[a.region]) * 0.01;
+    };
+    const reliefs = [
+      auto('vn_self', 'taxes', y.self, { law: 'Luật 109/2025/QH15 Điều 10' }),
+      ...(a.dependants > 0
+        ? [
+            auto('vn_dependants', 'family-group', a.dependants * y.dependant, {
+              law: 'Luật 109/2025/QH15 Điều 10',
+            }),
+          ]
+        : []),
+    ];
+    const claims = [
+      expense('vn_medical', 'medical-bag', y.medical, {
+        official: 'Chi khám bệnh, chữa bệnh [34]',
+        law: 'Nghị định 253/2026 Điều 49',
+      }),
+      expense('vn_tuition', 'graduation-cap', y.tuition, {
+        official: 'Chi giáo dục - đào tạo [35]',
+        law: 'Nghị định 253/2026 Điều 49',
+      }),
+      statement('vn_insurance', 'globe-shield', null, {
+        assumed: (c) => insurance(c.income.salary),
+        official: 'Các khoản đóng bảo hiểm bắt buộc [32]',
+        law: 'Luật 41/2024/QH15 Điều 33',
+      }),
+      statement('vn_pension_life', 'retirement', y.pensionLife, {
+        official: 'Bảo hiểm hưu trí bổ sung, nhân thọ [33]',
+        law: 'Nghị định 253/2026 Điều 46',
+      }),
+      statement('vn_voluntary_insurance', 'health-insurance', null, {
+        official: 'BHXH, BHYT tự nguyện [32]',
+        law: 'Nghị định 253/2026 Điều 46',
+        more: true,
+      }),
+      donation('vn_charity', null, {
+        official: 'Từ thiện, nhân đạo, khuyến học [31]',
+        law: 'Nghị định 253/2026 Điều 49',
+      }),
+    ];
+    const hardship = expense('vn_hardship', 'emergency-fund', null, {
+      effect: 'tax',
+      official: 'Giảm thuế do thiên tai, hỏa hoạn, tai nạn, bệnh hiểm nghèo [47]',
+      law: 'Nghị định 253/2026 Điều 40',
+      more: true,
+    });
+    return {
+      lines: [
+        // Rent is taxed on what is received: its costs do not count.
+        ...incomeLines(a.incomeTypes).filter((line) => line.key !== 'rental_expense'),
+        ...claims,
+        hardship,
+        ...reliefs,
+      ],
+      compute: (c) => {
+        const deductions = sum([...claims, ...reliefs].map((line) => c.value(line.key)));
+        const chargeable = Math.max(0, c.income.salary + c.income.other - deductions);
+        const tax = throughBands(chargeable, y.bands);
+        const credits = Math.min(tax, c.value('vn_hardship'));
+
+        // Business: a rate on revenue above the free part, or on the profit, whichever is less.
+        const revenue = c.claimed('business_income');
+        const profitTax =
+          Math.max(0, c.businessNet) * (revenue > y.revenueMethodUpTo ? 0.17 : 0.15);
+        const revenueTax =
+          Math.max(0, revenue - y.revenueFree) * REVENUE_RATES[a.trade ?? 'services'];
+        // Resolution 43/2026: 30% off for revenue up to 10bn, in 2026 and 2027.
+        const cut = (amount: number, turnover: number) =>
+          turnover > 10_000_000_000 ? amount : amount * 0.7;
+        const business =
+          revenue <= y.revenueFree
+            ? 0
+            : revenue > y.revenueMethodUpTo
+              ? profitTax
+              : Math.min(profitTax, revenueTax);
+        const rent = c.claimed('rental_income');
+        const extras = [
+          { key: 'business_tax', amount: cut(business, revenue) },
+          { key: 'rental_tax', amount: cut(Math.max(0, rent - y.revenueFree) * 0.05, rent) },
+        ];
+        return {
+          deductions,
+          chargeable,
+          tax,
+          credits,
+          extras,
+          payable: tax - credits + sum(extras.map(({ amount }) => amount)),
+        };
+      },
+    };
+  },
+  filing: () => ({
+    form: '02/QTT-TNCN',
+    url: 'https://dichvucong.gdt.gov.vn',
+    keep: 10,
+  }),
+});

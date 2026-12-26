@@ -1,7 +1,9 @@
 import type { TaxCountryRules } from '../lib/country';
 import { hongKong } from './hongkong';
+import { korea } from './korea';
 import { malaysiaCore } from './malaysia/core';
 import { singaporeCore } from './singapore/core';
+import { vietnam } from './vietnam';
 
 /**
  * Every supported country's rules, with no UI: what the Web Dashboard and the
@@ -11,6 +13,8 @@ export const TAX_COUNTRY_RULES: readonly TaxCountryRules[] = [
   malaysiaCore,
   singaporeCore,
   hongKong,
+  korea,
+  vietnam,
 ];
 
 export function taxCountryRules(code: string | null | undefined): TaxCountryRules | null {

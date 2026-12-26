@@ -241,4 +241,6 @@ it('rounds down to whole units without losing one to a float', () => {
   expect(floorTo(1_999.99)).toBe(1_999);
   expect(floorTo(0.1 * 3 * 10)).toBe(3);
   expect(floorTo(123_456, 1_000)).toBe(123_000);
+  expect(floorTo((30_000_000 * 64.1) / 100)).toBe(19_230_000);
+  expect(floorTo(9_999_999_999.4)).toBe(9_999_999_999);
 });

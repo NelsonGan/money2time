@@ -385,7 +385,7 @@ export function between(low: number, value: number, high: number): number {
 
 /** Rounded down to a whole `unit` (a krone, 1,000 yen), forgiving a float's last digits. Pure. */
 export function floorTo(value: number, unit = 1): number {
-  return Math.floor(value / unit + 1e-9) * unit;
+  return Math.floor(Math.round((value / unit) * 1e6) / 1e6) * unit;
 }
 
 export function sum(values: readonly number[]): number {
