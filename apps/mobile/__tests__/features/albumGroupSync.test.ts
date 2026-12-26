@@ -782,6 +782,240 @@ describe('a payback in another currency than "paid to"', () => {
   });
 });
 
+describe('money already paid back', () => {
+  // A trip in đồng, 1 MYR = 5,000 VND the day it was paid back; the bill is on
+  // a đồng wallet ('dong') and the payback landed in a ringgit one ('wallet').
+  const CURRENCIES: Record<string, string> = { dong: 'VND', usd: 'USD' };
+  const at = (vnd: number): GroupEnv => ({
+    ...env,
+    currencyOf: (id) => CURRENCIES[id] ?? 'MYR',
+    rateTable: { base: 'MYR', rates: { MYR: 1, VND: vnd, USD: 0.25 }, asOfDate: null },
+  });
+  const accounts = (id: string) => ({ hints: { accounts: new Map([['s1', id]]) } });
+  const billOn = (id: string) => ({ expenseId: 'pho', hints: { entry: { accountId: id } } });
+  const payback = () =>
+    app.all(
+      `SELECT amount, currency, to_amount, from_account_id, to_account_id, deleted_at
+         FROM transactions WHERE id = ?`,
+      'pho:t:s1',
+    )[0];
+  /** What the wallet got. */
+  const got = () => payback().to_amount ?? payback().amount;
+
+  function paidBack({ mine = 100000 } = {}) {
+    groupRows.upsertExpense({
+      id: 'pho',
+      groupId: GROUP,
+      date: '2026-11-12',
+      note: 'Pho',
+      amount: mine + 100000,
+      currency: 'VND',
+      category: 'food',
+      paidBy: 'me',
+      shares: [
+        { memberId: 'me', amount: mine },
+        { memberId: 'aisha', amount: 100000 },
+      ],
+      createdBy: 'u-me',
+    });
+    projectEntries(GROUP, at(5000), billOn('dong'));
+    groupRows.createSettlement({
+      id: 's1',
+      groupId: GROUP,
+      expenseId: 'pho',
+      fromMember: 'aisha',
+      toMember: 'me',
+      amount: 100000,
+      currency: 'VND',
+      date: '2026-11-13',
+      createdBy: 'u-aisha',
+      createdAt: '2026-11-13T08:00:00.000Z',
+    });
+    projectEntries(GROUP, at(5000), accounts('wallet'));
+    expect(got()).toBe(20);
+  }
+
+  /**
+   * The bill and its shares written again later on a guessed account, as an
+   * older app did when its entry was missing: only the transfer is left as it was.
+   */
+  function writtenAgainOn(account: string) {
+    app.connection.exec(`
+      UPDATE transactions SET created_at = '2026-01-01T00:00:00.000Z' WHERE id = 'pho:t:s1';
+      UPDATE transactions SET account_id = '${account}', account_amount = 20,
+        created_at = '2026-06-01T00:00:00.000Z' WHERE id = 'pho';
+      UPDATE transaction_splits SET payback_account_id = '${account}', paid_transaction_id = NULL,
+        created_at = '2026-06-01T00:00:00.000Z' WHERE settlement_id = 's1';`);
+  }
+
+  it('keeps what it came to when it is put on another account and back', () => {
+    paidBack();
+    projectEntries(GROUP, at(4000), accounts('bank'));
+    expect(payback()).toMatchObject({ to_account_id: 'bank', to_amount: 20 });
+    projectEntries(GROUP, at(4000), accounts('wallet'));
+    expect(payback()).toMatchObject({ to_account_id: 'wallet', to_amount: 20 });
+    // By way of the bill's own account too, where it needs no transfer.
+    projectEntries(GROUP, at(4000), accounts('dong'));
+    expect(payback().deleted_at).not.toBeNull();
+    projectEntries(GROUP, at(4000), accounts('wallet'));
+    expect(payback()).toMatchObject({ to_amount: 20, deleted_at: null });
+  });
+
+  it('is priced for an account in another currency', () => {
+    paidBack();
+    projectEntries(GROUP, at(4000), accounts('usd'));
+    expect(payback()).toMatchObject({ to_account_id: 'usd', to_amount: 6.25 });
+  });
+
+  it('keeps what it came to when the bill is put on another account and back', () => {
+    paidBack();
+    const cost = () =>
+      app.all('SELECT reporting_amount, fx_rate FROM transactions WHERE id = ?', 'pho')[0];
+    const before = cost();
+    projectEntries(GROUP, at(4000), billOn('card'));
+    expect(payback()).toMatchObject({ from_account_id: 'card', to_account_id: 'wallet' });
+    expect(got()).toBe(20);
+    // Nor does the bill cost anything else for it.
+    expect(cost()).toEqual(before);
+    projectEntries(GROUP, at(4000), billOn('dong'));
+    expect(payback()).toMatchObject({ amount: 100000, currency: 'VND', to_amount: 20 });
+    expect(cost()).toEqual(before);
+    expect(projectEntries(GROUP, at(3000))).toBe(false);
+  });
+
+  it('keeps the rate of a bill paid back in full, whatever today’s is', () => {
+    paidBack({ mine: 0 });
+    projectEntries(GROUP, at(5000), billOn('card'));
+    expect(payback()).toMatchObject({ amount: 20, currency: 'MYR', to_amount: null });
+    // The card is charged nothing in the end, so nothing may move it later.
+    for (const rate of [4000, 6000]) expect(projectEntries(GROUP, at(rate))).toBe(false);
+    expect(payback()).toMatchObject({ amount: 20, currency: 'MYR', to_amount: null });
+  });
+
+  it('a bill deleted and restored costs what it did', () => {
+    paidBack();
+    const live = () =>
+      app.all(
+        `SELECT id, amount, reporting_amount, fx_rate, to_amount FROM transactions
+          WHERE deleted_at IS NULL ORDER BY id`,
+      );
+    const before = live();
+    groupRows.softDeleteExpense(GROUP, 'pho', 'u-me');
+    projectEntries(GROUP, at(4000));
+    expect(live()).toEqual([]);
+    app.connection.exec('UPDATE album_expenses SET deleted_at = NULL');
+    projectEntries(GROUP, at(4000));
+    expect(live()).toEqual(before);
+  });
+
+  it('what the user paid on a bill deleted and restored is back on its account', () => {
+    addBill('taxi', 'aisha', 60);
+    pay('t1', 'taxi', 'me', 'aisha', 5, '2026-11-13T08:00:00.000Z');
+    pay('t2', 'taxi', 'me', 'aisha', 15, '2026-11-14T08:00:00.000Z');
+    const picked = new Map([
+      ['t1', 'wallet'],
+      ['t2', 'card'],
+    ]);
+    projectEntries(GROUP, at(5000), { hints: { accounts: picked } });
+    const paid = () => [tx('taxi:x:t1'), tx('taxi')].map((row) => [row.amount, row.account_id]);
+    expect(paid()).toEqual([
+      [5, 'wallet'],
+      [15, 'card'],
+    ]);
+    groupRows.softDeleteExpense(GROUP, 'taxi', 'u-aisha');
+    projectEntries(GROUP, at(5000));
+    expect(liveTransactions()).toEqual([]);
+    app.connection.exec('UPDATE album_expenses SET deleted_at = NULL');
+    projectEntries(GROUP, at(5000));
+    expect(paid()).toEqual([
+      [5, 'wallet'],
+      [15, 'card'],
+    ]);
+  });
+
+  it('is never deleted for a share written again on a guess, and puts the bill right', () => {
+    paidBack();
+    const before = payback();
+    writtenAgainOn('bank');
+    expect(projectEntries(GROUP, at(4000))).toBe(true);
+    expect(payback()).toEqual(before);
+    expect(tx('pho')).toMatchObject({ account_id: 'dong' });
+    expect(projectEntries(GROUP, at(3000))).toBe(false);
+    // Put right once: the account is the user's to change after that.
+    app.connection.exec("UPDATE transactions SET account_id = 'card' WHERE id = 'pho'");
+    projectEntries(GROUP, at(4000));
+    expect(tx('pho')).toMatchObject({ account_id: 'card' });
+    expect(got()).toBe(20);
+  });
+
+  it('is never deleted for the guesses on the other payments of its act', () => {
+    // One act: Aisha pays the pho and a bigger dinner, and is paid for a taxi.
+    const bill = (id: string, paidBy: string, amount: number) =>
+      groupRows.upsertExpense({
+        id,
+        groupId: GROUP,
+        date: '2026-11-12',
+        note: id,
+        amount,
+        currency: 'MYR',
+        category: 'food',
+        paidBy,
+        shares: [{ memberId: paidBy === 'me' ? 'aisha' : 'me', amount }],
+        createdBy: 'u-me',
+      });
+    bill('pho', 'me', 20);
+    bill('dinner', 'me', 60);
+    bill('taxi', 'aisha', 10);
+    projectEntries(GROUP, at(5000), billOn('card'));
+    projectEntries(GROUP, at(5000), {
+      expenseId: 'dinner',
+      hints: { entry: { accountId: 'wallet' } },
+    });
+    pay('act.0', 'pho', 'aisha', 'me', 20, '2026-11-13T08:00:00.000Z');
+    pay('act.1', 'dinner', 'aisha', 'me', 60, '2026-11-13T08:00:00.000Z');
+    pay('act.2', 'taxi', 'me', 'aisha', 10, '2026-11-13T08:00:00.000Z');
+    const act = ['act.0', 'act.1', 'act.2'];
+    projectEntries(GROUP, at(5000), {
+      hints: { accounts: new Map(act.map((id) => [id, 'wallet'])) },
+    });
+    expect(tx('pho:t:act.0')).toMatchObject({ from_account_id: 'card', to_account_id: 'wallet' });
+    app.connection.exec(`
+      UPDATE transactions SET created_at = '2026-01-01T00:00:00.000Z' WHERE id = 'pho:t:act.0';
+      UPDATE transactions SET account_id = 'bank', created_at = '2026-06-01T00:00:00.000Z'
+        WHERE album_group_id IS NOT NULL;
+      UPDATE transaction_splits SET payback_account_id = 'bank', paid_transaction_id = NULL,
+        created_at = '2026-06-01T00:00:00.000Z' WHERE settlement_id IS NOT NULL;`);
+    for (let sync = 0; sync < 3; sync += 1) {
+      projectEntries(GROUP, at(4000));
+      expect(tx('pho:t:act.0')).toMatchObject({
+        amount: 20,
+        from_account_id: 'card',
+        to_account_id: 'wallet',
+        deleted_at: null,
+      });
+      expect(tx('pho')).toMatchObject({ account_id: 'card' });
+    }
+    expect(projectEntries(GROUP, at(3000))).toBe(false);
+  });
+
+  it('is left alone while its account is still on its way to this phone', () => {
+    paidBack();
+    const before = payback();
+    const without = (missing: string): GroupEnv => ({
+      ...at(4000),
+      currencyOf: (id) => (id === missing ? null : at(4000).currencyOf(id)),
+    });
+    groupRows.updateMember(GROUP, 'aisha', { name: 'Ash' });
+    for (const id of ['wallet', 'dong']) {
+      projectEntries(GROUP, without(id));
+      expect(payback()).toEqual(before);
+    }
+    projectEntries(GROUP, at(4000));
+    expect(payback()).toEqual(before);
+    expect(tx('pho:t:s1').note).toBe('Ash: Pho');
+  });
+});
+
 describe('paybackAccountFor', () => {
   const currencies: Record<string, string> = { bank: 'MYR', wallet: 'VND', usd: 'USD' };
   const withPaidTo = (id: string | null) => ({
@@ -1500,6 +1734,26 @@ describe('an act that both pays the user and has them pay', () => {
     expect(tx('dinner:t:act.0')).toMatchObject({ to_account_id: 'wallet' });
     expect(projectGroup(GROUP, env)).toBe(false);
     expect(tx('boat')).toMatchObject({ account_id: 'wallet' });
+  });
+
+  it('one payment put on another account since stays there, whatever the rest are on', () => {
+    add('dinner', 'me', { me: 50, aisha: 50 });
+    add('ticket', 'me', { me: 20, aisha: 20 });
+    add('boat', 'aisha', { aisha: 10, me: 10 });
+    pay('act.0', 'dinner', 'aisha', 'me', 50, at);
+    pay('act.1', 'ticket', 'aisha', 'me', 20, at);
+    pay('act.2', 'boat', 'me', 'aisha', 10, at);
+    projectGroup(GROUP, env);
+    expect(tx('ticket:t:act.1')).toMatchObject({ to_account_id: 'bank' });
+    // As the assistant (or another phone) writes it: the share alone.
+    app.connection.exec(
+      `UPDATE transaction_splits SET payback_account_id = 'wallet' WHERE settlement_id = 'act.1'`,
+    );
+    projectGroup(GROUP, env);
+    expect(tx('ticket:t:act.1')).toMatchObject({ to_account_id: 'wallet', deleted_at: null });
+    expect(tx('dinner:t:act.0')).toMatchObject({ to_account_id: 'bank', deleted_at: null });
+    expect(tx('boat')).toMatchObject({ account_id: 'bank' });
+    expect(projectGroup(GROUP, env)).toBe(false);
   });
 
   it('prefers an account over none when as much came in on each', () => {
