@@ -1,0 +1,77 @@
+import { norway } from '~/features/taxRelief/countries/norway';
+
+import { taxExample } from '../../helpers/taxExample';
+
+/** Tax for 2026: every case is what the tax agency's own calculator gives (27 December 2026). */
+const no = (example: Parameters<typeof taxExample>[2], year = 2026) =>
+  taxExample(norway, year, example);
+
+it('adds bracket tax and national insurance to tax on general income', () => {
+  const estimate = no({ income: { salary: 650_000 } });
+  expect(estimate).toMatchObject({ chargeableIncome: 439_760, tax: 96_747, taxPayable: 160_982 });
+  expect(estimate.extras).toEqual([
+    { key: 'no_bracket', amount: 14_835 },
+    { key: 'no_insurance', amount: 49_400 },
+  ]);
+});
+
+it('counts dues, travel above its floor, interest and gifts', () => {
+  const estimate = no({
+    income: { salary: 650_000 },
+    claims: {
+      no_union: 12_000,
+      // 230 days of 80 km at 1.90.
+      no_travel: 34_960,
+      no_interest: 80_000,
+      no_donations: 5_000,
+    },
+  });
+  expect(estimate.line('no_union').allowed).toBe(8_700);
+  expect(estimate.line('no_travel').allowed).toBe(22_960);
+  expect(estimate.taxPayable).toBe(135_317);
+});
+
+it('splits the childcare limit between parents', () => {
+  const parent = (salary: number) =>
+    no({
+      answers: { children: 2, halves: true },
+      income: { salary },
+      claims: { no_interest: 60_000, no_childcare: 20_000 },
+    });
+  expect(parent(700_000).line('no_childcare').allowed).toBe(12_500);
+  expect(parent(700_000).taxPayable).toBe(161_832);
+  expect(parent(450_000).taxPayable).toBe(77_832);
+});
+
+it('climbs the bracket tax, and holds insurance to a quarter of low pay', () => {
+  expect(no({ income: { salary: 1_600_000 } }).taxPayable).toBe(585_597);
+  expect(no({ income: { salary: 120_000 } }).taxPayable).toBe(5_088);
+});
+
+it('gives a pensioner the credit and the lower insurance', () => {
+  const estimate = no({
+    answers: { age: '70plus', statePension: true },
+    income: { other: 480_000 },
+  });
+  expect(estimate.line('no_pension').value).toBeCloseTo(9_232, 0);
+  expect(estimate.taxPayable).toBe(87_096);
+});
+
+it('charges a business the higher insurance', () => {
+  const estimate = no({
+    answers: { incomeTypes: ['business'] },
+    claims: { business_income: 650_000, business_expense: 150_000 },
+  });
+  expect(estimate.taxPayable).toBe(147_636);
+  expect(norway.filing(2026, { incomeTypes: ['business'] }).dueDate).toBe('2027-05-31');
+});
+
+it('counts the trial for the young, and a tenth of BSU', () => {
+  const estimate = no({
+    answers: { drawn: true },
+    income: { salary: 400_000 },
+    claims: { no_bsu: 27_500 },
+  });
+  expect(estimate.line('no_young').allowed).toBe(103_000);
+  expect(estimate.taxPayable).toBe(51_572);
+});

@@ -1,0 +1,76 @@
+import { denmark } from '~/features/taxRelief/countries/denmark';
+
+import { taxExample } from '../../helpers/taxExample';
+
+/** Tax for 2026: every total is what the tax agency's own calculator gives (27 December 2026). */
+const dk = (example: Parameters<typeof taxExample>[2], year = 2026) =>
+  taxExample(denmark, year, {
+    ...example,
+    answers: { townRate: 24.52, ...example.answers },
+  });
+
+it('taxes pay for the State, the municipality and AM-bidrag', () => {
+  const estimate = dk({ income: { salary: 500_000 } });
+  expect(estimate.line('dk_employment').allowed).toBe(63_300);
+  expect(estimate.line('dk_job').allowed).toBe(3_100);
+  expect(estimate.extras).toContainEqual({ key: 'dk_am', amount: 40_000 });
+  expect(estimate).toMatchObject({ chargeableIncome: 393_600, taxPayable: 171_993 });
+});
+
+it('takes claims off the municipal base, with relief for interest', () => {
+  expect(
+    dk({
+      answers: { churchRate: 0.74 },
+      income: { salary: 500_000 },
+      claims: {
+        dk_union: 6_000,
+        dk_akasse: 6_500,
+        dk_commuting: 20_000,
+        dk_services: 10_000,
+        dk_interest: 30_000,
+      },
+    }).taxPayable,
+  ).toBe(153_792);
+});
+
+it('counts each parent’s interest, with the green cheque for children', () => {
+  const parent = (salary: number, children = 0) =>
+    dk({ answers: { children }, income: { salary }, claims: { dk_interest: 35_000 } }).taxPayable;
+  expect(parent(520_000)).toBe(168_933);
+  expect(parent(400_000)).toBe(122_020);
+  // 240 for one child, before the total is cut to whole kroner.
+  expect(parent(400_000, 1)).toBe(121_780);
+});
+
+it('adds the middle and top taxes, under the ceiling', () => {
+  expect(
+    dk({ answers: { townRate: 26.3, churchRate: 1.02 }, income: { salary: 1_200_000 } }).taxPayable,
+  ).toBe(544_213);
+});
+
+it('leaves low pay little tax', () => {
+  expect(dk({ income: { salary: 90_000 } }).taxPayable).toBe(14_870);
+});
+
+it('taxes a business, a let home and dividends', () => {
+  expect(
+    dk({
+      answers: { incomeTypes: ['business'] },
+      claims: { business_income: 500_000, business_expense: 100_000 },
+    }).taxPayable,
+  ).toBe(133_402);
+  expect(
+    dk({
+      answers: { incomeTypes: ['salary', 'rental'] },
+      income: { salary: 400_000 },
+      claims: { rental_income: 55_100 },
+    }).taxPayable,
+  ).toBe(137_785);
+  expect(
+    dk({
+      answers: { incomeTypes: ['salary', 'investment'] },
+      income: { salary: 400_000 },
+      claims: { dk_dividends: 100_000 },
+    }).taxPayable,
+  ).toBe(163_492);
+});

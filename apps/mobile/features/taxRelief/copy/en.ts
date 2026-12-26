@@ -67,6 +67,9 @@ const en = {
     'Other income on your return. Leave out bank interest and dividends: their tax is final.',
   se_other_income:
     'Pensions and other earned income on your return. Sickness and parental benefit have a question of their own, interest and dividends a row.',
+  no_other_income: 'Pensions. Interest and dividends have rows of their own.',
+  dk_other_income:
+    'Pensions, benefits, SU and other income without AM-bidrag. Interest, dividends and gains have rows of their own.',
   section: { donations: 'Donations' },
   section_note: { donations: 'Keep the official receipt of each gift.' },
 
@@ -102,6 +105,10 @@ const en = {
     pt_self_social: 'Comes off your business income, for the part above a tenth of your receipts.',
     se_on_invoice:
       'Already taken off the invoice, so it does not change your refund. The yearly limit still counts.',
+    dk_local:
+      'Comes off your income for municipal and church tax, so it is worth about a quarter of the amount.',
+    dk_interest:
+      'Comes off your income for municipal and church tax, with a small extra credit up to a yearly limit.',
   },
 
   /** Taxes worked out beside income tax, as rows of the estimate. */
@@ -140,6 +147,10 @@ const en = {
     se_fees: 'Burial, church and public service fees',
     se_house_fee: 'Property fee',
     se_capital: 'Tax on capital',
+    no_bracket: 'Bracket tax',
+    no_insurance: 'National insurance',
+    dk_am: 'AM-bidrag',
+    dk_shares: 'Tax on dividends & gains',
   },
 
   filing: {
@@ -978,6 +989,69 @@ const en = {
       title: 'Do you live in a northern or inland municipality?',
       info: 'One on the list for the regional tax reduction.',
     },
+    no_resident: {
+      title: 'Are you taxed as a resident?',
+      info: 'Living in Norway for more than half the year usually counts. In the 25% PAYE scheme for foreign workers, pick No: there is nothing to file or claim.',
+    },
+    no_north: {
+      title: 'Do you live in Finnmark or Nord-Troms?',
+      info: 'On 1 January, in Finnmark, Karlsøy, Kvænangen, Kåfjord, Lyngen, Nordreisa, Skjervøy or Storfjord.',
+    },
+    no_drawn: {
+      title: 'Were you drawn for the job deduction trial?',
+      info: '“Arbeidsfradrag for unge”: some people born from 1991 to 2006 were drawn at random. Skatteetaten tells you.',
+    },
+    no_state_pension: {
+      title: 'Do you draw a state old-age pension?',
+    },
+    no_family: {
+      title: 'Children living with you',
+    },
+    no_halves: {
+      title: 'Do you share the childcare deduction?',
+      info: 'Parents who live together have one limit and split it in half unless they agree otherwise.',
+    },
+    dk_town_rate: {
+      title: 'Municipal tax rate',
+      info: 'On your forskudsopgørelse. The average is 25.05% in 2026.',
+    },
+    dk_church_rate: {
+      title: 'Church tax rate',
+      info: 'About 0.87% for members of the national church. Leave 0 if you are not a member.',
+    },
+    dk_letting: {
+      title: 'What do you let?',
+      info: 'For lets under four months, a set amount is free and 60% of the rest is taxed.',
+      options: {
+        platform: 'My home, through a platform',
+        private: 'My home, on my own',
+        other: 'A property I do not live in',
+      },
+    },
+    dk_work_pension: {
+      title: 'Pension paid through your job',
+      info: 'Your own and your employer’s part for the year, on your payslip. It raises the deductions for work.',
+    },
+    dk_near_pension: {
+      title: 'Do you reach pension age within 15 years?',
+    },
+    dk_born: {
+      title: 'Year of birth',
+      info: 'It decides the extra deduction for people close to pension age.',
+      options: {
+        other: 'Another year',
+      },
+    },
+    dk_pensioner: {
+      title: 'Are you a pensioner?',
+    },
+    dk_family: {
+      title: 'Children',
+    },
+    dk_single_parent: {
+      title: 'Do you get the extra child allowance for single parents?',
+      info: '“Ekstra børnetilskud”, all year.',
+    },
   },
   options: {
     single: 'Single',
@@ -1060,6 +1134,8 @@ const en = {
     pt_parents: 'Parents or grandparents living with you',
     pt_disabled_family: 'Of all these, with a disability of 60% or more',
     pl_children: 'Children',
+    no_special: '12 or older, needing special care',
+    dk_supported: 'Children living elsewhere you pay support for',
   },
 
   groups: {
@@ -3182,6 +3258,200 @@ const en = {
       title: 'Battery & charging point',
       allowed: 'Labour and materials for a battery with solar panels, or a car charger',
       not_allowed: 'A battery without solar panels',
+    },
+    no_savings: {
+      title: 'Interest received',
+      allowed: 'Interest on bank deposits, pre-filled on your return',
+      not_allowed: 'Interest you paid',
+    },
+    no_dividends: {
+      title: 'Dividends & share gains',
+      allowed: 'Dividends and gains, less losses on shares',
+      not_allowed: 'Funds in a share savings account you have not taken out',
+    },
+    no_allowance: {
+      title: 'Personal allowance',
+      allowed: 'Everyone who lives in Norway',
+    },
+    no_flat: {
+      title: 'Minimum deduction',
+      allowed: 'A share of pay or pension, instead of real work costs',
+    },
+    no_north: {
+      title: 'Northern deduction',
+      allowed: 'Finnmark and Nord-Troms, with a lower rate too',
+    },
+    no_young: {
+      title: 'Job deduction for the young',
+      allowed: 'People drawn for the trial, less at higher pay',
+    },
+    no_pension: {
+      title: 'Pension credit',
+      allowed: 'A state old-age pension, less as it grows',
+    },
+    no_interest: {
+      title: 'Interest on loans',
+      allowed: 'Mortgage, student, car and consumer loans, and your part of a housing co-op’s loan',
+      not_allowed: 'Repayments of the loan itself\nDebt collection fees',
+    },
+    no_childcare: {
+      title: 'Childcare',
+      allowed: 'Kindergarten, after-school care or a childminder',
+      not_allowed: 'Meals\nSports and holiday camps',
+    },
+    no_ips: {
+      title: 'Pension savings (IPS)',
+      allowed: 'Your own payments into an IPS account by 31 December',
+      not_allowed: 'Ordinary fund and share accounts',
+    },
+    no_donations: {
+      title: 'Donations',
+      allowed: 'Money to an approved organisation, at least 500 kr to one of them in the year',
+      not_allowed: 'Goods\nGifts the organisation did not report',
+    },
+    no_work_costs: {
+      title: 'Actual work costs',
+      allowed:
+        'Tools, work clothes, a home office or moving for a job, when they beat the minimum deduction',
+      not_allowed: 'Studying for a new degree\nCommuting, which has a row of its own',
+    },
+    no_union: {
+      title: 'Union dues',
+      allowed: 'Dues to a union with a collective agreement',
+      not_allowed: 'A second limit for a second union',
+    },
+    no_travel: {
+      title: 'Travel to work & visits home',
+      allowed:
+        'The shortest route by any transport\nTolls and ferries, when a car saves two hours a day',
+      not_allowed: 'Parking\nLess than 2.5 km each way',
+    },
+    no_lodging: {
+      title: 'Living away for work',
+      allowed: 'Rent, power and meals where you stay overnight for work',
+      not_allowed: 'What your employer covers\nMore than 24 months at one place',
+    },
+    no_work_pension: {
+      title: 'Pension through your job',
+      allowed: 'Your own part, taken from your pay',
+      not_allowed: 'What your employer pays',
+    },
+    no_bsu: {
+      title: 'Home savings (BSU)',
+      allowed: 'Deposits by 31 December, until the year you turn 33',
+      not_allowed: 'A year in which you own a home\nInterest the account earned',
+    },
+    dk_savings: {
+      title: 'Interest received',
+      allowed: 'Interest from banks and loans you gave',
+      not_allowed: 'Dividends, which have a row of their own',
+    },
+    dk_dividends: {
+      title: 'Dividends & share gains',
+      allowed: 'Dividends and gains on shares',
+      not_allowed: 'An aktiesparekonto, which has a tax of its own',
+    },
+    dk_personal: {
+      title: 'Personal allowance',
+      allowed: 'Everyone; what you do not use goes to your spouse',
+    },
+    dk_employment: {
+      title: 'Employment deduction',
+      allowed: 'Everyone with work, worked out from pay and pension',
+    },
+    dk_job: {
+      title: 'Job deduction',
+      allowed: 'Everyone with work above a yearly amount',
+    },
+    dk_single_parent: {
+      title: 'Single parent deduction',
+      allowed: 'Single parents with work',
+    },
+    dk_senior: {
+      title: 'Senior deduction',
+      allowed: 'People with work in the last years before pension age',
+    },
+    dk_pension_extra: {
+      title: 'Extra pension deduction',
+      allowed: 'A share of what you and your job pay into pensions',
+    },
+    dk_commute_extra: {
+      title: 'Extra commuting deduction',
+      allowed: 'Lower incomes, on top of the commuting deduction',
+    },
+    dk_interest_relief: {
+      title: 'Interest relief',
+      allowed: 'Eight percent of the first 50,000 kr of net interest you pay',
+    },
+    dk_green: {
+      title: 'Green cheque',
+      allowed: 'Children, up to two, and pensioners, on lower incomes',
+    },
+    dk_pension: {
+      title: 'Private pension (ratepension)',
+      allowed: 'Your own payments into a ratepension',
+      not_allowed: 'Aldersopsparing\nWhat your pay already paid in',
+    },
+    dk_interest: {
+      title: 'Interest on loans',
+      allowed: 'Mortgage, bank, card and student loans',
+      not_allowed: 'Repayments of the loan itself\nInterest on tax debt',
+    },
+    dk_commuting: {
+      title: 'Commuting',
+      allowed:
+        'Each day at work, above 24 km there and back, by any transport\nThe bridge to Sjælland or Sweden',
+      not_allowed: 'Days at home or ill\nA company car',
+    },
+    dk_union: {
+      title: 'Union dues',
+      allowed: 'Normal dues your union reported',
+      not_allowed: 'The part for an a-kasse',
+    },
+    dk_akasse: {
+      title: 'Unemployment insurance',
+      allowed: 'A-kasse, efterløn and fleksydelse',
+      not_allowed: 'Union dues',
+    },
+    dk_services: {
+      title: 'Help at home',
+      allowed: 'Labour for cleaning, childcare at home or gardening, paid digitally',
+      not_allowed: 'Materials\nCash',
+    },
+    dk_renovation: {
+      title: 'Green renovation',
+      allowed: 'Labour for insulation, windows or a heat pump, by a VAT-registered firm',
+      not_allowed: 'Materials and new building\nWork with a public subsidy',
+    },
+    dk_exercise: {
+      title: 'Exercise & music lessons',
+      allowed: 'A commercial gym, yoga or music lessons, if you are 30 or older',
+      not_allowed: 'Sports clubs\nSubsidised evening classes',
+    },
+    dk_work_costs: {
+      title: 'Other work costs',
+      allowed: 'Courses that keep your skills up and professional books',
+      not_allowed: 'Ordinary clothes and food\nFurther education',
+    },
+    dk_travel: {
+      title: 'Work travel & double household',
+      allowed: 'Meals and lodging at a temporary workplace, for 24 hours or longer',
+      not_allowed: 'Day trips\nWhat your employer covers',
+    },
+    dk_child_support: {
+      title: 'Child support',
+      allowed: 'Payments under a written agreement, for the part above the monthly amount',
+      not_allowed: 'A child registered with you',
+    },
+    dk_spouse_support: {
+      title: 'Support for a former spouse',
+      allowed: 'Payments after a separation or divorce',
+      not_allowed: 'Payments while you live together',
+    },
+    dk_charity: {
+      title: 'Donations',
+      allowed: 'Approved charities and faith groups that have your CPR number',
+      not_allowed: 'Membership fees\nPurchases',
     },
     any_business_income: {
       title: 'Business income',

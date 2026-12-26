@@ -1,6 +1,7 @@
 import type { TaxCountryRules } from '../lib/country';
 import { australia } from './australia';
 import { canada } from './canada';
+import { denmark } from './denmark';
 import { france } from './france';
 import { germany } from './germany';
 import { hongKong } from './hongkong';
@@ -11,6 +12,7 @@ import { japan } from './japan';
 import { korea } from './korea';
 import { malaysiaCore } from './malaysia/core';
 import { netherlands } from './netherlands';
+import { norway } from './norway';
 import { philippines } from './philippines';
 import { poland } from './poland';
 import { portugal } from './portugal';
@@ -32,6 +34,7 @@ export const TAX_COUNTRY_RULES: readonly TaxCountryRules[] = [
   singaporeCore,
   australia,
   canada,
+  denmark,
   france,
   germany,
   hongKong,
@@ -41,6 +44,7 @@ export const TAX_COUNTRY_RULES: readonly TaxCountryRules[] = [
   japan,
   korea,
   netherlands,
+  norway,
   philippines,
   poland,
   portugal,
