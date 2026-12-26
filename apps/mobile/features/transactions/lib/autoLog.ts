@@ -195,8 +195,10 @@ export interface ParsedAutoLogAmount {
 /**
  * A dot or comma right after a letter (or the slash of "B/.") ends a currency
  * sign: "Rs. 12.50", "12,50 kr.". Read as part of the number, it made 1,250 of
- * twelve and a half. The mark of "$.50" and "USD.50" is the number's own.
+ * twelve and a half. The mark of "$.50", "USD.50" and "RM.50" is
+ * the number's own, as nobody writes a dot after those signs.
  */
+const UNDOTTED_SIGNS: ReadonlySet<string> = new Set([...CURRENCY_CODES, 'RM', 'ZŁ']);
 const CURRENCY_SIGN_MARK = /([\p{L}\p{M}/]+)[.,](?=(\d?))/gu;
 
 /**
@@ -206,7 +208,7 @@ const CURRENCY_SIGN_MARK = /([\p{L}\p{M}/]+)[.,](?=(\d?))/gu;
 export function parseAutoLogAmount(raw: string): ParsedAutoLogAmount | null {
   const currency = detectCurrency(raw);
   const number = raw.replace(CURRENCY_SIGN_MARK, (match, sign: string, digit: string) =>
-    digit && CURRENCY_CODES.has(sign.toUpperCase()) ? match : sign,
+    digit && UNDOTTED_SIGNS.has(sign.toUpperCase()) ? match : sign,
   );
   const value = parseNumber(number, { currency });
   if (value === null) return null;

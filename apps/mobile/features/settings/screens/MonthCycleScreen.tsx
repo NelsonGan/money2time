@@ -22,6 +22,7 @@ import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import type { MonthCycle } from '~/types';
 import { cn } from '~/utils';
+import { localFormatter } from '~/utils/dateFormat';
 import {
   daysInMonth,
   financialMonthKeyForDate,
@@ -92,15 +93,12 @@ export function MonthCycleScreen({ onBack }: MonthCycleScreenProps) {
   const [editing, setEditing] = useState<EditTarget | null>(null);
 
   const dayMonthFormatter = useMemo(
-    () => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }),
+    () => localFormatter(locale, { day: 'numeric', month: 'short' }),
     [locale],
   );
-  const shortMonthFormatter = useMemo(
-    () => new Intl.DateTimeFormat(locale, { month: 'short' }),
-    [locale],
-  );
+  const shortMonthFormatter = useMemo(() => localFormatter(locale, { month: 'short' }), [locale]);
   const longMonthFormatter = useMemo(
-    () => new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }),
+    () => localFormatter(locale, { month: 'long', year: 'numeric' }),
     [locale],
   );
 

@@ -1,5 +1,5 @@
 import { ArrowRight, ArrowRightLeft, X } from 'lucide-react-native';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Keyboard, Pressable, TextInput, View } from 'react-native';
 
 import { Text, ThemeModal } from '~/components/ui';
@@ -11,7 +11,7 @@ import { convert, currencySymbolForCode, resolveRate } from '~/utils/currency';
 import {
   type Filled,
   filledMoney,
-  filledNumber,
+  numberInputText,
   parseTypedAmount,
   parseTypedRate,
 } from '~/utils/typedAmount';
@@ -35,10 +35,14 @@ interface TransferFxModalProps {
   onApply: (toAmount: string, rate?: number) => void;
 }
 
-/** A computed rate for its field, to 6 places. */
+/**
+ * A computed rate for its field: 6 places, or 6 digits of one below 1. Only the
+ * text is rounded. A rounded rupiah rate, applied untouched, moved the amount.
+ */
 function filledFxRate(n: number): Filled | null {
   if (!Number.isFinite(n) || n <= 0) return null;
-  return filledNumber(Math.round(n * 1e6) / 1e6);
+  const shown = n >= 1 ? Math.round(n * 1e6) / 1e6 : Number(n.toPrecision(6));
+  return { text: numberInputText(shown), value: n };
 }
 
 export function TransferFxModal({
@@ -82,9 +86,16 @@ export function TransferFxModal({
   );
 
   // Seed the fields whenever the sheet opens from the current received amount
-  // (or the latest cached rate when the user hasn't overridden it).
+  // (or the latest cached rate when the user hasn't overridden it). Once per
+  // opening: a rate refresh must not wipe what is being typed.
+  const seeded = useRef(false);
   useEffect(() => {
-    if (!visible) return;
+    if (!visible) {
+      seeded.current = false;
+      return;
+    }
+    if (seeded.current) return;
+    seeded.current = true;
     const fallbackRate = resolveRate(fromCurrency, toCurrency, rateTable) ?? 0;
     const initial = toAmount.trim()
       ? Number(toAmount)

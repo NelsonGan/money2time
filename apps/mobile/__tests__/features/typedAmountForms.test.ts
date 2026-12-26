@@ -423,6 +423,38 @@ describe('received amount of a transfer between currencies', () => {
     },
   );
 
+  it('gives back a small rate exactly when nothing was changed', () => {
+    const rate = 1 / 16500;
+    openModal({
+      fromCurrency: 'IDR',
+      toCurrency: 'USD',
+      fromAmount: 10_000_000,
+      initialRate: rate,
+      toAmount: '606.06',
+    });
+    expect(fields()[1].value).toBe('0.0000606061');
+    done();
+    expect(saved).toHaveBeenCalledWith('606.06', rate);
+  });
+
+  it('keeps what is being typed when the rates are refreshed', () => {
+    const props = {
+      visible: true,
+      fromCurrency: 'USD',
+      toCurrency: 'EUR',
+      fromAmount: 40,
+      rateTable: mockApp.rateTable,
+      toAmount: '',
+      onClose: jest.fn(),
+      onApply: saved,
+    };
+    open(TransferFxModal, props);
+    typeInto(fields()[1], '0.5');
+    props.rateTable = { base: 'USD', rates: { USD: 1, EUR: 0.7 }, asOfDate: null };
+    render();
+    expect([fields()[0].value, fields()[1].value]).toEqual(['20', '0.5']);
+  });
+
   it('keeps an amount saved with three decimals', () => {
     openModal({ toAmount: '12.345' });
     done();
