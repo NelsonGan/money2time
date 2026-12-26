@@ -43,6 +43,7 @@ const en = {
   payment_dates: 'If you pay tax in instalments',
   instalment: 'Instalment {{n}} of {{count}}',
 
+  th_half_year: 'Half-year return (ภ.ง.ด.94)',
   section: { donations: 'Donations' },
   section_note: { donations: 'Keep the official receipt of each gift.' },
 
@@ -78,6 +79,7 @@ const en = {
     hk_profits: 'Profits tax',
     business_tax: 'Tax on your business',
     rental_tax: 'Tax on your rent',
+    jp_surtax: 'Reconstruction surtax',
   },
 
   filing: {
@@ -208,6 +210,97 @@ const en = {
         short: '10 to 15 years',
       },
     },
+    th_spouse: {
+      title: 'Your spouse',
+      info: 'A joint return adds both incomes on one scale, so it rarely costs less when both of you earn.',
+      options: {
+        none: 'No income',
+        separate: 'Files separately',
+        joint: 'Files with me',
+      },
+    },
+    th_senior: {
+      title: 'Are you 65 or older, or do you hold a disability card?',
+    },
+    th_trade: {
+      title: 'What does your business do?',
+      info: 'Most trades may take a flat share off for costs, without receipts. Real costs count when they are higher.',
+      options: {
+        shop: 'Shop, food or transport',
+        profession: 'Law, engineering or accounting',
+        medicine: 'Medicine or fine arts',
+        other: 'Something else',
+      },
+    },
+    th_children: {
+      title: 'Children you support',
+      info: 'Under 20, or up to 25 in higher education, with income under 30,000 baht. Count every child ever born for the order.',
+    },
+    th_dependants: {
+      title: 'Others you support',
+      info: 'Parents of 60 or older with income up to 30,000 baht, claimed by one child only. A spouse’s parents count when your spouse has no income.',
+    },
+    jp_age: {
+      title: 'Your age on 31 December',
+    },
+    jp_spouse_pay: {
+      title: 'Your spouse’s pay for the year',
+      info: 'Before tax; 0 for none. The deduction shrinks above ¥1.36 million and ends at ¥2.07 million.',
+    },
+    jp_spouse_70: {
+      title: 'Is your spouse 70 or older?',
+    },
+    jp_blue: {
+      title: 'How do you keep your books?',
+      info: 'Blue returns need approval from the tax office by 15 March of the year.',
+      options: {
+        white: 'White return',
+        simple: 'Blue, simple books',
+        books: 'Blue, double entry',
+        full: 'Blue, double entry and e-Tax',
+      },
+    },
+    jp_pension: {
+      title: 'Your pension status',
+      info: 'It sets how much you may pay into iDeCo.',
+      options: {
+        employee: 'Employee',
+        companyPension: 'Employee with a company pension, or civil servant',
+        selfEmployed: 'Self-employed',
+        spouse: 'Dependent spouse',
+      },
+    },
+    jp_family: {
+      title: 'Family you support, by age',
+      info: 'Relatives with income up to ¥620,000 (pay up to ¥1.36 million), on 31 December. Not your spouse.',
+    },
+    jp_student_pay: {
+      title: 'Pay of a child aged 19 to 22 who earns more than that',
+      info: 'Between ¥1.36 and ¥1.97 million a smaller amount still counts. Leave 0 if none.',
+    },
+    jp_disability: {
+      title: 'Disabilities, you and family together',
+    },
+    jp_widow: {
+      title: 'Are you a woman living alone after a death or divorce?',
+      info: 'After a divorce, only with someone you support.',
+    },
+    jp_working_student: {
+      title: 'Are you a working student?',
+    },
+    jp_home_loan: {
+      title: 'Do you get the housing loan credit?',
+      info: 'For a loan of ten years or longer on the home you live in.',
+      options: {
+        none: 'No',
+        since2022: 'Moved in from 2022',
+        before2022: 'Moved in by 2021',
+      },
+    },
+    jp_loan_limit: {
+      title: 'Loan limit for your home',
+      info: 'It is on your credit certificate. Moving in during 2026: ¥45 million for a new certified home, ¥35 million for ZEH, ¥20 million for energy standard, more for young families.',
+    },
   },
   options: {
     single: 'Single',
@@ -243,6 +336,15 @@ const en = {
     kr_seniors: 'Of all these and you, 70 or older',
     kr_disabled: 'Of all these and you, with a disability or serious illness',
     kr_university: 'Children in university',
+    th_children_first: 'Children',
+    th_children_later: 'Second child or later, born from 2018',
+    th_parents: 'Parents',
+    th_disabled_people: 'Disabled people in your care',
+    jp_elders: '70 or older',
+    jp_elders_home: 'Parents 70 or older, living with you',
+    jp_disabled: 'With a disability',
+    jp_severe: 'With a severe disability',
+    jp_severe_home: 'Severe, a relative living with you',
   },
 
   groups: {
@@ -250,6 +352,16 @@ const en = {
       title: 'Pension savings & IRP',
       allowed: 'Your own payments into a pension savings account or IRP',
       not_allowed: 'Your employer’s share\nAn account of your spouse’s',
+    },
+    th_retirement: {
+      title: 'Retirement savings',
+      allowed: 'Provident fund, RMF, annuity insurance and the National Savings Fund',
+      not_allowed: 'Your employer’s contributions\nThai ESG, which has its own limit',
+    },
+    th_life: {
+      title: 'Life & health insurance',
+      allowed: 'Your life insurance, with health insurance inside the same limit',
+      not_allowed: 'Policies on children\nMedical bills',
     },
   },
 
@@ -543,6 +655,232 @@ const en = {
       title: 'Political donation',
       allowed: 'Your own gift to a party or its supporters’ fund',
       not_allowed: 'A company’s gift',
+    },
+    th_expenses: {
+      title: 'Costs of employment',
+      allowed: 'Everyone with pay: half of it, up to a limit',
+    },
+    th_senior: {
+      title: '65 or older, or disabled',
+      allowed: 'Taken off your income first',
+    },
+    th_self: {
+      title: 'Personal allowance',
+      allowed: 'Everyone who files',
+    },
+    th_spouse: {
+      title: 'Spouse',
+      allowed: 'A legal spouse with no income, or on a joint return',
+    },
+    th_children: {
+      title: 'Children',
+      allowed: 'More for a second child or later, born from 2018',
+    },
+    th_parents: {
+      title: 'Parents',
+      allowed: 'Aged 60 or older with little income, once per parent',
+    },
+    th_disabled: {
+      title: 'Disabled dependants',
+      allowed: 'People whose disability card names you as carer',
+    },
+    th_social: {
+      title: 'Social security',
+      allowed: 'Your own section 33, 39 or 40 contributions',
+      not_allowed: 'Your employer’s share',
+    },
+    th_provident_fund: {
+      title: 'Provident fund',
+      allowed: 'Your own payments into a provident fund, GPF or teachers’ fund',
+      not_allowed: 'Your employer’s contributions',
+    },
+    th_life: {
+      title: 'Life insurance',
+      allowed: 'Thai policies of ten years or longer',
+      not_allowed: 'Riders\nPolicies that pay back over a fifth of the premium each year',
+    },
+    th_health: {
+      title: 'Health insurance',
+      allowed: 'Your own health policy',
+      not_allowed: 'Medical bills\nA spouse’s or child’s policy',
+    },
+    th_parents_health: {
+      title: 'Parents’ health insurance',
+      allowed:
+        'Health policies for parents with little income\nOne limit for all of them, shared with brothers and sisters who pay',
+      not_allowed: 'Your spouse’s parents, when your spouse has income',
+    },
+    th_rmf: {
+      title: 'RMF',
+      allowed: 'Units bought this year, held five years and until you are 55',
+      not_allowed: 'Units moved over from a provident fund',
+    },
+    th_annuity: {
+      title: 'Annuity insurance',
+      allowed: 'Annuity policies of ten years or longer that pay from age 55',
+      not_allowed: 'Ordinary life insurance',
+    },
+    th_nsf: {
+      title: 'National Savings Fund',
+      allowed: 'Your own payments into กอช.',
+      not_allowed: 'The state’s contributions',
+    },
+    th_thai_esg: {
+      title: 'Thai ESG',
+      allowed: 'Units bought by 31 December and held for the years required',
+      not_allowed: 'SSF and ordinary funds',
+    },
+    th_mortgage: {
+      title: 'Home loan interest',
+      allowed: 'Interest on a loan secured on the home you live in\nShared equally by co-borrowers',
+      not_allowed: 'Repayments of the loan itself',
+    },
+    th_maternity: {
+      title: 'Antenatal care & birth',
+      allowed: 'Check-ups, medicine and the birth, with receipts',
+      not_allowed: 'What social security or insurance paid',
+    },
+    th_solar: {
+      title: 'Rooftop solar',
+      allowed: 'One grid-connected system up to 10 kW at home, with an e-Tax invoice',
+      not_allowed: 'Off-grid systems\nPaper invoices',
+    },
+    th_flood_home: {
+      title: 'Flood repairs: home',
+      allowed: 'Repairs and materials after a flood from 15 May, in a declared disaster area',
+      not_allowed: 'Furniture and appliances that are not fixed\nDamage outside a declared area',
+    },
+    th_flood_car: {
+      title: 'Flood repairs: car',
+      allowed:
+        'Repairs of a car or motorcycle after a flood from 15 May, in a declared disaster area',
+      not_allowed: 'Damage outside a declared area',
+    },
+    th_new_home: {
+      title: 'Building a new home',
+      allowed:
+        'A contract signed from 9 April 2024 to 31 December 2025, in the year the house is finished',
+      not_allowed: 'Renovation\nContracts signed later',
+    },
+    th_art: {
+      title: 'Thai art',
+      allowed: 'Visual art by national, Silpathorn or registered artists, with a tax invoice',
+      not_allowed: 'Prints and souvenirs from other sellers',
+    },
+    th_political: {
+      title: 'Political party donation',
+      allowed: 'Gifts by Thai nationals to a registered party',
+      not_allowed: 'Gifts from a company',
+    },
+    th_donations_double: {
+      title: 'Donations that count double',
+      allowed:
+        'Schools, universities, state hospitals, sports bodies and listed foundations\nOnly through e-Donation',
+      not_allowed: 'A gift you already count below',
+    },
+    th_donations: {
+      title: 'Other donations',
+      allowed: 'Temples, foundations and charities, through e-Donation',
+      not_allowed:
+        'Paper receipts from them since January 2026\nA spouse’s gifts, when your spouse has no income',
+    },
+    jp_employment: {
+      title: 'Employment deduction',
+      allowed: 'Everyone with pay, by a scale',
+    },
+    jp_basic: {
+      title: 'Basic deduction',
+      allowed: 'Everyone, less as income rises',
+    },
+    jp_spouse: {
+      title: 'Spouse',
+      allowed: 'A legal spouse with little pay, while your own income is ¥10 million or less',
+    },
+    jp_relatives: {
+      title: 'Dependants',
+      allowed: 'Relatives of 16 or older with little income\nMore from 19 to 22, and from 70',
+    },
+    jp_disability: {
+      title: 'Disability',
+      allowed: 'You, your spouse or a dependant of any age, with a disability certificate',
+    },
+    jp_alone: {
+      title: 'Single parent or widow',
+      allowed: 'Raising a child alone, or a widow, with income up to ¥5 million',
+    },
+    jp_working_student: {
+      title: 'Working student',
+      allowed: 'Students with a small income of their own',
+    },
+    jp_social: {
+      title: 'Social insurance',
+      allowed:
+        'Pension, health, care and employment insurance you paid\nYour family’s too, if you paid it',
+      not_allowed: 'Premiums taken from a relative’s pension',
+    },
+    jp_ideco: {
+      title: 'iDeCo',
+      allowed: 'Your own payments debited in the calendar year',
+      not_allowed: 'Payments into a spouse’s iDeCo\nYour employer’s contributions',
+    },
+    jp_mutual_aid: {
+      title: 'Small business mutual aid',
+      allowed: 'Your own payments into 小規模企業共済',
+      not_allowed: 'Payments for someone else',
+    },
+    jp_life: {
+      title: 'Life insurance',
+      allowed: 'Premiums on the insurer’s certificate, contracts from 2012',
+      not_allowed: 'Policy dividends you received\nSavings policies under five years',
+    },
+    jp_life_medical: {
+      title: 'Medical & care insurance',
+      allowed: 'Hospital, cancer and care policies, contracts from 2012',
+      not_allowed: 'Public health insurance, which goes above',
+    },
+    jp_life_pension: {
+      title: 'Private pension insurance',
+      allowed: 'Policies with the pension rider (税制適格特約)',
+      not_allowed: 'Variable annuities without the rider',
+    },
+    jp_earthquake: {
+      title: 'Earthquake insurance',
+      allowed: 'Cover for the home you live in and your belongings',
+      not_allowed: 'The fire insurance part',
+    },
+    jp_medical: {
+      title: 'Medical expenses',
+      allowed:
+        'Treatment, prescribed medicine and dental care for the family you live with\nTrain or bus to the hospital',
+      not_allowed: 'Check-ups and vitamins\nPetrol and parking',
+    },
+    jp_self_medication: {
+      title: 'Self-medication',
+      allowed: 'Medicines marked for this scheme, from a pharmacy',
+      not_allowed:
+        'Together with medical expenses: only one of them counts\nA year without a check-up or vaccination',
+    },
+    jp_casualty: {
+      title: 'Disaster & theft',
+      allowed: 'What a disaster or theft cost you, after insurance',
+      not_allowed: 'Fraud\nHoliday homes and valuables',
+    },
+    jp_donations: {
+      title: 'Furusato & other gifts',
+      allowed: 'Furusato gifts, the Red Cross, universities and public bodies',
+      not_allowed:
+        'Gifts under the one-stop system, if you file no return\nPayments for getting into a school',
+    },
+    jp_npo: {
+      title: 'Gifts to certified NPOs',
+      allowed:
+        'Certified NPOs and public-interest bodies, when the credit is better than the deduction',
+      not_allowed: 'Furusato gifts\nA gift you already count above',
+    },
+    jp_home_loan: {
+      title: 'Housing loan credit',
+      allowed: 'The loan balance at the end of the year, from your lender’s certificate',
+      not_allowed: 'Loans from family or under ten years\nA year you do not live in the home',
     },
     any_business_income: {
       title: 'Business income',

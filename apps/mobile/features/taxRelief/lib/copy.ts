@@ -89,7 +89,7 @@ export function lineRules(result: TaxLineResult, currency: string): string[] {
   const money = (amount: number) => formatTaxMoney(amount, currency);
   const say = (rule: string, params?: Params) => taxText(`rules.${rule}`, params);
   const off = line.effect === 'tax' ? 'off_tax' : 'off_income';
-  const share = line.rate != null && line.rate < 1 ? formatTaxPercent(line.rate) : null;
+  const share = line.rate != null && line.rate !== 1 ? formatTaxPercent(line.rate) : null;
   const floorShare = line.floorShare != null ? formatTaxPercent(line.floorShare) : null;
   return [
     line.gives ? say(`scale_${off}`) : share ? say(`part_${off}`, { percent: share }) : say(off),
