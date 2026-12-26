@@ -550,6 +550,59 @@ describe('the settings row migration 118 queues', () => {
   });
 });
 
+describe('settings a later update adds', () => {
+  const ORDER = '["goals","accounts"]';
+  const saved = () =>
+    app
+      .prepare('SELECT money_pages_json AS pages, stay_on_money_page AS stays FROM settings')
+      .get();
+
+  /** Another phone set them, and this one pulled them before its own update. */
+  beforeEach(async () => {
+    await engine.uploadAllReplacingCloud();
+    const { rev, ...settings } = cloudRow('primary')!;
+    cloud
+      .prepare("UPDATE sync_rows SET data = ? WHERE row_id = 'primary' AND rev = ?")
+      .run(
+        JSON.stringify({ ...settings, money_pages_json: ORDER, stay_on_money_page: 1 }),
+        String(rev),
+      );
+    app.exec(`UPDATE sync_state SET value = replace(replace(value,
+      'money_pages_json,', ''), 'stay_on_money_page,', '') WHERE key = 'capture_version'`);
+  });
+
+  it('are taken from the cloud, not cleared by the next edit here', async () => {
+    app.exec("UPDATE settings SET locale = 'fr', updated_at = '2026-11-08T08:00:00Z'");
+    const { appliedRows } = await engine.syncNow();
+    expect(appliedRows).toBeGreaterThan(0);
+    expect(saved()).toEqual({ pages: ORDER, stays: 1 });
+    expect(cloudRow('primary')).toMatchObject({
+      locale: 'fr',
+      money_pages_json: ORDER,
+      stay_on_money_page: 1,
+    });
+  });
+
+  it('are taken without an edit, and can be cleared after', async () => {
+    await engine.syncNow();
+    expect(saved()).toEqual({ pages: ORDER, stays: 1 });
+    app.exec('UPDATE settings SET money_pages_json = NULL, stay_on_money_page = 0');
+    await engine.syncNow();
+    expect(saved()).toEqual({ pages: null, stays: 0 });
+    expect(cloudRow('primary')).toMatchObject({ money_pages_json: null, stay_on_money_page: 0 });
+  });
+
+  it('keep what was picked here since the update', async () => {
+    app.exec(`UPDATE settings SET money_pages_json = '["items"]'`);
+    await engine.syncNow();
+    expect(saved()).toEqual({ pages: '["items"]', stays: 1 });
+    expect(cloudRow('primary')).toMatchObject({
+      money_pages_json: '["items"]',
+      stay_on_money_page: 1,
+    });
+  });
+});
+
 it('sends whether investments count after taking a cloud copy from before that setting', async () => {
   await engine.uploadAllReplacingCloud();
   const { rev: _rev, include_investments_in_totals: _counted, ...old } = cloudRow('primary')!;

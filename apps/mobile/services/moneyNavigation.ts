@@ -6,11 +6,24 @@ import { requestOpenTab } from '~/services/tabNavigation';
 // Holds the request until the Money tab reads it: opening that tab resets it
 // to its first page, which is where it looks for one.
 let requested: MoneyPage | null = null;
+const requestListeners = new Set<(page: MoneyPage) => void>();
 
 /** Opens the Money tab (Accounts in the bottom bar) on one of its pages. */
 export function requestOpenMoneyPage(page: MoneyPage): void {
   requested = page;
+  requestListeners.forEach((listener) => listener(page));
   requestOpenTab('accounts');
+}
+
+/**
+ * Tells a page that stays mounted that it is about to be opened on purpose,
+ * before the tab shows it, so it can go back to what a first visit shows.
+ */
+export function subscribeMoneyPageRequest(listener: (page: MoneyPage) => void): () => void {
+  requestListeners.add(listener);
+  return () => {
+    requestListeners.delete(listener);
+  };
 }
 
 /** The page asked for, until the tab has read it. */

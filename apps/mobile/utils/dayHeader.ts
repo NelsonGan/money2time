@@ -1,12 +1,14 @@
-const dayLabelFormatterByLocale = new Map<string, Intl.DateTimeFormat>();
-const dayLabelWithYearFormatterByLocale = new Map<string, Intl.DateTimeFormat>();
-const weekdayFormatterByLocale = new Map<string, Intl.DateTimeFormat>();
+import { type LocalFormatter, localFormatter } from './dateFormat';
+
+const dayLabelFormatterByLocale = new Map<string, LocalFormatter>();
+const dayLabelWithYearFormatterByLocale = new Map<string, LocalFormatter>();
+const weekdayFormatterByLocale = new Map<string, LocalFormatter>();
 const dayHeaderLabelCache = new Map<string, { dateLabel: string; weekdayLabel: string }>();
 
 function getDayLabelFormatter(locale: string) {
   const cached = dayLabelFormatterByLocale.get(locale);
   if (cached) return cached;
-  const formatter = new Intl.DateTimeFormat(locale, {
+  const formatter = localFormatter(locale, {
     month: 'short',
     day: 'numeric',
   });
@@ -17,7 +19,7 @@ function getDayLabelFormatter(locale: string) {
 function getDayLabelWithYearFormatter(locale: string) {
   const cached = dayLabelWithYearFormatterByLocale.get(locale);
   if (cached) return cached;
-  const formatter = new Intl.DateTimeFormat(locale, {
+  const formatter = localFormatter(locale, {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
@@ -29,7 +31,7 @@ function getDayLabelWithYearFormatter(locale: string) {
 function getWeekdayFormatter(locale: string) {
   const cached = weekdayFormatterByLocale.get(locale);
   if (cached) return cached;
-  const formatter = new Intl.DateTimeFormat(locale, { weekday: 'short' });
+  const formatter = localFormatter(locale, { weekday: 'short' });
   weekdayFormatterByLocale.set(locale, formatter);
   return formatter;
 }

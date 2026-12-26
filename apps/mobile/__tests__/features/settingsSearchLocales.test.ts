@@ -1,6 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { MONEY_PAGE_META, MONEY_PAGES } from '~/features/money/lib/moneyPages';
 import { NEWS_SEARCH_EXAMPLES } from '~/features/news/newsSearchExamples';
 import {
   INDEXED_SETTINGS,
@@ -101,6 +102,15 @@ describe.each(LOCALES)('%s', (locale) => {
       return at < 0 || at >= names.get(label)!;
     });
     expect(missed.map(({ label }) => label)).toEqual([]);
+  });
+
+  it('finds each money page by the name on its tab', () => {
+    const tree = (require(`~/lib/i18n/locales/${locale}`) as { default: Tree }).default;
+    const missed = MONEY_PAGES.filter((page) => {
+      const [group, key] = MONEY_PAGE_META[page].labelKey.split('.');
+      return place(String((tree[group] as Tree)[key]), page) !== 0;
+    });
+    expect(missed).toEqual([]);
   });
 
   it('puts what an alias means near the top', () => {

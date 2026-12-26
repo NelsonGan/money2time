@@ -136,6 +136,8 @@ const REPLACE_STATE_KEY = 'replace_cloud';
 const MIGRATED_SETTINGS_KEY = 'settings_118_queued';
 /** The cloud's settings as this phone last synced them, kept while that row waits. */
 const MIGRATED_BASE_KEY = 'settings_118_base';
+/** The settings columns an app update added, until their cloud values are taken. */
+const ADDED_SETTINGS_KEY = 'settings_added';
 /** A replica WAL past this is checkpointed after a sync. */
 const CHECKPOINT_WAL_BYTES = 4 * 1024 * 1024;
 /** Images that failed to download are tried again at most this often. */
@@ -730,6 +732,15 @@ export function enableCapture(): void {
     create();
     setState('capture_version', signature);
     if (justMigrated) setState(MIGRATED_SETTINGS_KEY, columnsIn(previous ?? ''));
+    if (previous && columnsIn(previous)) {
+      const waiting = getState(ADDED_SETTINGS_KEY)?.split(',') ?? [];
+      const added = columnsIn(signature)
+        .split(',')
+        .filter((column) => !hasColumnNamed(previous, column));
+      if (added.length) {
+        setState(ADDED_SETTINGS_KEY, [...new Set([...waiting, ...added])].join(','));
+      }
+    }
   });
 }
 
@@ -1586,6 +1597,7 @@ export class SyncEngine {
     const pendingKey = this.isPersonal ? 'apply_pending' : `apply_pending:${this.channel}`;
     if (pulled) setState(pendingKey, '1');
     const replacing = this.isPersonal && getState(REPLACE_STATE_KEY) === '1';
+    if (this.isPersonal && !replacing) appliedRows += await this.takeAddedSettings();
     const droppedRows = replacing ? await this.dropCloudRowsNotHere() : 0;
     const { pushed: pushedRows, adopted } = await this.flushOutbox(replacing);
     // Only now: a flush cut short still replaces the copy on the next sync.
@@ -1767,6 +1779,40 @@ export class SyncEngine {
     if (!seen) return;
     const stored = (await this.storedRows('settings', [seen.row_id])).get(seen.row_id);
     if (stored?.rev === seen.rev) setState(MIGRATED_BASE_KEY, stored.data);
+  }
+
+  /**
+   * After an update that adds settings: takes the values another phone already
+   * saved for them. The app before the update pulled that row but had no place
+   * for them, so they would stay at their defaults here, and the next setting
+   * saved on this phone would send those over the other phone's choices. One
+   * changed here since the update is kept.
+   */
+  private async takeAddedSettings(): Promise<number> {
+    const added = getState(ADDED_SETTINGS_KEY);
+    // The row migration 118 queued is merged with the cloud's by the flush.
+    if (!added || getState(MIGRATED_SETTINGS_KEY) !== null) return 0;
+    const db = getSQLite();
+    const id = db.getFirstSync<{ id: string }>('SELECT id FROM settings LIMIT 1')?.id;
+    const stored = id ? (await this.storedRows('settings', [id])).get(id) : undefined;
+    const cloud = stored && decodeRow('settings', stored.data, localColumns('settings'));
+    let taken = 0;
+    applyQuietly(() => {
+      const local = db.getFirstSync<Row>('SELECT * FROM settings LIMIT 1');
+      const defaults = columnDefaults('settings');
+      const row: Row = {};
+      for (const column of added.split(',')) {
+        if (!local || !cloud || !(column in cloud) || cloud[column] === local[column]) continue;
+        if (local[column] === (defaults.get(column) ?? null)) row[column] = cloud[column];
+      }
+      if (local && Object.keys(row).length) {
+        const [sql, params] = buildWrite('settings', { id: local.id, ...row }, true);
+        db.runSync(sql, params);
+        taken = 1;
+      }
+      setState(ADDED_SETTINGS_KEY, null);
+    });
+    return taken;
   }
 
   /** The stored data and revision of `ids` in one table, read in batches. */
