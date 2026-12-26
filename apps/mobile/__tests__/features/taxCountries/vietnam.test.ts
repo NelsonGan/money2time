@@ -76,3 +76,34 @@ it('takes hardship off the tax itself, never below nothing', () => {
     taxPayable: 0,
   });
 });
+
+it('gives business and rent one free part, and one limit for the 30% cut', () => {
+  const both = (business: number, rent: number) =>
+    vn({
+      answers: { incomeTypes: ['business', 'rental'] },
+      claims: { business_income: business * M, rental_income: rent * M },
+    }).taxPayable;
+  // The free billion covers the rent and 200m of the services.
+  expect(both(800, 800)).toBe(8_400_000);
+  expect(both(600, 400)).toBe(0);
+});
+
+it('taxes profit at 15, 17 or 20% by revenue, and digital content at 5% of it', () => {
+  const tax = (revenue: number, costs: number, year = 2026, trade = 'services') =>
+    taxExample(vietnam, year, {
+      answers: { incomeTypes: ['business'], trade },
+      claims: { business_income: revenue * M, business_expense: costs * M },
+    }).taxPayable;
+  expect(tax(5_000, 4_600, 2027)).toBe(47_600_000);
+  expect(tax(60_000, 50_000)).toBe(2_000 * M);
+  expect(tax(2_000, 0, 2026, 'digital')).toBe(35 * M);
+});
+
+it('files pay, a business and rent by their own days', () => {
+  expect(vietnam.filing(2026, {}).dueDate).toBe('2027-04-30');
+  expect(vietnam.filing(2026, { incomeTypes: ['business'] }).dueDate).toBe('2027-03-31');
+  expect(vietnam.filing(2026, { incomeTypes: ['rental'] })).toMatchObject({
+    form: '01/BĐS',
+    dueDate: '2027-01-31',
+  });
+});

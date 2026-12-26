@@ -23,6 +23,8 @@ interface SwedenFigures extends TaxYearFigures {
   pensionCap: number;
   publicServiceCap: number;
   burial: number;
+  /** Someone born in 1959 still pays a business's full contributions. */
+  fullFeesFrom1959: boolean;
 }
 
 const ACT = 'https://data.riksdagen.se/dokument/sfs-1999-1229.text';
@@ -42,6 +44,7 @@ const Y2026: SwedenFigures = {
   pensionCap: 673_038,
   publicServiceCap: 1_184,
   burial: 0.00292,
+  fullFeesFrom1959: true,
 };
 
 const Y2027: SwedenFigures = {
@@ -59,6 +62,7 @@ const Y2027: SwedenFigures = {
   pensionCap: 698_862,
   publicServiceCap: 1_229,
   burial: 0.00293,
+  fullFeesFrom1959: false,
 };
 
 const whole = (amount: number) => floorTo(amount);
@@ -128,6 +132,14 @@ export const sweden = defineCountry({
         { key: 'senior', copy: 'se_senior', type: 'yes_no', initial: false },
         incomeQuestion(['salary', 'business', 'rental', 'investment']),
         {
+          key: 'born1959',
+          copy: 'se_born_1959',
+          type: 'yes_no',
+          initial: false,
+          when: (a) =>
+            a.senior === true && Array.isArray(a.incomeTypes) && a.incomeTypes.includes('business'),
+        },
+        {
           key: 'benefits',
           copy: 'se_benefits',
           type: 'number',
@@ -189,14 +201,17 @@ export const sweden = defineCountry({
           }),
         ]
       : [];
-    /** Profit less the flat quarter for the contributions of one's own. */
-    const net = (c: TaxContext) => Math.max(0, c.businessNet) * (a.senior ? 0.9 : 0.75);
+    /** A pensioner's business pays only the contribution to the pension. */
+    const lightFees = a.senior && !(a.born1959 && y.fullFeesFrom1959);
+    /** Profit less the flat share for the contributions of one's own. */
+    const net = (c: TaxContext) => Math.max(0, c.businessNet) * (lightFees ? 0.9 : 0.75);
     const general: TaxLine[] = [
       ...(a.workPension && !business
         ? []
         : [
-            statement('se_pension', 'retirement', 592_000, {
-              capOf: (c) => 0.35 * (c.income.salary + net(c)),
+            statement('se_pension', 'retirement', 10 * p, {
+              // Beside an employer's pension, only the business counts.
+              capOf: (c) => 0.35 * ((a.workPension ? 0 : c.income.salary) + net(c)),
               official: 'Pensionssparande (3.1)',
               law: 'IL 59 kap.',
             }),
@@ -267,24 +282,23 @@ export const sweden = defineCountry({
       official: 'Ränteutgifter för lån med säkerhet (8.1)',
       law: 'IL 42 kap. 6 §, 67 kap. 10 §',
     });
-    const others: TaxLine[] = [
-      interest,
-      statement('se_unemployment', 'certificate', null, {
-        ...tax,
-        rate: 0.25,
-        official: 'Avgift till arbetslöshetskassa',
-        law: 'IL 67 kap. 49-51 §§',
-      }),
-      donation('se_gifts', 12_000, {
-        ...tax,
-        rate: 0.25,
-        // Nothing for less than 2,000 in the year.
-        gives: (given) => (given >= 2_000 ? 0.25 * given : 0),
-        official: 'Gåva (4.4)',
-        law: 'IL 67 kap. 20-26 §§',
-      }),
-    ];
-    // Taken off the invoice already, so they change nothing at filing.
+    const unemployment = statement('se_unemployment', 'certificate', null, {
+      ...tax,
+      rate: 0.25,
+      official: 'Avgift till arbetslöshetskassa',
+      law: 'IL 67 kap. 49-51 §§',
+    });
+    const gifts = donation('se_gifts', 12_000, {
+      ...tax,
+      rate: 0.25,
+      // Nothing for less than 2,000 in the year.
+      gives: (given) => (given >= 2_000 ? 0.25 * given : 0),
+      official: 'Gåva (4.4)',
+      law: 'IL 67 kap. 20-26 §§',
+    });
+    // Taken off the invoice already: they change nothing at filing, unless
+    // there is too little tax to take them from. RUT and ROT share 75,000 of
+    // credit, green technology 50,000.
     const onInvoice = { ...tax, rule: 'se_on_invoice' } as const;
     const invoices: TaxLine[] = [
       expense('se_rut', 'house', 150_000, {
@@ -296,6 +310,7 @@ export const sweden = defineCountry({
       expense('se_rot', 'paint-roller', Math.floor(50_000 / 0.3), {
         ...onInvoice,
         rate: 0.3,
+        capOf: (c) => Math.min(50_000, 75_000 - c.value('se_rut')) / 0.3,
         official: 'Rotarbete (4.1)',
         law: 'IL 67 kap. 13 a-c, 19 §§',
       }),
@@ -309,6 +324,7 @@ export const sweden = defineCountry({
       expense('se_charger', 'ev-charger', 100_000, {
         ...onInvoice,
         rate: 0.5,
+        capOf: (c) => (50_000 - c.value('se_solar')) / 0.5,
         official: 'Grön teknik: batteri och laddpunkt (4.5)',
         law: 'IL 67 kap. 36-45 §§',
         more: true,
@@ -319,11 +335,17 @@ export const sweden = defineCountry({
       Math.min(1_500, whole(0.0075 * Math.max(0, taxable(c) - 40_000)));
     return {
       lines: [
-        ...incomeLines(a.incomeTypes).filter(({ key }) => key !== 'rental_expense'),
+        ...incomeLines(a.incomeTypes)
+          .filter(({ key }) => key !== 'rental_expense')
+          .map((line) =>
+            line.key === 'rental_income' ? { ...line, copyKey: 'se_rental_income' } : line,
+          ),
         ...(a.incomeTypes.includes('investment') ? [investment('se_capital', 'stocks')] : []),
         ...trips,
         ...general,
-        ...others,
+        interest,
+        unemployment,
+        gifts,
         ...invoices,
         auto('se_basic', 'taxes', 0, { autoOf: allowance, law: 'IL 63 kap. 3 §' }),
         ...(employed || business
@@ -348,7 +370,7 @@ export const sweden = defineCountry({
           whole((income * a.churchRate) / 100) +
           Math.min(whole(0.01 * income), y.publicServiceCap);
         const profit = net(c);
-        const contributions = a.senior
+        const contributions = lightFees
           ? whole(0.1021 * profit)
           : Math.max(
               0,
@@ -369,18 +391,24 @@ export const sweden = defineCountry({
           rest -= second;
           return first + second;
         };
-        const used =
+        const worth = (line: TaxLine) => whole(c.value(line.key));
+        const forWork =
           spend(fee) +
           spend(jobCredit(c), true) +
           spend(earnedCredit(c), true) +
           spend(a.north ? 1_675 : 0, true) +
-          sum(others.map((line) => spend(whole(c.value(line.key)))));
+          spend(worth(interest));
+        // Credits the invoices already gave, as far as there is tax for them.
+        const given = c.total > 0 ? sum(invoices.map(worth)) : 0;
+        const owed = given - spend(given);
+        const used = forWork + spend(worth(gifts)) + spend(worth(unemployment));
         const extras = [
           { key: 'se_pension_fee', amount: fee },
           { key: 'se_fees', amount: fees },
           { key: 'se_house_fee', amount: houseFee(c) },
           { key: 'se_capital', amount: capitalTax },
           { key: 'social', amount: contributions },
+          { key: 'se_invoices', amount: owed },
         ];
         return {
           deductions: off(c) + allowance(c),

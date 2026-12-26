@@ -67,6 +67,7 @@ const Y2026: VietnamFigures = {
 const Y2027: VietnamFigures = {
   ...Y2026,
   year: 2027,
+  status: 'proposed',
   sources: [
     ...Y2026.sources,
     'Law 33/2026/QH16 (a rate on revenue up to 10bn) and Decree 399/2026 (wages by region)',
@@ -80,7 +81,18 @@ const Y2027: VietnamFigures = {
 };
 
 /** Tax on business revenue, by trade (Law 109/2025 Art. 7). */
-const REVENUE_RATES = { goods: 0.005, production: 0.015, services: 0.02, other: 0.01 };
+const REVENUE_RATES = {
+  goods: 0.005,
+  production: 0.015,
+  services: 0.02,
+  digital: 0.05,
+  other: 0.01,
+};
+/** Or on business profit, by what the business took in. */
+const profitRate = (revenue: number) =>
+  revenue > 50_000_000_000 ? 0.2 : revenue > 3_000_000_000 ? 0.17 : 0.15;
+/** A date of the year, by the name of what is due. */
+const filed = (key: string, date: string) => ({ date, copy: { key: `tax_country.${key}` } });
 
 /** Vietnam (Cục Thuế): one scale for pay, with business and rent taxed on their own. */
 export const vietnam = defineCountry({
@@ -94,7 +106,7 @@ export const vietnam = defineCountry({
     salary: 'Tổng thu nhập chịu thuế đã trả',
     withheld: 'Số thuế TNCN đã khấu trừ',
   },
-  copy: { otherIncomeInfo: OTHER_INCOME_APART },
+  copy: { otherIncomeInfo: OTHER_INCOME_APART, deadlinesSection: 'tax_country.other_dates' },
   years: [Y2026, Y2027],
   questions: [
     {
@@ -112,9 +124,9 @@ export const vietnam = defineCountry({
         incomeQuestion(['salary', 'business', 'rental']),
         {
           key: 'trade',
-          copy: 'trade',
+          copy: 'vn_trade',
           type: 'choice',
-          options: ['services', 'goods', 'production', 'other'],
+          options: ['services', 'goods', 'production', 'digital', 'other'],
           initial: 'services',
           when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('business'),
         },
@@ -204,23 +216,18 @@ export const vietnam = defineCountry({
 
         // Business: a rate on revenue above the free part, or on the profit, whichever is less.
         const revenue = c.claimed('business_income');
-        const profitTax =
-          Math.max(0, c.businessNet) * (revenue > y.revenueMethodUpTo ? 0.17 : 0.15);
-        const revenueTax =
-          Math.max(0, revenue - y.revenueFree) * REVENUE_RATES[a.trade ?? 'services'];
-        // Resolution 43/2026: 30% off for revenue up to 10bn, in 2026 and 2027.
-        const cut = (amount: number, turnover: number) =>
-          turnover > 10_000_000_000 ? amount : amount * 0.7;
-        const business =
-          revenue <= y.revenueFree
-            ? 0
-            : revenue > y.revenueMethodUpTo
-              ? profitTax
-              : Math.min(profitTax, revenueTax);
         const rent = c.claimed('rental_income');
+        // One free part for both, off the rent first: its rate is the higher one.
+        const free = Math.max(0, y.revenueFree - rent);
+        const profitTax = Math.max(0, c.businessNet) * profitRate(revenue);
+        const revenueTax = Math.max(0, revenue - free) * REVENUE_RATES[a.trade];
+        const business =
+          revenue > y.revenueMethodUpTo ? profitTax : Math.min(profitTax, revenueTax);
+        // Resolution 43/2026: 30% off for revenue up to 10bn, in 2026 and 2027.
+        const cut = revenue + rent > 10_000_000_000 ? 1 : 0.7;
         const extras = [
-          { key: 'business_tax', amount: cut(business, revenue) },
-          { key: 'rental_tax', amount: cut(Math.max(0, rent - y.revenueFree) * 0.05, rent) },
+          { key: 'business_tax', amount: cut * business },
+          { key: 'rental_tax', amount: cut * 0.05 * Math.max(0, rent - y.revenueFree) },
         ];
         return {
           deductions,
@@ -233,9 +240,23 @@ export const vietnam = defineCountry({
       },
     };
   },
-  filing: () => ({
-    form: '02/QTT-TNCN',
-    url: 'https://dichvucong.gdt.gov.vn',
-    keep: 10,
-  }),
+  filing: (y, a) => {
+    const [salary, business, rental] = (['salary', 'business', 'rental'] as const).map((type) =>
+      a.incomeTypes.includes(type),
+    );
+    const next = y.year + 1;
+    return {
+      form: salary || !(business || rental) ? '02/QTT-TNCN' : business ? '02/CNKD-TNCN' : '01/BĐS',
+      url: 'https://dichvucong.gdt.gov.vn',
+      due:
+        salary || !(business || rental) ? undefined : business ? `${next}-03-31` : `${next}-01-31`,
+      keep: 10,
+      // Pay, a business and rent each have a return and a day of their own.
+      schedule: [
+        ...(rental ? [filed('vn_rent_return', `${next}-01-31`)] : []),
+        ...(salary ? [filed('vn_employer', `${next}-03-31`)] : []),
+        ...(business ? [filed('vn_business_return', `${next}-03-31`)] : []),
+      ],
+    };
+  },
 });

@@ -56,7 +56,7 @@ const Y2027: NewZealandFigures = {
   due: '2028-07-07',
   acc: { rate: 0.0183, ceiling: 160_244 },
   donations: 100_000,
-  provisional: ['2027-08-28', '2028-01-17', '2028-05-08'],
+  provisional: ['2027-08-30', '2028-01-17', '2028-05-08'],
 };
 
 const BANDS: Bands = [
@@ -128,8 +128,8 @@ export const newZealand = defineCountry({
     ];
     const gross = (c: TaxContext) =>
       c.income.salary +
-      Math.max(0, c.businessNet) +
-      // A loss on rent waits for later rent.
+      c.businessNet +
+      // A loss on rent waits for later rent; one on a business does not.
       Math.max(0, c.rentalNet) +
       c.income.other;
     const taxable = (c: TaxContext) =>
@@ -174,9 +174,10 @@ export const newZealand = defineCountry({
     return {
       lines: [
         ...incomeLines(a.incomeTypes),
+        // Before the donations, which count up to taxable income.
+        ...costs,
         gifts,
         ...boost,
-        ...costs,
         imputation,
         ...(a.supported
           ? []

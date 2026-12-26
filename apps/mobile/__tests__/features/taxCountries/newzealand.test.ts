@@ -76,3 +76,21 @@ it('takes imputation credits off, and files an IR3 for other income', () => {
   expect(newZealand.filing(2026, { incomeTypes: ['rental'] }).form).toBe('IR3');
   expect(newZealand.filing(2026, {}).form).toBe('Income tax assessment');
 });
+
+it('takes costs off before it limits donations to taxable income', () => {
+  const estimate = nz({
+    income: { salary: 50_000 },
+    claims: { nz_income_protection: 10_000, nz_donations: 50_000 },
+  });
+  expect(estimate.line('nz_donations').value).toBe(13_333.33);
+  expect(estimate.taxPayable).toBe(-7_070.33);
+});
+
+it('takes a business loss off pay', () => {
+  const estimate = nz({
+    answers: { incomeTypes: ['salary', 'business'] },
+    income: { salary: 80_000 },
+    claims: { business_income: 15_000, business_expense: 25_000 },
+  });
+  expect(estimate).toMatchObject({ chargeableIncome: 70_000, taxPayable: 14_620.5 });
+});

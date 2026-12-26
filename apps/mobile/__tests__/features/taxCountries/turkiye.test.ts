@@ -68,7 +68,8 @@ it('taxes rent on its own return beside a wage', () => {
     },
   });
   expect(estimate.line('tr_education').allowed).toBe(20_570);
-  expect(estimate.taxPayable).toBeCloseTo(69_858.8 + 24_019.5, 2);
+  // Insurance comes off the wage, at the wage's own rate.
+  expect(estimate.taxPayable).toBeCloseTo(64_458.8 + 27_019.5, 2);
 });
 
 it('gives a punctual freelancer five percent, and keeps the wider band for wages', () => {
@@ -90,4 +91,40 @@ it('gives a punctual freelancer five percent, and keeps the wider band for wages
       claims: { business_income: 665_000 },
     }).tax,
   ).toBe(414_450);
+});
+
+it('takes a freelancer’s disability off after the shares of income', () => {
+  const estimate = tr({
+    answers: { incomeTypes: ['business'], disability: 'first' },
+    claims: {
+      business_income: 1_000_000,
+      tr_education: 100_000,
+      tr_insurance: 150_000,
+      tr_donations: 50_000,
+    },
+  });
+  expect(estimate.line('tr_insurance').allowed).toBe(150_000);
+  expect(estimate.taxPayable).toBe(112_620);
+});
+
+it('keeps insurance in payroll beside rent, and ends tax-free rent at higher incomes', () => {
+  const estimate = tr({
+    answers: { incomeTypes: ['salary', 'rental'] },
+    income: { salary: 1_400_000 },
+    claims: { rental_income: 200_000, tr_insurance: 100_000 },
+  });
+  expect(estimate.line('tr_rent_free').allowed).toBe(0);
+  expect(estimate.taxPayable).toBe(224_418.8);
+});
+
+it('dates a business’s quarterly payments', () => {
+  const dates = turkiye.filing(2026, { incomeTypes: ['business'] }).schedule;
+  expect(dates.map(({ date }) => date)).toEqual([
+    '2026-05-18',
+    '2026-08-17',
+    '2026-11-17',
+    '2027-02-17',
+    '2027-03-31',
+    '2027-08-02',
+  ]);
 });

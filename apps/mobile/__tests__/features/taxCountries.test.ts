@@ -46,9 +46,12 @@ function someAnswers(steps: readonly TaxQuestionStep[], random: () => number) {
       case 'counts':
         for (const row of question.rows) raw[row.key] = Math.floor(random() * 3);
         break;
-      case 'number':
-        raw[question.key] = Math.round(random() * question.max * 100) / 100;
+      case 'number': {
+        // A rate that starts at the usual one is near it: no town takes 10% in Sweden.
+        const least = question.unit === 'percent' ? question.initial * 0.9 : 0;
+        raw[question.key] = Math.round((least + random() * (question.max - least)) * 100) / 100;
         break;
+      }
     }
   }
   return raw;
@@ -102,10 +105,22 @@ const MONEY_SCALE: Record<string, number> = {
 
 /**
  * Claims the law itself can charge for: Gift Aid by someone who paid too
- * little tax to cover it, and Turkish union dues and Bağ-Kur, which lower the
- * income the limits on every other claim are shares of.
+ * little tax to cover it, Swedish credits an invoice gave before there was tax
+ * for them, and costs that lower the income which limits other claims (Turkish
+ * union dues and Bağ-Kur, what New Zealand takes off before donations).
  */
-const CAN_COST = new Set(['gb_gift_aid', 'tr_union', 'tr_bagkur']);
+const CAN_COST = new Set([
+  'gb_gift_aid',
+  'tr_union',
+  'tr_bagkur',
+  'nz_income_protection',
+  'nz_tax_agent',
+  'nz_investment_costs',
+  'se_rut',
+  'se_rot',
+  'se_solar',
+  'se_charger',
+]);
 
 const isDay = (day: string) =>
   /^\d{4}-\d{2}-\d{2}$/.test(day) &&

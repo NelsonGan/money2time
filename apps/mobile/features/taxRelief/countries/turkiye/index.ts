@@ -8,12 +8,14 @@ import {
   incomeLines,
   incomeQuestion,
   instalment,
+  interim,
   OTHER_INCOME_APART,
   RESIDENT,
   statement,
   sum,
   type TaxYearFigures,
   throughBands,
+  workday,
 } from '../../lib/standard';
 
 /** What changes between Turkish tax years, in lira. */
@@ -29,6 +31,8 @@ interface TurkiyeFigures extends TaxYearFigures {
   insurance: number;
   disability: Record<'none' | 'first' | 'second' | 'third', number>;
   rentFree: number;
+  /** The most five percent for filing and paying on time takes off. */
+  punctual: number;
   /** The second half of the tax falls due. */
   second: string;
 }
@@ -65,6 +69,7 @@ const Y2026: TurkiyeFigures = {
   insurance: 396_360,
   disability: { none: 0, first: 144_000, second: 84_000, third: 36_000 },
   rentFree: 58_000,
+  punctual: 12_000_000,
 };
 
 /** 2027's own amounts were due on 31 December: these are 2026's raised by the enacted 27.83%. */
@@ -99,6 +104,7 @@ const Y2027: TurkiyeFigures = {
   insurance: 515_592,
   disability: { none: 0, first: 180_000, second: 106_800, third: 45_600 },
   rentFree: 74_000,
+  punctual: 15_300_000,
 };
 
 const cents = (amount: number) => Math.round(amount * 100 + 1e-6) / 100;
@@ -178,9 +184,10 @@ export const turkiye = defineCountry({
     const contributions = (c: TaxContext) =>
       cents(0.14 * Math.min(c.income.salary, y.ceiling)) +
       cents(0.01 * Math.min(c.income.salary, y.ceiling));
-    const wagesOnly = employed && !a.declared && !business && !letting;
+    /** Insurance comes off wages settled in payroll, else off what the return declares. */
+    const inPayroll = employed && !a.declared;
     const insuranceBase = (c: TaxContext) =>
-      Math.min(y.insurance, 0.15 * (wagesOnly ? c.income.salary : base(c)));
+      Math.min(y.insurance, 0.15 * (inPayroll ? c.income.salary : base(c)));
     const insurance: TaxLine[] = [
       statement('tr_insurance', 'health-insurance', null, {
         capOf: (c) => insuranceBase(c),
@@ -200,14 +207,14 @@ export const turkiye = defineCountry({
       law: 'GVK m. 63/4',
     });
     const disability = y.disability[a.disability];
-    /** Taxable wages; insurance counts here when there is no return to put it on. */
+    /** Taxable wages. */
     const wages = (c: TaxContext) =>
       Math.max(
         0,
         c.income.salary -
           contributions(c) -
           c.value('tr_union') -
-          (wagesOnly ? c.value('tr_insurance') + c.value('tr_life') : 0) -
+          (inPayroll ? c.value('tr_insurance') + c.value('tr_life') : 0) -
           (employed ? disability : 0),
       );
     const spared = (c: TaxContext) =>
@@ -216,13 +223,14 @@ export const turkiye = defineCountry({
         : 0;
 
     // The return.
-    const profit = (c: TaxContext) =>
-      Math.max(
-        0,
-        c.businessNet - c.claimed('tr_bagkur') - (employed ? 0 : business ? disability : 0),
-      );
-    const rentFree = (c: TaxContext) =>
-      business || a.highIncome ? 0 : Math.min(y.rentFree, c.claimed('rental_income'));
+    const profit = (c: TaxContext) => Math.max(0, c.businessNet - c.claimed('tr_bagkur'));
+    /** Rent for a home is free up to a limit, lost with a business or above the wages' third band. */
+    const rentFree = (c: TaxContext) => {
+      const received = c.claimed('rental_income');
+      const gross = c.income.salary + received + c.income.other;
+      const high = a.highIncome || gross > (y.wages[2]?.[0] ?? Infinity);
+      return business || high ? 0 : Math.min(y.rentFree, received);
+    };
     const rent = (c: TaxContext) => {
       const received = c.claimed('rental_income');
       const left = received - rentFree(c);
@@ -237,13 +245,12 @@ export const turkiye = defineCountry({
     const spending: TaxLine[] = files
       ? [
           expense('tr_education', 'school', null, {
-            capShare: 0.1,
+            group: 'tr_schooling',
             official: 'Eğitim harcamaları',
             law: 'GVK m. 89/2',
           }),
           expense('tr_health', 'medical-bag', null, {
-            // One limit with education.
-            capOf: (c) => 0.1 * base(c) - c.value('tr_education'),
+            group: 'tr_schooling',
             official: 'Sağlık harcamaları',
             law: 'GVK m. 89/2',
           }),
@@ -275,7 +282,9 @@ export const turkiye = defineCountry({
     const deductions = (c: TaxContext) =>
       sum(spending.map((line) => c.value(line.key))) +
       c.value('tr_export') +
-      (wagesOnly ? 0 : c.value('tr_insurance') + c.value('tr_life'));
+      (inPayroll ? 0 : c.value('tr_insurance') + c.value('tr_life')) +
+      // A freelancer's own disability; an employee's comes off wages.
+      (business && !employed ? disability : 0);
 
     return {
       lines: [
@@ -311,6 +320,7 @@ export const turkiye = defineCountry({
             ]
           : []),
       ],
+      groups: [{ key: 'tr_schooling', cap: null, capShare: 0.1, icon: 'school' }],
       base: (c) => base(c),
       compute: (c) => {
         const all = base(c);
@@ -331,6 +341,7 @@ export const turkiye = defineCountry({
         const exempt = cents(Math.min(due, spared(c)));
         const punctual = Math.min(
           due - exempt,
+          y.punctual,
           a.punctual && all > 0 ? cents((0.05 * cents(onReturn()) * profit(c)) / all) : 0,
         );
         return {
@@ -350,7 +361,15 @@ export const turkiye = defineCountry({
       url: 'https://hazirbeyan.gib.gov.tr',
       keep: 5,
       guide: files ? undefined : ['tr_payroll', 'tr_no_return', 'keep'],
-      schedule: files ? [instalment(y.due, 1, 2), instalment(y.second, 2, 2)] : [],
+      schedule: [
+        // A business pays on account each quarter.
+        ...(a.incomeTypes.includes('business')
+          ? ['05', '08', '11']
+              .map((month) => interim(workday(`${y.year}-${month}-17`)))
+              .concat(interim(workday(`${y.year + 1}-02-17`)))
+          : []),
+        ...(files ? [instalment(y.due, 1, 2), instalment(y.second, 2, 2)] : []),
+      ],
     };
   },
 });

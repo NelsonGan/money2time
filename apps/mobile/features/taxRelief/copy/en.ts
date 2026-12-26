@@ -42,6 +42,10 @@ const en = {
     'Estimate from Money2Time. Check it against your {{document}} and yearly statements.',
   hk_provisional: 'Provisional tax already paid',
   payment_dates: 'If you pay tax in instalments',
+  other_dates: 'Other dates',
+  vn_rent_return: 'Return for rent (01/BĐS)',
+  vn_employer: 'Your employer settles for you',
+  vn_business_return: 'Return for a business (02/CNKD-TNCN)',
   instalment: 'Instalment {{n}} of {{count}}',
   interim: 'Interim payment',
 
@@ -181,6 +185,7 @@ const en = {
     nz_acc: 'ACC earners’ levy',
     jp_surtax_defence: 'Reconstruction & defence surtax',
     de_riester: 'Riester allowances taken back',
+    se_invoices: 'RUT, ROT & green credits to pay back',
   },
 
   filing: {
@@ -1075,7 +1080,7 @@ const en = {
     },
     tr_declared: {
       title: 'Do your wages go on a return?',
-      info: 'With two or more employers, when all but one paid you more than 400,000 TL of taxable wages in 2026. Or when the total is above 5,300,000 TL.',
+      info: 'With two or more employers, when all but one paid you more than 400,000 TL of taxable wages in 2026 (about 511,000 TL in 2027). Or when the total is above 5,300,000 TL (about 6,774,000 TL).',
     },
     tr_disability: {
       title: 'Disability degree',
@@ -1094,10 +1099,6 @@ const en = {
         flat: 'Flat 15%',
         actual: 'Actual costs',
       },
-    },
-    tr_high_income: {
-      title: 'Is all your gross income above 1,500,000 TL?',
-      info: 'Wages, interest and pensions count too. Above it, the tax-free part of rent is lost.',
     },
     tr_punctual: {
       title: 'Have you filed and paid on time for three years?',
@@ -1248,8 +1249,8 @@ const en = {
       info: 'Shared equally here. You may agree on other shares, up to ¥1,500 a month each.',
     },
     nz_supported: {
-      title: 'Did you or your partner get Working for Families or a benefit?',
-      info: 'Or NZ Super or a veteran’s pension. Then the independent earner credit does not apply.',
+      title: 'Did you get a benefit or NZ Super, or either of you Working for Families?',
+      info: 'A veteran’s pension counts like NZ Super. Then the independent earner credit does not apply. Working for Families itself is not worked out here.',
     },
     nz_childcare: {
       title: 'Do you pay for childcare for a child of 5 or younger?',
@@ -1324,6 +1325,24 @@ const en = {
     id_borne: {
       title: 'Does the State pay the tax on your pay?',
       info: 'PPh 21 DTP, in 2026: textiles, clothing, shoes, leather, furniture and tourism, for pay up to Rp10 million a month.',
+    },
+    se_born_1959: {
+      title: 'Were you born in 1959?',
+      info: 'Then your business pays the full contributions in 2026. Pick No if you drew your whole state pension all year.',
+    },
+    tr_high_income: {
+      title: 'Is your whole income above the limit for tax-free rent?',
+      info: '1,500,000 TL before tax in 2026, about 1,917,000 TL in 2027. Wages, interest and pensions count too.',
+    },
+    vn_trade: {
+      title: 'What does your business do?',
+      options: {
+        services: 'Services',
+        goods: 'Selling goods',
+        production: 'Production or transport',
+        digital: 'Digital content, hiring out things, agent’s commission',
+        other: 'Something else',
+      },
     },
   },
   options: {
@@ -1448,6 +1467,11 @@ const en = {
         'Medical costs, glasses, health insurance, mortgage interest, school bus, funerals and donations share it',
       not_allowed:
         'Tuition, retirement savings and costs of a disability, which have limits of their own',
+    },
+    tr_schooling: {
+      title: 'Education & health',
+      allowed: 'Both share a tenth of the income on your return',
+      not_allowed: 'Insurance premiums, which have a limit of their own',
     },
   },
 
@@ -3487,7 +3511,7 @@ const en = {
     },
     se_basic: {
       title: 'Basic allowance',
-      allowed: 'Everyone with income\nMore from the year you turn 67',
+      allowed: 'Everyone with income\nMore for older people',
     },
     se_job: {
       title: 'Job tax credit',
@@ -3528,7 +3552,8 @@ const en = {
     se_pension: {
       title: 'Pension savings',
       allowed: 'Your own pension policy or IPS account',
-      not_allowed: 'Savings in an ISK\nIf your employer pays into a pension',
+      not_allowed:
+        'Savings in an ISK\nMore than your business allows, if your employer pays into a pension',
     },
     se_support: {
       title: 'Support for a former spouse',
@@ -3774,11 +3799,12 @@ const en = {
     },
     tr_disability: {
       title: 'Disability allowance',
-      allowed: 'By degree, for you or someone you support',
+      allowed:
+        'By degree, for you or someone you support\nFor a freelance profession too, but not for a trader with full books',
     },
     tr_rent_free: {
       title: 'Tax-free rent',
-      allowed: 'Rent for a home, once per person',
+      allowed: 'Rent for a home, once per person\nNot for a shop or an office',
     },
     tr_rent_costs: {
       title: 'Flat costs of rent',
@@ -4303,6 +4329,11 @@ const en = {
       title: 'Religious donations',
       allowed: 'Churches, temples and other religious bodies',
       not_allowed: 'Offerings without a receipt',
+    },
+    se_rental_income: {
+      title: 'Rent',
+      allowed: 'Rent for your own house or holiday home: 40,000 kr and a fifth of it stay untaxed',
+      not_allowed: 'A co-op flat, where the monthly fee counts instead of the fifth',
     },
     any_business_income: {
       title: 'Business income',

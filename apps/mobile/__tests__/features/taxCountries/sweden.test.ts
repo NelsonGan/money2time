@@ -74,3 +74,51 @@ it('gives a senior the higher allowance', () => {
   expect(estimate.line('se_basic').allowed).toBe(136_500);
   expect(estimate.taxPayable).toBe(40_476);
 });
+
+it('holds RUT and ROT to one limit, and asks back what tax cannot cover', () => {
+  const estimate = se({
+    answers: { houseFee: 10_074 },
+    income: { salary: 600_000 },
+    claims: { se_interest: 120_000, se_gifts: 10_000, se_rut: 100_000, se_rot: 150_000 },
+  });
+  expect(estimate.line('se_rut').value + estimate.line('se_rot').value).toBe(75_000);
+  // Nothing is left for the gifts, and 6,371 of the invoices' credit is due.
+  expect(estimate.extras).toContainEqual({ key: 'se_invoices', amount: 6_371 });
+  expect(estimate.taxPayable).toBe(119_885);
+  const low = { income: { salary: 80_000 } };
+  expect(se({ ...low, claims: { se_rot: 100_000 } }).taxPayable).toBe(6_253 + 30_000);
+});
+
+it('counts own pension savings beside a job only against the business', () => {
+  const estimate = se({
+    answers: { incomeTypes: ['salary', 'business'], workPension: true },
+    income: { salary: 600_000 },
+    claims: { business_income: 50_000, se_pension: 100_000 },
+  });
+  expect(estimate.line('se_pension').allowed).toBe(13_125);
+  expect(estimate.taxPayable).toBe(156_441);
+  expect(
+    se(
+      {
+        answers: { workPension: false },
+        income: { salary: 2_000_000 },
+        claims: { se_pension: 600_000 },
+      },
+      2027,
+    ).line('se_pension').allowed,
+  ).toBe(596_000);
+});
+
+it('charges a business owner born in 1959 the full contributions in 2026', () => {
+  const tax = (born1959: boolean, year = 2026) =>
+    se(
+      {
+        answers: { incomeTypes: ['business'], senior: true, born1959 },
+        claims: { business_income: 400_000 },
+      },
+      year,
+    ).taxPayable;
+  expect(tax(false)).toBe(67_799);
+  expect(tax(true)).toBe(94_571);
+  expect(tax(true, 2027)).toBe(tax(false, 2027));
+});
