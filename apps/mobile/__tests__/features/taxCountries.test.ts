@@ -100,6 +100,9 @@ const MONEY_SCALE: Record<string, number> = {
   BRL: 3,
 };
 
+/** Claims the law itself can charge for: Gift Aid by someone who paid too little tax to cover it. */
+const CAN_COST = new Set(['gb_gift_aid']);
+
 const isDay = (day: string) =>
   /^\d{4}-\d{2}-\d{2}$/.test(day) &&
   new Date(`${day}T00:00:00Z`).toISOString().slice(0, 10) === day;
@@ -287,7 +290,7 @@ if (COUNTRIES.length > 0) {
               problems.add(`below zero in ${year}`);
             for (const line of rules.lines.filter(takesAmounts)) {
               // A typed figure replaces one worked out from pay, which may be higher.
-              if (line.assumed && !claims.get(line.key)) continue;
+              if ((line.assumed && !claims.get(line.key)) || CAN_COST.has(line.key)) continue;
               const more = new Map(claims).set(
                 line.key,
                 (claims.get(line.key) ?? 0) + Math.round(3_000 * scale * random()),

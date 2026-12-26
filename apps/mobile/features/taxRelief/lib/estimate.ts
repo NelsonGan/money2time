@@ -218,7 +218,13 @@ function incomeOf(
     // A loss that cancels the salary still leaves an estimate (and the refund
     // of the tax withheld from it).
     hasIncome:
-      income.salary + sum('business_income') + sum('rental_income') + income.other + spouse > 0,
+      income.salary +
+        sum('business_income') +
+        sum('rental_income') +
+        sum('investment_income') +
+        income.other +
+        spouse >
+      0,
   };
 }
 
@@ -244,7 +250,10 @@ function workOutLines(
     income: { ...income, spouse },
     businessNet,
     rentalNet,
-    total: Math.max(0, income.salary + businessNet + rentalNet + income.other + spouse),
+    total: Math.max(
+      0,
+      income.salary + businessNet + rentalNet + sum('investment_income') + income.other + spouse,
+    ),
     value: (key) => values.get(key) ?? 0,
     claimed: (key) => claimedByLine.get(key) ?? 0,
   };

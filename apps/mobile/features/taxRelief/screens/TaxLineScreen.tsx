@@ -122,7 +122,7 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
   const statementLine = line.kind === 'statement';
   // What the amount being typed saves, once there is income to estimate from:
   // against the line without the claim being edited. Income lines add tax.
-  const addsIncome = line.kind === 'business_income' || line.kind === 'rental_income';
+  const addsIncome = line.kind.endsWith('_income');
   const editedValue = amountSheet?.mode === 'edit' ? (amountSheet.claim.value ?? 0) : 0;
   const amountSaving =
     isPro && view.estimate.hasIncome && !addsIncome

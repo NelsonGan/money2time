@@ -44,6 +44,8 @@ const en = {
   instalment: 'Instalment {{n}} of {{count}}',
 
   th_half_year: 'Half-year return (ภ.ง.ด.94)',
+  gb_other_income:
+    'Taxable pensions, benefits and other income on your return. Interest and dividends have their own rows. Leave out ISAs.',
   section: { donations: 'Donations' },
   section_note: { donations: 'Keep the official receipt of each gift.' },
 
@@ -67,6 +69,8 @@ const en = {
     estimated: 'Estimated from your pay until you add the real figure.',
     group: 'These share one {{cap}} limit.',
     on_return: 'On your return: {{name}}',
+    gb_pension: 'Your provider adds 20% itself. What you pay above the basic rate comes back here.',
+    gb_gift_aid: 'The charity adds 20% itself. What you pay above the basic rate comes back here.',
   },
 
   /** Taxes worked out beside income tax, as rows of the estimate. */
@@ -80,6 +84,10 @@ const en = {
     business_tax: 'Tax on your business',
     rental_tax: 'Tax on your rent',
     jp_surtax: 'Reconstruction surtax',
+    tw_dividends: 'Tax on dividends at 28%',
+    gb_class4: 'Class 4 National Insurance',
+    gb_child_benefit: 'Child Benefit charge',
+    gb_gift_aid: 'Gift Aid tax to cover',
   },
 
   filing: {
@@ -301,6 +309,47 @@ const en = {
       title: 'Loan limit for your home',
       info: 'It is on your credit certificate. Moving in during 2026: ¥45 million for a new certified home, ¥35 million for ZEH, ¥20 million for energy standard, more for young families.',
     },
+    tw_married: {
+      title: 'Are you married?',
+      info: 'A couple files one return. The cheapest way of adding both incomes up is used.',
+    },
+    tw_cost_rate: {
+      title: 'Cost rate of your freelance work',
+      info: 'Without books, a standard share counts as costs: 20% for agents and programmers, 30% for lawyers, 35% for accountants, 45% for performers. Real costs count when higher.',
+    },
+    tw_rents: {
+      title: 'Do you rent your home?',
+      info: 'The household must not own a home. Rent stops counting once any income is taxed at 20%.',
+    },
+    tw_dependants: {
+      title: 'Others in the household',
+      info: 'Parents of 60 or older, and brothers or sisters who are minors, studying or unable to work.',
+    },
+    gb_scotland: {
+      title: 'Is your main home in Scotland?',
+    },
+    gb_marriage: {
+      title: 'Marriage Allowance',
+      info: 'The lower earner, with income up to £12,570, can pass £1,260 of allowance to a spouse or civil partner who pays basic rate.',
+      options: {
+        none: 'Not used',
+        get: 'I receive it',
+        give: 'I give it away',
+      },
+    },
+    gb_blind: {
+      title: 'Are you registered as severely sight impaired?',
+    },
+    gb_pensioner: {
+      title: 'Were you over State Pension age on 6 April {{year}}?',
+    },
+    gb_child_benefit: {
+      title: 'Children you get Child Benefit for',
+    },
+    gb_higher_earner: {
+      title: 'Do you earn more than your partner?',
+      info: 'Above £60,000, the higher earner of a couple pays part of Child Benefit back. Pick Yes if you live alone.',
+    },
   },
   options: {
     single: 'Single',
@@ -345,6 +394,14 @@ const en = {
     jp_disabled: 'With a disability',
     jp_severe: 'With a severe disability',
     jp_severe_home: 'Severe, a relative living with you',
+    tw_preschool: 'Your children, 6 or under',
+    tw_minors: 'Your children, 7 to 17',
+    tw_students: 'Children at university',
+    tw_others: 'Parents and other dependants',
+    tw_over70: 'Of all these and you, 70 or older',
+    tw_disabled: 'Of all these and you, with a disability card',
+    tw_in_care: 'Of all these and you, needing long-term care',
+    gb_children: 'Children',
   },
 
   groups: {
@@ -881,6 +938,187 @@ const en = {
       title: 'Housing loan credit',
       allowed: 'The loan balance at the end of the year, from your lender’s certificate',
       not_allowed: 'Loans from family or under ten years\nA year you do not live in the home',
+    },
+    tw_interest: {
+      title: 'Bank interest',
+      allowed: 'Interest from bank deposits, before tax',
+      not_allowed: 'Post office passbook interest\nBond and bill interest, taxed at source',
+    },
+    tw_dividends: {
+      title: 'Dividends',
+      allowed: 'Dividends from Taiwanese companies, before tax',
+      not_allowed: 'Dividends from abroad',
+    },
+    tw_exemption: {
+      title: 'Exemptions',
+      allowed: 'You, your spouse and each dependant\nMore from 70, and for your own minor children',
+    },
+    tw_standard: {
+      title: 'Standard deduction',
+      allowed: 'Everyone who does not itemise more',
+    },
+    tw_salary: {
+      title: 'Salary deduction',
+      allowed: 'Each earner with a salary',
+    },
+    tw_savings: {
+      title: 'Savings deduction',
+      allowed: 'Interest from bank deposits, for the household',
+    },
+    tw_disability: {
+      title: 'Disability',
+      allowed: 'Anyone in the household with a disability card',
+    },
+    tw_preschool: {
+      title: 'Preschool children',
+      allowed: 'Your own children of 6 or under, more from the second',
+    },
+    tw_care: {
+      title: 'Long-term care',
+      allowed: 'Care level 2 to 8, or 90 days in a care home\nUntil any income is taxed at 20%',
+    },
+    tw_living: {
+      title: 'Basic living difference',
+      allowed: 'The part of basic living costs your other deductions do not reach',
+    },
+    tw_rent: {
+      title: 'Rent',
+      allowed: 'Rent for your home, or a studying child’s\nA dormitory',
+      not_allowed: 'Part covered by a rent subsidy\nA home used for business',
+    },
+    tw_tuition: {
+      title: 'University tuition',
+      allowed: 'Fees for a child at university or college, also abroad',
+      not_allowed: 'Your own or your spouse’s fees\nThe first three years of a five-year college',
+    },
+    tw_social: {
+      title: 'Health & social insurance',
+      allowed: 'National health, labour and national pension insurance for the household',
+      not_allowed: 'Your employer’s share',
+    },
+    tw_insurance: {
+      title: 'Life & health insurance',
+      allowed: 'Life, medical and accident policies, up to a limit for each insured person',
+      not_allowed: 'Car and home insurance\nPolicies on brothers and sisters',
+    },
+    tw_medical: {
+      title: 'Medical & childbirth',
+      allowed:
+        'Public or health-insurance contracted hospitals and clinics, for anyone in the household',
+      not_allowed: 'What insurance paid\nCosmetic treatment and postnatal centres',
+    },
+    tw_mortgage: {
+      title: 'Home loan interest',
+      allowed: 'Interest on the loan that bought your own home, above your savings deduction',
+      not_allowed: 'Renovation and consumer loans\nA home you let',
+    },
+    tw_disaster: {
+      title: 'Disaster loss',
+      allowed: 'Losses from a typhoon, earthquake or fire, with the tax office’s certificate',
+      not_allowed: 'What insurance or relief money covered',
+    },
+    tw_charity: {
+      title: 'Donations to charity',
+      allowed: 'Registered charities, foundations and cultural groups',
+      not_allowed: 'Gifts to a person\nUnregistered groups',
+    },
+    tw_government: {
+      title: 'Donations to government',
+      allowed: 'Government bodies and the armed forces',
+      not_allowed: 'Private charities',
+    },
+    tw_political: {
+      title: 'Political donations',
+      allowed: 'Registered candidates, parties and political groups',
+      not_allowed: 'Parties with under 1% of the last vote',
+    },
+    gb_interest: {
+      title: 'Savings interest',
+      allowed: 'Interest from banks and building societies',
+      not_allowed: 'ISA interest',
+    },
+    gb_dividends: {
+      title: 'Dividends',
+      allowed: 'Dividends from shares and funds',
+      not_allowed: 'Dividends inside an ISA or pension',
+    },
+    gb_personal: {
+      title: 'Personal Allowance',
+      allowed: 'Everyone, less as income passes £100,000',
+    },
+    gb_marriage: {
+      title: 'Marriage Allowance',
+      allowed: 'Passed on by a spouse or civil partner, while you pay basic rate',
+    },
+    gb_blind: {
+      title: 'Blind Person’s Allowance',
+      allowed: 'Anyone registered as severely sight impaired',
+    },
+    gb_subscriptions: {
+      title: 'Professional fees',
+      allowed: 'Bodies on HMRC’s List 3, such as a nursing register',
+      not_allowed: 'Life membership\nFees your employer paid',
+    },
+    gb_uniform: {
+      title: 'Uniform & tools',
+      allowed: 'HMRC’s flat rate for your job, or washing and repairs you paid',
+      not_allowed: 'Everyday clothes, even if you wear them only for work',
+    },
+    gb_mileage: {
+      title: 'Work mileage',
+      allowed: 'HMRC’s rate for each mile to clients or other sites, less what your employer paid',
+      not_allowed: 'Commuting\nFuel on top of the rate, or a company car',
+    },
+    gb_travel: {
+      title: 'Work travel & equipment',
+      allowed: 'Trains, hotels and equipment only for your work',
+      not_allowed: 'Commuting\nWhat your employer paid back',
+    },
+    gb_home_working: {
+      title: 'Working from home',
+      allowed: 'A flat weekly amount when your job has no office you can use',
+      not_allowed: 'Choosing to work at home',
+    },
+    gb_pension: {
+      title: 'Pension payments',
+      allowed: 'What you paid into a personal pension from taxed pay',
+      not_allowed:
+        'Net pay and salary sacrifice schemes: already off your pay\nYour employer’s part',
+    },
+    gb_pension_gross: {
+      title: 'Pension without relief',
+      allowed: 'Payments to a scheme that adds nothing itself',
+      not_allowed: 'Anything your provider already topped up',
+    },
+    gb_finance: {
+      title: 'Landlord’s loan interest',
+      allowed: 'Mortgage interest and loan fees on homes you let',
+      not_allowed: 'Repayments of the loan itself',
+    },
+    gb_eis: {
+      title: 'EIS shares',
+      allowed: 'New shares with an EIS3 certificate',
+      not_allowed: 'Your own employer’s shares',
+    },
+    gb_seis: {
+      title: 'SEIS shares',
+      allowed: 'New shares with an SEIS3 certificate',
+      not_allowed: 'Shares bought from someone else',
+    },
+    gb_vct: {
+      title: 'VCT shares',
+      allowed: 'New shares in a Venture Capital Trust',
+      not_allowed: 'Shares bought from someone else',
+    },
+    gb_gift_aid: {
+      title: 'Gift Aid donations',
+      allowed: 'Donations with a Gift Aid declaration',
+      not_allowed: 'Event tickets, raffles and goods',
+    },
+    gb_shares: {
+      title: 'Shares or land to charity',
+      allowed: 'Listed shares or UK land given to a charity',
+      not_allowed: 'Gifts to a sports club',
     },
     any_business_income: {
       title: 'Business income',

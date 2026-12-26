@@ -26,6 +26,7 @@ export interface TaxContext {
  *   claimed from entries, no receipt needed.
  * - expense: spending that needs a receipt (medical, lifestyle).
  * - business/rental income and expense: the light Form B and rental tracker.
+ * - investment income: interest or dividends taxed on a scale of their own.
  * - deduction: comes off income before reliefs (donations).
  * - rebate: comes off the tax itself (zakat).
  */
@@ -38,6 +39,7 @@ export type TaxLineKind =
   | 'business_expense'
   | 'rental_income'
   | 'rental_expense'
+  | 'investment_income'
   | 'deduction'
   | 'rebate';
 
@@ -106,6 +108,8 @@ export interface TaxLine {
   beats?: number;
   /** Paid out when it is more than the tax. */
   refundable?: boolean;
+  /** Says what it does (`rules.<rule>` in the tax copy), where "off your income" would not be right. */
+  rule?: string;
   /** The line as the return names it, in the return's language. */
   official?: string;
   /** The rule behind it (`§ 10b EStG`). */

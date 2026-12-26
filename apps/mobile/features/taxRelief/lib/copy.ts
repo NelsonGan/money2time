@@ -92,7 +92,13 @@ export function lineRules(result: TaxLineResult, currency: string): string[] {
   const share = line.rate != null && line.rate !== 1 ? formatTaxPercent(line.rate) : null;
   const floorShare = line.floorShare != null ? formatTaxPercent(line.floorShare) : null;
   return [
-    line.gives ? say(`scale_${off}`) : share ? say(`part_${off}`, { percent: share }) : say(off),
+    line.rule
+      ? say(line.rule)
+      : line.gives && line.rate == null
+        ? say(`scale_${off}`)
+        : share
+          ? say(`part_${off}`, { percent: share })
+          : say(off),
     line.refundable ? say('refundable') : '',
     line.floorOf
       ? say('above_formula')

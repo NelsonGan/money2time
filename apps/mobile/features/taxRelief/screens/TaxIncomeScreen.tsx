@@ -20,7 +20,7 @@ import { type Filled, filledMoney } from '~/utils/typedAmount';
 import { TaxSectionLabel } from '../components/TaxUi';
 import { useSalaryPrefill } from '../hooks/useSalaryPrefill';
 import { type TaxProfileView, useTaxProfileView } from '../hooks/useTaxProfileView';
-import { countryText, taxText } from '../lib/copy';
+import { countryText, lineTitle, taxText } from '../lib/copy';
 import { claimsOf, estimateTax, type TaxIncomeFigures } from '../lib/estimate';
 import { formatTaxMoney, parseTaxAmount } from '../lib/format';
 import { isCalendarYear } from '../lib/period';
@@ -103,6 +103,7 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
   const businessExpense = lineOf('business_expense');
   const rentalIncome = lineOf('rental_income');
   const rentalExpense = lineOf('rental_expense');
+  const investments = rules.lines.filter((line) => line.kind === 'investment_income');
   const hasInstalments = view.filing.schedule.length > 0;
   const nothingPaid = figures.withheld === 0 && figures.instalments === 0;
 
@@ -279,6 +280,19 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
                 {lineRow(rentalIncome.key, t('rental_income'), true)}
                 {lineRow(rentalExpense?.key, t('rental_expenses'))}
                 {totalRow(t('net_rental'), estimate.rentalNet)}
+              </View>
+            </>
+          ) : null}
+
+          {investments.length > 0 ? (
+            <>
+              <TaxSectionLabel title={I18n.t('tax_relief.setup.income_investment')} />
+              <View className="overflow-hidden rounded-3xl border border-border/30 bg-card">
+                {investments.map((line, index) => (
+                  <React.Fragment key={line.key}>
+                    {lineRow(line.key, lineTitle(line), index === 0)}
+                  </React.Fragment>
+                ))}
               </View>
             </>
           ) : null}

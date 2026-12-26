@@ -160,7 +160,7 @@ export function incomeRows(
     icon: FIGURE_ICONS[key],
     amount,
   });
-  const lines = (type: 'business' | 'rental'): TaxIncomeRow[] =>
+  const lines = (type: 'business' | 'rental' | 'investment'): TaxIncomeRow[] =>
     results
       .filter(
         (result) => result.line.section === 'business' && result.line.kind.startsWith(`${type}_`),
@@ -173,7 +173,7 @@ export function incomeRows(
   }
   // The estimate counts a spouse's income only on a joint return.
   if (joint) rows.push(figure('spouse', income.spouse));
-  rows.push(...lines('business'), ...lines('rental'));
+  rows.push(...lines('business'), ...lines('rental'), ...lines('investment'));
   if (incomeTypes.includes('investment') || income.other > 0) {
     rows.push(figure('other', income.other));
   }
