@@ -1516,6 +1516,70 @@ describe('money already paid back', () => {
     expect(tx('pho')).toMatchObject({ account_id: 'dong' });
   });
 
+  describe('into an account the user has deleted since', () => {
+    const addAccount = (id: string, deletedAt: string | null) =>
+      app.connection.exec(`
+        INSERT INTO accounts (id, ledger_id, name, type, currency, starting_balance, sort_order,
+            created_at, updated_at, deleted_at)
+          VALUES ('${id}', 'default', '${id}', 'cash', 'MYR', 0, 0, '${NOW}', '${NOW}',
+            ${deletedAt ? `'${deletedAt}'` : 'NULL'})`);
+
+    it('goes where it would without one when its bill is restored', () => {
+      paidBack();
+      groupRows.softDeleteExpense(GROUP, 'pho', 'u-aisha');
+      projectEntries(GROUP, at(5000));
+      addAccount('wallet', NOW);
+      app.connection.exec('UPDATE album_expenses SET deleted_at = NULL');
+      projectEntries(GROUP, at(4000));
+      // Đồng, for a bill paid from the đồng wallet: it stays there.
+      expect(payback().deleted_at).not.toBeNull();
+      expect(
+        app.all("SELECT payback_account_id FROM transaction_splits WHERE settlement_id = 's1'"),
+      ).toEqual([{ payback_account_id: 'dong' }]);
+      expect(projectEntries(GROUP, at(3000))).toBe(false);
+    });
+
+    it('goes to "paid to" when a lowered bill is raised again', () => {
+      const share = (amount: number) =>
+        groupRows.upsertExpense({
+          id: 'pho',
+          groupId: GROUP,
+          date: '2026-11-12',
+          note: 'Pho',
+          amount,
+          currency: 'MYR',
+          category: 'food',
+          paidBy: 'me',
+          shares: [{ memberId: 'aisha', amount }],
+          createdBy: 'u-me',
+        });
+      share(100);
+      projectEntries(GROUP, at(5000), billOn('card'));
+      pay('s0', 'pho', 'aisha', 'me', 60, '2026-11-13T08:00:00.000Z');
+      pay('s1', 'pho', 'aisha', 'me', 40, '2026-11-13T09:00:00.000Z');
+      projectEntries(GROUP, at(5000), accounts('wallet'));
+      share(60);
+      projectEntries(GROUP, at(5000));
+      expect(payback().deleted_at).not.toBeNull();
+      addAccount('wallet', NOW);
+      share(100);
+      projectEntries(GROUP, at(5000));
+      expect(payback()).toMatchObject({ amount: 40, to_account_id: 'bank', deleted_at: null });
+    });
+
+    it('what the user paid from it waits for an account', () => {
+      addBill('taxi', 'aisha', 60);
+      pay('t1', 'taxi', 'me', 'aisha', 20, '2026-11-13T08:00:00.000Z');
+      projectEntries(GROUP, env, { hints: { accounts: new Map([['t1', 'wallet']]) } });
+      groupRows.softDeleteExpense(GROUP, 'taxi', 'u-aisha');
+      projectEntries(GROUP, env);
+      addAccount('wallet', NOW);
+      app.connection.exec('UPDATE album_expenses SET deleted_at = NULL');
+      projectEntries(GROUP, env);
+      expect(tx('taxi')).toMatchObject({ amount: 20, account_id: null, deleted_at: null });
+    });
+  });
+
   it('is left alone while its account is still on its way to this phone', () => {
     paidBack();
     const before = payback();

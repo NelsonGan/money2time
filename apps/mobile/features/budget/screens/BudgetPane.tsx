@@ -1,4 +1,4 @@
-import React, { useCallback, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
@@ -15,6 +15,7 @@ import { useOpenLedgerPeople } from '~/features/sharedLedgers/lib/ledgerPeople';
 import type { MonthPagerHandle } from '~/hooks/useMonthKeyPager';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
+import { subscribeWidgetOpen } from '~/services/moneyNavigation';
 import { amountMaskOf, MASKED_AMOUNT } from '~/utils/amountMask';
 
 import { BudgetPagerView, type BudgetPageState, leftLabel } from './BudgetScreen';
@@ -29,8 +30,22 @@ export function BudgetPane(
 ) {
   const { maxWidth } = useWideTabColumns();
   const pagerRef = useRef<MonthPagerHandle>(null);
+  // The widgets show the running month, so their link opens on it, not on the
+  // month last turned to: with a new pager, as a hidden one does not scroll.
+  const [opened, setOpened] = useState(0);
   const { transactions } = useTransactions();
   const personScope = usePersonScopeState(useOpenLedgerPeople(), transactions);
+  const selectPerson = personScope?.select;
+  useEffect(
+    () =>
+      subscribeWidgetOpen((page) => {
+        if (page !== 'budget') return;
+        setOpened((count) => count + 1);
+        // And they count everyone in a shared ledger.
+        selectPerson?.(null);
+      }),
+    [selectPerson],
+  );
   const renderTop = useCallback(
     ({ monthLabel, rangeLabel, edges, focus }: BudgetPageState) => (
       // As wide as the tab's other pages, over pages that swipe across all of it.
@@ -62,7 +77,7 @@ export function BudgetPane(
     <View className="flex-1 bg-background">
       <PersonScopeContext.Provider value={personScope}>
         <TransactionsKeptBy keep={personScope?.keep ?? null}>
-          <BudgetPagerView ref={pagerRef} {...props} renderTop={renderTop} />
+          <BudgetPagerView key={opened} ref={pagerRef} {...props} renderTop={renderTop} />
         </TransactionsKeptBy>
       </PersonScopeContext.Provider>
     </View>

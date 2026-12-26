@@ -550,6 +550,140 @@ describe('the settings row migration 118 queues', () => {
   });
 });
 
+describe('settings a later update adds', () => {
+  const ORDER = '["goals","accounts"]';
+  const saved = () =>
+    app
+      .prepare('SELECT money_pages_json AS pages, stay_on_money_page AS stays FROM settings')
+      .get();
+
+  /** Another phone set them, and this one pulled them before its own update. */
+  beforeEach(async () => {
+    await engine.uploadAllReplacingCloud();
+    const { rev, ...settings } = cloudRow('primary')!;
+    cloud
+      .prepare("UPDATE sync_rows SET data = ? WHERE row_id = 'primary' AND rev = ?")
+      .run(
+        JSON.stringify({ ...settings, money_pages_json: ORDER, stay_on_money_page: 1 }),
+        String(rev),
+      );
+    app.exec(`UPDATE sync_state SET value = replace(replace(value,
+      'money_pages_json,', ''), 'stay_on_money_page,', '') WHERE key = 'capture_version'`);
+  });
+
+  it('are taken from the cloud, not cleared by the next edit here', async () => {
+    app.exec("UPDATE settings SET locale = 'fr', updated_at = '2026-11-08T08:00:00Z'");
+    const { appliedRows } = await engine.syncNow();
+    expect(appliedRows).toBeGreaterThan(0);
+    expect(saved()).toEqual({ pages: ORDER, stays: 1 });
+    expect(cloudRow('primary')).toMatchObject({
+      locale: 'fr',
+      money_pages_json: ORDER,
+      stay_on_money_page: 1,
+    });
+  });
+
+  it('are taken without an edit, and can be cleared after', async () => {
+    await engine.syncNow();
+    expect(saved()).toEqual({ pages: ORDER, stays: 1 });
+    app.exec('UPDATE settings SET money_pages_json = NULL, stay_on_money_page = 0');
+    await engine.syncNow();
+    expect(saved()).toEqual({ pages: null, stays: 0 });
+    expect(cloudRow('primary')).toMatchObject({ money_pages_json: null, stay_on_money_page: 0 });
+  });
+
+  it('keep what was picked here since the update', async () => {
+    app.exec(`UPDATE settings SET money_pages_json = '["items"]'`);
+    await engine.syncNow();
+    expect(saved()).toEqual({ pages: '["items"]', stays: 1 });
+    expect(cloudRow('primary')).toMatchObject({
+      money_pages_json: '["items"]',
+      stay_on_money_page: 1,
+    });
+  });
+
+  /** This phone ran the first app with the money settings, which kept nothing. */
+  const updatedBefore = () => {
+    enableCapture();
+    app.exec(`UPDATE sync_state SET value = NULL
+      WHERE key IN ('settings_added', 'settings_121_checked')`);
+  };
+
+  it.each(['', ',a_later_setting'])(
+    'are taken by a phone that updated before this was kept (%s)',
+    async (gone) => {
+      updatedBefore();
+      app.exec(`UPDATE sync_state SET value = value || '${gone}' WHERE key = 'capture_version'`);
+      enableCapture();
+      app.exec("UPDATE settings SET locale = 'fr'");
+      await engine.syncNow();
+      expect(saved()).toEqual({ pages: ORDER, stays: 1 });
+      expect(cloudRow('primary')).toMatchObject({ locale: 'fr', money_pages_json: ORDER });
+    },
+  );
+
+  it('stay off on such a phone when that was still waiting to be sent', async () => {
+    await engine.syncNow();
+    updatedBefore();
+    app.exec('UPDATE settings SET money_pages_json = NULL, stay_on_money_page = 0');
+    await engine.syncNow();
+    expect(saved()).toEqual({ pages: null, stays: 0 });
+    expect(cloudRow('primary')).toMatchObject({ money_pages_json: null, stay_on_money_page: 0 });
+  });
+
+  it.each([
+    [null, 'before'],
+    ['1', 'before'],
+    [null, 'after'],
+    ['1', 'after'],
+  ])('are taken from an app that kept no columns (%s, edit %s a sync)', async (version, when) => {
+    app.exec("DELETE FROM sync_state WHERE key = 'settings_121_checked'");
+    app.prepare("UPDATE sync_state SET value = ? WHERE key = 'capture_version'").run(version);
+    if (when === 'after') await engine.syncNow();
+    app.exec("UPDATE settings SET locale = 'fr', updated_at = '2026-11-08T08:00:00Z'");
+    await engine.syncNow();
+    expect(saved()).toEqual({ pages: ORDER, stays: 1 });
+    expect(cloudRow('primary')).toMatchObject({ locale: 'fr', money_pages_json: ORDER });
+  });
+
+  it('are shown by the next sync when the one that took them failed', async () => {
+    app.exec("UPDATE settings SET locale = 'fr'");
+    pushError = new Error('offline');
+    await expect(engine.syncNow()).rejects.toThrow('offline');
+    expect(saved()).toEqual({ pages: ORDER, stays: 1 });
+    pushError = null;
+    expect((await engine.syncNow()).appliedRows).toBeGreaterThan(0);
+    expect((await engine.syncNow()).appliedRows).toBe(0);
+  });
+
+  it.each([
+    [
+      'this phone replaced the cloud',
+      () => {
+        app.exec(`UPDATE settings SET money_pages_json = '["items"]', stay_on_money_page = 1`);
+        return engine.uploadAllReplacingCloud();
+      },
+    ],
+    ['the cloud replaced this phone', () => engine.replaceLocalWithCloud()],
+    [
+      'migration 118 merged them',
+      () => {
+        app.exec(`INSERT OR REPLACE INTO sync_state VALUES ('settings_118_queued', 'locale')`);
+        app.exec("UPDATE settings SET locale = 'fr'");
+        return engine.syncNow();
+      },
+    ],
+  ])('stay as the user leaves them once %s', async (_name, settle) => {
+    enableCapture();
+    await settle();
+    expect(saved()).toMatchObject({ stays: 1 });
+    app.exec('UPDATE settings SET money_pages_json = NULL, stay_on_money_page = 0');
+    await engine.syncNow();
+    expect(saved()).toEqual({ pages: null, stays: 0 });
+    expect(cloudRow('primary')).toMatchObject({ money_pages_json: null, stay_on_money_page: 0 });
+  });
+});
+
 it('sends whether investments count after taking a cloud copy from before that setting', async () => {
   await engine.uploadAllReplacingCloud();
   const { rev: _rev, include_investments_in_totals: _counted, ...old } = cloudRow('primary')!;
