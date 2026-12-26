@@ -51,7 +51,6 @@ import {
   linePercentLabel,
   money as budgetMoney,
   monthKeyLabel,
-  monthNameLabel,
   usagePercentLabel,
 } from '~/features/budget/lib/format';
 import type { InsightsDrilldownPayload } from '~/features/insights/screens/InsightsDrilldownScreen';
@@ -793,10 +792,9 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
         }
 
         const focusLabel =
-          focus && focusBudget
-            ? focus.period === 'month'
-              ? monthNameLabel(month, settings.locale)
-              : budgetPeriodLabel(focus.period, focusBudget.periodKey, settings.locale, monthCycle)
+          // The month is already in the header's pill.
+          focus && focusBudget && focus.period !== 'month'
+            ? budgetPeriodLabel(focus.period, focusBudget.periodKey, settings.locale, monthCycle)
             : null;
         const isRunning =
           focusModel != null &&
@@ -900,8 +898,7 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
                     </Text>
                     {/* The period, and how long it still runs, beside it. */}
                     <View className="mt-1 flex-row items-center gap-1.5">
-                      {/* The month is already in the header's pill. */}
-                      {focus.period === 'month' ? null : (
+                      {focusLabel ? (
                         <View
                           className="rounded-full px-2 py-0.5"
                           style={{
@@ -917,7 +914,7 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
                             {focusLabel}
                           </Text>
                         </View>
-                      )}
+                      ) : null}
                       {focusBudget.currency ? (
                         <View className="rounded-full bg-secondary/60 px-2 py-0.5">
                           <Text variant="caption" tone="muted" className="text-[11px]">
