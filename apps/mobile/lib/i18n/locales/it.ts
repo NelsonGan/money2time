@@ -193,6 +193,10 @@ const it = {
         title: 'Tutti i tuoi soldi in una scheda',
         body: 'Investimenti, bollette, obiettivi, budget, rate, detrazioni e oggetti sono ora accanto ai tuoi conti, in alto in Conti. Tocca un’icona per cambiare.',
       },
+      budget: {
+        title: 'I budget si sono spostati',
+        body: 'I tuoi budget ora sono in Conti, non più in Analisi. Tocca Budget nella fila di icone in alto.',
+      },
       order: {
         title: 'Mettili nel tuo ordine',
         body: 'In Impostazioni > Denaro, tocca le frecce in alto e trascina la tua pagina preferita per prima. Attiva "Resta sull’ultima pagina" per tornare dove eri rimasto.',
@@ -1417,7 +1421,6 @@ const it = {
       summary_same: 'Hai speso più o meno lo stesso per {{first}} e {{second}}',
       summary_none: 'Nessuna spesa per {{name}} in questo periodo',
     },
-    budget: 'Budget',
     title: 'La tua storia finanziaria',
     loading: 'Caricamento analisi...',
     insight_type: 'Tipo di analisi',

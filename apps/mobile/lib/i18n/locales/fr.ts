@@ -193,6 +193,10 @@ const fr = {
         title: 'Toutes vos finances dans un seul onglet',
         body: 'Placements, factures, objectifs, budgets, paiements en plusieurs fois, allègements et objets se trouvent maintenant à côté de vos comptes, en haut de Comptes. Touchez une icône pour changer.',
       },
+      budget: {
+        title: 'Les budgets ont déménagé',
+        body: 'Vos budgets se trouvent maintenant dans Comptes, et non plus dans Analyses. Touchez Budget dans la rangée d’icônes en haut.',
+      },
       order: {
         title: 'Dans l’ordre que vous voulez',
         body: 'Dans Réglages > Finances, touchez les flèches en haut et faites glisser votre page préférée en premier. Activez « Rester sur la dernière page » pour revenir là où vous étiez.',
@@ -1416,7 +1420,6 @@ const fr = {
       summary_same: 'Vous avez dépensé à peu près autant en {{first}} qu’en {{second}}',
       summary_none: 'Aucune dépense en {{name}} sur cette période',
     },
-    budget: 'Budget',
     title: 'Votre histoire financière',
     loading: 'Chargement des analyses...',
     insight_type: "Type d'analyse",

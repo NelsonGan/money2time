@@ -104,7 +104,7 @@ export const START_TUTORIALS: Tutorial[] = [
       {
         image: 'find-your-way-around-3',
         title: 'Insights explains it',
-        body: 'Charts for where the money went, how the month is pacing, and what your budget has left.',
+        body: 'Charts for where the money went, how the month is pacing, and how much you saved.',
       },
       {
         image: 'find-your-way-around-4',

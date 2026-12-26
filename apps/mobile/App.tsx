@@ -1073,10 +1073,6 @@ function MainShellScreen({
     [navigation],
   );
 
-  const openBudgetTemplates = useCallback(() => {
-    navigation.navigate('SettingsBudgetTemplates');
-  }, [navigation]);
-
   const openProPaywall = useCallback(
     (source: string) => {
       navigation.navigate('ProPaywall', { source });
@@ -1465,10 +1461,6 @@ function MainShellScreen({
               onOpenTransaction={openTransactionEditor}
               onOpenProPaywall={openInsightsTrendPaywall}
               onOpenInvestment={openInvestment}
-              onOpenBudgetTemplates={openBudgetTemplates}
-              onOpenBudgetTemplateEditor={openBudgetTemplateEditor}
-              onOpenPeriodBudgetEditor={openPeriodBudgetEditor}
-              onCreateCustomBudget={openCustomBudgetCreator}
               activityBreakdownInsightRequest={activityBreakdownInsightRequest}
             />
           </MountedTab>

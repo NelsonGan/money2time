@@ -1,7 +1,7 @@
-// Who the Insights pages of a shared ledger are about: everyone, or one
-// person. Insights holds the choice and provides it here, so its pages
-// (Review and Budget included, which read their own transactions) and the
-// split strips on them agree on the people, their colours and short names.
+// Who the Insights and Budget pages of a shared ledger are about: everyone, or
+// one person. Each of the two holds its own choice and provides it here, so its
+// pages (Review included, which reads its own transactions) and the split
+// strips on them agree on the people, their colours and short names.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
@@ -32,13 +32,13 @@ export interface PersonScope {
 
 export const PersonScopeContext = createContext<PersonScope | null>(null);
 
-/** The open shared ledger's person scope on Insights, or null when the ledger is not shared. */
+/** The open shared ledger's person scope on Insights or Budget, or null when the ledger is not shared. */
 export function usePersonScope(): PersonScope | null {
   return useContext(PersonScopeContext);
 }
 
 /**
- * The scope Insights provides: built from the ledger's people and the
+ * The scope Insights and Budget provide: built from the ledger's people and the
  * entries (for anyone who left but still has some). The pick goes back to
  * everyone when another ledger is opened or the person is gone.
  */

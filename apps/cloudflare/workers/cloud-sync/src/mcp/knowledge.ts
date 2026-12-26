@@ -33,7 +33,7 @@ export const topics: Topic[] = [
       'transaction history',
     ],
     facts: [
-      'Bottom bar (default): Calendar (home, every entry by day), Accounts (everything about your money: Accounts, Investments, Recurring, Goals, Budget, Instalments, Tax Relief and Items, in a row of icons that scrolls sideways), Insights (charts, Review Spending and Budgeting), Albums (trips, with Groups and Map) and Settings. Change it in Settings > Preferences > Display > Bottom bar.',
+      'Bottom bar (default): Calendar (home, every entry by day), Accounts (everything about your money: Accounts, Investments, Recurring, Goals, Budget, Instalments, Tax Relief and Items, in a row of icons that scrolls sideways), Insights (charts and Review Spending), Albums (trips, with Groups and Map) and Settings. Change it in Settings > Preferences > Display > Bottom bar.',
       'The orange plus adds an entry: Quick entry, Full entry, Scan receipt, Voice entry and Split. The magnifier at the top of the Calendar searches every entry.',
       'Settings > Money: a card with Accounts, Investments, Recurring, Goals, Budget, Instalments, Tax Relief and Items. Each icon opens that page on the Accounts tab.',
       'Tap the title of the Money card, or the gear on any of those pages, for the Money page: one section per page with its settings. Its Reorder button at the top right changes the order of the pages, on the Accounts tab too.',
@@ -1823,7 +1823,7 @@ export const topics: Topic[] = [
   {
     id: 'budget-where-to-find',
     title: 'Where the Budget page is, and how much is left',
-    where: 'Insights tab > top-left menu > Budgeting',
+    where: 'Accounts tab > Budget',
     keywords: [
       'budget screen',
       'find budget',
@@ -1844,10 +1844,9 @@ export const topics: Topic[] = [
       'before the next one comes',
     ],
     facts: [
-      'The Budget page lives on the Insights tab: tap the icon in the top left and pick Budgeting.',
-      'It is also a page of the Accounts tab: Accounts tab > Budget, or Settings > Money > Budget.',
+      'The Budget page is in the Accounts tab: tap Budget in the row of icons at the top. It used to be in the Insights menu, as Budgeting.',
       'The page pages month by month. Swipe or use the arrows to move between months.',
-      'Budget templates are behind the gear on Accounts tab > Budget, or the sliders button at the top right on Insights.',
+      'Budget templates are behind the gear on Accounts tab > Budget, or in Settings > Money > Budget.',
       'Each budget line shows how much is left, and the page shows how many days are left in the period. There is no per-day allowance figure.',
     ],
     tutorials: ['budgets'],
@@ -1855,7 +1854,7 @@ export const topics: Topic[] = [
   {
     id: 'budget-templates-vs-budgets',
     title: "Budget templates and how a new period's budget is made",
-    where: 'Insights tab > Budgeting > Budget templates',
+    where: 'Accounts tab > Budget > gear > Budget templates',
     keywords: [
       'template',
       'default budget',
@@ -1877,7 +1876,7 @@ export const topics: Topic[] = [
   {
     id: 'budget-periods-weekly-yearly',
     title: 'Weekly, monthly and yearly budgets at the same time',
-    where: 'Insights tab > Budgeting',
+    where: 'Accounts tab > Budget',
     keywords: ['weekly budget', 'yearly budget', 'annual budget', 'multiple budgets', 'rings'],
     facts: [
       'Each template repeats Weekly, Monthly or Yearly, chosen under Repeats in the template editor.',
@@ -1890,7 +1889,7 @@ export const topics: Topic[] = [
   {
     id: 'budget-category-allocation',
     title: 'Splitting a budget across categories and subcategories',
-    where: 'Insights tab > Budgeting > Budget templates > a template',
+    where: 'Accounts tab > Budget > gear > Budget templates > a template',
     keywords: [
       'allocate',
       'allocation',
@@ -1915,7 +1914,7 @@ export const topics: Topic[] = [
   {
     id: 'budget-unbudgeted-spending',
     title: 'Spending in categories that have no budget line',
-    where: 'Insights tab > Budgeting',
+    where: 'Accounts tab > Budget',
     keywords: ['unbudgeted', 'other spending', 'not in budget', 'count unbudgeted'],
     facts: [
       'Spending in categories without a budget line appears in an Unbudgeted spending section on the Budget page.',
@@ -1927,7 +1926,7 @@ export const topics: Topic[] = [
   {
     id: 'budget-edit-one-period',
     title: "Changing only this month's budget",
-    where: 'Insights tab > Budgeting > Edit budget',
+    where: 'Accounts tab > Budget > Edit budget',
     keywords: ['edit budget', 'adjust this month', 'change budget amount', 'delete budget'],
     facts: [
       "On the Budget page, the edit button on a period's budget (Edit budget) changes just that week's, month's or year's budget.",
@@ -1939,7 +1938,7 @@ export const topics: Topic[] = [
   {
     id: 'budget-back-fill',
     title: 'Adding budgets for past months',
-    where: 'Insights tab > Budgeting > Budget templates > New template',
+    where: 'Accounts tab > Budget > gear > Budget templates > New template',
     keywords: ['past budget', 'backfill', 'previous months budget', 'retroactive budget'],
     facts: [
       'When you create a new template, a Back-fill past weeks, months or years option creates budgets for every finished period from the one with your first expense up to the last one, and the caption says exactly which.',
@@ -1951,7 +1950,7 @@ export const topics: Topic[] = [
   {
     id: 'budget-other-currency',
     title: 'A budget in another currency',
-    where: 'Insights tab > Budgeting > Budget templates > a template > Currency',
+    where: 'Accounts tab > Budget > gear > Budget templates > a template > Currency',
     keywords: ['foreign currency budget', 'travel budget currency', 'exchange rate budget'],
     facts: [
       'If you use more than one currency, a template can have its own currency, picked next to the total.',
@@ -2009,9 +2008,9 @@ export const topics: Topic[] = [
       'monthly spending chart',
     ],
     facts: [
-      'The menu in the top left of the Insights tab lists: Review Spending, Breakdown, Savings Rate, Budgeting, Trends, Investments and Expense Sentiment.',
+      'The menu in the top left of the Insights tab lists: Review Spending, Breakdown, Savings Rate, Trends, Investments and Expense Sentiment.',
       'Breakdown has Expense and Income tabs. Trends has Expense, Income, Category and Assets tabs.',
-      'Free: Review Spending, Breakdown, Savings Rate, Budgeting and Investments.',
+      'Free: Review Spending, Breakdown, Savings Rate and Investments.',
       'Pro: Trends (all four tabs) and Expense Sentiment. Free users see a preview with Upgrade to Pro.',
       'In time mode, chart amounts are shown as work time.',
     ],
@@ -4704,7 +4703,7 @@ export const topics: Topic[] = [
   {
     id: 'budget-what-counts',
     title: 'What counts toward a budget (and why it may look too high)',
-    where: 'Insights tab > Budgeting',
+    where: 'Accounts tab > Budget',
     keywords: [
       'budget over',
       'budget too high',
@@ -4888,7 +4887,7 @@ export const topics: Topic[] = [
     facts: [
       'No. The app does not forecast what your account balances will be on a future date.',
       'Settings > Money > Recurring shows Recurring commitments: what is still left to pay this month, the monthly average, what is left this year, and a calendar of what is due when.',
-      'The Budget page (Insights tab > top-left menu > Budgeting) shows what is left on each budget line and how many days are left in the period.',
+      'The Budget page (Accounts tab > Budget) shows what is left on each budget line and how many days are left in the period.',
       'A savings goal with a target date says whether you are on track and how much to save per month to catch up, and a loan shows when it will be paid off.',
     ],
     tutorials: ['recurring', 'budgets', 'goals'],

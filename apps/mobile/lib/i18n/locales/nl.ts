@@ -193,6 +193,10 @@ const nl = {
         title: 'Al je geld in één tab',
         body: 'Beleggingen, rekeningen, doelen, budgetten, termijnen, belastingaftrek en spullen staan nu naast elkaar, bovenaan in Rekeningen. Tik op een icoon om te wisselen.',
       },
+      budget: {
+        title: 'Budgetten zijn verhuisd',
+        body: 'Je budgetten staan nu in Rekeningen en niet meer in Inzichten. Tik op Budget in de rij iconen bovenaan.',
+      },
       order: {
         title: 'Zet het in jouw volgorde',
         body: 'Ga naar Instellingen > Geld, tik bovenaan op de pijlen en sleep je favoriete pagina naar voren. Zet "Op laatste pagina blijven" aan om terug te keren naar waar je was.',
@@ -1419,7 +1423,6 @@ const nl = {
       summary_same: 'Je gaf ongeveer evenveel uit aan {{first}} en {{second}}',
       summary_none: 'Geen uitgaven aan {{name}} in deze periode',
     },
-    budget: 'Budget',
     title: 'Jouw geldverhaal',
     loading: 'Inzichten laden...',
     insight_type: 'Type inzicht',

@@ -54,19 +54,20 @@ describe('feature announcement state', () => {
       announcementNumber: 34,
       pages: [
         { key: 'oneTab', visual: 'moneyTab', cta: 'openAccountsTab' },
+        { key: 'budget', visual: 'periodBudgets', cta: 'openBudget' },
         { key: 'order', visual: 'moneyOrder', cta: 'openMoneySettings' },
         { key: 'bottomBar', visual: 'barDefault', cta: 'openBottomBar' },
       ],
     });
     expect(latest.requiresCapability).toBeUndefined();
-    expect(announcementPagesForPlatform(latest, 'ios')).toHaveLength(3);
-    expect(announcementPagesForPlatform(latest, 'android')).toHaveLength(3);
+    expect(announcementPagesForPlatform(latest, 'ios')).toHaveLength(4);
+    expect(announcementPagesForPlatform(latest, 'android')).toHaveLength(4);
   });
 
   it('uses the real feature labels in every language for announcement 34', () => {
     for (const locale of SUPPORTED_LOCALE_FILES) {
-      const { news, nav, assets, settings } = loadLocale(locale);
-      const { oneTab, order, bottomBar } = news.money_in_one_tab;
+      const { news, nav, assets, settings, budget: budgetPage } = loadLocale(locale);
+      const { oneTab, budget, order, bottomBar } = news.money_in_one_tab;
       const expectNames = (text: string, names: string[]) => {
         for (const name of names) {
           expect([locale, text]).toEqual([locale, expect.stringContaining(name)]);
@@ -74,6 +75,7 @@ describe('feature announcement state', () => {
       };
       const money = [nav.tab_settings, settings.section_money];
       expectNames(oneTab.body, [nav.tab_accounts]);
+      expectNames(budget.body, [nav.tab_accounts, nav.tab_insights, budgetPage.title]);
       expectNames(order.body, [...money, settings.stay_on_last_page]);
       expectNames(bottomBar.body, [
         assets.tab_goals,

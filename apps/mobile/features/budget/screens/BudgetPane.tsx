@@ -2,9 +2,16 @@ import React, { useCallback, useRef } from 'react';
 import { View } from 'react-native';
 
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
+import { TransactionsKeptBy, useTransactions } from '~/context/AppContext';
 import { budgetPeriodName, money } from '~/features/budget/lib/format';
 import { AssetsHeader } from '~/features/items/components/AssetsHeader';
 import { PeriodPill } from '~/features/money/components/PeriodPill';
+import { PersonScopeChips } from '~/features/sharedLedgers/components/PersonScopeChips';
+import {
+  PersonScopeContext,
+  usePersonScopeState,
+} from '~/features/sharedLedgers/hooks/usePersonScope';
+import { useOpenLedgerPeople } from '~/features/sharedLedgers/lib/ledgerPeople';
 import type { MonthPagerHandle } from '~/hooks/useMonthKeyPager';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
@@ -14,13 +21,16 @@ import { BudgetPagerView, type BudgetPageState, leftLabel } from './BudgetScreen
 
 /**
  * Budget on the Money tab: the budget in focus as the header's figure, under
- * the month to turn, over the same pages Insights shows.
+ * the month to turn, over a page per month. In a shared ledger it can be
+ * viewed for one person, whose entries are then the only ones counted.
  */
 export function BudgetPane(
   props: Omit<React.ComponentProps<typeof BudgetPagerView>, 'renderTop' | 'ref'>,
 ) {
   const { maxWidth } = useWideTabColumns();
   const pagerRef = useRef<MonthPagerHandle>(null);
+  const { transactions } = useTransactions();
+  const personScope = usePersonScopeState(useOpenLedgerPeople(), transactions);
   const renderTop = useCallback(
     ({ monthLabel, rangeLabel, edges, focus }: BudgetPageState) => (
       // As wide as the tab's other pages, over pages that swipe across all of it.
@@ -39,13 +49,22 @@ export function BudgetPane(
             />
           }
         />
+        {personScope ? (
+          <View className="px-5 pb-1">
+            <PersonScopeChips scope={personScope} />
+          </View>
+        ) : null}
       </TabletContentContainer>
     ),
-    [maxWidth],
+    [maxWidth, personScope],
   );
   return (
     <View className="flex-1 bg-background">
-      <BudgetPagerView ref={pagerRef} {...props} renderTop={renderTop} />
+      <PersonScopeContext.Provider value={personScope}>
+        <TransactionsKeptBy keep={personScope?.keep ?? null}>
+          <BudgetPagerView ref={pagerRef} {...props} renderTop={renderTop} />
+        </TransactionsKeptBy>
+      </PersonScopeContext.Provider>
     </View>
   );
 }
@@ -54,9 +73,21 @@ function BudgetFigure({
   focus,
   period,
 }: Pick<BudgetPageState, 'focus'> & { period: React.ReactNode }) {
+  const spentLabel = String(I18n.t('review.spent'));
+  const budgetLabel = String(I18n.t('budget.title'));
   if (!focus) {
+    // The same rows as a month with a budget: the header changes as a swipe
+    // lands, and one of another height would move the page under it.
     return (
-      <AssetsHeader label={String(I18n.t('budget.title'))} period={period} value="–" stats={[]} />
+      <AssetsHeader
+        label={budgetLabel}
+        period={period}
+        value="–"
+        stats={[
+          { label: spentLabel, value: '–' },
+          { label: budgetLabel, value: '–' },
+        ]}
+      />
     );
   }
   const { budget, summary, settings } = focus;
@@ -69,8 +100,8 @@ function BudgetFigure({
       value={isHidden ? MASKED_AMOUNT : leftLabel(summary.remaining, settings)}
       negative={summary.remaining < 0 && !isHidden}
       stats={[
-        { label: String(I18n.t('review.spent')), value: figure(summary.totalSpent) },
-        { label: String(I18n.t('budget.title')), value: figure(summary.totalBudget) },
+        { label: spentLabel, value: figure(summary.totalSpent) },
+        { label: budgetLabel, value: figure(summary.totalBudget) },
       ]}
     />
   );

@@ -10329,7 +10329,7 @@ export function TransactionsWhileVisible({
 
 /**
  * Gives the tree below it only the transactions `keep` accepts.
- * Shared ledger Insights uses this to show one person’s transactions.
+ * Shared ledger Insights and Budget use this to show one person’s transactions.
  * Balances are left alone. A null `keep` passes the state through unchanged.
  */
 export function TransactionsKeptBy({

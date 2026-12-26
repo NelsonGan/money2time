@@ -192,6 +192,10 @@ const fil = {
         title: 'Lahat ng pera mo sa isang tab',
         body: 'Katabi na ng mga account mo ang mga investment, bayarin, goal, budget, hulugan, tax relief at item, sa itaas ng Mga account. Mag-tap ng icon para lumipat.',
       },
+      budget: {
+        title: 'Lumipat na ang badyet',
+        body: 'Nasa Mga account na ang mga badyet mo, at wala na sa Insights. I-tap ang Badyet sa hanay ng mga icon sa itaas.',
+      },
       order: {
         title: 'Ayusin ayon sa gusto mo',
         body: 'Sa Mga setting > Pera, i-tap ang mga arrow sa itaas at i-drag sa unahan ang paborito mong page. I-on ang "Manatili sa huling page" para bumalik kung saan ka huminto.',
@@ -1417,7 +1421,6 @@ const fil = {
       summary_same: 'Halos pareho ang ginastos mo sa {{first}} at {{second}}',
       summary_none: 'Walang gastos sa {{name}} sa panahong ito',
     },
-    budget: 'Badyet',
     title: 'Ang iyong kwento sa pera',
     loading: 'Nilo-load ang mga insight...',
     insight_type: 'Uri ng insight',

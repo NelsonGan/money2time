@@ -18,12 +18,11 @@ describe('insight groups', () => {
     expect(insightGroupOf('category_trend')).toBe('trends');
     expect(insightGroupOf('savings_rate')).toBeNull();
     expect(insightMenuEntryOf('income_trend')).toBe('trends');
-    expect(insightMenuEntryOf('budget')).toBe('budget');
+    expect(insightMenuEntryOf('review')).toBe('review');
     expect(INSIGHT_MENU_ENTRIES).toEqual([
       'review',
       'breakdown',
       'savings_rate',
-      'budget',
       'trends',
       'investments',
       'expense_sentiment',

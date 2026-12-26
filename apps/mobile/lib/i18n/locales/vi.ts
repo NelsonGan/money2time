@@ -191,6 +191,10 @@ const vi = {
         title: 'Mọi khoản tiền trong một thẻ',
         body: 'Đầu tư, hóa đơn, mục tiêu, ngân sách, trả góp, giảm trừ thuế và vật dụng giờ nằm cạnh các tài khoản của bạn, ở đầu Tài khoản. Chạm một biểu tượng để chuyển.',
       },
+      budget: {
+        title: 'Ngân sách đã chuyển chỗ',
+        body: 'Ngân sách của bạn giờ nằm trong Tài khoản, không còn trong Thống kê. Chạm Ngân sách ở hàng biểu tượng trên cùng.',
+      },
       order: {
         title: 'Sắp xếp theo ý bạn',
         body: 'Trong Cài đặt > Tài chính, chạm mũi tên ở trên cùng rồi kéo trang bạn thích lên đầu. Bật "Giữ trang gần nhất" để quay lại nơi bạn đã dừng.',
@@ -1410,7 +1414,6 @@ const vi = {
       summary_same: 'Bạn chi cho {{first}} và {{second}} gần như nhau',
       summary_none: 'Không có chi tiêu cho {{name}} trong kỳ này',
     },
-    budget: 'Ngân sách',
     title: 'Câu chuyện tài chính',
     loading: 'Đang tải phân tích...',
     insight_type: 'Loại phân tích',

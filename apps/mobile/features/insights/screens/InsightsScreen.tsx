@@ -8,7 +8,6 @@ import {
   ChevronLeft,
   ChevronRight,
   FolderTree,
-  Gauge,
   Landmark,
   type LucideIcon,
   PiggyBank,
@@ -88,7 +87,6 @@ import { AlbumLineIcon } from '~/features/albums/components/AlbumLineIcon';
 import { useAlbumLines } from '~/features/albums/hooks/useAlbumLines';
 import { useBulkTransactionAlbum } from '~/features/albums/hooks/useBulkTransactionAlbum';
 import { albumLineId } from '~/features/albums/lib/albumLines';
-import { BudgetPagerView } from '~/features/budget/screens';
 import { dayKeyToUtcDate } from '~/features/calendar/lib/calendarBuild';
 import {
   type AssetHistoryAccountOverrides,
@@ -193,7 +191,6 @@ import {
 } from '~/features/transactions/components';
 import { canDuplicateTransaction } from '~/features/transactions/lib/duplicateTransaction';
 import { TABLET_CONTENT_MAX_WIDTH, useDeviceLayout } from '~/hooks/useDeviceLayout';
-import { type MonthPagerEdges, type MonthPagerHandle } from '~/hooks/useMonthKeyPager';
 import { usePagerWidthResnap } from '~/hooks/usePagerWidthResnap';
 import { usePersistedJsonSnapshot } from '~/hooks/usePersistedJsonSnapshot';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -207,7 +204,6 @@ import {
 import { getCustomLogoUri } from '~/services/userAssets';
 import type {
   Album,
-  BudgetPeriod,
   Category,
   CategoryType,
   MonthCycleInput,
@@ -269,16 +265,12 @@ type PeriodPreset = (typeof PERIOD_TABS)[number] | 'lifetime';
 const LIFETIME_RANGE_START = '1900-01-01';
 const LIFETIME_RANGE_END = '2999-12-31';
 const INSIGHT_TYPES = [
-  // Review is a full-page takeover like `budget`: it owns its own period rail
-  // and only ever shows completed weeks/months/years.
+  // Review is a full-page takeover rather than a period-paged chart: it owns
+  // its own period rail and only ever shows completed weeks/months/years.
   'review',
   'expense_breakdown',
   'income_breakdown',
   'savings_rate',
-  // Budget is a full-page takeover (its own month pager) rather than a period-
-  // paged chart, but it is a first-class insight type: selectable from the
-  // menu and persisted via `selectedInsightType` like every other page.
-  'budget',
   'expense_trend',
   'income_trend',
   'category_trend',
@@ -310,7 +302,6 @@ const INSIGHT_TYPE_VISUALS = {
   expense_breakdown: { flatIcon: ChartPie, tint: '#D24B36' },
   income_breakdown: { flatIcon: Wallet, tint: '#1D9B63' },
   savings_rate: { flatIcon: PiggyBank, tint: '#1B8D74' },
-  budget: { flatIcon: Gauge, tint: '#1B8D74' },
   expense_trend: { flatIcon: TrendingDown, tint: '#D65E43' },
   income_trend: { flatIcon: TrendingUp, tint: '#249A67' },
   category_trend: { flatIcon: FolderTree, tint: '#2F7BC4' },
@@ -325,7 +316,6 @@ const INSIGHT_TYPE_ICON_NAME: Record<InsightType, ClayIconName> = {
   expense_breakdown: 'insights/wallet-cash',
   income_breakdown: 'insights/wallet-cash-blue',
   savings_rate: 'insights/piggy-bank-coins',
-  budget: 'insights/time-money',
   expense_trend: 'insights/market-analysis',
   income_trend: 'insights/growth-analysis',
   category_trend: 'insights/pie-chart',
@@ -571,7 +561,7 @@ const DEFAULT_INSIGHT_FILTER_CONFIG: InsightFilterConfig = {
 };
 
 const INSIGHT_FILTER_CONFIG: Partial<Record<InsightType, InsightFilterConfig>> = {
-  // Like budget: the review page owns its own period rail, so a non-null
+  // The review page owns its own period rail, so a non-null
   // fixedPeriodPreset hides the header's period picker. The value is unused.
   review: {
     fixedPeriodPreset: 'week',
@@ -587,13 +577,6 @@ const INSIGHT_FILTER_CONFIG: Partial<Record<InsightType, InsightFilterConfig>> =
   },
   savings_rate: {
     fixedPeriodPreset: 'year',
-    allowAccountFilter: false,
-  },
-  // Budget has no period/account filters — its own month pager drives the
-  // header's month controls. A non-null fixedPeriodPreset hides the period
-  // picker; the value itself is unused since the budget pager owns navigation.
-  budget: {
-    fixedPeriodPreset: 'month',
     allowAccountFilter: false,
   },
   expense_trend: {
@@ -2455,15 +2438,6 @@ interface InsightsScreenProps {
   onOpenTransaction: (transaction: TransactionWithRelations) => void;
   onOpenProPaywall?: () => void;
   onOpenInvestment: (holdingId: string) => void;
-  /** Budget view (embedded as an insights page via the type menu). */
-  onOpenBudgetTemplates: () => void;
-  onOpenBudgetTemplateEditor: (params?: {
-    templateId?: string;
-    duplicateFromId?: string;
-    period?: BudgetPeriod;
-  }) => void;
-  onOpenPeriodBudgetEditor: (budgetId: string) => void;
-  onCreateCustomBudget: (period: BudgetPeriod, periodKey: string) => void;
   activityBreakdownInsightRequest?: {
     insightType: NavigableInsightType;
     anchorDateKey?: string;
@@ -2480,10 +2454,6 @@ export function InsightsScreen({
   onOpenTransaction,
   onOpenProPaywall,
   onOpenInvestment,
-  onOpenBudgetTemplates,
-  onOpenBudgetTemplateEditor,
-  onOpenPeriodBudgetEditor,
-  onCreateCustomBudget,
   activityBreakdownInsightRequest = null,
 }: InsightsScreenProps) {
   const {
@@ -2644,29 +2614,6 @@ export function InsightsScreen({
   const [periodPickerAnchorRect, setPeriodPickerAnchorRect] =
     useState<PeriodPickerAnchorRect | null>(null);
   const [isInsightMenuOpen, setIsInsightMenuOpen] = useState(false);
-  // Budget is a month pager shown in place of the period pager, so the header
-  // drives it through this handle.
-  const [monthPagerLabel, setMonthPagerLabel] = useState('');
-  const [monthPagerRange, setMonthPagerRange] = useState<string | null>(null);
-  const handleMonthPagerLabelChange = useCallback((label: string, rangeLabel: string | null) => {
-    setMonthPagerLabel(label);
-    setMonthPagerRange(rangeLabel);
-  }, []);
-  // Dims the header's arrow at the pager's first or last month.
-  const [monthPagerEdges, setMonthPagerEdges] = useState<MonthPagerEdges>({
-    atStart: false,
-    atEnd: false,
-  });
-  // Keeps the same state when a remounted pager reports the edges it already
-  // had, so this screen does not re-render for nothing.
-  const handleMonthPagerEdgesChange = useCallback(
-    (edges: MonthPagerEdges) =>
-      setMonthPagerEdges((previous) =>
-        previous.atStart === edges.atStart && previous.atEnd === edges.atEnd ? previous : edges,
-      ),
-    [],
-  );
-  const monthPagerRef = useRef<MonthPagerHandle>(null);
   // The review page's zoom and exclusions live here so its filter button can
   // sit in the header and its choices ride along in the insights preferences;
   // the page itself still owns which period is selected.
@@ -2838,7 +2785,7 @@ export function InsightsScreen({
     activeBreakdownSliceIdRef.current = null;
     setActiveBreakdownSliceId(null);
     setIsFilterModalOpen(false);
-    // Selecting the requested insight also leaves the budget takeover.
+    // Selecting the requested insight also leaves the review takeover.
     setSelectedInsightType(targetInsightType);
     commitPageIndex(INSIGHTS_PAGER_CENTER_INDEX);
     headerPreviewPageIndexRef.current = INSIGHTS_PAGER_CENTER_INDEX;
@@ -3382,10 +3329,10 @@ export function InsightsScreen({
         weekStartsOn,
         monthCycle,
       );
-      // Budget and review render their own full-page takeover, never the period
+      // Review renders its own full-page takeover, never the period
       // pager, so this cached page is never displayed — return an empty
       // breakdown to keep it cheap (no transaction scan) and well-typed.
-      if (insightType === 'budget' || insightType === 'review') {
+      if (insightType === 'review') {
         return {
           kind: 'breakdown',
           range,
@@ -4214,28 +4161,22 @@ export function InsightsScreen({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [displayInsightGroup, activeLocale],
   );
-  // Budget is a first-class insight type that renders a full-page takeover:
-  // it swaps the pager body and drives the header's month controls. Keyed on
-  // the *display* type so the header and body stay consistent through an
-  // in-flight activity-breakdown transition (which points display away from a
-  // still-selected budget for one render).
-  const isBudgetView = displaySelectedInsightType === 'budget';
+  // Review is a full-page takeover: it replaces the pager body and drives the
+  // header's controls. Keyed on the *display* type so the header and body stay
+  // consistent through an in-flight activity-breakdown transition (which points
+  // display away from a still-selected review for one render).
   const isReviewView = displaySelectedInsightType === 'review';
-  // The takeovers replace the pager body and drive the header's controls.
-  const isTakeoverView = isBudgetView || isReviewView;
-  const isMonthPagerView = isBudgetView;
   // Open iPhone Duo. The paged insights split across the panes, with the
-  // header over the left one; Budget, Review and the locked Pro preview are
+  // header over the left one; Review and the locked Pro preview are
   // single pages, so they sit in a readable column instead.
   const isLockedProTrend = !isPro && proTrendTypeSet.has(displaySelectedInsightType);
-  const splitPanes = panes && !isLoading && !isTakeoverView && !isLockedProTrend ? panes : null;
-  // Review and Budget lay out two columns of their own, so on iPad
-  // (`wideTabs`) they get the whole width rather than the readable column,
-  // and on the open Duo the frame centred on the fold, a column each side.
-  const isWidePageView = isReviewView || isBudgetView;
-  const ownsWidePage = wideTabs && isWidePageView;
+  const splitPanes = panes && !isLoading && !isReviewView && !isLockedProTrend ? panes : null;
+  // Review lays out two columns of its own, so on iPad (`wideTabs`) it gets the
+  // whole width rather than the readable column, and on the open Duo the frame
+  // centred on the fold, a column each side.
+  const ownsWidePage = wideTabs && isReviewView;
   const foldPage =
-    !wideTabs && panes && !isLoading && isWidePageView ? foldSpan(width, panes.left) : null;
+    !wideTabs && panes && !isLoading && isReviewView ? foldSpan(width, panes.left) : null;
   // The header spans the same width as the page under it.
   const widePageMaxWidth = ownsWidePage
     ? wideTabColumns(width, wideTabs).maxWidth
@@ -4270,16 +4211,16 @@ export function InsightsScreen({
   const displayHeaderPreviewPageIndex = pendingActivityBreakdownTarget
     ? INSIGHTS_PAGER_CENTER_INDEX
     : headerPreviewPageIndex;
-  // Leaving the budget takeover remounts the period pager at its center slot
+  // Leaving the review takeover remounts the period pager at its center slot
   // (initialScrollIndex), so realign the committed/preview indices — otherwise
   // the first swipe back computes its step count from a stale offset and jumps
   // several periods at once.
   useEffect(() => {
-    if (isTakeoverView) return;
+    if (isReviewView) return;
     commitPageIndex(INSIGHTS_PAGER_CENTER_INDEX);
     headerPreviewPageIndexRef.current = INSIGHTS_PAGER_CENTER_INDEX;
     setHeaderPreviewPageIndex(INSIGHTS_PAGER_CENTER_INDEX);
-  }, [isTakeoverView, commitPageIndex]);
+  }, [isReviewView, commitPageIndex]);
   const headerPreviewOffset = displayHeaderPreviewPageIndex - displayCommittedPageIndex;
   const headerPreviewPeriodState = useMemo(
     () =>
@@ -6984,28 +6925,14 @@ export function InsightsScreen({
                       </Text>
                       {isReviewView ? null : (
                         <InsightPeriodSwitcher
-                          label={isMonthPagerView ? monthPagerLabel : activePeriodLabel}
-                          rangeLabel={isMonthPagerView ? monthPagerRange : activePeriodRange}
-                          onPrevious={
-                            isMonthPagerView
-                              ? () => monthPagerRef.current?.scrollToRelative(-1)
-                              : handlePrevMonth
-                          }
-                          onNext={
-                            isMonthPagerView
-                              ? () => monthPagerRef.current?.scrollToRelative(1)
-                              : handleNextMonth
-                          }
+                          label={activePeriodLabel}
+                          rangeLabel={activePeriodRange}
+                          onPrevious={handlePrevMonth}
+                          onNext={handleNextMonth}
                           onPressLabel={
-                            isMonthPagerView
-                              ? () => monthPagerRef.current?.openMonthPicker()
-                              : isTakeoverView || displayPeriodPreset === 'lifetime'
-                                ? undefined
-                                : handleOpenPeriodPicker
+                            displayPeriodPreset === 'lifetime' ? undefined : handleOpenPeriodPicker
                           }
-                          disableArrows={!isTakeoverView && displayPeriodPreset === 'lifetime'}
-                          disablePrevious={isMonthPagerView && monthPagerEdges.atStart}
-                          disableNext={isMonthPagerView && monthPagerEdges.atEnd}
+                          disableArrows={displayPeriodPreset === 'lifetime'}
                           labelRef={periodPickerTriggerRef}
                           onLabelLayout={handlePeriodPickerTriggerLayout}
                         />
@@ -7019,24 +6946,6 @@ export function InsightsScreen({
                           onPress={openReviewFilters}
                           count={reviewFilterCount(reviewFilters)}
                         />
-                      ) : isBudgetView ? (
-                        <Pressable
-                          onPress={() => {
-                            void triggerHaptic('selection');
-                            onOpenBudgetTemplates();
-                          }}
-                          hitSlop={8}
-                          accessibilityRole="button"
-                          accessibilityLabel={I18n.t('budget.templates_title')}
-                          className="h-10 w-10 items-center justify-center rounded-full border border-border/30 bg-card"
-                        >
-                          <ClayIcon
-                            name="ui/filter-sliders"
-                            size={24}
-                            flatSize={16}
-                            flatColor={themeColors.textMuted}
-                          />
-                        </Pressable>
                       ) : displayHasInsightsFilters ? (
                         <FilterIconButton
                           onPress={handleOpenFiltersModal}
@@ -7081,7 +6990,7 @@ export function InsightsScreen({
                 }
                 // The period sits under the title (InsightPeriodSwitcher), so the
                 // header's own month capsule is not drawn.
-                monthLabel={isMonthPagerView ? monthPagerLabel : activePeriodLabel}
+                monthLabel={activePeriodLabel}
                 onPrevMonth={handlePrevMonth}
                 onNextMonth={handleNextMonth}
                 hideNavigation
@@ -7097,8 +7006,7 @@ export function InsightsScreen({
                   </Text>
                 </View>
               ) : isReviewView ? (
-                // Review and Budget read their own transactions: for one person,
-                // only theirs.
+                // Review reads its own transactions: for one person, only theirs.
                 <TransactionsKeptBy keep={keepPersonRow}>
                   <ReviewPagerView
                     ref={reviewPagerRef}
@@ -7107,18 +7015,6 @@ export function InsightsScreen({
                     filters={reviewFilters}
                     onFiltersChange={setReviewFilters}
                     onOpenTransaction={onOpenTransaction}
-                  />
-                </TransactionsKeptBy>
-              ) : isBudgetView ? (
-                <TransactionsKeptBy keep={keepPersonRow}>
-                  <BudgetPagerView
-                    ref={monthPagerRef}
-                    onOpenTemplateEditor={onOpenBudgetTemplateEditor}
-                    onOpenBudgetEditor={onOpenPeriodBudgetEditor}
-                    onCreateCustomBudget={onCreateCustomBudget}
-                    onOpenDrilldown={onOpenDrilldown}
-                    onActiveMonthLabelChange={handleMonthPagerLabelChange}
-                    onEdgesChange={handleMonthPagerEdgesChange}
                   />
                 </TransactionsKeptBy>
               ) : !isPro && proTrendTypeSet.has(displaySelectedInsightType) ? (

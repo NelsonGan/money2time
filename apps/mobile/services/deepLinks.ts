@@ -12,7 +12,7 @@ import { requestRunAddAction } from '~/services/addActionNavigation';
 import { requestOpenAlbumsTab } from '~/services/albumsNavigation';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { noteDeepLinkNavigation } from '~/services/appLevelPromptGate';
-import { requestFocusInsight, requestOpenBudget } from '~/services/insightsNavigation';
+import { requestFocusInsight } from '~/services/insightsNavigation';
 import { requestOpenLedger } from '~/services/ledgerNavigation';
 import {
   clearPendingLiveEarningsStart,
@@ -117,10 +117,13 @@ export function handleMoney2TimeDeepLink(url: string, navigationRef: RootNavigat
     return true;
   }
 
-  if (parsed.action === 'budget') {
-    // Budget is an Insights page now, so open the Insights tab focused on it
-    // rather than a dedicated screen.
-    runDeepLinkNavigation(navigationRef, null, requestOpenBudget);
+  // Budget was an Insights page (`insights?focus=budget`) before it moved to the
+  // Accounts tab.
+  if (
+    parsed.action === 'budget' ||
+    (parsed.action === 'insights' && parsed.params.focus === 'budget')
+  ) {
+    runDeepLinkNavigation(navigationRef, null, () => requestOpenMoneyPage('budget'));
     void trackEvent(AnalyticsEvents.WIDGET_OPENED, { widget: 'budget' });
     return true;
   }

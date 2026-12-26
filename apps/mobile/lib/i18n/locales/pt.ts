@@ -192,6 +192,10 @@ const pt = {
         title: 'Todo o seu dinheiro em uma aba',
         body: 'Investimentos, contas a pagar, metas, orçamentos, parcelamentos, deduções e itens agora ficam ao lado das suas contas, no topo de Contas. Toque em um ícone para trocar.',
       },
+      budget: {
+        title: 'Os orçamentos mudaram de lugar',
+        body: 'Seus orçamentos agora ficam em Contas, e não mais em Análises. Toque em Orçamento na fileira de ícones no topo.',
+      },
       order: {
         title: 'Coloque na sua ordem',
         body: 'Em Configurações > Dinheiro, toque nas setas no topo e arraste sua página favorita para o início. Ative "Ficar na última página" para voltar de onde parou.',
@@ -1416,7 +1420,6 @@ const pt = {
       summary_same: 'Você gastou quase o mesmo com {{first}} e {{second}}',
       summary_none: 'Nenhum gasto com {{name}} neste período',
     },
-    budget: 'Orçamento',
     title: 'Sua história financeira',
     loading: 'Carregando análises...',
     insight_type: 'Tipo de análise',

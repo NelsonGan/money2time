@@ -178,9 +178,14 @@ globalThis.__cap = (() => {
     pro: () => { const v = ctx('setDevProOverride'); v.setDevProOverride(true); return true; },
     tab: (name) => { const f = find((x) => typeof props(x).onTabChange === 'function' && props(x).activeTab); if (!f) return false; props(f).onTabChange(name); return true; },
     insight: (type) => {
-      const f = find((x) => Array.isArray(props(x).options) && props(x).options.some((o) => o && o.value === 'budget') && typeof props(x).onSelect === 'function');
+      const f = find((x) => Array.isArray(props(x).options) && props(x).options.some((o) => o && o.value === 'savings_rate') && typeof props(x).onSelect === 'function');
       if (!f) return false;
       props(f).onSelect(type); return true;
+    },
+    moneyPage: (page) => {
+      const f = find((x) => Array.isArray(props(x).pages) && props(x).pages.includes(page) && props(x).selected && typeof props(x).onSelect === 'function');
+      if (!f) return false;
+      props(f).onSelect(page); return true;
     },
     settings: (handler) => { const f = find((x) => typeof props(x)[handler] === 'function' && typeof props(x).onOpenRecurring === 'function'); if (!f) return false; props(f)[handler](); return true; },
     settingsHome: () => { const n = nav('SettingsHome'); if (n && n.getState().index > 0) n.popToTop(); return !!n; },
@@ -307,12 +312,12 @@ async function captureLocale(evaluate, locale) {
 
   await step('tab accounts', `tab('accounts')`, 1500);
   await take('02-accounts');
+  await step('budget', `moneyPage('budget')`, 1800);
+  await take('08-budgeting');
 
   await step('tab insights', `tab('insights')`, 1200);
   await step('breakdown', `insight('expense_breakdown')`, 1800);
   await take('03-expense-breakdown');
-  await step('budget', `insight('budget')`, 1800);
-  await take('08-budgeting');
 
   await step('tab settings', `tab('settings')`, 1000);
   await step('settings home', 'settingsHome()', 800);
