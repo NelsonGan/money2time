@@ -4088,7 +4088,8 @@ const da = {
     item_count: '{{count}} poster',
     item_count_one: '1 post',
     used_of_cap: '{{used}} / {{cap}}',
-    checklist_row: 'Tjekliste til indberetning · Form {{form}}',
+    checklist_row: 'Tjekliste til indberetning · {{form}}',
+    form_name: 'Form {{form}}',
     due: 'Frist {{date}}',
     line: {
       of_cap: '{{used}} af {{cap}}',
@@ -4197,7 +4198,7 @@ const da = {
       gather: 'Det skal du samle',
       copy_summary: 'Kopier oversigt',
       copied: 'Oversigt kopieret',
-      summary_header: '{{name}} · {{year}} · Form {{form}}',
+      summary_header: '{{name}} · {{year}} · {{form}}',
       summary_reliefs: 'Fradrag',
       summary_other: 'Indkomst, gaver og zakat',
       sg_summary_other: 'Indkomst, gaver og nedslag',
@@ -4296,7 +4297,7 @@ const da = {
       income_business: 'Erhverv eller freelance',
       income_rental: 'Udlejning',
       income_investment: 'Udbytte & renter',
-      form_hint: 'Du indberetter Form {{form}}. Frist {{date}}.',
+      form_hint: 'Du indberetter: {{form}}. Frist {{date}}.',
       family_title: 'Din familie',
       family_subtitle: 'Fradrag for ægtefælle og børn kommer fra disse svar.',
       spouse_income_q: 'Har din ægtefælle indkomst?',
@@ -4335,7 +4336,7 @@ const da = {
       zakat_q: 'Betaler du zakat eller fitrah?',
       review_title: 'Klar',
       review_subtitle: 'Det dækker denne profil.',
-      review_form: 'Form {{form}}, frist {{date}}',
+      review_form: '{{form}}, frist {{date}}',
       review_automatic: 'Automatiske fradrag',
       review_edit: 'Du kan altid ændre disse svar.',
       non_resident:
@@ -5080,13 +5081,13 @@ const da = {
     reminders: {
       toggle: 'Påmindelser',
       toggle_info:
-        'Før din selvangivelse skal afleveres, før hver rate, når indberetningen åbner, og i december, så du kan trække fra, før året slutter.',
+        'Før din selvangivelse skal afleveres, før hver rate, når indberetningen åbner, og en måned før skatteåret slutter, så du kan nå at trække fra.',
       year_end_title: 'Få fradrag, før året slutter',
       year_end_body:
-        'Dine fradrag for {{year}} tæller det, du betaler inden 31. december. Se, hvad du har tilbage.',
+        'Dine fradrag for {{year}} tæller det, du betaler til og med {{date}}. Se, hvad du har tilbage.',
       season_title: 'Tid til at indberette {{year}}',
       season_body: 'Indberetningen er åben. Din opsummering og tjekliste er klar.',
-      due_title: 'Form {{form}} skal afleveres {{date}}',
+      due_title: '{{form}} skal afleveres {{date}}',
       due_body: 'Indberet {{name}}s selvangivelse for {{year}} inden fristen.',
       deadline_body: 'Betal til tiden for at undgå en bøde.',
     },

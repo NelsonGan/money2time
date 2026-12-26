@@ -35,11 +35,13 @@ export const singaporeCore: TaxCountryRules = {
     statementHint: 'tax_relief.line.sg_statement_hint',
     adjustmentsSection: 'tax_relief.section.sg_adjustments',
     otherIncomeInfo: 'tax_relief.income.sg_other_info',
+    reliefsLabel: 'tax_relief.income.reliefs',
     rebatesLabel: 'tax_relief.income.sg_rebates',
     amountPlaceholder: 'tax_relief.line.sg_description_placeholder',
     disclaimer: 'tax_relief.filing.sg_disclaimer',
     summaryOther: 'tax_relief.filing.sg_summary_other',
     summaryFooter: 'tax_relief.filing.sg_summary_footer',
+    deadlinesSection: 'tax_relief.filing.deadlines',
   },
   blocker: (answers) =>
     parseSingaporeAnswers(answers).resident ? null : 'tax_relief.setup.sg_non_resident',

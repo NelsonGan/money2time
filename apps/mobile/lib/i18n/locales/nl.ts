@@ -4122,7 +4122,8 @@ const nl = {
     item_count: '{{count}} items',
     item_count_one: '1 item',
     used_of_cap: '{{used}} / {{cap}}',
-    checklist_row: 'Checklist aangifte · Formulier {{form}}',
+    checklist_row: 'Checklist aangifte · {{form}}',
+    form_name: 'Formulier {{form}}',
     due: 'Uiterlijk {{date}}',
     line: {
       of_cap: '{{used}} van {{cap}}',
@@ -4232,7 +4233,7 @@ const nl = {
       gather: 'Wat je nodig hebt',
       copy_summary: 'Samenvatting aangifte kopiëren',
       copied: 'Samenvatting aangifte gekopieerd',
-      summary_header: '{{name}} · {{year}} · Formulier {{form}}',
+      summary_header: '{{name}} · {{year}} · {{form}}',
       summary_reliefs: 'Aftrekposten',
       summary_other: 'Inkomen, giften en zakat',
       sg_summary_other: 'Inkomen, giften en kortingen',
@@ -4330,7 +4331,7 @@ const nl = {
       income_business: 'Bedrijf of freelance',
       income_rental: 'Verhuur',
       income_investment: 'Dividend en rente',
-      form_hint: 'Je gebruikt formulier {{form}}. Uiterlijk {{date}}.',
+      form_hint: 'Je gebruikt: {{form}}. Uiterlijk {{date}}.',
       family_title: 'Je gezin',
       family_subtitle: 'De aftrek voor partner en kinderen volgt uit deze antwoorden.',
       spouse_income_q: 'Heeft je partner inkomen?',
@@ -4370,7 +4371,7 @@ const nl = {
       zakat_q: 'Betaal je zakat of fitrah?',
       review_title: 'Klaar',
       review_subtitle: 'Dit dekt dit profiel.',
-      review_form: 'Formulier {{form}}, uiterlijk {{date}}',
+      review_form: '{{form}}, uiterlijk {{date}}',
       review_automatic: 'Automatische aftrekposten',
       review_edit: 'Je kunt deze antwoorden altijd aanpassen.',
       non_resident:
@@ -5113,13 +5114,13 @@ const nl = {
     reminders: {
       toggle: 'Herinneringen',
       toggle_info:
-        'Voordat je aangifte moet, voor elke termijn, als het indienen opent, en in december om aftrek te claimen voor het jaar om is.',
+        'Voordat je aangifte moet, voor elke termijn, als het indienen opent, en een maand voor het belastingjaar om is, om op tijd aftrek te claimen.',
       year_end_title: 'Claim vóór het jaar om is',
       year_end_body:
-        'Je aftrek voor {{year}} telt wat je betaalt tot 31 december. Bekijk wat je nog kunt claimen.',
+        'Je aftrek voor {{year}} telt wat je betaalt tot en met {{date}}. Bekijk wat je nog kunt claimen.',
       season_title: 'Tijd voor je aangifte {{year}}',
       season_body: 'Indienen is geopend. Je samenvatting en checklist staan klaar.',
-      due_title: 'Form {{form}} moet uiterlijk {{date}} binnen zijn',
+      due_title: '{{form}} moet uiterlijk {{date}} binnen zijn',
       due_body: 'Dien de aangifte {{year}} van {{name}} in vóór de deadline.',
       deadline_body: 'Betaal op tijd om een boete te voorkomen.',
     },

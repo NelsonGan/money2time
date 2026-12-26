@@ -1,15 +1,18 @@
+import type { TaxPeriod } from './period';
+import type { TaxQuestionStep } from './questions';
 import type { TaxYearRules } from './rules';
 
 /**
  * What a country brings to Tax Relief. Everything country-specific lives in
- * `countries/<name>`, in two parts:
- * - its rules (`core.ts`, registered in `countries/core.ts`): which lines a
- *   person gets, caps, rates, forms and deadlines. Pure, with no UI, so the
- *   Web Dashboard and the tests read the same rules as the app.
- * - its setup questions (`setup.tsx`), joined to the rules in `index.ts` and
- *   registered in `countries/index.ts` for the app.
- * The screens and the estimate (lib/estimate.ts) only talk to these
- * interfaces. Adding a country is those files and a line in each registry.
+ * `countries/<name>`: which lines a person gets, caps, rates, forms, deadlines
+ * and the setup questions. Pure, with no UI, so the Web Dashboard and the
+ * tests read the same rules as the app. The screens and the estimate
+ * (lib/estimate.ts) only talk to these interfaces.
+ *
+ * Adding a country is its folder (start from a small one, such as
+ * `countries/hongkong`, and `lib/standard.ts`), a line in `countries/core.ts`
+ * and its text in `copy/`. Malaysia and Singapore came first and draw their
+ * own setup questions (`setup.tsx`).
  */
 export interface TaxCountryRules {
   /** ISO 3166-1 alpha-2. */
@@ -26,6 +29,8 @@ export interface TaxCountryRules {
   filingSeasonEnds: (year: number) => string;
   /** The first day a year's return can be filed (`YYYY-MM-DD`). */
   filingOpens: (year: number) => string;
+  /** The days a year covers, when it is not the calendar year (6 April to 5 April). */
+  period?: (year: number) => TaxPeriod;
   /** Answers a new profile starts from. */
   defaultAnswers: () => Record<string, unknown>;
   /** The lines, caps and rates the answers give for a year; null for a year not supported. */
@@ -40,6 +45,10 @@ export interface TaxCountryRules {
   yearLabel: (year: number) => string;
   /** i18n keys for the generic screens' words this country names its own way. */
   copy: TaxCountryCopy;
+  /** Names filled into that text: the tax office, the pay certificate, what it calls pay and tax. */
+  terms?: Readonly<Record<string, string>>;
+  /** The setup questions after country and year. */
+  questions?: readonly TaxQuestionStep[];
 }
 
 /** The ways of earning a profile's setup asks about, each with its own rows on the overview. */
@@ -62,6 +71,8 @@ export interface TaxCountryCopy {
   adjustmentsSection: string;
   /** Info tooltip for "Other taxable income". */
   otherIncomeInfo: string;
+  /** Estimate row label for what comes off income ("Reliefs"). */
+  reliefsLabel: string;
   /** Estimate row label for rebates ("Rebates & zakat" / "Rebates"). */
   rebatesLabel: string;
   /** Placeholder for a typed-in amount's description ("e.g. EPF statement" / "e.g. CPF statement"). */
@@ -72,6 +83,8 @@ export interface TaxCountryCopy {
   summaryOther: string;
   /** Filing summary's footer note. */
   summaryFooter: string;
+  /** Heading over the instalment dates. */
+  deadlinesSection: string;
 }
 
 /** A country's rules and the app's setup questions for it. */
@@ -113,8 +126,10 @@ export interface TaxDeadline {
 }
 
 export interface TaxFilingInfo {
-  /** The form's short name (`BE`, `B`). */
+  /** The form's short name (`BE`, `B`), or its whole name with `formIsName` (`PIT-37`). */
   form: string;
+  /** `form` stands on its own; without it, screens say "Form BE". */
+  formIsName?: boolean;
   formCopy: TaxCopy;
   /** Filing deadline, and the e-filing grace date when there is one. */
   dueDate: string;

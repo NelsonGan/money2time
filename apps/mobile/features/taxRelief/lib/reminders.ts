@@ -1,12 +1,13 @@
 import { taxCountryRules } from '../countries/core';
 import type { TaxProfile } from '../types';
+import { shiftDay, taxPeriod } from './period';
 
 /**
  * The reminders a set of profiles asks for, as plain data: Tax Relief's
  * notifications are scheduled from this list (`services/taxReminders`).
  * For each return still to file:
- * - `year_end`: 1 December of the year, to claim what still fits before it
- *   ends (what is paid by 31 December counts);
+ * - `year_end`: 30 days before the tax year's last day (1 December of a
+ *   calendar year), to claim what still fits before it ends;
  * - `season`: the day filing opens;
  * - `due`: two weeks and three days before the deadline;
  * - `deadline`: three days before each instalment or revision date.
@@ -29,12 +30,6 @@ export interface TaxReminder {
 export const TAX_REMINDER_PREFIX = 'm2t-tax-';
 const MAX_REMINDERS = 12;
 
-function shiftDay(day: string, days: number): string {
-  const [year, month, date] = day.split('-').map(Number);
-  const shifted = new Date(Date.UTC(year ?? 1970, (month ?? 1) - 1, (date ?? 1) + days));
-  return shifted.toISOString().slice(0, 10);
-}
-
 /** Pure. */
 export function taxReminders(
   profiles: readonly TaxProfile[],
@@ -56,11 +51,13 @@ export function taxReminders(
         day,
         params: { year, name: profile.name, ...params },
       });
-    add('year_end', 'year-end', `${profile.year}-12-01`);
+    const { end } = taxPeriod(country, profile.year);
+    add('year_end', 'year-end', shiftDay(end, -30), { date: end });
     add('season', 'season', country.filingOpens(profile.year));
     for (const lead of [14, 3]) {
       add('due', `due-${lead}`, shiftDay(filing.dueDate, -lead), {
         form: filing.form,
+        named: filing.formIsName ? 1 : 0,
         date: filing.dueDate,
       });
     }

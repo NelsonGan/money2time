@@ -1,7 +1,7 @@
 import { I18n } from '~/lib/i18n';
 
 import type { TaxProfileView } from '../hooks/useTaxProfileView';
-import { lineTitle } from './copy';
+import { countryText, formName, lineTitle } from './copy';
 import { formatTaxMoney } from './format';
 import { isReliefLine } from './rules';
 
@@ -17,7 +17,7 @@ export function filingSummaryText(view: TaxProfileView): string {
     I18n.t('tax_relief.filing.summary_header', {
       name: profile.name,
       year: view.country.yearLabel(profile.year),
-      form: filing.form,
+      form: formName(filing),
     }),
     '',
     I18n.t('tax_relief.filing.summary_reliefs'),
@@ -33,7 +33,7 @@ export function filingSummaryText(view: TaxProfileView): string {
 
   const other = estimate.lines.filter((result) => !isReliefLine(result.line) && result.claimed > 0);
   if (other.length > 0) {
-    lines.push(I18n.t(view.country.copy.summaryOther));
+    lines.push(countryText(view.country, 'summaryOther'));
     for (const result of other) lines.push(`- ${lineTitle(result.line)}: ${money(result.claimed)}`);
     lines.push('');
   }
@@ -50,6 +50,6 @@ export function filingSummaryText(view: TaxProfileView): string {
     }
     lines.push('');
   }
-  lines.push(I18n.t(view.country.copy.summaryFooter));
+  lines.push(countryText(view.country, 'summaryFooter'));
   return lines.join('\n');
 }

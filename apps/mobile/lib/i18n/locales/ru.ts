@@ -4089,7 +4089,8 @@ const ru = {
     item_count: 'Элементов: {{count}}',
     item_count_one: '1 элемент',
     used_of_cap: '{{used}} / {{cap}}',
-    checklist_row: 'Список для декларации · Форма {{form}}',
+    checklist_row: 'Список для декларации · {{form}}',
+    form_name: 'Форма {{form}}',
     due: 'Срок: {{date}}',
     line: {
       of_cap: '{{used}} из {{cap}}',
@@ -4195,7 +4196,7 @@ const ru = {
       gather: 'Что собрать',
       copy_summary: 'Скопировать сводку для декларации',
       copied: 'Сводка для декларации скопирована',
-      summary_header: '{{name}} · {{year}} · Форма {{form}}',
+      summary_header: '{{name}} · {{year}} · {{form}}',
       summary_reliefs: 'Вычеты',
       summary_other: 'Доход, пожертвования и zakat',
       sg_summary_other: 'Доход, пожертвования и скидки',
@@ -4294,7 +4295,7 @@ const ru = {
       income_business: 'Бизнес или фриланс',
       income_rental: 'Аренда',
       income_investment: 'Дивиденды и проценты',
-      form_hint: 'Вы подадите форму {{form}}. Срок: {{date}}.',
+      form_hint: 'Вы подадите: {{form}}. Срок: {{date}}.',
       family_title: 'Ваша семья',
       family_subtitle: 'Вычеты на супруга и детей зависят от этих ответов.',
       spouse_income_q: 'Есть ли у супруга доход?',
@@ -4334,7 +4335,7 @@ const ru = {
       zakat_q: 'Вы платите zakat или fitrah?',
       review_title: 'Всё готово',
       review_subtitle: 'Вот что охватывает этот профиль.',
-      review_form: 'Форма {{form}}, срок {{date}}',
+      review_form: '{{form}}, срок {{date}}',
       review_automatic: 'Автоматические вычеты',
       review_edit: 'Эти ответы можно изменить в любой момент.',
       non_resident:
@@ -5079,13 +5080,13 @@ const ru = {
     reminders: {
       toggle: 'Напоминания',
       toggle_info:
-        'Перед сроком подачи, перед каждым взносом, когда подача откроется, и в декабре, чтобы успеть воспользоваться вычетами до конца года.',
+        'Перед сроком подачи, перед каждым взносом, когда подача откроется, и за месяц до конца налогового года, чтобы успеть воспользоваться вычетами.',
       year_end_title: 'Успейте до конца года',
       year_end_body:
-        'Вычеты за {{year}} учитывают платежи до 31 декабря. Посмотрите, что ещё можно заявить.',
+        'Вычеты за {{year}} учитывают платежи до {{date}}. Посмотрите, что ещё можно заявить.',
       season_title: 'Пора подавать за {{year}}',
       season_body: 'Подача открыта. Сводка и список дел готовы.',
-      due_title: 'Form {{form}}: срок {{date}}',
+      due_title: '{{form}}: срок {{date}}',
       due_body: 'Подайте декларацию {{name}} за {{year}} до конца срока.',
       deadline_body: 'Платите вовремя, чтобы избежать штрафа.',
     },

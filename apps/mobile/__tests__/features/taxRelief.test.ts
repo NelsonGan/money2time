@@ -37,6 +37,7 @@ import {
 import { parseTaxAmount } from '~/features/taxRelief/lib/format';
 import { filedTaxProfiles, taxHistoryFigure } from '~/features/taxRelief/lib/history';
 import { incomeRows, overviewEntries } from '~/features/taxRelief/lib/overview';
+import { taxPeriod } from '~/features/taxRelief/lib/period';
 import { taxReminders } from '~/features/taxRelief/lib/reminders';
 import { linesDropped, taxOnIncome } from '~/features/taxRelief/lib/rules';
 import type { TaxProfile } from '~/features/taxRelief/types';
@@ -1163,7 +1164,7 @@ describe('salary prefill', () => {
       entry('usd', { currency: 'USD', amount: 100 }),
       entry('gift', { categoryName: 'Gift' }),
     ];
-    expect(salaryPrefill(entries, 2026, 'MYR', noAccount, new Map())).toEqual({
+    expect(salaryPrefill(entries, taxPeriod(null, 2026), 'MYR', noAccount, new Map())).toEqual({
       salary: 6_000.5,
       count: 2,
     });
@@ -1173,16 +1174,34 @@ describe('salary prefill', () => {
     // One "Salary" income entry claimed on the business income line counted
     // twice: RM3,000 business income plus the same RM3,000 as salary.
     const entries = [entry('freelance'), entry('pay', { date: '2026-06-05', amount: 5_000 })];
-    expect(salaryPrefill(entries, 2026, 'MYR', noAccount, new Map([['freelance', 3_000]]))).toEqual(
-      { salary: 5_000, count: 1 },
-    );
+    expect(
+      salaryPrefill(
+        entries,
+        taxPeriod(null, 2026),
+        'MYR',
+        noAccount,
+        new Map([['freelance', 3_000]]),
+      ),
+    ).toEqual({ salary: 5_000, count: 1 });
     // Claimed in part: the rest is still salary.
-    expect(salaryPrefill(entries, 2026, 'MYR', noAccount, new Map([['freelance', 1_000]]))).toEqual(
-      { salary: 7_000, count: 2 },
-    );
+    expect(
+      salaryPrefill(
+        entries,
+        taxPeriod(null, 2026),
+        'MYR',
+        noAccount,
+        new Map([['freelance', 1_000]]),
+      ),
+    ).toEqual({ salary: 7_000, count: 2 });
     // Claimed for more than it is: nothing left, never negative.
     expect(
-      salaryPrefill([entry('freelance')], 2026, 'MYR', noAccount, new Map([['freelance', 4_000]])),
+      salaryPrefill(
+        [entry('freelance')],
+        taxPeriod(null, 2026),
+        'MYR',
+        noAccount,
+        new Map([['freelance', 4_000]]),
+      ),
     ).toEqual({ salary: 0, count: 0 });
   });
 });

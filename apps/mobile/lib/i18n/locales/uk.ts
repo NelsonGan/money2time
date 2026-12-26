@@ -4091,7 +4091,8 @@ const uk = {
     item_count: '{{count}} елем.',
     item_count_one: '1 елемент',
     used_of_cap: '{{used}} / {{cap}}',
-    checklist_row: 'Чекліст декларації · Form {{form}}',
+    checklist_row: 'Чекліст декларації · {{form}}',
+    form_name: 'Form {{form}}',
     due: 'До {{date}}',
     line: {
       of_cap: '{{used}} із {{cap}}',
@@ -4199,7 +4200,7 @@ const uk = {
       gather: 'Що зібрати',
       copy_summary: 'Копіювати підсумок декларації',
       copied: 'Підсумок декларації скопійовано',
-      summary_header: '{{name}} · {{year}} · Form {{form}}',
+      summary_header: '{{name}} · {{year}} · {{form}}',
       summary_reliefs: 'Пільги',
       summary_other: 'Дохід, пожертви та zakat',
       sg_summary_other: 'Дохід, пожертви та знижки',
@@ -4298,7 +4299,7 @@ const uk = {
       income_business: 'Бізнес або фріланс',
       income_rental: 'Оренда',
       income_investment: 'Дивіденди та відсотки',
-      form_hint: 'Ви подаватимете Form {{form}}. Термін {{date}}.',
+      form_hint: 'Ви подаватимете: {{form}}. Термін {{date}}.',
       family_title: 'Ваша родина',
       family_subtitle: 'Пільги на чоловіка/дружину й дітей залежать від цих відповідей.',
       spouse_income_q: 'Чи має чоловік/дружина дохід?',
@@ -4337,7 +4338,7 @@ const uk = {
       zakat_q: 'Ви сплачуєте zakat або fitrah?',
       review_title: 'Готово',
       review_subtitle: 'Ось що охоплює цей профіль.',
-      review_form: 'Form {{form}}, термін {{date}}',
+      review_form: '{{form}}, термін {{date}}',
       review_automatic: 'Автоматичні пільги',
       review_edit: 'Ці відповіді можна змінити будь-коли.',
       non_resident:
@@ -5080,13 +5081,13 @@ const uk = {
     reminders: {
       toggle: 'Нагадування',
       toggle_info:
-        'Перед кінцевою датою декларації, перед кожним внеском, коли відкривається подання, і в грудні, щоб заявити пільги до кінця року.',
+        'Перед кінцевою датою декларації, перед кожним внеском, коли відкривається подання, і за місяць до кінця податкового року, щоб встигнути заявити пільги.',
       year_end_title: 'Заявіть пільги до кінця року',
       year_end_body:
-        'Пільги за {{year}} рахуються за сплачене до 31 грудня. Подивіться, що ще можна заявити.',
+        'Пільги за {{year}} рахуються за сплачене до {{date}}. Подивіться, що ще можна заявити.',
       season_title: 'Час подавати за {{year}}',
       season_body: 'Подання відкрите. Зведення і чекліст готові.',
-      due_title: 'Form {{form}}: термін {{date}}',
+      due_title: '{{form}}: термін {{date}}',
       due_body: 'Подайте декларацію {{name}} за {{year}} до кінцевої дати.',
       deadline_body: 'Платіть вчасно, щоб уникнути штрафу.',
     },

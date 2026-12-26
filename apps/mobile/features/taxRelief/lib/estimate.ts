@@ -1,5 +1,13 @@
 import { roundMoney } from './claimMath';
-import { isReliefLine, type TaxLine, taxOnIncome, type TaxYearRules } from './rules';
+import {
+  isReliefLine,
+  type TaxCapGroup,
+  type TaxContext,
+  type TaxExtra,
+  type TaxLine,
+  taxOnIncome,
+  type TaxYearRules,
+} from './rules';
 
 /**
  * The "Income & tax paid" figures behind the estimate, as stored in
@@ -51,6 +59,14 @@ export interface TaxLineResult {
   claimed: number;
   /** What counts after the line's and its group's limits. */
   allowed: number;
+  /** What that gives: the deduction, or the credit. */
+  value: number;
+  /** Its own limit as it stands (a share of income, or less what other lines used). Null with none. */
+  cap: number | null;
+  /** Only the part above this counts. */
+  floor: number;
+  /** Nothing was added yet: this is worked out from pay. */
+  assumed: boolean;
   /** The most it can still give: its own cap, and what its group has left. Null with no cap. */
   limit: number | null;
   /** How much more would still count. Null with no cap. */
@@ -59,6 +75,8 @@ export interface TaxLineResult {
 
 export interface TaxEstimate {
   lines: TaxLineResult[];
+  /** The shared limits, each as it stands (a share of income worked out). */
+  groups: readonly TaxCapGroup[];
   /** Reliefs given by the answers alone. */
   automaticReliefs: number;
   /** Reliefs from what the user claimed (statements and spending). */
@@ -78,6 +96,8 @@ export interface TaxEstimate {
   /** Tax on chargeable income, before rebates. */
   tax: number;
   rebates: number;
+  /** Taxes worked out beside it (a surcharge, a municipal tax), in the country's order. */
+  extras: readonly TaxExtra[];
   taxPayable: number;
   /** PCB and instalments already paid. */
   paid: number;
@@ -126,13 +146,7 @@ export function allocateLines(
     if (!isReliefLine(line)) {
       const rounded = roundMoney(claimed);
       allowedByKey.set(line.key, rounded);
-      return {
-        line,
-        claimed: rounded,
-        allowed: rounded,
-        limit: null,
-        remaining: null,
-      };
+      return plainResult(line, rounded, rounded);
     }
     const groupCap = line.group ? (groupLeft.get(line.group) ?? Infinity) : Infinity;
     const lineCap = effectiveCapFor(line);
@@ -142,13 +156,7 @@ export function allocateLines(
     }
     const roundedAllowed = roundMoney(allowed);
     allowedByKey.set(line.key, roundedAllowed);
-    return {
-      line,
-      claimed: roundMoney(claimed),
-      allowed: roundedAllowed,
-      limit: null,
-      remaining: null,
-    };
+    return plainResult(line, roundMoney(claimed), roundedAllowed);
   });
   // Limits once every line has taken its share of its group.
   for (const result of results) {
@@ -160,8 +168,208 @@ export function allocateLines(
     const limit = Math.min(lineCap, result.allowed + groupLeftAfter);
     result.limit = roundMoney(limit);
     result.remaining = roundMoney(Math.max(0, limit - result.allowed));
+    result.cap = result.line.offsetBy ? result.limit : result.line.cap;
   }
   return results;
+}
+
+/** A line where all that is allowed counts, before its limits are filled in. */
+function plainResult(line: TaxLine, claimed: number, allowed: number): TaxLineResult {
+  return {
+    line,
+    claimed,
+    allowed,
+    value: allowed,
+    cap: null,
+    floor: 0,
+    assumed: false,
+    limit: null,
+    remaining: null,
+  };
+}
+
+function isIncomeLine(line: TaxLine): boolean {
+  return line.section === 'business';
+}
+
+/** What the person claimed on each line: nothing for one worked out from pay or answers. Pure. */
+export function claimsOf(results: readonly TaxLineResult[]): Map<string, number> {
+  return new Map(
+    results
+      .filter((result) => !result.assumed && result.line.kind !== 'auto')
+      .map((result) => [result.line.key, result.claimed]),
+  );
+}
+
+/** The year's income as typed and claimed, and whether there is any (before losses). */
+function incomeOf(
+  rules: TaxYearRules,
+  claimedByLine: ReadonlyMap<string, number>,
+  income: TaxIncomeFigures,
+) {
+  const sum = (kind: TaxLine['kind']) =>
+    rules.lines
+      .filter((line) => line.kind === kind)
+      .reduce((total, line) => total + roundMoney(claimedByLine.get(line.key) ?? 0), 0);
+  const spouse = rules.joint ? income.spouse : 0;
+  return {
+    sum,
+    spouse,
+    // A loss that cancels the salary still leaves an estimate (and the refund
+    // of the tax withheld from it).
+    hasIncome:
+      income.salary + sum('business_income') + sum('rental_income') + income.other + spouse > 0,
+  };
+}
+
+/**
+ * Every line of a country with its own arithmetic, in order, against limits
+ * and floors that may follow income, with what each gives. Pure.
+ */
+function workOutLines(
+  rules: TaxYearRules,
+  claimedByLine: ReadonlyMap<string, number>,
+  income: TaxIncomeFigures,
+): {
+  context: TaxContext;
+  lines: TaxLineResult[];
+  groups: TaxCapGroup[];
+  hasIncome: boolean;
+} {
+  const { sum, spouse, hasIncome } = incomeOf(rules, claimedByLine, income);
+  const values = new Map<string, number>();
+  const businessNet = sum('business_income') - sum('business_expense');
+  const rentalNet = sum('rental_income') - sum('rental_expense');
+  const context: TaxContext = {
+    income: { ...income, spouse },
+    businessNet,
+    rentalNet,
+    total: Math.max(0, income.salary + businessNet + rentalNet + income.other + spouse),
+    value: (key) => values.get(key) ?? 0,
+    claimed: (key) => claimedByLine.get(key) ?? 0,
+  };
+  // Lines and groups ask for it in turn, each after the lines it reads.
+  const share = (part: number) =>
+    hasIncome ? Math.max(0, part * (rules.base ?? ((c) => c.total))(context)) : Infinity;
+  const groupCaps = new Map<string, number>();
+  const groupUsed = new Map<string, number>();
+  const groupCap = (group: TaxCapGroup) => {
+    const cap =
+      groupCaps.get(group.key) ??
+      Math.min(group.cap, group.capShare == null ? Infinity : share(group.capShare));
+    groupCaps.set(group.key, cap);
+    return cap;
+  };
+  const groupLeft = (line: TaxLine) => {
+    const group = rules.groups.find((candidate) => candidate.key === line.group);
+    if (!group) return Infinity;
+    return Math.max(0, groupCap(group) - (groupUsed.get(group.key) ?? 0));
+  };
+
+  const lines = rules.lines.map((line): TaxLineResult => {
+    if (line.kind === 'auto') {
+      const amount = roundMoney(
+        hasIncome && line.autoOf ? line.autoOf(context) : (line.autoAmount ?? 0),
+      );
+      values.set(line.key, amount);
+      return plainResult(line, amount, amount);
+    }
+    const typed = claimedByLine.get(line.key) ?? 0;
+    if (!isReliefLine(line)) {
+      const amount = roundMoney(typed);
+      values.set(line.key, amount);
+      return plainResult(line, amount, amount);
+    }
+    const assumed = typed === 0 && hasIncome && line.assumed ? line.assumed(context) : 0;
+    const claimed = typed || Math.max(0, assumed);
+    const floors = [
+      line.floor,
+      line.floorShare != null && hasIncome ? share(line.floorShare) : undefined,
+    ].filter((floor) => floor != null);
+    const floor =
+      hasIncome && line.floorOf
+        ? Math.max(0, line.floorOf(context))
+        : floors.length > 0
+          ? Math.min(...floors)
+          : 0;
+    const offset = (line.offsetBy ?? []).reduce((total, key) => total + (values.get(key) ?? 0), 0);
+    const cap = Math.max(
+      0,
+      Math.min(
+        (line.cap ?? Infinity) - offset,
+        line.capShare == null ? Infinity : share(line.capShare),
+        hasIncome && line.capOf ? line.capOf(context) : Infinity,
+      ),
+    );
+    const allowed = Math.min(Math.max(0, claimed - floor), cap, groupLeft(line));
+    if (line.group) groupUsed.set(line.group, (groupUsed.get(line.group) ?? 0) + allowed);
+    const value = line.gives ? line.gives(allowed, context) : allowed * (line.rate ?? 1);
+    values.set(line.key, value);
+    return {
+      ...plainResult(line, roundMoney(claimed), roundMoney(allowed)),
+      value: roundMoney(value),
+      cap: Number.isFinite(cap) ? roundMoney(cap) : null,
+      floor: roundMoney(floor),
+      assumed: assumed > 0,
+    };
+  });
+  // Limits once every line has taken its share of its group.
+  for (const result of lines) {
+    if (!isReliefLine(result.line) || result.line.kind === 'auto') continue;
+    const limit = Math.min(result.cap ?? Infinity, result.allowed + groupLeft(result.line));
+    if (!Number.isFinite(limit)) continue;
+    result.limit = roundMoney(limit);
+    result.remaining = roundMoney(Math.max(0, limit - result.allowed));
+  }
+  const groups = rules.groups.map((group) => ({ ...group, cap: roundMoney(groupCap(group)) }));
+  return { context, lines, groups, hasIncome };
+}
+
+/** The estimate of a country with its own arithmetic: its lines, then its steps. Pure. */
+function estimateByCountry(
+  rules: TaxYearRules,
+  compute: NonNullable<TaxYearRules['compute']>,
+  claimedByLine: ReadonlyMap<string, number>,
+  income: TaxIncomeFigures,
+): TaxEstimate {
+  const { context, lines, groups, hasIncome } = workOutLines(rules, claimedByLine, income);
+  const steps = compute(context);
+  // The same year with none of the person's own claims, only their income.
+  const incomeClaims = new Map(
+    rules.lines
+      .filter(isIncomeLine)
+      .map((line) => [line.key, claimedByLine.get(line.key) ?? 0] as const),
+  );
+  const without = compute(workOutLines(rules, incomeClaims, income).context);
+  const total = (wanted: (result: TaxLineResult) => boolean) =>
+    roundMoney(
+      lines
+        .filter((result) => isReliefLine(result.line) && wanted(result))
+        .reduce((sum, result) => sum + result.allowed, 0),
+    );
+  const paid = income.withheld + income.instalments;
+  return {
+    lines,
+    groups,
+    automaticReliefs: total(({ line }) => line.kind === 'auto' && line.effect !== 'tax'),
+    claimedReliefs: total(({ line, assumed }) => line.kind !== 'auto' && !assumed),
+    reliefs: roundMoney(steps.deductions),
+    reliefCapHit: false,
+    employmentExpenses: 0,
+    businessNet: roundMoney(context.businessNet),
+    rentalNet: roundMoney(context.rentalNet),
+    aggregateIncome: roundMoney(context.total),
+    donations: 0,
+    chargeableIncome: roundMoney(steps.chargeable),
+    tax: roundMoney(steps.tax),
+    rebates: roundMoney(steps.credits),
+    extras: (steps.extras ?? []).filter((extra) => extra.amount !== 0),
+    taxPayable: roundMoney(steps.payable),
+    paid: roundMoney(paid),
+    balance: roundMoney(steps.payable - paid),
+    taxSaved: roundMoney(Math.max(0, without.payable - steps.payable)),
+    hasIncome,
+  };
 }
 
 function sumOf(results: readonly TaxLineResult[], kinds: readonly TaxLine['kind'][]): number {
@@ -209,10 +417,8 @@ export function estimateTax(
   claimedByLine: ReadonlyMap<string, number>,
   income: TaxIncomeFigures,
 ): TaxEstimate {
-  const rawSum = (kind: TaxLine['kind']) =>
-    rules.lines
-      .filter((line) => line.kind === kind)
-      .reduce((total, line) => total + roundMoney(claimedByLine.get(line.key) ?? 0), 0);
+  if (rules.compute) return estimateByCountry(rules, rules.compute, claimedByLine, income);
+  const { sum: rawSum, spouse: spouseIncome, hasIncome } = incomeOf(rules, claimedByLine, income);
   const employmentExpenses = Math.min(income.salary, rawSum('employment_expense'));
   const employmentNet = Math.max(0, income.salary - employmentExpenses);
   // A business loss comes off the year's other income (Malaysia: ITA 1967
@@ -221,20 +427,10 @@ export function estimateTax(
   // rental loss does not, so it stops at 0.
   const businessNet = rawSum('business_income') - rawSum('business_expense');
   const rentalNet = Math.max(0, rawSum('rental_income') - rawSum('rental_expense'));
-  const spouseIncome = rules.joint ? income.spouse : 0;
   const grossAggregateIncome =
     Math.max(0, income.salary + businessNet + rentalNet + income.other) + spouseIncome;
   const aggregateIncome =
     Math.max(0, employmentNet + businessNet + rentalNet + income.other) + spouseIncome;
-  // Any income entered, before losses: a loss that cancels the salary still
-  // leaves an estimate (and the refund of the tax withheld from it).
-  const hasIncome =
-    income.salary +
-      rawSum('business_income') +
-      rawSum('rental_income') +
-      income.other +
-      spouseIncome >
-    0;
   const earnedIncome = Math.max(0, employmentNet + businessNet);
   const lines = allocateLines(rules, claimedByLine, hasIncome ? earnedIncome : undefined);
   const automaticReliefs = sumOf(lines, ['auto']);
@@ -285,6 +481,7 @@ export function estimateTax(
 
   return {
     lines,
+    groups: rules.groups,
     automaticReliefs: roundMoney(automaticReliefs),
     claimedReliefs: roundMoney(claimedReliefs),
     reliefs: roundMoney(reliefs),
@@ -297,6 +494,7 @@ export function estimateTax(
     chargeableIncome: actual.chargeableIncome,
     tax: actual.tax,
     rebates: actual.rebates,
+    extras: [],
     taxPayable: actual.taxPayable,
     paid: roundMoney(paid),
     balance: roundMoney(actual.taxPayable - paid),
@@ -320,7 +518,7 @@ export function taxSavingFor(
   replacing = 0,
 ): number {
   if (amount <= 0 || !estimate.hasIncome) return 0;
-  const claimed = new Map(estimate.lines.map((result) => [result.line.key, result.claimed]));
+  const claimed = claimsOf(estimate.lines);
   const rest = Math.max(0, (claimed.get(lineKey) ?? 0) - replacing);
   let before = estimate;
   if (replacing > 0) {

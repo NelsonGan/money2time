@@ -4012,7 +4012,8 @@ const th = {
     item_count: '{{count}} รายการ',
     item_count_one: '1 รายการ',
     used_of_cap: '{{used}} / {{cap}}',
-    checklist_row: 'รายการเตรียมยื่นภาษี · Form {{form}}',
+    checklist_row: 'รายการเตรียมยื่นภาษี · {{form}}',
+    form_name: 'Form {{form}}',
     due: 'ครบกำหนด {{date}}',
     line: {
       of_cap: '{{used}} จาก {{cap}}',
@@ -4118,7 +4119,7 @@ const th = {
       gather: 'สิ่งที่ต้องรวบรวม',
       copy_summary: 'คัดลอกสรุปการยื่นภาษี',
       copied: 'คัดลอกสรุปการยื่นภาษีแล้ว',
-      summary_header: '{{name}} · {{year}} · Form {{form}}',
+      summary_header: '{{name}} · {{year}} · {{form}}',
       summary_reliefs: 'ลดหย่อน',
       summary_other: 'รายได้ เงินบริจาค และ zakat',
       sg_summary_other: 'รายได้ เงินบริจาค และส่วนลดภาษี',
@@ -4212,7 +4213,7 @@ const th = {
       income_business: 'ธุรกิจหรือฟรีแลนซ์',
       income_rental: 'ค่าเช่า',
       income_investment: 'เงินปันผลและดอกเบี้ย',
-      form_hint: 'คุณจะยื่น Form {{form}} ครบกำหนด {{date}}',
+      form_hint: 'คุณจะยื่น {{form}} ครบกำหนด {{date}}',
       family_title: 'ครอบครัวของคุณ',
       family_subtitle: 'สิทธิลดหย่อนคู่สมรสและบุตรมาจากคำตอบเหล่านี้',
       spouse_income_q: 'คู่สมรสของคุณมีรายได้ไหม',
@@ -4250,7 +4251,7 @@ const th = {
       zakat_q: 'คุณจ่าย zakat หรือ fitrah ไหม',
       review_title: 'เรียบร้อย',
       review_subtitle: 'นี่คือสิ่งที่โปรไฟล์นี้ครอบคลุม',
-      review_form: 'Form {{form}} ครบกำหนด {{date}}',
+      review_form: '{{form}} ครบกำหนด {{date}}',
       review_automatic: 'สิทธิลดหย่อนอัตโนมัติ',
       review_edit: 'คุณแก้ไขคำตอบเหล่านี้ได้ทุกเมื่อ',
       non_resident:
@@ -4985,13 +4986,13 @@ const th = {
     reminders: {
       toggle: 'การแจ้งเตือน',
       toggle_info:
-        'ก่อนครบกำหนดยื่นแบบ ก่อนแต่ละงวดการชำระ เมื่อเปิดรับยื่น และในเดือนธันวาคมเพื่อใช้สิทธิ์ก่อนสิ้นปี',
+        'ก่อนครบกำหนดยื่นแบบ ก่อนแต่ละงวดการชำระ เมื่อเปิดรับยื่น และหนึ่งเดือนก่อนสิ้นปีภาษีเพื่อให้ใช้สิทธิ์ได้ทัน',
       year_end_title: 'ใช้สิทธิ์ก่อนสิ้นปี',
       year_end_body:
-        'ค่าลดหย่อนปี {{year}} นับจากที่คุณจ่ายภายในวันที่ 31 ธันวาคม ดูว่ายังเหลืออะไรให้ใช้สิทธิ์',
+        'ค่าลดหย่อนปี {{year}} นับจากที่คุณจ่ายภายในวันที่ {{date}} ดูว่ายังเหลืออะไรให้ใช้สิทธิ์',
       season_title: 'ถึงเวลายื่นภาษี {{year}}',
       season_body: 'เปิดรับยื่นแล้ว สรุปและรายการตรวจสอบของคุณพร้อมแล้ว',
-      due_title: 'Form {{form}} ครบกำหนด {{date}}',
+      due_title: '{{form}} ครบกำหนด {{date}}',
       due_body: 'ยื่นแบบปี {{year}} ของ {{name}} ก่อนครบกำหนด',
       deadline_body: 'ชำระตรงเวลาเพื่อหลีกเลี่ยงค่าปรับ',
     },

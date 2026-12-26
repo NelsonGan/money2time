@@ -4105,7 +4105,8 @@ const es = {
     item_count: '{{count}} elementos',
     item_count_one: '1 elemento',
     used_of_cap: '{{used}} / {{cap}}',
-    checklist_row: 'Lista para presentar · Form {{form}}',
+    checklist_row: 'Lista para presentar · {{form}}',
+    form_name: 'Form {{form}}',
     due: 'Vence {{date}}',
     line: {
       of_cap: '{{used}} de {{cap}}',
@@ -4214,7 +4215,7 @@ const es = {
       gather: 'Qué reunir',
       copy_summary: 'Copiar resumen',
       copied: 'Resumen copiado',
-      summary_header: '{{name}} · {{year}} · Form {{form}}',
+      summary_header: '{{name}} · {{year}} · {{form}}',
       summary_reliefs: 'Desgravaciones',
       summary_other: 'Ingresos, donaciones y zakat',
       sg_summary_other: 'Ingresos, donaciones y bonificaciones',
@@ -4313,7 +4314,7 @@ const es = {
       income_business: 'Negocio o freelance',
       income_rental: 'Alquiler',
       income_investment: 'Dividendos e intereses',
-      form_hint: 'Presentarás el Form {{form}}. Vence {{date}}.',
+      form_hint: 'Presentarás: {{form}}. Vence {{date}}.',
       family_title: 'Tu familia',
       family_subtitle: 'Las desgravaciones por cónyuge e hijos salen de estas respuestas.',
       spouse_income_q: '¿Tu cónyuge tiene ingresos?',
@@ -4352,7 +4353,7 @@ const es = {
       zakat_q: '¿Pagas zakat o fitrah?',
       review_title: 'Todo listo',
       review_subtitle: 'Esto es lo que cubre este perfil.',
-      review_form: 'Form {{form}}, vence {{date}}',
+      review_form: '{{form}}, vence {{date}}',
       review_automatic: 'Desgravaciones automáticas',
       review_edit: 'Puedes cambiar estas respuestas cuando quieras.',
       non_resident:
@@ -5099,14 +5100,14 @@ const es = {
     reminders: {
       toggle: 'Recordatorios',
       toggle_info:
-        'Antes de que venza tu declaración, antes de cada plazo, cuando se abre la presentación y en diciembre, para reclamar antes de que acabe el año.',
+        'Antes de que venza tu declaración, antes de cada plazo, cuando se abre la presentación y un mes antes de que acabe el año fiscal, para reclamar a tiempo.',
       year_end_title: 'Reclama antes de que acabe el año',
       year_end_body:
-        'Tus desgravaciones de {{year}} cuentan lo que pagues hasta el 31 de diciembre. Mira cuánto te queda por reclamar.',
+        'Tus desgravaciones de {{year}} cuentan lo que pagues hasta el {{date}}. Mira cuánto te queda por reclamar.',
       season_title: 'Hora de presentar {{year}}',
       season_body:
         'La presentación está abierta. Tu resumen y tu lista de comprobación están listos.',
-      due_title: 'El Form {{form}} vence el {{date}}',
+      due_title: '{{form}}: vence el {{date}}',
       due_body: 'Presenta la declaración {{year}} de {{name}} antes del plazo.',
       deadline_body: 'Paga a tiempo para evitar una multa.',
     },

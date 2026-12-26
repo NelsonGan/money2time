@@ -4093,7 +4093,8 @@ const tr = {
     item_count: '{{count}} öğe',
     item_count_one: '1 öğe',
     used_of_cap: '{{used}} / {{cap}}',
-    checklist_row: 'Beyan listesi · Form {{form}}',
+    checklist_row: 'Beyan listesi · {{form}}',
+    form_name: 'Form {{form}}',
     due: 'Son tarih {{date}}',
     line: {
       of_cap: '{{used}} / {{cap}}',
@@ -4199,7 +4200,7 @@ const tr = {
       gather: 'Toplanacaklar',
       copy_summary: 'Beyan özetini kopyala',
       copied: 'Beyan özeti kopyalandı',
-      summary_header: '{{name}} · {{year}} · Form {{form}}',
+      summary_header: '{{name}} · {{year}} · {{form}}',
       summary_reliefs: 'İndirimler',
       summary_other: 'Gelir, bağışlar ve zakat',
       sg_summary_other: 'Gelir, bağışlar ve vergi indirimleri',
@@ -4296,7 +4297,7 @@ const tr = {
       income_business: 'İş veya serbest çalışma',
       income_rental: 'Kira',
       income_investment: 'Temettü ve faiz',
-      form_hint: 'Form {{form}} vereceksiniz. Son tarih {{date}}.',
+      form_hint: 'Vereceksiniz: {{form}}. Son tarih {{date}}.',
       family_title: 'Aileniz',
       family_subtitle: 'Eş ve çocuk indirimleri bu yanıtlardan gelir.',
       spouse_income_q: 'Eşinizin geliri var mı?',
@@ -4336,7 +4337,7 @@ const tr = {
       zakat_q: 'Zakat veya fitrah ödüyor musunuz?',
       review_title: 'Hazır',
       review_subtitle: 'Bu profilin kapsadıkları burada.',
-      review_form: 'Form {{form}}, son tarih {{date}}',
+      review_form: '{{form}}, son tarih {{date}}',
       review_automatic: 'Otomatik indirimler',
       review_edit: 'Bu yanıtları istediğiniz zaman değiştirebilirsiniz.',
       non_resident:
@@ -5077,13 +5078,13 @@ const tr = {
     reminders: {
       toggle: 'Hatırlatıcılar',
       toggle_info:
-        'Beyannamenin son tarihinden önce, her taksitten önce, beyan dönemi açıldığında ve yıl bitmeden talep etmen için Aralık ayında.',
+        'Beyannamenin son tarihinden önce, her taksitten önce, beyan dönemi açıldığında ve zamanında talep etmen için vergi yılı bitmeden bir ay önce.',
       year_end_title: 'Yıl bitmeden talep et',
       year_end_body:
-        "{{year}} indirimleri 31 Aralık'a kadar ödediklerini sayar. Talep edebileceklerini gör.",
+        '{{year}} indirimleri {{date}} tarihine kadar ödediklerini sayar. Talep edebileceklerini gör.',
       season_title: '{{year}} beyan zamanı',
       season_body: 'Beyan dönemi açıldı. Özetin ve kontrol listen hazır.',
-      due_title: 'Form {{form}} için son tarih {{date}}',
+      due_title: '{{form}} için son tarih {{date}}',
       due_body: '{{name}} adlı kişinin {{year}} beyannamesini süre dolmadan ver.',
       deadline_body: 'Ceza almamak için zamanında öde.',
     },

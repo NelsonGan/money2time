@@ -15,6 +15,7 @@ import {
   type TaxIncomeFigures,
   type TaxLineResult,
 } from '../lib/estimate';
+import { type TaxPeriod, taxPeriod } from '../lib/period';
 import type { TaxLine, TaxYearRules } from '../lib/rules';
 import type { TaxClaim, TaxProfile } from '../types';
 
@@ -36,6 +37,8 @@ export interface TaxClaimView {
 export interface TaxProfileView {
   profile: TaxProfile;
   country: TaxCountryModule;
+  /** The days its tax year covers. */
+  period: TaxPeriod;
   rules: TaxYearRules;
   filing: TaxFilingInfo;
   income: TaxIncomeFigures;
@@ -93,6 +96,7 @@ function buildTaxProfileView(
   const country = taxCountry(profile.country);
   const rules = country?.rules(profile.year, profile.answers);
   if (!country || !rules) return null;
+  const period = taxPeriod(country, profile.year);
 
   const entryValue = (id: string) => {
     const entry = transactionById.get(id);
@@ -124,7 +128,7 @@ function buildTaxProfileView(
       if (!transaction) continue;
       if (
         claim.amount == null &&
-        (transaction.type !== line.entryType || !inTaxYear(transaction, profile.year))
+        (transaction.type !== line.entryType || !inTaxYear(transaction, period))
       ) {
         continue;
       }
@@ -171,6 +175,7 @@ function buildTaxProfileView(
   return {
     profile,
     country,
+    period,
     rules,
     filing: country.filing(profile.year, profile.answers),
     income,

@@ -7,6 +7,7 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 
 import { ChoiceGrid, CounterRow, QuestionCard, YesNo } from '../../components/TaxUi';
+import { formName } from '../../lib/copy';
 import type { TaxSetupStep, TaxSetupStepProps } from '../../lib/country';
 import { formatTaxDate } from '../../lib/format';
 import {
@@ -82,7 +83,7 @@ function AboutYouStep(props: TaxSetupStepProps) {
           <FileText size={18} color={themeColors.primary} />
           <Text variant="body" className="flex-1">
             {t('form_hint', {
-              form: filing.form,
+              form: formName(filing),
               date: formatTaxDate(filing.dueDate),
             })}
           </Text>

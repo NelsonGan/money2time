@@ -34,11 +34,13 @@ export const malaysiaCore: TaxCountryRules = {
     statementHint: 'tax_relief.line.statement_hint',
     adjustmentsSection: 'tax_relief.section.adjustments',
     otherIncomeInfo: 'tax_relief.income.other_info',
+    reliefsLabel: 'tax_relief.income.reliefs',
     rebatesLabel: 'tax_relief.income.rebates',
     amountPlaceholder: 'tax_relief.line.description_placeholder',
     disclaimer: 'tax_relief.filing.disclaimer',
     summaryOther: 'tax_relief.filing.summary_other',
     summaryFooter: 'tax_relief.filing.summary_footer',
+    deadlinesSection: 'tax_relief.filing.deadlines',
   },
   // Non-residents pay a flat 30% with no reliefs: nothing to track.
   blocker: (answers) =>

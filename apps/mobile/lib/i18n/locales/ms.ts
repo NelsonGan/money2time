@@ -4109,7 +4109,8 @@ const ms = {
     item_count: '{{count}} item',
     item_count_one: '1 item',
     used_of_cap: '{{used}} / {{cap}}',
-    checklist_row: 'Senarai semak pemfailan · Borang {{form}}',
+    checklist_row: 'Senarai semak pemfailan · {{form}}',
+    form_name: 'Borang {{form}}',
     due: 'Tarikh akhir {{date}}',
     line: {
       of_cap: '{{used}} daripada {{cap}}',
@@ -4219,7 +4220,7 @@ const ms = {
       gather: 'Apa yang perlu disediakan',
       copy_summary: 'Salin ringkasan pemfailan',
       copied: 'Ringkasan pemfailan disalin',
-      summary_header: '{{name}} · {{year}} · Borang {{form}}',
+      summary_header: '{{name}} · {{year}} · {{form}}',
       summary_reliefs: 'Pelepasan',
       summary_other: 'Pendapatan, derma dan zakat',
       sg_summary_other: 'Pendapatan, derma dan rebat',
@@ -4315,7 +4316,7 @@ const ms = {
       income_business: 'Perniagaan atau pekerja bebas',
       income_rental: 'Sewaan',
       income_investment: 'Dividen & faedah',
-      form_hint: 'Anda akan memfailkan Borang {{form}}. Tarikh akhir {{date}}.',
+      form_hint: 'Anda akan memfailkan: {{form}}. Tarikh akhir {{date}}.',
       family_title: 'Keluarga anda',
       family_subtitle: 'Pelepasan pasangan dan anak datang daripada jawapan ini.',
       spouse_income_q: 'Adakah pasangan anda mempunyai pendapatan?',
@@ -4355,7 +4356,7 @@ const ms = {
       zakat_q: 'Adakah anda membayar zakat atau fitrah?',
       review_title: 'Siap',
       review_subtitle: 'Inilah yang dilindungi profil ini.',
-      review_form: 'Borang {{form}}, tarikh akhir {{date}}',
+      review_form: '{{form}}, tarikh akhir {{date}}',
       review_automatic: 'Pelepasan automatik',
       review_edit: 'Anda boleh mengubah jawapan ini bila-bila masa.',
       non_resident:
@@ -5105,13 +5106,13 @@ const ms = {
     reminders: {
       toggle: 'Peringatan',
       toggle_info:
-        'Sebelum pulangan anda perlu difailkan, sebelum setiap ansuran, apabila pemfailan dibuka, dan pada Disember untuk menuntut sebelum tahun berakhir.',
+        'Sebelum pulangan anda perlu difailkan, sebelum setiap ansuran, apabila pemfailan dibuka, dan sebulan sebelum tahun cukai berakhir supaya sempat menuntut.',
       year_end_title: 'Tuntut sebelum tahun berakhir',
       year_end_body:
-        'Pelepasan {{year}} anda mengira apa yang anda bayar sehingga 31 Disember. Lihat apa yang masih boleh dituntut.',
+        'Pelepasan {{year}} anda mengira apa yang anda bayar sehingga {{date}}. Lihat apa yang masih boleh dituntut.',
       season_title: 'Masa untuk memfailkan {{year}}',
       season_body: 'Pemfailan sudah dibuka. Ringkasan dan senarai semak anda sudah sedia.',
-      due_title: 'Borang {{form}} perlu difailkan pada {{date}}',
+      due_title: '{{form}} perlu difailkan pada {{date}}',
       due_body: 'Failkan pulangan {{year}} {{name}} sebelum tarikh akhir.',
       deadline_body: 'Bayar tepat pada masanya untuk mengelakkan penalti.',
     },

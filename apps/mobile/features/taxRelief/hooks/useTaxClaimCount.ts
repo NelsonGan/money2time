@@ -4,6 +4,7 @@ import { useApp, useTransactions } from '~/context/AppContext';
 
 import { taxCountryRules } from '../countries/core';
 import { inTaxYear } from '../lib/entries';
+import { taxPeriod } from '../lib/period';
 
 /**
  * How many entries are tagged to claims across the open ledger's profiles,
@@ -20,11 +21,12 @@ export function useTaxClaimCount(): number {
     const byId = new Map(transactions.map((entry) => [entry.id, entry]));
     const linesByProfile = new Map(
       taxProfiles.map((profile) => {
-        const rules = taxCountryRules(profile.country)?.rules(profile.year, profile.answers);
+        const country = taxCountryRules(profile.country);
+        const rules = country?.rules(profile.year, profile.answers);
         return [
           profile.id,
           {
-            year: profile.year,
+            period: taxPeriod(country, profile.year),
             lines: new Map(rules?.lines.map((line) => [line.key, line])),
           },
         ];
@@ -39,7 +41,7 @@ export function useTaxClaimCount(): number {
       if (!profile || !line || !entry) continue;
       if (
         claim.amount == null &&
-        (entry.type !== line.entryType || !inTaxYear(entry, profile.year))
+        (entry.type !== line.entryType || !inTaxYear(entry, profile.period))
       ) {
         continue;
       }

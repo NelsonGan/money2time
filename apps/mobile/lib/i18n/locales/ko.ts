@@ -4030,7 +4030,8 @@ const ko = {
     item_count: '{{count}}건',
     item_count_one: '1건',
     used_of_cap: '{{used}} / {{cap}}',
-    checklist_row: '신고 체크리스트 · Form {{form}}',
+    checklist_row: '신고 체크리스트 · {{form}}',
+    form_name: 'Form {{form}}',
     due: '기한 {{date}}',
     line: {
       of_cap: '{{cap}} 중 {{used}}',
@@ -4135,7 +4136,7 @@ const ko = {
       gather: '준비물',
       copy_summary: '신고 요약 복사',
       copied: '신고 요약을 복사했습니다',
-      summary_header: '{{name}} · {{year}} · Form {{form}}',
+      summary_header: '{{name}} · {{year}} · {{form}}',
       summary_reliefs: '공제',
       summary_other: '소득, 기부 및 자카트',
       sg_summary_other: '소득, 기부 및 세액 감면',
@@ -4225,7 +4226,7 @@ const ko = {
       income_business: '사업 또는 프리랜서',
       income_rental: '임대',
       income_investment: '배당금 및 이자',
-      form_hint: 'Form {{form}}으로 신고합니다. 기한 {{date}}.',
+      form_hint: '{{form}}(으)로 신고합니다. 기한 {{date}}.',
       family_title: '가족',
       family_subtitle: '배우자와 자녀 공제는 이 답변으로 결정됩니다.',
       spouse_income_q: '배우자에게 소득이 있나요?',
@@ -4265,7 +4266,7 @@ const ko = {
       zakat_q: '자카트나 피트라를 내나요?',
       review_title: '준비 완료',
       review_subtitle: '이 프로필이 다루는 내용입니다.',
-      review_form: 'Form {{form}}, 기한 {{date}}',
+      review_form: '{{form}}, 기한 {{date}}',
       review_automatic: '자동 공제',
       review_edit: '답변은 언제든 바꿀 수 있습니다.',
       non_resident:
@@ -4950,13 +4951,12 @@ const ko = {
     reminders: {
       toggle: '알림',
       toggle_info:
-        '신고 기한 전, 분납일 전, 신고가 시작될 때, 그리고 연말 전에 공제를 받도록 12월에 알려 드려요.',
+        '신고 기한 전, 분납일 전, 신고가 시작될 때, 그리고 과세 연도가 끝나기 한 달 전에 알려 드려요.',
       year_end_title: '연말 전에 공제받으세요',
-      year_end_body:
-        '{{year}}년 공제는 12월 31일까지 낸 금액이 반영돼요. 남은 공제를 확인해 보세요.',
+      year_end_body: '{{year}} 공제는 {{date}}까지 낸 금액이 반영돼요. 남은 공제를 확인해 보세요.',
       season_title: '{{year}}년 신고 시기예요',
       season_body: '신고가 시작됐어요. 요약과 체크리스트가 준비돼 있어요.',
-      due_title: 'Form {{form}} 기한은 {{date}}예요',
+      due_title: '{{form}} 기한은 {{date}}예요',
       due_body: '{{name}}의 {{year}}년 신고를 기한 전에 마치세요.',
       deadline_body: '기한 내에 납부해 가산금을 피하세요.',
     },

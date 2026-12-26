@@ -5,6 +5,7 @@ import { taxReliefRepository } from '~/lib/repositories/taxReliefRepository';
 import { getPermissionStatus, replaceTaxReminders, TAX_RELIEF_URL } from '~/services/notifications';
 import { dateFromDayKeyLocal, dayKeyFromDateLocal } from '~/utils/formatters';
 
+import { copyText, formName } from '../lib/copy';
 import { formatTaxDate } from '../lib/format';
 import { TAX_REMINDER_PREFIX, type TaxReminder, taxReminders } from '../lib/reminders';
 
@@ -57,10 +58,13 @@ export function setTaxRemindersOff(next: boolean): void {
 function reminderCopy(reminder: TaxReminder): { title: string; body: string } {
   const params = { ...reminder.params };
   if (typeof params.date === 'string') params.date = formatTaxDate(params.date);
+  if (typeof params.form === 'string') {
+    params.form = formName({ form: params.form, formIsName: params.named === 1 });
+  }
   const t = (key: string) => I18n.t(`tax_relief.reminders.${reminder.kind}_${key}`, params);
   if (reminder.kind === 'deadline' && typeof reminder.params.copyKey === 'string') {
     return {
-      title: `${I18n.t(reminder.params.copyKey, params)} · ${params.date}`,
+      title: `${copyText({ key: reminder.params.copyKey, params })} · ${params.date}`,
       body: t('body'),
     };
   }

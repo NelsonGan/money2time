@@ -4130,7 +4130,8 @@ const fr = {
     item_count: '{{count}} éléments',
     item_count_one: '1 élément',
     used_of_cap: '{{used}} / {{cap}}',
-    checklist_row: 'Liste de dépôt · Form {{form}}',
+    checklist_row: 'Liste de dépôt · {{form}}',
+    form_name: 'Form {{form}}',
     due: 'Échéance {{date}}',
     line: {
       of_cap: '{{used}} sur {{cap}}',
@@ -4240,7 +4241,7 @@ const fr = {
       gather: 'À rassembler',
       copy_summary: 'Copier le récapitulatif',
       copied: 'Récapitulatif copié',
-      summary_header: '{{name}} · {{year}} · Form {{form}}',
+      summary_header: '{{name}} · {{year}} · {{form}}',
       summary_reliefs: 'Allègements',
       summary_other: 'Revenus, dons et zakat',
       sg_summary_other: 'Revenus, dons et abattements',
@@ -4341,7 +4342,7 @@ const fr = {
       income_business: 'Activité ou freelance',
       income_rental: 'Location',
       income_investment: 'Dividendes et intérêts',
-      form_hint: 'Vous déposerez le Form {{form}}. Échéance {{date}}.',
+      form_hint: 'Vous déposerez : {{form}}. Échéance {{date}}.',
       family_title: 'Votre famille',
       family_subtitle: 'Les allègements pour le conjoint et les enfants viennent de ces réponses.',
       spouse_income_q: 'Votre conjoint a-t-il des revenus ?',
@@ -4381,7 +4382,7 @@ const fr = {
       zakat_q: 'Payez-vous la zakat ou la fitrah ?',
       review_title: 'Tout est prêt',
       review_subtitle: 'Voici ce que couvre ce profil.',
-      review_form: 'Form {{form}}, échéance {{date}}',
+      review_form: '{{form}}, échéance {{date}}',
       review_automatic: 'Allègements automatiques',
       review_edit: 'Vous pouvez modifier ces réponses à tout moment.',
       non_resident:
@@ -5129,13 +5130,13 @@ const fr = {
     reminders: {
       toggle: 'Rappels',
       toggle_info:
-        'Avant l’échéance de votre déclaration, avant chaque acompte, à l’ouverture du dépôt, et en décembre pour déduire avant la fin de l’année.',
+        'Avant l’échéance de votre déclaration, avant chaque acompte, à l’ouverture du dépôt, et un mois avant la fin de l’année fiscale pour déduire à temps.',
       year_end_title: 'À déduire avant la fin de l’année',
       year_end_body:
-        'Vos allègements {{year}} comptent ce que vous payez jusqu’au 31 décembre. Voyez ce qu’il reste à déduire.',
+        'Vos allègements {{year}} comptent ce que vous payez jusqu’au {{date}}. Voyez ce qu’il reste à déduire.',
       season_title: 'C’est le moment de déposer {{year}}',
       season_body: 'Le dépôt est ouvert. Votre récapitulatif et votre liste sont prêts.',
-      due_title: 'Le Form {{form}} est dû le {{date}}',
+      due_title: '{{form}} : échéance le {{date}}',
       due_body: 'Déposez la déclaration {{year}} de {{name}} avant l’échéance.',
       deadline_body: 'Payez à temps pour éviter une pénalité.',
     },

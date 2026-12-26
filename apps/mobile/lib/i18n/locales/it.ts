@@ -4104,7 +4104,8 @@ const it = {
     item_count: '{{count}} voci',
     item_count_one: '1 voce',
     used_of_cap: '{{used}} / {{cap}}',
-    checklist_row: 'Checklist di presentazione · Modulo {{form}}',
+    checklist_row: 'Checklist di presentazione · {{form}}',
+    form_name: 'Modulo {{form}}',
     due: 'Scadenza {{date}}',
     line: {
       of_cap: '{{used}} di {{cap}}',
@@ -4214,7 +4215,7 @@ const it = {
       gather: 'Cosa preparare',
       copy_summary: 'Copia il riepilogo',
       copied: 'Riepilogo copiato',
-      summary_header: '{{name}} · {{year}} · Modulo {{form}}',
+      summary_header: '{{name}} · {{year}} · {{form}}',
       summary_reliefs: 'Detrazioni',
       summary_other: 'Reddito, donazioni e zakat',
       sg_summary_other: 'Reddito, donazioni e sgravi',
@@ -4312,7 +4313,7 @@ const it = {
       income_business: 'Attività o freelance',
       income_rental: 'Affitti',
       income_investment: 'Dividendi e interessi',
-      form_hint: 'Presenterai il modulo {{form}}. Scadenza {{date}}.',
+      form_hint: 'Presenterai: {{form}}. Scadenza {{date}}.',
       family_title: 'La tua famiglia',
       family_subtitle: 'Le detrazioni per coniuge e figli vengono da queste risposte.',
       spouse_income_q: 'Il tuo coniuge ha un reddito?',
@@ -4352,7 +4353,7 @@ const it = {
       zakat_q: 'Paghi zakat o fitrah?',
       review_title: 'Tutto pronto',
       review_subtitle: 'Ecco cosa copre questo profilo.',
-      review_form: 'Modulo {{form}}, scadenza {{date}}',
+      review_form: '{{form}}, scadenza {{date}}',
       review_automatic: 'Detrazioni automatiche',
       review_edit: 'Puoi cambiare queste risposte in qualsiasi momento.',
       non_resident:
@@ -5100,13 +5101,13 @@ const it = {
     reminders: {
       toggle: 'Promemoria',
       toggle_info:
-        'Prima della scadenza della dichiarazione, prima di ogni rata, all’apertura della presentazione e a dicembre, per detrarre prima della fine dell’anno.',
+        'Prima della scadenza della dichiarazione, prima di ogni rata, all’apertura della presentazione e un mese prima della fine dell’anno fiscale, per detrarre in tempo.',
       year_end_title: 'Detrai prima della fine dell’anno',
       year_end_body:
-        'Le tue detrazioni {{year}} contano quello che paghi entro il 31 dicembre. Guarda cosa resta da detrarre.',
+        'Le tue detrazioni {{year}} contano quello che paghi entro il {{date}}. Guarda cosa resta da detrarre.',
       season_title: 'È ora di presentare {{year}}',
       season_body: 'La presentazione è aperta. Riepilogo e checklist sono pronti.',
-      due_title: 'Il Form {{form}} scade il {{date}}',
+      due_title: '{{form}}: scade il {{date}}',
       due_body: 'Presenta la dichiarazione {{year}} di {{name}} prima della scadenza.',
       deadline_body: 'Paga in tempo per evitare una penale.',
     },

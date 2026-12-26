@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { useApp, useTransactions } from '~/context/AppContext';
 
 import { salaryPrefill } from '../lib/entries';
+import type { TaxPeriod } from '../lib/period';
 
 /**
  * The year's salary entries added up in the profile's currency (see
@@ -10,7 +11,7 @@ import { salaryPrefill } from '../lib/entries';
  * rental income (`claimedAsIncome`).
  */
 export function useSalaryPrefill(
-  year: number,
+  period: TaxPeriod,
   currency: string,
   claimedAsIncome: ReadonlyMap<string, number>,
 ): { salary: number; count: number } {
@@ -20,11 +21,11 @@ export function useSalaryPrefill(
     () =>
       salaryPrefill(
         transactions,
-        year,
+        period,
         currency,
         (accountId) => getAccountById(accountId)?.currency,
         claimedAsIncome,
       ),
-    [claimedAsIncome, currency, getAccountById, transactions, year],
+    [claimedAsIncome, currency, getAccountById, period, transactions],
   );
 }

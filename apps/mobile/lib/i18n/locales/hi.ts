@@ -4068,7 +4068,8 @@ const hi = {
     item_count: '{{count}} आइटम',
     item_count_one: '1 आइटम',
     used_of_cap: '{{used}} / {{cap}}',
-    checklist_row: 'फ़ाइलिंग चेकलिस्ट · Form {{form}}',
+    checklist_row: 'फ़ाइलिंग चेकलिस्ट · {{form}}',
+    form_name: 'Form {{form}}',
     due: 'अंतिम तिथि {{date}}',
     line: {
       of_cap: '{{cap}} में से {{used}}',
@@ -4175,7 +4176,7 @@ const hi = {
       gather: 'क्या जुटाएँ',
       copy_summary: 'फ़ाइलिंग सारांश कॉपी करें',
       copied: 'फ़ाइलिंग सारांश कॉपी हुआ',
-      summary_header: '{{name}} · {{year}} · Form {{form}}',
+      summary_header: '{{name}} · {{year}} · {{form}}',
       summary_reliefs: 'रिलीफ',
       summary_other: 'आय, दान और zakat',
       sg_summary_other: 'आय, दान और रिबेट',
@@ -4270,7 +4271,7 @@ const hi = {
       income_business: 'व्यवसाय या फ़्रीलांस',
       income_rental: 'किराया',
       income_investment: 'डिविडेंड और ब्याज',
-      form_hint: 'आप Form {{form}} फ़ाइल करेंगे। अंतिम तिथि {{date}}।',
+      form_hint: 'आप फ़ाइल करेंगे: {{form}}। अंतिम तिथि {{date}}।',
       family_title: 'आपका परिवार',
       family_subtitle: 'जीवनसाथी और बच्चों के रिलीफ इन जवाबों से आते हैं।',
       spouse_income_q: 'क्या आपके जीवनसाथी की आय है?',
@@ -4309,7 +4310,7 @@ const hi = {
       zakat_q: 'क्या आप zakat या fitrah देते हैं?',
       review_title: 'सब तैयार',
       review_subtitle: 'यह प्रोफ़ाइल इन्हें कवर करती है।',
-      review_form: 'Form {{form}}, अंतिम तिथि {{date}}',
+      review_form: '{{form}}, अंतिम तिथि {{date}}',
       review_automatic: 'अपने आप मिलने वाले रिलीफ',
       review_edit: 'आप ये जवाब कभी भी बदल सकते हैं।',
       non_resident:
@@ -5046,13 +5047,13 @@ const hi = {
     reminders: {
       toggle: 'रिमाइंडर',
       toggle_info:
-        'रिटर्न की नियत तारीख से पहले, हर किस्त से पहले, फ़ाइलिंग खुलने पर, और दिसंबर में, ताकि साल खत्म होने से पहले क्लेम कर सकें।',
+        'रिटर्न की नियत तारीख से पहले, हर किस्त से पहले, फ़ाइलिंग खुलने पर, और कर वर्ष खत्म होने से एक महीना पहले, ताकि समय पर क्लेम कर सकें।',
       year_end_title: 'साल खत्म होने से पहले क्लेम करें',
       year_end_body:
-        'आपकी {{year}} की राहतों में 31 दिसंबर तक का आपका भुगतान गिना जाता है। देखें कितना क्लेम बाकी है।',
+        'आपकी {{year}} की राहतों में {{date}} तक का आपका भुगतान गिना जाता है। देखें कितना क्लेम बाकी है।',
       season_title: '{{year}} फ़ाइल करने का समय',
       season_body: 'फ़ाइलिंग खुली है। आपका सारांश और चेकलिस्ट तैयार हैं।',
-      due_title: 'Form {{form}} की नियत तारीख {{date}} है',
+      due_title: '{{form}} की नियत तारीख {{date}} है',
       due_body: '{{name}} का {{year}} का रिटर्न समय सीमा से पहले फ़ाइल करें।',
       deadline_body: 'जुर्माने से बचने के लिए समय पर भुगतान करें।',
     },

@@ -4142,7 +4142,8 @@ const de = {
     item_count: '{{count}} Einträge',
     item_count_one: '1 Eintrag',
     used_of_cap: '{{used}} / {{cap}}',
-    checklist_row: 'Checkliste zur Abgabe · Form {{form}}',
+    checklist_row: 'Checkliste zur Abgabe · {{form}}',
+    form_name: 'Form {{form}}',
     due: 'Fällig {{date}}',
     line: {
       of_cap: '{{used}} von {{cap}}',
@@ -4253,7 +4254,7 @@ const de = {
       gather: 'Was du brauchst',
       copy_summary: 'Zusammenfassung kopieren',
       copied: 'Zusammenfassung kopiert',
-      summary_header: '{{name}} · {{year}} · Form {{form}}',
+      summary_header: '{{name}} · {{year}} · {{form}}',
       summary_reliefs: 'Erleichterungen',
       summary_other: 'Einkommen, Spenden und Zakat',
       sg_summary_other: 'Einkommen, Spenden und Steuerrabatte',
@@ -4352,7 +4353,7 @@ const de = {
       income_business: 'Gewerbe oder Freiberuf',
       income_rental: 'Vermietung',
       income_investment: 'Dividenden & Zinsen',
-      form_hint: 'Du reichst Form {{form}} ein. Fällig {{date}}.',
+      form_hint: 'Du reichst ein: {{form}}. Fällig {{date}}.',
       family_title: 'Deine Familie',
       family_subtitle:
         'Die Erleichterungen für Partner und Kinder ergeben sich aus diesen Antworten.',
@@ -4393,7 +4394,7 @@ const de = {
       zakat_q: 'Zahlst du Zakat oder Fitrah?',
       review_title: 'Alles bereit',
       review_subtitle: 'Das deckt dieses Profil ab.',
-      review_form: 'Form {{form}}, fällig {{date}}',
+      review_form: '{{form}}, fällig {{date}}',
       review_automatic: 'Automatische Erleichterungen',
       review_edit: 'Du kannst diese Antworten jederzeit ändern.',
       non_resident:
@@ -5141,13 +5142,13 @@ const de = {
     reminders: {
       toggle: 'Erinnerungen',
       toggle_info:
-        'Bevor deine Erklärung fällig ist, vor jeder Rate, wenn die Einreichung beginnt, und im Dezember, damit du vor Jahresende geltend machen kannst.',
+        'Bevor deine Erklärung fällig ist, vor jeder Rate, wenn die Einreichung beginnt, und einen Monat vor Ende des Steuerjahres, damit du rechtzeitig geltend machen kannst.',
       year_end_title: 'Vor Jahresende geltend machen',
       year_end_body:
-        'Deine Entlastungen für {{year}} zählen, was du bis 31. Dezember zahlst. Sieh nach, was noch übrig ist.',
+        'Deine Entlastungen für {{year}} zählen, was du bis {{date}} zahlst. Sieh nach, was noch übrig ist.',
       season_title: 'Zeit, {{year}} einzureichen',
       season_body: 'Die Einreichung ist offen. Deine Übersicht und Checkliste sind bereit.',
-      due_title: 'Form {{form}} ist am {{date}} fällig',
+      due_title: '{{form}} ist am {{date}} fällig',
       due_body: 'Reiche die Erklärung {{year}} von {{name}} vor Fristende ein.',
       deadline_body: 'Zahle pünktlich, um eine Strafe zu vermeiden.',
     },

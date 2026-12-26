@@ -14,6 +14,11 @@ export function formatTaxMoney(amount: number, currency: string, whole = false):
   return sign + (text.endsWith('.00') ? text.slice(0, -3) : text);
 }
 
+/** A share as a percentage ("19%", "13.15%"), to two decimals at most. */
+export function formatTaxPercent(share: number): string {
+  return `${(Math.round(share * 10_000) / 100).toLocaleString(I18n.locale)}%`;
+}
+
 /**
  * A date as a short local date. Takes a day key (`YYYY-MM-DD`, a deadline)
  * or a stored transaction date (an ISO instant, read in the local day it was

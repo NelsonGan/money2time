@@ -26,6 +26,8 @@ export interface TaxOverviewEntry {
   used: number;
   cap: number | null;
   automatic: boolean;
+  /** Worked out from pay, until the person adds the real figure. */
+  assumed: boolean;
   /** Nothing left under the limit. */
   full: boolean;
   items: number;
@@ -77,14 +79,18 @@ export function overviewEntries(
         used,
         cap: group.cap,
         automatic: false,
+        assumed: members.every((member) => member.assumed),
         full: used >= group.cap,
         items: keys.reduce((total, key) => total + activity.items(key), 0),
         missingReceipt: keys.some((key) => activity.missingReceipt(key)),
       });
       continue;
     }
+    // An automatic one that comes to nothing here (income too high, or
+    // something better instead) has nothing to say.
+    if (line.kind === 'auto' && line.autoOf && result.allowed === 0) continue;
     const relief = isReliefLine(line);
-    const effectiveCap = relief ? (line.offsetBy ? result.limit : line.cap) : null;
+    const effectiveCap = relief ? result.cap : null;
     entries.push({
       kind: 'line',
       key: line.key,
@@ -95,6 +101,7 @@ export function overviewEntries(
       used: relief ? result.allowed : result.claimed,
       cap: effectiveCap,
       automatic: line.kind === 'auto',
+      assumed: result.assumed,
       full:
         relief &&
         line.kind !== 'auto' &&

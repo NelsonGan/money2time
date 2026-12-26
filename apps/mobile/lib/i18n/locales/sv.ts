@@ -4086,7 +4086,8 @@ const sv = {
     item_count: '{{count}} poster',
     item_count_one: '1 post',
     used_of_cap: '{{used}} / {{cap}}',
-    checklist_row: 'Checklista för deklarationen · Formulär {{form}}',
+    checklist_row: 'Checklista för deklarationen · {{form}}',
+    form_name: 'Formulär {{form}}',
     due: 'Förfaller {{date}}',
     line: {
       of_cap: '{{used}} av {{cap}}',
@@ -4194,7 +4195,7 @@ const sv = {
       gather: 'Vad du behöver samla',
       copy_summary: 'Kopiera sammanfattningen',
       copied: 'Sammanfattningen kopierad',
-      summary_header: '{{name}} · {{year}} · Formulär {{form}}',
+      summary_header: '{{name}} · {{year}} · {{form}}',
       summary_reliefs: 'Avdrag',
       summary_other: 'Inkomst, gåvor och zakat',
       sg_summary_other: 'Inkomst, gåvor och skattereduktioner',
@@ -4292,7 +4293,7 @@ const sv = {
       income_business: 'Företag eller frilans',
       income_rental: 'Uthyrning',
       income_investment: 'Utdelning och ränta',
-      form_hint: 'Du lämnar in formulär {{form}}. Förfaller {{date}}.',
+      form_hint: 'Du lämnar in: {{form}}. Förfaller {{date}}.',
       family_title: 'Din familj',
       family_subtitle: 'Avdragen för make/maka och barn kommer från de här svaren.',
       spouse_income_q: 'Har din make/maka inkomst?',
@@ -4332,7 +4333,7 @@ const sv = {
       zakat_q: 'Betalar du zakat eller fitrah?',
       review_title: 'Klart',
       review_subtitle: 'Det här täcker profilen.',
-      review_form: 'Formulär {{form}}, förfaller {{date}}',
+      review_form: '{{form}}, förfaller {{date}}',
       review_automatic: 'Automatiska avdrag',
       review_edit: 'Du kan ändra de här svaren när som helst.',
       non_resident:
@@ -5077,13 +5078,13 @@ const sv = {
     reminders: {
       toggle: 'Påminnelser',
       toggle_info:
-        'Innan din deklaration ska in, före varje delbetalning, när deklarationen öppnar och i december för att yrka avdrag före årets slut.',
+        'Innan din deklaration ska in, före varje delbetalning, när deklarationen öppnar och en månad före skatteårets slut för att hinna yrka avdrag.',
       year_end_title: 'Yrka avdrag före årets slut',
       year_end_body:
-        'Dina avdrag för {{year}} räknas efter vad du betalar senast 31 december. Se vad som återstår att yrka.',
+        'Dina avdrag för {{year}} räknas efter vad du betalar senast {{date}}. Se vad som återstår att yrka.',
       season_title: 'Dags att deklarera {{year}}',
       season_body: 'Deklarationen är öppen. Din sammanfattning och checklista är klara.',
-      due_title: 'Form {{form}} ska in {{date}}',
+      due_title: '{{form}} ska in {{date}}',
       due_body: 'Lämna in {{name}}s deklaration för {{year}} före tidsfristen.',
       deadline_body: 'Betala i tid för att undvika en avgift.',
     },

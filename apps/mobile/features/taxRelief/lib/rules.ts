@@ -1,8 +1,24 @@
+import type { TaxIncomeFigures } from './estimate';
+
 /**
  * The shape of one country's tax rules for one year of assessment: the lines
  * of a return a profile tracks, their caps, and the rate bands. A country's
  * module (countries/malaysia) builds these from the profile's setup answers.
  */
+
+/** What a limit tied to income, or a country's own arithmetic (`compute`), reads. */
+export interface TaxContext {
+  income: TaxIncomeFigures;
+  /** Business and rental income less their expenses; below zero for a loss. */
+  businessNet: number;
+  rentalNet: number;
+  /** All of it added up, the spouse's too on a joint return, never below zero. */
+  total: number;
+  /** What a line gives (its deduction or credit), once it is worked out: lines go in order. */
+  value: (key: string) => number;
+  /** What was claimed on any line, before its limits. */
+  claimed: (key: string) => number;
+}
 
 /**
  * - auto: given by the setup answers alone (the individual relief, children).
@@ -64,6 +80,36 @@ export interface TaxLine {
   more?: boolean;
   /** A deduction that counts in full, outside `donationShare` (gifts to the government). */
   fullDeduction?: boolean;
+
+  // For a country with its own arithmetic (`TaxYearRules.compute`).
+
+  /** `tax`: comes off the tax itself, as a credit. Absent: comes off income. */
+  effect?: 'income' | 'tax';
+  /** The share of what counts that comes off (0.19 for a 19% credit). Absent: all of it. */
+  rate?: number;
+  /** What the counted amount gives, by a scale one rate does not describe. */
+  gives?: (counted: number, context: TaxContext) => number;
+  /** Nothing counts up to here; with `floorShare` too, up to the lower of the two. */
+  floor?: number;
+  /** The floor as a share of `TaxYearRules.base`. */
+  floorShare?: number;
+  /** The limit as a share of `TaxYearRules.base`, within `cap` when there is one. */
+  capShare?: number;
+  /** A limit or a floor by a formula of its own, once there is income to work it out from. */
+  capOf?: (context: TaxContext) => number;
+  floorOf?: (context: TaxContext) => number;
+  /** What an `auto` line gives once there is income; `autoAmount` until then. */
+  autoOf?: (context: TaxContext) => number;
+  /** Counted as this until the person adds the real figure (compulsory contributions, from pay). */
+  assumed?: (context: TaxContext) => number;
+  /** The lump sum given anyway, which this line's costs count only once they beat (with others like it). */
+  beats?: number;
+  /** Paid out when it is more than the tax. */
+  refundable?: boolean;
+  /** The line as the return names it, in the return's language. */
+  official?: string;
+  /** The rule behind it (`§ 10b EStG`). */
+  law?: string;
 }
 
 /**
@@ -73,6 +119,8 @@ export interface TaxLine {
 export interface TaxCapGroup {
   key: string;
   cap: number;
+  /** The limit as a share of `TaxYearRules.base`, within `cap`. */
+  capShare?: number;
   /** A bundled category icon id, for the group's row. */
   icon: string;
 }
@@ -106,6 +154,37 @@ export interface TaxYearRules {
   rebate: { threshold: number; amount: number; spouseLines: readonly string[] };
   /** Assessed jointly: the spouse's income is added to the user's. */
   joint: boolean;
+  /**
+   * The country's own arithmetic, where bands, reliefs and a rebate alone do
+   * not give the tax (credits, splitting, an allowance that shrinks with
+   * income). It gets every line worked out; without it, estimateTax follows
+   * the steps Malaysia and Singapore share.
+   */
+  compute?: (context: TaxContext) => TaxWorkings;
+  /** The income `capShare` and `floorShare` are shares of. Absent: all of it. */
+  base?: (context: TaxContext) => number;
+}
+
+/** A tax worked out beside the main one: a surcharge, a levy, a municipal or church tax. */
+export interface TaxExtra {
+  /** Its name, `extras.<key>` in the tax copy. */
+  key: string;
+  amount: number;
+}
+
+/** What a country's own arithmetic gives: the estimate, step by step. */
+export interface TaxWorkings {
+  /** Everything that comes off income, as the return adds it up. */
+  deductions: number;
+  /** The income the rates apply to. */
+  chargeable: number;
+  /** The tax on it, before credits. */
+  tax: number;
+  /** Credits, as far as they are used. */
+  credits: number;
+  extras?: readonly TaxExtra[];
+  /** Tax less credits, with the extras: what the year costs. Below zero when credits are paid out. */
+  payable: number;
 }
 
 /** Tax on `chargeable` income through `bands`. Pure. */

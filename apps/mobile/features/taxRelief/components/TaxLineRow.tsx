@@ -7,6 +7,7 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 
+import { taxText } from '../lib/copy';
 import { TaxPill, TaxProgressBar } from './TaxUi';
 
 export interface TaxLineRowProps {
@@ -20,6 +21,8 @@ export interface TaxLineRowProps {
   automatic?: boolean;
   /** The limit (or the limit it shares) has nothing left. */
   full?: boolean;
+  /** Worked out from pay, until the real figure is added. */
+  assumed?: boolean;
   /** Claims on it. */
   items: number;
   /** A claim on it is missing its receipt. */
@@ -42,6 +45,7 @@ export function TaxLineRow({
   ratio,
   automatic = false,
   full = false,
+  assumed = false,
   items,
   missingReceipt = false,
   entered = false,
@@ -52,6 +56,7 @@ export function TaxLineRow({
 
   let trailing: React.ReactNode;
   if (automatic) trailing = <TaxPill label={I18n.t('tax_relief.automatic_badge')} tone="success" />;
+  else if (assumed) trailing = <TaxPill label={taxText('estimated')} />;
   else if (full) trailing = <TaxPill label={I18n.t('tax_relief.full_badge')} tone="success" />;
   else if (items > 0)
     trailing = (

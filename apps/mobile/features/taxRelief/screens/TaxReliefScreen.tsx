@@ -47,7 +47,14 @@ import { TaxPill, TaxSectionLabel } from '../components/TaxUi';
 import { useSalaryPrefill } from '../hooks/useSalaryPrefill';
 import { useSnapReceipt } from '../hooks/useSnapReceipt';
 import { type TaxProfileView, useTaxProfileView } from '../hooks/useTaxProfileView';
-import { groupTitle, lineTitle, profileLabel, sectionNote } from '../lib/copy';
+import {
+  countryText,
+  formName,
+  groupTitle,
+  lineTitle,
+  profileLabel,
+  sectionNote,
+} from '../lib/copy';
 import { formatTaxDate, formatTaxMoney } from '../lib/format';
 import {
   incomeRows,
@@ -119,9 +126,10 @@ export function TaxReliefScreen() {
   const info = (
     <InfoTooltipButton
       title={I18n.t('tax_relief.title')}
-      infoTooltip={`${I18n.t('tax_relief.subtitle')}\n\n${I18n.t(
-        view?.country.copy.disclaimer ?? 'tax_relief.filing.disclaimer',
-      )}`}
+      infoTooltip={[
+        I18n.t('tax_relief.subtitle'),
+        ...(view ? [countryText(view.country, 'disclaimer')] : []),
+      ].join('\n\n')}
     />
   );
 
@@ -331,12 +339,12 @@ function ProfileBody({ view }: { view: TaxProfileView }) {
 
   const { main, more } = useMemo(
     () =>
-      overviewEntries(estimate.lines, rules.groups, {
+      overviewEntries(estimate.lines, estimate.groups, {
         items: (key) => view.claimsByLine.get(key)?.length ?? 0,
         missingReceipt: (key) =>
           (view.claimsByLine.get(key) ?? []).some((claim) => claim.missingReceipt),
       }),
-    [estimate.lines, rules.groups, view.claimsByLine],
+    [estimate.groups, estimate.lines, view.claimsByLine],
   );
 
   const open = (entry: TaxOverviewEntry) =>
@@ -368,6 +376,7 @@ function ProfileBody({ view }: { view: TaxProfileView }) {
           ratio={entry.cap ? entry.used / entry.cap : null}
           automatic={entry.automatic}
           full={entry.full}
+          assumed={entry.assumed}
           items={entry.items}
           missingReceipt={entry.missingReceipt}
           first={index === 0}
@@ -386,7 +395,7 @@ function ProfileBody({ view }: { view: TaxProfileView }) {
   );
   // Until income is saved, Income & tax paid prefills salary from the year's
   // salary entries: the row says what it found rather than RM0.
-  const prefill = useSalaryPrefill(profile.year, rules.currency, view.claimedAsIncome);
+  const prefill = useSalaryPrefill(view.period, rules.currency, view.claimedAsIncome);
   const salaryFound =
     !view.income.confirmed && view.income.salary === 0 && prefill.count > 0
       ? I18n.t('tax_relief.income.salary_found', { amount: money(prefill.salary) })
@@ -473,11 +482,11 @@ function ProfileBody({ view }: { view: TaxProfileView }) {
         return (
           <View key={section}>
             <TaxSectionLabel
-              title={I18n.t(
+              title={
                 section === 'adjustments'
-                  ? view.country.copy.adjustmentsSection
-                  : `tax_relief.section.${section}`,
-              )}
+                  ? countryText(view.country, 'adjustmentsSection')
+                  : I18n.t(`tax_relief.section.${section}`)
+              }
               info={sectionNote(key) || undefined}
             />
             {renderEntries(entries)}
@@ -506,7 +515,9 @@ function ProfileBody({ view }: { view: TaxProfileView }) {
         >
           <ClipboardList size={20} color={themeColors.primary} />
           <View className="flex-1">
-            <Text variant="body">{I18n.t('tax_relief.checklist_row', { form: filing.form })}</Text>
+            <Text variant="body">
+              {I18n.t('tax_relief.checklist_row', { form: formName(filing) })}
+            </Text>
             <Text variant="caption" tone="muted">
               {profile.filedAt
                 ? I18n.t('tax_relief.filing.filed_on', {

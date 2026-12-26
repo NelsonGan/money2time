@@ -4093,7 +4093,8 @@ const pl = {
     item_count: 'Pozycje: {{count}}',
     item_count_one: '1 pozycja',
     used_of_cap: '{{used}} / {{cap}}',
-    checklist_row: 'Lista do zeznania · Form {{form}}',
+    checklist_row: 'Lista do zeznania · {{form}}',
+    form_name: 'Form {{form}}',
     due: 'Termin: {{date}}',
     line: {
       of_cap: '{{used}} z {{cap}}',
@@ -4200,7 +4201,7 @@ const pl = {
       gather: 'Co zebrać',
       copy_summary: 'Kopiuj podsumowanie zeznania',
       copied: 'Skopiowano podsumowanie zeznania',
-      summary_header: '{{name}} · {{year}} · Form {{form}}',
+      summary_header: '{{name}} · {{year}} · {{form}}',
       summary_reliefs: 'Ulgi',
       summary_other: 'Dochód, darowizny i zakat',
       sg_summary_other: 'Dochód, darowizny i zniżki',
@@ -4298,7 +4299,7 @@ const pl = {
       income_business: 'Firma lub freelance',
       income_rental: 'Wynajem',
       income_investment: 'Dywidendy i odsetki',
-      form_hint: 'Złożysz Form {{form}}. Termin: {{date}}.',
+      form_hint: 'Złożysz: {{form}}. Termin: {{date}}.',
       family_title: 'Twoja rodzina',
       family_subtitle: 'Ulgi na małżonka i dzieci wynikają z tych odpowiedzi.',
       spouse_income_q: 'Czy Twój małżonek ma dochód?',
@@ -4338,7 +4339,7 @@ const pl = {
       zakat_q: 'Czy płacisz zakat lub fitrah?',
       review_title: 'Gotowe',
       review_subtitle: 'Oto, co obejmuje ten profil.',
-      review_form: 'Form {{form}}, termin {{date}}',
+      review_form: '{{form}}, termin {{date}}',
       review_automatic: 'Ulgi automatyczne',
       review_edit: 'Te odpowiedzi możesz zmienić w każdej chwili.',
       non_resident:
@@ -5081,13 +5082,13 @@ const pl = {
     reminders: {
       toggle: 'Przypomnienia',
       toggle_info:
-        'Przed terminem zeznania, przed każdą ratą, gdy ruszy składanie i w grudniu, by skorzystać z ulg przed końcem roku.',
+        'Przed terminem zeznania, przed każdą ratą, gdy ruszy składanie i miesiąc przed końcem roku podatkowego, by zdążyć skorzystać z ulg.',
       year_end_title: 'Skorzystaj z ulg przed końcem roku',
       year_end_body:
-        'Ulgi za {{year}} liczą to, co zapłacisz do 31 grudnia. Zobacz, co jeszcze możesz odliczyć.',
+        'Ulgi za {{year}} liczą to, co zapłacisz do {{date}}. Zobacz, co jeszcze możesz odliczyć.',
       season_title: 'Czas na zeznanie za {{year}}',
       season_body: 'Składanie jest otwarte. Podsumowanie i lista kontrolna są gotowe.',
-      due_title: 'Form {{form}}: termin {{date}}',
+      due_title: '{{form}}: termin {{date}}',
       due_body: 'Złóż zeznanie za {{year}} dla {{name}} przed terminem.',
       deadline_body: 'Zapłać w terminie, by uniknąć kary.',
     },
