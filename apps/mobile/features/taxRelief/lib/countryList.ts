@@ -51,7 +51,7 @@ export const OTHER_COUNTRY = 'other';
  * (`<reason>_title`, `<reason>_body` in the tax copy): asking for them would
  * not help.
  */
-const NOTHING_TO_CLAIM: Record<string, 'nothing' | 'no_reliefs'> = {
+const NOTHING_TO_CLAIM: Record<string, 'nothing'> = {
   AE: 'nothing',
   BN: 'nothing',
   SA: 'nothing',
@@ -63,7 +63,7 @@ export interface CountryChoice {
   flag: string | null;
   supported: boolean;
   /** Why it will not be supported, when that is known. */
-  nothingToClaim: 'nothing' | 'no_reliefs' | null;
+  nothingToClaim: 'nothing' | null;
 }
 
 let displayNames: Intl.DisplayNames | null | undefined;

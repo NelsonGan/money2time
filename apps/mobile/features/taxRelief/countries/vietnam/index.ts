@@ -12,6 +12,7 @@ import {
   sum,
   type TaxYearFigures,
   throughBands,
+  workday,
 } from '../../lib/standard';
 
 /** What changes between Vietnam's tax years, in dong. */
@@ -249,7 +250,11 @@ export const vietnam = defineCountry({
       form: salary || !(business || rental) ? '02/QTT-TNCN' : business ? '02/CNKD-TNCN' : '01/BĐS',
       url: 'https://dichvucong.gdt.gov.vn',
       due:
-        salary || !(business || rental) ? undefined : business ? `${next}-03-31` : `${next}-01-31`,
+        salary || !(business || rental)
+          ? undefined
+          : business
+            ? `${next}-03-31`
+            : workday(`${next}-01-31`),
       keep: 10,
       // Pay, a business and rent each have a return and a day of their own.
       schedule: [

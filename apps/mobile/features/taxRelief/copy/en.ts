@@ -13,8 +13,6 @@ const en = {
   estimated: 'Estimated',
   nothing_title: '{{country}} has no personal income tax',
   nothing_body: 'There is nothing to claim or file.',
-  no_reliefs_title: 'Nothing to claim in {{country}}',
-  no_reliefs_body: 'Its income tax has no personal reliefs, so there is nothing to track.',
   non_resident:
     'Non-residents pay tax under other rules, mostly without these claims, so there is nothing to track.',
 
@@ -117,8 +115,10 @@ const en = {
     estimated: 'Estimated from your pay until you add the real figure.',
     group: 'These share one {{cap}} limit.',
     on_return: 'On your return: {{name}}',
-    gb_pension: 'Your provider adds 20% itself. What you pay above the basic rate comes back here.',
-    gb_gift_aid: 'The charity adds 20% itself. What you pay above the basic rate comes back here.',
+    gb_pension:
+      'Your provider claims the basic rate and adds it itself. What you pay above that rate comes back here.',
+    gb_gift_aid:
+      'The charity claims the basic rate and adds it itself. What you pay above that rate comes back here.',
     ca_credit: 'Comes off your tax at the lowest federal and provincial rates.',
     fr_real_costs: 'Counts instead of the ten percent taken off your pay, when it is more.',
     pt_union: 'Comes off your income twice over.',
@@ -277,15 +277,6 @@ const en = {
     vn_region: {
       title: 'Minimum wage region of your workplace',
       info: 'It sets how much of your pay unemployment insurance is taken from. Big cities are mostly region I.',
-    },
-    trade: {
-      title: 'What does your business do?',
-      options: {
-        services: 'Services',
-        goods: 'Selling goods',
-        production: 'Production or transport',
-        other: 'Something else',
-      },
     },
     vn_dependants: {
       title: 'People who depend on you',
@@ -1383,8 +1374,6 @@ const en = {
   counts: {
     child_under: 'Under {{age}}',
     child_between: '{{from}} to {{to}}',
-    child_from: '{{age}} or older',
-    child_studying: '{{from}} to {{to}}, studying',
     child_disabled: 'With a disability',
     hk_children_older: 'Older children',
     hk_children_young: 'Born this tax year or the one before',

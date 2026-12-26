@@ -13,6 +13,7 @@ import {
   statement,
   sum,
   type TaxYearFigures,
+  workday,
 } from '../../lib/standard';
 
 /** What changes between Danish income years, in kroner. */
@@ -415,7 +416,7 @@ export const denmark = defineCountry({
       form: longer ? 'Oplysningsskema' : 'Årsopgørelse',
       url: 'https://www.tastselv.skat.dk',
       due: longer ? (y.year === 2027 ? '2028-07-03' : `${y.year + 1}-07-01`) : undefined,
-      payBy: `${y.year + 1}-07-01`,
+      payBy: workday(`${y.year + 1}-07-01`),
       keep: 5,
       // B-skat: ten payments, none in June or December.
       schedule: a.incomeTypes.some((type) => type !== 'salary')

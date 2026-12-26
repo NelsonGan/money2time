@@ -104,6 +104,7 @@ it('files pay, a business and rent by their own days', () => {
   expect(vietnam.filing(2026, { incomeTypes: ['business'] }).dueDate).toBe('2027-03-31');
   expect(vietnam.filing(2026, { incomeTypes: ['rental'] })).toMatchObject({
     form: '01/BĐS',
-    dueDate: '2027-01-31',
+    // 31 January is a Sunday.
+    dueDate: '2027-02-01',
   });
 });

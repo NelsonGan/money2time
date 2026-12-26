@@ -14,6 +14,7 @@ import {
   sum,
   type TaxYearFigures,
   throughBands,
+  workday,
 } from '../../lib/standard';
 
 /** What changes between Australian income years, in dollars. */
@@ -61,7 +62,8 @@ const Y2026: AustraliaFigures = {
     'Checked against the Treasury’s 2026 tax cut tables (88 figures)',
   ],
   opens: '2027-07-01',
-  due: '2027-10-31',
+  // 31 October is a Sunday.
+  due: '2027-11-01',
   bands: [[18_200, 0], [45_000, 0.15], ...TOP],
   worker: 0,
   senior: [
@@ -533,7 +535,7 @@ export const australia = defineCountry({
   filing: (y, a) => ({
     form: 'Individual tax return',
     url: 'https://my.gov.au',
-    payBy: `${y.year + 1}-11-21`,
+    payBy: workday(`${y.year + 1}-11-21`),
     keep: 5,
     schedule: a.incomeTypes.some((type) => type !== 'salary')
       ? [
