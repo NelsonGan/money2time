@@ -92,6 +92,8 @@ const en = {
     gb_gift_aid: 'The charity adds 20% itself. What you pay above the basic rate comes back here.',
     ca_credit: 'Comes off your tax at the lowest federal and provincial rates.',
     fr_real_costs: 'Counts instead of the ten percent taken off your pay, when it is more.',
+    pt_union: 'Comes off your income twice over.',
+    pt_self_social: 'Comes off your business income, for the part above a tenth of your receipts.',
   },
 
   /** Taxes worked out beside income tax, as rows of the estimate. */
@@ -123,6 +125,8 @@ const en = {
     fr_high_income: 'High-income contribution',
     nl_adjustment: 'Limit on deductions at the top rate',
     nl_health: 'Health insurance contribution (Zvw)',
+    it_region: 'Regional surcharge',
+    it_town: 'Municipal surcharge',
   },
 
   filing: {
@@ -146,6 +150,9 @@ const en = {
     ca_open:
       'Start {{form}} for {{year}} in {{portal}} software, and let it fill in your slips from your {{login}}.',
     ca_quebec: 'File Quebec’s own return (TP-1) with Revenu Québec too, by the same day.',
+    it_payroll:
+      'Your employer adds the refund to your pay from July, or takes what is due from it.',
+    pt_invoices: 'Check your invoices in e-Fatura by the end of February.',
   },
   checklist: {
     document: 'Your {{document}} for {{year}}, from each employer.',
@@ -710,6 +717,137 @@ const en = {
         special: 'Special',
       },
     },
+    it_region: {
+      title: 'Region on 1 January',
+    },
+    it_town_rate: {
+      title: 'Your town’s surcharge rate',
+      info: '“Addizionale comunale”, on your payslip or the finance ministry’s site. Most towns take 0.8%.',
+    },
+    it_town_free: {
+      title: 'Income your town leaves free',
+      info: 'Below it the town takes nothing; above it, all of your income counts. 0 when there is no such limit.',
+    },
+    it_pensioner: {
+      title: 'Do you get a pension instead of pay?',
+      info: 'Enter the pension as your salary.',
+    },
+    it_regime: {
+      title: 'How is your business taxed?',
+      info: 'The flat-rate scheme (regime forfettario) takes 15%, or 5% in a new business’s first five years.',
+      options: {
+        ordinary: 'Ordinary, on fees less costs',
+        flat15: 'Flat rate, 15%',
+        flat5: 'Flat rate, 5%',
+      },
+    },
+    it_coefficient: {
+      title: 'Profit share of your activity',
+      info: 'The part of your receipts the flat-rate scheme taxes: 78% for professions, 40% for trade and food, 67% for most others.',
+    },
+    it_letting: {
+      title: 'How is your rent taxed?',
+      options: {
+        flat: 'Flat tax (cedolare secca)',
+        agreed: 'Flat tax, agreed rent',
+        ordinary: 'With your other income',
+      },
+    },
+    it_tenant: {
+      title: 'Do you rent your main home?',
+      info: 'Moved: an employee who moved over 100 km to another region in the last three years. Young: aged 20 to 30, in the first four years.',
+      options: {
+        none: 'No',
+        free: 'Yes, at a free rent',
+        agreed: 'Yes, at an agreed rent',
+        moved: 'Yes, I moved for work',
+        young: 'Yes, as a young tenant',
+      },
+    },
+    it_spouse: {
+      title: 'Does your spouse earn €2,840.51 or less?',
+    },
+    it_family: {
+      title: 'Family you support',
+      info: 'Children with an income up to €4,000 to the age of 24, or up to €2,840.51 above it. Parents live with you on little income.',
+    },
+    it_whole: {
+      title: 'Do you claim the children in full?',
+      info: 'Parents share them half and half, or the one with the higher income takes all.',
+    },
+    pt_place: {
+      title: 'Where do you live?',
+      options: {
+        mainland: 'Mainland Portugal',
+      },
+    },
+    pt_town_rate: {
+      title: 'Your town’s share of the tax',
+      info: 'Towns keep up to 5% and may give part of it back. The rate is on Portal das Finanças; 5% gives nothing back.',
+    },
+    pt_filing: {
+      title: 'How do you file?',
+      info: 'Couples may choose either way each year.',
+      options: {
+        single: 'Single',
+        joint: 'Together with my spouse',
+        separate: 'Married, separately',
+      },
+    },
+    pt_age: {
+      title: 'Your age on 1 January',
+    },
+    pt_jovem: {
+      title: 'IRS Jovem',
+      info: 'Up to 35, and not on your parents’ return. Count the years you filed a return of your own.',
+      options: {
+        none: 'No',
+        first: '1st year',
+        second: '2nd to 4th year',
+        fifth: '5th to 7th year',
+        eighth: '8th to 10th year',
+      },
+    },
+    pt_trade: {
+      title: 'What does your business do?',
+      options: {
+        professions: 'A listed profession',
+        services: 'Other services',
+        sales: 'Sales, food or hotels',
+      },
+    },
+    pt_started: {
+      title: 'Year of your activity',
+      options: {
+        first: '1st',
+        second: '2nd',
+        later: '3rd or later',
+      },
+    },
+    pt_lease: {
+      title: 'What do you let?',
+      options: {
+        moderate: 'A home, up to €2,300 a month',
+        usual: 'A home, other rent',
+        five: 'A home, lease of 5 years or more',
+        ten: 'A home, lease of 10 years or more',
+        twenty: 'A home, lease of 20 years or more',
+        other: 'Not a home',
+      },
+    },
+    pt_disability: {
+      title: 'Certified disability',
+      options: {
+        none: 'None or below 60%',
+      },
+    },
+    pt_family: {
+      title: 'People in your household',
+      info: 'Children up to 25 who earn no more than the minimum wage. Parents live with you on a minimum pension.',
+    },
+    pt_lone_parent: {
+      title: 'Are you a single-parent household?',
+    },
   },
   options: {
     single: 'Single',
@@ -788,6 +926,9 @@ const en = {
     es_parents_65: 'Parents of 65 to 74',
     es_parents_75: 'Parents of 75 or older',
     es_disabled_family: 'Of all these, with a disability',
+    it_parents: 'Parents or grandparents living with you',
+    pt_parents: 'Parents or grandparents living with you',
+    pt_disabled_family: 'Of all these, with a disability of 60% or more',
   },
 
   groups: {
@@ -2427,6 +2568,249 @@ const en = {
       title: 'Nursery',
       allowed: 'Enrolment, attendance and meals at an authorised centre',
       not_allowed: 'What vouchers or a grant paid\nMonths attended only in part',
+    },
+    it_work: {
+      title: 'Credit for work or pension',
+      allowed: 'Everyone with pay, a pension or a business, less as income grows',
+    },
+    it_wedge: {
+      title: 'Extra credit for employees',
+      allowed: 'Pay between €20,000 and €40,000',
+    },
+    it_spouse: {
+      title: 'Spouse',
+      allowed: 'A husband, wife or civil partner with little income',
+    },
+    it_children: {
+      title: 'Children from 21 to 29',
+      allowed:
+        'Children with little income\nFor younger ones INPS pays the family allowance instead',
+    },
+    it_parents: {
+      title: 'Parents at home',
+      allowed: 'Parents and grandparents on little income who live with you',
+    },
+    it_tenant: {
+      title: 'Tenant’s credit',
+      allowed: 'A registered lease on your main home\nPaid out even when you owe no tax',
+    },
+    it_medical: {
+      title: 'Medical costs',
+      allowed:
+        'Visits, tests, dentist and medicines with your tax code on the receipt\nFamily you support too',
+      not_allowed: 'Board in a care home\nWhat insurance paid back',
+    },
+    it_mortgage: {
+      title: 'Mortgage interest',
+      allowed: 'Interest and the loan’s notary fee for your main home',
+      not_allowed: 'A second home\nThe notary fee for the purchase',
+    },
+    it_renovation: {
+      title: 'Renovation, main home',
+      allowed:
+        'The full cost of the works, again in each of the ten years\nPaid by the special transfer (bonifico parlante)',
+      not_allowed: 'Ordinary upkeep of your own flat\nCash and cards',
+    },
+    it_renovation_other: {
+      title: 'Renovation, other homes',
+      allowed: 'The full cost of the works, again in each of the ten years',
+      not_allowed: 'Ordinary upkeep of your own flat\nCash and cards',
+    },
+    it_furniture: {
+      title: 'Furniture & appliances',
+      allowed: 'Bought for a home you renovate, in full, again in each of the ten years',
+      not_allowed: 'Without a renovation\nCash',
+    },
+    it_school: {
+      title: 'School',
+      allowed: 'Fees, canteen, trips and school bus, nursery to upper secondary',
+      not_allowed: 'Crèche\nBooks and stationery',
+    },
+    it_creche: {
+      title: 'Crèche',
+      allowed: 'Fees for children under 3',
+      not_allowed: 'A year in which INPS pays the crèche bonus',
+    },
+    it_sport: {
+      title: 'Children’s sport',
+      allowed: 'Club, gym or pool for children aged 5 to 18',
+      not_allowed: 'Clothing and equipment\nSports for adults',
+    },
+    it_university: {
+      title: 'University',
+      allowed: 'Fees of a state university\nA private one, up to the yearly amount for its subject',
+      not_allowed: 'Rent and books',
+    },
+    it_student_rent: {
+      title: 'Student rent',
+      allowed: 'A lease for a student at a university over 100 km away, in another province',
+      not_allowed: 'The deposit, building charges and agency fees',
+    },
+    it_transport: {
+      title: 'Transport passes',
+      allowed: 'Monthly and yearly passes, for the family too',
+      not_allowed: 'Single tickets',
+    },
+    it_insurance: {
+      title: 'Life & accident insurance',
+      allowed: 'Cover for death or permanent disability',
+      not_allowed: 'Car insurance\nSavings policies',
+    },
+    it_vet: {
+      title: 'Vet',
+      allowed: 'Visits, operations and medicines for your pets',
+      not_allowed: 'Pet food',
+    },
+    it_carer: {
+      title: 'Carer',
+      allowed:
+        'Pay of someone who looks after a person who cannot manage alone, with a medical certificate',
+      not_allowed: 'Childcare and cleaning',
+    },
+    it_donations: {
+      title: 'Donations',
+      allowed: 'Registered charities (ETS), by card or transfer',
+      not_allowed: 'Cash\nThe same gift taken off income instead',
+    },
+    it_volunteers: {
+      title: 'Volunteer bodies',
+      allowed: 'Registered volunteer organisations, by card or transfer',
+      not_allowed: 'Cash',
+    },
+    it_aid: {
+      title: 'Disaster & humanitarian aid',
+      allowed: 'Recognised bodies and government appeals',
+      not_allowed: 'Cash',
+    },
+    it_party: {
+      title: 'Political parties',
+      allowed: 'Registered parties, by card or transfer',
+      not_allowed: 'Cash\nMembership of a union',
+    },
+    it_pension_fund: {
+      title: 'Pension fund',
+      allowed: 'Your own and your employer’s payments into a pension fund',
+      not_allowed: 'What your employer already took off your pay',
+    },
+    it_contributions: {
+      title: 'Social contributions',
+      allowed: 'INPS for the self-employed, voluntary payments and degree years bought back',
+      not_allowed: 'INPS already taken from your pay',
+    },
+    it_domestic: {
+      title: 'Domestic staff',
+      allowed: 'The employer’s INPS share for a cleaner, nanny or carer',
+      not_allowed: 'Their wages',
+    },
+    it_church: {
+      title: 'Churches',
+      allowed: 'Gifts to the clergy funds of recognised churches',
+      not_allowed: 'Collections in cash',
+    },
+    pt_specific: {
+      title: 'Specific deduction',
+      allowed: 'Everyone with pay or a pension, or your contributions when they are higher',
+    },
+    pt_subsistence: {
+      title: 'Subsistence minimum',
+      allowed: 'Income around the minimum wage',
+    },
+    pt_jovem: {
+      title: 'IRS Jovem',
+      allowed: 'A part of your work income, by the year you are in',
+    },
+    pt_children: {
+      title: 'Children',
+      allowed: 'Each child up to 25, more for small ones',
+    },
+    pt_parents: {
+      title: 'Parents at home',
+      allowed: 'Parents and grandparents on a minimum pension who live with you',
+    },
+    pt_disability: {
+      title: 'Disability',
+      allowed: 'You or your family, from 60%',
+    },
+    pt_general: {
+      title: 'Everyday spending',
+      allowed: 'Supermarket, power, water, phone, fuel and clothes, with your NIF on the invoice',
+      not_allowed: 'Invoices without your NIF\nPurchases for a business',
+    },
+    pt_health: {
+      title: 'Health',
+      allowed: 'Doctors, dentists, pharmacy and health insurance',
+      not_allowed: 'What an insurer paid back\nItems at 23% VAT without a prescription',
+    },
+    pt_education: {
+      title: 'Education',
+      allowed: 'Nursery, school and university fees, schoolbooks and school meals',
+      not_allowed: 'Stationery and computers',
+    },
+    pt_student_rent: {
+      title: 'Student rent',
+      allowed: 'A student up to 25, over 50 km from home, with a student lease',
+      not_allowed: 'Rent you also claim for your own home',
+    },
+    pt_rent: {
+      title: 'Rent',
+      allowed: 'A registered lease for the home you live in',
+      not_allowed: 'A second home\nThe part a subsidy pays',
+    },
+    pt_loan: {
+      title: 'Mortgage interest',
+      allowed: 'A loan for your home signed by the end of 2011',
+      not_allowed: 'Repayments of the loan itself\nLoans signed since',
+    },
+    pt_invoice_vat: {
+      title: 'VAT on invoices',
+      allowed:
+        'The amount e-Fatura shows for restaurants, garages, hairdressers, gyms, vets and transport passes',
+      not_allowed: 'The price itself\nInvoices without your NIF',
+    },
+    pt_ppr: {
+      title: 'Retirement savings (PPR)',
+      allowed: 'Your own payments into a PPR',
+      not_allowed: 'Payments after you retire',
+    },
+    pt_care_home: {
+      title: 'Care home',
+      allowed: 'A care home, day centre or home help for you or family on little income',
+      not_allowed: 'Medical bills: those are health costs',
+    },
+    pt_alimony: {
+      title: 'Child & spousal support',
+      allowed: 'Payments a court or an approved agreement has set',
+      not_allowed: 'A child you also claim',
+    },
+    pt_domestic: {
+      title: 'Domestic worker',
+      allowed: 'Pay you declare to Social Security',
+      not_allowed: 'Undeclared pay',
+    },
+    pt_donations: {
+      title: 'Donations',
+      allowed: 'Money given to social, cultural or religious bodies',
+      not_allowed: 'Goods\nBodies outside the official list',
+    },
+    pt_disability_education: {
+      title: 'Education with a disability',
+      allowed: 'School and rehabilitation for you or a child, from 60%',
+      not_allowed: 'What a grant paid',
+    },
+    pt_union: {
+      title: 'Union dues',
+      allowed: 'Membership of a trade union',
+      not_allowed: 'Fees of a professional order',
+    },
+    pt_order: {
+      title: 'Professional order',
+      allowed: 'Fees your profession requires, when they lift the fixed deduction',
+      not_allowed: 'Voluntary associations',
+    },
+    pt_self_social: {
+      title: 'Social security for your business',
+      allowed: 'Your own contributions, for the part above a tenth of your receipts',
+      not_allowed: 'Contributions taken from your pay',
     },
     any_business_income: {
       title: 'Business income',

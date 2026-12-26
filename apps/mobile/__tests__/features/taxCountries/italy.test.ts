@@ -1,0 +1,109 @@
+import { italy } from '~/features/taxRelief/countries/italy';
+
+import { taxExample } from '../../helpers/taxExample';
+
+/**
+ * IRPEF and surcharges for 2026, in whole euros. The first case matches
+ * independent calculators to the cent; the limits at high incomes the
+ * examples in the tax agency's circulars (27 December 2026).
+ */
+const it_ = (example: Parameters<typeof taxExample>[2], year = 2026) =>
+  taxExample(italy, year, example);
+const milan = { region: 'lombardia', townRate: 0.8, townFree: 23_000 };
+
+it('takes the credits for work off the tax, and adds both surcharges', () => {
+  const estimate = it_({ answers: milan, income: { salary: 27_243 } });
+  expect(estimate.line('it_work').value).toBeCloseTo(2_044.26, 1);
+  expect(estimate.line('it_wedge').value).toBe(1_000);
+  expect(estimate.extras).toEqual([
+    { key: 'it_region', amount: 378 },
+    { key: 'it_town', amount: 218 },
+  ]);
+  expect(estimate).toMatchObject({ tax: 6_266, taxPayable: 3_818 });
+});
+
+it('counts a pension fund, medical costs, a mortgage and a transport pass', () => {
+  expect(
+    it_({
+      answers: milan,
+      income: { salary: 27_243 },
+      claims: { it_pension_fund: 1_200, it_medical: 1_000, it_mortgage: 2_500, it_transport: 250 },
+    }).taxPayable,
+  ).toBe(2_825);
+});
+
+it('gives a family its credits', () => {
+  const estimate = it_({
+    answers: {
+      region: 'emilia',
+      townRate: 0.8,
+      townFree: 15_000,
+      spouse: true,
+      minors: 1,
+      adults: 1,
+      whole: true,
+    },
+    income: { salary: 40_865 },
+    claims: { it_school: 1_000, it_university: 1_600, it_sport: 210 },
+  });
+  expect(estimate.line('it_spouse').value).toBeCloseTo(675, 0);
+  expect(estimate.line('it_children').value).toBeCloseTo(541, 0);
+  expect(estimate.taxPayable).toBe(9_277);
+});
+
+it('limits expenses at high incomes: a cap, a taper and €440', () => {
+  const estimate = it_({
+    answers: { region: 'lazio', townRate: 0.9, townFree: 14_000, minors: 1 },
+    income: { salary: 210_100 },
+    claims: {
+      it_renovation: 30_000,
+      it_donations: 2_000,
+      it_school: 1_000,
+      it_mortgage: 4_000,
+      it_medical: 2_129.11,
+    },
+  });
+  expect(estimate).toMatchObject({ tax: 82_543, rebates: 2_828, taxPayable: 88_362 });
+});
+
+it('leaves low pay little, below the town’s limit', () => {
+  const estimate = it_({
+    answers: { region: 'campania', townRate: 1, townFree: 12_000 },
+    income: { salary: 11_805 },
+  });
+  expect(estimate.taxPayable).toBe(964);
+});
+
+it('taxes rent on the scale or apart', () => {
+  const verona = { region: 'veneto', townRate: 0.8, incomeTypes: ['salary', 'rental'] };
+  const example = { income: { salary: 25_000 }, claims: { rental_income: 6_000 } };
+  expect(it_({ ...example, answers: { ...verona, letting: 'ordinary' } }).taxPayable).toBe(5_215);
+  const flat = it_({ ...example, answers: { ...verona, letting: 'flat' } });
+  expect(flat.extras).toContainEqual({ key: 'rental_tax', amount: 1_260 });
+  expect(flat.taxPayable).toBe(4_804);
+});
+
+it('taxes a freelancer on the scale, or on the flat-rate scheme', () => {
+  const verona = { region: 'veneto', townRate: 0.8, incomeTypes: ['business'] };
+  expect(
+    it_({
+      answers: verona,
+      claims: { business_income: 40_000, business_expense: 8_000, it_contributions: 8_342 },
+    }).taxPayable,
+  ).toBe(5_512);
+  // 78% of 50,000, less contributions, at 15%: nothing else.
+  expect(
+    it_({
+      answers: { ...verona, regime: 'flat15' },
+      claims: { business_income: 50_000, it_contributions: 9_000 },
+    }),
+  ).toMatchObject({ tax: 0, taxPayable: 4_500 });
+});
+
+it('files a 730 by September, or Redditi by November with a business', () => {
+  expect(italy.filing(2026, {})).toMatchObject({ form: 'Modello 730', dueDate: '2027-09-30' });
+  expect(italy.filing(2026, { incomeTypes: ['business'] })).toMatchObject({
+    form: 'Redditi PF',
+    dueDate: '2027-11-02',
+  });
+});

@@ -1,0 +1,621 @@
+import type { TaxContext, TaxLine } from '../../lib/rules';
+import {
+  auto,
+  between,
+  defineCountry,
+  donation,
+  expense,
+  incomeLines,
+  incomeQuestion,
+  instalment,
+  OTHER_INCOME_APART,
+  RESIDENT,
+  statement,
+  sum,
+  type TaxYearFigures,
+  throughBands,
+} from '../../lib/standard';
+import { REGION_CODES, REGION_NAMES, regionalTax } from './regions';
+
+/** What changes between Italian tax years, in euro. */
+interface ItalyFigures extends TaxYearFigures {
+  /** Where the 33% band ends. */
+  middle: number;
+  /** What a gift to a party gives. */
+  party: number;
+  /** The last day of the Redditi return, for people with a VAT number. */
+  redditi: string;
+}
+
+const Y2026: ItalyFigures = {
+  year: 2026,
+  status: 'enacted',
+  sources: [
+    'TUIR art. 11-16 (DPR 917/1986): https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:1986-12-22;917',
+    'Budget law 2026 (L. 199/2025): pension funds, renovation, the €440 cut above €200,000',
+    'Regional rates 2026: https://www1.finanze.gov.it/finanze2/dipartimentopolitichefiscali/fiscalitalocale/addregirpef/addregirpef.php?reg=01',
+    'Calculation rules: Agenzia delle Entrate, Allegato C 730/2026; Circulars 4/E and 6/E of 2025',
+  ],
+  opens: '2027-04-30',
+  due: '2027-09-30',
+  ends: '2027-11-02',
+  middle: 50_000,
+  party: 0.26,
+  redditi: '2027-11-02',
+};
+
+/** 2027 as in the budget bill the Chamber passed on 22 December 2026. */
+const Y2027: ItalyFigures = {
+  ...Y2026,
+  year: 2027,
+  status: 'proposed',
+  sources: [
+    ...Y2026.sources,
+    'Budget bill 2027 (A.S. 2132): https://documenti.camera.it/leg19/dossier/pdf/ID0016fvol1.pdf',
+  ],
+  opens: '2028-05-02',
+  due: '2028-10-02',
+  ends: '2028-10-31',
+  middle: 55_000,
+  party: 0.19,
+  redditi: '2028-10-31',
+};
+
+/** Cut, not rounded, to four decimals, as the official rules do. */
+const q = (value: number) => Math.max(0, Math.floor(value * 10_000 + 1e-7) / 10_000);
+const euro = (value: number) => Math.round(value + 1e-9);
+const NOT_COUNTED = 129.11;
+
+/** How a credit of the 19% kind is cut at high incomes. */
+interface Expense {
+  line: TaxLine;
+  /** The share of the credit one year gives; a tenth for works on a home. */
+  years?: number;
+  /** Inside the cap on expenses above 75,000. */
+  capped?: boolean;
+  /** Shrinks from 120,000 to nothing at 240,000. */
+  tapered?: boolean;
+  /** Among those that lose 440 above 200,000. */
+  trimmed?: boolean;
+}
+
+/** Italy (Agenzia delle Entrate): IRPEF with the regional and municipal surcharges. */
+export const italy = defineCountry({
+  code: 'IT',
+  currency: 'EUR',
+  terms: {
+    authority: 'Agenzia delle Entrate',
+    portal: 'Dichiarazione precompilata',
+    login: 'SPID / CIE',
+    document: 'Certificazione Unica',
+    salary: 'Redditi di lavoro dipendente (punto 1)',
+    withheld: 'Ritenute IRPEF',
+  },
+  copy: { otherIncomeInfo: OTHER_INCOME_APART },
+  years: [Y2026, Y2027],
+  questions: [
+    {
+      key: 'about',
+      questions: [
+        RESIDENT,
+        {
+          key: 'region',
+          copy: 'it_region',
+          type: 'choice',
+          options: REGION_CODES,
+          names: REGION_NAMES,
+          initial: 'lombardia',
+        },
+        {
+          key: 'townRate',
+          copy: 'it_town_rate',
+          type: 'number',
+          unit: 'percent',
+          initial: 0.8,
+          max: 1.2,
+        },
+        {
+          key: 'townFree',
+          copy: 'it_town_free',
+          type: 'number',
+          unit: 'money',
+          initial: 0,
+          max: 50_000,
+        },
+        incomeQuestion(['salary', 'business', 'rental']),
+        {
+          key: 'pensioner',
+          copy: 'it_pensioner',
+          type: 'yes_no',
+          initial: false,
+          when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('salary'),
+        },
+        {
+          key: 'regime',
+          copy: 'it_regime',
+          type: 'choice',
+          options: ['ordinary', 'flat15', 'flat5'],
+          initial: 'ordinary',
+          when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('business'),
+        },
+        {
+          key: 'coefficient',
+          copy: 'it_coefficient',
+          type: 'number',
+          unit: 'percent',
+          initial: 78,
+          max: 86,
+          when: (a) => a.regime === 'flat15' || a.regime === 'flat5',
+        },
+        {
+          key: 'letting',
+          copy: 'it_letting',
+          type: 'choice',
+          options: ['flat', 'agreed', 'ordinary'],
+          initial: 'flat',
+          when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('rental'),
+        },
+        {
+          key: 'tenant',
+          copy: 'it_tenant',
+          type: 'choice',
+          options: ['none', 'free', 'agreed', 'moved', 'young'],
+          initial: 'none',
+        },
+        { key: 'disabled', copy: 'disabled', type: 'yes_no', initial: false },
+      ],
+    },
+    {
+      key: 'family',
+      questions: [
+        { key: 'spouse', copy: 'it_spouse', type: 'yes_no', initial: false },
+        {
+          key: 'family',
+          copy: 'it_family',
+          type: 'counts',
+          rows: [
+            { key: 'minors', copy: 'child_under', params: { age: 18 } },
+            { key: 'teens', copy: 'child_between', params: { from: 18, to: 20 } },
+            { key: 'adults', copy: 'child_between', params: { from: 21, to: 29 } },
+            { key: 'disabledChildren', copy: 'child_disabled' },
+            { key: 'parents', copy: 'it_parents' },
+          ],
+        },
+        {
+          key: 'whole',
+          copy: 'it_whole',
+          type: 'yes_no',
+          initial: false,
+          when: (a) => Number(a.minors) + Number(a.teens) + Number(a.adults) > 0,
+        },
+      ],
+    },
+  ],
+  rules: (y, a) => {
+    const children = a.minors + a.teens + a.adults;
+    const disabledChildren = Math.min(a.disabledChildren, children);
+    const share = a.whole ? 1 : 0.5;
+    const flatScheme = a.regime !== 'ordinary';
+    const flatRent = a.letting !== 'ordinary';
+    const tax = { effect: 'tax' } as const;
+
+    const incomes = incomeLines(a.incomeTypes).filter(
+      (line) =>
+        // Rent is taxed on a set part, and the flat scheme on a set part of receipts.
+        line.key !== 'rental_expense' && !(line.key === 'business_expense' && flatScheme),
+    );
+    const receipts = (c: TaxContext) => c.claimed('business_income');
+    const rentReceived = (c: TaxContext) => c.claimed('rental_income');
+    const contributions = (c: TaxContext) => c.value('it_contributions');
+    /** Profit of the flat-rate scheme (regime forfettario), taxed apart. */
+    const flatProfit = (c: TaxContext) =>
+      flatScheme ? Math.max(0, (receipts(c) * a.coefficient) / 100 - contributions(c)) : 0;
+    const apart = (c: TaxContext) => flatProfit(c) + (flatRent ? rentReceived(c) : 0);
+    /** Total income on the scale. */
+    const total = (c: TaxContext) =>
+      c.income.salary +
+      (flatScheme ? 0 : Math.max(0, c.businessNet)) +
+      (flatRent ? 0 : 0.95 * rentReceived(c)) +
+      c.income.other;
+    /** What every credit and threshold looks at, income taxed apart included. */
+    const reference = (c: TaxContext) => euro(total(c) + apart(c));
+
+    const off: TaxLine[] = [
+      statement('it_pension_fund', 'retirement', 5_300, {
+        official: 'Previdenza complementare (E27)',
+        law: 'TUIR art. 10, D.Lgs. 252/2005 art. 8',
+      }),
+      statement('it_contributions', 'globe-shield', null, {
+        official: 'Contributi previdenziali ed assistenziali (E21)',
+        law: 'TUIR art. 10, c. 1 e',
+      }),
+      statement('it_domestic', 'house', 1_549.37, {
+        official: 'Contributi per addetti ai servizi domestici (E23)',
+        law: 'TUIR art. 10, c. 2',
+      }),
+      donation('it_church', 1_032.91, {
+        official: 'Erogazioni a istituzioni religiose (E24)',
+        law: 'TUIR art. 10, c. 1 i',
+        more: true,
+      }),
+    ];
+    const taxable = (c: TaxContext) =>
+      Math.max(
+        0,
+        total(c) -
+          sum(
+            off
+              // The flat scheme takes contributions off its own profit.
+              .filter((line) => !(flatScheme && line.key === 'it_contributions'))
+              .map((line) => c.value(line.key)),
+          ),
+      );
+    const gross = (c: TaxContext) =>
+      throughBands(taxable(c), [
+        [28_000, 0.23],
+        [y.middle, 0.33],
+        [Infinity, 0.43],
+      ]);
+
+    // Credits for a family and for work, all by reference income.
+    const spouseCredit = (c: TaxContext) => {
+      const r = reference(c);
+      if (r <= 15_000) return 800 - 110 * q(r / 15_000);
+      if (r > 40_000) return 690 * q((80_000 - r) / 40_000);
+      const more = [
+        [35_200, 0],
+        [35_100, 10],
+        [35_000, 20],
+        [34_700, 30],
+        [29_200, 20],
+        [29_000, 10],
+      ] as const;
+      return 690 + (more.find(([from]) => r > from)?.[1] ?? 0);
+    };
+    const adultCredits = (c: TaxContext) => {
+      const top = 95_000 + 15_000 * Math.max(0, a.adults - 1);
+      return a.adults * 950 * share * q((top - reference(c)) / top);
+    };
+    const parentCredits = (c: TaxContext) => a.parents * 750 * q((80_000 - reference(c)) / 80_000);
+    const pay = (c: TaxContext) => c.income.salary > 0;
+    const workCredit = (c: TaxContext) => {
+      const r = reference(c);
+      const employee = () =>
+        (r <= 15_000
+          ? 1_955
+          : r <= 28_000
+            ? 1_910 + 1_190 * q((28_000 - r) / 13_000)
+            : 1_910 * q((50_000 - r) / 22_000)) + (r > 25_000 && r <= 35_000 ? 65 : 0);
+      const pension = () =>
+        (r <= 8_500
+          ? 1_955
+          : r <= 28_000
+            ? 700 + 1_255 * q((28_000 - r) / 19_500)
+            : 700 * q((50_000 - r) / 22_000)) + (r > 25_000 && r <= 29_000 ? 50 : 0);
+      const freelance = () =>
+        (r <= 5_500
+          ? 1_265
+          : r <= 28_000
+            ? 500 + 765 * q((28_000 - r) / 22_500)
+            : 500 * q((50_000 - r) / 22_000)) + (r > 11_000 && r <= 17_000 ? 50 : 0);
+      if (pay(c)) return a.pensioner ? pension() : employee();
+      return total(c) > 0 ? freelance() : 0;
+    };
+    const wedgeCredit = (c: TaxContext) => {
+      const r = reference(c);
+      if (!pay(c) || a.pensioner || r <= 20_000) return 0;
+      return r <= 32_000 ? 1_000 : Math.max(0, (1_000 * (40_000 - r)) / 8_000);
+    };
+    const credits: TaxLine[] = [
+      auto('it_work', a.pensioner ? 'elderly' : 'briefcase', workCredit, {
+        ...tax,
+        law: 'TUIR art. 13',
+      }),
+      ...(a.incomeTypes.includes('salary') && !a.pensioner
+        ? [
+            auto('it_wedge', 'salary', wedgeCredit, {
+              ...tax,
+              law: 'L. 207/2024 art. 1, c. 6',
+            }),
+          ]
+        : []),
+      ...(a.spouse
+        ? [auto('it_spouse', 'couple', spouseCredit, { ...tax, law: 'TUIR art. 12, c. 1 a' })]
+        : []),
+      ...(a.adults > 0
+        ? [auto('it_children', 'children', adultCredits, { ...tax, law: 'TUIR art. 12, c. 1 c' })]
+        : []),
+      ...(a.parents > 0
+        ? [auto('it_parents', 'elderly', parentCredits, { ...tax, law: 'TUIR art. 12, c. 1 d' })]
+        : []),
+    ];
+
+    // Expenses that give a credit, and how each is limited at high incomes.
+    const nineteen = { ...tax, rate: 0.19 } as const;
+    const perChild = Math.max(1, children);
+    const everyday = { capped: true, tapered: true, trimmed: true } as const;
+    const expenses: Expense[] = [
+      {
+        line: expense('it_medical', 'medical-bag', null, {
+          ...nineteen,
+          floor: NOT_COUNTED,
+          official: 'Spese sanitarie (E1)',
+          law: 'TUIR art. 15, c. 1 c',
+        }),
+      },
+      {
+        line: statement('it_mortgage', 'house', 4_000, {
+          ...nineteen,
+          official: 'Interessi per mutui, abitazione principale (E7)',
+          law: 'TUIR art. 15, c. 1 b',
+        }),
+        trimmed: true,
+      },
+      {
+        line: expense('it_renovation', 'hammer', 96_000, {
+          ...tax,
+          rate: 0.05,
+          official: 'Recupero del patrimonio edilizio (E41)',
+          law: 'TUIR art. 16-bis',
+        }),
+        years: 10,
+        capped: true,
+      },
+      {
+        line: expense('it_renovation_other', 'apartment', 96_000, {
+          ...tax,
+          rate: 0.036,
+          official: 'Recupero del patrimonio edilizio (E41)',
+          law: 'TUIR art. 16-bis',
+          more: true,
+        }),
+        years: 10,
+        capped: true,
+      },
+      {
+        line: expense('it_furniture', 'sofa', 5_000, {
+          ...tax,
+          rate: 0.05,
+          official: 'Bonus mobili (E57)',
+          law: 'DL 63/2013 art. 16, c. 2',
+        }),
+        years: 10,
+        capped: true,
+      },
+      ...(children > 0
+        ? [
+            {
+              line: expense('it_school', 'school', 1_000 * perChild, {
+                ...nineteen,
+                official: 'Spese per istruzione diverse da quelle universitarie (cod. 12)',
+                law: 'TUIR art. 15, c. 1 e-bis',
+              }),
+              ...everyday,
+            },
+            {
+              line: expense('it_creche', 'childcare', 632 * perChild, {
+                ...nineteen,
+                official: 'Rette per asili nido (cod. 33)',
+                law: 'L. 266/2005 art. 1, c. 335',
+              }),
+              capped: true,
+              trimmed: true,
+            },
+            {
+              line: expense('it_sport', 'dumbbell', 210 * perChild, {
+                ...nineteen,
+                official: 'Attività sportive praticate dai ragazzi (cod. 16)',
+                law: 'TUIR art. 15, c. 1 i-quinquies',
+              }),
+              ...everyday,
+            },
+          ]
+        : []),
+      {
+        line: expense('it_university', 'university', null, {
+          ...nineteen,
+          official: 'Spese per istruzione universitaria (cod. 13)',
+          law: 'TUIR art. 15, c. 1 e',
+        }),
+        ...everyday,
+      },
+      {
+        line: statement('it_student_rent', 'apartment', 2_633, {
+          ...nineteen,
+          official: 'Canoni di locazione di studenti universitari (cod. 18)',
+          law: 'TUIR art. 15, c. 1 i-sexies',
+        }),
+        ...everyday,
+      },
+      {
+        line: expense('it_transport', 'bus', 250, {
+          ...nineteen,
+          official: 'Abbonamenti al trasporto pubblico (cod. 40)',
+          law: 'TUIR art. 15, c. 1 i-decies',
+        }),
+        ...everyday,
+      },
+      {
+        line: statement('it_insurance', 'shield', 530, {
+          ...nineteen,
+          official: 'Assicurazioni sulla vita e contro gli infortuni (cod. 36)',
+          law: 'TUIR art. 15, c. 1 f',
+        }),
+        tapered: true,
+        trimmed: true,
+      },
+      {
+        line: expense('it_vet', 'veterinarian', 550 - NOT_COUNTED, {
+          ...nineteen,
+          floor: NOT_COUNTED,
+          official: 'Spese veterinarie (cod. 29)',
+          law: 'TUIR art. 15, c. 1 c-bis',
+        }),
+        ...everyday,
+      },
+      {
+        line: expense('it_carer', 'community', 2_100, {
+          ...nineteen,
+          capOf: (c) => (reference(c) > 40_000 ? 0 : 2_100),
+          official: 'Spese per addetti all’assistenza personale (cod. 15)',
+          law: 'TUIR art. 15, c. 1 i-septies',
+        }),
+      },
+      {
+        line: donation('it_donations', 30_000, {
+          ...tax,
+          rate: 0.3,
+          official: 'Erogazioni liberali a enti del Terzo settore (cod. 71)',
+          law: 'D.Lgs. 117/2017 art. 83',
+        }),
+        capped: true,
+      },
+      {
+        line: donation('it_volunteers', 30_000, {
+          ...tax,
+          rate: 0.35,
+          official: 'Erogazioni liberali a organizzazioni di volontariato (cod. 76)',
+          law: 'D.Lgs. 117/2017 art. 83',
+          more: true,
+        }),
+        capped: true,
+      },
+      {
+        line: donation('it_aid', 30_000, {
+          ...tax,
+          rate: 0.26,
+          official: 'Erogazioni liberali per calamità e iniziative umanitarie (cod. 61)',
+          law: 'TUIR art. 15, c. 1.1',
+          more: true,
+        }),
+        capped: true,
+        tapered: true,
+      },
+      {
+        line: donation('it_party', 30_000, {
+          ...tax,
+          rate: y.party,
+          official: 'Erogazioni liberali ai partiti politici (cod. 62)',
+          law: 'DL 149/2013 art. 11',
+          more: true,
+        }),
+        capped: true,
+        trimmed: true,
+      },
+    ];
+    /** All expense credits, after the limits for high incomes. */
+    const expenseCredits = (c: TaxContext) => {
+      const r = reference(c);
+      const taper = between(0, (240_000 - r) / 120_000, 1);
+      const items = expenses.map(({ line, years = 1, ...flags }) => {
+        const credit = c.value(line.key);
+        const rate = (line.rate ?? 1) * years;
+        return {
+          ...flags,
+          rate,
+          credit,
+          spent: credit / rate,
+          /** What a euro is worth in the end: the cap is filled with the best ones first. */
+          worth: rate * (flags.tapered ? taper : 1),
+        };
+      });
+      if (r > 75_000) {
+        const base = r <= 100_000 ? 14_000 : 8_000;
+        const factor = disabledChildren > 0 ? 1 : ([0.5, 0.7, 0.85][children] ?? 1);
+        let left = base * factor;
+        for (const item of items
+          .filter(({ capped }) => capped)
+          .sort((one, two) => two.worth - one.worth)) {
+          const counted = Math.min(item.spent, left);
+          left -= counted;
+          item.credit = counted * item.rate;
+        }
+      }
+      for (const item of items) if (item.tapered) item.credit *= taper;
+      const trimmed = sum(items.filter((item) => item.trimmed).map(({ credit }) => credit));
+      const rest = sum(items.filter((item) => !item.trimmed).map(({ credit }) => credit));
+      return rest + Math.max(0, trimmed - (r > 200_000 ? 440 : 0));
+    };
+    const tenant = (c: TaxContext) => {
+      const r = reference(c);
+      const low = r <= 15_493.71;
+      if (r > 30_987.41 || a.tenant === 'none') return 0;
+      if (a.tenant === 'young') return low ? 991.6 : 0;
+      return { free: [300, 150], agreed: [495.8, 247.9], moved: [991.6, 495.8] }[a.tenant][
+        low ? 0 : 1
+      ] as number;
+    };
+
+    return {
+      lines: [
+        ...incomes,
+        ...expenses.map(({ line }) => line),
+        ...off,
+        ...credits,
+        ...(a.tenant === 'none'
+          ? []
+          : [
+              auto('it_tenant', 'keys', tenant, {
+                ...tax,
+                refundable: true,
+                law: 'TUIR art. 16',
+              }),
+            ]),
+      ],
+      compute: (c) => {
+        const due = gross(c);
+        const given = sum(credits.map((line) => c.value(line.key)));
+        const net = euro(Math.max(0, due - given - expenseCredits(c)));
+        const rentCredit = tenant(c);
+        const surcharged = net > 10;
+        const region = surcharged
+          ? euro(
+              regionalTax(a.region, taxable(c), apart(c), {
+                children,
+                minors: a.minors,
+                disabledChildren,
+                disabled: a.disabled,
+              }),
+            )
+          : 0;
+        const town =
+          surcharged && taxable(c) > a.townFree ? euro((taxable(c) * a.townRate) / 100) : 0;
+        const flatRate = a.regime === 'flat5' ? 0.05 : 0.15;
+        const extras = [
+          { key: 'it_region', amount: region },
+          { key: 'it_town', amount: town },
+          { key: 'business_tax', amount: euro(flatRate * flatProfit(c)) },
+          {
+            key: 'rental_tax',
+            amount: flatRent ? euro((a.letting === 'agreed' ? 0.1 : 0.21) * rentReceived(c)) : 0,
+          },
+        ];
+        const settled = net - euro(rentCredit);
+        return {
+          deductions: Math.max(0, total(c) - taxable(c)),
+          chargeable: taxable(c),
+          tax: euro(due),
+          credits: euro(due) - settled,
+          extras,
+          payable: settled + sum(extras.map(({ amount }) => amount)),
+        };
+      },
+    };
+  },
+  filing: (y, a) => {
+    const business = a.incomeTypes.includes('business');
+    return {
+      form: business ? 'Redditi PF' : 'Modello 730',
+      url: 'https://www.agenziaentrate.gov.it',
+      due: business ? y.redditi : undefined,
+      payBy: `${y.year + 1}-06-30`,
+      keep: 5,
+      guide: business
+        ? undefined
+        : ['sign_in', 'open', 'check_pay', 'claims', 'submit', 'it_payroll', 'keep'],
+      schedule: business
+        ? [instalment(`${y.year}-06-30`, 1, 2), instalment(`${y.year}-11-30`, 2, 2)]
+        : [],
+    };
+  },
+});

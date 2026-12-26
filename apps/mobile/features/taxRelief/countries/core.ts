@@ -5,10 +5,12 @@ import { france } from './france';
 import { germany } from './germany';
 import { hongKong } from './hongkong';
 import { ireland } from './ireland';
+import { italy } from './italy';
 import { japan } from './japan';
 import { korea } from './korea';
 import { malaysiaCore } from './malaysia/core';
 import { netherlands } from './netherlands';
+import { portugal } from './portugal';
 import { singaporeCore } from './singapore/core';
 import { spain } from './spain';
 import { taiwan } from './taiwan';
@@ -30,9 +32,11 @@ export const TAX_COUNTRY_RULES: readonly TaxCountryRules[] = [
   germany,
   hongKong,
   ireland,
+  italy,
   japan,
   korea,
   netherlands,
+  portugal,
   spain,
   taiwan,
   thailand,
