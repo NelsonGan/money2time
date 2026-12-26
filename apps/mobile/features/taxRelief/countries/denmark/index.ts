@@ -129,7 +129,7 @@ export const denmark = defineCountry({
     salary: 'A-indkomst før AM-bidrag',
     withheld: 'A-skat + AM-bidrag',
   },
-  copy: { otherIncomeInfo: 'tax_country.dk_other_income' },
+  copy: { otherIncomeInfo: 'tax_country.dk_other_income', instalments: 'tax_country.bank_tax' },
   years: [Y2026, Y2027],
   questions: [
     {

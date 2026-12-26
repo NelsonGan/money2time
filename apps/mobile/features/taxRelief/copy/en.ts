@@ -18,6 +18,7 @@ const en = {
 
   withheld: 'Tax withheld ({{withheld}})',
   paid_yourself: 'Tax you paid yourself',
+  bank_tax: 'Tax a bank withheld, or you paid',
   income_hint:
     'From your {{document}}: “{{salary}}” is your pay, “{{withheld}}” the tax taken from it.',
   prefilled:

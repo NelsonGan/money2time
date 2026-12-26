@@ -60,7 +60,7 @@ export const spain = defineCountry({
     salary: 'Retribuciones dinerarias',
     withheld: 'Retenciones por IRPF',
   },
-  copy: { otherIncomeInfo: 'tax_country.es_other_income' },
+  copy: { otherIncomeInfo: 'tax_country.es_other_income', instalments: 'tax_country.bank_tax' },
   years: SPAIN_YEARS,
   questions: [
     {

@@ -104,7 +104,10 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
   const rentalIncome = lineOf('rental_income');
   const rentalExpense = lineOf('rental_expense');
   const investments = rules.lines.filter((line) => line.kind === 'investment_income');
-  const hasInstalments = view.filing.schedule.length > 0;
+  // Tax paid beside pay: instalments, or what a bank took from interest and dividends.
+  const paysBeside =
+    view.filing.schedule.length > 0 ||
+    country.incomeTypes(profile.answers).includes('investment');
   const nothingPaid = figures.withheld === 0 && figures.instalments === 0;
 
   // Save keeps the figures (a prefill too); leaving by back or a swipe back
@@ -300,7 +303,7 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
           <TaxSectionLabel title={t('other')} />
           <View className="overflow-hidden rounded-3xl border border-border/30 bg-card">
             {inputRow('other', t('other_income'), countryText(country, 'otherIncomeInfo'), true)}
-            {!country.withholdsFromPay || hasInstalments || figures.instalments > 0
+            {!country.withholdsFromPay || paysBeside || figures.instalments > 0
               ? inputRow('instalments', countryText(country, 'instalments'))
               : null}
           </View>

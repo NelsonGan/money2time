@@ -78,7 +78,7 @@ export const newZealand = defineCountry({
     login: 'myIR user ID',
     document: 'income summary',
     salary: 'Gross salary',
-    withheld: 'PAYE',
+    withheld: 'PAYE + RWT',
   },
   copy: { otherIncomeInfo: 'tax_country.nz_other_income' },
   years: [Y2026, Y2027],

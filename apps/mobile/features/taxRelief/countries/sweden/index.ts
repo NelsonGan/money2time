@@ -106,7 +106,7 @@ export const sweden = defineCountry({
     salary: 'Bruttolön',
     withheld: 'Preliminärskatt',
   },
-  copy: { otherIncomeInfo: 'tax_country.se_other_income' },
+  copy: { otherIncomeInfo: 'tax_country.se_other_income', instalments: 'tax_country.bank_tax' },
   years: [Y2026, Y2027],
   questions: [
     {
