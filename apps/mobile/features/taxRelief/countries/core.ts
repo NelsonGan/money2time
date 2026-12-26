@@ -12,9 +12,11 @@ import { korea } from './korea';
 import { malaysiaCore } from './malaysia/core';
 import { netherlands } from './netherlands';
 import { philippines } from './philippines';
+import { poland } from './poland';
 import { portugal } from './portugal';
 import { singaporeCore } from './singapore/core';
 import { spain } from './spain';
+import { sweden } from './sweden';
 import { taiwan } from './taiwan';
 import { thailand } from './thailand';
 import { uk } from './uk';
@@ -40,8 +42,10 @@ export const TAX_COUNTRY_RULES: readonly TaxCountryRules[] = [
   korea,
   netherlands,
   philippines,
+  poland,
   portugal,
   spain,
+  sweden,
   taiwan,
   thailand,
   uk,

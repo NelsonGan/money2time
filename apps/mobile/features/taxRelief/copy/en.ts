@@ -65,6 +65,8 @@ const en = {
     'Royalties, vehicle rent, income from abroad and other income on your return. Leave out what is under final tax, such as bank interest and dividends.',
   ph_other_income:
     'Other income on your return. Leave out bank interest and dividends: their tax is final.',
+  se_other_income:
+    'Pensions and other earned income on your return. Sickness and parental benefit have a question of their own, interest and dividends a row.',
   section: { donations: 'Donations' },
   section_note: { donations: 'Keep the official receipt of each gift.' },
 
@@ -98,6 +100,8 @@ const en = {
     fr_real_costs: 'Counts instead of the ten percent taken off your pay, when it is more.',
     pt_union: 'Comes off your income twice over.',
     pt_self_social: 'Comes off your business income, for the part above a tenth of your receipts.',
+    se_on_invoice:
+      'Already taken off the invoice, so it does not change your refund. The yearly limit still counts.',
   },
 
   /** Taxes worked out beside income tax, as rows of the estimate. */
@@ -131,6 +135,11 @@ const en = {
     nl_health: 'Health insurance contribution (Zvw)',
     it_region: 'Regional surcharge',
     it_town: 'Municipal surcharge',
+    pl_solidarity: 'Solidarity levy',
+    se_pension_fee: 'General pension fee',
+    se_fees: 'Burial, church and public service fees',
+    se_house_fee: 'Property fee',
+    se_capital: 'Tax on capital',
   },
 
   filing: {
@@ -898,6 +907,77 @@ const en = {
         itemised: 'Itemised costs',
       },
     },
+    pl_relief: {
+      title: 'Is part of your pay free of tax?',
+      info: 'Up to 85,528 zł of pay: under 26, for four years after moving back to Poland, with four or more children, or working past pension age without drawing a pension.',
+      options: {
+        none: 'No',
+        youth: 'I am under 26',
+        return: 'I moved back to Poland',
+        large: 'I have four or more children',
+        senior: 'I work past pension age',
+      },
+    },
+    pl_commutes: {
+      title: 'Do you live in another town than you work in?',
+      info: 'Without an allowance for it from your employer.',
+    },
+    pl_regime: {
+      title: 'How is your business taxed?',
+      options: {
+        scale: 'On the scale, 12% and 32%',
+        flat: 'Flat 19%',
+        lump: 'Lump sum on revenue (ryczałt)',
+      },
+    },
+    pl_lump_rate: {
+      title: 'Your ryczałt rate',
+      info: '8.5% for most services, 12% for IT, 3% for trade, up to 17% for professions.',
+    },
+    pl_disabled: {
+      title: 'Do you have a disability certificate?',
+      info: 'Or a disability pension. A child’s counts below.',
+    },
+    pl_filing: {
+      title: 'How do you file?',
+      info: 'Both joint returns are closed to anyone taxed at 19% or by ryczałt on a business.',
+      options: {
+        single: 'On my own',
+        joint: 'Together with my spouse',
+        parent: 'As a single parent',
+      },
+    },
+    pl_children: {
+      title: 'Children you claim the relief for',
+      info: 'Under 18, or students under 25 who earn little. Parents share the relief as they like.',
+    },
+    se_town_rate: {
+      title: 'Municipal tax rate',
+      info: 'Your municipality and region together, for where you lived on 1 November the year before. The average is 32.38%.',
+    },
+    se_church_rate: {
+      title: 'Church fee',
+      info: 'About 1% for members of the Church of Sweden. Leave 0 if you are not a member.',
+    },
+    se_senior: {
+      title: 'Were you born in 1959 or earlier?',
+    },
+    se_benefits: {
+      title: 'Sickness, parental or unemployment benefit',
+      info: 'What Försäkringskassan or your a-kassa paid you in the year, before tax.',
+    },
+    se_work_pension: {
+      title: 'Does your employer pay into a pension for you?',
+      info: 'Only without one may you take off your own pension savings.',
+    },
+    se_house_fee: {
+      title: 'Property fee for your house',
+      info: 'Your share, on your pre-filled return: at most 10,425 kr a house in 2026. Leave 0 for a flat.',
+    },
+    se_north: {
+      title: 'Do you live in a northern or inland municipality?',
+      info: 'One on the list for the regional tax reduction.',
+    },
   },
   options: {
     single: 'Single',
@@ -979,6 +1059,7 @@ const en = {
     it_parents: 'Parents or grandparents living with you',
     pt_parents: 'Parents or grandparents living with you',
     pt_disabled_family: 'Of all these, with a disability of 60% or more',
+    pl_children: 'Children',
   },
 
   groups: {
@@ -2927,6 +3008,180 @@ const en = {
     ph_flat_free: {
       title: 'Tax-free sales',
       allowed: 'Everyone on the 8% rate without a salary',
+    },
+    pl_costs: {
+      title: 'Employee costs',
+      allowed: 'Everyone with a job\nMore when you live in another town',
+    },
+    pl_free_pay: {
+      title: 'Pay free of tax',
+      allowed: 'Pay from a job or a mandate contract, up to the yearly limit',
+    },
+    pl_child_relief: {
+      title: 'Child relief',
+      allowed:
+        'Each child, more from the third\nThe unused part is paid out, up to your contributions',
+    },
+    pl_social: {
+      title: 'Social contributions',
+      allowed: 'Your own share, on your PIT-11',
+      not_allowed: 'Your employer’s share\nThe 9% health contribution',
+    },
+    pl_own_social: {
+      title: 'Social security for your business',
+      allowed: 'ZUS contributions for yourself',
+      not_allowed: 'Contributions for your staff: those are costs',
+    },
+    pl_own_health: {
+      title: 'Health contributions',
+      allowed: 'The health part of your own ZUS payments',
+      not_allowed: 'Private health cover',
+    },
+    pl_author: {
+      title: 'Author’s costs',
+      allowed: 'The fifty percent costs on your PIT-11, for creative work',
+      not_allowed: 'Work without a transfer of author’s rights',
+    },
+    pl_tickets: {
+      title: 'Season tickets',
+      allowed: 'Named bus, train or city passes for work, when they cost more than the lump sum',
+      not_allowed: 'Fuel and single tickets',
+    },
+    pl_union: {
+      title: 'Union dues',
+      allowed: 'Dues to a trade union, paid directly or from your pay',
+      not_allowed: 'Dues to other bodies',
+    },
+    pl_ikze: {
+      title: 'IKZE',
+      allowed: 'Your own payments into an IKZE pension account',
+      not_allowed: 'IKE and PPK',
+    },
+    pl_internet: {
+      title: 'Internet',
+      allowed: 'Home or mobile internet on a bill\nIn two years in a row, once in a lifetime',
+      not_allowed: 'The router and installation',
+    },
+    pl_thermo: {
+      title: 'Home energy works',
+      allowed: 'Insulation, windows, a heat pump or solar panels on a house you own',
+      not_allowed: 'Gas boilers and air conditioners\nWhat a subsidy paid',
+    },
+    pl_rehab: {
+      title: 'Disability costs',
+      allowed: 'Therapy, rehabilitation stays and medical devices',
+      not_allowed: 'Household appliances\nCosts paid back',
+    },
+    pl_medicines: {
+      title: 'Medicine with a disability',
+      allowed: 'Medicine a specialist recommends, for the part above the monthly amount',
+      not_allowed: 'Medicine without a specialist’s advice',
+    },
+    pl_mortgage: {
+      title: 'Interest on an old home loan',
+      allowed: 'A loan taken from 2002 to 2006',
+      not_allowed: 'Loans from 2007 on\nRepayments of the loan itself',
+    },
+    pl_donations: {
+      title: 'Donations',
+      allowed:
+        'Transfers to charities and parishes\nDonated blood, by the official amount for a litre',
+      not_allowed: 'Cash and gifts to people',
+    },
+    pl_church_care: {
+      title: 'Church charity work',
+      allowed: 'Gifts for the care work of a church, with a report on their use',
+      not_allowed: 'Gifts for worship',
+    },
+    se_capital: {
+      title: 'Interest, dividends & gains',
+      allowed: 'Bank interest, dividends and gains on sales',
+      not_allowed: 'An ISK account: only its yearly standard income counts',
+    },
+    se_basic: {
+      title: 'Basic allowance',
+      allowed: 'Everyone with income\nMore from the year you turn 67',
+    },
+    se_job: {
+      title: 'Job tax credit',
+      allowed: 'Pay or profit from work',
+    },
+    se_pension_fee: {
+      title: 'Pension fee credit',
+      allowed: 'All of the pension fee you pay',
+    },
+    se_earned: {
+      title: 'Earned income credit',
+      allowed: 'Taxable income above 40,000 kr',
+    },
+    se_region: {
+      title: 'Regional reduction',
+      allowed: 'Northern and inland municipalities',
+    },
+    se_travel: {
+      title: 'Travel to work',
+      allowed: 'Season tickets, or your own car when it saves two hours a day',
+      not_allowed: 'Days at home\nParking',
+    },
+    se_work_costs: {
+      title: 'Other work costs',
+      allowed: 'Tools, protective clothing and licences your job requires',
+      not_allowed: 'Ordinary clothes, a desk or a phone\nWhat your employer supplies',
+    },
+    se_away: {
+      title: 'Work away from home',
+      allowed: 'Rent and meals at a workplace over 50 km away\nOne trip home a week',
+      not_allowed: 'Visits by your family',
+    },
+    se_business_trips: {
+      title: 'Business trips',
+      allowed: 'Your own car, and days away overnight',
+      not_allowed: 'Trips your employer paid for',
+    },
+    se_pension: {
+      title: 'Pension savings',
+      allowed: 'Your own pension policy or IPS account',
+      not_allowed: 'Savings in an ISK\nIf your employer pays into a pension',
+    },
+    se_support: {
+      title: 'Support for a former spouse',
+      allowed: 'Regular maintenance that is agreed or set by a court',
+      not_allowed: 'Child support',
+    },
+    se_interest: {
+      title: 'Interest on loans',
+      allowed: 'A mortgage, a secured car loan or a loan on listed shares',
+      not_allowed: 'Loans without security\nStudent loans',
+    },
+    se_unemployment: {
+      title: 'Unemployment fund',
+      allowed: 'The fee to your a-kassa',
+      not_allowed: 'Union dues and income insurance',
+    },
+    se_gifts: {
+      title: 'Donations',
+      allowed: 'Money to a charity Skatteverket approves, at least 200 kr each time',
+      not_allowed: 'Goods\nBodies that are not approved',
+    },
+    se_rut: {
+      title: 'Household services (RUT)',
+      allowed: 'Labour for cleaning, gardening, moving and childcare',
+      not_allowed: 'Materials and travel\nCash',
+    },
+    se_rot: {
+      title: 'Home repairs (ROT)',
+      allowed: 'Labour for repairs and extensions of a home you own',
+      not_allowed: 'Materials\nA home you rent',
+    },
+    se_solar: {
+      title: 'Solar panels',
+      allowed: 'Labour and materials for panels on a home you own',
+      not_allowed: 'A new fuse box',
+    },
+    se_charger: {
+      title: 'Battery & charging point',
+      allowed: 'Labour and materials for a battery with solar panels, or a car charger',
+      not_allowed: 'A battery without solar panels',
     },
     any_business_income: {
       title: 'Business income',
