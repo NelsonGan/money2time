@@ -2858,7 +2858,7 @@ const it = {
       items: {
         restore: {
           q: 'Ho già acquistato Pro. Come lo recupero?',
-          a: 'Usa lo stesso account App Store o Google Play con cui l’hai acquistato, poi tocca Ripristina acquisti qui sotto.',
+          a: 'Usa lo stesso account dello store con cui l’hai acquistato, poi tocca Ripristina acquisti qui sotto.',
         },
         other_phone: {
           q: 'Posso usare Pro sia su iPhone sia su Android?',
@@ -2870,7 +2870,7 @@ const it = {
         },
         lifetime_switch: {
           q: 'Ho un abbonamento. Posso passare ad A vita?',
-          a: 'Sì. Acquistare A vita non annulla l’abbonamento, quindi annullalo dopo nell’App Store o su Google Play.',
+          a: 'Sì. Acquistare A vita non annulla l’abbonamento, quindi annullalo dopo nello store in cui l’hai acquistato.',
         },
       },
     },

@@ -2739,7 +2739,7 @@ const zhHant = {
       items: {
         restore: {
           q: '我已經買過 Pro，要怎麼找回來？',
-          a: '使用當初購買的 App Store 或 Google Play 帳號，然後點一下下方的「回復購買」。',
+          a: '使用當初購買的商店帳號，然後點一下下方的「回復購買」。',
         },
         other_phone: {
           q: 'iPhone 和 Android 都能用 Pro 嗎？',
@@ -2751,7 +2751,7 @@ const zhHant = {
         },
         lifetime_switch: {
           q: '我有訂閱，可以改買永久版嗎？',
-          a: '可以。購買永久版不會取消你的訂閱，請之後到 App Store 或 Google Play 取消。',
+          a: '可以。購買永久版不會取消你的訂閱，請之後到當初購買訂閱的商店取消。',
         },
       },
     },

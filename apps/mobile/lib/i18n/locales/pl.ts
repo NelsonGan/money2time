@@ -2859,7 +2859,7 @@ const pl = {
       items: {
         restore: {
           q: 'Mam już kupione Pro. Jak je odzyskać?',
-          a: 'Użyj konta App Store lub Google Play, z którego dokonano zakupu, i stuknij poniżej Przywróć zakupy.',
+          a: 'Użyj konta sklepu, z którego dokonano zakupu, i stuknij poniżej Przywróć zakupy.',
         },
         other_phone: {
           q: 'Czy mogę używać Pro na iPhonie i Androidzie?',
@@ -2871,7 +2871,7 @@ const pl = {
         },
         lifetime_switch: {
           q: 'Mam subskrypcję. Czy mogę przejść na Dożywotnio?',
-          a: 'Tak. Zakup Dożywotnio nie anuluje subskrypcji, więc anuluj ją potem w App Store lub Google Play.',
+          a: 'Tak. Zakup Dożywotnio nie anuluje subskrypcji, więc anuluj ją potem w sklepie, w którym ją kupiono.',
         },
       },
     },

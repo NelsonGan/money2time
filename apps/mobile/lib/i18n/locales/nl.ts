@@ -2873,7 +2873,7 @@ const nl = {
       items: {
         restore: {
           q: 'Ik heb Pro al gekocht. Hoe krijg ik het terug?',
-          a: 'Gebruik het App Store- of Google Play-account waarmee je het hebt gekocht en tik hieronder op Aankopen herstellen.',
+          a: 'Gebruik het winkelaccount waarmee je het hebt gekocht en tik hieronder op Aankopen herstellen.',
         },
         other_phone: {
           q: 'Kan ik Pro op zowel iPhone als Android gebruiken?',
@@ -2885,7 +2885,7 @@ const nl = {
         },
         lifetime_switch: {
           q: 'Ik heb een abonnement. Kan ik overstappen naar Levenslang?',
-          a: 'Ja. Levenslang kopen zegt je abonnement niet op. Zeg het daarna zelf op in de App Store of Google Play.',
+          a: 'Ja. Levenslang kopen zegt je abonnement niet op. Zeg het daarna zelf op in de winkel waar je het hebt gekocht.',
         },
       },
     },

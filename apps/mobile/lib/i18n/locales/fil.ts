@@ -2879,7 +2879,7 @@ const fil = {
       items: {
         restore: {
           q: 'Nabili ko na ang Pro. Paano ko ito maibabalik?',
-          a: 'Gamitin ang parehong App Store o Google Play account na bumili nito, tapos i-tap ang I-restore ang Mga Binili sa ibaba.',
+          a: 'Gamitin ang parehong store account na bumili nito, tapos i-tap ang I-restore ang Mga Binili sa ibaba.',
         },
         other_phone: {
           q: 'Magagamit ko ba ang Pro sa iPhone at Android?',
@@ -2891,7 +2891,7 @@ const fil = {
         },
         lifetime_switch: {
           q: 'May subscription ako. Puwede ba akong lumipat sa Habambuhay?',
-          a: 'Oo. Hindi kinakansela ng pagbili ng Habambuhay ang subscription mo, kaya kanselahin ito pagkatapos sa App Store o Google Play.',
+          a: 'Oo. Hindi kinakansela ng pagbili ng Habambuhay ang subscription mo, kaya kanselahin ito pagkatapos sa store kung saan mo ito binili.',
         },
       },
     },

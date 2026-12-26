@@ -2862,7 +2862,7 @@ const es = {
       items: {
         restore: {
           q: 'Ya compré Pro. ¿Cómo lo recupero?',
-          a: 'Usa la misma cuenta de App Store o Google Play con la que lo compraste y toca Restaurar compras abajo.',
+          a: 'Usa la misma cuenta de la tienda con la que lo compraste y toca Restaurar compras abajo.',
         },
         other_phone: {
           q: '¿Puedo usar Pro en iPhone y Android?',
@@ -2874,7 +2874,7 @@ const es = {
         },
         lifetime_switch: {
           q: 'Tengo una suscripción. ¿Puedo cambiar a De por vida?',
-          a: 'Sí. Comprar De por vida no cancela tu suscripción, así que cancélala después en App Store o Google Play.',
+          a: 'Sí. Comprar De por vida no cancela tu suscripción, así que cancélala después en la tienda donde la compraste.',
         },
       },
     },

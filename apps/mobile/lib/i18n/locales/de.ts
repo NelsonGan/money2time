@@ -2882,7 +2882,7 @@ const de = {
       items: {
         restore: {
           q: 'Ich habe Pro schon gekauft. Wie bekomme ich es zurück?',
-          a: 'Nutze das App-Store- oder Google-Play-Konto, mit dem du gekauft hast, und tippe unten auf „Käufe wiederherstellen“.',
+          a: 'Nutze das Store-Konto, mit dem du gekauft hast, und tippe unten auf „Käufe wiederherstellen“.',
         },
         other_phone: {
           q: 'Kann ich Pro auf iPhone und Android nutzen?',
@@ -2894,7 +2894,7 @@ const de = {
         },
         lifetime_switch: {
           q: 'Ich habe ein Abo. Kann ich zu „Dauerhaft“ wechseln?',
-          a: 'Ja. Der Kauf von „Dauerhaft“ kündigt dein Abo nicht. Kündige es danach im App Store oder bei Google Play.',
+          a: 'Ja. Der Kauf von „Dauerhaft“ kündigt dein Abo nicht. Kündige es danach in dem Store, in dem du es gekauft hast.',
         },
       },
     },

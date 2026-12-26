@@ -116,6 +116,17 @@ describe('searchTutorials', () => {
     expect(searchTutorials('   ')).toHaveLength(TUTORIALS.length);
   });
 
+  it('never names Google Play in a tutorial listed on iOS', () => {
+    const copy = (os: string) =>
+      searchTutorials('', os).map(({ title, summary, steps }) =>
+        JSON.stringify([title, summary, steps.map((step) => [step.title, step.body])]),
+      );
+    expect(copy('ios').filter((text) => /google play|play store/i.test(text))).toEqual([]);
+    expect(searchTutorials('google play', 'android').map((t) => t.id)).toContain(
+      'restore-pro-on-android',
+    );
+  });
+
   it('matches the title', () => {
     expect(searchTutorials('budget').map((t) => t.id)).toContain('budgets');
   });

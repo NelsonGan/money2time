@@ -2859,7 +2859,7 @@ const tr = {
       items: {
         restore: {
           q: "Pro'yu zaten satın aldım. Nasıl geri alırım?",
-          a: "Satın alırken kullandığın App Store veya Google Play hesabını kullan, ardından aşağıdaki Satın Almaları Geri Yükle'ye dokun.",
+          a: "Satın alırken kullandığın mağaza hesabını kullan, ardından aşağıdaki Satın Almaları Geri Yükle'ye dokun.",
         },
         other_phone: {
           q: "Pro'yu hem iPhone'da hem Android'de kullanabilir miyim?",
@@ -2871,7 +2871,7 @@ const tr = {
         },
         lifetime_switch: {
           q: "Aboneliğim var. Ömür Boyu'na geçebilir miyim?",
-          a: "Evet. Ömür Boyu satın almak aboneliğini iptal etmez, bu yüzden sonrasında App Store veya Google Play'den iptal et.",
+          a: 'Evet. Ömür Boyu satın almak aboneliğini iptal etmez, bu yüzden sonrasında aboneliği satın aldığın mağazadan iptal et.',
         },
       },
     },

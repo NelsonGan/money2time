@@ -2087,7 +2087,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "move-pro-1",
           "title": "Start on the phone with Pro",
-          "body": "The App Store and Google Play do not share purchases, so Restore Purchases cannot do this. Cloud Sync can. On the phone that has Pro, open Settings and tap Cloud Sync."
+          "body": "iPhone and Android do not share purchases, so Restore Purchases cannot do this. Cloud Sync can. On the phone that has Pro, open Settings and tap Cloud Sync."
         },
         {
           "image": "move-pro-2",

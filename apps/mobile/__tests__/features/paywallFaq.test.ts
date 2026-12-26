@@ -1,3 +1,6 @@
+import { readdirSync } from 'node:fs';
+import path from 'node:path';
+
 import {
   LIFETIME_UPGRADE_FAQ_KEYS,
   PAYWALL_FAQ_KEYS,
@@ -16,6 +19,18 @@ describe('paywall FAQ', () => {
   it('leaves Lifetime out where it is not sold, and restoring out for a subscriber', () => {
     expect(PAYWALL_FAQ_KEYS_WITHOUT_LIFETIME.some((key) => key.startsWith('lifetime'))).toBe(false);
     expect(LIFETIME_UPGRADE_FAQ_KEYS).not.toContain('restore');
+  });
+
+  it('never names Google Play, in any language', () => {
+    const files = readdirSync(path.join(__dirname, '../../lib/i18n/locales'));
+    const named = files.filter((file) => {
+      const locale = jest.requireActual<{ default: { pro: { faq: object } } }>(
+        `../../lib/i18n/locales/${file}`,
+      ).default;
+      return /google.?play|play store/i.test(JSON.stringify(locale.pro.faq));
+    });
+    expect(files.length).toBeGreaterThan(20);
+    expect(named).toEqual([]);
   });
 
   it.each(['ios', 'android'])('links to tutorials that exist on %s', (os) => {

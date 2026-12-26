@@ -2817,7 +2817,7 @@ const en = {
       items: {
         restore: {
           q: 'I already bought Pro. How do I get it back?',
-          a: 'Use the same App Store or Google Play account that bought it, then tap Restore Purchases below.',
+          a: 'Use the same store account that bought it, then tap Restore Purchases below.',
         },
         other_phone: {
           q: 'Can I use Pro on both iPhone and Android?',
@@ -2829,7 +2829,7 @@ const en = {
         },
         lifetime_switch: {
           q: 'I have a subscription. Can I switch to Lifetime?',
-          a: 'Yes. Buying Lifetime does not cancel your subscription, so cancel it in the App Store or Google Play afterwards.',
+          a: 'Yes. Buying Lifetime does not cancel your subscription, so cancel it afterwards in the store where you bought it.',
         },
       },
     },
