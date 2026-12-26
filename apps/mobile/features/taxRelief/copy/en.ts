@@ -76,7 +76,7 @@ const en = {
   mx_other_income:
     'Pensions, real interest from your bank’s yearly statement and other income on your return. Dividends have a row of their own.',
   in_other_income:
-    'Interest, dividends and pensions, all taxed with your pay. Leave out capital gains, lottery and crypto: they have rates of their own.',
+    'Interest, dividends and a family pension, taxed with your pay. A pension from your employer goes under salary. Leave out capital gains, lottery and crypto.',
   cn_other_income:
     'The taxed part of author’s fees (56%) and royalties (80%). Leave out interest and dividends: they are taxed at source.',
   nz_other_income:
@@ -129,6 +129,8 @@ const en = {
     in_old: 'Counts in the old regime only. The cheaper of the two regimes is used.',
     in_rent:
       'Counts in the old regime only, for the rent above a tenth of your pay, up to a limit.',
+    de_riester:
+      'Comes off your income when that saves more than the state allowances, which are then taken back.',
   },
 
   /** Taxes worked out beside income tax, as rows of the estimate. */
@@ -177,6 +179,7 @@ const en = {
     cn_bonus: 'Tax on your year-end bonus',
     nz_acc: 'ACC earners’ levy',
     jp_surtax_defence: 'Reconstruction & defence surtax',
+    de_riester: 'Riester allowances taken back',
   },
 
   filing: {
@@ -530,10 +533,6 @@ const en = {
     },
     au_age: {
       title: 'Your age on 30 June',
-    },
-    au_pension: {
-      title: 'Do you qualify for the Age Pension?',
-      info: 'Pick Yes too if only your income or assets keep you from getting it.',
     },
     au_new_rental: {
       title: 'Did you buy the rental home after 12 May 2026?',
@@ -991,7 +990,7 @@ const en = {
     },
     pl_filing: {
       title: 'How do you file?',
-      info: 'Both joint returns are closed to anyone taxed at 19% or by ryczałt on a business.',
+      info: 'With a business taxed at 19% or by ryczałt, neither joint return is open to you.',
       options: {
         single: 'On my own',
         joint: 'Together with my spouse',
@@ -1220,7 +1219,7 @@ const en = {
     },
     cn_trade: {
       title: 'What kind of business income?',
-      info: 'Fees for services (劳务报酬) are settled with your pay. A registered business (经营所得) has a return of its own.',
+      info: 'Fees for services (劳务报酬) are settled with your pay. A sole trader (个体工商户) has a return of its own, at half the tax for now.',
       options: {
         fees: 'Fees for services',
         trader: 'A registered business',
@@ -1264,6 +1263,7 @@ const en = {
     },
     cn_siblings_question: {
       title: 'Who else supports them?',
+      info: 'Shared equally here. You may agree on other shares, up to ¥1,500 a month each.',
     },
     nz_supported: {
       title: 'Did you or your partner get Working for Families or a benefit?',
@@ -1280,6 +1280,19 @@ const en = {
     jp_single_parent: {
       title: 'Do you support a child on your own?',
       info: 'A child of any age with an income up to ¥620,000, and no partner you live with as a couple.',
+    },
+    au_pension: {
+      title: 'Do you get the Age Pension?',
+      info: 'You qualify when only your income or assets keep you from getting it. It decides the seniors offset and the health insurance rebate.',
+      options: {
+        paid: 'Yes, I am paid it',
+        qualify: 'No, but I qualify',
+        no: 'No, and I do not qualify',
+      },
+    },
+    au_partner_senior: {
+      title: 'Does your partner qualify for the Age Pension too?',
+      info: 'What your partner does not use of the seniors offset then passes to you.',
     },
   },
   options: {
@@ -2376,7 +2389,8 @@ const en = {
     },
     au_car: {
       title: 'Car for work',
-      allowed: 'Driving to clients or between two jobs, by the kilometre or a logbook',
+      allowed:
+        'Driving to clients or between two jobs, up to 5,000 km a car\nMore with a logbook, by what the car really cost',
       not_allowed: 'Home to work\nA car your employer provides',
     },
     au_travel: {
@@ -2415,7 +2429,7 @@ const en = {
       allowed:
         'Payments from your bank account into your own fund\nThe fund has confirmed your notice of intent',
       not_allowed:
-        'Salary sacrifice and your employer’s part\nFrom 67, unless you worked 40 hours in 30 days',
+        'Salary sacrifice and your employer’s part\nFrom 67, unless you worked 40 hours in 30 days; from 75, not at all',
     },
     au_income_protection: {
       title: 'Income protection',
@@ -2623,7 +2637,8 @@ const en = {
     },
     de_commute: {
       title: 'Commute',
-      allowed: 'One way to work, for each full kilometre and office day\nBy car, train or bike',
+      allowed:
+        'One way to work, for each full kilometre and office day\nBy your own car without a limit; by train, bus or bike up to €4,500, or the tickets if they cost more',
       not_allowed: 'The way back\nDays at home',
     },
     de_home_office: {
@@ -2700,7 +2715,7 @@ const en = {
     de_support: {
       title: 'Support for relatives',
       allowed: 'Bank transfers to parents or an adult child in need',
-      not_allowed: 'A child you get child benefit for',
+      not_allowed: 'A child you get child benefit for\nThe part of their own income above €624',
     },
     de_household: {
       title: 'Help at home',
@@ -2715,7 +2730,7 @@ const en = {
     de_energy: {
       title: 'Energy renovation',
       allowed:
-        'This year’s share for insulation, windows or heating\nYour own home, over 10 years old',
+        'The full cost of insulation, windows or heating, again in each of three years\nYour own home, over 10 years old',
       not_allowed: 'A home you let\nWork with public subsidies',
     },
     de_donations: {
@@ -3367,7 +3382,8 @@ const en = {
     },
     pl_author: {
       title: 'Author’s costs',
-      allowed: 'The fifty percent costs on your PIT-11, for creative work',
+      allowed:
+        'The fifty percent costs on your PIT-11, for creative work\nOne limit together with pay free of tax',
       not_allowed: 'Work without a transfer of author’s rights',
     },
     pl_tickets: {
@@ -3402,7 +3418,7 @@ const en = {
     },
     pl_medicines: {
       title: 'Medicine with a disability',
-      allowed: 'Medicine a specialist recommends, for the part above the monthly amount',
+      allowed: 'Medicine a specialist recommends\nThe first 100 zł of every month does not count',
       not_allowed: 'Medicine without a specialist’s advice',
     },
     pl_mortgage: {
@@ -3996,7 +4012,8 @@ const en = {
       title: 'Rent',
       allowed:
         'The home you rent and live in, with rent receipts\nRent paid to a parent who owns the home',
-      not_allowed: 'A home you own\nThe landlord’s PAN is missing for rent above ₹1 lakh',
+      not_allowed:
+        'A home you own, or your spouse or child owns where you live\nThe landlord’s PAN is missing for rent above ₹1 lakh',
     },
     in_health: {
       title: 'Health insurance',
@@ -4012,7 +4029,7 @@ const en = {
       title: 'Home loan interest',
       allowed: 'Interest on the home you live in, once it is finished',
       not_allowed:
-        'Repayments of the loan itself: those are savings (80C)\nA home still being built',
+        'Repayments of the loan itself: those are savings (80C)\nMore than ₹30,000 for repairs, or for a home finished over five years after the loan',
     },
     in_municipal_tax: {
       title: 'Municipal tax',
@@ -4048,7 +4065,7 @@ const en = {
     in_illness: {
       title: 'Serious illness',
       allowed:
-        'Cancer, kidney failure and other listed illnesses, with a specialist’s prescription',
+        'Cancer, kidney failure and other listed illnesses, with a specialist’s prescription\nYours or a dependant’s, a parent included',
       not_allowed: 'Ordinary illness\nWhat insurance paid',
     },
     in_donations: {
@@ -4068,7 +4085,8 @@ const en = {
     },
     in_child_allowance: {
       title: 'Children’s allowances',
-      allowed: 'Education and hostel allowance your employer pays, for two children',
+      allowed:
+        'Allowances your employer pays for two children: up to ₹3,000 a month each for school, ₹9,000 for a hostel',
       not_allowed: 'School fees without an allowance',
     },
     cn_basic: {
@@ -4093,7 +4111,7 @@ const en = {
     },
     cn_study: {
       title: 'Further study',
-      allowed: 'A degree course by the month, a certificate once',
+      allowed: 'A degree course in China by the month\nA certificate on the official list, once',
     },
     cn_bonus: {
       title: 'Year-end bonus',
@@ -4102,7 +4120,8 @@ const en = {
     },
     cn_contributions: {
       title: 'Social insurance & housing fund',
-      allowed: 'Your own share of pension, medical, unemployment and housing fund',
+      allowed:
+        'Your own share of pension, medical, unemployment and housing fund\nRates differ by city: take the figure from your payslip',
       not_allowed: 'Your employer’s share',
     },
     cn_pension: {
@@ -4113,7 +4132,7 @@ const en = {
     cn_illness: {
       title: 'Serious illness',
       allowed:
-        'Costs inside the public insurance list you paid yourself, for you, your spouse or children',
+        'Costs inside the public insurance list you paid yourself\nFor you, your spouse or children under 18, one person at a time',
       not_allowed: 'Items outside the list\nYour parents’ bills',
     },
     cn_health_insurance: {
@@ -4123,7 +4142,8 @@ const en = {
     },
     cn_annuity: {
       title: 'Workplace pension',
-      allowed: 'Your own share of a company or occupational annuity',
+      allowed:
+        'Your own share of a company or occupational annuity, on pay up to three average wages of your city',
       not_allowed: 'Your employer’s share',
     },
     cn_donations: {
@@ -4180,6 +4200,21 @@ const en = {
       title: 'Spouse’s life insurance',
       allowed: 'A policy of ten years or longer for a spouse with no income, married all year',
       not_allowed: 'A spouse who earns: they claim it themselves',
+    },
+    de_spouse_work: {
+      title: 'Your spouse’s work costs',
+      allowed: 'Commuting, days at home, equipment and courses of the other person on your return',
+      not_allowed: 'Your own costs, which have rows of their own',
+    },
+    de_riester: {
+      title: 'Riester contract',
+      allowed: 'Your own payments, without the state allowances',
+      not_allowed: 'A contract without a certificate\nThe basic pension (Rürup)',
+    },
+    pl_internet_last: {
+      title: 'Internet, second year',
+      allowed: 'Home or mobile internet on a bill, if you first claimed it for 2026',
+      not_allowed: 'A first claim: the relief has ended\nThe router and installation',
     },
     any_business_income: {
       title: 'Business income',

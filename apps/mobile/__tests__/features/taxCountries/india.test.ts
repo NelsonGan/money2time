@@ -95,3 +95,48 @@ it('takes half of a profession’s receipts as profit', () => {
     dueDate: '2027-08-31',
   });
 });
+
+// Found by an independent review of the law, 27 December 2026.
+it('goes by the patient’s age for a serious illness, and bars rent beside one’s own home', () => {
+  expect(
+    inr({
+      answers: { regime: 'old', seniorParents: true },
+      income: { salary: 1_200_000 },
+      claims: { in_illness: 100_000 },
+    }).taxPayable,
+  ).toBe(132_600);
+  expect(
+    inr({
+      answers: { regime: 'old' },
+      income: { salary: 1_000_000 },
+      claims: { in_home_loan: 200_000, in_rent: 180_000 },
+    }).taxPayable,
+  ).toBe(65_000);
+});
+
+it('measures the ten percent for gifts before gifts to national funds', () => {
+  const estimate = inr({
+    answers: { regime: 'old', basic: 1_000_000, hra: 400_000, seniorParents: true },
+    income: { salary: 2_400_000 },
+    claims: {
+      in_rent: 420_000,
+      in_professional_tax: 2_500,
+      in_home_loan: 200_000,
+      in_savings: 150_000,
+      in_nps: 50_000,
+      in_health: 25_000,
+      in_health_parents: 50_000,
+      in_donations_full: 100_000,
+      in_donations: 150_000,
+    },
+  });
+  expect(estimate.taxPayable).toBe(234_780);
+});
+
+it('asks advance tax of a small business once, and of no pensioner', () => {
+  const dates = (answers: Record<string, unknown>) =>
+    india.filing(2026, answers).schedule.map(({ date }) => date);
+  expect(dates({ incomeTypes: ['business'], trade: 'profession' })).toEqual(['2027-03-15']);
+  expect(dates({ incomeTypes: ['rental'], age: '60to79' })).toEqual([]);
+  expect(dates({ incomeTypes: ['rental'] })).toHaveLength(4);
+});

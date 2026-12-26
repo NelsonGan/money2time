@@ -68,3 +68,64 @@ it('leaves a young person’s pay free up to the limit', () => {
   expect(estimate.line('pl_free_pay').allowed).toBe(85_528);
   expect(estimate).toMatchObject({ chargeableIncome: 52_633, taxPayable: 2_716 });
 });
+
+// Found by an independent review of the law, 27 December 2026.
+it('charges the solidarity levy on each person, before reliefs', () => {
+  expect(
+    pl({
+      answers: { filing: 'joint' },
+      income: { salary: 1_600_000 },
+      claims: { pl_ikze: 11_304, pl_thermo: 53_000 },
+    }).taxPayable,
+  ).toBeCloseTo(433_575, -1);
+});
+
+it('closes the joint return to a business taxed apart, with only its own reliefs', () => {
+  const flat = (claims: Record<string, number> = {}, answers = {}) =>
+    pl({
+      answers: { incomeTypes: ['business'], regime: 'flat', disabled: true, ...answers },
+      claims: { business_income: 160_000, pl_own_social: 20_000, pl_own_health: 6_000, ...claims },
+    }).taxPayable;
+  expect(flat({ pl_internet: 760, pl_rehab: 10_000 })).toBe(25_460);
+  expect(flat({}, { filing: 'joint' })).toBe(25_460);
+  // Ryczałt takes gifts up to 6% of revenue.
+  expect(
+    pl({
+      answers: { incomeTypes: ['business'], regime: 'lump', lumpRate: 12 },
+      claims: {
+        business_income: 150_000,
+        pl_own_social: 20_000,
+        pl_own_health: 9_000,
+        pl_donations: 6_000,
+      },
+    }).taxPayable,
+  ).toBe(14_340);
+});
+
+it('pays child relief out of a business’s contributions too', () => {
+  expect(
+    pl({
+      answers: { incomeTypes: ['business'], children: 2 },
+      claims: { business_income: 50_000, business_expense: 10_000, pl_own_social: 15_000 },
+    }).taxPayable,
+  ).toBe(-2_224.08);
+});
+
+it('holds author’s costs and free pay to one limit, and lets a couple’s rent run to 200,000 zł', () => {
+  expect(
+    pl({
+      answers: { relief: 'youth' },
+      income: { salary: 250_000 },
+      claims: { pl_author: 60_000 },
+    }).line('pl_author').allowed,
+  ).toBe(34_472);
+  expect(
+    pl({
+      answers: { filing: 'joint', incomeTypes: ['rental'] },
+      claims: { rental_income: 180_000 },
+    }).taxPayable,
+  ).toBe(15_300);
+  expect(poland.filing(2026, { incomeTypes: ['salary', 'business'], regime: 'flat' }).form).toBe(
+    'PIT-36L + PIT-37',
+  );
+});

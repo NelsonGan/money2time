@@ -144,16 +144,22 @@ export const poland = defineCountry({
     },
   ],
   rules: (y, a) => {
-    const joint = a.filing === 'joint';
-    const two = a.filing === 'single' ? 1 : 2;
     const employed = a.incomeTypes.includes('salary');
     const business = a.incomeTypes.includes('business');
     const apart = business && a.regime !== 'scale';
+    // A business at 19% or by ryczałt closes both joint returns.
+    const joint = a.filing === 'joint' && !apart;
+    const two = a.filing === 'single' || apart ? 1 : 2;
     const tax = { effect: 'tax' } as const;
 
     const socialOn = (pay: number) =>
       Math.round((0.1126 * Math.min(pay, y.ceiling) + 0.0245 * pay) * 100) / 100;
     const free = (c: TaxContext) => (a.relief === 'none' ? 0 : Math.min(FREE_PAY, c.income.salary));
+    /** What the pay left of the relief frees a business, for all but the young. */
+    const freeBusiness = (c: TaxContext) =>
+      a.relief === 'none' || a.relief === 'youth'
+        ? 0
+        : Math.min(FREE_PAY - free(c), c.claimed('business_income'));
     /** The part of the pay that is taxed, whose contributions alone count. */
     const taxedShare = (c: TaxContext) => (c.income.salary > 0 ? 1 - free(c) / c.income.salary : 1);
     const lumpCosts = a.commutes ? 3_600 : 3_000;
@@ -194,7 +200,7 @@ export const poland = defineCountry({
         c.income.salary -
           free(c) -
           costs(c) +
-          (business && a.regime === 'scale' ? c.businessNet : 0) +
+          (business && a.regime === 'scale' ? c.businessNet - freeBusiness(c) : 0) +
           c.income.other,
       );
 
@@ -202,6 +208,8 @@ export const poland = defineCountry({
       ? [
           social,
           statement('pl_author', 'pencil', 120_000, {
+            // One limit with the pay left free of tax.
+            capOf: (c) => 120_000 - free(c),
             official: 'Koszty uzyskania przychodów, prawa autorskie 50% (PIT-11)',
             law: 'art. 22 ust. 9 ustawy o PIT',
             more: true,
@@ -222,14 +230,13 @@ export const poland = defineCountry({
         official: 'Wpłaty na IKZE (PIT/O)',
         law: 'art. 26 ust. 1 pkt 2b ustawy o PIT',
       }),
-      ...(y.internet
-        ? [
-            expense('pl_internet', 'wifi-router', 760, {
-              official: 'Wydatki na internet (PIT/O)',
-              law: 'art. 26 ust. 1 pkt 6a ustawy o PIT',
-            }),
-          ]
-        : []),
+      expense('pl_internet', 'wifi-router', 760, {
+        // In 2027 only for someone who first claimed it in 2026.
+        copyKey: y.internet ? undefined : 'pl_internet_last',
+        official: 'Wydatki na internet (PIT/O)',
+        law: 'art. 26 ust. 1 pkt 6a ustawy o PIT',
+        more: !y.internet,
+      }),
       expense('pl_thermo', 'home-insurance', 53_000, {
         official: 'Ulga termomodernizacyjna (PIT/O)',
         law: 'art. 26h ustawy o PIT',
@@ -269,10 +276,16 @@ export const poland = defineCountry({
 
     /** What is left of the reliefs once pay and other income on the scale have used them. */
     const onScale = (c: TaxContext) => {
-      const own = income(c) - c.value('pl_social') - (apart ? 0 : c.value('pl_own_social'));
+      const own = Math.max(
+        0,
+        income(c) - c.value('pl_social') - (apart ? 0 : c.value('pl_own_social')),
+      );
+      const left = Math.max(0, reliefTotal(c) - own);
+      // The 19% tax takes only a pension account and energy works; ryczałt takes them all.
+      const flat = c.value('pl_ikze') + c.value('pl_thermo');
       return {
         own: Math.max(0, own - reliefTotal(c)),
-        left: Math.max(0, reliefTotal(c) - Math.max(0, own)),
+        left: a.regime === 'flat' ? Math.min(left, flat) : left,
       };
     };
     const chargeable = (c: TaxContext) => {
@@ -288,8 +301,10 @@ export const poland = defineCountry({
       if (a.children === 0) return 0;
       const earned =
         income(c) -
-        c.value('pl_social') +
-        (joint ? c.income.spouse - socialOn(c.income.spouse) : 0);
+        c.value('pl_social') -
+        c.value('pl_own_social') +
+        (business && a.regime === 'flat' ? Math.max(0, c.businessNet) : 0) +
+        (joint ? Math.max(0, c.income.spouse - 3_000 - socialOn(c.income.spouse)) : 0);
       if (a.children === 1 && a.disabledChildren === 0 && earned > (two === 2 ? 112_000 : 56_000))
         return 0;
       return (
@@ -342,21 +357,28 @@ export const poland = defineCountry({
           : []),
       ],
       joint,
-      base: income,
+      // Ryczałt measures donations against its revenue.
+      base: (c) => income(c) + (business && a.regime === 'lump' ? c.claimed('business_income') : 0),
       compute: (c) => {
         const due = gross(c);
         const relief = childRelief(c);
         const after = Math.round(Math.max(0, due - relief));
         // The rest of the child relief is paid out, up to what was paid in contributions.
-        const paidIn = [c.income.salary, c.income.spouse]
-          .map((pay) => socialOn(pay) + 0.09 * (pay - socialOn(pay)))
-          .reduce((total, paid) => total + paid, 0);
+        const paidIn =
+          [c.income.salary, c.income.spouse]
+            .map((pay) => socialOn(pay) + 0.09 * (pay - socialOn(pay)))
+            .reduce((total, paid) => total + paid, 0) +
+          (business && !apart
+            ? c.value('pl_own_social') * 1.09 +
+              0.09 * Math.max(0, c.businessNet - c.value('pl_own_social'))
+            : 0);
         const back = Math.min(Math.max(0, relief - due), paidIn);
 
         const { left } = onScale(c);
-        const received = c.claimed('business_income');
-        const own = c.value('pl_own_social') + c.value('pl_own_health') + left;
-        const profit = Math.max(0, c.businessNet - own);
+        const received = c.claimed('business_income') - (apart ? freeBusiness(c) : 0);
+        const contributions = c.value('pl_own_social') + c.value('pl_own_health');
+        const own = contributions + left;
+        const profit = Math.max(0, c.businessNet - (apart ? freeBusiness(c) : 0) - own);
         const businessTax =
           a.regime === 'flat'
             ? 0.19 * profit
@@ -364,15 +386,21 @@ export const poland = defineCountry({
               ? (a.lumpRate / 100) * Math.max(0, received - own)
               : 0;
         const rent = throughBands(c.claimed('rental_income'), [
-          [100_000, 0.085],
+          [joint ? 200_000 : 100_000, 0.085],
           [Infinity, 0.125],
         ]);
-        const large =
-          chargeable(c) / (joint ? 2 : 1) + (a.regime === 'flat' ? profit : 0) - 1_000_000;
+        // The levy is each person's own, before any relief but contributions.
+        const levied = [
+          income(c) -
+            c.value('pl_social') -
+            (apart ? 0 : c.value('pl_own_social')) +
+            (business && a.regime === 'flat' ? Math.max(0, c.businessNet - contributions) : 0),
+          joint ? c.income.spouse - 3_000 - socialOn(c.income.spouse) : 0,
+        ].reduce((total, earned) => total + Math.max(0, earned - 1_000_000), 0);
         const extras = [
           { key: 'business_tax', amount: Math.round(business ? businessTax : 0) },
           { key: 'rental_tax', amount: Math.round(rent) },
-          { key: 'pl_solidarity', amount: Math.round(0.04 * Math.max(0, large)) },
+          { key: 'pl_solidarity', amount: Math.round(0.04 * levied) },
         ];
         return {
           deductions: Math.max(0, c.total - chargeable(c)),
@@ -388,12 +416,15 @@ export const poland = defineCountry({
   filing: (y, a) => {
     const business = a.incomeTypes.includes('business');
     const others = a.incomeTypes.some((type) => type !== 'salary');
+    // A return for each way of being taxed.
+    const forms = [
+      business && a.regime === 'scale' ? 'PIT-36' : '',
+      business && a.regime === 'flat' ? 'PIT-36L' : '',
+      a.incomeTypes.includes('salary') && !(business && a.regime === 'scale') ? 'PIT-37' : '',
+      a.incomeTypes.includes('rental') || (business && a.regime === 'lump') ? 'PIT-28' : '',
+    ].filter(Boolean);
     return {
-      form: !business
-        ? a.incomeTypes.includes('rental')
-          ? 'PIT-37 + PIT-28'
-          : 'PIT-37'
-        : { scale: 'PIT-36', flat: 'PIT-36L', lump: 'PIT-28' }[a.regime],
+      form: forms.join(' + ') || 'PIT-37',
       url: 'https://podatki.gov.pl/twoj-e-pit-rozlicz-roczny-pit-online',
       keep: 5,
       schedule: others

@@ -104,3 +104,45 @@ it('pays out franking credits and the health rebate', () => {
   });
   expect(estimate.taxPayable).toBe(-1_741.18);
 });
+
+// Found by an independent review of the law, 27 December 2026.
+it('uses the seniors’ family limit for the levy when either partner is a senior', () => {
+  // The ATO's own example: 68 with $49,700, a partner with $21,700.
+  const estimate = au({
+    answers: { age: '67to69', partner: true, partnerIncome: 21_700, partnerSenior: true },
+    income: { other: 49_700 },
+  });
+  expect(estimate.extras).toEqual([{ key: 'au_medicare', amount: 92.9 }]);
+  expect(estimate.line('au_senior').value).toBeGreaterThan(0);
+});
+
+it('ends the higher health rebate by age in April 2027, but for pensioners', () => {
+  const rebate = (pension: string, year: number) =>
+    au(
+      {
+        answers: { age: '70plus', pension },
+        income: { other: 60_000 },
+        claims: { au_private_health: 4_000 },
+      },
+      year,
+    ).line('au_private_health').value;
+  expect(rebate('qualify', 2027)).toBe(964.72);
+  expect(rebate('paid', 2027)).toBe(1_286.32);
+  expect(rebate('qualify', 2026)).toBe(1_205.92);
+});
+
+it('never gives a business more offset than its share of taxable income', () => {
+  expect(
+    au({
+      answers: { incomeTypes: ['business'] },
+      claims: { business_income: 50_000, au_super: 15_000 },
+    }).taxPayable,
+  ).toBe(2_115.7);
+});
+
+it('follows the lowest rate for the offset on benefits', () => {
+  expect(
+    au({ income: { salary: 30_000, other: 25_000 }, claims: { au_benefits: 25_000 } }, 2027)
+      .taxPayable,
+  ).toBe(4_432);
+});

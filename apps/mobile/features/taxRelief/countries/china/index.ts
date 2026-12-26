@@ -188,6 +188,7 @@ export const china = defineCountry({
       }),
       expense('cn_illness', 'hospital', 80_000, {
         floor: 15_000,
+        each: 'person',
         official: '大病医疗',
         law: '国发〔2018〕41号 第11-13条',
       }),
@@ -198,7 +199,8 @@ export const china = defineCountry({
       ...(employed
         ? [
             statement('cn_annuity', 'piggy-bank', null, {
-              capOf: (c) => 0.04 * c.income.salary,
+              // Of no more than three average wages of the city.
+              capOf: (c) => 0.04 * Math.min(c.income.salary, 452_772),
               official: '年金',
               law: '财税〔2013〕103号',
               more: true,
@@ -214,30 +216,44 @@ export const china = defineCountry({
     const settled = (c: TaxContext) => c.income.salary + service(c) + c.income.other;
     const bonus = (c: TaxContext) => c.claimed('cn_bonus');
     const profit = (c: TaxContext) => (trader ? Math.max(0, c.businessNet) : 0);
-    // Someone with no pay or fees takes the deductions off the business instead.
-    const onTrader = (c: TaxContext) => trader && settled(c) === 0;
+    // Someone with a business and pay may take the deductions on one side only.
+    const sides: readonly ('pay' | 'trader')[] = trader ? ['pay', 'trader'] : ['pay'];
+    /** A gift counts up to 30% of what it comes off, a bonus taxed with the pay included. */
+    const giftOff = (c: TaxContext, amount: number) =>
+      Math.min(c.claimed('cn_donations'), 0.3 * Math.max(0, amount));
     const base = (c: TaxContext) =>
-      Math.max(0, (onTrader(c) ? profit(c) : settled(c)) - deductions(c));
+      Math.max(0, settled(c) - deductions(c), profit(c) - deductions(c));
     const gifts = donation('cn_donations', null, {
-      capShare: 0.3,
+      gives: (_, c) => settle(c).given,
+      capOf: (c) => 0.3 * (base(c) + (settle(c).merged ? bonus(c) : 0)),
+      rate: 1,
       official: '公益慈善事业捐赠',
       law: '个人所得税法 第六条',
     });
 
-    /** The bonus apart, or with the pay: whichever costs less. */
-    const settle = (c: TaxContext) => {
-      if (onTrader(c)) return { taxable: 0, tax: 0, apart: bonusApart(bonus(c)) };
-      const given = c.value('cn_donations');
-      const alone = Math.max(0, base(c) - given);
-      const together = Math.max(0, settled(c) + bonus(c) - deductions(c) - given);
-      const one = {
-        taxable: alone,
-        tax: cents(throughBands(alone, SCALE)),
-        apart: bonusApart(bonus(c)),
-      };
-      const two = { taxable: together, tax: cents(throughBands(together, SCALE)), apart: 0 };
-      return two.tax < one.tax + one.apart ? two : one;
-    };
+    /** Half of a sole trader's tax on the first 2,000,000 comes off, to the end of 2027. */
+    const traderTax = (earned: number) =>
+      throughBands(earned, TRADER) - 0.5 * throughBands(Math.min(earned, 2_000_000), TRADER);
+    /** The bonus apart or with the pay, the deductions here or on the business: the cheapest. */
+    function settle(c: TaxContext) {
+      const options = sides.flatMap((side) =>
+        [false, true].map((merged) => {
+          const off = deductions(c);
+          const all = Math.max(
+            0,
+            settled(c) + (merged ? bonus(c) : 0) - (side === 'pay' ? off : 0),
+          );
+          const earned = Math.max(0, profit(c) - (side === 'trader' ? off : 0));
+          const given = giftOff(c, side === 'pay' ? all : earned);
+          const taxable = all - (side === 'pay' ? given : 0);
+          const tax = cents(throughBands(taxable, SCALE));
+          const apart = merged ? 0 : bonusApart(bonus(c));
+          const business = cents(traderTax(earned - (side === 'trader' ? given : 0)));
+          return { taxable, tax, apart, business, merged, given, all: tax + apart + business };
+        }),
+      );
+      return options.reduce((best, option) => (option.all < best.all ? option : best));
+    }
 
     return {
       lines: [
@@ -252,21 +268,21 @@ export const china = defineCountry({
       ],
       base,
       compute: (c) => {
-        const { taxable, tax, apart } = settle(c);
-        const due = tax + apart;
+        const { taxable, tax, apart, business, merged } = settle(c);
         // Little income, or little to pay, needs no payment when tax was withheld.
         const paid = c.income.withheld + c.income.instalments;
-        const gross = c.income.salary + (fees ? c.claimed('business_income') : 0) + c.income.other;
-        const waived = paid > 0 && due > paid && (gross <= 120_000 || due - paid <= 400);
-
-        const earned = Math.max(0, onTrader(c) ? base(c) - c.value('cn_donations') : profit(c));
-        const full = throughBands(earned, TRADER);
-        // Half of a sole trader's tax on the first 2,000,000, to the end of 2027.
-        const half = 0.5 * throughBands(Math.min(earned, 2_000_000), TRADER);
+        const gross =
+          c.income.salary +
+          (fees ? c.claimed('business_income') : 0) +
+          c.income.other +
+          (merged ? bonus(c) : 0);
+        // Only for the yearly settlement, not for a bonus or a business taxed apart.
+        const owed = tax - Math.max(0, paid - apart);
+        const waived = paid > 0 && owed > 0 && (gross <= 120_000 || owed <= 400);
         const month = c.claimed('rental_income') / 12;
         const extras = [
           { key: 'cn_bonus', amount: apart },
-          { key: 'business_tax', amount: cents(full - half) },
+          { key: 'business_tax', amount: business },
           {
             key: 'rental_tax',
             amount: cents(
@@ -274,14 +290,13 @@ export const china = defineCountry({
             ),
           },
         ];
-        const others = sum(extras.map(({ amount }) => amount)) - apart;
         return {
           deductions: Math.max(0, c.total - taxable),
           chargeable: taxable,
           tax,
-          credits: waived ? due - paid : 0,
+          credits: waived ? owed : 0,
           extras,
-          payable: (waived ? paid : due) + others,
+          payable: tax - (waived ? owed : 0) + sum(extras.map(({ amount }) => amount)),
         };
       },
     };

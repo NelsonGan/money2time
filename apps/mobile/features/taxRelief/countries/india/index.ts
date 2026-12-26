@@ -258,7 +258,7 @@ export const india = defineCountry({
     const employerPension = employed
       ? [
           statement('in_nps_employer', 'office-building', null, {
-            capOf: (c) => 0.14 * basic(c),
+            capOf: (c) => (a.regime === 'old' && !a.government ? 0.1 : 0.14) * basic(c),
             official: '80CCD(2): employer’s contribution to NPS',
             law: 's. 124(1) (80CCD(2))',
           }),
@@ -301,19 +301,20 @@ export const india = defineCountry({
         official: senior ? '80TTB: interest on deposits' : '80TTA: interest on savings account',
         law: senior ? 's. 153 (80TTB)' : 's. 153 (80TTA)',
       }),
-      expense('in_illness', 'hospital', senior ? 100_000 : 40_000, {
+      // By the patient's age, who may be a parent.
+      expense('in_illness', 'hospital', senior || a.seniorParents ? 100_000 : 40_000, {
         ...oldOnly,
         official: '80DDB: medical treatment of a specified disease',
         law: 's. 128 (80DDB)',
         more: true,
       }),
-      donation('in_donations_full', null, {
-        ...oldOnly,
-        official: '80G: donations, 100% without a limit',
-        law: 's. 133 (80G)',
-        more: true,
-      }),
     ];
+    const fullGifts = donation('in_donations_full', null, {
+      ...oldOnly,
+      official: '80G: donations, 100% without a limit',
+      law: 's. 133 (80G)',
+      more: true,
+    });
     const fixed = DISABILITY[a.disability] + DISABILITY[a.dependant];
     const beforeGifts = (c: TaxContext) =>
       Math.max(
@@ -323,6 +324,7 @@ export const india = defineCountry({
           fixed -
           sum(chapter.map((line) => c.value(line.key))),
       );
+    const allGifts = (c: TaxContext) => c.value('in_donations') + c.value('in_donations_full');
     const gifts = donation('in_donations', null, {
       ...oldOnly,
       rate: 0.5,
@@ -332,8 +334,9 @@ export const india = defineCountry({
     });
     /** Rent without a house rent allowance (80GG). */
     const rentDeduction = (c: TaxContext) => {
-      if (a.hra > 0) return 0;
-      const income = beforeGifts(c) - c.value('in_donations');
+      // Nor for someone who lives in a home of their own.
+      if (a.hra > 0 || c.claimed('in_home_loan') > 0) return 0;
+      const income = beforeGifts(c) - allGifts(c);
       return between(0, rentPaid(c) - 0.1 * income, Math.min(60_000, 0.25 * income));
     };
     const rent = expense('in_rent', 'apartment', null, {
@@ -349,7 +352,7 @@ export const india = defineCountry({
           0,
           regime === 'new'
             ? total(c, 'new') - pensionPart(c, 'new')
-            : beforeGifts(c) - c.value('in_donations') - rentDeduction(c),
+            : beforeGifts(c) - allGifts(c) - rentDeduction(c),
         ),
       );
     const bands = (regime: Regime): Bands => {
@@ -412,6 +415,7 @@ export const india = defineCountry({
         homeLoan,
         ...employerPension,
         ...chapter,
+        fullGifts,
         gifts,
         rent,
         ...(employed
@@ -455,19 +459,25 @@ export const india = defineCountry({
   },
   filing: (y, a) => {
     const business = a.incomeTypes.includes('business');
+    const others = a.incomeTypes.some((type) => type !== 'salary');
+    const last = instalment(`${y.year + 1}-03-15`, 4, 4);
     return {
-      form: business ? (a.trade === 'books' ? 'ITR-3' : 'ITR-4') : 'ITR-1',
+      form: business ? (a.trade === 'books' ? 'ITR-3' : 'ITR-4') : 'ITR-1 / ITR-2',
       url: 'https://www.incometax.gov.in',
       due: business ? `${y.year + 1}-08-31` : undefined,
       keep: 7,
-      schedule: a.incomeTypes.some((type) => type !== 'salary')
-        ? [
-            instalment(`${y.year}-06-15`, 1, 4),
-            instalment(`${y.year}-09-15`, 2, 4),
-            instalment(`${y.year}-12-15`, 3, 4),
-            instalment(`${y.year + 1}-03-15`, 4, 4),
-          ]
-        : [],
+      // None from 60 without a business; one payment for a business taxed on a set share.
+      schedule:
+        !others || (!business && a.age !== 'under60')
+          ? []
+          : business && a.trade !== 'books' && !a.incomeTypes.includes('rental')
+            ? [instalment(last.date, 1, 1)]
+            : [
+                instalment(`${y.year}-06-15`, 1, 4),
+                instalment(`${y.year}-09-15`, 2, 4),
+                instalment(`${y.year}-12-15`, 3, 4),
+                last,
+              ],
     };
   },
 });

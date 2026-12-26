@@ -103,7 +103,10 @@ const LEVY = {
 const STANDARD = 1_000;
 /** Zone tax offset (ITAA 1936 s 79A), before any part for dependants. */
 const ZONE = { none: 0, b: 57, a: 338, special: 1_173 };
-/** Private health insurance rebate until 31 March 2027, by age and tier. */
+/**
+ * Private health insurance rebate, by age and tier. From 1 April 2027 the
+ * higher rates by age are only for policies that cover a pensioner.
+ */
 const REBATE = {
   under65: [0.24118, 0.16079, 0.08038, 0],
   '65to66': [0.28139, 0.20098, 0.12058, 0],
@@ -146,8 +149,9 @@ export const australia = defineCountry({
         {
           key: 'pension',
           copy: 'au_pension',
-          type: 'yes_no',
-          initial: true,
+          type: 'choice',
+          options: ['paid', 'qualify', 'no'],
+          initial: 'qualify',
           when: (a) => a.age === '67to69' || a.age === '70plus',
         },
         incomeQuestion(['salary', 'business', 'rental']),
@@ -183,6 +187,14 @@ export const australia = defineCountry({
           when: (a) => a.partner === true,
         },
         {
+          key: 'partnerSenior',
+          copy: 'au_partner_senior',
+          type: 'yes_no',
+          initial: false,
+          when: (a) =>
+            a.partner === true && (a.age === '67to69' || a.age === '70plus') && a.pension !== 'no',
+        },
+        {
           key: 'family',
           copy: 'au_family',
           type: 'counts',
@@ -216,7 +228,7 @@ export const australia = defineCountry({
   ],
   rules: (y, a) => {
     const family = a.partner || a.children > 0;
-    const senior = (a.age === '67to69' || a.age === '70plus') && a.pension;
+    const senior = (a.age === '67to69' || a.age === '70plus') && a.pension !== 'no';
     const job = a.incomeTypes.includes('salary');
 
     const work: TaxLine[] = job
@@ -339,15 +351,23 @@ export const australia = defineCountry({
         ? 700 - 0.05 * Math.max(0, income - 37_500)
         : Math.max(0, 325 - 0.015 * (income - 45_000));
     };
+    /** What a partner's own offset leaves over once it has met the partner's tax. */
+    const partnerOffset = () => {
+      if (!a.partnerSenior) return { own: 0, spare: 0 };
+      const { most, from } = y.senior[1];
+      const own = Math.ceil(Math.max(0, most - 0.125 * Math.max(0, a.partnerIncome - from)));
+      return { own, spare: Math.max(0, own - throughBands(a.partnerIncome, y.bands)) };
+    };
     const seniorOffset = (c: TaxContext) => {
       const { most, from, out } = y.senior[a.partner ? 1 : 0];
       const income = tested(c);
       if (a.partner && (income + a.partnerIncome) / 2 >= out) return 0;
-      return Math.ceil(Math.max(0, most - 0.125 * Math.max(0, income - from)));
+      const all = most + partnerOffset().spare;
+      return Math.ceil(Math.max(0, all - 0.125 * Math.max(0, income - from)));
     };
     const smallBusiness = (c: TaxContext) =>
       taxable(c) > 0
-        ? Math.min(1_000, (0.16 * basic(c) * Math.max(0, c.businessNet)) / taxable(c))
+        ? Math.min(1_000, 0.16 * basic(c) * Math.min(1, Math.max(0, c.businessNet) / taxable(c)))
         : 0;
     const worker = (c: TaxContext) =>
       Math.min(
@@ -406,7 +426,9 @@ export const australia = defineCountry({
         : [
             statement('au_benefits', 'cash', null, {
               ...tax,
-              rate: 0.15,
+              // The lowest rate of the year, and 15% again above the second band.
+              rate: y.bands[1]?.[1],
+              gives: (above) => above * (y.bands[1]?.[1] ?? 0) + 0.15 * Math.max(0, above - 39_000),
               floor: 6_000,
               official: 'Beneficiary tax offset',
               law: 'ITAA 1936 s 160AAA',
@@ -418,7 +440,13 @@ export const australia = defineCountry({
       statement('au_private_health', 'health-insurance', null, {
         ...tax,
         refundable: true,
-        gives: (paid, c) => paid * (REBATE[a.age][tier(c)] ?? 0),
+        gives: (paid, c) => {
+          const byAge = REBATE[a.age][tier(c)] ?? 0;
+          const plain = REBATE.under65[tier(c)] ?? 0;
+          // Nine months of 2026-27 are still on the old rates.
+          const old = senior && a.pension === 'paid' ? 1 : y.year === 2026 ? 0.75 : 0;
+          return paid * (old * byAge + (1 - old) * plain);
+        },
         official: 'Private health insurance policy details',
         law: 'Private Health Insurance Act 2007 s 22-15',
       }),
@@ -455,12 +483,14 @@ export const australia = defineCountry({
 
         // The levy, less for a family on a low joint income.
         const isSenior = c.value('au_senior') > 0;
+        const partnerIsSenior = partnerOffset().own > 0;
         const from = isSenior ? LEVY.seniorFrom : LEVY.from;
         const partnerIncome = a.partner ? a.partnerIncome : 0;
         const together = income + partnerIncome;
-        const limit = (isSenior ? LEVY.seniorFamily : LEVY.family) + LEVY.child * a.children;
+        const limit =
+          (isSenior || partnerIsSenior ? LEVY.seniorFamily : LEVY.family) + LEVY.child * a.children;
         const own = levyOn(income, from);
-        const partnerLevy = levyOn(partnerIncome, LEVY.from);
+        const partnerLevy = levyOn(partnerIncome, partnerIsSenior ? LEVY.seniorFrom : LEVY.from);
         const reduction = family
           ? Math.max(0, 0.02 * limit - 0.08 * Math.max(0, together - limit))
           : 0;

@@ -25,6 +25,10 @@ interface GermanyFigures extends TaxYearFigures {
   provision: number;
   /** Energy renovation: this year's share of the cost (§ 35c). */
   energy: number;
+  /** A month's pay up to which a mini-job takes no contributions. */
+  miniJob: number;
+  /** What someone without children adds to care insurance. */
+  childless: number;
 }
 
 const LAW = 'https://www.gesetze-im-internet.de/estg';
@@ -43,6 +47,8 @@ const Y2026: GermanyFigures = {
   ceilings: [101_400, 69_750],
   provision: 30_826,
   energy: 0.07,
+  miniJob: 603,
+  childless: 0.006,
 };
 
 /** 2027 as enacted; the reform of the scale was still in parliament in December 2026. */
@@ -60,6 +66,9 @@ const Y2027: GermanyFigures = {
   ceilings: [106_200, 76_500],
   provision: 32_308,
   energy: 0.05,
+  miniJob: 633,
+  // Passed on 18 December 2026.
+  childless: 0.009,
 };
 
 const LUMP = 1_230;
@@ -97,11 +106,17 @@ function scale(income: number): number {
 }
 
 /** What contributions are taken from: less than the pay itself in a midi-job. */
-const covered = (pay: number, ceiling: number) => {
+const covered = (pay: number, ceiling: number, miniJob: number) => {
   const month = pay / 12;
-  if (month <= 603) return 0;
-  return Math.min(month <= 2_000 ? (2_000 / 1_397) * (month - 603) * 12 : pay, ceiling);
+  if (month <= miniJob) return 0;
+  return Math.min(
+    month <= 2_000 ? (2_000 / (2_000 - miniJob)) * (month - miniJob) * 12 : pay,
+    ceiling,
+  );
 };
+
+/** State allowances for a Riester contract: one's own, and one for each child. */
+const RIESTER = { most: 2_100, own: 175, child: 300 };
 
 /** Germany (Finanzamt): income tax, solidarity surcharge and church tax. */
 export const germany = defineCountry({
@@ -231,37 +246,57 @@ export const germany = defineCountry({
         ]
       : [];
     const workCosts = (c: TaxContext) => sum(work.map((line) => c.value(line.key)));
+    const spouseWork: TaxLine[] = joint
+      ? [
+          expense('de_spouse_work', 'work-bag', null, {
+            beats: LUMP,
+            capOf: (c) => c.income.spouse,
+            official: 'Werbungskosten der anderen Person (Anlage N)',
+            law: '§ 9(1) EStG',
+            more: true,
+          }),
+        ]
+      : [];
     const lump = (c: TaxContext) =>
-      Math.max(0, Math.min(LUMP, c.income.salary) - workCosts(c)) + Math.min(LUMP, c.income.spouse);
+      Math.max(0, Math.min(LUMP, c.income.salary) - workCosts(c)) +
+      Math.max(0, Math.min(LUMP, c.income.spouse) - c.value('de_spouse_work'));
 
     // Contributions from pay, until the certificate's own figures are added.
     const each = (c: TaxContext, part: (pay: number) => number) =>
       part(c.income.salary) + part(c.income.spouse);
     const [pensionTop, healthTop] = y.ceilings;
-    const careRate = a.children === 0 ? 0.024 : 0.018 - 0.0025 * between(0, a.children - 1, 4);
+    const careRate =
+      a.children === 0 ? 0.018 + y.childless : 0.018 - 0.0025 * between(0, a.children - 1, 4);
     const fromPay = (rate: number, top: number) =>
       employed || joint
-        ? { assumed: (c: TaxContext) => each(c, (pay) => rate * covered(pay, top)) }
+        ? { assumed: (c: TaxContext) => each(c, (pay) => rate * covered(pay, top, y.miniJob)) }
         : {};
+    /** What employers pay into the state pension, inside the same limit as one's own part. */
+    const employers = (c: TaxContext) =>
+      each(c, (pay) => 0.093 * covered(pay, pensionTop, y.miniJob));
     const pension = statement('de_pension', 'retirement', null, {
       ...fromPay(0.093, pensionTop),
-      // An employer pays as much again, inside the same limit.
-      cap: (y.provision * two) / (employed || joint ? 2 : 1),
+      capOf: (c) => y.provision * two - employers(c),
       official: 'Rentenversicherung, Zeile 23 (Anlage Vorsorgeaufwand)',
       law: '§ 10(1) Nr. 2 EStG',
     });
     const basis = statement('de_basisrente', 'piggy-bank', null, {
-      capOf: (c) => y.provision * two - (employed || joint ? 2 : 1) * c.value('de_pension'),
+      capOf: (c) => y.provision * two - employers(c) - c.value('de_pension'),
       official: 'Basisrente (Anlage Vorsorgeaufwand)',
       law: '§ 10(1) Nr. 2 EStG',
       more: true,
     });
     /** What health and care leave of the limit for insurance (§ 10(4)). */
-    const insuranceRoom = (c: TaxContext) =>
-      Math.max(0, (employed ? 1_900 : 2_800) * two - c.value('de_health') - c.value('de_care'));
+    const insuranceRoom = (c: TaxContext) => {
+      const own = employed ? 1_900 : 2_800;
+      // A spouse without pay is mostly covered through the other one's job.
+      const theirs = !joint ? 0 : employed || c.income.spouse > 0 ? 1_900 : 2_800;
+      return Math.max(0, own + theirs - c.value('de_health') - c.value('de_care'));
+    };
     const insurance: TaxLine[] = [
       statement('de_health', 'health-insurance', null, {
-        ...fromPay(0.0875, healthTop),
+        // A freelancer types what counts in full, so a spouse's part leaves sick pay out already.
+        ...fromPay(employed ? 0.0875 : 0.084, healthTop),
         // Four percent pays for sick pay, which does not count.
         rate: employed ? 0.96 : 1,
         official: 'Krankenversicherung, Zeile 25 (Anlage Vorsorgeaufwand)',
@@ -297,6 +332,7 @@ export const germany = defineCountry({
         ? [
             expense('de_childcare', 'childcare', 6_000 * a.under14, {
               rate: 0.8,
+              each: 'child',
               official: 'Kinderbetreuungskosten (Anlage Kind)',
               law: '§ 10(1) Nr. 5 EStG',
             }),
@@ -306,6 +342,7 @@ export const germany = defineCountry({
         ? [
             statement('de_school', 'school', Math.floor((5_000 * a.children) / 0.3), {
               rate: 0.3,
+              each: 'child',
               official: 'Schulgeld (Anlage Kind)',
               law: '§ 10(1) Nr. 9 EStG',
               more: true,
@@ -313,6 +350,7 @@ export const germany = defineCountry({
           ]
         : []),
       expense('de_first_training', 'graduation-cap', 6_000 * two, {
+        each: joint ? 'person' : undefined,
         official: 'Berufsausbildungskosten (Anlage Sonderausgaben)',
         law: '§ 10(1) Nr. 7 EStG',
         more: true,
@@ -346,6 +384,7 @@ export const germany = defineCountry({
         c.income.salary +
           c.income.spouse -
           workCosts(c) -
+          c.value('de_spouse_work') -
           lump(c) -
           c.value('de_union') +
           c.businessNet +
@@ -422,14 +461,26 @@ export const germany = defineCountry({
     ];
 
     const tariff = (income: number) => two * scale(Math.max(0, income) / two);
+    /** Tax-free benefits raise the rate on everything else (§ 32b), less a lump sum nobody used. */
+    const onScale = (c: TaxContext, amount: number) => {
+      const unused = Math.max(
+        LUMP - Math.min(LUMP, c.income.salary),
+        joint ? LUMP - Math.min(LUMP, c.income.spouse) : 0,
+      );
+      const benefits = Math.max(0, a.benefits - unused);
+      return benefits > 0 && amount > 0
+        ? floorTo((amount * tariff(amount + benefits)) / (amount + benefits))
+        : tariff(amount);
+    };
     const allowance = (CHILD.allowance * two) / 2;
     const benefit = (CHILD.benefit * two) / 2;
     /** Each child's allowance, where it saves more than the child benefit already paid. */
-    const childAllowances = (income: number) => {
+    const childAllowances = (c: TaxContext, income: number) => {
       let counted = 0;
       while (
         counted < a.children &&
-        tariff(income - counted * allowance) - tariff(income - (counted + 1) * allowance) > benefit
+        onScale(c, income - counted * allowance) - onScale(c, income - (counted + 1) * allowance) >
+          benefit
       )
         counted += 1;
       return counted;
@@ -462,8 +513,15 @@ export const germany = defineCountry({
       lines: [
         ...incomeLines(a.incomeTypes),
         ...work,
+        ...spouseWork,
         ...(employed
           ? [
+              statement('de_riester', 'savings-jar', null, {
+                rule: 'de_riester',
+                cap: RIESTER.most - RIESTER.own - RIESTER.child * a.children || null,
+                official: 'Anlage AV',
+                law: '§ 10a EStG',
+              }),
               statement('de_union', 'certificate', null, {
                 official: 'Beiträge zu Gewerkschaften (Anlage N)',
                 law: '§ 9a EStG',
@@ -491,7 +549,7 @@ export const germany = defineCountry({
         ...fixed,
         ...(a.children > 0
           ? [
-              auto('de_children', 'children', (c) => childAllowances(taxable(c)) * allowance, {
+              auto('de_children', 'children', (c) => childAllowances(c, taxable(c)) * allowance, {
                 law: '§ 31, § 32(6) EStG',
               }),
             ]
@@ -500,38 +558,41 @@ export const germany = defineCountry({
       joint,
       base: total,
       compute: (c) => {
-        const income = taxable(c);
-        const counted = childAllowances(income);
-        const chargeable = Math.max(0, income - counted * allowance);
-        /** Tax-free benefits raise the rate on everything else (§ 32b). */
-        const benefits = Math.max(0, a.benefits - Math.max(0, LUMP - c.income.salary));
-        const onScale = (amount: number) =>
-          benefits > 0 && amount > 0
-            ? floorTo((amount * tariff(amount + benefits)) / (amount + benefits))
-            : tariff(amount);
-        const gross = onScale(chargeable);
-        const given = sum([...credits, party].map((line) => c.value(line.key)));
-        const used = Math.min(gross, given);
-
-        // Surcharge and church tax are on the tax with every child's allowance.
-        const measure = Math.max(0, onScale(income - a.children * allowance) - given);
-        const limit = 20_350 * two;
-        const surcharge =
-          measure <= limit ? 0 : Math.min(0.055 * measure, 0.119 * (measure - limit));
+        const paid = c.value('de_riester');
+        const granted = RIESTER.own + RIESTER.child * a.children;
         const churchRate = { none: 0, south: 0.08, other: 0.09 }[a.church];
-        const extras = [
-          { key: 'de_child_benefit', amount: counted * benefit },
-          { key: 'surcharge', amount: floorTo(surcharge, 0.01) },
-          { key: 'church', amount: floorTo(churchRate * measure, 0.01) },
-        ];
-        return {
-          deductions: Math.max(0, c.total - chargeable),
-          chargeable,
-          tax: gross,
-          credits: used,
-          extras,
-          payable: gross - used + sum(extras.map(({ amount }) => amount)),
+        const settle = (riester: boolean) => {
+          const income = taxable(c) - (riester ? paid + granted : 0);
+          const counted = childAllowances(c, income);
+          const chargeable = Math.max(0, income - counted * allowance);
+          const gross = onScale(c, chargeable);
+          const given = sum([...credits, party].map((line) => c.value(line.key)));
+          const used = Math.min(gross, given);
+
+          // Surcharge and church tax are on the tax with every child's allowance.
+          const measure = Math.max(0, onScale(c, income - a.children * allowance) - given);
+          const limit = 20_350 * two;
+          const surcharge =
+            measure <= limit ? 0 : Math.min(0.055 * measure, 0.119 * (measure - limit));
+          const extras = [
+            { key: 'de_child_benefit', amount: counted * benefit },
+            { key: 'de_riester', amount: riester ? granted : 0 },
+            { key: 'surcharge', amount: floorTo(surcharge, 0.01) },
+            { key: 'church', amount: floorTo(churchRate * measure, 0.01) },
+          ];
+          return {
+            deductions: Math.max(0, c.total - chargeable),
+            chargeable,
+            tax: gross,
+            credits: used,
+            extras,
+            payable: gross - used + sum(extras.map(({ amount }) => amount)),
+          };
         };
+        // Riester payments count when that beats the allowance, which is then taken back.
+        const usual = settle(false);
+        const withRiester = paid > 0 ? settle(true) : usual;
+        return withRiester.payable < usual.payable ? withRiester : usual;
       },
     };
   },
@@ -541,7 +602,7 @@ export const germany = defineCountry({
       form: 'Einkommensteuererklärung (ESt 1 A)',
       url: 'https://www.elster.de',
       payBy: 'bill',
-      keep: selfAssessed ? 10 : 2,
+      keep: a.incomeTypes.includes('business') ? 8 : 2,
       schedule: selfAssessed
         ? [
             instalment(`${y.year}-03-10`, 1, 4),

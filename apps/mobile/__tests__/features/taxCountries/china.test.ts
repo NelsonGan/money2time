@@ -91,3 +91,44 @@ it('halves a sole trader’s tax', () => {
     '2027-03-31',
   );
 });
+
+// Found by an independent review of the law, 27 December 2026.
+it('counts a bonus taxed with pay toward the waiver and the limit on gifts', () => {
+  expect(
+    cn({
+      income: { salary: 80_000, withheld: 1_000 },
+      claims: { cn_contributions: 14_000, cn_bonus: 60_000 },
+    }).taxPayable,
+  ).toBe(4_080);
+  expect(
+    cn({
+      income: { salary: 60_000 },
+      claims: { cn_contributions: 10_500, cn_bonus: 100_000, cn_donations: 15_000 },
+    }).taxPayable,
+  ).toBe(4_930);
+});
+
+it('takes deductions off a business when they do more there', () => {
+  expect(
+    cn({
+      answers: { incomeTypes: ['salary', 'business'], trade: 'trader', whole: 3 },
+      income: { salary: 20_000 },
+      claims: { business_income: 200_000, cn_contributions: 1 },
+    }).taxPayable,
+  ).toBe(3_249.95);
+});
+
+it('limits a workplace pension to four percent of three average wages', () => {
+  expect(
+    cn({
+      answers: { elders: true, siblings: 2 },
+      income: { salary: 1_200_000 },
+      claims: {
+        cn_contributions: 79_233.12,
+        cn_illness: 120_000,
+        cn_pension: 12_000,
+        cn_annuity: 48_000,
+      },
+    }).line('cn_annuity').allowed,
+  ).toBe(18_110.88);
+});

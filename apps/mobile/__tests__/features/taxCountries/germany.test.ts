@@ -127,3 +127,46 @@ it('raises the rate for parental pay, and frees small earnings beside a job', ()
   expect(withBenefit.taxPayable).toBeGreaterThan(plain.taxPayable);
   expect(de({ income: { salary: 52_000, other: 400 } }).taxPayable).toBe(7_299);
 });
+
+// Found by an independent review of the law, 27 December 2026.
+it('takes no employer’s share off a freelancing couple’s pension room', () => {
+  expect(
+    de({
+      answers: { status: 'joint', incomeTypes: ['business'] },
+      claims: {
+        business_income: 100_000,
+        de_pension: 20_000,
+        de_basisrente: 30_000,
+        de_health: 12_000,
+        de_care: 3_000,
+      },
+    }).taxPayable,
+  ).toBe(1_910);
+});
+
+it('weighs the child allowance at the rate benefits raise', () => {
+  const estimate = de({
+    answers: { status: 'joint', children: 1, benefits: 21_600 },
+    income: { salary: 110_000 },
+  });
+  expect(estimate.line('de_children').allowed).toBe(9_756);
+});
+
+it('counts a spouse’s own work costs, and a Riester contract when it pays off', () => {
+  const pay = { answers: { status: 'joint' }, income: { salary: 58_000, spouse: 40_000 } };
+  const usual = de(pay);
+  expect(de({ ...pay, claims: { de_spouse_work: 2_230 } }).chargeableIncome).toBe(
+    usual.chargeableIncome - 1_000,
+  );
+  const single = { income: { salary: 60_000 } };
+  const riester = de({ ...single, claims: { de_riester: 1_925 } });
+  expect(riester.extras).toContainEqual({ key: 'de_riester', amount: 175 });
+  expect(riester.chargeableIncome).toBe(de(single).chargeableIncome - 2_100);
+  // On low pay the allowance is worth more than the deduction.
+  expect(de({ income: { salary: 17_000 }, claims: { de_riester: 600 } }).extras).toEqual([]);
+});
+
+it('uses the higher mini-job limit and care surcharge from 2027', () => {
+  expect(de({ income: { salary: 60_000 } }, 2027).line('de_care').value).toBe(1_620);
+  expect(de({ income: { salary: 7_400 } }, 2027).line('de_pension').value).toBe(0);
+});
