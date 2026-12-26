@@ -887,9 +887,6 @@ const hi = {
       hint_taxRelief: 'दावे, रसीदें',
       hint_items: 'प्रतिदिन लागत',
     },
-    priced: {
-      subtitle: 'जोड़ने के लिए टैप करें, फिर कीमत लिखें।',
-    },
     recurring: {
       title: 'आपके सब्सक्रिप्शन क्या हैं?',
     },

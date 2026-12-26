@@ -890,9 +890,6 @@ const es = {
       hint_taxRelief: 'Deducciones, recibos',
       hint_items: 'Coste por día',
     },
-    priced: {
-      subtitle: 'Toca para añadir y escribe el precio.',
-    },
     recurring: {
       title: '¿A qué estás suscrito?',
     },

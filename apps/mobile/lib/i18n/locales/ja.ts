@@ -889,9 +889,6 @@ const ja = {
       hint_taxRelief: '控除、レシート',
       hint_items: '1日あたりの費用',
     },
-    priced: {
-      subtitle: 'タップして追加し、金額を入力します。',
-    },
     recurring: {
       title: '利用中のサブスクは？',
     },

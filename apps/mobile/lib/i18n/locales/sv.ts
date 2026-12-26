@@ -889,9 +889,6 @@ const sv = {
       hint_taxRelief: 'Avdrag, kvitton',
       hint_items: 'Kostnad per dag',
     },
-    priced: {
-      subtitle: 'Tryck för att lägga till och skriv priset.',
-    },
     recurring: {
       title: 'Vad prenumererar du på?',
     },

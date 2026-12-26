@@ -56,8 +56,8 @@ export const tutorials: Tutorial[] = [
         "Pick hourly, monthly, or yearly and type your take-home pay. Your hour is worth updates as you type, and every amount you log is measured against it."
       ],
       [
-        "Pick your accounts",
-        "Tick the banks and wallets you really use, up to five, and they are set up with their logos. The flag switches country. Skip it and you get a few starter accounts instead. The next page does the same for where you invest."
+        "Pick what you will use",
+        "Choose up to four pages, such as Recurring or Budget. They come first in the Accounts tab, and each gets a short page to set it up, which you can skip. Then tick the banks and wallets you really use, up to five. The flag switches country."
       ],
       [
         "See what can log for you",

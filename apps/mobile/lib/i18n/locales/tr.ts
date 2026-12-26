@@ -888,9 +888,6 @@ const tr = {
       hint_taxRelief: 'İndirimler, fişler',
       hint_items: 'Günlük maliyet',
     },
-    priced: {
-      subtitle: 'Eklemek için dokunun, sonra fiyatı yazın.',
-    },
     recurring: {
       title: 'Nelere abonesiniz?',
     },

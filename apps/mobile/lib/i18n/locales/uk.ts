@@ -890,9 +890,6 @@ const uk = {
       hint_taxRelief: 'Пільги, чеки',
       hint_items: 'Вартість за день',
     },
-    priced: {
-      subtitle: 'Торкніться, щоб додати, і введіть ціну.',
-    },
     recurring: {
       title: 'На що ви підписані?',
     },

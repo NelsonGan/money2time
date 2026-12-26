@@ -889,9 +889,6 @@ const nb = {
       hint_taxRelief: 'Fradrag, kvitteringer',
       hint_items: 'Kostnad per dag',
     },
-    priced: {
-      subtitle: 'Trykk for å legge til, og skriv prisen.',
-    },
     recurring: {
       title: 'Hva abonnerer du på?',
     },

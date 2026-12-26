@@ -24,6 +24,15 @@ export interface SetupStepProps<Draft> {
   onSkip: () => void;
 }
 
+/** An idea's icon while its name is part of the goal's ("Holiday in Japan"), else one that fits. */
+function iconFor(name: string): string {
+  const typed = name.toLowerCase();
+  const idea = GOAL_IDEAS.find(({ key }) =>
+    typed.includes(I18n.t(`onboarding.goals.${key}`).toLowerCase()),
+  );
+  return idea?.icon ?? suggestCategoryIcon(name) ?? '';
+}
+
 /** One savings goal: tap an idea or name it, then say how much. */
 export function OnboardingGoalStep({
   draft,
@@ -68,9 +77,7 @@ export function OnboardingGoalStep({
         </PickGrid>
         <GoalNameField
           name={draft.name}
-          onChangeName={(name) =>
-            onChange({ ...draft, name, icon: suggestCategoryIcon(name) ?? draft.icon })
-          }
+          onChangeName={(name) => onChange({ ...draft, name, icon: iconFor(name) })}
           icon={draft.icon}
           onChangeIcon={(icon) => onChange({ ...draft, icon })}
         />

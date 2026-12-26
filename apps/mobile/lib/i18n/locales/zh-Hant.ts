@@ -860,9 +860,6 @@ const zhHant = {
       hint_taxRelief: '申報、收據',
       hint_items: '每天的成本',
     },
-    priced: {
-      subtitle: '點按新增，再輸入價格。',
-    },
     recurring: {
       title: '你訂閱了什麼？',
     },

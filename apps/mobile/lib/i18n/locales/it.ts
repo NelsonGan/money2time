@@ -890,9 +890,6 @@ const it = {
       hint_taxRelief: 'Detrazioni, ricevute',
       hint_items: 'Costo al giorno',
     },
-    priced: {
-      subtitle: 'Tocca per aggiungere, poi scrivi il prezzo.',
-    },
     recurring: {
       title: 'Quali abbonamenti hai?',
     },

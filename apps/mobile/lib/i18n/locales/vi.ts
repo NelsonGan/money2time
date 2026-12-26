@@ -887,9 +887,6 @@ const vi = {
       hint_taxRelief: 'Khấu trừ, hóa đơn',
       hint_items: 'Chi phí mỗi ngày',
     },
-    priced: {
-      subtitle: 'Chạm để thêm, rồi nhập giá.',
-    },
     recurring: {
       title: 'Bạn đang đăng ký dịch vụ nào?',
     },

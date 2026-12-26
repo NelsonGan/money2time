@@ -888,9 +888,6 @@ const id = {
       hint_taxRelief: 'Klaim, struk',
       hint_items: 'Biaya per hari',
     },
-    priced: {
-      subtitle: 'Ketuk untuk menambah, lalu ketik harganya.',
-    },
     recurring: {
       title: 'Kamu berlangganan apa?',
     },

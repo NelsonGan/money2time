@@ -889,9 +889,6 @@ const fil = {
       hint_taxRelief: 'Claim, resibo',
       hint_items: 'Gastos kada araw',
     },
-    priced: {
-      subtitle: 'I-tap para idagdag, saka i-type ang presyo.',
-    },
     recurring: {
       title: 'Ano ang mga subscription mo?',
     },

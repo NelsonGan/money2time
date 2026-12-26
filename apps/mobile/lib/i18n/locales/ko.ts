@@ -886,9 +886,6 @@ const ko = {
       hint_taxRelief: '공제, 영수증',
       hint_items: '하루당 비용',
     },
-    priced: {
-      subtitle: '탭해서 추가하고 가격을 입력하세요.',
-    },
     recurring: {
       title: '무엇을 구독하나요?',
     },

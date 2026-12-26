@@ -13,7 +13,7 @@ import { DEFAULT_INSTALMENT_CHOICE } from '~/features/instalments/components/Ins
 import { type MoneyPage, serializeMoneyPages } from '~/features/money/lib/moneyPages';
 import { OnboardingTopBar } from '~/features/onboarding/components/OnboardingTopBar';
 import { useApplySetup } from '~/features/onboarding/hooks/useApplySetup';
-import { initialFeatures, MAX_FEATURES, orderWithPicks } from '~/features/onboarding/lib/features';
+import { MAX_FEATURES, orderWithPicks } from '~/features/onboarding/lib/features';
 import { defaultPayFrom, type SetupDrafts } from '~/features/onboarding/lib/setupDrafts';
 import {
   resolveStarterCountry,
@@ -118,7 +118,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   // The money pages picked, in order, and what their steps hold. Kept here so
   // going back and forth keeps them; saved when onboarding finishes.
   const [storedOrder] = useState(settings.moneyPagesJson);
-  const [features, setFeatures] = useState(() => initialFeatures(storedOrder));
+  const [features, setFeatures] = useState<MoneyPage[]>(['accounts']);
   const [skipped, setSkipped] = useState<ReadonlySet<MoneyPage>>(new Set());
   const [starterSelections, setStarterSelections] =
     useState<StarterSelection[]>(initialStarterSelections);
@@ -140,8 +140,11 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     setDrafts((current) => ({ ...current, [page]: draft }));
 
   // A replay from Settings leaves out the step of what is there already.
+  const everydayAccounts = accounts.filter(
+    (account) => isEverydayAccount(account) && !isAccountArchived(account),
+  );
   const hasData: Record<MoneyPage, boolean> = {
-    accounts: accounts.length > 0,
+    accounts: everydayAccounts.length > 0,
     investments: accounts.some(({ type }) => type === 'investment'),
     recurring: recurringRules.length > 0,
     goals: accounts.some(({ type }) => type === 'goal'),
@@ -177,9 +180,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   };
   const starterSeeds = starterAccountSeeds(starterSelections, seedNames);
   const payingAccounts = hasData.accounts
-    ? accounts
-        .filter((account) => isEverydayAccount(account) && !isAccountArchived(account))
-        .map((account) => ({ ...account, value: account.id }))
+    ? everydayAccounts.map((account) => ({ ...account, value: account.id }))
     : starterSeeds.map((seed) => ({ ...seed, value: seed.name }));
   const [pickedPayFrom, setPickedPayFrom] = useState<string | null>(null);
   const payFrom = {

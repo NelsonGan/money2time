@@ -888,9 +888,6 @@ const pt = {
       hint_taxRelief: 'Deduções, recibos',
       hint_items: 'Custo por dia',
     },
-    priced: {
-      subtitle: 'Toque para adicionar e digite o preço.',
-    },
     recurring: {
       title: 'O que você assina?',
     },

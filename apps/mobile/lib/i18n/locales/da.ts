@@ -888,9 +888,6 @@ const da = {
       hint_taxRelief: 'Fradrag, kvitteringer',
       hint_items: 'Pris pr. dag',
     },
-    priced: {
-      subtitle: 'Tryk for at tilføje, og skriv prisen.',
-    },
     recurring: {
       title: 'Hvad abonnerer du på?',
     },

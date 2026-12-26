@@ -1,5 +1,6 @@
 import type { InstalmentFrequency } from '~/features/instalments/lib/instalmentPlan';
 import type { Account } from '~/types';
+import { normalizeMoneyAmount } from '~/utils/formatters';
 import { parseTypedAmount } from '~/utils/typedAmount';
 
 /**
@@ -59,6 +60,22 @@ export function pricedPickKey({ iconId, name }: Pick<PricedPick, 'iconId' | 'nam
   return iconId ?? `typed:${name.trim().toLowerCase()}`;
 }
 
+/** Whether `name` is the choice's own, typed in full. */
+export function isNamed(choice: { name: string }, name: string): boolean {
+  return choice.name.toLowerCase() === name.trim().toLowerCase();
+}
+
+/** Search results with the one typed in full first: "K+" is K+, not Kaspersky. */
+export function rankChoices<Choice extends { name: string }>(
+  results: readonly Choice[],
+  query: string,
+  max: number,
+): Choice[] {
+  const named = results.filter((choice) => isNamed(choice, query));
+  const others = results.filter((choice) => !isNamed(choice, query));
+  return [...named, ...others].slice(0, max);
+}
+
 /** What was typed as an amount above zero, or null. */
 export function amountOf(text: string, currency: string): number | null {
   const amount = parseTypedAmount(text, currency);
@@ -76,8 +93,8 @@ export function budgetOf(amounts: Record<string, string>, currency: string) {
     const amount = amountOf(text, currency);
     return amount === null ? [] : [{ key, amount }];
   });
-  // In cents, so 0.1 and 0.2 make 0.3.
-  const total = lines.reduce((sum, line) => sum + Math.round(line.amount * 100), 0) / 100;
+  // Rounded once, as the budget editor does, so it matches its categories.
+  const total = normalizeMoneyAmount(lines.reduce((sum, line) => sum + line.amount, 0));
   return { lines, total };
 }
 

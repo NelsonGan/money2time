@@ -9,7 +9,7 @@ import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 
 import { ONBOARDING_CARD } from '../constants/styles';
-import { amountOf, type PricedPick, pricedPickKey } from '../lib/setupDrafts';
+import { amountOf, isNamed, type PricedPick, pricedPickKey, rankChoices } from '../lib/setupDrafts';
 import { AmountRow } from './AmountRow';
 import { OnboardingStepLayout } from './OnboardingStepLayout';
 import { AddTypedTile, PickGrid, PickSearchField, PickTile } from './PickGrid';
@@ -77,11 +77,11 @@ export function PricedPickerStep({
   const inputs = useRef(new Map<string, TextInputInstance>());
   const trimmed = query.trim();
   const choices = useMemo(
-    () => (trimmed ? search(trimmed).slice(0, MAX_SEARCH_RESULTS) : suggestions),
+    () => (trimmed ? rankChoices(search(trimmed), trimmed, MAX_SEARCH_RESULTS) : suggestions),
     [search, suggestions, trimmed],
   );
   const picked = new Set(picks.map(pricedPickKey));
-  const exact = choices.some(({ name }) => name.toLowerCase() === trimmed.toLowerCase());
+  const exact = choices.find((choice) => isNamed(choice, trimmed));
   const dating = picks.find((pick) => pricedPickKey(pick) === datingKey);
 
   const update = (key: string, change: Partial<PricedPick>) =>
@@ -113,7 +113,6 @@ export function PricedPickerStep({
   return (
     <OnboardingStepLayout
       title={title}
-      subtitle={I18n.t('onboarding.priced.subtitle')}
       mascot={mascot}
       onBack={onBack}
       primaryLabel={I18n.t('common.continue')}
@@ -139,9 +138,13 @@ export function PricedPickerStep({
           onChange={setQuery}
           placeholder={searchPlaceholder}
           onSubmit={() => {
-            const first = choices[0];
-            if (exact && first) toggle(first);
-            else if (choices.length === 0) addTyped();
+            if (exact) {
+              // Already picked: adding it again must not take it back.
+              if (picked.has(pricedPickKey(exact))) setQuery('');
+              else toggle(exact);
+            } else if (choices.length === 0) {
+              addTyped();
+            }
           }}
         />
         <PickGrid>

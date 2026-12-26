@@ -885,9 +885,6 @@ const th = {
       hint_taxRelief: 'ลดหย่อน ใบเสร็จ',
       hint_items: 'ต้นทุนต่อวัน',
     },
-    priced: {
-      subtitle: 'แตะเพื่อเพิ่ม แล้วพิมพ์ราคา',
-    },
     recurring: {
       title: 'คุณสมัครบริการอะไรอยู่?',
     },

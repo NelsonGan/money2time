@@ -78,8 +78,8 @@ export const TUTORIALS: Tutorial[] = [
         },
         {
           "image": "getting-started-4",
-          "title": "Pick your accounts",
-          "body": "Tick the banks and wallets you really use, up to five, and they are set up with their logos. The flag switches country. Skip it and you get a few starter accounts instead. The next page does the same for where you invest."
+          "title": "Pick what you will use",
+          "body": "Choose up to four pages, such as Recurring or Budget. They come first in the Accounts tab, and each gets a short page to set it up, which you can skip. Then tick the banks and wallets you really use, up to five. The flag switches country."
         },
         {
           "image": "getting-started-5",

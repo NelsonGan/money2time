@@ -868,9 +868,6 @@ const en = {
       hint_taxRelief: 'Claims, receipts',
       hint_items: 'Cost per day',
     },
-    priced: {
-      subtitle: 'Tap to add, then type the price.',
-    },
     recurring: {
       title: 'Any subscriptions?',
     },

@@ -10,6 +10,7 @@ import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { reportError } from '~/services/errorReporting';
 import type { Account, Category } from '~/types';
+import { isEverydayAccount } from '~/utils/accountBalances';
 import { dateForNewTransaction, dayKeyFromDateLocal } from '~/utils/formatters';
 import { nextRunAfter } from '~/utils/recurringRules';
 
@@ -42,9 +43,11 @@ export function useApplySetup() {
 
   return useCallback(
     ({ pages, drafts, currency, payFrom, accounts, categories }: SetupTarget) => {
+      const everyday = accounts.filter(isEverydayAccount);
       const account =
-        accounts.find(({ id }) => id === payFrom) ??
-        accounts.find(({ name, type }) => name === payFrom && type !== 'investment');
+        everyday.find(({ id }) => id === payFrom) ??
+        everyday.find(({ name }) => name === payFrom) ??
+        everyday[0];
       const expenses = categories.filter(({ type, parentId }) => type === 'expense' && !parentId);
       const categoryOf = (key: string) =>
         expenses.find(({ id }) => id === key) ?? expenses.find(({ name }) => name === key);

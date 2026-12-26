@@ -891,9 +891,6 @@ const fr = {
       hint_taxRelief: 'Déductions, reçus',
       hint_items: 'Coût par jour',
     },
-    priced: {
-      subtitle: 'Touchez pour ajouter, puis saisissez le prix.',
-    },
     recurring: {
       title: 'Quels sont vos abonnements ?',
     },

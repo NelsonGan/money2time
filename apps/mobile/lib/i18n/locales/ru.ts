@@ -888,9 +888,6 @@ const ru = {
       hint_taxRelief: 'Вычеты, чеки',
       hint_items: 'Цена за день',
     },
-    priced: {
-      subtitle: 'Нажмите, чтобы добавить, и введите цену.',
-    },
     recurring: {
       title: 'На что вы подписаны?',
     },

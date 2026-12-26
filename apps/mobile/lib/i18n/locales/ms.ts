@@ -890,9 +890,6 @@ const ms = {
       hint_taxRelief: 'Tuntutan, resit',
       hint_items: 'Kos sehari',
     },
-    priced: {
-      subtitle: 'Ketik untuk tambah, kemudian taip harga.',
-    },
     recurring: {
       title: 'Apa yang anda langgan?',
     },

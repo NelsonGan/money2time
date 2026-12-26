@@ -892,9 +892,6 @@ const de = {
       hint_taxRelief: 'Abzüge, Belege',
       hint_items: 'Kosten pro Tag',
     },
-    priced: {
-      subtitle: 'Antippen, dann den Preis eingeben.',
-    },
     recurring: {
       title: 'Welche Abos hast du?',
     },

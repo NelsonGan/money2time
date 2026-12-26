@@ -889,9 +889,6 @@ const pl = {
       hint_taxRelief: 'Ulgi, paragony',
       hint_items: 'Koszt na dzień',
     },
-    priced: {
-      subtitle: 'Dotknij, aby dodać, i wpisz cenę.',
-    },
     recurring: {
       title: 'Co subskrybujesz?',
     },

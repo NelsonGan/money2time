@@ -890,9 +890,6 @@ const nl = {
       hint_taxRelief: 'Aftrek, bonnen',
       hint_items: 'Kosten per dag',
     },
-    priced: {
-      subtitle: 'Tik om toe te voegen en typ de prijs.',
-    },
     recurring: {
       title: 'Welke abonnementen heb je?',
     },

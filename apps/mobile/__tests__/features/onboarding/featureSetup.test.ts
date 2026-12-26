@@ -1,23 +1,24 @@
 import { classifyCategoryIcon } from '~/constants/categoryIcons';
 import { resolveItemIconSource } from '~/constants/itemIcons';
-import { getSubscriptionLogoMeta } from '~/constants/subscriptionLogos';
+import { getSubscriptionLogoMeta, searchSubscriptionLogos } from '~/constants/subscriptionLogos';
 import { MONEY_PAGES, serializeMoneyPages } from '~/features/money/lib/moneyPages';
-import {
-  initialFeatures,
-  MAX_FEATURES,
-  orderWithPicks,
-  toggleFeature,
-} from '~/features/onboarding/lib/features';
+import { MAX_FEATURES, orderWithPicks, toggleFeature } from '~/features/onboarding/lib/features';
 import {
   GOAL_IDEAS,
   POPULAR_ITEMS,
   POPULAR_SUBSCRIPTIONS,
 } from '~/features/onboarding/lib/popularPicks';
-import { amountOf, budgetOf, defaultPayFrom } from '~/features/onboarding/lib/setupDrafts';
+import {
+  amountOf,
+  budgetOf,
+  defaultPayFrom,
+  isNamed,
+  rankChoices,
+} from '~/features/onboarding/lib/setupDrafts';
+import { normalizeMoneyAmount } from '~/utils/formatters';
 
 describe('picking features', () => {
-  it('starts with Accounts, which cannot be taken out', () => {
-    expect(initialFeatures(null)).toEqual(['accounts']);
+  it('never takes Accounts out', () => {
     expect(toggleFeature(['accounts'], 'accounts')).toBeNull();
   });
 
@@ -37,9 +38,14 @@ describe('picking features', () => {
     expect(serializeMoneyPages(orderWithPicks(['accounts'], null))).toBeNull();
   });
 
-  it('leaves an order chosen before alone when onboarding is replayed', () => {
-    const stored = JSON.stringify(['accounts', ...MONEY_PAGES.slice(1).reverse()]);
-    expect(orderWithPicks(initialFeatures(stored), stored)).toEqual(JSON.parse(stored));
+  it('leaves an order set before alone unless something is picked', () => {
+    const stored = JSON.stringify([...MONEY_PAGES].reverse());
+    expect(orderWithPicks(['accounts'], stored)).toEqual(JSON.parse(stored));
+    expect(orderWithPicks(['accounts', 'goals'], stored).slice(0, 3)).toEqual([
+      'accounts',
+      'goals',
+      'items',
+    ]);
   });
 });
 
@@ -59,6 +65,12 @@ describe('what the steps collect', () => {
     });
   });
 
+  it('matches the categories in a currency with three decimals', () => {
+    const { lines, total } = budgetOf({ Food: '1.004', Bills: '1.004', Other: '1.004' }, 'KWD');
+    expect(lines).toHaveLength(3);
+    expect(total).toBe(normalizeMoneyAmount(3.012));
+  });
+
   it('pays from a card, then a bank, then cash', () => {
     const cash = { value: 'Cash', type: 'debit', accountGroup: 'Cash' } as const;
     const bank = { value: 'Bank', type: 'debit', accountGroup: 'Bank Accounts' } as const;
@@ -68,6 +80,13 @@ describe('what the steps collect', () => {
     expect(defaultPayFrom([cash])).toBe('Cash');
     expect(defaultPayFrom([])).toBeNull();
   });
+});
+
+it('finds a service by its full name, wherever the search ranks it', () => {
+  for (const name of ['K+', 'Play', 'Three', 'du', 'Canal+', 'netflix']) {
+    const [first] = rankChoices(searchSubscriptionLogos(name), name, 9);
+    expect(first && isNamed(first, name)).toBe(true);
+  }
 });
 
 it('offers only pictures the app ships', () => {
