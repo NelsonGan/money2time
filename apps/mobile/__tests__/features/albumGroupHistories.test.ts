@@ -380,7 +380,9 @@ function runHistory(seed: number, steps: number): string[] {
       projectGroup(GROUP, env, { hints: { accounts: picked } });
       const problems = problemsOn(phone);
       const before = ledger(phone);
-      if (projectGroup(GROUP, env)) {
+      // At another day's rates too: what moved once never moves again by itself.
+      const nextDay = { ...env, rateTable: { ...env.rateTable, rates: { MYR: 1, THB: 11 } } };
+      if (projectGroup(GROUP, nextDay)) {
         const after = ledger(phone);
         const rows = (side: typeof before) =>
           new Set([...side.entries, ...side.shares].map((row) => JSON.stringify(row)));

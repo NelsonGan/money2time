@@ -307,17 +307,43 @@ export function paybackTransferAmounts(input: {
   fromCurrency: string;
   toCurrency: string;
   rateTable: RateTable;
+  /** The bill's frozen rate into its account (`frozenAccountRate`), where its amounts are too coarse. */
+  billRate?: number | null;
+  /**
+   * What this payback already moved off the bill's account, if it did. It stays
+   * that, to the cent, while the bill bears it out: not when it was moved for
+   * another part of the share than this (two phones' rows met), or at a rate
+   * the bill no longer has.
+   */
+  settled?: number | null;
 }): PaybackTransferAmounts {
-  const { share, billCurrency, fromCurrency, toCurrency, rateTable } = input;
+  const { share, billCurrency, fromCurrency, toCurrency, rateTable, billAmount } = input;
+  const billAccountAmount = input.billAccountAmount ?? 0;
+  const billRate = input.billRate ?? null;
+  const near = (a: number, b: number) => Math.abs(a - b) <= 0.02 + Math.abs(b) * 0.02;
   let amount: number;
   if (billCurrency === fromCurrency || input.billAccountAmount == null) {
     // The account's balance counts the bill at its own amount when it has no
     // account snapshot, so the payback leaves at that amount too.
     amount = normalizeMoneyAmount(share);
-  } else if (input.billAmount > 0) {
-    amount = normalizeMoneyAmount((share * input.billAccountAmount) / input.billAmount);
   } else {
-    amount = convert(share, billCurrency, fromCurrency, rateTable).value;
+    // The bill's rate into its account: the one it froze, where that is what
+    // it was charged at (a few cents left of a bill say it only roughly), else
+    // the one its two amounts give.
+    const frozen =
+      billRate !== null && near(billAccountAmount, billAmount * billRate) ? billRate : null;
+    const byRatio =
+      billAmount > 0 && billAccountAmount > 0 ? (share * billAccountAmount) / billAmount : null;
+    const exact =
+      frozen !== null && (byRatio === null || billAccountAmount < 1) ? share * frozen : byRatio;
+    if (input.settled != null && (frozen === null || near(input.settled, share * frozen))) {
+      amount = input.settled;
+    } else {
+      amount =
+        exact === null
+          ? convert(share, billCurrency, fromCurrency, rateTable).value
+          : normalizeMoneyAmount(exact);
+    }
   }
   let toAmount: number | null = null;
   if (toCurrency !== fromCurrency) {

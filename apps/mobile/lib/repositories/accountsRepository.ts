@@ -96,6 +96,19 @@ class AccountsRepository {
       .map(toAccount);
   }
 
+  /**
+   * Every account's currency by id, in any ledger, deleted ones too: read from
+   * the database, for work that runs before the app's own list has caught up
+   * with what a sync brought.
+   */
+  currencies(): Map<string, string> {
+    return new Map(
+      getSQLite()
+        .getAllSync<{ id: string; currency: string }>('SELECT id, currency FROM accounts')
+        .map((row) => [row.id, row.currency]),
+    );
+  }
+
   getById(id: string): Account | null {
     const db = getDb();
     const row = db

@@ -72,6 +72,22 @@ class TransactionSplitsRepository {
       .sort((a, b) => a.sortOrder - b.sortOrder);
   }
 
+  /** The shares a deleted transaction had, the ones written last at the end. */
+  listDeletedByTransactionId(transactionId: string): TransactionSplit[] {
+    return getDb()
+      .select()
+      .from(transactionSplitsTable)
+      .where(
+        and(
+          eq(transactionSplitsTable.transactionId, transactionId),
+          isNotNull(transactionSplitsTable.deletedAt),
+        ),
+      )
+      .all()
+      .map(toTransactionSplit)
+      .sort((a, b) => (a.updatedAt < b.updatedAt ? -1 : a.updatedAt > b.updatedAt ? 1 : 0));
+  }
+
   listByTransactionIds(transactionIds: string[]): Map<string, TransactionSplit[]> {
     const grouped = new Map<string, TransactionSplit[]>();
     if (transactionIds.length === 0) return grouped;

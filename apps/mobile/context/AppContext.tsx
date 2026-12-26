@@ -5315,41 +5315,42 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // the group's rows and then lets the entries follow.
 
   /** What the open ledger gives a group's entries, or null when the album is not shared here. */
-  const groupEnvFor = useCallback(
-    (groupId: string): GroupEnv | null => {
-      const userId = sharedAlbumFor(groupId)?.userId;
-      if (!userId) return null;
-      const groupCategories = albumGroupsRepository.listCategories(groupId);
-      // The album's own rates convert its bills, over the app's; rates set
-      // in another main currency say nothing any more, as the album's
-      // Exchange rates card shows.
-      const base = reportingCurrencyRef.current;
-      const ownRates = albumRatesInto(albumsRepository.getById(groupId)?.fxRates, base);
-      return {
-        userId,
-        meLabel: I18n.t('transactions.editor.split.me_label'),
-        rateTable: rateTableWithAlbumRates(rateTableRef.current, { base, rates: ownRates }),
-        reportingCurrency: reportingCurrencyRef.current,
-        fixedRateFor: (currency) => (ownRates[currency] ? 1 / ownRates[currency] : null),
-        currencyOf: (accountId) => accountCurrencyOf(accountId) ?? null,
-        defaultPaybackAccountId: pickPaybackAccountId(
-          accountsRef.current,
-          settingsRef.current?.defaultPaybackAccountId,
+  const groupEnvFor = useCallback((groupId: string): GroupEnv | null => {
+    const userId = sharedAlbumFor(groupId)?.userId;
+    if (!userId) return null;
+    const groupCategories = albumGroupsRepository.listCategories(groupId);
+    // The album's own rates convert its bills, over the app's; rates set
+    // in another main currency say nothing any more, as the album's
+    // Exchange rates card shows.
+    const base = reportingCurrencyRef.current;
+    const ownRates = albumRatesInto(albumsRepository.getById(groupId)?.fxRates, base);
+    // Read fresh: a sync brings the group in step before the app reloads the
+    // accounts it brought, and a payback into one it did not know would be
+    // priced as if it held the bill's currency.
+    const currencies = accountsRepository.currencies();
+    return {
+      userId,
+      meLabel: I18n.t('transactions.editor.split.me_label'),
+      rateTable: rateTableWithAlbumRates(rateTableRef.current, { base, rates: ownRates }),
+      reportingCurrency: reportingCurrencyRef.current,
+      fixedRateFor: (currency) => (ownRates[currency] ? 1 / ownRates[currency] : null),
+      currencyOf: (accountId) => currencies.get(accountId) ?? null,
+      defaultPaybackAccountId: pickPaybackAccountId(
+        accountsRef.current,
+        settingsRef.current?.defaultPaybackAccountId,
+      ),
+      // The user's category matching the bill's album category, else their
+      // "Other". Read fresh: a sync may have just brought new ones down.
+      categoryIdFor: (category) =>
+        personalCategoryFor(
+          category,
+          categoriesRef.current,
+          quickEntryPrefsRef.current.categoryMap,
+          groupCategories,
         ),
-        // The user's category matching the bill's album category, else their
-        // "Other". Read fresh: a sync may have just brought new ones down.
-        categoryIdFor: (category) =>
-          personalCategoryFor(
-            category,
-            categoriesRef.current,
-            quickEntryPrefsRef.current.categoryMap,
-            groupCategories,
-          ),
-        categories: groupCategories,
-      };
-    },
-    [accountCurrencyOf],
-  );
+      categories: groupCategories,
+    };
+  }, []);
 
   /**
    * The currencies the user's shared albums use join their sub-currencies

@@ -719,6 +719,11 @@ class TransactionsRepository {
   redenominateAccount(accountId: string, toCurrency: string, rate: number): void {
     const sqlite = getSQLite();
     const now = nowIso();
+    // A shared album's bill deleted in the group, and the entries of its
+    // payments, come back as they were when it is restored: their figures
+    // follow the account too.
+    const kept = `(deleted_at IS NULL OR album_group_id IS NOT NULL
+      OR id LIKE '%:t:%' OR id LIKE '%:x:%')`;
     sqlite.execSync('BEGIN');
     try {
       // Income/expense/adjustment rows: freeze their value in the new account
@@ -727,7 +732,7 @@ class TransactionsRepository {
       sqlite.runSync(
         `UPDATE transactions
            SET account_amount = COALESCE(account_amount, amount) * ?, updated_at = ?
-         WHERE deleted_at IS NULL AND account_id = ?
+         WHERE ${kept} AND account_id = ?
            AND type IN ('income','expense','balance_adjustment')`,
         [rate, now, accountId],
       );
@@ -736,23 +741,23 @@ class TransactionsRepository {
       // destination's value before scaling the sent amount.
       sqlite.runSync(
         `UPDATE transactions SET to_amount = amount
-         WHERE deleted_at IS NULL AND from_account_id = ? AND type = 'transfer' AND to_amount IS NULL`,
+         WHERE ${kept} AND from_account_id = ? AND type = 'transfer' AND to_amount IS NULL`,
         [accountId],
       );
       sqlite.runSync(
         `UPDATE transactions SET amount = amount * ?, currency = ?, updated_at = ?
-         WHERE deleted_at IS NULL AND from_account_id = ? AND type = 'transfer'`,
+         WHERE ${kept} AND from_account_id = ? AND type = 'transfer'`,
         [rate, toCurrency, now, accountId],
       );
       // Transfers into this account (to_amount is in this account's currency).
       sqlite.runSync(
         `UPDATE transactions SET to_amount = to_amount * ?, updated_at = ?
-         WHERE deleted_at IS NULL AND to_account_id = ? AND type = 'transfer' AND to_amount IS NOT NULL`,
+         WHERE ${kept} AND to_account_id = ? AND type = 'transfer' AND to_amount IS NOT NULL`,
         [rate, now, accountId],
       );
       sqlite.runSync(
         `UPDATE transactions SET to_amount = amount * ?, updated_at = ?
-         WHERE deleted_at IS NULL AND to_account_id = ? AND type = 'transfer' AND to_amount IS NULL`,
+         WHERE ${kept} AND to_account_id = ? AND type = 'transfer' AND to_amount IS NULL`,
         [rate, now, accountId],
       );
       sqlite.execSync('COMMIT');
