@@ -12,7 +12,7 @@ export const moneyInOneTabAnnouncement: FeatureAnnouncement = {
   releaseDate: '2026-12-26',
   pages: [
     { key: 'oneTab', accent: 'primary', visual: 'moneyTab', cta: 'openAccountsTab' },
-    { key: 'budget', accent: 'sky', visual: 'periodBudgets', cta: 'openBudget' },
+    { key: 'budget', accent: 'primary', visual: 'periodBudgets', cta: 'openBudget' },
     { key: 'order', accent: 'success', visual: 'moneyOrder', cta: 'openMoneySettings' },
     { key: 'bottomBar', accent: 'lavender', visual: 'barDefault', cta: 'openBottomBar' },
   ],
