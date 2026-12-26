@@ -316,12 +316,12 @@ export function paybackTransferAmounts(input: {
   const billAccountAmount = input.billAccountAmount ?? 0;
   const billRate = input.billRate ?? null;
   let amount: number;
-  if (billCurrency === fromCurrency || input.billAccountAmount == null) {
+  if (input.settled != null) {
+    amount = input.settled;
+  } else if (billCurrency === fromCurrency || input.billAccountAmount == null) {
     // The account's balance counts the bill at its own amount when it has no
     // account snapshot, so the payback leaves at that amount too.
     amount = normalizeMoneyAmount(share);
-  } else if (input.settled != null) {
-    amount = input.settled;
   } else if (
     billRate !== null &&
     billAccountAmount < 1 &&

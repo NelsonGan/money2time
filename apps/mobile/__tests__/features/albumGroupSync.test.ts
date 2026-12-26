@@ -1282,6 +1282,105 @@ describe('money already paid back', () => {
     expect(payback()).toMatchObject({ to_amount: 80000 });
   });
 
+  it('follows a rate the album was given while its bill was deleted', () => {
+    paidBack();
+    projectEntries(GROUP, at(5000), billOn('card'));
+    projectEntries(GROUP, at(5000), accounts('usd'));
+    expect(payback()).toMatchObject({ amount: 20, currency: 'MYR' });
+    groupRows.softDeleteExpense(GROUP, 'pho', 'u-me');
+    projectEntries(GROUP, at(5000));
+    app.connection.exec('UPDATE album_expenses SET deleted_at = NULL');
+    projectEntries(GROUP, {
+      ...at(4000),
+      fixedRateFor: (code) => (code === 'VND' ? 1 / 4000 : null),
+    });
+    expect(
+      app.all('SELECT account_amount FROM transactions WHERE id = ?', 'pho')[0].account_amount,
+    ).toBe(25);
+    expect(payback()).toMatchObject({ amount: 25, currency: 'MYR' });
+  });
+
+  it('one that a lowered bill had no room for comes back for its part', () => {
+    paidBack({ mine: 0 });
+    projectEntries(GROUP, at(5000), billOn('card'));
+    const owes = (amount: number) =>
+      groupRows.upsertExpense({
+        id: 'pho',
+        groupId: GROUP,
+        date: '2026-11-12',
+        note: 'Pho',
+        amount,
+        currency: 'VND',
+        category: 'food',
+        paidBy: 'me',
+        shares: [{ memberId: 'aisha', amount }],
+        createdBy: 'u-me',
+      });
+    owes(200000);
+    groupRows.createSettlement({
+      id: 's2',
+      groupId: GROUP,
+      expenseId: 'pho',
+      fromMember: 'aisha',
+      toMember: 'me',
+      amount: 100000,
+      currency: 'VND',
+      date: '2026-11-14',
+      createdBy: 'u-aisha',
+      createdAt: '2026-11-14T08:00:00.000Z',
+    });
+    projectEntries(GROUP, at(5000), { hints: { accounts: new Map([['s2', 'usd']]) } });
+    const second = () =>
+      app.all(
+        'SELECT amount, to_amount, to_account_id, deleted_at FROM transactions WHERE id = ?',
+        'pho:t:s2',
+      )[0];
+    expect(second()).toMatchObject({ amount: 20, to_amount: 5, to_account_id: 'usd' });
+    owes(100000);
+    projectEntries(GROUP, at(4000));
+    expect(second().deleted_at).not.toBeNull();
+    owes(150000);
+    projectEntries(GROUP, at(4000));
+    expect(second()).toEqual({
+      amount: 10,
+      to_amount: 2.5,
+      to_account_id: 'usd',
+      deleted_at: null,
+    });
+  });
+
+  it('another payment on a restored bill does not take the account of the one it replaces', () => {
+    addBill('taxi', 'aisha', 60);
+    pay('t1', 'taxi', 'me', 'aisha', 20, '2026-11-13T08:00:00.000Z');
+    projectEntries(GROUP, env, { hints: { accounts: new Map([['t1', 'wallet']]) } });
+    expect(tx('taxi')).toMatchObject({ account_id: 'wallet' });
+    groupRows.softDeleteExpense(GROUP, 'taxi', 'u-aisha');
+    projectEntries(GROUP, env);
+    app.connection.exec('UPDATE album_expenses SET deleted_at = NULL');
+    groupRows.softDeleteSettlement(GROUP, 't1');
+    pay('t2', 'taxi', 'me', 'aisha', 20, '2026-11-14T08:00:00.000Z');
+    projectEntries(GROUP, env);
+    expect(tx('taxi')).toMatchObject({ amount: 20, account_id: null });
+  });
+
+  it('one the group never got does not hold a bill back once the trip is joined again', () => {
+    addBill('lunch', 'me', 90);
+    projectEntries(GROUP, env, { expenseId: 'lunch', hints: { entry: { accountId: 'card' } } });
+    pay('never', 'lunch', 'aisha', 'me', 10, '2026-11-13T08:00:00.000Z', 'u-me');
+    projectEntries(GROUP, env, { hints: { accounts: new Map([['never', 'wallet']]) } });
+    expect(tx('lunch')).toMatchObject({ amount: 80 });
+    // Left before it was sent, and joined again: the group has the bill alone.
+    app.connection.exec(`
+      UPDATE transactions SET album_group_id = NULL;
+      DELETE FROM album_settlements;`);
+    addBill('lunch', 'me', 120);
+    pay('l2', 'lunch', 'aisha', 'me', 15, '2026-11-14T08:00:00.000Z');
+    projectEntries(GROUP, env);
+    expect(tx('lunch')).toMatchObject({ amount: 105, album_group_id: GROUP });
+    expect(tx('lunch:t:never').deleted_at).not.toBeNull();
+    expect(projectEntries(GROUP, env)).toBe(false);
+  });
+
   it('a restored one waits for its account like any other', () => {
     paidBack();
     const before = payback();

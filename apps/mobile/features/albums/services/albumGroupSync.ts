@@ -690,21 +690,21 @@ function receivedBefore(
 
 /**
  * The account a payment's own entry says it went through, or null without one.
- * A bill deleted in the group took its payments' entries with it: as it is
- * restored (`bill` is still its deleted entry), they say it too. Otherwise a
- * deleted one was undone or moved, and says nothing.
+ * One that was deleted says it too where nothing else does (`lost`): it went
+ * with its bill, or with its share as the bill was lowered, and is back.
+ * Otherwise a deleted one was undone or moved, and says nothing.
  */
 function linkedAccount(
   billId: string,
   payment: LocalPayment,
   readLinked: LinkedRead,
-  bill: TxRow | null,
+  lost: boolean,
 ): string | null {
-  const restoring = !!bill?.deleted_at;
-  // The last of the user's share is on the bill's own entry.
-  if (payment.kind === 'sent_final') return restoring ? bill.account_id : null;
+  // The last of the user's share is on the bill's own entry, which does not
+  // say which payment it was: only its share does.
+  if (payment.kind === 'sent_final') return null;
   const made = readLinked(linkedIdFor(billId, payment.kind, payment.settlementId));
-  if (!made || made.album_group_id || (made.deleted_at && !restoring)) return null;
+  if (!made || made.album_group_id || (made.deleted_at && !lost)) return null;
   return payment.kind === 'received'
     ? made.type === 'transfer'
       ? made.to_account_id
@@ -817,8 +817,11 @@ function projectExpense(
   // Another phone of the user's recorded a payment, and their own data, which
   // syncs first, came down before the group's: written now, the bill would
   // read as unpaid and lose where that payment went. The group's rows are next.
+  // Not one from before the user left the trip (no longer marked the group's):
+  // what it says and the group does not never reached it.
   if (
     !acting &&
+    existing?.album_group_id === groupId &&
     splits.some((split) => split.settlementId && !settlementsHere.has(split.settlementId))
   ) {
     return false;
@@ -831,6 +834,15 @@ function projectExpense(
   // the entry it made for it.
   const prior = new Map<string, TransactionSplit>();
   for (const split of known) if (split.settlementId) prior.set(split.settlementId, split);
+  // One the bill had no room for a while (it was lowered) went with its share,
+  // and comes back as it was.
+  if (live && bill.payments.some((payment) => !prior.has(payment.settlementId))) {
+    const gone = transactionSplitsRepository.listDeletedByTransactionId(expense.id);
+    const had = new Set(prior.keys());
+    for (const split of gone) {
+      if (split.settlementId && !had.has(split.settlementId)) prior.set(split.settlementId, split);
+    }
+  }
   const payments = new Map(bill.payments.map((payment) => [payment.settlementId, payment]));
   // What the user just chose here wins, then what this phone chose before.
   const paymentAccount = (payment: LocalPayment, fallback: string | null): string | null => {
@@ -847,15 +859,15 @@ function projectExpense(
         : readLinked(linkedIdFor(expense.id, payment.kind, payment.settlementId));
     const guessed = !!share && !!existing && madeAgain(share, made, existing);
     if (share?.paybackAccountId && !guessed) return share.paybackAccountId;
-    return linkedAccount(expense.id, payment, readLinked, existing) ?? fallback;
+    return linkedAccount(expense.id, payment, readLinked, !live || !share) ?? fallback;
   };
 
   // Whether this phone has an account, or it is still on its way.
   const here = (id: string | null) => !id || env.currencyOf(id) !== null;
-  // Money the user paid stays on the account it is on until the one it goes to
-  // is here, whose currency says what that one was charged.
+  // Money the user paid stays on the account it is on, or none, until the one it
+  // goes to is here, whose currency says what that one was charged.
   const chargedOn = (id: string | null, entry: TxRow | null) =>
-    here(id) || !entry?.account_id ? id : entry.account_id;
+    here(id) ? id : (entry?.account_id ?? null);
 
   // --- The entry itself ---------------------------------------------------
   const finalPayment = bill.payments.find((payment) => payment.kind === 'sent_final') ?? null;
@@ -1035,18 +1047,51 @@ function projectExpense(
     transactionSplitsRepository.softDelete(split.id);
     changed = true;
   }
+  // A payment a lowered bill has no room for: where it went, and for how much,
+  // is kept on a deleted row of its own when its row goes to another's, for
+  // when the bill is raised again.
+  for (const split of splits) {
+    const id = `${expense.id}:${split.settlementId}`;
+    if (
+      !split.settlementId ||
+      split.id === id ||
+      !keep.has(split.id) ||
+      payments.has(split.settlementId) ||
+      !settlements.some((item) => item.id === split.settlementId)
+    ) {
+      continue;
+    }
+    writeSplit(
+      expense.id,
+      {
+        ...split,
+        id,
+        albumMemberId: split.albumMemberId ?? null,
+        isPayer: !!split.isPayer,
+        shareAmount: split.shareAmount ?? null,
+        partOfSplitId: split.id,
+        settlementId: split.settlementId,
+      },
+      null,
+    );
+    transactionSplitsRepository.softDelete(id);
+    changed = true;
+  }
   for (const row of desired) {
     changed = writeSplit(expense.id, row, byId.get(row.id) ?? null) || changed;
   }
 
   // --- The entries its payments make ---------------------------------------
   for (const entry of linked.values()) {
-    const before = readLinked(entry.id);
+    const found = readLinked(entry.id);
     // The entry a payment makes is never a bill of a group.
-    if (before?.album_group_id) continue;
+    if (found?.album_group_id) continue;
     if (entry.payment.kind === 'received') {
       // The part of the share it pays now over what it paid (a lowered bill cuts it).
       const was = prior.get(entry.payment.settlementId);
+      // A deleted one whose share is gone too: what part it was for is not
+      // known, so neither is what this part of it comes to.
+      const before = found?.deleted_at && !was ? null : found;
       const scaled = (value: number) =>
         normalizeMoneyAmount(
           was && was.amount > 0 ? (value * entry.payment.amount) / was.amount : value,
@@ -1079,7 +1124,8 @@ function projectExpense(
         (tx.account_id ? env.currencyOf(tx.account_id) : null) || expense.currency;
       const toCurrency = (entry.accountId ? env.currencyOf(entry.accountId) : null) || fromCurrency;
       // Left alone while the bill's own rate is: only a rate the album sets reprices it.
-      const repriced = !!live && live.currency === tx.currency && live.fx_rate !== tx.fx_rate;
+      const repriced =
+        !!existing && existing.currency === tx.currency && existing.fx_rate !== tx.fx_rate;
       const priced =
         live &&
         !repriced &&
@@ -1103,7 +1149,7 @@ function projectExpense(
           before?.type === 'transfer' &&
           before.from_account_id === tx.account_id &&
           before.currency === fromCurrency &&
-          before.amount > 0
+          (before.amount > 0 || sameMoney(was?.amount, entry.payment.amount))
             ? scaled(before.amount)
             : null,
         fromCurrency,
@@ -1121,9 +1167,10 @@ function projectExpense(
         transfer.toAmount != null &&
         sameMoney(before.to_amount, before.amount) &&
         !sameMoney(transfer.toAmount, transfer.amount);
-      // In the bill's own currency the share is what it came to.
+      // Into another account in the bill's own currency, the share is what it came to.
       const received =
-        toCurrency === expense.currency || unpricedBefore
+        (toCurrency === expense.currency && before?.to_account_id !== entry.accountId) ||
+        unpricedBefore
           ? null
           : receivedBefore(
               before,
@@ -1169,8 +1216,12 @@ function projectExpense(
         categoryId: null,
         note,
       };
-      if (!before) {
+      if (!found) {
         transactionsRepository.createWithId(entry.id, input);
+        changed = true;
+      } else if (!before) {
+        reviveTx(entry.id);
+        transactionsRepository.update(entry.id, input);
         changed = true;
       } else {
         if (before.deleted_at) reviveTx(entry.id);
@@ -1192,8 +1243,12 @@ function projectExpense(
       // left, on the bill's day, so the bill and its parts add up to the share.
       // One that was the last of it until the bill grew was on the bill's own
       // entry, and keeps what it was paid at there.
-      const wasFinal = prior.get(entry.payment.settlementId)?.isPayer ? existing : null;
-      const paidAt = (before && !before.deleted_at ? before : null) ?? wasFinal ?? before;
+      const wasFinal = known.some(
+        (split) => split.isPayer && split.settlementId === entry.payment.settlementId,
+      )
+        ? existing
+        : null;
+      const paidAt = (found && !found.deleted_at ? found : null) ?? wasFinal ?? found;
       const partAccount = chargedOn(entry.accountId, paidAt);
       const partAmounts = expenseAmounts(
         env,
@@ -1203,7 +1258,7 @@ function projectExpense(
         partAccount,
       );
       changed =
-        writeExpense(entry.id, before, {
+        writeExpense(entry.id, found, {
           type: 'expense',
           ...partAmounts,
           currency: expense.currency,
@@ -1228,6 +1283,23 @@ function projectExpense(
   if (stale.length) {
     transactionsRepository.softDeleteMany(stale);
     changed = true;
+  }
+  // A payback that needs no transfer now (it is on the bill's own account) had
+  // one before, which still says what it came to: it follows the share, for
+  // when the bill or the payback is on another account again.
+  for (const payment of bill.payments) {
+    const id = linkedIdFor(expense.id, 'received', payment.settlementId);
+    const was = prior.get(payment.settlementId);
+    if (payment.kind !== 'received' || linked.has(id) || !was || !(was.amount > 0)) continue;
+    const made = readLinked(id);
+    if (made?.type !== 'transfer' || made.album_group_id || sameMoney(was.amount, payment.amount)) {
+      continue;
+    }
+    const part = (value: number) => normalizeMoneyAmount((value * payment.amount) / was.amount);
+    getSQLite().runSync(
+      'UPDATE transactions SET amount = ?, to_amount = ?, updated_at = ? WHERE id = ?',
+      [part(made.amount), made.to_amount == null ? null : part(made.to_amount), nowIso(), id],
+    );
   }
   return changed;
 }
@@ -1550,7 +1622,7 @@ function setOffAccounts(
     if (prior?.paybackAccountId && !(bill && madeAgain(prior, made, bill))) {
       return prior.paybackAccountId;
     }
-    return linkedAccount(expense.id, payment, read.linkedOf, bill);
+    return linkedAccount(expense.id, payment, read.linkedOf, !prior || !!bill?.deleted_at);
   };
   // Where a payment goes on its own, as `projectExpense` would send it: what
   // this phone chose for it before, else the default.
