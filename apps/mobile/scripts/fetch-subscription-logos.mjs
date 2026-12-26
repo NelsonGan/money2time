@@ -10,12 +10,20 @@
 //
 //   EXPO_PUBLIC_BRANDFETCH_CLIENT_ID=... node scripts/fetch-subscription-logos.mjs
 //
+// A brand with an `app` (see `loadAppIcon`) takes that app's icon instead, which is
+// the picture people know from their phone. Brandfetch often has only a
+// wordmark, a campaign picture or the parent company's logo. Check a new one by
+// eye: a name search finds lookalikes, and stores dress icons up in December.
+//
 // Flags:
+//   --apps-only                only brands that have an `app`
 //   --only=<slug-or-country>   restrict to one country dir or one brand id
 //   --force                    refetch brands whose PNG already exists
 //   --wide-only                refetch only brands whose bundled PNG is a
 //                              letterboxed strip (content wider than 2:1),
 //                              i.e. the ones a better asset source could fix
+//   --square-only              fill bundled tiles that were cropped to a
+//                              coloured rectangle, without fetching anything
 //   --concurrency=N            parallel downloads (default 4)
 //
 // The CDN rate-limits aggressively (HTTP 429) and answers WebP by default, so
@@ -46,18 +54,22 @@ const PALETTE_COLORS = 128;
 // Ask the CDN for more than we ship so the downscale stays sharp.
 const FETCH_SIZE = 512;
 
+const args = process.argv.slice(2);
+const only = args.find((a) => a.startsWith('--only='))?.slice('--only='.length) ?? null;
+const force = args.includes('--force');
+const wideOnly = args.includes('--wide-only');
+const appsOnly = args.includes('--apps-only');
+const squareOnly = args.includes('--square-only');
+
+// App icons come from the stores, which need no key.
 const CLIENT_ID = process.env.EXPO_PUBLIC_BRANDFETCH_CLIENT_ID ?? process.env.BRANDFETCH_CLIENT_ID;
-if (!CLIENT_ID) {
+if (!CLIENT_ID && !appsOnly && !squareOnly) {
   console.error(
     'Set EXPO_PUBLIC_BRANDFETCH_CLIENT_ID (publishable Brandfetch client id, see .env.example).',
   );
   process.exit(1);
 }
 
-const args = process.argv.slice(2);
-const only = args.find((a) => a.startsWith('--only='))?.slice('--only='.length) ?? null;
-const force = args.includes('--force');
-const wideOnly = args.includes('--wide-only');
 const concurrency = Number(
   args.find((a) => a.startsWith('--concurrency='))?.slice('--concurrency='.length) ?? 4,
 );
@@ -104,7 +116,29 @@ async function toPng(buffer, format) {
 }
 
 /**
- * Fits the mark into a SIZE x SIZE transparent square without cropping or
+ * The one colour an image is edged with, or null. Wordmarks are left alone: a
+ * strip padded to a square is a small word on a big plate.
+ */
+function flatEdgeColor(image) {
+  const { width, height, data } = image.bitmap;
+  if (Math.max(width, height) / Math.min(width, height) > 1.7) return null;
+  const edge = [];
+  for (let x = 1; x < width - 1; x += 1) edge.push([x, 1], [x, height - 2]);
+  for (let y = 1; y < height - 1; y += 1) edge.push([1, y], [width - 2, y]);
+  const colors = edge.map(([x, y]) => data.subarray((y * width + x) * 4, (y * width + x) * 4 + 4));
+  const median = [0, 1, 2].map(
+    (channel) => colors.map((color) => color[channel]).sort((a, b) => a - b)[colors.length >> 1],
+  );
+  const matching = colors.filter(
+    (color) =>
+      color[3] > 250 && median.every((value, channel) => Math.abs(color[channel] - value) <= 14),
+  );
+  if (matching.length / colors.length < 0.8) return null;
+  return Jimp.rgbaToInt(...median, 255);
+}
+
+/**
+ * Fits the mark into a SIZE x SIZE square without cropping or
  * stretching it. Brandfetch mostly returns square app-icon art that lands
  * edge-to-edge; wordmark-shaped assets get centred with transparent padding so
  * every tile in the picker occupies the same box.
@@ -127,7 +161,9 @@ function normalize(image) {
       Math.max(1, Math.round(h * scale)),
       Jimp.RESIZE_BICUBIC,
     );
-  const canvas = new Jimp(SIZE, SIZE, 0x00000000);
+  // A coloured tile that lost its margin to autocrop gets it back; anything else
+  // sits on transparency.
+  const canvas = new Jimp(SIZE, SIZE, flatEdgeColor(scaled) ?? 0x00000000);
   canvas.composite(
     scaled,
     Math.round((SIZE - scaled.bitmap.width) / 2),
@@ -217,7 +253,7 @@ async function download(domain, assetType) {
 }
 
 /**
- * Content aspect of an already-bundled tile. Normalization pads a non-square
+ * Where an already-bundled tile's content is. Normalization pads a non-square
  * mark with transparency, so the letterboxing lives in the ALPHA bounds.
  *
  * Deliberately not `autocrop`, which also trims a uniform *colour* border: a
@@ -225,8 +261,7 @@ async function download(domain, assetType) {
  * it and scores as an extreme strip, so every repair pass re-fetched a pile of
  * perfectly good tiles and never touched what it was aiming at.
  */
-async function bundledContentAspect(file) {
-  const image = await Jimp.read(file);
+function contentBounds(image) {
   const { width, height, data } = image.bitmap;
   let minX = width;
   let minY = height;
@@ -241,10 +276,59 @@ async function bundledContentAspect(file) {
       if (y > maxY) maxY = y;
     }
   }
-  if (maxX < 0) return Infinity; // fully transparent: nothing rendered
-  const w = maxX - minX + 1;
-  const h = maxY - minY + 1;
-  return Math.max(w, h) / Math.min(w, h);
+  if (maxX < 0) return null; // fully transparent: nothing rendered
+  return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
+}
+
+async function bundledContentAspect(file) {
+  const bounds = contentBounds(await Jimp.read(file));
+  return bounds ? Math.max(bounds.w, bounds.h) / Math.min(bounds.w, bounds.h) : Infinity;
+}
+
+/**
+ * An `app`'s icon as a full square: a Google Play package, an App Store id, an
+ * `https://` picture, or `art:<path>` for one already in assets/ (for an app whose
+ * store icon is dressed up all year).
+ */
+async function loadAppIcon(app, region) {
+  if (app.startsWith('https://')) {
+    const res = await fetchWithTimeout(app, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+    if (!res.ok) throw new Error(`${app}: HTTP ${res.status}`);
+    return Jimp.read(await toPng(Buffer.from(await res.arrayBuffer())));
+  }
+  if (app.startsWith('art:')) return Jimp.read(path.join(REPO_ROOT, 'assets', app.slice(4)));
+  const isAppStore = /^\d+$/.test(app);
+  // An app missing from the brand's own store is usually in the US one.
+  for (const store of new Set([region ?? 'US', 'US'])) {
+    const listing = isAppStore
+      ? `https://itunes.apple.com/lookup?id=${app}&country=${store}`
+      : `https://play.google.com/store/apps/details?id=${app}&hl=en&gl=${store}`;
+    const page = await fetchWithTimeout(listing, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+    if (page.status === 429 || page.status === 403) {
+      await sleep(10_000);
+      throw new Error(`${app}: rate limited, run again`);
+    }
+    if (!page.ok) continue;
+    const text = await page.text();
+    const icon = isAppStore
+      ? JSON.parse(text).results[0]?.artworkUrl512
+      : text.match(/property="og:image" content="([^"=]+)/)?.[1];
+    if (!icon) continue;
+    const res = await fetchWithTimeout(isAppStore ? icon : `${icon}=s${FETCH_SIZE}`);
+    if (!res.ok) throw new Error(`${app} icon: HTTP ${res.status}`);
+    return Jimp.read(await toPng(Buffer.from(await res.arrayBuffer())));
+  }
+  throw new Error(`${app}: not in the store`);
+}
+
+/** An app icon as a tile: kept whole, or the mark alone when it sits on white. */
+function appIconTile(image) {
+  const square = normalize(image);
+  const background = inspectBackground(square);
+  if (background.verdict !== 'strip') return square;
+  const mark = stripBackground(square, background);
+  mark.autocrop({ cropOnlyFrames: false, tolerance: 0.002 });
+  return normalize(mark);
 }
 
 const catalog = JSON.parse(await fs.readFile(CATALOG, 'utf8'));
@@ -254,7 +338,8 @@ for (const [countrySlug, country] of Object.entries(catalog.countries)) {
   for (const brand of country.services) {
     const id = `${countrySlug}/${brand.slug}`;
     if (only && only !== countrySlug && only !== id && only !== brand.slug) continue;
-    jobs.push({ id, countrySlug, ...brand });
+    if (appsOnly && !brand.app) continue;
+    jobs.push({ id, countrySlug, region: country.region, ...brand });
   }
 }
 
@@ -270,7 +355,9 @@ async function run(job) {
   } catch {
     /* not fetched yet */
   }
-  if (wideOnly) {
+  if (squareOnly) {
+    // Handled below: a repair of bundled tiles only.
+  } else if (wideOnly) {
     // Repair pass: touch only tiles that exist AND are still letterboxed. A
     // brand with no PNG yet is not this pass's business.
     if (!bundled || (await bundledContentAspect(bundled).catch(() => 1)) <= WIDE_ASPECT) {
@@ -279,6 +366,35 @@ async function run(job) {
     }
   } else if (bundled && !force) {
     results.skipped += 1;
+    return;
+  }
+
+  if (squareOnly) {
+    if (!bundled || job.app) return;
+    const image = await Jimp.read(bundled);
+    const bounds = contentBounds(image);
+    if (!bounds || Math.abs(bounds.w - bounds.h) <= 2) return;
+    image.crop(bounds.x, bounds.y, bounds.w, bounds.h);
+    if (!flatEdgeColor(image)) return;
+    // Its holes were white before `stripBackground` reached them from the edge;
+    // the edge colour showing through would erase that part of the mark.
+    const whole = new Jimp(bounds.w, bounds.h, 0xffffffff).composite(image, 0, 0);
+    await fs.writeFile(dest, encodeIndexedPng(normalize(whole), PALETTE_COLORS));
+    results.written += 1;
+    console.log(`  ${job.id} squared`);
+    return;
+  }
+
+  if (job.app) {
+    try {
+      const tile = appIconTile(await loadAppIcon(job.app, job.region));
+      await fs.mkdir(path.dirname(dest), { recursive: true });
+      await fs.writeFile(dest, encodeIndexedPng(tile, PALETTE_COLORS));
+      results.written += 1;
+      console.log(`  ${job.id} <- ${job.app}`);
+    } catch (err) {
+      results.failed.push(`${job.id}: ${err.message}`);
+    }
     return;
   }
 
