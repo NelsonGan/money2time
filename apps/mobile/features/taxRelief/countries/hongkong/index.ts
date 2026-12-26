@@ -4,6 +4,7 @@ import {
   defineCountry,
   DISABLED,
   donation,
+  eachOf,
   expense,
   floorTo,
   incomeLines,
@@ -187,7 +188,7 @@ export const hongKong = defineCountry({
           ]
         : []),
       statement('hk_vhis', 'health-insurance', limits.vhis * Math.max(1, a.insured), {
-        each: 'person',
+        ...eachOf('person', a.insured),
         official: 'Qualifying premiums, VHIS (Part 9)',
         law: 'IRO s. 26J',
       }),
@@ -198,7 +199,7 @@ export const hongKong = defineCountry({
       ...(a.careHomes > 0
         ? [
             expense('hk_care_home', 'elderly', limits.careHome * a.careHomes, {
-              each: 'person',
+              ...eachOf('person', a.careHomes),
               official: 'Elderly residential care expenses (Part 12)',
               law: 'IRO s. 26D',
             }),

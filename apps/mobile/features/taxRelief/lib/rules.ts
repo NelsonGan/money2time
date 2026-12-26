@@ -100,6 +100,11 @@ export interface TaxLine {
   /** A limit or a floor by a formula of its own, once there is income to work it out from. */
   capOf?: (context: TaxContext) => number;
   floorOf?: (context: TaxContext) => number;
+  /**
+   * What to say of `capOf`, when not that it follows income: the earlier line
+   * it shares one limit with, or null for nothing (`allowed` says it).
+   */
+  capWith?: string | null;
   /** What an `auto` line gives once there is income; `autoAmount` until then. */
   autoOf?: (context: TaxContext) => number;
   /** Counted as this until the person adds the real figure (compulsory contributions, from pay). */

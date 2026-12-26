@@ -109,6 +109,7 @@ const en = {
     above_formula: 'Only the part above a threshold tied to your income counts.',
     up_to_share: 'Up to {{percent}} of your income.',
     follows_income: 'The limit follows your income.',
+    shares: 'Shares one limit with {{name}}.',
     each_child: 'Each child has a limit of their own, so leave out what goes above it.',
     each_person: 'Each person has a limit of their own, so leave out what goes above it.',
     beats: 'Helps once costs like this add up to more than the {{amount}} you get anyway.',

@@ -4,6 +4,7 @@ import {
   type Bands,
   defineCountry,
   donation,
+  eachOf,
   expense,
   floorTo,
   incomeLines,
@@ -194,6 +195,7 @@ export const thailand = defineCountry({
       law: 'ป.รัษฎากร ม.47(1)(ง)',
     });
     const health = statement('th_health', 'health-insurance', 25_000 * two, {
+      ...eachOf('person', two),
       group: 'th_life',
       official: 'เบี้ยประกันสุขภาพ',
       law: 'กฎกระทรวง 126 ข้อ 2(97)',
@@ -215,6 +217,7 @@ export const thailand = defineCountry({
           ]
         : []),
       statement('th_parents_health', 'elderly', 15_000 * two, {
+        ...eachOf('person', two),
         official: 'เบี้ยประกันสุขภาพบิดามารดา',
         law: 'กฎกระทรวง 126 ข้อ 2(76)',
       }),
@@ -225,6 +228,7 @@ export const thailand = defineCountry({
         law: 'กฎกระทรวง 126 ข้อ 2(55)',
       }),
       statement('th_nsf', 'savings-jar', 30_000 * two, {
+        ...eachOf('person', two),
         group: 'th_retirement',
         official: 'กองทุนการออมแห่งชาติ (กอช.)',
         law: 'กฎกระทรวง 126 ข้อ 2(90)',
@@ -246,6 +250,7 @@ export const thailand = defineCountry({
         law: 'กฎกระทรวง 126 ข้อ 2(61)',
       }),
       statement('th_thai_esg', 'stocks', y.thaiEsg * two, {
+        ...eachOf('person', two),
         capShare: 0.3,
         official: 'ค่าซื้อหน่วยลงทุน Thai ESG',
         law: 'กฎกระทรวง 390, 395',

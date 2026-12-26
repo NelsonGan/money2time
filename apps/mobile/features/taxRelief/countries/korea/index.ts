@@ -4,6 +4,7 @@ import {
   between,
   defineCountry,
   donation,
+  eachOf,
   expense,
   floorTo,
   incomeLines,
@@ -379,6 +380,7 @@ export const korea = defineCountry({
           ...(children > 0
             ? [
                 expense('kr_education_school', 'school', 3_000_000 * children, {
+                  ...eachOf('child', children),
                   effect: 'tax',
                   rate: 0.15,
                   official: '교육비 (취학 전·초중고)',
@@ -389,6 +391,7 @@ export const korea = defineCountry({
           ...(a.university > 0
             ? [
                 expense('kr_education_university', 'university', 9_000_000 * a.university, {
+                  ...eachOf('person', a.university),
                   effect: 'tax',
                   rate: 0.15,
                   official: '교육비 (대학생)',
@@ -479,13 +482,16 @@ export const korea = defineCountry({
       }),
       donation('kr_political', null, {
         effect: 'tax',
-        capOf: allIncome,
-        gives: (counted) =>
-          firstHundred(counted) +
-          throughBands(Math.max(0, counted - 100_000), [
-            [29_900_000, 0.15],
-            [Infinity, 0.25],
-          ]),
+        gives: (given, c) => {
+          const counted = Math.min(given, allIncome(c));
+          return (
+            firstHundred(counted) +
+            throughBands(Math.max(0, counted - 100_000), [
+              [29_900_000, 0.15],
+              [Infinity, 0.25],
+            ])
+          );
+        },
         official: '정치자금기부금',
         law: '조특법 76조',
         more: true,

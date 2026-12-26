@@ -26,6 +26,9 @@ function webLocales() {
     .sort();
 }
 
+/** What the dates of a year are called (`TaxDeadline.copy`); copy.test.ts knows when one is missing. */
+const DEADLINES = ["instalment", "interim", "th_half_year", "vn_rent_return", "vn_employer", "vn_business_return"];
+
 /** Titles by key, and the allowed / not allowed notes of those that have them. */
 function named(entries = {}) {
   const titled = Object.entries(entries).filter(([, copy]) => typeof copy?.title === "string" && copy.title);
@@ -58,7 +61,7 @@ async function readLocale(locale) {
   return {
     formName: app.form_name,
     disclaimer: countries.disclaimer,
-    instalment: countries.instalment,
+    deadlines: Object.fromEntries(DEADLINES.map((key) => [key, countries[key]])),
     deductions: countries.deductions,
     sections: { ...app.section, ...countries.section },
     sectionNotes: { ...app.section_note, ...countries.section_note },

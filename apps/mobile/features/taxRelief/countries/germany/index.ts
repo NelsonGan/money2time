@@ -4,6 +4,7 @@ import {
   between,
   defineCountry,
   donation,
+  eachOf,
   expense,
   floorTo,
   incomeLines,
@@ -331,8 +332,8 @@ export const germany = defineCountry({
       ...(a.under14 > 0
         ? [
             expense('de_childcare', 'childcare', 6_000 * a.under14, {
+              ...eachOf('child', a.under14),
               rate: 0.8,
-              each: 'child',
               official: 'Kinderbetreuungskosten (Anlage Kind)',
               law: '§ 10(1) Nr. 5 EStG',
             }),
@@ -341,8 +342,8 @@ export const germany = defineCountry({
       ...(a.children > 0
         ? [
             statement('de_school', 'school', Math.floor((5_000 * a.children) / 0.3), {
+              ...eachOf('child', a.children),
               rate: 0.3,
-              each: 'child',
               official: 'Schulgeld (Anlage Kind)',
               law: '§ 10(1) Nr. 9 EStG',
               more: true,
@@ -350,6 +351,7 @@ export const germany = defineCountry({
           ]
         : []),
       expense('de_first_training', 'graduation-cap', 6_000 * two, {
+        ...eachOf('person', two),
         each: joint ? 'person' : undefined,
         official: 'Berufsausbildungskosten (Anlage Sonderausgaben)',
         law: '§ 10(1) Nr. 7 EStG',
@@ -416,6 +418,7 @@ export const germany = defineCountry({
       ...(a.relatives > 0
         ? [
             statement('de_support', 'family-group', 12_348 * a.relatives, {
+              ...eachOf('person', a.relatives),
               official: 'Anlage Unterhalt',
               law: '§ 33a(1) EStG',
               more: true,

@@ -264,8 +264,7 @@ export const netherlands = defineCountry({
             }),
           ]
         : []),
-      statement('nl_annuity', 'retirement', null, {
-        capOf: () => a.annuityRoom || y.annuity,
+      statement('nl_annuity', 'retirement', a.annuityRoom || y.annuity, {
         official: 'Uitgaven voor inkomensvoorzieningen: lijfrente',
         law: 'Wet IB 2001 art. 3.127',
       }),

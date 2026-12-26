@@ -224,7 +224,7 @@ function ProfileBody({ entry, view, copy }: { entry: TaxBookEntry; view: TaxProf
   const deadlineName = upcoming?.copy.key.split(".").pop() ?? "";
   const deadlineText = t.has(`deadlines.${deadlineName}`)
     ? t(`deadlines.${deadlineName}`, upcoming?.copy.params ?? {})
-    : fillCopy(copy.instalment, upcoming?.copy.params);
+    : fillCopy(copy.deadlines[deadlineName] ?? "", upcoming?.copy.params);
   const sectionKey = (section: TaxLineSection) =>
     section === "adjustments" && country?.copy.adjustmentsSection
       ? (country.copy.adjustmentsSection.split(".").pop() ?? section)

@@ -4,6 +4,7 @@ import {
   between,
   defineCountry,
   donation,
+  eachOf,
   expense,
   incomeLines,
   incomeQuestion,
@@ -144,6 +145,7 @@ export const usa = defineCountry({
             }),
           ]),
       expense('us_educator', 'school', 350 * two, {
+        ...eachOf('person', two),
         official: 'Educator expenses, Schedule 1 line 11',
         law: 'IRC § 62(a)(2)(D)',
         more: true,
@@ -291,6 +293,7 @@ export const usa = defineCountry({
       ...(a.students > 0
         ? [
             expense('us_college', 'university', 4_000 * a.students, {
+              ...eachOf('person', a.students),
               ...tax,
               gives: (counted, c) => {
                 const each = counted / a.students;
@@ -312,6 +315,7 @@ export const usa = defineCountry({
       ...(y.saver
         ? [
             statement('us_saver', 'savings-jar', 2_000 * two, {
+              ...eachOf('person', two),
               ...tax,
               gives: (counted, c) => {
                 const limits = y.saver?.[status] ?? [0, 0, 0];

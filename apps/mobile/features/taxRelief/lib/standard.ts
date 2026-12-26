@@ -292,6 +292,11 @@ export function incomeQuestion<const Options extends readonly TaxIncomeType[]>(o
 
 type LineExtra = Partial<TaxLine>;
 
+/** A limit each child or person has for themselves, said once there are several. */
+export function eachOf(who: 'child' | 'person', count: number): LineExtra {
+  return count > 1 ? { each: who } : {};
+}
+
 /** Given by the answers, or by income (`autoOf`): nothing to claim. */
 export function auto(
   key: string,

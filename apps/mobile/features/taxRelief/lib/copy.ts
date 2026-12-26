@@ -111,7 +111,11 @@ export function lineRules(result: TaxLineResult, currency: string): string[] {
             ? say('above', { amount: money(line.floor) })
             : '',
     line.capShare != null ? say('up_to_share', { percent: formatTaxPercent(line.capShare) }) : '',
-    line.capOf ? say('follows_income') : '',
+    line.capWith
+      ? say('shares', { name: lineTitle({ key: line.capWith }) })
+      : line.capOf && line.capWith === undefined && line.capShare == null
+        ? say('follows_income')
+        : '',
     line.each ? say(`each_${line.each}`) : '',
     line.beats ? say('beats', { amount: money(line.beats) }) : '',
     result.assumed ? say('estimated') : '',

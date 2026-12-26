@@ -3,6 +3,7 @@ import {
   auto,
   defineCountry,
   donation,
+  eachOf,
   expense,
   incomeLines,
   incomeQuestion,
@@ -147,8 +148,8 @@ export const mexico = defineCountry({
         law: 'LISR art. 151, I',
       }),
       expense('mx_glasses', 'glasses', 2_500 * (1 + a.relatives), {
+        ...eachOf('person', 1 + a.relatives),
         ...general,
-        each: 'person',
         official: 'Lentes ópticos graduados (D01)',
         law: 'RLISR art. 264',
       }),
@@ -188,7 +189,10 @@ export const mexico = defineCountry({
       ...(tuition > 0
         ? [
             expense('mx_tuition', 'school', tuition, {
-              each: 'child',
+              ...eachOf(
+                'child',
+                sum(Object.keys(TUITION).map((level) => a[level as keyof typeof TUITION])),
+              ),
               official: 'Colegiaturas (D10)',
               law: 'Decreto DOF 26-12-2013 art. 1.8',
             }),
@@ -221,6 +225,7 @@ export const mexico = defineCountry({
     const subsidy = statement('mx_subsidy', 'salary', null, {
       ...tax,
       capOf: (c) => onTable(base(c)),
+      capWith: null,
       assumed: (c) => (pay(c) > 0 && pay(c) / 12 <= SUBSIDY.month ? SUBSIDY.year : 0),
       official: 'Subsidio para el empleo causado',
       law: 'Decreto DOF 31-12-2025',

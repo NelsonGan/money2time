@@ -2,6 +2,7 @@ import type { TaxContext, TaxLine } from '../../lib/rules';
 import {
   defineCountry,
   donation,
+  eachOf,
   expense,
   incomeLines,
   incomeQuestion,
@@ -135,6 +136,7 @@ export const ukraine = defineCountry({
       ...(a.insured > 0
         ? [
             statement('ua_life_family', 'family-group', 6 * y.month * a.insured, {
+              ...eachOf('person', a.insured),
               official: 'Страхування життя та пенсійні внески (Ф3, рядок 5)',
               law: 'ПКУ ст. 166.3.5',
             }),

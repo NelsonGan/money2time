@@ -5,6 +5,7 @@ import {
   between,
   defineCountry,
   donation,
+  eachOf,
   expense,
   incomeLines,
   incomeQuestion,
@@ -413,6 +414,7 @@ export const italy = defineCountry({
         ? [
             {
               line: expense('it_school', 'school', 1_000 * perChild, {
+                ...eachOf('child', children),
                 ...nineteen,
                 official: 'Spese per istruzione diverse da quelle universitarie (cod. 12)',
                 law: 'TUIR art. 15, c. 1 e-bis',
@@ -421,6 +423,7 @@ export const italy = defineCountry({
             },
             {
               line: expense('it_creche', 'childcare', 632 * perChild, {
+                ...eachOf('child', children),
                 ...nineteen,
                 official: 'Rette per asili nido (cod. 33)',
                 law: 'L. 266/2005 art. 1, c. 335',
@@ -430,6 +433,7 @@ export const italy = defineCountry({
             },
             {
               line: expense('it_sport', 'dumbbell', 210 * perChild, {
+                ...eachOf('child', children),
                 ...nineteen,
                 official: 'Attività sportive praticate dai ragazzi (cod. 16)',
                 law: 'TUIR art. 15, c. 1 i-quinquies',

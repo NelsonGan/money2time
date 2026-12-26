@@ -4,6 +4,7 @@ import {
   type Bands,
   defineCountry,
   donation,
+  eachOf,
   expense,
   incomeLines,
   incomeQuestion,
@@ -250,13 +251,13 @@ export const spain = defineCountry({
     };
     const reductions: TaxLine[] = [
       statement('es_pension', 'retirement', joint ? 3_000 : 1_500, {
-        ...(joint ? { each: 'person' } : {}),
+        ...eachOf('person', people.length),
         capOf: pensionRoom,
         official: 'Aportaciones a planes de pensiones (0465)',
         law: 'Ley 35/2006 art. 51, 52',
       }),
       statement('es_company_plan', 'piggy-bank', joint ? 17_000 : 8_500, {
-        ...(joint ? { each: 'person' } : {}),
+        ...eachOf('person', people.length),
         capOf: (c) => 0.3 * earned(c) - c.value('es_pension'),
         official: 'Planes de pensiones de empleo (0426, 0427)',
         law: 'Ley 35/2006 art. 52',
@@ -417,6 +418,7 @@ export const spain = defineCountry({
       law: 'Ley 22/2009 art. 46',
     });
     const nursery = expense('es_nursery', 'childcare', Math.max(1, under3) * 1_000, {
+      ...eachOf('child', under3),
       ...tax,
       refundable: true,
       official: 'Gastos de custodia en guarderías (0613)',

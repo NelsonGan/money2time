@@ -219,7 +219,8 @@ export const india = defineCountry({
     const letLines: TaxLine[] = letting
       ? [
           expense('in_municipal_tax', 'property-tax', null, {
-            capOf: (c) => c.claimed('rental_income'),
+            gives: (paid, c) => Math.min(paid, c.claimed('rental_income')),
+            rate: 1,
             official: 'Tax paid to local authorities',
             law: 's. 21 (23)',
           }),

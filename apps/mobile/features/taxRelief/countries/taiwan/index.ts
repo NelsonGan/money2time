@@ -4,6 +4,7 @@ import {
   type Bands,
   defineCountry,
   donation,
+  eachOf,
   expense,
   floorTo,
   incomeLines,
@@ -176,6 +177,7 @@ export const taiwan = defineCountry({
         law: '所得稅法 17',
       }),
       statement('tw_insurance', 'shield', 24_000 * people, {
+        ...eachOf('person', people),
         beats: standard,
         official: '人身保險費 (列舉扣除額)',
         law: '所得稅法 17',
@@ -229,6 +231,7 @@ export const taiwan = defineCountry({
       ...(a.students > 0
         ? [
             expense('tw_tuition', 'university', y.tuition * a.students, {
+              ...eachOf('child', a.students),
               official: '教育學費特別扣除額',
               law: '所得稅法 17',
             }),

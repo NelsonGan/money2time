@@ -4,6 +4,7 @@ import {
   type Bands,
   defineCountry,
   donation,
+  eachOf,
   expense,
   incomeLines,
   incomeQuestion,
@@ -139,8 +140,8 @@ export const brazil = defineCountry({
       ...(a.pupils > 0
         ? [
             expense('br_education', 'school', SCHOOL * a.pupils, {
+              ...eachOf('person', a.pupils),
               ...full,
-              each: 'person',
               official: 'Pagamentos efetuados: instrução',
               law: 'Lei 9.250/1995 art. 8, II, b',
             }),

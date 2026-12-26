@@ -3,6 +3,7 @@ import {
   auto,
   type Bands,
   defineCountry,
+  eachOf,
   expense,
   incomeLines,
   incomeQuestion,
@@ -269,10 +270,10 @@ export const ireland = defineCountry({
       ...(a.courses > 0
         ? [
             expense('ie_tuition', 'graduation-cap', 7_000 * a.courses - TUITION_OFF, {
+              ...eachOf('person', a.courses),
               effect: 'tax',
               rate: 0.2,
               floor: TUITION_OFF,
-              each: 'person',
               official: 'Third Level Fees (Family tab)',
               law: 'TCA 1997 s. 473A',
             }),
@@ -289,6 +290,7 @@ export const ireland = defineCountry({
           ]
         : []),
       statement('ie_employer_insurance', 'health-insurance', joint ? 2_000 : 1_000, {
+        ...eachOf('person', joint ? 2 : 1),
         effect: 'tax',
         rate: 0.2,
         official: 'Employer paid health insurance (Health tab)',

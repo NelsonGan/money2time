@@ -5,6 +5,7 @@ import {
   between,
   defineCountry,
   donation,
+  eachOf,
   expense,
   incomeLines,
   incomeQuestion,
@@ -232,6 +233,7 @@ export const france = defineCountry({
       ...(a.adults > 0
         ? [
             statement('fr_adult_child', 'couple', y.dependant * a.adults, {
+              ...eachOf('child', a.adults),
               official: 'Pensions à des enfants majeurs, 6EL (2042)',
               law: 'CGI art. 156 II-2°',
             }),
@@ -339,8 +341,8 @@ export const france = defineCountry({
       ...(a.under6 > 0
         ? [
             expense('fr_childcare', 'childcare', 3_500 * cared, {
+              ...eachOf('child', a.under6),
               ...tax,
-              each: 'child',
               rate: 0.5,
               refundable: true,
               official: 'Frais de garde des enfants, 7GA (2042 RICI)',

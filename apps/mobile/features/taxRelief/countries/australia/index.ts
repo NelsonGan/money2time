@@ -410,13 +410,12 @@ export const australia = defineCountry({
         : [auto('au_zone', 'globe-shield', ZONE[a.zone], { ...tax, law: 'ITAA 1936 s 79A' })]),
     ];
     const claims: TaxLine[] = [
-      ...(a.partner
+      // Less and less from a partner's income of 37,000, nothing from 40,000.
+      ...(a.partner && a.partnerIncome < 40_000
         ? [
-            statement('au_spouse_super', 'couple', 3_000, {
+            statement('au_spouse_super', 'couple', Math.min(3_000, 40_000 - a.partnerIncome), {
               ...tax,
               rate: 0.18,
-              capOf: () =>
-                a.partnerIncome >= 40_000 ? 0 : 3_000 - Math.max(0, a.partnerIncome - 37_000),
               official: 'T3 Superannuation contributions on behalf of your spouse',
               law: 'ITAA 1997 s 290-230',
               more: true,

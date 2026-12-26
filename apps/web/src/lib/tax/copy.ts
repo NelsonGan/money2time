@@ -6,8 +6,8 @@ export type TaxCopy = {
   formName: string;
   /** Estimates only, from {{authority}}. */
   disclaimer: string;
-  /** "Instalment {{n}} of {{count}}". */
-  instalment: string;
+  /** Payment and other dates by name: "Instalment {{n}} of {{count}}". */
+  deadlines: Record<string, string>;
   /** What comes off income, where a country has no reliefs of its own name. */
   deductions: string;
   sections: Record<string, string>;

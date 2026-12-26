@@ -229,14 +229,17 @@ export const canada = defineCountry({
               law: 'ITA 8(1)(i)',
             }),
             expense('ca_home_office', 'laptop', null, {
-              capOf: pay,
+              // Never more than the pay.
+              gives: (counted, c) => Math.min(counted, pay(c)),
+              rate: 1,
               official: 'Other employment expenses, line 22900 (T777)',
               law: 'ITA 8(13)',
             }),
           ]
         : []),
       expense('ca_moving', 'moving-boxes', null, {
-        capOf: (c) => pay(c) + profit(c),
+        gives: (counted, c) => Math.min(counted, pay(c) + profit(c)),
+        rate: 1,
         official: 'Moving expenses, line 21900 (T1-M)',
         law: 'ITA 62',
         more: true,
@@ -436,6 +439,7 @@ export const canada = defineCountry({
         ...tax,
         refundable: true,
         capOf: (c) => 0.5 * c.claimed('ca_tuition'),
+        capWith: null,
         official: 'Canada training credit, line 45350',
         law: 'ITA 122.91',
         more: true,

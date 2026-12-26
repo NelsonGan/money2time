@@ -84,6 +84,17 @@ test("so does every line of the countries written as data, for the answers they 
   }
 });
 
+test("every date of a year has a name", async () => {
+  const { deadlines } = await copyOf("en");
+  for (const country of TAX_COUNTRY_RULES) {
+    if (!country.questions) continue;
+    for (const { year } of country.years) {
+      const { schedule } = country.filing(year, { incomeTypes: ["salary", "business", "rental", "investment"] });
+      for (const { copy } of schedule) assert.ok(deadlines[copy.key.split(".").pop()!], `${country.code} ${copy.key}`);
+    }
+  }
+});
+
 test("each language says it in its own words, and blanks are filled", async () => {
   const [en, ms] = await Promise.all([copyOf("en"), copyOf("ms")]);
   const line = { key: "lifestyle" };

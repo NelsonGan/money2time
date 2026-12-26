@@ -232,6 +232,11 @@ if (COUNTRIES.length > 0) {
                   problems.add(`no text for ${rule}`);
               }
               if (line.cap != null && !(line.cap > 0)) problems.add(`${line.key}: cap ${line.cap}`);
+              // A limit shared with another line names one that is there, before it.
+              if (line.capWith && !(keys.indexOf(line.capWith) < keys.indexOf(line.key)))
+                problems.add(`${line.key}: no ${line.capWith} before it`);
+              if (line.capWith && !keys.includes(line.capWith))
+                problems.add(`${line.key}: no line ${line.capWith}`);
               if (line.group && !groups.some((group) => group.key === line.group))
                 problems.add(`${line.key}: no group ${line.group}`);
             }
