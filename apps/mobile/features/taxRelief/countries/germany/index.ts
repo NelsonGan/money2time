@@ -350,9 +350,13 @@ export const germany = defineCountry({
             }),
           ]
         : []),
+      statement('de_alimony', 'money-transfer', 13_805, {
+        official: 'Unterhaltsleistungen an den geschiedenen Ehegatten (Anlage U)',
+        law: '§ 10(1a) Nr. 1 EStG',
+        more: true,
+      }),
       expense('de_first_training', 'graduation-cap', 6_000 * two, {
         ...eachOf('person', two),
-        each: joint ? 'person' : undefined,
         official: 'Berufsausbildungskosten (Anlage Sonderausgaben)',
         law: '§ 10(1) Nr. 7 EStG',
         more: true,

@@ -131,6 +131,7 @@ export const canada = defineCountry({
             { key: 'young', copy: 'child_under', params: { age: 7 } },
             { key: 'older', copy: 'child_between', params: { from: 7, to: 17 } },
             { key: 'disabledChildren', copy: 'ca_disabled_children' },
+            { key: 'infirm', copy: 'ca_infirm' },
           ],
         },
       ],
@@ -372,6 +373,16 @@ export const canada = defineCountry({
                 () => (p?.disability ?? 0) * ((a.disabled ? 1 : 0) + disabledChildren),
               ),
               { ...tax, law: 'ITA 118.3' },
+            ),
+          ]
+        : []),
+      ...(a.infirm + disabledChildren > 0
+        ? [
+            auto(
+              'ca_caregiver',
+              'community',
+              worth(() => y.caregiver[0] * disabledChildren + y.caregiver[1] * a.infirm, nothing),
+              { ...tax, law: 'ITA 118(1)(d), 118(1)(b.1)' },
             ),
           ]
         : []),

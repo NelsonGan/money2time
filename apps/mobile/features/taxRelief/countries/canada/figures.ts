@@ -41,6 +41,8 @@ export interface CanadaFigures extends TaxYearFigures {
   age: readonly [most: number, from: number];
   disability: number;
   disabledChild: number;
+  /** Canada caregiver amount: a child under 18, and any other adult relative. */
+  caregiver: readonly [child: number, adult: number];
   medicalFloor: number;
   /** Workers benefit: the most, and the income above which it shrinks, alone and as a family. */
   worker: readonly [readonly [most: number, from: number], readonly [most: number, from: number]];
@@ -246,6 +248,7 @@ const Y2026: CanadaFigures = {
   age: [9_208, 46_432],
   disability: 10_341,
   disabledChild: 6_032,
+  caregiver: [2_740, 8_773],
   medicalFloor: 2_890,
   worker: [
     [1_665, 27_392],
@@ -280,6 +283,7 @@ const Y2027: CanadaFigures = {
   age: [9_448, 47_639],
   disability: 10_610,
   disabledChild: 6_189,
+  caregiver: [2_812, 9_001],
   medicalFloor: 2_966,
   worker: [
     [1_709, 28_104],

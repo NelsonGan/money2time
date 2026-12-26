@@ -170,3 +170,11 @@ it('uses the higher mini-job limit and care surcharge from 2027', () => {
   expect(de({ income: { salary: 60_000 } }, 2027).line('de_care').value).toBe(1_620);
   expect(de({ income: { salary: 7_400 } }, 2027).line('de_pension').value).toBe(0);
 });
+
+it('takes support for a former spouse off income, up to its limit', () => {
+  const pay = { income: { salary: 60_000 } };
+  const estimate = de({ ...pay, claims: { de_alimony: 18_000 } });
+  expect(estimate.line('de_alimony').allowed).toBe(13_805);
+  // The €36 lump sum for special expenses goes with it.
+  expect(de(pay).chargeableIncome - estimate.chargeableIncome).toBe(13_805 - 36);
+});

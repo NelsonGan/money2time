@@ -1457,6 +1457,7 @@ const en = {
     cn_whole: 'Claimed by me in full',
     cn_shared: 'Shared half and half',
     cn_siblings: 'Brothers and sisters',
+    ca_infirm: 'Grown relatives with an illness or disability who depend on you',
   },
 
   groups: {
@@ -4356,6 +4357,47 @@ const en = {
     it_pay_bonus: {
       title: 'Bonuses for lower pay',
       allowed: 'Employees whose employer did not pay them\nPaid out even when you owe no tax',
+    },
+    de_alimony: {
+      title: 'Support for a former spouse',
+      allowed:
+        'Maintenance, with their consent on Anlage U\nThe health insurance you pay for them, on top',
+      not_allowed: 'Child support\nOne lump sum',
+    },
+    it_alimony: {
+      title: 'Support for a former spouse',
+      allowed: 'Regular payments a court has set',
+      not_allowed: 'Child support\nOne lump sum',
+    },
+    it_disabled_care: {
+      title: 'Care for a disability',
+      allowed: 'Nurses, therapists and care staff, for you or close family',
+      not_allowed: 'Medicine and visits: those are medical costs',
+    },
+    it_music: {
+      title: 'Children’s music',
+      allowed: 'Conservatories, choirs, bands and registered music schools, from 5 to 18',
+      not_allowed: 'Private lessons\nAn income above €36,000',
+    },
+    it_agent: {
+      title: 'Estate agent',
+      allowed: 'The fee for buying your main home',
+      not_allowed: 'A home you let or a second home',
+    },
+    it_funeral: {
+      title: 'Funeral',
+      allowed: 'The funeral of anyone, up to the limit for each',
+      not_allowed: 'A grave bought in advance',
+    },
+    it_aids: {
+      title: 'Aids for a disability',
+      allowed: 'Wheelchairs, lifts, and phones or computers that help',
+      not_allowed: 'Building works also claimed as renovation',
+    },
+    ca_caregiver: {
+      title: 'Caregiver amount',
+      allowed:
+        'A child with a disability, or a grown relative who depends on you\nYour province may give one too, not counted here',
     },
     any_business_income: {
       title: 'Business income',

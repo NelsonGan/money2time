@@ -245,6 +245,16 @@ export const italy = defineCountry({
         official: 'Contributi per addetti ai servizi domestici (E23)',
         law: 'TUIR art. 10, c. 2',
       }),
+      statement('it_alimony', 'money-transfer', null, {
+        official: 'Assegno al coniuge (E22)',
+        law: 'TUIR art. 10, c. 1 c',
+        more: true,
+      }),
+      expense('it_disabled_care', 'hearing-aid', null, {
+        official: 'Spese mediche e di assistenza per persone con disabilità (E25)',
+        law: 'TUIR art. 10, c. 1 b',
+        more: true,
+      }),
       donation('it_church', 1_032.91, {
         official: 'Erogazioni a istituzioni religiose (E24)',
         law: 'TUIR art. 10, c. 1 i',
@@ -442,6 +452,47 @@ export const italy = defineCountry({
             },
           ]
         : []),
+      ...(children > 0
+        ? [
+            {
+              line: expense('it_music', 'online-course', 1_000 * perChild, {
+                ...nineteen,
+                ...eachOf('child', children),
+                capOf: (c) => (reference(c) > 36_000 ? 0 : 1_000 * perChild),
+                official: 'Studio e pratica della musica (cod. 45)',
+                law: 'TUIR art. 15, c. 1 e-quater',
+                more: true,
+              }),
+              ...everyday,
+            },
+          ]
+        : []),
+      {
+        line: expense('it_agent', 'keys', 1_000, {
+          ...nineteen,
+          official: 'Compensi per intermediazione immobiliare (cod. 17)',
+          law: 'TUIR art. 15, c. 1 b-bis',
+          more: true,
+        }),
+        ...everyday,
+      },
+      {
+        line: expense('it_funeral', 'heart', 1_550, {
+          ...nineteen,
+          official: 'Spese funebri (cod. 14)',
+          law: 'TUIR art. 15, c. 1 d',
+          more: true,
+        }),
+        ...everyday,
+      },
+      {
+        line: expense('it_aids', 'hearing-aid', null, {
+          ...nineteen,
+          official: 'Spese sanitarie per persone con disabilità (E3)',
+          law: 'TUIR art. 15, c. 1 c',
+          more: true,
+        }),
+      },
       {
         line: expense('it_university', 'university', null, {
           ...nineteen,

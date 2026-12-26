@@ -133,3 +133,10 @@ it('spares part of a second earner’s pay in the workers benefit', () => {
   // 24,000 and 20,000: 16,714 of it does not count against the couple.
   expect(benefit(20_000)).toBeGreaterThan(2_800);
 });
+
+it('gives the caregiver amount for a grown relative and a disabled child', () => {
+  const credit = (answers: Record<string, unknown>) =>
+    ca({ answers, income: { salary: 70_000 } }).line('ca_caregiver').value;
+  expect(credit({ infirm: 1 })).toBe(1_228.22);
+  expect(credit({ young: 1, disabledChildren: 1 })).toBe(383.6);
+});

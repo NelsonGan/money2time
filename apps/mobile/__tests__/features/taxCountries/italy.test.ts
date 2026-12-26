@@ -116,3 +116,12 @@ it('pays out the bonuses for lower pay an employer did not add', () => {
   // Above 28,000 there is nothing left to pay out.
   expect(it_({ answers, income: { salary: 30_000 } }).line('it_pay_bonus').value).toBe(0);
 });
+
+it('takes support for a former spouse off income, and music only on a modest one', () => {
+  const claims = { it_alimony: 6_000, it_music: 1_500 };
+  const modest = it_({ answers: { minors: 1 }, income: { salary: 30_000 }, claims });
+  expect(modest.chargeableIncome).toBe(24_000);
+  expect(modest.line('it_music').value).toBe(190);
+  const more = it_({ answers: { minors: 1 }, income: { salary: 40_000 }, claims });
+  expect(more.line('it_music').value).toBe(0);
+});
