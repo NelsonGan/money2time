@@ -922,17 +922,6 @@ const en = {
       section_brokers: 'Brokers',
       section_funds: 'Funds and retirement',
     },
-    automations: {
-      title: 'Let it log for you',
-      subtitle: 'Set these up any time in Settings.',
-      screenshot_title: 'Screenshots',
-      screenshot_subtitle_ios: 'Screenshot a receipt or payment.',
-      screenshot_subtitle_android: 'Share a receipt or payment screenshot.',
-      apple_pay_title: 'Apple Pay',
-      apple_pay_subtitle: 'Every tap logs itself.',
-      alerts_title: 'Payment alerts',
-      alerts_subtitle: 'Bank notifications become entries.',
-    },
     bootstrap: {
       add_transaction: 'Add Transaction',
     },
@@ -5305,6 +5294,7 @@ const en = {
     },
   },
   payment_alerts: {
+    search_name: 'Payment alerts',
     review_pending: 'To review',
     review_ignore: 'Ignore',
     review_income_all: 'Income All',

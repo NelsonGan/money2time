@@ -944,17 +944,6 @@ const ms = {
       section_brokers: 'Broker',
       section_funds: 'Dana dan persaraan',
     },
-    automations: {
-      title: 'Biar ia merekod untuk anda',
-      subtitle: 'Tetapkan bila-bila masa dalam Tetapan.',
-      screenshot_title: 'Tangkapan skrin',
-      screenshot_subtitle_ios: 'Tangkap skrin resit atau pembayaran.',
-      screenshot_subtitle_android: 'Kongsi tangkapan skrin resit atau pembayaran.',
-      apple_pay_title: 'Apple Pay',
-      apple_pay_subtitle: 'Setiap ketikan direkod sendiri.',
-      alerts_title: 'Makluman pembayaran',
-      alerts_subtitle: 'Pemberitahuan bank jadi rekod.',
-    },
     bootstrap: {
       add_transaction: 'Tambah Transaksi',
     },
@@ -5364,6 +5353,7 @@ const ms = {
     },
   },
   payment_alerts: {
+    search_name: 'Makluman pembayaran',
     review_pending: 'Untuk disemak',
     review_ignore: 'Abaikan',
     review_income_all: 'Semua Pendapatan',

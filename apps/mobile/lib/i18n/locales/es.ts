@@ -944,17 +944,6 @@ const es = {
       section_brokers: 'Brókeres',
       section_funds: 'Fondos y jubilación',
     },
-    automations: {
-      title: 'Deja que registre por ti',
-      subtitle: 'Configúralos cuando quieras en Ajustes.',
-      screenshot_title: 'Capturas',
-      screenshot_subtitle_ios: 'Haz una captura de un recibo o pago.',
-      screenshot_subtitle_android: 'Comparte una captura de un recibo o pago.',
-      apple_pay_title: 'Apple Pay',
-      apple_pay_subtitle: 'Cada pago se registra solo.',
-      alerts_title: 'Avisos de pago',
-      alerts_subtitle: 'Las notificaciones del banco se vuelven movimientos.',
-    },
     bootstrap: {
       add_transaction: 'Añadir movimiento',
     },
@@ -5363,6 +5352,7 @@ const es = {
     },
   },
   payment_alerts: {
+    search_name: 'Avisos de pago',
     review_pending: 'Por revisar',
     review_ignore: 'Ignorar',
     review_income_all: 'Todo a Ingresos',

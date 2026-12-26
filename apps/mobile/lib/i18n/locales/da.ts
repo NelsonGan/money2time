@@ -942,17 +942,6 @@ const da = {
       section_brokers: 'Mæglere',
       section_funds: 'Fonde og pension',
     },
-    automations: {
-      title: 'Lad den registrere for dig',
-      subtitle: 'Sæt dem op når som helst i Indstillinger.',
-      screenshot_title: 'Skærmbilleder',
-      screenshot_subtitle_ios: 'Tag et skærmbillede af en kvittering eller betaling.',
-      screenshot_subtitle_android: 'Del et skærmbillede af en kvittering eller betaling.',
-      apple_pay_title: 'Apple Pay',
-      apple_pay_subtitle: 'Hvert tryk registrerer sig selv.',
-      alerts_title: 'Betalingsadviseringer',
-      alerts_subtitle: 'Banknotifikationer bliver til poster.',
-    },
     bootstrap: {
       add_transaction: 'Tilføj transaktion',
     },
@@ -5335,6 +5324,7 @@ const da = {
     },
   },
   payment_alerts: {
+    search_name: 'Betalingsadviseringer',
     review_pending: 'Til gennemgang',
     review_ignore: 'Ignorer',
     review_income_all: 'Alle som Indtægt',

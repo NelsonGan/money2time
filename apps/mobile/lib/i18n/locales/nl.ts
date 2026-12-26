@@ -944,17 +944,6 @@ const nl = {
       section_brokers: 'Brokers',
       section_funds: 'Fondsen en pensioen',
     },
-    automations: {
-      title: 'Laat het voor je loggen',
-      subtitle: 'Stel ze altijd in via Instellingen.',
-      screenshot_title: 'Screenshots',
-      screenshot_subtitle_ios: 'Maak een screenshot van een bon of betaling.',
-      screenshot_subtitle_android: 'Deel een screenshot van een bon of betaling.',
-      apple_pay_title: 'Apple Pay',
-      apple_pay_subtitle: 'Elke tik logt zichzelf.',
-      alerts_title: 'Betaalmeldingen',
-      alerts_subtitle: 'Bankmeldingen worden posten.',
-    },
     bootstrap: {
       add_transaction: 'Transactie toevoegen',
     },
@@ -5371,6 +5360,7 @@ const nl = {
     },
   },
   payment_alerts: {
+    search_name: 'Betaalmeldingen',
     review_pending: 'Te bekijken',
     review_ignore: 'Negeren',
     review_income_all: 'Alles naar Inkomsten',

@@ -943,17 +943,6 @@ const fil = {
       section_brokers: 'Mga broker',
       section_funds: 'Pondo at pagreretiro',
     },
-    automations: {
-      title: 'Hayaan itong mag-log para sa iyo',
-      subtitle: 'I-set up kahit kailan sa Mga setting.',
-      screenshot_title: 'Mga screenshot',
-      screenshot_subtitle_ios: 'I-screenshot ang resibo o bayad.',
-      screenshot_subtitle_android: 'I-share ang screenshot ng resibo o bayad.',
-      apple_pay_title: 'Apple Pay',
-      apple_pay_subtitle: 'Kusang nalo-log ang bawat tap.',
-      alerts_title: 'Mga alerto sa bayad',
-      alerts_subtitle: 'Nagiging entry ang mga notification ng bangko.',
-    },
     bootstrap: {
       add_transaction: 'Magdagdag ng Transaksyon',
     },
@@ -5401,6 +5390,7 @@ const fil = {
     },
   },
   payment_alerts: {
+    search_name: 'Mga alerto sa bayad',
     review_pending: 'Ire-review',
     review_ignore: 'Huwag pansinin',
     review_income_all: 'Lahat bilang Kita',

@@ -942,17 +942,6 @@ const pt = {
       section_brokers: 'Corretoras',
       section_funds: 'Fundos e aposentadoria',
     },
-    automations: {
-      title: 'Deixe que ele registre por você',
-      subtitle: 'Configure quando quiser em Configurações.',
-      screenshot_title: 'Capturas de tela',
-      screenshot_subtitle_ios: 'Tire print de um recibo ou pagamento.',
-      screenshot_subtitle_android: 'Compartilhe um print de recibo ou pagamento.',
-      apple_pay_title: 'Apple Pay',
-      apple_pay_subtitle: 'Cada toque se registra sozinho.',
-      alerts_title: 'Alertas de pagamento',
-      alerts_subtitle: 'Notificações do banco viram lançamentos.',
-    },
     bootstrap: {
       add_transaction: 'Adicionar transação',
     },
@@ -5350,6 +5339,7 @@ const pt = {
     },
   },
   payment_alerts: {
+    search_name: 'Alertas de pagamento',
     review_pending: 'Para revisar',
     review_ignore: 'Ignorar',
     review_income_all: 'Tudo como Receita',

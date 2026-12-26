@@ -943,17 +943,6 @@ const pl = {
       section_brokers: 'Brokerzy',
       section_funds: 'Fundusze i emerytura',
     },
-    automations: {
-      title: 'Niech zapisuje za Ciebie',
-      subtitle: 'Ustawisz je w każdej chwili w Ustawieniach.',
-      screenshot_title: 'Zrzuty ekranu',
-      screenshot_subtitle_ios: 'Zrób zrzut paragonu lub płatności.',
-      screenshot_subtitle_android: 'Udostępnij zrzut paragonu lub płatności.',
-      apple_pay_title: 'Apple Pay',
-      apple_pay_subtitle: 'Każde zbliżenie zapisuje się samo.',
-      alerts_title: 'Powiadomienia o płatnościach',
-      alerts_subtitle: 'Powiadomienia z banku stają się wpisami.',
-    },
     bootstrap: {
       add_transaction: 'Dodaj transakcję',
     },
@@ -5339,6 +5328,7 @@ const pl = {
     },
   },
   payment_alerts: {
+    search_name: 'Powiadomienia o płatnościach',
     review_pending: 'Do sprawdzenia',
     review_ignore: 'Pomiń',
     review_income_all: 'Wszystko: Przychód',

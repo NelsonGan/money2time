@@ -944,17 +944,6 @@ const it = {
       section_brokers: 'Broker',
       section_funds: 'Fondi e pensione',
     },
-    automations: {
-      title: 'Lascia che registri per te',
-      subtitle: 'Configurali quando vuoi in Impostazioni.',
-      screenshot_title: 'Screenshot',
-      screenshot_subtitle_ios: 'Fai uno screenshot di uno scontrino o pagamento.',
-      screenshot_subtitle_android: 'Condividi lo screenshot di uno scontrino o pagamento.',
-      apple_pay_title: 'Apple Pay',
-      apple_pay_subtitle: 'Ogni tocco si registra da solo.',
-      alerts_title: 'Avvisi di pagamento',
-      alerts_subtitle: 'Le notifiche della banca diventano voci.',
-    },
     bootstrap: {
       add_transaction: 'Aggiungi transazione',
     },
@@ -5360,6 +5349,7 @@ const it = {
     },
   },
   payment_alerts: {
+    search_name: 'Avvisi di pagamento',
     review_pending: 'Da controllare',
     review_ignore: 'Ignora',
     review_income_all: 'Tutto in Entrate',

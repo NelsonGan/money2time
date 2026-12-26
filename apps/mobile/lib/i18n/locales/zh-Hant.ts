@@ -914,17 +914,6 @@ const zhHant = {
       section_brokers: '券商',
       section_funds: '基金與退休金',
     },
-    automations: {
-      title: '讓它替你記帳',
-      subtitle: '隨時可在設定中開啟。',
-      screenshot_title: '截圖',
-      screenshot_subtitle_ios: '截圖收據或付款畫面即可。',
-      screenshot_subtitle_android: '分享收據或付款截圖即可。',
-      apple_pay_title: 'Apple Pay',
-      apple_pay_subtitle: '一感應就自動記帳。',
-      alerts_title: '付款通知',
-      alerts_subtitle: '銀行通知自動變成紀錄。',
-    },
     bootstrap: {
       add_transaction: '新增交易',
     },
@@ -5033,6 +5022,7 @@ const zhHant = {
     },
   },
   payment_alerts: {
+    search_name: '付款通知',
     review_pending: '待確認',
     review_ignore: '忽略',
     review_income_all: '全部收入',

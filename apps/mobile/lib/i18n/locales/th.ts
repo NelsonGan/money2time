@@ -939,17 +939,6 @@ const th = {
       section_brokers: 'โบรกเกอร์',
       section_funds: 'กองทุนและเงินเกษียณ',
     },
-    automations: {
-      title: 'ให้แอปบันทึกให้คุณ',
-      subtitle: 'ตั้งค่าได้ทุกเมื่อในการตั้งค่า',
-      screenshot_title: 'ภาพหน้าจอ',
-      screenshot_subtitle_ios: 'แคปหน้าจอใบเสร็จหรือการชำระเงิน',
-      screenshot_subtitle_android: 'แชร์ภาพหน้าจอใบเสร็จหรือการชำระเงิน',
-      apple_pay_title: 'Apple Pay',
-      apple_pay_subtitle: 'แตะจ่ายแล้วบันทึกเอง',
-      alerts_title: 'แจ้งเตือนการชำระเงิน',
-      alerts_subtitle: 'แจ้งเตือนจากธนาคารกลายเป็นรายการ',
-    },
     bootstrap: {
       add_transaction: 'เพิ่มรายการ',
     },
@@ -5236,6 +5225,7 @@ const th = {
     },
   },
   payment_alerts: {
+    search_name: 'แจ้งเตือนการชำระเงิน',
     review_pending: 'รอตรวจสอบ',
     review_ignore: 'ข้าม',
     review_income_all: 'รายรับทั้งหมด',

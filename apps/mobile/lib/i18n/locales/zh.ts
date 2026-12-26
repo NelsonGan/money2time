@@ -914,17 +914,6 @@ const zh = {
       section_brokers: '券商',
       section_funds: '基金与养老金',
     },
-    automations: {
-      title: '让它替你记账',
-      subtitle: '随时可在设置中开启。',
-      screenshot_title: '截图',
-      screenshot_subtitle_ios: '截图收据或付款页面即可。',
-      screenshot_subtitle_android: '分享收据或付款截图即可。',
-      apple_pay_title: 'Apple Pay',
-      apple_pay_subtitle: '一碰即自动记账。',
-      alerts_title: '付款通知',
-      alerts_subtitle: '银行通知自动变成记录。',
-    },
     bootstrap: {
       add_transaction: '添加交易',
     },
@@ -5032,6 +5021,7 @@ const zh = {
     },
   },
   payment_alerts: {
+    search_name: '付款通知',
     review_pending: '待确认',
     review_ignore: '忽略',
     review_income_all: '全部收入',

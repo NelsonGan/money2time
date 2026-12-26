@@ -943,17 +943,6 @@ const sv = {
       section_brokers: 'Mäklare',
       section_funds: 'Fonder och pension',
     },
-    automations: {
-      title: 'Låt den logga åt dig',
-      subtitle: 'Ställ in dem när som helst i Inställningar.',
-      screenshot_title: 'Skärmbilder',
-      screenshot_subtitle_ios: 'Ta en skärmbild av ett kvitto eller en betalning.',
-      screenshot_subtitle_android: 'Dela en skärmbild av ett kvitto eller en betalning.',
-      apple_pay_title: 'Apple Pay',
-      apple_pay_subtitle: 'Varje tryck loggar sig självt.',
-      alerts_title: 'Betalningsaviseringar',
-      alerts_subtitle: 'Bankaviseringar blir poster.',
-    },
     bootstrap: {
       add_transaction: 'Lägg till transaktion',
     },
@@ -5332,6 +5321,7 @@ const sv = {
     },
   },
   payment_alerts: {
+    search_name: 'Betalningsaviseringar',
     review_pending: 'Att granska',
     review_ignore: 'Ignorera',
     review_income_all: 'Alla som Inkomst',

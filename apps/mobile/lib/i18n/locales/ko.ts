@@ -940,17 +940,6 @@ const ko = {
       section_brokers: '증권사',
       section_funds: '펀드와 연금',
     },
-    automations: {
-      title: '알아서 기록하게 하세요',
-      subtitle: '설정에서 언제든 설정할 수 있어요.',
-      screenshot_title: '스크린샷',
-      screenshot_subtitle_ios: '영수증이나 결제 화면을 캡처하세요.',
-      screenshot_subtitle_android: '영수증이나 결제 스크린샷을 공유하세요.',
-      apple_pay_title: 'Apple Pay',
-      apple_pay_subtitle: '탭할 때마다 자동으로 기록돼요.',
-      alerts_title: '결제 알림',
-      alerts_subtitle: '은행 알림이 기록이 돼요.',
-    },
     bootstrap: {
       add_transaction: '거래 추가',
     },
@@ -5204,6 +5193,7 @@ const ko = {
     },
   },
   payment_alerts: {
+    search_name: '결제 알림',
     review_pending: '검토 대기',
     review_ignore: '무시',
     review_income_all: '모두 수입',

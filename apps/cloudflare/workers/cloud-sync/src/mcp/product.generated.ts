@@ -60,10 +60,6 @@ export const tutorials: Tutorial[] = [
         "Choose up to four pages, such as Recurring or Budget. They come first in the Accounts tab, and most get a short page to set them up, which you can skip. Then tick the banks and wallets you really use, up to five. The flag switches country."
       ],
       [
-        "See what can log for you",
-        "Screenshots and bank notifications can turn into entries without typing, and so can Apple Pay on an iPhone. Set them up later in Settings, then Automation."
-      ],
-      [
         "Turn on backup",
         "Your data stays on your phone. A backup is the only thing that gets it onto a new one, so turn it on now."
       ],

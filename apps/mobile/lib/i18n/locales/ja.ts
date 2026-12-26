@@ -943,17 +943,6 @@ const ja = {
       section_brokers: '証券会社',
       section_funds: '投資信託・年金',
     },
-    automations: {
-      title: '自動で記録',
-      subtitle: 'いつでも設定から変更できます。',
-      screenshot_title: 'スクリーンショット',
-      screenshot_subtitle_ios: 'レシートや支払い画面をスクショするだけ。',
-      screenshot_subtitle_android: 'レシートや支払い画面のスクショを共有するだけ。',
-      apple_pay_title: 'Apple Pay',
-      apple_pay_subtitle: 'タッチするだけで自動記録。',
-      alerts_title: '支払い通知',
-      alerts_subtitle: '銀行の通知がそのまま記録に。',
-    },
     bootstrap: {
       add_transaction: '取引を追加',
     },
@@ -5239,6 +5228,7 @@ const ja = {
     },
   },
   payment_alerts: {
+    search_name: '支払い通知',
     review_pending: '確認待ち',
     review_ignore: '無視',
     review_income_all: 'すべて収入',

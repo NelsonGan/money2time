@@ -946,17 +946,6 @@ const de = {
       section_brokers: 'Broker',
       section_funds: 'Fonds und Altersvorsorge',
     },
-    automations: {
-      title: 'Lass es für dich erfassen',
-      subtitle: 'Jederzeit in den Einstellungen einrichtbar.',
-      screenshot_title: 'Screenshots',
-      screenshot_subtitle_ios: 'Mach einen Screenshot von Beleg oder Zahlung.',
-      screenshot_subtitle_android: 'Teile einen Screenshot von Beleg oder Zahlung.',
-      apple_pay_title: 'Apple Pay',
-      apple_pay_subtitle: 'Jede Zahlung erfasst sich selbst.',
-      alerts_title: 'Zahlungsmeldungen',
-      alerts_subtitle: 'Bankmitteilungen werden zu Einträgen.',
-    },
     bootstrap: {
       add_transaction: 'Transaktion hinzufügen',
     },
@@ -5399,6 +5388,7 @@ const de = {
     },
   },
   payment_alerts: {
+    search_name: 'Zahlungsmeldungen',
     review_pending: 'Zu prüfen',
     review_ignore: 'Ignorieren',
     review_income_all: 'Alle Einnahmen',

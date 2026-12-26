@@ -942,17 +942,6 @@ const tr = {
       section_brokers: 'Aracı kurumlar',
       section_funds: 'Fonlar ve emeklilik',
     },
-    automations: {
-      title: 'Sizin yerinize kaydetsin',
-      subtitle: "İstediğiniz zaman Ayarlar'dan kurun.",
-      screenshot_title: 'Ekran görüntüleri',
-      screenshot_subtitle_ios: 'Fiş veya ödemenin ekran görüntüsünü alın.',
-      screenshot_subtitle_android: 'Fiş veya ödeme ekran görüntüsü paylaşın.',
-      apple_pay_title: 'Apple Pay',
-      apple_pay_subtitle: 'Her dokunuş kendini kaydeder.',
-      alerts_title: 'Ödeme bildirimleri',
-      alerts_subtitle: 'Banka bildirimleri kayda dönüşür.',
-    },
     bootstrap: {
       add_transaction: 'İşlem Ekle',
     },
@@ -5334,6 +5323,7 @@ const tr = {
     },
   },
   payment_alerts: {
+    search_name: 'Ödeme bildirimleri',
     review_pending: 'İncelenecek',
     review_ignore: 'Yok say',
     review_income_all: 'Tümü Gelir',

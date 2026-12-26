@@ -81,7 +81,6 @@ export const TUTORIAL_IMAGE_SOURCES: Record<string, ImageRequireSource> = {
   'getting-started-2': require('~/assets/tutorials/getting-started-2.webp'),
   'getting-started-3': require('~/assets/tutorials/getting-started-3.webp'),
   'getting-started-4': require('~/assets/tutorials/getting-started-4.webp'),
-  'getting-started-5': require('~/assets/tutorials/getting-started-5.webp'),
   'getting-started-6': require('~/assets/tutorials/getting-started-6.webp'),
   'getting-started-7': require('~/assets/tutorials/getting-started-7.webp'),
   'goals-1': require('~/assets/tutorials/goals-1.webp'),

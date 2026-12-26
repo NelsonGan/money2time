@@ -941,17 +941,6 @@ const vi = {
       section_brokers: 'Công ty chứng khoán',
       section_funds: 'Quỹ và hưu trí',
     },
-    automations: {
-      title: 'Để app ghi giúp bạn',
-      subtitle: 'Thiết lập bất cứ lúc nào trong Cài đặt.',
-      screenshot_title: 'Ảnh chụp màn hình',
-      screenshot_subtitle_ios: 'Chụp màn hình hóa đơn hoặc thanh toán.',
-      screenshot_subtitle_android: 'Chia sẻ ảnh chụp hóa đơn hoặc thanh toán.',
-      apple_pay_title: 'Apple Pay',
-      apple_pay_subtitle: 'Mỗi lần chạm tự ghi lại.',
-      alerts_title: 'Thông báo thanh toán',
-      alerts_subtitle: 'Thông báo ngân hàng thành giao dịch.',
-    },
     bootstrap: {
       add_transaction: 'Thêm giao dịch',
     },
@@ -5299,6 +5288,7 @@ const vi = {
     },
   },
   payment_alerts: {
+    search_name: 'Thông báo thanh toán',
     review_pending: 'Cần xem lại',
     review_ignore: 'Bỏ qua',
     review_income_all: 'Tất cả Thu nhập',

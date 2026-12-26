@@ -945,17 +945,6 @@ const fr = {
       section_brokers: 'Courtiers',
       section_funds: 'Fonds et retraite',
     },
-    automations: {
-      title: 'Laissez-le noter pour vous',
-      subtitle: 'À configurer quand vous voulez dans Réglages.',
-      screenshot_title: "Captures d'écran",
-      screenshot_subtitle_ios: "Faites une capture d'un reçu ou d'un paiement.",
-      screenshot_subtitle_android: "Partagez une capture d'un reçu ou d'un paiement.",
-      apple_pay_title: 'Apple Pay',
-      apple_pay_subtitle: 'Chaque paiement se note tout seul.',
-      alerts_title: 'Alertes de paiement',
-      alerts_subtitle: 'Les notifications bancaires deviennent des entrées.',
-    },
     bootstrap: {
       add_transaction: 'Ajouter une transaction',
     },
@@ -5390,6 +5379,7 @@ const fr = {
     },
   },
   payment_alerts: {
+    search_name: 'Alertes de paiement',
     review_pending: 'À vérifier',
     review_ignore: 'Ignorer',
     review_income_all: 'Tout en Revenus',

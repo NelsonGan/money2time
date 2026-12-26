@@ -942,17 +942,6 @@ const id = {
       section_brokers: 'Broker',
       section_funds: 'Reksa dana dan pensiun',
     },
-    automations: {
-      title: 'Biar tercatat otomatis',
-      subtitle: 'Atur kapan saja di Pengaturan.',
-      screenshot_title: 'Tangkapan layar',
-      screenshot_subtitle_ios: 'Tangkap layar struk atau pembayaran.',
-      screenshot_subtitle_android: 'Bagikan tangkapan layar struk atau pembayaran.',
-      apple_pay_title: 'Apple Pay',
-      apple_pay_subtitle: 'Setiap tap tercatat sendiri.',
-      alerts_title: 'Notifikasi pembayaran',
-      alerts_subtitle: 'Notifikasi bank jadi catatan.',
-    },
     bootstrap: {
       add_transaction: 'Tambah Transaksi',
     },
@@ -5346,6 +5335,7 @@ const id = {
     },
   },
   payment_alerts: {
+    search_name: 'Notifikasi pembayaran',
     review_pending: 'Perlu ditinjau',
     review_ignore: 'Abaikan',
     review_income_all: 'Semua Pemasukan',

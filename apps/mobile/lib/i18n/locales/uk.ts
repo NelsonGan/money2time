@@ -944,17 +944,6 @@ const uk = {
       section_brokers: 'Брокери',
       section_funds: 'Фонди та пенсія',
     },
-    automations: {
-      title: 'Нехай записує саме',
-      subtitle: 'Налаштуйте будь-коли в Налаштуваннях.',
-      screenshot_title: 'Знімки екрана',
-      screenshot_subtitle_ios: 'Зробіть знімок чека чи платежу.',
-      screenshot_subtitle_android: 'Поділіться знімком чека чи платежу.',
-      apple_pay_title: 'Apple Pay',
-      apple_pay_subtitle: 'Кожна оплата записується сама.',
-      alerts_title: 'Сповіщення про оплату',
-      alerts_subtitle: 'Сповіщення банку стають записами.',
-    },
     bootstrap: {
       add_transaction: 'Додати операцію',
     },
@@ -5335,6 +5324,7 @@ const uk = {
     },
   },
   payment_alerts: {
+    search_name: 'Сповіщення про оплату',
     review_pending: 'До перевірки',
     review_ignore: 'Пропустити',
     review_income_all: 'Усі: Дохід',

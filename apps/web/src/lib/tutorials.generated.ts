@@ -82,11 +82,6 @@ export const TUTORIALS: Tutorial[] = [
           "body": "Choose up to four pages, such as Recurring or Budget. They come first in the Accounts tab, and most get a short page to set them up, which you can skip. Then tick the banks and wallets you really use, up to five. The flag switches country."
         },
         {
-          "image": "getting-started-5",
-          "title": "See what can log for you",
-          "body": "Screenshots and bank notifications can turn into entries without typing, and so can Apple Pay on an iPhone. Set them up later in Settings, then Automation."
-        },
-        {
           "image": "getting-started-6",
           "title": "Turn on backup",
           "body": "Your data stays on your phone. A backup is the only thing that gets it onto a new one, so turn it on now."

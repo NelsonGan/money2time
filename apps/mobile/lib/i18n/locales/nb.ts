@@ -943,17 +943,6 @@ const nb = {
       section_brokers: 'Meglere',
       section_funds: 'Fond og pensjon',
     },
-    automations: {
-      title: 'La den føre for deg',
-      subtitle: 'Sett dem opp når som helst i Innstillinger.',
-      screenshot_title: 'Skjermbilder',
-      screenshot_subtitle_ios: 'Ta skjermbilde av en kvittering eller betaling.',
-      screenshot_subtitle_android: 'Del et skjermbilde av en kvittering eller betaling.',
-      apple_pay_title: 'Apple Pay',
-      apple_pay_subtitle: 'Hvert trykk fører seg selv.',
-      alerts_title: 'Betalingsvarsler',
-      alerts_subtitle: 'Bankvarsler blir til oppføringer.',
-    },
     bootstrap: {
       add_transaction: 'Legg til transaksjon',
     },
@@ -5330,6 +5319,7 @@ const nb = {
     },
   },
   payment_alerts: {
+    search_name: 'Betalingsvarsler',
     review_pending: 'Til gjennomgang',
     review_ignore: 'Ignorer',
     review_income_all: 'Alle som Inntekt',

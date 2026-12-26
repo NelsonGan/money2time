@@ -40,7 +40,6 @@ import { getErrorMessage } from '~/utils/errorHandling';
 import { financialMonthKeyForDate, monthCycleOf } from '~/utils/financialMonth';
 
 import { initialStarterSelections, OnboardingAccountsStep } from './OnboardingAccountsStep';
-import { OnboardingAutomationsStep } from './OnboardingAutomationsStep';
 import { OnboardingBackupStep } from './OnboardingBackupStep';
 import { OnboardingBudgetStep } from './OnboardingBudgetStep';
 import { OnboardingFeaturesStep } from './OnboardingFeaturesStep';
@@ -56,7 +55,7 @@ import { OnboardingWelcomeStep } from './OnboardingWelcomeStep';
 
 /** Before and after the picked features, which bring a step each. */
 const FIRST_STEPS = ['welcome', 'basics', 'wage', 'features'] as const;
-const LAST_STEPS = ['automations', 'backup', 'source', 'notifications'] as const;
+const LAST_STEPS = ['backup', 'source', 'notifications'] as const;
 
 /**
  * Instalments and Tax Relief can be picked but bring no step: a plan needs its
@@ -541,18 +540,6 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
               {...setupStep('items')}
               picks={drafts.items}
               onPicksChange={(picks) => setDraft('items', picks)}
-            />
-          )}
-
-          {step === 'automations' && (
-            <OnboardingAutomationsStep
-              onBack={goBack}
-              onContinue={() => {
-                void trackEvent(AnalyticsEvents.ONBOARDING_STEP_COMPLETED, {
-                  step: 'automations',
-                });
-                setStep('backup');
-              }}
             />
           )}
 

@@ -942,17 +942,6 @@ const ru = {
       section_brokers: 'Брокеры',
       section_funds: 'Фонды и пенсия',
     },
-    automations: {
-      title: 'Пусть записывает само',
-      subtitle: 'Настройте в любой момент в Настройках.',
-      screenshot_title: 'Скриншоты',
-      screenshot_subtitle_ios: 'Сделайте скриншот чека или платежа.',
-      screenshot_subtitle_android: 'Поделитесь скриншотом чека или платежа.',
-      apple_pay_title: 'Apple Pay',
-      apple_pay_subtitle: 'Каждая оплата записывается сама.',
-      alerts_title: 'Уведомления об оплате',
-      alerts_subtitle: 'Уведомления банка становятся записями.',
-    },
     bootstrap: {
       add_transaction: 'Добавить транзакцию',
     },
@@ -5336,6 +5325,7 @@ const ru = {
     },
   },
   payment_alerts: {
+    search_name: 'Уведомления об оплате',
     review_pending: 'К проверке',
     review_ignore: 'Пропустить',
     review_income_all: 'Все: Доход',

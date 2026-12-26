@@ -941,17 +941,6 @@ const hi = {
       section_brokers: 'ब्रोकर',
       section_funds: 'फ़ंड और रिटायरमेंट',
     },
-    automations: {
-      title: 'इसे आपके लिए दर्ज करने दें',
-      subtitle: 'इन्हें कभी भी सेटिंग्स में सेट करें।',
-      screenshot_title: 'स्क्रीनशॉट',
-      screenshot_subtitle_ios: 'रसीद या भुगतान का स्क्रीनशॉट लें।',
-      screenshot_subtitle_android: 'रसीद या भुगतान का स्क्रीनशॉट शेयर करें।',
-      apple_pay_title: 'Apple Pay',
-      apple_pay_subtitle: 'हर टैप अपने आप दर्ज।',
-      alerts_title: 'भुगतान अलर्ट',
-      alerts_subtitle: 'बैंक सूचनाएँ एंट्री बन जाती हैं।',
-    },
     bootstrap: {
       add_transaction: 'लेनदेन जोड़ें',
     },
@@ -5299,6 +5288,7 @@ const hi = {
     },
   },
   payment_alerts: {
+    search_name: 'भुगतान अलर्ट',
     review_pending: 'जांचने के लिए',
     review_ignore: 'अनदेखा करें',
     review_income_all: 'सभी आय',
