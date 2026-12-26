@@ -55,6 +55,8 @@ const en = {
     'Interest, dividends with their franking credits, taxable pensions and benefits, and the taxed part of capital gains.',
   ca_other_income:
     'Interest, pensions, half of your capital gains, and dividends at the taxable amount on your slips.',
+  fr_other_income:
+    'Pensions, and maintenance you received. The ten percent for pensions comes off by itself. Leave out interest and dividends: they are taxed apart.',
   section: { donations: 'Donations' },
   section_note: { donations: 'Keep the official receipt of each gift.' },
 
@@ -85,6 +87,7 @@ const en = {
     gb_pension: 'Your provider adds 20% itself. What you pay above the basic rate comes back here.',
     gb_gift_aid: 'The charity adds 20% itself. What you pay above the basic rate comes back here.',
     ca_credit: 'Comes off your tax at the lowest federal and provincial rates.',
+    fr_real_costs: 'Counts instead of the ten percent taken off your pay, when it is more.',
   },
 
   /** Taxes worked out beside income tax, as rows of the estimate. */
@@ -112,6 +115,8 @@ const en = {
     ca_provincial: 'Provincial tax',
     ca_health_premium: 'Ontario Health Premium',
     ca_cpp: 'CPP on your business',
+    de_child_benefit: 'Child benefit set off',
+    fr_high_income: 'High-income contribution',
   },
 
   filing: {
@@ -525,6 +530,97 @@ const en = {
       title: 'Did you buy your first home in {{year}}?',
       info: 'You did not live in a home you owned this year or in the four years before.',
     },
+    de_status: {
+      title: 'How do you file?',
+      info: 'Married couples and registered partners mostly pay less together (Zusammenveranlagung).',
+      options: {
+        single: 'Alone',
+        joint: 'Together with my spouse',
+      },
+    },
+    de_church: {
+      title: 'Do you pay church tax?',
+      options: {
+        none: 'No',
+        south: 'Yes, in Bavaria or Baden-Württemberg',
+        other: 'Yes, in another state',
+      },
+    },
+    de_disability: {
+      title: 'Degree of disability',
+      info: 'The degree on your notice. Helpless or blind: marks H, Bl or TBl, or care grade 4 or 5.',
+      options: {
+        none: 'None',
+        helpless: 'Helpless or blind',
+      },
+    },
+    de_benefits: {
+      title: 'Parental, unemployment or sick pay you got',
+      info: 'Elterngeld, Arbeitslosengeld, Kurzarbeitergeld or Krankengeld. It is free of tax, but raises the rate on the rest.',
+    },
+    de_family: {
+      title: 'Family you support',
+    },
+    de_single_parent: {
+      title: 'Are you raising them without another adult at home?',
+    },
+    de_carer: {
+      title: 'Do you care for a relative at home, unpaid?',
+      info: 'The care grade (Pflegegrad) of the person you care for.',
+      options: {
+        none: 'No',
+      },
+    },
+    fr_status: {
+      title: 'Marital status',
+      info: 'Unmarried partners without a PACS each file alone.',
+      options: {
+        single: 'Single or divorced',
+        couple: 'Married or PACS',
+        widowed: 'Widowed',
+      },
+    },
+    fr_trade: {
+      title: 'What does your business do?',
+      info: 'A micro-business is taxed on a set part of its receipts, whatever it spent.',
+      options: {
+        goods: 'Selling goods',
+        services: 'Services',
+        professions: 'Liberal profession',
+        books: 'Real costs (régime réel)',
+      },
+    },
+    fr_letting: {
+      title: 'How is your rent taxed?',
+      info: 'Up to €15,000 of rent, a set part is taxed, whatever you spent.',
+      options: {
+        bare: 'Unfurnished, micro-foncier',
+        furnished: 'Furnished, micro-BIC',
+        books: 'Real costs (régime réel)',
+      },
+    },
+    fr_home: {
+      title: 'Where do you live?',
+      options: {
+        mainland: 'Mainland France or Corsica',
+      },
+    },
+    fr_family: {
+      title: 'People in your household',
+      info: 'Children under 18, or up to 25 as students when attached to your return.',
+    },
+    fr_lone_parent: {
+      title: 'Do you live alone with them?',
+      info: 'On 1 January, without a partner (box T).',
+    },
+    fr_raised_alone: {
+      title: 'Did you raise a child on your own for five years?',
+      info: 'And you live alone now (box L).',
+    },
+    fr_plan_ceiling: {
+      title: 'Retirement plan ceiling',
+      info: '“Plafond épargne retraite”, on your last tax notice. At 0, it is worked out from this year’s pay.',
+    },
   },
   options: {
     single: 'Single',
@@ -588,6 +684,16 @@ const en = {
     au_children: 'Dependent children',
     au_uncovered: 'Months without private hospital cover',
     ca_disabled_children: 'Of these, with the disability tax credit',
+    de_children: 'Children you get child benefit for',
+    de_under_14: 'Of these, under 14',
+    de_students: 'Adult children in training, living away',
+    de_relatives: 'Relatives in need you give money to',
+    fr_children: 'Children living with you',
+    fr_shared: 'Children in shared custody',
+    fr_under_6: 'Of all these, under 6 on 1 January',
+    fr_disabled: 'You or anyone at home with a disability card',
+    fr_elders: 'You or your spouse, over 65 or disabled',
+    fr_adults: 'Adult children you support, not on your return',
   },
 
   groups: {
@@ -1792,6 +1898,224 @@ const en = {
       title: 'Political donations',
       allowed: 'Federal parties and candidates, with an official receipt',
       not_allowed: 'Provincial parties, which have a credit of their own',
+    },
+    de_work_lump: {
+      title: 'Employee lump sum',
+      allowed: 'Everyone with pay, less the work costs you claim',
+    },
+    de_special_lump: {
+      title: 'Special expenses lump sum',
+      allowed: 'Everyone without gifts, childcare or similar costs',
+    },
+    de_single_parent: {
+      title: 'Single parent relief',
+      allowed: 'No other adult at home\nMore for each further child',
+    },
+    de_disability: {
+      title: 'Disability lump sum',
+      allowed: 'By the degree on your notice, instead of real care costs',
+    },
+    de_carer: {
+      title: 'Carer’s lump sum',
+      allowed: 'Unpaid care at home, by care grade',
+    },
+    de_students: {
+      title: 'Children in training',
+      allowed: 'An adult child in training who lives away from home',
+    },
+    de_children: {
+      title: 'Child allowances',
+      allowed: 'Counted when they save more than child benefit, which is then set off',
+    },
+    de_commute: {
+      title: 'Commute',
+      allowed: 'One way to work, for each full kilometre and office day\nBy car, train or bike',
+      not_allowed: 'The way back\nDays at home',
+    },
+    de_home_office: {
+      title: 'Working from home',
+      allowed: 'Days you mostly worked at home, on a list',
+      not_allowed: 'Days you also went to the office, unless you have no desk there',
+    },
+    de_work_costs: {
+      title: 'Work equipment & courses',
+      allowed: 'Laptop, courses, job applications and work trips',
+      not_allowed: 'Everyday clothes\nWhat your employer paid back',
+    },
+    de_second_home: {
+      title: 'Second home for work',
+      allowed: 'Rent, charges and one trip home a week',
+      not_allowed: 'A main home with your parents where you share no costs',
+    },
+    de_union: {
+      title: 'Union dues',
+      allowed: 'Dues to a trade union, on top of the lump sum',
+      not_allowed: 'Professional associations: those are work costs',
+    },
+    de_pension: {
+      title: 'State pension contributions',
+      allowed: 'Your own share, line 23 of your certificate',
+      not_allowed: 'Your employer’s share',
+    },
+    de_basisrente: {
+      title: 'Basisrente (Rürup)',
+      allowed: 'Your payments into a certified basic pension',
+      not_allowed: 'Ordinary private pension plans',
+    },
+    de_health: {
+      title: 'Health insurance',
+      allowed: 'Statutory cover, line 25, or basic private cover',
+      not_allowed: 'Extras such as a private room',
+    },
+    de_care: {
+      title: 'Care insurance',
+      allowed: 'Your own share, line 26 of your certificate',
+      not_allowed: 'Your employer’s share',
+    },
+    de_insurance: {
+      title: 'Other insurance',
+      allowed:
+        'Unemployment insurance (line 27)\nLiability, accident, disability and term life cover',
+      not_allowed: 'Household contents, legal and car hull cover',
+    },
+    de_church_tax: {
+      title: 'Church tax paid',
+      allowed: 'What you paid in the year, less refunds',
+      not_allowed: 'Church tax on investments taxed at the flat rate',
+    },
+    de_childcare: {
+      title: 'Childcare',
+      allowed: 'Nursery, childminder or after-school care, paid by transfer',
+      not_allowed: 'Meals, lessons and sport\nCash',
+    },
+    de_school: {
+      title: 'School fees',
+      allowed: 'A recognised private school in the EU or EEA',
+      not_allowed: 'Boarding and meals\nUniversities',
+    },
+    de_first_training: {
+      title: 'First degree or training',
+      allowed: 'Fees, materials and travel for your first training',
+      not_allowed: 'Later training: that is a work cost',
+    },
+    de_medical: {
+      title: 'Medical costs',
+      allowed: 'Dentist, prescribed medicine, glasses and care home',
+      not_allowed: 'What your insurance paid\nDiet food and divorce costs',
+    },
+    de_support: {
+      title: 'Support for relatives',
+      allowed: 'Bank transfers to parents or an adult child in need',
+      not_allowed: 'A child you get child benefit for',
+    },
+    de_household: {
+      title: 'Help at home',
+      allowed: 'Cleaner, gardener or carer, paid by transfer',
+      not_allowed: 'Materials\nCash',
+    },
+    de_craftsmen: {
+      title: 'Craftsmen',
+      allowed: 'Labour and travel for work on your home',
+      not_allowed: 'Materials and new building\nWork with public subsidies',
+    },
+    de_energy: {
+      title: 'Energy renovation',
+      allowed:
+        'This year’s share for insulation, windows or heating\nYour own home, over 10 years old',
+      not_allowed: 'A home you let\nWork with public subsidies',
+    },
+    de_donations: {
+      title: 'Donations',
+      allowed: 'Charities, churches and foundations',
+      not_allowed: 'Sports club fees\nLottery tickets',
+    },
+    de_party: {
+      title: 'Party donations',
+      allowed: 'Gifts and dues to a political party',
+      not_allowed: 'Gifts to a campaign that is not a party',
+    },
+    fr_ten: {
+      title: 'Ten percent for work costs',
+      allowed: 'Everyone with pay, each on their own',
+    },
+    fr_pension_ten: {
+      title: 'Ten percent on pensions',
+      allowed: 'Pensions and maintenance you received',
+    },
+    fr_elder: {
+      title: 'Over 65 or disabled',
+      allowed: 'Each of you, on a modest income',
+    },
+    fr_family: {
+      title: 'Family quotient',
+      allowed:
+        'A half share for each of the first two children, then a whole one\nMore for a disability, or raising children alone',
+    },
+    fr_rebate: {
+      title: 'Low-tax rebate',
+      allowed: 'Everyone whose tax is low (décote)',
+    },
+    fr_real_costs: {
+      title: 'Actual work costs',
+      allowed: 'Commuting, by the official scale\nMeals away from home, work clothes and courses',
+      not_allowed: 'More than 40 km each way without a reason\nWhat your employer paid back',
+    },
+    fr_home_help: {
+      title: 'Help at home',
+      allowed: 'Cleaning, tutoring or childcare in your home',
+      not_allowed: 'Cash\nA credit already taken off your bill',
+    },
+    fr_childcare: {
+      title: 'Childcare outside the home',
+      allowed: 'Nursery, registered childminder or after-school care',
+      not_allowed: 'Meals\nChildren aged 6 or older on 1 January',
+    },
+    fr_plan: {
+      title: 'Retirement plan (PER)',
+      allowed: 'Your own voluntary payments',
+      not_allowed: 'Payments from the age of 70\nPayments you chose not to deduct',
+    },
+    fr_maintenance: {
+      title: 'Maintenance',
+      allowed:
+        'A child living with the other parent\nA parent in need, or a former spouse by judgment',
+      not_allowed: 'Shared custody\nVisiting costs',
+    },
+    fr_adult_child: {
+      title: 'Support for adult children',
+      allowed: 'Rent, food and transfers to a child in need',
+      not_allowed: 'A child on your own return',
+    },
+    fr_union: {
+      title: 'Union dues',
+      allowed: 'Employee and pensioner unions',
+      not_allowed: 'Together with actual work costs, where dues are one of them',
+    },
+    fr_sme: {
+      title: 'Shares in small companies',
+      allowed: 'New shares of an unlisted company, bought with cash',
+      not_allowed: 'Listed shares\nShares sold again within five years',
+    },
+    fr_gifts_aid: {
+      title: 'Gifts to aid charities',
+      allowed:
+        'Free meals, care or housing for people in need\nHelp for victims of domestic violence',
+      not_allowed: 'Gifts you get something for',
+    },
+    fr_gifts: {
+      title: 'Other donations',
+      allowed: 'Research, arts, sports, religion and other charities',
+      not_allowed: 'Purchases and raffle tickets',
+    },
+    fr_party: {
+      title: 'Political parties',
+      allowed: 'Membership fees and gifts by card or transfer',
+      not_allowed: 'Cash',
+    },
+    fr_care_home: {
+      title: 'Care home',
+      allowed: 'Lodging and care costs of someone on your return',
+      not_allowed: 'Medical care\nA parent’s bill: that is maintenance',
     },
     any_business_income: {
       title: 'Business income',

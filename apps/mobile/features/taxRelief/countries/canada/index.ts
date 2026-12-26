@@ -516,7 +516,7 @@ export const canada = defineCountry({
 
     /** What the province takes off for a low income, after its credits. */
     const reduction = (c: TaxContext, due: number): number => {
-      const income = net(c);
+      const own = net(c);
       const joint = familyNet(c);
       const second = family ? 1 : 0;
       const others = Math.max(0, children - (a.partner ? 0 : 1));
@@ -524,7 +524,7 @@ export const canada = defineCountry({
         Math.max(0, most - rate * Math.max(0, over));
       switch (a.province) {
         case 'BC':
-          return less(690, 0.0356, income - 25_570);
+          return less(690, 0.0356, own - 25_570);
         case 'NB':
           return less(818 * (1 + second), 0.03, joint - 22_358);
         case 'NL':
@@ -534,12 +534,12 @@ export const canada = defineCountry({
         case 'PE':
           return less(350 * (1 + second) + 300 * others + (over65 ? 250 : 0), 0.05, joint - 23_000);
         case 'ON': {
-          const { reduction: own, child } = y.ontario;
-          const counted = a.partner && a.partnerIncome > income ? 0 : children;
-          const basic = Math.max(0, 2 * (own + child * counted) - due);
+          const { reduction: person, child } = y.ontario;
+          const counted = a.partner && a.partnerIncome > own ? 0 : children;
+          const basic = Math.max(0, 2 * (person + child * counted) - due);
           const lowWage = Math.max(
             0,
-            Math.min(875, 0.0505 * pay(c)) - 0.05 * Math.max(0, income - 32_500, joint - 65_000),
+            Math.min(875, 0.0505 * pay(c)) - 0.05 * Math.max(0, own - 32_500, joint - 65_000),
           );
           return Math.min(due, basic) + lowWage;
         }

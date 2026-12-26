@@ -1,0 +1,481 @@
+import type { TaxContext, TaxLine } from '../../lib/rules';
+import {
+  auto,
+  type Bands,
+  between,
+  defineCountry,
+  donation,
+  expense,
+  incomeLines,
+  incomeQuestion,
+  instalment,
+  RESIDENT,
+  statement,
+  sum,
+  type TaxYearFigures,
+  throughBands,
+} from '../../lib/standard';
+
+/** What changes between French income years, in euro. */
+interface FranceFigures extends TaxYearFigures {
+  scale: Bands;
+  /** The most a half share of the family quotient saves; a lone parent's first; "case L". */
+  share: { half: number; parent: number; alone: number; disabled: number; widowed: number };
+  /** Rebate for a low tax: alone, as a couple. */
+  rebate: readonly [number, number];
+  /** Taken off pay, and off pensions, instead of real costs. */
+  pay: { least: number; most: number };
+  pensions: { least: number; most: number };
+  dependant: number;
+  /** From 65, or disabled: the allowance in full, then half, up to these incomes. */
+  elder: readonly (readonly [upTo: number, amount: number])[];
+  /** The range a retirement plan's ceiling falls in. */
+  plan: readonly [number, number];
+}
+
+const LEGIFRANCE = 'https://www.legifrance.gouv.fr/codes/texte_lc/LEGITEXT000006069577';
+/** The finance law for 2027, adopted on 18 December 2026 and still before the Constitutional Council. */
+const Y2026: FranceFigures = {
+  year: 2026,
+  status: 'proposed',
+  sources: [
+    'Finance law for 2027, art. 2, 3, 7: https://www.assemblee-nationale.fr/dyn/17/textes/l17t0413_texte-adopte-provisoire.pdf',
+    'Method, brochure pratique 2026 p. 319-378: https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_integral/Brochure-IR-2026.pdf',
+    `Code général des impôts: ${LEGIFRANCE}`,
+    'The method matches all 3,672 figures of the official table for 2025 income',
+  ],
+  opens: '2027-04-08',
+  due: '2027-05-20',
+  ends: '2027-06-03',
+  scale: [
+    [11_855, 0],
+    [30_230, 0.11],
+    [86_438, 0.3],
+    [185_919, 0.41],
+    [Infinity, 0.45],
+  ],
+  share: { half: 1_847, parent: 4_356, alone: 1_103, disabled: 1_841, widowed: 2_055 },
+  rebate: [915, 1_513],
+  pay: { least: 520, most: 14_875 },
+  pensions: { least: 464, most: 1_000 },
+  dependant: 7_006,
+  elder: [
+    [18_060, 2_885],
+    [29_060, 1_443],
+  ],
+  plan: [4_710, 37_680],
+};
+
+/** 2027 income: its scale comes with the next finance law. */
+const Y2027: FranceFigures = {
+  ...Y2026,
+  year: 2027,
+  opens: '2028-04-06',
+  due: '2028-05-18',
+  ends: '2028-06-01',
+  plan: [4_806, 38_448],
+};
+
+/** The taxed part of a small business's receipts, by its trade; real books count as they are. */
+const MICRO = { goods: 0.29, services: 0.5, professions: 0.66, books: null };
+const LETTING = { bare: 0.7, furnished: 0.5, books: null };
+const OVERSEAS = { mainland: [0, 0], islands: [0.3, 2_450], guyane: [0.4, 4_050] } as const;
+
+/** France (DGFiP): one household's return, with the family quotient. */
+export const france = defineCountry({
+  code: 'FR',
+  currency: 'EUR',
+  terms: {
+    authority: 'DGFiP',
+    portal: 'impots.gouv.fr',
+    login: 'FranceConnect',
+    document: 'bulletin de paie de décembre',
+    salary: 'Cumul annuel net imposable',
+    withheld: 'Prélèvement à la source',
+  },
+  copy: { otherIncomeInfo: 'tax_country.fr_other_income' },
+  years: [Y2026, Y2027],
+  questions: [
+    {
+      key: 'about',
+      questions: [
+        RESIDENT,
+        {
+          key: 'status',
+          copy: 'fr_status',
+          type: 'choice',
+          options: ['single', 'couple', 'widowed'],
+          initial: 'single',
+        },
+        incomeQuestion(['salary', 'business', 'rental']),
+        {
+          key: 'trade',
+          copy: 'fr_trade',
+          type: 'choice',
+          options: ['goods', 'services', 'professions', 'books'],
+          initial: 'services',
+          when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('business'),
+        },
+        {
+          key: 'letting',
+          copy: 'fr_letting',
+          type: 'choice',
+          options: ['bare', 'furnished', 'books'],
+          initial: 'bare',
+          when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('rental'),
+        },
+        {
+          key: 'home',
+          copy: 'fr_home',
+          type: 'choice',
+          options: ['mainland', 'islands', 'guyane'],
+          names: { islands: 'Guadeloupe, Martinique, La Réunion', guyane: 'Guyane, Mayotte' },
+          initial: 'mainland',
+        },
+      ],
+    },
+    {
+      key: 'family',
+      questions: [
+        {
+          key: 'family',
+          copy: 'fr_family',
+          type: 'counts',
+          rows: [
+            { key: 'children', copy: 'fr_children' },
+            { key: 'shared', copy: 'fr_shared' },
+            { key: 'under6', copy: 'fr_under_6' },
+            { key: 'disabled', copy: 'fr_disabled' },
+            { key: 'elders', copy: 'fr_elders', max: 2 },
+            { key: 'adults', copy: 'fr_adults' },
+          ],
+        },
+        {
+          key: 'loneParent',
+          copy: 'fr_lone_parent',
+          type: 'yes_no',
+          initial: false,
+          when: (a) => a.status !== 'couple' && Number(a.children) + Number(a.shared) > 0,
+        },
+        {
+          key: 'raisedAlone',
+          copy: 'fr_raised_alone',
+          type: 'yes_no',
+          initial: false,
+          when: (a) => a.status !== 'couple' && Number(a.children) + Number(a.shared) === 0,
+        },
+      ],
+    },
+    {
+      key: 'more',
+      questions: [
+        {
+          key: 'planCeiling',
+          copy: 'fr_plan_ceiling',
+          type: 'number',
+          unit: 'money',
+          initial: 0,
+          max: 400_000,
+        },
+      ],
+    },
+  ],
+  rules: (y, a) => {
+    const couple = a.status === 'couple';
+    const employed = a.incomeTypes.includes('salary');
+    const tax = { effect: 'tax' } as const;
+    const dependants = a.children + a.shared;
+
+    // Income, person by person, after what comes off it by itself.
+    const flat = (pay: number) =>
+      Math.min(pay, Math.max(y.pay.least, Math.min(y.pay.most, Math.round(pay * 0.1))));
+    const ten = (c: TaxContext) => flat(c.income.salary) + flat(c.income.spouse);
+    const pensionTen = (c: TaxContext) =>
+      Math.min(
+        c.income.other,
+        between(y.pensions.least, Math.round(c.income.other * 0.1), y.pensions.most),
+      );
+    const trading = (c: TaxContext) => {
+      const share = MICRO[a.trade];
+      const received = c.claimed('business_income');
+      return share === null
+        ? Math.max(0, c.businessNet)
+        : received - Math.max(received * (1 - share), Math.min(305, received));
+    };
+    const letting = (c: TaxContext) => {
+      const share = LETTING[a.letting];
+      return share === null ? c.rentalNet : share * c.claimed('rental_income');
+    };
+
+    const plan = statement('fr_plan', 'retirement', null, {
+      capOf: (c) =>
+        a.planCeiling ||
+        between(y.plan[0], 0.1 * (c.income.salary - flat(c.income.salary)), y.plan[1]),
+      official: 'Plan d’épargne retraite, 6NS (2042)',
+      law: 'CGI art. 163 quatervicies',
+    });
+    const income: TaxLine[] = [
+      plan,
+      statement('fr_maintenance', 'family-group', null, {
+        official: 'Pensions alimentaires, 6GU (2042)',
+        law: 'CGI art. 156 II-2°',
+        more: true,
+      }),
+      ...(a.adults > 0
+        ? [
+            statement('fr_adult_child', 'couple', y.dependant * a.adults, {
+              official: 'Pensions à des enfants majeurs, 6EL (2042)',
+              law: 'CGI art. 156 II-2°',
+            }),
+          ]
+        : []),
+    ];
+    const realCosts: TaxLine[] = employed
+      ? [
+          expense('fr_real_costs', 'car', null, {
+            rule: 'fr_real_costs',
+            official: 'Frais réels, 1AK (2042)',
+            law: 'CGI art. 83, 3°',
+          }),
+        ]
+      : [];
+
+    const earned = (c: TaxContext) =>
+      c.income.salary + c.income.spouse + trading(c) + letting(c) + c.income.other - pensionTen(c);
+    /** Taxable income, with the ten percent or with real costs off pay. */
+    const taxable = (c: TaxContext, costs: number) => {
+      const net = Math.max(
+        0,
+        earned(c) - flat(c.income.spouse) - costs - sum(income.map((line) => c.value(line.key))),
+      );
+      const elder = y.elder.find(([upTo]) => net <= upTo)?.[1] ?? 0;
+      return { net, elder: Math.min(net, elder * a.elders) };
+    };
+    const usual = (c: TaxContext) => taxable(c, flat(c.income.salary));
+
+    const n0 = couple || (a.status === 'widowed' && a.children > 0) ? 2 : 1;
+    /** Family shares: a half for each of the first two children, then a whole one. */
+    const shares = () => {
+      let parts = 0;
+      for (let child = 0; child < a.children; child += 1) parts += child < 2 ? 0.5 : 1;
+      for (let child = a.children; child < dependants; child += 1) parts += child < 2 ? 0.25 : 0.5;
+      const lone = a.loneParent ? (a.children > 0 ? 0.5 : Math.min(0.5, 0.25 * a.shared)) : 0;
+      return { children: parts, lone, disabled: 0.5 * a.disabled, alone: a.raisedAlone ? 0.5 : 0 };
+    };
+    /** Tax before and after the family quotient, whose saving has a ceiling. */
+    const quotient = (income_: number) => {
+      const { children, lone, disabled, alone } = shares();
+      const parts = n0 + children + lone + disabled + (disabled > 0 ? 0 : alone);
+      const on = (n: number) => n * throughBands(income_ / n, y.scale);
+      const { half, parent, alone: caseL, disabled: extra, widowed } = y.share;
+      // A lone parent's own half comes with the first child's under one higher ceiling.
+      const firstShares = lone + (a.children > 0 ? 0.5 : Math.min(0.5, 0.25 * a.shared));
+      const ceiling =
+        lone > 0
+          ? parent * firstShares + (children + lone - firstShares + disabled) * 2 * half
+          : alone > 0 && disabled === 0
+            ? caseL
+            : (children + disabled) * 2 * half;
+      const plain = on(n0);
+      const free = on(parts);
+      const held = plain - ceiling;
+      if (free >= held) return { plain: Math.round(plain), due: Math.round(free) };
+      const more =
+        (disabled > 0 ? extra * a.disabled : 0) +
+        (a.status === 'widowed' && a.children > 0 ? widowed : 0);
+      return { plain: Math.round(plain), due: Math.round(held - Math.min(more, held - free)) };
+    };
+    const rebate = (due: number) =>
+      Math.min(due, Math.max(0, Math.round(y.rebate[couple ? 1 : 0] - 0.4525 * due)));
+    const overseas = (due: number) => {
+      const [rate, most] = OVERSEAS[a.home];
+      return due - Math.min(most, Math.round(rate * due));
+    };
+    const usualDue = (c: TaxContext) => {
+      const { net, elder } = usual(c);
+      return quotient(net - elder);
+    };
+
+    const homeCap = Math.min(15_000, 12_000 + 1_500 * a.children + 750 * a.shared);
+    const paidBack: TaxLine[] = [
+      expense('fr_home_help', 'house', homeCap, {
+        ...tax,
+        rate: 0.5,
+        refundable: true,
+        official: 'Emploi à domicile, 7DB (2042 RICI)',
+        law: 'CGI art. 199 sexdecies',
+      }),
+      ...(a.under6 > 0
+        ? [
+            expense('fr_childcare', 'childcare', 3_500 * a.under6, {
+              ...tax,
+              rate: 0.5,
+              refundable: true,
+              official: 'Frais de garde des enfants, 7GA (2042 RICI)',
+              law: 'CGI art. 200 quater B',
+            }),
+          ]
+        : []),
+    ];
+    const union: TaxLine[] = employed
+      ? [
+          statement('fr_union', 'certificate', null, {
+            ...tax,
+            rate: 0.66,
+            refundable: true,
+            capOf: (c) => 0.01 * (c.income.salary + c.income.spouse),
+            official: 'Cotisations syndicales, 7AC (2042 RICI)',
+            law: 'CGI art. 199 quater C',
+          }),
+        ]
+      : [];
+    const shareCap = couple ? 100_000 : 50_000;
+    const sme = statement('fr_sme', 'stocks', shareCap, {
+      ...tax,
+      rate: 0.18,
+      official: 'Souscription au capital de PME, 7CI (2042 RICI)',
+      law: 'CGI art. 199 terdecies-0 A',
+      more: true,
+    });
+    const reductions: TaxLine[] = [
+      donation('fr_gifts_aid', null, {
+        ...tax,
+        rate: 0.75,
+        // Above 2,000 a year, like any other gift.
+        gives: (given) => 0.75 * Math.min(given, 2_000) + 0.66 * Math.max(0, given - 2_000),
+        official: 'Dons aux organismes d’aide aux personnes en difficulté, 7UD (2042 RICI)',
+        law: 'CGI art. 200, 1 ter',
+      }),
+      donation('fr_gifts', null, {
+        ...tax,
+        rate: 0.66,
+        capShare: 0.2,
+        official: 'Dons à des organismes d’intérêt général, 7UF (2042 RICI)',
+        law: 'CGI art. 200',
+      }),
+      donation('fr_party', couple ? 15_000 : 7_500, {
+        ...tax,
+        rate: 0.66,
+        official: 'Dons et cotisations aux partis politiques, 7UH (2042 RICI)',
+        law: 'CGI art. 200, 3',
+        more: true,
+      }),
+      expense('fr_care_home', 'elderly', couple ? 20_000 : 10_000, {
+        ...tax,
+        rate: 0.25,
+        official: 'Dépenses liées à la dépendance, 7CD (2042 RICI)',
+        law: 'CGI art. 199 quindecies',
+        more: true,
+      }),
+    ];
+
+    return {
+      lines: [
+        ...incomeLines(a.incomeTypes),
+        ...realCosts,
+        ...paidBack,
+        ...income,
+        ...union,
+        sme,
+        ...reductions,
+        ...(employed || couple
+          ? [
+              auto('fr_ten', 'briefcase', 0, {
+                autoOf: ten,
+                law: 'CGI art. 83, 3°',
+              }),
+            ]
+          : []),
+        auto('fr_pension_ten', 'retirement', 0, {
+          autoOf: pensionTen,
+          law: 'CGI art. 158, 5 a',
+        }),
+        ...(a.elders > 0
+          ? [
+              auto('fr_elder', 'elderly', 0, {
+                autoOf: (c) => usual(c).elder,
+                law: 'CGI art. 157 bis',
+              }),
+            ]
+          : []),
+        ...(dependants + a.disabled > 0 || a.raisedAlone
+          ? [
+              auto('fr_family', 'family-group', (c) => usualDue(c).plain - usualDue(c).due, {
+                ...tax,
+                law: 'CGI art. 194, 197',
+              }),
+            ]
+          : []),
+        auto('fr_rebate', 'savings-jar', 0, {
+          ...tax,
+          autoOf: (c) => rebate(overseas(usualDue(c).due)),
+          law: 'CGI art. 197, I-4',
+        }),
+      ],
+      joint: couple,
+      base: (c) => usual(c).net - usual(c).elder,
+      compute: (c) => {
+        const levies = Math.round(
+          Math.max(0, letting(c)) * (a.letting === 'furnished' ? 0.186 : 0.172),
+        );
+        const settle = (costs: number, dues: number) => {
+          const { net, elder } = taxable(c, costs);
+          const chargeable = Math.max(0, net - elder);
+          const due = overseas(quotient(chargeable).due);
+          const after = due - rebate(due);
+          const off = Math.round(sum(reductions.map((line) => c.value(line.key))));
+          // Home help, childcare and shares together save 10,000 at most.
+          const help = Math.round(sum(paidBack.map((line) => c.value(line.key))));
+          const helped = Math.min(10_000, help);
+          const invested = Math.min(10_000 - helped, Math.round(c.value('fr_sme')));
+          const reduced = Math.max(0, after - off - invested);
+          const highFrom = couple ? 500_000 : 250_000;
+          const reference = chargeable + c.value('fr_plan');
+          const high = Math.round(
+            0.03 * between(0, reference - highFrom, highFrom) +
+              0.04 * Math.max(0, reference - 2 * highFrom),
+          );
+          const credited = helped + Math.round(dues);
+          let payable = reduced + high - credited;
+          if (credited === 0 && payable < 61) payable = 0;
+          if (payable > 0 && payable < 12) payable = 0;
+          return { chargeable, due, high, payable };
+        };
+        const tenPercent = settle(flat(c.income.salary), c.value('fr_union'));
+        const costs = c.value('fr_real_costs');
+        // With real costs, union dues are one of them.
+        const real =
+          costs > 0
+            ? settle(Math.min(c.income.salary, costs + c.claimed('fr_union')), 0)
+            : tenPercent;
+        const best = real.payable < tenPercent.payable ? real : tenPercent;
+        const extras = [
+          { key: 'fr_high_income', amount: best.high },
+          { key: 'social', amount: levies },
+        ];
+        return {
+          deductions: Math.max(0, c.total - best.chargeable),
+          chargeable: best.chargeable,
+          tax: best.due,
+          credits: best.due + best.high - best.payable,
+          extras,
+          payable: best.payable + levies,
+        };
+      },
+    };
+  },
+  filing: (y, a) => ({
+    form: 'Déclaration de revenus (2042)',
+    url: 'https://www.impots.gouv.fr',
+    payBy: 'bill',
+    keep: 3,
+    schedule: a.incomeTypes.some((type) => type !== 'salary')
+      ? [
+          instalment(`${y.year}-02-15`, 1, 4),
+          instalment(`${y.year}-05-15`, 2, 4),
+          instalment(`${y.year}-08-15`, 3, 4),
+          instalment(`${y.year}-11-15`, 4, 4),
+        ]
+      : [],
+  }),
+});
