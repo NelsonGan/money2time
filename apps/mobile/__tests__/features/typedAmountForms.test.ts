@@ -44,6 +44,8 @@ jest.mock('~/context/AppContext', () => ({
   useTransactions: () => mockApp,
 }));
 
+import { useState } from 'react';
+
 import { GoalEditorScreen } from '~/features/goals/screens/GoalEditorScreen';
 import { ItemEditorScreen } from '~/features/items/screens/ItemEditorScreen';
 import { TransferFxModal } from '~/features/transactions/components/editor/TransferFxModal';
@@ -437,22 +439,43 @@ describe('received amount of a transfer between currencies', () => {
     expect(saved).toHaveBeenCalledWith('606.06', rate);
   });
 
-  it('keeps what is being typed when the rates are refreshed', () => {
-    const props = {
-      visible: true,
-      fromCurrency: 'USD',
-      toCurrency: 'EUR',
-      fromAmount: 40,
-      rateTable: mockApp.rateTable,
-      toAmount: '',
-      onClose: jest.fn(),
-      onApply: saved,
+  /** Opens it on one set of rates, and gives back how to replace them. */
+  const openWithRates = (toCurrency: string, rates: Record<string, number>) => {
+    let refresh: (rates: Record<string, number>) => void = () => {};
+    open(
+      (props: Props) => {
+        const [table, setTable] = useState({ base: 'USD', rates, asOfDate: null });
+        refresh = (next) => setTable({ base: 'USD', rates: next, asOfDate: null });
+        return TransferFxModal({ ...props, rateTable: table } as never);
+      },
+      {
+        visible: true,
+        fromCurrency: 'USD',
+        toCurrency,
+        fromAmount: 40,
+        toAmount: '',
+        onClose: jest.fn(),
+        onApply: saved,
+      },
+    );
+    return (next: Record<string, number>) => {
+      refresh(next);
+      render();
     };
-    open(TransferFxModal, props);
+  };
+
+  it('keeps what is being typed when the rates are refreshed', () => {
+    const refresh = openWithRates('EUR', { USD: 1, EUR: 0.9 });
     typeInto(fields()[1], '0.5');
-    props.rateTable = { base: 'USD', rates: { USD: 1, EUR: 0.7 }, asOfDate: null };
-    render();
+    refresh({ USD: 1, EUR: 0.7 });
     expect([fields()[0].value, fields()[1].value]).toEqual(['20', '0.5']);
+  });
+
+  it('takes a rate that arrives while nothing has been typed', () => {
+    const refresh = openWithRates('IDR', { USD: 1 });
+    refresh({ USD: 1, IDR: 16500 });
+    done();
+    expect(saved).toHaveBeenCalledWith('660000', 16500);
   });
 
   it('keeps an amount saved with three decimals', () => {

@@ -96,6 +96,12 @@ describe('parseAutoLogAmount', () => {
     ['RM.50', 0.5],
     ['RM,50', 0.5],
     ['RM 0.50', 0.5],
+    ['R.50', 0.5],
+    ['R,50', 0.5],
+    ['Kč,50', 0.5],
+    ['Rs.50', 50],
+    ['kr.50', 50],
+    ['Rs.1,234.50', 1234.5],
     ['KWD.500', 0.5],
     ['12.50 USD.', 12.5],
   ])('keeps the decimals of %p beside a currency sign with a dot', (raw, amount) => {

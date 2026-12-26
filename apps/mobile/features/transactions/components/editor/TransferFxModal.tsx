@@ -86,16 +86,15 @@ export function TransferFxModal({
   );
 
   // Seed the fields whenever the sheet opens from the current received amount
-  // (or the latest cached rate when the user hasn't overridden it). Once per
-  // opening: a rate refresh must not wipe what is being typed.
-  const seeded = useRef(false);
+  // (or the latest cached rate when the user hasn't overridden it), and again
+  // when the rates arrive or refresh, until something is typed.
+  const typed = useRef(false);
   useEffect(() => {
     if (!visible) {
-      seeded.current = false;
+      typed.current = false;
       return;
     }
-    if (seeded.current) return;
-    seeded.current = true;
+    if (typed.current) return;
     const fallbackRate = resolveRate(fromCurrency, toCurrency, rateTable) ?? 0;
     const initial = toAmount.trim()
       ? Number(toAmount)
@@ -121,6 +120,7 @@ export function TransferFxModal({
   ]);
 
   const handleRateChange = (text: string) => {
+    typed.current = true;
     setRateStr(text);
     const r = parseTypedRate(text, rateFilled);
     if (r !== null && fromAmount > 0) {
@@ -129,6 +129,7 @@ export function TransferFxModal({
   };
 
   const handleReceivedChange = (text: string) => {
+    typed.current = true;
     setReceivedStr(text);
     const v = readReceived(text);
     if (v !== null && fromAmount > 0) fillRate(v / fromAmount);
