@@ -26,13 +26,13 @@ Hopefully you'll always have control of your money and your life.
 Terms of Use: https://money2time.com/terms
 Privacy Policy: https://money2time.com/privacy
 Contact: https://www.money2time.com/contact`,
-    whatsNew: `- Added a calendar for recurring payments in six designs
-- Added payment cards for instalment plans
-- Added the ability to show totals in any currency
-- Added search in Settings
-- Fixed card payments being logged twice
+    whatsNew: `- Added transfers to and from investments
+- Revamped the Accounts tab to hold all money pages
+- Revamped Multi currency with a banknote for every currency
+- Revamped Hourly value with a pair of scales
+- Fixed amounts typed with commas being saved wrong
 
-Out of debt, out of danger.`,
+Cut your coat according to your cloth.`,
   },
 
   zh: {
@@ -49,13 +49,13 @@ Out of debt, out of danger.`,
 使用条款：https://money2time.com/terms
 隐私政策：https://money2time.com/privacy
 联系我们：https://www.money2time.com/contact`,
-    whatsNew: `- 新增了六款设计的定期付款日历
-- 新增了分期付款的缴款卡
-- 新增了以任意货币显示总额的功能
-- 新增了设置搜索功能
-- 修复了刷卡付款被重复记录的问题
+    whatsNew: `- 新增了与投资账户互相转账的功能
+- 全新改版“账户”标签页，集中所有资金页面
+- 全新改版“多币种”，每种货币都有专属钞票
+- 全新改版“时薪”，用天平展示时间与金钱
+- 修复了输入带逗号的金额时保存错误的问题
 
-无债一身轻。`,
+量入为出，细水长流。`,
   },
 
   de: {
@@ -72,13 +72,13 @@ Ich hoffe, du hast immer die Kontrolle über dein Geld und dein Leben.
 Nutzungsbedingungen: https://money2time.com/terms
 Datenschutzrichtlinie: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Kalender für wiederkehrende Zahlungen in sechs Designs hinzugefügt
-- Zahlungskarten für Ratenpläne hinzugefügt
-- Möglichkeit hinzugefügt, Summen in jeder Währung anzuzeigen
-- Suche in den Einstellungen hinzugefügt
-- Doppelt erfasste Kartenzahlungen behoben
+    whatsNew: `- Umbuchungen auf und von Anlagen hinzugefügt
+- Tab „Konten“ überarbeitet, der nun alle Geldseiten enthält
+- „Mehrere Währungen“ mit einem Geldschein für jede Währung überarbeitet
+- „Stundenwert“ mit einer Waage überarbeitet
+- Falsch gespeicherte Beträge mit Komma behoben
 
-Wer keine Schulden hat, schläft ruhig.`,
+Man muss sich nach der Decke strecken.`,
   },
 
   fr: {
@@ -95,13 +95,13 @@ J'espère que vous aurez toujours le contrôle de votre argent et de votre vie.
 Conditions d'utilisation : https://money2time.com/terms
 Politique de confidentialité : https://money2time.com/privacy
 Contact : https://www.money2time.com/contact`,
-    whatsNew: `- Ajout d'un calendrier des paiements récurrents en six designs
-- Ajout de cartes de paiement pour les paiements échelonnés
-- Ajout de la possibilité d'afficher les totaux dans n'importe quelle devise
-- Ajout d'une recherche dans les paramètres
-- Correction des paiements par carte enregistrés deux fois
+    whatsNew: `- Ajout des virements vers et depuis les placements
+- Refonte de l'onglet « Comptes », qui réunit toutes les pages d'argent
+- Refonte de « Multidevise » avec un billet pour chaque devise
+- Refonte de « Valeur horaire » avec une balance
+- Correction des montants saisis avec une virgule et mal enregistrés
 
-Qui paie ses dettes s'enrichit.`,
+Il faut vivre selon ses moyens.`,
   },
 
   es: {
@@ -118,13 +118,13 @@ Ojalá siempre tengas el control de tu dinero y de tu vida.
 Condiciones de uso: https://money2time.com/terms
 Política de privacidad: https://money2time.com/privacy
 Contacto: https://www.money2time.com/contact`,
-    whatsNew: `- Se añadió un calendario de pagos recurrentes con seis diseños
-- Se añadieron tarjetas de pagos para los planes de cuotas
-- Se añadió la posibilidad de mostrar los totales en cualquier moneda
-- Se añadió una búsqueda en los ajustes
-- Se corrigieron los pagos con tarjeta registrados dos veces
+    whatsNew: `- Se añadieron transferencias hacia y desde inversiones
+- Se renovó la pestaña «Cuentas» para reunir todas las páginas de dinero
+- Se renovó «Multidivisa» con un billete para cada moneda
+- Se renovó «Valor por hora» con una balanza
+- Se corrigieron los importes con comas que se guardaban mal
 
-Quien no debe, no teme.`,
+No estires los pies más de lo que da la sábana.`,
   },
 
   pt: {
@@ -141,13 +141,13 @@ Que você sempre tenha controle do seu dinheiro e da sua vida.
 Termos de Uso: https://money2time.com/terms
 Política de Privacidade: https://money2time.com/privacy
 Contato: https://www.money2time.com/contact`,
-    whatsNew: `- Adicionado um calendário de pagamentos recorrentes com seis designs
-- Adicionados cartões de pagamento para os parcelamentos
-- Adicionada a possibilidade de mostrar os totais em qualquer moeda
-- Adicionada a busca nas configurações
-- Corrigidos pagamentos com cartão registrados duas vezes
+    whatsNew: `- Adicionadas transferências de e para investimentos
+- Reformulada a aba "Contas" para reunir todas as páginas de dinheiro
+- Reformulada a página "Multimoeda" com uma cédula para cada moeda
+- Reformulada a página "Valor/hora" com uma balança
+- Corrigidos valores digitados com vírgula que eram salvos errados
 
-Quem não deve não teme.`,
+Não dê um passo maior que a perna.`,
   },
 
   it: {
@@ -164,13 +164,13 @@ Spero che tu possa sempre avere il controllo del tuo denaro e della tua vita.
 Termini di utilizzo: https://money2time.com/terms
 Informativa sulla privacy: https://money2time.com/privacy
 Contatto: https://www.money2time.com/contact`,
-    whatsNew: `- Aggiunto un calendario dei pagamenti ricorrenti in sei design
-- Aggiunte le schede dei pagamenti per i piani a rate
-- Aggiunta la possibilità di mostrare i totali in qualsiasi valuta
-- Aggiunta la ricerca nelle impostazioni
-- Risolti i pagamenti con carta registrati due volte
+    whatsNew: `- Aggiunti i trasferimenti da e verso gli investimenti
+- Rinnovata la scheda "Conti" che ora riunisce tutte le pagine sul denaro
+- Rinnovata "Multivaluta" con una banconota per ogni valuta
+- Rinnovato "Valore orario" con una bilancia
+- Risolti gli importi con virgole salvati in modo errato
 
-Chi non ha debiti dorme sonni tranquilli.`,
+Non fare il passo più lungo della gamba.`,
   },
 
   nl: {
@@ -187,13 +187,13 @@ Hopelijk heb je altijd de controle over je geld en je leven.
 Gebruiksvoorwaarden: https://money2time.com/terms
 Privacybeleid: https://money2time.com/privacy
 Contact: https://www.money2time.com/contact`,
-    whatsNew: `- Kalender voor terugkerende betalingen in zes ontwerpen toegevoegd
-- Betaalkaarten voor termijnbetalingen toegevoegd
-- Mogelijkheid toegevoegd om totalen in elke valuta te tonen
-- Zoeken in instellingen toegevoegd
-- Dubbel vastgelegde kaartbetalingen opgelost
+    whatsNew: `- Overboekingen van en naar beleggingen toegevoegd
+- Tabblad 'Rekeningen' vernieuwd met alle geldpagina's bij elkaar
+- 'Meerdere valuta's' vernieuwd met een bankbiljet voor elke valuta
+- 'Uurtarief' vernieuwd met een weegschaal
+- Verkeerd opgeslagen bedragen met komma's opgelost
 
-Wie geen schulden heeft, slaapt gerust.`,
+Zet de tering naar de nering.`,
   },
 
   ru: {
@@ -210,13 +210,13 @@ Wie geen schulden heeft, slaapt gerust.`,
 Условия использования: https://money2time.com/terms
 Политика конфиденциальности: https://money2time.com/privacy
 Контакты: https://www.money2time.com/contact`,
-    whatsNew: `- Добавлен календарь регулярных платежей в шести дизайнах
-- Добавлены карточки платежей для рассрочек
-- Добавлена возможность показывать итоги в любой валюте
-- Добавлен поиск в настройках
-- Исправлена двойная запись платежей по карте
+    whatsNew: `- Добавлены переводы в инвестиции и обратно
+- Обновлена вкладка «Счета»: теперь в ней все денежные страницы
+- Обновлена «Мультивалютность» с банкнотой для каждой валюты
+- Обновлена «Почасовая ставка» с чашечными весами
+- Исправлено неверное сохранение сумм, введённых с запятой
 
-Долг не ревёт, а спать не даёт.`,
+По одёжке протягивай ножки.`,
   },
 
   ja: {
@@ -233,13 +233,13 @@ Wie geen schulden heeft, slaapt gerust.`,
 利用規約: https://money2time.com/terms
 プライバシーポリシー: https://money2time.com/privacy
 お問い合わせ: https://www.money2time.com/contact`,
-    whatsNew: `- 定期的な支払いのカレンダーを6種類のデザインで追加しました
-- 分割払いの支払いカードを追加しました
-- 合計を好きな通貨で表示できる機能を追加しました
-- 設定に検索機能を追加しました
-- カード払いが二重に記録される問題を修正しました
+    whatsNew: `- 投資との間の振替を追加しました
+- 「口座」タブを刷新し、お金のページをすべてまとめました
+- 「多通貨」を刷新し、通貨ごとの紙幣を追加しました
+- 「時給」を天秤のデザインに刷新しました
+- カンマ付きで入力した金額が正しく保存されない問題を修正しました
 
-借金がなければ、心も軽い。`,
+入るを量りて出ずるを為す。`,
   },
 
   ko: {
@@ -256,13 +256,13 @@ Wie geen schulden heeft, slaapt gerust.`,
 이용 약관: https://money2time.com/terms
 개인정보 처리방침: https://money2time.com/privacy
 문의: https://www.money2time.com/contact`,
-    whatsNew: `- 여섯 가지 디자인의 반복 결제 달력을 추가했습니다
-- 할부 플랜에 납부 카드를 추가했습니다
-- 합계를 원하는 통화로 표시하는 기능을 추가했습니다
-- 설정에 검색 기능을 추가했습니다
-- 카드 결제가 두 번 기록되던 문제를 수정했습니다
+    whatsNew: `- 투자 계좌와의 이체 기능을 추가했습니다
+- '계좌' 탭을 개편해 모든 돈 관리 페이지를 모았습니다
+- '다중 통화'를 통화별 지폐로 새롭게 개편했습니다
+- '시급'을 저울 디자인으로 새롭게 개편했습니다
+- 쉼표를 넣어 입력한 금액이 잘못 저장되던 문제를 수정했습니다
 
-빚이 없으면 발 뻗고 잔다.`,
+누울 자리 봐 가며 발을 뻗어라.`,
   },
 
   hi: {
@@ -279,13 +279,13 @@ Wie geen schulden heeft, slaapt gerust.`,
 उपयोग की शर्तें: https://money2time.com/terms
 गोपनीयता नीति: https://money2time.com/privacy
 संपर्क: https://www.money2time.com/contact`,
-    whatsNew: `- आवर्ती भुगतानों के लिए छह डिज़ाइन वाला कैलेंडर जोड़ा गया
-- किस्त प्लान के लिए भुगतान कार्ड जोड़े गए
-- कुल राशि किसी भी मुद्रा में दिखाने की सुविधा जोड़ी गई
-- सेटिंग्स में खोज जोड़ी गई
-- कार्ड भुगतान दो बार दर्ज होने की समस्या ठीक की गई
+    whatsNew: `- निवेश में और निवेश से ट्रांसफ़र की सुविधा जोड़ी गई
+- "खाते" टैब को नया रूप देकर पैसों के सभी पेज एक साथ लाए गए
+- "मल्टी-करेंसी" को हर मुद्रा के नोट के साथ नया रूप दिया गया
+- "प्रति घंटा मूल्य" को तराज़ू के साथ नया रूप दिया गया
+- कॉमा वाली राशियाँ गलत सेव होने की समस्या ठीक की गई
 
-जिस पर कर्ज़ नहीं, वही चैन की नींद सोता है।`,
+जितनी चादर हो, उतने ही पैर पसारिए।`,
   },
 
   id: {
@@ -302,13 +302,13 @@ Semoga Anda selalu punya kendali atas uang dan hidup Anda.
 Syarat Penggunaan: https://money2time.com/terms
 Kebijakan Privasi: https://money2time.com/privacy
 Kontak: https://www.money2time.com/contact`,
-    whatsNew: `- Menambahkan kalender pembayaran berulang dalam enam desain
-- Menambahkan kartu pembayaran untuk rencana cicilan
-- Menambahkan kemampuan untuk menampilkan total dalam mata uang apa pun
-- Menambahkan pencarian di Pengaturan
-- Memperbaiki pembayaran kartu yang tercatat dua kali
+    whatsNew: `- Menambahkan transfer ke dan dari investasi
+- Memperbarui tab "Akun" agar memuat semua halaman keuangan
+- Memperbarui "Multi-mata uang" dengan uang kertas untuk setiap mata uang
+- Memperbarui "Nilai per jam" dengan timbangan
+- Memperbaiki jumlah dengan koma yang tersimpan salah
 
-Bebas utang, hidup pun tenang.`,
+Jangan sampai besar pasak daripada tiang.`,
   },
 
   tr: {
@@ -325,13 +325,13 @@ Umarım paranızın ve hayatınızın kontrolü her zaman sizde olur.
 Kullanım Koşulları: https://money2time.com/terms
 Gizlilik Politikası: https://money2time.com/privacy
 İletişim: https://www.money2time.com/contact`,
-    whatsNew: `- Tekrarlayan ödemeler için altı tasarımlı takvim eklendi
-- Taksit planları için ödeme kartları eklendi
-- Toplamları istenen para biriminde gösterme özelliği eklendi
-- Ayarlara arama eklendi
-- Kart ödemelerinin iki kez kaydedilmesi sorunu giderildi
+    whatsNew: `- Yatırımlara ve yatırımlardan transfer özelliği eklendi
+- "Hesaplar" sekmesi tüm para sayfalarını içerecek şekilde yenilendi
+- "Çoklu para birimi" her para birimi için bir banknotla yenilendi
+- "Saatlik değer" bir teraziyle yenilendi
+- Virgülle yazılan tutarların yanlış kaydedilmesi sorunu giderildi
 
-Borçsuz çoban, yoksul beyden yeğdir.`,
+Ayağını yorganına göre uzat.`,
   },
 
   vi: {
@@ -348,13 +348,13 @@ Hy vọng bạn luôn làm chủ được tiền bạc và cuộc sống của m
 Điều khoản sử dụng: https://money2time.com/terms
 Chính sách bảo mật: https://money2time.com/privacy
 Liên hệ: https://www.money2time.com/contact`,
-    whatsNew: `- Thêm lịch thanh toán định kỳ với sáu thiết kế
-- Thêm thẻ thanh toán cho kế hoạch trả góp
-- Thêm khả năng hiển thị tổng số bằng bất kỳ loại tiền nào
-- Thêm tìm kiếm trong Cài đặt
-- Khắc phục lỗi thanh toán thẻ bị ghi hai lần
+    whatsNew: `- Thêm chuyển khoản đến và đi từ khoản đầu tư
+- Làm mới tab "Tài khoản" để gom mọi trang về tiền
+- Làm mới "Đa tiền tệ" với tờ tiền cho từng loại tiền
+- Làm mới "Giá trị giờ" với chiếc cân
+- Khắc phục lỗi lưu sai số tiền nhập có dấu phẩy
 
-Không nợ nần, ngủ ngon giấc.`,
+Liệu cơm gắp mắm.`,
   },
 
   th: {
@@ -371,13 +371,13 @@ Không nợ nần, ngủ ngon giấc.`,
 เงื่อนไขการใช้งาน: https://money2time.com/terms
 นโยบายความเป็นส่วนตัว: https://money2time.com/privacy
 ติดต่อ: https://www.money2time.com/contact`,
-    whatsNew: `- เพิ่มปฏิทินรายการจ่ายประจำ 6 ดีไซน์
-- เพิ่มการ์ดบันทึกการจ่ายสำหรับแผนผ่อนชำระ
-- เพิ่มความสามารถในการแสดงยอดรวมเป็นสกุลเงินใดก็ได้
-- เพิ่มการค้นหาในการตั้งค่า
-- แก้ไขปัญหาการบันทึกการจ่ายด้วยบัตรซ้ำสองครั้ง
+    whatsNew: `- เพิ่มการโอนเงินเข้าและออกจากการลงทุน
+- ปรับโฉมแท็บ "บัญชี" ให้รวมทุกหน้าเรื่องเงินไว้ด้วยกัน
+- ปรับโฉม "หลายสกุลเงิน" พร้อมธนบัตรสำหรับทุกสกุลเงิน
+- ปรับโฉม "มูลค่าต่อชั่วโมง" ด้วยตาชั่ง
+- แก้ไขปัญหาจำนวนเงินที่พิมพ์มีจุลภาคถูกบันทึกผิด
 
-การไม่มีหนี้เป็นลาภอันประเสริฐ`,
+นกน้อยทำรังแต่พอตัว`,
   },
 
   pl: {
@@ -394,13 +394,13 @@ Mam nadzieję, że zawsze będziesz mieć kontrolę nad swoimi pieniędzmi i swo
 Warunki korzystania: https://money2time.com/terms
 Polityka prywatności: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Dodano kalendarz płatności cyklicznych w sześciu wzorach
-- Dodano karty wpłat dla planów ratalnych
-- Dodano możliwość pokazywania sum w dowolnej walucie
-- Dodano wyszukiwanie w ustawieniach
-- Naprawiono podwójne zapisywanie płatności kartą
+    whatsNew: `- Dodano przelewy do i z inwestycji
+- Odświeżono kartę „Konta”, która zawiera teraz wszystkie strony o pieniądzach
+- Odświeżono „Wiele walut” z banknotem dla każdej waluty
+- Odświeżono „Stawkę godzinową” z wagą szalkową
+- Naprawiono błędne zapisywanie kwot z przecinkiem
 
-Kto nie ma długów, ten śpi spokojnie.`,
+Tak krawiec kraje, jak mu materii staje.`,
   },
 
   uk: {
@@ -417,13 +417,13 @@ Kto nie ma długów, ten śpi spokojnie.`,
 Умови використання: https://money2time.com/terms
 Політика конфіденційності: https://money2time.com/privacy
 Контакт: https://www.money2time.com/contact`,
-    whatsNew: `- Додано календар регулярних платежів у шести дизайнах
-- Додано картки платежів для розстрочок
-- Додано можливість показувати підсумки в будь-якій валюті
-- Додано пошук у налаштуваннях
-- Виправлено подвійний запис платежів карткою
+    whatsNew: `- Додано перекази в інвестиції та з них
+- Оновлено вкладку «Рахунки»: тепер у ній усі грошові сторінки
+- Оновлено «Мультивалютність» із банкнотою для кожної валюти
+- Оновлено «Погодинну ставку» з шальковими терезами
+- Виправлено хибне збереження сум, введених із комою
 
-Хто не має боргів, той спить спокійно.`,
+По своєму ліжку простягай ніжку.`,
   },
 
   sv: {
@@ -440,13 +440,13 @@ Förhoppningsvis har du alltid kontroll över dina pengar och ditt liv.
 Användarvillkor: https://money2time.com/terms
 Integritetspolicy: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Lade till en kalender för återkommande betalningar i sex designer
-- Lade till betalningskort för avbetalningsplaner
-- Lade till möjligheten att visa summor i valfri valuta
-- Lade till sökning i inställningarna
-- Åtgärdade kortbetalningar som loggades två gånger
+    whatsNew: `- Lade till överföringar till och från investeringar
+- Gjorde om fliken "Konton" så att den rymmer alla pengasidor
+- Gjorde om "Flera valutor" med en sedel för varje valuta
+- Gjorde om "Timvärde" med en balansvåg
+- Åtgärdade belopp med kommatecken som sparades fel
 
-Den som är skuldfri sover gott.`,
+Rätta munnen efter matsäcken.`,
   },
 
   nb: {
@@ -463,13 +463,13 @@ Forhåpentligvis vil du alltid ha kontroll over pengene dine og livet ditt.
 Vilkår for bruk: https://money2time.com/terms
 Personvernerklæring: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- La til en kalender for gjentakende betalinger i seks design
-- La til betalingskort for avdragsplaner
-- La til mulighet for å vise totaler i valgfri valuta
-- La til søk i innstillingene
-- Rettet kortbetalinger som ble registrert to ganger
+    whatsNew: `- La til overføringer til og fra investeringer
+- Fornyet "Kontoer"-fanen slik at den samler alle pengesidene
+- Fornyet "Flere valutaer" med en seddel for hver valuta
+- Fornyet "Timeverdi" med en skålvekt
+- Rettet beløp med komma som ble lagret feil
 
-Den som er gjeldfri, sover godt.`,
+Sett tæring etter næring.`,
   },
 
   da: {
@@ -486,13 +486,13 @@ Forhåbentlig har du altid kontrol over dine penge og dit liv.
 Brugsbetingelser: https://money2time.com/terms
 Privatlivspolitik: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Tilføjede en kalender til tilbagevendende betalinger i seks design
-- Tilføjede betalingskort til afdragsplaner
-- Tilføjede mulighed for at vise totaler i enhver valuta
-- Tilføjede søgning i indstillingerne
-- Rettede kortbetalinger, der blev registreret to gange
+    whatsNew: `- Tilføjede overførsler til og fra investeringer
+- Fornyede fanen "Konti", så den samler alle pengesider
+- Fornyede "Flere valutaer" med en pengeseddel for hver valuta
+- Fornyede "Timeværdi" med en skålvægt
+- Rettede beløb med komma, der blev gemt forkert
 
-Den, der er gældfri, sover godt.`,
+Man må sætte tæring efter næring.`,
   },
 
   ms: {
@@ -509,13 +509,13 @@ Semoga anda sentiasa memiliki kawalan ke atas wang dan kehidupan anda.
 Terma Penggunaan: https://money2time.com/terms
 Dasar Privasi: https://money2time.com/privacy
 Hubungi Kami: https://www.money2time.com/contact`,
-    whatsNew: `- Menambah kalendar bayaran berulang dalam enam reka bentuk
-- Menambah kad bayaran untuk pelan ansuran
-- Menambah keupayaan untuk memaparkan jumlah dalam mana-mana mata wang
-- Menambah carian dalam Tetapan
-- Membaiki bayaran kad yang direkodkan dua kali
+    whatsNew: `- Menambah pemindahan ke dan dari pelaburan
+- Merombak tab "Akaun" untuk memuatkan semua halaman wang
+- Merombak "Berbilang mata wang" dengan wang kertas bagi setiap mata wang
+- Merombak "Nilai jam" dengan penimbang
+- Membaiki jumlah dengan koma yang tersimpan salah
 
-Hidup tanpa hutang, hati pun tenang.`,
+Ukur baju di badan sendiri.`,
   },
 
   fil: {
@@ -532,13 +532,13 @@ Sana lagi kang may kontrol sa iyong pera at sa iyong buhay.
 Mga Tuntunin ng Paggamit: https://money2time.com/terms
 Patakaran sa Privacy: https://money2time.com/privacy
 Makipag-ugnayan: https://www.money2time.com/contact`,
-    whatsNew: `- Nagdagdag ng kalendaryo para sa mga paulit-ulit na bayarin sa anim na disenyo
-- Nagdagdag ng mga payment card para sa mga hulugan
-- Nagdagdag ng kakayahang ipakita ang mga kabuuan sa anumang currency
-- Nagdagdag ng paghahanap sa Settings
-- Inayos ang mga bayad sa card na dalawang beses na-log
+    whatsNew: `- Nagdagdag ng paglilipat papunta at mula sa mga investment
+- Binago ang tab na "Mga account" para pagsamahin ang lahat ng pahina ng pera
+- Binago ang "Multi-currency" na may perang papel para sa bawat currency
+- Binago ang "Hourly value" na may timbangan
+- Inayos ang mga halagang may kuwit na mali ang pagka-save
 
-Ang walang utang ay mahimbing ang tulog.`,
+Kung maikli ang kumot, matutong mamaluktot.`,
   },
 
 };
