@@ -63,7 +63,8 @@ it('adds PRSI on rent, and the landlord relief', () => {
   });
   expect(incomeTax(estimate)).toBe(7_000);
   expect(extra(estimate, 'ie_usc')).toBeCloseTo(1_092.82, 2);
-  expect(extra(estimate, 'ie_prsi')).toBe(650);
+  // An employee's other income is class K: 4.2375% with no least amount.
+  expect(extra(estimate, 'ie_prsi')).toBe(508.5);
 });
 
 it('takes 2,350 off tuition once, and widens rent in 2027 as the mortgage credit ends', () => {
@@ -116,4 +117,51 @@ it('takes a trading loss off pay for income tax', () => {
     claims: { business_income: 4_000, business_expense: 14_000 },
   });
   expect(estimate.chargeableIncome).toBe(50_000);
+});
+
+it('charges an employee’s rent PRSI without the least amount', () => {
+  const estimate = ie({
+    answers: { incomeTypes: ['salary', 'rental'], landlord: true },
+    income: { salary: 40_000 },
+    claims: { rental_income: 12_000 },
+  });
+  expect(estimate.extras).toContainEqual({ key: 'ie_prsi', amount: 508.5 });
+  expect(estimate.taxPayable).toBeCloseTo(8_601.32, 1);
+});
+
+it('keeps the State pension free of USC and PRSI, with the employee credit', () => {
+  const estimate = ie({ answers: { age: '65to69', welfare: 15_000 }, income: { salary: 10_000 } });
+  // 25,000 at 20%, less 2,000, 2,000 and 245, as 10,000 alone bears no USC.
+  expect(estimate.taxPayable).toBe(755);
+});
+
+it('counts the tax a company held back from a dividend', () => {
+  const estimate = ie(
+    {
+      answers: { incomeTypes: ['salary', 'rental', 'investment'] },
+      income: { salary: 55_000 },
+      claims: { rental_income: 6_000, ie_dividends: 4_000 },
+    },
+    2027,
+  );
+  const without = ie(
+    {
+      answers: { incomeTypes: ['salary', 'rental'] },
+      income: { salary: 55_000, other: 4_000 },
+      claims: { rental_income: 6_000 },
+    },
+    2027,
+  );
+  expect(without.taxPayable - estimate.taxPayable).toBe(1_000);
+});
+
+it('leaves less of part-time fees out', () => {
+  const credit = (partTime: boolean) =>
+    ie({
+      answers: { courses: 1, partTime },
+      income: { salary: 40_000 },
+      claims: { ie_tuition: 3_000 },
+    }).line('ie_tuition').value;
+  expect(credit(false)).toBe(130);
+  expect(credit(true)).toBe(365);
 });

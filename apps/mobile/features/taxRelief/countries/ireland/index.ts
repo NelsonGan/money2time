@@ -92,7 +92,8 @@ const PENSION_SHARE = {
   '65to69': 0.4,
   '70plus': 0.4,
 };
-const TUITION_OFF = 2_350;
+/** What no fees count for, once a claim: full-time, or part-time courses only. */
+const TUITION_OFF = { full: 2_350, part: 1_175 };
 /** A widowed parent's extra credit, by the years since (s. 463). */
 const BEREAVED = {
   longer: 0,
@@ -162,6 +163,14 @@ export const ireland = defineCountry({
           initial: false,
           when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('rental'),
         },
+        {
+          key: 'welfare',
+          copy: 'ie_welfare',
+          type: 'number',
+          unit: 'money',
+          initial: 0,
+          max: 100_000,
+        },
         { key: 'medicalCard', copy: 'ie_medical_card', type: 'yes_no', initial: false },
       ],
     },
@@ -201,6 +210,13 @@ export const ireland = defineCountry({
             { key: 'blind', copy: 'ie_blind', max: 2 },
           ],
         },
+        {
+          key: 'partTime',
+          copy: 'ie_part_time',
+          type: 'yes_no',
+          initial: false,
+          when: (a) => Number(a.courses) > 0,
+        },
       ],
     },
   ],
@@ -209,6 +225,9 @@ export const ireland = defineCountry({
     const over65 = a.age === '65to69' || a.age === '70plus' || a.spouse65;
     const employed = a.incomeTypes.includes('salary');
     const earnings = (c: TaxContext) => c.income.salary + Math.max(0, c.businessNet);
+    /** The State pension and other taxed welfare: no USC or PRSI on it, but the employee credit. */
+    const welfare = (c: TaxContext) => (c.total > 0 ? a.welfare : 0);
+    const tuitionOff = a.partTime ? TUITION_OFF.part : TUITION_OFF.full;
     const dividends = (c: TaxContext) => c.claimed('ie_dividends');
     const unearned = (c: TaxContext) => Math.max(0, c.rentalNet) + dividends(c) + c.income.other;
 
@@ -269,11 +288,11 @@ export const ireland = defineCountry({
       }),
       ...(a.courses > 0
         ? [
-            expense('ie_tuition', 'graduation-cap', 7_000 * a.courses - TUITION_OFF, {
+            expense('ie_tuition', 'graduation-cap', 7_000 * a.courses - tuitionOff, {
               ...eachOf('person', a.courses),
               effect: 'tax',
               rate: 0.2,
-              floor: TUITION_OFF,
+              floor: tuitionOff,
               official: 'Third Level Fees (Family tab)',
               law: 'TCA 1997 s. 473A',
             }),
@@ -326,10 +345,13 @@ export const ireland = defineCountry({
     give('ie_blind', 'eye-care', a.blind * 1_950, '468');
 
     const workCredit = (c: TaxContext) =>
-      Math.min(y.work, 0.2 * earnings(c)) + (joint ? Math.min(y.work, 0.2 * c.income.spouse) : 0);
-    /** Half of what a home carer earns above 7,200 comes off the credit. */
-    const carerCredit = (c: TaxContext) =>
-      a.homeCarer ? Math.max(0, y.homeCarer - Math.max(0, c.income.spouse - 7_200) / 2) : 0;
+      Math.min(y.work, 0.2 * (earnings(c) + welfare(c))) +
+      (joint ? Math.min(y.work, 0.2 * c.income.spouse) : 0);
+    /** Half of what a home carer, the one who earns less, makes above 7,200 comes off the credit. */
+    const carerCredit = (c: TaxContext) => {
+      const carer = Math.min(earnings(c) + unearned(c), c.income.spouse);
+      return a.homeCarer ? Math.max(0, y.homeCarer - Math.max(0, carer - 7_200) / 2) : 0;
+    };
     const landlord = (c: TaxContext) =>
       a.landlord ? Math.min(1_000, 0.2 * Math.max(0, c.rentalNet)) : 0;
 
@@ -369,7 +391,7 @@ export const ireland = defineCountry({
         const off = sum(income.map((line) => c.value(line.key)));
         // A trading loss comes off the year's other income (s. 381).
         const loss = Math.max(0, -c.businessNet);
-        const own = Math.max(0, earnings(c) + unearned(c) - loss - off);
+        const own = Math.max(0, earnings(c) + welfare(c) + unearned(c) - loss - off);
         const chargeable = own + (joint ? c.income.spouse : 0);
         const given =
           sum([...credits, ...fixed].map((line) => c.value(line.key))) +
@@ -390,10 +412,13 @@ export const ireland = defineCountry({
         let best = carer.gross - carer.used < usual.gross - usual.used ? carer : usual;
 
         // From 65: nothing up to a limit, then at most 40% of what is above it.
-        const total = earnings(c) + unearned(c) + (joint ? c.income.spouse : 0);
+        const total = earnings(c) + welfare(c) + unearned(c) + (joint ? c.income.spouse : 0);
+        const forWork = ['ie_pension', 'ie_flat_rate', 'ie_remote', 'ie_work_costs'];
+        const measured =
+          total - loss - sum([...forWork, 'ie_maintenance'].map((key) => c.value(key)));
         const limit = joint ? 36_000 : 18_000;
-        if (over65 && total < limit * 2) {
-          const most = Math.max(0, 0.4 * (total - limit));
+        if (over65 && measured < limit * 2) {
+          const most = Math.max(0, 0.4 * (measured - limit));
           if (best.gross - best.used > most) best = { gross: best.gross, used: best.gross - most };
         }
 
@@ -402,14 +427,18 @@ export const ireland = defineCountry({
           uscOn(uscBase, a.age === '70plus' || a.medicalCard) +
           0.03 * Math.max(0, uscBase - c.income.salary - 100_000) +
           (joint ? uscOn(c.income.spouse, false) : 0);
-        // A PAYE worker's PRSI is final in payroll; Form 11 charges it on the rest.
+        // A PAYE worker's PRSI is final in payroll; Form 11 charges it on the
+        // rest: with a least of 650 for the self-employed (class S), without
+        // one on an employee's other income (class K), and never on a pensioner.
         const selfAssessed = Math.max(0, c.businessNet) + unearned(c);
+        const pensioner = a.age === '70plus' || (a.age === '65to69' && a.welfare > 0);
+        const classS = a.incomeTypes.includes('business') || c.income.salary === 0;
         const prsi =
-          a.age !== '70plus' &&
-          (a.incomeTypes.includes('business') || selfAssessed > 5_000) &&
-          selfAssessed >= 5_000
-            ? Math.max(650, y.prsi * selfAssessed)
-            : 0;
+          pensioner || selfAssessed < 5_000 || (!classS && selfAssessed === 5_000)
+            ? 0
+            : Math.max(classS ? 650 : 0, y.prsi * selfAssessed);
+        // The 25% a company held back counts as tax paid, back to nothing and beyond.
+        const heldBack = 0.25 * dividends(c);
         const extras = [
           { key: 'ie_usc', amount: usc },
           { key: 'ie_prsi', amount: prsi },
@@ -418,9 +447,9 @@ export const ireland = defineCountry({
           deductions: total - chargeable,
           chargeable,
           tax: best.gross,
-          credits: best.used,
+          credits: best.used + heldBack,
           extras,
-          payable: best.gross - best.used + usc + prsi,
+          payable: best.gross - best.used + usc + prsi - heldBack,
         };
       },
     };

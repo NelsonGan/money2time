@@ -51,7 +51,7 @@ const en = {
   gb_other_income:
     'Taxable pensions, benefits and other income on your return. Interest and dividends have their own rows. Leave out ISAs.',
   ie_other_income:
-    'Taxable welfare, pensions, foreign income and other income on your return. Leave out deposit interest: DIRT on it is final.',
+    'Income from abroad and other income on your return. A pension from a job goes under salary, and the State pension has a question of its own. Leave out deposit interest: DIRT on it is final.',
   us_other_income:
     'Pensions, the taxable part of Social Security, unemployment pay and other income on your return. Interest and dividends have their own rows.',
   us_estimated: 'Estimated tax you paid',
@@ -1361,6 +1361,13 @@ const en = {
       title: 'Did your employer add the bonuses for lower pay?',
       info: '“Trattamento integrativo” and “somma aggiuntiva” on your payslip. Domestic staff, whose employer does not withhold tax, get them through the return.',
     },
+    ie_welfare: {
+      title: 'State pension or other taxed welfare',
+      info: 'For the year. It is taxed, but free of USC and PRSI.',
+    },
+    ie_part_time: {
+      title: 'Are all those courses part-time?',
+    },
   },
   options: {
     single: 'Single',
@@ -2199,8 +2206,9 @@ const en = {
     },
     ie_dividends: {
       title: 'Dividends',
-      allowed: 'Dividends before the 25% taken from them',
-      not_allowed: 'Deposit interest and Irish funds, taxed apart',
+      allowed: 'Irish dividends before the 25% taken from them: that 25% is counted as paid',
+      not_allowed:
+        'Dividends from abroad: those are other income\nDeposit interest and Irish funds, taxed apart',
     },
     ie_personal: {
       title: 'Personal credit',
