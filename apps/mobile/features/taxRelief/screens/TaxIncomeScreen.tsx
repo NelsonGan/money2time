@@ -106,8 +106,7 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
   const investments = rules.lines.filter((line) => line.kind === 'investment_income');
   // Tax paid beside pay: instalments, or what a bank took from interest and dividends.
   const paysBeside =
-    view.filing.schedule.length > 0 ||
-    country.incomeTypes(profile.answers).includes('investment');
+    view.filing.schedule.length > 0 || country.incomeTypes(profile.answers).includes('investment');
   const nothingPaid = figures.withheld === 0 && figures.instalments === 0;
 
   // Save keeps the figures (a prefill too); leaving by back or a swipe back
