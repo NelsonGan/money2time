@@ -94,3 +94,74 @@ it('cuts Thai ESG to 100,000 in 2027 and drops the flood repairs', () => {
   expect(next.line('th_thai_esg').allowed).toBe(100_000);
   expect(next.lines.some(({ line }) => line.key.startsWith('th_flood'))).toBe(false);
 });
+
+// Found by an independent review of the law, 27 December 2026.
+it('lets a senior leave 190,000 out of any income', () => {
+  expect(
+    th({
+      answers: { senior: true, incomeTypes: ['business', 'rental'], trade: 'shop' },
+      claims: { business_income: 800_000, rental_income: 300_000 },
+    }).taxPayable,
+  ).toBe(11_200);
+  // The share for a fund is of income before it.
+  expect(
+    th({
+      answers: { senior: true },
+      income: { salary: 900_000 },
+      claims: { th_rmf: 270_000 },
+    }).line('th_rmf').allowed,
+  ).toBe(270_000);
+});
+
+it('keeps two limits for two earners on one return', () => {
+  const estimate = th({
+    answers: { marital: 'married', spouse: 'joint', children: 1, laterChildren: 1 },
+    income: { salary: 1_000_000, spouse: 800_000 },
+    claims: { th_life: 160_000, th_provident_fund: 250_000, th_rmf: 300_000 },
+  });
+  expect(estimate.line('th_life').allowed).toBe(160_000);
+  expect(estimate.taxPayable).toBe(37_850);
+});
+
+it('fills what life insurance leaves before an annuity takes retirement room', () => {
+  const estimate = th({
+    income: { salary: 2_000_000 },
+    claims: {
+      th_rmf: 470_000,
+      th_annuity: 100_000,
+      th_nsf: 30_000,
+      th_thai_esg: 300_000,
+      th_new_home: 2_500_000,
+    },
+  });
+  expect(estimate.line('th_nsf').allowed).toBe(30_000);
+  expect(estimate.line('th_annuity').allowed).toBe(100_000);
+  // By whole millions.
+  expect(estimate.line('th_new_home').value).toBe(20_000);
+  expect(estimate.taxPayable).toBe(96_900);
+});
+
+it('takes a civil servant’s fund at its own limit, and insurance for a spouse at home', () => {
+  expect(
+    th({ income: { salary: 600_000 }, claims: { th_gpf: 150_000 } }).line('th_gpf').allowed,
+  ).toBe(150_000);
+  const answers = {
+    marital: 'married',
+    spouse: 'none',
+    children: 1,
+    laterChildren: 1,
+    parents: 2,
+  };
+  expect(
+    th({
+      answers,
+      income: { salary: 1_200_000 },
+      claims: {
+        th_mortgage: 100_000,
+        th_parents_health: 15_000,
+        th_life: 100_000,
+        th_spouse_life: 10_000,
+      },
+    }).taxPayable,
+  ).toBe(41_675);
+});

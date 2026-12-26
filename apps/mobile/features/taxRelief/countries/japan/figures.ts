@@ -11,7 +11,9 @@ export interface JapanFigures extends TaxYearFigures {
   /** Yearly iDeCo limits, by pension status (所法75). */
   ideco: { selfEmployed: number; employee: number; companyPension: number; spouse: number };
   /** 青色申告特別控除 (措法25の2). */
-  blue: { simple: number; books: number; full: number };
+  blue: { simple: number; books: number; full: number; ebooks: number };
+  /** Whether part of the 2.1% on top is for defence. */
+  defence: boolean;
 }
 
 const NTA = 'https://www.nta.go.jp';
@@ -41,7 +43,8 @@ const Y2026: JapanFigures = {
     companyPension: 240_000,
     spouse: 276_000,
   },
-  blue: { simple: 100_000, books: 550_000, full: 650_000 },
+  blue: { simple: 100_000, books: 550_000, full: 650_000, ebooks: 650_000 },
+  defence: false,
 };
 
 /** 2027: Act 12 of 2026 (single parents, blue returns, iDeCo). */
@@ -61,7 +64,9 @@ const Y2027: JapanFigures = {
     companyPension: 744_000,
     spouse: 276_000,
   },
-  blue: { simple: 100_000, books: 650_000, full: 750_000 },
+  // Double entry on paper drops to the simple amount.
+  blue: { simple: 100_000, books: 100_000, full: 650_000, ebooks: 750_000 },
+  defence: true,
 };
 
 export const JAPAN_YEARS: readonly JapanFigures[] = [Y2026, Y2027];

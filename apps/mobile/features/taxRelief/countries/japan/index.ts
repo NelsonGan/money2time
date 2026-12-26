@@ -10,7 +10,6 @@ import {
   incomeQuestion,
   instalment,
   MARITAL,
-  OTHER_INCOME_APART,
   RESIDENT,
   statement,
   sum,
@@ -67,7 +66,7 @@ export const japan = defineCountry({
     salary: '支払金額',
     withheld: '源泉徴収税額',
   },
-  copy: { otherIncomeInfo: OTHER_INCOME_APART },
+  copy: { otherIncomeInfo: 'tax_country.jp_other_income' },
   years: JAPAN_YEARS,
   questions: [
     {
@@ -104,7 +103,7 @@ export const japan = defineCountry({
           key: 'blue',
           copy: 'jp_blue',
           type: 'choice',
-          options: ['white', 'simple', 'books', 'full'],
+          options: ['white', 'simple', 'books', 'full', 'ebooks'],
           initial: 'white',
           when: (a) =>
             Array.isArray(a.incomeTypes) &&
@@ -154,11 +153,18 @@ export const japan = defineCountry({
           ],
         },
         {
+          key: 'singleParent',
+          copy: 'jp_single_parent',
+          type: 'yes_no',
+          initial: false,
+          when: (a) => a.marital !== 'married',
+        },
+        {
           key: 'widow',
           copy: 'jp_widow',
           type: 'yes_no',
           initial: false,
-          when: (a) => a.marital === 'widowed' || a.marital === 'divorced',
+          when: (a) => (a.marital === 'widowed' || a.marital === 'divorced') && !a.singleParent,
         },
         { key: 'workingStudent', copy: 'jp_working_student', type: 'yes_no', initial: false },
       ],
@@ -186,8 +192,10 @@ export const japan = defineCountry({
     },
   ],
   rules: (y, a) => {
-    const minors = a.under16 + a.teens + a.students;
-    const hasUnder23 = minors > 0 || a.studentPay > 0;
+    const studentIncome = salaryIncome(a.studentPay);
+    // A dependant, so not a student who earns more than that.
+    const hasUnder23 =
+      a.under16 + a.teens + a.students > 0 || (a.studentPay > 0 && studentIncome <= 620_000);
     const business = a.incomeTypes.includes('business');
     const books = business || a.incomeTypes.includes('rental');
     const blue = a.blue === 'white' ? 0 : y.blue[a.blue];
@@ -219,7 +227,6 @@ export const japan = defineCountry({
         return (a.spouse70 ? [480_000, 320_000, 160_000] : [380_000, 260_000, 130_000])[tier] ?? 0;
       return SPOUSE_SPECIAL.find(([upTo]) => spouseIncome <= upTo)?.[1][tier] ?? 0;
     };
-    const studentIncome = salaryIncome(a.studentPay);
     const relatives =
       (a.teens + a.adults) * 380_000 +
       a.students * 630_000 +
@@ -231,9 +238,8 @@ export const japan = defineCountry({
           : step(STUDENT_SPECIAL, studentIncome)
         : 0);
     const disability = a.disabled * 270_000 + a.severe * 400_000 + a.severeHome * 750_000;
-    const singleParent = a.marital !== 'married' && minors > 0;
     const alone = (c: TaxContext) =>
-      total(c) > 5_000_000 ? 0 : singleParent ? y.singleParent : a.widow ? 270_000 : 0;
+      total(c) > 5_000_000 ? 0 : a.singleParent ? y.singleParent : a.widow ? 270_000 : 0;
 
     const given: TaxLine[] = [
       auto('jp_basic', 'taxes', (c) => step(y.basic, total(c)), { law: '所法86' }),
@@ -244,7 +250,7 @@ export const japan = defineCountry({
         ? [auto('jp_relatives', 'family-group', relatives, { law: '所法84, 84の2' })]
         : []),
       ...(disability > 0 ? [auto('jp_disability', 'heart', disability, { law: '所法79' })] : []),
-      ...(singleParent || a.widow
+      ...(a.singleParent || a.widow
         ? [auto('jp_alone', 'children', alone, { law: '所法80, 81' })]
         : []),
       ...(a.workingStudent
@@ -317,6 +323,19 @@ export const japan = defineCountry({
       law: '所法72',
       more: true,
     });
+    // Clearing up counts above 50,000, when that is more than the tenth gives.
+    const cleanUp = expense('jp_disaster', 'house', null, {
+      floor: 50_000,
+      gives: (_, c) => {
+        const paid = c.claimed('jp_disaster');
+        const together = Math.max(0, c.claimed('jp_casualty') + paid - 0.1 * total(c));
+        return Math.max(together, paid - 50_000, c.value('jp_casualty')) - c.value('jp_casualty');
+      },
+      rate: 1,
+      official: '雑損控除 ㉗ (災害関連支出)',
+      law: '所法72',
+      more: true,
+    });
     const gifts = donation('jp_donations', null, {
       floor: 2_000,
       capOf: (c) => Math.max(0, 0.4 * total(c) - 2_000),
@@ -333,6 +352,8 @@ export const japan = defineCountry({
       more: true,
     });
     const loanRate = a.homeLoan === 'before2022' ? 0.01 : 0.007;
+    /** Income above which the credit is lost, by when the home was moved into. */
+    const loanIncome = a.homeLoan === 'before2022' ? 30_000_000 : 20_000_000;
     const homeLoan =
       a.homeLoan === 'none'
         ? []
@@ -340,7 +361,7 @@ export const japan = defineCountry({
             statement('jp_home_loan', 'house', a.loanLimit, {
               effect: 'tax',
               rate: loanRate,
-              gives: (counted, c) => (total(c) > 20_000_000 ? 0 : floorTo(counted * loanRate, 100)),
+              gives: (counted, c) => (total(c) > loanIncome ? 0 : floorTo(counted * loanRate, 100)),
               official: '住宅借入金等特別控除 ㉟',
               law: '措法41',
             }),
@@ -352,6 +373,7 @@ export const japan = defineCountry({
         medical,
         selfMedication,
         casualty,
+        cleanUp,
         ...savings,
         ...lives,
         earthquake,
@@ -379,6 +401,7 @@ export const japan = defineCountry({
           // One or the other, never both.
           Math.max(c.value('jp_medical'), c.value('jp_self_medication')) +
           c.value('jp_casualty') +
+          c.value('jp_disaster') +
           c.value('jp_donations');
         const chargeable = floorTo(Math.max(0, income - off), 1_000);
         const tax = floorTo(throughBands(chargeable, BANDS));
@@ -392,7 +415,7 @@ export const japan = defineCountry({
           chargeable,
           tax,
           credits: loan + gift,
-          extras: [{ key: 'jp_surtax', amount: surtax }],
+          extras: [{ key: y.defence ? 'jp_surtax_defence' : 'jp_surtax', amount: surtax }],
           payable: due + surtax,
         };
       },
@@ -403,7 +426,11 @@ export const japan = defineCountry({
     url: 'https://www.keisan.nta.go.jp',
     keep: a.incomeTypes.includes('business') ? 7 : 5,
     schedule: a.incomeTypes.includes('business')
-      ? [instalment(`${y.year}-07-31`, 1, 2), instalment(`${y.year}-11-30`, 2, 2)]
+      ? [
+          // 31 July 2027 is a Saturday.
+          instalment(y.year === 2027 ? '2027-08-02' : `${y.year}-07-31`, 1, 2),
+          instalment(`${y.year}-11-30`, 2, 2),
+        ]
       : [],
   }),
 });

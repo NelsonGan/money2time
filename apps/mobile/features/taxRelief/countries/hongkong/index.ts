@@ -114,7 +114,9 @@ export const hongKong = defineCountry({
     const { allowances, limits } = y;
     const joint = a.marital === 'married' && a.spouse === 'joint';
     const marriedAllowance = a.marital === 'married' && a.spouse !== 'separate';
-    const children = a.olderChildren + a.youngChildren;
+    // The law stops at nine children, the young ones first here: they give more.
+    const young = Math.min(a.youngChildren, 9);
+    const children = Math.min(a.olderChildren + a.youngChildren, 9);
     const parents =
       (a.parents60 + 2 * a.parents60Home) * allowances.parent60 +
       (a.parents55 + 2 * a.parents55Home) * allowances.parent55;
@@ -133,7 +135,7 @@ export const hongKong = defineCountry({
     allow(
       'hk_child',
       'children',
-      children * allowances.child + a.youngChildren * allowances.youngChild,
+      children * allowances.child + young * allowances.youngChild,
       'IRO s. 31',
     );
     allow(
@@ -185,6 +187,7 @@ export const hongKong = defineCountry({
           ]
         : []),
       statement('hk_vhis', 'health-insurance', limits.vhis * Math.max(1, a.insured), {
+        each: 'person',
         official: 'Qualifying premiums, VHIS (Part 9)',
         law: 'IRO s. 26J',
       }),
@@ -195,6 +198,7 @@ export const hongKong = defineCountry({
       ...(a.careHomes > 0
         ? [
             expense('hk_care_home', 'elderly', limits.careHome * a.careHomes, {
+              each: 'person',
               official: 'Elderly residential care expenses (Part 12)',
               law: 'IRO s. 26D',
             }),
@@ -240,7 +244,9 @@ export const hongKong = defineCountry({
         ...allowed,
       ],
       joint,
-      base: (c) => Math.max(0, c.income.salary + c.income.other - c.value('hk_work_costs')),
+      // Assessed together, gifts are measured against both incomes.
+      base: (c) =>
+        Math.max(0, c.income.salary + c.income.other + c.income.spouse - c.value('hk_work_costs')),
       compute: (c) => {
         const pay = c.income.salary + c.income.other;
         const outgoings = Math.min(c.value('hk_work_costs'), pay);
@@ -255,6 +261,14 @@ export const hongKong = defineCountry({
         const off = outgoings + study + donated(pay - outgoings) + other;
         const net = Math.max(0, pay - off);
         const own = taxOn(net, allowance);
+        // What pay does not use of the MPF limit comes off a sole trader's profits.
+        const mpfOnProfit = Math.min(
+          Math.max(0, c.businessNet),
+          Math.max(
+            0,
+            c.value('hk_mpf') - Math.max(0, pay - (off - other) - (other - c.value('hk_mpf'))),
+          ),
+        );
         const extras = [
           {
             key: 'hk_property',
@@ -262,7 +276,7 @@ export const hongKong = defineCountry({
           },
           {
             key: 'hk_profits',
-            amount: floorTo(throughBands(Math.max(0, c.businessNet), y.profits)),
+            amount: floorTo(throughBands(Math.max(0, c.businessNet) - mpfOnProfit, y.profits)),
           },
         ];
         const apart = own.tax + sum(extras.map(({ amount }) => amount));
@@ -275,18 +289,29 @@ export const hongKong = defineCountry({
           payable: apart,
         };
 
+        const spouseOff = joint ? mpfOn(c.income.spouse) : 0;
+        const spouseNet = Math.max(0, c.income.spouse - spouseOff);
+        let best = separate;
         if (joint) {
-          // Only charged together when that costs less than two bills.
-          const spouseOff = mpfOn(c.income.spouse);
-          const spouseNet = Math.max(0, c.income.spouse - spouseOff);
-          const alone =
-            taxOn(net, allowance - allowances.married + allowances.basic).tax +
-            taxOn(spouseNet, allowances.basic).tax;
-          const together = taxOn(net + spouseNet, allowance);
+          // Charged together only when that costs less than two bills.
+          const all = pay - outgoings + spouseNet;
+          const reductions = study + donated(pay - outgoings + c.income.spouse) + other;
+          const both = Math.max(0, all - reductions);
+          const together = taxOn(both, allowance);
+          const single = allowance - allowances.married + allowances.basic;
+          const mine = taxOn(net, single);
+          const theirs = taxOn(spouseNet, allowances.basic);
+          const alone = mine.tax + theirs.tax;
+          const onOneBill = together.tax <= alone;
+          const free = together.usesAllowance ? allowance : 0;
+          const chargeable = onOneBill
+            ? Math.max(0, both - free)
+            : Math.max(0, net - (mine.usesAllowance ? single : 0)) +
+              Math.max(0, spouseNet - (theirs.usesAllowance ? allowances.basic : 0));
           const tax = Math.min(alone, together.tax);
-          return {
-            deductions: Math.min(pay, off) + spouseOff + (together.usesAllowance ? allowance : 0),
-            chargeable: Math.max(0, net + spouseNet - (together.usesAllowance ? allowance : 0)),
+          best = {
+            deductions: Math.max(0, pay + c.income.spouse - chargeable),
+            chargeable,
             tax,
             credits: 0,
             extras,
@@ -298,11 +323,12 @@ export const hongKong = defineCountry({
         if (c.rentalNet > 0 || c.businessNet !== 0) {
           const rent = floorTo(0.8 * Math.max(0, c.rentalNet));
           const letIncome = rent - Math.min(c.value('hk_let_interest'), rent);
-          const income = pay - outgoings + letIncome + Math.max(0, c.businessNet);
-          const reductions = study + donated(income) + other + Math.max(0, -c.businessNet);
+          const income = pay - outgoings + spouseNet + letIncome + Math.max(0, c.businessNet);
+          const reductions =
+            study + donated(income + spouseOff) + other + Math.max(0, -c.businessNet);
           const all = Math.max(0, income - reductions);
           const assessed = taxOn(all, allowance);
-          if (assessed.tax < apart) {
+          if (assessed.tax < best.payable) {
             return {
               deductions: Math.min(income, reductions) + (assessed.usesAllowance ? allowance : 0),
               chargeable: Math.max(0, all - (assessed.usesAllowance ? allowance : 0)),
@@ -312,7 +338,7 @@ export const hongKong = defineCountry({
             };
           }
         }
-        return separate;
+        return best;
       },
     };
   },

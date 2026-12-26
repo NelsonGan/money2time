@@ -7,7 +7,8 @@ import { taxExample } from '../../helpers/taxExample';
  * Agency's own 2026 workbook, and its sample return is the last case
  * (nta.go.jp tebiki/2026/03/3_01.htm).
  */
-const jp = (example: Parameters<typeof taxExample>[2]) => taxExample(japan, 2026, example);
+const jp = (example: Parameters<typeof taxExample>[2], year = 2026) =>
+  taxExample(japan, year, example);
 
 const A = { income: { salary: 4_200_000 }, claims: { jp_social: 620_000 } };
 
@@ -109,4 +110,65 @@ it('counts medical costs above ¥100,000 or 5% of income, or medicines above ¥1
 it('files from 1 January for a refund, by 15 March', () => {
   expect(japan.filing(2026, {})).toMatchObject({ form: '確定申告書', dueDate: '2027-03-15' });
   expect(japan.filingOpens(2026)).toBe('2027-01-01');
+});
+
+// Found by an independent review of the law, 27 December 2026.
+it('gives a paper blue return only the simple deduction from 2027', () => {
+  const estimate = (blue: string) =>
+    jp(
+      {
+        answers: { incomeTypes: ['business'], pension: 'selfEmployed', blue },
+        claims: {
+          business_income: 8_000_000,
+          business_expense: 2_000_000,
+          jp_social: 900_000,
+          jp_ideco: 900_000,
+        },
+      },
+      2027,
+    );
+  expect(estimate('books').taxPayable).toBe(263_928);
+  expect(estimate('ebooks').taxPayable).toBeLessThan(estimate('full').taxPayable);
+  expect(estimate('books').extras[0]?.key).toBe('jp_surtax_defence');
+});
+
+it('keeps an older housing loan’s credit up to an income of ¥30 million', () => {
+  const loan = (homeLoan: string) =>
+    jp({
+      answers: { homeLoan, loanLimit: 40_000_000 },
+      income: { salary: 30_000_000 },
+      claims: { jp_social: 2_100_000, jp_home_loan: 30_000_000 },
+    }).line('jp_home_loan').value;
+  expect(loan('before2022')).toBe(300_000);
+  expect(loan('since2022')).toBe(0);
+});
+
+it('leaves a student who earns more than a dependant may out of the other limits', () => {
+  expect(
+    jp({
+      answers: { marital: 'single', studentPay: 1_600_000 },
+      income: { salary: 9_500_000 },
+      claims: { jp_social: 1_300_000, jp_life: 120_000 },
+    }).taxPayable,
+  ).toBe(580_438);
+});
+
+it('gives a single parent the deduction for a child of any age', () => {
+  expect(
+    jp({
+      answers: { marital: 'divorced', adults: 1, singleParent: true },
+      income: { salary: 4_000_000 },
+      claims: { jp_social: 600_000 },
+    }).taxPayable,
+  ).toBe(19_909);
+});
+
+it('counts clearing up after a disaster above ¥50,000', () => {
+  const estimate = jp({ income: { salary: 5_000_000 }, claims: { jp_disaster: 200_000 } });
+  expect(estimate.line('jp_disaster').value).toBe(150_000);
+  const both = jp({
+    income: { salary: 5_000_000 },
+    claims: { jp_casualty: 600_000, jp_disaster: 200_000 },
+  });
+  expect(both.line('jp_casualty').value + both.line('jp_disaster').value).toBe(444_000);
 });

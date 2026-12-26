@@ -80,7 +80,7 @@ export function overviewEntries(
         cap: group.cap,
         automatic: false,
         assumed: members.every((member) => member.assumed),
-        full: used >= group.cap,
+        full: group.cap != null && used > 0 && used >= group.cap,
         items: keys.reduce((total, key) => total + activity.items(key), 0),
         missingReceipt: keys.some((key) => activity.missingReceipt(key)),
       });

@@ -106,6 +106,8 @@ export interface TaxLine {
   assumed?: (context: TaxContext) => number;
   /** The lump sum given anyway, which this line's costs count only once they beat (with others like it). */
   beats?: number;
+  /** The limit is one child's or one person's: what one of them has left does not pass to another. */
+  each?: 'child' | 'person';
   /** Paid out when it is more than the tax. */
   refundable?: boolean;
   /** Says what it does (`rules.<rule>` in the tax copy), where "off your income" would not be right. */
@@ -124,7 +126,8 @@ export interface TaxLine {
  */
 export interface TaxCapGroup {
   key: string;
-  cap: number;
+  /** Null when only `capShare` limits it, until there is income to take a share of. */
+  cap: number | null;
   /** The limit as a share of `TaxYearRules.base`, within `cap`. */
   capShare?: number;
   /** A bundled category icon id, for the group's row. */

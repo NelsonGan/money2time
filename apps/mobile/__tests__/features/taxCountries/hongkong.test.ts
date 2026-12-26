@@ -118,3 +118,34 @@ it('files within a month of the return, three for a sole proprietor, and one mor
     graceDate: '2027-09-03',
   });
 });
+
+// Found by an independent review of the law, 27 December 2026.
+it('puts a couple’s pay and rent into one personal assessment', () => {
+  const answers = { marital: 'married', spouse: 'joint', incomeTypes: ['salary', 'rental'] };
+  expect(
+    hk({
+      answers,
+      income: { salary: 300_000, spouse: 100_000 },
+      claims: { rental_income: 240_000, rental_expense: 10_000, hk_let_interest: 100_000 },
+    }).taxPayable,
+  ).toBe(12_360);
+});
+
+it('measures a couple’s gifts against both incomes', () => {
+  expect(
+    hk({
+      answers: { marital: 'married', spouse: 'joint' },
+      income: { salary: 100_000, spouse: 500_000 },
+      claims: { hk_donations: 100_000 },
+    }).taxPayable,
+  ).toBe(14_180);
+});
+
+it('takes a sole trader’s MPF off the profits', () => {
+  expect(
+    hk({
+      answers: { incomeTypes: ['business'] },
+      claims: { business_income: 600_000, business_expense: 100_000, hk_mpf: 18_000 },
+    }).taxPayable,
+  ).toBeLessThanOrEqual(36_150);
+});

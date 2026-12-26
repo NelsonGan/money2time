@@ -119,7 +119,7 @@ export function allocateLines(
   claimedByLine: ReadonlyMap<string, number>,
   earnedIncome?: number,
 ): TaxLineResult[] {
-  const groupLeft = new Map(rules.groups.map((group) => [group.key, group.cap]));
+  const groupLeft = new Map(rules.groups.map((group) => [group.key, group.cap ?? Infinity]));
   const allowedByKey = new Map<string, number>();
   const effectiveCapFor = (line: TaxLine): number => {
     if (line.cap == null) return Infinity;
@@ -265,7 +265,7 @@ function workOutLines(
   const groupCap = (group: TaxCapGroup) => {
     const cap =
       groupCaps.get(group.key) ??
-      Math.min(group.cap, group.capShare == null ? Infinity : share(group.capShare));
+      Math.min(group.cap ?? Infinity, group.capShare == null ? Infinity : share(group.capShare));
     groupCaps.set(group.key, cap);
     return cap;
   };
@@ -330,7 +330,10 @@ function workOutLines(
     result.limit = roundMoney(limit);
     result.remaining = roundMoney(Math.max(0, limit - result.allowed));
   }
-  const groups = rules.groups.map((group) => ({ ...group, cap: roundMoney(groupCap(group)) }));
+  const groups = rules.groups.map((group) => {
+    const cap = groupCap(group);
+    return { ...group, cap: Number.isFinite(cap) ? roundMoney(cap) : null };
+  });
   return { context, lines, groups, hasIncome };
 }
 

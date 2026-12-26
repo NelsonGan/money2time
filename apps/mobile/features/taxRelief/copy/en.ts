@@ -3,8 +3,9 @@
  * text is with the app's own (`lib/i18n/locales`). Kept apart, one file per
  * language, and read only once Tax Relief needs it (`./index.ts`).
  *
- * Figures never go in here: a line's limits, rates and floors are written from
- * its rules (`rules`, by `lib/copy.ts`), so a new year needs no new text.
+ * A line's limits, rates and floors never go in here: they are written from
+ * its rules (`rules`, by `lib/copy.ts`), so a new year needs no new text. What
+ * the law itself fixes for good may (an age, a distance, a date).
  * `lines` is each line's name with what counts and what does not, one per row.
  */
 const en = {
@@ -80,6 +81,8 @@ const en = {
     'The taxed part of author’s fees (56%) and royalties (80%). Leave out interest and dividends: they are taxed at source.',
   nz_other_income:
     'Interest, dividends with their imputation credits, and contractor pay. Leave out PIE and KiwiSaver income: it is taxed apart.',
+  jp_other_income:
+    'Public pensions after their own deduction (公的年金等控除), royalties and other income taxed with your pay. Leave out interest and dividends: they are taxed apart.',
   section: { donations: 'Donations' },
   section_note: { donations: 'Keep the official receipt of each gift.' },
 
@@ -103,6 +106,8 @@ const en = {
     above_formula: 'Only the part above a threshold tied to your income counts.',
     up_to_share: 'Up to {{percent}} of your income.',
     follows_income: 'The limit follows your income.',
+    each_child: 'Each child has a limit of their own, so leave out what goes above it.',
+    each_person: 'Each person has a limit of their own, so leave out what goes above it.',
     beats: 'Helps once costs like this add up to more than the {{amount}} you get anyway.',
     estimated: 'Estimated from your pay until you add the real figure.',
     group: 'These share one {{cap}} limit.',
@@ -171,6 +176,7 @@ const en = {
     in_cess: 'Health and education cess',
     cn_bonus: 'Tax on your year-end bonus',
     nz_acc: 'ACC earners’ levy',
+    jp_surtax_defence: 'Reconstruction & defence surtax',
   },
 
   filing: {
@@ -241,7 +247,10 @@ const en = {
       info: 'Rent under a stamped tenancy counts when neither of you owns a home in Hong Kong.',
       options: { rent: 'I rent', loan: 'I pay a home loan', neither: 'Neither' },
     },
-    hk_sole_carer: { title: 'Do you care for them mainly on your own?' },
+    hk_sole_carer: {
+      title: 'Do you care for them mainly on your own?',
+      info: 'Not in a year in which you were married and living together for any part of it.',
+    },
     hk_home_with_child: {
       title: 'Does a child born from 25 October 2023 live with you?',
       info: 'For at least six months in the year. It raises the limit on rent or home loan interest.',
@@ -370,6 +379,7 @@ const en = {
         simple: 'Blue, simple books',
         books: 'Blue, double entry',
         full: 'Blue, double entry and e-Tax',
+        ebooks: 'Blue, approved e-books and e-Tax',
       },
     },
     jp_pension: {
@@ -1013,7 +1023,7 @@ const en = {
     },
     se_house_fee: {
       title: 'Property fee for your house',
-      info: 'Your share, on your pre-filled return: at most 10,425 kr a house in 2026. Leave 0 for a flat.',
+      info: 'Your share of it, on your pre-filled return. Leave 0 for a flat.',
     },
     se_north: {
       title: 'Do you live in a northern or inland municipality?',
@@ -1267,6 +1277,10 @@ const en = {
       title: 'Your partner’s yearly income',
       info: 'FamilyBoost looks at what the household earns. 0 for none.',
     },
+    jp_single_parent: {
+      title: 'Do you support a child on your own?',
+      info: 'A child of any age with an income up to ¥620,000, and no partner you live with as a couple.',
+    },
   },
   options: {
     single: 'Single',
@@ -1372,7 +1386,8 @@ const en = {
     },
     th_retirement: {
       title: 'Retirement savings',
-      allowed: 'Provident fund, RMF, annuity insurance and the National Savings Fund',
+      allowed:
+        'Provident fund, GPF, RMF and the National Savings Fund\nAnnuity insurance uses what they leave',
       not_allowed: 'Your employer’s contributions\nThai ESG, which has its own limit',
     },
     th_life: {
@@ -1457,7 +1472,8 @@ const en = {
     hk_care_home: {
       title: 'Care home for parents',
       allowed: 'Room, meals and nursing at a licensed Hong Kong care home',
-      not_allowed: 'Medical bills charged through the home\nHomes outside Hong Kong',
+      not_allowed:
+        'Medical bills charged through the home\nA parent you also claim the allowance for',
     },
     hk_fertility: {
       title: 'Fertility treatment',
@@ -1715,7 +1731,7 @@ const en = {
     },
     th_provident_fund: {
       title: 'Provident fund',
-      allowed: 'Your own payments into a provident fund, GPF or teachers’ fund',
+      allowed: 'Your own payments into a provident fund or a private teachers’ fund',
       not_allowed: 'Your employer’s contributions',
     },
     th_life: {
@@ -1741,7 +1757,8 @@ const en = {
     },
     th_annuity: {
       title: 'Annuity insurance',
-      allowed: 'Annuity policies of ten years or longer that pay from age 55',
+      allowed:
+        'Annuity policies of ten years or longer that pay from age 55\nIt first fills what life insurance leaves of its limit',
       not_allowed: 'Ordinary life insurance',
     },
     th_nsf: {
@@ -1783,7 +1800,7 @@ const en = {
     th_new_home: {
       title: 'Building a new home',
       allowed:
-        'A contract signed from 9 April 2024 to 31 December 2025, in the year the house is finished',
+        'A contract signed from 9 April 2024 to 31 December 2025, in the year the house is finished\nWhole millions of what you paid',
       not_allowed: 'Renovation\nContracts signed later',
     },
     th_art: {
@@ -1891,7 +1908,8 @@ const en = {
     },
     jp_donations: {
       title: 'Furusato & other gifts',
-      allowed: 'Furusato gifts, the Red Cross, universities and public bodies',
+      allowed:
+        'Furusato nozei, and gifts to approved bodies\nMost of furusato nozei comes off next year’s residence tax, not shown here',
       not_allowed:
         'Gifts under the one-stop system, if you file no return\nPayments for getting into a school',
     },
@@ -1903,7 +1921,8 @@ const en = {
     },
     jp_home_loan: {
       title: 'Housing loan credit',
-      allowed: 'The loan balance at the end of the year, from your lender’s certificate',
+      allowed:
+        'The loan balance at the end of the year, from your lender’s certificate\nWhat it leaves over comes off residence tax, not shown here',
       not_allowed: 'Loans from family or under ten years\nA year you do not live in the home',
     },
     tw_interest: {
@@ -3015,7 +3034,7 @@ const en = {
     },
     it_wedge: {
       title: 'Extra credit for employees',
-      allowed: 'Pay between €20,000 and €40,000',
+      allowed: 'Employees on a middle income',
     },
     it_spouse: {
       title: 'Spouse',
@@ -3421,7 +3440,7 @@ const en = {
     },
     se_earned: {
       title: 'Earned income credit',
-      allowed: 'Taxable income above 40,000 kr',
+      allowed: 'Income above a small yearly amount',
     },
     se_region: {
       title: 'Regional reduction',
@@ -3614,7 +3633,7 @@ const en = {
     },
     dk_interest_relief: {
       title: 'Interest relief',
-      allowed: 'Eight percent of the first 50,000 kr of net interest you pay',
+      allowed: 'Net interest you pay, up to a yearly limit',
     },
     dk_green: {
       title: 'Green cheque',
@@ -3833,7 +3852,7 @@ const en = {
     },
     br_reduction: {
       title: 'Reduction for lower incomes',
-      allowed: 'Income up to R$88,200, all of the tax up to R$60,000',
+      allowed: 'Lower incomes, and below a yearly limit all of the tax',
     },
     br_inss: {
       title: 'INSS',
@@ -3965,7 +3984,7 @@ const en = {
     },
     in_rebate: {
       title: 'Rebate',
-      allowed: 'Lower incomes: no tax up to ₹12 lakh in the new regime, ₹5 lakh in the old one',
+      allowed: 'Lower incomes: no tax below a yearly limit, which is higher in the new regime',
     },
     in_savings: {
       title: 'Savings and insurance (80C)',
@@ -4114,7 +4133,7 @@ const en = {
     },
     nz_earner: {
       title: 'Independent earner credit',
-      allowed: 'Income between $24,000 and $70,000, without family credits or a benefit',
+      allowed: 'A middle income, without family credits or a benefit',
     },
     nz_donations: {
       title: 'Donations',
@@ -4146,6 +4165,21 @@ const en = {
       title: 'Imputation credits',
       allowed: 'Credits on New Zealand dividends, also in your other income',
       not_allowed: 'Foreign dividends',
+    },
+    jp_disaster: {
+      title: 'Clearing up after a disaster',
+      allowed: 'Removing rubble and repairs after a storm, an earthquake or snow, within a year',
+      not_allowed: 'What insurance paid',
+    },
+    th_gpf: {
+      title: 'Government pension fund (GPF)',
+      allowed: 'Your own contributions as a civil servant (กบข.)',
+      not_allowed: 'The government’s contributions',
+    },
+    th_spouse_life: {
+      title: 'Spouse’s life insurance',
+      allowed: 'A policy of ten years or longer for a spouse with no income, married all year',
+      not_allowed: 'A spouse who earns: they claim it themselves',
     },
     any_business_income: {
       title: 'Business income',
