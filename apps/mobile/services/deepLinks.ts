@@ -18,6 +18,7 @@ import {
   clearPendingLiveEarningsStart,
   requestStartLiveEarnings,
 } from '~/services/liveEarningsNavigation';
+import { requestOpenMoneyPage } from '~/services/moneyNavigation';
 import { parseReviewZoomParam, requestReviewZoom } from '~/services/reviewNavigation';
 import { requestOpenSettingsScreen } from '~/services/settingsNavigation';
 import { requestOpenTab } from '~/services/tabNavigation';
@@ -219,10 +220,7 @@ export function handleMoney2TimeDeepLink(url: string, navigationRef: RootNavigat
   // on the return it is about (when that return is in the open ledger).
   if (parsed.action === 'tax-relief') {
     if (parsed.params.profile) selectTaxProfile(parsed.params.profile);
-    runDeepLinkNavigation(navigationRef, null, () => {
-      requestOpenTab('settings');
-      requestOpenSettingsScreen('TaxRelief');
-    });
+    runDeepLinkNavigation(navigationRef, null, () => requestOpenMoneyPage('taxRelief'));
     return true;
   }
 

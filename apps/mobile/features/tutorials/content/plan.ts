@@ -23,8 +23,8 @@ export const PLAN_TUTORIALS: Tutorial[] = [
     steps: [
       {
         image: 'budgets-1',
-        title: 'Open Budgeting',
-        body: 'On the Insights tab, tap the icon in the top left and pick Budgeting.',
+        title: 'Open Budget',
+        body: 'It is in the row at the top of the Accounts tab. Insights has it too, under Budgeting.',
       },
       {
         image: 'budgets-2',
@@ -50,6 +50,58 @@ export const PLAN_TUTORIALS: Tutorial[] = [
         image: 'budgets-7',
         title: 'Find the category that is blowing it',
         body: 'Each row shows what is left and the percentage used. Tap one to see every expense behind it.',
+      },
+    ],
+  },
+  {
+    id: 'investments',
+    category: 'plan',
+    title: 'Track your investments',
+    summary: 'See what your stocks, crypto, gold and funds are worth, and what they have gained.',
+    keywords: [
+      'invest',
+      'portfolio',
+      'shares',
+      'etf',
+      'bitcoin',
+      'broker',
+      'dividend',
+      'interest',
+      'fixed deposit',
+      'retirement',
+      'net worth',
+      'profit',
+    ],
+    steps: [
+      {
+        image: 'investments-1',
+        title: 'Open Investments',
+        body: 'It is in the row at the top of the Accounts tab. Tap the plus to add your first one.',
+      },
+      {
+        image: 'investments-2',
+        title: 'Pick what it is',
+        body: `Portfolio is a broker or exchange that holds many investments. Single investment is one kept by itself, such as gold or a fund. The free plan includes ${PRO_LIMITS.FREE_MAX_INVESTMENT_ACCOUNTS}.`,
+      },
+      {
+        image: 'investments-3',
+        title: 'Find it in the list',
+        body: 'The ones marked with small arrows update their price by themselves. Not in the list? Add something else takes any name.',
+      },
+      {
+        image: 'investments-4',
+        title: 'Enter what you own',
+        body: 'Type how many you have, the price now, and your average cost, so the gain is right. Total value suits things without units, such as a retirement fund.',
+      },
+      {
+        image: 'investments-5',
+        title: 'Keep the prices fresh',
+        body: 'Update prices lists every investment whose price you type yourself, all on one page.',
+      },
+      {
+        image: 'investments-6',
+        title: 'Record what happens',
+        body: 'Open an investment to buy more, sell, or add a dividend. Each one lands in its history with the gain it made.',
       },
     ],
   },
@@ -113,7 +165,7 @@ export const PLAN_TUTORIALS: Tutorial[] = [
       {
         image: 'loans-1',
         title: 'Add a Loan account',
-        body: 'Settings, then Accounts, then the plus on a group. Pick Loan as the type. The free plan includes one loan.',
+        body: 'In the Accounts tab, tap the plus in the top right. Pick Loan as the type. The free plan includes one loan.',
       },
       {
         image: 'loans-2',
@@ -181,7 +233,7 @@ export const PLAN_TUTORIALS: Tutorial[] = [
       {
         image: 'instalment-plans-5',
         title: 'Track every plan',
-        body: `Settings, then Instalments shows what is left to pay and a card for every plan, stamped with each payment. Tap a card to open it. The free plan includes ${PRO_LIMITS.FREE_MAX_INSTALMENT_PLANS} plans at a time.`,
+        body: `Instalments, in the row at the top of the Accounts tab, shows what is left to pay and a card for every plan, stamped with each payment. Tap a card to open it. The free plan includes ${PRO_LIMITS.FREE_MAX_INSTALMENT_PLANS} plans at a time.`,
       },
       {
         image: 'instalment-plans-6',
@@ -213,7 +265,7 @@ export const PLAN_TUTORIALS: Tutorial[] = [
       {
         image: 'tax-relief-1',
         title: 'Open Tax relief',
-        body: 'Settings, then Tax relief. You can also add it to the bottom bar from Display.',
+        body: 'It is in the row at the top of the Accounts tab: swipe the row to the left.',
       },
       {
         image: 'tax-relief-2',
@@ -243,7 +295,7 @@ export const PLAN_TUTORIALS: Tutorial[] = [
       {
         image: 'tax-relief-7',
         title: 'Watch your estimate',
-        body: 'The card at the top adds up what you have claimed. With Pro, once you add your income under Income & tax paid, it also works out your estimated refund or tax to pay, and how much the reliefs saved you.',
+        body: 'The top of the page adds up what you have claimed. With Pro, once you add your income under Income & tax paid, it also works out your estimated refund or tax to pay, and how much the reliefs saved you.',
       },
       {
         image: 'tax-relief-8',

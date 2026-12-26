@@ -31,6 +31,7 @@ import { groupsTimesReceiptsAnnouncement } from './030_groups_times_receipts';
 import { assistantsReceiptsAlbumsAnnouncement } from './031_assistants_receipts_albums';
 import { investmentsTagsCardsLoansAnnouncement } from './032_investments_tags_cards_loans';
 import { calendarCardsSearchTotalsAnnouncement } from './033_calendar_cards_search_totals';
+import { moneyInOneTabAnnouncement } from './034_money_in_one_tab';
 
 export const FEATURE_ANNOUNCEMENTS = [
   homeWidgetsAnnouncement,
@@ -66,4 +67,5 @@ export const FEATURE_ANNOUNCEMENTS = [
   assistantsReceiptsAlbumsAnnouncement,
   investmentsTagsCardsLoansAnnouncement,
   calendarCardsSearchTotalsAnnouncement,
+  moneyInOneTabAnnouncement,
 ] as const;

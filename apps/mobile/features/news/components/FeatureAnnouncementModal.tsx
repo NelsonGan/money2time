@@ -23,9 +23,9 @@ import { I18n } from '~/lib/i18n';
 import { paymentAlertCapturesRepository } from '~/lib/repositories/paymentAlertCapturesRepository';
 import { requestRunAddAction } from '~/services/addActionNavigation';
 import { requestOpenAlbumsTab } from '~/services/albumsNavigation';
-import { requestOpenInvestments } from '~/services/assetsNavigation';
 import { triggerHaptic } from '~/services/haptics';
 import { requestFocusInsight, requestOpenBudget } from '~/services/insightsNavigation';
+import { requestOpenMoneyPage } from '~/services/moneyNavigation';
 import { isNotificationAiAvailable } from '~/services/notificationAi';
 import { requestOpenPaymentAlerts } from '~/services/paymentAlertsNavigation';
 import { requestOpenTab } from '~/services/tabNavigation';
@@ -124,6 +124,7 @@ import { LoanInstalmentShowcase } from './LoanInstalmentShowcase';
 import { LoanInterestShowcase } from './LoanInterestShowcase';
 import { LocationTaggingShowcase } from './LocationTaggingShowcase';
 import { MascotsShowcase } from './MascotsShowcase';
+import { BarDefaultShowcase, MoneyOrderShowcase, MoneyTabShowcase } from './MoneyInOneTabShowcases';
 import { MonthCycleShowcase } from './MonthCycleShowcase';
 import { MultiCurrencyShowcase } from './MultiCurrencyShowcase';
 import { ReceiptSplitShowcase } from './ReceiptSplitShowcase';
@@ -205,6 +206,8 @@ export interface FeatureAnnouncementCtaHandlers {
   onOpenTaxRelief?: () => void;
   /** Open Settings > Reimbursements. */
   onOpenReimbursements?: () => void;
+  /** Open the Money settings, where the pages are put in order. */
+  onOpenMoneySettings?: () => void;
   /** Open Friend groups (from Balances). */
   onOpenFriendGroups?: () => void;
   /** Open Settings > Display, where Show time lives. */
@@ -294,6 +297,7 @@ export function FeatureAnnouncementModal({
   onOpenLocations,
   onOpenTaxRelief,
   onOpenReimbursements,
+  onOpenMoneySettings,
   onOpenFriendGroups,
   onOpenDisplaySettings,
   onOpenMcp,
@@ -386,7 +390,8 @@ export function FeatureAnnouncementModal({
     openLocations: onOpenLocations,
     openTaxRelief: onOpenTaxRelief,
     openReimbursements: onOpenReimbursements,
-    openAccountsTab: () => requestOpenTab('accounts'),
+    openAccountsTab: () => requestOpenMoneyPage('accounts'),
+    openMoneySettings: onOpenMoneySettings,
     openFriendGroups: onOpenFriendGroups,
     openDisplaySettings: onOpenDisplaySettings,
     // Its page only shows in a build with Cloud Sync (see the pages above).
@@ -394,7 +399,7 @@ export function FeatureAnnouncementModal({
     openReceipts: onOpenReceipts,
     openNotifications: onOpenNotifications,
     // A tab inside the Accounts page, reached through its bridge.
-    openInvestments: requestOpenInvestments,
+    openInvestments: () => requestOpenMoneyPage('investments'),
     // Budget is an Insights page, and Scan receipt one of the + button's flows:
     // both are reached through their bridges, the same from every caller.
     openBudget: requestOpenBudget,
@@ -574,6 +579,12 @@ export function FeatureAnnouncementModal({
                   <SettingsSearchShowcase width={Math.round(showcaseWidth * 0.92)} />
                 ) : page.visual === 'displayCurrency' ? (
                   <DisplayCurrencyShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'moneyTab' ? (
+                  <MoneyTabShowcase width={Math.round(showcaseWidth * 0.96)} />
+                ) : page.visual === 'moneyOrder' ? (
+                  <MoneyOrderShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'barDefault' ? (
+                  <BarDefaultShowcase width={Math.round(showcaseWidth * 0.92)} />
                 ) : page.visual === 'investments' ? (
                   <InvestmentsShowcase width={Math.round(showcaseWidth * 0.92)} />
                 ) : page.visual === 'transactionTags' ? (

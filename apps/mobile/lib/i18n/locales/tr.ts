@@ -123,7 +123,6 @@ const tr = {
     name: 'Money2Time',
   },
   nav: {
-    tab_goals: 'Hedefler',
     tab_recurring: 'Tekrarlayan',
     tab_reimbursements: 'Geri ödemeler',
     tab_receipts: 'Fişler',
@@ -187,6 +186,21 @@ const tr = {
       'Bu kur önceki kurlardan farklı olabilir. Hesaplar, kayıtlar ve bütçeler ilk tutarlarını ve para birimlerini koruyacak.',
   },
   news: {
+    money_in_one_tab: {
+      title: 'Tüm paran için tek sekme',
+      oneTab: {
+        title: 'Tüm paran tek sekmede',
+        body: 'Yatırımlar, faturalar, hedefler, bütçeler, taksitler, vergi indirimi ve eşyalar artık Hesaplar sekmesinin üstünde, hesaplarının yanında. Geçmek için bir simgeye dokun.',
+      },
+      order: {
+        title: 'Kendi sırana koy',
+        body: 'Ayarlar > Para bölümünde üstteki oklara dokun ve en sevdiğin sayfayı en başa sürükle. Kaldığın yere dönmek için "Son sayfada kal" seçeneğini aç.',
+      },
+      bottomBar: {
+        title: 'Alt çubuğun değişmiş olabilir',
+        body: 'Hedefler, Tekrarlayan, Taksitler ve Vergi İndirimi alt çubuktan Hesaplar sekmesine taşındı. Bunlardan biri çubuğundaysa çubuk varsayılana döndü ve uygulama Takvim ile açılıyor. Yine o sayfayla açmak için çubukta Hesaplar sekmesini, Ayarlar > Para bölümünde de o sayfayı en başa koy.',
+      },
+    },
     calendar_cards_search_totals: {
       title: 'Fatura takvimi, ödeme kartları ve dahası',
       calendar: {
@@ -399,7 +413,7 @@ const tr = {
       },
       bottomBar: {
         title: 'Alt çubuğu kişiselleştirin',
-        body: 'Alt çubukta hangi sayfaların olacağını seçin ve istediğiniz sıraya sürükleyin. Hedefler, Tekrarlayan, Fişler ve daha fazlasını ekleyin. İlk sayfa ana ekranınız olur. Ayarlar > Görünüm > Alt çubuk bölümünde bulabilirsiniz.',
+        body: 'Alt çubukta hangi sayfaların olacağını seçin ve istediğiniz sıraya sürükleyin. Fişler, Bakiyeler, Geri ödemeler ve daha fazlasını ekleyin. İlk sayfa ana ekranınız olur. Ayarlar > Görünüm > Alt çubuk bölümünde bulabilirsiniz.',
       },
     },
     transaction_updates: {
@@ -642,6 +656,7 @@ const tr = {
       open_tax_relief: 'Vergi İndirimi sayfasını aç',
       open_reimbursements: 'Geri ödemeler sayfasını aç',
       open_accounts_tab: 'Hesaplar sayfasını aç',
+      open_money: 'Para bölümünü aç',
       open_friend_groups: 'Arkadaş gruplarını aç',
       open_display_settings: "Görünüm'ü aç",
       open_mcp: 'MCP’yi kur',
@@ -1810,8 +1825,10 @@ const tr = {
     },
     section_personal: 'Tercihler',
     section_money: 'Para',
+    stay_on_last_page: 'Son sayfada kal',
+    stay_on_last_page_hint:
+      'Hesaplar sekmesi bıraktığınız sayfada açılır. Kapalıyken her zaman ilk sayfada açılır.',
     section_trips: 'Geziler ve paylaşım',
-    section_claims: 'Fişler ve geri ödemeler',
     section_data: 'Veri',
     section_support: 'Yardım ve hakkında',
     profile_member_since: '{{date}} tarihinden beri takip',
@@ -2251,7 +2268,6 @@ const tr = {
     delete_confirm: '“{{name}}” silinsin mi? Bu işlem geri alınamaz.',
     due_tomorrow: 'Yarın',
     paused_section: 'Duraklatıldı',
-    settings_title: 'Tekrarlayan ayarları',
     highlight_label: 'Tekrarlayan kayıtları renklendir',
     highlight_hint:
       'Tekrarlayan kurallarının eklediği kayıtlar işlem listelerinde yumuşak lavanta bir arka plan alır, böylece kendi girdiklerinden ayırt edebilirsin.',
@@ -2581,6 +2597,7 @@ const tr = {
     pay_credit_card: 'Kredi kartını öde',
     pay_from: 'Kaynak hesap',
     payment_note_placeholder: 'Ödeme notu',
+    groups_title: 'Hesap grupları',
     create_group: 'Grup oluştur',
     create_group_placeholder: 'Harcamalar',
     group_name: 'Grup adı',
@@ -2590,6 +2607,8 @@ const tr = {
     empty_group_accounts: 'Bu grupta henüz hesap yok',
     delete_group_title: 'Grup silinsin mi?',
     delete_group_message: "Bu gruptaki hesaplar Grupsuz'a taşınacak.",
+    empty_title: 'Henüz hesap yok',
+    empty_message: 'Ne kadar paran olduğunu görmek için bankanı, nakdini veya kartını ekle.',
     empty_groups_title: 'Henüz grup yok',
     empty_groups_message: 'Hesapları düzenlemek için bir grup oluşturun',
     empty_period_title: 'Bu dönemde işlem yok',
@@ -4005,8 +4024,6 @@ const tr = {
       tax: 'Tahmini vergi',
       balance: 'Tahmini ödenecek tutar',
       even: 'Ödenecek başka bir şey yok',
-      detail: 'Ödenecek vergi {{payable}} · Ödenen {{paid}}',
-      chargeable_detail: 'Vergilendirilebilir gelir {{chargeable}}',
       tax_saved: 'Tasarruf edilen vergi',
       add_income: 'İadenizi görmek için gelirinizi ekleyin.',
       add_income_tax: 'Tahmini verginizi görmek için gelirinizi ekleyin.',

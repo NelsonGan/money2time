@@ -34,17 +34,20 @@ export function TaxProgressBar({ ratio, height = 6 }: { ratio: number; height?: 
 }
 
 /** The uppercase label over a group of rows, with an optional short helper note. */
-export function TaxSectionLabel({ title, subtitle }: { title: string; subtitle?: string }) {
+export function TaxSectionLabel({
+  title,
+  info,
+}: {
+  title: string;
+  /** Explains the section behind an info button beside its title. */
+  info?: string;
+}) {
   return (
-    <View className="mb-2 mt-6 px-1">
+    <View className="mb-2 mt-6 flex-row items-center gap-1.5 px-1">
       <Text variant="label" tone="muted" className="uppercase tracking-[1.5px]">
         {title}
       </Text>
-      {subtitle ? (
-        <Text variant="caption" tone="muted" className="mt-0.5 font-normal leading-[18px]">
-          {subtitle}
-        </Text>
-      ) : null}
+      {info ? <InfoTooltipButton title={title} infoTooltip={info} iconSize={14} /> : null}
     </View>
   );
 }

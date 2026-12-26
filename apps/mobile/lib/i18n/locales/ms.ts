@@ -122,7 +122,6 @@ const ms = {
     name: 'Money2Time',
   },
   nav: {
-    tab_goals: 'Matlamat',
     tab_recurring: 'Berulang',
     tab_reimbursements: 'Bayaran balik',
     tab_receipts: 'Resit',
@@ -186,6 +185,21 @@ const ms = {
       'Kadar ini mungkin berbeza daripada kadar asal. Amaun dan mata wang asal akaun, transaksi dan bajet dikekalkan.',
   },
   news: {
+    money_in_one_tab: {
+      title: 'Satu tab untuk semua wang anda',
+      oneTab: {
+        title: 'Semua wang anda dalam satu tab',
+        body: 'Pelaburan, bil, matlamat, bajet, ansuran, pelepasan cukai dan item kini berada di sebelah akaun anda, di bahagian atas Akaun. Ketik ikon untuk bertukar.',
+      },
+      order: {
+        title: 'Susun ikut cara anda',
+        body: 'Di Tetapan > Wang, ketik anak panah di atas dan seret halaman kegemaran anda ke hadapan. Hidupkan "Kekal di halaman terakhir" untuk kembali ke tempat anda berhenti.',
+      },
+      bottomBar: {
+        title: 'Bar bawah anda mungkin berubah',
+        body: 'Matlamat, Berulang, Ansuran dan Pelepasan Cukai telah berpindah dari bar bawah ke Akaun. Jika ada antaranya di situ, bar anda kembali kepada lalai dan aplikasi dibuka di Kalendar. Untuk dibuka di halaman itu semula, letakkan Akaun paling depan di bar, dan halaman itu paling depan di Tetapan > Wang.',
+      },
+    },
     calendar_cards_search_totals: {
       title: 'Kalendar bil, kad bayaran dan banyak lagi',
       calendar: {
@@ -398,7 +412,7 @@ const ms = {
       },
       bottomBar: {
         title: 'Bar bawah ikut citarasa anda',
-        body: 'Pilih halaman yang berada di bar bawah dan seretnya mengikut susunan yang anda mahu. Tambah Matlamat, Berulang, Resit dan banyak lagi. Halaman pertama menjadi skrin utama anda. Cari di Tetapan > Paparan > Bar bawah.',
+        body: 'Pilih halaman yang berada di bar bawah dan seretnya mengikut susunan yang anda mahu. Tambah Resit, Hutang piutang, Bayaran balik dan banyak lagi. Halaman pertama menjadi skrin utama anda. Cari di Tetapan > Paparan > Bar bawah.',
       },
     },
     transaction_updates: {
@@ -641,6 +655,7 @@ const ms = {
       open_tax_relief: 'Buka Pelepasan Cukai',
       open_reimbursements: 'Buka Bayaran balik',
       open_accounts_tab: 'Buka Akaun',
+      open_money: 'Buka Wang',
       open_friend_groups: 'Buka kumpulan rakan',
       open_display_settings: 'Buka Paparan',
       open_mcp: 'Sediakan MCP',
@@ -1808,8 +1823,10 @@ const ms = {
     },
     section_personal: 'Keutamaan',
     section_money: 'Wang',
+    stay_on_last_page: 'Kekal di halaman terakhir',
+    stay_on_last_page_hint:
+      'Akaun dibuka di halaman yang anda tinggalkan. Jika dimatikan, sentiasa dibuka di halaman pertama.',
     section_trips: 'Perjalanan & perkongsian',
-    section_claims: 'Resit & tuntutan',
     section_data: 'Data',
     section_support: 'Bantuan & Tentang',
     profile_member_since: 'Menjejak sejak {{date}}',
@@ -2251,7 +2268,6 @@ const ms = {
     delete_confirm: 'Padam “{{name}}”? Tindakan ini tidak boleh dibatalkan.',
     due_tomorrow: 'Esok',
     paused_section: 'Dijeda',
-    settings_title: 'Tetapan berulang',
     highlight_label: 'Warnakan entri berulang',
     highlight_hint:
       'Entri yang ditambah oleh peraturan berulang anda mendapat latar lavender lembut dalam senarai transaksi, supaya anda boleh bezakan daripada entri yang anda taip sendiri.',
@@ -2583,6 +2599,7 @@ const ms = {
     pay_credit_card: 'Bayar kad kredit',
     pay_from: 'Bayar dari',
     payment_note_placeholder: 'Nota bayaran',
+    groups_title: 'Kumpulan akaun',
     create_group: 'Buat kumpulan',
     create_group_placeholder: 'Perbelanjaan',
     group_name: 'Nama kumpulan',
@@ -2592,6 +2609,8 @@ const ms = {
     empty_group_accounts: 'Belum ada akaun dalam kumpulan ini',
     delete_group_title: 'Padam kumpulan?',
     delete_group_message: 'Akaun dalam kumpulan ini akan dipindahkan ke Tidak Berkumpulan.',
+    empty_title: 'Belum ada akaun',
+    empty_message: 'Tambah bank, tunai atau kad anda untuk melihat wang yang anda ada.',
     empty_groups_title: 'Tiada kumpulan lagi',
     empty_groups_message: 'Buat kumpulan untuk susun akaun',
     empty_period_title: 'Tiada transaksi dalam tempoh ini',
@@ -4021,8 +4040,6 @@ const ms = {
       tax: 'Anggaran cukai',
       balance: 'Anggaran baki cukai perlu dibayar',
       even: 'Tiada lagi untuk dibayar',
-      detail: 'Cukai kena dibayar {{payable}} · Sudah dibayar {{paid}}',
-      chargeable_detail: 'Pendapatan bercukai {{chargeable}}',
       tax_saved: 'Cukai dijimatkan',
       add_income: 'Tambah pendapatan anda untuk melihat bayaran balik.',
       add_income_tax: 'Tambah pendapatan anda untuk melihat anggaran cukai anda.',

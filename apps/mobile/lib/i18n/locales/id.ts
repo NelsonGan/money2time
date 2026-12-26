@@ -121,7 +121,6 @@ const id = {
     name: 'Money2Time',
   },
   nav: {
-    tab_goals: 'Target',
     tab_recurring: 'Berulang',
     tab_reimbursements: 'Penggantian',
     tab_receipts: 'Struk',
@@ -185,6 +184,21 @@ const id = {
       'Kurs ini mungkin berbeda dari kurs awal. Jumlah dan mata uang asli rekening, transaksi, dan anggaran tetap sama.',
   },
   news: {
+    money_in_one_tab: {
+      title: 'Satu tab untuk semua keuangan Anda',
+      oneTab: {
+        title: 'Semua keuangan Anda di satu tab',
+        body: 'Investasi, tagihan, target, anggaran, cicilan, keringanan pajak, dan barang kini berada di samping akun Anda, di bagian atas Akun. Ketuk ikon untuk berpindah.',
+      },
+      order: {
+        title: 'Susun sesuai keinginan Anda',
+        body: 'Di Pengaturan > Keuangan, ketuk panah di atas lalu seret halaman favorit Anda ke depan. Aktifkan "Tetap di halaman terakhir" untuk kembali ke halaman terakhir Anda.',
+      },
+      bottomBar: {
+        title: 'Bilah bawah Anda mungkin berubah',
+        body: 'Target, Berulang, Cicilan, dan Keringanan Pajak pindah dari bilah bawah ke Akun. Jika salah satunya ada di sana, bilah Anda kembali ke bawaan dan aplikasi terbuka di Kalender. Agar kembali terbuka di halaman itu, letakkan Akun paling depan di bilah, dan halaman itu paling depan di Pengaturan > Keuangan.',
+      },
+    },
     calendar_cards_search_totals: {
       title: 'Kalender tagihan, kartu pembayaran, dan lainnya',
       calendar: {
@@ -397,7 +411,7 @@ const id = {
       },
       bottomBar: {
         title: 'Bilah bawah sesuai seleramu',
-        body: 'Pilih halaman yang ada di bilah bawah dan seret ke urutan mana pun. Tambahkan Target, Berulang, Struk, dan lainnya. Halaman pertama menjadi layar utamamu. Temukan di Pengaturan > Tampilan > Bilah bawah.',
+        body: 'Pilih halaman yang ada di bilah bawah dan seret ke urutan mana pun. Tambahkan Struk, Utang piutang, Penggantian, dan lainnya. Halaman pertama menjadi layar utamamu. Temukan di Pengaturan > Tampilan > Bilah bawah.',
       },
     },
     transaction_updates: {
@@ -640,6 +654,7 @@ const id = {
       open_tax_relief: 'Buka Keringanan Pajak',
       open_reimbursements: 'Buka Penggantian',
       open_accounts_tab: 'Buka Akun',
+      open_money: 'Buka Keuangan',
       open_friend_groups: 'Buka grup teman',
       open_display_settings: 'Buka Tampilan',
       open_mcp: 'Atur MCP',
@@ -1806,8 +1821,10 @@ const id = {
     },
     section_personal: 'Preferensi',
     section_money: 'Keuangan',
+    stay_on_last_page: 'Tetap di halaman terakhir',
+    stay_on_last_page_hint:
+      'Akun terbuka di halaman yang terakhir kamu buka. Jika nonaktif, selalu terbuka di halaman pertama.',
     section_trips: 'Perjalanan & patungan',
-    section_claims: 'Struk & klaim',
     section_data: 'Data',
     section_support: 'Bantuan & Tentang',
     profile_member_since: 'Melacak sejak {{date}}',
@@ -2250,7 +2267,6 @@ const id = {
     delete_confirm: 'Hapus “{{name}}”? Tindakan ini tidak dapat dibatalkan.',
     due_tomorrow: 'Besok',
     paused_section: 'Dijeda',
-    settings_title: 'Pengaturan berulang',
     highlight_label: 'Warnai entri berulang',
     highlight_hint:
       'Entri yang ditambahkan aturan berulang Anda mendapat latar lavender lembut di daftar transaksi, sehingga mudah dibedakan dari yang Anda ketik sendiri.',
@@ -2582,6 +2598,7 @@ const id = {
     pay_credit_card: 'Bayar kartu kredit',
     pay_from: 'Bayar dari',
     payment_note_placeholder: 'Catatan pembayaran',
+    groups_title: 'Grup akun',
     create_group: 'Buat grup',
     create_group_placeholder: 'Pengeluaran',
     group_name: 'Nama grup',
@@ -2591,6 +2608,8 @@ const id = {
     empty_group_accounts: 'Belum ada akun di grup ini',
     delete_group_title: 'Hapus grup?',
     delete_group_message: 'Akun dalam grup ini akan dipindahkan ke Tanpa Grup.',
+    empty_title: 'Belum ada akun',
+    empty_message: 'Tambahkan bank, uang tunai, atau kartu untuk melihat yang kamu punya.',
     empty_groups_title: 'Belum ada grup',
     empty_groups_message: 'Buat grup untuk mengatur akun',
     empty_period_title: 'Tidak ada transaksi dalam periode ini',
@@ -4012,8 +4031,6 @@ const id = {
       tax: 'Perkiraan pajak',
       balance: 'Perkiraan sisa yang harus dibayar',
       even: 'Tidak ada lagi yang harus dibayar',
-      detail: 'Pajak terutang {{payable}} · Sudah dibayar {{paid}}',
-      chargeable_detail: 'Penghasilan kena pajak {{chargeable}}',
       tax_saved: 'Pajak dihemat',
       add_income: 'Tambahkan penghasilan Anda untuk melihat pengembalian.',
       add_income_tax: 'Tambahkan penghasilan Anda untuk melihat perkiraan pajak.',

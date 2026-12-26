@@ -852,6 +852,14 @@ describe('toSettings', () => {
     );
   });
 
+  it('has the usual money pages, opening on the first, unless changed', () => {
+    expect(toSettings({ ...baseRow }).moneyPagesJson).toBeNull();
+    expect(toSettings({ ...baseRow }).stayOnMoneyPage).toBe(false);
+    const changed = toSettings({ ...baseRow, moneyPagesJson: '["goals"]', stayOnMoneyPage: true });
+    expect(changed.moneyPagesJson).toBe('["goals"]');
+    expect(changed.stayOnMoneyPage).toBe(true);
+  });
+
   it('shows assets-page balances unless the eye hid them', () => {
     expect(toSettings({ ...baseRow }).hideAccountBalances).toBe(false);
     expect(toSettings({ ...baseRow, hideAccountBalances: true }).hideAccountBalances).toBe(true);

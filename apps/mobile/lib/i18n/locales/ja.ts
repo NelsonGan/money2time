@@ -123,7 +123,6 @@ const ja = {
     name: 'Money2Time',
   },
   nav: {
-    tab_goals: '目標',
     tab_recurring: '定期',
     tab_reimbursements: '立て替え',
     tab_receipts: 'レシート',
@@ -187,6 +186,21 @@ const ja = {
       'このレートは当時のレートと異なることがあります。口座、取引、予算の元の金額と通貨は変わりません。',
   },
   news: {
+    money_in_one_tab: {
+      title: 'お金のことをひとつのタブに',
+      oneTab: {
+        title: 'お金のことがひとつのタブに',
+        body: '投資、請求、目標、予算、分割払い、税金の控除、アイテムが、「口座」の上部に口座と並びました。アイコンをタップして切り替えます。',
+      },
+      order: {
+        title: '好きな順番に並べ替え',
+        body: '「設定」>「お金」で上の矢印をタップし、よく使うページを先頭にドラッグします。「最後のページを保持」をオンにすると、前回のページから再開できます。',
+      },
+      bottomBar: {
+        title: '下部バーが変わっているかもしれません',
+        body: '「目標」「定期」「分割払い」「税金の控除」は、下部バーから「口座」に移りました。バーに置いていた場合、バーは初期設定に戻り、アプリは「カレンダー」で開きます。またそのページで開くには、バーで「口座」を先頭にし、「設定」>「お金」でそのページを先頭にしてください。',
+      },
+    },
     calendar_cards_search_totals: {
       title: '支払いカレンダー、支払いカードほか',
       calendar: {
@@ -399,7 +413,7 @@ const ja = {
       },
       bottomBar: {
         title: '下部バーを自分好みに',
-        body: '下部バーに置くページを選び、ドラッグで好きな順番に並べ替えられます。目標・定期・レシートなども追加できます。最初のページがホーム画面になります。設定 > 表示 > 下部バーから変更できます。',
+        body: '下部バーに置くページを選び、ドラッグで好きな順番に並べ替えられます。レシート・貸し借り・立て替えなども追加できます。最初のページがホーム画面になります。設定 > 表示 > 下部バーから変更できます。',
       },
     },
     transaction_updates: {
@@ -642,6 +656,7 @@ const ja = {
       open_tax_relief: '税金の控除を開く',
       open_reimbursements: '立て替えを開く',
       open_accounts_tab: '口座を開く',
+      open_money: 'お金を開く',
       open_friend_groups: '友だちグループを開く',
       open_display_settings: '表示を開く',
       open_mcp: 'MCPを設定',
@@ -1790,8 +1805,10 @@ const ja = {
     },
     section_personal: '設定',
     section_money: 'お金',
+    stay_on_last_page: '最後のページを保持',
+    stay_on_last_page_hint:
+      '「口座」は最後に見ていたページで開きます。オフのときは、いつも最初のページで開きます。',
     section_trips: '旅行と共有',
-    section_claims: 'レシートと精算',
     section_data: 'データ',
     section_support: 'ヘルプと情報',
     profile_member_since: '{{date}} から記録中',
@@ -2227,7 +2244,6 @@ const ja = {
     delete_confirm: '「{{name}}」を削除しますか？この操作は取り消せません。',
     due_tomorrow: '明日',
     paused_section: '一時停止',
-    settings_title: '定期設定',
     highlight_label: '定期の記録に色をつける',
     highlight_hint:
       '定期ルールが追加した記録は、取引リストで淡いラベンダー色の背景になり、手入力した記録と見分けられます。',
@@ -2555,6 +2571,7 @@ const ja = {
     pay_credit_card: 'クレジットカードを支払う',
     pay_from: '支払元',
     payment_note_placeholder: '支払いメモ',
+    groups_title: '口座グループ',
     create_group: 'グループを作成',
     create_group_placeholder: '日常支出',
     group_name: 'グループ名',
@@ -2564,6 +2581,8 @@ const ja = {
     empty_group_accounts: 'このグループにはまだ口座がありません',
     delete_group_title: 'グループを削除しますか？',
     delete_group_message: 'このグループの口座は「グループなし」に移動します。',
+    empty_title: '口座はまだありません',
+    empty_message: '銀行、現金、カードを追加すると、今ある金額がわかります。',
     empty_groups_title: 'グループがありません',
     empty_groups_message: '口座を整理するグループを作成',
     empty_period_title: 'この期間に取引がありません',
@@ -3970,8 +3989,6 @@ const ja = {
       tax: '税額の見込み',
       balance: '納付額の見込み',
       even: '追加の納付はありません',
-      detail: '納税額 {{payable}} · 納付済み {{paid}}',
-      chargeable_detail: '課税所得 {{chargeable}}',
       tax_saved: '節税額',
       add_income: '収入を追加すると還付額が表示されます。',
       add_income_tax: '収入を追加すると税額の見込みが表示されます。',

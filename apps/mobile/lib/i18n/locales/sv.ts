@@ -124,7 +124,6 @@ const sv = {
     name: 'Money2Time',
   },
   nav: {
-    tab_goals: 'Mål',
     tab_recurring: 'Återkommande',
     tab_reimbursements: 'Ersättningar',
     tab_receipts: 'Kvitton',
@@ -188,6 +187,21 @@ const sv = {
       'Den här kursen kan skilja sig från de ursprungliga kurserna. Konton, poster och budgetar behåller sina belopp och valutor.',
   },
   news: {
+    money_in_one_tab: {
+      title: 'En flik för all din ekonomi',
+      oneTab: {
+        title: 'All din ekonomi i en flik',
+        body: 'Investeringar, räkningar, mål, budgetar, delbetalningar, skatteavdrag och föremål ligger nu bredvid dina konton, högst upp i Konton. Tryck på en ikon för att byta.',
+      },
+      order: {
+        title: 'Välj din egen ordning',
+        body: 'Gå till Inställningar > Pengar, tryck på pilarna högst upp och dra din favoritsida först. Slå på "Stanna på senaste sidan" för att komma tillbaka dit du var.',
+      },
+      bottomBar: {
+        title: 'Ditt nedre fält kan ha ändrats',
+        body: 'Mål, Återkommande, Delbetalning och Skatteavdrag har flyttat från det nedre fältet till Konton. Hade du någon av dem där är fältet återställt till standard och appen öppnas på Kalender. För att öppna på den sidan igen, lägg Konton först i fältet och sidan först i Inställningar > Pengar.',
+      },
+    },
     calendar_cards_search_totals: {
       title: 'Räkningskalender, betalkort och mer',
       calendar: {
@@ -400,7 +414,7 @@ const sv = {
       },
       bottomBar: {
         title: 'Gör det nedre fältet till ditt',
-        body: 'Välj vilka sidor som ska finnas i det nedre fältet och dra dem i valfri ordning. Lägg till Mål, Återkommande, Kvitton och mer. Den första sidan blir din startskärm. Du hittar det i Inställningar > Visning > Nedre fältet.',
+        body: 'Välj vilka sidor som ska finnas i det nedre fältet och dra dem i valfri ordning. Lägg till Kvitton, Mellanhavanden, Ersättningar och mer. Den första sidan blir din startskärm. Du hittar det i Inställningar > Visning > Nedre fältet.',
       },
     },
     transaction_updates: {
@@ -643,6 +657,7 @@ const sv = {
       open_tax_relief: 'Öppna Skatteavdrag',
       open_reimbursements: 'Öppna Ersättningar',
       open_accounts_tab: 'Öppna Konton',
+      open_money: 'Öppna Pengar',
       open_friend_groups: 'Öppna vängrupper',
       open_display_settings: 'Öppna Visning',
       open_mcp: 'Ställ in MCP',
@@ -1802,8 +1817,10 @@ const sv = {
     },
     section_personal: 'Preferenser',
     section_money: 'Pengar',
+    stay_on_last_page: 'Stanna på senaste sidan',
+    stay_on_last_page_hint:
+      'Konton öppnas på sidan du lämnade. När det är av öppnas alltid den första sidan.',
     section_trips: 'Resor och delning',
-    section_claims: 'Kvitton och ersättning',
     section_data: 'Data',
     section_support: 'Hjälp och om',
     profile_member_since: 'Spårar sedan {{date}}',
@@ -2241,7 +2258,6 @@ const sv = {
     delete_confirm: 'Ta bort ”{{name}}”? Detta kan inte ångras.',
     due_tomorrow: 'I morgon',
     paused_section: 'Pausade',
-    settings_title: 'Inställningar för återkommande',
     highlight_label: 'Färga återkommande poster',
     highlight_hint:
       'Poster som dina återkommande regler lägger till får en mjuk lavendelbakgrund i dina transaktionslistor, så att du kan skilja dem från de du skrivit in själv.',
@@ -2573,6 +2589,7 @@ const sv = {
     pay_credit_card: 'Betala kreditkort',
     pay_from: 'Betala från',
     payment_note_placeholder: 'Betalningsanteckning',
+    groups_title: 'Kontogrupper',
     create_group: 'Skapa grupp',
     create_group_placeholder: 'Utgifter',
     group_name: 'Gruppnamn',
@@ -2582,6 +2599,8 @@ const sv = {
     empty_group_accounts: 'Inga konton i den här gruppen ännu',
     delete_group_title: 'Ta bort grupp?',
     delete_group_message: 'Konton i den här gruppen flyttas till Ej grupperade.',
+    empty_title: 'Inga konton än',
+    empty_message: 'Lägg till bank, kontanter eller kort för att se vad du har.',
     empty_groups_title: 'Inga grupper ännu',
     empty_groups_message: 'Skapa en grupp för att organisera konton',
     empty_period_title: 'Inga transaktioner under den här perioden',
@@ -3999,8 +4018,6 @@ const sv = {
       tax: 'Beräknad skatt',
       balance: 'Beräknat belopp att betala',
       even: 'Inget mer att betala',
-      detail: 'Skatt att betala {{payable}} · Redan betalt {{paid}}',
-      chargeable_detail: 'Beskattningsbar inkomst {{chargeable}}',
       tax_saved: 'Sparad skatt',
       add_income: 'Lägg till din inkomst för att se din återbetalning.',
       add_income_tax: 'Lägg till din inkomst för att se din beräknade skatt.',

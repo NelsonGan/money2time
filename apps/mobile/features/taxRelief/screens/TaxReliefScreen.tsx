@@ -7,20 +7,23 @@ import {
   ClipboardList,
   History,
   Lock,
-  MoreHorizontal,
   Pencil,
   Plus,
+  Trash2,
 } from 'lucide-react-native';
 import React, { useCallback, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EmptyState } from '~/components/feedback/EmptyState';
+import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
 import {
+  AddIconButton,
   ClayIcon,
   InfoTooltipButton,
-  SettingsHeader,
   SettingsPageLayout,
+  SettingsRow,
+  SettingsRowGroup,
   Text,
 } from '~/components/ui';
 import { BottomSheetModal } from '~/components/ui/bottom-sheet-modal';
@@ -28,11 +31,15 @@ import { useSettingsBottomNavInset } from '~/components/ui/settings';
 import { useApp } from '~/context/AppContext';
 import { useIsPro } from '~/context/ProContext';
 import { flagEmojiForCountry } from '~/features/albums/lib/flagEmoji';
+import { AssetsHeader } from '~/features/items/components/AssetsHeader';
+import { MONEY_PAGE_META } from '~/features/money/lib/moneyPages';
 import { useProGate } from '~/hooks/useProGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
+import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
 import type { RootStackParamList } from '~/navigation/rootStack';
 import { triggerHaptic } from '~/services/haptics';
+import { amountMaskOf, MASKED_AMOUNT } from '~/utils/amountMask';
 
 import { TaxFilingHistorySheet } from '../components/TaxFilingHistorySheet';
 import { TaxLineRow } from '../components/TaxLineRow';
@@ -50,9 +57,9 @@ import {
   type TaxOverviewEntry,
 } from '../lib/overview';
 import { useSelectedTaxProfile } from '../lib/selectedProfile';
+import type { TaxProfile } from '../types';
 
-/** The header buttons sit 8pt apart: sideways slop stays under half that so their taps never overlap. */
-const HEADER_BUTTON_SLOP = { top: 8, bottom: 8, left: 4, right: 4 };
+const SHEET_CLOSE_MS = 350;
 
 /** The income section's typed-in figures, by their row. */
 const FIGURE_TITLES: Record<TaxIncomeFigureKey, string> = {
@@ -62,188 +69,154 @@ const FIGURE_TITLES: Record<TaxIncomeFigureKey, string> = {
   paid: 'tax_relief.income.tax_paid',
 };
 
-interface TaxReliefScreenProps {
-  /** Omitted when the page sits in the bottom bar, which hides the back button. */
-  onBack?: () => void;
-}
-
 /**
  * Tax Relief: one tax profile at a time (a person's return for a year), with
  * the estimate up top, a nudge for claims missing a receipt, the income rows
  * the profile's income types call for, and every relief of the return as a
- * row with its progress against its limit. Reached from the Settings grid, or
- * as a page in the bottom bar.
+ * row with its progress against its limit.
  */
-export function TaxReliefScreen({ onBack }: TaxReliefScreenProps) {
+export function TaxReliefScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const themeColors = useThemeColors();
   const bottomNavInset = useSettingsBottomNavInset();
   const insets = useSafeAreaInsets();
   const { taxProfiles, deleteTaxProfile } = useApp();
-  const { checkLimit } = useProGate();
+  const openNewProfile = useNewTaxProfile();
   const [profile, selectProfile] = useSelectedTaxProfile(taxProfiles);
   const view = useTaxProfileView(profile?.id);
+  const { maxWidth } = useWideTabColumns();
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
 
   const startNewProfile = useCallback(() => {
     void triggerHaptic('selection');
     setSwitcherOpen(false);
-    if (!checkLimit('tax_profiles', taxProfiles.length)) return;
-    navigation.navigate('TaxProfileSetup');
-  }, [checkLimit, navigation, taxProfiles.length]);
+    openNewProfile();
+  }, [openNewProfile]);
 
   const editProfile = useCallback(() => {
     if (!profile) return;
     navigation.navigate('TaxProfileSetup', { profileId: profile.id });
   }, [navigation, profile]);
 
-  const openActions = useCallback(() => {
+  /** Runs once the sheet is gone: iOS shows nothing over one that is closing. */
+  const afterSheet = (action: () => void) => {
+    setSwitcherOpen(false);
+    setTimeout(action, SHEET_CLOSE_MS);
+  };
+  const confirmDelete = () => {
     if (!profile) return;
-    void triggerHaptic('selection');
-    Alert.alert(profileLabel(profile), undefined, [
-      { text: I18n.t('tax_relief.edit_profile'), onPress: editProfile },
+    Alert.alert(I18n.t('tax_relief.delete_title'), I18n.t('tax_relief.delete_message'), [
+      { text: I18n.t('common.cancel'), style: 'cancel' },
       {
         text: I18n.t('tax_relief.delete_profile'),
         style: 'destructive',
-        onPress: () => {
-          void triggerHaptic('warning');
-          Alert.alert(I18n.t('tax_relief.delete_title'), I18n.t('tax_relief.delete_message'), [
-            { text: I18n.t('common.cancel'), style: 'cancel' },
-            {
-              text: I18n.t('tax_relief.delete_profile'),
-              style: 'destructive',
-              onPress: () => deleteTaxProfile(profile.id),
-            },
-          ]);
-        },
+        onPress: () => deleteTaxProfile(profile.id),
       },
-      { text: I18n.t('common.cancel'), style: 'cancel' },
     ]);
-  }, [deleteTaxProfile, editProfile, profile]);
+  };
+
+  const info = (
+    <InfoTooltipButton
+      title={I18n.t('tax_relief.title')}
+      infoTooltip={`${I18n.t('tax_relief.subtitle')}\n\n${I18n.t(
+        view?.country.copy.disclaimer ?? 'tax_relief.filing.disclaimer',
+      )}`}
+    />
+  );
 
   return (
-    <SettingsPageLayout>
-      <SettingsHeader
-        className="px-5 pt-5 pb-3"
-        onBack={onBack}
-        title={I18n.t('tax_relief.title')}
-        infoTooltip={`${I18n.t('tax_relief.subtitle')}\n\n${I18n.t(
-          view?.country.copy.disclaimer ?? 'tax_relief.filing.disclaimer',
-        )}`}
-        rightAccessory={
+    <SettingsPageLayout
+      edges={[]}
+      // The header is as wide as on the tab's other pages; the rest keeps to a column.
+      contentMaxWidth={maxWidth}
+    >
+      <EstimateHeader
+        view={view ?? null}
+        picker={
           profile ? (
-            <View className="flex-row items-center gap-2">
-              <Pressable
-                onPress={() => {
-                  void triggerHaptic('selection');
-                  setHistoryOpen(true);
-                }}
-                hitSlop={HEADER_BUTTON_SLOP}
-                accessibilityRole="button"
-                accessibilityLabel={I18n.t('tax_relief.history.title')}
-                className="h-9 w-9 items-center justify-center rounded-full bg-secondary/60 active:opacity-70"
-              >
-                <History size={18} color={themeColors.textMuted} />
-              </Pressable>
-              <Pressable
-                onPress={openActions}
-                hitSlop={HEADER_BUTTON_SLOP}
-                accessibilityRole="button"
-                accessibilityLabel={I18n.t('tax_relief.more_actions')}
-                className="h-9 w-9 items-center justify-center rounded-full bg-secondary/60 active:opacity-70"
-              >
-                <MoreHorizontal size={18} color={themeColors.textMuted} />
-              </Pressable>
-            </View>
+            <ProfilePill
+              profile={profile}
+              onPress={() => {
+                void triggerHaptic('selection');
+                setSwitcherOpen(true);
+              }}
+            />
           ) : undefined
         }
       />
 
-      <ScrollView
-        className="flex-1"
-        contentContainerStyle={[{ paddingHorizontal: 20, paddingTop: 4 }, bottomNavInset]}
-        showsVerticalScrollIndicator={false}
-      >
-        {!profile ? (
-          <View className="mt-6">
-            <EmptyState
-              title={I18n.t('tax_relief.empty_title')}
-              message={I18n.t('tax_relief.empty_message')}
-              mascotName="tax-relief"
-              action={{
-                label: I18n.t('tax_relief.create_profile'),
-                onPress: startNewProfile,
-              }}
-            />
-          </View>
-        ) : (
-          <>
-            <View className="mb-3 flex-row flex-wrap items-center gap-2">
-              <Pressable
-                onPress={() => {
-                  void triggerHaptic('selection');
-                  setSwitcherOpen(true);
+      <TabletContentContainer style={{ flex: 1 }}>
+        <ScrollView
+          className="flex-1"
+          contentContainerStyle={[{ paddingHorizontal: 20, paddingTop: 4 }, bottomNavInset]}
+          showsVerticalScrollIndicator={false}
+        >
+          {!profile ? (
+            <View className="mt-2">
+              <View className="items-end">{info}</View>
+              <EmptyState
+                title={I18n.t('tax_relief.empty_title')}
+                message={I18n.t('tax_relief.empty_message')}
+                tutorial={MONEY_PAGE_META.taxRelief.tutorial}
+                mascotName="tax-relief"
+                action={{
+                  label: I18n.t('tax_relief.create_profile'),
+                  onPress: startNewProfile,
                 }}
-                accessibilityRole="button"
-                accessibilityLabel={I18n.t('tax_relief.profiles_title')}
-                className="flex-row items-center gap-2 self-start rounded-full border border-border/40 bg-card px-3 py-1.5 active:opacity-70"
-              >
-                <Text className="text-[16px]">{flagEmojiForCountry(profile.country) ?? '🌐'}</Text>
-                <Text variant="bodyStrong">{profileLabel(profile)}</Text>
-                <ChevronDown size={16} color={themeColors.textMuted} />
-              </Pressable>
-              {profile.filedAt ? (
-                <TaxPill label={I18n.t('tax_relief.filed_badge')} tone="success" />
-              ) : null}
-              {view?.rules.status === 'proposed' ? (
-                <View className="flex-row items-center gap-1">
-                  <TaxPill label={I18n.t('tax_relief.proposed_badge')} tone="warning" />
-                  <InfoTooltipButton
-                    title={I18n.t('tax_relief.proposed_badge')}
-                    infoTooltip={I18n.t('tax_relief.proposed_info', {
-                      year: view.country.yearLabel(profile.year),
-                    })}
-                  />
+              />
+            </View>
+          ) : (
+            <>
+              {profile.filedAt || view?.rules.status === 'proposed' ? (
+                <View className="mb-3 flex-row flex-wrap items-center gap-2">
+                  {profile.filedAt ? (
+                    <TaxPill label={I18n.t('tax_relief.filed_badge')} tone="success" />
+                  ) : null}
+                  {view?.rules.status === 'proposed' ? (
+                    <View className="flex-row items-center gap-1">
+                      <TaxPill label={I18n.t('tax_relief.proposed_badge')} tone="warning" />
+                      <InfoTooltipButton
+                        title={I18n.t('tax_relief.proposed_badge')}
+                        infoTooltip={I18n.t('tax_relief.proposed_info', {
+                          year: view.country.yearLabel(profile.year),
+                        })}
+                      />
+                    </View>
+                  ) : null}
                 </View>
               ) : null}
-              <Pressable
-                onPress={() => {
-                  void triggerHaptic('selection');
-                  editProfile();
-                }}
-                accessibilityRole="button"
-                hitSlop={6}
-                className="ml-auto flex-row items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 active:opacity-70"
-              >
-                <Pencil size={14} color={themeColors.primary} />
-                <Text variant="caption" tone="primary" className="font-semibold">
-                  {I18n.t('tax_relief.edit_profile')}
-                </Text>
-              </Pressable>
-            </View>
 
-            {view ? (
-              <ProfileBody view={view} />
-            ) : (
-              <Text variant="body" tone="muted" className="mt-4">
-                {I18n.t('tax_relief.unsupported_profile')}
-              </Text>
-            )}
-          </>
-        )}
-      </ScrollView>
+              {view ? (
+                <ProfileBody view={view} />
+              ) : (
+                <Text variant="body" tone="muted" className="mt-4">
+                  {I18n.t('tax_relief.unsupported_profile')}
+                </Text>
+              )}
+            </>
+          )}
+        </ScrollView>
+      </TabletContentContainer>
 
       <BottomSheetModal
         visible={switcherOpen}
+        maxHeight="88%"
         onClose={() => setSwitcherOpen(false)}
         style={{ paddingBottom: Math.max(insets.bottom, 16) + 4 }}
       >
         <View className="items-center pt-2.5">
           <View className="h-1 w-10 rounded-full bg-border/60" />
         </View>
-        <View className="px-6 pt-4">
-          <Text variant="heading">{I18n.t('tax_relief.profiles_title')}</Text>
+        <ScrollView
+          className="shrink grow-0"
+          contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 16 }}
+          showsVerticalScrollIndicator={false}
+        >
+          <View className="flex-row items-center gap-2">
+            <Text variant="heading">{I18n.t('tax_relief.profiles_title')}</Text>
+            {info}
+          </View>
           {[
             {
               key: 'to_file',
@@ -308,7 +281,29 @@ export function TaxReliefScreen({ onBack }: TaxReliefScreenProps) {
               {I18n.t('tax_relief.new_profile')}
             </Text>
           </Pressable>
-        </View>
+          {profile ? (
+            <View className="mt-5">
+              <SettingsRowGroup title={profileLabel(profile)}>
+                <SettingsRow
+                  icon={Pencil}
+                  label={I18n.t('tax_relief.edit_profile')}
+                  onPress={() => afterSheet(editProfile)}
+                />
+                <SettingsRow
+                  icon={History}
+                  label={I18n.t('tax_relief.history.title')}
+                  onPress={() => afterSheet(() => setHistoryOpen(true))}
+                />
+                <SettingsRow
+                  danger
+                  icon={Trash2}
+                  label={I18n.t('tax_relief.delete_profile')}
+                  onPress={() => afterSheet(confirmDelete)}
+                />
+              </SettingsRowGroup>
+            </View>
+          ) : null}
+        </ScrollView>
       </BottomSheetModal>
 
       <TaxFilingHistorySheet
@@ -330,7 +325,9 @@ function ProfileBody({ view }: { view: TaxProfileView }) {
   const themeColors = useThemeColors();
   const snapReceipt = useSnapReceipt(view.rules.currency);
   const { profile, rules, estimate, filing, missingReceipts } = view;
-  const money = (amount: number) => formatTaxMoney(amount, rules.currency);
+  const hidesAll = amountMaskOf(useApp().settings) === 'all';
+  const money = (amount: number) =>
+    hidesAll ? MASKED_AMOUNT : formatTaxMoney(amount, rules.currency);
 
   const { main, more } = useMemo(
     () =>
@@ -403,7 +400,7 @@ function ProfileBody({ view }: { view: TaxProfileView }) {
 
   return (
     <View>
-      <EstimateHero view={view} />
+      <EstimatePrompt view={view} />
 
       {missingReceipts.length > 0 ? (
         <View className="mt-3 flex-row items-center gap-3 rounded-3xl border border-primary/20 bg-primary/10 py-2.5 pl-3 pr-2.5">
@@ -432,7 +429,7 @@ function ProfileBody({ view }: { view: TaxProfileView }) {
 
       <TaxSectionLabel
         title={I18n.t('tax_relief.section.income')}
-        subtitle={sectionNote('income') || undefined}
+        info={sectionNote('income') || undefined}
       />
       <View className="overflow-hidden rounded-3xl border border-border/30 bg-card">
         {income.map((row, index) =>
@@ -481,7 +478,7 @@ function ProfileBody({ view }: { view: TaxProfileView }) {
                   ? view.country.copy.adjustmentsSection
                   : `tax_relief.section.${section}`,
               )}
-              subtitle={sectionNote(key) || undefined}
+              info={sectionNote(key) || undefined}
             />
             {renderEntries(entries)}
           </View>
@@ -492,7 +489,7 @@ function ProfileBody({ view }: { view: TaxProfileView }) {
         <>
           <TaxSectionLabel
             title={I18n.t('tax_relief.section.more')}
-            subtitle={sectionNote('more') || undefined}
+            info={sectionNote('more') || undefined}
           />
           {renderEntries(more)}
         </>
@@ -527,137 +524,147 @@ function ProfileBody({ view }: { view: TaxProfileView }) {
   );
 }
 
-function EstimateHero({ view }: { view: TaxProfileView }) {
+/** Starts a new return, within the free plan's limit. */
+function useNewTaxProfile() {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { taxProfiles } = useApp();
+  const { checkLimit } = useProGate();
+  return useCallback(() => {
+    if (checkLimit('tax_profiles', taxProfiles.length)) navigation.navigate('TaxProfileSetup');
+  }, [checkLimit, navigation, taxProfiles.length]);
+}
+
+/** Beside the figure on the Money tab. */
+export function AddTaxProfileButton() {
+  const openNewProfile = useNewTaxProfile();
+  return (
+    <AddIconButton onPress={openNewProfile} accessibilityLabel={I18n.t('tax_relief.new_profile')} />
+  );
+}
+
+/** Whose return, and for which year. Opens the sheet with the others and what can be done to it. */
+function ProfilePill({ profile, onPress }: { profile: TaxProfile; onPress: () => void }) {
+  const themeColors = useThemeColors();
+  return (
+    <Pressable
+      onPress={onPress}
+      hitSlop={{ top: 8, bottom: 6 }}
+      accessibilityRole="button"
+      accessibilityLabel={`${I18n.t('tax_relief.profiles_title')}, ${profileLabel(profile)}`}
+      className="shrink flex-row items-center gap-1.5 rounded-full bg-secondary/70 pl-2.5 pr-2 active:opacity-70"
+      style={{ minHeight: 28 }}
+    >
+      <Text className="text-[14px]">{flagEmojiForCountry(profile.country) ?? '🌐'}</Text>
+      <Text variant="bodyStrong" numberOfLines={1} className="shrink text-[13.5px]">
+        {profileLabel(profile)}
+      </Text>
+      <ChevronDown size={15} color={themeColors.primary} strokeWidth={2.6} />
+    </Pressable>
+  );
+}
+
+/** The refund, or what is still to pay, and what the claims come to. */
+function EstimateHeader({
+  view,
+  picker,
+}: {
+  view: TaxProfileView | null;
+  /** The return the page is on, over the figure. */
+  picker?: React.ReactNode;
+}) {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const isPro = useIsPro();
+  const isHidden = amountMaskOf(useApp().settings) !== 'none';
+  if (!view) {
+    return (
+      <AssetsHeader
+        label={String(I18n.t('tax_relief.hero.tax'))}
+        period={picker}
+        labelUnder
+        value="–"
+        stats={[]}
+      />
+    );
+  }
+  const { estimate, rules, profile, country } = view;
+  const isKnown = isPro && estimate.hasIncome;
+  const figure = (amount: number) =>
+    isHidden ? MASKED_AMOUNT : formatTaxMoney(amount, rules.currency, true);
+  const showsTaxFirst = !country.withholdsFromPay && estimate.paid === 0;
+  // Not known, or not without Pro: the same words as the prompt under it.
+  const title = !isKnown
+    ? country.withholdsFromPay
+      ? 'refund'
+      : 'tax'
+    : estimate.balance < 0
+      ? 'refund'
+      : estimate.balance === 0
+        ? 'even'
+        : showsTaxFirst
+          ? 'tax'
+          : 'balance';
+  return (
+    <AssetsHeader
+      label={String(I18n.t(`tax_relief.hero.${title}`))}
+      period={picker}
+      labelUnder
+      value={isKnown ? figure(Math.abs(estimate.balance)) : '–'}
+      onPress={
+        isKnown ? () => navigation.navigate('TaxIncome', { profileId: profile.id }) : undefined
+      }
+      stats={[
+        {
+          label: String(I18n.t('tax_relief.hero.claimed')),
+          value: figure(estimate.claimedReliefs),
+        },
+        ...(isKnown
+          ? [
+              {
+                label: String(I18n.t('tax_relief.hero.tax_saved')),
+                value: figure(estimate.taxSaved),
+              },
+            ]
+          : []),
+      ]}
+    />
+  );
+}
+
+/** What the estimate still needs, Pro or the year's income; nothing once it is there. */
+function EstimatePrompt({ view }: { view: TaxProfileView }) {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const themeColors = useThemeColors();
   const isPro = useIsPro();
   const { requirePro } = useProGate();
-  const { estimate, rules, profile, country } = view;
-  const whole = (amount: number) => formatTaxMoney(amount, rules.currency, true);
-  const hidden = formatTaxMoney(0, rules.currency).replace(/0/, '•,•••');
-  const refund = estimate.balance < 0;
-  const known = isPro && estimate.hasIncome;
-  const openIncome = () => {
-    void triggerHaptic('selection');
-    navigation.navigate('TaxIncome', { profileId: profile.id });
-  };
-  const showsTaxFirst = !country.withholdsFromPay && estimate.paid === 0;
-
-  const title = !estimate.hasIncome
-    ? I18n.t(country.withholdsFromPay ? 'tax_relief.hero.refund' : 'tax_relief.hero.tax')
-    : refund
-      ? I18n.t('tax_relief.hero.refund')
-      : estimate.balance === 0
-        ? I18n.t('tax_relief.hero.even')
-        : I18n.t(showsTaxFirst ? 'tax_relief.hero.tax' : 'tax_relief.hero.balance');
-
-  let figure: React.ReactNode;
-  let action: React.ReactNode = null;
-  if (!isPro) {
-    figure = (
-      <Text variant="hero" tone="muted" numberOfLines={1}>
-        {hidden}
+  const { estimate, profile, country } = view;
+  if (isPro && estimate.hasIncome) return null;
+  const withheld = country.withholdsFromPay;
+  const message = isPro
+    ? withheld
+      ? 'add_income'
+      : 'add_income_tax'
+    : withheld
+      ? 'locked'
+      : 'locked_tax';
+  return (
+    <View className="flex-row items-center gap-3 rounded-3xl border border-success/20 bg-success/10 py-3 pl-4 pr-3">
+      <Text variant="body" className="flex-1">
+        {I18n.t(`tax_relief.hero.${message}`)}
       </Text>
-    );
-    action = (
       <Pressable
         onPress={() => {
           void triggerHaptic('selection');
-          requirePro('tax_estimate');
+          if (isPro) navigation.navigate('TaxIncome', { profileId: profile.id });
+          else requirePro('tax_estimate');
         }}
         accessibilityRole="button"
-        accessibilityLabel={I18n.t(
-          country.withholdsFromPay ? 'tax_relief.hero.locked' : 'tax_relief.hero.locked_tax',
-        )}
         className="flex-row items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 active:opacity-80"
       >
-        <Lock size={14} color={themeColors.background} />
+        {isPro ? null : <Lock size={14} color={themeColors.background} />}
         <Text variant="caption" className="font-semibold text-primary-foreground">
-          {I18n.t('tax_relief.hero.unlock')}
+          {I18n.t(isPro ? 'tax_relief.hero.add_income_action' : 'tax_relief.hero.unlock')}
         </Text>
       </Pressable>
-    );
-  } else if (!estimate.hasIncome) {
-    figure = (
-      <Text variant="body" className="mt-1">
-        {I18n.t(
-          country.withholdsFromPay
-            ? 'tax_relief.hero.add_income'
-            : 'tax_relief.hero.add_income_tax',
-        )}
-      </Text>
-    );
-    action = (
-      <Pressable
-        onPress={openIncome}
-        accessibilityRole="button"
-        className="rounded-full bg-primary px-3.5 py-2 active:opacity-80"
-      >
-        <Text variant="caption" className="font-semibold text-primary-foreground">
-          {I18n.t('tax_relief.hero.add_income_action')}
-        </Text>
-      </Pressable>
-    );
-  } else {
-    figure = (
-      <>
-        <Text
-          variant="hero"
-          style={{ color: refund ? themeColors.success : themeColors.text }}
-          numberOfLines={1}
-          adjustsFontSizeToFit
-        >
-          {whole(Math.abs(estimate.balance))}
-        </Text>
-        <Text variant="caption" tone="muted">
-          {showsTaxFirst
-            ? I18n.t('tax_relief.hero.chargeable_detail', {
-                chargeable: whole(estimate.chargeableIncome),
-              })
-            : I18n.t('tax_relief.hero.detail', {
-                payable: whole(estimate.taxPayable),
-                paid: whole(estimate.paid),
-              })}
-        </Text>
-      </>
-    );
-  }
-
-  // Only a known estimate opens the income page from anywhere on the card.
-  // Otherwise the card is a plain View: a disabled Pressable is still one
-  // accessibility element, which hid its Add income / Unlock button from
-  // VoiceOver and TalkBack.
-  const Card = known ? Pressable : View;
-  return (
-    <Card
-      {...(known ? { onPress: openIncome, accessibilityRole: 'button' as const } : {})}
-      className="overflow-hidden rounded-3xl border border-success/20 bg-success/10 px-4 pb-4 pt-4"
-    >
-      <View className="flex-row items-start gap-3">
-        <View className="flex-1">
-          <Text variant="bodyStrong">{title}</Text>
-          {figure}
-        </View>
-        {action}
-        {known ? <ChevronRight size={18} color={themeColors.textMuted} /> : null}
-      </View>
-      <View className="mt-4 flex-row border-t border-success/15 pt-3">
-        <View className="flex-1">
-          <Text variant="caption" tone="muted">
-            {I18n.t('tax_relief.hero.claimed')}
-          </Text>
-          <Text variant="heading">{whole(estimate.claimedReliefs)}</Text>
-        </View>
-        <View className="mx-3 w-px bg-success/15" />
-        <View className="flex-1">
-          <Text variant="caption" tone="muted">
-            {I18n.t('tax_relief.hero.tax_saved')}
-          </Text>
-          <Text variant="heading" tone={known ? 'default' : 'muted'}>
-            {known ? whole(estimate.taxSaved) : hidden}
-          </Text>
-        </View>
-      </View>
-    </Card>
+    </View>
   );
 }

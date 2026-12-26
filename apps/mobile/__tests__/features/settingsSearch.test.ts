@@ -43,6 +43,11 @@ function entriesIn(locale: Tree, conditions = everything, code = 'en') {
       section: t('settings.section_money'),
     },
     {
+      id: 'money' as const,
+      label: t('settings.section_money'),
+      section: t('settings.section_money'),
+    },
+    {
       id: 'recurring' as const,
       label: t('settings.recurring'),
       section: t('settings.section_money'),

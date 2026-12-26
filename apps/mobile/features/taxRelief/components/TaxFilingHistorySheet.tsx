@@ -5,11 +5,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '~/components/ui';
 import { BottomSheetModal } from '~/components/ui/bottom-sheet-modal';
+import { useApp } from '~/context/AppContext';
 import { useIsPro } from '~/context/ProContext';
 import { flagEmojiForCountry } from '~/features/albums/lib/flagEmoji';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
+import { amountMaskOf, MASKED_AMOUNT } from '~/utils/amountMask';
 
 import { useTaxProfileViews } from '../hooks/useTaxProfileView';
 import { profileLabel } from '../lib/copy';
@@ -27,8 +29,8 @@ interface TaxFilingHistorySheetProps {
 
 /**
  * The returns marked as filed, newest year first, each with its refund or
- * tax due (the reliefs claimed without Pro). Opened from the history button
- * in Tax Relief's header; picking one shows it on the page.
+ * tax due (the reliefs claimed without Pro). Opened from Tax Relief's profile
+ * sheet; picking one shows it on the page.
  */
 export function TaxFilingHistorySheet({
   visible,
@@ -40,6 +42,7 @@ export function TaxFilingHistorySheet({
   const themeColors = useThemeColors();
   const insets = useSafeAreaInsets();
   const isPro = useIsPro();
+  const hidesAmounts = amountMaskOf(useApp().settings) !== 'none';
   const filed = useMemo(() => filedTaxProfiles(profiles), [profiles]);
   const views = useTaxProfileViews(filed);
 
@@ -98,9 +101,11 @@ export function TaxFilingHistorySheet({
                   <View className="items-end">
                     <Text
                       variant="bodyStrong"
-                      tone={figure.kind === 'refund' ? 'success' : 'default'}
+                      tone={figure.kind === 'refund' && !hidesAmounts ? 'success' : 'default'}
                     >
-                      {formatTaxMoney(figure.amount, rules.currency, true)}
+                      {hidesAmounts
+                        ? MASKED_AMOUNT
+                        : formatTaxMoney(figure.amount, rules.currency, true)}
                     </Text>
                     <Text variant="caption" tone="muted">
                       {I18n.t(`tax_relief.history.${figure.kind}`)}

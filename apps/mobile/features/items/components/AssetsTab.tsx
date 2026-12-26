@@ -1,51 +1,46 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, StyleSheet, View, type ViewInstance } from 'react-native';
+import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
+import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
 import { useBottomNavMinimize } from '~/components/navigation/BottomNavMinimize';
-import { AddIconButton } from '~/components/ui/AddIconButton';
+import { TabActiveContext } from '~/components/navigation/TabActiveContext';
 import { Button } from '~/components/ui/button';
 import { ClayIcon } from '~/components/ui/ClayIcon';
-import {
-  type InsightSubTabOption,
-  InsightSubTabs,
-} from '~/features/insights/components/InsightSubTabs';
+import { TransactionsWhileVisible } from '~/context/AppContext';
 import {
   type AssetsPaneChrome,
   AssetsPaneProvider,
 } from '~/features/items/components/AssetsHeader';
+import { MoneyTabStrip } from '~/features/money/components/MoneyTabStrip';
+import type { MoneyPage } from '~/features/money/lib/moneyPages';
 import { useStableSafeAreaInsets } from '~/hooks/useStableSafeAreaInsets';
+import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
-import { consumeInvestmentsRequest } from '~/services/assetsNavigation';
 import { triggerHaptic } from '~/services/haptics';
-
-type AssetsTabName = 'accounts' | 'investments' | 'goals' | 'items';
+import {
+  consumeMoneyPageRequest,
+  lastMoneyPage,
+  loadLastMoneyPage,
+  pendingMoneyPageRequest,
+  rememberMoneyPage,
+} from '~/services/moneyNavigation';
 
 interface AssetsTabProps {
-  renderAccounts: () => React.ReactNode;
-  /** Only the investment accounts, which Accounts can list too. */
-  renderInvestments: () => React.ReactNode;
-  onOpenInvestmentSettings: () => void;
-  onAddInvestment: () => void;
-  /** Savings-goals pane. */
-  renderGoals: () => React.ReactNode;
-  renderItems: () => React.ReactNode;
-  onAddItem: () => void;
+  /** The pages, in the user's order. */
+  pages: readonly MoneyPage[];
+  render: Record<MoneyPage, () => React.ReactNode>;
   /**
-   * Top-right action for the Goals sub-tab (the gated add-goal button). A
-   * node rather than a callback so the Pro gate can live in a leaf component
-   * instead of subscribing this shell to goal state.
+   * The button at the top right of each page, which adds to it. Nodes rather
+   * than callbacks, so a Pro gate can live in a leaf component instead of
+   * subscribing this shell to what it counts.
    */
-  goalsActions: React.ReactNode;
-  /** Opens account settings, from the gear on Accounts. */
-  onOpenAccountSettings: () => void;
-  /**
-   * Opens the account editor for a new account. Without this the only way to
-   * create one is settings -> a group card -> "add account", which buries
-   * every account type (loans especially) four taps deep.
-   */
-  onAddAccount: () => void;
-  /** Bumping this token resets the view back to the Accounts sub-tab. */
-  resetToAccountsToken?: number;
+  addButtons: Record<MoneyPage, React.ReactNode>;
+  /** Opens the Money settings on a page's section, from the gear. */
+  onOpenSettings: (page: MoneyPage) => void;
+  /** Opens on the page it was left on, instead of the first one. */
+  stayOnPage: boolean;
+  /** Bumping this token opens the first page, or the one asked for. */
+  resetToken?: number;
 }
 
 const styles = StyleSheet.create({
@@ -71,149 +66,137 @@ function MountedPane({
   // Mount on first activation and keep mounted so the pane's state (e.g. the
   // accounts month pager) survives a tab switch. Hidden panes stay laid out but
   // invisible and non-interactive, mirroring the shell's MountedTab.
-  const hasBeenActiveRef = useRef(active);
-  if (active) hasBeenActiveRef.current = true;
+  // Not while the tab is hidden: putting another page first must not open it.
+  const isTabActive = useContext(TabActiveContext);
+  const isShown = isTabActive && active;
+  const hasBeenShownRef = useRef(isShown);
+  if (isShown) hasBeenShownRef.current = true;
   return (
     <View
       pointerEvents={active ? 'auto' : 'none'}
-      // Every pane draws the tabs, so a screen reader must only find one set.
       accessibilityElementsHidden={!active}
       importantForAccessibility={active ? 'auto' : 'no-hide-descendants'}
       style={[styles.pane, active ? styles.paneVisible : styles.paneHidden]}
     >
-      {hasBeenActiveRef.current ? (
-        <AssetsPaneProvider value={chrome}>
-          <PaneBody render={render} />
-        </AssetsPaneProvider>
+      {hasBeenShownRef.current ? (
+        <TransactionsWhileVisible visible={isShown}>
+          <TabActiveContext.Provider value={isShown}>
+            <AssetsPaneProvider value={chrome}>
+              <PaneBody render={render} />
+            </AssetsPaneProvider>
+          </TabActiveContext.Provider>
+        </TransactionsWhileVisible>
       ) : null}
     </View>
   );
 }
 
 /**
- * Host for the assets page (Accounts | Investments | Goals | Items). Each pane
- * draws its own `AssetsHeader`, with its figure, and takes the tabs and the
- * buttons beside the figure from here. Panes stay mounted so their state (month
- * pager, scroll) survives a tab switch. They do not manage the top safe-area
- * inset: this host provides it once.
+ * Host for the Money tab (Accounts in the bottom bar): what the user has,
+ * saves, plans and owes, a page each, under one row of tabs. Every pane draws
+ * its own `AssetsHeader`, with its figure, and takes the buttons beside it from
+ * here. Panes stay mounted so their state (month pager, scroll) survives a tab
+ * switch. They do not manage the top safe-area inset: this host provides it once.
  */
 export function AssetsTab({
-  renderAccounts,
-  renderInvestments,
-  onOpenInvestmentSettings,
-  onAddInvestment,
-  renderGoals,
-  renderItems,
-  onAddItem,
-  goalsActions,
-  onOpenAccountSettings,
-  onAddAccount,
-  resetToAccountsToken,
+  pages,
+  render,
+  addButtons,
+  onOpenSettings,
+  stayOnPage,
+  resetToken,
 }: AssetsTabProps) {
   const insets = useStableSafeAreaInsets();
-  const [tab, setTab] = useState<AssetsTabName>('accounts');
+  const firstPage = pages[0]!;
+  // None while the last page is still being read, which it can be when the tab
+  // is home and mounts as the app starts.
+  const [page, setPage] = useState<MoneyPage | null>(() => {
+    const asked = consumeMoneyPageRequest();
+    if (!asked && stayOnPage) return lastMoneyPage();
+    const start = asked ?? firstPage;
+    rememberMoneyPage(start);
+    return start;
+  });
   const { resetMinimize } = useBottomNavMinimize();
-  const selectedTabRefs = useRef<Partial<Record<AssetsTabName, ViewInstance | null>>>({});
-  const tabPressedRef = useRef(false);
-  const handleTabChange = useCallback(
-    (nextTab: AssetsTabName) => {
+  const { maxWidth } = useWideTabColumns();
+  const openPage = useCallback(
+    (next: MoneyPage) => {
       resetMinimize();
-      setTab(nextTab);
+      setPage(next);
+      rememberMoneyPage(next);
     },
     [resetMinimize],
   );
 
+  // A tap on the open tab goes to its first page, a link to the one it asked
+  // for: from the first render, so the page it was on is not opened on the way.
+  const [openedToken, setOpenedToken] = useState(resetToken);
+  const shownPage = openedToken === resetToken ? page : (pendingMoneyPageRequest() ?? firstPage);
   useEffect(() => {
-    // Opening the page starts on Accounts, unless a link asked for Investments.
-    if (resetToAccountsToken !== undefined) {
-      handleTabChange(consumeInvestmentsRequest() ? 'investments' : 'accounts');
-    }
-  }, [handleTabChange, resetToAccountsToken]);
+    if (openedToken === resetToken) return;
+    setOpenedToken(resetToken);
+    openPage(consumeMoneyPageRequest() ?? firstPage);
+  }, [firstPage, openPage, openedToken, resetToken]);
 
+  const pagesRef = useRef(pages);
+  pagesRef.current = pages;
   useEffect(() => {
-    // The tab just pressed is in the pane that is now hidden, so a screen
-    // reader is moved to the same tab on the page that took its place.
-    if (!tabPressedRef.current) return;
-    tabPressedRef.current = false;
-    void AccessibilityInfo.isScreenReaderEnabled().then((enabled) => {
-      const selectedTab = selectedTabRefs.current[tab];
-      if (enabled && selectedTab) AccessibilityInfo.sendAccessibilityEvent(selectedTab, 'focus');
+    if (page) return undefined;
+    let isMounted = true;
+    void loadLastMoneyPage().then((last) => {
+      if (isMounted) setPage((current) => current ?? last ?? pagesRef.current[0]!);
     });
-  }, [tab]);
+    return () => {
+      isMounted = false;
+    };
+  }, [page]);
 
-  const topInset = insets.top;
-  const tabs: (InsightSubTabOption & { value: AssetsTabName })[] = [
-    { value: 'accounts', label: String(I18n.t('assets.tab_accounts')), icon: 'settings/accounts' },
-    {
-      value: 'investments',
-      label: String(I18n.t('assets.tab_investments')),
-      icon: 'settings/investments',
-    },
-    {
-      value: 'goals',
-      label: String(I18n.t('assets.tab_goals')),
-      icon: 'insights/piggy-bank-coins',
-    },
-    { value: 'items', label: String(I18n.t('assets.tab_items')), icon: 'settings/items' },
-  ];
+  // Back to the first page once the tab is left, so it is there on the next visit.
+  const isTabActive = useContext(TabActiveContext);
+  useEffect(() => {
+    if (isTabActive || stayOnPage) return;
+    setPage(firstPage);
+    rememberMoneyPage(firstPage);
+  }, [firstPage, isTabActive, stayOnPage]);
 
-  const chromeFor = (pane: AssetsTabName): AssetsPaneChrome => ({
-    leading:
-      pane === 'accounts' || pane === 'investments' ? (
-        <Button
-          size="icon"
-          variant="secondary"
-          haptic="selection"
-          className="h-10 w-10 rounded-full"
-          accessibilityLabel={I18n.t('settings.title')}
-          onPress={pane === 'investments' ? onOpenInvestmentSettings : onOpenAccountSettings}
-        >
-          <ClayIcon name="ui/settings" size={24} flatSize={18} />
-        </Button>
-      ) : null,
-    trailing:
-      pane === 'items' ? (
-        <AddIconButton onPress={onAddItem} accessibilityLabel={I18n.t('items.add')} />
-      ) : pane === 'goals' ? (
-        goalsActions
-      ) : (
-        <AddIconButton
-          onPress={pane === 'investments' ? onAddInvestment : onAddAccount}
-          accessibilityLabel={I18n.t('accounts.new_account')}
-        />
-      ),
-    tabs: (
-      <InsightSubTabs
-        options={tabs}
-        selectedValue={pane}
-        selectedTabRef={(node) => {
-          selectedTabRefs.current[pane] = node;
-        }}
-        onSelect={(next) => {
-          if (next === pane) return;
-          void triggerHaptic('selection');
-          tabPressedRef.current = true;
-          handleTabChange(next as AssetsTabName);
-        }}
-      />
+  const chromeFor = (pane: MoneyPage): AssetsPaneChrome => ({
+    settings: (
+      <Button
+        size="icon"
+        variant="secondary"
+        haptic="selection"
+        className="h-10 w-10 rounded-full border border-border/30 bg-card shadow-soft"
+        accessibilityLabel={I18n.t('settings.title')}
+        onPress={() => onOpenSettings(pane)}
+      >
+        <ClayIcon name="ui/settings" size={24} flatSize={18} />
+      </Button>
     ),
+    add: addButtons[pane],
   });
 
   return (
-    <View className="flex-1 bg-background" style={{ paddingTop: topInset }}>
+    <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
+      <TabletContentContainer maxWidth={maxWidth}>
+        <MoneyTabStrip
+          pages={pages}
+          selected={shownPage ?? firstPage}
+          onSelect={(next) => {
+            if (next === shownPage) return;
+            void triggerHaptic('selection');
+            openPage(next);
+          }}
+        />
+      </TabletContentContainer>
       <View className="flex-1">
-        <MountedPane
-          active={tab === 'accounts'}
-          chrome={chromeFor('accounts')}
-          render={renderAccounts}
-        />
-        <MountedPane
-          active={tab === 'investments'}
-          chrome={chromeFor('investments')}
-          render={renderInvestments}
-        />
-        <MountedPane active={tab === 'goals'} chrome={chromeFor('goals')} render={renderGoals} />
-        <MountedPane active={tab === 'items'} chrome={chromeFor('items')} render={renderItems} />
+        {pages.map((pane) => (
+          <MountedPane
+            key={pane}
+            active={pane === shownPage}
+            chrome={chromeFor(pane)}
+            render={render[pane]}
+          />
+        ))}
       </View>
     </View>
   );

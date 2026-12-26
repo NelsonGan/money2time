@@ -23,6 +23,7 @@ import { currencyNameForCode, currencySymbolForCode } from '~/utils/currency';
 import { formatCurrency } from '~/utils/formatters';
 
 import { NEWS_SEARCH_EXAMPLES } from '../newsSearchExamples';
+import { useRound } from '../useRound';
 import { homeMoney } from './GroupsTimesReceiptsShowcases';
 
 interface ShowcaseProps {
@@ -30,18 +31,6 @@ interface ShowcaseProps {
 }
 
 // The showcases draw the real screens in miniature, with the app's own copy.
-
-/** Goes round `count` steps, or stays on the first with Reduce Motion on. */
-function useRound(count: number, everyMs: number): number {
-  const reduceMotion = useReducedMotion();
-  const [step, setStep] = useState(0);
-  useEffect(() => {
-    if (reduceMotion) return undefined;
-    const timer = setInterval(() => setStep((now) => (now + 1) % count), everyMs);
-    return () => clearInterval(timer);
-  }, [count, everyMs, reduceMotion]);
-  return step;
-}
 
 const FRONT_SHARE = 0.76;
 const BACK_SHARE = 0.6;

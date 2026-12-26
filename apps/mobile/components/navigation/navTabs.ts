@@ -16,13 +16,9 @@ export type TabName =
   | 'insights'
   | 'albums'
   | 'settings'
-  | 'goals'
-  | 'recurring'
-  | 'instalments'
   | 'reimbursements'
   | 'receipts'
-  | 'settleUp'
-  | 'taxRelief';
+  | 'settleUp';
 
 /** Every page that can sit in the bar, in the order "More pages" lists them. */
 export const ALL_NAV_TABS: readonly TabName[] = [
@@ -31,14 +27,16 @@ export const ALL_NAV_TABS: readonly TabName[] = [
   'insights',
   'albums',
   'settings',
-  'goals',
-  'recurring',
-  'instalments',
   'reimbursements',
   'receipts',
   'settleUp',
-  'taxRelief',
 ];
+
+/**
+ * Pages of the Money tab that could once sit in the bar too. A stored bar with
+ * one of them reads as the default bar, which has that tab (Accounts).
+ */
+const RETIRED_NAV_TABS: readonly unknown[] = ['goals', 'recurring', 'instalments', 'taxRelief'];
 
 export const DEFAULT_NAV_TABS: readonly TabName[] = [
   'calendar',
@@ -77,6 +75,7 @@ export function parseNavTabs(rawValue: string | null | undefined): TabName[] {
   try {
     const parsed: unknown = JSON.parse(rawValue);
     if (!Array.isArray(parsed)) return [...DEFAULT_NAV_TABS];
+    if (parsed.some((tab) => RETIRED_NAV_TABS.includes(tab))) return [...DEFAULT_NAV_TABS];
     // A page a later version added and this one does not know is dropped
     // rather than throwing the whole bar away.
     const tabs = parsed.filter(isNavTab);

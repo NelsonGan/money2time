@@ -123,7 +123,6 @@ const fil = {
     name: 'Money2Time',
   },
   nav: {
-    tab_goals: 'Mga goal',
     tab_recurring: 'Paulit-ulit',
     tab_reimbursements: 'Mga reimbursement',
     tab_receipts: 'Mga Resibo',
@@ -187,6 +186,21 @@ const fil = {
       'Maaaring iba ang rate na ito sa mga dating rate. Mananatili ang halaga at pera ng mga account, tala at badyet.',
   },
   news: {
+    money_in_one_tab: {
+      title: 'Isang tab para sa lahat ng pera mo',
+      oneTab: {
+        title: 'Lahat ng pera mo sa isang tab',
+        body: 'Katabi na ng mga account mo ang mga investment, bayarin, goal, budget, hulugan, tax relief at item, sa itaas ng Mga account. Mag-tap ng icon para lumipat.',
+      },
+      order: {
+        title: 'Ayusin ayon sa gusto mo',
+        body: 'Sa Mga setting > Pera, i-tap ang mga arrow sa itaas at i-drag sa unahan ang paborito mong page. I-on ang "Manatili sa huling page" para bumalik kung saan ka huminto.',
+      },
+      bottomBar: {
+        title: 'Maaaring nagbago ang bottom bar mo',
+        body: 'Lumipat sa Mga account ang Mga Goal, Paulit-ulit, Hulugan at Tax Relief mula sa bottom bar. Kung may isa ka roon, bumalik na sa default ang bar mo at sa Kalendaryo na nagbubukas ang app. Para magbukas ulit sa page na iyon, unahin ang Mga account sa bar at unahin ang page sa Mga setting > Pera.',
+      },
+    },
     calendar_cards_search_totals: {
       title: 'Kalendaryo ng bayarin, payment card at iba pa',
       calendar: {
@@ -399,7 +413,7 @@ const fil = {
       },
       bottomBar: {
         title: 'Gawing iyo ang bottom bar',
-        body: 'Piliin kung aling mga page ang nasa bottom bar at i-drag ang mga ito sa anumang pagkakasunod-sunod. Magdagdag ng Mga goal, Paulit-ulit, Mga Resibo at iba pa. Ang unang page ang magiging home screen mo. Makikita ito sa Mga setting > Display > Bottom bar.',
+        body: 'Piliin kung aling mga page ang nasa bottom bar at i-drag ang mga ito sa anumang pagkakasunod-sunod. Magdagdag ng Mga Resibo, Mga Balanse, Mga reimbursement at iba pa. Ang unang page ang magiging home screen mo. Makikita ito sa Mga setting > Display > Bottom bar.',
       },
     },
     transaction_updates: {
@@ -642,6 +656,7 @@ const fil = {
       open_tax_relief: 'Buksan ang Tax Relief',
       open_reimbursements: 'Buksan ang Mga reimbursement',
       open_accounts_tab: 'Buksan ang Mga Account',
+      open_money: 'Buksan ang Pera',
       open_friend_groups: 'Buksan ang mga grupo ng kaibigan',
       open_display_settings: 'Buksan ang Display',
       open_mcp: 'I-set up ang MCP',
@@ -1821,8 +1836,10 @@ const fil = {
     },
     section_personal: 'Mga Kagustuhan',
     section_money: 'Pera',
+    stay_on_last_page: 'Manatili sa huling page',
+    stay_on_last_page_hint:
+      'Bubukas ang Mga account sa page na iniwan mo. Kapag naka-off, palagi itong bubukas sa unang page.',
     section_trips: 'Biyahe at hatian',
-    section_claims: 'Mga resibo at claim',
     section_data: 'Data',
     section_support: 'Tulong at Tungkol sa',
     profile_member_since: 'Sinusubaybayan mula {{date}}',
@@ -2267,7 +2284,6 @@ const fil = {
     delete_confirm: 'Burahin ang “{{name}}”? Hindi na ito maibabalik.',
     due_tomorrow: 'Bukas',
     paused_section: 'Naka-pause',
-    settings_title: 'Mga setting ng paulit-ulit',
     highlight_label: 'Kulayan ang mga paulit-ulit na entry',
     highlight_hint:
       'Ang mga entry na idinadagdag ng iyong mga paulit-ulit na rule ay may malambot na lavender na background sa iyong mga listahan ng transaksyon, para makilala mo ang mga ito mula sa mga tinype mo.',
@@ -2598,6 +2614,7 @@ const fil = {
     pay_credit_card: 'Bayaran ang credit card',
     pay_from: 'Bayaran mula sa',
     payment_note_placeholder: 'Tala ng bayad',
+    groups_title: 'Mga grupo ng account',
     create_group: 'Gumawa ng grupo',
     create_group_placeholder: 'Mga Gastos',
     group_name: 'Pangalan ng grupo',
@@ -2607,6 +2624,8 @@ const fil = {
     empty_group_accounts: 'Wala pang account sa grupong ito',
     delete_group_title: 'Burahin ang grupo?',
     delete_group_message: 'Ang mga account sa grupong ito ay ilililipat sa Walang grupo.',
+    empty_title: 'Wala pang account',
+    empty_message: 'Idagdag ang bangko, cash o card mo para makita kung magkano ang mayroon ka.',
     empty_groups_title: 'Wala pang grupo',
     empty_groups_message: 'Gumawa ng grupo para ayusin ang mga account',
     empty_period_title: 'Walang transaksyon sa panahong ito',
@@ -4049,8 +4068,6 @@ const fil = {
       tax: 'Tinatayang buwis',
       balance: 'Tinatayang balanseng babayaran',
       even: 'Wala nang babayaran',
-      detail: 'Buwis na babayaran {{payable}} · Nabayaran na {{paid}}',
-      chargeable_detail: 'Kitang may buwis {{chargeable}}',
       tax_saved: 'Natipid na buwis',
       add_income: 'Idagdag ang kita mo para makita ang refund mo.',
       add_income_tax: 'Idagdag ang kita mo para makita ang tinatayang buwis mo.',

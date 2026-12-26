@@ -1,25 +1,15 @@
-import {
-  CalendarClock,
-  CalendarDays,
-  Clock,
-  GripVertical,
-  Package,
-  Wallet,
-} from 'lucide-react-native';
-import React, { useCallback, useMemo } from 'react';
+import { CalendarDays, Clock, GripVertical, Wallet } from 'lucide-react-native';
+import React, { useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, { useAnimatedRef } from 'react-native-reanimated';
-import type { Edge } from 'react-native-safe-area-context';
 import Sortable from 'react-native-sortables';
 
 import { EmptyState } from '~/components/feedback/EmptyState';
 import { useContentFrame } from '~/components/layout/ContentFrame';
 import { useBottomNavScrollReporter } from '~/components/navigation/BottomNavMinimize';
 import {
-  AddIconButton,
   ItemIcon,
   SETTINGS_LIST_BOTTOM_PADDING,
-  SettingsHeader,
   SettingsPageLayout,
   Text,
   TimeValueInline,
@@ -28,8 +18,8 @@ import {
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
 import { AssetsHeader } from '~/features/items/components/AssetsHeader';
+import { MONEY_PAGE_META } from '~/features/money/lib/moneyPages';
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
-import { useProGate } from '~/hooks/useProGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
@@ -47,13 +37,7 @@ import {
 } from '~/utils/formatters';
 
 interface ItemsScreenProps {
-  /** When provided, renders a standalone header with this back action (settings push). */
-  onBack?: () => void;
-  /** Opens the add/edit editor. In embedded mode the host gates + provides the add button. */
   onOpenItem: (itemId?: string) => void;
-  /** Embedded inside the assets tab host (no own header / add button). */
-  embedded?: boolean;
-  safeAreaEdges?: Edge[];
 }
 
 const ITEM_CARD_GAP = 10;
@@ -247,16 +231,11 @@ function ItemCard({
   );
 }
 
-export function ItemsScreen({
-  onBack,
-  onOpenItem,
-  embedded = false,
-  safeAreaEdges = ['top'],
-}: ItemsScreenProps) {
+/** The Items pane of the Money tab, which gives it its buttons and tabs. */
+export function ItemsScreen({ onOpenItem }: ItemsScreenProps) {
   const { items, settings, rateTable, reorderItems } = useApp();
   const mask = amountMaskOf(settings);
   const hideTotals = mask !== 'none';
-  const { checkLimit } = useProGate();
   const themeColors = useThemeColors();
   const listNavInset = useSettingsBottomNavInset(SETTINGS_LIST_BOTTOM_PADDING);
   const reportBottomNavScroll = useBottomNavScrollReporter();
@@ -273,11 +252,6 @@ export function ItemsScreen({
     (pageWidth - spacing.lg * 2 - ITEM_CARD_GAP * (wideColumns.columns - 1)) / wideColumns.columns,
     0,
   );
-
-  const handleAdd = useCallback(() => {
-    if (!checkLimit('items', items.length)) return;
-    onOpenItem();
-  }, [checkLimit, items.length, onOpenItem]);
 
   // Totals are summed in the reporting currency: each item's native-currency
   // amount is converted via the FX table so mixed-currency items aggregate
@@ -307,36 +281,22 @@ export function ItemsScreen({
         hideTotals ? MASKED_VALUE : formatMoney(summary.totalValue, settings.currencyCode, settings)
       }
       stats={[
-        {
-          icon: showTime ? Clock : CalendarClock,
-          text: `${dailyCost} ${I18n.t('items.per_day')}`,
-        },
-        { icon: Package, text: `${I18n.t('items.summary_counts')} ${items.length}` },
+        { label: String(I18n.t('items.summary_daily_cost')), value: dailyCost },
+        { label: String(I18n.t('items.summary_counts')), value: String(items.length) },
       ]}
     />
   );
 
   return (
-    <SettingsPageLayout edges={safeAreaEdges} contentMaxWidth={wideColumns.maxWidth}>
-      {!embedded ? (
-        <View className="px-5">
-          <SettingsHeader
-            className="px-0 pt-5 pb-3"
-            onBack={onBack}
-            title={I18n.t('items.title')}
-            rightAccessory={
-              <AddIconButton onPress={handleAdd} accessibilityLabel={I18n.t('items.add')} />
-            }
-          />
-        </View>
-      ) : null}
-
-      {embedded || items.length > 0 ? header : null}
+    <SettingsPageLayout edges={[]} contentMaxWidth={wideColumns.maxWidth}>
+      {header}
 
       {items.length === 0 ? (
         <EmptyState
           title={I18n.t('items.empty_title')}
           message={I18n.t('items.empty_message')}
+          action={{ label: I18n.t('items.add'), onPress: () => onOpenItem() }}
+          tutorial={MONEY_PAGE_META.items.tutorial}
           mascotMood="curious"
           animateIn={false}
         />

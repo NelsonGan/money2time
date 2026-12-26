@@ -4,8 +4,6 @@ import {
   ActivityIndicator,
   Platform,
   Pressable,
-  ScrollView,
-  type ScrollViewInstance,
   type StyleProp,
   StyleSheet,
   Switch,
@@ -13,7 +11,7 @@ import {
   type ViewInstance,
   type ViewStyle,
 } from 'react-native';
-import Animated, { FadeOut } from 'react-native-reanimated';
+import Animated, { type AnimatedRef, FadeOut, useAnimatedRef } from 'react-native-reanimated';
 
 import { spacing } from '~/constants/designSystem';
 import { useStableSafeAreaInsets } from '~/hooks/useStableSafeAreaInsets';
@@ -139,6 +137,7 @@ export function SettingsRowsPage({
   children,
   overlay,
   rightAccessory,
+  scrollRef: givenScrollRef,
 }: {
   title: string;
   /** Explains the page behind an info button beside its title. */
@@ -148,6 +147,8 @@ export function SettingsRowsPage({
   /** Sheets, and anything else that does not scroll. */
   overlay?: React.ReactNode;
   rightAccessory?: React.ReactNode;
+  /** For rows that are dragged, which scroll the page at its ends. */
+  scrollRef?: AnimatedRef<Animated.ScrollView>;
 }) {
   const bottomNavInset = useSettingsBottomNavInset();
   // Outside the tabs there is no bar to clear, but there is the system's own.
@@ -155,7 +156,8 @@ export function SettingsRowsPage({
   const bottomInset = bottomNavInset ?? {
     paddingBottom: SETTINGS_FORM_BOTTOM_PADDING + insets.bottom,
   };
-  const scrollRef = useRef<ScrollViewInstance>(null);
+  const ownScrollRef = useAnimatedRef<Animated.ScrollView>();
+  const scrollRef = givenScrollRef ?? ownScrollRef;
   return (
     <SettingsPageLayout>
       <View style={styles.header}>
@@ -167,7 +169,7 @@ export function SettingsRowsPage({
           rightAccessory={rightAccessory}
         />
       </View>
-      <ScrollView
+      <Animated.ScrollView
         ref={scrollRef}
         className="flex-1"
         contentContainerStyle={[styles.scrollContent, bottomInset]}
@@ -177,7 +179,7 @@ export function SettingsRowsPage({
         <ShownSettingScope scrollRef={scrollRef} style={styles.groups}>
           {children}
         </ShownSettingScope>
-      </ScrollView>
+      </Animated.ScrollView>
       {overlay}
     </SettingsPageLayout>
   );
@@ -238,6 +240,8 @@ interface SettingsRowProps {
   /** Drawn in place of `icon`, e.g. a category's own. */
   leading?: React.ReactNode;
   label: string;
+  /** Names the group it is at the top of, so it stands out from the rows under it. */
+  heading?: boolean;
   /** Explains the row behind an info button. A pressed row also says it to a screen reader. */
   info?: string;
   /** What is chosen now, in words. */
@@ -265,6 +269,7 @@ export function SettingsRow({
   icon: Icon,
   leading,
   label,
+  heading = false,
   info,
   value,
   detail,
@@ -286,7 +291,7 @@ export function SettingsRow({
       <View className="min-w-0 flex-1">
         <View className="flex-row items-center gap-1.5">
           <Text
-            variant="body"
+            variant={heading ? 'bodyStrong' : 'body'}
             tone={danger ? 'error' : 'default'}
             className="shrink"
             // One long word would break in the middle, so it shrinks to fit instead.

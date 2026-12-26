@@ -380,6 +380,11 @@ export const settingsTable = sqliteTable('settings', {
   // The bottom bar's tabs, in order. Null means the default set; parse with
   // parseNavTabs.
   navTabsJson: text('nav_tabs_json'),
+  // The order of the Money tab's pages (migration 121). Null means the usual one;
+  // parse with parseMoneyPages.
+  moneyPagesJson: text('money_pages_json'),
+  /** The Money tab opens on the page it was left on, not the first one. Off by default. */
+  stayOnMoneyPage: integer('stay_on_money_page', { mode: 'boolean' }).notNull().default(false),
   // Saved offline split-bill friend group presets (`[{ id, name, members }]`).
   splitPresetsJson: text('split_presets_json'),
   // Payment alerts: Android apps, selected accounts and capture preferences.

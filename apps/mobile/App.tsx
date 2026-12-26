@@ -56,6 +56,7 @@ import { TabActiveContext } from '~/components/navigation/TabActiveContext';
 import { TodayJumpFab } from '~/components/navigation/TodayJumpFab';
 import {
   AccountLogoPickerSheet,
+  AddIconButton,
   CategoryIconPickerSheet,
   ItemIconPickerSheet,
   SubscriptionLogoPickerSheet,
@@ -101,6 +102,7 @@ import {
   setPendingCategoryAllocation,
 } from '~/features/budget/lib/categoryAllocationBridge';
 import {
+  BudgetPane,
   BudgetTemplateEditorScreen,
   BudgetTemplatesScreen,
   CategoryAllocationScreen,
@@ -111,12 +113,7 @@ import { CloudSyncProvider } from '~/features/cloudSync/CloudSyncContext';
 import { CloudSyncPromptHost } from '~/features/cloudSync/components/CloudSyncPromptHost';
 import { AddGoalButton } from '~/features/goals/components/AddGoalButton';
 import { GoalCelebrationOverlay } from '~/features/goals/components/GoalCelebrationOverlay';
-import {
-  GoalDetailScreen,
-  GoalEditorScreen,
-  GoalsScreen,
-  GoalsTabScreen,
-} from '~/features/goals/screens';
+import { GoalDetailScreen, GoalEditorScreen, GoalsScreen } from '~/features/goals/screens';
 import { InsightsDrilldownScreen, InsightsScreen } from '~/features/insights/screens';
 import { useCanStartInstalmentPlan } from '~/features/instalments/hooks/useCanStartInstalmentPlan';
 import { InstalmentPlanScreen } from '~/features/instalments/screens/InstalmentPlanScreen';
@@ -134,7 +131,6 @@ import {
   InvestmentMoveScreen,
   InvestmentPayoutScreen,
   InvestmentRateScreen,
-  InvestmentSettingsScreen,
   InvestmentSplitScreen,
   PastPricesScreen,
   UpdatePricesScreen,
@@ -147,6 +143,8 @@ import {
 import { ItemEditorScreen, ItemsScreen } from '~/features/items/screens';
 import { LedgerProGuard } from '~/features/ledgers/components/LedgerProGuard';
 import { LoanPayoffOverlay } from '~/features/loans/components';
+import { MONEY_PAGE_META, type MoneyPage, parseMoneyPages } from '~/features/money/lib/moneyPages';
+import { MoneySettingsScreen } from '~/features/money/screens/MoneySettingsScreen';
 import { FeatureAnnouncementModal } from '~/features/news/components/FeatureAnnouncementModal';
 import type { FeatureAnnouncement } from '~/features/news/featureAnnouncements';
 import { OnboardingFlow } from '~/features/onboarding/screens';
@@ -197,7 +195,9 @@ import {
   AccountEditorScreen,
   AccountGroupEditorScreen,
   AccountsScreen,
+  AddRecurringButton,
   AutoBackupScreen,
+  CalendarDesignScreen,
   CardDesignPickerScreen,
   CategoryEditorScreen,
   ExchangeRatesScreen,
@@ -210,7 +210,6 @@ import {
   ReceiptsScreen,
   RecurringRuleScreen,
   RecurringScreen,
-  RecurringSettingsScreen,
   RecurringTemplateScreen,
   SettingsStack,
   ShareAndEarnScreen,
@@ -224,7 +223,7 @@ import { TaxGroupScreen } from '~/features/taxRelief/screens/TaxGroupScreen';
 import { TaxIncomeScreen } from '~/features/taxRelief/screens/TaxIncomeScreen';
 import { TaxLineScreen } from '~/features/taxRelief/screens/TaxLineScreen';
 import { TaxProfileSetupScreen } from '~/features/taxRelief/screens/TaxProfileSetupScreen';
-import { TaxReliefScreen } from '~/features/taxRelief/screens/TaxReliefScreen';
+import { AddTaxProfileButton, TaxReliefScreen } from '~/features/taxRelief/screens/TaxReliefScreen';
 import { QuickAddWarmup } from '~/features/transactions/components/QuickAddWarmup';
 import { ReceiptCameraSheet } from '~/features/transactions/components/ReceiptCameraSheet';
 import {
@@ -305,6 +304,7 @@ import { triggerHaptic } from '~/services/haptics';
 import { subscribeOpenHourlyValueRequest } from '~/services/hourlyValueNavigation';
 import { requestFocusInsight } from '~/services/insightsNavigation';
 import { startMetaAppEvents } from '~/services/metaAppEvents';
+import { requestOpenMoneyPage } from '~/services/moneyNavigation';
 import { subscribeNotificationResponses } from '~/services/notifications';
 import { readNotificationScanHistory } from '~/services/notificationScanHistory';
 import { startOtaUpdates } from '~/services/otaUpdates';
@@ -411,13 +411,9 @@ const MemoInsightsScreen = React.memo(InsightsScreen);
 const MemoAlbumsScreen = React.memo(AlbumsScreen);
 const MemoSettingsStack = React.memo(SettingsStack);
 const MemoAssetsTab = React.memo(AssetsTab);
-const MemoGoalsTabScreen = React.memo(GoalsTabScreen);
-const MemoRecurringScreen = React.memo(RecurringScreen);
 const MemoReimbursementsScreen = React.memo(ReimbursementsScreen);
-const MemoInstalmentPlansScreen = React.memo(InstalmentPlansScreen);
 const MemoReceiptsScreen = React.memo(ReceiptsScreen);
 const MemoSettleUpScreen = React.memo(SettleUpScreen);
-const MemoTaxReliefScreen = React.memo(TaxReliefScreen);
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
@@ -438,7 +434,6 @@ const TWO_PANE_TABS: ReadonlySet<MainTab> = new Set<MainTab>(['calendar', 'insig
 const WIDE_TABS: ReadonlySet<MainTab> = new Set<MainTab>([
   'accounts',
   'albums',
-  'goals',
   'receipts',
   'settings',
 ]);
@@ -709,7 +704,7 @@ function MainShellScreen({
           text: I18n.t('accounts.title'),
           onPress: () => {
             dismissPrompt();
-            setActiveTab('accounts');
+            requestOpenMoneyPage('accounts');
           },
         },
         {
@@ -1019,9 +1014,15 @@ function MainShellScreen({
     [navigation],
   );
 
-  const openAccountSettings = useCallback(() => {
-    navigation.navigate('SettingsAccounts');
-  }, [navigation]);
+  const openMoneySettings = useCallback(() => navigation.navigate('MoneySettings'), [navigation]);
+  // From the gear on one of its pages: at that page's section.
+  const openMoneySection = useCallback(
+    (page: MoneyPage) => {
+      setSettingToShow(String(I18n.t(MONEY_PAGE_META[page].labelKey)));
+      openMoneySettings();
+    },
+    [openMoneySettings],
+  );
 
   const openRecurringEditor = useCallback(
     (ruleId?: string) => {
@@ -1090,10 +1091,6 @@ function MainShellScreen({
   );
   const openSettleUp = useCallback(() => navigation.navigate('SettleUp'), [navigation]);
   const openFriendGroups = useCallback(() => navigation.navigate('FriendGroups'), [navigation]);
-  const openInstalments = useCallback(
-    () => navigation.navigate('SettingsInstalments'),
-    [navigation],
-  );
   const openTutorials = useCallback(() => {
     void trackEvent(AnalyticsEvents.TUTORIAL_LIST_OPENED, {
       source: 'settings',
@@ -1108,7 +1105,6 @@ function MainShellScreen({
     [navigation],
   );
   const openSpendingMap = useCallback(() => navigation.navigate('SpendingMap'), [navigation]);
-  const openItemEditorFromAssets = useCallback(() => openItemEditor(), [openItemEditor]);
   const openAddTransactionForAccount = useCallback(
     (accountId: string) =>
       navigation.navigate('AddTransactionDetailed', {
@@ -1126,19 +1122,6 @@ function MainShellScreen({
       ),
     [openActivityBreakdownInsight, monthCycle],
   );
-  const renderAssetsItems = useCallback(
-    () => <ItemsScreen embedded safeAreaEdges={[]} onOpenItem={openItemEditor} />,
-    [openItemEditor],
-  );
-  const renderAssetsGoals = useCallback(
-    () => <GoalsScreen embedded onOpenGoal={openGoalDetail} onOpenGoalEditor={openGoalEditor} />,
-    [openGoalDetail, openGoalEditor],
-  );
-  const assetsGoalsActions = useMemo(
-    () => <AddGoalButton onOpenGoalEditor={openGoalEditor} />,
-    [openGoalEditor],
-  );
-
   const openAccountEditor = useCallback(
     (params?: { accountId?: string; presetGroupName?: string; presetType?: AccountType }) => {
       if (!params?.accountId && !canAddAccount(params?.presetType)) return;
@@ -1152,10 +1135,6 @@ function MainShellScreen({
   const openNewInvestment = useCallback(
     () => openAccountEditor({ presetType: 'investment' }),
     [openAccountEditor],
-  );
-  const openInvestmentSettings = useCallback(
-    () => navigation.navigate('SettingsInvestments'),
-    [navigation],
   );
   const openUpdateAllPrices = useCallback(() => navigation.navigate('UpdatePrices'), [navigation]);
   const openInvestment = useCallback(
@@ -1267,11 +1246,6 @@ function MainShellScreen({
     requestOpenTab('settings');
     requestOpenSettingsScreen('ReimbursementSettings');
   }, []);
-  // Its own root route (not the Settings tab's stack), so Back returns to the tab.
-  const openRecurringSettings = useCallback(
-    () => navigation.navigate('SettingsRecurringSettings'),
-    [navigation],
-  );
   const openReceiptSettings = useCallback(() => {
     requestOpenTab('settings');
     requestOpenSettingsScreen('ReceiptSettings');
@@ -1298,12 +1272,75 @@ function MainShellScreen({
   );
   const addInstalmentPlan = useAddInstalmentPlan(navigation);
 
-  // The Recurring page has its own + (a new rule) in the same corner, so the
-  // shell's steps aside while it is on screen: as a tab, or pushed in Settings.
-  const recurringOnScreen =
-    activeTab === 'recurring' ||
-    (activeTab === 'settings' && settingsCurrentScreen === 'Recurring');
-  const showAddFab = showsTransactionFab(activeTab, navTabs) && !recurringOnScreen;
+  const moneyPages = useMemo(
+    () => parseMoneyPages(settings.moneyPagesJson),
+    [settings.moneyPagesJson],
+  );
+  // Stable, so a shell re-render does not re-render the pages (`PaneBody`).
+  // The two that change when the tab is opened again are kept apart from the rest.
+  const renderOtherMoneyPage = useMemo(
+    () => ({
+      goals: () => <GoalsScreen onOpenGoal={openGoalDetail} onOpenGoalEditor={openGoalEditor} />,
+      items: () => <ItemsScreen onOpenItem={openItemEditor} />,
+      budget: () => (
+        <BudgetPane
+          onOpenTemplateEditor={openBudgetTemplateEditor}
+          onOpenBudgetEditor={openPeriodBudgetEditor}
+          onCreateCustomBudget={openCustomBudgetCreator}
+          onOpenDrilldown={openInsightsDrilldown}
+        />
+      ),
+      recurring: () => <RecurringScreen onOpenEditor={openRecurringEditor} />,
+      instalments: () => (
+        <InstalmentPlansScreen onOpenPlan={openInstalmentPlan} onAddPlan={addInstalmentPlan} />
+      ),
+      taxRelief: () => <TaxReliefScreen />,
+    }),
+    [
+      addInstalmentPlan,
+      openBudgetTemplateEditor,
+      openCustomBudgetCreator,
+      openGoalDetail,
+      openGoalEditor,
+      openInsightsDrilldown,
+      openInstalmentPlan,
+      openItemEditor,
+      openPeriodBudgetEditor,
+      openRecurringEditor,
+    ],
+  );
+  const renderMoneyPage = useMemo<Record<MoneyPage, () => React.ReactNode>>(
+    () => ({
+      ...renderOtherMoneyPage,
+      accounts: renderAssetsAccounts,
+      investments: renderAssetsInvestments,
+    }),
+    [renderAssetsAccounts, renderAssetsInvestments, renderOtherMoneyPage],
+  );
+  const moneyAddButtons = useMemo<Record<MoneyPage, React.ReactNode>>(() => {
+    const add = (label: string, onPress: () => void) => (
+      <AddIconButton onPress={onPress} accessibilityLabel={I18n.t(label)} />
+    );
+    return {
+      accounts: add('accounts.new_account', openNewAccount),
+      investments: add('investments.add', openNewInvestment),
+      goals: <AddGoalButton onOpenGoalEditor={openGoalEditor} />,
+      items: add('items.add', () => openItemEditor()),
+      budget: add('budget.new_template', () => openBudgetTemplateEditor()),
+      recurring: <AddRecurringButton onOpenEditor={openRecurringEditor} />,
+      instalments: add('instalments.new_plan', addInstalmentPlan),
+      taxRelief: <AddTaxProfileButton />,
+    };
+  }, [
+    addInstalmentPlan,
+    openBudgetTemplateEditor,
+    openGoalEditor,
+    openItemEditor,
+    openNewAccount,
+    openNewInvestment,
+    openRecurringEditor,
+  ]);
+  const showAddFab = showsTransactionFab(activeTab, navTabs);
 
   const shouldHideBottomNav =
     (activeTab === 'calendar' && isCalendarSelectionMode) ||
@@ -1391,17 +1428,12 @@ function MainShellScreen({
             active={activeTab === 'accounts'}
           >
             <MemoAssetsTab
-              resetToAccountsToken={accountsResetToken}
-              onAddItem={openItemEditorFromAssets}
-              onOpenAccountSettings={openAccountSettings}
-              onAddAccount={openNewAccount}
-              renderAccounts={renderAssetsAccounts}
-              renderInvestments={renderAssetsInvestments}
-              onOpenInvestmentSettings={openInvestmentSettings}
-              onAddInvestment={openNewInvestment}
-              renderGoals={renderAssetsGoals}
-              goalsActions={assetsGoalsActions}
-              renderItems={renderAssetsItems}
+              pages={moneyPages}
+              render={renderMoneyPage}
+              addButtons={moneyAddButtons}
+              onOpenSettings={openMoneySection}
+              stayOnPage={settings.stayOnMoneyPage}
+              resetToken={accountsResetToken}
             />
           </MountedTab>
         ) : null}
@@ -1459,8 +1491,6 @@ function MainShellScreen({
           <MemoSettingsStack
             resetToRootToken={settingsResetToken}
             scrollToTopToken={settingsScrollTopToken}
-            onOpenRecurringEditor={openRecurringEditor}
-            onOpenItemEditor={openItemEditor}
             onOpenAccountEditor={openAccountEditor}
             onOpenPayCreditCard={openPayCreditCard}
             onOpenCreateGroup={openAccountGroupEditor}
@@ -1470,7 +1500,7 @@ function MainShellScreen({
             onOpenProPaywall={openProPaywall}
             onOpenSettleUp={openSettleUp}
             onOpenFriendGroups={openFriendGroups}
-            onOpenInstalments={openInstalments}
+            onOpenMoneySettings={openMoneySettings}
             onOpenTutorials={openTutorials}
             onOpenMcpTutorial={openMcpTutorial}
             onOpenSpendingMap={openSpendingMap}
@@ -1479,39 +1509,6 @@ function MainShellScreen({
             onScreenChange={handleSettingsScreenChange}
           />
         </MountedTab>
-        {hostsTab('goals') ? (
-          <MountedTab
-            name="goals"
-            resetKey={settings.activeLedgerId}
-            active={activeTab === 'goals'}
-          >
-            <MemoGoalsTabScreen onOpenGoal={openGoalDetail} onOpenGoalEditor={openGoalEditor} />
-          </MountedTab>
-        ) : null}
-        {hostsTab('recurring') ? (
-          <MountedTab
-            name="recurring"
-            resetKey={settings.activeLedgerId}
-            active={activeTab === 'recurring'}
-          >
-            <MemoRecurringScreen
-              onOpenEditor={openRecurringEditor}
-              onOpenSettings={openRecurringSettings}
-            />
-          </MountedTab>
-        ) : null}
-        {hostsTab('instalments') ? (
-          <MountedTab
-            name="instalments"
-            resetKey={settings.activeLedgerId}
-            active={activeTab === 'instalments'}
-          >
-            <MemoInstalmentPlansScreen
-              onOpenPlan={openInstalmentPlan}
-              onAddPlan={addInstalmentPlan}
-            />
-          </MountedTab>
-        ) : null}
         {hostsTab('reimbursements') ? (
           <MountedTab
             name="reimbursements"
@@ -1519,15 +1516,6 @@ function MainShellScreen({
             active={activeTab === 'reimbursements'}
           >
             <MemoReimbursementsScreen onOpenSettings={openReimbursementSettings} />
-          </MountedTab>
-        ) : null}
-        {hostsTab('taxRelief') ? (
-          <MountedTab
-            name="taxRelief"
-            resetKey={settings.activeLedgerId}
-            active={activeTab === 'taxRelief'}
-          >
-            <MemoTaxReliefScreen />
           </MountedTab>
         ) : null}
         {hostsTab('receipts') ? (
@@ -3066,20 +3054,6 @@ function useAddInstalmentPlan(navigation: Pick<RootMainNavigationProp, 'navigate
   }, [canStartPlan, navigation]);
 }
 
-function SettingsInstalmentsRouteScreen({
-  navigation,
-}: RootStackRouteProps<'SettingsInstalments'>) {
-  const addPlan = useAddInstalmentPlan(navigation);
-  return (
-    <InstalmentPlansScreen
-      onBack={() => navigation.goBack()}
-      onOpenPlan={(planId) => navigation.navigate('InstalmentPlan', { planId })}
-      onAddPlan={addPlan}
-      useNativeBackGesture
-    />
-  );
-}
-
 function InstalmentPlanRouteScreen({ route, navigation }: RootStackRouteProps<'InstalmentPlan'>) {
   const goBack = useCallback(() => {
     if (navigation.canGoBack()) navigation.goBack();
@@ -3094,38 +3068,23 @@ function InstalmentPlanRouteScreen({ route, navigation }: RootStackRouteProps<'I
   );
 }
 
-function SettingsRecurringRouteScreen({ navigation }: RootStackRouteProps<'SettingsRecurring'>) {
+function MoneySettingsRouteScreen({ navigation }: RootStackRouteProps<'MoneySettings'>) {
   return (
-    <RecurringScreen
+    <MoneySettingsScreen
       onBack={() => navigation.goBack()}
-      onOpenEditor={(ruleId) => {
-        const holdingId = ruleId ? holdingOfContributionRule(ruleId) : null;
-        if (holdingId) {
-          navigation.navigate('InvestmentContribution', { holdingId });
-          return;
-        }
-        if (ruleId) {
-          navigation.navigate('RecurringRule', { ruleId });
-          return;
-        }
-        navigation.navigate('RecurringEditor');
+      onOpenPage={(page) => {
+        navigation.popToTop();
+        requestOpenMoneyPage(page);
       }}
-      onOpenSettings={() => navigation.navigate('SettingsRecurringSettings')}
-      useNativeBackGesture
+      onOpenAccountGroups={() => navigation.navigate('SettingsAccounts')}
+      onOpenBudgetTemplates={() => navigation.navigate('SettingsBudgetTemplates')}
+      onOpenCalendarDesign={() => navigation.navigate('CalendarDesign')}
     />
   );
 }
 
-function SettingsRecurringSettingsRouteScreen({
-  navigation,
-}: RootStackRouteProps<'SettingsRecurringSettings'>) {
-  return <RecurringSettingsScreen onBack={() => navigation.goBack()} />;
-}
-
-function SettingsInvestmentsRouteScreen({
-  navigation,
-}: RootStackRouteProps<'SettingsInvestments'>) {
-  return <InvestmentSettingsScreen onBack={() => navigation.goBack()} />;
+function CalendarDesignRouteScreen({ navigation }: RootStackRouteProps<'CalendarDesign'>) {
+  return <CalendarDesignScreen onBack={() => navigation.goBack()} />;
 }
 
 function SettingsHourlyValueRouteScreen({
@@ -3881,19 +3840,8 @@ function AppContent() {
             <RootStack.Screen name="AccountGroupEditor" component={AccountGroupEditorRouteScreen} />
             <RootStack.Screen name="CategoryEditor" component={CategoryEditorRouteScreen} />
             <RootStack.Screen name="SettingsAccounts" component={SettingsAccountsRouteScreen} />
-            <RootStack.Screen name="SettingsRecurring" component={SettingsRecurringRouteScreen} />
-            <RootStack.Screen
-              name="SettingsInvestments"
-              component={SettingsInvestmentsRouteScreen}
-            />
-            <RootStack.Screen
-              name="SettingsRecurringSettings"
-              component={SettingsRecurringSettingsRouteScreen}
-            />
-            <RootStack.Screen
-              name="SettingsInstalments"
-              component={SettingsInstalmentsRouteScreen}
-            />
+            <RootStack.Screen name="MoneySettings" component={MoneySettingsRouteScreen} />
+            <RootStack.Screen name="CalendarDesign" component={CalendarDesignRouteScreen} />
             <RootStack.Screen name="InstalmentPlan" component={InstalmentPlanRouteScreen} />
             <RootStack.Screen
               name="SettingsHourlyValue"
@@ -4027,7 +3975,7 @@ function AppContent() {
         onOpenAccounts={() => navigationRef.navigate('SettingsAccounts')}
         onOpenHourlyValueSettings={() => navigationRef.navigate('SettingsTimeDisplay')}
         onOpenAddTransaction={() => navigationRef.navigate('AddTransactionDetailed')}
-        onOpenRecurring={() => navigationRef.navigate('SettingsRecurring')}
+        onOpenRecurring={() => requestOpenMoneyPage('recurring')}
         onOpenTutorials={() => navigationRef.navigate('Tutorials')}
         onOpenLiveEarnings={() => navigationRef.navigate('SettingsLiveEarnings')}
         onOpenAppIcon={() => {
@@ -4052,22 +4000,20 @@ function AppContent() {
           requestOpenSettingsScreen('Ledgers');
         }}
         onOpenInsights={() => requestOpenTab('insights')}
-        onOpenInstalments={() => navigationRef.navigate('SettingsInstalments')}
+        onOpenInstalments={() => requestOpenMoneyPage('instalments')}
         onOpenSettleUp={() => navigationRef.navigate('SettleUp')}
         onOpenLocations={() => {
           requestOpenTab('settings');
           setSettingToShow(I18n.t('locations.settings_title'));
           requestOpenSettingsScreen('DisplaySettings');
         }}
-        onOpenTaxRelief={() => {
-          requestOpenTab('settings');
-          requestOpenSettingsScreen('TaxRelief');
-        }}
+        onOpenTaxRelief={() => requestOpenMoneyPage('taxRelief')}
         onOpenReimbursements={() => {
           requestOpenTab('settings');
           requestOpenSettingsScreen('Reimbursements');
         }}
         onOpenFriendGroups={() => navigationRef.navigate('FriendGroups')}
+        onOpenMoneySettings={() => navigationRef.navigate('MoneySettings')}
         onOpenDisplaySettings={() => {
           requestOpenTab('settings');
           requestOpenSettingsScreen('DisplaySettings');

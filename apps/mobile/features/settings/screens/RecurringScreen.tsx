@@ -1,26 +1,24 @@
-import { ArrowDownWideNarrow, CalendarDays, Settings2 } from 'lucide-react-native';
+import { ArrowDownWideNarrow, CalendarDays } from 'lucide-react-native';
 import React, { useCallback, useDeferredValue, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, LinearTransition, useSharedValue } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EmptyState } from '~/components/feedback/EmptyState';
-import { ADD_FAB_BOTTOM_GAP, ADD_FAB_SIZE, AddFabButton } from '~/components/navigation/AddFab';
-import { useBottomNavContentInset } from '~/components/navigation/BottomNavMinimize';
-import { EdgeSwipeBackContainer } from '~/components/navigation/EdgeSwipeBackContainer';
+import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
 import {
-  HeaderIconButton,
+  AddIconButton,
   SETTINGS_HORIZONTAL_PADDING,
   SETTINGS_LIST_BOTTOM_PADDING,
-  SettingsHeader,
   SettingsPageLayout,
   Text,
+  useSettingsBottomNavInset,
 } from '~/components/ui';
-import { spacing } from '~/constants/designSystem';
 import { useApp, useTransactions } from '~/context/AppContext';
 import { getCalendarWeekdayLabels } from '~/features/calendar/lib/calendarBuild';
 import { countRepeating } from '~/features/investments/lib/contributions';
 import { soloAccountIds } from '~/features/investments/lib/soloInvestments';
+import { AssetsHeader } from '~/features/items/components/AssetsHeader';
+import { MONEY_PAGE_META } from '~/features/money/lib/moneyPages';
 import {
   CalendarPage,
   calendarPageHeight,
@@ -35,7 +33,6 @@ import {
   type FlipCalendarHandle,
 } from '~/features/settings/components/recurringCalendar/FlipCalendar';
 import type { PageLinks } from '~/features/settings/components/recurringCalendar/PageControls';
-import { RecurringHeadline } from '~/features/settings/components/RecurringHeadline';
 import { RecurringRow, type RecurringRowProps } from '~/features/settings/components/RecurringRow';
 import { formatCadence } from '~/features/settings/lib/recurringCadence';
 import {
@@ -59,10 +56,12 @@ import {
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { useProGate } from '~/hooks/useProGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
+import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
 import { contributionDaysAdded } from '~/lib/repositories/investmentContributions';
 import { triggerHaptic } from '~/services/haptics';
 import type { RecurringTransactionRule } from '~/types';
+import { amountMaskOf, MASKED_AMOUNT } from '~/utils/amountMask';
 import { convert } from '~/utils/currency';
 import { dateFormat } from '~/utils/dateFormat';
 import {
@@ -87,8 +86,6 @@ import {
 import { compareText } from '~/utils/transactionSorting';
 
 const MS_PER_DAY = 86_400_000;
-/** Space between the + and the home indicator, on the root-stack page (no bar there). */
-const FAB_BOTTOM_GAP = 12;
 /** The calendar's widest page: on a tablet it stays a calendar, not a poster. */
 const CALENDAR_MAX_WIDTH = 460;
 /** Room over the rings, which a turning page swings into. */
@@ -133,29 +130,27 @@ type ListRow =
   | { kind: 'rule'; key: string; row: RecurringRowProps };
 
 interface RecurringScreenProps {
-  /** Omitted when the page sits in the bottom bar, which hides the back button. */
-  onBack?: () => void;
   onOpenEditor: (ruleId?: string) => void;
-  /** The gear in the header: Recurring settings. */
-  onOpenSettings: () => void;
-  useNativeBackGesture?: boolean;
 }
 
-export function RecurringScreen({
-  onBack,
-  onOpenEditor,
-  onOpenSettings,
-  useNativeBackGesture = false,
-}: RecurringScreenProps) {
+/** Starts a new commitment, within the free plan's limit. */
+function useNewRecurring(onOpenEditor: () => void) {
+  const { recurringRules, investmentHoldings } = useApp();
+  const { checkLimit } = useProGate();
+  return useCallback(() => {
+    if (checkLimit('recurring', countRepeating(recurringRules, investmentHoldings))) onOpenEditor();
+  }, [checkLimit, investmentHoldings, onOpenEditor, recurringRules]);
+}
+
+/** Beside the figure on the Money tab. */
+export function AddRecurringButton({ onOpenEditor }: { onOpenEditor: () => void }) {
+  const openCreate = useNewRecurring(onOpenEditor);
+  return <AddIconButton onPress={openCreate} accessibilityLabel={I18n.t('recurring.new_rule')} />;
+}
+
+export function RecurringScreen({ onOpenEditor }: RecurringScreenProps) {
   const themeColors = useThemeColors();
-  // The + sits bottom right like Home's: above the floating bar in the tab
-  // shell, above the home indicator on the root-stack page (no bar there).
-  const navInset = useBottomNavContentInset();
-  const { bottom: safeBottom } = useSafeAreaInsets();
-  // Over the bar it sits in the same place as Home's +.
-  const fabBottom = navInset > 0 ? navInset + ADD_FAB_BOTTOM_GAP : safeBottom + FAB_BOTTOM_GAP;
-  // The last card can scroll clear of the +.
-  const listBottomPadding = fabBottom + ADD_FAB_SIZE + SETTINGS_LIST_BOTTOM_PADDING;
+  const bottomNavInset = useSettingsBottomNavInset(SETTINGS_LIST_BOTTOM_PADDING);
   const {
     settings,
     accounts,
@@ -194,11 +189,13 @@ export function RecurringScreen({
     // accountTypesKey stands in for the accounts: only their types matter here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accountTypesKey, investmentHoldings, storedRules]);
+  const { maxWidth } = useWideTabColumns();
+  const mask = amountMaskOf(settings);
+  const hidesAll = mask === 'all';
   const monthCycle = monthCycleOf(settings);
   // Changed on the screen over this one, which should not wait for these pages.
   const design = useDeferredValue(settings.recurringCalendarDesign);
   const weekStartsOn = weekStartOf(design, settings.weekStartsOn);
-  const { checkLimit } = useProGate();
 
   /** Months from today's: the page the headline and the list describe. */
   const [shownOffset, setShownOffset] = useState(0);
@@ -240,6 +237,7 @@ export function RecurringScreen({
    */
   const formatValue = useCallback(
     (amount: number, currency: string = reportingCurrency, rate: number = hourlyRate) => {
+      if (hidesAll) return MASKED_AMOUNT;
       const formatSettings = {
         currencySymbol: settings.currencySymbol,
         displayMode: settings.displayMode,
@@ -265,6 +263,7 @@ export function RecurringScreen({
       settings.displayMode,
       settings.workdayDisplayEnabled,
       settings.workingHoursPerDay,
+      hidesAll,
       hourlyRate,
       reportingCurrency,
       toReporting,
@@ -396,10 +395,7 @@ export function RecurringScreen({
   const turnTo = useCallback((offset: number) => calendarRef.current?.turnTo(offset), []);
   const reachFor = useCallback((offset: number) => calendarRef.current?.reachFor(offset), []);
 
-  const openCreate = useCallback(() => {
-    if (!checkLimit('recurring', countRepeating(storedRules, investmentHoldings))) return;
-    onOpenEditor();
-  }, [checkLimit, investmentHoldings, onOpenEditor, storedRules]);
+  const openCreate = useNewRecurring(onOpenEditor);
 
   const openEdit = useCallback((id: string) => onOpenEditor(id), [onOpenEditor]);
 
@@ -658,81 +654,85 @@ export function RecurringScreen({
           ? I18n.t('recurring.all_paid_this_month')
           : I18n.t('recurring.left_this_month');
 
-  const listHeader =
-    recurringRules.length === 0 && runs.length === 0 ? undefined : (
-      <View className="pt-1">
-        <RecurringHeadline
-          amount={
-            month.phase === 'past'
-              ? formatValue(
-                  month.paidSpend,
-                  reportingCurrency,
-                  getTrueHourlyRateForDate(month.lastDayKey),
-                )
-              : formatValue(month.dueSpend)
-          }
-          caption={caption}
-          monthlyAverage={formatValue(monthlyExpense)}
-          leftThisYear={formatValue(dueThisYear)}
+  const isEmpty = recurringRules.length === 0 && runs.length === 0;
+  // Hidden totals hide only the figures up here; the rows go with the rest.
+  const figure = (amount: number, rate?: number) =>
+    mask === 'none' ? formatValue(amount, reportingCurrency, rate) : MASKED_AMOUNT;
+  // A past month is in the hours of its own wage.
+  const headlineRate =
+    month.phase === 'past' ? getTrueHourlyRateForDate(month.lastDayKey) : hourlyRate;
+  const headline = (
+    <AssetsHeader
+      label={caption}
+      value={figure(month.phase === 'past' ? month.paidSpend : month.dueSpend, headlineRate)}
+      timeValue={settings.displayMode === 'time' && headlineRate > 0 && mask === 'none'}
+      stats={[
+        { label: String(I18n.t('recurring.monthly_average')), value: figure(monthlyExpense) },
+        { label: String(I18n.t('recurring.left_this_year')), value: figure(dueThisYear) },
+      ]}
+    />
+  );
+
+  const listHeader = isEmpty ? undefined : (
+    <View>
+      <View style={styles.calendar}>
+        <FlipCalendar
+          ref={calendarRef}
+          paper={paper}
           width={calendarWidth}
+          pageHeight={pageHeight}
+          bleed={SETTINGS_HORIZONTAL_PADDING}
+          headroom={CALENDAR_HEADROOM}
+          initialOffset={shownOffset}
+          minOffset={firstOffset}
+          maxOffset={MONTHS_AHEAD}
+          touched={touched}
+          renderPage={renderPage}
+          onTurn={showMonth}
         />
-        <View style={styles.calendar}>
-          <FlipCalendar
-            ref={calendarRef}
-            paper={paper}
-            width={calendarWidth}
-            pageHeight={pageHeight}
-            bleed={SETTINGS_HORIZONTAL_PADDING}
-            headroom={CALENDAR_HEADROOM}
-            initialOffset={shownOffset}
-            minOffset={firstOffset}
-            maxOffset={MONTHS_AHEAD}
-            touched={touched}
-            renderPage={renderPage}
-            onTurn={showMonth}
-          />
-        </View>
-        <View className="min-h-[34px] flex-row items-center justify-between gap-3 pb-1">
-          <Animated.View key={listTitle} entering={FadeIn.duration(240)} className="shrink">
-            <Text variant="subheading" numberOfLines={1}>
-              {listTitle}
-            </Text>
-          </Animated.View>
-          {activeDayKey ? (
-            <ListPill
-              icon={<CalendarDays size={13} color={themeColors.primary} />}
-              label={I18n.t('recurring.show_all_days')}
-              onPress={showAllDays}
-            />
-          ) : rows.length > 1 ? (
-            <ListPill
-              icon={
-                sortOrder === 'date' ? (
-                  <CalendarDays size={13} color={themeColors.textSoft} />
-                ) : (
-                  <ArrowDownWideNarrow size={13} color={themeColors.textSoft} />
-                )
-              }
-              label={I18n.t(
-                sortOrder === 'date' ? 'recurring.sort_by_date' : 'recurring.sort_by_amount',
-              )}
-              onPress={switchSort}
-            />
-          ) : null}
-        </View>
-        {rows.length === 0 ? (
-          <Text className="py-6 text-center text-[14px] text-muted-foreground">
-            {I18n.t('recurring.day_nothing_due')}
+      </View>
+      <View className="min-h-[34px] flex-row items-center justify-between gap-3 pb-1">
+        <Animated.View key={listTitle} entering={FadeIn.duration(240)} className="shrink">
+          <Text variant="subheading" numberOfLines={1}>
+            {listTitle}
           </Text>
+        </Animated.View>
+        {activeDayKey ? (
+          <ListPill
+            icon={<CalendarDays size={13} color={themeColors.primary} />}
+            label={I18n.t('recurring.show_all_days')}
+            onPress={showAllDays}
+          />
+        ) : rows.length > 1 ? (
+          <ListPill
+            icon={
+              sortOrder === 'date' ? (
+                <CalendarDays size={13} color={themeColors.textSoft} />
+              ) : (
+                <ArrowDownWideNarrow size={13} color={themeColors.textSoft} />
+              )
+            }
+            label={I18n.t(
+              sortOrder === 'date' ? 'recurring.sort_by_date' : 'recurring.sort_by_amount',
+            )}
+            onPress={switchSort}
+          />
         ) : null}
       </View>
-    );
+      {rows.length === 0 ? (
+        <Text className="py-6 text-center text-[14px] text-muted-foreground">
+          {I18n.t('recurring.day_nothing_due')}
+        </Text>
+      ) : null}
+    </View>
+  );
 
   const listEmpty = useMemo(
     () => (
       <EmptyState
         title={I18n.t('recurring.empty_title')}
         message={I18n.t('recurring.empty_message')}
+        tutorial={MONEY_PAGE_META.recurring.tutorial}
         mascotMood="curious"
         action={{ label: I18n.t('recurring.create_commitment'), onPress: openCreate }}
       />
@@ -758,45 +758,32 @@ export function RecurringScreen({
     [openEdit, touched],
   );
 
-  const content = (
-    <SettingsPageLayout>
-      <View style={styles.headerWrap}>
-        <SettingsHeader
-          className="px-0 pb-3 pt-5"
-          onBack={onBack}
-          title={I18n.t('recurring.title')}
-          rightAccessory={
-            <HeaderIconButton
-              onPress={onOpenSettings}
-              icon={<Settings2 size={18} color={themeColors.textMuted} />}
-              label={I18n.t('recurring.settings_title')}
-            />
-          }
+  return (
+    <SettingsPageLayout
+      edges={[]}
+      // The header is as wide as on the tab's other pages; the rest keeps to a column.
+      contentMaxWidth={maxWidth}
+    >
+      {headline}
+      <TabletContentContainer style={{ flex: 1 }}>
+        <Animated.FlatList
+          data={rows}
+          keyExtractor={keyOfRow}
+          contentContainerStyle={[styles.listContent, bottomNavInset]}
+          ListHeaderComponent={listHeader}
+          // A page turns over the headline, so it is drawn above the rows.
+          ListHeaderComponentStyle={styles.listHeader}
+          ListEmptyComponent={listHeader ? undefined : listEmpty}
+          renderItem={renderRow}
+          itemLayoutAnimation={ROW_SHUFFLE}
+          initialNumToRender={14}
+          maxToRenderPerBatch={14}
+          windowSize={9}
+          showsVerticalScrollIndicator={false}
         />
-      </View>
-      <Animated.FlatList
-        data={rows}
-        keyExtractor={keyOfRow}
-        contentContainerStyle={[styles.listContent, { paddingBottom: listBottomPadding }]}
-        ListHeaderComponent={listHeader}
-        // A page turns over the headline, so it is drawn above the rows.
-        ListHeaderComponentStyle={styles.listHeader}
-        ListEmptyComponent={listHeader ? undefined : listEmpty}
-        renderItem={renderRow}
-        itemLayoutAnimation={ROW_SHUFFLE}
-        initialNumToRender={14}
-        maxToRenderPerBatch={14}
-        windowSize={9}
-        showsVerticalScrollIndicator={false}
-      />
-      <View pointerEvents="box-none" style={[styles.fab, { bottom: fabBottom }]}>
-        <AddFabButton onPress={openCreate} accessibilityLabel={I18n.t('recurring.new_rule')} />
-      </View>
+      </TabletContentContainer>
     </SettingsPageLayout>
   );
-
-  if (useNativeBackGesture || !onBack) return content;
-  return <EdgeSwipeBackContainer onBack={onBack}>{content}</EdgeSwipeBackContainer>;
 }
 
 const keyOfRow = (row: ListRow) => row.key;
@@ -826,11 +813,9 @@ function ListPill({
 }
 
 const styles = StyleSheet.create({
-  headerWrap: {
-    paddingHorizontal: SETTINGS_HORIZONTAL_PADDING,
-  },
   listContent: {
     paddingHorizontal: SETTINGS_HORIZONTAL_PADDING,
+    paddingBottom: SETTINGS_LIST_BOTTOM_PADDING,
   },
   listHeader: {
     zIndex: 1,
@@ -839,11 +824,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: CALENDAR_GAP,
     marginBottom: 30,
-  },
-  // Home's + corner (`AddFab`): the trailing edge, at its margin.
-  fab: {
-    position: 'absolute',
-    right: spacing.lg,
-    zIndex: 10,
   },
 });

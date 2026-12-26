@@ -46,8 +46,53 @@ describe('feature announcement state', () => {
     storage.clear();
   });
 
-  it('announces the calendar, payment cards, settings search and display currency on both platforms', () => {
+  it('announces the pages of the Accounts tab, their order and the bottom bar on both platforms', () => {
     const latest = getLatestFeatureAnnouncement()!;
+    expect(latest).toMatchObject({
+      id: 'money_in_one_tab_2026_12',
+      i18nKey: 'money_in_one_tab',
+      announcementNumber: 34,
+      pages: [
+        { key: 'oneTab', visual: 'moneyTab', cta: 'openAccountsTab' },
+        { key: 'order', visual: 'moneyOrder', cta: 'openMoneySettings' },
+        { key: 'bottomBar', visual: 'barDefault', cta: 'openBottomBar' },
+      ],
+    });
+    expect(latest.requiresCapability).toBeUndefined();
+    expect(announcementPagesForPlatform(latest, 'ios')).toHaveLength(3);
+    expect(announcementPagesForPlatform(latest, 'android')).toHaveLength(3);
+  });
+
+  it('uses the real feature labels in every language for announcement 34', () => {
+    for (const locale of SUPPORTED_LOCALE_FILES) {
+      const { news, nav, assets, settings } = loadLocale(locale);
+      const { oneTab, order, bottomBar } = news.money_in_one_tab;
+      const expectNames = (text: string, names: string[]) => {
+        for (const name of names) {
+          expect([locale, text]).toEqual([locale, expect.stringContaining(name)]);
+        }
+      };
+      const money = [nav.tab_settings, settings.section_money];
+      expectNames(oneTab.body, [nav.tab_accounts]);
+      expectNames(order.body, [...money, settings.stay_on_last_page]);
+      expectNames(bottomBar.body, [
+        assets.tab_goals,
+        nav.tab_recurring,
+        nav.tab_instalments,
+        nav.tab_tax_relief,
+        nav.tab_accounts,
+        nav.tab_calendar,
+        ...money,
+      ]);
+      expect([locale, JSON.stringify(news.money_in_one_tab)]).toEqual([
+        locale,
+        expect.not.stringMatching(/[–—]/),
+      ]);
+    }
+  });
+
+  it('announces the calendar, payment cards, settings search and display currency on both platforms', () => {
+    const latest = getFeatureAnnouncementById('calendar_cards_search_totals_2026_12')!;
     expect(latest).toMatchObject({
       id: 'calendar_cards_search_totals_2026_12',
       i18nKey: 'calendar_cards_search_totals',

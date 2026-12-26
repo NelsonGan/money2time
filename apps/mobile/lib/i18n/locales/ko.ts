@@ -121,7 +121,6 @@ const ko = {
     name: 'Money2Time',
   },
   nav: {
-    tab_goals: '목표',
     tab_recurring: '반복',
     tab_reimbursements: '환급',
     tab_receipts: '영수증',
@@ -185,6 +184,21 @@ const ko = {
       '이 환율은 당시 환율과 다를 수 있습니다. 계좌, 거래 및 예산의 원래 금액과 통화는 유지됩니다.',
   },
   news: {
+    money_in_one_tab: {
+      title: '모든 돈 관리를 탭 하나에서',
+      oneTab: {
+        title: '모든 돈 관리를 탭 하나에',
+        body: '투자, 청구서, 목표, 예산, 할부, 세금 공제, 물건이 이제 계좌 상단에 계좌와 나란히 있어요. 아이콘을 탭해 전환하세요.',
+      },
+      order: {
+        title: '원하는 순서로 정리하기',
+        body: '설정 > 금융에서 위쪽 화살표를 탭하고 자주 쓰는 페이지를 맨 앞으로 끌어 놓으세요. "마지막 페이지 유지"를 켜면 마지막에 보던 곳으로 돌아가요.',
+      },
+      bottomBar: {
+        title: '하단 바가 달라졌을 수 있어요',
+        body: '목표, 반복, 할부, 세금 공제 페이지가 하단 바에서 계좌 탭으로 옮겨졌어요. 하단 바에 있었다면 바가 기본값으로 돌아가고 앱은 캘린더에서 열려요. 다시 그 페이지에서 열려면 바에서 계좌 탭을 맨 앞에 두고, 설정 > 금융에서 그 페이지를 맨 앞에 두세요.',
+      },
+    },
     calendar_cards_search_totals: {
       title: '청구 캘린더, 납부 카드 등',
       calendar: {
@@ -397,7 +411,7 @@ const ko = {
       },
       bottomBar: {
         title: '나만의 하단 바',
-        body: '하단 바에 둘 페이지를 고르고 원하는 순서로 끌어서 옮기세요. 목표, 반복, 영수증 등을 추가할 수 있어요. 첫 번째 페이지가 홈 화면이 돼요. 설정 > 화면 > 하단 바에서 바꿀 수 있어요.',
+        body: '하단 바에 둘 페이지를 고르고 원하는 순서로 끌어서 옮기세요. 영수증, 주고받을 돈, 환급 등을 추가할 수 있어요. 첫 번째 페이지가 홈 화면이 돼요. 설정 > 화면 > 하단 바에서 바꿀 수 있어요.',
       },
     },
     transaction_updates: {
@@ -640,6 +654,7 @@ const ko = {
       open_tax_relief: '세금 공제 열기',
       open_reimbursements: '환급 열기',
       open_accounts_tab: '계좌 열기',
+      open_money: '금융 열기',
       open_friend_groups: '친구 그룹 열기',
       open_display_settings: '화면 설정 열기',
       open_mcp: 'MCP 설정',
@@ -1775,8 +1790,10 @@ const ko = {
     },
     section_personal: '환경설정',
     section_money: '금융',
+    stay_on_last_page: '마지막 페이지 유지',
+    stay_on_last_page_hint:
+      '계좌 탭이 마지막으로 본 페이지에서 열려요. 끄면 항상 첫 페이지에서 열려요.',
     section_trips: '여행 및 공유',
-    section_claims: '영수증 및 청구',
     section_data: '데이터',
     section_support: '도움말 및 정보',
     profile_member_since: '{{date}}부터 기록 중',
@@ -2211,7 +2228,6 @@ const ko = {
     delete_confirm: '"{{name}}"을(를) 삭제할까요? 이 작업은 되돌릴 수 없습니다.',
     due_tomorrow: '내일',
     paused_section: '일시정지',
-    settings_title: '반복 설정',
     highlight_label: '반복 내역에 색 입히기',
     highlight_hint:
       '반복 규칙이 추가한 내역은 거래 목록에서 연한 라벤더색 배경으로 표시되어 직접 입력한 내역과 구분할 수 있어요.',
@@ -2540,6 +2556,7 @@ const ko = {
     pay_credit_card: '신용카드 결제',
     pay_from: '출금 계좌',
     payment_note_placeholder: '결제 메모',
+    groups_title: '계좌 그룹',
     create_group: '그룹 생성',
     create_group_placeholder: '지출 내역',
     group_name: '그룹 이름',
@@ -2549,6 +2566,8 @@ const ko = {
     empty_group_accounts: '이 그룹에 아직 계좌가 없습니다',
     delete_group_title: '그룹을 삭제하시겠어요?',
     delete_group_message: '이 그룹의 계좌는 그룹 없음으로 이동합니다.',
+    empty_title: '아직 계좌가 없어요',
+    empty_message: '은행, 현금, 카드를 추가하면 가진 돈을 볼 수 있어요.',
     empty_groups_title: '그룹 없음',
     empty_groups_message: '계좌를 정리할 그룹을 만드세요',
     empty_period_title: '이 기간에 거래 없음',
@@ -3943,8 +3962,6 @@ const ko = {
       tax: '예상 세금',
       balance: '예상 납부액',
       even: '더 낼 금액이 없습니다',
-      detail: '납부할 세금 {{payable}} · 이미 납부 {{paid}}',
-      chargeable_detail: '과세 소득 {{chargeable}}',
       tax_saved: '절세액',
       add_income: '소득을 추가하면 환급액을 볼 수 있습니다.',
       add_income_tax: '소득을 추가하면 예상 세금을 볼 수 있습니다.',

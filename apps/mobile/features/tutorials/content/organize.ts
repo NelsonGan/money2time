@@ -28,8 +28,8 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
       },
       {
         image: 'accounts-2',
-        title: 'Open Accounts in Settings',
-        body: 'This is where you add, rename, reorder, and hide accounts.',
+        title: 'Open Account groups',
+        body: 'Tap the gear beside the figure on the Accounts tab, then Account groups. This is where you add, rename, and reorder accounts and their groups.',
       },
       {
         image: 'accounts-6',
@@ -115,18 +115,18 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
     steps: [
       {
         image: 'recurring-1',
-        title: 'Open Recurring transactions',
-        body: 'Settings, then Recurring transactions.',
+        title: 'Open Recurring',
+        body: 'It is in the row at the top of the Accounts tab. Settings, then Recurring under Money, opens it too.',
       },
       {
         image: 'recurring-2',
         title: 'See the month at a glance',
-        body: 'The figure on top is what is left to pay this month. Below it, every commitment sits on its day of the calendar and gets a tick once it is paid: swipe to turn the page, or tap a day to see only what is due then. The button in the top right changes the calendar design: two are free, the rest come with Pro.',
+        body: 'The figure on top is what is left to pay this month. Below it, every commitment sits on its day of the calendar and gets a tick once it is paid: swipe to turn the page, or tap a day to see only what is due then. The gear beside the figure, then Calendar design, changes its look: two are free, the rest come with Pro.',
       },
       {
         image: 'recurring-3',
         title: 'Fill in the entry',
-        body: 'Tap the plus in the bottom right and add the entry the way you add any other, then Next. A repeating transfer can carry a fee or count as an expense too. The free plan includes five rules.',
+        body: 'Tap the plus in the top right and add the entry the way you add any other, then Next. A repeating transfer can carry a fee or count as an expense too. The free plan includes five rules.',
       },
       {
         image: 'recurring-4',
@@ -214,7 +214,7 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
       {
         image: 'items-1',
         title: 'Open the Items tab',
-        body: 'It is in the row at the top of the Accounts tab. The free plan includes five items.',
+        body: 'It is the last one in the row at the top of the Accounts tab: swipe the row to the left. The free plan includes five items.',
       },
       {
         image: 'items-2',
@@ -343,7 +343,7 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
       {
         image: 'credit-cards-1',
         title: 'Open the card',
-        body: 'Settings, then Accounts. A card is an account with the Credit type.',
+        body: 'In the Accounts tab, tap the card, then its gear. A card is an account with the Credit type.',
       },
       {
         image: 'credit-cards-2',

@@ -119,7 +119,6 @@ const zhHant = {
     name: 'Money2Time',
   },
   nav: {
-    tab_goals: '目標',
     tab_recurring: '定期',
     tab_reimbursements: '報銷',
     tab_receipts: '收據',
@@ -159,6 +158,21 @@ const zhHant = {
     },
   },
   news: {
+    money_in_one_tab: {
+      title: '一個分頁管理所有資金',
+      oneTab: {
+        title: '所有資金都在一個分頁',
+        body: '投資、帳單、目標、預算、分期付款、稅務減免和物品，現在都和你的帳戶並排在「帳戶」頂部。點選圖示即可切換。',
+      },
+      order: {
+        title: '依你的習慣排序',
+        body: '在「設定」>「資金」點選上方的箭頭，把常用頁面拖到最前面。開啟「停留在上次的頁面」，就能回到上次離開的地方。',
+      },
+      bottomBar: {
+        title: '你的底部列可能有變',
+        body: '「目標」、「定期」、「分期付款」和「稅務減免」已從底部列移到「帳戶」。如果你曾把其中一個放在底部列，它已恢復為預設，App 會從「日曆」開啟。想再從那個頁面開啟，請在底部列把「帳戶」放在第一個，並在「設定」>「資金」把該頁面放在第一個。',
+      },
+    },
     calendar_cards_search_totals: {
       title: '帳單日曆、繳款卡等新功能',
       calendar: {
@@ -371,7 +385,7 @@ const zhHant = {
       },
       bottomBar: {
         title: '打造你的底部列',
-        body: '選擇哪些頁面放在底部列，並拖曳調整順序。可加入目標、定期、收據等頁面。第一個頁面會成為你的首頁。在設定 > 顯示 > 底部列中設定。',
+        body: '選擇哪些頁面放在底部列，並拖曳調整順序。可加入收據、欠款往來、報銷等頁面。第一個頁面會成為你的首頁。在設定 > 顯示 > 底部列中設定。',
       },
     },
     transaction_updates: {
@@ -614,6 +628,7 @@ const zhHant = {
       open_tax_relief: '開啟稅務減免',
       open_reimbursements: '開啟報銷',
       open_accounts_tab: '開啟帳戶',
+      open_money: '開啟資金',
       open_friend_groups: '開啟好友群組',
       open_display_settings: '開啟顯示設定',
       open_mcp: '設定 MCP',
@@ -1726,8 +1741,9 @@ const zhHant = {
     },
     section_personal: '偏好',
     section_money: '資金',
+    stay_on_last_page: '停留在上次的頁面',
+    stay_on_last_page_hint: '「帳戶」會開啟你上次離開的頁面。關閉時，一律從第一頁開始。',
     section_trips: '旅行與共享',
-    section_claims: '收據與報銷',
     section_data: '資料',
     section_support: '說明與關於',
     profile_member_since: '自 {{date}} 起記錄',
@@ -2152,7 +2168,6 @@ const zhHant = {
     delete_confirm: '刪除「{{name}}」？此操作無法復原。',
     due_tomorrow: '明天',
     paused_section: '已暫停',
-    settings_title: '定期交易設定',
     highlight_label: '為定期交易著色',
     highlight_hint:
       '定期交易規則新增的紀錄會在交易列表中顯示淡紫色背景，方便與你手動輸入的紀錄區分。',
@@ -2472,6 +2487,7 @@ const zhHant = {
     pay_credit_card: '信用卡還款',
     pay_from: '從',
     payment_note_placeholder: '還款備註',
+    groups_title: '帳戶分組',
     create_group: '建立分組',
     create_group_placeholder: '日常消費',
     group_name: '分組名稱',
@@ -2481,6 +2497,8 @@ const zhHant = {
     empty_group_accounts: '此分組暫無帳戶',
     delete_group_title: '刪除分組？',
     delete_group_message: '該分組中的帳戶將移至「未分組」。',
+    empty_title: '還沒有帳戶',
+    empty_message: '新增銀行、現金或信用卡，看看你有多少錢。',
     empty_groups_title: '暫無分組',
     empty_groups_message: '建立一個分組來整理帳戶',
     empty_period_title: '此期間暫無交易',
@@ -3844,8 +3862,6 @@ const zhHant = {
       tax: '預計稅款',
       balance: '預計應補繳',
       even: '無需再繳',
-      detail: '應繳稅款 {{payable}} · 已繳 {{paid}}',
-      chargeable_detail: '應課稅收入 {{chargeable}}',
       tax_saved: '節省的稅款',
       add_income: '填寫收入，查看你的退稅。',
       add_income_tax: '填寫收入，查看你的預計稅款。',

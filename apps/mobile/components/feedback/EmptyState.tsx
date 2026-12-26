@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 
 import { Button, Text } from '~/components/ui';
+import { TutorialLink } from '~/features/tutorials/components/TutorialLink';
 
 import { Mascot, type MascotName } from './Mascot';
 
@@ -12,6 +13,8 @@ interface EmptyStateProps {
   mascotMood?: 'happy' | 'thinking' | 'sleepy' | 'curious' | 'proud';
   mascotName?: MascotName;
   action?: { label: string; onPress: () => void };
+  /** The tutorial that teaches the feature, by its id. */
+  tutorial?: string;
   animateIn?: boolean;
   compact?: boolean;
 }
@@ -22,6 +25,7 @@ export function EmptyState({
   mascotMood = 'thinking',
   mascotName,
   action,
+  tutorial,
   animateIn = true,
   compact = false,
 }: EmptyStateProps) {
@@ -66,6 +70,7 @@ export function EmptyState({
             <Text>{action.label}</Text>
           </Button>
         ) : null}
+        {tutorial ? <TutorialLink id={tutorial} /> : null}
       </View>
     </Animated.View>
   );

@@ -38,6 +38,7 @@ const TUTORIAL_ICON: Record<string, ClayIconName> = {
   'financial-month': 'ui/calendar',
   budgets: 'settings/budget',
   goals: 'status/goal-target',
+  investments: 'settings/investments',
   'split-a-bill': 'money-time/split-bill',
   'split-by-item': 'entry/split-notes',
   'settle-up': 'settings/settle-up',

@@ -6,6 +6,7 @@ export {
 } from './AccountsScreen';
 export { AppIconScreen } from './AppIconScreen';
 export { AutoBackupScreen } from './AutoBackupScreen';
+export { CalendarDesignScreen } from './CalendarDesignScreen';
 export { CardDesignPickerScreen } from './CardDesignPickerScreen';
 export { CategoriesScreen, CategoryEditor, CategoryEditorScreen } from './CategoriesScreen';
 export { DataManagementScreen } from './DataManagementScreen';
@@ -19,8 +20,7 @@ export { ProPaywallScreen } from './ProPaywallScreen';
 export { QuickEntrySettingsScreen } from './QuickEntrySettingsScreen';
 export { ReceiptsScreen } from './ReceiptsScreen';
 export { RecurringRuleScreen } from './RecurringRuleScreen';
-export { RecurringScreen } from './RecurringScreen';
-export { RecurringSettingsScreen } from './RecurringSettingsScreen';
+export { AddRecurringButton, RecurringScreen } from './RecurringScreen';
 export { RecurringTemplateScreen } from './RecurringTemplateScreen';
 export { SettingsScreen } from './SettingsScreen';
 export { SettingsStack } from './SettingsStack';

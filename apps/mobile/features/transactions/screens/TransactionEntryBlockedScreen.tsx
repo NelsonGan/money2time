@@ -5,8 +5,8 @@ import { EmptyState } from '~/components/feedback/EmptyState';
 import { Button, SettingsHeader, SettingsPageLayout, Text } from '~/components/ui';
 import { PRO_LIMITS } from '~/constants/proLimits';
 import { I18n } from '~/lib/i18n';
+import { requestOpenMoneyPage } from '~/services/moneyNavigation';
 import { requestOpenPaywall } from '~/services/paywallNavigation';
-import { requestOpenTab } from '~/services/tabNavigation';
 
 interface TransactionEntryBlockedScreenProps {
   activeAccountCount: number;
@@ -18,7 +18,7 @@ export function TransactionEntryBlockedScreen({
   onClose,
 }: TransactionEntryBlockedScreenProps) {
   const openAccounts = () => {
-    requestOpenTab('accounts');
+    requestOpenMoneyPage('accounts');
     onClose();
   };
 

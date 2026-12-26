@@ -1180,6 +1180,8 @@ interface AppContextValue extends Omit<AppState, 'transactions'> {
         | 'highlightRecurringTransactions'
         | 'recurringCalendarDesign'
         | 'navTabsJson'
+        | 'moneyPagesJson'
+        | 'stayOnMoneyPage'
         | 'splitPresetsJson'
       >
     >,
@@ -8330,6 +8332,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           | 'highlightRecurringTransactions'
           | 'recurringCalendarDesign'
           | 'navTabsJson'
+          | 'moneyPagesJson'
+          | 'stayOnMoneyPage'
           | 'splitPresetsJson'
         >
       >,

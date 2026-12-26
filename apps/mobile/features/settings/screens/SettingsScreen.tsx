@@ -65,6 +65,8 @@ import { ProfileAccountRow } from '~/features/cloudSync/components/ProfileAccoun
 import { listAlbumShares } from '~/features/cloudSync/services/sharedLedgerStore';
 import { LedgerSwitcherSheet } from '~/features/ledgers/components/LedgerSwitcherSheet';
 import { LedgerSwitcherTitle } from '~/features/ledgers/components/LedgerSwitcherTitle';
+import { MoneyCard } from '~/features/money/components/MoneyCard';
+import { MONEY_PAGE_META, type MoneyPage, parseMoneyPages } from '~/features/money/lib/moneyPages';
 import { riceCalAnnouncement } from '~/features/news/announcements/017_ricecal';
 import { FeatureAnnouncementModal } from '~/features/news/components/FeatureAnnouncementModal';
 import { ReimbursementTileBadge } from '~/features/reimbursements/components/ReimbursementTileBadge';
@@ -79,6 +81,7 @@ import {
 } from '~/features/settings/lib/lifetimeSale';
 import { profileTransactions } from '~/features/settings/lib/profileTransactions';
 import {
+  MONEY_SEARCH_LABEL_KEYS,
   searchSettings,
   type SettingsPageId,
   settingsSearchEntries,
@@ -128,9 +131,8 @@ interface SettingsScreenProps {
   onOpenScreen: (screen: OpenableSettingsScreen) => void;
   onOpenDisplay: () => void;
   onOpenHourlyValue: () => void;
-  onOpenAccounts: () => void;
-  onOpenInvestments: () => void;
-  onOpenItems: () => void;
+  onOpenMoneyPage: (page: MoneyPage) => void;
+  onOpenMoneySettings: () => void;
   onOpenAlbums: () => void;
   onOpenGroups: () => void;
   onOpenSpendingMap: () => void;
@@ -138,8 +140,6 @@ interface SettingsScreenProps {
   onOpenCategories: () => void;
   onOpenTags: () => void;
   onOpenVersion: () => void;
-  onOpenRecurring: () => void;
-  onOpenInstalments: () => void;
   onOpenNotifications: () => void;
   onOpenDataManagement: () => void;
   onOpenMcp: () => void;
@@ -153,14 +153,12 @@ interface SettingsScreenProps {
   onOpenAutoLog: () => void;
   onOpenAppLock: () => void;
   onOpenReceipts: () => void;
-  onOpenBudget: () => void;
   /** `source` names the entry point, for the paywall funnel's attribution. */
   onOpenProPaywall: (source: string) => void;
   onOpenProManagement: () => void;
   onOpenShareAndEarn: () => void;
   onOpenSettleUp: () => void;
   onOpenReimbursements: () => void;
-  onOpenTaxRelief: () => void;
   onOpenWidgets: () => void;
   onOpenWidgetPreviews?: () => void;
   onCreateLedger: () => void;
@@ -186,9 +184,8 @@ export function SettingsScreen({
   onOpenScreen,
   onOpenDisplay,
   onOpenHourlyValue,
-  onOpenAccounts,
-  onOpenInvestments,
-  onOpenItems,
+  onOpenMoneyPage,
+  onOpenMoneySettings,
   onOpenAlbums,
   onOpenGroups,
   onOpenSpendingMap,
@@ -196,8 +193,6 @@ export function SettingsScreen({
   onOpenCategories,
   onOpenTags,
   onOpenVersion,
-  onOpenRecurring,
-  onOpenInstalments,
   onOpenNotifications,
   onOpenDataManagement,
   onOpenMcp,
@@ -211,13 +206,11 @@ export function SettingsScreen({
   onOpenAutoLog,
   onOpenAppLock,
   onOpenReceipts,
-  onOpenBudget,
   onOpenProPaywall,
   onOpenProManagement,
   onOpenShareAndEarn,
   onOpenSettleUp,
   onOpenReimbursements,
-  onOpenTaxRelief,
   onOpenWidgets,
   onOpenWidgetPreviews,
   onCreateLedger,
@@ -381,48 +374,20 @@ export function SettingsScreen({
     onPress: () => void,
     more?: Pick<SettingsTile, 'flat' | 'badge' | 'pro'>,
   ): SettingsTile => ({ id, icon, label: String(I18n.t(label)), onPress, ...more });
+  const moneyPages = parseMoneyPages(settings.moneyPagesJson);
+  const moneyTitle = String(I18n.t('settings.section_money'));
   // The grid below and the search are both drawn from this.
   const sections: { title: string; tiles: SettingsTile[] }[] = [
     {
-      title: String(I18n.t('settings.section_personal')),
+      title: String(I18n.t('settings.display_section_transactions')),
       tiles: [
-        tile('display', 'settings/display', 'settings.display', onOpenDisplay),
-        tile('hourlyValue', 'settings/hourly-value', 'settings.hourly_value', onOpenHourlyValue),
-        tile(
-          'notifications',
-          'settings/notifications',
-          'settings.notifications',
-          onOpenNotifications,
-        ),
+        tile('categories', 'settings/categories', 'settings.categories', onOpenCategories),
+        tile('tags', 'settings/tags', 'transactions.tags.title', onOpenTags),
+        tile('receipts', 'settings/receipts', 'receipts.title', onOpenReceipts),
         tile('quickEntry', 'settings/quick-entry', 'settings.quick_entry.title', onOpenQuickEntry),
         // iOS: the Shortcuts actions and Back Tap. Android: sharing a
         // screenshot to the app from the system share sheet.
         tile('automation', 'settings/auto-log', 'settings.auto_log.title', onOpenAutoLog),
-        tile(
-          'appLock',
-          'settings/app-lock',
-          'settings.app_lock.title',
-          isPro ? onOpenAppLock : () => onOpenProPaywall('app_lock'),
-          { pro: !isPro },
-        ),
-        // The hub holds nothing but the Live Activity today, so on Android it
-        // would open an empty page.
-        ...(isLiveActivityAvailable
-          ? [tile('widgets', 'nav/grid', 'widgets.settings_title', onOpenWidgets)]
-          : []),
-      ],
-    },
-    {
-      title: String(I18n.t('settings.section_money')),
-      tiles: [
-        tile('accounts', 'settings/accounts', 'settings.accounts', onOpenAccounts),
-        tile('investments', 'settings/investments', 'assets.tab_investments', onOpenInvestments),
-        tile('items', 'settings/items', 'items.title', onOpenItems),
-        tile('budget', 'settings/budget', 'budget.title', onOpenBudget),
-        tile('categories', 'settings/categories', 'settings.categories', onOpenCategories),
-        tile('tags', 'settings/tags', 'transactions.tags.title', onOpenTags),
-        tile('recurring', 'settings/recurring', 'settings.recurring', onOpenRecurring),
-        tile('instalments', 'settings/instalments', 'instalments.title', onOpenInstalments),
         tile(
           'exchangeRates',
           'settings/exchange-rates',
@@ -443,12 +408,6 @@ export function SettingsScreen({
         tile('settleUp', 'settings/settle-up', 'transactions.settleUp.title', onOpenSettleUp, {
           badge: <SettleUpTileBadge />,
         }),
-      ],
-    },
-    {
-      title: String(I18n.t('settings.section_claims')),
-      tiles: [
-        tile('receipts', 'settings/receipts', 'receipts.title', onOpenReceipts),
         tile(
           'reimbursements',
           'money-time/wallet-in',
@@ -456,7 +415,31 @@ export function SettingsScreen({
           onOpenReimbursements,
           { flat: FLAT_CLAIM_BACK, badge: <ReimbursementTileBadge /> },
         ),
-        tile('taxRelief', 'settings/tax-relief', 'tax_relief.tile_label', onOpenTaxRelief),
+      ],
+    },
+    {
+      title: String(I18n.t('settings.section_personal')),
+      tiles: [
+        tile('display', 'settings/display', 'settings.display', onOpenDisplay),
+        tile('hourlyValue', 'settings/hourly-value', 'settings.hourly_value', onOpenHourlyValue),
+        tile(
+          'notifications',
+          'settings/notifications',
+          'settings.notifications',
+          onOpenNotifications,
+        ),
+        tile(
+          'appLock',
+          'settings/app-lock',
+          'settings.app_lock.title',
+          isPro ? onOpenAppLock : () => onOpenProPaywall('app_lock'),
+          { pro: !isPro },
+        ),
+        // The hub holds nothing but the Live Activity today, so on Android it
+        // would open an empty page.
+        ...(isLiveActivityAvailable
+          ? [tile('widgets', 'nav/grid', 'widgets.settings_title', onOpenWidgets)]
+          : []),
       ],
     },
     {
@@ -529,6 +512,15 @@ export function SettingsScreen({
     },
   ];
 
+  // On the Money card, not tiles; the search calls each what the page does.
+  const money: SettingsTile[] = [
+    ...moneyPages.map((page) =>
+      tile(page, MONEY_PAGE_META[page].icon, MONEY_SEARCH_LABEL_KEYS[page], () =>
+        onOpenMoneyPage(page),
+      ),
+    ),
+    tile('money', 'settings/accounts', 'settings.section_money', onOpenMoneySettings),
+  ];
   // What the search opens besides the tiles.
   const settingsTitle = String(I18n.t('settings.title'));
   const others: SettingsTile[] = [
@@ -552,12 +544,16 @@ export function SettingsScreen({
     tile('version', 'settings/news', 'settings.version_page.title', onOpenVersion),
   ];
   const tilesById = new Map(
-    [...sections.flatMap(({ tiles }) => tiles), ...others].map((item) => [item.id, item]),
+    [...money, ...sections.flatMap(({ tiles }) => tiles), ...others].map((item) => [item.id, item]),
   );
   const results = search
     ? searchSettings(
         settingsSearchEntries(
-          [...sections, { title: settingsTitle, tiles: others }].flatMap(({ title, tiles }) =>
+          [
+            { title: moneyTitle, tiles: money },
+            ...sections,
+            { title: settingsTitle, tiles: others },
+          ].flatMap(({ title, tiles }) =>
             tiles.map(({ id, label }) => ({ id, label, section: title })),
           ),
           {
@@ -889,6 +885,11 @@ export function SettingsScreen({
           </View>
 
           <View style={isWide ? styles.wideMain : undefined}>
+            <MoneyCard
+              pages={moneyPages}
+              onOpenPage={onOpenMoneyPage}
+              onOpenSettings={onOpenMoneySettings}
+            />
             {sections.map(({ title, tiles }) => (
               <SettingsSection key={title} className="mt-6 gap-2" title={title} showAccent={false}>
                 <SettingsGrid>

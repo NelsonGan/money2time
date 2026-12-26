@@ -352,6 +352,8 @@ export const GA4_ONLY_EVENTS = {
   DISPLAY_MODE_TOGGLED: 'Display Mode Toggled',
   /** The bottom bar's pages were added, removed, reordered or reset. */
   NAV_TABS_CHANGED: 'Nav Tabs Changed',
+  /** The Money tab's pages were put in another order. */
+  MONEY_PAGES_REORDERED: 'Money Pages Reordered',
 
   // Auto-backup
   AUTO_BACKUP_RESTORED: 'Auto Backup Restored',

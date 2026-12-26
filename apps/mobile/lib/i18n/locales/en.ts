@@ -123,7 +123,6 @@ const en = {
     name: 'Money2Time',
   },
   nav: {
-    tab_goals: 'Goals',
     tab_recurring: 'Recurring',
     tab_reimbursements: 'Reimbursements',
     tab_receipts: 'Receipts',
@@ -163,6 +162,21 @@ const en = {
     },
   },
   news: {
+    money_in_one_tab: {
+      title: 'One tab for all your money',
+      oneTab: {
+        title: 'All your money in one tab',
+        body: 'Investments, bills, goals, budgets, instalments, tax relief and items now sit beside your accounts, at the top of Accounts. Tap an icon to switch.',
+      },
+      order: {
+        title: 'Put it in your order',
+        body: 'In Settings > Money, tap the arrows at the top and drag your favourite page to the front. Turn on "Stay on last page" to come back to where you left off.',
+      },
+      bottomBar: {
+        title: 'Your bottom bar may have changed',
+        body: 'Goals, Recurring, Instalments and Tax Relief moved from the bottom bar into Accounts. If you had one there, your bar is back to default and the app opens on Calendar. To open on that page again, put Accounts first in the bar, and the page first in Settings > Money.',
+      },
+    },
     calendar_cards_search_totals: {
       title: 'Bill calendar, payment cards and more',
       calendar: {
@@ -375,7 +389,7 @@ const en = {
       },
       bottomBar: {
         title: 'Make the bottom bar yours',
-        body: 'Choose which pages sit in the bottom bar and drag them into any order. Add Goals, Recurring, Receipts and more. The first page becomes your home screen. Find it in Settings > Display > Bottom bar.',
+        body: 'Choose which pages sit in the bottom bar and drag them into any order. Add Receipts, Balances, Reimbursements and more. The first page becomes your home screen. Find it in Settings > Display > Bottom bar.',
       },
     },
     transaction_updates: {
@@ -629,6 +643,7 @@ const en = {
       open_tax_relief: 'Open Tax Relief',
       open_reimbursements: 'Open Reimbursements',
       open_accounts_tab: 'Open Accounts',
+      open_money: 'Open Money',
       open_friend_groups: 'Open friend groups',
       open_display_settings: 'Open Display',
       open_mcp: 'Set up MCP',
@@ -1775,8 +1790,10 @@ const en = {
     },
     section_personal: 'Preferences',
     section_money: 'Money',
+    stay_on_last_page: 'Stay on last page',
+    stay_on_last_page_hint:
+      'Accounts opens on the page you left. When off, it always opens on the first page.',
     section_trips: 'Trips & sharing',
-    section_claims: 'Receipts & claims',
     section_data: 'Data',
     section_support: 'Help & About',
     profile_member_since: 'Tracking since {{date}}',
@@ -2210,7 +2227,6 @@ const en = {
     delete_confirm: 'Delete “{{name}}”? This cannot be undone.',
     due_tomorrow: 'Tomorrow',
     paused_section: 'Paused',
-    settings_title: 'Recurring settings',
     highlight_label: 'Tint recurring entries',
     highlight_hint:
       'Entries your recurring rules add get a soft lavender background in your transaction lists, so you can tell them from ones you typed in.',
@@ -2541,6 +2557,7 @@ const en = {
     pay_credit_card: 'Pay credit card',
     pay_from: 'Pay from',
     payment_note_placeholder: 'Payment note',
+    groups_title: 'Account groups',
     create_group: 'Create group',
     create_group_placeholder: 'Spendings',
     group_name: 'Group name',
@@ -2550,6 +2567,8 @@ const en = {
     empty_group_accounts: 'No accounts in this group yet',
     delete_group_title: 'Delete group?',
     delete_group_message: 'Accounts in this group will move to Ungrouped.',
+    empty_title: 'No accounts yet',
+    empty_message: 'Add your bank, cash or card to see what you have.',
     empty_groups_title: 'No groups yet',
     empty_groups_message: 'Create a group to organize accounts',
     empty_period_title: 'No transactions in this period',
@@ -3983,8 +4002,6 @@ const en = {
       tax: 'Estimated tax',
       balance: 'Estimated balance to pay',
       even: 'Nothing more to pay',
-      detail: 'Tax payable {{payable}} · Already paid {{paid}}',
-      chargeable_detail: 'Chargeable income {{chargeable}}',
       tax_saved: 'Tax saved',
       add_income: 'Add your income to see your refund.',
       add_income_tax: 'Add your income to see your estimated tax.',

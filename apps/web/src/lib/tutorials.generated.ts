@@ -169,7 +169,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "find-your-way-around-2",
           "title": "Accounts holds your money",
-          "body": "Balances, savings goals, and the things you own. Net assets sit at the top, and the eye hides your amounts when someone is looking over your shoulder."
+          "body": "Balances, investments, goals, budgets, bills and more, each a page in the row of icons. Net assets sit at the top, and the eye hides your amounts when someone is looking over your shoulder."
         },
         {
           "image": "find-your-way-around-3",
@@ -222,7 +222,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "bottom-bar-4",
           "title": "Add a page",
-          "body": "More pages lists the rest: Goals, Recurring, Instalments, Reimbursements, Receipts, Balances, and Tax Relief. Tap the plus on the one you want."
+          "body": "More pages lists the rest: Reimbursements, Receipts, and Balances. Tap the plus on the one you want."
         },
         {
           "image": "bottom-bar-5",
@@ -743,7 +743,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "fix-a-balance-1",
           "title": "Open the account and type the real number",
-          "body": "Settings, then Accounts, then the account. Current balance near the bottom takes whatever your bank says."
+          "body": "In the Accounts tab, tap the account, then its gear. Current balance near the bottom takes whatever your bank says."
         },
         {
           "image": "fix-a-balance-2",
@@ -777,8 +777,8 @@ export const TUTORIALS: Tutorial[] = [
         },
         {
           "image": "accounts-2",
-          "title": "Open Accounts in Settings",
-          "body": "This is where you add, rename, reorder, and hide accounts."
+          "title": "Open Account groups",
+          "body": "Tap the gear beside the figure on the Accounts tab, then Account groups. This is where you add, rename, and reorder accounts and their groups."
         },
         {
           "image": "accounts-6",
@@ -872,18 +872,18 @@ export const TUTORIALS: Tutorial[] = [
       "steps": [
         {
           "image": "recurring-1",
-          "title": "Open Recurring transactions",
-          "body": "Settings, then Recurring transactions."
+          "title": "Open Recurring",
+          "body": "It is in the row at the top of the Accounts tab. Settings, then Recurring under Money, opens it too."
         },
         {
           "image": "recurring-2",
           "title": "See the month at a glance",
-          "body": "The figure on top is what is left to pay this month. Below it, every commitment sits on its day of the calendar and gets a tick once it is paid: swipe to turn the page, or tap a day to see only what is due then. The button in the top right changes the calendar design: two are free, the rest come with Pro."
+          "body": "The figure on top is what is left to pay this month. Below it, every commitment sits on its day of the calendar and gets a tick once it is paid: swipe to turn the page, or tap a day to see only what is due then. The gear beside the figure, then Calendar design, changes its look: two are free, the rest come with Pro."
         },
         {
           "image": "recurring-3",
           "title": "Fill in the entry",
-          "body": "Tap the plus in the bottom right and add the entry the way you add any other, then Next. A repeating transfer can carry a fee or count as an expense too. The free plan includes five rules."
+          "body": "Tap the plus in the top right and add the entry the way you add any other, then Next. A repeating transfer can carry a fee or count as an expense too. The free plan includes five rules."
         },
         {
           "image": "recurring-4",
@@ -979,7 +979,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "items-1",
           "title": "Open the Items tab",
-          "body": "It is in the row at the top of the Accounts tab. The free plan includes five items."
+          "body": "It is the last one in the row at the top of the Accounts tab: swipe the row to the left. The free plan includes five items."
         },
         {
           "image": "items-2",
@@ -1107,7 +1107,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "credit-cards-1",
           "title": "Open the card",
-          "body": "Settings, then Accounts. A card is an account with the Credit type."
+          "body": "In the Accounts tab, tap the card, then its gear. A card is an account with the Credit type."
         },
         {
           "image": "credit-cards-2",
@@ -1150,8 +1150,8 @@ export const TUTORIALS: Tutorial[] = [
       "steps": [
         {
           "image": "budgets-1",
-          "title": "Open Budgeting",
-          "body": "On the Insights tab, tap the icon in the top left and pick Budgeting."
+          "title": "Open Budget",
+          "body": "It is in the row at the top of the Accounts tab. Insights has it too, under Budgeting."
         },
         {
           "image": "budgets-2",
@@ -1177,6 +1177,58 @@ export const TUTORIALS: Tutorial[] = [
           "image": "budgets-7",
           "title": "Find the category that is blowing it",
           "body": "Each row shows what is left and the percentage used. Tap one to see every expense behind it."
+        }
+      ]
+    },
+    {
+      "id": "investments",
+      "category": "plan",
+      "title": "Track your investments",
+      "summary": "See what your stocks, crypto, gold and funds are worth, and what they have gained.",
+      "keywords": [
+        "invest",
+        "portfolio",
+        "shares",
+        "etf",
+        "bitcoin",
+        "broker",
+        "dividend",
+        "interest",
+        "fixed deposit",
+        "retirement",
+        "net worth",
+        "profit"
+      ],
+      "steps": [
+        {
+          "image": "investments-1",
+          "title": "Open Investments",
+          "body": "It is in the row at the top of the Accounts tab. Tap the plus to add your first one."
+        },
+        {
+          "image": "investments-2",
+          "title": "Pick what it is",
+          "body": "Portfolio is a broker or exchange that holds many investments. Single investment is one kept by itself, such as gold or a fund. The free plan includes 3."
+        },
+        {
+          "image": "investments-3",
+          "title": "Find it in the list",
+          "body": "The ones marked with small arrows update their price by themselves. Not in the list? Add something else takes any name."
+        },
+        {
+          "image": "investments-4",
+          "title": "Enter what you own",
+          "body": "Type how many you have, the price now, and your average cost, so the gain is right. Total value suits things without units, such as a retirement fund."
+        },
+        {
+          "image": "investments-5",
+          "title": "Keep the prices fresh",
+          "body": "Update prices lists every investment whose price you type yourself, all on one page."
+        },
+        {
+          "image": "investments-6",
+          "title": "Record what happens",
+          "body": "Open an investment to buy more, sell, or add a dividend. Each one lands in its history with the gain it made."
         }
       ]
     },
@@ -1248,7 +1300,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "loans-1",
           "title": "Add a Loan account",
-          "body": "Settings, then Accounts, then the plus on a group. Pick Loan as the type. The free plan includes one loan."
+          "body": "In the Accounts tab, tap the plus in the top right. Pick Loan as the type. The free plan includes one loan."
         },
         {
           "image": "loans-2",
@@ -1316,7 +1368,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "instalment-plans-5",
           "title": "Track every plan",
-          "body": "Settings, then Instalments shows what is left to pay and a card for every plan, stamped with each payment. Tap a card to open it. The free plan includes 2 plans at a time."
+          "body": "Instalments, in the row at the top of the Accounts tab, shows what is left to pay and a card for every plan, stamped with each payment. Tap a card to open it. The free plan includes 2 plans at a time."
         },
         {
           "image": "instalment-plans-6",
@@ -1347,7 +1399,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "tax-relief-1",
           "title": "Open Tax relief",
-          "body": "Settings, then Tax relief. You can also add it to the bottom bar from Display."
+          "body": "It is in the row at the top of the Accounts tab: swipe the row to the left."
         },
         {
           "image": "tax-relief-2",
@@ -1377,7 +1429,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "tax-relief-7",
           "title": "Watch your estimate",
-          "body": "The card at the top adds up what you have claimed. With Pro, once you add your income under Income & tax paid, it also works out your estimated refund or tax to pay, and how much the reliefs saved you."
+          "body": "The top of the page adds up what you have claimed. With Pro, once you add your income under Income & tax paid, it also works out your estimated refund or tax to pay, and how much the reliefs saved you."
         },
         {
           "image": "tax-relief-8",

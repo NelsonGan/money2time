@@ -124,7 +124,6 @@ const fr = {
     name: 'Money2Time',
   },
   nav: {
-    tab_goals: 'Objectifs',
     tab_recurring: 'Récurrents',
     tab_reimbursements: 'Remboursements',
     tab_receipts: 'Reçus',
@@ -188,6 +187,21 @@ const fr = {
       'Ce taux peut différer des taux d’origine. Les comptes, opérations et budgets gardent leurs montants et devises.',
   },
   news: {
+    money_in_one_tab: {
+      title: 'Un onglet pour toutes vos finances',
+      oneTab: {
+        title: 'Toutes vos finances dans un seul onglet',
+        body: 'Placements, factures, objectifs, budgets, paiements en plusieurs fois, allègements et objets se trouvent maintenant à côté de vos comptes, en haut de Comptes. Touchez une icône pour changer.',
+      },
+      order: {
+        title: 'Dans l’ordre que vous voulez',
+        body: 'Dans Réglages > Finances, touchez les flèches en haut et faites glisser votre page préférée en premier. Activez « Rester sur la dernière page » pour revenir là où vous étiez.',
+      },
+      bottomBar: {
+        title: 'Votre barre du bas a peut-être changé',
+        body: 'Objectifs, Récurrents, Paiements en plusieurs fois et Allègements sont passés de la barre du bas à Comptes. Si vous en aviez un dans la barre, elle est revenue à celle par défaut et l’app s’ouvre sur Calendrier. Pour rouvrir l’app sur cette page, placez Comptes en premier dans la barre, et la page en premier dans Réglages > Finances.',
+      },
+    },
     calendar_cards_search_totals: {
       title: 'Calendrier des factures, cartes et plus',
       calendar: {
@@ -400,7 +414,7 @@ const fr = {
       },
       bottomBar: {
         title: 'Une barre du bas à votre image',
-        body: 'Choisissez les pages de la barre du bas et faites-les glisser dans l’ordre de votre choix. Ajoutez Objectifs, Récurrents, Reçus et plus encore. La première page devient votre écran d’accueil. Rendez-vous dans Réglages > Affichage > Barre du bas.',
+        body: 'Choisissez les pages de la barre du bas et faites-les glisser dans l’ordre de votre choix. Ajoutez Reçus, Soldes, Remboursements et plus encore. La première page devient votre écran d’accueil. Rendez-vous dans Réglages > Affichage > Barre du bas.',
       },
     },
     transaction_updates: {
@@ -643,6 +657,7 @@ const fr = {
       open_tax_relief: 'Ouvrir Allègements fiscaux',
       open_reimbursements: 'Ouvrir Remboursements',
       open_accounts_tab: 'Ouvrir Comptes',
+      open_money: 'Ouvrir Finances',
       open_friend_groups: "Ouvrir les groupes d'amis",
       open_display_settings: 'Ouvrir Affichage',
       open_mcp: 'Configurer MCP',
@@ -1815,8 +1830,10 @@ const fr = {
     },
     section_personal: 'Préférences',
     section_money: 'Finances',
+    stay_on_last_page: 'Rester sur la dernière page',
+    stay_on_last_page_hint:
+      'Comptes s’ouvre sur la page que vous avez quittée. Si l’option est désactivée, toujours sur la première page.',
     section_trips: 'Voyages et partage',
-    section_claims: 'Reçus et remboursements',
     section_data: 'Données',
     section_support: 'Aide & À propos',
     profile_member_since: 'Suivi depuis {{date}}',
@@ -2259,7 +2276,6 @@ const fr = {
     delete_confirm: 'Supprimer « {{name}} » ? Cette action est irréversible.',
     due_tomorrow: 'Demain',
     paused_section: 'En pause',
-    settings_title: 'Réglages des récurrences',
     highlight_label: 'Teinter les entrées récurrentes',
     highlight_hint:
       'Les entrées ajoutées par vos règles récurrentes ont un léger fond lavande dans vos listes de transactions, pour les distinguer de celles que vous avez saisies.',
@@ -2593,6 +2609,7 @@ const fr = {
     pay_credit_card: 'Payer la carte de crédit',
     pay_from: 'Depuis',
     payment_note_placeholder: 'Note de paiement',
+    groups_title: 'Groupes de comptes',
     create_group: 'Créer un groupe',
     create_group_placeholder: 'Dépenses courantes',
     group_name: 'Nom du groupe',
@@ -2602,6 +2619,8 @@ const fr = {
     empty_group_accounts: 'Aucun compte dans ce groupe pour le moment',
     delete_group_title: 'Supprimer le groupe ?',
     delete_group_message: 'Les comptes de ce groupe seront déplacés dans Sans groupe.',
+    empty_title: 'Pas encore de compte',
+    empty_message: 'Ajoutez votre banque, vos espèces ou votre carte pour voir ce que vous avez.',
     empty_groups_title: 'Aucun groupe pour le moment',
     empty_groups_message: 'Créez un groupe pour organiser vos comptes',
     empty_period_title: 'Aucune transaction sur cette période',
@@ -4041,8 +4060,6 @@ const fr = {
       tax: 'Impôt estimé',
       balance: 'Solde estimé à payer',
       even: 'Plus rien à payer',
-      detail: 'Impôt à payer {{payable}} · Déjà payé {{paid}}',
-      chargeable_detail: 'Revenu imposable {{chargeable}}',
       tax_saved: 'Impôt économisé',
       add_income: 'Ajoutez vos revenus pour voir votre remboursement.',
       add_income_tax: 'Ajoutez vos revenus pour voir votre impôt estimé.',

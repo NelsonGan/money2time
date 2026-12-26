@@ -123,7 +123,6 @@ const pt = {
     name: 'Money2Time',
   },
   nav: {
-    tab_goals: 'Metas',
     tab_recurring: 'Recorrentes',
     tab_reimbursements: 'Reembolsos',
     tab_receipts: 'Recibos',
@@ -187,6 +186,21 @@ const pt = {
       'Esta taxa pode ser diferente das taxas originais. Contas, transações e orçamentos manterão os valores e moedas originais.',
   },
   news: {
+    money_in_one_tab: {
+      title: 'Uma aba para todo o seu dinheiro',
+      oneTab: {
+        title: 'Todo o seu dinheiro em uma aba',
+        body: 'Investimentos, contas a pagar, metas, orçamentos, parcelamentos, deduções e itens agora ficam ao lado das suas contas, no topo de Contas. Toque em um ícone para trocar.',
+      },
+      order: {
+        title: 'Coloque na sua ordem',
+        body: 'Em Configurações > Dinheiro, toque nas setas no topo e arraste sua página favorita para o início. Ative "Ficar na última página" para voltar de onde parou.',
+      },
+      bottomBar: {
+        title: 'Sua barra inferior pode ter mudado',
+        body: 'Metas, Recorrentes, Parcelamentos e Deduções fiscais saíram da barra inferior e foram para Contas. Se você tinha uma delas ali, a barra voltou ao padrão e o app abre em Calendário. Para abrir de novo naquela página, coloque Contas em primeiro na barra e a página em primeiro em Configurações > Dinheiro.',
+      },
+    },
     calendar_cards_search_totals: {
       title: 'Calendário de contas, cartões e mais',
       calendar: {
@@ -399,7 +413,7 @@ const pt = {
       },
       bottomBar: {
         title: 'Uma barra inferior do seu jeito',
-        body: 'Escolha quais páginas ficam na barra inferior e arraste-as na ordem que quiser. Adicione Metas, Recorrentes, Recibos e mais. A primeira página vira sua tela inicial. Encontre em Configurações > Exibição > Barra inferior.',
+        body: 'Escolha quais páginas ficam na barra inferior e arraste-as na ordem que quiser. Adicione Recibos, Saldos, Reembolsos e mais. A primeira página vira sua tela inicial. Encontre em Configurações > Exibição > Barra inferior.',
       },
     },
     transaction_updates: {
@@ -642,6 +656,7 @@ const pt = {
       open_tax_relief: 'Abrir Deduções fiscais',
       open_reimbursements: 'Abrir Reembolsos',
       open_accounts_tab: 'Abrir Contas',
+      open_money: 'Abrir Dinheiro',
       open_friend_groups: 'Abrir grupos de amigos',
       open_display_settings: 'Abrir Exibição',
       open_mcp: 'Configurar MCP',
@@ -1809,8 +1824,10 @@ const pt = {
     },
     section_personal: 'Preferências',
     section_money: 'Dinheiro',
+    stay_on_last_page: 'Ficar na última página',
+    stay_on_last_page_hint:
+      'Contas abre na página em que você parou. Desativado, abre sempre na primeira.',
     section_trips: 'Viagens e divisão',
-    section_claims: 'Recibos e reembolsos',
     section_data: 'Dados',
     section_support: 'Ajuda e sobre',
     profile_member_since: 'Registrando desde {{date}}',
@@ -2249,7 +2266,6 @@ const pt = {
     delete_confirm: 'Excluir “{{name}}”? Esta ação não pode ser desfeita.',
     due_tomorrow: 'Amanhã',
     paused_section: 'Pausados',
-    settings_title: 'Configurações de recorrentes',
     highlight_label: 'Destacar lançamentos recorrentes',
     highlight_hint:
       'Os lançamentos que suas regras recorrentes adicionam ganham um fundo lavanda suave nas listas de transações, para você diferenciá-los dos que digitou.',
@@ -2580,6 +2596,7 @@ const pt = {
     pay_credit_card: 'Pagar cartão de crédito',
     pay_from: 'Pagar de',
     payment_note_placeholder: 'Nota de pagamento',
+    groups_title: 'Grupos de contas',
     create_group: 'Criar grupo',
     create_group_placeholder: 'Gastos',
     group_name: 'Nome do grupo',
@@ -2589,6 +2606,8 @@ const pt = {
     empty_group_accounts: 'Ainda não há contas neste grupo',
     delete_group_title: 'Excluir grupo?',
     delete_group_message: 'As contas deste grupo serão movidas para Sem grupo.',
+    empty_title: 'Ainda não há contas',
+    empty_message: 'Adicione seu banco, dinheiro ou cartão para ver o que você tem.',
     empty_groups_title: 'Nenhum grupo ainda',
     empty_groups_message: 'Crie um grupo para organizar as contas',
     empty_period_title: 'Nenhuma transação neste período',
@@ -4017,8 +4036,6 @@ const pt = {
       tax: 'Imposto estimado',
       balance: 'Saldo estimado a pagar',
       even: 'Nada mais a pagar',
-      detail: 'Imposto devido {{payable}} · Já pago {{paid}}',
-      chargeable_detail: 'Renda tributável {{chargeable}}',
       tax_saved: 'Imposto economizado',
       add_income: 'Adicione sua renda para ver a restituição.',
       add_income_tax: 'Adicione sua renda para ver seu imposto estimado.',

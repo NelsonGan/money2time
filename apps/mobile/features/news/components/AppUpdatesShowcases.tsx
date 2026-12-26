@@ -206,8 +206,33 @@ export function CardDesignsShowcase({ width }: ShowcaseProps) {
   );
 }
 
-const SHOWCASE_BAR: readonly TabName[] = ['calendar', 'goals', 'insights', 'receipts', 'settings'];
-const SHOWCASE_MORE: readonly TabName[] = ['recurring', 'reimbursements', 'settleUp'];
+const SHOWCASE_BAR: readonly TabName[] = [
+  'calendar',
+  'accounts',
+  'insights',
+  'receipts',
+  'settings',
+];
+const SHOWCASE_MORE: readonly TabName[] = ['albums', 'reimbursements', 'settleUp'];
+
+/** A bottom bar, on its first page. */
+export function BarShowcase({ tabs }: { tabs: readonly TabName[] }) {
+  const colors = useThemeColors();
+  return (
+    <View className="flex-row items-center justify-around rounded-full border border-border/40 bg-card px-2 py-2.5 shadow-soft">
+      {tabs.map((tab, index) => (
+        <View key={tab} className="items-center gap-1" style={{ opacity: index === 0 ? 1 : 0.72 }}>
+          <ClayIcon
+            name={index === 0 ? getNavTabMeta(tab, tabs).activeIcon : getNavTabMeta(tab, tabs).icon}
+            size={index === 0 ? 30 : 26}
+            flatSize={20}
+            flatColor={index === 0 ? colors.primary : colors.textMuted}
+          />
+        </View>
+      ))}
+    </View>
+  );
+}
 
 export function BottomBarShowcase({ width }: ShowcaseProps) {
   const colors = useThemeColors();
@@ -233,26 +258,7 @@ export function BottomBarShowcase({ width }: ShowcaseProps) {
           </View>
         ))}
       </View>
-      <View className="flex-row items-center justify-around rounded-full border border-border/40 bg-card px-2 py-2.5 shadow-soft">
-        {SHOWCASE_BAR.map((tab, index) => (
-          <View
-            key={tab}
-            className="items-center gap-1"
-            style={{ opacity: index === 0 ? 1 : 0.72 }}
-          >
-            <ClayIcon
-              name={
-                index === 0
-                  ? getNavTabMeta(tab, SHOWCASE_BAR).activeIcon
-                  : getNavTabMeta(tab, SHOWCASE_BAR).icon
-              }
-              size={index === 0 ? 30 : 26}
-              flatSize={20}
-              flatColor={index === 0 ? colors.primary : colors.textMuted}
-            />
-          </View>
-        ))}
-      </View>
+      <BarShowcase tabs={SHOWCASE_BAR} />
     </View>
   );
 }

@@ -63,6 +63,7 @@ export const TUTORIAL_ICON: Record<string, ClayIconName> = {
   "multi-currency": "settings/exchange-rates",
   "financial-month": "ui/calendar",
   budgets: "settings/budget",
+  investments: "settings/investments",
   goals: "status/goal-target",
   "split-a-bill": "money-time/split-bill",
   "split-by-item": "entry/split-notes",

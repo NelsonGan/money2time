@@ -125,7 +125,6 @@ const de = {
     name: 'Money2Time',
   },
   nav: {
-    tab_goals: 'Ziele',
     tab_recurring: 'Wiederkehrend',
     tab_reimbursements: 'Erstattungen',
     tab_receipts: 'Belege',
@@ -189,6 +188,21 @@ const de = {
       'Dieser Kurs kann von den ursprünglichen Kursen abweichen. Konten, Buchungen und Budgets behalten ihre Beträge und Währungen.',
   },
   news: {
+    money_in_one_tab: {
+      title: 'Ein Tab für alle deine Finanzen',
+      oneTab: {
+        title: 'Alle deine Finanzen in einem Tab',
+        body: 'Anlagen, Rechnungen, Ziele, Budgets, Raten, Steuervorteile und Artikel liegen jetzt neben deinen Konten, oben unter Konten. Tippe auf ein Symbol, um zu wechseln.',
+      },
+      order: {
+        title: 'Deine eigene Reihenfolge',
+        body: 'Tippe unter Einstellungen > Finanzen oben auf die Pfeile und zieh deine Lieblingsseite nach vorn. Mit „Auf letzter Seite bleiben“ kommst du dorthin zurück, wo du aufgehört hast.',
+      },
+      bottomBar: {
+        title: 'Deine Leiste unten sieht vielleicht anders aus',
+        body: 'Ziele, Wiederkehrend, Ratenzahlungen und Steuervorteile sind von der Leiste unten zu Konten umgezogen. Hattest du eine davon dort, ist die Leiste wieder auf Standard und die App startet mit Kalender. Um wieder mit dieser Seite zu starten, setze Konten in der Leiste und die Seite unter Einstellungen > Finanzen an die erste Stelle.',
+      },
+    },
     calendar_cards_search_totals: {
       title: 'Rechnungskalender, Zahlungskarten und mehr',
       calendar: {
@@ -401,7 +415,7 @@ const de = {
       },
       bottomBar: {
         title: 'Deine eigene Leiste unten',
-        body: 'Wähle, welche Seiten in der Leiste unten stehen, und zieh sie in jede beliebige Reihenfolge. Füge Ziele, Wiederkehrend, Belege und mehr hinzu. Die erste Seite wird deine Startseite. Du findest es unter Einstellungen > Anzeige > Leiste unten.',
+        body: 'Wähle, welche Seiten in der Leiste unten stehen, und zieh sie in jede beliebige Reihenfolge. Füge Belege, Salden, Erstattungen und mehr hinzu. Die erste Seite wird deine Startseite. Du findest es unter Einstellungen > Anzeige > Leiste unten.',
       },
     },
     transaction_updates: {
@@ -644,6 +658,7 @@ const de = {
       open_tax_relief: 'Steuererleichterungen öffnen',
       open_reimbursements: 'Erstattungen öffnen',
       open_accounts_tab: 'Konten öffnen',
+      open_money: 'Finanzen öffnen',
       open_friend_groups: 'Freundesgruppen öffnen',
       open_display_settings: 'Anzeige öffnen',
       open_mcp: 'MCP einrichten',
@@ -1821,8 +1836,10 @@ const de = {
     },
     section_personal: 'Präferenzen',
     section_money: 'Finanzen',
+    stay_on_last_page: 'Auf letzter Seite bleiben',
+    stay_on_last_page_hint:
+      'Konten öffnet sich auf der Seite, die du verlassen hast. Ist das aus, immer auf der ersten Seite.',
     section_trips: 'Reisen & Teilen',
-    section_claims: 'Belege & Erstattungen',
     section_data: 'Daten',
     section_support: 'Hilfe & Info',
     profile_member_since: 'Erfasst seit {{date}}',
@@ -2267,7 +2284,6 @@ const de = {
     delete_confirm: '„{{name}}“ löschen? Dies kann nicht rückgängig gemacht werden.',
     due_tomorrow: 'Morgen',
     paused_section: 'Pausiert',
-    settings_title: 'Einstellungen für Wiederkehrendes',
     highlight_label: 'Wiederkehrende Einträge einfärben',
     highlight_hint:
       'Einträge, die deine wiederkehrenden Regeln anlegen, erhalten in deinen Transaktionslisten einen sanften Lavendel-Hintergrund, damit du sie von selbst eingegebenen unterscheiden kannst.',
@@ -2602,6 +2618,7 @@ const de = {
     pay_credit_card: 'Kreditkarte bezahlen',
     pay_from: 'Zahlen von',
     payment_note_placeholder: 'Zahlungsnotiz',
+    groups_title: 'Kontogruppen',
     create_group: 'Gruppe erstellen',
     create_group_placeholder: 'Ausgaben',
     group_name: 'Gruppenname',
@@ -2611,6 +2628,8 @@ const de = {
     empty_group_accounts: 'Noch keine Konten in dieser Gruppe',
     delete_group_title: 'Gruppe löschen?',
     delete_group_message: 'Konten in dieser Gruppe werden zu „Ohne Gruppe“ verschoben.',
+    empty_title: 'Noch keine Konten',
+    empty_message: 'Füge Bank, Bargeld oder Karte hinzu und sieh, was du hast.',
     empty_groups_title: 'Noch keine Gruppen',
     empty_groups_message: 'Erstelle eine Gruppe, um Konten zu organisieren',
     empty_period_title: 'Keine Transaktionen in diesem Zeitraum',
@@ -4052,8 +4071,6 @@ const de = {
       tax: 'Geschätzte Steuer',
       balance: 'Geschätzter Restbetrag',
       even: 'Nichts mehr zu zahlen',
-      detail: 'Steuerschuld {{payable}} · Bereits gezahlt {{paid}}',
-      chargeable_detail: 'Steuerpflichtiges Einkommen {{chargeable}}',
       tax_saved: 'Gesparte Steuer',
       add_income: 'Trage dein Einkommen ein, um deine Erstattung zu sehen.',
       add_income_tax: 'Trage dein Einkommen ein, um deine geschätzte Steuer zu sehen.',
