@@ -9,7 +9,6 @@
 
 import { sharedAlbumFor } from '~/features/cloudSync/services/sharedLedgerStore';
 import { buildPaybackTransferNote } from '~/features/transactions/lib/settleUp';
-import { rescaleSplitAdjustedAmounts } from '~/features/transactions/lib/splitAmountSnapshot';
 import {
   frozenAccountRate,
   paybackTransferAmounts,
@@ -307,20 +306,28 @@ function sameRate(a: number | null, b: number): boolean {
 }
 
 /**
- * What `existing` froze, to be rescaled to `amount`. A figure of a few cents is
- * too coarse to read a rate from (a bill almost paid back in full), so it is
- * passed on as a bill of 0 is, to be worked out at its frozen rate.
+ * A frozen figure (`value`, of a bill of `was`) for a bill of `now`: in
+ * proportion, so whatever rate it was written at, the user's own too, stays.
+ * One of a few cents is too coarse to read that from (a bill almost paid back
+ * in full): it is worked out at the rate the entry froze, where that is the
+ * rate it was written at. `today` is for one that says nothing at all.
  */
-function frozenFigures(existing: TxRow, amount: number, accountAmount: number | null) {
-  const coarse = (value: number | null) => value !== null && Math.abs(value) < 1;
-  const unread =
-    !sameMoney(existing.amount, amount) &&
-    (coarse(existing.reporting_amount) || coarse(accountAmount));
-  return {
-    amount: unread ? 0 : existing.amount,
-    reportingAmount: existing.reporting_amount,
-    accountAmount,
-  };
+function rescaled(
+  value: number | null,
+  was: number,
+  now: number,
+  frozen: number | null,
+  today: () => number | null,
+): number | null {
+  if (value === null || sameMoney(was, now)) return value;
+  if (was !== 0 && value !== 0) {
+    const written = frozen !== null && Math.abs(value - was * frozen) < 0.0051;
+    return normalizeMoneyAmount(
+      written && Math.abs(value) < 1 ? now * frozen : (value * now) / was,
+    );
+  }
+  const rate = frozen ?? today();
+  return rate === null ? value : normalizeMoneyAmount(now * rate);
 }
 
 /**
@@ -339,18 +346,26 @@ function expenseAmounts(
   'amount' | 'reportingCurrency' | 'reportingAmount' | 'fxRate' | 'accountAmount'
 > {
   const accountCurrency = accountId ? env.currencyOf(accountId) : null;
-  // The rate into the account when the figures below give none: the frozen one
-  // where it is into the account's currency, else today's.
-  const rates = () => ({
-    reportingRate:
-      existing?.fx_rate ??
-      convert(1, currency, existing?.reporting_currency ?? currency, env.rateTable).rateUsed,
-    accountRate:
-      !accountCurrency || accountCurrency === currency
-        ? null
-        : accountCurrency === existing?.reporting_currency && existing.fx_rate != null
-          ? existing.fx_rate
-          : convert(1, currency, accountCurrency, env.rateTable).rateUsed,
+  const now = normalizeMoneyAmount(amount);
+  const figures = (accountAmount: number | null, entry: TxRow) => ({
+    amount: now,
+    reportingAmount: rescaled(
+      entry.reporting_amount,
+      entry.amount,
+      now,
+      entry.fx_rate,
+      () => convert(1, currency, entry.reporting_currency ?? currency, env.rateTable).rateUsed,
+    ),
+    accountAmount: rescaled(
+      accountAmount,
+      entry.amount,
+      now,
+      accountCurrency === entry.reporting_currency ? entry.fx_rate : null,
+      () =>
+        accountCurrency && accountCurrency !== currency
+          ? convert(1, currency, accountCurrency, env.rateTable).rateUsed
+          : null,
+    ),
   });
   const sameShape =
     existing &&
@@ -358,11 +373,7 @@ function expenseAmounts(
     existing.account_id === accountId &&
     existing.reporting_currency != null;
   if (sameShape) {
-    const scaled = rescaleSplitAdjustedAmounts(
-      frozenFigures(existing, amount, existing.account_amount),
-      amount,
-      rates,
-    );
+    const scaled = figures(existing.account_amount, existing);
     // A rate the album fixes for its currency replaces the one the entry froze.
     const fixed =
       existing.reporting_currency === env.reportingCurrency && currency !== env.reportingCurrency
@@ -394,6 +405,14 @@ function expenseAmounts(
   // paid, so today's rate has no say in it. A rate the album fixes since does.
   // One on no account until now was not paid yet: it costs what it does today.
   const albumRate = env.fixedRateFor?.(currency) ?? null;
+  // Of the same currency, the other account was charged the same.
+  const charged =
+    existing?.account_id != null &&
+    existing.currency === currency &&
+    accountCurrency &&
+    env.currencyOf(existing.account_id) === accountCurrency
+      ? existing.account_amount
+      : null;
   if (
     existing?.account_id != null &&
     existing.fx_rate != null &&
@@ -401,24 +420,12 @@ function expenseAmounts(
     existing.reporting_currency === env.reportingCurrency &&
     (albumRate === null || sameRate(existing.fx_rate, albumRate))
   ) {
-    const rate = existing.fx_rate;
-    const kept = rescaleSplitAdjustedAmounts(
-      // Of the same currency, the other account was charged the same.
-      frozenFigures(
-        existing,
-        amount,
-        accountCurrency && env.currencyOf(existing.account_id) === accountCurrency
-          ? existing.account_amount
-          : null,
-      ),
-      amount,
-      rates,
-    );
+    const kept = figures(charged, existing);
     return {
       amount: kept.amount,
       reportingCurrency: existing.reporting_currency,
       reportingAmount: kept.reportingAmount,
-      fxRate: rate,
+      fxRate: existing.fx_rate,
       accountAmount:
         !accountCurrency || accountCurrency === currency
           ? null
@@ -436,7 +443,9 @@ function expenseAmounts(
     fxRate: reporting.rateUsed ?? (currency === env.reportingCurrency ? 1 : null),
     accountAmount:
       accountCurrency && accountCurrency !== currency
-        ? convert(amount, currency, accountCurrency, env.rateTable).value
+        ? ((existing && charged !== null && albumRate === null
+            ? figures(charged, existing).accountAmount
+            : null) ?? convert(amount, currency, accountCurrency, env.rateTable).value)
         : null,
   };
 }
@@ -760,6 +769,7 @@ function projectExpense(
   loaded: Preloaded | null,
   setOff: SetOffAccounts,
   madeIds: readonly string[],
+  settlementsHere: ReadonlySet<string>,
 ): boolean {
   const groupId = expense.groupId;
   const self = selfMember(members, env.userId);
@@ -801,12 +811,15 @@ function projectExpense(
 
   // Not made yet while the user's own data is on its way, unless the user is
   // saving this bill, or paying on it, right now.
+  const acting =
+    !!hints.entry || bill.payments.some((payment) => hints.accounts?.has(payment.settlementId));
+  if (!existing && ownDataOnItsWay?.() && !acting && !hints.allEntries) return false;
+  // Another phone of the user's recorded a payment, and their own data, which
+  // syncs first, came down before the group's: written now, the bill would
+  // read as unpaid and lose where that payment went. The group's rows are next.
   if (
-    !existing &&
-    ownDataOnItsWay?.() &&
-    !hints.entry &&
-    !hints.allEntries &&
-    !bill.payments.some((payment) => hints.accounts?.has(payment.settlementId))
+    !acting &&
+    splits.some((split) => split.settlementId && !settlementsHere.has(split.settlementId))
   ) {
     return false;
   }
@@ -837,6 +850,13 @@ function projectExpense(
     return linkedAccount(expense.id, payment, readLinked, existing) ?? fallback;
   };
 
+  // Whether this phone has an account, or it is still on its way.
+  const here = (id: string | null) => !id || env.currencyOf(id) !== null;
+  // Money the user paid stays on the account it is on until the one it goes to
+  // is here, whose currency says what that one was charged.
+  const chargedOn = (id: string | null, entry: TxRow | null) =>
+    here(id) || !entry?.account_id ? id : entry.account_id;
+
   // --- The entry itself ---------------------------------------------------
   const finalPayment = bill.payments.find((payment) => payment.kind === 'sent_final') ?? null;
   // Money the user sent lands on an account only they chose: one this phone
@@ -848,7 +868,7 @@ function projectExpense(
     bill.kind === 'paid'
       ? paidBillAccount(expense, existing, hints, settlements, splits, readLinked)
       : finalPayment
-        ? sentAccount(finalPayment)
+        ? chargedOn(sentAccount(finalPayment), existing)
         : null;
   // The bill's category is the group's: the user's entry follows it.
   const categoryId = env.categoryIdFor(expense.category);
@@ -980,7 +1000,7 @@ function projectExpense(
         accountId: paybackAccountId,
       });
     } else if (payment?.kind === 'sent_final') {
-      paybackAccountId = accountId;
+      paybackAccountId = sentAccount(payment);
     } else if (row.role === 'member' && bill.kind === 'paid') {
       paybackAccountId = shareAccount(row.memberId!);
     }
@@ -1035,8 +1055,7 @@ function projectExpense(
       // An account still on its way to this phone: what its money is in is not
       // known yet, and a guess would write over what the payback came to. It
       // stays between the accounts it has, and moves once they are here.
-      const here = (id: string | null) => !id || env.currencyOf(id) !== null;
-      if (before && !before.deleted_at && !(here(tx.account_id) && here(entry.accountId))) {
+      if (before?.type === 'transfer' && !(here(tx.account_id) && here(entry.accountId))) {
         const waiting = {
           amount: scaled(before.amount),
           toAmount: before.to_amount == null ? null : scaled(before.to_amount),
@@ -1044,11 +1063,13 @@ function projectExpense(
           note,
         };
         if (
+          before.deleted_at ||
           !sameMoney(before.amount, waiting.amount) ||
           !sameMoney(before.to_amount, waiting.toAmount) ||
           before.date !== waiting.date ||
           before.note !== waiting.note
         ) {
+          if (before.deleted_at) reviveTx(entry.id);
           transactionsRepository.update(entry.id, waiting);
           changed = true;
         }
@@ -1059,11 +1080,20 @@ function projectExpense(
       const toCurrency = (entry.accountId ? env.currencyOf(entry.accountId) : null) || fromCurrency;
       // Left alone while the bill's own rate is: only a rate the album sets reprices it.
       const repriced = !!live && live.currency === tx.currency && live.fx_rate !== tx.fx_rate;
+      const priced =
+        live &&
+        !repriced &&
+        live.currency === tx.currency &&
+        live.account_id === tx.account_id &&
+        live.amount > tx.amount
+          ? live
+          : tx;
       const transfer = paybackTransferAmounts({
         share: entry.payment.amount,
         billCurrency: expense.currency,
-        billAmount: tx.amount,
-        billAccountAmount: tx.account_amount,
+        // Before this payment cut it, the bill said its rate more exactly.
+        billAmount: priced.amount,
+        billAccountAmount: priced.account_amount,
         billRate: frozenAccountRate(
           { fxRate: tx.fx_rate, reportingCurrency: tx.reporting_currency },
           fromCurrency,
@@ -1106,11 +1136,10 @@ function projectExpense(
             );
       // A transfer between two accounts of one currency for a bill in another
       // has no converted amount of its own, but keeps the one the user set
-      // (`setPaymentAccountAmount`): what the money really came to.
-      const userSet =
-        before?.to_amount != null &&
-        transfer.toAmount == null &&
-        transfer.currency !== expense.currency;
+      // (`setPaymentAccountAmount`): what the money really came to. So does one
+      // into an account that has changed to that currency since: what it got was
+      // converted with it (`redenominateAccount`).
+      const userSet = before?.to_amount != null && transfer.toAmount == null;
       if (
         before?.type === 'transfer' &&
         before.currency === transfer.currency &&
@@ -1164,12 +1193,14 @@ function projectExpense(
       // One that was the last of it until the bill grew was on the bill's own
       // entry, and keeps what it was paid at there.
       const wasFinal = prior.get(entry.payment.settlementId)?.isPayer ? existing : null;
+      const paidAt = (before && !before.deleted_at ? before : null) ?? wasFinal ?? before;
+      const partAccount = chargedOn(entry.accountId, paidAt);
       const partAmounts = expenseAmounts(
         env,
-        (before && !before.deleted_at ? before : null) ?? wasFinal ?? before,
+        paidAt,
         entry.payment.amount,
         expense.currency,
-        entry.accountId,
+        partAccount,
       );
       changed =
         writeExpense(entry.id, before, {
@@ -1177,7 +1208,7 @@ function projectExpense(
           ...partAmounts,
           currency: expense.currency,
           date: expense.date,
-          accountId: entry.accountId,
+          accountId: partAccount,
           categoryId: env.categoryIdFor(expense.category),
           albumCategory: expense.category,
           albumCategoryName: look.name,
@@ -1220,6 +1251,11 @@ export function projectGroup(
   const settlements = albumGroupsRepository.listSettlements(groupId, memberIds);
   const paid = settlementsByBill(settlements);
   const madeIds = paymentEntryIds(settlements);
+  const settlementsHere = new Set(
+    getSQLite()
+      .getAllSync<{ id: string }>('SELECT id FROM album_settlements WHERE ledger_id = ?', [groupId])
+      .map((row) => row.id),
+  );
   const all = albumGroupsRepository.listExpenses(groupId, memberIds, env.categories);
   const hints = options.hints ?? {};
   let changed = false;
@@ -1280,6 +1316,7 @@ export function projectGroup(
           loaded,
           setOff,
           madeIds.get(expense.id) ?? [],
+          settlementsHere,
         ) || changed;
     }
   });
@@ -1501,19 +1538,19 @@ function setOffAccounts(
       .filter((split) => split.settlementId === id)
       .pop();
   // Where a payment is already: what its share says, or its own entry when the
-  // share is a copy written again on a guess.
+  // share is gone, or a copy written again on a guess.
   const placeOf = (id: string): string | null => {
     const prior = priorOf(id);
     const { expense, payment } = legs.get(id)!;
     const bill = read.entryOf(expense.id);
-    if (!prior || !bill) return null;
-    if (payment.kind !== 'sent_final') {
-      const made = read.linkedOf(linkedIdFor(expense.id, payment.kind, id));
-      if (madeAgain(prior, made, bill)) {
-        return linkedAccount(expense.id, payment, read.linkedOf, bill);
-      }
+    const made =
+      payment.kind === 'sent_final'
+        ? null
+        : read.linkedOf(linkedIdFor(expense.id, payment.kind, id));
+    if (prior?.paybackAccountId && !(bill && madeAgain(prior, made, bill))) {
+      return prior.paybackAccountId;
     }
-    return prior.paybackAccountId;
+    return linkedAccount(expense.id, payment, read.linkedOf, bill);
   };
   // Where a payment goes on its own, as `projectExpense` would send it: what
   // this phone chose for it before, else the default.
@@ -1521,8 +1558,7 @@ function setOffAccounts(
     const place = placeOf(id);
     if (place) return place;
     const { expense, payment } = legs.get(id)!;
-    const made = linkedAccount(expense.id, payment, read.linkedOf, read.entryOf(expense.id));
-    if (made || payment.kind !== 'received') return made;
+    if (payment.kind !== 'received') return null;
     const roots = splitsOf(expense.id).filter(
       (split) => !split.isSelf && !split.partOfSplitId && split.albumMemberId === payment.memberId,
     );

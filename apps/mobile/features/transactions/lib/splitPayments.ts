@@ -307,36 +307,32 @@ export function paybackTransferAmounts(input: {
   fromCurrency: string;
   toCurrency: string;
   rateTable: RateTable;
-  /** The bill's frozen rate into its account (`frozenAccountRate`), used when its amounts give none. */
+  /** The bill's frozen rate into its account (`frozenAccountRate`), where its amounts are too coarse. */
   billRate?: number | null;
-  /** What this payback already moved off the bill's account, if it did. */
+  /** What this payback already moved off the bill's account, if it did: it stays that. */
   settled?: number | null;
 }): PaybackTransferAmounts {
-  const { share, billCurrency, fromCurrency, toCurrency, rateTable, settled } = input;
+  const { share, billCurrency, fromCurrency, toCurrency, rateTable, billAmount } = input;
   const billAccountAmount = input.billAccountAmount ?? 0;
-  // How far the ratio below can be off, both its sides being whole cents: with
-  // most of a bill paid back, what is left of it says little of its rate.
-  const slack = input.billAmount > 0 ? (share * 0.005) / input.billAmount + 0.011 : Infinity;
+  const billRate = input.billRate ?? null;
   let amount: number;
   if (billCurrency === fromCurrency || input.billAccountAmount == null) {
     // The account's balance counts the bill at its own amount when it has no
     // account snapshot, so the payback leaves at that amount too.
     amount = normalizeMoneyAmount(share);
+  } else if (input.settled != null) {
+    amount = input.settled;
+  } else if (
+    billRate !== null &&
+    billAccountAmount < 1 &&
+    Math.abs(billAccountAmount - billAmount * billRate) < CENT_EPSILON + 0.0001
+  ) {
+    // A few cents left of a bill say its rate only roughly; it is this one.
+    amount = normalizeMoneyAmount(share * billRate);
+  } else if (billAmount > 0 && billAccountAmount > 0) {
+    amount = normalizeMoneyAmount((share * billAccountAmount) / billAmount);
   } else {
-    const byRatio =
-      input.billAmount > 0 && billAccountAmount > 0
-        ? (share * billAccountAmount) / input.billAmount
-        : null;
-    if (settled != null && (byRatio === null || Math.abs(settled - byRatio) <= slack)) {
-      // Money that moved stays what it was, to the cent.
-      amount = settled;
-    } else if (byRatio !== null) {
-      amount = normalizeMoneyAmount(byRatio);
-    } else if (input.billRate != null) {
-      amount = normalizeMoneyAmount(share * input.billRate);
-    } else {
-      amount = convert(share, billCurrency, fromCurrency, rateTable).value;
-    }
+    amount = convert(share, billCurrency, fromCurrency, rateTable).value;
   }
   let toAmount: number | null = null;
   if (toCurrency !== fromCurrency) {
