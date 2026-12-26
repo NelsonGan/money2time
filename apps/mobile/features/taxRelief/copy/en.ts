@@ -43,7 +43,7 @@ const en = {
   hk_other_income:
     'A pension and other income taxed like your salary. Interest, dividends and share gains are not taxed: leave them out.',
   tw_other_income:
-    'The taxed part of a pension, royalties and other income on your return. Interest and dividends have rows of their own.',
+    'The taxed part of a pension and other income on your return. Of writing and lecture fees, 70% of what is above NT$180,000 counts. Interest and dividends have rows of their own.',
   de_other_income:
     'The taxed part of a pension (Besteuerungsanteil), royalties and income from abroad. Leave out interest and dividends: they are taxed apart.',
   kr_other_income:
@@ -1055,7 +1055,7 @@ const en = {
     },
     dk_letting: {
       title: 'What do you let?',
-      info: 'For lets under four months, a set amount is free and 60% of the rest is taxed.',
+      info: 'For lets under four months, a set amount is free and 60% of the rest is taxed. A property you do not live in is taxed like a business; its loan interest goes under Interest on loans.',
       options: {
         platform: 'My home, through a platform',
         private: 'My home, on my own',
