@@ -4,12 +4,14 @@ import { canada } from './canada';
 import { france } from './france';
 import { germany } from './germany';
 import { hongKong } from './hongkong';
+import { indonesia } from './indonesia';
 import { ireland } from './ireland';
 import { italy } from './italy';
 import { japan } from './japan';
 import { korea } from './korea';
 import { malaysiaCore } from './malaysia/core';
 import { netherlands } from './netherlands';
+import { philippines } from './philippines';
 import { portugal } from './portugal';
 import { singaporeCore } from './singapore/core';
 import { spain } from './spain';
@@ -31,11 +33,13 @@ export const TAX_COUNTRY_RULES: readonly TaxCountryRules[] = [
   france,
   germany,
   hongKong,
+  indonesia,
   ireland,
   italy,
   japan,
   korea,
   netherlands,
+  philippines,
   portugal,
   spain,
   taiwan,

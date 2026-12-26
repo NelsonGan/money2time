@@ -1,0 +1,62 @@
+import { indonesia } from '~/features/taxRelief/countries/indonesia';
+
+import { taxExample } from '../../helpers/taxExample';
+
+/** Tax for 2026: each case is what the tax office's own calculator gives (27 December 2026). */
+const id = (example: Parameters<typeof taxExample>[2], year = 2026) =>
+  taxExample(indonesia, year, example);
+
+it('takes the job expense, JHT, JP and PTKP off pay', () => {
+  const estimate = id({ income: { salary: 130_000_000 } });
+  expect(estimate.line('id_job').allowed).toBe(6_000_000);
+  expect(estimate.line('id_pension')).toMatchObject({ value: 3_600_000, assumed: true });
+  expect(estimate).toMatchObject({ chargeableIncome: 66_400_000, taxPayable: 3_960_000 });
+  expect(id({ income: { salary: 44_200_000 } }).taxPayable).toBe(0);
+});
+
+it('counts zakat, a pension paid oneself and a supported parent', () => {
+  const estimate = id({
+    answers: { dependants: 1 },
+    income: { salary: 130_000_000, withheld: 3_960_000 },
+    claims: { id_own_pension: 2_400_000, id_zakat: 3_250_000 },
+  });
+  expect(estimate).toMatchObject({
+    chargeableIncome: 56_250_000,
+    taxPayable: 2_812_500,
+    balance: -1_147_500,
+  });
+});
+
+it('gives a married person more, and a couple both amounts when the incomes are added', () => {
+  const family = { dependants: 2 };
+  expect(
+    id({ answers: { ...family, marital: 'apart' }, income: { salary: 195_000_000 } }).taxPayable,
+  ).toBe(11_487_000);
+  expect(
+    id({
+      answers: { ...family, marital: 'added' },
+      income: { salary: 195_000_000, spouse: 130_000_000 },
+    }),
+  ).toMatchObject({ chargeableIncome: 182_980_000, taxPayable: 21_447_000 });
+});
+
+it('climbs the scale for high pay', () => {
+  expect(
+    id({
+      answers: { marital: 'apart', dependants: 3 },
+      income: { salary: 1_300_000_000 },
+      claims: { id_zakat: 32_500_000 },
+    }).taxPayable,
+  ).toBe(293_254_000);
+});
+
+it('taxes a freelancer by norma, and a shop at 0.5% above Rp500 million', () => {
+  const business = (method: string, received: number) =>
+    id({
+      answers: { incomeTypes: ['business'], method },
+      claims: { business_income: received },
+    }).taxPayable;
+  expect(business('norma', 300_000_000)).toBe(8_400_000);
+  expect(business('final', 620_000_000)).toBe(600_000);
+  expect(business('final', 480_000_000)).toBe(0);
+});

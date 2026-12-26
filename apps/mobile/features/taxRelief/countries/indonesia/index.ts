@@ -1,0 +1,214 @@
+import type { TaxContext, TaxLine } from '../../lib/rules';
+import {
+  auto,
+  type Bands,
+  defineCountry,
+  donation,
+  floorTo,
+  incomeLines,
+  incomeQuestion,
+  RESIDENT,
+  statement,
+  type TaxYearFigures,
+  throughBands,
+} from '../../lib/standard';
+
+/** What changes between Indonesian tax years, in rupiah. */
+interface IndonesiaFigures extends TaxYearFigures {
+  /** Tax-free amount (PTKP): for oneself, and for a spouse or each dependant. */
+  self: number;
+  each: number;
+  /** A year of the wages the state pension (JP) is taken from, at most. */
+  pensionWages: number;
+}
+
+const BANDS: Bands = [
+  [60_000_000, 0.05],
+  [250_000_000, 0.15],
+  [500_000_000, 0.25],
+  [5_000_000_000, 0.3],
+  [Infinity, 0.35],
+];
+
+const Y2026: IndonesiaFigures = {
+  year: 2026,
+  status: 'enacted',
+  sources: [
+    'Return and rates: PER-11/PJ/2025: https://www.pbtaxand.com/assets/uploads/files/1748272002-PER%2011%20PJ%202025.pdf?typeKey=public',
+    'Pay rules: PMK 168/2023: https://www.pajak.go.id/id/peraturan/wj1rkowdL2-168-tahun-2023',
+    'Tax-free amounts: PMK 101/PMK.010/2016: https://jdih.kemenkeu.go.id/dok/101-pmk-010-2016',
+    'Zakat: PMK 114/2025; small business: PP 20/2026',
+    'Six cases match the tax office’s calculator to the rupiah: https://kalkulator.pajak.go.id',
+  ],
+  opens: '2027-01-01',
+  due: '2027-03-31',
+  self: 54_000_000,
+  each: 4_500_000,
+  pensionWages: 2 * 10_547_400 + 10 * 11_086_300,
+};
+
+/** 2027: a higher tax-free amount was announced without a figure. */
+const Y2027: IndonesiaFigures = {
+  ...Y2026,
+  year: 2027,
+  status: 'proposed',
+  opens: '2028-01-01',
+  due: '2028-03-31',
+  pensionWages: 12 * 11_086_300,
+};
+
+/** Indonesia (DJP): the yearly return in Coretax. */
+export const indonesia = defineCountry({
+  code: 'ID',
+  currency: 'IDR',
+  terms: {
+    authority: 'DJP',
+    portal: 'Coretax DJP',
+    login: 'NIK',
+    document: 'BPA1',
+    salary: 'Penghasilan bruto',
+    withheld: 'PPh Pasal 21',
+  },
+  copy: { otherIncomeInfo: 'tax_country.id_other_income' },
+  years: [Y2026, Y2027],
+  questions: [
+    {
+      key: 'about',
+      questions: [
+        RESIDENT,
+        incomeQuestion(['salary', 'business', 'rental']),
+        {
+          key: 'method',
+          copy: 'id_method',
+          type: 'choice',
+          options: ['norma', 'books', 'final'],
+          initial: 'norma',
+          when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('business'),
+        },
+        {
+          key: 'norma',
+          copy: 'id_norma',
+          type: 'number',
+          unit: 'percent',
+          initial: 50,
+          max: 100,
+          when: (a) => a.method === 'norma',
+        },
+      ],
+    },
+    {
+      key: 'family',
+      questions: [
+        {
+          key: 'marital',
+          copy: 'id_marital',
+          type: 'choice',
+          options: ['single', 'apart', 'added'],
+          initial: 'single',
+        },
+        {
+          key: 'family',
+          copy: 'id_family',
+          type: 'counts',
+          rows: [{ key: 'dependants', copy: 'dependants', max: 3 }],
+        },
+      ],
+    },
+  ],
+  rules: (y, a) => {
+    const joint = a.marital === 'added';
+    const employed = a.incomeTypes.includes('salary');
+    const each = (c: TaxContext, part: (pay: number) => number) =>
+      part(c.income.salary) + (joint ? part(c.income.spouse) : 0);
+    // Pay holds twelve wages and the holiday allowance (THR); pensions are taken from the wages.
+    const wages = (pay: number) => (pay * 12) / 13;
+
+    const pension = statement('id_pension', 'retirement', null, {
+      assumed: (c) =>
+        each(c, (pay) => 0.02 * wages(pay) + 0.01 * Math.min(wages(pay), y.pensionWages)),
+      official: 'Iuran JHT dan JP (BPA1)',
+      law: 'PMK 168/2023 Pasal 10',
+    });
+    const own = statement('id_own_pension', 'piggy-bank', null, {
+      official: 'Iuran pensiun atau THT/JHT dibayar sendiri (Lampiran 1 D)',
+      law: 'UU PPh Pasal 21 ayat 3',
+      more: true,
+    });
+    const giving: TaxLine[] = [
+      donation('id_zakat', null, {
+        official: 'Zakat (Lampiran 5 B, 501)',
+        law: 'PMK 114/2025 Pasal 8',
+      }),
+      donation('id_religious', null, {
+        official: 'Sumbangan keagamaan yang sifatnya wajib (Lampiran 5 B, 502)',
+        law: 'PMK 114/2025 Pasal 8',
+        more: true,
+      }),
+    ];
+    const jobCosts = (c: TaxContext) => each(c, (pay) => Math.min(6_000_000, 0.05 * pay));
+    const free =
+      y.self + y.each * ((a.marital === 'single' ? 0 : 1) + a.dependants) + (joint ? y.self : 0);
+
+    const receipts = (c: TaxContext) => c.claimed('business_income');
+    const profit = (c: TaxContext) =>
+      ({
+        norma: (receipts(c) * a.norma) / 100,
+        books: Math.max(0, c.businessNet),
+        final: 0,
+      })[a.method];
+    const net = (c: TaxContext) =>
+      Math.max(
+        0,
+        c.income.salary +
+          (joint ? c.income.spouse : 0) -
+          jobCosts(c) -
+          c.value('id_pension') -
+          c.value('id_own_pension'),
+      ) +
+      profit(c) +
+      c.income.other;
+
+    return {
+      lines: [
+        ...incomeLines(a.incomeTypes).filter(
+          ({ key }) =>
+            key !== 'rental_expense' && !(key === 'business_expense' && a.method !== 'books'),
+        ),
+        ...(employed || joint ? [pension] : []),
+        ...(employed ? [own] : []),
+        ...giving,
+        auto('id_free', 'taxes', free, { law: 'PMK 101/PMK.010/2016' }),
+        ...(employed || joint
+          ? [auto('id_job', 'briefcase', jobCosts, { law: 'PMK 168/2023 Pasal 10' })]
+          : []),
+      ],
+      joint,
+      compute: (c) => {
+        const income = net(c);
+        const given = Math.min(income, c.value('id_zakat') + c.value('id_religious'));
+        const chargeable = floorTo(Math.max(0, income - given - free), 1_000);
+        const tax = Math.round(throughBands(chargeable, BANDS));
+        const extras = [
+          {
+            key: 'business_tax',
+            amount: a.method === 'final' ? 0.005 * Math.max(0, receipts(c) - 500_000_000) : 0,
+          },
+          { key: 'rental_tax', amount: 0.1 * c.claimed('rental_income') },
+        ];
+        return {
+          deductions: Math.max(0, c.total - chargeable),
+          chargeable,
+          tax,
+          credits: 0,
+          extras,
+          payable: tax + extras.reduce((total, { amount }) => total + amount, 0),
+        };
+      },
+    };
+  },
+  filing: () => ({
+    form: 'SPT Tahunan PPh Orang Pribadi',
+    url: 'https://coretaxdjp.pajak.go.id',
+    keep: 10,
+  }),
+});

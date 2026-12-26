@@ -61,6 +61,10 @@ const en = {
     'State and other pensions, benefits and partner alimony you received. Leave out savings and investments: they are taxed apart, in box 3.',
   es_other_income:
     'Pensions, benefits and other income on the general scale, with the imputed rent of a second home. Interest and dividends have their own row.',
+  id_other_income:
+    'Royalties, vehicle rent, income from abroad and other income on your return. Leave out what is under final tax, such as bank interest and dividends.',
+  ph_other_income:
+    'Other income on your return. Leave out bank interest and dividends: their tax is final.',
   section: { donations: 'Donations' },
   section_note: { donations: 'Keep the official receipt of each gift.' },
 
@@ -153,6 +157,9 @@ const en = {
     it_payroll:
       'Your employer adds the refund to your pay from July, or takes what is due from it.',
     pt_invoices: 'Check your invoices in e-Fatura by the end of February.',
+    ph_substituted:
+      'One employer all year, and the right tax withheld? Then its {{document}} counts as your return, with nothing more to file.',
+    ph_open: 'Open {{form}} in the {{portal}} package and fill in your {{login}}.',
   },
   checklist: {
     document: 'Your {{document}} for {{year}}, from each employer.',
@@ -847,6 +854,49 @@ const en = {
     },
     pt_lone_parent: {
       title: 'Are you a single-parent household?',
+    },
+    id_method: {
+      title: 'How is your business taxed?',
+      info: 'Norma needs a notice to DJP by 31 March of the year itself. The 0.5% tax is for small shops and trades, not for professions.',
+      options: {
+        norma: 'Norma, a set profit share',
+        books: 'Books, income less costs',
+        final: 'Small business tax, 0.5%',
+      },
+    },
+    id_norma: {
+      title: 'Norma rate for your work',
+      info: 'The profit share DJP sets by profession and city: 50% for most professions, about 30% for design and teaching.',
+    },
+    id_marital: {
+      title: 'Marital status on 1 January',
+      info: 'A wife with one employer keeps her own final tax. Her income is added when she has a business or several employers.',
+      options: {
+        single: 'Single',
+        apart: 'Married, my spouse’s income is not added',
+        added: 'Married, both incomes on one return',
+      },
+    },
+    id_family: {
+      title: 'People who depend on you on 1 January',
+      info: 'Children, parents or parents-in-law without income, up to three. Brothers and sisters do not count.',
+    },
+    ph_job: {
+      title: 'Your job',
+      options: {
+        private: 'Private company',
+        government: 'Government',
+        minimum: 'Paid the minimum wage',
+      },
+    },
+    ph_regime: {
+      title: 'How is your business taxed?',
+      info: 'Chosen in the first quarter, for the whole year. The 8% rate is for sales up to ₱3 million. With the other two, you also pay the 3% percentage tax each quarter unless you are VAT-registered.',
+      options: {
+        eight: '8% of sales',
+        standard: 'Standard deduction, 40% of sales',
+        itemised: 'Itemised costs',
+      },
     },
   },
   options: {
@@ -2811,6 +2861,72 @@ const en = {
       title: 'Social security for your business',
       allowed: 'Your own contributions, for the part above a tenth of your receipts',
       not_allowed: 'Contributions taken from your pay',
+    },
+    id_free: {
+      title: 'Tax-free amount (PTKP)',
+      allowed: 'You, a spouse, and up to three dependants',
+    },
+    id_job: {
+      title: 'Job expense',
+      allowed: 'Everyone with a permanent job (biaya jabatan)',
+    },
+    id_pension: {
+      title: 'JHT & JP',
+      allowed: 'Your own share of both BPJS Ketenagakerjaan contributions, on your BPA1',
+      not_allowed: 'BPJS Kesehatan\nYour employer’s share',
+    },
+    id_own_pension: {
+      title: 'Pension paid yourself',
+      allowed: 'Payments tied to your pay into a licensed pension fund (DPLK)',
+      not_allowed: 'Life insurance\nWhat your BPA1 already shows',
+    },
+    id_zakat: {
+      title: 'Zakat',
+      allowed: 'Zakat on income or wealth through BAZNAS or a listed LAZ, with a receipt',
+      not_allowed: 'Infak and sedekah\nZakat given straight to people, or already on your BPA1',
+    },
+    id_religious: {
+      title: 'Compulsory religious giving',
+      allowed: 'Christian, Catholic, Buddhist, Hindu or Khonghucu bodies on DJP’s list',
+      not_allowed: 'Voluntary gifts\nBodies that are not on the list',
+    },
+    ph_pera: {
+      title: 'PERA',
+      allowed: 'Deposits on the PERA certificate (Form 2337) you use this year',
+      not_allowed: 'Pag-IBIG MP2\nOrdinary funds and insurance',
+    },
+    ph_bonus: {
+      title: '13th month pay & bonuses',
+      allowed: '13th month pay, bonuses and other benefits, up to the tax-free limit',
+      not_allowed: 'Your regular pay',
+    },
+    ph_contributions: {
+      title: 'SSS, PhilHealth & Pag-IBIG',
+      allowed: 'Your own compulsory contributions, or GSIS in government',
+      not_allowed: 'MP2 and other voluntary savings\nYour employer’s share',
+    },
+    ph_union: {
+      title: 'Union dues',
+      allowed: 'Dues taken from your pay',
+      not_allowed: 'Fees of professional bodies',
+    },
+    ph_small_benefits: {
+      title: 'Small benefits',
+      allowed: 'Rice, uniform, medical and similar benefits inside the BIR’s limits (de minimis)',
+      not_allowed: 'What is above those limits',
+    },
+    ph_donations: {
+      title: 'Donations',
+      allowed: 'Accredited charities, churches and schools, from a business',
+      not_allowed: 'Gifts to people\nGroups without accreditation',
+    },
+    ph_standard: {
+      title: 'Standard deduction',
+      allowed: 'A set share of your sales, without receipts',
+    },
+    ph_flat_free: {
+      title: 'Tax-free sales',
+      allowed: 'Everyone on the 8% rate without a salary',
     },
     any_business_income: {
       title: 'Business income',
