@@ -1,0 +1,101 @@
+import { canada } from '~/features/taxRelief/countries/canada';
+
+import { taxExample } from '../../helpers/taxExample';
+
+/**
+ * Federal and provincial tax for 2026. The method matches the CRA payroll
+ * booklet's examples and KPMG's table for 13 jurisdictions; each case here
+ * was worked out by hand from the same figures (27 December 2026).
+ */
+const ca = (example: Parameters<typeof taxExample>[2], year = 2026) =>
+  taxExample(canada, year, example);
+const extra = (estimate: ReturnType<typeof ca>, key: string) =>
+  estimate.extras.find((candidate) => candidate.key === key)?.amount ?? 0;
+
+it('taxes pay in Ontario, with the health premium', () => {
+  const estimate = ca({ income: { salary: 65_000 } });
+  expect(estimate.chargeableIncome).toBe(64_385);
+  expect(estimate.taxPayable).toBeCloseTo(9_725.5, 1);
+  expect(extra(estimate, 'ca_health_premium')).toBe(600);
+  expect(extra(estimate, 'ca_provincial')).toBeCloseTo(2_818.52, 1);
+});
+
+it('takes RRSP and dues off income, and gifts and medical costs off both taxes', () => {
+  const estimate = ca({
+    income: { salary: 65_000 },
+    claims: { ca_rrsp: 5_000, ca_union: 600, ca_donations: 500, ca_medical: 3_000 },
+  });
+  expect(estimate.chargeableIncome).toBe(58_785);
+  expect(estimate.line('ca_medical').allowed).toBeCloseTo(1_236.45, 2);
+  expect(estimate.taxPayable).toBeCloseTo(7_670.97, 1);
+});
+
+it('leaves a single parent little tax, and pays out the workers benefit', () => {
+  const estimate = ca({
+    answers: { young: 1 },
+    income: { salary: 45_000 },
+    claims: { ca_child_care: 7_000 },
+  });
+  expect(estimate.chargeableIncome).toBe(37_585);
+  expect(estimate.line('ca_workers_benefit').value).toBe(1_918.9);
+  expect(estimate.taxPayable).toBeCloseTo(450.01 - 1_918.9, 1);
+});
+
+it('counts a spouse in British Columbia', () => {
+  const estimate = ca({
+    answers: { province: 'BC', partner: true, partnerIncome: 5_000 },
+    income: { salary: 90_000 },
+  });
+  expect(estimate.chargeableIncome).toBe(88_873);
+  expect(estimate.taxPayable).toBeCloseTo(14_016.69, 1);
+});
+
+it('shrinks the basic amount at the top, in Alberta', () => {
+  const estimate = ca({ answers: { province: 'AB' }, income: { salary: 280_000 } });
+  expect(estimate.chargeableIncome).toBe(278_873);
+  expect(extra(estimate, 'ca_provincial')).toBeCloseTo(28_220.88, 1);
+  expect(estimate.taxPayable).toBeCloseTo(91_288.87, 1);
+});
+
+it('drops Newfoundland’s tax for a low income', () => {
+  const estimate = ca({ answers: { province: 'NL' }, income: { salary: 22_000 } });
+  expect(extra(estimate, 'ca_provincial')).toBe(0);
+  expect(estimate.taxPayable).toBeCloseTo(362.27 - 1_665, 1);
+});
+
+it('adds both halves of CPP to a business’s tax', () => {
+  const estimate = ca({
+    answers: { province: 'SK', incomeTypes: ['business'] },
+    claims: { business_income: 75_000, business_expense: 15_000 },
+  });
+  expect(estimate.chargeableIncome).toBe(56_073.25);
+  expect(extra(estimate, 'ca_cpp')).toBe(6_723.5);
+  expect(estimate.taxPayable).toBeCloseTo(15_363.78, 1);
+});
+
+it('gives Quebec its federal return alone, less the abatement', () => {
+  const estimate = ca({ answers: { province: 'QC' }, income: { salary: 60_000 } });
+  expect(estimate.extras).toEqual([]);
+  expect(estimate.taxPayable).toBeCloseTo(5_302.21 - 874.86, 1);
+});
+
+it('limits RRSP and FHSA payments to the room there is', () => {
+  const claims = { ca_rrsp: 20_000, ca_fhsa: 12_000 };
+  const usual = ca({ income: { salary: 60_000 }, claims });
+  expect(usual.line('ca_rrsp').allowed).toBe(10_800);
+  expect(usual.line('ca_fhsa').allowed).toBe(8_000);
+  const room = ca({
+    answers: { rrspLimit: 18_000, fhsaRoom: 3_000 },
+    income: { salary: 60_000 },
+    claims,
+  });
+  expect(room.line('ca_rrsp').allowed).toBe(18_000);
+  expect(room.line('ca_fhsa').allowed).toBe(11_000);
+});
+
+it('gives a business until 15 June, but asks for the balance on 30 April', () => {
+  const filing = canada.filing(2026, { incomeTypes: ['business'] });
+  expect(filing.dueDate).toBe('2027-06-15');
+  expect(filing.guide.map(({ params }) => params?.date)).toContain('2027-04-30');
+  expect(canada.filing(2026, {}).dueDate).toBe('2027-04-30');
+});

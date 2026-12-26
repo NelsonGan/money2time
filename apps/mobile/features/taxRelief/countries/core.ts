@@ -1,4 +1,6 @@
 import type { TaxCountryRules } from '../lib/country';
+import { australia } from './australia';
+import { canada } from './canada';
 import { hongKong } from './hongkong';
 import { ireland } from './ireland';
 import { japan } from './japan';
@@ -18,6 +20,8 @@ import { vietnam } from './vietnam';
 export const TAX_COUNTRY_RULES: readonly TaxCountryRules[] = [
   malaysiaCore,
   singaporeCore,
+  australia,
+  canada,
   hongKong,
   ireland,
   japan,

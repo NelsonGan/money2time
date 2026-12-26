@@ -98,6 +98,7 @@ export const uk = defineCountry({
             law: law('ITEPA 2003 s. 367'),
           }),
           statement('gb_mileage', 'car', null, {
+            per: { amount: y.mile, unit: 'mile' },
             official: 'Business travel and subsistence (SA102)',
             law: law('ITEPA 2003 s. 230'),
           }),

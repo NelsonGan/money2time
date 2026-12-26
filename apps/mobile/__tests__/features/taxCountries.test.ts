@@ -208,6 +208,10 @@ if (COUNTRIES.length > 0) {
                 gaps({ key: `${copy}.not_allowed` }).forEach((gap) => problems.add(gap));
               if (line.section !== 'business' && !line.law)
                 problems.add(`${line.key} names no law`);
+              for (const rule of [line.rule, line.per && `per_${line.per.unit}`]) {
+                if (rule && !textOf(`tax_country.rules.${rule}`))
+                  problems.add(`no text for ${rule}`);
+              }
               if (line.cap != null && !(line.cap > 0)) problems.add(`${line.key}: cap ${line.cap}`);
               if (line.group && !groups.some((group) => group.key === line.group))
                 problems.add(`${line.key}: no group ${line.group}`);

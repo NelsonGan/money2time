@@ -372,7 +372,9 @@ function estimateByCountry(
     chargeableIncome: roundMoney(steps.chargeable),
     tax: roundMoney(steps.tax),
     rebates: roundMoney(steps.credits),
-    extras: (steps.extras ?? []).filter((extra) => extra.amount !== 0),
+    extras: (steps.extras ?? [])
+      .map(({ key, amount }) => ({ key, amount: roundMoney(amount) }))
+      .filter((extra) => extra.amount !== 0),
     taxPayable: roundMoney(steps.payable),
     paid: roundMoney(paid),
     balance: roundMoney(steps.payable - paid),

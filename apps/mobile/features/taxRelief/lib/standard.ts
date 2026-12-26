@@ -193,6 +193,7 @@ function filingInfo(
   });
   const other = incomeTypes.some((type) => type !== 'salary');
   const gather = (name: string): TaxCopy => ({ key: text(`checklist.${name}`), params });
+  const pay = plan.payBy === 'bill' ? step('pay_bill') : step('pay', { date: plan.payBy ?? due });
   return {
     form: plan.form,
     formIsName: true,
@@ -209,14 +210,14 @@ function filingInfo(
       ...(incomeTypes.includes('investment') ? [gather('investments')] : []),
       gather('keep'),
     ],
-    guide: plan.guide?.map((name) => step(name)) ?? [
+    guide: plan.guide?.map((name) => (name === 'pay' ? pay : step(name))) ?? [
       step('sign_in'),
       step('open'),
       ...(incomeTypes.includes('salary') ? [step('check_pay')] : []),
       ...(other ? [step('add_income')] : []),
       step('claims'),
       step('submit'),
-      plan.payBy === 'bill' ? step('pay_bill') : step('pay', { date: plan.payBy ?? due }),
+      pay,
       step('keep'),
     ],
     filingUrl: plan.url,

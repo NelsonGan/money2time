@@ -99,6 +99,7 @@ export function lineRules(result: TaxLineResult, currency: string): string[] {
         : share
           ? say(`part_${off}`, { percent: share })
           : say(off),
+    line.per ? say(`per_${line.per.unit}`, { amount: money(line.per.amount) }) : '',
     line.refundable ? say('refundable') : '',
     line.floorOf
       ? say('above_formula')

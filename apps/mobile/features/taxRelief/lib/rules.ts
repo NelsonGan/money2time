@@ -110,6 +110,8 @@ export interface TaxLine {
   refundable?: boolean;
   /** Says what it does (`rules.<rule>` in the tax copy), where "off your income" would not be right. */
   rule?: string;
+  /** The official amount for each kilometre, hour or day, for a claim worked out from a log. */
+  per?: { amount: number; unit: 'day' | 'hour' | 'km' | 'mile' };
   /** The line as the return names it, in the return's language. */
   official?: string;
   /** The rule behind it (`§ 10b EStG`). */

@@ -51,6 +51,10 @@ const en = {
   us_other_income:
     'Pensions, the taxable part of Social Security, unemployment pay and other income on your return. Interest and dividends have their own rows.',
   us_estimated: 'Estimated tax you paid',
+  au_other_income:
+    'Interest, dividends with their franking credits, taxable pensions and benefits, and the taxed part of capital gains.',
+  ca_other_income:
+    'Interest, pensions, half of your capital gains, and dividends at the taxable amount on your slips.',
   section: { donations: 'Donations' },
   section_note: { donations: 'Keep the official receipt of each gift.' },
 
@@ -62,6 +66,10 @@ const en = {
     off_tax: 'Comes straight off your tax.',
     part_off_tax: '{{percent}} of it comes off your tax.',
     scale_off_tax: 'Comes off your tax, by an official scale.',
+    per_day: '{{amount}} for each day.',
+    per_hour: '{{amount}} for each hour.',
+    per_km: '{{amount}} for each kilometre.',
+    per_mile: '{{amount}} for each mile.',
     refundable: 'Paid out even when you owe no tax.',
     above: 'Only the part above {{amount}} counts.',
     above_share: 'Only the part above {{percent}} of your income counts.',
@@ -76,6 +84,7 @@ const en = {
     on_return: 'On your return: {{name}}',
     gb_pension: 'Your provider adds 20% itself. What you pay above the basic rate comes back here.',
     gb_gift_aid: 'The charity adds 20% itself. What you pay above the basic rate comes back here.',
+    ca_credit: 'Comes off your tax at the lowest federal and provincial rates.',
   },
 
   /** Taxes worked out beside income tax, as rows of the estimate. */
@@ -97,6 +106,12 @@ const en = {
     ie_prsi: 'PRSI',
     us_self_employment: 'Self-employment tax',
     us_medicare: 'Additional Medicare & investment tax',
+    au_medicare: 'Medicare levy',
+    au_surcharge: 'Medicare levy surcharge',
+    au_study_loan: 'Study loan repayment',
+    ca_provincial: 'Provincial tax',
+    ca_health_premium: 'Ontario Health Premium',
+    ca_cpp: 'CPP on your business',
   },
 
   filing: {
@@ -117,6 +132,9 @@ const en = {
     kr_missed: 'Missed something? Claim it in the May return, or within five years.',
     us_open: 'Open IRS Free File or your tax software and start {{form}} for {{year}}.',
     us_state: 'Most states have a return of their own: file that too.',
+    ca_open:
+      'Start {{form}} for {{year}} in {{portal}} software, and let it fill in your slips from your {{login}}.',
+    ca_quebec: 'File Quebec’s own return (TP-1) with Revenu Québec too, by the same day.',
   },
   checklist: {
     document: 'Your {{document}} for {{year}}, from each employer.',
@@ -421,6 +439,92 @@ const en = {
         family: 'Covers my family',
       },
     },
+    au_resident: {
+      title: 'Were you an Australian resident for tax?',
+      info: 'Living there for six months or more usually counts. On a working holiday visa (417 or 462), pick No: other rates apply.',
+    },
+    au_age: {
+      title: 'Your age on 30 June',
+    },
+    au_pension: {
+      title: 'Do you qualify for the Age Pension?',
+      info: 'Pick Yes too if only your income or assets keep you from getting it.',
+    },
+    au_new_rental: {
+      title: 'Did you buy the rental home after 12 May 2026?',
+      info: 'From 2027-28, a loss on it only comes off rent, unless it was newly built.',
+    },
+    au_medicare: {
+      title: 'Are you entitled to Medicare?',
+      info: 'Most people on a temporary visa are not. They pay no Medicare levy once Services Australia certifies it.',
+    },
+    au_study_loan: {
+      title: 'Study loan left to repay',
+      info: 'HELP, VSL and other study loans, from your ATO account. Leave 0 for none.',
+    },
+    au_partner: {
+      title: 'Did you have a partner on 30 June?',
+      info: 'Married or living together. Your partner’s income changes the Medicare levy and some offsets.',
+    },
+    au_partner_income: {
+      title: 'Your partner’s taxable income',
+    },
+    au_family: {
+      title: 'Family & health cover',
+    },
+    au_unused_super: {
+      title: 'Unused super cap from earlier years',
+      info: 'myGov shows it. Only if your super was under $500,000 at the end of last June.',
+    },
+    au_zone: {
+      title: 'Do you live in a remote area?',
+      info: 'Your usual home, for more than half the year. The ATO’s zone list tells you which one.',
+      options: {
+        none: 'No',
+        a: 'Zone A',
+        b: 'Zone B',
+        special: 'Special area',
+      },
+    },
+    ca_province: {
+      title: 'Province on 31 December',
+      info: 'It decides your provincial tax. Quebec has a return of its own (TP-1), so for Quebec this covers the federal one.',
+    },
+    ca_age: {
+      title: 'Your age on 31 December',
+    },
+    ca_pension: {
+      title: 'Do you get a private pension or RRIF payments?',
+    },
+    ca_student: {
+      title: 'Were you a full-time student for 13 weeks or more?',
+      info: 'Full-time students without a child cannot get the workers benefit.',
+    },
+    ca_disabled: {
+      title: 'Do you have an approved disability tax credit (T2201)?',
+    },
+    ca_partner: {
+      title: 'Do you have a spouse or common-law partner?',
+    },
+    ca_partner_income: {
+      title: 'Your partner’s net income',
+      info: 'Line 23600 of their return. 0 for none.',
+    },
+    ca_children: {
+      title: 'Children living with you',
+    },
+    ca_rrsp_limit: {
+      title: 'RRSP deduction limit',
+      info: 'On your latest notice of assessment. At 0, it is worked out from this year’s pay.',
+    },
+    ca_fhsa_room: {
+      title: 'Unused FHSA room from last year',
+      info: 'It adds to this year’s limit. Leave 0 if you opened the account this year.',
+    },
+    ca_first_home: {
+      title: 'Did you buy your first home in {{year}}?',
+      info: 'You did not live in a home you owned this year or in the four years before.',
+    },
   },
   options: {
     single: 'Single',
@@ -481,6 +585,9 @@ const en = {
     us_dependents: 'Other dependents',
     us_students: 'Students in their first four years of college',
     us_blind: 'You or your spouse, blind',
+    au_children: 'Dependent children',
+    au_uncovered: 'Months without private hospital cover',
+    ca_disabled_children: 'Of these, with the disability tax credit',
   },
 
   groups: {
@@ -1436,6 +1543,255 @@ const en = {
       title: 'Saver’s credit',
       allowed: 'What you paid into an IRA or 401(k), on a lower income',
       not_allowed: 'Full-time students and dependents',
+    },
+    au_standard: {
+      title: 'Standard deduction',
+      allowed: 'Everyone with pay, less any work expenses you claim',
+    },
+    au_low_income: {
+      title: 'Low income offset',
+      allowed: 'Lower incomes, worked out by the ATO',
+    },
+    au_worker: {
+      title: 'Working Australians offset',
+      allowed: 'Anyone who pays tax on wages or a business',
+    },
+    au_senior: {
+      title: 'Seniors and pensioners offset',
+      allowed: 'Age Pension age and a lower income',
+    },
+    au_small_business: {
+      title: 'Small business offset',
+      allowed: 'A part of the tax on your business profit',
+    },
+    au_zone: {
+      title: 'Zone offset',
+      allowed: 'Your usual home in a remote zone\nThe ATO adds more for dependants',
+    },
+    au_home: {
+      title: 'Working from home',
+      allowed:
+        'The ATO’s hourly rate covers power, internet, phone and stationery\nA log of your hours and one bill for each cost',
+      not_allowed: 'Rent and mortgage interest\nPhone or internet claimed a second time',
+    },
+    au_car: {
+      title: 'Car for work',
+      allowed: 'Driving to clients or between two jobs, by the kilometre or a logbook',
+      not_allowed: 'Home to work\nA car your employer provides',
+    },
+    au_travel: {
+      title: 'Work travel',
+      allowed: 'Flights, taxis and tolls for work\nHotel and meals on overnight trips',
+      not_allowed: 'Commuting\nWhat your employer paid back',
+    },
+    au_clothing: {
+      title: 'Work clothing & laundry',
+      allowed: 'Uniform with a logo, safety boots and protective clothing\nWashing them',
+      not_allowed: 'Suits and plain black trousers',
+    },
+    au_study: {
+      title: 'Courses for your job',
+      allowed: 'Course fees and textbooks for the job you have now',
+      not_allowed: 'HECS-HELP amounts and loan repayments\nStudy for a new career',
+    },
+    au_tools: {
+      title: 'Tools, phone & other costs',
+      allowed: 'Tools and equipment, for the part you use at work\nDearer items a little each year',
+      not_allowed: 'Anything your employer paid for\nChildcare and fines',
+    },
+    au_union: {
+      title: 'Union & professional fees',
+      allowed:
+        'Union dues and professional memberships\nThese count on top of the standard deduction',
+      not_allowed: 'Social club fees',
+    },
+    au_tax_agent: {
+      title: 'Tax agent',
+      allowed: 'A registered agent’s fee\nTax software',
+      not_allowed: 'Penalties and ATO interest',
+    },
+    au_super: {
+      title: 'Personal super',
+      allowed:
+        'Payments from your bank account into your own fund\nThe fund has confirmed your notice of intent',
+      not_allowed:
+        'Salary sacrifice and your employer’s part\nFrom 67, unless you worked 40 hours in 30 days',
+    },
+    au_income_protection: {
+      title: 'Income protection',
+      allowed: 'Cover that replaces your pay when you cannot work',
+      not_allowed: 'Life or trauma cover\nPremiums paid inside super',
+    },
+    au_investment_costs: {
+      title: 'Investment costs',
+      allowed: 'Interest on a loan that bought shares\nAccount-keeping fees',
+      not_allowed: 'The fee for a first investment plan',
+    },
+    au_donations: {
+      title: 'Donations',
+      allowed: 'Charities with DGR status\nWorkplace giving',
+      not_allowed: 'Raffle tickets and crowdfunding\nGifts to family',
+    },
+    au_political: {
+      title: 'Political donations',
+      allowed: 'Gifts and membership fees to a registered party or an independent',
+      not_allowed: 'Gifts by a business',
+    },
+    au_spouse_super: {
+      title: 'Super for your spouse',
+      allowed: 'Your own after-tax payments into a spouse’s fund',
+      not_allowed: 'Splitting contributions you already made',
+    },
+    au_benefits: {
+      title: 'Government benefits',
+      allowed: 'JobSeeker, Youth Allowance or Austudy, also in your other income',
+      not_allowed: 'Age Pension and family payments',
+    },
+    au_private_health: {
+      title: 'Private health insurance',
+      allowed: 'Hospital or extras premiums you paid without the rebate taken off',
+      not_allowed: 'Premiums your insurer already lowered\nLifetime loading and medical bills',
+    },
+    au_franking: {
+      title: 'Franking credits',
+      allowed: 'Credits on your dividend statements, also in your other income',
+      not_allowed: 'Dividends from shares held for less than 45 days',
+    },
+    ca_basic: {
+      title: 'Basic personal amount',
+      allowed: 'Everyone, less at high incomes',
+    },
+    ca_employment: {
+      title: 'Canada employment amount',
+      allowed: 'Everyone with a job',
+    },
+    ca_contributions: {
+      title: 'CPP & EI',
+      allowed: 'The base part of your contributions, on your T4',
+    },
+    ca_cpp: {
+      title: 'CPP enhancement',
+      allowed: 'The added part of your CPP contributions',
+    },
+    ca_spouse: {
+      title: 'Spouse amount',
+      allowed: 'A partner with little or no income',
+    },
+    ca_eligible: {
+      title: 'Eligible dependant',
+      allowed: 'One child living with you, when you have no partner',
+    },
+    ca_age: {
+      title: 'Age amount',
+      allowed: '65 or older, less as income grows',
+    },
+    ca_pension: {
+      title: 'Pension amount',
+      allowed: 'A private pension or RRIF payments',
+    },
+    ca_disability: {
+      title: 'Disability amount',
+      allowed: 'Anyone with an approved T2201, and the part a child passes on',
+    },
+    ca_saskatchewan: {
+      title: 'Saskatchewan family amounts',
+      allowed: 'Each child under 18\nYou, from 65',
+    },
+    ca_home_buyers: {
+      title: 'Home buyers’ amount',
+      allowed: 'Your first home, in the year you bought it',
+    },
+    ca_workers_benefit: {
+      title: 'Workers benefit',
+      allowed: 'Lower pay or profits, from 19\nPaid out even when you owe no tax',
+    },
+    ca_rrsp: {
+      title: 'RRSP',
+      allowed: 'Your own or a spousal RRSP\nPayments in the first 60 days of next year count too',
+      not_allowed: 'TFSA deposits\nHome Buyers’ Plan repayments',
+    },
+    ca_fhsa: {
+      title: 'First home savings account',
+      allowed: 'Payments into your own FHSA by 31 December',
+      not_allowed: 'Transfers from an RRSP',
+    },
+    ca_child_care: {
+      title: 'Child care',
+      allowed:
+        'Daycare, a nanny or day camp so that you can work\nClaimed by the partner who earns less',
+      not_allowed: 'School fees and sports lessons\nA relative under 18',
+    },
+    ca_union: {
+      title: 'Union & professional dues',
+      allowed: 'Yearly dues, in box 44 of your T4 or on a receipt',
+      not_allowed: 'Joining fees and licences',
+    },
+    ca_home_office: {
+      title: 'Home office',
+      allowed: 'The work share of rent, power, heat and internet\nYour employer signed a T2200',
+      not_allowed: 'Mortgage interest\nFurniture',
+    },
+    ca_moving: {
+      title: 'Moving for work',
+      allowed: 'A new home at least 40 km closer to a new job or full-time study',
+      not_allowed: 'What your employer paid back',
+    },
+    ca_investment_costs: {
+      title: 'Investment costs',
+      allowed: 'Interest on money borrowed to earn income\nFees on taxable accounts',
+      not_allowed: 'RRSP, FHSA or TFSA fees\nTrading commissions',
+    },
+    ca_medical: {
+      title: 'Medical expenses',
+      allowed:
+        'Dentist, prescriptions, glasses and private health premiums\nAny 12 months that end in the year',
+      not_allowed: 'Gym and vitamins\nWhat a plan paid back',
+    },
+    ca_training: {
+      title: 'Canada training credit',
+      allowed: 'Half of your course fees, up to the limit on your notice of assessment',
+      not_allowed: 'Anyone under 26 or over 65',
+    },
+    ca_tuition: {
+      title: 'Tuition',
+      allowed: 'Fees on your T2202, or on a certificate from abroad',
+      not_allowed: 'Books and housing\nWhat your employer paid',
+    },
+    ca_student_loan: {
+      title: 'Student loan interest',
+      allowed: 'Interest on a government student loan',
+      not_allowed: 'Bank loans and credit lines\nRepayments of the loan itself',
+    },
+    ca_accessibility: {
+      title: 'Home accessibility',
+      allowed: 'Ramps, grab bars and walk-in showers',
+      not_allowed: 'Repairs and appliances\nCosts you also claim as medical',
+    },
+    ca_dividends: {
+      title: 'Dividend tax credit',
+      allowed:
+        'The federal credit on your T5 (boxes 12 and 26)\nYour province gives one too, not counted here',
+      not_allowed: 'Foreign dividends',
+    },
+    ca_educator: {
+      title: 'School supplies',
+      allowed: 'Supplies a teacher or early childhood educator paid for',
+      not_allowed: 'Computers and furniture\nWhat the school paid back',
+    },
+    ca_support_worker: {
+      title: 'Support worker credit',
+      allowed: 'Pay your employer certified as personal support work',
+      not_allowed: 'Pay for other jobs',
+    },
+    ca_donations: {
+      title: 'Donations',
+      allowed: 'Registered charities, with an official receipt',
+      not_allowed: 'Gifts to people\nRaffle tickets',
+    },
+    ca_political: {
+      title: 'Political donations',
+      allowed: 'Federal parties and candidates, with an official receipt',
+      not_allowed: 'Provincial parties, which have a credit of their own',
     },
     any_business_income: {
       title: 'Business income',

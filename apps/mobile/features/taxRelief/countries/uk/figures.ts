@@ -24,7 +24,8 @@ export interface UkFigures extends TaxYearFigures {
   propertyAllowance: number;
   /** A week, for the first and each other child, and the Mondays in the year. */
   childBenefit: { first: number; other: number; weeks: number };
-  /** A mile by car, up to 10,000 and beyond. */
+  /** By car, up to 10,000 miles. */
+  mile: number;
   workFromHome: number | null;
   vct: number;
 }
@@ -62,6 +63,7 @@ const Y2025: UkFigures = {
   tradingAllowance: 1_000,
   propertyAllowance: 1_000,
   childBenefit: { first: 26.05, other: 17.25, weeks: 52 },
+  mile: 0.45,
   workFromHome: 312,
   vct: 0.3,
 };
@@ -80,6 +82,7 @@ const Y2026: UkFigures = {
   scotlandProperty: [[3_967, 0.19], [16_956, 0.2], ...SCOTLAND_TOP],
   blind: 3_250,
   childBenefit: { first: 27.05, other: 17.9, weeks: 53 },
+  mile: 0.55,
   workFromHome: null,
   vct: 0.2,
 };
