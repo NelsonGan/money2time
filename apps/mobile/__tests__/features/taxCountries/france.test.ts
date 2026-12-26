@@ -139,3 +139,14 @@ it('collects no tax under €61, and pays out only what credits add to it', () =
   expect(fr({ ...pay, claims: { fr_home_help: 40 } }).taxPayable).toBe(0);
   expect(fr({ ...pay, claims: { fr_home_help: 200 } }).taxPayable).toBe(-62);
 });
+
+it('takes a loss on the books off pay, and one on rent up to 10,700', () => {
+  const loss = (incomeType: string, answers: Record<string, unknown>) =>
+    fr({
+      answers: { incomeTypes: ['salary', incomeType], ...answers },
+      income: { salary: 50_000 },
+      claims: { [`${incomeType}_income`]: 5_000, [`${incomeType}_expense`]: 20_000 },
+    }).chargeableIncome;
+  expect(loss('business', { trade: 'books' })).toBe(45_000 - 15_000);
+  expect(loss('rental', { letting: 'books' })).toBe(45_000 - 10_700);
+});

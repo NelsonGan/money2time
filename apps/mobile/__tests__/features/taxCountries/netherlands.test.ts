@@ -95,3 +95,14 @@ it('takes a business loss off pay, but for the exempt part', () => {
   expect(estimate.chargeableIncome).toBe(50_000 - 8_730);
   expect(estimate.line('nl_small_business').allowed).toBe(0);
 });
+
+it('limits deductions at the top rate only for what they took off there', () => {
+  const adjustment = (salary: number, deed: number) =>
+    nl({ income: { salary }, claims: { nl_gifts_periodic: deed } }).extras.find(
+      ({ key }) => key === 'nl_adjustment',
+    )?.amount;
+  // More given than earned: nothing was taxed at the top rate.
+  expect(adjustment(20_000, 100_000)).toBeUndefined();
+  // 108,000 less 40,000: 29,574 of it was above 78,426.
+  expect(adjustment(108_000, 40_000)).toBe(3_531);
+});

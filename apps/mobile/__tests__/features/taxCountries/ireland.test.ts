@@ -108,3 +108,12 @@ it('asks for the year’s own tax by 31 October', () => {
   expect(ireland.filing(2026, { incomeTypes: ['business'] }).schedule).toHaveLength(1);
   expect(ireland.filing(2026, {}).schedule).toEqual([]);
 });
+
+it('takes a trading loss off pay for income tax', () => {
+  const estimate = ie({
+    answers: { incomeTypes: ['salary', 'business'] },
+    income: { salary: 60_000 },
+    claims: { business_income: 4_000, business_expense: 14_000 },
+  });
+  expect(estimate.chargeableIncome).toBe(50_000);
+});

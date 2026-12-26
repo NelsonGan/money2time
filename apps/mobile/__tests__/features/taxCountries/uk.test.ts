@@ -172,3 +172,12 @@ it('charges a side trade 2% once a job has used up the year’s National Insuran
   expect(class4(0)).toBe(445.8);
   expect(class4(60_000)).toBe(148.6);
 });
+
+it('takes a trading loss off pay', () => {
+  const estimate = gb({
+    answers: { incomeTypes: ['salary', 'business'] },
+    income: { salary: 40_000 },
+    claims: { business_income: 3_000, business_expense: 11_000 },
+  });
+  expect(estimate.chargeableIncome).toBe(40_000 - 8_000 - 12_570);
+});

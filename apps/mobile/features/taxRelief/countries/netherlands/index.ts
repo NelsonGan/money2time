@@ -424,7 +424,12 @@ export const netherlands = defineCountry({
         // Interest, gifts and the rest save no more than the middle rate.
         const limited =
           c.value('nl_mortgage') + personalTotal(c) + ownDeduction(c) + Math.max(0, exemption(c));
-        const adjustment = floorTo(y.adjustment * Math.min(limited, above(due + limited, second)));
+        // Only what they take off above the top band's start, and no more than there was.
+        const before =
+          income(c) + c.value('nl_mortgage') + ownDeduction(c) + Math.max(0, exemption(c));
+        const adjustment = floorTo(
+          y.adjustment * Math.min(limited, above(before, second) - above(due, second)),
+        );
         const covered = Math.max(0, y.health.ceiling - c.income.salary);
         const health = floorTo(
           y.health.rate *

@@ -222,7 +222,9 @@ export const turkiye = defineCountry({
         : 0;
 
     // The return.
-    const profit = (c: TaxContext) => Math.max(0, c.businessNet - c.claimed('tr_bagkur'));
+    /** A business's profit; a loss comes off the other income on the return. */
+    const result = (c: TaxContext) => c.businessNet - c.claimed('tr_bagkur');
+    const profit = (c: TaxContext) => Math.max(0, result(c));
     /** Rent for a home is free up to a limit, lost with a business or above the wages' third band. */
     const rentFree = (c: TaxContext) => {
       const received = c.claimed('rental_income');
@@ -240,7 +242,8 @@ export const turkiye = defineCountry({
     };
     const declaredWages = (c: TaxContext) => (a.declared ? wages(c) : 0);
     /** Declared income, which the limits are shares of. */
-    const base = (c: TaxContext): number => declaredWages(c) + profit(c) + rent(c) + c.income.other;
+    const base = (c: TaxContext): number =>
+      Math.max(0, declaredWages(c) + result(c) + rent(c) + c.income.other);
     const spending: TaxLine[] = files
       ? [
           expense('tr_education', 'school', null, {

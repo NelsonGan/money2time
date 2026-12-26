@@ -128,3 +128,12 @@ it('dates a business’s quarterly payments', () => {
     '2027-08-02',
   ]);
 });
+
+it('takes a business loss off rent on the same return', () => {
+  const estimate = tr({
+    answers: { incomeTypes: ['business', 'rental'] },
+    claims: { business_income: 100_000, business_expense: 185_000, rental_income: 200_000 },
+  });
+  // 85% of the rent less the loss.
+  expect(estimate.chargeableIncome).toBe(85_000);
+});

@@ -214,7 +214,12 @@ export const uk = defineCountry({
       const interest = c.claimed('gb_interest');
       const dividends = c.claimed('gb_dividends');
       const income = other + property + interest + dividends;
-      const reliefs = c.value('gb_pension_gross') + c.value('gb_shares');
+      // A trading loss may come off the year's other income, up to a limit.
+      const loss = Math.min(
+        Math.max(0, c.claimed('business_expense') - c.claimed('business_income')),
+        Math.max(50_000, income / 4),
+      );
+      const reliefs = c.value('gb_pension_gross') + c.value('gb_shares') + loss;
       const extension = c.value('gb_pension') + c.value('gb_gift_aid');
       const adjusted = Math.max(0, income - reliefs - extension);
       const personal = between(

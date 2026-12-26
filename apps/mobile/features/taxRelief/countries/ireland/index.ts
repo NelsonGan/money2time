@@ -367,7 +367,9 @@ export const ireland = defineCountry({
       joint,
       compute: (c) => {
         const off = sum(income.map((line) => c.value(line.key)));
-        const own = Math.max(0, earnings(c) + unearned(c) - off);
+        // A trading loss comes off the year's other income (s. 381).
+        const loss = Math.max(0, -c.businessNet);
+        const own = Math.max(0, earnings(c) + unearned(c) - loss - off);
         const chargeable = own + (joint ? c.income.spouse : 0);
         const given =
           sum([...credits, ...fixed].map((line) => c.value(line.key))) +

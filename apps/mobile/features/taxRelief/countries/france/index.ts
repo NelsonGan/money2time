@@ -201,13 +201,15 @@ export const france = defineCountry({
     const trading = (c: TaxContext) => {
       const share = MICRO[a.trade];
       const received = c.claimed('business_income');
+      // On its books, a loss comes off the household's other income.
       return share === null
-        ? Math.max(0, c.businessNet)
+        ? c.businessNet
         : received - Math.max(received * (1 - share), Math.min(305, received));
     };
     const letting = (c: TaxContext) => {
       const share = LETTING[a.letting];
-      return share === null ? c.rentalNet : share * c.claimed('rental_income');
+      // A loss on rent does too, up to 10,700.
+      return share === null ? Math.max(-10_700, c.rentalNet) : share * c.claimed('rental_income');
     };
 
     /** A tenth of what one person earned, with more for a business on its books. */
