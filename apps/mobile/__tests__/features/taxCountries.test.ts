@@ -100,8 +100,12 @@ const MONEY_SCALE: Record<string, number> = {
   BRL: 3,
 };
 
-/** Claims the law itself can charge for: Gift Aid by someone who paid too little tax to cover it. */
-const CAN_COST = new Set(['gb_gift_aid']);
+/**
+ * Claims the law itself can charge for: Gift Aid by someone who paid too
+ * little tax to cover it, and Turkish union dues and Bağ-Kur, which lower the
+ * income the limits on every other claim are shares of.
+ */
+const CAN_COST = new Set(['gb_gift_aid', 'tr_union', 'tr_bagkur']);
 
 const isDay = (day: string) =>
   /^\d{4}-\d{2}-\d{2}$/.test(day) &&

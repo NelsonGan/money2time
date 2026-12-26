@@ -1,0 +1,69 @@
+import { ukraine } from '~/features/taxRelief/countries/ukraine';
+
+import { taxExample } from '../../helpers/taxExample';
+
+/**
+ * Income tax and military levy for 2026. The method gives the refund on the
+ * tax service's sample return (27 December 2026).
+ */
+const ua = (example: Parameters<typeof taxExample>[2], year = 2026) =>
+  taxExample(ukraine, year, example);
+const levy = (salary: number) => ({ key: 'ua_levy', amount: salary * 0.05 });
+
+it('takes 18% and the levy from pay', () => {
+  const estimate = ua({ income: { salary: 300_000 } });
+  expect(estimate.extras).toEqual([levy(300_000)]);
+  expect(estimate.taxPayable).toBe(69_000);
+});
+
+it('refunds 18% of schooling, gifts, life cover and interest', () => {
+  const claims = {
+    ua_education: 30_000,
+    ua_donations: 15_000,
+    ua_life: 60_000,
+    ua_mortgage: 16_000,
+  };
+  const estimate = ua({ income: { salary: 300_000, withheld: 69_000 }, claims });
+  expect(estimate.line('ua_donations').allowed).toBe(12_000);
+  expect(estimate.line('ua_life').allowed).toBe(55_920);
+  expect(estimate).toMatchObject({ rebates: 20_505.6, balance: -20_505.6 });
+});
+
+it('matches the tax service’s sample return', () => {
+  expect(ua({ income: { salary: 1_248_798.32 }, claims: { ua_education: 62_800 } }).rebates).toBe(
+    11_304,
+  );
+});
+
+it('leaves the social benefit out of the rebate, but not out of the levy', () => {
+  const estimate = ua({
+    income: { salary: 108_000 },
+    claims: { ua_benefit: 39_936, ua_education: 24_000 },
+  });
+  expect(estimate.chargeableIncome).toBe(44_064);
+  expect(estimate.taxPayable).toBe(7_931.52 + 5_400);
+});
+
+it('refunds no more than the tax on pay', () => {
+  expect(
+    ua({
+      income: { salary: 55_200 },
+      claims: { ua_benefit: 19_968, ua_education: 50_000 },
+    }).taxPayable,
+  ).toBe(2_760);
+});
+
+it('taxes rent at 18% before 23 October 2026 and 5% after it', () => {
+  const estimate = ua({
+    answers: { incomeTypes: ['salary', 'rental'] },
+    income: { salary: 300_000 },
+    claims: { ua_rent_before: 150_000, ua_rent: 30_000, ua_education: 30_000 },
+  });
+  expect(estimate.extras).toEqual([
+    { key: 'ua_other_income', amount: 28_500 },
+    { key: 'ua_levy', amount: 24_000 },
+  ]);
+  expect(estimate.taxPayable).toBe(54_000 - 5_400 + 28_500 + 24_000);
+  expect(ukraine.filing(2026, { incomeTypes: ['rental'] }).dueDate).toBe('2027-04-30');
+  expect(ukraine.filing(2026, {}).dueDate).toBe('2027-12-31');
+});

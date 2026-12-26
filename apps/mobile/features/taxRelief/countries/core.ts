@@ -1,17 +1,22 @@
 import type { TaxCountryRules } from '../lib/country';
 import { australia } from './australia';
+import { brazil } from './brazil';
 import { canada } from './canada';
+import { china } from './china';
 import { denmark } from './denmark';
 import { france } from './france';
 import { germany } from './germany';
 import { hongKong } from './hongkong';
+import { india } from './india';
 import { indonesia } from './indonesia';
 import { ireland } from './ireland';
 import { italy } from './italy';
 import { japan } from './japan';
 import { korea } from './korea';
 import { malaysiaCore } from './malaysia/core';
+import { mexico } from './mexico';
 import { netherlands } from './netherlands';
+import { newZealand } from './newzealand';
 import { norway } from './norway';
 import { philippines } from './philippines';
 import { poland } from './poland';
@@ -21,7 +26,9 @@ import { spain } from './spain';
 import { sweden } from './sweden';
 import { taiwan } from './taiwan';
 import { thailand } from './thailand';
+import { turkiye } from './turkiye';
 import { uk } from './uk';
+import { ukraine } from './ukraine';
 import { usa } from './usa';
 import { vietnam } from './vietnam';
 
@@ -33,17 +40,22 @@ export const TAX_COUNTRY_RULES: readonly TaxCountryRules[] = [
   malaysiaCore,
   singaporeCore,
   australia,
+  brazil,
   canada,
+  china,
   denmark,
   france,
   germany,
   hongKong,
+  india,
   indonesia,
   ireland,
   italy,
   japan,
   korea,
+  mexico,
   netherlands,
+  newZealand,
   norway,
   philippines,
   poland,
@@ -52,7 +64,9 @@ export const TAX_COUNTRY_RULES: readonly TaxCountryRules[] = [
   sweden,
   taiwan,
   thailand,
+  turkiye,
   uk,
+  ukraine,
   usa,
   vietnam,
 ];

@@ -70,6 +70,16 @@ const en = {
   no_other_income: 'Pensions. Interest and dividends have rows of their own.',
   dk_other_income:
     'Pensions, benefits, SU and other income without AM-bidrag. Interest, dividends and gains have rows of their own.',
+  br_other_income:
+    'Pensions and other taxable income, not the 13th salary, profit sharing or dividends: those are taxed apart.',
+  mx_other_income:
+    'Pensions, real interest from your bank’s yearly statement and other income on your return. Dividends have a row of their own.',
+  in_other_income:
+    'Interest, dividends and pensions, all taxed with your pay. Leave out capital gains, lottery and crypto: they have rates of their own.',
+  cn_other_income:
+    'The taxed part of author’s fees (56%) and royalties (80%). Leave out interest and dividends: they are taxed at source.',
+  nz_other_income:
+    'Interest, dividends with their imputation credits, and contractor pay. Leave out PIE and KiwiSaver income: it is taxed apart.',
   section: { donations: 'Donations' },
   section_note: { donations: 'Keep the official receipt of each gift.' },
 
@@ -109,6 +119,11 @@ const en = {
       'Comes off your income for municipal and church tax, so it is worth about a quarter of the amount.',
     dk_interest:
       'Comes off your income for municipal and church tax, with a small extra credit up to a yearly limit.',
+    br_full:
+      'Counts in the full model, when your claims add up to more than the flat twenty percent discount.',
+    in_old: 'Counts in the old regime only. The cheaper of the two regimes is used.',
+    in_rent:
+      'Counts in the old regime only, for the rent above a tenth of your pay, up to a limit.',
   },
 
   /** Taxes worked out beside income tax, as rows of the estimate. */
@@ -151,6 +166,11 @@ const en = {
     no_insurance: 'National insurance',
     dk_am: 'AM-bidrag',
     dk_shares: 'Tax on dividends & gains',
+    ua_levy: 'Military levy',
+    ua_other_income: 'Tax on other income',
+    in_cess: 'Health and education cess',
+    cn_bonus: 'Tax on your year-end bonus',
+    nz_acc: 'ACC earners’ levy',
   },
 
   filing: {
@@ -180,6 +200,16 @@ const en = {
     ph_substituted:
       'One employer all year, and the right tax withheld? Then its {{document}} counts as your return, with nothing more to file.',
     ph_open: 'Open {{form}} in the {{portal}} package and fill in your {{login}}.',
+    tr_payroll:
+      'Give insurance receipts, union dues and a disability report to your employer: they count in payroll, month by month.',
+    tr_no_return:
+      'With one employer and no rent or business, there is no return to file. Your payroll tax is final.',
+    nz_automatic:
+      'Inland Revenue works out your tax by itself from late May. Check the result in {{portal}}.',
+    nz_other_costs:
+      'Add income protection, a tax agent’s fee or investment costs to that assessment.',
+    nz_separate:
+      'Claim donations and childcare on their own in {{portal}}: they are paid out apart, up to four years back.',
   },
   checklist: {
     document: 'Your {{document}} for {{year}}, from each employer.',
@@ -1052,6 +1082,191 @@ const en = {
       title: 'Do you get the extra child allowance for single parents?',
       info: '“Ekstra børnetilskud”, all year.',
     },
+    tr_declared: {
+      title: 'Do your wages go on a return?',
+      info: 'With two or more employers, when all but one paid you more than 400,000 TL of taxable wages in 2026. Or when the total is above 5,300,000 TL.',
+    },
+    tr_disability: {
+      title: 'Disability degree',
+      info: 'Yours or that of someone you support, from an approved report: 80%, 60% or 40% loss of working capacity.',
+      options: {
+        none: 'None',
+        first: 'First degree',
+        second: 'Second degree',
+        third: 'Third degree',
+      },
+    },
+    tr_letting: {
+      title: 'Which costs do you take off your rent?',
+      info: 'Choosing the flat fifteen percent binds you for two years.',
+      options: {
+        flat: 'Flat 15%',
+        actual: 'Actual costs',
+      },
+    },
+    tr_high_income: {
+      title: 'Is all your gross income above 1,500,000 TL?',
+      info: 'Wages, interest and pensions count too. Above it, the tax-free part of rent is lost.',
+    },
+    tr_punctual: {
+      title: 'Have you filed and paid on time for three years?',
+      info: 'Then five percent comes off the tax on your business.',
+    },
+    ua_trade: {
+      title: 'How is your business taxed?',
+      options: {
+        single: 'Single tax, group 3 (5%)',
+        general: 'General system, or an independent professional',
+      },
+    },
+    ua_displaced: {
+      title: 'Are you displaced, a combatant or disabled by the war?',
+      info: 'With no home of your own to live in outside occupied territory. Then rent counts.',
+    },
+    ua_family: {
+      title: 'Life insurance for your family',
+    },
+    br_senior: {
+      title: 'Are you 65 or older with a pension?',
+      info: 'Part of the pension is then free of tax, from the month you turned 65.',
+    },
+    br_joint: {
+      title: 'Do you file one return with your spouse?',
+      info: 'Both incomes go on one table, so two returns mostly cost less.',
+    },
+    br_family: {
+      title: 'People you support',
+      info: 'Children up to 21, or 24 while studying, and parents with little income. Each on one return only.',
+    },
+    mx_letting: {
+      title: 'Which costs do you take off your rent?',
+      options: {
+        blind: 'A flat 35%, without receipts',
+        actual: 'Actual costs, with invoices',
+      },
+    },
+    mx_pupils: {
+      title: 'Pupils in private school',
+      info: 'You, a spouse, parents, children or grandchildren who earn less than one yearly UMA (42,794.64 pesos in 2026).',
+    },
+    mx_family: {
+      title: 'Family whose costs you pay',
+    },
+    in_regime: {
+      title: 'Tax regime',
+      info: 'The new regime is the standard one and allows almost no claims. The old one is picked in a return filed on time.',
+      options: {
+        best: 'Whichever costs less',
+        new: 'New regime',
+        old: 'Old regime',
+      },
+    },
+    in_age: {
+      title: 'Your age on 31 March',
+    },
+    in_trade: {
+      title: 'How is your business taxed?',
+      info: 'A small business may take a set share of its receipts as profit, without books: professions up to ₹50 lakh, others up to ₹2 crore.',
+      options: {
+        profession: 'Profession, 50% of receipts',
+        online: 'Trade paid by bank, 6%',
+        cash: 'Trade paid in cash, 8%',
+        books: 'Books, receipts less costs',
+      },
+    },
+    in_disability: {
+      title: 'Do you have a disability certificate?',
+      options: {
+        none: 'No',
+        some: '40% or more',
+        severe: '80% or more',
+      },
+    },
+    in_dependant: {
+      title: 'Do you support someone with a disability?',
+      options: {
+        none: 'No',
+        some: '40% or more',
+        severe: '80% or more',
+      },
+    },
+    in_senior_parents: {
+      title: 'Is one of your parents 60 or older?',
+    },
+    in_basic: {
+      title: 'Basic pay and dearness allowance',
+      info: 'For the year, on your payslip. At 0, half of your salary is used.',
+    },
+    in_hra: {
+      title: 'House rent allowance (HRA)',
+      info: 'What your pay holds for the year. Leave 0 without one: rent then counts under another rule.',
+    },
+    in_metro: {
+      title: 'Do you rent in one of the eight big cities?',
+      info: 'Mumbai, Delhi, Kolkata, Chennai, Hyderabad, Pune, Ahmedabad or Bengaluru.',
+    },
+    in_government: {
+      title: 'Do you work for the government?',
+    },
+    cn_trade: {
+      title: 'What kind of business income?',
+      info: 'Fees for services (劳务报酬) are settled with your pay. A registered business (经营所得) has a return of its own.',
+      options: {
+        fees: 'Fees for services',
+        trader: 'A registered business',
+      },
+    },
+    cn_rent: {
+      title: 'Do you rent in the city you work in?',
+      info: 'Neither you nor your spouse owns a home there, and neither claims a home loan this year. The city decides the amount.',
+      options: {
+        none: 'No',
+        big: 'Municipality, provincial capital or Shenzhen-type city',
+        middle: 'Other city with over a million residents',
+        small: 'Smaller city',
+      },
+    },
+    cn_loan: {
+      title: 'Do you repay a first-home loan?',
+      info: 'For 240 months at most, on one home in a lifetime. Half each when you both bought before you married.',
+      options: {
+        none: 'No',
+        full: 'Yes, I claim it in full',
+        half: 'Yes, we claim half each',
+      },
+    },
+    cn_study: {
+      title: 'Are you studying?',
+      info: 'A degree course counts for 48 months at most, a certificate in the year it is issued.',
+      options: {
+        none: 'No',
+        degree: 'A degree course',
+        certificate: 'A professional certificate',
+        both: 'Both',
+      },
+    },
+    cn_children: {
+      title: 'Children under 3, or in full-time study',
+      info: 'From birth to the end of full-time study, a doctorate included. One parent claims all of it, or each half.',
+    },
+    cn_elders: {
+      title: 'Is one of your parents 60 or older?',
+    },
+    cn_siblings_question: {
+      title: 'Who else supports them?',
+    },
+    nz_supported: {
+      title: 'Did you or your partner get Working for Families or a benefit?',
+      info: 'Or NZ Super or a veteran’s pension. Then the independent earner credit does not apply.',
+    },
+    nz_childcare: {
+      title: 'Do you pay for childcare for a child of 5 or younger?',
+      info: 'At a licensed early childhood centre or kōhanga reo.',
+    },
+    nz_partner_income: {
+      title: 'Your partner’s yearly income',
+      info: 'FamilyBoost looks at what the household earns. 0 for none.',
+    },
   },
   options: {
     single: 'Single',
@@ -1136,6 +1351,17 @@ const en = {
     pl_children: 'Children',
     no_special: '12 or older, needing special care',
     dk_supported: 'Children living elsewhere you pay support for',
+    ua_insured: 'Relatives whose life insurance or pension you pay',
+    br_pupils: 'People whose school fees you pay, you included',
+    mx_kindergarten: 'Preescolar',
+    mx_primary: 'Primaria',
+    mx_secondary: 'Secundaria',
+    mx_technical: 'Profesional técnico',
+    mx_high: 'Bachillerato',
+    mx_relatives: 'Relatives with little income',
+    cn_whole: 'Claimed by me in full',
+    cn_shared: 'Shared half and half',
+    cn_siblings: 'Brothers and sisters',
   },
 
   groups: {
@@ -1153,6 +1379,13 @@ const en = {
       title: 'Life & health insurance',
       allowed: 'Your life insurance, with health insurance inside the same limit',
       not_allowed: 'Policies on children\nMedical bills',
+    },
+    mx_general: {
+      title: 'General limit',
+      allowed:
+        'Medical costs, glasses, health insurance, mortgage interest, school bus, funerals and donations share it',
+      not_allowed:
+        'Tuition, retirement savings and costs of a disability, which have limits of their own',
     },
   },
 
@@ -3452,6 +3685,467 @@ const en = {
       title: 'Donations',
       allowed: 'Approved charities and faith groups that have your CPR number',
       not_allowed: 'Membership fees\nPurchases',
+    },
+    tr_contributions: {
+      title: 'Social security',
+      allowed: 'Everyone with a wage, by a yearly ceiling',
+    },
+    tr_minimum_wage: {
+      title: 'Minimum wage exemption',
+      allowed: 'The tax on the minimum wage, for everyone with a wage',
+    },
+    tr_disability: {
+      title: 'Disability allowance',
+      allowed: 'By degree, for you or someone you support',
+    },
+    tr_rent_free: {
+      title: 'Tax-free rent',
+      allowed: 'Rent for a home, once per person',
+    },
+    tr_rent_costs: {
+      title: 'Flat costs of rent',
+      allowed: 'A set share of the rent, without receipts',
+    },
+    tr_insurance: {
+      title: 'Health & personal insurance',
+      allowed: 'Health, accident, death or disability cover for you, your spouse and children',
+      not_allowed: 'Private pension (BES)\nCover for next year',
+    },
+    tr_life: {
+      title: 'Life insurance with savings',
+      allowed: 'Premiums for you, your spouse and children',
+      not_allowed: 'Private pension (BES)',
+    },
+    tr_union: {
+      title: 'Union dues',
+      allowed: 'Dues on your payslip or a union receipt',
+      not_allowed: 'Fees of other associations',
+    },
+    tr_education: {
+      title: 'Education',
+      allowed: 'Private school, nursery, courses, books and the school bus, with an invoice',
+      not_allowed: 'State and foundation university fees\nSchools abroad',
+    },
+    tr_health: {
+      title: 'Health',
+      allowed: 'Examinations, tests, surgery, medicine, glasses and lenses, with an invoice',
+      not_allowed: 'Treatment abroad',
+    },
+    tr_donations: {
+      title: 'Donations',
+      allowed:
+        'Public bodies, associations for public benefit and foundations with a tax exemption',
+      not_allowed: 'Other associations\nGifts to people',
+    },
+    tr_donations_full: {
+      title: 'Donations without a limit',
+      allowed: 'Cash to Kızılay or Yeşilay\nPublic schools, hospitals and AFAD campaigns',
+      not_allowed: 'Private schools and clinics\nPrivate campaigns',
+    },
+    tr_bagkur: {
+      title: 'Bağ-Kur',
+      allowed: 'Premiums you paid in the year for yourself',
+      not_allowed: 'Premiums still owed',
+    },
+    tr_export: {
+      title: 'Services for clients abroad',
+      allowed:
+        'Profit from software, design, engineering or data work for a client abroad, brought to Türkiye in time',
+      not_allowed: 'Services used in Türkiye',
+    },
+    ua_rent: {
+      title: 'Rent received',
+      allowed: 'Rent for property, taxed at the new lower rate',
+      not_allowed: 'Rent received before the rate changed',
+    },
+    ua_rent_before: {
+      title: 'Rent before 23 October 2026',
+      allowed: 'Rent for property received while the old rate applied',
+      not_allowed: 'Rent received since then',
+    },
+    ua_benefit: {
+      title: 'Social tax benefit (ПСП)',
+      allowed: 'What your employer left untaxed each month, on your income certificate',
+      not_allowed: 'Two employers at the same time',
+    },
+    ua_education: {
+      title: 'Education',
+      allowed:
+        'Fees for a Ukrainian kindergarten, school, college or university, for you or close family',
+      not_allowed: 'Schools abroad\nDormitories and extra courses',
+    },
+    ua_mortgage: {
+      title: 'Mortgage interest',
+      allowed: 'Interest on the loan for your main home; above 100 m², only the part for 100 m²',
+      not_allowed: 'Repayments of the loan itself\nA second home',
+    },
+    ua_life: {
+      title: 'Life insurance & pension',
+      allowed: 'Your own life policy of five years or longer, a pension fund or a pension deposit',
+      not_allowed: 'Medical, car or travel insurance',
+    },
+    ua_life_family: {
+      title: 'Family’s life insurance & pension',
+      allowed: 'Policies and pension payments for a spouse, parents or children',
+      not_allowed: 'Medical, car or travel insurance',
+    },
+    ua_rent_home: {
+      title: 'Rent',
+      allowed: 'The home you rent, under a proper contract',
+      not_allowed: 'When the state pays you for housing',
+    },
+    ua_housing: {
+      title: 'Affordable housing',
+      allowed: 'Costs of a home under a state affordable housing programme',
+      not_allowed: 'єОселя, where only the interest counts\nAn ordinary home purchase',
+    },
+    ua_fertility: {
+      title: 'Fertility treatment',
+      allowed: 'Assisted reproduction paid by you or your spouse',
+      not_allowed: 'Medicine and other treatment',
+    },
+    ua_adoption: {
+      title: 'Adoption',
+      allowed: 'State services and duty for an adoption',
+      not_allowed: 'Other costs',
+    },
+    ua_vehicle: {
+      title: 'Vehicle conversion',
+      allowed: 'Your own car converted to gas or biofuel',
+      not_allowed: 'Electric conversion\nBuying or repairing a car',
+    },
+    ua_donations: {
+      title: 'Donations',
+      allowed: 'Money or goods to a body in the Register of non-profit organisations',
+      not_allowed: 'Volunteers’ personal cards\nUNITED24 and National Bank accounts',
+    },
+    br_flat: {
+      title: 'Flat discount',
+      allowed: 'Everyone, in place of all other claims',
+    },
+    br_dependants: {
+      title: 'Dependants',
+      allowed: 'Each person you support, in the full model',
+    },
+    br_senior: {
+      title: 'Pension from 65',
+      allowed: 'A part of every pension from the month you turn 65',
+    },
+    br_reduction: {
+      title: 'Reduction for lower incomes',
+      allowed: 'Income up to R$88,200, all of the tax up to R$60,000',
+    },
+    br_inss: {
+      title: 'INSS',
+      allowed: 'Social security taken from your salary, or paid yourself',
+      not_allowed: 'INSS on the 13th salary\nA domestic worker’s INSS',
+    },
+    br_health: {
+      title: 'Health',
+      allowed: 'Doctors, dentists, psychologists, hospitals, tests and health plans',
+      not_allowed: 'Medicine and vaccines outside a hospital bill\nWhat a plan paid back',
+    },
+    br_education: {
+      title: 'Education',
+      allowed: 'School, university, technical and postgraduate fees',
+      not_allowed: 'Language, music and sports classes\nBooks, uniforms and exam courses',
+    },
+    br_pension: {
+      title: 'Private pension (PGBL)',
+      allowed: 'Payments into a PGBL or your own share of a plan at work',
+      not_allowed: 'VGBL\nYour employer’s share',
+    },
+    br_alimony: {
+      title: 'Alimony',
+      allowed: 'Money a court, or a public deed, has set',
+      not_allowed: 'Voluntary payments\nA child you also claim as a dependant',
+    },
+    br_funds: {
+      title: 'Children’s & elderly funds, culture',
+      allowed:
+        'Official funds for children and older people\nApproved culture and recycling projects',
+      not_allowed: 'Gifts straight to a charity\nPolitical parties',
+    },
+    br_sport: {
+      title: 'Sport projects',
+      allowed: 'Projects approved by the Ministry of Sport',
+      not_allowed: 'Club membership',
+    },
+    mx_exempt: {
+      title: 'Exempt pay',
+      allowed:
+        'The exempt part of your Christmas bonus, holiday premium, profit share and overtime',
+      not_allowed: 'Your ordinary pay',
+    },
+    mx_subsidy: {
+      title: 'Employment subsidy',
+      allowed: 'A full year of low pay',
+    },
+    mx_blind: {
+      title: 'Flat 35% off rent',
+      allowed: 'Everyone who does not claim actual costs',
+    },
+    mx_dividends: {
+      title: 'Dividends',
+      allowed: 'Dividends of Mexican companies',
+      not_allowed: 'The gain on listed shares, taxed apart',
+    },
+    mx_predial: {
+      title: 'Property tax',
+      allowed: 'The predial of the property you let',
+      not_allowed: 'Other costs: the flat 35% covers them',
+    },
+    mx_medical: {
+      title: 'Medical costs',
+      allowed:
+        'Doctors, dentists, psychologists, nutritionists, hospitals and tests\nPaid by card or transfer, with a CFDI',
+      not_allowed: 'Medicine from a pharmacy\nCash, or what an insurer paid',
+    },
+    mx_glasses: {
+      title: 'Glasses',
+      allowed: 'Prescription glasses, with the lenses described on the CFDI',
+      not_allowed: 'Sunglasses',
+    },
+    mx_insurance: {
+      title: 'Health insurance',
+      allowed: 'Premiums for medical cover for you or your family',
+      not_allowed: 'Life and car insurance',
+    },
+    mx_mortgage: {
+      title: 'Mortgage interest',
+      allowed: 'The real interest on your lender’s yearly statement',
+      not_allowed: 'Repayments and nominal interest\nA home you let',
+    },
+    mx_bus: {
+      title: 'School bus',
+      allowed: 'A bus the school makes every pupil pay for',
+      not_allowed: 'Optional transport and petrol',
+    },
+    mx_funeral: {
+      title: 'Funeral',
+      allowed: 'The funeral of a close relative',
+      not_allowed: 'Plans paid ahead of use',
+    },
+    mx_donations: {
+      title: 'Donations',
+      allowed: 'Bodies on SAT’s list (donatarias autorizadas)',
+      not_allowed: 'Gifts to people',
+    },
+    mx_tuition: {
+      title: 'Private school',
+      allowed: 'Monthly fees from preescolar to bachillerato, at a school with RVOE',
+      not_allowed: 'Enrolment, books and uniforms\nUniversity',
+    },
+    mx_retirement: {
+      title: 'Retirement savings',
+      allowed: 'Long-term voluntary savings in your Afore, or a personal retirement plan',
+      not_allowed: 'Your employer’s payments\nSavings you can take out before 65',
+    },
+    mx_savings: {
+      title: 'Special savings accounts',
+      allowed: 'Accounts, insurance or funds under article 185',
+      not_allowed: 'Ordinary savings',
+    },
+    mx_disability: {
+      title: 'Costs of a disability',
+      allowed: 'Treatment, nursing and devices, with a certificate of 50% or more',
+      not_allowed: 'Invoices that do not name the disability',
+    },
+    in_standard: {
+      title: 'Standard deduction',
+      allowed: 'Everyone with a salary or pension',
+    },
+    in_repairs: {
+      title: 'Thirty percent of rent',
+      allowed: 'Everyone who lets a home, for repairs and insurance',
+    },
+    in_disability: {
+      title: 'Disability',
+      allowed: 'You, or a relative you support, with a certificate',
+    },
+    in_rebate: {
+      title: 'Rebate',
+      allowed: 'Lower incomes: no tax up to ₹12 lakh in the new regime, ₹5 lakh in the old one',
+    },
+    in_savings: {
+      title: 'Savings and insurance (80C)',
+      allowed:
+        'EPF, PPF, ELSS, NSC, Sukanya and a 5-year tax-saver deposit\nLife insurance, tuition for two children, home loan principal',
+      not_allowed: 'Your employer’s EPF share\nLife insurance for your parents',
+    },
+    in_rent: {
+      title: 'Rent',
+      allowed:
+        'The home you rent and live in, with rent receipts\nRent paid to a parent who owns the home',
+      not_allowed: 'A home you own\nThe landlord’s PAN is missing for rent above ₹1 lakh',
+    },
+    in_health: {
+      title: 'Health insurance',
+      allowed: 'Premiums for you, your spouse and children, not in cash\nCheck-ups, up to ₹5,000',
+      not_allowed: 'Cover your employer pays for\nIn-laws, brothers and sisters',
+    },
+    in_health_parents: {
+      title: 'Health insurance for parents',
+      allowed: 'Premiums for your parents, not in cash',
+      not_allowed: 'In-laws',
+    },
+    in_home_loan: {
+      title: 'Home loan interest',
+      allowed: 'Interest on the home you live in, once it is finished',
+      not_allowed:
+        'Repayments of the loan itself: those are savings (80C)\nA home still being built',
+    },
+    in_municipal_tax: {
+      title: 'Municipal tax',
+      allowed: 'Property tax you paid in the year on the home you let',
+      not_allowed: 'Society charges and repairs: the thirty percent covers them',
+    },
+    in_let_interest: {
+      title: 'Loan interest on a let home',
+      allowed: 'Interest on the loan for the home you let',
+      not_allowed: 'Repayments of the loan itself',
+    },
+    in_nps: {
+      title: 'Extra NPS',
+      allowed: 'Your own deposits into NPS, on top of 80C',
+      not_allowed: 'Rupees already counted under 80C\nYour employer’s share',
+    },
+    in_nps_employer: {
+      title: 'Employer’s NPS',
+      allowed: 'What your employer pays into your NPS, in both regimes',
+      not_allowed: 'Your own deposits',
+    },
+    in_education_loan: {
+      title: 'Education loan interest',
+      allowed: 'Interest on a bank loan for study after class 12\nFor up to eight years',
+      not_allowed: 'Repayments of the loan itself\nLoans from family',
+    },
+    in_deposit_interest: {
+      title: 'Interest on deposits',
+      allowed:
+        'Savings account interest, already in your other income\nFrom 60, all interest on deposits',
+      not_allowed: 'Fixed deposits before 60\nBonds',
+    },
+    in_illness: {
+      title: 'Serious illness',
+      allowed:
+        'Cancer, kidney failure and other listed illnesses, with a specialist’s prescription',
+      not_allowed: 'Ordinary illness\nWhat insurance paid',
+    },
+    in_donations: {
+      title: 'Donations',
+      allowed: 'Approved charities, by bank, with Form 114',
+      not_allowed: 'Cash above ₹2,000\nGoods and food',
+    },
+    in_donations_full: {
+      title: 'Donations to national funds',
+      allowed: 'PM CARES, the PM’s and Chief Ministers’ relief funds',
+      not_allowed: 'Cash above ₹2,000',
+    },
+    in_professional_tax: {
+      title: 'Professional tax',
+      allowed: 'State tax taken from your pay',
+      not_allowed: 'Income tax and EPF',
+    },
+    in_child_allowance: {
+      title: 'Children’s allowances',
+      allowed: 'Education and hostel allowance your employer pays, for two children',
+      not_allowed: 'School fees without an allowance',
+    },
+    cn_basic: {
+      title: 'Basic deduction',
+      allowed: 'Everyone, for the full year',
+    },
+    cn_children: {
+      title: 'Children',
+      allowed: 'Each child under 3 or in full-time study, by the month',
+    },
+    cn_elders: {
+      title: 'Parents of 60 or older',
+      allowed: 'One amount for both parents, shared with brothers and sisters',
+    },
+    cn_rent: {
+      title: 'Rent',
+      allowed: 'A flat amount by city, whatever the rent',
+    },
+    cn_loan: {
+      title: 'First-home loan',
+      allowed: 'A flat amount a month, whatever the interest',
+    },
+    cn_study: {
+      title: 'Further study',
+      allowed: 'A degree course by the month, a certificate once',
+    },
+    cn_bonus: {
+      title: 'Year-end bonus',
+      allowed: 'The bonus paid once a year (全年一次性奖金), taxed apart when that costs less',
+      not_allowed: 'Monthly and quarterly bonuses: those are pay',
+    },
+    cn_contributions: {
+      title: 'Social insurance & housing fund',
+      allowed: 'Your own share of pension, medical, unemployment and housing fund',
+      not_allowed: 'Your employer’s share',
+    },
+    cn_pension: {
+      title: 'Personal pension',
+      allowed: 'Paid into your 个人养老金 account this year',
+      not_allowed: 'Other pension products',
+    },
+    cn_illness: {
+      title: 'Serious illness',
+      allowed:
+        'Costs inside the public insurance list you paid yourself, for you, your spouse or children',
+      not_allowed: 'Items outside the list\nYour parents’ bills',
+    },
+    cn_health_insurance: {
+      title: 'Tax-favoured health insurance',
+      allowed: 'A policy with a tax code (税优识别码)',
+      not_allowed: 'Any other health insurance',
+    },
+    cn_annuity: {
+      title: 'Workplace pension',
+      allowed: 'Your own share of a company or occupational annuity',
+      not_allowed: 'Your employer’s share',
+    },
+    cn_donations: {
+      title: 'Donations',
+      allowed: 'Through a qualified charity or a government office, with a receipt',
+      not_allowed: 'Gifts straight to a person',
+    },
+    nz_earner: {
+      title: 'Independent earner credit',
+      allowed: 'Income between $24,000 and $70,000, without family credits or a benefit',
+    },
+    nz_donations: {
+      title: 'Donations',
+      allowed:
+        'Schools, kindergartens, churches and approved charities, $5 or more each\nPaid out even when you owe no tax',
+      not_allowed: 'School and course fees, raffle tickets and goods\nGifts through your pay',
+    },
+    nz_family_boost: {
+      title: 'FamilyBoost',
+      allowed: 'Fees of a licensed early childhood centre, claimed each quarter',
+      not_allowed: 'Fees the Childcare Subsidy pays\nDonations to the centre',
+    },
+    nz_income_protection: {
+      title: 'Income protection',
+      allowed: 'Cover whose payout is taxed',
+      not_allowed: 'Life insurance',
+    },
+    nz_tax_agent: {
+      title: 'Tax agent',
+      allowed: 'A fee for preparing your return\nInterest you paid Inland Revenue',
+      not_allowed: 'Penalties',
+    },
+    nz_investment_costs: {
+      title: 'Investment costs',
+      allowed: 'Interest on a loan for shares\nCommission on interest or dividends',
+      not_allowed: 'Bank fees and home loan interest',
+    },
+    nz_imputation: {
+      title: 'Imputation credits',
+      allowed: 'Credits on New Zealand dividends, also in your other income',
+      not_allowed: 'Foreign dividends',
     },
     any_business_income: {
       title: 'Business income',

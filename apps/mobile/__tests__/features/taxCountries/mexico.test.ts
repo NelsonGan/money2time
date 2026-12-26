@@ -1,0 +1,91 @@
+import { mexico } from '~/features/taxRelief/countries/mexico';
+
+import { taxExample } from '../../helpers/taxExample';
+
+/**
+ * ISR for 2026, worked out from the law's table. The same steps give the
+ * results SAT prints in two guides for 2025 (27 December 2026).
+ */
+const mx = (example: Parameters<typeof taxExample>[2], year = 2026) =>
+  taxExample(mexico, year, example);
+
+it('taxes pay without its exempt part', () => {
+  const estimate = mx({ income: { salary: 189_000 }, claims: { mx_exempt: 5_019.3 } });
+  expect(estimate).toMatchObject({ chargeableIncome: 183_980.7, taxPayable: 17_547.15 });
+});
+
+it('counts claims inside the general limit, and tuition and Afore beside it', () => {
+  const estimate = mx({
+    answers: { primary: 1 },
+    income: { salary: 189_000 },
+    claims: {
+      mx_exempt: 5_019.3,
+      mx_medical: 12_000,
+      mx_glasses: 3_000,
+      mx_insurance: 9_000,
+      mx_retirement: 10_000,
+      mx_tuition: 20_000,
+    },
+  });
+  expect(estimate.line('mx_glasses').allowed).toBe(2_500);
+  expect(estimate.line('mx_tuition').allowed).toBe(12_900);
+  expect(estimate.groups[0]?.cap).toBe(28_350);
+  expect(estimate.taxPayable).toBe(10_660.94);
+});
+
+it('cuts a family’s claims to 15% of income', () => {
+  const estimate = mx({
+    answers: { primary: 1, secondary: 1 },
+    income: { salary: 524_000 },
+    claims: {
+      mx_exempt: 5_278.95,
+      mx_mortgage: 45_000,
+      mx_medical: 30_000,
+      mx_donations: 5_000,
+      mx_bus: 8_000,
+      mx_tuition: 55_000,
+    },
+  });
+  expect(estimate.chargeableIncome).toBe(407_321.05);
+  expect(estimate.taxPayable).toBe(64_343.69);
+});
+
+it('holds the limits at five yearly UMA on high pay', () => {
+  const estimate = mx({
+    income: { salary: 2_600_000 },
+    claims: {
+      mx_exempt: 3_519.3,
+      mx_medical: 260_000,
+      mx_retirement: 300_000,
+      mx_disability: 50_000,
+    },
+  });
+  expect(estimate.line('mx_medical').allowed).toBe(213_973.2);
+  expect(estimate.line('mx_retirement').allowed).toBe(213_973.2);
+  expect(estimate.taxPayable).toBe(585_544.78);
+});
+
+it('gives low pay the employment subsidy', () => {
+  const estimate = mx({
+    income: { salary: 125_000 },
+    claims: { mx_exempt: 3_519.3, mx_medical: 18_000 },
+  });
+  expect(estimate.line('mx_subsidy').value).toBe(6_428.36);
+  expect(estimate.taxPayable).toBe(522.5);
+});
+
+it('adds fees and rent, with the flat 35%', () => {
+  const estimate = mx({
+    answers: { incomeTypes: ['salary', 'business', 'rental'] },
+    income: { salary: 243_519.3, other: 4_000 },
+    claims: {
+      mx_exempt: 3_519.3,
+      business_income: 200_000,
+      business_expense: 50_000,
+      rental_income: 120_000,
+      mx_predial: 3_000,
+      mx_medical: 20_000,
+    },
+  });
+  expect(estimate).toMatchObject({ chargeableIncome: 449_000, taxPayable: 73_778.66 });
+});
