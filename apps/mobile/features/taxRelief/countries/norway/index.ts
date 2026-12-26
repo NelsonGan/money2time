@@ -132,6 +132,15 @@ export const norway = defineCountry({
         },
         incomeQuestion(['salary', 'business', 'rental', 'investment']),
         { key: 'statePension', copy: 'no_state_pension', type: 'yes_no', initial: false },
+        {
+          key: 'drawing',
+          copy: 'no_drawing',
+          type: 'choice',
+          options: ['100', '80', '60', '50', '40', '20'],
+          names: { 100: '100%', 80: '80%', 60: '60%', 50: '50%', 40: '40%', 20: '20%' },
+          initial: '100',
+          when: (a) => a.statePension === true,
+        },
       ],
     },
     {
@@ -162,7 +171,24 @@ export const norway = defineCountry({
     const profit = (c: TaxContext) => c.businessNet;
     const tax = { effect: 'tax' } as const;
 
-    const work: TaxLine[] = employed
+    // Someone in business travels to work too.
+    const travel: TaxLine[] =
+      employed || a.incomeTypes.includes('business')
+        ? [
+            statement('no_travel', 'car', 108_000, {
+              floor: 12_000,
+              per: { amount: 1.9, unit: 'km' },
+              official: 'Arbeids- og pendlerreiser',
+              law: 'skatteloven § 6-44',
+            }),
+            expense('no_lodging', 'bed', null, {
+              official: 'Merkostnader ved arbeidsopphold med overnatting',
+              law: 'skatteloven § 6-13',
+              more: true,
+            }),
+          ]
+        : [];
+    const job: TaxLine[] = employed
       ? [
           expense('no_work_costs', 'toolbox', null, {
             beats: y.wageMost,
@@ -174,23 +200,13 @@ export const norway = defineCountry({
             official: 'Fagforeningskontingent',
             law: 'skatteloven § 6-20',
           }),
-          statement('no_travel', 'car', 108_000, {
-            floor: 12_000,
-            per: { amount: 1.9, unit: 'km' },
-            official: 'Arbeids- og pendlerreiser',
-            law: 'skatteloven § 6-44',
-          }),
-          expense('no_lodging', 'bed', null, {
-            official: 'Merkostnader ved arbeidsopphold med overnatting',
-            law: 'skatteloven § 6-13',
-            more: true,
-          }),
           statement('no_work_pension', 'retirement', null, {
             official: 'Premie til pensjonsordning',
             law: 'skatteloven § 6-47 a',
           }),
         ]
       : [];
+    const work = [...job, ...travel];
     const childcareCap =
       (a.special > 0
         ? 25_000 + 15_000 * (a.special - 1) + 10_000 * a.children
@@ -243,8 +259,10 @@ export const norway = defineCountry({
       const [most, from] = y.young;
       return Math.min(earned, Math.max(0, most - 0.4 * Math.max(0, earned - from)));
     };
+    /** The credit and the pensions it shrinks from follow the share of the pension drawn. */
     const pensionCredit = (c: TaxContext) => {
-      const [most, first, second] = y.pensionCredit;
+      const drawing = Number(a.drawing) / 100;
+      const [most = 0, first = 0, second = 0] = y.pensionCredit.map((part) => part * drawing);
       if (pension(c) === 0) return 0;
       return Math.max(
         0,
@@ -313,7 +331,7 @@ export const norway = defineCountry({
                 ),
               );
         const credits = Math.min(
-          incomeTax + insurance,
+          incomeTax + bracket + insurance,
           Math.round(c.value('no_bsu') + (a.statePension ? pensionCredit(c) : 0)),
         );
         const extras = [

@@ -34,7 +34,7 @@ it('gives a married person more, and a couple both amounts when the incomes are 
   ).toBe(11_487_000);
   expect(
     id({
-      answers: { ...family, marital: 'added' },
+      answers: { ...family, marital: 'added', spousePay: true },
       income: { salary: 195_000_000, spouse: 130_000_000 },
     }),
   ).toMatchObject({ chargeableIncome: 182_980_000, taxPayable: 21_447_000 });
@@ -59,4 +59,37 @@ it('taxes a freelancer by norma, and a shop at 0.5% above Rp500 million', () => 
   expect(business('norma', 300_000_000)).toBe(8_400_000);
   expect(business('final', 620_000_000)).toBe(600_000);
   expect(business('final', 480_000_000)).toBe(0);
+});
+
+it('adds a spouse’s business as it is, without costs of a job', () => {
+  const answers = { marital: 'added', dependants: 1 };
+  const income = { salary: 195_000_000, spouse: 120_000_000 };
+  expect(id({ answers, income }).taxPayable).toBe(22_062_000);
+});
+
+it('gives a married woman on her own pay only her own tax-free amount', () => {
+  const estimate = id({
+    answers: { marital: 'wife', dependants: 2 },
+    income: { salary: 156_000_000 },
+  });
+  expect(estimate.line('id_free').allowed).toBe(54_000_000);
+  expect(estimate.taxPayable).toBe(7_770_000);
+});
+
+it('takes a loss in the books off pay', () => {
+  const estimate = id({
+    answers: { incomeTypes: ['salary', 'business'], method: 'books' },
+    income: { salary: 200_000_000 },
+    claims: { business_income: 20_000_000, business_expense: 70_000_000 },
+  });
+  expect(estimate.taxPayable).toBe(6_748_200);
+});
+
+it('leaves nothing to pay where the State pays the tax on pay', () => {
+  const estimate = id({ answers: { borne: true }, income: { salary: 130_000_000 } });
+  expect(estimate).toMatchObject({ tax: 3_960_000, rebates: 3_960_000, taxPayable: 0 });
+  // Only announced for 2027.
+  expect(id({ answers: { borne: true }, income: { salary: 130_000_000 } }, 2027).taxPayable).toBe(
+    3_960_000,
+  );
 });

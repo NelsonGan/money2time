@@ -75,3 +75,28 @@ it('counts the trial for the young, and a tenth of BSU', () => {
   expect(estimate.line('no_young').allowed).toBe(103_000);
   expect(estimate.taxPayable).toBe(51_572);
 });
+
+it('leaves a small state pension free of the bracket tax too', () => {
+  const tax = (pension: number, year = 2026) =>
+    no({ answers: { age: '70plus', statePension: true }, income: { other: pension } }, year)
+      .taxPayable;
+  expect(tax(294_200)).toBe(0);
+  expect(tax(306_250, 2027)).toBe(0);
+});
+
+it('scales the pension credit to the share drawn', () => {
+  const estimate = no({
+    answers: { statePension: true, drawing: '40' },
+    income: { salary: 600_000, other: 120_000 },
+  });
+  expect(estimate.line('no_pension').value).toBeCloseTo(15_197, 0);
+});
+
+it('counts travel to work for someone in business', () => {
+  const estimate = no({
+    answers: { incomeTypes: ['business'] },
+    claims: { business_income: 600_000, no_travel: 50_000 },
+  });
+  expect(estimate.line('no_travel').allowed).toBe(38_000);
+  expect(estimate.taxPayable).toBe(176_076);
+});

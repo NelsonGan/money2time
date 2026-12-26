@@ -143,3 +143,69 @@ it('works contributions out from pay, and follows the 2027 act', () => {
     next.lines.some(({ line }) => ['kr_transport', 'kr_family_credit'].includes(line.key)),
   ).toBe(false);
 });
+
+it('measures a freelancer by income after the simple expense rate', () => {
+  const estimate = kr({
+    answers: { incomeTypes: ['business'], woman: true },
+    claims: {
+      business_income: 50 * M,
+      kr_pension: 2 * M,
+      kr_umbrella: 6 * M,
+      kr_pension_savings: 4 * M,
+    },
+  });
+  expect(estimate.line('kr_umbrella').allowed).toBe(6 * M);
+  expect(estimate.line('kr_people').allowed).toBe(2 * M);
+  expect(estimate.taxPayable).toBe(0);
+});
+
+it('stops housing savings, rent and the higher pension rate at the income limits', () => {
+  const highPay = kr({
+    income: { salary: 120 * M },
+    claims: {
+      kr_housing_savings: 3 * M,
+      kr_credit_card: 35 * M,
+      kr_irp: 9 * M,
+      kr_donations: 5 * M,
+    },
+  });
+  expect(highPay.line('kr_housing_savings').allowed).toBe(0);
+  expect(highPay.taxPayable).toBe(16_237_025);
+  const twoIncomes = kr({
+    answers: { incomeTypes: ['salary', 'business'] },
+    income: { salary: 50 * M },
+    claims: {
+      business_income: 80 * M,
+      business_expense: 40 * M,
+      kr_rent: 6 * M,
+      kr_pension_savings: 4 * M,
+    },
+  });
+  expect(twoIncomes.line('kr_rent').value).toBe(0);
+  expect(twoIncomes.line('kr_pension_savings').value).toBe(480_000);
+  expect(twoIncomes.taxPayable).toBe(9_795_799);
+});
+
+it('counts culture like any card spending on pay above ₩70 million in 2026', () => {
+  const claims = { kr_credit_card: 20 * M, kr_culture: 2 * M };
+  const taken = (year: number) => {
+    const estimate = taxExample(korea, year, { income: { salary: 75 * M }, claims });
+    return estimate.line('kr_credit_card').value + estimate.line('kr_culture').value;
+  };
+  expect(taken(2026)).toBe(487_500);
+  expect(taken(2027)).toBe(787_500);
+});
+
+it('counts religious gifts up to a tenth of income', () => {
+  const estimate = kr({
+    income: { salary: 60 * M },
+    claims: { kr_religious: 6 * M },
+  });
+  // Income of 47,250,000 after the deduction from pay.
+  expect(estimate.line('kr_religious').allowed).toBe(4_725_000);
+  const both = kr({
+    income: { salary: 60 * M },
+    claims: { kr_donations: 20 * M, kr_religious: 6 * M },
+  });
+  expect(both.line('kr_religious').allowed).toBe(0);
+});

@@ -37,6 +37,8 @@ const Y2027: TaxYearFigures = {
 };
 
 const FREE = 250_000;
+/** Sales above this rule the flat 8% out. */
+const FLAT_LIMIT = 3_000_000;
 const BANDS: Bands = [
   [FREE, 0],
   [400_000, 0.15],
@@ -104,13 +106,14 @@ export const philippines = defineCountry({
     const employed = a.incomeTypes.includes('salary');
     const trading = a.incomeTypes.some((type) => type !== 'salary');
     const itemised = trading && a.regime === 'itemised';
-    // A year's pay is twelve months and the 13th month pay.
-    const month = (c: TaxContext) => c.income.salary / 13;
+    // A year's pay is twelve months and the 13th month pay, two bonuses in government.
+    const bonuses = a.job === 'government' ? 2 : 1;
+    const month = (c: TaxContext) => c.income.salary / (12 + bonuses);
 
     const pay: TaxLine[] = employed
       ? [
           statement('ph_bonus', 'bonus', 90_000, {
-            assumed: month,
+            assumed: (c) => bonuses * month(c),
             official: '13th month pay and other benefits (Form 2316)',
             law: 'Tax Code s. 32(B)(7)(e)',
           }),
@@ -139,17 +142,18 @@ export const philippines = defineCountry({
 
     const sales = (c: TaxContext) => c.claimed('business_income') + c.claimed('rental_income');
     const costs = (c: TaxContext) => c.claimed('business_expense') + c.claimed('rental_expense');
-    const eight = trading && a.regime === 'eight';
+    const eight = (c: TaxContext) =>
+      trading && a.regime === 'eight' && sales(c) + c.income.other <= FLAT_LIMIT;
+    /** Two fifths of sales instead of costs, also once sales are too high for the flat 8%. */
+    const standard = (c: TaxContext) => (trading && !itemised && !eight(c) ? 0.4 * sales(c) : 0);
     const profit = (c: TaxContext) =>
       itemised
-        ? Math.max(0, sales(c) - costs(c) - c.value('ph_donations'))
-        : a.regime === 'standard'
-          ? 0.6 * sales(c)
-          : 0;
-    const taxable = (c: TaxContext) => taxedPay(c) + (eight ? 0 : profit(c) + c.income.other);
+        ? Math.max(0, sales(c) - costs(c) - c.value('ph_donations') - c.value('ph_donations_full'))
+        : sales(c) - standard(c);
+    const taxable = (c: TaxContext) => taxedPay(c) + (eight(c) ? 0 : profit(c) + c.income.other);
     /** The flat 8% on sales; only without a salary does it leave the first 250,000 out. */
     const flat = (c: TaxContext) => {
-      if (!eight) return 0;
+      if (!eight(c)) return 0;
       const all = sales(c) + c.income.other;
       return 0.08 * (c.income.salary > 0 ? all : Math.max(0, all - FREE));
     };
@@ -174,18 +178,23 @@ export const philippines = defineCountry({
                 official: 'Charitable and Other Contributions (Schedule 4)',
                 law: 'Tax Code s. 34(H)(1)',
               }),
-            ]
-          : []),
-        ...(trading && a.regime === 'standard'
-          ? [
-              auto('ph_standard', 'taxes', 0, {
-                autoOf: (c) => 0.4 * sales(c),
-                law: 'Tax Code s. 34(L)',
+              donation('ph_donations_full', null, {
+                official: 'Contributions deductible in full (Schedule 4)',
+                law: 'Tax Code s. 34(H)(2)',
+                more: true,
               }),
             ]
           : []),
-        ...(eight && !employed
-          ? [auto('ph_flat_free', 'savings-jar', FREE, { law: 'Tax Code s. 24(A)(2)(b)' })]
+        ...(trading && !itemised
+          ? [auto('ph_standard', 'taxes', 0, { autoOf: standard, law: 'Tax Code s. 34(L)' })]
+          : []),
+        ...(trading && a.regime === 'eight' && !employed
+          ? [
+              auto('ph_flat_free', 'savings-jar', FREE, {
+                autoOf: (c) => (eight(c) ? FREE : 0),
+                law: 'Tax Code s. 24(A)(2)(b)',
+              }),
+            ]
           : []),
       ],
       compute: (c) => {
@@ -194,7 +203,7 @@ export const philippines = defineCountry({
         const business = Math.round(flat(c));
         const credit = Math.min(tax + business, c.value('ph_pera'));
         return {
-          deductions: Math.max(0, c.total - chargeable - (eight ? sales(c) : 0)),
+          deductions: Math.max(0, c.total - chargeable - (eight(c) ? sales(c) : 0)),
           chargeable,
           tax,
           credits: credit,
@@ -223,6 +232,7 @@ export const philippines = defineCountry({
         'claims',
         'submit',
         'pay',
+        'ph_half',
         'keep',
       ],
       schedule: trading

@@ -115,7 +115,9 @@ export function overviewEntries(
 
   const resultByKey = new Map(results.map((result) => [result.line.key, result]));
   const isMore = (entry: TaxOverviewEntry) =>
-    entry.items === 0 && entry.lineKeys.every((key) => resultByKey.get(key)?.line.more === true);
+    entry.items === 0 &&
+    !entry.assumed &&
+    entry.lineKeys.every((key) => resultByKey.get(key)?.line.more === true);
   const ordered = OVERVIEW_SECTIONS.flatMap((section) =>
     entries.filter((entry) => entry.section === section),
   );

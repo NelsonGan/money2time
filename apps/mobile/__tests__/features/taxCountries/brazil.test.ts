@@ -79,3 +79,25 @@ it('takes a freelancer’s costs, and leaves part of a pension out from 65', () 
     }).taxPayable,
   ).toBeCloseTo(4_093.7, 1);
 });
+
+it('counts a private pension only beside social security', () => {
+  const landlord = {
+    answers: { incomeTypes: ['rental'] },
+    claims: {
+      rental_income: 120_000,
+      rental_expense: 10_000,
+      br_health: 15_000,
+      br_pension: 13_200,
+    },
+  };
+  expect(br(landlord).taxPayable).toBe(14_494.34);
+  expect(br({ ...landlord, answers: { ...landlord.answers, senior: true } }).taxPayable).toBe(
+    11_590.34,
+  );
+});
+
+it('dates the monthly payments of fees and rent on the last working day', () => {
+  const dates = brazil.filing(2026, { incomeTypes: ['rental'] }).schedule.map(({ date }) => date);
+  // 28 February is a Saturday, and banks close on 31 December.
+  expect([dates[0], dates[10], dates[11]]).toEqual(['2026-02-27', '2026-12-30', '2027-01-29']);
+});

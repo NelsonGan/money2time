@@ -63,3 +63,26 @@ it('files by form: employees, a business alone, or both', () => {
   expect(form({ incomeTypes: ['business'] })).toBe('BIR Form 1701A');
   expect(form({ incomeTypes: ['salary', 'business'] })).toBe('BIR Form 1701');
 });
+
+it('taxes sales above ₱3 million at the ordinary rates', () => {
+  const tax = (sales: number, regime = 'eight') =>
+    ph({
+      answers: { incomeTypes: ['business'], regime },
+      claims: { business_income: sales },
+    });
+  expect(tax(3_000_000).taxPayable).toBe(220_000);
+  expect(tax(4_000_000).taxPayable).toBe(522_500);
+  expect(tax(4_000_000).taxPayable).toBe(tax(4_000_000, 'standard').taxPayable);
+  expect(tax(4_000_000).line('ph_standard').allowed).toBe(1_600_000);
+});
+
+it('counts two bonuses for government staff, and gifts that count in full', () => {
+  const estimate = ph({ answers: { job: 'government' }, income: { salary: 14 * 40_000 } });
+  expect(estimate.line('ph_bonus').allowed).toBe(80_000);
+  expect(
+    ph({
+      answers: { incomeTypes: ['business'], regime: 'itemised' },
+      claims: { business_income: 900_000, ph_donations: 120_000, ph_donations_full: 100_000 },
+    }).chargeableIncome,
+  ).toBe(710_000);
+});

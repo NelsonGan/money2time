@@ -7,6 +7,7 @@ import {
   incomeLines,
   incomeQuestion,
   investment,
+  monthlyPayments,
   RESIDENT,
   statement,
   sum,
@@ -147,6 +148,7 @@ export const mexico = defineCountry({
       }),
       expense('mx_glasses', 'glasses', 2_500 * (1 + a.relatives), {
         ...general,
+        each: 'person',
         official: 'Lentes ópticos graduados (D01)',
         law: 'RLISR art. 264',
       }),
@@ -186,6 +188,7 @@ export const mexico = defineCountry({
       ...(tuition > 0
         ? [
             expense('mx_tuition', 'school', tuition, {
+              each: 'child',
               official: 'Colegiaturas (D10)',
               law: 'Decreto DOF 26-12-2013 art. 1.8',
             }),
@@ -214,12 +217,23 @@ export const mexico = defineCountry({
       const [from, fixed, rate] = TABLE.find(([lower]) => amount >= lower) ?? [0, 0, 0];
       return fixed + (amount - from) * rate;
     };
-    const subsidy = (c: TaxContext) =>
-      pay(c) > 0 && pay(c) / 12 <= SUBSIDY.month ? Math.min(SUBSIDY.year, onTable(base(c))) : 0;
+    /** For each month of low pay: a full year of it, until the payslips' own figure is there. */
+    const subsidy = statement('mx_subsidy', 'salary', null, {
+      ...tax,
+      capOf: (c) => onTable(base(c)),
+      assumed: (c) => (pay(c) > 0 && pay(c) / 12 <= SUBSIDY.month ? SUBSIDY.year : 0),
+      official: 'Subsidio para el empleo causado',
+      law: 'Decreto DOF 31-12-2025',
+      more: true,
+    });
 
     return {
       lines: [
-        ...incomeLines(a.incomeTypes).filter(({ key }) => key !== 'rental_expense' || !blind),
+        ...incomeLines(a.incomeTypes)
+          .filter(({ key }) => key !== 'rental_expense' || !blind)
+          .map((line) =>
+            line.key === 'business_income' ? { ...line, copyKey: 'mx_business_income' } : line,
+          ),
         ...(a.incomeTypes.includes('investment') ? [investment('mx_dividends', 'stocks')] : []),
         ...(employed ? [exempt] : []),
         ...(a.incomeTypes.includes('rental') && blind
@@ -239,14 +253,7 @@ export const mexico = defineCountry({
               }),
             ]
           : []),
-        ...(employed
-          ? [
-              auto('mx_subsidy', 'salary', subsidy, {
-                ...tax,
-                law: 'Decreto DOF 31-12-2025',
-              }),
-            ]
-          : []),
+        ...(employed ? [subsidy] : []),
       ],
       groups: [{ key: 'mx_general', cap: GENERAL, capShare: 0.15, icon: 'receipt' }],
       // All income of the year, exempt pay with it.
@@ -259,9 +266,9 @@ export const mexico = defineCountry({
       compute: (c) => {
         const chargeable = base(c);
         const due = onTable(chargeable);
-        const relief = subsidy(c);
-        // The company's own tax on a dividend is a credit, but never paid out.
-        const paidByCompany = Math.min(due - relief, 0.3 * dividends(c));
+        const relief = c.value('mx_subsidy');
+        // The company's own tax on a dividend, paid out when it is more than the tax.
+        const paidByCompany = 0.3 * dividends(c);
         return {
           deductions: Math.max(0, c.total - chargeable),
           chargeable,
@@ -272,9 +279,12 @@ export const mexico = defineCountry({
       },
     };
   },
-  filing: () => ({
+  filing: (y, a) => ({
     form: 'Declaración Anual',
     url: 'https://anualpf.clouda.sat.gob.mx',
     keep: 5,
+    schedule: a.incomeTypes.some((type) => type === 'business' || type === 'rental')
+      ? monthlyPayments(y.year, 17)
+      : [],
   }),
 });

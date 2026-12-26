@@ -29,6 +29,12 @@ export interface UsaFigures extends TaxYearFigures {
     from: number,
     joint: number,
   ])[];
+  /** Interest, dividends, gains and rent above this end the earned income credit. */
+  earnedLimit: number;
+  /** Business income deduction: shrinks from these incomes; the least it gives, from this profit. */
+  business: { from: ByStatus; least: number; leastFrom: number };
+  /** Gifts to school scholarship groups: the credit's most, from 2027. */
+  scholarship: number | null;
   sepLimit: number;
   /** Alternative minimum tax: exemption, where it shrinks, and the 28% band. */
   minimum: { exemption: ByStatus; from: ByStatus; upper: number };
@@ -97,6 +103,13 @@ const Y2026: UsaFigures = {
     [0.4, 18_290, 7_316, 0.2106, 23_890, 31_160],
     [0.45, 18_290, 8_231, 0.2106, 23_890, 31_160],
   ],
+  earnedLimit: 12_200,
+  business: {
+    from: { single: 201_750, joint: 403_500, separate: 201_775, head: 201_750 },
+    least: 400,
+    leastFrom: 1_000,
+  },
+  scholarship: null,
   sepLimit: 72_000,
   minimum: {
     exemption: { single: 90_100, joint: 140_200, separate: 70_100, head: 90_100 },
@@ -153,6 +166,13 @@ const Y2027: UsaFigures = {
     [0.4, 18_880, 7_552, 0.2106, 24_660, 32_170],
     [0.45, 18_880, 8_496, 0.2106, 24_660, 32_170],
   ],
+  earnedLimit: 12_600,
+  business: {
+    from: { single: 208_300, joint: 416_600, separate: 208_325, head: 208_300 },
+    least: 415,
+    leastFrom: 1_030,
+  },
+  scholarship: 1_700,
   sepLimit: 75_000,
   minimum: {
     exemption: { single: 93_000, joint: 144_700, separate: 72_350, head: 93_000 },

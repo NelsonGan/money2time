@@ -7,6 +7,7 @@ import {
   floorTo,
   incomeLines,
   incomeQuestion,
+  monthlyPayments,
   RESIDENT,
   statement,
   type TaxYearFigures,
@@ -20,6 +21,8 @@ interface IndonesiaFigures extends TaxYearFigures {
   each: number;
   /** A year of the wages the state pension (JP) is taken from, at most. */
   pensionWages: number;
+  /** The State pays the tax on lower pay in some trades (PPh 21 DTP). */
+  borne: boolean;
 }
 
 const BANDS: Bands = [
@@ -37,7 +40,7 @@ const Y2026: IndonesiaFigures = {
     'Return and rates: PER-11/PJ/2025: https://www.pbtaxand.com/assets/uploads/files/1748272002-PER%2011%20PJ%202025.pdf?typeKey=public',
     'Pay rules: PMK 168/2023: https://www.pajak.go.id/id/peraturan/wj1rkowdL2-168-tahun-2023',
     'Tax-free amounts: PMK 101/PMK.010/2016: https://jdih.kemenkeu.go.id/dok/101-pmk-010-2016',
-    'Zakat: PMK 114/2025; small business: PP 20/2026',
+    'Zakat: PMK 114/2025; small business: PP 20/2026; tax the State pays: PMK 105/2025',
     'Six cases match the tax office’s calculator to the rupiah: https://kalkulator.pajak.go.id',
   ],
   opens: '2027-01-01',
@@ -45,9 +48,10 @@ const Y2026: IndonesiaFigures = {
   self: 54_000_000,
   each: 4_500_000,
   pensionWages: 2 * 10_547_400 + 10 * 11_086_300,
+  borne: true,
 };
 
-/** 2027: a higher tax-free amount was announced without a figure. */
+/** 2027: a higher tax-free amount, and tax paid by the State in every trade, were only announced. */
 const Y2027: IndonesiaFigures = {
   ...Y2026,
   year: 2027,
@@ -55,6 +59,7 @@ const Y2027: IndonesiaFigures = {
   opens: '2028-01-01',
   due: '2028-03-31',
   pensionWages: 12 * 11_086_300,
+  borne: false,
 };
 
 /** Indonesia (DJP): the yearly return in Coretax. */
@@ -77,6 +82,13 @@ export const indonesia = defineCountry({
       questions: [
         RESIDENT,
         incomeQuestion(['salary', 'business', 'rental']),
+        {
+          key: 'borne',
+          copy: 'id_borne',
+          type: 'yes_no',
+          initial: false,
+          when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('salary'),
+        },
         {
           key: 'method',
           copy: 'id_method',
@@ -103,14 +115,22 @@ export const indonesia = defineCountry({
           key: 'marital',
           copy: 'id_marital',
           type: 'choice',
-          options: ['single', 'apart', 'added'],
+          options: ['single', 'apart', 'wife', 'added'],
           initial: 'single',
+        },
+        {
+          key: 'spousePay',
+          copy: 'id_spouse_pay',
+          type: 'yes_no',
+          initial: false,
+          when: (a) => a.marital === 'added',
         },
         {
           key: 'family',
           copy: 'id_family',
           type: 'counts',
           rows: [{ key: 'dependants', copy: 'dependants', max: 3 }],
+          when: (a) => a.marital !== 'wife',
         },
       ],
     },
@@ -118,8 +138,10 @@ export const indonesia = defineCountry({
   rules: (y, a) => {
     const joint = a.marital === 'added';
     const employed = a.incomeTypes.includes('salary');
+    // A spouse's own business is added as it is; only pay has costs of its own.
+    const twoJobs = joint && a.spousePay;
     const each = (c: TaxContext, part: (pay: number) => number) =>
-      part(c.income.salary) + (joint ? part(c.income.spouse) : 0);
+      part(c.income.salary) + (twoJobs ? part(c.income.spouse) : 0);
     // Pay holds twelve wages and the holiday allowance (THR); pensions are taken from the wages.
     const wages = (pay: number) => (pay * 12) / 13;
 
@@ -146,27 +168,40 @@ export const indonesia = defineCountry({
       }),
     ];
     const jobCosts = (c: TaxContext) => each(c, (pay) => Math.min(6_000_000, 0.05 * pay));
+    // A married woman taxed on her own pay has only her own amount.
     const free =
-      y.self + y.each * ((a.marital === 'single' ? 0 : 1) + a.dependants) + (joint ? y.self : 0);
+      a.marital === 'wife'
+        ? y.self
+        : y.self +
+          y.each * ((a.marital === 'single' ? 0 : 1) + a.dependants) +
+          (joint ? y.self : 0);
 
     const receipts = (c: TaxContext) => c.claimed('business_income');
     const profit = (c: TaxContext) =>
       ({
         norma: (receipts(c) * a.norma) / 100,
-        books: Math.max(0, c.businessNet),
+        // A loss in the books comes off other income too.
+        books: c.businessNet,
         final: 0,
       })[a.method];
-    const net = (c: TaxContext) =>
+    const fromPay = (c: TaxContext) =>
       Math.max(
         0,
         c.income.salary +
-          (joint ? c.income.spouse : 0) -
+          (twoJobs ? c.income.spouse : 0) -
           jobCosts(c) -
           c.value('id_pension') -
           c.value('id_own_pension'),
-      ) +
-      profit(c) +
-      c.income.other;
+      );
+    const net = (c: TaxContext) =>
+      Math.max(
+        0,
+        fromPay(c) + (joint && !twoJobs ? c.income.spouse : 0) + profit(c) + c.income.other,
+      );
+    const taxOn = (income: number) => {
+      const chargeable = floorTo(Math.max(0, income), 1_000);
+      return { chargeable, tax: Math.round(throughBands(chargeable, BANDS)) };
+    };
 
     return {
       lines: [
@@ -174,20 +209,29 @@ export const indonesia = defineCountry({
           ({ key }) =>
             key !== 'rental_expense' && !(key === 'business_expense' && a.method !== 'books'),
         ),
-        ...(employed || joint ? [pension] : []),
+        ...(employed || twoJobs ? [pension] : []),
         ...(employed ? [own] : []),
         ...giving,
         auto('id_free', 'taxes', free, { law: 'PMK 101/PMK.010/2016' }),
-        ...(employed || joint
+        ...(employed || twoJobs
           ? [auto('id_job', 'briefcase', jobCosts, { law: 'PMK 168/2023 Pasal 10' })]
+          : []),
+        ...(a.borne
+          ? [
+              auto('id_borne', 'office-building', 0, {
+                effect: 'tax',
+                autoOf: (c) => (y.borne ? taxOn(fromPay(c) - free).tax : 0),
+                law: 'PMK 105/2025',
+              }),
+            ]
           : []),
       ],
       joint,
       compute: (c) => {
         const income = net(c);
         const given = Math.min(income, c.value('id_zakat') + c.value('id_religious'));
-        const chargeable = floorTo(Math.max(0, income - given - free), 1_000);
-        const tax = Math.round(throughBands(chargeable, BANDS));
+        const { chargeable, tax } = taxOn(income - given - free);
+        const borne = Math.min(tax, c.value('id_borne'));
         const extras = [
           {
             key: 'business_tax',
@@ -199,16 +243,17 @@ export const indonesia = defineCountry({
           deductions: Math.max(0, c.total - chargeable),
           chargeable,
           tax,
-          credits: 0,
+          credits: borne,
           extras,
-          payable: tax + extras.reduce((total, { amount }) => total + amount, 0),
+          payable: tax - borne + extras.reduce((total, { amount }) => total + amount, 0),
         };
       },
     };
   },
-  filing: () => ({
+  filing: (y, a) => ({
     form: 'SPT Tahunan PPh Orang Pribadi',
     url: 'https://coretaxdjp.pajak.go.id',
     keep: 10,
+    schedule: a.incomeTypes.includes('business') ? monthlyPayments(y.year, 15) : [],
   }),
 });

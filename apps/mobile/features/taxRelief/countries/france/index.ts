@@ -155,7 +155,8 @@ export const france = defineCountry({
           copy: 'fr_lone_parent',
           type: 'yes_no',
           initial: false,
-          when: (a) => a.status !== 'couple' && Number(a.children) + Number(a.shared) > 0,
+          // A widowed parent keeps a couple's shares instead.
+          when: (a) => a.status === 'single' && Number(a.children) + Number(a.shared) > 0,
         },
         {
           key: 'raisedAlone',
@@ -185,6 +186,7 @@ export const france = defineCountry({
     const employed = a.incomeTypes.includes('salary');
     const tax = { effect: 'tax' } as const;
     const dependants = a.children + a.shared;
+    const widowed = a.status === 'widowed' && dependants > 0;
 
     // Income, person by person, after what comes off it by itself.
     const flat = (pay: number) =>
@@ -207,10 +209,16 @@ export const france = defineCountry({
       return share === null ? c.rentalNet : share * c.claimed('rental_income');
     };
 
+    /** A tenth of what one person earned, with more for a business on its books. */
+    const planFor = (pay: number, profit: number) =>
+      between(y.plan[0], 0.1 * (pay - flat(pay) + profit), y.plan[1]) +
+      (a.trade === 'books' ? 0.15 * between(0, profit - 10 * y.plan[0], 70 * y.plan[0]) : 0);
     const plan = statement('fr_plan', 'retirement', null, {
+      // A couple may share both their ceilings.
       capOf: (c) =>
         a.planCeiling ||
-        between(y.plan[0], 0.1 * (c.income.salary - flat(c.income.salary)), y.plan[1]),
+        planFor(c.income.salary, Math.max(0, trading(c))) +
+          (couple ? planFor(c.income.spouse, 0) : 0),
       official: 'Plan d’épargne retraite, 6NS (2042)',
       law: 'CGI art. 163 quatervicies',
     });
@@ -239,35 +247,55 @@ export const france = defineCountry({
           }),
         ]
       : [];
+    if (couple) {
+      realCosts.push(
+        expense('fr_spouse_costs', 'car', null, {
+          rule: 'fr_real_costs',
+          official: 'Frais réels, 1BK (2042)',
+          law: 'CGI art. 83, 3°',
+          more: true,
+        }),
+      );
+    }
 
     const earned = (c: TaxContext) =>
       c.income.salary + c.income.spouse + trading(c) + letting(c) + c.income.other - pensionTen(c);
+    /** The ten percent off the spouse's pay, or real costs when they are more. */
+    const spouseCosts = (c: TaxContext) =>
+      Math.max(flat(c.income.spouse), Math.min(c.income.spouse, c.claimed('fr_spouse_costs')));
     /** Taxable income, with the ten percent or with real costs off pay. */
     const taxable = (c: TaxContext, costs: number) => {
       const net = Math.max(
         0,
-        earned(c) - flat(c.income.spouse) - costs - sum(income.map((line) => c.value(line.key))),
+        earned(c) - spouseCosts(c) - costs - sum(income.map((line) => c.value(line.key))),
       );
       const elder = y.elder.find(([upTo]) => net <= upTo)?.[1] ?? 0;
       return { net, elder: Math.min(net, elder * a.elders) };
     };
     const usual = (c: TaxContext) => taxable(c, flat(c.income.salary));
 
-    const n0 = couple || (a.status === 'widowed' && a.children > 0) ? 2 : 1;
+    const n0 = couple ? 2 : 1;
     /** Family shares: a half for each of the first two children, then a whole one. */
     const shares = () => {
       let parts = 0;
       for (let child = 0; child < a.children; child += 1) parts += child < 2 ? 0.5 : 1;
       for (let child = a.children; child < dependants; child += 1) parts += child < 2 ? 0.25 : 0.5;
       const lone = a.loneParent ? (a.children > 0 ? 0.5 : Math.min(0.5, 0.25 * a.shared)) : 0;
-      return { children: parts, lone, disabled: 0.5 * a.disabled, alone: a.raisedAlone ? 0.5 : 0 };
+      return {
+        children: parts,
+        lone,
+        // A widowed parent has a couple's two shares, the second under the same ceiling.
+        second: widowed ? 1 : 0,
+        disabled: 0.5 * a.disabled,
+        alone: a.raisedAlone ? 0.5 : 0,
+      };
     };
     /** Tax before and after the family quotient, whose saving has a ceiling. */
     const quotient = (income_: number) => {
-      const { children, lone, disabled, alone } = shares();
-      const parts = n0 + children + lone + disabled + (disabled > 0 ? 0 : alone);
+      const { children, lone, second, disabled, alone } = shares();
+      const parts = n0 + children + lone + second + disabled + (disabled > 0 ? 0 : alone);
       const on = (n: number) => n * throughBands(income_ / n, y.scale);
-      const { half, parent, alone: caseL, disabled: extra, widowed } = y.share;
+      const { half, parent, alone: caseL, disabled: extra, widowed: bereaved } = y.share;
       // A lone parent's own half comes with the first child's under one higher ceiling.
       const firstShares = lone + (a.children > 0 ? 0.5 : Math.min(0.5, 0.25 * a.shared));
       const ceiling =
@@ -275,14 +303,12 @@ export const france = defineCountry({
           ? parent * firstShares + (children + lone - firstShares + disabled) * 2 * half
           : alone > 0 && disabled === 0
             ? caseL
-            : (children + disabled) * 2 * half;
+            : (children + second + disabled) * 2 * half;
       const plain = on(n0);
       const free = on(parts);
       const held = plain - ceiling;
       if (free >= held) return { plain: Math.round(plain), due: Math.round(free) };
-      const more =
-        (disabled > 0 ? extra * a.disabled : 0) +
-        (a.status === 'widowed' && a.children > 0 ? widowed : 0);
+      const more = (disabled > 0 ? extra * a.disabled : 0) + (widowed ? bereaved : 0);
       return { plain: Math.round(plain), due: Math.round(held - Math.min(more, held - free)) };
     };
     const rebate = (due: number) =>
@@ -296,7 +322,12 @@ export const france = defineCountry({
       return quotient(net - elder);
     };
 
-    const homeCap = Math.min(15_000, 12_000 + 1_500 * a.children + 750 * a.shared);
+    const homeCap =
+      a.disabled > 0
+        ? 20_000
+        : Math.min(15_000, 12_000 + 1_500 * (a.children + a.elders) + 750 * a.shared);
+    // Shared custody halves the limit of a child.
+    const cared = Math.min(a.under6, a.children) + 0.5 * Math.max(0, a.under6 - a.children);
     const paidBack: TaxLine[] = [
       expense('fr_home_help', 'house', homeCap, {
         ...tax,
@@ -307,8 +338,9 @@ export const france = defineCountry({
       }),
       ...(a.under6 > 0
         ? [
-            expense('fr_childcare', 'childcare', 3_500 * a.under6, {
+            expense('fr_childcare', 'childcare', 3_500 * cared, {
               ...tax,
+              each: 'child',
               rate: 0.5,
               refundable: true,
               official: 'Frais de garde des enfants, 7GA (2042 RICI)',
@@ -337,9 +369,14 @@ export const france = defineCountry({
       law: 'CGI art. 199 terdecies-0 A',
       more: true,
     });
+    /** All gifts share a fifth of taxable income, but for the first 2,000 to aid charities. */
+    const giftRoom = (c: TaxContext) => 0.2 * (usual(c).net - usual(c).elder);
+    const giftsLeft = (c: TaxContext) =>
+      Math.max(0, giftRoom(c) - Math.max(0, c.claimed('fr_gifts_aid') - 2_000));
     const reductions: TaxLine[] = [
       donation('fr_gifts_aid', null, {
         ...tax,
+        capOf: (c) => 2_000 + giftRoom(c),
         rate: 0.75,
         // Above 2,000 a year, like any other gift.
         gives: (given) => 0.75 * Math.min(given, 2_000) + 0.66 * Math.max(0, given - 2_000),
@@ -350,12 +387,14 @@ export const france = defineCountry({
         ...tax,
         rate: 0.66,
         capShare: 0.2,
+        capOf: giftsLeft,
         official: 'Dons à des organismes d’intérêt général, 7UF (2042 RICI)',
         law: 'CGI art. 200',
       }),
       donation('fr_party', couple ? 15_000 : 7_500, {
         ...tax,
         rate: 0.66,
+        capOf: (c) => Math.max(0, giftsLeft(c) - c.claimed('fr_gifts')),
         official: 'Dons et cotisations aux partis politiques, 7UH (2042 RICI)',
         law: 'CGI art. 200, 3',
         more: true,
@@ -437,8 +476,9 @@ export const france = defineCountry({
           );
           const credited = helped + Math.round(dues);
           let payable = reduced + high - credited;
-          if (credited === 0 && payable < 61) payable = 0;
-          if (payable > 0 && payable < 12) payable = 0;
+          // Not collected: under 61 before credits, or 12 after them. Under 8 is not paid out.
+          if (reduced + high < 61) payable = Math.min(0, payable);
+          if (payable > -8 && payable < 12) payable = 0;
           return { chargeable, due, high, payable };
         };
         const tenPercent = settle(flat(c.income.salary), c.value('fr_union'));

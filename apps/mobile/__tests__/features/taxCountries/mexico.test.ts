@@ -89,3 +89,26 @@ it('adds fees and rent, with the flat 35%', () => {
   });
   expect(estimate).toMatchObject({ chargeableIncome: 449_000, taxPayable: 73_778.66 });
 });
+
+it('pays out what a company’s tax on dividends adds to the tax', () => {
+  const estimate = mx({
+    answers: { incomeTypes: ['investment'] },
+    claims: { mx_dividends: 200_000 },
+  });
+  expect(estimate.tax).toBe(38_369.7);
+  expect(estimate.taxPayable).toBe(-47_346.3);
+});
+
+it('takes the subsidy the payslips show, for months of low pay in a better year', () => {
+  const year = { income: { salary: 160_000 } };
+  expect(mx(year).line('mx_subsidy').value).toBe(0);
+  expect(mx({ ...year, claims: { mx_subsidy: 5_892.71 } }).line('mx_subsidy').value).toBe(5_892.71);
+});
+
+it('dates the monthly payments of fees and rent on the 17th', () => {
+  const dates = mexico.filing(2026, { incomeTypes: ['business'] }).schedule.map(({ date }) => date);
+  expect(dates).toHaveLength(12);
+  // January's falls on a Tuesday; April's on a Sunday, so the Monday after.
+  expect([dates[0], dates[3], dates[11]]).toEqual(['2026-02-17', '2026-05-18', '2027-01-18']);
+  expect(mexico.filing(2026, {}).schedule).toEqual([]);
+});

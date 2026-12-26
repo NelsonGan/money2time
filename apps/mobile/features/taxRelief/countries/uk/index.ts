@@ -1,4 +1,4 @@
-import type { TaxLine } from '../../lib/rules';
+import type { TaxContext, TaxLine } from '../../lib/rules';
 import {
   auto,
   type Bands,
@@ -25,6 +25,21 @@ const onTop = (from: number, amount: number, bands: Bands) =>
 /** Every band but the first moved up, by pension and Gift Aid payments. */
 const extended = (bands: Bands, by: number, first = false): Bands =>
   bands.map(([upTo, rate], index) => [index === 0 && !first ? upTo : upTo + by, rate]);
+
+/**
+ * National Insurance on profits: 6% between the limits, less of it where a
+ * job's own 8% already used up the year's most, and 2% above.
+ */
+function class4(profits: number, salary: number): number {
+  const [lower, upper] = [12_570, 50_270];
+  const main = Math.max(0, Math.min(profits, upper) - lower);
+  const left = Math.max(
+    0,
+    upper - lower - (0.08 / 0.06) * between(0, salary - lower, upper - lower),
+  );
+  const full = Math.min(main, left);
+  return 0.06 * full + 0.02 * (main - full + Math.max(0, profits - upper));
+}
 
 /** United Kingdom (HMRC): Self Assessment, from 6 April to 5 April. */
 export const uk = defineCountry({
@@ -116,13 +131,24 @@ export const uk = defineCountry({
             : []),
         ]
       : [];
+    /** Pay and profits: pension payments count up to these. */
+    const trading = (c: TaxContext) => {
+      const received = c.claimed('business_income');
+      // An allowance stands in for expenses when it takes off more.
+      const costs = Math.max(c.claimed('business_expense'), Math.min(y.tradingAllowance, received));
+      return Math.max(0, received - costs);
+    };
+    const jobCosts = (c: TaxContext) => sum(jobs.map((line) => c.value(line.key)));
+    const earnings = (c: TaxContext) => Math.max(0, c.income.salary - jobCosts(c)) + trading(c);
     const pension = statement('gb_pension', 'retirement', null, {
       rule: 'gb_pension',
+      capOf: (c) => 0.8 * Math.max(3_600, earnings(c)),
       gives: (paid) => paid * 1.25,
       official: 'Payments to pension schemes, relief at source (SA100)',
       law: law('Finance Act 2004 s. 192'),
     });
     const untouched = statement('gb_pension_gross', 'piggy-bank', null, {
+      capOf: (c) => Math.max(0, earnings(c) - c.value('gb_pension')),
       official: 'Payments to pension schemes, no relief given (SA100)',
       law: law('Finance Act 2004 s. 193'),
       more: true,
@@ -172,6 +198,115 @@ export const uk = defineCountry({
       }),
     ];
 
+    /**
+     * The whole return. A landlord takes off real costs, with relief for loan
+     * interest beside them, or the property allowance and neither.
+     */
+    const settle = (c: TaxContext, flatRent: boolean) => {
+      const received = c.claimed('rental_income');
+      const property = flatRent
+        ? Math.max(0, received - y.propertyAllowance)
+        : Math.max(0, c.rentalNet);
+      const loanCosts = flatRent ? 0 : c.claimed('gb_finance');
+
+      const other = earnings(c) + c.income.other;
+      const interest = c.claimed('gb_interest');
+      const dividends = c.claimed('gb_dividends');
+      const income = other + property + interest + dividends;
+      const reliefs = c.value('gb_pension_gross') + c.value('gb_shares');
+      const extension = c.value('gb_pension') + c.value('gb_gift_aid');
+      const adjusted = Math.max(0, income - reliefs - extension);
+      const personal = between(
+        0,
+        Math.ceil(y.personal - Math.max(0, adjusted - y.taperFrom) / 2),
+        y.personal,
+      );
+      const allowance =
+        Math.max(0, personal - (a.marriage === 'give' ? 1_260 : 0)) + (a.blind ? y.blind : 0);
+
+      const basic = y.basicBand + extension;
+      const higher = y.higherLimit + extension;
+      const taxable = Math.max(0, income - reliefs - allowance);
+      const free = taxable > higher ? 0 : taxable > basic ? 500 : 1_000;
+
+      // Reliefs and allowances come off pay first, then rent, interest and dividends.
+      let left = reliefs + allowance;
+      const take = (amount: number, keep = 0) => {
+        const used = Math.min(Math.max(0, amount - keep), left);
+        left -= used;
+        return amount - used;
+      };
+      const o = take(other);
+      const p = take(property);
+      const saved = take(interest, 5_000 + free);
+      const d = take(dividends);
+      const s = take(saved);
+
+      const three = (rates: readonly [number, number, number]): Bands => [
+        [basic, rates[0]],
+        [higher, rates[1]],
+        [Infinity, rates[2]],
+      ];
+      const pay = a.scotland ? extended(y.scotland, extension) : three(y.rates);
+      const rent = a.scotland ? extended(y.scotlandProperty, extension) : three(y.property);
+      const startingRate = Math.min(s, Math.max(0, 5_000 - o - p));
+      const untaxed = Math.min(s, startingRate + free);
+      const tax =
+        onTop(0, o, pay) +
+        onTop(o, p, rent) +
+        onTop(o + p + untaxed, s - untaxed, three(y.savings)) +
+        onTop(o + p + s + Math.min(500, d), Math.max(0, d - 500), three(y.dividends));
+
+      // For someone taxed at the basic rate, or in Scotland up to the intermediate one.
+      const [intermediate] = y.scotland[2] ?? [0];
+      const marriage =
+        a.marriage === 'get' && taxable <= (a.scotland ? intermediate + extension : basic)
+          ? 252
+          : 0;
+      const reductions =
+        marriage +
+        y.property[0] *
+          Math.max(
+            0,
+            Math.min(loanCosts, property, income - reliefs - interest - dividends - allowance),
+          ) +
+        sum(schemes.map((line) => c.value(line.key)));
+      const credits = Math.min(tax, reductions);
+      const due = tax - credits;
+
+      const benefit =
+        a.children > 0 && a.higherEarner
+          ? floorTo(
+              (y.childBenefit.first + (a.children - 1) * y.childBenefit.other) *
+                y.childBenefit.weeks,
+            )
+          : 0;
+      const charge = floorTo((benefit * between(0, floorTo((adjusted - 60_000) / 200), 100)) / 100);
+      // Tax the charity reclaims has to have been paid.
+      const owed = Math.max(0, 0.2 * c.value('gb_gift_aid') - due);
+      const extras = [
+        { key: 'gb_class4', amount: a.pensioner ? 0 : class4(trading(c), c.income.salary) },
+        { key: 'gb_child_benefit', amount: charge },
+        { key: 'gb_gift_aid', amount: owed },
+      ];
+      return {
+        personal,
+        marriage,
+        deductions: jobCosts(c) + reliefs + allowance - left,
+        chargeable: o + p + s + d,
+        tax,
+        credits,
+        extras,
+        payable: due + sum(extras.map(({ amount }) => amount)),
+      };
+    };
+    const best = (c: TaxContext) => {
+      const real = settle(c, false);
+      if (!a.incomeTypes.includes('rental')) return real;
+      const flat = settle(c, true);
+      return flat.payable < real.payable ? flat : real;
+    };
+
     return {
       lines: [
         ...incomeLines(a.incomeTypes),
@@ -186,147 +321,21 @@ export const uk = defineCountry({
         giftAid,
         shares,
         auto('gb_personal', 'taxes', y.personal, {
-          autoOf: (c) =>
-            between(
-              0,
-              Math.ceil(
-                y.personal -
-                  Math.max(
-                    0,
-                    c.total -
-                      sum(jobs.map((line) => c.value(line.key))) -
-                      c.value('gb_pension_gross') -
-                      c.value('gb_shares') -
-                      c.value('gb_pension') -
-                      c.value('gb_gift_aid') -
-                      y.taperFrom,
-                  ) /
-                    2,
-              ),
-              y.personal,
-            ),
+          autoOf: (c) => best(c).personal,
           law: law('ITA 2007 s. 35'),
         }),
         ...(a.marriage === 'get'
           ? [
               auto('gb_marriage', 'couple', 252, {
                 effect: 'tax',
+                autoOf: (c) => best(c).marriage,
                 law: law('ITA 2007 s. 55B'),
               }),
             ]
           : []),
         ...(a.blind ? [auto('gb_blind', 'eye-care', y.blind, { law: law('ITA 2007 s. 38') })] : []),
       ],
-      compute: (c) => {
-        // An allowance stands in for expenses when it takes off more.
-        const profit = (kind: 'business' | 'rental', allowance: number) => {
-          const received = c.claimed(`${kind}_income`);
-          const costs = c.claimed(`${kind}_expense`);
-          return { net: received - Math.max(costs, Math.min(allowance, received)), costs };
-        };
-        const trade = profit('business', y.tradingAllowance);
-        const let_ = profit('rental', y.propertyAllowance);
-        const trading = Math.max(0, trade.net);
-        const property = Math.max(0, let_.net);
-        // The property allowance rules out the relief for loan interest.
-        const loanCosts =
-          let_.costs >= Math.min(y.propertyAllowance, c.claimed('rental_income'))
-            ? c.claimed('gb_finance')
-            : 0;
-
-        const jobCosts = sum(jobs.map((line) => c.value(line.key)));
-        const other = Math.max(0, c.income.salary - jobCosts) + trading + c.income.other;
-        const interest = c.claimed('gb_interest');
-        const dividends = c.claimed('gb_dividends');
-        const income = other + property + interest + dividends;
-        const reliefs = c.value('gb_pension_gross') + c.value('gb_shares');
-        const extension = c.value('gb_pension') + c.value('gb_gift_aid');
-        const adjusted = Math.max(0, income - reliefs - extension);
-        const personal = between(
-          0,
-          Math.ceil(y.personal - Math.max(0, adjusted - y.taperFrom) / 2),
-          y.personal,
-        );
-        const allowance =
-          Math.max(0, personal - (a.marriage === 'give' ? 1_260 : 0)) + (a.blind ? y.blind : 0);
-
-        const basic = y.basicBand + extension;
-        const higher = y.higherLimit + extension;
-        const taxable = Math.max(0, income - reliefs - allowance);
-        const free = taxable > higher ? 0 : taxable > basic ? 500 : 1_000;
-
-        // Reliefs and allowances come off pay first, then rent, interest and dividends.
-        let left = reliefs + allowance;
-        const take = (amount: number, keep = 0) => {
-          const used = Math.min(Math.max(0, amount - keep), left);
-          left -= used;
-          return amount - used;
-        };
-        const o = take(other);
-        const p = take(property);
-        const saved = take(interest, 5_000 + free);
-        const d = take(dividends);
-        const s = take(saved);
-
-        const three = (rates: readonly [number, number, number]): Bands => [
-          [basic, rates[0]],
-          [higher, rates[1]],
-          [Infinity, rates[2]],
-        ];
-        const pay = a.scotland ? extended(y.scotland, extension) : three(y.rates);
-        const rent = a.scotland ? extended(y.scotlandProperty, extension) : three(y.property);
-        const startingRate = Math.min(s, Math.max(0, 5_000 - o - p));
-        const untaxed = Math.min(s, startingRate + free);
-        const tax =
-          onTop(0, o, pay) +
-          onTop(o, p, rent) +
-          onTop(o + p + untaxed, s - untaxed, three(y.savings)) +
-          onTop(o + p + s + Math.min(500, d), Math.max(0, d - 500), three(y.dividends));
-
-        const reductions =
-          (a.marriage === 'get' && taxable <= basic ? 252 : 0) +
-          y.property[0] *
-            Math.max(
-              0,
-              Math.min(loanCosts, property, income - reliefs - interest - dividends - allowance),
-            ) +
-          sum(schemes.map((line) => c.value(line.key)));
-        const credits = Math.min(tax, reductions);
-        const due = tax - credits;
-
-        const class4 = a.pensioner
-          ? 0
-          : throughBands(trading, [
-              [12_570, 0],
-              [50_270, 0.06],
-              [Infinity, 0.02],
-            ]);
-        const benefit =
-          a.children > 0 && a.higherEarner
-            ? floorTo(
-                (y.childBenefit.first + (a.children - 1) * y.childBenefit.other) *
-                  y.childBenefit.weeks,
-              )
-            : 0;
-        const charge = floorTo(
-          (benefit * between(0, floorTo((adjusted - 60_000) / 200), 100)) / 100,
-        );
-        // Tax the charity reclaims has to have been paid.
-        const owed = Math.max(0, 0.2 * c.value('gb_gift_aid') - due);
-        const extras = [
-          { key: 'gb_class4', amount: class4 },
-          { key: 'gb_child_benefit', amount: charge },
-          { key: 'gb_gift_aid', amount: owed },
-        ];
-        return {
-          deductions: jobCosts + reliefs + allowance - left,
-          chargeable: o + p + s + d,
-          tax,
-          credits,
-          extras,
-          payable: due + sum(extras.map(({ amount }) => amount)),
-        };
-      },
+      compute: best,
     };
   },
   filing: (y, a) => ({

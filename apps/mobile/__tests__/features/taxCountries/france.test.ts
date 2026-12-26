@@ -77,3 +77,65 @@ it('uses actual work costs only when they beat the ten percent', () => {
   expect(fr({ ...pay, claims: { fr_real_costs: 3_000 } }).taxPayable).toBe(usual.taxPayable);
   expect(fr({ ...pay, claims: { fr_real_costs: 6_500 } }).chargeableIncome).toBe(33_500);
 });
+
+it('gives a widowed parent a couple’s shares under one person’s ceiling', () => {
+  const answers = { status: 'widowed', children: 1 };
+  expect(fr({ answers, income: { salary: 120_000 } }).taxPayable).toBe(20_128);
+  // Living alone with the child adds nothing: that half share is for the divorced.
+  expect(
+    fr({ answers: { ...answers, loneParent: true }, income: { salary: 120_000 } }).taxPayable,
+  ).toBe(20_128);
+});
+
+it('holds all gifts to a fifth of taxable income, but for 2,000 to aid charities', () => {
+  const estimate = fr({
+    income: { salary: 60_000 },
+    claims: { fr_gifts_aid: 5_000, fr_gifts: 7_000, fr_party: 6_000 },
+  });
+  expect(estimate.line('fr_party').allowed).toBe(800);
+  expect(estimate.taxPayable).toBe(524);
+});
+
+it('raises the limit for help at home with age, children or a disability', () => {
+  const claims = { fr_home_help: 18_000 };
+  const cap = (answers: Record<string, unknown>) =>
+    fr({ answers, income: { salary: 60_000 }, claims }).line('fr_home_help').cap;
+  expect(cap({})).toBe(12_000);
+  expect(cap({ children: 1, elders: 1 })).toBe(15_000);
+  expect(cap({ disabled: 1 })).toBe(20_000);
+});
+
+it('lets a couple share their retirement plan ceilings', () => {
+  const estimate = fr({
+    answers: { status: 'couple' },
+    income: { salary: 20_000, spouse: 80_000 },
+    claims: { fr_plan: 9_000 },
+  });
+  expect(estimate.line('fr_plan').allowed).toBe(9_000);
+  expect(estimate.taxPayable).toBe(10_205);
+});
+
+it('takes a spouse’s actual work costs on their own', () => {
+  const estimate = fr({
+    answers: { status: 'couple' },
+    income: { salary: 40_000, spouse: 30_000 },
+    claims: { fr_spouse_costs: 5_000 },
+  });
+  expect(estimate.chargeableIncome).toBe(36_000 + 25_000);
+});
+
+it('halves the childcare limit of a child in shared custody', () => {
+  const estimate = fr({
+    answers: { shared: 1, under6: 1 },
+    income: { salary: 60_000 },
+    claims: { fr_childcare: 3_500 },
+  });
+  expect(estimate.line('fr_childcare').value).toBe(875);
+});
+
+it('collects no tax under €61, and pays out only what credits add to it', () => {
+  const pay = { income: { salary: 19_800 } };
+  expect(fr(pay).taxPayable).toBe(0);
+  expect(fr({ ...pay, claims: { fr_home_help: 40 } }).taxPayable).toBe(0);
+  expect(fr({ ...pay, claims: { fr_home_help: 200 } }).taxPayable).toBe(-62);
+});

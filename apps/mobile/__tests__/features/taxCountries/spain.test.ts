@@ -69,3 +69,53 @@ it('ends the credits for panels and electric cars with 2026', () => {
   expect(lines(2027)).not.toEqual(expect.arrayContaining(['es_solar']));
   expect(lines(2027)).toContain('es_building');
 });
+
+it('counts each degree of disability, and a disabled child’s credit', () => {
+  const tax = (answers: Record<string, unknown>, salary = 35_000) =>
+    es({ answers, income: { salary } }).taxPayable;
+  // From 65% help is taken as needed.
+  expect(tax({ disability: 'severe' })).toBe(1_260.51);
+  expect(tax({ disability: 'help' })).toBeGreaterThan(tax({ disability: 'severe' }));
+  expect(tax({ disability: 'some' })).toBeGreaterThan(tax({ disability: 'help' }));
+  expect(tax({ children: 1, halves: false, disabledChildren: 1 }, 30_000)).toBe(2_392.38);
+});
+
+it('takes 60% of the whole tax off in Ceuta, before other credits', () => {
+  const estimate = es({
+    answers: { region: 'ceuta' },
+    income: { salary: 30_000 },
+    claims: { es_rent: 9_000, es_donations: 300 },
+  });
+  expect(estimate.taxPayable).toBe(941.28);
+});
+
+it('limits the low-wage credit to the tax on the pay', () => {
+  const estimate = es({ income: { salary: 12_000, other: 6_000 } });
+  expect(estimate.line('es_low_wage').value).toBe(94.88);
+  expect(estimate.taxPayable).toBe(296.79);
+});
+
+it('counts both ages and both pension plans on a joint return', () => {
+  const tax = (spouseAge: string) =>
+    es({
+      answers: { filing: 'joint', age: '65to74', spouseAge },
+      income: { salary: 30_000 },
+    }).taxPayable;
+  expect(tax('under65') - tax('65to74')).toBeCloseTo(214.16, 1);
+  const plan = es({
+    answers: { filing: 'joint' },
+    income: { salary: 40_000, spouse: 3_000 },
+    claims: { es_pension: 3_000 },
+  }).line('es_pension');
+  // The spouse's own limit is three tenths of what they earned.
+  expect(plan.allowed).toBeGreaterThan(2_200);
+  expect(plan.allowed).toBeLessThan(2_400);
+});
+
+it('adds €600 for each child beyond a large family’s three', () => {
+  const credit = (children: number) =>
+    es({ answers: { children, largeFamily: 'general' }, income: { salary: 40_000 } }).line(
+      'es_large_family',
+    ).value;
+  expect([credit(3), credit(4), credit(5)]).toEqual([1_200, 1_800, 2_400]);
+});

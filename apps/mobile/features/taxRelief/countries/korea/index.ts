@@ -8,6 +8,7 @@ import {
   floorTo,
   incomeLines,
   incomeQuestion,
+  interim,
   MARITAL,
   OTHER_INCOME_APART,
   RESIDENT,
@@ -47,10 +48,11 @@ function cardDeduction(
 ): number {
   const high = salary > 70_000_000;
   const specialCulture = y.cards.cultureAtAnyPay || !high;
-  const credit = spent.credit;
-  // Culture at high pay, and transport once it is no longer special, count as debit.
+  // Culture at high pay is card spending like any other (at a credit card's
+  // rate here), and so is transport once it is no longer special.
+  const credit = spent.credit + (specialCulture ? 0 : spent.culture);
   const debit = spent.debit + (y.cards.transport ? 0 : spent.transport);
-  const { culture } = spent;
+  const culture = specialCulture ? spent.culture : 0;
   const top = spent.market + (y.cards.transport ? spent.transport : 0);
   const floor = salary / 4;
   if (credit + debit + culture + top <= floor) return 0;
@@ -64,7 +66,7 @@ function cardDeduction(
   const possible = Math.max(0, 0.15 * credit + 0.3 * middle + 0.4 * top - minus);
   const caps = high ? y.cards.basicHigh : y.cards.basic;
   const basic = Math.min(possible, caps[Math.min(children, 2)] ?? caps[2]);
-  const special = 0.4 * top + (specialCulture ? 0.3 * culture : 0);
+  const special = 0.4 * top + 0.3 * culture;
   return floorTo(
     basic + Math.min(possible - basic, special, high ? y.cards.extraHigh : y.cards.extra),
   );
@@ -215,8 +217,19 @@ export const korea = defineCountry({
       a.disabledPeople * y.disabled +
       (singleParent ? y.singleParent : 0);
     const pay = (c: TaxContext) => c.income.salary;
-    const lowPay = (c: TaxContext) => pay(c) <= 55_000_000 && incomeFromPay(c) <= 45_000_000;
     const incomeFromPay = (c: TaxContext) => pay(c) - employmentDeduction(pay(c));
+    /** Without papers, a freelancer's costs are the simple rate of their code. */
+    const fromBusiness = (c: TaxContext) => {
+      const revenue = c.claimed('business_income');
+      const rate = a.expenseRate / 100;
+      const simple =
+        Math.min(revenue, 40_000_000) * rate +
+        Math.max(0, revenue - 40_000_000) * Math.max(0, rate * 1.4 - 0.4);
+      return revenue - Math.max(c.claimed('business_expense'), floorTo(simple));
+    };
+    /** Income of every kind (종합소득금액), what several limits look at. */
+    const allIncome = (c: TaxContext) =>
+      Math.max(0, incomeFromPay(c) + fromBusiness(c) + c.income.other);
 
     const pensionOn = (salary: number) =>
       salary <= 0
@@ -282,6 +295,7 @@ export const korea = defineCountry({
           : [
               statement('kr_housing_savings', 'savings-jar', 3_000_000, {
                 rate: 0.4,
+                capOf: (c) => (pay(c) <= 70_000_000 ? 3_000_000 : 0),
                 official: '주택청약종합저축',
                 law: '조특법 87조',
               }),
@@ -298,13 +312,15 @@ export const korea = defineCountry({
     const rent = expense('kr_rent', 'apartment', y.rent, {
       effect: 'tax',
       rate: 0.15,
-      gives: (counted, c) => (pay(c) > 80_000_000 ? 0 : counted * (lowPay(c) ? 0.17 : 0.15)),
+      capOf: (c) => (pay(c) <= 80_000_000 && allIncome(c) <= 70_000_000 ? y.rent : 0),
+      gives: (counted, c) =>
+        counted * (pay(c) <= 55_000_000 && allIncome(c) <= 45_000_000 ? 0.17 : 0.15),
       official: '월세액',
       law: '조특법 95조의2',
     });
     const umbrella = statement('kr_umbrella', 'shield', 6_000_000, {
       capOf: (c) => {
-        const income = Math.max(0, c.businessNet);
+        const income = Math.max(0, fromBusiness(c));
         if (income <= 40_000_000) return 6_000_000;
         if (income <= 60_000_000) return 5_000_000;
         return income <= 100_000_000 ? 4_000_000 : 2_000_000;
@@ -386,11 +402,25 @@ export const korea = defineCountry({
             official: '보장성보험료',
             law: '소득세법 59조의4①',
           }),
+          ...(a.disabledPeople > 0
+            ? [
+                statement('kr_insurance_disabled', 'hearing-aid', 1_000_000, {
+                  effect: 'tax',
+                  rate: 0.15,
+                  official: '장애인전용보장성보험료',
+                  law: '소득세법 59조의4①',
+                  more: true,
+                }),
+              ]
+            : []),
           ...(a.home === 'rent' ? [rent] : []),
         ]
       : [];
+    /** More on a lower income; pay alone is measured before its deduction. */
     const pensionRate = (c: TaxContext) =>
-      (employed ? lowPay(c) : Math.max(0, c.businessNet) <= 45_000_000) ? 0.15 : 0.12;
+      allIncome(c) <= 45_000_000 || (pay(c) <= 55_000_000 && fromBusiness(c) + c.income.other === 0)
+        ? 0.15
+        : 0.12;
     const savings: TaxLine[] = [
       statement('kr_pension_savings', 'piggy-bank', 6_000_000, {
         effect: 'tax',
@@ -407,20 +437,36 @@ export const korea = defineCountry({
         law: '소득세법 59조의3',
       }),
     ];
-    const gifts = donation('kr_donations', null, {
-      effect: 'tax',
-      gives: (counted) =>
-        throughBands(counted, [
-          [10_000_000, 0.15],
-          [Infinity, 0.3],
-        ]),
-      capOf: (c) => 0.3 * (incomeFromPay(c) + Math.max(0, c.businessNet)),
-      official: '기부금 (일반기부금)',
-      law: '소득세법 59조의4④',
-    });
+    const onGifts = (counted: number) =>
+      throughBands(counted, [
+        [10_000_000, 0.15],
+        [Infinity, 0.3],
+      ]);
+    const toCharity = (c: TaxContext) => Math.min(c.claimed('kr_donations'), 0.3 * allIncome(c));
+    const gifts = [
+      donation('kr_donations', null, {
+        effect: 'tax',
+        gives: onGifts,
+        capOf: (c) => 0.3 * allIncome(c),
+        official: '기부금 (일반기부금, 종교단체 외)',
+        law: '소득세법 59조의4④',
+      }),
+      donation('kr_religious', null, {
+        effect: 'tax',
+        gives: (counted, c) => onGifts(toCharity(c) + counted) - onGifts(toCharity(c)),
+        // A tenth of income, and a fifth more for gifts that are not religious.
+        capOf: (c) =>
+          0.1 * allIncome(c) +
+          Math.min(0.2 * allIncome(c), c.claimed('kr_donations')) -
+          toCharity(c),
+        official: '기부금 (종교단체)',
+        law: '소득세법 59조의4④',
+      }),
+    ];
     const alwaysGifts = [
       donation('kr_hometown', 20_000_000, {
         effect: 'tax',
+        capOf: allIncome,
         gives: (counted) =>
           firstHundred(counted) +
           throughBands(Math.max(0, counted - 100_000), [
@@ -433,6 +479,7 @@ export const korea = defineCountry({
       }),
       donation('kr_political', null, {
         effect: 'tax',
+        capOf: allIncome,
         gives: (counted) =>
           firstHundred(counted) +
           throughBands(Math.max(0, counted - 100_000), [
@@ -468,9 +515,7 @@ export const korea = defineCountry({
           ]
         : [];
     const womanOf = (c: TaxContext) =>
-      a.woman && !singleParent && incomeFromPay(c) + Math.max(0, c.businessNet) <= 30_000_000
-        ? y.woman
-        : 0;
+      a.woman && !singleParent && allIncome(c) <= 30_000_000 ? y.woman : 0;
     const people_ = auto('kr_people', 'family-group', personal, {
       autoOf: (c) => personal + womanOf(c),
       law: '소득세법 50조, 51조',
@@ -483,7 +528,7 @@ export const korea = defineCountry({
         ]
       : [];
 
-    const inRouteA = [...credits, gifts];
+    const inRouteA = [...credits, ...gifts];
     return {
       lines: [
         ...incomeLines(a.incomeTypes),
@@ -495,7 +540,7 @@ export const korea = defineCountry({
         ...savings,
         ...(a.incomeTypes.includes('business') ? [umbrella] : []),
         ...(employed ? [fund] : []),
-        gifts,
+        ...gifts,
         ...alwaysGifts,
         ...fromPay,
         people_,
@@ -505,16 +550,7 @@ export const korea = defineCountry({
       compute: (c) => {
         const v = (lines: readonly TaxLine[]) => sum(lines.map((line) => c.value(line.key)));
         const fromWork = incomeFromPay(c);
-        // Without papers, a freelancer's costs are the simple rate of their code.
-        const revenue = c.claimed('business_income');
-        const rate = a.expenseRate / 100;
-        const simple =
-          Math.min(revenue, 40_000_000) * rate +
-          Math.max(0, revenue - 40_000_000) * Math.max(0, rate * 1.4 - 0.4);
-        const fromBusiness = a.incomeTypes.includes('business')
-          ? revenue - Math.max(c.claimed('business_expense'), floorTo(simple))
-          : 0;
-        const income = Math.max(0, fromWork + fromBusiness + c.income.other);
+        const income = allIncome(c);
         const fixed = c.value('kr_people') + c.value('kr_pension');
 
         // A deposit loan and housing savings share 4m; only the savings count on both routes.
@@ -561,7 +597,7 @@ export const korea = defineCountry({
         const local = floorTo(best.due * 0.1);
         return {
           deductions: Math.min(
-            pay(c) + Math.max(0, revenue) + c.income.other,
+            pay(c) + c.claimed('business_income') + c.income.other,
             employmentDeduction(pay(c)) + best.off,
           ),
           chargeable: best.chargeable,
@@ -580,6 +616,7 @@ export const korea = defineCountry({
           url: 'https://www.hometax.go.kr',
           due: `${y.year + 1}-05-31`,
           keep: 5,
+          schedule: [interim(`${y.year}-11-30`)],
         }
       : {
           form: '소득·세액공제신고서 (연말정산)',

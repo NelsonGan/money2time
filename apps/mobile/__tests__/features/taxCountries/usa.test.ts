@@ -6,7 +6,8 @@ import { taxExample } from '../../helpers/taxExample';
  * Federal income tax for 2026. Every case equals the published 2026 rules of
  * the IRS Tax Withholding Estimator, run locally on 27 December 2026.
  */
-const us = (example: Parameters<typeof taxExample>[2]) => taxExample(usa, 2026, example);
+const us = (example: Parameters<typeof taxExample>[2], year = 2026) =>
+  taxExample(usa, year, example);
 
 it('A: single on a median wage', () => {
   expect(us({ income: { salary: 64_000 } })).toMatchObject({
@@ -86,4 +87,82 @@ it('taxes long-term gains and qualified dividends at 0 and 15%', () => {
   expect(low.taxPayable).toBe(us({ income: { salary: 40_000 } }).taxPayable);
   const more = us({ answers, income: { salary: 90_000 }, claims: { us_dividends: 5_000 } });
   expect(more.taxPayable - us({ income: { salary: 90_000 } }).taxPayable).toBe(750);
+});
+
+it('limits child care to what the lower earner made, a business included', () => {
+  const couple = us({
+    answers: { status: 'joint', incomeTypes: ['business'], children: 2, inCare: 2 },
+    income: { spouse: 60_000 },
+    claims: { business_income: 80_000, us_child_care: 6_000 },
+  });
+  expect(couple.taxPayable).toBe(14_781);
+  // Someone who earned nothing had nobody to work for.
+  const pensioner = us({
+    answers: { children: 1, inCare: 1 },
+    income: { other: 50_000 },
+    claims: { us_child_care: 3_000 },
+  });
+  expect(pensioner.taxPayable).toBe(1_623);
+});
+
+it('shrinks the business income deduction at higher incomes, but not below $400', () => {
+  const estimate = us({
+    answers: { incomeTypes: ['business'] },
+    claims: {
+      business_income: 350_000,
+      us_salt: 45_000,
+      us_mortgage: 25_000,
+      us_charity: 10_000,
+    },
+  });
+  // 66,775 less 77.857% of it: (260,143 - 201,750) / 75,000.
+  expect(estimate.line('us_qbi').allowed).toBe(14_785);
+  expect(estimate.taxPayable).toBe(88_332);
+  const small = us({
+    answers: { incomeTypes: ['salary', 'business'] },
+    income: { salary: 60_000 },
+    claims: { business_income: 1_500 },
+  });
+  expect(small.line('us_qbi').allowed).toBe(400);
+});
+
+it('takes 2/37 of what a very high earner itemises', () => {
+  const estimate = us({
+    answers: { status: 'joint', children: 2 },
+    income: { salary: 850_000 },
+    claims: { us_salt: 50_000, us_mortgage: 30_000, us_charity: 20_000 },
+  });
+  expect(estimate.taxPayable).toBe(222_552);
+});
+
+it('gives the earned income credit by age and by investment income', () => {
+  const credit = (answers: Record<string, unknown>, claims = {}, year = 2026) =>
+    us(
+      {
+        answers: { incomeTypes: ['salary', 'rental', 'investment'], ...answers },
+        income: { salary: answers.children ? 20_000 : 10_000 },
+        claims,
+      },
+      year,
+    ).line('us_earned_income').allowed;
+  expect(credit({})).toBeGreaterThan(600);
+  expect(credit({ age: 'under25' })).toBe(0);
+  expect(credit({ age: '65plus' })).toBe(0);
+  const parent = { status: 'head', children: 1 };
+  expect(credit(parent, { us_interest: 12_400 })).toBe(0);
+  expect(credit(parent, { us_interest: 12_400 }, 2027)).toBeGreaterThan(3_000);
+  expect(credit(parent, { rental_income: 13_000 })).toBe(0);
+});
+
+it('adds catch-up payments by each age, and the scholarship credit from 2027', () => {
+  const cap = (answers: Record<string, unknown>, line: string, year = 2026) =>
+    us({ answers: { workPlan: false, ...answers }, income: { salary: 60_000 } }, year).lines.find(
+      (result) => result.line.key === line,
+    )?.cap;
+  expect(cap({ age: '50to54' }, 'us_ira')).toBe(8_600);
+  expect(cap({ status: 'joint', spouseAge: '50to64' }, 'us_ira')).toBe(16_100);
+  expect(cap({ age: '55to64', hsa: 'self' }, 'us_hsa')).toBe(5_400);
+  expect(cap({}, 'us_scholarship')).toBeUndefined();
+  expect(cap({}, 'us_scholarship', 2027)).toBe(1_700);
+  expect(usa.filing(2027, { incomeTypes: ['business'] }).schedule[3]?.date).toBe('2028-01-18');
 });

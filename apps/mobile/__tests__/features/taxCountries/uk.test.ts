@@ -125,3 +125,50 @@ it('taxes rent and savings at their announced 2027/28 rates, home working only i
   expect(lines(2025)).toContain('gb_home_working');
   expect(lines(2026)).not.toContain('gb_home_working');
 });
+
+it('takes a landlord’s real costs with loan interest, or the property allowance', () => {
+  const tax = (claims: Record<string, number>) =>
+    gb({
+      answers: { incomeTypes: ['salary', 'rental'] },
+      income: { salary: 30_000 },
+      claims: { rental_income: 12_000, rental_expense: 400, ...claims },
+    }).taxPayable;
+  expect(tax({ gb_finance: 6_000 })).toBe(4_606);
+  // Without a loan, £1,000 beats £400 of costs.
+  expect(tax({})).toBe(5_686);
+});
+
+it('gives Marriage Allowance in Scotland up to the intermediate rate', () => {
+  const estimate = gb({ answers: { scotland: true, marriage: 'get' }, income: { salary: 48_000 } });
+  expect(estimate.taxPayable).toBe(8_142.05);
+  expect(estimate.line('gb_marriage').value).toBe(0);
+});
+
+it('counts pension payments up to earnings, or £3,600', () => {
+  const estimate = gb({
+    answers: { incomeTypes: ['rental'] },
+    claims: { rental_income: 70_000, gb_pension: 16_000 },
+  });
+  expect(estimate.line('gb_pension').value).toBe(3_600);
+  expect(estimate.taxPayable).toBe(14_312);
+});
+
+it('shows the allowance it uses, whatever a rental loss does', () => {
+  const estimate = gb({
+    answers: { incomeTypes: ['salary', 'rental'] },
+    income: { salary: 110_000 },
+    claims: { rental_expense: 20_000 },
+  });
+  expect(estimate.line('gb_personal').allowed).toBe(7_570);
+});
+
+it('charges a side trade 2% once a job has used up the year’s National Insurance', () => {
+  const class4 = (salary: number) =>
+    gb({
+      answers: { incomeTypes: ['salary', 'business'] },
+      income: { salary },
+      claims: { business_income: 30_000, business_expense: 10_000 },
+    }).extras.find(({ key }) => key === 'gb_class4')?.amount;
+  expect(class4(0)).toBe(445.8);
+  expect(class4(60_000)).toBe(148.6);
+});

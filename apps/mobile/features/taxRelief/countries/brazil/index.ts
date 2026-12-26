@@ -7,6 +7,7 @@ import {
   expense,
   incomeLines,
   incomeQuestion,
+  monthlyPayments,
   RESIDENT,
   statement,
   sum,
@@ -32,6 +33,7 @@ const Y2026: TaxYearFigures = {
 const Y2027: TaxYearFigures = {
   ...Y2026,
   year: 2027,
+  status: 'proposed',
   opens: '2028-03-20',
   due: '2028-05-31',
 };
@@ -138,6 +140,7 @@ export const brazil = defineCountry({
         ? [
             expense('br_education', 'school', SCHOOL * a.pupils, {
               ...full,
+              each: 'person',
               official: 'Pagamentos efetuados: instrução',
               law: 'Lei 9.250/1995 art. 8, II, b',
             }),
@@ -146,8 +149,10 @@ export const brazil = defineCountry({
       statement('br_pension', 'retirement', null, {
         ...full,
         capShare: 0.12,
+        // Only beside social security, or for its pensioners.
+        capOf: (c) => (c.value('br_inss') > 0 || a.senior ? Infinity : 0),
         official: 'Pagamentos efetuados: previdência complementar (36)',
-        law: 'Lei 9.250/1995 art. 8, II, e',
+        law: 'Lei 9.532/1997 art. 11',
       }),
       statement('br_alimony', 'money-transfer', null, {
         ...full,
@@ -250,9 +255,16 @@ export const brazil = defineCountry({
       },
     };
   },
-  filing: () => ({
+  filing: (y, a) => ({
     form: 'Declaração de Ajuste Anual (DIRPF)',
     url: 'https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda',
     keep: 5,
+    // Carnê-leão: tax on fees and rent from people. Banks close on 31 December.
+    schedule: a.incomeTypes.some((type) => type !== 'salary')
+      ? monthlyPayments(y.year).map((payment) => ({
+          ...payment,
+          date: payment.date.replace('-12-31', '-12-30'),
+        }))
+      : [],
   }),
 });

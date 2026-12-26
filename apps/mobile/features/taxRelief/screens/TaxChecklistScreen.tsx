@@ -56,7 +56,8 @@ export function TaxChecklistScreen({ profileId, onClose }: TaxChecklistScreenPro
   const { filing, profile } = view;
   const filed = !!profile.filedAt;
   // Only the dates still ahead: a list of past instalments is noise.
-  const upcoming = filing.schedule.filter((deadline) => deadline.date >= today);
+  // The next few: where tax is paid monthly there are twelve.
+  const upcoming = filing.schedule.filter((deadline) => deadline.date >= today).slice(0, 8);
 
   const copySummary = async () => {
     if (!requirePro('tax_summary')) return;

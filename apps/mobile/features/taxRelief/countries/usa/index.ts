@@ -59,15 +59,23 @@ export const usa = defineCountry({
           key: 'age',
           copy: 'us_age',
           type: 'choice',
+          options: ['under25', '25to49', '50to54', '55to64', '65plus'],
+          names: {
+            under25: '< 25',
+            '25to49': '25-49',
+            '50to54': '50-54',
+            '55to64': '55-64',
+            '65plus': '65+',
+          },
+          initial: '25to49',
+        },
+        {
+          key: 'spouseAge',
+          copy: 'us_spouse_age',
+          type: 'choice',
           options: ['under50', '50to64', '65plus'],
           names: { under50: '< 50', '50to64': '50-64', '65plus': '65+' },
           initial: 'under50',
-        },
-        {
-          key: 'spouse65',
-          copy: 'us_spouse_65',
-          type: 'yes_no',
-          initial: false,
           when: (a) => a.status === 'joint',
         },
         incomeQuestion(['salary', 'business', 'rental', 'investment']),
@@ -104,7 +112,7 @@ export const usa = defineCountry({
     const separate = status === 'separate';
     const two = joint ? 2 : 1;
     const half = separate ? 0.5 : 1;
-    const over65 = (a.age === '65plus' ? 1 : 0) + (a.spouse65 ? 1 : 0);
+    const over65 = (a.age === '65plus' ? 1 : 0) + (a.spouseAge === '65plus' ? 1 : 0);
 
     // Self-employment tax, half of it off income.
     const selfEmployment = (c: TaxContext) => {
@@ -119,16 +127,18 @@ export const usa = defineCountry({
     const totalIncome = (c: TaxContext) => {
       const before =
         c.income.salary + c.income.spouse + c.businessNet + interest(c) + gains(c) + c.income.other;
-      const loss = between(0, 25_000 - Math.max(0, before - 100_000) / 2, 25_000);
+      const loss = separate ? 0 : between(0, 25_000 - Math.max(0, before - 100_000) / 2, 25_000);
       return Math.max(0, before + Math.max(-loss, c.rentalNet));
     };
 
     const business = a.incomeTypes.includes('business');
+    const hsaCap =
+      y.hsa[a.hsa === 'family' ? 1 : 0] + (a.age === '55to64' || a.age === '65plus' ? 1_000 : 0);
     const aboveTheLine: TaxLine[] = [
       ...(a.hsa === 'none'
         ? []
         : [
-            statement('us_hsa', 'health-insurance', a.hsa === 'family' ? y.hsa[1] : y.hsa[0], {
+            statement('us_hsa', 'health-insurance', hsaCap, {
               official: 'HSA deduction, Schedule 1 line 13 (Form 8889)',
               law: 'IRC § 223',
             }),
@@ -157,7 +167,10 @@ export const usa = defineCountry({
       totalIncome(c) -
       round(selfEmployment(c) / 2) -
       sum(aboveTheLine.map((line) => c.value(line.key)));
-    const iraCap = (a.age === 'under50' ? y.ira.cap : y.ira.from50) * two;
+    const iraOf = (from50: boolean) => (from50 ? y.ira.from50 : y.ira.cap);
+    const iraCap =
+      iraOf(a.age !== 'under25' && a.age !== '25to49') +
+      (joint ? iraOf(a.spouseAge !== 'under50') : 0);
     const ira = statement('us_ira', 'piggy-bank', iraCap, {
       capOf: (c) => {
         const share = a.workPlan ? fading(beforeIra(c), y.ira.phase[status]) : 1;
@@ -260,12 +273,15 @@ export const usa = defineCountry({
     const collegeFade = (c: TaxContext) =>
       separate ? 0 : fading(agi(c), [80_000 * two, 90_000 * two]);
     const careCap = a.inCare > 1 ? 6_000 : 3_000;
+    const ownEarnings = (c: TaxContext) =>
+      c.income.salary + Math.max(0, c.businessNet - round(selfEmployment(c) / 2));
     const credits: TaxLine[] = [
       ...(a.inCare > 0
         ? [
             expense('us_child_care', 'childcare', careCap, {
               ...tax,
-              capOf: (c) => (joint ? Math.min(c.income.salary, c.income.spouse) : careCap),
+              // No more than was earned, by the one of a couple who earned less.
+              capOf: (c) => (joint ? Math.min(ownEarnings(c), c.income.spouse) : ownEarnings(c)),
               gives: (counted, c) => (separate ? 0 : round(counted * careRate(c))),
               official: 'Child and dependent care, Form 2441',
               law: 'IRC § 21',
@@ -316,6 +332,16 @@ export const usa = defineCountry({
             }),
           ]
         : []),
+      ...(y.scholarship
+        ? [
+            donation('us_scholarship', y.scholarship, {
+              ...tax,
+              official: 'Credit for gifts to scholarship granting organizations',
+              law: 'IRC § 25F',
+              more: true,
+            }),
+          ]
+        : []),
     ];
 
     const senior = (c: TaxContext) =>
@@ -327,15 +353,18 @@ export const usa = defineCountry({
           a.dependents * 500 -
           50 * started(agi(c), 200_000 * two, 1_000),
       );
-    const earned = (c: TaxContext) =>
-      c.income.salary + c.income.spouse + Math.max(0, c.businessNet - round(selfEmployment(c) / 2));
+    const earned = (c: TaxContext) => ownEarnings(c) + c.income.spouse;
+    // Without children, the credit is for someone from 25 to 64 (either of a couple).
+    const ofAge =
+      a.children > 0 ||
+      (a.age !== 'under25' && a.age !== '65plus') ||
+      (joint && a.spouseAge !== '65plus');
     const middle = (amount: number) => Math.floor(amount / 50) * 50 + 25;
     const earnedCredit = (c: TaxContext) => {
       const [rate, upTo, most, fall, from, fromJoint] = y.earned[Math.min(a.children, 3)] ??
         y.earned[0] ?? [0, 0, 0, 0, 0, 0];
-      if (separate || interest(c) + gains(c) > 12_200) return 0;
-      // Without children, only from 25 to 64.
-      if (a.children === 0 && a.age === '65plus') return 0;
+      const invested = interest(c) + gains(c) + Math.max(0, c.rentalNet);
+      if (separate || !ofAge || invested > y.earnedLimit) return 0;
       const at = (income: number) => {
         if (income <= 0) return 0;
         const band = Math.floor(income / 50) * 50;
@@ -357,11 +386,7 @@ export const usa = defineCountry({
       const extra = sum(schedule1A.map((line) => c.value(line.key))) + senior(c);
       const top = y.bands[status][5]?.[0] ?? Infinity;
       const all = itemisedTotal(c);
-      const over = Math.max(0, income - extra - top);
-      const itemisedNet = all - 0.054 * Math.min(all, over);
       const usual = standard + Math.min(c.value('us_charity'), giftFree);
-      const itemises = itemisedNet > usual;
-      const before = Math.max(0, income - (itemises ? itemisedNet : usual) - extra);
       const profit = Math.max(
         0,
         c.businessNet -
@@ -369,11 +394,22 @@ export const usa = defineCountry({
           c.value('us_se_health') -
           c.value('us_se_pension'),
       );
-      const qualified = Math.min(gains(c), before);
-      const qbi =
-        c.businessNet > 0
-          ? Math.min(before, round(Math.min(0.2 * profit, 0.2 * (before - qualified))))
-          : 0;
+      /** A fifth of the profit, which shrinks at higher incomes for a business that pays no wages. */
+      const deduction = (before: number) => {
+        if (c.businessNet <= 0) return 0;
+        const { from, least, leastFrom } = y.business;
+        const shrunk = fading(before, [from[status], from[status] + 75_000 * two]);
+        const fifth = Math.min(0.2 * profit * shrunk, 0.2 * (before - Math.min(gains(c), before)));
+        const active = c.businessNet - round(selfEmployment(c) / 2) >= leastFrom;
+        return Math.min(before, round(Math.max(fifth, active ? least : 0)));
+      };
+      // High incomes lose 2/37 of what is itemised above the start of the 37% band.
+      const unlimited = Math.max(0, income - all - extra);
+      const over = Math.max(0, income - extra - deduction(unlimited) - top);
+      const itemisedNet = all - (2 / 37) * Math.min(all, over);
+      const itemises = itemisedNet > usual;
+      const before = Math.max(0, income - (itemises ? itemisedNet : usual) - extra);
+      const qbi = deduction(before);
       const taxable = round(Math.max(0, before - qbi));
 
       const scale = (amount: number) => {
@@ -446,7 +482,10 @@ export const usa = defineCountry({
         const child = childCredits(c);
         /** What comes off with one education credit, part of which may be paid out. */
         const withStudy = (study: number, refunded: number) => {
-          const before = Math.min(due, round(value('us_child_care') + study + value('us_saver')));
+          const before = Math.min(
+            due,
+            round(value('us_child_care') + study + value('us_saver') + value('us_scholarship')),
+          );
           const childUsed = Math.min(due - before, child);
           const childBack = Math.min(
             child - childUsed,
@@ -455,11 +494,10 @@ export const usa = defineCountry({
           );
           return before + childUsed + round(childBack) + round(refunded);
         };
-        // One education credit per student, so the better of the two.
+        // Two fifths of the college credit can be paid out.
         const college = value('us_college');
         const credited =
-          earnedCredit(c) +
-          Math.max(withStudy(college * 0.6, college * 0.4), withStudy(value('us_learning'), 0));
+          earnedCredit(c) + withStudy(college * 0.6 + value('us_learning'), college * 0.4);
 
         const working = c.income.salary + c.income.spouse + Math.max(0, c.businessNet) * 0.9235;
         const line = joint ? 250_000 : separate ? 125_000 : 200_000;
@@ -493,7 +531,8 @@ export const usa = defineCountry({
           instalment(`${y.year}-04-15`, 1, 4),
           instalment(`${y.year}-06-15`, 2, 4),
           instalment(`${y.year}-09-15`, 3, 4),
-          instalment(`${y.year + 1}-01-15`, 4, 4),
+          // Moved by a weekend and Martin Luther King Jr. Day in 2028.
+          instalment(y.year === 2027 ? '2028-01-18' : `${y.year + 1}-01-15`, 4, 4),
         ]
       : [],
   }),

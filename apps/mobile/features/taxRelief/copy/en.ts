@@ -43,6 +43,7 @@ const en = {
   hk_provisional: 'Provisional tax already paid',
   payment_dates: 'If you pay tax in instalments',
   instalment: 'Instalment {{n}} of {{count}}',
+  interim: 'Interim payment',
 
   th_half_year: 'Half-year return (ภ.ง.ด.94)',
   gb_other_income:
@@ -72,9 +73,9 @@ const en = {
   dk_other_income:
     'Pensions, benefits, SU and other income without AM-bidrag. Interest, dividends and gains have rows of their own.',
   br_other_income:
-    'Pensions and other taxable income, not the 13th salary, profit sharing or dividends: those are taxed apart.',
+    'Pensions and other taxable income, not the 13th salary, profit sharing or dividends: those are taxed apart. Above R$600,000 a year with dividends, a minimum tax can be due that is not worked out here.',
   mx_other_income:
-    'Pensions, real interest from your bank’s yearly statement and other income on your return. Dividends have a row of their own.',
+    'Real interest from your bank’s yearly statement and other income on your return. A pension counts only above 15 UMA a day, about $53,500 a month. Dividends have a row of their own.',
   in_other_income:
     'Interest, dividends and a family pension, taxed with your pay. A pension from your employer goes under salary. Leave out capital gains, lottery and crypto.',
   cn_other_income:
@@ -207,8 +208,9 @@ const en = {
       'Your employer adds the refund to your pay from July, or takes what is due from it.',
     pt_invoices: 'Check your invoices in e-Fatura by the end of February.',
     ph_substituted:
-      'One employer all year, and the right tax withheld? Then its {{document}} counts as your return, with nothing more to file.',
+      'One employer all year, the right tax withheld, no other income, and the same for your spouse? Then its {{document}} counts as your return, with nothing more to file.',
     ph_open: 'Open {{form}} in the {{portal}} package and fill in your {{login}}.',
+    ph_half: 'More than ₱2,000 to pay? Half of it can wait until 15 October.',
     tr_payroll:
       'Give insurance receipts, union dues and a disability report to your employer: they count in payroll, month by month.',
     tr_no_return:
@@ -285,7 +287,7 @@ const en = {
     },
     kr_spouse: {
       title: 'Does your spouse earn little or nothing?',
-      info: 'Income up to ₩1 million a year, or wages up to ₩5 million.',
+      info: 'Income up to ₩1 million a year, or wages up to ₩5 million. From 2027, ₩3 million and ₩7.5 million.',
     },
     kr_newly_wed: {
       title: 'Did you register your marriage in {{year}}?',
@@ -296,7 +298,7 @@ const en = {
     },
     kr_expense_rate: {
       title: 'Simple expense rate of your work code',
-      info: 'The 단순경비율 Hometax shows for your code; 64.1% for other personal services. Used when it takes off more than the costs you add.',
+      info: 'The 단순경비율 Hometax shows for your code; 64.1% for other personal services. It takes revenue under ₩36 million last year, or a first year under ₩75 million: otherwise enter 0 and add your real costs.',
     },
     kr_small_firm: {
       title: 'Small-firm income tax relief',
@@ -331,7 +333,7 @@ const en = {
         both: '15+ years, fixed rate and repaying',
         one: '15+ years, one of the two',
         neither: '15+ years, neither',
-        short: '10 to 15 years',
+        short: '10 to 15 years, fixed rate or repaying',
       },
     },
     th_spouse: {
@@ -511,9 +513,6 @@ const en = {
     us_age: {
       title: 'Your age on 31 December',
     },
-    us_spouse_65: {
-      title: 'Is your spouse 65 or older?',
-    },
     us_work_plan: {
       title: 'Do you have a retirement plan at work?',
       info: 'Box 13 of your W-2 says so. It lowers what an IRA takes off at higher incomes.',
@@ -671,7 +670,7 @@ const en = {
     },
     fr_letting: {
       title: 'How is your rent taxed?',
-      info: 'Up to €15,000 of rent, a set part is taxed, whatever you spent.',
+      info: 'A set part of the rent is taxed, whatever you spent: up to €15,000 a year unfurnished, €83,600 furnished.',
       options: {
         bare: 'Unfurnished, micro-foncier',
         furnished: 'Furnished, micro-BIC',
@@ -752,15 +751,6 @@ const en = {
         before: 'Signed before 26 May 2023',
         since: 'Signed since then',
         none: 'Not let as a home',
-      },
-    },
-    es_disability: {
-      title: 'Do you have a disability certificate?',
-      options: {
-        none: 'No',
-        some: '33% or more',
-        severe: '65% or more',
-        help: '65%, and I need help',
       },
     },
     es_family: {
@@ -916,7 +906,7 @@ const en = {
     },
     id_method: {
       title: 'How is your business taxed?',
-      info: 'Norma needs a notice to DJP by 31 March of the year itself. The 0.5% tax is for small shops and trades, not for professions.',
+      info: 'Norma and the 0.5% tax are for sales up to Rp4.8 billion a year. Norma needs a notice to DJP by 31 March of the year itself. The 0.5% tax, on sales above Rp500 million, is for small shops and trades, not for professions.',
       options: {
         norma: 'Norma, a set profit share',
         books: 'Books, income less costs',
@@ -926,15 +916,6 @@ const en = {
     id_norma: {
       title: 'Norma rate for your work',
       info: 'The profit share DJP sets by profession and city: 50% for most professions, about 30% for design and teaching.',
-    },
-    id_marital: {
-      title: 'Marital status on 1 January',
-      info: 'A wife with one employer keeps her own final tax. Her income is added when she has a business or several employers.',
-      options: {
-        single: 'Single',
-        apart: 'Married, my spouse’s income is not added',
-        added: 'Married, both incomes on one return',
-      },
     },
     id_family: {
       title: 'People who depend on you on 1 January',
@@ -950,7 +931,7 @@ const en = {
     },
     ph_regime: {
       title: 'How is your business taxed?',
-      info: 'Chosen in the first quarter, for the whole year. The 8% rate is for sales up to ₱3 million. With the other two, you also pay the 3% percentage tax each quarter unless you are VAT-registered.',
+      info: 'Chosen in the first quarter, for the whole year. Above ₱3 million of sales the 8% rate does not apply, and the ordinary rates do. With the other two, you also pay the 3% percentage tax each quarter unless you are VAT-registered.',
       options: {
         eight: '8% of sales',
         standard: 'Standard deduction, 40% of sales',
@@ -1042,6 +1023,7 @@ const en = {
     },
     no_state_pension: {
       title: 'Do you draw a state old-age pension?',
+      info: 'From Nav (alderspensjon), or a public servants’ AFP.',
     },
     no_family: {
       title: 'Children living with you',
@@ -1294,6 +1276,55 @@ const en = {
       title: 'Does your partner qualify for the Age Pension too?',
       info: 'What your partner does not use of the seniors offset then passes to you.',
     },
+    es_disability: {
+      title: 'Do you have a disability certificate?',
+      options: {
+        none: 'No',
+        some: '33% to 64%',
+        help: '33% to 64%, and I need help',
+        severe: '65% or more',
+      },
+    },
+    es_spouse_age: {
+      title: 'Your spouse’s age on 31 December',
+    },
+    es_spouse_disability: {
+      title: 'Does your spouse have a disability certificate?',
+      options: {
+        none: 'No',
+        some: '33% to 64%',
+        help: '33% to 64%, with help needed',
+        severe: '65% or more',
+      },
+    },
+    es_disabled_family: {
+      title: 'Do any of them have a disability?',
+    },
+    no_drawing: {
+      title: 'How much of it do you draw?',
+      info: 'Your uttaksgrad with Nav.',
+    },
+    us_spouse_age: {
+      title: 'Your spouse’s age on 31 December',
+    },
+    id_marital: {
+      title: 'Marital status on 1 January',
+      info: 'A wife with one employer keeps her own final tax. Her income is added when she has a business or several employers.',
+      options: {
+        single: 'Single',
+        apart: 'Married, my spouse’s income is not added',
+        wife: 'Married woman, on my own pay',
+        added: 'Married, both incomes on one return',
+      },
+    },
+    id_spouse_pay: {
+      title: 'Is the other income from a job?',
+      info: 'Pick No for a business, and enter its profit.',
+    },
+    id_borne: {
+      title: 'Does the State pay the tax on your pay?',
+      info: 'PPh 21 DTP, in 2026: textiles, clothing, shoes, leather, furniture and tourism, for pay up to Rp10 million a month.',
+    },
   },
   options: {
     single: 'Single',
@@ -1371,7 +1402,10 @@ const en = {
     es_under_3: 'Of these, under 3',
     es_parents_65: 'Parents of 65 to 74',
     es_parents_75: 'Parents of 75 or older',
-    es_disabled_family: 'Of all these, with a disability',
+    es_disabled_children: 'Children, 33% to 64%',
+    es_severe_children: 'Children, 65% or more',
+    es_disabled_parents: 'Parents, 33% to 64%',
+    es_severe_parents: 'Parents, 65% or more',
     it_parents: 'Parents or grandparents living with you',
     pt_parents: 'Parents or grandparents living with you',
     pt_disabled_family: 'Of all these, with a disability of 60% or more',
@@ -1602,7 +1636,8 @@ const en = {
     kr_culture: {
       title: 'Culture & sport',
       allowed: 'Books, films, shows and museums\nGym and pool entry',
-      not_allowed: 'Classes and personal training\nBooks bought on a card already counted above',
+      not_allowed:
+        'Classes and personal training\nBooks bought on a card already counted above\nThe higher rate in 2026, for pay above ₩70 million',
     },
     kr_market: {
       title: 'Traditional markets',
@@ -1634,7 +1669,8 @@ const en = {
       title: 'Monthly rent',
       allowed:
         'Rent for a flat, officetel or goshiwon where you are registered\nTransfers and the lease as proof',
-      not_allowed: 'The deposit\nPay above ₩80 million, or rent counted as card spending',
+      not_allowed:
+        'The deposit\nPay above ₩80 million, or income of every kind above ₩70 million\nRent counted as card spending',
     },
     kr_umbrella: {
       title: 'Yellow Umbrella',
@@ -1696,7 +1732,7 @@ const en = {
     },
     kr_donations: {
       title: 'Donations',
-      allowed: 'Registered charities, churches and union dues',
+      allowed: 'Registered charities and union dues',
       not_allowed: 'Clan groups and school reunions',
     },
     kr_hometown: {
@@ -2047,7 +2083,8 @@ const en = {
     },
     gb_marriage: {
       title: 'Marriage Allowance',
-      allowed: 'Passed on by a spouse or civil partner, while you pay basic rate',
+      allowed:
+        'Passed on by a spouse or civil partner, while you pay the basic rate (in Scotland, up to the intermediate rate)',
     },
     gb_blind: {
       title: 'Blind Person’s Allowance',
@@ -2066,7 +2103,8 @@ const en = {
     gb_mileage: {
       title: 'Work mileage',
       allowed: 'HMRC’s rate for each mile to clients or other sites, less what your employer paid',
-      not_allowed: 'Commuting\nFuel on top of the rate, or a company car',
+      not_allowed:
+        'Commuting\nFuel on top of the rate, or a company car\nThe full rate beyond 10,000 miles a year: 25p from there, 35p from April 2027',
     },
     gb_travel: {
       title: 'Work travel & equipment',
@@ -2082,7 +2120,7 @@ const en = {
       title: 'Pension payments',
       allowed: 'What you paid into a personal pension from taxed pay',
       not_allowed:
-        'Net pay and salary sacrifice schemes: already off your pay\nYour employer’s part',
+        'Net pay and salary sacrifice schemes: already off your pay\nYour employer’s part\nMore than £60,000 a year in all, without unused room from the last three years',
     },
     gb_pension_gross: {
       title: 'Pension without relief',
@@ -2256,7 +2294,8 @@ const en = {
     },
     us_qbi: {
       title: 'Business income deduction',
-      allowed: 'A fifth of your business profit',
+      allowed:
+        'A fifth of your business profit\nLess above about $200,000 of income ($400,000 for a couple) without employees, and least in law, health, consulting or finance',
     },
     us_children: {
       title: 'Child Tax Credit',
@@ -2265,7 +2304,8 @@ const en = {
     },
     us_earned_income: {
       title: 'Earned Income Credit',
-      allowed: 'Lower wages or profits, mostly with children\nPaid out even when you owe no tax',
+      allowed:
+        'Lower wages or profits, mostly with children\nWithout children, from 25 to 64\nPaid out even when you owe no tax',
     },
     us_charity: {
       title: 'Donations',
@@ -2305,7 +2345,7 @@ const en = {
     us_hsa: {
       title: 'Health savings account',
       allowed: 'What you paid in yourself',
-      not_allowed: 'What your employer or payroll paid in',
+      not_allowed: 'What your employer or payroll paid in\nMonths on Medicare',
     },
     us_educator: {
       title: 'Educator expenses',
@@ -2771,8 +2811,10 @@ const en = {
     },
     fr_home_help: {
       title: 'Help at home',
-      allowed: 'Cleaning, tutoring or childcare in your home',
-      not_allowed: 'Cash\nA credit already taken off your bill',
+      allowed:
+        'Cleaning, tutoring or childcare in your home\nThe first year you hire someone yourself, up to €3,000 more',
+      not_allowed:
+        'Cash\nA credit already taken off your bill\nMore than €5,000 of gardening, €3,000 of IT help or €500 of small repairs',
     },
     fr_childcare: {
       title: 'Childcare outside the home',
@@ -2939,7 +2981,8 @@ const en = {
     },
     es_large_family: {
       title: 'Large family credit',
-      allowed: 'Families with the official title\nPaid out even when you owe no tax',
+      allowed:
+        'Families with the official title, while you work or draw a benefit\nHalf each when both parents claim\nPaid out even when you owe no tax',
     },
     es_social: {
       title: 'Social security',
@@ -2989,7 +3032,7 @@ const en = {
     },
     es_energy: {
       title: 'Energy renovation',
-      allowed: 'Works that cut energy use by a third, or reach class A or B',
+      allowed: 'Works that cut energy use by 30%, or reach class A or B',
       not_allowed: 'Cash\nWorks also claimed as insulation',
     },
     es_building: {
@@ -3591,7 +3634,7 @@ const en = {
     no_travel: {
       title: 'Travel to work & visits home',
       allowed:
-        'The shortest route by any transport\nTolls and ferries, when a car saves two hours a day',
+        'The shortest route by any transport\nTolls and ferries over 3,300 kr a year, when a car saves two hours a day',
       not_allowed: 'Parking\nLess than 2.5 km each way',
     },
     no_lodging: {
@@ -3887,7 +3930,8 @@ const en = {
     },
     br_pension: {
       title: 'Private pension (PGBL)',
-      allowed: 'Payments into a PGBL or your own share of a plan at work',
+      allowed:
+        'Payments into a PGBL or your own share of a plan at work\nOnly if you also pay into INSS or a public servants’ scheme, or draw its pension',
       not_allowed: 'VGBL\nYour employer’s share',
     },
     br_alimony: {
@@ -3899,7 +3943,8 @@ const en = {
       title: 'Children’s & elderly funds, culture',
       allowed:
         'Official funds for children and older people\nApproved culture and recycling projects',
-      not_allowed: 'Gifts straight to a charity\nPolitical parties',
+      not_allowed:
+        'Gifts straight to a charity\nPolitical parties\nRouanet projects under article 26, which count in part',
     },
     br_sport: {
       title: 'Sport projects',
@@ -3912,17 +3957,13 @@ const en = {
         'The exempt part of your Christmas bonus, holiday premium, profit share and overtime',
       not_allowed: 'Your ordinary pay',
     },
-    mx_subsidy: {
-      title: 'Employment subsidy',
-      allowed: 'A full year of low pay',
-    },
     mx_blind: {
       title: 'Flat 35% off rent',
       allowed: 'Everyone who does not claim actual costs',
     },
     mx_dividends: {
       title: 'Dividends',
-      allowed: 'Dividends of Mexican companies',
+      allowed: 'Dividends of Mexican companies\nA further 10% is withheld for good: leave it out',
       not_allowed: 'The gain on listed shares, taxed apart',
     },
     mx_predial: {
@@ -3949,7 +3990,8 @@ const en = {
     mx_mortgage: {
       title: 'Mortgage interest',
       allowed: 'The real interest on your lender’s yearly statement',
-      not_allowed: 'Repayments and nominal interest\nA home you let',
+      not_allowed:
+        'Repayments and nominal interest\nA home you let\nThe part of a loan above 750,000 UDIS, about $6.5 million',
     },
     mx_bus: {
       title: 'School bus',
@@ -3963,7 +4005,8 @@ const en = {
     },
     mx_donations: {
       title: 'Donations',
-      allowed: 'Bodies on SAT’s list (donatarias autorizadas)',
+      allowed:
+        'Bodies on SAT’s list (donatarias autorizadas)\nThe limit follows last year’s income; this year’s stands in for it here',
       not_allowed: 'Gifts to people',
     },
     mx_tuition: {
@@ -4215,6 +4258,51 @@ const en = {
       title: 'Internet, second year',
       allowed: 'Home or mobile internet on a bill, if you first claimed it for 2026',
       not_allowed: 'A first claim: the relief has ended\nThe router and installation',
+    },
+    fr_spouse_costs: {
+      title: 'Your spouse’s work costs',
+      allowed: 'Commuting, by the official scale\nMeals away from home, work clothes and courses',
+      not_allowed: 'More than 40 km each way without a reason\nWhat the employer paid back',
+    },
+    mx_subsidy: {
+      title: 'Employment subsidy',
+      allowed: 'The months your payslips show one, for low pay',
+      not_allowed: 'Months of higher pay',
+    },
+    mx_business_income: {
+      title: 'Business income',
+      allowed: 'Fees and sales with a CFDI',
+      not_allowed: 'Income under RESICO, which has a return of its own',
+    },
+    ph_donations_full: {
+      title: 'Donations that count in full',
+      allowed: 'Priority projects of the government\nAccredited NGOs that spend it within the year',
+      not_allowed: 'Other gifts to accredited charities',
+    },
+    es_disabled_family: {
+      title: 'Disability in the family',
+      allowed:
+        'Each child or parent of yours with a certificate, while you work or draw a benefit\nPaid out even when you owe no tax',
+    },
+    us_scholarship: {
+      title: 'School scholarship gifts',
+      allowed: 'Cash gifts to a scholarship group on your state’s list',
+      not_allowed: 'Gifts in a state that has not joined\nThe same gift claimed as a donation',
+    },
+    id_borne: {
+      title: 'Tax the State pays',
+      allowed:
+        'Pay up to Rp10 million a month in the trades it covers\nYour employer adds it to your pay',
+    },
+    kr_insurance_disabled: {
+      title: 'Insurance for a disability',
+      allowed: 'A policy only for disabled people, for you or a dependant',
+      not_allowed: 'The same premium counted above',
+    },
+    kr_religious: {
+      title: 'Religious donations',
+      allowed: 'Churches, temples and other religious bodies',
+      not_allowed: 'Offerings without a receipt',
     },
     any_business_income: {
       title: 'Business income',

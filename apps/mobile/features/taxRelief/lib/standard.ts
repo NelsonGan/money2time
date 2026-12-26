@@ -229,6 +229,29 @@ export function instalment(date: string, n: number, count: number): TaxDeadline 
   return { date, copy: { key: text('instalment'), params: { n, count } } };
 }
 
+/** One payment on account during the year, usually half of last year's tax. */
+export function interim(date: string): TaxDeadline {
+  return { date, copy: { key: text('interim') } };
+}
+
+/** `date`, or when that is a weekend the Monday after (`by` 1) or the Friday before (-1). Pure. */
+export function workday(date: string, by: 1 | -1 = 1): string {
+  const day = new Date(`${date}T00:00:00Z`);
+  while (day.getUTCDay() % 6 === 0) day.setUTCDate(day.getUTCDate() + by);
+  return day.toISOString().slice(0, 10);
+}
+
+/**
+ * Twelve payments, each for one month and due in the next: on `day`, or
+ * without one on that month's last working day.
+ */
+export function monthlyPayments(year: number, day?: number): TaxDeadline[] {
+  return Array.from({ length: 12 }, (_, month) => {
+    const date = new Date(Date.UTC(year, month + (day ? 1 : 2), day ?? 0));
+    return instalment(workday(date.toISOString().slice(0, 10), day ? 1 : -1), month + 1, 12);
+  });
+}
+
 // Questions most countries ask.
 
 export const RESIDENT = {
