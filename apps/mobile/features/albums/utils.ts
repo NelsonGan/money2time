@@ -1,10 +1,11 @@
 import { I18n } from '~/lib/i18n';
 import type { AlbumLocation } from '~/types';
+import { type LocalFormatter, localFormatter } from '~/utils/dateFormat';
 import { dayKeyFromIsoLocal } from '~/utils/formatters';
 
-const rangeFormatterByLocale = new Map<string, Intl.DateTimeFormat>();
-const rangeFormatterWithYearByLocale = new Map<string, Intl.DateTimeFormat>();
-const monthYearFormatterByLocale = new Map<string, Intl.DateTimeFormat>();
+const rangeFormatterByLocale = new Map<string, LocalFormatter>();
+const rangeFormatterWithYearByLocale = new Map<string, LocalFormatter>();
+const monthYearFormatterByLocale = new Map<string, LocalFormatter>();
 
 function dayLabel(dayKey: string, withYear: boolean, locale: string): string {
   const [yearRaw, monthRaw, dayRaw] = dayKey.split('-');
@@ -13,7 +14,7 @@ function dayLabel(dayKey: string, withYear: boolean, locale: string): string {
   const cache = withYear ? rangeFormatterWithYearByLocale : rangeFormatterByLocale;
   let formatter = cache.get(locale);
   if (!formatter) {
-    formatter = new Intl.DateTimeFormat(locale, {
+    formatter = localFormatter(locale, {
       month: 'short',
       day: 'numeric',
       ...(withYear ? { year: 'numeric' } : null),
@@ -62,7 +63,7 @@ export function formatAlbumMonthYear(
   if (Number.isNaN(parsed.getTime())) return null;
   let formatter = monthYearFormatterByLocale.get(locale);
   if (!formatter) {
-    formatter = new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric' });
+    formatter = localFormatter(locale, { month: 'short', year: 'numeric' });
     monthYearFormatterByLocale.set(locale, formatter);
   }
   return formatter.format(parsed);

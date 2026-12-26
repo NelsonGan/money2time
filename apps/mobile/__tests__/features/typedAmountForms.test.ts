@@ -373,6 +373,35 @@ describe('received amount of a transfer between currencies', () => {
     expect(saved.mock.calls[0][1]).toBeCloseTo(received / 40, 5);
   });
 
+  it.each([
+    ['.', '16,500', 16500],
+    ['.', '16.5', 16.5],
+    [',', '16.500', 16500],
+    [',', '16,5', 16.5],
+  ])('on a phone writing %p reads the rate %p as %p', (mark, text, rate) => {
+    Object.assign(mockLocale, { decimalSeparator: mark });
+    openModal();
+    typeInto(fields()[1], text);
+    done();
+    Object.assign(mockLocale, { decimalSeparator: '.' });
+    expect(Number(saved.mock.calls[0][0])).toBeCloseTo(rate * 40, 2);
+    expect(saved.mock.calls[0][1]).toBe(rate);
+  });
+
+  it.each(['.', ',', '٫', null])(
+    'keeps a rate with three decimals as it is on a phone writing %p',
+    (mark) => {
+      Object.assign(mockLocale, { decimalSeparator: mark });
+      openModal({ initialRate: 4.725, toAmount: '189' });
+      done();
+      openModal({ initialRate: 4.7251, toAmount: '189' });
+      typeInto(fields()[1], fields()[1].value.slice(0, -1));
+      done();
+      Object.assign(mockLocale, { decimalSeparator: '.' });
+      expect(saved.mock.calls.map((call: unknown[]) => call[1])).toEqual([4.725, 4.725]);
+    },
+  );
+
   it('does not take the decimals it worked out from a rate for thousands', () => {
     openModal();
     typeInto(fields()[1], '0,300025');

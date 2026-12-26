@@ -8,6 +8,7 @@ import type {
   UserSettings,
   WeekStartsOn,
 } from '~/types';
+import { type LocalFormatter, localFormatter } from '~/utils/dateFormat';
 import {
   dateFromDayKeyLocal,
   formatAmount,
@@ -34,7 +35,7 @@ export function monthKeyLabel(monthKey: string, locale?: string): string {
   return formatMonthYearLabel(parseMonthKey(monthKey) ?? new Date(), locale);
 }
 
-const monthNameFormatterCache = new Map<string, Intl.DateTimeFormat>();
+const monthNameFormatterCache = new Map<string, LocalFormatter>();
 
 /** 'YYYY-MM' → the month's name alone, e.g. "October" (or "Oct" when `short`). */
 export function monthNameLabel(
@@ -46,7 +47,7 @@ export function monthNameLabel(
   const cacheKey = `${resolved}|${width}`;
   let formatter = monthNameFormatterCache.get(cacheKey);
   if (!formatter) {
-    formatter = new Intl.DateTimeFormat(resolved, { month: width });
+    formatter = localFormatter(resolved, { month: width });
     monthNameFormatterCache.set(cacheKey, formatter);
   }
   return formatter.format(parseMonthKey(monthKey) ?? new Date());
@@ -100,7 +101,7 @@ export function budgetLineColor(index: number): string {
   );
 }
 
-const dayFormatterCache = new Map<string, Intl.DateTimeFormat>();
+const dayFormatterCache = new Map<string, LocalFormatter>();
 
 /** "Oct 26" / "26 Oct" (with the year when asked), as the locale writes a short day. */
 export function budgetShortDayLabel(dayKey: string, locale?: string, withYear = false): string {
@@ -108,7 +109,7 @@ export function budgetShortDayLabel(dayKey: string, locale?: string, withYear = 
   const cacheKey = `${resolved}|${withYear ? 'y' : ''}`;
   let formatter = dayFormatterCache.get(cacheKey);
   if (!formatter) {
-    formatter = new Intl.DateTimeFormat(resolved, {
+    formatter = localFormatter(resolved, {
       day: 'numeric',
       month: 'short',
       ...(withYear ? { year: 'numeric' as const } : {}),
@@ -146,7 +147,7 @@ export function budgetPeriodName(period: BudgetPeriod): string {
   return I18n.t(`budget.period_${period}`);
 }
 
-const weekdayFormatterCache = new Map<string, Intl.DateTimeFormat>();
+const weekdayFormatterCache = new Map<string, LocalFormatter>();
 
 /** "A new budget starts every Monday." — when the next budget of `period` begins. */
 export function budgetPeriodStartHint(
@@ -158,7 +159,7 @@ export function budgetPeriodStartHint(
   const resolved = locale ?? I18n.locale ?? 'en';
   let formatter = weekdayFormatterCache.get(resolved);
   if (!formatter) {
-    formatter = new Intl.DateTimeFormat(resolved, { weekday: 'long' });
+    formatter = localFormatter(resolved, { weekday: 'long' });
     weekdayFormatterCache.set(resolved, formatter);
   }
   // 1 Jan 2023 was a Sunday, so day 1 + n falls on weekday n. A recent date

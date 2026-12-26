@@ -8,6 +8,7 @@ import {
 } from '~/constants/appDefaults';
 import { I18n } from '~/lib/i18n';
 import type { DateRange, UserSettings, WageConfig } from '~/types';
+import { type LocalFormatter, localFormatter } from '~/utils/dateFormat';
 import { localDayOfTime } from '~/utils/localDate';
 import {
   dateOfStoredDate,
@@ -25,11 +26,11 @@ type AmountFormatSettings = Pick<UserSettings, 'currencySymbol' | 'displayMode'>
   Partial<WorkdayFormatSettings>;
 const SYMBOL_BY_CODE = new Map(ALL_CURRENCIES.map((c) => [c.code, c.symbol]));
 const MONEY_PRECISION_MULTIPLIER = 100;
-const monthYearFormatterByLocale = new Map<string, Intl.DateTimeFormat>();
-const shortMonthYearFormatterByLocale = new Map<string, Intl.DateTimeFormat>();
-const relativeWeekdayFormatterByLocale = new Map<string, Intl.DateTimeFormat>();
-const relativeMonthDayFormatterByLocale = new Map<string, Intl.DateTimeFormat>();
-const shortDateFormatterByLocale = new Map<string, Intl.DateTimeFormat>();
+const monthYearFormatterByLocale = new Map<string, LocalFormatter>();
+const shortMonthYearFormatterByLocale = new Map<string, LocalFormatter>();
+const relativeWeekdayFormatterByLocale = new Map<string, LocalFormatter>();
+const relativeMonthDayFormatterByLocale = new Map<string, LocalFormatter>();
+const shortDateFormatterByLocale = new Map<string, LocalFormatter>();
 
 function resolveLocale(locale?: string) {
   return locale ?? I18n.locale ?? I18n.defaultLocale ?? 'en';
@@ -38,7 +39,7 @@ function resolveLocale(locale?: string) {
 function getMonthYearFormatter(locale: string) {
   const cached = monthYearFormatterByLocale.get(locale);
   if (cached) return cached;
-  const formatter = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' });
+  const formatter = localFormatter(locale, { month: 'long', year: 'numeric' });
   monthYearFormatterByLocale.set(locale, formatter);
   return formatter;
 }
@@ -46,7 +47,7 @@ function getMonthYearFormatter(locale: string) {
 function getShortMonthYearFormatter(locale: string) {
   const cached = shortMonthYearFormatterByLocale.get(locale);
   if (cached) return cached;
-  const formatter = new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric' });
+  const formatter = localFormatter(locale, { month: 'short', year: 'numeric' });
   shortMonthYearFormatterByLocale.set(locale, formatter);
   return formatter;
 }
@@ -54,7 +55,7 @@ function getShortMonthYearFormatter(locale: string) {
 function getRelativeWeekdayFormatter(locale: string) {
   const cached = relativeWeekdayFormatterByLocale.get(locale);
   if (cached) return cached;
-  const formatter = new Intl.DateTimeFormat(locale, { weekday: 'long' });
+  const formatter = localFormatter(locale, { weekday: 'long' });
   relativeWeekdayFormatterByLocale.set(locale, formatter);
   return formatter;
 }
@@ -62,7 +63,7 @@ function getRelativeWeekdayFormatter(locale: string) {
 function getRelativeMonthDayFormatter(locale: string) {
   const cached = relativeMonthDayFormatterByLocale.get(locale);
   if (cached) return cached;
-  const formatter = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' });
+  const formatter = localFormatter(locale, { month: 'short', day: 'numeric' });
   relativeMonthDayFormatterByLocale.set(locale, formatter);
   return formatter;
 }
@@ -306,13 +307,13 @@ export function formatCompactCurrency(amount: number, currencySymbol = '$'): str
   return `${currencySymbol}${formatCompactNumber(amount)}`;
 }
 
-const timeOfDayFormatterByLocale = new Map<string, Intl.DateTimeFormat>();
+const timeOfDayFormatterByLocale = new Map<string, LocalFormatter>();
 
-function getTimeOfDayFormatter(locale: string): Intl.DateTimeFormat | null {
+function getTimeOfDayFormatter(locale: string): LocalFormatter | null {
   const cached = timeOfDayFormatterByLocale.get(locale);
   if (cached) return cached;
   try {
-    const formatter = new Intl.DateTimeFormat(locale, {
+    const formatter = localFormatter(locale, {
       hour: 'numeric',
       minute: '2-digit',
     });
@@ -528,7 +529,7 @@ export function formatRelativeDate(dateString: string, locale?: string): string 
 function getShortDateFormatter(locale: string) {
   const cached = shortDateFormatterByLocale.get(locale);
   if (cached) return cached;
-  const formatter = new Intl.DateTimeFormat(locale, {
+  const formatter = localFormatter(locale, {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -537,14 +538,14 @@ function getShortDateFormatter(locale: string) {
   return formatter;
 }
 
-const weekdayMonthDayFormatterByLocale = new Map<string, Intl.DateTimeFormat>();
+const weekdayMonthDayFormatterByLocale = new Map<string, LocalFormatter>();
 
 /** Weekday, month and day, e.g. "Wed, Dec 2". Used for upcoming dates. */
 export function formatWeekdayMonthDay(date: Date, locale?: string): string {
   const resolvedLocale = resolveLocale(locale);
   let formatter = weekdayMonthDayFormatterByLocale.get(resolvedLocale);
   if (!formatter) {
-    formatter = new Intl.DateTimeFormat(resolvedLocale, {
+    formatter = localFormatter(resolvedLocale, {
       weekday: 'short',
       month: 'short',
       day: 'numeric',
@@ -554,14 +555,14 @@ export function formatWeekdayMonthDay(date: Date, locale?: string): string {
   return formatter.format(date);
 }
 
-const monthDayLongFormatterByLocale = new Map<string, Intl.DateTimeFormat>();
+const monthDayLongFormatterByLocale = new Map<string, LocalFormatter>();
 
 /** Day and full month without the year, e.g. "January 3". Used for a deadline a few days away. */
 export function formatMonthDayLong(date: Date, locale?: string): string {
   const resolvedLocale = resolveLocale(locale);
   let formatter = monthDayLongFormatterByLocale.get(resolvedLocale);
   if (!formatter) {
-    formatter = new Intl.DateTimeFormat(resolvedLocale, { month: 'long', day: 'numeric' });
+    formatter = localFormatter(resolvedLocale, { month: 'long', day: 'numeric' });
     monthDayLongFormatterByLocale.set(resolvedLocale, formatter);
   }
   return formatter.format(date);

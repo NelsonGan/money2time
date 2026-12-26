@@ -10,7 +10,7 @@ import type { CreateTransactionInput } from '~/lib/repositories/transactionsRepo
 import type { Account, Category } from '~/types';
 import { isAccountArchived } from '~/utils/accountArchive';
 import { dayKeyFromIsoLocal } from '~/utils/formatters';
-import { detectCurrency, parseNumber } from '~/utils/moneyText';
+import { CURRENCY_CODES, detectCurrency, parseNumber } from '~/utils/moneyText';
 
 import { findFallbackCategory, pickDefaultAccountId } from './entryDefaults';
 
@@ -193,12 +193,22 @@ export interface ParsedAutoLogAmount {
 }
 
 /**
+ * A dot or comma right after a letter (or the slash of "B/.") ends a currency
+ * sign: "Rs. 12.50", "12,50 kr.". Read as part of the number, it made 1,250 of
+ * twelve and a half. The mark of "$.50" and "USD.50" is the number's own.
+ */
+const CURRENCY_SIGN_MARK = /([\p{L}\p{M}/]+)[.,](?=(\d?))/gu;
+
+/**
  * Parse the trigger's Amount text. Returns null when there is no usable number,
  * which tells the drain to drop the entry rather than post a bogus row.
  */
 export function parseAutoLogAmount(raw: string): ParsedAutoLogAmount | null {
   const currency = detectCurrency(raw);
-  const value = parseNumber(raw, { currency });
+  const number = raw.replace(CURRENCY_SIGN_MARK, (match, sign: string, digit: string) =>
+    digit && CURRENCY_CODES.has(sign.toUpperCase()) ? match : sign,
+  );
+  const value = parseNumber(number, { currency });
   if (value === null) return null;
 
   // A refund arrives negative; we still log magnitude as an expense.

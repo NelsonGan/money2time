@@ -1,23 +1,24 @@
 import { I18n } from '~/lib/i18n';
+import { type LocalFormatter, localFormatter } from '~/utils/dateFormat';
 
 export type InsightsPeriodPreset = 'week' | 'month' | 'year' | 'custom' | 'lifetime';
 
-const MONTH_YEAR_FORMATTERS = new Map<string, Intl.DateTimeFormat>();
-const YEAR_FORMATTERS = new Map<string, Intl.DateTimeFormat>();
-const MONTH_DAY_FORMATTERS = new Map<string, Intl.DateTimeFormat>();
+const MONTH_YEAR_FORMATTERS = new Map<string, LocalFormatter>();
+const YEAR_FORMATTERS = new Map<string, LocalFormatter>();
+const MONTH_DAY_FORMATTERS = new Map<string, LocalFormatter>();
 
 function cachedFormatter(
-  cache: Map<string, Intl.DateTimeFormat>,
+  cache: Map<string, LocalFormatter>,
   locale: string,
   options: Intl.DateTimeFormatOptions,
 ) {
   let formatter = cache.get(locale);
   if (!formatter) {
     try {
-      formatter = new Intl.DateTimeFormat(locale, options);
+      formatter = localFormatter(locale, options);
     } catch {
       // A malformed locale tag (from an old backup, say) throws: use the default.
-      formatter = new Intl.DateTimeFormat(undefined, options);
+      formatter = localFormatter(undefined, options);
     }
     cache.set(locale, formatter);
   }

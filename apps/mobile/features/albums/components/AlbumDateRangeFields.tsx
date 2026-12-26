@@ -7,6 +7,7 @@ import { Text } from '~/components/ui';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
+import { type LocalFormatter, localFormatter } from '~/utils/dateFormat';
 import { dayKeyFromDateLocal, dayKeyFromIsoLocal } from '~/utils/formatters';
 
 interface AlbumDateRangeFieldsProps {
@@ -18,7 +19,7 @@ interface AlbumDateRangeFieldsProps {
   overlay?: boolean;
 }
 
-const labelFormatterByLocale = new Map<string, Intl.DateTimeFormat>();
+const labelFormatterByLocale = new Map<string, LocalFormatter>();
 
 function formatDay(dateKey: string, locale: string): string {
   const [y, m, d] = dayKeyFromIsoLocal(dateKey).split('-');
@@ -26,7 +27,7 @@ function formatDay(dateKey: string, locale: string): string {
   if (Number.isNaN(date.getTime())) return dateKey;
   let formatter = labelFormatterByLocale.get(locale);
   if (!formatter) {
-    formatter = new Intl.DateTimeFormat(locale, {
+    formatter = localFormatter(locale, {
       month: 'short',
       day: 'numeric',
       year: 'numeric',

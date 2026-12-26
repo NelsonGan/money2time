@@ -9,13 +9,9 @@ import { useResolvedTheme } from '~/context/ThemeContext';
 import { useStableSafeAreaInsets } from '~/hooks/useStableSafeAreaInsets';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
-import {
-  currencyNameForCode,
-  currencySymbolForCode,
-  formatFxRate,
-  parseEditableFxValue,
-} from '~/utils/currency';
+import { currencyNameForCode, currencySymbolForCode } from '~/utils/currency';
 import { FONT } from '~/utils/fonts';
+import { filledRate, parseTypedRate } from '~/utils/typedAmount';
 
 import { SmallNote } from './Banknote';
 import { keyLabel, quoteOf, rateOfQuote } from './board';
@@ -87,13 +83,14 @@ function RateForm({
   const quote = quoteOf(rate);
   // The unit stays what it was when the sheet opened, whatever is typed.
   const [unit] = useState(quote?.unit ?? 1);
-  const known = quote ? formatFxRate(unit / rate!) : '';
+  const filled = quote ? filledRate(unit / rate!) : null;
+  const known = filled?.text ?? '';
   /** Null until something is typed: saving an untouched rate must not make it a manual one. */
   const [draft, setDraft] = useState<string | null>(null);
   const [isFetching, setFetching] = useState(false);
   const [hasFailed, setFailed] = useState(false);
 
-  const typed = draft === null ? null : parseEditableFxValue(draft);
+  const typed = draft === null ? null : parseTypedRate(draft, filled);
   const isAutomatic = canUseAutomatic && draft === null && !isManual && rate !== null;
 
   const canSave = !isFetching && (draft === null || typed !== null);
