@@ -39,6 +39,7 @@ const en = {
   summary_other: 'Business and rental',
   summary_footer:
     'Estimate from Money2Time. Check it against your {{document}} and yearly statements.',
+  hk_provisional: 'Provisional tax already paid',
   payment_dates: 'If you pay tax in instalments',
   instalment: 'Instalment {{n}} of {{count}}',
 
@@ -73,6 +74,8 @@ const en = {
     local: 'Local income tax',
     church: 'Church tax',
     social: 'Social contributions',
+    hk_property: 'Property tax',
+    hk_profits: 'Profits tax',
   },
 
   filing: {
@@ -84,6 +87,7 @@ const en = {
     claims: 'Enter each claim from your filing summary below.',
     submit: 'Compare the result with your estimate here, then submit by {{date}}.',
     pay: 'Pay any balance by {{date}}. A refund goes to your bank account.',
+    pay_bill: 'Wait for the tax bill and pay by the date on it.',
     keep: 'Save the confirmation, then mark this return as filed.',
   },
   checklist: {
@@ -108,12 +112,26 @@ const en = {
     children: { title: 'Children you support' },
     hk_spouse: {
       title: 'Your spouse',
-      info: 'Married allowance is for a spouse with no income, or when you file together. Together, both incomes go on one bill.',
-      options: { none: 'No income', separate: 'Files separately', joint: 'Files with me' },
+      info: 'Married allowance is for a spouse with no salary, or when you are assessed together. Together never costs more: the IRD charges two bills when that is less.',
+      options: { none: 'No salary', separate: 'Assessed separately', joint: 'Assessed together' },
+    },
+    hk_home: {
+      title: 'Your home',
+      info: 'Rent under a stamped tenancy counts when neither of you owns a home in Hong Kong.',
+      options: { rent: 'I rent', loan: 'I pay a home loan', neither: 'Neither' },
+    },
+    hk_sole_carer: { title: 'Do you care for them mainly on your own?' },
+    hk_home_with_child: {
+      title: 'Does a child born from 25 October 2023 live with you?',
+      info: 'For at least six months in the year. It raises the limit on rent or home loan interest.',
     },
     hk_dependants: {
       title: 'Family you support',
-      info: 'Parents and grandparents of either of you, living in Hong Kong. Count each person once.',
+      info: 'Parents and grandparents of either of you, living in Hong Kong, whom no one else claims. Not living with you: you gave them at least HK$12,000 in the year.',
+    },
+    hk_insurance: {
+      title: 'Voluntary health insurance (VHIS)',
+      info: 'You, your spouse, children, parents, grandparents, brothers and sisters on a certified plan that you or your spouse hold.',
     },
   },
   options: {
@@ -132,47 +150,114 @@ const en = {
     child_from: '{{age}} or older',
     child_studying: '{{from}} to {{to}}, studying',
     child_disabled: 'With a disability',
-    hk_children: 'Born before this tax year',
-    hk_newborns: 'Born in this tax year',
-    hk_parents60: 'Parents 60 or older',
+    hk_children_older: 'Older children',
+    hk_children_young: 'Born this tax year or the one before',
     hk_parents60_home: 'Parents 60 or older, living with you',
-    hk_parents55: 'Parents 55 to 59',
+    hk_parents60: 'Parents 60 or older, living elsewhere',
     hk_parents55_home: 'Parents 55 to 59, living with you',
+    hk_parents55: 'Parents 55 to 59, living elsewhere',
     hk_siblings: 'Unmarried brothers and sisters',
-    hk_disabled_dependants: 'Family with a disability',
+    hk_care_homes: 'Parents in a care home you pay for',
+    hk_disabled_dependants: 'Of all these, with a disability',
+    hk_insured: 'People insured',
   },
 
   groups: {},
 
   lines: {
-    hk_basic: { title: 'Basic allowance', allowed: 'Everyone taxed in Hong Kong' },
+    hk_basic: { title: 'Basic allowance', allowed: 'Everyone taxed on a Hong Kong salary' },
     hk_married: {
       title: 'Married allowance',
-      allowed: 'A spouse with no income, or filing together',
+      allowed: 'A spouse with no salary\nCouples assessed together',
     },
     hk_child: {
       title: 'Child allowance',
-      allowed: 'Unmarried children under 18\nUp to 25 in full-time study',
+      allowed:
+        'Unmarried children under 18\nUp to 24 in full-time education\nTwice the amount in the first two tax years',
     },
-    hk_mpf: {
-      title: 'MPF contributions',
-      allowed: 'Your compulsory MPF contributions\nThe same part of a recognised scheme',
-      not_allowed: 'Your employer’s share\nVoluntary contributions beyond the compulsory part',
+    hk_single_parent: {
+      title: 'Single parent allowance',
+      allowed: 'Sole or main care of a child you claim for',
+    },
+    hk_parent: {
+      title: 'Parents and grandparents',
+      allowed: 'Living in Hong Kong, aged 55 or older\nTwice the amount when they live with you',
+    },
+    hk_sibling: {
+      title: 'Brothers and sisters',
+      allowed: 'Unmarried and mainly in your care, by a child’s age rules',
+    },
+    hk_disabled: {
+      title: 'Personal disability allowance',
+      allowed: 'Anyone eligible for the Disability Allowance',
+    },
+    hk_disabled_dependant: {
+      title: 'Disabled dependants',
+      allowed: 'Family you claim for who are eligible for the Disability Allowance',
     },
     hk_education: {
       title: 'Self-education',
-      allowed: 'Course and exam fees for a skill you use at work',
-      not_allowed: 'Fees your employer paid\nHobby classes',
+      allowed:
+        'Tuition for a work-related course at a recognised provider\nExam fees for a work qualification',
+      not_allowed: 'Hobby classes and private tutors\nFees your employer or a fund paid back',
+    },
+    hk_rent: {
+      title: 'Rent',
+      allowed:
+        'Rent for your main home under a stamped tenancy\nManagement fees included in the rent',
+      not_allowed: 'Public housing\nA landlord who is family, or your own company',
     },
     hk_home_loan: {
       title: 'Home loan interest',
-      allowed: 'Interest on the loan for the home you live in',
-      not_allowed: 'Repayments of the loan itself\nA home you rent out',
+      allowed: 'Your share of the interest on the home you live in',
+      not_allowed: 'Repayments of the loan itself\nInterest from before you moved in',
+    },
+    hk_mpf: {
+      title: 'MPF contributions',
+      allowed: 'Your own compulsory 5%\nORSO contributions up to the same amount',
+      not_allowed: 'Your employer’s 5%\nOrdinary voluntary contributions',
+    },
+    hk_vhis: {
+      title: 'Voluntary health insurance (VHIS)',
+      allowed:
+        'Premiums for a certified VHIS plan\nPlans for your spouse, children, parents or siblings',
+      not_allowed:
+        'Medical cover that is not a certified VHIS plan\nThe life insurance part of a policy',
+    },
+    hk_annuity: {
+      title: 'Annuity & MPF voluntary contributions',
+      allowed: 'Payments into your own TVC account\nPremiums for a certified deferred annuity',
+      not_allowed: 'Ordinary MPF voluntary contributions\nAnnuities that are not certified',
+    },
+    hk_care_home: {
+      title: 'Care home for parents',
+      allowed: 'Room, meals and nursing at a licensed Hong Kong care home',
+      not_allowed: 'Medical bills charged through the home\nHomes outside Hong Kong',
+    },
+    hk_fertility: {
+      title: 'Fertility treatment',
+      allowed: 'IVF and related tests and medicine at a licensed Hong Kong centre',
+      not_allowed: 'Treatment outside Hong Kong\nFreezing eggs without a medical reason',
+    },
+    hk_work_costs: {
+      title: 'Costs of your job',
+      allowed: 'One professional body’s fee your job requires\nLaundry of a uniform you must wear',
+      not_allowed: 'Travel to and from work\nAnything your employer pays back',
+    },
+    hk_let_interest: {
+      title: 'Loan interest on a let home',
+      allowed: 'Interest on the loan that bought the home you let',
+      not_allowed: 'Months it was empty or you lived there\nRepayments of the loan itself',
+    },
+    hk_rental_expense: {
+      title: 'Rates and lost rent',
+      allowed: 'Rates you paid as the owner\nRent you can no longer collect',
+      not_allowed: 'Repairs and management fees: a fifth of the rent is taken off for these',
     },
     hk_donations: {
       title: 'Donations',
-      allowed: 'Money given to approved charities or the government',
-      not_allowed: 'Raffle and charity show tickets\nGoods instead of money',
+      allowed: 'Money given to charities on the IRD’s list, or to the government for charity',
+      not_allowed: 'Raffle, show and bazaar tickets\nGifts under HK$100 in the whole year',
     },
     any_business_income: {
       title: 'Business income',

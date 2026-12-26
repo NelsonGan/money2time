@@ -1,8 +1,12 @@
+import type { TaxLine } from '../../lib/rules';
 import {
   auto,
   defineCountry,
+  DISABLED,
   donation,
   expense,
+  floorTo,
+  incomeLines,
   incomeQuestion,
   MARITAL,
   statement,
@@ -11,7 +15,11 @@ import {
 } from '../../lib/standard';
 import { HONG_KONG_YEARS } from './figures';
 
-/** Hong Kong salaries tax (Inland Revenue Department), 1 April to 31 March. */
+/**
+ * Hong Kong (Inland Revenue Department): salaries tax, with rent and profits
+ * taxed apart or together under personal assessment, whichever costs less.
+ * Nothing is taken from pay: the bill comes after the return.
+ */
 export const hongKong = defineCountry({
   code: 'HK',
   currency: 'HKD',
@@ -20,10 +28,11 @@ export const hongKong = defineCountry({
     portal: 'eTAX',
     login: 'iAM Smart',
     document: 'IR56B',
-    salary: 'Total',
+    salary: 'Total income',
     withheld: '',
   },
   withholdsFromPay: false,
+  copy: { instalments: 'tax_country.hk_provisional' },
   years: HONG_KONG_YEARS,
   period: (year) => ({ start: `${year}-04-01`, end: `${year + 1}-03-31` }),
   yearLabel: (year) => `${year}/${String(year + 1).slice(2)}`,
@@ -40,8 +49,15 @@ export const hongKong = defineCountry({
           initial: 'separate',
           when: (a) => a.marital === 'married',
         },
-        { key: 'disabled', type: 'yes_no', initial: false },
-        incomeQuestion(['salary']),
+        DISABLED,
+        incomeQuestion(['salary', 'business', 'rental']),
+        {
+          key: 'home',
+          copy: 'hk_home',
+          type: 'choice',
+          options: ['rent', 'loan', 'neither'],
+          initial: 'rent',
+        },
       ],
     },
     {
@@ -51,22 +67,45 @@ export const hongKong = defineCountry({
           key: 'children',
           type: 'counts',
           rows: [
-            { key: 'children', copy: 'hk_children', max: 9 },
-            { key: 'newborns', copy: 'hk_newborns', max: 9 },
+            { key: 'olderChildren', copy: 'hk_children_older', max: 9 },
+            { key: 'youngChildren', copy: 'hk_children_young', max: 9 },
           ],
+        },
+        {
+          key: 'soleCarer',
+          copy: 'hk_sole_carer',
+          type: 'yes_no',
+          initial: false,
+          when: (a) =>
+            a.marital !== 'married' && Number(a.olderChildren) + Number(a.youngChildren) > 0,
+        },
+        {
+          key: 'homeWithChild',
+          copy: 'hk_home_with_child',
+          type: 'yes_no',
+          initial: false,
+          when: (a) =>
+            a.home !== 'neither' && Number(a.olderChildren) + Number(a.youngChildren) > 0,
         },
         {
           key: 'dependants',
           copy: 'hk_dependants',
           type: 'counts',
           rows: [
-            { key: 'parents60', copy: 'hk_parents60' },
             { key: 'parents60Home', copy: 'hk_parents60_home' },
-            { key: 'parents55', copy: 'hk_parents55' },
+            { key: 'parents60', copy: 'hk_parents60' },
             { key: 'parents55Home', copy: 'hk_parents55_home' },
+            { key: 'parents55', copy: 'hk_parents55' },
             { key: 'siblings', copy: 'hk_siblings' },
+            { key: 'careHomes', copy: 'hk_care_homes' },
             { key: 'disabledDependants', copy: 'hk_disabled_dependants' },
           ],
+        },
+        {
+          key: 'insurance',
+          copy: 'hk_insurance',
+          type: 'counts',
+          rows: [{ key: 'insured', copy: 'hk_insured' }],
         },
       ],
     },
@@ -74,44 +113,225 @@ export const hongKong = defineCountry({
   rules: (y, a) => {
     const { allowances, limits } = y;
     const joint = a.marital === 'married' && a.spouse === 'joint';
-    const married = a.marital === 'married' && a.spouse !== 'separate';
-    const newbornHome = a.newborns > 0 ? limits.newbornHome : 0;
-    const given = [
-      married
-        ? auto('hk_married', 'couple', allowances.married, { law: 'IRO s.29' })
-        : auto('hk_basic', 'taxes', allowances.basic, { law: 'IRO s.28' }),
-      ...(a.children + a.newborns > 0
+    const marriedAllowance = a.marital === 'married' && a.spouse !== 'separate';
+    const children = a.olderChildren + a.youngChildren;
+    const parents =
+      (a.parents60 + 2 * a.parents60Home) * allowances.parent60 +
+      (a.parents55 + 2 * a.parents55Home) * allowances.parent55;
+    const homeCap = limits.home + (a.homeWithChild ? limits.homeWithChild : 0);
+    const mpfOn = (pay: number) =>
+      pay / 12 < y.mpf.from ? 0 : Math.min((Math.min(pay / 12, y.mpf.upTo) * 12) / 20, limits.mpf);
+
+    const allowed: TaxLine[] = [
+      marriedAllowance
+        ? auto('hk_married', 'couple', allowances.married, { law: 'IRO s. 29' })
+        : auto('hk_basic', 'taxes', allowances.basic, { law: 'IRO s. 28' }),
+    ];
+    const allow = (key: string, icon: string, amount: number, law: string) => {
+      if (amount > 0) allowed.push(auto(key, icon, amount, { law }));
+    };
+    allow(
+      'hk_child',
+      'children',
+      children * allowances.child + a.youngChildren * allowances.youngChild,
+      'IRO s. 31',
+    );
+    allow(
+      'hk_single_parent',
+      'family-group',
+      a.soleCarer ? allowances.singleParent : 0,
+      'IRO s. 32',
+    );
+    allow('hk_parent', 'elderly', parents, 'IRO s. 30, 30A');
+    allow('hk_sibling', 'community', a.siblings * allowances.sibling, 'IRO s. 30B');
+    allow('hk_disabled', 'heart', a.disabled ? allowances.disabled : 0, 'IRO s. 28A');
+    allow(
+      'hk_disabled_dependant',
+      'hearing-aid',
+      a.disabledDependants * allowances.disabled,
+      'IRO s. 31A',
+    );
+
+    const work = expense('hk_work_costs', 'briefcase', null, {
+      official: 'Outgoings and expenses (Part 4)',
+      law: 'IRO s. 12(1)(a)',
+      more: true,
+    });
+    const education = expense('hk_education', 'graduation-cap', limits.education, {
+      official: 'Expenses of self-education (Part 4)',
+      law: 'IRO s. 12(1)(e)',
+    });
+    /** Every other deduction, each at its own limit. */
+    const others: TaxLine[] = [
+      ...(a.home === 'rent'
         ? [
-            auto(
-              'hk_child',
-              'children',
-              (a.children + a.newborns) * allowances.child + a.newborns * allowances.newborn,
-              { law: 'IRO s.31' },
-            ),
+            expense('hk_rent', 'apartment', homeCap, {
+              official: 'Domestic rents (Part 8)',
+              law: 'IRO s. 26X',
+            }),
           ]
         : []),
-    ];
-    const claimed = [
       statement('hk_mpf', 'retirement', limits.mpf, {
-        law: 'IRO s.26G',
-        assumed: (c) => Math.min(c.income.salary * 0.05, limits.mpf),
+        assumed: (c) => mpfOn(c.income.salary),
+        official: 'Mandatory contributions to recognized retirement schemes (Part 4)',
+        law: 'IRO s. 26G',
       }),
-      expense('hk_education', 'graduation-cap', limits.education, { law: 'IRO s.12(1)(e)' }),
-      statement('hk_home_loan', 'house', limits.homeLoan + newbornHome, { law: 'IRO s.26E' }),
+      ...(a.home === 'loan'
+        ? [
+            statement('hk_home_loan', 'house', homeCap, {
+              official: 'Home loan interest (Part 8)',
+              law: 'IRO s. 26E',
+            }),
+          ]
+        : []),
+      statement('hk_vhis', 'health-insurance', limits.vhis * Math.max(1, a.insured), {
+        official: 'Qualifying premiums, VHIS (Part 9)',
+        law: 'IRO s. 26J',
+      }),
+      statement('hk_annuity', 'piggy-bank', limits.annuity, {
+        official: 'Qualifying annuity premiums and TVC (Part 11)',
+        law: 'IRO s. 26O, 26S',
+      }),
+      ...(a.careHomes > 0
+        ? [
+            expense('hk_care_home', 'elderly', limits.careHome * a.careHomes, {
+              official: 'Elderly residential care expenses (Part 12)',
+              law: 'IRO s. 26D',
+            }),
+          ]
+        : []),
+      expense('hk_fertility', 'heart-pulse', limits.fertility, {
+        official: 'Assisted reproductive service expenses (Part 10)',
+        law: 'IRO s. 26ZF',
+        more: true,
+      }),
     ];
-    const gifts = donation('hk_donations', null, { capShare: y.donationShare, law: 'IRO s.26C' });
+    const gifts = donation('hk_donations', null, {
+      capShare: y.donationShare,
+      official: 'Approved charitable donations (Part 4)',
+      law: 'IRO s. 26C',
+    });
+    const letInterest = a.incomeTypes.includes('rental')
+      ? [
+          statement('hk_let_interest', 'personal-loan', null, {
+            official: 'Interest to produce rental income (Part 8)',
+            law: 'IRO s. 42(1)',
+          }),
+        ]
+      : [];
+
+    /** The lower of the progressive tax and the standard rate, in whole dollars. */
+    const taxOn = (net: number, allowance: number) => {
+      const progressive = floorTo(throughBands(Math.max(0, net - allowance), y.bands));
+      const standard = floorTo(throughBands(net, y.standard));
+      return { tax: Math.min(progressive, standard), usesAllowance: progressive <= standard };
+    };
+
     return {
-      lines: [...given, ...claimed, gifts],
+      lines: [
+        ...incomeLines(a.incomeTypes).map((line) =>
+          line.key === 'rental_expense' ? { ...line, copyKey: 'hk_rental_expense' } : line,
+        ),
+        education,
+        ...others,
+        work,
+        ...letInterest,
+        gifts,
+        ...allowed,
+      ],
       joint,
+      base: (c) => Math.max(0, c.income.salary + c.income.other - c.value('hk_work_costs')),
       compute: (c) => {
-        const deductions = sum([...claimed, gifts].map((line) => c.value(line.key)));
-        const allowed = sum(given.map((line) => c.value(line.key)));
-        const net = Math.max(0, c.total - deductions);
-        const chargeable = Math.max(0, net - allowed);
-        const tax = Math.min(throughBands(chargeable, y.bands), throughBands(net, y.standard));
-        return { deductions: deductions + allowed, chargeable, tax, credits: 0, payable: tax };
+        const pay = c.income.salary + c.income.other;
+        const outgoings = Math.min(c.value('hk_work_costs'), pay);
+        const study = Math.min(c.value('hk_education'), pay - outgoings);
+        const given = c.claimed('hk_donations') < 100 ? 0 : c.claimed('hk_donations');
+        const donated = (income: number) =>
+          Math.min(given, floorTo(y.donationShare * Math.max(0, income)));
+        const other = sum(others.map((line) => c.value(line.key)));
+        const allowance = sum(allowed.map((line) => c.value(line.key)));
+
+        // Salaries tax alone.
+        const off = outgoings + study + donated(pay - outgoings) + other;
+        const net = Math.max(0, pay - off);
+        const own = taxOn(net, allowance);
+        const extras = [
+          {
+            key: 'hk_property',
+            amount: floorTo(y.propertyRate * floorTo(0.8 * Math.max(0, c.rentalNet))),
+          },
+          {
+            key: 'hk_profits',
+            amount: floorTo(throughBands(Math.max(0, c.businessNet), y.profits)),
+          },
+        ];
+        const apart = own.tax + sum(extras.map(({ amount }) => amount));
+        const separate = {
+          deductions: Math.min(pay, off) + (own.usesAllowance ? allowance : 0),
+          chargeable: Math.max(0, net - (own.usesAllowance ? allowance : 0)),
+          tax: own.tax,
+          credits: 0,
+          extras,
+          payable: apart,
+        };
+
+        if (joint) {
+          // Only charged together when that costs less than two bills.
+          const spouseOff = mpfOn(c.income.spouse);
+          const spouseNet = Math.max(0, c.income.spouse - spouseOff);
+          const alone =
+            taxOn(net, allowance - allowances.married + allowances.basic).tax +
+            taxOn(spouseNet, allowances.basic).tax;
+          const together = taxOn(net + spouseNet, allowance);
+          const tax = Math.min(alone, together.tax);
+          return {
+            deductions: Math.min(pay, off) + spouseOff + (together.usesAllowance ? allowance : 0),
+            chargeable: Math.max(0, net + spouseNet - (together.usesAllowance ? allowance : 0)),
+            tax,
+            credits: 0,
+            extras,
+            payable: tax + apart - own.tax,
+          };
+        }
+
+        // Everything in one calculation: personal assessment, when it costs less.
+        if (c.rentalNet > 0 || c.businessNet !== 0) {
+          const rent = floorTo(0.8 * Math.max(0, c.rentalNet));
+          const letIncome = rent - Math.min(c.value('hk_let_interest'), rent);
+          const income = pay - outgoings + letIncome + Math.max(0, c.businessNet);
+          const reductions = study + donated(income) + other + Math.max(0, -c.businessNet);
+          const all = Math.max(0, income - reductions);
+          const assessed = taxOn(all, allowance);
+          if (assessed.tax < apart) {
+            return {
+              deductions: Math.min(income, reductions) + (assessed.usesAllowance ? allowance : 0),
+              chargeable: Math.max(0, all - (assessed.usesAllowance ? allowance : 0)),
+              tax: assessed.tax,
+              credits: 0,
+              payable: assessed.tax,
+            };
+          }
+        }
+        return separate;
       },
     };
   },
-  filing: () => ({ form: 'BIR60', url: 'https://etax.ird.gov.hk', keep: 7 }),
+  filing: (y, a) => {
+    const later = (day: string, months: number) => {
+      const [year, month, date] = day.split('-').map(Number);
+      return new Date(Date.UTC(year ?? 0, (month ?? 1) - 1 + months, date))
+        .toISOString()
+        .slice(0, 10);
+    };
+    // A sole proprietor gets three months rather than one; online adds a month.
+    const due = later(y.opens, a.incomeTypes.includes('business') ? 3 : 1);
+    return {
+      form: 'BIR60',
+      url: 'https://www.gov.hk/etax',
+      due,
+      grace: later(due, 1),
+      payBy: 'bill',
+      keep: 7,
+    };
+  },
 });

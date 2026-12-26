@@ -29,6 +29,8 @@ export interface TaxYearFigures {
   /** The first day the return can be filed, and the last without a penalty. */
   opens: string;
   due: string;
+  /** The last day anyone still files it, when some have longer than `due`. */
+  ends?: string;
 }
 
 /** Names as the return and the payslip print them, filled into the shared wording. */
@@ -52,8 +54,8 @@ export interface FilingPlan {
   due?: string;
   /** A later date the tax office usually still accepts. */
   grace?: string;
-  /** When a balance is due, when not with the return. */
-  payBy?: string;
+  /** When a balance is due, when not with the return; `bill` when the tax office sends one. */
+  payBy?: string | 'bill';
   /** How many years receipts are kept. */
   keep: number;
   /** Instalments and other dates of the year. */
@@ -130,7 +132,10 @@ export function defineCountry<
     currency: spec.currency,
     withholdsFromPay: spec.withholdsFromPay ?? true,
     years: spec.years.map(({ year, status }) => ({ year, status })),
-    filingSeasonEnds: (year) => (figuresOf(year) ?? last)?.due ?? `${year + 1}-12-31`,
+    filingSeasonEnds: (year) => {
+      const figures = figuresOf(year) ?? last;
+      return figures?.ends ?? figures?.due ?? `${year + 1}-12-31`;
+    },
     filingOpens: (year) => (figuresOf(year) ?? last)?.opens ?? `${year + 1}-01-01`,
     period: spec.period,
     defaultAnswers: () => ({ ...read({}) }),
@@ -211,7 +216,7 @@ function filingInfo(
       ...(other ? [step('add_income')] : []),
       step('claims'),
       step('submit'),
-      step('pay', { date: plan.payBy ?? due }),
+      plan.payBy === 'bill' ? step('pay_bill') : step('pay', { date: plan.payBy ?? due }),
       step('keep'),
     ],
     filingUrl: plan.url,
