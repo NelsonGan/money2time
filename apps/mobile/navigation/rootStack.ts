@@ -216,7 +216,7 @@ export type RootStackParamList = {
   // ride a module bridge (categoryAllocationBridge) rather than params, so the
   // route stays serializable.
   BudgetCategoryAllocation: undefined;
-  // Budget templates manager (opened from the Insights budget header).
+  // Budget templates manager (opened from the Money settings).
   SettingsBudgetTemplates: undefined;
   // Searchable how-to guides. Root routes rather than settings-stack ones so
   // `money2time://tutorial?id=` can reset straight onto them.

@@ -168,6 +168,10 @@ const en = {
         title: 'All your money in one tab',
         body: 'Investments, bills, goals, budgets, instalments, tax relief and items now sit beside your accounts, at the top of Accounts. Tap an icon to switch.',
       },
+      budget: {
+        title: 'Budgeting has moved',
+        body: 'Your budgets are now in Accounts, no longer in Insights. Tap Budget in the row of icons at the top.',
+      },
       order: {
         title: 'Put it in your order',
         body: 'In Settings > Money, tap the arrows at the top and drag your favourite page to the front. Turn on "Stay on last page" to come back to where you left off.',
@@ -1355,7 +1359,6 @@ const en = {
       summary_same: 'You spent about the same on {{first}} and {{second}}',
       summary_none: 'No spending on {{name}} in this period',
     },
-    budget: 'Budgeting',
     title: 'Your money story',
     loading: 'Loading insights...',
     insight_type: 'Insight type',

@@ -192,6 +192,10 @@ const tr = {
         title: 'Tüm paran tek sekmede',
         body: 'Yatırımlar, faturalar, hedefler, bütçeler, taksitler, vergi indirimi ve eşyalar artık Hesaplar sekmesinin üstünde, hesaplarının yanında. Geçmek için bir simgeye dokun.',
       },
+      budget: {
+        title: 'Bütçeler taşındı',
+        body: 'Bütçelerin artık Analizler sekmesinde değil, Hesaplar sekmesinde. Üstteki simge sırasında Bütçe simgesine dokun.',
+      },
       order: {
         title: 'Kendi sırana koy',
         body: 'Ayarlar > Para bölümünde üstteki oklara dokun ve en sevdiğin sayfayı en başa sürükle. Kaldığın yere dönmek için "Son sayfada kal" seçeneğini aç.',
@@ -1377,7 +1381,6 @@ const tr = {
       summary_same: '{{first}} ve {{second}} için yaklaşık aynı harcadınız',
       summary_none: 'Bu dönemde {{name}} için harcama yok',
     },
-    budget: 'Bütçe',
     title: 'Para hikâyeniz',
     loading: 'Analizler yükleniyor...',
     insight_type: 'Analiz türü',

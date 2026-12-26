@@ -6,7 +6,7 @@ import {
   Pencil,
   Trash2,
 } from 'lucide-react-native';
-import React, { forwardRef, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { forwardRef, useCallback, useMemo, useState } from 'react';
 import { Alert, FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { MonthYearWheelPicker } from '~/components/datePicker';
@@ -450,8 +450,8 @@ export interface BudgetPageState {
 }
 
 interface BudgetPagerViewProps {
-  /** Drawn over the pages, under the eye of the Money tab. */
-  renderTop?: (state: BudgetPageState) => React.ReactNode;
+  /** The host's header over the pages, with the budget in focus as its figure. */
+  renderTop: (state: BudgetPageState) => React.ReactNode;
   onOpenTemplateEditor: (params?: {
     templateId?: string;
     duplicateFromId?: string;
@@ -461,11 +461,6 @@ interface BudgetPagerViewProps {
   onCreateCustomBudget: (period: BudgetPeriod, periodKey: string) => void;
   /** Opens the transactions drilldown for a tapped category. */
   onOpenDrilldown: (payload: InsightsDrilldownPayload) => void;
-  /** Reports the active month's label so the embedding host (Insights) can
-   *  drive the pager from its own header controls. */
-  onActiveMonthLabelChange?: (label: string, rangeLabel: string | null) => void;
-  /** Reports whether the pager is at its first or last month, for the header's arrows. */
-  onEdgesChange?: (edges: MonthPagerEdges) => void;
 }
 
 /** A budget the page can show in its card and category list. */
@@ -486,24 +481,16 @@ interface PageView {
  * the year, month and week budgets that touch the month as nested rings.
  * One of them (the month's, else the running or latest budgeted week, else
  * the year's) is in focus: its header, amount and category list fill the
- * page, and tapping another ring focuses that one. Embedded as an insights
- * page.
+ * page, and tapping another ring focuses that one. The Budget page
+ * of the Money tab (`BudgetPane`) puts its header over it.
  */
 export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps>(
   function BudgetPagerViewImpl(
-    {
-      renderTop,
-      onOpenTemplateEditor,
-      onOpenBudgetEditor,
-      onCreateCustomBudget,
-      onOpenDrilldown,
-      onActiveMonthLabelChange,
-      onEdgesChange,
-    },
+    { renderTop, onOpenTemplateEditor, onOpenBudgetEditor, onCreateCustomBudget, onOpenDrilldown },
     ref,
   ) {
     const {
-      settings: appSettings,
+      settings,
       categories,
       rateTable,
       budgetTemplates,
@@ -511,13 +498,7 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
       createPeriodBudget,
       deletePeriodBudget,
     } = useApp();
-    // Insights has no eye to show the amounts again, so there they are never hidden.
-    const hasEye = renderTop !== undefined;
-    const settings = useMemo(
-      () => (hasEye ? appSettings : { ...appSettings, hideAccountBalances: false }),
-      [appSettings, hasEye],
-    );
-    const hidesTotals = hasEye && amountMaskOf(appSettings) !== 'none';
+    const hidesTotals = amountMaskOf(settings) !== 'none';
     // An expense in an album counts toward the total, on the album's row.
     const albumLines = useAlbumLines();
     const albumIdOf = useCallback(
@@ -589,7 +570,6 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
       pageWidth,
       initialIndex: currentMonthIndex,
       ref,
-      onEdgesChange,
     });
 
     // The running week's key, for the "No budget for this week" row.
@@ -687,10 +667,6 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
     const monthLabel = monthKeyLabel(activeMonth, settings.locale);
 
     const monthRange = monthCycleRangeLabel(activeMonth, monthCycle, settings.locale);
-
-    useEffect(() => {
-      onActiveMonthLabelChange?.(monthLabel, monthRange);
-    }, [monthLabel, monthRange, onActiveMonthLabelChange]);
 
     // Always route through the picker (even with one template) so the Custom
     // one-off option is always reachable. With no template of that period,
@@ -924,8 +900,8 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
                     </Text>
                     {/* The period, and how long it still runs, beside it. */}
                     <View className="mt-1 flex-row items-center gap-1.5">
-                      {/* Under the tab's header, the month is already in its pill. */}
-                      {hasEye && focus.period === 'month' ? null : (
+                      {/* The month is already in the header's pill. */}
+                      {focus.period === 'month' ? null : (
                         <View
                           className="rounded-full px-2 py-0.5"
                           style={{
@@ -992,22 +968,6 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
                     themeColors={themeColors}
                     onFocus={(period) => updateView(month, { period })}
                   >
-                    {/* Just the amount: green while some is left, red with a
-                        minus sign once over. The tab's header has it already. */}
-                    {hasEye ? null : (
-                      <Text
-                        variant="monoLg"
-                        numberOfLines={1}
-                        adjustsFontSizeToFit
-                        accessibilityLabel={leftLabel(remaining, focusSettings)}
-                        className="text-[26px] leading-[32px] self-start"
-                        style={{ color: remaining < 0 ? themeColors.error : themeColors.success }}
-                      >
-                        {remaining < 0
-                          ? `-${money(-remaining, focusSettings)}`
-                          : money(remaining, focusSettings)}
-                      </Text>
-                    )}
                     {remainingInMain != null && !hidesTotals ? (
                       <Text variant="caption" tone="muted" numberOfLines={1}>
                         {I18n.t('budget.approx_main', {
@@ -1173,7 +1133,6 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
         openAlbumDrilldown,
         budgetTemplates.length,
         focusFor,
-        hasEye,
         hidesTotals,
         expensesInRange,
         lineRowsOf,
@@ -1203,16 +1162,16 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
       ],
     );
 
-    const shown = hasEye ? focusFor(activeMonth) : null;
+    const shown = focusFor(activeMonth);
 
     return (
       <>
-        {renderTop?.({
+        {renderTop({
           monthLabel,
           rangeLabel: monthRange,
           edges: { atStart: pager.activeIndex <= 0, atEnd: pager.activeIndex >= months.length - 1 },
           focus:
-            shown?.focusBudget && shown.focusModel
+            shown.focusBudget && shown.focusModel
               ? {
                   budget: shown.focusBudget,
                   summary: shown.focusModel.summary,

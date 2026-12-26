@@ -174,7 +174,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "find-your-way-around-3",
           "title": "Insights explains it",
-          "body": "Charts for where the money went, how the month is pacing, and what your budget has left."
+          "body": "Charts for where the money went, how the month is pacing, and how much you saved."
         },
         {
           "image": "find-your-way-around-4",
@@ -1151,7 +1151,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "budgets-1",
           "title": "Open Budget",
-          "body": "It is in the row at the top of the Accounts tab. Insights has it too, under Budgeting."
+          "body": "It is in the row at the top of the Accounts tab."
         },
         {
           "image": "budgets-2",
@@ -1815,7 +1815,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "insights-2",
           "title": "Switch the chart",
-          "body": "The icon in the top left lists everything on offer: Review Spending, Savings Rate, Budgeting, Investments, and with Pro, Trends, where expense, income, a category or your assets get a line chart you can scrub."
+          "body": "The icon in the top left lists everything on offer: Review Spending, Savings Rate, Investments, and with Pro, Trends, where expense, income, a category or your assets get a line chart you can scrub."
         },
         {
           "image": "insights-3",

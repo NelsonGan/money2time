@@ -190,6 +190,10 @@ const id = {
         title: 'Semua keuangan Anda di satu tab',
         body: 'Investasi, tagihan, target, anggaran, cicilan, keringanan pajak, dan barang kini berada di samping akun Anda, di bagian atas Akun. Ketuk ikon untuk berpindah.',
       },
+      budget: {
+        title: 'Anggaran sudah pindah',
+        body: 'Anggaran Anda kini ada di Akun, tidak lagi di Wawasan. Ketuk Anggaran di deretan ikon di bagian atas.',
+      },
       order: {
         title: 'Susun sesuai keinginan Anda',
         body: 'Di Pengaturan > Keuangan, ketuk panah di atas lalu seret halaman favorit Anda ke depan. Aktifkan "Tetap di halaman terakhir" untuk kembali ke halaman terakhir Anda.',
@@ -1378,7 +1382,6 @@ const id = {
       summary_same: 'Pengeluaranmu untuk {{first}} dan {{second}} hampir sama',
       summary_none: 'Tidak ada pengeluaran untuk {{name}} di periode ini',
     },
-    budget: 'Anggaran',
     title: 'Kisah uangmu',
     loading: 'Memuat wawasan...',
     insight_type: 'Jenis wawasan',

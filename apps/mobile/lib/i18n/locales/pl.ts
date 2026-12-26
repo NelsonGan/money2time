@@ -192,6 +192,10 @@ const pl = {
         title: 'Wszystkie finanse w jednej zakładce',
         body: 'Inwestycje, rachunki, cele, budżety, raty, ulgi podatkowe i przedmioty są teraz obok Twoich kont, u góry zakładki Konta. Dotknij ikony, aby przejść dalej.',
       },
+      budget: {
+        title: 'Budżety zmieniły miejsce',
+        body: 'Twoje budżety są teraz w zakładce Konta, a nie w zakładce Analizy. Dotknij Budżet w rzędzie ikon u góry.',
+      },
       order: {
         title: 'Ułóż je po swojemu',
         body: 'W sekcji Ustawienia > Finanse dotknij strzałek u góry i przeciągnij ulubioną stronę na początek. Włącz „Zostań na ostatniej stronie”, aby wracać tam, gdzie skończono.',
@@ -1381,7 +1385,6 @@ const pl = {
       summary_same: 'Na {{first}} i {{second}} wydano mniej więcej tyle samo',
       summary_none: 'Brak wydatków na {{name}} w tym okresie',
     },
-    budget: 'Budżet',
     title: 'Twoja historia finansowa',
     loading: 'Ładowanie analiz...',
     insight_type: 'Typ analizy',

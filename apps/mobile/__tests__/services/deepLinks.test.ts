@@ -243,6 +243,16 @@ describe('handleMoney2TimeDeepLink', () => {
     expect(requestReviewZoom).not.toHaveBeenCalled();
   });
 
+  it('opens Budget in the Accounts tab, also from a link to its old Insights page', () => {
+    for (const url of ['money2time://budget', 'money2time://insights?focus=budget']) {
+      jest.clearAllMocks();
+      handleMoney2TimeDeepLink(url, makeNavigationRef());
+      expect(consumeMoneyPageRequest()).toBe('budget');
+      expect(requestOpenTab).toHaveBeenCalledWith('accounts');
+      expect(requestFocusInsight).not.toHaveBeenCalled();
+    }
+  });
+
   it('opens insights without focusing when no focus param is present', () => {
     const ref = makeNavigationRef();
     handleMoney2TimeDeepLink('money2time://insights', ref);

@@ -193,6 +193,10 @@ const sv = {
         title: 'All din ekonomi i en flik',
         body: 'Investeringar, räkningar, mål, budgetar, delbetalningar, skatteavdrag och föremål ligger nu bredvid dina konton, högst upp i Konton. Tryck på en ikon för att byta.',
       },
+      budget: {
+        title: 'Budgetar har flyttat',
+        body: 'Dina budgetar finns nu i Konton och inte längre i Insikter. Tryck på Budget i raden med ikoner högst upp.',
+      },
       order: {
         title: 'Välj din egen ordning',
         body: 'Gå till Inställningar > Pengar, tryck på pilarna högst upp och dra din favoritsida först. Slå på "Stanna på senaste sidan" för att komma tillbaka dit du var.',
@@ -1377,7 +1381,6 @@ const sv = {
       summary_same: 'Du spenderade ungefär lika mycket på {{first}} och {{second}}',
       summary_none: 'Inga utgifter för {{name}} under perioden',
     },
-    budget: 'Budget',
     title: 'Din pengahistoria',
     loading: 'Laddar insikter...',
     insight_type: 'Insiktstyp',

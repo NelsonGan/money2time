@@ -194,6 +194,10 @@ const de = {
         title: 'Alle deine Finanzen in einem Tab',
         body: 'Anlagen, Rechnungen, Ziele, Budgets, Raten, Steuervorteile und Artikel liegen jetzt neben deinen Konten, oben unter Konten. Tippe auf ein Symbol, um zu wechseln.',
       },
+      budget: {
+        title: 'Budgets sind umgezogen',
+        body: 'Deine Budgets findest du jetzt unter Konten, nicht mehr unter Einblicke. Tippe oben in der Symbolreihe auf Budget.',
+      },
       order: {
         title: 'Deine eigene Reihenfolge',
         body: 'Tippe unter Einstellungen > Finanzen oben auf die Pfeile und zieh deine Lieblingsseite nach vorn. Mit „Auf letzter Seite bleiben“ kommst du dorthin zurück, wo du aufgehört hast.',
@@ -1389,7 +1393,6 @@ const de = {
       summary_same: 'Du hast etwa gleich viel für {{first}} und {{second}} ausgegeben',
       summary_none: 'Keine Ausgaben für {{name}} in diesem Zeitraum',
     },
-    budget: 'Budget',
     title: 'Deine Geldgeschichte',
     loading: 'Einblicke werden geladen…',
     insight_type: 'Einblick-Typ',

@@ -192,6 +192,10 @@ const da = {
         title: 'Hele din økonomi i én fane',
         body: 'Investeringer, regninger, mål, budgetter, afbetalinger, skattefradrag og ting ligger nu ved siden af dine konti øverst i Konti. Tryk på et ikon for at skifte.',
       },
+      budget: {
+        title: 'Budgetter er flyttet',
+        body: 'Dine budgetter ligger nu i Konti og ikke længere i Indsigt. Tryk på Budget i rækken af ikoner øverst.',
+      },
       order: {
         title: 'Vælg din egen rækkefølge',
         body: 'Gå til Indstillinger > Økonomi, tryk på pilene øverst, og træk din favoritside forrest. Slå "Bliv på sidste side" til for at vende tilbage til der, hvor du slap.',
@@ -1376,7 +1380,6 @@ const da = {
       summary_same: 'Du brugte omtrent det samme på {{first}} og {{second}}',
       summary_none: 'Intet forbrug på {{name}} i denne periode',
     },
-    budget: 'Budget',
     title: 'Din pengehistorie',
     loading: 'Indlæser indsigt...',
     insight_type: 'Indsigtstype',
