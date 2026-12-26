@@ -907,14 +907,6 @@ const de = {
     budget: {
       title: 'Wie viel im Monat?',
     },
-    instalments: {
-      title: 'Zahlst du etwas ab?',
-      total: 'Gesamtpreis',
-    },
-    tax: {
-      title: 'Steuerabzüge einrichten',
-      subtitle: 'Vorerst für Malaysia und Singapur.',
-    },
     items: {
       title: 'Was besitzt du?',
       search_placeholder: 'Gegenstände suchen',

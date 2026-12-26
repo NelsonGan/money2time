@@ -904,14 +904,6 @@ const sv = {
     budget: {
       title: 'Hur mycket i månaden?',
     },
-    instalments: {
-      title: 'Betalar du av på något?',
-      total: 'Totalpris',
-    },
-    tax: {
-      title: 'Ställ in skatteavdrag',
-      subtitle: 'Tills vidare för Malaysia och Singapore.',
-    },
     items: {
       title: 'Vad äger du?',
       search_placeholder: 'Sök saker',

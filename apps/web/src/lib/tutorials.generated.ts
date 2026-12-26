@@ -79,7 +79,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "getting-started-4",
           "title": "Pick what you will use",
-          "body": "Choose up to four pages, such as Recurring or Budget. They come first in the Accounts tab, and each gets a short page to set it up, which you can skip. Then tick the banks and wallets you really use, up to five. The flag switches country."
+          "body": "Choose up to four pages, such as Recurring or Budget. They come first in the Accounts tab, and most get a short page to set them up, which you can skip. Then tick the banks and wallets you really use, up to five. The flag switches country."
         },
         {
           "image": "getting-started-5",

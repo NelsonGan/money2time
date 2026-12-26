@@ -22,16 +22,16 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
+import { dayKeyFromDateLocal } from '~/utils/formatters';
 
 import { TaxPill, TaxSectionLabel } from '../components/TaxUi';
 import { TAX_COUNTRIES, taxCountry } from '../countries';
-import { useCreateTaxProfile } from '../hooks/useCreateTaxProfile';
 import { lineTitle } from '../lib/copy';
 import type { TaxSetupStepProps } from '../lib/country';
 import { countryChoices, OTHER_COUNTRY } from '../lib/countryList';
 import { formatTaxDate, formatTaxMoney } from '../lib/format';
-import { linesDropped } from '../lib/rules';
-import { suggestedTaxYear } from '../lib/taxYear';
+import { linesDropped, takesClaims } from '../lib/rules';
+import { selectTaxProfile } from '../lib/selectedProfile';
 
 const t = (key: string, params?: Record<string, string | number>) =>
   I18n.t(`tax_relief.setup.${key}`, params);
@@ -52,8 +52,7 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
   const insets = useSafeAreaInsets();
   const themeColors = useThemeColors();
   const isFlatIcons = useIsFlatIcons();
-  const { taxProfiles, taxClaims, updateTaxProfile } = useApp();
-  const createTaxProfile = useCreateTaxProfile();
+  const { taxProfiles, taxClaims, createTaxProfile, updateTaxProfile } = useApp();
   const { checkLimit } = useProGate();
   const existing = profileId ? taxProfiles.find((profile) => profile.id === profileId) : null;
   // Fixed when opened: editing never turns into a new profile mid-way.
@@ -69,9 +68,14 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
     existing?.country ?? (TAX_COUNTRIES.length === 1 ? (TAX_COUNTRIES[0]?.code ?? null) : null),
   );
   const country = taxCountry(countryCode);
+  // The oldest year still in its filing season: from January to July people
+  // file last year's return, not this year's.
   const defaultYear = useMemo(() => {
     const source = country ?? TAX_COUNTRIES[0];
-    return source ? suggestedTaxYear(source) : new Date().getFullYear();
+    if (!source) return new Date().getFullYear();
+    const today = dayKeyFromDateLocal(new Date());
+    const open = source.years.find((option) => source.filingSeasonEnds(option.year) >= today);
+    return open?.year ?? source.years[source.years.length - 1]?.year ?? new Date().getFullYear();
   }, [country]);
   const [year, setYear] = useState<number | null>(existing?.year ?? null);
   const activeYear = year ?? defaultYear;
@@ -164,7 +168,20 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
       return;
     }
     if (!checkLimit('tax_profiles', taxProfiles.length)) return;
-    createTaxProfile({ country, year: activeYear, name: profileName, answers });
+    const id = createTaxProfile({
+      country: country.code,
+      year: activeYear,
+      name: profileName,
+      answers,
+    });
+    selectTaxProfile(id);
+    const rules = country.rules(activeYear, answers);
+    void trackEvent(AnalyticsEvents.TAX_PROFILE_CREATED, {
+      country: country.code,
+      year: activeYear,
+      form: rules?.form ?? null,
+      line_count: rules?.lines.filter(takesClaims).length ?? 0,
+    });
     onClose();
   }, [
     activeYear,

@@ -905,14 +905,6 @@ const es = {
     budget: {
       title: '¿Cuánto al mes?',
     },
-    instalments: {
-      title: '¿Pagas algo a plazos?',
-      total: 'Precio total',
-    },
-    tax: {
-      title: 'Configura la desgravación fiscal',
-      subtitle: 'Por ahora, para Malasia y Singapur.',
-    },
     items: {
       title: '¿Qué cosas tienes?',
       search_placeholder: 'Buscar artículos',

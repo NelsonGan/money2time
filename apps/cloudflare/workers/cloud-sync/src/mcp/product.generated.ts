@@ -57,7 +57,7 @@ export const tutorials: Tutorial[] = [
       ],
       [
         "Pick what you will use",
-        "Choose up to four pages, such as Recurring or Budget. They come first in the Accounts tab, and each gets a short page to set it up, which you can skip. Then tick the banks and wallets you really use, up to five. The flag switches country."
+        "Choose up to four pages, such as Recurring or Budget. They come first in the Accounts tab, and most get a short page to set them up, which you can skip. Then tick the banks and wallets you really use, up to five. The flag switches country."
       ],
       [
         "See what can log for you",

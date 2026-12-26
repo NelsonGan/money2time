@@ -901,14 +901,6 @@ const ko = {
     budget: {
       title: '한 달에 얼마인가요?',
     },
-    instalments: {
-      title: '할부로 내는 것이 있나요?',
-      total: '총 가격',
-    },
-    tax: {
-      title: '세금 공제 설정',
-      subtitle: '현재 말레이시아와 싱가포르만 지원합니다.',
-    },
     items: {
       title: '무엇을 가지고 있나요?',
       search_placeholder: '물건 검색',

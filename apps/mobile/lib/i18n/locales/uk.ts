@@ -905,14 +905,6 @@ const uk = {
     budget: {
       title: 'Скільки на місяць?',
     },
-    instalments: {
-      title: 'Сплачуєте щось частинами?',
-      total: 'Повна ціна',
-    },
-    tax: {
-      title: 'Налаштуйте податкові пільги',
-      subtitle: 'Поки що для Малайзії та Сінгапуру.',
-    },
     items: {
       title: 'Що у вас є?',
       search_placeholder: 'Пошук речей',

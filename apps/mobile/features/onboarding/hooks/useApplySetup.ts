@@ -1,17 +1,13 @@
 import { useCallback } from 'react';
 
 import { useApp } from '~/context/AppContext';
-import { scheduleOfFrequency } from '~/features/instalments/lib/instalmentPlan';
 import type { MoneyPage } from '~/features/money/lib/moneyPages';
-import { taxCountry } from '~/features/taxRelief/countries';
-import { useCreateTaxProfile } from '~/features/taxRelief/hooks/useCreateTaxProfile';
-import { suggestedTaxYear } from '~/features/taxRelief/lib/taxYear';
 import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { reportError } from '~/services/errorReporting';
 import type { Account, Category } from '~/types';
 import { isEverydayAccount } from '~/utils/accountBalances';
-import { dateForNewTransaction, dayKeyFromDateLocal } from '~/utils/formatters';
+import { dayKeyFromDateLocal } from '~/utils/formatters';
 import { nextRunAfter } from '~/utils/recurringRules';
 
 import { amountOf, budgetOf, type SetupDrafts } from '../lib/setupDrafts';
@@ -32,14 +28,7 @@ interface SetupTarget {
  * and categories. Everything goes through the same functions as the editors.
  */
 export function useApplySetup() {
-  const {
-    createAccount,
-    createRecurringRule,
-    createBudgetTemplate,
-    createInstalmentPlan,
-    createItem,
-  } = useApp();
-  const createTaxProfile = useCreateTaxProfile();
+  const { createAccount, createRecurringRule, createBudgetTemplate, createItem } = useApp();
 
   return useCallback(
     ({ pages, drafts, currency, payFrom, accounts, categories }: SetupTarget) => {
@@ -115,37 +104,6 @@ export function useApplySetup() {
             allocations,
           });
         },
-        instalments: () => {
-          const { name, total, count, frequency, firstPayment } = drafts.instalments;
-          const amount = amountOf(total, currency);
-          const category = categoryOf('Shopping') ?? expenses[0];
-          if (amount === null || !account || !category) return;
-          const { pattern, interval } = scheduleOfFrequency(frequency);
-          createInstalmentPlan(
-            {
-              name: name.trim(),
-              total: amount,
-              count,
-              currency,
-              accountId: account.id,
-              categoryId: category.id,
-              recurrencePattern: pattern,
-              recurrenceInterval: interval,
-              startDate: dateForNewTransaction(firstPayment),
-            },
-            'onboarding',
-          );
-        },
-        taxRelief: () => {
-          const country = taxCountry(drafts.taxRelief.country);
-          if (!country) return;
-          createTaxProfile({
-            country,
-            year: drafts.taxRelief.year ?? suggestedTaxYear(country),
-            name: I18n.t('tax_relief.setup.default_name'),
-            answers: country.defaultAnswers(),
-          });
-        },
         items: () => {
           for (const { iconId, name, amount, date } of drafts.items) {
             const price = amountOf(amount, currency);
@@ -174,13 +132,6 @@ export function useApplySetup() {
         }
       }
     },
-    [
-      createAccount,
-      createBudgetTemplate,
-      createInstalmentPlan,
-      createItem,
-      createRecurringRule,
-      createTaxProfile,
-    ],
+    [createAccount, createBudgetTemplate, createItem, createRecurringRule],
   );
 }

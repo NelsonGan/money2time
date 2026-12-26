@@ -875,14 +875,6 @@ const zh = {
     budget: {
       title: '每月预算多少？',
     },
-    instalments: {
-      title: '有在分期付款吗？',
-      total: '总价',
-    },
-    tax: {
-      title: '设置税务减免',
-      subtitle: '目前支持马来西亚和新加坡。',
-    },
     items: {
       title: '你拥有什么？',
       search_placeholder: '搜索物品',

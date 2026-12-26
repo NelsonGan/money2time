@@ -1,4 +1,3 @@
-import type { InstalmentFrequency } from '~/features/instalments/lib/instalmentPlan';
 import type { Account } from '~/types';
 import { normalizeMoneyAmount } from '~/utils/formatters';
 import { parseTypedAmount } from '~/utils/typedAmount';
@@ -12,8 +11,6 @@ export interface SetupDrafts {
   goals: GoalDraft;
   /** Amounts as typed, by category (`BudgetCategory.key`). */
   budget: Record<string, string>;
-  instalments: InstalmentDraft;
-  taxRelief: TaxDraft;
   items: PricedPick[];
 }
 
@@ -33,21 +30,6 @@ export interface GoalDraft {
   name: string;
   icon: string;
   target: string;
-}
-
-export interface InstalmentDraft {
-  name: string;
-  total: string;
-  count: number;
-  frequency: InstalmentFrequency;
-  /** `YYYY-MM-DD`. */
-  firstPayment: string;
-}
-
-export interface TaxDraft {
-  country: string | null;
-  /** Null until picked: it then follows the country (`suggestedTaxYear`). */
-  year: number | null;
 }
 
 export interface PayFromOption {

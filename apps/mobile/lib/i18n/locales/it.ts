@@ -905,14 +905,6 @@ const it = {
     budget: {
       title: 'Quanto al mese?',
     },
-    instalments: {
-      title: 'Stai pagando qualcosa a rate?',
-      total: 'Prezzo totale',
-    },
-    tax: {
-      title: 'Imposta gli sgravi fiscali',
-      subtitle: 'Per ora solo Malesia e Singapore.',
-    },
     items: {
       title: 'Cosa possiedi?',
       search_placeholder: 'Cerca oggetti',

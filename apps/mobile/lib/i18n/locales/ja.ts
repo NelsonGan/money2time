@@ -904,14 +904,6 @@ const ja = {
     budget: {
       title: '毎月いくら使いますか？',
     },
-    instalments: {
-      title: '分割払い中のものは？',
-      total: '合計金額',
-    },
-    tax: {
-      title: '税控除を設定',
-      subtitle: '現在はマレーシアとシンガポールに対応。',
-    },
     items: {
       title: '何を持っていますか？',
       search_placeholder: 'アイテムを検索',

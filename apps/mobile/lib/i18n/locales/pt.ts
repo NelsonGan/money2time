@@ -903,14 +903,6 @@ const pt = {
     budget: {
       title: 'Quanto por mês?',
     },
-    instalments: {
-      title: 'Está pagando algo parcelado?',
-      total: 'Preço total',
-    },
-    tax: {
-      title: 'Configure a dedução fiscal',
-      subtitle: 'Por enquanto, para Malásia e Singapura.',
-    },
     items: {
       title: 'O que você tem?',
       search_placeholder: 'Buscar itens',

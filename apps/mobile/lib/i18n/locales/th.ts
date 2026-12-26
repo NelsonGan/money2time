@@ -900,14 +900,6 @@ const th = {
     budget: {
       title: 'เดือนละเท่าไร?',
     },
-    instalments: {
-      title: 'กำลังผ่อนอะไรอยู่ไหม?',
-      total: 'ราคารวม',
-    },
-    tax: {
-      title: 'ตั้งค่าลดหย่อนภาษี',
-      subtitle: 'ตอนนี้รองรับมาเลเซียและสิงคโปร์',
-    },
     items: {
       title: 'คุณมีของอะไรบ้าง?',
       search_placeholder: 'ค้นหาสิ่งของ',

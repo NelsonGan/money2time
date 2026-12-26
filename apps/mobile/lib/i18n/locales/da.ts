@@ -903,14 +903,6 @@ const da = {
     budget: {
       title: 'Hvor meget om måneden?',
     },
-    instalments: {
-      title: 'Betaler du noget af?',
-      total: 'Samlet pris',
-    },
-    tax: {
-      title: 'Opsæt skattefradrag',
-      subtitle: 'Foreløbig for Malaysia og Singapore.',
-    },
     items: {
       title: 'Hvad ejer du?',
       search_placeholder: 'Søg efter ting',

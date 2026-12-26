@@ -904,14 +904,6 @@ const nb = {
     budget: {
       title: 'Hvor mye i måneden?',
     },
-    instalments: {
-      title: 'Betaler du ned på noe?',
-      total: 'Totalpris',
-    },
-    tax: {
-      title: 'Sett opp skattefradrag',
-      subtitle: 'Foreløpig for Malaysia og Singapore.',
-    },
     items: {
       title: 'Hva eier du?',
       search_placeholder: 'Søk etter ting',

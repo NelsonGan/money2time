@@ -903,14 +903,6 @@ const tr = {
     budget: {
       title: 'Ayda ne kadar?',
     },
-    instalments: {
-      title: 'Taksitle ödediğiniz bir şey var mı?',
-      total: 'Toplam fiyat',
-    },
-    tax: {
-      title: 'Vergi indirimini ayarlayın',
-      subtitle: 'Şimdilik Malezya ve Singapur için.',
-    },
     items: {
       title: 'Nelere sahipsiniz?',
       search_placeholder: 'Eşya ara',

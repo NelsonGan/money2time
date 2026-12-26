@@ -9,8 +9,7 @@ import {
   ONBOARDING_MINIMAL_EXPENSE_CATEGORIES,
 } from '~/constants/appDefaults';
 import { useApp } from '~/context/AppContext';
-import { DEFAULT_INSTALMENT_CHOICE } from '~/features/instalments/components/InstalmentSheet';
-import { type MoneyPage, serializeMoneyPages } from '~/features/money/lib/moneyPages';
+import { MONEY_PAGES, type MoneyPage, serializeMoneyPages } from '~/features/money/lib/moneyPages';
 import { OnboardingTopBar } from '~/features/onboarding/components/OnboardingTopBar';
 import { useApplySetup } from '~/features/onboarding/hooks/useApplySetup';
 import { MAX_FEATURES, orderWithPicks } from '~/features/onboarding/lib/features';
@@ -39,7 +38,6 @@ import { isAccountArchived } from '~/utils/accountArchive';
 import { isEverydayAccount } from '~/utils/accountBalances';
 import { getErrorMessage } from '~/utils/errorHandling';
 import { financialMonthKeyForDate, monthCycleOf } from '~/utils/financialMonth';
-import { dayKeyFromDateLocal } from '~/utils/formatters';
 
 import { initialStarterSelections, OnboardingAccountsStep } from './OnboardingAccountsStep';
 import { OnboardingAutomationsStep } from './OnboardingAutomationsStep';
@@ -48,21 +46,26 @@ import { OnboardingBudgetStep } from './OnboardingBudgetStep';
 import { OnboardingFeaturesStep } from './OnboardingFeaturesStep';
 import { OnboardingGoalStep } from './OnboardingGoalStep';
 import { OnboardingIncomeStep } from './OnboardingIncomeStep';
-import { OnboardingInstalmentsStep } from './OnboardingInstalmentsStep';
 import { OnboardingInvestmentsStep } from './OnboardingInvestmentsStep';
 import { OnboardingItemsStep } from './OnboardingItemsStep';
 import { OnboardingNotificationsStep } from './OnboardingNotificationsStep';
 import { OnboardingPreferencesStep } from './OnboardingPreferencesStep';
 import { OnboardingRecurringStep } from './OnboardingRecurringStep';
 import { type AcquisitionSource, OnboardingSourceStep } from './OnboardingSourceStep';
-import { OnboardingTaxReliefStep } from './OnboardingTaxReliefStep';
 import { OnboardingWelcomeStep } from './OnboardingWelcomeStep';
 
 /** Before and after the picked features, which bring a step each. */
 const FIRST_STEPS = ['welcome', 'basics', 'wage', 'features'] as const;
 const LAST_STEPS = ['automations', 'backup', 'source', 'notifications'] as const;
 
-type OnboardingStepId = (typeof FIRST_STEPS)[number] | MoneyPage | (typeof LAST_STEPS)[number];
+/**
+ * Instalments and Tax Relief can be picked but bring no step: a plan needs its
+ * dates and what is paid already, and a tax profile the user's own answers, so
+ * both are set up on their pages.
+ */
+type FeatureStep = Exclude<MoneyPage, 'instalments' | 'taxRelief'>;
+
+type OnboardingStepId = (typeof FIRST_STEPS)[number] | FeatureStep | (typeof LAST_STEPS)[number];
 
 interface OnboardingFlowProps {
   onComplete: () => void;
@@ -75,8 +78,6 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     categories,
     recurringRules,
     budgetTemplates,
-    instalmentPlans,
-    taxProfiles,
     items,
     currentMonthWage,
     completeOnboarding,
@@ -119,7 +120,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   // going back and forth keeps them; saved when onboarding finishes.
   const [storedOrder] = useState(settings.moneyPagesJson);
   const [features, setFeatures] = useState<MoneyPage[]>(['accounts']);
-  const [skipped, setSkipped] = useState<ReadonlySet<MoneyPage>>(new Set());
+  const [skipped, setSkipped] = useState<ReadonlySet<FeatureStep>>(new Set());
   const [starterSelections, setStarterSelections] =
     useState<StarterSelection[]>(initialStarterSelections);
   const [investmentSelections, setInvestmentSelections] = useState<StarterSelection[]>([]);
@@ -127,13 +128,6 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     recurring: [],
     goals: { name: '', icon: '', target: '' },
     budget: {},
-    instalments: {
-      name: '',
-      total: '',
-      ...DEFAULT_INSTALMENT_CHOICE,
-      firstPayment: dayKeyFromDateLocal(new Date()),
-    },
-    taxRelief: { country: null, year: null },
     items: [],
   }));
   const setDraft = <Page extends keyof SetupDrafts>(page: Page, draft: SetupDrafts[Page]) =>
@@ -143,17 +137,23 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   const everydayAccounts = accounts.filter(
     (account) => isEverydayAccount(account) && !isAccountArchived(account),
   );
-  const hasData: Record<MoneyPage, boolean> = {
+  const hasData: Record<FeatureStep, boolean> = {
     accounts: everydayAccounts.length > 0,
     investments: accounts.some(({ type }) => type === 'investment'),
     recurring: recurringRules.length > 0,
     goals: accounts.some(({ type }) => type === 'goal'),
     budget: budgetTemplates.length > 0,
-    instalments: instalmentPlans.length > 0,
-    taxRelief: taxProfiles.length > 0,
     items: items.length > 0,
   };
-  const featureSteps = features.filter((page) => !hasData[page]);
+  // Tax Relief knows a few countries only: elsewhere it is not offered.
+  const hasTaxRelief = TAX_COUNTRIES.some(
+    ({ code, currency }) => currency === settings.currencyCode || code === getDeviceRegionCode(),
+  );
+  const offered = MONEY_PAGES.filter((page) => page !== 'taxRelief' || hasTaxRelief);
+  const picked = features.filter((page) => offered.includes(page));
+  const featureSteps = picked.filter(
+    (page): page is FeatureStep => page in hasData && !hasData[page as FeatureStep],
+  );
   const steps: OnboardingStepId[] = [...FIRST_STEPS, ...featureSteps, ...LAST_STEPS];
   // Both steps open on the user's own country, which follows the currency
   // picked in basics until the flag picks another one.
@@ -172,7 +172,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     setPickedStarterCountry(country === ownCountry ? null : country);
   };
 
-  // What subscriptions and instalments are paid from: an account that is there,
+  // What subscriptions are paid from: an account that is there,
   // or one of the accounts step's, which go by name until they are created.
   const seedNames = {
     cash: I18n.t('onboarding.accounts.cash'),
@@ -196,23 +196,11 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   const budgetCategories = ownExpenseCategories.length
     ? ownExpenseCategories.map(({ id, name, icon }) => ({ key: id, name, icon }))
     : ONBOARDING_MINIMAL_EXPENSE_CATEGORIES.map(({ name, icon }) => ({ key: name, name, icon }));
-  // The tax country follows the money picked in basics, then the phone's region.
-  const taxDraft = {
-    ...drafts.taxRelief,
-    country:
-      drafts.taxRelief.country ??
-      (
-        TAX_COUNTRIES.find(({ currency }) => currency === settings.currencyCode) ??
-        TAX_COUNTRIES.find(({ code }) => code === getDeviceRegionCode())
-      )?.code ??
-      null,
-  };
-
   // The welcome page has no top bar, so the bar counts the steps after it.
   const stepIndex = steps.indexOf(step);
   // Until the features are picked it counts as many as there could be, so a
   // tap on one never moves the bar back.
-  const unpicked = stepIndex <= steps.indexOf('features') ? MAX_FEATURES - features.length : 0;
+  const unpicked = stepIndex <= steps.indexOf('features') ? MAX_FEATURES - picked.length : 0;
   const goTo = (offset: 1 | -1) => {
     saveNow();
     const next = steps[steps.indexOf(step) + offset];
@@ -224,7 +212,10 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   const goBack = useCallback(() => goBackRef.current(), []);
 
   /** Leaves a feature's step, keeping whether it was skipped. */
-  const leaveFeature = (page: MoneyPage, properties: Record<string, string | number | boolean>) => {
+  const leaveFeature = (
+    page: FeatureStep,
+    properties: Record<string, string | number | boolean>,
+  ) => {
     const isSkip = properties.skipped === true;
     setSkipped((current) => {
       const next = new Set(current);
@@ -360,7 +351,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
       });
       applySetup({
         pages: new Set(finished),
-        drafts: { ...drafts, taxRelief: taxDraft },
+        drafts,
         currency: settings.currencyCode,
         payFrom: payFrom.value,
         accounts: result.accounts,
@@ -461,16 +452,17 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
 
           {step === 'features' && (
             <OnboardingFeaturesStep
-              picked={features}
+              pages={offered}
+              picked={picked}
               onChange={setFeatures}
               onBack={goBack}
               onContinue={() => {
                 updateSettings({
-                  moneyPagesJson: serializeMoneyPages(orderWithPicks(features, storedOrder)),
+                  moneyPagesJson: serializeMoneyPages(orderWithPicks(picked, storedOrder)),
                 });
                 void trackEvent(AnalyticsEvents.ONBOARDING_STEP_COMPLETED, {
                   step: 'features',
-                  features: features.join(','),
+                  features: picked.join(','),
                 });
                 goNext();
               }}
@@ -541,23 +533,6 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
               categories={budgetCategories}
               draft={drafts.budget}
               onChange={(draft) => setDraft('budget', draft)}
-            />
-          )}
-
-          {step === 'instalments' && (
-            <OnboardingInstalmentsStep
-              {...setupStep('instalments')}
-              draft={drafts.instalments}
-              onChange={(draft) => setDraft('instalments', draft)}
-              payFrom={payFrom}
-            />
-          )}
-
-          {step === 'taxRelief' && (
-            <OnboardingTaxReliefStep
-              {...setupStep('taxRelief')}
-              draft={taxDraft}
-              onChange={(draft) => setDraft('taxRelief', draft)}
             />
           )}
 

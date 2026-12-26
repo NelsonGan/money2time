@@ -875,14 +875,6 @@ const zhHant = {
     budget: {
       title: '每月預算多少？',
     },
-    instalments: {
-      title: '有在分期付款嗎？',
-      total: '總價',
-    },
-    tax: {
-      title: '設定稅務減免',
-      subtitle: '目前支援馬來西亞和新加坡。',
-    },
     items: {
       title: '你擁有什麼？',
       search_placeholder: '搜尋物品',

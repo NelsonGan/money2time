@@ -904,14 +904,6 @@ const fil = {
     budget: {
       title: 'Magkano kada buwan?',
     },
-    instalments: {
-      title: 'May hinuhulugan ka ba?',
-      total: 'Kabuuang presyo',
-    },
-    tax: {
-      title: 'I-set up ang tax relief',
-      subtitle: 'Para sa Malaysia at Singapore muna.',
-    },
     items: {
       title: 'Ano ang mga gamit mo?',
       search_placeholder: 'Maghanap ng gamit',

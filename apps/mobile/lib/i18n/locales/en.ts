@@ -883,14 +883,6 @@ const en = {
     budget: {
       title: 'How much a month?',
     },
-    instalments: {
-      title: 'Paying something off?',
-      total: 'Total price',
-    },
-    tax: {
-      title: 'Set up tax relief',
-      subtitle: 'For Malaysia and Singapore for now.',
-    },
     items: {
       title: 'What do you own?',
       search_placeholder: 'Search items',

@@ -902,14 +902,6 @@ const vi = {
     budget: {
       title: 'Mỗi tháng bao nhiêu?',
     },
-    instalments: {
-      title: 'Bạn đang trả góp món gì?',
-      total: 'Tổng giá',
-    },
-    tax: {
-      title: 'Thiết lập giảm trừ thuế',
-      subtitle: 'Hiện hỗ trợ Malaysia và Singapore.',
-    },
     items: {
       title: 'Bạn có những món đồ nào?',
       search_placeholder: 'Tìm món đồ',

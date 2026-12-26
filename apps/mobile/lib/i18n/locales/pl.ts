@@ -904,14 +904,6 @@ const pl = {
     budget: {
       title: 'Ile miesięcznie?',
     },
-    instalments: {
-      title: 'Spłacasz coś w ratach?',
-      total: 'Cena całkowita',
-    },
-    tax: {
-      title: 'Ustaw ulgi podatkowe',
-      subtitle: 'Na razie dla Malezji i Singapuru.',
-    },
     items: {
       title: 'Co posiadasz?',
       search_placeholder: 'Szukaj rzeczy',

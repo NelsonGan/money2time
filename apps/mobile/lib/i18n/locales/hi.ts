@@ -902,14 +902,6 @@ const hi = {
     budget: {
       title: 'हर महीने कितना?',
     },
-    instalments: {
-      title: 'क्या कोई किस्त चल रही है?',
-      total: 'कुल कीमत',
-    },
-    tax: {
-      title: 'टैक्स राहत सेट करें',
-      subtitle: 'अभी मलेशिया और सिंगापुर के लिए।',
-    },
     items: {
       title: 'आपके पास क्या-क्या है?',
       search_placeholder: 'चीज़ें खोजें',

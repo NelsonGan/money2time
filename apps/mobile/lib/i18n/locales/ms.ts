@@ -905,14 +905,6 @@ const ms = {
     budget: {
       title: 'Berapa sebulan?',
     },
-    instalments: {
-      title: 'Sedang bayar ansuran?',
-      total: 'Jumlah harga',
-    },
-    tax: {
-      title: 'Sediakan pelepasan cukai',
-      subtitle: 'Untuk Malaysia dan Singapura buat masa ini.',
-    },
     items: {
       title: 'Apa yang anda miliki?',
       search_placeholder: 'Cari barang',

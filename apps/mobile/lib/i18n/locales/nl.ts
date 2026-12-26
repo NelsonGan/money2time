@@ -905,14 +905,6 @@ const nl = {
     budget: {
       title: 'Hoeveel per maand?',
     },
-    instalments: {
-      title: 'Betaal je iets in termijnen?',
-      total: 'Totaalprijs',
-    },
-    tax: {
-      title: 'Belastingaftrek instellen',
-      subtitle: 'Voorlopig voor Maleisië en Singapore.',
-    },
     items: {
       title: 'Wat bezit je?',
       search_placeholder: 'Items zoeken',

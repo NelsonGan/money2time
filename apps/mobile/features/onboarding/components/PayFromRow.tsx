@@ -12,7 +12,7 @@ export interface PayFromProps {
   onChange: (value: string) => void;
 }
 
-/** The account subscriptions and instalments are paid from. One account is no choice. */
+/** The account subscriptions are paid from. One account is no choice. */
 export function PayFromRow({ options, value, onChange }: PayFromProps) {
   if (options.length < 2) return null;
   return (

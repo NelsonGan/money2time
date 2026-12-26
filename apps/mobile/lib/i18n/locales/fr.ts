@@ -906,14 +906,6 @@ const fr = {
     budget: {
       title: 'Combien par mois ?',
     },
-    instalments: {
-      title: 'Un achat à payer en plusieurs fois ?',
-      total: 'Prix total',
-    },
-    tax: {
-      title: 'Configurer l’allègement fiscal',
-      subtitle: 'Pour la Malaisie et Singapour pour l’instant.',
-    },
     items: {
       title: 'Que possédez-vous ?',
       search_placeholder: 'Rechercher un objet',

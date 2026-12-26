@@ -903,14 +903,6 @@ const ru = {
     budget: {
       title: 'Сколько в месяц?',
     },
-    instalments: {
-      title: 'Платите за что-то частями?',
-      total: 'Полная цена',
-    },
-    tax: {
-      title: 'Настройте налоговые льготы',
-      subtitle: 'Пока для Малайзии и Сингапура.',
-    },
     items: {
       title: 'Что у вас есть?',
       search_placeholder: 'Поиск вещей',

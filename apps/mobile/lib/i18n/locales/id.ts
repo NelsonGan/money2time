@@ -903,14 +903,6 @@ const id = {
     budget: {
       title: 'Berapa per bulan?',
     },
-    instalments: {
-      title: 'Sedang mencicil sesuatu?',
-      total: 'Harga total',
-    },
-    tax: {
-      title: 'Siapkan keringanan pajak',
-      subtitle: 'Untuk Malaysia dan Singapura saat ini.',
-    },
     items: {
       title: 'Barang apa yang kamu punya?',
       search_placeholder: 'Cari barang',

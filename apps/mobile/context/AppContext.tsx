@@ -682,10 +682,7 @@ interface AppContextValue extends Omit<AppState, 'transactions'> {
   /** Every instalment plan with its progress: active ones first, by next payment. */
   instalmentPlans: InstalmentProgress[];
   /** Saves a plan and makes its first payment when that is already due. */
-  createInstalmentPlan: (
-    input: CreateInstalmentPlanInput,
-    source?: 'add_form' | 'onboarding',
-  ) => CreatedInstalmentPlan | null;
+  createInstalmentPlan: (input: CreateInstalmentPlanInput) => CreatedInstalmentPlan | null;
   /**
    * Turns an expense already saved into a plan of its amount, after saving
    * the editor's `edits` to it: the expense becomes payment 1.
@@ -6704,7 +6701,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const createInstalmentPlan = useCallback(
-    (input: CreateInstalmentPlanInput, source: 'add_form' | 'onboarding' = 'add_form') => {
+    (input: CreateInstalmentPlanInput) => {
       const created = runMutation(() => recurringRulesRepository.createInstalmentPlan(input));
       if (created) {
         void trackEvent(AnalyticsEvents.INSTALMENT_PLAN_CREATED, {
@@ -6712,7 +6709,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           frequency: frequencyOfSchedule(input.recurrencePattern, input.recurrenceInterval),
           first_payment_due: created.firstPaymentId !== null,
           custom_amount: input.regularAmount != null,
-          source,
+          source: 'add_form',
         });
       }
       return created;
