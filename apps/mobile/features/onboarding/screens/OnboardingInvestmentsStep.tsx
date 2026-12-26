@@ -44,7 +44,6 @@ export function OnboardingInvestmentsStep(props: StarterPickerStepNavigation) {
       title={I18n.t('onboarding.investments.title')}
       mascot="grow-2"
       searchPlaceholder={I18n.t('onboarding.investments.search_placeholder')}
-      skipLabel={I18n.t('onboarding.income.skip')}
       max={MAX_STARTER_INVESTMENTS}
       sections={sections}
       kindForLogo={investmentKind}

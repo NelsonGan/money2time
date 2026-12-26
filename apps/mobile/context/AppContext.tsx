@@ -1228,14 +1228,15 @@ interface AppContextValue extends Omit<AppState, 'transactions'> {
   updateQuickEntryPrefs: (updates: Partial<QuickEntryPrefs>) => void;
 
   /**
-   * Finish onboarding. `starterAccounts`, the accounts step's picks, are
-   * created when there are any; otherwise `seedDefaultAccounts` adds the
-   * starter set. `starterInvestments`, the investments step's picks, come on
-   * top of either.
+   * Finish onboarding: create the accounts and investment accounts picked in
+   * it, and the starter categories. Returns what there is then, for the rest
+   * of the setup (`useApplySetup`) to build on.
    */
   completeOnboarding: (options?: CompleteOnboardingOptions) => {
     createdAccounts: number;
     createdCategories: number;
+    accounts: Account[];
+    categories: Category[];
   };
 
   /** Every live ledger, default first. See lib/db/ledgerScope.ts. */
@@ -1788,7 +1789,6 @@ function seedMinimalCategoriesIfMissing() {
 }
 
 interface CompleteOnboardingOptions {
-  seedDefaultAccounts?: boolean;
   starterAccounts?: StarterAccountSeed[];
   starterInvestments?: StarterAccountSeed[];
 }
@@ -9645,10 +9645,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (options?.starterAccounts && options.starterAccounts.length > 0) {
         createdAccounts = createStarterAccounts(options.starterAccounts, preferredCurrency);
         shouldRefreshAccounts = true;
-      } else if (options?.seedDefaultAccounts) {
-        const accountCurrency = accountsRepository.list()[0]?.currency ?? preferredCurrency;
-        createdAccounts = seedDefaultAccountsIfMissing(accountCurrency);
-        shouldRefreshAccounts = true;
       }
 
       if (options?.starterInvestments && options.starterInvestments.length > 0) {
@@ -9670,7 +9666,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setSettings(settingsRepository.get());
       setLoadError(null);
 
-      return { createdAccounts, createdCategories };
+      return {
+        createdAccounts,
+        createdCategories,
+        accounts: accountsRepository.list(),
+        categories: categoriesRepository.list(),
+      };
     } catch (error) {
       throw toError(error, I18n.t('errors.generic_operation_failed'));
     }

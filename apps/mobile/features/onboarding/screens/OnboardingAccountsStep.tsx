@@ -30,8 +30,8 @@ export function initialStarterSelections(): StarterSelection[] {
 
 /**
  * Account building as part of setup: the popular wallets, banks and cards of
- * the user's country, up to MAX_STARTER_ACCOUNTS. Skipping leaves the starter
- * set.
+ * the user's country, up to MAX_STARTER_ACCOUNTS. It cannot be skipped: every
+ * entry needs an account, and Cash starts picked.
  */
 export function OnboardingAccountsStep(props: StarterPickerStepNavigation) {
   const { country } = props;
@@ -57,7 +57,6 @@ export function OnboardingAccountsStep(props: StarterPickerStepNavigation) {
       title={I18n.t('onboarding.accounts.title')}
       mascot="cards"
       searchPlaceholder={I18n.t('onboarding.accounts.search_placeholder')}
-      skipLabel={I18n.t('onboarding.accounts.skip')}
       max={MAX_STARTER_ACCOUNTS}
       limitLabel={I18n.t('onboarding.accounts.limit', { max: MAX_STARTER_ACCOUNTS })}
       sections={sections}

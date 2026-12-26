@@ -18,6 +18,7 @@ jest.mock('expo-image', () => ({}));
 jest.mock('~/components/datePicker', () => ({}));
 jest.mock('~/components/ui/CategoryIconField', () => ({}));
 jest.mock('~/components/ui/replayPrivacy', () => ({}));
+jest.mock('~/features/goals/components/GoalNameField', () => ({ GoalNameField: 'GoalNameField' }));
 jest.mock('~/services/analytics', () => ({ AnalyticsEvents: {}, trackEvent: jest.fn() }));
 jest.mock('~/services/libraryImagePicker', () => ({}));
 jest.mock('~/services/userAssets', () => ({ getGoalCoverUri: () => null }));
@@ -79,6 +80,10 @@ function turnOn(index: number) {
   find((element) => element === 'FormSwitchRow')[index].onValueChange(true);
   render();
 }
+const nameGoal = () => {
+  find((element) => element === 'GoalNameField')[0].onChangeName('Trip');
+  render();
+};
 const save = () => find((element) => element === 'SettingsActionBar')[0].onSave();
 
 const saved = jest.fn();
@@ -184,8 +189,7 @@ describe('item prices', () => {
 describe('savings goal amounts', () => {
   it('saves the target and the starting amount typed with a decimal comma', () => {
     open(GoalEditorScreen, { onClose: jest.fn(), onOpenIconPicker: jest.fn() });
-    find((element, props) => element === 'Input' && !props.variant)[0].onChangeText('Trip');
-    render();
+    nameGoal();
     typeInto(amounts()[0], '1.500,75');
     typeInto(amounts()[1], '12,50');
     save();
@@ -276,8 +280,7 @@ describe('a goal field the screen filled in without an exchange rate', () => {
     mockApp.accounts = [{ id: 'a', type: 'cash', name: 'Cash', currency: 'USD' }];
     mockApp.createRecurringRule = jest.fn();
     open(GoalEditorScreen, { onClose: jest.fn(), onOpenIconPicker: jest.fn() });
-    find((element, props) => element === 'Input' && !props.variant)[0].onChangeText('Trip');
-    render();
+    nameGoal();
     find((element, props) => element === 'FormSwitchRow' && 'value' in props)
       .filter((props) => props.value === false)
       .forEach((props) => props.onValueChange(true));
@@ -307,8 +310,7 @@ describe('a goal field the screen filled in without an exchange rate', () => {
   it('keeps a starting amount below zero', () => {
     mockApp.settings = { currencyCode: 'KWD', locale: 'en' };
     open(GoalEditorScreen, { onClose: jest.fn(), onOpenIconPicker: jest.fn() });
-    find((element, props) => element === 'Input' && !props.variant)[0].onChangeText('Trip');
-    render();
+    nameGoal();
     typeInto(amounts()[0], '50');
     typeInto(amounts()[1], '-12.345');
     switchTo('USD');

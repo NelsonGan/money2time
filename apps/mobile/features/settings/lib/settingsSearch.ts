@@ -241,7 +241,7 @@ export const MONEY_SEARCH_LABEL_KEYS: Record<MoneyPage, string> = {
 
 /** What a page is called elsewhere in the app, by i18n key. */
 const PAGE_NAMES: Partial<Record<SettingsPageId, readonly string[]>> = {
-  automation: ['onboarding.automations.alerts_title', 'payment_alerts.title'],
+  automation: ['payment_alerts.search_name', 'payment_alerts.title'],
 };
 
 export interface SettingsSearchEntry {
