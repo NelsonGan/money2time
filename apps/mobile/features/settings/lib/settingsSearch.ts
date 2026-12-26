@@ -242,6 +242,8 @@ export const MONEY_SEARCH_LABEL_KEYS: Record<MoneyPage, string> = {
 /** What a page is called elsewhere in the app, by i18n key. */
 const PAGE_NAMES: Partial<Record<SettingsPageId, readonly string[]>> = {
   automation: ['payment_alerts.search_name', 'payment_alerts.title'],
+  // Its tab has a shorter name, another word in some languages.
+  recurring: ['nav.tab_recurring'],
 };
 
 export interface SettingsSearchEntry {

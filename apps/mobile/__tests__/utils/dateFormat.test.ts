@@ -5,6 +5,7 @@ import { formatCalendarDate, monthLabelFromMonthKey } from '~/features/calendar/
 import { formatRate, formatUnitPrice } from '~/features/investments/lib/investmentFormat';
 import { formatMonthLabel } from '~/features/settings/lib/wageMonths';
 import { dateFormat, localFormatter, utcDayLabel } from '~/utils/dateFormat';
+import { formatDayHeaderParts } from '~/utils/dayHeader';
 import { dateFromDayKeyLocal, formatShortDate, formatTimeOfDay } from '~/utils/formatters';
 
 declare const setTimeZone: (zone: string | undefined) => void;
@@ -110,6 +111,17 @@ describe('a flight while the app is open', () => {
     ]);
     setTimeZone(to);
     expect(read()).toEqual(before);
+  });
+
+  // Two days, as a day's header is kept once it was made.
+  it('keeps the day headers of the transaction list on their own date', () => {
+    setTimeZone('America/Los_Angeles');
+    expect(formatDayHeaderParts('2019-05-01', 'en').dateLabel).toBe('May 1, 2019');
+    setTimeZone('Asia/Tokyo');
+    expect(formatDayHeaderParts('2019-05-02', 'en')).toEqual({
+      dateLabel: 'May 2, 2019',
+      weekdayLabel: 'Thu',
+    });
   });
 
   it('writes a day and a time as a formatter made on the spot does', () => {

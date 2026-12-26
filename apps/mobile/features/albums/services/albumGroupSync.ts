@@ -705,13 +705,38 @@ function linkedAccount(
   if (payment.kind === 'sent_final') return null;
   const made = readLinked(linkedIdFor(billId, payment.kind, payment.settlementId));
   if (!made || made.album_group_id || (made.deleted_at && !lost)) return null;
-  return payment.kind === 'received'
-    ? made.type === 'transfer'
-      ? made.to_account_id
-      : null
-    : made.type === 'expense'
-      ? made.account_id
-      : null;
+  const account =
+    payment.kind === 'received'
+      ? made.type === 'transfer'
+        ? made.to_account_id
+        : null
+      : made.type === 'expense'
+        ? made.account_id
+        : null;
+  return made.deleted_at && accountDeleted(account) ? null : account;
+}
+
+/** Whether the user deleted an account; one still on its way to this phone is not. */
+function accountDeleted(id: string | null): boolean {
+  return (
+    !!id &&
+    !!getSQLite().getFirstSync('SELECT 1 FROM accounts WHERE id = ? AND deleted_at IS NOT NULL', [
+      id,
+    ])
+  );
+}
+
+/**
+ * The deleted shares of a bill, for what comes back with it. An account the
+ * user has deleted since is forgotten: money put back on it would be out of
+ * sight.
+ */
+function deletedShares(billId: string): TransactionSplit[] {
+  return transactionSplitsRepository
+    .listDeletedByTransactionId(billId)
+    .map((split) =>
+      accountDeleted(split.paybackAccountId) ? { ...split, paybackAccountId: null } : split,
+    );
 }
 
 /**
@@ -726,7 +751,7 @@ function sharesOf(
 ): readonly TransactionSplit[] {
   if (!entry) return [];
   if (!entry.deleted_at) return live(entry.id);
-  return transactionSplitsRepository.listDeletedByTransactionId(entry.id);
+  return deletedShares(entry.id);
 }
 
 /**
@@ -837,7 +862,7 @@ function projectExpense(
   // One the bill had no room for a while (it was lowered) went with its share,
   // and comes back as it was.
   if (live && bill.payments.some((payment) => !prior.has(payment.settlementId))) {
-    const gone = transactionSplitsRepository.listDeletedByTransactionId(expense.id);
+    const gone = deletedShares(expense.id);
     const had = new Set(prior.keys());
     for (const split of gone) {
       if (split.settlementId && !had.has(split.settlementId)) prior.set(split.settlementId, split);
