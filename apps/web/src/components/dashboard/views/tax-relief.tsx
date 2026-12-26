@@ -69,7 +69,8 @@ export function TaxReliefView() {
     );
   }
 
-  if (!copy) return null;
+  // Its words are on their way: a moment at most, once per visit.
+  if (!copy) return <div aria-busy="true" />;
   return (
     <div className="space-y-5">
       <ProfileBar book={book} entry={entry} copy={copy} onChoose={setChosenId} />
