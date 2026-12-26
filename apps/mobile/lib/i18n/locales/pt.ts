@@ -4279,7 +4279,6 @@ const pt = {
       country_title: 'Onde você declara impostos?',
       country_subtitle: 'Cada perfil é uma declaração de um ano.',
       search_countries: 'Buscar países',
-      supported: 'Compatíveis',
       other_country: 'Outro país',
       unsupported_title: '{{country}} ainda não é compatível',
       unsupported_body: 'Conte para nós no Discord e daremos prioridade.',

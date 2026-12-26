@@ -4267,7 +4267,6 @@ const da = {
       country_title: 'Hvor indberetter du din skat?',
       country_subtitle: 'Hver profil er én selvangivelse for ét år.',
       search_countries: 'Søg efter lande',
-      supported: 'Understøttet',
       other_country: 'Andet land',
       unsupported_title: '{{country}} understøttes ikke endnu',
       unsupported_body: 'Fortæl os det på Discord, så prioriterer vi det.',

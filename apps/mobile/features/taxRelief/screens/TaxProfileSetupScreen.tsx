@@ -264,7 +264,6 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
             <Text variant="body" className={`flex-1 ${isOn ? 'font-semibold' : ''}`}>
               {choice.name}
             </Text>
-            {choice.supported ? <TaxPill label={t('supported')} tone="success" /> : null}
             <View
               className={`h-5 w-5 items-center justify-center rounded-full border-2 ${
                 isOn ? 'border-primary' : 'border-border'

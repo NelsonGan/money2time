@@ -4323,7 +4323,6 @@ const de = {
       country_title: 'Wo gibst du deine Steuererklärung ab?',
       country_subtitle: 'Jedes Profil ist eine Steuererklärung für ein Jahr.',
       search_countries: 'Länder suchen',
-      supported: 'Unterstützt',
       other_country: 'Anderes Land',
       unsupported_title: '{{country}} wird noch nicht unterstützt',
       unsupported_body: 'Sag es uns auf Discord, dann ziehen wir es vor.',

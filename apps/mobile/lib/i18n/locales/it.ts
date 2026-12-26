@@ -4283,7 +4283,6 @@ const it = {
       country_title: 'Dove presenti la dichiarazione?',
       country_subtitle: 'Ogni profilo è una dichiarazione per un anno.',
       search_countries: 'Cerca paesi',
-      supported: 'Supportati',
       other_country: 'Altro paese',
       unsupported_title: '{{country}} non è ancora supportato',
       unsupported_body: 'Dillo su Discord e lo metteremo in priorità.',

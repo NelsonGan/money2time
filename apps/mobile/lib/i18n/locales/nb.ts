@@ -4262,7 +4262,6 @@ const nb = {
       country_title: 'Hvor leverer du skattemeldingen?',
       country_subtitle: 'Hver profil er én skattemelding for ett år.',
       search_countries: 'Søk etter land',
-      supported: 'Støttet',
       other_country: 'Annet land',
       unsupported_title: '{{country}} støttes ikke ennå',
       unsupported_body: 'Si fra på Discord, så prioriterer vi det.',

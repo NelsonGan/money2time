@@ -4301,7 +4301,6 @@ const nl = {
       country_title: 'Waar doe je belastingaangifte?',
       country_subtitle: 'Elk profiel is één aangifte voor één jaar.',
       search_countries: 'Landen zoeken',
-      supported: 'Ondersteund',
       other_country: 'Ander land',
       unsupported_title: '{{country}} wordt nog niet ondersteund',
       unsupported_body: 'Laat het ons weten op Discord, dan geven we het voorrang.',

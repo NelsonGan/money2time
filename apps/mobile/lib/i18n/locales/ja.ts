@@ -4226,7 +4226,6 @@ const ja = {
       country_title: 'どこで税金を申告しますか？',
       country_subtitle: 'プロフィールは 1 年分の申告 1 件に対応します。',
       search_countries: '国を検索',
-      supported: '対応済み',
       other_country: 'その他の国',
       unsupported_title: '{{country}} にはまだ対応していません',
       unsupported_body: 'Discord でお知らせください。優先して検討します。',

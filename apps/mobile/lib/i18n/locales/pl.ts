@@ -4269,7 +4269,6 @@ const pl = {
       country_title: 'Gdzie rozliczasz podatki?',
       country_subtitle: 'Każdy profil to jedno zeznanie za jeden rok.',
       search_countries: 'Szukaj kraju',
-      supported: 'Obsługiwane',
       other_country: 'Inny kraj',
       unsupported_title: '{{country}} nie jest jeszcze obsługiwany',
       unsupported_body: 'Daj nam znać na Discordzie, a zajmiemy się tym w pierwszej kolejności.',

@@ -107,8 +107,9 @@ export function lineRules(result: TaxLineResult, currency: string): string[] {
     line.capOf ? say('follows_income') : '',
     line.beats ? say('beats', { amount: money(line.beats) }) : '',
     result.assumed ? say('estimated') : '',
-    line.official ? say('on_return', { name: line.official }) : '',
-    say('law', { law: line.law }),
+    [line.official ? say('on_return', { name: line.official }) : '', line.law]
+      .filter(Boolean)
+      .join(' · '),
   ].filter(Boolean);
 }
 

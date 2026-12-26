@@ -4267,7 +4267,6 @@ const tr = {
       country_title: 'Vergi beyanını nerede veriyorsunuz?',
       country_subtitle: 'Her profil, bir yıl için bir vergi beyannamesidir.',
       search_countries: 'Ülke ara',
-      supported: 'Desteklenen',
       other_country: 'Başka ülke',
       unsupported_title: '{{country}} henüz desteklenmiyor',
       unsupported_body: 'Discord’da bize söyleyin, öncelik verelim.',

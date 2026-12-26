@@ -4245,7 +4245,6 @@ const en = {
       country_title: 'Where do you file your taxes?',
       country_subtitle: 'Each profile is one tax return for one year.',
       search_countries: 'Search countries',
-      supported: 'Supported',
       other_country: 'Other country',
       unsupported_title: '{{country}} isn’t supported yet',
       unsupported_body: 'Tell us on Discord and we’ll prioritise it.',

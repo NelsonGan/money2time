@@ -4273,7 +4273,6 @@ const id = {
       country_title: 'Di mana Anda melapor pajak?',
       country_subtitle: 'Tiap profil adalah satu laporan pajak untuk satu tahun.',
       search_countries: 'Cari negara',
-      supported: 'Didukung',
       other_country: 'Negara lain',
       unsupported_title: '{{country}} belum didukung',
       unsupported_body: 'Beri tahu kami di Discord dan kami akan memprioritaskannya.',

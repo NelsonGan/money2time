@@ -4265,7 +4265,6 @@ const ru = {
       country_title: 'Где вы подаёте налоговую декларацию?',
       country_subtitle: 'Один профиль, это одна декларация за один год.',
       search_countries: 'Поиск страны',
-      supported: 'Поддерживаются',
       other_country: 'Другая страна',
       unsupported_title: '{{country}} пока не поддерживается',
       unsupported_body: 'Напишите нам в Discord, и мы возьмём это в приоритет.',

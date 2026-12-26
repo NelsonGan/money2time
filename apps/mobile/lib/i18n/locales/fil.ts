@@ -4323,7 +4323,6 @@ const fil = {
       country_title: 'Saan ka nagfa-file ng buwis?',
       country_subtitle: 'Ang bawat profile ay isang tax return para sa isang taon.',
       search_countries: 'Maghanap ng bansa',
-      supported: 'Suportado',
       other_country: 'Ibang bansa',
       unsupported_title: 'Hindi pa suportado ang {{country}}',
       unsupported_body: 'Sabihin sa amin sa Discord at uunahin namin ito.',

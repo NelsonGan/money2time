@@ -65,7 +65,6 @@ const en = {
     estimated: 'Estimated from your pay until you add the real figure.',
     group: 'These share one {{cap}} limit.',
     on_return: 'On your return: {{name}}',
-    law: 'Law: {{law}}',
   },
 
   /** Taxes worked out beside income tax, as rows of the estimate. */
@@ -107,6 +106,15 @@ const en = {
     disabled: { title: 'Do you have an officially recognised disability?' },
     incomeTypes: { title: 'How do you earn income?' },
     children: { title: 'Children you support' },
+    hk_spouse: {
+      title: 'Your spouse',
+      info: 'Married allowance is for a spouse with no income, or when you file together. Together, both incomes go on one bill.',
+      options: { none: 'No income', separate: 'Files separately', joint: 'Files with me' },
+    },
+    hk_dependants: {
+      title: 'Family you support',
+      info: 'Parents and grandparents of either of you, living in Hong Kong. Count each person once.',
+    },
   },
   options: {
     single: 'Single',
@@ -124,11 +132,48 @@ const en = {
     child_from: '{{age}} or older',
     child_studying: '{{from}} to {{to}}, studying',
     child_disabled: 'With a disability',
+    hk_children: 'Born before this tax year',
+    hk_newborns: 'Born in this tax year',
+    hk_parents60: 'Parents 60 or older',
+    hk_parents60_home: 'Parents 60 or older, living with you',
+    hk_parents55: 'Parents 55 to 59',
+    hk_parents55_home: 'Parents 55 to 59, living with you',
+    hk_siblings: 'Unmarried brothers and sisters',
+    hk_disabled_dependants: 'Family with a disability',
   },
 
   groups: {},
 
   lines: {
+    hk_basic: { title: 'Basic allowance', allowed: 'Everyone taxed in Hong Kong' },
+    hk_married: {
+      title: 'Married allowance',
+      allowed: 'A spouse with no income, or filing together',
+    },
+    hk_child: {
+      title: 'Child allowance',
+      allowed: 'Unmarried children under 18\nUp to 25 in full-time study',
+    },
+    hk_mpf: {
+      title: 'MPF contributions',
+      allowed: 'Your compulsory MPF contributions\nThe same part of a recognised scheme',
+      not_allowed: 'Your employer’s share\nVoluntary contributions beyond the compulsory part',
+    },
+    hk_education: {
+      title: 'Self-education',
+      allowed: 'Course and exam fees for a skill you use at work',
+      not_allowed: 'Fees your employer paid\nHobby classes',
+    },
+    hk_home_loan: {
+      title: 'Home loan interest',
+      allowed: 'Interest on the loan for the home you live in',
+      not_allowed: 'Repayments of the loan itself\nA home you rent out',
+    },
+    hk_donations: {
+      title: 'Donations',
+      allowed: 'Money given to approved charities or the government',
+      not_allowed: 'Raffle and charity show tickets\nGoods instead of money',
+    },
     any_business_income: {
       title: 'Business income',
       allowed:

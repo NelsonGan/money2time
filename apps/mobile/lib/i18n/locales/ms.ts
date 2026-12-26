@@ -4286,7 +4286,6 @@ const ms = {
       country_title: 'Di mana anda memfailkan cukai?',
       country_subtitle: 'Setiap profil ialah satu borang cukai untuk satu tahun.',
       search_countries: 'Cari negara',
-      supported: 'Disokong',
       other_country: 'Negara lain',
       unsupported_title: '{{country}} belum disokong',
       unsupported_body: 'Beritahu kami di Discord dan kami akan utamakannya.',

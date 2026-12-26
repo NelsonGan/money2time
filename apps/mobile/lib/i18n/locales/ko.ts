@@ -4196,7 +4196,6 @@ const ko = {
       country_title: '어디에서 세금을 신고하나요?',
       country_subtitle: '프로필 하나는 한 해의 세금 신고 하나입니다.',
       search_countries: '국가 검색',
-      supported: '지원',
       other_country: '다른 국가',
       unsupported_title: '{{country}}은(는) 아직 지원하지 않습니다',
       unsupported_body: 'Discord로 알려주시면 우선순위를 높일게요.',

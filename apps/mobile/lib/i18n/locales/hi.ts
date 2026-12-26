@@ -4241,7 +4241,6 @@ const hi = {
       country_title: 'आप टैक्स कहाँ फ़ाइल करते हैं?',
       country_subtitle: 'हर प्रोफ़ाइल एक साल का एक टैक्स रिटर्न है।',
       search_countries: 'देश खोजें',
-      supported: 'समर्थित',
       other_country: 'अन्य देश',
       unsupported_title: '{{country}} अभी समर्थित नहीं है',
       unsupported_body: 'हमें Discord पर बताएँ, हम इसे प्राथमिकता देंगे।',

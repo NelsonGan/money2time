@@ -121,9 +121,9 @@ export function defineCountry<
   const figuresOf = (year: number) => spec.years.find((figures) => figures.year === year);
   const last = spec.years[spec.years.length - 1];
   const yearLabel = spec.yearLabel ?? String;
-  const incomeTypesOf = (answers: Record<string, unknown>) =>
-    ((read(answers) as { incomeTypes?: readonly TaxIncomeType[] }).incomeTypes ??
-      []) as readonly TaxIncomeType[];
+  // Not asked where only pay goes on the return.
+  const incomeTypesOf = (answers: Record<string, unknown>): readonly TaxIncomeType[] =>
+    (read(answers) as { incomeTypes?: readonly TaxIncomeType[] }).incomeTypes ?? ['salary'];
 
   return {
     code: spec.code,

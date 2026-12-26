@@ -4269,7 +4269,6 @@ const uk = {
       country_title: 'Де ви подаєте податкову декларацію?',
       country_subtitle: 'Кожен профіль: одна декларація за один рік.',
       search_countries: 'Пошук країн',
-      supported: 'Підтримуються',
       other_country: 'Інша країна',
       unsupported_title: '{{country}} поки не підтримується',
       unsupported_body: 'Напишіть нам у Discord, і ми візьмемо це в пріоритет.',

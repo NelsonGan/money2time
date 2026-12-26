@@ -4183,7 +4183,6 @@ const th = {
       country_title: 'คุณยื่นภาษีที่ประเทศไหน',
       country_subtitle: 'แต่ละโปรไฟล์คือการยื่นภาษีหนึ่งปี',
       search_countries: 'ค้นหาประเทศ',
-      supported: 'รองรับ',
       other_country: 'ประเทศอื่น',
       unsupported_title: 'ยังไม่รองรับ {{country}}',
       unsupported_body: 'บอกเราที่ Discord แล้วเราจะจัดลำดับให้',

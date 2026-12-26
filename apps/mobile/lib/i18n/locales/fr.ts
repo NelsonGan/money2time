@@ -4312,7 +4312,6 @@ const fr = {
       country_title: 'Où déclarez-vous vos impôts ?',
       country_subtitle: 'Chaque profil est une déclaration pour une année.',
       search_countries: 'Rechercher un pays',
-      supported: 'Pris en charge',
       other_country: 'Autre pays',
       unsupported_title: '{{country}} n’est pas encore pris en charge',
       unsupported_body: 'Dites-le-nous sur Discord et nous le prioriserons.',

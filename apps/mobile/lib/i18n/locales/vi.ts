@@ -4233,7 +4233,6 @@ const vi = {
       country_title: 'Bạn khai thuế ở đâu?',
       country_subtitle: 'Mỗi hồ sơ là một tờ khai thuế cho một năm.',
       search_countries: 'Tìm quốc gia',
-      supported: 'Được hỗ trợ',
       other_country: 'Quốc gia khác',
       unsupported_title: 'Chưa hỗ trợ {{country}}',
       unsupported_body: 'Hãy nói với chúng tôi trên Discord, chúng tôi sẽ ưu tiên.',

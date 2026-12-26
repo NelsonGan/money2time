@@ -4091,7 +4091,6 @@ const zhHant = {
       country_title: '你在哪裡報稅？',
       country_subtitle: '每個檔案對應一年的一份報稅表。',
       search_countries: '搜索國家',
-      supported: '已支持',
       other_country: '其他國家',
       unsupported_title: '暫不支持{{country}}',
       unsupported_body: '請在 Discord 告訴我們，我們會優先考慮。',

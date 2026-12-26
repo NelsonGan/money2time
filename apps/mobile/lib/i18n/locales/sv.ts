@@ -4263,7 +4263,6 @@ const sv = {
       country_title: 'Var deklarerar du?',
       country_subtitle: 'Varje profil är en deklaration för ett år.',
       search_countries: 'Sök länder',
-      supported: 'Stöds',
       other_country: 'Annat land',
       unsupported_title: '{{country}} stöds inte än',
       unsupported_body: 'Berätta på Discord så prioriterar vi det.',

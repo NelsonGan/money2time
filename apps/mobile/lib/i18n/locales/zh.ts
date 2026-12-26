@@ -4091,7 +4091,6 @@ const zh = {
       country_title: '你在哪里报税？',
       country_subtitle: '每个档案对应一年的一份报税表。',
       search_countries: '搜索国家',
-      supported: '已支持',
       other_country: '其他国家',
       unsupported_title: '暂不支持{{country}}',
       unsupported_body: '请在 Discord 告诉我们，我们会优先考虑。',
