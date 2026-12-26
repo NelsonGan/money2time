@@ -30,7 +30,11 @@ Contact: https://www.money2time.com/contact`,
 - Revamped the Accounts tab to hold all money pages
 - Revamped Multi currency with a banknote for every currency
 - Revamped Hourly value with a pair of scales
+- Added a calendar for recurring payments
+- Added payment cards for instalment plans
+- Added search in Settings
 - Fixed amounts typed with commas being saved wrong
+- Fixed slowness on some devices
 
 Cut your coat according to your cloth.`,
   },
@@ -53,7 +57,11 @@ Cut your coat according to your cloth.`,
 - 全新改版“账户”标签页，集中所有资金页面
 - 全新改版“多币种”，每种货币都有专属钞票
 - 全新改版“时薪”，用天平展示时间与金钱
+- 新增了定期付款日历
+- 新增了分期付款的缴款卡
+- 新增了设置搜索功能
 - 修复了输入带逗号的金额时保存错误的问题
+- 修复了部分设备上的卡顿问题
 
 量入为出，细水长流。`,
   },
@@ -76,7 +84,11 @@ Kontakt: https://www.money2time.com/contact`,
 - Tab „Konten“ überarbeitet, der nun alle Geldseiten enthält
 - „Mehrere Währungen“ mit einem Geldschein für jede Währung überarbeitet
 - „Stundenwert“ mit einer Waage überarbeitet
+- Kalender für wiederkehrende Zahlungen hinzugefügt
+- Zahlungskarten für Ratenpläne hinzugefügt
+- Suche in den Einstellungen hinzugefügt
 - Falsch gespeicherte Beträge mit Komma behoben
+- Langsamkeit auf einigen Geräten behoben
 
 Man muss sich nach der Decke strecken.`,
   },
@@ -96,10 +108,14 @@ Conditions d'utilisation : https://money2time.com/terms
 Politique de confidentialité : https://money2time.com/privacy
 Contact : https://www.money2time.com/contact`,
     whatsNew: `- Ajout des virements vers et depuis les placements
-- Refonte de l'onglet « Comptes », qui réunit toutes les pages d'argent
-- Refonte de « Multidevise » avec un billet pour chaque devise
+- Refonte de l'onglet « Comptes » avec toutes les pages d'argent
+- Refonte de « Multidevise » avec un billet par devise
 - Refonte de « Valeur horaire » avec une balance
-- Correction des montants saisis avec une virgule et mal enregistrés
+- Ajout d'un calendrier des paiements récurrents
+- Ajout de cartes pour les paiements échelonnés
+- Ajout d'une recherche dans les paramètres
+- Correction des montants à virgule mal enregistrés
+- Correction de la lenteur sur certains appareils
 
 Il faut vivre selon ses moyens.`,
   },
@@ -118,11 +134,15 @@ Ojalá siempre tengas el control de tu dinero y de tu vida.
 Condiciones de uso: https://money2time.com/terms
 Política de privacidad: https://money2time.com/privacy
 Contacto: https://www.money2time.com/contact`,
-    whatsNew: `- Se añadieron transferencias hacia y desde inversiones
-- Se renovó la pestaña «Cuentas» para reunir todas las páginas de dinero
-- Se renovó «Multidivisa» con un billete para cada moneda
+    whatsNew: `- Se añadieron transferencias a y desde inversiones
+- Se renovó la pestaña «Cuentas» con todas las páginas de dinero
+- Se renovó «Multidivisa» con un billete por moneda
 - Se renovó «Valor por hora» con una balanza
-- Se corrigieron los importes con comas que se guardaban mal
+- Se añadió un calendario de pagos recurrentes
+- Se añadieron tarjetas para los planes de cuotas
+- Se añadió búsqueda en los ajustes
+- Se corrigieron importes con comas mal guardados
+- Se corrigió la lentitud en algunos dispositivos
 
 No estires los pies más de lo que da la sábana.`,
   },
@@ -142,10 +162,14 @@ Termos de Uso: https://money2time.com/terms
 Política de Privacidade: https://money2time.com/privacy
 Contato: https://www.money2time.com/contact`,
     whatsNew: `- Adicionadas transferências de e para investimentos
-- Reformulada a aba "Contas" para reunir todas as páginas de dinheiro
-- Reformulada a página "Multimoeda" com uma cédula para cada moeda
+- Reformulada a aba "Contas" com todas as páginas de dinheiro
+- Reformulada a página "Multimoeda" com uma cédula por moeda
 - Reformulada a página "Valor/hora" com uma balança
-- Corrigidos valores digitados com vírgula que eram salvos errados
+- Adicionado um calendário de pagamentos recorrentes
+- Adicionados cartões para os parcelamentos
+- Adicionada a busca nas configurações
+- Corrigidos valores com vírgula salvos errados
+- Corrigida a lentidão em alguns dispositivos
 
 Não dê um passo maior que a perna.`,
   },
@@ -165,10 +189,14 @@ Termini di utilizzo: https://money2time.com/terms
 Informativa sulla privacy: https://money2time.com/privacy
 Contatto: https://www.money2time.com/contact`,
     whatsNew: `- Aggiunti i trasferimenti da e verso gli investimenti
-- Rinnovata la scheda "Conti" che ora riunisce tutte le pagine sul denaro
+- Rinnovata la scheda "Conti" con tutte le pagine sul denaro
 - Rinnovata "Multivaluta" con una banconota per ogni valuta
 - Rinnovato "Valore orario" con una bilancia
-- Risolti gli importi con virgole salvati in modo errato
+- Aggiunto un calendario dei pagamenti ricorrenti
+- Aggiunte le schede dei pagamenti per i piani a rate
+- Aggiunta la ricerca nelle impostazioni
+- Risolti gli importi con virgole salvati male
+- Risolta la lentezza su alcuni dispositivi
 
 Non fare il passo più lungo della gamba.`,
   },
@@ -191,7 +219,11 @@ Contact: https://www.money2time.com/contact`,
 - Tabblad 'Rekeningen' vernieuwd met alle geldpagina's bij elkaar
 - 'Meerdere valuta's' vernieuwd met een bankbiljet voor elke valuta
 - 'Uurtarief' vernieuwd met een weegschaal
+- Kalender voor terugkerende betalingen toegevoegd
+- Betaalkaarten voor termijnbetalingen toegevoegd
+- Zoeken in instellingen toegevoegd
 - Verkeerd opgeslagen bedragen met komma's opgelost
+- Traagheid op sommige apparaten opgelost
 
 Zet de tering naar de nering.`,
   },
@@ -214,7 +246,11 @@ Zet de tering naar de nering.`,
 - Обновлена вкладка «Счета»: теперь в ней все денежные страницы
 - Обновлена «Мультивалютность» с банкнотой для каждой валюты
 - Обновлена «Почасовая ставка» с чашечными весами
+- Добавлен календарь регулярных платежей
+- Добавлены карточки платежей для рассрочек
+- Добавлен поиск в настройках
 - Исправлено неверное сохранение сумм, введённых с запятой
+- Исправлены подтормаживания на некоторых устройствах
 
 По одёжке протягивай ножки.`,
   },
@@ -237,7 +273,11 @@ Zet de tering naar de nering.`,
 - 「口座」タブを刷新し、お金のページをすべてまとめました
 - 「多通貨」を刷新し、通貨ごとの紙幣を追加しました
 - 「時給」を天秤のデザインに刷新しました
+- 定期的な支払いのカレンダーを追加しました
+- 分割払いの支払いカードを追加しました
+- 設定に検索機能を追加しました
 - カンマ付きで入力した金額が正しく保存されない問題を修正しました
+- 一部のデバイスでの動作の遅さを修正しました
 
 入るを量りて出ずるを為す。`,
   },
@@ -260,7 +300,11 @@ Zet de tering naar de nering.`,
 - '계좌' 탭을 개편해 모든 돈 관리 페이지를 모았습니다
 - '다중 통화'를 통화별 지폐로 새롭게 개편했습니다
 - '시급'을 저울 디자인으로 새롭게 개편했습니다
+- 반복 결제 달력을 추가했습니다
+- 할부 플랜에 납부 카드를 추가했습니다
+- 설정에 검색 기능을 추가했습니다
 - 쉼표를 넣어 입력한 금액이 잘못 저장되던 문제를 수정했습니다
+- 일부 기기에서 발생하던 느려짐 현상을 수정했습니다
 
 누울 자리 봐 가며 발을 뻗어라.`,
   },
@@ -283,7 +327,11 @@ Zet de tering naar de nering.`,
 - "खाते" टैब को नया रूप देकर पैसों के सभी पेज एक साथ लाए गए
 - "मल्टी-करेंसी" को हर मुद्रा के नोट के साथ नया रूप दिया गया
 - "प्रति घंटा मूल्य" को तराज़ू के साथ नया रूप दिया गया
+- आवर्ती भुगतानों का कैलेंडर जोड़ा गया
+- किस्त प्लान के लिए भुगतान कार्ड जोड़े गए
+- सेटिंग्स में खोज जोड़ी गई
 - कॉमा वाली राशियाँ गलत सेव होने की समस्या ठीक की गई
+- कुछ डिवाइस पर धीमेपन की समस्या ठीक की
 
 जितनी चादर हो, उतने ही पैर पसारिए।`,
   },
@@ -303,10 +351,14 @@ Syarat Penggunaan: https://money2time.com/terms
 Kebijakan Privasi: https://money2time.com/privacy
 Kontak: https://www.money2time.com/contact`,
     whatsNew: `- Menambahkan transfer ke dan dari investasi
-- Memperbarui tab "Akun" agar memuat semua halaman keuangan
+- Memperbarui tab "Akun" dengan semua halaman keuangan
 - Memperbarui "Multi-mata uang" dengan uang kertas untuk setiap mata uang
 - Memperbarui "Nilai per jam" dengan timbangan
+- Menambahkan kalender pembayaran berulang
+- Menambahkan kartu pembayaran untuk rencana cicilan
+- Menambahkan pencarian di Pengaturan
 - Memperbaiki jumlah dengan koma yang tersimpan salah
+- Memperbaiki kelambatan di beberapa perangkat
 
 Jangan sampai besar pasak daripada tiang.`,
   },
@@ -329,7 +381,11 @@ Gizlilik Politikası: https://money2time.com/privacy
 - "Hesaplar" sekmesi tüm para sayfalarını içerecek şekilde yenilendi
 - "Çoklu para birimi" her para birimi için bir banknotla yenilendi
 - "Saatlik değer" bir teraziyle yenilendi
+- Tekrarlayan ödemeler için takvim eklendi
+- Taksit planları için ödeme kartları eklendi
+- Ayarlara arama eklendi
 - Virgülle yazılan tutarların yanlış kaydedilmesi sorunu giderildi
+- Bazı cihazlardaki yavaşlık giderildi
 
 Ayağını yorganına göre uzat.`,
   },
@@ -352,7 +408,11 @@ Liên hệ: https://www.money2time.com/contact`,
 - Làm mới tab "Tài khoản" để gom mọi trang về tiền
 - Làm mới "Đa tiền tệ" với tờ tiền cho từng loại tiền
 - Làm mới "Giá trị giờ" với chiếc cân
+- Thêm lịch thanh toán định kỳ
+- Thêm thẻ thanh toán cho kế hoạch trả góp
+- Thêm tìm kiếm trong Cài đặt
 - Khắc phục lỗi lưu sai số tiền nhập có dấu phẩy
+- Khắc phục tình trạng chậm trên một số thiết bị
 
 Liệu cơm gắp mắm.`,
   },
@@ -375,7 +435,11 @@ Liệu cơm gắp mắm.`,
 - ปรับโฉมแท็บ "บัญชี" ให้รวมทุกหน้าเรื่องเงินไว้ด้วยกัน
 - ปรับโฉม "หลายสกุลเงิน" พร้อมธนบัตรสำหรับทุกสกุลเงิน
 - ปรับโฉม "มูลค่าต่อชั่วโมง" ด้วยตาชั่ง
+- เพิ่มปฏิทินรายการจ่ายประจำ
+- เพิ่มการ์ดบันทึกการจ่ายสำหรับแผนผ่อนชำระ
+- เพิ่มการค้นหาในการตั้งค่า
 - แก้ไขปัญหาจำนวนเงินที่พิมพ์มีจุลภาคถูกบันทึกผิด
+- แก้ไขปัญหาความช้าบนบางอุปกรณ์
 
 นกน้อยทำรังแต่พอตัว`,
   },
@@ -398,7 +462,11 @@ Kontakt: https://www.money2time.com/contact`,
 - Odświeżono kartę „Konta”, która zawiera teraz wszystkie strony o pieniądzach
 - Odświeżono „Wiele walut” z banknotem dla każdej waluty
 - Odświeżono „Stawkę godzinową” z wagą szalkową
+- Dodano kalendarz płatności cyklicznych
+- Dodano karty wpłat dla planów ratalnych
+- Dodano wyszukiwanie w ustawieniach
 - Naprawiono błędne zapisywanie kwot z przecinkiem
+- Naprawiono spowolnienia na niektórych urządzeniach
 
 Tak krawiec kraje, jak mu materii staje.`,
   },
@@ -421,7 +489,11 @@ Tak krawiec kraje, jak mu materii staje.`,
 - Оновлено вкладку «Рахунки»: тепер у ній усі грошові сторінки
 - Оновлено «Мультивалютність» із банкнотою для кожної валюти
 - Оновлено «Погодинну ставку» з шальковими терезами
+- Додано календар регулярних платежів
+- Додано картки платежів для розстрочок
+- Додано пошук у налаштуваннях
 - Виправлено хибне збереження сум, введених із комою
+- Виправлено сповільнення на деяких пристроях
 
 По своєму ліжку простягай ніжку.`,
   },
@@ -444,7 +516,11 @@ Kontakt: https://www.money2time.com/contact`,
 - Gjorde om fliken "Konton" så att den rymmer alla pengasidor
 - Gjorde om "Flera valutor" med en sedel för varje valuta
 - Gjorde om "Timvärde" med en balansvåg
+- Lade till en kalender för återkommande betalningar
+- Lade till betalningskort för avbetalningsplaner
+- Lade till sökning i inställningarna
 - Åtgärdade belopp med kommatecken som sparades fel
+- Åtgärdade långsamhet på vissa enheter
 
 Rätta munnen efter matsäcken.`,
   },
@@ -467,7 +543,11 @@ Kontakt: https://www.money2time.com/contact`,
 - Fornyet "Kontoer"-fanen slik at den samler alle pengesidene
 - Fornyet "Flere valutaer" med en seddel for hver valuta
 - Fornyet "Timeverdi" med en skålvekt
+- La til en kalender for gjentakende betalinger
+- La til betalingskort for avdragsplaner
+- La til søk i innstillingene
 - Rettet beløp med komma som ble lagret feil
+- Rettet treghet på enkelte enheter
 
 Sett tæring etter næring.`,
   },
@@ -490,7 +570,11 @@ Kontakt: https://www.money2time.com/contact`,
 - Fornyede fanen "Konti", så den samler alle pengesider
 - Fornyede "Flere valutaer" med en pengeseddel for hver valuta
 - Fornyede "Timeværdi" med en skålvægt
+- Tilføjede en kalender til tilbagevendende betalinger
+- Tilføjede betalingskort til afdragsplaner
+- Tilføjede søgning i indstillingerne
 - Rettede beløb med komma, der blev gemt forkert
+- Rettede langsommelighed på nogle enheder
 
 Man må sætte tæring efter næring.`,
   },
@@ -513,7 +597,11 @@ Hubungi Kami: https://www.money2time.com/contact`,
 - Merombak tab "Akaun" untuk memuatkan semua halaman wang
 - Merombak "Berbilang mata wang" dengan wang kertas bagi setiap mata wang
 - Merombak "Nilai jam" dengan penimbang
+- Menambah kalendar bayaran berulang
+- Menambah kad bayaran untuk pelan ansuran
+- Menambah carian dalam Tetapan
 - Membaiki jumlah dengan koma yang tersimpan salah
+- Membaiki masalah prestasi perlahan pada sesetengah peranti
 
 Ukur baju di badan sendiri.`,
   },
@@ -532,11 +620,15 @@ Sana lagi kang may kontrol sa iyong pera at sa iyong buhay.
 Mga Tuntunin ng Paggamit: https://money2time.com/terms
 Patakaran sa Privacy: https://money2time.com/privacy
 Makipag-ugnayan: https://www.money2time.com/contact`,
-    whatsNew: `- Nagdagdag ng paglilipat papunta at mula sa mga investment
-- Binago ang tab na "Mga account" para pagsamahin ang lahat ng pahina ng pera
-- Binago ang "Multi-currency" na may perang papel para sa bawat currency
+    whatsNew: `- Nagdagdag ng paglilipat sa at mula sa investment
+- Binago ang tab na "Mga account" para sa lahat ng pahina ng pera
+- Binago ang "Multi-currency" na may perang papel bawat currency
 - Binago ang "Hourly value" na may timbangan
-- Inayos ang mga halagang may kuwit na mali ang pagka-save
+- Nagdagdag ng kalendaryo ng paulit-ulit na bayarin
+- Nagdagdag ng payment card para sa hulugan
+- Nagdagdag ng paghahanap sa Settings
+- Inayos ang mga halagang may kuwit na maling na-save
+- Inayos ang kabagalan sa ilang device
 
 Kung maikli ang kumot, matutong mamaluktot.`,
   },
