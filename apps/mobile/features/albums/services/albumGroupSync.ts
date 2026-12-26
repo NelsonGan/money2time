@@ -47,7 +47,6 @@ import {
   type LocalPayment,
   type OwnPayment,
   ownPaymentsOf,
-  type SetOffAct,
   setOffActs,
   settlementBatchOf,
   settlementsByBill,
@@ -308,6 +307,23 @@ function sameRate(a: number | null, b: number): boolean {
 }
 
 /**
+ * What `existing` froze, to be rescaled to `amount`. A figure of a few cents is
+ * too coarse to read a rate from (a bill almost paid back in full), so it is
+ * passed on as a bill of 0 is, to be worked out at its frozen rate.
+ */
+function frozenFigures(existing: TxRow, amount: number, accountAmount: number | null) {
+  const coarse = (value: number | null) => value !== null && Math.abs(value) < 1;
+  const unread =
+    !sameMoney(existing.amount, amount) &&
+    (coarse(existing.reporting_amount) || coarse(accountAmount));
+  return {
+    amount: unread ? 0 : existing.amount,
+    reportingAmount: existing.reporting_amount,
+    accountAmount,
+  };
+}
+
+/**
  * The frozen currency figures of an expense of `amount`, keeping the rates
  * `existing` froze: on another account too, where only what that account
  * itself was charged can be new.
@@ -323,6 +339,19 @@ function expenseAmounts(
   'amount' | 'reportingCurrency' | 'reportingAmount' | 'fxRate' | 'accountAmount'
 > {
   const accountCurrency = accountId ? env.currencyOf(accountId) : null;
+  // The rate into the account when the figures below give none: the frozen one
+  // where it is into the account's currency, else today's.
+  const rates = () => ({
+    reportingRate:
+      existing?.fx_rate ??
+      convert(1, currency, existing?.reporting_currency ?? currency, env.rateTable).rateUsed,
+    accountRate:
+      !accountCurrency || accountCurrency === currency
+        ? null
+        : accountCurrency === existing?.reporting_currency && existing.fx_rate != null
+          ? existing.fx_rate
+          : convert(1, currency, accountCurrency, env.rateTable).rateUsed,
+  });
   const sameShape =
     existing &&
     existing.currency === currency &&
@@ -330,21 +359,9 @@ function expenseAmounts(
     existing.reporting_currency != null;
   if (sameShape) {
     const scaled = rescaleSplitAdjustedAmounts(
-      {
-        amount: existing.amount,
-        reportingAmount: existing.reporting_amount,
-        accountAmount: existing.account_amount,
-      },
+      frozenFigures(existing, amount, existing.account_amount),
       amount,
-      () => ({
-        reportingRate:
-          existing.fx_rate ??
-          convert(1, currency, existing.reporting_currency ?? currency, env.rateTable).rateUsed,
-        accountRate:
-          accountCurrency && accountCurrency !== currency
-            ? convert(1, currency, accountCurrency, env.rateTable).rateUsed
-            : null,
-      }),
+      rates,
     );
     // A rate the album fixes for its currency replaces the one the entry froze.
     const fixed =
@@ -373,24 +390,29 @@ function expenseAmounts(
       accountAmount: scaled.accountAmount,
     };
   }
-  // Moved to another account: what it cost was settled when it was written, so
-  // today's rate has no say in it. A rate the album fixes since does.
+  // Moved from one account to another: what it cost was settled when it was
+  // paid, so today's rate has no say in it. A rate the album fixes since does.
+  // One on no account until now was not paid yet: it costs what it does today.
   const albumRate = env.fixedRateFor?.(currency) ?? null;
   if (
-    existing?.fx_rate != null &&
+    existing?.account_id != null &&
+    existing.fx_rate != null &&
     existing.currency === currency &&
     existing.reporting_currency === env.reportingCurrency &&
     (albumRate === null || sameRate(existing.fx_rate, albumRate))
   ) {
     const rate = existing.fx_rate;
     const kept = rescaleSplitAdjustedAmounts(
-      {
-        amount: existing.amount,
-        reportingAmount: existing.reporting_amount,
-        accountAmount: null,
-      },
+      // Of the same currency, the other account was charged the same.
+      frozenFigures(
+        existing,
+        amount,
+        accountCurrency && env.currencyOf(existing.account_id) === accountCurrency
+          ? existing.account_amount
+          : null,
+      ),
       amount,
-      () => ({ reportingRate: rate, accountRate: null }),
+      rates,
     );
     return {
       amount: kept.amount,
@@ -400,9 +422,10 @@ function expenseAmounts(
       accountAmount:
         !accountCurrency || accountCurrency === currency
           ? null
-          : accountCurrency === env.reportingCurrency
-            ? kept.reportingAmount
-            : convert(amount, currency, accountCurrency, env.rateTable).value,
+          : (kept.accountAmount ??
+            (accountCurrency === env.reportingCurrency
+              ? kept.reportingAmount
+              : convert(amount, currency, accountCurrency, env.rateTable).value)),
     };
   }
   const reporting = convert(amount, currency, env.reportingCurrency, env.rateTable);
@@ -594,18 +617,14 @@ function lostSource(
   readLinked: LinkedRead,
 ): string | null {
   for (const split of splits) {
-    if (!split.settlementId || split.paidTransactionId) continue;
+    if (!split.settlementId) continue;
     const made = readLinked(linkedIdFor(bill.id, 'received', split.settlementId));
-    if (made?.type !== 'transfer' || made.deleted_at || !made.from_account_id) continue;
-    if (madeAfter(bill.created_at, made) && madeAfter(split.createdAt, made)) {
+    if (made?.type === 'transfer' && made.from_account_id && madeAgain(split, made, bill)) {
       return made.from_account_id;
     }
   }
   return null;
 }
-
-/** Whether something written at `at` came after the entry a payment made. */
-const madeAfter = (at: string, made: TxRow) => Date.parse(at) > Date.parse(made.created_at);
 
 /** The account the transfers of a bill's paybacks left from, or null without one. */
 function paybackSource(
@@ -623,22 +642,21 @@ function paybackSource(
 }
 
 /**
- * Whether a payment's share was made after the payment's own entry. An entry
- * is only ever made from its share, so such a share is a copy written again
- * later (its bill was missing on a phone for a while), and the account on it a
- * guess: the entry is what is left of where the money really went. Without
- * this, the sync that finds the two apart takes the guess and deletes the
- * entry, and an account's balance moves with nothing having happened.
+ * Whether a payment's share is a copy written again after its own entry
+ * (`made`) was: its bill was missing on a phone for a while, and the account
+ * on the copy is a guess. The entry is what is left of where the money really
+ * went; taking the guess would delete it, and a balance would move with
+ * nothing having happened. Such a share does not name the entry, and either is
+ * the younger of the two (an entry is only ever made from its share) or, for a
+ * phone whose clock was behind, has its bill on another account than the
+ * transfer left from (a bill the user moves takes its transfers along).
  */
-function madeAgain(
-  split: Pick<TransactionSplit, 'createdAt'>,
-  billId: string,
-  payment: LocalPayment,
-  readLinked: LinkedRead,
-): boolean {
-  if (payment.kind === 'sent_final') return false;
-  const made = readLinked(linkedIdFor(billId, payment.kind, payment.settlementId));
-  return !!made && !made.deleted_at && madeAfter(split.createdAt, made);
+function madeAgain(split: TransactionSplit, made: TxRow | null, bill: TxRow): boolean {
+  if (split.paidTransactionId || !made || made.deleted_at || made.album_group_id) return false;
+  return (
+    Date.parse(split.createdAt) > Date.parse(made.created_at) ||
+    (made.type === 'transfer' && made.from_account_id !== bill.account_id)
+  );
 }
 
 /**
@@ -663,9 +681,9 @@ function receivedBefore(
 
 /**
  * The account a payment's own entry says it went through, or null without one.
- * A bill deleted in the group took its payments' entries with it, at the same
- * moment (`removeLocalBill`): restored, they still say it. One deleted at any
- * other time was undone or moved, and says nothing.
+ * A bill deleted in the group took its payments' entries with it: as it is
+ * restored (`bill` is still its deleted entry), they say it too. Otherwise a
+ * deleted one was undone or moved, and says nothing.
  */
 function linkedAccount(
   billId: string,
@@ -673,11 +691,11 @@ function linkedAccount(
   readLinked: LinkedRead,
   bill: TxRow | null,
 ): string | null {
+  const restoring = !!bill?.deleted_at;
   // The last of the user's share is on the bill's own entry.
-  if (payment.kind === 'sent_final') return bill?.deleted_at ? bill.account_id : null;
+  if (payment.kind === 'sent_final') return restoring ? bill.account_id : null;
   const made = readLinked(linkedIdFor(billId, payment.kind, payment.settlementId));
-  if (!made || made.album_group_id) return null;
-  if (made.deleted_at && made.deleted_at !== bill?.deleted_at) return null;
+  if (!made || made.album_group_id || (made.deleted_at && !restoring)) return null;
   return payment.kind === 'received'
     ? made.type === 'transfer'
       ? made.to_account_id
@@ -685,6 +703,21 @@ function linkedAccount(
     : made.type === 'expense'
       ? made.account_id
       : null;
+}
+
+/**
+ * The shares a bill had, by its entry: the live ones, or, for one deleted in
+ * the group, those that went with it. They still say where each payment went,
+ * so a bill that is restored finds its money where it was. The latest row of
+ * a payment stands where an earlier one was replaced.
+ */
+function sharesOf(
+  entry: TxRow | null,
+  live: (id: string) => readonly TransactionSplit[],
+): readonly TransactionSplit[] {
+  if (!entry) return [];
+  if (!entry.deleted_at) return live(entry.id);
+  return transactionSplitsRepository.listDeletedByTransactionId(entry.id);
 }
 
 /**
@@ -740,6 +773,8 @@ function projectExpense(
     : loaded
       ? (loaded.splits.get(expense.id) ?? [])
       : transactionSplitsRepository.listByTransactionId(expense.id);
+  // What its payments were on: a bill coming back takes that from the shares it had.
+  const known = live ? splits : sharesOf(existing, () => []);
 
   const readLinked: LinkedRead = (id) =>
     loaded?.linked.has(id) ? (loaded.linked.get(id) ?? null) : readTx(id);
@@ -781,19 +816,8 @@ function projectExpense(
     members.find((member) => member.id === memberId)?.name ?? null;
   // What this phone chose for a payment it already holds: the account, and
   // the entry it made for it.
-  const prior = new Map<
-    string,
-    { accountId: string | null; linkedId: string | null; createdAt: string }
-  >();
-  for (const split of splits) {
-    if (split.settlementId) {
-      prior.set(split.settlementId, {
-        accountId: split.paybackAccountId,
-        linkedId: split.paidTransactionId,
-        createdAt: split.createdAt,
-      });
-    }
-  }
+  const prior = new Map<string, TransactionSplit>();
+  for (const split of known) if (split.settlementId) prior.set(split.settlementId, split);
   const payments = new Map(bill.payments.map((payment) => [payment.settlementId, payment]));
   // What the user just chose here wins, then what this phone chose before.
   const paymentAccount = (payment: LocalPayment, fallback: string | null): string | null => {
@@ -803,9 +827,13 @@ function projectExpense(
     }
     const picked = hints.accounts?.get(payment.settlementId);
     if (picked != null) return picked;
-    const known = prior.get(payment.settlementId);
-    const guessed = !!known && !known.linkedId && madeAgain(known, expense.id, payment, readLinked);
-    if (known?.accountId && !guessed) return known.accountId;
+    const share = prior.get(payment.settlementId);
+    const made =
+      payment.kind === 'sent_final'
+        ? null
+        : readLinked(linkedIdFor(expense.id, payment.kind, payment.settlementId));
+    const guessed = !!share && !!existing && madeAgain(share, made, existing);
+    if (share?.paybackAccountId && !guessed) return share.paybackAccountId;
     return linkedAccount(expense.id, payment, readLinked, existing) ?? fallback;
   };
 
@@ -825,8 +853,14 @@ function projectExpense(
   // The bill's category is the group's: the user's entry follows it.
   const categoryId = env.categoryIdFor(expense.category);
   const look = albumCategoryLook(albumCategoryIn(env.categories, expense.category));
-  // One brought back keeps the rate it had, like one that never left.
-  const amounts = expenseAmounts(env, existing, bill.amount, expense.currency, accountId);
+  // One brought back keeps the rate it had, like one that never left. A part
+  // that has become the last of the user's share (the bill was lowered) moves
+  // onto the bill's entry, at what it was paid at.
+  const lastPart = finalPayment
+    ? readLinked(linkedIdFor(expense.id, 'sent_part', finalPayment.settlementId))
+    : null;
+  const paidAs = lastPart && !lastPart.deleted_at && lastPart.type === 'expense' ? lastPart : null;
+  const amounts = expenseAmounts(env, paidAs ?? existing, bill.amount, expense.currency, accountId);
   const wrote = writeExpense(expense.id, existing, {
     type: 'expense',
     ...amounts,
@@ -902,13 +936,17 @@ function projectExpense(
   // it: what the share's own row says, else the user's "paid to" account,
   // else the bill's own. Kept as written, so a bill moved later to another
   // account leaves no earlier one behind on its unpaid shares.
-  const shareAccount = (memberId: string) =>
+  const expected = (memberId: string) =>
     rootOf(memberId)?.paybackAccountId ??
-    (tx.account_id ? (env.defaultPaybackAccountId ?? tx.account_id) : null);
+    known.find((split) => !split.isSelf && !split.partOfSplitId && split.albumMemberId === memberId)
+      ?.paybackAccountId ??
+    null;
+  const shareAccount = (memberId: string) =>
+    expected(memberId) ?? (tx.account_id ? (env.defaultPaybackAccountId ?? tx.account_id) : null);
   // Where a payment that came in goes when nobody chose: that, unless it is
   // only "paid to" in another currency than the bill's (`paybackAccountFor`).
   const expectedAccount = (memberId: string) =>
-    paybackAccountFor(env, expense.currency, tx.account_id, rootOf(memberId)?.paybackAccountId);
+    paybackAccountFor(env, expense.currency, tx.account_id, expected(memberId));
 
   // Entries a payment needs beside the bill: a transfer for money paid back
   // into another account, an expense for a part of the user's share.
@@ -923,7 +961,7 @@ function projectExpense(
         : paymentAccount(payment, expectedAccount(payment.memberId));
       if (tx.account_id && paybackAccountId && paybackAccountId !== tx.account_id) {
         paidTransactionId =
-          prior.get(payment.settlementId)?.linkedId ??
+          prior.get(payment.settlementId)?.paidTransactionId ??
           linkedIdFor(expense.id, 'received', payment.settlementId);
         linked.set(paidTransactionId, {
           id: paidTransactionId,
@@ -934,7 +972,7 @@ function projectExpense(
     } else if (payment?.kind === 'sent_part') {
       paybackAccountId = sentAccount(payment);
       paidTransactionId =
-        prior.get(payment.settlementId)?.linkedId ??
+        prior.get(payment.settlementId)?.paidTransactionId ??
         linkedIdFor(expense.id, 'sent_part', payment.settlementId);
       linked.set(paidTransactionId, {
         id: paidTransactionId,
@@ -987,43 +1025,61 @@ function projectExpense(
     // The entry a payment makes is never a bill of a group.
     if (before?.album_group_id) continue;
     if (entry.payment.kind === 'received') {
+      // The part of the share it pays now over what it paid (a lowered bill cuts it).
+      const was = prior.get(entry.payment.settlementId);
+      const scaled = (value: number) =>
+        normalizeMoneyAmount(
+          was && was.amount > 0 ? (value * entry.payment.amount) / was.amount : value,
+        );
+      const note = buildPaybackTransferNote(nameOf(entry.payment.memberId), expense.note);
       // An account still on its way to this phone: what its money is in is not
-      // known yet, and a guess would write over what the payback came to.
-      const known = (id: string | null) => !id || env.currencyOf(id) !== null;
-      if (before && !before.deleted_at && !(known(tx.account_id) && known(entry.accountId))) {
+      // known yet, and a guess would write over what the payback came to. It
+      // stays between the accounts it has, and moves once they are here.
+      const here = (id: string | null) => !id || env.currencyOf(id) !== null;
+      if (before && !before.deleted_at && !(here(tx.account_id) && here(entry.accountId))) {
+        const waiting = {
+          amount: scaled(before.amount),
+          toAmount: before.to_amount == null ? null : scaled(before.to_amount),
+          date: entry.payment.date,
+          note,
+        };
+        if (
+          !sameMoney(before.amount, waiting.amount) ||
+          !sameMoney(before.to_amount, waiting.toAmount) ||
+          before.date !== waiting.date ||
+          before.note !== waiting.note
+        ) {
+          transactionsRepository.update(entry.id, waiting);
+          changed = true;
+        }
         continue;
       }
       const fromCurrency =
         (tx.account_id ? env.currencyOf(tx.account_id) : null) || expense.currency;
       const toCurrency = (entry.accountId ? env.currencyOf(entry.accountId) : null) || fromCurrency;
-      // The part of the share it pays now over what it paid (a lowered bill cuts it).
-      const was = splits.find((split) => split.settlementId === entry.payment.settlementId);
-      const scaled = (value: number) =>
-        normalizeMoneyAmount(
-          was && was.amount > 0 ? (value * entry.payment.amount) / was.amount : value,
-        );
+      // Left alone while the bill's own rate is: only a rate the album sets reprices it.
+      const repriced = !!live && live.currency === tx.currency && live.fx_rate !== tx.fx_rate;
       const transfer = paybackTransferAmounts({
         share: entry.payment.amount,
         billCurrency: expense.currency,
         billAmount: tx.amount,
         billAccountAmount: tx.account_amount,
+        billRate: frozenAccountRate(
+          { fxRate: tx.fx_rate, reportingCurrency: tx.reporting_currency },
+          fromCurrency,
+        ),
+        settled:
+          !repriced &&
+          before?.type === 'transfer' &&
+          before.from_account_id === tx.account_id &&
+          before.currency === fromCurrency &&
+          before.amount > 0
+            ? scaled(before.amount)
+            : null,
         fromCurrency,
         toCurrency,
         rateTable: env.rateTable,
       });
-      // A bill paid back in full is at 0, with no ratio left to read its rate
-      // from: the one it froze, or what the transfer already moved, never
-      // today's (it would move the account a little with every sync).
-      if (tx.amount === 0 && tx.account_amount != null && fromCurrency !== expense.currency) {
-        const rate = frozenAccountRate(
-          { fxRate: tx.fx_rate, reportingCurrency: tx.reporting_currency },
-          fromCurrency,
-        );
-        if (rate !== null) transfer.amount = normalizeMoneyAmount(entry.payment.amount * rate);
-        else if (before?.type === 'transfer' && before.from_account_id === tx.account_id) {
-          transfer.amount = scaled(before.amount);
-        }
-      }
       // An existing payment froze its exchange rate when money moved. Syncs,
       // renames and fresh market rates must not reprice that transfer. Not
       // when the receiving side changed currency (one side has a converted
@@ -1082,7 +1138,7 @@ function projectExpense(
         fromAccountId: tx.account_id,
         toAccountId: entry.accountId,
         categoryId: null,
-        note: buildPaybackTransferNote(nameOf(entry.payment.memberId), expense.note),
+        note,
       };
       if (!before) {
         transactionsRepository.createWithId(entry.id, input);
@@ -1105,9 +1161,12 @@ function projectExpense(
     } else {
       // A part of the user's share, paid: its own expense on the account it
       // left, on the bill's day, so the bill and its parts add up to the share.
+      // One that was the last of it until the bill grew was on the bill's own
+      // entry, and keeps what it was paid at there.
+      const wasFinal = prior.get(entry.payment.settlementId)?.isPayer ? existing : null;
       const partAmounts = expenseAmounts(
         env,
-        before,
+        (before && !before.deleted_at ? before : null) ?? wasFinal ?? before,
         entry.payment.amount,
         expense.currency,
         entry.accountId,
@@ -1382,20 +1441,20 @@ function actBills(
  *
  * - The one the user picked for any of them: on the phone that recorded the
  *   act, or for one of its payments since (`ProjectHints.accounts`).
- * - Nothing net: the one they went through before, else the one most of the
- *   money came in on (the bills' own, so nothing moves between accounts).
- * - Money reached the user: the one most of it lands in as a payback, for the
- *   payments that are on none yet; the others stay where they are.
+ * - Nothing net: the one most of the money came in on (the bills' own, so
+ *   nothing moves between accounts).
+ * - Money reached the user: the one most of it lands in as a payback.
  * - Money left the user: the one their payment leaves; while that is none
  *   (someone else recorded it and the user has not picked one), what came in
  *   stays on each bill's own account.
  *
  * Money that came in on a bill on another account moves to that one by a
- * transfer between the user's own accounts. Once every payment of an act
- * went through one account it stays there, as any payment's account does:
- * moving a bill later leaves it. An act an older app spread over several
- * accounts (what came in to "paid to", what went out nowhere) is brought
- * back to one on the first sync, which takes back the paybacks it showed.
+ * transfer between the user's own accounts. That is for payments on no account
+ * yet: one that is on an account stays there, as any payment does, also when
+ * the user has put it on another than the rest since. An act an older app
+ * spread over several accounts (what came in to "paid to", what went out
+ * nowhere) is brought back to one on the first sync, which takes back the
+ * paybacks it showed.
  *
  * `received` maps a payment in to its account (null: the bill's own), and
  * `sent` a payment out to its account (null: none yet).
@@ -1434,27 +1493,33 @@ function setOffAccounts(
       read.linkedOf,
     );
   };
-  // A bill's shares as this phone holds them: none before its entry is written.
-  const splitsOf = (billId: string) => {
-    const entry = read.entryOf(billId);
-    return entry && !entry.deleted_at ? read.splitsOf(billId) : [];
-  };
+  // A bill's shares as this phone holds them (or held them, for one being
+  // restored): none before its entry is written.
+  const splitsOf = (billId: string) => sharesOf(read.entryOf(billId), read.splitsOf);
   const priorOf = (id: string) =>
-    splitsOf(legs.get(id)!.expense.id).find((split) => split.settlementId === id);
-  // One whose share was written again stays where its own entry has it: the
-  // others' accounts are guesses from the same moment, and no reason to move it.
-  const keptByEntry = (id: string): string | null => {
+    splitsOf(legs.get(id)!.expense.id)
+      .filter((split) => split.settlementId === id)
+      .pop();
+  // Where a payment is already: what its share says, or its own entry when the
+  // share is a copy written again on a guess.
+  const placeOf = (id: string): string | null => {
     const prior = priorOf(id);
     const { expense, payment } = legs.get(id)!;
-    return prior && madeAgain(prior, expense.id, payment, read.linkedOf)
-      ? linkedAccount(expense.id, payment, read.linkedOf, read.entryOf(expense.id))
-      : null;
+    const bill = read.entryOf(expense.id);
+    if (!prior || !bill) return null;
+    if (payment.kind !== 'sent_final') {
+      const made = read.linkedOf(linkedIdFor(expense.id, payment.kind, id));
+      if (madeAgain(prior, made, bill)) {
+        return linkedAccount(expense.id, payment, read.linkedOf, bill);
+      }
+    }
+    return prior.paybackAccountId;
   };
   // Where a payment goes on its own, as `projectExpense` would send it: what
   // this phone chose for it before, else the default.
   const ownAccount = (id: string): string | null => {
-    const prior = priorOf(id);
-    if (prior?.paybackAccountId && !keptByEntry(id)) return prior.paybackAccountId;
+    const place = placeOf(id);
+    if (place) return place;
     const { expense, payment } = legs.get(id)!;
     const made = linkedAccount(expense.id, payment, read.linkedOf, read.entryOf(expense.id));
     if (made || payment.kind !== 'received') return made;
@@ -1477,45 +1542,33 @@ function setOffAccounts(
     );
     return top?.[0] || null;
   };
-  // The account every payment of a nothing-net act already went through:
-  // what went out all from one, and what came in all to it. An older app
-  // sent what came in to the "paid to" account (or left it on the bill's)
-  // and what went out nowhere, which is not one.
-  const keptOf = (act: SetOffAct): string | null => {
-    const outs = act.out.map((payment) => priorOf(payment.settlementId));
-    if (!outs.every(Boolean) || new Set(outs.map((split) => split!.paybackAccountId)).size !== 1) {
-      return null;
-    }
-    // What went out on no account is what an older app left (someone else
-    // recorded it), never a place the act's money met.
-    const account = outs[0]!.paybackAccountId;
-    if (!account) return null;
-    const ins = act.in.every(
-      (payment) => priorOf(payment.settlementId)?.paybackAccountId === account,
-    );
-    return ins ? account : null;
-  };
-
   for (const act of acts) {
     const hinted = [...act.in, ...act.out]
       .map((payment) => hints.accounts?.get(payment.settlementId))
       .find((account) => account != null);
+    const placed = (payment: OwnPayment) => !!placeOf(payment.settlementId);
+    // An older app sent what came in to the "paid to" account and what went
+    // out nowhere, which is no place the act's money met.
+    const unmet = act.net <= 0 && !act.out.every(placed);
     let account: string | null;
     if (hinted) account = hinted;
-    else if (act.net === 0) account = keptOf(act) ?? most(act.in, billAccount);
-    else if (act.net > 0) {
-      // One that is new to the act joins those already on an account, unless
+    else {
+      const side = act.net >= 0 ? act.in : act.out;
+      const first = act.net === 0 ? most(act.in, billAccount) : most(side, ownAccount);
+      // A payment new to the act joins those already on an account, unless
       // most of it still waits for one.
-      const there = act.in.filter(({ settlementId }) => priorOf(settlementId)?.paybackAccountId);
-      account = most(act.in, ownAccount) && most(there.length ? there : act.in, ownAccount);
-    } else account = most(act.out, ownAccount);
-    // Without a pick, money that reached the user stays where each payment has
-    // it, even one they put on another account than the rest since.
-    const placed = (id: string) =>
-      (hinted ? null : (keptByEntry(id) ?? (act.net > 0 ? priorOf(id)?.paybackAccountId : null))) ??
-      account;
-    for (const { settlementId } of act.in) received.set(settlementId, placed(settlementId));
-    for (const { settlementId } of act.out) sent.set(settlementId, placed(settlementId));
+      const there = unmet ? [] : side.filter(placed);
+      account = first && there.length ? most(there, ownAccount) : first;
+    }
+    // Without a pick, a payment stays where it is, on another account than the
+    // rest too: only what an older app put in "paid to" that never met is moved.
+    const place = (id: string, came: boolean) => {
+      if (hinted) return account;
+      const own = placeOf(id);
+      return own && !(unmet && came && own === env.defaultPaybackAccountId) ? own : account;
+    };
+    for (const { settlementId } of act.in) received.set(settlementId, place(settlementId, true));
+    for (const { settlementId } of act.out) sent.set(settlementId, place(settlementId, false));
   }
   return { received, sent };
 }

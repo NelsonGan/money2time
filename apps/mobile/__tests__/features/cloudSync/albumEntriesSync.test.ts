@@ -615,6 +615,46 @@ it('a bill deleted in the trip and restored comes back on its account, with its 
   }
 });
 
+it('a payment another phone never saw is back where it was when its bill is restored', async () => {
+  const original = await originalPhone();
+  const second = openPhone('second', { accounts: false, ownTrip: false });
+  await second.sync();
+  receiveTrip();
+  await round(second);
+  // Paid into the wallet on one phone; the other only hears of the bill's end.
+  const paid = {
+    id: 'p5',
+    groupId: TRIP,
+    expenseId: 'hotel',
+    fromMember: 'aisha',
+    toMember: 'me',
+    amount: 300,
+    currency: 'MYR',
+    date: '2026-12-06',
+    createdBy: 'u-me',
+    createdAt: '2026-12-06T00:00:00.000Z',
+  };
+  pointAt(original);
+  groupRows.createSettlement(paid);
+  projectGroup(TRIP, env, { hints: { accounts: new Map([['p5', 'wallet']]) } });
+  const before = balances(original);
+  groupRows.softDeleteExpense(TRIP, 'hotel', 'u-aisha');
+  project(original);
+  await later();
+  pointAt(second);
+  groupRows.createSettlement(paid);
+  groupRows.softDeleteExpense(TRIP, 'hotel', 'u-aisha');
+  project(second);
+  for (const phone of [original, second, original, second]) await round(phone);
+  for (const phone of [second, original]) {
+    phone.app.connection.exec(`UPDATE album_expenses SET deleted_at = NULL`);
+    project(phone);
+    await round(phone);
+  }
+  for (const phone of [second, original]) await round(phone);
+  for (const phone of [original, second]) expect(balances(phone)).toEqual(before);
+});
+
 it('keeping this phone’s data keeps the accounts picked on it', async () => {
   const { second } = await twoCopies();
   pointAt(second);
