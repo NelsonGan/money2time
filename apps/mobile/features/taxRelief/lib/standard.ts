@@ -60,8 +60,8 @@ export interface FilingPlan {
   keep: number;
   /** Instalments and other dates of the year. */
   schedule?: readonly TaxDeadline[];
-  /** The steps, when the shared ones do not fit (a claim through an employer). */
-  guide?: readonly TaxCopy[];
+  /** The steps, by their names in `filing`, when the shared ones do not fit (a claim through an employer). */
+  guide?: readonly string[];
 }
 
 export interface CountrySpec<
@@ -209,7 +209,7 @@ function filingInfo(
       ...(incomeTypes.includes('investment') ? [gather('investments')] : []),
       gather('keep'),
     ],
-    guide: plan.guide ?? [
+    guide: plan.guide?.map((name) => step(name)) ?? [
       step('sign_in'),
       step('open'),
       ...(incomeTypes.includes('salary') ? [step('check_pay')] : []),

@@ -1,0 +1,94 @@
+import { ireland } from '~/features/taxRelief/countries/ireland';
+
+import { taxExample } from '../../helpers/taxExample';
+
+/**
+ * Income tax and USC for 2026. The recipe matches all 52 rows of the
+ * Department of Finance's 2026 tables (the first and third cases are among
+ * them); the others follow it by hand.
+ */
+const ie = (example: Parameters<typeof taxExample>[2], year = 2026) =>
+  taxExample(ireland, year, example);
+const incomeTax = (estimate: ReturnType<typeof ie>) => estimate.tax - estimate.rebates;
+const extra = (estimate: ReturnType<typeof ie>, key: string) =>
+  estimate.extras.find((one) => one.key === key)?.amount ?? 0;
+
+it('taxes a single employee', () => {
+  const estimate = ie({ income: { salary: 45_000 } });
+  expect(incomeTax(estimate)).toBe(5_200);
+  expect(extra(estimate, 'ie_usc')).toBeCloseTo(882.82, 2);
+});
+
+it('gives rent, health costs, an AVC and home working', () => {
+  const estimate = ie({
+    income: { salary: 45_000 },
+    claims: { ie_rent: 12_000, ie_health: 1_000, ie_pension: 2_000, ie_remote: 657.53 },
+  });
+  expect(estimate.line('ie_rent')).toMatchObject({ allowed: 5_000, value: 1_000 });
+  expect(incomeTax(estimate)).toBeCloseTo(3_360.55, 1);
+  expect(extra(estimate, 'ie_usc')).toBeCloseTo(882.82, 2);
+});
+
+it('gives a couple the wider band or the home carer credit, whichever is better', () => {
+  const family = { answers: { status: 'joint', homeCarer: true }, income: { salary: 55_000 } };
+  const plain = ie(family);
+  expect(incomeTax(plain)).toBe(3_450);
+  expect(extra(plain, 'ie_usc')).toBeCloseTo(1_182.82, 2);
+  expect(incomeTax(ie({ ...family, claims: { ie_mortgage: 4_000, ie_health: 800 } }))).toBe(2_890);
+});
+
+it('limits a pension payment by age and earnings', () => {
+  const estimate = ie({
+    answers: { age: '40s' },
+    income: { salary: 150_000 },
+    claims: { ie_pension: 35_000 },
+  });
+  expect(estimate.line('ie_pension').allowed).toBe(28_750);
+  expect(incomeTax(estimate)).toBe(35_700);
+  expect(extra(estimate, 'ie_usc')).toBeCloseTo(8_030.62, 2);
+});
+
+it('never pays a credit out', () => {
+  const estimate = ie({ income: { salary: 22_000 }, claims: { ie_rent: 9_000 } });
+  expect(incomeTax(estimate)).toBe(0);
+  expect(estimate.taxSaved).toBe(400);
+  expect(extra(estimate, 'ie_usc')).toBeCloseTo(259.82, 2);
+});
+
+it('adds PRSI on rent, and the landlord relief', () => {
+  const estimate = ie({
+    answers: { incomeTypes: ['salary', 'rental'], landlord: true },
+    income: { salary: 40_000 },
+    claims: { rental_income: 15_000, rental_expense: 3_000 },
+  });
+  expect(incomeTax(estimate)).toBe(7_000);
+  expect(extra(estimate, 'ie_usc')).toBeCloseTo(1_092.82, 2);
+  expect(extra(estimate, 'ie_prsi')).toBe(650);
+});
+
+it('takes 2,350 off tuition once, and widens rent in 2027 as the mortgage credit ends', () => {
+  const tuition = ie({
+    answers: { courses: 2 },
+    income: { salary: 60_000 },
+    claims: { ie_tuition: 20_000 },
+  });
+  expect(tuition.line('ie_tuition')).toMatchObject({ allowed: 11_650, value: 2_330 });
+  const next = ie({ income: { salary: 45_000 }, claims: { ie_rent: 12_000 } }, 2027);
+  expect(next.line('ie_rent').value).toBe(1_150);
+  expect(next.lines.some(({ line }) => line.key === 'ie_mortgage')).toBe(false);
+});
+
+it('exempts a small income from 65', () => {
+  const retired = { answers: { age: '65to69' }, income: { salary: 18_000 } };
+  expect(incomeTax(ie(retired))).toBe(0);
+  // 40% of the 1,000 above the limit is more than the ordinary tax after credits.
+  expect(incomeTax(ie({ ...retired, income: { other: 19_000 } }))).toBe(400);
+});
+
+it('lets an employee claim for four years, and Form 11 be filed by 31 October', () => {
+  expect(ireland.filing(2026, {}).dueDate).toBe('2030-12-31');
+  expect(ireland.filing(2026, { incomeTypes: ['business'] })).toMatchObject({
+    form: 'Form 11',
+    dueDate: '2027-10-31',
+  });
+});

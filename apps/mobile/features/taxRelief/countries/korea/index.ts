@@ -574,7 +574,6 @@ export const korea = defineCountry({
     };
   },
   filing: (y, a) => {
-    const step = (name: string) => ({ key: `tax_country.filing.${name}` });
     return a.incomeTypes.includes('business')
       ? {
           form: '종합소득세 신고서',
@@ -586,13 +585,7 @@ export const korea = defineCountry({
           form: '소득·세액공제신고서 (연말정산)',
           url: 'https://www.hometax.go.kr',
           keep: 5,
-          guide: [
-            step('kr_data'),
-            step('kr_add'),
-            step('kr_employer'),
-            step('kr_result'),
-            step('kr_missed'),
-          ],
+          guide: ['kr_data', 'kr_add', 'kr_employer', 'kr_result', 'kr_missed'],
         };
   },
 });

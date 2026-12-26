@@ -1,0 +1,500 @@
+import type { TaxContext, TaxLine } from '../../lib/rules';
+import {
+  auto,
+  between,
+  defineCountry,
+  donation,
+  expense,
+  incomeLines,
+  incomeQuestion,
+  instalment,
+  investment,
+  RESIDENT,
+  statement,
+  sum,
+  throughBands,
+} from '../../lib/standard';
+import { USA_YEARS } from './figures';
+
+const round = (value: number) => Math.round(value + 1e-6);
+/** How many started steps of `size` an amount goes past `from`. */
+const started = (amount: number, from: number, size: number) =>
+  Math.max(0, Math.ceil((amount - from) / size));
+const full = (amount: number, from: number, size: number) =>
+  Math.max(0, Math.floor((amount - from) / size));
+/** 1 up to `from`, falling evenly to 0 at `to`. */
+const fading = (amount: number, [from, to]: readonly [number, number]) =>
+  between(0, (to - amount) / (to - from), 1);
+
+/** United States federal income tax (IRS). State returns are separate. */
+export const usa = defineCountry({
+  code: 'US',
+  currency: 'USD',
+  terms: {
+    authority: 'IRS',
+    portal: 'IRS Free File',
+    login: 'ID.me',
+    document: 'W-2',
+    salary: 'Box 1, wages, tips, other compensation',
+    withheld: 'Box 2, federal income tax withheld',
+  },
+  copy: {
+    otherIncomeInfo: 'tax_country.us_other_income',
+    instalments: 'tax_country.us_estimated',
+  },
+  years: USA_YEARS,
+  questions: [
+    {
+      key: 'about',
+      questions: [
+        RESIDENT,
+        {
+          key: 'status',
+          copy: 'us_status',
+          type: 'choice',
+          options: ['single', 'joint', 'head', 'separate'],
+          initial: 'single',
+        },
+        {
+          key: 'age',
+          copy: 'us_age',
+          type: 'choice',
+          options: ['under50', '50to64', '65plus'],
+          names: { under50: '< 50', '50to64': '50-64', '65plus': '65+' },
+          initial: 'under50',
+        },
+        {
+          key: 'spouse65',
+          copy: 'us_spouse_65',
+          type: 'yes_no',
+          initial: false,
+          when: (a) => a.status === 'joint',
+        },
+        incomeQuestion(['salary', 'business', 'rental', 'investment']),
+        { key: 'workPlan', copy: 'us_work_plan', type: 'yes_no', initial: true },
+        {
+          key: 'hsa',
+          copy: 'us_hsa',
+          type: 'choice',
+          options: ['none', 'self', 'family'],
+          initial: 'none',
+        },
+      ],
+    },
+    {
+      key: 'family',
+      questions: [
+        {
+          key: 'children',
+          type: 'counts',
+          rows: [
+            { key: 'children', copy: 'child_under', params: { age: 17 } },
+            { key: 'inCare', copy: 'us_in_care' },
+            { key: 'dependents', copy: 'us_dependents' },
+            { key: 'students', copy: 'us_students' },
+            { key: 'blind', copy: 'us_blind', max: 2 },
+          ],
+        },
+      ],
+    },
+  ],
+  rules: (y, a) => {
+    const { status } = a;
+    const joint = status === 'joint';
+    const separate = status === 'separate';
+    const two = joint ? 2 : 1;
+    const half = separate ? 0.5 : 1;
+    const over65 = (a.age === '65plus' ? 1 : 0) + (a.spouse65 ? 1 : 0);
+
+    // Self-employment tax, half of it off income.
+    const selfEmployment = (c: TaxContext) => {
+      const net = Math.max(0, c.businessNet) * 0.9235;
+      if (net < 400) return 0;
+      const room = Math.max(0, y.socialSecurityCap - c.income.salary);
+      return round(0.124 * Math.min(net, room) + 0.029 * net);
+    };
+    const interest = (c: TaxContext) => c.claimed('us_interest');
+    const gains = (c: TaxContext) => c.claimed('us_dividends');
+    /** Total income; a rental loss counts up to 25,000, less at higher incomes. */
+    const totalIncome = (c: TaxContext) => {
+      const before =
+        c.income.salary + c.income.spouse + c.businessNet + interest(c) + gains(c) + c.income.other;
+      const loss = between(0, 25_000 - Math.max(0, before - 100_000) / 2, 25_000);
+      return Math.max(0, before + Math.max(-loss, c.rentalNet));
+    };
+
+    const business = a.incomeTypes.includes('business');
+    const aboveTheLine: TaxLine[] = [
+      ...(a.hsa === 'none'
+        ? []
+        : [
+            statement('us_hsa', 'health-insurance', a.hsa === 'family' ? y.hsa[1] : y.hsa[0], {
+              official: 'HSA deduction, Schedule 1 line 13 (Form 8889)',
+              law: 'IRC § 223',
+            }),
+          ]),
+      expense('us_educator', 'school', 350 * two, {
+        official: 'Educator expenses, Schedule 1 line 11',
+        law: 'IRC § 62(a)(2)(D)',
+        more: true,
+      }),
+      ...(business
+        ? [
+            statement('us_se_health', 'medical-bag', null, {
+              capOf: (c) => Math.max(0, c.businessNet - selfEmployment(c) / 2),
+              official: 'Self-employed health insurance, Schedule 1 line 17',
+              law: 'IRC § 162(l)',
+            }),
+            statement('us_se_pension', 'retirement', y.sepLimit, {
+              capOf: (c) => 0.2 * Math.max(0, c.businessNet - selfEmployment(c) / 2),
+              official: 'SEP, SIMPLE and qualified plans, Schedule 1 line 16',
+              law: 'IRC § 404',
+            }),
+          ]
+        : []),
+    ];
+    const beforeIra = (c: TaxContext) =>
+      totalIncome(c) -
+      round(selfEmployment(c) / 2) -
+      sum(aboveTheLine.map((line) => c.value(line.key)));
+    const iraCap = (a.age === 'under50' ? y.ira.cap : y.ira.from50) * two;
+    const ira = statement('us_ira', 'piggy-bank', iraCap, {
+      capOf: (c) => {
+        const share = a.workPlan ? fading(beforeIra(c), y.ira.phase[status]) : 1;
+        if (share === 0) return 0;
+        const allowed = Math.max(200, Math.ceil((iraCap * share) / 10) * 10);
+        return Math.min(allowed, c.income.salary + c.income.spouse + Math.max(0, c.businessNet));
+      },
+      official: 'IRA deduction, Schedule 1 line 20',
+      law: 'IRC § 219',
+    });
+    const loanFrom = y.studentLoan[joint ? 1 : 0];
+    const studentLoan = statement('us_student_loan', 'graduation-cap', 2_500, {
+      capOf: (c) =>
+        separate
+          ? 0
+          : 2_500 *
+            fading(beforeIra(c) - c.value('us_ira'), [
+              loanFrom,
+              loanFrom + (joint ? 30_000 : 15_000),
+            ]),
+      official: 'Student loan interest deduction, Schedule 1 line 21',
+      law: 'IRC § 221',
+    });
+    /** Adjusted gross income, what every limit below looks at. */
+    const agi = (c: TaxContext) =>
+      Math.max(0, beforeIra(c) - c.value('us_ira') - c.value('us_student_loan'));
+
+    const cut = (from: number) => (counted: number, c: TaxContext) =>
+      separate ? 0 : Math.max(0, counted - 100 * full(agi(c), from * two, 1_000));
+    const schedule1A: TaxLine[] = [
+      statement('us_overtime', 'time-clock', 12_500 * two, {
+        gives: cut(150_000),
+        rate: 1,
+        official: 'Qualified overtime compensation, Schedule 1-A',
+        law: 'IRC § 225',
+      }),
+      statement('us_tips', 'tip-jar', 25_000, {
+        gives: cut(150_000),
+        rate: 1,
+        official: 'Qualified tips, Schedule 1-A',
+        law: 'IRC § 224',
+        more: true,
+      }),
+      statement('us_car_loan', 'car', 10_000, {
+        gives: (counted, c) => Math.max(0, counted - 200 * started(agi(c), 100_000 * two, 1_000)),
+        rate: 1,
+        official: 'Qualified passenger vehicle loan interest, Schedule 1-A',
+        law: 'IRC § 163(h)(4)',
+        more: true,
+      }),
+    ];
+
+    const additions = (over65 + a.blind) * (joint || separate ? y.addition[1] : y.addition[0]);
+    const standard = y.standard[status] + additions;
+    const giftFree = 1_000 * two;
+    const cash = donation('us_charity', null, {
+      capShare: 0.6,
+      official: 'Gifts by cash or check, Form 1040 line 12f or Schedule A line 11',
+      law: 'IRC § 170',
+    });
+    const goods = donation('us_goods', null, {
+      capShare: 0.5,
+      beats: standard,
+      official: 'Gifts other than by cash, Schedule A line 12',
+      law: 'IRC § 170',
+      more: true,
+    });
+    const itemised: TaxLine[] = [
+      statement('us_mortgage', 'house', null, {
+        beats: standard,
+        official: 'Home mortgage interest, Schedule A line 8',
+        law: 'IRC § 163(h)',
+      }),
+      statement('us_salt', 'property-tax', y.salt.cap * half, {
+        capOf: (c) =>
+          half * Math.max(10_000, y.salt.cap - 0.3 * Math.max(0, agi(c) / half - y.salt.from)),
+        beats: standard,
+        official: 'State and local taxes, Schedule A line 5',
+        law: 'IRC § 164(b)',
+      }),
+      expense('us_medical', 'hospital', null, {
+        floorShare: 0.075,
+        beats: standard,
+        official: 'Medical and dental expenses, Schedule A line 1',
+        law: 'IRC § 213',
+      }),
+    ];
+    const itemisedTotal = (c: TaxContext) => {
+      const gifts = Math.max(0, c.value('us_charity') + c.value('us_goods') - 0.005 * agi(c));
+      return sum(itemised.map((line) => c.value(line.key))) + gifts;
+    };
+
+    const tax = { effect: 'tax' } as const;
+    const careRate = (c: TaxContext) => {
+      const income = agi(c);
+      const first = Math.max(0.35, 0.5 - 0.01 * started(income, 15_000, 2_000));
+      const later = started(income, 75_000 * two, 2_000 * two);
+      return Math.max(0.2, first - 0.01 * later);
+    };
+    const collegeFade = (c: TaxContext) =>
+      separate ? 0 : fading(agi(c), [80_000 * two, 90_000 * two]);
+    const careCap = a.inCare > 1 ? 6_000 : 3_000;
+    const credits: TaxLine[] = [
+      ...(a.inCare > 0
+        ? [
+            expense('us_child_care', 'childcare', careCap, {
+              ...tax,
+              capOf: (c) => (joint ? Math.min(c.income.salary, c.income.spouse) : careCap),
+              gives: (counted, c) => (separate ? 0 : round(counted * careRate(c))),
+              official: 'Child and dependent care, Form 2441',
+              law: 'IRC § 21',
+            }),
+          ]
+        : []),
+      ...(a.students > 0
+        ? [
+            expense('us_college', 'university', 4_000 * a.students, {
+              ...tax,
+              gives: (counted, c) => {
+                const each = counted / a.students;
+                const credit = Math.min(each, 2_000) + Math.max(0, each - 2_000) * 0.25;
+                return round(credit * a.students * collegeFade(c));
+              },
+              official: 'American opportunity credit, Form 8863',
+              law: 'IRC § 25A',
+            }),
+          ]
+        : []),
+      expense('us_learning', 'online-course', 10_000, {
+        ...tax,
+        rate: 0.2,
+        gives: (counted, c) => round(counted * 0.2 * collegeFade(c)),
+        official: 'Lifetime learning credit, Form 8863',
+        law: 'IRC § 25A',
+      }),
+      ...(y.saver
+        ? [
+            statement('us_saver', 'savings-jar', 2_000 * two, {
+              ...tax,
+              gives: (counted, c) => {
+                const limits = y.saver?.[status] ?? [0, 0, 0];
+                const income = agi(c);
+                const rate =
+                  income <= limits[0]
+                    ? 0.5
+                    : income <= limits[1]
+                      ? 0.2
+                      : income <= limits[2]
+                        ? 0.1
+                        : 0;
+                return counted * rate;
+              },
+              official: 'Retirement savings contributions credit, Form 8880',
+              law: 'IRC § 25B',
+              more: true,
+            }),
+          ]
+        : []),
+    ];
+
+    const senior = (c: TaxContext) =>
+      separate ? 0 : over65 * Math.max(0, 6_000 - 0.06 * Math.max(0, agi(c) - 75_000 * two));
+    const childCredits = (c: TaxContext) =>
+      Math.max(
+        0,
+        a.children * y.childCredit +
+          a.dependents * 500 -
+          50 * started(agi(c), 200_000 * two, 1_000),
+      );
+    const earned = (c: TaxContext) =>
+      c.income.salary + c.income.spouse + Math.max(0, c.businessNet - round(selfEmployment(c) / 2));
+    const middle = (amount: number) => Math.floor(amount / 50) * 50 + 25;
+    const earnedCredit = (c: TaxContext) => {
+      const [rate, upTo, most, fall, from, fromJoint] = y.earned[Math.min(a.children, 3)] ??
+        y.earned[0] ?? [0, 0, 0, 0, 0, 0];
+      if (separate || interest(c) + gains(c) > 12_200) return 0;
+      // Without children, only from 25 to 64.
+      if (a.children === 0 && a.age === '65plus') return 0;
+      const at = (income: number) => {
+        if (income <= 0) return 0;
+        const band = Math.floor(income / 50) * 50;
+        const start = joint ? fromJoint : from;
+        if (band + 50 > upTo && band <= start) return most;
+        return band + 50 <= upTo
+          ? middle(income) * rate
+          : Math.max(0, most - (middle(income) - start) * fall);
+      };
+      // Adjusted income counts only from where the credit starts to fall.
+      const start = joint ? fromJoint : from;
+      const credit = at(earned(c));
+      return round(agi(c) < start ? credit : Math.min(credit, at(agi(c))));
+    };
+
+    /** The whole return, for the lines that show what the law works out by itself. */
+    const settle = (c: TaxContext) => {
+      const income = agi(c);
+      const extra = sum(schedule1A.map((line) => c.value(line.key))) + senior(c);
+      const top = y.bands[status][5]?.[0] ?? Infinity;
+      const all = itemisedTotal(c);
+      const over = Math.max(0, income - extra - top);
+      const itemisedNet = all - 0.054 * Math.min(all, over);
+      const usual = standard + Math.min(c.value('us_charity'), giftFree);
+      const itemises = itemisedNet > usual;
+      const before = Math.max(0, income - (itemises ? itemisedNet : usual) - extra);
+      const profit = Math.max(
+        0,
+        c.businessNet -
+          round(selfEmployment(c) / 2) -
+          c.value('us_se_health') -
+          c.value('us_se_pension'),
+      );
+      const qualified = Math.min(gains(c), before);
+      const qbi =
+        c.businessNet > 0
+          ? Math.min(before, round(Math.min(0.2 * profit, 0.2 * (before - qualified))))
+          : 0;
+      const taxable = round(Math.max(0, before - qbi));
+
+      const scale = (amount: number) => {
+        if (amount >= 100_000) return round(throughBands(amount, y.bands[status]));
+        const step = amount < 3_000 ? 25 : 50;
+        return amount <= 0
+          ? 0
+          : round(throughBands(Math.floor(amount / step) * step + step / 2, y.bands[status]));
+      };
+      const ordinary = Math.max(0, taxable - gains(c));
+      const [zero, fifteen] = y.gains[status];
+      const onGains =
+        0.15 * Math.max(0, Math.min(taxable, fifteen) - Math.max(ordinary, zero)) +
+        0.2 * Math.max(0, taxable - Math.max(ordinary, fifteen));
+      const regular = Math.min(scale(ordinary) + round(onGains), scale(taxable));
+
+      // The alternative minimum tax adds the standard deduction or state tax back.
+      const base = taxable + (itemises ? c.value('us_salt') : standard) + senior(c);
+      const exemption = Math.max(
+        0,
+        y.minimum.exemption[status] - 0.5 * Math.max(0, base - y.minimum.from[status]),
+      );
+      const least = Math.max(0, base - exemption);
+      const flat = Math.min(least, Math.max(0, least - gains(c)));
+      const minimum =
+        throughBands(flat, [
+          [y.minimum.upper * half, 0.26],
+          [Infinity, 0.28],
+        ]) + (least > flat ? onGains : 0);
+      return { income, taxable, itemises, qbi, tax: Math.max(regular, round(minimum)) };
+    };
+
+    return {
+      lines: [
+        ...incomeLines(a.incomeTypes),
+        ...(a.incomeTypes.includes('investment')
+          ? [investment('us_interest', 'bank'), investment('us_dividends', 'stocks')]
+          : []),
+        ...aboveTheLine,
+        ira,
+        studentLoan,
+        ...schedule1A,
+        cash,
+        goods,
+        ...itemised,
+        ...credits,
+        auto('us_standard', 'taxes', standard, {
+          autoOf: (c) => (settle(c).itemises ? 0 : standard),
+          law: 'IRC § 63',
+        }),
+        ...(over65 > 0 ? [auto('us_senior', 'elderly', senior, { law: 'IRC § 151(d)(5)' })] : []),
+        ...(business
+          ? [
+              auto('us_se_half', 'freelance', (c) => round(selfEmployment(c) / 2), {
+                law: 'IRC § 164(f)',
+              }),
+              auto('us_qbi', 'briefcase', (c) => settle(c).qbi, { law: 'IRC § 199A' }),
+            ]
+          : []),
+        ...(a.children + a.dependents > 0
+          ? [auto('us_children', 'children', childCredits, { ...tax, law: 'IRC § 24' })]
+          : []),
+        auto('us_earned_income', 'salary', earnedCredit, { ...tax, law: 'IRC § 32' }),
+      ],
+      joint,
+      base: agi,
+      compute: (c) => {
+        const { income, taxable, tax: due } = settle(c);
+        const value = (key: string) => c.value(key);
+        const child = childCredits(c);
+        /** What comes off with one education credit, part of which may be paid out. */
+        const withStudy = (study: number, refunded: number) => {
+          const before = Math.min(due, round(value('us_child_care') + study + value('us_saver')));
+          const childUsed = Math.min(due - before, child);
+          const childBack = Math.min(
+            child - childUsed,
+            y.childRefund * a.children,
+            Math.max(0, 0.15 * (earned(c) - 2_500)),
+          );
+          return before + childUsed + round(childBack) + round(refunded);
+        };
+        // One education credit per student, so the better of the two.
+        const college = value('us_college');
+        const credited =
+          earnedCredit(c) +
+          Math.max(withStudy(college * 0.6, college * 0.4), withStudy(value('us_learning'), 0));
+
+        const working = c.income.salary + c.income.spouse + Math.max(0, c.businessNet) * 0.9235;
+        const line = joint ? 250_000 : separate ? 125_000 : 200_000;
+        const passive = interest(c) + gains(c) + Math.max(0, c.rentalNet);
+        const medicare = round(
+          0.009 * Math.max(0, working - line) +
+            0.038 * Math.min(passive, Math.max(0, income - line)),
+        );
+        const extras = [
+          { key: 'us_self_employment', amount: selfEmployment(c) },
+          { key: 'us_medicare', amount: medicare },
+        ];
+        return {
+          deductions: Math.max(0, totalIncome(c) - taxable),
+          chargeable: taxable,
+          tax: due,
+          credits: credited,
+          extras,
+          payable: due - credited + sum(extras.map(({ amount }) => amount)),
+        };
+      },
+    };
+  },
+  filing: (y, a) => ({
+    form: 'Form 1040',
+    url: 'https://www.irs.gov/filing',
+    keep: 3,
+    guide: ['us_open', 'check_pay', 'claims', 'submit', 'pay', 'us_state', 'keep'],
+    schedule: a.incomeTypes.some((type) => type !== 'salary')
+      ? [
+          instalment(`${y.year}-04-15`, 1, 4),
+          instalment(`${y.year}-06-15`, 2, 4),
+          instalment(`${y.year}-09-15`, 3, 4),
+          instalment(`${y.year + 1}-01-15`, 4, 4),
+        ]
+      : [],
+  }),
+});

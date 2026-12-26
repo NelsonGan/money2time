@@ -46,6 +46,11 @@ const en = {
   th_half_year: 'Half-year return (ภ.ง.ด.94)',
   gb_other_income:
     'Taxable pensions, benefits and other income on your return. Interest and dividends have their own rows. Leave out ISAs.',
+  ie_other_income:
+    'Taxable welfare, pensions, foreign income and other income on your return. Leave out deposit interest: DIRT on it is final.',
+  us_other_income:
+    'Pensions, the taxable part of Social Security, unemployment pay and other income on your return. Interest and dividends have their own rows.',
+  us_estimated: 'Estimated tax you paid',
   section: { donations: 'Donations' },
   section_note: { donations: 'Keep the official receipt of each gift.' },
 
@@ -88,6 +93,10 @@ const en = {
     gb_class4: 'Class 4 National Insurance',
     gb_child_benefit: 'Child Benefit charge',
     gb_gift_aid: 'Gift Aid tax to cover',
+    ie_usc: 'Universal Social Charge',
+    ie_prsi: 'PRSI',
+    us_self_employment: 'Self-employment tax',
+    us_medicare: 'Additional Medicare & investment tax',
   },
 
   filing: {
@@ -106,6 +115,8 @@ const en = {
     kr_employer: 'Give the data and your deduction form to your employer by the day they set.',
     kr_result: 'The refund, or what is still due, comes with your February pay.',
     kr_missed: 'Missed something? Claim it in the May return, or within five years.',
+    us_open: 'Open IRS Free File or your tax software and start {{form}} for {{year}}.',
+    us_state: 'Most states have a return of their own: file that too.',
   },
   checklist: {
     document: 'Your {{document}} for {{year}}, from each employer.',
@@ -350,6 +361,66 @@ const en = {
       title: 'Do you earn more than your partner?',
       info: 'Above £60,000, the higher earner of a couple pays part of Child Benefit back. Pick Yes if you live alone.',
     },
+    age: {
+      title: 'Your age at the end of {{year}}',
+    },
+    ie_status: {
+      title: 'How are you taxed?',
+      info: 'Married couples and civil partners are usually assessed together, on both incomes.',
+      options: {
+        single: 'Single',
+        joint: 'Together with my spouse',
+        widowed: 'Widowed',
+      },
+    },
+    ie_landlord: {
+      title: 'Do you get Rental Income Relief?',
+      info: 'For lets registered with the RTB that you keep letting for four years.',
+    },
+    ie_medical_card: {
+      title: 'Do you have a full medical card?',
+      info: 'It lowers USC when your income is €60,000 or less.',
+    },
+    ie_home_carer: {
+      title: 'Does one of you care for someone at home?',
+      info: 'A child, someone of 65 or older, or someone incapacitated, not a spouse. The carer earns little.',
+    },
+    ie_single_parent: {
+      title: 'Are you raising a child on your own?',
+      info: 'The child lives with you for more than half the year, and you do not live with a partner.',
+    },
+    ie_people: {
+      title: 'Which of these apply?',
+    },
+    us_status: {
+      title: 'Filing status',
+      info: 'Head of household: unmarried, and paying more than half the cost of a home you share with a child or relative. A surviving spouse with a child may pick Jointly for two years.',
+      options: {
+        single: 'Single',
+        joint: 'Married, jointly',
+        head: 'Head of household',
+        separate: 'Married, separately',
+      },
+    },
+    us_age: {
+      title: 'Your age on 31 December',
+    },
+    us_spouse_65: {
+      title: 'Is your spouse 65 or older?',
+    },
+    us_work_plan: {
+      title: 'Do you have a retirement plan at work?',
+      info: 'Box 13 of your W-2 says so. It lowers what an IRA takes off at higher incomes.',
+    },
+    us_hsa: {
+      title: 'Health savings account (HSA)',
+      info: 'With a high-deductible health plan that covers you, or your family.',
+      options: {
+        none: 'None',
+        self: 'Covers me',
+        family: 'Covers my family',
+      },
+    },
   },
   options: {
     single: 'Single',
@@ -402,6 +473,14 @@ const en = {
     tw_disabled: 'Of all these and you, with a disability card',
     tw_in_care: 'Of all these and you, needing long-term care',
     gb_children: 'Children',
+    ie_courses: 'Third-level courses you pay fees for',
+    ie_incapacitated: 'Children who are permanently incapacitated',
+    ie_relatives: 'Relatives you maintain',
+    ie_blind: 'You or your spouse, blind',
+    us_in_care: 'Children under 13, or disabled, in day care',
+    us_dependents: 'Other dependents',
+    us_students: 'Students in their first four years of college',
+    us_blind: 'You or your spouse, blind',
   },
 
   groups: {
@@ -1119,6 +1198,244 @@ const en = {
       title: 'Shares or land to charity',
       allowed: 'Listed shares or UK land given to a charity',
       not_allowed: 'Gifts to a sports club',
+    },
+    ie_dividends: {
+      title: 'Dividends',
+      allowed: 'Dividends before the 25% taken from them',
+      not_allowed: 'Deposit interest and Irish funds, taxed apart',
+    },
+    ie_personal: {
+      title: 'Personal credit',
+      allowed: 'Everyone, twice for a couple taxed together',
+    },
+    ie_work_credit: {
+      title: 'Employee & Earned Income credits',
+      allowed: 'Each of you with pay or profits',
+    },
+    ie_widowed: {
+      title: 'Widowed credit',
+      allowed: 'A widowed person without a single parent’s credit',
+    },
+    ie_single_parent: {
+      title: 'Single parent credit',
+      allowed: 'A child living with you, and a wider standard band',
+    },
+    ie_home_carer: {
+      title: 'Home carer credit',
+      allowed: 'A spouse caring at home, when it beats the wider band',
+    },
+    ie_incapacitated: {
+      title: 'Incapacitated child',
+      allowed: 'Each child permanently unable to support themselves',
+    },
+    ie_relatives: {
+      title: 'Dependent relatives',
+      allowed: 'Relatives with a small income you maintain',
+    },
+    ie_age: {
+      title: 'Age credit',
+      allowed: 'You or your spouse, 65 or older',
+    },
+    ie_blind: {
+      title: 'Blind person’s credit',
+      allowed: 'With an eye specialist’s certificate',
+    },
+    ie_landlord: {
+      title: 'Rental Income Relief',
+      allowed: 'A fifth of your rental profit, up to a limit',
+    },
+    ie_health: {
+      title: 'Health expenses',
+      allowed:
+        'GP, consultant and hospital bills, prescribed medicines\nCrowns, root canals and braces, with Form Med 2',
+      not_allowed: 'Fillings, cleaning, eye tests and glasses\nWhat insurance paid back',
+    },
+    ie_rent: {
+      title: 'Rent',
+      allowed: 'Your home, or a student child’s in approved digs',
+      not_allowed: 'Deposits and bills\nTenancies with HAP or RAS, or with a parent as landlord',
+    },
+    ie_tuition: {
+      title: 'College fees',
+      allowed:
+        'Tuition and the student contribution, once per claim above the part that does not count',
+      not_allowed: 'Registration and exam fees\nWhat a grant or employer paid',
+    },
+    ie_mortgage: {
+      title: 'Mortgage interest',
+      allowed:
+        'How much more interest you paid than in 2022, on your main home\nA balance of €80,000 to €500,000 at the end of 2022',
+      not_allowed: 'Rental property\nAll of the interest: only the increase counts',
+    },
+    ie_employer_insurance: {
+      title: 'Health insurance from work',
+      allowed: 'The premium your employer paid for you',
+      not_allowed: 'A policy you pay yourself: it is already cheaper',
+    },
+    ie_pension: {
+      title: 'Pension payments',
+      allowed: 'AVCs, a PRSA or RAC you paid yourself',
+      not_allowed: 'What payroll already took before tax\nYour employer’s contributions',
+    },
+    ie_flat_rate: {
+      title: 'Flat rate expenses',
+      allowed: 'The fixed amount for your job on Revenue’s list, such as nurse or teacher',
+      not_allowed: 'Jobs that are not on the list',
+    },
+    ie_remote: {
+      title: 'Working from home',
+      allowed: 'Electricity, heating and broadband for the days you worked at home',
+      not_allowed: 'Laptops and furniture\nWhat your employer paid towards it',
+    },
+    ie_work_costs: {
+      title: 'Other job expenses',
+      allowed: 'Statutory registration, tools and uniforms your job requires',
+      not_allowed: 'Commuting, courses and union fees',
+    },
+    ie_nursing_home: {
+      title: 'Nursing home',
+      allowed: 'Fees you pay for care with 24-hour nursing',
+      not_allowed: 'The HSE’s part of Fair Deal',
+    },
+    ie_carer: {
+      title: 'Employing a carer',
+      allowed: 'Someone you employ to care for an incapacitated relative',
+      not_allowed: 'Housekeepers\nCosts the HSE paid',
+    },
+    ie_income_protection: {
+      title: 'Income protection',
+      allowed: 'Approved policies that replace your pay when ill',
+      not_allowed: 'Premiums payroll already took before tax',
+    },
+    ie_maintenance: {
+      title: 'Maintenance',
+      allowed: 'Payments to a former partner under a court order or deed',
+      not_allowed: 'Payments for children\nVoluntary payments',
+    },
+    us_interest: {
+      title: 'Interest & ordinary dividends',
+      allowed: 'Bank interest and dividends taxed at your normal rate',
+      not_allowed: 'Municipal bond interest',
+    },
+    us_dividends: {
+      title: 'Qualified dividends & long-term gains',
+      allowed: 'Box 1b of your 1099-DIV\nGains on assets held for more than a year',
+      not_allowed: 'Gains on assets held for a year or less',
+    },
+    us_standard: {
+      title: 'Standard deduction',
+      allowed: 'Everyone who does not itemise more\nMore at 65, or when blind',
+    },
+    us_senior: {
+      title: 'Senior deduction',
+      allowed: 'You or your spouse, 65 or older, less at higher incomes',
+    },
+    us_se_half: {
+      title: 'Half of self-employment tax',
+      allowed: 'Anyone paying self-employment tax',
+    },
+    us_qbi: {
+      title: 'Business income deduction',
+      allowed: 'A fifth of your business profit',
+    },
+    us_children: {
+      title: 'Child Tax Credit',
+      allowed:
+        'Children under 17 with a Social Security number\nA smaller amount for other dependents',
+    },
+    us_earned_income: {
+      title: 'Earned Income Credit',
+      allowed: 'Lower wages or profits, mostly with children\nPaid out even when you owe no tax',
+    },
+    us_charity: {
+      title: 'Donations',
+      allowed: 'Card, check or payroll gifts to a charity\nSome count without itemising',
+      not_allowed: 'Gifts to people or political campaigns\nRaffle tickets',
+    },
+    us_goods: {
+      title: 'Donated goods',
+      allowed: 'Clothes, furniture and shares given to a charity, at what they are worth now',
+      not_allowed: 'Your time\nItems in poor condition',
+    },
+    us_mortgage: {
+      title: 'Mortgage interest',
+      allowed: 'Interest on up to $750,000 borrowed to buy, build or improve your home',
+      not_allowed: 'Repayments of the loan itself\nEquity loans spent on something else',
+    },
+    us_salt: {
+      title: 'State & local taxes',
+      allowed: 'State income or sales tax, and property tax',
+      not_allowed: 'Federal and payroll taxes\nFees for services',
+    },
+    us_medical: {
+      title: 'Medical expenses',
+      allowed: 'Doctors, dentists, prescriptions and premiums you paid yourself',
+      not_allowed: 'Cosmetic surgery\nPremiums taken from your pay before tax',
+    },
+    us_ira: {
+      title: 'Traditional IRA',
+      allowed: 'Payments for the year, up to the filing deadline',
+      not_allowed: 'Roth IRA and 401(k) payments',
+    },
+    us_student_loan: {
+      title: 'Student loan interest',
+      allowed: 'Interest on your 1098-E',
+      not_allowed: 'Repayments of the loan itself\nLoans from family',
+    },
+    us_hsa: {
+      title: 'Health savings account',
+      allowed: 'What you paid in yourself',
+      not_allowed: 'What your employer or payroll paid in',
+    },
+    us_educator: {
+      title: 'Educator expenses',
+      allowed: 'Classroom supplies for teachers and aides, kindergarten to grade 12',
+      not_allowed: 'Homeschooling',
+    },
+    us_se_health: {
+      title: 'Self-employed health insurance',
+      allowed: 'Premiums for you and your family',
+      not_allowed: 'Months when a plan at work was open to you',
+    },
+    us_se_pension: {
+      title: 'SEP or solo plan',
+      allowed: 'Your payments into a SEP IRA or solo 401(k)',
+      not_allowed: 'A Roth plan',
+    },
+    us_overtime: {
+      title: 'Overtime',
+      allowed: 'The extra half of time-and-a-half pay, in box 12 of your W-2',
+      not_allowed: 'Holiday pay\nOvertime only a contract gives',
+    },
+    us_tips: {
+      title: 'Tips',
+      allowed: 'Cash and card tips in jobs on the IRS list',
+      not_allowed: 'Automatic service charges',
+    },
+    us_car_loan: {
+      title: 'Car loan interest',
+      allowed: 'A new, US-assembled car for your own use, on a loan from 2025',
+      not_allowed: 'Used and leased cars',
+    },
+    us_child_care: {
+      title: 'Child & dependent care',
+      allowed: 'Day care, nanny or day camp so that you can work',
+      not_allowed: 'Overnight camps and school fees\nWhat a care FSA paid',
+    },
+    us_college: {
+      title: 'College: first four years',
+      allowed: 'Tuition, fees and course books for a student at least half-time',
+      not_allowed: 'Room, board and transport',
+    },
+    us_learning: {
+      title: 'Other courses',
+      allowed: 'Tuition for any later year, graduate school or a job skill',
+      not_allowed: 'A student you claim the college credit for',
+    },
+    us_saver: {
+      title: 'Saver’s credit',
+      allowed: 'What you paid into an IRA or 401(k), on a lower income',
+      not_allowed: 'Full-time students and dependents',
     },
     any_business_income: {
       title: 'Business income',
