@@ -33,15 +33,19 @@ export function BudgetPane(
   // The widgets show the running month, so their link opens on it, not on the
   // month last turned to: with a new pager, as a hidden one does not scroll.
   const [opened, setOpened] = useState(0);
+  const { transactions } = useTransactions();
+  const personScope = usePersonScopeState(useOpenLedgerPeople(), transactions);
+  const selectPerson = personScope?.select;
   useEffect(
     () =>
       subscribeMoneyPageRequest((page) => {
-        if (page === 'budget') setOpened((count) => count + 1);
+        if (page !== 'budget') return;
+        setOpened((count) => count + 1);
+        // And they count everyone in a shared ledger.
+        selectPerson?.(null);
       }),
-    [],
+    [selectPerson],
   );
-  const { transactions } = useTransactions();
-  const personScope = usePersonScopeState(useOpenLedgerPeople(), transactions);
   const renderTop = useCallback(
     ({ monthLabel, rangeLabel, edges, focus }: BudgetPageState) => (
       // As wide as the tab's other pages, over pages that swipe across all of it.

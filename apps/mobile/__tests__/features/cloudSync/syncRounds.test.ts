@@ -601,6 +601,53 @@ describe('settings a later update adds', () => {
       stay_on_money_page: 1,
     });
   });
+
+  it('are taken by a phone that updated before this was kept', async () => {
+    enableCapture();
+    app.exec(`UPDATE sync_state SET value = NULL
+      WHERE key IN ('settings_added', 'settings_121_checked')`);
+    app.exec("UPDATE settings SET locale = 'fr'");
+    await engine.syncNow();
+    expect(saved()).toEqual({ pages: ORDER, stays: 1 });
+    expect(cloudRow('primary')).toMatchObject({ locale: 'fr', money_pages_json: ORDER });
+  });
+
+  it('are shown by the next sync when the one that took them failed', async () => {
+    app.exec("UPDATE settings SET locale = 'fr'");
+    pushError = new Error('offline');
+    await expect(engine.syncNow()).rejects.toThrow('offline');
+    expect(saved()).toEqual({ pages: ORDER, stays: 1 });
+    pushError = null;
+    expect((await engine.syncNow()).appliedRows).toBeGreaterThan(0);
+    expect((await engine.syncNow()).appliedRows).toBe(0);
+  });
+
+  it.each([
+    [
+      'this phone replaced the cloud',
+      () => {
+        app.exec(`UPDATE settings SET money_pages_json = '["items"]', stay_on_money_page = 1`);
+        return engine.uploadAllReplacingCloud();
+      },
+    ],
+    ['the cloud replaced this phone', () => engine.replaceLocalWithCloud()],
+    [
+      'migration 118 merged them',
+      () => {
+        app.exec(`INSERT OR REPLACE INTO sync_state VALUES ('settings_118_queued', 'locale')`);
+        app.exec("UPDATE settings SET locale = 'fr'");
+        return engine.syncNow();
+      },
+    ],
+  ])('stay as the user leaves them once %s', async (_name, settle) => {
+    enableCapture();
+    await settle();
+    expect(saved()).toMatchObject({ stays: 1 });
+    app.exec('UPDATE settings SET money_pages_json = NULL, stay_on_money_page = 0');
+    await engine.syncNow();
+    expect(saved()).toEqual({ pages: null, stays: 0 });
+    expect(cloudRow('primary')).toMatchObject({ money_pages_json: null, stay_on_money_page: 0 });
+  });
 });
 
 it('sends whether investments count after taking a cloud copy from before that setting', async () => {
