@@ -1519,7 +1519,7 @@
     "tax": {
       "edit": "Modifier dans l'app",
       "profileLabel": "Profil fiscal",
-      "profile": "{name} · {year} · Form {form}",
+      "profile": "{name} · {year} · {form}",
       "profileShort": "{name} · {year}",
       "emptyTitle": "Payez moins d’impôt cette année",
       "emptyBody": "Créez un profil fiscal dans l'app pour voir ici vos allègements, déductions et remboursement estimé.",
@@ -1566,7 +1566,7 @@
       "receipts": "{count, plural, one {# reçu} other {# reçus}}",
       "notConverted": "Pas en {currency}",
       "filing": "Déclaration",
-      "formDue": "Form {form} · à rendre le {date}",
+      "formDue": "{form} · à rendre le {date}",
       "grace": "e-Filing est généralement permis jusqu’au {date}.",
       "deadlines": {
         "cp500_instalment": "Acompte CP500 {n} sur 6",

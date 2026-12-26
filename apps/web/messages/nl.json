@@ -1519,7 +1519,7 @@
     "tax": {
       "edit": "Bewerken in de app",
       "profileLabel": "Belastingprofiel",
-      "profile": "{name} · {year} · Formulier {form}",
+      "profile": "{name} · {year} · {form}",
       "profileShort": "{name} · {year}",
       "emptyTitle": "Betaal dit jaar minder belasting",
       "emptyBody": "Maak in de app een belastingprofiel aan om hier je aftrekposten, claims en geschatte teruggave te zien.",
@@ -1566,7 +1566,7 @@
       "receipts": "{count, plural, one {# bon} other {# bonnen}}",
       "notConverted": "Niet in {currency}",
       "filing": "Aangifte",
-      "formDue": "Formulier {form} · uiterlijk {date}",
+      "formDue": "{form} · uiterlijk {date}",
       "grace": "Aangifte via e-Filing is meestal toegestaan tot {date}.",
       "deadlines": {
         "cp500_instalment": "CP500-termijn {n} van 6",

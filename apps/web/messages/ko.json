@@ -1519,7 +1519,7 @@
     "tax": {
       "edit": "앱에서 수정",
       "profileLabel": "세금 프로필",
-      "profile": "{name} · {year} · Form {form}",
+      "profile": "{name} · {year} · {form}",
       "profileShort": "{name} · {year}",
       "emptyTitle": "올해 세금을 줄이세요",
       "emptyBody": "앱에서 세금 프로필을 만들면 공제, 청구, 예상 환급액이 여기에 표시됩니다.",
@@ -1566,7 +1566,7 @@
       "receipts": "{count, plural, other {영수증 #장}}",
       "notConverted": "{currency} 아님",
       "filing": "신고",
-      "formDue": "Form {form} · 마감 {date}",
+      "formDue": "{form} · 마감 {date}",
       "grace": "e-Filing은 보통 {date}까지 허용됩니다.",
       "deadlines": {
         "cp500_instalment": "CP500 분할금 {n} / 6",

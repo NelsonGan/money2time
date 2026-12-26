@@ -1519,7 +1519,7 @@
     "tax": {
       "edit": "Rediger i appen",
       "profileLabel": "Skatteprofil",
-      "profile": "{name} · {year} · Form {form}",
+      "profile": "{name} · {year} · {form}",
       "profileShort": "{name} · {year}",
       "emptyTitle": "Betal mindre skat i år",
       "emptyBody": "Opret en skatteprofil i appen for at se dine fradrag, krav og forventede tilbagebetaling her.",
@@ -1566,7 +1566,7 @@
       "receipts": "{count, plural, one {# kvittering} other {# kvitteringer}}",
       "notConverted": "Ikke i {currency}",
       "filing": "Indberetning",
-      "formDue": "Form {form} · frist {date}",
+      "formDue": "{form} · frist {date}",
       "grace": "e-Filing er som regel tilladt til {date}.",
       "deadlines": {
         "cp500_instalment": "CP500-rate {n} af 6",

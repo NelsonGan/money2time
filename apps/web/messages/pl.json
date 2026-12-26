@@ -1519,7 +1519,7 @@
     "tax": {
       "edit": "Edytuj w aplikacji",
       "profileLabel": "Profil podatkowy",
-      "profile": "{name} · {year} · Form {form}",
+      "profile": "{name} · {year} · {form}",
       "profileShort": "{name} · {year}",
       "emptyTitle": "Zapłać w tym roku mniej podatku",
       "emptyBody": "Utwórz profil podatkowy w aplikacji, aby zobaczyć tu swoje ulgi, odliczenia i szacowany zwrot.",
@@ -1566,7 +1566,7 @@
       "receipts": "{count, plural, one {# paragon} few {# paragony} many {# paragonów} other {# paragonu}}",
       "notConverted": "Nie w {currency}",
       "filing": "Rozliczenie",
-      "formDue": "Form {form} · termin {date}",
+      "formDue": "{form} · termin {date}",
       "grace": "e-Filing jest zwykle dozwolony do {date}.",
       "deadlines": {
         "cp500_instalment": "Rata CP500 {n} z 6",

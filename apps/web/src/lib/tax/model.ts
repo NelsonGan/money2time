@@ -15,12 +15,14 @@ import {
   estimateTax,
   parseIncome,
   taxCountryRules,
+  taxPeriod,
   transactionValueIn,
   type TaxEstimate,
   type TaxFilingInfo,
   type TaxIncomeFigures,
   type TaxLine,
   type TaxLineResult,
+  type TaxPeriod,
   type TaxYearRules,
 } from "./engine.ts";
 
@@ -89,10 +91,11 @@ function parseObject(raw: string | null | undefined): Record<string, unknown> {
   }
 }
 
-/** Whether a stored entry date falls in `year`, on the phone's own clock (the app's `inTaxYear`). */
-function inTaxYear(entry: Pick<TransactionRow, "date">, year: number): boolean {
+/** Whether a stored entry date falls in the tax year, on the phone's own clock (the app's `inTaxYear`). */
+function inTaxYear(entry: Pick<TransactionRow, "date">, period: TaxPeriod): boolean {
   const date = parseLocalDate(entry.date);
-  return (date ? dayKeyOf(date) : String(entry.date ?? "")).slice(0, 4) === String(year);
+  const day = date ? dayKeyOf(date) : String(entry.date ?? "").slice(0, 10);
+  return day >= period.start && day <= period.end;
 }
 
 const live = <T extends { deleted_at?: string | null }>(rows: T[] | undefined): T[] => (rows ?? []).filter((row) => !row.deleted_at);
@@ -122,6 +125,7 @@ export function taxProfileView(
   const country = taxCountryRules(profile.country);
   const rules = country?.rules(profile.year, profile.answers);
   if (!country || !rules) return null;
+  const period = taxPeriod(country, profile.year);
 
   const entryValue = (id: string) => {
     const entry = transactionById.get(id);
@@ -158,7 +162,7 @@ export function taxProfileView(
     if (!line) continue;
     if (transactionId) {
       if (!transaction) continue;
-      if (claim.amount == null && (transaction.type !== line.entryType || !inTaxYear(transaction, profile.year))) continue;
+      if (claim.amount == null && (transaction.type !== line.entryType || !inTaxYear(transaction, period))) continue;
     }
     const amount = claim.amount ?? null;
     const value = claimValue({ amount, transactionId }, entryValue);

@@ -1519,7 +1519,7 @@
     "tax": {
       "edit": "Змінити в застосунку",
       "profileLabel": "Податковий профіль",
-      "profile": "{name} · {year} · Form {form}",
+      "profile": "{name} · {year} · {form}",
       "profileShort": "{name} · {year}",
       "emptyTitle": "Платіть менше податку цього року",
       "emptyBody": "Створіть податковий профіль у застосунку, щоб бачити тут пільги, заявлені витрати й орієнтовне повернення.",
@@ -1566,7 +1566,7 @@
       "receipts": "{count, plural, one {# чек} few {# чеки} many {# чеків} other {# чека}}",
       "notConverted": "Не в {currency}",
       "filing": "Декларація",
-      "formDue": "Form {form} · до {date}",
+      "formDue": "{form} · до {date}",
       "grace": "e-Filing зазвичай приймають до {date}.",
       "deadlines": {
         "cp500_instalment": "Внесок CP500 {n} із 6",

@@ -1,53 +1,86 @@
-import { TAX_COPY, type TaxGuideCopy } from "./copy.generated.ts";
 import type { TaxLine, TaxLineSection } from "./engine.ts";
 
-/** The app's catalog for a website locale: `en-my` reads `en`'s. */
-function catalog(locale: string) {
-  return TAX_COPY[locale] ?? TAX_COPY[locale.split("-")[0]] ?? TAX_COPY.en;
+/** What the app calls Tax Relief's lines, sections and limits in one language (`copy/<language>.json`, by `scripts/sync-tax-copy.mjs`). */
+export type TaxCopy = {
+  /** "Form {{form}}", for returns known by letters. */
+  formName: string;
+  /** Estimates only, from {{authority}}. */
+  disclaimer: string;
+  /** "Instalment {{n}} of {{count}}". */
+  instalment: string;
+  /** What comes off income, where a country has no reliefs of its own name. */
+  deductions: string;
+  sections: Record<string, string>;
+  sectionNotes: Record<string, string>;
+  lines: Record<string, string>;
+  lineNotes: Record<string, TaxNotes>;
+  groups: Record<string, string>;
+  groupNotes: Record<string, TaxNotes>;
+};
+type TaxNotes = { allowed: string; notAllowed: string };
+type Guide = { allowed: string[]; notAllowed: string[] };
+
+/** The languages the app has: any other page language reads English. */
+const LANGUAGES = new Set(
+  "da de en es fil fr hi id it ja ko ms nb nl pl pt ru sv th tr uk vi zh".split(" "),
+);
+
+const loaded = new Map<string, Promise<TaxCopy>>();
+
+/** The app's tax copy for a page language (`en-my` reads `en`'s), loaded when Tax Relief opens and kept. */
+export function loadTaxCopy(locale: string): Promise<TaxCopy> {
+  const base = locale.toLowerCase().split("-")[0] ?? "en";
+  const language = LANGUAGES.has(base) ? base : "en";
+  let copy = loaded.get(language);
+  if (!copy) {
+    copy = import(`./copy/${language}.json`).then((module) => module.default as TaxCopy);
+    // A failed download is asked for again next time.
+    copy.catch(() => loaded.delete(language));
+    loaded.set(language, copy);
+  }
+  return copy;
 }
 
-function splitGuide(raw: string): string[] {
-  return raw
-    .split("\n")
-    .map((item) => item.trim())
-    .filter(Boolean);
+/** The app's `{{name}}` blanks, filled. */
+export function fillCopy(text: string, params: Readonly<Record<string, string | number>> = {}): string {
+  return text.replace(/\{\{(\w+)\}\}/g, (blank, name: string) => String(params[name] ?? blank));
 }
 
-function toGuide(entry: TaxGuideCopy | undefined): { allowed: string[]; notAllowed: string[] } {
-  return {
-    allowed: splitGuide(entry?.allowed ?? ""),
-    notAllowed: splitGuide(entry?.notAllowed ?? ""),
-  };
+function toGuide(notes: TaxNotes | undefined): Guide {
+  const split = (raw = "") =>
+    raw
+      .split("\n")
+      .map((item) => item.trim())
+      .filter(Boolean);
+  return { allowed: split(notes?.allowed), notAllowed: split(notes?.notAllowed) };
 }
 
-/** A line's title as the app has it (`lineTitle`), in the page's language, else English, else its key. */
-export function taxLineTitle(line: Pick<TaxLine, "key" | "copyKey">, locale: string): string {
-  const key = line.copyKey ?? line.key;
-  return catalog(locale).lines[key] ?? TAX_COPY.en.lines[key] ?? line.key;
+/** A line's title as the app has it (`lineTitle`), else its key. */
+export function taxLineTitle(copy: TaxCopy, line: Pick<TaxLine, "key" | "copyKey">): string {
+  return copy.lines[line.copyKey ?? line.key] ?? line.key;
 }
 
-/** Allowed / Not allowed bullet points for a single line, in the page's language, else English. */
-export function taxLineGuide(line: Pick<TaxLine, "key" | "copyKey">, locale: string): { allowed: string[]; notAllowed: string[] } {
-  const key = line.copyKey ?? line.key;
-  return toGuide(catalog(locale).lineNotes?.[key] ?? TAX_COPY.en.lineNotes?.[key]);
+/** Allowed / Not allowed bullet points for a single line. */
+export function taxLineGuide(copy: TaxCopy, line: Pick<TaxLine, "key" | "copyKey">): Guide {
+  return toGuide(copy.lineNotes[line.copyKey ?? line.key]);
 }
 
 /** A shared limit's name as the app has it (`groupTitle`): "Medical". */
-export function taxGroupTitle(groupKey: string, locale: string): string {
-  return catalog(locale).groups?.[groupKey] ?? TAX_COPY.en.groups?.[groupKey] ?? groupKey;
+export function taxGroupTitle(copy: TaxCopy, groupKey: string): string {
+  return copy.groups[groupKey] ?? groupKey;
 }
 
-/** Allowed / Not allowed bullet points for a shared-limit group, in the page's language, else English. */
-export function taxGroupGuide(groupKey: string, locale: string): { allowed: string[]; notAllowed: string[] } {
-  return toGuide(catalog(locale).groupNotes?.[groupKey] ?? TAX_COPY.en.groupNotes?.[groupKey]);
+/** Allowed / Not allowed bullet points for a shared-limit group. */
+export function taxGroupGuide(copy: TaxCopy, groupKey: string): Guide {
+  return toGuide(copy.groupNotes[groupKey]);
 }
 
-/** A section's heading as the app has it (`tax_relief.section.<section>`). */
-export function taxSectionName(section: TaxLineSection | string, locale: string): string {
-  return catalog(locale).sections[section] ?? TAX_COPY.en.sections[section] ?? section;
+/** A section's heading as the app has it. */
+export function taxSectionName(copy: TaxCopy, section: TaxLineSection | string): string {
+  return copy.sections[section] ?? section;
 }
 
-/** A section's short helper note as the app has it (`tax_relief.section_note.<section>`). */
-export function taxSectionNote(section: TaxLineSection | string, locale: string): string {
-  return catalog(locale).sectionNotes?.[section] ?? TAX_COPY.en.sectionNotes?.[section] ?? "";
+/** A section's short helper note as the app has it. */
+export function taxSectionNote(copy: TaxCopy, section: TaxLineSection | string): string {
+  return copy.sectionNotes[section] ?? "";
 }

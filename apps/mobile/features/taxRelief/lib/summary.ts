@@ -1,14 +1,14 @@
 import { I18n } from '~/lib/i18n';
 
 import type { TaxProfileView } from '../hooks/useTaxProfileView';
-import { countryText, formName, lineTitle } from './copy';
+import { countryText, formName, lineTitle, taxText } from './copy';
 import { formatTaxMoney } from './format';
 import { isReliefLine } from './rules';
 
 /**
  * The profile as plain text to copy into e-Filing: each relief that counts,
- * in the page's order, then income, donations and zakat, then
- * the estimate. Reads the current locale.
+ * in the page's order and by the return's own name for it, then income,
+ * donations and zakat, then the estimate. Reads the current locale.
  */
 export function filingSummaryText(view: TaxProfileView): string {
   const { profile, rules, estimate, filing } = view;
@@ -25,11 +25,29 @@ export function filingSummaryText(view: TaxProfileView): string {
   for (const result of estimate.lines) {
     if (!isReliefLine(result.line) || result.allowed <= 0) continue;
     const count = view.claimsByLine.get(result.line.key)?.length ?? 0;
+    const note = result.assumed
+      ? taxText('estimated')
+      : count > 1
+        ? I18n.t('tax_relief.item_count', { count })
+        : count === 1
+          ? I18n.t('tax_relief.item_count_one')
+          : '';
+    const place = result.line.official ? ` [${result.line.official}]` : '';
     lines.push(
-      `- ${lineTitle(result.line)}: ${money(result.allowed)}${count > 1 ? ` (${I18n.t('tax_relief.item_count', { count })})` : count === 1 ? ` (${I18n.t('tax_relief.item_count_one')})` : ''}`,
+      `- ${lineTitle(result.line)}${place}: ${money(result.allowed)}${note ? ` (${note})` : ''}`,
     );
   }
-  lines.push(`${I18n.t('tax_relief.filing.summary_total')}: ${money(estimate.reliefs)}`, '');
+  lines.push(
+    ...(rules.compute
+      ? [
+          `${countryText(view.country, 'reliefsLabel')}: ${money(estimate.reliefs)}`,
+          ...(estimate.rebates > 0
+            ? [`${countryText(view.country, 'rebatesLabel')}: ${money(estimate.rebates)}`]
+            : []),
+        ]
+      : [`${I18n.t('tax_relief.filing.summary_total')}: ${money(estimate.reliefs)}`]),
+    '',
+  );
 
   const other = estimate.lines.filter((result) => !isReliefLine(result.line) && result.claimed > 0);
   if (other.length > 0) {

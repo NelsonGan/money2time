@@ -1519,7 +1519,7 @@
     "tax": {
       "edit": "In der App bearbeiten",
       "profileLabel": "Steuerprofil",
-      "profile": "{name} · {year} · Form {form}",
+      "profile": "{name} · {year} · {form}",
       "profileShort": "{name} · {year}",
       "emptyTitle": "Zahle dieses Jahr weniger Steuern",
       "emptyBody": "Lege in der App ein Steuerprofil an, um hier deine Erleichterungen, Ansprüche und die geschätzte Erstattung zu sehen.",
@@ -1566,7 +1566,7 @@
       "receipts": "{count, plural, one {# Beleg} other {# Belege}}",
       "notConverted": "Nicht in {currency}",
       "filing": "Abgabe",
-      "formDue": "Form {form} · fällig am {date}",
+      "formDue": "{form} · fällig am {date}",
       "grace": "e-Filing ist meist bis {date} möglich.",
       "deadlines": {
         "cp500_instalment": "CP500-Rate {n} von 6",

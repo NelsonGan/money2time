@@ -1519,7 +1519,7 @@
     "tax": {
       "edit": "ऐप में बदलें",
       "profileLabel": "टैक्स प्रोफ़ाइल",
-      "profile": "{name} · {year} · Form {form}",
+      "profile": "{name} · {year} · {form}",
       "profileShort": "{name} · {year}",
       "emptyTitle": "इस साल कम टैक्स दें",
       "emptyBody": "अपने रिलीफ, क्लेम और अनुमानित रिफंड यहां देखने के लिए ऐप में टैक्स प्रोफ़ाइल सेट करें।",
@@ -1566,7 +1566,7 @@
       "receipts": "{count, plural, one {# रसीद} other {# रसीदें}}",
       "notConverted": "{currency} में नहीं",
       "filing": "फ़ाइलिंग",
-      "formDue": "Form {form} · अंतिम तिथि {date}",
+      "formDue": "{form} · अंतिम तिथि {date}",
       "grace": "e-Filing आम तौर पर {date} तक चलती है।",
       "deadlines": {
         "cp500_instalment": "CP500 की किस्त {n}/6",

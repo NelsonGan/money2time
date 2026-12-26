@@ -1519,7 +1519,7 @@
     "tax": {
       "edit": "Ubah di aplikasi",
       "profileLabel": "Profil pajak",
-      "profile": "{name} · {year} · Form {form}",
+      "profile": "{name} · {year} · {form}",
       "profileShort": "{name} · {year}",
       "emptyTitle": "Bayar pajak lebih sedikit tahun ini",
       "emptyBody": "Siapkan profil pajak di aplikasi untuk melihat keringanan, klaim, dan perkiraan pengembalian Anda di sini.",
@@ -1566,7 +1566,7 @@
       "receipts": "{count, plural, other {# kwitansi}}",
       "notConverted": "Bukan dalam {currency}",
       "filing": "Pelaporan",
-      "formDue": "Form {form} · batas {date}",
+      "formDue": "{form} · batas {date}",
       "grace": "e-Filing biasanya masih dibuka sampai {date}.",
       "deadlines": {
         "cp500_instalment": "Cicilan CP500 {n} dari 6",
