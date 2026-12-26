@@ -81,6 +81,33 @@ describe('parseAutoLogAmount', () => {
     },
   );
 
+  it.each<[string, number]>([
+    ['Rs. 12.50', 12.5],
+    ['Rs.12.50', 12.5],
+    ['Rs. 50', 50],
+    ['Rs. 1,234.50', 1234.5],
+    ['Rs. 1,234', 1234],
+    ['12,50 kr.', 12.5],
+    ['1.234,50 kr.', 1234.5],
+    ['B/. 12.50', 12.5],
+    ['12.50 د.ك', 12.5],
+    ['$.50', 0.5],
+    ['USD.50', 0.5],
+    ['RM.50', 0.5],
+    ['RM,50', 0.5],
+    ['RM 0.50', 0.5],
+    ['R.50', 0.5],
+    ['R,50', 0.5],
+    ['Kč,50', 0.5],
+    ['Rs.50', 50],
+    ['kr.50', 50],
+    ['Rs.1,234.50', 1234.5],
+    ['KWD.500', 0.5],
+    ['12.50 USD.', 12.5],
+  ])('keeps the decimals of %p beside a currency sign with a dot', (raw, amount) => {
+    expect(parseAutoLogAmount(raw)?.amount).toBe(amount);
+  });
+
   it('parses a plain en-US amount', () => {
     expect(parseAutoLogAmount('12.34')).toEqual({ amount: 12.34, currency: null });
   });

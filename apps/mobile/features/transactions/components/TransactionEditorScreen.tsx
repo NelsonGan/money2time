@@ -180,7 +180,6 @@ import {
   convert,
   currencySymbolForCode,
   formatEditableFxValue,
-  parseEditableFxValue,
   rateFromReportingAmount,
   reportingAmountFromRate,
 } from '~/utils/currency';
@@ -2420,9 +2419,9 @@ export function TransactionEditorScreen({
         setCustomFxRate(rate);
         return;
       }
-      const nextReportingAmount = parseEditableFxValue(text);
+      const nextReportingAmount = Number(text);
       const numericAmount = Number(amount);
-      if (nextReportingAmount === null || !Number.isFinite(numericAmount)) return;
+      if (!Number.isFinite(numericAmount)) return;
       const nextRate = rateFromReportingAmount(numericAmount, nextReportingAmount);
       if (nextRate !== null) setCustomFxRate(nextRate);
     },

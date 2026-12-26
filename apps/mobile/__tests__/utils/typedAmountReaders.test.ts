@@ -19,9 +19,11 @@ import {
   type Filled,
   filledMoney,
   filledNumber,
+  filledRate,
   parseTypedAmount,
   parseTypedDecimal,
   parseTypedPercent,
+  parseTypedRate,
 } from '~/utils/typedAmount';
 
 const region = (decimalSeparator: string | null, digitGroupingSeparator: string | null) => [
@@ -94,6 +96,42 @@ describe('amounts written in Arabic', () => {
     if (amount !== null) {
       expect(parseQuickInput(`قهوة ${text}`, { currency })).toEqual({ amount, note: 'قهوة' });
     }
+  });
+});
+
+describe('an exchange rate', () => {
+  it.each<[Region, string, number | null]>([
+    ['dot', '16,500', 16500],
+    ['dot', '16,500.25', 16500.25],
+    ['dot', '4.725', 4.725],
+    ['dot', '16.500', 16.5],
+    ['comma', '16.500', 16500],
+    ['comma', '16.500,25', 16500.25],
+    ['comma', '4,725', 4.725],
+    ['dot', '1,2', 1.2],
+    ['spaced', '16 500', 16500],
+    ['dot', '0.000061', 0.000061],
+    ['dot', '', null],
+    ['dot', '0', null],
+    ['dot', '-4', null],
+    ['dot', '1.2.3', null],
+  ])('in a %s region reads %p as %p', (name, text, rate) => {
+    setRegion(name);
+    expect(parseTypedRate(text)).toBe(rate);
+  });
+
+  it('is filled in the way the phone writes it, and reads back exactly', () => {
+    for (const name of REGION_NAMES) {
+      setRegion(name);
+      for (const rate of [0.00006123456, 0.2345678, 4.7251234, 16.5, 16234.5678]) {
+        const filled = filledRate(rate)!;
+        expect(filled.text.includes(',')).toBe(name === 'comma' || name === 'spaced');
+        expect(parseTypedRate(filled.text, filled)).toBe(rate);
+      }
+    }
+    setRegion('comma');
+    // The last digit deleted leaves three decimals, which are still decimals.
+    expect(parseTypedRate(filledRate(4.7251)!.text.slice(0, -1))).toBe(4.725);
   });
 });
 
@@ -746,13 +784,21 @@ describe('old reader against the new one', () => {
     const found = new Set<string>();
     const dotted = ALL_CURRENCIES.filter(({ symbol }) => symbol.includes('.'));
     expect(dotted.length).toBeGreaterThan(10);
+    // A mark that ends a sign is no part of the number: it reads as if there were no sign.
+    for (const sign of [...dotted.map(({ symbol }) => symbol), 'Rs.', 'kr.', 'Rp.', 'B/.', 'Fr.']) {
+      for (const text of INPUTS) {
+        const alone = parseAutoLogAmount(text)?.amount ?? null;
+        // Glued to a sign, a leading mark could be either's: no phone writes that.
+        const glued = /^\d/.test(text) ? [`${sign}${text}`] : [];
+        for (const label of [`${sign} ${text}`, `${text} ${sign}`, ...glued]) {
+          expect([label, parseAutoLogAmount(label)?.amount ?? null]).toEqual([label, alone]);
+        }
+      }
+    }
     const signs = [
-      ...ALL_CURRENCIES.flatMap(({ code, symbol }) => [code, symbol]),
-      'Rs.',
-      'kr.',
-      'Rp.',
-      'B/.',
-      'Fr.',
+      ...ALL_CURRENCIES.flatMap(({ code, symbol }) =>
+        symbol.includes('.') ? [code] : [code, symbol],
+      ),
       '',
     ];
     for (const sign of signs) {
@@ -773,6 +819,9 @@ describe('old reader against the new one', () => {
         '0,500: 500 -> 0.5',
         '1234.567: 1234567 -> 1234.567',
         '1234,567: 1234567 -> 1234.567',
+        // Glued to letters ("kr.5"), a leading mark ends the sign.
+        '.5: 0.5 -> 5',
+        ',5: 0.5 -> 5',
       ]),
     );
   });

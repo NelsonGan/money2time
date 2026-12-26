@@ -58,12 +58,6 @@ export function formatEditableFxValue(value: number, maximumDecimals = 8): strin
   return String(Math.round(value * scale) / scale);
 }
 
-/** Parse a positive decimal from a localized numeric input. */
-export function parseEditableFxValue(value: string): number | null {
-  const parsed = Number(value.trim().replace(',', '.'));
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
-}
-
 /** Reporting-currency amount implied by an entered amount and custom FX rate. */
 export function reportingAmountFromRate(amount: number, rate: number): number | null {
   if (!Number.isFinite(amount) || amount <= 0 || !Number.isFinite(rate) || rate <= 0) return null;

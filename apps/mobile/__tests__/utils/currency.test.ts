@@ -10,7 +10,6 @@ import {
   formatEditableFxValue,
   FRANKFURTER_SUPPORTED,
   isAutoRateSupported,
-  parseEditableFxValue,
   rateFromReportingAmount,
   reportingAmountFromRate,
   resolvePinnedCurrency,
@@ -114,12 +113,6 @@ describe('editable transaction FX values', () => {
 
   it('updates the rate when the converted amount changes', () => {
     expect(rateFromReportingAmount(25, 120)).toBeCloseTo(4.8, 8);
-  });
-
-  it('accepts decimal commas and rejects incomplete values', () => {
-    expect(parseEditableFxValue('4,725')).toBe(4.725);
-    expect(parseEditableFxValue('')).toBeNull();
-    expect(parseEditableFxValue('0')).toBeNull();
   });
 
   it('keeps small rates readable without trailing zeros', () => {

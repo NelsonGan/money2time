@@ -1,5 +1,6 @@
 import { I18n } from '~/lib/i18n';
 import type { UserSettings } from '~/types';
+import { type LocalFormatter, localFormatter } from '~/utils/dateFormat';
 import {
   dateFromDayKeyLocal,
   formatAmount,
@@ -14,13 +15,13 @@ function resolveLocale(locale?: string) {
   return locale ?? I18n.locale ?? I18n.defaultLocale ?? 'en';
 }
 
-const formatterCache = new Map<string, Intl.DateTimeFormat>();
+const formatterCache = new Map<string, LocalFormatter>();
 
-function formatter(locale: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+function formatter(locale: string, options: Intl.DateTimeFormatOptions): LocalFormatter {
   const key = `${locale}|${JSON.stringify(options)}`;
   const cached = formatterCache.get(key);
   if (cached) return cached;
-  const created = new Intl.DateTimeFormat(locale, options);
+  const created = localFormatter(locale, options);
   formatterCache.set(key, created);
   return created;
 }

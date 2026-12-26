@@ -5,6 +5,7 @@ import type {
   TransactionType,
   TransactionWithRelations,
 } from '~/types';
+import { type LocalFormatter, localFormatter } from '~/utils/dateFormat';
 import { financialMonthKeyForIso, financialMonthRange } from '~/utils/financialMonth';
 import {
   dayKeyFromDateLocal,
@@ -20,11 +21,11 @@ export interface StatementPeriod {
   key: string;
 }
 
-const rangeFormatterCache = new Map<string, Intl.DateTimeFormat>();
-function getRangeFormatter(locale: string): Intl.DateTimeFormat {
+const rangeFormatterCache = new Map<string, LocalFormatter>();
+function getRangeFormatter(locale: string): LocalFormatter {
   const cached = rangeFormatterCache.get(locale);
   if (cached) return cached;
-  const formatter = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' });
+  const formatter = localFormatter(locale, { month: 'short', day: 'numeric' });
   rangeFormatterCache.set(locale, formatter);
   return formatter;
 }

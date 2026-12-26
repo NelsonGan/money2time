@@ -1,5 +1,6 @@
 import { getLocales } from 'expo-localization';
 
+import { formatFxRate } from './currency';
 import { minorUnitDigits, parseNumber, type ParseNumberOptions } from './moneyText';
 
 /** How numbers are written where the text comes from, for what the text alone cannot tell. */
@@ -131,6 +132,17 @@ export function parseTypedDecimal(text: string, filled?: Filled | null): number 
 /** A percentage: never in the thousands, so a mark on its own is a decimal mark. */
 export function parseTypedPercent(text: string, filled?: Filled | null): number | null {
   return readTyped(text, { threeDecimals: true }, filled);
+}
+
+/** An exchange rate, read as {@link parseTypedDecimal} reads a price, or null when it is not above zero. */
+export function parseTypedRate(text: string, filled?: Filled | null): number | null {
+  const rate = parseTypedDecimal(text, filled);
+  return rate !== null && rate > 0 ? rate : null;
+}
+
+/** An exchange rate as its field shows it, with the phone's own decimal mark. */
+export function filledRate(rate: number | null | undefined): Filled | null {
+  return rate == null ? null : { text: phoneMark(formatFxRate(rate)), value: rate };
 }
 
 /** What was typed or pasted without anything an amount never has, such as a currency sign. */

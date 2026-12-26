@@ -26,6 +26,7 @@ import type {
   UserSettings,
   WeekStartsOn,
 } from '~/types';
+import { type LocalFormatter, localFormatter } from '~/utils/dateFormat';
 import {
   addFinancialMonths,
   financialMonthAnchorForToday,
@@ -296,62 +297,62 @@ function addDays(date: Date, amount: number): Date {
   return next;
 }
 
-const weekdayNarrowFormatterByLocale = new Map<string, Intl.DateTimeFormat>();
+const weekdayNarrowFormatterByLocale = new Map<string, LocalFormatter>();
 
-function getWeekdayNarrowFormatter(locale: string): Intl.DateTimeFormat {
+function getWeekdayNarrowFormatter(locale: string): LocalFormatter {
   const cached = weekdayNarrowFormatterByLocale.get(locale);
   if (cached) return cached;
-  let formatter: Intl.DateTimeFormat;
+  let formatter: LocalFormatter;
   try {
-    formatter = new Intl.DateTimeFormat(locale, { weekday: 'narrow' });
+    formatter = localFormatter(locale, { weekday: 'narrow' });
   } catch {
-    formatter = new Intl.DateTimeFormat('en', { weekday: 'narrow' });
+    formatter = localFormatter('en', { weekday: 'narrow' });
   }
   weekdayNarrowFormatterByLocale.set(locale, formatter);
   return formatter;
 }
 
-const monthLabelFormatterByLocale = new Map<string, Intl.DateTimeFormat>();
+const monthLabelFormatterByLocale = new Map<string, LocalFormatter>();
 
-function getMonthLabelFormatter(locale: string): Intl.DateTimeFormat {
+function getMonthLabelFormatter(locale: string): LocalFormatter {
   const cached = monthLabelFormatterByLocale.get(locale);
   if (cached) return cached;
-  let formatter: Intl.DateTimeFormat;
+  let formatter: LocalFormatter;
   try {
-    formatter = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' });
+    formatter = localFormatter(locale, { month: 'long', year: 'numeric' });
   } catch {
-    formatter = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' });
+    formatter = localFormatter('en', { month: 'long', year: 'numeric' });
   }
   monthLabelFormatterByLocale.set(locale, formatter);
   return formatter;
 }
 
-const shortMonthYearFormatterByLocale = new Map<string, Intl.DateTimeFormat>();
+const shortMonthYearFormatterByLocale = new Map<string, LocalFormatter>();
 
 /** "Jul 26" — the compact month+year for space-starved widget corners. */
-function getShortMonthYearFormatter(locale: string): Intl.DateTimeFormat {
+function getShortMonthYearFormatter(locale: string): LocalFormatter {
   const cached = shortMonthYearFormatterByLocale.get(locale);
   if (cached) return cached;
-  let formatter: Intl.DateTimeFormat;
+  let formatter: LocalFormatter;
   try {
-    formatter = new Intl.DateTimeFormat(locale, { month: 'short', year: '2-digit' });
+    formatter = localFormatter(locale, { month: 'short', year: '2-digit' });
   } catch {
-    formatter = new Intl.DateTimeFormat('en', { month: 'short', year: '2-digit' });
+    formatter = localFormatter('en', { month: 'short', year: '2-digit' });
   }
   shortMonthYearFormatterByLocale.set(locale, formatter);
   return formatter;
 }
 
-const shortMonthFormatterByLocale = new Map<string, Intl.DateTimeFormat>();
+const shortMonthFormatterByLocale = new Map<string, LocalFormatter>();
 
-function getShortMonthFormatter(locale: string): Intl.DateTimeFormat {
+function getShortMonthFormatter(locale: string): LocalFormatter {
   const cached = shortMonthFormatterByLocale.get(locale);
   if (cached) return cached;
-  let formatter: Intl.DateTimeFormat;
+  let formatter: LocalFormatter;
   try {
-    formatter = new Intl.DateTimeFormat(locale, { month: 'short' });
+    formatter = localFormatter(locale, { month: 'short' });
   } catch {
-    formatter = new Intl.DateTimeFormat('en', { month: 'short' });
+    formatter = localFormatter('en', { month: 'short' });
   }
   shortMonthFormatterByLocale.set(locale, formatter);
   return formatter;

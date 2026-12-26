@@ -1,5 +1,5 @@
 import { ArrowRight, ArrowRightLeft, X } from 'lucide-react-native';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Keyboard, Pressable, TextInput, View } from 'react-native';
 
 import { Text, ThemeModal } from '~/components/ui';
@@ -7,13 +7,14 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import type { RateTable } from '~/types';
+import { convert, currencySymbolForCode, resolveRate } from '~/utils/currency';
 import {
-  convert,
-  currencySymbolForCode,
-  parseEditableFxValue,
-  resolveRate,
-} from '~/utils/currency';
-import { type Filled, filledMoney, parseTypedAmount } from '~/utils/typedAmount';
+  type Filled,
+  filledMoney,
+  numberInputText,
+  parseTypedAmount,
+  parseTypedRate,
+} from '~/utils/typedAmount';
 
 interface TransferFxModalProps {
   visible: boolean;
@@ -34,10 +35,14 @@ interface TransferFxModalProps {
   onApply: (toAmount: string, rate?: number) => void;
 }
 
-/** Trim trailing zeros from a computed value so inputs stay readable. */
-function fmt(n: number): string {
-  if (!Number.isFinite(n) || n <= 0) return '';
-  return String(Math.round(n * 1e6) / 1e6);
+/**
+ * A computed rate for its field: 6 places, or 6 digits of one below 1. Only the
+ * text is rounded. A rounded rupiah rate, applied untouched, moved the amount.
+ */
+function filledFxRate(n: number): Filled | null {
+  if (!Number.isFinite(n) || n <= 0) return null;
+  const shown = n >= 1 ? Math.round(n * 1e6) / 1e6 : Number(n.toPrecision(6));
+  return { text: numberInputText(shown), value: n };
 }
 
 export function TransferFxModal({
@@ -55,6 +60,7 @@ export function TransferFxModal({
 }: TransferFxModalProps) {
   const themeColors = useThemeColors();
   const [rateStr, setRateStr] = useState('');
+  const [rateFilled, setRateFilled] = useState<Filled | null>(null);
   const [receivedStr, setReceivedStr] = useState('');
   // An amount this modal worked out can have more decimals than it shows.
   const [receivedFilled, setReceivedFilled] = useState<Filled | null>(null);
@@ -62,8 +68,13 @@ export function TransferFxModal({
     const value = parseTypedAmount(text, toCurrency, receivedFilled);
     return value !== null && value > 0 ? value : null;
   };
-  const rate = parseEditableFxValue(rateStr);
+  const rate = parseTypedRate(rateStr, rateFilled);
   const received = readReceived(receivedStr);
+  const fillRate = useCallback((value: number) => {
+    const filled = filledFxRate(value);
+    setRateStr(filled?.text ?? '');
+    setRateFilled(filled);
+  }, []);
   const fillReceived = useCallback(
     (value: number) => {
       const known = Number.isFinite(value) && value > 0;
@@ -75,9 +86,15 @@ export function TransferFxModal({
   );
 
   // Seed the fields whenever the sheet opens from the current received amount
-  // (or the latest cached rate when the user hasn't overridden it).
+  // (or the latest cached rate when the user hasn't overridden it), and again
+  // when the rates arrive or refresh, until something is typed.
+  const typed = useRef(false);
   useEffect(() => {
-    if (!visible) return;
+    if (!visible) {
+      typed.current = false;
+      return;
+    }
+    if (typed.current) return;
     const fallbackRate = resolveRate(fromCurrency, toCurrency, rateTable) ?? 0;
     const initial = toAmount.trim()
       ? Number(toAmount)
@@ -88,7 +105,7 @@ export function TransferFxModal({
         : fromAmount > 0 && Number.isFinite(initial) && initial > 0
           ? initial / fromAmount
           : fallbackRate;
-    setRateStr(fmt(effectiveRate));
+    fillRate(effectiveRate);
     fillReceived(initial);
   }, [
     visible,
@@ -98,21 +115,24 @@ export function TransferFxModal({
     rateTable,
     toAmount,
     initialRate,
+    fillRate,
     fillReceived,
   ]);
 
   const handleRateChange = (text: string) => {
+    typed.current = true;
     setRateStr(text);
-    const r = parseEditableFxValue(text);
+    const r = parseTypedRate(text, rateFilled);
     if (r !== null && fromAmount > 0) {
       fillReceived(r * fromAmount);
     }
   };
 
   const handleReceivedChange = (text: string) => {
+    typed.current = true;
     setReceivedStr(text);
     const v = readReceived(text);
-    if (v !== null && fromAmount > 0) setRateStr(fmt(v / fromAmount));
+    if (v !== null && fromAmount > 0) fillRate(v / fromAmount);
   };
 
   const handleDone = () => {

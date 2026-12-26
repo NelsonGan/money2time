@@ -6,6 +6,7 @@
 // time, so the only genuinely fiddly logic here stays under Jest rather than
 // living in untestable Swift.
 
+import { ALL_CURRENCIES } from '~/constants/appDefaults';
 import type { CreateTransactionInput } from '~/lib/repositories/transactionsRepository';
 import type { Account, Category } from '~/types';
 import { isAccountArchived } from '~/utils/accountArchive';
@@ -192,13 +193,38 @@ export interface ParsedAutoLogAmount {
   currency: string | null;
 }
 
+/** The letters before the last dot of a sign that ends in one, in small letters. */
+const DOTTED_SIGNS: ReadonlySet<string> = new Set([
+  ...['rs', 'kr', 'rp', 'b/', 'fr', 'nu'],
+  ...ALL_CURRENCIES.flatMap(({ symbol }) =>
+    /[^\d.]\.$/.test(symbol) ? symbol.toLowerCase().split('.').slice(-2, -1) : [],
+  ),
+]);
+
+/**
+ * A dot or comma right after letters (or the slash of "B/."), and the digits up
+ * against it when they are all of the number.
+ */
+const CURRENCY_SIGN_MARK = /([\p{L}\p{M}/]+)[.,](?=(\d{1,3}(?![\d.,]))?)/gu;
+
+/**
+ * The text without the mark that ends a currency sign: "Rs. 12.50", "12,50 kr.".
+ * Read as part of the number, it made 1,250 of twelve and a half. Up against the
+ * digits it may be the number's own, as in "RM.50", unless the sign has a dot.
+ */
+function withoutSignMark(raw: string): string {
+  return raw.replace(CURRENCY_SIGN_MARK, (match, sign: string, digits?: string) =>
+    digits && !DOTTED_SIGNS.has(sign.toLowerCase()) ? match : sign,
+  );
+}
+
 /**
  * Parse the trigger's Amount text. Returns null when there is no usable number,
  * which tells the drain to drop the entry rather than post a bogus row.
  */
 export function parseAutoLogAmount(raw: string): ParsedAutoLogAmount | null {
   const currency = detectCurrency(raw);
-  const value = parseNumber(raw, { currency });
+  const value = parseNumber(withoutSignMark(raw), { currency });
   if (value === null) return null;
 
   // A refund arrives negative; we still log magnitude as an expense.

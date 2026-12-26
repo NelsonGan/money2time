@@ -44,6 +44,8 @@ jest.mock('~/context/AppContext', () => ({
   useTransactions: () => mockApp,
 }));
 
+import { useState } from 'react';
+
 import { GoalEditorScreen } from '~/features/goals/screens/GoalEditorScreen';
 import { ItemEditorScreen } from '~/features/items/screens/ItemEditorScreen';
 import { TransferFxModal } from '~/features/transactions/components/editor/TransferFxModal';
@@ -373,6 +375,35 @@ describe('received amount of a transfer between currencies', () => {
     expect(saved.mock.calls[0][1]).toBeCloseTo(received / 40, 5);
   });
 
+  it.each([
+    ['.', '16,500', 16500],
+    ['.', '16.5', 16.5],
+    [',', '16.500', 16500],
+    [',', '16,5', 16.5],
+  ])('on a phone writing %p reads the rate %p as %p', (mark, text, rate) => {
+    Object.assign(mockLocale, { decimalSeparator: mark });
+    openModal();
+    typeInto(fields()[1], text);
+    done();
+    Object.assign(mockLocale, { decimalSeparator: '.' });
+    expect(Number(saved.mock.calls[0][0])).toBeCloseTo(rate * 40, 2);
+    expect(saved.mock.calls[0][1]).toBe(rate);
+  });
+
+  it.each(['.', ',', '٫', null])(
+    'keeps a rate with three decimals as it is on a phone writing %p',
+    (mark) => {
+      Object.assign(mockLocale, { decimalSeparator: mark });
+      openModal({ initialRate: 4.725, toAmount: '189' });
+      done();
+      openModal({ initialRate: 4.7251, toAmount: '189' });
+      typeInto(fields()[1], fields()[1].value.slice(0, -1));
+      done();
+      Object.assign(mockLocale, { decimalSeparator: '.' });
+      expect(saved.mock.calls.map((call: unknown[]) => call[1])).toEqual([4.725, 4.725]);
+    },
+  );
+
   it('does not take the decimals it worked out from a rate for thousands', () => {
     openModal();
     typeInto(fields()[1], '0,300025');
@@ -393,6 +424,59 @@ describe('received amount of a transfer between currencies', () => {
       expect(Number(saved.mock.calls[0][0])).toBe(12.346);
     },
   );
+
+  it('gives back a small rate exactly when nothing was changed', () => {
+    const rate = 1 / 16500;
+    openModal({
+      fromCurrency: 'IDR',
+      toCurrency: 'USD',
+      fromAmount: 10_000_000,
+      initialRate: rate,
+      toAmount: '606.06',
+    });
+    expect(fields()[1].value).toBe('0.0000606061');
+    done();
+    expect(saved).toHaveBeenCalledWith('606.06', rate);
+  });
+
+  /** Opens it on one set of rates, and gives back how to replace them. */
+  const openWithRates = (toCurrency: string, rates: Record<string, number>) => {
+    let refresh: (rates: Record<string, number>) => void = () => {};
+    open(
+      (props: Props) => {
+        const [table, setTable] = useState({ base: 'USD', rates, asOfDate: null });
+        refresh = (next) => setTable({ base: 'USD', rates: next, asOfDate: null });
+        return TransferFxModal({ ...props, rateTable: table } as never);
+      },
+      {
+        visible: true,
+        fromCurrency: 'USD',
+        toCurrency,
+        fromAmount: 40,
+        toAmount: '',
+        onClose: jest.fn(),
+        onApply: saved,
+      },
+    );
+    return (next: Record<string, number>) => {
+      refresh(next);
+      render();
+    };
+  };
+
+  it('keeps what is being typed when the rates are refreshed', () => {
+    const refresh = openWithRates('EUR', { USD: 1, EUR: 0.9 });
+    typeInto(fields()[1], '0.5');
+    refresh({ USD: 1, EUR: 0.7 });
+    expect([fields()[0].value, fields()[1].value]).toEqual(['20', '0.5']);
+  });
+
+  it('takes a rate that arrives while nothing has been typed', () => {
+    const refresh = openWithRates('IDR', { USD: 1 });
+    refresh({ USD: 1, IDR: 16500 });
+    done();
+    expect(saved).toHaveBeenCalledWith('660000', 16500);
+  });
 
   it('keeps an amount saved with three decimals', () => {
     openModal({ toAmount: '12.345' });

@@ -7,12 +7,8 @@ import { useApp } from '~/context/AppContext';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
-import {
-  currencyNameForCode,
-  formatFxRate,
-  parseEditableFxValue,
-  resolveRate,
-} from '~/utils/currency';
+import { currencyNameForCode, formatFxRate, resolveRate } from '~/utils/currency';
+import { type Filled, filledRate, parseTypedRate } from '~/utils/typedAmount';
 
 import { albumRatesInto } from '../lib/albumRates';
 import { groupCurrenciesInUse } from '../lib/groupCurrencies';
@@ -148,21 +144,23 @@ interface AlbumRateModalProps {
 function AlbumRateModal({ code, main, current, fallback, onClose, onSave }: AlbumRateModalProps) {
   const colors = useThemeColors();
   const [draft, setDraft] = useState('');
+  const [filled, setFilled] = useState<Filled | null>(null);
   // Shown as Settings › Exchange rates shows a rate.
   const shown = current ?? fallback;
-  const initial = shown === null ? '' : formatFxRate(shown);
   // Filled in once per opening: a rate refresh while the box is open must
-  // not wipe what the user is typing. `seeded` is what it was filled with.
-  const seeded = useRef<{ code: string; text: string } | null>(null);
+  // not wipe what the user is typing. `seeded` is the currency it was filled for.
+  const seeded = useRef<string | null>(null);
   useEffect(() => {
     if (!code) {
       seeded.current = null;
-    } else if (seeded.current?.code !== code) {
-      seeded.current = { code, text: initial };
-      setDraft(initial);
+    } else if (seeded.current !== code) {
+      seeded.current = code;
+      const initial = filledRate(shown);
+      setFilled(initial);
+      setDraft(initial?.text ?? '');
     }
-  }, [code, initial]);
-  const parsed = parseEditableFxValue(draft);
+  }, [code, shown]);
+  const parsed = parseTypedRate(draft, filled);
 
   return (
     <ThemeModal visible={!!code} transparent animationType="fade" onRequestClose={onClose}>
@@ -243,7 +241,7 @@ function AlbumRateModal({ code, main, current, fallback, onClose, onSave }: Albu
               onPress={() => {
                 if (!code || parsed === null) return;
                 // The app's rate left as it was is no rate of the album's.
-                if (current === null && draft.trim() === seeded.current?.text) {
+                if (current === null && draft === filled?.text) {
                   onClose();
                   return;
                 }

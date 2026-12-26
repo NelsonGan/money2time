@@ -4,7 +4,8 @@
 import { formatCalendarDate, monthLabelFromMonthKey } from '~/features/calendar/lib/calendarBuild';
 import { formatRate, formatUnitPrice } from '~/features/investments/lib/investmentFormat';
 import { formatMonthLabel } from '~/features/settings/lib/wageMonths';
-import { utcDayLabel } from '~/utils/dateFormat';
+import { dateFormat, localFormatter, utcDayLabel } from '~/utils/dateFormat';
+import { dateFromDayKeyLocal, formatShortDate, formatTimeOfDay } from '~/utils/formatters';
 
 declare const setTimeZone: (zone: string | undefined) => void;
 
@@ -75,6 +76,52 @@ describe('shared date formatters', () => {
     } finally {
       build.mockRestore();
       perCall.mockRestore();
+    }
+  });
+});
+
+describe('a flight while the app is open', () => {
+  afterEach(() => setTimeZone(undefined));
+
+  const day = { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' } as const;
+  it.each([
+    ['America/Los_Angeles', 'Asia/Kuala_Lumpur'],
+    ['Asia/Kuala_Lumpur', 'Pacific/Auckland'],
+    ['Pacific/Auckland', 'America/Los_Angeles'],
+  ])('from %s to %s keeps every day on its own date', (from, to) => {
+    setTimeZone(from);
+    const kept = localFormatter('en', day);
+    const read = () => [
+      kept.format(dateFromDayKeyLocal('2026-12-28')),
+      dateFormat(day, 'en').format(dateFromDayKeyLocal('2026-12-28')),
+      dateFormat({ month: 'long', year: 'numeric' }, 'en')
+        .formatToParts(dateFromDayKeyLocal('2026-12-01'))
+        .map((part) => part.value)
+        .join(''),
+      formatShortDate('2026-12-28', 'en'),
+      formatTimeOfDay(9, 30),
+    ];
+    const before = read();
+    expect(before.slice(0, 4)).toEqual([
+      'Mon, Dec 28, 2026',
+      'Mon, Dec 28, 2026',
+      'December 2026',
+      'Dec 28, 2026',
+    ]);
+    setTimeZone(to);
+    expect(read()).toEqual(before);
+  });
+
+  it('writes a day and a time as a formatter made on the spot does', () => {
+    const options = { ...day, hour: 'numeric', minute: '2-digit' } as const;
+    setTimeZone('America/New_York');
+    const kept = localFormatter('en', options);
+    for (const zone of ['Asia/Kolkata', 'America/Los_Angeles', 'Australia/Lord_Howe']) {
+      setTimeZone(zone);
+      for (let hour = 0; hour < 24 * 366; hour += 7) {
+        const date = new Date(Date.UTC(2026, 0, 1, hour));
+        expect(kept.format(date)).toBe(new Intl.DateTimeFormat('en', options).format(date));
+      }
     }
   });
 });

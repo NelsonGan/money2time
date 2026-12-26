@@ -13,7 +13,8 @@ import { useKeyboardHeight } from '~/hooks/useKeyboardHeight';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { getDeviceRegionCode, I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
-import { currencySymbolForCode, formatFxRate, parseEditableFxValue } from '~/utils/currency';
+import { currencySymbolForCode, formatFxRate } from '~/utils/currency';
+import { parseTypedRate } from '~/utils/typedAmount';
 
 /**
  * Changes the ledger's main currency. The card at the top goes to the picked
@@ -120,7 +121,7 @@ function ConfirmChange({
   const themeColors = useThemeColors();
   const insets = useSafeAreaInsets();
   const [text, setText] = useState('');
-  const rate = knownRate ?? parseEditableFxValue(text);
+  const rate = knownRate ?? parseTypedRate(text);
   const canConvert = rate !== null && Number.isFinite(rate) && rate >= 1e-12 && rate <= 1e12;
 
   return (

@@ -26,6 +26,7 @@ import { triggerHaptic } from '~/services/haptics';
 import type { WeekStartsOn } from '~/types';
 import { cn } from '~/utils';
 import { READABLE_COLUMN_MAX_WIDTH } from '~/utils/adaptiveLayout';
+import { localFormatter } from '~/utils/dateFormat';
 import { dayKeyFromDateLocal } from '~/utils/formatters';
 
 import { buildMonthLabels } from './monthJump';
@@ -133,7 +134,7 @@ function monthGrid(anchor: Date, weekStartsOn: WeekStartsOn) {
 
 function buildQuickDays(locale: string) {
   const today = new Date();
-  const weekdayShortFormatter = new Intl.DateTimeFormat(locale, { weekday: 'short' });
+  const weekdayShortFormatter = localFormatter(locale, { weekday: 'short' });
   const total = QUICK_DAYS_BEFORE + 1 + QUICK_DAYS_AFTER;
   return Array.from({ length: total }, (_, i) => {
     const offset = i - QUICK_DAYS_BEFORE;
@@ -145,7 +146,7 @@ function buildQuickDays(locale: string) {
 }
 
 function buildWeekdayLabels(locale: string, weekStartsOn: WeekStartsOn) {
-  const formatter = new Intl.DateTimeFormat(locale, { weekday: 'narrow' });
+  const formatter = localFormatter(locale, { weekday: 'narrow' });
   // 2024-01-07 (local) is a Sunday; shift to land on the configured first-day.
   const sunday = new Date(2024, 0, 7);
   return Array.from({ length: 7 }, (_, i) => {
@@ -214,7 +215,7 @@ export function InlineDatePicker({ value, onSelect, showQuickDays = true }: Inli
   );
   const monthLabels = useMemo(() => buildMonthLabels(locale), [locale]);
   const monthLabelFormatter = useMemo(
-    () => new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }),
+    () => localFormatter(locale, { month: 'long', year: 'numeric' }),
     [locale],
   );
 
