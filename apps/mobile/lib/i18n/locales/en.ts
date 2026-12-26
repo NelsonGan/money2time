@@ -856,6 +856,54 @@ const en = {
       subtitle: 'We use it to turn prices into hours.',
       skip: 'Skip for now',
     },
+    features: {
+      title: 'What will you use most?',
+      subtitle: 'Pick up to {{max}}. They come first.',
+      hint_accounts: 'Cash, banks, cards',
+      hint_investments: 'Stocks, funds, crypto',
+      hint_recurring: 'Subscriptions, bills',
+      hint_goals: 'Save for something',
+      hint_budget: 'Monthly limits',
+      hint_instalments: 'Pay in parts',
+      hint_taxRelief: 'Claims, receipts',
+      hint_items: 'Cost per day',
+    },
+    priced: {
+      subtitle: 'Tap to add, then type the price.',
+    },
+    recurring: {
+      title: 'Any subscriptions?',
+    },
+    goals: {
+      title: 'What are you saving for?',
+      emergency: 'Emergency fund',
+      holiday: 'Holiday',
+      home: 'New home',
+      car: 'New car',
+      study: 'Studies',
+      gadget: 'New gadget',
+    },
+    budget: {
+      title: 'How much a month?',
+    },
+    instalments: {
+      title: 'Paying something off?',
+      total: 'Total price',
+    },
+    tax: {
+      title: 'Set up tax relief',
+      subtitle: 'For Malaysia and Singapore for now.',
+    },
+    items: {
+      title: 'What do you own?',
+      search_placeholder: 'Search items',
+      phone: 'Phone',
+      laptop: 'Laptop',
+      headphones: 'Headphones',
+      watch: 'Watch',
+      car: 'Car',
+      console: 'Game console',
+    },
     accounts: {
       title: 'Where does your money live?',
       subtitle: "Pick up to {{max}}. We'll set them up for you.",
@@ -874,7 +922,6 @@ const en = {
       add_one: 'Add 1 account',
       add_other: 'Add {{count}} accounts',
       add_typed: 'Add "{{name}}"',
-      skip: 'Skip, use starter accounts',
     },
     investments: {
       title: 'Where do you invest?',

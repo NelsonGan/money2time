@@ -877,6 +877,54 @@ const sv = {
       subtitle: 'Vi använder det för att göra priser till timmar.',
       skip: 'Hoppa över tills vidare',
     },
+    features: {
+      title: 'Vad kommer du använda mest?',
+      subtitle: 'Välj upp till {{max}}. De visas först.',
+      hint_accounts: 'Kontanter, banker, kort',
+      hint_investments: 'Aktier, fonder, krypto',
+      hint_recurring: 'Prenumerationer, räkningar',
+      hint_goals: 'Spara till något',
+      hint_budget: 'Månadsgränser',
+      hint_instalments: 'Betala i delar',
+      hint_taxRelief: 'Avdrag, kvitton',
+      hint_items: 'Kostnad per dag',
+    },
+    priced: {
+      subtitle: 'Tryck för att lägga till och skriv priset.',
+    },
+    recurring: {
+      title: 'Vad prenumererar du på?',
+    },
+    goals: {
+      title: 'Vad sparar du till?',
+      emergency: 'Buffert',
+      holiday: 'Semester',
+      home: 'Nytt hem',
+      car: 'Ny bil',
+      study: 'Studier',
+      gadget: 'Ny pryl',
+    },
+    budget: {
+      title: 'Hur mycket i månaden?',
+    },
+    instalments: {
+      title: 'Betalar du av på något?',
+      total: 'Totalpris',
+    },
+    tax: {
+      title: 'Ställ in skatteavdrag',
+      subtitle: 'Tills vidare för Malaysia och Singapore.',
+    },
+    items: {
+      title: 'Vad äger du?',
+      search_placeholder: 'Sök saker',
+      phone: 'Telefon',
+      laptop: 'Bärbar dator',
+      headphones: 'Hörlurar',
+      watch: 'Klocka',
+      car: 'Bil',
+      console: 'Spelkonsol',
+    },
     accounts: {
       title: 'Var finns dina pengar?',
       subtitle: 'Välj upp till {{max}}. Vi skapar dem åt dig.',
@@ -895,7 +943,6 @@ const sv = {
       add_one: 'Lägg till 1 konto',
       add_other: 'Lägg till {{count}} konton',
       add_typed: 'Lägg till "{{name}}"',
-      skip: 'Hoppa över, använd startkonton',
     },
     investments: {
       title: 'Var investerar du?',

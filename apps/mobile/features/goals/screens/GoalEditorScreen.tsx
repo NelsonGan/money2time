@@ -18,9 +18,9 @@ import {
   Text,
   useFormValidation,
 } from '~/components/ui';
-import { CategoryIconField } from '~/components/ui/CategoryIconField';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { useApp, useTransactions } from '~/context/AppContext';
+import { GoalNameField } from '~/features/goals/components/GoalNameField';
 import { findGoalAutoSaveRule, type GoalAutoSaveCadence } from '~/features/goals/lib/goalMath';
 import type { CategoryIconPickerSession } from '~/features/settings/lib/categoryIconPickerBridge';
 import { useProGate } from '~/hooks/useProGate';
@@ -633,34 +633,18 @@ export function GoalEditorScreen({ accountId, onClose, onOpenIconPicker }: GoalE
             )}
           </Pressable>
 
-          {/* Icon and name share a row: the tile is the height of the input
-              shell, and `items-end` lines the two up under the name's label
-              rather than centring the tile against it. Same as the category
-              editor, so the two forms open the same way. */}
-          <View className="flex-row items-end gap-3">
-            <CategoryIconField
-              label={null}
-              value={emoji}
-              onChange={(next) => {
-                setEmojiManuallyPicked(true);
-                setEmoji(next);
-              }}
-              onOpenIconPicker={onOpenIconPicker}
-            />
-            <View className="flex-1">
-              <Input
-                ref={form.field('name')}
-                label={I18n.t('goals.name_label')}
-                required
-                invalid={!!form.errorFor(saveErrors.name)}
-                value={name}
-                onChangeText={setName}
-                placeholder={I18n.t('goals.name_placeholder')}
-              />
-            </View>
-          </View>
-          {/* Under the row, so the icon tile stays level with the field. */}
-          <FormFieldError message={form.errorFor(saveErrors.name)} className="-mt-2" />
+          <GoalNameField
+            name={name}
+            onChangeName={setName}
+            icon={emoji}
+            onChangeIcon={(next) => {
+              setEmojiManuallyPicked(true);
+              setEmoji(next);
+            }}
+            onOpenIconPicker={onOpenIconPicker}
+            inputRef={form.field('name')}
+            error={form.errorFor(saveErrors.name)}
+          />
 
           <View className="flex-row gap-3">
             <View className="flex-1">

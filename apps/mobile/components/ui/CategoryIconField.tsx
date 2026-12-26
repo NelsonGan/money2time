@@ -21,7 +21,8 @@ interface CategoryIconFieldProps {
   /** Current stored value, in the grammar in constants/categoryIcons.ts. */
   value: string;
   onChange: (value: string) => void;
-  onOpenIconPicker: (session: CategoryIconPickerSession) => void;
+  /** Without it the tile only shows the icon. */
+  onOpenIconPicker?: (session: CategoryIconPickerSession) => void;
   /**
    * Heading above the tile. Pass null when the tile shares a row with a
    * labelled field, where a second heading only adds noise.
@@ -54,9 +55,10 @@ export function CategoryIconField({
       ) : null}
       <View style={{ width: TILE }}>
         <Pressable
+          disabled={!onOpenIconPicker}
           onPress={() => {
             void triggerHaptic('selection');
-            onOpenIconPicker({
+            onOpenIconPicker?.({
               selectedValue: value || null,
               onSelect: (next) => onChange(next ?? ''),
             });
@@ -72,7 +74,7 @@ export function CategoryIconField({
             <ImagePlus size={22} color={themeColors.textMuted} />
           )}
         </Pressable>
-        {value ? (
+        {value && onOpenIconPicker ? (
           // Corner badge rather than a sibling button: the tile is only as wide
           // as the artwork, so there is no row left to put a control on.
           <Pressable

@@ -879,6 +879,54 @@ const fr = {
       subtitle: 'Pour convertir les prix en heures.',
       skip: "Ignorer pour l'instant",
     },
+    features: {
+      title: 'Qu’allez-vous utiliser le plus ?',
+      subtitle: 'Choisissez-en jusqu’à {{max}}. Ils passent en premier.',
+      hint_accounts: 'Espèces, banques, cartes',
+      hint_investments: 'Actions, fonds, crypto',
+      hint_recurring: 'Abonnements, factures',
+      hint_goals: 'Épargner pour un projet',
+      hint_budget: 'Limites mensuelles',
+      hint_instalments: 'Payer en plusieurs fois',
+      hint_taxRelief: 'Déductions, reçus',
+      hint_items: 'Coût par jour',
+    },
+    priced: {
+      subtitle: 'Touchez pour ajouter, puis saisissez le prix.',
+    },
+    recurring: {
+      title: 'Quels sont vos abonnements ?',
+    },
+    goals: {
+      title: 'Pour quoi épargnez-vous ?',
+      emergency: 'Fonds d’urgence',
+      holiday: 'Vacances',
+      home: 'Nouveau logement',
+      car: 'Nouvelle voiture',
+      study: 'Études',
+      gadget: 'Nouvel appareil',
+    },
+    budget: {
+      title: 'Combien par mois ?',
+    },
+    instalments: {
+      title: 'Un achat à payer en plusieurs fois ?',
+      total: 'Prix total',
+    },
+    tax: {
+      title: 'Configurer l’allègement fiscal',
+      subtitle: 'Pour la Malaisie et Singapour pour l’instant.',
+    },
+    items: {
+      title: 'Que possédez-vous ?',
+      search_placeholder: 'Rechercher un objet',
+      phone: 'Téléphone',
+      laptop: 'Ordinateur portable',
+      headphones: 'Casque',
+      watch: 'Montre',
+      car: 'Voiture',
+      console: 'Console de jeux',
+    },
     accounts: {
       title: 'Où est votre argent ?',
       subtitle: "Choisissez-en jusqu'à {{max}}. On s'occupe du reste.",
@@ -897,7 +945,6 @@ const fr = {
       add_one: 'Ajouter 1 compte',
       add_other: 'Ajouter {{count}} comptes',
       add_typed: 'Ajouter « {{name}} »',
-      skip: 'Passer, utiliser les comptes de départ',
     },
     investments: {
       title: 'Où investissez-vous ?',

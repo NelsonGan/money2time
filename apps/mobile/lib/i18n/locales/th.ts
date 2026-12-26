@@ -873,6 +873,54 @@ const th = {
       subtitle: 'ใช้เพื่อแปลงราคาเป็นชั่วโมง',
       skip: 'ข้ามไปก่อน',
     },
+    features: {
+      title: 'คุณจะใช้อะไรมากที่สุด?',
+      subtitle: 'เลือกได้สูงสุด {{max}} อย่าง จะแสดงก่อน',
+      hint_accounts: 'เงินสด ธนาคาร บัตร',
+      hint_investments: 'หุ้น กองทุน คริปโต',
+      hint_recurring: 'สมาชิก บิล',
+      hint_goals: 'ออมเพื่อเป้าหมาย',
+      hint_budget: 'วงเงินรายเดือน',
+      hint_instalments: 'แบ่งจ่ายเป็นงวด',
+      hint_taxRelief: 'ลดหย่อน ใบเสร็จ',
+      hint_items: 'ต้นทุนต่อวัน',
+    },
+    priced: {
+      subtitle: 'แตะเพื่อเพิ่ม แล้วพิมพ์ราคา',
+    },
+    recurring: {
+      title: 'คุณสมัครบริการอะไรอยู่?',
+    },
+    goals: {
+      title: 'คุณออมเงินเพื่ออะไร?',
+      emergency: 'เงินฉุกเฉิน',
+      holiday: 'ท่องเที่ยว',
+      home: 'บ้านใหม่',
+      car: 'รถใหม่',
+      study: 'การศึกษา',
+      gadget: 'แกดเจ็ตใหม่',
+    },
+    budget: {
+      title: 'เดือนละเท่าไร?',
+    },
+    instalments: {
+      title: 'กำลังผ่อนอะไรอยู่ไหม?',
+      total: 'ราคารวม',
+    },
+    tax: {
+      title: 'ตั้งค่าลดหย่อนภาษี',
+      subtitle: 'ตอนนี้รองรับมาเลเซียและสิงคโปร์',
+    },
+    items: {
+      title: 'คุณมีของอะไรบ้าง?',
+      search_placeholder: 'ค้นหาสิ่งของ',
+      phone: 'โทรศัพท์',
+      laptop: 'แล็ปท็อป',
+      headphones: 'หูฟัง',
+      watch: 'นาฬิกา',
+      car: 'รถยนต์',
+      console: 'เครื่องเล่นเกม',
+    },
     accounts: {
       title: 'เงินของคุณอยู่ที่ไหนบ้าง?',
       subtitle: 'เลือกได้สูงสุด {{max}} บัญชี เราจะตั้งค่าให้',
@@ -891,7 +939,6 @@ const th = {
       add_one: 'เพิ่ม 1 บัญชี',
       add_other: 'เพิ่ม {{count}} บัญชี',
       add_typed: 'เพิ่ม "{{name}}"',
-      skip: 'ข้าม ใช้บัญชีเริ่มต้น',
     },
     investments: {
       title: 'คุณลงทุนที่ไหนบ้าง?',

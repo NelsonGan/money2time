@@ -876,6 +876,54 @@ const pt = {
       subtitle: 'Usamos isso para converter preços em horas.',
       skip: 'Pular por agora',
     },
+    features: {
+      title: 'O que você mais vai usar?',
+      subtitle: 'Escolha até {{max}}. Eles aparecem primeiro.',
+      hint_accounts: 'Dinheiro, bancos, cartões',
+      hint_investments: 'Ações, fundos, cripto',
+      hint_recurring: 'Assinaturas, contas',
+      hint_goals: 'Guarde para algo',
+      hint_budget: 'Limites mensais',
+      hint_instalments: 'Pague em partes',
+      hint_taxRelief: 'Deduções, recibos',
+      hint_items: 'Custo por dia',
+    },
+    priced: {
+      subtitle: 'Toque para adicionar e digite o preço.',
+    },
+    recurring: {
+      title: 'O que você assina?',
+    },
+    goals: {
+      title: 'Para que você está guardando?',
+      emergency: 'Reserva de emergência',
+      holiday: 'Férias',
+      home: 'Casa nova',
+      car: 'Carro novo',
+      study: 'Estudos',
+      gadget: 'Aparelho novo',
+    },
+    budget: {
+      title: 'Quanto por mês?',
+    },
+    instalments: {
+      title: 'Está pagando algo parcelado?',
+      total: 'Preço total',
+    },
+    tax: {
+      title: 'Configure a dedução fiscal',
+      subtitle: 'Por enquanto, para Malásia e Singapura.',
+    },
+    items: {
+      title: 'O que você tem?',
+      search_placeholder: 'Buscar itens',
+      phone: 'Celular',
+      laptop: 'Notebook',
+      headphones: 'Fones de ouvido',
+      watch: 'Relógio',
+      car: 'Carro',
+      console: 'Videogame',
+    },
     accounts: {
       title: 'Onde está o seu dinheiro?',
       subtitle: 'Escolha até {{max}}. Nós criamos para você.',
@@ -894,7 +942,6 @@ const pt = {
       add_one: 'Adicionar 1 conta',
       add_other: 'Adicionar {{count}} contas',
       add_typed: 'Adicionar "{{name}}"',
-      skip: 'Pular, usar contas iniciais',
     },
     investments: {
       title: 'Onde você investe?',

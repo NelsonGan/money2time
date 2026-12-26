@@ -876,6 +876,54 @@ const da = {
       subtitle: 'Vi bruger det til at gøre priser til timer.',
       skip: 'Spring over for nu',
     },
+    features: {
+      title: 'Hvad vil du bruge mest?',
+      subtitle: 'Vælg op til {{max}}. De kommer først.',
+      hint_accounts: 'Kontanter, banker, kort',
+      hint_investments: 'Aktier, fonde, krypto',
+      hint_recurring: 'Abonnementer, regninger',
+      hint_goals: 'Spar op til noget',
+      hint_budget: 'Månedlige grænser',
+      hint_instalments: 'Betal i rater',
+      hint_taxRelief: 'Fradrag, kvitteringer',
+      hint_items: 'Pris pr. dag',
+    },
+    priced: {
+      subtitle: 'Tryk for at tilføje, og skriv prisen.',
+    },
+    recurring: {
+      title: 'Hvad abonnerer du på?',
+    },
+    goals: {
+      title: 'Hvad sparer du op til?',
+      emergency: 'Nødopsparing',
+      holiday: 'Ferie',
+      home: 'Ny bolig',
+      car: 'Ny bil',
+      study: 'Studier',
+      gadget: 'Ny gadget',
+    },
+    budget: {
+      title: 'Hvor meget om måneden?',
+    },
+    instalments: {
+      title: 'Betaler du noget af?',
+      total: 'Samlet pris',
+    },
+    tax: {
+      title: 'Opsæt skattefradrag',
+      subtitle: 'Foreløbig for Malaysia og Singapore.',
+    },
+    items: {
+      title: 'Hvad ejer du?',
+      search_placeholder: 'Søg efter ting',
+      phone: 'Telefon',
+      laptop: 'Bærbar',
+      headphones: 'Hovedtelefoner',
+      watch: 'Ur',
+      car: 'Bil',
+      console: 'Spillekonsol',
+    },
     accounts: {
       title: 'Hvor er dine penge?',
       subtitle: 'Vælg op til {{max}}. Vi opretter dem for dig.',
@@ -894,7 +942,6 @@ const da = {
       add_one: 'Tilføj 1 konto',
       add_other: 'Tilføj {{count}} konti',
       add_typed: 'Tilføj "{{name}}"',
-      skip: 'Spring over, brug startkonti',
     },
     investments: {
       title: 'Hvor investerer du?',

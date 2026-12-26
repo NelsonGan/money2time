@@ -878,6 +878,54 @@ const it = {
       subtitle: 'Ci serve per trasformare i prezzi in ore.',
       skip: 'Salta per ora',
     },
+    features: {
+      title: 'Cosa userai di più?',
+      subtitle: 'Scegline fino a {{max}}. Saranno in primo piano.',
+      hint_accounts: 'Contanti, banche, carte',
+      hint_investments: 'Azioni, fondi, cripto',
+      hint_recurring: 'Abbonamenti, bollette',
+      hint_goals: 'Risparmia per qualcosa',
+      hint_budget: 'Limiti mensili',
+      hint_instalments: 'Paga a rate',
+      hint_taxRelief: 'Detrazioni, ricevute',
+      hint_items: 'Costo al giorno',
+    },
+    priced: {
+      subtitle: 'Tocca per aggiungere, poi scrivi il prezzo.',
+    },
+    recurring: {
+      title: 'Quali abbonamenti hai?',
+    },
+    goals: {
+      title: 'Per cosa risparmi?',
+      emergency: 'Fondo di emergenza',
+      holiday: 'Vacanza',
+      home: 'Casa nuova',
+      car: 'Auto nuova',
+      study: 'Studi',
+      gadget: 'Nuovo dispositivo',
+    },
+    budget: {
+      title: 'Quanto al mese?',
+    },
+    instalments: {
+      title: 'Stai pagando qualcosa a rate?',
+      total: 'Prezzo totale',
+    },
+    tax: {
+      title: 'Imposta gli sgravi fiscali',
+      subtitle: 'Per ora solo Malesia e Singapore.',
+    },
+    items: {
+      title: 'Cosa possiedi?',
+      search_placeholder: 'Cerca oggetti',
+      phone: 'Telefono',
+      laptop: 'Portatile',
+      headphones: 'Cuffie',
+      watch: 'Orologio',
+      car: 'Auto',
+      console: 'Console',
+    },
     accounts: {
       title: 'Dove sono i tuoi soldi?',
       subtitle: 'Scegline fino a {{max}}. Li creiamo noi per te.',
@@ -896,7 +944,6 @@ const it = {
       add_one: 'Aggiungi 1 conto',
       add_other: 'Aggiungi {{count}} conti',
       add_typed: 'Aggiungi "{{name}}"',
-      skip: 'Salta, usa i conti iniziali',
     },
     investments: {
       title: 'Dove investi?',

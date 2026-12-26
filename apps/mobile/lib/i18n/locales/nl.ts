@@ -878,6 +878,54 @@ const nl = {
       subtitle: 'Zo zetten we prijzen om in uren.',
       skip: 'Later',
     },
+    features: {
+      title: 'Wat ga je het meest gebruiken?',
+      subtitle: 'Kies er maximaal {{max}}. Ze staan vooraan.',
+      hint_accounts: 'Contant, banken, kaarten',
+      hint_investments: 'Aandelen, fondsen, crypto',
+      hint_recurring: 'Abonnementen, rekeningen',
+      hint_goals: 'Spaar voor iets',
+      hint_budget: 'Maandlimieten',
+      hint_instalments: 'Betaal in delen',
+      hint_taxRelief: 'Aftrek, bonnen',
+      hint_items: 'Kosten per dag',
+    },
+    priced: {
+      subtitle: 'Tik om toe te voegen en typ de prijs.',
+    },
+    recurring: {
+      title: 'Welke abonnementen heb je?',
+    },
+    goals: {
+      title: 'Waar spaar je voor?',
+      emergency: 'Noodfonds',
+      holiday: 'Vakantie',
+      home: 'Nieuw huis',
+      car: 'Nieuwe auto',
+      study: 'Studie',
+      gadget: 'Nieuw apparaat',
+    },
+    budget: {
+      title: 'Hoeveel per maand?',
+    },
+    instalments: {
+      title: 'Betaal je iets in termijnen?',
+      total: 'Totaalprijs',
+    },
+    tax: {
+      title: 'Belastingaftrek instellen',
+      subtitle: 'Voorlopig voor Maleisië en Singapore.',
+    },
+    items: {
+      title: 'Wat bezit je?',
+      search_placeholder: 'Items zoeken',
+      phone: 'Telefoon',
+      laptop: 'Laptop',
+      headphones: 'Koptelefoon',
+      watch: 'Horloge',
+      car: 'Auto',
+      console: 'Spelcomputer',
+    },
     accounts: {
       title: 'Waar staat je geld?',
       subtitle: 'Kies er tot {{max}}. Wij maken ze voor je aan.',
@@ -896,7 +944,6 @@ const nl = {
       add_one: '1 rekening toevoegen',
       add_other: '{{count}} rekeningen toevoegen',
       add_typed: '"{{name}}" toevoegen',
-      skip: 'Overslaan, standaardrekeningen gebruiken',
     },
     investments: {
       title: 'Waar beleg je?',

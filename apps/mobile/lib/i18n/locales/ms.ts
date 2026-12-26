@@ -878,6 +878,54 @@ const ms = {
       subtitle: 'Kami gunakannya untuk menukar harga kepada jam.',
       skip: 'Langkau dulu',
     },
+    features: {
+      title: 'Apa yang paling anda guna?',
+      subtitle: 'Pilih sehingga {{max}}. Pilihan anda di depan.',
+      hint_accounts: 'Tunai, bank, kad',
+      hint_investments: 'Saham, dana, kripto',
+      hint_recurring: 'Langganan, bil',
+      hint_goals: 'Simpan untuk sesuatu',
+      hint_budget: 'Had bulanan',
+      hint_instalments: 'Bayar beransur',
+      hint_taxRelief: 'Tuntutan, resit',
+      hint_items: 'Kos sehari',
+    },
+    priced: {
+      subtitle: 'Ketik untuk tambah, kemudian taip harga.',
+    },
+    recurring: {
+      title: 'Apa yang anda langgan?',
+    },
+    goals: {
+      title: 'Anda menyimpan untuk apa?',
+      emergency: 'Dana kecemasan',
+      holiday: 'Percutian',
+      home: 'Rumah baharu',
+      car: 'Kereta baharu',
+      study: 'Pengajian',
+      gadget: 'Gajet baharu',
+    },
+    budget: {
+      title: 'Berapa sebulan?',
+    },
+    instalments: {
+      title: 'Sedang bayar ansuran?',
+      total: 'Jumlah harga',
+    },
+    tax: {
+      title: 'Sediakan pelepasan cukai',
+      subtitle: 'Untuk Malaysia dan Singapura buat masa ini.',
+    },
+    items: {
+      title: 'Apa yang anda miliki?',
+      search_placeholder: 'Cari barang',
+      phone: 'Telefon',
+      laptop: 'Komputer riba',
+      headphones: 'Fon kepala',
+      watch: 'Jam tangan',
+      car: 'Kereta',
+      console: 'Konsol permainan',
+    },
     accounts: {
       title: 'Di mana duit anda?',
       subtitle: 'Pilih sehingga {{max}}. Kami akan sediakannya untuk anda.',
@@ -896,7 +944,6 @@ const ms = {
       add_one: 'Tambah 1 akaun',
       add_other: 'Tambah {{count}} akaun',
       add_typed: 'Tambah "{{name}}"',
-      skip: 'Langkau, guna akaun permulaan',
     },
     investments: {
       title: 'Di mana anda melabur?',

@@ -876,6 +876,54 @@ const tr = {
       subtitle: 'Fiyatları saate çevirmek için kullanırız.',
       skip: 'Şimdilik atla',
     },
+    features: {
+      title: 'En çok neyi kullanacaksınız?',
+      subtitle: 'En fazla {{max}} tane seçin. Önce onlar görünür.',
+      hint_accounts: 'Nakit, bankalar, kartlar',
+      hint_investments: 'Hisse, fon, kripto',
+      hint_recurring: 'Abonelikler, faturalar',
+      hint_goals: 'Bir hedef için biriktirin',
+      hint_budget: 'Aylık limitler',
+      hint_instalments: 'Parça parça ödeyin',
+      hint_taxRelief: 'İndirimler, fişler',
+      hint_items: 'Günlük maliyet',
+    },
+    priced: {
+      subtitle: 'Eklemek için dokunun, sonra fiyatı yazın.',
+    },
+    recurring: {
+      title: 'Nelere abonesiniz?',
+    },
+    goals: {
+      title: 'Ne için biriktiriyorsunuz?',
+      emergency: 'Acil durum fonu',
+      holiday: 'Tatil',
+      home: 'Yeni ev',
+      car: 'Yeni araba',
+      study: 'Eğitim',
+      gadget: 'Yeni cihaz',
+    },
+    budget: {
+      title: 'Ayda ne kadar?',
+    },
+    instalments: {
+      title: 'Taksitle ödediğiniz bir şey var mı?',
+      total: 'Toplam fiyat',
+    },
+    tax: {
+      title: 'Vergi indirimini ayarlayın',
+      subtitle: 'Şimdilik Malezya ve Singapur için.',
+    },
+    items: {
+      title: 'Nelere sahipsiniz?',
+      search_placeholder: 'Eşya ara',
+      phone: 'Telefon',
+      laptop: 'Dizüstü bilgisayar',
+      headphones: 'Kulaklık',
+      watch: 'Saat',
+      car: 'Araba',
+      console: 'Oyun konsolu',
+    },
     accounts: {
       title: 'Paran nerede duruyor?',
       subtitle: 'En fazla {{max}} tane seç. Senin için oluşturalım.',
@@ -894,7 +942,6 @@ const tr = {
       add_one: '1 hesap ekle',
       add_other: '{{count}} hesap ekle',
       add_typed: '"{{name}}" ekle',
-      skip: 'Atla, başlangıç hesaplarını kullan',
     },
     investments: {
       title: 'Nerede yatırım yapıyorsun?',

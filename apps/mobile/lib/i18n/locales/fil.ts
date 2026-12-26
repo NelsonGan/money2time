@@ -877,6 +877,54 @@ const fil = {
       subtitle: 'Gamit ito para gawing oras ang presyo.',
       skip: 'Mamaya na',
     },
+    features: {
+      title: 'Ano ang pinakagagamitin mo?',
+      subtitle: 'Pumili ng hanggang {{max}}. Mauuna ang mga ito.',
+      hint_accounts: 'Cash, bangko, card',
+      hint_investments: 'Stocks, funds, crypto',
+      hint_recurring: 'Subscription, bayarin',
+      hint_goals: 'Mag-ipon para sa gusto mo',
+      hint_budget: 'Buwanang limit',
+      hint_instalments: 'Hulugang bayad',
+      hint_taxRelief: 'Claim, resibo',
+      hint_items: 'Gastos kada araw',
+    },
+    priced: {
+      subtitle: 'I-tap para idagdag, saka i-type ang presyo.',
+    },
+    recurring: {
+      title: 'Ano ang mga subscription mo?',
+    },
+    goals: {
+      title: 'Para saan ang ipon mo?',
+      emergency: 'Emergency fund',
+      holiday: 'Bakasyon',
+      home: 'Bagong bahay',
+      car: 'Bagong kotse',
+      study: 'Pag-aaral',
+      gadget: 'Bagong gadget',
+    },
+    budget: {
+      title: 'Magkano kada buwan?',
+    },
+    instalments: {
+      title: 'May hinuhulugan ka ba?',
+      total: 'Kabuuang presyo',
+    },
+    tax: {
+      title: 'I-set up ang tax relief',
+      subtitle: 'Para sa Malaysia at Singapore muna.',
+    },
+    items: {
+      title: 'Ano ang mga gamit mo?',
+      search_placeholder: 'Maghanap ng gamit',
+      phone: 'Telepono',
+      laptop: 'Laptop',
+      headphones: 'Headphones',
+      watch: 'Relo',
+      car: 'Kotse',
+      console: 'Game console',
+    },
     accounts: {
       title: 'Saan nakalagay ang pera mo?',
       subtitle: 'Pumili ng hanggang {{max}}. Kami na ang mag-aayos.',
@@ -895,7 +943,6 @@ const fil = {
       add_one: 'Idagdag ang 1 account',
       add_other: 'Idagdag ang {{count}} account',
       add_typed: 'Idagdag ang "{{name}}"',
-      skip: 'Laktawan, gamitin ang panimulang account',
     },
     investments: {
       title: 'Saan ka nag-iinvest?',

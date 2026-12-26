@@ -682,7 +682,10 @@ interface AppContextValue extends Omit<AppState, 'transactions'> {
   /** Every instalment plan with its progress: active ones first, by next payment. */
   instalmentPlans: InstalmentProgress[];
   /** Saves a plan and makes its first payment when that is already due. */
-  createInstalmentPlan: (input: CreateInstalmentPlanInput) => CreatedInstalmentPlan | null;
+  createInstalmentPlan: (
+    input: CreateInstalmentPlanInput,
+    source?: 'add_form' | 'onboarding',
+  ) => CreatedInstalmentPlan | null;
   /**
    * Turns an expense already saved into a plan of its amount, after saving
    * the editor's `edits` to it: the expense becomes payment 1.
@@ -1228,14 +1231,15 @@ interface AppContextValue extends Omit<AppState, 'transactions'> {
   updateQuickEntryPrefs: (updates: Partial<QuickEntryPrefs>) => void;
 
   /**
-   * Finish onboarding. `starterAccounts`, the accounts step's picks, are
-   * created when there are any; otherwise `seedDefaultAccounts` adds the
-   * starter set. `starterInvestments`, the investments step's picks, come on
-   * top of either.
+   * Finish onboarding: create the accounts and investment accounts picked in
+   * it, and the starter categories. Returns what there is then, for the rest
+   * of the setup (`useApplySetup`) to build on.
    */
   completeOnboarding: (options?: CompleteOnboardingOptions) => {
     createdAccounts: number;
     createdCategories: number;
+    accounts: Account[];
+    categories: Category[];
   };
 
   /** Every live ledger, default first. See lib/db/ledgerScope.ts. */
@@ -1788,7 +1792,6 @@ function seedMinimalCategoriesIfMissing() {
 }
 
 interface CompleteOnboardingOptions {
-  seedDefaultAccounts?: boolean;
   starterAccounts?: StarterAccountSeed[];
   starterInvestments?: StarterAccountSeed[];
 }
@@ -6701,7 +6704,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const createInstalmentPlan = useCallback(
-    (input: CreateInstalmentPlanInput) => {
+    (input: CreateInstalmentPlanInput, source: 'add_form' | 'onboarding' = 'add_form') => {
       const created = runMutation(() => recurringRulesRepository.createInstalmentPlan(input));
       if (created) {
         void trackEvent(AnalyticsEvents.INSTALMENT_PLAN_CREATED, {
@@ -6709,7 +6712,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           frequency: frequencyOfSchedule(input.recurrencePattern, input.recurrenceInterval),
           first_payment_due: created.firstPaymentId !== null,
           custom_amount: input.regularAmount != null,
-          source: 'add_form',
+          source,
         });
       }
       return created;
@@ -9645,10 +9648,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (options?.starterAccounts && options.starterAccounts.length > 0) {
         createdAccounts = createStarterAccounts(options.starterAccounts, preferredCurrency);
         shouldRefreshAccounts = true;
-      } else if (options?.seedDefaultAccounts) {
-        const accountCurrency = accountsRepository.list()[0]?.currency ?? preferredCurrency;
-        createdAccounts = seedDefaultAccountsIfMissing(accountCurrency);
-        shouldRefreshAccounts = true;
       }
 
       if (options?.starterInvestments && options.starterInvestments.length > 0) {
@@ -9670,7 +9669,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setSettings(settingsRepository.get());
       setLoadError(null);
 
-      return { createdAccounts, createdCategories };
+      return {
+        createdAccounts,
+        createdCategories,
+        accounts: accountsRepository.list(),
+        categories: categoriesRepository.list(),
+      };
     } catch (error) {
       throw toError(error, I18n.t('errors.generic_operation_failed'));
     }

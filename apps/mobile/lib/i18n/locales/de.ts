@@ -880,6 +880,54 @@ const de = {
       subtitle: 'Damit rechnen wir Preise in Stunden um.',
       skip: 'Später',
     },
+    features: {
+      title: 'Was nutzt du am meisten?',
+      subtitle: 'Wähle bis zu {{max}}. Sie stehen ganz vorn.',
+      hint_accounts: 'Bargeld, Banken, Karten',
+      hint_investments: 'Aktien, Fonds, Krypto',
+      hint_recurring: 'Abos, Rechnungen',
+      hint_goals: 'Auf etwas sparen',
+      hint_budget: 'Monatliche Limits',
+      hint_instalments: 'In Teilen zahlen',
+      hint_taxRelief: 'Abzüge, Belege',
+      hint_items: 'Kosten pro Tag',
+    },
+    priced: {
+      subtitle: 'Antippen, dann den Preis eingeben.',
+    },
+    recurring: {
+      title: 'Welche Abos hast du?',
+    },
+    goals: {
+      title: 'Worauf sparst du?',
+      emergency: 'Notgroschen',
+      holiday: 'Urlaub',
+      home: 'Neues Zuhause',
+      car: 'Neues Auto',
+      study: 'Studium',
+      gadget: 'Neues Gerät',
+    },
+    budget: {
+      title: 'Wie viel im Monat?',
+    },
+    instalments: {
+      title: 'Zahlst du etwas ab?',
+      total: 'Gesamtpreis',
+    },
+    tax: {
+      title: 'Steuerabzüge einrichten',
+      subtitle: 'Vorerst für Malaysia und Singapur.',
+    },
+    items: {
+      title: 'Was besitzt du?',
+      search_placeholder: 'Gegenstände suchen',
+      phone: 'Handy',
+      laptop: 'Laptop',
+      headphones: 'Kopfhörer',
+      watch: 'Uhr',
+      car: 'Auto',
+      console: 'Spielkonsole',
+    },
     accounts: {
       title: 'Wo ist dein Geld?',
       subtitle: 'Wähle bis zu {{max}}. Wir legen sie für dich an.',
@@ -898,7 +946,6 @@ const de = {
       add_one: '1 Konto hinzufügen',
       add_other: '{{count}} Konten hinzufügen',
       add_typed: '„{{name}}“ hinzufügen',
-      skip: 'Überspringen, Startkonten verwenden',
     },
     investments: {
       title: 'Wo investierst du?',

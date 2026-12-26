@@ -875,6 +875,54 @@ const vi = {
       subtitle: 'Để đổi giá thành số giờ.',
       skip: 'Để sau',
     },
+    features: {
+      title: 'Bạn sẽ dùng gì nhiều nhất?',
+      subtitle: 'Chọn tối đa {{max}}. Chúng sẽ hiện trước.',
+      hint_accounts: 'Tiền mặt, ngân hàng, thẻ',
+      hint_investments: 'Cổ phiếu, quỹ, crypto',
+      hint_recurring: 'Gói đăng ký, hóa đơn',
+      hint_goals: 'Tiết kiệm cho mục tiêu',
+      hint_budget: 'Hạn mức hằng tháng',
+      hint_instalments: 'Trả thành nhiều lần',
+      hint_taxRelief: 'Khấu trừ, hóa đơn',
+      hint_items: 'Chi phí mỗi ngày',
+    },
+    priced: {
+      subtitle: 'Chạm để thêm, rồi nhập giá.',
+    },
+    recurring: {
+      title: 'Bạn đang đăng ký dịch vụ nào?',
+    },
+    goals: {
+      title: 'Bạn tiết kiệm để làm gì?',
+      emergency: 'Quỹ khẩn cấp',
+      holiday: 'Du lịch',
+      home: 'Nhà mới',
+      car: 'Xe mới',
+      study: 'Học tập',
+      gadget: 'Thiết bị mới',
+    },
+    budget: {
+      title: 'Mỗi tháng bao nhiêu?',
+    },
+    instalments: {
+      title: 'Bạn đang trả góp món gì?',
+      total: 'Tổng giá',
+    },
+    tax: {
+      title: 'Thiết lập giảm trừ thuế',
+      subtitle: 'Hiện hỗ trợ Malaysia và Singapore.',
+    },
+    items: {
+      title: 'Bạn có những món đồ nào?',
+      search_placeholder: 'Tìm món đồ',
+      phone: 'Điện thoại',
+      laptop: 'Laptop',
+      headphones: 'Tai nghe',
+      watch: 'Đồng hồ',
+      car: 'Ô tô',
+      console: 'Máy chơi game',
+    },
     accounts: {
       title: 'Tiền của bạn để ở đâu?',
       subtitle: 'Chọn tối đa {{max}}. Chúng tôi sẽ tạo sẵn cho bạn.',
@@ -893,7 +941,6 @@ const vi = {
       add_one: 'Thêm 1 tài khoản',
       add_other: 'Thêm {{count}} tài khoản',
       add_typed: 'Thêm "{{name}}"',
-      skip: 'Bỏ qua, dùng tài khoản mặc định',
     },
     investments: {
       title: 'Bạn đầu tư ở đâu?',

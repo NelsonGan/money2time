@@ -13,6 +13,8 @@ import { HEADER_SHIFT, OnboardingStepHeader } from './OnboardingStepHeader';
 
 /** Room kept above the focused field when the keyboard scrolls it into view. */
 const FOCUSED_FIELD_MARGIN = 16;
+/** The same for a field with a label on top, so the label shows too. */
+export const LABELLED_FIELD_MARGIN = 44;
 
 interface OnboardingStepLayoutProps {
   /** Left out where the page has a header of its own (Settings › Hourly value). */
@@ -32,6 +34,7 @@ interface OnboardingStepLayoutProps {
    * so what it changes below it (the hourly value) stays in view with it.
    */
   revealBelowOnKeyboard?: boolean;
+  focusedFieldMargin?: number;
   children: React.ReactNode;
 }
 
@@ -50,6 +53,7 @@ export function OnboardingStepLayout({
   turning,
   secondary,
   revealBelowOnKeyboard = false,
+  focusedFieldMargin = FOCUSED_FIELD_MARGIN,
   children,
 }: OnboardingStepLayoutProps) {
   const swipeBackGesture = useEdgeSwipeBack(onBack);
@@ -81,13 +85,13 @@ export function OnboardingStepLayout({
       field.measureLayout(
         content,
         (_fieldX, fieldY) => {
-          const fieldTop = Math.max(0, fieldY - FOCUSED_FIELD_MARGIN);
+          const fieldTop = Math.max(0, fieldY - focusedFieldMargin);
           scroll.scrollTo({ y: Math.min(endY, fieldTop), animated: true });
         },
         () => scroll.scrollToEnd({ animated: true }),
       );
     });
-  }, []);
+  }, [focusedFieldMargin]);
 
   useEffect(() => {
     if (!revealBelowOnKeyboard) return undefined;

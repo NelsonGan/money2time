@@ -848,6 +848,54 @@ const zh = {
       subtitle: '用来把价格换算成小时。',
       skip: '稍后再说',
     },
+    features: {
+      title: '你最常用什么？',
+      subtitle: '最多选 {{max}} 项，会排在最前面。',
+      hint_accounts: '现金、银行、信用卡',
+      hint_investments: '股票、基金、加密货币',
+      hint_recurring: '订阅、账单',
+      hint_goals: '为目标存钱',
+      hint_budget: '每月限额',
+      hint_instalments: '分期还款',
+      hint_taxRelief: '申报、收据',
+      hint_items: '每天的成本',
+    },
+    priced: {
+      subtitle: '点按添加，再输入价格。',
+    },
+    recurring: {
+      title: '你订阅了什么？',
+    },
+    goals: {
+      title: '你在为什么存钱？',
+      emergency: '应急基金',
+      holiday: '旅行',
+      home: '新房子',
+      car: '新车',
+      study: '学业',
+      gadget: '新数码产品',
+    },
+    budget: {
+      title: '每月预算多少？',
+    },
+    instalments: {
+      title: '有在分期付款吗？',
+      total: '总价',
+    },
+    tax: {
+      title: '设置税务减免',
+      subtitle: '目前支持马来西亚和新加坡。',
+    },
+    items: {
+      title: '你拥有什么？',
+      search_placeholder: '搜索物品',
+      phone: '手机',
+      laptop: '笔记本电脑',
+      headphones: '耳机',
+      watch: '手表',
+      car: '汽车',
+      console: '游戏机',
+    },
     accounts: {
       title: '你的钱都放在哪里？',
       subtitle: '最多选 {{max}} 个，我们帮你建好。',
@@ -866,7 +914,6 @@ const zh = {
       add_one: '添加 1 个账户',
       add_other: '添加 {{count}} 个账户',
       add_typed: '添加“{{name}}”',
-      skip: '跳过，使用默认账户',
     },
     investments: {
       title: '你在哪里投资？',

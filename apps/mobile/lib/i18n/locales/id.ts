@@ -876,6 +876,54 @@ const id = {
       subtitle: 'Untuk mengubah harga jadi jam.',
       skip: 'Lewati dulu',
     },
+    features: {
+      title: 'Apa yang paling sering dipakai?',
+      subtitle: 'Pilih hingga {{max}}. Pilihanmu tampil di depan.',
+      hint_accounts: 'Tunai, bank, kartu',
+      hint_investments: 'Saham, reksa dana, kripto',
+      hint_recurring: 'Langganan, tagihan',
+      hint_goals: 'Menabung untuk sesuatu',
+      hint_budget: 'Batas bulanan',
+      hint_instalments: 'Bayar bertahap',
+      hint_taxRelief: 'Klaim, struk',
+      hint_items: 'Biaya per hari',
+    },
+    priced: {
+      subtitle: 'Ketuk untuk menambah, lalu ketik harganya.',
+    },
+    recurring: {
+      title: 'Kamu berlangganan apa?',
+    },
+    goals: {
+      title: 'Kamu menabung untuk apa?',
+      emergency: 'Dana darurat',
+      holiday: 'Liburan',
+      home: 'Rumah baru',
+      car: 'Mobil baru',
+      study: 'Pendidikan',
+      gadget: 'Gadget baru',
+    },
+    budget: {
+      title: 'Berapa per bulan?',
+    },
+    instalments: {
+      title: 'Sedang mencicil sesuatu?',
+      total: 'Harga total',
+    },
+    tax: {
+      title: 'Siapkan keringanan pajak',
+      subtitle: 'Untuk Malaysia dan Singapura saat ini.',
+    },
+    items: {
+      title: 'Barang apa yang kamu punya?',
+      search_placeholder: 'Cari barang',
+      phone: 'Ponsel',
+      laptop: 'Laptop',
+      headphones: 'Headphone',
+      watch: 'Jam tangan',
+      car: 'Mobil',
+      console: 'Konsol gim',
+    },
     accounts: {
       title: 'Di mana uangmu disimpan?',
       subtitle: 'Pilih hingga {{max}}. Kami siapkan untukmu.',
@@ -894,7 +942,6 @@ const id = {
       add_one: 'Tambah 1 akun',
       add_other: 'Tambah {{count}} akun',
       add_typed: 'Tambah "{{name}}"',
-      skip: 'Lewati, pakai akun awal',
     },
     investments: {
       title: 'Di mana kamu berinvestasi?',

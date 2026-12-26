@@ -874,6 +874,54 @@ const ko = {
       subtitle: '가격을 시간으로 바꾸는 데 사용해요.',
       skip: '나중에',
     },
+    features: {
+      title: '무엇을 가장 많이 쓸까요?',
+      subtitle: '최대 {{max}}개까지 고르세요. 맨 앞에 표시됩니다.',
+      hint_accounts: '현금, 은행, 카드',
+      hint_investments: '주식, 펀드, 암호화폐',
+      hint_recurring: '구독, 청구서',
+      hint_goals: '목표를 위한 저축',
+      hint_budget: '월별 한도',
+      hint_instalments: '나누어 결제',
+      hint_taxRelief: '공제, 영수증',
+      hint_items: '하루당 비용',
+    },
+    priced: {
+      subtitle: '탭해서 추가하고 가격을 입력하세요.',
+    },
+    recurring: {
+      title: '무엇을 구독하나요?',
+    },
+    goals: {
+      title: '무엇을 위해 저축하나요?',
+      emergency: '비상금',
+      holiday: '여행',
+      home: '새 집',
+      car: '새 차',
+      study: '학업',
+      gadget: '새 전자기기',
+    },
+    budget: {
+      title: '한 달에 얼마인가요?',
+    },
+    instalments: {
+      title: '할부로 내는 것이 있나요?',
+      total: '총 가격',
+    },
+    tax: {
+      title: '세금 공제 설정',
+      subtitle: '현재 말레이시아와 싱가포르만 지원합니다.',
+    },
+    items: {
+      title: '무엇을 가지고 있나요?',
+      search_placeholder: '물건 검색',
+      phone: '휴대폰',
+      laptop: '노트북',
+      headphones: '헤드폰',
+      watch: '시계',
+      car: '자동차',
+      console: '게임기',
+    },
     accounts: {
       title: '돈을 어디에 보관하세요?',
       subtitle: '최대 {{max}}개까지 골라 주세요. 바로 만들어 드려요.',
@@ -892,7 +940,6 @@ const ko = {
       add_one: '계좌 1개 추가',
       add_other: '계좌 {{count}}개 추가',
       add_typed: '"{{name}}" 추가',
-      skip: '건너뛰고 기본 계좌 사용',
     },
     investments: {
       title: '어디에 투자하세요?',

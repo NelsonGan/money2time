@@ -1,6 +1,6 @@
-import { Check, ChevronDown, Plus, Search, X } from 'lucide-react-native';
+import { ChevronDown } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import type { MascotName } from '~/components/feedback/Mascot';
 import { AccountLogo, CategoryEmoji, Text } from '~/components/ui';
@@ -11,7 +11,6 @@ import {
   getCountryFlag,
   searchAccountLogos,
 } from '~/constants/accountLogos';
-import { ONBOARDING_CARD, ONBOARDING_CARD_SELECTED } from '~/features/onboarding/constants/styles';
 import {
   type StarterKind,
   type StarterSelection,
@@ -24,29 +23,10 @@ import type { AccountType } from '~/types';
 import { cn } from '~/utils';
 
 import { OnboardingStepLayout } from './OnboardingStepLayout';
+import { AddTypedTile, PickGrid, PickSearchField, PickTile } from './PickGrid';
 
 /** Search shows this many logos at most; the rest are a sharper query away. */
 const MAX_SEARCH_RESULTS = 24;
-const COLUMNS = 3;
-const TILE_GAP = 8;
-
-/**
- * A tile takes a third of its row: a 30% basis puts three on a line, and
- * growing shares out the rest, so a line always adds up to exactly the grid.
- * Tiles measured to a third of the grid wrapped the third one onto its own
- * line whenever the grid came out a hair narrower (the 430 pt iPhone Pro Max).
- */
-const TILE_STYLE = { flexBasis: '30%', flexGrow: 1 } as const;
-
-/** Pads the last line with spacers, so its tiles keep a third of the width. */
-function withSpacers(items: React.ReactNode[]): React.ReactNode[] {
-  const tiles = items.filter((item) => item != null && item !== false);
-  const spacers = (COLUMNS - (tiles.length % COLUMNS)) % COLUMNS;
-  for (let index = 0; index < spacers; index++) {
-    tiles.push(<View key={`spacer-${index}`} style={TILE_STYLE} />);
-  }
-  return tiles;
-}
 
 /** A tile's caption: a card says "Maybank card" where the account is "Maybank Card". */
 function captionOf({ kind, name }: StarterSelection): string {
@@ -75,14 +55,14 @@ export interface StarterPickerStepNavigation {
   onSelectionsChange: (selections: StarterSelection[]) => void;
   onBack: () => void;
   onContinue: () => void;
-  onSkip: () => void;
+  /** Left out of a step that has to be answered. */
+  onSkip?: () => void;
 }
 
 interface StarterPickerStepProps extends StarterPickerStepNavigation {
   title: string;
   mascot: MascotName;
   searchPlaceholder: string;
-  skipLabel: string;
   /** How many can be picked. */
   max: number;
   /** Why a tap at `max` did nothing; without it the count is highlighted. */
@@ -104,7 +84,6 @@ export function StarterPickerStep({
   title,
   mascot,
   searchPlaceholder,
-  skipLabel,
   max,
   limitLabel,
   sections,
@@ -201,38 +180,21 @@ export function StarterPickerStep({
     const key = starterSelectionKey(selection);
     const selected = selectedKeys.has(key);
     return (
-      <Pressable
+      <PickTile
         key={`${key}|${selection.logoId ?? ''}`}
+        label={caption}
+        selected={selected}
         onPress={() => toggle(selection)}
-        style={TILE_STYLE}
-        className={cn(
-          'items-center gap-2 px-1.5 pb-2.5 pt-3',
-          selected ? ONBOARDING_CARD_SELECTED : ONBOARDING_CARD,
-        )}
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: selected }}
-        accessibilityLabel={caption}
-      >
-        {selection.kind === 'cash' ? (
-          <View className="h-10 w-10 items-center justify-center">
-            <CategoryEmoji icon="wallet" size={36} />
-          </View>
-        ) : (
-          <AccountLogo logoId={selection.logoId} type={LOGO_TYPE[selection.kind]} size={40} />
-        )}
-        <Text
-          variant="caption"
-          numberOfLines={2}
-          className={cn('text-center text-[12px] leading-[16px]', selected && 'text-primary')}
-        >
-          {caption}
-        </Text>
-        {selected ? (
-          <View className="absolute right-1.5 top-1.5 h-5 w-5 items-center justify-center rounded-full bg-primary">
-            <Check size={12} strokeWidth={3} color={themeColors.card} />
-          </View>
-        ) : null}
-      </Pressable>
+        icon={
+          selection.kind === 'cash' ? (
+            <View className="h-10 w-10 items-center justify-center">
+              <CategoryEmoji icon="wallet" size={36} />
+            </View>
+          ) : (
+            <AccountLogo logoId={selection.logoId} type={LOGO_TYPE[selection.kind]} size={40} />
+          )
+        }
+      />
     );
   };
 
@@ -264,9 +226,7 @@ export function StarterPickerStep({
         </Text>
         {options.first ? counter : null}
       </View>
-      <View className="flex-row flex-wrap" style={{ gap: TILE_GAP }}>
-        {withSpacers([...picks.map(renderTile), options.extra])}
-      </View>
+      <PickGrid>{[...picks.map(renderTile), options.extra]}</PickGrid>
     </View>
   );
 
@@ -288,81 +248,42 @@ export function StarterPickerStep({
         void triggerHaptic('medium');
         onContinue();
       }}
-      secondary={{ label: skipLabel, onPress: onSkip }}
+      secondary={onSkip ? { label: I18n.t('onboarding.income.skip'), onPress: onSkip } : undefined}
     >
       {/* The country rides in the search field, as in the logo pickers. */}
-      <View
-        className={cn('h-12 flex-row items-center gap-2 px-3.5', ONBOARDING_CARD, 'rounded-2xl')}
-      >
-        <Pressable
-          onPress={() => {
-            void triggerHaptic('selection');
-            setShowCountries(true);
-          }}
-          hitSlop={6}
-          className="flex-row items-center gap-0.5"
-          accessibilityRole="button"
-          accessibilityLabel={`${I18n.t('accounts.logo.country')}: ${countryName}`}
-        >
-          <Text className="text-[18px]">{getCountryFlag(country)}</Text>
-          <ChevronDown size={13} color={themeColors.textMuted} />
-        </Pressable>
-        <View className="my-3 w-px self-stretch bg-border" />
-        <Search size={16} color={themeColors.textMuted} />
-        <TextInput
-          value={query}
-          onChangeText={setQuery}
-          placeholder={searchPlaceholder}
-          placeholderTextColor={themeColors.textMuted}
-          autoCorrect={false}
-          autoCapitalize="none"
-          returnKeyType="done"
-          onSubmitEditing={() => {
-            if (results.length === 0 || exact) addTyped();
-          }}
-          className="flex-1 text-[16px] text-foreground"
-          style={{ paddingVertical: 0 }}
-        />
-        {query.length > 0 ? (
-          <Pressable
-            onPress={() => setQuery('')}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={I18n.t('common.clear')}
-          >
-            <X size={16} color={themeColors.textMuted} />
-          </Pressable>
-        ) : null}
-      </View>
+      <PickSearchField
+        value={query}
+        onChange={setQuery}
+        placeholder={searchPlaceholder}
+        onSubmit={() => {
+          if (results.length === 0 || exact) addTyped();
+        }}
+        leading={
+          <>
+            <Pressable
+              onPress={() => {
+                void triggerHaptic('selection');
+                setShowCountries(true);
+              }}
+              hitSlop={6}
+              className="flex-row items-center gap-0.5"
+              accessibilityRole="button"
+              accessibilityLabel={`${I18n.t('accounts.logo.country')}: ${countryName}`}
+            >
+              <Text className="text-[18px]">{getCountryFlag(country)}</Text>
+              <ChevronDown size={13} color={themeColors.textMuted} />
+            </Pressable>
+            <View className="my-3 w-px self-stretch bg-border" />
+          </>
+        }
+      />
 
       <View>
         {trimmedQuery ? (
           renderGrid(I18n.t('onboarding.accounts.section_results'), results, {
             first: true,
             extra: exact ? null : (
-              <Pressable
-                key="add-typed"
-                onPress={addTyped}
-                style={TILE_STYLE}
-                className={cn(
-                  'items-center gap-2 px-1.5 pb-2.5 pt-3',
-                  ONBOARDING_CARD,
-                  'border-dashed',
-                )}
-                accessibilityRole="button"
-                accessibilityLabel={I18n.t('onboarding.accounts.add_typed', { name: trimmedQuery })}
-              >
-                <View className="h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
-                  <Plus size={20} color={themeColors.primary} />
-                </View>
-                <Text
-                  variant="caption"
-                  numberOfLines={2}
-                  className="text-center text-[12px] leading-[16px] text-primary"
-                >
-                  {I18n.t('onboarding.accounts.add_typed', { name: trimmedQuery })}
-                </Text>
-              </Pressable>
+              <AddTypedTile key="add-typed" name={trimmedQuery} onPress={addTyped} />
             ),
           })
         ) : (

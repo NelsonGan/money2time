@@ -877,6 +877,54 @@ const pl = {
       subtitle: 'Dzięki temu zamienimy ceny na godziny.',
       skip: 'Pomiń na razie',
     },
+    features: {
+      title: 'Z czego skorzystasz najczęściej?',
+      subtitle: 'Wybierz do {{max}}. Pojawią się na początku.',
+      hint_accounts: 'Gotówka, banki, karty',
+      hint_investments: 'Akcje, fundusze, krypto',
+      hint_recurring: 'Subskrypcje, rachunki',
+      hint_goals: 'Oszczędzaj na cel',
+      hint_budget: 'Limity miesięczne',
+      hint_instalments: 'Płać w częściach',
+      hint_taxRelief: 'Ulgi, paragony',
+      hint_items: 'Koszt na dzień',
+    },
+    priced: {
+      subtitle: 'Dotknij, aby dodać, i wpisz cenę.',
+    },
+    recurring: {
+      title: 'Co subskrybujesz?',
+    },
+    goals: {
+      title: 'Na co oszczędzasz?',
+      emergency: 'Fundusz awaryjny',
+      holiday: 'Wakacje',
+      home: 'Nowy dom',
+      car: 'Nowy samochód',
+      study: 'Studia',
+      gadget: 'Nowy gadżet',
+    },
+    budget: {
+      title: 'Ile miesięcznie?',
+    },
+    instalments: {
+      title: 'Spłacasz coś w ratach?',
+      total: 'Cena całkowita',
+    },
+    tax: {
+      title: 'Ustaw ulgi podatkowe',
+      subtitle: 'Na razie dla Malezji i Singapuru.',
+    },
+    items: {
+      title: 'Co posiadasz?',
+      search_placeholder: 'Szukaj rzeczy',
+      phone: 'Telefon',
+      laptop: 'Laptop',
+      headphones: 'Słuchawki',
+      watch: 'Zegarek',
+      car: 'Samochód',
+      console: 'Konsola do gier',
+    },
     accounts: {
       title: 'Gdzie trzymasz pieniądze?',
       subtitle: 'Wybierz do {{max}}. Utworzymy je za Ciebie.',
@@ -895,7 +943,6 @@ const pl = {
       add_one: 'Dodaj 1 konto',
       add_other: 'Dodaj konta: {{count}}',
       add_typed: 'Dodaj „{{name}}”',
-      skip: 'Pomiń, użyj kont startowych',
     },
     investments: {
       title: 'Gdzie inwestujesz?',

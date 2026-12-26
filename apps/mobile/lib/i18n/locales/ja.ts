@@ -877,6 +877,54 @@ const ja = {
       subtitle: '値段を時間に換算するために使います。',
       skip: '後で設定',
     },
+    features: {
+      title: 'いちばん使いたい機能は？',
+      subtitle: '{{max}}つまで選べます。先頭に表示されます。',
+      hint_accounts: '現金、銀行、カード',
+      hint_investments: '株、投資信託、暗号資産',
+      hint_recurring: 'サブスク、請求',
+      hint_goals: '目標のために貯金',
+      hint_budget: '毎月の上限',
+      hint_instalments: '分割で支払う',
+      hint_taxRelief: '控除、レシート',
+      hint_items: '1日あたりの費用',
+    },
+    priced: {
+      subtitle: 'タップして追加し、金額を入力します。',
+    },
+    recurring: {
+      title: '利用中のサブスクは？',
+    },
+    goals: {
+      title: '何のために貯金しますか？',
+      emergency: '緊急資金',
+      holiday: '旅行',
+      home: '新しい家',
+      car: '新しい車',
+      study: '学費',
+      gadget: '新しいガジェット',
+    },
+    budget: {
+      title: '毎月いくら使いますか？',
+    },
+    instalments: {
+      title: '分割払い中のものは？',
+      total: '合計金額',
+    },
+    tax: {
+      title: '税控除を設定',
+      subtitle: '現在はマレーシアとシンガポールに対応。',
+    },
+    items: {
+      title: '何を持っていますか？',
+      search_placeholder: 'アイテムを検索',
+      phone: 'スマホ',
+      laptop: 'ノートパソコン',
+      headphones: 'ヘッドホン',
+      watch: '腕時計',
+      car: '車',
+      console: 'ゲーム機',
+    },
     accounts: {
       title: 'お金はどこにありますか？',
       subtitle: '最大{{max}}件まで選べます。こちらで作成します。',
@@ -895,7 +943,6 @@ const ja = {
       add_one: '1件の口座を追加',
       add_other: '{{count}}件の口座を追加',
       add_typed: '「{{name}}」を追加',
-      skip: 'スキップして標準の口座を使う',
     },
     investments: {
       title: 'どこで投資していますか？',

@@ -875,6 +875,54 @@ const hi = {
       subtitle: 'इससे हम कीमतों को घंटों में बदलते हैं।',
       skip: 'अभी छोड़ें',
     },
+    features: {
+      title: 'आप सबसे ज़्यादा क्या इस्तेमाल करेंगे?',
+      subtitle: '{{max}} तक चुनें। ये सबसे पहले दिखेंगे।',
+      hint_accounts: 'नकद, बैंक, कार्ड',
+      hint_investments: 'शेयर, फंड, क्रिप्टो',
+      hint_recurring: 'सब्सक्रिप्शन, बिल',
+      hint_goals: 'किसी चीज़ के लिए बचत',
+      hint_budget: 'मासिक सीमा',
+      hint_instalments: 'किस्तों में भुगतान',
+      hint_taxRelief: 'दावे, रसीदें',
+      hint_items: 'प्रतिदिन लागत',
+    },
+    priced: {
+      subtitle: 'जोड़ने के लिए टैप करें, फिर कीमत लिखें।',
+    },
+    recurring: {
+      title: 'आपके सब्सक्रिप्शन क्या हैं?',
+    },
+    goals: {
+      title: 'आप किसके लिए बचत कर रहे हैं?',
+      emergency: 'आपातकालीन फंड',
+      holiday: 'छुट्टियाँ',
+      home: 'नया घर',
+      car: 'नई कार',
+      study: 'पढ़ाई',
+      gadget: 'नया गैजेट',
+    },
+    budget: {
+      title: 'हर महीने कितना?',
+    },
+    instalments: {
+      title: 'क्या कोई किस्त चल रही है?',
+      total: 'कुल कीमत',
+    },
+    tax: {
+      title: 'टैक्स राहत सेट करें',
+      subtitle: 'अभी मलेशिया और सिंगापुर के लिए।',
+    },
+    items: {
+      title: 'आपके पास क्या-क्या है?',
+      search_placeholder: 'चीज़ें खोजें',
+      phone: 'फ़ोन',
+      laptop: 'लैपटॉप',
+      headphones: 'हेडफ़ोन',
+      watch: 'घड़ी',
+      car: 'कार',
+      console: 'गेम कंसोल',
+    },
     accounts: {
       title: 'आपका पैसा कहाँ रहता है?',
       subtitle: 'ज़्यादा से ज़्यादा {{max}} चुनें। हम इन्हें आपके लिए बना देंगे।',
@@ -893,7 +941,6 @@ const hi = {
       add_one: '1 खाता जोड़ें',
       add_other: '{{count}} खाते जोड़ें',
       add_typed: '"{{name}}" जोड़ें',
-      skip: 'छोड़ें, शुरुआती खाते इस्तेमाल करें',
     },
     investments: {
       title: 'आप कहाँ निवेश करते हैं?',

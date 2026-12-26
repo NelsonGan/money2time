@@ -4,9 +4,17 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
-import { DEFAULT_WAGE_CONFIG } from '~/constants/appDefaults';
+import {
+  DEFAULT_WAGE_CONFIG,
+  ONBOARDING_MINIMAL_EXPENSE_CATEGORIES,
+} from '~/constants/appDefaults';
 import { useApp } from '~/context/AppContext';
+import { DEFAULT_INSTALMENT_CHOICE } from '~/features/instalments/components/InstalmentSheet';
+import { type MoneyPage, serializeMoneyPages } from '~/features/money/lib/moneyPages';
 import { OnboardingTopBar } from '~/features/onboarding/components/OnboardingTopBar';
+import { useApplySetup } from '~/features/onboarding/hooks/useApplySetup';
+import { initialFeatures, MAX_FEATURES, orderWithPicks } from '~/features/onboarding/lib/features';
+import { defaultPayFrom, type SetupDrafts } from '~/features/onboarding/lib/setupDrafts';
 import {
   resolveStarterCountry,
   starterAccountSeeds,
@@ -14,6 +22,7 @@ import {
 } from '~/features/onboarding/lib/starterAccounts';
 import { MAX_STARTER_INVESTMENTS } from '~/features/onboarding/lib/starterInvestments';
 import { wageConfigOf } from '~/features/settings/lib/wageMonths';
+import { TAX_COUNTRIES } from '~/features/taxRelief/countries';
 import { useSaveSoon } from '~/hooks/useSaveSoon';
 import { getDeviceRegionCode, I18n, setAppLocale } from '~/lib/i18n';
 import { AnalyticsEvents, setUserProperties, trackEvent } from '~/services/analytics';
@@ -26,32 +35,34 @@ import {
 import { triggerHaptic } from '~/services/haptics';
 import { requestPermissions } from '~/services/notifications';
 import { type WageConfig } from '~/types';
+import { isAccountArchived } from '~/utils/accountArchive';
+import { isEverydayAccount } from '~/utils/accountBalances';
 import { getErrorMessage } from '~/utils/errorHandling';
 import { financialMonthKeyForDate, monthCycleOf } from '~/utils/financialMonth';
+import { dayKeyFromDateLocal } from '~/utils/formatters';
 
 import { initialStarterSelections, OnboardingAccountsStep } from './OnboardingAccountsStep';
 import { OnboardingAutomationsStep } from './OnboardingAutomationsStep';
 import { OnboardingBackupStep } from './OnboardingBackupStep';
+import { OnboardingBudgetStep } from './OnboardingBudgetStep';
+import { OnboardingFeaturesStep } from './OnboardingFeaturesStep';
+import { OnboardingGoalStep } from './OnboardingGoalStep';
 import { OnboardingIncomeStep } from './OnboardingIncomeStep';
+import { OnboardingInstalmentsStep } from './OnboardingInstalmentsStep';
 import { OnboardingInvestmentsStep } from './OnboardingInvestmentsStep';
+import { OnboardingItemsStep } from './OnboardingItemsStep';
 import { OnboardingNotificationsStep } from './OnboardingNotificationsStep';
 import { OnboardingPreferencesStep } from './OnboardingPreferencesStep';
+import { OnboardingRecurringStep } from './OnboardingRecurringStep';
 import { type AcquisitionSource, OnboardingSourceStep } from './OnboardingSourceStep';
+import { OnboardingTaxReliefStep } from './OnboardingTaxReliefStep';
 import { OnboardingWelcomeStep } from './OnboardingWelcomeStep';
 
-const STEP_ORDER = [
-  'welcome',
-  'basics',
-  'wage',
-  'accounts',
-  'investments',
-  'automations',
-  'backup',
-  'source',
-  'notifications',
-] as const;
+/** Before and after the picked features, which bring a step each. */
+const FIRST_STEPS = ['welcome', 'basics', 'wage', 'features'] as const;
+const LAST_STEPS = ['automations', 'backup', 'source', 'notifications'] as const;
 
-type OnboardingStepId = (typeof STEP_ORDER)[number];
+type OnboardingStepId = (typeof FIRST_STEPS)[number] | MoneyPage | (typeof LAST_STEPS)[number];
 
 interface OnboardingFlowProps {
   onComplete: () => void;
@@ -62,6 +73,11 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     settings,
     accounts,
     categories,
+    recurringRules,
+    budgetTemplates,
+    instalmentPlans,
+    taxProfiles,
+    items,
     currentMonthWage,
     completeOnboarding,
     updateSettings,
@@ -99,19 +115,43 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   );
   const savedHourlyRate = currentMonthWage?.trueHourlyRate ?? 0;
 
-  // The accounts step's picks, kept here so going back and forth keeps them.
-  // After a skip, onboarding ends with the starter set instead.
+  // The money pages picked, in order, and what their steps hold. Kept here so
+  // going back and forth keeps them; saved when onboarding finishes.
+  const [storedOrder] = useState(settings.moneyPagesJson);
+  const [features, setFeatures] = useState(() => initialFeatures(storedOrder));
+  const [skipped, setSkipped] = useState<ReadonlySet<MoneyPage>>(new Set());
   const [starterSelections, setStarterSelections] =
     useState<StarterSelection[]>(initialStarterSelections);
-  const [starterAccountsSkipped, setStarterAccountsSkipped] = useState(false);
   const [investmentSelections, setInvestmentSelections] = useState<StarterSelection[]>([]);
-  const [investmentsSkipped, setInvestmentsSkipped] = useState(false);
-  // A replay from Settings leaves the step out once there are investments.
-  const hasInvestments = accounts.some(({ type }) => type === 'investment');
-  const steps = useMemo(
-    () => STEP_ORDER.filter((id) => id !== 'investments' || !hasInvestments),
-    [hasInvestments],
-  );
+  const [drafts, setDrafts] = useState<SetupDrafts>(() => ({
+    recurring: [],
+    goals: { name: '', icon: '', target: '' },
+    budget: {},
+    instalments: {
+      name: '',
+      total: '',
+      ...DEFAULT_INSTALMENT_CHOICE,
+      firstPayment: dayKeyFromDateLocal(new Date()),
+    },
+    taxRelief: { country: null, year: null },
+    items: [],
+  }));
+  const setDraft = <Page extends keyof SetupDrafts>(page: Page, draft: SetupDrafts[Page]) =>
+    setDrafts((current) => ({ ...current, [page]: draft }));
+
+  // A replay from Settings leaves out the step of what is there already.
+  const hasData: Record<MoneyPage, boolean> = {
+    accounts: accounts.length > 0,
+    investments: accounts.some(({ type }) => type === 'investment'),
+    recurring: recurringRules.length > 0,
+    goals: accounts.some(({ type }) => type === 'goal'),
+    budget: budgetTemplates.length > 0,
+    instalments: instalmentPlans.length > 0,
+    taxRelief: taxProfiles.length > 0,
+    items: items.length > 0,
+  };
+  const featureSteps = features.filter((page) => !hasData[page]);
+  const steps: OnboardingStepId[] = [...FIRST_STEPS, ...featureSteps, ...LAST_STEPS];
   // Both steps open on the user's own country, which follows the currency
   // picked in basics until the flag picks another one.
   const [pickedStarterCountry, setPickedStarterCountry] = useState<string | null>(null);
@@ -128,22 +168,87 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     // Picking the country it already shows keeps it following the currency.
     setPickedStarterCountry(country === ownCountry ? null : country);
   };
-  // The logo pickers open on the country the step ended on, so a country
-  // browsed before onboarding does not outlive it.
-  const leaveStarterStep = (next: OnboardingStepId) => {
-    if (settings.accountLogoCountry !== starterCountry) {
-      updateSettings({ accountLogoCountry: starterCountry });
-    }
-    setStep(next);
+
+  // What subscriptions and instalments are paid from: an account that is there,
+  // or one of the accounts step's, which go by name until they are created.
+  const seedNames = {
+    cash: I18n.t('onboarding.accounts.cash'),
+    card: (name: string) => I18n.t('onboarding.accounts.card_name', { name }),
+  };
+  const starterSeeds = starterAccountSeeds(starterSelections, seedNames);
+  const payingAccounts = hasData.accounts
+    ? accounts
+        .filter((account) => isEverydayAccount(account) && !isAccountArchived(account))
+        .map((account) => ({ ...account, value: account.id }))
+    : starterSeeds.map((seed) => ({ ...seed, value: seed.name }));
+  const [pickedPayFrom, setPickedPayFrom] = useState<string | null>(null);
+  const payFrom = {
+    options: payingAccounts.map(({ value, name }) => ({ value, label: name })),
+    value: payingAccounts.some(({ value }) => value === pickedPayFrom)
+      ? pickedPayFrom
+      : defaultPayFrom(payingAccounts),
+    onChange: setPickedPayFrom,
+  };
+  const ownExpenseCategories = categories.filter(
+    ({ type, parentId }) => type === 'expense' && !parentId,
+  );
+  const budgetCategories = ownExpenseCategories.length
+    ? ownExpenseCategories.map(({ id, name, icon }) => ({ key: id, name, icon }))
+    : ONBOARDING_MINIMAL_EXPENSE_CATEGORIES.map(({ name, icon }) => ({ key: name, name, icon }));
+  // The tax country follows the money picked in basics, then the phone's region.
+  const taxDraft = {
+    ...drafts.taxRelief,
+    country:
+      drafts.taxRelief.country ??
+      (
+        TAX_COUNTRIES.find(({ currency }) => currency === settings.currencyCode) ??
+        TAX_COUNTRIES.find(({ code }) => code === getDeviceRegionCode())
+      )?.code ??
+      null,
   };
 
   // The welcome page has no top bar, so the bar counts the steps after it.
   const stepIndex = steps.indexOf(step);
-  const goBack = useCallback(() => {
+  // Until the features are picked it counts as many as there could be, so a
+  // tap on one never moves the bar back.
+  const unpicked = stepIndex <= steps.indexOf('features') ? MAX_FEATURES - features.length : 0;
+  const goTo = (offset: 1 | -1) => {
     saveNow();
-    const previous = steps[steps.indexOf(step) - 1];
-    if (previous) setStep(previous);
-  }, [saveNow, step, steps]);
+    const next = steps[steps.indexOf(step) + offset];
+    if (next) setStep(next);
+  };
+  const goNext = () => goTo(1);
+  const goBackRef = useRef(() => {});
+  goBackRef.current = () => goTo(-1);
+  const goBack = useCallback(() => goBackRef.current(), []);
+
+  /** Leaves a feature's step, keeping whether it was skipped. */
+  const leaveFeature = (page: MoneyPage, properties: Record<string, string | number | boolean>) => {
+    const isSkip = properties.skipped === true;
+    setSkipped((current) => {
+      const next = new Set(current);
+      if (isSkip) next.add(page);
+      else next.delete(page);
+      return next;
+    });
+    void trackEvent(AnalyticsEvents.ONBOARDING_STEP_COMPLETED, { step: page, ...properties });
+    // The logo pickers open on the country the step ended on, so a country
+    // browsed before onboarding does not outlive it.
+    if (
+      (page === 'accounts' || page === 'investments') &&
+      settings.accountLogoCountry !== starterCountry
+    ) {
+      updateSettings({ accountLogoCountry: starterCountry });
+    }
+    goNext();
+  };
+  /** What every feature step but Accounts and Investments is given. */
+  const setupStep = <Page extends keyof SetupDrafts>(page: Page) => ({
+    currency: settings.currencyCode,
+    onBack: goBack,
+    onContinue: () => leaveFeature(page, { skipped: false }),
+    onSkip: () => leaveFeature(page, { skipped: true }),
+  });
 
   // Android's back button and back gesture go to the previous step, as the
   // chevron does; they used to close the app mid-setup. On the welcome page
@@ -240,26 +345,25 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   // onboarding (and send its events) twice.
   const enablingRef = useRef(false);
   const finishingRef = useRef(false);
-  const handleFinish = useCallback(() => {
+  const applySetup = useApplySetup();
+  const handleFinish = () => {
     if (finishingRef.current) return;
     finishingRef.current = true;
     try {
-      const names = {
-        cash: I18n.t('onboarding.accounts.cash'),
-        card: (name: string) => I18n.t('onboarding.accounts.card_name', { name }),
-      };
+      const finished = featureSteps.filter((page) => !skipped.has(page));
       const result = completeOnboarding({
-        seedDefaultAccounts: accounts.length === 0 && categories.length === 0,
-        // Like the starter set, picks are only created for someone without
-        // accounts: a replay from Settings never adds to what is there.
-        starterAccounts:
-          starterAccountsSkipped || accounts.length > 0
-            ? undefined
-            : starterAccountSeeds(starterSelections, names),
-        starterInvestments:
-          investmentsSkipped || hasInvestments
-            ? undefined
-            : starterAccountSeeds(investmentSelections, names, MAX_STARTER_INVESTMENTS),
+        starterAccounts: finished.includes('accounts') ? starterSeeds : undefined,
+        starterInvestments: finished.includes('investments')
+          ? starterAccountSeeds(investmentSelections, seedNames, MAX_STARTER_INVESTMENTS)
+          : undefined,
+      });
+      applySetup({
+        pages: new Set(finished),
+        drafts: { ...drafts, taxRelief: taxDraft },
+        currency: settings.currencyCode,
+        payFrom: payFrom.value,
+        accounts: result.accounts,
+        categories: result.categories,
       });
 
       if (result.createdCategories > 0 || result.createdAccounts > 0) {
@@ -273,17 +377,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
       void triggerHaptic('error');
       Alert.alert(I18n.t('errors.generic_operation_failed'), getErrorMessage(error));
     }
-  }, [
-    accounts.length,
-    categories.length,
-    completeOnboarding,
-    hasInvestments,
-    investmentSelections,
-    investmentsSkipped,
-    onComplete,
-    starterAccountsSkipped,
-    starterSelections,
-  ]);
+  };
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
@@ -293,7 +387,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         {step === 'welcome' ? (
           <View className="h-12" />
         ) : (
-          <OnboardingTopBar step={stepIndex} total={steps.length - 1} onBack={goBack} />
+          <OnboardingTopBar step={stepIndex} total={steps.length - 1 + unpicked} onBack={goBack} />
         )}
 
         <Animated.View entering={FadeIn.duration(300)} className="flex-1" key={`step-${step}`}>
@@ -303,7 +397,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
               currencySymbol={settings.currencySymbol}
               onGetStarted={() => {
                 void trackEvent(AnalyticsEvents.ONBOARDING_STARTED);
-                setStep('basics');
+                goNext();
               }}
             />
           )}
@@ -329,12 +423,11 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
               }}
               onBack={goBack}
               onContinue={() => {
-                saveNow();
                 void trackEvent(AnalyticsEvents.ONBOARDING_STEP_COMPLETED, {
                   step: 'basics',
                   currency_code: basics.currencyCode,
                 });
-                setStep('wage');
+                goNext();
               }}
             />
           )}
@@ -353,14 +446,32 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                   wage_set: true,
                   wage_type: wageDraft.wageType,
                 });
-                setStep('accounts');
+                goNext();
               }}
               onSkip={() => {
                 void trackEvent(AnalyticsEvents.ONBOARDING_STEP_COMPLETED, {
                   step: 'wage',
                   wage_set: savedHourlyRate > 0,
                 });
-                setStep('accounts');
+                goNext();
+              }}
+            />
+          )}
+
+          {step === 'features' && (
+            <OnboardingFeaturesStep
+              picked={features}
+              onChange={setFeatures}
+              onBack={goBack}
+              onContinue={() => {
+                updateSettings({
+                  moneyPagesJson: serializeMoneyPages(orderWithPicks(features, storedOrder)),
+                });
+                void trackEvent(AnalyticsEvents.ONBOARDING_STEP_COMPLETED, {
+                  step: 'features',
+                  features: features.join(','),
+                });
+                goNext();
               }}
             />
           )}
@@ -372,26 +483,13 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
               selections={starterSelections}
               onSelectionsChange={setStarterSelections}
               onBack={goBack}
-              onContinue={() => {
-                setStarterAccountsSkipped(false);
-                void trackEvent(AnalyticsEvents.ONBOARDING_STEP_COMPLETED, {
-                  step: 'accounts',
+              onContinue={() =>
+                leaveFeature('accounts', {
                   accounts_added: starterSelections.length,
                   account_country: starterCountry,
                   skipped: false,
-                });
-                leaveStarterStep(hasInvestments ? 'automations' : 'investments');
-              }}
-              onSkip={() => {
-                setStarterAccountsSkipped(true);
-                void trackEvent(AnalyticsEvents.ONBOARDING_STEP_COMPLETED, {
-                  step: 'accounts',
-                  accounts_added: 0,
-                  account_country: starterCountry,
-                  skipped: true,
-                });
-                leaveStarterStep(hasInvestments ? 'automations' : 'investments');
-              }}
+                })
+              }
             />
           )}
 
@@ -402,26 +500,71 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
               selections={investmentSelections}
               onSelectionsChange={setInvestmentSelections}
               onBack={goBack}
-              onContinue={() => {
-                setInvestmentsSkipped(false);
-                void trackEvent(AnalyticsEvents.ONBOARDING_STEP_COMPLETED, {
-                  step: 'investments',
+              onContinue={() =>
+                leaveFeature('investments', {
                   accounts_added: investmentSelections.length,
                   account_country: starterCountry,
                   skipped: false,
-                });
-                leaveStarterStep('automations');
-              }}
-              onSkip={() => {
-                setInvestmentsSkipped(true);
-                void trackEvent(AnalyticsEvents.ONBOARDING_STEP_COMPLETED, {
-                  step: 'investments',
+                })
+              }
+              onSkip={() =>
+                leaveFeature('investments', {
                   accounts_added: 0,
                   account_country: starterCountry,
                   skipped: true,
-                });
-                leaveStarterStep('automations');
-              }}
+                })
+              }
+            />
+          )}
+
+          {step === 'recurring' && (
+            <OnboardingRecurringStep
+              {...setupStep('recurring')}
+              picks={drafts.recurring}
+              onPicksChange={(picks) => setDraft('recurring', picks)}
+              payFrom={payFrom}
+            />
+          )}
+
+          {step === 'goals' && (
+            <OnboardingGoalStep
+              {...setupStep('goals')}
+              draft={drafts.goals}
+              onChange={(draft) => setDraft('goals', draft)}
+            />
+          )}
+
+          {step === 'budget' && (
+            <OnboardingBudgetStep
+              {...setupStep('budget')}
+              categories={budgetCategories}
+              draft={drafts.budget}
+              onChange={(draft) => setDraft('budget', draft)}
+            />
+          )}
+
+          {step === 'instalments' && (
+            <OnboardingInstalmentsStep
+              {...setupStep('instalments')}
+              draft={drafts.instalments}
+              onChange={(draft) => setDraft('instalments', draft)}
+              payFrom={payFrom}
+            />
+          )}
+
+          {step === 'taxRelief' && (
+            <OnboardingTaxReliefStep
+              {...setupStep('taxRelief')}
+              draft={taxDraft}
+              onChange={(draft) => setDraft('taxRelief', draft)}
+            />
+          )}
+
+          {step === 'items' && (
+            <OnboardingItemsStep
+              {...setupStep('items')}
+              picks={drafts.items}
+              onPicksChange={(picks) => setDraft('items', picks)}
             />
           )}
 

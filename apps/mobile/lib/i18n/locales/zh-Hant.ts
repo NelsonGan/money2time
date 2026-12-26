@@ -848,6 +848,54 @@ const zhHant = {
       subtitle: '用來把價格換算成小時。',
       skip: '稍後再說',
     },
+    features: {
+      title: '你最常用什麼？',
+      subtitle: '最多選 {{max}} 項，會排在最前面。',
+      hint_accounts: '現金、銀行、信用卡',
+      hint_investments: '股票、基金、加密貨幣',
+      hint_recurring: '訂閱、帳單',
+      hint_goals: '為目標存錢',
+      hint_budget: '每月限額',
+      hint_instalments: '分期還款',
+      hint_taxRelief: '申報、收據',
+      hint_items: '每天的成本',
+    },
+    priced: {
+      subtitle: '點按新增，再輸入價格。',
+    },
+    recurring: {
+      title: '你訂閱了什麼？',
+    },
+    goals: {
+      title: '你在為什麼存錢？',
+      emergency: '緊急預備金',
+      holiday: '旅行',
+      home: '新房子',
+      car: '新車',
+      study: '學業',
+      gadget: '新 3C 產品',
+    },
+    budget: {
+      title: '每月預算多少？',
+    },
+    instalments: {
+      title: '有在分期付款嗎？',
+      total: '總價',
+    },
+    tax: {
+      title: '設定稅務減免',
+      subtitle: '目前支援馬來西亞和新加坡。',
+    },
+    items: {
+      title: '你擁有什麼？',
+      search_placeholder: '搜尋物品',
+      phone: '手機',
+      laptop: '筆記型電腦',
+      headphones: '耳機',
+      watch: '手錶',
+      car: '汽車',
+      console: '遊戲機',
+    },
     accounts: {
       title: '你的錢都放在哪裡？',
       subtitle: '最多選 {{max}} 個，我們幫你建好。',
@@ -866,7 +914,6 @@ const zhHant = {
       add_one: '新增 1 個帳戶',
       add_other: '新增 {{count}} 個帳戶',
       add_typed: '新增「{{name}}」',
-      skip: '略過，使用預設帳戶',
     },
     investments: {
       title: '你在哪裡投資？',
