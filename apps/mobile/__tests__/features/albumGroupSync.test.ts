@@ -1349,6 +1349,115 @@ describe('money already paid back', () => {
     });
   });
 
+  it('moves its part when two phones wrote its share and its transfer for different ones', () => {
+    // The transfer is the first phone's, from before the share was lowered to
+    // half; the share is the second's, from after.
+    for (const [bill, currency, full] of [
+      ['room', 'MYR', 300],
+      ['tour', 'VND', 300000],
+    ] as const) {
+      groupRows.upsertExpense({
+        id: bill,
+        groupId: GROUP,
+        date: '2026-11-12',
+        note: bill,
+        amount: full,
+        currency,
+        category: 'food',
+        paidBy: 'me',
+        shares: ['me', 'aisha'].map((memberId) => ({ memberId, amount: full / 2 })),
+        createdBy: 'u-me',
+      });
+      projectEntries(GROUP, at(5000), {
+        expenseId: bill,
+        hints: { entry: { accountId: 'card' } },
+      });
+      groupRows.createSettlement({
+        id: `${bill}-1`,
+        groupId: GROUP,
+        expenseId: bill,
+        fromMember: 'aisha',
+        toMember: 'me',
+        amount: full / 2,
+        currency,
+        date: '2026-11-13',
+        createdBy: 'u-aisha',
+        createdAt: '2026-11-13T08:00:00.000Z',
+      });
+      projectEntries(GROUP, at(5000), {
+        hints: { accounts: new Map([[`${bill}-1`, 'wallet']]) },
+      });
+      const id = `${bill}:t:${bill}-1`;
+      const { amount } = tx(id);
+      app.connection.exec(`UPDATE transactions SET amount = amount * 2 WHERE id = '${id}'`);
+      projectEntries(GROUP, at(4000));
+      expect(tx(id)).toMatchObject({ amount, to_account_id: 'wallet' });
+      expect(projectEntries(GROUP, at(3000))).toBe(false);
+    }
+  });
+
+  describe('two halves of a bill on a ringgit card', () => {
+    const owes = (amount: number) =>
+      groupRows.upsertExpense({
+        id: 'pho',
+        groupId: GROUP,
+        date: '2026-11-12',
+        note: 'Pho',
+        amount,
+        currency: 'VND',
+        category: 'food',
+        paidBy: 'me',
+        shares: [{ memberId: 'aisha', amount }],
+        createdBy: 'u-me',
+      });
+    const moved = () =>
+      app
+        .all("SELECT amount FROM transactions WHERE id LIKE 'pho:t:%' AND deleted_at IS NULL")
+        .map((row) => row.amount);
+    beforeEach(() => {
+      owes(200000);
+      projectEntries(GROUP, at(5000), billOn('card'));
+      ['s1', 's2'].forEach((id, index) =>
+        groupRows.createSettlement({
+          id,
+          groupId: GROUP,
+          expenseId: 'pho',
+          fromMember: 'aisha',
+          toMember: 'me',
+          amount: 100000,
+          currency: 'VND',
+          date: '2026-11-13',
+          createdBy: 'u-aisha',
+          createdAt: `2026-11-13T08:00:0${index}.000Z`,
+        }),
+      );
+      const both = new Map([
+        ['s1', 'wallet'],
+        ['s2', 'wallet'],
+      ]);
+      projectEntries(GROUP, at(5000), { hints: { accounts: both } });
+      expect(moved()).toEqual([20, 20]);
+    });
+
+    it('both take the rate the album was given while one had no room', () => {
+      owes(100000);
+      projectEntries(GROUP, at(5000));
+      const album = { ...at(4000), fixedRateFor: (c: string) => (c === 'VND' ? 1 / 4000 : null) };
+      projectEntries(GROUP, album);
+      owes(200000);
+      projectEntries(GROUP, album);
+      expect(moved()).toEqual([25, 25]);
+    });
+
+    it('one cut to a cent comes back whole', () => {
+      owes(100030);
+      projectEntries(GROUP, at(4000));
+      owes(200000);
+      projectEntries(GROUP, at(4000));
+      expect(moved()).toEqual([20, 20]);
+    });
+  });
+
   it('another payment on a restored bill does not take the account of the one it replaces', () => {
     addBill('taxi', 'aisha', 60);
     pay('t1', 'taxi', 'me', 'aisha', 20, '2026-11-13T08:00:00.000Z');
