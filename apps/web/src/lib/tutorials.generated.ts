@@ -1399,7 +1399,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "tax-relief-2",
           "title": "Pick where you file",
-          "body": "Malaysia and Singapore are supported today. Each profile is one tax return for one year, in that country’s currency."
+          "body": "Tax Relief knows the rules of more than 30 countries and suggests yours. Each profile is one tax return for one year, in that country’s currency."
         },
         {
           "image": "tax-relief-3",

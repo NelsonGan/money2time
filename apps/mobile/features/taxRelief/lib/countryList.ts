@@ -5,7 +5,7 @@ import { flagEmojiForCountry } from '~/features/albums/lib/flagEmoji';
  * Anyone else picks "Other country". English names are the fallback where the
  * device cannot name a region.
  */
-const COUNTRY_NAMES: Record<string, string> = {
+export const COUNTRY_NAMES: Record<string, string> = {
   MY: 'Malaysia',
   SG: 'Singapore',
   ID: 'Indonesia',
