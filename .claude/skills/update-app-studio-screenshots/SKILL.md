@@ -141,12 +141,13 @@ node $S/capture.mjs --device iphone --port <metro port> \
   catch the Dynamic Island's black pill (a simulator quirk) are retaken.
 
 The screens, in the order taken: Home zoomed to the month's list (`01-home`),
-Accounts (`02`), Insights breakdown (`03`) and budget (`08`), Settings →
+Accounts (`02`) and its Budget page (`08`), Insights breakdown (`03`), Settings →
 Recurring (`04`) and Hourly value (`06`), then the full editor with Food › Dining
 and a typed amount and note (`07`), split three ways (`05`). Amounts and notes
 per locale are at the top of the script. When a screen is redesigned, change
 the step that reaches it; the helpers find components by their props
-(`onTabChange`, `onSelectDay`, the insight type menu's `options`), route names
+(`onTabChange`, `onSelectDay`, the insight type menu's `options`, the Accounts tab's
+`pages`), route names
 and translated labels, so check those still exist.
 
 ## 4. Review and copy into Studio

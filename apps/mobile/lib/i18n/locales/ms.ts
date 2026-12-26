@@ -191,6 +191,10 @@ const ms = {
         title: 'Semua wang anda dalam satu tab',
         body: 'Pelaburan, bil, matlamat, bajet, ansuran, pelepasan cukai dan item kini berada di sebelah akaun anda, di bahagian atas Akaun. Ketik ikon untuk bertukar.',
       },
+      budget: {
+        title: 'Bajet telah berpindah',
+        body: 'Bajet anda kini berada dalam Akaun, bukan lagi dalam Wawasan. Ketik Bajet pada barisan ikon di bahagian atas.',
+      },
       order: {
         title: 'Susun ikut cara anda',
         body: 'Di Tetapan > Wang, ketik anak panah di atas dan seret halaman kegemaran anda ke hadapan. Hidupkan "Kekal di halaman terakhir" untuk kembali ke tempat anda berhenti.',
@@ -1380,7 +1384,6 @@ const ms = {
       summary_same: 'Perbelanjaan anda untuk {{first}} dan {{second}} lebih kurang sama',
       summary_none: 'Tiada perbelanjaan untuk {{name}} dalam tempoh ini',
     },
-    budget: 'Bajet',
     title: 'Cerita wang anda',
     loading: 'Memuatkan wawasan...',
     insight_type: 'Jenis wawasan',

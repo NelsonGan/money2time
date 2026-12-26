@@ -15,7 +15,7 @@ const AVATAR_SIZE = 18;
 const EVERYONE_DOTS = 3;
 
 /**
- * The row under an Insights page's header in a shared ledger: Everyone, then
+ * The row under an Insights page's or Budget's header in a shared ledger: Everyone, then
  * each person. A tap shows the page for that person alone; Everyone shows
  * the whole ledger again, with each person's part split out.
  */

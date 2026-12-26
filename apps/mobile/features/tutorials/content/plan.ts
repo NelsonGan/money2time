@@ -24,7 +24,7 @@ export const PLAN_TUTORIALS: Tutorial[] = [
       {
         image: 'budgets-1',
         title: 'Open Budget',
-        body: 'It is in the row at the top of the Accounts tab. Insights has it too, under Budgeting.',
+        body: 'It is in the row at the top of the Accounts tab.',
       },
       {
         image: 'budgets-2',

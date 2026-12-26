@@ -11,7 +11,7 @@ export interface MonthPagerEdges {
   atEnd: boolean;
 }
 
-/** What an Insights month page (Budget) gives the header above it. */
+/** What a month page (Budget) gives the header above it. */
 export interface MonthPagerHandle {
   scrollToRelative: (direction: 1 | -1) => void;
   /** Open the month wheel, for the host header's month label. */
@@ -40,14 +40,11 @@ export function useMonthKeyPager({
   pageWidth,
   initialIndex,
   ref,
-  onEdgesChange,
 }: {
   months: readonly string[];
   pageWidth: number;
   initialIndex: number;
   ref: React.Ref<MonthPagerHandle>;
-  /** Told whenever the pager reaches or leaves its first or last month. */
-  onEdgesChange?: (edges: MonthPagerEdges) => void;
 }) {
   const monthsRef = useRef(nextMonths);
   const months = useMemo(() => {
@@ -95,12 +92,6 @@ export function useMonthKeyPager({
     () => ({ scrollToRelative, openMonthPicker: () => setIsMonthPickerOpen(true) }),
     [scrollToRelative],
   );
-
-  const atStart = pager.activeIndex <= 0;
-  const atEnd = pager.activeIndex >= months.length - 1;
-  useEffect(() => {
-    onEdgesChange?.({ atStart, atEnd });
-  }, [atEnd, atStart, onEdgesChange]);
 
   const activeMonth = months[pager.activeIndex] ?? months[months.length - 1]!;
   const activeYearMonth = yearMonthFromKey(activeMonth);

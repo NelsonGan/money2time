@@ -24,7 +24,7 @@ import { paymentAlertCapturesRepository } from '~/lib/repositories/paymentAlertC
 import { requestRunAddAction } from '~/services/addActionNavigation';
 import { requestOpenAlbumsTab } from '~/services/albumsNavigation';
 import { triggerHaptic } from '~/services/haptics';
-import { requestFocusInsight, requestOpenBudget } from '~/services/insightsNavigation';
+import { requestFocusInsight } from '~/services/insightsNavigation';
 import { requestOpenMoneyPage } from '~/services/moneyNavigation';
 import { isNotificationAiAvailable } from '~/services/notificationAi';
 import { requestOpenPaymentAlerts } from '~/services/paymentAlertsNavigation';
@@ -398,11 +398,10 @@ export function FeatureAnnouncementModal({
     openMcp: onOpenMcp,
     openReceipts: onOpenReceipts,
     openNotifications: onOpenNotifications,
-    // A tab inside the Accounts page, reached through its bridge.
+    // Pages of the Accounts tab, reached through its bridge.
     openInvestments: () => requestOpenMoneyPage('investments'),
-    // Budget is an Insights page, and Scan receipt one of the + button's flows:
-    // both are reached through their bridges, the same from every caller.
-    openBudget: requestOpenBudget,
+    openBudget: () => requestOpenMoneyPage('budget'),
+    // Scan receipt is one of the + button's flows, reached through its bridge.
     // Calendar first: its banner is the card that shows the batch's progress.
     openScanReceipt: () => {
       requestOpenTab('calendar');

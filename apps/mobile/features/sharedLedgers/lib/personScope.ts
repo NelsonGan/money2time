@@ -1,4 +1,4 @@
-// Viewing the Insights pages of a shared ledger by person: everyone's entries
+// Viewing the Insights and Budget pages of a shared ledger by person: everyone's entries
 // split into each person's part, or only one person's entries. Pure, so it is
 // tested without the app; the picker and the split strip are in
 // components/PersonScope*.
@@ -88,7 +88,7 @@ export function splitByPerson<T extends PersonRow>(
   return { parts, total };
 }
 
-/** A person picked on Insights, with the ledger they were picked in. */
+/** A person picked on Insights or Budget, with the ledger they were picked in. */
 export interface PersonPick {
   ledgerId: string;
   key: string;

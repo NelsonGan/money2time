@@ -193,6 +193,10 @@ const es = {
         title: 'Todo tu dinero en una pestaña',
         body: 'Inversiones, facturas, metas, presupuestos, pagos a plazos, desgravaciones y objetos están ahora junto a tus cuentas, arriba en Cuentas. Toca un icono para cambiar.',
       },
+      budget: {
+        title: 'Los presupuestos se han mudado',
+        body: 'Tus presupuestos están ahora en Cuentas y ya no en Análisis. Toca Presupuesto en la fila de iconos de arriba.',
+      },
       order: {
         title: 'Ponlo en tu orden',
         body: 'En Ajustes > Dinero, toca las flechas de arriba y arrastra tu página favorita al principio. Activa «Mantener la última página» para volver a donde lo dejaste.',
@@ -1381,7 +1385,6 @@ const es = {
       summary_same: 'Gastaste más o menos lo mismo en {{first}} y {{second}}',
       summary_none: 'Sin gastos en {{name}} en este periodo',
     },
-    budget: 'Presupuesto',
     title: 'Tu historia financiera',
     loading: 'Cargando análisis...',
     insight_type: 'Tipo de análisis',

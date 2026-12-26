@@ -14,7 +14,7 @@ import { type PersonAmount, sharePercents } from '../lib/personScope';
 import { ShareBar } from './ShareBar';
 
 /**
- * Each person's part of an Insights page's headline figure, under it: a bar
+ * Each person's part of an Insights or Budget page's headline figure, under it: a bar
  * in their colours and one line naming each with their share. A tap on the
  * line opens a row per person with their amount; a tap on a row shows the
  * page for them alone. Drawn only while the page shows everyone in a shared

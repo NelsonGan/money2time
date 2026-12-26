@@ -140,7 +140,7 @@ export const tutorials: Tutorial[] = [
       ],
       [
         "Insights explains it",
-        "Charts for where the money went, how the month is pacing, and what your budget has left."
+        "Charts for where the money went, how the month is pacing, and how much you saved."
       ],
       [
         "Albums groups a trip",
@@ -1009,7 +1009,7 @@ export const tutorials: Tutorial[] = [
     "steps": [
       [
         "Open Budget",
-        "It is in the row at the top of the Accounts tab. Insights has it too, under Budgeting."
+        "It is in the row at the top of the Accounts tab."
       ],
       [
         "Create a template",
@@ -1591,7 +1591,7 @@ export const tutorials: Tutorial[] = [
       ],
       [
         "Switch the chart",
-        "The icon in the top left lists everything on offer: Review Spending, Savings Rate, Budgeting, Investments, and with Pro, Trends, where expense, income, a category or your assets get a line chart you can scrub."
+        "The icon in the top left lists everything on offer: Review Spending, Savings Rate, Investments, and with Pro, Trends, where expense, income, a category or your assets get a line chart you can scrub."
       ],
       [
         "Tap a slice",
