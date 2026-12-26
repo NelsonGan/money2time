@@ -1837,7 +1837,7 @@ export const tutorials: Tutorial[] = [
     "steps": [
       [
         "Start on the phone with Pro",
-        "The App Store and Google Play do not share purchases, so Restore Purchases cannot do this. Cloud Sync can. On the phone that has Pro, open Settings and tap Cloud Sync."
+        "iPhone and Android do not share purchases, so Restore Purchases cannot do this. Cloud Sync can. On the phone that has Pro, open Settings and tap Cloud Sync."
       ],
       [
         "Sign in with Google or email",

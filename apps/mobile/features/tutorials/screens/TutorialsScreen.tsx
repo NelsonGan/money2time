@@ -1,7 +1,7 @@
 import { FlashList } from '@shopify/flash-list';
 import { Search, X } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { EmptyState } from '~/components/feedback/EmptyState';
 import { Text } from '~/components/ui';
@@ -43,7 +43,7 @@ export function TutorialsScreen({ onBack, onOpenTutorial }: TutorialsScreenProps
   const [query, setQuery] = useState('');
 
   const rows = useMemo<Row[]>(() => {
-    const results = searchTutorials(query);
+    const results = searchTutorials(query, Platform.OS);
     const toItem = (tutorial: Tutorial) => ({
       kind: 'item' as const,
       id: tutorial.id,

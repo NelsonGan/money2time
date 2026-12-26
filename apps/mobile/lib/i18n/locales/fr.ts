@@ -2874,7 +2874,7 @@ const fr = {
       items: {
         restore: {
           q: 'J’ai déjà acheté Pro. Comment le récupérer ?',
-          a: 'Utilisez le compte App Store ou Google Play qui a servi à l’achat, puis touchez Restaurer les achats ci-dessous.',
+          a: 'Utilisez le compte de la boutique qui a servi à l’achat, puis touchez Restaurer les achats ci-dessous.',
         },
         other_phone: {
           q: 'Puis-je utiliser Pro sur iPhone et Android ?',
@@ -2886,7 +2886,7 @@ const fr = {
         },
         lifetime_switch: {
           q: 'J’ai un abonnement. Puis-je passer à l’offre À vie ?',
-          a: 'Oui. Acheter l’offre À vie n’annule pas votre abonnement : annulez-le ensuite dans l’App Store ou Google Play.',
+          a: 'Oui. Acheter l’offre À vie n’annule pas votre abonnement : annulez-le ensuite dans la boutique où vous l’avez acheté.',
         },
       },
     },

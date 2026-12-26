@@ -2860,7 +2860,7 @@ const pt = {
       items: {
         restore: {
           q: 'Já comprei o Pro. Como faço para recuperá-lo?',
-          a: 'Use a mesma conta da App Store ou do Google Play que fez a compra e toque em Restaurar compras abaixo.',
+          a: 'Use a mesma conta da loja que fez a compra e toque em Restaurar compras abaixo.',
         },
         other_phone: {
           q: 'Posso usar o Pro no iPhone e no Android?',
@@ -2872,7 +2872,7 @@ const pt = {
         },
         lifetime_switch: {
           q: 'Tenho uma assinatura. Posso mudar para o Vitalício?',
-          a: 'Sim. Comprar o Vitalício não cancela sua assinatura, então cancele-a depois na App Store ou no Google Play.',
+          a: 'Sim. Comprar o Vitalício não cancela sua assinatura, então cancele-a depois na loja onde você a comprou.',
         },
       },
     },

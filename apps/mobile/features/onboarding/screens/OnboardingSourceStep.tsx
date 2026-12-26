@@ -34,10 +34,8 @@ interface SourceOption {
 }
 
 function buildOptions(): SourceOption[] {
-  // Show both stores regardless of the current platform: a user may have first
-  // discovered the app on a store they don't use to download (e.g. saw it on
-  // Google Play, later installed on iOS), and cross-platform users pick the one
-  // they actually came from. Order the current platform's store first.
+  // Android shows both stores, its own first. iOS shows only the App Store:
+  // App Review rejects an iOS app that names Google Play (guideline 2.3.10).
   const appStore: SourceOption = {
     id: 'app_store',
     labelKey: 'onboarding.source.app_store',
@@ -56,7 +54,7 @@ function buildOptions(): SourceOption[] {
     { id: 'reddit', labelKey: 'onboarding.source.reddit', logo: 'reddit' },
     { id: 'facebook', labelKey: 'onboarding.source.facebook', logo: 'facebook' },
     { id: 'threads', labelKey: 'onboarding.source.threads', logo: 'threads' },
-    ...(Platform.OS === 'android' ? [googlePlay, appStore] : [appStore, googlePlay]),
+    ...(Platform.OS === 'android' ? [googlePlay, appStore] : [appStore]),
     { id: 'friends_family', labelKey: 'onboarding.source.friends_family', lucide: 'friends' },
     { id: 'other', labelKey: 'onboarding.source.other', lucide: 'other' },
   ];

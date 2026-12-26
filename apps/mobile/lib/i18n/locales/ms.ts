@@ -2864,7 +2864,7 @@ const ms = {
       items: {
         restore: {
           q: 'Saya sudah beli Pro. Bagaimana untuk mendapatkannya semula?',
-          a: 'Gunakan akaun App Store atau Google Play yang sama semasa membeli, kemudian ketik Pulihkan Pembelian di bawah.',
+          a: 'Gunakan akaun gedung aplikasi yang sama semasa membeli, kemudian ketik Pulihkan Pembelian di bawah.',
         },
         other_phone: {
           q: 'Bolehkah Pro digunakan pada iPhone dan Android?',
@@ -2876,7 +2876,7 @@ const ms = {
         },
         lifetime_switch: {
           q: 'Saya ada langganan. Bolehkah saya bertukar ke Seumur Hidup?',
-          a: 'Boleh. Membeli Seumur Hidup tidak membatalkan langganan anda, jadi batalkannya selepas itu di App Store atau Google Play.',
+          a: 'Boleh. Membeli Seumur Hidup tidak membatalkan langganan anda, jadi batalkannya selepas itu di gedung aplikasi tempat anda membelinya.',
         },
       },
     },

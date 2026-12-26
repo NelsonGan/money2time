@@ -2852,7 +2852,7 @@ const sv = {
       items: {
         restore: {
           q: 'Jag har redan köpt Pro. Hur får jag tillbaka det?',
-          a: 'Använd App Store- eller Google Play-kontot som köpte det och tryck på Återställ köp nedan.',
+          a: 'Använd butikskontot som köpte det och tryck på Återställ köp nedan.',
         },
         other_phone: {
           q: 'Kan jag använda Pro på både iPhone och Android?',
@@ -2864,7 +2864,7 @@ const sv = {
         },
         lifetime_switch: {
           q: 'Jag har en prenumeration. Kan jag byta till Livstid?',
-          a: 'Ja. Att köpa Livstid avslutar inte din prenumeration, så avsluta den efteråt i App Store eller Google Play.',
+          a: 'Ja. Att köpa Livstid avslutar inte din prenumeration, så avsluta den efteråt i butiken där du köpte den.',
         },
       },
     },

@@ -2832,7 +2832,7 @@ const vi = {
       items: {
         restore: {
           q: 'Tôi đã mua Pro. Làm sao để lấy lại?',
-          a: 'Dùng đúng tài khoản App Store hoặc Google Play đã mua, rồi nhấn Khôi phục giao dịch mua bên dưới.',
+          a: 'Dùng đúng tài khoản cửa hàng đã mua, rồi nhấn Khôi phục giao dịch mua bên dưới.',
         },
         other_phone: {
           q: 'Tôi có thể dùng Pro trên cả iPhone và Android không?',
@@ -2844,7 +2844,7 @@ const vi = {
         },
         lifetime_switch: {
           q: 'Tôi đang có gói đăng ký. Có thể chuyển sang Trọn đời không?',
-          a: 'Có. Mua Trọn đời không hủy gói đăng ký của bạn, vì vậy hãy hủy gói đó sau trong App Store hoặc Google Play.',
+          a: 'Có. Mua Trọn đời không hủy gói đăng ký của bạn, vì vậy hãy hủy gói đó sau trong cửa hàng nơi bạn đã mua.',
         },
       },
     },

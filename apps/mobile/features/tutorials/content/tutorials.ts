@@ -29,6 +29,15 @@ export function getTutorial(id: string | undefined | null): Tutorial | undefined
   return id ? BY_ID.get(id) : undefined;
 }
 
+/**
+ * The tutorials to list on a platform. iOS leaves out the Google Play restore
+ * steps: App Review rejects an iOS app that names Google Play (guideline 2.3.10).
+ */
+function tutorialsFor(os?: string): Tutorial[] {
+  if (os !== 'ios') return TUTORIALS;
+  return TUTORIALS.filter((tutorial) => tutorial.id !== 'restore-pro-on-android');
+}
+
 /** i18n key for a category heading. */
 export function tutorialCategoryKey(category: TutorialCategoryId): string {
   return `tutorials.category.${category}`;
@@ -86,11 +95,12 @@ function rank(id: string, terms: string[]): number {
  * to gain from an index, and a fuzzy matcher would surface tutorials the user
  * cannot see why they got.
  */
-export function searchTutorials(query: string): Tutorial[] {
+export function searchTutorials(query: string, os?: string): Tutorial[] {
+  const available = tutorialsFor(os);
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  if (terms.length === 0) return TUTORIALS;
+  if (terms.length === 0) return available;
 
-  const matches = TUTORIALS.filter((tutorial) => {
+  const matches = available.filter((tutorial) => {
     const haystack = HAYSTACK.get(tutorial.id) ?? '';
     return terms.every((term) => haystack.includes(term));
   });
