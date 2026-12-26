@@ -84,3 +84,14 @@ it('gives a pensioner lower rates and the elderly credits', () => {
   });
   expect(estimate).toMatchObject({ chargeableIncome: 30_856, taxPayable: 1_379 });
 });
+
+it('takes a business loss off pay, but for the exempt part', () => {
+  const estimate = nl({
+    answers: { incomeTypes: ['salary', 'business'] },
+    income: { salary: 50_000 },
+    claims: { business_income: 5_000, business_expense: 15_000 },
+  });
+  // 10,000 less 12.7%.
+  expect(estimate.chargeableIncome).toBe(50_000 - 8_730);
+  expect(estimate.line('nl_small_business').allowed).toBe(0);
+});

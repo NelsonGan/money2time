@@ -186,6 +186,7 @@ const en = {
     jp_surtax_defence: 'Reconstruction & defence surtax',
     de_riester: 'Riester allowances taken back',
     se_invoices: 'RUT, ROT & green credits to pay back',
+    ca_oas: 'Old age security to pay back',
   },
 
   filing: {
@@ -830,7 +831,7 @@ const en = {
     },
     it_family: {
       title: 'Family you support',
-      info: 'Children with an income up to €4,000 to the age of 24, or up to €2,840.51 above it. Parents live with you on little income.',
+      info: 'Children with an income up to €4,000 to the age of 24, or up to €2,840.51 above it. A disabled child of 30 or older counts with those from 21 to 29. Parents live with you on little income.',
     },
     it_whole: {
       title: 'Do you claim the children in full?',
@@ -1343,6 +1344,30 @@ const en = {
         digital: 'Digital content, hiring out things, agent’s commission',
         other: 'Something else',
       },
+    },
+    ca_oas: {
+      title: 'Old age security you received',
+      info: 'Box 18 of your T4A(OAS). A net income above $95,323 in 2026, or $97,801 in 2027, pays part of it back.',
+    },
+    ie_spouse_65: {
+      title: 'Is your spouse 65 or older?',
+    },
+    ie_bereaved: {
+      title: 'When were you widowed?',
+      info: 'A parent gets an extra credit for the five years after.',
+      options: {
+        longer: 'More than five years ago',
+        same: 'In {{year}}',
+        one: 'The year before',
+        two: 'Two years before',
+        three: 'Three years before',
+        four: 'Four years before',
+        five: 'Five years before',
+      },
+    },
+    it_bonus_paid: {
+      title: 'Did your employer add the bonuses for lower pay?',
+      info: '“Trattamento integrativo” and “somma aggiuntiva” on your payslip. Domestic staff, whose employer does not withhold tax, get them through the return.',
     },
   },
   options: {
@@ -2239,8 +2264,7 @@ const en = {
     },
     ie_tuition: {
       title: 'College fees',
-      allowed:
-        'Tuition and the student contribution, once per claim above the part that does not count',
+      allowed: 'Tuition and the student contribution\nOnly the part above a yearly amount counts',
       not_allowed: 'Registration and exam fees\nWhat a grant or employer paid',
     },
     ie_mortgage: {
@@ -4334,6 +4358,14 @@ const en = {
       title: 'Rent',
       allowed: 'Rent for your own house or holiday home: 40,000 kr and a fifth of it stay untaxed',
       not_allowed: 'A co-op flat, where the monthly fee counts instead of the fifth',
+    },
+    ie_widowed_parent: {
+      title: 'Widowed parent credit',
+      allowed: 'A parent with a child at home, in the five years after a spouse died',
+    },
+    it_pay_bonus: {
+      title: 'Bonuses for lower pay',
+      allowed: 'Employees whose employer did not pay them\nPaid out even when you owe no tax',
     },
     any_business_income: {
       title: 'Business income',

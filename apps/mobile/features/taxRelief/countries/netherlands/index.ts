@@ -213,13 +213,16 @@ export const netherlands = defineCountry({
   rules: (y, a) => {
     const age = a.pensioner ? 1 : 0;
     const business = a.incomeTypes.includes('business');
-    const profit = (c: TaxContext) => Math.max(0, c.businessNet);
-    /** What the self-employed take off first, half of it from pension age. */
+    /** A loss comes off other income in box 1. */
+    const profit = (c: TaxContext) => c.businessNet;
+    /** What the self-employed take off first, half of it from pension age; a starter below nothing too. */
     const ownDeduction = (c: TaxContext) => {
       if (a.hours === 'no') return 0;
-      const most = (y.selfEmployed + (a.hours === 'starter' ? y.starter : 0)) / (age ? 2 : 1);
-      return Math.min(most, profit(c));
+      const starts = a.hours === 'starter';
+      const most = (y.selfEmployed + (starts ? y.starter : 0)) / (age ? 2 : 1);
+      return starts ? most : Math.min(most, Math.max(0, profit(c)));
     };
+    /** The exempt part of the profit; of a loss, that part does not count either. */
     const exemption = (c: TaxContext) => up(0.127 * (profit(c) - ownDeduction(c)));
 
     /** The notional rent of your own home. */
@@ -337,7 +340,7 @@ export const netherlands = defineCountry({
     const personalTotal = (c: TaxContext) => sum(personal.map((line) => c.value(line.key)));
     const taxable = (c: TaxContext) => floorTo(Math.max(0, income(c) - personalTotal(c)));
 
-    const work = (c: TaxContext) => c.income.salary + profit(c);
+    const work = (c: TaxContext) => Math.max(0, c.income.salary + profit(c));
     const credit = (amount: number, most: number) => Math.min(most, up(Math.max(0, amount)));
     const general = (c: TaxContext) =>
       taxable(c) >= y.bands.second
@@ -401,7 +404,7 @@ export const netherlands = defineCountry({
                       law: 'Wet IB 2001 art. 3.76',
                     }),
                   ]),
-              auto('nl_small_business', 'office-building', exemption, {
+              auto('nl_small_business', 'office-building', (c) => Math.max(0, exemption(c)), {
                 law: 'Wet IB 2001 art. 3.79a',
               }),
             ]
@@ -420,11 +423,13 @@ export const netherlands = defineCountry({
         const gross = floorTo(incomeTax) + floorTo(INSURANCE[age] * Math.min(due, first));
         const used = Math.min(gross, sum(credits.map((line) => c.value(line.key))));
         // Interest, gifts and the rest save no more than the middle rate.
-        const limited = c.value('nl_mortgage') + personalTotal(c) + ownDeduction(c) + exemption(c);
+        const limited =
+          c.value('nl_mortgage') + personalTotal(c) + ownDeduction(c) + Math.max(0, exemption(c));
         const adjustment = floorTo(y.adjustment * Math.min(limited, above(due + limited, second)));
         const covered = Math.max(0, y.health.ceiling - c.income.salary);
         const health = floorTo(
-          y.health.rate * Math.min(covered, profit(c) - ownDeduction(c) - exemption(c)),
+          y.health.rate *
+            Math.min(covered, Math.max(0, profit(c) - ownDeduction(c) - exemption(c))),
         );
         const extras = [
           { key: 'nl_adjustment', amount: adjustment },

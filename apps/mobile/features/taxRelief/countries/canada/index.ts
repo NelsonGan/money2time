@@ -96,6 +96,15 @@ export const canada = defineCountry({
           initial: false,
           when: (a) => a.age !== 'under65',
         },
+        {
+          key: 'oas',
+          copy: 'ca_oas',
+          type: 'number',
+          unit: 'money',
+          initial: 0,
+          max: 20_000,
+          when: (a) => a.age !== 'under65',
+        },
         incomeQuestion(['salary', 'business', 'rental']),
         { key: 'student', copy: 'ca_student', type: 'yes_no', initial: false },
         { key: 'disabled', copy: 'ca_disabled', type: 'yes_no', initial: false },
@@ -180,8 +189,8 @@ export const canada = defineCountry({
         /** Half of the base for the self-employed, like an employee's. */
         credited: rate * (own[0] + selfBase) + insurance + parental,
         deducted: 0.01 * own[0] + 0.04 * own[1] + (rate + 0.02) * selfBase + 0.08 * selfUpper,
-        /** What the self-employed still owe, both halves. */
-        owed: (2 * rate + 0.02) * selfBase + 0.08 * selfUpper,
+        /** What the self-employed still owe, both halves; in Quebec on its own return. */
+        owed: quebec ? 0 : (2 * rate + 0.02) * selfBase + 0.08 * selfUpper,
       };
     };
 
@@ -200,7 +209,11 @@ export const canada = defineCountry({
             expense(
               'ca_child_care',
               'childcare',
-              8_000 * a.young + 5_000 * a.older + 3_000 * disabledChildren,
+              // 11,000 for a disabled child, whatever its age.
+              8_000 * a.young +
+                5_000 * a.older +
+                3_000 * disabledChildren +
+                3_000 * Math.max(0, disabledChildren - a.young),
               {
                 capOf: (c) => (2 / 3) * (pay(c) + profit(c)),
                 official: 'Child care expenses, line 21400 (T778)',
@@ -234,8 +247,7 @@ export const canada = defineCountry({
         more: true,
       }),
     ];
-    /** Net income, line 23600, which every limit below looks at. */
-    const net = (c: TaxContext) =>
+    const beforeOas = (c: TaxContext) =>
       Math.max(
         0,
         pay(c) +
@@ -245,6 +257,11 @@ export const canada = defineCountry({
           contributions(c).deducted -
           sum(income.map((line) => c.value(line.key))),
       );
+    /** Old age security to pay back from a high income, which then comes off it. */
+    const oasBack = (c: TaxContext) =>
+      Math.min(a.oas, 0.15 * Math.max(0, beforeOas(c) - y.oasFrom));
+    /** Net income, line 23600, which every limit below looks at. */
+    const net = (c: TaxContext) => beforeOas(c) - oasBack(c);
     const familyNet = (c: TaxContext) => net(c) + (a.partner ? a.partnerIncome : 0);
 
     // Amounts a credit is worth a rate of: the federal one, and the province's own.
@@ -503,11 +520,12 @@ export const canada = defineCountry({
               (c) => {
                 const [most, from] = y.worker[family ? 1 : 0];
                 const partnerPay = a.partner ? a.partnerIncome : 0;
-                const work = pay(c) + profit(c) + partnerPay;
+                const own = pay(c) + profit(c);
+                const spared = Math.min(own, partnerPay, y.secondEarner);
                 return Math.max(
                   0,
-                  Math.min(0.27 * Math.max(0, work - 3_000), most) -
-                    0.15 * Math.max(0, familyNet(c) - from),
+                  Math.min(0.27 * Math.max(0, own + partnerPay - 3_000), most) -
+                    0.15 * Math.max(0, familyNet(c) - spared - from),
                 );
               },
               { ...tax, refundable: true, law: 'ITA 122.7' },
@@ -609,6 +627,7 @@ export const canada = defineCountry({
           { key: 'ca_provincial', amount: province.tax },
           { key: 'ca_health_premium', amount: province.premium },
           { key: 'ca_cpp', amount: owed },
+          { key: 'ca_oas', amount: oasBack(c) },
         ];
         return {
           deductions: sum(income.map((line) => c.value(line.key))) + deducted,

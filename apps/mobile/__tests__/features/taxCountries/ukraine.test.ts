@@ -67,3 +67,17 @@ it('taxes rent at 18% before 23 October 2026 and 5% after it', () => {
   expect(ukraine.filing(2026, { incomeTypes: ['rental'] }).dueDate).toBe('2027-04-30');
   expect(ukraine.filing(2026, {}).dueDate).toBe('2027-12-31');
 });
+
+it('has a single-tax business pay by quarter, with nothing else to declare', () => {
+  const filing = ukraine.filing(2026, { incomeTypes: ['salary', 'business'] });
+  expect(filing.dueDate).toBe('2027-12-31');
+  expect(filing.schedule.map(({ date }) => date)).toEqual([
+    '2026-05-20',
+    '2026-08-19',
+    '2026-11-19',
+    '2027-02-19',
+  ]);
+  const general = ukraine.filing(2027, { incomeTypes: ['business'], trade: 'general' });
+  // 30 April 2028 is a Sunday.
+  expect(general.dueDate).toBe('2028-05-01');
+});

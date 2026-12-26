@@ -13,7 +13,6 @@ import {
   statement,
   sum,
   throughBands,
-  workday,
 } from '../../lib/standard';
 import {
   type Minimum,
@@ -547,7 +546,7 @@ export const spain = defineCountry({
           instalment(`${y.year}-04-20`, 1, 4),
           instalment(`${y.year}-07-20`, 2, 4),
           instalment(`${y.year}-10-20`, 3, 4),
-          instalment(workday(`${y.year + 1}-01-30`), 4, 4),
+          instalment(`${y.year + 1}-01-30`, 4, 4),
         ]
       : [],
   }),

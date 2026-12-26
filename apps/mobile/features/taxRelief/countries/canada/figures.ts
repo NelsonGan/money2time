@@ -44,6 +44,10 @@ export interface CanadaFigures extends TaxYearFigures {
   medicalFloor: number;
   /** Workers benefit: the most, and the income above which it shrinks, alone and as a family. */
   worker: readonly [readonly [most: number, from: number], readonly [most: number, from: number]];
+  /** What the lower earner of a couple may make before the workers benefit shrinks for it. */
+  secondEarner: number;
+  /** Net income above which old age security is paid back. */
+  oasFrom: number;
   rrsp: number;
   /** Pension plan: the two ceilings, and the base rate an employee pays outside and inside Quebec. */
   pension: { first: number; second: number; base: number; quebec: number };
@@ -247,6 +251,8 @@ const Y2026: CanadaFigures = {
     [1_665, 27_392],
     [2_869, 31_251],
   ],
+  secondEarner: 16_714,
+  oasFrom: 95_323,
   rrsp: 33_810,
   pension: { first: 74_600, second: 85_000, base: 0.0495, quebec: 0.053 },
   insurance: { ceiling: 68_900, rate: 0.0163, quebec: 0.013 },
@@ -266,7 +272,8 @@ const Y2027: CanadaFigures = {
     'Base CPP rate of 4.75% from 2027: https://gazette.gc.ca/rp-pr/p2/2026/2026-11-18/html/si-tr62-eng.html',
   ],
   opens: '2028-02-21',
-  due: '2028-04-30',
+  // 30 April is a Sunday.
+  due: '2028-05-01',
   from: [60_044, 120_088, 186_157, 265_203],
   basic: { most: 16_879, least: 15_214, from: 186_157, to: 265_203 },
   employment: 1_540,
@@ -278,6 +285,8 @@ const Y2027: CanadaFigures = {
     [1_709, 28_104],
     [2_943, 32_064],
   ],
+  secondEarner: 17_149,
+  oasFrom: 97_801,
   rrsp: 35_390,
   pension: { first: 76_700, second: 87_400, base: 0.0475, quebec: 0.053 },
   insurance: { ceiling: 70_800, rate: 0.0164, quebec: 0.0129 },

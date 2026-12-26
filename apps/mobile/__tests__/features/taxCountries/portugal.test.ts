@@ -67,3 +67,13 @@ it('exempts part of a young person’s pay, at the rate of all of it', () => {
   expect(estimate.line('pt_jovem').allowed).toBe(15_750);
   expect(estimate.taxPayable).toBeCloseTo(99.15, 1);
 });
+
+it('holds schooling and a student’s rent to 1,100 together', () => {
+  const estimate = pt({
+    answers: { older: 1 },
+    income: { salary: 40_000 },
+    claims: { pt_education: 4_000, pt_student_rent: 3_000 },
+  });
+  expect(estimate.line('pt_education').value).toBe(800);
+  expect(estimate.line('pt_student_rent').value).toBe(300);
+});

@@ -99,3 +99,37 @@ it('gives a business until 15 June, but asks for the balance on 30 April', () =>
   expect(filing.guide.map(({ params }) => params?.date)).toContain('2027-04-30');
   expect(canada.filing(2026, {}).dueDate).toBe('2027-04-30');
 });
+
+it('allows 11,000 of care for a disabled child of any age', () => {
+  const cap = (answers: Record<string, unknown>) =>
+    ca({ answers, income: { salary: 90_000 } }).line('ca_child_care').cap;
+  expect(cap({ young: 1, disabledChildren: 1 })).toBe(11_000);
+  expect(cap({ older: 1, disabledChildren: 1 })).toBe(11_000);
+  expect(cap({ young: 1, older: 1 })).toBe(13_000);
+});
+
+it('leaves a Quebec business’s pension plan to its own return', () => {
+  const estimate = ca({
+    answers: { province: 'QC', incomeTypes: ['business'] },
+    claims: { business_income: 60_000 },
+  });
+  expect(extra(estimate, 'ca_cpp')).toBe(0);
+});
+
+it('pays old age security back from a high income', () => {
+  const retired = { age: '70plus', incomeTypes: ['salary'] };
+  const estimate = ca({ answers: { ...retired, oas: 9_000 }, income: { other: 115_323 } });
+  expect(extra(estimate, 'ca_oas')).toBe(3_000);
+  expect(estimate.chargeableIncome).toBe(112_323);
+  const low = ca({ answers: { ...retired, oas: 9_000 }, income: { other: 60_000 } });
+  expect(extra(low, 'ca_oas')).toBe(0);
+});
+
+it('spares part of a second earner’s pay in the workers benefit', () => {
+  const benefit = (partnerIncome: number) =>
+    ca({ answers: { partner: true, partnerIncome }, income: { salary: 24_000 } }).line(
+      'ca_workers_benefit',
+    ).value;
+  // 24,000 and 20,000: 16,714 of it does not count against the couple.
+  expect(benefit(20_000)).toBeGreaterThan(2_800);
+});

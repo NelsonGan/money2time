@@ -7,6 +7,7 @@ import {
   floorTo,
   incomeLines,
   incomeQuestion,
+  instalment,
   investment,
   RESIDENT,
   statement,
@@ -205,7 +206,10 @@ export const denmark = defineCountry({
     const local = (a.townRate + a.churchRate) / 100;
     const tax = { effect: 'tax' } as const;
     const offLocal = { rule: 'dk_local' } as const;
-    const work = (c: TaxContext) => c.income.salary + Math.max(0, c.businessNet);
+    /** A business, and a property let as one: a loss comes off other income. */
+    const profit = (c: TaxContext) =>
+      c.businessNet + (a.incomeTypes.includes('rental') && a.letting === 'other' ? c.rentalNet : 0);
+    const work = (c: TaxContext) => c.income.salary + Math.max(0, profit(c));
     const market = (c: TaxContext) => 0.08 * work(c);
     /** Pay with what the job pays into a pension, which the work deductions look at. */
     const earned = (c: TaxContext) => (work(c) > 0 ? work(c) + a.workPension : 0);
@@ -288,11 +292,10 @@ export const denmark = defineCountry({
     });
 
     const personalIncome = (c: TaxContext) =>
-      Math.max(0, work(c) - market(c) + c.income.other - c.value('dk_pension'));
+      Math.max(0, c.income.salary + profit(c) - market(c) + c.income.other - c.value('dk_pension'));
+    /** Your own home let for a while: part of the rent above a free amount. */
     const rent = (c: TaxContext) =>
-      a.letting === 'other'
-        ? c.rentalNet
-        : 0.6 * above(c.claimed('rental_income'), y.letting[a.letting]);
+      a.letting === 'other' ? 0 : 0.6 * above(c.claimed('rental_income'), y.letting[a.letting]);
     /** Interest and rent received, less interest paid. */
     const capital = (c: TaxContext) => c.claimed('dk_savings') + rent(c) - c.value('dk_interest');
 
@@ -414,6 +417,12 @@ export const denmark = defineCountry({
       due: longer ? (y.year === 2027 ? '2028-07-03' : `${y.year + 1}-07-01`) : undefined,
       payBy: `${y.year + 1}-07-01`,
       keep: 5,
+      // B-skat: ten payments, none in June or December.
+      schedule: a.incomeTypes.some((type) => type !== 'salary')
+        ? ['01', '02', '03', '04', '05', '07', '08', '09', '10', '11'].map((month, index) =>
+            instalment(`${y.year}-${month}-20`, index + 1, 10),
+          )
+        : [],
     };
   },
 });

@@ -87,6 +87,8 @@ export interface CountrySpec<
   yearLabel?: (year: number) => string;
   /** False where employers do not take income tax from pay. */
   withholdsFromPay?: boolean;
+  /** False where a payment due on a weekend is not due on the Monday after. */
+  paysOnMonday?: boolean;
   /** Wording that differs from the shared one. */
   copy?: Partial<TaxCountryCopy>;
 }
@@ -161,8 +163,11 @@ export function defineCountry<
       const figures = figuresOf(year) ?? last;
       if (!figures) throw new Error(`${spec.code} has no years`);
       const plan = spec.filing(figures, read(answers));
+      const schedule = plan.schedule?.map((payment) =>
+        spec.paysOnMonday === false ? payment : { ...payment, date: workday(payment.date) },
+      );
       return filingInfo(
-        plan,
+        { ...plan, schedule },
         plan.due ?? figures.due,
         yearLabel(year),
         spec.terms,

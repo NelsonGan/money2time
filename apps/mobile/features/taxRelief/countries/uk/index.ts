@@ -45,6 +45,7 @@ function class4(profits: number, salary: number): number {
 export const uk = defineCountry({
   code: 'GB',
   currency: 'GBP',
+  paysOnMonday: false,
   terms: {
     authority: 'HMRC',
     portal: 'GOV.UK Self Assessment',

@@ -12,6 +12,7 @@ import {
   statement,
   sum,
   type TaxYearFigures,
+  workday,
 } from '../../lib/standard';
 
 /** What changes between Ukrainian tax years, in hryvnia. */
@@ -221,21 +222,23 @@ export const ukraine = defineCountry({
     };
   },
   filing: (y, a) => {
-    // Rent and business income have to be declared before 1 May; the rebate can wait.
-    const must = a.incomeTypes.some((type) => type !== 'salary');
+    const business = a.incomeTypes.includes('business');
+    const general = business && a.trade === 'general';
+    // Rent and a general-system business have to be declared before 1 May; the
+    // rebate can wait. Tax due on a weekend is paid on the Friday before.
+    const must = general || a.incomeTypes.includes('rental');
+    const pays = general
+      ? [`${y.year}-04-20`, `${y.year}-07-20`, `${y.year}-10-20`]
+      : business
+        ? [`${y.year}-05-20`, `${y.year}-08-19`, `${y.year}-11-19`, `${y.year + 1}-02-19`]
+        : [];
     return {
       form: 'Декларація про майновий стан і доходи',
       url: 'https://cabinet.tax.gov.ua',
-      due: must ? `${y.year + 1}-04-30` : undefined,
-      payBy: `${y.year + 1}-07-31`,
+      due: must ? workday(`${y.year + 1}-04-30`) : undefined,
+      payBy: workday(`${y.year + 1}-07-31`, -1),
       keep: 3,
-      schedule: a.incomeTypes.includes('business')
-        ? [
-            instalment(`${y.year}-04-20`, 1, 3),
-            instalment(`${y.year}-07-20`, 2, 3),
-            instalment(`${y.year}-10-20`, 3, 3),
-          ]
-        : [],
+      schedule: pays.map((date, index) => instalment(workday(date, -1), index + 1, pays.length)),
     };
   },
 });

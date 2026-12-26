@@ -74,3 +74,18 @@ it('taxes a business, a let home and dividends', () => {
     }).taxPayable,
   ).toBe(163_492);
 });
+
+it('taxes a property let as a business, and takes its loss off other income', () => {
+  const landlord = (rent: number, costs: number) =>
+    dk({
+      answers: { incomeTypes: ['salary', 'rental'], letting: 'other' },
+      income: { salary: 500_000 },
+      claims: { rental_income: rent, rental_expense: costs },
+    });
+  const am = (estimate: ReturnType<typeof dk>) =>
+    estimate.extras.find(({ key }) => key === 'dk_am')?.amount;
+  expect(am(landlord(80_000, 30_000))).toBe(44_000);
+  expect(am(landlord(20_000, 50_000))).toBe(40_000);
+  expect(landlord(20_000, 50_000).taxPayable).toBeLessThan(landlord(0, 0).taxPayable);
+  expect(denmark.filing(2026, { incomeTypes: ['business'] }).schedule).toHaveLength(10);
+});

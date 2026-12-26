@@ -15,7 +15,6 @@ import {
   sum,
   type TaxYearFigures,
   throughBands,
-  workday,
 } from '../../lib/standard';
 
 /** What changes between Turkish tax years, in lira. */
@@ -365,8 +364,8 @@ export const turkiye = defineCountry({
         // A business pays on account each quarter.
         ...(a.incomeTypes.includes('business')
           ? ['05', '08', '11']
-              .map((month) => interim(workday(`${y.year}-${month}-17`)))
-              .concat(interim(workday(`${y.year + 1}-02-17`)))
+              .map((month) => interim(`${y.year}-${month}-17`))
+              .concat(interim(`${y.year + 1}-02-17`))
           : []),
         ...(files ? [instalment(y.due, 1, 2), instalment(y.second, 2, 2)] : []),
       ],

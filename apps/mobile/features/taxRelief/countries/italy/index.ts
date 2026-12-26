@@ -1,6 +1,7 @@
 import type { TaxContext, TaxLine } from '../../lib/rules';
 import {
   auto,
+  type Bands,
   between,
   defineCountry,
   donation,
@@ -131,6 +132,16 @@ export const italy = defineCountry({
           when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('salary'),
         },
         {
+          key: 'bonusPaid',
+          copy: 'it_bonus_paid',
+          type: 'yes_no',
+          initial: true,
+          when: (a) =>
+            Array.isArray(a.incomeTypes) &&
+            a.incomeTypes.includes('salary') &&
+            a.pensioner !== true,
+        },
+        {
           key: 'regime',
           copy: 'it_regime',
           type: 'choice',
@@ -250,12 +261,12 @@ export const italy = defineCountry({
               .map((line) => c.value(line.key)),
           ),
       );
-    const gross = (c: TaxContext) =>
-      throughBands(taxable(c), [
-        [28_000, 0.23],
-        [y.middle, 0.33],
-        [Infinity, 0.43],
-      ]);
+    const scale: Bands = [
+      [28_000, 0.23],
+      [y.middle, 0.33],
+      [Infinity, 0.43],
+    ];
+    const gross = (c: TaxContext) => throughBands(taxable(c), scale);
 
     // Credits for a family and for work, all by reference income.
     const spouseCredit = (c: TaxContext) => {
@@ -278,14 +289,14 @@ export const italy = defineCountry({
     };
     const parentCredits = (c: TaxContext) => a.parents * 750 * q((80_000 - reference(c)) / 80_000);
     const pay = (c: TaxContext) => c.income.salary > 0;
+    const employee = (r: number) =>
+      (r <= 15_000
+        ? 1_955
+        : r <= 28_000
+          ? 1_910 + 1_190 * q((28_000 - r) / 13_000)
+          : 1_910 * q((50_000 - r) / 22_000)) + (r > 25_000 && r <= 35_000 ? 65 : 0);
     const workCredit = (c: TaxContext) => {
       const r = reference(c);
-      const employee = () =>
-        (r <= 15_000
-          ? 1_955
-          : r <= 28_000
-            ? 1_910 + 1_190 * q((28_000 - r) / 13_000)
-            : 1_910 * q((50_000 - r) / 22_000)) + (r > 25_000 && r <= 35_000 ? 65 : 0);
       const pension = () =>
         (r <= 8_500
           ? 1_955
@@ -298,13 +309,29 @@ export const italy = defineCountry({
           : r <= 28_000
             ? 500 + 765 * q((28_000 - r) / 22_500)
             : 500 * q((50_000 - r) / 22_000)) + (r > 11_000 && r <= 17_000 ? 50 : 0);
-      if (pay(c)) return a.pensioner ? pension() : employee();
+      if (pay(c)) return a.pensioner ? pension() : employee(r);
       return total(c) > 0 ? freelance() : 0;
     };
     const wedgeCredit = (c: TaxContext) => {
       const r = reference(c);
       if (!pay(c) || a.pensioner || r <= 20_000) return 0;
       return r <= 32_000 ? 1_000 : Math.max(0, (1_000 * (40_000 - r)) / 8_000);
+    };
+    /**
+     * What an employer adds to lower pay, or the return when it did not: the
+     * trattamento integrativo, and the sum that cuts contributions. Paid out
+     * beyond the tax.
+     */
+    const payBonus = (c: TaxContext) => {
+      if (a.bonusPaid || a.pensioner || !pay(c)) return 0;
+      const r = reference(c);
+      const wage = c.income.salary;
+      const relief = r > 20_000 ? 0 : wage <= 8_500 ? 0.071 : wage <= 15_000 ? 0.053 : 0.048;
+      const enough = throughBands(wage, scale) > employee(wage) - (r <= 15_000 ? 75 : 0);
+      const family = credits.filter(({ key }) => key !== 'it_wedge');
+      const missing = sum(family.map((line) => c.value(line.key))) - gross(c);
+      const added = !enough || r > 28_000 ? 0 : r <= 15_000 ? 1_200 : between(0, missing, 1_200);
+      return relief * wage + added;
     };
     const credits: TaxLine[] = [
       auto('it_work', a.pensioner ? 'elderly' : 'briefcase', workCredit, {
@@ -561,12 +588,21 @@ export const italy = defineCountry({
                 law: 'TUIR art. 16',
               }),
             ]),
+        ...(a.bonusPaid || a.pensioner
+          ? []
+          : [
+              auto('it_pay_bonus', 'bonus', payBonus, {
+                ...tax,
+                refundable: true,
+                law: 'DL 3/2020 art. 1; L. 207/2024 art. 1, c. 4',
+              }),
+            ]),
       ],
       compute: (c) => {
         const due = gross(c);
         const given = sum(credits.map((line) => c.value(line.key)));
         const net = euro(Math.max(0, due - given - expenseCredits(c)));
-        const rentCredit = tenant(c);
+        const paidOut = euro(tenant(c)) + euro(payBonus(c));
         const surcharged = net > 10;
         const region = surcharged
           ? euro(
@@ -590,7 +626,7 @@ export const italy = defineCountry({
             amount: flatRent ? euro((a.letting === 'agreed' ? 0.1 : 0.21) * rentReceived(c)) : 0,
           },
         ];
-        const settled = net - euro(rentCredit);
+        const settled = net - paidOut;
         return {
           deductions: Math.max(0, total(c) - taxable(c)),
           chargeable: taxable(c),

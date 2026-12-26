@@ -384,6 +384,8 @@ export const portugal = defineCountry({
             statement('pt_student_rent', 'bed', (400 * part) / 0.3, {
               ...tax,
               rate: 0.3,
+              // With schooling, 1,100 at most.
+              capOf: (c) => (1_100 * part - c.value('pt_education')) / 0.3,
               official: 'Arrendamento de estudante deslocado (659)',
               law: 'CIRS art. 78.º-D, n.º 11',
             }),

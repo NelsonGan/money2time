@@ -6,6 +6,7 @@ import {
   expense,
   incomeLines,
   incomeQuestion,
+  interim,
   investment,
   RESIDENT,
   statement,
@@ -91,6 +92,16 @@ const PENSION_SHARE = {
   '70plus': 0.4,
 };
 const TUITION_OFF = 2_350;
+/** A widowed parent's extra credit, by the years since (s. 463). */
+const BEREAVED = {
+  longer: 0,
+  same: 0,
+  one: 3_600,
+  two: 3_150,
+  three: 2_700,
+  four: 2_250,
+  five: 1_800,
+};
 
 /** Ireland (Revenue): income tax and USC, with credits that never pay out. */
 export const ireland = defineCountry({
@@ -135,6 +146,13 @@ export const ireland = defineCountry({
           },
           initial: '30s',
         },
+        {
+          key: 'spouse65',
+          copy: 'ie_spouse_65',
+          type: 'yes_no',
+          initial: false,
+          when: (a) => a.status === 'joint' && a.age !== '65to69' && a.age !== '70plus',
+        },
         incomeQuestion(['salary', 'business', 'rental', 'investment']),
         {
           key: 'landlord',
@@ -164,6 +182,14 @@ export const ireland = defineCountry({
           when: (a) => a.status !== 'joint',
         },
         {
+          key: 'bereaved',
+          copy: 'ie_bereaved',
+          type: 'choice',
+          options: ['longer', 'same', 'one', 'two', 'three', 'four', 'five'],
+          initial: 'longer',
+          when: (a) => a.status === 'widowed',
+        },
+        {
           key: 'people',
           copy: 'ie_people',
           type: 'counts',
@@ -179,7 +205,7 @@ export const ireland = defineCountry({
   ],
   rules: (y, a) => {
     const joint = a.status === 'joint';
-    const over65 = a.age === '65to69' || a.age === '70plus';
+    const over65 = a.age === '65to69' || a.age === '70plus' || a.spouse65;
     const employed = a.incomeTypes.includes('salary');
     const earnings = (c: TaxContext) => c.income.salary + Math.max(0, c.businessNet);
     const dividends = (c: TaxContext) => c.claimed('ie_dividends');
@@ -246,6 +272,7 @@ export const ireland = defineCountry({
               effect: 'tax',
               rate: 0.2,
               floor: TUITION_OFF,
+              each: 'person',
               official: 'Third Level Fees (Family tab)',
               law: 'TCA 1997 s. 473A',
             }),
@@ -271,8 +298,10 @@ export const ireland = defineCountry({
     ];
 
     const tax = { effect: 'tax' } as const;
+    // In the year a spouse dies, the credit is still a couple's.
+    const newlyWidowed = a.status === 'widowed' && a.bereaved === 'same';
     const fixed: TaxLine[] = [
-      auto('ie_personal', 'taxes', y.personal * (joint ? 2 : 1), {
+      auto('ie_personal', 'taxes', y.personal * (joint || newlyWidowed ? 2 : 1), {
         ...tax,
         law: 'TCA 1997 s. 461',
       }),
@@ -281,8 +310,14 @@ export const ireland = defineCountry({
       if (amount > 0)
         fixed.push(auto(key, icon, amount, { ...tax, law: `TCA 1997 s. ${section}` }));
     };
-    give('ie_widowed', 'heart', a.status === 'widowed' && !a.singleParent ? 540 : 0, '461A');
-    give('ie_single_parent', 'children', a.singleParent ? 1_900 : 0, '462B');
+    give(
+      'ie_widowed',
+      'heart',
+      a.status === 'widowed' && !a.singleParent && !newlyWidowed ? 540 : 0,
+      '461A',
+    );
+    give('ie_single_parent', 'children', a.singleParent && !newlyWidowed ? 1_900 : 0, '462B');
+    give('ie_widowed_parent', 'heart', a.singleParent ? BEREAVED[a.bereaved] : 0, '463');
     give('ie_incapacitated', 'hearing-aid', a.incapacitated * 3_800, '465');
     give('ie_relatives', 'family-group', a.relatives * 305, '466');
     give('ie_age', 'elderly', over65 ? (joint ? 490 : 245) : 0, '464');
@@ -344,7 +379,7 @@ export const ireland = defineCountry({
           ]);
           return { gross, used: Math.min(gross, given + more) };
         };
-        const single = a.singleParent ? y.band.parent : y.band.single;
+        const single = a.singleParent && !newlyWidowed ? y.band.parent : y.band.single;
         const usual = settle(joint ? y.band.joint + Math.min(y.band.second, lower) : single, 0);
         // A home carer's credit, or the wider band for a second income, not both.
         const carer = a.homeCarer ? settle(y.band.joint, carerCredit(c)) : usual;
@@ -394,6 +429,8 @@ export const ireland = defineCountry({
       // An employee may claim for four years.
       due: selfAssessed ? y.due : `${y.year + 4}-12-31`,
       keep: 6,
+      // Preliminary tax for the year itself.
+      schedule: selfAssessed ? [interim(`${y.year}-10-31`)] : [],
     };
   },
 });

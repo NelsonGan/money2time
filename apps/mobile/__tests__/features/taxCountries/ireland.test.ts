@@ -92,3 +92,19 @@ it('lets an employee claim for four years, and Form 11 be filed by 31 October', 
     dueDate: '2027-10-31',
   });
 });
+
+it('gives a widowed parent more in the first years', () => {
+  const credits = (bereaved: string, singleParent = true) =>
+    ie({ answers: { status: 'widowed', singleParent, bereaved }, income: { salary: 60_000 } })
+      .rebates;
+  const later = credits('longer');
+  expect(credits('one') - later).toBe(3_600);
+  expect(credits('five') - later).toBe(1_800);
+  // The year itself keeps a couple's credit instead of a single parent's.
+  expect(credits('same') - later).toBe(2_000 - 1_900);
+});
+
+it('asks for the year’s own tax by 31 October', () => {
+  expect(ireland.filing(2026, { incomeTypes: ['business'] }).schedule).toHaveLength(1);
+  expect(ireland.filing(2026, {}).schedule).toEqual([]);
+});

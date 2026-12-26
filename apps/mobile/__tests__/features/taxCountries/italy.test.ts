@@ -107,3 +107,12 @@ it('files a 730 by September, or Redditi by November with a business', () => {
     dueDate: '2027-11-02',
   });
 });
+
+it('pays out the bonuses for lower pay an employer did not add', () => {
+  const answers = { region: 'campania', townRate: 1, townFree: 12_000, bonusPaid: false };
+  // Naples: 964 of tax and surcharges, less 1,200 and 626.
+  expect(it_({ answers, income: { salary: 11_805.3 } }).taxPayable).toBe(964 - 1_826);
+  expect(it_({ answers, income: { salary: 8_400 } }).taxPayable).toBe(-1_200 - 596);
+  // Above 28,000 there is nothing left to pay out.
+  expect(it_({ answers, income: { salary: 30_000 } }).line('it_pay_bonus').value).toBe(0);
+});
