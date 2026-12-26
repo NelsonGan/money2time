@@ -15,7 +15,7 @@ import { useOpenLedgerPeople } from '~/features/sharedLedgers/lib/ledgerPeople';
 import type { MonthPagerHandle } from '~/hooks/useMonthKeyPager';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
-import { subscribeMoneyPageRequest } from '~/services/moneyNavigation';
+import { subscribeWidgetOpen } from '~/services/moneyNavigation';
 import { amountMaskOf, MASKED_AMOUNT } from '~/utils/amountMask';
 
 import { BudgetPagerView, type BudgetPageState, leftLabel } from './BudgetScreen';
@@ -38,7 +38,7 @@ export function BudgetPane(
   const selectPerson = personScope?.select;
   useEffect(
     () =>
-      subscribeMoneyPageRequest((page) => {
+      subscribeWidgetOpen((page) => {
         if (page !== 'budget') return;
         setOpened((count) => count + 1);
         // And they count everyone in a shared ledger.

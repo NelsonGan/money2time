@@ -142,6 +142,8 @@ const ADDED_SETTINGS_KEY = 'settings_added';
 const TAKEN_SETTINGS_KEY = 'settings_taken';
 /** Looked once for what a phone that updated before `ADDED_SETTINGS_KEY` missed. */
 const MONEY_SETTINGS_KEY = 'settings_121_checked';
+/** What migration 121 added. */
+const MONEY_SETTINGS = ['money_pages_json', 'stay_on_money_page'];
 /** A replica WAL past this is checkpointed after a sync. */
 const CHECKPOINT_WAL_BYTES = 4 * 1024 * 1024;
 /** Images that failed to download are tried again at most this often. */
@@ -719,8 +721,17 @@ export function enableCapture(): void {
   const signature = captureSignature(localColumns('settings'));
   const previous = getState('capture_version');
   if (getState(MONEY_SETTINGS_KEY) === null) {
-    // Migration 121 came with an app that did not keep what an update added.
-    if (previous === signature) queueAddedSettings(['money_pages_json', 'stay_on_money_page']);
+    // Migration 121 came with an app that did not keep what an update added: a
+    // setting saved there and not sent yet may be one put back to its default.
+    // An app that kept no list of columns is older than the migration.
+    const kept = columnsIn(previous ?? '');
+    if (
+      !kept ||
+      (kept.split(',').includes(MONEY_SETTINGS[0]!) &&
+        !db.getFirstSync("SELECT 1 FROM sync_outbox WHERE table_name = 'settings'"))
+    ) {
+      queueAddedSettings(MONEY_SETTINGS);
+    }
     setState(MONEY_SETTINGS_KEY, '1');
   }
   if (previous === signature) {
@@ -795,7 +806,12 @@ function mergeMigratedSettings(
   const cloudIsNewer = String(cloud.updated_at ?? '') >= String(local.updated_at ?? '');
   // Without the copy last synced, all there is to go by is when each was saved.
   if (!base && !cloudIsNewer) return null;
-  const had = new Set(known ? known.split(',') : Object.keys(base ?? {}));
+  // An app that kept no list of them is older than the money settings.
+  const had = new Set(
+    known
+      ? known.split(',')
+      : Object.keys(base ?? {}).filter((column) => !MONEY_SETTINGS.includes(column)),
+  );
   const defaults = columnDefaults('settings');
   const changed = (column: string): boolean => {
     const value = local[column] ?? null;

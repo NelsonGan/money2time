@@ -602,11 +602,45 @@ describe('settings a later update adds', () => {
     });
   });
 
-  it('are taken by a phone that updated before this was kept', async () => {
+  /** This phone ran the first app with the money settings, which kept nothing. */
+  const updatedBefore = () => {
     enableCapture();
     app.exec(`UPDATE sync_state SET value = NULL
       WHERE key IN ('settings_added', 'settings_121_checked')`);
-    app.exec("UPDATE settings SET locale = 'fr'");
+  };
+
+  it.each(['', ',a_later_setting'])(
+    'are taken by a phone that updated before this was kept (%s)',
+    async (gone) => {
+      updatedBefore();
+      app.exec(`UPDATE sync_state SET value = value || '${gone}' WHERE key = 'capture_version'`);
+      enableCapture();
+      app.exec("UPDATE settings SET locale = 'fr'");
+      await engine.syncNow();
+      expect(saved()).toEqual({ pages: ORDER, stays: 1 });
+      expect(cloudRow('primary')).toMatchObject({ locale: 'fr', money_pages_json: ORDER });
+    },
+  );
+
+  it('stay off on such a phone when that was still waiting to be sent', async () => {
+    await engine.syncNow();
+    updatedBefore();
+    app.exec('UPDATE settings SET money_pages_json = NULL, stay_on_money_page = 0');
+    await engine.syncNow();
+    expect(saved()).toEqual({ pages: null, stays: 0 });
+    expect(cloudRow('primary')).toMatchObject({ money_pages_json: null, stay_on_money_page: 0 });
+  });
+
+  it.each([
+    [null, 'before'],
+    ['1', 'before'],
+    [null, 'after'],
+    ['1', 'after'],
+  ])('are taken from an app that kept no columns (%s, edit %s a sync)', async (version, when) => {
+    app.exec("DELETE FROM sync_state WHERE key = 'settings_121_checked'");
+    app.prepare("UPDATE sync_state SET value = ? WHERE key = 'capture_version'").run(version);
+    if (when === 'after') await engine.syncNow();
+    app.exec("UPDATE settings SET locale = 'fr', updated_at = '2026-11-08T08:00:00Z'");
     await engine.syncNow();
     expect(saved()).toEqual({ pages: ORDER, stays: 1 });
     expect(cloudRow('primary')).toMatchObject({ locale: 'fr', money_pages_json: ORDER });

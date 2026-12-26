@@ -1,7 +1,8 @@
 import {
   consumeMoneyPageRequest,
+  openMoneyPageFromWidget,
   requestOpenMoneyPage,
-  subscribeMoneyPageRequest,
+  subscribeWidgetOpen,
 } from '~/services/moneyNavigation';
 import { subscribeOpenTabRequest } from '~/services/tabNavigation';
 
@@ -18,16 +19,16 @@ it('opens the Accounts tab and hands over the page once', () => {
   expect(consumeMoneyPageRequest()).toBeNull();
 });
 
-it('tells a page it is asked for before the tab opens', () => {
+it('tells a page that a widget opens it, before the tab does', () => {
   const seen: string[] = [];
   const unsubscribeTab = subscribeOpenTabRequest(({ tab }) => seen.push(`tab ${tab}`));
-  const unsubscribePage = subscribeMoneyPageRequest((page) => seen.push(`page ${page}`));
+  const unsubscribeWidget = subscribeWidgetOpen((page) => seen.push(`widget ${page}`));
 
+  openMoneyPageFromWidget('budget');
   requestOpenMoneyPage('budget');
-  unsubscribePage();
-  requestOpenMoneyPage('goals');
+  unsubscribeWidget();
   unsubscribeTab();
-  consumeMoneyPageRequest();
 
-  expect(seen).toEqual(['page budget', 'tab accounts', 'tab accounts']);
+  expect(seen).toEqual(['widget budget', 'tab accounts', 'tab accounts']);
+  expect(consumeMoneyPageRequest()).toBe('budget');
 });

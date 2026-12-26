@@ -18,7 +18,7 @@ import {
   clearPendingLiveEarningsStart,
   requestStartLiveEarnings,
 } from '~/services/liveEarningsNavigation';
-import { requestOpenMoneyPage } from '~/services/moneyNavigation';
+import { openMoneyPageFromWidget, requestOpenMoneyPage } from '~/services/moneyNavigation';
 import { parseReviewZoomParam, requestReviewZoom } from '~/services/reviewNavigation';
 import { requestOpenSettingsScreen } from '~/services/settingsNavigation';
 import { requestOpenTab } from '~/services/tabNavigation';
@@ -123,7 +123,7 @@ export function handleMoney2TimeDeepLink(url: string, navigationRef: RootNavigat
     parsed.action === 'budget' ||
     (parsed.action === 'insights' && parsed.params.focus === 'budget')
   ) {
-    runDeepLinkNavigation(navigationRef, null, () => requestOpenMoneyPage('budget'));
+    runDeepLinkNavigation(navigationRef, null, () => openMoneyPageFromWidget('budget'));
     void trackEvent(AnalyticsEvents.WIDGET_OPENED, { widget: 'budget' });
     return true;
   }
