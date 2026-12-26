@@ -1,0 +1,86 @@
+import { netherlands } from '~/features/taxRelief/countries/netherlands';
+
+import { taxExample } from '../../helpers/taxExample';
+
+/**
+ * Box 1 for 2026 and 2027. Scales and credits match the official payroll
+ * tables for every pay level and age, and most cases a second calculator to
+ * a euro or two (27 December 2026).
+ */
+const nl = (example: Parameters<typeof taxExample>[2], year = 2026) =>
+  taxExample(netherlands, year, example);
+
+it('takes both credits off the tax on pay', () => {
+  const estimate = nl({ income: { salary: 48_600 } });
+  expect(estimate.tax).toBe(17_549);
+  expect(estimate.line('nl_general').value).toBe(1_909);
+  expect(estimate.line('nl_labour').value).toBe(5_490);
+  expect(estimate.taxPayable).toBe(10_150);
+  expect(nl({ income: { salary: 48_600 } }, 2027).taxPayable).toBe(9_837);
+});
+
+it('counts medical costs and gifts above their thresholds', () => {
+  const estimate = nl({
+    income: { salary: 48_600 },
+    claims: {
+      nl_commute: 951,
+      nl_annuity: 2_000,
+      nl_medical: 1_000,
+      nl_medicine: 300,
+      nl_gifts: 700,
+    },
+  });
+  expect(estimate.line('nl_medical').value + estimate.line('nl_medicine').value).toBe(547);
+  expect(estimate.line('nl_gifts').value).toBe(244);
+  expect(estimate).toMatchObject({ chargeableIncome: 44_858, tax: 16_144, taxPayable: 8_506 });
+});
+
+it('sets a home’s notional rent against its mortgage interest', () => {
+  const estimate = nl({
+    answers: { homeValue: 400_000, partner: true, partnerIncome: 27_000, youngChild: true },
+    income: { salary: 64_800 },
+    claims: { nl_mortgage: 9_000 },
+  });
+  // The working parent credit is for the partner who earns less.
+  expect(estimate.line('nl_parent').value).toBe(0);
+  expect(estimate).toMatchObject({ chargeableIncome: 57_200, taxPayable: 14_986 });
+});
+
+it('limits what deductions save at the top rate', () => {
+  const estimate = nl({
+    answers: { homeValue: 750_000 },
+    income: { salary: 108_000 },
+    claims: { nl_mortgage: 15_000, nl_gifts_periodic: 2_400, nl_annuity: 5_000 },
+  });
+  expect(estimate.extras).toEqual([{ key: 'nl_adjustment', amount: 2_077 }]);
+  expect(estimate).toMatchObject({ chargeableIncome: 88_225, taxPayable: 34_056 });
+});
+
+it('leaves low pay little tax', () => {
+  expect(nl({ income: { salary: 13_500 } }).taxPayable).toBe(238);
+  expect(nl({ income: { salary: 13_500 } }, 2027).taxPayable).toBe(322);
+});
+
+it('takes the self-employed deduction and exemption off profit, with Zvw beside it', () => {
+  const estimate = nl({
+    answers: { incomeTypes: ['business'], hours: 'yes' },
+    claims: {
+      business_income: 75_000,
+      business_expense: 15_000,
+      nl_disability: 2_400,
+      nl_annuity: 3_000,
+    },
+  });
+  expect(estimate.line('nl_small_business').allowed).toBe(7_468);
+  expect(estimate.extras).toEqual([{ key: 'nl_health', amount: 2_489 }]);
+  expect(estimate).toMatchObject({ chargeableIncome: 45_932, taxPayable: 9_720 + 2_489 });
+});
+
+it('gives a pensioner lower rates and the elderly credits', () => {
+  const estimate = nl({
+    answers: { pensioner: true },
+    income: { other: 32_400 },
+    claims: { nl_medical: 800, nl_medicine: 600 },
+  });
+  expect(estimate).toMatchObject({ chargeableIncome: 30_856, taxPayable: 1_379 });
+});

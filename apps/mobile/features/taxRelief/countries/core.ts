@@ -8,7 +8,9 @@ import { ireland } from './ireland';
 import { japan } from './japan';
 import { korea } from './korea';
 import { malaysiaCore } from './malaysia/core';
+import { netherlands } from './netherlands';
 import { singaporeCore } from './singapore/core';
+import { spain } from './spain';
 import { taiwan } from './taiwan';
 import { thailand } from './thailand';
 import { uk } from './uk';
@@ -30,6 +32,8 @@ export const TAX_COUNTRY_RULES: readonly TaxCountryRules[] = [
   ireland,
   japan,
   korea,
+  netherlands,
+  spain,
   taiwan,
   thailand,
   uk,

@@ -57,6 +57,10 @@ const en = {
     'Interest, pensions, half of your capital gains, and dividends at the taxable amount on your slips.',
   fr_other_income:
     'Pensions, and maintenance you received. The ten percent for pensions comes off by itself. Leave out interest and dividends: they are taxed apart.',
+  nl_other_income:
+    'State and other pensions, benefits and partner alimony you received. Leave out savings and investments: they are taxed apart, in box 3.',
+  es_other_income:
+    'Pensions, benefits and other income on the general scale, with the imputed rent of a second home. Interest and dividends have their own row.',
   section: { donations: 'Donations' },
   section_note: { donations: 'Keep the official receipt of each gift.' },
 
@@ -117,6 +121,8 @@ const en = {
     ca_cpp: 'CPP on your business',
     de_child_benefit: 'Child benefit set off',
     fr_high_income: 'High-income contribution',
+    nl_adjustment: 'Limit on deductions at the top rate',
+    nl_health: 'Health insurance contribution (Zvw)',
   },
 
   filing: {
@@ -621,6 +627,89 @@ const en = {
       title: 'Retirement plan ceiling',
       info: '“Plafond épargne retraite”, on your last tax notice. At 0, it is worked out from this year’s pay.',
     },
+    nl_pensioner: {
+      title: 'Have you reached state pension age (AOW)?',
+      info: '67 in this year. Pick Yes from the year after your birthday.',
+    },
+    nl_hours: {
+      title: 'Do you spend 1,225 hours a year on your business?',
+      info: 'Starter: not in business in one of the last five years, and claimed at most twice before.',
+      options: {
+        no: 'No',
+        yes: 'Yes',
+        starter: 'Yes, as a starter',
+      },
+    },
+    nl_home_value: {
+      title: 'Value of your own home (WOZ)',
+      info: 'On the yearly notice of your municipality. Leave 0 if you rent.',
+    },
+    nl_annuity_room: {
+      title: 'Annuity room (jaarruimte)',
+      info: 'From the Belastingdienst’s calculator. At 0, only the legal maximum applies.',
+    },
+    nl_partner: {
+      title: 'Do you have a fiscal partner?',
+      info: 'Your spouse, or someone at your address with whom you share a child, home, will or pension.',
+    },
+    nl_partner_income: {
+      title: 'Your partner’s yearly income',
+    },
+    nl_young_child: {
+      title: 'Does a child under 12 live with you?',
+      info: 'Born after the start of the year twelve years ago, and at your address for at least six months.',
+    },
+    es_region: {
+      title: 'Region on 31 December',
+      info: 'Half of the tax is your region’s. Navarra and the Basque Country have a tax of their own, not covered here.',
+    },
+    es_filing: {
+      title: 'How do you file?',
+      info: 'A joint return mostly pays off when one of you earns little or nothing.',
+      options: {
+        single: 'On my own',
+        joint: 'Together with my spouse',
+        parent: 'As a single parent, with my children',
+      },
+    },
+    es_letting: {
+      title: 'The tenancy',
+      info: 'Part of the profit on a home someone lives in stays untaxed. Some lets get more: a lower rent, or young tenants in a stressed area.',
+      options: {
+        before: 'Signed before 26 May 2023',
+        since: 'Signed since then',
+        none: 'Not let as a home',
+      },
+    },
+    es_disability: {
+      title: 'Do you have a disability certificate?',
+      options: {
+        none: 'No',
+        some: '33% or more',
+        severe: '65% or more',
+        help: '65%, and I need help',
+      },
+    },
+    es_family: {
+      title: 'Family living with you',
+      info: 'With income up to €8,000. Children under 25, or disabled at any age.',
+    },
+    es_halves: {
+      title: 'Does the other parent claim them too?',
+      info: 'Parents who file apart each take half.',
+    },
+    es_mother: {
+      title: 'Are you a mother insured since the birth?',
+      info: 'Social security for at least 30 days, or a benefit when the child was born.',
+    },
+    es_large_family: {
+      title: 'Large family title',
+      options: {
+        none: 'None',
+        general: 'General',
+        special: 'Special',
+      },
+    },
   },
   options: {
     single: 'Single',
@@ -694,6 +783,11 @@ const en = {
     fr_disabled: 'You or anyone at home with a disability card',
     fr_elders: 'You or your spouse, over 65 or disabled',
     fr_adults: 'Adult children you support, not on your return',
+    es_children: 'Children',
+    es_under_3: 'Of these, under 3',
+    es_parents_65: 'Parents of 65 to 74',
+    es_parents_75: 'Parents of 75 or older',
+    es_disabled_family: 'Of all these, with a disability',
   },
 
   groups: {
@@ -2116,6 +2210,223 @@ const en = {
       title: 'Care home',
       allowed: 'Lodging and care costs of someone on your return',
       not_allowed: 'Medical care\nA parent’s bill: that is maintenance',
+    },
+    nl_general: {
+      title: 'General tax credit',
+      allowed: 'Everyone, less as income grows',
+    },
+    nl_labour: {
+      title: 'Labour tax credit',
+      allowed: 'Anyone with pay or profit',
+    },
+    nl_parent: {
+      title: 'Working parent credit',
+      allowed: 'A child under 12 at home\nOnly the partner who earns less',
+    },
+    nl_elderly: {
+      title: 'Elderly tax credit',
+      allowed: 'State pension age, less at higher incomes',
+    },
+    nl_elderly_single: {
+      title: 'Single elderly credit',
+      allowed: 'Anyone with a single person’s state pension',
+    },
+    nl_self_employed: {
+      title: 'Self-employed deduction',
+      allowed: '1,225 hours or more in your business\nMore for a starter',
+    },
+    nl_small_business: {
+      title: 'Small business exemption',
+      allowed: 'A part of every business profit',
+    },
+    nl_mortgage: {
+      title: 'Mortgage interest',
+      allowed:
+        'Interest on the loan for the home you live in\nNotary, valuation and advice for the loan',
+      not_allowed: 'Repayments of the loan itself\nThe estate agent and renovation bills',
+    },
+    nl_commute: {
+      title: 'Public transport to work',
+      allowed:
+        'The amount in the travel table for your distance and days, less what your employer paid',
+      not_allowed: 'Car or bicycle\nLess than 10 km each way',
+    },
+    nl_annuity: {
+      title: 'Private pension (lijfrente)',
+      allowed: 'Payments into an annuity account or policy, within your annuity room',
+      not_allowed: 'Pension contributions through your employer\nOrdinary savings',
+    },
+    nl_disability: {
+      title: 'Disability insurance',
+      allowed: 'Private cover that pays a regular income',
+      not_allowed: 'Cover that pays one lump sum\nPremiums through your employer',
+    },
+    nl_medical: {
+      title: 'Doctors & dentists',
+      allowed: 'Treatment your health insurance does not cover',
+      not_allowed:
+        'Health insurance premiums and the own risk (eigen risico)\nWhat could have been paid back',
+    },
+    nl_medicine: {
+      title: 'Medicine, aids & transport',
+      allowed:
+        'Prescribed medicine, hearing aids and trips to a doctor\nA diet or home help on prescription',
+      not_allowed: 'Glasses, wheelchairs and mobility scooters\nHealth insurance premiums',
+    },
+    nl_gifts: {
+      title: 'One-off donations',
+      allowed: 'Transfers to a charity with ANBI status',
+      not_allowed: 'Cash and lottery tickets',
+    },
+    nl_gifts_periodic: {
+      title: 'Donations by deed',
+      allowed: 'The same amount every year for at least five years, by written agreement',
+      not_allowed: 'Gifts from before you signed',
+    },
+    nl_alimony: {
+      title: 'Partner alimony',
+      allowed: 'Payments to a former spouse',
+      not_allowed: 'Child support\nLawyer’s fees',
+    },
+    nl_weekend_care: {
+      title: 'Care at home for a disabled relative',
+      allowed: 'Days a child, brother or sister from an institution stays with you',
+      not_allowed: 'Costs that were paid back',
+    },
+    es_savings: {
+      title: 'Interest, dividends & gains',
+      allowed: 'Taxed on a scale of their own',
+      not_allowed: 'Losses you have not set off',
+    },
+    es_flat_costs: {
+      title: 'Flat work costs',
+      allowed: 'Everyone with pay\nMore with a disability',
+    },
+    es_work_cut: {
+      title: 'Reduction for lower pay',
+      allowed: 'Lower pay, without much other income',
+    },
+    es_joint: {
+      title: 'Joint return',
+      allowed: 'A couple, or a single parent with children',
+    },
+    es_minimum: {
+      title: 'Personal and family minimum',
+      allowed: 'You, your children and parents at home\nMore from 65, or with a disability',
+    },
+    es_low_wage: {
+      title: 'Low-wage credit',
+      allowed: 'Pay around the minimum wage',
+    },
+    es_maternity: {
+      title: 'Maternity credit',
+      allowed: 'Each child under 3\nPaid out even when you owe no tax',
+    },
+    es_large_family: {
+      title: 'Large family credit',
+      allowed: 'Families with the official title\nPaid out even when you owe no tax',
+    },
+    es_social: {
+      title: 'Social security',
+      allowed: 'Your own contributions, on your certificate',
+      not_allowed: 'Your employer’s contributions',
+    },
+    es_union: {
+      title: 'Union dues',
+      allowed: 'Membership of a trade union',
+      not_allowed: 'Dues to a political party',
+    },
+    es_college: {
+      title: 'Professional college fees',
+      allowed: 'Fees your job requires you to pay',
+      not_allowed: 'Voluntary associations and courses',
+    },
+    es_legal: {
+      title: 'Legal costs against your employer',
+      allowed: 'A lawyer for a dismissal or a pay claim',
+      not_allowed: 'Divorce and other private cases',
+    },
+    es_pension: {
+      title: 'Pension plan',
+      allowed: 'Your own payments into a pension plan or PPA',
+      not_allowed: 'Ordinary life or savings insurance',
+    },
+    es_company_plan: {
+      title: 'Company pension plan',
+      allowed: 'Your match in a company plan, and your employer’s part when your pay includes it',
+      not_allowed: 'More than the match',
+    },
+    es_maintenance: {
+      title: 'Maintenance to a former spouse',
+      allowed: 'Payments a court has set',
+      not_allowed: 'Child support\nVoluntary payments',
+    },
+    es_rent: {
+      title: 'Rent',
+      allowed: 'The home you live in, under a contract\nTransfers as proof',
+      not_allowed: 'A second or holiday home\nWhen your family owns a home within 50 km',
+    },
+    es_insulation: {
+      title: 'Insulation works',
+      allowed:
+        'Works that cut heating and cooling needs\nEnergy certificates from before and after',
+      not_allowed: 'Cash\nFossil-fuel boilers',
+    },
+    es_energy: {
+      title: 'Energy renovation',
+      allowed: 'Works that cut energy use by a third, or reach class A or B',
+      not_allowed: 'Cash\nWorks also claimed as insulation',
+    },
+    es_building: {
+      title: 'Building renovation',
+      allowed: 'Your share of energy works on the whole building',
+      not_allowed: 'Cash\nWorks on your own flat alone',
+    },
+    es_solar: {
+      title: 'Solar panels',
+      allowed: 'Panels, and batteries fitted with them',
+      not_allowed: 'Cash\nAn installation also claimed as energy works',
+    },
+    es_electric_car: {
+      title: 'Electric car',
+      allowed: 'A new electric or plug-in car for your own use',
+      not_allowed: 'Used cars and company cars',
+    },
+    es_charger: {
+      title: 'Charging point',
+      allowed: 'A charger at home, with the installer’s invoice',
+      not_allowed: 'A charger for a business',
+    },
+    es_startup: {
+      title: 'Shares in a start-up',
+      allowed: 'New shares of a young unlisted company',
+      not_allowed: 'Listed shares\nA family stake above 40%',
+    },
+    es_old_mortgage: {
+      title: 'Home bought before 2013',
+      allowed: 'Repayments, interest and linked insurance',
+      not_allowed: 'A home bought from 2013\nIf you never claimed it before 2013',
+    },
+    es_donations: {
+      title: 'Donations',
+      allowed: 'Charities, foundations and universities',
+      not_allowed: 'Gifts or crowdfunding for a person',
+    },
+    es_party: {
+      title: 'Party membership',
+      allowed: 'Membership fees of a political party',
+      not_allowed: 'Union dues',
+    },
+    es_regional: {
+      title: 'Regional credits',
+      allowed:
+        'A credit of your region you qualify for, such as rent for young people, nursery, school books or a birth',
+      not_allowed: 'Credits of another region',
+    },
+    es_nursery: {
+      title: 'Nursery',
+      allowed: 'Enrolment, attendance and meals at an authorised centre',
+      not_allowed: 'What vouchers or a grant paid\nMonths attended only in part',
     },
     any_business_income: {
       title: 'Business income',
