@@ -110,11 +110,11 @@ const zh = {
   in_other_income:
     '与薪水合并计税的利息、股息和遗属抚恤金。雇主发放的养老金填在薪水栏。请勿计入资本利得、彩票奖金及加密货币收益。',
   cn_other_income:
-    '稿酬的应税部分（56%）和特许权使用费的应税部分（80%）。利息和股息已在源头扣税，请勿计入。',
+    '稿酬所得按 56%、特许权使用费所得按 80% 计入收入额。利息、股息所得已代扣代缴个人所得税，请勿计入。',
   nz_other_income:
     'NZ Super、利息、股息及其所附的税额抵免，以及承包报酬。PIE 和 KiwiSaver 收入单独计税，请勿计入。',
   jp_other_income:
-    '扣除公的年金等控除后的公共养老金、特许权使用费及其他与薪水合并计税的收入。利息和股息单独计税，请勿计入。',
+    '公共养老金扣除公的年金等控除后的余额、特许权使用费及其他与薪水合并计税的收入。利息和股息单独计税，请勿计入。',
   section: {
     donations: '捐款',
   },
@@ -135,7 +135,7 @@ const zh = {
     refundable: '即使无需缴税，也能领到这笔钱。',
     above: '只计入超过 {{amount}} 的部分。',
     above_share: '只计入超过你收入 {{percent}} 的部分。',
-    above_lower: '以 {{amount}} 和你收入的 {{percent}} 中较低者为准，只计入超出部分。',
+    above_lower: '只计入超过起扣额的部分。起扣额为 {{amount}} 或你收入的 {{percent}}，取较低者。',
     above_formula: '起扣额取决于你的收入，只计入超出部分。',
     up_to_share: '最高为你收入的 {{percent}}。',
     follows_income: '上限取决于你的收入。',
@@ -167,7 +167,7 @@ const zh = {
     local: '地方所得税',
     church: '教会税',
     social: '社保供款',
-    hk_property: '房产税',
+    hk_property: '物业税',
     hk_profits: '利得税',
     business_tax: '经营税款',
     rental_tax: '租金税款',
@@ -204,7 +204,7 @@ const zh = {
     ua_levy: '军事税',
     ua_other_income: '其他收入税款',
     in_cess: '医疗与教育附加税',
-    cn_bonus: '年终奖税款',
+    cn_bonus: '全年一次性奖金应纳税额',
     nz_acc: 'ACC 劳动者征费',
     jp_surtax_defence: '复兴与国防附加税',
     de_riester: '收回的 Riester 补贴',
@@ -299,11 +299,11 @@ const zh = {
     },
     hk_dependants: {
       title: '你供养的家人',
-      info: '你或配偶居于香港且无人另行申报供养的父母、祖父母或外祖父母。若未同住，年内须给付至少 HK$12,000 的生活费。',
+      info: '你或配偶的父母、祖父母或外祖父母，须居于香港且无人另行申报供养。若未同住，年内须给付至少 HK$12,000 的生活费。',
     },
     hk_insurance: {
       title: '自愿医保计划（VHIS）',
-      info: '你或配偶持有的认可产品所保障的本人、配偶、子女、父母、祖父母、外祖父母及兄弟姐妹。',
+      info: '你或配偶持有的认可产品所保障的本人、配偶、子女、父母、祖父母、外祖父母及兄弟姊妹。',
     },
     vn_region: {
       title: '工作地点所属的最低工资区',
@@ -350,7 +350,7 @@ const zh = {
       info: '只有在 12 月 31 日全家名下均无住房时，才能计入租金、租房押金贷款和住房储蓄。',
       options: {
         rent: '按月付租',
-        jeonse: '全租房押金贷款',
+        jeonse: '全租房（Jeonse）贷款',
         own: '自有住房，有房贷',
         other: '都不是',
       },
@@ -430,7 +430,7 @@ const zh = {
       info: '截至 12 月 31 日，所得不超过 ¥620,000（薪水不超过 ¥136 万）的亲属。配偶除外。',
     },
     jp_student_pay: {
-      title: '薪水超过上述限额的 19 至 22 岁子女的薪水',
+      title: '19 至 22 岁子女超出上述标准时的全年薪水',
       info: '薪水在 ¥136 万至 ¥197 万之间仍可享有较低的扣除额。没有则保留 0。',
     },
     jp_disability: {
@@ -716,7 +716,7 @@ const zh = {
       info: '未满 18 岁的子女，或与你一同申报且不超过 25 岁的在读子女。',
     },
     fr_lone_parent: {
-      title: '家里只有你和子女同住吗？',
+      title: '只有你和子女一起生活吗？',
       info: '1 月 1 日没有伴侣同住（T 栏）。',
     },
     fr_raised_alone: {
@@ -790,7 +790,7 @@ const zh = {
       info: '父母分开报税时各申报一半。',
     },
     es_mother: {
-      title: '你是孩子出生后有参保的母亲吗？',
+      title: '你是母亲，并在孩子出生后参加了社会保险吗？',
       info: '参加社会保险至少 30 天，或在孩子出生时领取福利金。',
     },
     es_large_family: {
@@ -930,7 +930,7 @@ const zh = {
       info: '25 岁或以下且收入不超过最低工资的子女。父母须与你同住且领取最低养老金。',
     },
     pt_lone_parent: {
-      title: '你是单亲家庭吗？',
+      title: '你家是单亲家庭吗？',
     },
     id_method: {
       title: '你的生意如何计税？',
@@ -1129,9 +1129,11 @@ const zh = {
     },
     ua_trade: {
       title: '你的生意如何计税？',
+      info: '社会保险费（ЄСВ）需另行缴纳，此处未计入。',
       options: {
         single: '单一税，第 3 组（5%）',
-        general: '一般税制或独立专业人士',
+        general: '一般税制',
+        professional: '独立专业人士',
       },
     },
     ua_displaced: {
@@ -1224,7 +1226,7 @@ const zh = {
       title: '你在政府部门工作吗？',
     },
     cn_trade: {
-      title: '你的收入属于哪一类？',
+      title: '你的业务收入属于哪一类？',
       info: '劳务报酬所得与工资、薪金所得合并汇算。个体工商户的经营所得单独申报，目前减半征收个人所得税。',
       options: {
         fees: '劳务报酬所得',
@@ -1236,7 +1238,7 @@ const zh = {
       info: '你和配偶在该市均无自有住房，且本年度均未享受住房贷款利息专项附加扣除。扣除标准按城市确定。',
       options: {
         none: '否',
-        big: '直辖市、省会（首府）城市或计划单列市等',
+        big: '直辖市、省会（首府）城市、计划单列市',
         middle: '其他市辖区户籍人口超过 100 万的城市',
         small: '市辖区户籍人口不超过 100 万的其他城市',
       },
@@ -1262,7 +1264,7 @@ const zh = {
     },
     cn_children: {
       title: '未满 3 周岁的婴幼儿或接受全日制教育的子女',
-      info: '从出生到全日制教育结束，包括博士研究生教育。可由父母一方按扣除标准的 100% 扣除，也可由双方各按 50% 扣除。',
+      info: '从出生到全日制教育结束，包括博士研究生教育。父母可选择由一方按扣除标准的 100% 扣除，也可选择双方各按 50% 扣除。',
     },
     cn_elders: {
       title: '你的父母中是否有一位年满 60 周岁？',
@@ -1285,7 +1287,7 @@ const zh = {
     },
     jp_single_parent: {
       title: '你独自抚养子女吗？',
-      info: '子女不限年龄，所得不超过 ¥620,000，且你没有以夫妻关系同住的伴侣。',
+      info: '子女不限年龄，所得不超过 ¥620,000，且你没有以夫妻名义共同生活的伴侣。',
     },
     au_pension: {
       title: '你有领取 Age Pension 吗？',
@@ -1419,20 +1421,20 @@ const zh = {
     hk_parents60: '年满 60 岁，未同住的父母',
     hk_parents55_home: '55 至 59 岁，同住的父母',
     hk_parents55: '55 至 59 岁，未同住的父母',
-    hk_siblings: '未婚兄弟姐妹',
+    hk_siblings: '未婚兄弟姊妹',
     hk_care_homes: '入住安老院并由你支付费用的父母',
-    hk_disabled_dependants: '以上人士中有残疾者',
+    hk_disabled_dependants: '其中有伤残的人数',
     hk_insured: '受保人数',
     dependants: '受供养人数',
     kr_children_older: '2016 年或之前出生',
     kr_children_younger: '2017 年或之后出生',
     kr_newborns: '本纳税年度出生或领养',
     kr_parents: '年满 60 岁的父母',
-    kr_seniors: '以上人士及你本人中年满 70 岁者',
-    kr_disabled: '以上人士及你本人中有残障或患重病者',
+    kr_seniors: '年满 70 岁的人数（含本人）',
+    kr_disabled: '有残障或患重病的人数（含本人）',
     kr_university: '就读大学的子女',
     th_children_first: '子女',
-    th_children_later: '2018 年起出生的第二名及以后出生的子女',
+    th_children_later: '2018 年起出生的子女（从第二名算起）',
     th_parents: '父母',
     th_disabled_people: '由你照顾的残障人士',
     jp_elders: '70 岁或以上',
@@ -1444,18 +1446,18 @@ const zh = {
     tw_minors: '7 至 17 岁的子女',
     tw_students: '就读大专以上院校的子女',
     tw_others: '父母及其他受扶养亲属',
-    tw_over70: '以上人士及你本人中年满 70 岁者',
-    tw_disabled: '以上人士及你本人中持有身心障碍证明者',
-    tw_in_care: '以上人士及你本人中需要长期照顾者',
+    tw_over70: '年满 70 岁的人数（含本人）',
+    tw_disabled: '持有身心障碍证明的人数（含本人）',
+    tw_in_care: '需要长期照顾的人数（含本人）',
     gb_children: '子女',
     ie_courses: '由你缴付学费的高等教育课程',
     ie_incapacitated: '永久丧失自理能力的子女',
     ie_relatives: '你供养的亲属',
-    ie_blind: '你或配偶中失明者',
+    ie_blind: '本人及配偶中的失明人数',
     us_in_care: '接受日托的未满 13 岁或残障子女',
     us_dependents: '其他受扶养人',
     us_students: '就读大学前四年的学生',
-    us_blind: '你或配偶中失明者',
+    us_blind: '本人及配偶中的失明人数',
     au_children: '受供养的子女',
     au_uncovered: '没有私人住院保险的月数',
     ca_disabled_children: '其中享有残障税额抵免者',
@@ -1466,8 +1468,8 @@ const zh = {
     fr_children: '与你同住的子女',
     fr_shared: '共同监护的子女',
     fr_under_6: '其中在 1 月 1 日未满 6 岁者',
-    fr_disabled: '你或家人中持有残障证者',
-    fr_elders: '你或配偶中超过 65 岁或有残障者',
+    fr_disabled: '本人及家人中持有残障证的人数',
+    fr_elders: '本人及配偶中超过 65 岁或有残障的人数',
     fr_adults: '由你供养但未列入报税表的成年子女',
     es_children: '子女',
     es_under_3: '其中未满 3 岁者',
@@ -1539,7 +1541,7 @@ const zh = {
     },
     hk_single_parent: {
       title: '单亲免税额',
-      allowed: '独力或主要负责照顾你申报子女免税额的子女',
+      allowed: '你独力或主要负责照顾已申报子女免税额的孩子',
     },
     hk_parent: {
       title: '供养父母及供养祖父母或外祖父母免税额',
@@ -1578,9 +1580,9 @@ const zh = {
       not_allowed: '雇主缴付的 5% 供款\n一般自愿性供款',
     },
     hk_vhis: {
-      title: '自愿医保计划合资格保费',
+      title: '自愿医保计划（VHIS）合资格保费',
       allowed: '自愿医保计划认可产品的保费\n为配偶、子女、父母或兄弟姊妹投保的计划',
-      not_allowed: '非自愿医保计划认可产品的医疗保障\n保单中的人寿保险部分',
+      not_allowed: '未经自愿医保计划认可的医疗保障\n保单中的人寿保险部分',
     },
     hk_annuity: {
       title: '合资格年金保费及可扣税自愿性供款',
@@ -1590,7 +1592,7 @@ const zh = {
     hk_care_home: {
       title: '长者住宿照顾开支',
       allowed: '香港持牌安老院的住宿、膳食及护理费',
-      not_allowed: '经安老院收取的医疗费\n已申报供养父母免税额的同一位父母',
+      not_allowed: '经安老院收取的医疗费\n你已为其申报供养父母免税额的长者',
     },
     hk_fertility: {
       title: '辅助生育服务开支',
@@ -1598,7 +1600,7 @@ const zh = {
       not_allowed: '在香港以外接受的治疗\n非基于医疗理由冷冻卵子',
     },
     hk_work_costs: {
-      title: '支出及开支',
+      title: '受雇工作的支出及开支',
       allowed: '工作所需的一个专业团体的会费\n工作规定穿着的制服洗涤费',
       not_allowed: '上下班交通费\n雇主发还的任何开支',
     },
@@ -2050,7 +2052,7 @@ const zh = {
     },
     tw_preschool: {
       title: '幼儿学前特别扣除额',
-      allowed: '本人 6 岁以下子女，第二名起扣除额较高',
+      allowed: '本人 6 岁或以下的子女，第二名起扣除额较高',
     },
     tw_care: {
       title: '长期照顾特别扣除额',
@@ -2383,7 +2385,7 @@ const zh = {
     us_hsa: {
       title: '健康储蓄账户',
       allowed: '你自行存入的款项',
-      not_allowed: '雇主或通过工资单存入的款项\n参加 Medicare 的月份',
+      not_allowed: '雇主缴纳或从薪水中代扣代缴的款项\n参加 Medicare 的月份',
     },
     us_educator: {
       title: '教育工作者开销',
@@ -3104,7 +3106,7 @@ const zh = {
     es_nursery: {
       title: '托儿所',
       allowed: '认可机构的注册费、托儿费和餐费',
-      not_allowed: '代金券或补助支付的部分\n未满月的入托月份',
+      not_allowed: '代金券或补助支付的部分\n只入托了部分天数的月份',
     },
     it_work: {
       title: '工作或养老金税额抵免',
@@ -3579,7 +3581,7 @@ const zh = {
     },
     se_charger: {
       title: '电池与充电桩',
-      allowed: '安装配套太阳能板的电池或汽车充电桩的人工费和材料费',
+      allowed: '安装太阳能板配套电池或汽车充电桩的人工费和材料费',
       not_allowed: '未配套太阳能板的电池',
     },
     no_savings: {
@@ -3721,7 +3723,7 @@ const zh = {
     },
     dk_commuting: {
       title: '通勤',
-      allowed: '每个上班日往返超过 24 公里的部分，交通方式不限\n前往西兰岛或瑞典的过桥费',
+      allowed: '每个上班日往返超过 24 公里的部分，交通方式不限',
       not_allowed: '居家办公或病假的日子\n公司配车',
     },
     dk_union: {
@@ -3862,7 +3864,7 @@ const zh = {
     ua_mortgage: {
       title: '房贷利息',
       allowed: '主要住所的贷款利息，面积超过 100 平方米时仅计入 100 平方米对应的部分',
-      not_allowed: '偿还的贷款本金\n第二套住房',
+      not_allowed: '偿还的贷款本金\n第二套住房\n第十年之后的利息',
     },
     ua_life: {
       title: '人寿保险与养老金',
@@ -4054,14 +4056,14 @@ const zh = {
     },
     in_rent: {
       title: '租金',
-      allowed: '有租金收据的自租自住住房\n付给拥有该住房的父母的租金',
+      allowed: '你租住的住房，须有租金收据\n向拥有该住房的父母支付的租金',
       not_allowed:
         '你拥有的住房，或配偶、子女在你居住地拥有的住房\n租金超过 ₹10 万但缺少房东的 PAN',
     },
     in_health: {
       title: '医疗保险',
       allowed: '以非现金方式为本人、配偶及子女支付的保费\n体检费，最高 ₹5,000',
-      not_allowed: '雇主支付的保险费\n配偶的父母及兄弟姐妹',
+      not_allowed: '雇主支付的保险费\n配偶的父母、你自己的兄弟姐妹',
     },
     in_health_parents: {
       title: '父母医疗保险',
@@ -4134,20 +4136,20 @@ const zh = {
       allowed: '所有人均按全年计算',
     },
     cn_children: {
-      title: '3岁以下婴幼儿照护及子女教育',
+      title: '3 岁以下婴幼儿照护及子女教育',
       allowed: '每个未满 3 周岁的婴幼儿或接受全日制教育的子女，按月扣除',
     },
     cn_elders: {
-      title: '赡养老人',
-      allowed: '赡养年满 60 周岁的父母共用一个扣除额度，与兄弟姐妹分摊',
+      title: '赡养老人（父母年满 60 周岁）',
+      allowed: '赡养父母共用一个扣除额度，与兄弟姐妹分摊',
     },
     cn_rent: {
       title: '住房租金',
       allowed: '按城市定额扣除，与实际租金无关',
     },
     cn_loan: {
-      title: '住房贷款利息',
-      allowed: '首套住房贷款利息按月定额扣除，与实际利息无关',
+      title: '首套住房贷款利息',
+      allowed: '按月定额扣除，与实际支付的利息无关',
     },
     cn_study: {
       title: '继续教育',
@@ -4156,7 +4158,7 @@ const zh = {
     },
     cn_bonus: {
       title: '全年一次性奖金',
-      allowed: '全年一次性奖金单独计税更划算时，选择单独计税',
+      allowed: '单独计税更省税时，全年一次性奖金不并入当年综合所得',
       not_allowed: '月度奖和季度奖，应计入工资、薪金所得',
     },
     cn_contributions: {
@@ -4173,7 +4175,7 @@ const zh = {
     cn_illness: {
       title: '大病医疗',
       allowed:
-        '基本医保相关医药费用中，扣除医保报销后医保目录范围内的自付部分\n本人、配偶或未满 18 周岁的子女，每人分别计算',
+        '与基本医保相关的医药费用支出中，扣除医保报销后个人负担的医保目录范围内自付部分\n本人、配偶或未满 18 周岁的子女，分别计算',
       not_allowed: '医保目录范围外的费用\n父母的医药费用',
     },
     cn_health_insurance: {
@@ -4193,7 +4195,7 @@ const zh = {
     },
     nz_earner: {
       title: '独立收入者税额抵免',
-      allowed: '收入中等且未享受家庭税额抵免或领取福利金的人',
+      allowed: '收入中等，且未享受家庭税额抵免、未领取福利金的人',
     },
     nz_donations: {
       title: '捐款',
@@ -4300,7 +4302,7 @@ const zh = {
     },
     se_rental_income: {
       title: '租金',
-      allowed: '出租自有住宅或度假屋，40,000 kr 及租金的五分之一免税',
+      allowed: '出租自有住宅或度假屋，可免税的金额为 40,000 kr 加上租金的五分之一',
       not_allowed: '合作社公寓，改按月费扣除，不扣租金的五分之一',
     },
     ie_widowed_parent: {

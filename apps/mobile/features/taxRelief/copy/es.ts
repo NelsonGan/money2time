@@ -94,7 +94,7 @@ const es = {
     'Ingresos del extranjero y otros ingresos que declares. La pensión de un empleo se incluye en el salario y la pensión pública tiene su propia pregunta. Excluye los intereses de depósitos, ya que el DIRT es definitivo.',
   us_other_income:
     'Pensiones, parte sujeta a impuestos de Social Security, prestación por desempleo y otros ingresos que declares. Los intereses y los dividendos tienen sus propias filas.',
-  us_estimated: 'Pagos realizados de impuesto estimado',
+  us_estimated: 'Impuesto estimado ya pagado',
   au_other_income:
     'Intereses, dividendos con sus franking credits, pensiones y prestaciones sujetas a impuestos y parte gravada de las ganancias patrimoniales.',
   ca_other_income:
@@ -156,7 +156,8 @@ const es = {
     shares: 'Comparte un mismo límite con {{name}}.',
     each_child: 'Cada hijo tiene su propio límite. Excluye lo que lo supere.',
     each_person: 'Cada persona tiene su propio límite. Excluye lo que lo supere.',
-    beats: 'Ahorras cuando la suma de estos gastos supera los {{amount}} que ya se te descuentan.',
+    beats:
+      'Ahorras cuando estos gastos suman más de {{amount}}, el importe que ya se te descuenta.',
     estimated: 'Se estima a partir de tu salario hasta que añadas el importe real.',
     group: 'Comparten un límite de {{cap}}.',
     on_return: 'En tu declaración figura como {{name}}',
@@ -236,7 +237,8 @@ const es = {
     form: '{{form}}',
     sign_in: 'Inicia sesión en {{portal}} con {{login}}.',
     open: 'Abre {{form}} de {{year}}.',
-    check_pay: 'Comprueba el salario y el impuesto ya rellenados con tu {{document}}.',
+    check_pay:
+      'Comprueba que el salario y el impuesto del borrador coincidan con los de tu {{document}}.',
     add_income: 'Añade los ingresos de tu negocio, del alquiler o de otras fuentes y sus gastos.',
     claims: 'Introduce cada desgravación del resumen de abajo.',
     submit:
@@ -320,7 +322,7 @@ const es = {
       },
     },
     hk_sole_carer: {
-      title: '¿Te encargas casi sin ayuda de su cuidado?',
+      title: '¿Eres la principal o la única persona que los cuida?',
       info: 'No cuenta si en algún momento del año estuviste casado y conviviste con tu cónyuge.',
     },
     hk_home_with_child: {
@@ -525,7 +527,7 @@ const es = {
     },
     gb_higher_earner: {
       title: '¿Ganas más que tu pareja?',
-      info: 'A partir de 60.000 £, quien más gana de la pareja devuelve parte de Child Benefit. Elige Sí si vives sin pareja.',
+      info: 'Si los ingresos superan las 60.000 £, quien más gana de la pareja devuelve parte de Child Benefit. Elige Sí si vives sin pareja.',
     },
     age: {
       title: 'Tu edad al terminar {{year}}',
@@ -787,7 +789,7 @@ const es = {
     },
     nl_young_child: {
       title: '¿Vive contigo algún hijo menor de 12 años?',
-      info: 'Nacido después del inicio del año de hace doce años y con domicilio en tu vivienda durante al menos seis meses.',
+      info: 'Debe haber nacido después del 1 de enero de hace doce años y haber vivido en tu domicilio al menos seis meses.',
     },
     es_region: {
       title: 'Comunidad autónoma a 31 de diciembre',
@@ -804,7 +806,7 @@ const es = {
     },
     es_letting: {
       title: 'Contrato de arrendamiento',
-      info: 'Parte del rendimiento neto del alquiler de vivienda queda exenta. La reducción puede ser mayor si se rebaja la renta o se alquila a jóvenes en una zona de mercado residencial tensionado.',
+      info: 'Se reduce parte del rendimiento neto del alquiler de vivienda. La reducción puede ser mayor si se rebaja la renta o se alquila a jóvenes en una zona de mercado residencial tensionado.',
       options: {
         before: 'Firmado antes del 26 de mayo de 2023',
         since: 'Firmado a partir de esa fecha',
@@ -1008,7 +1010,7 @@ const es = {
       },
     },
     pl_commutes: {
-      title: '¿Vives en un municipio distinto del que trabajas?',
+      title: '¿Trabajas en un municipio distinto de aquel en el que vives?',
       info: 'Sin que tu empleador te pague un complemento por ello.',
     },
     pl_regime: {
@@ -1159,9 +1161,11 @@ const es = {
     },
     ua_trade: {
       title: '¿Cómo tributa tu negocio?',
+      info: 'Las cotizaciones sociales (ЄСВ) se pagan aparte y no se incluyen aquí.',
       options: {
         single: 'Impuesto único, grupo 3 (5 %)',
-        general: 'Régimen general o profesional independiente',
+        general: 'Régimen general',
+        professional: 'Profesión independiente',
       },
     },
     ua_displaced: {
@@ -1315,7 +1319,7 @@ const es = {
       info: 'FamilyBoost tiene en cuenta los ingresos del hogar. Pon 0 si tu pareja no tiene ingresos.',
     },
     jp_single_parent: {
-      title: '¿Mantienes a un hijo sin pareja?',
+      title: '¿Mantienes a un hijo sin convivir con una pareja?',
       info: 'Un hijo de cualquier edad con ingresos de hasta 620.000 ¥, sin que convivas con una pareja.',
     },
     au_pension: {
@@ -1452,7 +1456,7 @@ const es = {
     hk_parents55: 'Padres de 55 a 59 años que viven en otro domicilio',
     hk_siblings: 'Hermanos solteros',
     hk_care_homes: 'Padres en una residencia que pagas tú',
-    hk_disabled_dependants: 'De todos ellos, cuántos tienen discapacidad',
+    hk_disabled_dependants: 'De todos ellos, con discapacidad',
     hk_insured: 'Personas aseguradas',
     dependants: 'Personas a cargo',
     kr_children_older: 'Nacidos en 2016 o antes',
@@ -1489,7 +1493,7 @@ const es = {
     us_blind: 'Tú o tu cónyuge, con ceguera',
     au_children: 'Hijos a cargo',
     au_uncovered: 'Meses sin cobertura hospitalaria privada',
-    ca_disabled_children: 'De ellos, cuántos tienen el crédito fiscal por discapacidad',
+    ca_disabled_children: 'De ellos, con crédito fiscal por discapacidad',
     de_children: 'Hijos por los que cobras la prestación familiar',
     de_under_14: 'De ellos, menores de 14 años',
     de_students: 'Hijos adultos en formación que viven fuera de casa',
@@ -1623,7 +1627,7 @@ const es = {
         'Cobertura médica ajena a un plan VHIS certificado\nLa parte de la póliza que corresponde al seguro de vida',
     },
     hk_annuity: {
-      title: 'Renta y aportes voluntarios al MPF',
+      title: 'Renta vitalicia y MPF voluntario',
       allowed:
         'Aportaciones a tu propia cuenta TVC\nPrimas de una renta vitalicia diferida certificada',
       not_allowed: 'Aportaciones voluntarias ordinarias al MPF\nRentas vitalicias sin certificar',
@@ -1806,7 +1810,7 @@ const es = {
       not_allowed: 'Dinero retirado antes de tres años',
     },
     kr_medical_self: {
-      title: 'Salud propia, mayores de 64 y niños',
+      title: 'Salud propia, de mayores y de niños',
       allowed:
         'Hospital y medicamentos para ti, personas de 65 años o más, hijos nacidos desde 2020 o familiares con discapacidad\nGafas y centro de posparto, hasta sus respectivos límites',
       not_allowed: 'Lo que reembolsó el seguro\nCirugía estética y suplementos',
@@ -2566,7 +2570,7 @@ const es = {
       allowed: 'Quienes tributen por su salario o negocio',
     },
     au_senior: {
-      title: 'Bonificación para mayores y pensionistas',
+      title: 'Mayores y pensionistas',
       allowed: 'Edad de la Age Pension e ingresos bajos',
     },
     au_small_business: {
@@ -3186,7 +3190,7 @@ const es = {
     es_company_plan: {
       title: 'Planes de pensiones de empleo',
       allowed:
-        'Tu aportación al plan de empleo hasta igualar la de la empresa y la de la empresa si está incluida en tu salario',
+        'Tu aportación al plan de empleo hasta igualar la de la empresa, más la aportación empresarial si figura en tu salario',
       not_allowed: 'Lo que supere la aportación de la empresa',
     },
     es_maintenance: {
@@ -3204,7 +3208,7 @@ const es = {
     es_insulation: {
       title: 'Obras de aislamiento',
       allowed:
-        'Obras que reduzcan la demanda de calefacción y refrigeración\nCertificados de eficiencia energética anterior y posterior a las obras',
+        'Obras que reduzcan la demanda de calefacción y refrigeración\nCertificados de eficiencia energética de antes y después de las obras',
       not_allowed: 'Pagos en efectivo\nCalderas de combustibles fósiles',
     },
     es_energy: {
@@ -3214,7 +3218,7 @@ const es = {
       not_allowed: 'Pagos en efectivo\nObras que también deduzcas por aislamiento',
     },
     es_building: {
-      title: 'Rehabilitación energética del edificio',
+      title: 'Rehabilitación del edificio',
       allowed: 'Tu parte de las obras de mejora energética del edificio en su conjunto',
       not_allowed: 'Pagos en efectivo\nObras que afecten solo a tu vivienda',
     },
@@ -3916,7 +3920,7 @@ const es = {
     dk_commuting: {
       title: 'Desplazamientos al trabajo',
       allowed:
-        'Por cada día de trabajo presencial, lo que supere 24 km de ida y vuelta en cualquier transporte\nEl puente a Sjælland o Suecia',
+        'Por cada día de trabajo presencial, lo que supere 24 km de ida y vuelta en cualquier transporte',
       not_allowed: 'Días en casa o de baja por enfermedad\nCoche de empresa',
     },
     dk_union: {
@@ -3952,7 +3956,7 @@ const es = {
       not_allowed: 'Ropa de uso cotidiano y comida\nFormación complementaria',
     },
     dk_travel: {
-      title: 'Viajes de trabajo y doble residencia',
+      title: 'Viajes laborales y doble residencia',
       allowed: 'Comidas y alojamiento en un lugar de trabajo temporal durante al menos 24 horas',
       not_allowed: 'Viajes sin pernocta\nLo que cubra tu empleador',
     },
@@ -4068,7 +4072,8 @@ const es = {
       title: 'Intereses hipotecarios',
       allowed:
         'Intereses del préstamo de tu vivienda habitual. Si supera los 100 m², solo la parte correspondiente a 100 m²',
-      not_allowed: 'Amortización del capital del préstamo\nSegunda vivienda',
+      not_allowed:
+        'Amortización del capital del préstamo\nSegunda vivienda\nIntereses a partir del undécimo año',
     },
     ua_life: {
       title: 'Seguro de vida y pensión',
@@ -4425,7 +4430,7 @@ const es = {
     nz_donations: {
       title: 'Donaciones',
       allowed:
-        'Colegios, guarderías, iglesias y entidades benéficas autorizadas, 5 $ o más por donación\nLas cobras aunque no tengas que pagar impuestos',
+        'Colegios, guarderías, iglesias y entidades benéficas autorizadas, 5 $ o más por donación\nRecibes el crédito aunque no tengas que pagar impuestos',
       not_allowed: 'Cuotas escolares y de cursos, boletos de rifas y bienes\nDonaciones por nómina',
     },
     nz_family_boost: {
@@ -4455,78 +4460,81 @@ const es = {
       not_allowed: 'Dividendos del extranjero',
     },
     jp_disaster: {
-      title: 'Limpieza tras una catástrofe',
+      title: 'Limpieza tras un siniestro',
       allowed:
-        'Retirada de escombros y reparaciones tras un temporal, un terremoto o una nevada, en el plazo de un año',
+        'Retirada de escombros y reparaciones tras una tormenta, terremoto o nevada, en el plazo de un año',
       not_allowed: 'Lo que pagó el seguro',
     },
     th_gpf: {
-      title: 'Fondo de pensiones público (GPF)',
-      allowed: 'Tus propias aportaciones como funcionario (กบข.)',
-      not_allowed: 'Las aportaciones del Estado',
+      title: 'Fondo público de pensiones (GPF)',
+      allowed: 'Tus aportaciones como funcionario (กบข.)',
+      not_allowed: 'Aportaciones del Gobierno',
     },
     th_spouse_life: {
-      title: 'Seguro de vida del cónyuge',
-      allowed: 'Una póliza de diez años o más para un cónyuge sin ingresos, casados todo el año',
-      not_allowed: 'Un cónyuge con ingresos: lo declara por su cuenta',
+      title: 'Seguro de vida de tu cónyuge',
+      allowed:
+        'Póliza de diez años o más para tu cónyuge sin ingresos si estuvisteis casados todo el año',
+      not_allowed: 'Si tu cónyuge tiene ingresos, le corresponde solicitar la desgravación',
     },
     de_spouse_work: {
-      title: 'Gastos laborales de tu cónyuge',
+      title: 'Gastos de trabajo de tu cónyuge',
       allowed:
-        'Desplazamientos, días de teletrabajo, equipo y cursos de la otra persona de tu declaración',
+        'Trayectos al trabajo, días de teletrabajo, equipo y cursos de la otra persona incluida en tu declaración',
       not_allowed: 'Tus propios gastos, que tienen sus propias filas',
     },
     de_riester: {
       title: 'Contrato Riester',
-      allowed: 'Tus propias aportaciones, sin las ayudas del Estado',
-      not_allowed: 'Un contrato sin certificado\nLa pensión básica (Rürup)',
+      allowed: 'Tus aportaciones sin las ayudas estatales',
+      not_allowed: 'Contrato sin certificado\nPensión básica (Rürup)',
     },
     pl_internet_last: {
       title: 'Internet, segundo año',
-      allowed: 'Internet fijo o móvil con factura, si lo declaraste por primera vez en 2026',
-      not_allowed: 'Una primera declaración: la deducción ha terminado\nEl router y la instalación',
+      allowed: 'Internet fijo o móvil con factura si lo dedujiste por primera vez en 2026',
+      not_allowed:
+        'Primera solicitud, porque ya terminó la desgravación\nEl rúter y la instalación',
     },
     fr_spouse_costs: {
-      title: 'Gastos laborales de tu cónyuge',
+      title: 'Gastos de trabajo de tu cónyuge',
       allowed:
-        'Desplazamientos, según el baremo oficial\nComidas fuera de casa, ropa de trabajo y cursos',
-      not_allowed: 'Más de 40 km por trayecto sin un motivo\nLo que devolvió la empresa',
+        'Trayectos al trabajo según la escala oficial\nComidas fuera de casa, ropa de trabajo y cursos',
+      not_allowed: 'Más de 40 km por trayecto sin justificación\nLo que reembolsó el empleador',
     },
     mx_subsidy: {
-      title: 'Subsidio para el empleo',
-      allowed: 'Los meses en que aparece en tus recibos de nómina, por salario bajo',
-      not_allowed: 'Los meses con un salario más alto',
+      title: 'Subsidio para el empleo causado',
+      allowed: 'Meses en que tus recibos de nómina muestran el subsidio por salario bajo',
+      not_allowed: 'Meses con salario más alto',
     },
     mx_business_income: {
-      title: 'Ingresos por tu actividad',
+      title: 'Ingresos del negocio',
       allowed: 'Honorarios y ventas con CFDI',
-      not_allowed: 'Ingresos en RESICO, que tiene su propia declaración',
+      not_allowed: 'Ingresos del RESICO, que tiene su propia declaración',
     },
     ph_donations_full: {
-      title: 'Donaciones que cuentan por completo',
-      allowed: 'Proyectos prioritarios del Gobierno\nONG acreditadas que lo gastan dentro del año',
+      title: 'Donaciones que cuentan al 100 %',
+      allowed:
+        'Proyectos prioritarios del Gobierno\nONG acreditadas que usen la donación dentro del año',
       not_allowed: 'Otras donaciones a entidades benéficas acreditadas',
     },
     es_disabled_family: {
       title: 'Discapacidad en la familia',
       allowed:
-        'Cada hijo o ascendiente con certificado, mientras trabajes o cobres una prestación\nSe abona aunque no debas impuestos',
+        'Por cada hijo o progenitor con certificado de discapacidad, mientras trabajes o cobres una prestación\nCobras la deducción aunque no tengas que pagar impuestos',
     },
     us_scholarship: {
       title: 'Donaciones para becas escolares',
-      allowed: 'Donaciones en dinero a una entidad de becas de la lista de tu estado',
+      allowed: 'Donaciones de dinero a una entidad de becas de la lista de tu estado',
       not_allowed:
-        'Donaciones en un estado que no se ha sumado\nLa misma donación declarada en otra fila',
+        'Donaciones en un estado que no participe\nLa misma aportación deducida como donación',
     },
     id_borne: {
       title: 'Impuesto que paga el Estado',
       allowed:
-        'Salarios de hasta 10 millones Rp al mes en los sectores incluidos\nTu empresa lo suma a tu salario',
+        'Salarios de hasta 10 millones de Rp al mes en los sectores incluidos\nTu empleador lo suma a tu salario',
     },
     kr_insurance_disabled: {
       title: 'Seguro por discapacidad',
-      allowed: 'Una póliza solo para personas con discapacidad, para ti o alguien a tu cargo',
-      not_allowed: 'La misma prima ya contada arriba',
+      allowed: 'Póliza exclusiva para personas con discapacidad, para ti o una persona a tu cargo',
+      not_allowed: 'La misma prima ya incluida arriba',
     },
     kr_religious: {
       title: 'Donaciones religiosas',
@@ -4536,18 +4544,18 @@ const es = {
     se_rental_income: {
       title: 'Alquiler',
       allowed:
-        'Alquiler de tu propia casa o casa de vacaciones: 40.000 kr y una quinta parte quedan exentos',
-      not_allowed:
-        'Un piso en cooperativa, donde cuenta la cuota mensual en lugar de la quinta parte',
+        'Alquiler de tu casa o vivienda de vacaciones. Quedan exentas 40.000 kr y una quinta parte del alquiler',
+      not_allowed: 'Piso de cooperativa, donde cuenta la cuota mensual en lugar de la quinta parte',
     },
     ie_widowed_parent: {
-      title: 'Crédito para padres y madres viudos',
+      title: 'Crédito por viudedad con hijos',
       allowed:
-        'Un padre o una madre con un hijo en casa, en los cinco años siguientes a la muerte de su cónyuge',
+        'Progenitor con un hijo en casa durante los cinco años siguientes al fallecimiento de su cónyuge',
     },
     it_pay_bonus: {
-      title: 'Bonificaciones por salario bajo',
-      allowed: 'Empleados a quienes la empresa no se las pagó\nSe abonan aunque no debas impuestos',
+      title: 'Complementos para salarios bajos',
+      allowed:
+        'Empleados que no los recibieron de su empleador\nLos cobras aunque no tengas que pagar impuestos',
     },
     de_alimony: {
       title: 'Pensión a un excónyuge',
@@ -4592,23 +4600,25 @@ const es = {
     },
     any_business_income: {
       title: 'Ingresos del negocio',
-      allowed: 'Pagos de clientes, ventas y comisiones\nTodo lo que ganó tu negocio en el año',
-      not_allowed: 'Tu salario\nPréstamos y dinero propio que hayas aportado',
+      allowed:
+        'Pagos de clientes, ventas y comisiones\nTodo lo que ingresó tu negocio durante el año',
+      not_allowed: 'Tu salario\nPréstamos y dinero propio que aportaste',
     },
     any_business_expense: {
       title: 'Gastos del negocio',
-      allowed: 'Gastos solo del negocio\nSoftware, suministros, publicidad y viajes a clientes',
+      allowed:
+        'Gastos exclusivos del negocio\nSoftware, suministros, publicidad y desplazamientos para visitar a clientes',
       not_allowed: 'Gastos personales\nMultas',
     },
     any_rental_income: {
       title: 'Ingresos por alquiler',
-      allowed: 'El alquiler cobrado en el año',
-      not_allowed: 'Fianzas que devuelves\nDinero de la venta del inmueble',
+      allowed: 'Alquiler cobrado durante el año',
+      not_allowed: 'Fianzas reembolsables\nDinero de la venta del inmueble',
     },
     any_rental_expense: {
       title: 'Gastos del alquiler',
-      allowed: 'Reparaciones, seguro, impuesto sobre el inmueble y comisiones de agencia',
-      not_allowed: 'Cuotas del préstamo, salvo los intereses donde se permitan\nMejoras',
+      allowed: 'Reparaciones, seguros, impuesto sobre la propiedad y comisiones de agencia',
+      not_allowed: 'Pagos del préstamo, salvo los intereses cuando se admitan\nMejoras',
     },
   },
 };
