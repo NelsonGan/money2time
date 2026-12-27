@@ -47,3 +47,16 @@ export function parseTaxAmount(text: string, currency: string, filled?: Filled |
   if (typed === null) return filled?.value ?? 0;
   return typed > 0 ? (typed === filled?.value ? typed : Math.round(typed * 100) / 100) : 0;
 }
+
+/**
+ * Whether an answer needs a row to itself: too long for half of one, or with a
+ * word that would break there. Thai, Chinese and Japanese break without spaces. Pure.
+ */
+export function needsRow(label: string): boolean {
+  const width = [...label].reduce(
+    (total, char) => total + ((char.codePointAt(0) ?? 0) >= 0x2e80 ? 2 : 1),
+    0,
+  );
+  const words = label.split(/[\s/-]+/).filter((word) => !/[\u0e00-\u0e7f\u2e80-\u9fff]/.test(word));
+  return width > 32 || words.some((word) => word.length > 12);
+}

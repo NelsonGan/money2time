@@ -34,7 +34,7 @@ import {
   type TaxIncomeFigures,
   taxSavingFor,
 } from '~/features/taxRelief/lib/estimate';
-import { parseTaxAmount, parseTaxPercent } from '~/features/taxRelief/lib/format';
+import { needsRow, parseTaxAmount, parseTaxPercent } from '~/features/taxRelief/lib/format';
 import { filedTaxProfiles, taxHistoryFigure } from '~/features/taxRelief/lib/history';
 import { incomeRows, overviewEntries } from '~/features/taxRelief/lib/overview';
 import { taxPeriod } from '~/features/taxRelief/lib/period';
@@ -1213,4 +1213,14 @@ describe('salary prefill', () => {
       ),
     ).toEqual({ salary: 0, count: 0 });
   });
+});
+
+it('gives an answer a full row when half of one would cut it', () => {
+  expect(['Yes', 'Trade paid by bank, 6%', 'Married, separately'].some(needsRow)).toBe(false);
+  // Too long, or with a word that would break in the middle.
+  expect(needsRow('Other city with over a million registered residents')).toBe(true);
+  expect(needsRow('Dienstleistungshonorare')).toBe(true);
+  // A wide script fills the half sooner, but breaks anywhere.
+  expect(needsRow('常住人口超过一百万的其他城市或地区')).toBe(true);
+  expect(needsRow('个体工商户')).toBe(false);
 });

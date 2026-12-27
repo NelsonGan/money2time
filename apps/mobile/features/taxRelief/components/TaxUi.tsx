@@ -8,6 +8,8 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 
+import { needsRow } from '../lib/format';
+
 /**
  * A text sized to its own words, with a hair of room after them on Android.
  * From Android 15 a text view leaves space for letters that reach past their
@@ -150,7 +152,7 @@ export function ChoiceGrid<T extends string>({
             }}
             accessibilityRole={multiple ? 'checkbox' : 'radio'}
             accessibilityState={multiple ? { checked: isOn } : { selected: isOn }}
-            style={{ width: '48%', flexGrow: 1 }}
+            style={{ width: needsRow(option.label) ? '100%' : '48%', flexGrow: 1 }}
             className={`min-h-[48px] flex-row items-center gap-2 rounded-2xl border px-3 py-2.5 active:opacity-80 ${
               isOn ? 'border-primary/60 bg-primary/10' : 'border-border/50 bg-background'
             }`}
@@ -161,7 +163,6 @@ export function ChoiceGrid<T extends string>({
             <Text
               variant="body"
               className={`flex-1 ${isOn ? 'font-semibold text-primary' : ''}`}
-              // The check mark takes room from an answer that filled two lines.
               numberOfLines={4}
             >
               {option.label}
