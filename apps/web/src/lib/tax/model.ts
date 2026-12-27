@@ -11,6 +11,7 @@ import { dayKeyOf, parseLocalDate } from "../backup/dates.ts";
 import { rowReceipts } from "../backup/receipts.ts";
 import type { AccountRow, BackupTables, TaxClaimRow, TaxProfileRow, TransactionRow } from "../backup/types.ts";
 import {
+  answersWithPay,
   claimValue,
   estimateTax,
   parseIncome,
@@ -123,8 +124,11 @@ export function taxProfileView(
   mainCurrency: string,
 ): TaxProfileView | null {
   const country = taxCountryRules(profile.country);
-  const rules = country?.rules(profile.year, profile.answers);
-  if (!country || !rules) return null;
+  if (!country) return null;
+  const income = parseIncome(profile.income);
+  const answers = answersWithPay(country, profile.answers, income);
+  const rules = country.rules(profile.year, answers);
+  if (!rules) return null;
   const period = taxPeriod(country, profile.year);
 
   const entryValue = (id: string) => {
@@ -188,11 +192,10 @@ export function taxProfileView(
   }
   for (const list of claimsByLine.values()) list.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 
-  const income = parseIncome(profile.income);
   const estimate = estimateTax(rules, claimedByLine, income);
   return {
     rules,
-    filing: country.filing(profile.year, profile.answers),
+    filing: country.filing(profile.year, answers),
     income,
     estimate,
     resultByLine: new Map(estimate.lines.map((result) => [result.line.key, result])),

@@ -4,6 +4,7 @@ import { useApp, useTransactions } from '~/context/AppContext';
 
 import { taxCountryRules } from '../countries/core';
 import { inTaxYear } from '../lib/entries';
+import { answersWithPay, parseIncome } from '../lib/estimate';
 import { taxPeriod } from '../lib/period';
 
 /**
@@ -22,7 +23,10 @@ export function useTaxClaimCount(): number {
     const linesByProfile = new Map(
       taxProfiles.map((profile) => {
         const country = taxCountryRules(profile.country);
-        const rules = country?.rules(profile.year, profile.answers);
+        const rules = country?.rules(
+          profile.year,
+          answersWithPay(country, profile.answers, parseIncome(profile.income)),
+        );
         return [
           profile.id,
           {

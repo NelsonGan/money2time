@@ -188,11 +188,69 @@ it('keeps the IRA of a spouse without a plan at work', () => {
   expect(tax(false)).toBe(15_890);
 });
 
-it('pays no college credit out to a student under 24', () => {
-  const estimate = us({
-    answers: { age: 'under25', students: 1 },
-    income: { salary: 15_000 },
-    claims: { us_college: 4_000 },
+it('ends the IRA deduction of someone filing separately whose spouse has a plan', () => {
+  const tax = (spousePlan: boolean) =>
+    us({
+      answers: { status: 'separate', workPlan: false, spousePlan },
+      income: { salary: 90_000 },
+      claims: { us_ira: 7_500 },
+    }).taxPayable;
+  expect(tax(true)).toBe(10_976);
+  expect(tax(false)).toBe(9_326);
+});
+
+it('offers someone filing separately nothing that takes a joint return', () => {
+  const lines = us({
+    answers: { status: 'separate', inCare: 1, students: 1 },
+    income: { salary: 60_000 },
+  }).lines.map(({ line }) => line.key);
+  for (const key of ['overtime', 'tips', 'student_loan', 'child_care', 'college', 'learning'])
+    expect(lines).not.toContain(`us_${key}`);
+});
+
+it('adds one’s own deferral to what a solo 401(k) takes', () => {
+  const solo = (age: string, claims: Record<string, number>) =>
+    us({
+      answers: { incomeTypes: ['business'], age },
+      claims: { business_income: 80_000, ...claims },
+    });
+  // A fifth of 74,348, and 24,500.
+  expect(solo('25to49', { us_solo_401k: 35_000 }).line('us_solo_401k')).toMatchObject({
+    allowed: 35_000,
+    cap: 39_369.6,
   });
-  expect(estimate.taxPayable).toBe(0);
+  expect(solo('50to54', {}).line('us_solo_401k').cap).toBe(47_369.6);
+  expect(solo('25to49', { us_se_pension: 20_000 }).line('us_se_pension').allowed).toBe(14_869.6);
+  expect(solo('25to49', { us_se_pension: 14_869.6 }).line('us_solo_401k').cap).toBe(24_500);
+});
+
+it('counts donated goods up to half of income, with the cash gifts', () => {
+  const estimate = us({
+    income: { salary: 200_000 },
+    claims: { us_charity: 100_000, us_goods: 80_000 },
+  });
+  expect(estimate.line('us_goods').allowed).toBe(0);
+  expect(estimate.taxPayable).toBe(16_932);
+});
+
+it('counts the tips of one’s own business up to its profit', () => {
+  const tips = (salary: number) =>
+    us({
+      answers: { incomeTypes: ['salary', 'business'] },
+      income: { salary },
+      claims: { business_income: 30_000, business_expense: 20_000, us_tips: 15_000 },
+    }).line('us_tips').allowed;
+  expect(tips(0)).toBe(9_293);
+  expect(tips(30_000)).toBe(15_000);
+});
+
+it('pays no college credit out to a student under 24', () => {
+  const paid = (under24: boolean) =>
+    us({
+      answers: { age: 'under25', students: 1, under24 },
+      income: { salary: 15_000 },
+      claims: { us_college: 4_000 },
+    }).taxPayable;
+  expect(paid(true)).toBe(0);
+  expect(paid(false)).toBe(-1_000);
 });

@@ -25,14 +25,19 @@ registerHooks({
 });
 
 const { TAX_COUNTRY_RULES } = await import('../features/taxRelief/countries/core.ts');
-const { EMPTY_INCOME, estimateTax } = await import('../features/taxRelief/lib/estimate.ts');
+const { answersWithPay, EMPTY_INCOME, estimateTax } =
+  await import('../features/taxRelief/lib/estimate.ts');
 
 const [code = '', year = '', person] = process.argv.slice(2);
 const country = TAX_COUNTRY_RULES.find((candidate) => candidate.code === code.toUpperCase());
 const codes = TAX_COUNTRY_RULES.map((candidate) => candidate.code).join(' ');
 if (!country) throw new Error(`Which country? ${codes}`);
 const { answers = {}, income = {}, claims = {} } = JSON.parse(person ?? '{}');
-const rules = country.rules(Number(year), { ...country.defaultAnswers(), ...answers });
+const figures = { ...EMPTY_INCOME, ...income };
+const rules = country.rules(
+  Number(year),
+  answersWithPay(country, { ...country.defaultAnswers(), ...answers }, figures),
+);
 if (!rules) throw new Error(`Which year? ${country.years.map((known) => known.year).join(' ')}`);
 
 if (!person) {
@@ -43,10 +48,7 @@ if (!person) {
     }
   }
 }
-const estimate = estimateTax(rules, new Map(Object.entries(claims)), {
-  ...EMPTY_INCOME,
-  ...income,
-});
+const estimate = estimateTax(rules, new Map(Object.entries(claims)), figures);
 console.table(
   estimate.lines
     .filter((result) => !person || result.claimed || result.value)

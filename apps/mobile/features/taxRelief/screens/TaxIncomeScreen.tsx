@@ -21,7 +21,7 @@ import { TaxSectionLabel } from '../components/TaxUi';
 import { useSalaryPrefill } from '../hooks/useSalaryPrefill';
 import { type TaxProfileView, useTaxProfileView } from '../hooks/useTaxProfileView';
 import { countryText, lineTitle, taxText } from '../lib/copy';
-import { claimsOf, estimateTax, type TaxIncomeFigures } from '../lib/estimate';
+import { answersWithPay, claimsOf, estimateTax, type TaxIncomeFigures } from '../lib/estimate';
 import { formatTaxMoney, parseTaxAmount } from '../lib/format';
 import { isCalendarYear } from '../lib/period';
 import type { TaxLineKind } from '../lib/rules';
@@ -64,8 +64,8 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
   const isPro = useIsPro();
   const { requirePro } = useProGate();
   const { updateTaxProfile } = useApp();
-  const { profile, rules, country, income } = view;
-  const currency = rules.currency;
+  const { profile, country, income } = view;
+  const { currency, joint } = view.rules;
   const money = (amount: number) => formatTaxMoney(amount, currency);
 
   const prefill = useSalaryPrefill(view.period, currency, view.claimedAsIncome);
@@ -94,9 +94,13 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
     withheld: read('withheld'),
     other: read('other'),
     instalments: read('instalments'),
-    spouse: rules.joint ? read('spouse') : 0,
+    spouse: joint ? read('spouse') : 0,
     confirmed: true,
   };
+  // Pay typed here can bring lines of its own.
+  const answers = answersWithPay(country, profile.answers, figures);
+  const rules =
+    answers === profile.answers ? view.rules : (country.rules(profile.year, answers) ?? view.rules);
   const estimate = estimateTax(rules, claimsOf(view.estimate.lines), figures);
   const lineOf = (kind: TaxLineKind) => rules.lines.find((line) => line.kind === kind);
   const businessIncome = lineOf('business_income');
@@ -262,7 +266,7 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
             {country.withholdsFromPay
               ? inputRow('withheld', countryText(country, 'withheld'))
               : null}
-            {rules.joint ? inputRow('spouse', t('spouse_income'), t('spouse_income_info')) : null}
+            {joint ? inputRow('spouse', t('spouse_income'), t('spouse_income_info')) : null}
           </View>
 
           {businessIncome ? (

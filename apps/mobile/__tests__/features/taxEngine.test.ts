@@ -1,4 +1,5 @@
 import {
+  answersWithPay,
   claimsOf,
   claimToFill,
   EMPTY_INCOME,
@@ -219,6 +220,19 @@ describe('a country with its own arithmetic', () => {
     );
     expect(estimate).toMatchObject({ aggregateIncome: 0, balance: -4_000, hasIncome: true });
   });
+});
+
+it('brings what goes with pay once pay is typed, ticked or not', () => {
+  const answers = { incomeTypes: ['business'] };
+  const pay = { salary: 1 };
+  expect(answersWithPay({ questions: [] }, answers, pay)).toEqual({
+    incomeTypes: ['salary', 'business'],
+  });
+  // The same object while there is nothing to add.
+  expect(answersWithPay({ questions: [] }, answers, { salary: 0 })).toBe(answers);
+  expect(answersWithPay({}, answers, pay)).toBe(answers);
+  const both = { incomeTypes: ['salary', 'business'] };
+  expect(answersWithPay({ questions: [] }, both, pay)).toBe(both);
 });
 
 describe('tax periods', () => {

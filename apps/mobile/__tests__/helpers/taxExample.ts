@@ -1,5 +1,6 @@
 import type { TaxCountryRules } from '~/features/taxRelief/lib/country';
 import {
+  answersWithPay,
   EMPTY_INCOME,
   estimateTax,
   type TaxEstimate,
@@ -21,16 +22,17 @@ export function taxExample(
   year: number,
   { answers, income, claims }: TaxExample,
 ): TaxEstimate & { line: (key: string) => TaxLineResult } {
-  const rules = country.rules(year, { ...country.defaultAnswers(), ...answers });
+  const figures = { ...EMPTY_INCOME, ...income };
+  const rules = country.rules(
+    year,
+    answersWithPay(country, { ...country.defaultAnswers(), ...answers }, figures),
+  );
   if (!rules) throw new Error(`${country.code} has no ${year}`);
   const known = new Set(rules.lines.map((line) => line.key));
   for (const key of Object.keys(claims ?? {})) {
     if (!known.has(key)) throw new Error(`${country.code} ${year} gives no line ${key}`);
   }
-  const estimate = estimateTax(rules, new Map(Object.entries(claims ?? {})), {
-    ...EMPTY_INCOME,
-    ...income,
-  });
+  const estimate = estimateTax(rules, new Map(Object.entries(claims ?? {})), figures);
   return {
     ...estimate,
     line: (key) => {

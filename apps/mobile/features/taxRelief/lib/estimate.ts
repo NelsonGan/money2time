@@ -53,6 +53,23 @@ export function parseIncome(raw: Record<string, unknown>): TaxIncomeFigures {
   };
 }
 
+/**
+ * A profile's answers, with pay among its kinds of income once pay was typed
+ * in. Pay is taxed whether Salary was picked or not, so the contributions and
+ * allowances that go with it have to come too. Malaysia and Singapore, whose
+ * setup is their own, read their answers as they are. Pure.
+ */
+export function answersWithPay(
+  country: { questions?: unknown },
+  answers: Record<string, unknown>,
+  income: Pick<TaxIncomeFigures, 'salary'>,
+): Record<string, unknown> {
+  const types = answers.incomeTypes;
+  if (!country.questions || income.salary <= 0) return answers;
+  if (!Array.isArray(types) || types.includes('salary')) return answers;
+  return { ...answers, incomeTypes: ['salary', ...types] };
+}
+
 export interface TaxLineResult {
   line: TaxLine;
   /** What the claims add up to (or the automatic amount). */

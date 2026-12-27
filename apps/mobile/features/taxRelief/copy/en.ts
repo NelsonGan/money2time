@@ -590,8 +590,17 @@ const en = {
     ie_people: {
       title: 'Which of these apply?',
     },
+    us_resident: {
+      title: 'Are you a US citizen, green card holder or resident?',
+      info: 'Citizens and green card holders file wherever they live.',
+    },
     us_spouse_plan: {
       title: 'Does your spouse have a retirement plan at work?',
+      info: 'If you file separately and lived apart all year, say No.',
+    },
+    us_under_24: {
+      title: 'Are you under 24?',
+      info: 'The college credit is paid out beyond your tax to hardly any student under 24.',
     },
     us_status: {
       title: 'Filing status',
@@ -2505,7 +2514,7 @@ const en = {
     },
     us_standard: {
       title: 'Standard deduction',
-      allowed: 'Everyone who does not itemise more\nMore at 65, or when blind',
+      allowed: 'Everyone who does not itemize more\nMore at 65, or when blind',
     },
     us_senior: {
       title: 'Senior deduction',
@@ -2532,12 +2541,13 @@ const en = {
     },
     us_charity: {
       title: 'Donations',
-      allowed: 'Card, check or payroll gifts to a charity\nSome count without itemising',
+      allowed: 'Card, check or payroll gifts to a charity\nSome count without itemizing',
       not_allowed: 'Gifts to people or political campaigns\nRaffle tickets',
     },
     us_goods: {
       title: 'Donated goods',
-      allowed: 'Clothes, furniture and shares given to a charity, at what they are worth now',
+      allowed:
+        'Clothes, furniture and other goods given to a charity, at what they are worth now\nShares held for more than a year, up to 30% of your income',
       not_allowed: 'Your time\nItems in poor condition',
     },
     us_mortgage: {
@@ -2572,7 +2582,7 @@ const en = {
     },
     us_educator: {
       title: 'Educator expenses',
-      allowed: 'Classroom supplies for teachers and aides, kindergarten to grade 12',
+      allowed: 'Classroom supplies for teachers and aides, early childhood to grade 12',
       not_allowed: 'Homeschooling',
     },
     us_se_health: {
@@ -2581,9 +2591,14 @@ const en = {
       not_allowed: 'Months when a plan at work was open to you',
     },
     us_se_pension: {
-      title: 'SEP or solo plan',
-      allowed: 'Your payments into a SEP IRA or solo 401(k)',
-      not_allowed: 'A Roth plan',
+      title: 'SEP IRA',
+      allowed: 'Your payments into a SEP or SIMPLE IRA for your business',
+      not_allowed: 'A Roth plan\nPayments for your employees, which are a business cost',
+    },
+    us_solo_401k: {
+      title: 'Solo 401(k)',
+      allowed: 'Your payments as owner and as employee, with no staff but your spouse',
+      not_allowed: 'A Roth plan\nThe part of the yearly limit you used in a 401(k) at a job',
     },
     us_overtime: {
       title: 'Overtime',
@@ -2593,7 +2608,7 @@ const en = {
     us_tips: {
       title: 'Tips',
       allowed: 'Cash and card tips in jobs on the IRS list',
-      not_allowed: 'Automatic service charges',
+      not_allowed: 'Automatic service charges\nTips above the profit of your own business',
     },
     us_car_loan: {
       title: 'Car loan interest',
@@ -2823,7 +2838,8 @@ const en = {
     ca_investment_costs: {
       title: 'Investment costs',
       allowed: 'Interest on money borrowed to earn income\nFees on taxable accounts',
-      not_allowed: 'RRSP, FHSA or TFSA fees\nTrading commissions',
+      not_allowed:
+        'RRSP, FHSA or TFSA fees\nTrading commissions\nA loan for something that can only bring capital gains',
     },
     ca_medical: {
       title: 'Medical expenses',
@@ -2833,7 +2849,8 @@ const en = {
     },
     ca_training: {
       title: 'Canada training credit',
-      allowed: 'Half of your course fees, up to the limit on your notice of assessment',
+      allowed:
+        'Half of your course fees, up to the limit on your notice of assessment\nEnter the fees under Tuition as well',
       not_allowed: 'Anyone under 26 or over 65',
     },
     ca_tuition: {
@@ -2859,8 +2876,9 @@ const en = {
     },
     ca_educator: {
       title: 'School supplies',
-      allowed: 'Supplies a teacher or early childhood educator paid for',
-      not_allowed: 'Computers and furniture\nWhat the school paid back',
+      allowed:
+        'Supplies a teacher or early childhood educator paid for\nA computer or printer the school did not provide',
+      not_allowed: 'Furniture\nWhat the school paid back',
     },
     ca_support_worker: {
       title: 'Support worker credit',
@@ -4531,7 +4549,8 @@ const en = {
     us_scholarship: {
       title: 'School scholarship gifts',
       allowed: 'Cash gifts to a scholarship group on your state’s list',
-      not_allowed: 'Gifts in a state that has not joined\nThe same gift claimed as a donation',
+      not_allowed:
+        'Gifts in a state that has not joined\nThe same gift claimed as a donation\nWhat a state credit already gives back',
     },
     id_borne: {
       title: 'Tax the State pays',

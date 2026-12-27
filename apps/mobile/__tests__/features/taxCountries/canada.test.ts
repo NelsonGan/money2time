@@ -20,6 +20,40 @@ it('taxes pay in Ontario, with the health premium', () => {
   expect(extra(estimate, 'ca_provincial')).toBeCloseTo(2_818.52, 1);
 });
 
+it('gives the pension amount for a private pension, not for old age security', () => {
+  const amount = (other: number) =>
+    ca({
+      answers: { age: '70plus', pension: true, oas: 8_500 },
+      income: { salary: 50_000, other },
+    }).line('ca_pension').allowed;
+  expect(amount(8_500)).toBe(0);
+  // 14% and 5.05% of the 500 beside it.
+  expect(amount(9_000)).toBeCloseTo(95.25, 2);
+});
+
+it('raises only what Nova Scotia raised for 2027', () => {
+  const senior = ca(
+    { answers: { province: 'NS', age: '65to69' }, income: { other: 45_000 } },
+    2027,
+  );
+  expect(senior.taxPayable).toBeCloseTo(5_936.85, 1);
+  const disabled = ca(
+    { answers: { province: 'NS', disabled: true }, income: { salary: 60_000 } },
+    2027,
+  );
+  expect(disabled.taxPayable).toBeCloseTo(8_599.53, 1);
+});
+
+it('counts gifts at 19% in Prince Edward Island', () => {
+  const tax = (gifts: number) =>
+    ca({
+      answers: { province: 'PE' },
+      income: { salary: 90_000 },
+      claims: { ca_donations: gifts },
+    }).taxPayable;
+  expect(tax(0) - tax(5_000)).toBeCloseTo(2_351, 0);
+});
+
 it('takes RRSP and dues off income, and gifts and medical costs off both taxes', () => {
   const estimate = ca({
     income: { salary: 65_000 },

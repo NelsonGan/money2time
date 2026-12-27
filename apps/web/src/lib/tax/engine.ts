@@ -14,7 +14,7 @@
 export { TAX_COUNTRY_RULES, taxCountryRules } from "../../../../mobile/features/taxRelief/countries/core.ts";
 export type { TaxCopy, TaxDeadline, TaxFilingInfo } from "../../../../mobile/features/taxRelief/lib/country.ts";
 export { claimValue, roundMoney, transactionValueIn } from "../../../../mobile/features/taxRelief/lib/claimMath.ts";
-export { estimateTax, parseIncome, type TaxEstimate, type TaxIncomeFigures, type TaxLineResult } from "../../../../mobile/features/taxRelief/lib/estimate.ts";
+export { answersWithPay, estimateTax, parseIncome, type TaxEstimate, type TaxIncomeFigures, type TaxLineResult } from "../../../../mobile/features/taxRelief/lib/estimate.ts";
 export { type TaxPeriod, taxPeriod } from "../../../../mobile/features/taxRelief/lib/period.ts";
 export { OVERVIEW_SECTIONS, overviewEntries, type TaxOverviewEntry } from "../../../../mobile/features/taxRelief/lib/overview.ts";
 export { isReliefLine, type TaxLine, type TaxLineSection, type TaxYearRules } from "../../../../mobile/features/taxRelief/lib/rules.ts";

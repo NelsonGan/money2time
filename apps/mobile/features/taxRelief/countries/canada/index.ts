@@ -327,6 +327,7 @@ export const canada = defineCountry({
     };
     const supported = a.partner ? a.partnerIncome : 0;
     const employment: Amount = (c) => Math.min(y.employment, pay(c));
+    const privatePension = (c: TaxContext) => Math.max(0, c.income.other - a.oas);
 
     const automatic: TaxLine[] = [
       auto('ca_basic', 'taxes', CREDIT * y.basic.most + lowest * (p?.basic ?? 0), {
@@ -384,10 +385,10 @@ export const canada = defineCountry({
             auto(
               'ca_pension',
               'retirement',
-              // The pension itself is part of the other income.
+              // The pension itself is part of the other income, beside any old age security.
               worth(
-                (c) => Math.min(2_000, c.income.other),
-                (c) => Math.min(p?.pension ?? 0, c.income.other),
+                (c) => Math.min(2_000, privatePension(c)),
+                (c) => Math.min(p?.pension ?? 0, privatePension(c)),
               ),
               { ...tax, law: 'ITA 118(3)' },
             ),
@@ -664,9 +665,7 @@ export const canada = defineCountry({
       if (!p) return { tax: 0, premium: 0 };
       const taxable = net(c);
       const amounts = lowest * sum(provincial.map((amount) => amount(c)));
-      const studied = p.tuition ? lowest * tuition(c) : 0;
-      const alberta =
-        a.province === 'AB' ? 0.25 * Math.max(0, amounts - studied - y.albertaFloor) : 0;
+      const alberta = a.province === 'AB' ? 0.25 * Math.max(0, amounts - y.albertaFloor) : 0;
       let due = Math.max(
         0,
         throughBands(taxable, bandsOf(p.rates, p.from)) - amounts - gifts(c).provincial - alberta,

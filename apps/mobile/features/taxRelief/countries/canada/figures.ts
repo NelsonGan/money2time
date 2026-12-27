@@ -220,7 +220,8 @@ const PROVINCES_2026: Record<ProvinceCode, Province> = {
     caregiver: 2_446,
     pension: 1_000,
     medicalFloor: 1_678,
-    gifts: [0.095, 0.2],
+    // The gift rate did not follow the band added for 2026.
+    gifts: [0.095, 0.19],
     tuition: true,
   },
   SK: {
@@ -369,10 +370,13 @@ const Y2027: CanadaFigures = {
       ),
       medicalFloor: 2_517,
     },
+    // Only the basic, spouse and age amounts rose (its 2027 TD1); the rest stands as in 2026.
     NS: {
-      ...indexed('NS', 0.035, [32_080, 64_160, 100_827, 162_624], 12_350),
-      pension: 1_214,
-      medicalFloor: 1_694,
+      ...PROVINCES_2026.NS,
+      from: [32_080, 64_160, 100_827, 162_624],
+      basic: 12_350,
+      spouse: [12_350, 919],
+      age: [6_030, 30_828],
     },
     NT: { ...indexed('NT', 0.026, [54_381, 108_765, 176_827], 18_672), medicalFloor: 2_966 },
     NU: { ...indexed('NU', 0.026, [57_252, 114_503, 186_156], 20_170), medicalFloor: 2_966 },

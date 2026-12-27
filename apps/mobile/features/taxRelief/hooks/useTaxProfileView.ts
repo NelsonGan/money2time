@@ -9,6 +9,7 @@ import { claimValue, transactionValueIn } from '../lib/claimMath';
 import type { TaxCountryModule, TaxFilingInfo } from '../lib/country';
 import { inTaxYear } from '../lib/entries';
 import {
+  answersWithPay,
   estimateTax,
   parseIncome,
   type TaxEstimate,
@@ -94,8 +95,11 @@ function buildTaxProfileView(
   getAccountById: (id: string) => Account | undefined,
 ): TaxProfileView | null {
   const country = taxCountry(profile.country);
-  const rules = country?.rules(profile.year, profile.answers);
-  if (!country || !rules) return null;
+  if (!country) return null;
+  const income = parseIncome(profile.income);
+  const answers = answersWithPay(country, profile.answers, income);
+  const rules = country.rules(profile.year, answers);
+  if (!rules) return null;
   const period = taxPeriod(country, profile.year);
 
   const entryValue = (id: string) => {
@@ -170,14 +174,13 @@ function buildTaxProfileView(
     });
   }
 
-  const income = parseIncome(profile.income);
   const estimate = estimateTax(rules, claimedByLine, income);
   return {
     profile,
     country,
     period,
     rules,
-    filing: country.filing(profile.year, profile.answers),
+    filing: country.filing(profile.year, answers),
     income,
     estimate,
     resultByLine: new Map(estimate.lines.map((result) => [result.line.key, result])),

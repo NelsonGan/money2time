@@ -41,7 +41,9 @@ export interface UsaFigures extends TaxYearFigures {
   business: { from: ByStatus; least: number; leastFrom: number };
   /** Gifts to school scholarship groups: the credit's most, from 2027. */
   scholarship: number | null;
+  /** The most that goes into a business's retirement plan, and one's own deferral to a 401(k), under 50 and from 50. */
   sepLimit: number;
+  deferral: readonly [under50: number, from50: number];
   /** Alternative minimum tax: exemption, where it shrinks, and the 28% band. */
   minimum: { exemption: ByStatus; from: ByStatus; upper: number };
 }
@@ -62,7 +64,7 @@ const Y2026: UsaFigures = {
   sources: [
     'Rev. Proc. 2025-32 (bands, standard deduction, credits): https://www.irs.gov/pub/irs-drop/rp-25-32.pdf',
     'Public Law 119-21 (tips, overtime, car loan interest, seniors, charity, SALT, child care)',
-    'Notice 2025-67 (IRA) and Rev. Proc. 2025-19 (HSA)',
+    'Notice 2025-67 (IRA, 401(k)) and Rev. Proc. 2025-19 (HSA)',
     'Worked examples equal the rules of the IRS Tax Withholding Estimator for 2026, run locally',
   ],
   opens: '2027-01-25',
@@ -118,6 +120,7 @@ const Y2026: UsaFigures = {
   },
   scholarship: null,
   sepLimit: 72_000,
+  deferral: [24_500, 32_500],
   minimum: {
     exemption: { single: 90_100, joint: 140_200, separate: 70_100, head: 90_100 },
     from: { single: 500_000, joint: 1_000_000, separate: 500_000, head: 500_000 },
@@ -182,6 +185,7 @@ const Y2027: UsaFigures = {
   },
   scholarship: 1_700,
   sepLimit: 75_000,
+  deferral: [25_500, 34_000],
   minimum: {
     exemption: { single: 93_000, joint: 144_700, separate: 72_350, head: 93_000 },
     from: { single: 515_950, joint: 1_031_900, separate: 515_950, head: 515_950 },
