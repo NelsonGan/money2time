@@ -150,3 +150,10 @@ it('takes a loss on the books off pay, and one on rent up to 10,700', () => {
   expect(loss('business', { trade: 'books' })).toBe(45_000 - 15_000);
   expect(loss('rental', { letting: 'books' })).toBe(45_000 - 10_700);
 });
+
+it('takes payments on account by the month, on rent too', () => {
+  const dates = france.filing(2026, { incomeTypes: ['rental'] }).schedule.map(({ date }) => date);
+  expect(dates).toHaveLength(12);
+  // 15 February 2026 is a Sunday.
+  expect(dates.slice(0, 3)).toEqual(['2026-01-15', '2026-02-16', '2026-03-16']);
+});

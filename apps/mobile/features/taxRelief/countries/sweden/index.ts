@@ -7,6 +7,7 @@ import {
   floorTo,
   incomeLines,
   incomeQuestion,
+  instalment,
   investment,
   RESIDENT,
   statement,
@@ -423,10 +424,19 @@ export const sweden = defineCountry({
       },
     };
   },
-  filing: () => ({
+  filing: (y, a) => ({
     form: 'Inkomstdeklaration 1',
     url: 'https://www7.skatteverket.se/portal/privat-min-inkomstdeklaration/',
     payBy: 'bill',
     keep: 7,
+    // F-skatt, from February to January: the 12th, or the 17th in August and January.
+    schedule: a.incomeTypes.includes('business')
+      ? Array.from({ length: 12 }, (_, index) => {
+          const month = ((index + 1) % 12) + 1;
+          const day = month === 1 || month === 8 ? 17 : 12;
+          const year = month === 1 ? y.year + 1 : y.year;
+          return instalment(`${year}-${String(month).padStart(2, '0')}-${day}`, index + 1, 12);
+        })
+      : [],
   }),
 });

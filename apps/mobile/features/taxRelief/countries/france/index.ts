@@ -513,13 +513,11 @@ export const france = defineCountry({
     url: 'https://www.impots.gouv.fr',
     payBy: 'bill',
     keep: 3,
+    // Acomptes leave the bank account by the month, by the quarter only on request.
     schedule: a.incomeTypes.some((type) => type !== 'salary')
-      ? [
-          instalment(`${y.year}-02-15`, 1, 4),
-          instalment(`${y.year}-05-15`, 2, 4),
-          instalment(`${y.year}-08-15`, 3, 4),
-          instalment(`${y.year}-11-15`, 4, 4),
-        ]
+      ? Array.from({ length: 12 }, (_, month) =>
+          instalment(`${y.year}-${String(month + 1).padStart(2, '0')}-15`, month + 1, 12),
+        )
       : [],
   }),
 });

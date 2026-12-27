@@ -87,9 +87,9 @@ it('halves a sole trader’s tax', () => {
     },
   });
   expect(estimate.taxPayable).toBe(3_450);
-  expect(china.filing(2026, { incomeTypes: ['business'], trade: 'trader' }).dueDate).toBe(
-    '2027-03-31',
-  );
+  const trader = china.filing(2026, { incomeTypes: ['business'], trade: 'trader' });
+  expect(trader.schedule).toHaveLength(4);
+  expect(trader.dueDate).toBe('2027-03-31');
 });
 
 // Found by an independent review of the law, 27 December 2026.

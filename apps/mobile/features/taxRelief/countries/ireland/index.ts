@@ -109,6 +109,8 @@ const BEREAVED = {
 export const ireland = defineCountry({
   code: 'IE',
   currency: 'EUR',
+  // Revenue wants it in by the day itself, weekend or not.
+  paysOnMonday: false,
   terms: {
     authority: 'Revenue',
     portal: 'myAccount',
@@ -461,6 +463,8 @@ export const ireland = defineCountry({
       url: selfAssessed ? 'https://www.ros.ie' : 'https://www.revenue.ie/myaccount',
       // An employee may claim for four years.
       due: selfAssessed ? y.due : `${y.year + 4}-12-31`,
+      // What an employee still owes, Revenue takes from later pay.
+      payBy: selfAssessed ? undefined : 'bill',
       keep: 6,
       // Preliminary tax for the year itself.
       schedule: selfAssessed ? [interim(`${y.year}-10-31`)] : [],

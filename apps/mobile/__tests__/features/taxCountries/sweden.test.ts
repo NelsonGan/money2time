@@ -122,3 +122,12 @@ it('charges a business owner born in 1959 the full contributions in 2026', () =>
   expect(tax(true)).toBe(94_571);
   expect(tax(true, 2027)).toBe(tax(false, 2027));
 });
+
+it('has a sole trader pay F-skatt by the month, later in August and January', () => {
+  const dates = sweden.filing(2026, { incomeTypes: ['business'] }).schedule.map(({ date }) => date);
+  expect(dates).toHaveLength(12);
+  expect(dates).toEqual(
+    expect.arrayContaining(['2026-02-12', '2026-04-13', '2026-08-17', '2027-01-18']),
+  );
+  expect(sweden.filing(2026, {}).schedule).toEqual([]);
+});

@@ -8,6 +8,7 @@ import {
   expense,
   incomeLines,
   incomeQuestion,
+  instalment,
   investment,
   RESIDENT,
   statement,
@@ -311,6 +312,13 @@ export const china = defineCountry({
       url: 'https://etax.chinatax.gov.cn',
       due: onlyTrader ? `${y.year + 1}-03-31` : undefined,
       keep: 5,
+      // A trader prepays within 15 days of each quarter (law art. 12).
+      schedule:
+        a.trade === 'trader' && a.incomeTypes.includes('business')
+          ? [`${y.year}-04-15`, `${y.year}-07-15`, `${y.year}-10-15`, `${y.year + 1}-01-15`].map(
+              (date, index) => instalment(date, index + 1, 4),
+            )
+          : [],
     };
   },
 });

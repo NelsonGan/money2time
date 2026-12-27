@@ -106,7 +106,9 @@ it('gives a widowed parent more in the first years', () => {
 });
 
 it('asks for the year’s own tax by 31 October', () => {
-  expect(ireland.filing(2026, { incomeTypes: ['business'] }).schedule).toHaveLength(1);
+  // A Saturday, and still the last day.
+  const { schedule } = ireland.filing(2026, { incomeTypes: ['business'] });
+  expect(schedule.map(({ date }) => date)).toEqual(['2026-10-31']);
   expect(ireland.filing(2026, {}).schedule).toEqual([]);
 });
 
