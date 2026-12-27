@@ -38,7 +38,8 @@ export const isChatGpt = (grant: Pick<Grant, 'redirect'>) =>
 function fileUrl(value: string, base?: URL): URL {
   check(URL.canParse(value, base), 'its download_url is not a link');
   const url = new URL(value, base);
-  url.hostname = url.hostname.replace(STORAGE_HOST, '$1.oaiusercontent.com');
+  const given = url.hostname;
+  url.hostname = given.replace(STORAGE_HOST, '$1.oaiusercontent.com');
   const allowed =
     url.protocol === 'https:' &&
     !url.port &&
@@ -46,7 +47,7 @@ function fileUrl(value: string, base?: URL): URL {
     !url.password &&
     FILE_HOST.test(url.hostname);
   // The host alone: the rest of the link is a credential.
-  if (!allowed) console.warn('[cloud-sync] chat file host refused', url.hostname);
+  if (!allowed) console.warn('[cloud-sync] chat file host refused', given);
   check(allowed, 'its download_url is not a ChatGPT file');
   return url;
 }
@@ -64,6 +65,7 @@ async function download(link: string, signal: AbortSignal): Promise<ArrayBuffer>
       continue;
     }
     if (!res.ok || !res.body) {
+      console.warn('[cloud-sync] chat file not sent', new URL(link).hostname, res.status);
       await res.body?.cancel();
       throw new InputError('ChatGPT did not send it; its link may have expired');
     }
@@ -127,8 +129,12 @@ export async function saveChatFiles(
         object(file) && typeof file.download_url === 'string',
         'ChatGPT did not pass the file itself',
       );
-      const bytes = await download(file.download_url, signal).catch((error: unknown) => {
+      const source = file.download_url;
+      const bytes = await download(source, signal).catch((error: unknown) => {
         if (error instanceof InputError) throw error;
+        // The host as given: a storage account OpenAI has no domain for ends here.
+        const reason = error instanceof Error ? error.name : 'unknown';
+        console.warn('[cloud-sync] chat file not sent', new URL(source).hostname, reason);
         throw new InputError('ChatGPT did not send it in time');
       });
       const type = typeOf(headOf(bytes));

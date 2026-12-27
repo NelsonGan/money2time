@@ -1458,7 +1458,8 @@ logs the host of any other link it refuses (`chat file host refused`). A link to
 the Azure account behind that domain (`oaisdmntpr<region>.blob.core.windows.net`)
 is fetched as `sdmntpr<region>.oaiusercontent.com`, because anyone can register
 an Azure account name. If ChatGPT starts sending files from elsewhere, that log
-says where. The file then passes the size, type and storage checks of any
+says where; `chat file not sent` names the host of a link that was allowed but
+did not deliver. The file then passes the size, type and storage checks of any
 upload.
 
 A chat keeps the tool list it connected with, so one from before

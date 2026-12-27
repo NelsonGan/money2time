@@ -382,10 +382,36 @@ test('a link to OpenAI’s storage account is fetched through OpenAI’s own dom
   const result = await call('upload_chat_files', {
     files: [file(storage, 'a.pdf'), file('https://files.oaiusercontent.com/moved', 'b.pdf')],
   });
+  // The signed link is a credential: the record holds only its own id.
+  const records = f.auth.prepare('SELECT link FROM mcp_uploads').all();
+  assert.ok(records.length === 2 && records.every(({ link }) => /^chat:/.test(String(link))));
   assert.equal(result.files.length, 2);
   assert.equal(f.media.size, 2);
   // Azure sells the account names, so the storage host itself is never asked.
   assert.ok(asked.every(({ url }) => new URL(url).hostname.endsWith('.oaiusercontent.com')));
+});
+
+test('a chat file that does not arrive is logged under the host ChatGPT named, not the link', async (t) => {
+  const { refusal } = await setup(t, { callback: chatgpt });
+  fileHost(t, {
+    'https://sdmntprnowhere.oaiusercontent.com/a?sig=secret': () => {
+      throw new TypeError('fetch failed');
+    },
+    'https://sdmntprwestus.oaiusercontent.com/a?sig=secret': () =>
+      new Response('', { status: 403 }),
+  });
+  const logged: unknown[][] = [];
+  t.mock.method(console, 'warn', (...line: unknown[]) => logged.push(line.slice(0)));
+  const storage = (account: string) => account + '.blob.core.windows.net';
+  const ask = (url: string) => refusal('upload_chat_files', { files: [file(url)] });
+  await ask(`https://${storage('oaisdmntprnowhere')}/a?sig=secret`);
+  await ask(`https://${storage('oaisdmntprwestus')}/a?sig=secret`);
+  await ask(`http://${storage('oaisdmntprwestus')}/a?sig=secret`);
+  assert.deepEqual(logged, [
+    ['[cloud-sync] chat file not sent', storage('oaisdmntprnowhere'), 'TypeError'],
+    ['[cloud-sync] chat file not sent', storage('oaisdmntprwestus'), 403],
+    ['[cloud-sync] chat file host refused', storage('oaisdmntprwestus')],
+  ]);
 });
 
 test('nothing but ChatGPT’s file host is fetched, at first or after a redirect', async (t) => {
