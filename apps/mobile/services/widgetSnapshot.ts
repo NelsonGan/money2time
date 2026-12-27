@@ -7,6 +7,7 @@ import type { UserSettings } from '~/types';
 import { dayKeyFromDateLocal } from '~/utils/formatters';
 
 import { writeWidgetArtwork } from './widgetArtwork';
+import { widgetLookJson } from './widgets/prefs';
 import { buildSampleWidgetSnapshot, type Money2TimeWidgetSnapshot } from './widgetSnapshot.shared';
 
 export {
@@ -93,7 +94,7 @@ export function widgetGalleryKey(settings: UserSettings, now = new Date()): stri
     settings.weekStartsOn,
     settings.workdayDisplayEnabled,
     settings.workingHoursPerDay,
-    settings.widgetPrefsJson,
+    widgetLookJson(settings.widgetPrefsJson),
     dayKeyFromDateLocal(now).slice(0, 7),
   ].join('|');
 }

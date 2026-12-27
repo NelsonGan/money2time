@@ -8,7 +8,7 @@ import {
   Sun,
   Target,
 } from 'lucide-react-native';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import {
@@ -62,9 +62,15 @@ export function WidgetsScreen({ onBack, onOpenLiveEarnings }: WidgetsScreenProps
   const [liveRunning, setLiveRunning] = useState(false);
   const prefs = widgetPrefsOf(settings);
 
+  // What is saved, also between a change and the render that shows it: a second
+  // one that quick must not undo the first.
+  const saved = useRef(settings);
+  saved.current = settings;
   const change = <K extends keyof WidgetPrefs>(key: K, value: WidgetPrefs[K]) => {
-    if (JSON.stringify(value) === JSON.stringify(prefs[key])) return;
-    updateSettings({ widgetPrefsJson: changedWidgetPrefs(settings, { [key]: value }) });
+    if (JSON.stringify(value) === JSON.stringify(widgetPrefsOf(saved.current)[key])) return;
+    const widgetPrefsJson = changedWidgetPrefs(saved.current, { [key]: value });
+    saved.current = { ...saved.current, widgetPrefsJson };
+    updateSettings({ widgetPrefsJson });
     void trackEvent(AnalyticsEvents.WIDGETS_CUSTOMIZED, { setting: key });
   };
 

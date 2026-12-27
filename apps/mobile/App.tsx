@@ -565,8 +565,20 @@ function ThemeGate({ children }: { children: React.ReactNode }) {
 
   const resolved: 'light' | 'dark' = themeMode === 'system' ? systemScheme : themeMode;
 
+  // With a theme of its own the app hears that one above, no longer the phone's:
+  // the last one heard before stands for it, or the one it started with.
+  const [phoneTheme, setPhoneTheme] = useState(systemScheme);
+  useEffect(() => {
+    if (themeMode === 'system') setPhoneTheme(systemScheme);
+  }, [themeMode, systemScheme]);
+
   return (
-    <ThemeProvider resolvedTheme={resolved} themeColor={themeColor} iconStyle={iconStyle}>
+    <ThemeProvider
+      resolvedTheme={resolved}
+      phoneTheme={phoneTheme}
+      themeColor={themeColor}
+      iconStyle={iconStyle}
+    >
       {children}
     </ThemeProvider>
   );

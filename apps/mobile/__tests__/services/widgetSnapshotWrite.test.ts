@@ -129,6 +129,16 @@ describe('writeWidgetGallery', () => {
     expect(pictures).not.toHaveBeenCalled();
   });
 
+  it('writes it for another look, but not for what only the user’s own widgets show', async () => {
+    const chosen = (widgetPrefs: object) =>
+      ({ locale: 'en', widgetPrefsJson: JSON.stringify(widgetPrefs) }) as UserSettings;
+    await writeWidgetGallery(chosen({ theme: 'dark' }));
+    await writeWidgetGallery(chosen({ theme: 'dark', ledgers: { home: { prices: [5] } } }));
+    expect(writeGallery).toHaveBeenCalledTimes(1);
+    await writeWidgetGallery(chosen({ theme: 'light', ledgers: { home: { prices: [5] } } }));
+    expect(writeGallery).toHaveBeenCalledTimes(2);
+  });
+
   it('tries again on the next launch when Android takes no more previews', async () => {
     writeGallery.mockResolvedValueOnce(false);
     await writeWidgetGallery(english);

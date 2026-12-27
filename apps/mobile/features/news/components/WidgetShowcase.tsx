@@ -6,7 +6,7 @@ import Svg, { Path } from 'react-native-svg';
 import { Text } from '~/components/ui';
 import { getThemePalette } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
-import { useResolvedTheme } from '~/context/ThemeContext';
+import { usePhoneTheme } from '~/context/ThemeContext';
 import { widgetPrefsOf } from '~/services/widgets/prefs';
 import { buildSampleWidgetSnapshot } from '~/services/widgetSnapshot.shared';
 import { withColorAlpha } from '~/utils/color';
@@ -445,12 +445,12 @@ export function WidgetShowcase({
   hidePro?: boolean;
 }) {
   const { settings } = useApp();
-  const resolvedTheme = useResolvedTheme();
+  const phoneTheme = usePhoneTheme();
   const snapshot = useMemo(() => buildSampleWidgetSnapshot(settings), [settings]);
   const { theme, color } = widgetPrefsOf(settings);
   const themeColors = getThemePalette(
     color ?? settings.themeColor,
-    theme === 'system' ? resolvedTheme : theme,
+    theme === 'system' ? phoneTheme : theme,
   );
   const isPro = !hidePro && kind !== 'monthly' && kind !== 'quickAdd';
   const Widget = WIDGETS[kind];

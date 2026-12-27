@@ -654,8 +654,12 @@ export function buildPriceInHours(month: WidgetMonth, url: string) {
     rows:
       hourlyRate > 0
         ? prices.map((price) => ({
-            price: figureMoney(price, { ...money, isHidden: false }),
-            // With the price it would give the hourly value away.
+            // The user's own prices say nothing about them, but the usual ones
+            // follow the hourly value, and the hours beside a price give it away.
+            price: figureMoney(price, {
+              ...money,
+              isHidden: money.isHidden && prefs.prices.length === 0,
+            }),
             time: money.isHidden ? MASKED_AMOUNT : hoursOf(price, hourlyRate, settings),
           }))
         : [],

@@ -245,9 +245,8 @@ describe('the widgets', () => {
     expect(texts(shown, '').filter(([, text]) => tells.test(text)).length).toBeGreaterThan(30);
     expect(
       texts(hidden, '').filter(
-        // What a price is, and how long a working day is, are not the user's money.
-        ([path, text]) =>
-          tells.test(text) && !/priceInHours\.rows\.\d\.price$|workDays\.captionLabel$/.test(path),
+        // How long a working day is is not the user's money.
+        ([path, text]) => tells.test(text) && !path.endsWith('workDays.captionLabel'),
       ),
     ).toEqual([]);
     expect(hidden.monthlyExpenseQuickLog.expenseLabel).toBe('••••');
@@ -288,16 +287,27 @@ describe('the widgets', () => {
     });
   });
 
-  it('list the user’s own prices', () => {
+  it('list the user’s own prices, also when amounts are hidden', () => {
     expect(build({ prices: [5, 80] }).priceInHours.rows).toEqual([
       { price: '$5', time: '12m' },
       { price: '$80', time: '3h 12m' },
+    ]);
+    const { rows } = build({ prices: [5, 80], hideAmounts: true }).priceInHours;
+    expect(rows).toEqual([
+      { price: '$5', time: '••••' },
+      { price: '$80', time: '••••' },
     ]);
   });
 
   it('look as chosen in the gallery too, over its own made-up month', () => {
     const sample = buildSampleWidgetSnapshot(
-      choose({ theme: 'light', color: 'ocean', goalId: 'car', categoryIds: ['fun'] }),
+      choose({
+        theme: 'light',
+        color: 'ocean',
+        goalId: 'car',
+        categoryIds: ['food'],
+        prices: [5],
+      }),
     );
     expect(sample).toMatchObject({
       theme: 'light',
@@ -305,5 +315,6 @@ describe('the widgets', () => {
       goal: { leftLabel: '$1,140 to go' },
     });
     expect(sample.quickAddSmall.categories).toHaveLength(7);
+    expect(sample.priceInHours.rows).toHaveLength(4);
   });
 });

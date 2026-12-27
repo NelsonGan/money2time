@@ -185,6 +185,11 @@ private class WidgetDrawing(
       if (theme == "light" || theme == "dark") day else draw(size, pixelsPerDp, isDark = true)
     views.setImageViewBitmap(R.id.m2t_day, day.first)
     views.setImageViewBitmap(R.id.m2t_night, night.first)
+    // Where the pictures have their own round corners, the layout's ground could
+    // only show behind them, in the phone's color and not the widget's.
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+      views.setInt(android.R.id.background, "setBackgroundResource", 0)
+    }
     val face = day.second
     views.setContentDescription(android.R.id.background, face.spoken.distinct().joinToString(", "))
     if (isGallery) return views

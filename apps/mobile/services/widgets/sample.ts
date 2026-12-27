@@ -21,6 +21,7 @@ import { dateFromDayKeyLocal, normalizeMoneyAmount } from '~/utils/formatters';
 import { addDaysToDayKey } from '~/utils/recurringRules';
 
 import type { WidgetSnapshotInput } from '../widgetSnapshot.shared';
+import { widgetLookJson } from './prefs';
 
 /**
  * A made-up month for the widget gallery, where people choose a widget by how
@@ -133,6 +134,7 @@ export function sampleWidgetInput(
     ...userSettings,
     firstDayOfMonth: 1,
     firstDayOverridesJson: null,
+    widgetPrefsJson: widgetLookJson(userSettings.widgetPrefsJson),
   };
   const monthCycle = monthCycleOf(settings);
   const monthKey = financialMonthKeyForDate(now, monthCycle);

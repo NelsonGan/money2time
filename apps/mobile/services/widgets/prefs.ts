@@ -73,6 +73,12 @@ export function widgetPrefsOf({ widgetPrefsJson, activeLedgerId }: PrefsSettings
   };
 }
 
+/** `widgetPrefsJson` with the look alone, for the gallery's made-up month: its content is its own. */
+export function widgetLookJson(widgetPrefsJson: string | null): string {
+  const { ledgers: _ledgers, ...look } = stored(widgetPrefsJson);
+  return JSON.stringify(look);
+}
+
 const LOOK_KEYS: ReadonlySet<string> = new Set<keyof WidgetLook>([
   'theme',
   'color',
