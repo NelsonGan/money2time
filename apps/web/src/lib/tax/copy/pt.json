@@ -7,7 +7,7 @@
     "th_half_year": "Declaração semestral (ภ.ง.ด.94)",
     "vn_rent_return": "Declaração de aluguel (01/BĐS)",
     "vn_employer": "Seu empregador faz o ajuste por você",
-    "vn_business_return": "Declaração do negócio (02/CNKD-TNCN)",
+    "vn_business_return": "Declaração do negócio (02/CNKD-TNCN-QTT)",
     "cn_business_return": "Declaração de um negócio (经营所得 B表)",
     "gb_register": "Avise o HMRC se você não declarou no ano passado"
   },
@@ -148,12 +148,12 @@
     "kr_rent": "Aluguel mensal",
     "kr_umbrella": "Yellow Umbrella",
     "kr_growth_fund": "Fundo nacional de crescimento",
-    "kr_medical_self": "Saúde: você, 65+, crianças pequenas",
+    "kr_medical_self": "Saúde de você, idosos 65+ e crianças",
     "kr_medical_family": "Saúde dos demais familiares",
     "kr_fertility": "Tratamento de fertilidade",
     "kr_education_self": "Sua educação",
     "kr_education_school": "Escola e pré-escola",
-    "kr_education_university": "Faculdade dos filhos",
+    "kr_education_university": "Faculdade da família",
     "kr_insurance": "Seguros",
     "kr_pension_savings": "Poupança para aposentadoria",
     "kr_irp": "Conta de aposentadoria (IRP)",
@@ -269,7 +269,7 @@
     "ie_income_protection": "Proteção de renda",
     "ie_maintenance": "Pensão alimentícia",
     "us_interest": "Juros e dividendos ordinários",
-    "us_dividends": "Dividendos qualif. e ganhos de longo prazo",
+    "us_dividends": "Dividendos qualif. e ganhos longos",
     "us_standard": "Dedução padrão",
     "us_senior": "Dedução para idosos",
     "us_se_half": "Metade do imposto de autônomo",
@@ -286,7 +286,8 @@
     "us_hsa": "Conta de poupança para saúde",
     "us_educator": "Despesas de educadores",
     "us_se_health": "Seguro-saúde de autônomo",
-    "us_se_pension": "SEP ou plano individual",
+    "us_se_pension": "SEP IRA",
+    "us_solo_401k": "Solo 401(k)",
     "us_overtime": "Horas extras",
     "us_tips": "Gorjetas",
     "us_car_loan": "Juros do financiamento de veículo",
@@ -373,6 +374,7 @@
     "de_household": "Ajuda em casa",
     "de_craftsmen": "Serviços de profissionais em casa",
     "de_energy": "Reforma para eficiência energética",
+    "de_energy_2027": "Reforma para eficiência energética",
     "de_donations": "Doações",
     "de_party": "Doações a partidos",
     "fr_ten": "10% para despesas de trabalho",
@@ -429,6 +431,7 @@
     "es_energy": "Reforma para eficiência energética",
     "es_building": "Reforma do edifício",
     "es_solar": "Painéis solares",
+    "es_solar_building": "Painéis solares compartilhados",
     "es_electric_car": "Carro elétrico",
     "es_charger": "Ponto de recarga",
     "es_startup": "Ações de startup",
@@ -448,6 +451,7 @@
     "it_renovation": "Reforma da residência principal",
     "it_renovation_other": "Reforma de outros imóveis",
     "it_furniture": "Móveis e eletrodomésticos",
+    "it_furniture_old": "Móveis comprados antes de 2024",
     "it_school": "Escola",
     "it_creche": "Creche",
     "it_sport": "Esporte dos filhos",
@@ -634,6 +638,9 @@
     "in_standard": "Dedução padrão",
     "in_repairs": "30% do aluguel",
     "in_disability": "Deficiência",
+    "in_dependant_care": "Cuidados de parente com deficiência",
+    "in_first_home_loan": "Juros extras do primeiro imóvel",
+    "in_vehicle_loan": "Financiamento de veículo elétrico",
     "in_rebate": "Abatimento",
     "in_savings": "Poupança e seguros (80C)",
     "in_rent": "Aluguel",
@@ -698,8 +705,17 @@
     "it_aids": "Recursos de acessibilidade",
     "ca_caregiver": "Valor para cuidador",
     "any_business_income": "Receita do negócio",
+    "br_business_expense": "Despesas do negócio (livro-caixa)",
+    "br_rental_expense": "Despesas de aluguel",
+    "tr_business_income": "Receita do negócio",
+    "tr_rental_expense": "Despesas de aluguel",
     "any_business_expense": "Despesas do negócio",
+    "no_rental_income": "Aluguel",
     "any_rental_income": "Receita de aluguel",
+    "vn_rental_income": "Receita de aluguel",
+    "cn_rental_income": "Receita de aluguel",
+    "cn_repairs": "Reparos no imóvel alugado",
+    "ie_rental_expense": "Despesas de aluguel",
     "any_rental_expense": "Despesas de aluguel"
   },
   "lineNotes": {
@@ -1012,7 +1028,7 @@
       "notAllowed": "Habitação pública\nImóvel alugado de um familiar ou da sua própria empresa"
     },
     "hk_home_loan": {
-      "allowed": "Sua parte dos juros do imóvel onde você mora",
+      "allowed": "Sua parte dos juros do imóvel onde você mora\nPor 20 anos fiscais no total",
       "notAllowed": "Amortização do financiamento\nJuros anteriores à mudança"
     },
     "hk_mpf": {
@@ -1032,7 +1048,7 @@
       "notAllowed": "Despesas médicas cobradas pela casa de repouso\nPai ou mãe por quem você também pede a dedução por dependente"
     },
     "hk_fertility": {
-      "allowed": "Fertilização in vitro, exames e medicamentos relacionados em centro licenciado em Hong Kong",
+      "allowed": "Fertilização in vitro, exames e medicamentos relacionados em centro licenciado em Hong Kong, com comprovante assinado pelo centro",
       "notAllowed": "Tratamento fora de Hong Kong\nCongelamento de óvulos sem indicação médica"
     },
     "hk_work_costs": {
@@ -1064,8 +1080,8 @@
       "notAllowed": "Parte do empregador"
     },
     "vn_medical": {
-      "allowed": "Tratamento no Vietnã para você ou um dependente\nNota fiscal e relação de despesas do hospital",
-      "notAllowed": "Parte paga pelo seguro ou empregador\nTratamento no exterior ou declaração com ajuste feito pelo empregador"
+      "allowed": "Tratamento no Vietnã que consta da lista do seguro-saúde, para você ou um dependente\nNota fiscal e relação de despesas do hospital",
+      "notAllowed": "Tratamento fora dessa lista ou no exterior\nParte paga pelo seguro ou empregador\nDeclaração com ajuste feito pelo empregador"
     },
     "vn_tuition": {
       "allowed": "Mensalidades da pré-escola à universidade ou de curso profissionalizante\nPara você ou um dependente, com nota fiscal",
@@ -1108,11 +1124,11 @@
       "notAllowed": "Parte do empregador"
     },
     "kr_credit_card": {
-      "allowed": "Gastos do dia a dia que ultrapassam um quarto do salário\nCartões do cônjuge, dos pais e dos filhos se eles tiverem baixa renda",
+      "allowed": "Gastos do dia a dia que ultrapassam um quarto do salário\nCartões do cônjuge, dos pais e dos filhos se eles tiverem baixa renda\nA partir de 2027, também passagens de ônibus e trem",
       "notAllowed": "Contas de serviços públicos, impostos e carros novos\nMensalidades escolares, gastos no exterior ou cartão de irmão ou irmã"
     },
     "kr_debit_card": {
-      "allowed": "Compras no débito e pagamentos em dinheiro com recibo (현금영수증)",
+      "allowed": "Compras no débito e pagamentos em dinheiro com recibo (현금영수증)\nA partir de 2027, também passagens de ônibus e trem",
       "notAllowed": "Contas de serviços públicos, impostos e carros novos\nValores já incluídos em aluguel ou seguro"
     },
     "kr_culture": {
@@ -1137,11 +1153,11 @@
     },
     "kr_mortgage": {
       "allowed": "Juros do financiamento em seu nome para seu único imóvel residencial",
-      "notAllowed": "Amortização do financiamento\nSegundo imóvel ou imóvel acima do limite de preço"
+      "notAllowed": "Amortização do financiamento\nSegundo imóvel ou imóvel acima do limite de preço\nA partir de 2027, financiamento novo de imóvel onde você não mora"
     },
     "kr_rent": {
       "allowed": "Aluguel de apartamento, officetel ou goshiwon onde você tem residência registrada\nComprovantes de transferência e contrato de aluguel\nA partir de 2027, jovens empregados recebem 17%, que não entra aqui",
-      "notAllowed": "Caução\nSalário acima de ₩ 80 milhões ou renda total de todas as fontes acima de ₩ 70 milhões\nAluguel já incluído nos gastos com cartão"
+      "notAllowed": "Caução\nSalário acima de ₩ 80 milhões ou renda total de todas as fontes acima de ₩ 70 milhões\nImóvel de mais de 85 m² com preço oficial acima de ₩ 400 milhões\nAluguel já incluído nos gastos com cartão"
     },
     "kr_umbrella": {
       "allowed": "Contribuições de autônomos ao 노란우산",
@@ -1149,7 +1165,7 @@
     },
     "kr_growth_fund": {
       "allowed": "Aportes na conta 국민성장펀드 desde maio de 2026",
-      "notAllowed": "Valores resgatados em até três anos"
+      "notAllowed": "Valores resgatados em até três anos\nQuem teve mais de ₩ 20 milhões de juros e dividendos em um dos últimos três anos"
     },
     "kr_medical_self": {
       "allowed": "Hospital e remédios para você, qualquer pessoa de 65 anos ou mais, crianças com menos de 6 anos em 1º de janeiro ou um parente com deficiência\nÓculos e centro pós-parto, até os seus limites",
@@ -1172,8 +1188,8 @@
       "notAllowed": "Cursos particulares de reforço escolar"
     },
     "kr_education_university": {
-      "allowed": "Mensalidades de filho que você sustenta",
-      "notAllowed": "Pós-graduação de familiares\nParcela coberta por bolsa de estudos"
+      "allowed": "Mensalidades de filho, cônjuge, irmão ou irmã, seja qual for a renda deles",
+      "notAllowed": "Pós-graduação de familiares\nParcela coberta por bolsa de estudos ou pelo empréstimo do próprio estudante"
     },
     "kr_insurance": {
       "allowed": "Seguros de vida, acidentes e automóvel para você ou um dependente",
@@ -1192,7 +1208,7 @@
       "notAllowed": "Associações de clãs e encontros de ex-alunos"
     },
     "kr_hometown": {
-      "allowed": "Doação feita por você a um município diferente daquele onde mora",
+      "allowed": "Doação feita por você a um município diferente daquele onde mora\nA partir de 2027, doar a algumas regiões rende mais, o que não entra aqui",
       "notAllowed": "Doação em nome de outra pessoa"
     },
     "kr_political": {
@@ -1200,7 +1216,7 @@
       "notAllowed": "Doação de empresa"
     },
     "th_expenses": {
-      "allowed": "Para quem recebe salário, metade do valor até um limite",
+      "allowed": "Salário e honorários de freelancer: metade do valor, até um limite",
       "notAllowed": ""
     },
     "th_senior": {
@@ -1284,15 +1300,15 @@
       "notAllowed": "Danos fora da área declarada"
     },
     "th_new_home": {
-      "allowed": "Contrato assinado de 9 de abril de 2024 a 31 de dezembro de 2025, no ano em que a casa fica pronta\nSó contam os milhões inteiros do preço",
-      "notAllowed": "Reforma\nContratos assinados depois desse prazo"
+      "allowed": "O que você pagou de 9 de abril de 2024 a 31 de dezembro de 2025 a um construtor registrado no IVA, no ano em que a casa fica pronta\nSó contam os milhões inteiros",
+      "notAllowed": "Tudo o que foi pago a partir de janeiro de 2026\nObras iniciadas fora desse período e reforma"
     },
     "th_art": {
       "allowed": "Obras de artes visuais de artistas nacionais, Silpathorn ou registrados, com nota fiscal",
-      "notAllowed": "Gravuras e lembranças de outros vendedores"
+      "notAllowed": "Obras de outros artistas e lembranças"
     },
     "th_political": {
-      "allowed": "Doações de cidadãos tailandeses a partido registrado",
+      "allowed": "Doações de cidadãos tailandeses a partido registrado\nA partir de 2027, só pelo e-Donation",
       "notAllowed": "Doações de empresas"
     },
     "th_donations_double": {
@@ -1320,7 +1336,7 @@
       "notAllowed": ""
     },
     "jp_disability": {
-      "allowed": "Você, seu cônjuge ou dependente de qualquer idade com certificado de deficiência",
+      "allowed": "Você, ou um cônjuge ou parente que você sustenta e que ganha até ¥ 1,36 milhão\nCertificado de deficiência ou, a partir dos 65 anos, reconhecimento do município",
       "notAllowed": ""
     },
     "jp_alone": {
@@ -1416,7 +1432,7 @@
       "notAllowed": ""
     },
     "tw_care": {
-      "allowed": "Grau de cuidados de 2 a 8 ou 90 dias em casa de repouso\nAté que alguma parcela da renda seja tributada a 20%",
+      "allowed": "Grau de cuidados de 2 a 8 com uso dos serviços, 90 dias em casa de repouso ou direito a um cuidador estrangeiro\nAté que alguma parcela da renda seja tributada a 20%, ou os dividendos a 28%",
       "notAllowed": ""
     },
     "tw_living": {
@@ -1429,7 +1445,7 @@
     },
     "tw_tuition": {
       "allowed": "Mensalidades de filho em universidade ou faculdade, inclusive no exterior",
-      "notAllowed": "As suas propinas ou as do cônjuge\nOs três primeiros anos de um curso superior de cinco anos\nO que o Governo pagou delas"
+      "notAllowed": "Suas mensalidades ou as do cônjuge\nA universidade aberta e os três primeiros anos de um curso superior de cinco anos\nO que o governo pagou das mensalidades"
     },
     "tw_social": {
       "allowed": "Seguro nacional de saúde, de trabalho e de pensão nacional para você, cônjuge, pais e filhos",
@@ -1480,7 +1496,7 @@
       "notAllowed": ""
     },
     "gb_blind": {
-      "allowed": "Quem tem registro de deficiência visual grave",
+      "allowed": "Quem tem registro de deficiência visual grave\nNa Escócia e na Irlanda do Norte, quem não consegue fazer um trabalho que exija visão",
       "notAllowed": ""
     },
     "gb_subscriptions": {
@@ -1584,8 +1600,8 @@
       "notAllowed": "Restaurações, limpeza dentária, exames de vista e óculos\nValores reembolsados pelo seguro"
     },
     "ie_rent": {
-      "allowed": "Sua moradia ou a de filho estudante em alojamento aprovado",
-      "notAllowed": "Caução e contas\nAluguéis com HAP ou RAS ou pagos ao pai ou à mãe"
+      "allowed": "Sua moradia, ou a de filho estudante durante o período letivo",
+      "notAllowed": "Caução e contas\nAluguéis com HAP ou RAS ou pagos a um parente"
     },
     "ie_tuition": {
       "allowed": "Mensalidades e contribuição estudantil\nSó conta a parcela acima de um valor anual",
@@ -1596,12 +1612,12 @@
       "notAllowed": "Imóvel alugado a terceiros\nTotal dos juros, pois só o aumento conta"
     },
     "ie_employer_insurance": {
-      "allowed": "Prêmio pago pelo empregador em seu nome",
+      "allowed": "Prêmio pago pelo empregador para você e sua família",
       "notAllowed": "Apólice paga por você, que já tem desconto"
     },
     "ie_pension": {
       "allowed": "AVCs, PRSA ou RAC pagos por você",
-      "notAllowed": "Valores já descontados na folha antes dos impostos\nContribuições do empregador"
+      "notAllowed": "Valores já descontados na folha antes dos impostos\nContribuições do empregador\nMy Future Fund"
     },
     "ie_flat_rate": {
       "allowed": "Valor fixo da sua profissão na lista da Revenue, como enfermagem ou ensino",
@@ -1668,7 +1684,7 @@
       "notAllowed": "Doações a pessoas físicas ou campanhas políticas\nBilhetes de rifa"
     },
     "us_goods": {
-      "allowed": "Roupas, móveis e ações doados a entidade beneficente, pelo valor atual",
+      "allowed": "Roupas, móveis e outros bens doados a entidade beneficente, pelo valor atual\nAções que você tinha há mais de um ano, até 30% da sua renda",
       "notAllowed": "Seu tempo\nItens em mau estado"
     },
     "us_mortgage": {
@@ -1696,7 +1712,7 @@
       "notAllowed": "Aportes do empregador ou pela folha de pagamento\nMeses com cobertura do Medicare"
     },
     "us_educator": {
-      "allowed": "Material para sala de aula de professores e auxiliares, do jardim de infância ao 12º ano",
+      "allowed": "Material para sala de aula de professores e auxiliares, da primeira infância ao 12º ano",
       "notAllowed": "Ensino domiciliar"
     },
     "us_se_health": {
@@ -1704,8 +1720,12 @@
       "notAllowed": "Meses em que você podia aderir a um plano no trabalho"
     },
     "us_se_pension": {
-      "allowed": "Suas contribuições para SEP IRA ou solo 401(k)",
-      "notAllowed": "Plano Roth"
+      "allowed": "Suas contribuições para SEP IRA ou SIMPLE IRA pelo seu negócio",
+      "notAllowed": "Plano Roth\nContribuições para seus empregados, que são despesa do negócio"
+    },
+    "us_solo_401k": {
+      "allowed": "Suas contribuições como dono e como empregado, sem outros funcionários além do cônjuge",
+      "notAllowed": "Plano Roth\nA parte do limite anual que você já usou no 401(k) de um emprego"
     },
     "us_overtime": {
       "allowed": "Apenas o adicional de 50% da hora extra paga a 150%, no campo 12 do W-2",
@@ -1713,7 +1733,7 @@
     },
     "us_tips": {
       "allowed": "Gorjetas em dinheiro ou cartão nas profissões da lista do IRS",
-      "notAllowed": "Taxas de serviço automáticas"
+      "notAllowed": "Taxas de serviço automáticas\nGorjetas acima do lucro do seu próprio negócio"
     },
     "us_car_loan": {
       "allowed": "Carro novo de uso próprio montado nos EUA, com financiamento a partir de 2025",
@@ -1808,7 +1828,7 @@
       "notAllowed": "Bilhetes de rifa e financiamento coletivo\nDoações a familiares"
     },
     "au_political": {
-      "allowed": "Doações e taxas de filiação a partido registrado ou candidato independente",
+      "allowed": "Doações e taxas de filiação a partidos registrados, até $ 1.500\nDoações a candidatos independentes, até $ 1.500",
       "notAllowed": "Doações feitas por empresa"
     },
     "au_spouse_super": {
@@ -1825,7 +1845,7 @@
     },
     "au_franking": {
       "allowed": "Créditos dos informes de dividendos, também incluídos em outras rendas",
-      "notAllowed": "Dividendos de ações mantidas por menos de 45 dias"
+      "notAllowed": "Ações mantidas por menos de 45 dias, quando seus créditos chegam a $ 5.000 por ano"
     },
     "ca_basic": {
       "allowed": "Para todos, com valor menor para rendas altas",
@@ -1905,14 +1925,14 @@
     },
     "ca_investment_costs": {
       "allowed": "Juros de empréstimo usado para gerar renda\nTaxas de contas tributáveis",
-      "notAllowed": "Taxas de RRSP, FHSA ou TFSA\nComissões de negociação"
+      "notAllowed": "Taxas de RRSP, FHSA ou TFSA\nComissões de negociação\nEmpréstimo para algo que só pode render ganhos de capital"
     },
     "ca_medical": {
       "allowed": "Dentista, medicamentos prescritos, óculos e prêmios de seguro-saúde privado\nQualquer período de 12 meses que termine no ano",
       "notAllowed": "Academia e vitaminas\nValores reembolsados pelo plano"
     },
     "ca_training": {
-      "allowed": "Metade das mensalidades dos cursos, até o limite do aviso de apuração do imposto",
+      "allowed": "Metade das mensalidades dos cursos, até o limite do aviso de apuração do imposto\nInforme esses valores também em Mensalidades",
       "notAllowed": "Quem tem menos de 26 ou mais de 65 anos"
     },
     "ca_tuition": {
@@ -1932,8 +1952,8 @@
       "notAllowed": "Dividendos do exterior"
     },
     "ca_educator": {
-      "allowed": "Material pago por professor ou educador infantil",
-      "notAllowed": "Computadores e móveis\nValores reembolsados pela escola"
+      "allowed": "Material pago por professor ou educador infantil\nComputador ou impressora que a escola não forneceu",
+      "notAllowed": "Móveis\nValores reembolsados pela escola"
     },
     "ca_support_worker": {
       "allowed": "Remuneração que o empregador certificou como trabalho de assistência pessoal",
@@ -2004,7 +2024,7 @@
       "notAllowed": "Planos comuns de previdência privada"
     },
     "de_health": {
-      "allowed": "Cobertura obrigatória da linha 25 ou cobertura privada básica",
+      "allowed": "Cobertura obrigatória, linha 25\nCobertura privada básica, menos a parte do empregador",
       "notAllowed": "Adicionais como quarto privativo"
     },
     "de_care": {
@@ -2051,13 +2071,17 @@
       "allowed": "O custo total do isolamento, das janelas ou do aquecimento: indique-o de novo em cada um dos três anos, seis sétimos dele no terceiro\nA sua casa própria, com mais de 10 anos",
       "notAllowed": "Imóvel alugado a terceiros\nObras com subsídios públicos"
     },
+    "de_energy_2027": {
+      "allowed": "O custo total do isolamento, das janelas ou do aquecimento: indique-o de novo em cada um dos três anos\nA sua casa própria, com mais de 10 anos",
+      "notAllowed": "Imóvel alugado a terceiros\nObras com subsídios públicos"
+    },
     "de_donations": {
       "allowed": "Entidades beneficentes, igrejas e fundações",
       "notAllowed": "Mensalidades de clubes esportivos\nBilhetes de loteria"
     },
     "de_party": {
       "allowed": "Doações e contribuições a partido político",
-      "notAllowed": "Doações a campanha sem vínculo partidário"
+      "notAllowed": "Partidos excluídos do financiamento público"
     },
     "fr_ten": {
       "allowed": "Todos os assalariados, cada um separadamente",
@@ -2104,7 +2128,7 @@
       "notAllowed": "Filho incluído na sua declaração"
     },
     "fr_union": {
-      "allowed": "Sindicatos de empregados e aposentados",
+      "allowed": "Sindicatos de empregados e aposentados, até 1% do salário ou da aposentadoria de cada filiado",
       "notAllowed": "Quotas que já conta nas despesas reais de trabalho"
     },
     "fr_sme": {
@@ -2176,11 +2200,11 @@
       "notAllowed": "Prêmios de seguro-saúde e franquia (eigen risico)\nValores que poderiam ter sido reembolsados"
     },
     "nl_medicine": {
-      "allowed": "Medicamentos prescritos, aparelhos auditivos e deslocações ao médico\nO valor fixado para uma dieta prescrita",
-      "notAllowed": "Óculos, cadeiras de rodas e scooters de mobilidade\nA ajuda doméstica, que tem um limiar próprio\nPrémios do seguro de saúde"
+      "allowed": "Medicamentos prescritos, aparelhos auditivos e deslocamentos até o médico\nO valor fixado para uma dieta prescrita\nAjuda em casa por motivo de doença, com nota fiscal; acima de cerca de € 40.000 de renda, só o que passar de 1 a 3% dessa renda",
+      "notAllowed": "Óculos, cadeiras de rodas e scooters de mobilidade\nPrêmios de seguro-saúde"
     },
     "nl_gifts": {
-      "allowed": "Transferências a entidade beneficente com status ANBI",
+      "allowed": "Transferências a entidade beneficente com status ANBI\nUma ANBI cultural conta 1,25 vez: informe o valor já aumentado, até € 1.250 a mais",
       "notAllowed": "Dinheiro em espécie e bilhetes de loteria"
     },
     "nl_gifts_periodic": {
@@ -2192,7 +2216,7 @@
       "notAllowed": "Pensão dos filhos\nHonorários de advogado"
     },
     "nl_weekend_care": {
-      "allowed": "Dias em que um filho, irmão ou irmã de 21 anos ou mais que vive numa instituição fica consigo",
+      "allowed": "Dias em que um filho, um irmão, uma irmã ou alguém sob sua tutela, de 21 anos ou mais e que vive em uma instituição, fica na sua casa\nBuscar e levar de carro, € 0,25 por km",
       "notAllowed": "Despesas reembolsadas"
     },
     "es_savings": {
@@ -2272,11 +2296,15 @@
       "notAllowed": "Pagamento em dinheiro\nObras só no seu apartamento"
     },
     "es_solar": {
-      "allowed": "Painéis e baterias instaladas junto com eles",
-      "notAllowed": "Pagamento em dinheiro\nInstalação já incluída nas obras de eficiência energética"
+      "allowed": "Painéis na sua própria casa e baterias instaladas junto com eles",
+      "notAllowed": "Instalação já incluída nas obras de eficiência energética"
+    },
+    "es_solar_building": {
+      "allowed": "Sua parte dos painéis que o prédio instalou para as moradias",
+      "notAllowed": "Instalação já incluída nas obras de eficiência energética"
     },
     "es_electric_car": {
-      "allowed": "Carro elétrico ou híbrido plug-in novo para uso próprio",
+      "allowed": "Carro elétrico ou híbrido plug-in novo para uso próprio, comprado ou com um quarto pago até o fim de 2026",
       "notAllowed": "Carros usados e carros da empresa"
     },
     "es_charger": {
@@ -2333,7 +2361,7 @@
     },
     "it_medical": {
       "allowed": "Consultas, exames, dentista e medicamentos com seu código fiscal no recibo\nTambém para familiares que você sustenta",
-      "notAllowed": "Hospedagem em casa de repouso\nValores reembolsados pelo seguro"
+      "notAllowed": "Hospedagem em casa de repouso\nValores reembolsados pelo fundo de saúde do trabalho"
     },
     "it_mortgage": {
       "allowed": "Juros e custos notariais do empréstimo da sua residência principal, a sua parte se pediram juntos\nUma casa onde passou a morar no prazo de um ano após a compra",
@@ -2350,6 +2378,10 @@
     "it_furniture": {
       "allowed": "Comprados para uma casa que renova: indique de novo o custo total em cada um dos dez anos",
       "notAllowed": "Sem reforma\nPagamento em dinheiro\nGrandes eletrodomésticos comprados a partir de 2027"
+    },
+    "it_furniture_old": {
+      "allowed": "Para uma casa que você reformou: indique de novo o custo total em cada um dos dez anos\nAté € 8.000 em 2023, € 10.000 em 2022, € 16.000 em 2021 e € 10.000 antes",
+      "notAllowed": "Sem reforma\nPagamento em dinheiro"
     },
     "it_school": {
       "allowed": "Mensalidades, cantina, excursões e transporte escolar da pré-escola ao ensino médio",
@@ -2489,7 +2521,7 @@
     },
     "pt_donations": {
       "allowed": "Dinheiro doado a entidades sociais e culturais",
-      "notAllowed": "Bens\nEntidades fora da lista oficial"
+      "notAllowed": "Bens\nEntidades não previstas na lei"
     },
     "pt_disability_education": {
       "allowed": "Educação e reabilitação para você ou um filho com incapacidade de 60% ou mais",
@@ -2524,7 +2556,7 @@
       "notAllowed": "Seguro de vida\nValores já incluídos no BPA1"
     },
     "id_zakat": {
-      "allowed": "Zakat sobre renda ou patrimônio pago pela BAZNAS ou por uma LAZ da lista, com recibo",
+      "allowed": "Zakat sobre renda ou patrimônio pago pela BAZNAS ou por uma LAZ da lista, com recibo\nNão mais do que a sua religião exige",
       "notAllowed": "Infak e sedekah\nZakat entregue diretamente a pessoas ou já incluído no BPA1"
     },
     "id_religious": {
@@ -2568,7 +2600,7 @@
       "notAllowed": ""
     },
     "pl_free_pay": {
-      "allowed": "Remuneração de emprego ou contrato de mandato até o limite anual",
+      "allowed": "Remuneração de emprego ou contrato de mandato até o limite anual\nTambém a renda de um negócio, exceto para menores de 26 anos",
       "notAllowed": ""
     },
     "pl_child_relief": {
@@ -2608,11 +2640,11 @@
       "notAllowed": "Roteador e instalação"
     },
     "pl_thermo": {
-      "allowed": "Isolamento, janelas, bomba de calor ou painéis solares em casa própria",
+      "allowed": "Isolamento, janelas, bomba de calor ou painéis solares em casa própria\n53.000 zł por pessoa no total, e não por ano",
       "notAllowed": "Caldeiras a gás e aparelhos de ar-condicionado\nParcela paga por subsídio"
     },
     "pl_rehab": {
-      "allowed": "Terapia, estadias para reabilitação e dispositivos médicos",
+      "allowed": "Terapia, estadias para reabilitação e dispositivos médicos\nUso do carro, guia, cão de assistência e produtos para incontinência: até 2.280 zł por item",
       "notAllowed": "Eletrodomésticos\nDespesas reembolsadas"
     },
     "pl_medicines": {
@@ -2621,10 +2653,10 @@
     },
     "pl_mortgage": {
       "allowed": "Financiamento imobiliário contratado de 2002 a 2006",
-      "notAllowed": "Financiamentos a partir de 2007\nAmortização do financiamento"
+      "notAllowed": "Financiamentos a partir de 2007\nAmortização do financiamento\nParte do financiamento acima do limite do ano em que sua casa ficou pronta"
     },
     "pl_donations": {
-      "allowed": "Transferências a entidades beneficentes e paróquias\nSangue doado pelo valor oficial por litro",
+      "allowed": "Transferências a entidades beneficentes e paróquias\nSangue doado: 130 zł por litro, 260 zł a partir de 2027",
       "notAllowed": "Dinheiro em espécie e doações a pessoas físicas"
     },
     "pl_church_care": {
@@ -2664,7 +2696,7 @@
       "notAllowed": "Roupas comuns, mesa ou telefone\nO que o empregador fornece"
     },
     "se_away": {
-      "allowed": "Aluguel e refeições em local de trabalho a mais de 50 km\nUma viagem para casa por semana",
+      "allowed": "Aluguel em local de trabalho a mais de 50 km, e refeições no primeiro mês\nUma viagem para casa por semana",
       "notAllowed": "Visitas da sua família"
     },
     "se_business_trips": {
@@ -2688,7 +2720,7 @@
       "notAllowed": "Contribuições sindicais e seguro de renda"
     },
     "se_gifts": {
-      "allowed": "Dinheiro doado a entidade aprovada pela Skatteverket, pelo menos 200 kr por doação",
+      "allowed": "Dinheiro doado a entidade aprovada pela Skatteverket, pelo menos 200 kr por doação e 2.000 kr no ano",
       "notAllowed": "Bens\nEntidades não aprovadas"
     },
     "se_rut": {
@@ -2712,7 +2744,7 @@
       "notAllowed": "Juros pagos por você"
     },
     "no_dividends": {
-      "allowed": "Dividendos e ganhos com ações, menos as perdas",
+      "allowed": "Dividendos e ganhos, menos as perdas e a dedução de proteção (skjermingsfradrag)",
       "notAllowed": "Valores que você ainda não retirou da conta de poupança em ações"
     },
     "no_allowance": {
@@ -2764,7 +2796,7 @@
       "notAllowed": "Estacionamento\nMenos de 2,5 km por trecho"
     },
     "no_lodging": {
-      "allowed": "Aluguel, energia e refeições onde você pernoita a trabalho",
+      "allowed": "Aluguel e energia onde você pernoita a trabalho\nRefeições, só onde você não pode cozinhar",
       "notAllowed": "Parte coberta pelo empregador\nMais de 24 meses no mesmo lugar"
     },
     "no_work_pension": {
@@ -2772,7 +2804,7 @@
       "notAllowed": "Parte paga pelo empregador"
     },
     "no_bsu": {
-      "allowed": "Depósitos até 31 de dezembro, até o ano em que você completa 33 anos",
+      "allowed": "Depósitos até 31 de dezembro, até o ano em que você completa 33 anos, com limite de 300.000 kr no total",
       "notAllowed": "Ano em que você tem casa própria\nJuros que a conta rendeu"
     },
     "dk_savings": {
@@ -2828,7 +2860,7 @@
       "notAllowed": "Amortização do empréstimo\nJuros de dívidas fiscais"
     },
     "dk_commuting": {
-      "allowed": "Cada dia de trabalho presencial, acima de 24 km de ida e volta, em qualquer transporte\nAcima de 120 km por dia, indique metade dos quilómetros",
+      "allowed": "Cada dia de trabalho presencial, acima de 24 km de ida e volta, em qualquer transporte\nAcima de 120 km por dia, informe metade dos quilômetros\nEm um município periférico contam todos, a 3,51 kr (2,70 a partir de 2027)",
       "notAllowed": "Dias em casa ou de licença médica\nCarro da empresa"
     },
     "dk_union": {
@@ -2884,7 +2916,7 @@
       "notAllowed": ""
     },
     "tr_rent_free": {
-      "allowed": "Renda das casas que dá de arrendamento, um só valor por ano para todas\nNão vale para loja ou escritório",
+      "allowed": "Aluguel das casas que você aluga a terceiros, um único valor por ano para todas: até esse valor, você não declara\nNão vale para loja ou escritório",
       "notAllowed": ""
     },
     "tr_rent_costs": {
@@ -2904,11 +2936,11 @@
       "notAllowed": "Taxas de outras associações"
     },
     "tr_education": {
-      "allowed": "Escola particular, creche, cursos, livros e transporte escolar, com nota fiscal",
+      "allowed": "Escola particular, creche, cursos, livros e transporte escolar, com nota fiscal\nPara você, seu cônjuge e filhos menores de 18 anos (25 se estudarem)",
       "notAllowed": "Mensalidades de universidades públicas e de fundações\nEscolas no exterior"
     },
     "tr_health": {
-      "allowed": "Consultas, exames, cirurgias, medicamentos, óculos e lentes, com nota fiscal",
+      "allowed": "Consultas, exames, cirurgias, medicamentos, óculos e lentes, com nota fiscal\nPara você, seu cônjuge e filhos menores de 18 anos (25 se estudarem)",
       "notAllowed": "Tratamento no exterior"
     },
     "tr_donations": {
@@ -2916,7 +2948,7 @@
       "notAllowed": "Outras associações\nDoações a pessoas físicas"
     },
     "tr_donations_full": {
-      "allowed": "Dinheiro doado ao Kızılay ou à Yeşilay\nEscolas públicas, hospitais públicos e campanhas da AFAD",
+      "allowed": "Dinheiro doado a Kızılay, Yeşilay ou Darülaceze\nEscolas públicas, hospitais públicos e campanhas da AFAD",
       "notAllowed": "Escolas e clínicas particulares\nCampanhas privadas"
     },
     "tr_bagkur": {
@@ -2940,8 +2972,8 @@
       "notAllowed": "Dois empregadores ao mesmo tempo"
     },
     "ua_education": {
-      "allowed": "Propinas de um jardim de infância, escola, colégio ou universidade da Ucrânia, para você, cônjuge, pais ou filhos",
-      "notAllowed": "Escolas no exterior\nAlojamentos e cursos extras"
+      "allowed": "Mensalidades de jardim de infância, escola, escola de música ou de esportes, escola profissionalizante ou universidade da Ucrânia\nPara você, cônjuge, pais, filhos ou uma criança sob sua guarda",
+      "notAllowed": "Escolas no exterior\nAlojamentos"
     },
     "ua_mortgage": {
       "allowed": "Juros do financiamento da residência principal. Acima de 100 m², só conta a parcela referente a 100 m²",
@@ -2953,7 +2985,7 @@
     },
     "ua_life_family": {
       "allowed": "Apólices e contribuições à previdência para cônjuge, pais ou filhos",
-      "notAllowed": "Seguro de saúde, carro ou viagem"
+      "notAllowed": "Seguro de saúde, carro ou viagem\nMeses sem cobertura: o limite conta-se por mês"
     },
     "ua_rent_home": {
       "allowed": "Moradia que você aluga com contrato regular",
@@ -3040,15 +3072,15 @@
       "notAllowed": "Outras despesas, já cobertas pela dedução fixa de 35%"
     },
     "mx_medical": {
-      "allowed": "Médicos, dentistas, psicólogos, nutricionistas, hospitais e exames\nPagamento por cartão ou transferência, com CFDI",
-      "notAllowed": "Medicamentos de farmácia\nPagamento em dinheiro ou parte paga pela seguradora"
+      "allowed": "Médicos, dentistas, psicólogos, nutricionistas, hospitais e exames, com CFDI\nSeus, do cônjuge, dos pais, dos filhos ou dos netos",
+      "notAllowed": "Medicamentos de farmácia\nParte paga pela seguradora"
     },
     "mx_glasses": {
       "allowed": "Óculos de grau com descrição das lentes no CFDI",
       "notAllowed": "Óculos de sol"
     },
     "mx_insurance": {
-      "allowed": "Prêmios de cobertura médica para você ou sua família",
+      "allowed": "Prêmios de cobertura médica para você, cônjuge, pais, filhos ou netos",
       "notAllowed": "Seguros de vida e de carro"
     },
     "mx_mortgage": {
@@ -3056,11 +3088,11 @@
       "notAllowed": "Amortização e juros nominais\nImóvel alugado a terceiros\nParcela do financiamento acima de 750.000 UDIS, cerca de $ 6,5 milhões"
     },
     "mx_bus": {
-      "allowed": "Ônibus que a escola exige que todos os alunos paguem",
+      "allowed": "Ônibus que a escola do seu filho ou neto exige que todos os alunos paguem",
       "notAllowed": "Transporte opcional e gasolina"
     },
     "mx_funeral": {
-      "allowed": "Funeral de parente próximo",
+      "allowed": "Funeral do cônjuge, dos pais, dos avós, de um filho ou de um neto",
       "notAllowed": "Planos pagos antes do uso"
     },
     "mx_donations": {
@@ -3068,7 +3100,7 @@
       "notAllowed": "Doações a pessoas físicas"
     },
     "mx_tuition": {
-      "allowed": "Mensalidades do preescolar ao bachillerato em escola com RVOE",
+      "allowed": "Mensalidades do preescolar ao bachillerato em escola com RVOE\nPara um filho que mudou de nível no ano, vale o limite maior",
       "notAllowed": "Matrícula, livros e uniformes\nUniversidade"
     },
     "mx_retirement": {
@@ -3092,8 +3124,20 @@
       "notAllowed": ""
     },
     "in_disability": {
-      "allowed": "Você ou um parente que você sustenta, com certificado",
+      "allowed": "Você, com certificado",
       "notAllowed": ""
+    },
+    "in_dependant_care": {
+      "allowed": "Tratamento, enfermagem, treinamento e reabilitação pagos por você\nUm seguro aprovado em favor da pessoa",
+      "notAllowed": "Parente sem certificado ou que pede a dedução para si"
+    },
+    "in_first_home_loan": {
+      "allowed": "Juros acima do limite do financiamento imobiliário, em um empréstimo aprovado de abril de 2019 a março de 2022\nSeu primeiro imóvel, com valor de até ₹ 45 lakh para o imposto do selo",
+      "notAllowed": "Empréstimos aprovados depois"
+    },
+    "in_vehicle_loan": {
+      "allowed": "Juros de um empréstimo aprovado de abril de 2019 a março de 2023",
+      "notAllowed": "Amortização do empréstimo\nEmpréstimos aprovados depois"
     },
     "in_rebate": {
       "allowed": "Para rendas mais baixas, o imposto é zerado abaixo de um limite anual, que é maior no regime novo",
@@ -3168,7 +3212,7 @@
       "notAllowed": ""
     },
     "cn_children": {
-      "allowed": "Cada filho menor de 3 anos ou que estuda em tempo integral, por mês",
+      "allowed": "Cada filho, do nascimento ao fim dos estudos em tempo integral, por mês",
       "notAllowed": ""
     },
     "cn_elders": {
@@ -3240,7 +3284,7 @@
       "notAllowed": "Tarifas bancárias e juros do financiamento imobiliário"
     },
     "nz_imputation": {
-      "allowed": "Créditos sobre dividendos da Nova Zelândia, também incluídos em outras rendas",
+      "allowed": "Créditos sobre dividendos da Nova Zelândia, também incluídos em outras rendas\nNunca são pagos a você: o que sobra passa para o ano seguinte",
       "notAllowed": "Dividendos do exterior"
     },
     "jp_disaster": {
@@ -3261,7 +3305,7 @@
     },
     "de_riester": {
       "allowed": "Suas contribuições, sem os subsídios do governo",
-      "notAllowed": "Contrato sem certificado\nPrevidência básica (Rürup)"
+      "notAllowed": "Contrato assinado a partir de 2027\nContrato sem certificado\nPrevidência básica (Rürup)"
     },
     "pl_internet_last": {
       "allowed": "Internet residencial ou móvel com fatura se você pediu a dedução pela primeira vez em 2026",
@@ -3280,16 +3324,16 @@
       "notAllowed": "Renda sujeita ao RESICO, que tem declaração própria"
     },
     "ph_donations_full": {
-      "allowed": "Projetos prioritários do governo\nONGs credenciadas que usam o dinheiro no mesmo ano",
+      "allowed": "Projetos prioritários do governo\nONGs credenciadas cujo certificado indica isso",
       "notAllowed": "Outras doações a entidades beneficentes credenciadas"
     },
     "es_disabled_family": {
-      "allowed": "Cada filho, pai ou mãe com certificado enquanto você trabalha ou recebe benefício\nVocê recebe mesmo sem imposto a pagar",
+      "allowed": "Cada filho, pai ou mãe com certificado enquanto você trabalha ou recebe benefício\nMetade para cada um pelos filhos que ambos os pais declaram\nVocê recebe mesmo sem imposto a pagar",
       "notAllowed": ""
     },
     "us_scholarship": {
       "allowed": "Doações em dinheiro a entidade de bolsas de estudo da lista do seu estado",
-      "notAllowed": "Doações em estado que não aderiu\nA mesma doação já incluída em doações"
+      "notAllowed": "Doações em estado que não aderiu\nA mesma doação já incluída em doações\nO que um crédito estadual já devolve"
     },
     "id_borne": {
       "allowed": "Salário de até Rp 10 milhões por mês nas atividades abrangidas\nO empregador acrescenta o valor ao salário",
@@ -3317,15 +3361,15 @@
     },
     "de_alimony": {
       "allowed": "Pensão, com o consentimento da pessoa na Anlage U\nO seguro-saúde básico dela vem além, e não entra aqui",
-      "notAllowed": "Pensão dos filhos\nPagamento em parcela única"
+      "notAllowed": "Pensão dos filhos"
     },
     "it_alimony": {
       "allowed": "Pagamentos periódicos fixados pela Justiça",
       "notAllowed": "Pensão dos filhos\nPagamento em parcela única"
     },
     "it_disabled_care": {
-      "allowed": "Enfermeiros, terapeutas e cuidadores para você ou familiares próximos",
-      "notAllowed": "Medicamentos e consultas, que entram nas despesas médicas"
+      "allowed": "Enfermeiros, terapeutas, cuidadores, médicos de família e medicamentos, para você ou familiares próximos",
+      "notAllowed": "Especialistas e cirurgias, que entram nas despesas médicas"
     },
     "it_music": {
       "allowed": "Conservatórios, corais, bandas e escolas de música registradas, dos 5 aos 18 anos",
@@ -3351,13 +3395,49 @@
       "allowed": "Pagamentos de clientes, vendas e comissões\nTudo que seu negócio faturou no ano",
       "notAllowed": "Seu salário\nEmpréstimos e dinheiro próprio investido no negócio"
     },
+    "br_business_expense": {
+      "allowed": "Aluguel, luz, telefone, material de consumo e empregados para o seu trabalho",
+      "notAllowed": "Combustível, transporte e estacionamento, salvo se você for representante comercial autônomo\nEquipamentos e leasing\nGastos pessoais"
+    },
+    "br_rental_expense": {
+      "allowed": "IPTU e condomínio pagos por você\nTaxas de imobiliária, de plataforma e de cobrança",
+      "notAllowed": "Reparos, seguro e benfeitorias\nJuros e parcelas do financiamento"
+    },
+    "tr_business_income": {
+      "allowed": "Pagamentos de clientes, vendas e comissões\nTudo que seu negócio faturou no ano",
+      "notAllowed": "Seu salário\nLucro no método simplificado (basit usul)\nRenda de conteúdo ou aplicativos recebida na conta bancária que retém 15%"
+    },
+    "tr_rental_expense": {
+      "allowed": "Reparos, seguro, imposto predial e corretagem\n5% do custo de um imóvel que você aluga a terceiros, por cinco anos, e o aluguel da casa onde você mora, até o valor dos aluguéis que recebe",
+      "notAllowed": "Juros do financiamento\nBenfeitorias"
+    },
     "any_business_expense": {
       "allowed": "Despesas exclusivas do negócio\nSoftware, materiais, anúncios e viagens a clientes",
       "notAllowed": "Gastos pessoais\nMultas"
     },
+    "no_rental_income": {
+      "allowed": "Aluguel de um imóvel onde você não mora\nLocações de menos de 30 dias da sua casa ou casa de veraneio: informe 85% do que passar de 15.000 kr",
+      "notAllowed": "Parte da sua casa alugada por mais tempo, se você usa pelo menos metade dela: é isenta"
+    },
     "any_rental_income": {
       "allowed": "Aluguéis recebidos no ano",
       "notAllowed": "Cauções reembolsáveis\nValores recebidos pela venda do imóvel"
+    },
+    "vn_rental_income": {
+      "allowed": "Aluguéis recebidos no ano",
+      "notAllowed": "Estadias curtas: contam como negócio\nCauções reembolsáveis"
+    },
+    "cn_rental_income": {
+      "allowed": "Aluguéis recebidos no ano, menos os impostos que você pagou sobre eles",
+      "notAllowed": "Cauções reembolsáveis\nValores recebidos pela venda do imóvel"
+    },
+    "cn_repairs": {
+      "allowed": "Reparos com nota fiscal, até ¥ 800 por mês",
+      "notAllowed": "Benfeitorias e móveis"
+    },
+    "ie_rental_expense": {
+      "allowed": "Reparos, seguro, corretagem, taxas do RTB e juros do financiamento",
+      "notAllowed": "Local Property Tax\nAmortização do financiamento\nBenfeitorias"
     },
     "any_rental_expense": {
       "allowed": "Reparos, seguro, imposto predial e corretagem",

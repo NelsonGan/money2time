@@ -38,6 +38,7 @@ const sv = {
   },
   year_hint: 'Inkomst från {{start}} till {{end}}',
   estimated: 'Beräknad',
+  apart: 'Beskattas separat',
   nothing_title: '{{country}} har ingen inkomstskatt för privatpersoner',
   nothing_body: 'Det finns inget att yrka eller lämna in.',
   non_resident:
@@ -89,7 +90,7 @@ const sv = {
   other_dates: 'Andra datum',
   vn_rent_return: 'Deklaration för uthyrning (01/BĐS)',
   vn_employer: 'Din arbetsgivare ordnar det åt dig',
-  vn_business_return: 'Deklaration för företag (02/CNKD-TNCN)',
+  vn_business_return: 'Deklaration för företag (02/CNKD-TNCN-QTT)',
   cn_business_return: 'Deklaration för ett företag (经营所得 B表)',
   gb_register: 'Meddela HMRC, om du inte deklarerade förra året',
   instalment: 'Delbetalning {{n}} av {{count}}',
@@ -119,7 +120,7 @@ const sv = {
   se_other_income:
     'Pensioner och andra förvärvsinkomster i din deklaration. Sjukpenning och föräldrapenning har en egen fråga, ränta och utdelning en egen rad.',
   no_other_income:
-    'Pensioner från Nav eller en arbetsgivare. Ersättning vid funktionsnedsättning och AAP hör till lönen. Ränta och utdelning har egna rader.',
+    'Pensioner från Nav eller en arbetsgivare. Ersättning vid funktionsnedsättning och AAP hör till lönen. Ränta och utdelning har egna rader. Förmögenhetsskatt räknas inte ut här.',
   dk_other_income:
     'Pensioner, bidrag, SU och andra inkomster utan AM-bidrag. Ränta, utdelning och vinster har egna rader.',
   br_other_income:
@@ -167,6 +168,7 @@ const sv = {
     estimated: 'Beräknas utifrån din lön tills du lägger till det riktiga beloppet.',
     group: 'De här delar på en gräns på {{cap}}.',
     on_return: 'I din deklaration: {{name}}',
+    cn_repairs: 'Dras av från hyran innan den beskattas.',
     gb_pension:
       'Din leverantör yrkar grundskattesatsen och lägger till den själv. Det du betalar utöver den satsen kommer tillbaka här.',
     gb_gift_aid:
@@ -183,6 +185,9 @@ const sv = {
       'Dras från din inkomst för kommunalskatt och kyrkoskatt, så det är värt ungefär en fjärdedel av beloppet.',
     dk_interest:
       'Dras från din inkomst för kommunalskatt och kyrkoskatt, med en liten extra skattereduktion upp till en årlig gräns.',
+    ph_payroll: 'Din arbetsgivare har redan räknat bort det från din skattepliktiga lön.',
+    br_full_tax:
+      'Dras från din skatt i den fullständiga modellen, när dina yrkanden överstiger den fasta rabatten på tjugo procent.',
     br_full:
       'Räknas i den fullständiga modellen, när dina yrkanden överstiger den fasta rabatten på tjugo procent.',
     in_old: 'Räknas bara i det gamla systemet. Det billigaste av de två systemen används.',
@@ -216,6 +221,7 @@ const sv = {
     ca_health_premium: 'Ontario Health Premium',
     ca_cpp: 'CPP på ditt företag',
     de_child_benefit: 'Avräknat barnbidrag',
+    de_trade_tax: 'Gewerbesteuer',
     fr_high_income: 'Bidrag för höga inkomster',
     nl_adjustment: 'Begränsning av avdrag i högsta skattesatsen',
     nl_health: 'Inkomstberoende bidrag till sjukvårdsförsäkring (Zvw)',
@@ -225,6 +231,7 @@ const sv = {
     se_pension_fee: 'Allmän pensionsavgift',
     se_fees: 'Begravnings-, kyrko- och public service-avgift',
     se_house_fee: 'Fastighetsavgift',
+    se_pension_tax: 'Särskild löneskatt på pensionssparande',
     se_capital: 'Skatt på kapital',
     no_bracket: 'Toppskatt',
     no_insurance: 'Folketrygd',
@@ -289,6 +296,10 @@ const sv = {
       'Lämna försäkringskvitton, fackavgifter och ett läkarutlåtande om funktionsnedsättning till din arbetsgivare: de räknas i löneberäkningen, månad för månad.',
     tr_no_return:
       'Med en arbetsgivare och ingen hyresinkomst eller verksamhet finns ingen deklaration att lämna in. Din skatt via lönen är slutgiltig.',
+    ua_single_quarterly:
+      'Enhetsskatten har en egen deklaration (Декларація платника єдиного податку): lämna in den inom 40 dagar efter varje kvartal, den sista senast {{single}}.',
+    ua_single_yearly:
+      'Enhetsskatten har en egen deklaration (Декларація платника єдиного податку): lämna in den en gång om året, senast {{single}}.',
     nz_automatic:
       'Inland Revenue räknar ut din skatt själva från slutet av maj. Kontrollera resultatet i {{portal}}.',
     nz_other_costs:
@@ -382,7 +393,7 @@ const sv = {
     },
     kr_small_firm: {
       title: 'Skattelättnad för små företag',
-      info: 'Bara om du ansökte om den via din arbetsgivare. Ungdom: 15 till 34 år när du anställdes. Övriga: 60 år eller äldre, med funktionsnedsättning, eller åter efter ett avbrott i karriären.',
+      info: 'Bara om du ansökte om den via din arbetsgivare. Ungdom: 15 till 34 år när du anställdes. Övriga: 60 år eller äldre, med funktionsnedsättning, eller åter efter ett avbrott i karriären. Från 2027 får övriga upp till 90% i vissa regioner, vilket inte räknas här.',
       options: {
         none: 'Ingen',
         youth: 'Ungdom (90%)',
@@ -402,9 +413,10 @@ const sv = {
       info: 'Hyra, depositionslån och bosparande räknas bara när ditt hushåll inte äger någon bostad den 31 december.',
       options: {
         rent: 'Månadshyra',
-        jeonse: 'Jeonse-lån',
+        jeonse: 'Jeonse, med lån',
+        free: 'Varken egen bostad, hyra eller lån',
         own: 'Äger, med bolån',
-        other: 'Inget av dessa',
+        paid: 'Äger, utan bolån',
       },
     },
     kr_mortgage_kind: {
@@ -433,7 +445,7 @@ const sv = {
     },
     th_trade: {
       title: 'Vad gör ditt företag?',
-      info: 'De flesta branscher får dra av en fast andel för kostnader, utan kvitton. Verkliga kostnader räknas när de är högre.',
+      info: 'De flesta branscher får dra av en fast andel för kostnader, utan kvitton. Verkliga kostnader räknas när de är högre, men inte för frilansarvoden: hälften av dem dras av, upp till 100 000 ฿ tillsammans med lön.',
       options: {
         shop: 'Butik, mat eller transport',
         freelance: 'Frilansarvoden eller provision',
@@ -455,14 +467,14 @@ const sv = {
     },
     jp_spouse_pay: {
       title: 'Din make eller makas lön för året',
-      info: 'Före skatt; 0 om ingen. Avdraget minskar över 1,36 miljoner ¥ och upphör vid 2,07 miljoner ¥.',
+      info: 'Före skatt; 0 om ingen. Avdraget minskar över 1,69 miljoner ¥ och upphör vid 2,07 miljoner ¥.',
     },
     jp_spouse_70: {
       title: 'Är din make eller maka 70 år eller äldre?',
     },
     jp_blue: {
       title: 'Hur för du din bokföring?',
-      info: 'För blå deklaration krävs godkännande från skattemyndigheten senast 15 mars samma år. Vid hyra av färre än ungefär tio rum eller fem hus, välj den enkla bokföringen.',
+      info: 'För blå deklaration krävs godkännande från skattemyndigheten senast 15 mars samma år. Vid hyra av färre än ungefär tio rum eller fem hus, välj den enkla bokföringen. Från 2027 ger den enkla bokföringen ingenting till ett företag som hade intäkter på över 10 miljoner ¥ två år tidigare.',
       options: {
         white: 'Vit deklaration',
         simple: 'Blå, enkel bokföring',
@@ -476,7 +488,8 @@ const sv = {
       info: 'Den avgör hur mycket du får betala in till iDeCo.',
       options: {
         employee: 'Anställd',
-        companyPension: 'Anställd med tjänstepension, eller tjänsteman i staten',
+        companyPension: 'Anställd med tjänstepension',
+        civilServant: 'Offentliganställd',
         selfEmployed: 'Egenföretagare',
         spouse: 'Försörjd make eller maka',
       },
@@ -487,13 +500,13 @@ const sv = {
     },
     jp_student_pay: {
       title: 'Lön för ett barn i åldern 19 till 22 som tjänar mer än så',
-      info: 'Mellan 1,36 och 1,97 miljoner ¥ räknas fortfarande ett mindre belopp. Lämna 0 om ingen.',
+      info: 'Upp till 1,59 miljoner ¥ räknas hela beloppet, och upp till 1,97 miljoner ¥ ett mindre. Lämna 0 om ingen.',
     },
     jp_disability: {
       title: 'Funktionsnedsättningar, du och familjen tillsammans',
     },
     jp_widow: {
-      title: 'Är du en kvinna som bor ensam efter ett dödsfall eller en skilsmässa?',
+      title: 'Är du en kvinna utan partner efter ett dödsfall eller en skilsmässa?',
       info: 'Efter en skilsmässa bara om du försörjer någon.',
     },
     jp_working_student: {
@@ -501,7 +514,7 @@ const sv = {
     },
     jp_home_loan: {
       title: 'Får du skattereduktion för bostadslån?',
-      info: 'För ett lån på tio år eller längre på bostaden du bor i.',
+      info: 'För ett lån på tio år eller längre på bostaden du bor i, när du har flyttat in under de senaste tio åren, i vissa fall 13.',
       options: {
         none: 'Nej',
         since2022: 'Flyttade in från 2022',
@@ -518,14 +531,15 @@ const sv = {
     },
     tw_cost_rate: {
       title: 'Kostnadsandel för ditt frilansarbete',
-      info: 'Utan bokföring räknas en schablonandel som kostnader: 20% för agenter och programmerare, 30% för advokater, 35% för revisorer, 45% för artister. Verkliga kostnader räknas när de är högre.',
+      info: 'Utan bokföring räknas en schablonandel som kostnader: 20% för programmerare och de flesta agenter, 26% för försäkringsagenter, 30% för advokater, 35% för revisorer, 45% för artister. Verkliga kostnader räknas när de är högre. För en liten butik anger du, under övriga inkomster, vinsten som skattemyndigheten har fastställt.',
     },
-    tw_couple_70: {
-      title: 'Är någon av er 70 år eller äldre?',
+    tw_seniors: {
+      title: 'Hur många av er är 70 år eller äldre?',
+      info: 'Du och din make eller maka. Föräldrar och far- och morföräldrar räknas nedan.',
     },
     tw_rents: {
       title: 'Hyr du din bostad?',
-      info: 'Hushållet får inte äga en bostad, om du inte hyr på annan ort för arbete, studier eller behandling. Hyran räknas inte längre när någon inkomst beskattas med 20%.',
+      info: 'Hushållet får inte äga en bostad, om du inte hyr på annan ort för arbete, studier eller behandling. Hyran räknas inte längre när någon inkomst beskattas med 20%, eller utdelning med 28%.',
     },
     tw_dependants: {
       title: 'Andra i hushållet',
@@ -545,6 +559,7 @@ const sv = {
     },
     gb_blind: {
       title: 'Är du registrerad som gravt synskadad?',
+      info: 'I Skottland och Nordirland väljer du Ja om du inte kan utföra arbete som kräver syn.',
     },
     gb_pensioner: {
       title: 'Hade du uppnått pensionsåldern för State Pension den 6 april {{year}}?',
@@ -597,8 +612,17 @@ const sv = {
     ie_people: {
       title: 'Vilka av dessa gäller dig?',
     },
+    us_resident: {
+      title: 'Är du amerikansk medborgare, bosatt i USA eller har du green card?',
+      info: 'Medborgare och personer med green card deklarerar oavsett var de bor.',
+    },
     us_spouse_plan: {
       title: 'Har din make eller maka en pensionsplan via jobbet?',
+      info: 'Välj Nej om ni deklarerar var för sig och har bott isär hela året.',
+    },
+    us_under_24: {
+      title: 'Är du under 24 år?',
+      info: 'Under 24 år betalas college-reduktionen sällan ut utöver din skatt.',
     },
     us_status: {
       title: 'Deklarationsstatus',
@@ -747,6 +771,9 @@ const sv = {
         helpless: 'Hjälplös eller blind',
       },
     },
+    de_private_health: {
+      title: 'Privat sjukförsäkring',
+    },
     de_benefits: {
       title: 'Föräldrapenning, arbetslöshetsersättning eller sjukpenning du fått',
       info: 'Elterngeld, Arbeitslosengeld, Kurzarbeitergeld eller Krankengeld. Det är skattefritt, men höjer skattesatsen på resten.',
@@ -815,6 +842,10 @@ const sv = {
       title: 'Bor du ensam med dem?',
       info: 'Den 1 januari, utan partner (ruta T).',
     },
+    fr_low_tax: {
+      title: 'Var hushållets skatt på 2025 års inkomst under 61 €?',
+      info: 'Då behåller avdraget på tio procent för pensioner sin gamla, högre gräns för 2026.',
+    },
     fr_raised_alone: {
       title: 'Uppfostrade du ett barn på egen hand i fem år?',
       info: 'Och du bor ensam nu (ruta L).',
@@ -842,7 +873,7 @@ const sv = {
     },
     nl_annuity_room: {
       title: 'Annuitetsutrymme (jaarruimte)',
-      info: 'Från Belastingdienstens kalkylator. Vid 0 är det 30% av din inkomst över ett visst belopp; med en pension via jobbet är ditt utrymme mindre.',
+      info: 'Från Belastingdienstens kalkylator. Vid 0 är det 30% av din inkomst över ett visst belopp; med en pension via jobbet är ditt utrymme mindre. Lägg till outnyttjat utrymme från tidigare år (reserveringsruimte).',
     },
     nl_born_1945: {
       title: 'Är du född före 1946?',
@@ -960,7 +991,7 @@ const sv = {
     },
     it_before_2025: {
       title: 'Vilka är från före 2025?',
-      info: 'Med en inkomst över 75 000 € står de utanför gränsen för utgifter.',
+      info: 'Med en inkomst över 75 000 € står de utanför gränsen för utgifter. Renovering som betalats före 2025 ger hälften tillbaka för alla bostäder.',
       options: {
         mortgage: 'Lånet för din bostad',
         insurance: 'Din livförsäkring eller olycksfallsförsäkring',
@@ -1078,7 +1109,7 @@ const sv = {
     },
     ph_regime: {
       title: 'Hur beskattas ditt företag?',
-      info: 'Väljs under första kvartalet, för hela året. Över 3 miljoner ₱ i försäljning gäller inte satsen på 8%, utan de ordinarie satserna. Med de andra två betalar du också procentskatten på 3% varje kvartal om du inte är momsregistrerad. Bostäder som hyrs ut för upp till 15 000 ₱ i månaden är befriade från den.',
+      info: 'Väljs under första kvartalet, för hela året. Över 3 miljoner ₱ i försäljning upphör satsen på 8% och de ordinarie satserna gäller: välj då ”Specificerade kostnader”. Med de andra två betalar du också procentskatten på 3% varje kvartal om du inte är momsregistrerad. Bostäder som hyrs ut för upp till 15 000 ₱ i månaden är befriade från den.',
       options: {
         eight: '8% av försäljningen',
         standard: 'Standardavdrag, 40% av försäljningen',
@@ -1100,6 +1131,9 @@ const sv = {
       title: 'Bor du i en annan stad än den du arbetar i?',
       info: 'Utan ersättning för det från din arbetsgivare.',
     },
+    pl_several_jobs: {
+      title: 'Har du mer än ett jobb samtidigt?',
+    },
     pl_regime: {
       title: 'Hur beskattas ditt företag?',
       options: {
@@ -1113,8 +1147,8 @@ const sv = {
       info: '8,5% för de flesta tjänster, 12% för IT, 3% för handel, upp till 17% för fria yrken.',
     },
     pl_disabled: {
-      title: 'Har du ett intyg om funktionsnedsättning?',
-      info: 'Eller en sjukpension. Ett barns räknas nedan.',
+      title: 'Har du, eller någon du försörjer, ett intyg om funktionsnedsättning?',
+      info: 'Eller en sjukpension. Du kan också yrka för en make eller maka, förälder, bror eller syster som tjänar lite. Ett barns räknas nedan.',
     },
     pl_filing: {
       title: 'Hur deklarerar du?',
@@ -1156,9 +1190,14 @@ const sv = {
       title: 'Fastighetsavgift för ditt hus',
       info: 'Din andel av den, på din förtryckta deklaration. Lämna 0 för en lägenhet.',
     },
-    se_north: {
-      title: 'Bor du i en kommun i norra Sverige eller inlandet?',
-      info: 'En som finns på listan för skattenedsättning för vissa områden.',
+    se_place: {
+      title: 'Var bor du?',
+      info: 'Begravningsavgiften är lägre i Stockholm. Vissa kommuner i norr och i inlandet har en regional skattereduktion: se Skatteverkets lista.',
+      options: {
+        elsewhere: 'Någon annanstans i Sverige',
+        stockholm: 'Stockholms kommun',
+        north: 'En kommun med skattereduktionen',
+      },
     },
     no_resident: {
       title: 'Beskattas du som bosatt?',
@@ -1216,6 +1255,7 @@ const sv = {
     },
     dk_pensioner: {
       title: 'Är du pensionär?',
+      info: 'Med folkepension, førtidspension, seniorpension eller tidlig pension. Enbart en tjänstepension eller privat pension räknas inte.',
     },
     dk_family: {
       title: 'Barn',
@@ -1227,6 +1267,18 @@ const sv = {
     tr_declared: {
       title: 'Tas din lön upp i en deklaration?',
       info: 'Med två eller fler arbetsgivare, när alla utom en betalade dig mer än 400 000 TL i skattepliktig lön 2026 (cirka 511 000 TL 2027). Eller när summan överstiger 5 300 000 TL (cirka 6 774 000 TL).',
+    },
+    tr_abroad: {
+      title: 'Har du inkomst från utlandet, eller stor utdelning?',
+      info: 'Då lämnar du in en deklaration för det i mars.',
+    },
+    tr_trade: {
+      title: 'Vad för slags företag har du?',
+      info: 'Ta inte med vinst enligt den enkla metoden (basit usul), eller inkomst från innehåll eller appar via bankkontot som drar 15%: inget av det beskattas ytterligare.',
+      options: {
+        trader: 'Handel',
+        freelance: 'Fritt yrke',
+      },
     },
     tr_disability: {
       title: 'Grad av funktionsnedsättning',
@@ -1256,9 +1308,12 @@ const sv = {
     },
     ua_trade: {
       title: 'Hur beskattas ditt företag?',
-      info: 'Socialavgifter (ЄСВ) betalas separat och räknas inte här.',
+      info: 'Socialavgifter (ЄСВ) betalas separat och räknas inte här. För grupp 1 och 2 används det högsta belopp en kommun får ta ut.',
       options: {
-        single: 'Enhetsskatt, grupp 3 (5% och 1% krigsskatt)',
+        group3: 'Enhetsskatt, grupp 3 (5% och en avgift på 1%)',
+        group3vat: 'Enhetsskatt, grupp 3 med moms (3% och en avgift på 1%)',
+        group2: 'Enhetsskatt, grupp 2 (ett fast belopp)',
+        group1: 'Enhetsskatt, grupp 1 (ett fast belopp)',
         general: 'Allmänna systemet',
         professional: 'Fritt yrke',
       },
@@ -1323,7 +1378,7 @@ const sv = {
     },
     in_trade: {
       title: 'Hur beskattas ditt företag?',
-      info: 'Ett litet företag får räkna en fast andel av intäkterna som vinst, utan bokföring: fria yrken upp till 50 lakh ₹, andra upp till 2 crore ₹, eller 75 lakh ₹ och 3 crore ₹ med högst 5% kontant. Över det krävs bokföring.',
+      info: 'Ett litet företag får räkna en fast andel av intäkterna som vinst, utan bokföring: fria yrken upp till 50 lakh ₹, andra upp till 2 crore ₹, eller 75 lakh ₹ och 3 crore ₹ med högst 5% kontant. De fria yrkena är juridik, medicin, ingenjörsarbete, arkitektur, redovisning, teknisk rådgivning, inredning, IT, bolagssekreterare och film. Provisions- och agenturarbete kräver bokföring.',
       options: {
         profession: 'Fritt yrke, 50% av intäkterna',
         online: 'Handel betald via bank, 6%',
@@ -1347,6 +1402,9 @@ const sv = {
         severe: '80% eller mer',
       },
     },
+    in_senior_spouse: {
+      title: 'Är din make eller maka 60 år eller äldre?',
+    },
     in_senior_parents: {
       title: 'Är någon av dina föräldrar 60 år eller äldre?',
     },
@@ -1367,10 +1425,10 @@ const sv = {
     },
     cn_trade: {
       title: 'Vilken sorts företagsinkomst?',
-      info: 'Arvoden för tjänster (劳务报酬) avräknas med din lön. En enskild näringsidkare (个体工商户) har en egen deklaration, med halva skatten tills vidare.',
+      info: 'Arvoden för tjänster (劳务报酬) avräknas med din lön. En enskild näringsidkare (个体工商户) har en egen deklaration, med halva skatten tills vidare. En delägare, eller den som äger en enmansfirma, betalar dubbelt så mycket som visas.',
       options: {
         fees: 'Arvoden för tjänster',
-        trader: 'Ett registrerat företag',
+        trader: 'Enskild näringsidkare (个体工商户)',
       },
     },
     cn_rent: {
@@ -1379,7 +1437,7 @@ const sv = {
       options: {
         none: 'Nej',
         big: 'Direktstyrd stad, provinshuvudstad eller stad av typen Shenzhen',
-        middle: 'Annan stad med över en miljon invånare',
+        middle: 'Annan stad med över en miljon registrerade invånare',
         small: 'Mindre stad',
       },
     },
@@ -1402,9 +1460,20 @@ const sv = {
         both: 'Båda',
       },
     },
+    cn_let: {
+      title: 'Vad hyr du ut?',
+      options: {
+        home: 'En bostad',
+        shop: 'En butik, ett kontor eller en parkeringsplats',
+      },
+    },
+    cn_months: {
+      title: 'Månader som inte räknas under {{year}}',
+      info: 'Varje belopp löper per månad: hyra från hyresavtalets början, ett lån från den första amorteringen, ett barn från födseln och en förälder från den månad han eller hon fyller 60. Lämna 0 för ett helt år.',
+    },
     cn_children: {
-      title: 'Barn under 3 år, eller i heltidsstudier',
-      info: 'Från födseln till slutet av heltidsstudierna, doktorsexamen inräknad. En förälder yrkar allt, eller hälften var.',
+      title: 'Barn, från födseln till slutet av heltidsstudierna',
+      info: 'Doktorsexamen inräknad. En förälder yrkar allt, eller hälften var.',
     },
     cn_elders: {
       title: 'Är någon av dina föräldrar 60 år eller äldre?',
@@ -1479,13 +1548,18 @@ const sv = {
     },
     id_marital: {
       title: 'Civilstånd den 1 januari',
-      info: 'En hustru med en arbetsgivare behåller sin egen slutliga skatt. Hennes inkomst läggs till när hon har ett företag eller flera arbetsgivare.',
+      info: 'En hustru med en arbetsgivare behåller sin egen slutliga skatt. Hennes inkomst läggs till när hon har ett företag eller flera arbetsgivare. När ni lämnar in var sin deklaration, på grund av enskild egendom (PH) eller för att hustrun har valt det (MT), räknas skatten på båda inkomsterna ut tillsammans och fördelas efter inkomst.',
       options: {
         single: 'Ogift',
         apart: 'Gift, min make eller makas inkomst läggs inte till',
         wife: 'Gift kvinna, på min egen lön',
         added: 'Gift, båda inkomsterna i en deklaration',
+        split: 'Gift, och vi lämnar in var sin deklaration',
       },
+    },
+    id_spouse_net: {
+      title: 'Din make eller makas nettoinkomst för året',
+      info: 'Efter arbetskostnad och pensionsavgifter, som i din make eller makas egen deklaration.',
     },
     id_spouse_pay: {
       title: 'Kommer den andra inkomsten från ett arbete?',
@@ -1573,10 +1647,10 @@ const sv = {
     kr_children_older: 'Födda senast 2016',
     kr_children_younger: 'Födda från 2017',
     kr_newborns: 'Födda eller adopterade detta skatteår',
-    kr_parents: 'Föräldrar 60 år eller äldre',
+    kr_parents: 'Föräldrar eller syskon, 60 år eller äldre',
     kr_seniors: 'Av alla dessa och du, 70 år eller äldre',
     kr_disabled: 'Av alla dessa och du, med funktionsnedsättning eller allvarlig sjukdom',
-    kr_university: 'Barn på universitet',
+    kr_university: 'Familj på universitet, oavsett vad de tjänar',
     th_children_first: 'Barn',
     th_children_later: 'Andra barnet eller senare, födda från 2018',
     th_parents: 'Föräldrar',
@@ -1590,14 +1664,14 @@ const sv = {
     tw_minors: 'Dina barn, 7 till 17 år',
     tw_students: 'Barn på universitet',
     tw_others: 'Föräldrar och andra anhöriga',
-    tw_over70:
-      'Av dig, din make eller maka, föräldrar och far- och morföräldrar, 70 år eller äldre',
+    tw_over70: 'Av dina föräldrar och far- och morföräldrar, 70 år eller äldre',
     tw_disabled: 'Av alla dessa och du, med funktionshinderskort',
     tw_in_care: 'Av alla dessa och du, med behov av långvarig vård',
     gb_children: 'Barn',
     ie_courses: 'Högskolekurser du betalar avgifter för',
     ie_incapacitated: 'Barn med varaktig funktionsnedsättning',
     ie_relatives: 'Släktingar du försörjer',
+    ie_insured_children: 'Barn i en sjukförsäkring som din arbetsgivare betalar',
     ie_blind: 'Du eller din make eller maka, blind',
     us_in_care: 'Barn under 13 år, eller med funktionsnedsättning, på dagis',
     us_dependents: 'Andra anhöriga',
@@ -1644,6 +1718,10 @@ const sv = {
     cn_whole: 'Yrkas av mig fullt ut',
     cn_shared: 'Delat hälften var',
     cn_siblings: 'Syskon',
+    cn_months_home: 'Utan hyran eller lånet',
+    cn_months_study: 'Utan studierna',
+    cn_months_child: 'Innan ett barn föddes',
+    cn_months_elder: 'Innan din förälder fyllde 60',
     ca_infirm:
       'Vuxna släktingar med låg inkomst som är beroende av dig på grund av sjukdom eller funktionsnedsättning',
   },
@@ -1726,7 +1804,7 @@ const sv = {
     },
     hk_home_loan: {
       title: 'Ränta på bolån',
-      allowed: 'Din andel av räntan på bostaden du bor i',
+      allowed: 'Din andel av räntan på bostaden du bor i\nUnder 20 skatteår totalt',
       not_allowed: 'Amorteringar på själva lånet\nRänta från före du flyttade in',
     },
     hk_mpf: {
@@ -1755,7 +1833,8 @@ const sv = {
     },
     hk_fertility: {
       title: 'Fertilitetsbehandling',
-      allowed: 'IVF och relaterade tester och läkemedel vid ett licensierat center i Hongkong',
+      allowed:
+        'IVF och relaterade tester och läkemedel vid ett licensierat center i Hongkong, med ett undertecknat intyg från centret',
       not_allowed: 'Behandling utanför Hongkong\nFrysning av ägg utan medicinsk orsak',
     },
     hk_work_costs: {
@@ -1796,9 +1875,9 @@ const sv = {
     vn_medical: {
       title: 'Sjukvårdskostnader',
       allowed:
-        'Behandling i Vietnam för dig eller en anhörig\nFakturan och sjukhusets kostnadsspecifikation',
+        'Behandling i Vietnam som står på sjukförsäkringens lista, för dig eller en anhörig\nFakturan och sjukhusets kostnadsspecifikation',
       not_allowed:
-        'Det som försäkringen eller din arbetsgivare betalat\nBehandling utomlands, eller en deklaration som din arbetsgivare ordnar',
+        'Behandling som inte står på den listan, eller utomlands\nDet som försäkringen eller din arbetsgivare betalat\nEn deklaration som din arbetsgivare ordnar',
     },
     vn_tuition: {
       title: 'Undervisningsavgifter',
@@ -1858,13 +1937,14 @@ const sv = {
     kr_credit_card: {
       title: 'Kreditkort',
       allowed:
-        'Vardagliga utgifter över en fjärdedel av din lön\nDin make eller makas, föräldrars och barns kort, om de tjänar lite',
+        'Vardagliga utgifter över en fjärdedel av din lön\nDin make eller makas, föräldrars och barns kort, om de tjänar lite\nFrån 2027 även buss- och tågbiljetter',
       not_allowed:
         'Hushållsräkningar, skatter och nya bilar\nSkolavgifter, utgifter utomlands, eller en bror eller systers kort',
     },
     kr_debit_card: {
       title: 'Betalkort och kontantkvitton',
-      allowed: 'Betalkort och kontanter med kontantkvitto (현금영수증)',
+      allowed:
+        'Betalkort och kontanter med kontantkvitto (현금영수증)\nFrån 2027 även buss- och tågbiljetter',
       not_allowed:
         'Hushållsräkningar, skatter och nya bilar\nVad du redan räknar som hyra eller försäkring',
     },
@@ -1899,14 +1979,14 @@ const sv = {
       title: 'Bolåneränta',
       allowed: 'Ränta på ditt eget lån för din enda bostad',
       not_allowed:
-        'Amorteringar på själva lånet\nEn andra bostad, eller en bostad över prisgränsen',
+        'Amorteringar på själva lånet\nEn andra bostad, eller en bostad över prisgränsen\nFrån 2027 ett nytt lån på en bostad du inte bor i',
     },
     kr_rent: {
       title: 'Månadshyra',
       allowed:
         'Hyra för en lägenhet, officetel eller goshiwon där du är registrerad\nÖverföringar och hyresavtalet som bevis\nFrån 2027 får unga anställda 17%, vilket inte räknas här',
       not_allowed:
-        'Depositionen\nLön över 80 miljoner ₩, eller inkomst av alla slag över 70 miljoner ₩\nHyra som räknats som kortutgifter',
+        'Depositionen\nLön över 80 miljoner ₩, eller inkomst av alla slag över 70 miljoner ₩\nEn bostad på över 85 m² med ett officiellt pris över 400 miljoner ₩\nHyra som räknats som kortutgifter',
     },
     kr_umbrella: {
       title: 'Yellow Umbrella',
@@ -1916,7 +1996,8 @@ const sv = {
     kr_growth_fund: {
       title: 'Nationella tillväxtfonden',
       allowed: 'Inbetalningar till kontot 국민성장펀드 sedan maj 2026',
-      not_allowed: 'Pengar som tagits ut inom tre år',
+      not_allowed:
+        'Pengar som tagits ut inom tre år\nAlla med över 20 miljoner ₩ i ränta och utdelning under något av de tre senaste åren',
     },
     kr_medical_self: {
       title: 'Vård: du, 65+, små barn',
@@ -1947,9 +2028,11 @@ const sv = {
       not_allowed: 'Privata läxhjälpsinstitut för elever',
     },
     kr_education_university: {
-      title: 'Universitetsavgifter för barn',
-      allowed: 'Undervisningsavgifter för ett barn du försörjer',
-      not_allowed: 'Forskarutbildning för familjen\nDet ett stipendium betalat',
+      title: 'Universitetsavgifter för familjen',
+      allowed:
+        'Undervisningsavgifter för ett barn, en make eller maka, en bror eller en syster, oavsett vad de tjänar',
+      not_allowed:
+        'Forskarutbildning för familjen\nDet ett stipendium eller studentens eget lån betalat',
     },
     kr_insurance: {
       title: 'Försäkring',
@@ -1974,7 +2057,8 @@ const sv = {
     },
     kr_hometown: {
       title: 'Gåva till hembygden',
-      allowed: 'Din egen gåva till en annan ort än den du bor i',
+      allowed:
+        'Din egen gåva till en annan ort än den du bor i\nFrån 2027 ger gåvor till vissa regioner mer, vilket inte räknas här',
       not_allowed: 'En gåva i någon annans namn',
     },
     kr_political: {
@@ -1984,7 +2068,7 @@ const sv = {
     },
     th_expenses: {
       title: 'Kostnader för anställning',
-      allowed: 'Alla med lön: hälften av den, upp till en gräns',
+      allowed: 'Lön och frilansarvoden: hälften av dem, upp till en gräns',
     },
     th_senior: {
       title: '65+ eller funktionsnedsatt',
@@ -2089,18 +2173,20 @@ const sv = {
     th_new_home: {
       title: 'Bygge av ny bostad',
       allowed:
-        'Ett kontrakt som skrivits under från 9 april 2024 till 31 december 2025, det år huset blir klart\nBara de hela miljonerna av priset räknas',
-      not_allowed: 'Renovering\nAvtal som undertecknats senare',
+        'Det du betalat till en momsregistrerad byggare från 9 april 2024 till 31 december 2025, det år huset blir klart\nBara hela miljoner räknas',
+      not_allowed:
+        'Allt som betalats sedan januari 2026\nArbete som påbörjats utanför de datumen, och renovering',
     },
     th_art: {
       title: 'Thailändsk konst',
       allowed:
         'Bildkonst av nationella konstnärer, Silpathorn-konstnärer eller registrerade konstnärer, med skattefaktura',
-      not_allowed: 'Tryck och souvenirer från andra säljare',
+      not_allowed: 'Verk av andra konstnärer, och souvenirer',
     },
     th_political: {
       title: 'Gåva till politiskt parti',
-      allowed: 'Gåvor från thailändska medborgare till ett registrerat parti',
+      allowed:
+        'Gåvor från thailändska medborgare till ett registrerat parti\nFrån 2027 bara via e-Donation',
       not_allowed: 'Gåvor från ett företag',
     },
     th_donations_double: {
@@ -2136,7 +2222,7 @@ const sv = {
     jp_disability: {
       title: 'Funktionsnedsättning',
       allowed:
-        'Du, din make eller maka eller en anhörig i vilken ålder som helst, med intyg om funktionsnedsättning',
+        'Du, eller en make, maka eller släkting du försörjer, som tjänar upp till 1,36 miljoner ¥\nEtt intyg om funktionsnedsättning, eller från 65 år kommunens godkännande',
     },
     jp_alone: {
       title: 'Ensamstående förälder eller änka',
@@ -2258,7 +2344,7 @@ const sv = {
     tw_care: {
       title: 'Långtidsvård',
       allowed:
-        'Vårdnivå 2 till 8, eller 90 dagar på ett vårdhem\nTills någon inkomst beskattas med 20%',
+        'Vårdnivå 2 till 8 när tjänsterna används, 90 dagar på ett vårdhem, eller rätt till en utländsk vårdare\nTills någon inkomst beskattas med 20%, eller utdelning med 28%',
     },
     tw_living: {
       title: 'Skillnad i levnadskostnader',
@@ -2274,7 +2360,7 @@ const sv = {
       title: 'Universitetsavgifter',
       allowed: 'Avgifter för ett barn på universitet eller college, även utomlands',
       not_allowed:
-        'Dina egna eller din make eller makas avgifter\nDe tre första åren på ett femårigt college\nDet staten betalade av dem',
+        'Dina egna eller din make eller makas avgifter\nDet öppna universitetet, och de tre första åren på ett femårigt college\nDet staten betalade av dem',
     },
     tw_social: {
       title: 'Sjuk- och socialförsäkring',
@@ -2343,7 +2429,8 @@ const sv = {
     },
     gb_blind: {
       title: 'Blind Person’s Allowance',
-      allowed: 'Alla som är registrerade som gravt synskadade',
+      allowed:
+        'Alla som är registrerade som gravt synskadade\nI Skottland och Nordirland alla som inte kan utföra arbete som kräver syn',
     },
     gb_subscriptions: {
       title: 'Avgifter till yrkesorganisationer',
@@ -2468,9 +2555,9 @@ const sv = {
     },
     ie_rent: {
       title: 'Hyra',
-      allowed: 'Din bostad, eller ett studerande barns i godkänt boende',
+      allowed: 'Din bostad, eller ett studerande barns under terminen',
       not_allowed:
-        'Depositioner och räkningar\nHyresavtal med HAP eller RAS, eller med en förälder som hyresvärd',
+        'Depositioner och räkningar\nHyresavtal med HAP eller RAS, eller med en släkting som hyresvärd',
     },
     ie_tuition: {
       title: 'Studieavgifter',
@@ -2487,14 +2574,14 @@ const sv = {
     },
     ie_employer_insurance: {
       title: 'Sjukförsäkring via jobbet',
-      allowed: 'Premien som din arbetsgivare betalat för dig',
+      allowed: 'Premien som din arbetsgivare betalat för dig och din familj',
       not_allowed: 'En försäkring du betalar själv: den är redan billigare',
     },
     ie_pension: {
       title: 'Pensionsinbetalningar',
       allowed: 'AVC, PRSA eller RAC som du betalat själv',
       not_allowed:
-        'Det som löneadministrationen redan tagit före skatt\nDin arbetsgivares inbetalningar',
+        'Det som löneadministrationen redan tagit före skatt\nDin arbetsgivares inbetalningar\nMy Future Fund',
     },
     ie_flat_rate: {
       title: 'Schablonavdrag för kostnader',
@@ -2538,7 +2625,7 @@ const sv = {
       not_allowed: 'Ränta på kommunobligationer',
     },
     us_dividends: {
-      title: 'Qualified dividends och långsiktiga vinster',
+      title: 'Qualified dividends och långa vinster',
       allowed: 'Ruta 1b på din 1099-DIV\nVinster på tillgångar som innehafts i mer än ett år',
       not_allowed: 'Vinster på tillgångar som innehafts i ett år eller kortare',
     },
@@ -2579,7 +2666,7 @@ const sv = {
     us_goods: {
       title: 'Skänkta varor',
       allowed:
-        'Kläder, möbler och aktier som getts till en välgörenhetsorganisation, till det de är värda nu',
+        'Kläder, möbler och andra saker som getts till en välgörenhetsorganisation, till det de är värda nu\nAktier du ägt i mer än ett år, upp till 30% av din inkomst',
       not_allowed: 'Din tid\nFöremål i dåligt skick',
     },
     us_mortgage: {
@@ -2617,7 +2704,7 @@ const sv = {
     },
     us_educator: {
       title: 'Kostnader för lärare',
-      allowed: 'Klassrumsmaterial för lärare och assistenter, förskoleklass till årskurs 12',
+      allowed: 'Klassrumsmaterial för lärare och assistenter, från förskola till årskurs 12',
       not_allowed: 'Hemundervisning',
     },
     us_se_health: {
@@ -2626,9 +2713,16 @@ const sv = {
       not_allowed: 'Månader då en försäkring via jobbet var öppen för dig',
     },
     us_se_pension: {
-      title: 'SEP eller solo-plan',
-      allowed: 'Dina inbetalningar till en SEP IRA eller solo 401(k)',
-      not_allowed: 'En Roth-plan',
+      title: 'SEP IRA',
+      allowed: 'Dina inbetalningar till en SEP eller SIMPLE IRA för ditt företag',
+      not_allowed: 'En Roth-plan\nInbetalningar för dina anställda: de är en företagskostnad',
+    },
+    us_solo_401k: {
+      title: 'Solo 401(k)',
+      allowed:
+        'Dina inbetalningar som ägare och som anställd, när du inte har någon annan anställd än din make eller maka',
+      not_allowed:
+        'En Roth-plan\nDen del av årets gräns som du använt i en 401(k) hos en arbetsgivare',
     },
     us_overtime: {
       title: 'Övertid',
@@ -2638,7 +2732,7 @@ const sv = {
     us_tips: {
       title: 'Dricks',
       allowed: 'Dricks i kontanter och med kort i yrken på IRS-listan',
-      not_allowed: 'Automatiska serviceavgifter',
+      not_allowed: 'Automatiska serviceavgifter\nDricks utöver vinsten i ditt eget företag',
     },
     us_car_loan: {
       title: 'Ränta på billån',
@@ -2758,7 +2852,8 @@ const sv = {
     },
     au_political: {
       title: 'Politiska gåvor',
-      allowed: 'Gåvor och medlemsavgifter till ett registrerat parti eller en oberoende kandidat',
+      allowed:
+        'Gåvor och medlemsavgifter till registrerade partier, upp till 1 500 $\nGåvor till oberoende kandidater, upp till 1 500 $',
       not_allowed: 'Gåvor från ett företag',
     },
     au_spouse_super: {
@@ -2780,7 +2875,8 @@ const sv = {
     au_franking: {
       title: 'Franking credits',
       allowed: 'Krediter på dina utdelningsbesked, även i dina andra inkomster',
-      not_allowed: 'Utdelning från aktier som innehafts i mindre än 45 dagar',
+      not_allowed:
+        'Aktier som innehafts i mindre än 45 dagar, så snart dina krediter når 5 000 $ om året',
     },
     ca_basic: {
       title: 'Basic personal amount',
@@ -2874,7 +2970,8 @@ const sv = {
       title: 'Investeringskostnader',
       allowed:
         'Ränta på pengar som lånats för att generera inkomst\nAvgifter på skattepliktiga konton',
-      not_allowed: 'Avgifter för RRSP, FHSA eller TFSA\nCourtage',
+      not_allowed:
+        'Avgifter för RRSP, FHSA eller TFSA\nCourtage\nEtt lån till något som bara kan ge kapitalvinst',
     },
     ca_medical: {
       title: 'Sjukvårdskostnader',
@@ -2884,7 +2981,8 @@ const sv = {
     },
     ca_training: {
       title: 'Canada training credit',
-      allowed: 'Hälften av dina kursavgifter, upp till gränsen på ditt notice of assessment',
+      allowed:
+        'Hälften av dina kursavgifter, upp till gränsen på ditt notice of assessment\nAnge avgifterna även under Undervisningsavgifter',
       not_allowed: 'Alla under 26 eller över 65 år',
     },
     ca_tuition: {
@@ -2910,8 +3008,9 @@ const sv = {
     },
     ca_educator: {
       title: 'Skolmaterial',
-      allowed: 'Material som en lärare eller förskollärare betalat',
-      not_allowed: 'Datorer och möbler\nDet skolan betalat tillbaka',
+      allowed:
+        'Material som en lärare eller förskollärare betalat\nEn dator eller skrivare som skolan inte tillhandahållit',
+      not_allowed: 'Möbler\nDet skolan betalat tillbaka',
     },
     ca_support_worker: {
       title: 'Reduktion för vårdbiträden',
@@ -2994,7 +3093,7 @@ const sv = {
     },
     de_health: {
       title: 'Sjukförsäkring',
-      allowed: 'Lagstadgat skydd, rad 25, eller privat grundskydd',
+      allowed: 'Lagstadgat skydd, rad 25\nPrivat grundskydd, minus din arbetsgivares andel',
       not_allowed: 'Tillval som enskilt rum',
     },
     de_care: {
@@ -3056,6 +3155,12 @@ const sv = {
         'Hela kostnaden för isolering, fönster eller uppvärmning: ange den igen under vart och ett av de tre åren, sex sjundedelar av den under det tredje\nDitt eget hem, över 10 år gammalt',
       not_allowed: 'En bostad du hyr ut\nArbete med offentliga bidrag',
     },
+    de_energy_2027: {
+      title: 'Energirenovering',
+      allowed:
+        'Hela kostnaden för isolering, fönster eller uppvärmning: ange den igen under vart och ett av de tre åren\nDitt eget hem, över 10 år gammalt',
+      not_allowed: 'En bostad du hyr ut\nArbete med offentliga bidrag',
+    },
     de_donations: {
       title: 'Gåvor',
       allowed: 'Välgörenhetsorganisationer, kyrkor och stiftelser',
@@ -3064,7 +3169,7 @@ const sv = {
     de_party: {
       title: 'Partigåvor',
       allowed: 'Gåvor och avgifter till ett politiskt parti',
-      not_allowed: 'Gåvor till en kampanj som inte är ett parti',
+      not_allowed: 'Partier som är uteslutna från statligt stöd',
     },
     fr_ten: {
       title: 'Tio procent för arbetskostnader',
@@ -3123,7 +3228,8 @@ const sv = {
     },
     fr_union: {
       title: 'Fackavgifter',
-      allowed: 'Fackförbund för anställda och pensionärer',
+      allowed:
+        'Fackförbund för anställda och pensionärer, upp till 1% av medlemmens egen lön eller pension',
       not_allowed: 'Avgifter du redan räknar som faktiska arbetskostnader',
     },
     fr_sme: {
@@ -3212,13 +3318,13 @@ const sv = {
     nl_medicine: {
       title: 'Läkemedel, hjälpmedel, resor',
       allowed:
-        'Receptbelagda läkemedel, hörapparater och resor till läkare\nDet fasta beloppet för en kost på recept',
-      not_allowed:
-        'Glasögon, rullstolar och elscootrar\nHemhjälp, som har ett eget tröskelvärde\nPremier för sjukförsäkring',
+        'Receptbelagda läkemedel, hörapparater och resor till läkare\nDet fasta beloppet för en kost på recept\nHemhjälp på grund av sjukdom, med faktura; över cirka 40 000 € i inkomst bara det som överstiger 1 till 3% av den inkomsten',
+      not_allowed: 'Glasögon, rullstolar och elscootrar\nSjukförsäkringspremier',
     },
     nl_gifts: {
       title: 'Enstaka gåvor',
-      allowed: 'Överföringar till en välgörenhetsorganisation med ANBI-status',
+      allowed:
+        'Överföringar till en välgörenhetsorganisation med ANBI-status\nEn gåva till en kulturell ANBI räknas 1,25 gånger: ange den så, högst 1 250 € extra',
       not_allowed: 'Kontanter och lotter',
     },
     nl_gifts_periodic: {
@@ -3230,12 +3336,12 @@ const sv = {
     nl_alimony: {
       title: 'Underhåll till partner',
       allowed: 'Betalningar till en tidigare make eller maka',
-      not_allowed: 'Barnbidrag (underhåll för barn)\nAdvokatarvoden',
+      not_allowed: 'Underhåll för barn\nAdvokatarvoden',
     },
     nl_weekend_care: {
       title: 'Hemvård av funktionsnedsatt',
       allowed:
-        'Dagar då ett barn, en bror eller syster på 21 år eller äldre från en institution stannar hos dig',
+        'Dagar då ett barn, en bror, en syster eller någon du är god man för, 21 år eller äldre, kommer hem från en institution\nHämtning och lämning med bil, 0,25 € per km',
       not_allowed: 'Kostnader som betalats tillbaka',
     },
     es_savings: {
@@ -3306,7 +3412,7 @@ const sv = {
     es_maintenance: {
       title: 'Underhåll till tidigare make eller maka',
       allowed: 'Betalningar som en domstol bestämt',
-      not_allowed: 'Barnbidrag (underhåll för barn)\nFrivilliga betalningar',
+      not_allowed: 'Underhåll för barn\nFrivilliga betalningar',
     },
     es_rent: {
       title: 'Hyra',
@@ -3331,12 +3437,18 @@ const sv = {
     },
     es_solar: {
       title: 'Solpaneler',
-      allowed: 'Paneler, och batterier som monteras med dem',
-      not_allowed: 'Kontanter\nEn installation som också yrkas som energiarbeten',
+      allowed: 'Paneler på din egen bostad, och batterier som monteras med dem',
+      not_allowed: 'En installation som också yrkas som energiarbeten',
+    },
+    es_solar_building: {
+      title: 'Gemensamma solpaneler',
+      allowed: 'Din andel av panelerna som ditt hus har satt upp för sina bostäder',
+      not_allowed: 'En installation som också yrkas som energiarbeten',
     },
     es_electric_car: {
       title: 'Elbil',
-      allowed: 'En ny elbil eller laddhybrid för eget bruk',
+      allowed:
+        'En ny elbil eller laddhybrid för eget bruk, köpt eller till en fjärdedel betald före utgången av 2026',
       not_allowed: 'Begagnade bilar och tjänstebilar',
     },
     es_charger: {
@@ -3404,7 +3516,7 @@ const sv = {
       title: 'Sjukvårdskostnader',
       allowed:
         'Besök, tester, tandläkare och läkemedel med ditt skatte-id på kvittot\nÄven familj du försörjer',
-      not_allowed: 'Kost på ett vårdhem\nDet som försäkringen betalat tillbaka',
+      not_allowed: 'Kost på ett vårdhem\nDet som hälsofonden på ditt arbete betalat tillbaka',
     },
     it_mortgage: {
       title: 'Bolåneränta',
@@ -3428,6 +3540,12 @@ const sv = {
       allowed:
         'Köpta till en bostad du renoverar: ange hela kostnaden igen under vart och ett av de tio åren',
       not_allowed: 'Utan en renovering\nKontanter\nStora hushållsapparater köpta från 2027',
+    },
+    it_furniture_old: {
+      title: 'Möbler köpta före 2024',
+      allowed:
+        'Till en bostad du har renoverat: ange hela kostnaden igen under vart och ett av de tio åren\nUpp till 8 000 € för 2023, 10 000 € för 2022, 16 000 € för 2021 och 10 000 € dessförinnan',
+      not_allowed: 'Utan en renovering\nKontanter',
     },
     it_school: {
       title: 'Skola',
@@ -3600,7 +3718,7 @@ const sv = {
     pt_donations: {
       title: 'Gåvor',
       allowed: 'Pengar som getts till sociala och kulturella organ',
-      not_allowed: 'Varor\nOrgan utanför den officiella listan',
+      not_allowed: 'Varor\nOrgan som inte nämns i lagen',
     },
     pt_disability_education: {
       title: 'Utbildning vid funktionsnedsättning',
@@ -3642,7 +3760,8 @@ const sv = {
     },
     id_zakat: {
       title: 'Zakat',
-      allowed: 'Zakat på inkomst eller förmögenhet via BAZNAS eller en listad LAZ, med kvitto',
+      allowed:
+        'Zakat på inkomst eller förmögenhet via BAZNAS eller en listad LAZ, med kvitto\nInte mer än din religion kräver',
       not_allowed:
         'Infak och sedekah\nZakat som getts direkt till människor, eller som redan finns på din BPA1',
     },
@@ -3695,7 +3814,8 @@ const sv = {
     },
     pl_free_pay: {
       title: 'Skattefri lön',
-      allowed: 'Lön från ett jobb eller ett uppdragsavtal, upp till den årliga gränsen',
+      allowed:
+        'Lön från ett jobb eller ett uppdragsavtal, upp till den årliga gränsen\nÄven vinst från ett företag, utom om du är under 26 år',
     },
     pl_child_relief: {
       title: 'Skattelättnad för barn',
@@ -3747,12 +3867,14 @@ const sv = {
     },
     pl_thermo: {
       title: 'Energiarbeten i hemmet',
-      allowed: 'Isolering, fönster, en värmepump eller solpaneler på ett hus du äger',
+      allowed:
+        'Isolering, fönster, en värmepump eller solpaneler på ett hus du äger\n53 000 zł per person totalt, inte varje år',
       not_allowed: 'Gaspannor och luftkonditionering\nDet ett bidrag betalat',
     },
     pl_rehab: {
       title: 'Kostnader för funktionsnedsättning',
-      allowed: 'Terapi, rehabiliteringsvistelser och medicintekniska produkter',
+      allowed:
+        'Terapi, rehabiliteringsvistelser och medicintekniska produkter\nBilanvändning, en ledsagare, en assistanshund och inkontinensprodukter: upp till 2 280 zł för varje',
       not_allowed: 'Hushållsapparater\nKostnader som betalats tillbaka',
     },
     pl_medicines: {
@@ -3764,12 +3886,13 @@ const sv = {
     pl_mortgage: {
       title: 'Ränta på gammalt bostadslån',
       allowed: 'Ett lån taget 2002 till 2006',
-      not_allowed: 'Lån från 2007 och framåt\nAmorteringar på själva lånet',
+      not_allowed:
+        'Lån från 2007 och framåt\nAmorteringar på själva lånet\nDen del av ett lån som överstiger gränsen för det år din bostad blev färdig',
     },
     pl_donations: {
       title: 'Gåvor',
       allowed:
-        'Överföringar till välgörenhetsorganisationer och församlingar\nGivet blod, efter det officiella beloppet per liter',
+        'Överföringar till välgörenhetsorganisationer och församlingar\nGivet blod: 130 zł per liter, 260 zł från 2027',
       not_allowed: 'Kontanter och gåvor till personer',
     },
     pl_church_care: {
@@ -3815,7 +3938,8 @@ const sv = {
     },
     se_away: {
       title: 'Arbete på annan ort',
-      allowed: 'Hyra och måltider på en arbetsplats över 50 km bort\nEn hemresa i veckan',
+      allowed:
+        'Hyra på en arbetsort över 50 km bort, och måltider den första månaden\nEn hemresa i veckan',
       not_allowed: 'Besök av din familj',
     },
     se_business_trips: {
@@ -3847,7 +3971,7 @@ const sv = {
     se_gifts: {
       title: 'Gåvor',
       allowed:
-        'Pengar till en välgörenhetsorganisation som Skatteverket godkänt, minst 200 kr varje gång',
+        'Pengar till en välgörenhetsorganisation som Skatteverket godkänt, minst 200 kr varje gång och 2 000 kr under året',
       not_allowed: 'Varor\nOrgan som inte är godkända',
     },
     se_rut: {
@@ -3877,7 +4001,7 @@ const sv = {
     },
     no_dividends: {
       title: 'Utdelning och aktievinster',
-      allowed: 'Utdelning och vinster, minus förluster på aktier',
+      allowed: 'Utdelning och vinster, minus förluster och skärmningsavdraget (skjermingsfradrag)',
       not_allowed: 'Medel på ett aktiesparkonto som du inte tagit ut',
     },
     no_allowance: {
@@ -3940,7 +4064,7 @@ const sv = {
     },
     no_lodging: {
       title: 'Boende borta för arbete',
-      allowed: 'Hyra, el och måltider där du övernattar för arbete',
+      allowed: 'Hyra och el där du övernattar för arbete\nMåltider, bara där du inte kan laga mat',
       not_allowed: 'Det din arbetsgivare täcker\nMer än 24 månader på ett ställe',
     },
     no_work_pension: {
@@ -3950,7 +4074,8 @@ const sv = {
     },
     no_bsu: {
       title: 'Bosparande (BSU)',
-      allowed: 'Insättningar senast 31 december, till och med året du fyller 33',
+      allowed:
+        'Insättningar senast 31 december, till och med året du fyller 33, upp till 300 000 kr totalt',
       not_allowed: 'Ett år då du äger en bostad\nRänta som kontot gett',
     },
     dk_savings: {
@@ -4014,7 +4139,7 @@ const sv = {
     dk_commuting: {
       title: 'Pendling',
       allowed:
-        'Varje dag på jobbet, över 24 km tur och retur, med vilket transportsätt som helst\nÖver 120 km om dagen anger du hälften av kilometerna',
+        'Varje dag på jobbet, över 24 km tur och retur, med vilket transportsätt som helst\nÖver 120 km om dagen anger du hälften av kilometerna\nI en ytterkommun räknas alla, med 3,51 kr (2,70 kr från 2027)',
       not_allowed: 'Dagar hemma eller sjuk\nEn tjänstebil',
     },
     dk_union: {
@@ -4055,7 +4180,7 @@ const sv = {
       not_allowed: 'Dagsresor\nDet din arbetsgivare täcker',
     },
     dk_child_support: {
-      title: 'Barnbidrag (underhåll för barn)',
+      title: 'Underhåll för barn',
       allowed:
         'Betalningar enligt ett skriftligt avtal, för den del som överstiger det månatliga beloppet',
       not_allowed: 'Ett barn som är folkbokfört hos dig',
@@ -4086,7 +4211,7 @@ const sv = {
     tr_rent_free: {
       title: 'Skattefri hyra',
       allowed:
-        'Hyra från bostäder du hyr ut, ett belopp om året för alla\nInte för en butik eller ett kontor',
+        'Hyra från bostäder du hyr ut, ett belopp om året för alla: upp till det beloppet deklarerar du den inte\nInte för en butik eller ett kontor',
     },
     tr_rent_costs: {
       title: 'Schablonkostnader för hyra',
@@ -4110,12 +4235,14 @@ const sv = {
     },
     tr_education: {
       title: 'Utbildning',
-      allowed: 'Privatskola, förskola, kurser, böcker och skolbuss, med faktura',
+      allowed:
+        'Privatskola, förskola, kurser, böcker och skolbuss, med faktura\nFör dig, din make eller maka och barn under 18 år (25 om de studerar)',
       not_allowed: 'Avgifter för statliga universitet och stiftelseuniversitet\nSkolor utomlands',
     },
     tr_health: {
       title: 'Hälsa',
-      allowed: 'Undersökningar, tester, operationer, läkemedel, glasögon och linser, med faktura',
+      allowed:
+        'Undersökningar, tester, operationer, läkemedel, glasögon och linser, med faktura\nFör dig, din make eller maka och barn under 18 år (25 om de studerar)',
       not_allowed: 'Behandling utomlands',
     },
     tr_donations: {
@@ -4126,7 +4253,7 @@ const sv = {
     tr_donations_full: {
       title: 'Gåvor utan gräns',
       allowed:
-        'Kontanter till Kızılay eller Yeşilay\nOffentliga skolor, sjukhus och AFAD-insamlingar',
+        'Penninggåvor till Kızılay, Yeşilay eller Darülaceze\nOffentliga skolor, sjukhus och AFAD-insamlingar',
       not_allowed: 'Privata skolor och kliniker\nPrivata insamlingar',
     },
     tr_bagkur: {
@@ -4159,8 +4286,8 @@ const sv = {
     ua_education: {
       title: 'Utbildning',
       allowed:
-        'Avgifter för ett ukrainskt dagis, skola, college eller universitet, för dig, din make eller maka, föräldrar eller barn',
-      not_allowed: 'Skolor utomlands\nStudentbostäder och extra kurser',
+        'Avgifter för en ukrainsk förskola, skola, musik- eller idrottsskola, yrkesskola eller ett universitet\nFör dig, din make eller maka, föräldrar, barn eller ett barn i din vård',
+      not_allowed: 'Skolor utomlands\nStudentbostäder',
     },
     ua_mortgage: {
       title: 'Bolåneränta',
@@ -4178,7 +4305,7 @@ const sv = {
       title: 'Familjens livförsäkring och pension',
       allowed:
         'Försäkringar och pensionsinbetalningar för en make eller maka, föräldrar eller barn',
-      not_allowed: 'Sjuk-, bil- eller reseförsäkring',
+      not_allowed: 'Sjuk-, bil- eller reseförsäkring\nMånader utan skydd: gränsen går per månad',
     },
     ua_rent_home: {
       title: 'Hyra',
@@ -4289,8 +4416,8 @@ const sv = {
     mx_medical: {
       title: 'Sjukvårdskostnader',
       allowed:
-        'Läkare, tandläkare, psykologer, nutritionister, sjukhus och tester\nBetalt med kort eller överföring, med en CFDI',
-      not_allowed: 'Läkemedel från ett apotek\nKontanter, eller det en försäkringsgivare betalat',
+        'Läkare, tandläkare, psykologer, nutritionister, sjukhus och tester, med en CFDI\nFör dig, din make eller maka, föräldrar, barn eller barnbarn',
+      not_allowed: 'Läkemedel från ett apotek\nDet en försäkringsgivare betalat',
     },
     mx_glasses: {
       title: 'Glasögon',
@@ -4299,7 +4426,8 @@ const sv = {
     },
     mx_insurance: {
       title: 'Sjukförsäkring',
-      allowed: 'Premier för sjukvårdsskydd för dig eller din familj',
+      allowed:
+        'Premier för sjukvårdsskydd för dig, din make eller maka, föräldrar, barn eller barnbarn',
       not_allowed: 'Liv- och bilförsäkring',
     },
     mx_mortgage: {
@@ -4310,12 +4438,13 @@ const sv = {
     },
     mx_bus: {
       title: 'Skolbuss',
-      allowed: 'En buss som skolan tvingar varje elev att betala för',
+      allowed: 'En buss som ditt barns eller barnbarns skola kräver att alla elever betalar för',
       not_allowed: 'Valfri transport och bensin',
     },
     mx_funeral: {
       title: 'Begravning',
-      allowed: 'Begravningen av en nära släkting',
+      allowed:
+        'Begravningen av din make eller maka, en förälder, far- eller morförälder, ett barn eller barnbarn',
       not_allowed: 'Planer som betalats i förväg',
     },
     mx_donations: {
@@ -4326,7 +4455,8 @@ const sv = {
     },
     mx_tuition: {
       title: 'Privatskola',
-      allowed: 'Månadsavgifter från preescolar till bachillerato, på en skola med RVOE',
+      allowed:
+        'Månadsavgifter från preescolar till bachillerato, på en skola med RVOE\nFör ett barn som bytte nivå under året: den högre gränsen',
       not_allowed: 'Inskrivning, böcker och uniformer\nUniversitet',
     },
     mx_retirement: {
@@ -4354,7 +4484,24 @@ const sv = {
     },
     in_disability: {
       title: 'Funktionsnedsättning',
-      allowed: 'Du, eller en släkting du försörjer, med ett intyg',
+      allowed: 'Du själv, med ett intyg',
+    },
+    in_dependant_care: {
+      title: 'Vård av funktionsnedsatt släkting',
+      allowed:
+        'Behandling, omvårdnad, träning och rehabilitering som du betalat\nEn godkänd försäkring för släktingen',
+      not_allowed: 'En släkting utan intyg, eller som yrkar avdraget själv',
+    },
+    in_first_home_loan: {
+      title: 'Extra ränta på en första bostad',
+      allowed:
+        'Ränta över gränsen för ett bolån, på ett lån som godkänts från april 2019 till mars 2022\nDin första bostad, med ett värde för stämpelskatt på upp till 45 lakh ₹',
+      not_allowed: 'Lån som godkänts senare',
+    },
+    in_vehicle_loan: {
+      title: 'Lån till ett elfordon',
+      allowed: 'Ränta på ett lån som godkänts från april 2019 till mars 2023',
+      not_allowed: 'Amorteringar på själva lånet\nLån som godkänts senare',
     },
     in_rebate: {
       title: 'Skatterabatt',
@@ -4455,7 +4602,7 @@ const sv = {
     },
     cn_children: {
       title: 'Barn',
-      allowed: 'Varje barn under 3 år eller i heltidsstudier, per månad',
+      allowed: 'Varje barn från födseln till slutet av heltidsstudierna, per månad',
     },
     cn_elders: {
       title: 'Föräldrar, 60 år eller äldre',
@@ -4546,7 +4693,8 @@ const sv = {
     },
     nz_imputation: {
       title: 'Imputation credits',
-      allowed: 'Credits på nyzeeländsk utdelning, även i dina andra inkomster',
+      allowed:
+        'Credits på nyzeeländsk utdelning, även i dina andra inkomster\nBetalas aldrig ut: det som blir över går vidare till nästa år',
       not_allowed: 'Utländsk utdelning',
     },
     jp_disaster: {
@@ -4575,7 +4723,8 @@ const sv = {
     de_riester: {
       title: 'Riester-avtal',
       allowed: 'Dina egna inbetalningar, utan de statliga tilläggen',
-      not_allowed: 'Ett avtal utan certifikat\nGrundpensionen (Rürup)',
+      not_allowed:
+        'Ett avtal som tecknats från 2027\nEtt avtal utan certifikat\nGrundpensionen (Rürup)',
     },
     pl_internet_last: {
       title: 'Internet, andra året',
@@ -4601,19 +4750,19 @@ const sv = {
     ph_donations_full: {
       title: 'Gåvor som räknas fullt ut',
       allowed:
-        'Statens prioriterade projekt\nAckrediterade icke-statliga organisationer som använder det inom året',
+        'Statens prioriterade projekt\nAckrediterade icke-statliga organisationer vars intyg säger det',
       not_allowed: 'Andra gåvor till ackrediterade välgörenhetsorganisationer',
     },
     es_disabled_family: {
       title: 'Funktionsnedsättning i familjen',
       allowed:
-        'Varje barn eller förälder till dig med ett intyg, medan du arbetar eller får en ersättning\nBetalas ut även om du inte har någon skatt att betala',
+        'Varje barn eller förälder till dig med ett intyg, medan du arbetar eller får en ersättning\nHälften var för barn som båda föräldrarna yrkar för\nBetalas ut även om du inte har någon skatt att betala',
     },
     us_scholarship: {
       title: 'Gåvor till skolstipendier',
       allowed: 'Kontantgåvor till en stipendiegrupp på din delstats lista',
       not_allowed:
-        'Gåvor i en delstat som inte har anslutit sig\nSamma gåva som yrkas som en donation',
+        'Gåvor i en delstat som inte har anslutit sig\nSamma gåva som yrkas som en donation\nDet en skattereduktion från delstaten redan ger tillbaka',
     },
     id_borne: {
       title: 'Skatt som staten betalar',
@@ -4650,17 +4799,18 @@ const sv = {
       title: 'Understöd till tidigare make/maka',
       allowed:
         'Underhåll, med deras samtycke på Anlage U\nDeras sjukförsäkring kommer ovanpå, den räknas inte här',
-      not_allowed: 'Barnbidrag (underhåll för barn)\nEtt engångsbelopp',
+      not_allowed: 'Underhåll för barn',
     },
     it_alimony: {
       title: 'Understöd till tidigare make/maka',
       allowed: 'Regelbundna betalningar som en domstol bestämt',
-      not_allowed: 'Barnbidrag (underhåll för barn)\nEtt engångsbelopp',
+      not_allowed: 'Underhåll för barn\nEtt engångsbelopp',
     },
     it_disabled_care: {
       title: 'Vård vid funktionsnedsättning',
-      allowed: 'Sjuksköterskor, terapeuter och vårdpersonal, för dig eller nära familj',
-      not_allowed: 'Läkemedel och besök: de är sjukvårdskostnader',
+      allowed:
+        'Sjuksköterskor, terapeuter, vårdpersonal, husläkare och läkemedel, för dig eller nära familj',
+      not_allowed: 'Specialister och operationer: de är sjukvårdskostnader',
     },
     it_music: {
       title: 'Barns musik',
@@ -4692,19 +4842,71 @@ const sv = {
         'Betalningar från kunder, försäljning och provisioner\nAllt ditt företag tjänat under året',
       not_allowed: 'Din lön\nLån och dina egna insatta pengar',
     },
+    br_business_expense: {
+      title: 'Företagskostnader',
+      allowed: 'Hyra, el, telefon, förnödenheter och personal för ditt arbete',
+      not_allowed:
+        'Bränsle, transport och parkering, om du inte är handelsrepresentant\nUtrustning och leasing\nPrivata utgifter',
+    },
+    br_rental_expense: {
+      title: 'Uthyrningskostnader',
+      allowed:
+        'Fastighetsskatt (IPTU) och föreningsavgifter som du betalat\nAvgifter för mäklare, plattform och inkassering av hyran',
+      not_allowed: 'Reparationer, försäkring och förbättringar\nRänta och amorteringar på lån',
+    },
+    tr_business_income: {
+      title: 'Företagsinkomst',
+      allowed:
+        'Betalningar från kunder, försäljning och provisioner\nAllt ditt företag tjänat under året',
+      not_allowed:
+        'Din lön\nVinst enligt den enkla metoden (basit usul)\nInkomst från innehåll eller appar via bankkontot som drar 15%',
+    },
+    tr_rental_expense: {
+      title: 'Uthyrningskostnader',
+      allowed:
+        'Reparationer, försäkring, fastighetsskatt och mäklararvoden\n5% av vad en uthyrd bostad kostade dig, i fem år, och hyran du själv betalar för din bostad, upp till den hyra du får in',
+      not_allowed: 'Ränta på lån\nFörbättringar',
+    },
     any_business_expense: {
       title: 'Företagskostnader',
       allowed:
         'Kostnader bara för företaget\nProgramvara, förnödenheter, annonser, resor till kunder',
       not_allowed: 'Privata utgifter\nBöter',
     },
+    no_rental_income: {
+      title: 'Hyresinkomst',
+      allowed:
+        'Hyra från en fastighet du inte bor i\nKorttidsuthyrning av din egen bostad eller fritidsbostad, under 30 dagar: ange 85% av det som överstiger 15 000 kr',
+      not_allowed:
+        'En del av din egen bostad som hyrs ut längre, om du själv använder minst hälften: det är skattefritt',
+    },
     any_rental_income: {
       title: 'Hyresinkomst',
       allowed: 'Hyra som mottagits under året',
       not_allowed: 'Återbetalningsbara depositioner\nPengar från försäljning av fastigheten',
     },
+    vn_rental_income: {
+      title: 'Hyresinkomst',
+      allowed: 'Hyra som mottagits under året',
+      not_allowed: 'Korta vistelser: de räknas som företag\nÅterbetalningsbara depositioner',
+    },
+    cn_rental_income: {
+      title: 'Hyresinkomst',
+      allowed: 'Hyra som mottagits under året, minus de skatter du betalat på den',
+      not_allowed: 'Återbetalningsbara depositioner\nPengar från försäljning av fastigheten',
+    },
+    cn_repairs: {
+      title: 'Reparationer på det du hyr ut',
+      allowed: 'Reparationer med faktura, upp till 800 ¥ i månaden',
+      not_allowed: 'Förbättringar och möbler',
+    },
+    ie_rental_expense: {
+      title: 'Uthyrningskostnader',
+      allowed: 'Reparationer, försäkring, avgifter till mäklare och RTB, och räntan på lånet',
+      not_allowed: 'Local Property Tax\nAmorteringar på själva lånet\nFörbättringar',
+    },
     any_rental_expense: {
-      title: 'Hyreskostnader',
+      title: 'Uthyrningskostnader',
       allowed: 'Reparationer, försäkring, fastighetsskatt och mäklararvoden',
       not_allowed: 'Låneamorteringar, förutom räntan där den är tillåten\nFörbättringar',
     },

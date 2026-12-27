@@ -38,6 +38,7 @@ const nl = {
   },
   year_hint: 'Inkomen van {{start}} tot en met {{end}}',
   estimated: 'Geschat',
+  apart: 'Apart belast',
   nothing_title: '{{country}} heft geen inkomstenbelasting van particulieren',
   nothing_body: 'Je hoeft niets te claimen of aan te geven.',
   non_resident:
@@ -89,7 +90,7 @@ const nl = {
   other_dates: 'Andere datums',
   vn_rent_return: 'Aangifte huurinkomsten (01/BĐS)',
   vn_employer: 'Je werkgever regelt de afrekening',
-  vn_business_return: 'Aangifte bedrijfsinkomsten (02/CNKD-TNCN)',
+  vn_business_return: 'Aangifte bedrijfsinkomsten (02/CNKD-TNCN-QTT)',
   cn_business_return: 'Aangifte voor een bedrijf (经营所得 B表)',
   gb_register: 'Meld je bij HMRC, als je vorig jaar geen aangifte deed',
   instalment: 'Termijn {{n}} van {{count}}',
@@ -119,7 +120,7 @@ const nl = {
   se_other_income:
     'Pensioenen en ander arbeidsinkomen op je aangifte. Voor ziekte- en ouderschapsuitkeringen is er een aparte vraag, voor rente en dividend een aparte regel.',
   no_other_income:
-    'Pensioenen van Nav of een werkgever. Arbeidsongeschiktheidsuitkering en AAP horen bij loon. Rente en dividend hebben elk een eigen regel.',
+    'Pensioenen van Nav of een werkgever. Arbeidsongeschiktheidsuitkering en AAP horen bij loon. Rente en dividend hebben elk een eigen regel. De vermogensbelasting berekenen we hier niet.',
   dk_other_income:
     'Pensioenen, uitkeringen, SU en andere inkomsten zonder AM-bidrag. Rente, dividend en vermogenswinst hebben elk een eigen regel.',
   br_other_income:
@@ -170,6 +171,7 @@ const nl = {
     estimated: 'Zolang je het werkelijke bedrag niet invult, schatten we het op basis van je loon.',
     group: 'Hiervoor geldt samen één limiet van {{cap}}.',
     on_return: 'Op je aangifte: {{name}}',
+    cn_repairs: 'Gaat van de huur af voordat de belasting daarover wordt berekend.',
     gb_pension:
       'Je pensioenuitvoerder vraagt de belasting tegen het basistarief terug en voegt die zelf toe. Wat je boven dat tarief betaalt, krijg je hier terug.',
     gb_gift_aid:
@@ -184,6 +186,9 @@ const nl = {
       'Gaat van je inkomen af voor de gemeente- en kerkbelasting. Je bespaart daardoor ongeveer een kwart van het bedrag.',
     dk_interest:
       'Gaat van je inkomen af voor de gemeente- en kerkbelasting. Tot een jaarlijks maximum krijg je ook een kleine extra heffingskorting.',
+    ph_payroll: 'Je werkgever heeft dit al buiten je belastbare loon gehouden.',
+    br_full_tax:
+      'Gaat bij de volledige aangifte van je belasting af als je aftrekposten samen hoger zijn dan de vaste korting van 20%.',
     br_full:
       'Telt mee bij de volledige aangifte als je aftrekposten samen hoger zijn dan de vaste korting van 20%.',
     in_old:
@@ -218,6 +223,7 @@ const nl = {
     ca_health_premium: 'Ontario Health Premium',
     ca_cpp: 'CPP over je bedrijfsinkomsten',
     de_child_benefit: 'Verrekende kinderbijslag',
+    de_trade_tax: 'Gewerbesteuer',
     fr_high_income: 'Bijdrage voor hoge inkomens',
     nl_adjustment: 'Tariefsaanpassing aftrekposten',
     nl_health: 'Bijdrage Zorgverzekeringswet (Zvw)',
@@ -227,6 +233,7 @@ const nl = {
     se_pension_fee: 'Algemene pensioenpremie',
     se_fees: 'Heffingen voor uitvaarten, kerk en publieke omroep',
     se_house_fee: 'Heffing op onroerend goed',
+    se_pension_tax: 'Loonheffing op pensioensparen',
     se_capital: 'Vermogensbelasting',
     no_bracket: 'Schijventarief',
     no_insurance: 'Premie volksverzekeringen',
@@ -295,6 +302,10 @@ const nl = {
       'Geef je werkgever de betalingsbewijzen van je verzekeringen en vakbondscontributie en de verklaring van je beperking. Die tellen elke maand mee bij de loonberekening.',
     tr_no_return:
       'Heb je één werkgever en geen huurinkomsten of bedrijf, dan hoef je geen aangifte te doen. De loonbelasting is dan de eindheffing.',
+    ua_single_quarterly:
+      'De aangifte voor de eenheidsbelasting (Декларація платника єдиного податку) doe je apart: binnen 40 dagen na elk kwartaal, de laatste uiterlijk {{single}}.',
+    ua_single_yearly:
+      'De aangifte voor de eenheidsbelasting (Декларація платника єдиного податку) doe je apart: één keer per jaar, uiterlijk {{single}}.',
     nz_automatic:
       'Inland Revenue berekent vanaf eind mei automatisch je belasting. Controleer de uitkomst in {{portal}}.',
     nz_other_costs:
@@ -388,7 +399,7 @@ const nl = {
     },
     kr_small_firm: {
       title: 'Belastingkorting voor werk bij een klein bedrijf',
-      info: 'Alleen als je dit via je werkgever hebt aangevraagd. Voor jongeren geldt een leeftijd van 15 tot en met 34 bij indiensttreding. Onder overig vallen 60-plussers, mensen met een beperking en herintreders na een loopbaanonderbreking.',
+      info: 'Alleen als je dit via je werkgever hebt aangevraagd. Voor jongeren geldt een leeftijd van 15 tot en met 34 bij indiensttreding. Onder overig vallen 60-plussers, mensen met een beperking en herintreders na een loopbaanonderbreking. Vanaf 2027 krijgt de groep Overig in sommige regio’s tot 90%, dat telt hier niet mee.',
       options: {
         none: 'Geen',
         youth: 'Jongeren (90%)',
@@ -408,9 +419,10 @@ const nl = {
       info: 'Huur, een lening voor de waarborgsom en woonsparen tellen alleen mee als niemand in je huishouden op 31 december een woning bezit.',
       options: {
         rent: 'Maandelijkse huur',
-        jeonse: 'Jeonse-lening',
+        jeonse: 'Jeonse, met een lening',
+        free: 'Geen koopwoning, huur of lening',
         own: 'Koopwoning met hypotheek',
-        other: 'Geen van deze',
+        paid: 'Koopwoning zonder hypotheek',
       },
     },
     kr_mortgage_kind: {
@@ -439,7 +451,7 @@ const nl = {
     },
     th_trade: {
       title: 'Wat doet je bedrijf?',
-      info: 'In de meeste branches mag je zonder bonnen een vast percentage voor kosten aftrekken. Zijn je werkelijke kosten hoger, dan tellen die mee.',
+      info: 'In de meeste branches mag je zonder bonnen een vast percentage voor kosten aftrekken. Zijn je werkelijke kosten hoger, dan tellen die mee. Dat geldt niet voor vergoedingen als freelancer: daarvan gaat de helft af, samen met je loon tot ฿ 100.000.',
       options: {
         shop: 'Winkel, horeca of vervoer',
         freelance: 'Vergoedingen of commissie als freelancer',
@@ -461,14 +473,14 @@ const nl = {
     },
     jp_spouse_pay: {
       title: 'Jaarloon van je partner',
-      info: 'Vóór belasting. Vul 0 in bij geen loon. De aftrek daalt boven ¥ 1,36 miljoen en vervalt bij ¥ 2,07 miljoen.',
+      info: 'Vóór belasting. Vul 0 in bij geen loon. De aftrek daalt boven ¥ 1,69 miljoen en vervalt bij ¥ 2,07 miljoen.',
     },
     jp_spouse_70: {
       title: 'Is je partner 70 jaar of ouder?',
     },
     jp_blue: {
       title: 'Hoe houd je je boekhouding bij?',
-      info: 'Voor een blauwe aangifte heb je uiterlijk op 15 maart van dat jaar toestemming van de belastingdienst nodig. Kies bij huur van minder dan ongeveer tien kamers of vijf huizen de eenvoudige boekhouding.',
+      info: 'Voor een blauwe aangifte heb je uiterlijk op 15 maart van dat jaar toestemming van de belastingdienst nodig. Kies bij huur van minder dan ongeveer tien kamers of vijf huizen de eenvoudige boekhouding. Vanaf 2027 levert de eenvoudige boekhouding niets meer op als je bedrijf twee jaar eerder meer dan ¥ 10 miljoen ontving.',
       options: {
         white: 'Witte aangifte',
         simple: 'Blauw, eenvoudige boekhouding',
@@ -482,7 +494,8 @@ const nl = {
       info: 'Die bepaalt hoeveel je mag storten in iDeCo.',
       options: {
         employee: 'Werknemer',
-        companyPension: 'Werknemer met bedrijfspensioen of ambtenaar',
+        companyPension: 'Werknemer met bedrijfspensioen',
+        civilServant: 'Ambtenaar',
         selfEmployed: 'Zelfstandige',
         spouse: 'Financieel afhankelijke partner',
       },
@@ -493,13 +506,13 @@ const nl = {
     },
     jp_student_pay: {
       title: 'Loon van een kind van 19 t/m 22 jaar dat meer verdient',
-      info: 'Tussen ¥ 1,36 en ¥ 1,97 miljoen geldt nog een lagere aftrek. Laat 0 staan als dit niet van toepassing is.',
+      info: 'Tot ¥ 1,59 miljoen geldt de volledige aftrek, tot ¥ 1,97 miljoen een lagere. Laat 0 staan als dit niet van toepassing is.',
     },
     jp_disability: {
       title: 'Beperkingen bij jou en je familie samen',
     },
     jp_widow: {
-      title: 'Ben je een vrouw die alleen woont na een overlijden of scheiding?',
+      title: 'Ben je een vrouw zonder partner na een overlijden of scheiding?',
       info: 'Na een scheiding alleen als je iemand onderhoudt.',
     },
     jp_working_student: {
@@ -507,7 +520,7 @@ const nl = {
     },
     jp_home_loan: {
       title: 'Krijg je de heffingskorting voor een woninglening?',
-      info: 'Voor een lening van minstens tien jaar voor de woning waarin je woont.',
+      info: 'Voor een lening van minstens tien jaar voor de woning waarin je woont. Je bent er in de laatste tien jaar gaan wonen, in sommige gevallen in de laatste 13.',
       options: {
         none: 'Nee',
         since2022: 'Verhuisd in 2022 of later',
@@ -524,14 +537,15 @@ const nl = {
     },
     tw_cost_rate: {
       title: 'Kostenpercentage voor je freelancewerk',
-      info: 'Zonder boekhouding geldt een vast kostenpercentage van 20% voor agenten en programmeurs, 30% voor advocaten, 35% voor accountants en 45% voor uitvoerende artiesten. Hogere werkelijke kosten tellen mee.',
+      info: 'Zonder boekhouding geldt een vast kostenpercentage van 20% voor programmeurs en de meeste agenten, 26% voor verzekeringsagenten, 30% voor advocaten, 35% voor accountants en 45% voor uitvoerende artiesten. Hogere werkelijke kosten tellen mee. Heb je een kleine winkel, vul dan de winst die de belastingdienst heeft vastgesteld in bij overig inkomen.',
     },
-    tw_couple_70: {
-      title: 'Is een van jullie 70 jaar of ouder?',
+    tw_seniors: {
+      title: 'Hoeveel van jullie zijn 70 jaar of ouder?',
+      info: 'Jij en je echtgenoot. Ouders en grootouders tel je hieronder.',
     },
     tw_rents: {
       title: 'Huur je je woning?',
-      info: 'Het huishouden mag geen eigen woning hebben, tenzij je elders huurt voor werk, studie of behandeling. Huur telt niet meer mee zodra enig inkomen met 20% wordt belast.',
+      info: 'Het huishouden mag geen eigen woning hebben, tenzij je elders huurt voor werk, studie of behandeling. Huur telt niet meer mee zodra enig inkomen met 20% wordt belast, of dividend met 28%.',
     },
     tw_dependants: {
       title: 'Andere huisgenoten',
@@ -551,6 +565,7 @@ const nl = {
     },
     gb_blind: {
       title: 'Sta je geregistreerd als ernstig slechtziend?',
+      info: 'Kies in Schotland en Noord-Ierland Ja als je geen werk kunt doen waarvoor je moet kunnen zien.',
     },
     gb_pensioner: {
       title: 'Was je op 6 april {{year}} de State Pension-leeftijd al voorbij?',
@@ -603,8 +618,17 @@ const nl = {
     ie_people: {
       title: 'Wat geldt voor jou?',
     },
+    us_resident: {
+      title: 'Ben je Amerikaans staatsburger, greencardhouder of inwoner van de VS?',
+      info: 'Staatsburgers en greencardhouders doen aangifte, waar ze ook wonen.',
+    },
     us_spouse_plan: {
       title: 'Heeft je partner een pensioenregeling via het werk?',
+      info: 'Kies Nee als jullie apart aangifte doen en het hele jaar niet samenwoonden.',
+    },
+    us_under_24: {
+      title: 'Ben je jonger dan 24?',
+      info: 'Onder de 24 krijg je van de heffingskorting voor studie zelden meer terug dan je aan belasting betaalt.',
     },
     us_status: {
       title: 'Aangiftestatus',
@@ -753,6 +777,9 @@ const nl = {
         helpless: 'Hulpbehoevend of blind',
       },
     },
+    de_private_health: {
+      title: 'Particuliere zorgverzekering',
+    },
     de_benefits: {
       title: 'Ontvangen ouderschaps-, werkloosheids- of ziekte-uitkering',
       info: 'Elterngeld, Arbeitslosengeld, Kurzarbeitergeld of Krankengeld. De uitkering is belastingvrij, maar verhoogt het tarief over de rest van je inkomen.',
@@ -821,6 +848,10 @@ const nl = {
       title: 'Woon je alleen met hen?',
       info: 'Op 1 januari, zonder partner (vak T).',
     },
+    fr_low_tax: {
+      title: 'Was de belasting van je huishouden over het inkomen van 2025 lager dan € 61?',
+      info: 'Dan geldt voor de aftrek van 10% op pensioenen in 2026 nog de oude, hogere limiet.',
+    },
     fr_raised_alone: {
       title: 'Heb je vijf jaar lang alleen een kind opgevoed?',
       info: 'En je woont nu alleen (vak L).',
@@ -848,7 +879,7 @@ const nl = {
     },
     nl_annuity_room: {
       title: 'Jaarruimte voor lijfrente',
-      info: 'Uit de rekenhulp van de Belastingdienst. Bij 0 is het 30% van je inkomen boven een vast bedrag; met een pensioen via je werk is je ruimte kleiner.',
+      info: 'Uit de rekenhulp van de Belastingdienst. Bij 0 is het 30% van je inkomen boven een vast bedrag; met een pensioen via je werk is je ruimte kleiner. Tel je ongebruikte ruimte van eerdere jaren (reserveringsruimte) erbij op.',
     },
     nl_born_1945: {
       title: 'Ben je vóór 1946 geboren?',
@@ -966,7 +997,7 @@ const nl = {
     },
     it_before_2025: {
       title: 'Welke zijn van vóór 2025?',
-      info: 'Bij een inkomen boven € 75.000 blijven ze buiten de grens voor uitgaven.',
+      info: 'Bij een inkomen boven € 75.000 blijven ze buiten de grens voor uitgaven. Voor een verbouwing die je vóór 2025 hebt betaald, krijg je bij elke woning de helft terug.',
       options: {
         mortgage: 'De lening voor je woning',
         insurance: 'Je levens- of ongevallenverzekering',
@@ -1084,7 +1115,7 @@ const nl = {
     },
     ph_regime: {
       title: 'Hoe worden je bedrijfsinkomsten belast?',
-      info: 'Je kiest in het eerste kwartaal voor het hele jaar. Boven ₱ 3 miljoen omzet vervalt het tarief van 8% en gelden de gewone tarieven. Bij de andere twee opties betaal je elk kwartaal ook 3% percentage tax, tenzij je voor de btw bent geregistreerd. Voor woningen die voor maximaal ₱ 15.000 per maand worden verhuurd, geldt die niet.',
+      info: 'Je kiest in het eerste kwartaal voor het hele jaar. Boven ₱ 3 miljoen omzet vervalt het tarief van 8% en gelden de gewone tarieven: kies dan “Gespecificeerde kosten”. Bij de andere twee opties betaal je elk kwartaal ook 3% percentage tax, tenzij je voor de btw bent geregistreerd. Voor woningen die voor maximaal ₱ 15.000 per maand worden verhuurd, geldt die niet.',
       options: {
         eight: '8% van de omzet',
         standard: 'Standaardaftrek van 40% van de omzet',
@@ -1106,6 +1137,9 @@ const nl = {
       title: 'Woon je in een andere plaats dan waar je werkt?',
       info: 'Zonder dat je werkgever je daarvoor een vergoeding geeft.',
     },
+    pl_several_jobs: {
+      title: 'Heb je meer dan één baan tegelijk?',
+    },
     pl_regime: {
       title: 'Hoe worden je bedrijfsinkomsten belast?',
       options: {
@@ -1119,8 +1153,8 @@ const nl = {
       info: '8,5% voor de meeste diensten, 12% voor IT, 3% voor handel en tot 17% voor vrije beroepen.',
     },
     pl_disabled: {
-      title: 'Heb je een verklaring van je beperking?',
-      info: 'Of een arbeidsongeschiktheidspensioen. Een verklaring voor je kind telt hieronder mee.',
+      title: 'Heb jij, of iemand die je onderhoudt, een verklaring van een beperking?',
+      info: 'Of een arbeidsongeschiktheidspensioen. Je mag ook claimen voor een partner, ouder, broer of zus met weinig inkomen. Een verklaring voor je kind telt hieronder mee.',
     },
     pl_filing: {
       title: 'Hoe doe je aangifte?',
@@ -1162,9 +1196,14 @@ const nl = {
       title: 'Vastgoedheffing voor je huis',
       info: 'Je aandeel volgens je vooraf ingevulde aangifte. Laat 0 staan voor een appartement.',
     },
-    se_north: {
-      title: 'Woon je in een gemeente in het noorden of het binnenland?',
-      info: 'Een gemeente op de lijst voor de regionale belastingkorting.',
+    se_place: {
+      title: 'Waar woon je?',
+      info: 'In Stockholm is de heffing voor uitvaarten lager. Sommige gemeenten in het noorden en het binnenland hebben een regionale belastingkorting: kijk op de lijst van Skatteverket.',
+      options: {
+        elsewhere: 'Elders in Zweden',
+        stockholm: 'In de gemeente Stockholm',
+        north: 'In een gemeente met de korting',
+      },
     },
     no_resident: {
       title: 'Word je als inwoner belast?',
@@ -1222,6 +1261,7 @@ const nl = {
     },
     dk_pensioner: {
       title: 'Ben je gepensioneerd?',
+      info: 'Met folkepension, førtidspension, seniorpension of tidlig pension. Alleen een pensioen via je werk of een particulier pensioen is niet genoeg.',
     },
     dk_family: {
       title: 'Kinderen',
@@ -1233,6 +1273,18 @@ const nl = {
     tr_declared: {
       title: 'Moet je je loon aangeven?',
       info: 'Bij meerdere werkgevers als je in 2026 van alle werkgevers op één na samen meer dan 400.000 TL aan belastbaar loon kreeg (ongeveer 511.000 TL in 2027). Of als je totale loon hoger is dan 5.300.000 TL (ongeveer 6.774.000 TL).',
+    },
+    tr_abroad: {
+      title: 'Heb je inkomen uit het buitenland of veel dividend?',
+      info: 'Dan doe je daarvoor in maart aangifte.',
+    },
+    tr_trade: {
+      title: 'Wat voor bedrijf heb je?',
+      info: 'Laat winst volgens de eenvoudige methode (basit usul) weg, en ook inkomsten uit content of apps via de bankrekening waarop 15% wordt ingehouden: geen van beide wordt verder belast.',
+      options: {
+        trader: 'Handel',
+        freelance: 'Vrij beroep',
+      },
     },
     tr_disability: {
       title: 'Mate van arbeidsongeschiktheid',
@@ -1262,9 +1314,12 @@ const nl = {
     },
     ua_trade: {
       title: 'Hoe worden je bedrijfsinkomsten belast?',
-      info: 'Sociale premies (ЄСВ) worden apart betaald en tellen hier niet mee.',
+      info: 'Sociale premies (ЄСВ) worden apart betaald en tellen hier niet mee. Voor groep 1 en 2 rekenen we met het hoogste bedrag dat een gemeente mag vragen.',
       options: {
-        single: 'Eenheidsbelasting, groep 3 (5% en 1% heffing)',
+        group3: 'Eenheidsbelasting, groep 3 (5% en 1% heffing)',
+        group3vat: 'Eenheidsbelasting, groep 3 met btw (3% en 1% heffing)',
+        group2: 'Eenheidsbelasting, groep 2 (vast bedrag)',
+        group1: 'Eenheidsbelasting, groep 1 (vast bedrag)',
         general: 'Algemeen stelsel',
         professional: 'Vrij beroep',
       },
@@ -1330,7 +1385,7 @@ const nl = {
     },
     in_trade: {
       title: 'Hoe worden je bedrijfsinkomsten belast?',
-      info: 'Een klein bedrijf mag zonder boekhouding een vast deel van de omzet als winst opgeven: vrije beroepen tot ₹ 50 lakh, andere bedrijven tot ₹ 2 crore, of ₹ 75 lakh en ₹ 3 crore met hooguit 5% contant. Daarboven is boekhouding nodig.',
+      info: 'Een klein bedrijf mag zonder boekhouding een vast deel van de omzet als winst opgeven: vrije beroepen tot ₹ 50 lakh, andere bedrijven tot ₹ 2 crore, of ₹ 75 lakh en ₹ 3 crore met hooguit 5% contant. De vrije beroepen zijn recht, geneeskunde, techniek, architectuur, boekhouding, technisch advies, interieurontwerp, IT, company secretary en film. Voor werk op commissie en als agent is boekhouding nodig.',
       options: {
         profession: 'Vrij beroep, 50% van de omzet',
         online: 'Handel, via de bank betaald, 6%',
@@ -1354,6 +1409,9 @@ const nl = {
         severe: '80% of meer',
       },
     },
+    in_senior_spouse: {
+      title: 'Is je partner 60 jaar of ouder?',
+    },
     in_senior_parents: {
       title: 'Is een van je ouders 60 jaar of ouder?',
     },
@@ -1374,10 +1432,10 @@ const nl = {
     },
     cn_trade: {
       title: 'Wat voor bedrijfsinkomsten heb je?',
-      info: 'Vergoedingen voor diensten (劳务报酬) worden samen met je loon verrekend. Voor een eenmanszaak (个体工商户) doe je apart aangifte en betaal je voorlopig de helft van de belasting.',
+      info: 'Vergoedingen voor diensten (劳务报酬) worden samen met je loon verrekend. Voor een eenmanszaak (个体工商户) doe je apart aangifte en betaal je voorlopig de helft van de belasting. Een vennoot of de eigenaar van een eenpersoonsfirma betaalt het dubbele van wat hier staat.',
       options: {
         fees: 'Vergoedingen voor diensten',
-        trader: 'Een geregistreerd bedrijf',
+        trader: 'Een eenmanszaak (个体工商户)',
       },
     },
     cn_rent: {
@@ -1386,7 +1444,7 @@ const nl = {
       options: {
         none: 'Nee',
         big: 'Stad direct onder het landsbestuur, provinciehoofdstad of stad als Shenzhen',
-        middle: 'Andere stad met meer dan een miljoen inwoners',
+        middle: 'Andere stad met meer dan een miljoen ingeschreven inwoners',
         small: 'Kleinere stad',
       },
     },
@@ -1409,9 +1467,20 @@ const nl = {
         both: 'Beide',
       },
     },
+    cn_let: {
+      title: 'Wat verhuur je?',
+      options: {
+        home: 'Een woning',
+        shop: 'Een winkel, kantoor of parkeerplaats',
+      },
+    },
+    cn_months: {
+      title: 'Maanden die in {{year}} niet meetellen',
+      info: 'Elk bedrag loopt per maand: huur vanaf het begin van het huurcontract, een lening vanaf de eerste aflossing, een kind vanaf de geboorte en een ouder vanaf de maand waarin die 60 wordt. Laat 0 staan voor een heel jaar.',
+    },
     cn_children: {
-      title: 'Kinderen jonger dan 3 of in voltijdonderwijs',
-      info: 'Vanaf de geboorte tot het einde van de voltijdstudie, inclusief een promotietraject. Eén ouder claimt alles of ieder de helft.',
+      title: 'Kinderen, van de geboorte tot het einde van de voltijdstudie',
+      info: 'Inclusief een promotietraject. Eén ouder claimt alles of ieder de helft.',
     },
     cn_elders: {
       title: 'Is een van je ouders 60 jaar of ouder?',
@@ -1486,13 +1555,18 @@ const nl = {
     },
     id_marital: {
       title: 'Burgerlijke staat op 1 januari',
-      info: 'Voor een echtgenote met één werkgever blijft de ingehouden belasting de eindheffing. Heeft ze een bedrijf of meerdere werkgevers, dan wordt haar inkomen erbij opgeteld.',
+      info: 'Voor een echtgenote met één werkgever blijft de ingehouden belasting de eindheffing. Heeft ze een bedrijf of meerdere werkgevers, dan wordt haar inkomen erbij opgeteld. Doen jullie elk aangifte, vanwege gescheiden vermogens (PH) of omdat de vrouw daarvoor kiest (MT), dan wordt de belasting over beide inkomens samen berekend en naar inkomen verdeeld.',
       options: {
         single: 'Alleenstaand',
         apart: 'Gehuwd, inkomen partner telt niet mee',
         wife: 'Gehuwde vrouw, alleen mijn eigen loon',
         added: 'Gehuwd, beide inkomens op één aangifte',
+        split: 'Gehuwd, we doen elk aangifte',
       },
+    },
+    id_spouse_net: {
+      title: 'Netto-inkomen van je partner in het jaar',
+      info: 'Na aftrek van werkkosten en pensioenpremies, zoals op de eigen aangifte van je partner.',
     },
     id_spouse_pay: {
       title: 'Komt het andere inkomen uit loondienst?',
@@ -1580,10 +1654,10 @@ const nl = {
     kr_children_older: 'Geboren in 2016 of eerder',
     kr_children_younger: 'Geboren in 2017 of later',
     kr_newborns: 'Dit belastingjaar geboren of geadopteerd',
-    kr_parents: 'Ouders van 60 jaar of ouder',
+    kr_parents: 'Ouders, broers of zussen van 60 jaar of ouder',
     kr_seniors: 'Van hen en jezelf, 70 jaar of ouder',
     kr_disabled: 'Van hen en jezelf, met een beperking of ernstige ziekte',
-    kr_university: 'Kinderen die aan de universiteit studeren',
+    kr_university: 'Familie die aan de universiteit studeert, ongeacht het inkomen',
     th_children_first: 'Kinderen',
     th_children_later: 'Tweede of volgend kind, geboren vanaf 2018',
     th_parents: 'Ouders',
@@ -1597,13 +1671,14 @@ const nl = {
     tw_minors: 'Je kinderen van 7 t/m 17 jaar',
     tw_students: 'Kinderen die aan de universiteit studeren',
     tw_others: 'Ouders en anderen die je onderhoudt',
-    tw_over70: 'Van jou, je echtgenoot, ouders en grootouders, 70 jaar of ouder',
+    tw_over70: 'Van je ouders en grootouders, 70 jaar of ouder',
     tw_disabled: 'Van hen en jezelf, met een gehandicaptenkaart',
     tw_in_care: 'Van hen en jezelf, met behoefte aan langdurige zorg',
     gb_children: 'Kinderen',
     ie_courses: 'Opleidingen in het hoger onderwijs waarvoor je collegegeld betaalt',
     ie_incapacitated: 'Kinderen die blijvend niet voor zichzelf kunnen zorgen',
     ie_relatives: 'Familieleden die je onderhoudt',
+    ie_insured_children: 'Kinderen op een zorgpolis die je werkgever betaalt',
     ie_blind: 'Jij of je partner, blind',
     us_in_care: 'Kinderen in de dagopvang jonger dan 13 of met een beperking',
     us_dependents: 'Anderen die je onderhoudt',
@@ -1650,6 +1725,10 @@ const nl = {
     cn_whole: 'Ik claim de volledige aftrek',
     cn_shared: 'Ieder de helft',
     cn_siblings: 'Broers en zussen',
+    cn_months_home: 'Zonder de huur of de lening',
+    cn_months_study: 'Zonder de studie',
+    cn_months_child: 'Vóór de geboorte van een kind',
+    cn_months_elder: 'Voordat je ouder 60 werd',
     ca_infirm:
       'Volwassen familieleden met een laag inkomen die van je afhankelijk zijn door ziekte of een beperking',
   },
@@ -1735,7 +1814,8 @@ const nl = {
     },
     hk_home_loan: {
       title: 'Hypotheekrente',
-      allowed: 'Jouw deel van de rente voor de woning waarin je woont',
+      allowed:
+        'Jouw deel van de rente voor de woning waarin je woont\nVoor in totaal 20 belastingjaren',
       not_allowed: 'Aflossingen op de lening\nRente van vóór je verhuizing naar de woning',
     },
     hk_mpf: {
@@ -1764,7 +1844,8 @@ const nl = {
     },
     hk_fertility: {
       title: 'Vruchtbaarheidsbehandeling',
-      allowed: 'IVF en bijbehorende onderzoeken en medicijnen bij een erkend centrum in Hongkong',
+      allowed:
+        'IVF en bijbehorende onderzoeken en medicijnen bij een erkend centrum in Hongkong, met een ondertekend bewijs van dat centrum',
       not_allowed: 'Behandeling buiten Hongkong\nEicellen invriezen zonder medische reden',
     },
     hk_work_costs: {
@@ -1808,9 +1889,9 @@ const nl = {
     vn_medical: {
       title: 'Medische kosten',
       allowed:
-        'Behandeling in Vietnam voor jou of een persoon ten laste\nDe factuur en de kostenlijst van het ziekenhuis',
+        'Behandeling in Vietnam die op de lijst van de zorgverzekering staat, voor jou of een persoon ten laste\nDe factuur en de kostenlijst van het ziekenhuis',
       not_allowed:
-        'Wat verzekering of je werkgever betaalde\nBehandeling in het buitenland, of een aangifte die je werkgever afhandelt',
+        'Behandeling die niet op die lijst staat, of in het buitenland\nWat de verzekering of je werkgever betaalde\nEen aangifte die je werkgever afhandelt',
     },
     vn_tuition: {
       title: 'Collegegeld en schoolgeld',
@@ -1871,13 +1952,14 @@ const nl = {
     kr_credit_card: {
       title: 'Creditcard',
       allowed:
-        'Dagelijkse uitgaven boven een kwart van je loon\nDe kaarten van je partner, ouders en kinderen, als zij weinig verdienen',
+        'Dagelijkse uitgaven boven een kwart van je loon\nDe kaarten van je partner, ouders en kinderen, als zij weinig verdienen\nVanaf 2027 ook bus- en treinkaartjes',
       not_allowed:
         'Nutsvoorzieningen, belastingen en nieuwe auto’s\nSchoolgeld, uitgaven in het buitenland of de kaart van een broer of zus',
     },
     kr_debit_card: {
       title: 'Pinpas en contantbonnen',
-      allowed: 'Pinpassen en contant geld met een contantbon (현금영수증)',
+      allowed:
+        'Pinpassen en contant geld met een contantbon (현금영수증)\nVanaf 2027 ook bus- en treinkaartjes',
       not_allowed:
         'Nutsvoorzieningen, belastingen en nieuwe auto’s\nWat je al als huur of verzekering meetelt',
     },
@@ -1912,14 +1994,14 @@ const nl = {
       title: 'Hypotheekrente',
       allowed: 'Rente op je eigen lening voor je enige woning',
       not_allowed:
-        'Aflossingen op de lening zelf\nEen tweede woning, of een woning boven de prijsgrens',
+        'Aflossingen op de lening zelf\nEen tweede woning, of een woning boven de prijsgrens\nVanaf 2027 een nieuwe lening voor een woning waarin je niet woont',
     },
     kr_rent: {
       title: 'Maandelijkse huur',
       allowed:
         'Huur voor een flat, officetel of goshiwon waar je staat ingeschreven\nOverschrijvingen en het huurcontract als bewijs\nVanaf 2027 krijgen jonge werknemers 17%, dat telt hier niet mee',
       not_allowed:
-        'De borg\nLoon boven ₩ 80 miljoen, of inkomen van alle soorten boven ₩ 70 miljoen\nHuur die al als kaartuitgave meetelt',
+        'De borg\nLoon boven ₩ 80 miljoen, of inkomen van alle soorten boven ₩ 70 miljoen\nEen woning groter dan 85 m² met een officiële prijs boven ₩ 400 miljoen\nHuur die al als kaartuitgave meetelt',
     },
     kr_umbrella: {
       title: 'Gele Paraplu',
@@ -1929,7 +2011,8 @@ const nl = {
     kr_growth_fund: {
       title: 'Nationaal groeifonds',
       allowed: 'Stortingen op de 국민성장펀드-rekening sinds mei 2026',
-      not_allowed: 'Geld dat binnen drie jaar is opgenomen',
+      not_allowed:
+        'Geld dat binnen drie jaar is opgenomen\nIedereen die in een van de laatste drie jaar meer dan ₩ 20 miljoen rente en dividend had',
     },
     kr_medical_self: {
       title: 'Medisch: jij, 65+, jonge kinderen',
@@ -1960,9 +2043,10 @@ const nl = {
       not_allowed: 'Particuliere bijlesinstituten voor scholieren',
     },
     kr_education_university: {
-      title: 'Collegegeld voor kinderen',
-      allowed: 'Collegegeld voor een kind dat je onderhoudt',
-      not_allowed: 'Postdoctorale opleiding voor het gezin\nWat een beurs betaalde',
+      title: 'Collegegeld voor familie',
+      allowed: 'Collegegeld voor een kind, partner, broer of zus, ongeacht hun inkomen',
+      not_allowed:
+        'Postdoctorale opleiding voor het gezin\nWat een beurs of de eigen lening van de student betaalde',
     },
     kr_insurance: {
       title: 'Verzekering',
@@ -1987,7 +2071,8 @@ const nl = {
     },
     kr_hometown: {
       title: 'Gift aan je geboortestreek',
-      allowed: 'Je eigen gift aan een gemeente waar je niet woont',
+      allowed:
+        'Je eigen gift aan een gemeente waar je niet woont\nVanaf 2027 leveren giften aan sommige regio’s meer op, dat telt hier niet mee',
       not_allowed: 'Een gift op andermans naam',
     },
     kr_political: {
@@ -1997,7 +2082,7 @@ const nl = {
     },
     th_expenses: {
       title: 'Kosten van loondienst',
-      allowed: 'Iedereen met loon: de helft ervan, tot een limiet',
+      allowed: 'Loon en vergoedingen als freelancer: de helft ervan, tot een limiet',
     },
     th_senior: {
       title: '65 jaar of ouder, of met een beperking',
@@ -2047,7 +2132,7 @@ const nl = {
     th_parents_health: {
       title: 'Zorgverzekering van je ouders',
       allowed:
-        'Zorgpolissen voor ouders met weinig inkomen\nÉén limiet voor allemaal, gedeeld met broers en zussen die betalen',
+        'Zorgpolissen voor ouders met weinig inkomen\nEén limiet voor allemaal, gedeeld met broers en zussen die betalen',
       not_allowed: 'De ouders van je partner, als je partner inkomen heeft',
     },
     th_rmf: {
@@ -2103,18 +2188,20 @@ const nl = {
     th_new_home: {
       title: 'Een nieuwe woning bouwen',
       allowed:
-        'Een contract getekend van 9 april 2024 tot en met 31 december 2025, in het jaar dat het huis klaar is\nAlleen de hele miljoenen van de prijs tellen',
-      not_allowed: 'Verbouwing\nLater getekende contracten',
+        'Wat je van 9 april 2024 tot en met 31 december 2025 betaalde aan een bouwer met btw-registratie, in het jaar dat het huis klaar is\nAlleen hele miljoenen tellen',
+      not_allowed:
+        'Alles wat sinds januari 2026 is betaald\nWerk dat buiten die periode is begonnen, en verbouwing',
     },
     th_art: {
       title: 'Thaise kunst',
       allowed:
         'Beeldende kunst van nationale kunstenaars, Silpathorn-kunstenaars of geregistreerde kunstenaars, met een belastingfactuur',
-      not_allowed: 'Prenten en souvenirs van andere verkopers',
+      not_allowed: 'Werk van andere kunstenaars, en souvenirs',
     },
     th_political: {
       title: 'Gift aan een politieke partij',
-      allowed: 'Giften van Thaise onderdanen aan een geregistreerde partij',
+      allowed:
+        'Giften van Thaise onderdanen aan een geregistreerde partij\nVanaf 2027 alleen via e-Donation',
       not_allowed: 'Giften van een bedrijf',
     },
     th_donations_double: {
@@ -2150,7 +2237,7 @@ const nl = {
     jp_disability: {
       title: 'Beperking',
       allowed:
-        'Jij, je partner of een persoon ten laste van elke leeftijd, met een beperkingsbewijs',
+        'Jij, of een partner of familielid dat je onderhoudt en dat hooguit ¥ 1,36 miljoen verdient\nEen beperkingsbewijs, of vanaf 65 jaar de erkenning door de gemeente',
     },
     jp_alone: {
       title: 'Alleenstaande ouder of weduwe',
@@ -2274,7 +2361,7 @@ const nl = {
     tw_care: {
       title: 'Langdurige zorg',
       allowed:
-        'Zorgniveau 2 tot 8, of 90 dagen in een verzorgingshuis\nTot een deel van je inkomen tegen 20% wordt belast',
+        'Zorgniveau 2 tot 8 waarbij je zorg gebruikt, 90 dagen in een verzorgingshuis, of recht op een buitenlandse verzorger\nTot een deel van je inkomen tegen 20% wordt belast, of dividend tegen 28%',
     },
     tw_living: {
       title: 'Verschil in basislevensonderhoud',
@@ -2290,7 +2377,7 @@ const nl = {
       title: 'Collegegeld',
       allowed: 'Kosten voor een kind op de universiteit of hogeschool, ook in het buitenland',
       not_allowed:
-        'Je eigen collegegeld of dat van je echtgenoot\nDe eerste drie jaar van een vijfjarig college\nWat de overheid daarvan betaalde',
+        'Je eigen collegegeld of dat van je echtgenoot\nDe open universiteit, en de eerste drie jaar van een vijfjarig college\nWat de overheid daarvan betaalde',
     },
     tw_social: {
       title: 'Zorg- en sociale verzekering',
@@ -2358,7 +2445,8 @@ const nl = {
     },
     gb_blind: {
       title: 'Blind Person’s Allowance',
-      allowed: 'Iedereen die als ernstig slechtziend is geregistreerd',
+      allowed:
+        'Iedereen die als ernstig slechtziend is geregistreerd\nIn Schotland en Noord-Ierland iedereen die geen werk kan doen waarvoor je moet kunnen zien',
     },
     gb_subscriptions: {
       title: 'Beroepscontributies',
@@ -2484,9 +2572,9 @@ const nl = {
     },
     ie_rent: {
       title: 'Huur',
-      allowed: 'Je woning, of die van een studerend kind in een erkende kamer',
+      allowed: 'Je woning, of die van een studerend kind tijdens de collegeperiode',
       not_allowed:
-        'Borgsommen en rekeningen\nHuurcontracten met HAP of RAS, of met een ouder als verhuurder',
+        'Borgsommen en rekeningen\nHuurcontracten met HAP of RAS, of met een familielid als verhuurder',
     },
     ie_tuition: {
       title: 'Collegegeld',
@@ -2502,14 +2590,14 @@ const nl = {
     },
     ie_employer_insurance: {
       title: 'Zorgverzekering via je werk',
-      allowed: 'De premie die je werkgever voor je betaalde',
+      allowed: 'De premie die je werkgever voor jou en je gezin betaalde',
       not_allowed: 'Een polis die je zelf betaalt: die is al goedkoper',
     },
     ie_pension: {
       title: 'Pensioenpremies',
       allowed: 'AVC’s, een PRSA of RAC die je zelf betaalde',
       not_allowed:
-        'Wat de loonadministratie al vóór belasting inhield\nDe bijdragen van je werkgever',
+        'Wat de loonadministratie al vóór belasting inhield\nDe bijdragen van je werkgever\nMy Future Fund',
     },
     ie_flat_rate: {
       title: 'Vaste kostenvergoeding',
@@ -2553,7 +2641,7 @@ const nl = {
       not_allowed: 'Rente op gemeenteobligaties',
     },
     us_dividends: {
-      title: 'Gekwalificeerd dividend en langetermijnwinst',
+      title: 'Gekwalificeerd dividend en winst',
       allowed: 'Vak 1b van je 1099-DIV\nWinst op bezittingen die je langer dan een jaar hield',
       not_allowed: 'Winst op bezittingen die je een jaar of korter hield',
     },
@@ -2592,7 +2680,8 @@ const nl = {
     },
     us_goods: {
       title: 'Geschonken goederen',
-      allowed: 'Kleding, meubels en aandelen aan een goed doel, tegen de waarde van nu',
+      allowed:
+        'Kleding, meubels en andere spullen aan een goed doel, tegen de waarde van nu\nAandelen die je langer dan een jaar hield, tot 30% van je inkomen',
       not_allowed: 'Je tijd\nSpullen in slechte staat',
     },
     us_mortgage: {
@@ -2629,7 +2718,7 @@ const nl = {
     },
     us_educator: {
       title: 'Kosten voor leraren',
-      allowed: 'Lesmateriaal voor leraren en assistenten, van kleuterklas tot 12e klas',
+      allowed: 'Lesmateriaal voor leraren en assistenten, van voorschools onderwijs tot 12e klas',
       not_allowed: 'Thuisonderwijs',
     },
     us_se_health: {
@@ -2638,9 +2727,16 @@ const nl = {
       not_allowed: 'Maanden waarin je een regeling via je werk kon nemen',
     },
     us_se_pension: {
-      title: 'SEP of eenmansregeling',
-      allowed: 'Je betalingen aan een SEP IRA of solo 401(k)',
-      not_allowed: 'Een Roth-regeling',
+      title: 'SEP IRA',
+      allowed: 'Je betalingen aan een SEP of SIMPLE IRA voor je bedrijf',
+      not_allowed: 'Een Roth-regeling\nBetalingen voor je werknemers: dat zijn bedrijfskosten',
+    },
+    us_solo_401k: {
+      title: 'Solo 401(k)',
+      allowed:
+        'Je betalingen als eigenaar en als werknemer, als je geen personeel hebt behalve je partner',
+      not_allowed:
+        'Een Roth-regeling\nHet deel van de jaarlimiet dat je al gebruikte in een 401(k) bij een werkgever',
     },
     us_overtime: {
       title: 'Overwerk',
@@ -2650,7 +2746,7 @@ const nl = {
     us_tips: {
       title: 'Fooien',
       allowed: 'Fooien in contanten en met de kaart in beroepen op de lijst van de IRS',
-      not_allowed: 'Automatische servicekosten',
+      not_allowed: 'Automatische servicekosten\nFooien boven de winst van je eigen bedrijf',
     },
     us_car_loan: {
       title: 'Rente op autolening',
@@ -2773,7 +2869,8 @@ const nl = {
     },
     au_political: {
       title: 'Politieke giften',
-      allowed: 'Giften en lidmaatschapsgeld aan een geregistreerde partij of een onafhankelijke',
+      allowed:
+        'Giften en lidmaatschapsgeld aan geregistreerde partijen, tot $ 1.500\nGiften aan onafhankelijke kandidaten, tot $ 1.500',
       not_allowed: 'Giften van een bedrijf',
     },
     au_spouse_super: {
@@ -2795,7 +2892,8 @@ const nl = {
     au_franking: {
       title: 'Franking-heffingskorting',
       allowed: 'Bedragen op je dividendoverzichten, ook in je overige inkomen',
-      not_allowed: 'Dividend van aandelen die je korter dan 45 dagen hield',
+      not_allowed:
+        'Aandelen die je korter dan 45 dagen hield, zodra je kortingen $ 5.000 per jaar bereiken',
     },
     ca_basic: {
       title: 'Basisbedrag persoonlijke aftrek',
@@ -2844,7 +2942,7 @@ const nl = {
     ca_home_buyers: {
       title: 'Bedrag voor huiskopers',
       allowed:
-        'Je eerste woning, in het jaar dat je die kocht\nÉén bedrag voor de woning, gedeeld door alle kopers',
+        'Je eerste woning, in het jaar dat je die kocht\nEén bedrag voor de woning, gedeeld door alle kopers',
     },
     ca_workers_benefit: {
       title: 'Toeslag voor werkenden',
@@ -2889,7 +2987,8 @@ const nl = {
     ca_investment_costs: {
       title: 'Beleggingskosten',
       allowed: 'Rente op geleend geld om inkomen te verdienen\nKosten op belaste rekeningen',
-      not_allowed: 'Kosten van RRSP, FHSA of TFSA\nHandelscommissies',
+      not_allowed:
+        'Kosten van RRSP, FHSA of TFSA\nHandelscommissies\nEen lening voor iets dat alleen vermogenswinst kan opleveren',
     },
     ca_medical: {
       title: 'Medische kosten',
@@ -2899,7 +2998,8 @@ const nl = {
     },
     ca_training: {
       title: 'Canadese opleidingskorting',
-      allowed: 'De helft van je cursuskosten, tot de limiet op je aanslagbiljet',
+      allowed:
+        'De helft van je cursuskosten, tot de limiet op je aanslagbiljet\nVul de kosten ook in bij Collegegeld',
       not_allowed: 'Iedereen onder 26 of boven 65',
     },
     ca_tuition: {
@@ -2925,8 +3025,9 @@ const nl = {
     },
     ca_educator: {
       title: 'Schoolbenodigdheden',
-      allowed: 'Benodigdheden die een leraar of kinderopvangmedewerker zelf betaalde',
-      not_allowed: 'Computers en meubels\nWat de school terugbetaalde',
+      allowed:
+        'Benodigdheden die een leraar of kinderopvangmedewerker zelf betaalde\nEen computer of printer die de school niet verstrekte',
+      not_allowed: 'Meubels\nWat de school terugbetaalde',
     },
     ca_support_worker: {
       title: 'Heffingskorting zorgmedewerkers',
@@ -2989,7 +3090,7 @@ const nl = {
     },
     de_second_home: {
       title: 'Tweede woning voor werk',
-      allowed: 'Huur en lasten, tot € 1.000 per maand\nÉén reis naar huis per week',
+      allowed: 'Huur en lasten, tot € 1.000 per maand\nEén reis naar huis per week',
       not_allowed: 'Een hoofdverblijf bij je ouders waaraan je niet meebetaalt',
     },
     de_union: {
@@ -3009,7 +3110,8 @@ const nl = {
     },
     de_health: {
       title: 'Zorgverzekering',
-      allowed: 'Wettelijke dekking, regel 25, of een particuliere basisverzekering',
+      allowed:
+        'Wettelijke dekking, regel 25\nParticuliere basisverzekering, min het deel van je werkgever',
       not_allowed: 'Extra’s zoals een eigen kamer',
     },
     de_care: {
@@ -3072,6 +3174,12 @@ const nl = {
         'De volledige kosten van isolatie, ramen of verwarming: voer ze in elk van de drie jaar opnieuw in, in het derde jaar zes zevende ervan\nJe eigen woning, ouder dan 10 jaar',
       not_allowed: 'Een woning die je verhuurt\nWerk met overheidssubsidie',
     },
+    de_energy_2027: {
+      title: 'Energiebesparende renovatie',
+      allowed:
+        'De volledige kosten van isolatie, ramen of verwarming: voer ze in elk van de drie jaar opnieuw in\nJe eigen woning, ouder dan 10 jaar',
+      not_allowed: 'Een woning die je verhuurt\nWerk met overheidssubsidie',
+    },
     de_donations: {
       title: 'Giften',
       allowed: 'Goede doelen, kerken en stichtingen',
@@ -3080,7 +3188,7 @@ const nl = {
     de_party: {
       title: 'Giften aan partijen',
       allowed: 'Giften en contributie aan een politieke partij',
-      not_allowed: 'Giften aan een campagne die geen partij is',
+      not_allowed: 'Partijen die zijn uitgesloten van overheidsfinanciering',
     },
     fr_ten: {
       title: 'Tien procent voor werkkosten',
@@ -3138,7 +3246,8 @@ const nl = {
     },
     fr_union: {
       title: 'Vakbondscontributie',
-      allowed: 'Vakbonden van werknemers en gepensioneerden',
+      allowed:
+        'Vakbonden van werknemers en gepensioneerden, tot 1% van het eigen loon of pensioen van het lid',
       not_allowed: 'Contributie die je al meetelt bij werkelijke werkkosten',
     },
     fr_sme: {
@@ -3225,13 +3334,13 @@ const nl = {
     nl_medicine: {
       title: 'Medicijnen, hulpmiddelen en vervoer',
       allowed:
-        'Voorgeschreven medicijnen, hoortoestellen en reizen naar een arts\nHet vaste bedrag voor een dieet op voorschrift',
-      not_allowed:
-        'Brillen, rolstoelen en scootmobielen\nHulp in de huishouding, waarvoor een eigen drempel geldt\nPremies voor de zorgverzekering',
+        'Voorgeschreven medicijnen, hoortoestellen en reizen naar een arts\nHet vaste bedrag voor een dieet op voorschrift\nExtra gezinshulp door ziekte, met een factuur; boven ongeveer € 40.000 inkomen alleen het deel boven 1 tot 3% van dat inkomen',
+      not_allowed: 'Brillen, rolstoelen en scootmobielen\nZorgpremies',
     },
     nl_gifts: {
       title: 'Gewone giften',
-      allowed: 'Overschrijvingen aan een goed doel met ANBI-status',
+      allowed:
+        'Overschrijvingen aan een goed doel met ANBI-status\nEen gift aan een culturele ANBI telt 1,25 keer mee: vul dat hogere bedrag in, hooguit € 1.250 extra',
       not_allowed: 'Contant geld en loten',
     },
     nl_gifts_periodic: {
@@ -3247,7 +3356,8 @@ const nl = {
     },
     nl_weekend_care: {
       title: 'Gehandicapt familielid thuis',
-      allowed: 'Dagen dat een kind, broer of zus van 21 of ouder uit een instelling bij je logeert',
+      allowed:
+        'Dagen dat een kind, broer, zus of iemand van wie je mentor of curator bent, van 21 jaar of ouder, thuiskomt uit een instelling\nHalen en brengen met de auto, € 0,25 per km',
       not_allowed: 'Kosten die zijn terugbetaald',
     },
     es_savings: {
@@ -3343,12 +3453,18 @@ const nl = {
     },
     es_solar: {
       title: 'Zonnepanelen',
-      allowed: 'Panelen, en accu’s die daarbij zijn geplaatst',
-      not_allowed: 'Contant geld\nEen installatie die je ook als energiewerken claimt',
+      allowed: 'Panelen op je eigen woning, en accu’s die daarbij zijn geplaatst',
+      not_allowed: 'Een installatie die je ook als energiewerken claimt',
+    },
+    es_solar_building: {
+      title: 'Gedeelde zonnepanelen',
+      allowed: 'Jouw deel van de panelen die je gebouw voor zijn woningen heeft geplaatst',
+      not_allowed: 'Een installatie die je ook als energiewerken claimt',
     },
     es_electric_car: {
       title: 'Elektrische auto',
-      allowed: 'Een nieuwe elektrische of plug-in auto voor eigen gebruik',
+      allowed:
+        'Een nieuwe elektrische of plug-in auto voor eigen gebruik, uiterlijk eind 2026 gekocht of voor een kwart betaald',
       not_allowed: 'Tweedehands auto’s en bedrijfsauto’s',
     },
     es_charger: {
@@ -3418,7 +3534,7 @@ const nl = {
       title: 'Medische kosten',
       allowed:
         'Bezoeken, onderzoeken, tandarts en medicijnen met je belastingnummer op de bon\nOok voor gezinsleden die je onderhoudt',
-      not_allowed: 'Verblijf in een verzorgingshuis\nWat de verzekering terugbetaalde',
+      not_allowed: 'Verblijf in een verzorgingshuis\nWat het zorgfonds van je werk terugbetaalde',
     },
     it_mortgage: {
       title: 'Hypotheekrente',
@@ -3442,6 +3558,12 @@ const nl = {
       allowed:
         'Gekocht voor een woning die je verbouwt: voer de volledige kosten in elk van de tien jaar opnieuw in',
       not_allowed: 'Zonder renovatie\nContant geld\nGrote apparaten gekocht vanaf 2027',
+    },
+    it_furniture_old: {
+      title: 'Meubels gekocht vóór 2024',
+      allowed:
+        'Voor een woning die je hebt verbouwd: voer de volledige kosten in elk van de tien jaar opnieuw in\nTot € 8.000 in 2023, € 10.000 in 2022, € 16.000 in 2021 en € 10.000 daarvoor',
+      not_allowed: 'Zonder renovatie\nContant geld',
     },
     it_school: {
       title: 'School',
@@ -3617,7 +3739,7 @@ const nl = {
     pt_donations: {
       title: 'Giften',
       allowed: 'Geld gegeven aan sociale en culturele instellingen',
-      not_allowed: 'Goederen\nOrganisaties die niet op de officiële lijst staan',
+      not_allowed: 'Goederen\nOrganisaties die niet in de wet staan',
     },
     pt_disability_education: {
       title: 'Onderwijs bij een beperking',
@@ -3659,7 +3781,8 @@ const nl = {
     },
     id_zakat: {
       title: 'Zakat',
-      allowed: 'Zakat over inkomen of vermogen via BAZNAS of een LAZ op de lijst, met een bewijs',
+      allowed:
+        'Zakat over inkomen of vermogen via BAZNAS of een LAZ op de lijst, met een bewijs\nNiet meer dan je geloof voorschrijft',
       not_allowed:
         'Infak en sedekah\nZakat die je rechtstreeks aan mensen gaf, of die al op je BPA1 staat',
     },
@@ -3714,7 +3837,8 @@ const nl = {
     },
     pl_free_pay: {
       title: 'Belastingvrij loon',
-      allowed: 'Loon uit een baan of een opdrachtcontract, tot de jaarlijkse limiet',
+      allowed:
+        'Loon uit een baan of een opdrachtcontract, tot de jaarlijkse limiet\nOok winst uit een bedrijf, behalve als je jonger dan 26 bent',
     },
     pl_child_relief: {
       title: 'Aftrek voor kinderen',
@@ -3739,7 +3863,7 @@ const nl = {
     pl_author: {
       title: 'Kosten voor auteurs',
       allowed:
-        'De kosten van vijftig procent op je PIT-11, voor creatief werk\nÉén limiet samen met belastingvrij loon',
+        'De kosten van vijftig procent op je PIT-11, voor creatief werk\nEén limiet samen met belastingvrij loon',
       not_allowed: 'Werk zonder overdracht van auteursrechten',
     },
     pl_tickets: {
@@ -3766,12 +3890,14 @@ const nl = {
     },
     pl_thermo: {
       title: 'Energiewerken aan je woning',
-      allowed: 'Isolatie, ramen, een warmtepomp of zonnepanelen op een huis dat je bezit',
+      allowed:
+        'Isolatie, ramen, een warmtepomp of zonnepanelen op een huis dat je bezit\n53.000 zł per persoon in totaal, niet elk jaar',
       not_allowed: 'Gasketels en airconditioners\nWat een subsidie betaalde',
     },
     pl_rehab: {
       title: 'Kosten bij een beperking',
-      allowed: 'Therapie, revalidatieverblijf en medische hulpmiddelen',
+      allowed:
+        'Therapie, revalidatieverblijf en medische hulpmiddelen\nAutogebruik, een begeleider, een hulphond en incontinentiemateriaal: elk tot 2.280 zł',
       not_allowed: 'Huishoudelijke apparaten\nTerugbetaalde kosten',
     },
     pl_medicines: {
@@ -3783,12 +3909,13 @@ const nl = {
     pl_mortgage: {
       title: 'Rente op een oude woninglening',
       allowed: 'Een lening afgesloten van 2002 tot 2006',
-      not_allowed: 'Leningen vanaf 2007\nAflossingen op de lening zelf',
+      not_allowed:
+        'Leningen vanaf 2007\nAflossingen op de lening zelf\nHet deel van een lening boven de limiet voor het jaar waarin je woning klaar was',
     },
     pl_donations: {
       title: 'Giften',
       allowed:
-        'Overschrijvingen aan goede doelen en parochies\nGedoneerd bloed, volgens het officiële bedrag per liter',
+        'Overschrijvingen aan goede doelen en parochies\nGedoneerd bloed: 130 zł per liter, 260 zł vanaf 2027',
       not_allowed: 'Contant geld en giften aan personen',
     },
     pl_church_care: {
@@ -3834,7 +3961,7 @@ const nl = {
     se_away: {
       title: 'Werk buiten je woonplaats',
       allowed:
-        'Huur en maaltijden op een werkplek op meer dan 50 km afstand\nÉén reis naar huis per week',
+        'Huur op een werkplek op meer dan 50 km afstand, en maaltijden in de eerste maand\nEén reis naar huis per week',
       not_allowed: 'Bezoeken van je gezin',
     },
     se_business_trips: {
@@ -3866,7 +3993,8 @@ const nl = {
     },
     se_gifts: {
       title: 'Giften',
-      allowed: 'Geld aan een goed doel dat Skatteverket goedkeurt, minstens 200 kr per keer',
+      allowed:
+        'Geld aan een goed doel dat Skatteverket goedkeurt, minstens 200 kr per keer en 2.000 kr in het jaar',
       not_allowed: 'Goederen\nOrganisaties die niet zijn goedgekeurd',
     },
     se_rut: {
@@ -3896,7 +4024,7 @@ const nl = {
     },
     no_dividends: {
       title: 'Dividend en aandelenwinst',
-      allowed: 'Dividend en winst, min verliezen op aandelen',
+      allowed: 'Dividend en winst, min verliezen en de afschermingsaftrek (skjermingsfradrag)',
       not_allowed: 'Fondsen op een aandelenspaarrekening die je niet hebt opgenomen',
     },
     no_allowance: {
@@ -3959,7 +4087,8 @@ const nl = {
     },
     no_lodging: {
       title: 'Elders wonen voor werk',
-      allowed: 'Huur, stroom en maaltijden op de plek waar je voor werk overnacht',
+      allowed:
+        'Huur en stroom op de plek waar je voor werk overnacht\nMaaltijden, alleen als je er niet kunt koken',
       not_allowed: 'Wat je werkgever vergoedt\nLanger dan 24 maanden op één plek',
     },
     no_work_pension: {
@@ -3969,7 +4098,8 @@ const nl = {
     },
     no_bsu: {
       title: 'Woningsparen (BSU)',
-      allowed: 'Stortingen uiterlijk 31 december, tot het jaar waarin je 33 wordt',
+      allowed:
+        'Stortingen uiterlijk 31 december, tot het jaar waarin je 33 wordt, tot 300.000 kr in totaal',
       not_allowed: 'Een jaar waarin je een woning bezit\nRente die de rekening opbracht',
     },
     dk_savings: {
@@ -4033,7 +4163,7 @@ const nl = {
     dk_commuting: {
       title: 'Woon-werkverkeer',
       allowed:
-        'Elke dag op het werk, boven 24 km heen en terug, met elk vervoermiddel\nBoven 120 km per dag vul je de helft van de kilometers in',
+        'Elke dag op het werk, boven 24 km heen en terug, met elk vervoermiddel\nBoven 120 km per dag vul je de helft van de kilometers in\nIn een afgelegen gemeente tellen ze allemaal, tegen 3,51 kr (2,70 kr vanaf 2027)',
       not_allowed: 'Dagen thuis of ziek\nEen bedrijfsauto',
     },
     dk_union: {
@@ -4103,7 +4233,7 @@ const nl = {
     tr_rent_free: {
       title: 'Belastingvrije huur',
       allowed:
-        'Huur van woningen die je verhuurt, één bedrag per jaar voor alle samen\nNiet voor een winkel of kantoor',
+        'Huur van woningen die je verhuurt, één bedrag per jaar voor alle samen: tot dat bedrag geef je de huur niet aan\nNiet voor een winkel of kantoor',
     },
     tr_rent_costs: {
       title: 'Forfaitaire kosten van verhuur',
@@ -4128,12 +4258,13 @@ const nl = {
     tr_education: {
       title: 'Onderwijs',
       allowed:
-        'Particuliere school, kinderopvang, cursussen, boeken en de schoolbus, met een factuur',
+        'Particuliere school, kinderopvang, cursussen, boeken en de schoolbus, met een factuur\nVoor jou, je partner en kinderen onder 18 (25 als ze studeren)',
       not_allowed: 'Collegegeld van staats- en stichtingsuniversiteiten\nScholen in het buitenland',
     },
     tr_health: {
       title: 'Gezondheid',
-      allowed: 'Onderzoeken, tests, operaties, medicijnen, brillen en lenzen, met een factuur',
+      allowed:
+        'Onderzoeken, tests, operaties, medicijnen, brillen en lenzen, met een factuur\nVoor jou, je partner en kinderen onder 18 (25 als ze studeren)',
       not_allowed: 'Behandeling in het buitenland',
     },
     tr_donations: {
@@ -4144,7 +4275,8 @@ const nl = {
     },
     tr_donations_full: {
       title: 'Giften zonder limiet',
-      allowed: 'Contant geld aan Kızılay of Yeşilay\nOpenbare scholen, ziekenhuizen en AFAD-acties',
+      allowed:
+        'Geldgiften aan Kızılay, Yeşilay of Darülaceze\nOpenbare scholen, ziekenhuizen en AFAD-acties',
       not_allowed: 'Particuliere scholen en klinieken\nParticuliere acties',
     },
     tr_bagkur: {
@@ -4177,8 +4309,8 @@ const nl = {
     ua_education: {
       title: 'Onderwijs',
       allowed:
-        'Kosten voor een Oekraïense kleuterschool, school, hogeschool of universiteit, voor jou, je echtgenoot, ouders of kinderen',
-      not_allowed: 'Scholen in het buitenland\nStudentenhuizen en extra cursussen',
+        'Kosten voor een Oekraïense kleuterschool, school, muziekschool, jeugdsportschool, beroepsschool of universiteit\nVoor jou, je echtgenoot, ouders, kinderen of een kind voor wie je zorgt',
+      not_allowed: 'Scholen in het buitenland\nStudentenhuizen',
     },
     ua_mortgage: {
       title: 'Hypotheekrente',
@@ -4195,7 +4327,8 @@ const nl = {
     ua_life_family: {
       title: 'Levensverzekering en pensioen gezin',
       allowed: 'Polissen en pensioenbetalingen voor een partner, ouders of kinderen',
-      not_allowed: 'Zorg-, auto- of reisverzekering',
+      not_allowed:
+        'Zorg-, auto- of reisverzekering\nMaanden zonder dekking: de grens gaat per maand',
     },
     ua_rent_home: {
       title: 'Huur',
@@ -4308,8 +4441,8 @@ const nl = {
     mx_medical: {
       title: 'Medische kosten',
       allowed:
-        'Artsen, tandartsen, psychologen, voedingsdeskundigen, ziekenhuizen en onderzoeken\nBetaald per kaart of overschrijving, met een CFDI',
-      not_allowed: 'Medicijnen uit de apotheek\nContant geld, of wat een verzekeraar betaalde',
+        'Artsen, tandartsen, psychologen, voedingsdeskundigen, ziekenhuizen en onderzoeken, met een CFDI\nVoor jou, je partner, ouders, kinderen of kleinkinderen',
+      not_allowed: 'Medicijnen uit de apotheek\nWat een verzekeraar betaalde',
     },
     mx_glasses: {
       title: 'Brillen',
@@ -4318,7 +4451,8 @@ const nl = {
     },
     mx_insurance: {
       title: 'Zorgverzekering',
-      allowed: 'Premies voor medische dekking voor jou of je gezin',
+      allowed:
+        'Premies voor medische dekking voor jou, je partner, ouders, kinderen of kleinkinderen',
       not_allowed: 'Leven- en autoverzekering',
     },
     mx_mortgage: {
@@ -4329,12 +4463,12 @@ const nl = {
     },
     mx_bus: {
       title: 'Schoolbus',
-      allowed: 'Een bus waarvoor de school elke leerling laat betalen',
+      allowed: 'Een bus waarvoor de school van je kind of kleinkind elke leerling laat betalen',
       not_allowed: 'Vervoer op vrijwillige basis en benzine',
     },
     mx_funeral: {
       title: 'Uitvaart',
-      allowed: 'De uitvaart van een naaste familielid',
+      allowed: 'De uitvaart van je partner, een ouder, grootouder, kind of kleinkind',
       not_allowed: 'Plannen die vooraf zijn betaald',
     },
     mx_donations: {
@@ -4345,7 +4479,8 @@ const nl = {
     },
     mx_tuition: {
       title: 'Particuliere school',
-      allowed: 'Maandelijks schoolgeld van preescolar tot bachillerato, op een school met RVOE',
+      allowed:
+        'Maandelijks schoolgeld van preescolar tot bachillerato, op een school met RVOE\nVoor een kind dat in het jaar van schoolniveau wisselde: de hogere limiet',
       not_allowed: 'Inschrijving, boeken en uniformen\nUniversiteit',
     },
     mx_retirement: {
@@ -4373,7 +4508,24 @@ const nl = {
     },
     in_disability: {
       title: 'Beperking',
-      allowed: 'Jij, of een familielid dat je onderhoudt, met een attest',
+      allowed: 'Jijzelf, met een attest',
+    },
+    in_dependant_care: {
+      title: 'Zorg voor familie met een beperking',
+      allowed:
+        'Behandeling, verpleging, training en revalidatie die je betaalde\nEen goedgekeurde verzekering voor dat familielid',
+      not_allowed: 'Een familielid dat geen attest heeft of de aftrek zelf claimt',
+    },
+    in_first_home_loan: {
+      title: 'Extra rente voor een eerste woning',
+      allowed:
+        'Rente boven de limiet voor een woninglening, voor een lening die van april 2019 tot en met maart 2022 is goedgekeurd\nJe eerste woning, met een waarde voor het zegelrecht tot ₹ 45 lakh',
+      not_allowed: 'Later goedgekeurde leningen',
+    },
+    in_vehicle_loan: {
+      title: 'Lening voor een elektrisch voertuig',
+      allowed: 'Rente op een lening die van april 2019 tot en met maart 2023 is goedgekeurd',
+      not_allowed: 'Aflossingen op de lening zelf\nLater goedgekeurde leningen',
     },
     in_rebate: {
       title: 'Korting',
@@ -4475,7 +4627,7 @@ const nl = {
     },
     cn_children: {
       title: 'Kinderen',
-      allowed: 'Elk kind onder 3 of in voltijdstudie, per maand',
+      allowed: 'Elk kind van de geboorte tot het einde van de voltijdstudie, per maand',
     },
     cn_elders: {
       title: 'Ouders van 60 jaar of ouder',
@@ -4566,7 +4718,8 @@ const nl = {
     },
     nz_imputation: {
       title: 'Imputatiekortingen',
-      allowed: 'Kortingen op Nieuw-Zeelandse dividenden, ook in je overige inkomen',
+      allowed:
+        'Kortingen op Nieuw-Zeelandse dividenden, ook in je overige inkomen\nNooit uitbetaald: wat overblijft, gaat naar het volgende jaar',
       not_allowed: 'Buitenlands dividend',
     },
     jp_disaster: {
@@ -4593,7 +4746,8 @@ const nl = {
     de_riester: {
       title: 'Riester-contract',
       allowed: 'Je eigen betalingen, zonder de staatstoelagen',
-      not_allowed: 'Een contract zonder certificaat\nDe basisrente (Rürup)',
+      not_allowed:
+        'Een contract dat vanaf 2027 is gesloten\nEen contract zonder certificaat\nDe basisrente (Rürup)',
     },
     pl_internet_last: {
       title: 'Internet, tweede jaar',
@@ -4620,19 +4774,19 @@ const nl = {
     ph_donations_full: {
       title: 'Giften die volledig meetellen',
       allowed:
-        'Prioriteitsprojecten van de overheid\nErkende ngo’s die het binnen het jaar besteden',
+        'Prioriteitsprojecten van de overheid\nErkende ngo’s waarvan het certificaat dat vermeldt',
       not_allowed: 'Andere giften aan erkende goede doelen',
     },
     es_disabled_family: {
       title: 'Beperking in het gezin',
       allowed:
-        'Elk kind of elke ouder van jou met een attest, terwijl je werkt of een uitkering krijgt\nWordt ook uitbetaald als je geen belasting verschuldigd bent',
+        'Elk kind of elke ouder van jou met een attest, terwijl je werkt of een uitkering krijgt\nIeder de helft voor kinderen die beide ouders claimen\nWordt ook uitbetaald als je geen belasting verschuldigd bent',
     },
     us_scholarship: {
       title: 'Giften voor schoolbeurzen',
       allowed: 'Contante giften aan een beursgroep op de lijst van je staat',
       not_allowed:
-        'Giften in een staat die niet is aangesloten\nDezelfde gift die je als donatie claimt',
+        'Giften in een staat die niet is aangesloten\nDezelfde gift die je als donatie claimt\nWat je al terugkrijgt via een heffingskorting van de staat',
     },
     id_borne: {
       title: 'Belasting die de staat betaalt',
@@ -4670,7 +4824,7 @@ const nl = {
       title: 'Onderhoud van een ex-partner',
       allowed:
         'Alimentatie, met hun toestemming op Anlage U\nHun basiszorgverzekering komt daarbovenop, telt hier niet mee',
-      not_allowed: 'Kinderalimentatie\nEen bedrag ineens',
+      not_allowed: 'Kinderalimentatie',
     },
     it_alimony: {
       title: 'Onderhoud van een ex-partner',
@@ -4679,8 +4833,9 @@ const nl = {
     },
     it_disabled_care: {
       title: 'Zorg bij een beperking',
-      allowed: 'Verpleegkundigen, therapeuten en zorgpersoneel, voor jou of naaste familie',
-      not_allowed: 'Medicijnen en bezoeken: dat zijn medische kosten',
+      allowed:
+        'Verpleegkundigen, therapeuten, zorgpersoneel, huisartsen en medicijnen, voor jou of naaste familie',
+      not_allowed: 'Specialisten en operaties: dat zijn medische kosten',
     },
     it_music: {
       title: 'Muziek van kinderen',
@@ -4712,16 +4867,68 @@ const nl = {
         'Betalingen van klanten, verkopen en commissies\nAlles wat je bedrijf in het jaar verdiende',
       not_allowed: 'Je loon\nLeningen en je eigen inbreng',
     },
+    br_business_expense: {
+      title: 'Bedrijfskosten',
+      allowed: 'Huur, stroom, telefoon, benodigdheden en personeel voor je werk',
+      not_allowed:
+        'Brandstof, vervoer en parkeren, tenzij je handelsvertegenwoordiger bent\nApparatuur en leasing\nPrivé-uitgaven',
+    },
+    br_rental_expense: {
+      title: 'Verhuurkosten',
+      allowed:
+        'Onroerendgoedbelasting (IPTU) en bijdragen aan de vereniging van eigenaren die je betaalde\nKosten van makelaar, platform en inning van de huur',
+      not_allowed: 'Reparaties, verzekering en verbeteringen\nRente en aflossingen op leningen',
+    },
+    tr_business_income: {
+      title: 'Bedrijfsinkomsten',
+      allowed:
+        'Betalingen van klanten, verkopen en commissies\nAlles wat je bedrijf in het jaar verdiende',
+      not_allowed:
+        'Je loon\nWinst volgens de eenvoudige methode (basit usul)\nInkomsten uit content of apps via de bankrekening waarop 15% wordt ingehouden',
+    },
+    tr_rental_expense: {
+      title: 'Verhuurkosten',
+      allowed:
+        'Reparaties, verzekering, onroerendgoedbelasting en makelaarskosten\nVijf jaar lang 5% van wat één verhuurde woning je kostte, en de huur die je zelf voor je woning betaalt, tot de huur die je ontvangt',
+      not_allowed: 'Rente op leningen\nVerbeteringen',
+    },
     any_business_expense: {
       title: 'Bedrijfskosten',
       allowed:
         'Kosten alleen voor het bedrijf\nSoftware, benodigdheden, advertenties, reizen naar klanten',
       not_allowed: 'Privé-uitgaven\nBoetes',
     },
+    no_rental_income: {
+      title: 'Huurinkomsten',
+      allowed:
+        'Huur van een pand waarin je niet woont\nKorte verhuur van je eigen woning of vakantiehuis, minder dan 30 dagen: vul 85% in van wat boven 15.000 kr komt',
+      not_allowed:
+        'Een deel van je eigen woning dat je langer verhuurt, als je zelf minstens de helft gebruikt: dat is belastingvrij',
+    },
     any_rental_income: {
       title: 'Huurinkomsten',
       allowed: 'Huur die je in het jaar ontving',
       not_allowed: 'Terugbetaalbare borgsommen\nGeld uit de verkoop van het onroerend goed',
+    },
+    vn_rental_income: {
+      title: 'Huurinkomsten',
+      allowed: 'Huur die je in het jaar ontving',
+      not_allowed: 'Korte verblijven: die tellen als bedrijf\nTerugbetaalbare borgsommen',
+    },
+    cn_rental_income: {
+      title: 'Huurinkomsten',
+      allowed: 'Huur die je in het jaar ontving, min de belastingen die je daarover betaalde',
+      not_allowed: 'Terugbetaalbare borgsommen\nGeld uit de verkoop van het onroerend goed',
+    },
+    cn_repairs: {
+      title: 'Reparaties aan wat je verhuurt',
+      allowed: 'Reparaties met een factuur, tot ¥ 800 per maand',
+      not_allowed: 'Verbeteringen en meubels',
+    },
+    ie_rental_expense: {
+      title: 'Verhuurkosten',
+      allowed: 'Reparaties, verzekering, kosten van makelaar en RTB, en de rente op de lening',
+      not_allowed: 'Local Property Tax\nAflossingen op de lening zelf\nVerbeteringen',
     },
     any_rental_expense: {
       title: 'Verhuurkosten',

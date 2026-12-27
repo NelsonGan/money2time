@@ -7,7 +7,7 @@
     "th_half_year": "Halvårlig selvangivelse (ภ.ง.ด.94)",
     "vn_rent_return": "Selvangivelse for udlejning (01/BĐS)",
     "vn_employer": "Din arbejdsgiver afregner for dig",
-    "vn_business_return": "Selvangivelse for erhverv (02/CNKD-TNCN)",
+    "vn_business_return": "Selvangivelse for erhverv (02/CNKD-TNCN-QTT)",
     "cn_business_return": "Selvangivelse for en virksomhed (经营所得 B表)",
     "gb_register": "Giv HMRC besked, hvis du ikke indberettede sidste år"
   },
@@ -153,7 +153,7 @@
     "kr_fertility": "Fertilitetsbehandling",
     "kr_education_self": "Din egen uddannelse",
     "kr_education_school": "Skole & børnehave",
-    "kr_education_university": "Universitetsgebyrer for børn",
+    "kr_education_university": "Universitetsgebyrer for familien",
     "kr_insurance": "Forsikring",
     "kr_pension_savings": "Pensionsopsparing",
     "kr_irp": "Pensionskonto (IRP)",
@@ -286,7 +286,8 @@
     "us_hsa": "Sundhedsopsparing",
     "us_educator": "Udgifter for undervisere",
     "us_se_health": "Sundhedsforsikring for selvstændige",
-    "us_se_pension": "SEP eller solo-ordning",
+    "us_se_pension": "SEP IRA",
+    "us_solo_401k": "Solo 401(k)",
     "us_overtime": "Overarbejde",
     "us_tips": "Drikkepenge",
     "us_car_loan": "Renter på billån",
@@ -373,6 +374,7 @@
     "de_household": "Hjælp i hjemmet",
     "de_craftsmen": "Håndværkere",
     "de_energy": "Energirenovering",
+    "de_energy_2027": "Energirenovering",
     "de_donations": "Gaver",
     "de_party": "Gaver til partier",
     "fr_ten": "Ti procent for arbejdsudgifter",
@@ -429,6 +431,7 @@
     "es_energy": "Energirenovering",
     "es_building": "Renovering af bygning",
     "es_solar": "Solpaneler",
+    "es_solar_building": "Fælles solpaneler",
     "es_electric_car": "Elbil",
     "es_charger": "Ladestander",
     "es_startup": "Aktier i en start-up",
@@ -448,6 +451,7 @@
     "it_renovation": "Renovering, primær bolig",
     "it_renovation_other": "Renovering, andre boliger",
     "it_furniture": "Møbler & apparater",
+    "it_furniture_old": "Møbler købt før 2024",
     "it_school": "Skole",
     "it_creche": "Vuggestue",
     "it_sport": "Børns sport",
@@ -634,6 +638,9 @@
     "in_standard": "Standardfradrag",
     "in_repairs": "Tredive procent af husleje",
     "in_disability": "Handicap",
+    "in_dependant_care": "Pleje af handicappet slægtning",
+    "in_first_home_loan": "Ekstra renter på den første bolig",
+    "in_vehicle_loan": "Lån til et elkøretøj",
     "in_rebate": "Rabat",
     "in_savings": "Opsparing og forsikring (80C)",
     "in_rent": "Husleje",
@@ -698,8 +705,17 @@
     "it_aids": "Hjælpemidler ved handicap",
     "ca_caregiver": "Beløb for plejere",
     "any_business_income": "Erhvervsindkomst",
+    "br_business_expense": "Erhvervsudgifter",
+    "br_rental_expense": "Udlejningsudgifter",
+    "tr_business_income": "Erhvervsindkomst",
+    "tr_rental_expense": "Udlejningsudgifter",
     "any_business_expense": "Erhvervsudgifter",
+    "no_rental_income": "Lejeindtægter",
     "any_rental_income": "Lejeindtægter",
+    "vn_rental_income": "Lejeindtægter",
+    "cn_rental_income": "Lejeindtægter",
+    "cn_repairs": "Reparationer på det, du udlejer",
+    "ie_rental_expense": "Udlejningsudgifter",
     "any_rental_expense": "Udlejningsudgifter"
   },
   "lineNotes": {
@@ -1012,7 +1028,7 @@
       "notAllowed": "Offentlig bolig\nEn udlejer, der er familie, eller dit eget selskab"
     },
     "hk_home_loan": {
-      "allowed": "Din andel af renterne på den bolig, du bor i",
+      "allowed": "Din andel af renterne på den bolig, du bor i\nI 20 skatteår i alt",
       "notAllowed": "Afdrag på selve lånet\nRenter fra før, du flyttede ind"
     },
     "hk_mpf": {
@@ -1032,7 +1048,7 @@
       "notAllowed": "Lægeregninger, der opkræves via plejehjemmet\nEn forælder, du også trækker fradraget fra for"
     },
     "hk_fertility": {
-      "allowed": "IVF og tilhørende undersøgelser og medicin på et godkendt center i Hongkong",
+      "allowed": "IVF og tilhørende undersøgelser og medicin på et godkendt center i Hongkong, med centrets underskrevne bevis",
       "notAllowed": "Behandling uden for Hongkong\nNedfrysning af æg uden lægelig grund"
     },
     "hk_work_costs": {
@@ -1064,8 +1080,8 @@
       "notAllowed": "Din arbejdsgivers andel"
     },
     "vn_medical": {
-      "allowed": "Behandling i Vietnam af dig eller en forsørget\nFakturaen og hospitalets udgiftsoversigt",
-      "notAllowed": "Det, forsikring eller din arbejdsgiver har betalt\nBehandling i udlandet, eller en selvangivelse, din arbejdsgiver afregner"
+      "allowed": "Behandling i Vietnam, der står på sygeforsikringens liste, af dig eller en forsørget\nFakturaen og hospitalets udgiftsoversigt",
+      "notAllowed": "Behandling uden for den liste eller i udlandet\nDet, forsikring eller din arbejdsgiver har betalt\nEn selvangivelse, din arbejdsgiver afregner"
     },
     "vn_tuition": {
       "allowed": "Gebyrer fra børnehave til universitet eller et erhvervskursus\nFor dig eller en forsørget, med en faktura",
@@ -1108,11 +1124,11 @@
       "notAllowed": "Din arbejdsgivers andel"
     },
     "kr_credit_card": {
-      "allowed": "Dagligt forbrug over en fjerdedel af din løn\nDin ægtefælles, forældres og børns kort, hvis de tjener lidt",
+      "allowed": "Dagligt forbrug over en fjerdedel af din løn\nDin ægtefælles, forældres og børns kort, hvis de tjener lidt\nFra 2027 også bus- og togbilletter",
       "notAllowed": "El, vand, varme, skatter og nye biler\nSkolepenge, forbrug i udlandet eller en bror eller søsters kort"
     },
     "kr_debit_card": {
-      "allowed": "Betalingskort og kontanter med en kontantkvittering (현금영수증)",
+      "allowed": "Betalingskort og kontanter med en kontantkvittering (현금영수증)\nFra 2027 også bus- og togbilletter",
       "notAllowed": "El, vand, varme, skatter og nye biler\nDet, du allerede regner som husleje eller forsikring"
     },
     "kr_culture": {
@@ -1137,11 +1153,11 @@
     },
     "kr_mortgage": {
       "allowed": "Renter på dit eget lån til din eneste bolig",
-      "notAllowed": "Afdrag på selve lånet\nEn andenbolig eller en bolig over prisgrænsen"
+      "notAllowed": "Afdrag på selve lånet\nEn andenbolig eller en bolig over prisgrænsen\nFra 2027 et nyt lån på en bolig, du ikke bor i"
     },
     "kr_rent": {
       "allowed": "Husleje for en lejlighed, officetel eller goshiwon, hvor du er registreret\nOverførsler og lejekontrakten som bevis\nFra 2027 får unge ansatte 17 %, det tæller ikke med her",
-      "notAllowed": "Depositum\nLøn over 80 mio. ₩ eller indkomst af alle slags over 70 mio. ₩\nHusleje, der regnes som kortforbrug"
+      "notAllowed": "Depositum\nLøn over 80 mio. ₩ eller indkomst af alle slags over 70 mio. ₩\nEn bolig på over 85 m² med en officiel pris over 400 mio. ₩\nHusleje, der regnes som kortforbrug"
     },
     "kr_umbrella": {
       "allowed": "Indbetalinger til 노란우산 fra selvstændige",
@@ -1149,7 +1165,7 @@
     },
     "kr_growth_fund": {
       "allowed": "Indbetalinger på 국민성장펀드-kontoen siden maj 2026",
-      "notAllowed": "Penge, der er hævet inden for tre år"
+      "notAllowed": "Penge, der er hævet inden for tre år\nAlle med over 20 mio. ₩ i renter og udbytte i et af de seneste tre år"
     },
     "kr_medical_self": {
       "allowed": "Hospital og medicin til dig, alle på 65 eller ældre, børn under 6 den 1. januar eller en handicappet slægtning\nBriller og et barselscenter, op til deres grænser",
@@ -1172,8 +1188,8 @@
       "notAllowed": "Private akademier for elever"
     },
     "kr_education_university": {
-      "allowed": "Undervisning for et barn, du forsørger",
-      "notAllowed": "Kandidatuddannelse for familien\nDet, et stipendium har betalt"
+      "allowed": "Undervisning for et barn, en ægtefælle, en bror eller en søster, uanset hvad de tjener",
+      "notAllowed": "Kandidatuddannelse for familien\nDet, et stipendium eller den studerendes eget lån har betalt"
     },
     "kr_insurance": {
       "allowed": "Liv-, ulykkes- og bilforsikring til dig eller en forsørget",
@@ -1192,7 +1208,7 @@
       "notAllowed": "Slægtsforeninger og skolesammenkomster"
     },
     "kr_hometown": {
-      "allowed": "Din egen gave til en by, der ikke er der, hvor du bor",
+      "allowed": "Din egen gave til en by, der ikke er der, hvor du bor\nFra 2027 giver gaver til nogle regioner mere, det tæller ikke med her",
       "notAllowed": "En gave i en andens navn"
     },
     "kr_political": {
@@ -1200,7 +1216,7 @@
       "notAllowed": "En virksomheds gave"
     },
     "th_expenses": {
-      "allowed": "Alle med løn: halvdelen af den, op til en grænse",
+      "allowed": "Løn og freelancehonorarer: halvdelen af dem, op til en grænse",
       "notAllowed": ""
     },
     "th_senior": {
@@ -1284,15 +1300,15 @@
       "notAllowed": "Skader uden for et erklæret område"
     },
     "th_new_home": {
-      "allowed": "En kontrakt underskrevet fra 9. april 2024 til 31. december 2025, i det år huset bliver færdigt\nKun de hele millioner af prisen tæller",
-      "notAllowed": "Renovering\nKontrakter underskrevet senere"
+      "allowed": "Det, du har betalt en momsregistreret byggevirksomhed fra 9. april 2024 til 31. december 2025, i det år huset bliver færdigt\nKun hele millioner tæller",
+      "notAllowed": "Alt, der er betalt siden januar 2026\nArbejde påbegyndt uden for de datoer, og renovering"
     },
     "th_art": {
       "allowed": "Billedkunst af nationale kunstnere, Silpathorn-kunstnere eller registrerede kunstnere, med en skattefaktura",
-      "notAllowed": "Tryk og souvenirs fra andre sælgere"
+      "notAllowed": "Værker af andre kunstnere, og souvenirs"
     },
     "th_political": {
-      "allowed": "Gaver fra thailandske statsborgere til et registreret parti",
+      "allowed": "Gaver fra thailandske statsborgere til et registreret parti\nFra 2027 kun via e-Donation",
       "notAllowed": "Gaver fra en virksomhed"
     },
     "th_donations_double": {
@@ -1320,7 +1336,7 @@
       "notAllowed": ""
     },
     "jp_disability": {
-      "allowed": "Dig, din ægtefælle eller en forsørget i enhver alder, med et handicapbevis",
+      "allowed": "Dig, eller en ægtefælle eller slægtning, du forsørger, og som tjener op til 1,36 mio. ¥\nEt handicapbevis, eller fra 65 år kommunens anerkendelse",
       "notAllowed": ""
     },
     "jp_alone": {
@@ -1416,7 +1432,7 @@
       "notAllowed": ""
     },
     "tw_care": {
-      "allowed": "Plejeniveau 2 til 8, eller 90 dage på plejehjem\nIndtil en indkomst beskattes med 20 %",
+      "allowed": "Plejeniveau 2 til 8 med brug af ydelserne, 90 dage på plejehjem, eller ret til en udenlandsk plejer\nIndtil en indkomst beskattes med 20 %, eller udbytte med 28 %",
       "notAllowed": ""
     },
     "tw_living": {
@@ -1429,7 +1445,7 @@
     },
     "tw_tuition": {
       "allowed": "Gebyrer for et barn på universitet eller college, også i udlandet",
-      "notAllowed": "Dine egne eller din ægtefælles gebyrer\nDe første tre år af et femårigt college\nDet, staten betalte af dem"
+      "notAllowed": "Dine egne eller din ægtefælles gebyrer\nDet åbne universitet og de første tre år af et femårigt college\nDet, staten betalte af dem"
     },
     "tw_social": {
       "allowed": "National sygesikring, arbejdsforsikring og national pensionsforsikring for dig, din ægtefælle, forældre og børn",
@@ -1480,7 +1496,7 @@
       "notAllowed": ""
     },
     "gb_blind": {
-      "allowed": "Alle, der er registreret som stærkt synshandicappede",
+      "allowed": "Alle, der er registreret som stærkt synshandicappede\nI Skotland og Nordirland alle, der ikke kan udføre arbejde, der kræver, at man kan se",
       "notAllowed": ""
     },
     "gb_subscriptions": {
@@ -1584,8 +1600,8 @@
       "notAllowed": "Fyldninger, tandrensning, øjentest og briller\nDet, forsikring har betalt tilbage"
     },
     "ie_rent": {
-      "allowed": "Din bolig, eller et studerende barns på godkendt værelse",
-      "notAllowed": "Depositum og regninger\nLejemål med HAP eller RAS, eller med en forælder som udlejer"
+      "allowed": "Din bolig, eller et studerende barns i undervisningsperioden",
+      "notAllowed": "Depositum og regninger\nLejemål med HAP eller RAS, eller med en slægtning som udlejer"
     },
     "ie_tuition": {
       "allowed": "Undervisning og studiebidrag\nKun den del over et årligt beløb tæller",
@@ -1596,12 +1612,12 @@
       "notAllowed": "Udlejningsejendom\nAlle renterne: kun stigningen tæller"
     },
     "ie_employer_insurance": {
-      "allowed": "Den præmie, din arbejdsgiver har betalt for dig",
+      "allowed": "Den præmie, din arbejdsgiver har betalt for dig og din familie",
       "notAllowed": "En police, du selv betaler: den er allerede billigere"
     },
     "ie_pension": {
       "allowed": "AVC'er, en PRSA eller RAC, du selv har betalt",
-      "notAllowed": "Det, lønnen allerede tog før skat\nDin arbejdsgivers bidrag"
+      "notAllowed": "Det, lønnen allerede tog før skat\nDin arbejdsgivers bidrag\nMy Future Fund"
     },
     "ie_flat_rate": {
       "allowed": "Det faste beløb for dit job på Revenues liste, som sygeplejerske eller lærer",
@@ -1668,7 +1684,7 @@
       "notAllowed": "Gaver til personer eller politiske kampagner\nLotterisedler"
     },
     "us_goods": {
-      "allowed": "Tøj, møbler og aktier givet til en velgørende organisation, til deres værdi nu",
+      "allowed": "Tøj, møbler og andre ting givet til en velgørende organisation, til deres værdi nu\nAktier, du har ejet i mere end et år, op til 30 % af din indkomst",
       "notAllowed": "Din tid\nGenstande i dårlig stand"
     },
     "us_mortgage": {
@@ -1696,7 +1712,7 @@
       "notAllowed": "Det, din arbejdsgiver eller lønnen har betalt ind\nMåneder på Medicare"
     },
     "us_educator": {
-      "allowed": "Undervisningsmaterialer til lærere og hjælpere, fra børnehaveklasse til 12. klasse",
+      "allowed": "Undervisningsmaterialer til lærere og hjælpere, fra førskole til 12. klasse",
       "notAllowed": "Hjemmeundervisning"
     },
     "us_se_health": {
@@ -1704,8 +1720,12 @@
       "notAllowed": "Måneder, hvor en ordning på arbejdet var åben for dig"
     },
     "us_se_pension": {
-      "allowed": "Dine indbetalinger til en SEP IRA eller solo 401(k)",
-      "notAllowed": "En Roth-ordning"
+      "allowed": "Dine indbetalinger til en SEP eller SIMPLE IRA for din virksomhed",
+      "notAllowed": "En Roth-ordning\nIndbetalinger for dine ansatte: de er en erhvervsudgift"
+    },
+    "us_solo_401k": {
+      "allowed": "Dine indbetalinger som ejer og som ansat, når du ikke har andre ansatte end din ægtefælle",
+      "notAllowed": "En Roth-ordning\nDen del af årets grænse, du har brugt i en 401(k) hos en arbejdsgiver"
     },
     "us_overtime": {
       "allowed": "Den ekstra halvdel af en løn med 50 % overarbejdstillæg, i felt 12 på din W-2",
@@ -1713,7 +1733,7 @@
     },
     "us_tips": {
       "allowed": "Kontante drikkepenge og drikkepenge på kort i job på IRS's liste",
-      "notAllowed": "Automatiske servicegebyrer"
+      "notAllowed": "Automatiske servicegebyrer\nDrikkepenge ud over overskuddet i din egen virksomhed"
     },
     "us_car_loan": {
       "allowed": "En ny, amerikansk samlet bil til eget brug, på et lån fra 2025",
@@ -1808,7 +1828,7 @@
       "notAllowed": "Lotterisedler og crowdfunding\nGaver til familie"
     },
     "au_political": {
-      "allowed": "Gaver og kontingent til et registreret parti eller en uafhængig",
+      "allowed": "Gaver og kontingent til registrerede partier, op til 1.500 $\nGaver til uafhængige kandidater, op til 1.500 $",
       "notAllowed": "Gaver fra en virksomhed"
     },
     "au_spouse_super": {
@@ -1825,7 +1845,7 @@
     },
     "au_franking": {
       "allowed": "Nedslag på dine udbyttebreve, også i din øvrige indkomst",
-      "notAllowed": "Udbytte fra aktier, der er holdt i under 45 dage"
+      "notAllowed": "Aktier, der er holdt i under 45 dage, når dine nedslag når op på 5.000 $ om året"
     },
     "ca_basic": {
       "allowed": "Alle, mindre ved høje indkomster",
@@ -1905,14 +1925,14 @@
     },
     "ca_investment_costs": {
       "allowed": "Renter på penge lånt for at tjene indkomst\nGebyrer på beskattede konti",
-      "notAllowed": "Gebyrer for RRSP, FHSA eller TFSA\nHandelsprovisioner"
+      "notAllowed": "Gebyrer for RRSP, FHSA eller TFSA\nHandelsprovisioner\nEt lån til noget, der kun kan give kapitalgevinst"
     },
     "ca_medical": {
       "allowed": "Tandlæge, recepter, briller og private sundhedspræmier\nAlle 12 måneder, der slutter i året",
       "notAllowed": "Fitness og vitaminer\nDet, en ordning har betalt tilbage"
     },
     "ca_training": {
-      "allowed": "Halvdelen af dine kursusgebyrer, op til grænsen på din ligningsmeddelelse",
+      "allowed": "Halvdelen af dine kursusgebyrer, op til grænsen på din ligningsmeddelelse\nIndtast også gebyrerne under Undervisning",
       "notAllowed": "Alle under 26 eller over 65"
     },
     "ca_tuition": {
@@ -1932,8 +1952,8 @@
       "notAllowed": "Udenlandsk udbytte"
     },
     "ca_educator": {
-      "allowed": "Materialer, som en lærer eller pædagog har betalt",
-      "notAllowed": "Computere og møbler\nDet, skolen har betalt tilbage"
+      "allowed": "Materialer, som en lærer eller pædagog har betalt\nEn computer eller printer, som skolen ikke har stillet til rådighed",
+      "notAllowed": "Møbler\nDet, skolen har betalt tilbage"
     },
     "ca_support_worker": {
       "allowed": "Løn, som din arbejdsgiver har attesteret som personlig støttearbejde",
@@ -2004,7 +2024,7 @@
       "notAllowed": "Almindelige private pensionsordninger"
     },
     "de_health": {
-      "allowed": "Lovpligtig dækning, linje 25, eller privat grunddækning",
+      "allowed": "Lovpligtig dækning, linje 25\nPrivat grunddækning, minus din arbejdsgivers andel",
       "notAllowed": "Tillæg som et privat værelse"
     },
     "de_care": {
@@ -2051,13 +2071,17 @@
       "allowed": "Hele udgiften til isolering, vinduer eller varme: indtast den igen i hvert af de tre år, seks syvendedele af den i det tredje\nDit eget hjem, over 10 år gammelt",
       "notAllowed": "En bolig, du udlejer\nArbejde med offentlig støtte"
     },
+    "de_energy_2027": {
+      "allowed": "Hele udgiften til isolering, vinduer eller varme: indtast den igen i hvert af de tre år\nDit eget hjem, over 10 år gammelt",
+      "notAllowed": "En bolig, du udlejer\nArbejde med offentlig støtte"
+    },
     "de_donations": {
       "allowed": "Velgørende organisationer, kirker og fonde",
       "notAllowed": "Kontingent til idrætsforeninger\nLotterisedler"
     },
     "de_party": {
       "allowed": "Gaver og kontingent til et politisk parti",
-      "notAllowed": "Gaver til en kampagne, der ikke er et parti"
+      "notAllowed": "Partier, der er udelukket fra statsstøtte"
     },
     "fr_ten": {
       "allowed": "Alle med løn, hver for sig",
@@ -2104,7 +2128,7 @@
       "notAllowed": "Et barn på din egen selvangivelse"
     },
     "fr_union": {
-      "allowed": "Fagforeninger for lønmodtagere og pensionister",
+      "allowed": "Fagforeninger for lønmodtagere og pensionister, op til 1 % af medlemmets egen løn eller pension",
       "notAllowed": "Kontingent, du allerede tæller med under faktiske arbejdsudgifter"
     },
     "fr_sme": {
@@ -2176,11 +2200,11 @@
       "notAllowed": "Sygeforsikringspræmier og egenbetalingen (eigen risico)\nDet, der kunne være betalt tilbage"
     },
     "nl_medicine": {
-      "allowed": "Receptpligtig medicin, høreapparater og ture til en læge\nDet faste beløb for en diæt på recept",
-      "notAllowed": "Briller, kørestole og elscootere\nHjemmehjælp, som har sin egen tærskel\nPræmier til sygeforsikring"
+      "allowed": "Receptpligtig medicin, høreapparater og ture til en læge\nDet faste beløb for en diæt på recept\nHjemmehjælp på grund af sygdom, med en faktura; over ca. 40.000 € i indkomst kun det, der overstiger 1 til 3 % af den indkomst",
+      "notAllowed": "Briller, kørestole og el-scootere\nSygeforsikringspræmier"
     },
     "nl_gifts": {
-      "allowed": "Overførsler til en velgørende organisation med ANBI-status",
+      "allowed": "Overførsler til en velgørende organisation med ANBI-status\nEn gave til en kulturel ANBI tæller 1,25 gange: indtast den sådan, højst 1.250 € ekstra",
       "notAllowed": "Kontanter og lotterisedler"
     },
     "nl_gifts_periodic": {
@@ -2192,7 +2216,7 @@
       "notAllowed": "Børnebidrag\nAdvokatsalærer"
     },
     "nl_weekend_care": {
-      "allowed": "Dage, hvor et barn, en bror eller søster på 21 år eller ældre fra en institution bor hos dig",
+      "allowed": "Dage, hvor et barn, en bror, en søster eller en, du er værge for, på 21 år eller ældre kommer hjem fra en institution\nHentning og aflevering i bil, 0,25 € pr. km",
       "notAllowed": "Udgifter, der er betalt tilbage"
     },
     "es_savings": {
@@ -2272,11 +2296,15 @@
       "notAllowed": "Kontanter\nArbejder kun på din egen lejlighed"
     },
     "es_solar": {
-      "allowed": "Paneler og batterier monteret sammen med dem",
-      "notAllowed": "Kontanter\nEt anlæg, der også trækkes fra som energiarbejde"
+      "allowed": "Paneler på din egen bolig og batterier monteret sammen med dem",
+      "notAllowed": "Et anlæg, der også trækkes fra som energiarbejde"
+    },
+    "es_solar_building": {
+      "allowed": "Din andel af de paneler, din ejendom har sat op til sine boliger",
+      "notAllowed": "Et anlæg, der også trækkes fra som energiarbejde"
     },
     "es_electric_car": {
-      "allowed": "En ny elbil eller plug-in-hybrid til eget brug",
+      "allowed": "En ny elbil eller plug-in-hybrid til eget brug, købt eller med en fjerdedel betalt inden udgangen af 2026",
       "notAllowed": "Brugte biler og firmabiler"
     },
     "es_charger": {
@@ -2333,7 +2361,7 @@
     },
     "it_medical": {
       "allowed": "Besøg, prøver, tandlæge og medicin med dit skattenummer på kvitteringen\nOgså familie, du forsørger",
-      "notAllowed": "Kost og logi på et plejehjem\nDet, forsikring har betalt tilbage"
+      "notAllowed": "Kost og logi på et plejehjem\nDet, sundhedsfonden på dit arbejde har betalt tilbage"
     },
     "it_mortgage": {
       "allowed": "Renter og lånets notargebyr for din primære bolig, din andel hvis I lånte sammen\nEn bolig, du flyttede ind i inden for et år efter købet",
@@ -2350,6 +2378,10 @@
     "it_furniture": {
       "allowed": "Købt til en bolig, du renoverer: indtast hele udgiften igen i hvert af de ti år",
       "notAllowed": "Uden en renovering\nKontanter\nStore hvidevarer købt fra 2027"
+    },
+    "it_furniture_old": {
+      "allowed": "Til en bolig, du har renoveret: indtast hele udgiften igen i hvert af de ti år\nOp til 8.000 € i 2023, 10.000 € i 2022, 16.000 € i 2021 og 10.000 € før det",
+      "notAllowed": "Uden en renovering\nKontanter"
     },
     "it_school": {
       "allowed": "Gebyrer, kantine, ture og skolebus, fra vuggestue til gymnasium",
@@ -2489,7 +2521,7 @@
     },
     "pt_donations": {
       "allowed": "Penge givet til sociale og kulturelle organer",
-      "notAllowed": "Varer\nOrganisationer uden for den officielle liste"
+      "notAllowed": "Varer\nOrganisationer, som loven ikke nævner"
     },
     "pt_disability_education": {
       "allowed": "Skole og genoptræning for dig eller et barn, fra 60 %",
@@ -2524,7 +2556,7 @@
       "notAllowed": "Livsforsikring\nDet, din BPA1 allerede viser"
     },
     "id_zakat": {
-      "allowed": "Zakat på indkomst eller formue via BAZNAS eller en opført LAZ, med en kvittering",
+      "allowed": "Zakat på indkomst eller formue via BAZNAS eller en opført LAZ, med en kvittering\nIkke mere, end din religion kræver",
       "notAllowed": "Infak og sedekah\nZakat givet direkte til personer, eller allerede på din BPA1"
     },
     "id_religious": {
@@ -2568,7 +2600,7 @@
       "notAllowed": ""
     },
     "pl_free_pay": {
-      "allowed": "Løn fra et job eller en kontrakt om opgaver, op til den årlige grænse",
+      "allowed": "Løn fra et job eller en kontrakt om opgaver, op til den årlige grænse\nOgså overskud fra en virksomhed, undtagen hvis du er under 26",
       "notAllowed": ""
     },
     "pl_child_relief": {
@@ -2608,11 +2640,11 @@
       "notAllowed": "Routeren og installationen"
     },
     "pl_thermo": {
-      "allowed": "Isolering, vinduer, en varmepumpe eller solpaneler på et hus, du ejer",
+      "allowed": "Isolering, vinduer, en varmepumpe eller solpaneler på et hus, du ejer\n53.000 zł pr. person i alt, ikke hvert år",
       "notAllowed": "Gaskedler og airconditionanlæg\nDet, et tilskud har betalt"
     },
     "pl_rehab": {
-      "allowed": "Terapi, genoptræningsophold og medicinsk udstyr",
+      "allowed": "Terapi, genoptræningsophold og medicinsk udstyr\nBrug af bil, en ledsager, en servicehund og inkontinensprodukter: op til 2.280 zł for hver",
       "notAllowed": "Husholdningsapparater\nUdgifter, der er betalt tilbage"
     },
     "pl_medicines": {
@@ -2621,10 +2653,10 @@
     },
     "pl_mortgage": {
       "allowed": "Et lån taget fra 2002 til 2006",
-      "notAllowed": "Lån fra 2007 og frem\nAfdrag på selve lånet"
+      "notAllowed": "Lån fra 2007 og frem\nAfdrag på selve lånet\nDen del af et lån, der er over grænsen for det år, din bolig blev færdig"
     },
     "pl_donations": {
-      "allowed": "Overførsler til velgørende organisationer og sogne\nDonoreret blod, efter det officielle beløb pr. liter",
+      "allowed": "Overførsler til velgørende organisationer og sogne\nDoneret blod: 130 zł pr. liter, 260 zł fra 2027",
       "notAllowed": "Kontanter og gaver til personer"
     },
     "pl_church_care": {
@@ -2664,7 +2696,7 @@
       "notAllowed": "Almindeligt tøj, et skrivebord eller en telefon\nDet, din arbejdsgiver leverer"
     },
     "se_away": {
-      "allowed": "Husleje og måltider på et arbejdssted over 50 km væk\nÉn rejse hjem om ugen",
+      "allowed": "Husleje på et arbejdssted over 50 km væk, og måltider den første måned\nÉn rejse hjem om ugen",
       "notAllowed": "Din families besøg"
     },
     "se_business_trips": {
@@ -2688,7 +2720,7 @@
       "notAllowed": "Fagforeningskontingent og indkomstforsikring"
     },
     "se_gifts": {
-      "allowed": "Penge til en velgørende organisation, som Skatteverket godkender, mindst 200 kr hver gang",
+      "allowed": "Penge til en velgørende organisation, som Skatteverket godkender, mindst 200 kr hver gang og 2.000 kr i løbet af året",
       "notAllowed": "Varer\nOrganisationer, der ikke er godkendt"
     },
     "se_rut": {
@@ -2712,7 +2744,7 @@
       "notAllowed": "Renter, du har betalt"
     },
     "no_dividends": {
-      "allowed": "Udbytte og gevinster, minus tab på aktier",
+      "allowed": "Udbytte og gevinster, minus tab og skærmningsfradraget (skjermingsfradrag)",
       "notAllowed": "Midler på en aktiesparekonto, som du ikke har hævet"
     },
     "no_allowance": {
@@ -2764,7 +2796,7 @@
       "notAllowed": "Parkering\nUnder 2,5 km hver vej"
     },
     "no_lodging": {
-      "allowed": "Husleje, strøm og måltider, hvor du overnatter for arbejdets skyld",
+      "allowed": "Husleje og strøm, hvor du overnatter for arbejdets skyld\nMåltider, kun hvor du ikke kan lave mad",
       "notAllowed": "Det, din arbejdsgiver dækker\nMere end 24 måneder på ét sted"
     },
     "no_work_pension": {
@@ -2772,7 +2804,7 @@
       "notAllowed": "Det, din arbejdsgiver betaler"
     },
     "no_bsu": {
-      "allowed": "Indskud senest 31. december, til og med det år, du fylder 33",
+      "allowed": "Indskud senest 31. december, til og med det år, du fylder 33, op til 300.000 kr i alt",
       "notAllowed": "Et år, hvor du ejer en bolig\nRenter, kontoen har indtjent"
     },
     "dk_savings": {
@@ -2828,7 +2860,7 @@
       "notAllowed": "Afdrag på selve lånet\nRenter på skattegæld"
     },
     "dk_commuting": {
-      "allowed": "Hver dag på arbejde, over 24 km frem og tilbage, med enhver transport\nOver 120 km om dagen indtastes halvdelen af kilometerne",
+      "allowed": "Hver dag på arbejde, over 24 km frem og tilbage, med enhver transport\nOver 120 km om dagen indtastes halvdelen af kilometerne\nI en yderkommune tæller de alle med, til 3,51 kr (2,70 kr fra 2027)",
       "notAllowed": "Dage derhjemme eller syg\nEn firmabil"
     },
     "dk_union": {
@@ -2884,7 +2916,7 @@
       "notAllowed": ""
     },
     "tr_rent_free": {
-      "allowed": "Husleje fra boliger, du udlejer, ét beløb om året for dem alle\nIkke for en butik eller et kontor",
+      "allowed": "Husleje fra boliger, du udlejer, ét beløb om året for dem alle: op til det beløb skal den ikke oplyses\nIkke for en butik eller et kontor",
       "notAllowed": ""
     },
     "tr_rent_costs": {
@@ -2904,11 +2936,11 @@
       "notAllowed": "Kontingent til andre foreninger"
     },
     "tr_education": {
-      "allowed": "Privatskole, vuggestue, kurser, bøger og skolebus, med en faktura",
+      "allowed": "Privatskole, vuggestue, kurser, bøger og skolebus, med en faktura\nFor dig, din ægtefælle og børn under 18 (25 under uddannelse)",
       "notAllowed": "Gebyrer til statslige og fondsejede universiteter\nSkoler i udlandet"
     },
     "tr_health": {
-      "allowed": "Undersøgelser, prøver, operationer, medicin, briller og linser, med en faktura",
+      "allowed": "Undersøgelser, prøver, operationer, medicin, briller og linser, med en faktura\nFor dig, din ægtefælle og børn under 18 (25 under uddannelse)",
       "notAllowed": "Behandling i udlandet"
     },
     "tr_donations": {
@@ -2916,7 +2948,7 @@
       "notAllowed": "Andre foreninger\nGaver til personer"
     },
     "tr_donations_full": {
-      "allowed": "Kontanter til Kızılay eller Yeşilay\nOffentlige skoler, hospitaler og AFAD-indsamlinger",
+      "allowed": "Pengegaver til Kızılay, Yeşilay eller Darülaceze\nOffentlige skoler, hospitaler og AFAD-indsamlinger",
       "notAllowed": "Privatskoler og klinikker\nPrivate indsamlinger"
     },
     "tr_bagkur": {
@@ -2940,8 +2972,8 @@
       "notAllowed": "To arbejdsgivere på samme tid"
     },
     "ua_education": {
-      "allowed": "Gebyrer for en ukrainsk børnehave, skole, college eller universitet, for dig, din ægtefælle, forældre eller børn",
-      "notAllowed": "Skoler i udlandet\nKollegier og ekstra kurser"
+      "allowed": "Gebyrer for en ukrainsk børnehave, skole, musik- eller idrætsskole, erhvervsskole eller et universitet\nFor dig, din ægtefælle, forældre, børn eller et barn, du har i pleje",
+      "notAllowed": "Skoler i udlandet\nKollegier"
     },
     "ua_mortgage": {
       "allowed": "Renter på lånet til din primære bolig; over 100 m² kun den del, der svarer til 100 m²",
@@ -2953,7 +2985,7 @@
     },
     "ua_life_family": {
       "allowed": "Policer og pensionsindbetalinger for en ægtefælle, forældre eller børn",
-      "notAllowed": "Syge-, bil- eller rejseforsikring"
+      "notAllowed": "Syge-, bil- eller rejseforsikring\nMåneder uden dækning: grænsen gælder pr. måned"
     },
     "ua_rent_home": {
       "allowed": "Den bolig, du lejer, efter en ordentlig kontrakt",
@@ -3040,15 +3072,15 @@
       "notAllowed": "Andre udgifter: de faste 35 % dækker dem"
     },
     "mx_medical": {
-      "allowed": "Læger, tandlæger, psykologer, ernæringseksperter, hospitaler og prøver\nBetalt med kort eller overførsel, med en CFDI",
-      "notAllowed": "Medicin fra et apotek\nKontanter, eller det en forsikring har betalt"
+      "allowed": "Læger, tandlæger, psykologer, ernæringseksperter, hospitaler og prøver, med en CFDI\nFor dig, din ægtefælle, forældre, børn eller børnebørn",
+      "notAllowed": "Medicin fra et apotek\nDet, en forsikring har betalt"
     },
     "mx_glasses": {
       "allowed": "Briller med styrke, med glassene beskrevet på CFDI",
       "notAllowed": "Solbriller"
     },
     "mx_insurance": {
-      "allowed": "Præmier for sundhedsdækning til dig eller din familie",
+      "allowed": "Præmier for sundhedsdækning til dig, din ægtefælle, forældre, børn eller børnebørn",
       "notAllowed": "Liv- og bilforsikring"
     },
     "mx_mortgage": {
@@ -3056,11 +3088,11 @@
       "notAllowed": "Afdrag og nominelle renter\nEn bolig, du udlejer\nDen del af et lån over 750.000 UDIS, omkring 6,5 mio. $"
     },
     "mx_bus": {
-      "allowed": "En bus, som skolen lader alle elever betale for",
+      "allowed": "En bus, som dit barns eller barnebarns skole lader alle elever betale for",
       "notAllowed": "Valgfri transport og benzin"
     },
     "mx_funeral": {
-      "allowed": "En nær slægtnings begravelse",
+      "allowed": "Begravelse af din ægtefælle, en forælder, bedsteforælder, et barn eller barnebarn",
       "notAllowed": "Ordninger, der er betalt på forhånd"
     },
     "mx_donations": {
@@ -3068,7 +3100,7 @@
       "notAllowed": "Gaver til personer"
     },
     "mx_tuition": {
-      "allowed": "Månedlige gebyrer fra preescolar til bachillerato, på en skole med RVOE",
+      "allowed": "Månedlige gebyrer fra preescolar til bachillerato, på en skole med RVOE\nFor et barn, der skiftede niveau i årets løb: den højere grænse",
       "notAllowed": "Tilmelding, bøger og uniformer\nUniversitet"
     },
     "mx_retirement": {
@@ -3092,8 +3124,20 @@
       "notAllowed": ""
     },
     "in_disability": {
-      "allowed": "Dig eller en slægtning, du forsørger, med en attest",
+      "allowed": "Dig selv, med en attest",
       "notAllowed": ""
+    },
+    "in_dependant_care": {
+      "allowed": "Behandling, sygepleje, træning og genoptræning, du har betalt\nEn godkendt forsikringsordning til vedkommende",
+      "notAllowed": "En slægtning uden attest, eller som selv tager fradraget"
+    },
+    "in_first_home_loan": {
+      "allowed": "Renter over grænsen for et boliglån, på et lån godkendt fra april 2019 til marts 2022\nDin første bolig, med en værdi for stempelafgift på op til 45 lakh ₹",
+      "notAllowed": "Lån, der er godkendt senere"
+    },
+    "in_vehicle_loan": {
+      "allowed": "Renter på et lån godkendt fra april 2019 til marts 2023",
+      "notAllowed": "Afdrag på selve lånet\nLån, der er godkendt senere"
     },
     "in_rebate": {
       "allowed": "Lavere indkomster: ingen skat under en årlig grænse, som er højere i den nye ordning",
@@ -3168,7 +3212,7 @@
       "notAllowed": ""
     },
     "cn_children": {
-      "allowed": "Hvert barn under 3 eller på fuldtidsuddannelse, pr. måned",
+      "allowed": "Hvert barn fra fødslen til slutningen af fuldtidsuddannelsen, pr. måned",
       "notAllowed": ""
     },
     "cn_elders": {
@@ -3240,7 +3284,7 @@
       "notAllowed": "Bankgebyrer og renter på boliglån"
     },
     "nz_imputation": {
-      "allowed": "Nedslag på newzealandsk udbytte, også i din øvrige indkomst",
+      "allowed": "Nedslag på newzealandsk udbytte, også i din øvrige indkomst\nUdbetales aldrig: det, der er tilovers, går videre til næste år",
       "notAllowed": "Udenlandsk udbytte"
     },
     "jp_disaster": {
@@ -3261,7 +3305,7 @@
     },
     "de_riester": {
       "allowed": "Dine egne indbetalinger, uden statens tilskud",
-      "notAllowed": "En kontrakt uden certifikat\nBasispensionen (Rürup)"
+      "notAllowed": "En kontrakt underskrevet fra 2027\nEn kontrakt uden certifikat\nBasispensionen (Rürup)"
     },
     "pl_internet_last": {
       "allowed": "Internet hjemme eller mobilt på en regning, hvis du først trak det fra for 2026",
@@ -3280,16 +3324,16 @@
       "notAllowed": "Indkomst under RESICO, som har sin egen selvangivelse"
     },
     "ph_donations_full": {
-      "allowed": "Statens prioriterede projekter\nGodkendte NGO'er, der bruger dem inden for året",
+      "allowed": "Statens prioriterede projekter\nGodkendte NGO'er, hvis certifikat siger det",
       "notAllowed": "Andre gaver til godkendte velgørende organisationer"
     },
     "es_disabled_family": {
-      "allowed": "Hvert af dine børn eller forældre med en attest, mens du arbejder eller får en ydelse\nUdbetales, selv når du ikke skylder skat",
+      "allowed": "Hvert af dine børn eller forældre med en attest, mens du arbejder eller får en ydelse\nHalvdelen til hver for børn, som begge forældre gør krav på\nUdbetales, selv når du ikke skylder skat",
       "notAllowed": ""
     },
     "us_scholarship": {
       "allowed": "Kontante gaver til en stipendiegruppe på din delstats liste",
-      "notAllowed": "Gaver i en delstat, der ikke har tilsluttet sig\nSamme gave trukket fra som gave"
+      "notAllowed": "Gaver i en delstat, der ikke har tilsluttet sig\nSamme gave trukket fra som gave\nDet, et nedslag fra delstaten allerede giver tilbage"
     },
     "id_borne": {
       "allowed": "Løn op til 10 mio. Rp om måneden i de brancher, det dækker\nDin arbejdsgiver lægger det til din løn",
@@ -3317,15 +3361,15 @@
     },
     "de_alimony": {
       "allowed": "Underhold, med deres samtykke på Anlage U\nDeres sygeforsikring kommer oven i, tæller ikke med her",
-      "notAllowed": "Børnebidrag\nÉt engangsbeløb"
+      "notAllowed": "Børnebidrag"
     },
     "it_alimony": {
       "allowed": "Regelmæssige betalinger, som en domstol har fastsat",
       "notAllowed": "Børnebidrag\nÉt engangsbeløb"
     },
     "it_disabled_care": {
-      "allowed": "Sygeplejersker, terapeuter og plejepersonale, til dig eller nær familie",
-      "notAllowed": "Medicin og besøg: de er lægeudgifter"
+      "allowed": "Sygeplejersker, terapeuter, plejepersonale, praktiserende læger og medicin, til dig eller nær familie",
+      "notAllowed": "Speciallæger og operationer: de er lægeudgifter"
     },
     "it_music": {
       "allowed": "Konservatorier, kor, orkestre og registrerede musikskoler, fra 5 til 18",
@@ -3351,13 +3395,49 @@
       "allowed": "Kundebetalinger, salg og provisioner\nAlt, din virksomhed tjente i året",
       "notAllowed": "Din løn\nLån og dine egne penge sat ind"
     },
+    "br_business_expense": {
+      "allowed": "Husleje, strøm, telefon, forsyninger og personale til dit arbejde",
+      "notAllowed": "Brændstof, transport og parkering, medmindre du er handelsrepræsentant\nUdstyr og leasing\nPrivat forbrug"
+    },
+    "br_rental_expense": {
+      "allowed": "Ejendomsskat (IPTU) og fællesudgifter, du har betalt\nGebyrer til mægler, platform og opkrævning",
+      "notAllowed": "Reparationer, forsikring og forbedringer\nRenter og afdrag på lån"
+    },
+    "tr_business_income": {
+      "allowed": "Kundebetalinger, salg og provisioner\nAlt, din virksomhed tjente i året",
+      "notAllowed": "Din løn\nOverskud efter den enkle metode (basit usul)\nIndtægter fra indhold eller apps gennem den bankkonto, der trækker 15 %"
+    },
+    "tr_rental_expense": {
+      "allowed": "Reparationer, forsikring, ejendomsskat og mæglergebyrer\n5 % af det, én udlejet bolig kostede dig, i fem år, og den husleje, du selv betaler for din bolig, op til den husleje, du modtager",
+      "notAllowed": "Renter på lån\nForbedringer"
+    },
     "any_business_expense": {
       "allowed": "Udgifter kun til virksomheden\nSoftware, forsyninger, annoncer, rejser til kunder",
       "notAllowed": "Privat forbrug\nBøder"
     },
+    "no_rental_income": {
+      "allowed": "Husleje fra en ejendom, du ikke bor i\nKorttidsudlejning af din egen bolig eller dit feriehus, under 30 dage: indtast 85 % af det, der er over 15.000 kr",
+      "notAllowed": "En del af din egen bolig, der udlejes længere, hvis du selv bruger mindst halvdelen: det er skattefrit"
+    },
     "any_rental_income": {
       "allowed": "Husleje modtaget i året",
       "notAllowed": "Depositum, der skal tilbagebetales\nPenge fra salg af ejendommen"
+    },
+    "vn_rental_income": {
+      "allowed": "Husleje modtaget i året",
+      "notAllowed": "Korte ophold: de tæller som erhverv\nDepositum, der skal tilbagebetales"
+    },
+    "cn_rental_income": {
+      "allowed": "Husleje modtaget i året, minus de skatter, du har betalt af den",
+      "notAllowed": "Depositum, der skal tilbagebetales\nPenge fra salg af ejendommen"
+    },
+    "cn_repairs": {
+      "allowed": "Reparationer med en faktura, op til 800 ¥ om måneden",
+      "notAllowed": "Forbedringer og møbler"
+    },
+    "ie_rental_expense": {
+      "allowed": "Reparationer, forsikring, gebyrer til mægler og RTB, og renterne på lånet",
+      "notAllowed": "Local Property Tax\nAfdrag på selve lånet\nForbedringer"
     },
     "any_rental_expense": {
       "allowed": "Reparationer, forsikring, ejendomsskat og mæglergebyrer",

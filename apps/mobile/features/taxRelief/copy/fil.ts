@@ -38,6 +38,7 @@ const fil = {
   },
   year_hint: 'Kita mula {{start}} hanggang {{end}}',
   estimated: 'Tantiya',
+  apart: 'Hiwalay na binubuwisan',
   nothing_title: 'Walang personal income tax sa {{country}}',
   nothing_body: 'Walang kailangang i-claim o i-file.',
   non_resident:
@@ -89,7 +90,7 @@ const fil = {
   other_dates: 'Iba pang petsa',
   vn_rent_return: 'Return para sa upa (01/BĐS)',
   vn_employer: 'Ang employer mo ang nag-aayos nito para sa iyo',
-  vn_business_return: 'Return para sa negosyo (02/CNKD-TNCN)',
+  vn_business_return: 'Return para sa negosyo (02/CNKD-TNCN-QTT)',
   cn_business_return: 'Return para sa negosyo (经营所得 B表)',
   gb_register: 'Sabihin sa HMRC, kung hindi ka nag-file noong nakaraang taon',
   instalment: 'Hulog {{n}} sa {{count}}',
@@ -119,7 +120,7 @@ const fil = {
   se_other_income:
     'Mga pensiyon at iba pang kitang kinita sa trabaho sa return mo. May sariling tanong ang sickness at parental benefit, at may sariling row ang interes at dividend.',
   no_other_income:
-    'Mga pensiyon mula sa Nav o employer. Ang disability benefit at AAP ay sa sahod napupunta. May sarili nilang row ang interes at dividend.',
+    'Mga pensiyon mula sa Nav o employer. Ang disability benefit at AAP ay sa sahod napupunta. May sarili nilang row ang interes at dividend. Hindi kinukuwenta rito ang wealth tax.',
   dk_other_income:
     'Mga pensiyon, benepisyo, SU at iba pang kita na walang AM-bidrag. May sarili nilang row ang interes, dividend at gains.',
   br_other_income:
@@ -168,6 +169,7 @@ const fil = {
     estimated: 'Tinatantiya mula sa sahod mo hanggang makapaglagay ka ng totoong halaga.',
     group: 'Iisang limit na {{cap}} ang pinagsasaluhan ng mga ito.',
     on_return: 'Sa return mo: {{name}}',
+    cn_repairs: 'Ibinabawas sa upa bago ang buwis nito.',
     gb_pension:
       'Ang provider mo ang nagki-claim ng basic rate at siya na ang nagdaragdag nito. Ang bayad mo na lampas sa rate na iyon ay ibinabalik dito.',
     gb_gift_aid:
@@ -184,6 +186,9 @@ const fil = {
       'Ibinabawas sa kita mo para sa municipal at church tax, kaya halos isang-kapat ng halaga ang katumbas nito.',
     dk_interest:
       'Ibinabawas sa kita mo para sa municipal at church tax, na may maliit na dagdag na credit hanggang sa taunang limit.',
+    ph_payroll: 'Hindi na ito isinama ng employer mo sa taxable na sahod mo.',
+    br_full_tax:
+      'Ibinabawas sa buwis mo sa buong modelo, kapag lumampas ang mga claim mo sa flat na dalawampung porsiyentong diskuwento.',
     br_full:
       'Binibilang sa buong modelo, kapag lumampas ang mga claim mo sa flat na dalawampung porsiyentong diskuwento.',
     in_old: 'Binibilang sa lumang regime lang. Ang mas mura sa dalawang regime ang ginagamit.',
@@ -217,6 +222,7 @@ const fil = {
     ca_health_premium: 'Ontario Health Premium',
     ca_cpp: 'CPP sa negosyo mo',
     de_child_benefit: 'Child benefit na ibinawas',
+    de_trade_tax: 'Trade tax',
     fr_high_income: 'High-income contribution',
     nl_adjustment: 'Limit sa mga bawas sa pinakamataas na rate',
     nl_health: 'Kontribusyon sa health insurance (Zvw)',
@@ -226,6 +232,7 @@ const fil = {
     se_pension_fee: 'General pension fee',
     se_fees: 'Mga bayad sa libing, simbahan at public service',
     se_house_fee: 'Property fee',
+    se_pension_tax: 'Payroll tax sa ipon sa pensiyon',
     se_capital: 'Buwis sa kapital',
     no_bracket: 'Bracket tax',
     no_insurance: 'National insurance',
@@ -291,6 +298,10 @@ const fil = {
       'Ibigay sa employer mo ang mga resibo ng insurance, union dues at disability report: binibilang ang mga ito sa payroll, buwan-buwan.',
     tr_no_return:
       'Kung iisa ang employer mo at walang upa o negosyo, walang return na ifa-file. Pinal na ang buwis mo sa payroll.',
+    ua_single_quarterly:
+      'Hiwalay ang single-tax return (Декларація платника єдиного податку): i-file ito sa loob ng 40 araw pagkatapos ng bawat quarter, ang huli ay hanggang {{single}}.',
+    ua_single_yearly:
+      'Hiwalay ang single-tax return (Декларація платника єдиного податку): i-file ito isang beses sa isang taon, hanggang {{single}}.',
     nz_automatic:
       'Kusang kinukuwenta ng Inland Revenue ang buwis mo mula huling bahagi ng Mayo. Suriin ang resulta sa {{portal}}.',
     nz_other_costs:
@@ -383,7 +394,7 @@ const fil = {
     },
     kr_small_firm: {
       title: 'Income tax relief para sa maliit na kompanya',
-      info: 'Kung nag-apply ka lang para dito sa pamamagitan ng employer mo. Kabataan: 15 hanggang 34 noong sumali ka. Iba pa: 60 pataas, may kapansanan, o bumalik mula sa career break.',
+      info: 'Kung nag-apply ka lang para dito sa pamamagitan ng employer mo. Kabataan: 15 hanggang 34 noong sumali ka. Iba pa: 60 pataas, may kapansanan, o bumalik mula sa career break. Simula 2027, may ilang rehiyong nagbibigay ng hanggang 90% sa grupong Iba pa, hindi binibilang dito.',
       options: {
         none: 'Wala',
         youth: 'Kabataan (90%)',
@@ -403,9 +414,10 @@ const fil = {
       info: 'Binibilang lang ang upa, deposit loan at housing savings kapag walang bahay ang sambahayan mo sa 31 Disyembre.',
       options: {
         rent: 'Buwanang upa',
-        jeonse: 'Jeonse loan',
+        jeonse: 'Jeonse, may loan',
+        free: 'Walang sariling bahay, upa o loan',
         own: 'May-ari, may mortgage',
-        other: 'Wala sa mga ito',
+        paid: 'May-ari, walang mortgage',
       },
     },
     kr_mortgage_kind: {
@@ -434,7 +446,7 @@ const fil = {
     },
     th_trade: {
       title: 'Ano ang ginagawa ng negosyo mo?',
-      info: 'Karamihan ng mga negosyo ay puwedeng magbawas ng flat na bahagi para sa gastos, nang walang resibo. Binibilang ang tunay na gastos kapag mas mataas ito.',
+      info: 'Karamihan ng mga negosyo ay puwedeng magbawas ng flat na bahagi para sa gastos, nang walang resibo. Binibilang ang tunay na gastos kapag mas mataas ito, pero hindi sa bayad sa freelance: kalahati nito ang ibinabawas, hanggang ฿100,000 kasama ng sahod.',
       options: {
         shop: 'Tindahan, pagkain o transportasyon',
         freelance: 'Bayad sa freelance o komisyon',
@@ -456,14 +468,14 @@ const fil = {
     },
     jp_spouse_pay: {
       title: 'Sahod ng asawa mo sa taon',
-      info: 'Bago ang buwis; 0 kung wala. Lumiliit ang bawas kapag lampas ¥1.36 milyon at nawawala sa ¥2.07 milyon.',
+      info: 'Bago ang buwis; 0 kung wala. Lumiliit ang bawas kapag lampas ¥1.69 milyon at nawawala sa ¥2.07 milyon.',
     },
     jp_spouse_70: {
       title: '70 anyos na ba o pataas ang asawa mo?',
     },
     jp_blue: {
       title: 'Paano mo iniingatan ang mga libro mo?',
-      info: 'Kailangan ng pag-apruba mula sa tax office bago mag-15 Marso ng taon para sa blue return. Para sa upa mula sa wala pang sampung kuwarto o limang bahay, piliin ang simpleng libro.',
+      info: 'Kailangan ng pag-apruba mula sa tax office bago mag-15 Marso ng taon para sa blue return. Para sa upa mula sa wala pang sampung kuwarto o limang bahay, piliin ang simpleng libro. Simula 2027, walang bawas ang simpleng libro para sa negosyong may natanggap na lampas ¥10 milyon dalawang taon bago iyon.',
       options: {
         white: 'White return',
         simple: 'Blue, simpleng libro',
@@ -477,7 +489,8 @@ const fil = {
       info: 'Dito nakabatay kung magkano ang puwede mong ibayad sa iDeCo.',
       options: {
         employee: 'Empleyado',
-        companyPension: 'Empleyadong may company pension, o civil servant',
+        companyPension: 'Empleyadong may company pension',
+        civilServant: 'Civil servant',
         selfEmployed: 'Self-employed',
         spouse: 'Asawang dependent',
       },
@@ -488,13 +501,13 @@ const fil = {
     },
     jp_student_pay: {
       title: 'Sahod ng anak na 19 hanggang 22 anyos na mas malaki ang kita rito',
-      info: 'Sa pagitan ng ¥1.36 at ¥1.97 milyon, may mas maliit na halaga pa ring binibilang. Iwanang 0 kung wala.',
+      info: 'Buo ang bawas hanggang ¥1.59 milyon, at lumiliit hanggang ¥1.97 milyon. Iwanang 0 kung wala.',
     },
     jp_disability: {
       title: 'Mga disability, ikaw at pamilya mo kasama',
     },
     jp_widow: {
-      title: 'Babae ka bang mag-isang namumuhay matapos mamatayan o magdiborsyo?',
+      title: 'Babae ka bang walang partner matapos mamatayan ng asawa o magdiborsyo?',
       info: 'Pagkatapos ng diborsyo, kung may sinusuportahan ka lang.',
     },
     jp_working_student: {
@@ -502,7 +515,7 @@ const fil = {
     },
     jp_home_loan: {
       title: 'Nakukuha mo ba ang housing loan credit?',
-      info: 'Para sa loan na sampung taon o higit pa sa bahay na tinitirhan mo.',
+      info: 'Para sa loan na sampung taon o higit pa sa bahay na tinitirhan mo, na nilipatan mo sa nakaraang sampung taon, o 13 para sa ilan.',
       options: {
         none: 'Hindi',
         since2022: 'Lumipat mula 2022',
@@ -519,14 +532,15 @@ const fil = {
     },
     tw_cost_rate: {
       title: 'Cost rate ng freelance mong trabaho',
-      info: 'Kung walang libro, may standard na bahagi na binibilang na gastos: 20% para sa mga agent at programmer, 30% para sa abogado, 35% para sa accountant, 45% para sa mga performer. Binibilang ang tunay na gastos kapag mas mataas ito.',
+      info: 'Kung walang libro, may standard na bahagi na binibilang na gastos: 20% para sa mga programmer at karamihan ng agent, 26% para sa insurance agent, 30% para sa abogado, 35% para sa accountant, 45% para sa mga performer. Binibilang ang tunay na gastos kapag mas mataas ito. Para sa maliit na tindahan, ilagay sa ibang kita ang tubong itinakda ng tax office.',
     },
-    tw_couple_70: {
-      title: 'May 70 taong gulang pataas ba sa inyong dalawa?',
+    tw_seniors: {
+      title: 'Ilan sa inyo ang 70 pataas?',
+      info: 'Ikaw at ang asawa mo. Binibilang sa ibaba ang mga magulang, lolo at lola.',
     },
     tw_rents: {
       title: 'Umuupa ka ba ng tirahan?',
-      info: 'Hindi dapat may sariling bahay ang sambahayan, maliban kung umuupa ka sa ibang lugar para sa trabaho, pag-aaral o paggamot. Hindi na binibilang ang upa kapag may kita nang binubuwisan sa 20%.',
+      info: 'Hindi dapat may sariling bahay ang sambahayan, maliban kung umuupa ka sa ibang lugar para sa trabaho, pag-aaral o paggamot. Hindi na binibilang ang upa kapag may kita nang binubuwisan sa 20%, o dividend sa 28%.',
     },
     tw_dependants: {
       title: 'Iba pa sa sambahayan',
@@ -546,6 +560,7 @@ const fil = {
     },
     gb_blind: {
       title: 'Nakarehistro ka ba bilang severely sight impaired?',
+      info: 'Sa Scotland at Northern Ireland, piliin ang Oo kapag hindi ka makagawa ng trabahong nangangailangan ng paningin.',
     },
     gb_pensioner: {
       title: 'Lampas ka na ba sa State Pension age noong 6 Abril {{year}}?',
@@ -599,8 +614,17 @@ const fil = {
     ie_people: {
       title: 'Alin sa mga ito ang naaangkop?',
     },
+    us_resident: {
+      title: 'US citizen, green card holder o residente ka ba ng US?',
+      info: 'Nagfa-file ang mga citizen at green card holder saan man sila nakatira.',
+    },
     us_spouse_plan: {
       title: 'May retirement plan ba sa trabaho ang asawa mo?',
+      info: 'Kung hiwalay kayong nagfa-file at hiwalay na nakatira buong taon, piliin ang Hindi.',
+    },
+    us_under_24: {
+      title: 'Wala ka pa bang 24 anyos?',
+      info: 'Kapag wala pang 24, bihirang ibayad ang college credit nang lampas sa buwis mo.',
     },
     us_status: {
       title: 'Filing status',
@@ -749,6 +773,9 @@ const fil = {
         helpless: 'Helpless o bulag',
       },
     },
+    de_private_health: {
+      title: 'Pribadong health insurance',
+    },
     de_benefits: {
       title: 'Parental, unemployment o sick pay na natanggap mo',
       info: 'Elterngeld, Arbeitslosengeld, Kurzarbeitergeld o Krankengeld. Walang buwis ito, pero tinataasan nito ang rate sa iba mong kita.',
@@ -817,6 +844,10 @@ const fil = {
       title: 'Ikaw lang ba ang kasama nila sa bahay?',
       info: 'Sa 1 Enero, walang partner (box T).',
     },
+    fr_low_tax: {
+      title: 'Mas mababa ba sa €61 ang buwis ng sambahayan mo sa kita noong 2025?',
+      info: 'Kung oo, nananatili para sa 2026 ang luma at mas mataas na limit ng sampung porsiyentong bawas sa mga pensiyon.',
+    },
     fr_raised_alone: {
       title: 'Mag-isa mo bang pinalaki ang isang anak sa loob ng limang taon?',
       info: 'At mag-isa ka ngayong nakatira (box L).',
@@ -844,7 +875,7 @@ const fil = {
     },
     nl_annuity_room: {
       title: 'Annuity room (jaarruimte)',
-      info: 'Mula sa calculator ng Belastingdienst. Kapag 0, 30% ito ng kita mo na lampas sa takdang halaga; kung may pensiyon sa trabaho, mas maliit ang room mo.',
+      info: 'Mula sa calculator ng Belastingdienst. Kapag 0, 30% ito ng kita mo na lampas sa takdang halaga; kung may pensiyon sa trabaho, mas maliit ang room mo. Idagdag ang hindi nagamit na room ng mga nakaraang taon (reserveringsruimte).',
     },
     nl_born_1945: {
       title: 'Ipinanganak ka ba bago mag-1946?',
@@ -962,7 +993,7 @@ const fil = {
     },
     it_before_2025: {
       title: 'Alin sa mga ito ang bago mag-2025?',
-      info: 'Kapag lampas €75,000 ang kita, nananatili ang mga ito sa labas ng limit sa gastos.',
+      info: 'Kapag lampas €75,000 ang kita, nananatili ang mga ito sa labas ng limit sa gastos. Kalahati ng renovation na binayaran bago mag-2025 ang ibinabalik, para sa anumang bahay.',
       options: {
         mortgage: 'Ang loan para sa bahay mo',
         insurance: 'Ang life o accident insurance mo',
@@ -1080,7 +1111,7 @@ const fil = {
     },
     ph_regime: {
       title: 'Paano binubuwisan ang negosyo mo?',
-      info: 'Pinipili sa unang quarter, para sa buong taon. Kapag lampas ₱3 milyon ang benta, hindi na umiiral ang 8% na rate, at ang karaniwang mga rate ang ipinapataw. Sa dalawa pa, magbabayad ka rin ng 3% na percentage tax kada quarter maliban kung VAT-registered ka. Ang mga bahay na pinauupahan nang hanggang ₱15,000 kada buwan ay walang ganitong buwis.',
+      info: 'Pinipili sa unang quarter, para sa buong taon. Kapag lampas ₱3 milyon ang benta, natatapos ang 8% na rate at ang karaniwang mga rate ang ipinapataw: piliin na ang Itemized na gastos. Sa dalawa pa, magbabayad ka rin ng 3% na percentage tax kada quarter maliban kung VAT-registered ka. Ang mga bahay na pinauupahan nang hanggang ₱15,000 kada buwan ay walang ganitong buwis.',
       options: {
         eight: '8% ng benta',
         standard: 'Standard deduction, 40% ng benta',
@@ -1102,6 +1133,9 @@ const fil = {
       title: 'Magkaiba ba ang bayan ng tirahan at trabaho mo?',
       info: 'Walang allowance para rito mula sa employer mo.',
     },
+    pl_several_jobs: {
+      title: 'May mahigit isang trabaho ka ba nang sabay?',
+    },
     pl_regime: {
       title: 'Paano binubuwisan ang negosyo mo?',
       options: {
@@ -1115,8 +1149,8 @@ const fil = {
       info: '8.5% para sa karamihan ng serbisyo, 12% para sa IT, 3% para sa kalakalan, hanggang 17% para sa mga propesyon.',
     },
     pl_disabled: {
-      title: 'May disability certificate ka ba?',
-      info: 'O disability pension. Binibilang sa ibaba ang sa anak.',
+      title: 'May disability certificate ka ba, o ang taong sinusuportahan mo?',
+      info: 'O disability pension. Puwede kang mag-claim para sa asawa, magulang o kapatid na maliit ang kita. Binibilang sa ibaba ang sa anak.',
     },
     pl_filing: {
       title: 'Paano ka nagfa-file?',
@@ -1158,9 +1192,14 @@ const fil = {
       title: 'Property fee ng bahay mo',
       info: 'Ang bahagi mo nito, sa pre-filled return mo. Iwanang 0 kung apartment.',
     },
-    se_north: {
-      title: 'Nakatira ka ba sa munisipyong nasa hilaga o inland?',
-      info: 'Isa sa nasa listahan para sa regional tax reduction.',
+    se_place: {
+      title: 'Saan ka nakatira?',
+      info: 'Mas mababa ang bayad sa libing sa Stockholm. May regional tax reduction ang ilang munisipyo sa hilaga at inland: tingnan ang listahan ng Skatteverket.',
+      options: {
+        elsewhere: 'Ibang lugar sa Sweden',
+        stockholm: 'Munisipyo ng Stockholm',
+        north: 'Munisipyong may tax reduction',
+      },
     },
     no_resident: {
       title: 'Binubuwisan ka ba bilang resident?',
@@ -1218,6 +1257,7 @@ const fil = {
     },
     dk_pensioner: {
       title: 'Pensiyonado ka ba?',
+      info: 'Kung may folkepension, førtidspension, seniorpension o tidlig pension ka. Hindi binibilang ang pensiyon sa trabaho o pribadong pensiyon lang.',
     },
     dk_family: {
       title: 'Mga anak',
@@ -1229,6 +1269,18 @@ const fil = {
     tr_declared: {
       title: 'Napupunta ba sa return ang sahod mo?',
       info: 'Kapag dalawa o higit pa ang employer, kung lahat maliban sa isa ay nagbayad sa iyo ng higit sa 400,000 TL na sahod na may buwis noong 2026 (mga 511,000 TL sa 2027). O kapag lampas 5,300,000 TL ang kabuuan (mga 6,774,000 TL).',
+    },
+    tr_abroad: {
+      title: 'May kita ka ba mula sa ibang bansa, o malaking dividend?',
+      info: 'Kung oo, magfa-file ka ng return sa Marso para sa mga ito.',
+    },
+    tr_trade: {
+      title: 'Ano ang negosyo mo?',
+      info: 'Huwag isama ang tubo sa simpleng paraan (basit usul), at ang kita sa content o app sa bank account na nagkakaltas ng 15%: wala nang iba pang buwis ang mga ito.',
+      options: {
+        trader: 'Kalakalan',
+        freelance: 'Freelance na propesyon',
+      },
     },
     tr_disability: {
       title: 'Antas ng disability',
@@ -1258,9 +1310,12 @@ const fil = {
     },
     ua_trade: {
       title: 'Paano binubuwisan ang negosyo mo?',
-      info: 'Hiwalay na binabayaran ang social contributions (ЄСВ) at hindi binibilang dito.',
+      info: 'Hiwalay na binabayaran ang social contributions (ЄСВ) at hindi binibilang dito. Para sa group 1 at 2, ang pinakamataas na puwedeng singilin ng konseho ang ginagamit.',
       options: {
-        single: 'Single tax, group 3 (5% at 1% levy)',
+        group3: 'Single tax, group 3 (5% at 1% levy)',
+        group3vat: 'Single tax, group 3 na may VAT (3% at 1% levy)',
+        group2: 'Single tax, group 2 (takdang halaga)',
+        group1: 'Single tax, group 1 (takdang halaga)',
         general: 'General system',
         professional: 'Independent na propesyon',
       },
@@ -1325,7 +1380,7 @@ const fil = {
     },
     in_trade: {
       title: 'Paano binubuwisan ang negosyo mo?',
-      info: 'Puwedeng ituring ng maliit na negosyo ang isang takdang bahagi ng mga natanggap nito bilang tubo, nang walang libro: mga propesyon hanggang ₹50 lakh, iba pa hanggang ₹2 crore, o ₹75 lakh at ₹3 crore kung hindi hihigit sa 5% ang cash. Higit pa riyan, kailangan ng libro.',
+      info: 'Puwedeng ituring ng maliit na negosyo ang isang takdang bahagi ng mga natanggap nito bilang tubo, nang walang libro: mga propesyon hanggang ₹50 lakh, iba pa hanggang ₹2 crore, o ₹75 lakh at ₹3 crore kung hindi hihigit sa 5% ang cash. Ang mga propesyon ay abogasya, medisina, engineering, arkitektura, accounting, technical consulting, interior design, IT, company secretary at pelikula. Kailangan ng libro para sa commission at agency na trabaho.',
       options: {
         profession: 'Propesyon, 50% ng natanggap',
         online: 'Kalakalang binayaran sa bangko, 6%',
@@ -1349,6 +1404,9 @@ const fil = {
         severe: '80% o higit pa',
       },
     },
+    in_senior_spouse: {
+      title: '60 pataas na ba ang asawa mo?',
+    },
     in_senior_parents: {
       title: '60 anyos o pataas ba ang isa sa mga magulang mo?',
     },
@@ -1369,10 +1427,10 @@ const fil = {
     },
     cn_trade: {
       title: 'Anong uri ng kita sa negosyo?',
-      info: 'Ang mga fee para sa serbisyo (劳务报酬) ay inaayos kasama ng sahod mo. May sariling return ang sole trader (个体工商户), sa kalahati ng buwis sa ngayon.',
+      info: 'Ang mga fee para sa serbisyo (劳务报酬) ay inaayos kasama ng sahod mo. May sariling return ang sole trader (个体工商户), sa kalahati ng buwis sa ngayon; doble ng ipinapakita ang binabayaran ng partner o ng may-ari ng sole-owner firm.',
       options: {
         fees: 'Bayad sa serbisyo',
-        trader: 'Rehistradong negosyo',
+        trader: 'Sole trader (个体工商户)',
       },
     },
     cn_rent: {
@@ -1381,7 +1439,7 @@ const fil = {
       options: {
         none: 'Hindi',
         big: 'Municipality, kabisera ng probinsiya o lungsod na tulad ng Shenzhen',
-        middle: 'Ibang lungsod na may mahigit isang milyong residente',
+        middle: 'Ibang lungsod na may mahigit isang milyong rehistradong residente',
         small: 'Mas maliit na lungsod',
       },
     },
@@ -1404,9 +1462,20 @@ const fil = {
         both: 'Pareho',
       },
     },
+    cn_let: {
+      title: 'Ano ang pinapaupahan mo?',
+      options: {
+        home: 'Bahay',
+        shop: 'Tindahan, opisina o parking space',
+      },
+    },
+    cn_months: {
+      title: 'Mga buwang hindi binibilang sa {{year}}',
+      info: 'Kada buwan binibilang ang bawat halaga: ang upa mula sa simula ng lease, ang loan mula sa unang hulog, ang anak mula sa pagsilang, ang magulang mula sa buwan na mag-60 siya. Iwanang 0 para sa buong taon.',
+    },
     cn_children: {
-      title: 'Mga anak na wala pang 3, o nasa full-time na pag-aaral',
-      info: 'Mula pagsilang hanggang katapusan ng full-time na pag-aaral, kasama ang doctorate. Isang magulang ang kumukuha ng lahat, o tig-kalahati.',
+      title: 'Mga anak, mula pagsilang hanggang katapusan ng full-time na pag-aaral',
+      info: 'Kasama ang doctorate. Isang magulang ang kumukuha ng lahat, o tig-kalahati.',
     },
     cn_elders: {
       title: '60 anyos o pataas ba ang isa sa mga magulang mo?',
@@ -1482,13 +1551,18 @@ const fil = {
     },
     id_marital: {
       title: 'Katayuang sibil sa 1 Enero',
-      info: 'Ang asawang babaeng may isang employer ay may sarili niyang final tax. Idinadagdag ang kita niya kapag may negosyo siya o maraming employer.',
+      info: 'Ang asawang babaeng may isang employer ay may sarili niyang final tax. Idinadagdag ang kita niya kapag may negosyo siya o maraming employer. Kapag tig-isa kayo ng return, dahil hiwalay ang ari-arian (PH) o pinili ito ng asawang babae (MT), iisang buwis sa pinagsamang kita ang hinahati ayon sa kita ng bawat isa.',
       options: {
         single: 'Single',
         apart: 'May asawa, hindi idinadagdag ang kita ng asawa ko',
         wife: 'May asawang babae, sa sarili kong sahod',
         added: 'May asawa, parehong kita sa isang return',
+        split: 'May asawa, at tig-isa kami ng return',
       },
+    },
+    id_spouse_net: {
+      title: 'Net na kita ng asawa mo sa taon',
+      info: 'Pagkatapos ibawas ang gastos sa trabaho at kontribusyon sa pensiyon, gaya ng nasa sarili niyang return.',
     },
     id_spouse_pay: {
       title: 'Galing ba sa trabaho ang kabilang kita?',
@@ -1576,10 +1650,10 @@ const fil = {
     kr_children_older: 'Ipinanganak hanggang 2016',
     kr_children_younger: 'Ipinanganak mula 2017',
     kr_newborns: 'Ipinanganak o inampon ngayong tax year',
-    kr_parents: 'Mga magulang na 60 pataas',
+    kr_parents: 'Mga magulang o kapatid na 60 pataas',
     kr_seniors: 'Sa lahat ng ito at ikaw, 70 pataas',
     kr_disabled: 'Sa lahat ng ito at ikaw, may disability o malubhang sakit',
-    kr_university: 'Mga anak sa unibersidad',
+    kr_university: 'Pamilyang nasa unibersidad, anuman ang kita nila',
     th_children_first: 'Mga anak',
     th_children_later: 'Pangalawang anak o mas huli, ipinanganak mula 2018',
     th_parents: 'Mga magulang',
@@ -1593,13 +1667,14 @@ const fil = {
     tw_minors: 'Mga anak mo, 7-17',
     tw_students: 'Mga anak sa unibersidad',
     tw_others: 'Mga magulang at iba pang dependant',
-    tw_over70: "Sa iyo, asawa, mga magulang at lolo't lola, ang 70 pataas",
+    tw_over70: 'Sa mga magulang, lolo at lola mo, ang 70 pataas',
     tw_disabled: 'Sa lahat ng ito at ikaw, may disability card',
     tw_in_care: 'Sa lahat ng ito at ikaw, nangangailangan ng long-term care',
     gb_children: 'Mga anak',
     ie_courses: 'Mga third-level na kurso na binabayaran mo ang fee',
     ie_incapacitated: 'Mga anak na permanenteng incapacitated',
     ie_relatives: 'Mga kamag-anak na sinusuportahan mo',
+    ie_insured_children: 'Mga anak sa health policy na binabayaran ng employer mo',
     ie_blind: 'Ikaw o ang asawa mo, bulag',
     us_in_care: 'Mga anak na wala pang 13, o may disability, sa day care',
     us_dependents: 'Iba pang dependent',
@@ -1644,6 +1719,10 @@ const fil = {
     cn_whole: 'Kini-claim ko nang buo',
     cn_shared: 'Hati nang kalahati',
     cn_siblings: 'Mga kapatid',
+    cn_months_home: 'Walang upa o loan',
+    cn_months_study: 'Walang degree course',
+    cn_months_child: 'Bago ipinanganak ang anak',
+    cn_months_elder: 'Bago nag-60 ang magulang mo',
     ca_infirm:
       'Mga adultong kamag-anak na mababa ang kita at umaasa sa iyo dahil sa sakit o kapansanan',
   },
@@ -1726,7 +1805,7 @@ const fil = {
     },
     hk_home_loan: {
       title: 'Interes sa home loan',
-      allowed: 'Bahagi mo ng interes sa bahay na tinitirhan mo',
+      allowed: 'Bahagi mo ng interes sa bahay na tinitirhan mo\nPara sa 20 tax year sa kabuuan',
       not_allowed: 'Mga bayad sa mismong loan\nInteres bago ka lumipat',
     },
     hk_mpf: {
@@ -1755,7 +1834,8 @@ const fil = {
     },
     hk_fertility: {
       title: 'Fertility treatment',
-      allowed: 'IVF at mga kaugnay na test at gamot sa licensed na center sa Hong Kong',
+      allowed:
+        'IVF at mga kaugnay na test at gamot sa licensed na center sa Hong Kong, may pirmadong patunay nito',
       not_allowed:
         'Treatment sa labas ng Hong Kong\nPag-freeze ng egg nang walang medikal na dahilan',
     },
@@ -1798,9 +1878,9 @@ const fil = {
     vn_medical: {
       title: 'Gastos sa medikal',
       allowed:
-        'Treatment sa Vietnam para sa iyo o sa dependant\nAng invoice at ang listahan ng gastos ng ospital',
+        'Treatment sa Vietnam na nasa listahan ng health insurance, para sa iyo o sa dependant\nAng invoice at ang listahan ng gastos ng ospital',
       not_allowed:
-        'Ang binayaran ng insurance o ng employer mo\nTreatment sa ibang bansa, o return na inaayos ng employer mo',
+        'Treatment na wala sa listahang iyon, o sa ibang bansa\nAng binayaran ng insurance o ng employer mo\nReturn na inaayos ng employer mo',
     },
     vn_tuition: {
       title: 'Tuition',
@@ -1861,13 +1941,14 @@ const fil = {
     kr_credit_card: {
       title: 'Credit card',
       allowed:
-        'Pang-araw-araw na gastos na lampas sa ikaapat na bahagi ng sahod mo\nMga card ng asawa, magulang at anak mo, kung maliit ang kita nila',
+        'Pang-araw-araw na gastos na lampas sa ikaapat na bahagi ng sahod mo\nMga card ng asawa, magulang at anak mo, kung maliit ang kita nila\nSimula 2027, pati pamasahe sa bus at tren',
       not_allowed:
         'Mga utility, buwis at bagong kotse\nSchool fee, gastos sa ibang bansa, o card ng kapatid',
     },
     kr_debit_card: {
       title: 'Debit card at cash receipt',
-      allowed: 'Mga debit card at cash na may cash receipt (현금영수증)',
+      allowed:
+        'Mga debit card at cash na may cash receipt (현금영수증)\nSimula 2027, pati pamasahe sa bus at tren',
       not_allowed:
         'Mga utility, buwis at bagong kotse\nAng binibilang mo na bilang upa o insurance',
     },
@@ -1901,14 +1982,15 @@ const fil = {
     kr_mortgage: {
       title: 'Interes sa mortgage',
       allowed: 'Interes sa sarili mong loan para sa nag-iisa mong bahay',
-      not_allowed: 'Mga bayad sa mismong loan\nIkalawang bahay, o bahay na lampas sa price limit',
+      not_allowed:
+        'Mga bayad sa mismong loan\nIkalawang bahay, o bahay na lampas sa price limit\nSimula 2027, bagong loan sa bahay na hindi mo tinitirhan',
     },
     kr_rent: {
       title: 'Buwanang upa',
       allowed:
         'Upa sa flat, officetel o goshiwon kung saan ka nakarehistro\nMga transfer at ang lease bilang patunay\nSimula 2027, 17% ang makukuha ng mga batang empleyado, hindi binibilang dito',
       not_allowed:
-        'Ang deposito\nSahod na lampas ₩80 milyon, o kita ng bawat uri na lampas ₩70 milyon\nUpa na binilang bilang gastos sa card',
+        'Ang deposito\nSahod na lampas ₩80 milyon, o kita ng bawat uri na lampas ₩70 milyon\nBahay na lampas 85 m² at may opisyal na presyong lampas ₩400 milyon\nUpa na binilang bilang gastos sa card',
     },
     kr_umbrella: {
       title: 'Yellow Umbrella',
@@ -1918,7 +2000,8 @@ const fil = {
     kr_growth_fund: {
       title: 'National growth fund',
       allowed: 'Mga bayad sa 국민성장펀드 account mula Mayo 2026',
-      not_allowed: 'Perang kinuha sa loob ng tatlong taon',
+      not_allowed:
+        'Perang kinuha sa loob ng tatlong taon\nSinumang may mahigit ₩20 milyong interes at dividend sa isa sa nakaraang tatlong taon',
     },
     kr_medical_self: {
       title: 'Medikal: ikaw, 65+, maliliit na bata',
@@ -1949,9 +2032,10 @@ const fil = {
       not_allowed: 'Mga pribadong academy para sa mga mag-aaral',
     },
     kr_education_university: {
-      title: 'Fee sa unibersidad ng mga anak',
-      allowed: 'Tuition ng anak na sinusuportahan mo',
-      not_allowed: 'Graduate school ng pamilya\nAng binayaran ng scholarship',
+      title: 'Fee sa unibersidad ng pamilya',
+      allowed: 'Tuition ng anak, asawa o kapatid, anuman ang kita nila',
+      not_allowed:
+        'Graduate school ng pamilya\nAng binayaran ng scholarship o ng sariling loan ng estudyante',
     },
     kr_insurance: {
       title: 'Insurance',
@@ -1976,7 +2060,8 @@ const fil = {
     },
     kr_hometown: {
       title: 'Hometown donation',
-      allowed: 'Ang sarili mong regalo sa bayang hindi mo tinitirhan',
+      allowed:
+        'Ang sarili mong regalo sa bayang hindi mo tinitirhan\nSimula 2027, mas malaki ang balik ng mga regalo sa ilang rehiyon, hindi binibilang dito',
       not_allowed: 'Regalong nasa pangalan ng iba',
     },
     kr_political: {
@@ -1986,7 +2071,7 @@ const fil = {
     },
     th_expenses: {
       title: 'Gastos sa pagtatrabaho',
-      allowed: 'Lahat ng may sahod: kalahati nito, hanggang sa limit',
+      allowed: 'Sahod at bayad sa freelance: kalahati ng mga ito, hanggang sa limit',
     },
     th_senior: {
       title: '65 pataas, o may disability',
@@ -2092,17 +2177,19 @@ const fil = {
     th_new_home: {
       title: 'Pagpapatayo ng bagong bahay',
       allowed:
-        'Kontratang nilagdaan mula Abril 9, 2024 hanggang Disyembre 31, 2025, sa taon na natapos ang bahay\nAng buong milyon lang ng presyo ang binibilang',
-      not_allowed: 'Renovation\nMga kontratang pinirmahan nang mas huli',
+        'Ang binayaran mo sa VAT-registered na builder mula Abril 9, 2024 hanggang Disyembre 31, 2025, sa taon na natapos ang bahay\nBuong milyon lang ang binibilang',
+      not_allowed:
+        'Anumang binayaran mula Enero 2026\nGawang sinimulan sa labas ng mga petsang iyon, at renovation',
     },
     th_art: {
       title: 'Thai art',
       allowed: 'Visual art ng mga national, Silpathorn o rehistradong artist, may tax invoice',
-      not_allowed: 'Mga print at souvenir mula sa ibang nagbebenta',
+      not_allowed: 'Gawa ng ibang artist, at mga souvenir',
     },
     th_political: {
       title: 'Donasyon sa political party',
-      allowed: 'Mga regalo ng mga Thai national sa rehistradong partido',
+      allowed:
+        'Mga regalo ng mga Thai national sa rehistradong partido\nSimula 2027, sa pamamagitan lang ng e-Donation',
       not_allowed: 'Mga regalo mula sa kumpanya',
     },
     th_donations_double: {
@@ -2137,7 +2224,8 @@ const fil = {
     },
     jp_disability: {
       title: 'Disability',
-      allowed: 'Ikaw, ang asawa mo o dependant sa anumang edad, may disability certificate',
+      allowed:
+        'Ikaw, o ang asawa o kamag-anak na sinusuportahan mo na may sahod na hanggang ¥1.36 milyon\nDisability certificate, o pagkilala ng munisipyo mula edad 65',
     },
     jp_alone: {
       title: 'Single parent o biyuda',
@@ -2261,7 +2349,7 @@ const fil = {
     tw_care: {
       title: 'Long-term care',
       allowed:
-        'Care level 2 hanggang 8, o 90 araw sa care home\nHanggang sa may kitang binubuwisan nang 20%',
+        'Care level 2 hanggang 8 na may ginamit na serbisyo, 90 araw sa care home, o kwalipikado sa dayuhang tagapag-alaga\nHanggang sa may kitang binubuwisan nang 20%, o dividend nang 28%',
     },
     tw_living: {
       title: 'Basic living difference',
@@ -2277,7 +2365,7 @@ const fil = {
       title: 'Tuition sa unibersidad',
       allowed: 'Mga fee ng anak sa unibersidad o kolehiyo, kahit sa ibang bansa',
       not_allowed:
-        'Mga fee mo o ng asawa mo\nAng unang tatlong taon ng limang-taong kolehiyo\nAng binayaran ng gobyerno',
+        'Mga fee mo o ng asawa mo\nAng open university, at ang unang tatlong taon ng limang-taong kolehiyo\nAng binayaran ng gobyerno',
     },
     tw_social: {
       title: 'Health at social insurance',
@@ -2345,7 +2433,8 @@ const fil = {
     },
     gb_blind: {
       title: 'Blind Person’s Allowance',
-      allowed: 'Sinumang nakarehistro bilang severely sight impaired',
+      allowed:
+        'Sinumang nakarehistro bilang severely sight impaired\nSa Scotland at Northern Ireland, sinumang hindi makagawa ng trabahong nangangailangan ng paningin',
     },
     gb_subscriptions: {
       title: 'Professional fees',
@@ -2470,8 +2559,9 @@ const fil = {
     },
     ie_rent: {
       title: 'Upa',
-      allowed: 'Ang bahay mo, o ang tinitirhan ng anak na estudyante sa aprubadong tuluyan',
-      not_allowed: 'Mga deposito at bill\nMga tenancy na may HAP o RAS, o may magulang na landlord',
+      allowed: 'Ang bahay mo, o ang tinitirhan ng anak na estudyante habang may klase',
+      not_allowed:
+        'Mga deposito at bill\nMga tenancy na may HAP o RAS, o may kamag-anak na landlord',
     },
     ie_tuition: {
       title: 'Fee sa kolehiyo',
@@ -2487,13 +2577,14 @@ const fil = {
     },
     ie_employer_insurance: {
       title: 'Health insurance mula sa trabaho',
-      allowed: 'Ang premium na binayaran ng employer mo para sa iyo',
+      allowed: 'Ang premium na binayaran ng employer mo para sa iyo at sa pamilya mo',
       not_allowed: 'Policy na ikaw mismo ang nagbabayad: mas mura na ito',
     },
     ie_pension: {
       title: 'Mga bayad sa pension',
       allowed: 'Mga AVC, PRSA o RAC na ikaw mismo ang nagbayad',
-      not_allowed: 'Ang kinuha na ng payroll bago ang buwis\nMga kontribusyon ng employer mo',
+      not_allowed:
+        'Ang kinuha na ng payroll bago ang buwis\nMga kontribusyon ng employer mo\nMy Future Fund',
     },
     ie_flat_rate: {
       title: 'Flat rate na gastos',
@@ -2575,7 +2666,8 @@ const fil = {
     },
     us_goods: {
       title: 'Mga naibigay na gamit',
-      allowed: 'Mga damit, muwebles at share na ibinigay sa charity, sa halaga nila ngayon',
+      allowed:
+        'Mga damit, muwebles at iba pang gamit na ibinigay sa charity, sa halaga nila ngayon\nMga share na hawak nang mahigit isang taon, hanggang 30% ng kita mo',
       not_allowed: 'Ang oras mo\nMga gamit na hindi maayos ang kondisyon',
     },
     us_mortgage: {
@@ -2611,7 +2703,8 @@ const fil = {
     },
     us_educator: {
       title: 'Gastos ng educator',
-      allowed: 'Mga gamit sa silid-aralan para sa mga guro at aide, kindergarten hanggang grade 12',
+      allowed:
+        'Mga gamit sa silid-aralan para sa mga guro at aide, early childhood hanggang grade 12',
       not_allowed: 'Homeschooling',
     },
     us_se_health: {
@@ -2620,9 +2713,15 @@ const fil = {
       not_allowed: 'Mga buwang may bukas na plan sa trabaho para sa iyo',
     },
     us_se_pension: {
-      title: 'SEP o solo plan',
-      allowed: 'Ang mga bayad mo sa SEP IRA o solo 401(k)',
-      not_allowed: 'Roth plan',
+      title: 'SEP IRA',
+      allowed: 'Ang mga bayad mo sa SEP o SIMPLE IRA para sa negosyo mo',
+      not_allowed: 'Roth plan\nMga bayad para sa mga empleyado mo, na gastos ng negosyo',
+    },
+    us_solo_401k: {
+      title: 'Solo 401(k)',
+      allowed:
+        'Ang mga bayad mo bilang may-ari at bilang empleyado, walang tauhan maliban sa asawa mo',
+      not_allowed: 'Roth plan\nAng bahagi ng taunang limit na nagamit mo sa 401(k) sa trabaho',
     },
     us_overtime: {
       title: 'Overtime',
@@ -2632,7 +2731,8 @@ const fil = {
     us_tips: {
       title: 'Mga tip',
       allowed: 'Mga cash at card tip sa mga trabahong nasa listahan ng IRS',
-      not_allowed: 'Mga awtomatikong service charge',
+      not_allowed:
+        'Mga awtomatikong service charge\nMga tip na lampas sa tubo ng sarili mong negosyo',
     },
     us_car_loan: {
       title: 'Interes sa car loan',
@@ -2755,7 +2855,8 @@ const fil = {
     },
     au_political: {
       title: 'Mga political donation',
-      allowed: 'Mga regalo at membership fee sa rehistradong partido o independent',
+      allowed:
+        'Mga regalo at membership fee sa mga rehistradong partido, hanggang $1,500\nMga regalo sa mga independent, hanggang $1,500',
       not_allowed: 'Mga regalo ng negosyo',
     },
     au_spouse_super: {
@@ -2776,7 +2877,8 @@ const fil = {
     au_franking: {
       title: 'Franking credit',
       allowed: 'Mga credit sa dividend statement mo, kasama rin sa iba mong kita',
-      not_allowed: 'Mga dividend mula sa share na hawak nang wala pang 45 araw',
+      not_allowed:
+        'Mga share na hawak nang wala pang 45 araw, kapag umabot na sa $5,000 kada taon ang mga credit mo',
     },
     ca_basic: {
       title: 'Basic personal amount',
@@ -2869,7 +2971,8 @@ const fil = {
     ca_investment_costs: {
       title: 'Gastos sa investment',
       allowed: 'Interes sa perang inutang para kumita\nMga fee sa taxable account',
-      not_allowed: 'Mga fee ng RRSP, FHSA o TFSA\nMga trading commission',
+      not_allowed:
+        'Mga fee ng RRSP, FHSA o TFSA\nMga trading commission\nLoan para sa bagay na capital gains lang ang puwedeng kitain',
     },
     ca_medical: {
       title: 'Gastos sa medikal',
@@ -2879,7 +2982,8 @@ const fil = {
     },
     ca_training: {
       title: 'Canada training credit',
-      allowed: 'Kalahati ng mga fee mo sa kurso, hanggang sa limit sa notice of assessment mo',
+      allowed:
+        'Kalahati ng mga fee mo sa kurso, hanggang sa limit sa notice of assessment mo\nIlagay rin ang mga fee sa Tuition',
       not_allowed: 'Sinumang wala pang 26 o lampas 65',
     },
     ca_tuition: {
@@ -2905,8 +3009,9 @@ const fil = {
     },
     ca_educator: {
       title: 'Gamit sa paaralan',
-      allowed: 'Mga gamit na binayaran ng guro o early childhood educator',
-      not_allowed: 'Mga computer at muwebles\nAng ibinalik ng paaralan',
+      allowed:
+        'Mga gamit na binayaran ng guro o early childhood educator\nComputer o printer na hindi ibinigay ng paaralan',
+      not_allowed: 'Muwebles\nAng ibinalik ng paaralan',
     },
     ca_support_worker: {
       title: 'Support worker credit',
@@ -2990,7 +3095,7 @@ const fil = {
     },
     de_health: {
       title: 'Health insurance',
-      allowed: 'Statutory cover, line 25, o basic private cover',
+      allowed: 'Statutory cover, line 25\nBasic private cover, bawas ang bahagi ng employer mo',
       not_allowed: 'Mga extra gaya ng private room',
     },
     de_care: {
@@ -3052,6 +3157,12 @@ const fil = {
         'Ang buong gastos sa insulation, bintana o heating: ilagay ito ulit sa bawat isa sa tatlong taon, anim na pitong bahagi nito sa ikatlo\nSarili mong bahay, mahigit 10 taon na',
       not_allowed: 'Bahay na pinapaupahan mo\nGawaing may public subsidy',
     },
+    de_energy_2027: {
+      title: 'Energy renovation',
+      allowed:
+        'Ang buong gastos sa insulation, bintana o heating: ilagay ito ulit sa bawat isa sa tatlong taon\nSarili mong bahay, mahigit 10 taon na',
+      not_allowed: 'Bahay na pinapaupahan mo\nGawaing may public subsidy',
+    },
     de_donations: {
       title: 'Mga donasyon',
       allowed: 'Mga charity, simbahan at foundation',
@@ -3060,7 +3171,7 @@ const fil = {
     de_party: {
       title: 'Mga donasyon sa partido',
       allowed: 'Mga regalo at dues sa political party',
-      not_allowed: 'Mga regalo sa campaign na hindi partido',
+      not_allowed: 'Mga partidong inalisan ng karapatan sa pondo ng estado',
     },
     fr_ten: {
       title: '10% para sa gastos sa trabaho',
@@ -3118,7 +3229,8 @@ const fil = {
     },
     fr_union: {
       title: 'Union dues',
-      allowed: 'Mga union ng empleyado at pensioner',
+      allowed:
+        'Mga union ng empleyado at pensioner, hanggang 1% ng sariling sahod o pensiyon ng miyembro',
       not_allowed: 'Mga dues na binibilang mo na sa actual work costs',
     },
     fr_sme: {
@@ -3207,13 +3319,13 @@ const fil = {
     nl_medicine: {
       title: 'Gamot, gamit at transportasyon',
       allowed:
-        'Gamot na may reseta, hearing aid at biyahe sa doktor\nAng takdang halaga para sa diet na may reseta',
-      not_allowed:
-        'Salamin sa mata, wheelchair at mobility scooter\nTulong sa bahay, na may sariling threshold\nMga premium ng health insurance',
+        'Gamot na may reseta, hearing aid at biyahe sa doktor\nAng takdang halaga para sa diet na may reseta\nTulong sa bahay dahil sa sakit, may invoice; kapag lampas sa mga €40,000 ang kita, ang bahagi lang na lampas sa 1 hanggang 3% ng kitang iyon',
+      not_allowed: 'Salamin, wheelchair at mobility scooter\nMga premium ng health insurance',
     },
     nl_gifts: {
       title: 'Isang beses na donasyon',
-      allowed: 'Mga transfer sa charity na may ANBI status',
+      allowed:
+        'Mga transfer sa charity na may ANBI status\nAng cultural ANBI ay binibilang nang 1.25 beses: ganoon ang ilagay, hanggang €1,250 na dagdag',
       not_allowed: 'Cash at lottery ticket',
     },
     nl_gifts_periodic: {
@@ -3230,7 +3342,7 @@ const fil = {
     nl_weekend_care: {
       title: 'Pag-aalaga ng may disability sa bahay',
       allowed:
-        'Mga araw na ang anak, kapatid na 21 pataas mula sa isang institusyon ay nananatili sa iyo',
+        'Mga araw na umuuwi mula sa institusyon ang anak, kapatid o taong nasa legal mong pangangalaga, 21 pataas\nPagsundo at paghatid sa kanila gamit ang kotse, €0.25 kada km',
       not_allowed: 'Mga gastos na ibinalik',
     },
     es_savings: {
@@ -3327,12 +3439,18 @@ const fil = {
     },
     es_solar: {
       title: 'Solar panel',
-      allowed: 'Mga panel, at mga bateryang kasama nito',
-      not_allowed: 'Cash\nInstallation na kini-claim na rin bilang energy works',
+      allowed: 'Mga panel sa sarili mong bahay, at mga bateryang kasama nito',
+      not_allowed: 'Installation na kini-claim na rin bilang energy works',
+    },
+    es_solar_building: {
+      title: 'Pinagsasaluhang solar panel',
+      allowed: 'Ang bahagi mo sa mga panel na ipinakabit ng gusali ninyo para sa mga tirahan nito',
+      not_allowed: 'Installation na kini-claim na rin bilang energy works',
     },
     es_electric_car: {
       title: 'Electric car',
-      allowed: 'Bago na electric o plug-in na kotse para sa sarili mong gamit',
+      allowed:
+        'Bagong electric o plug-in na kotse para sa sarili mong gamit, binili o nabayaran na ang ikaapat na bahagi bago matapos ang 2026',
       not_allowed: 'Mga gamit na kotse at company car',
     },
     es_charger: {
@@ -3401,7 +3519,7 @@ const fil = {
       title: 'Gastos sa medikal',
       allowed:
         'Mga pagpapatingin, test, dentista at gamot na may tax code mo sa resibo\nPati pamilyang sinusuportahan mo',
-      not_allowed: 'Board sa care home\nAng ibinalik ng insurance',
+      not_allowed: 'Board sa care home\nAng ibinalik ng health fund ng trabaho mo',
     },
     it_mortgage: {
       title: 'Interes sa mortgage',
@@ -3425,6 +3543,12 @@ const fil = {
       allowed:
         'Binili para sa bahay na nire-renovate mo: ilagay ulit ang buong gastos sa bawat isa sa sampung taon',
       not_allowed: 'Kung walang renovation\nCash\nMalalaking appliance na binili simula 2027',
+    },
+    it_furniture_old: {
+      title: 'Muwebles na binili bago mag-2024',
+      allowed:
+        'Para sa bahay na ni-renovate mo: ilagay ulit ang buong gastos sa bawat isa sa sampung taon\nHanggang €8,000 noong 2023, €10,000 noong 2022, €16,000 noong 2021 at €10,000 bago iyon',
+      not_allowed: 'Kung walang renovation\nCash',
     },
     it_school: {
       title: 'Paaralan',
@@ -3600,7 +3724,7 @@ const fil = {
     pt_donations: {
       title: 'Mga donasyon',
       allowed: 'Perang ibinigay sa mga social at cultural body',
-      not_allowed: 'Mga gamit\nMga grupong wala sa opisyal na listahan',
+      not_allowed: 'Mga gamit\nMga grupong hindi binanggit sa batas',
     },
     pt_disability_education: {
       title: 'Edukasyon na may disability',
@@ -3644,7 +3768,8 @@ const fil = {
     },
     id_zakat: {
       title: 'Zakat',
-      allowed: 'Zakat sa kita o yaman sa pamamagitan ng BAZNAS o nakalistang LAZ, may resibo',
+      allowed:
+        'Zakat sa kita o yaman sa pamamagitan ng BAZNAS o nakalistang LAZ, may resibo\nHindi hihigit sa hinihingi ng relihiyon mo',
       not_allowed: 'Infak at sedekah\nZakat na diretsong ibinigay sa tao, o nasa BPA1 mo na',
     },
     id_religious: {
@@ -3697,7 +3822,8 @@ const fil = {
     },
     pl_free_pay: {
       title: 'Sahod na libre sa buwis',
-      allowed: 'Sahod mula sa trabaho o mandate contract, hanggang sa taunang limit',
+      allowed:
+        'Sahod mula sa trabaho o mandate contract, hanggang sa taunang limit\nPati negosyo, maliban kung wala pang 26',
     },
     pl_child_relief: {
       title: 'Child relief',
@@ -3749,12 +3875,14 @@ const fil = {
     },
     pl_thermo: {
       title: 'Energy works sa bahay',
-      allowed: 'Insulation, bintana, heat pump o solar panel sa bahay na pag-aari mo',
+      allowed:
+        'Insulation, bintana, heat pump o solar panel sa bahay na pag-aari mo\n53,000 zł bawat tao sa kabuuan, hindi taon-taon',
       not_allowed: 'Mga gas boiler at aircon\nAng binayaran ng subsidy',
     },
     pl_rehab: {
       title: 'Gastos sa disability',
-      allowed: 'Therapy, pananatili sa rehabilitation at mga medical device',
+      allowed:
+        'Therapy, pananatili sa rehabilitation at mga medical device\nPaggamit ng kotse, guide, assistance dog at mga produktong pang-incontinence: hanggang 2,280 zł bawat isa',
       not_allowed: 'Mga gamit sa bahay\nMga gastos na ibinalik',
     },
     pl_medicines: {
@@ -3766,12 +3894,13 @@ const fil = {
     pl_mortgage: {
       title: 'Interes sa lumang home loan',
       allowed: 'Loan na kinuha mula 2002 hanggang 2006',
-      not_allowed: 'Mga loan mula 2007\nMga bayad sa mismong loan',
+      not_allowed:
+        'Mga loan mula 2007\nMga bayad sa mismong loan\nAng bahagi ng loan na lampas sa limit para sa taon na natapos ang bahay mo',
     },
     pl_donations: {
       title: 'Mga donasyon',
       allowed:
-        'Mga transfer sa charity at parokya\nDugong naibigay, ayon sa opisyal na halaga kada litro',
+        'Mga transfer sa charity at parokya\nDugong naibigay: 130 zł kada litro, 260 zł simula 2027',
       not_allowed: 'Cash at mga regalo sa tao',
     },
     pl_church_care: {
@@ -3818,7 +3947,7 @@ const fil = {
     se_away: {
       title: 'Trabaho sa malayo sa bahay',
       allowed:
-        'Upa at pagkain sa lugar ng trabahong mahigit 50 km ang layo\nIsang biyahe pauwi kada linggo',
+        'Upa sa lugar ng trabahong mahigit 50 km ang layo, at pagkain sa unang buwan\nIsang biyahe pauwi kada linggo',
       not_allowed: 'Mga pagdalaw ng pamilya mo',
     },
     se_business_trips: {
@@ -3849,7 +3978,8 @@ const fil = {
     },
     se_gifts: {
       title: 'Mga donasyon',
-      allowed: 'Pera sa charity na aprubado ng Skatteverket, hindi bababa sa 200 kr bawat beses',
+      allowed:
+        'Pera sa charity na aprubado ng Skatteverket, hindi bababa sa 200 kr bawat beses at 2,000 kr sa taon',
       not_allowed: 'Mga gamit\nMga grupong hindi aprubado',
     },
     se_rut: {
@@ -3879,7 +4009,8 @@ const fil = {
     },
     no_dividends: {
       title: 'Dividend at tubo sa share',
-      allowed: 'Mga dividend at tubo, bawas ang lugi sa share',
+      allowed:
+        'Mga dividend at tubo, bawas ang lugi at ang shielding deduction (skjermingsfradrag)',
       not_allowed: 'Mga pondo sa share savings account na hindi mo pa nakukuha',
     },
     no_allowance: {
@@ -3943,7 +4074,8 @@ const fil = {
     },
     no_lodging: {
       title: 'Pamumuhay sa malayo para sa trabaho',
-      allowed: 'Upa, kuryente at pagkain kung saan ka natutulog para sa trabaho',
+      allowed:
+        'Upa at kuryente kung saan ka natutulog para sa trabaho\nPagkain, sa mga lugar lang na hindi ka makapagluto',
       not_allowed: 'Ang sinasaklaw ng employer mo\nHigit 24 na buwan sa iisang lugar',
     },
     no_work_pension: {
@@ -3953,7 +4085,8 @@ const fil = {
     },
     no_bsu: {
       title: 'Ipon para sa bahay (BSU)',
-      allowed: 'Mga deposito hanggang 31 Disyembre, hanggang sa taon na mag-33 ka',
+      allowed:
+        'Mga deposito hanggang 31 Disyembre, hanggang sa taon na mag-33 ka, at hindi lalampas sa 300,000 kr sa kabuuan',
       not_allowed: 'Taon na may bahay ka\nInteres na kinita ng account',
     },
     dk_savings: {
@@ -4017,7 +4150,7 @@ const fil = {
     dk_commuting: {
       title: 'Commuting',
       allowed:
-        'Bawat araw sa trabaho, lampas 24 km pabalik-balik, sa anumang sasakyan\nLampas 120 km bawat araw, ilagay ang kalahati ng kilometro',
+        'Bawat araw sa trabaho, lampas 24 km pabalik-balik, sa anumang sasakyan\nLampas 120 km bawat araw, ilagay ang kalahati ng kilometro\nSa liblib na munisipyo, binibilang ang lahat ng kilometro, sa 3.51 kr (2.70 simula 2027)',
       not_allowed: 'Mga araw sa bahay o may sakit\nCompany car',
     },
     dk_union: {
@@ -4087,7 +4220,7 @@ const fil = {
     tr_rent_free: {
       title: 'Tax-free na upa',
       allowed:
-        'Upa mula sa mga bahay na ipinapaupa mo, isang halaga bawat taon para sa lahat\nHindi para sa tindahan o opisina',
+        'Upa mula sa mga bahay na ipinapaupa mo, isang halaga bawat taon para sa lahat: hanggang doon, hindi mo na ito idedeklara\nHindi para sa tindahan o opisina',
     },
     tr_rent_costs: {
       title: 'Flat na gastos sa upa',
@@ -4110,12 +4243,14 @@ const fil = {
     },
     tr_education: {
       title: 'Edukasyon',
-      allowed: 'Pribadong paaralan, nursery, kurso, libro at school bus, may invoice',
+      allowed:
+        'Pribadong paaralan, nursery, kurso, libro at school bus, may invoice\nPara sa iyo, sa asawa mo at mga anak na wala pang 18 (25 kung nag-aaral)',
       not_allowed: 'Mga fee sa state at foundation university\nMga paaralan sa ibang bansa',
     },
     tr_health: {
       title: 'Kalusugan',
-      allowed: 'Mga eksaminasyon, test, operasyon, gamot, salamin at lens, may invoice',
+      allowed:
+        'Mga eksaminasyon, test, operasyon, gamot, salamin at lens, may invoice\nPara sa iyo, sa asawa mo at mga anak na wala pang 18 (25 kung nag-aaral)',
       not_allowed: 'Treatment sa ibang bansa',
     },
     tr_donations: {
@@ -4126,7 +4261,8 @@ const fil = {
     },
     tr_donations_full: {
       title: 'Donasyon na walang limit',
-      allowed: 'Cash sa Kızılay o Yeşilay\nMga pampublikong paaralan, ospital at kampanya ng AFAD',
+      allowed:
+        'Cash sa Kızılay, Yeşilay o Darülaceze\nMga pampublikong paaralan, ospital at kampanya ng AFAD',
       not_allowed: 'Mga pribadong paaralan at klinika\nMga pribadong kampanya',
     },
     tr_bagkur: {
@@ -4159,8 +4295,8 @@ const fil = {
     ua_education: {
       title: 'Edukasyon',
       allowed:
-        'Mga fee ng Ukrainian na kindergarten, paaralan, kolehiyo o unibersidad, para sa iyo, asawa, magulang o anak',
-      not_allowed: 'Mga paaralan sa ibang bansa\nMga dormitoryo at karagdagang kurso',
+        'Mga fee ng Ukrainian na kindergarten, paaralan, paaralan ng musika o sports, vocational school o unibersidad\nPara sa iyo, asawa, magulang, anak o batang nasa pangangalaga mo',
+      not_allowed: 'Mga paaralan sa ibang bansa\nMga dormitoryo',
     },
     ua_mortgage: {
       title: 'Interes sa mortgage',
@@ -4178,7 +4314,8 @@ const fil = {
     ua_life_family: {
       title: 'Life insurance at pensiyon ng pamilya',
       allowed: 'Mga policy at bayad sa pensiyon para sa asawa, magulang o mga anak',
-      not_allowed: 'Medical, car o travel insurance',
+      not_allowed:
+        'Medical, car o travel insurance\nMga buwang walang cover: ang limit ay ayon sa buwan',
     },
     ua_rent_home: {
       title: 'Upa',
@@ -4290,8 +4427,8 @@ const fil = {
     mx_medical: {
       title: 'Gastos sa medikal',
       allowed:
-        'Mga doktor, dentista, psychologist, nutritionist, ospital at test\nBinayaran sa card o transfer, may CFDI',
-      not_allowed: 'Gamot mula sa botika\nCash, o ang binayaran ng insurer',
+        'Mga doktor, dentista, psychologist, nutritionist, ospital at test, may CFDI\nPara sa iyo, o sa asawa, magulang, anak o apo mo',
+      not_allowed: 'Gamot mula sa botika\nAng binayaran ng insurer',
     },
     mx_glasses: {
       title: 'Salamin',
@@ -4300,7 +4437,7 @@ const fil = {
     },
     mx_insurance: {
       title: 'Health insurance',
-      allowed: 'Mga premium para sa medical cover mo o ng pamilya mo',
+      allowed: 'Mga premium para sa medical cover mo, o ng asawa, magulang, anak o apo mo',
       not_allowed: 'Life at car insurance',
     },
     mx_mortgage: {
@@ -4311,12 +4448,12 @@ const fil = {
     },
     mx_bus: {
       title: 'School bus',
-      allowed: 'Bus na pinababayaran ng paaralan sa bawat mag-aaral',
+      allowed: 'Bus na pinababayaran ng paaralan ng anak o apo mo sa bawat mag-aaral',
       not_allowed: 'Optional na transportasyon at gasolina',
     },
     mx_funeral: {
       title: 'Libing',
-      allowed: 'Ang libing ng malapit na kamag-anak',
+      allowed: 'Ang libing ng asawa, magulang, lolo o lola, anak o apo mo',
       not_allowed: 'Mga planong binayaran nang maaga',
     },
     mx_donations: {
@@ -4327,7 +4464,8 @@ const fil = {
     },
     mx_tuition: {
       title: 'Pribadong paaralan',
-      allowed: 'Buwanang fee mula preescolar hanggang bachillerato, sa paaralang may RVOE',
+      allowed:
+        'Buwanang fee mula preescolar hanggang bachillerato, sa paaralang may RVOE\nAnak na lumipat ng antas sa taon: ang mas mataas na limit',
       not_allowed: 'Enrolment, libro at uniporme\nUnibersidad',
     },
     mx_retirement: {
@@ -4355,7 +4493,24 @@ const fil = {
     },
     in_disability: {
       title: 'Disability',
-      allowed: 'Ikaw, o kamag-anak na sinusuportahan mo, may certificate',
+      allowed: 'Ikaw, may certificate',
+    },
+    in_dependant_care: {
+      title: 'Alaga sa kaanak na may disability',
+      allowed:
+        'Treatment, nursing, training at rehabilitation na binayaran mo\nAprubadong insurance scheme para sa kanila',
+      not_allowed: 'Kamag-anak na walang certificate, o nagki-claim para sa sarili',
+    },
+    in_first_home_loan: {
+      title: 'Dagdag na interes sa unang bahay',
+      allowed:
+        'Interes na lampas sa limit ng interes sa home loan, para sa loan na inaprubahan mula Abril 2019 hanggang Marso 2022\nUnang bahay mo, may stamp value na hanggang ₹45 lakh',
+      not_allowed: 'Mga loan na inaprubahan nang mas huli',
+    },
+    in_vehicle_loan: {
+      title: 'Loan sa electric vehicle',
+      allowed: 'Interes sa loan na inaprubahan mula Abril 2019 hanggang Marso 2023',
+      not_allowed: 'Mga bayad sa mismong loan\nMga loan na inaprubahan nang mas huli',
     },
     in_rebate: {
       title: 'Rebate',
@@ -4458,7 +4613,7 @@ const fil = {
     },
     cn_children: {
       title: 'Mga anak',
-      allowed: 'Bawat anak na wala pang 3 o nasa full-time na pag-aaral, kada buwan',
+      allowed: 'Bawat anak mula pagsilang hanggang katapusan ng full-time na pag-aaral, kada buwan',
     },
     cn_elders: {
       title: 'Mga magulang na 60 pataas',
@@ -4549,7 +4704,8 @@ const fil = {
     },
     nz_imputation: {
       title: 'Imputation credit',
-      allowed: 'Mga credit sa mga dividend ng New Zealand, kasama na sa iba mong kita',
+      allowed:
+        'Mga credit sa mga dividend ng New Zealand, kasama na sa iba mong kita\nHindi ito ibinabayad sa iyo: ang natitira ay napupunta sa susunod na taon',
       not_allowed: 'Mga dividend mula sa ibang bansa',
     },
     jp_disaster: {
@@ -4576,7 +4732,8 @@ const fil = {
     de_riester: {
       title: 'Riester contract',
       allowed: 'Ang sarili mong bayad, hindi kasama ang state allowance',
-      not_allowed: 'Kontratang walang certificate\nAng basic pension (Rürup)',
+      not_allowed:
+        'Kontratang pinirmahan simula 2027\nKontratang walang certificate\nAng basic pension (Rürup)',
     },
     pl_internet_last: {
       title: 'Internet, ikalawang taon',
@@ -4602,19 +4759,19 @@ const fil = {
     ph_donations_full: {
       title: 'Mga donasyong binibilang nang buo',
       allowed:
-        'Mga priority project ng gobyerno\nMga accredited na NGO na ginagastos ito sa loob ng taon',
+        'Mga priority project ng gobyerno\nMga accredited na NGO, kung iyon ang nakasaad sa certificate nila',
       not_allowed: 'Iba pang regalo sa mga accredited na charity',
     },
     es_disabled_family: {
       title: 'Disability sa pamilya',
       allowed:
-        'Bawat anak o magulang mong may certificate, habang nagtatrabaho ka o kumukuha ng benepisyo\nIbinabayad kahit wala kang utang na buwis',
+        'Bawat anak o magulang mong may certificate, habang nagtatrabaho ka o kumukuha ng benepisyo\nTig-kalahati para sa mga anak na kini-claim ng parehong magulang\nIbinabayad kahit wala kang utang na buwis',
     },
     us_scholarship: {
       title: 'Mga regalo sa school scholarship',
       allowed: 'Mga cash na regalo sa scholarship group sa listahan ng estado mo',
       not_allowed:
-        'Mga regalo sa estadong hindi sumali\nParehong regalo na kini-claim bilang donasyon',
+        'Mga regalo sa estadong hindi sumali\nParehong regalo na kini-claim bilang donasyon\nAng ibinabalik na ng state credit',
     },
     id_borne: {
       title: 'Buwis na binabayaran ng Estado',
@@ -4651,7 +4808,7 @@ const fil = {
       title: 'Suporta sa dating asawa',
       allowed:
         'Sustento, kasama ang pagsang-ayon nila sa Anlage U\nIdinaragdag ang basic health insurance nila, hindi binibilang dito',
-      not_allowed: 'Child support\nIsang lump sum',
+      not_allowed: 'Child support',
     },
     it_alimony: {
       title: 'Suporta sa dating asawa',
@@ -4660,8 +4817,9 @@ const fil = {
     },
     it_disabled_care: {
       title: 'Pangangalaga sa disability',
-      allowed: 'Mga nurse, therapist at care staff, para sa iyo o sa malapit na pamilya',
-      not_allowed: 'Gamot at pagpapatingin: gastos sa medikal ang mga iyon',
+      allowed:
+        'Mga nurse, therapist, care staff, family doctor at gamot, para sa iyo o sa malapit na pamilya',
+      not_allowed: 'Mga espesyalista at operasyon: gastos sa medikal ang mga iyon',
     },
     it_music: {
       title: 'Musika ng mga bata',
@@ -4692,16 +4850,67 @@ const fil = {
       allowed: 'Bayad ng kliyente, benta at komisyon\nLahat ng kinita ng negosyo mo sa taon',
       not_allowed: 'Ang sahod mo\nMga loan at sarili mong perang inilagay',
     },
+    br_business_expense: {
+      title: 'Gastos sa negosyo',
+      allowed: 'Upa, kuryente, telepono, supplies at tauhan para sa trabaho mo',
+      not_allowed:
+        'Gasolina, transportasyon at parking, maliban kung sales representative ka\nKagamitan at leasing\nPersonal na gastos',
+    },
+    br_rental_expense: {
+      title: 'Gastos sa paupahan',
+      allowed:
+        'Property tax (IPTU) at condominium fee na binayaran mo\nMga fee ng agent, platform at paniningil',
+      not_allowed: 'Pagkukumpuni, insurance at mga improvement\nInteres at mga bayad sa loan',
+    },
+    tr_business_income: {
+      title: 'Kita sa negosyo',
+      allowed: 'Bayad ng kliyente, benta at komisyon\nLahat ng kinita ng negosyo mo sa taon',
+      not_allowed:
+        'Ang sahod mo\nTubo sa simpleng paraan (basit usul)\nKita sa content o app sa bank account na nagkakaltas ng 15%',
+    },
+    tr_rental_expense: {
+      title: 'Gastos sa paupahan',
+      allowed:
+        'Pagkukumpuni, insurance, property tax at fee ng agent\n5% ng halaga ng pagkabili mo sa isang pinapaupahang bahay, sa loob ng limang taon, at ang upa sa sarili mong tirahan, hanggang sa upang natatanggap mo',
+      not_allowed: 'Interes sa loan\nMga improvement',
+    },
     any_business_expense: {
       title: 'Gastos sa negosyo',
       allowed:
         'Mga gastos na para lang sa negosyo\nSoftware, supplies, ads, biyahe papunta sa kliyente',
       not_allowed: 'Personal na gastos\nMga multa',
     },
+    no_rental_income: {
+      title: 'Upa',
+      allowed:
+        'Upa mula sa property na hindi mo tinitirhan\nMaikling pagpapaupa ng sarili mong bahay o holiday home, wala pang 30 araw: ilagay ang 85% ng lampas sa 15,000 kr',
+      not_allowed:
+        'Bahagi ng sarili mong bahay na mas matagal na pinapaupahan, kung ginagamit mo ang hindi bababa sa kalahati ng bahay: walang buwis ito',
+    },
     any_rental_income: {
       title: 'Kita sa upa',
       allowed: 'Upa na natanggap sa taon',
       not_allowed: 'Mga deposito na ibabalik\nPera mula sa pagbebenta ng property',
+    },
+    vn_rental_income: {
+      title: 'Kita sa upa',
+      allowed: 'Upa na natanggap sa taon',
+      not_allowed: 'Maiikling pananatili: negosyo ang bilang ng mga ito\nMga deposito na ibabalik',
+    },
+    cn_rental_income: {
+      title: 'Kita sa upa',
+      allowed: 'Upa na natanggap sa taon, bawas ang mga buwis na binayaran mo rito',
+      not_allowed: 'Mga deposito na ibabalik\nPera mula sa pagbebenta ng property',
+    },
+    cn_repairs: {
+      title: 'Kumpuni sa pinapaupahan mo',
+      allowed: 'Pagkukumpuni na may invoice, hanggang ¥800 kada buwan',
+      not_allowed: 'Mga improvement at muwebles',
+    },
+    ie_rental_expense: {
+      title: 'Gastos sa paupahan',
+      allowed: 'Pagkukumpuni, insurance, fee ng agent at RTB, at ang interes ng loan',
+      not_allowed: 'Local Property Tax\nMga bayad sa mismong loan\nMga improvement',
     },
     any_rental_expense: {
       title: 'Gastos sa paupahan',

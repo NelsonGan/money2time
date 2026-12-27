@@ -7,7 +7,7 @@
     "th_half_year": "Déclaration semestrielle (ภ.ง.ด.94)",
     "vn_rent_return": "Déclaration des loyers (01/BĐS)",
     "vn_employer": "Votre employeur régularise votre impôt",
-    "vn_business_return": "Déclaration d’activité (02/CNKD-TNCN)",
+    "vn_business_return": "Déclaration d’activité (02/CNKD-TNCN-QTT)",
     "cn_business_return": "Déclaration d’une activité (经营所得 B表)",
     "gb_register": "Prévenir le HMRC si vous n’avez pas déclaré l’an dernier"
   },
@@ -148,12 +148,12 @@
     "kr_rent": "Loyer mensuel",
     "kr_umbrella": "Yellow Umbrella",
     "kr_growth_fund": "Fonds national de croissance",
-    "kr_medical_self": "Soins : vous, 65 ans et +, jeunes enfants",
+    "kr_medical_self": "Soins : vous, 65 ans et +, petits",
     "kr_medical_family": "Soins du reste de la famille",
     "kr_fertility": "Traitement de l’infertilité",
     "kr_education_self": "Vos études",
     "kr_education_school": "École et maternelle",
-    "kr_education_university": "Frais universitaires des enfants",
+    "kr_education_university": "Frais universitaires de la famille",
     "kr_insurance": "Assurances",
     "kr_pension_savings": "Épargne retraite",
     "kr_irp": "Compte retraite (IRP)",
@@ -246,7 +246,7 @@
     "gb_shares": "Dons d’actions ou de terrains",
     "ie_dividends": "Dividendes",
     "ie_personal": "Crédit d’impôt personnel",
-    "ie_work_credit": "Crédits d’impôt sur le travail",
+    "ie_work_credit": "Crédits salarié et revenu d’activité",
     "ie_widowed": "Crédit d’impôt pour veuvage",
     "ie_single_parent": "Crédit pour parent isolé",
     "ie_home_carer": "Crédit pour aidant à domicile",
@@ -269,7 +269,7 @@
     "ie_income_protection": "Assurance perte de revenus",
     "ie_maintenance": "Pension alimentaire",
     "us_interest": "Intérêts et dividendes ordinaires",
-    "us_dividends": "Dividendes qualifiés et gains à long terme",
+    "us_dividends": "Dividendes qualifiés et gains longs",
     "us_standard": "Déduction forfaitaire",
     "us_senior": "Déduction pour seniors",
     "us_se_half": "Moitié de l’impôt des indépendants",
@@ -286,7 +286,8 @@
     "us_hsa": "Compte d’épargne santé",
     "us_educator": "Frais des enseignants",
     "us_se_health": "Assurance santé des indépendants",
-    "us_se_pension": "Régime SEP ou individuel",
+    "us_se_pension": "SEP IRA",
+    "us_solo_401k": "Solo 401(k)",
     "us_overtime": "Heures supplémentaires",
     "us_tips": "Pourboires",
     "us_car_loan": "Intérêts du prêt auto",
@@ -373,6 +374,7 @@
     "de_household": "Aide à domicile",
     "de_craftsmen": "Travaux d’artisans",
     "de_energy": "Rénovation énergétique",
+    "de_energy_2027": "Rénovation énergétique",
     "de_donations": "Dons",
     "de_party": "Dons aux partis",
     "fr_ten": "Déduction forfaitaire de 10 %",
@@ -429,6 +431,7 @@
     "es_energy": "Rénovation énergétique",
     "es_building": "Rénovation de l’immeuble",
     "es_solar": "Panneaux solaires",
+    "es_solar_building": "Panneaux solaires collectifs",
     "es_electric_car": "Voiture électrique",
     "es_charger": "Borne de recharge",
     "es_startup": "Actions d’une jeune entreprise",
@@ -448,6 +451,7 @@
     "it_renovation": "Rénovation du logement principal",
     "it_renovation_other": "Rénovation des autres logements",
     "it_furniture": "Meubles et électroménager",
+    "it_furniture_old": "Meubles achetés avant 2024",
     "it_school": "École",
     "it_creche": "Crèche",
     "it_sport": "Sport des enfants",
@@ -634,6 +638,9 @@
     "in_standard": "Déduction forfaitaire",
     "in_repairs": "30 % des loyers",
     "in_disability": "Handicap",
+    "in_dependant_care": "Soins d’un proche handicapé",
+    "in_first_home_loan": "Intérêts en plus, premier logement",
+    "in_vehicle_loan": "Prêt pour véhicule électrique",
     "in_rebate": "Réduction d’impôt",
     "in_savings": "Épargne et assurance (80C)",
     "in_rent": "Loyer",
@@ -698,8 +705,17 @@
     "it_aids": "Aides techniques au handicap",
     "ca_caregiver": "Montant pour aidants naturels",
     "any_business_income": "Revenus de l’activité",
+    "br_business_expense": "Dépenses de l’activité",
+    "br_rental_expense": "Dépenses locatives",
+    "tr_business_income": "Revenus de l’activité",
+    "tr_rental_expense": "Dépenses locatives",
     "any_business_expense": "Dépenses de l’activité",
+    "no_rental_income": "Loyers",
     "any_rental_income": "Revenus locatifs",
+    "vn_rental_income": "Revenus locatifs",
+    "cn_rental_income": "Revenus locatifs",
+    "cn_repairs": "Réparations du bien loué",
+    "ie_rental_expense": "Dépenses locatives",
     "any_rental_expense": "Dépenses locatives"
   },
   "lineNotes": {
@@ -1012,7 +1028,7 @@
       "notAllowed": "Logement social\nBailleur membre de votre famille ou société vous appartenant"
     },
     "hk_home_loan": {
-      "allowed": "Votre part des intérêts sur le logement que vous habitez",
+      "allowed": "Votre part des intérêts sur le logement que vous habitez\nPendant 20 années fiscales au total",
       "notAllowed": "Remboursement du capital emprunté\nIntérêts antérieurs à votre emménagement"
     },
     "hk_mpf": {
@@ -1032,7 +1048,7 @@
       "notAllowed": "Frais médicaux facturés par l’établissement\nParent pour lequel vous demandez aussi l’abattement"
     },
     "hk_fertility": {
-      "allowed": "FIV, examens et médicaments associés dans un centre agréé à Hong Kong",
+      "allowed": "FIV, examens et médicaments associés dans un centre agréé à Hong Kong, avec son attestation signée",
       "notAllowed": "Traitement hors de Hong Kong\nCongélation d’ovocytes sans motif médical"
     },
     "hk_work_costs": {
@@ -1064,8 +1080,8 @@
       "notAllowed": "Part de votre employeur"
     },
     "vn_medical": {
-      "allowed": "Soins au Vietnam pour vous ou une personne à charge\nFacture et relevé des frais de l’hôpital",
-      "notAllowed": "Part payée par l’assurance ou votre employeur\nSoins à l’étranger ou régularisation par votre employeur"
+      "allowed": "Soins au Vietnam figurant sur la liste de l’assurance maladie, pour vous ou une personne à charge\nFacture et relevé des frais de l’hôpital",
+      "notAllowed": "Soins hors de cette liste ou à l’étranger\nPart payée par l’assurance ou votre employeur\nRégularisation par votre employeur"
     },
     "vn_tuition": {
       "allowed": "Frais de la maternelle à l’université ou de formation professionnelle\nPour vous ou une personne à charge, sur facture",
@@ -1108,11 +1124,11 @@
       "notAllowed": "Part de votre employeur"
     },
     "kr_credit_card": {
-      "allowed": "Dépenses courantes dépassant le quart de votre salaire\nCartes de votre conjoint, de vos parents et de vos enfants s’ils ont de faibles revenus",
+      "allowed": "Dépenses courantes dépassant le quart de votre salaire\nCartes de votre conjoint, de vos parents et de vos enfants s’ils ont de faibles revenus\nÀ partir de 2027, aussi les trajets en bus et en train",
       "notAllowed": "Eau, gaz, électricité, impôts et voitures neuves\nFrais de scolarité, dépenses à l’étranger ou carte d’un frère ou d’une sœur"
     },
     "kr_debit_card": {
-      "allowed": "Paiements par carte de débit et paiements en espèces avec reçu (현금영수증)",
+      "allowed": "Paiements par carte de débit et paiements en espèces avec reçu (현금영수증)\nÀ partir de 2027, aussi les trajets en bus et en train",
       "notAllowed": "Eau, gaz, électricité, impôts et voitures neuves\nMontants déjà comptés comme loyer ou assurance"
     },
     "kr_culture": {
@@ -1137,11 +1153,11 @@
     },
     "kr_mortgage": {
       "allowed": "Intérêts de votre propre prêt pour votre unique logement",
-      "notAllowed": "Remboursement du capital emprunté\nRésidence secondaire ou logement dépassant le prix plafond"
+      "notAllowed": "Remboursement du capital emprunté\nRésidence secondaire ou logement dépassant le prix plafond\nÀ partir de 2027, nouveau prêt pour un logement que vous n’habitez pas"
     },
     "kr_rent": {
       "allowed": "Loyer d’un appartement, officetel ou goshiwon où vous êtes domicilié(e)\nVirements et bail comme justificatifs\nÀ partir de 2027, les jeunes salariés obtiennent 17 %, non compté ici",
-      "notAllowed": "Dépôt de garantie\nSalaire dépassant 80 millions ₩ ou revenus totaux dépassant 70 millions ₩\nLoyer compté comme dépense par carte"
+      "notAllowed": "Dépôt de garantie\nSalaire dépassant 80 millions ₩ ou revenus totaux dépassant 70 millions ₩\nLogement de plus de 85 m² dont le prix officiel dépasse 400 millions ₩\nLoyer compté comme dépense par carte"
     },
     "kr_umbrella": {
       "allowed": "Versements des indépendants à 노란우산",
@@ -1149,7 +1165,7 @@
     },
     "kr_growth_fund": {
       "allowed": "Versements sur le compte 국민성장펀드 depuis mai 2026",
-      "notAllowed": "Sommes retirées dans les trois ans"
+      "notAllowed": "Sommes retirées dans les trois ans\nPersonnes ayant perçu plus de 20 millions ₩ d’intérêts et de dividendes pendant l’une des trois dernières années"
     },
     "kr_medical_self": {
       "allowed": "Hôpital et médicaments pour vous, toute personne de 65 ans ou plus, les enfants de moins de 6 ans au 1er janvier, ou un proche handicapé\nLunettes et centre de soins postnatals, dans leurs limites",
@@ -1172,8 +1188,8 @@
       "notAllowed": "Cours privés de soutien scolaire"
     },
     "kr_education_university": {
-      "allowed": "Frais de scolarité d’un enfant à charge",
-      "notAllowed": "Études après la licence des membres de votre famille\nPart couverte par une bourse"
+      "allowed": "Frais de scolarité d’un enfant, du conjoint, d’un frère ou d’une sœur, quels que soient leurs revenus",
+      "notAllowed": "Études après la licence des membres de votre famille\nPart couverte par une bourse ou par le prêt de l’étudiant lui-même"
     },
     "kr_insurance": {
       "allowed": "Assurance vie, accidents et automobile pour vous ou une personne à charge",
@@ -1192,7 +1208,7 @@
       "notAllowed": "Associations de clan et réunions d’anciens élèves"
     },
     "kr_hometown": {
-      "allowed": "Don personnel à une commune autre que celle où vous habitez",
+      "allowed": "Don personnel à une commune autre que celle où vous habitez\nÀ partir de 2027, les dons à certaines régions rapportent davantage, non compté ici",
       "notAllowed": "Don au nom d’une autre personne"
     },
     "kr_political": {
@@ -1200,7 +1216,7 @@
       "notAllowed": "Don d’une entreprise"
     },
     "th_expenses": {
-      "allowed": "Tous les salariés, à hauteur de la moitié du salaire dans la limite du plafond",
+      "allowed": "Salaires et honoraires en freelance, à hauteur de la moitié dans la limite du plafond",
       "notAllowed": ""
     },
     "th_senior": {
@@ -1284,15 +1300,15 @@
       "notAllowed": "Dégâts hors zone déclarée"
     },
     "th_new_home": {
-      "allowed": "Contrat signé du 9 avril 2024 au 31 décembre 2025, l’année d’achèvement de la maison\nSeuls les millions entiers du prix comptent",
-      "notAllowed": "Rénovation\nContrats signés plus tard"
+      "allowed": "Sommes versées du 9 avril 2024 au 31 décembre 2025 à un constructeur assujetti à la TVA, l’année d’achèvement de la maison\nSeuls les millions entiers comptent",
+      "notAllowed": "Tout versement depuis janvier 2026\nTravaux commencés hors de ces dates et rénovation"
     },
     "th_art": {
       "allowed": "Œuvres d’art visuel d’artistes nationaux, lauréats du prix Silpathorn ou enregistrés, avec facture fiscale",
-      "notAllowed": "Reproductions et souvenirs d’autres vendeurs"
+      "notAllowed": "Œuvres d’autres artistes et souvenirs"
     },
     "th_political": {
-      "allowed": "Dons de citoyens thaïlandais à un parti enregistré",
+      "allowed": "Dons de citoyens thaïlandais à un parti enregistré\nÀ partir de 2027, uniquement via e-Donation",
       "notAllowed": "Dons d’une entreprise"
     },
     "th_donations_double": {
@@ -1320,7 +1336,7 @@
       "notAllowed": ""
     },
     "jp_disability": {
-      "allowed": "Vous, votre conjoint ou une personne à charge de tout âge titulaire d’un certificat de handicap",
+      "allowed": "Vous, ou un conjoint ou un proche à charge gagnant jusqu’à 1,36 million ¥\nCertificat de handicap ou, à partir de 65 ans, reconnaissance par la commune",
       "notAllowed": ""
     },
     "jp_alone": {
@@ -1416,7 +1432,7 @@
       "notAllowed": ""
     },
     "tw_care": {
-      "allowed": "Niveau de dépendance de 2 à 8 ou 90 jours en établissement de soins\nTant qu’aucune part des revenus n’est imposée à 20 %",
+      "allowed": "Niveau de dépendance de 2 à 8 avec recours aux services, 90 jours en établissement de soins ou droit à un aidant étranger\nTant qu’aucune part des revenus n’est imposée à 20 %, ni les dividendes à 28 %",
       "notAllowed": ""
     },
     "tw_living": {
@@ -1429,7 +1445,7 @@
     },
     "tw_tuition": {
       "allowed": "Frais de scolarité d’un enfant dans l’enseignement supérieur, même à l’étranger",
-      "notAllowed": "Vos frais ou ceux de votre conjoint\nLes trois premières années d’une école supérieure de cinq ans\nCe que l’État en a payé"
+      "notAllowed": "Vos frais ou ceux de votre conjoint\nL’université ouverte et les trois premières années d’une école supérieure de cinq ans\nCe que l’État en a payé"
     },
     "tw_social": {
       "allowed": "Assurance maladie nationale, assurance des travailleurs et retraite nationale pour vous, votre conjoint, vos parents et vos enfants",
@@ -1480,7 +1496,7 @@
       "notAllowed": ""
     },
     "gb_blind": {
-      "allowed": "Toute personne ayant une déficience visuelle grave officiellement reconnue",
+      "allowed": "Toute personne ayant une déficience visuelle grave officiellement reconnue\nEn Écosse et en Irlande du Nord, toute personne qui ne peut pas exercer un travail exigeant la vue",
       "notAllowed": ""
     },
     "gb_subscriptions": {
@@ -1493,7 +1509,7 @@
     },
     "gb_mileage": {
       "allowed": "Barème de HMRC par mile parcouru pour aller chez des clients ou sur d’autres sites, déduction faite des versements de votre employeur",
-      "notAllowed": "Trajets domicile-travail\nCarburant en plus du forfait ou voiture de fonction\nPlein tarif au-delà de 10 000 miles par an (tarif réduit à 25 p par mile, puis à 35 p dès avril 2027)"
+      "notAllowed": "Trajets domicile-travail\nCarburant en plus du forfait ou voiture de fonction\nPlein tarif au-delà de 10 000 miles par an, puis tarif réduit à 25 p, ou 35 p dès avril 2027"
     },
     "gb_travel": {
       "allowed": "Trains, hôtels et matériel exclusivement professionnels",
@@ -1584,8 +1600,8 @@
       "notAllowed": "Plombages, détartrages, examens de la vue et lunettes\nRemboursements de l’assurance"
     },
     "ie_rent": {
-      "allowed": "Votre logement ou celui d’un enfant étudiant en pension agréée",
-      "notAllowed": "Dépôts de garantie et charges\nLocations avec HAP ou RAS ou dont un parent est propriétaire"
+      "allowed": "Votre logement ou celui d’un enfant étudiant en période de cours",
+      "notAllowed": "Dépôts de garantie et charges\nLocations avec HAP ou RAS ou dont un proche est propriétaire"
     },
     "ie_tuition": {
       "allowed": "Droits de scolarité et contribution étudiante\nSeule la part dépassant un montant annuel compte",
@@ -1596,12 +1612,12 @@
       "notAllowed": "Bien mis en location\nTotalité des intérêts, seule la hausse étant retenue"
     },
     "ie_employer_insurance": {
-      "allowed": "Prime payée pour vous par votre employeur",
+      "allowed": "Prime payée pour vous et votre famille par votre employeur",
       "notAllowed": "Contrat payé par vous-même, dont le tarif est déjà réduit"
     },
     "ie_pension": {
       "allowed": "Cotisations AVC, PRSA ou RAC que vous avez versées vous-même",
-      "notAllowed": "Sommes déjà prélevées sur votre salaire avant impôt\nCotisations de votre employeur"
+      "notAllowed": "Sommes déjà prélevées sur votre salaire avant impôt\nCotisations de votre employeur\nMy Future Fund"
     },
     "ie_flat_rate": {
       "allowed": "Forfait prévu par Revenue pour votre métier, par exemple infirmier ou enseignant",
@@ -1668,7 +1684,7 @@
       "notAllowed": "Dons à des particuliers ou à des campagnes politiques\nBillets de tombola"
     },
     "us_goods": {
-      "allowed": "Vêtements, meubles et actions donnés à une association caritative, à leur valeur actuelle",
+      "allowed": "Vêtements, meubles et autres biens donnés à une association caritative, à leur valeur actuelle\nActions détenues depuis plus d’un an, jusqu’à 30 % de vos revenus",
       "notAllowed": "Temps consacré au bénévolat\nObjets en mauvais état"
     },
     "us_mortgage": {
@@ -1696,7 +1712,7 @@
       "notAllowed": "Versements de l’employeur ou retenues sur salaire\nMois de couverture par Medicare"
     },
     "us_educator": {
-      "allowed": "Fournitures de classe pour enseignants et assistants de la maternelle à la 12e année",
+      "allowed": "Fournitures de classe pour enseignants et assistants, de la petite enfance à la 12e année",
       "notAllowed": "Instruction à domicile"
     },
     "us_se_health": {
@@ -1704,8 +1720,12 @@
       "notAllowed": "Mois où vous aviez accès à une couverture au travail"
     },
     "us_se_pension": {
-      "allowed": "Vos versements sur un SEP IRA ou un 401(k) individuel",
-      "notAllowed": "Régime Roth"
+      "allowed": "Vos versements sur un SEP IRA ou un SIMPLE IRA pour votre activité",
+      "notAllowed": "Régime Roth\nVersements pour vos salariés, à compter dans les frais de l’activité"
+    },
+    "us_solo_401k": {
+      "allowed": "Vos versements comme patron et comme salarié, sans autre personnel que votre conjoint",
+      "notAllowed": "Régime Roth\nPart du plafond annuel déjà utilisée sur le 401(k) d’un emploi"
     },
     "us_overtime": {
       "allowed": "Majoration de 50 % des heures payées à 150 %, case 12 de votre W-2",
@@ -1713,7 +1733,7 @@
     },
     "us_tips": {
       "allowed": "Pourboires en espèces ou par carte pour les métiers figurant sur la liste de l’IRS",
-      "notAllowed": "Frais de service automatiques"
+      "notAllowed": "Frais de service automatiques\nPourboires dépassant le bénéfice de votre propre activité"
     },
     "us_car_loan": {
       "allowed": "Voiture neuve assemblée aux États-Unis pour votre usage personnel, avec prêt souscrit à partir de 2025",
@@ -1808,7 +1828,7 @@
       "notAllowed": "Billets de tombola et financement participatif\nDons à la famille"
     },
     "au_political": {
-      "allowed": "Dons et cotisations à un parti enregistré ou à un candidat indépendant",
+      "allowed": "Dons et cotisations à des partis enregistrés, jusqu’à 1 500 $\nDons à des candidats indépendants, jusqu’à 1 500 $",
       "notAllowed": "Dons d’une entreprise"
     },
     "au_spouse_super": {
@@ -1825,7 +1845,7 @@
     },
     "au_franking": {
       "allowed": "Crédits figurant sur vos relevés de dividendes, à inclure aussi dans vos autres revenus",
-      "notAllowed": "Dividendes d’actions détenues moins de 45 jours"
+      "notAllowed": "Actions détenues moins de 45 jours, dès que vos crédits atteignent 5 000 $ par an"
     },
     "ca_basic": {
       "allowed": "Pour tous, avec réduction pour les revenus élevés",
@@ -1905,14 +1925,14 @@
     },
     "ca_investment_costs": {
       "allowed": "Intérêts sur les sommes empruntées pour gagner un revenu\nFrais des comptes imposables",
-      "notAllowed": "Frais de REER, CELIAPP ou CELI\nCommissions de courtage"
+      "notAllowed": "Frais de REER, CELIAPP ou CELI\nCommissions de courtage\nEmprunt pour un placement qui ne peut rapporter que des gains en capital"
     },
     "ca_medical": {
       "allowed": "Dentiste, médicaments prescrits, lunettes et primes d’assurance maladie privée\nToute période de 12 mois se terminant dans l’année",
       "notAllowed": "Salle de sport et vitamines\nRemboursements d’un régime d’assurance"
     },
     "ca_training": {
-      "allowed": "Moitié des frais de formation, jusqu’au plafond indiqué sur votre avis de cotisation",
+      "allowed": "Moitié des frais de formation, jusqu’au plafond indiqué sur votre avis de cotisation\nSaisissez aussi ces frais dans la rubrique Frais de scolarité",
       "notAllowed": "Personnes de moins de 26 ans ou de plus de 65 ans"
     },
     "ca_tuition": {
@@ -1932,8 +1952,8 @@
       "notAllowed": "Dividendes étrangers"
     },
     "ca_educator": {
-      "allowed": "Fournitures payées par un enseignant ou un éducateur de la petite enfance",
-      "notAllowed": "Ordinateurs et mobilier\nFrais remboursés par l’école"
+      "allowed": "Fournitures payées par un enseignant ou un éducateur de la petite enfance\nOrdinateur ou imprimante que l’école n’a pas fournis",
+      "notAllowed": "Mobilier\nFrais remboursés par l’école"
     },
     "ca_support_worker": {
       "allowed": "Salaire attesté par votre employeur pour des services de soutien à la personne",
@@ -2004,7 +2024,7 @@
       "notAllowed": "Régimes de retraite privés ordinaires"
     },
     "de_health": {
-      "allowed": "Couverture légale, ligne 25, ou couverture privée de base",
+      "allowed": "Couverture légale, ligne 25\nCouverture privée de base, moins la part de votre employeur",
       "notAllowed": "Options comme la chambre individuelle"
     },
     "de_care": {
@@ -2051,13 +2071,17 @@
       "allowed": "Le coût total de l’isolation, des fenêtres ou du chauffage : à saisir de nouveau chacune des trois années, dont six septièmes la troisième\nVotre propre logement, de plus de 10 ans",
       "notAllowed": "Logement mis en location\nTravaux bénéficiant de subventions publiques"
     },
+    "de_energy_2027": {
+      "allowed": "Le coût total de l’isolation, des fenêtres ou du chauffage : à saisir de nouveau chacune des trois années\nVotre propre logement, de plus de 10 ans",
+      "notAllowed": "Logement mis en location\nTravaux bénéficiant de subventions publiques"
+    },
     "de_donations": {
       "allowed": "Associations caritatives, Églises et fondations",
       "notAllowed": "Cotisations à un club sportif\nBillets de loterie"
     },
     "de_party": {
       "allowed": "Dons et cotisations à un parti politique",
-      "notAllowed": "Dons à une campagne indépendante d’un parti"
+      "notAllowed": "Partis exclus du financement public"
     },
     "fr_ten": {
       "allowed": "Chaque salarié, à titre individuel",
@@ -2104,7 +2128,7 @@
       "notAllowed": "Enfant rattaché à votre foyer fiscal"
     },
     "fr_union": {
-      "allowed": "Syndicats de salariés et de retraités",
+      "allowed": "Syndicats de salariés et de retraités, dans la limite de 1 % du salaire ou de la pension de chaque adhérent",
       "notAllowed": "Cotisations que vous comptez déjà dans les frais réels"
     },
     "fr_sme": {
@@ -2176,11 +2200,11 @@
       "notAllowed": "Primes d’assurance maladie et franchise (eigen risico)\nFrais qui auraient pu être remboursés"
     },
     "nl_medicine": {
-      "allowed": "Médicaments prescrits, appareils auditifs et trajets chez le médecin\nLe montant fixé pour un régime sur ordonnance",
-      "notAllowed": "Lunettes, fauteuils roulants et scooters de mobilité\nL’aide à domicile, qui a son propre seuil\nPrimes d’assurance maladie"
+      "allowed": "Médicaments prescrits, appareils auditifs et trajets chez le médecin\nLe montant fixé pour un régime sur ordonnance\nAide à domicile pour cause de maladie, sur facture ; au-delà d’environ 40 000 € de revenus, seule compte la part dépassant 1 à 3 % de ces revenus",
+      "notAllowed": "Lunettes, fauteuils roulants et scooters de mobilité\nPrimes d’assurance maladie"
     },
     "nl_gifts": {
-      "allowed": "Virements à une association caritative ayant le statut ANBI",
+      "allowed": "Virements à une association caritative ayant le statut ANBI\nUne ANBI culturelle compte 1,25 fois : saisissez le montant ainsi majoré, jusqu’à 1 250 € de plus",
       "notAllowed": "Espèces et billets de loterie"
     },
     "nl_gifts_periodic": {
@@ -2192,7 +2216,7 @@
       "notAllowed": "Pension pour enfant\nHonoraires d’avocat"
     },
     "nl_weekend_care": {
-      "allowed": "Jours où un enfant, un frère ou une sœur de 21 ans ou plus vivant en établissement séjourne chez vous",
+      "allowed": "Jours où un enfant, un frère, une sœur ou une personne sous votre tutelle, de 21 ans ou plus et vivant en établissement, séjourne chez vous\nTrajets en voiture pour aller les chercher et les ramener, 0,25 € par km",
       "notAllowed": "Frais remboursés"
     },
     "es_savings": {
@@ -2272,11 +2296,15 @@
       "notAllowed": "Paiements en espèces\nTravaux limités à votre appartement"
     },
     "es_solar": {
-      "allowed": "Panneaux et batteries installées en même temps",
-      "notAllowed": "Paiements en espèces\nInstallation déjà déclarée au titre des travaux énergétiques"
+      "allowed": "Panneaux sur votre propre logement et batteries installées en même temps",
+      "notAllowed": "Installation déjà déclarée au titre des travaux énergétiques"
+    },
+    "es_solar_building": {
+      "allowed": "Votre part des panneaux installés par votre immeuble pour ses logements",
+      "notAllowed": "Installation déjà déclarée au titre des travaux énergétiques"
     },
     "es_electric_car": {
-      "allowed": "Voiture neuve électrique ou hybride rechargeable pour votre usage personnel",
+      "allowed": "Voiture neuve électrique ou hybride rechargeable pour votre usage personnel, achetée ou payée au quart d’ici fin 2026",
       "notAllowed": "Voitures d’occasion et voitures de fonction"
     },
     "es_charger": {
@@ -2333,7 +2361,7 @@
     },
     "it_medical": {
       "allowed": "Consultations, examens, dentiste et médicaments avec votre code fiscal sur le reçu\nÉgalement pour les proches à charge",
-      "notAllowed": "Pension en maison de retraite\nRemboursements de l’assurance"
+      "notAllowed": "Pension en maison de retraite\nRemboursements du fonds de santé de votre entreprise"
     },
     "it_mortgage": {
       "allowed": "Intérêts et frais de notaire du prêt pour votre résidence principale, votre part si vous avez emprunté ensemble\nUn logement où vous avez emménagé dans l’année suivant l’achat",
@@ -2350,6 +2378,10 @@
     "it_furniture": {
       "allowed": "Achetés pour un logement que vous rénovez : saisissez de nouveau le coût total chacune des dix années",
       "notAllowed": "Sans rénovation\nPaiements en espèces\nGros électroménager acheté à partir de 2027"
+    },
+    "it_furniture_old": {
+      "allowed": "Pour un logement que vous avez rénové : saisissez de nouveau le coût total chacune des dix années\nJusqu’à 8 000 € en 2023, 10 000 € en 2022, 16 000 € en 2021 et 10 000 € avant",
+      "notAllowed": "Sans rénovation\nPaiements en espèces"
     },
     "it_school": {
       "allowed": "Frais de scolarité, cantine, sorties et transport scolaire de la maternelle au lycée",
@@ -2489,7 +2521,7 @@
     },
     "pt_donations": {
       "allowed": "Dons d’argent à des organismes sociaux et culturels",
-      "notAllowed": "Dons en nature\nOrganismes absents de la liste officielle"
+      "notAllowed": "Dons en nature\nOrganismes que la loi ne cite pas"
     },
     "pt_disability_education": {
       "allowed": "Scolarité et rééducation pour vous ou un enfant, dès 60 % de handicap",
@@ -2524,7 +2556,7 @@
       "notAllowed": "Assurance vie\nMontants déjà indiqués sur votre BPA1"
     },
     "id_zakat": {
-      "allowed": "Zakat sur le revenu ou le patrimoine via BAZNAS ou un LAZ répertorié, avec reçu",
+      "allowed": "Zakat sur le revenu ou le patrimoine via BAZNAS ou un LAZ répertorié, avec reçu\nPas plus que ce que votre religion exige",
       "notAllowed": "Infak et sedekah\nZakat versée directement à des particuliers ou figurant déjà sur votre BPA1"
     },
     "id_religious": {
@@ -2568,7 +2600,7 @@
       "notAllowed": ""
     },
     "pl_free_pay": {
-      "allowed": "Salaire ou rémunération d’un contrat de mandat dans la limite du plafond annuel",
+      "allowed": "Salaire ou rémunération d’un contrat de mandat dans la limite du plafond annuel\nRevenus d’une activité indépendante aussi, sauf pour les moins de 26 ans",
       "notAllowed": ""
     },
     "pl_child_relief": {
@@ -2608,11 +2640,11 @@
       "notAllowed": "Routeur et installation"
     },
     "pl_thermo": {
-      "allowed": "Isolation, fenêtres, pompe à chaleur ou panneaux solaires pour une maison dont vous êtes propriétaire",
+      "allowed": "Isolation, fenêtres, pompe à chaleur ou panneaux solaires pour une maison dont vous êtes propriétaire\n53 000 zł par personne au total, et non chaque année",
       "notAllowed": "Chaudières à gaz et climatiseurs\nPart couverte par une subvention"
     },
     "pl_rehab": {
-      "allowed": "Thérapies, séjours de rééducation et dispositifs médicaux",
+      "allowed": "Thérapies, séjours de rééducation et dispositifs médicaux\nVoiture, guide, chien d’assistance et protections contre l’incontinence : jusqu’à 2 280 zł par poste",
       "notAllowed": "Appareils électroménagers\nFrais remboursés"
     },
     "pl_medicines": {
@@ -2621,10 +2653,10 @@
     },
     "pl_mortgage": {
       "allowed": "Prêt souscrit de 2002 à 2006",
-      "notAllowed": "Prêts souscrits à partir de 2007\nRemboursement du capital emprunté"
+      "notAllowed": "Prêts souscrits à partir de 2007\nRemboursement du capital emprunté\nPart du prêt au-delà du plafond de l’année d’achèvement de votre logement"
     },
     "pl_donations": {
-      "allowed": "Virements à des associations caritatives et paroisses\nDons de sang selon le montant officiel par litre",
+      "allowed": "Virements à des associations caritatives et paroisses\nDons de sang : 130 zł par litre, 260 zł à partir de 2027",
       "notAllowed": "Espèces et dons à des particuliers"
     },
     "pl_church_care": {
@@ -2664,7 +2696,7 @@
       "notAllowed": "Vêtements courants, bureau ou téléphone\nMatériel fourni par votre employeur"
     },
     "se_away": {
-      "allowed": "Loyer et repas sur un lieu de travail à plus de 50 km\nUn aller-retour par semaine à votre domicile",
+      "allowed": "Loyer sur un lieu de travail à plus de 50 km, et repas le premier mois\nUn aller-retour par semaine à votre domicile",
       "notAllowed": "Visites de votre famille"
     },
     "se_business_trips": {
@@ -2688,7 +2720,7 @@
       "notAllowed": "Cotisations syndicales et assurance perte de revenus"
     },
     "se_gifts": {
-      "allowed": "Dons d’argent à une association agréée par Skatteverket, au moins 200 kr par don",
+      "allowed": "Dons d’argent à une association agréée par Skatteverket, au moins 200 kr par don et 2 000 kr dans l’année",
       "notAllowed": "Dons en nature\nOrganismes non agréés"
     },
     "se_rut": {
@@ -2712,7 +2744,7 @@
       "notAllowed": "Intérêts que vous avez payés"
     },
     "no_dividends": {
-      "allowed": "Dividendes et plus-values après déduction des pertes sur actions",
+      "allowed": "Dividendes et plus-values, moins les pertes et l’abattement de protection (skjermingsfradrag)",
       "notAllowed": "Sommes non retirées d’un compte d’épargne en actions"
     },
     "no_allowance": {
@@ -2764,7 +2796,7 @@
       "notAllowed": "Stationnement\nMoins de 2,5 km à l’aller"
     },
     "no_lodging": {
-      "allowed": "Loyer, électricité et repas sur le lieu où vous passez la nuit pour le travail",
+      "allowed": "Loyer et électricité sur le lieu où vous passez la nuit pour le travail\nRepas, uniquement là où vous ne pouvez pas cuisiner",
       "notAllowed": "Part prise en charge par votre employeur\nPlus de 24 mois au même endroit"
     },
     "no_work_pension": {
@@ -2772,7 +2804,7 @@
       "notAllowed": "Part payée par votre employeur"
     },
     "no_bsu": {
-      "allowed": "Dépôts au plus tard le 31 décembre, jusqu’à l’année de vos 33 ans",
+      "allowed": "Dépôts au plus tard le 31 décembre, jusqu’à l’année de vos 33 ans, dans la limite de 300 000 kr au total",
       "notAllowed": "Année où vous êtes propriétaire d’un logement\nIntérêts produits par le compte"
     },
     "dk_savings": {
@@ -2828,7 +2860,7 @@
       "notAllowed": "Remboursement du capital emprunté\nIntérêts sur une dette fiscale"
     },
     "dk_commuting": {
-      "allowed": "Chaque jour travaillé, au-delà de 24 km aller-retour, quel que soit le transport\nAu-delà de 120 km par jour, saisissez la moitié des kilomètres",
+      "allowed": "Chaque jour travaillé, au-delà de 24 km aller-retour, quel que soit le transport\nAu-delà de 120 km par jour, saisissez la moitié des kilomètres\nDans une commune périphérique, tous les kilomètres comptent, à 3,51 kr (2,70 à partir de 2027)",
       "notAllowed": "Jours à domicile ou en arrêt maladie\nVoiture de fonction"
     },
     "dk_union": {
@@ -2884,7 +2916,7 @@
       "notAllowed": ""
     },
     "tr_rent_free": {
-      "allowed": "Loyers des logements que vous donnez en location, un seul montant par an pour tous\nPas pour un commerce ou un bureau",
+      "allowed": "Loyers des logements que vous donnez en location, un seul montant par an pour tous : jusqu’à ce montant, vous ne les déclarez pas\nPas pour un commerce ou un bureau",
       "notAllowed": ""
     },
     "tr_rent_costs": {
@@ -2904,11 +2936,11 @@
       "notAllowed": "Cotisations à d’autres associations"
     },
     "tr_education": {
-      "allowed": "École privée, crèche, cours, livres et transport scolaire, sur facture",
-      "notAllowed": "Frais des universités publiques ou gérées par des fondations\nÉcoles à l’étranger"
+      "allowed": "École privée, crèche, cours, livres et transport scolaire, sur facture\nPour vous, votre conjoint et vos enfants de moins de 18 ans (25 ans s’ils font des études)",
+      "notAllowed": "Frais des universités publiques et des universités de fondation\nÉcoles à l’étranger"
     },
     "tr_health": {
-      "allowed": "Consultations, analyses, chirurgie, médicaments, lunettes et lentilles, sur facture",
+      "allowed": "Consultations, analyses, chirurgie, médicaments, lunettes et lentilles, sur facture\nPour vous, votre conjoint et vos enfants de moins de 18 ans (25 ans s’ils font des études)",
       "notAllowed": "Soins à l’étranger"
     },
     "tr_donations": {
@@ -2916,7 +2948,7 @@
       "notAllowed": "Autres associations\nDons à des particuliers"
     },
     "tr_donations_full": {
-      "allowed": "Dons d’argent à Kızılay ou Yeşilay\nÉcoles et hôpitaux publics et campagnes de l’AFAD",
+      "allowed": "Dons d’argent à Kızılay, Yeşilay ou Darülaceze\nÉcoles et hôpitaux publics et campagnes de l’AFAD",
       "notAllowed": "Écoles et cliniques privées\nCampagnes privées"
     },
     "tr_bagkur": {
@@ -2940,8 +2972,8 @@
       "notAllowed": "Deux employeurs en même temps"
     },
     "ua_education": {
-      "allowed": "Frais d’une maternelle, d’une école, d’un collège ou d’une université d’Ukraine, pour vous, votre conjoint, vos parents ou vos enfants",
-      "notAllowed": "Écoles à l’étranger\nRésidences étudiantes et cours supplémentaires"
+      "allowed": "Frais d’une maternelle, d’une école, d’une école de musique ou de sport, d’un établissement professionnel ou d’une université d’Ukraine\nPour vous, votre conjoint, vos parents, vos enfants ou un enfant qui vous est confié",
+      "notAllowed": "Écoles à l’étranger\nRésidences étudiantes"
     },
     "ua_mortgage": {
       "allowed": "Intérêts du prêt de votre résidence principale, limités à la part correspondant à 100 m² si la surface est supérieure",
@@ -2953,7 +2985,7 @@
     },
     "ua_life_family": {
       "allowed": "Contrats et cotisations de retraite pour votre conjoint, vos parents ou vos enfants",
-      "notAllowed": "Assurance santé, auto ou voyage"
+      "notAllowed": "Assurance santé, auto ou voyage\nMois sans couverture : le plafond se calcule au mois"
     },
     "ua_rent_home": {
       "allowed": "Logement que vous louez avec un bail en règle",
@@ -3040,15 +3072,15 @@
       "notAllowed": "Autres frais, couverts par le forfait de 35 %"
     },
     "mx_medical": {
-      "allowed": "Médecins, dentistes, psychologues, nutritionnistes, hôpitaux et analyses\nPaiement par carte ou virement, avec CFDI",
-      "notAllowed": "Médicaments achetés en pharmacie\nPaiements en espèces ou part payée par l’assureur"
+      "allowed": "Médecins, dentistes, psychologues, nutritionnistes, hôpitaux et analyses, avec CFDI\nPour vous, votre conjoint, vos parents, vos enfants ou vos petits-enfants",
+      "notAllowed": "Médicaments achetés en pharmacie\nPart payée par l’assureur"
     },
     "mx_glasses": {
       "allowed": "Lunettes de vue avec description des verres sur le CFDI",
       "notAllowed": "Lunettes de soleil"
     },
     "mx_insurance": {
-      "allowed": "Primes de couverture médicale pour vous ou votre famille",
+      "allowed": "Primes de couverture médicale pour vous, votre conjoint, vos parents, vos enfants ou vos petits-enfants",
       "notAllowed": "Assurances vie et auto"
     },
     "mx_mortgage": {
@@ -3056,11 +3088,11 @@
       "notAllowed": "Remboursement du capital et intérêts nominaux\nLogement mis en location\nPart du prêt dépassant 750 000 UDIS, soit environ 6,5 millions $"
     },
     "mx_bus": {
-      "allowed": "Bus dont l’école impose le paiement à tous les élèves",
+      "allowed": "Bus que l’école de votre enfant ou petit-enfant fait payer à tous les élèves",
       "notAllowed": "Transport facultatif et essence"
     },
     "mx_funeral": {
-      "allowed": "Obsèques d’un proche parent",
+      "allowed": "Obsèques de votre conjoint, d’un parent, d’un grand-parent, d’un enfant ou d’un petit-enfant",
       "notAllowed": "Contrats payés avant les obsèques"
     },
     "mx_donations": {
@@ -3068,7 +3100,7 @@
       "notAllowed": "Dons à des particuliers"
     },
     "mx_tuition": {
-      "allowed": "Mensualités du preescolar au bachillerato dans un établissement ayant le RVOE",
+      "allowed": "Mensualités du preescolar au bachillerato dans un établissement ayant le RVOE\nEnfant ayant changé de niveau dans l’année : le plafond le plus élevé",
       "notAllowed": "Inscription, livres et uniformes\nUniversité"
     },
     "mx_retirement": {
@@ -3092,8 +3124,20 @@
       "notAllowed": ""
     },
     "in_disability": {
-      "allowed": "Vous ou un proche à charge, avec certificat",
+      "allowed": "Vous, avec certificat",
       "notAllowed": ""
+    },
+    "in_dependant_care": {
+      "allowed": "Traitement, soins infirmiers, formation et rééducation que vous avez payés\nContrat d’assurance agréé en sa faveur",
+      "notAllowed": "Proche sans certificat ou qui demande la déduction pour lui-même"
+    },
+    "in_first_home_loan": {
+      "allowed": "Intérêts au-delà du plafond du prêt immobilier, pour un prêt accordé d’avril 2019 à mars 2022\nVotre premier logement, si sa valeur pour le droit de timbre ne dépasse pas 45 lakh ₹",
+      "notAllowed": "Prêts accordés plus tard"
+    },
+    "in_vehicle_loan": {
+      "allowed": "Intérêts d’un prêt accordé d’avril 2019 à mars 2023",
+      "notAllowed": "Remboursement du capital emprunté\nPrêts accordés plus tard"
     },
     "in_rebate": {
       "allowed": "Revenus modestes, avec exonération sous un seuil annuel plus élevé dans le nouveau régime",
@@ -3168,7 +3212,7 @@
       "notAllowed": ""
     },
     "cn_children": {
-      "allowed": "Chaque enfant de moins de 3 ans ou étudiant à temps plein, par mois",
+      "allowed": "Chaque enfant, de la naissance à la fin des études à temps plein, par mois",
       "notAllowed": ""
     },
     "cn_elders": {
@@ -3240,7 +3284,7 @@
       "notAllowed": "Frais bancaires et intérêts du prêt immobilier"
     },
     "nz_imputation": {
-      "allowed": "Crédits sur les dividendes néo-zélandais, à inclure aussi dans vos autres revenus",
+      "allowed": "Crédits sur les dividendes néo-zélandais, à inclure aussi dans vos autres revenus\nJamais versés : le reste est reporté à l’année suivante",
       "notAllowed": "Dividendes étrangers"
     },
     "jp_disaster": {
@@ -3261,7 +3305,7 @@
     },
     "de_riester": {
       "allowed": "Vos propres versements, hors aides de l’État",
-      "notAllowed": "Contrat sans certificat\nRetraite de base (Rürup)"
+      "notAllowed": "Contrat signé à partir de 2027\nContrat sans certificat\nRetraite de base (Rürup)"
     },
     "pl_internet_last": {
       "allowed": "Internet fixe ou mobile sur facture si votre première demande portait sur 2026",
@@ -3280,16 +3324,16 @@
       "notAllowed": "Revenus relevant du RESICO, qui a sa propre déclaration"
     },
     "ph_donations_full": {
-      "allowed": "Projets prioritaires de l’État\nONG agréées utilisant le don dans l’année",
+      "allowed": "Projets prioritaires de l’État\nONG agréées dont le certificat l’indique",
       "notAllowed": "Autres dons aux associations caritatives agréées"
     },
     "es_disabled_family": {
-      "allowed": "Chacun de vos enfants ou parents ayant un certificat si vous travaillez ou percevez une prestation\nMontant versé même si vous ne devez aucun impôt",
+      "allowed": "Chacun de vos enfants ou parents ayant un certificat si vous travaillez ou percevez une prestation\nLa moitié chacun pour les enfants que les deux parents déclarent\nMontant versé même si vous ne devez aucun impôt",
       "notAllowed": ""
     },
     "us_scholarship": {
       "allowed": "Dons d’argent à un organisme de bourses figurant sur la liste de votre État",
-      "notAllowed": "Dons dans un État non participant\nMême don déjà déclaré au titre des dons"
+      "notAllowed": "Dons dans un État non participant\nMême don déjà déclaré au titre des dons\nPart déjà rendue par un crédit d’impôt de l’État"
     },
     "id_borne": {
       "allowed": "Salaire de 10 millions Rp maximum par mois dans les secteurs concernés\nVotre employeur ajoute le montant à votre salaire",
@@ -3317,15 +3361,15 @@
     },
     "de_alimony": {
       "allowed": "Pension alimentaire, avec son accord sur l’Anlage U\nSon assurance maladie de base s’y ajoute, non comptée ici",
-      "notAllowed": "Pension pour enfant\nVersement unique en capital"
+      "notAllowed": "Pension pour enfant"
     },
     "it_alimony": {
       "allowed": "Versements périodiques fixés par un tribunal",
       "notAllowed": "Pension pour enfant\nVersement unique en capital"
     },
     "it_disabled_care": {
-      "allowed": "Personnel infirmier, thérapeutes et auxiliaires de vie pour vous ou vos proches parents",
-      "notAllowed": "Médicaments et consultations, à déclarer dans les frais médicaux"
+      "allowed": "Personnel infirmier, thérapeutes, auxiliaires de vie, médecins de famille et médicaments, pour vous ou vos proches parents",
+      "notAllowed": "Spécialistes et chirurgie, à déclarer dans les frais médicaux"
     },
     "it_music": {
       "allowed": "Conservatoires, chorales, orchestres et écoles de musique enregistrées, de 5 à 18 ans",
@@ -3351,13 +3395,49 @@
       "allowed": "Règlements des clients, ventes et commissions\nToutes les recettes de votre activité dans l’année",
       "notAllowed": "Votre salaire\nEmprunts et apports personnels"
     },
+    "br_business_expense": {
+      "allowed": "Loyer, électricité, téléphone, fournitures et personnel pour votre travail",
+      "notAllowed": "Carburant, transport et stationnement, sauf si vous êtes représentant de commerce\nMatériel et crédit-bail\nDépenses personnelles"
+    },
+    "br_rental_expense": {
+      "allowed": "Taxe foncière (IPTU) et charges de copropriété que vous avez payées\nFrais d’agence, de plateforme et de recouvrement",
+      "notAllowed": "Réparations, assurance et travaux d’amélioration\nIntérêts et remboursement du prêt"
+    },
+    "tr_business_income": {
+      "allowed": "Règlements des clients, ventes et commissions\nToutes les recettes de votre activité dans l’année",
+      "notAllowed": "Votre salaire\nBénéfices au régime simplifié (basit usul)\nRevenus de contenus en ligne ou d’applications versés sur le compte bancaire qui retient 15 %"
+    },
+    "tr_rental_expense": {
+      "allowed": "Réparations, assurance, taxe foncière et frais d’agence\n5 % du prix d’achat d’un logement loué, pendant cinq ans, et le loyer du logement où vous vivez, dans la limite des loyers perçus",
+      "notAllowed": "Intérêts du prêt\nTravaux d’amélioration"
+    },
     "any_business_expense": {
       "allowed": "Frais exclusivement liés à l’activité\nLogiciels, fournitures, publicité et déplacements chez les clients",
       "notAllowed": "Dépenses personnelles\nAmendes"
     },
+    "no_rental_income": {
+      "allowed": "Loyers d’un bien que vous n’habitez pas\nLocations de moins de 30 jours de votre logement ou résidence de vacances : saisissez 85 % de la part au-delà de 15 000 kr",
+      "notAllowed": "Partie de votre logement louée plus longtemps, si vous en occupez au moins la moitié : ce loyer est exonéré"
+    },
     "any_rental_income": {
       "allowed": "Loyers perçus dans l’année",
       "notAllowed": "Dépôts de garantie remboursables\nProduit de la vente du bien"
+    },
+    "vn_rental_income": {
+      "allowed": "Loyers perçus dans l’année",
+      "notAllowed": "Séjours de courte durée, à déclarer comme une activité\nDépôts de garantie remboursables"
+    },
+    "cn_rental_income": {
+      "allowed": "Loyers perçus dans l’année, moins les taxes payées sur ces loyers",
+      "notAllowed": "Dépôts de garantie remboursables\nProduit de la vente du bien"
+    },
+    "cn_repairs": {
+      "allowed": "Réparations avec facture, jusqu’à 800 ¥ par mois",
+      "notAllowed": "Travaux d’amélioration et mobilier"
+    },
+    "ie_rental_expense": {
+      "allowed": "Réparations, assurance, frais d’agence et du RTB, intérêts du prêt",
+      "notAllowed": "Local Property Tax\nRemboursement du capital emprunté\nTravaux d’amélioration"
     },
     "any_rental_expense": {
       "allowed": "Réparations, assurance, taxe foncière et frais d’agence",

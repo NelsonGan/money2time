@@ -38,6 +38,7 @@ const de = {
   },
   year_hint: 'Einkommen vom {{start}} bis {{end}}',
   estimated: 'Geschätzt',
+  apart: 'Getrennt besteuert',
   nothing_title: '{{country}} erhebt keine Einkommensteuer auf Privatpersonen',
   nothing_body: 'Du musst nichts geltend machen oder einreichen.',
   non_resident:
@@ -90,7 +91,7 @@ const de = {
   other_dates: 'Weitere Termine',
   vn_rent_return: 'Erklärung für Mieteinnahmen (01/BĐS)',
   vn_employer: 'Dein Arbeitgeber übernimmt die Abrechnung',
-  vn_business_return: 'Erklärung für Gewerbe (02/CNKD-TNCN)',
+  vn_business_return: 'Erklärung für Gewerbe (02/CNKD-TNCN-QTT)',
   cn_business_return: 'Erklärung für ein Unternehmen (经营所得 B表)',
   gb_register: 'Informiere HMRC, falls du letztes Jahr keine Erklärung abgegeben hast',
   instalment: 'Rate {{n}} von {{count}}',
@@ -120,7 +121,7 @@ const de = {
   se_other_income:
     'Renten und sonstige Erwerbseinkünfte in deiner Steuererklärung. Für Kranken- und Elterngeld gibt es eine eigene Frage, für Zinsen und Dividenden eine eigene Zeile.',
   no_other_income:
-    'Renten von Nav oder einem Arbeitgeber. Leistungen bei Behinderung und AAP gehören zum Gehalt. Zinsen und Dividenden haben eigene Zeilen.',
+    'Renten von Nav oder einem Arbeitgeber. Leistungen bei Behinderung und AAP gehören zum Gehalt. Zinsen und Dividenden haben eigene Zeilen. Die Vermögensteuer wird hier nicht berechnet.',
   dk_other_income:
     'Renten, Sozialleistungen, SU und sonstige Einkünfte ohne AM-bidrag. Für Zinsen, Dividenden und Gewinne gibt es eigene Zeilen.',
   br_other_income:
@@ -170,6 +171,7 @@ const de = {
     estimated: 'Wird anhand deines Gehalts geschätzt, bis du den tatsächlichen Betrag einträgst.',
     group: 'Hier gilt eine gemeinsame Grenze von {{cap}}.',
     on_return: 'In der Steuererklärung: {{name}}',
+    cn_repairs: 'Wird vor der Besteuerung von der Miete abgezogen.',
     gb_pension:
       'Dein Anbieter beantragt die Erstattung zum Basissatz und schreibt sie dir gut. Was du über diesen Satz hinaus zahlst, bekommst du hier zurück.',
     gb_gift_aid:
@@ -186,6 +188,10 @@ const de = {
       'Mindert das Einkommen, auf das du Gemeinde- und Kirchensteuer zahlst. Du sparst etwa ein Viertel des Betrags.',
     dk_interest:
       'Mindert das Einkommen, auf das du Gemeinde- und Kirchensteuer zahlst. Dazu kommt eine kleine Steuergutschrift bis zu einer Jahresgrenze.',
+    ph_payroll:
+      'Dein Arbeitgeber hat den Betrag schon aus deinem steuerpflichtigen Gehalt herausgerechnet.',
+    br_full_tax:
+      'Wird im vollständigen Modell von deiner Steuer abgezogen, wenn deine Abzüge insgesamt die Pauschale von zwanzig Prozent übersteigen.',
     br_full:
       'Zählt im vollständigen Modell, wenn deine Abzüge insgesamt die Pauschale von zwanzig Prozent übersteigen.',
     in_old: 'Zählt nur im alten Steuersystem. Das günstigere der beiden Systeme wird angewendet.',
@@ -219,6 +225,7 @@ const de = {
     ca_health_premium: 'Ontario Health Premium',
     ca_cpp: 'CPP auf Gewerbeeinkünfte',
     de_child_benefit: 'Hinzurechnung des Kindergelds',
+    de_trade_tax: 'Gewerbesteuer',
     fr_high_income: 'Abgabe auf hohe Einkommen',
     nl_adjustment: 'Begrenzter Abzug beim Spitzensteuersatz',
     nl_health: 'Krankenversicherungsbeitrag (Zvw)',
@@ -228,6 +235,7 @@ const de = {
     se_pension_fee: 'Allgemeiner Rentenbeitrag',
     se_fees: 'Bestattungs-, Kirchen- und Rundfunkgebühren',
     se_house_fee: 'Immobilienabgabe',
+    se_pension_tax: 'Lohnabgabe auf Altersvorsorge',
     se_capital: 'Steuer auf Kapitaleinkünfte',
     no_bracket: 'Stufensteuer',
     no_insurance: 'Sozialversicherung',
@@ -297,6 +305,10 @@ const de = {
       'Reiche Nachweise über Versicherungen und Gewerkschaftsbeiträge sowie das Gutachten zur Behinderung bei deinem Arbeitgeber ein. Er berücksichtigt sie jeden Monat bei der Gehaltsabrechnung.',
     tr_no_return:
       'Bei nur einem Arbeitgeber und ohne Mieteinnahmen oder Gewerbe musst du keine Erklärung abgeben. Mit der Lohnsteuer ist deine Steuer abgegolten.',
+    ua_single_quarterly:
+      'Die Erklärung zur Einheitssteuer (Декларація платника єдиного податку) gibst du gesondert ab: innerhalb von 40 Tagen nach jedem Quartal, die letzte bis {{single}}.',
+    ua_single_yearly:
+      'Die Erklärung zur Einheitssteuer (Декларація платника єдиного податку) gibst du gesondert ab: einmal im Jahr, bis {{single}}.',
     nz_automatic:
       'Inland Revenue berechnet deine Steuer ab Ende Mai automatisch. Prüfe das Ergebnis in {{portal}}.',
     nz_other_costs:
@@ -390,7 +402,7 @@ const de = {
     },
     kr_small_firm: {
       title: 'Steuererleichterung für Beschäftigte kleiner Unternehmen',
-      info: 'Nur wenn du sie über deinen Arbeitgeber beantragt hast. Junge Beschäftigte waren beim Eintritt 15-34 Jahre alt. Sonstige sind mindestens 60, haben eine Behinderung oder sind nach einer Berufspause zurückgekehrt.',
+      info: 'Nur wenn du sie über deinen Arbeitgeber beantragt hast. Junge Beschäftigte waren beim Eintritt 15-34 Jahre alt. Sonstige sind mindestens 60, haben eine Behinderung oder sind nach einer Berufspause zurückgekehrt. Ab 2027 erhalten Sonstige in manchen Regionen bis zu 90 %, hier nicht eingerechnet.',
       options: {
         none: 'Keine',
         youth: 'Junge Beschäftigte (90 %)',
@@ -410,9 +422,10 @@ const de = {
       info: 'Miete, Kautionsdarlehen und Bausparen zählen nur, wenn am 31. Dezember niemand in deinem Haushalt Wohneigentum hat.',
       options: {
         rent: 'Monatsmiete',
-        jeonse: 'Jeonse-Darlehen',
+        jeonse: 'Jeonse mit Darlehen',
+        free: 'Weder Wohneigentum noch Miete oder Darlehen',
         own: 'Wohneigentum mit Hypothek',
-        other: 'Nichts davon',
+        paid: 'Wohneigentum ohne Hypothek',
       },
     },
     kr_mortgage_kind: {
@@ -441,7 +454,7 @@ const de = {
     },
     th_trade: {
       title: 'In welcher Branche bist du tätig?',
-      info: 'In den meisten Branchen kannst du ohne Belege eine Kostenpauschale abziehen. Sind deine tatsächlichen Kosten höher, zählen diese.',
+      info: 'In den meisten Branchen kannst du ohne Belege eine Kostenpauschale abziehen. Sind deine tatsächlichen Kosten höher, zählen diese. Das gilt nicht für freiberufliche Honorare: Davon wird die Hälfte abgezogen, zusammen mit dem Gehalt höchstens 100.000 ฿.',
       options: {
         shop: 'Handel, Gastronomie oder Transport',
         freelance: 'Freiberufliche Honorare oder Provision',
@@ -463,14 +476,14 @@ const de = {
     },
     jp_spouse_pay: {
       title: 'Jahresgehalt deines Ehepartners',
-      info: 'Vor Steuern, bei keinem Gehalt 0. Über 1,36 Mio. ¥ sinkt der Abzug, ab 2,07 Mio. ¥ entfällt er.',
+      info: 'Vor Steuern, bei keinem Gehalt 0. Über 1,69 Mio. ¥ sinkt der Abzug, ab 2,07 Mio. ¥ entfällt er.',
     },
     jp_spouse_70: {
       title: 'Ist dein Ehepartner mindestens 70?',
     },
     jp_blue: {
       title: 'Wie führst du Buch?',
-      info: 'Für die blaue Steuererklärung brauchst du bis zum 15. März des Jahres die Genehmigung des Finanzamts. Bei Mieteinnahmen aus weniger als etwa zehn Zimmern oder fünf Häusern wähle die einfache Buchführung.',
+      info: 'Für die blaue Steuererklärung brauchst du bis zum 15. März des Jahres die Genehmigung des Finanzamts. Bei Mieteinnahmen aus weniger als etwa zehn Zimmern oder fünf Häusern wähle die einfache Buchführung. Ab 2027 bringt die einfache Buchführung nichts mehr, wenn dein Unternehmen zwei Jahre zuvor über 10 Mio. ¥ eingenommen hat.',
       options: {
         white: 'Weiße Steuererklärung',
         simple: 'Blau, einfache Buchführung',
@@ -484,7 +497,8 @@ const de = {
       info: 'Davon hängt ab, wie viel du in iDeCo einzahlen darfst.',
       options: {
         employee: 'Angestellt',
-        companyPension: 'Angestellt mit Betriebsrente oder verbeamtet',
+        companyPension: 'Angestellt mit Betriebsrente',
+        civilServant: 'Verbeamtet',
         selfEmployed: 'Selbstständig',
         spouse: 'Unterhaltsberechtigter Ehepartner',
       },
@@ -495,13 +509,13 @@ const de = {
     },
     jp_student_pay: {
       title: 'Gehalt eines Kindes von 19-22 Jahren, das mehr verdient',
-      info: 'Zwischen 1,36 und 1,97 Mio. ¥ zählt noch ein geringerer Betrag. Lass 0 stehen, wenn das nicht zutrifft.',
+      info: 'Bis 1,59 Mio. ¥ zählt der volle Betrag, bis 1,97 Mio. ¥ noch ein geringerer. Lass 0 stehen, wenn das nicht zutrifft.',
     },
     jp_disability: {
       title: 'Behinderungen bei dir und deiner Familie insgesamt',
     },
     jp_widow: {
-      title: 'Lebst du als verwitwete oder geschiedene Frau allein?',
+      title: 'Bist du eine verwitwete oder geschiedene Frau ohne Partner?',
       info: 'Nach einer Scheidung nur, wenn du jemanden unterstützt.',
     },
     jp_working_student: {
@@ -509,7 +523,7 @@ const de = {
     },
     jp_home_loan: {
       title: 'Erhältst du die Steuergutschrift für Wohnungsdarlehen?',
-      info: 'Für ein Darlehen mit mindestens zehn Jahren Laufzeit für dein selbst bewohntes Eigenheim.',
+      info: 'Für ein Darlehen mit mindestens zehn Jahren Laufzeit für dein selbst bewohntes Eigenheim. Der Einzug darf höchstens zehn Jahre zurückliegen, in manchen Fällen 13.',
       options: {
         none: 'Nein',
         since2022: 'Einzug ab 2022',
@@ -526,14 +540,15 @@ const de = {
     },
     tw_cost_rate: {
       title: 'Kostensatz deiner freiberuflichen Tätigkeit',
-      info: 'Ohne Buchführung gilt eine Kostenpauschale von 20 % für Vermittler und Programmierer, 30 % für Anwälte, 35 % für Buchhalter und 45 % für darstellende Künstler. Höhere tatsächliche Kosten werden berücksichtigt.',
+      info: 'Ohne Buchführung gilt eine Kostenpauschale von 20 % für Programmierer und die meisten Vermittler, 26 % für Versicherungsvertreter, 30 % für Anwälte, 35 % für Buchhalter und 45 % für darstellende Künstler. Höhere tatsächliche Kosten werden berücksichtigt. Für einen kleinen Laden trägst du den vom Finanzamt festgesetzten Gewinn unter sonstige Einkünfte ein.',
     },
-    tw_couple_70: {
-      title: 'Ist einer von euch 70 oder älter?',
+    tw_seniors: {
+      title: 'Wie viele von euch sind mindestens 70?',
+      info: 'Du und dein Ehepartner. Eltern und Großeltern werden weiter unten gezählt.',
     },
     tw_rents: {
       title: 'Wohnst du zur Miete?',
-      info: 'Der Haushalt darf kein Eigenheim besitzen, außer du mietest für Arbeit, Studium oder Behandlung anderswo. Die Miete zählt nicht mehr, sobald ein Einkommen mit 20 % besteuert wird.',
+      info: 'Der Haushalt darf kein Eigenheim besitzen, außer du mietest für Arbeit, Studium oder Behandlung anderswo. Die Miete zählt nicht mehr, sobald Einkommen mit 20 % oder Dividenden mit 28 % besteuert werden.',
     },
     tw_dependants: {
       title: 'Weitere Haushaltsmitglieder',
@@ -553,6 +568,7 @@ const de = {
     },
     gb_blind: {
       title: 'Bist du als hochgradig sehbehindert registriert?',
+      info: 'Wähle in Schottland und Nordirland Ja, wenn du keine Arbeit ausüben kannst, für die man sehen muss.',
     },
     gb_pensioner: {
       title: 'Hattest du am 6. April {{year}} das gesetzliche Rentenalter überschritten?',
@@ -606,8 +622,17 @@ const de = {
     ie_people: {
       title: 'Was davon trifft zu?',
     },
+    us_resident: {
+      title: 'Bist du US-Bürger, Green-Card-Inhaber oder in den USA ansässig?',
+      info: 'Wer die US-Staatsbürgerschaft oder eine Green Card hat, gibt die Erklärung unabhängig vom Wohnort ab.',
+    },
     us_spouse_plan: {
       title: 'Hat dein Ehepartner eine betriebliche Altersvorsorge?',
+      info: 'Wähle Nein, wenn ihr getrennt abgebt und das ganze Jahr getrennt gelebt habt.',
+    },
+    us_under_24: {
+      title: 'Bist du unter 24?',
+      info: 'Unter 24 wird die Gutschrift für die ersten vier Studienjahre selten über deine Steuer hinaus ausgezahlt.',
     },
     us_status: {
       title: 'Veranlagungsstatus',
@@ -756,6 +781,9 @@ const de = {
         helpless: 'Hilflos oder blind',
       },
     },
+    de_private_health: {
+      title: 'Private Krankenversicherung',
+    },
     de_benefits: {
       title: 'Erhaltene Lohnersatzleistungen',
       info: 'Elterngeld, Arbeitslosengeld, Kurzarbeitergeld oder Krankengeld. Diese Leistungen sind steuerfrei, erhöhen aber den Steuersatz für das übrige Einkommen.',
@@ -824,6 +852,10 @@ const de = {
       title: 'Lebst du allein mit ihnen?',
       info: 'Am 1. Januar ohne Partner (Feld T).',
     },
+    fr_low_tax: {
+      title: 'Lag die Steuer deines Haushalts auf das Einkommen von 2025 unter 61 €?',
+      info: 'Dann gilt für den Abzug von zehn Prozent auf Renten 2026 noch der alte, höhere Höchstbetrag.',
+    },
     fr_raised_alone: {
       title: 'Hast du fünf Jahre lang ein Kind allein erzogen?',
       info: 'Und du lebst jetzt allein (Feld L).',
@@ -851,7 +883,7 @@ const de = {
     },
     nl_annuity_room: {
       title: 'Spielraum für Rentenbeiträge (jaarruimte)',
-      info: 'Aus dem Rechner des Belastingdienst. Bei 0 sind es 30 % deines Einkommens über einem festen Betrag; mit einer Betriebsrente ist dein Spielraum kleiner.',
+      info: 'Aus dem Rechner des Belastingdienst. Bei 0 sind es 30 % deines Einkommens über einem festen Betrag; mit einer Betriebsrente ist dein Spielraum kleiner. Rechne ungenutzten Spielraum aus früheren Jahren (reserveringsruimte) hinzu.',
     },
     nl_born_1945: {
       title: 'Wurdest du vor 1946 geboren?',
@@ -969,7 +1001,7 @@ const de = {
     },
     it_before_2025: {
       title: 'Was stammt aus der Zeit vor 2025?',
-      info: 'Bei einem Einkommen über 75.000 € bleiben sie außerhalb der Ausgabengrenze.',
+      info: 'Bei einem Einkommen über 75.000 € bleiben sie außerhalb der Ausgabengrenze. Für eine vor 2025 bezahlte Renovierung gibt es bei jeder Wohnung die Hälfte zurück.',
       options: {
         mortgage: 'Das Darlehen für dein Zuhause',
         insurance: 'Deine Lebens- oder Unfallversicherung',
@@ -1087,7 +1119,7 @@ const de = {
     },
     ph_regime: {
       title: 'Wie werden deine betrieblichen Einkünfte besteuert?',
-      info: 'Du wählst im ersten Quartal für das ganze Jahr. Über 3 Mio. ₱ Umsatz gilt der Satz von 8 % nicht mehr, sondern die regulären Sätze. Bei den beiden anderen zahlst du zusätzlich jedes Quartal 3 % Percentage Tax, sofern du nicht für die Mehrwertsteuer registriert bist. Vermietete Wohnungen mit bis zu 15.000 ₱ Miete im Monat sind davon befreit.',
+      info: 'Du wählst im ersten Quartal für das ganze Jahr. Über 3 Mio. ₱ Umsatz entfällt der Satz von 8 % und die regulären Sätze gelten: Wähle dann „Einzeln nachgewiesene Kosten“. Bei den beiden anderen zahlst du zusätzlich jedes Quartal 3 % Percentage Tax, sofern du nicht für die Mehrwertsteuer registriert bist. Vermietete Wohnungen mit bis zu 15.000 ₱ Miete im Monat sind davon befreit.',
       options: {
         eight: '8 % des Umsatzes',
         standard: 'Pauschalabzug von 40 % des Umsatzes',
@@ -1109,6 +1141,9 @@ const de = {
       title: 'Liegen dein Wohnort und dein Arbeitsort in verschiedenen Gemeinden?',
       info: 'Ohne Zuschuss deines Arbeitgebers dafür.',
     },
+    pl_several_jobs: {
+      title: 'Hast du mehrere Arbeitsverhältnisse gleichzeitig?',
+    },
     pl_regime: {
       title: 'Wie werden deine betrieblichen Einkünfte besteuert?',
       options: {
@@ -1122,8 +1157,8 @@ const de = {
       info: '8,5 % für die meisten Dienstleistungen, 12 % für IT, 3 % für Handel, bis zu 17 % für freie Berufe.',
     },
     pl_disabled: {
-      title: 'Hast du einen Nachweis über eine Behinderung?',
-      info: 'Oder beziehst du eine Erwerbsminderungsrente? Für Kinder gibst du das weiter unten an.',
+      title: 'Hast du oder hat jemand, den du unterstützt, einen Nachweis über eine Behinderung?',
+      info: 'Oder eine Erwerbsminderungsrente. Du kannst auch Kosten für Ehepartner, Eltern oder Geschwister geltend machen, die wenig verdienen. Für Kinder gibst du das weiter unten an.',
     },
     pl_filing: {
       title: 'Wie gibst du die Erklärung ab?',
@@ -1165,9 +1200,14 @@ const de = {
       title: 'Immobilienabgabe für dein Haus',
       info: 'Dein Anteil laut vorausgefüllter Steuererklärung. Lass bei einer Wohnung 0 stehen.',
     },
-    se_north: {
-      title: 'Wohnst du in einer Gemeinde im Norden oder im Landesinneren?',
-      info: 'Die Gemeinde muss auf der Liste für die regionale Steuerermäßigung stehen.',
+    se_place: {
+      title: 'Wo wohnst du?',
+      info: 'In Stockholm ist die Bestattungsgebühr niedriger. In manchen Gemeinden im Norden und im Landesinneren gibt es eine regionale Steuerermäßigung: Sieh in der Liste von Skatteverket nach.',
+      options: {
+        elsewhere: 'Anderswo in Schweden',
+        stockholm: 'In der Gemeinde Stockholm',
+        north: 'In einer Gemeinde mit der Ermäßigung',
+      },
     },
     no_resident: {
       title: 'Wirst du als ansässig besteuert?',
@@ -1225,6 +1265,7 @@ const de = {
     },
     dk_pensioner: {
       title: 'Bist du im Ruhestand?',
+      info: 'Mit folkepension, førtidspension, seniorpension oder tidlig pension. Eine Betriebs- oder Privatrente allein zählt nicht.',
     },
     dk_family: {
       title: 'Kinder',
@@ -1236,6 +1277,18 @@ const de = {
     tr_declared: {
       title: 'Musst du deinen Arbeitslohn in der Steuererklärung angeben?',
       info: 'Bei mehreren Arbeitgebern, wenn dir alle bis auf einen 2026 zusammen mehr als 400.000 TL steuerpflichtigen Lohn gezahlt haben (2027 etwa 511.000 TL). Oder wenn der gesamte Lohn über 5.300.000 TL liegt (etwa 6.774.000 TL).',
+    },
+    tr_abroad: {
+      title: 'Hast du Einkünfte aus dem Ausland oder hohe Dividenden?',
+      info: 'Dann gibst du dafür im März eine Steuererklärung ab.',
+    },
+    tr_trade: {
+      title: 'Welche Tätigkeit übst du aus?',
+      info: 'Lass Gewinne nach der vereinfachten Methode (basit usul) weg, ebenso Einnahmen aus Inhalten oder Apps über das Bankkonto, von dem 15 % einbehalten werden: Beides wird nicht weiter besteuert.',
+      options: {
+        trader: 'Gewerbe',
+        freelance: 'Freier Beruf',
+      },
     },
     tr_disability: {
       title: 'Grad der Behinderung',
@@ -1266,9 +1319,12 @@ const de = {
     },
     ua_trade: {
       title: 'Wie werden deine betrieblichen Einkünfte besteuert?',
-      info: 'Sozialbeiträge (ЄСВ) zahlst du gesondert, sie sind hier nicht eingerechnet.',
+      info: 'Sozialbeiträge (ЄСВ) zahlst du gesondert, sie sind hier nicht eingerechnet. Für die Gruppen 1 und 2 wird der höchste Betrag angesetzt, den ein Gemeinderat verlangen darf.',
       options: {
-        single: 'Einheitssteuer, Gruppe 3 (5 % und 1 % Abgabe)',
+        group3: 'Einheitssteuer, Gruppe 3 (5 % und 1 % Abgabe)',
+        group3vat: 'Einheitssteuer, Gruppe 3 mit Mehrwertsteuer (3 % und 1 % Abgabe)',
+        group2: 'Einheitssteuer, Gruppe 2 (fester Betrag)',
+        group1: 'Einheitssteuer, Gruppe 1 (fester Betrag)',
         general: 'Allgemeines System',
         professional: 'Freier Beruf',
       },
@@ -1333,7 +1389,7 @@ const de = {
     },
     in_trade: {
       title: 'Wie werden deine betrieblichen Einkünfte besteuert?',
-      info: 'Kleinunternehmen dürfen ohne Buchführung einen festen Anteil ihrer Einnahmen als Gewinn ansetzen: freie Berufe bis 50 Lakh ₹, andere bis 2 Crore ₹, oder 75 Lakh ₹ und 3 Crore ₹, wenn höchstens 5 % bar eingehen. Darüber ist Buchführung nötig.',
+      info: 'Kleinunternehmen dürfen ohne Buchführung einen festen Anteil ihrer Einnahmen als Gewinn ansetzen: freie Berufe bis 50 Lakh ₹, andere bis 2 Crore ₹, oder 75 Lakh ₹ und 3 Crore ₹, wenn höchstens 5 % bar eingehen. Als freie Berufe gelten Recht, Medizin, Ingenieurwesen, Architektur, Buchhaltung, technische Beratung, Innenarchitektur, IT, Company Secretary und Film. Für Provisions- und Vermittlungsgeschäfte ist Buchführung nötig.',
       options: {
         profession: 'Freier Beruf, 50 % der Einnahmen',
         online: 'Gewerbe mit Bankzahlung, 6 %',
@@ -1357,6 +1413,9 @@ const de = {
         severe: 'Mindestens 80 %',
       },
     },
+    in_senior_spouse: {
+      title: 'Ist dein Ehepartner mindestens 60?',
+    },
     in_senior_parents: {
       title: 'Ist ein Elternteil mindestens 60?',
     },
@@ -1377,10 +1436,10 @@ const de = {
     },
     cn_trade: {
       title: 'Welche Art von betrieblichen Einkünften hast du?',
-      info: 'Dienstleistungshonorare (劳务报酬) werden mit deinem Gehalt abgerechnet. Für Einzelunternehmen (个体工商户) gibt es eine eigene Erklärung. Derzeit fällt nur die halbe Steuer an.',
+      info: 'Dienstleistungshonorare (劳务报酬) werden mit deinem Gehalt abgerechnet. Für Einzelgewerbe (个体工商户) gibt es eine eigene Erklärung, derzeit fällt nur die halbe Steuer an. Gesellschafter einer Personengesellschaft und Inhaber einer Einzelfirma zahlen das Doppelte des angezeigten Betrags.',
       options: {
         fees: 'Dienstleistungshonorare',
-        trader: 'Angemeldetes Gewerbe',
+        trader: 'Einzelgewerbe (个体工商户)',
       },
     },
     cn_rent: {
@@ -1389,7 +1448,7 @@ const de = {
       options: {
         none: 'Nein',
         big: 'Regierungsunmittelbare Stadt, Provinzhauptstadt oder Stadt wie Shenzhen',
-        middle: 'Andere Stadt mit über einer Million Einwohnern',
+        middle: 'Andere Stadt mit über einer Million gemeldeten Einwohnern',
         small: 'Kleinere Stadt',
       },
     },
@@ -1412,9 +1471,20 @@ const de = {
         both: 'Beides',
       },
     },
+    cn_let: {
+      title: 'Was vermietest du?',
+      options: {
+        home: 'Eine Wohnung',
+        shop: 'Einen Laden, ein Büro oder einen Stellplatz',
+      },
+    },
+    cn_months: {
+      title: 'Monate, die {{year}} nicht zählen',
+      info: 'Jeder Betrag zählt monatsweise: die Miete ab Beginn des Mietvertrags, ein Darlehen ab der ersten Rate, ein Kind ab der Geburt, ein Elternteil ab dem Monat des 60. Geburtstags. Lass 0 stehen, wenn das ganze Jahr zählt.',
+    },
     cn_children: {
-      title: 'Kinder unter 3 oder in Vollzeitausbildung',
-      info: 'Von der Geburt bis zum Ende der Vollzeitausbildung einschließlich Promotion. Ein Elternteil macht alles geltend oder beide je die Hälfte.',
+      title: 'Kinder, von der Geburt bis zum Ende der Vollzeitausbildung',
+      info: 'Einschließlich Promotion. Ein Elternteil macht alles geltend oder beide je die Hälfte.',
     },
     cn_elders: {
       title: 'Ist ein Elternteil mindestens 60?',
@@ -1491,13 +1561,18 @@ const de = {
     },
     id_marital: {
       title: 'Familienstand am 1. Januar',
-      info: 'Bei einer Ehefrau mit nur einem Arbeitgeber ist die Steuer auf ihren Lohn separat abgegolten. Hat sie ein Gewerbe oder mehrere Arbeitgeber, wird ihr Einkommen hinzugerechnet.',
+      info: 'Bei einer Ehefrau mit nur einem Arbeitgeber ist die Steuer auf ihren Lohn separat abgegolten. Hat sie ein Gewerbe oder mehrere Arbeitgeber, wird ihr Einkommen hinzugerechnet. Gebt ihr wegen Gütertrennung (PH) oder auf Wunsch der Ehefrau (MT) jeweils eine eigene Erklärung ab, wird die Steuer auf beide Einkommen zusammen berechnet und nach Einkommen aufgeteilt.',
       options: {
         single: 'Ledig',
-        apart: 'Verheiratet, ohne Einkommen des Ehepartners',
+        apart: 'Verheiratet, das Einkommen des Ehepartners zählt hier nicht',
         wife: 'Verheiratete Frau, nur mein eigenes Gehalt',
         added: 'Verheiratet, beide Einkommen in einer Erklärung',
+        split: 'Verheiratet, jeder gibt eine eigene Erklärung ab',
       },
+    },
+    id_spouse_net: {
+      title: 'Nettoeinkommen deines Ehepartners im Jahr',
+      info: 'Nach Abzug von Berufskosten und Rentenbeiträgen, wie in der eigenen Erklärung deines Ehepartners.',
     },
     id_spouse_pay: {
       title: 'Stammt das andere Einkommen aus einer Anstellung?',
@@ -1585,10 +1660,10 @@ const de = {
     kr_children_older: 'Bis 2016 geboren',
     kr_children_younger: 'Ab 2017 geboren',
     kr_newborns: 'In diesem Steuerjahr geboren oder adoptiert',
-    kr_parents: 'Eltern ab 60',
+    kr_parents: 'Eltern oder Geschwister ab 60',
     kr_seniors: 'Davon ab 70, dich mitgezählt',
     kr_disabled: 'Davon mit Behinderung oder schwerer Krankheit, dich mitgezählt',
-    kr_university: 'Kinder im Studium',
+    kr_university: 'Angehörige im Studium, egal wie viel sie verdienen',
     th_children_first: 'Kinder',
     th_children_later: 'Ab dem zweiten Kind, ab 2018 geboren',
     th_parents: 'Eltern',
@@ -1602,13 +1677,14 @@ const de = {
     tw_minors: 'Deine Kinder von 7 bis 17',
     tw_students: 'Kinder im Studium',
     tw_others: 'Eltern und andere Unterhaltsberechtigte',
-    tw_over70: 'Von dir, deinem Ehepartner, Eltern und Großeltern ab 70 Jahren',
+    tw_over70: 'Davon Eltern und Großeltern ab 70',
     tw_disabled: 'Davon mit Behindertenausweis, dich mitgezählt',
     tw_in_care: 'Davon dauerhaft pflegebedürftig, dich mitgezählt',
     gb_children: 'Kinder',
     ie_courses: 'Studiengänge, für die du Gebühren zahlst',
     ie_incapacitated: 'Dauerhaft erwerbsunfähige Kinder',
     ie_relatives: 'Angehörige, denen du Unterhalt zahlst',
+    ie_insured_children: 'Kinder in einer Krankenversicherung, die dein Arbeitgeber zahlt',
     ie_blind: 'Blindheit bei dir oder deinem Ehepartner',
     us_in_care: 'Kinder unter 13 oder mit Behinderung in Tagesbetreuung',
     us_dependents: 'Weitere Unterhaltsberechtigte',
@@ -1654,6 +1730,10 @@ const de = {
     cn_whole: 'Von mir in voller Höhe geltend gemacht',
     cn_shared: 'Je zur Hälfte aufgeteilt',
     cn_siblings: 'Geschwister',
+    cn_months_home: 'Ohne Miete oder Darlehen',
+    cn_months_study: 'Ohne Studium',
+    cn_months_child: 'Vor der Geburt eines Kindes',
+    cn_months_elder: 'Vor dem 60. Geburtstag des Elternteils',
     ca_infirm:
       'Erwachsene Angehörige mit geringem Einkommen, die wegen Krankheit oder Behinderung auf dich angewiesen sind',
   },
@@ -1737,7 +1817,8 @@ const de = {
     },
     hk_home_loan: {
       title: 'Zinsen für Wohnungsdarlehen',
-      allowed: 'Dein Anteil an den Zinsen für dein selbst bewohntes Eigenheim',
+      allowed:
+        'Dein Anteil an den Zinsen für dein selbst bewohntes Eigenheim\nFür insgesamt 20 Steuerjahre',
       not_allowed: 'Tilgung des Darlehens\nZinsen aus der Zeit vor deinem Einzug',
     },
     hk_mpf: {
@@ -1767,7 +1848,7 @@ const de = {
     hk_fertility: {
       title: 'Kinderwunschbehandlung',
       allowed:
-        'IVF und zugehörige Untersuchungen und Medikamente in einem zugelassenen Zentrum in Hongkong',
+        'IVF und zugehörige Untersuchungen und Medikamente in einem zugelassenen Zentrum in Hongkong, mit unterschriebenem Nachweis des Zentrums',
       not_allowed:
         'Behandlung außerhalb Hongkongs\nEinfrieren von Eizellen ohne medizinischen Grund',
     },
@@ -1810,9 +1891,9 @@ const de = {
     vn_medical: {
       title: 'Krankheitskosten',
       allowed:
-        'Behandlung in Vietnam für dich oder eine unterhaltsberechtigte Person\nRechnung und Kostenaufstellung des Krankenhauses',
+        'Behandlung in Vietnam, die auf der Liste der Krankenversicherung steht, für dich oder eine unterhaltsberechtigte Person\nRechnung und Kostenaufstellung des Krankenhauses',
       not_allowed:
-        'Von Versicherung oder Arbeitgeber übernommene Kosten\nBehandlung im Ausland oder Abrechnung durch den Arbeitgeber',
+        'Behandlung außerhalb dieser Liste oder im Ausland\nVon Versicherung oder Arbeitgeber übernommene Kosten\nAbrechnung durch den Arbeitgeber',
     },
     vn_tuition: {
       title: 'Bildungsgebühren',
@@ -1873,13 +1954,14 @@ const de = {
     kr_credit_card: {
       title: 'Kreditkarte',
       allowed:
-        'Alltagsausgaben über einem Viertel deines Gehalts\nKarten von Ehepartner, Eltern und Kindern mit geringem Einkommen',
+        'Alltagsausgaben über einem Viertel deines Gehalts\nKarten von Ehepartner, Eltern und Kindern mit geringem Einkommen\nAb 2027 auch Bus- und Bahnfahrten',
       not_allowed:
         'Versorgungsrechnungen, Steuern und Neuwagen\nSchulgeld, Ausgaben im Ausland oder Karten von Geschwistern',
     },
     kr_debit_card: {
       title: 'Debitkarte & Barzahlungsbelege',
-      allowed: 'Debitkartenzahlungen und Barzahlungen mit Beleg (현금영수증)',
+      allowed:
+        'Debitkartenzahlungen und Barzahlungen mit Beleg (현금영수증)\nAb 2027 auch Bus- und Bahnfahrten',
       not_allowed:
         'Versorgungsrechnungen, Steuern und Neuwagen\nBereits als Miete oder Versicherung erfasste Beträge',
     },
@@ -1914,14 +1996,15 @@ const de = {
     kr_mortgage: {
       title: 'Hypothekenzinsen',
       allowed: 'Zinsen für dein eigenes Darlehen für dein einziges Eigenheim',
-      not_allowed: 'Tilgung des Darlehens\nZweitwohnung oder Eigenheim über der Preisgrenze',
+      not_allowed:
+        'Tilgung des Darlehens\nZweitwohnung oder Eigenheim über der Preisgrenze\nAb 2027 ein neues Darlehen für eine Wohnung, in der du nicht selbst wohnst',
     },
     kr_rent: {
       title: 'Monatsmiete',
       allowed:
         'Miete für eine Wohnung, ein Officetel oder ein Goshiwon, wo du gemeldet bist\nÜberweisungen und Mietvertrag als Nachweise\nAb 2027 erhalten junge Arbeitnehmer 17 %, hier nicht eingerechnet',
       not_allowed:
-        'Kaution\nGehalt über 80 Mio. ₩ oder Gesamteinkommen über 70 Mio. ₩\nAls Kartenausgabe erfasste Miete',
+        'Kaution\nGehalt über 80 Mio. ₩ oder Gesamteinkommen über 70 Mio. ₩\nWohnung über 85 m² mit einem amtlichen Preis über 400 Mio. ₩\nAls Kartenausgabe erfasste Miete',
     },
     kr_umbrella: {
       title: 'Yellow Umbrella',
@@ -1931,7 +2014,8 @@ const de = {
     kr_growth_fund: {
       title: 'Nationaler Wachstumsfonds',
       allowed: 'Einzahlungen auf das 국민성장펀드-Konto seit Mai 2026',
-      not_allowed: 'Innerhalb von drei Jahren entnommenes Geld',
+      not_allowed:
+        'Innerhalb von drei Jahren entnommenes Geld\nPersonen mit über 20 Mio. ₩ Zinsen und Dividenden in einem der letzten drei Jahre',
     },
     kr_medical_self: {
       title: 'Gesundheit: du, 65+, Kleinkinder',
@@ -1965,9 +2049,11 @@ const de = {
       not_allowed: 'Private Lerninstitute für Schulkinder',
     },
     kr_education_university: {
-      title: 'Studiengebühren für Kinder',
-      allowed: 'Studiengebühren für ein Kind, das du unterstützt',
-      not_allowed: 'Weiterführendes Studium von Angehörigen\nDurch ein Stipendium gedeckte Kosten',
+      title: 'Studiengebühren für Angehörige',
+      allowed:
+        'Studiengebühren für Kinder, Ehepartner oder Geschwister, egal wie viel sie verdienen',
+      not_allowed:
+        'Weiterführendes Studium von Angehörigen\nDurch ein Stipendium oder ein eigenes Darlehen der Studierenden gedeckte Kosten',
     },
     kr_insurance: {
       title: 'Versicherungen',
@@ -1993,7 +2079,8 @@ const de = {
     },
     kr_hometown: {
       title: 'Heimatspende',
-      allowed: 'Deine eigene Spende an eine andere Gemeinde als deinen Wohnort',
+      allowed:
+        'Deine eigene Spende an eine andere Gemeinde als deinen Wohnort\nAb 2027 bringen Spenden an manche Regionen mehr, hier nicht eingerechnet',
       not_allowed: 'Spende im Namen einer anderen Person',
     },
     kr_political: {
@@ -2003,7 +2090,7 @@ const de = {
     },
     th_expenses: {
       title: 'Berufliche Ausgaben',
-      allowed: 'Für alle Beschäftigten die Hälfte des Gehalts bis zum Höchstbetrag',
+      allowed: 'Gehalt und freiberufliche Honorare: die Hälfte davon bis zum Höchstbetrag',
     },
     th_senior: {
       title: 'Ab 65 oder mit Behinderung',
@@ -2111,18 +2198,20 @@ const de = {
     th_new_home: {
       title: 'Neubau eines Eigenheims',
       allowed:
-        'Ein Vertrag, unterschrieben vom 9. April 2024 bis 31. Dezember 2025, im Jahr der Fertigstellung des Hauses\nNur die vollen Millionen des Preises zählen',
-      not_allowed: 'Renovierung\nSpäter geschlossene Verträge',
+        'Was du vom 9. April 2024 bis 31. Dezember 2025 an eine für die Mehrwertsteuer registrierte Baufirma gezahlt hast, im Jahr der Fertigstellung des Hauses\nNur volle Millionen zählen',
+      not_allowed:
+        'Alles, was seit Januar 2026 gezahlt wurde\nRenovierung sowie Arbeiten, die außerhalb dieses Zeitraums begonnen wurden',
     },
     th_art: {
       title: 'Thailändische Kunst',
       allowed:
         'Bildende Kunst von National-, Silpathorn- oder registrierten Künstlern mit Steuerrechnung',
-      not_allowed: 'Drucke und Souvenirs anderer Anbieter',
+      not_allowed: 'Werke anderer Künstler und Souvenirs',
     },
     th_political: {
       title: 'Parteispenden',
-      allowed: 'Spenden thailändischer Staatsangehöriger an eine registrierte Partei',
+      allowed:
+        'Spenden thailändischer Staatsangehöriger an eine registrierte Partei\nAb 2027 nur über e-Donation',
       not_allowed: 'Unternehmensspenden',
     },
     th_donations_double: {
@@ -2157,7 +2246,7 @@ const de = {
     jp_disability: {
       title: 'Behinderung',
       allowed:
-        'Du, dein Ehepartner oder eine unterhaltsberechtigte Person jeden Alters mit Nachweis der Behinderung',
+        'Du oder ein von dir unterstützter Ehepartner oder Angehöriger mit einem Gehalt bis 1,36 Mio. ¥\nNachweis der Behinderung oder ab 65 die Anerkennung durch die Gemeinde',
     },
     jp_alone: {
       title: 'Alleinerziehende oder Witwen',
@@ -2280,7 +2369,7 @@ const de = {
     tw_care: {
       title: 'Langzeitpflege',
       allowed:
-        'Pflegestufe 2 bis 8 oder 90 Tage im Pflegeheim\nNur solange kein Teil des Einkommens mit 20 % besteuert wird',
+        'Pflegestufe 2 bis 8 mit genutzten Leistungen, 90 Tage im Pflegeheim oder Anspruch auf eine ausländische Pflegekraft\nNur solange kein Einkommen mit 20 % und keine Dividenden mit 28 % besteuert werden',
     },
     tw_living: {
       title: 'Differenz zum Existenzminimum',
@@ -2297,7 +2386,7 @@ const de = {
       title: 'Studiengebühren',
       allowed: 'Gebühren für ein Kind an einer Universität oder Hochschule, auch im Ausland',
       not_allowed:
-        'Deine eigenen Gebühren oder die deines Ehepartners\nDie ersten drei Jahre eines fünfjährigen Colleges\nWas der Staat davon bezahlt hat',
+        'Deine eigenen Gebühren oder die deines Ehepartners\nDie offene Universität und die ersten drei Jahre eines fünfjährigen Colleges\nWas der Staat davon bezahlt hat',
     },
     tw_social: {
       title: 'Kranken- & Sozialversicherung',
@@ -2366,7 +2455,8 @@ const de = {
     },
     gb_blind: {
       title: 'Blind Person’s Allowance',
-      allowed: 'Alle, die als hochgradig sehbehindert registriert sind',
+      allowed:
+        'Alle, die als hochgradig sehbehindert registriert sind\nIn Schottland und Nordirland alle, die keine Arbeit ausüben können, für die man sehen muss',
     },
     gb_subscriptions: {
       title: 'Berufsbeiträge',
@@ -2493,9 +2583,10 @@ const de = {
     },
     ie_rent: {
       title: 'Miete',
-      allowed: 'Deine Wohnung oder eine anerkannte Unterkunft für dein studierendes Kind',
+      allowed:
+        'Deine Wohnung oder die Unterkunft deines studierenden Kindes während der Vorlesungszeit',
       not_allowed:
-        'Kautionen und Nebenkosten\nMietverhältnisse mit HAP oder RAS oder mit einem Elternteil als Vermieter',
+        'Kautionen und Nebenkosten\nMietverhältnisse mit HAP oder RAS oder mit einem Verwandten als Vermieter',
     },
     ie_tuition: {
       title: 'Studiengebühren',
@@ -2512,13 +2603,14 @@ const de = {
     },
     ie_employer_insurance: {
       title: 'Betriebliche Krankenversicherung',
-      allowed: 'Vom Arbeitgeber für dich gezahlte Prämie',
+      allowed: 'Vom Arbeitgeber für dich und deine Familie gezahlte Prämie',
       not_allowed: 'Selbst bezahlte Versicherung, da die Prämie schon ermäßigt ist',
     },
     ie_pension: {
       title: 'Altersvorsorgebeiträge',
       allowed: 'Selbst gezahlte AVC-, PRSA- oder RAC-Beiträge',
-      not_allowed: 'Bereits vor Steuern vom Gehalt abgezogene Beträge\nArbeitgeberbeiträge',
+      not_allowed:
+        'Bereits vor Steuern vom Gehalt abgezogene Beträge\nArbeitgeberbeiträge\nMy Future Fund',
     },
     ie_flat_rate: {
       title: 'Berufskostenpauschale',
@@ -2604,7 +2696,7 @@ const de = {
     us_goods: {
       title: 'Sachspenden',
       allowed:
-        'An Wohltätigkeitsorganisationen gespendete Kleidung, Möbel und Aktien zum aktuellen Wert',
+        'An Wohltätigkeitsorganisationen gespendete Kleidung, Möbel und andere Dinge zum aktuellen Wert\nAktien, die du länger als ein Jahr gehalten hast, bis zu 30 % deines Einkommens',
       not_allowed: 'Deine Zeit\nGegenstände in schlechtem Zustand',
     },
     us_mortgage: {
@@ -2642,7 +2734,7 @@ const de = {
     us_educator: {
       title: 'Ausgaben von Lehrkräften',
       allowed:
-        'Unterrichtsmaterial für Lehr- und Assistenzkräfte vom Kindergarten bis zur 12. Klasse',
+        'Unterrichtsmaterial für Lehr- und Assistenzkräfte von der frühkindlichen Bildung bis zur 12. Klasse',
       not_allowed: 'Hausunterricht',
     },
     us_se_health: {
@@ -2651,9 +2743,17 @@ const de = {
       not_allowed: 'Monate, in denen dir eine betriebliche Versicherung offenstand',
     },
     us_se_pension: {
-      title: 'SEP- oder Solo-Plan',
-      allowed: 'Deine Einzahlungen in einen SEP IRA oder Solo 401(k)',
-      not_allowed: 'Roth-Plan',
+      title: 'SEP IRA',
+      allowed: 'Deine Einzahlungen in einen SEP oder SIMPLE IRA für dein Unternehmen',
+      not_allowed:
+        'Roth-Plan\nEinzahlungen für deine Angestellten, die als Betriebsausgaben zählen',
+    },
+    us_solo_401k: {
+      title: 'Solo 401(k)',
+      allowed:
+        'Deine Einzahlungen als Inhaber und als Angestellter, wenn außer deinem Ehepartner niemand für dich arbeitet',
+      not_allowed:
+        'Roth-Plan\nDer Teil der Jahresgrenze, den du schon im 401(k) eines Arbeitgebers genutzt hast',
     },
     us_overtime: {
       title: 'Überstunden',
@@ -2663,7 +2763,8 @@ const de = {
     us_tips: {
       title: 'Trinkgelder',
       allowed: 'Trinkgelder in bar oder per Karte in Berufen auf der IRS-Liste',
-      not_allowed: 'Automatisch erhobene Servicegebühren',
+      not_allowed:
+        'Automatisch erhobene Servicegebühren\nTrinkgelder, die den Gewinn deines eigenen Unternehmens übersteigen',
     },
     us_car_loan: {
       title: 'Autokreditzinsen',
@@ -2790,7 +2891,7 @@ const de = {
     au_political: {
       title: 'Politische Spenden',
       allowed:
-        'Spenden und Mitgliedsbeiträge an eine registrierte Partei oder unabhängige Kandidaten',
+        'Spenden und Mitgliedsbeiträge an registrierte Parteien, bis zu 1.500 $\nSpenden an unabhängige Kandidaten, bis zu 1.500 $',
       not_allowed: 'Unternehmensspenden',
     },
     au_spouse_super: {
@@ -2815,7 +2916,8 @@ const de = {
       title: 'Franking Credits',
       allowed:
         'Gutschriften laut Dividendenabrechnungen, auch bei deinen sonstigen Einkünften erfasst',
-      not_allowed: 'Dividenden aus Aktien mit einer Haltedauer unter 45 Tagen',
+      not_allowed:
+        'Aktien mit einer Haltedauer unter 45 Tagen, sobald deine Gutschriften 5.000 $ im Jahr erreichen',
     },
     ca_basic: {
       title: 'Persönlicher Grundbetrag',
@@ -2909,7 +3011,8 @@ const de = {
       title: 'Kosten für Kapitalanlagen',
       allowed:
         'Zinsen auf Kredite zur Erzielung von Einkünften\nGebühren für Konten mit steuerpflichtigen Erträgen',
-      not_allowed: 'RRSP-, FHSA- oder TFSA-Gebühren\nHandelsprovisionen',
+      not_allowed:
+        'RRSP-, FHSA- oder TFSA-Gebühren\nHandelsprovisionen\nKredit für etwas, das nur Veräußerungsgewinne bringen kann',
     },
     ca_medical: {
       title: 'Krankheitskosten',
@@ -2919,7 +3022,8 @@ const de = {
     },
     ca_training: {
       title: 'Canada Training Credit',
-      allowed: 'Hälfte deiner Kursgebühren bis zum Höchstbetrag laut Steuerbescheid',
+      allowed:
+        'Hälfte deiner Kursgebühren bis zum Höchstbetrag laut Steuerbescheid\nTrage die Gebühren auch unter Studiengebühren ein',
       not_allowed: 'Personen unter 26 oder über 65',
     },
     ca_tuition: {
@@ -2946,8 +3050,9 @@ const de = {
     },
     ca_educator: {
       title: 'Unterrichtsmaterial',
-      allowed: 'Von Lehrkräften oder frühpädagogischen Fachkräften selbst bezahltes Material',
-      not_allowed: 'Computer und Möbel\nErstattungen der Schule',
+      allowed:
+        'Von Lehrkräften oder frühpädagogischen Fachkräften selbst bezahltes Material\nComputer oder Drucker, den die Schule nicht gestellt hat',
+      not_allowed: 'Möbel\nErstattungen der Schule',
     },
     ca_support_worker: {
       title: 'Gutschrift für Pflegehilfskräfte',
@@ -3034,7 +3139,8 @@ const de = {
     },
     de_health: {
       title: 'Krankenversicherung',
-      allowed: 'Gesetzliche Krankenversicherung laut Nummer 25 oder private Basisabsicherung',
+      allowed:
+        'Gesetzliche Krankenversicherung laut Nummer 25\nPrivate Basisabsicherung, abzüglich Arbeitgeberzuschuss',
       not_allowed: 'Zusatzleistungen wie ein Einzelzimmer',
     },
     de_care: {
@@ -3097,6 +3203,12 @@ const de = {
         'Die vollen Kosten für Dämmung, Fenster oder Heizung: Gib sie in jedem der drei Jahre erneut an, im dritten Jahr sechs Siebtel davon\nDein eigenes Haus, älter als 10 Jahre',
       not_allowed: 'Vermieteter Wohnraum\nÖffentlich geförderte Maßnahmen',
     },
+    de_energy_2027: {
+      title: 'Energetische Maßnahmen',
+      allowed:
+        'Die vollen Kosten für Dämmung, Fenster oder Heizung: Gib sie in jedem der drei Jahre erneut an\nDein eigenes Haus, älter als 10 Jahre',
+      not_allowed: 'Vermieteter Wohnraum\nÖffentlich geförderte Maßnahmen',
+    },
     de_donations: {
       title: 'Spenden und Mitgliedsbeiträge',
       allowed: 'Gemeinnützige Organisationen, Kirchen und Stiftungen',
@@ -3105,7 +3217,7 @@ const de = {
     de_party: {
       title: 'Zuwendungen an politische Parteien',
       allowed: 'Spenden und Mitgliedsbeiträge an eine politische Partei',
-      not_allowed: 'Spenden an eine Kampagne, die nicht als Partei organisiert ist',
+      not_allowed: 'Parteien, die von der staatlichen Teilfinanzierung ausgeschlossen sind',
     },
     fr_ten: {
       title: 'Zehn Prozent für Berufskosten',
@@ -3162,7 +3274,8 @@ const de = {
     },
     fr_union: {
       title: 'Gewerkschaftsbeiträge',
-      allowed: 'Gewerkschaften für Beschäftigte und Rentner',
+      allowed:
+        'Gewerkschaften für Beschäftigte und Rentner, je Mitglied bis zu 1 % des eigenen Gehalts oder der eigenen Rente',
       not_allowed: 'Beiträge, die du schon bei den tatsächlichen Berufskosten ansetzt',
     },
     fr_sme: {
@@ -3251,13 +3364,13 @@ const de = {
     nl_medicine: {
       title: 'Medikamente, Hilfsmittel & Fahrten',
       allowed:
-        'Verschriebene Medikamente, Hörgeräte und Fahrten zum Arzt\nDer feste Betrag für eine Diät auf ärztliche Verordnung',
-      not_allowed:
-        'Brillen, Rollstühle und Elektromobile\nHaushaltshilfe, für die es eine eigene Schwelle gibt\nKrankenversicherungsbeiträge',
+        'Verschriebene Medikamente, Hörgeräte und Fahrten zum Arzt\nDer feste Betrag für eine Diät auf ärztliche Verordnung\nHaushaltshilfe wegen Krankheit, mit Rechnung; ab etwa 40.000 € Einkommen nur der Teil, der 1 bis 3 % dieses Einkommens übersteigt',
+      not_allowed: 'Brillen, Rollstühle und Elektromobile\nKrankenversicherungsbeiträge',
     },
     nl_gifts: {
       title: 'Einmalige Spenden',
-      allowed: 'Überweisungen an eine gemeinnützige Organisation mit ANBI-Status',
+      allowed:
+        'Überweisungen an eine gemeinnützige Organisation mit ANBI-Status\nSpenden an eine kulturelle ANBI zählen 1,25-fach: Gib sie so an, höchstens 1.250 € mehr',
       not_allowed: 'Barzahlungen und Lotterielose',
     },
     nl_gifts_periodic: {
@@ -3274,7 +3387,7 @@ const de = {
     nl_weekend_care: {
       title: 'Betreuung bei Behinderung zu Hause',
       allowed:
-        'Tage, an denen ein Kind, Bruder oder eine Schwester ab 21 aus einer Einrichtung bei dir bleibt',
+        'Tage, an denen ein Kind, ein Bruder, eine Schwester oder eine von dir rechtlich betreute Person ab 21 aus einer Einrichtung nach Hause kommt\nAbholen und Zurückbringen mit dem Auto, 0,25 € pro km',
       not_allowed: 'Erstattete Kosten',
     },
     es_savings: {
@@ -3370,12 +3483,18 @@ const de = {
     },
     es_solar: {
       title: 'Solarmodule',
-      allowed: 'Module und gleichzeitig installierte Batteriespeicher',
-      not_allowed: 'Barzahlungen\nAuch als energetische Sanierung geltend gemachte Anlage',
+      allowed: 'Module an deinem eigenen Zuhause und gleichzeitig installierte Batteriespeicher',
+      not_allowed: 'Auch als energetische Sanierung geltend gemachte Anlage',
+    },
+    es_solar_building: {
+      title: 'Gemeinsame Solarmodule',
+      allowed: 'Dein Anteil an den Modulen, die euer Gebäude für seine Wohnungen installiert hat',
+      not_allowed: 'Auch als energetische Sanierung geltend gemachte Anlage',
     },
     es_electric_car: {
       title: 'Elektroauto',
-      allowed: 'Neues Elektroauto oder neuer Plug-in-Hybrid zur Eigennutzung',
+      allowed:
+        'Neues Elektroauto oder neuer Plug-in-Hybrid zur Eigennutzung, bis Ende 2026 gekauft oder zu einem Viertel bezahlt',
       not_allowed: 'Gebrauchtwagen und Firmenwagen',
     },
     es_charger: {
@@ -3445,7 +3564,8 @@ const de = {
       title: 'Krankheitskosten',
       allowed:
         'Arztbesuche, Untersuchungen, Zahnarzt und Medikamente mit deiner Steuernummer auf dem Beleg\nAuch für Angehörige, die du unterstützt',
-      not_allowed: 'Verpflegung im Pflegeheim\nErstattungen der Versicherung',
+      not_allowed:
+        'Verpflegung im Pflegeheim\nErstattungen des Gesundheitsfonds deines Arbeitgebers',
     },
     it_mortgage: {
       title: 'Hypothekenzinsen',
@@ -3469,6 +3589,12 @@ const de = {
       allowed:
         'Gekauft für eine Wohnung, die du renovierst: Gib die vollen Kosten in jedem der zehn Jahre erneut an',
       not_allowed: 'Ohne Renovierung\nBarzahlungen\nGroßgeräte, die ab 2027 gekauft werden',
+    },
+    it_furniture_old: {
+      title: 'Vor 2024 gekaufte Möbel',
+      allowed:
+        'Für eine Wohnung, die du renoviert hast: Gib die vollen Kosten in jedem der zehn Jahre erneut an\nBis zu 8.000 € für 2023, 10.000 € für 2022, 16.000 € für 2021 und 10.000 € für die Jahre davor',
+      not_allowed: 'Ohne Renovierung\nBarzahlungen',
     },
     it_school: {
       title: 'Schule',
@@ -3646,7 +3772,7 @@ const de = {
     pt_donations: {
       title: 'Spenden',
       allowed: 'Geld für soziale und kulturelle Einrichtungen',
-      not_allowed: 'Sachspenden\nEinrichtungen außerhalb der offiziellen Liste',
+      not_allowed: 'Sachspenden\nEinrichtungen, die das Gesetz nicht nennt',
     },
     pt_disability_education: {
       title: 'Bildung bei Behinderung',
@@ -3689,7 +3815,8 @@ const de = {
     },
     id_zakat: {
       title: 'Zakat',
-      allowed: 'Zakat auf Einkommen oder Vermögen über BAZNAS oder eine gelistete LAZ mit Beleg',
+      allowed:
+        'Zakat auf Einkommen oder Vermögen über BAZNAS oder eine gelistete LAZ mit Beleg\nHöchstens so viel, wie deine Religion vorschreibt',
       not_allowed:
         'Infak und Sedekah\nDirekt an Personen gezahlte oder bereits im BPA1 erfasste Zakat',
     },
@@ -3746,7 +3873,7 @@ const de = {
     pl_free_pay: {
       title: 'Steuerfreier Arbeitslohn',
       allowed:
-        'Vergütung aus einer Anstellung oder einem Auftragsvertrag bis zum Jahreshöchstbetrag',
+        'Vergütung aus einer Anstellung oder einem Auftragsvertrag bis zum Jahreshöchstbetrag\nAuch betriebliche Einkünfte, außer unter 26',
     },
     pl_child_relief: {
       title: 'Kinderermäßigung',
@@ -3798,12 +3925,14 @@ const de = {
     },
     pl_thermo: {
       title: 'Energetische Sanierung',
-      allowed: 'Dämmung, Fenster, Wärmepumpe oder Solarmodule an deinem eigenen Haus',
+      allowed:
+        'Dämmung, Fenster, Wärmepumpe oder Solarmodule an deinem eigenen Haus\nInsgesamt 53.000 zł pro Person, nicht jedes Jahr',
       not_allowed: 'Gasheizungen und Klimaanlagen\nDurch Zuschüsse gedeckte Kosten',
     },
     pl_rehab: {
       title: 'Behinderungsbedingte Kosten',
-      allowed: 'Therapie, Reha-Aufenthalte und medizinische Hilfsmittel',
+      allowed:
+        'Therapie, Reha-Aufenthalte und medizinische Hilfsmittel\nAutonutzung, Begleitperson, Assistenzhund und Inkontinenzprodukte: jeweils bis zu 2.280 zł',
       not_allowed: 'Haushaltsgeräte\nErstattete Kosten',
     },
     pl_medicines: {
@@ -3815,12 +3944,13 @@ const de = {
     pl_mortgage: {
       title: 'Zinsen für ältere Wohnungsdarlehen',
       allowed: 'Von 2002 bis 2006 aufgenommenes Darlehen',
-      not_allowed: 'Darlehen ab 2007\nTilgung des Darlehens',
+      not_allowed:
+        'Darlehen ab 2007\nTilgung des Darlehens\nDer Teil eines Darlehens über der Grenze für das Jahr, in dem dein Eigenheim fertiggestellt wurde',
     },
     pl_donations: {
       title: 'Spenden',
       allowed:
-        'Überweisungen an Wohltätigkeitsorganisationen und Kirchengemeinden\nBlutspenden zum amtlichen Betrag pro Liter',
+        'Überweisungen an Wohltätigkeitsorganisationen und Kirchengemeinden\nBlutspenden: 130 zł pro Liter, 260 zł ab 2027',
       not_allowed: 'Barspenden und Zuwendungen an Einzelpersonen',
     },
     pl_church_care: {
@@ -3867,7 +3997,7 @@ const de = {
     se_away: {
       title: 'Auswärtige Tätigkeit',
       allowed:
-        'Miete und Verpflegung am über 50 km entfernten Arbeitsort\nEine Heimfahrt pro Woche',
+        'Miete am über 50 km entfernten Arbeitsort und Verpflegung im ersten Monat\nEine Heimfahrt pro Woche',
       not_allowed: 'Besuche deiner Familie',
     },
     se_business_trips: {
@@ -3899,7 +4029,7 @@ const de = {
     se_gifts: {
       title: 'Spenden',
       allowed:
-        'Geldspenden an eine von Skatteverket anerkannte Organisation, jeweils mindestens 200 kr',
+        'Geldspenden an eine von Skatteverket anerkannte Organisation, jeweils mindestens 200 kr und im Jahr mindestens 2.000 kr',
       not_allowed: 'Sachspenden\nNicht anerkannte Einrichtungen',
     },
     se_rut: {
@@ -3930,7 +4060,8 @@ const de = {
     },
     no_dividends: {
       title: 'Dividenden & Aktiengewinne',
-      allowed: 'Dividenden und Gewinne abzüglich Aktienverlusten',
+      allowed:
+        'Dividenden und Gewinne abzüglich der Verluste und des Abschirmungsabzugs (skjermingsfradrag)',
       not_allowed: 'Noch nicht entnommene Beträge auf einem Aktiensparkonto',
     },
     no_allowance: {
@@ -3994,7 +4125,8 @@ const de = {
     },
     no_lodging: {
       title: 'Berufsbedingte Zweitunterkunft',
-      allowed: 'Miete, Strom und Verpflegung am beruflich bedingten Übernachtungsort',
+      allowed:
+        'Miete und Strom am beruflich bedingten Übernachtungsort\nVerpflegung nur, wenn du dort nicht kochen kannst',
       not_allowed: 'Vom Arbeitgeber übernommene Kosten\nMehr als 24 Monate am selben Ort',
     },
     no_work_pension: {
@@ -4004,7 +4136,8 @@ const de = {
     },
     no_bsu: {
       title: 'Bausparen (BSU)',
-      allowed: 'Einzahlungen bis zum 31. Dezember, bis zu dem Jahr, in dem du 33 wirst',
+      allowed:
+        'Einzahlungen bis zum 31. Dezember, bis zu dem Jahr, in dem du 33 wirst, insgesamt bis zu 300.000 kr',
       not_allowed: 'Jahr, in dem du Wohneigentum hast\nAuf dem Konto gutgeschriebene Zinsen',
     },
     dk_savings: {
@@ -4068,7 +4201,7 @@ const de = {
     dk_commuting: {
       title: 'Arbeitsweg',
       allowed:
-        'Jeder Arbeitstag vor Ort bei über 24 km Hin- und Rückweg, unabhängig vom Verkehrsmittel\nBei über 120 km am Tag gib die Hälfte der Kilometer an',
+        'Jeder Arbeitstag vor Ort bei über 24 km Hin- und Rückweg, unabhängig vom Verkehrsmittel\nBei über 120 km am Tag gib die Hälfte der Kilometer an\nIn einer Randgemeinde zählen alle Kilometer, mit 3,51 kr (ab 2027 mit 2,70 kr)',
       not_allowed: 'Tage zu Hause oder Krankheitstage\nFirmenwagen',
     },
     dk_union: {
@@ -4141,7 +4274,7 @@ const de = {
     tr_rent_free: {
       title: 'Steuerfreie Mieteinnahmen',
       allowed:
-        'Miete aus vermieteten Wohnungen, ein Betrag pro Jahr für alle zusammen\nNicht für Läden oder Büros',
+        'Miete aus vermieteten Wohnungen, ein Betrag pro Jahr für alle zusammen: Bis zu diesem Betrag gibst du sie nicht an\nNicht für Läden oder Büros',
     },
     tr_rent_costs: {
       title: 'Kostenpauschale für Vermietung',
@@ -4165,13 +4298,14 @@ const de = {
     },
     tr_education: {
       title: 'Bildung',
-      allowed: 'Privatschule, Kita, Kurse, Bücher und Schulbus mit Rechnung',
+      allowed:
+        'Privatschule, Kita, Kurse, Bücher und Schulbus mit Rechnung\nFür dich, deinen Ehepartner und Kinder unter 18 (im Studium unter 25)',
       not_allowed: 'Gebühren staatlicher Hochschulen und Stiftungshochschulen\nSchulen im Ausland',
     },
     tr_health: {
       title: 'Gesundheit',
       allowed:
-        'Untersuchungen, Tests, Operationen, Medikamente, Brillen und Kontaktlinsen mit Rechnung',
+        'Untersuchungen, Tests, Operationen, Medikamente, Brillen und Kontaktlinsen mit Rechnung\nFür dich, deinen Ehepartner und Kinder unter 18 (im Studium unter 25)',
       not_allowed: 'Behandlung im Ausland',
     },
     tr_donations: {
@@ -4182,7 +4316,7 @@ const de = {
     tr_donations_full: {
       title: 'Unbegrenzt abziehbare Spenden',
       allowed:
-        'Geldspenden an Kızılay oder Yeşilay\nÖffentliche Schulen, Krankenhäuser und AFAD-Kampagnen',
+        'Geldspenden an Kızılay, Yeşilay oder Darülaceze\nÖffentliche Schulen, Krankenhäuser und AFAD-Kampagnen',
       not_allowed: 'Privatschulen und Privatkliniken\nPrivate Spendenaktionen',
     },
     tr_bagkur: {
@@ -4216,8 +4350,8 @@ const de = {
     ua_education: {
       title: 'Bildung',
       allowed:
-        'Gebühren für einen ukrainischen Kindergarten, eine Schule, ein College oder eine Hochschule für dich, deinen Ehepartner, Eltern oder Kinder',
-      not_allowed: 'Schulen im Ausland\nWohnheime und Zusatzkurse',
+        'Gebühren für einen ukrainischen Kindergarten, eine Schule, Musik- oder Sportschule, Berufsschule oder Hochschule\nFür dich, deinen Ehepartner, Eltern, Kinder oder ein Kind in deiner Obhut',
+      not_allowed: 'Schulen im Ausland\nWohnheime',
     },
     ua_mortgage: {
       title: 'Hypothekenzinsen',
@@ -4235,7 +4369,8 @@ const de = {
     ua_life_family: {
       title: 'Familie: Lebensversicherung & Rente',
       allowed: 'Versicherungen und Rentenbeiträge für Ehepartner, Eltern oder Kinder',
-      not_allowed: 'Kranken-, Kfz- oder Reiseversicherung',
+      not_allowed:
+        'Kranken-, Kfz- oder Reiseversicherung\nMonate ohne Versicherungsschutz: Die Grenze gilt pro Monat',
     },
     ua_rent_home: {
       title: 'Miete',
@@ -4351,9 +4486,8 @@ const de = {
     mx_medical: {
       title: 'Krankheitskosten',
       allowed:
-        'Ärzte, Zahnärzte, Psychologen, Ernährungsberatung, Krankenhäuser und Untersuchungen\nPer Karte oder Überweisung bezahlt, mit CFDI',
-      not_allowed:
-        'Medikamente aus der Apotheke\nBarzahlungen oder von der Versicherung übernommene Kosten',
+        'Ärzte, Zahnärzte, Psychologen, Ernährungsberatung, Krankenhäuser und Untersuchungen, mit CFDI\nFür dich, deinen Ehepartner, Eltern, Kinder oder Enkel',
+      not_allowed: 'Medikamente aus der Apotheke\nVon der Versicherung übernommene Kosten',
     },
     mx_glasses: {
       title: 'Brillen',
@@ -4362,7 +4496,7 @@ const de = {
     },
     mx_insurance: {
       title: 'Krankenversicherung',
-      allowed: 'Krankenversicherungsprämien für dich oder deine Familie',
+      allowed: 'Krankenversicherungsprämien für dich, deinen Ehepartner, Eltern, Kinder oder Enkel',
       not_allowed: 'Lebens- und Kfz-Versicherung',
     },
     mx_mortgage: {
@@ -4373,12 +4507,12 @@ const de = {
     },
     mx_bus: {
       title: 'Schulbus',
-      allowed: 'Bus, für den laut Schule alle Schüler zahlen müssen',
+      allowed: 'Bus, für den an der Schule deines Kindes oder Enkels alle Schüler zahlen müssen',
       not_allowed: 'Freiwillige Beförderung und Benzin',
     },
     mx_funeral: {
       title: 'Bestattung',
-      allowed: 'Bestattung eines nahen Angehörigen',
+      allowed: 'Bestattung von Ehepartner, Eltern, Großeltern, Kindern oder Enkeln',
       not_allowed: 'Im Voraus bezahlte Bestattungsvorsorge',
     },
     mx_donations: {
@@ -4389,7 +4523,8 @@ const de = {
     },
     mx_tuition: {
       title: 'Privatschule',
-      allowed: 'Monatliches Schulgeld von Preescolar bis Bachillerato an einer Schule mit RVOE',
+      allowed:
+        'Monatliches Schulgeld von Preescolar bis Bachillerato an einer Schule mit RVOE\nBei einem Wechsel der Schulstufe im Laufe des Jahres gilt die höhere Grenze',
       not_allowed: 'Einschreibung, Bücher und Uniformen\nHochschule',
     },
     mx_retirement: {
@@ -4419,7 +4554,24 @@ const de = {
     },
     in_disability: {
       title: 'Behinderung',
-      allowed: 'Du oder ein von dir unterstützter Angehöriger mit Bescheinigung',
+      allowed: 'Du selbst mit Bescheinigung',
+    },
+    in_dependant_care: {
+      title: 'Pflege behinderter Angehöriger',
+      allowed:
+        'Von dir bezahlte Behandlung, Pflege, Förderung und Rehabilitation\nEine anerkannte Versicherung für die Angehörigen',
+      not_allowed: 'Angehörige, die keine Bescheinigung haben oder den Abzug selbst geltend machen',
+    },
+    in_first_home_loan: {
+      title: 'Weitere Zinsen fürs erste Eigenheim',
+      allowed:
+        'Zinsen über der Grenze für Wohnungsdarlehen, bei einem von April 2019 bis März 2022 bewilligten Darlehen\nDein erstes Eigenheim mit einem Wert für die Stempelsteuer bis 45 Lakh ₹',
+      not_allowed: 'Später bewilligte Darlehen',
+    },
+    in_vehicle_loan: {
+      title: 'Darlehen für ein Elektrofahrzeug',
+      allowed: 'Zinsen für ein von April 2019 bis März 2023 bewilligtes Darlehen',
+      not_allowed: 'Tilgung des Darlehens\nSpäter bewilligte Darlehen',
     },
     in_rebate: {
       title: 'Steuerermäßigung',
@@ -4523,7 +4675,7 @@ const de = {
     },
     cn_children: {
       title: 'Kinder',
-      allowed: 'Monatlich für jedes Kind unter 3 oder in Vollzeitausbildung',
+      allowed: 'Monatlich für jedes Kind von der Geburt bis zum Ende der Vollzeitausbildung',
     },
     cn_elders: {
       title: 'Eltern ab 60',
@@ -4615,7 +4767,7 @@ const de = {
     nz_imputation: {
       title: 'Imputation Credits',
       allowed:
-        'Gutschriften auf neuseeländische Dividenden, auch bei deinen sonstigen Einkünften erfasst',
+        'Gutschriften auf neuseeländische Dividenden, auch bei deinen sonstigen Einkünften erfasst\nKeine Auszahlung: Was übrig bleibt, geht ins nächste Jahr über',
       not_allowed: 'Ausländische Dividenden',
     },
     jp_disaster: {
@@ -4644,7 +4796,8 @@ const de = {
     de_riester: {
       title: 'Riester-Vertrag',
       allowed: 'Deine Eigenbeiträge ohne staatliche Zulagen',
-      not_allowed: 'Nicht zertifizierter Vertrag\nBasisrente (Rürup)',
+      not_allowed:
+        'Ab 2027 abgeschlossener Vertrag\nNicht zertifizierter Vertrag\nBasisrente (Rürup)',
     },
     pl_internet_last: {
       title: 'Internet im zweiten Jahr',
@@ -4671,19 +4824,19 @@ const de = {
     ph_donations_full: {
       title: 'Voll abziehbare Spenden',
       allowed:
-        'Vorrangige Projekte der Regierung\nAnerkannte NGOs, die die Spende innerhalb des Jahres verwenden',
+        'Vorrangige Projekte der Regierung\nAnerkannte NGOs, deren Bescheinigung das bestätigt',
       not_allowed: 'Andere Spenden an anerkannte Wohltätigkeitsorganisationen',
     },
     es_disabled_family: {
       title: 'Behinderung in der Familie',
       allowed:
-        'Jedes eigene Kind und jeder Elternteil mit Bescheinigung, solange du arbeitest oder Leistungen beziehst\nAuszahlung auch ohne Steuerschuld',
+        'Jedes eigene Kind und jeder Elternteil mit Bescheinigung, solange du arbeitest oder Leistungen beziehst\nJe die Hälfte für Kinder, die beide Eltern geltend machen\nAuszahlung auch ohne Steuerschuld',
     },
     us_scholarship: {
       title: 'Spenden für Schulstipendien',
       allowed: 'Geldspenden an eine Stipendienorganisation auf der Liste deines Bundesstaats',
       not_allowed:
-        'Spenden in einem nicht teilnehmenden Bundesstaat\nDerselbe Betrag, wenn du ihn schon als Spende geltend machst',
+        'Spenden in einem nicht teilnehmenden Bundesstaat\nDerselbe Betrag, wenn du ihn schon als Spende geltend machst\nWas dir der Bundesstaat schon als Gutschrift zurückgibt',
     },
     id_borne: {
       title: 'Vom Staat übernommene Steuer',
@@ -4720,7 +4873,7 @@ const de = {
       title: 'Unterhalt an geschiedene Ehegatten',
       allowed:
         'Unterhaltsleistungen mit Zustimmung des Empfängers auf der Anlage U\nDie Basiskrankenversicherung des Empfängers kommt obendrauf, hier nicht eingerechnet',
-      not_allowed: 'Kindesunterhalt\nEinmalige Abfindung',
+      not_allowed: 'Kindesunterhalt',
     },
     it_alimony: {
       title: 'Unterhalt an frühere Ehepartner',
@@ -4729,8 +4882,9 @@ const de = {
     },
     it_disabled_care: {
       title: 'Pflege bei Behinderung',
-      allowed: 'Krankenpflege, Therapie und Betreuung für dich oder nahe Angehörige',
-      not_allowed: 'Medikamente und Arztbesuche, die als Krankheitskosten zählen',
+      allowed:
+        'Krankenpflege, Therapie, Betreuung, Hausärzte und Medikamente für dich oder nahe Angehörige',
+      not_allowed: 'Fachärzte und Operationen, die als Krankheitskosten zählen',
     },
     it_music: {
       title: 'Musikunterricht für Kinder',
@@ -4764,16 +4918,69 @@ const de = {
         'Kundenzahlungen, Verkäufe und Provisionen\nAlle Einnahmen deines Unternehmens im Jahr',
       not_allowed: 'Dein Gehalt\nDarlehen und eigene Einlagen',
     },
+    br_business_expense: {
+      title: 'Betriebsausgaben',
+      allowed: 'Miete, Strom, Telefon, Material und Personal für deine Arbeit',
+      not_allowed:
+        'Kraftstoff, Fahrten und Parken, außer du bist Handelsvertreter\nGeräte und Leasing\nPrivate Ausgaben',
+    },
+    br_rental_expense: {
+      title: 'Vermietungskosten',
+      allowed:
+        'Grundsteuer (IPTU) und Hausgeld, die du gezahlt hast\nGebühren für Makler, Plattform und Mieteinzug',
+      not_allowed:
+        'Reparaturen, Versicherungen und wertsteigernde Maßnahmen\nZinsen und Tilgung des Darlehens',
+    },
+    tr_business_income: {
+      title: 'Betriebliche Einnahmen',
+      allowed:
+        'Kundenzahlungen, Verkäufe und Provisionen\nAlle Einnahmen deines Unternehmens im Jahr',
+      not_allowed:
+        'Dein Gehalt\nGewinne nach der vereinfachten Methode (basit usul)\nEinnahmen aus Inhalten oder Apps über das Bankkonto, von dem 15 % einbehalten werden',
+    },
+    tr_rental_expense: {
+      title: 'Vermietungskosten',
+      allowed:
+        'Reparaturen, Versicherungen, Grundsteuer und Maklergebühren\n5 % des Kaufpreises einer vermieteten Wohnung, fünf Jahre lang, und die Miete, die du selbst für deine Wohnung zahlst, höchstens bis zu deinen Mieteinnahmen',
+      not_allowed: 'Darlehenszinsen\nWertsteigernde Maßnahmen',
+    },
     any_business_expense: {
       title: 'Betriebsausgaben',
       allowed:
         'Ausschließlich betriebliche Kosten\nSoftware, Verbrauchsmaterial, Werbung, Kundenfahrten',
       not_allowed: 'Private Ausgaben\nGeldbußen',
     },
+    no_rental_income: {
+      title: 'Mieteinnahmen',
+      allowed:
+        'Miete für eine Immobilie, in der du nicht wohnst\nKurzzeitvermietung deiner eigenen Wohnung oder deines Ferienhauses, unter 30 Tagen: Gib 85 % des Teils über 15.000 kr an',
+      not_allowed:
+        'Länger vermieteter Teil der eigenen Wohnung, wenn du mindestens die Hälfte selbst nutzt: Das ist steuerfrei',
+    },
     any_rental_income: {
       title: 'Mieteinnahmen',
       allowed: 'Im Jahr erhaltene Miete',
       not_allowed: 'Rückzahlbare Kautionen\nErlös aus dem Verkauf der Immobilie',
+    },
+    vn_rental_income: {
+      title: 'Mieteinnahmen',
+      allowed: 'Im Jahr erhaltene Miete',
+      not_allowed: 'Kurzzeitvermietung: Sie zählt als Gewerbe\nRückzahlbare Kautionen',
+    },
+    cn_rental_income: {
+      title: 'Mieteinnahmen',
+      allowed: 'Im Jahr erhaltene Miete, abzüglich der darauf gezahlten Steuern',
+      not_allowed: 'Rückzahlbare Kautionen\nErlös aus dem Verkauf der Immobilie',
+    },
+    cn_repairs: {
+      title: 'Reparaturen am Mietobjekt',
+      allowed: 'Reparaturen mit Rechnung, bis zu 800 ¥ im Monat',
+      not_allowed: 'Wertsteigernde Maßnahmen und Möbel',
+    },
+    ie_rental_expense: {
+      title: 'Vermietungskosten',
+      allowed: 'Reparaturen, Versicherungen, Makler- und RTB-Gebühren und die Darlehenszinsen',
+      not_allowed: 'Local Property Tax\nTilgung des Darlehens\nWertsteigernde Maßnahmen',
     },
     any_rental_expense: {
       title: 'Vermietungskosten',

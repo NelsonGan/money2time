@@ -38,6 +38,7 @@ const tr = {
   },
   year_hint: '{{start}} ile {{end}} arasındaki gelir',
   estimated: 'Tahmini',
+  apart: 'Ayrı vergilendirilen gelir',
   nothing_title: '{{country}} için kişisel gelir vergisi yok',
   nothing_body: 'Talep edilecek indirim veya verilecek beyanname yok.',
   non_resident:
@@ -89,7 +90,7 @@ const tr = {
   other_dates: 'Diğer tarihler',
   vn_rent_return: 'Kira beyannamesi (01/BĐS)',
   vn_employer: 'Hesabınızı işvereniniz kapatır',
-  vn_business_return: 'İşletme beyannamesi (02/CNKD-TNCN)',
+  vn_business_return: 'İşletme beyannamesi (02/CNKD-TNCN-QTT)',
   cn_business_return: 'İşletme için beyanname (经营所得 B表)',
   gb_register: 'Geçen yıl beyanname vermediyseniz HMRC’ye bildirin',
   instalment: 'Taksit {{n}} / {{count}}',
@@ -119,7 +120,7 @@ const tr = {
   se_other_income:
     'Emekli aylıkları ve beyannamenizdeki diğer çalışma gelirleri. Hastalık ve ebeveynlik ödenekleri için ayrı bir soru, faiz ve temettüler için ayrı bir satır var.',
   no_other_income:
-    'Nav’dan veya işverenden alınan emekli aylıkları. Engellilik yardımı ve AAP maaş bölümüne girilir. Faiz ve temettülerin ayrı satırları var.',
+    'Nav’dan veya işverenden alınan emekli aylıkları. Engellilik yardımı ve AAP maaş bölümüne girilir. Faiz ve temettülerin ayrı satırları var. Servet vergisi burada hesaplanmaz.',
   dk_other_income:
     'Emekli aylıkları, yardımlar, SU ve AM-bidrag kesilmeyen diğer gelirler. Faiz, temettü ve kazançlar için ayrı satırlar var.',
   br_other_income:
@@ -168,6 +169,7 @@ const tr = {
     estimated: 'Gerçek tutarı ekleyene kadar ücretinize göre tahmin edilir.',
     group: 'Bunların toplam sınırı {{cap}}.',
     on_return: 'Beyannamedeki adı: {{name}}',
+    cn_repairs: 'Vergi hesaplanmadan önce kiradan düşülür.',
     gb_pension:
       'Hizmet sağlayıcınız temel oran üzerinden vergi iadesini kendisi talep edip tutara ekler. Bu oranın üzerinde ödediğiniz vergiyi buradan geri alırsınız.',
     gb_gift_aid:
@@ -182,6 +184,9 @@ const tr = {
       'Belediye ve kilise vergileri hesaplanırken gelirinizden düşülür. Böylece tutarın yaklaşık dörtte biri kadar vergi tasarrufu sağlarsınız.',
     dk_interest:
       'Belediye ve kilise vergileri hesaplanırken gelirinizden düşülür. Ayrıca yıllık sınıra kadar verginizden küçük bir indirim yapılır.',
+    ph_payroll: 'İşvereniniz bunu zaten vergiye tabi ücretinizin dışında tutmuştur.',
+    br_full_tax:
+      'İndirimlerinizin toplamı %20’lik götürü indirimi aşarsa ayrıntılı beyan yönteminde verginizden düşülür.',
     br_full:
       'İndirimlerinizin toplamı %20’lik götürü indirimi aşarsa ayrıntılı beyan yönteminde sayılır.',
     in_old: 'Yalnızca eski rejimde geçerlidir. İki rejimden daha az vergi çıkaran uygulanır.',
@@ -215,6 +220,7 @@ const tr = {
     ca_health_premium: 'Ontario Health Premium',
     ca_cpp: 'İş geliriniz üzerinden CPP',
     de_child_benefit: 'Mahsup edilen çocuk yardımı',
+    de_trade_tax: 'Ticaret vergisi',
     fr_high_income: 'Yüksek gelir katkı payı',
     nl_adjustment: 'En yüksek oranda indirim sınırı',
     nl_health: 'Sağlık sigortası primi (Zvw)',
@@ -224,6 +230,7 @@ const tr = {
     se_pension_fee: 'Genel emeklilik primi',
     se_fees: 'Defin, kilise ve kamu hizmeti ücretleri',
     se_house_fee: 'Emlak harcı',
+    se_pension_tax: 'Emeklilik birikimi üzerinden bordro vergisi',
     se_capital: 'Sermaye vergisi',
     no_bracket: 'Dilimlere göre ek vergi',
     no_insurance: 'Ulusal sigorta primi',
@@ -290,6 +297,10 @@ const tr = {
       'Şahıs sigortası prim makbuzlarını, sendika aidatı belgelerini ve engelli sağlık kurulu raporunu işvereninize verin. İndirimler her ay ücret bordronuza yansır.',
     tr_no_return:
       'Tek işverenden ücret alıyorsanız ve kira geliriniz veya ticari kazancınız yoksa yıllık beyanname vermezsiniz. Ücretinizden tevkif yoluyla kesilen vergi nihaidir.',
+    ua_single_quarterly:
+      'Tek vergi beyannamesi (Декларація платника єдиного податку) ayrıdır: her çeyreğin ardından 40 gün içinde, sonuncusunu en geç {{single}} tarihinde verin.',
+    ua_single_yearly:
+      'Tek vergi beyannamesi (Декларація платника єдиного податку) ayrıdır: yılda bir kez, en geç {{single}} tarihinde verin.',
     nz_automatic:
       'Inland Revenue mayıs sonundan itibaren verginizi otomatik hesaplar. Sonucu {{portal}} üzerinden kontrol edin.',
     nz_other_costs:
@@ -383,7 +394,7 @@ const tr = {
     },
     kr_small_firm: {
       title: 'Küçük işletmelerde gelir vergisi indirimi',
-      info: 'Yalnızca işvereniniz aracılığıyla başvurduysanız geçerlidir. Gençler işe başladığında 15-34 yaşında olanlardır. Diğer gruba 60 yaş ve üzerindekiler, engelliler ve ara verdikten sonra işe dönenler girer.',
+      info: 'Yalnızca işvereniniz aracılığıyla başvurduysanız geçerlidir. Gençler işe başladığında 15-34 yaşında olanlardır. Diğer gruba 60 yaş ve üzerindekiler, engelliler ve ara verdikten sonra işe dönenler girer. 2027’den itibaren bazı bölgeler diğer gruba %90’a kadar indirim verir, burada hesaba katılmaz.',
       options: {
         none: 'Yok',
         youth: 'Gençler (%90)',
@@ -403,9 +414,10 @@ const tr = {
       info: 'Kira, depozito kredisi ve konut birikimleri yalnızca 31 Aralık’ta hanenizde kimsenin evi yoksa sayılır.',
       options: {
         rent: 'Aylık kira',
-        jeonse: 'Jeonse kredisi',
+        jeonse: 'Kredili Jeonse',
+        free: 'Evim, kiram veya kredim yok',
         own: 'Kredili ev sahibiyim',
-        other: 'Hiçbiri',
+        paid: 'Kredisiz ev sahibiyim',
       },
     },
     kr_mortgage_kind: {
@@ -434,7 +446,7 @@ const tr = {
     },
     th_trade: {
       title: 'İşletmenizin faaliyet alanı nedir?',
-      info: 'Çoğu iş kolunda fiş olmadan sabit bir oranda götürü gider düşülebilir. Gerçek giderler daha yüksekse onlar sayılır.',
+      info: 'Çoğu iş kolunda fiş olmadan sabit bir oranda götürü gider düşülebilir. Gerçek giderler daha yüksekse onlar sayılır, ancak serbest çalışma ücretlerinde sayılmaz: bunların yarısı düşülür, maaşla birlikte en fazla ฿100.000.',
       options: {
         shop: 'Perakende, gıda veya taşımacılık',
         freelance: 'Serbest çalışma ücreti veya komisyon',
@@ -456,14 +468,14 @@ const tr = {
     },
     jp_spouse_pay: {
       title: 'Eşinizin yıllık ücreti',
-      info: 'Vergi öncesi tutarı girin. Ücret yoksa 0 girin. İndirim ¥1,36 milyonun üzerinde azalır ve ¥2,07 milyonda sona erer.',
+      info: 'Vergi öncesi tutarı girin. Ücret yoksa 0 girin. İndirim ¥1,69 milyonun üzerinde azalır ve ¥2,07 milyonda sona erer.',
     },
     jp_spouse_70: {
       title: 'Eşiniz 70 yaşında veya daha büyük mü?',
     },
     jp_blue: {
       title: 'Defterlerinizi nasıl tutuyorsunuz?',
-      info: 'Mavi beyanname için ilgili yılın 15 Mart gününe kadar vergi dairesinden onay almalısınız. Yaklaşık on odadan veya beş evden az kira için basit defter seçin.',
+      info: 'Mavi beyanname için ilgili yılın 15 Mart gününe kadar vergi dairesinden onay almalısınız. Yaklaşık on odadan veya beş evden az kira için basit defter seçin. 2027’den itibaren basit defter, iki yıl önceki hasılatı ¥10 milyonu aşan bir işletmeye hiçbir indirim sağlamaz.',
       options: {
         white: 'Beyaz beyanname',
         simple: 'Mavi, basit usulde defter',
@@ -477,7 +489,8 @@ const tr = {
       info: 'iDeCo’ya yatırabileceğiniz tutarı belirler.',
       options: {
         employee: 'Ücretli çalışan',
-        companyPension: 'İş yeri emeklilik planına dahil çalışan veya memur',
+        companyPension: 'İş yeri emeklilik planına dahil çalışan',
+        civilServant: 'Memur',
         selfEmployed: 'Kendi hesabına çalışan',
         spouse: 'Geçimini eşinin sağladığı kişi',
       },
@@ -488,13 +501,13 @@ const tr = {
     },
     jp_student_pay: {
       title: 'Bu sınırı aşan 19-22 yaşındaki çocuğun ücreti',
-      info: '¥1,36 milyon ile ¥1,97 milyon arasında daha düşük bir indirim uygulanır. Yoksa 0 bırakın.',
+      info: '¥1,59 milyona kadar indirimin tamamı uygulanır, ¥1,97 milyona kadar giderek azalır. Yoksa 0 bırakın.',
     },
     jp_disability: {
       title: 'Siz ve ailenizdeki engelli kişiler',
     },
     jp_widow: {
-      title: 'Eşinizin ölümü veya boşanma sonrası yalnız yaşayan bir kadın mısınız?',
+      title: 'Eşinizin ölümü veya boşanma sonrası partneri olmayan bir kadın mısınız?',
       info: 'Boşanma sonrası yalnızca geçimini sağladığınız biri varsa geçerlidir.',
     },
     jp_working_student: {
@@ -502,7 +515,7 @@ const tr = {
     },
     jp_home_loan: {
       title: 'Konut kredisi için vergi indiriminden yararlanıyor musunuz?',
-      info: 'Oturduğunuz ev için en az on yıl vadeli kredilerde geçerlidir.',
+      info: 'Oturduğunuz ev için en az on yıl vadeli kredilerde geçerlidir. Eve son on yıl içinde taşınmış olmalısınız, bazı evlerde son 13 yıl içinde.',
       options: {
         none: 'Hayır',
         since2022: '2022 veya sonrasında taşındım',
@@ -519,14 +532,15 @@ const tr = {
     },
     tw_cost_rate: {
       title: 'Serbest meslek gider oranınız',
-      info: 'Defter tutmuyorsanız standart bir oran gider sayılır. Aracılar ve yazılımcılar için %20, avukatlar için %30, muhasebeciler için %35, sahne sanatçıları için %45. Gerçek giderler daha yüksekse onlar sayılır.',
+      info: 'Defter tutmuyorsanız standart bir oran gider sayılır. Yazılımcılar ve çoğu aracı için %20, sigorta aracıları için %26, avukatlar için %30, muhasebeciler için %35, sahne sanatçıları için %45. Gerçek giderler daha yüksekse onlar sayılır. Küçük bir dükkân için vergi dairesinin belirlediği kârı diğer gelir altına girin.',
     },
-    tw_couple_70: {
-      title: 'İkinizden biri 70 yaşında veya daha büyük mü?',
+    tw_seniors: {
+      title: 'Kaçınız 70 yaşında veya daha büyük?',
+      info: 'Siz ve eşiniz. Anne baba, büyükanne ve büyükbabalar aşağıda sayılır.',
     },
     tw_rents: {
       title: 'Kirada mı oturuyorsunuz?',
-      info: 'Hanenin evi olmamalıdır; iş, eğitim veya tedavi için başka yerde kiracı olmanız hariç. Herhangi bir gelir %20 vergilendirilmeye başladığında kira artık sayılmaz.',
+      info: 'Hanenin evi olmamalıdır; iş, eğitim veya tedavi için başka yerde kiracı olmanız hariç. Herhangi bir gelir %20 veya temettüler %28 vergilendirilmeye başladığında kira artık sayılmaz.',
     },
     tw_dependants: {
       title: 'Hanedeki diğer kişiler',
@@ -546,6 +560,7 @@ const tr = {
     },
     gb_blind: {
       title: 'İleri derecede görme engelli olarak kayıtlı mısınız?',
+      info: 'İskoçya ve Kuzey İrlanda’da, görme gerektiren bir işi yapamıyorsanız Evet’i seçin.',
     },
     gb_pensioner: {
       title: '6 Nisan {{year}} tarihinde State Pension yaşını geçmiş miydiniz?',
@@ -599,8 +614,17 @@ const tr = {
     ie_people: {
       title: 'Hangileri sizin için geçerli?',
     },
+    us_resident: {
+      title: 'ABD vatandaşı, yeşil kart sahibi veya ABD mukimi misiniz?',
+      info: 'Vatandaşlar ve yeşil kart sahipleri nerede yaşarsa yaşasın beyanname verir.',
+    },
     us_spouse_plan: {
       title: 'Eşinizin iş yerinde emeklilik planı var mı?',
+      info: 'Ayrı beyanname veriyorsanız ve yıl boyunca ayrı yaşadıysanız Hayır’ı seçin.',
+    },
+    us_under_24: {
+      title: '24 yaşından küçük müsünüz?',
+      info: '24 yaşın altında, üniversite vergi indiriminin verginizi aşan kısmı nadiren ödenir.',
     },
     us_status: {
       title: 'Beyan durumu',
@@ -749,6 +773,9 @@ const tr = {
         helpless: 'Bakıma muhtaç veya görme engelli',
       },
     },
+    de_private_health: {
+      title: 'Özel sağlık sigortası',
+    },
     de_benefits: {
       title: 'Aldığınız ebeveynlik, işsizlik veya hastalık ödeneği',
       info: 'Elterngeld, Arbeitslosengeld, Kurzarbeitergeld veya Krankengeld. Vergiden muaftır ancak diğer gelirlerinize uygulanan oranı yükseltir.',
@@ -817,6 +844,10 @@ const tr = {
       title: 'Evde yalnızca siz ve çocuklarınız mı yaşıyorsunuz?',
       info: '1 Ocak’ta bir partnerle yaşamıyorsanız geçerlidir (T kutusu).',
     },
+    fr_low_tax: {
+      title: 'Hanenizin 2025 geliri üzerinden hesaplanan vergisi €61’in altında mıydı?',
+      info: 'Öyleyse emekli aylıklarından düşülen %10’un eski, daha yüksek sınırı 2026 için geçerli kalır.',
+    },
     fr_raised_alone: {
       title: 'Beş yıl boyunca tek başınıza çocuk yetiştirdiniz mi?',
       info: 'Şu anda da yalnız yaşıyor olmalısınız (L kutusu).',
@@ -844,7 +875,7 @@ const tr = {
     },
     nl_annuity_room: {
       title: 'Yıllık gelir sigortası limiti (jaarruimte)',
-      info: 'Belastingdienst’in hesaplayıcısından. 0 ise, gelirinizin belirli bir tutarı aşan kısmının %30’udur; iş yerinde emeklilik planı varsa hakkınız daha küçüktür.',
+      info: 'Belastingdienst’in hesaplayıcısından. 0 ise, gelirinizin belirli bir tutarı aşan kısmının %30’udur; iş yerinde emeklilik planı varsa hakkınız daha küçüktür. Önceki yıllardan kalan kullanılmamış hakkınızı da ekleyin (reserveringsruimte).',
     },
     nl_born_1945: {
       title: '1946’dan önce mi doğdunuz?',
@@ -962,7 +993,7 @@ const tr = {
     },
     it_before_2025: {
       title: 'Hangileri 2025’ten önce?',
-      info: '75.000 €’nun üzerindeki gelirde bunlar gider sınırının dışında kalır.',
+      info: '75.000 €’nun üzerindeki gelirde bunlar gider sınırının dışında kalır. 2025’ten önce ödenen tadilatta, hangi ev olursa olsun tutarın yarısı geri alınır.',
       options: {
         mortgage: 'Evinizin kredisi',
         insurance: 'Hayat veya kaza sigortanız',
@@ -1080,7 +1111,7 @@ const tr = {
     },
     ph_regime: {
       title: 'İş geliriniz nasıl vergilendiriliyor?',
-      info: 'İlk çeyrekte tüm yıl için seçilir. Satışlar ₱3 milyonu aşarsa %8 oranı uygulanmaz, normal oranlar uygulanır. Diğer iki yöntemde KDV kaydınız yoksa ayrıca her çeyrekte %3 oranında yüzde vergisi ödersiniz. Ayda ₱15.000’e kadar kiraya verilen evler bundan muaftır.',
+      info: 'İlk çeyrekte tüm yıl için seçilir. Satışlar ₱3 milyonu aşarsa %8 oranı sona erer ve normal oranlar uygulanır: bu durumda Kalem kalem giderler seçeneğini seçin. Diğer iki yöntemde KDV kaydınız yoksa ayrıca her çeyrekte %3 oranında yüzde vergisi ödersiniz. Ayda ₱15.000’e kadar kiraya verilen evler bundan muaftır.',
       options: {
         eight: 'Satışların %8’i',
         standard: 'Standart indirim, satışların %40’ı',
@@ -1102,6 +1133,9 @@ const tr = {
       title: 'Çalıştığınız şehirden başka bir şehirde mi yaşıyorsunuz?',
       info: 'Bunun için işvereninizden ödenek almıyor olmalısınız.',
     },
+    pl_several_jobs: {
+      title: 'Aynı anda birden fazla işte mi çalışıyorsunuz?',
+    },
     pl_regime: {
       title: 'İş geliriniz nasıl vergilendiriliyor?',
       options: {
@@ -1115,8 +1149,8 @@ const tr = {
       info: 'Çoğu hizmette %8,5, bilişimde %12, ticarette %3, serbest mesleklerde en fazla %17.',
     },
     pl_disabled: {
-      title: 'Engellilik belgeniz var mı?',
-      info: 'Engelli aylığı da geçerlidir. Çocuğunuzunki aşağıda sayılır.',
+      title: 'Sizin veya geçimini sağladığınız birinin engellilik belgesi var mı?',
+      info: 'Engelli aylığı da geçerlidir. Geliri düşük olan eş, anne, baba veya kardeş için indirim talep edebilirsiniz. Çocuğunuzunki aşağıda sayılır.',
     },
     pl_filing: {
       title: 'Beyannameyi nasıl veriyorsunuz?',
@@ -1158,9 +1192,14 @@ const tr = {
       title: 'Evinizin emlak harcı',
       info: 'Önceden doldurulmuş beyannamenizde payınıza düşen tutar. Daire için 0 bırakın.',
     },
-    se_north: {
-      title: 'Kuzeyde veya iç kesimlerde bir belediyede mi yaşıyorsunuz?',
-      info: 'Belediyeniz bölgesel vergi indirimi listesinde olmalı.',
+    se_place: {
+      title: 'Nerede yaşıyorsunuz?',
+      info: 'Stockholm’de defin ücreti daha düşüktür. Kuzeydeki ve iç kesimlerdeki bazı belediyelerde bölgesel vergi indirimi vardır: Skatteverket’in listesine bakın.',
+      options: {
+        elsewhere: 'İsveç’in başka bir yerinde',
+        stockholm: 'Stockholm belediyesinde',
+        north: 'Vergi indirimi olan bir belediyede',
+      },
     },
     no_resident: {
       title: 'Mukim olarak mı vergilendiriliyorsunuz?',
@@ -1218,6 +1257,7 @@ const tr = {
     },
     dk_pensioner: {
       title: 'Emekli misiniz?',
+      info: 'Folkepension, førtidspension, seniorpension veya tidlig pension alıyorsanız geçerlidir. Tek başına iş yeri emekliliği veya özel emeklilik sayılmaz.',
     },
     dk_family: {
       title: 'Çocuklar',
@@ -1229,6 +1269,18 @@ const tr = {
     tr_declared: {
       title: 'Ücret gelirlerinizi yıllık beyanname ile beyan ediyor musunuz?',
       info: 'Birden fazla işverenden ücret aldıysanız birinci işverenden sonraki işverenlerden aldığınız vergiye tabi ücretlerin toplamı 2026’da 400.000 TL’yi (2027’de yaklaşık 511.000 TL’yi) aşarsa beyanname verilir. Tüm ücretlerinizin toplamı 5.300.000 TL’yi (yaklaşık 6.774.000 TL’yi) aşarsa da beyanname verilir.',
+    },
+    tr_abroad: {
+      title: 'Yurt dışı geliriniz veya yüksek tutarda temettünüz var mı?',
+      info: 'Öyleyse bunlar için mart ayında yıllık beyanname verirsiniz.',
+    },
+    tr_trade: {
+      title: 'İşinizin türü nedir?',
+      info: 'Basit usulde tespit edilen kazancı ve bankanın %15 stopaj yaptığı hesaba gelen içerik veya uygulama gelirini eklemeyin: ikisi de ayrıca vergilendirilmez.',
+      options: {
+        trader: 'Ticari faaliyet',
+        freelance: 'Serbest meslek',
+      },
     },
     tr_disability: {
       title: 'Engellilik derecesi',
@@ -1258,9 +1310,12 @@ const tr = {
     },
     ua_trade: {
       title: 'İş geliriniz nasıl vergilendiriliyor?',
-      info: 'Sosyal sigorta primleri (ЄСВ) ayrı ödenir ve burada sayılmaz.',
+      info: 'Sosyal sigorta primleri (ЄСВ) ayrı ödenir ve burada sayılmaz. 1. ve 2. gruplar için yerel meclisin isteyebileceği en yüksek tutar kullanılır.',
       options: {
-        single: 'Tek vergi, 3. grup (%5 ve %1 kesinti)',
+        group3: 'Tek vergi, 3. grup (%5 ve %1 kesinti)',
+        group3vat: 'Tek vergi, KDV’li 3. grup (%3 ve %1 kesinti)',
+        group2: 'Tek vergi, 2. grup (sabit tutar)',
+        group1: 'Tek vergi, 1. grup (sabit tutar)',
         general: 'Genel sistem',
         professional: 'Serbest meslek',
       },
@@ -1325,7 +1380,7 @@ const tr = {
     },
     in_trade: {
       title: 'İş geliriniz nasıl vergilendiriliyor?',
-      info: 'Küçük işletme, defter tutmadan hasılatının sabit bir kısmını kâr sayabilir: serbest meslekler ₹50 lakh’a, diğerleri ₹2 crore’a kadar, nakit en fazla %5 ise ₹75 lakh ve ₹3 crore’a kadar. Bunun üzerinde defter gerekir.',
+      info: 'Küçük işletme, defter tutmadan hasılatının sabit bir kısmını kâr sayabilir: serbest meslekler ₹50 lakh’a, diğerleri ₹2 crore’a kadar, nakit en fazla %5 ise ₹75 lakh ve ₹3 crore’a kadar. Bu meslekler hukuk, tıp, mühendislik, mimarlık, muhasebe, teknik danışmanlık, iç mimarlık, bilişim, şirket sekreterliği ve sinemadır. Komisyonculuk ve acentelik için defter gerekir.',
       options: {
         profession: 'Serbest meslek, hasılatın %50’si',
         online: 'Banka yoluyla tahsil edilen satışlar, %6',
@@ -1349,6 +1404,9 @@ const tr = {
         severe: '%80 ve üzeri',
       },
     },
+    in_senior_spouse: {
+      title: 'Eşiniz 60 yaşında veya daha büyük mü?',
+    },
     in_senior_parents: {
       title: 'Anneniz veya babanız 60 yaşında ya da daha büyük mü?',
     },
@@ -1369,10 +1427,10 @@ const tr = {
     },
     cn_trade: {
       title: 'Ne tür iş geliri elde ediyorsunuz?',
-      info: 'Hizmet bedelleri (劳务报酬) ücretinizle birlikte vergilendirilir. Şahıs işletmesi (个体工商户) ayrı beyanname verir ve şimdilik verginin yarısını öder.',
+      info: 'Hizmet bedelleri (劳务报酬) ücretinizle birlikte vergilendirilir. Şahıs işletmesi (个体工商户) ayrı beyanname verir ve şimdilik verginin yarısını öder; ortaklar ve tek sahipli firmaların sahipleri ise gösterilenin iki katını öder.',
       options: {
         fees: 'Hizmet bedelleri',
-        trader: 'Kayıtlı işletme',
+        trader: 'Şahıs işletmesi (个体工商户)',
       },
     },
     cn_rent: {
@@ -1381,7 +1439,7 @@ const tr = {
       options: {
         none: 'Hayır',
         big: 'Doğrudan merkeze bağlı şehir, eyalet başkenti veya Shenzhen benzeri şehir',
-        middle: 'Nüfusu bir milyonu aşan diğer şehirler',
+        middle: 'Kayıtlı nüfusu bir milyonu aşan diğer şehirler',
         small: 'Daha küçük şehir',
       },
     },
@@ -1404,9 +1462,20 @@ const tr = {
         both: 'Her ikisi',
       },
     },
+    cn_let: {
+      title: 'Neyi kiraya veriyorsunuz?',
+      options: {
+        home: 'Konut',
+        shop: 'Dükkân, ofis veya park yeri',
+      },
+    },
+    cn_months: {
+      title: '{{year}} yılında sayılmayan aylar',
+      info: 'Her tutar aya göre işler: kira sözleşmenin başlangıcından, kredi ilk taksitten, çocuk doğumdan, anne veya baba 60 yaşını doldurduğu aydan itibaren. Tüm yıl için 0 bırakın.',
+    },
     cn_children: {
-      title: '3 yaş altı veya tam zamanlı okuyan çocuklar',
-      info: 'Doğumdan itibaren doktora dahil tam zamanlı eğitimin sonuna kadar geçerlidir. Bir ebeveyn tamamını veya her biri yarısını talep eder.',
+      title: 'Doğumdan tam zamanlı eğitimin sonuna kadar çocuklar',
+      info: 'Doktora dahildir. Bir ebeveyn tamamını veya her biri yarısını talep eder.',
     },
     cn_elders: {
       title: 'Anneniz veya babanız 60 yaşında ya da daha büyük mü?',
@@ -1482,13 +1551,18 @@ const tr = {
     },
     id_marital: {
       title: '1 Ocak’taki medeni durumunuz',
-      info: 'Tek işverenden ücret alan evli kadının vergisi ayrı ve nihaidir. İşletmesi veya birden fazla işvereni varsa geliri eşinin gelirine eklenir.',
+      info: 'Tek işverenden ücret alan evli kadının vergisi ayrı ve nihaidir. İşletmesi veya birden fazla işvereni varsa geliri eşinin gelirine eklenir. Mal ayrılığı (PH) nedeniyle veya kadının tercihiyle (MT) ikiniz de ayrı beyanname verirseniz, iki gelir üzerinden tek vergi hesaplanır ve gelirlerinize göre paylaştırılır.',
       options: {
         single: 'Bekâr',
         apart: 'Evli, eşimin geliri eklenmiyor',
         wife: 'Evli kadın, yalnızca kendi ücretim',
         added: 'Evli, iki gelir tek beyannamede',
+        split: 'Evli, ikimiz de ayrı beyanname veriyoruz',
       },
+    },
+    id_spouse_net: {
+      title: 'Eşinizin yıllık net geliri',
+      info: 'İş gideri ve emeklilik katkıları düşüldükten sonra, kendi beyannamesindeki gibi.',
     },
     id_spouse_pay: {
       title: 'Diğer gelir ücretli bir işten mi?',
@@ -1576,10 +1650,10 @@ const tr = {
     kr_children_older: '2016 veya öncesinde doğanlar',
     kr_children_younger: '2017 veya sonrasında doğanlar',
     kr_newborns: 'Bu vergi yılında doğan veya evlat edinilenler',
-    kr_parents: '60 yaş ve üzeri anne baba',
+    kr_parents: '60 yaş ve üzeri anne baba veya kardeşler',
     kr_seniors: 'Siz dahil 70 yaş ve üzeri olanlar',
     kr_disabled: 'Siz dahil engeli veya ciddi hastalığı olanlar',
-    kr_university: 'Üniversitede okuyan çocuklar',
+    kr_university: 'Geliri ne olursa olsun üniversitede okuyan aile üyeleri',
     th_children_first: 'Çocuklar',
     th_children_later: '2018 veya sonrasında doğan ikinci ve sonraki çocuklar',
     th_parents: 'Anne baba',
@@ -1593,14 +1667,14 @@ const tr = {
     tw_minors: '7-17 yaşındaki çocuklarınız',
     tw_students: 'Üniversitede okuyan çocuklar',
     tw_others: 'Anne baba ve bakmakla yükümlü olduğunuz diğer kişiler',
-    tw_over70:
-      'Siz, eşiniz, ebeveynleriniz ve büyükanne ve büyükbabalarınız arasında 70 yaş ve üzeri olanlar',
+    tw_over70: 'Anne baba, büyükanne ve büyükbabalardan 70 yaş ve üzeri olanlar',
     tw_disabled: 'Siz dahil engelli kartı olanlar',
     tw_in_care: 'Siz dahil uzun süreli bakıma ihtiyaç duyanlar',
     gb_children: 'Çocuklar',
     ie_courses: 'Ücretini ödediğiniz yükseköğrenim programları',
     ie_incapacitated: 'Sürekli iş göremez durumdaki çocuklar',
     ie_relatives: 'Geçimini sağladığınız akrabalar',
+    ie_insured_children: 'İşvereninizin ödediği sağlık poliçesindeki çocuklar',
     ie_blind: 'Siz veya eşinizden görme engelli olanlar',
     us_in_care: 'Gündüz bakımındaki 13 yaş altı veya engelli çocuklar',
     us_dependents: 'Bakmakla yükümlü olduğunuz diğer kişiler',
@@ -1646,6 +1720,10 @@ const tr = {
     cn_whole: 'Tamamını ben talep ediyorum',
     cn_shared: 'Yarı yarıya paylaşıyoruz',
     cn_siblings: 'Kardeşler',
+    cn_months_home: 'Kira veya kredi olmadan',
+    cn_months_study: 'Diploma programı olmadan',
+    cn_months_child: 'Çocuk doğmadan önce',
+    cn_months_elder: 'Anne veya babanız 60 yaşını doldurmadan önce',
     ca_infirm: 'Hastalık veya engel nedeniyle size bağımlı, düşük gelirli yetişkin akrabalar',
   },
   groups: {
@@ -1729,7 +1807,7 @@ const tr = {
     },
     hk_home_loan: {
       title: 'Konut kredisi faizi',
-      allowed: 'Oturduğunuz evin kredi faizinden payınıza düşen tutar',
+      allowed: 'Oturduğunuz evin kredi faizinden payınıza düşen tutar\nToplam 20 vergi yılı için',
       not_allowed: 'Kredinin anapara ödemeleri\nTaşınmadan önceki döneme ait faiz',
     },
     hk_mpf: {
@@ -1756,7 +1834,8 @@ const tr = {
     },
     hk_fertility: {
       title: 'Kısırlık tedavisi',
-      allowed: 'Hong Kong’da ruhsatlı bir merkezde tüp bebek tedavisi ve ilgili tetkik ve ilaçlar',
+      allowed:
+        'Hong Kong’da ruhsatlı bir merkezde tüp bebek tedavisi ve ilgili tetkik ve ilaçlar, merkezin imzalı belgesiyle',
       not_allowed: 'Hong Kong dışında tedavi\nTıbbi gerekçe olmadan yumurta dondurma',
     },
     hk_work_costs: {
@@ -1798,9 +1877,9 @@ const tr = {
     vn_medical: {
       title: 'Sağlık giderleri',
       allowed:
-        'Sizin veya bakmakla yükümlü olduğunuz birinin Vietnam’daki tedavisi\nFatura ve hastanenin gider dökümü',
+        'Sizin veya bakmakla yükümlü olduğunuz birinin Vietnam’daki, sağlık sigortası listesinde olan tedavisi\nFatura ve hastanenin gider dökümü',
       not_allowed:
-        'Sigortanın veya işvereninizin ödediği tutar\nYurt dışında tedavi veya vergi hesabını işvereninizin kapattığı beyanname',
+        'Bu listenin dışındaki veya yurt dışındaki tedavi\nSigortanın veya işvereninizin ödediği tutar\nVergi hesabını işvereninizin kapattığı beyanname',
     },
     vn_tuition: {
       title: 'Öğrenim ücretleri',
@@ -1860,13 +1939,14 @@ const tr = {
     kr_credit_card: {
       title: 'Kredi kartı',
       allowed:
-        'Günlük harcamaların ücretinizin dörtte birini aşan kısmı\nGelirleri düşükse eşinizin, anne babanızın ve çocuklarınızın kartları',
+        'Günlük harcamaların ücretinizin dörtte birini aşan kısmı\nGelirleri düşükse eşinizin, anne babanızın ve çocuklarınızın kartları\n2027’den itibaren otobüs ve tren ücretleri de',
       not_allowed:
         'Elektrik, su gibi faturalar, vergiler ve yeni otomobiller\nOkul ücretleri, yurt dışı harcamaları veya kardeşinizin kartı',
     },
     kr_debit_card: {
       title: 'Banka kartı ve nakit fişleri',
-      allowed: 'Banka kartı harcamaları ve nakit ödeme fişi (현금영수증) olan harcamalar',
+      allowed:
+        'Banka kartı harcamaları ve nakit ödeme fişi (현금영수증) olan harcamalar\n2027’den itibaren otobüs ve tren ücretleri de',
       not_allowed:
         'Elektrik, su gibi faturalar, vergiler ve yeni otomobiller\nKira veya sigorta olarak zaten saydığınız tutarlar',
     },
@@ -1899,14 +1979,15 @@ const tr = {
     kr_mortgage: {
       title: 'Konut kredisi faizi',
       allowed: 'Tek konutunuz için kendi adınıza aldığınız kredinin faizi',
-      not_allowed: 'Kredinin anapara ödemeleri\nİkinci konut veya fiyat sınırını aşan konut',
+      not_allowed:
+        'Kredinin anapara ödemeleri\nİkinci konut veya fiyat sınırını aşan konut\n2027’den itibaren, oturmadığınız bir ev için alınan yeni kredi',
     },
     kr_rent: {
       title: 'Aylık kira',
       allowed:
         'Kayıtlı olduğunuz daire, officetel veya goshiwon kirası\nKanıt olarak havaleler ve kira sözleşmesi\n2027’den itibaren genç çalışanlar %17 alır, burada hesaba katılmaz',
       not_allowed:
-        'Depozito\n₩80 milyonu aşan ücret veya ₩70 milyonu aşan toplam gelir\nKart harcaması olarak sayılan kira',
+        'Depozito\n₩80 milyonu aşan ücret veya ₩70 milyonu aşan toplam gelir\n85 m²’den büyük ve resmî değeri ₩400 milyonu aşan ev\nKart harcaması olarak sayılan kira',
     },
     kr_umbrella: {
       title: 'Yellow Umbrella',
@@ -1916,7 +1997,8 @@ const tr = {
     kr_growth_fund: {
       title: 'Ulusal büyüme fonu',
       allowed: 'Mayıs 2026’dan itibaren 국민성장펀드 hesabına yapılan ödemeler',
-      not_allowed: 'Üç yıl içinde çekilen para',
+      not_allowed:
+        'Üç yıl içinde çekilen para\nSon üç yılın birinde ₩20 milyondan fazla faiz ve temettü alan herkes',
     },
     kr_medical_self: {
       title: 'Sağlık (siz, 65+, küçük çocuklar)',
@@ -1948,9 +2030,10 @@ const tr = {
       not_allowed: 'Okul öğrencileri için özel dershaneler',
     },
     kr_education_university: {
-      title: 'Çocukların üniversite ücretleri',
-      allowed: 'Geçimini sağladığınız çocuğun öğrenim ücreti',
-      not_allowed: 'Aile üyelerinin lisansüstü eğitimi\nBursla karşılanan tutar',
+      title: 'Ailenin üniversite ücretleri',
+      allowed: 'Geliri ne olursa olsun çocuğun, eşin veya kardeşin öğrenim ücreti',
+      not_allowed:
+        'Aile üyelerinin lisansüstü eğitimi\nBursla veya öğrencinin kendi kredisiyle karşılanan tutar',
     },
     kr_insurance: {
       title: 'Sigorta',
@@ -1975,7 +2058,8 @@ const tr = {
     },
     kr_hometown: {
       title: 'Memleket bağışı',
-      allowed: 'Yaşadığınız yer dışındaki bir belediyeye kendi yaptığınız bağış',
+      allowed:
+        'Yaşadığınız yer dışındaki bir belediyeye kendi yaptığınız bağış\n2027’den itibaren bazı bölgelere yapılan bağışlar daha çok kazandırır, burada hesaba katılmaz',
       not_allowed: 'Başkası adına yapılan bağış',
     },
     kr_political: {
@@ -1985,7 +2069,7 @@ const tr = {
     },
     th_expenses: {
       title: 'Ücretli çalışma giderleri',
-      allowed: 'Tüm ücretliler için belirli bir sınıra kadar ücretin yarısı',
+      allowed: 'Maaş ve serbest çalışma ücretleri: belirli bir sınıra kadar yarısı',
     },
     th_senior: {
       title: '65 yaş ve üzeri veya engelli',
@@ -2089,18 +2173,20 @@ const tr = {
     th_new_home: {
       title: 'Yeni ev inşaatı',
       allowed:
-        '9 Nisan 2024 ile 31 Aralık 2025 arasında imzalanan sözleşme, evin tamamlandığı yılda\nFiyatın yalnızca tam milyonları sayılır',
-      not_allowed: 'Tadilat\nDaha sonra imzalanan sözleşmeler',
+        '9 Nisan 2024 ile 31 Aralık 2025 arasında KDV kaydı olan bir müteahhide ödedikleriniz, evin tamamlandığı yılda\nYalnızca tam milyonlar sayılır',
+      not_allowed:
+        'Ocak 2026’dan itibaren ödenen her şey\nBu tarihler dışında başlayan işler ve tadilat',
     },
     th_art: {
       title: 'Tayland sanatı',
       allowed:
         'Ulusal sanatçı, Silpathorn sanatçısı veya kayıtlı sanatçıların vergi faturasıyla alınan görsel sanat eserleri',
-      not_allowed: 'Diğer satıcılardan alınan baskılar ve hediyelik eşyalar',
+      not_allowed: 'Diğer sanatçıların eserleri ve hediyelik eşyalar',
     },
     th_political: {
       title: 'Siyasi parti bağışı',
-      allowed: 'Tayland vatandaşlarının kayıtlı bir partiye bağışları',
+      allowed:
+        'Tayland vatandaşlarının kayıtlı bir partiye bağışları\n2027’den itibaren yalnızca e-Donation üzerinden',
       not_allowed: 'Şirket bağışları',
     },
     th_donations_double: {
@@ -2135,7 +2221,7 @@ const tr = {
     jp_disability: {
       title: 'Engellilik',
       allowed:
-        'Engellilik belgesi olan siz, eşiniz veya yaşı ne olursa olsun bakmakla yükümlü olduğunuz kişi',
+        'Siz veya yılda en fazla ¥1,36 milyon ücret alan, geçimini sağladığınız eşiniz ya da akrabanız\nEngellilik belgesi veya 65 yaşından itibaren belediyenin onayı',
     },
     jp_alone: {
       title: 'Tek ebeveyn veya dul kadın',
@@ -2258,7 +2344,7 @@ const tr = {
     tw_care: {
       title: 'Uzun süreli bakım',
       allowed:
-        '2-8. derece bakım veya bakımevinde 90 gün\nGelirin herhangi bir kısmı %20 oranında vergilendirilene kadar',
+        'Hizmet alınan 2-8. derece bakım, bakımevinde 90 gün veya yabancı bakıcı çalıştırma hakkı\nGelirin herhangi bir kısmı %20 veya temettüler %28 oranında vergilendirilene kadar',
     },
     tw_living: {
       title: 'Temel geçim gideri farkı',
@@ -2273,7 +2359,7 @@ const tr = {
       title: 'Üniversite öğrenim ücreti',
       allowed: 'Yurt dışı dahil üniversite veya yüksekokulda okuyan çocuğun ücretleri',
       not_allowed:
-        'Sizin veya eşinizin ücretleri\nBeş yıllık kolejin ilk üç yılı\nBunlardan devletin ödediği kısım',
+        'Sizin veya eşinizin ücretleri\nAçık üniversite ve beş yıllık kolejin ilk üç yılı\nBunlardan devletin ödediği kısım',
     },
     tw_social: {
       title: 'Sağlık sigortası ve sosyal sigorta',
@@ -2339,7 +2425,8 @@ const tr = {
     },
     gb_blind: {
       title: 'Görme engelli indirimi',
-      allowed: 'Ağır görme engelli olarak kayıtlı herkes',
+      allowed:
+        'Ağır görme engelli olarak kayıtlı herkes\nİskoçya ve Kuzey İrlanda’da, görme gerektiren bir işi yapamayan herkes',
     },
     gb_subscriptions: {
       title: 'Meslek aidatları',
@@ -2465,9 +2552,9 @@ const tr = {
     },
     ie_rent: {
       title: 'Kira',
-      allowed: 'Kendi eviniz veya öğrenci çocuğunuzun onaylı konutu',
+      allowed: 'Kendi eviniz veya öğrenci çocuğunuzun eğitim dönemindeki evi',
       not_allowed:
-        'Depozito ve faturalar\nHAP veya RAS kapsamındaki kiralar veya ev sahibinin anne babanız olduğu kiralar',
+        'Depozito ve faturalar\nHAP veya RAS kapsamındaki kiralar veya ev sahibinin akrabanız olduğu kiralar',
     },
     ie_tuition: {
       title: 'Üniversite harçları',
@@ -2483,13 +2570,14 @@ const tr = {
     },
     ie_employer_insurance: {
       title: 'İşten sağlık sigortası',
-      allowed: 'İşvereninizin sizin için ödediği prim',
+      allowed: 'İşvereninizin siz ve aileniz için ödediği prim',
       not_allowed: 'Kendinizin ödediği poliçe: zaten daha ucuzdur',
     },
     ie_pension: {
       title: 'Emeklilik ödemeleri',
       allowed: 'Kendinizin ödediği AVC, PRSA veya RAC',
-      not_allowed: 'Bordronun vergiden önce zaten kestiği tutar\nİşvereninizin katkıları',
+      not_allowed:
+        'Bordronun vergiden önce zaten kestiği tutar\nİşvereninizin katkıları\nMy Future Fund',
     },
     ie_flat_rate: {
       title: 'Götürü giderler',
@@ -2575,7 +2663,7 @@ const tr = {
     us_goods: {
       title: 'Bağışlanan mallar',
       allowed:
-        'Bir hayır kurumuna verilen kıyafetler, mobilyalar ve hisseler, şimdiki değerleriyle',
+        'Bir hayır kurumuna verilen kıyafetler, mobilyalar ve diğer eşyalar, şimdiki değerleriyle\nBir yıldan uzun süre elde tutulan hisseler, gelirinizin %30’una kadar',
       not_allowed: 'Zamanınız\nKötü durumdaki eşyalar',
     },
     us_mortgage: {
@@ -2611,7 +2699,7 @@ const tr = {
     },
     us_educator: {
       title: 'Eğitimci giderleri',
-      allowed: 'Anaokulundan 12. sınıfa kadar öğretmenler ve yardımcılar için sınıf malzemeleri',
+      allowed: 'Okul öncesinden 12. sınıfa kadar öğretmenler ve yardımcılar için sınıf malzemeleri',
       not_allowed: 'Evde eğitim',
     },
     us_se_health: {
@@ -2620,9 +2708,16 @@ const tr = {
       not_allowed: 'İşyerindeki bir planın size açık olduğu aylar',
     },
     us_se_pension: {
-      title: 'SEP veya bireysel plan',
-      allowed: 'SEP IRA veya bireysel 401(k) planına yaptığınız ödemeler',
-      not_allowed: 'Roth planı',
+      title: 'SEP IRA',
+      allowed: 'İşletmeniz için SEP IRA veya SIMPLE IRA’ya yaptığınız ödemeler',
+      not_allowed: 'Roth planı\nÇalışanlarınız için yaptığınız, işletme gideri sayılan ödemeler',
+    },
+    us_solo_401k: {
+      title: 'Solo 401(k)',
+      allowed:
+        'Eşiniz dışında çalışanınız yoksa, işletme sahibi ve çalışan olarak yaptığınız ödemeler',
+      not_allowed:
+        'Roth planı\nYıllık sınırın iş yerindeki bir 401(k) planında kullandığınız kısmı',
     },
     us_overtime: {
       title: 'Fazla mesai',
@@ -2632,7 +2727,7 @@ const tr = {
     us_tips: {
       title: 'Bahşişler',
       allowed: 'IRS listesindeki işlerde nakit ve kartla alınan bahşişler',
-      not_allowed: 'Otomatik servis ücretleri',
+      not_allowed: 'Otomatik servis ücretleri\nKendi işletmenizin kârını aşan bahşişler',
     },
     us_car_loan: {
       title: 'Araç kredisi faizi',
@@ -2754,7 +2849,8 @@ const tr = {
     },
     au_political: {
       title: 'Siyasi bağışlar',
-      allowed: 'Kayıtlı bir partiye veya bağımsız adaya bağışlar ve üyelik aidatları',
+      allowed:
+        'Kayıtlı partilere bağışlar ve üyelik aidatları, $1.500’e kadar\nBağımsız adaylara bağışlar, $1.500’e kadar',
       not_allowed: 'Bir işletmenin yaptığı bağışlar',
     },
     au_spouse_super: {
@@ -2775,7 +2871,8 @@ const tr = {
     au_franking: {
       title: 'Franking vergi indirimi',
       allowed: 'Temettü belgelerinizdeki indirimler, diğer gelirinize de dahildir',
-      not_allowed: '45 günden kısa süre elde tutulan hisselerden temettüler',
+      not_allowed:
+        'İndirimleriniz yılda $5.000’e ulaştığında, 45 günden kısa süre elde tutulan hisseler',
     },
     ca_basic: {
       title: 'Temel kişisel tutar',
@@ -2868,7 +2965,8 @@ const tr = {
       title: 'Yatırım giderleri',
       allowed:
         'Gelir elde etmek için borçlanılan paranın faizi\nVergiye tabi hesaplardaki ücretler',
-      not_allowed: 'RRSP, FHSA veya TFSA ücretleri\nAlım satım komisyonları',
+      not_allowed:
+        'RRSP, FHSA veya TFSA ücretleri\nAlım satım komisyonları\nYalnızca değer artış kazancı getirebilecek bir şey için alınan kredi',
     },
     ca_medical: {
       title: 'Sağlık giderleri',
@@ -2878,7 +2976,8 @@ const tr = {
     },
     ca_training: {
       title: 'Kanada eğitim vergi indirimi',
-      allowed: 'Kurs ücretlerinizin yarısı, vergi değerlendirme bildiriminizdeki sınıra kadar',
+      allowed:
+        'Kurs ücretlerinizin yarısı, vergi değerlendirme bildiriminizdeki sınıra kadar\nBu ücretleri Öğrenim ücretleri altına da girin',
       not_allowed: '26 yaşın altındaki veya 65 yaşın üzerindeki herkes',
     },
     ca_tuition: {
@@ -2904,8 +3003,9 @@ const tr = {
     },
     ca_educator: {
       title: 'Okul malzemeleri',
-      allowed: 'Öğretmenin veya okul öncesi eğitimcisinin kendi cebinden ödediği malzemeler',
-      not_allowed: 'Bilgisayarlar ve mobilya\nOkulun geri ödediği tutar',
+      allowed:
+        'Öğretmenin veya okul öncesi eğitimcisinin kendi cebinden ödediği malzemeler\nOkulun sağlamadığı bilgisayar veya yazıcı',
+      not_allowed: 'Mobilya\nOkulun geri ödediği tutar',
     },
     ca_support_worker: {
       title: 'Destek çalışanı vergi indirimi',
@@ -2989,7 +3089,7 @@ const tr = {
     },
     de_health: {
       title: 'Sağlık sigortası',
-      allowed: 'Yasal teminat, 25. satır, veya temel özel teminat',
+      allowed: 'Yasal teminat, 25. satır\nTemel özel teminat, işvereninizin payı düşülerek',
       not_allowed: 'Tek kişilik oda gibi ek hizmetler',
     },
     de_care: {
@@ -3051,6 +3151,12 @@ const tr = {
         'Yalıtım, pencere veya ısıtmanın tüm maliyeti: üç yılın her birinde yeniden girin, üçüncü yılda yedide altısı\nKendi eviniz, 10 yaşından büyük',
       not_allowed: 'Kiraya verdiğiniz ev\nKamu desteği alan işler',
     },
+    de_energy_2027: {
+      title: 'Enerji tadilatı',
+      allowed:
+        'Yalıtım, pencere veya ısıtmanın tüm maliyeti: üç yılın her birinde yeniden girin\nKendi eviniz, 10 yaşından büyük',
+      not_allowed: 'Kiraya verdiğiniz ev\nKamu desteği alan işler',
+    },
     de_donations: {
       title: 'Bağışlar',
       allowed: 'Hayır kurumları, kiliseler ve vakıflar',
@@ -3059,7 +3165,7 @@ const tr = {
     de_party: {
       title: 'Parti bağışları',
       allowed: 'Bir siyasi partiye bağışlar ve aidatlar',
-      not_allowed: 'Parti olmayan bir kampanyaya bağışlar',
+      not_allowed: 'Devlet yardımı dışında bırakılan partiler',
     },
     fr_ten: {
       title: 'İş giderleri için yüzde on',
@@ -3116,7 +3222,8 @@ const tr = {
     },
     fr_union: {
       title: 'Sendika aidatları',
-      allowed: 'Çalışan ve emekli sendikaları',
+      allowed:
+        'Çalışan ve emekli sendikaları, üyenin kendi ücretinin veya emekli aylığının %1’ine kadar',
       not_allowed: 'Gerçek iş giderleri altında zaten saydığınız aidatlar',
     },
     fr_sme: {
@@ -3205,13 +3312,13 @@ const tr = {
     nl_medicine: {
       title: 'İlaç, yardımcı cihazlar ve ulaşım',
       allowed:
-        'Reçeteli ilaçlar, işitme cihazları ve doktora gidiş\nReçeteli diyet için belirlenmiş tutar',
-      not_allowed:
-        'Gözlük, tekerlekli sandalye ve mobilite scooter’ı\nKendi eşiği olan evde yardım\nSağlık sigortası primleri',
+        'Reçeteli ilaçlar, işitme cihazları ve doktora gidiş\nReçeteli diyet için belirlenmiş tutar\nHastalık nedeniyle evde yardım, faturayla; geliriniz yaklaşık €40.000’i aşıyorsa yalnızca bu gelirin %1-3’ünü aşan kısım',
+      not_allowed: 'Gözlük, tekerlekli sandalye ve mobilite scooterları\nSağlık sigortası primleri',
     },
     nl_gifts: {
       title: 'Tek seferlik bağışlar',
-      allowed: 'ANBI statüsündeki bir hayır kurumuna havaleler',
+      allowed:
+        'ANBI statüsündeki bir hayır kurumuna havaleler\nKültürel ANBI’ye bağış 1,25 kat sayılır: bu tutarı girin, artış en fazla €1.250',
       not_allowed: 'Nakit ve piyango biletleri',
     },
     nl_gifts_periodic: {
@@ -3227,7 +3334,8 @@ const tr = {
     },
     nl_weekend_care: {
       title: 'Engelli akrabanın evde bakımı',
-      allowed: 'Bir kurumdan gelen 21 yaş ve üzeri çocuğun, kardeşin sizde kaldığı günler',
+      allowed:
+        '21 yaş ve üzeri çocuğun, kardeşin veya yasal olarak bakımınızdaki birinin kurumdan eve geldiği günler\nOnları arabayla alıp geri götürme, km başına €0,25',
       not_allowed: 'Geri ödenen giderler',
     },
     es_savings: {
@@ -3322,12 +3430,18 @@ const tr = {
     },
     es_solar: {
       title: 'Güneş panelleri',
-      allowed: 'Paneller ve birlikte takılan bataryalar',
-      not_allowed: 'Nakit\nEnerji işi olarak da talep edilen bir tesisat',
+      allowed: 'Kendi evinizdeki paneller ve birlikte takılan bataryalar',
+      not_allowed: 'Enerji işi olarak da talep edilen bir tesisat',
+    },
+    es_solar_building: {
+      title: 'Ortak güneş panelleri',
+      allowed: 'Binanızın daireleri için kurduğu panellerdeki payınız',
+      not_allowed: 'Enerji işi olarak da talep edilen bir tesisat',
     },
     es_electric_car: {
       title: 'Elektrikli araç',
-      allowed: 'Kendi kullanımınız için yeni elektrikli veya şarj edilebilir hibrit araç',
+      allowed:
+        'Kendi kullanımınız için, 2026 sonuna kadar alınan veya dörtte biri ödenen yeni elektrikli veya şarj edilebilir hibrit araç',
       not_allowed: 'İkinci el araçlar ve şirket araçları',
     },
     es_charger: {
@@ -3394,7 +3508,7 @@ const tr = {
       title: 'Sağlık giderleri',
       allowed:
         'Fişte vergi kimlik numaranız olan muayeneler, tetkikler, diş hekimi ve ilaçlar\nBakmakta olduğunuz aile de dahil',
-      not_allowed: 'Bakımevinde konaklama\nSigortanın geri ödediği tutar',
+      not_allowed: 'Bakımevinde konaklama\nİş yerinizin sağlık fonunun geri ödediği tutar',
     },
     it_mortgage: {
       title: 'Mortgage faizi',
@@ -3417,6 +3531,12 @@ const tr = {
       title: 'Mobilya ve beyaz eşya',
       allowed: 'Tadilat yaptığınız ev için alınan: tam maliyeti on yılın her birinde yeniden girin',
       not_allowed: 'Tadilat olmadan\nNakit\n2027’den itibaren alınan büyük cihazlar',
+    },
+    it_furniture_old: {
+      title: '2024’ten önce alınan mobilya',
+      allowed:
+        'Tadilat yaptığınız ev için: tam maliyeti on yılın her birinde yeniden girin\n2023’te €8.000’e, 2022’de €10.000’e, 2021’de €16.000’e ve öncesinde €10.000’e kadar',
+      not_allowed: 'Tadilat olmadan\nNakit',
     },
     it_school: {
       title: 'Okul',
@@ -3589,7 +3709,7 @@ const tr = {
     pt_donations: {
       title: 'Bağışlar',
       allowed: 'Sosyal ve kültürel kuruluşlara verilen para',
-      not_allowed: 'Mallar\nResmî listede olmayan kuruluşlar',
+      not_allowed: 'Mallar\nKanunda adı geçmeyen kuruluşlar',
     },
     pt_disability_education: {
       title: 'Engelli eğitimi',
@@ -3631,7 +3751,8 @@ const tr = {
     },
     id_zakat: {
       title: 'Zekât',
-      allowed: 'BAZNAS veya listedeki bir LAZ aracılığıyla gelir veya servet zekâtı, makbuzla',
+      allowed:
+        'BAZNAS veya listedeki bir LAZ aracılığıyla gelir veya servet zekâtı, makbuzla\nDininizin gerektirdiğinden fazlası değil',
       not_allowed:
         'Infak ve sedekah\nDoğrudan kişilere verilen veya BPA1 formunuzda zaten bulunan zekât',
     },
@@ -3684,7 +3805,8 @@ const tr = {
     },
     pl_free_pay: {
       title: 'Vergiden muaf ücret',
-      allowed: 'İş veya hizmet sözleşmesinden (mandat) ücret, yıllık sınıra kadar',
+      allowed:
+        'İş veya hizmet sözleşmesinden (mandat) ücret, yıllık sınıra kadar\nİşletme geliri de, 26 yaş altı hariç',
     },
     pl_child_relief: {
       title: 'Çocuk indirimi',
@@ -3734,12 +3856,14 @@ const tr = {
     },
     pl_thermo: {
       title: 'Evde enerji işleri',
-      allowed: 'Sahibi olduğunuz evde yalıtım, pencere, ısı pompası veya güneş panelleri',
+      allowed:
+        'Sahibi olduğunuz evde yalıtım, pencere, ısı pompası veya güneş panelleri\nKişi başına toplam 53.000 zł, her yıl için değil',
       not_allowed: 'Gaz kazanları ve klimalar\nBir desteğin ödediği tutar',
     },
     pl_rehab: {
       title: 'Engellilik giderleri',
-      allowed: 'Terapi, rehabilitasyon konaklamaları ve tıbbi cihazlar',
+      allowed:
+        'Terapi, rehabilitasyon konaklamaları ve tıbbi cihazlar\nAraç kullanımı, rehber, yardımcı köpek ve inkontinans ürünleri: her biri için en fazla 2.280 zł',
       not_allowed: 'Ev aletleri\nGeri ödenen giderler',
     },
     pl_medicines: {
@@ -3750,12 +3874,13 @@ const tr = {
     pl_mortgage: {
       title: 'Eski konut kredisi faizi',
       allowed: '2002 ile 2006 arasında alınan kredi',
-      not_allowed: '2007’den itibaren krediler\nKredinin anapara ödemeleri',
+      not_allowed:
+        '2007’den itibaren krediler\nKredinin anapara ödemeleri\nKredinin, evinizin tamamlandığı yılın sınırını aşan kısmı',
     },
     pl_donations: {
       title: 'Bağışlar',
       allowed:
-        'Hayır kurumlarına ve cemaatlere havaleler\nBağışlanan kan, litre başına resmî tutar üzerinden',
+        'Hayır kurumlarına ve cemaatlere havaleler\nBağışlanan kan: litre başına 130 zł, 2027’den itibaren 260 zł',
       not_allowed: 'Nakit ve kişilere hediyeler',
     },
     pl_church_care: {
@@ -3800,7 +3925,8 @@ const tr = {
     },
     se_away: {
       title: 'Evden uzakta çalışma',
-      allowed: '50 km’den uzak bir iş yerinde kira ve yemek\nHaftada bir eve dönüş yolculuğu',
+      allowed:
+        '50 km’den uzak bir iş yerinde kira ve ilk ay için yemek\nHaftada bir eve dönüş yolculuğu',
       not_allowed: 'Ailenizin ziyaretleri',
     },
     se_business_trips: {
@@ -3832,7 +3958,8 @@ const tr = {
     },
     se_gifts: {
       title: 'Bağışlar',
-      allowed: 'Skatteverket’in onayladığı bir hayır kurumuna, her seferinde en az 200 kr',
+      allowed:
+        'Skatteverket’in onayladığı bir hayır kurumuna, her seferinde en az 200 kr ve yılda en az 2.000 kr',
       not_allowed: 'Mallar\nOnaylanmamış kuruluşlar',
     },
     se_rut: {
@@ -3862,7 +3989,7 @@ const tr = {
     },
     no_dividends: {
       title: 'Temettüler ve hisse kazançları',
-      allowed: 'Temettüler ve kazançlar, hisselerdeki zararlar düşülerek',
+      allowed: 'Temettüler ve kazançlar, zararlar ve koruma indirimi (skjermingsfradrag) düşülerek',
       not_allowed: 'Çekmediğiniz hisse tasarruf hesabındaki fonlar',
     },
     no_allowance: {
@@ -3924,7 +4051,8 @@ const tr = {
     },
     no_lodging: {
       title: 'İş için evden uzakta kalma',
-      allowed: 'İş için geceleme yaptığınız yerde kira, elektrik ve yemek',
+      allowed:
+        'İş için geceleme yaptığınız yerde kira ve elektrik\nYemek, yalnızca yemek pişiremediğiniz yerlerde',
       not_allowed: 'İşvereninizin karşıladığı tutar\nAynı yerde 24 aydan fazla',
     },
     no_work_pension: {
@@ -3934,7 +4062,8 @@ const tr = {
     },
     no_bsu: {
       title: 'Ev tasarrufu (BSU)',
-      allowed: '33 yaşına girdiğiniz yıla kadar, 31 Aralık’a kadar yatırılanlar',
+      allowed:
+        '33 yaşına girdiğiniz yıla kadar, 31 Aralık’a kadar yatırılanlar, toplamda en fazla 300.000 kr',
       not_allowed: 'Ev sahibi olduğunuz bir yıl\nHesabın kazandığı faiz',
     },
     dk_savings: {
@@ -3998,7 +4127,7 @@ const tr = {
     dk_commuting: {
       title: 'İşe gidiş geliş',
       allowed:
-        'İşteki her gün, gidiş dönüş 24 km’nin üzerinde, her türlü ulaşımla\nGünde 120 km’nin üzerinde, kilometrenin yarısını girin',
+        'İşteki her gün, gidiş dönüş 24 km’nin üzerinde, her türlü ulaşımla\nGünde 120 km’nin üzerinde, kilometrenin yarısını girin\nUzak bir belediyede tüm kilometreler sayılır, 3,51 kr üzerinden (2027’den itibaren 2,70)',
       not_allowed: 'Evde geçen veya hasta olduğunuz günler\nŞirket aracı',
     },
     dk_union: {
@@ -4068,7 +4197,7 @@ const tr = {
     tr_rent_free: {
       title: 'Vergiden istisna konut kirası',
       allowed:
-        'Kiraya verdiğiniz evlerden gelen kira, hepsi için yılda tek bir tutar\nDükkân veya ofis için değil',
+        'Kiraya verdiğiniz evlerden gelen kira, hepsi için yılda tek bir tutar: bu tutara kadar beyan etmezsiniz\nDükkân veya ofis için değil',
     },
     tr_rent_costs: {
       title: 'Kira götürü gideri',
@@ -4091,12 +4220,14 @@ const tr = {
     },
     tr_education: {
       title: 'Eğitim harcamaları',
-      allowed: 'Özel okul, kreş, kurs, kitap ve okul servisi, faturayla',
+      allowed:
+        'Özel okul, kreş, kurs, kitap ve okul servisi, faturayla\nSiz, eşiniz ve 18 yaşını (öğrenciyse 25) doldurmamış çocuklarınız için',
       not_allowed: 'Devlet ve vakıf üniversitesi ücretleri\nYurt dışındaki okullar',
     },
     tr_health: {
       title: 'Sağlık harcamaları',
-      allowed: 'Muayene, tetkik, ameliyat, ilaç, gözlük ve lens, faturayla',
+      allowed:
+        'Muayene, tetkik, ameliyat, ilaç, gözlük ve lens, faturayla\nSiz, eşiniz ve 18 yaşını (öğrenciyse 25) doldurmamış çocuklarınız için',
       not_allowed: 'Yurt dışında tedavi',
     },
     tr_donations: {
@@ -4106,7 +4237,8 @@ const tr = {
     },
     tr_donations_full: {
       title: 'Sınırsız bağışlar',
-      allowed: 'Kızılay’a veya Yeşilay’a nakit\nDevlet okulları, hastaneleri ve AFAD kampanyaları',
+      allowed:
+        'Kızılay’a, Yeşilay’a veya Darülaceze’ye nakit\nDevlet okulları, hastaneleri ve AFAD kampanyaları',
       not_allowed: 'Özel okullar ve klinikler\nÖzel kampanyalar',
     },
     tr_bagkur: {
@@ -4139,8 +4271,8 @@ const tr = {
     ua_education: {
       title: 'Eğitim',
       allowed:
-        'Ukrayna’daki anaokulu, okul, kolej veya üniversite ücretleri; sizin, eşinizin, ebeveynlerinizin veya çocuklarınızın',
-      not_allowed: 'Yurt dışındaki okullar\nYurtlar ve ek kurslar',
+        'Ukrayna’daki anaokulu, okul, müzik veya spor okulu, meslek okulu veya üniversite ücretleri\nSizin, eşinizin, ebeveynlerinizin, çocuklarınızın veya bakımınızdaki bir çocuğun',
+      not_allowed: 'Yurt dışındaki okullar\nYurtlar',
     },
     ua_mortgage: {
       title: 'İpotek kredisi faizi',
@@ -4156,7 +4288,7 @@ const tr = {
     ua_life_family: {
       title: 'Ailenin hayat sigortası ve emeklilik katkıları',
       allowed: 'Eşiniz, anne babanız veya çocuklarınız için poliçeler ve emeklilik ödemeleri',
-      not_allowed: 'Sağlık, araç veya seyahat sigortası',
+      not_allowed: 'Sağlık, araç veya seyahat sigortası\nTeminatsız aylar: sınır aya göre işler',
     },
     ua_rent_home: {
       title: 'Kira',
@@ -4266,8 +4398,8 @@ const tr = {
     mx_medical: {
       title: 'Sağlık giderleri',
       allowed:
-        'Doktorlar, diş hekimleri, psikologlar, diyetisyenler, hastaneler ve tetkikler\nKartla veya havaleyle, CFDI ile ödenen',
-      not_allowed: 'Eczaneden ilaç\nNakit veya sigortacının ödediği tutar',
+        'Doktorlar, diş hekimleri, psikologlar, diyetisyenler, hastaneler ve tetkikler, CFDI ile\nSizin, eşinizin, anne babanızın, çocuklarınızın veya torunlarınızın',
+      not_allowed: 'Eczaneden ilaç\nSigortacının ödediği tutar',
     },
     mx_glasses: {
       title: 'Gözlük',
@@ -4276,7 +4408,8 @@ const tr = {
     },
     mx_insurance: {
       title: 'Sağlık sigortası',
-      allowed: 'Sizin veya aileniz için sağlık teminatı primleri',
+      allowed:
+        'Siz, eşiniz, anne babanız, çocuklarınız veya torunlarınız için sağlık teminatı primleri',
       not_allowed: 'Hayat ve araç sigortası',
     },
     mx_mortgage: {
@@ -4287,12 +4420,14 @@ const tr = {
     },
     mx_bus: {
       title: 'Okul servisi',
-      allowed: 'Okulun her öğrenciye ödetmek zorunda tuttuğu servis',
+      allowed:
+        'Çocuğunuzun veya torununuzun okulunun her öğrenci için zorunlu tuttuğu ücretli servis',
       not_allowed: 'İsteğe bağlı ulaşım ve benzin',
     },
     mx_funeral: {
       title: 'Cenaze',
-      allowed: 'Yakın bir akrabanın cenazesi',
+      allowed:
+        'Eşinizin, anne babanızın, büyükanne veya büyükbabanızın, çocuğunuzun veya torununuzun cenazesi',
       not_allowed: 'Kullanımdan önce ödenen planlar',
     },
     mx_donations: {
@@ -4303,7 +4438,8 @@ const tr = {
     },
     mx_tuition: {
       title: 'Özel okul',
-      allowed: 'RVOE’si olan bir okulda preescolar’dan bachillerato’ya aylık ücretler',
+      allowed:
+        'RVOE’si olan bir okulda preescolar’dan bachillerato’ya aylık ücretler\nYıl içinde kademe değiştiren çocuk: daha yüksek olan sınır',
       not_allowed: 'Kayıt, kitaplar ve üniformalar\nÜniversite',
     },
     mx_retirement: {
@@ -4331,7 +4467,24 @@ const tr = {
     },
     in_disability: {
       title: 'Engellilik',
-      allowed: 'Siz veya bakmakta olduğunuz bir akraba, raporla',
+      allowed: 'Siz, raporla',
+    },
+    in_dependant_care: {
+      title: 'Engelli akrabanın bakımı',
+      allowed:
+        'Ödediğiniz tedavi, hemşirelik, eğitim ve rehabilitasyon\nOnlar için onaylı bir sigorta planı',
+      not_allowed: 'Raporu olmayan veya kendisi için indirim talep eden akraba',
+    },
+    in_first_home_loan: {
+      title: 'İlk ev için ek faiz',
+      allowed:
+        'Konut kredisi faizi sınırını aşan faiz, Nisan 2019 ile Mart 2022 arasında onaylanan kredide\nİlk eviniz, damga vergisine esas değeri en fazla ₹45 lakh',
+      not_allowed: 'Daha sonra onaylanan krediler',
+    },
+    in_vehicle_loan: {
+      title: 'Elektrikli araç kredisi',
+      allowed: 'Nisan 2019 ile Mart 2023 arasında onaylanan kredinin faizi',
+      not_allowed: 'Kredinin anapara ödemeleri\nDaha sonra onaylanan krediler',
     },
     in_rebate: {
       title: 'Vergi iadesi',
@@ -4432,7 +4585,7 @@ const tr = {
     },
     cn_children: {
       title: 'Çocuklar',
-      allowed: '3 yaşın altındaki veya tam zamanlı öğrenim gören her çocuk, aylık',
+      allowed: 'Doğumdan tam zamanlı eğitimin sonuna kadar her çocuk, aylık',
     },
     cn_elders: {
       title: '60 yaş ve üzeri anne baba',
@@ -4522,7 +4675,8 @@ const tr = {
     },
     nz_imputation: {
       title: 'Temettü vergi mahsubu',
-      allowed: 'Diğer gelirinize de dahil olan, Yeni Zelanda temettülerindeki indirimler',
+      allowed:
+        'Diğer gelirinize de dahil olan, Yeni Zelanda temettülerindeki indirimler\nHiçbir zaman nakit ödenmez: kalanı sonraki yıla geçer',
       not_allowed: 'Yurt dışı temettüleri',
     },
     jp_disaster: {
@@ -4550,7 +4704,8 @@ const tr = {
     de_riester: {
       title: 'Riester sözleşmesi',
       allowed: 'Devlet yardımları hariç, kendi ödemeleriniz',
-      not_allowed: 'Belgesiz sözleşme\nTemel emeklilik (Rürup)',
+      not_allowed:
+        '2027’den itibaren imzalanan sözleşme\nBelgesiz sözleşme\nTemel emeklilik (Rürup)',
     },
     pl_internet_last: {
       title: 'İnternet, ikinci yıl',
@@ -4575,18 +4730,19 @@ const tr = {
     },
     ph_donations_full: {
       title: 'Tamamı sayılan bağışlar',
-      allowed: 'Devletin öncelikli projeleri\nBunu yıl içinde harcayan akredite STK’lar',
+      allowed: 'Devletin öncelikli projeleri\nBelgesinde bunun yazdığı akredite STK’lar',
       not_allowed: 'Akredite hayır kurumlarına diğer bağışlar',
     },
     es_disabled_family: {
       title: 'Ailede engellilik',
       allowed:
-        'Siz çalışırken veya yardım alırken, raporu olan her çocuğunuz veya anne babanız\nVergi borcunuz olmasa bile ödenir',
+        'Siz çalışırken veya yardım alırken, raporu olan her çocuğunuz veya anne babanız\nİki ebeveynin de talep ettiği çocuklarda her birine yarısı\nVergi borcunuz olmasa bile ödenir',
     },
     us_scholarship: {
       title: 'Okul bursu bağışları',
       allowed: 'Eyaletinizin listesindeki bir burs grubuna nakit bağışlar',
-      not_allowed: 'Katılmayan bir eyaletteki bağışlar\nBağış olarak da talep edilen aynı bağış',
+      not_allowed:
+        'Katılmayan bir eyaletteki bağışlar\nBağış olarak da talep edilen aynı bağış\nEyalet vergi indiriminin zaten geri verdiği tutar',
     },
     id_borne: {
       title: 'Devletin ödediği vergi',
@@ -4621,7 +4777,7 @@ const tr = {
       title: 'Eski eşe destek',
       allowed:
         'Nafaka, onların Anlage U’daki onayıyla\nTemel sağlık sigortaları ayrıca eklenir, burada hesaba katılmaz',
-      not_allowed: 'Çocuk nafakası\nTek seferlik toplu ödeme',
+      not_allowed: 'Çocuk nafakası',
     },
     it_alimony: {
       title: 'Eski eşe destek',
@@ -4630,8 +4786,9 @@ const tr = {
     },
     it_disabled_care: {
       title: 'Engelli bakımı',
-      allowed: 'Sizin veya yakın ailenizin hemşireleri, terapistleri ve bakım personeli',
-      not_allowed: 'İlaç ve muayeneler: bunlar sağlık giderleridir',
+      allowed:
+        'Siz veya yakın aileniz için hemşireler, terapistler, bakım personeli, aile hekimleri ve ilaçlar',
+      not_allowed: 'Uzman hekimler ve ameliyatlar: bunlar sağlık giderleridir',
     },
     it_music: {
       title: 'Çocukların müziği',
@@ -4664,16 +4821,68 @@ const tr = {
         'Müşteri ödemeleri, satışlar ve komisyonlar\nİşletmenizin yıl içinde kazandığı her şey',
       not_allowed: 'Maaşınız\nKrediler ve kendi koyduğunuz para',
     },
+    br_business_expense: {
+      title: 'İş giderleri',
+      allowed: 'İşiniz için kira, elektrik, telefon, malzeme ve personel',
+      not_allowed:
+        'Yakıt, ulaşım ve otopark, satış temsilcisi olmanız hariç\nEkipman ve leasing\nÖzel harcamalar',
+    },
+    br_rental_expense: {
+      title: 'Kira giderleri',
+      allowed:
+        'Ödediğiniz emlak vergisi (IPTU) ve apartman aidatları\nEmlakçı, platform ve tahsilat ücretleri',
+      not_allowed: 'Onarımlar, sigorta ve iyileştirmeler\nKredi faizi ve geri ödemeleri',
+    },
+    tr_business_income: {
+      title: 'İş geliri',
+      allowed:
+        'Müşteri ödemeleri, satışlar ve komisyonlar\nİşletmenizin yıl içinde kazandığı her şey',
+      not_allowed:
+        'Maaşınız\nBasit usulde tespit edilen kazanç\nBankanın %15 stopaj yaptığı hesaba gelen içerik veya uygulama geliri',
+    },
+    tr_rental_expense: {
+      title: 'Kira giderleri',
+      allowed:
+        'Onarımlar, sigorta, emlak vergisi ve emlakçı ücretleri\nKiraya verdiğiniz tek bir konut için beş yıl süreyle iktisap bedelinin %5’i ve kendi oturduğunuz evin kirası, aldığınız kirayı aşmamak üzere',
+      not_allowed: 'Kredi faizi\nDeğer artırıcı harcamalar',
+    },
     any_business_expense: {
       title: 'İş giderleri',
       allowed:
         'Yalnızca işletme için giderler\nYazılım, malzemeler, reklamlar, müşterilere seyahat',
       not_allowed: 'Özel harcamalar\nPara cezaları',
     },
+    no_rental_income: {
+      title: 'Kira',
+      allowed:
+        'Oturmadığınız bir taşınmazın kirası\nKendi evinizi veya yazlığınızı 30 günden kısa süreyle kiraya verme: 15.000 kr üzerindeki kısmın %85’ini girin',
+      not_allowed:
+        'Kendi evinizin daha uzun süreyle kiraya verilen bölümü, evin en az yarısını siz kullanıyorsanız: vergisizdir',
+    },
     any_rental_income: {
       title: 'Kira geliri',
       allowed: 'Yıl içinde alınan kira',
       not_allowed: 'İade edilebilir depozitolar\nTaşınmazın satışından gelen para',
+    },
+    vn_rental_income: {
+      title: 'Kira geliri',
+      allowed: 'Yıl içinde alınan kira',
+      not_allowed: 'Kısa süreli konaklamalar: iş geliri sayılır\nİade edilebilir depozitolar',
+    },
+    cn_rental_income: {
+      title: 'Kira geliri',
+      allowed: 'Yıl içinde alınan kira, kira için ödediğiniz vergiler düşülerek',
+      not_allowed: 'İade edilebilir depozitolar\nTaşınmazın satışından gelen para',
+    },
+    cn_repairs: {
+      title: 'Kiraya verdiğiniz yerin onarımı',
+      allowed: 'Faturalı onarımlar, ayda ¥800’e kadar',
+      not_allowed: 'İyileştirmeler ve mobilya',
+    },
+    ie_rental_expense: {
+      title: 'Kira giderleri',
+      allowed: 'Onarımlar, sigorta, emlakçı ve RTB ücretleri ile kredinin faizi',
+      not_allowed: 'Local Property Tax\nKredinin anapara ödemeleri\nİyileştirmeler',
     },
     any_rental_expense: {
       title: 'Kira giderleri',
