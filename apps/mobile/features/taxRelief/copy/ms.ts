@@ -69,7 +69,7 @@ const ms = {
   hk_other_income:
     'Pencen dan pendapatan lain yang dicukai seperti gaji anda. Faedah, dividen dan untung saham tidak dicukai: jangan masukkan.',
   tw_other_income:
-    'Bahagian bercukai bagi pencen dan pendapatan lain dalam borang nyata anda. Bagi yuran penulisan dan syarahan, 70% daripada jumlah melebihi NT$180,000 dikira. Faedah dan dividen ada ruangan masing-masing.',
+    'Bahagian bercukai bagi pencen dan pendapatan lain dalam borang nyata anda, termasuk milik pasangan. Bagi yuran penulisan dan syarahan, 70% daripada jumlah melebihi NT$180,000 dikira. Faedah dan dividen ada ruangan masing-masing.',
   de_other_income:
     'Bahagian bercukai bagi pencen (Besteuerungsanteil), royalti dan pendapatan luar negara. Jangan masukkan faedah dan dividen kerana kedua-duanya dicukai berasingan.',
   kr_other_income:
@@ -78,8 +78,11 @@ const ms = {
     'Royalti, pendapatan luar negara dan apa-apa lagi yang dicukai bersama gaji anda. Pencen dimasukkan di bawah gaji. Jangan masukkan faedah dan dividen kerana kedua-duanya dicukai berasingan.',
   pensions_income:
     'Pencen, pendapatan luar negara dan apa-apa lagi yang dicukai bersama gaji anda. Jangan masukkan faedah dan dividen kerana kedua-duanya dicukai berasingan.',
+  pt_other_income: 'Pencen. Jangan masukkan faedah dan dividen kerana dicukai berasingan.',
   pension_free_income:
     'Pendapatan luar negara dan apa-apa lagi yang dicukai bersama gaji anda. Jangan masukkan pencen kerajaan, yang tidak dicukai, serta faedah dan dividen, yang dicukai berasingan.',
+  ua_income_abroad:
+    'Pendapatan dari luar negara dan apa-apa pendapatan lain yang dicukai bersama gaji anda, yang mesti diisytiharkan paling lewat 30 April. Jangan masukkan pencen kerajaan yang tidak dicukai, serta faedah dan dividen yang dicukai berasingan.',
   payment_dates: 'Jika anda membayar cukai secara ansuran',
   other_dates: 'Tarikh lain',
   vn_rent_return: 'Borang nyata sewaan (01/BĐS)',
@@ -102,7 +105,7 @@ const ms = {
   fr_other_income:
     'Pencen dan nafkah yang anda terima. Potongan 10% untuk pencen dibuat secara automatik. Jangan masukkan faedah dan dividen kerana kedua-duanya dicukai berasingan.',
   nl_other_income:
-    'Pencen kerajaan dan pencen lain, manfaat serta nafkah pasangan yang anda terima. Jangan masukkan simpanan dan pelaburan kerana kedua-duanya dicukai berasingan dalam kotak 3.',
+    'Pencen kerajaan dan pencen lain, manfaat serta nafkah pasangan yang anda terima; caruman kesihatan atas nafkah tidak dikira di sini. Jangan masukkan simpanan dan pelaburan kerana kedua-duanya dicukai berasingan dalam kotak 3.',
   es_other_income:
     'Manfaat dan pendapatan lain mengikut skala am, termasuk nilai sewa anggapan rumah kedua. Pencen dimasukkan di bawah gaji. Faedah dan dividen ada ruangan tersendiri.',
   id_other_income:
@@ -138,6 +141,7 @@ const ms = {
       '{{percent}} daripada jumlah ini ditolak daripada pendapatan anda sebelum cukai.',
     scale_off_income: 'Ditolak daripada pendapatan anda sebelum cukai mengikut skala rasmi.',
     off_tax: 'Ditolak terus daripada cukai anda.',
+    no_cash: 'Dikira hanya jika dibayar dengan kad atau pindahan.',
     part_off_tax: '{{percent}} daripada jumlah ini ditolak daripada cukai anda.',
     scale_off_tax: 'Ditolak daripada cukai anda mengikut skala rasmi.',
     per_day: '{{amount}} sehari.',
@@ -244,6 +248,7 @@ const ms = {
       'Bandingkan hasilnya dengan anggaran anda di sini, kemudian hantar selewat-lewatnya pada {{date}}.',
     pay: 'Bayar sebarang baki selewat-lewatnya pada {{date}}. Bayaran balik akan dimasukkan ke akaun bank anda.',
     pay_bill: 'Tunggu bil cukai dan bayar selewat-lewatnya pada tarikh yang tertera.',
+    refund: 'Bayaran balik masuk ke akaun bank anda.',
     keep: 'Simpan pengesahan, kemudian tandakan borang nyata ini sebagai sudah difailkan.',
     kr_data: 'Mulai 15 Januari, buka data penyelesaian cukai tahunan (연말정산 간소화) di Hometax.',
     kr_add: 'Tambah resit yang tertinggal, seperti resit cermin mata, sewa atau derma.',
@@ -499,7 +504,7 @@ const ms = {
     },
     tw_rents: {
       title: 'Adakah anda menyewa rumah yang anda diami?',
-      info: 'Tiada ahli isi rumah boleh memiliki rumah. Sewa tidak lagi dikira apabila mana-mana pendapatan dicukai pada kadar 20%.',
+      info: 'Isi rumah tidak boleh memiliki rumah, kecuali anda menyewa di tempat lain untuk bekerja, belajar atau berubat. Sewa tidak dikira lagi apabila apa-apa pendapatan dicukai pada kadar 20%.',
     },
     tw_dependants: {
       title: 'Ahli isi rumah lain',
@@ -639,6 +644,7 @@ const ms = {
     },
     ca_pension: {
       title: 'Adakah anda menerima pencen swasta atau bayaran RRIF?',
+      info: 'Masukkan di bawah pendapatan lain. Sebelum umur 65, hanya pencen seumur hidup daripada pelan majikan yang dikira.',
     },
     ca_student: {
       title: 'Adakah anda pelajar sepenuh masa selama 13 minggu atau lebih?',
@@ -667,7 +673,7 @@ const ms = {
     },
     ca_first_home: {
       title: 'Adakah anda membeli rumah pertama pada {{year}}?',
-      info: 'Anda tidak tinggal di rumah milik sendiri pada tahun ini atau dalam empat tahun sebelumnya.',
+      info: 'Anda dan pasangan anda tidak tinggal di rumah sendiri tahun ini atau dalam empat tahun sebelumnya.',
     },
     de_status: {
       title: 'Bagaimana anda memfailkan borang nyata?',
@@ -762,7 +768,7 @@ const ms = {
     },
     nl_pensioner: {
       title: 'Adakah anda sudah mencapai umur kelayakan pencen kerajaan (AOW)?',
-      info: '67 tahun pada tahun ini. Pilih Ya mulai tahun selepas hari lahir anda yang ke-67.',
+      info: 'Berumur 67 tahun pada tahun ini. Pilih Ya mulai tahun selepas hari lahir anda; pada tahun itu sendiri anda juga mendapat kredit warga emas, yang tidak dikira di sini.',
     },
     nl_hours: {
       title: 'Adakah anda meluangkan 1,225 jam setahun untuk perniagaan anda?',
@@ -787,6 +793,10 @@ const ms = {
     },
     nl_partner_income: {
       title: 'Pendapatan tahunan pasangan anda',
+    },
+    nl_lower_earner: {
+      title: 'Adakah pendapatan kerja anda lebih rendah daripada pasangan?',
+      info: 'Maka kredit ibu bapa bekerja adalah milik anda. Jika pendapatan sama, kredit itu diberi kepada yang lebih tua antara anda berdua.',
     },
     nl_young_child: {
       title: 'Adakah anak bawah 12 tahun tinggal bersama anda?',
@@ -851,9 +861,10 @@ const ms = {
     },
     it_regime: {
       title: 'Bagaimana perniagaan anda dicukai?',
-      info: 'Skim kadar tetap (regime forfettario) mengenakan 15% atau 5% bagi lima tahun pertama perniagaan baharu.',
+      info: 'Biasa: atas penerimaan tolak kos. Skim kadar tetap (regime forfettario) mengenakan 15%, atau 5% bagi lima tahun pertama perniagaan baharu.',
       options: {
-        ordinary: 'Biasa, atas fi selepas ditolak kos',
+        ordinary: 'Biasa, sebagai profesion',
+        trade: 'Biasa, sebagai kedai atau perniagaan lain',
         flat15: 'Kadar tetap, 15%',
         flat5: 'Kadar tetap, 5%',
       },
@@ -881,12 +892,24 @@ const ms = {
         young: 'Ya, sebagai penyewa muda',
       },
     },
+    it_tenant_rent: {
+      title: 'Sewa yang anda bayar setahun',
+    },
+    it_before_2025: {
+      title: 'Yang mana bermula sebelum 2025?',
+      info: 'Dengan pendapatan melebihi €75,000, semuanya kekal di luar had perbelanjaan.',
+      options: {
+        mortgage: 'Pinjaman untuk rumah anda',
+        insurance: 'Insurans hayat atau kemalangan anda',
+        renovation: 'Apa yang anda bayar untuk pengubahsuaian',
+      },
+    },
     it_spouse: {
       title: 'Adakah pendapatan pasangan anda €2,840.51 atau kurang?',
     },
     it_family: {
       title: 'Ahli keluarga yang anda sara',
-      info: 'Had pendapatan anak ialah €4,000 sehingga umur 24 tahun dan €2,840.51 selepas itu. Kira anak kurang upaya berumur 30 tahun ke atas bersama anak berumur 21 hingga 29 tahun. Ibu bapa berpendapatan rendah dan tinggal bersama anda.',
+      info: 'Anak berpendapatan sehingga €4,000 hingga umur 24 tahun, atau sehingga €2,840.51 selepas itu. Anak kurang upaya berumur 30 tahun ke atas dikira bersama anak berumur 21 hingga 29 tahun. Ibu bapa yang tinggal bersama anda dengan pendapatan rendah. Saudara di luar negara hanya dikira bagi warganegara EU atau EEA.',
     },
     it_whole: {
       title: 'Adakah anda menuntut pelepasan penuh untuk anak?',
@@ -916,7 +939,7 @@ const ms = {
     },
     pt_jovem: {
       title: 'IRS Jovem',
-      info: 'Berumur sehingga 35 tahun dan tidak disertakan dalam borang nyata ibu bapa. Kira bilangan tahun anda memfailkan borang nyata sendiri.',
+      info: 'Sehingga umur 35 tahun, dan tiada dalam borang ibu bapa anda. Kira tahun anda mempunyai pendapatan kerja sendiri. Tidak dengan rejim bagi mereka yang berpindah ke Portugal.',
       options: {
         none: 'Tidak',
         first: 'Tahun pertama',
@@ -1165,15 +1188,24 @@ const ms = {
       title: 'Bagaimana perniagaan anda dicukai?',
       info: 'Caruman sosial (ЄСВ) dibayar berasingan dan tidak dikira di sini.',
       options: {
-        single: 'Cukai tunggal, kumpulan 3 (5%)',
+        single: 'Cukai tunggal, kumpulan 3 (5% dan levi 1%)',
         general: 'Sistem am',
         professional: 'Profesion bebas',
+      },
+    },
+    ua_work: {
+      title: 'Siapa yang membayar gaji anda?',
+      info: 'Bayaran perkhidmatan (грошове забезпечення) tidak memberi rebat cukai.',
+      options: {
+        job: 'Majikan',
+        military: 'Perkhidmatan tentera',
+        police: 'Polis atau perkhidmatan menyelamat',
       },
     },
     ua_displaced: {
       title:
         'Adakah anda terpaksa berpindah, terlibat dalam pertempuran atau mengalami ketidakupayaan akibat perang?',
-      info: 'Sewa dikira jika anda tiada rumah sendiri untuk didiami di luar wilayah yang diduduki musuh.',
+      info: 'Maka sewa dikira, apabila anda, pasangan, ibu bapa atau anak anda tidak memiliki rumah di luar wilayah yang diduduki atau menerima bayaran perumahan.',
     },
     ua_family: {
       title: 'Insurans hayat keluarga anda',
@@ -1407,7 +1439,7 @@ const ms = {
     },
     ca_oas: {
       title: 'Old Age Security yang anda terima',
-      info: 'Kotak 18 pada T4A(OAS) anda. Anda perlu membayar balik sebahagiannya jika pendapatan bersih melebihi $95,323 pada 2026 atau $97,801 pada 2027.',
+      info: 'Kotak 18 pada T4A(OAS) anda. Masukkan juga di bawah pendapatan lain. Pendapatan bersih melebihi $95,323 pada 2026, atau $97,801 pada 2027, bermakna sebahagian perlu dibayar balik.',
     },
     ie_spouse_65: {
       title: 'Adakah pasangan anda berumur 65 tahun ke atas?',
@@ -1482,7 +1514,7 @@ const ms = {
     tw_minors: 'Anak anda, 7 hingga 17 tahun',
     tw_students: 'Anak di universiti',
     tw_others: 'Ibu bapa dan tanggungan lain',
-    tw_over70: 'Bilangan yang berumur 70 tahun ke atas, termasuk anda',
+    tw_over70: 'Antara anda, pasangan, ibu bapa dan datuk nenek, yang berumur 70 tahun atau lebih',
     tw_disabled: 'Bilangan pemegang kad OKU, termasuk anda',
     tw_in_care: 'Bilangan yang memerlukan penjagaan jangka panjang, termasuk anda',
     gb_children: 'Anak',
@@ -1516,12 +1548,13 @@ const ms = {
     es_disabled_parents: 'Ibu bapa, 33% hingga 64%',
     es_severe_parents: 'Ibu bapa, 65% atau lebih',
     it_parents: 'Ibu bapa atau datuk nenek yang tinggal bersama anda',
+    pt_shared: 'Anak mereka yang tinggal separuh masa dengan ibu atau bapa yang lain',
     pt_parents: 'Ibu bapa atau datuk nenek yang tinggal bersama anda',
     pt_disabled_family: 'Daripada semua ini, yang tahap ketidakupayaannya 60% atau lebih',
     pl_children: 'Anak',
     no_special: '12 tahun ke atas dan memerlukan penjagaan khas',
     dk_supported: 'Anak yang tinggal di tempat lain dan anda bayar nafkahnya',
-    ua_insured: 'Saudara yang anda bayarkan insurans hayat atau caruman pencennya',
+    ua_insured: 'Pasangan, ibu bapa atau anak anda yang insurans hayat atau pencennya anda bayar',
     br_pupils: 'Bilangan orang yang anda bayarkan yuran sekolahnya, termasuk anda',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
@@ -1532,7 +1565,8 @@ const ms = {
     cn_whole: 'Saya tuntut sepenuhnya',
     cn_shared: 'Dikongsi sama rata',
     cn_siblings: 'Adik-beradik',
-    ca_infirm: 'Saudara dewasa yang sakit atau kurang upaya dan bergantung kepada anda',
+    ca_infirm:
+      'Saudara dewasa berpendapatan rendah yang bergantung pada anda kerana sakit atau kurang upaya',
   },
   groups: {
     kr_retirement: {
@@ -1936,7 +1970,7 @@ const ms = {
     th_annuity: {
       title: 'Insurans anuiti',
       allowed:
-        'Polisi anuiti selama sepuluh tahun atau lebih yang membayar dari umur 55 tahun\nIa mengisi dahulu baki had insurans hayat',
+        'Polisi anuiti sepuluh tahun atau lebih yang membayar mulai umur 55 tahun\nPolisi ini menggunakan dahulu baki ruang di bawah insurans hayat',
       not_allowed: 'Insurans hayat biasa',
     },
     th_nsf: {
@@ -1981,7 +2015,7 @@ const ms = {
     th_new_home: {
       title: 'Membina rumah baharu',
       allowed:
-        'Kontrak yang ditandatangani dari 9 April 2024 hingga 31 Disember 2025, pada tahun rumah itu siap\nJutaan penuh daripada apa yang anda bayar',
+        'Kontrak yang ditandatangani dari 9 April 2024 hingga 31 Disember 2025, pada tahun rumah siap\nHanya jutaan penuh daripada harga dikira',
       not_allowed: 'Pengubahsuaian\nKontrak yang ditandatangani kemudian',
     },
     th_art: {
@@ -2157,16 +2191,18 @@ const ms = {
       title: 'Sewa',
       allowed: 'Sewa untuk rumah anda, atau rumah anak yang belajar\nAsrama',
       not_allowed:
-        'Bahagian yang dilindungi oleh subsidi sewa\nRumah yang digunakan untuk perniagaan',
+        'Bahagian yang ditanggung subsidi sewa\nRumah yang digunakan untuk perniagaan, atau di luar negara',
     },
     tw_tuition: {
       title: 'Yuran pengajian universiti',
       allowed: 'Yuran untuk anak di universiti atau kolej, termasuk di luar negara',
-      not_allowed: 'Yuran anda sendiri atau pasangan\nTiga tahun pertama kolej lima tahun',
+      not_allowed:
+        'Yuran anda sendiri atau pasangan\nTiga tahun pertama kolej lima tahun\nApa yang dibayar kerajaan',
     },
     tw_social: {
       title: 'Insurans kesihatan & sosial',
-      allowed: 'Insurans kesihatan kebangsaan, buruh dan pencen kebangsaan untuk isi rumah',
+      allowed:
+        'Insurans kesihatan kebangsaan, buruh dan pencen kebangsaan untuk anda, pasangan, ibu bapa dan anak',
       not_allowed: 'Bahagian majikan anda',
     },
     tw_insurance: {
@@ -2183,7 +2219,8 @@ const ms = {
     },
     tw_mortgage: {
       title: 'Faedah pinjaman rumah',
-      allowed: 'Faedah pinjaman untuk membeli rumah anda sendiri, melebihi potongan simpanan anda',
+      allowed:
+        'Faedah pinjaman bank untuk membeli rumah sendiri, tempat salah seorang daripada anda berdaftar, melebihi potongan simpanan anda',
       not_allowed: 'Pinjaman pengubahsuaian dan pengguna\nRumah yang anda sewakan',
     },
     tw_disaster: {
@@ -2203,7 +2240,7 @@ const ms = {
     },
     tw_political: {
       title: 'Derma politik',
-      allowed: 'Calon, parti dan kumpulan politik yang berdaftar',
+      allowed: 'Calon berdaftar, sehingga NT$100,000 setiap seorang, parti dan kumpulan politik',
       not_allowed: 'Parti yang mendapat kurang 1% undi pada pilihan raya lalu',
     },
     gb_interest: {
@@ -2711,7 +2748,8 @@ const ms = {
     },
     ca_home_buyers: {
       title: 'Jumlah pembeli rumah',
-      allowed: 'Rumah pertama anda, pada tahun anda membelinya',
+      allowed:
+        'Rumah pertama anda, pada tahun anda membelinya\nSatu jumlah untuk rumah itu, dikongsi oleh semua yang membelinya',
     },
     ca_workers_benefit: {
       title: 'Manfaat pekerja',
@@ -2733,7 +2771,8 @@ const ms = {
       title: 'Penjagaan anak',
       allowed:
         'Taska, pengasuh atau kem harian supaya anda dapat bekerja\nDituntut oleh pasangan yang berpendapatan lebih rendah',
-      not_allowed: 'Yuran sekolah dan kelas sukan\nSaudara di bawah 18 tahun',
+      not_allowed:
+        'Yuran sekolah dan kelas sukan\nSaudara di bawah 18 tahun sebagai penjaga\nPenjagaan kanak-kanak berumur 17 tahun',
     },
     ca_union: {
       title: 'Yuran kesatuan & profesional',
@@ -2933,7 +2972,7 @@ const ms = {
     de_energy: {
       title: 'Pengubahsuaian tenaga',
       allowed:
-        'Kos penuh penebat, tingkap atau pemanasan, sekali lagi dalam setiap tahun daripada tiga tahun\nRumah anda sendiri, berumur lebih 10 tahun',
+        'Kos penuh penebat, tingkap atau pemanas: masukkan semula dalam setiap tahun daripada tiga tahun\nRumah anda sendiri, berumur lebih 10 tahun',
       not_allowed: 'Rumah yang anda sewakan\nKerja dengan subsidi awam',
     },
     de_donations: {
@@ -3003,7 +3042,7 @@ const ms = {
     fr_union: {
       title: 'Yuran kesatuan',
       allowed: 'Kesatuan pekerja dan pesara',
-      not_allowed: 'Bersama kos kerja sebenar, apabila yuran ialah salah satunya',
+      not_allowed: 'Yuran yang sudah anda kira di bawah kos kerja sebenar',
     },
     fr_sme: {
       title: 'Saham syarikat kecil',
@@ -3062,7 +3101,7 @@ const ms = {
     nl_mortgage: {
       title: 'Faedah gadai janji',
       allowed:
-        'Faedah pinjaman bagi rumah yang anda diami\nNotari, penilaian dan nasihat untuk pinjaman',
+        'Faedah pinjaman bagi rumah yang anda diami, selama 30 tahun paling lama\nPinjaman sejak 2013 hanya jika anda membayarnya balik setiap bulan\nNotari, penilaian dan nasihat untuk pinjaman',
       not_allowed: 'Bayaran balik pinjaman itu sendiri\nBil ejen hartanah dan pengubahsuaian',
     },
     nl_commute: {
@@ -3091,8 +3130,9 @@ const ms = {
     nl_medicine: {
       title: 'Ubat, alat bantu & pengangkutan',
       allowed:
-        'Ubat yang dipreskripsikan, alat bantu pendengaran dan perjalanan ke doktor\nDiet atau bantuan di rumah dengan preskripsi',
-      not_allowed: 'Cermin mata, kerusi roda dan skuter mobiliti\nPremium insurans kesihatan',
+        'Ubat yang dipreskripsikan, alat bantu pendengaran dan perjalanan ke doktor\nJumlah tetap untuk diet atas preskripsi',
+      not_allowed:
+        'Cermin mata, kerusi roda dan skuter mobiliti\nBantuan di rumah, yang mempunyai ambang sendiri\nPremium insurans kesihatan',
     },
     nl_gifts: {
       title: 'Derma sekali sahaja',
@@ -3102,7 +3142,7 @@ const ms = {
     nl_gifts_periodic: {
       title: 'Derma melalui suratcara',
       allowed:
-        'Jumlah yang sama setiap tahun sekurang-kurangnya lima tahun, melalui perjanjian bertulis',
+        'Jumlah sama setiap tahun sekurang-kurangnya lima tahun, melalui perjanjian bertulis dengan ANBI atau kelab yang mempunyai 25 ahli atau lebih',
       not_allowed: 'Pemberian sebelum anda menandatangani',
     },
     nl_alimony: {
@@ -3112,7 +3152,8 @@ const ms = {
     },
     nl_weekend_care: {
       title: 'Penjagaan di rumah untuk saudara OKU',
-      allowed: 'Hari anak, abang atau kakak dari institusi tinggal bersama anda',
+      allowed:
+        'Hari anak, abang atau kakak berumur 21 tahun ke atas dari sebuah institusi tinggal bersama anda',
       not_allowed: 'Kos yang sudah dibayar balik',
     },
     es_savings: {
@@ -3290,24 +3331,25 @@ const ms = {
     },
     it_mortgage: {
       title: 'Faedah gadai janji',
-      allowed: 'Faedah dan yuran notari pinjaman bagi rumah utama anda',
+      allowed:
+        'Faedah dan yuran notari pinjaman bagi rumah utama anda, bahagian anda jika anda meminjam bersama\nRumah yang anda diami dalam setahun selepas membelinya',
       not_allowed: 'Rumah kedua\nYuran notari bagi pembelian',
     },
     it_renovation: {
       title: 'Pengubahsuaian, rumah utama',
       allowed:
-        'Kos penuh kerja, sekali lagi dalam setiap tahun daripada sepuluh tahun\nDibayar melalui pemindahan khas (bonifico parlante)',
+        'Kos penuh kerja: masukkan semula dalam setiap tahun daripada sepuluh tahun\nDibayar melalui pemindahan khas (bonifico parlante)',
       not_allowed: 'Penyelenggaraan biasa pangsapuri anda sendiri\nTunai dan kad',
     },
     it_renovation_other: {
       title: 'Pengubahsuaian, rumah lain',
-      allowed: 'Kos penuh kerja, sekali lagi dalam setiap tahun daripada sepuluh tahun',
+      allowed: 'Kos penuh kerja: masukkan semula dalam setiap tahun daripada sepuluh tahun',
       not_allowed: 'Penyelenggaraan biasa pangsapuri anda sendiri\nTunai dan kad',
     },
     it_furniture: {
       title: 'Perabot & perkakas',
       allowed:
-        'Dibeli untuk rumah yang anda ubah suai, sepenuhnya, sekali lagi dalam setiap tahun daripada sepuluh tahun',
+        'Dibeli untuk rumah yang anda ubah suai: masukkan semula kos penuh dalam setiap tahun daripada sepuluh tahun',
       not_allowed: 'Tanpa pengubahsuaian\nTunai',
     },
     it_school: {
@@ -3447,7 +3489,8 @@ const ms = {
     pt_rent: {
       title: 'Sewa',
       allowed: 'Pajakan berdaftar bagi rumah yang anda diami',
-      not_allowed: 'Rumah kedua\nBahagian yang dibayar oleh subsidi',
+      not_allowed:
+        'Rumah kedua\nBahagian yang dibayar subsidi\nFaedah gadai janji juga: hanya yang lebih besar antara kedua-duanya dikira',
     },
     pt_loan: {
       title: 'Faedah gadai janji',
@@ -3483,7 +3526,7 @@ const ms = {
     },
     pt_donations: {
       title: 'Derma',
-      allowed: 'Wang yang diberikan kepada badan sosial, budaya atau agama',
+      allowed: 'Wang yang diberikan kepada badan sosial dan budaya',
       not_allowed: 'Barangan\nBadan di luar senarai rasmi',
     },
     pt_disability_education: {
@@ -3710,7 +3753,7 @@ const ms = {
       title: 'Simpanan pencen',
       allowed: 'Polisi pencen anda sendiri atau akaun IPS',
       not_allowed:
-        'Simpanan dalam ISK\nLebih daripada yang dibenarkan perniagaan anda, jika majikan anda membayar ke pencen',
+        'Simpanan dalam ISK\nLebih daripada sebahagian keuntungan perniagaan anda, apabila majikan mencarum pencen untuk anda',
     },
     se_support: {
       title: 'Sara bekas pasangan',
@@ -3777,7 +3820,8 @@ const ms = {
     },
     no_young: {
       title: 'Potongan pekerjaan untuk orang muda',
-      allowed: 'Orang yang dipilih untuk percubaan, berkurang pada gaji lebih tinggi',
+      allowed:
+        'Orang muda yang dipilih secara undian untuk percubaan ini, kurang pada gaji lebih tinggi',
     },
     no_pension: {
       title: 'Rebat pencen',
@@ -3887,7 +3931,8 @@ const ms = {
     dk_pension: {
       title: 'Pencen swasta (ratepension)',
       allowed: 'Bayaran anda sendiri ke ratepension',
-      not_allowed: 'Aldersopsparing\nApa yang sudah dibayar oleh gaji anda',
+      not_allowed:
+        'Aldersopsparing\nApa yang sudah dibayar daripada gaji anda: ratepension di sana menggunakan had yang sama',
     },
     dk_interest: {
       title: 'Faedah pinjaman',
@@ -3896,7 +3941,8 @@ const ms = {
     },
     dk_commuting: {
       title: 'Ulang-alik',
-      allowed: 'Setiap hari bekerja, melebihi 24 km pergi balik, dengan apa-apa pengangkutan',
+      allowed:
+        'Setiap hari bekerja, melebihi 24 km pergi balik, dengan apa-apa pengangkutan\nMelebihi 120 km sehari, masukkan separuh daripada kilometer',
       not_allowed: 'Hari di rumah atau sakit\nKereta syarikat',
     },
     dk_union: {
@@ -3965,7 +4011,8 @@ const ms = {
     },
     tr_rent_free: {
       title: 'Sewa bebas cukai',
-      allowed: 'Sewa sebuah rumah, sekali bagi setiap orang\nBukan untuk kedai atau pejabat',
+      allowed:
+        'Sewa daripada rumah yang anda sewakan, satu jumlah setahun untuk semuanya\nBukan untuk kedai atau pejabat',
     },
     tr_rent_costs: {
       title: 'Kos tetap sewa',
@@ -4020,8 +4067,9 @@ const ms = {
     },
     ua_rent: {
       title: 'Sewa diterima',
-      allowed: 'Sewa harta, dicukai pada kadar lebih rendah yang baharu',
-      not_allowed: 'Sewa yang diterima sebelum kadar berubah',
+      allowed: 'Sewa rumah atau bangunan lain, dicukai pada 5%',
+      not_allowed:
+        'Tanah, dicukai pada 18%: masukkan di bawah pendapatan lain\nSewa daripada syarikat atau pemilik tunggal, yang sudah memotong cukai',
     },
     ua_rent_before: {
       title: 'Sewa sebelum 23 Oktober 2026',
@@ -4036,7 +4084,7 @@ const ms = {
     ua_education: {
       title: 'Pendidikan',
       allowed:
-        'Yuran tadika, sekolah, kolej atau universiti di Ukraine, untuk anda atau keluarga terdekat',
+        'Yuran tadika, sekolah, kolej atau universiti Ukraine, untuk anda, pasangan, ibu bapa atau anak',
       not_allowed: 'Sekolah di luar negara\nAsrama dan kursus tambahan',
     },
     ua_mortgage: {
@@ -4049,7 +4097,8 @@ const ms = {
       title: 'Insurans hayat & pencen',
       allowed:
         'Polisi hayat anda sendiri selama lima tahun atau lebih, dana pencen atau deposit pencen',
-      not_allowed: 'Insurans perubatan, kereta atau perjalanan',
+      not_allowed:
+        'Insurans perubatan, kereta atau perjalanan\nBulan tanpa perlindungan: had mengikut bulan',
     },
     ua_life_family: {
       title: 'Insurans hayat & pencen keluarga',
@@ -4068,7 +4117,7 @@ const ms = {
     },
     ua_fertility: {
       title: 'Rawatan kesuburan',
-      allowed: 'Pembiakan terbantu yang dibayar oleh anda atau pasangan',
+      allowed: 'Pembiakan dibantu, dengan resit atas nama anda',
       not_allowed: 'Ubat dan rawatan lain',
     },
     ua_adoption: {
@@ -4516,7 +4565,7 @@ const ms = {
     it_pay_bonus: {
       title: 'Bonus bagi gaji lebih rendah',
       allowed:
-        'Pekerja yang majikannya tidak membayar mereka\nDibayar walaupun anda tidak berhutang cukai',
+        'Pekerja yang tidak menerima bonus ini dalam gaji mereka\nDibayar walaupun anda tiada cukai untuk dibayar',
     },
     de_alimony: {
       title: 'Sara bekas pasangan',
@@ -4556,8 +4605,7 @@ const ms = {
     },
     ca_caregiver: {
       title: 'Jumlah penjaga',
-      allowed:
-        'Anak OKU, atau saudara dewasa yang bergantung kepada anda\nWilayah anda mungkin memberi satu juga, tidak dikira di sini',
+      allowed: 'Anak kurang upaya, atau saudara dewasa yang bergantung pada anda',
     },
     any_business_income: {
       title: 'Pendapatan perniagaan',

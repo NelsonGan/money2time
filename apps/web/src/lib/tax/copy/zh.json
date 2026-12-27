@@ -1248,7 +1248,7 @@
       "notAllowed": "从公积金转入的份额"
     },
     "th_annuity": {
-      "allowed": "保险期至少十年且从 55 岁起给付的年金保单\n先用人寿保险未用完的额度",
+      "allowed": "10 年或以上、55 岁起领取的年金保险\n须先用完人寿保险剩余的额度",
       "notAllowed": "普通人寿保险"
     },
     "th_nsf": {
@@ -1280,7 +1280,7 @@
       "notAllowed": "公告灾区外的损失"
     },
     "th_new_home": {
-      "allowed": "合同须在 2024 年 4 月 9 日至 2025 年 12 月 31 日签订，在房屋竣工当年申报\n已付款项只计满百万的部分",
+      "allowed": "2024 年 4 月 9 日至 2025 年 12 月 31 日签订的合同，在房屋建成的那一年\n房价只计整百万的部分",
       "notAllowed": "翻修\n之后签订的合同"
     },
     "th_art": {
@@ -1421,14 +1421,14 @@
     },
     "tw_rent": {
       "allowed": "本人或就学子女自住房屋的租金\n宿舍费",
-      "notAllowed": "租金补贴支付的部分\n供营业使用的房屋"
+      "notAllowed": "租金补贴支付的部分\n供营业使用或位于境外的房屋"
     },
     "tw_tuition": {
       "allowed": "子女就读国内外大专以上院校的学费",
-      "notAllowed": "本人或配偶的学费\n五专前三年的学费"
+      "notAllowed": "本人或配偶的学费\n五专前三年的学费\n政府已支付的部分"
     },
     "tw_social": {
-      "allowed": "全户的全民健康保险费、劳工保险费及国民年金保险费",
+      "allowed": "你、配偶、父母和子女的全民健康保险费、劳工保险费及国民年金保险费",
       "notAllowed": "雇主负担的部分"
     },
     "tw_insurance": {
@@ -1440,7 +1440,7 @@
       "notAllowed": "保险给付的部分\n美容治疗和月子中心费用"
     },
     "tw_mortgage": {
-      "allowed": "自用住宅购屋借款利息超过储蓄投资特别扣除额的部分",
+      "allowed": "购买自住住房的银行贷款利息，须有一人设籍于该住房，超过储蓄投资特别扣除额的部分",
       "notAllowed": "修缮贷款及消费性贷款\n出租的房屋"
     },
     "tw_disaster": {
@@ -1456,7 +1456,7 @@
       "notAllowed": "民间慈善机构"
     },
     "tw_political": {
-      "allowed": "已登记的候选人、政党及政治团体",
+      "allowed": "已登记的候选人，每人最高 NT$100,000，以及政党和政治团体",
       "notAllowed": "上次选举得票率低于 1% 的政党"
     },
     "gb_interest": {
@@ -1864,7 +1864,7 @@
       "notAllowed": ""
     },
     "ca_home_buyers": {
-      "allowed": "首次购房，在购房当年申报",
+      "allowed": "你的首套住房，在购房当年\n每套住房只有一个额度，由所有购房人共用",
       "notAllowed": ""
     },
     "ca_workers_benefit": {
@@ -1881,7 +1881,7 @@
     },
     "ca_child_care": {
       "allowed": "为让你能够工作而支付的日托、保姆或日间营费用\n由收入较低的一方申报",
-      "notAllowed": "学费和体育课费用\n付给未满 18 岁亲属的费用"
+      "notAllowed": "学费和体育课\n由未满 18 岁的亲属照看\n照看 17 岁的孩子"
     },
     "ca_union": {
       "allowed": "T4 第 44 栏或收据上的年费",
@@ -2040,7 +2040,7 @@
       "notAllowed": "材料费及新建工程\n获政府补贴的工程"
     },
     "de_energy": {
-      "allowed": "保温、窗户或供暖工程的全部费用，连续三年每年都填全额\n须为房龄超过 10 年的自有住房",
+      "allowed": "保温、门窗或供暖的全部费用：三年中每年都重新填入\n房龄超过 10 年的自住住房",
       "notAllowed": "出租住房\n获政府补贴的工程"
     },
     "de_donations": {
@@ -2097,7 +2097,7 @@
     },
     "fr_union": {
       "allowed": "雇员工会及退休人员工会",
-      "notAllowed": "已在实际工作开销中计入的会费"
+      "notAllowed": "已按实际工作开支计入的会费"
     },
     "fr_sme": {
       "allowed": "用现金认购的非上市公司新股",
@@ -2148,7 +2148,7 @@
       "notAllowed": ""
     },
     "nl_mortgage": {
-      "allowed": "自住住房的贷款利息\n办理贷款的公证费、估价费和咨询费",
+      "allowed": "自住住房的贷款利息，最长 30 年\n2013 年以来的贷款，仅限按月还款的\n办理贷款的公证费、估价费和咨询费",
       "notAllowed": "偿还的贷款本金\n房产中介费及装修费"
     },
     "nl_commute": {
@@ -2168,15 +2168,15 @@
       "notAllowed": "医疗保险费及自付额（eigen risico）\n本可报销的费用"
     },
     "nl_medicine": {
-      "allowed": "处方药、助听器和就医交通费\n遵医嘱安排的特殊膳食或家政服务",
-      "notAllowed": "眼镜、轮椅及电动代步车\n医疗保险费"
+      "allowed": "处方药、助听器和就医交通费\n遵医嘱特殊膳食的定额",
+      "notAllowed": "眼镜、轮椅及电动代步车\n另有起扣门槛的家政服务\n医疗保险费"
     },
     "nl_gifts": {
       "allowed": "转账捐给有 ANBI 资格的慈善机构",
       "notAllowed": "现金和彩票"
     },
     "nl_gifts_periodic": {
-      "allowed": "按书面协议每年捐出相同金额，至少持续五年",
+      "allowed": "按书面协议，连续至少五年每年捐同一金额，捐给 ANBI 或有 25 名及以上成员的俱乐部",
       "notAllowed": "签约前的捐款"
     },
     "nl_alimony": {
@@ -2184,7 +2184,7 @@
       "notAllowed": "子女抚养费\n律师费"
     },
     "nl_weekend_care": {
-      "allowed": "住在照护机构的子女或兄弟姐妹到你家暂住的天数",
+      "allowed": "21 岁或以上、住在机构的子女或兄弟姐妹在你家住的天数",
       "notAllowed": "已获报销的费用"
     },
     "es_savings": {
@@ -2328,19 +2328,19 @@
       "notAllowed": "护理院的膳食费\n保险已赔付的部分"
     },
     "it_mortgage": {
-      "allowed": "主要住所的贷款利息及贷款公证费",
+      "allowed": "主要住房的利息和贷款公证费，共同贷款时为你的份额\n购买后一年内搬入的住房",
       "notAllowed": "第二套住房\n购房公证费"
     },
     "it_renovation": {
-      "allowed": "连续十年每年都填写工程费用全额\n须通过专用转账（bonifico parlante）支付",
+      "allowed": "工程的全部费用：十年中每年都重新填入\n通过专用转账（bonifico parlante）支付",
       "notAllowed": "自家公寓的日常维护\n现金或刷卡付款"
     },
     "it_renovation_other": {
-      "allowed": "连续十年每年都填写工程费用全额",
+      "allowed": "工程的全部费用：十年中每年都重新填入",
       "notAllowed": "自家公寓的日常维护\n现金或刷卡付款"
     },
     "it_furniture": {
-      "allowed": "为翻修的住房购置，连续十年每年都填写全额",
+      "allowed": "为正在装修的住房购买：十年中每年都重新填入全部费用",
       "notAllowed": "未翻修住房的情况\n现金付款"
     },
     "it_school": {
@@ -2453,7 +2453,7 @@
     },
     "pt_rent": {
       "allowed": "自住住房的已登记租约",
-      "notAllowed": "第二套住房\n补贴支付的部分"
+      "notAllowed": "第二套住房\n补贴支付的部分\n如同时有房贷利息：两者只计较大的一项"
     },
     "pt_loan": {
       "allowed": "2011 年底或之前签约的自住住房贷款",
@@ -2480,7 +2480,7 @@
       "notAllowed": "未申报的薪水"
     },
     "pt_donations": {
-      "allowed": "向社会、文化或宗教机构捐款",
+      "allowed": "捐给社会和文化机构的钱",
       "notAllowed": "实物\n官方名单以外的机构"
     },
     "pt_disability_education": {
@@ -2665,7 +2665,7 @@
     },
     "se_pension": {
       "allowed": "本人的养老保单或 IPS 账户",
-      "notAllowed": "ISK 账户内的储蓄\n雇主为你缴纳养老金时，超过经营所得可扣除额度的部分"
+      "notAllowed": "存入 ISK 的储蓄\n雇主已为你缴养老金时，超过经营利润一定比例的部分"
     },
     "se_support": {
       "allowed": "按协议或法院裁定定期支付的赡养费",
@@ -2720,7 +2720,7 @@
       "notAllowed": ""
     },
     "no_young": {
-      "allowed": "被抽中参加试点的人，薪水较高时扣除额递减",
+      "allowed": "被抽中参加试点的年轻人，收入越高减得越少",
       "notAllowed": ""
     },
     "no_pension": {
@@ -2813,14 +2813,14 @@
     },
     "dk_pension": {
       "allowed": "本人向 ratepension 缴纳的款项",
-      "notAllowed": "Aldersopsparing\n已从薪水中缴纳的款项"
+      "notAllowed": "Aldersopsparing\n工资中已缴入的部分：那里的 ratepension 占用同一上限"
     },
     "dk_interest": {
       "allowed": "房贷、银行贷款、信用卡贷款及助学贷款的利息",
       "notAllowed": "偿还的贷款本金\n欠税利息"
     },
     "dk_commuting": {
-      "allowed": "每个上班日往返超过 24 公里的部分，交通方式不限",
+      "allowed": "每个上班日往返超过 24 公里的部分，交通方式不限\n每天超过 120 公里时，填入一半的公里数",
       "notAllowed": "居家办公或病假的日子\n公司配车"
     },
     "dk_union": {
@@ -2876,7 +2876,7 @@
       "notAllowed": ""
     },
     "tr_rent_free": {
-      "allowed": "住宅租金，每人限享一次\n不适用于店铺或办公室",
+      "allowed": "出租住房的租金，所有房屋合计每年一个额度\n商店或办公室不适用",
       "notAllowed": ""
     },
     "tr_rent_costs": {
@@ -2920,8 +2920,8 @@
       "notAllowed": "在土耳其境内使用的服务"
     },
     "ua_rent": {
-      "allowed": "按较低新税率计税的房产租金",
-      "notAllowed": "税率调整前收到的租金"
+      "allowed": "住房或其他建筑的租金，按 5% 计税",
+      "notAllowed": "土地按 18% 计税：请填在其他收入中\n公司或个体经营者支付的租金，对方已代扣税款"
     },
     "ua_rent_before": {
       "allowed": "旧税率适用期间收到的房产租金",
@@ -2932,7 +2932,7 @@
       "notAllowed": "同时有两位雇主"
     },
     "ua_education": {
-      "allowed": "本人或近亲属就读乌克兰幼儿园、学校、学院或大学的学费",
+      "allowed": "乌克兰的幼儿园、学校、学院或大学的学费，你、配偶、父母或子女的都可以",
       "notAllowed": "境外学校\n宿舍费及额外课程费"
     },
     "ua_mortgage": {
@@ -2941,7 +2941,7 @@
     },
     "ua_life": {
       "allowed": "本人保险期至少五年的寿险、养老基金或养老储蓄存款",
-      "notAllowed": "医疗险、车险或旅行险"
+      "notAllowed": "医疗、汽车或旅行保险\n没有保障的月份：上限按月计算"
     },
     "ua_life_family": {
       "allowed": "为配偶、父母或子女缴付的寿险保费及养老金",
@@ -2956,7 +2956,7 @@
       "notAllowed": "єОселя 仅计入利息\n普通购房"
     },
     "ua_fertility": {
-      "allowed": "由你或配偶支付的辅助生殖费用",
+      "allowed": "辅助生殖，收据须为你本人名下",
       "notAllowed": "药费及其他治疗费"
     },
     "ua_adoption": {
@@ -3304,7 +3304,7 @@
       "notAllowed": ""
     },
     "it_pay_bonus": {
-      "allowed": "雇主未发放补贴的雇员\n即使无需缴税也能领到",
+      "allowed": "工资中没有发放这些奖金的雇员\n即使无需缴税也会发放",
       "notAllowed": ""
     },
     "de_alimony": {
@@ -3336,7 +3336,7 @@
       "notAllowed": "已按翻修申报的工程"
     },
     "ca_caregiver": {
-      "allowed": "残障子女，或依靠你供养的成年亲属\n你所在的省可能另有抵免，此处未计入",
+      "allowed": "残障子女，或依赖你的成年亲属",
       "notAllowed": ""
     },
     "any_business_income": {

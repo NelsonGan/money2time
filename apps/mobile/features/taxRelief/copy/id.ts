@@ -69,7 +69,7 @@ const id = {
   hk_other_income:
     'Pensiun dan penghasilan lain yang dikenai pajak seperti gaji Anda. Bunga, dividen, dan laba saham tidak dikenai pajak: jangan dimasukkan.',
   tw_other_income:
-    'Bagian pensiun dan penghasilan lain yang dikenai pajak di SPT Anda. Dari honorarium menulis dan ceramah, 70% dari jumlah di atas NT$180.000 dihitung. Bunga dan dividen punya baris sendiri.',
+    'Bagian pensiun dan penghasilan lain yang dikenai pajak di SPT Anda, termasuk milik pasangan. Dari honorarium menulis dan ceramah, 70% dari jumlah di atas NT$180.000 dihitung. Bunga dan dividen punya baris sendiri.',
   de_other_income:
     'Bagian pensiun yang dikenai pajak (Besteuerungsanteil), royalti, dan penghasilan dari luar negeri. Jangan masukkan bunga dan dividen: pajaknya dipisah.',
   kr_other_income:
@@ -78,8 +78,11 @@ const id = {
     'Royalti, penghasilan dari luar negeri, dan apa pun yang dipajaki bersama gaji Anda. Pensiun masuk ke gaji. Jangan masukkan bunga dan dividen: pajaknya dipisah.',
   pensions_income:
     'Pensiun, penghasilan dari luar negeri, dan apa pun yang dipajaki bersama gaji Anda. Jangan masukkan bunga dan dividen: pajaknya dipisah.',
+  pt_other_income: 'Pensiun. Jangan masukkan bunga dan dividen karena pajaknya terpisah.',
   pension_free_income:
     'Penghasilan dari luar negeri dan apa pun yang dipajaki bersama gaji Anda. Jangan masukkan pensiun negara, yang tidak dikenai pajak, serta bunga dan dividen, yang pajaknya dipisah.',
+  ua_income_abroad:
+    'Penghasilan dari luar negeri dan penghasilan lain yang dipajaki bersama gaji Anda, yang harus dilaporkan paling lambat 30 April. Jangan masukkan pensiun negara yang tidak dipajaki, serta bunga dan dividen yang dipajaki terpisah.',
   payment_dates: 'Jika Anda membayar pajak secara mencicil',
   other_dates: 'Tanggal lainnya',
   vn_rent_return: 'SPT sewa (01/BĐS)',
@@ -102,7 +105,7 @@ const id = {
   fr_other_income:
     'Pensiun dan nafkah yang Anda terima. Pengurangan sepuluh persen untuk pensiun berlaku otomatis. Jangan masukkan bunga dan dividen karena pajaknya terpisah.',
   nl_other_income:
-    'Pensiun dari negara dan sumber lain, tunjangan, serta nafkah dari mantan pasangan. Jangan masukkan tabungan dan investasi karena pajaknya terpisah di kotak 3.',
+    'Pensiun dari negara dan sumber lain, tunjangan, serta nafkah dari pasangan yang Anda terima. Iuran kesehatan atas nafkah tidak dihitung di sini. Jangan masukkan tabungan dan investasi karena pajaknya terpisah di kotak 3.',
   es_other_income:
     'Tunjangan dan penghasilan lain pada tarif umum, dengan nilai sewa imputasi rumah kedua. Pensiun masuk ke gaji. Bunga dan dividen punya baris sendiri.',
   id_other_income:
@@ -138,6 +141,7 @@ const id = {
       'Sebesar {{percent}} dari jumlah ini mengurangi penghasilan Anda sebelum pajak dihitung.',
     scale_off_income: 'Mengurangi penghasilan Anda sebelum pajak dihitung, sesuai tabel resmi.',
     off_tax: 'Langsung mengurangi pajak Anda.',
+    no_cash: 'Hanya dihitung jika dibayar dengan kartu atau transfer.',
     part_off_tax: 'Sebesar {{percent}} dari jumlah ini mengurangi pajak Anda.',
     scale_off_tax: 'Mengurangi pajak Anda sesuai tabel resmi.',
     per_day: '{{amount}} per hari.',
@@ -244,6 +248,7 @@ const id = {
     submit: 'Bandingkan hasilnya dengan perkiraan di sini, lalu kirim paling lambat {{date}}.',
     pay: 'Bayar sisa pajak paling lambat {{date}}. Pengembalian masuk ke rekening bank Anda.',
     pay_bill: 'Tunggu tagihan pajak dan bayar paling lambat pada tanggal yang tertera.',
+    refund: 'Pengembalian pajak masuk ke rekening bank Anda.',
     keep: 'Simpan bukti pelaporan, lalu tandai SPT ini sudah dilaporkan.',
     kr_data: 'Mulai 15 Januari, buka data penghitungan pajak tahunan (연말정산 간소화) di Hometax.',
     kr_add: 'Tambahkan kwitansi yang belum tercatat, seperti kwitansi kacamata, sewa, atau donasi.',
@@ -499,7 +504,7 @@ const id = {
     },
     tw_rents: {
       title: 'Apakah Anda menyewa tempat tinggal?',
-      info: 'Keluarga Anda tidak boleh memiliki rumah. Sewa tidak lagi dihitung begitu ada penghasilan yang dikenai tarif 20%.',
+      info: 'Rumah tangga tidak boleh memiliki rumah, kecuali Anda menyewa di tempat lain untuk bekerja, belajar, atau berobat. Sewa tidak dihitung lagi begitu ada penghasilan yang dipajaki 20%.',
     },
     tw_dependants: {
       title: 'Anggota keluarga lainnya',
@@ -639,6 +644,7 @@ const id = {
     },
     ca_pension: {
       title: 'Apakah Anda menerima pensiun swasta atau pembayaran RRIF?',
+      info: 'Masukkan di penghasilan lain. Sebelum usia 65, hanya pensiun seumur hidup dari program pemberi kerja yang dihitung.',
     },
     ca_student: {
       title: 'Apakah Anda belajar penuh waktu selama minimal 13 minggu?',
@@ -667,7 +673,7 @@ const id = {
     },
     ca_first_home: {
       title: 'Apakah Anda membeli rumah pertama pada {{year}}?',
-      info: 'Anda tidak tinggal di rumah milik sendiri tahun ini atau selama empat tahun sebelumnya.',
+      info: 'Anda dan pasangan tidak tinggal di rumah milik sendiri tahun ini maupun empat tahun sebelumnya.',
     },
     de_status: {
       title: 'Bagaimana Anda melapor?',
@@ -762,7 +768,7 @@ const id = {
     },
     nl_pensioner: {
       title: 'Apakah Anda sudah mencapai usia pensiun negara (AOW)?',
-      info: 'Tahun ini batas usianya 67 tahun. Pilih Ya mulai tahun setelah Anda mencapai usia itu.',
+      info: 'Usia 67 pada tahun ini. Pilih Ya mulai tahun setelah ulang tahun Anda; pada tahun itu sendiri Anda juga mendapat kredit lansia, yang tidak dihitung di sini.',
     },
     nl_hours: {
       title: 'Apakah Anda menghabiskan 1.225 jam setahun untuk usaha Anda?',
@@ -787,6 +793,10 @@ const id = {
     },
     nl_partner_income: {
       title: 'Penghasilan tahunan pasangan',
+    },
+    nl_lower_earner: {
+      title: 'Apakah penghasilan kerja Anda lebih rendah dari pasangan?',
+      info: 'Maka kredit orang tua bekerja menjadi hak Anda. Jika penghasilan sama, kredit itu untuk yang lebih tua di antara Anda.',
     },
     nl_young_child: {
       title: 'Apakah ada anak di bawah 12 tahun yang tinggal bersama Anda?',
@@ -851,9 +861,10 @@ const id = {
     },
     it_regime: {
       title: 'Bagaimana pajak usaha Anda dihitung?',
-      info: 'Skema tarif tetap (regime forfettario) mengenakan tarif 15% atau 5% selama lima tahun pertama usaha baru.',
+      info: 'Biasa: atas imbalan dikurangi biaya. Skema tarif tetap (regime forfettario) mengenakan 15%, atau 5% selama lima tahun pertama usaha baru.',
       options: {
-        ordinary: 'Biasa, atas imbalan dikurangi biaya',
+        ordinary: 'Biasa, sebagai profesi',
+        trade: 'Biasa, sebagai toko atau usaha dagang lain',
         flat15: 'Tarif tetap 15%',
         flat5: 'Tarif tetap 5%',
       },
@@ -881,12 +892,24 @@ const id = {
         young: 'Ya, sebagai penyewa muda',
       },
     },
+    it_tenant_rent: {
+      title: 'Sewa yang Anda bayar dalam setahun',
+    },
+    it_before_2025: {
+      title: 'Mana yang berasal dari sebelum 2025?',
+      info: 'Dengan penghasilan di atas €75.000, semuanya tetap di luar batas pengeluaran.',
+      options: {
+        mortgage: 'Pinjaman untuk rumah Anda',
+        insurance: 'Asuransi jiwa atau kecelakaan Anda',
+        renovation: 'Yang Anda bayar untuk renovasi',
+      },
+    },
     it_spouse: {
       title: 'Apakah penghasilan pasangan Anda €2.840,51 atau kurang?',
     },
     it_family: {
       title: 'Keluarga yang Anda tanggung',
-      info: 'Batas penghasilan anak hingga usia 24 tahun adalah €4.000 dan di atas usia itu €2.840,51. Anak penyandang disabilitas usia 30 tahun ke atas masuk kelompok usia 21-29 tahun. Orang tua harus tinggal bersama Anda dan berpenghasilan rendah.',
+      info: 'Anak berpenghasilan hingga €4.000 sampai usia 24 tahun, atau hingga €2.840,51 di atas usia itu. Anak penyandang disabilitas berusia 30 tahun atau lebih dihitung bersama anak usia 21 sampai 29. Orang tua yang tinggal bersama Anda dan berpenghasilan kecil. Kerabat di luar negeri hanya dihitung untuk warga negara UE atau EEA.',
     },
     it_whole: {
       title: 'Apakah Anda mengklaim seluruh keringanan anak?',
@@ -916,7 +939,7 @@ const id = {
     },
     pt_jovem: {
       title: 'IRS Jovem',
-      info: 'Usia maksimal 35 tahun dan tidak tercantum di SPT orang tua. Hitung berapa tahun Anda sudah melaporkan SPT sendiri.',
+      info: 'Hingga usia 35, dan tidak tercantum di SPT orang tua. Hitung tahun-tahun Anda punya penghasilan kerja sendiri. Tidak berlaku dengan rezim untuk orang yang pindah ke Portugal.',
       options: {
         none: 'Tidak',
         first: 'Tahun pertama',
@@ -1164,14 +1187,23 @@ const id = {
       title: 'Bagaimana pajak usaha Anda dihitung?',
       info: 'Iuran sosial (ЄСВ) dibayar terpisah dan tidak dihitung di sini.',
       options: {
-        single: 'Pajak tunggal, kelompok 3 (5%)',
+        single: 'Pajak tunggal, kelompok 3 (5% dan pungutan 1%)',
         general: 'Sistem umum',
         professional: 'Profesi bebas',
       },
     },
+    ua_work: {
+      title: 'Siapa yang membayar gaji Anda?',
+      info: 'Tunjangan dinas (грошове забезпечення) tidak memberi rabat pajak.',
+      options: {
+        job: 'Pemberi kerja',
+        military: 'Dinas militer',
+        police: 'Polisi atau dinas penyelamatan',
+      },
+    },
     ua_displaced: {
       title: 'Apakah Anda mengungsi, ikut bertempur, atau mengalami disabilitas akibat perang?',
-      info: 'Jika Anda tidak punya rumah sendiri yang bisa ditempati di luar wilayah pendudukan, sewa bisa dihitung.',
+      info: 'Maka sewa dihitung, jika Anda, pasangan, orang tua, maupun anak tidak memiliki rumah di luar wilayah pendudukan atau menerima tunjangan perumahan.',
     },
     ua_family: {
       title: 'Asuransi jiwa keluarga Anda',
@@ -1405,7 +1437,7 @@ const id = {
     },
     ca_oas: {
       title: 'Old Age Security yang Anda terima',
-      info: 'Kotak 18 di T4A(OAS). Anda harus mengembalikan sebagian jika penghasilan neto melebihi $95.323 pada 2026 atau $97.801 pada 2027.',
+      info: 'Kotak 18 di T4A(OAS) Anda. Masukkan juga di penghasilan lain. Penghasilan bersih di atas $95.323 pada 2026, atau $97.801 pada 2027, mengharuskan Anda mengembalikan sebagian.',
     },
     ie_spouse_65: {
       title: 'Apakah pasangan Anda berusia 65 tahun ke atas?',
@@ -1480,7 +1512,7 @@ const id = {
     tw_minors: 'Anak Anda usia 7-17 tahun',
     tw_students: 'Anak yang kuliah',
     tw_others: 'Orang tua dan tanggungan lainnya',
-    tw_over70: 'Yang berusia 70 tahun ke atas, termasuk Anda',
+    tw_over70: 'Anda, pasangan, orang tua, dan kakek-nenek yang berusia 70 tahun atau lebih',
     tw_disabled: 'Yang memiliki kartu disabilitas, termasuk Anda',
     tw_in_care: 'Yang perlu perawatan jangka panjang, termasuk Anda',
     gb_children: 'Anak',
@@ -1514,12 +1546,13 @@ const id = {
     es_disabled_parents: 'Orang tua, 33% sampai 64%',
     es_severe_parents: 'Orang tua, 65% atau lebih',
     it_parents: 'Orang tua atau kakek-nenek yang tinggal bersama Anda',
+    pt_shared: 'Anak-anak mereka yang tinggal separuh waktu dengan orang tua lainnya',
     pt_parents: 'Orang tua atau kakek-nenek yang tinggal bersama Anda',
     pt_disabled_family: 'Di antaranya, yang memiliki tingkat disabilitas minimal 60%',
     pl_children: 'Anak',
     no_special: 'Usia 12 tahun ke atas, perlu perawatan khusus',
     dk_supported: 'Anak yang tinggal terpisah dan Anda nafkahi',
-    ua_insured: 'Kerabat yang iuran asuransi jiwa atau pensiunnya Anda bayar',
+    ua_insured: 'Pasangan, orang tua, atau anak yang asuransi jiwa atau pensiunnya Anda bayar',
     br_pupils: 'Orang yang Anda biayai pendidikannya, termasuk Anda',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
@@ -1530,7 +1563,8 @@ const id = {
     cn_whole: 'Saya klaim seluruhnya',
     cn_shared: 'Dibagi sama rata',
     cn_siblings: 'Saudara kandung',
-    ca_infirm: 'Kerabat dewasa dengan penyakit atau disabilitas yang bergantung pada Anda',
+    ca_infirm:
+      'Kerabat dewasa berpenghasilan rendah yang bergantung pada Anda karena sakit atau disabilitas',
   },
   groups: {
     kr_retirement: {
@@ -1929,7 +1963,7 @@ const id = {
     th_annuity: {
       title: 'Asuransi anuitas',
       allowed:
-        'Polis anuitas berjangka sepuluh tahun atau lebih yang membayar mulai usia 55 tahun\nPolis ini mengisi dulu sisa batas asuransi jiwa',
+        'Polis anuitas berjangka sepuluh tahun atau lebih yang membayar mulai usia 55 tahun\nPolis ini mengisi dulu sisa ruang di bawah asuransi jiwa',
       not_allowed: 'Asuransi jiwa biasa',
     },
     th_nsf: {
@@ -1974,7 +2008,7 @@ const id = {
     th_new_home: {
       title: 'Membangun rumah baru',
       allowed:
-        'Kontrak yang ditandatangani dari 9 April 2024 sampai 31 Desember 2025, pada tahun rumah selesai dibangun\nKelipatan penuh satu juta dari yang Anda bayar',
+        'Kontrak yang ditandatangani dari 9 April 2024 sampai 31 Desember 2025, pada tahun rumah selesai dibangun\nHanya jutaan penuh dari harganya yang dihitung',
       not_allowed: 'Renovasi\nKontrak yang ditandatangani setelahnya',
     },
     th_art: {
@@ -2152,16 +2186,18 @@ const id = {
     tw_rent: {
       title: 'Sewa rumah',
       allowed: 'Sewa rumah Anda, atau rumah anak yang kuliah\nAsrama',
-      not_allowed: 'Bagian yang ditutup subsidi sewa\nRumah yang dipakai untuk usaha',
+      not_allowed: 'Bagian yang ditanggung subsidi sewa\nRumah untuk usaha, atau di luar negeri',
     },
     tw_tuition: {
       title: 'Uang kuliah',
       allowed: 'Biaya kuliah anak di universitas atau akademi, juga di luar negeri',
-      not_allowed: 'Biaya kuliah Anda sendiri atau pasangan\nTiga tahun pertama akademi lima tahun',
+      not_allowed:
+        'Biaya kuliah Anda sendiri atau pasangan\nTiga tahun pertama kuliah lima tahun\nBagian yang dibayar pemerintah',
     },
     tw_social: {
       title: 'Asuransi kesehatan & sosial',
-      allowed: 'Asuransi kesehatan nasional, tenaga kerja, dan pensiun nasional untuk rumah tangga',
+      allowed:
+        'Asuransi kesehatan nasional, ketenagakerjaan, dan pensiun nasional untuk Anda, pasangan, orang tua, dan anak',
       not_allowed: 'Bagian pemberi kerja',
     },
     tw_insurance: {
@@ -2179,7 +2215,8 @@ const id = {
     },
     tw_mortgage: {
       title: 'Bunga pinjaman rumah',
-      allowed: 'Bunga pinjaman untuk membeli rumah Anda sendiri, di atas pengurangan tabungan Anda',
+      allowed:
+        'Bunga pinjaman bank untuk membeli rumah Anda sendiri, tempat salah satu dari Anda terdaftar, di atas pengurangan tabungan Anda',
       not_allowed: 'Renovasi dan pinjaman konsumtif\nRumah yang Anda sewakan',
     },
     tw_disaster: {
@@ -2200,7 +2237,7 @@ const id = {
     },
     tw_political: {
       title: 'Donasi politik',
-      allowed: 'Calon, partai, dan kelompok politik terdaftar',
+      allowed: 'Calon terdaftar, hingga NT$100.000 masing-masing, partai, dan kelompok politik',
       not_allowed: 'Partai dengan kurang dari 1% suara pemilu terakhir',
     },
     gb_interest: {
@@ -2706,7 +2743,8 @@ const id = {
     },
     ca_home_buyers: {
       title: 'Jumlah pembeli rumah',
-      allowed: 'Rumah pertama Anda, pada tahun Anda membelinya',
+      allowed:
+        'Rumah pertama Anda, pada tahun Anda membelinya\nSatu jumlah untuk rumah itu, dibagi semua pembelinya',
     },
     ca_workers_benefit: {
       title: 'Tunjangan pekerja',
@@ -2728,7 +2766,8 @@ const id = {
       title: 'Penitipan anak',
       allowed:
         'Penitipan anak, pengasuh, atau kamp harian agar Anda bisa bekerja\nDiklaim oleh pasangan yang berpenghasilan lebih kecil',
-      not_allowed: 'Uang sekolah dan les olahraga\nKerabat di bawah 18 tahun',
+      not_allowed:
+        'Biaya sekolah dan les olahraga\nKerabat di bawah 18 tahun sebagai pengasuh\nPengasuhan anak berusia 17 tahun',
     },
     ca_union: {
       title: 'Iuran serikat & profesi',
@@ -2931,7 +2970,7 @@ const id = {
     de_energy: {
       title: 'Renovasi energi',
       allowed:
-        'Seluruh biaya isolasi, jendela, atau pemanas, dihitung lagi tiap tahun selama tiga tahun\nRumah Anda sendiri, berusia lebih dari 10 tahun',
+        'Seluruh biaya isolasi, jendela, atau pemanas: masukkan lagi di tiap tahun dari tiga tahun\nRumah Anda sendiri, berusia lebih dari 10 tahun',
       not_allowed: 'Rumah yang Anda sewakan\nPekerjaan dengan subsidi pemerintah',
     },
     de_donations: {
@@ -3002,7 +3041,7 @@ const id = {
     fr_union: {
       title: 'Iuran serikat pekerja',
       allowed: 'Serikat karyawan dan pensiunan',
-      not_allowed: 'Bersama biaya kerja sebenarnya, jika iuran termasuk di dalamnya',
+      not_allowed: 'Iuran yang sudah Anda hitung dalam biaya kerja riil',
     },
     fr_sme: {
       title: 'Saham perusahaan kecil',
@@ -3061,7 +3100,7 @@ const id = {
     nl_mortgage: {
       title: 'Bunga KPR',
       allowed:
-        'Bunga pinjaman untuk rumah yang Anda tempati\nNotaris, penilaian, dan konsultasi untuk pinjaman',
+        'Bunga pinjaman untuk rumah yang Anda tempati, paling lama 30 tahun\nPinjaman sejak 2013 hanya jika Anda melunasinya tiap bulan\nNotaris, penilaian, dan konsultasi untuk pinjaman',
       not_allowed: 'Cicilan pokok pinjaman\nTagihan agen properti dan renovasi',
     },
     nl_commute: {
@@ -3089,8 +3128,9 @@ const id = {
     nl_medicine: {
       title: 'Obat, alat bantu & transportasi',
       allowed:
-        'Obat resep, alat bantu dengar, dan perjalanan ke dokter\nDiet atau bantuan di rumah dengan resep',
-      not_allowed: 'Kacamata, kursi roda, dan skuter mobilitas\nPremi asuransi kesehatan',
+        'Obat resep, alat bantu dengar, dan perjalanan ke dokter\nJumlah tetap untuk diet dengan resep',
+      not_allowed:
+        'Kacamata, kursi roda, dan skuter mobilitas\nBantuan di rumah, yang punya ambang batas sendiri\nPremi asuransi kesehatan',
     },
     nl_gifts: {
       title: 'Donasi sekali',
@@ -3100,7 +3140,7 @@ const id = {
     nl_gifts_periodic: {
       title: 'Donasi dengan akta',
       allowed:
-        'Jumlah yang sama tiap tahun selama paling sedikit lima tahun, dengan perjanjian tertulis',
+        'Jumlah sama tiap tahun selama minimal lima tahun, dengan perjanjian tertulis dengan ANBI atau klub beranggota 25 orang atau lebih',
       not_allowed: 'Donasi sebelum Anda menandatangani',
     },
     nl_alimony: {
@@ -3111,7 +3151,7 @@ const id = {
     nl_weekend_care: {
       title: 'Perawatan di rumah untuk kerabat penyandang disabilitas',
       allowed:
-        'Hari-hari anak, saudara laki-laki, atau saudara perempuan dari sebuah lembaga tinggal bersama Anda',
+        'Hari-hari anak, saudara laki-laki, atau saudara perempuan berusia 21 tahun atau lebih dari sebuah lembaga menginap di tempat Anda',
       not_allowed: 'Biaya yang sudah dibayar kembali',
     },
     es_savings: {
@@ -3288,24 +3328,25 @@ const id = {
     },
     it_mortgage: {
       title: 'Bunga KPR',
-      allowed: 'Bunga dan biaya notaris pinjaman untuk rumah utama Anda',
+      allowed:
+        'Bunga dan biaya notaris pinjaman untuk rumah utama Anda, bagian Anda jika meminjam bersama\nRumah yang Anda tempati dalam setahun setelah membelinya',
       not_allowed: 'Rumah kedua\nBiaya notaris untuk pembelian',
     },
     it_renovation: {
       title: 'Renovasi, rumah utama',
       allowed:
-        'Seluruh biaya pekerjaan, dihitung lagi tiap tahun selama sepuluh tahun\nDibayar dengan transfer khusus (bonifico parlante)',
+        'Seluruh biaya pekerjaan: masukkan lagi di tiap tahun dari sepuluh tahun\nDibayar dengan transfer khusus (bonifico parlante)',
       not_allowed: 'Perawatan biasa apartemen Anda sendiri\nTunai dan kartu',
     },
     it_renovation_other: {
       title: 'Renovasi, rumah lain',
-      allowed: 'Seluruh biaya pekerjaan, dihitung lagi tiap tahun selama sepuluh tahun',
+      allowed: 'Seluruh biaya pekerjaan: masukkan lagi di tiap tahun dari sepuluh tahun',
       not_allowed: 'Perawatan biasa apartemen Anda sendiri\nTunai dan kartu',
     },
     it_furniture: {
       title: 'Perabot & peralatan rumah',
       allowed:
-        'Dibeli untuk rumah yang Anda renovasi, seluruhnya, dihitung lagi tiap tahun selama sepuluh tahun',
+        'Dibeli untuk rumah yang Anda renovasi: masukkan lagi seluruh biayanya di tiap tahun dari sepuluh tahun',
       not_allowed: 'Tanpa renovasi\nTunai',
     },
     it_school: {
@@ -3445,7 +3486,8 @@ const id = {
     pt_rent: {
       title: 'Sewa rumah',
       allowed: 'Kontrak sewa terdaftar untuk rumah yang Anda tempati',
-      not_allowed: 'Rumah kedua\nBagian yang dibayar subsidi',
+      not_allowed:
+        'Rumah kedua\nBagian yang dibayar subsidi\nBunga KPR juga: hanya yang lebih besar dari keduanya yang dihitung',
     },
     pt_loan: {
       title: 'Bunga KPR',
@@ -3481,7 +3523,7 @@ const id = {
     },
     pt_donations: {
       title: 'Donasi',
-      allowed: 'Uang yang diberikan kepada lembaga sosial, budaya, atau keagamaan',
+      allowed: 'Uang yang diberikan kepada lembaga sosial dan budaya',
       not_allowed: 'Barang\nLembaga di luar daftar resmi',
     },
     pt_disability_education: {
@@ -3708,7 +3750,7 @@ const id = {
       title: 'Tabungan pensiun',
       allowed: 'Polis pensiun atau rekening IPS Anda sendiri',
       not_allowed:
-        'Tabungan di ISK\nLebih dari yang diizinkan usaha Anda, jika pemberi kerja menyetor ke pensiun',
+        'Tabungan di ISK\nLebih dari sebagian laba usaha Anda, ketika pemberi kerja menyetor dana pensiun untuk Anda',
     },
     se_support: {
       title: 'Nafkah untuk mantan pasangan',
@@ -3774,7 +3816,8 @@ const id = {
     },
     no_young: {
       title: 'Pengurangan kerja untuk kaum muda',
-      allowed: 'Orang yang terpilih dalam uji coba, semakin kecil pada gaji lebih tinggi',
+      allowed:
+        'Anak muda yang dipilih lewat undian untuk percobaan ini, makin sedikit pada gaji yang lebih tinggi',
     },
     no_pension: {
       title: 'Kredit pensiun',
@@ -3883,7 +3926,8 @@ const id = {
     dk_pension: {
       title: 'Pensiun swasta (ratepension)',
       allowed: 'Setoran Anda sendiri ke ratepension',
-      not_allowed: 'Aldersopsparing\nYang sudah disetor lewat gaji Anda',
+      not_allowed:
+        'Aldersopsparing\nYang sudah dibayarkan dari gaji Anda: ratepension di sana memakai batas yang sama',
     },
     dk_interest: {
       title: 'Bunga pinjaman',
@@ -3892,7 +3936,8 @@ const id = {
     },
     dk_commuting: {
       title: 'Perjalanan ke tempat kerja',
-      allowed: 'Tiap hari kerja, di atas 24 km pulang pergi, dengan angkutan apa pun',
+      allowed:
+        'Tiap hari kerja, di atas 24 km pulang pergi, dengan angkutan apa pun\nDi atas 120 km sehari, masukkan setengah dari kilometernya',
       not_allowed: 'Hari-hari di rumah atau sakit\nMobil perusahaan',
     },
     dk_union: {
@@ -3962,7 +4007,8 @@ const id = {
     },
     tr_rent_free: {
       title: 'Sewa bebas pajak',
-      allowed: 'Sewa rumah, sekali per orang\nBukan untuk toko atau kantor',
+      allowed:
+        'Sewa dari rumah yang Anda sewakan, satu jumlah per tahun untuk semuanya\nTidak untuk toko atau kantor',
     },
     tr_rent_costs: {
       title: 'Biaya sewa tetap',
@@ -4017,8 +4063,9 @@ const id = {
     },
     ua_rent: {
       title: 'Sewa yang diterima',
-      allowed: 'Sewa properti, dikenai tarif baru yang lebih rendah',
-      not_allowed: 'Sewa yang diterima sebelum tarif berubah',
+      allowed: 'Sewa rumah atau bangunan lain, dipajaki 5%',
+      not_allowed:
+        'Tanah, dipajaki 18%: masukkan di penghasilan lain\nSewa dari perusahaan atau pengusaha perorangan, yang sudah memotong pajaknya',
     },
     ua_rent_before: {
       title: 'Sewa sebelum 23 Oktober 2026',
@@ -4034,7 +4081,7 @@ const id = {
     ua_education: {
       title: 'Pendidikan',
       allowed:
-        'Biaya taman kanak-kanak, sekolah, akademi, atau universitas di Ukraina, untuk Anda atau keluarga dekat',
+        'Biaya taman kanak-kanak, sekolah, akademi, atau universitas di Ukraina, untuk Anda, pasangan, orang tua, atau anak',
       not_allowed: 'Sekolah di luar negeri\nAsrama dan kursus tambahan',
     },
     ua_mortgage: {
@@ -4046,7 +4093,8 @@ const id = {
       title: 'Asuransi jiwa & pensiun',
       allowed:
         'Polis jiwa Anda sendiri berjangka lima tahun atau lebih, dana pensiun, atau deposito pensiun',
-      not_allowed: 'Asuransi medis, mobil, atau perjalanan',
+      not_allowed:
+        'Asuransi kesehatan, mobil, atau perjalanan\nBulan tanpa perlindungan: batasnya dihitung per bulan',
     },
     ua_life_family: {
       title: 'Asuransi jiwa & pensiun keluarga',
@@ -4065,7 +4113,7 @@ const id = {
     },
     ua_fertility: {
       title: 'Perawatan kesuburan',
-      allowed: 'Teknologi reproduksi berbantu yang dibayar Anda atau pasangan',
+      allowed: 'Reproduksi berbantu, dengan kwitansi atas nama Anda',
       not_allowed: 'Obat dan perawatan lain',
     },
     ua_adoption: {
@@ -4512,7 +4560,7 @@ const id = {
     it_pay_bonus: {
       title: 'Bonus untuk gaji lebih rendah',
       allowed:
-        'Karyawan yang tidak dibayar pemberi kerjanya\nDibayarkan walaupun Anda tidak berutang pajak',
+        'Karyawan yang tidak menerima bonus ini dalam gajinya\nDibayarkan walaupun Anda tidak berutang pajak',
     },
     de_alimony: {
       title: 'Nafkah untuk mantan pasangan',
@@ -4553,8 +4601,7 @@ const id = {
     },
     ca_caregiver: {
       title: 'Jumlah pengasuh',
-      allowed:
-        'Anak penyandang disabilitas, atau kerabat dewasa yang bergantung pada Anda\nProvinsi Anda mungkin juga memberi, tidak dihitung di sini',
+      allowed: 'Anak penyandang disabilitas, atau kerabat dewasa yang bergantung pada Anda',
     },
     any_business_income: {
       title: 'Penghasilan usaha',

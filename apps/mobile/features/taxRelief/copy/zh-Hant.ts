@@ -63,7 +63,7 @@ const zhHant = {
   hk_provisional: '已繳暫繳稅款',
   hk_other_income: '退休金及其他與薪俸一併課稅的收入。利息、股息及股票收益均不須課稅，請勿填寫。',
   tw_other_income:
-    '退休金及其他列於申報書上的應稅所得部分。稿費和演講費超過 NT$180,000 的部分，按 70% 計入。利息和股利另有專屬項目。',
+    '退休金及其他列於申報書上的應稅所得部分，配偶的也計入。稿費和演講鐘點費超過 NT$180,000 的部分，按 70% 計入。利息和股利另有專屬項目。',
   de_other_income:
     '退休金的應稅部分（Besteuerungsanteil）、權利金及海外所得。利息和股息分開課稅，請勿計入。',
   kr_other_income:
@@ -71,8 +71,11 @@ const zhHant = {
   th_other_income:
     '權利金、海外所得及其他與薪資合併課稅的收入。退休金請填在薪資項下。利息和股息分開課稅，請勿計入。',
   pensions_income: '退休金、海外所得及其他與薪資合併課稅的收入。利息和股息分開課稅，請勿計入。',
+  pt_other_income: '退休金。利息和股息分開課稅，請勿計入。',
   pension_free_income:
     '海外所得及其他與薪資合併課稅的收入。請勿計入不課稅的國家年金，以及分開課稅的利息和股息。',
+  ua_income_abroad:
+    '海外所得及其他與薪資合併課稅的收入，須在 4 月 30 日前申報。不課稅的國家退休金，以及分開課稅的利息和股息，請勿計入。',
   payment_dates: '如果你分期繳稅',
   other_dates: '其他日期',
   vn_rent_return: '租金收入申報表（01/BĐS）',
@@ -92,7 +95,7 @@ const zhHant = {
   ca_other_income: '利息、退休金、資本利得的一半，以及憑單上列明的股息應稅金額。',
   fr_other_income: '退休金和收到的扶養費。退休金會自動扣除 10%。利息和股息分開課稅，請勿計入。',
   nl_other_income:
-    '國家年金及其他退休金、福利給付和收到的配偶贍養費。儲蓄和投資在第 3 欄分開課稅，請勿計入。',
+    '國家退休金等各類退休金、津貼，以及從伴侶收到的贍養費；贍養費所涉的健康保險費不在此計算。儲蓄和投資分開課稅，在 box 3，請勿計入。',
   es_other_income:
     '按一般稅率表課稅的給付及其他所得，包括第二住所的推算租金收入。退休金請填在薪資項下。利息和股息另有專屬項目。',
   id_other_income:
@@ -124,6 +127,7 @@ const zhHant = {
     part_off_income: '計稅前可從所得扣除這筆金額的 {{percent}}。',
     scale_off_income: '計稅前按官方標準從所得扣除。',
     off_tax: '直接抵減稅款。',
+    no_cash: '僅限以刷卡或轉帳支付的金額。',
     part_off_tax: '可用這筆金額的 {{percent}} 抵減稅款。',
     scale_off_tax: '按官方標準抵減稅款。',
     per_day: '每天 {{amount}}。',
@@ -217,6 +221,7 @@ const zhHant = {
     submit: '將結果與這裡的估算核對，最遲於 {{date}} 提交。',
     pay: '最遲於 {{date}} 繳清餘款。退稅會匯入你的銀行帳戶。',
     pay_bill: '等收到稅單後，依稅單上的期限繳款。',
+    refund: '退稅款會匯入你的銀行帳戶。',
     keep: '保存確認紀錄，然後把這份申報表標記為已報稅。',
     kr_data: '1 月 15 日起，在 Hometax 開啟年度結算資料（연말정산 간소화）。',
     kr_add: '補上遺漏的收據，例如眼鏡、房租或捐款收據。',
@@ -461,7 +466,7 @@ const zhHant = {
     },
     tw_rents: {
       title: '你租屋自住嗎？',
-      info: '申報戶成員均須無自有房屋。只要有所得適用 20% 以上稅率，就不能申報房屋租金支出特別扣除額。',
+      info: '申報戶成員均須無自有房屋，但因工作、就學或就醫而在外租屋者除外。只要有任何所得適用 20% 稅率，就不能再列報租金支出。',
     },
     tw_dependants: {
       title: '同一申報戶的其他親屬',
@@ -601,6 +606,7 @@ const zhHant = {
     },
     ca_pension: {
       title: '你有領取私人退休金或 RRIF 給付嗎？',
+      info: '請填在其他所得項下。65 歲之前，只有雇主退休計畫的終身退休金可計入。',
     },
     ca_student: {
       title: '你全職就學滿 13 週嗎？',
@@ -629,7 +635,7 @@ const zhHant = {
     },
     ca_first_home: {
       title: '你在 {{year}} 年首次購屋嗎？',
-      info: '今年和前 4 年都沒有住在自己名下的房屋。',
+      info: '今年和前 4 年，你和你的伴侶都沒有住在自己名下的房屋。',
     },
     de_status: {
       title: '你如何報稅？',
@@ -724,7 +730,7 @@ const zhHant = {
     },
     nl_pensioner: {
       title: '你已達領取國家年金（AOW）的年齡嗎？',
-      info: '今年為 67 歲。滿齡的隔年起請選「是」。',
+      info: '今年年滿 67 歲。從生日的次年起選「是」；生日當年你還可享有高齡者稅額抵減，此處不計算。',
     },
     nl_hours: {
       title: '你每年投入自己的事業達 1,225 小時嗎？',
@@ -749,6 +755,10 @@ const zhHant = {
     },
     nl_partner_income: {
       title: '伴侶的年收入',
+    },
+    nl_lower_earner: {
+      title: '你的工作所得比伴侶低嗎？',
+      info: '那麼在職父母稅額抵減歸你。若所得相同，則歸年長的一方。',
     },
     nl_young_child: {
       title: '有未滿 12 歲的子女與你同住嗎？',
@@ -813,9 +823,10 @@ const zhHant = {
     },
     it_regime: {
       title: '你的營業所得如何課稅？',
-      info: '定率制（regime forfettario）稅率為 15%，新事業前 5 年為 5%。',
+      info: '一般制：按收入減去費用課稅。定率制（regime forfettario）稅率為 15%，新事業前 5 年為 5%。',
       options: {
-        ordinary: '一般制，報酬扣除費用',
+        ordinary: '一般制，以專業人士身分',
+        trade: '一般制，經營商店或其他行業',
         flat15: '固定稅率 15%',
         flat5: '固定稅率 5%',
       },
@@ -843,12 +854,24 @@ const zhHant = {
         young: '是，我是青年租客',
       },
     },
+    it_tenant_rent: {
+      title: '你一年付的租金',
+    },
+    it_before_2025: {
+      title: '以下哪些是 2025 年之前的？',
+      info: '所得超過 €75,000 時，這些不受費用上限限制。',
+      options: {
+        mortgage: '購屋貸款',
+        insurance: '你的人壽保險或意外險',
+        renovation: '你付的整修費用',
+      },
+    },
     it_spouse: {
       title: '你的配偶所得不超過 €2,840.51 嗎？',
     },
     it_family: {
       title: '你扶養的家人',
-      info: '24 歲以下子女的所得上限為 €4,000，超過 24 歲為 €2,840.51。年滿 30 歲的身心障礙子女請併入 21 至 29 歲組。父母須與你同住且收入微薄。',
+      info: '24 歲以下子女的所得上限為 €4,000，超過 24 歲為 €2,840.51。年滿 30 歲的身心障礙子女請併入 21 至 29 歲組。父母須與你同住且收入微薄。海外親屬僅限歐盟或歐洲經濟區公民。',
     },
     it_whole: {
       title: '你全額申報子女減免嗎？',
@@ -878,7 +901,7 @@ const zhHant = {
     },
     pt_jovem: {
       title: 'IRS Jovem',
-      info: '限 35 歲以下且未併入父母申報戶者。請計算你自行報稅的年數。',
+      info: '限 35 歲以下且未併入父母申報戶者。請計算你有自己工作所得的年數。不能與針對遷居葡萄牙者的制度並用。',
       options: {
         none: '否',
         first: '第 1 年',
@@ -1126,14 +1149,23 @@ const zhHant = {
       title: '你的營業所得如何課稅？',
       info: '社會保險費（ЄСВ）另外繳納，此處不計入。',
       options: {
-        single: '單一稅制，第 3 組（5%）',
+        single: '單一稅，第 3 組（5% 加 1% 徵費）',
         general: '一般制度',
         professional: '自由職業',
       },
     },
+    ua_work: {
+      title: '誰發你的薪水？',
+      info: '服役津貼（грошове забезпечення）沒有退稅。',
+      options: {
+        job: '雇主',
+        military: '軍隊服役',
+        police: '警察或救援單位',
+      },
+    },
     ua_displaced: {
       title: '你因戰爭流離失所、曾參戰或因戰爭致殘嗎？',
-      info: '在占領區以外沒有可供自住的自有住宅，才可計入租金。',
+      info: '你、配偶、父母和子女在占領區以外都沒有自有住宅，也未領取住房補助，才可計入租金。',
     },
     ua_family: {
       title: '家人的人壽保險',
@@ -1366,7 +1398,7 @@ const zhHant = {
     },
     ca_oas: {
       title: '你領取的老年保障金',
-      info: '請查看 T4A(OAS) 第 18 欄。淨所得在 2026 年超過 $95,323 或 2027 年超過 $97,801，須繳回部分保障金。',
+      info: 'T4A(OAS) 的第 18 欄金額。也請填入其他所得。淨所得 2026 年超過 $95,323、2027 年超過 $97,801 時，須退還一部分。',
     },
     ie_spouse_65: {
       title: '你的配偶已年滿 65 歲嗎？',
@@ -1441,7 +1473,7 @@ const zhHant = {
     tw_minors: '7 至 17 歲子女',
     tw_students: '就讀大專以上院校的子女',
     tw_others: '父母及其他受扶養親屬',
-    tw_over70: '上述親屬及你本人中年滿 70 歲者',
+    tw_over70: '你、配偶、父母和祖父母中年滿 70 歲的人',
     tw_disabled: '上述親屬及你本人中領有身心障礙證明者',
     tw_in_care: '上述親屬及你本人中需長期照顧者',
     gb_children: '子女',
@@ -1475,12 +1507,13 @@ const zhHant = {
     es_disabled_parents: '父母，33% 至 64%',
     es_severe_parents: '父母，65% 以上',
     it_parents: '與你同住的父母或祖父母',
+    pt_shared: '其中與另一方家長各住一半時間的子女',
     pt_parents: '與你同住的父母或祖父母',
     pt_disabled_family: '其中身心障礙程度達 60% 以上者',
     pl_children: '子女',
     no_special: '年滿 12 歲且需特殊照護者',
     dk_supported: '未同住且由你支付扶養費的子女',
-    ua_insured: '由你繳納壽險費或提繳退休金的親屬',
+    ua_insured: '你為其支付人壽保險或退休金的配偶、父母或子女',
     br_pupils: '由你支付學費的人，含你本人',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
@@ -1491,7 +1524,7 @@ const zhHant = {
     cn_whole: '由我全額申報',
     cn_shared: '雙方各申報一半',
     cn_siblings: '兄弟姊妹',
-    ca_infirm: '依賴你、患有疾病或身心障礙的成年親屬',
+    ca_infirm: '因疾病或身心障礙而依賴你、收入較低的成年親屬',
   },
   groups: {
     kr_retirement: {
@@ -1855,7 +1888,7 @@ const zhHant = {
     },
     th_annuity: {
       title: '年金保險',
-      allowed: '保險期間至少 10 年且從 55 歲起給付的年金保險\n優先使用人壽保險剩餘的扣除額度',
+      allowed: '10 年以上、55 歲起給付的年金保險\n須先用完人壽保險剩餘的額度',
       not_allowed: '一般人壽保險',
     },
     th_nsf: {
@@ -1896,7 +1929,7 @@ const zhHant = {
     th_new_home: {
       title: '新建住宅',
       allowed:
-        '2024 年 4 月 9 日至 2025 年 12 月 31 日簽訂的合約，於完工年度申報\n實付金額只計滿百萬的整數倍',
+        '2024 年 4 月 9 日至 2025 年 12 月 31 日簽訂的合約，在房屋完工的那一年\n房價只計整百萬的部分',
       not_allowed: '翻修\n逾期簽訂的合約',
     },
     th_art: {
@@ -2058,16 +2091,16 @@ const zhHant = {
     tw_rent: {
       title: '房屋租金支出特別扣除額',
       allowed: '本人或就學子女租屋自住的租金\n宿舍費',
-      not_allowed: '接受租金補貼的部分\n供營業使用的房屋',
+      not_allowed: '接受租金補貼的部分\n供營業使用或位於國外的房屋',
     },
     tw_tuition: {
       title: '教育學費特別扣除額',
       allowed: '子女就讀國內外大專以上院校的學費',
-      not_allowed: '本人或配偶的學費\n五年制專科學校前 3 年的學費',
+      not_allowed: '本人或配偶的學費\n五年制專科學校前 3 年的學費\n政府已補助的部分',
     },
     tw_social: {
       title: '全民健保費、勞保費（列舉扣除額）',
-      allowed: '全戶的全民健康保險費、勞工保險費及國民年金保險費',
+      allowed: '你、配偶、父母和子女的全民健康保險費、勞工保險費及國民年金保險費',
       not_allowed: '雇主負擔的部分',
     },
     tw_insurance: {
@@ -2082,7 +2115,7 @@ const zhHant = {
     },
     tw_mortgage: {
       title: '自用住宅購屋借款利息（列舉扣除額）',
-      allowed: '購買自用住宅的借款利息超過儲蓄投資特別扣除額的部分',
+      allowed: '購買自用住宅的銀行借款利息，須有一人設籍於該住宅，超過儲蓄投資特別扣除額的部分',
       not_allowed: '修繕貸款及消費性貸款\n出租的房屋',
     },
     tw_disaster: {
@@ -2102,7 +2135,7 @@ const zhHant = {
     },
     tw_political: {
       title: '政治獻金（列舉扣除額）',
-      allowed: '依法登記的候選人、政黨及政治團體',
+      allowed: '已登記的候選人，每人最高 NT$100,000，以及政黨和政治團體',
       not_allowed: '上次選舉得票率未達 1% 的政黨',
     },
     gb_interest: {
@@ -2582,7 +2615,7 @@ const zhHant = {
     },
     ca_home_buyers: {
       title: '首次購屋者金額',
-      allowed: '你購買首套住宅的當年',
+      allowed: '你的第一間房屋，在購屋當年\n每間房屋只有一個額度，由所有購屋人共用',
     },
     ca_workers_benefit: {
       title: '勞工福利金',
@@ -2601,7 +2634,7 @@ const zhHant = {
     ca_child_care: {
       title: '托兒費',
       allowed: '為了工作而支付的托兒所、保母或日間營隊費用\n由收入較低的一方申報',
-      not_allowed: '學費和體育課程費\n未滿 18 歲的親屬',
+      not_allowed: '學費和運動課程\n由未滿 18 歲的親屬照顧\n照顧 17 歲的孩子',
     },
     ca_union: {
       title: '工會與專業會費',
@@ -2794,7 +2827,7 @@ const zhHant = {
     },
     de_energy: {
       title: '節能改建',
-      allowed: '隔熱、窗戶或暖氣的全部費用，三年中每年再次列入\n你自住且屋齡超過 10 年的住宅',
+      allowed: '隔熱、門窗或暖氣的全部費用：三年中每年都重新填入\n屋齡超過 10 年的自用住宅',
       not_allowed: '你出租的住宅\n獲政府補貼的工程',
     },
     de_donations: {
@@ -2861,7 +2894,7 @@ const zhHant = {
     fr_union: {
       title: '工會會費',
       allowed: '受僱者和退休者工會',
-      not_allowed: '已計入實際工作費用的會費',
+      not_allowed: '已按實際工作費用計入的會費',
     },
     fr_sme: {
       title: '小型公司股份',
@@ -2918,7 +2951,8 @@ const zhHant = {
     },
     nl_mortgage: {
       title: '房貸利息',
-      allowed: '你自住房屋貸款的利息\n貸款的公證、估價及諮詢費',
+      allowed:
+        '自住房屋的貸款利息，最長 30 年\n2013 年以來的貸款，僅限按月還款者\n辦理貸款的公證、估價及諮詢費',
       not_allowed: '貸款本金的還款\n房仲及整修費用',
     },
     nl_commute: {
@@ -2943,8 +2977,8 @@ const zhHant = {
     },
     nl_medicine: {
       title: '藥品、輔具與交通',
-      allowed: '處方藥、助聽器及就醫交通\n處方開立的飲食或居家協助',
-      not_allowed: '眼鏡、輪椅和電動代步車\n健康保險保費',
+      allowed: '處方藥、助聽器及就醫交通\n處方開立的飲食療法定額',
+      not_allowed: '眼鏡、輪椅和電動代步車\n另有起扣門檻的居家協助\n健康保險保費',
     },
     nl_gifts: {
       title: '一次性捐款',
@@ -2953,7 +2987,7 @@ const zhHant = {
     },
     nl_gifts_periodic: {
       title: '立約定期捐款',
-      allowed: '連續至少五年每年相同金額，並有書面協議',
+      allowed: '依書面約定，連續至少 5 年每年捐同一金額，捐給 ANBI 或 25 名以上成員的社團',
       not_allowed: '簽約前的捐款',
     },
     nl_alimony: {
@@ -2963,7 +2997,7 @@ const zhHant = {
     },
     nl_weekend_care: {
       title: '在家照顧身心障礙親屬',
-      allowed: '子女、兄弟或姊妹從機構回到你家同住的天數',
+      allowed: '21 歲以上、住在機構的子女或兄弟姊妹在你家住的天數',
       not_allowed: '已獲補償的費用',
     },
     es_savings: {
@@ -3131,22 +3165,22 @@ const zhHant = {
     },
     it_mortgage: {
       title: '房貸利息',
-      allowed: '主要住所的利息及貸款的公證費',
+      allowed: '主要住宅的利息和貸款公證費，共同貸款時為你的份額\n購買後一年內搬入的住宅',
       not_allowed: '第二住所\n購屋的公證費',
     },
     it_renovation: {
       title: '整修，主要住所',
-      allowed: '工程的全部費用，十年中每年再次列入\n以專用轉帳（bonifico parlante）支付',
+      allowed: '工程的全部費用：十年中每年都重新填入\n以專用轉帳（bonifico parlante）支付',
       not_allowed: '自己公寓的日常維護\n現金和刷卡',
     },
     it_renovation_other: {
       title: '整修，其他住宅',
-      allowed: '工程的全部費用，十年中每年再次列入',
+      allowed: '工程的全部費用：十年中每年都重新填入',
       not_allowed: '自己公寓的日常維護\n現金和刷卡',
     },
     it_furniture: {
       title: '家具與家電',
-      allowed: '為整修的住宅購買，全額，十年中每年再次列入',
+      allowed: '為整修中的住宅購買：十年中每年都重新填入全部費用',
       not_allowed: '沒有整修\n現金',
     },
     it_school: {
@@ -3281,7 +3315,7 @@ const zhHant = {
     pt_rent: {
       title: '房租',
       allowed: '你自住房屋的已登記租約',
-      not_allowed: '第二住所\n補貼支付的部分',
+      not_allowed: '第二間住宅\n補貼支付的部分\n如同時有房貸利息：兩者只計較大的一項',
     },
     pt_loan: {
       title: '房貸利息',
@@ -3315,7 +3349,7 @@ const zhHant = {
     },
     pt_donations: {
       title: '捐款',
-      allowed: '捐給社會、文化或宗教機構的款項',
+      allowed: '捐給社會和文化團體的錢',
       not_allowed: '物品\n官方名單以外的機構',
     },
     pt_disability_education: {
@@ -3534,7 +3568,7 @@ const zhHant = {
     se_pension: {
       title: '退休儲蓄',
       allowed: '你自己的退休保單或 IPS 帳戶',
-      not_allowed: 'ISK 內的儲蓄\n僱主有繳退休金時，超過你的事業所能扣除的部分',
+      not_allowed: '存入 ISK 的儲蓄\n雇主已為你提撥退休金時，超過營業利潤一定比例的部分',
     },
     se_support: {
       title: '前配偶贍養費',
@@ -3600,7 +3634,7 @@ const zhHant = {
     },
     no_young: {
       title: '青年就業扣除額',
-      allowed: '被抽中參加試行的人，薪資較高時金額減少',
+      allowed: '抽籤選中參加試辦的年輕人，薪資越高減得越少',
     },
     no_pension: {
       title: '退休金稅額抵減',
@@ -3706,7 +3740,7 @@ const zhHant = {
     dk_pension: {
       title: '私人年金（ratepension）',
       allowed: '你自己存入 ratepension 的款項',
-      not_allowed: 'Aldersopsparing\n你的薪資已繳入的部分',
+      not_allowed: 'Aldersopsparing\n薪資中已繳入的部分：那裡的 ratepension 占用同一上限',
     },
     dk_interest: {
       title: '貸款利息',
@@ -3715,7 +3749,8 @@ const zhHant = {
     },
     dk_commuting: {
       title: '通勤',
-      allowed: '上班的每一天，來回超過 24 公里的部分，任何交通工具',
+      allowed:
+        '上班的每一天，來回超過 24 公里的部分，任何交通工具\n每天超過 120 公里時，填入一半的公里數',
       not_allowed: '在家或生病的日子\n公司車',
     },
     dk_union: {
@@ -3782,7 +3817,7 @@ const zhHant = {
     },
     tr_rent_free: {
       title: '免稅租金',
-      allowed: '一處住宅的租金，每人僅限一次\n商店或辦公室不適用',
+      allowed: '出租房屋的租金，所有房屋合計每年一個額度\n商店或辦公室不適用',
     },
     tr_rent_costs: {
       title: '租金定額費用',
@@ -3835,8 +3870,8 @@ const zhHant = {
     },
     ua_rent: {
       title: '已收租金',
-      allowed: '不動產租金，適用新的較低稅率',
-      not_allowed: '稅率調整前收到的租金',
+      allowed: '住宅或其他建築的租金，按 5% 課稅',
+      not_allowed: '土地按 18% 課稅：請填在其他所得項下\n公司或個人商號支付的租金，對方已代扣稅款',
     },
     ua_rent_before: {
       title: '2026 年 10 月 23 日前的租金',
@@ -3850,7 +3885,7 @@ const zhHant = {
     },
     ua_education: {
       title: '教育',
-      allowed: '你或近親就讀烏克蘭幼兒園、學校、學院或大學的費用',
+      allowed: '烏克蘭的幼兒園、學校、學院或大學的學費，你、配偶、父母或子女的都可以',
       not_allowed: '國外學校\n宿舍和額外課程',
     },
     ua_mortgage: {
@@ -3861,7 +3896,7 @@ const zhHant = {
     ua_life: {
       title: '人壽保險與退休金',
       allowed: '你自己五年以上的人壽保單、退休基金或退休金存款',
-      not_allowed: '醫療險、車險或旅遊險',
+      not_allowed: '醫療、汽車或旅行保險\n沒有保障的月份：上限按月計算',
     },
     ua_life_family: {
       title: '家人的人壽保險與退休金',
@@ -3880,7 +3915,7 @@ const zhHant = {
     },
     ua_fertility: {
       title: '生育治療',
-      allowed: '你或配偶支付的輔助生殖',
+      allowed: '輔助生殖，收據須為你本人名下',
       not_allowed: '藥品及其他治療',
     },
     ua_adoption: {
@@ -4300,7 +4335,7 @@ const zhHant = {
     },
     it_pay_bonus: {
       title: '低薪獎金',
-      allowed: '僱主沒有發放的受僱者\n即使無須繳稅也會退還',
+      allowed: '薪資中沒有發放這些獎金的員工\n即使無須繳稅也會發放',
     },
     de_alimony: {
       title: '前配偶贍養費',
@@ -4339,7 +4374,7 @@ const zhHant = {
     },
     ca_caregiver: {
       title: '照顧者金額',
-      allowed: '身心障礙子女，或依賴你的成年親屬\n你所在省份可能也有一項，此處不計',
+      allowed: '身心障礙的子女，或依賴你的成年親屬',
     },
     any_business_income: {
       title: '營業收入',

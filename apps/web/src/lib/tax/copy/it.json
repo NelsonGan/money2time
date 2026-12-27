@@ -1248,7 +1248,7 @@
       "notAllowed": "Quote trasferite da un fondo di previdenza"
     },
     "th_annuity": {
-      "allowed": "Polizze di almeno dieci anni che erogano una rendita dai 55 anni\nSi utilizza prima il limite residuo dell’assicurazione sulla vita",
+      "allowed": "Polizze di rendita di almeno dieci anni che pagano dai 55 anni\nUsano prima il margine rimasto sotto l’assicurazione sulla vita",
       "notAllowed": "Assicurazione sulla vita ordinaria"
     },
     "th_nsf": {
@@ -1280,7 +1280,7 @@
       "notAllowed": "Danni fuori dalla zona dichiarata"
     },
     "th_new_home": {
-      "allowed": "Contratto firmato dal 9 aprile 2024 al 31 dicembre 2025, nell’anno di ultimazione della casa\nSolo i milioni interi dell’importo pagato",
+      "allowed": "Contratto firmato dal 9 aprile 2024 al 31 dicembre 2025, nell’anno in cui la casa è finita\nContano solo i milioni interi del prezzo",
       "notAllowed": "Ristrutturazione\nContratti firmati successivamente"
     },
     "th_art": {
@@ -1421,14 +1421,14 @@
     },
     "tw_rent": {
       "allowed": "Affitto della tua casa o di quella di un figlio che studia\nResidenza universitaria",
-      "notAllowed": "Quota coperta da un sussidio per l’affitto\nAbitazione usata per l’attività"
+      "notAllowed": "Quota coperta da un sussidio per l’affitto\nUna casa usata per l’attività, o all’estero"
     },
     "tw_tuition": {
       "allowed": "Rette per un figlio all’università o al college, anche all’estero",
-      "notAllowed": "Rette tue o del coniuge\nPrimi tre anni di un college di durata quinquennale"
+      "notAllowed": "Le tue rette o quelle del coniuge\nI primi tre anni di un college quinquennale\nQuanto ne ha pagato lo Stato"
     },
     "tw_social": {
-      "allowed": "Assicurazione sanitaria nazionale, assicurazione sul lavoro e pensione nazionale per il nucleo familiare",
+      "allowed": "Assicurazione sanitaria nazionale, assicurazione sul lavoro e pensione nazionale per te, il coniuge, i genitori e i figli",
       "notAllowed": "Quota del datore di lavoro"
     },
     "tw_insurance": {
@@ -1440,7 +1440,7 @@
       "notAllowed": "Importi pagati dall’assicurazione\nTrattamenti estetici e centri post parto"
     },
     "tw_mortgage": {
-      "allowed": "Interessi sul mutuo per l’acquisto della tua casa, per la parte che supera la deduzione sul risparmio",
+      "allowed": "Interessi sul mutuo bancario con cui hai comprato la tua casa, dove uno di voi è registrato, oltre la deduzione sul risparmio",
       "notAllowed": "Prestiti per ristrutturazione e credito al consumo\nCasa che dai in affitto"
     },
     "tw_disaster": {
@@ -1456,7 +1456,7 @@
       "notAllowed": "Enti benefici privati"
     },
     "tw_political": {
-      "allowed": "Candidati, partiti e gruppi politici registrati",
+      "allowed": "Candidati registrati, fino a NT$100.000 ciascuno, partiti e gruppi politici",
       "notAllowed": "Partiti con meno dell’1% dei voti alle ultime elezioni"
     },
     "gb_interest": {
@@ -1864,7 +1864,7 @@
       "notAllowed": ""
     },
     "ca_home_buyers": {
-      "allowed": "La tua prima casa, nell’anno di acquisto",
+      "allowed": "La tua prima casa, nell’anno in cui l’hai comprata\nUn solo importo per la casa, condiviso da tutti coloro che l’hanno comprata",
       "notAllowed": ""
     },
     "ca_workers_benefit": {
@@ -1881,7 +1881,7 @@
     },
     "ca_child_care": {
       "allowed": "Asilo, babysitter o centro diurno per consentirti di lavorare\nLa deduzione spetta al partner che guadagna meno",
-      "notAllowed": "Rette scolastiche e corsi sportivi\nFamiliare sotto i 18 anni"
+      "notAllowed": "Rette scolastiche e corsi sportivi\nUn familiare sotto i 18 anni come assistente\nL’assistenza a un figlio di 17 anni"
     },
     "ca_union": {
       "allowed": "Quote annuali nella casella 44 del T4 o su una ricevuta",
@@ -2040,7 +2040,7 @@
       "notAllowed": "Materiali e nuove costruzioni\nLavori con sovvenzioni pubbliche"
     },
     "de_energy": {
-      "allowed": "Costo totale di isolamento, finestre o riscaldamento, da reinserire per intero in ciascuno dei tre anni\nCasa di proprietà in cui vivi, costruita da oltre 10 anni",
+      "allowed": "Il costo totale di isolamento, finestre o riscaldamento: da indicare di nuovo in ciascuno dei tre anni\nLa tua casa di proprietà, costruita da oltre 10 anni",
       "notAllowed": "Casa che dai in affitto\nLavori con sovvenzioni pubbliche"
     },
     "de_donations": {
@@ -2097,7 +2097,7 @@
     },
     "fr_union": {
       "allowed": "Sindacati di dipendenti e pensionati",
-      "notAllowed": "Cumulo con le spese di lavoro effettive, che già includono le quote"
+      "notAllowed": "Quote che conti già tra le spese di lavoro effettive"
     },
     "fr_sme": {
       "allowed": "Azioni di nuova emissione di una società non quotata, sottoscritte in denaro",
@@ -2148,7 +2148,7 @@
       "notAllowed": ""
     },
     "nl_mortgage": {
-      "allowed": "Interessi sul mutuo per la casa in cui vivi\nSpese notarili, perizia e consulenza per il mutuo",
+      "allowed": "Interessi sul mutuo per la casa in cui vivi, per 30 anni al massimo\nMutui dal 2013 solo se li ripaghi mese per mese\nSpese notarili, perizia e consulenza per il mutuo",
       "notAllowed": "Rimborso della quota capitale\nAgenzia immobiliare e fatture di ristrutturazione"
     },
     "nl_commute": {
@@ -2168,15 +2168,15 @@
       "notAllowed": "Premi sanitari e franchigia (eigen risico)\nImporti per cui potevi ottenere un rimborso"
     },
     "nl_medicine": {
-      "allowed": "Farmaci prescritti, apparecchi acustici e viaggi per visite mediche\nDieta o assistenza domiciliare su prescrizione",
-      "notAllowed": "Occhiali, sedie a rotelle e scooter per disabili\nPremi dell’assicurazione sanitaria"
+      "allowed": "Farmaci prescritti, apparecchi acustici e viaggi dal medico\nL’importo fissato per una dieta su prescrizione",
+      "notAllowed": "Occhiali, sedie a rotelle e scooter per disabili\nL’assistenza domiciliare, che ha una soglia propria\nPremi dell’assicurazione sanitaria"
     },
     "nl_gifts": {
       "allowed": "Bonifici a un ente benefico con qualifica ANBI",
       "notAllowed": "Contanti e biglietti della lotteria"
     },
     "nl_gifts_periodic": {
-      "allowed": "Stesso importo ogni anno per almeno cinque anni, con accordo scritto",
+      "allowed": "Lo stesso importo ogni anno per almeno cinque anni, con accordo scritto con un ANBI o un club di 25 soci o più",
       "notAllowed": "Donazioni anteriori alla firma"
     },
     "nl_alimony": {
@@ -2184,7 +2184,7 @@
       "notAllowed": "Mantenimento dei figli\nSpese legali"
     },
     "nl_weekend_care": {
-      "allowed": "Giorni in cui ospiti un figlio, fratello o sorella che vive in una struttura",
+      "allowed": "Giorni in cui un figlio, fratello o sorella di 21 anni o più che vive in una struttura sta da te",
       "notAllowed": "Spese rimborsate"
     },
     "es_savings": {
@@ -2328,19 +2328,19 @@
       "notAllowed": "Spese di vitto in casa di riposo\nRimborsi dell’assicurazione"
     },
     "it_mortgage": {
-      "allowed": "Interessi passivi e onorario del notaio per la stipula del mutuo per l’abitazione principale",
+      "allowed": "Interessi passivi e onorario del notaio per il mutuo dell’abitazione principale, la tua quota se lo avete contratto insieme\nUna casa in cui sei andato ad abitare entro un anno dall’acquisto",
       "notAllowed": "Seconda casa\nOnorario del notaio per l’atto di compravendita"
     },
     "it_renovation": {
-      "allowed": "Costo dei lavori, da indicare per intero in ciascuno dei dieci anni\nPagamento con bonifico parlante",
+      "allowed": "Il costo intero dei lavori: da indicare di nuovo in ciascuno dei dieci anni\nPagato con il bonifico apposito (bonifico parlante)",
       "notAllowed": "Manutenzione ordinaria del singolo appartamento\nPagamenti in contanti o con carta"
     },
     "it_renovation_other": {
-      "allowed": "Costo dei lavori, da indicare per intero in ciascuno dei dieci anni",
+      "allowed": "Il costo intero dei lavori: da indicare di nuovo in ciascuno dei dieci anni",
       "notAllowed": "Manutenzione ordinaria del singolo appartamento\nPagamenti in contanti o con carta"
     },
     "it_furniture": {
-      "allowed": "Acquisti per un’abitazione che ristrutturi, da indicare per intero in ciascuno dei dieci anni",
+      "allowed": "Acquistati per una casa che ristrutturi: indica di nuovo il costo intero in ciascuno dei dieci anni",
       "notAllowed": "Acquisti senza ristrutturazione\nContanti"
     },
     "it_school": {
@@ -2453,7 +2453,7 @@
     },
     "pt_rent": {
       "allowed": "Contratto di locazione registrato per la casa in cui vivi",
-      "notAllowed": "Seconda casa\nQuota coperta da un sussidio"
+      "notAllowed": "Una seconda casa\nLa quota pagata da un sussidio\nAnche gli interessi del mutuo: conta solo il più alto dei due"
     },
     "pt_loan": {
       "allowed": "Mutuo per la tua casa stipulato entro la fine del 2011",
@@ -2480,7 +2480,7 @@
       "notAllowed": "Retribuzione non dichiarata"
     },
     "pt_donations": {
-      "allowed": "Denaro donato a enti sociali, culturali o religiosi",
+      "allowed": "Denaro donato a enti sociali e culturali",
       "notAllowed": "Beni\nEnti non inclusi nell’elenco ufficiale"
     },
     "pt_disability_education": {
@@ -2665,7 +2665,7 @@
     },
     "se_pension": {
       "allowed": "La tua polizza pensionistica o il tuo conto IPS",
-      "notAllowed": "Risparmi in un ISK\nImporti oltre il limite per l’attività se il datore di lavoro versa contributi pensionistici"
+      "notAllowed": "Risparmi in un ISK\nPiù di una quota dell’utile della tua attività, quando un lavoro versa contributi pensionistici per te"
     },
     "se_support": {
       "allowed": "Assegno periodico di mantenimento concordato o stabilito dal tribunale",
@@ -2720,7 +2720,7 @@
       "notAllowed": ""
     },
     "no_young": {
-      "allowed": "Persone sorteggiate per la sperimentazione, con importo ridotto per gli stipendi più alti",
+      "allowed": "Giovani sorteggiati per la sperimentazione, meno con uno stipendio più alto",
       "notAllowed": ""
     },
     "no_pension": {
@@ -2813,14 +2813,14 @@
     },
     "dk_pension": {
       "allowed": "I tuoi versamenti a una ratepension",
-      "notAllowed": "Aldersopsparing\nImporti già versati tramite busta paga"
+      "notAllowed": "Aldersopsparing\nQuanto il tuo stipendio ha già versato: una ratepension usa lì lo stesso limite"
     },
     "dk_interest": {
       "allowed": "Mutui, prestiti bancari, credito su carta e prestiti per gli studi",
       "notAllowed": "Rimborso della quota capitale\nInteressi sui debiti fiscali"
     },
     "dk_commuting": {
-      "allowed": "Ogni giorno in sede, oltre 24 km tra andata e ritorno, con qualsiasi mezzo",
+      "allowed": "Ogni giorno in sede, oltre 24 km tra andata e ritorno, con qualsiasi mezzo\nOltre 120 km al giorno, indica metà dei chilometri",
       "notAllowed": "Giorni a casa o in malattia\nAuto aziendale"
     },
     "dk_union": {
@@ -2876,7 +2876,7 @@
       "notAllowed": ""
     },
     "tr_rent_free": {
-      "allowed": "Affitto di un’abitazione, una volta per persona\nEsclusi negozi e uffici",
+      "allowed": "Affitti delle case che dai in locazione, un solo importo all’anno per tutte\nNon per un negozio o un ufficio",
       "notAllowed": ""
     },
     "tr_rent_costs": {
@@ -2920,8 +2920,8 @@
       "notAllowed": "Servizi utilizzati in Turchia"
     },
     "ua_rent": {
-      "allowed": "Canoni di locazione tassati alla nuova aliquota ridotta",
-      "notAllowed": "Affitti incassati prima del cambio di aliquota"
+      "allowed": "Canone di locazione di una casa o di un altro edificio, tassato al 5%",
+      "notAllowed": "Terreno, tassato al 18%: indicalo tra gli altri redditi\nAffitto pagato da una società o da un imprenditore individuale, che trattiene già l’imposta"
     },
     "ua_rent_before": {
       "allowed": "Canoni incassati quando era in vigore la vecchia aliquota",
@@ -2932,7 +2932,7 @@
       "notAllowed": "Due datori di lavoro contemporaneamente"
     },
     "ua_education": {
-      "allowed": "Rette di asilo, scuola, college o università in Ucraina per te o i familiari stretti",
+      "allowed": "Rette di un asilo, scuola, college o università ucraina, per te, il coniuge, i genitori o i figli",
       "notAllowed": "Scuole all’estero\nResidenze studentesche e corsi extra"
     },
     "ua_mortgage": {
@@ -2941,7 +2941,7 @@
     },
     "ua_life": {
       "allowed": "La tua polizza vita di almeno cinque anni, un fondo pensione o un deposito previdenziale",
-      "notAllowed": "Assicurazione sanitaria, auto o viaggio"
+      "notAllowed": "Assicurazione sanitaria, auto o viaggio\nMesi senza copertura: il limite si calcola per mese"
     },
     "ua_life_family": {
       "allowed": "Polizze e versamenti pensionistici per coniuge, genitori o figli",
@@ -2956,7 +2956,7 @@
       "notAllowed": "єОселя, per cui contano solo gli interessi\nAcquisto ordinario di un’abitazione"
     },
     "ua_fertility": {
-      "allowed": "Procreazione assistita pagata da te o dal coniuge",
+      "allowed": "Procreazione assistita, con le ricevute a tuo nome",
       "notAllowed": "Farmaci e altre cure"
     },
     "ua_adoption": {
@@ -3304,7 +3304,7 @@
       "notAllowed": ""
     },
     "it_pay_bonus": {
-      "allowed": "Dipendenti che non li hanno ricevuti dal datore di lavoro\nRicevi l’importo anche se non devi pagare imposte",
+      "allowed": "Dipendenti che non hanno ricevuto questi bonus in busta paga\nVersato anche se non devi imposte",
       "notAllowed": ""
     },
     "de_alimony": {
@@ -3336,7 +3336,7 @@
       "notAllowed": "Lavori edilizi già indicati come ristrutturazione"
     },
     "ca_caregiver": {
-      "allowed": "Un figlio con disabilità o un parente adulto a tuo carico\nAnche la tua provincia può prevederne uno, qui non contato",
+      "allowed": "Un figlio con disabilità o un parente adulto che dipende da te",
       "notAllowed": ""
     },
     "any_business_income": {

@@ -70,7 +70,7 @@ const pl = {
   hk_other_income:
     'Emerytura i inne dochody opodatkowane jak wynagrodzenie. Odsetki, dywidendy i zyski z akcji nie są opodatkowane: pomiń je.',
   tw_other_income:
-    'Opodatkowana część emerytury i inne dochody z zeznania. Z honorariów za pisanie i wykłady liczy się 70% kwoty powyżej 180 000 NT$. Odsetki i dywidendy mają osobne wiersze.',
+    'Opodatkowana część emerytury i inne dochody z zeznania, także małżonka. Z honorariów za pisanie i wykłady liczy się 70% kwoty powyżej 180 000 NT$. Odsetki i dywidendy mają osobne wiersze.',
   de_other_income:
     'Opodatkowana część emerytury (Besteuerungsanteil), tantiemy i dochody z zagranicy. Pomiń odsetki i dywidendy, bo są opodatkowane osobno.',
   kr_other_income:
@@ -79,8 +79,11 @@ const pl = {
     'Tantiemy, dochody z zagranicy i wszystko inne opodatkowane razem z wynagrodzeniem. Emerytura idzie do wynagrodzenia. Pomiń odsetki i dywidendy, bo są opodatkowane osobno.',
   pensions_income:
     'Emerytury, dochody z zagranicy i wszystko inne opodatkowane razem z wynagrodzeniem. Pomiń odsetki i dywidendy, bo są opodatkowane osobno.',
+  pt_other_income: 'Emerytury. Pomiń odsetki i dywidendy, bo są opodatkowane osobno.',
   pension_free_income:
     'Dochody z zagranicy i wszystko inne opodatkowane razem z wynagrodzeniem. Pomiń państwową emeryturę, która nie jest opodatkowana, oraz odsetki i dywidendy, które są opodatkowane osobno.',
+  ua_income_abroad:
+    'Dochody z zagranicy i wszystko, co jest opodatkowane razem z Twoją pensją i trzeba wykazać do 30 kwietnia. Pomiń emeryturę państwową, która nie jest opodatkowana, oraz odsetki i dywidendy, które są opodatkowane osobno.',
   payment_dates: 'Jeśli płacisz podatek w ratach',
   other_dates: 'Inne terminy',
   vn_rent_return: 'Zeznanie z najmu (01/BĐS)',
@@ -103,7 +106,7 @@ const pl = {
   fr_other_income:
     'Emerytury i otrzymane alimenty. Odliczenie 10% emerytury naliczamy automatycznie. Pomiń odsetki i dywidendy, bo są opodatkowane osobno.',
   nl_other_income:
-    'Emerytury państwowe i inne, świadczenia oraz alimenty otrzymane od byłego partnera. Pomiń oszczędności i inwestycje, bo są opodatkowane osobno w box 3.',
+    'Emerytury państwowe i inne, świadczenia oraz otrzymane alimenty od partnera; składka zdrowotna od alimentów nie jest tu liczona. Pomiń oszczędności i inwestycje, bo są opodatkowane osobno w box 3.',
   es_other_income:
     'Świadczenia i inne dochody opodatkowane według skali ogólnej, w tym hipotetyczny czynsz z drugiego mieszkania. Emerytura idzie do wynagrodzenia. Odsetki i dywidendy mają osobny wiersz.',
   id_other_income:
@@ -138,6 +141,7 @@ const pl = {
     part_off_income: 'Od dochodu przed obliczeniem podatku odliczasz {{percent}} tej kwoty.',
     scale_off_income: 'Odliczasz od dochodu przed obliczeniem podatku według urzędowej skali.',
     off_tax: 'Odliczasz bezpośrednio od podatku.',
+    no_cash: 'Liczy się tylko przy płatności kartą lub przelewem.',
     part_off_tax: 'Od podatku odliczasz {{percent}} tej kwoty.',
     scale_off_tax: 'Odliczasz od podatku według urzędowej skali.',
     per_day: '{{amount}} za każdy dzień.',
@@ -243,6 +247,7 @@ const pl = {
     submit: 'Porównaj wynik z szacunkiem w aplikacji i złóż zeznanie do {{date}}.',
     pay: 'Dopłać brakującą kwotę do {{date}}. Zwrot trafi na Twoje konto bankowe.',
     pay_bill: 'Poczekaj na decyzję podatkową i zapłać w podanym w niej terminie.',
+    refund: 'Zwrot trafia na Twoje konto bankowe.',
     keep: 'Zapisz potwierdzenie, a potem oznacz zeznanie jako złożone.',
     kr_data:
       'Od 15 stycznia możesz otworzyć w Hometax dane do rocznego rozliczenia (연말정산 간소화).',
@@ -496,7 +501,7 @@ const pl = {
     },
     tw_rents: {
       title: 'Czy wynajmujesz mieszkanie dla siebie?',
-      info: 'Nikt w gospodarstwie domowym nie może mieć własnego mieszkania. Czynsz przestaje się liczyć, gdy choć część dochodu podlega stawce 20%.',
+      info: 'Gospodarstwo domowe nie może mieć własnego mieszkania, chyba że wynajmujesz gdzie indziej z powodu pracy, nauki lub leczenia. Czynsz przestaje się liczyć, gdy jakikolwiek dochód jest opodatkowany stawką 20%.',
     },
     tw_dependants: {
       title: 'Inni domownicy',
@@ -636,6 +641,7 @@ const pl = {
     },
     ca_pension: {
       title: 'Czy otrzymujesz prywatną emeryturę lub wypłaty z RRIF?',
+      info: 'Wpisz ją w innych dochodach. Przed 65. rokiem życia liczy się tylko dożywotnia emerytura z programu pracodawcy.',
     },
     ca_student: {
       title: 'Czy studiowałeś(-aś) w pełnym wymiarze przez co najmniej 13 tygodni?',
@@ -664,7 +670,7 @@ const pl = {
     },
     ca_first_home: {
       title: 'Czy w {{year}} roku kupiłeś(-aś) pierwsze mieszkanie?',
-      info: 'Warunkiem jest brak zamieszkania we własnym lokalu w tym roku i w czterech poprzednich latach.',
+      info: 'Ani Ty, ani Twój partner nie mieszkaliście we własnym lokalu w tym roku ani w czterech latach wcześniej.',
     },
     de_status: {
       title: 'Jak się rozliczasz?',
@@ -759,7 +765,7 @@ const pl = {
     },
     nl_pensioner: {
       title: 'Czy osiągnąłeś(-ęłaś) wiek emerytalny (AOW)?',
-      info: 'W tym roku to 67 lat. Wybierz Tak od roku następującego po tych urodzinach.',
+      info: '67 lat w tym roku. Wybierz Tak od roku po urodzinach; w samym roku dostajesz też ulgę dla starszych (ouderenkorting), której tu nie liczymy.',
     },
     nl_hours: {
       title: 'Czy poświęcasz na działalność 1 225 godzin rocznie?',
@@ -784,6 +790,10 @@ const pl = {
     },
     nl_partner_income: {
       title: 'Roczny dochód partnera',
+    },
+    nl_lower_earner: {
+      title: 'Czy zarabiasz mniej z pracy niż Twój partner?',
+      info: 'Wtedy ulga dla pracujących rodziców (combinatiekorting) przysługuje Tobie. Przy równych zarobkach dostaje ją starszy z Was.',
     },
     nl_young_child: {
       title: 'Czy mieszka z Tobą dziecko poniżej 12 lat?',
@@ -848,9 +858,10 @@ const pl = {
     },
     it_regime: {
       title: 'Jak rozliczasz działalność?',
-      info: 'Stawka ryczałtu (regime forfettario) wynosi 15% lub 5% przez pierwszych pięć lat działalności nowej firmy.',
+      info: 'Zasady ogólne: od przychodów minus koszty. Stawka ryczałtu (regime forfettario) wynosi 15% lub 5% przez pierwsze pięć lat nowej firmy.',
       options: {
-        ordinary: 'Zasady ogólne, honoraria po odjęciu kosztów',
+        ordinary: 'Zasady ogólne, jako wolny zawód',
+        trade: 'Zasady ogólne, jako sklep lub inna działalność',
         flat15: 'Ryczałt 15%',
         flat5: 'Ryczałt 5%',
       },
@@ -878,12 +889,24 @@ const pl = {
         young: 'Tak, jako młody najemca',
       },
     },
+    it_tenant_rent: {
+      title: 'Czynsz płacony w ciągu roku',
+    },
+    it_before_2025: {
+      title: 'Które pochodzą sprzed 2025 roku?',
+      info: 'Przy dochodzie powyżej 75 000 € pozostają poza limitem wydatków.',
+      options: {
+        mortgage: 'Kredyt na Twoje mieszkanie',
+        insurance: 'Twoje ubezpieczenie na życie lub od wypadków',
+        renovation: 'Wydatki poniesione na remont',
+      },
+    },
     it_spouse: {
       title: 'Czy Twój małżonek zarabia do 2 840,51 €?',
     },
     it_family: {
       title: 'Rodzina na Twoim utrzymaniu',
-      info: 'Dzieci do 24 lat z dochodem do 4 000 €, a starsze z dochodem do 2 840,51 €. Dziecko z niepełnosprawnością w wieku od 30 lat uwzględnij w grupie 21-29 lat. Rodzice mieszkają z Tobą i mają niskie dochody.',
+      info: 'Dzieci z dochodem do 4 000 € do 24. roku życia lub do 2 840,51 € po nim. Niepełnosprawne dziecko w wieku 30 lat lub więcej liczy się z tymi od 21 do 29 lat. Rodzice mieszkający z Tobą i mający niski dochód. Krewni za granicą liczą się tylko dla obywateli UE lub EOG.',
     },
     it_whole: {
       title: 'Czy odliczasz całą ulgę na dzieci?',
@@ -913,7 +936,7 @@ const pl = {
     },
     pt_jovem: {
       title: 'IRS Jovem',
-      info: 'Do 35 lat, jeśli rodzice nie uwzględniają Cię w zeznaniu. Policz lata, za które składałeś(-aś) własne zeznanie.',
+      info: 'Do 35 lat i nie w zeznaniu rodziców. Policz lata z własnym dochodem z pracy. Nie łączy się z reżimami dla osób, które przeniosły się do Portugalii.',
       options: {
         none: 'Nie',
         first: '1. rok',
@@ -1161,15 +1184,24 @@ const pl = {
       title: 'Jak rozliczasz działalność?',
       info: 'Składki społeczne (ЄСВ) płaci się osobno i nie liczy się ich tu.',
       options: {
-        single: 'Podatek jednolity, grupa 3 (5%)',
+        single: 'Podatek jednolity, grupa 3 (5% i 1% daniny wojskowej)',
         general: 'Zasady ogólne',
         professional: 'Wolny zawód',
+      },
+    },
+    ua_work: {
+      title: 'Kto wypłaca Ci pensję?',
+      info: 'Żołd (грошове забезпечення) nie daje ulgi socjalnej.',
+      options: {
+        job: 'Pracodawca',
+        military: 'Służba wojskowa',
+        police: 'Policja lub służby ratunkowe',
       },
     },
     ua_displaced: {
       title:
         'Czy jesteś osobą przesiedloną, uczestnikiem działań bojowych lub osobą z niepełnosprawnością wskutek wojny?',
-      info: 'Jeśli poza terytorium okupowanym nie masz własnego lokalu, w którym możesz zamieszkać, czynsz się liczy.',
+      info: 'Wtedy czynsz się liczy, jeśli ani Ty, ani Twój małżonek, rodzice czy dzieci nie posiadacie własnego mieszkania poza terytorium okupowanym ani nie pobieracie świadczeń mieszkaniowych.',
     },
     ua_family: {
       title: 'Ubezpieczenie na życie dla rodziny',
@@ -1403,7 +1435,7 @@ const pl = {
     },
     ca_oas: {
       title: 'Otrzymane świadczenie Old Age Security',
-      info: 'Pole 18 formularza T4A(OAS). Przy dochodzie netto powyżej 95 323 $ w 2026 r. lub 97 801 $ w 2027 r. zwracasz część świadczenia.',
+      info: 'Pole 18 formularza T4A(OAS). Wpisz je także w innych dochodach. Przy dochodzie netto powyżej 95 323 $ w 2026 r. lub 97 801 $ w 2027 r. zwracasz część świadczenia.',
     },
     ie_spouse_65: {
       title: 'Czy Twój małżonek ma co najmniej 65 lat?',
@@ -1478,7 +1510,7 @@ const pl = {
     tw_minors: 'Twoje dzieci w wieku 7-17 lat',
     tw_students: 'Dzieci na studiach',
     tw_others: 'Rodzice i inne osoby na utrzymaniu',
-    tw_over70: 'W tym osoby w wieku co najmniej 70 lat, łącznie z Tobą',
+    tw_over70: 'Ty, Twój małżonek, rodzice i dziadkowie w wieku 70 lat lub więcej',
     tw_disabled: 'W tym osoby z legitymacją osoby niepełnosprawnej, łącznie z Tobą',
     tw_in_care: 'W tym osoby wymagające opieki długoterminowej, łącznie z Tobą',
     gb_children: 'Dzieci',
@@ -1512,12 +1544,14 @@ const pl = {
     es_disabled_parents: 'Rodzice, 33-64%',
     es_severe_parents: 'Rodzice, co najmniej 65%',
     it_parents: 'Rodzice lub dziadkowie mieszkający z Tobą',
+    pt_shared: 'Ich dzieci, które mieszkają połowę czasu u drugiego rodzica',
     pt_parents: 'Rodzice lub dziadkowie mieszkający z Tobą',
     pt_disabled_family: 'W tym osoby z niepełnosprawnością co najmniej 60%',
     pl_children: 'Dzieci',
     no_special: 'Od 12 lat, wymagające szczególnej opieki',
     dk_supported: 'Dzieci mieszkające osobno, na które płacisz alimenty',
-    ua_insured: 'Krewni, za których opłacasz ubezpieczenie na życie lub składki emerytalne',
+    ua_insured:
+      'Twój małżonek, rodzice lub dzieci, za których płacisz ubezpieczenie na życie lub składki emerytalne',
     br_pupils: 'Osoby, za które płacisz czesne, łącznie z Tobą',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
@@ -1528,7 +1562,8 @@ const pl = {
     cn_whole: 'Odliczam całość',
     cn_shared: 'Odliczamy po połowie',
     cn_siblings: 'Rodzeństwo',
-    ca_infirm: 'Dorośli krewni z chorobą lub niepełnosprawnością, którzy są od Ciebie zależni',
+    ca_infirm:
+      'Dorośli krewni z niskim dochodem, którzy są od Ciebie zależni z powodu choroby lub niepełnosprawności',
   },
   groups: {
     kr_retirement: {
@@ -1933,7 +1968,7 @@ const pl = {
     th_annuity: {
       title: 'Ubezpieczenie rentowe',
       allowed:
-        'Polisy rentowe na co najmniej dziesięć lat z wypłatą od 55. roku życia\nNajpierw wykorzystujesz pozostały limit ubezpieczenia na życie',
+        'Polisy rentowe na co najmniej dziesięć lat z wypłatą od 55. roku życia\nNajpierw zużywają limit, który zostaje z ubezpieczenia na życie',
       not_allowed: 'Zwykłe ubezpieczenie na życie',
     },
     th_nsf: {
@@ -1977,7 +2012,7 @@ const pl = {
     th_new_home: {
       title: 'Budowa nowego domu',
       allowed:
-        'Umowa podpisana od 9 kwietnia 2024 r. do 31 grudnia 2025 r., rozliczana w roku ukończenia domu\nPełne miliony z zapłaconej kwoty',
+        'Umowa podpisana od 9 kwietnia 2024 r. do 31 grudnia 2025 r., w roku ukończenia domu\nLiczą się tylko pełne miliony z ceny',
       not_allowed: 'Remont\nUmowy podpisane później',
     },
     th_art: {
@@ -2154,16 +2189,19 @@ const pl = {
     tw_rent: {
       title: 'Czynsz',
       allowed: 'Czynsz za mieszkanie Twoje lub uczącego się dziecka\nAkademik',
-      not_allowed: 'Część pokryta dopłatą do czynszu\nMieszkanie wykorzystywane do działalności',
+      not_allowed:
+        'Część pokryta dopłatą do czynszu\nMieszkanie używane na potrzeby firmy lub za granicą',
     },
     tw_tuition: {
       title: 'Czesne za studia',
       allowed: 'Opłaty za studia dziecka na uczelni lub w college’u, także za granicą',
-      not_allowed: 'Czesne Twoje lub małżonka\nPierwsze trzy lata pięcioletniej nauki w college’u',
+      not_allowed:
+        'Twoje czesne lub czesne małżonka\nPierwsze trzy lata pięcioletniego college’u\nTo, co z nich zapłaciło państwo',
     },
     tw_social: {
       title: 'Ubezpieczenia zdrowotne i społeczne',
-      allowed: 'Publiczne ubezpieczenie zdrowotne, pracownicze i emerytalne domowników',
+      allowed:
+        'Krajowe ubezpieczenie zdrowotne, pracownicze i emerytalne dla Ciebie, małżonka, rodziców i dzieci',
       not_allowed: 'Część opłacana przez pracodawcę',
     },
     tw_insurance: {
@@ -2181,7 +2219,7 @@ const pl = {
     tw_mortgage: {
       title: 'Odsetki od kredytu mieszkaniowego',
       allowed:
-        'Odsetki od kredytu na zakup własnego mieszkania w części przekraczającej odliczenie na oszczędności',
+        'Odsetki od kredytu bankowego na zakup własnego mieszkania, w którym jedno z Was jest zameldowane, powyżej odliczenia za oszczędności',
       not_allowed: 'Kredyty remontowe i konsumpcyjne\nMieszkanie wynajmowane innym',
     },
     tw_disaster: {
@@ -2202,7 +2240,7 @@ const pl = {
     },
     tw_political: {
       title: 'Darowizny na cele polityczne',
-      allowed: 'Zarejestrowani kandydaci, partie i ugrupowania polityczne',
+      allowed: 'Zarejestrowani kandydaci, do 100 000 NT$ na każdego, partie i grupy polityczne',
       not_allowed: 'Partie z wynikiem poniżej 1% głosów w ostatnich wyborach',
     },
     gb_interest: {
@@ -2707,7 +2745,8 @@ const pl = {
     },
     ca_home_buyers: {
       title: 'Ulga na zakup mieszkania',
-      allowed: 'Twoje pierwsze mieszkanie w roku zakupu',
+      allowed:
+        'Twoje pierwsze mieszkanie, w roku zakupu\nJedna kwota na mieszkanie, wspólna dla wszystkich kupujących',
     },
     ca_workers_benefit: {
       title: 'Świadczenie dla pracujących',
@@ -2729,7 +2768,8 @@ const pl = {
       title: 'Opieka nad dziećmi',
       allowed:
         'Opieka dzienna, niania lub półkolonie umożliwiające Ci pracę\nOdlicza partner z niższymi zarobkami',
-      not_allowed: 'Czesne i zajęcia sportowe\nKrewny poniżej 18 lat',
+      not_allowed:
+        'Czesne i zajęcia sportowe\nKrewny poniżej 18 lat jako opiekun\nOpieka nad 17-latkiem',
     },
     ca_union: {
       title: 'Składki związkowe i zawodowe',
@@ -2931,7 +2971,7 @@ const pl = {
     de_energy: {
       title: 'Remont energetyczny',
       allowed:
-        'Pełny koszt ocieplenia, okien lub ogrzewania, ponownie w każdym z trzech lat\nWłasny dom starszy niż 10 lat',
+        'Pełny koszt ocieplenia, okien lub ogrzewania: wpisz go ponownie w każdym z trzech lat\nTwój własny dom, starszy niż 10 lat',
       not_allowed: 'Dom, który wynajmujesz\nPrace z dotacją publiczną',
     },
     de_donations: {
@@ -3001,7 +3041,7 @@ const pl = {
     fr_union: {
       title: 'Składki związkowe',
       allowed: 'Związki pracowników i emerytów',
-      not_allowed: 'Łącznie z rzeczywistymi kosztami pracy, jeśli składki są ich częścią',
+      not_allowed: 'Składki, które już liczysz w rzeczywistych kosztach pracy',
     },
     fr_sme: {
       title: 'Udziały w małych firmach',
@@ -3060,7 +3100,7 @@ const pl = {
     nl_mortgage: {
       title: 'Odsetki od kredytu hipotecznego',
       allowed:
-        'Odsetki od kredytu na dom, w którym mieszkasz\nNotariusz, wycena i doradztwo przy kredycie',
+        'Odsetki od kredytu na mieszkanie, w którym mieszkasz, przez najwyżej 30 lat\nKredyty od 2013 r. tylko jeśli spłacasz je co miesiąc\nNotariusz, wycena i doradztwo przy kredycie',
       not_allowed: 'Spłaty samego kredytu\nRachunki pośrednika i remontu',
     },
     nl_commute: {
@@ -3088,8 +3128,9 @@ const pl = {
     nl_medicine: {
       title: 'Leki, pomoce i dojazdy',
       allowed:
-        'Leki na receptę, aparaty słuchowe i dojazdy do lekarza\nDieta lub pomoc w domu na receptę',
-      not_allowed: 'Okulary, wózki inwalidzkie i skutery\nSkładki ubezpieczenia zdrowotnego',
+        'Leki na receptę, aparaty słuchowe i dojazdy do lekarza\nStała kwota na dietę przepisaną przez lekarza',
+      not_allowed:
+        'Okulary, wózki inwalidzkie i skutery dla niepełnosprawnych\nPomoc domowa, która ma własny próg\nSkładki na ubezpieczenie zdrowotne',
     },
     nl_gifts: {
       title: 'Jednorazowe darowizny',
@@ -3098,7 +3139,8 @@ const pl = {
     },
     nl_gifts_periodic: {
       title: 'Darowizny na podstawie umowy',
-      allowed: 'Ta sama kwota co roku przez co najmniej pięć lat, na podstawie pisemnej umowy',
+      allowed:
+        'Ta sama kwota co roku przez co najmniej pięć lat, na podstawie pisemnej umowy z organizacją ANBI lub klubem z co najmniej 25 członkami',
       not_allowed: 'Darowizny sprzed podpisania umowy',
     },
     nl_alimony: {
@@ -3108,7 +3150,8 @@ const pl = {
     },
     nl_weekend_care: {
       title: 'Niepełnosprawny krewny w domu',
-      allowed: 'Dni, w których dziecko, brat lub siostra z placówki przebywa u Ciebie',
+      allowed:
+        'Dni, w których dziecko, brat lub siostra w wieku 21 lat lub więcej przebywa u Ciebie z placówki',
       not_allowed: 'Koszty, które zostały zwrócone',
     },
     es_savings: {
@@ -3283,24 +3326,25 @@ const pl = {
     },
     it_mortgage: {
       title: 'Odsetki od kredytu hipotecznego',
-      allowed: 'Odsetki i opłata notarialna za kredyt na główne mieszkanie',
+      allowed:
+        'Odsetki i opłata notarialna za kredyt na główne mieszkanie, Twoja część przy wspólnym kredycie\nMieszkanie, w którym zamieszkano w ciągu roku od zakupu',
       not_allowed: 'Drugie mieszkanie\nOpłata notarialna za zakup',
     },
     it_renovation: {
       title: 'Remont głównego mieszkania',
       allowed:
-        'Pełny koszt prac, ponownie w każdym z dziesięciu lat\nZapłacone specjalnym przelewem (bonifico parlante)',
+        'Pełny koszt robót: wpisz go ponownie w każdym z dziesięciu lat\nZapłacone specjalnym przelewem (bonifico parlante)',
       not_allowed: 'Zwykła konserwacja własnego mieszkania\nGotówka i karty',
     },
     it_renovation_other: {
       title: 'Remont innych mieszkań',
-      allowed: 'Pełny koszt prac, ponownie w każdym z dziesięciu lat',
+      allowed: 'Pełny koszt robót: wpisz go ponownie w każdym z dziesięciu lat',
       not_allowed: 'Zwykła konserwacja własnego mieszkania\nGotówka i karty',
     },
     it_furniture: {
       title: 'Meble i sprzęt AGD',
       allowed:
-        'Kupione do remontowanego mieszkania, w pełnej kwocie, ponownie w każdym z dziesięciu lat',
+        'Kupione do remontowanego mieszkania: wpisz pełny koszt ponownie w każdym z dziesięciu lat',
       not_allowed: 'Bez remontu\nGotówka',
     },
     it_school: {
@@ -3437,7 +3481,8 @@ const pl = {
     pt_rent: {
       title: 'Czynsz',
       allowed: 'Zarejestrowana umowa najmu mieszkania, w którym mieszkasz',
-      not_allowed: 'Drugie mieszkanie\nCzęść opłacona z dopłaty',
+      not_allowed:
+        'Drugie mieszkanie\nCzęść pokryta dopłatą\nTakże odsetki od kredytu: liczy się tylko większa z tych dwóch kwot',
     },
     pt_loan: {
       title: 'Odsetki od kredytu hipotecznego',
@@ -3473,7 +3518,7 @@ const pl = {
     },
     pt_donations: {
       title: 'Darowizny',
-      allowed: 'Pieniądze przekazane organizacjom społecznym, kulturalnym lub religijnym',
+      allowed: 'Pieniądze przekazane organizacjom społecznym i kulturalnym',
       not_allowed: 'Rzeczy\nOrganizacje spoza oficjalnej listy',
     },
     pt_disability_education: {
@@ -3701,7 +3746,7 @@ const pl = {
       title: 'Oszczędności emerytalne',
       allowed: 'Własna polisa emerytalna lub konto IPS',
       not_allowed:
-        'Oszczędności na ISK\nWięcej, niż pozwala Twoja działalność, jeśli pracodawca wpłaca na emeryturę',
+        'Oszczędności na ISK\nWięcej niż część zysku z firmy, gdy pracodawca wpłaca na emeryturę',
     },
     se_support: {
       title: 'Alimenty dla byłego małżonka',
@@ -3770,7 +3815,7 @@ const pl = {
     },
     no_young: {
       title: 'Odliczenie za pracę dla młodych',
-      allowed: 'Osoby wylosowane do próby, mniej przy wyższych zarobkach',
+      allowed: 'Młodzi wylosowani do próby, mniej przy wyższych zarobkach',
     },
     no_pension: {
       title: 'Ulga emerytalna',
@@ -3879,7 +3924,8 @@ const pl = {
     dk_pension: {
       title: 'Prywatna emerytura (ratepension)',
       allowed: 'Własne wpłaty na ratepension',
-      not_allowed: 'Aldersopsparing\nCo wynagrodzenie już wpłaciło',
+      not_allowed:
+        'Aldersopsparing\nCo wynagrodzenie już wpłaciło: ratepension tam zużywa ten sam limit',
     },
     dk_interest: {
       title: 'Odsetki od kredytów',
@@ -3888,7 +3934,8 @@ const pl = {
     },
     dk_commuting: {
       title: 'Dojazdy',
-      allowed: 'Każdy dzień w pracy, ponad 24 km w obie strony, dowolnym transportem',
+      allowed:
+        'Każdy dzień w pracy, ponad 24 km w obie strony, dowolnym transportem\nPowyżej 120 km dziennie wpisz połowę kilometrów',
       not_allowed: 'Dni w domu lub na chorobowym\nSamochód służbowy',
     },
     dk_union: {
@@ -3958,7 +4005,8 @@ const pl = {
     },
     tr_rent_free: {
       title: 'Czynsz wolny od podatku',
-      allowed: 'Czynsz za mieszkanie, raz na osobę\nNie za sklep ani biuro',
+      allowed:
+        'Czynsz z wynajmowanych mieszkań, jedna kwota rocznie na wszystkie\nNie za sklep ani biuro',
     },
     tr_rent_costs: {
       title: 'Ryczałtowe koszty najmu',
@@ -4014,8 +4062,9 @@ const pl = {
     },
     ua_rent: {
       title: 'Otrzymany czynsz',
-      allowed: 'Czynsz za nieruchomość, opodatkowany nową niższą stawką',
-      not_allowed: 'Czynsz otrzymany przed zmianą stawki',
+      allowed: 'Czynsz za mieszkanie lub inny budynek, opodatkowany stawką 5%',
+      not_allowed:
+        'Grunt, opodatkowany stawką 18%: wpisz go w innych dochodach\nCzynsz od firmy lub jednoosobowej działalności, która już pobiera podatek',
     },
     ua_rent_before: {
       title: 'Czynsz sprzed 23 października 2026',
@@ -4031,7 +4080,7 @@ const pl = {
     ua_education: {
       title: 'Edukacja',
       allowed:
-        'Opłaty za ukraińskie przedszkole, szkołę, kolegium lub uniwersytet, dla Ciebie lub najbliższej rodziny',
+        'Opłaty za ukraińskie przedszkole, szkołę, college lub uczelnię, dla Ciebie, małżonka, rodziców lub dzieci',
       not_allowed: 'Szkoły za granicą\nAkademiki i dodatkowe kursy',
     },
     ua_mortgage: {
@@ -4044,7 +4093,8 @@ const pl = {
       title: 'Ubezpieczenie na życie i emerytura',
       allowed:
         'Własna polisa na życie na pięć lat lub dłużej, fundusz emerytalny lub lokata emerytalna',
-      not_allowed: 'Ubezpieczenie zdrowotne, samochodu lub podróży',
+      not_allowed:
+        'Ubezpieczenie zdrowotne, samochodowe lub turystyczne\nMiesiące bez ochrony: limit liczy się za miesiąc',
     },
     ua_life_family: {
       title: 'Ubezpieczenie rodziny na życie i emerytura',
@@ -4063,7 +4113,7 @@ const pl = {
     },
     ua_fertility: {
       title: 'Leczenie niepłodności',
-      allowed: 'Wspomagane rozrodzenie opłacone przez Ciebie lub małżonka',
+      allowed: 'Leczenie metodami wspomaganego rozrodu, z rachunkami na Twoje nazwisko',
       not_allowed: 'Leki i inne leczenie',
     },
     ua_adoption: {
@@ -4510,7 +4560,7 @@ const pl = {
     it_pay_bonus: {
       title: 'Premie przy niższych zarobkach',
       allowed:
-        'Pracownicy, którym pracodawca nie wypłacił\nWypłacana nawet wtedy, gdy nie masz podatku do zapłaty',
+        'Pracownicy, którzy nie dostali tych premii w pensji\nWypłata także wtedy, gdy nie masz podatku do zapłaty',
     },
     de_alimony: {
       title: 'Alimenty dla byłego małżonka',
@@ -4551,8 +4601,7 @@ const pl = {
     },
     ca_caregiver: {
       title: 'Kwota dla opiekuna',
-      allowed:
-        'Dziecko z niepełnosprawnością lub dorosły krewny, który jest od Ciebie zależny\nProwincja też może dać taką, nie jest tu liczona',
+      allowed: 'Dziecko z niepełnosprawnością lub dorosły krewny, który jest od Ciebie zależny',
     },
     any_business_income: {
       title: 'Dochód z firmy',

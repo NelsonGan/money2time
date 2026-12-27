@@ -1248,7 +1248,7 @@
       "notAllowed": "Unit yang dipindahkan daripada dana simpanan"
     },
     "th_annuity": {
-      "allowed": "Polisi anuiti selama sepuluh tahun atau lebih yang membayar dari umur 55 tahun\nIa mengisi dahulu baki had insurans hayat",
+      "allowed": "Polisi anuiti sepuluh tahun atau lebih yang membayar mulai umur 55 tahun\nPolisi ini menggunakan dahulu baki ruang di bawah insurans hayat",
       "notAllowed": "Insurans hayat biasa"
     },
     "th_nsf": {
@@ -1280,7 +1280,7 @@
       "notAllowed": "Kerosakan di luar kawasan yang diisytiharkan"
     },
     "th_new_home": {
-      "allowed": "Kontrak yang ditandatangani dari 9 April 2024 hingga 31 Disember 2025, pada tahun rumah itu siap\nJutaan penuh daripada apa yang anda bayar",
+      "allowed": "Kontrak yang ditandatangani dari 9 April 2024 hingga 31 Disember 2025, pada tahun rumah siap\nHanya jutaan penuh daripada harga dikira",
       "notAllowed": "Pengubahsuaian\nKontrak yang ditandatangani kemudian"
     },
     "th_art": {
@@ -1421,14 +1421,14 @@
     },
     "tw_rent": {
       "allowed": "Sewa untuk rumah anda, atau rumah anak yang belajar\nAsrama",
-      "notAllowed": "Bahagian yang dilindungi oleh subsidi sewa\nRumah yang digunakan untuk perniagaan"
+      "notAllowed": "Bahagian yang ditanggung subsidi sewa\nRumah yang digunakan untuk perniagaan, atau di luar negara"
     },
     "tw_tuition": {
       "allowed": "Yuran untuk anak di universiti atau kolej, termasuk di luar negara",
-      "notAllowed": "Yuran anda sendiri atau pasangan\nTiga tahun pertama kolej lima tahun"
+      "notAllowed": "Yuran anda sendiri atau pasangan\nTiga tahun pertama kolej lima tahun\nApa yang dibayar kerajaan"
     },
     "tw_social": {
-      "allowed": "Insurans kesihatan kebangsaan, buruh dan pencen kebangsaan untuk isi rumah",
+      "allowed": "Insurans kesihatan kebangsaan, buruh dan pencen kebangsaan untuk anda, pasangan, ibu bapa dan anak",
       "notAllowed": "Bahagian majikan anda"
     },
     "tw_insurance": {
@@ -1440,7 +1440,7 @@
       "notAllowed": "Apa yang dibayar oleh insurans\nRawatan kosmetik dan pusat pascakelahiran"
     },
     "tw_mortgage": {
-      "allowed": "Faedah pinjaman untuk membeli rumah anda sendiri, melebihi potongan simpanan anda",
+      "allowed": "Faedah pinjaman bank untuk membeli rumah sendiri, tempat salah seorang daripada anda berdaftar, melebihi potongan simpanan anda",
       "notAllowed": "Pinjaman pengubahsuaian dan pengguna\nRumah yang anda sewakan"
     },
     "tw_disaster": {
@@ -1456,7 +1456,7 @@
       "notAllowed": "Badan amal swasta"
     },
     "tw_political": {
-      "allowed": "Calon, parti dan kumpulan politik yang berdaftar",
+      "allowed": "Calon berdaftar, sehingga NT$100,000 setiap seorang, parti dan kumpulan politik",
       "notAllowed": "Parti yang mendapat kurang 1% undi pada pilihan raya lalu"
     },
     "gb_interest": {
@@ -1864,7 +1864,7 @@
       "notAllowed": ""
     },
     "ca_home_buyers": {
-      "allowed": "Rumah pertama anda, pada tahun anda membelinya",
+      "allowed": "Rumah pertama anda, pada tahun anda membelinya\nSatu jumlah untuk rumah itu, dikongsi oleh semua yang membelinya",
       "notAllowed": ""
     },
     "ca_workers_benefit": {
@@ -1881,7 +1881,7 @@
     },
     "ca_child_care": {
       "allowed": "Taska, pengasuh atau kem harian supaya anda dapat bekerja\nDituntut oleh pasangan yang berpendapatan lebih rendah",
-      "notAllowed": "Yuran sekolah dan kelas sukan\nSaudara di bawah 18 tahun"
+      "notAllowed": "Yuran sekolah dan kelas sukan\nSaudara di bawah 18 tahun sebagai penjaga\nPenjagaan kanak-kanak berumur 17 tahun"
     },
     "ca_union": {
       "allowed": "Yuran tahunan, dalam kotak 44 T4 anda atau pada resit",
@@ -2040,7 +2040,7 @@
       "notAllowed": "Bahan dan binaan baharu\nKerja dengan subsidi awam"
     },
     "de_energy": {
-      "allowed": "Kos penuh penebat, tingkap atau pemanasan, sekali lagi dalam setiap tahun daripada tiga tahun\nRumah anda sendiri, berumur lebih 10 tahun",
+      "allowed": "Kos penuh penebat, tingkap atau pemanas: masukkan semula dalam setiap tahun daripada tiga tahun\nRumah anda sendiri, berumur lebih 10 tahun",
       "notAllowed": "Rumah yang anda sewakan\nKerja dengan subsidi awam"
     },
     "de_donations": {
@@ -2097,7 +2097,7 @@
     },
     "fr_union": {
       "allowed": "Kesatuan pekerja dan pesara",
-      "notAllowed": "Bersama kos kerja sebenar, apabila yuran ialah salah satunya"
+      "notAllowed": "Yuran yang sudah anda kira di bawah kos kerja sebenar"
     },
     "fr_sme": {
       "allowed": "Saham baharu syarikat tidak tersenarai, dibeli dengan tunai",
@@ -2148,7 +2148,7 @@
       "notAllowed": ""
     },
     "nl_mortgage": {
-      "allowed": "Faedah pinjaman bagi rumah yang anda diami\nNotari, penilaian dan nasihat untuk pinjaman",
+      "allowed": "Faedah pinjaman bagi rumah yang anda diami, selama 30 tahun paling lama\nPinjaman sejak 2013 hanya jika anda membayarnya balik setiap bulan\nNotari, penilaian dan nasihat untuk pinjaman",
       "notAllowed": "Bayaran balik pinjaman itu sendiri\nBil ejen hartanah dan pengubahsuaian"
     },
     "nl_commute": {
@@ -2168,15 +2168,15 @@
       "notAllowed": "Premium insurans kesihatan dan risiko sendiri (eigen risico)\nApa yang sepatutnya boleh dibayar balik"
     },
     "nl_medicine": {
-      "allowed": "Ubat yang dipreskripsikan, alat bantu pendengaran dan perjalanan ke doktor\nDiet atau bantuan di rumah dengan preskripsi",
-      "notAllowed": "Cermin mata, kerusi roda dan skuter mobiliti\nPremium insurans kesihatan"
+      "allowed": "Ubat yang dipreskripsikan, alat bantu pendengaran dan perjalanan ke doktor\nJumlah tetap untuk diet atas preskripsi",
+      "notAllowed": "Cermin mata, kerusi roda dan skuter mobiliti\nBantuan di rumah, yang mempunyai ambang sendiri\nPremium insurans kesihatan"
     },
     "nl_gifts": {
       "allowed": "Pemindahan kepada badan amal berstatus ANBI",
       "notAllowed": "Tunai dan tiket loteri"
     },
     "nl_gifts_periodic": {
-      "allowed": "Jumlah yang sama setiap tahun sekurang-kurangnya lima tahun, melalui perjanjian bertulis",
+      "allowed": "Jumlah sama setiap tahun sekurang-kurangnya lima tahun, melalui perjanjian bertulis dengan ANBI atau kelab yang mempunyai 25 ahli atau lebih",
       "notAllowed": "Pemberian sebelum anda menandatangani"
     },
     "nl_alimony": {
@@ -2184,7 +2184,7 @@
       "notAllowed": "Nafkah anak\nYuran peguam"
     },
     "nl_weekend_care": {
-      "allowed": "Hari anak, abang atau kakak dari institusi tinggal bersama anda",
+      "allowed": "Hari anak, abang atau kakak berumur 21 tahun ke atas dari sebuah institusi tinggal bersama anda",
       "notAllowed": "Kos yang sudah dibayar balik"
     },
     "es_savings": {
@@ -2328,19 +2328,19 @@
       "notAllowed": "Penginapan di rumah jagaan\nApa yang dibayar balik oleh insurans"
     },
     "it_mortgage": {
-      "allowed": "Faedah dan yuran notari pinjaman bagi rumah utama anda",
+      "allowed": "Faedah dan yuran notari pinjaman bagi rumah utama anda, bahagian anda jika anda meminjam bersama\nRumah yang anda diami dalam setahun selepas membelinya",
       "notAllowed": "Rumah kedua\nYuran notari bagi pembelian"
     },
     "it_renovation": {
-      "allowed": "Kos penuh kerja, sekali lagi dalam setiap tahun daripada sepuluh tahun\nDibayar melalui pemindahan khas (bonifico parlante)",
+      "allowed": "Kos penuh kerja: masukkan semula dalam setiap tahun daripada sepuluh tahun\nDibayar melalui pemindahan khas (bonifico parlante)",
       "notAllowed": "Penyelenggaraan biasa pangsapuri anda sendiri\nTunai dan kad"
     },
     "it_renovation_other": {
-      "allowed": "Kos penuh kerja, sekali lagi dalam setiap tahun daripada sepuluh tahun",
+      "allowed": "Kos penuh kerja: masukkan semula dalam setiap tahun daripada sepuluh tahun",
       "notAllowed": "Penyelenggaraan biasa pangsapuri anda sendiri\nTunai dan kad"
     },
     "it_furniture": {
-      "allowed": "Dibeli untuk rumah yang anda ubah suai, sepenuhnya, sekali lagi dalam setiap tahun daripada sepuluh tahun",
+      "allowed": "Dibeli untuk rumah yang anda ubah suai: masukkan semula kos penuh dalam setiap tahun daripada sepuluh tahun",
       "notAllowed": "Tanpa pengubahsuaian\nTunai"
     },
     "it_school": {
@@ -2453,7 +2453,7 @@
     },
     "pt_rent": {
       "allowed": "Pajakan berdaftar bagi rumah yang anda diami",
-      "notAllowed": "Rumah kedua\nBahagian yang dibayar oleh subsidi"
+      "notAllowed": "Rumah kedua\nBahagian yang dibayar subsidi\nFaedah gadai janji juga: hanya yang lebih besar antara kedua-duanya dikira"
     },
     "pt_loan": {
       "allowed": "Pinjaman rumah anda yang ditandatangani sebelum akhir 2011",
@@ -2480,7 +2480,7 @@
       "notAllowed": "Gaji yang tidak diisytiharkan"
     },
     "pt_donations": {
-      "allowed": "Wang yang diberikan kepada badan sosial, budaya atau agama",
+      "allowed": "Wang yang diberikan kepada badan sosial dan budaya",
       "notAllowed": "Barangan\nBadan di luar senarai rasmi"
     },
     "pt_disability_education": {
@@ -2665,7 +2665,7 @@
     },
     "se_pension": {
       "allowed": "Polisi pencen anda sendiri atau akaun IPS",
-      "notAllowed": "Simpanan dalam ISK\nLebih daripada yang dibenarkan perniagaan anda, jika majikan anda membayar ke pencen"
+      "notAllowed": "Simpanan dalam ISK\nLebih daripada sebahagian keuntungan perniagaan anda, apabila majikan mencarum pencen untuk anda"
     },
     "se_support": {
       "allowed": "Nafkah berkala yang dipersetujui atau ditetapkan oleh mahkamah",
@@ -2720,7 +2720,7 @@
       "notAllowed": ""
     },
     "no_young": {
-      "allowed": "Orang yang dipilih untuk percubaan, berkurang pada gaji lebih tinggi",
+      "allowed": "Orang muda yang dipilih secara undian untuk percubaan ini, kurang pada gaji lebih tinggi",
       "notAllowed": ""
     },
     "no_pension": {
@@ -2813,14 +2813,14 @@
     },
     "dk_pension": {
       "allowed": "Bayaran anda sendiri ke ratepension",
-      "notAllowed": "Aldersopsparing\nApa yang sudah dibayar oleh gaji anda"
+      "notAllowed": "Aldersopsparing\nApa yang sudah dibayar daripada gaji anda: ratepension di sana menggunakan had yang sama"
     },
     "dk_interest": {
       "allowed": "Pinjaman gadai janji, bank, kad dan pelajar",
       "notAllowed": "Bayaran balik pinjaman itu sendiri\nFaedah atas hutang cukai"
     },
     "dk_commuting": {
-      "allowed": "Setiap hari bekerja, melebihi 24 km pergi balik, dengan apa-apa pengangkutan",
+      "allowed": "Setiap hari bekerja, melebihi 24 km pergi balik, dengan apa-apa pengangkutan\nMelebihi 120 km sehari, masukkan separuh daripada kilometer",
       "notAllowed": "Hari di rumah atau sakit\nKereta syarikat"
     },
     "dk_union": {
@@ -2876,7 +2876,7 @@
       "notAllowed": ""
     },
     "tr_rent_free": {
-      "allowed": "Sewa sebuah rumah, sekali bagi setiap orang\nBukan untuk kedai atau pejabat",
+      "allowed": "Sewa daripada rumah yang anda sewakan, satu jumlah setahun untuk semuanya\nBukan untuk kedai atau pejabat",
       "notAllowed": ""
     },
     "tr_rent_costs": {
@@ -2920,8 +2920,8 @@
       "notAllowed": "Perkhidmatan yang digunakan di Türkiye"
     },
     "ua_rent": {
-      "allowed": "Sewa harta, dicukai pada kadar lebih rendah yang baharu",
-      "notAllowed": "Sewa yang diterima sebelum kadar berubah"
+      "allowed": "Sewa rumah atau bangunan lain, dicukai pada 5%",
+      "notAllowed": "Tanah, dicukai pada 18%: masukkan di bawah pendapatan lain\nSewa daripada syarikat atau pemilik tunggal, yang sudah memotong cukai"
     },
     "ua_rent_before": {
       "allowed": "Sewa harta yang diterima semasa kadar lama terpakai",
@@ -2932,7 +2932,7 @@
       "notAllowed": "Dua majikan pada masa yang sama"
     },
     "ua_education": {
-      "allowed": "Yuran tadika, sekolah, kolej atau universiti di Ukraine, untuk anda atau keluarga terdekat",
+      "allowed": "Yuran tadika, sekolah, kolej atau universiti Ukraine, untuk anda, pasangan, ibu bapa atau anak",
       "notAllowed": "Sekolah di luar negara\nAsrama dan kursus tambahan"
     },
     "ua_mortgage": {
@@ -2941,7 +2941,7 @@
     },
     "ua_life": {
       "allowed": "Polisi hayat anda sendiri selama lima tahun atau lebih, dana pencen atau deposit pencen",
-      "notAllowed": "Insurans perubatan, kereta atau perjalanan"
+      "notAllowed": "Insurans perubatan, kereta atau perjalanan\nBulan tanpa perlindungan: had mengikut bulan"
     },
     "ua_life_family": {
       "allowed": "Polisi dan bayaran pencen untuk pasangan, ibu bapa atau anak",
@@ -2956,7 +2956,7 @@
       "notAllowed": "єОселя, yang hanya faedahnya dikira\nPembelian rumah biasa"
     },
     "ua_fertility": {
-      "allowed": "Pembiakan terbantu yang dibayar oleh anda atau pasangan",
+      "allowed": "Pembiakan dibantu, dengan resit atas nama anda",
       "notAllowed": "Ubat dan rawatan lain"
     },
     "ua_adoption": {
@@ -3304,7 +3304,7 @@
       "notAllowed": ""
     },
     "it_pay_bonus": {
-      "allowed": "Pekerja yang majikannya tidak membayar mereka\nDibayar walaupun anda tidak berhutang cukai",
+      "allowed": "Pekerja yang tidak menerima bonus ini dalam gaji mereka\nDibayar walaupun anda tiada cukai untuk dibayar",
       "notAllowed": ""
     },
     "de_alimony": {
@@ -3336,7 +3336,7 @@
       "notAllowed": "Kerja pembinaan yang juga dituntut sebagai pengubahsuaian"
     },
     "ca_caregiver": {
-      "allowed": "Anak OKU, atau saudara dewasa yang bergantung kepada anda\nWilayah anda mungkin memberi satu juga, tidak dikira di sini",
+      "allowed": "Anak kurang upaya, atau saudara dewasa yang bergantung pada anda",
       "notAllowed": ""
     },
     "any_business_income": {

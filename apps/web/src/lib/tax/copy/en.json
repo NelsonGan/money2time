@@ -1421,14 +1421,14 @@
     },
     "tw_rent": {
       "allowed": "Rent for your home, or a studying child’s\nA dormitory",
-      "notAllowed": "Part covered by a rent subsidy\nA home used for business"
+      "notAllowed": "Part covered by a rent subsidy\nA home used for business, or abroad"
     },
     "tw_tuition": {
       "allowed": "Fees for a child at university or college, also abroad",
-      "notAllowed": "Your own or your spouse’s fees\nThe first three years of a five-year college"
+      "notAllowed": "Your own or your spouse’s fees\nThe first three years of a five-year college\nWhat the government paid of them"
     },
     "tw_social": {
-      "allowed": "National health, labour and national pension insurance for the household",
+      "allowed": "National health, labour and national pension insurance for you, your spouse, parents and children",
       "notAllowed": "Your employer’s share"
     },
     "tw_insurance": {
@@ -1440,7 +1440,7 @@
       "notAllowed": "What insurance paid\nCosmetic treatment and postnatal centres"
     },
     "tw_mortgage": {
-      "allowed": "Interest on the loan that bought your own home, above your savings deduction",
+      "allowed": "Interest on the bank loan that bought your own home, where one of you is registered, above your savings deduction",
       "notAllowed": "Renovation and consumer loans\nA home you let"
     },
     "tw_disaster": {
@@ -1456,7 +1456,7 @@
       "notAllowed": "Private charities"
     },
     "tw_political": {
-      "allowed": "Registered candidates, parties and political groups",
+      "allowed": "Registered candidates, up to NT$100,000 each, parties and political groups",
       "notAllowed": "Parties with under 1% of the last vote"
     },
     "gb_interest": {
@@ -1864,7 +1864,7 @@
       "notAllowed": ""
     },
     "ca_home_buyers": {
-      "allowed": "Your first home, in the year you bought it",
+      "allowed": "Your first home, in the year you bought it\nOne amount for the home, shared by all who bought it",
       "notAllowed": ""
     },
     "ca_workers_benefit": {
@@ -1881,7 +1881,7 @@
     },
     "ca_child_care": {
       "allowed": "Daycare, a nanny or day camp so that you can work\nClaimed by the partner who earns less",
-      "notAllowed": "School fees and sports lessons\nA relative under 18"
+      "notAllowed": "School fees and sports lessons\nA relative under 18 as the carer\nCare of a child of 17"
     },
     "ca_union": {
       "allowed": "Yearly dues, in box 44 of your T4 or on a receipt",
@@ -2148,7 +2148,7 @@
       "notAllowed": ""
     },
     "nl_mortgage": {
-      "allowed": "Interest on the loan for the home you live in\nNotary, valuation and advice for the loan",
+      "allowed": "Interest on the loan for the home you live in, for 30 years at most\nLoans since 2013 only if you repay them month by month\nNotary, valuation and advice for the loan",
       "notAllowed": "Repayments of the loan itself\nThe estate agent and renovation bills"
     },
     "nl_commute": {
@@ -2168,15 +2168,15 @@
       "notAllowed": "Health insurance premiums and the own risk (eigen risico)\nWhat could have been paid back"
     },
     "nl_medicine": {
-      "allowed": "Prescribed medicine, hearing aids and trips to a doctor\nA diet or home help on prescription",
-      "notAllowed": "Glasses, wheelchairs and mobility scooters\nHealth insurance premiums"
+      "allowed": "Prescribed medicine, hearing aids and trips to a doctor\nThe set amount for a diet on prescription",
+      "notAllowed": "Glasses, wheelchairs and mobility scooters\nHome help, which has a threshold of its own\nHealth insurance premiums"
     },
     "nl_gifts": {
       "allowed": "Transfers to a charity with ANBI status",
       "notAllowed": "Cash and lottery tickets"
     },
     "nl_gifts_periodic": {
-      "allowed": "The same amount every year for at least five years, by written agreement",
+      "allowed": "The same amount every year for at least five years, by written agreement with an ANBI or a club of 25 members or more",
       "notAllowed": "Gifts from before you signed"
     },
     "nl_alimony": {
@@ -2184,7 +2184,7 @@
       "notAllowed": "Child support\nLawyer’s fees"
     },
     "nl_weekend_care": {
-      "allowed": "Days a child, brother or sister from an institution stays with you",
+      "allowed": "Days a child, brother or sister of 21 or older from an institution stays with you",
       "notAllowed": "Costs that were paid back"
     },
     "es_savings": {
@@ -2328,7 +2328,7 @@
       "notAllowed": "Board in a care home\nWhat insurance paid back"
     },
     "it_mortgage": {
-      "allowed": "Interest and the loan’s notary fee for your main home",
+      "allowed": "Interest and the loan’s notary fee for your main home, your share if you borrowed together\nA home you moved into within a year of buying it",
       "notAllowed": "A second home\nThe notary fee for the purchase"
     },
     "it_renovation": {
@@ -2453,7 +2453,7 @@
     },
     "pt_rent": {
       "allowed": "A registered lease for the home you live in",
-      "notAllowed": "A second home\nThe part a subsidy pays"
+      "notAllowed": "A second home\nThe part a subsidy pays\nMortgage interest as well: only the larger of the two counts"
     },
     "pt_loan": {
       "allowed": "A loan for your home signed by the end of 2011",
@@ -2480,7 +2480,7 @@
       "notAllowed": "Undeclared pay"
     },
     "pt_donations": {
-      "allowed": "Money given to social, cultural or religious bodies",
+      "allowed": "Money given to social and cultural bodies",
       "notAllowed": "Goods\nBodies outside the official list"
     },
     "pt_disability_education": {
@@ -2813,14 +2813,14 @@
     },
     "dk_pension": {
       "allowed": "Your own payments into a ratepension",
-      "notAllowed": "Aldersopsparing\nWhat your pay already paid in"
+      "notAllowed": "Aldersopsparing\nWhat your pay already paid in: a ratepension there uses up the same limit"
     },
     "dk_interest": {
       "allowed": "Mortgage, bank, card and student loans",
       "notAllowed": "Repayments of the loan itself\nInterest on tax debt"
     },
     "dk_commuting": {
-      "allowed": "Each day at work, above 24 km there and back, by any transport",
+      "allowed": "Each day at work, above 24 km there and back, by any transport\nAbove 120 km a day, enter half of the kilometres",
       "notAllowed": "Days at home or ill\nA company car"
     },
     "dk_union": {
@@ -2920,8 +2920,8 @@
       "notAllowed": "Services used in Türkiye"
     },
     "ua_rent": {
-      "allowed": "Rent for property, taxed at the new lower rate",
-      "notAllowed": "Rent received before the rate changed"
+      "allowed": "Rent for a home or another building, taxed at 5%",
+      "notAllowed": "Land, taxed at 18%: enter it under other income\nRent from a company or sole trader, who takes the tax already"
     },
     "ua_rent_before": {
       "allowed": "Rent for property received while the old rate applied",
@@ -2932,7 +2932,7 @@
       "notAllowed": "Two employers at the same time"
     },
     "ua_education": {
-      "allowed": "Fees for a Ukrainian kindergarten, school, college or university, for you or close family",
+      "allowed": "Fees for a Ukrainian kindergarten, school, college or university, for you, your spouse, parents or children",
       "notAllowed": "Schools abroad\nDormitories and extra courses"
     },
     "ua_mortgage": {
@@ -2941,7 +2941,7 @@
     },
     "ua_life": {
       "allowed": "Your own life policy of five years or longer, a pension fund or a pension deposit",
-      "notAllowed": "Medical, car or travel insurance"
+      "notAllowed": "Medical, car or travel insurance\nMonths without cover: the limit goes by the month"
     },
     "ua_life_family": {
       "allowed": "Policies and pension payments for a spouse, parents or children",
@@ -2956,7 +2956,7 @@
       "notAllowed": "єОселя, where only the interest counts\nAn ordinary home purchase"
     },
     "ua_fertility": {
-      "allowed": "Assisted reproduction paid by you or your spouse",
+      "allowed": "Assisted reproduction, with the receipts in your name",
       "notAllowed": "Medicine and other treatment"
     },
     "ua_adoption": {
@@ -3336,7 +3336,7 @@
       "notAllowed": "Building works also claimed as renovation"
     },
     "ca_caregiver": {
-      "allowed": "A child with a disability, or a grown relative who depends on you\nYour province may give one too, not counted here",
+      "allowed": "A child with a disability, or a grown relative who depends on you",
       "notAllowed": ""
     },
     "any_business_income": {

@@ -1248,7 +1248,7 @@
       "notAllowed": "퇴직적립기금에서 이전한 수익증권"
     },
     "th_annuity": {
-      "allowed": "보험 기간이 10년 이상이고 55세부터 연금을 지급하는 보험\n생명보험 공제 한도 중 남은 금액부터 사용",
+      "allowed": "55세부터 지급되는 10년 이상의 연금보험\n생명보험 한도가 남아 있으면 그것을 먼저 사용합니다",
       "notAllowed": "일반 생명보험"
     },
     "th_nsf": {
@@ -1280,7 +1280,7 @@
       "notAllowed": "재난 선포 지역 밖의 피해"
     },
     "th_new_home": {
-      "allowed": "2024년 4월 9일부터 2025년 12월 31일까지 체결한 계약으로 주택 완공 연도에 적용\n지급액 중 100만 단위 미만은 제외",
+      "allowed": "2024년 4월 9일부터 2025년 12월 31일 사이에 체결한 계약으로, 주택이 완공된 해\n가격 중 백만 단위의 정수 부분만 인정됩니다",
       "notAllowed": "리모델링\n그 이후에 체결한 계약"
     },
     "th_art": {
@@ -1421,14 +1421,14 @@
     },
     "tw_rent": {
       "allowed": "본인 또는 재학 중인 자녀의 주택 임대료\n기숙사비",
-      "notAllowed": "임대료 보조금으로 충당한 금액\n사업용 주택"
+      "notAllowed": "임대료 보조금으로 충당한 금액\n사업용 주택 또는 해외 주택"
     },
     "tw_tuition": {
       "allowed": "해외 대학을 포함한 자녀의 대학·전문대학 등록금",
-      "notAllowed": "본인 또는 배우자의 등록금\n5년제 전문대학의 첫 3년간 등록금"
+      "notAllowed": "본인 또는 배우자의 등록금\n5년제 전문대학의 첫 3년간 등록금\n정부가 부담한 금액"
     },
     "tw_social": {
-      "allowed": "가구원의 국민건강보험료, 노동보험료 및 국민연금보험료",
+      "allowed": "본인, 배우자, 부모, 자녀의 국민건강보험료, 노동보험료 및 국민연금보험료",
       "notAllowed": "고용주 부담분"
     },
     "tw_insurance": {
@@ -1440,7 +1440,7 @@
       "notAllowed": "보험으로 보전받은 금액\n미용 시술 및 산후조리원 비용"
     },
     "tw_mortgage": {
-      "allowed": "자가 주택 구입 대출 이자 중 저축 공제액 초과분",
+      "allowed": "가구원 중 한 명이 주소를 둔 본인 주택을 사려고 받은 은행 대출의 이자 중 저축 공제를 넘는 금액",
       "notAllowed": "리모델링 대출 및 소비자 대출\n임대 중인 주택"
     },
     "tw_disaster": {
@@ -1456,7 +1456,7 @@
       "notAllowed": "민간 자선단체"
     },
     "tw_political": {
-      "allowed": "등록된 후보자, 정당 및 정치단체",
+      "allowed": "등록된 후보자는 1인당 NT$100,000까지, 정당과 정치단체",
       "notAllowed": "직전 선거 득표율이 1% 미만인 정당"
     },
     "gb_interest": {
@@ -1864,7 +1864,7 @@
       "notAllowed": ""
     },
     "ca_home_buyers": {
-      "allowed": "첫 주택을 구입한 해에 적용",
+      "allowed": "첫 집을 산 해\n주택 한 채에 금액 하나이며, 공동 구매자 모두가 나눠 씁니다",
       "notAllowed": ""
     },
     "ca_workers_benefit": {
@@ -1881,7 +1881,7 @@
     },
     "ca_child_care": {
       "allowed": "일하기 위해 이용한 어린이집, 아이돌보미 또는 당일 캠프 비용\n부부 중 소득이 더 적은 쪽이 청구",
-      "notAllowed": "학비 및 체육 강습비\n18세 미만 친족"
+      "notAllowed": "학비와 스포츠 강습\n돌보는 사람이 18세 미만 친족인 경우\n17세 자녀의 돌봄"
     },
     "ca_union": {
       "allowed": "T4의 44번 칸 또는 영수증에 기재된 연회비",
@@ -2040,7 +2040,7 @@
       "notAllowed": "자재비 및 신축비\n공적 보조금을 받은 공사"
     },
     "de_energy": {
-      "allowed": "단열·창호·난방 공사비 전액을 3년간 매년 다시 입력\n지은 지 10년이 넘은 자가 주택",
+      "allowed": "단열, 창문, 난방에 든 전체 비용: 3년 동안 매년 다시 입력합니다\n10년이 넘은 본인 주택",
       "notAllowed": "임대 중인 주택\n공적 보조금을 받은 공사"
     },
     "de_donations": {
@@ -2097,7 +2097,7 @@
     },
     "fr_union": {
       "allowed": "근로자 및 연금 수급자 조합",
-      "notAllowed": "회비를 실제 근로 경비에 포함해 중복 청구하는 경우"
+      "notAllowed": "이미 실제 근무 경비로 계산한 조합비"
     },
     "fr_sme": {
       "allowed": "현금으로 매입한 비상장기업 신주",
@@ -2148,7 +2148,7 @@
       "notAllowed": ""
     },
     "nl_mortgage": {
-      "allowed": "거주 주택의 대출 이자\n대출 관련 공증료, 감정평가비 및 상담료",
+      "allowed": "거주 주택의 대출 이자, 최장 30년\n2013년 이후 대출은 매달 상환하는 경우만\n대출 관련 공증료, 감정평가비 및 상담료",
       "notAllowed": "대출 원금 상환액\n부동산 중개 수수료와 리모델링 비용"
     },
     "nl_commute": {
@@ -2168,15 +2168,15 @@
       "notAllowed": "건강보험료 및 자기부담금(eigen risico)\n돌려받을 수 있었던 금액"
     },
     "nl_medicine": {
-      "allowed": "처방약, 보청기 및 통원 교통비\n의사 처방에 따른 식이요법이나 가사 지원",
-      "notAllowed": "안경, 휠체어 및 전동스쿠터\n건강보험료"
+      "allowed": "처방약, 보청기 및 통원 교통비\n의사 처방에 따른 식이요법의 정액",
+      "notAllowed": "안경, 휠체어 및 전동스쿠터\n별도 기준 금액이 있는 가사 지원\n건강보험료"
     },
     "nl_gifts": {
       "allowed": "ANBI 자격이 있는 자선단체에 이체한 금액",
       "notAllowed": "현금 및 복권"
     },
     "nl_gifts_periodic": {
-      "allowed": "서면 약정에 따라 최소 5년간 매년 같은 금액 기부",
+      "allowed": "ANBI 또는 회원 25명 이상의 클럽에 서면 약정으로 최소 5년 동안 매년 같은 금액을 낸 기부",
       "notAllowed": "서명 전에 낸 기부금"
     },
     "nl_alimony": {
@@ -2184,7 +2184,7 @@
       "notAllowed": "자녀 양육비\n변호사 비용"
     },
     "nl_weekend_care": {
-      "allowed": "시설에서 생활하는 자녀나 형제자매가 집에 와서 함께 지낸 일수",
+      "allowed": "시설에 있는 21세 이상의 자녀나 형제자매가 집에서 머문 날",
       "notAllowed": "돌려받은 비용"
     },
     "es_savings": {
@@ -2328,19 +2328,19 @@
       "notAllowed": "요양시설 식비\n보험으로 돌려받은 금액"
     },
     "it_mortgage": {
-      "allowed": "주 거주지 대출 이자와 대출 공증료",
+      "allowed": "주된 주택의 이자와 대출 공증료, 공동 대출이면 본인 몫\n구입 후 1년 안에 입주한 주택",
       "notAllowed": "두 번째 주택\n매매계약 공증료"
     },
     "it_renovation": {
-      "allowed": "공사비 전액을 10년간 매년 다시 입력\n특별 계좌이체(bonifico parlante)로 지급한 경우",
+      "allowed": "공사비 전액: 10년 동안 매년 다시 입력합니다\n특별 이체(bonifico parlante)로 낸 금액",
       "notAllowed": "본인 아파트의 일상적인 유지관리\n현금 및 카드 결제분"
     },
     "it_renovation_other": {
-      "allowed": "공사비 전액을 10년간 매년 다시 입력",
+      "allowed": "공사비 전액: 10년 동안 매년 다시 입력합니다",
       "notAllowed": "본인 아파트의 일상적인 유지관리\n현금 및 카드 결제분"
     },
     "it_furniture": {
-      "allowed": "개보수하는 주택용으로 구입한 금액 전액을 10년간 매년 다시 입력",
+      "allowed": "리모델링하는 주택을 위해 산 것: 10년 동안 매년 전체 비용을 다시 입력합니다",
       "notAllowed": "개보수하지 않은 경우\n현금 지급분"
     },
     "it_school": {
@@ -2453,7 +2453,7 @@
     },
     "pt_rent": {
       "allowed": "거주하는 집의 등록된 임대차 계약",
-      "notAllowed": "두 번째 집\n보조금으로 지급된 부분"
+      "notAllowed": "두 번째 주택\n보조금으로 충당한 부분\n주택담보대출 이자도 내는 경우: 둘 중 큰 쪽만 인정됩니다"
     },
     "pt_loan": {
       "allowed": "2011년 말까지 체결한 주택 대출",
@@ -2480,7 +2480,7 @@
       "notAllowed": "신고하지 않은 급여"
     },
     "pt_donations": {
-      "allowed": "사회, 문화, 종교 단체에 낸 금전",
+      "allowed": "사회·문화 단체에 낸 기부금",
       "notAllowed": "물품\n공식 목록에 없는 단체"
     },
     "pt_disability_education": {
@@ -2665,7 +2665,7 @@
     },
     "se_pension": {
       "allowed": "본인 연금보험 또는 IPS 계좌",
-      "notAllowed": "ISK 저축\n고용주가 연금에 납입하는 경우, 사업상 허용 한도를 넘는 금액"
+      "notAllowed": "ISK 저축\n직장에서 연금을 납입해 주는 경우, 사업소득의 일정 비율을 넘는 금액"
     },
     "se_support": {
       "allowed": "합의했거나 법원이 정한 정기 부양비",
@@ -2720,7 +2720,7 @@
       "notAllowed": ""
     },
     "no_young": {
-      "allowed": "시범 사업 추첨 대상자, 급여가 높을수록 적게",
+      "allowed": "시범 사업을 위해 추첨으로 선정된 청년, 급여가 높을수록 적게",
       "notAllowed": ""
     },
     "no_pension": {
@@ -2813,14 +2813,14 @@
     },
     "dk_pension": {
       "allowed": "ratepension에 직접 낸 납입금",
-      "notAllowed": "Aldersopsparing\n급여에서 이미 납입된 금액"
+      "notAllowed": "Aldersopsparing\n급여에서 이미 납입된 금액: 그곳의 ratepension이 같은 한도를 사용합니다"
     },
     "dk_interest": {
       "allowed": "주택담보, 은행, 카드, 학자금 대출",
       "notAllowed": "대출 원금 상환액\n세금 체납 이자"
     },
     "dk_commuting": {
-      "allowed": "근무한 날마다, 왕복 24km 초과, 모든 교통수단",
+      "allowed": "근무한 날마다, 왕복 24km 초과, 모든 교통수단\n하루 120km를 넘으면 거리의 절반만 입력합니다",
       "notAllowed": "집에 있거나 아픈 날\n회사 차량"
     },
     "dk_union": {
@@ -2876,7 +2876,7 @@
       "notAllowed": ""
     },
     "tr_rent_free": {
-      "allowed": "주택 임대료 수입, 1인당 1회\n상점이나 사무실은 제외",
+      "allowed": "임대한 주택의 임대료, 전체를 합쳐 연간 하나의 금액\n가게나 사무실은 제외",
       "notAllowed": ""
     },
     "tr_rent_costs": {
@@ -2920,8 +2920,8 @@
       "notAllowed": "튀르키예에서 이용한 서비스"
     },
     "ua_rent": {
-      "allowed": "부동산 임대료, 새로 낮아진 세율 적용",
-      "notAllowed": "세율이 바뀌기 전에 받은 임대료"
+      "allowed": "주택이나 다른 건물의 임대료, 5% 과세",
+      "notAllowed": "토지는 18% 과세: 기타 소득에 입력하세요\n회사나 개인사업자에게 받은 임대료는 상대방이 세금을 미리 떼므로 제외"
     },
     "ua_rent_before": {
       "allowed": "예전 세율이 적용되던 때 받은 부동산 임대료",
@@ -2932,7 +2932,7 @@
       "notAllowed": "동시에 두 고용주"
     },
     "ua_education": {
-      "allowed": "본인 또는 가까운 가족의 우크라이나 유치원, 학교, 전문대, 대학 학비",
+      "allowed": "본인, 배우자, 부모, 자녀의 우크라이나 유치원, 학교, 전문대학 또는 대학 등록금",
       "notAllowed": "해외 학교\n기숙사와 추가 강좌"
     },
     "ua_mortgage": {
@@ -2941,7 +2941,7 @@
     },
     "ua_life": {
       "allowed": "5년 이상 본인 생명보험, 연금기금 또는 연금 예금",
-      "notAllowed": "의료, 자동차, 여행 보험"
+      "notAllowed": "의료, 자동차 또는 여행 보험\n보장이 없는 달: 한도는 월별로 계산합니다"
     },
     "ua_life_family": {
       "allowed": "배우자, 부모 또는 자녀의 보험과 연금 납입금",
@@ -2956,7 +2956,7 @@
       "notAllowed": "이자만 인정되는 єОселя\n일반 주택 구입"
     },
     "ua_fertility": {
-      "allowed": "본인 또는 배우자가 낸 보조생식 비용",
+      "allowed": "보조생식술, 본인 이름으로 된 영수증이 있는 경우",
       "notAllowed": "약과 기타 치료"
     },
     "ua_adoption": {
@@ -3304,7 +3304,7 @@
       "notAllowed": ""
     },
     "it_pay_bonus": {
-      "allowed": "고용주가 지급하지 않은 근로자\n세금이 없어도 환급",
+      "allowed": "급여로 이 보너스를 받지 못한 근로자\n낼 세금이 없어도 지급됩니다",
       "notAllowed": ""
     },
     "de_alimony": {
@@ -3336,7 +3336,7 @@
       "notAllowed": "리모델링으로도 청구한 공사"
     },
     "ca_caregiver": {
-      "allowed": "장애가 있는 자녀 또는 본인에게 의존하는 성인 친족\n거주 주 정부도 별도로 줄 수 있으며 여기서는 계산하지 않음",
+      "allowed": "장애가 있는 자녀 또는 본인에게 의존하는 성인 친족",
       "notAllowed": ""
     },
     "any_business_income": {

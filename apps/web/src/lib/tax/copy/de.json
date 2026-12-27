@@ -1248,7 +1248,7 @@
       "notAllowed": "Aus einem Provident Fund übertragene Anteile"
     },
     "th_annuity": {
-      "allowed": "Rentenversicherungen mit mindestens zehn Jahren Laufzeit und Auszahlung ab 55\nZunächst wird der restliche Höchstbetrag der Lebensversicherung ausgeschöpft",
+      "allowed": "Rentenversicherungen mit zehn Jahren Laufzeit oder mehr, die ab 55 auszahlen\nSie nutzen zuerst den Spielraum, der bei der Lebensversicherung übrig bleibt",
       "notAllowed": "Gewöhnliche Lebensversicherung"
     },
     "th_nsf": {
@@ -1280,7 +1280,7 @@
       "notAllowed": "Schäden außerhalb eines ausgewiesenen Gebiets"
     },
     "th_new_home": {
-      "allowed": "Vom 9. April 2024 bis 31. Dezember 2025 geschlossener Vertrag, im Jahr der Fertigstellung des Hauses\nNur volle Millionen des gezahlten Betrags",
+      "allowed": "Ein Vertrag, unterschrieben vom 9. April 2024 bis 31. Dezember 2025, im Jahr der Fertigstellung des Hauses\nNur die vollen Millionen des Preises zählen",
       "notAllowed": "Renovierung\nSpäter geschlossene Verträge"
     },
     "th_art": {
@@ -1421,14 +1421,14 @@
     },
     "tw_rent": {
       "allowed": "Miete für deine Wohnung oder die eines studierenden Kindes\nWohnheim",
-      "notAllowed": "Durch Mietzuschuss gedeckter Anteil\nGewerblich genutzte Wohnung"
+      "notAllowed": "Durch Mietzuschuss gedeckter Anteil\nGewerblich genutzte Wohnung oder Wohnung im Ausland"
     },
     "tw_tuition": {
       "allowed": "Gebühren für ein Kind an einer Universität oder Hochschule, auch im Ausland",
-      "notAllowed": "Deine eigenen Gebühren oder die deines Ehepartners\nDie ersten drei Jahre einer fünfjährigen College-Ausbildung"
+      "notAllowed": "Deine eigenen Gebühren oder die deines Ehepartners\nDie ersten drei Jahre eines fünfjährigen Colleges\nWas der Staat davon bezahlt hat"
     },
     "tw_social": {
-      "allowed": "Gesetzliche Kranken-, Arbeitnehmer- und Rentenversicherung für den Haushalt",
+      "allowed": "Nationale Kranken-, Arbeits- und Rentenversicherung für dich, deinen Ehepartner, Eltern und Kinder",
       "notAllowed": "Arbeitgeberanteil"
     },
     "tw_insurance": {
@@ -1440,7 +1440,7 @@
       "notAllowed": "Von der Versicherung übernommene Kosten\nKosmetische Behandlungen und Wochenbettzentren"
     },
     "tw_mortgage": {
-      "allowed": "Zinsen für den Kredit zum Kauf deines Eigenheims, soweit sie den Abzug für Spareinkünfte übersteigen",
+      "allowed": "Zinsen für das Bankdarlehen, mit dem du dein Eigenheim gekauft hast, in dem einer von euch gemeldet ist, über deinem Sparabzug",
       "notAllowed": "Renovierungs- und Verbraucherkredite\nVermieteter Wohnraum"
     },
     "tw_disaster": {
@@ -1456,7 +1456,7 @@
       "notAllowed": "Private Wohltätigkeitsorganisationen"
     },
     "tw_political": {
-      "allowed": "Registrierte Kandidaten, Parteien und politische Gruppen",
+      "allowed": "Registrierte Kandidaten bis 100.000 NT$ je Kandidat, Parteien und politische Gruppen",
       "notAllowed": "Parteien mit weniger als 1 % der Stimmen bei der letzten Wahl"
     },
     "gb_interest": {
@@ -1864,7 +1864,7 @@
       "notAllowed": ""
     },
     "ca_home_buyers": {
-      "allowed": "Dein erstes Eigenheim im Kaufjahr",
+      "allowed": "Dein erstes Eigenheim, im Jahr des Kaufs\nEin Betrag für das Haus, geteilt von allen, die es gekauft haben",
       "notAllowed": ""
     },
     "ca_workers_benefit": {
@@ -1881,7 +1881,7 @@
     },
     "ca_child_care": {
       "allowed": "Kita, Kinderbetreuung zu Hause oder Tagesferienlager, damit du arbeiten kannst\nVom Partner mit dem geringeren Einkommen geltend gemacht",
-      "notAllowed": "Schulgeld und Sportunterricht\nAngehörige unter 18"
+      "notAllowed": "Schulgeld und Sportunterricht\nEin Angehöriger unter 18 als Betreuer\nBetreuung eines 17-jährigen Kindes"
     },
     "ca_union": {
       "allowed": "Jahresbeiträge laut Feld 44 deines T4 oder Beleg",
@@ -2040,7 +2040,7 @@
       "notAllowed": "Materialkosten und Neubau\nÖffentlich geförderte Maßnahmen"
     },
     "de_energy": {
-      "allowed": "Gesamtkosten für Dämmung, Fenster oder Heizung in jedem der drei Jahre erneut angeben\nSelbst genutztes Wohneigentum, das älter als zehn Jahre ist",
+      "allowed": "Die vollen Kosten für Dämmung, Fenster oder Heizung: Gib sie in jedem der drei Jahre erneut an\nDein eigenes Haus, älter als 10 Jahre",
       "notAllowed": "Vermieteter Wohnraum\nÖffentlich geförderte Maßnahmen"
     },
     "de_donations": {
@@ -2097,7 +2097,7 @@
     },
     "fr_union": {
       "allowed": "Gewerkschaften für Beschäftigte und Rentner",
-      "notAllowed": "Zusammen mit tatsächlichen Berufskosten, in denen die Beiträge schon enthalten sind"
+      "notAllowed": "Beiträge, die du schon bei den tatsächlichen Berufskosten ansetzt"
     },
     "fr_sme": {
       "allowed": "Gegen Geldeinlage erworbene neue Anteile eines nicht börsennotierten Unternehmens",
@@ -2148,7 +2148,7 @@
       "notAllowed": ""
     },
     "nl_mortgage": {
-      "allowed": "Zinsen für das Darlehen für dein selbst bewohntes Eigenheim\nNotar-, Bewertungs- und Beratungskosten für das Darlehen",
+      "allowed": "Zinsen für das Darlehen für dein selbst bewohntes Eigenheim, höchstens 30 Jahre lang\nDarlehen seit 2013 nur, wenn du sie monatlich tilgst\nNotar-, Bewertungs- und Beratungskosten für das Darlehen",
       "notAllowed": "Tilgung des Darlehens\nMaklerkosten und Renovierungsrechnungen"
     },
     "nl_commute": {
@@ -2168,15 +2168,15 @@
       "notAllowed": "Krankenversicherungsbeiträge und Selbstbehalt (eigen risico)\nErstattungsfähige Kosten"
     },
     "nl_medicine": {
-      "allowed": "Verordnete Medikamente, Hörgeräte und Arztfahrten\nÄrztlich verordnete Diät oder Haushaltshilfe",
-      "notAllowed": "Brillen, Rollstühle und Elektromobile\nKrankenversicherungsbeiträge"
+      "allowed": "Verschriebene Medikamente, Hörgeräte und Fahrten zum Arzt\nDer feste Betrag für eine Diät auf ärztliche Verordnung",
+      "notAllowed": "Brillen, Rollstühle und Elektromobile\nHaushaltshilfe, für die es eine eigene Schwelle gibt\nKrankenversicherungsbeiträge"
     },
     "nl_gifts": {
       "allowed": "Überweisungen an eine gemeinnützige Organisation mit ANBI-Status",
       "notAllowed": "Barzahlungen und Lotterielose"
     },
     "nl_gifts_periodic": {
-      "allowed": "Laut schriftlicher Vereinbarung mindestens fünf Jahre lang jährlich derselbe Betrag",
+      "allowed": "Jedes Jahr derselbe Betrag, mindestens fünf Jahre lang, per schriftlicher Vereinbarung mit einer ANBI oder einem Verein mit mindestens 25 Mitgliedern",
       "notAllowed": "Spenden vor Vertragsunterzeichnung"
     },
     "nl_alimony": {
@@ -2184,7 +2184,7 @@
       "notAllowed": "Kindesunterhalt\nAnwaltskosten"
     },
     "nl_weekend_care": {
-      "allowed": "Tage, an denen ein in einer Einrichtung lebendes Kind oder Geschwisterteil bei dir wohnt",
+      "allowed": "Tage, an denen ein Kind, Bruder oder eine Schwester ab 21 aus einer Einrichtung bei dir bleibt",
       "notAllowed": "Erstattete Kosten"
     },
     "es_savings": {
@@ -2328,19 +2328,19 @@
       "notAllowed": "Verpflegung im Pflegeheim\nErstattungen der Versicherung"
     },
     "it_mortgage": {
-      "allowed": "Zinsen und Notargebühren für das Darlehen für deinen Hauptwohnsitz",
+      "allowed": "Zinsen und Notargebühren für das Darlehen für deinen Hauptwohnsitz, bei gemeinsamer Kreditaufnahme dein Anteil\nEine Wohnung, in die du innerhalb eines Jahres nach dem Kauf eingezogen bist",
       "notAllowed": "Zweitwohnung\nNotargebühren für den Kauf"
     },
     "it_renovation": {
-      "allowed": "Gesamtkosten der Arbeiten in jedem der zehn Jahre erneut angeben\nZahlung per Sonderüberweisung (bonifico parlante)",
+      "allowed": "Die vollen Kosten der Arbeiten: Gib sie in jedem der zehn Jahre erneut an\nBezahlt per Sonderüberweisung (bonifico parlante)",
       "notAllowed": "Laufende Instandhaltung der eigenen Wohnung\nBar- und Kartenzahlungen"
     },
     "it_renovation_other": {
-      "allowed": "Gesamtkosten der Arbeiten in jedem der zehn Jahre erneut angeben",
+      "allowed": "Die vollen Kosten der Arbeiten: Gib sie in jedem der zehn Jahre erneut an",
       "notAllowed": "Laufende Instandhaltung der eigenen Wohnung\nBar- und Kartenzahlungen"
     },
     "it_furniture": {
-      "allowed": "Für eine Wohnung gekauft, die du renovierst. In jedem der zehn Jahre erneut den vollen Betrag angeben",
+      "allowed": "Gekauft für eine Wohnung, die du renovierst: Gib die vollen Kosten in jedem der zehn Jahre erneut an",
       "notAllowed": "Ohne Renovierung\nBarzahlungen"
     },
     "it_school": {
@@ -2453,7 +2453,7 @@
     },
     "pt_rent": {
       "allowed": "Registrierter Mietvertrag für deine selbst bewohnte Wohnung",
-      "notAllowed": "Zweitwohnung\nDurch Zuschüsse gedeckter Teil"
+      "notAllowed": "Eine Zweitwohnung\nDer Teil, den ein Zuschuss zahlt\nAuch Darlehenszinsen: Nur der höhere der beiden Beträge zählt"
     },
     "pt_loan": {
       "allowed": "Bis Ende 2011 abgeschlossenes Darlehen für dein Eigenheim",
@@ -2480,7 +2480,7 @@
       "notAllowed": "Nicht gemeldeter Lohn"
     },
     "pt_donations": {
-      "allowed": "Geldspenden an soziale, kulturelle oder religiöse Einrichtungen",
+      "allowed": "Geld für soziale und kulturelle Einrichtungen",
       "notAllowed": "Sachspenden\nEinrichtungen außerhalb der offiziellen Liste"
     },
     "pt_disability_education": {
@@ -2665,7 +2665,7 @@
     },
     "se_pension": {
       "allowed": "Deine eigene Rentenversicherung oder dein IPS-Konto",
-      "notAllowed": "Sparguthaben auf einem ISK\nBei Rentenbeiträgen des Arbeitgebers der Teil über dem für dein Gewerbe zulässigen Betrag"
+      "notAllowed": "Sparen in einem ISK\nMehr als ein Anteil deines Unternehmensgewinns, wenn ein Arbeitgeber in eine Rente für dich einzahlt"
     },
     "se_support": {
       "allowed": "Vereinbarter oder gerichtlich festgelegter regelmäßiger Unterhalt",
@@ -2720,7 +2720,7 @@
       "notAllowed": ""
     },
     "no_young": {
-      "allowed": "Für den Modellversuch ausgeloste Personen, bei höherem Gehalt weniger",
+      "allowed": "Per Los für den Versuch ausgewählte junge Menschen, weniger bei höherem Gehalt",
       "notAllowed": ""
     },
     "no_pension": {
@@ -2813,14 +2813,14 @@
     },
     "dk_pension": {
       "allowed": "Deine eigenen Einzahlungen in eine ratepension",
-      "notAllowed": "Aldersopsparing\nBereits über das Gehalt eingezahlte Beträge"
+      "notAllowed": "Aldersopsparing\nWas über dein Gehalt schon eingezahlt wurde: Eine ratepension dort verbraucht dieselbe Grenze"
     },
     "dk_interest": {
       "allowed": "Hypotheken-, Bank-, Kreditkarten- und Studienkredite",
       "notAllowed": "Tilgung des Darlehens\nZinsen auf Steuerschulden"
     },
     "dk_commuting": {
-      "allowed": "Jeder Arbeitstag vor Ort bei über 24 km Hin- und Rückweg, unabhängig vom Verkehrsmittel",
+      "allowed": "Jeder Arbeitstag vor Ort bei über 24 km Hin- und Rückweg, unabhängig vom Verkehrsmittel\nBei über 120 km am Tag gib die Hälfte der Kilometer an",
       "notAllowed": "Tage zu Hause oder Krankheitstage\nFirmenwagen"
     },
     "dk_union": {
@@ -2876,7 +2876,7 @@
       "notAllowed": ""
     },
     "tr_rent_free": {
-      "allowed": "Miete für Wohnraum, einmal pro Person\nNicht für Läden oder Büros",
+      "allowed": "Miete aus vermieteten Wohnungen, ein Betrag pro Jahr für alle zusammen\nNicht für Läden oder Büros",
       "notAllowed": ""
     },
     "tr_rent_costs": {
@@ -2920,8 +2920,8 @@
       "notAllowed": "In der Türkei genutzte Leistungen"
     },
     "ua_rent": {
-      "allowed": "Zum neuen niedrigeren Satz besteuerte Immobilienmieten",
-      "notAllowed": "Vor der Satzänderung erhaltene Miete"
+      "allowed": "Miete für ein Haus oder ein anderes Gebäude, mit 5 % besteuert",
+      "notAllowed": "Grundstücke, mit 18 % besteuert: Gib sie unter sonstige Einkünfte an\nMiete von einem Unternehmen oder Einzelunternehmer, der die Steuer schon einbehält"
     },
     "ua_rent_before": {
       "allowed": "Unter dem alten Steuersatz erhaltene Immobilienmieten",
@@ -2932,7 +2932,7 @@
       "notAllowed": "Zwei Arbeitgeber gleichzeitig"
     },
     "ua_education": {
-      "allowed": "Gebühren für ukrainische Kindergärten, Schulen, Colleges oder Hochschulen für dich oder nahe Angehörige",
+      "allowed": "Gebühren für einen ukrainischen Kindergarten, eine Schule, ein College oder eine Hochschule für dich, deinen Ehepartner, Eltern oder Kinder",
       "notAllowed": "Schulen im Ausland\nWohnheime und Zusatzkurse"
     },
     "ua_mortgage": {
@@ -2941,7 +2941,7 @@
     },
     "ua_life": {
       "allowed": "Eigene Lebensversicherung mit mindestens fünf Jahren Laufzeit, Pensionsfonds oder Rentenspareinlage",
-      "notAllowed": "Kranken-, Kfz- oder Reiseversicherung"
+      "notAllowed": "Kranken-, Auto- oder Reiseversicherung\nMonate ohne Versicherungsschutz: Die Grenze gilt pro Monat"
     },
     "ua_life_family": {
       "allowed": "Versicherungen und Rentenbeiträge für Ehepartner, Eltern oder Kinder",
@@ -2956,7 +2956,7 @@
       "notAllowed": "єОселя, wo nur die Zinsen zählen\nGewöhnlicher Wohnungskauf"
     },
     "ua_fertility": {
-      "allowed": "Von dir oder deinem Ehepartner bezahlte assistierte Fortpflanzung",
+      "allowed": "Künstliche Befruchtung, mit Belegen auf deinen Namen",
       "notAllowed": "Medikamente und andere Behandlungen"
     },
     "ua_adoption": {
@@ -3304,7 +3304,7 @@
       "notAllowed": ""
     },
     "it_pay_bonus": {
-      "allowed": "Beschäftigte, deren Arbeitgeber die Zuschläge nicht gezahlt hat\nAuszahlung auch ohne Steuerschuld",
+      "allowed": "Beschäftigte, die diese Zuschläge nicht mit ihrem Gehalt bekommen haben\nAuszahlung auch ohne Steuerschuld",
       "notAllowed": ""
     },
     "de_alimony": {
@@ -3336,7 +3336,7 @@
       "notAllowed": "Auch als Renovierung geltend gemachte Bauarbeiten"
     },
     "ca_caregiver": {
-      "allowed": "Kind mit Behinderung oder erwachsener Angehöriger, der auf dich angewiesen ist\nEin möglicher zusätzlicher Betrag deiner Provinz ist hier nicht eingerechnet",
+      "allowed": "Ein Kind mit Behinderung oder ein erwachsener Angehöriger, der auf dich angewiesen ist",
       "notAllowed": ""
     },
     "any_business_income": {

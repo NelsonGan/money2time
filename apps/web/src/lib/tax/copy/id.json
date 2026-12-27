@@ -1248,7 +1248,7 @@
       "notAllowed": "Unit yang dipindahkan dari dana cadangan hari tua"
     },
     "th_annuity": {
-      "allowed": "Polis anuitas berjangka sepuluh tahun atau lebih yang membayar mulai usia 55 tahun\nPolis ini mengisi dulu sisa batas asuransi jiwa",
+      "allowed": "Polis anuitas berjangka sepuluh tahun atau lebih yang membayar mulai usia 55 tahun\nPolis ini mengisi dulu sisa ruang di bawah asuransi jiwa",
       "notAllowed": "Asuransi jiwa biasa"
     },
     "th_nsf": {
@@ -1280,7 +1280,7 @@
       "notAllowed": "Kerusakan di luar daerah yang ditetapkan"
     },
     "th_new_home": {
-      "allowed": "Kontrak yang ditandatangani dari 9 April 2024 sampai 31 Desember 2025, pada tahun rumah selesai dibangun\nKelipatan penuh satu juta dari yang Anda bayar",
+      "allowed": "Kontrak yang ditandatangani dari 9 April 2024 sampai 31 Desember 2025, pada tahun rumah selesai dibangun\nHanya jutaan penuh dari harganya yang dihitung",
       "notAllowed": "Renovasi\nKontrak yang ditandatangani setelahnya"
     },
     "th_art": {
@@ -1421,14 +1421,14 @@
     },
     "tw_rent": {
       "allowed": "Sewa rumah Anda, atau rumah anak yang kuliah\nAsrama",
-      "notAllowed": "Bagian yang ditutup subsidi sewa\nRumah yang dipakai untuk usaha"
+      "notAllowed": "Bagian yang ditanggung subsidi sewa\nRumah untuk usaha, atau di luar negeri"
     },
     "tw_tuition": {
       "allowed": "Biaya kuliah anak di universitas atau akademi, juga di luar negeri",
-      "notAllowed": "Biaya kuliah Anda sendiri atau pasangan\nTiga tahun pertama akademi lima tahun"
+      "notAllowed": "Biaya kuliah Anda sendiri atau pasangan\nTiga tahun pertama kuliah lima tahun\nBagian yang dibayar pemerintah"
     },
     "tw_social": {
-      "allowed": "Asuransi kesehatan nasional, tenaga kerja, dan pensiun nasional untuk rumah tangga",
+      "allowed": "Asuransi kesehatan nasional, ketenagakerjaan, dan pensiun nasional untuk Anda, pasangan, orang tua, dan anak",
       "notAllowed": "Bagian pemberi kerja"
     },
     "tw_insurance": {
@@ -1440,7 +1440,7 @@
       "notAllowed": "Biaya yang dibayar asuransi\nPerawatan kosmetik dan pusat perawatan pascapersalinan"
     },
     "tw_mortgage": {
-      "allowed": "Bunga pinjaman untuk membeli rumah Anda sendiri, di atas pengurangan tabungan Anda",
+      "allowed": "Bunga pinjaman bank untuk membeli rumah Anda sendiri, tempat salah satu dari Anda terdaftar, di atas pengurangan tabungan Anda",
       "notAllowed": "Renovasi dan pinjaman konsumtif\nRumah yang Anda sewakan"
     },
     "tw_disaster": {
@@ -1456,7 +1456,7 @@
       "notAllowed": "Lembaga amal swasta"
     },
     "tw_political": {
-      "allowed": "Calon, partai, dan kelompok politik terdaftar",
+      "allowed": "Calon terdaftar, hingga NT$100.000 masing-masing, partai, dan kelompok politik",
       "notAllowed": "Partai dengan kurang dari 1% suara pemilu terakhir"
     },
     "gb_interest": {
@@ -1864,7 +1864,7 @@
       "notAllowed": ""
     },
     "ca_home_buyers": {
-      "allowed": "Rumah pertama Anda, pada tahun Anda membelinya",
+      "allowed": "Rumah pertama Anda, pada tahun Anda membelinya\nSatu jumlah untuk rumah itu, dibagi semua pembelinya",
       "notAllowed": ""
     },
     "ca_workers_benefit": {
@@ -1881,7 +1881,7 @@
     },
     "ca_child_care": {
       "allowed": "Penitipan anak, pengasuh, atau kamp harian agar Anda bisa bekerja\nDiklaim oleh pasangan yang berpenghasilan lebih kecil",
-      "notAllowed": "Uang sekolah dan les olahraga\nKerabat di bawah 18 tahun"
+      "notAllowed": "Biaya sekolah dan les olahraga\nKerabat di bawah 18 tahun sebagai pengasuh\nPengasuhan anak berusia 17 tahun"
     },
     "ca_union": {
       "allowed": "Iuran tahunan, di kotak 44 T4 Anda atau pada kwitansi",
@@ -2040,7 +2040,7 @@
       "notAllowed": "Bahan dan bangunan baru\nPekerjaan dengan subsidi pemerintah"
     },
     "de_energy": {
-      "allowed": "Seluruh biaya isolasi, jendela, atau pemanas, dihitung lagi tiap tahun selama tiga tahun\nRumah Anda sendiri, berusia lebih dari 10 tahun",
+      "allowed": "Seluruh biaya isolasi, jendela, atau pemanas: masukkan lagi di tiap tahun dari tiga tahun\nRumah Anda sendiri, berusia lebih dari 10 tahun",
       "notAllowed": "Rumah yang Anda sewakan\nPekerjaan dengan subsidi pemerintah"
     },
     "de_donations": {
@@ -2097,7 +2097,7 @@
     },
     "fr_union": {
       "allowed": "Serikat karyawan dan pensiunan",
-      "notAllowed": "Bersama biaya kerja sebenarnya, jika iuran termasuk di dalamnya"
+      "notAllowed": "Iuran yang sudah Anda hitung dalam biaya kerja riil"
     },
     "fr_sme": {
       "allowed": "Saham baru perusahaan tidak tercatat, dibeli dengan uang tunai",
@@ -2148,7 +2148,7 @@
       "notAllowed": ""
     },
     "nl_mortgage": {
-      "allowed": "Bunga pinjaman untuk rumah yang Anda tempati\nNotaris, penilaian, dan konsultasi untuk pinjaman",
+      "allowed": "Bunga pinjaman untuk rumah yang Anda tempati, paling lama 30 tahun\nPinjaman sejak 2013 hanya jika Anda melunasinya tiap bulan\nNotaris, penilaian, dan konsultasi untuk pinjaman",
       "notAllowed": "Cicilan pokok pinjaman\nTagihan agen properti dan renovasi"
     },
     "nl_commute": {
@@ -2168,15 +2168,15 @@
       "notAllowed": "Premi asuransi kesehatan dan risiko sendiri (eigen risico)\nYang seharusnya bisa dibayar kembali"
     },
     "nl_medicine": {
-      "allowed": "Obat resep, alat bantu dengar, dan perjalanan ke dokter\nDiet atau bantuan di rumah dengan resep",
-      "notAllowed": "Kacamata, kursi roda, dan skuter mobilitas\nPremi asuransi kesehatan"
+      "allowed": "Obat resep, alat bantu dengar, dan perjalanan ke dokter\nJumlah tetap untuk diet dengan resep",
+      "notAllowed": "Kacamata, kursi roda, dan skuter mobilitas\nBantuan di rumah, yang punya ambang batas sendiri\nPremi asuransi kesehatan"
     },
     "nl_gifts": {
       "allowed": "Transfer ke lembaga amal berstatus ANBI",
       "notAllowed": "Tunai dan tiket lotre"
     },
     "nl_gifts_periodic": {
-      "allowed": "Jumlah yang sama tiap tahun selama paling sedikit lima tahun, dengan perjanjian tertulis",
+      "allowed": "Jumlah sama tiap tahun selama minimal lima tahun, dengan perjanjian tertulis dengan ANBI atau klub beranggota 25 orang atau lebih",
       "notAllowed": "Donasi sebelum Anda menandatangani"
     },
     "nl_alimony": {
@@ -2184,7 +2184,7 @@
       "notAllowed": "Nafkah anak\nBiaya pengacara"
     },
     "nl_weekend_care": {
-      "allowed": "Hari-hari anak, saudara laki-laki, atau saudara perempuan dari sebuah lembaga tinggal bersama Anda",
+      "allowed": "Hari-hari anak, saudara laki-laki, atau saudara perempuan berusia 21 tahun atau lebih dari sebuah lembaga menginap di tempat Anda",
       "notAllowed": "Biaya yang sudah dibayar kembali"
     },
     "es_savings": {
@@ -2328,19 +2328,19 @@
       "notAllowed": "Biaya menginap di panti perawatan\nYang dibayar kembali asuransi"
     },
     "it_mortgage": {
-      "allowed": "Bunga dan biaya notaris pinjaman untuk rumah utama Anda",
+      "allowed": "Bunga dan biaya notaris pinjaman untuk rumah utama Anda, bagian Anda jika meminjam bersama\nRumah yang Anda tempati dalam setahun setelah membelinya",
       "notAllowed": "Rumah kedua\nBiaya notaris untuk pembelian"
     },
     "it_renovation": {
-      "allowed": "Seluruh biaya pekerjaan, dihitung lagi tiap tahun selama sepuluh tahun\nDibayar dengan transfer khusus (bonifico parlante)",
+      "allowed": "Seluruh biaya pekerjaan: masukkan lagi di tiap tahun dari sepuluh tahun\nDibayar dengan transfer khusus (bonifico parlante)",
       "notAllowed": "Perawatan biasa apartemen Anda sendiri\nTunai dan kartu"
     },
     "it_renovation_other": {
-      "allowed": "Seluruh biaya pekerjaan, dihitung lagi tiap tahun selama sepuluh tahun",
+      "allowed": "Seluruh biaya pekerjaan: masukkan lagi di tiap tahun dari sepuluh tahun",
       "notAllowed": "Perawatan biasa apartemen Anda sendiri\nTunai dan kartu"
     },
     "it_furniture": {
-      "allowed": "Dibeli untuk rumah yang Anda renovasi, seluruhnya, dihitung lagi tiap tahun selama sepuluh tahun",
+      "allowed": "Dibeli untuk rumah yang Anda renovasi: masukkan lagi seluruh biayanya di tiap tahun dari sepuluh tahun",
       "notAllowed": "Tanpa renovasi\nTunai"
     },
     "it_school": {
@@ -2453,7 +2453,7 @@
     },
     "pt_rent": {
       "allowed": "Kontrak sewa terdaftar untuk rumah yang Anda tempati",
-      "notAllowed": "Rumah kedua\nBagian yang dibayar subsidi"
+      "notAllowed": "Rumah kedua\nBagian yang dibayar subsidi\nBunga KPR juga: hanya yang lebih besar dari keduanya yang dihitung"
     },
     "pt_loan": {
       "allowed": "Pinjaman rumah yang ditandatangani paling lambat akhir 2011",
@@ -2480,7 +2480,7 @@
       "notAllowed": "Gaji yang tidak dilaporkan"
     },
     "pt_donations": {
-      "allowed": "Uang yang diberikan kepada lembaga sosial, budaya, atau keagamaan",
+      "allowed": "Uang yang diberikan kepada lembaga sosial dan budaya",
       "notAllowed": "Barang\nLembaga di luar daftar resmi"
     },
     "pt_disability_education": {
@@ -2665,7 +2665,7 @@
     },
     "se_pension": {
       "allowed": "Polis pensiun atau rekening IPS Anda sendiri",
-      "notAllowed": "Tabungan di ISK\nLebih dari yang diizinkan usaha Anda, jika pemberi kerja menyetor ke pensiun"
+      "notAllowed": "Tabungan di ISK\nLebih dari sebagian laba usaha Anda, ketika pemberi kerja menyetor dana pensiun untuk Anda"
     },
     "se_support": {
       "allowed": "Nafkah berkala yang disepakati atau ditetapkan pengadilan",
@@ -2720,7 +2720,7 @@
       "notAllowed": ""
     },
     "no_young": {
-      "allowed": "Orang yang terpilih dalam uji coba, semakin kecil pada gaji lebih tinggi",
+      "allowed": "Anak muda yang dipilih lewat undian untuk percobaan ini, makin sedikit pada gaji yang lebih tinggi",
       "notAllowed": ""
     },
     "no_pension": {
@@ -2813,14 +2813,14 @@
     },
     "dk_pension": {
       "allowed": "Setoran Anda sendiri ke ratepension",
-      "notAllowed": "Aldersopsparing\nYang sudah disetor lewat gaji Anda"
+      "notAllowed": "Aldersopsparing\nYang sudah dibayarkan dari gaji Anda: ratepension di sana memakai batas yang sama"
     },
     "dk_interest": {
       "allowed": "KPR, pinjaman bank, kartu, dan kuliah",
       "notAllowed": "Cicilan pokok pinjaman\nBunga utang pajak"
     },
     "dk_commuting": {
-      "allowed": "Tiap hari kerja, di atas 24 km pulang pergi, dengan angkutan apa pun",
+      "allowed": "Tiap hari kerja, di atas 24 km pulang pergi, dengan angkutan apa pun\nDi atas 120 km sehari, masukkan setengah dari kilometernya",
       "notAllowed": "Hari-hari di rumah atau sakit\nMobil perusahaan"
     },
     "dk_union": {
@@ -2876,7 +2876,7 @@
       "notAllowed": ""
     },
     "tr_rent_free": {
-      "allowed": "Sewa rumah, sekali per orang\nBukan untuk toko atau kantor",
+      "allowed": "Sewa dari rumah yang Anda sewakan, satu jumlah per tahun untuk semuanya\nTidak untuk toko atau kantor",
       "notAllowed": ""
     },
     "tr_rent_costs": {
@@ -2920,8 +2920,8 @@
       "notAllowed": "Jasa yang dipakai di Türkiye"
     },
     "ua_rent": {
-      "allowed": "Sewa properti, dikenai tarif baru yang lebih rendah",
-      "notAllowed": "Sewa yang diterima sebelum tarif berubah"
+      "allowed": "Sewa rumah atau bangunan lain, dipajaki 5%",
+      "notAllowed": "Tanah, dipajaki 18%: masukkan di penghasilan lain\nSewa dari perusahaan atau pengusaha perorangan, yang sudah memotong pajaknya"
     },
     "ua_rent_before": {
       "allowed": "Sewa properti yang diterima saat tarif lama berlaku",
@@ -2932,7 +2932,7 @@
       "notAllowed": "Dua pemberi kerja sekaligus"
     },
     "ua_education": {
-      "allowed": "Biaya taman kanak-kanak, sekolah, akademi, atau universitas di Ukraina, untuk Anda atau keluarga dekat",
+      "allowed": "Biaya taman kanak-kanak, sekolah, akademi, atau universitas di Ukraina, untuk Anda, pasangan, orang tua, atau anak",
       "notAllowed": "Sekolah di luar negeri\nAsrama dan kursus tambahan"
     },
     "ua_mortgage": {
@@ -2941,7 +2941,7 @@
     },
     "ua_life": {
       "allowed": "Polis jiwa Anda sendiri berjangka lima tahun atau lebih, dana pensiun, atau deposito pensiun",
-      "notAllowed": "Asuransi medis, mobil, atau perjalanan"
+      "notAllowed": "Asuransi kesehatan, mobil, atau perjalanan\nBulan tanpa perlindungan: batasnya dihitung per bulan"
     },
     "ua_life_family": {
       "allowed": "Polis dan setoran pensiun untuk pasangan, orang tua, atau anak",
@@ -2956,7 +2956,7 @@
       "notAllowed": "єОселя, yang hanya bunganya dihitung\nPembelian rumah biasa"
     },
     "ua_fertility": {
-      "allowed": "Teknologi reproduksi berbantu yang dibayar Anda atau pasangan",
+      "allowed": "Reproduksi berbantu, dengan kwitansi atas nama Anda",
       "notAllowed": "Obat dan perawatan lain"
     },
     "ua_adoption": {
@@ -3304,7 +3304,7 @@
       "notAllowed": ""
     },
     "it_pay_bonus": {
-      "allowed": "Karyawan yang tidak dibayar pemberi kerjanya\nDibayarkan walaupun Anda tidak berutang pajak",
+      "allowed": "Karyawan yang tidak menerima bonus ini dalam gajinya\nDibayarkan walaupun Anda tidak berutang pajak",
       "notAllowed": ""
     },
     "de_alimony": {
@@ -3336,7 +3336,7 @@
       "notAllowed": "Pekerjaan bangunan yang juga diklaim sebagai renovasi"
     },
     "ca_caregiver": {
-      "allowed": "Anak penyandang disabilitas, atau kerabat dewasa yang bergantung pada Anda\nProvinsi Anda mungkin juga memberi, tidak dihitung di sini",
+      "allowed": "Anak penyandang disabilitas, atau kerabat dewasa yang bergantung pada Anda",
       "notAllowed": ""
     },
     "any_business_income": {

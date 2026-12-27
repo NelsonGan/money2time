@@ -1248,7 +1248,7 @@
       "notAllowed": "Provident fund’dan aktarılan paylar"
     },
     "th_annuity": {
-      "allowed": "55 yaşından itibaren ödeme yapan en az on yıllık yıllık gelir sigortaları\nÖnce hayat sigortası sınırının kullanılmayan kısmından düşülür",
+      "allowed": "55 yaşından itibaren ödeme yapan on yıl veya daha uzun süreli rant poliçeleri\nÖnce hayat sigortasında kalan payı doldururlar",
       "notAllowed": "Normal hayat sigortası"
     },
     "th_nsf": {
@@ -1280,7 +1280,7 @@
       "notAllowed": "İlan edilen bölge dışındaki hasar"
     },
     "th_new_home": {
-      "allowed": "9 Nisan 2024 ile 31 Aralık 2025 arasında imzalanan sözleşme, evin tamamlandığı yılda\nÖdediğiniz tutarın tam milyonluk kısmı",
+      "allowed": "9 Nisan 2024 ile 31 Aralık 2025 arasında imzalanan sözleşme, evin tamamlandığı yılda\nFiyatın yalnızca tam milyonları sayılır",
       "notAllowed": "Tadilat\nDaha sonra imzalanan sözleşmeler"
     },
     "th_art": {
@@ -1421,14 +1421,14 @@
     },
     "tw_rent": {
       "allowed": "Kendi evinizin veya okuyan çocuğunuzun evinin kirası\nÖğrenci yurdu",
-      "notAllowed": "Kira yardımıyla karşılanan kısım\nİş için kullanılan konut"
+      "notAllowed": "Kira desteğiyle karşılanan kısım\nİş için kullanılan veya yurt dışındaki ev"
     },
     "tw_tuition": {
       "allowed": "Yurt dışı dahil üniversite veya yüksekokulda okuyan çocuğun ücretleri",
-      "notAllowed": "Sizin veya eşinizin öğrenim ücretleri\nBeş yıllık yüksekokulun ilk üç yılı"
+      "notAllowed": "Sizin veya eşinizin ücretleri\nBeş yıllık kolejin ilk üç yılı\nBunlardan devletin ödediği kısım"
     },
     "tw_social": {
-      "allowed": "Hane halkının ulusal sağlık, işçi ve ulusal emeklilik sigortası primleri",
+      "allowed": "Sizin, eşinizin, ebeveynlerinizin ve çocuklarınızın ulusal sağlık, iş ve ulusal emeklilik sigortası",
       "notAllowed": "İşvereninizin payı"
     },
     "tw_insurance": {
@@ -1440,7 +1440,7 @@
       "notAllowed": "Sigortanın ödediği tutar\nEstetik tedaviler ve doğum sonrası bakım merkezleri"
     },
     "tw_mortgage": {
-      "allowed": "Kendi evinizi almak için kullandığınız kredinin faizinin tasarruf indiriminizi aşan kısmı",
+      "allowed": "İkinizden birinin kayıtlı olduğu kendi evinizi almak için kullanılan banka kredisinin faizi, tasarruf indiriminizi aşan kısım",
       "notAllowed": "Tadilat ve tüketici kredileri\nKiraya verdiğiniz ev"
     },
     "tw_disaster": {
@@ -1456,7 +1456,7 @@
       "notAllowed": "Özel hayır kurumları"
     },
     "tw_political": {
-      "allowed": "Kayıtlı adaylar, partiler ve siyasi gruplar",
+      "allowed": "Kayıtlı adaylar, kişi başı en çok NT$100.000, partiler ve siyasi gruplar",
       "notAllowed": "Son seçimde oyların %1’inin altında kalan partiler"
     },
     "gb_interest": {
@@ -1864,7 +1864,7 @@
       "notAllowed": ""
     },
     "ca_home_buyers": {
-      "allowed": "İlk eviniz, satın aldığınız yılda",
+      "allowed": "İlk eviniz, satın aldığınız yılda\nEv için tek bir tutar, evi alanların hepsi arasında paylaşılır",
       "notAllowed": ""
     },
     "ca_workers_benefit": {
@@ -1881,7 +1881,7 @@
     },
     "ca_child_care": {
       "allowed": "Çalışabilmeniz için kreş, bakıcı veya gündüz kampı\nDaha az kazanan partner tarafından talep edilir",
-      "notAllowed": "Okul ücretleri ve spor dersleri\n18 yaşın altındaki bir akraba"
+      "notAllowed": "Okul ücretleri ve spor dersleri\n18 yaşından küçük bir akraba bakıcı olarak\n17 yaşındaki bir çocuğun bakımı"
     },
     "ca_union": {
       "allowed": "Yıllık aidatlar, T4 formunuzun 44. kutusunda veya makbuzda",
@@ -2040,7 +2040,7 @@
       "notAllowed": "Malzemeler ve yeni inşaat\nKamu desteği alan işler"
     },
     "de_energy": {
-      "allowed": "Yalıtım, pencere veya ısıtmanın tam maliyeti, üç yılın her birinde yeniden\n10 yaşından büyük kendi eviniz",
+      "allowed": "Yalıtım, pencere veya ısıtmanın tam maliyeti: üç yılın her birinde yeniden girin\nKendi eviniz, 10 yaşından büyük",
       "notAllowed": "Kiraya verdiğiniz ev\nKamu desteği alan işler"
     },
     "de_donations": {
@@ -2097,7 +2097,7 @@
     },
     "fr_union": {
       "allowed": "Çalışan ve emekli sendikaları",
-      "notAllowed": "Aidatın bir kalemi olduğu gerçek iş giderleriyle birlikte"
+      "notAllowed": "Gerçek iş giderleri altında zaten saydığınız aidatlar"
     },
     "fr_sme": {
       "allowed": "Borsada işlem görmeyen bir şirketin nakitle alınan yeni hisseleri",
@@ -2148,7 +2148,7 @@
       "notAllowed": ""
     },
     "nl_mortgage": {
-      "allowed": "Oturduğunuz evin kredisinin faizi\nKredi için noter, ekspertiz ve danışmanlık",
+      "allowed": "Oturduğunuz ev için kredinin faizi, en çok 30 yıl\n2013’ten beri alınan krediler yalnızca ay ay geri ödüyorsanız\nKredi için noter, değerleme ve danışmanlık",
       "notAllowed": "Kredinin anapara ödemeleri\nEmlakçı ve tadilat faturaları"
     },
     "nl_commute": {
@@ -2168,15 +2168,15 @@
       "notAllowed": "Sağlık sigortası primleri ve muafiyet (eigen risico)\nGeri ödenebilecek tutar"
     },
     "nl_medicine": {
-      "allowed": "Reçeteli ilaçlar, işitme cihazları ve doktora yolculuklar\nReçeteyle diyet veya evde yardım",
-      "notAllowed": "Gözlük, tekerlekli sandalye ve mobilite scooterları\nSağlık sigortası primleri"
+      "allowed": "Reçeteli ilaçlar, işitme cihazları ve doktora gidiş\nReçeteli diyet için belirlenmiş tutar",
+      "notAllowed": "Gözlük, tekerlekli sandalye ve mobilite scooter’ı\nKendi eşiği olan evde yardım\nSağlık sigortası primleri"
     },
     "nl_gifts": {
       "allowed": "ANBI statüsündeki bir hayır kurumuna havaleler",
       "notAllowed": "Nakit ve piyango biletleri"
     },
     "nl_gifts_periodic": {
-      "allowed": "Yazılı anlaşmayla, en az beş yıl boyunca her yıl aynı tutar",
+      "allowed": "En az beş yıl boyunca her yıl aynı tutar, bir ANBI veya 25 ya da daha fazla üyesi olan bir kulüple yazılı sözleşmeyle",
       "notAllowed": "İmzalamanızdan önceki bağışlar"
     },
     "nl_alimony": {
@@ -2184,7 +2184,7 @@
       "notAllowed": "Çocuk nafakası\nAvukat ücretleri"
     },
     "nl_weekend_care": {
-      "allowed": "Bir kurumdan gelen çocuğun, kardeşin sizde kaldığı günler",
+      "allowed": "Bir kurumdan gelen 21 yaş ve üzeri çocuğun, kardeşin sizde kaldığı günler",
       "notAllowed": "Geri ödenen giderler"
     },
     "es_savings": {
@@ -2328,19 +2328,19 @@
       "notAllowed": "Bakımevinde konaklama\nSigortanın geri ödediği tutar"
     },
     "it_mortgage": {
-      "allowed": "Ana konutunuz için faiz ve kredinin noter ücreti",
+      "allowed": "Ana eviniz için kredinin faizi ve noter ücreti, birlikte borçlandıysanız payınız\nSatın aldıktan sonra bir yıl içinde taşındığınız ev",
       "notAllowed": "İkinci ev\nSatın alma için noter ücreti"
     },
     "it_renovation": {
-      "allowed": "İşlerin tam maliyeti, on yılın her birinde yeniden\nÖzel havale (bonifico parlante) ile ödenen",
+      "allowed": "İşlerin tam maliyeti: on yılın her birinde yeniden girin\nÖzel havale ile ödenen (bonifico parlante)",
       "notAllowed": "Kendi dairenizin olağan bakımı\nNakit ve kartlar"
     },
     "it_renovation_other": {
-      "allowed": "İşlerin tam maliyeti, on yılın her birinde yeniden",
+      "allowed": "İşlerin tam maliyeti: on yılın her birinde yeniden girin",
       "notAllowed": "Kendi dairenizin olağan bakımı\nNakit ve kartlar"
     },
     "it_furniture": {
-      "allowed": "Tadilat yaptığınız ev için alınanlar, tamamı, on yılın her birinde yeniden",
+      "allowed": "Tadilat yaptığınız ev için alınan: tam maliyeti on yılın her birinde yeniden girin",
       "notAllowed": "Tadilat olmadan\nNakit"
     },
     "it_school": {
@@ -2453,7 +2453,7 @@
     },
     "pt_rent": {
       "allowed": "Oturduğunuz ev için tescilli kira sözleşmesi",
-      "notAllowed": "İkinci ev\nBir desteğin ödediği kısım"
+      "notAllowed": "İkinci ev\nDesteğin ödediği kısım\nKonut kredisi faizi de: ikisinden yalnızca büyük olanı sayılır"
     },
     "pt_loan": {
       "allowed": "2011 sonuna kadar imzalanan, eviniz için kredi",
@@ -2480,7 +2480,7 @@
       "notAllowed": "Bildirilmemiş ücret"
     },
     "pt_donations": {
-      "allowed": "Sosyal, kültürel veya dini kuruluşlara verilen para",
+      "allowed": "Sosyal ve kültürel kuruluşlara verilen para",
       "notAllowed": "Mallar\nResmî listede olmayan kuruluşlar"
     },
     "pt_disability_education": {
@@ -2665,7 +2665,7 @@
     },
     "se_pension": {
       "allowed": "Kendi emeklilik poliçeniz veya IPS hesabınız",
-      "notAllowed": "ISK’de birikimler\nİşvereniniz emekli aylığına ödüyorsa, işletmenizin izin verdiğinden fazlası"
+      "notAllowed": "ISK’deki birikim\nİşyeri sizin için emekli aylığına ödeme yaptığında, işletme kârınızın bir payından fazlası"
     },
     "se_support": {
       "allowed": "Anlaşmayla veya mahkemece belirlenen düzenli nafaka",
@@ -2720,7 +2720,7 @@
       "notAllowed": ""
     },
     "no_young": {
-      "allowed": "Denemeye seçilenler; ücret yükseldikçe azalır",
+      "allowed": "Deneme için kura ile seçilen gençler, daha yüksek maaşta daha az",
       "notAllowed": ""
     },
     "no_pension": {
@@ -2813,14 +2813,14 @@
     },
     "dk_pension": {
       "allowed": "Bir ratepension’a kendi ödemeleriniz",
-      "notAllowed": "Aldersopsparing\nÜcretinizin zaten ödediği tutar"
+      "notAllowed": "Aldersopsparing\nMaaşınızın zaten ödediği kısım: oradaki ratepension aynı sınırı kullanır"
     },
     "dk_interest": {
       "allowed": "Mortgage, banka, kart ve öğrenim kredileri",
       "notAllowed": "Kredinin anapara ödemeleri\nVergi borcu faizi"
     },
     "dk_commuting": {
-      "allowed": "İş günü başına, gidiş dönüş 24 km’nin üzeri, herhangi bir ulaşımla",
+      "allowed": "İşteki her gün, gidiş dönüş 24 km’nin üzerinde, her türlü ulaşımla\nGünde 120 km’nin üzerinde, kilometrenin yarısını girin",
       "notAllowed": "Evde geçen veya hasta olduğunuz günler\nŞirket aracı"
     },
     "dk_union": {
@@ -2876,7 +2876,7 @@
       "notAllowed": ""
     },
     "tr_rent_free": {
-      "allowed": "Bir konutun kirası, kişi başına bir kez\nDükkan veya büro için değil",
+      "allowed": "Kiraya verdiğiniz evlerden gelen kira, hepsi için yılda tek bir tutar\nDükkân veya ofis için değil",
       "notAllowed": ""
     },
     "tr_rent_costs": {
@@ -2920,8 +2920,8 @@
       "notAllowed": "Türkiye’de yararlanılan hizmetler"
     },
     "ua_rent": {
-      "allowed": "Taşınmaz kirası, yeni düşük oranla vergilendirilir",
-      "notAllowed": "Oran değişmeden önce alınan kira"
+      "allowed": "Bir ev veya başka bir bina kirası, %5 vergilendirilir",
+      "notAllowed": "Arazi, %18 vergilendirilir: diğer gelir altına girin\nVergiyi zaten kesen bir şirketten veya şahıs işletmesinden gelen kira"
     },
     "ua_rent_before": {
       "allowed": "Eski oran geçerliyken alınan taşınmaz kirası",
@@ -2932,7 +2932,7 @@
       "notAllowed": "Aynı anda iki işveren"
     },
     "ua_education": {
-      "allowed": "Sizin veya yakın ailenizin Ukrayna’daki anaokulu, okul, kolej veya üniversite ücretleri",
+      "allowed": "Ukrayna’daki anaokulu, okul, kolej veya üniversite ücretleri; sizin, eşinizin, ebeveynlerinizin veya çocuklarınızın",
       "notAllowed": "Yurt dışındaki okullar\nYurtlar ve ek kurslar"
     },
     "ua_mortgage": {
@@ -2941,7 +2941,7 @@
     },
     "ua_life": {
       "allowed": "Beş yıl veya daha uzun süreli kendi hayat poliçeniz, bir emeklilik fonu veya emeklilik mevduatı",
-      "notAllowed": "Sağlık, araç veya seyahat sigortası"
+      "notAllowed": "Sağlık, araç veya seyahat sigortası\nTeminatsız aylar: sınır aya göre işler"
     },
     "ua_life_family": {
       "allowed": "Eşiniz, anne babanız veya çocuklarınız için poliçeler ve emeklilik ödemeleri",
@@ -2956,7 +2956,7 @@
       "notAllowed": "Yalnızca faizin sayıldığı єОселя\nSıradan bir ev alımı"
     },
     "ua_fertility": {
-      "allowed": "Sizin veya eşinizin ödediği yardımcı üreme tedavisi",
+      "allowed": "Yardımcı üreme, adınıza düzenlenmiş fişlerle",
       "notAllowed": "İlaç ve diğer tedaviler"
     },
     "ua_adoption": {
@@ -3304,7 +3304,7 @@
       "notAllowed": ""
     },
     "it_pay_bonus": {
-      "allowed": "İşvereninin ücret ödemediği çalışanlar\nVergi borcunuz olmasa bile ödenir",
+      "allowed": "Bu primleri maaşında almamış çalışanlar\nVergi borcunuz olmasa bile ödenir",
       "notAllowed": ""
     },
     "de_alimony": {
@@ -3336,7 +3336,7 @@
       "notAllowed": "Tadilat olarak da talep edilen inşaat işleri"
     },
     "ca_caregiver": {
-      "allowed": "Engelli bir çocuk veya size bağımlı yetişkin bir akraba\nEyaletiniz de bir tane verebilir, burada sayılmaz",
+      "allowed": "Engelli bir çocuk veya size bağımlı yetişkin bir akraba",
       "notAllowed": ""
     },
     "any_business_income": {

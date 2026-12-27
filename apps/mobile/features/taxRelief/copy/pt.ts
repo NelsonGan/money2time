@@ -68,7 +68,7 @@ const pt = {
   hk_other_income:
     'Aposentadoria, pensão e outras rendas tributadas como o salário. Deixe de fora juros, dividendos e ganhos com ações, que são isentos.',
   tw_other_income:
-    'Parcela tributável da aposentadoria ou pensão e outras rendas da declaração. Para textos e palestras, contam 70% dos honorários que ultrapassarem NT$ 180.000. Juros e dividendos têm linhas próprias.',
+    'A parte tributada de uma pensão e outros rendimentos da sua declaração, também os do seu cônjuge. Dos honorários por textos e palestras, contam 70% do que ultrapassar NT$ 180.000. Juros e dividendos têm linhas próprias.',
   de_other_income:
     'Parcela tributável da aposentadoria ou pensão (Besteuerungsanteil), royalties e renda do exterior. Deixe de fora juros e dividendos, tributados à parte.',
   kr_other_income:
@@ -77,8 +77,11 @@ const pt = {
     'Royalties, renda do exterior e tudo o que é tributado junto com o salário. Informe a aposentadoria ou pensão como salário. Deixe de fora juros e dividendos, tributados à parte.',
   pensions_income:
     'Aposentadorias, pensões, renda do exterior e tudo o que é tributado junto com o salário. Deixe de fora juros e dividendos, tributados à parte.',
+  pt_other_income: 'Pensões. Deixe de fora juros e dividendos: são tributados autonomamente.',
   pension_free_income:
     'Renda do exterior e tudo o que é tributado junto com o salário. Deixe de fora a aposentadoria pública, que é isenta, e os juros e dividendos, tributados à parte.',
+  ua_income_abroad:
+    'Rendimentos do estrangeiro e qualquer outro tributado com o seu salário, que tem de declarar até 30 de abril. Deixe de fora a pensão do Estado, que não é tributada, e juros e dividendos, tributados à parte.',
   payment_dates: 'Se você paga o imposto em parcelas',
   other_dates: 'Outras datas',
   vn_rent_return: 'Declaração de aluguel (01/BĐS)',
@@ -101,7 +104,7 @@ const pt = {
   fr_other_income:
     'Aposentadorias, pensões e pensão alimentícia recebida. A dedução de 10% sobre aposentadorias e pensões é automática. Deixe de fora juros e dividendos, que são tributados à parte.',
   nl_other_income:
-    'Aposentadorias e pensões públicas e privadas, benefícios e pensão alimentícia recebida de ex-companheiro. Deixe de fora a poupança e os investimentos, tributados à parte no box 3.',
+    'Pensões do Estado e outras, subsídios e pensão de alimentos do parceiro que recebeu; a contribuição de saúde sobre a pensão de alimentos não conta aqui. Deixe de fora poupança e investimentos: são tributados à parte, no box 3.',
   es_other_income:
     'Benefícios e outras rendas sujeitas à tabela geral, incluindo o aluguel presumido de um segundo imóvel. Informe a aposentadoria ou pensão como salário. Juros e dividendos têm uma linha própria.',
   id_other_income:
@@ -137,6 +140,7 @@ const pt = {
     scale_off_income:
       'Você deduz o valor da renda antes do cálculo do imposto, conforme a tabela oficial.',
     off_tax: 'O valor é abatido diretamente do imposto.',
+    no_cash: 'Só conta se for pago com cartão ou transferência.',
     part_off_tax: 'Você abate {{percent}} do valor do imposto a pagar.',
     scale_off_tax: 'O valor é abatido do imposto conforme a tabela oficial.',
     per_day: '{{amount}} por dia.',
@@ -242,6 +246,7 @@ const pt = {
     submit: 'Compare o resultado com a estimativa daqui e envie até {{date}}.',
     pay: 'Pague o saldo até {{date}}. Se houver restituição, ela vai para sua conta bancária.',
     pay_bill: 'Aguarde a cobrança do imposto e pague até a data indicada.',
+    refund: 'O reembolso vai para a sua conta bancária.',
     keep: 'Salve a confirmação e marque a declaração como enviada.',
     kr_data:
       'A partir de 15 de janeiro, abra os dados do ajuste anual (연말정산 간소화) no Hometax.',
@@ -494,7 +499,7 @@ const pt = {
     },
     tw_rents: {
       title: 'Você mora de aluguel?',
-      info: 'Ninguém da família pode ter imóvel residencial. O aluguel deixa de contar assim que alguma parcela da renda é tributada a 20%.',
+      info: 'O agregado não pode ter casa própria, a não ser que arrende noutro sítio por trabalho, estudos ou tratamento. A renda deixa de contar assim que algum rendimento é tributado a 20%.',
     },
     tw_dependants: {
       title: 'Outras pessoas da família',
@@ -634,6 +639,7 @@ const pt = {
     },
     ca_pension: {
       title: 'Você recebe aposentadoria privada ou pagamentos de um RRIF?',
+      info: 'Indique-a em outros rendimentos. Antes dos 65 anos, só conta uma pensão vitalícia de um plano do empregador.',
     },
     ca_student: {
       title: 'Você estudou em tempo integral por 13 semanas ou mais?',
@@ -662,7 +668,7 @@ const pt = {
     },
     ca_first_home: {
       title: 'Você comprou seu primeiro imóvel em {{year}}?',
-      info: 'Você não morou em imóvel próprio neste ano nem nos quatro anos anteriores.',
+      info: 'Nem você nem o seu parceiro moraram em casa própria este ano nem nos quatro anos anteriores.',
     },
     de_status: {
       title: 'Como você declara?',
@@ -757,7 +763,7 @@ const pt = {
     },
     nl_pensioner: {
       title: 'Você já atingiu a idade da aposentadoria pública (AOW)?',
-      info: 'Neste ano, a idade é 67 anos. Escolha Sim a partir do ano seguinte ao seu aniversário de 67 anos.',
+      info: '67 anos neste ano. Escolha Sim a partir do ano seguinte ao seu aniversário; no próprio ano também recebe o crédito para idosos, que não conta aqui.',
     },
     nl_hours: {
       title: 'Você dedica 1.225 horas por ano ao seu negócio?',
@@ -782,6 +788,10 @@ const pt = {
     },
     nl_partner_income: {
       title: 'Renda anual do seu parceiro',
+    },
+    nl_lower_earner: {
+      title: 'Você ganha menos com o trabalho do que o seu parceiro?',
+      info: 'Então o crédito para pais que trabalham é seu. Se ganham o mesmo, fica com o mais velho dos dois.',
     },
     nl_young_child: {
       title: 'Mora com você algum filho menor de 12 anos?',
@@ -846,9 +856,10 @@ const pt = {
     },
     it_regime: {
       title: 'Como seu negócio é tributado?',
-      info: 'O regime de alíquota fixa (regime forfettario) cobra 15% ou, nos primeiros cinco anos de um negócio novo, 5%.',
+      info: 'Ordinário: sobre as receitas menos os custos. O regime forfetário (regime forfettario) cobra 15% ou, nos primeiros cinco anos de um negócio novo, 5%.',
       options: {
-        ordinary: 'Regime comum, receita menos despesas',
+        ordinary: 'Ordinário, como profissional liberal',
+        trade: 'Ordinário, como loja ou outro comércio',
         flat15: 'Alíquota fixa de 15%',
         flat5: 'Alíquota fixa de 5%',
       },
@@ -876,12 +887,24 @@ const pt = {
         young: 'Sim, sou inquilino jovem',
       },
     },
+    it_tenant_rent: {
+      title: 'Aluguel que você paga num ano',
+    },
+    it_before_2025: {
+      title: 'Quais destes são de antes de 2025?',
+      info: 'Com rendimento acima de € 75.000, ficam fora do limite das despesas.',
+      options: {
+        mortgage: 'O empréstimo da sua casa',
+        insurance: 'O seu seguro de vida ou de acidentes',
+        renovation: 'O que pagou pela obra de renovação',
+      },
+    },
     it_spouse: {
       title: 'Seu cônjuge ganha até € 2.840,51?',
     },
     it_family: {
       title: 'Familiares que você sustenta',
-      info: 'Filhos de até 24 anos com renda de até € 4.000 ou, acima dessa idade, de até € 2.840,51. Inclua filhos com deficiência de 30 anos ou mais no grupo de 21 a 29 anos. Seus pais devem morar com você e ter baixa renda.',
+      info: 'Filhos com rendimento de até € 4.000 até aos 24 anos, ou de até € 2.840,51 acima dessa idade. Um filho com deficiência de 30 anos ou mais conta com os de 21 a 29 anos. Pais que vivem consigo com pouco rendimento. Familiares no estrangeiro só contam para cidadãos da UE ou do EEE.',
     },
     it_whole: {
       title: 'Você usa toda a dedução por filhos?',
@@ -911,7 +934,7 @@ const pt = {
     },
     pt_jovem: {
       title: 'IRS Jovem',
-      info: 'Até 35 anos, sem constar como dependente na declaração dos pais. Conte os anos em que entregou declaração própria.',
+      info: 'Até aos 35 anos e fora da declaração dos seus pais. Conte os anos em que teve rendimentos do trabalho próprios. Não se aplica com os regimes para quem se mudou para Portugal.',
       options: {
         none: 'Não',
         first: '1º ano',
@@ -1159,15 +1182,24 @@ const pt = {
       title: 'Como seu negócio é tributado?',
       info: 'As contribuições sociais (ЄСВ) são pagas à parte e não entram nesta conta.',
       options: {
-        single: 'Imposto único, grupo 3 (5%)',
+        single: 'Imposto único, grupo 3 (5% e uma contribuição de 1%)',
         general: 'Regime geral',
         professional: 'Profissional autônomo',
+      },
+    },
+    ua_work: {
+      title: 'Quem lhe paga o salário?',
+      info: 'O pagamento do serviço (грошове забезпечення) não dá direito a reembolso de imposto.',
+      options: {
+        job: 'Um empregador',
+        military: 'Serviço militar',
+        police: 'Polícia ou serviço de socorro',
       },
     },
     ua_displaced: {
       title:
         'Você teve que se deslocar por causa da guerra, é combatente ou tem deficiência decorrente da guerra?',
-      info: 'O aluguel conta se você não tiver casa própria onde morar fora do território ocupado.',
+      info: 'Então a renda conta, quando nem você nem o seu cônjuge, pais ou filhos têm casa própria fora do território ocupado nem recebem apoio à habitação.',
     },
     ua_family: {
       title: 'Seguro de vida da família',
@@ -1401,7 +1433,7 @@ const pt = {
     },
     ca_oas: {
       title: 'Valor recebido de Old Age Security',
-      info: 'Campo 18 do T4A(OAS). Quem tem renda líquida acima de $ 95.323 em 2026 ou $ 97.801 em 2027 devolve parte do benefício.',
+      info: 'Campo 18 do seu T4A(OAS). Indique-o também em outros rendimentos. Um rendimento líquido acima de $ 95.323 em 2026, ou de $ 97.801 em 2027, devolve parte dele.',
     },
     ie_spouse_65: {
       title: 'Seu cônjuge tem 65 anos ou mais?',
@@ -1476,7 +1508,7 @@ const pt = {
     tw_minors: 'Filhos de 7 a 17 anos',
     tw_students: 'Filhos na universidade',
     tw_others: 'Pais e outros dependentes',
-    tw_over70: 'Pessoas com 70 anos ou mais, incluindo você',
+    tw_over70: 'Entre você, o cônjuge, pais e avós, os de 70 anos ou mais',
     tw_disabled: 'Pessoas com carteira de pessoa com deficiência, incluindo você',
     tw_in_care: 'Pessoas que precisam de cuidados prolongados, incluindo você',
     gb_children: 'Filhos',
@@ -1510,12 +1542,13 @@ const pt = {
     es_disabled_parents: 'Pais, 33% a 64%',
     es_severe_parents: 'Pais, 65% ou mais',
     it_parents: 'Pais ou avós que moram com você',
+    pt_shared: 'Filhos destes que vivem metade do tempo com o outro progenitor',
     pt_parents: 'Pais ou avós que moram com você',
     pt_disabled_family: 'Destes, quantos têm incapacidade de 60% ou mais',
     pl_children: 'Filhos',
     no_special: '12 anos ou mais, com necessidade de cuidados especiais',
     dk_supported: 'Filhos que moram fora e recebem pensão alimentícia de você',
-    ua_insured: 'Parentes cujo seguro de vida ou previdência você paga',
+    ua_insured: 'O seu cônjuge, pais ou filhos cujo seguro de vida ou pensão você paga',
     br_pupils: 'Pessoas com despesas de instrução pagas por você, incluindo você',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
@@ -1526,7 +1559,8 @@ const pt = {
     cn_whole: 'Dedução integral por mim',
     cn_shared: 'Metade para cada um',
     cn_siblings: 'Irmãos',
-    ca_infirm: 'Parentes adultos com doença ou deficiência que dependem de você',
+    ca_infirm:
+      'Parentes adultos com baixo rendimento que dependem de você por doença ou deficiência',
   },
   groups: {
     kr_retirement: {
@@ -1931,7 +1965,7 @@ const pt = {
     th_annuity: {
       title: 'Seguro de renda vitalícia',
       allowed:
-        'Apólices de dez anos ou mais que pagam renda a partir dos 55 anos\nPrimeiro usa o saldo do limite do seguro de vida',
+        'Apólices de renda de dez anos ou mais que pagam a partir dos 55 anos\nPrimeiro usam o que sobrar do limite do seguro de vida',
       not_allowed: 'Seguro de vida comum',
     },
     th_nsf: {
@@ -1975,7 +2009,7 @@ const pt = {
     th_new_home: {
       title: 'Construção de casa nova',
       allowed:
-        'Contrato assinado de 9 de abril de 2024 a 31 de dezembro de 2025, no ano de conclusão da casa\nSó os milhões inteiros do valor pago',
+        'Contrato assinado de 9 de abril de 2024 a 31 de dezembro de 2025, no ano em que a casa fica pronta\nSó contam os milhões inteiros do preço',
       not_allowed: 'Reforma\nContratos assinados depois desse prazo',
     },
     th_art: {
@@ -2152,17 +2186,19 @@ const pt = {
     tw_rent: {
       title: 'Aluguel',
       allowed: 'Aluguel da sua casa ou da moradia de filho que estuda\nAlojamento estudantil',
-      not_allowed: 'Parcela coberta por auxílio-aluguel\nImóvel usado para o negócio',
+      not_allowed:
+        'Parcela coberta por um subsídio de renda\nUma casa usada para negócio, ou no estrangeiro',
     },
     tw_tuition: {
       title: 'Mensalidades do ensino superior',
       allowed: 'Mensalidades de filho em universidade ou faculdade, inclusive no exterior',
       not_allowed:
-        'Suas mensalidades ou as do cônjuge\nOs três primeiros anos de um curso superior de cinco anos',
+        'As suas propinas ou as do cônjuge\nOs três primeiros anos de um curso superior de cinco anos\nO que o Governo pagou delas',
     },
     tw_social: {
       title: 'Seguro-saúde e seguro social',
-      allowed: 'Seguro nacional de saúde, seguro do trabalho e previdência nacional da família',
+      allowed:
+        'Seguro nacional de saúde, de trabalho e de pensão nacional para você, cônjuge, pais e filhos',
       not_allowed: 'Parte do empregador',
     },
     tw_insurance: {
@@ -2178,7 +2214,8 @@ const pt = {
     },
     tw_mortgage: {
       title: 'Juros do financiamento imobiliário',
-      allowed: 'Juros do financiamento da casa própria que excedem a dedução de poupança',
+      allowed:
+        'Juros do empréstimo bancário que comprou a sua casa, onde um de vocês está registado, acima da sua dedução de poupança',
       not_allowed: 'Empréstimos para reforma e consumo\nImóvel que você aluga a terceiros',
     },
     tw_disaster: {
@@ -2198,7 +2235,7 @@ const pt = {
     },
     tw_political: {
       title: 'Doações políticas',
-      allowed: 'Candidatos, partidos e grupos políticos registrados',
+      allowed: 'Candidatos registrados, até NT$ 100.000 cada, partidos e grupos políticos',
       not_allowed: 'Partidos com menos de 1% dos votos na última eleição',
     },
     gb_interest: {
@@ -2704,7 +2741,8 @@ const pt = {
     },
     ca_home_buyers: {
       title: 'Valor pela compra da casa própria',
-      allowed: 'Seu primeiro imóvel, no ano da compra',
+      allowed:
+        'A sua primeira casa, no ano em que a comprou\nUm só valor pela casa, partilhado por todos os que a compraram',
     },
     ca_workers_benefit: {
       title: 'Benefício para trabalhadores',
@@ -2726,7 +2764,8 @@ const pt = {
       title: 'Cuidados infantis',
       allowed:
         'Creche, babá ou acampamento diurno para você poder trabalhar\nQuem ganha menos no casal pede a dedução',
-      not_allowed: 'Mensalidades escolares e aulas de esporte\nParente menor de 18 anos',
+      not_allowed:
+        'Propinas escolares e aulas de desporto\nUm familiar com menos de 18 anos como cuidador\nCuidados a uma criança de 17 anos',
     },
     ca_union: {
       title: 'Taxas sindicais e profissionais',
@@ -2927,7 +2966,7 @@ const pt = {
     de_energy: {
       title: 'Reforma para eficiência energética',
       allowed:
-        'Custo total do isolamento, das janelas ou do aquecimento, repetido em cada um dos três anos\nSua casa própria com mais de 10 anos',
+        'O custo total do isolamento, das janelas ou do aquecimento: indique-o de novo em cada um dos três anos\nA sua casa própria, com mais de 10 anos',
       not_allowed: 'Imóvel alugado a terceiros\nObras com subsídios públicos',
     },
     de_donations: {
@@ -3000,7 +3039,7 @@ const pt = {
     fr_union: {
       title: 'Contribuições sindicais',
       allowed: 'Sindicatos de empregados e aposentados',
-      not_allowed: 'Acumular com despesas reais de trabalho que já incluem as contribuições',
+      not_allowed: 'Quotas que já conta nas despesas reais de trabalho',
     },
     fr_sme: {
       title: 'Ações de pequenas empresas',
@@ -3059,7 +3098,7 @@ const pt = {
     nl_mortgage: {
       title: 'Juros do financiamento imobiliário',
       allowed:
-        'Juros do financiamento da casa onde você mora\nCartório, avaliação e consultoria para o financiamento',
+        'Juros do empréstimo da casa onde mora, no máximo durante 30 anos\nEmpréstimos desde 2013 só se os pagar mês a mês\nNotário, avaliação e aconselhamento para o empréstimo',
       not_allowed: 'Amortização do financiamento\nCorretagem imobiliária e despesas de reforma',
     },
     nl_commute: {
@@ -3087,8 +3126,9 @@ const pt = {
     nl_medicine: {
       title: 'Remédios, aparelhos e transporte',
       allowed:
-        'Medicamentos prescritos, aparelhos auditivos e idas ao médico\nDieta ou ajuda em casa por prescrição médica',
-      not_allowed: 'Óculos, cadeiras de rodas e scooters de mobilidade\nPrêmios de seguro-saúde',
+        'Medicamentos prescritos, aparelhos auditivos e deslocações ao médico\nO valor fixado para uma dieta prescrita',
+      not_allowed:
+        'Óculos, cadeiras de rodas e scooters de mobilidade\nA ajuda doméstica, que tem um limiar próprio\nPrémios do seguro de saúde',
     },
     nl_gifts: {
       title: 'Doações avulsas',
@@ -3097,7 +3137,8 @@ const pt = {
     },
     nl_gifts_periodic: {
       title: 'Doações por acordo escrito',
-      allowed: 'O mesmo valor todo ano por pelo menos cinco anos, conforme acordo escrito',
+      allowed:
+        'O mesmo valor todos os anos durante pelo menos cinco anos, por acordo escrito com uma ANBI ou um clube de 25 membros ou mais',
       not_allowed: 'Doações anteriores à assinatura',
     },
     nl_alimony: {
@@ -3107,7 +3148,8 @@ const pt = {
     },
     nl_weekend_care: {
       title: 'Cuidados de parente com deficiência',
-      allowed: 'Dias em que filho ou irmão que vive em instituição fica na sua casa',
+      allowed:
+        'Dias em que um filho, irmão ou irmã de 21 anos ou mais que vive numa instituição fica consigo',
       not_allowed: 'Despesas reembolsadas',
     },
     es_savings: {
@@ -3285,24 +3327,25 @@ const pt = {
     },
     it_mortgage: {
       title: 'Juros do financiamento imobiliário',
-      allowed: 'Juros e taxas de cartório do financiamento da residência principal',
+      allowed:
+        'Juros e custos notariais do empréstimo da sua residência principal, a sua parte se pediram juntos\nUma casa onde passou a morar no prazo de um ano após a compra',
       not_allowed: 'Segundo imóvel\nTaxas de cartório da compra',
     },
     it_renovation: {
       title: 'Reforma da residência principal',
       allowed:
-        'Custo total da obra, repetido em cada um dos dez anos\nPagamento por transferência especial (bonifico parlante)',
+        'O custo total da obra: indique-o de novo em cada um dos dez anos\nPago com a transferência especial (bonifico parlante)',
       not_allowed: 'Manutenção comum do seu apartamento\nPagamento em dinheiro ou cartão',
     },
     it_renovation_other: {
       title: 'Reforma de outros imóveis',
-      allowed: 'Custo total da obra, repetido em cada um dos dez anos',
+      allowed: 'O custo total da obra: indique-o de novo em cada um dos dez anos',
       not_allowed: 'Manutenção comum do seu apartamento\nPagamento em dinheiro ou cartão',
     },
     it_furniture: {
       title: 'Móveis e eletrodomésticos',
       allowed:
-        'Compras para o imóvel que você reforma, pelo valor integral em cada um dos dez anos',
+        'Comprados para uma casa que renova: indique de novo o custo total em cada um dos dez anos',
       not_allowed: 'Sem reforma\nPagamento em dinheiro',
     },
     it_school: {
@@ -3445,7 +3488,8 @@ const pt = {
     pt_rent: {
       title: 'Rendas de habitação permanente',
       allowed: 'Contrato de arrendamento registrado da habitação onde você mora',
-      not_allowed: 'Segunda habitação\nParcela paga por subsídio',
+      not_allowed:
+        'Uma segunda habitação\nA parte paga por um subsídio\nJuros do crédito à habitação também: só conta o maior dos dois',
     },
     pt_loan: {
       title: 'Juros de dívidas da habitação',
@@ -3480,7 +3524,7 @@ const pt = {
     },
     pt_donations: {
       title: 'Donativos',
-      allowed: 'Dinheiro doado a entidades sociais, culturais ou religiosas',
+      allowed: 'Dinheiro doado a entidades sociais e culturais',
       not_allowed: 'Bens\nEntidades fora da lista oficial',
     },
     pt_disability_education: {
@@ -3710,7 +3754,7 @@ const pt = {
       title: 'Poupança para aposentadoria',
       allowed: 'Seu próprio plano de previdência ou conta IPS',
       not_allowed:
-        'Poupança em ISK\nValores acima do que seu negócio permite se o empregador contribui para sua previdência',
+        'Poupança num ISK\nMais do que uma parte do lucro do seu negócio, quando um emprego desconta para uma pensão sua',
     },
     se_support: {
       title: 'Pensão para ex-cônjuge',
@@ -3778,7 +3822,7 @@ const pt = {
     },
     no_young: {
       title: 'Dedução para jovens trabalhadores',
-      allowed: 'Pessoas sorteadas para o teste, com valor menor para salários mais altos',
+      allowed: 'Jovens escolhidos por sorteio para o teste, menos com salário mais alto',
     },
     no_pension: {
       title: 'Crédito por aposentadoria',
@@ -3888,7 +3932,8 @@ const pt = {
     dk_pension: {
       title: 'Previdência privada (ratepension)',
       allowed: 'Suas contribuições para uma ratepension',
-      not_allowed: 'Aldersopsparing\nValores já descontados do salário',
+      not_allowed:
+        'Aldersopsparing\nO que o seu salário já pagou: uma ratepension aí usa o mesmo limite',
     },
     dk_interest: {
       title: 'Juros de empréstimos',
@@ -3899,7 +3944,7 @@ const pt = {
     dk_commuting: {
       title: 'Trajeto até o trabalho',
       allowed:
-        'Por dia de trabalho, o que passar de 24 km de ida e volta por qualquer meio de transporte',
+        'Cada dia de trabalho presencial, acima de 24 km de ida e volta, em qualquer transporte\nAcima de 120 km por dia, indique metade dos quilómetros',
       not_allowed: 'Dias em casa ou de licença médica\nCarro da empresa',
     },
     dk_union: {
@@ -3969,7 +4014,8 @@ const pt = {
     },
     tr_rent_free: {
       title: 'Aluguel isento',
-      allowed: 'Aluguel residencial, uma vez por pessoa\nNão vale para loja ou escritório',
+      allowed:
+        'Renda das casas que dá de arrendamento, um só valor por ano para todas\nNão vale para loja ou escritório',
     },
     tr_rent_costs: {
       title: 'Despesas fixas de aluguel',
@@ -4024,8 +4070,9 @@ const pt = {
     },
     ua_rent: {
       title: 'Aluguéis recebidos',
-      allowed: 'Aluguel de imóvel tributado pela nova alíquota reduzida',
-      not_allowed: 'Aluguel recebido antes da mudança de alíquota',
+      allowed: 'Renda de uma casa ou outro edifício, tributada a 5%',
+      not_allowed:
+        'Terreno, tributado a 18%: indique-o em outros rendimentos\nRenda paga por uma empresa ou empresário em nome individual, que já retém o imposto',
     },
     ua_rent_before: {
       title: 'Aluguel antes de 23 de out. de 2026',
@@ -4040,7 +4087,7 @@ const pt = {
     ua_education: {
       title: 'Educação',
       allowed:
-        'Mensalidades de jardim de infância, escola, faculdade ou universidade na Ucrânia para você ou familiares próximos',
+        'Propinas de um jardim de infância, escola, colégio ou universidade da Ucrânia, para você, cônjuge, pais ou filhos',
       not_allowed: 'Escolas no exterior\nAlojamentos e cursos extras',
     },
     ua_mortgage: {
@@ -4053,7 +4100,8 @@ const pt = {
       title: 'Seguro de vida e previdência',
       allowed:
         'Seu seguro de vida de cinco anos ou mais, fundo de previdência ou depósito previdenciário',
-      not_allowed: 'Seguro de saúde, carro ou viagem',
+      not_allowed:
+        'Seguro de saúde, automóvel ou viagem\nMeses sem cobertura: o limite conta-se por mês',
     },
     ua_life_family: {
       title: 'Seguro de vida e previdência familiar',
@@ -4072,7 +4120,7 @@ const pt = {
     },
     ua_fertility: {
       title: 'Tratamento de fertilidade',
-      allowed: 'Reprodução assistida paga por você ou seu cônjuge',
+      allowed: 'Reprodução medicamente assistida, com os recibos em seu nome',
       not_allowed: 'Medicamentos e outros tratamentos',
     },
     ua_adoption: {
@@ -4525,7 +4573,7 @@ const pt = {
     it_pay_bonus: {
       title: 'Adicionais para salários mais baixos',
       allowed:
-        'Empregados que não receberam os adicionais do empregador\nVocê recebe mesmo sem imposto a pagar',
+        'Empregados que não receberam estes bónus no salário\nPago mesmo que não tenha imposto a pagar',
     },
     de_alimony: {
       title: 'Pensão para ex-cônjuge',
@@ -4566,8 +4614,7 @@ const pt = {
     },
     ca_caregiver: {
       title: 'Valor para cuidador',
-      allowed:
-        'Filho com deficiência ou parente adulto que depende de você\nSua província também pode conceder um valor, que não entra aqui',
+      allowed: 'Um filho com deficiência ou um parente adulto que depende de você',
     },
     any_business_income: {
       title: 'Receita do negócio',

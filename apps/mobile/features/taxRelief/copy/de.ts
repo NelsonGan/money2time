@@ -70,7 +70,7 @@ const de = {
   hk_other_income:
     'Renten und sonstige Einkünfte, die wie dein Gehalt besteuert werden. Lass Zinsen, Dividenden und Aktiengewinne weg. Sie sind steuerfrei.',
   tw_other_income:
-    'Der steuerpflichtige Teil deiner Rente und sonstige Einkünfte in deiner Steuererklärung. Bei Autoren- und Vortragshonoraren zählen 70 % des Teils über 180.000 NT$. Für Zinsen und Dividenden gibt es eigene Zeilen.',
+    'Der steuerpflichtige Teil deiner Rente und sonstige Einkünfte in deiner Steuererklärung, auch die deines Ehepartners. Bei Autoren- und Vortragshonoraren zählen 70 % des Teils über 180.000 NT$. Für Zinsen und Dividenden gibt es eigene Zeilen.',
   de_other_income:
     'Besteuerungsanteil deiner Rente, Lizenzgebühren und ausländische Einkünfte. Lass Zinsen und Dividenden weg. Sie werden gesondert besteuert.',
   kr_other_income:
@@ -79,8 +79,11 @@ const de = {
     'Lizenzgebühren, Auslandseinkünfte und alles, was mit deinem Gehalt versteuert wird. Trage Renten beim Gehalt ein. Lass Zinsen und Dividenden weg. Sie werden getrennt besteuert.',
   pensions_income:
     'Renten, Auslandseinkünfte und alles, was mit deinem Gehalt versteuert wird. Lass Zinsen und Dividenden weg. Sie werden getrennt besteuert.',
+  pt_other_income: 'Renten. Lass Zinsen und Dividenden weg: Sie werden getrennt besteuert.',
   pension_free_income:
     'Auslandseinkünfte und alles, was mit deinem Gehalt versteuert wird. Lass die steuerfreie staatliche Rente sowie getrennt besteuerte Zinsen und Dividenden weg.',
+  ua_income_abroad:
+    'Einkünfte aus dem Ausland und alles andere, was wie dein Gehalt besteuert wird und bis zum 30. April angegeben werden muss. Lass eine staatliche Rente weg, die nicht besteuert wird, sowie Zinsen und Dividenden, die getrennt besteuert werden.',
   payment_dates: 'Falls du Steuern in Raten zahlst',
   other_dates: 'Weitere Termine',
   vn_rent_return: 'Erklärung für Mieteinnahmen (01/BĐS)',
@@ -103,7 +106,7 @@ const de = {
   fr_other_income:
     'Renten und erhaltener Unterhalt. Der Abzug von zehn Prozent auf Renten erfolgt automatisch. Lass Zinsen und Dividenden weg. Sie werden getrennt besteuert.',
   nl_other_income:
-    'Gesetzliche und sonstige Renten, Sozialleistungen und erhaltener Partnerunterhalt. Lass Ersparnisse und Kapitalanlagen weg. Sie werden in Box 3 getrennt besteuert.',
+    'Gesetzliche und sonstige Renten, Sozialleistungen und erhaltener Partnerunterhalt; der Beitrag zur Krankenversicherung auf den Unterhalt zählt hier nicht. Lass Ersparnisse und Kapitalanlagen weg: Sie werden getrennt in Box 3 besteuert.',
   es_other_income:
     'Sozialleistungen und sonstige Einkünfte zum allgemeinen Tarif einschließlich des fiktiven Mietwerts einer Zweitwohnung. Trage Renten beim Gehalt ein. Für Zinsen und Dividenden gibt es eine eigene Zeile.',
   id_other_income:
@@ -139,6 +142,7 @@ const de = {
     scale_off_income:
       'Wird nach amtlicher Tabelle vor der Besteuerung von deinem Einkommen abgezogen.',
     off_tax: 'Wird direkt von deiner Steuer abgezogen.',
+    no_cash: 'Zählt nur bei Zahlung per Karte oder Überweisung.',
     part_off_tax: 'Davon werden {{percent}} von deiner Steuer abgezogen.',
     scale_off_tax: 'Wird nach amtlicher Tabelle von deiner Steuer abgezogen.',
     per_day: '{{amount}} pro Tag.',
@@ -247,6 +251,7 @@ const de = {
       'Vergleiche das Ergebnis mit deiner Schätzung hier und reiche die Erklärung bis {{date}} ein.',
     pay: 'Zahle den Restbetrag bis {{date}}. Eine Erstattung geht auf dein Bankkonto.',
     pay_bill: 'Warte auf den Steuerbescheid und zahle bis zum angegebenen Termin.',
+    refund: 'Die Erstattung geht auf dein Bankkonto.',
     keep: 'Speichere die Bestätigung und markiere diese Erklärung als eingereicht.',
     kr_data:
       'Rufe ab dem 15. Januar die Daten zum Jahresausgleich (연말정산 간소화) auf Hometax ab.',
@@ -502,7 +507,7 @@ const de = {
     },
     tw_rents: {
       title: 'Wohnst du zur Miete?',
-      info: 'Niemand im Haushalt darf Wohneigentum haben. Sobald ein Teil des Einkommens mit 20 % besteuert wird, zählt die Miete nicht mehr.',
+      info: 'Der Haushalt darf kein Eigenheim besitzen, außer du mietest für Arbeit, Studium oder Behandlung anderswo. Die Miete zählt nicht mehr, sobald ein Einkommen mit 20 % besteuert wird.',
     },
     tw_dependants: {
       title: 'Weitere Haushaltsmitglieder',
@@ -642,6 +647,7 @@ const de = {
     },
     ca_pension: {
       title: 'Beziehst du eine private Rente oder RRIF-Zahlungen?',
+      info: 'Gib sie unter sonstige Einkünfte an. Vor 65 zählt nur eine lebenslange Rente aus dem Plan eines Arbeitgebers.',
     },
     ca_student: {
       title: 'Hast du mindestens 13 Wochen in Vollzeit studiert?',
@@ -670,7 +676,7 @@ const de = {
     },
     ca_first_home: {
       title: 'Hast du {{year}} dein erstes Eigenheim gekauft?',
-      info: 'Du hast weder dieses Jahr noch in den vier Jahren davor in einer eigenen Immobilie gewohnt.',
+      info: 'Weder du noch dein Partner habt dieses Jahr oder in den vier Jahren davor in einer eigenen Immobilie gewohnt.',
     },
     de_status: {
       title: 'Welche Veranlagungsart wählst du?',
@@ -765,7 +771,7 @@ const de = {
     },
     nl_pensioner: {
       title: 'Hast du das gesetzliche Rentenalter (AOW) erreicht?',
-      info: 'In diesem Jahr liegt es bei 67 Jahren. Wähle Ja ab dem Jahr nach deinem 67. Geburtstag.',
+      info: '67 in diesem Jahr. Wähle Ja ab dem Jahr nach deinem Geburtstag; im Jahr selbst gibt es zusätzlich die Ermäßigung für Ältere (ouderenkorting), die hier nicht mitgezählt wird.',
     },
     nl_hours: {
       title: 'Arbeitest du 1.225 Stunden im Jahr für dein Unternehmen?',
@@ -790,6 +796,10 @@ const de = {
     },
     nl_partner_income: {
       title: 'Jahreseinkommen deines Partners',
+    },
+    nl_lower_earner: {
+      title: 'Verdienst du weniger aus Arbeit als dein Partner?',
+      info: 'Dann steht dir die Steuergutschrift für arbeitende Eltern (combinatiekorting) zu. Bei gleichem Verdienst bekommt sie der Ältere von euch.',
     },
     nl_young_child: {
       title: 'Lebt ein Kind unter 12 bei dir?',
@@ -854,9 +864,10 @@ const de = {
     },
     it_regime: {
       title: 'Wie werden deine betrieblichen Einkünfte besteuert?',
-      info: 'Bei der Pauschalbesteuerung (regime forfettario) gelten 15 %, für neue Unternehmen in den ersten fünf Jahren 5 %.',
+      info: 'Regulär: auf Einnahmen abzüglich Kosten. Bei der Pauschalbesteuerung (regime forfettario) gelten 15 %, für neue Unternehmen in den ersten fünf Jahren 5 %.',
       options: {
-        ordinary: 'Regulär, auf Honorare abzüglich Kosten',
+        ordinary: 'Regulär, als freier Beruf',
+        trade: 'Regulär, als Laden oder anderes Gewerbe',
         flat15: 'Pauschal 15 %',
         flat5: 'Pauschal 5 %',
       },
@@ -884,12 +895,24 @@ const de = {
         young: 'Ja, als junger Mieter',
       },
     },
+    it_tenant_rent: {
+      title: 'Miete, die du im Jahr zahlst',
+    },
+    it_before_2025: {
+      title: 'Was stammt aus der Zeit vor 2025?',
+      info: 'Bei einem Einkommen über 75.000 € bleiben sie außerhalb der Ausgabengrenze.',
+      options: {
+        mortgage: 'Das Darlehen für dein Zuhause',
+        insurance: 'Deine Lebens- oder Unfallversicherung',
+        renovation: 'Was du für die Renovierung gezahlt hast',
+      },
+    },
     it_spouse: {
       title: 'Verdient dein Ehepartner höchstens 2.840,51 €?',
     },
     it_family: {
       title: 'Angehörige, die du unterstützt',
-      info: 'Für Kinder bis 24 gilt eine Einkommensgrenze von 4.000 €, für ältere von 2.840,51 €. Kinder mit Behinderung ab 30 zählen zur Gruppe der 21- bis 29-Jährigen. Eltern leben bei dir und haben wenig Einkommen.',
+      info: 'Kinder mit einem Einkommen bis 4.000 € bis zum Alter von 24, darüber bis 2.840,51 €. Ein behindertes Kind ab 30 zählt zu denen von 21 bis 29. Eltern, die mit dir wohnen und wenig Einkommen haben. Verwandte im Ausland zählen nur für Bürger der EU oder des EWR.',
     },
     it_whole: {
       title: 'Machst du die Kinder in voller Höhe geltend?',
@@ -919,7 +942,7 @@ const de = {
     },
     pt_jovem: {
       title: 'IRS Jovem',
-      info: 'Bis 35, wenn du nicht in der Steuererklärung deiner Eltern aufgeführt bist. Zähle die Jahre, in denen du eine eigene Erklärung abgegeben hast.',
+      info: 'Bis 35 und nicht in der Erklärung deiner Eltern. Zähle die Jahre mit eigenem Arbeitseinkommen. Nicht mit den Regelungen für Personen, die nach Portugal gezogen sind.',
       options: {
         none: 'Nein',
         first: '1. Jahr',
@@ -1167,14 +1190,23 @@ const de = {
       title: 'Wie werden deine betrieblichen Einkünfte besteuert?',
       info: 'Sozialbeiträge (ЄСВ) zahlst du gesondert, sie sind hier nicht eingerechnet.',
       options: {
-        single: 'Einheitssteuer, Gruppe 3 (5 %)',
+        single: 'Einheitssteuer, Gruppe 3 (5 % und 1 % Abgabe)',
         general: 'Allgemeines System',
         professional: 'Freier Beruf',
       },
     },
+    ua_work: {
+      title: 'Wer zahlt dein Gehalt?',
+      info: 'Dienstbezüge (грошове забезпечення) geben keinen Sozialfreibetrag.',
+      options: {
+        job: 'Ein Arbeitgeber',
+        military: 'Militärdienst',
+        police: 'Polizei oder Rettungsdienst',
+      },
+    },
     ua_displaced: {
       title: 'Bist du vertrieben, Kriegsteilnehmer oder hast du eine kriegsbedingte Behinderung?',
-      info: 'Die Miete zählt dann, wenn du außerhalb der besetzten Gebiete kein bewohnbares Eigenheim hast.',
+      info: 'Dann zählt die Miete, wenn weder du noch dein Ehepartner, deine Eltern oder Kinder außerhalb der besetzten Gebiete ein Eigenheim besitzen oder Wohnleistungen erhalten.',
     },
     ua_family: {
       title: 'Lebensversicherung für deine Familie',
@@ -1408,7 +1440,7 @@ const de = {
     },
     ca_oas: {
       title: 'Erhaltene Old Age Security',
-      info: 'Feld 18 deines T4A(OAS). Bei einem Nettoeinkommen über 95.323 $ im Jahr 2026 oder 97.801 $ im Jahr 2027 zahlst du einen Teil zurück.',
+      info: 'Feld 18 deines T4A(OAS). Gib es auch unter sonstige Einkünfte an. Bei einem Nettoeinkommen über 95.323 $ im Jahr 2026 oder 97.801 $ im Jahr 2027 zahlst du einen Teil zurück.',
     },
     ie_spouse_65: {
       title: 'Ist dein Ehepartner mindestens 65?',
@@ -1483,7 +1515,7 @@ const de = {
     tw_minors: 'Deine Kinder von 7 bis 17',
     tw_students: 'Kinder im Studium',
     tw_others: 'Eltern und andere Unterhaltsberechtigte',
-    tw_over70: 'Davon ab 70, dich mitgezählt',
+    tw_over70: 'Von dir, deinem Ehepartner, Eltern und Großeltern ab 70 Jahren',
     tw_disabled: 'Davon mit Behindertenausweis, dich mitgezählt',
     tw_in_care: 'Davon dauerhaft pflegebedürftig, dich mitgezählt',
     gb_children: 'Kinder',
@@ -1517,12 +1549,14 @@ const de = {
     es_disabled_parents: 'Eltern, 33-64 %',
     es_severe_parents: 'Eltern, mindestens 65 %',
     it_parents: 'Eltern oder Großeltern, die bei dir leben',
+    pt_shared: 'Davon Kinder, die die Hälfte der Zeit beim anderen Elternteil leben',
     pt_parents: 'Eltern oder Großeltern, die bei dir leben',
     pt_disabled_family: 'Davon mit einer Behinderung von mindestens 60 %',
     pl_children: 'Kinder',
     no_special: 'Ab 12 mit besonderem Betreuungsbedarf',
     dk_supported: 'Auswärts lebende Kinder, für die du Unterhalt zahlst',
-    ua_insured: 'Angehörige, für deren Lebensversicherung oder Altersvorsorge du zahlst',
+    ua_insured:
+      'Dein Ehepartner, deine Eltern oder Kinder, für deren Lebensversicherung oder Rente du zahlst',
     br_pupils: 'Personen, für die du Schulgeld zahlst, dich selbst eingeschlossen',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
@@ -1533,7 +1567,8 @@ const de = {
     cn_whole: 'Von mir in voller Höhe geltend gemacht',
     cn_shared: 'Je zur Hälfte aufgeteilt',
     cn_siblings: 'Geschwister',
-    ca_infirm: 'Erwachsene Angehörige mit Krankheit oder Behinderung, die auf dich angewiesen sind',
+    ca_infirm:
+      'Erwachsene Angehörige mit geringem Einkommen, die wegen Krankheit oder Behinderung auf dich angewiesen sind',
   },
   groups: {
     kr_retirement: {
@@ -1942,7 +1977,7 @@ const de = {
     th_annuity: {
       title: 'Rentenversicherung',
       allowed:
-        'Rentenversicherungen mit mindestens zehn Jahren Laufzeit und Auszahlung ab 55\nZunächst wird der restliche Höchstbetrag der Lebensversicherung ausgeschöpft',
+        'Rentenversicherungen mit zehn Jahren Laufzeit oder mehr, die ab 55 auszahlen\nSie nutzen zuerst den Spielraum, der bei der Lebensversicherung übrig bleibt',
       not_allowed: 'Gewöhnliche Lebensversicherung',
     },
     th_nsf: {
@@ -1988,7 +2023,7 @@ const de = {
     th_new_home: {
       title: 'Neubau eines Eigenheims',
       allowed:
-        'Vom 9. April 2024 bis 31. Dezember 2025 geschlossener Vertrag, im Jahr der Fertigstellung des Hauses\nNur volle Millionen des gezahlten Betrags',
+        'Ein Vertrag, unterschrieben vom 9. April 2024 bis 31. Dezember 2025, im Jahr der Fertigstellung des Hauses\nNur die vollen Millionen des Preises zählen',
       not_allowed: 'Renovierung\nSpäter geschlossene Verträge',
     },
     th_art: {
@@ -2166,17 +2201,19 @@ const de = {
     tw_rent: {
       title: 'Miete',
       allowed: 'Miete für deine Wohnung oder die eines studierenden Kindes\nWohnheim',
-      not_allowed: 'Durch Mietzuschuss gedeckter Anteil\nGewerblich genutzte Wohnung',
+      not_allowed:
+        'Durch Mietzuschuss gedeckter Anteil\nGewerblich genutzte Wohnung oder Wohnung im Ausland',
     },
     tw_tuition: {
       title: 'Studiengebühren',
       allowed: 'Gebühren für ein Kind an einer Universität oder Hochschule, auch im Ausland',
       not_allowed:
-        'Deine eigenen Gebühren oder die deines Ehepartners\nDie ersten drei Jahre einer fünfjährigen College-Ausbildung',
+        'Deine eigenen Gebühren oder die deines Ehepartners\nDie ersten drei Jahre eines fünfjährigen Colleges\nWas der Staat davon bezahlt hat',
     },
     tw_social: {
       title: 'Kranken- & Sozialversicherung',
-      allowed: 'Gesetzliche Kranken-, Arbeitnehmer- und Rentenversicherung für den Haushalt',
+      allowed:
+        'Nationale Kranken-, Arbeits- und Rentenversicherung für dich, deinen Ehepartner, Eltern und Kinder',
       not_allowed: 'Arbeitgeberanteil',
     },
     tw_insurance: {
@@ -2195,7 +2232,7 @@ const de = {
     tw_mortgage: {
       title: 'Zinsen für Wohnungsdarlehen',
       allowed:
-        'Zinsen für den Kredit zum Kauf deines Eigenheims, soweit sie den Abzug für Spareinkünfte übersteigen',
+        'Zinsen für das Bankdarlehen, mit dem du dein Eigenheim gekauft hast, in dem einer von euch gemeldet ist, über deinem Sparabzug',
       not_allowed: 'Renovierungs- und Verbraucherkredite\nVermieteter Wohnraum',
     },
     tw_disaster: {
@@ -2215,7 +2252,8 @@ const de = {
     },
     tw_political: {
       title: 'Politische Spenden',
-      allowed: 'Registrierte Kandidaten, Parteien und politische Gruppen',
+      allowed:
+        'Registrierte Kandidaten bis 100.000 NT$ je Kandidat, Parteien und politische Gruppen',
       not_allowed: 'Parteien mit weniger als 1 % der Stimmen bei der letzten Wahl',
     },
     gb_interest: {
@@ -2731,7 +2769,8 @@ const de = {
     },
     ca_home_buyers: {
       title: 'Betrag für Immobilienkäufer',
-      allowed: 'Dein erstes Eigenheim im Kaufjahr',
+      allowed:
+        'Dein erstes Eigenheim, im Jahr des Kaufs\nEin Betrag für das Haus, geteilt von allen, die es gekauft haben',
     },
     ca_workers_benefit: {
       title: 'Canada Workers Benefit',
@@ -2752,7 +2791,8 @@ const de = {
       title: 'Kinderbetreuung',
       allowed:
         'Kita, Kinderbetreuung zu Hause oder Tagesferienlager, damit du arbeiten kannst\nVom Partner mit dem geringeren Einkommen geltend gemacht',
-      not_allowed: 'Schulgeld und Sportunterricht\nAngehörige unter 18',
+      not_allowed:
+        'Schulgeld und Sportunterricht\nEin Angehöriger unter 18 als Betreuer\nBetreuung eines 17-jährigen Kindes',
     },
     ca_union: {
       title: 'Gewerkschafts- & Berufsbeiträge',
@@ -2958,7 +2998,7 @@ const de = {
     de_energy: {
       title: 'Energetische Maßnahmen',
       allowed:
-        'Gesamtkosten für Dämmung, Fenster oder Heizung in jedem der drei Jahre erneut angeben\nSelbst genutztes Wohneigentum, das älter als zehn Jahre ist',
+        'Die vollen Kosten für Dämmung, Fenster oder Heizung: Gib sie in jedem der drei Jahre erneut an\nDein eigenes Haus, älter als 10 Jahre',
       not_allowed: 'Vermieteter Wohnraum\nÖffentlich geförderte Maßnahmen',
     },
     de_donations: {
@@ -3028,8 +3068,7 @@ const de = {
     fr_union: {
       title: 'Gewerkschaftsbeiträge',
       allowed: 'Gewerkschaften für Beschäftigte und Rentner',
-      not_allowed:
-        'Zusammen mit tatsächlichen Berufskosten, in denen die Beiträge schon enthalten sind',
+      not_allowed: 'Beiträge, die du schon bei den tatsächlichen Berufskosten ansetzt',
     },
     fr_sme: {
       title: 'Anteile an kleinen Unternehmen',
@@ -3088,7 +3127,7 @@ const de = {
     nl_mortgage: {
       title: 'Hypothekenzinsen',
       allowed:
-        'Zinsen für das Darlehen für dein selbst bewohntes Eigenheim\nNotar-, Bewertungs- und Beratungskosten für das Darlehen',
+        'Zinsen für das Darlehen für dein selbst bewohntes Eigenheim, höchstens 30 Jahre lang\nDarlehen seit 2013 nur, wenn du sie monatlich tilgst\nNotar-, Bewertungs- und Beratungskosten für das Darlehen',
       not_allowed: 'Tilgung des Darlehens\nMaklerkosten und Renovierungsrechnungen',
     },
     nl_commute: {
@@ -3117,8 +3156,9 @@ const de = {
     nl_medicine: {
       title: 'Medikamente, Hilfsmittel & Fahrten',
       allowed:
-        'Verordnete Medikamente, Hörgeräte und Arztfahrten\nÄrztlich verordnete Diät oder Haushaltshilfe',
-      not_allowed: 'Brillen, Rollstühle und Elektromobile\nKrankenversicherungsbeiträge',
+        'Verschriebene Medikamente, Hörgeräte und Fahrten zum Arzt\nDer feste Betrag für eine Diät auf ärztliche Verordnung',
+      not_allowed:
+        'Brillen, Rollstühle und Elektromobile\nHaushaltshilfe, für die es eine eigene Schwelle gibt\nKrankenversicherungsbeiträge',
     },
     nl_gifts: {
       title: 'Einmalige Spenden',
@@ -3128,7 +3168,7 @@ const de = {
     nl_gifts_periodic: {
       title: 'Vertraglich vereinbarte Spenden',
       allowed:
-        'Laut schriftlicher Vereinbarung mindestens fünf Jahre lang jährlich derselbe Betrag',
+        'Jedes Jahr derselbe Betrag, mindestens fünf Jahre lang, per schriftlicher Vereinbarung mit einer ANBI oder einem Verein mit mindestens 25 Mitgliedern',
       not_allowed: 'Spenden vor Vertragsunterzeichnung',
     },
     nl_alimony: {
@@ -3139,7 +3179,7 @@ const de = {
     nl_weekend_care: {
       title: 'Betreuung bei Behinderung zu Hause',
       allowed:
-        'Tage, an denen ein in einer Einrichtung lebendes Kind oder Geschwisterteil bei dir wohnt',
+        'Tage, an denen ein Kind, Bruder oder eine Schwester ab 21 aus einer Einrichtung bei dir bleibt',
       not_allowed: 'Erstattete Kosten',
     },
     es_savings: {
@@ -3314,24 +3354,25 @@ const de = {
     },
     it_mortgage: {
       title: 'Hypothekenzinsen',
-      allowed: 'Zinsen und Notargebühren für das Darlehen für deinen Hauptwohnsitz',
+      allowed:
+        'Zinsen und Notargebühren für das Darlehen für deinen Hauptwohnsitz, bei gemeinsamer Kreditaufnahme dein Anteil\nEine Wohnung, in die du innerhalb eines Jahres nach dem Kauf eingezogen bist',
       not_allowed: 'Zweitwohnung\nNotargebühren für den Kauf',
     },
     it_renovation: {
       title: 'Renovierung am Hauptwohnsitz',
       allowed:
-        'Gesamtkosten der Arbeiten in jedem der zehn Jahre erneut angeben\nZahlung per Sonderüberweisung (bonifico parlante)',
+        'Die vollen Kosten der Arbeiten: Gib sie in jedem der zehn Jahre erneut an\nBezahlt per Sonderüberweisung (bonifico parlante)',
       not_allowed: 'Laufende Instandhaltung der eigenen Wohnung\nBar- und Kartenzahlungen',
     },
     it_renovation_other: {
       title: 'Renovierung weiterer Wohnungen',
-      allowed: 'Gesamtkosten der Arbeiten in jedem der zehn Jahre erneut angeben',
+      allowed: 'Die vollen Kosten der Arbeiten: Gib sie in jedem der zehn Jahre erneut an',
       not_allowed: 'Laufende Instandhaltung der eigenen Wohnung\nBar- und Kartenzahlungen',
     },
     it_furniture: {
       title: 'Möbel & Haushaltsgeräte',
       allowed:
-        'Für eine Wohnung gekauft, die du renovierst. In jedem der zehn Jahre erneut den vollen Betrag angeben',
+        'Gekauft für eine Wohnung, die du renovierst: Gib die vollen Kosten in jedem der zehn Jahre erneut an',
       not_allowed: 'Ohne Renovierung\nBarzahlungen',
     },
     it_school: {
@@ -3472,7 +3513,8 @@ const de = {
     pt_rent: {
       title: 'Miete',
       allowed: 'Registrierter Mietvertrag für deine selbst bewohnte Wohnung',
-      not_allowed: 'Zweitwohnung\nDurch Zuschüsse gedeckter Teil',
+      not_allowed:
+        'Eine Zweitwohnung\nDer Teil, den ein Zuschuss zahlt\nAuch Darlehenszinsen: Nur der höhere der beiden Beträge zählt',
     },
     pt_loan: {
       title: 'Hypothekenzinsen',
@@ -3508,7 +3550,7 @@ const de = {
     },
     pt_donations: {
       title: 'Spenden',
-      allowed: 'Geldspenden an soziale, kulturelle oder religiöse Einrichtungen',
+      allowed: 'Geld für soziale und kulturelle Einrichtungen',
       not_allowed: 'Sachspenden\nEinrichtungen außerhalb der offiziellen Liste',
     },
     pt_disability_education: {
@@ -3741,7 +3783,7 @@ const de = {
       title: 'Altersvorsorge',
       allowed: 'Deine eigene Rentenversicherung oder dein IPS-Konto',
       not_allowed:
-        'Sparguthaben auf einem ISK\nBei Rentenbeiträgen des Arbeitgebers der Teil über dem für dein Gewerbe zulässigen Betrag',
+        'Sparen in einem ISK\nMehr als ein Anteil deines Unternehmensgewinns, wenn ein Arbeitgeber in eine Rente für dich einzahlt',
     },
     se_support: {
       title: 'Unterhalt an frühere Ehepartner',
@@ -3809,7 +3851,7 @@ const de = {
     },
     no_young: {
       title: 'Abzug für junge Erwerbstätige',
-      allowed: 'Für den Modellversuch ausgeloste Personen, bei höherem Gehalt weniger',
+      allowed: 'Per Los für den Versuch ausgewählte junge Menschen, weniger bei höherem Gehalt',
     },
     no_pension: {
       title: 'Rentengutschrift',
@@ -3918,7 +3960,8 @@ const de = {
     dk_pension: {
       title: 'Private Rente (ratepension)',
       allowed: 'Deine eigenen Einzahlungen in eine ratepension',
-      not_allowed: 'Aldersopsparing\nBereits über das Gehalt eingezahlte Beträge',
+      not_allowed:
+        'Aldersopsparing\nWas über dein Gehalt schon eingezahlt wurde: Eine ratepension dort verbraucht dieselbe Grenze',
     },
     dk_interest: {
       title: 'Kreditzinsen',
@@ -3928,7 +3971,7 @@ const de = {
     dk_commuting: {
       title: 'Arbeitsweg',
       allowed:
-        'Jeder Arbeitstag vor Ort bei über 24 km Hin- und Rückweg, unabhängig vom Verkehrsmittel',
+        'Jeder Arbeitstag vor Ort bei über 24 km Hin- und Rückweg, unabhängig vom Verkehrsmittel\nBei über 120 km am Tag gib die Hälfte der Kilometer an',
       not_allowed: 'Tage zu Hause oder Krankheitstage\nFirmenwagen',
     },
     dk_union: {
@@ -4000,7 +4043,8 @@ const de = {
     },
     tr_rent_free: {
       title: 'Steuerfreie Mieteinnahmen',
-      allowed: 'Miete für Wohnraum, einmal pro Person\nNicht für Läden oder Büros',
+      allowed:
+        'Miete aus vermieteten Wohnungen, ein Betrag pro Jahr für alle zusammen\nNicht für Läden oder Büros',
     },
     tr_rent_costs: {
       title: 'Kostenpauschale für Vermietung',
@@ -4057,8 +4101,9 @@ const de = {
     },
     ua_rent: {
       title: 'Mieteinnahmen',
-      allowed: 'Zum neuen niedrigeren Satz besteuerte Immobilienmieten',
-      not_allowed: 'Vor der Satzänderung erhaltene Miete',
+      allowed: 'Miete für ein Haus oder ein anderes Gebäude, mit 5 % besteuert',
+      not_allowed:
+        'Grundstücke, mit 18 % besteuert: Gib sie unter sonstige Einkünfte an\nMiete von einem Unternehmen oder Einzelunternehmer, der die Steuer schon einbehält',
     },
     ua_rent_before: {
       title: 'Miete vor dem 23. Oktober 2026',
@@ -4074,7 +4119,7 @@ const de = {
     ua_education: {
       title: 'Bildung',
       allowed:
-        'Gebühren für ukrainische Kindergärten, Schulen, Colleges oder Hochschulen für dich oder nahe Angehörige',
+        'Gebühren für einen ukrainischen Kindergarten, eine Schule, ein College oder eine Hochschule für dich, deinen Ehepartner, Eltern oder Kinder',
       not_allowed: 'Schulen im Ausland\nWohnheime und Zusatzkurse',
     },
     ua_mortgage: {
@@ -4087,7 +4132,8 @@ const de = {
       title: 'Lebensversicherung & Rente',
       allowed:
         'Eigene Lebensversicherung mit mindestens fünf Jahren Laufzeit, Pensionsfonds oder Rentenspareinlage',
-      not_allowed: 'Kranken-, Kfz- oder Reiseversicherung',
+      not_allowed:
+        'Kranken-, Auto- oder Reiseversicherung\nMonate ohne Versicherungsschutz: Die Grenze gilt pro Monat',
     },
     ua_life_family: {
       title: 'Familie: Lebensversicherung & Rente',
@@ -4106,7 +4152,7 @@ const de = {
     },
     ua_fertility: {
       title: 'Kinderwunschbehandlung',
-      allowed: 'Von dir oder deinem Ehepartner bezahlte assistierte Fortpflanzung',
+      allowed: 'Künstliche Befruchtung, mit Belegen auf deinen Namen',
       not_allowed: 'Medikamente und andere Behandlungen',
     },
     ua_adoption: {
@@ -4569,7 +4615,7 @@ const de = {
     it_pay_bonus: {
       title: 'Zuschläge bei niedrigem Gehalt',
       allowed:
-        'Beschäftigte, deren Arbeitgeber die Zuschläge nicht gezahlt hat\nAuszahlung auch ohne Steuerschuld',
+        'Beschäftigte, die diese Zuschläge nicht mit ihrem Gehalt bekommen haben\nAuszahlung auch ohne Steuerschuld',
     },
     de_alimony: {
       title: 'Unterhalt an geschiedene Ehegatten',
@@ -4611,7 +4657,7 @@ const de = {
     ca_caregiver: {
       title: 'Betrag für pflegende Angehörige',
       allowed:
-        'Kind mit Behinderung oder erwachsener Angehöriger, der auf dich angewiesen ist\nEin möglicher zusätzlicher Betrag deiner Provinz ist hier nicht eingerechnet',
+        'Ein Kind mit Behinderung oder ein erwachsener Angehöriger, der auf dich angewiesen ist',
     },
     any_business_income: {
       title: 'Betriebliche Einnahmen',

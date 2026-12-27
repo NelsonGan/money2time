@@ -1248,7 +1248,7 @@
       "notAllowed": "Andeler flyttet over fra en provident fund"
     },
     "th_annuity": {
-      "allowed": "Livrentepoliser på ti år eller mer som utbetaler fra 55 år\nDen fyller først det livsforsikringen lar stå igjen av grensen sin",
+      "allowed": "Livrentepoliser på ti år eller mer som utbetaler fra 55 år\nDe bruker først det som er igjen under livsforsikringen",
       "notAllowed": "Vanlig livsforsikring"
     },
     "th_nsf": {
@@ -1280,7 +1280,7 @@
       "notAllowed": "Skade utenfor et erklært område"
     },
     "th_new_home": {
-      "allowed": "En kontrakt signert fra 9. april 2024 til 31. desember 2025, i året huset blir ferdig\nHele millioner av det du betalte",
+      "allowed": "En kontrakt undertegnet fra 9. april 2024 til 31. desember 2025, i året huset blir ferdig\nBare de hele millionene av prisen teller",
       "notAllowed": "Oppussing\nKontrakter signert senere"
     },
     "th_art": {
@@ -1421,14 +1421,14 @@
     },
     "tw_rent": {
       "allowed": "Leie for boligen din, eller for et studerende barns\nEt studenthjem",
-      "notAllowed": "Del dekket av et husleietilskudd\nEn bolig brukt til virksomhet"
+      "notAllowed": "Delen som dekkes av et husleietilskudd\nEn bolig brukt i næring, eller i utlandet"
     },
     "tw_tuition": {
       "allowed": "Avgifter for et barn ved universitet eller høyskole, også i utlandet",
-      "notAllowed": "Dine egne eller ektefellens avgifter\nDe tre første årene på en femårig høyskole"
+      "notAllowed": "Dine egne eller ektefellens avgifter\nDe tre første årene på en femårig høyskole\nDet staten betalte av dem"
     },
     "tw_social": {
-      "allowed": "Nasjonal helseforsikring, arbeids- og folketrygd for husholdningen",
+      "allowed": "Nasjonal helse-, arbeids- og pensjonsforsikring for deg, ektefellen din, foreldre og barn",
       "notAllowed": "Arbeidsgiverens andel"
     },
     "tw_insurance": {
@@ -1440,7 +1440,7 @@
       "notAllowed": "Det forsikring betalte\nKosmetisk behandling og barselsentre"
     },
     "tw_mortgage": {
-      "allowed": "Renter på lånet som kjøpte din egen bolig, over sparefradraget",
+      "allowed": "Renter på banklånet til din egen bolig, der en av dere er registrert, over sparefradraget ditt",
       "notAllowed": "Oppussing og forbrukslån\nEn bolig du leier ut"
     },
     "tw_disaster": {
@@ -1456,7 +1456,7 @@
       "notAllowed": "Private veldedige organisasjoner"
     },
     "tw_political": {
-      "allowed": "Registrerte kandidater, partier og politiske grupper",
+      "allowed": "Registrerte kandidater, opptil NT$100 000 hver, partier og politiske grupper",
       "notAllowed": "Partier med under 1 % av stemmene ved forrige valg"
     },
     "gb_interest": {
@@ -1864,7 +1864,7 @@
       "notAllowed": ""
     },
     "ca_home_buyers": {
-      "allowed": "Din første bolig, i året du kjøpte den",
+      "allowed": "Din første bolig, i året du kjøpte den\nÉn sum for boligen, delt av alle som kjøpte den",
       "notAllowed": ""
     },
     "ca_workers_benefit": {
@@ -1881,7 +1881,7 @@
     },
     "ca_child_care": {
       "allowed": "Barnehage, barnevakt eller dagleir slik at du kan jobbe\nKreves av partneren som tjener minst",
-      "notAllowed": "Skoleavgifter og idrettskurs\nEn slektning under 18 år"
+      "notAllowed": "Skoleavgifter og idrettskurs\nEn slektning under 18 år som omsorgsperson\nPass av et barn på 17"
     },
     "ca_union": {
       "allowed": "Årlig kontingent, i rute 44 på T4 eller på en kvittering",
@@ -2040,7 +2040,7 @@
       "notAllowed": "Materialer og nybygg\nArbeid med offentlig tilskudd"
     },
     "de_energy": {
-      "allowed": "Hele kostnaden for isolasjon, vinduer eller oppvarming, igjen i hvert av tre år\nDin egen bolig, over 10 år gammel",
+      "allowed": "Hele kostnaden for isolasjon, vinduer eller oppvarming: før den inn igjen i hvert av de tre årene\nDitt eget hjem, over 10 år gammelt",
       "notAllowed": "En bolig du leier ut\nArbeid med offentlig tilskudd"
     },
     "de_donations": {
@@ -2097,7 +2097,7 @@
     },
     "fr_union": {
       "allowed": "Fagforeninger for ansatte og pensjonister",
-      "notAllowed": "Sammen med faktiske jobbkostnader, der kontingent er en av dem"
+      "notAllowed": "Kontingent du allerede teller med under faktiske arbeidskostnader"
     },
     "fr_sme": {
       "allowed": "Nye aksjer i et ikke-børsnotert selskap, kjøpt med kontanter",
@@ -2148,7 +2148,7 @@
       "notAllowed": ""
     },
     "nl_mortgage": {
-      "allowed": "Renter på lånet for boligen du bor i\nNotar, verdivurdering og rådgivning for lånet",
+      "allowed": "Renter på lånet til boligen du bor i, i høyst 30 år\nLån siden 2013 bare hvis du betaler dem ned måned for måned\nNotar, taksering og rådgivning for lånet",
       "notAllowed": "Avdrag på selve lånet\nMegler- og oppussingsregninger"
     },
     "nl_commute": {
@@ -2168,15 +2168,15 @@
       "notAllowed": "Helseforsikringspremier og egenandelen (eigen risico)\nDet som kunne vært betalt tilbake"
     },
     "nl_medicine": {
-      "allowed": "Foreskrevet medisin, høreapparater og turer til lege\nEn diett eller hjemmehjelp på resept",
-      "notAllowed": "Briller, rullestoler og elektriske scootere\nHelseforsikringspremier"
+      "allowed": "Reseptbelagte legemidler, høreapparater og turer til lege\nDet faste beløpet for et kosthold på resept",
+      "notAllowed": "Briller, rullestoler og elektriske scootere\nHjemmehjelp, som har sin egen terskel\nPremier for helseforsikring"
     },
     "nl_gifts": {
       "allowed": "Overføringer til en veldedig organisasjon med ANBI-status",
       "notAllowed": "Kontanter og lotterilodd"
     },
     "nl_gifts_periodic": {
-      "allowed": "Samme beløp hvert år i minst fem år, etter skriftlig avtale",
+      "allowed": "Samme beløp hvert år i minst fem år, etter skriftlig avtale med en ANBI eller en forening med 25 medlemmer eller flere",
       "notAllowed": "Gaver fra før du signerte"
     },
     "nl_alimony": {
@@ -2184,7 +2184,7 @@
       "notAllowed": "Barnebidrag\nAdvokatsalær"
     },
     "nl_weekend_care": {
-      "allowed": "Dager et barn, en bror eller søster fra en institusjon er hos deg",
+      "allowed": "Dager et barn, en bror eller søster på 21 år eller eldre fra en institusjon bor hos deg",
       "notAllowed": "Kostnader som ble betalt tilbake"
     },
     "es_savings": {
@@ -2328,19 +2328,19 @@
       "notAllowed": "Opphold på pleiehjem\nDet forsikring betalte tilbake"
     },
     "it_mortgage": {
-      "allowed": "Renter og notargebyret for lånet til hovedboligen din",
+      "allowed": "Renter og lånets notargebyr for hovedboligen din, din andel hvis dere lånte sammen\nEn bolig du flyttet inn i innen ett år etter kjøpet",
       "notAllowed": "En andrebolig\nNotargebyret for kjøpet"
     },
     "it_renovation": {
-      "allowed": "Hele kostnaden for arbeidet, igjen i hvert av de ti årene\nBetalt med den spesielle overføringen (bonifico parlante)",
+      "allowed": "Hele kostnaden for arbeidene: før den inn igjen i hvert av de ti årene\nBetalt med den spesielle overføringen (bonifico parlante)",
       "notAllowed": "Vanlig vedlikehold av din egen leilighet\nKontanter og kort"
     },
     "it_renovation_other": {
-      "allowed": "Hele kostnaden for arbeidet, igjen i hvert av de ti årene",
+      "allowed": "Hele kostnaden for arbeidene: før den inn igjen i hvert av de ti årene",
       "notAllowed": "Vanlig vedlikehold av din egen leilighet\nKontanter og kort"
     },
     "it_furniture": {
-      "allowed": "Kjøpt til en bolig du pusser opp, fullt ut, igjen i hvert av de ti årene",
+      "allowed": "Kjøpt til en bolig du pusser opp: før hele kostnaden inn igjen i hvert av de ti årene",
       "notAllowed": "Uten oppussing\nKontanter"
     },
     "it_school": {
@@ -2453,7 +2453,7 @@
     },
     "pt_rent": {
       "allowed": "En registrert leieavtale for boligen du bor i",
-      "notAllowed": "En andrebolig\nDen delen et tilskudd betaler"
+      "notAllowed": "En andrebolig\nDelen et tilskudd betaler\nOgså boliglånsrenter: bare den største av de to teller"
     },
     "pt_loan": {
       "allowed": "Et lån til boligen din signert innen utgangen av 2011",
@@ -2480,7 +2480,7 @@
       "notAllowed": "Lønn som ikke er meldt"
     },
     "pt_donations": {
-      "allowed": "Penger gitt til sosiale, kulturelle eller religiøse organer",
+      "allowed": "Penger gitt til sosiale og kulturelle organer",
       "notAllowed": "Varer\nOrganer utenfor den offisielle listen"
     },
     "pt_disability_education": {
@@ -2665,7 +2665,7 @@
     },
     "se_pension": {
       "allowed": "Din egen pensjonspolise eller IPS-konto",
-      "notAllowed": "Sparing i en ISK\nMer enn virksomheten din tillater, hvis arbeidsgiveren betaler inn på en pensjon"
+      "notAllowed": "Sparing i en ISK\nMer enn en andel av virksomhetens overskudd, når en arbeidsgiver betaler inn på en pensjon for deg"
     },
     "se_support": {
       "allowed": "Regelmessig underhold som er avtalt eller fastsatt av en domstol",
@@ -2720,7 +2720,7 @@
       "notAllowed": ""
     },
     "no_young": {
-      "allowed": "De som er trukket ut til forsøket, mindre ved høyere lønn",
+      "allowed": "Unge som er trukket ut til forsøket, mindre ved høyere lønn",
       "notAllowed": ""
     },
     "no_pension": {
@@ -2813,14 +2813,14 @@
     },
     "dk_pension": {
       "allowed": "Dine egne innbetalinger til en ratepension",
-      "notAllowed": "Aldersopsparing\nDet lønnen din allerede har betalt inn"
+      "notAllowed": "Aldersopsparing\nDet lønnen din allerede har betalt inn: en ratepension der bruker den samme grensen"
     },
     "dk_interest": {
       "allowed": "Boliglån, banklån, kortlån og studielån",
       "notAllowed": "Avdrag på selve lånet\nRenter på skattegjeld"
     },
     "dk_commuting": {
-      "allowed": "Hver arbeidsdag, over 24 km frem og tilbake, med hvilket som helst transportmiddel",
+      "allowed": "Hver dag på jobb, over 24 km frem og tilbake, med hvilket som helst transportmiddel\nOver 120 km om dagen fører du inn halvparten av kilometerne",
       "notAllowed": "Dager hjemme eller syk\nEn firmabil"
     },
     "dk_union": {
@@ -2876,7 +2876,7 @@
       "notAllowed": ""
     },
     "tr_rent_free": {
-      "allowed": "Leie for en bolig, én gang per person\nIkke for en butikk eller et kontor",
+      "allowed": "Leie fra boliger du leier ut, ett beløp i året for alle\nIkke for en butikk eller et kontor",
       "notAllowed": ""
     },
     "tr_rent_costs": {
@@ -2920,8 +2920,8 @@
       "notAllowed": "Tjenester brukt i Türkiye"
     },
     "ua_rent": {
-      "allowed": "Leie for eiendom, beskattet med den nye lavere satsen",
-      "notAllowed": "Leie mottatt før satsen ble endret"
+      "allowed": "Leie for en bolig eller en annen bygning, beskattet med 5 %",
+      "notAllowed": "Jord, beskattet med 18 %: før den inn under annen inntekt\nLeie fra et selskap eller en enkeltpersonforetak, som allerede tar skatten"
     },
     "ua_rent_before": {
       "allowed": "Leie for eiendom mottatt mens den gamle satsen gjaldt",
@@ -2932,7 +2932,7 @@
       "notAllowed": "To arbeidsgivere samtidig"
     },
     "ua_education": {
-      "allowed": "Avgifter for en ukrainsk barnehage, skole, høyskole eller universitet, for deg eller nær familie",
+      "allowed": "Avgifter for en ukrainsk barnehage, skole, høyskole eller universitet, for deg, ektefellen din, foreldre eller barn",
       "notAllowed": "Skoler i utlandet\nStudenthjem og ekstra kurs"
     },
     "ua_mortgage": {
@@ -2941,7 +2941,7 @@
     },
     "ua_life": {
       "allowed": "Din egen livspolise på fem år eller mer, et pensjonsfond eller et pensjonsinnskudd",
-      "notAllowed": "Helse-, bil- eller reiseforsikring"
+      "notAllowed": "Helse-, bil- eller reiseforsikring\nMåneder uten dekning: grensen gjelder per måned"
     },
     "ua_life_family": {
       "allowed": "Poliser og pensjonsinnbetalinger for en ektefelle, foreldre eller barn",
@@ -2956,7 +2956,7 @@
       "notAllowed": "єОселя, der bare rentene teller\nEt vanlig boligkjøp"
     },
     "ua_fertility": {
-      "allowed": "Assistert befruktning betalt av deg eller ektefellen din",
+      "allowed": "Assistert befruktning, med kvitteringer i ditt navn",
       "notAllowed": "Medisin og annen behandling"
     },
     "ua_adoption": {
@@ -3304,7 +3304,7 @@
       "notAllowed": ""
     },
     "it_pay_bonus": {
-      "allowed": "Ansatte som arbeidsgiveren ikke betalte det til\nUtbetales selv om du ikke skylder skatt",
+      "allowed": "Ansatte som ikke fikk disse bonusene i lønnen\nUtbetales selv om du ikke skylder skatt",
       "notAllowed": ""
     },
     "de_alimony": {
@@ -3336,7 +3336,7 @@
       "notAllowed": "Byggearbeid som også kreves som oppussing"
     },
     "ca_caregiver": {
-      "allowed": "Et barn med funksjonshemming, eller en voksen slektning som er avhengig av deg\nProvinsen din kan også gi et, ikke regnet med her",
+      "allowed": "Et barn med funksjonshemming eller en voksen slektning som er avhengig av deg",
       "notAllowed": ""
     },
     "any_business_income": {

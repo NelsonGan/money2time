@@ -1248,7 +1248,7 @@
       "notAllowed": "Chứng chỉ quỹ chuyển từ quỹ dự phòng"
     },
     "th_annuity": {
-      "allowed": "Hợp đồng từ 10 năm, bắt đầu chi trả từ tuổi 55\nƯu tiên dùng phần hạn mức bảo hiểm nhân thọ còn dư",
+      "allowed": "Hợp đồng niên kim từ mười năm trở lên, chi trả từ 55 tuổi\nChúng dùng trước phần hạn mức còn lại của bảo hiểm nhân thọ",
       "notAllowed": "Bảo hiểm nhân thọ thông thường"
     },
     "th_nsf": {
@@ -1280,7 +1280,7 @@
       "notAllowed": "Thiệt hại ngoài vùng đã công bố"
     },
     "th_new_home": {
-      "allowed": "Hợp đồng ký từ 9/4/2024 đến 31/12/2025, khai vào năm hoàn thành nhà\nChỉ tính số triệu tròn trong khoản đã trả",
+      "allowed": "Hợp đồng ký từ ngày 9 tháng 4 năm 2024 đến ngày 31 tháng 12 năm 2025, trong năm nhà hoàn thành\nChỉ phần triệu tròn của giá được tính",
       "notAllowed": "Cải tạo nhà\nHợp đồng ký sau thời hạn trên"
     },
     "th_art": {
@@ -1421,14 +1421,14 @@
     },
     "tw_rent": {
       "allowed": "Tiền thuê nhà cho bạn hoặc con đang đi học\nKý túc xá",
-      "notAllowed": "Phần đã được trợ cấp tiền thuê\nNhà dùng để kinh doanh"
+      "notAllowed": "Phần được trợ cấp tiền thuê chi trả\nNhà dùng để kinh doanh, hoặc ở nước ngoài"
     },
     "tw_tuition": {
       "allowed": "Học phí cao đẳng, đại học cho con, kể cả ở nước ngoài",
-      "notAllowed": "Học phí của bạn hoặc vợ/chồng\n3 năm đầu chương trình cao đẳng 5 năm"
+      "notAllowed": "Học phí của bạn hoặc của vợ/chồng\nBa năm đầu của trường cao đẳng năm năm\nPhần nhà nước đã trả"
     },
     "tw_social": {
-      "allowed": "Bảo hiểm y tế toàn dân, bảo hiểm lao động và hưu trí quốc gia của cả hộ",
+      "allowed": "Bảo hiểm y tế quốc gia, lao động và lương hưu quốc gia cho bạn, vợ/chồng, cha mẹ và con",
       "notAllowed": "Phần nơi làm việc đóng"
     },
     "tw_insurance": {
@@ -1440,7 +1440,7 @@
       "notAllowed": "Phần bảo hiểm đã trả\nĐiều trị thẩm mỹ và trung tâm chăm sóc sau sinh"
     },
     "tw_mortgage": {
-      "allowed": "Phần lãi vay mua nhà để ở vượt mức giảm trừ tiền tiết kiệm",
+      "allowed": "Lãi khoản vay ngân hàng mua nhà của bạn, nơi một trong hai người đăng ký hộ khẩu, vượt phần giảm trừ tiết kiệm",
       "notAllowed": "Vay cải tạo nhà và vay tiêu dùng\nNhà bạn cho thuê"
     },
     "tw_disaster": {
@@ -1456,7 +1456,7 @@
       "notAllowed": "Tổ chức từ thiện tư nhân"
     },
     "tw_political": {
-      "allowed": "Ứng cử viên, đảng và tổ chức chính trị đã đăng ký",
+      "allowed": "Ứng viên đã đăng ký, tối đa NT$100.000 mỗi người, đảng và nhóm chính trị",
       "notAllowed": "Đảng giành dưới 1% số phiếu trong kỳ bầu cử gần nhất"
     },
     "gb_interest": {
@@ -1864,7 +1864,7 @@
       "notAllowed": ""
     },
     "ca_home_buyers": {
-      "allowed": "Nhà đầu tiên của bạn, tính trong năm mua",
+      "allowed": "Nhà đầu tiên của bạn, trong năm bạn mua\nMột mức cho căn nhà, chia cho tất cả người mua",
       "notAllowed": ""
     },
     "ca_workers_benefit": {
@@ -1881,7 +1881,7 @@
     },
     "ca_child_care": {
       "allowed": "Nhà trẻ, bảo mẫu hoặc trại ban ngày để bạn có thể đi làm\nNgười có thu nhập thấp hơn trong hai bạn khai",
-      "notAllowed": "Học phí và lớp thể thao\nNgười thân dưới 18 tuổi"
+      "notAllowed": "Học phí và lớp thể thao\nNgười thân dưới 18 tuổi làm người trông trẻ\nTrông trẻ 17 tuổi"
     },
     "ca_union": {
       "allowed": "Phí hằng năm tại ô 44 trên T4 hoặc trên biên lai",
@@ -2040,7 +2040,7 @@
       "notAllowed": "Vật liệu và xây mới\nCông việc được nhà nước trợ cấp"
     },
     "de_energy": {
-      "allowed": "Toàn bộ chi phí cách nhiệt, cửa sổ hoặc hệ thống sưởi, tính lại mỗi năm trong ba năm\nNhà bạn ở, trên 10 năm tuổi",
+      "allowed": "Toàn bộ chi phí cách nhiệt, cửa sổ hoặc hệ thống sưởi: khai lại trong mỗi năm của ba năm\nNhà của bạn, trên 10 năm tuổi",
       "notAllowed": "Nhà bạn cho thuê\nCông việc được nhà nước trợ cấp"
     },
     "de_donations": {
@@ -2097,7 +2097,7 @@
     },
     "fr_union": {
       "allowed": "Công đoàn của người làm công và người nghỉ hưu",
-      "notAllowed": "Khi khai cùng chi phí công việc thực tế mà phí công đoàn đã nằm trong đó"
+      "notAllowed": "Hội phí bạn đã tính trong chi phí công việc thực tế"
     },
     "fr_sme": {
       "allowed": "Cổ phần mới của công ty chưa niêm yết, mua bằng tiền mặt",
@@ -2148,7 +2148,7 @@
       "notAllowed": ""
     },
     "nl_mortgage": {
-      "allowed": "Lãi khoản vay mua căn nhà bạn ở\nCông chứng, định giá và tư vấn cho khoản vay",
+      "allowed": "Lãi khoản vay mua nhà bạn đang ở, tối đa 30 năm\nKhoản vay từ 2013 chỉ khi bạn trả dần hằng tháng\nCông chứng, định giá và tư vấn cho khoản vay",
       "notAllowed": "Tiền gốc trả cho chính khoản vay\nHóa đơn môi giới nhà đất và cải tạo"
     },
     "nl_commute": {
@@ -2168,15 +2168,15 @@
       "notAllowed": "Phí bảo hiểm y tế và mức tự chi trả (eigen risico)\nPhần lẽ ra đã được hoàn trả"
     },
     "nl_medicine": {
-      "allowed": "Thuốc kê đơn, máy trợ thính và đi khám bác sĩ\nChế độ ăn hoặc giúp việc tại nhà theo đơn",
-      "notAllowed": "Kính mắt, xe lăn và xe điện cho người khuyết tật\nPhí bảo hiểm y tế"
+      "allowed": "Thuốc theo đơn, máy trợ thính và đi khám bác sĩ\nMức cố định cho chế độ ăn theo đơn",
+      "notAllowed": "Kính mắt, xe lăn và xe điện hỗ trợ đi lại\nGiúp việc tại nhà, có ngưỡng riêng\nPhí bảo hiểm y tế"
     },
     "nl_gifts": {
       "allowed": "Chuyển khoản cho tổ chức từ thiện có tư cách ANBI",
       "notAllowed": "Tiền mặt và vé số"
     },
     "nl_gifts_periodic": {
-      "allowed": "Cùng một số tiền mỗi năm trong ít nhất năm năm, theo thỏa thuận bằng văn bản",
+      "allowed": "Cùng số tiền mỗi năm trong ít nhất năm năm, theo thỏa thuận bằng văn bản với một ANBI hoặc câu lạc bộ từ 25 thành viên trở lên",
       "notAllowed": "Quà tặng trước khi bạn ký"
     },
     "nl_alimony": {
@@ -2184,7 +2184,7 @@
       "notAllowed": "Tiền cấp dưỡng nuôi con\nPhí luật sư"
     },
     "nl_weekend_care": {
-      "allowed": "Những ngày con, anh hoặc chị em từ cơ sở chăm sóc về ở với bạn",
+      "allowed": "Những ngày con, anh hoặc chị em từ 21 tuổi trở lên từ một cơ sở chăm sóc về ở với bạn",
       "notAllowed": "Chi phí đã được hoàn lại"
     },
     "es_savings": {
@@ -2328,19 +2328,19 @@
       "notAllowed": "Tiền ăn ở tại viện dưỡng lão\nPhần bảo hiểm đã hoàn trả"
     },
     "it_mortgage": {
-      "allowed": "Lãi và phí công chứng của khoản vay cho nhà ở chính",
+      "allowed": "Lãi và phí công chứng của khoản vay mua nhà chính, phần của bạn nếu vay chung\nNhà bạn chuyển vào ở trong vòng một năm sau khi mua",
       "notAllowed": "Nhà ở thứ hai\nPhí công chứng khi mua"
     },
     "it_renovation": {
-      "allowed": "Toàn bộ chi phí công trình, tính lại mỗi năm trong mười năm\nTrả bằng chuyển khoản đặc biệt (bonifico parlante)",
+      "allowed": "Toàn bộ chi phí công trình: khai lại trong mỗi năm của mười năm\nTrả bằng chuyển khoản đặc biệt (bonifico parlante)",
       "notAllowed": "Bảo trì thông thường căn hộ của bạn\nTiền mặt và thẻ"
     },
     "it_renovation_other": {
-      "allowed": "Toàn bộ chi phí công trình, tính lại mỗi năm trong mười năm",
+      "allowed": "Toàn bộ chi phí công trình: khai lại trong mỗi năm của mười năm",
       "notAllowed": "Bảo trì thông thường căn hộ của bạn\nTiền mặt và thẻ"
     },
     "it_furniture": {
-      "allowed": "Mua cho căn nhà bạn cải tạo, toàn bộ, tính lại mỗi năm trong mười năm",
+      "allowed": "Mua cho nhà bạn đang sửa: khai lại toàn bộ chi phí trong mỗi năm của mười năm",
       "notAllowed": "Không cải tạo\nTiền mặt"
     },
     "it_school": {
@@ -2453,7 +2453,7 @@
     },
     "pt_rent": {
       "allowed": "Hợp đồng thuê đã đăng ký cho căn nhà bạn ở",
-      "notAllowed": "Nhà ở thứ hai\nPhần do trợ cấp chi trả"
+      "notAllowed": "Nhà thứ hai\nPhần do trợ cấp chi trả\nLãi vay mua nhà cũng vậy: chỉ khoản lớn hơn trong hai khoản được tính"
     },
     "pt_loan": {
       "allowed": "Khoản vay mua nhà ký trước cuối năm 2011",
@@ -2480,7 +2480,7 @@
       "notAllowed": "Lương không kê khai"
     },
     "pt_donations": {
-      "allowed": "Tiền tặng cho tổ chức xã hội, văn hóa hoặc tôn giáo",
+      "allowed": "Tiền tặng cho các tổ chức xã hội và văn hóa",
       "notAllowed": "Hiện vật\nTổ chức ngoài danh sách chính thức"
     },
     "pt_disability_education": {
@@ -2665,7 +2665,7 @@
     },
     "se_pension": {
       "allowed": "Hợp đồng hưu trí hoặc tài khoản IPS của bạn",
-      "notAllowed": "Khoản tiết kiệm trong ISK\nVượt mức việc kinh doanh của bạn cho phép, nếu nơi làm việc đóng hưu trí"
+      "notAllowed": "Tiền tiết kiệm trong ISK\nVượt quá một tỷ lệ lợi nhuận kinh doanh của bạn, khi chủ lao động đóng lương hưu cho bạn"
     },
     "se_support": {
       "allowed": "Tiền cấp dưỡng định kỳ do thỏa thuận hoặc tòa án ấn định",
@@ -2720,7 +2720,7 @@
       "notAllowed": ""
     },
     "no_young": {
-      "allowed": "Người được rút thăm tham gia thử nghiệm, giảm dần khi lương cao hơn",
+      "allowed": "Người trẻ được bốc thăm chọn tham gia thử nghiệm, càng ít khi lương càng cao",
       "notAllowed": ""
     },
     "no_pension": {
@@ -2813,14 +2813,14 @@
     },
     "dk_pension": {
       "allowed": "Khoản bạn tự đóng vào ratepension",
-      "notAllowed": "Aldersopsparing\nPhần lương của bạn đã đóng"
+      "notAllowed": "Aldersopsparing\nPhần lương của bạn đã đóng: ratepension ở đó dùng chung một hạn mức"
     },
     "dk_interest": {
       "allowed": "Vay thế chấp, ngân hàng, thẻ và sinh viên",
       "notAllowed": "Tiền gốc trả cho chính khoản vay\nLãi nợ thuế"
     },
     "dk_commuting": {
-      "allowed": "Mỗi ngày đi làm, phần vượt 24 km cả đi lẫn về, bằng mọi phương tiện",
+      "allowed": "Mỗi ngày đi làm, trên 24 km cả đi lẫn về, bằng mọi phương tiện\nTrên 120 km mỗi ngày, khai một nửa số km",
       "notAllowed": "Ngày ở nhà hoặc nghỉ ốm\nXe công ty"
     },
     "dk_union": {
@@ -2876,7 +2876,7 @@
       "notAllowed": ""
     },
     "tr_rent_free": {
-      "allowed": "Tiền thuê một căn nhà, mỗi người một lần\nKhông áp dụng cho cửa hàng hoặc văn phòng",
+      "allowed": "Tiền thuê từ các nhà bạn cho thuê, một mức mỗi năm cho tất cả\nKhông áp dụng cho cửa hàng hoặc văn phòng",
       "notAllowed": ""
     },
     "tr_rent_costs": {
@@ -2920,8 +2920,8 @@
       "notAllowed": "Dịch vụ được sử dụng tại Thổ Nhĩ Kỳ"
     },
     "ua_rent": {
-      "allowed": "Tiền thuê bất động sản, chịu thuế suất thấp mới",
-      "notAllowed": "Tiền thuê nhận trước khi đổi thuế suất"
+      "allowed": "Tiền thuê nhà hoặc công trình khác, chịu thuế 5%",
+      "notAllowed": "Đất, chịu thuế 18%: khai ở mục thu nhập khác\nTiền thuê từ công ty hoặc cá nhân kinh doanh, bên đã khấu trừ thuế"
     },
     "ua_rent_before": {
       "allowed": "Tiền thuê bất động sản nhận khi thuế suất cũ còn áp dụng",
@@ -2932,7 +2932,7 @@
       "notAllowed": "Hai nơi làm việc cùng lúc"
     },
     "ua_education": {
-      "allowed": "Học phí mẫu giáo, trường học, cao đẳng hoặc đại học tại Ukraina, cho bạn hoặc người thân gần",
+      "allowed": "Học phí mẫu giáo, trường học, cao đẳng hoặc đại học ở Ukraine, cho bạn, vợ/chồng, cha mẹ hoặc con",
       "notAllowed": "Trường ở nước ngoài\nKý túc xá và khóa học thêm"
     },
     "ua_mortgage": {
@@ -2941,7 +2941,7 @@
     },
     "ua_life": {
       "allowed": "Hợp đồng bảo hiểm nhân thọ của chính bạn từ năm năm trở lên, quỹ hưu trí hoặc tiền gửi hưu trí",
-      "notAllowed": "Bảo hiểm y tế, ô tô hoặc du lịch"
+      "notAllowed": "Bảo hiểm y tế, ô tô hoặc du lịch\nCác tháng không có bảo hiểm: hạn mức tính theo tháng"
     },
     "ua_life_family": {
       "allowed": "Hợp đồng và khoản đóng hưu trí cho vợ/chồng, cha mẹ hoặc con",
@@ -2956,7 +2956,7 @@
       "notAllowed": "єОселя, chỉ tính phần lãi\nMua nhà thông thường"
     },
     "ua_fertility": {
-      "allowed": "Hỗ trợ sinh sản do bạn hoặc vợ/chồng chi trả",
+      "allowed": "Hỗ trợ sinh sản, với biên lai đứng tên bạn",
       "notAllowed": "Thuốc và các điều trị khác"
     },
     "ua_adoption": {
@@ -3304,7 +3304,7 @@
       "notAllowed": ""
     },
     "it_pay_bonus": {
-      "allowed": "Người làm công mà nơi làm việc không trả cho họ\nVẫn được nhận tiền dù không phải nộp thuế",
+      "allowed": "Người lao động không nhận các khoản thưởng này trong lương\nVẫn được chi trả dù bạn không nợ thuế",
       "notAllowed": ""
     },
     "de_alimony": {
@@ -3336,7 +3336,7 @@
       "notAllowed": "Công trình xây dựng cũng đã khai là cải tạo"
     },
     "ca_caregiver": {
-      "allowed": "Con khuyết tật, hoặc người thân đã trưởng thành phụ thuộc vào bạn\nTỉnh của bạn cũng có thể có một khoản, không tính ở đây",
+      "allowed": "Con khuyết tật, hoặc người thân trưởng thành phụ thuộc vào bạn",
       "notAllowed": ""
     },
     "any_business_income": {

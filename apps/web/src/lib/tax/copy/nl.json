@@ -1248,7 +1248,7 @@
       "notAllowed": "Aandelen die uit een voorzieningsfonds zijn overgezet"
     },
     "th_annuity": {
-      "allowed": "Lijfrentepolissen van tien jaar of langer die vanaf je 55e uitkeren\nDeze vult eerst aan wat de levensverzekering van de limiet overlaat",
+      "allowed": "Lijfrenteverzekeringen van tien jaar of langer die uitkeren vanaf 55 jaar\nZe gebruiken eerst de ruimte die onder de levensverzekering overblijft",
       "notAllowed": "Gewone levensverzekering"
     },
     "th_nsf": {
@@ -1280,7 +1280,7 @@
       "notAllowed": "Schade buiten een uitgeroepen gebied"
     },
     "th_new_home": {
-      "allowed": "Een contract getekend van 9 april 2024 tot en met 31 december 2025, in het jaar waarin het huis klaar is\nHele miljoenen van wat je betaalde",
+      "allowed": "Een contract getekend van 9 april 2024 tot en met 31 december 2025, in het jaar dat het huis klaar is\nAlleen de hele miljoenen van de prijs tellen",
       "notAllowed": "Verbouwing\nLater getekende contracten"
     },
     "th_art": {
@@ -1421,14 +1421,14 @@
     },
     "tw_rent": {
       "allowed": "Huur voor je woning, of die van een studerend kind\nEen studentenhuis",
-      "notAllowed": "Het deel dat een huursubsidie dekt\nEen woning die voor het bedrijf wordt gebruikt"
+      "notAllowed": "Het deel dat een huursubsidie dekt\nEen woning voor het bedrijf, of in het buitenland"
     },
     "tw_tuition": {
       "allowed": "Kosten voor een kind op de universiteit of hogeschool, ook in het buitenland",
-      "notAllowed": "Je eigen kosten of die van je partner\nDe eerste drie jaar van een vijfjarige hogeschool"
+      "notAllowed": "Je eigen collegegeld of dat van je echtgenoot\nDe eerste drie jaar van een vijfjarig college\nWat de overheid daarvan betaalde"
     },
     "tw_social": {
-      "allowed": "Nationale zorgverzekering, arbeidsverzekering en nationale pensioenverzekering voor het huishouden",
+      "allowed": "Nationale ziektekosten-, arbeids- en pensioenverzekering voor jou, je echtgenoot, ouders en kinderen",
       "notAllowed": "Het aandeel van je werkgever"
     },
     "tw_insurance": {
@@ -1440,7 +1440,7 @@
       "notAllowed": "Wat de verzekering betaalde\nCosmetische behandeling en kraamcentra"
     },
     "tw_mortgage": {
-      "allowed": "Rente op de lening waarmee je je eigen woning kocht, boven je spaaraftrek",
+      "allowed": "Rente op de bankhypotheek voor je eigen woning, waar een van jullie op staat ingeschreven, boven je spaaraftrek",
       "notAllowed": "Verbouwing en consumptieve leningen\nEen woning die je verhuurt"
     },
     "tw_disaster": {
@@ -1456,7 +1456,7 @@
       "notAllowed": "Particuliere goede doelen"
     },
     "tw_political": {
-      "allowed": "Geregistreerde kandidaten, partijen en politieke groepen",
+      "allowed": "Geregistreerde kandidaten, tot NT$ 100.000 per kandidaat, partijen en politieke groepen",
       "notAllowed": "Partijen met minder dan 1% van de stemmen bij de laatste verkiezing"
     },
     "gb_interest": {
@@ -1864,7 +1864,7 @@
       "notAllowed": ""
     },
     "ca_home_buyers": {
-      "allowed": "Je eerste woning, in het jaar dat je die kocht",
+      "allowed": "Je eerste woning, in het jaar dat je die kocht\nÉén bedrag voor de woning, gedeeld door alle kopers",
       "notAllowed": ""
     },
     "ca_workers_benefit": {
@@ -1881,7 +1881,7 @@
     },
     "ca_child_care": {
       "allowed": "Dagopvang, oppas of dagkamp zodat je kunt werken\nTe claimen door de partner die minder verdient",
-      "notAllowed": "Schoolgeld en sportlessen\nEen familielid onder 18"
+      "notAllowed": "Schoolgeld en sportlessen\nEen familielid onder 18 als verzorger\nOpvang van een kind van 17"
     },
     "ca_union": {
       "allowed": "Jaarlijkse contributie, in vak 44 van je T4 of op een bon",
@@ -2040,7 +2040,7 @@
       "notAllowed": "Materialen en nieuwbouw\nWerk met overheidssubsidie"
     },
     "de_energy": {
-      "allowed": "De volledige kosten van isolatie, ramen of verwarming, telkens in elk van drie jaren\nJe eigen woning, ouder dan 10 jaar",
+      "allowed": "De volledige kosten van isolatie, ramen of verwarming: voer ze in elk van de drie jaar opnieuw in\nJe eigen woning, ouder dan 10 jaar",
       "notAllowed": "Een woning die je verhuurt\nWerk met overheidssubsidie"
     },
     "de_donations": {
@@ -2097,7 +2097,7 @@
     },
     "fr_union": {
       "allowed": "Vakbonden van werknemers en gepensioneerden",
-      "notAllowed": "Samen met werkelijke werkkosten, als contributie daar een van is"
+      "notAllowed": "Contributie die je al meetelt bij werkelijke werkkosten"
     },
     "fr_sme": {
       "allowed": "Nieuwe aandelen van een niet-beursgenoteerd bedrijf, contant gekocht",
@@ -2148,7 +2148,7 @@
       "notAllowed": ""
     },
     "nl_mortgage": {
-      "allowed": "Rente op de lening voor de woning waarin je woont\nNotaris, taxatie en advies voor de lening",
+      "allowed": "Rente op de lening voor de woning waarin je woont, maximaal 30 jaar\nLeningen sinds 2013 alleen als je ze maand na maand aflost\nNotaris, taxatie en advies voor de lening",
       "notAllowed": "Aflossingen op de lening zelf\nDe makelaar en verbouwingsrekeningen"
     },
     "nl_commute": {
@@ -2168,15 +2168,15 @@
       "notAllowed": "Zorgpremies en het eigen risico\nWat terugbetaald had kunnen worden"
     },
     "nl_medicine": {
-      "allowed": "Voorgeschreven medicijnen, gehoorapparaten en ritten naar een arts\nEen dieet of thuishulp op recept",
-      "notAllowed": "Brillen, rolstoelen en scootmobielen\nZorgpremies"
+      "allowed": "Voorgeschreven medicijnen, hoortoestellen en reizen naar een arts\nHet vaste bedrag voor een dieet op voorschrift",
+      "notAllowed": "Brillen, rolstoelen en scootmobielen\nHulp in de huishouding, waarvoor een eigen drempel geldt\nPremies voor de zorgverzekering"
     },
     "nl_gifts": {
       "allowed": "Overschrijvingen aan een goed doel met ANBI-status",
       "notAllowed": "Contant geld en loten"
     },
     "nl_gifts_periodic": {
-      "allowed": "Elk jaar hetzelfde bedrag gedurende minstens vijf jaar, volgens een schriftelijke overeenkomst",
+      "allowed": "Elk jaar hetzelfde bedrag, minstens vijf jaar lang, volgens een schriftelijke overeenkomst met een ANBI of een vereniging met 25 leden of meer",
       "notAllowed": "Giften van vóór je ondertekening"
     },
     "nl_alimony": {
@@ -2184,7 +2184,7 @@
       "notAllowed": "Kinderalimentatie\nAdvocaatkosten"
     },
     "nl_weekend_care": {
-      "allowed": "Dagen dat een kind, broer of zus uit een instelling bij je verblijft",
+      "allowed": "Dagen dat een kind, broer of zus van 21 of ouder uit een instelling bij je logeert",
       "notAllowed": "Kosten die zijn terugbetaald"
     },
     "es_savings": {
@@ -2328,19 +2328,19 @@
       "notAllowed": "Verblijf in een verzorgingshuis\nWat de verzekering terugbetaalde"
     },
     "it_mortgage": {
-      "allowed": "Rente en de notariskosten van de lening voor je hoofdverblijf",
+      "allowed": "Rente en de notariskosten van de lening voor je hoofdverblijf, jouw deel als je samen hebt geleend\nEen woning waar je binnen een jaar na aankoop bent ingetrokken",
       "notAllowed": "Een tweede woning\nDe notariskosten voor de aankoop"
     },
     "it_renovation": {
-      "allowed": "De volledige kosten van de werken, telkens in elk van de tien jaren\nBetaald met de speciale overschrijving (bonifico parlante)",
+      "allowed": "De volledige kosten van de werken: voer ze in elk van de tien jaar opnieuw in\nBetaald met de speciale overschrijving (bonifico parlante)",
       "notAllowed": "Gewoon onderhoud van je eigen appartement\nContant geld en kaarten"
     },
     "it_renovation_other": {
-      "allowed": "De volledige kosten van de werken, telkens in elk van de tien jaren",
+      "allowed": "De volledige kosten van de werken: voer ze in elk van de tien jaar opnieuw in",
       "notAllowed": "Gewoon onderhoud van je eigen appartement\nContant geld en kaarten"
     },
     "it_furniture": {
-      "allowed": "Gekocht voor een woning die je renoveert, volledig, telkens in elk van de tien jaren",
+      "allowed": "Gekocht voor een woning die je verbouwt: voer de volledige kosten in elk van de tien jaar opnieuw in",
       "notAllowed": "Zonder renovatie\nContant geld"
     },
     "it_school": {
@@ -2453,7 +2453,7 @@
     },
     "pt_rent": {
       "allowed": "Een geregistreerd huurcontract voor de woning waarin je woont",
-      "notAllowed": "Een tweede woning\nHet deel dat een subsidie betaalt"
+      "notAllowed": "Een tweede woning\nHet deel dat een subsidie betaalt\nOok hypotheekrente: alleen de grootste van de twee telt"
     },
     "pt_loan": {
       "allowed": "Een lening voor je woning, uiterlijk eind 2011 getekend",
@@ -2480,7 +2480,7 @@
       "notAllowed": "Loon dat je niet opgeeft"
     },
     "pt_donations": {
-      "allowed": "Geld aan sociale, culturele of religieuze organisaties",
+      "allowed": "Geld gegeven aan sociale en culturele instellingen",
       "notAllowed": "Goederen\nOrganisaties die niet op de officiële lijst staan"
     },
     "pt_disability_education": {
@@ -2665,7 +2665,7 @@
     },
     "se_pension": {
       "allowed": "Je eigen pensioenpolis of IPS-rekening",
-      "notAllowed": "Sparen in een ISK\nMeer dan je bedrijf toestaat, als je werkgever in een pensioen stort"
+      "notAllowed": "Sparen in een ISK\nMeer dan een deel van de winst van je bedrijf, als je werkgever in een pensioen voor je stort"
     },
     "se_support": {
       "allowed": "Regelmatig onderhoud dat is overeengekomen of door een rechter vastgesteld",
@@ -2720,7 +2720,7 @@
       "notAllowed": ""
     },
     "no_young": {
-      "allowed": "Mensen die voor de proef zijn ingeloot, minder bij hoger loon",
+      "allowed": "Jongeren die door loting voor de proef zijn gekozen, minder bij een hoger loon",
       "notAllowed": ""
     },
     "no_pension": {
@@ -2813,14 +2813,14 @@
     },
     "dk_pension": {
       "allowed": "Je eigen betalingen aan een ratepension",
-      "notAllowed": "Aldersopsparing\nWat je loon al inlegde"
+      "notAllowed": "Aldersopsparing\nWat je loon al heeft ingelegd: een ratepension daar gebruikt dezelfde grens"
     },
     "dk_interest": {
       "allowed": "Hypotheek-, bank-, kaart- en studieleningen",
       "notAllowed": "Aflossingen op de lening zelf\nRente op belastingschuld"
     },
     "dk_commuting": {
-      "allowed": "Elke werkdag, boven 24 km heen en terug, met elk vervoermiddel",
+      "allowed": "Elke dag op het werk, boven 24 km heen en terug, met elk vervoermiddel\nBoven 120 km per dag vul je de helft van de kilometers in",
       "notAllowed": "Dagen thuis of ziek\nEen bedrijfsauto"
     },
     "dk_union": {
@@ -2876,7 +2876,7 @@
       "notAllowed": ""
     },
     "tr_rent_free": {
-      "allowed": "Huur voor een woning, eenmaal per persoon\nNiet voor een winkel of kantoor",
+      "allowed": "Huur van woningen die je verhuurt, één bedrag per jaar voor alle samen\nNiet voor een winkel of kantoor",
       "notAllowed": ""
     },
     "tr_rent_costs": {
@@ -2920,8 +2920,8 @@
       "notAllowed": "Diensten die in Türkiye worden gebruikt"
     },
     "ua_rent": {
-      "allowed": "Huur voor onroerend goed, belast tegen het nieuwe lagere tarief",
-      "notAllowed": "Huur ontvangen vóór de tariefwijziging"
+      "allowed": "Huur voor een woning of een ander gebouw, belast tegen 5%",
+      "notAllowed": "Grond, belast tegen 18%: vul het in bij overig inkomen\nHuur van een bedrijf of eenmanszaak, die de belasting al inhoudt"
     },
     "ua_rent_before": {
       "allowed": "Huur voor onroerend goed ontvangen toen het oude tarief gold",
@@ -2932,7 +2932,7 @@
       "notAllowed": "Twee werkgevers tegelijk"
     },
     "ua_education": {
-      "allowed": "Kosten voor een Oekraïense kleuterschool, school, hogeschool of universiteit, voor jou of naaste familie",
+      "allowed": "Kosten voor een Oekraïense kleuterschool, school, hogeschool of universiteit, voor jou, je echtgenoot, ouders of kinderen",
       "notAllowed": "Scholen in het buitenland\nStudentenhuizen en extra cursussen"
     },
     "ua_mortgage": {
@@ -2941,7 +2941,7 @@
     },
     "ua_life": {
       "allowed": "Je eigen levenspolis van vijf jaar of langer, een pensioenfonds of een pensioendeposito",
-      "notAllowed": "Zorg-, auto- of reisverzekering"
+      "notAllowed": "Zorg-, auto- of reisverzekering\nMaanden zonder dekking: de grens gaat per maand"
     },
     "ua_life_family": {
       "allowed": "Polissen en pensioenbetalingen voor een partner, ouders of kinderen",
@@ -2956,7 +2956,7 @@
       "notAllowed": "єОселя, waarbij alleen de rente telt\nEen gewone woningaankoop"
     },
     "ua_fertility": {
-      "allowed": "Medisch begeleide voortplanting die jij of je partner betaalde",
+      "allowed": "Kunstmatige voortplanting, met kwitanties op jouw naam",
       "notAllowed": "Medicijnen en andere behandeling"
     },
     "ua_adoption": {
@@ -3304,7 +3304,7 @@
       "notAllowed": ""
     },
     "it_pay_bonus": {
-      "allowed": "Werknemers die hun werkgever niet heeft betaald\nWordt ook uitbetaald als je geen belasting verschuldigd bent",
+      "allowed": "Werknemers die deze bonussen niet in hun loon kregen\nUitbetaald, ook als je geen belasting verschuldigd bent",
       "notAllowed": ""
     },
     "de_alimony": {
@@ -3336,7 +3336,7 @@
       "notAllowed": "Bouwwerken die je ook als renovatie claimt"
     },
     "ca_caregiver": {
-      "allowed": "Een kind met een beperking, of een volwassen familielid dat van je afhankelijk is\nJe provincie kan er ook een geven, die telt hier niet mee",
+      "allowed": "Een kind met een beperking, of een volwassen familielid dat van je afhankelijk is",
       "notAllowed": ""
     },
     "any_business_income": {

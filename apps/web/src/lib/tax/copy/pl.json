@@ -1248,7 +1248,7 @@
       "notAllowed": "Jednostki przeniesione z funduszu pracowniczego"
     },
     "th_annuity": {
-      "allowed": "Polisy rentowe na co najmniej dziesięć lat z wypłatą od 55. roku życia\nNajpierw wykorzystujesz pozostały limit ubezpieczenia na życie",
+      "allowed": "Polisy rentowe na co najmniej dziesięć lat z wypłatą od 55. roku życia\nNajpierw zużywają limit, który zostaje z ubezpieczenia na życie",
       "notAllowed": "Zwykłe ubezpieczenie na życie"
     },
     "th_nsf": {
@@ -1280,7 +1280,7 @@
       "notAllowed": "Szkody poza wyznaczonym obszarem"
     },
     "th_new_home": {
-      "allowed": "Umowa podpisana od 9 kwietnia 2024 r. do 31 grudnia 2025 r., rozliczana w roku ukończenia domu\nPełne miliony z zapłaconej kwoty",
+      "allowed": "Umowa podpisana od 9 kwietnia 2024 r. do 31 grudnia 2025 r., w roku ukończenia domu\nLiczą się tylko pełne miliony z ceny",
       "notAllowed": "Remont\nUmowy podpisane później"
     },
     "th_art": {
@@ -1421,14 +1421,14 @@
     },
     "tw_rent": {
       "allowed": "Czynsz za mieszkanie Twoje lub uczącego się dziecka\nAkademik",
-      "notAllowed": "Część pokryta dopłatą do czynszu\nMieszkanie wykorzystywane do działalności"
+      "notAllowed": "Część pokryta dopłatą do czynszu\nMieszkanie używane na potrzeby firmy lub za granicą"
     },
     "tw_tuition": {
       "allowed": "Opłaty za studia dziecka na uczelni lub w college’u, także za granicą",
-      "notAllowed": "Czesne Twoje lub małżonka\nPierwsze trzy lata pięcioletniej nauki w college’u"
+      "notAllowed": "Twoje czesne lub czesne małżonka\nPierwsze trzy lata pięcioletniego college’u\nTo, co z nich zapłaciło państwo"
     },
     "tw_social": {
-      "allowed": "Publiczne ubezpieczenie zdrowotne, pracownicze i emerytalne domowników",
+      "allowed": "Krajowe ubezpieczenie zdrowotne, pracownicze i emerytalne dla Ciebie, małżonka, rodziców i dzieci",
       "notAllowed": "Część opłacana przez pracodawcę"
     },
     "tw_insurance": {
@@ -1440,7 +1440,7 @@
       "notAllowed": "Koszty pokryte z ubezpieczenia\nZabiegi kosmetyczne i ośrodki opieki poporodowej"
     },
     "tw_mortgage": {
-      "allowed": "Odsetki od kredytu na zakup własnego mieszkania w części przekraczającej odliczenie na oszczędności",
+      "allowed": "Odsetki od kredytu bankowego na zakup własnego mieszkania, w którym jedno z Was jest zameldowane, powyżej odliczenia za oszczędności",
       "notAllowed": "Kredyty remontowe i konsumpcyjne\nMieszkanie wynajmowane innym"
     },
     "tw_disaster": {
@@ -1456,7 +1456,7 @@
       "notAllowed": "Prywatne organizacje charytatywne"
     },
     "tw_political": {
-      "allowed": "Zarejestrowani kandydaci, partie i ugrupowania polityczne",
+      "allowed": "Zarejestrowani kandydaci, do 100 000 NT$ na każdego, partie i grupy polityczne",
       "notAllowed": "Partie z wynikiem poniżej 1% głosów w ostatnich wyborach"
     },
     "gb_interest": {
@@ -1864,7 +1864,7 @@
       "notAllowed": ""
     },
     "ca_home_buyers": {
-      "allowed": "Twoje pierwsze mieszkanie w roku zakupu",
+      "allowed": "Twoje pierwsze mieszkanie, w roku zakupu\nJedna kwota na mieszkanie, wspólna dla wszystkich kupujących",
       "notAllowed": ""
     },
     "ca_workers_benefit": {
@@ -1881,7 +1881,7 @@
     },
     "ca_child_care": {
       "allowed": "Opieka dzienna, niania lub półkolonie umożliwiające Ci pracę\nOdlicza partner z niższymi zarobkami",
-      "notAllowed": "Czesne i zajęcia sportowe\nKrewny poniżej 18 lat"
+      "notAllowed": "Czesne i zajęcia sportowe\nKrewny poniżej 18 lat jako opiekun\nOpieka nad 17-latkiem"
     },
     "ca_union": {
       "allowed": "Roczne składki z pola 44 formularza T4 lub z pokwitowania",
@@ -2040,7 +2040,7 @@
       "notAllowed": "Materiały i budowa nowego domu\nPrace z dotacją publiczną"
     },
     "de_energy": {
-      "allowed": "Pełny koszt ocieplenia, okien lub ogrzewania, ponownie w każdym z trzech lat\nWłasny dom starszy niż 10 lat",
+      "allowed": "Pełny koszt ocieplenia, okien lub ogrzewania: wpisz go ponownie w każdym z trzech lat\nTwój własny dom, starszy niż 10 lat",
       "notAllowed": "Dom, który wynajmujesz\nPrace z dotacją publiczną"
     },
     "de_donations": {
@@ -2097,7 +2097,7 @@
     },
     "fr_union": {
       "allowed": "Związki pracowników i emerytów",
-      "notAllowed": "Łącznie z rzeczywistymi kosztami pracy, jeśli składki są ich częścią"
+      "notAllowed": "Składki, które już liczysz w rzeczywistych kosztach pracy"
     },
     "fr_sme": {
       "allowed": "Nowe udziały spółki niegiełdowej, objęte za wkład pieniężny",
@@ -2148,7 +2148,7 @@
       "notAllowed": ""
     },
     "nl_mortgage": {
-      "allowed": "Odsetki od kredytu na dom, w którym mieszkasz\nNotariusz, wycena i doradztwo przy kredycie",
+      "allowed": "Odsetki od kredytu na mieszkanie, w którym mieszkasz, przez najwyżej 30 lat\nKredyty od 2013 r. tylko jeśli spłacasz je co miesiąc\nNotariusz, wycena i doradztwo przy kredycie",
       "notAllowed": "Spłaty samego kredytu\nRachunki pośrednika i remontu"
     },
     "nl_commute": {
@@ -2168,15 +2168,15 @@
       "notAllowed": "Składki ubezpieczenia zdrowotnego i udział własny (eigen risico)\nCo mogło zostać zwrócone"
     },
     "nl_medicine": {
-      "allowed": "Leki na receptę, aparaty słuchowe i dojazdy do lekarza\nDieta lub pomoc w domu na receptę",
-      "notAllowed": "Okulary, wózki inwalidzkie i skutery\nSkładki ubezpieczenia zdrowotnego"
+      "allowed": "Leki na receptę, aparaty słuchowe i dojazdy do lekarza\nStała kwota na dietę przepisaną przez lekarza",
+      "notAllowed": "Okulary, wózki inwalidzkie i skutery dla niepełnosprawnych\nPomoc domowa, która ma własny próg\nSkładki na ubezpieczenie zdrowotne"
     },
     "nl_gifts": {
       "allowed": "Przelewy na organizację ze statusem ANBI",
       "notAllowed": "Gotówka i losy loteryjne"
     },
     "nl_gifts_periodic": {
-      "allowed": "Ta sama kwota co roku przez co najmniej pięć lat, na podstawie pisemnej umowy",
+      "allowed": "Ta sama kwota co roku przez co najmniej pięć lat, na podstawie pisemnej umowy z organizacją ANBI lub klubem z co najmniej 25 członkami",
       "notAllowed": "Darowizny sprzed podpisania umowy"
     },
     "nl_alimony": {
@@ -2184,7 +2184,7 @@
       "notAllowed": "Alimenty na dzieci\nKoszty adwokata"
     },
     "nl_weekend_care": {
-      "allowed": "Dni, w których dziecko, brat lub siostra z placówki przebywa u Ciebie",
+      "allowed": "Dni, w których dziecko, brat lub siostra w wieku 21 lat lub więcej przebywa u Ciebie z placówki",
       "notAllowed": "Koszty, które zostały zwrócone"
     },
     "es_savings": {
@@ -2328,19 +2328,19 @@
       "notAllowed": "Pobyt w domu opieki\nCo zwróciło ubezpieczenie"
     },
     "it_mortgage": {
-      "allowed": "Odsetki i opłata notarialna za kredyt na główne mieszkanie",
+      "allowed": "Odsetki i opłata notarialna za kredyt na główne mieszkanie, Twoja część przy wspólnym kredycie\nMieszkanie, w którym zamieszkano w ciągu roku od zakupu",
       "notAllowed": "Drugie mieszkanie\nOpłata notarialna za zakup"
     },
     "it_renovation": {
-      "allowed": "Pełny koszt prac, ponownie w każdym z dziesięciu lat\nZapłacone specjalnym przelewem (bonifico parlante)",
+      "allowed": "Pełny koszt robót: wpisz go ponownie w każdym z dziesięciu lat\nZapłacone specjalnym przelewem (bonifico parlante)",
       "notAllowed": "Zwykła konserwacja własnego mieszkania\nGotówka i karty"
     },
     "it_renovation_other": {
-      "allowed": "Pełny koszt prac, ponownie w każdym z dziesięciu lat",
+      "allowed": "Pełny koszt robót: wpisz go ponownie w każdym z dziesięciu lat",
       "notAllowed": "Zwykła konserwacja własnego mieszkania\nGotówka i karty"
     },
     "it_furniture": {
-      "allowed": "Kupione do remontowanego mieszkania, w pełnej kwocie, ponownie w każdym z dziesięciu lat",
+      "allowed": "Kupione do remontowanego mieszkania: wpisz pełny koszt ponownie w każdym z dziesięciu lat",
       "notAllowed": "Bez remontu\nGotówka"
     },
     "it_school": {
@@ -2453,7 +2453,7 @@
     },
     "pt_rent": {
       "allowed": "Zarejestrowana umowa najmu mieszkania, w którym mieszkasz",
-      "notAllowed": "Drugie mieszkanie\nCzęść opłacona z dopłaty"
+      "notAllowed": "Drugie mieszkanie\nCzęść pokryta dopłatą\nTakże odsetki od kredytu: liczy się tylko większa z tych dwóch kwot"
     },
     "pt_loan": {
       "allowed": "Kredyt na mieszkanie zawarty do końca 2011 roku",
@@ -2480,7 +2480,7 @@
       "notAllowed": "Niezgłoszone wynagrodzenie"
     },
     "pt_donations": {
-      "allowed": "Pieniądze przekazane organizacjom społecznym, kulturalnym lub religijnym",
+      "allowed": "Pieniądze przekazane organizacjom społecznym i kulturalnym",
       "notAllowed": "Rzeczy\nOrganizacje spoza oficjalnej listy"
     },
     "pt_disability_education": {
@@ -2665,7 +2665,7 @@
     },
     "se_pension": {
       "allowed": "Własna polisa emerytalna lub konto IPS",
-      "notAllowed": "Oszczędności na ISK\nWięcej, niż pozwala Twoja działalność, jeśli pracodawca wpłaca na emeryturę"
+      "notAllowed": "Oszczędności na ISK\nWięcej niż część zysku z firmy, gdy pracodawca wpłaca na emeryturę"
     },
     "se_support": {
       "allowed": "Regularne alimenty ustalone umową lub przez sąd",
@@ -2720,7 +2720,7 @@
       "notAllowed": ""
     },
     "no_young": {
-      "allowed": "Osoby wylosowane do próby, mniej przy wyższych zarobkach",
+      "allowed": "Młodzi wylosowani do próby, mniej przy wyższych zarobkach",
       "notAllowed": ""
     },
     "no_pension": {
@@ -2813,14 +2813,14 @@
     },
     "dk_pension": {
       "allowed": "Własne wpłaty na ratepension",
-      "notAllowed": "Aldersopsparing\nCo wynagrodzenie już wpłaciło"
+      "notAllowed": "Aldersopsparing\nCo wynagrodzenie już wpłaciło: ratepension tam zużywa ten sam limit"
     },
     "dk_interest": {
       "allowed": "Kredyty hipoteczne, bankowe, kartowe i studenckie",
       "notAllowed": "Spłaty samego kredytu\nOdsetki od zaległości podatkowych"
     },
     "dk_commuting": {
-      "allowed": "Każdy dzień w pracy, ponad 24 km w obie strony, dowolnym transportem",
+      "allowed": "Każdy dzień w pracy, ponad 24 km w obie strony, dowolnym transportem\nPowyżej 120 km dziennie wpisz połowę kilometrów",
       "notAllowed": "Dni w domu lub na chorobowym\nSamochód służbowy"
     },
     "dk_union": {
@@ -2876,7 +2876,7 @@
       "notAllowed": ""
     },
     "tr_rent_free": {
-      "allowed": "Czynsz za mieszkanie, raz na osobę\nNie za sklep ani biuro",
+      "allowed": "Czynsz z wynajmowanych mieszkań, jedna kwota rocznie na wszystkie\nNie za sklep ani biuro",
       "notAllowed": ""
     },
     "tr_rent_costs": {
@@ -2920,8 +2920,8 @@
       "notAllowed": "Usługi wykorzystane w Turcji"
     },
     "ua_rent": {
-      "allowed": "Czynsz za nieruchomość, opodatkowany nową niższą stawką",
-      "notAllowed": "Czynsz otrzymany przed zmianą stawki"
+      "allowed": "Czynsz za mieszkanie lub inny budynek, opodatkowany stawką 5%",
+      "notAllowed": "Grunt, opodatkowany stawką 18%: wpisz go w innych dochodach\nCzynsz od firmy lub jednoosobowej działalności, która już pobiera podatek"
     },
     "ua_rent_before": {
       "allowed": "Czynsz za nieruchomość otrzymany, gdy obowiązywała stara stawka",
@@ -2932,7 +2932,7 @@
       "notAllowed": "Dwóch pracodawców jednocześnie"
     },
     "ua_education": {
-      "allowed": "Opłaty za ukraińskie przedszkole, szkołę, kolegium lub uniwersytet, dla Ciebie lub najbliższej rodziny",
+      "allowed": "Opłaty za ukraińskie przedszkole, szkołę, college lub uczelnię, dla Ciebie, małżonka, rodziców lub dzieci",
       "notAllowed": "Szkoły za granicą\nAkademiki i dodatkowe kursy"
     },
     "ua_mortgage": {
@@ -2941,7 +2941,7 @@
     },
     "ua_life": {
       "allowed": "Własna polisa na życie na pięć lat lub dłużej, fundusz emerytalny lub lokata emerytalna",
-      "notAllowed": "Ubezpieczenie zdrowotne, samochodu lub podróży"
+      "notAllowed": "Ubezpieczenie zdrowotne, samochodowe lub turystyczne\nMiesiące bez ochrony: limit liczy się za miesiąc"
     },
     "ua_life_family": {
       "allowed": "Polisy i wpłaty emerytalne za małżonka, rodziców lub dzieci",
@@ -2956,7 +2956,7 @@
       "notAllowed": "єОселя, gdzie liczą się tylko odsetki\nZwykły zakup mieszkania"
     },
     "ua_fertility": {
-      "allowed": "Wspomagane rozrodzenie opłacone przez Ciebie lub małżonka",
+      "allowed": "Leczenie metodami wspomaganego rozrodu, z rachunkami na Twoje nazwisko",
       "notAllowed": "Leki i inne leczenie"
     },
     "ua_adoption": {
@@ -3304,7 +3304,7 @@
       "notAllowed": ""
     },
     "it_pay_bonus": {
-      "allowed": "Pracownicy, którym pracodawca nie wypłacił\nWypłacana nawet wtedy, gdy nie masz podatku do zapłaty",
+      "allowed": "Pracownicy, którzy nie dostali tych premii w pensji\nWypłata także wtedy, gdy nie masz podatku do zapłaty",
       "notAllowed": ""
     },
     "de_alimony": {
@@ -3336,7 +3336,7 @@
       "notAllowed": "Prace budowlane odliczane też jako remont"
     },
     "ca_caregiver": {
-      "allowed": "Dziecko z niepełnosprawnością lub dorosły krewny, który jest od Ciebie zależny\nProwincja też może dać taką, nie jest tu liczona",
+      "allowed": "Dziecko z niepełnosprawnością lub dorosły krewny, który jest od Ciebie zależny",
       "notAllowed": ""
     },
     "any_business_income": {

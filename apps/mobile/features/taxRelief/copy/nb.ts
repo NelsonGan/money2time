@@ -68,7 +68,7 @@ const nb = {
   hk_other_income:
     'En pensjon og annen inntekt som skattlegges som lønnen din. Renter, utbytte og aksjegevinster er ikke skattepliktige: la dem stå utenfor.',
   tw_other_income:
-    'Den skattlagte delen av en pensjon og annen inntekt i skattemeldingen. Av honorarer for skriving og foredrag teller 70 % av det som er over NT$180 000. Renter og utbytte har egne rader.',
+    'Den skattlagte delen av en pensjon og annen inntekt i skattemeldingen, også ektefellens. Av honorarer for skriving og foredrag teller 70 % av det som er over NT$180 000. Renter og utbytte har egne rader.',
   de_other_income:
     'Den skattlagte delen av en pensjon (Besteuerungsanteil), royalty og inntekt fra utlandet. La renter og utbytte stå utenfor: de skattlegges for seg.',
   kr_other_income:
@@ -77,8 +77,11 @@ const nb = {
     'Royalty, inntekt fra utlandet og alt annet som skattlegges sammen med lønnen. En pensjon føres under lønn. La renter og utbytte stå utenfor: de skattlegges for seg.',
   pensions_income:
     'Pensjoner, inntekt fra utlandet og alt annet som skattlegges sammen med lønnen. La renter og utbytte stå utenfor: de skattlegges for seg.',
+  pt_other_income: 'Pensjoner. La renter og utbytte stå utenfor: de skattlegges for seg.',
   pension_free_income:
     'Inntekt fra utlandet og alt annet som skattlegges sammen med lønnen. La en offentlig pensjon, som ikke er skattepliktig, stå utenfor, og renter og utbytte, som skattlegges for seg.',
+  ua_income_abroad:
+    'Inntekt fra utlandet og alt annet som skattlegges sammen med lønnen din, og som må oppgis innen 30. april. La en statlig pensjon stå utenfor, den skattlegges ikke, og det samme gjelder renter og utbytte, som skattlegges for seg.',
   payment_dates: 'Hvis du betaler skatt i avdrag',
   other_dates: 'Andre datoer',
   vn_rent_return: 'Skattemelding for utleie (01/BĐS)',
@@ -101,7 +104,7 @@ const nb = {
   fr_other_income:
     'Pensjoner og underholdsbidrag du har mottatt. Fradraget på ti prosent for pensjoner gis av seg selv. La renter og utbytte stå utenfor: de skattlegges for seg.',
   nl_other_income:
-    'Statlige og andre pensjoner, stønader og underholdsbidrag fra partner som du har mottatt. La sparing og investeringer stå utenfor: de skattlegges for seg, i boks 3.',
+    'Statlige og andre pensjoner, stønader og underholdsbidrag fra partner som du har mottatt; helsebidraget på underholdsbidraget teller ikke med her. La sparing og investeringer stå utenfor: de skattlegges for seg, i boks 3.',
   es_other_income:
     'Ytelser og annen inntekt på den alminnelige skalaen, med beregnet leieverdi av en andrebolig. En pensjon føres under lønn. Renter og utbytte har en egen rad.',
   id_other_income:
@@ -136,6 +139,7 @@ const nb = {
     part_off_income: '{{percent}} av det trekkes fra inntekten din før skatt.',
     scale_off_income: 'Trekkes fra inntekten din før skatt, etter en offisiell skala.',
     off_tax: 'Trekkes rett fra skatten din.',
+    no_cash: 'Teller bare når det er betalt med kort eller overføring.',
     part_off_tax: '{{percent}} av det trekkes fra skatten din.',
     scale_off_tax: 'Trekkes fra skatten din, etter en offisiell skala.',
     per_day: '{{amount}} for hver dag.',
@@ -240,6 +244,7 @@ const nb = {
     submit: 'Sammenlign resultatet med beregningen din her, og lever innen {{date}}.',
     pay: 'Betal eventuell restskatt innen {{date}}. En refusjon går til bankkontoen din.',
     pay_bill: 'Vent på skatteregningen og betal innen datoen som står på den.',
+    refund: 'Tilbakebetalingen går til bankkontoen din.',
     keep: 'Ta vare på bekreftelsen, og merk deretter skattemeldingen som levert.',
     kr_data: 'Fra 15. januar åpner du årsoppgjørsdataene (연말정산 간소화) på Hometax.',
     kr_add: 'Legg til kvitteringer som mangler der, for eksempel briller, leie eller gaver.',
@@ -490,7 +495,7 @@ const nb = {
     },
     tw_rents: {
       title: 'Leier du boligen din?',
-      info: 'Husholdningen må ikke eie en bolig. Husleien slutter å telle når noen inntekt beskattes med 20 %.',
+      info: 'Husholdningen må ikke eie en bolig, med mindre du leier et annet sted for arbeid, studier eller behandling. Husleien teller ikke lenger så snart noen inntekt skattlegges med 20 %.',
     },
     tw_dependants: {
       title: 'Andre i husholdningen',
@@ -630,6 +635,7 @@ const nb = {
     },
     ca_pension: {
       title: 'Får du privat pensjon eller utbetalinger fra RRIF?',
+      info: 'Før den inn under annen inntekt. Før 65 teller bare en livsvarig pensjon fra en arbeidsgivers ordning.',
     },
     ca_student: {
       title: 'Var du heltidsstudent i 13 uker eller mer?',
@@ -658,7 +664,7 @@ const nb = {
     },
     ca_first_home: {
       title: 'Kjøpte du din første bolig i {{year}}?',
-      info: 'Du bodde ikke i en bolig du eide i år eller de fire foregående årene.',
+      info: 'Verken du eller partneren din har bodd i en bolig du eide selv i år eller de fire foregående årene.',
     },
     de_status: {
       title: 'Hvordan leverer du?',
@@ -753,7 +759,7 @@ const nb = {
     },
     nl_pensioner: {
       title: 'Har du nådd pensjonsalderen (AOW)?',
-      info: '67 år i år. Velg Ja fra året etter bursdagen din.',
+      info: '67 i år. Velg Ja fra året etter bursdagen din; i selve året får du også fradraget for eldre (ouderenkorting), som ikke teller med her.',
     },
     nl_hours: {
       title: 'Bruker du 1 225 timer i året på virksomheten din?',
@@ -778,6 +784,10 @@ const nb = {
     },
     nl_partner_income: {
       title: 'Partnerens årsinntekt',
+    },
+    nl_lower_earner: {
+      title: 'Tjener du mindre på arbeid enn partneren din?',
+      info: 'Da er fradraget for yrkesaktive foreldre (combinatiekorting) ditt. Tjener dere likt, går det til den eldste av dere.',
     },
     nl_young_child: {
       title: 'Bor det et barn under 12 år hos deg?',
@@ -842,9 +852,10 @@ const nb = {
     },
     it_regime: {
       title: 'Hvordan beskattes virksomheten din?',
-      info: 'Fastsatsordningen (regime forfettario) tar 15 %, eller 5 % de første fem årene i en ny virksomhet.',
+      info: 'Ordinær: på inntekter minus kostnader. Fastsatsordningen (regime forfettario) tar 15 %, eller 5 % de første fem årene i en ny virksomhet.',
       options: {
-        ordinary: 'Ordinær, på honorarer minus kostnader',
+        ordinary: 'Ordinær, som fritt yrke',
+        trade: 'Ordinær, som butikk eller annen næring',
         flat15: 'Fast sats, 15 %',
         flat5: 'Fast sats, 5 %',
       },
@@ -872,12 +883,24 @@ const nb = {
         young: 'Ja, som ung leietaker',
       },
     },
+    it_tenant_rent: {
+      title: 'Husleie du betaler i året',
+    },
+    it_before_2025: {
+      title: 'Hvilke er fra før 2025?',
+      info: 'Ved en inntekt over 75 000 € står de utenfor grensen for utgifter.',
+      options: {
+        mortgage: 'Lånet til boligen din',
+        insurance: 'Liv- eller ulykkesforsikringen din',
+        renovation: 'Det du har betalt for oppussing',
+      },
+    },
     it_spouse: {
       title: 'Tjener ektefellen din €2 840,51 eller mindre?',
     },
     it_family: {
       title: 'Familie du forsørger',
-      info: 'Barn med inntekt opptil €4 000 til og med 24 år, eller opptil €2 840,51 over det. Et funksjonshemmet barn på 30 år eller eldre regnes sammen med dem fra 21 til 29. Foreldre som bor hos deg med lav inntekt.',
+      info: 'Barn med en inntekt på opptil 4 000 € til de er 24, eller opptil 2 840,51 € over det. Et funksjonshemmet barn på 30 år eller eldre teller med dem på 21 til 29. Foreldre som bor hos deg og har lav inntekt. Slektninger i utlandet teller bare for borgere i EU eller EØS.',
     },
     it_whole: {
       title: 'Krever du barna fullt ut?',
@@ -907,7 +930,7 @@ const nb = {
     },
     pt_jovem: {
       title: 'IRS Jovem',
-      info: 'Opptil 35 år, og ikke på foreldrenes skattemelding. Tell årene du leverte egen skattemelding.',
+      info: 'Opptil 35 år og ikke med i foreldrenes skattemelding. Tell årene du hadde egen arbeidsinntekt. Gjelder ikke med ordningene for personer som har flyttet til Portugal.',
       options: {
         none: 'Nei',
         first: '1. år',
@@ -1155,14 +1178,23 @@ const nb = {
       title: 'Hvordan beskattes virksomheten din?',
       info: 'Trygdeavgifter (ЄСВ) betales for seg og er ikke regnet med her.',
       options: {
-        single: 'Enkeltskatt, gruppe 3 (5 %)',
+        single: 'Enkeltskatt, gruppe 3 (5 % og 1 % militæravgift)',
         general: 'Generelt system',
         professional: 'Selvstendig yrkesutøvelse',
       },
     },
+    ua_work: {
+      title: 'Hvem betaler lønnen din?',
+      info: 'Tjenestesold (грошове забезпечення) gir ikke noe sosialt skattefradrag.',
+      options: {
+        job: 'En arbeidsgiver',
+        military: 'Militærtjeneste',
+        police: 'Politi eller redningstjeneste',
+      },
+    },
     ua_displaced: {
       title: 'Er du fordrevet, stridende eller funksjonshemmet av krigen?',
-      info: 'Uten egen bolig å bo i utenfor okkupert område. Da teller husleien.',
+      info: 'Da teller husleien, når verken du eller ektefellen din, foreldrene dine eller barna dine eier en bolig utenfor okkupert område eller får boligstøtte.',
     },
     ua_family: {
       title: 'Livsforsikring for familien din',
@@ -1395,7 +1427,7 @@ const nb = {
     },
     ca_oas: {
       title: 'Alderstrygd du fikk',
-      info: 'Rute 18 på T4A(OAS). En nettoinntekt over $95 323 i 2026, eller $97 801 i 2027, betaler tilbake en del av den.',
+      info: 'Rute 18 på T4A(OAS). Før den også inn under annen inntekt. En nettoinntekt over $95 323 i 2026, eller $97 801 i 2027, betaler tilbake en del av den.',
     },
     ie_spouse_65: {
       title: 'Er ektefellen din 65 år eller eldre?',
@@ -1470,7 +1502,7 @@ const nb = {
     tw_minors: 'Barna dine, 7 til 17 år',
     tw_students: 'Barn på universitet',
     tw_others: 'Foreldre og andre forsørgede',
-    tw_over70: 'Av alle disse og deg, 70 år eller eldre',
+    tw_over70: 'Av deg, ektefellen din, foreldre og besteforeldre, 70 år eller eldre',
     tw_disabled: 'Av alle disse og deg, med funksjonshemmingskort',
     tw_in_care: 'Av alle disse og deg, med behov for langtidspleie',
     gb_children: 'Barn',
@@ -1504,12 +1536,14 @@ const nb = {
     es_disabled_parents: 'Foreldre, 33 % til 64 %',
     es_severe_parents: 'Foreldre, 65 % eller mer',
     it_parents: 'Foreldre eller besteforeldre som bor hos deg',
+    pt_shared: 'Barn av disse som bor halvparten av tiden hos den andre forelderen',
     pt_parents: 'Foreldre eller besteforeldre som bor hos deg',
     pt_disabled_family: 'Av alle disse, med funksjonshemming på 60 % eller mer',
     pl_children: 'Barn',
     no_special: '12 år eller eldre, med behov for særlig omsorg',
     dk_supported: 'Barn som bor andre steder og som du betaler underhold for',
-    ua_insured: 'Slektninger du betaler livsforsikring eller pensjon for',
+    ua_insured:
+      'Ektefellen din, foreldrene dine eller barna dine som du betaler livsforsikring eller pensjon for',
     br_pupils: 'Personer du betaler skoleavgift for, deg selv medregnet',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
@@ -1520,7 +1554,8 @@ const nb = {
     cn_whole: 'Krevd av meg fullt ut',
     cn_shared: 'Delt halvt om halvt',
     cn_siblings: 'Søsken',
-    ca_infirm: 'Voksne slektninger med sykdom eller funksjonshemming som er avhengige av deg',
+    ca_infirm:
+      'Voksne slektninger med lav inntekt som er avhengige av deg på grunn av sykdom eller funksjonshemming',
   },
   groups: {
     kr_retirement: {
@@ -1915,7 +1950,7 @@ const nb = {
     th_annuity: {
       title: 'Livrenteforsikring',
       allowed:
-        'Livrentepoliser på ti år eller mer som utbetaler fra 55 år\nDen fyller først det livsforsikringen lar stå igjen av grensen sin',
+        'Livrentepoliser på ti år eller mer som utbetaler fra 55 år\nDe bruker først det som er igjen under livsforsikringen',
       not_allowed: 'Vanlig livsforsikring',
     },
     th_nsf: {
@@ -1958,7 +1993,7 @@ const nb = {
     th_new_home: {
       title: 'Bygging av ny bolig',
       allowed:
-        'En kontrakt signert fra 9. april 2024 til 31. desember 2025, i året huset blir ferdig\nHele millioner av det du betalte',
+        'En kontrakt undertegnet fra 9. april 2024 til 31. desember 2025, i året huset blir ferdig\nBare de hele millionene av prisen teller',
       not_allowed: 'Oppussing\nKontrakter signert senere',
     },
     th_art: {
@@ -2133,17 +2168,19 @@ const nb = {
     tw_rent: {
       title: 'Husleie',
       allowed: 'Leie for boligen din, eller for et studerende barns\nEt studenthjem',
-      not_allowed: 'Del dekket av et husleietilskudd\nEn bolig brukt til virksomhet',
+      not_allowed:
+        'Delen som dekkes av et husleietilskudd\nEn bolig brukt i næring, eller i utlandet',
     },
     tw_tuition: {
       title: 'Studieavgift ved universitet',
       allowed: 'Avgifter for et barn ved universitet eller høyskole, også i utlandet',
       not_allowed:
-        'Dine egne eller ektefellens avgifter\nDe tre første årene på en femårig høyskole',
+        'Dine egne eller ektefellens avgifter\nDe tre første årene på en femårig høyskole\nDet staten betalte av dem',
     },
     tw_social: {
       title: 'Helse- og trygdeavgift',
-      allowed: 'Nasjonal helseforsikring, arbeids- og folketrygd for husholdningen',
+      allowed:
+        'Nasjonal helse-, arbeids- og pensjonsforsikring for deg, ektefellen din, foreldre og barn',
       not_allowed: 'Arbeidsgiverens andel',
     },
     tw_insurance: {
@@ -2159,7 +2196,8 @@ const nb = {
     },
     tw_mortgage: {
       title: 'Renter på boliglån',
-      allowed: 'Renter på lånet som kjøpte din egen bolig, over sparefradraget',
+      allowed:
+        'Renter på banklånet til din egen bolig, der en av dere er registrert, over sparefradraget ditt',
       not_allowed: 'Oppussing og forbrukslån\nEn bolig du leier ut',
     },
     tw_disaster: {
@@ -2179,7 +2217,7 @@ const nb = {
     },
     tw_political: {
       title: 'Politiske gaver',
-      allowed: 'Registrerte kandidater, partier og politiske grupper',
+      allowed: 'Registrerte kandidater, opptil NT$100 000 hver, partier og politiske grupper',
       not_allowed: 'Partier med under 1 % av stemmene ved forrige valg',
     },
     gb_interest: {
@@ -2674,7 +2712,8 @@ const nb = {
     },
     ca_home_buyers: {
       title: 'Home buyers’ amount',
-      allowed: 'Din første bolig, i året du kjøpte den',
+      allowed:
+        'Din første bolig, i året du kjøpte den\nÉn sum for boligen, delt av alle som kjøpte den',
     },
     ca_workers_benefit: {
       title: 'Workers benefit',
@@ -2695,7 +2734,8 @@ const nb = {
       title: 'Barnepass',
       allowed:
         'Barnehage, barnevakt eller dagleir slik at du kan jobbe\nKreves av partneren som tjener minst',
-      not_allowed: 'Skoleavgifter og idrettskurs\nEn slektning under 18 år',
+      not_allowed:
+        'Skoleavgifter og idrettskurs\nEn slektning under 18 år som omsorgsperson\nPass av et barn på 17',
     },
     ca_union: {
       title: 'Fagforening og faglige kontingenter',
@@ -2893,7 +2933,7 @@ const nb = {
     de_energy: {
       title: 'Energioppussing',
       allowed:
-        'Hele kostnaden for isolasjon, vinduer eller oppvarming, igjen i hvert av tre år\nDin egen bolig, over 10 år gammel',
+        'Hele kostnaden for isolasjon, vinduer eller oppvarming: før den inn igjen i hvert av de tre årene\nDitt eget hjem, over 10 år gammelt',
       not_allowed: 'En bolig du leier ut\nArbeid med offentlig tilskudd',
     },
     de_donations: {
@@ -2964,7 +3004,7 @@ const nb = {
     fr_union: {
       title: 'Fagforeningskontingent',
       allowed: 'Fagforeninger for ansatte og pensjonister',
-      not_allowed: 'Sammen med faktiske jobbkostnader, der kontingent er en av dem',
+      not_allowed: 'Kontingent du allerede teller med under faktiske arbeidskostnader',
     },
     fr_sme: {
       title: 'Aksjer i små selskaper',
@@ -3023,7 +3063,7 @@ const nb = {
     nl_mortgage: {
       title: 'Boliglånsrenter',
       allowed:
-        'Renter på lånet for boligen du bor i\nNotar, verdivurdering og rådgivning for lånet',
+        'Renter på lånet til boligen du bor i, i høyst 30 år\nLån siden 2013 bare hvis du betaler dem ned måned for måned\nNotar, taksering og rådgivning for lånet',
       not_allowed: 'Avdrag på selve lånet\nMegler- og oppussingsregninger',
     },
     nl_commute: {
@@ -3051,8 +3091,9 @@ const nb = {
     nl_medicine: {
       title: 'Medisin, hjelpemidler og transport',
       allowed:
-        'Foreskrevet medisin, høreapparater og turer til lege\nEn diett eller hjemmehjelp på resept',
-      not_allowed: 'Briller, rullestoler og elektriske scootere\nHelseforsikringspremier',
+        'Reseptbelagte legemidler, høreapparater og turer til lege\nDet faste beløpet for et kosthold på resept',
+      not_allowed:
+        'Briller, rullestoler og elektriske scootere\nHjemmehjelp, som har sin egen terskel\nPremier for helseforsikring',
     },
     nl_gifts: {
       title: 'Enkeltgaver',
@@ -3061,7 +3102,8 @@ const nb = {
     },
     nl_gifts_periodic: {
       title: 'Gaver ved avtale',
-      allowed: 'Samme beløp hvert år i minst fem år, etter skriftlig avtale',
+      allowed:
+        'Samme beløp hvert år i minst fem år, etter skriftlig avtale med en ANBI eller en forening med 25 medlemmer eller flere',
       not_allowed: 'Gaver fra før du signerte',
     },
     nl_alimony: {
@@ -3071,7 +3113,8 @@ const nb = {
     },
     nl_weekend_care: {
       title: 'Omsorg hjemme for en funksjonshemmet slektning',
-      allowed: 'Dager et barn, en bror eller søster fra en institusjon er hos deg',
+      allowed:
+        'Dager et barn, en bror eller søster på 21 år eller eldre fra en institusjon bor hos deg',
       not_allowed: 'Kostnader som ble betalt tilbake',
     },
     es_savings: {
@@ -3244,23 +3287,25 @@ const nb = {
     },
     it_mortgage: {
       title: 'Boliglånsrenter',
-      allowed: 'Renter og notargebyret for lånet til hovedboligen din',
+      allowed:
+        'Renter og lånets notargebyr for hovedboligen din, din andel hvis dere lånte sammen\nEn bolig du flyttet inn i innen ett år etter kjøpet',
       not_allowed: 'En andrebolig\nNotargebyret for kjøpet',
     },
     it_renovation: {
       title: 'Oppussing, hovedbolig',
       allowed:
-        'Hele kostnaden for arbeidet, igjen i hvert av de ti årene\nBetalt med den spesielle overføringen (bonifico parlante)',
+        'Hele kostnaden for arbeidene: før den inn igjen i hvert av de ti årene\nBetalt med den spesielle overføringen (bonifico parlante)',
       not_allowed: 'Vanlig vedlikehold av din egen leilighet\nKontanter og kort',
     },
     it_renovation_other: {
       title: 'Oppussing, andre boliger',
-      allowed: 'Hele kostnaden for arbeidet, igjen i hvert av de ti årene',
+      allowed: 'Hele kostnaden for arbeidene: før den inn igjen i hvert av de ti årene',
       not_allowed: 'Vanlig vedlikehold av din egen leilighet\nKontanter og kort',
     },
     it_furniture: {
       title: 'Møbler og apparater',
-      allowed: 'Kjøpt til en bolig du pusser opp, fullt ut, igjen i hvert av de ti årene',
+      allowed:
+        'Kjøpt til en bolig du pusser opp: før hele kostnaden inn igjen i hvert av de ti årene',
       not_allowed: 'Uten oppussing\nKontanter',
     },
     it_school: {
@@ -3398,7 +3443,8 @@ const nb = {
     pt_rent: {
       title: 'Husleie',
       allowed: 'En registrert leieavtale for boligen du bor i',
-      not_allowed: 'En andrebolig\nDen delen et tilskudd betaler',
+      not_allowed:
+        'En andrebolig\nDelen et tilskudd betaler\nOgså boliglånsrenter: bare den største av de to teller',
     },
     pt_loan: {
       title: 'Boliglånsrenter',
@@ -3433,7 +3479,7 @@ const nb = {
     },
     pt_donations: {
       title: 'Gaver',
-      allowed: 'Penger gitt til sosiale, kulturelle eller religiøse organer',
+      allowed: 'Penger gitt til sosiale og kulturelle organer',
       not_allowed: 'Varer\nOrganer utenfor den offisielle listen',
     },
     pt_disability_education: {
@@ -3659,7 +3705,7 @@ const nb = {
       title: 'Pensjonssparing',
       allowed: 'Din egen pensjonspolise eller IPS-konto',
       not_allowed:
-        'Sparing i en ISK\nMer enn virksomheten din tillater, hvis arbeidsgiveren betaler inn på en pensjon',
+        'Sparing i en ISK\nMer enn en andel av virksomhetens overskudd, når en arbeidsgiver betaler inn på en pensjon for deg',
     },
     se_support: {
       title: 'Underhold til tidligere ektefelle',
@@ -3726,7 +3772,7 @@ const nb = {
     },
     no_young: {
       title: 'Arbeidsfradrag for unge',
-      allowed: 'De som er trukket ut til forsøket, mindre ved høyere lønn',
+      allowed: 'Unge som er trukket ut til forsøket, mindre ved høyere lønn',
     },
     no_pension: {
       title: 'Skattefradrag for pensjon',
@@ -3833,7 +3879,8 @@ const nb = {
     dk_pension: {
       title: 'Privat pensjon (ratepension)',
       allowed: 'Dine egne innbetalinger til en ratepension',
-      not_allowed: 'Aldersopsparing\nDet lønnen din allerede har betalt inn',
+      not_allowed:
+        'Aldersopsparing\nDet lønnen din allerede har betalt inn: en ratepension der bruker den samme grensen',
     },
     dk_interest: {
       title: 'Renter på lån',
@@ -3842,7 +3889,8 @@ const nb = {
     },
     dk_commuting: {
       title: 'Pendling',
-      allowed: 'Hver arbeidsdag, over 24 km frem og tilbake, med hvilket som helst transportmiddel',
+      allowed:
+        'Hver dag på jobb, over 24 km frem og tilbake, med hvilket som helst transportmiddel\nOver 120 km om dagen fører du inn halvparten av kilometerne',
       not_allowed: 'Dager hjemme eller syk\nEn firmabil',
     },
     dk_union: {
@@ -3911,7 +3959,8 @@ const nb = {
     },
     tr_rent_free: {
       title: 'Skattefri leie',
-      allowed: 'Leie for en bolig, én gang per person\nIkke for en butikk eller et kontor',
+      allowed:
+        'Leie fra boliger du leier ut, ett beløp i året for alle\nIkke for en butikk eller et kontor',
     },
     tr_rent_costs: {
       title: 'Faste kostnader ved utleie',
@@ -3967,8 +4016,9 @@ const nb = {
     },
     ua_rent: {
       title: 'Mottatt leie',
-      allowed: 'Leie for eiendom, beskattet med den nye lavere satsen',
-      not_allowed: 'Leie mottatt før satsen ble endret',
+      allowed: 'Leie for en bolig eller en annen bygning, beskattet med 5 %',
+      not_allowed:
+        'Jord, beskattet med 18 %: før den inn under annen inntekt\nLeie fra et selskap eller en enkeltpersonforetak, som allerede tar skatten',
     },
     ua_rent_before: {
       title: 'Leie før 23. oktober 2026',
@@ -3983,7 +4033,7 @@ const nb = {
     ua_education: {
       title: 'Utdanning',
       allowed:
-        'Avgifter for en ukrainsk barnehage, skole, høyskole eller universitet, for deg eller nær familie',
+        'Avgifter for en ukrainsk barnehage, skole, høyskole eller universitet, for deg, ektefellen din, foreldre eller barn',
       not_allowed: 'Skoler i utlandet\nStudenthjem og ekstra kurs',
     },
     ua_mortgage: {
@@ -3995,7 +4045,8 @@ const nb = {
     ua_life: {
       title: 'Livsforsikring og pensjon',
       allowed: 'Din egen livspolise på fem år eller mer, et pensjonsfond eller et pensjonsinnskudd',
-      not_allowed: 'Helse-, bil- eller reiseforsikring',
+      not_allowed:
+        'Helse-, bil- eller reiseforsikring\nMåneder uten dekning: grensen gjelder per måned',
     },
     ua_life_family: {
       title: 'Familiens livsforsikring og pensjon',
@@ -4014,7 +4065,7 @@ const nb = {
     },
     ua_fertility: {
       title: 'Fertilitetsbehandling',
-      allowed: 'Assistert befruktning betalt av deg eller ektefellen din',
+      allowed: 'Assistert befruktning, med kvitteringer i ditt navn',
       not_allowed: 'Medisin og annen behandling',
     },
     ua_adoption: {
@@ -4457,7 +4508,7 @@ const nb = {
     it_pay_bonus: {
       title: 'Tillegg for lavere lønn',
       allowed:
-        'Ansatte som arbeidsgiveren ikke betalte det til\nUtbetales selv om du ikke skylder skatt',
+        'Ansatte som ikke fikk disse bonusene i lønnen\nUtbetales selv om du ikke skylder skatt',
     },
     de_alimony: {
       title: 'Underhold til tidligere ektefelle',
@@ -4497,8 +4548,7 @@ const nb = {
     },
     ca_caregiver: {
       title: 'Omsorgsfradrag (caregiver)',
-      allowed:
-        'Et barn med funksjonshemming, eller en voksen slektning som er avhengig av deg\nProvinsen din kan også gi et, ikke regnet med her',
+      allowed: 'Et barn med funksjonshemming eller en voksen slektning som er avhengig av deg',
     },
     any_business_income: {
       title: 'Inntekt fra virksomhet',
