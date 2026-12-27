@@ -127,9 +127,10 @@ it('pays old age security back from a high income', () => {
 
 it('spares part of a second earner’s pay in the workers benefit', () => {
   const benefit = (partnerIncome: number) =>
-    ca({ answers: { partner: true, partnerIncome }, income: { salary: 24_000 } }).line(
-      'ca_workers_benefit',
-    ).value;
+    ca({
+      answers: { partner: true, partnerIncome, partnerWork: partnerIncome },
+      income: { salary: 24_000 },
+    }).line('ca_workers_benefit').value;
   // 24,000 and 20,000: 16,714 of it does not count against the couple.
   expect(benefit(20_000)).toBeGreaterThan(2_800);
 });

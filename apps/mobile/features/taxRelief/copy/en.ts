@@ -95,7 +95,7 @@ const en = {
   pension_free_income:
     'Income from abroad and anything else taxed with your pay. Leave out a state pension, which is not taxed, and interest and dividends, which are taxed apart.',
   tr_other_income:
-    'Income from abroad and anything else taxed with your pay, and half of your dividends once that half is above ₺400,000. Leave out a state pension, which is not taxed, and interest, which is taxed apart.',
+    'Income from abroad and anything else taxed with your pay, and half of your dividends once that half is above a yearly limit (₺400,000 in 2026). Leave out a state pension, which is not taxed, and interest, which is taxed apart.',
   ua_income_abroad:
     'Income from abroad and anything else taxed with your pay, which has to be declared by 30 April. Leave out a state pension, which is not taxed, and interest and dividends, which are taxed apart.',
   payment_dates: 'If you pay tax in instalments',
@@ -591,7 +591,7 @@ const en = {
       title: 'Which of these apply?',
     },
     us_spouse_plan: {
-      title: 'Does your spouse have one?',
+      title: 'Does your spouse have a retirement plan at work?',
     },
     us_status: {
       title: 'Filing status',
@@ -1233,7 +1233,7 @@ const en = {
     },
     tr_young: {
       title: 'Is this your first business, begun before 29 and in the last three years?',
-      info: 'Then ₺400,000 of its profit a year is free of tax.',
+      info: 'Then a set part of its profit is free of tax each year.',
     },
     tr_letting: {
       title: 'Which costs do you take off your rent?',
