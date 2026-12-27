@@ -117,6 +117,8 @@ export interface TaxLine {
   noCash?: boolean;
   /** Paid out when it is more than the tax. */
   refundable?: boolean;
+  /** The return's box takes what the line gives (a payment with tax added back), not what was paid. */
+  grossed?: boolean;
   /** Says what it does (`rules.<rule>` in the tax copy), where "off your income" would not be right. */
   rule?: string;
   /** The official amount for each kilometre, hour or day, for a claim worked out from a log. */

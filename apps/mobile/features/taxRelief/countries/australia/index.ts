@@ -307,9 +307,10 @@ export const australia = defineCountry({
         official: 'D9 Gifts or donations',
         law: 'ITAA 1997 s 30-15',
       }),
-      donation('au_political', 1_500, {
+      // 1,500 to parties and as much again to independents.
+      donation('au_political', 3_000, {
         official: 'D9 Gifts or donations',
-        law: 'ITAA 1997 s 30-242',
+        law: 'ITAA 1997 s 30-242, 30-243',
         more: true,
       }),
     ];
@@ -389,7 +390,7 @@ export const australia = defineCountry({
             auto('au_worker', 'briefcase', y.worker, {
               ...tax,
               autoOf: worker,
-              law: 'Act 49 of 2026',
+              law: 'ITAA 1997 s 61-155',
             }),
           ]
         : []),
@@ -426,9 +427,9 @@ export const australia = defineCountry({
         : [
             statement('au_benefits', 'cash', null, {
               ...tax,
-              // The lowest rate of the year, and 15% again above the second band.
-              rate: y.bands[1]?.[1],
-              gives: (above) => above * (y.bands[1]?.[1] ?? 0) + 0.15 * Math.max(0, above - 39_000),
+              // The regulation's own rate, whatever the lowest band is, and again above 45,000.
+              rate: 0.15,
+              gives: (above) => 0.15 * above + 0.15 * Math.max(0, above - 39_000),
               floor: 6_000,
               official: 'Beneficiary tax offset',
               law: 'ITAA 1936 s 160AAA',

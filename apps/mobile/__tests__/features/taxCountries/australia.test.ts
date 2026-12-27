@@ -140,11 +140,17 @@ it('never gives a business more offset than its share of taxable income', () => 
   ).toBe(2_115.7);
 });
 
-it('follows the lowest rate for the offset on benefits', () => {
+it('gives 15% for benefits, whatever the lowest band is', () => {
   expect(
     au({ income: { salary: 30_000, other: 25_000 }, claims: { au_benefits: 25_000 } }, 2027)
       .taxPayable,
-  ).toBe(4_432);
+  ).toBe(4_242);
+});
+
+it('counts political gifts to parties and to independents apart', () => {
+  expect(
+    au({ income: { salary: 100_000 }, claims: { au_union: 600, au_political: 3_000 } }).taxPayable,
+  ).toBe(21_048);
 });
 
 it('adds back only a rental loss that came off income', () => {

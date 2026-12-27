@@ -189,3 +189,28 @@ it('leaves a little beside pay on the PAYE return', () => {
   );
   expect(ireland.filing(2026, { ...answers, sideIncome: true }).form).toBe('Form 11');
 });
+
+it('gives one blind credit to a single person, two to a couple', () => {
+  const single = ie({ answers: { blind: 2 }, income: { salary: 60_000 } });
+  expect(single.taxPayable).toBe(10_582.82);
+  expect(ie({ answers: { status: 'joint', blind: 2 } }).line('ie_blind').allowed).toBe(3_900);
+});
+
+it('counts the children on a health policy the employer pays', () => {
+  const estimate = ie({
+    answers: { status: 'joint', insuredChildren: 2 },
+    income: { salary: 60_000, spouse: 40_000 },
+    claims: { ie_employer_insurance: 3_500 },
+  });
+  expect(estimate.line('ie_employer_insurance')).toMatchObject({ allowed: 3_000, value: 600 });
+});
+
+it('counts a State pension as income for the limit on income protection', () => {
+  const estimate = ie({
+    answers: { welfare: 15_000 },
+    income: { salary: 20_000 },
+    claims: { ie_income_protection: 3_000 },
+  });
+  expect(estimate.line('ie_income_protection')).toMatchObject({ allowed: 3_000, cap: 3_500 });
+  expect(estimate.aggregateIncome).toBe(35_000);
+});

@@ -23,8 +23,8 @@ const onTop = (from: number, amount: number, bands: Bands) =>
   throughBands(from + amount, bands) - throughBands(from, bands);
 
 /** Every band but the first moved up, by pension and Gift Aid payments. */
-const extended = (bands: Bands, by: number, first = false): Bands =>
-  bands.map(([upTo, rate], index) => [index === 0 && !first ? upTo : upTo + by, rate]);
+const extended = (bands: Bands, by: number): Bands =>
+  bands.map(([upTo, rate], index) => [index === 0 ? upTo : upTo + by, rate]);
 
 /**
  * National Insurance on profits: 6% between the limits, less of it where a
@@ -102,31 +102,30 @@ export const uk = defineCountry({
     },
   ],
   rules: (y, a) => {
-    const law = (section: string) => section;
     const jobs: TaxLine[] = a.incomeTypes.includes('salary')
       ? [
           expense('gb_subscriptions', 'certificate', null, {
             official: 'Professional fees and subscriptions (SA102)',
-            law: law('ITEPA 2003 s. 343'),
+            law: 'ITEPA 2003 s. 343',
           }),
           statement('gb_uniform', 'work-bag', null, {
             official: 'Fixed deductions for expenses (SA102)',
-            law: law('ITEPA 2003 s. 367'),
+            law: 'ITEPA 2003 s. 367',
           }),
           statement('gb_mileage', 'car', null, {
             per: { amount: y.mile, unit: 'mile' },
             official: 'Business travel and subsistence (SA102)',
-            law: law('ITEPA 2003 s. 230'),
+            law: 'ITEPA 2003 s. 230',
           }),
           expense('gb_travel', 'train', null, {
             official: 'Business travel and other expenses (SA102)',
-            law: law('ITEPA 2003 s. 336'),
+            law: 'ITEPA 2003 s. 336',
           }),
           ...(y.workFromHome
             ? [
                 statement('gb_home_working', 'laptop', y.workFromHome, {
                   official: 'Other expenses (SA102)',
-                  law: law('ITEPA 2003 s. 336'),
+                  law: 'ITEPA 2003 s. 336',
                 }),
               ]
             : []),
@@ -145,24 +144,26 @@ export const uk = defineCountry({
       rule: 'gb_pension',
       capOf: (c) => 0.8 * Math.max(3_600, earnings(c)),
       gives: (paid) => paid * 1.25,
+      // Box 1 takes the payment with the basic rate added; Gift Aid's takes what was given.
+      grossed: true,
       official: 'Payments to pension schemes, relief at source (SA100)',
-      law: law('Finance Act 2004 s. 192'),
+      law: 'Finance Act 2004 s. 192',
     });
     const untouched = statement('gb_pension_gross', 'piggy-bank', null, {
       capOf: (c) => Math.max(0, earnings(c) - c.value('gb_pension')),
       official: 'Payments to pension schemes, no relief given (SA100)',
-      law: law('Finance Act 2004 s. 193'),
+      law: 'Finance Act 2004 s. 193(4), 194',
       more: true,
     });
     const giftAid = donation('gb_gift_aid', null, {
       rule: 'gb_gift_aid',
       gives: (given) => given * 1.25,
       official: 'Gift Aid payments (SA100)',
-      law: law('ITA 2007 s. 414'),
+      law: 'ITA 2007 s. 414',
     });
     const shares = donation('gb_shares', null, {
       official: 'Shares, securities or land gifted to charity (SA100)',
-      law: law('ITA 2007 s. 431'),
+      law: 'ITA 2007 s. 431',
       more: true,
     });
     const finance = a.incomeTypes.includes('rental')
@@ -171,7 +172,7 @@ export const uk = defineCountry({
             effect: 'tax',
             rate: y.property[0],
             official: 'Residential property finance costs (SA105)',
-            law: law('ITTOIA 2005 s. 274AA'),
+            law: 'ITTOIA 2005 s. 274AA',
           }),
         ]
       : [];
@@ -180,21 +181,21 @@ export const uk = defineCountry({
         effect: 'tax',
         rate: 0.3,
         official: 'Enterprise Investment Scheme (SA101)',
-        law: law('ITA 2007 s. 158'),
+        law: 'ITA 2007 s. 158',
         more: true,
       }),
       statement('gb_seis', 'investment-chart', 200_000, {
         effect: 'tax',
         rate: 0.5,
         official: 'Seed Enterprise Investment Scheme (SA101)',
-        law: law('ITA 2007 s. 257AB'),
+        law: 'ITA 2007 s. 257AB',
         more: true,
       }),
       statement('gb_vct', 'bonds', 200_000, {
         effect: 'tax',
         rate: y.vct,
         official: 'Venture Capital Trust shares (SA101)',
-        law: law('ITA 2007 s. 263'),
+        law: 'ITA 2007 s. 263',
         more: true,
       }),
     ];
@@ -265,10 +266,9 @@ export const uk = defineCountry({
 
       // For someone taxed at the basic rate, or in Scotland up to the intermediate one.
       const [intermediate] = y.scotland[2] ?? [0];
-      const marriage =
-        a.marriage === 'get' && taxable <= (a.scotland ? intermediate + extension : basic)
-          ? 252
-          : 0;
+      // Scotland's limit is for pay and rent: interest and dividends have the UK's.
+      const lowly = taxable <= basic && (!a.scotland || o + p <= intermediate + extension);
+      const marriage = a.marriage === 'get' && lowly ? 252 : 0;
       const reductions =
         marriage +
         y.property[0] *
@@ -327,18 +327,18 @@ export const uk = defineCountry({
         shares,
         auto('gb_personal', 'taxes', y.personal, {
           autoOf: (c) => best(c).personal,
-          law: law('ITA 2007 s. 35'),
+          law: 'ITA 2007 s. 35',
         }),
         ...(a.marriage === 'get'
           ? [
               auto('gb_marriage', 'couple', 252, {
                 effect: 'tax',
                 autoOf: (c) => best(c).marriage,
-                law: law('ITA 2007 s. 55B'),
+                law: 'ITA 2007 s. 55B',
               }),
             ]
           : []),
-        ...(a.blind ? [auto('gb_blind', 'eye-care', y.blind, { law: law('ITA 2007 s. 38') })] : []),
+        ...(a.blind ? [auto('gb_blind', 'eye-care', y.blind, { law: 'ITA 2007 s. 38' })] : []),
       ],
       compute: best,
     };

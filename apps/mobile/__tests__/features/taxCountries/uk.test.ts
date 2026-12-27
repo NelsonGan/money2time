@@ -139,6 +139,13 @@ it('takes a landlord’s real costs with loan interest, or the property allowanc
 });
 
 it('gives Marriage Allowance in Scotland up to the intermediate rate', () => {
+  const investor = gb({
+    answers: { scotland: true, marriage: 'get', incomeTypes: ['salary', 'investment'] },
+    income: { salary: 40_000 },
+    claims: { gb_dividends: 6_000 },
+  });
+  // Pay within the intermediate band, dividends within the UK's basic one.
+  expect(investor.taxPayable).toBeCloseTo(5_890.32, 1);
   const estimate = gb({ answers: { scotland: true, marriage: 'get' }, income: { salary: 48_000 } });
   expect(estimate.taxPayable).toBe(8_142.05);
   expect(estimate.line('gb_marriage').value).toBe(0);

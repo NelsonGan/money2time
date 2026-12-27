@@ -33,9 +33,8 @@ export function filingSummaryText(view: TaxProfileView): string {
           ? I18n.t('tax_relief.item_count_one')
           : '';
     const place = result.line.official ? ` [${result.line.official}]` : '';
-    lines.push(
-      `- ${lineTitle(result.line)}${place}: ${money(result.allowed)}${note ? ` (${note})` : ''}`,
-    );
+    const amount = money(result.line.grossed ? result.value : result.allowed);
+    lines.push(`- ${lineTitle(result.line)}${place}: ${amount}${note ? ` (${note})` : ''}`);
   }
   lines.push(
     ...(rules.compute

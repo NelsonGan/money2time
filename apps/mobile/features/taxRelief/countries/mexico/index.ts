@@ -144,12 +144,14 @@ export const mexico = defineCountry({
     const inside: TaxLine[] = [
       expense('mx_medical', 'medical-bag', null, {
         ...general,
+        noCash: true,
         official: 'Honorarios médicos, dentales y gastos hospitalarios (D01)',
         law: 'LISR art. 151, I',
       }),
       expense('mx_glasses', 'glasses', 2_500 * (1 + a.relatives), {
         ...eachOf('person', 1 + a.relatives),
         ...general,
+        noCash: true,
         official: 'Lentes ópticos graduados (D01)',
         law: 'RLISR art. 264',
       }),
@@ -165,6 +167,7 @@ export const mexico = defineCountry({
       }),
       expense('mx_bus', 'bus', null, {
         ...general,
+        noCash: true,
         official: 'Transportación escolar obligatoria (D08)',
         law: 'LISR art. 151, VII',
         more: true,
@@ -193,6 +196,7 @@ export const mexico = defineCountry({
                 'child',
                 sum(Object.keys(TUITION).map((level) => a[level as keyof typeof TUITION])),
               ),
+              noCash: true,
               official: 'Colegiaturas (D10)',
               law: 'Decreto DOF 26-12-2013 art. 1.8',
             }),

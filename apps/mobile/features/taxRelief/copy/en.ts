@@ -539,6 +539,7 @@ const en = {
     },
     gb_blind: {
       title: 'Are you registered as severely sight impaired?',
+      info: 'In Scotland and Northern Ireland, say Yes when you cannot do work that needs eyesight.',
     },
     gb_pensioner: {
       title: 'Were you over State Pension age on 6 April {{year}}?',
@@ -1600,6 +1601,7 @@ const en = {
     ie_courses: 'Third-level courses you pay fees for',
     ie_incapacitated: 'Children who are permanently incapacitated',
     ie_relatives: 'Relatives you maintain',
+    ie_insured_children: 'Children on a health policy your employer pays',
     ie_blind: 'You or your spouse, blind',
     us_in_care: 'Children under 13, or disabled, in day care',
     us_dependents: 'Other dependents',
@@ -2321,7 +2323,8 @@ const en = {
     },
     gb_blind: {
       title: 'Blind Person’s Allowance',
-      allowed: 'Anyone registered as severely sight impaired',
+      allowed:
+        'Anyone registered as severely sight impaired\nIn Scotland and Northern Ireland, anyone who cannot do work that needs eyesight',
     },
     gb_subscriptions: {
       title: 'Professional fees',
@@ -2444,8 +2447,8 @@ const en = {
     },
     ie_rent: {
       title: 'Rent',
-      allowed: 'Your home, or a student child’s in approved digs',
-      not_allowed: 'Deposits and bills\nTenancies with HAP or RAS, or with a parent as landlord',
+      allowed: 'Your home, or a student child’s in term time',
+      not_allowed: 'Deposits and bills\nTenancies with HAP or RAS, or with a relative as landlord',
     },
     ie_tuition: {
       title: 'College fees',
@@ -2460,13 +2463,14 @@ const en = {
     },
     ie_employer_insurance: {
       title: 'Health insurance from work',
-      allowed: 'The premium your employer paid for you',
+      allowed: 'The premium your employer paid for you and your family',
       not_allowed: 'A policy you pay yourself: it is already cheaper',
     },
     ie_pension: {
       title: 'Pension payments',
       allowed: 'AVCs, a PRSA or RAC you paid yourself',
-      not_allowed: 'What payroll already took before tax\nYour employer’s contributions',
+      not_allowed:
+        'What payroll already took before tax\nYour employer’s contributions\nMy Future Fund',
     },
     ie_flat_rate: {
       title: 'Flat rate expenses',
@@ -2728,7 +2732,8 @@ const en = {
     },
     au_political: {
       title: 'Political donations',
-      allowed: 'Gifts and membership fees to a registered party or an independent',
+      allowed:
+        'Gifts and membership fees to registered parties, up to $1,500\nGifts to independents, up to $1,500',
       not_allowed: 'Gifts by a business',
     },
     au_spouse_super: {
@@ -2749,7 +2754,7 @@ const en = {
     au_franking: {
       title: 'Franking credits',
       allowed: 'Credits on your dividend statements, also in your other income',
-      not_allowed: 'Dividends from shares held for less than 45 days',
+      not_allowed: 'Shares held for less than 45 days, once your credits reach $5,000 a year',
     },
     ca_basic: {
       title: 'Basic personal amount',
@@ -4235,8 +4240,8 @@ const en = {
     mx_medical: {
       title: 'Medical costs',
       allowed:
-        'Doctors, dentists, psychologists, nutritionists, hospitals and tests\nPaid by card or transfer, with a CFDI',
-      not_allowed: 'Medicine from a pharmacy\nCash, or what an insurer paid',
+        'Doctors, dentists, psychologists, nutritionists, hospitals and tests, with a CFDI\nYours, your spouse’s, parents’, children’s or grandchildren’s',
+      not_allowed: 'Medicine from a pharmacy\nWhat an insurer paid',
     },
     mx_glasses: {
       title: 'Glasses',
@@ -4245,7 +4250,8 @@ const en = {
     },
     mx_insurance: {
       title: 'Health insurance',
-      allowed: 'Premiums for medical cover for you or your family',
+      allowed:
+        'Premiums for medical cover for you, your spouse, parents, children or grandchildren',
       not_allowed: 'Life and car insurance',
     },
     mx_mortgage: {
@@ -4256,12 +4262,12 @@ const en = {
     },
     mx_bus: {
       title: 'School bus',
-      allowed: 'A bus the school makes every pupil pay for',
+      allowed: 'A bus the school of your child or grandchild makes every pupil pay for',
       not_allowed: 'Optional transport and petrol',
     },
     mx_funeral: {
       title: 'Funeral',
-      allowed: 'The funeral of a close relative',
+      allowed: 'The funeral of your spouse, a parent, grandparent, child or grandchild',
       not_allowed: 'Plans paid ahead of use',
     },
     mx_donations: {
@@ -4272,7 +4278,8 @@ const en = {
     },
     mx_tuition: {
       title: 'Private school',
-      allowed: 'Monthly fees from preescolar to bachillerato, at a school with RVOE',
+      allowed:
+        'Monthly fees from preescolar to bachillerato, at a school with RVOE\nA child who changed level in the year: the higher limit',
       not_allowed: 'Enrolment, books and uniforms\nUniversity',
     },
     mx_retirement: {
@@ -4637,6 +4644,11 @@ const en = {
       title: 'Rental income',
       allowed: 'Rent received in the year',
       not_allowed: 'Refundable deposits\nMoney from selling the property',
+    },
+    ie_rental_expense: {
+      title: 'Rental costs',
+      allowed: 'Repairs, insurance, agent and RTB fees, and the loan’s interest',
+      not_allowed: 'Local Property Tax\nRepayments of the loan itself\nImprovements',
     },
     any_rental_expense: {
       title: 'Rental costs',

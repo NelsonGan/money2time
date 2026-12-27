@@ -235,6 +235,7 @@ export const ireland = defineCountry({
             { key: 'courses', copy: 'ie_courses' },
             { key: 'incapacitated', copy: 'ie_incapacitated' },
             { key: 'relatives', copy: 'ie_relatives' },
+            { key: 'insuredChildren', copy: 'ie_insured_children' },
             { key: 'blind', copy: 'ie_blind', max: 2 },
           ],
         },
@@ -303,6 +304,8 @@ export const ireland = defineCountry({
         more: true,
       }),
     ];
+    // 1,000 for each adult on the policy, 500 for each child.
+    const insured = (joint ? 2_000 : 1_000) + 500 * a.insuredChildren;
     const credits: TaxLine[] = [
       expense('ie_health', 'medical-bag', null, {
         effect: 'tax',
@@ -338,8 +341,8 @@ export const ireland = defineCountry({
             }),
           ]
         : []),
-      statement('ie_employer_insurance', 'health-insurance', joint ? 2_000 : 1_000, {
-        ...eachOf('person', joint ? 2 : 1),
+      statement('ie_employer_insurance', 'health-insurance', insured, {
+        ...eachOf('person', (joint ? 2 : 1) + a.insuredChildren),
         effect: 'tax',
         rate: 0.2,
         official: 'Employer paid health insurance (Health tab)',
@@ -372,7 +375,7 @@ export const ireland = defineCountry({
     give('ie_incapacitated', 'hearing-aid', a.incapacitated * 3_800, '465');
     give('ie_relatives', 'family-group', a.relatives * 305, '466');
     give('ie_age', 'elderly', over65 ? (joint ? 490 : 245) : 0, '464');
-    give('ie_blind', 'eye-care', a.blind * 1_950, '468');
+    give('ie_blind', 'eye-care', Math.min(a.blind, joint ? 2 : 1) * 1_950, '468');
 
     const workCredit = (c: TaxContext) =>
       Math.min(y.work, 0.2 * (earnings(c) + welfare(c))) +
@@ -401,11 +404,13 @@ export const ireland = defineCountry({
 
     return {
       lines: [
-        ...incomeLines(a.incomeTypes),
+        ...incomeLines(a.incomeTypes).map((line) =>
+          line.key === 'rental_expense' ? { ...line, copyKey: 'ie_rental_expense' } : line,
+        ),
         ...(a.incomeTypes.includes('investment') ? [investment('ie_dividends', 'stocks')] : []),
         ...credits,
         ...income,
-        ...(employed || a.incomeTypes.includes('business') || joint
+        ...(employed || a.incomeTypes.includes('business') || joint || a.welfare > 0
           ? [auto('ie_work_credit', 'briefcase', workCredit, { ...tax, law: 'TCA 1997 s. 472' })]
           : []),
         ...fixed,
@@ -418,6 +423,7 @@ export const ireland = defineCountry({
       ],
       joint,
       answered: a.welfare + a.spouseWelfare,
+      base: (c) => c.total + a.welfare + a.spouseWelfare,
       compute: (c) => {
         const off = sum(income.map((line) => c.value(line.key)));
         // A trading loss comes off the year's other income (s. 381).
