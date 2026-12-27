@@ -831,7 +831,7 @@ const vi = {
     hide_amounts: 'Ẩn số tiền',
     hide_amounts_info:
       'Tiện ích hiện •••• thay cho số tiền của bạn. Biểu đồ và vòng tròn vẫn giữ nguyên.',
-    hours_of_work: 'Giờ làm việc',
+    hours_of_work: 'Tính bằng giờ làm',
     hours_of_work_info:
       'Bạn làm việc bao lâu cho khoản đã chi. Khi tắt, tiện ích so sánh với tháng trước.',
     automatic: 'Tự động',

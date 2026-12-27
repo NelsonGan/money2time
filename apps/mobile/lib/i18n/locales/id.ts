@@ -827,10 +827,10 @@ const id = {
     settings_title: 'Widget',
     add_info: 'Untuk menambahkan widget, tekan lama area kosong di layar beranda Anda.',
     section_content: 'Konten',
-    hide_amounts: 'Sembunyikan nominal',
+    hide_amounts: 'Sembunyikan jumlah',
     hide_amounts_info:
-      'Widget menampilkan •••• sebagai ganti nominal uang Anda. Grafik dan cincin tetap ada.',
-    hours_of_work: 'Jam kerja',
+      'Widget menampilkan •••• sebagai ganti jumlah uang Anda. Grafik dan cincin tetap ada.',
+    hours_of_work: 'Setara jam kerja',
     hours_of_work_info:
       'Berapa lama Anda bekerja untuk pengeluaran Anda. Jika dimatikan, widget membandingkannya dengan bulan lalu.',
     automatic: 'Otomatis',

@@ -832,7 +832,7 @@ const pl = {
     hide_amounts: 'Ukryj kwoty',
     hide_amounts_info:
       'Widżety pokazują •••• zamiast Twoich kwot. Wykresy i pierścienie pozostają.',
-    hours_of_work: 'Godziny pracy',
+    hours_of_work: 'W przeliczeniu na godziny',
     hours_of_work_info:
       'Ile pracujesz na to, co wydajesz. Po wyłączeniu widżety porównują wydatki z poprzednim miesiącem.',
     automatic: 'Automatycznie',

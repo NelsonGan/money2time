@@ -836,7 +836,7 @@ const fr = {
       'Les widgets affichent •••• à la place de vos montants. Les graphiques et les anneaux restent.',
     hours_of_work: 'Heures de travail',
     hours_of_work_info:
-      'Le temps de travail que représentent vos dépenses. Désactivé, les widgets les comparent au mois dernier.',
+      'Le temps de travail que représentent vos dépenses. Si l’option est désactivée, les widgets les comparent au mois dernier.',
     automatic: 'Automatique',
     most_used: 'Les plus utilisées',
     quick_add: 'Saisie rapide',

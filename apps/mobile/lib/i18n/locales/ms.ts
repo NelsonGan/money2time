@@ -831,7 +831,7 @@ const ms = {
     hide_amounts: 'Sembunyikan jumlah',
     hide_amounts_info:
       'Widget memaparkan •••• sebagai ganti jumlah wang anda. Carta dan gelang kekal.',
-    hours_of_work: 'Jam kerja',
+    hours_of_work: 'Setara jam kerja',
     hours_of_work_info:
       'Berapa lama anda bekerja untuk perbelanjaan anda. Jika dimatikan, widget membandingkannya dengan bulan lepas.',
     automatic: 'Automatik',
