@@ -224,7 +224,7 @@ export const mexico = defineCountry({
     /** For each month of low pay: a full year of it, until the payslips' own figure is there. */
     const subsidy = statement('mx_subsidy', 'salary', null, {
       ...tax,
-      capOf: (c) => onTable(base(c)),
+      capOf: (c) => Math.min(SUBSIDY.year, onTable(base(c))),
       capWith: null,
       assumed: (c) => (pay(c) > 0 && pay(c) / 12 <= SUBSIDY.month ? SUBSIDY.year : 0),
       official: 'Subsidio para el empleo causado',

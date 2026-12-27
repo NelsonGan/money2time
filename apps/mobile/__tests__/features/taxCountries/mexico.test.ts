@@ -103,6 +103,8 @@ it('takes the subsidy the payslips show, for months of low pay in a better year'
   const year = { income: { salary: 160_000 } };
   expect(mx(year).line('mx_subsidy').value).toBe(0);
   expect(mx({ ...year, claims: { mx_subsidy: 5_892.71 } }).line('mx_subsidy').value).toBe(5_892.71);
+  // Twelve months of it at most, whatever the pay.
+  expect(mx({ income: { salary: 360_000 } }).line('mx_subsidy').cap).toBe(6_428.36);
 });
 
 it('dates the monthly payments of fees and rent on the 17th', () => {
