@@ -71,7 +71,7 @@ const id = {
   tw_other_income:
     'Bagian pensiun dan penghasilan lain yang dikenai pajak di SPT Anda, termasuk milik pasangan. Dari honorarium menulis dan ceramah, 70% dari jumlah di atas NT$180.000 dihitung. Bunga dan dividen punya baris sendiri.',
   de_other_income:
-    'Bagian pensiun yang dikenai pajak (Besteuerungsanteil), royalti, dan penghasilan dari luar negeri. Jangan masukkan bunga dan dividen: pajaknya dipisah.',
+    'Bagian pensiun yang dikenai pajak (Besteuerungsanteil) dikurangi €102, royalti, dan penghasilan dari luar negeri. Jangan masukkan bunga dan dividen: pajaknya dipisah.',
   kr_other_income:
     'Pensiun publik setelah pengurangannya sendiri (연금소득공제), royalti, dan penghasilan lain yang dipajaki bersama gaji Anda. Jangan masukkan bunga dan dividen: pajaknya dipisah.',
   th_other_income:
@@ -81,6 +81,8 @@ const id = {
   pt_other_income: 'Pensiun. Jangan masukkan bunga dan dividen karena pajaknya terpisah.',
   pension_free_income:
     'Penghasilan dari luar negeri dan apa pun yang dipajaki bersama gaji Anda. Jangan masukkan pensiun negara, yang tidak dikenai pajak, serta bunga dan dividen, yang pajaknya dipisah.',
+  tr_other_income:
+    'Penghasilan dari luar negeri dan penghasilan lain yang dikenai pajak bersama gaji, serta setengah dividen Anda jika setengah itu melebihi batas tahunan (₺400.000 pada 2026). Jangan masukkan pensiun negara, yang tidak dikenai pajak, dan bunga, yang pajaknya dipisah.',
   ua_income_abroad:
     'Penghasilan dari luar negeri dan penghasilan lain yang dipajaki bersama gaji Anda, yang harus dilaporkan paling lambat 30 April. Jangan masukkan pensiun negara yang tidak dipajaki, serta bunga dan dividen yang dipajaki terpisah.',
   payment_dates: 'Jika Anda membayar pajak secara mencicil',
@@ -88,6 +90,8 @@ const id = {
   vn_rent_return: 'SPT sewa (01/BĐS)',
   vn_employer: 'Pemberi kerja menyelesaikan kewajiban pajak Anda',
   vn_business_return: 'SPT usaha (02/CNKD-TNCN)',
+  cn_business_return: 'SPT untuk usaha (经营所得 B表)',
+  gb_register: 'Beri tahu HMRC, jika Anda tidak melapor tahun lalu',
   instalment: 'Cicilan {{n}} dari {{count}}',
   interim: 'Pembayaran sementara',
   th_half_year: 'SPT tengah tahun (ภ.ง.ด.94)',
@@ -114,7 +118,8 @@ const id = {
     'Penghasilan lain di SPT Anda. Jangan masukkan bunga bank dan dividen karena pajaknya final.',
   se_other_income:
     'Pensiun dan penghasilan kerja lain di SPT Anda. Ada pertanyaan tersendiri untuk tunjangan sakit dan cuti orang tua, serta baris tersendiri untuk bunga dan dividen.',
-  no_other_income: 'Pensiun. Bunga dan dividen punya baris masing-masing.',
+  no_other_income:
+    'Pensiun dari Nav atau pemberi kerja. Tunjangan disabilitas dan AAP masuk ke gaji. Bunga dan dividen punya baris masing-masing.',
   dk_other_income:
     'Pensiun, tunjangan, SU, dan penghasilan lain yang tidak dikenai AM-bidrag. Bunga, dividen, dan keuntungan punya baris masing-masing.',
   br_other_income:
@@ -122,13 +127,13 @@ const id = {
   mx_other_income:
     'Bunga riil di laporan tahunan bank dan penghasilan lain di SPT Anda. Pensiun hanya dihitung untuk bagian di atas 15 UMA sehari, sekitar $53.500 sebulan. Dividen punya baris tersendiri.',
   in_other_income:
-    'Bunga, dividen, dan pensiun keluarga yang dikenai pajak bersama gaji. Masukkan pensiun dari pemberi kerja di bagian gaji. Jangan masukkan keuntungan modal, hadiah lotre, dan kripto.',
+    'Bunga, dividen, dan pensiun keluarga dikurangi sepertiganya, maksimal ₹25.000 (₹15.000 pada rezim lama). Pensiun dari pemberi kerja masuk ke gaji. Jangan masukkan keuntungan modal, lotre, dan kripto.',
   cn_other_income:
     'Bagian honor penulis (56%) dan royalti (80%) yang kena pajak. Jangan masukkan bunga dan dividen karena pajaknya dipotong langsung oleh pembayar.',
   nz_other_income:
     'NZ Super, bunga, dividen beserta kredit imputasinya, dan gaji kontraktor. Jangan masukkan penghasilan PIE dan KiwiSaver: pajaknya dipisah.',
   jp_other_income:
-    'Pensiun negara setelah pengurangan khusus (公的年金等控除), royalti, dan penghasilan lain yang dikenai pajak bersama gaji. Jangan masukkan bunga dan dividen karena pajaknya terpisah.',
+    'Pensiun negara setelah pengurangan khususnya (公的年金等控除), dikurangi ¥100.000 lagi jika Anda juga punya gaji, royalti, dan penghasilan lain yang dikenai pajak bersama gaji. Jangan masukkan bunga dan dividen: pajaknya dipisah.',
   section: {
     donations: 'Donasi',
   },
@@ -268,7 +273,19 @@ const id = {
     ph_substituted:
       'Sepanjang tahun Anda hanya punya satu pemberi kerja, pajak dipotong dengan benar, tidak ada penghasilan lain, dan pasangan Anda juga demikian? Jika ya, {{document}} dari pemberi kerja berlaku sebagai SPT Anda. Tidak perlu melapor lagi.',
     ph_open: 'Buka {{form}} di paket {{portal}} dan isi {{login}} Anda.',
+    br_parts:
+      'Lebih dari R$100 yang harus dibayar? Bisa dicicil hingga 8 kali sebulan, dengan bunga mulai cicilan kedua.',
     ph_half: 'Harus membayar lebih dari ₱2.000? Separuhnya bisa dibayar paling lambat 15 Oktober.',
+    gb_no_return:
+      'Jika hanya punya gaji, Anda mungkin tidak perlu SPT: klaim biaya pekerjaan dan keringanan pensiun secara online, hingga empat tahun ke belakang.',
+    gb_digital:
+      'Jika penghasilan dari usaha dan sewa sebelum biaya lebih dari {{limit}} setahun, gunakan perangkat lunak untuk Making Tax Digital: pembaruan jatuh tempo pada 7 Agustus, 7 November, 7 Februari, dan 7 Mei.',
+    nz_acc: 'ACC menagih iuran usaha Anda sendiri: tidak dihitung di sini.',
+    id_rent:
+      'PPh 10% atas sewa harus dibayar paling lambat tanggal 15 bulan setelah sewa diterima, kecuali sudah dipotong oleh perusahaan penyewa.',
+    vn_vat:
+      'Usaha atau sewa di atas ₫1 miliar setahun juga terutang PPN, yang tidak dihitung di sini.',
+    cn_rent_monthly: 'Sewa bukan bagian SPT ini: laporkan dalam 15 hari setelah setiap bulan.',
     tr_payroll:
       'Serahkan kwitansi asuransi, bukti iuran serikat pekerja, dan surat keterangan disabilitas kepada pemberi kerja agar diperhitungkan dalam gaji tiap bulan.',
     tr_no_return:
@@ -363,7 +380,7 @@ const id = {
     },
     kr_expense_rate: {
       title: 'Tarif biaya sederhana untuk kode pekerjaan Anda',
-      info: 'Gunakan 단순경비율 yang tertera di Hometax untuk kode Anda. Untuk jasa pribadi lainnya, tarifnya 64,1%. Omzet tahun lalu harus di bawah ₩36 juta atau, untuk tahun pertama, di bawah ₩75 juta. Jika tidak, masukkan 0 dan tambahkan biaya sebenarnya.',
+      info: '단순경비율 yang tertera di Hometax untuk kode Anda; 64,1% untuk jasa pribadi lainnya. Berlaku untuk omzet di bawah ₩36 juta tahun lalu, atau di bawah ₩75 juta pada tahun pertama: jika tidak, masukkan 0 dan tambahkan biaya sebenarnya. Tanpa gaji, sumbangan amal termasuk biaya seperti itu.',
     },
     kr_small_firm: {
       title: 'Keringanan PPh untuk pekerja usaha kecil',
@@ -413,11 +430,15 @@ const id = {
     th_senior: {
       title: 'Apakah Anda berusia 65 tahun ke atas atau memiliki kartu disabilitas?',
     },
+    th_spouse_senior: {
+      title: 'Apakah pasangan Anda berusia 65 tahun ke atas, atau memiliki kartu disabilitas?',
+    },
     th_trade: {
       title: 'Apa bidang usaha Anda?',
       info: 'Sebagian besar jenis usaha boleh mengurangi penghasilan dengan persentase biaya tetap tanpa kwitansi. Biaya sebenarnya bisa dipakai jika lebih tinggi.',
       options: {
         shop: 'Toko, makanan, atau transportasi',
+        freelance: 'Honor lepas atau komisi',
         profession: 'Hukum, teknik, atau akuntansi',
         medicine: 'Kedokteran atau seni rupa',
         other: 'Lainnya',
@@ -443,7 +464,7 @@ const id = {
     },
     jp_blue: {
       title: 'Bagaimana Anda menyelenggarakan pembukuan?',
-      info: 'SPT biru perlu persetujuan kantor pajak paling lambat 15 Maret tahun itu.',
+      info: 'SPT biru perlu persetujuan kantor pajak paling lambat 15 Maret tahun itu. Untuk sewa kurang dari sekitar sepuluh kamar atau lima rumah, pilih pembukuan sederhana.',
       options: {
         white: 'SPT putih',
         simple: 'Biru, pembukuan sederhana',
@@ -502,6 +523,9 @@ const id = {
       title: 'Persentase biaya pekerjaan lepas Anda',
       info: 'Tanpa pembukuan, biaya dihitung dengan persentase standar sebesar 20% untuk agen dan pemrogram, 30% untuk pengacara, 35% untuk akuntan, dan 45% untuk artis pertunjukan. Biaya sebenarnya dihitung jika lebih tinggi.',
     },
+    tw_couple_70: {
+      title: 'Apakah salah satu dari Anda berusia 70 tahun ke atas?',
+    },
     tw_rents: {
       title: 'Apakah Anda menyewa tempat tinggal?',
       info: 'Rumah tangga tidak boleh memiliki rumah, kecuali Anda menyewa di tempat lain untuk bekerja, belajar, atau berobat. Sewa tidak dihitung lagi begitu ada penghasilan yang dipajaki 20%.',
@@ -551,6 +575,17 @@ const id = {
       title: 'Apakah Anda mendapat Rental Income Relief?',
       info: 'Untuk properti sewaan yang terdaftar di RTB dan tetap Anda sewakan selama empat tahun.',
     },
+    ie_side_income: {
+      title:
+        'Apakah penghasilan Anda di luar gaji lebih dari €5.000 setelah biaya, atau €30.000 sebelum biaya?',
+      info: 'Jika ya, Anda mengisi Form 11. Di bawah itu Revenue memungut pajaknya lewat kredit pajak Anda.',
+    },
+    ie_spouse_welfare: {
+      title: 'Pensiun Negara atau tunjangan sosial lain pasangan Anda yang dikenai pajak',
+    },
+    ie_spouse_card: {
+      title: 'Apakah pasangan Anda berusia 70 tahun ke atas, atau memiliki kartu medis penuh?',
+    },
     ie_medical_card: {
       title: 'Apakah Anda memiliki kartu kesehatan dengan cakupan penuh?',
       info: 'Kartu ini menurunkan USC jika penghasilan Anda €60.000 atau kurang.',
@@ -566,9 +601,12 @@ const id = {
     ie_people: {
       title: 'Mana yang berlaku bagi Anda?',
     },
+    us_spouse_plan: {
+      title: 'Apakah pasangan Anda punya program pensiun di tempat kerja?',
+    },
     us_status: {
       title: 'Status pelaporan',
-      info: 'Kepala keluarga berarti Anda tidak menikah dan menanggung lebih dari separuh biaya rumah yang Anda tempati bersama anak atau kerabat. Jika pasangan meninggal dan Anda punya anak, Anda bisa memilih pelaporan bersama selama dua tahun.',
+      info: 'Kepala keluarga: tidak menikah, dan menanggung lebih dari separuh biaya rumah yang dihuni bersama anak atau kerabat. Pasangan yang meninggal dengan anak boleh memilih Bersama selama dua tahun. Terpisah: jika pasangan Anda merinci pengurangan, Anda tidak mendapat pengurangan standar.',
       options: {
         single: 'Lajang',
         joint: 'Menikah, melapor bersama',
@@ -637,7 +675,7 @@ const id = {
     },
     ca_province: {
       title: 'Provinsi pada 31 Desember',
-      info: 'Provinsi ini menentukan pajak provinsi Anda. Quebec punya SPT sendiri (TP-1), jadi untuk Quebec hanya SPT federal yang dicakup di sini.',
+      info: 'Menentukan pajak provinsi Anda. Quebec punya SPT sendiri (TP-1), jadi untuk Quebec ini hanya mencakup SPT federal. Di Alberta, Quebec, dan Nunavut, tunjangan pekerja punya jumlah sendiri, yang tidak dihitung di sini.',
     },
     ca_age: {
       title: 'Usia Anda pada 31 Desember',
@@ -660,6 +698,10 @@ const id = {
       title: 'Penghasilan neto pasangan',
       info: 'Baris 23600 di SPT pasangan. Isi 0 jika tidak ada.',
     },
+    ca_partner_work: {
+      title: 'Penghasilan pasangan Anda dari bekerja',
+      info: 'Hanya gaji dan laba. Dihitung untuk tunjangan pekerja.',
+    },
     ca_children: {
       title: 'Anak yang tinggal bersama Anda',
     },
@@ -681,6 +723,16 @@ const id = {
       options: {
         single: 'Sendiri',
         joint: 'Bersama pasangan',
+      },
+    },
+    de_hebesatz: {
+      title: 'Tarif pajak usaha kota Anda (Hebesatz)',
+      info: 'Tertera di tagihan pajak usaha Anda, misalnya 400%. Isi 0 untuk profesi bebas, yang tidak membayarnya.',
+    },
+    de_turned_64: {
+      title: 'Pada tahun berapa Anda berusia 64 tahun?',
+      options: {
+        no: 'Belum, atau tahun ini',
       },
     },
     de_church: {
@@ -735,13 +787,22 @@ const id = {
         books: 'Biaya sebenarnya (régime réel)',
       },
     },
+    fr_maintenance_received: {
+      title: 'Nafkah yang Anda terima',
+      info: 'Dari penghasilan lain Anda, bagian yang berupa pension alimentaire. Batas bawah dari sepuluh persen itu hanya berlaku untuk pensiun hari tua.',
+    },
+    fr_first_hire: {
+      title: 'Apakah ini tahun pertama Anda mempekerjakan pembantu rumah tangga sendiri?',
+      info: 'Jika ya, €3.000 lagi ikut dihitung.',
+    },
     fr_letting: {
       title: 'Bagaimana pajak sewa Anda dihitung?',
       info: 'Persentase tetap dari penghasilan sewa dikenai pajak, berapa pun pengeluaran Anda. Berlaku untuk sewa hingga €15.000 setahun tanpa perabot atau €83.600 dengan perabot.',
       options: {
         bare: 'Tanpa perabot, micro-foncier',
         furnished: 'Dengan perabot, micro-BIC',
-        books: 'Biaya sebenarnya (régime réel)',
+        books: 'Tanpa perabot, biaya sebenarnya (régime réel)',
+        furnishedBooks: 'Berperabot, biaya sebenarnya (régime réel)',
       },
     },
     fr_home: {
@@ -785,7 +846,13 @@ const id = {
     },
     nl_annuity_room: {
       title: 'Batas iuran anuitas (jaarruimte)',
-      info: 'Gunakan kalkulator Belastingdienst. Jika diisi 0, hanya batas maksimum menurut undang-undang yang berlaku.',
+      info: 'Dari kalkulator Belastingdienst. Jika 0, besarnya 30% dari penghasilan Anda di atas jumlah tertentu; dengan pensiun dari tempat kerja, ruang Anda lebih kecil.',
+    },
+    nl_born_1945: {
+      title: 'Apakah Anda lahir sebelum 1946?',
+    },
+    nl_partner_pensioner: {
+      title: 'Apakah pasangan Anda sudah mencapai usia pensiun negara (AOW)?',
     },
     nl_partner: {
       title: 'Apakah Anda punya pasangan untuk keperluan pajak?',
@@ -1015,7 +1082,7 @@ const id = {
     },
     ph_regime: {
       title: 'Bagaimana pajak usaha Anda dihitung?',
-      info: 'Pilih pada triwulan pertama untuk satu tahun penuh. Jika penjualan melebihi ₱3 juta, tarif biasa berlaku dan tarif 8% tidak bisa dipakai. Pada dua pilihan lainnya, Anda juga membayar pajak persentase 3% tiap triwulan kecuali terdaftar sebagai pemungut PPN.',
+      info: 'Dipilih pada kuartal pertama, untuk satu tahun penuh. Di atas ₱3 juta penjualan, tarif 8% tidak berlaku, dan tarif biasa yang berlaku. Dengan dua pilihan lainnya, Anda juga membayar pajak persentase 3% tiap kuartal kecuali terdaftar PPN. Rumah yang disewakan hingga ₱15.000 sebulan bebas dari pajak itu.',
       options: {
         eight: '8% dari penjualan',
         standard: 'Pengurangan standar, 40% dari penjualan',
@@ -1061,6 +1128,10 @@ const id = {
         joint: 'Bersama pasangan',
         parent: 'Sebagai orang tua tunggal',
       },
+    },
+    pl_married: {
+      title: 'Apakah Anda menikah sepanjang tahun?',
+      info: 'Dengan satu anak, penghasilan Anda berdua menentukan keringanan anak.',
     },
     pl_children: {
       title: 'Anak yang Anda klaim untuk keringanan',
@@ -1171,9 +1242,14 @@ const id = {
         third: 'Tingkat ketiga',
       },
     },
+    tr_young: {
+      title:
+        'Apakah ini usaha pertama Anda, dimulai sebelum usia 29 dan dalam tiga tahun terakhir?',
+      info: 'Jika ya, sebagian tertentu dari labanya bebas pajak setiap tahun.',
+    },
     tr_letting: {
       title: 'Biaya apa yang Anda kurangkan dari penghasilan sewa?',
-      info: 'Pilihan tarif tetap lima belas persen mengikat selama dua tahun.',
+      info: 'Memilih tarif tetap lima belas persen mengikat Anda selama dua tahun. Bunga pinjaman untuk rumah yang Anda sewakan tidak dihitung sebagai biaya.',
       options: {
         flat: 'Tarif tetap 15%',
         actual: 'Biaya sebenarnya',
@@ -1191,6 +1267,10 @@ const id = {
         general: 'Sistem umum',
         professional: 'Profesi bebas',
       },
+    },
+    ua_abroad: {
+      title: 'Apakah Anda punya penghasilan dari luar negeri?',
+      info: 'Jika ya, Anda harus melapor paling lambat 30 April.',
     },
     ua_work: {
       title: 'Siapa yang membayar gaji Anda?',
@@ -1236,7 +1316,7 @@ const id = {
     },
     in_regime: {
       title: 'Skema pajak',
-      info: 'Skema baru berlaku secara default dan hampir tidak mengizinkan klaim. Skema lama bisa dipilih di SPT yang dilaporkan tepat waktu.',
+      info: 'Rezim baru adalah yang standar dan hampir tidak memperbolehkan klaim. Rezim lama dipilih dalam SPT yang diajukan tepat waktu. Jika punya usaha, pilihan itu tetap berlaku dan hanya bisa ditinggalkan sekali.',
       options: {
         best: 'Yang pajaknya lebih rendah',
         new: 'Skema baru',
@@ -1248,7 +1328,7 @@ const id = {
     },
     in_trade: {
       title: 'Bagaimana pajak usaha Anda dihitung?',
-      info: 'Usaha kecil boleh menghitung laba dengan persentase tetap dari penerimaan tanpa pembukuan. Batas penerimaan untuk pekerjaan bebas ₹50 lakh dan untuk usaha lain ₹2 crore.',
+      info: 'Usaha kecil boleh mengambil bagian tetap dari penerimaannya sebagai laba, tanpa pembukuan: profesi hingga ₹50 lakh, lainnya hingga ₹2 crore, atau ₹75 lakh dan ₹3 crore dengan tunai paling banyak 5%. Di atas itu, pembukuan diperlukan.',
       options: {
         profession: 'Pekerjaan bebas, 50% dari penerimaan',
         online: 'Perdagangan dengan pembayaran lewat bank, 6%',
@@ -1367,6 +1447,11 @@ const id = {
     au_partner_senior: {
       title: 'Apakah pasangan Anda juga memenuhi syarat untuk Age Pension?',
       info: 'Sisa pengurang pajak lansia yang tidak dipakai pasangan akan dialihkan kepada Anda.',
+    },
+    es_loyal_giver: {
+      title:
+        'Apakah dalam dua tahun terakhir Anda memberi kepada lembaga yang sama dengan jumlah yang sama besar setiap tahun?',
+      info: 'Jika ya, 45% dari sumbangan di atas €250 mengurangi pajak Anda, bukan 40%.',
     },
     es_disability: {
       title: 'Apakah Anda punya surat keterangan disabilitas?',
@@ -1553,13 +1638,13 @@ const id = {
     no_special: 'Usia 12 tahun ke atas, perlu perawatan khusus',
     dk_supported: 'Anak yang tinggal terpisah dan Anda nafkahi',
     ua_insured: 'Pasangan, orang tua, atau anak yang asuransi jiwa atau pensiunnya Anda bayar',
-    br_pupils: 'Orang yang Anda biayai pendidikannya, termasuk Anda',
+    br_pupils: 'Anda dan tanggungan Anda yang biaya sekolahnya Anda bayar',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
     mx_secondary: 'Secundaria',
     mx_technical: 'Profesional técnico',
     mx_high: 'Bachillerato',
-    mx_relatives: 'Kerabat berpenghasilan rendah',
+    mx_relatives: 'Pasangan, orang tua, kakek nenek, anak, atau cucu yang berpenghasilan kecil',
     cn_whole: 'Saya klaim seluruhnya',
     cn_shared: 'Dibagi sama rata',
     cn_siblings: 'Saudara kandung',
@@ -1823,7 +1908,7 @@ const id = {
     kr_rent: {
       title: 'Sewa bulanan',
       allowed:
-        'Sewa apartemen, officetel, atau goshiwon tempat Anda terdaftar\nBukti transfer dan perjanjian sewa',
+        'Sewa flat, officetel, atau goshiwon tempat Anda terdaftar\nBukti transfer dan perjanjian sewa\nMulai 2027 karyawan muda mendapat 17%, tidak dihitung di sini',
       not_allowed:
         'Uang jaminan\nGaji di atas ₩80 juta atau total seluruh penghasilan di atas ₩70 juta\nSewa yang dihitung sebagai belanja dengan kartu',
     },
@@ -1840,7 +1925,7 @@ const id = {
     kr_medical_self: {
       title: 'Medis: Anda, usia 65+, anak kecil',
       allowed:
-        'Rumah sakit dan obat untuk Anda, siapa pun yang berusia 65 tahun ke atas, anak yang lahir sejak 2020, atau kerabat penyandang disabilitas\nKacamata dan pusat perawatan pascapersalinan hingga batas masing-masing',
+        'Rumah sakit dan obat untuk Anda, siapa pun berusia 65 tahun ke atas, anak di bawah 6 tahun pada 1 Januari, atau kerabat penyandang disabilitas\nKacamata dan pusat perawatan pascapersalinan, hingga batasnya',
       not_allowed: 'Biaya yang diganti asuransi\nOperasi kosmetik dan suplemen',
     },
     kr_medical_family: {
@@ -1882,7 +1967,8 @@ const id = {
     },
     kr_irp: {
       title: 'Rekening pensiun (IRP)',
-      allowed: 'Setoran Anda sendiri ke IRP atau program DC',
+      allowed:
+        'Pembayaran Anda sendiri ke IRP atau program DC\nMulai 2027 karyawan muda mendapat 15%, tidak dihitung di sini',
       not_allowed: 'Bagian pemberi kerja',
     },
     kr_donations: {
@@ -2074,7 +2160,8 @@ const id = {
     jp_ideco: {
       title: 'iDeCo',
       allowed: 'Setoran Anda sendiri yang didebet pada tahun kalender',
-      not_allowed: 'Setoran ke iDeCo pasangan\nIuran pemberi kerja',
+      not_allowed:
+        'Iuran ke iDeCo pasangan\nIuran pemberi kerja Anda, yang juga menurunkan batas Anda sendiri',
     },
     jp_mutual_aid: {
       title: 'Bantuan timbal balik usaha kecil',
@@ -2571,7 +2658,8 @@ const id = {
     us_college: {
       title: 'Kuliah: empat tahun pertama',
       allowed: 'Uang kuliah, biaya, dan buku kuliah untuk mahasiswa minimal setengah waktu',
-      not_allowed: 'Kamar, makan, dan transportasi',
+      not_allowed:
+        'Kamar, makan, dan transportasi\nPembayaran di luar pajak Anda, untuk sebagian besar mahasiswa di bawah 24 tahun',
     },
     us_learning: {
       title: 'Kursus lainnya',
@@ -2656,7 +2744,7 @@ const id = {
     au_super: {
       title: 'Super pribadi',
       allowed:
-        'Pembayaran dari rekening bank Anda ke dana Anda sendiri\nDana sudah mengonfirmasi pemberitahuan niat Anda',
+        'Pembayaran dari rekening bank Anda ke dana Anda sendiri\nDana sudah mengonfirmasi pemberitahuan niat Anda\nDi atas $250.000 penghasilan dan super sekaligus, tambahan 15% ditagih terpisah',
       not_allowed:
         'Salary sacrifice dan bagian pemberi kerja\nMulai usia 67 tahun, kecuali Anda bekerja 40 jam dalam 30 hari; mulai 75 tahun, tidak bisa sama sekali',
     },
@@ -2736,6 +2824,10 @@ const id = {
     ca_disability: {
       title: 'Jumlah disabilitas',
       allowed: 'Siapa pun dengan T2201 yang disetujui, dan bagian yang dilimpahkan anak',
+    },
+    ca_manitoba: {
+      title: 'Tunjangan keluarga Manitoba',
+      allowed: 'Anda, pasangan, dan anak Anda, berkurang seiring penghasilan naik',
     },
     ca_saskatchewan: {
       title: 'Jumlah keluarga Saskatchewan',
@@ -2892,7 +2984,7 @@ const id = {
     },
     de_second_home: {
       title: 'Rumah kedua untuk kerja',
-      allowed: 'Sewa, biaya, dan satu perjalanan pulang seminggu',
+      allowed: 'Sewa dan biaya, hingga €1.000 sebulan\nSatu perjalanan pulang seminggu',
       not_allowed: 'Rumah utama bersama orang tua yang biayanya tidak Anda tanggung bersama',
     },
     de_union: {
@@ -2948,7 +3040,8 @@ const id = {
     },
     de_medical: {
       title: 'Biaya medis',
-      allowed: 'Dokter gigi, obat resep, kacamata, dan panti perawatan',
+      allowed:
+        'Dokter gigi, obat resep, kacamata, dan panti perawatan\nTetap €900 untuk perjalanan dengan derajat 80, atau 70 dengan tanda G; €4.500 dengan aG, H, Bl, atau TBl',
       not_allowed: 'Yang dibayar asuransi Anda\nMakanan diet dan biaya perceraian',
     },
     de_support: {
@@ -2960,7 +3053,7 @@ const id = {
     de_household: {
       title: 'Bantuan di rumah',
       allowed: 'Tukang bersih-bersih, tukang kebun, atau perawat, dibayar lewat transfer',
-      not_allowed: 'Bahan\nTunai',
+      not_allowed: 'Bahan\nTunai\nPekerja bantu mini-job, lebih dari €2.550 setahun',
     },
     de_craftsmen: {
       title: 'Tukang',
@@ -2970,7 +3063,7 @@ const id = {
     de_energy: {
       title: 'Renovasi energi',
       allowed:
-        'Seluruh biaya isolasi, jendela, atau pemanas: masukkan lagi di tiap tahun dari tiga tahun\nRumah Anda sendiri, berusia lebih dari 10 tahun',
+        'Seluruh biaya isolasi, jendela, atau pemanas: masukkan lagi setiap tahun selama tiga tahun, enam per tujuh darinya pada tahun ketiga\nRumah Anda sendiri, berusia lebih dari 10 tahun',
       not_allowed: 'Rumah yang Anda sewakan\nPekerjaan dengan subsidi pemerintah',
     },
     de_donations: {
@@ -3012,8 +3105,7 @@ const id = {
     },
     fr_home_help: {
       title: 'Bantuan di rumah',
-      allowed:
-        'Bersih-bersih, les privat, atau penitipan anak di rumah Anda\nPada tahun pertama Anda mempekerjakan sendiri, hingga €3.000 lebih',
+      allowed: 'Pembersihan, les, atau penitipan anak di rumah Anda',
       not_allowed:
         'Tunai\nKredit yang sudah dipotong dari tagihan Anda\nLebih dari €5.000 untuk berkebun, €3.000 untuk bantuan TI, atau €500 untuk perbaikan kecil',
     },
@@ -3347,7 +3439,7 @@ const id = {
       title: 'Perabot & peralatan rumah',
       allowed:
         'Dibeli untuk rumah yang Anda renovasi: masukkan lagi seluruh biayanya di tiap tahun dari sepuluh tahun',
-      not_allowed: 'Tanpa renovasi\nTunai',
+      not_allowed: 'Tanpa renovasi\nTunai\nPeralatan besar yang dibeli mulai 2027',
     },
     it_school: {
       title: 'Sekolah',
@@ -3681,7 +3773,7 @@ const id = {
     },
     pl_medicines: {
       title: 'Obat untuk disabilitas',
-      allowed: 'Obat yang dianjurkan dokter spesialis\n100 zł pertama tiap bulan tidak dihitung',
+      allowed: 'Obat yang dianjurkan dokter spesialis: masukkan biaya tiap bulan di atas 100 zł',
       not_allowed: 'Obat tanpa anjuran dokter spesialis',
     },
     pl_mortgage: {
@@ -3889,7 +3981,8 @@ const id = {
     },
     dk_personal: {
       title: 'Pengurangan pribadi',
-      allowed: 'Semua orang; yang tidak Anda pakai diberikan kepada pasangan',
+      allowed:
+        'Semua orang; yang tidak terpakai beralih ke pasangan Anda\nYang tidak dipakai pasangan Anda tidak dihitung di sini',
     },
     dk_employment: {
       title: 'Pengurangan pekerjaan',
@@ -4154,13 +4247,15 @@ const id = {
     },
     br_health: {
       title: 'Kesehatan',
-      allowed: 'Dokter, dokter gigi, psikolog, rumah sakit, tes, dan rencana kesehatan',
+      allowed:
+        'Dokter, dokter gigi, psikolog, rumah sakit, tes, dan asuransi kesehatan, untuk Anda dan tanggungan Anda',
       not_allowed:
         'Obat dan vaksin di luar tagihan rumah sakit\nYang dibayar kembali rencana kesehatan',
     },
     br_education: {
       title: 'Pendidikan',
-      allowed: 'Biaya sekolah, universitas, teknik, dan pascasarjana',
+      allowed:
+        'Biaya sekolah, universitas, teknik, dan pascasarjana, untuk Anda dan tanggungan Anda',
       not_allowed: 'Kursus bahasa, musik, dan olahraga\nBuku, seragam, dan kursus ujian',
     },
     br_pension: {
@@ -4296,12 +4391,13 @@ const id = {
     in_health: {
       title: 'Asuransi kesehatan',
       allowed:
-        'Premi untuk Anda, pasangan, dan anak, bukan tunai\nPemeriksaan kesehatan, hingga ₹5.000',
+        'Premi untuk Anda, pasangan, dan anak, tidak tunai\nPemeriksaan kesehatan, hingga ₹5.000\nBiaya medis siapa pun berusia 60 tahun ke atas tanpa asuransi',
       not_allowed: 'Pertanggungan yang dibayar pemberi kerja\nMertua, saudara kandung',
     },
     in_health_parents: {
       title: 'Asuransi kesehatan orang tua',
-      allowed: 'Premi untuk orang tua Anda, bukan tunai',
+      allowed:
+        'Premi untuk orang tua Anda, tidak tunai\nBiaya medis orang tua berusia 60 tahun ke atas tanpa asuransi',
       not_allowed: 'Mertua',
     },
     in_home_loan: {
@@ -4565,7 +4661,7 @@ const id = {
     de_alimony: {
       title: 'Nafkah untuk mantan pasangan',
       allowed:
-        'Tunjangan nafkah, dengan persetujuan mereka di Anlage U\nAsuransi kesehatan yang Anda bayar untuk mereka, di luar itu',
+        'Nafkah, dengan persetujuan mereka pada Anlage U\nAsuransi kesehatan dasar mereka ditambahkan, tidak dihitung di sini',
       not_allowed: 'Nafkah anak\nSatu jumlah sekaligus',
     },
     it_alimony: {

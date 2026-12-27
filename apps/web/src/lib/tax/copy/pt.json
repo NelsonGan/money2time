@@ -7,7 +7,9 @@
     "th_half_year": "Declaração semestral (ภ.ง.ด.94)",
     "vn_rent_return": "Declaração de aluguel (01/BĐS)",
     "vn_employer": "Seu empregador faz o ajuste por você",
-    "vn_business_return": "Declaração do negócio (02/CNKD-TNCN)"
+    "vn_business_return": "Declaração do negócio (02/CNKD-TNCN)",
+    "cn_business_return": "Declaração de um negócio (经营所得 B表)",
+    "gb_register": "Avise o HMRC se você não declarou no ano passado"
   },
   "deductions": "Deduções",
   "sections": {
@@ -323,6 +325,7 @@
     "ca_age": "Valor por idade",
     "ca_pension": "Valor por aposentadoria",
     "ca_disability": "Valor por deficiência",
+    "ca_manitoba": "Benefício familiar de Manitoba",
     "ca_saskatchewan": "Valores familiares de Saskatchewan",
     "ca_home_buyers": "Valor pela compra da casa própria",
     "ca_workers_benefit": "Benefício para trabalhadores",
@@ -1136,7 +1139,7 @@
       "notAllowed": "Amortização do financiamento\nSegundo imóvel ou imóvel acima do limite de preço"
     },
     "kr_rent": {
-      "allowed": "Aluguel de apartamento, officetel ou goshiwon onde você tem residência registrada\nComprovantes de transferência e contrato de aluguel",
+      "allowed": "Aluguel de apartamento, officetel ou goshiwon onde você tem residência registrada\nComprovantes de transferência e contrato de aluguel\nA partir de 2027, jovens empregados recebem 17%, que não entra aqui",
       "notAllowed": "Caução\nSalário acima de ₩ 80 milhões ou renda total de todas as fontes acima de ₩ 70 milhões\nAluguel já incluído nos gastos com cartão"
     },
     "kr_umbrella": {
@@ -1148,7 +1151,7 @@
       "notAllowed": "Valores resgatados em até três anos"
     },
     "kr_medical_self": {
-      "allowed": "Hospital e medicamentos para você, pessoas com 65 anos ou mais, filhos nascidos a partir de 2020 ou parente com deficiência\nÓculos e centro de cuidados pós-parto, até os respectivos limites",
+      "allowed": "Hospital e remédios para você, qualquer pessoa de 65 anos ou mais, crianças com menos de 6 anos em 1º de janeiro ou um parente com deficiência\nÓculos e centro pós-parto, até os seus limites",
       "notAllowed": "Valores reembolsados pelo seguro\nCirurgia estética e suplementos"
     },
     "kr_medical_family": {
@@ -1180,7 +1183,7 @@
       "notAllowed": "Conta do cônjuge"
     },
     "kr_irp": {
-      "allowed": "Suas contribuições para um IRP ou plano DC",
+      "allowed": "Seus próprios aportes em um IRP ou plano DC\nA partir de 2027, jovens empregados recebem 15%, que não entra aqui",
       "notAllowed": "Parte do empregador"
     },
     "kr_donations": {
@@ -1333,7 +1336,7 @@
     },
     "jp_ideco": {
       "allowed": "Suas contribuições debitadas no ano-calendário",
-      "notAllowed": "Contribuições ao iDeCo do cônjuge\nContribuições do empregador"
+      "notAllowed": "Aportes no iDeCo do cônjuge\nContribuições do seu empregador, que também reduzem o seu próprio limite"
     },
     "jp_mutual_aid": {
       "allowed": "Suas contribuições ao 小規模企業共済",
@@ -1721,7 +1724,7 @@
     },
     "us_college": {
       "allowed": "Mensalidades, taxas e livros do curso para estudante com pelo menos metade da carga horária integral",
-      "notAllowed": "Moradia, alimentação e transporte"
+      "notAllowed": "Moradia, alimentação e transporte\nUm pagamento além do seu imposto, para a maioria dos estudantes com menos de 24 anos"
     },
     "us_learning": {
       "allowed": "Mensalidades dos anos seguintes, de pós-graduação ou de capacitação profissional",
@@ -1788,7 +1791,7 @@
       "notAllowed": "Multas e juros da ATO"
     },
     "au_super": {
-      "allowed": "Aportes da sua conta bancária para seu próprio fundo\nO fundo confirmou o recebimento do seu aviso de intenção",
+      "allowed": "Aportes da sua conta bancária para seu próprio fundo\nO fundo confirmou o recebimento do seu aviso de intenção\nAcima de $ 250.000 de renda e super somados, outros 15% são cobrados à parte",
       "notAllowed": "Salary sacrifice e parte do empregador\nA partir dos 67 anos, salvo se trabalhou 40 horas em 30 dias. A partir dos 75 anos, não conta em nenhum caso"
     },
     "au_income_protection": {
@@ -1857,6 +1860,10 @@
     },
     "ca_disability": {
       "allowed": "Quem tem T2201 aprovado e a parcela transferida por um filho",
+      "notAllowed": ""
+    },
+    "ca_manitoba": {
+      "allowed": "Você, um parceiro e seus filhos, menos conforme a renda cresce",
       "notAllowed": ""
     },
     "ca_saskatchewan": {
@@ -1980,7 +1987,7 @@
       "notAllowed": "Roupas comuns\nValores reembolsados pelo empregador"
     },
     "de_second_home": {
-      "allowed": "Aluguel, encargos e uma viagem para casa por semana",
+      "allowed": "Aluguel e encargos, até € 1.000 por mês\nUma viagem para casa por semana",
       "notAllowed": "Residência principal com os pais sem participar das despesas"
     },
     "de_union": {
@@ -2024,7 +2031,7 @@
       "notAllowed": "Formação posterior, que entra nas despesas de trabalho"
     },
     "de_medical": {
-      "allowed": "Dentista, medicamentos prescritos, óculos e casa de repouso",
+      "allowed": "Dentista, medicamentos prescritos, óculos e casa de repouso\nValor fixo de € 900 para viagens com grau 80, ou 70 com marca G; € 4.500 com aG, H, Bl ou TBl",
       "notAllowed": "Parte paga pelo seguro\nAlimentos dietéticos e despesas de divórcio"
     },
     "de_support": {
@@ -2033,14 +2040,14 @@
     },
     "de_household": {
       "allowed": "Serviços de limpeza, jardinagem ou cuidados pagos por transferência",
-      "notAllowed": "Materiais\nPagamento em dinheiro"
+      "notAllowed": "Materiais\nPagamento em dinheiro\nDe um ajudante em minijob, mais de € 2.550 por ano"
     },
     "de_craftsmen": {
       "allowed": "Mão de obra e deslocamento para serviços na sua casa",
       "notAllowed": "Materiais e construção nova\nObras com subsídios públicos"
     },
     "de_energy": {
-      "allowed": "O custo total do isolamento, das janelas ou do aquecimento: indique-o de novo em cada um dos três anos\nA sua casa própria, com mais de 10 anos",
+      "allowed": "O custo total do isolamento, das janelas ou do aquecimento: indique-o de novo em cada um dos três anos, seis sétimos dele no terceiro\nA sua casa própria, com mais de 10 anos",
       "notAllowed": "Imóvel alugado a terceiros\nObras com subsídios públicos"
     },
     "de_donations": {
@@ -2076,7 +2083,7 @@
       "notAllowed": "Mais de 40 km por trecho sem justificativa\nValores reembolsados pelo empregador"
     },
     "fr_home_help": {
-      "allowed": "Limpeza, aulas particulares ou cuidados infantis na sua casa\nAté € 3.000 a mais no primeiro ano de contratação direta",
+      "allowed": "Limpeza, aulas particulares ou cuidados infantis na sua casa",
       "notAllowed": "Pagamento em dinheiro\nCrédito já descontado da fatura\nMais de € 5.000 em jardinagem, € 3.000 em suporte de informática ou € 500 em pequenos reparos"
     },
     "fr_childcare": {
@@ -2341,7 +2348,7 @@
     },
     "it_furniture": {
       "allowed": "Comprados para uma casa que renova: indique de novo o custo total em cada um dos dez anos",
-      "notAllowed": "Sem reforma\nPagamento em dinheiro"
+      "notAllowed": "Sem reforma\nPagamento em dinheiro\nGrandes eletrodomésticos comprados a partir de 2027"
     },
     "it_school": {
       "allowed": "Mensalidades, cantina, excursões e transporte escolar da pré-escola ao ensino médio",
@@ -2608,7 +2615,7 @@
       "notAllowed": "Eletrodomésticos\nDespesas reembolsadas"
     },
     "pl_medicines": {
-      "allowed": "Medicamentos recomendados por especialista\nOs primeiros 100 zł de cada mês não contam",
+      "allowed": "Remédios recomendados por um especialista: informe o que cada mês custou acima de 100 zł",
       "notAllowed": "Medicamentos sem recomendação de especialista"
     },
     "pl_mortgage": {
@@ -2776,7 +2783,7 @@
       "notAllowed": "Conta aktiesparekonto, que tem tributação própria"
     },
     "dk_personal": {
-      "allowed": "Para todos. A parte que você não usar passa para seu cônjuge",
+      "allowed": "Todos; o que você não usa vai para o seu cônjuge\nO que o seu cônjuge não usa não entra aqui",
       "notAllowed": ""
     },
     "dk_employment": {
@@ -2992,11 +2999,11 @@
       "notAllowed": "INSS sobre o 13º salário\nINSS de empregado doméstico"
     },
     "br_health": {
-      "allowed": "Médicos, dentistas, psicólogos, hospitais, exames e planos de saúde",
+      "allowed": "Médicos, dentistas, psicólogos, hospitais, exames e planos de saúde, seus e de seus dependentes",
       "notAllowed": "Medicamentos e vacinas fora da conta hospitalar\nValores reembolsados pelo plano de saúde"
     },
     "br_education": {
-      "allowed": "Mensalidades escolares, de ensino superior, de cursos técnicos e de pós-graduação",
+      "allowed": "Escola, faculdade, ensino técnico e pós-graduação, seus e de seus dependentes",
       "notAllowed": "Aulas de idiomas, música e esportes\nLivros, uniformes e cursos preparatórios"
     },
     "br_pension": {
@@ -3100,11 +3107,11 @@
       "notAllowed": "Imóvel próprio ou imóvel do seu cônjuge ou filho onde você mora\nFalta do PAN do proprietário para aluguel acima de ₹ 1 lakh"
     },
     "in_health": {
-      "allowed": "Prêmios para você, seu cônjuge e filhos, sem pagamento em espécie\nExames de rotina até ₹ 5.000",
+      "allowed": "Prêmios para você, seu cônjuge e seus filhos, não em dinheiro\nCheck-ups, até ₹ 5.000\nDespesas médicas de qualquer pessoa de 60 anos ou mais sem seguro",
       "notAllowed": "Cobertura paga pelo empregador\nSogros e irmãos"
     },
     "in_health_parents": {
-      "allowed": "Prêmios para seus pais, sem pagamento em espécie",
+      "allowed": "Prêmios para seus pais, não em dinheiro\nDespesas médicas de um dos pais de 60 anos ou mais sem seguro",
       "notAllowed": "Sogros"
     },
     "in_home_loan": {
@@ -3308,7 +3315,7 @@
       "notAllowed": ""
     },
     "de_alimony": {
-      "allowed": "Pensão alimentícia com consentimento do ex-cônjuge no Anlage U\nAlém da pensão, o seguro-saúde que você paga para o ex-cônjuge",
+      "allowed": "Pensão, com o consentimento da pessoa na Anlage U\nO seguro-saúde básico dela vem além, e não entra aqui",
       "notAllowed": "Pensão dos filhos\nPagamento em parcela única"
     },
     "it_alimony": {

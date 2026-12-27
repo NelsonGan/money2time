@@ -71,7 +71,7 @@ const fil = {
   tw_other_income:
     'Ang bahaging may buwis ng pensiyon at iba pang kita sa return mo, pati sa asawa mo. Sa mga fee sa pagsusulat at lecture, 70% ng lampas NT$180,000 ang binibilang. May sariling row ang interes at dividend.',
   de_other_income:
-    'Ang bahaging may buwis ng pensiyon (Besteuerungsanteil), royalty at kita mula sa ibang bansa. Huwag isama ang interes at dividend: hiwalay ang buwis nila.',
+    'Ang bahaging may buwis ng pensiyon (Besteuerungsanteil) bawas €102, royalty at kita mula sa ibang bansa. Huwag isama ang interes at dividend: hiwalay ang buwis nila.',
   kr_other_income:
     'Pampublikong pensiyon pagkatapos ng sarili nitong bawas (연금소득공제), royalty at iba pang kitang binubuwisan kasama ng sahod mo. Huwag isama ang interes at dividend: hiwalay ang buwis nila.',
   th_other_income:
@@ -81,6 +81,8 @@ const fil = {
   pt_other_income: 'Mga pensiyon. Huwag isama ang interes at dividend: hiwalay ang buwis nila.',
   pension_free_income:
     'Kita mula sa ibang bansa at anumang iba pang kitang binubuwisan kasama ng sahod mo. Huwag isama ang state pension, na walang buwis, at ang interes at dividend, na hiwalay ang buwis.',
+  tr_other_income:
+    'Kita mula sa ibang bansa at anumang iba pang binubuwisan kasama ng sahod mo, at kalahati ng dividend mo kapag lampas sa taunang limit ang kalahating iyon (₺400,000 sa 2026). Huwag isama ang pensiyon ng estado, na walang buwis, at interes, na hiwalay ang buwis.',
   ua_income_abroad:
     'Kita mula sa ibang bansa at anumang iba pang kitang binubuwisan kasama ng sahod mo, na dapat i-declare bago mag-30 Abril. Huwag isama ang pensiyon ng estado, na walang buwis, at ang interes at dividend, na hiwalay ang buwis.',
   payment_dates: 'Kung hulugan ang bayad mo sa buwis',
@@ -88,6 +90,8 @@ const fil = {
   vn_rent_return: 'Return para sa upa (01/BĐS)',
   vn_employer: 'Ang employer mo ang nag-aayos nito para sa iyo',
   vn_business_return: 'Return para sa negosyo (02/CNKD-TNCN)',
+  cn_business_return: 'Return para sa negosyo (经营所得 B表)',
+  gb_register: 'Sabihin sa HMRC, kung hindi ka nag-file noong nakaraang taon',
   instalment: 'Hulog {{n}} sa {{count}}',
   interim: 'Pansamantalang bayad',
   th_half_year: 'Kalahating-taong return (ภ.ง.ด.94)',
@@ -114,7 +118,8 @@ const fil = {
     'Iba pang kita sa return mo. Huwag isama ang interes sa bangko at dividend: pinal na ang buwis nila.',
   se_other_income:
     'Mga pensiyon at iba pang kitang kinita sa trabaho sa return mo. May sariling tanong ang sickness at parental benefit, at may sariling row ang interes at dividend.',
-  no_other_income: 'Mga pensiyon. May sarili nilang row ang interes at dividend.',
+  no_other_income:
+    'Mga pensiyon mula sa Nav o employer. Ang disability benefit at AAP ay sa sahod napupunta. May sarili nilang row ang interes at dividend.',
   dk_other_income:
     'Mga pensiyon, benepisyo, SU at iba pang kita na walang AM-bidrag. May sarili nilang row ang interes, dividend at gains.',
   br_other_income:
@@ -122,13 +127,13 @@ const fil = {
   mx_other_income:
     'Tunay na interes mula sa taunang statement ng bangko mo at iba pang kita sa return mo. Binibilang lang ang pensiyon kapag lampas 15 UMA kada araw, mga $53,500 kada buwan. May sariling row ang dividend.',
   in_other_income:
-    'Interes, dividend at family pension, binubuwisan kasama ng sahod mo. Ang pensiyon mula sa employer mo ay sa sahod napupunta. Huwag isama ang capital gains, lottery at crypto.',
+    'Interes, dividend at family pension bawas ang isang-katlo nito, hanggang ₹25,000 (₹15,000 sa lumang regime). Ang pensiyon mula sa employer mo ay sa sahod napupunta. Huwag isama ang capital gains, lottery at crypto.',
   cn_other_income:
     'Ang bahaging may buwis ng bayad sa may-akda (56%) at royalty (80%). Huwag isama ang interes at dividend: binubuwisan na ang mga ito sa mismong pinagmulan.',
   nz_other_income:
     'NZ Super, interes, dividend kasama ang imputation credit nila, at bayad sa contractor. Huwag isama ang kita sa PIE at KiwiSaver: hiwalay ang buwis nito.',
   jp_other_income:
-    'Mga pampublikong pensiyon matapos ang sarili nilang bawas (公的年金等控除), royalty at iba pang kitang binubuwisan kasama ng sahod mo. Huwag isama ang interes at dividend: hiwalay ang buwis nila.',
+    'Mga pampublikong pensiyon matapos ang sarili nilang bawas (公的年金等控除), at bawas pa ng ¥100,000 kung may sahod ka rin, royalty at iba pang kitang binubuwisan kasama ng sahod mo. Huwag isama ang interes at dividend: hiwalay ang buwis nila.',
   section: {
     donations: 'Mga donasyon',
   },
@@ -267,8 +272,21 @@ const fil = {
     ph_substituted:
       'Isang employer buong taon, tama ang kinaltas na buwis, walang ibang kita, at ganoon din ang asawa mo? Kung gayon, ang {{document}} mo na ang bilang na return mo, at wala nang ipa-file.',
     ph_open: 'Buksan ang {{form}} sa {{portal}} package at punan ang {{login}} mo.',
+    br_parts:
+      'Higit sa R$100 ang babayaran? Puwede itong hulugan hanggang 8 buwan, may interes simula sa ikalawa.',
     ph_half:
       'Mahigit ₱2,000 ang babayaran? Puwedeng ipagpaliban hanggang 15 Oktubre ang kalahati nito.',
+    gb_no_return:
+      'Kung sahod lang ang kita mo, baka hindi mo kailangan ng return: i-claim online ang job expenses at pension relief, hanggang apat na taon pabalik.',
+    gb_digital:
+      'Kung higit sa {{limit}} kada taon ang kita mo mula sa negosyo at upa bago ang gastos, gumamit ng software para sa Making Tax Digital: due ang mga update sa 7 Agosto, 7 Nobyembre, 7 Pebrero at 7 Mayo.',
+    nz_acc: 'Ang ACC mismo ang naniningil ng levy sa negosyo mo: hindi ito binibilang dito.',
+    id_rent:
+      'Ang 10% sa upa ay dapat bayaran bago mag-15 ng buwan matapos mong matanggap ang upa, maliban kung ibinawas na ito ng kumpanyang umuupa sa iyo.',
+    vn_vat:
+      'Kapag lampas ₫1 bilyon kada taon ang negosyo o upa, may VAT ka rin, na hindi binibilang dito.',
+    cn_rent_monthly:
+      'Hindi kasama ang upa sa return na ito: i-declare ito sa loob ng 15 araw pagkatapos ng bawat buwan.',
     tr_payroll:
       'Ibigay sa employer mo ang mga resibo ng insurance, union dues at disability report: binibilang ang mga ito sa payroll, buwan-buwan.',
     tr_no_return:
@@ -361,7 +379,7 @@ const fil = {
     },
     kr_expense_rate: {
       title: 'Simple expense rate ng work code mo',
-      info: 'Ang 단순경비율 na ipinapakita ng Hometax para sa code mo; 64.1% para sa iba pang personal na serbisyo. Para ito sa kitang wala pang ₩36 milyon noong nakaraang taon, o unang taon na wala pang ₩75 milyon: kung hindi, ilagay ang 0 at idagdag ang tunay mong gastos.',
+      info: 'Ang 단순경비율 na ipinapakita ng Hometax para sa code mo; 64.1% para sa iba pang personal na serbisyo. Para ito sa kitang wala pang ₩36 milyon noong nakaraang taon, o unang taon na wala pang ₩75 milyon: kung hindi, ilagay ang 0 at idagdag ang tunay mong gastos. Kung walang sahod, ang mga donasyon sa charity ay ganoong gastos.',
     },
     kr_small_firm: {
       title: 'Income tax relief para sa maliit na kompanya',
@@ -411,11 +429,15 @@ const fil = {
     th_senior: {
       title: '65 anyos ka na ba o pataas, o may disability card ka?',
     },
+    th_spouse_senior: {
+      title: '65 taong gulang pataas ba ang asawa mo, o may disability card?',
+    },
     th_trade: {
       title: 'Ano ang ginagawa ng negosyo mo?',
       info: 'Karamihan ng mga negosyo ay puwedeng magbawas ng flat na bahagi para sa gastos, nang walang resibo. Binibilang ang tunay na gastos kapag mas mataas ito.',
       options: {
         shop: 'Tindahan, pagkain o transportasyon',
+        freelance: 'Bayad sa freelance o komisyon',
         profession: 'Abogasya, engineering o accounting',
         medicine: 'Medisina o fine arts',
         other: 'Iba pa',
@@ -441,7 +463,7 @@ const fil = {
     },
     jp_blue: {
       title: 'Paano mo iniingatan ang mga libro mo?',
-      info: 'Kailangan ng pag-apruba mula sa tax office bago mag-15 Marso ng taon para sa blue return.',
+      info: 'Kailangan ng pag-apruba mula sa tax office bago mag-15 Marso ng taon para sa blue return. Para sa upa mula sa wala pang sampung kuwarto o limang bahay, piliin ang simpleng libro.',
       options: {
         white: 'White return',
         simple: 'Blue, simpleng libro',
@@ -499,6 +521,9 @@ const fil = {
       title: 'Cost rate ng freelance mong trabaho',
       info: 'Kung walang libro, may standard na bahagi na binibilang na gastos: 20% para sa mga agent at programmer, 30% para sa abogado, 35% para sa accountant, 45% para sa mga performer. Binibilang ang tunay na gastos kapag mas mataas ito.',
     },
+    tw_couple_70: {
+      title: 'May 70 taong gulang pataas ba sa inyong dalawa?',
+    },
     tw_rents: {
       title: 'Umuupa ka ba ng tirahan?',
       info: 'Hindi dapat may sariling bahay ang sambahayan, maliban kung umuupa ka sa ibang lugar para sa trabaho, pag-aaral o paggamot. Hindi na binibilang ang upa kapag may kita nang binubuwisan sa 20%.',
@@ -548,6 +573,17 @@ const fil = {
       title: 'Nakukuha mo ba ang Rental Income Relief?',
       info: 'Para sa mga paupahang nakarehistro sa RTB na patuloy mong pinapaupahan sa loob ng apat na taon.',
     },
+    ie_side_income: {
+      title:
+        'Higit ba sa €5,000 pagkatapos ng gastos, o €30,000 bago ang gastos, ang kinikita mo bukod sa sahod?',
+      info: 'Kung oo, mag-file ka ng Form 11. Kung mas mababa, kinukuha ng Revenue ang buwis sa pamamagitan ng mga credit mo.',
+    },
+    ie_spouse_welfare: {
+      title: 'State pension o iba pang welfare ng asawa mo na may buwis',
+    },
+    ie_spouse_card: {
+      title: '70 taong gulang pataas ba ang asawa mo, o may full medical card?',
+    },
     ie_medical_card: {
       title: 'May full medical card ka ba?',
       info: 'Binabawasan nito ang USC kapag €60,000 o mas mababa ang kita mo.',
@@ -563,9 +599,12 @@ const fil = {
     ie_people: {
       title: 'Alin sa mga ito ang naaangkop?',
     },
+    us_spouse_plan: {
+      title: 'May retirement plan ba sa trabaho ang asawa mo?',
+    },
     us_status: {
       title: 'Filing status',
-      info: 'Head of household: walang asawa, at nagbabayad ng higit sa kalahati ng gastos sa bahay na kasama mo ang anak o kamag-anak. Ang biyudo o biyudang may anak ay puwedeng pumili ng Jointly sa loob ng dalawang taon.',
+      info: 'Head of household: walang asawa, at sumasagot sa higit kalahati ng gastos sa bahay na kasama mo ang anak o kamag-anak. Ang biyudo o biyuda na may anak ay puwedeng pumili ng Magkasama sa loob ng dalawang taon. Magkahiwalay: kung nag-itemize ang asawa mo, wala kang standard deduction.',
       options: {
         single: 'Single',
         joint: 'May asawa, magkasama',
@@ -634,7 +673,7 @@ const fil = {
     },
     ca_province: {
       title: 'Province sa 31 Disyembre',
-      info: 'Ito ang magpapasya ng provincial tax mo. May sariling return ang Quebec (TP-1), kaya para sa Quebec, ang federal lang ang sakop nito.',
+      info: 'Dito nakabatay ang buwis mo sa probinsiya. May sariling return ang Quebec (TP-1), kaya para sa Quebec, ang pederal lang ang saklaw nito. Sa Alberta, Quebec at Nunavut, may sariling halaga ang workers benefit, na hindi binibilang dito.',
     },
     ca_age: {
       title: 'Edad mo sa 31 Disyembre',
@@ -657,6 +696,10 @@ const fil = {
       title: 'Net income ng partner mo',
       info: 'Line 23600 ng return nila. 0 kung wala.',
     },
+    ca_partner_work: {
+      title: 'Kinita ng partner mo sa trabaho',
+      info: 'Sahod at tubo lang. Binibilang ito sa workers benefit.',
+    },
     ca_children: {
       title: 'Mga anak na kasama mo sa bahay',
     },
@@ -678,6 +721,16 @@ const fil = {
       options: {
         single: 'Mag-isa',
         joint: 'Kasama ang asawa ko',
+      },
+    },
+    de_hebesatz: {
+      title: 'Trade tax rate ng bayan mo (Hebesatz)',
+      info: 'Nasa trade tax bill mo, 400% halimbawa. Iwanang 0 kung freelance profession, na walang binabayaran nito.',
+    },
+    de_turned_64: {
+      title: 'Anong taon ka naging 64?',
+      options: {
+        no: 'Hindi pa, o ngayong taon',
       },
     },
     de_church: {
@@ -732,13 +785,22 @@ const fil = {
         books: 'Tunay na gastos (régime réel)',
       },
     },
+    fr_maintenance_received: {
+      title: 'Sustento na natanggap mo',
+      info: 'Sa iba mong kita, ang dumating bilang pension alimentaire. Ang mababang limit ng sampung porsiyento ay para lang sa retirement pension.',
+    },
+    fr_first_hire: {
+      title: 'Ito ba ang unang taon na ikaw mismo ang kumuha ng katulong sa bahay?',
+      info: 'Kung oo, €3,000 pa ang mabibilang.',
+    },
     fr_letting: {
       title: 'Paano binubuwisan ang upa mo?',
       info: 'Isang takdang bahagi ng upa ang binubuwisan, anuman ang ginastos mo: hanggang €15,000 kada taon kung walang kasangkapan, €83,600 kung may kasangkapan.',
       options: {
         bare: 'Walang kasangkapan, micro-foncier',
         furnished: 'May kasangkapan, micro-BIC',
-        books: 'Tunay na gastos (régime réel)',
+        books: 'Walang kasangkapan, tunay na gastos (régime réel)',
+        furnishedBooks: 'May kasangkapan, tunay na gastos (régime réel)',
       },
     },
     fr_home: {
@@ -782,7 +844,13 @@ const fil = {
     },
     nl_annuity_room: {
       title: 'Annuity room (jaarruimte)',
-      info: 'Mula sa calculator ng Belastingdienst. Kapag 0, ang legal na maximum lang ang umiiral.',
+      info: 'Mula sa calculator ng Belastingdienst. Kapag 0, 30% ito ng kita mo na lampas sa takdang halaga; kung may pensiyon sa trabaho, mas maliit ang room mo.',
+    },
+    nl_born_1945: {
+      title: 'Ipinanganak ka ba bago mag-1946?',
+    },
+    nl_partner_pensioner: {
+      title: 'Nasa edad na ba ng state pension (AOW) ang partner mo?',
     },
     nl_partner: {
       title: 'May fiscal partner ka ba?',
@@ -1012,7 +1080,7 @@ const fil = {
     },
     ph_regime: {
       title: 'Paano binubuwisan ang negosyo mo?',
-      info: 'Pinipili sa unang quarter, para sa buong taon. Kapag lampas ₱3 milyon ang benta, hindi na umiiral ang 8% na rate at ang ordinaryong mga rate na ang gamit. Sa dalawa pa, nagbabayad ka rin ng 3% na percentage tax kada quarter maliban kung VAT-registered ka.',
+      info: 'Pinipili sa unang quarter, para sa buong taon. Kapag lampas ₱3 milyon ang benta, hindi na umiiral ang 8% na rate, at ang karaniwang mga rate ang ipinapataw. Sa dalawa pa, magbabayad ka rin ng 3% na percentage tax kada quarter maliban kung VAT-registered ka. Ang mga bahay na pinauupahan nang hanggang ₱15,000 kada buwan ay walang ganitong buwis.',
       options: {
         eight: '8% ng benta',
         standard: 'Standard deduction, 40% ng benta',
@@ -1058,6 +1126,10 @@ const fil = {
         joint: 'Kasama ang asawa ko',
         parent: 'Bilang solong magulang',
       },
+    },
+    pl_married: {
+      title: 'Kasal ka ba sa buong taon?',
+      info: 'Kapag may isang anak, ang kita ninyong dalawa ang magpapasya sa child relief.',
     },
     pl_children: {
       title: 'Mga anak na kini-claim mo ang relief',
@@ -1168,9 +1240,13 @@ const fil = {
         third: 'Ikatlong antas',
       },
     },
+    tr_young: {
+      title: 'Ito ba ang una mong negosyo, sinimulan bago mag-29 at sa nakaraang tatlong taon?',
+      info: 'Kung oo, may takdang bahagi ng tubo nito na walang buwis bawat taon.',
+    },
     tr_letting: {
       title: 'Aling mga gastos ang ibinabawas mo sa upa mo?',
-      info: 'Kapag pinili ang flat na labinlimang porsiyento, nakatali ka rito nang dalawang taon.',
+      info: 'Kapag pinili ang flat na labinlimang porsiyento, nakatali ka rito sa loob ng dalawang taon. Ang interes sa utang para sa bahay na pinauupahan mo ay hindi binibilang na gastos.',
       options: {
         flat: 'Flat 15%',
         actual: 'Aktwal na gastos',
@@ -1188,6 +1264,10 @@ const fil = {
         general: 'General system',
         professional: 'Independent na propesyon',
       },
+    },
+    ua_abroad: {
+      title: 'May kita ka ba mula sa ibang bansa?',
+      info: 'Kung oo, kailangan mong mag-file bago mag-30 Abril.',
     },
     ua_work: {
       title: 'Sino ang nagbabayad ng sahod mo?',
@@ -1233,7 +1313,7 @@ const fil = {
     },
     in_regime: {
       title: 'Tax regime',
-      info: 'Ang bagong regime ang standard at halos walang pinapayagang claim. Ang luma ay pinipili sa return na na-file nang nasa oras.',
+      info: 'Ang bagong regime ang standard at halos walang pinapayagang claim. Ang luma ay pinipili sa return na naisampa sa oras. Kapag may negosyo, mananatili ito, at isang beses lang maaaring iwan.',
       options: {
         best: 'Alinman ang mas mura',
         new: 'Bagong regime',
@@ -1245,7 +1325,7 @@ const fil = {
     },
     in_trade: {
       title: 'Paano binubuwisan ang negosyo mo?',
-      info: 'Puwedeng ituring ng maliit na negosyo ang isang takdang bahagi ng mga natanggap nito bilang tubo, nang walang libro: mga propesyon hanggang ₹50 lakh, iba pa hanggang ₹2 crore.',
+      info: 'Puwedeng ituring ng maliit na negosyo ang isang takdang bahagi ng mga natanggap nito bilang tubo, nang walang libro: mga propesyon hanggang ₹50 lakh, iba pa hanggang ₹2 crore, o ₹75 lakh at ₹3 crore kung hindi hihigit sa 5% ang cash. Higit pa riyan, kailangan ng libro.',
       options: {
         profession: 'Propesyon, 50% ng natanggap',
         online: 'Kalakalang binayaran sa bangko, 6%',
@@ -1363,6 +1443,11 @@ const fil = {
     au_partner_senior: {
       title: 'Kwalipikado rin ba sa Age Pension ang partner mo?',
       info: 'Ang hindi nagamit ng partner mo sa seniors offset ay mapupunta sa iyo.',
+    },
+    es_loyal_giver: {
+      title:
+        'Pareho ba ang mga organisasyong binigyan mo, at kasing-dami, sa bawat isa sa nakaraang dalawang taon?',
+      info: 'Kung oo, 45% ng donasyong higit sa €250 ang ibabawas sa buwis mo, hindi 40%.',
     },
     es_disability: {
       title: 'May disability certificate ka ba?',
@@ -1549,13 +1634,13 @@ const fil = {
     no_special: '12 pataas, nangangailangan ng espesyal na pangangalaga',
     dk_supported: 'Mga anak na nakatira sa ibang lugar na sinusuportahan mo',
     ua_insured: 'Ang asawa, magulang o anak mo na ikaw ang nagbabayad ng life insurance o pensiyon',
-    br_pupils: 'Mga taong binabayaran mo ang school fee, kasama ka',
+    br_pupils: 'Ikaw at ang mga dependent mong binabayaran mo ang school fee',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
     mx_secondary: 'Secundaria',
     mx_technical: 'Profesional técnico',
     mx_high: 'Bachillerato',
-    mx_relatives: 'Mga kamag-anak na maliit ang kita',
+    mx_relatives: 'Asawa, magulang, lolo at lola, anak o apo na maliit ang kita',
     cn_whole: 'Kini-claim ko nang buo',
     cn_shared: 'Hati nang kalahati',
     cn_siblings: 'Mga kapatid',
@@ -1821,7 +1906,7 @@ const fil = {
     kr_rent: {
       title: 'Buwanang upa',
       allowed:
-        'Upa sa apartment, officetel o goshiwon kung saan ka nakarehistro\nMga transfer at ang lease bilang patunay',
+        'Upa sa flat, officetel o goshiwon kung saan ka nakarehistro\nMga transfer at ang lease bilang patunay\nSimula 2027, 17% ang makukuha ng mga batang empleyado, hindi binibilang dito',
       not_allowed:
         'Ang deposito\nSahod na lampas ₩80 milyon, o kita ng bawat uri na lampas ₩70 milyon\nUpa na binilang bilang gastos sa card',
     },
@@ -1838,7 +1923,7 @@ const fil = {
     kr_medical_self: {
       title: 'Medikal: ikaw, 65+, maliliit na bata',
       allowed:
-        'Ospital at gamot para sa iyo, sinumang 65 pataas, mga anak na ipinanganak mula 2020, o kamag-anak na may disability\nSalamin, at postnatal centre, hanggang sa kani-kaniyang limit',
+        'Ospital at gamot para sa iyo, sinumang 65 pataas, mga batang wala pang 6 noong 1 Enero, o kamag-anak na may disability\nSalamin sa mata, at postnatal center, hanggang sa kanilang limit',
       not_allowed: 'Ang ibinalik ng insurance\nCosmetic surgery at supplement',
     },
     kr_medical_family: {
@@ -1880,7 +1965,8 @@ const fil = {
     },
     kr_irp: {
       title: 'Retirement account (IRP)',
-      allowed: 'Ang sarili mong bayad sa IRP o DC plan',
+      allowed:
+        'Sarili mong bayad sa IRP o DC plan\nSimula 2027, 15% ang makukuha ng mga batang empleyado, hindi binibilang dito',
       not_allowed: 'Bahagi ng employer mo',
     },
     kr_donations: {
@@ -2070,7 +2156,8 @@ const fil = {
     jp_ideco: {
       title: 'iDeCo',
       allowed: 'Ang sarili mong mga bayad na na-debit sa calendar year',
-      not_allowed: 'Mga bayad sa iDeCo ng asawa\nMga kontribusyon ng employer mo',
+      not_allowed:
+        'Mga bayad sa iDeCo ng asawa\nMga kontribusyon ng employer mo, na nagpapababa rin sa sarili mong limit',
     },
     jp_mutual_aid: {
       title: 'Small business mutual aid',
@@ -2560,7 +2647,8 @@ const fil = {
     us_college: {
       title: 'Kolehiyo: unang apat na taon',
       allowed: 'Tuition, mga fee at libro sa kurso ng estudyanteng hindi bababa sa half-time',
-      not_allowed: 'Tuluyan, pagkain at transportasyon',
+      not_allowed:
+        'Kuwarto, pagkain at transportasyon\nPayout na lampas sa buwis mo, para sa karamihan ng estudyanteng wala pang 24',
     },
     us_learning: {
       title: 'Iba pang kurso',
@@ -2646,7 +2734,7 @@ const fil = {
     au_super: {
       title: 'Personal super',
       allowed:
-        'Mga bayad mula sa bank account mo papunta sa sarili mong fund\nKinumpirma ng fund ang notice of intent mo',
+        'Mga bayad mula sa bank account mo papunta sa sarili mong fund\nKinumpirma ng fund ang notice of intent mo\nKapag lampas $250,000 ang kita at super nang magkasama, hiwalay na sinisingil ang dagdag na 15%',
       not_allowed:
         'Salary sacrifice at bahagi ng employer mo\nMula 67, maliban kung nagtrabaho ka ng 40 oras sa loob ng 30 araw; mula 75, hindi na puwede',
     },
@@ -2725,6 +2813,10 @@ const fil = {
     ca_disability: {
       title: 'Disability amount',
       allowed: 'Sinumang may aprubadong T2201, at ang bahaging ipinapasa ng anak',
+    },
+    ca_manitoba: {
+      title: 'Family benefit ng Manitoba',
+      allowed: 'Ikaw, ang partner mo at ang mga anak mo, mas kaunti habang lumalaki ang kita',
     },
     ca_saskatchewan: {
       title: 'Saskatchewan family amounts',
@@ -2878,7 +2970,7 @@ const fil = {
     },
     de_second_home: {
       title: 'Pangalawang bahay para sa trabaho',
-      allowed: 'Upa, mga singil at isang biyahe pauwi kada linggo',
+      allowed: 'Upa at mga singil, hanggang €1,000 kada buwan\nIsang uwi kada linggo',
       not_allowed: 'Pangunahing bahay kasama ang mga magulang mo na walang hati sa gastos',
     },
     de_union: {
@@ -2934,7 +3026,8 @@ const fil = {
     },
     de_medical: {
       title: 'Gastos sa medikal',
-      allowed: 'Dentista, iniresetang gamot, salamin at care home',
+      allowed:
+        'Dentista, iniresetang gamot, salamin sa mata at care home\nTakdang €900 para sa biyahe kung may degree na 80, o 70 na may marka G; €4,500 kung may aG, H, Bl o TBl',
       not_allowed: 'Ang binayaran ng insurance mo\nDiet food at gastos sa diborsyo',
     },
     de_support: {
@@ -2946,7 +3039,7 @@ const fil = {
     de_household: {
       title: 'Tulong sa bahay',
       allowed: 'Tagalinis, hardinero o carer, binayaran sa pamamagitan ng transfer',
-      not_allowed: 'Mga materyales\nCash',
+      not_allowed: 'Mga materyales\nCash\nSa katulong na may mini-job, higit sa €2,550 kada taon',
     },
     de_craftsmen: {
       title: 'Mga craftsman',
@@ -2956,7 +3049,7 @@ const fil = {
     de_energy: {
       title: 'Energy renovation',
       allowed:
-        'Ang buong gastos sa insulation, bintana o heating: ilagay ulit sa bawat isa sa tatlong taon\nSarili mong bahay, mahigit 10 taon na',
+        'Ang buong gastos sa insulation, bintana o heating: ilagay ito ulit sa bawat isa sa tatlong taon, anim na pitong bahagi nito sa ikatlo\nSarili mong bahay, mahigit 10 taon na',
       not_allowed: 'Bahay na pinapaupahan mo\nGawaing may public subsidy',
     },
     de_donations: {
@@ -2998,8 +3091,7 @@ const fil = {
     },
     fr_home_help: {
       title: 'Tulong sa bahay',
-      allowed:
-        'Paglilinis, tutoring o childcare sa bahay mo\nSa unang taon na ikaw mismo ang kumuha ng tao, hanggang €3,000 pa',
+      allowed: 'Paglilinis, pagtuturo o pag-aalaga ng bata sa bahay mo',
       not_allowed:
         'Cash\nCredit na ibinawas na sa bill mo\nHigit €5,000 sa paghahardin, €3,000 sa IT help o €500 sa maliliit na pagkukumpuni',
     },
@@ -3332,7 +3424,7 @@ const fil = {
       title: 'Muwebles at appliance',
       allowed:
         'Binili para sa bahay na nire-renovate mo: ilagay ulit ang buong gastos sa bawat isa sa sampung taon',
-      not_allowed: 'Walang renovation\nCash',
+      not_allowed: 'Kung walang renovation\nCash\nMalalaking appliance na binili simula 2027',
     },
     it_school: {
       title: 'Paaralan',
@@ -3668,7 +3760,7 @@ const fil = {
     pl_medicines: {
       title: 'Gamot na may disability',
       allowed:
-        'Gamot na inirekomenda ng espesyalista\nHindi binibilang ang unang 100 zł ng bawat buwan',
+        'Gamot na inirekomenda ng espesyalista: ilagay ang gastos sa bawat buwan na higit sa 100 zł',
       not_allowed: 'Gamot na walang payo ng espesyalista',
     },
     pl_mortgage: {
@@ -3876,7 +3968,8 @@ const fil = {
     },
     dk_personal: {
       title: 'Personal allowance',
-      allowed: 'Lahat; ang hindi mo nagamit ay mapupunta sa asawa mo',
+      allowed:
+        'Lahat; ang hindi mo nagamit ay napupunta sa asawa mo\nAng hindi nagamit ng asawa mo ay hindi binibilang dito',
     },
     dk_employment: {
       title: 'Employment deduction',
@@ -4140,12 +4233,14 @@ const fil = {
     },
     br_health: {
       title: 'Kalusugan',
-      allowed: 'Mga doktor, dentista, psychologist, ospital, test at health plan',
+      allowed:
+        'Doktor, dentista, psychologist, ospital, laboratory test at health plan, para sa iyo at sa mga dependent mo',
       not_allowed: 'Gamot at bakuna na wala sa bill ng ospital\nAng ibinalik ng plan',
     },
     br_education: {
       title: 'Edukasyon',
-      allowed: 'Mga fee sa paaralan, unibersidad, technical at postgraduate',
+      allowed:
+        'Bayad sa paaralan, unibersidad, technical at postgraduate, para sa iyo at sa mga dependent mo',
       not_allowed: 'Mga klase sa wika, musika at sports\nMga libro, uniporme at exam course',
     },
     br_pension: {
@@ -4283,12 +4378,13 @@ const fil = {
     in_health: {
       title: 'Health insurance',
       allowed:
-        'Mga premium para sa iyo, asawa at mga anak, hindi cash\nMga check-up, hanggang ₹5,000',
+        'Premium para sa iyo, sa asawa at mga anak mo, hindi cash\nMga check-up, hanggang ₹5,000\nMga medical bill ng sinumang 60 pataas na walang insurance',
       not_allowed: 'Cover na binabayaran ng employer mo\nMga biyenan, kapatid',
     },
     in_health_parents: {
       title: 'Health insurance para sa mga magulang',
-      allowed: 'Mga premium para sa mga magulang mo, hindi cash',
+      allowed:
+        'Premium para sa mga magulang mo, hindi cash\nMga medical bill ng magulang na 60 pataas na walang insurance',
       not_allowed: 'Mga biyenan',
     },
     in_home_loan: {
@@ -4554,7 +4650,7 @@ const fil = {
     de_alimony: {
       title: 'Suporta sa dating asawa',
       allowed:
-        'Maintenance, na may pahintulot nila sa Anlage U\nKaragdagan, ang health insurance na binabayaran mo para sa kanila',
+        'Sustento, kasama ang pagsang-ayon nila sa Anlage U\nIdinaragdag ang basic health insurance nila, hindi binibilang dito',
       not_allowed: 'Child support\nIsang lump sum',
     },
     it_alimony: {

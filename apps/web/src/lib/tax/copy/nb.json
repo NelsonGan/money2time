@@ -7,7 +7,9 @@
     "th_half_year": "Halvårsmelding (ภ.ง.ด.94)",
     "vn_rent_return": "Skattemelding for utleie (01/BĐS)",
     "vn_employer": "Arbeidsgiveren din gjør opp for deg",
-    "vn_business_return": "Skattemelding for virksomhet (02/CNKD-TNCN)"
+    "vn_business_return": "Skattemelding for virksomhet (02/CNKD-TNCN)",
+    "cn_business_return": "Skattemelding for en virksomhet (经营所得 B表)",
+    "gb_register": "Si fra til HMRC, hvis du ikke leverte i fjor"
   },
   "deductions": "Fradrag",
   "sections": {
@@ -323,6 +325,7 @@
     "ca_age": "Age amount",
     "ca_pension": "Pension amount",
     "ca_disability": "Disability amount",
+    "ca_manitoba": "Familiestøtte i Manitoba",
     "ca_saskatchewan": "Familiefradrag i Saskatchewan",
     "ca_home_buyers": "Home buyers’ amount",
     "ca_workers_benefit": "Workers benefit",
@@ -1136,7 +1139,7 @@
       "notAllowed": "Avdrag på selve lånet\nEn andrebolig, eller en bolig over prisgrensen"
     },
     "kr_rent": {
-      "allowed": "Leie for en leilighet, officetel eller goshiwon der du er registrert\nOverføringer og leiekontrakten som bevis",
+      "allowed": "Leie for en leilighet, officetel eller goshiwon der du er registrert\nOverføringer og leiekontrakten som bevis\nFra 2027 får unge ansatte 17 %, det teller ikke med her",
       "notAllowed": "Depositumet\nLønn over ₩80 millioner, eller inntekt av alle slag over ₩70 millioner\nHusleie som er regnet som kortutgifter"
     },
     "kr_umbrella": {
@@ -1148,7 +1151,7 @@
       "notAllowed": "Penger tatt ut innen tre år"
     },
     "kr_medical_self": {
-      "allowed": "Sykehus og medisin for deg, alle på 65 år eller eldre, barn født fra 2020, eller en funksjonshemmet slektning\nBriller og et barselsenter, opptil grensene deres",
+      "allowed": "Sykehus og medisin for deg, alle på 65 år eller eldre, barn under 6 år 1. januar, eller en funksjonshemmet slektning\nBriller og et barselsenter, opptil grensene deres",
       "notAllowed": "Det forsikring betalte tilbake\nKosmetisk kirurgi og kosttilskudd"
     },
     "kr_medical_family": {
@@ -1180,7 +1183,7 @@
       "notAllowed": "En ektefelles konto"
     },
     "kr_irp": {
-      "allowed": "Dine egne innbetalinger til en IRP eller DC-ordning",
+      "allowed": "Dine egne innbetalinger til en IRP eller DC-ordning\nFra 2027 får unge ansatte 15 %, det teller ikke med her",
       "notAllowed": "Arbeidsgiverens andel"
     },
     "kr_donations": {
@@ -1333,7 +1336,7 @@
     },
     "jp_ideco": {
       "allowed": "Dine egne innbetalinger trukket i kalenderåret",
-      "notAllowed": "Innbetalinger til en ektefelles iDeCo\nArbeidsgiverens innskudd"
+      "notAllowed": "Innbetalinger til en ektefelles iDeCo\nArbeidsgiverens innskudd, som også senker din egen grense"
     },
     "jp_mutual_aid": {
       "allowed": "Dine egne innbetalinger til 小規模企業共済",
@@ -1721,7 +1724,7 @@
     },
     "us_college": {
       "allowed": "Studieavgifter og kursbøker for en student på minst halv tid",
-      "notAllowed": "Rom, kost og transport"
+      "notAllowed": "Rom, kost og transport\nEn utbetaling utover skatten din, for de fleste studenter under 24"
     },
     "us_learning": {
       "allowed": "Studieavgifter for et senere år, videreutdanning eller en jobbferdighet",
@@ -1788,7 +1791,7 @@
       "notAllowed": "Gebyrer og ATO-renter"
     },
     "au_super": {
-      "allowed": "Innbetalinger fra din bankkonto til ditt eget fond\nFondet har bekreftet meldingen din om hensikt",
+      "allowed": "Innbetalinger fra din bankkonto til ditt eget fond\nFondet har bekreftet meldingen din om hensikt\nOver $250 000 i inntekt og super til sammen faktureres ytterligere 15 % for seg",
       "notAllowed": "Salary sacrifice og arbeidsgiverens del\nFra 67 år, med mindre du jobbet 40 timer på 30 dager; fra 75 år, ikke i det hele tatt"
     },
     "au_income_protection": {
@@ -1857,6 +1860,10 @@
     },
     "ca_disability": {
       "allowed": "Alle med en godkjent T2201, og den delen et barn overfører",
+      "notAllowed": ""
+    },
+    "ca_manitoba": {
+      "allowed": "Du, en partner og barna dine, mindre når inntekten vokser",
       "notAllowed": ""
     },
     "ca_saskatchewan": {
@@ -1980,7 +1987,7 @@
       "notAllowed": "Hverdagsklær\nDet arbeidsgiveren betalte tilbake"
     },
     "de_second_home": {
-      "allowed": "Husleie, avgifter og én hjemreise i uken",
+      "allowed": "Husleie og avgifter, opptil €1 000 i måneden\nÉn hjemreise i uken",
       "notAllowed": "En hovedbolig hos foreldrene dine der du ikke deler kostnader"
     },
     "de_union": {
@@ -2024,7 +2031,7 @@
       "notAllowed": "Senere utdanning: det er en jobbkostnad"
     },
     "de_medical": {
-      "allowed": "Tannlege, foreskrevet medisin, briller og pleiehjem",
+      "allowed": "Tannlege, foreskrevet medisin, briller og pleiehjem\nEt fast beløp på €900 for reiser med en grad på 80, eller 70 med merket G; €4 500 med aG, H, Bl eller TBl",
       "notAllowed": "Det forsikringen din betalte\nDiettmat og skilsmissekostnader"
     },
     "de_support": {
@@ -2033,14 +2040,14 @@
     },
     "de_household": {
       "allowed": "Renholder, gartner eller omsorgsperson, betalt med overføring",
-      "notAllowed": "Materialer\nKontanter"
+      "notAllowed": "Materialer\nKontanter\nFor en hjelp på minijobb, mer enn €2 550 i året"
     },
     "de_craftsmen": {
       "allowed": "Arbeid og reise for arbeid på boligen din",
       "notAllowed": "Materialer og nybygg\nArbeid med offentlig tilskudd"
     },
     "de_energy": {
-      "allowed": "Hele kostnaden for isolasjon, vinduer eller oppvarming: før den inn igjen i hvert av de tre årene\nDitt eget hjem, over 10 år gammelt",
+      "allowed": "Hele kostnaden for isolasjon, vinduer eller oppvarming: før den inn igjen i hvert av de tre årene, seks syvendedeler av den i det tredje\nDitt eget hjem, over 10 år gammelt",
       "notAllowed": "En bolig du leier ut\nArbeid med offentlig tilskudd"
     },
     "de_donations": {
@@ -2076,7 +2083,7 @@
       "notAllowed": "Mer enn 40 km hver vei uten grunn\nDet arbeidsgiveren betalte tilbake"
     },
     "fr_home_help": {
-      "allowed": "Rengjøring, leksehjelp eller barnepass i hjemmet ditt\nDet første året du ansetter noen selv, opptil €3 000 mer",
+      "allowed": "Rengjøring, leksehjelp eller barnepass i hjemmet ditt",
       "notAllowed": "Kontanter\nEt fradrag som allerede er trukket fra regningen\nMer enn €5 000 til hagearbeid, €3 000 til IT-hjelp eller €500 til små reparasjoner"
     },
     "fr_childcare": {
@@ -2341,7 +2348,7 @@
     },
     "it_furniture": {
       "allowed": "Kjøpt til en bolig du pusser opp: før hele kostnaden inn igjen i hvert av de ti årene",
-      "notAllowed": "Uten oppussing\nKontanter"
+      "notAllowed": "Uten oppussing\nKontanter\nStore hvitevarer kjøpt fra 2027"
     },
     "it_school": {
       "allowed": "Avgifter, kantine, turer og skolebuss, fra barnehage til videregående",
@@ -2608,7 +2615,7 @@
       "notAllowed": "Husholdningsapparater\nKostnader betalt tilbake"
     },
     "pl_medicines": {
-      "allowed": "Medisin en spesialist anbefaler\nDe første 100 zł hver måned teller ikke",
+      "allowed": "Medisin en spesialist anbefaler: før inn det hver måned kostet over 100 zł",
       "notAllowed": "Medisin uten spesialistråd"
     },
     "pl_mortgage": {
@@ -2776,7 +2783,7 @@
       "notAllowed": "En aktiesparekonto, som har en egen skatt"
     },
     "dk_personal": {
-      "allowed": "Alle; det du ikke bruker går til ektefellen din",
+      "allowed": "Alle; det du ikke bruker går til ektefellen din\nDet ektefellen din ikke bruker, teller ikke med her",
       "notAllowed": ""
     },
     "dk_employment": {
@@ -2992,11 +2999,11 @@
       "notAllowed": "INSS på 13. lønn\nINSS for hushjelp"
     },
     "br_health": {
-      "allowed": "Leger, tannleger, psykologer, sykehus, tester og helseplaner",
+      "allowed": "Leger, tannleger, psykologer, sykehus, tester og helseplaner, for deg og de du forsørger",
       "notAllowed": "Medisin og vaksiner utenom en sykehusregning\nDet en plan betalte tilbake"
     },
     "br_education": {
-      "allowed": "Avgifter for skole, universitet, teknisk utdanning og videreutdanning",
+      "allowed": "Avgifter for skole, universitet, teknisk utdanning og videreutdanning, for deg og de du forsørger",
       "notAllowed": "Språk-, musikk- og idrettskurs\nBøker, uniformer og eksamenskurs"
     },
     "br_pension": {
@@ -3100,11 +3107,11 @@
       "notAllowed": "En bolig du eier, eller som ektefellen eller barnet ditt eier der du bor\nUtleierens PAN mangler for husleie over ₹1 lakh"
     },
     "in_health": {
-      "allowed": "Premier for deg, ektefellen din og barna, ikke kontant\nHelsesjekker, opptil ₹5 000",
+      "allowed": "Premier for deg, ektefellen din og barna, ikke kontant\nHelsesjekker, opptil ₹5 000\nLegeregninger for alle på 60 år eller eldre uten forsikring",
       "notAllowed": "Dekning arbeidsgiveren betaler for\nSvigerforeldre, søsken"
     },
     "in_health_parents": {
-      "allowed": "Premier for foreldrene dine, ikke kontant",
+      "allowed": "Premier for foreldrene dine, ikke kontant\nLegeregninger for en forelder på 60 år eller eldre uten forsikring",
       "notAllowed": "Svigerforeldre"
     },
     "in_home_loan": {
@@ -3308,7 +3315,7 @@
       "notAllowed": ""
     },
     "de_alimony": {
-      "allowed": "Underhold, med samtykke på Anlage U\nHelseforsikringen du betaler for dem, i tillegg",
+      "allowed": "Underhold, med samtykke på Anlage U\nDeres grunnleggende helseforsikring kommer i tillegg og teller ikke med her",
       "notAllowed": "Barnebidrag\nÉn engangssum"
     },
     "it_alimony": {

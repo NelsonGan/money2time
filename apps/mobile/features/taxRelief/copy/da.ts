@@ -70,7 +70,7 @@ const da = {
   tw_other_income:
     'Den beskattede del af en pension og anden indkomst på din selvangivelse, også din ægtefælles. Af honorarer for skrivning og foredrag tæller 70 % af det, der er over 180.000 NT$. Renter og udbytte har hver sin række.',
   de_other_income:
-    'Den beskattede del af en pension (Besteuerungsanteil), royalties og indkomst fra udlandet. Udelad renter og udbytte: de beskattes for sig.',
+    'Den beskattede del af en pension (Besteuerungsanteil) minus 102 €, royalties og indkomst fra udlandet. Udelad renter og udbytte: de beskattes for sig.',
   kr_other_income:
     'En offentlig pension efter dens eget fradrag (연금소득공제), royalties og anden indkomst, der beskattes sammen med din løn. Udelad renter og udbytte: de beskattes for sig.',
   th_other_income:
@@ -80,6 +80,8 @@ const da = {
   pt_other_income: 'Pensioner. Udelad renter og udbytte: de beskattes for sig.',
   pension_free_income:
     'Indkomst fra udlandet og alt andet, der beskattes sammen med din løn. Udelad en folkepension, som ikke beskattes, samt renter og udbytte, som beskattes for sig.',
+  tr_other_income:
+    'Indkomst fra udlandet og alt andet, der beskattes sammen med din løn, og halvdelen af dit udbytte, når den halvdel er over en årlig grænse (400.000 ₺ i 2026). Udelad en statslig pension, som ikke beskattes, og renter, som beskattes for sig.',
   ua_income_abroad:
     'Indkomst fra udlandet og alt andet, der beskattes sammen med din løn, og som skal oplyses senest den 30. april. Udelad en statslig pension, som ikke beskattes, samt renter og udbytte, som beskattes for sig.',
   payment_dates: 'Hvis du betaler skat i rater',
@@ -87,6 +89,8 @@ const da = {
   vn_rent_return: 'Selvangivelse for udlejning (01/BĐS)',
   vn_employer: 'Din arbejdsgiver afregner for dig',
   vn_business_return: 'Selvangivelse for erhverv (02/CNKD-TNCN)',
+  cn_business_return: 'Selvangivelse for en virksomhed (经营所得 B表)',
+  gb_register: 'Giv HMRC besked, hvis du ikke indberettede sidste år',
   instalment: 'Rate {{n}} af {{count}}',
   interim: 'Acontobetaling',
   th_half_year: 'Halvårlig selvangivelse (ภ.ง.ด.94)',
@@ -113,7 +117,8 @@ const da = {
     'Anden indkomst på din selvangivelse. Udelad bankrenter og udbytte: skatten af dem er endelig.',
   se_other_income:
     'Pensioner og anden arbejdsindkomst på din selvangivelse. Sygedagpenge og forældreorlovsydelse har et spørgsmål for sig, renter og udbytte en række.',
-  no_other_income: 'Pensioner. Renter og udbytte har hver sin række.',
+  no_other_income:
+    'Pensioner fra Nav eller en arbejdsgiver. Handicapydelse og AAP hører under løn. Renter og udbytte har hver sin række.',
   dk_other_income:
     'Pensioner, ydelser, SU og anden indkomst uden AM-bidrag. Renter, udbytte og gevinster har hver sin række.',
   br_other_income:
@@ -121,13 +126,13 @@ const da = {
   mx_other_income:
     'Reelle renter fra din banks årsopgørelse og anden indkomst på din selvangivelse. En pension tæller kun over 15 UMA om dagen, ca. 53.500 $ om måneden. Udbytte har en række for sig.',
   in_other_income:
-    'Renter, udbytte og en familiepension, beskattet sammen med din løn. En pension fra din arbejdsgiver hører under løn. Udelad kapitalgevinster, lotterigevinster og krypto.',
+    'Renter, udbytte og en familiepension minus en tredjedel af den, op til 25.000 ₹ (15.000 ₹ i den gamle ordning). En pension fra din arbejdsgiver hører under løn. Udelad kapitalgevinster, lotterigevinster og krypto.',
   cn_other_income:
     'Den beskattede del af forfatterhonorarer (56 %) og royalties (80 %). Udelad renter og udbytte: de beskattes ved kilden.',
   nz_other_income:
     'NZ Super, renter, udbytte med deres imputationsnedslag og honorar som selvstændig. Udelad PIE- og KiwiSaver-indkomst: den beskattes for sig.',
   jp_other_income:
-    'Offentlige pensioner efter deres eget fradrag (公的年金等控除), royalties og anden indkomst, beskattet sammen med din løn. Udelad renter og udbytte: de beskattes for sig.',
+    'Offentlige pensioner efter deres eget fradrag (公的年金等控除) og minus yderligere 100.000 ¥, hvis du også har løn, samt royalties og anden indkomst, beskattet sammen med din løn. Udelad renter og udbytte: de beskattes for sig.',
   section: {
     donations: 'Gaver',
   },
@@ -264,7 +269,20 @@ const da = {
     ph_substituted:
       'Én arbejdsgiver hele året, den rigtige skat indeholdt, ingen anden indkomst, og det samme for din ægtefælle? Så gælder dit {{document}} som din selvangivelse, og der er intet mere at indberette.',
     ph_open: 'Åbn {{form}} i {{portal}}-pakken, og udfyld din {{login}}.',
+    br_parts:
+      'Mere end 100 R$ at betale? Det kan deles i op til 8 månedlige rater, med renter fra den anden.',
     ph_half: 'Mere end 2.000 ₱ at betale? Halvdelen kan vente til den 15. oktober.',
+    gb_no_return:
+      'Med kun løn behøver du måske ikke en selvangivelse: kræv fradrag for jobudgifter og pensionsfradrag online, op til fire år tilbage.',
+    gb_digital:
+      'Har du mere end {{limit}} om året fra en virksomhed og udlejning før udgifter, så brug software til Making Tax Digital: opdateringer skal være inde senest den 7. august, 7. november, 7. februar og 7. maj.',
+    nz_acc: 'ACC opkræver afgifterne for din virksomhed selv: de tæller ikke med her.',
+    id_rent:
+      'De 10 % af huslejen skal betales senest den 15. i måneden efter, at du modtog den, medmindre en virksomhed, der lejer af dig, har indeholdt dem.',
+    vn_vat:
+      'Over 1 mia. ₫ om året skylder en virksomhed eller udlejning også moms, som ikke tæller med her.',
+    cn_rent_monthly:
+      'Husleje er ikke en del af denne selvangivelse: indberet den inden for 15 dage efter hver måned.',
     tr_payroll:
       'Giv forsikringskvitteringer, fagforeningskontingent og en erklæring om handicap til din arbejdsgiver: de tæller i lønnen, måned for måned.',
     tr_no_return:
@@ -357,7 +375,7 @@ const da = {
     },
     kr_expense_rate: {
       title: 'Forenklet udgiftssats for din arbejdskode',
-      info: 'Den 단순경비율, Hometax viser for din kode; 64,1 % for andre personlige tjenester. Den kræver en omsætning under 36 mio. ₩ sidste år, eller et første år under 75 mio. ₩: ellers indtast 0 og tilføj dine reelle udgifter.',
+      info: 'Den 단순경비율, Hometax viser for din kode; 64,1 % for andre personlige tjenester. Den kræver en omsætning under 36 mio. ₩ sidste år, eller et første år under 75 mio. ₩: ellers indtast 0 og tilføj dine reelle udgifter. Uden løn er gaver til velgørenhed en sådan udgift.',
     },
     kr_small_firm: {
       title: 'Skattelempelse for små virksomheder',
@@ -407,11 +425,15 @@ const da = {
     th_senior: {
       title: 'Er du 65 eller ældre, eller har du et handicapkort?',
     },
+    th_spouse_senior: {
+      title: 'Er din ægtefælle 65 eller ældre, eller har vedkommende et handicapkort?',
+    },
     th_trade: {
       title: 'Hvad laver din virksomhed?',
       info: 'De fleste erhverv må trække en fast andel fra til udgifter, uden kvitteringer. Reelle udgifter tæller, når de er højere.',
       options: {
         shop: 'Butik, mad eller transport',
+        freelance: 'Freelancehonorarer eller provision',
         profession: 'Jura, ingeniørarbejde eller regnskab',
         medicine: 'Medicin eller billedkunst',
         other: 'Noget andet',
@@ -437,7 +459,7 @@ const da = {
     },
     jp_blue: {
       title: 'Hvordan fører du dit regnskab?',
-      info: 'Blå selvangivelse kræver godkendelse fra skattekontoret senest den 15. marts i året.',
+      info: 'Blå selvangivelse kræver godkendelse fra skattekontoret senest den 15. marts i året. Ved udlejning af færre end cirka ti værelser eller fem huse vælges det enkle regnskab.',
       options: {
         white: 'Hvid selvangivelse',
         simple: 'Blå, enkelt regnskab',
@@ -495,6 +517,9 @@ const da = {
       title: 'Udgiftssats for dit freelancearbejde',
       info: 'Uden regnskab tæller en standardandel som udgifter: 20 % for agenter og programmører, 30 % for advokater, 35 % for revisorer, 45 % for kunstnere. Reelle udgifter tæller, når de er højere.',
     },
+    tw_couple_70: {
+      title: 'Er en af jer 70 eller ældre?',
+    },
     tw_rents: {
       title: 'Lejer du din bolig?',
       info: 'Husstanden må ikke eje en bolig, medmindre du lejer et andet sted for arbejde, studier eller behandling. Huslejen tæller ikke længere, så snart en indkomst beskattes med 20 %.',
@@ -544,6 +569,16 @@ const da = {
       title: 'Får du Rental Income Relief?',
       info: 'For udlejning registreret hos RTB, som du fortsætter med at udleje i fire år.',
     },
+    ie_side_income: {
+      title: 'Tjener du ved siden af din løn mere end 5.000 € efter udgifter eller 30.000 € før?',
+      info: 'Så indberetter du Form 11. Derunder opkræver Revenue skatten gennem dine skattefradrag.',
+    },
+    ie_spouse_welfare: {
+      title: 'Din ægtefælles folkepension eller anden beskattet social ydelse',
+    },
+    ie_spouse_card: {
+      title: 'Er din ægtefælle 70 eller ældre, eller har vedkommende et fuldt lægekort?',
+    },
     ie_medical_card: {
       title: 'Har du et fuldt lægekort?',
       info: 'Det sænker USC, når din indkomst er 60.000 € eller derunder.',
@@ -559,9 +594,12 @@ const da = {
     ie_people: {
       title: 'Hvilke af disse gælder?',
     },
+    us_spouse_plan: {
+      title: 'Har din ægtefælle en pensionsordning på arbejdet?',
+    },
     us_status: {
       title: 'Indberetningsstatus',
-      info: 'Head of household: ugift og betaler mere end halvdelen af udgifterne til en bolig, du deler med et barn eller en slægtning. En efterlevende ægtefælle med et barn kan vælge Sammen i to år.',
+      info: 'Head of household: ugift og betaler mere end halvdelen af udgifterne til en bolig, du deler med et barn eller en slægtning. En efterlevende ægtefælle med et barn kan vælge Sammen i to år. Gift, hver for sig: hvis din ægtefælle specificerer sine fradrag, har du intet standardfradrag.',
       options: {
         single: 'Single',
         joint: 'Gift, sammen',
@@ -630,7 +668,7 @@ const da = {
     },
     ca_province: {
       title: 'Provins den 31. december',
-      info: 'Den afgør din provinsskat. Quebec har en selvangivelse for sig (TP-1), så for Quebec dækker dette den føderale.',
+      info: 'Den afgør din provinsskat. Quebec har en selvangivelse for sig (TP-1), så for Quebec dækker dette den føderale. I Alberta, Quebec og Nunavut har Canada Workers Benefit egne beløb, som ikke tæller med her.',
     },
     ca_age: {
       title: 'Din alder den 31. december',
@@ -653,6 +691,10 @@ const da = {
       title: 'Din partners nettoindkomst',
       info: 'Linje 23600 på deres selvangivelse. 0, hvis ingen.',
     },
+    ca_partner_work: {
+      title: 'Hvad din partner tjente ved arbejde',
+      info: 'Kun løn og overskud. Det tæller med til Canada Workers Benefit.',
+    },
     ca_children: {
       title: 'Børn, der bor hos dig',
     },
@@ -674,6 +716,16 @@ const da = {
       options: {
         single: 'Alene',
         joint: 'Sammen med min ægtefælle',
+      },
+    },
+    de_hebesatz: {
+      title: 'Gewerbesteuer-sats i din by (Hebesatz)',
+      info: 'På din Gewerbesteuer-regning, for eksempel 400 %. Lad 0 stå for et frit erhverv, som ikke betaler den.',
+    },
+    de_turned_64: {
+      title: 'I hvilket år fyldte du 64?',
+      options: {
+        no: 'Ikke endnu, eller i år',
       },
     },
     de_church: {
@@ -728,13 +780,22 @@ const da = {
         books: 'Reelle udgifter (régime réel)',
       },
     },
+    fr_maintenance_received: {
+      title: 'Underhold, du har modtaget',
+      info: 'Af din øvrige indkomst: det, der kom som pension alimentaire. Den lave grænse for de ti procent gælder kun alderspensioner.',
+    },
+    fr_first_hire: {
+      title: 'Er det første år, du selv ansætter hjælp i hjemmet?',
+      info: 'Så tæller 3.000 € mere af det.',
+    },
     fr_letting: {
       title: 'Hvordan beskattes din udlejning?',
       info: 'En fast del af lejen beskattes, uanset hvad du har brugt: op til 15.000 € om året for umøblerede boliger, 83.600 € for møblerede.',
       options: {
         bare: 'Umøbleret, micro-foncier',
         furnished: 'Møbleret, micro-BIC',
-        books: 'Reelle udgifter (régime réel)',
+        books: 'Umøbleret, reelle udgifter (régime réel)',
+        furnishedBooks: 'Møbleret, reelle udgifter (régime réel)',
       },
     },
     fr_home: {
@@ -778,7 +839,13 @@ const da = {
     },
     nl_annuity_room: {
       title: 'Annuitetsrum (jaarruimte)',
-      info: 'Fra Belastingdienstens beregner. Ved 0 gælder kun det lovbestemte maksimum.',
+      info: 'Fra Belastingdienstens beregner. Ved 0 er det 30 % af din indkomst over et fast beløb; med en pension på arbejdet er dit råderum mindre.',
+    },
+    nl_born_1945: {
+      title: 'Er du født før 1946?',
+    },
+    nl_partner_pensioner: {
+      title: 'Har din partner nået folkepensionsalderen (AOW)?',
     },
     nl_partner: {
       title: 'Har du en skattemæssig partner?',
@@ -1008,7 +1075,7 @@ const da = {
     },
     ph_regime: {
       title: 'Hvordan beskattes din virksomhed?',
-      info: 'Valgt i første kvartal, for hele året. Over 3 mio. ₱ i salg gælder satsen på 8 % ikke, men de almindelige satser. Med de to andre betaler du også den procentvise skat på 3 % hvert kvartal, medmindre du er momsregistreret.',
+      info: 'Valgt i første kvartal, for hele året. Over 3 mio. ₱ i salg gælder satsen på 8 % ikke, men de almindelige satser. Med de to andre betaler du også den procentvise skat på 3 % hvert kvartal, medmindre du er momsregistreret. Boliger, der udlejes for op til 15.000 ₱ om måneden, er fri for den.',
       options: {
         eight: '8 % af salget',
         standard: 'Standardfradrag, 40 % af salget',
@@ -1054,6 +1121,10 @@ const da = {
         joint: 'Sammen med min ægtefælle',
         parent: 'Som enlig forælder',
       },
+    },
+    pl_married: {
+      title: 'Var du gift hele året?',
+      info: 'Med ét barn afgør jeres to indkomster fradraget for barnet.',
     },
     pl_children: {
       title: 'Børn, du gør fradraget gældende for',
@@ -1164,9 +1235,14 @@ const da = {
         third: 'Tredje grad',
       },
     },
+    tr_young: {
+      title:
+        'Er det din første virksomhed, startet før du fyldte 29 og inden for de seneste tre år?',
+      info: 'Så er en fast del af overskuddet skattefri hvert år.',
+    },
     tr_letting: {
       title: 'Hvilke udgifter trækker du fra din husleje?',
-      info: 'Vælger du det faste fradrag på femten procent, er du bundet til det i to år.',
+      info: 'Vælger du det faste fradrag på femten procent, er du bundet til det i to år. Renten på et lån til en bolig, du udlejer, tæller ikke som en udgift.',
       options: {
         flat: 'Fast 15 %',
         actual: 'Faktiske udgifter',
@@ -1184,6 +1260,10 @@ const da = {
         general: 'Den almindelige ordning',
         professional: 'Frit erhverv',
       },
+    },
+    ua_abroad: {
+      title: 'Har du indkomst fra udlandet?',
+      info: 'Så skal du indberette senest den 30. april.',
     },
     ua_work: {
       title: 'Hvem betaler din løn?',
@@ -1229,7 +1309,7 @@ const da = {
     },
     in_regime: {
       title: 'Skatteordning',
-      info: 'Den nye ordning er standarden og giver næsten ingen fradrag. Den gamle vælges i en selvangivelse, der indberettes til tiden.',
+      info: 'Den nye ordning er standarden og giver næsten ingen fradrag. Den gamle vælges i en selvangivelse, der indberettes til tiden. Med en virksomhed bliver den bagefter, og den kan kun forlades én gang.',
       options: {
         best: 'Den, der koster mindst',
         new: 'Ny ordning',
@@ -1241,7 +1321,7 @@ const da = {
     },
     in_trade: {
       title: 'Hvordan beskattes din virksomhed?',
-      info: 'En lille virksomhed må uden regnskab regne en fast andel af sine indtægter som overskud: frie erhverv op til 50 lakh ₹, andre op til 2 crore ₹.',
+      info: 'En lille virksomhed må uden regnskab regne en fast andel af sine indtægter som overskud: frie erhverv op til 50 lakh ₹, andre op til 2 crore ₹, eller 75 lakh ₹ og 3 crore ₹ med højst 5 % kontant. Over det kræves regnskab.',
       options: {
         profession: 'Frit erhverv, 50 % af indtægterne',
         online: 'Handel betalt via bank, 6 %',
@@ -1359,6 +1439,10 @@ const da = {
     au_partner_senior: {
       title: 'Er din partner også berettiget til Age Pension?',
       info: 'Det, din partner ikke bruger af seniornedslaget, går så over til dig.',
+    },
+    es_loyal_giver: {
+      title: 'Gav du de samme organisationer lige så meget i hvert af de seneste to år?',
+      info: 'Så trækkes 45 % af en gave over 250 € fra din skat, ikke 40 %.',
     },
     es_disability: {
       title: 'Har du et handicapbevis?',
@@ -1546,13 +1630,13 @@ const da = {
     dk_supported: 'Børn, der bor andre steder, som du betaler bidrag til',
     ua_insured:
       'Din ægtefælle, dine forældre eller børn, hvis livsforsikring eller pension du betaler',
-    br_pupils: 'Personer, hvis skolepenge du betaler, dig selv medregnet',
+    br_pupils: 'Dig og dine forsørgede, hvis skolepenge du betaler',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
     mx_secondary: 'Secundaria',
     mx_technical: 'Profesional técnico',
     mx_high: 'Bachillerato',
-    mx_relatives: 'Slægtninge med lav indkomst',
+    mx_relatives: 'En ægtefælle, forældre, bedsteforældre, børn eller børnebørn med lav indkomst',
     cn_whole: 'Trukket fra af mig fuldt ud',
     cn_shared: 'Delt halvt og halvt',
     cn_siblings: 'Brødre og søstre',
@@ -1815,7 +1899,7 @@ const da = {
     kr_rent: {
       title: 'Månedlig husleje',
       allowed:
-        'Husleje for en lejlighed, officetel eller goshiwon, hvor du er registreret\nOverførsler og lejekontrakten som bevis',
+        'Husleje for en lejlighed, officetel eller goshiwon, hvor du er registreret\nOverførsler og lejekontrakten som bevis\nFra 2027 får unge ansatte 17 %, det tæller ikke med her',
       not_allowed:
         'Depositum\nLøn over 80 mio. ₩ eller indkomst af alle slags over 70 mio. ₩\nHusleje, der regnes som kortforbrug',
     },
@@ -1832,7 +1916,7 @@ const da = {
     kr_medical_self: {
       title: 'Læge: dig, 65+, små børn',
       allowed:
-        'Hospital og medicin til dig, alle på 65 eller ældre, børn født fra 2020 eller en handicappet slægtning\nBriller og et barselscenter, op til deres grænser',
+        'Hospital og medicin til dig, alle på 65 eller ældre, børn under 6 den 1. januar eller en handicappet slægtning\nBriller og et barselscenter, op til deres grænser',
       not_allowed: 'Det, forsikring har betalt tilbage\nKosmetisk kirurgi og kosttilskud',
     },
     kr_medical_family: {
@@ -1874,7 +1958,8 @@ const da = {
     },
     kr_irp: {
       title: 'Pensionskonto (IRP)',
-      allowed: 'Dine egne indbetalinger på en IRP eller DC-ordning',
+      allowed:
+        'Dine egne indbetalinger på en IRP eller DC-ordning\nFra 2027 får unge ansatte 15 %, det tæller ikke med her',
       not_allowed: 'Din arbejdsgivers andel',
     },
     kr_donations: {
@@ -2063,7 +2148,8 @@ const da = {
     jp_ideco: {
       title: 'iDeCo',
       allowed: 'Dine egne indbetalinger, trukket i kalenderåret',
-      not_allowed: 'Indbetalinger til en ægtefælles iDeCo\nDin arbejdsgivers bidrag',
+      not_allowed:
+        'Indbetalinger til en ægtefælles iDeCo\nDin arbejdsgivers bidrag, som også sænker din egen grænse',
     },
     jp_mutual_aid: {
       title: 'Gensidig hjælp for små virksomheder',
@@ -2548,7 +2634,8 @@ const da = {
     us_college: {
       title: 'College: første fire år',
       allowed: 'Undervisning, gebyrer og kursusbøger for en studerende på mindst halv tid',
-      not_allowed: 'Kost, logi og transport',
+      not_allowed:
+        'Kost, logi og transport\nEn udbetaling ud over din skat, for de fleste studerende under 24',
     },
     us_learning: {
       title: 'Andre kurser',
@@ -2630,7 +2717,7 @@ const da = {
     au_super: {
       title: 'Personlig pension',
       allowed:
-        'Indbetalinger fra din bankkonto til din egen fond\nFonden har bekræftet din meddelelse om hensigt',
+        'Indbetalinger fra din bankkonto til din egen fond\nFonden har bekræftet din meddelelse om hensigt\nOver 250.000 $ i indkomst og super tilsammen opkræves yderligere 15 % særskilt',
       not_allowed:
         'Lønofferordninger og din arbejdsgivers andel\nFra 67, medmindre du arbejdede 40 timer på 30 dage; fra 75 slet ikke',
     },
@@ -2710,6 +2797,10 @@ const da = {
     ca_disability: {
       title: 'Handicapbeløb',
       allowed: 'Alle med en godkendt T2201, og den del, et barn giver videre',
+    },
+    ca_manitoba: {
+      title: 'Familieydelse i Manitoba',
+      allowed: 'Dig, en partner og dine børn, mindre når indkomsten stiger',
     },
     ca_saskatchewan: {
       title: 'Familiebeløb i Saskatchewan',
@@ -2861,7 +2952,7 @@ const da = {
     },
     de_second_home: {
       title: 'Andenbolig til arbejde',
-      allowed: 'Husleje, omkostninger og én rejse hjem om ugen',
+      allowed: 'Husleje og omkostninger, op til 1.000 € om måneden\nÉn rejse hjem om ugen',
       not_allowed: 'En primær bolig hos dine forældre, hvor du ikke deler udgifterne',
     },
     de_union: {
@@ -2917,7 +3008,8 @@ const da = {
     },
     de_medical: {
       title: 'Lægeudgifter',
-      allowed: 'Tandlæge, ordineret medicin, briller og plejehjem',
+      allowed:
+        'Tandlæge, ordineret medicin, briller og plejehjem\nEt fast beløb på 900 € til rejser med en grad på 80, eller 70 med mærket G; 4.500 € med aG, H, Bl eller TBl',
       not_allowed: 'Det, din forsikring har betalt\nDiætmad og skilsmisseudgifter',
     },
     de_support: {
@@ -2928,7 +3020,7 @@ const da = {
     de_household: {
       title: 'Hjælp i hjemmet',
       allowed: 'Rengøringshjælp, gartner eller plejer, betalt via overførsel',
-      not_allowed: 'Materialer\nKontanter',
+      not_allowed: 'Materialer\nKontanter\nFor en hjælp på minijob, mere end 2.550 € om året',
     },
     de_craftsmen: {
       title: 'Håndværkere',
@@ -2938,7 +3030,7 @@ const da = {
     de_energy: {
       title: 'Energirenovering',
       allowed:
-        'Hele udgiften til isolering, vinduer eller varme: indtast den igen i hvert af de tre år\nDit eget hjem, over 10 år gammelt',
+        'Hele udgiften til isolering, vinduer eller varme: indtast den igen i hvert af de tre år, seks syvendedele af den i det tredje\nDit eget hjem, over 10 år gammelt',
       not_allowed: 'En bolig, du udlejer\nArbejde med offentlig støtte',
     },
     de_donations: {
@@ -2980,8 +3072,7 @@ const da = {
     },
     fr_home_help: {
       title: 'Hjælp i hjemmet',
-      allowed:
-        'Rengøring, lektiehjælp eller børnepasning i dit hjem\nDet første år, du selv ansætter en, op til 3.000 € mere',
+      allowed: 'Rengøring, lektiehjælp eller børnepasning i dit hjem',
       not_allowed:
         'Kontanter\nEt nedslag, der allerede er trukket fra din regning\nMere end 5.000 € til havearbejde, 3.000 € til it-hjælp eller 500 € til små reparationer',
     },
@@ -3309,7 +3400,7 @@ const da = {
     it_furniture: {
       title: 'Møbler & apparater',
       allowed: 'Købt til en bolig, du renoverer: indtast hele udgiften igen i hvert af de ti år',
-      not_allowed: 'Uden en renovering\nKontanter',
+      not_allowed: 'Uden en renovering\nKontanter\nStore hvidevarer købt fra 2027',
     },
     it_school: {
       title: 'Skole',
@@ -3637,7 +3728,7 @@ const da = {
     },
     pl_medicines: {
       title: 'Medicin ved handicap',
-      allowed: 'Medicin, en speciallæge anbefaler\nDe første 100 zł hver måned tæller ikke',
+      allowed: 'Medicin, en speciallæge anbefaler: indtast, hvad hver måned kostede over 100 zł',
       not_allowed: 'Medicin uden en speciallæges anbefaling',
     },
     pl_mortgage: {
@@ -3843,7 +3934,8 @@ const da = {
     },
     dk_personal: {
       title: 'Personfradrag',
-      allowed: 'Alle; det, du ikke bruger, går til din ægtefælle',
+      allowed:
+        'Alle; det, du ikke bruger, går til din ægtefælle\nDet, din ægtefælle ikke bruger, tæller ikke med her',
     },
     dk_employment: {
       title: 'Beskæftigelsesfradrag',
@@ -4111,13 +4203,15 @@ const da = {
     },
     br_health: {
       title: 'Sundhed',
-      allowed: 'Læger, tandlæger, psykologer, hospitaler, prøver og sundhedsordninger',
+      allowed:
+        'Læger, tandlæger, psykologer, hospitaler, prøver og sundhedsordninger, for dig og dine forsørgede',
       not_allowed:
         'Medicin og vacciner uden for en hospitalsregning\nDet, en ordning har betalt tilbage',
     },
     br_education: {
       title: 'Uddannelse',
-      allowed: 'Gebyrer for skole, universitet, teknisk uddannelse og efteruddannelse',
+      allowed:
+        'Gebyrer for skole, universitet, teknisk uddannelse og efteruddannelse, for dig og dine forsørgede',
       not_allowed: 'Sprog-, musik- og sportstimer\nBøger, uniformer og eksamenskurser',
     },
     br_pension: {
@@ -4252,12 +4346,13 @@ const da = {
     in_health: {
       title: 'Sundhedsforsikring',
       allowed:
-        'Præmier for dig, din ægtefælle og dine børn, ikke kontant\nHelbredsundersøgelser, op til 5.000 ₹',
+        'Præmier for dig, din ægtefælle og dine børn, ikke kontant\nHelbredsundersøgelser, op til 5.000 ₹\nLægeregninger for alle på 60 eller ældre uden forsikring',
       not_allowed: 'Dækning, din arbejdsgiver betaler\nSvigerforældre, brødre og søstre',
     },
     in_health_parents: {
       title: 'Sundhedsforsikring til forældre',
-      allowed: 'Præmier for dine forældre, ikke kontant',
+      allowed:
+        'Præmier for dine forældre, ikke kontant\nLægeregninger for en forælder på 60 eller ældre uden forsikring',
       not_allowed: 'Svigerforældre',
     },
     in_home_loan: {
@@ -4521,7 +4616,7 @@ const da = {
     de_alimony: {
       title: 'Underhold til tidligere ægtefælle',
       allowed:
-        'Underhold, med deres samtykke på Anlage U\nDen sygeforsikring, du betaler for dem, oven i',
+        'Underhold, med deres samtykke på Anlage U\nDeres sygeforsikring kommer oven i, tæller ikke med her',
       not_allowed: 'Børnebidrag\nÉt engangsbeløb',
     },
     it_alimony: {

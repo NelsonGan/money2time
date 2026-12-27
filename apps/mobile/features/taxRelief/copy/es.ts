@@ -71,7 +71,7 @@ const es = {
   tw_other_income:
     'La parte sujeta a impuestos de una pensión y otros ingresos de tu declaración, también los de tu cónyuge. De los honorarios por escritos y conferencias cuenta el 70 % de lo que supere NT$180,000. Los intereses y los dividendos tienen sus propias filas.',
   de_other_income:
-    'La parte de una pensión sujeta a impuestos (Besteuerungsanteil), regalías e ingresos del extranjero. Excluye los intereses y dividendos, que tributan aparte.',
+    'La parte sujeta a impuestos de una pensión (Besteuerungsanteil) menos 102 €, regalías e ingresos del extranjero. Excluye los intereses y dividendos, que tributan aparte.',
   kr_other_income:
     'Una pensión pública tras aplicar su deducción (연금소득공제), regalías y otros ingresos que tributen junto con tu salario. Excluye los intereses y dividendos, que tributan aparte.',
   th_other_income:
@@ -81,6 +81,8 @@ const es = {
   pt_other_income: 'Pensiones. Excluye los intereses y dividendos: tributan aparte.',
   pension_free_income:
     'Ingresos del extranjero y otros ingresos que tributen junto con tu salario. Excluye la pensión pública, que no tributa, y los intereses y dividendos, que tributan aparte.',
+  tr_other_income:
+    'Ingresos del extranjero y otros que tributen junto con tu salario, y la mitad de tus dividendos cuando esa mitad supere un límite anual (400.000 ₺ en 2026). Excluye una pensión pública, que no tributa, y los intereses, que tributan aparte.',
   ua_income_abroad:
     'Ingresos del extranjero y cualquier otro que tribute junto con tu sueldo, que hay que declarar antes del 30 de abril. Excluye una pensión pública, que no tributa, y los intereses y dividendos, que tributan aparte.',
   payment_dates: 'Si pagas el impuesto a plazos',
@@ -88,6 +90,8 @@ const es = {
   vn_rent_return: 'Declaración de alquileres (01/BĐS)',
   vn_employer: 'Tu empleador hace la liquidación por ti',
   vn_business_return: 'Declaración del negocio (02/CNKD-TNCN)',
+  cn_business_return: 'Declaración de un negocio (经营所得 B表)',
+  gb_register: 'Avisa a HMRC si no presentaste la declaración el año pasado',
   instalment: 'Plazo {{n}} de {{count}}',
   interim: 'Pago a cuenta',
   th_half_year: 'Declaración semestral (ภ.ง.ด.94)',
@@ -114,7 +118,8 @@ const es = {
     'Otros ingresos que declares. Excluye los intereses bancarios y dividendos, cuyo impuesto es definitivo.',
   se_other_income:
     'Pensiones y otros ingresos del trabajo que declares. Hay una pregunta específica sobre las prestaciones por enfermedad y por permiso parental y una fila para intereses y dividendos.',
-  no_other_income: 'Pensiones. Los intereses y los dividendos tienen sus propias filas.',
+  no_other_income:
+    'Pensiones de Nav o de un empleador. La prestación por discapacidad y el AAP van en el salario. Los intereses y dividendos tienen cada uno su fila.',
   dk_other_income:
     'Pensiones, prestaciones, SU y otros ingresos sin AM-bidrag. Los intereses, dividendos y ganancias tienen sus propias filas.',
   br_other_income:
@@ -122,13 +127,13 @@ const es = {
   mx_other_income:
     'Intereses reales de la constancia anual de tu banco y otros ingresos que declares. De las pensiones solo cuenta lo que supere 15 UMA diarias, unos $53,500 al mes. Los dividendos tienen su propia fila.',
   in_other_income:
-    'Intereses, dividendos y pensión familiar que tributan junto con tu salario. Incluye la pensión de tu empleador en el salario. Excluye las ganancias patrimoniales, la lotería y las criptomonedas.',
+    'Intereses, dividendos y una pensión familiar menos un tercio, hasta 25.000 ₹ (15.000 ₹ en el régimen antiguo). Una pensión de tu empleador va en el salario. Excluye ganancias de capital, lotería y criptomonedas.',
   cn_other_income:
     'Parte sujeta a impuestos de los honorarios de autor (56 %) y las regalías (80 %). Excluye los intereses y dividendos, que tributan en origen.',
   nz_other_income:
     'NZ Super, intereses, dividendos con sus créditos por imputación e ingresos como contratista. Excluye los ingresos de PIE y KiwiSaver, que tributan aparte.',
   jp_other_income:
-    'Pensiones públicas tras aplicar su deducción (公的年金等控除), regalías y otros ingresos que tributen junto con tu salario. Excluye los intereses y dividendos, que tributan aparte.',
+    'Pensiones públicas tras aplicar su deducción (公的年金等控除), menos otros 100.000 ¥ si además tienes salario, regalías y otros ingresos que tributen junto con tu salario. Excluye los intereses y dividendos, que tributan aparte.',
   section: {
     donations: 'Donaciones',
   },
@@ -270,7 +275,20 @@ const es = {
     ph_substituted:
       '¿Tuviste un solo empleador todo el año, las retenciones correctas y ningún otro ingreso, y tu cónyuge también? En ese caso, el {{document}} de tu empleador sirve de declaración y no tienes que presentar nada más.',
     ph_open: 'Abre {{form}} en el programa de {{portal}} e introduce tu {{login}}.',
+    br_parts:
+      '¿Más de 100 R$ a pagar? Se puede abonar en hasta 8 cuotas mensuales, con intereses desde la segunda.',
     ph_half: '¿Debes pagar más de 2.000 ₱? Puedes aplazar la mitad hasta el 15 de octubre.',
+    gb_no_return:
+      'Con solo salario quizá no necesites declarar: reclama en línea los gastos del trabajo y la desgravación por pensión, hasta cuatro años atrás.',
+    gb_digital:
+      'Con más de {{limit}} al año de un negocio y alquileres antes de gastos, usa un programa para Making Tax Digital: las actualizaciones vencen el 7 de agosto, el 7 de noviembre, el 7 de febrero y el 7 de mayo.',
+    nz_acc: 'ACC cobra por sí misma las cotizaciones de tu negocio: aquí no se cuentan.',
+    id_rent:
+      'El 10 % del alquiler vence el día 15 del mes siguiente a cobrarlo, salvo que lo retuviera una empresa que te alquila.',
+    vn_vat:
+      'Por encima de 1.000 millones de ₫ al año, un negocio o un alquiler también debe IVA, que aquí no se cuenta.',
+    cn_rent_monthly:
+      'El alquiler no forma parte de esta declaración: decláralo en los 15 días siguientes a cada mes.',
     tr_payroll:
       'Entrega a tu empleador los recibos de seguros, los justificantes de cuotas sindicales y el informe de discapacidad. Se aplican cada mes en la nómina.',
     tr_no_return:
@@ -363,7 +381,7 @@ const es = {
     },
     kr_expense_rate: {
       title: 'Porcentaje simplificado de gastos de tu actividad',
-      info: 'El 단순경비율 que muestra Hometax para tu código. Para otros servicios personales es el 64,1 %. Debes haber facturado menos de 36 millones de ₩ el año pasado o menos de 75 millones de ₩ si es tu primer año. Si no, introduce 0 y añade tus gastos reales.',
+      info: 'El 단순경비율 que Hometax muestra para tu código; 64,1 % para otros servicios personales. Se aplica con ingresos de menos de 36 millones de ₩ el año pasado, o de menos de 75 millones de ₩ el primer año: si no, escribe 0 y añade tus gastos reales. Sin salario, los donativos son uno de esos gastos.',
     },
     kr_small_firm: {
       title: 'Desgravación por trabajar en una pequeña empresa',
@@ -413,11 +431,15 @@ const es = {
     th_senior: {
       title: '¿Tienes 65 años o más o una tarjeta de discapacidad?',
     },
+    th_spouse_senior: {
+      title: '¿Tu cónyuge tiene 65 años o más, o una tarjeta de discapacidad?',
+    },
     th_trade: {
       title: '¿A qué se dedica tu negocio?',
       info: 'En la mayoría de las actividades puedes deducir un porcentaje fijo por gastos sin recibos. Si los gastos reales son mayores, cuentan estos.',
       options: {
         shop: 'Comercio, alimentación o transporte',
+        freelance: 'Honorarios freelance o comisiones',
         profession: 'Derecho, ingeniería o contabilidad',
         medicine: 'Medicina o bellas artes',
         other: 'Otra actividad',
@@ -443,7 +465,7 @@ const es = {
     },
     jp_blue: {
       title: '¿Cómo llevas la contabilidad?',
-      info: 'Para presentar una declaración azul necesitas la aprobación de la oficina tributaria a más tardar el 15 de marzo de ese año.',
+      info: 'La declaración azul requiere la aprobación de la oficina de impuestos antes del 15 de marzo del año. Para alquileres de menos de unas diez habitaciones o cinco casas, elige la contabilidad simple.',
       options: {
         white: 'Declaración blanca',
         simple: 'Azul, contabilidad simple',
@@ -501,6 +523,9 @@ const es = {
       title: 'Porcentaje de gastos como autónomo',
       info: 'Sin libros contables se aplica un porcentaje fijo de gastos del 20 % para agentes y programadores, 30 % para abogados, 35 % para contables y 45 % para artistas escénicos. Si los gastos reales son mayores, cuentan estos.',
     },
+    tw_couple_70: {
+      title: '¿Alguno de los dos tiene 70 años o más?',
+    },
     tw_rents: {
       title: '¿Vives de alquiler?',
       info: 'El hogar no puede tener vivienda en propiedad, salvo que alquiles en otro sitio por trabajo, estudios o tratamiento. El alquiler deja de contar en cuanto alguna renta tributa al 20 %.',
@@ -550,6 +575,17 @@ const es = {
       title: '¿Te aplicas Rental Income Relief?',
       info: 'Por alquileres inscritos en el RTB si mantienes la vivienda en alquiler durante cuatro años.',
     },
+    ie_side_income: {
+      title:
+        '¿Lo que ganas aparte de tu salario supera los 5.000 € tras gastos, o los 30.000 € antes?',
+      info: 'Entonces presentas el Form 11. Por debajo, Revenue cobra el impuesto con tus créditos.',
+    },
+    ie_spouse_welfare: {
+      title: 'Pensión estatal u otra prestación sujeta a impuestos de tu cónyuge',
+    },
+    ie_spouse_card: {
+      title: '¿Tu cónyuge tiene 70 años o más, o una tarjeta médica completa?',
+    },
     ie_medical_card: {
       title: '¿Tienes una tarjeta sanitaria de cobertura completa?',
       info: 'Reduce la USC si tus ingresos no superan los 60.000 €.',
@@ -565,9 +601,12 @@ const es = {
     ie_people: {
       title: '¿Cuáles de estos casos se aplican a ti?',
     },
+    us_spouse_plan: {
+      title: '¿Tu cónyuge tiene un plan de jubilación en el trabajo?',
+    },
     us_status: {
       title: 'Estado civil para la declaración',
-      info: 'Cabeza de familia si no estás casado y pagas más de la mitad de los gastos del hogar que compartes con un hijo o familiar. Si enviudas y tienes un hijo, puedes elegir la declaración conjunta durante dos años.',
+      info: 'Cabeza de familia: no casado y que paga más de la mitad de los gastos de un hogar que compartes con un hijo o familiar. Un cónyuge viudo con un hijo puede elegir «Conjunta» durante dos años. Por separado: si tu cónyuge detalla deducciones, no tienes deducción estándar.',
       options: {
         single: 'Soltero/a',
         joint: 'Casado/a, declaración conjunta',
@@ -636,7 +675,7 @@ const es = {
     },
     ca_province: {
       title: 'Provincia el 31 de diciembre',
-      info: 'Determina tu impuesto provincial. Quebec tiene su propia declaración (TP-1), así que para Quebec solo se incluye la federal.',
+      info: 'Determina tu impuesto provincial. Quebec tiene su propia declaración (TP-1), así que para Quebec esto cubre la federal. En Alberta, Quebec y Nunavut el beneficio para trabajadores tiene importes propios, que aquí no se cuentan.',
     },
     ca_age: {
       title: 'Tu edad el 31 de diciembre',
@@ -659,6 +698,10 @@ const es = {
       title: 'Ingresos netos de tu pareja',
       info: 'Línea 23600 de su declaración. Pon 0 si no tiene ingresos.',
     },
+    ca_partner_work: {
+      title: 'Lo que ganó tu pareja con su trabajo',
+      info: 'Solo salario y beneficio. Cuenta para el beneficio para trabajadores.',
+    },
     ca_children: {
       title: 'Hijos que viven contigo',
     },
@@ -680,6 +723,16 @@ const es = {
       options: {
         single: 'Por separado',
         joint: 'Con mi cónyuge',
+      },
+    },
+    de_hebesatz: {
+      title: 'Tipo del impuesto comercial de tu municipio (Hebesatz)',
+      info: 'En tu recibo del impuesto comercial, por ejemplo 400 %. Deja 0 para una profesión liberal, que no lo paga.',
+    },
+    de_turned_64: {
+      title: '¿En qué año cumpliste 64 años?',
+      options: {
+        no: 'Todavía no, o este año',
       },
     },
     de_church: {
@@ -734,13 +787,22 @@ const es = {
         books: 'Gastos reales (régime réel)',
       },
     },
+    fr_maintenance_received: {
+      title: 'Pensiones alimenticias recibidas',
+      info: 'De tus otros ingresos, lo que llegó como pension alimentaire. El mínimo del diez por ciento es solo para pensiones de jubilación.',
+    },
+    fr_first_hire: {
+      title: '¿Es el primer año en que contratas tú mismo a alguien en casa?',
+      info: 'Entonces cuentan 3.000 € más.',
+    },
     fr_letting: {
       title: '¿Cómo tributa tu alquiler?',
       info: 'Tributa una parte fija del alquiler, sean cuales sean tus gastos, hasta 15.000 € al año sin muebles o 83.600 € con muebles.',
       options: {
         bare: 'Sin muebles, micro-foncier',
         furnished: 'Con muebles, micro-BIC',
-        books: 'Gastos reales (régime réel)',
+        books: 'Sin muebles, gastos reales (régime réel)',
+        furnishedBooks: 'Con muebles, gastos reales (régime réel)',
       },
     },
     fr_home: {
@@ -784,7 +846,13 @@ const es = {
     },
     nl_annuity_room: {
       title: 'Margen para rentas vitalicias (jaarruimte)',
-      info: 'Usa la calculadora del Belastingdienst. Si dejas el 0, solo se aplica el máximo legal.',
+      info: 'De la calculadora de la Belastingdienst. Con 0, es el 30 % de tus ingresos por encima de un importe fijado; con una pensión de empresa tu margen es menor.',
+    },
+    nl_born_1945: {
+      title: '¿Naciste antes de 1946?',
+    },
+    nl_partner_pensioner: {
+      title: '¿Tu pareja ha alcanzado la edad de la pensión estatal (AOW)?',
     },
     nl_partner: {
       title: '¿Tienes pareja a efectos fiscales?',
@@ -1014,7 +1082,7 @@ const es = {
     },
     ph_regime: {
       title: '¿Cómo tributa tu negocio?',
-      info: 'Se elige en el primer trimestre para todo el año. Si las ventas superan los 3 millones de ₱, se aplican los tipos ordinarios en lugar del 8 %. Con las otras dos opciones también pagas cada trimestre el impuesto porcentual del 3 %, salvo que estés registrado a efectos del IVA.',
+      info: 'Se elige en el primer trimestre, para todo el año. Por encima de 3 millones de ₱ de ventas no se aplica el 8 %, sino las tarifas ordinarias. Con las otras dos, pagas además cada trimestre el impuesto del 3 % sobre las ventas, salvo que estés registrado en el IVA. Las viviendas alquiladas por hasta 15.000 ₱ al mes están libres de él.',
       options: {
         eight: '8 % de las ventas',
         standard: 'Deducción estándar del 40 % de las ventas',
@@ -1060,6 +1128,10 @@ const es = {
         joint: 'Con mi cónyuge',
         parent: 'Como familia monoparental',
       },
+    },
+    pl_married: {
+      title: '¿Estuviste casado todo el año?',
+      info: 'Con un hijo, los ingresos de los dos deciden la desgravación por hijo.',
     },
     pl_children: {
       title: 'Hijos por los que aplicas la desgravación',
@@ -1170,9 +1242,13 @@ const es = {
         third: 'Tercer grado',
       },
     },
+    tr_young: {
+      title: '¿Es tu primer negocio, iniciado antes de los 29 años y en los últimos tres años?',
+      info: 'Entonces una parte fija de su beneficio queda libre de impuestos cada año.',
+    },
     tr_letting: {
       title: '¿Qué gastos deduces de tus ingresos por alquiler?',
-      info: 'Si eliges el porcentaje fijo del 15 %, debes mantenerlo dos años.',
+      info: 'Elegir el quince por ciento fijo te vincula durante dos años. Los intereses de un préstamo para una vivienda alquilada no cuentan como gasto.',
       options: {
         flat: '15 % fijo',
         actual: 'Gastos reales',
@@ -1190,6 +1266,10 @@ const es = {
         general: 'Régimen general',
         professional: 'Profesión independiente',
       },
+    },
+    ua_abroad: {
+      title: '¿Tienes ingresos del extranjero?',
+      info: 'Entonces tienes que presentar la declaración antes del 30 de abril.',
     },
     ua_work: {
       title: '¿Quién te paga el sueldo?',
@@ -1235,7 +1315,7 @@ const es = {
     },
     in_regime: {
       title: 'Régimen fiscal',
-      info: 'El régimen nuevo se aplica por defecto y apenas admite desgravaciones. Puedes elegir el antiguo si presentas la declaración en plazo.',
+      info: 'El régimen nuevo es el estándar y casi no admite desgravaciones. El antiguo se elige en una declaración presentada en plazo. Con un negocio, entonces se mantiene y solo puede dejarse una vez.',
       options: {
         best: 'El más favorable',
         new: 'Régimen nuevo',
@@ -1247,7 +1327,7 @@ const es = {
     },
     in_trade: {
       title: '¿Cómo tributa tu negocio?',
-      info: 'Un pequeño negocio puede declarar como beneficio un porcentaje fijo de la facturación sin llevar libros. El límite es de 50 lakh de ₹ para profesionales y de 2 crore de ₹ para los demás.',
+      info: 'Un negocio pequeño puede tomar una parte fija de sus ingresos como beneficio, sin libros: profesiones hasta 50 lakh ₹, otros hasta 2 crore ₹, o 75 lakh ₹ y 3 crore ₹ con un máximo del 5 % en efectivo. Por encima se necesitan libros.',
       options: {
         profession: 'Profesión liberal, 50 % de la facturación',
         online: 'Comercio con cobros bancarios, 6 %',
@@ -1366,6 +1446,11 @@ const es = {
     au_partner_senior: {
       title: '¿Tu pareja también cumple los requisitos de la Age Pension?',
       info: 'En ese caso, la parte de la bonificación para mayores que no use tu pareja pasa a ti.',
+    },
+    es_loyal_giver: {
+      title:
+        '¿Has donado a las mismas entidades un importe igual en cada uno de los dos últimos años?',
+      info: 'Entonces el 45 % de un donativo por encima de 250 € se deduce de tu cuota, no el 40 %.',
     },
     es_disability: {
       title: '¿Tienes un certificado de discapacidad?',
@@ -1552,13 +1637,13 @@ const es = {
     no_special: 'De 12 años o más que necesitan cuidados especiales',
     dk_supported: 'Hijos que viven en otro domicilio y por los que pagas alimentos',
     ua_insured: 'Tu cónyuge, padres o hijos cuyo seguro de vida o pensión pagas',
-    br_pupils: 'Personas cuyos estudios pagas, contándote a ti',
+    br_pupils: 'Tú y las personas a tu cargo cuyos estudios pagas',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
     mx_secondary: 'Secundaria',
     mx_technical: 'Profesional técnico',
     mx_high: 'Bachillerato',
-    mx_relatives: 'Familiares con pocos ingresos',
+    mx_relatives: 'Cónyuge, padres, abuelos, hijos o nietos con pocos ingresos',
     cn_whole: 'Deduzco el total',
     cn_shared: 'Deducimos la mitad cada uno',
     cn_siblings: 'Hermanos',
@@ -1829,7 +1914,7 @@ const es = {
     kr_rent: {
       title: 'Alquiler mensual',
       allowed:
-        'Alquiler del piso, officetel o goshiwon en el que estés empadronado\nTransferencias y contrato como justificantes',
+        'Alquiler de un piso, officetel o goshiwon en el que estés empadronado\nTransferencias y contrato como justificantes\nDesde 2027 los empleados jóvenes obtienen el 17 %, que aquí no se cuenta',
       not_allowed:
         'La fianza\nSalario superior a 80 millones de ₩ o ingresos totales superiores a 70 millones de ₩\nAlquiler incluido en los gastos con tarjeta',
     },
@@ -1846,7 +1931,7 @@ const es = {
     kr_medical_self: {
       title: 'Salud propia, de mayores y de niños',
       allowed:
-        'Hospital y medicamentos para ti, personas de 65 años o más, hijos nacidos desde 2020 o familiares con discapacidad\nGafas y centro de posparto, hasta sus respectivos límites',
+        'Hospital y medicinas para ti, mayores de 65 años, niños menores de 6 el 1 de enero o un familiar con discapacidad\nGafas y centro posparto, hasta sus límites',
       not_allowed: 'Lo que reembolsó el seguro\nCirugía estética y suplementos',
     },
     kr_medical_family: {
@@ -1888,7 +1973,8 @@ const es = {
     },
     kr_irp: {
       title: 'Cuenta de jubilación (IRP)',
-      allowed: 'Tus aportaciones a un IRP o plan DC',
+      allowed:
+        'Tus propias aportaciones a un IRP o plan DC\nDesde 2027 los empleados jóvenes obtienen el 15 %, que aquí no se cuenta',
       not_allowed: 'La parte de tu empleador',
     },
     kr_donations: {
@@ -2081,7 +2167,8 @@ const es = {
     jp_ideco: {
       title: 'iDeCo',
       allowed: 'Tus aportaciones cargadas durante el año natural',
-      not_allowed: 'Aportaciones al iDeCo de tu cónyuge\nAportaciones de tu empleador',
+      not_allowed:
+        'Aportaciones al iDeCo de un cónyuge\nLas aportaciones de tu empleador, que también reducen tu propio límite',
     },
     jp_mutual_aid: {
       title: 'Mutualidad de pequeños negocios',
@@ -2581,7 +2668,8 @@ const es = {
       title: 'Primeros cuatro años universitarios',
       allowed:
         'Matrícula, tasas y libros del curso para estudiantes con al menos media carga lectiva',
-      not_allowed: 'Alojamiento, comidas y transporte',
+      not_allowed:
+        'Alojamiento, comidas y transporte\nUn pago por encima de tu impuesto, para la mayoría de los estudiantes menores de 24 años',
     },
     us_learning: {
       title: 'Otros cursos',
@@ -2665,7 +2753,7 @@ const es = {
     au_super: {
       title: 'Super personal',
       allowed:
-        'Aportaciones desde tu cuenta bancaria a tu propio fondo\nEl fondo ha confirmado tu notificación de intención',
+        'Aportaciones desde tu cuenta bancaria a tu propio fondo\nEl fondo ha confirmado tu notificación de intención\nCon más de 250.000 $ entre ingresos y super, se factura aparte otro 15 %',
       not_allowed:
         'Salary sacrifice y la parte de tu empleador\nDesde los 67 años, salvo que hayas trabajado 40 horas en 30 días, y desde los 75 en ningún caso',
     },
@@ -2746,6 +2834,10 @@ const es = {
     ca_disability: {
       title: 'Importe por discapacidad',
       allowed: 'Personas con un T2201 aprobado y la parte que te ceda un hijo',
+    },
+    ca_manitoba: {
+      title: 'Prestación familiar de Manitoba',
+      allowed: 'Tú, una pareja y tus hijos, menos a medida que crecen los ingresos',
     },
     ca_saskatchewan: {
       title: 'Importes familiares de Saskatchewan',
@@ -2903,7 +2995,7 @@ const es = {
     },
     de_second_home: {
       title: 'Segunda vivienda por trabajo',
-      allowed: 'Alquiler, gastos y un viaje semanal a casa',
+      allowed: 'Alquiler y gastos, hasta 1.000 € al mes\nUn viaje a casa por semana',
       not_allowed: 'Vivienda habitual con tus padres sin compartir los gastos',
     },
     de_union: {
@@ -2959,7 +3051,8 @@ const es = {
     },
     de_medical: {
       title: 'Gastos médicos',
-      allowed: 'Dentista, medicamentos recetados, gafas y residencia asistida',
+      allowed:
+        'Dentista, medicamentos recetados, gafas y residencia asistida\nUn importe fijo de 900 € por viajes con un grado de 80, o 70 con marca G; 4.500 € con aG, H, Bl o TBl',
       not_allowed: 'Lo que pagó tu seguro\nAlimentos dietéticos y gastos de divorcio',
     },
     de_support: {
@@ -2971,7 +3064,7 @@ const es = {
     de_household: {
       title: 'Ayuda en casa',
       allowed: 'Limpieza, jardinería o cuidados pagados por transferencia',
-      not_allowed: 'Materiales\nEfectivo',
+      not_allowed: 'Materiales\nEfectivo\nDe un ayudante con minijob, más de 2.550 € al año',
     },
     de_craftsmen: {
       title: 'Trabajos de profesionales en casa',
@@ -2981,7 +3074,7 @@ const es = {
     de_energy: {
       title: 'Reforma energética',
       allowed:
-        'El coste total del aislamiento, las ventanas o la calefacción: repítelo en cada uno de los tres años\nTu vivienda propia, de más de 10 años',
+        'El coste total del aislamiento, las ventanas o la calefacción: repítelo en cada uno de los tres años, con seis séptimas partes en el tercero\nTu vivienda propia, de más de 10 años',
       not_allowed: 'Vivienda alquilada a terceros\nObras con subvenciones públicas',
     },
     de_donations: {
@@ -3023,8 +3116,7 @@ const es = {
     },
     fr_home_help: {
       title: 'Ayuda en casa',
-      allowed:
-        'Limpieza, clases particulares o cuidado infantil en casa\nHasta 3.000 € más el primer año en que contrates a alguien directamente',
+      allowed: 'Limpieza, clases particulares o cuidado infantil en casa',
       not_allowed:
         'Efectivo\nCrédito fiscal ya descontado de tu factura\nMás de 5.000 € de jardinería, 3.000 € de asistencia informática o 500 € de pequeñas reparaciones',
     },
@@ -3365,7 +3457,7 @@ const es = {
       title: 'Muebles y electrodomésticos',
       allowed:
         'Comprados para una vivienda que reformas: repite el coste total en cada uno de los diez años',
-      not_allowed: 'Compras sin reforma\nEfectivo',
+      not_allowed: 'Sin reforma\nEfectivo\nElectrodomésticos grandes comprados desde 2027',
     },
     it_school: {
       title: 'Colegio',
@@ -3705,7 +3797,7 @@ const es = {
     pl_medicines: {
       title: 'Medicamentos por discapacidad',
       allowed:
-        'Medicamentos recomendados por un especialista\nLos primeros 100 zł de cada mes no cuentan',
+        'Medicamentos que recomienda un especialista: indica lo que costó cada mes por encima de 100 zł',
       not_allowed: 'Medicamentos sin recomendación de un especialista',
     },
     pl_mortgage: {
@@ -3915,7 +4007,8 @@ const es = {
     },
     dk_personal: {
       title: 'Desgravación personal',
-      allowed: 'Para todos. Lo que no uses pasa a tu cónyuge',
+      allowed:
+        'Todos; lo que no uses pasa a tu cónyuge\nLo que tu cónyuge no use no se cuenta aquí',
     },
     dk_employment: {
       title: 'Deducción por empleo',
@@ -4185,13 +4278,15 @@ const es = {
     },
     br_health: {
       title: 'Salud',
-      allowed: 'Médicos, dentistas, psicólogos, hospitales, pruebas y planes de salud',
+      allowed:
+        'Médicos, dentistas, psicólogos, hospitales, pruebas y planes de salud, para ti y las personas a tu cargo',
       not_allowed:
         'Medicamentos y vacunas fuera de la factura hospitalaria\nLo que reembolsó un plan',
     },
     br_education: {
       title: 'Educación',
-      allowed: 'Matrícula de colegio, universidad, formación técnica y posgrado',
+      allowed:
+        'Matrículas de escuela, universidad, formación técnica y posgrado, para ti y las personas a tu cargo',
       not_allowed:
         'Clases de idiomas, música y deporte\nLibros, uniformes y cursos de preparación de exámenes',
     },
@@ -4330,12 +4425,13 @@ const es = {
     in_health: {
       title: 'Seguro médico',
       allowed:
-        'Primas para ti, tu cónyuge y tus hijos, salvo pagos en efectivo\nRevisiones de hasta 5.000 ₹',
+        'Primas para ti, tu cónyuge e hijos, no en efectivo\nRevisiones médicas, hasta 5.000 ₹\nGastos médicos de cualquier persona de 60 años o más sin seguro',
       not_allowed: 'Cobertura pagada por tu empleador\nSuegros y hermanos',
     },
     in_health_parents: {
       title: 'Seguro médico de tus padres',
-      allowed: 'Primas para tus padres, salvo pagos en efectivo',
+      allowed:
+        'Primas para tus padres, no en efectivo\nGastos médicos de un padre de 60 años o más sin seguro',
       not_allowed: 'Suegros',
     },
     in_home_loan: {
@@ -4605,7 +4701,7 @@ const es = {
     de_alimony: {
       title: 'Pensión a un excónyuge',
       allowed:
-        'Pagos de manutención, con su consentimiento en el Anlage U\nAdemás, el seguro médico que le pagas',
+        'Manutención, con su consentimiento en el Anlage U\nSu seguro médico básico se suma, y aquí no se cuenta',
       not_allowed: 'Manutención de los hijos\nUn pago único',
     },
     it_alimony: {

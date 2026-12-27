@@ -7,7 +7,9 @@
     "th_half_year": "Halbjahreserklärung (ภ.ง.ด.94)",
     "vn_rent_return": "Erklärung für Mieteinnahmen (01/BĐS)",
     "vn_employer": "Dein Arbeitgeber übernimmt die Abrechnung",
-    "vn_business_return": "Erklärung für Gewerbe (02/CNKD-TNCN)"
+    "vn_business_return": "Erklärung für Gewerbe (02/CNKD-TNCN)",
+    "cn_business_return": "Erklärung für ein Unternehmen (经营所得 B表)",
+    "gb_register": "Informiere HMRC, falls du letztes Jahr keine Erklärung abgegeben hast"
   },
   "deductions": "Abzüge",
   "sections": {
@@ -323,6 +325,7 @@
     "ca_age": "Altersbetrag",
     "ca_pension": "Rentenbetrag",
     "ca_disability": "Betrag bei Behinderung",
+    "ca_manitoba": "Familienleistung Manitoba",
     "ca_saskatchewan": "Familienbeträge in Saskatchewan",
     "ca_home_buyers": "Betrag für Immobilienkäufer",
     "ca_workers_benefit": "Canada Workers Benefit",
@@ -1136,7 +1139,7 @@
       "notAllowed": "Tilgung des Darlehens\nZweitwohnung oder Eigenheim über der Preisgrenze"
     },
     "kr_rent": {
-      "allowed": "Miete für eine Wohnung, ein Officetel oder ein Goshiwon, wo du gemeldet bist\nÜberweisungen und Mietvertrag als Nachweise",
+      "allowed": "Miete für eine Wohnung, ein Officetel oder ein Goshiwon, wo du gemeldet bist\nÜberweisungen und Mietvertrag als Nachweise\nAb 2027 erhalten junge Arbeitnehmer 17 %, hier nicht eingerechnet",
       "notAllowed": "Kaution\nGehalt über 80 Mio. ₩ oder Gesamteinkommen über 70 Mio. ₩\nAls Kartenausgabe erfasste Miete"
     },
     "kr_umbrella": {
@@ -1148,7 +1151,7 @@
       "notAllowed": "Innerhalb von drei Jahren entnommenes Geld"
     },
     "kr_medical_self": {
-      "allowed": "Krankenhaus und Medikamente für dich, Personen ab 65, ab 2020 geborene Kinder oder Angehörige mit Behinderung\nBrillen und Betreuung im Wochenbettzentrum bis zum jeweiligen Höchstbetrag",
+      "allowed": "Krankenhaus und Medikamente für dich, Personen ab 65, Kinder unter 6 am 1. Januar oder Angehörige mit Behinderung\nBrillen und Betreuung im Wochenbettzentrum bis zum jeweiligen Höchstbetrag",
       "notAllowed": "Erstattungen der Versicherung\nSchönheitsoperationen und Nahrungsergänzungsmittel"
     },
     "kr_medical_family": {
@@ -1180,7 +1183,7 @@
       "notAllowed": "Konto deines Ehepartners"
     },
     "kr_irp": {
-      "allowed": "Deine eigenen Einzahlungen in einen IRP- oder DC-Plan",
+      "allowed": "Deine eigenen Einzahlungen in einen IRP- oder DC-Plan\nAb 2027 erhalten junge Arbeitnehmer 15 %, hier nicht eingerechnet",
       "notAllowed": "Arbeitgeberanteil"
     },
     "kr_donations": {
@@ -1333,7 +1336,7 @@
     },
     "jp_ideco": {
       "allowed": "Deine eigenen im Kalenderjahr abgebuchten Beiträge",
-      "notAllowed": "Einzahlungen in den iDeCo deines Ehepartners\nArbeitgeberbeiträge"
+      "notAllowed": "Einzahlungen in den iDeCo deines Ehepartners\nBeiträge deines Arbeitgebers, die auch deine eigene Grenze senken"
     },
     "jp_mutual_aid": {
       "allowed": "Deine eigenen Einzahlungen in 小規模企業共済",
@@ -1721,7 +1724,7 @@
     },
     "us_college": {
       "allowed": "Studiengebühren, weitere Gebühren und Lehrbücher bei mindestens halbem Studienpensum",
-      "notAllowed": "Unterkunft, Verpflegung und Transport"
+      "notAllowed": "Unterkunft, Verpflegung und Transport\nEine Auszahlung über deine Steuer hinaus, für die meisten Studierenden unter 24"
     },
     "us_learning": {
       "allowed": "Gebühren für spätere Studienjahre, ein weiterführendes Studium oder berufliche Qualifikationen",
@@ -1788,7 +1791,7 @@
       "notAllowed": "Strafen und Zinsen des ATO"
     },
     "au_super": {
-      "allowed": "Einzahlungen von deinem Bankkonto in deinen eigenen Fonds\nDer Fonds hat deine Absichtserklärung bestätigt",
+      "allowed": "Einzahlungen von deinem Bankkonto in deinen eigenen Fonds\nDer Fonds hat deine Absichtserklärung bestätigt\nBei über 250.000 $ aus Einkommen und Super zusammen werden weitere 15 % gesondert berechnet",
       "notAllowed": "Salary Sacrifice und Arbeitgeberanteil\nAb 67 außer bei 40 Arbeitsstunden innerhalb von 30 Tagen, ab 75 generell ausgeschlossen"
     },
     "au_income_protection": {
@@ -1857,6 +1860,10 @@
     },
     "ca_disability": {
       "allowed": "Alle mit bewilligtem T2201 sowie der von einem Kind übertragene Anteil",
+      "notAllowed": ""
+    },
+    "ca_manitoba": {
+      "allowed": "Du, ein Partner und deine Kinder, weniger bei steigendem Einkommen",
       "notAllowed": ""
     },
     "ca_saskatchewan": {
@@ -1980,7 +1987,7 @@
       "notAllowed": "Alltagskleidung\nErstattungen des Arbeitgebers"
     },
     "de_second_home": {
-      "allowed": "Miete, Nebenkosten und eine Familienheimfahrt pro Woche",
+      "allowed": "Miete und Nebenkosten bis 1.000 € im Monat\nEine Heimfahrt pro Woche",
       "notAllowed": "Hauptwohnung bei den Eltern ohne eigene Kostenbeteiligung"
     },
     "de_union": {
@@ -2024,7 +2031,7 @@
       "notAllowed": "Weitere Ausbildung, deren Kosten als Werbungskosten zählen"
     },
     "de_medical": {
-      "allowed": "Zahnarzt, verordnete Medikamente, Brille und Pflegeheim",
+      "allowed": "Zahnarzt, verordnete Medikamente, Brille und Pflegeheim\nEine Pauschale von 900 € für Fahrten bei einem Grad der Behinderung von 80, oder von 70 mit Merkzeichen G; 4.500 € mit aG, H, Bl oder TBl",
       "notAllowed": "Leistungen deiner Versicherung\nDiätverpflegung und Scheidungskosten"
     },
     "de_support": {
@@ -2033,14 +2040,14 @@
     },
     "de_household": {
       "allowed": "Reinigungs-, Garten- oder Pflegekräfte, per Überweisung bezahlt",
-      "notAllowed": "Materialkosten\nBarzahlungen"
+      "notAllowed": "Materialkosten\nBarzahlungen\nBei einer Haushaltshilfe im Minijob mehr als 2.550 € im Jahr"
     },
     "de_craftsmen": {
       "allowed": "Arbeits- und Fahrtkosten für Arbeiten an deinem Zuhause",
       "notAllowed": "Materialkosten und Neubau\nÖffentlich geförderte Maßnahmen"
     },
     "de_energy": {
-      "allowed": "Die vollen Kosten für Dämmung, Fenster oder Heizung: Gib sie in jedem der drei Jahre erneut an\nDein eigenes Haus, älter als 10 Jahre",
+      "allowed": "Die vollen Kosten für Dämmung, Fenster oder Heizung: Gib sie in jedem der drei Jahre erneut an, im dritten Jahr sechs Siebtel davon\nDein eigenes Haus, älter als 10 Jahre",
       "notAllowed": "Vermieteter Wohnraum\nÖffentlich geförderte Maßnahmen"
     },
     "de_donations": {
@@ -2076,7 +2083,7 @@
       "notAllowed": "Über 40 km je Strecke ohne Begründung\nErstattungen des Arbeitgebers"
     },
     "fr_home_help": {
-      "allowed": "Reinigung, Nachhilfe oder Kinderbetreuung bei dir zu Hause\nBis zu 3.000 € mehr im ersten Jahr, in dem du selbst jemanden einstellst",
+      "allowed": "Reinigung, Nachhilfe oder Kinderbetreuung bei dir zu Hause",
       "notAllowed": "Barzahlungen\nBereits von der Rechnung abgezogene Gutschrift\nÜber 5.000 € für Gartenarbeit, 3.000 € für IT-Hilfe oder 500 € für Kleinreparaturen"
     },
     "fr_childcare": {
@@ -2341,7 +2348,7 @@
     },
     "it_furniture": {
       "allowed": "Gekauft für eine Wohnung, die du renovierst: Gib die vollen Kosten in jedem der zehn Jahre erneut an",
-      "notAllowed": "Ohne Renovierung\nBarzahlungen"
+      "notAllowed": "Ohne Renovierung\nBarzahlungen\nGroßgeräte, die ab 2027 gekauft werden"
     },
     "it_school": {
       "allowed": "Gebühren, Kantine, Ausflüge und Schulbus vom Kindergarten bis zur Oberstufe",
@@ -2608,7 +2615,7 @@
       "notAllowed": "Haushaltsgeräte\nErstattete Kosten"
     },
     "pl_medicines": {
-      "allowed": "Fachärztlich empfohlene Medikamente\nDie ersten 100 zł jedes Monats zählen nicht",
+      "allowed": "Von einem Facharzt empfohlene Medikamente: Gib an, was jeder Monat über 100 zł hinaus gekostet hat",
       "notAllowed": "Medikamente ohne fachärztliche Empfehlung"
     },
     "pl_mortgage": {
@@ -2776,7 +2783,7 @@
       "notAllowed": "Aktiesparekonto mit eigener Besteuerung"
     },
     "dk_personal": {
-      "allowed": "Für alle. Der ungenutzte Teil geht auf deinen Ehepartner über",
+      "allowed": "Für alle; was du nicht nutzt, geht an deinen Ehepartner\nWas dein Ehepartner nicht nutzt, ist hier nicht eingerechnet",
       "notAllowed": ""
     },
     "dk_employment": {
@@ -2992,11 +2999,11 @@
       "notAllowed": "INSS auf das 13. Monatsgehalt\nINSS für Haushaltshilfen"
     },
     "br_health": {
-      "allowed": "Ärzte, Zahnärzte, Psychologen, Krankenhäuser, Untersuchungen und Krankenversicherungen",
+      "allowed": "Ärzte, Zahnärzte, Psychologen, Krankenhäuser, Untersuchungen und Krankenversicherungen, für dich und deine Angehörigen",
       "notAllowed": "Medikamente und Impfstoffe außerhalb einer Krankenhausrechnung\nErstattungen der Versicherung"
     },
     "br_education": {
-      "allowed": "Gebühren für Schule, Hochschule, technische Ausbildung und weiterführendes Studium",
+      "allowed": "Gebühren für Schule, Hochschule, technische Ausbildung und weiterführendes Studium, für dich und deine Angehörigen",
       "notAllowed": "Sprach-, Musik- und Sportkurse\nBücher, Uniformen und Prüfungsvorbereitungskurse"
     },
     "br_pension": {
@@ -3100,11 +3107,11 @@
       "notAllowed": "Wohneigentum von dir, deinem Ehepartner oder deinem Kind an deinem Wohnort\nFehlende PAN des Vermieters bei einer Miete über 1 Lakh ₹"
     },
     "in_health": {
-      "allowed": "Unbar gezahlte Prämien für dich, deinen Ehepartner und deine Kinder\nVorsorgeuntersuchungen bis 5.000 ₹",
+      "allowed": "Unbar gezahlte Prämien für dich, deinen Ehepartner und deine Kinder\nVorsorgeuntersuchungen bis 5.000 ₹\nArztkosten von Personen ab 60 ohne Versicherung",
       "notAllowed": "Vom Arbeitgeber bezahlter Versicherungsschutz\nSchwiegereltern und Geschwister"
     },
     "in_health_parents": {
-      "allowed": "Unbar gezahlte Prämien für deine Eltern",
+      "allowed": "Unbar gezahlte Prämien für deine Eltern\nArztkosten eines Elternteils ab 60 ohne Versicherung",
       "notAllowed": "Schwiegereltern"
     },
     "in_home_loan": {
@@ -3308,7 +3315,7 @@
       "notAllowed": ""
     },
     "de_alimony": {
-      "allowed": "Unterhaltsleistungen mit Zustimmung des geschiedenen Ehegatten auf der Anlage U\nZusätzlich die von dir übernommenen Krankenversicherungsbeiträge",
+      "allowed": "Unterhaltsleistungen mit Zustimmung des Empfängers auf der Anlage U\nDie Basiskrankenversicherung des Empfängers kommt obendrauf, hier nicht eingerechnet",
       "notAllowed": "Kindesunterhalt\nEinmalige Abfindung"
     },
     "it_alimony": {

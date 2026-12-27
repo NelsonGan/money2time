@@ -7,7 +7,9 @@
     "th_half_year": "Half-year return (ภ.ง.ด.94)",
     "vn_rent_return": "Return for rent (01/BĐS)",
     "vn_employer": "Your employer settles for you",
-    "vn_business_return": "Return for a business (02/CNKD-TNCN)"
+    "vn_business_return": "Return for a business (02/CNKD-TNCN)",
+    "cn_business_return": "Return for a business (经营所得 B表)",
+    "gb_register": "Tell HMRC, if you did not file last year"
   },
   "deductions": "Deductions",
   "sections": {
@@ -323,6 +325,7 @@
     "ca_age": "Age amount",
     "ca_pension": "Pension amount",
     "ca_disability": "Disability amount",
+    "ca_manitoba": "Manitoba family benefit",
     "ca_saskatchewan": "Saskatchewan family amounts",
     "ca_home_buyers": "Home buyers’ amount",
     "ca_workers_benefit": "Workers benefit",
@@ -1136,7 +1139,7 @@
       "notAllowed": "Repayments of the loan itself\nA second home, or a home above the price limit"
     },
     "kr_rent": {
-      "allowed": "Rent for a flat, officetel or goshiwon where you are registered\nTransfers and the lease as proof",
+      "allowed": "Rent for a flat, officetel or goshiwon where you are registered\nTransfers and the lease as proof\nFrom 2027 young employees get 17%, not counted here",
       "notAllowed": "The deposit\nPay above ₩80 million, or income of every kind above ₩70 million\nRent counted as card spending"
     },
     "kr_umbrella": {
@@ -1148,7 +1151,7 @@
       "notAllowed": "Money taken out within three years"
     },
     "kr_medical_self": {
-      "allowed": "Hospital and medicine for you, anyone 65 or older, children born from 2020, or a disabled relative\nGlasses, and a postnatal centre, up to their limits",
+      "allowed": "Hospital and medicine for you, anyone 65 or older, children under 6 on 1 January, or a disabled relative\nGlasses, and a postnatal centre, up to their limits",
       "notAllowed": "What insurance paid back\nCosmetic surgery and supplements"
     },
     "kr_medical_family": {
@@ -1180,7 +1183,7 @@
       "notAllowed": "A spouse’s account"
     },
     "kr_irp": {
-      "allowed": "Your own payments into an IRP or DC plan",
+      "allowed": "Your own payments into an IRP or DC plan\nFrom 2027 young employees get 15%, not counted here",
       "notAllowed": "Your employer’s share"
     },
     "kr_donations": {
@@ -1333,7 +1336,7 @@
     },
     "jp_ideco": {
       "allowed": "Your own payments debited in the calendar year",
-      "notAllowed": "Payments into a spouse’s iDeCo\nYour employer’s contributions"
+      "notAllowed": "Payments into a spouse’s iDeCo\nYour employer’s contributions, which also lower your own limit"
     },
     "jp_mutual_aid": {
       "allowed": "Your own payments into 小規模企業共済",
@@ -1721,7 +1724,7 @@
     },
     "us_college": {
       "allowed": "Tuition, fees and course books for a student at least half-time",
-      "notAllowed": "Room, board and transport"
+      "notAllowed": "Room, board and transport\nA payout beyond your tax, for most students under 24"
     },
     "us_learning": {
       "allowed": "Tuition for any later year, graduate school or a job skill",
@@ -1788,7 +1791,7 @@
       "notAllowed": "Penalties and ATO interest"
     },
     "au_super": {
-      "allowed": "Payments from your bank account into your own fund\nThe fund has confirmed your notice of intent",
+      "allowed": "Payments from your bank account into your own fund\nThe fund has confirmed your notice of intent\nAbove $250,000 of income and super together, another 15% is billed apart",
       "notAllowed": "Salary sacrifice and your employer’s part\nFrom 67, unless you worked 40 hours in 30 days; from 75, not at all"
     },
     "au_income_protection": {
@@ -1857,6 +1860,10 @@
     },
     "ca_disability": {
       "allowed": "Anyone with an approved T2201, and the part a child passes on",
+      "notAllowed": ""
+    },
+    "ca_manitoba": {
+      "allowed": "You, a partner and your children, less as income grows",
       "notAllowed": ""
     },
     "ca_saskatchewan": {
@@ -1980,7 +1987,7 @@
       "notAllowed": "Everyday clothes\nWhat your employer paid back"
     },
     "de_second_home": {
-      "allowed": "Rent, charges and one trip home a week",
+      "allowed": "Rent and charges, up to €1,000 a month\nOne trip home a week",
       "notAllowed": "A main home with your parents where you share no costs"
     },
     "de_union": {
@@ -2024,7 +2031,7 @@
       "notAllowed": "Later training: that is a work cost"
     },
     "de_medical": {
-      "allowed": "Dentist, prescribed medicine, glasses and care home",
+      "allowed": "Dentist, prescribed medicine, glasses and care home\nA set €900 for travel with a degree of 80, or 70 with mark G; €4,500 with aG, H, Bl or TBl",
       "notAllowed": "What your insurance paid\nDiet food and divorce costs"
     },
     "de_support": {
@@ -2033,14 +2040,14 @@
     },
     "de_household": {
       "allowed": "Cleaner, gardener or carer, paid by transfer",
-      "notAllowed": "Materials\nCash"
+      "notAllowed": "Materials\nCash\nOf a helper on a mini-job, more than €2,550 a year"
     },
     "de_craftsmen": {
       "allowed": "Labour and travel for work on your home",
       "notAllowed": "Materials and new building\nWork with public subsidies"
     },
     "de_energy": {
-      "allowed": "The full cost of insulation, windows or heating: enter it again in each of the three years\nYour own home, over 10 years old",
+      "allowed": "The full cost of insulation, windows or heating: enter it again in each of the three years, six sevenths of it in the third\nYour own home, over 10 years old",
       "notAllowed": "A home you let\nWork with public subsidies"
     },
     "de_donations": {
@@ -2076,7 +2083,7 @@
       "notAllowed": "More than 40 km each way without a reason\nWhat your employer paid back"
     },
     "fr_home_help": {
-      "allowed": "Cleaning, tutoring or childcare in your home\nThe first year you hire someone yourself, up to €3,000 more",
+      "allowed": "Cleaning, tutoring or childcare in your home",
       "notAllowed": "Cash\nA credit already taken off your bill\nMore than €5,000 of gardening, €3,000 of IT help or €500 of small repairs"
     },
     "fr_childcare": {
@@ -2341,7 +2348,7 @@
     },
     "it_furniture": {
       "allowed": "Bought for a home you renovate: enter the full cost again in each of the ten years",
-      "notAllowed": "Without a renovation\nCash"
+      "notAllowed": "Without a renovation\nCash\nLarge appliances bought from 2027"
     },
     "it_school": {
       "allowed": "Fees, canteen, trips and school bus, nursery to upper secondary",
@@ -2608,7 +2615,7 @@
       "notAllowed": "Household appliances\nCosts paid back"
     },
     "pl_medicines": {
-      "allowed": "Medicine a specialist recommends\nThe first 100 zł of every month does not count",
+      "allowed": "Medicine a specialist recommends: enter what each month cost above 100 zł",
       "notAllowed": "Medicine without a specialist’s advice"
     },
     "pl_mortgage": {
@@ -2776,7 +2783,7 @@
       "notAllowed": "An aktiesparekonto, which has a tax of its own"
     },
     "dk_personal": {
-      "allowed": "Everyone; what you do not use goes to your spouse",
+      "allowed": "Everyone; what you do not use goes to your spouse\nWhat your spouse does not use is not counted here",
       "notAllowed": ""
     },
     "dk_employment": {
@@ -2992,11 +2999,11 @@
       "notAllowed": "INSS on the 13th salary\nA domestic worker’s INSS"
     },
     "br_health": {
-      "allowed": "Doctors, dentists, psychologists, hospitals, tests and health plans",
+      "allowed": "Doctors, dentists, psychologists, hospitals, tests and health plans, for you and your dependants",
       "notAllowed": "Medicine and vaccines outside a hospital bill\nWhat a plan paid back"
     },
     "br_education": {
-      "allowed": "School, university, technical and postgraduate fees",
+      "allowed": "School, university, technical and postgraduate fees, for you and your dependants",
       "notAllowed": "Language, music and sports classes\nBooks, uniforms and exam courses"
     },
     "br_pension": {
@@ -3100,11 +3107,11 @@
       "notAllowed": "A home you own, or your spouse or child owns where you live\nThe landlord’s PAN is missing for rent above ₹1 lakh"
     },
     "in_health": {
-      "allowed": "Premiums for you, your spouse and children, not in cash\nCheck-ups, up to ₹5,000",
+      "allowed": "Premiums for you, your spouse and children, not in cash\nCheck-ups, up to ₹5,000\nMedical bills of anyone of 60 or older without insurance",
       "notAllowed": "Cover your employer pays for\nIn-laws, brothers and sisters"
     },
     "in_health_parents": {
-      "allowed": "Premiums for your parents, not in cash",
+      "allowed": "Premiums for your parents, not in cash\nMedical bills of a parent of 60 or older without insurance",
       "notAllowed": "In-laws"
     },
     "in_home_loan": {
@@ -3308,7 +3315,7 @@
       "notAllowed": ""
     },
     "de_alimony": {
-      "allowed": "Maintenance, with their consent on Anlage U\nThe health insurance you pay for them, on top",
+      "allowed": "Maintenance, with their consent on Anlage U\nTheir basic health insurance comes on top, not counted here",
       "notAllowed": "Child support\nOne lump sum"
     },
     "it_alimony": {

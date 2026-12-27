@@ -7,7 +7,9 @@
     "th_half_year": "Déclaration semestrielle (ภ.ง.ด.94)",
     "vn_rent_return": "Déclaration des loyers (01/BĐS)",
     "vn_employer": "Votre employeur régularise votre impôt",
-    "vn_business_return": "Déclaration d’activité (02/CNKD-TNCN)"
+    "vn_business_return": "Déclaration d’activité (02/CNKD-TNCN)",
+    "cn_business_return": "Déclaration d’une activité (经营所得 B表)",
+    "gb_register": "Prévenir le HMRC si vous n’avez pas déclaré l’an dernier"
   },
   "deductions": "Déductions",
   "sections": {
@@ -323,6 +325,7 @@
     "ca_age": "Montant en raison de l’âge",
     "ca_pension": "Montant pour revenu de pension",
     "ca_disability": "Montant pour personnes handicapées",
+    "ca_manitoba": "Allocation familiale du Manitoba",
     "ca_saskatchewan": "Montants familiaux de Saskatchewan",
     "ca_home_buyers": "Montant pour achat d’une habitation",
     "ca_workers_benefit": "Allocation pour les travailleurs",
@@ -1136,7 +1139,7 @@
       "notAllowed": "Remboursement du capital emprunté\nRésidence secondaire ou logement dépassant le prix plafond"
     },
     "kr_rent": {
-      "allowed": "Loyer d’un appartement, officetel ou goshiwon où vous êtes domicilié(e)\nVirements et bail comme justificatifs",
+      "allowed": "Loyer d’un appartement, officetel ou goshiwon où vous êtes domicilié(e)\nVirements et bail comme justificatifs\nÀ partir de 2027, les jeunes salariés obtiennent 17 %, non compté ici",
       "notAllowed": "Dépôt de garantie\nSalaire dépassant 80 millions ₩ ou revenus totaux dépassant 70 millions ₩\nLoyer compté comme dépense par carte"
     },
     "kr_umbrella": {
@@ -1148,7 +1151,7 @@
       "notAllowed": "Sommes retirées dans les trois ans"
     },
     "kr_medical_self": {
-      "allowed": "Hôpital et médicaments pour vous, toute personne de 65 ans ou plus, les enfants nés à partir de 2020 ou un proche handicapé\nLunettes et séjour en centre postnatal, dans leurs limites respectives",
+      "allowed": "Hôpital et médicaments pour vous, toute personne de 65 ans ou plus, les enfants de moins de 6 ans au 1er janvier, ou un proche handicapé\nLunettes et centre de soins postnatals, dans leurs limites",
       "notAllowed": "Remboursements de l’assurance\nChirurgie esthétique et compléments alimentaires"
     },
     "kr_medical_family": {
@@ -1180,7 +1183,7 @@
       "notAllowed": "Compte de votre conjoint"
     },
     "kr_irp": {
-      "allowed": "Vos propres versements sur un IRP ou un régime DC",
+      "allowed": "Vos propres versements sur un IRP ou un plan DC\nÀ partir de 2027, les jeunes salariés obtiennent 15 %, non compté ici",
       "notAllowed": "Part de votre employeur"
     },
     "kr_donations": {
@@ -1333,7 +1336,7 @@
     },
     "jp_ideco": {
       "allowed": "Vos propres versements débités pendant l’année civile",
-      "notAllowed": "Versements sur l’iDeCo de votre conjoint\nCotisations de votre employeur"
+      "notAllowed": "Versements à l’iDeCo d’un conjoint\nCotisations de votre employeur, qui réduisent aussi votre propre plafond"
     },
     "jp_mutual_aid": {
       "allowed": "Vos propres versements à 小規模企業共済",
@@ -1721,7 +1724,7 @@
     },
     "us_college": {
       "allowed": "Droits de scolarité, frais et manuels pour un étudiant inscrit au moins à mi-temps",
-      "notAllowed": "Logement, repas et transport"
+      "notAllowed": "Logement, repas et transport\nUn versement au-delà de votre impôt, pour la plupart des étudiants de moins de 24 ans"
     },
     "us_learning": {
       "allowed": "Frais de scolarité des années suivantes, des études après la licence ou d’une formation professionnelle",
@@ -1788,7 +1791,7 @@
       "notAllowed": "Pénalités et intérêts facturés par l’ATO"
     },
     "au_super": {
-      "allowed": "Versements depuis votre compte bancaire à votre propre fonds\nConfirmation de votre avis d’intention par le fonds",
+      "allowed": "Versements depuis votre compte bancaire à votre propre fonds\nConfirmation de votre avis d’intention par le fonds\nAu-delà de 250 000 $ de revenus et de super réunis, 15 % de plus sont facturés à part",
       "notAllowed": "Salary sacrifice et part de votre employeur\nDès 67 ans, sauf si vous avez travaillé 40 heures en 30 jours, et dans tous les cas dès 75 ans"
     },
     "au_income_protection": {
@@ -1857,6 +1860,10 @@
     },
     "ca_disability": {
       "allowed": "Toute personne dont le T2201 a été approuvé et part transférée par un enfant",
+      "notAllowed": ""
+    },
+    "ca_manitoba": {
+      "allowed": "Vous, un conjoint et vos enfants, moins quand le revenu augmente",
       "notAllowed": ""
     },
     "ca_saskatchewan": {
@@ -1980,7 +1987,7 @@
       "notAllowed": "Vêtements courants\nFrais remboursés par votre employeur"
     },
     "de_second_home": {
-      "allowed": "Loyer, charges et un aller-retour par semaine à votre domicile",
+      "allowed": "Loyer et charges, jusqu’à 1 000 € par mois\nUn voyage par semaine au domicile",
       "notAllowed": "Résidence principale chez vos parents sans participation aux frais"
     },
     "de_union": {
@@ -2024,7 +2031,7 @@
       "notAllowed": "Formations ultérieures, à déclarer dans les frais professionnels"
     },
     "de_medical": {
-      "allowed": "Dentiste, médicaments prescrits, lunettes et maison de retraite",
+      "allowed": "Dentiste, médicaments prescrits, lunettes et maison de retraite\nForfait de 900 € de déplacements avec un taux de 80, ou 70 avec la marque G ; 4 500 € avec aG, H, Bl ou TBl",
       "notAllowed": "Part payée par votre assurance\nAliments diététiques et frais de divorce"
     },
     "de_support": {
@@ -2033,14 +2040,14 @@
     },
     "de_household": {
       "allowed": "Ménage, jardinage ou aide à la personne, payés par virement",
-      "notAllowed": "Matériaux\nPaiements en espèces"
+      "notAllowed": "Matériaux\nPaiements en espèces\nPour un aide en mini-job, plus de 2 550 € par an"
     },
     "de_craftsmen": {
       "allowed": "Main-d’œuvre et déplacements pour des travaux chez vous",
       "notAllowed": "Matériaux et construction neuve\nTravaux bénéficiant de subventions publiques"
     },
     "de_energy": {
-      "allowed": "Le coût total de l’isolation, des fenêtres ou du chauffage : à saisir de nouveau chacune des trois années\nVotre propre logement, de plus de 10 ans",
+      "allowed": "Le coût total de l’isolation, des fenêtres ou du chauffage : à saisir de nouveau chacune des trois années, dont six septièmes la troisième\nVotre propre logement, de plus de 10 ans",
       "notAllowed": "Logement mis en location\nTravaux bénéficiant de subventions publiques"
     },
     "de_donations": {
@@ -2076,7 +2083,7 @@
       "notAllowed": "Au-delà de 40 km par trajet sans justification\nFrais remboursés par votre employeur"
     },
     "fr_home_help": {
-      "allowed": "Ménage, soutien scolaire ou garde d’enfants à votre domicile\nJusqu’à 3 000 € de plus la première année d’emploi direct",
+      "allowed": "Ménage, soutien scolaire ou garde d’enfants à votre domicile",
       "notAllowed": "Paiements en espèces\nCrédit d’impôt déjà déduit de la facture\nDépenses au-delà de 5 000 € pour le jardinage, 3 000 € pour l’assistance informatique ou 500 € pour le petit bricolage"
     },
     "fr_childcare": {
@@ -2341,7 +2348,7 @@
     },
     "it_furniture": {
       "allowed": "Achetés pour un logement que vous rénovez : saisissez de nouveau le coût total chacune des dix années",
-      "notAllowed": "Achats sans rénovation\nPaiements en espèces"
+      "notAllowed": "Sans rénovation\nPaiements en espèces\nGros électroménager acheté à partir de 2027"
     },
     "it_school": {
       "allowed": "Frais de scolarité, cantine, sorties et transport scolaire de la maternelle au lycée",
@@ -2608,7 +2615,7 @@
       "notAllowed": "Appareils électroménagers\nFrais remboursés"
     },
     "pl_medicines": {
-      "allowed": "Médicaments recommandés par un spécialiste\nLes 100 premiers zł de chaque mois ne comptent pas",
+      "allowed": "Médicaments recommandés par un spécialiste : saisissez ce que chaque mois a coûté au-delà de 100 zł",
       "notAllowed": "Médicaments sans avis d’un spécialiste"
     },
     "pl_mortgage": {
@@ -2776,7 +2783,7 @@
       "notAllowed": "Compte aktiesparekonto, soumis à un impôt distinct"
     },
     "dk_personal": {
-      "allowed": "Pour tous, avec transfert de la part inutilisée à votre conjoint",
+      "allowed": "Tout le monde ; ce que vous n’utilisez pas va à votre conjoint\nCe que votre conjoint n’utilise pas n’est pas compté ici",
       "notAllowed": ""
     },
     "dk_employment": {
@@ -2992,11 +2999,11 @@
       "notAllowed": "INSS sur le 13e mois\nINSS d’un employé de maison"
     },
     "br_health": {
-      "allowed": "Médecins, dentistes, psychologues, hôpitaux, analyses et assurances santé",
+      "allowed": "Médecins, dentistes, psychologues, hôpitaux, analyses et assurances santé, pour vous et vos personnes à charge",
       "notAllowed": "Médicaments et vaccins hors facture d’hôpital\nRemboursements de l’assurance"
     },
     "br_education": {
-      "allowed": "Frais de scolarité, d’université, de formation technique et d’études après le diplôme",
+      "allowed": "Frais de scolarité, d’université, de formation technique et de troisième cycle, pour vous et vos personnes à charge",
       "notAllowed": "Cours de langues, de musique et de sport\nLivres, uniformes et préparation aux examens"
     },
     "br_pension": {
@@ -3100,11 +3107,11 @@
       "notAllowed": "Logement vous appartenant ou appartenant à votre conjoint ou enfant dans votre lieu de résidence\nAbsence du PAN du bailleur pour un loyer dépassant 1 lakh ₹"
     },
     "in_health": {
-      "allowed": "Primes pour vous, votre conjoint et vos enfants, hors paiements en espèces\nBilans de santé jusqu’à 5 000 ₹",
+      "allowed": "Primes pour vous, votre conjoint et vos enfants, non en espèces\nBilans de santé, jusqu’à 5 000 ₹\nFrais médicaux d’une personne de 60 ans ou plus sans assurance",
       "notAllowed": "Couverture payée par votre employeur\nBeaux-parents, frères et sœurs"
     },
     "in_health_parents": {
-      "allowed": "Primes pour vos parents, hors paiements en espèces",
+      "allowed": "Primes pour vos parents, non en espèces\nFrais médicaux d’un parent de 60 ans ou plus sans assurance",
       "notAllowed": "Beaux-parents"
     },
     "in_home_loan": {
@@ -3308,7 +3315,7 @@
       "notAllowed": ""
     },
     "de_alimony": {
-      "allowed": "Pension alimentaire avec l’accord de votre ex-conjoint sur l’Anlage U\nEn plus, l’assurance maladie que vous payez pour votre ex-conjoint",
+      "allowed": "Pension alimentaire, avec son accord sur l’Anlage U\nSon assurance maladie de base s’y ajoute, non comptée ici",
       "notAllowed": "Pension pour enfant\nVersement unique en capital"
     },
     "it_alimony": {

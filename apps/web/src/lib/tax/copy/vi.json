@@ -7,7 +7,9 @@
     "th_half_year": "Tờ khai nửa năm (ภ.ง.ด.94)",
     "vn_rent_return": "Tờ khai cho thuê bất động sản (01/BĐS)",
     "vn_employer": "Nơi làm việc quyết toán thuế thay bạn",
-    "vn_business_return": "Tờ khai cho cá nhân kinh doanh (02/CNKD-TNCN)"
+    "vn_business_return": "Tờ khai cho cá nhân kinh doanh (02/CNKD-TNCN)",
+    "cn_business_return": "Tờ khai cho kinh doanh (经营所得 B表)",
+    "gb_register": "Thông báo cho HMRC, nếu năm ngoái bạn chưa nộp tờ khai"
   },
   "deductions": "Các khoản giảm trừ",
   "sections": {
@@ -323,6 +325,7 @@
     "ca_age": "Mức theo tuổi",
     "ca_pension": "Mức cho lương hưu",
     "ca_disability": "Mức cho người khuyết tật",
+    "ca_manitoba": "Trợ cấp gia đình Manitoba",
     "ca_saskatchewan": "Mức cho gia đình ở Saskatchewan",
     "ca_home_buyers": "Mức cho người mua nhà",
     "ca_workers_benefit": "Trợ cấp người lao động",
@@ -1136,7 +1139,7 @@
       "notAllowed": "Tiền trả nợ gốc\nNhà thứ hai hoặc nhà vượt mức giá quy định"
     },
     "kr_rent": {
-      "allowed": "Tiền thuê căn hộ, officetel hoặc goshiwon nơi bạn đăng ký cư trú\nChứng từ chuyển khoản và hợp đồng thuê để chứng minh",
+      "allowed": "Tiền thuê căn hộ, officetel hoặc goshiwon nơi bạn đăng ký cư trú\nChuyển khoản và hợp đồng thuê làm chứng từ\nTừ 2027 người lao động trẻ được 17%, không tính ở đây",
       "notAllowed": "Tiền đặt cọc\nLương trên ₩80 triệu hoặc tổng thu nhập các nguồn trên ₩70 triệu\nTiền thuê đã tính vào chi tiêu qua thẻ"
     },
     "kr_umbrella": {
@@ -1148,7 +1151,7 @@
       "notAllowed": "Tiền rút trong vòng 3 năm"
     },
     "kr_medical_self": {
-      "allowed": "Viện phí và tiền thuốc cho bạn, người từ 65 tuổi, con sinh từ năm 2020 hoặc người thân khuyết tật\nKính mắt và chi phí tại trung tâm chăm sóc sau sinh theo từng hạn mức",
+      "allowed": "Viện phí và thuốc cho bạn, người từ 65 tuổi trở lên, con dưới 6 tuổi vào ngày 1/1, hoặc người thân khuyết tật\nKính mắt và trung tâm chăm sóc sau sinh, trong giới hạn của chúng",
       "notAllowed": "Khoản bảo hiểm đã hoàn trả\nPhẫu thuật thẩm mỹ và thực phẩm bổ sung"
     },
     "kr_medical_family": {
@@ -1180,7 +1183,7 @@
       "notAllowed": "Tài khoản của vợ/chồng"
     },
     "kr_irp": {
-      "allowed": "Tiền bạn tự đóng vào IRP hoặc chương trình DC",
+      "allowed": "Khoản bạn tự đóng vào IRP hoặc chương trình DC\nTừ 2027 người lao động trẻ được 15%, không tính ở đây",
       "notAllowed": "Phần nơi làm việc đóng"
     },
     "kr_donations": {
@@ -1333,7 +1336,7 @@
     },
     "jp_ideco": {
       "allowed": "Khoản bạn tự đóng đã được trích từ tài khoản trong năm dương lịch",
-      "notAllowed": "Khoản đóng vào iDeCo của vợ/chồng\nKhoản nơi làm việc đóng"
+      "notAllowed": "Khoản đóng vào iDeCo của vợ/chồng\nKhoản đóng góp của nơi làm việc, cũng làm giảm hạn mức của chính bạn"
     },
     "jp_mutual_aid": {
       "allowed": "Tiền bạn tự đóng vào 小規模企業共済",
@@ -1721,7 +1724,7 @@
     },
     "us_college": {
       "allowed": "Học phí, lệ phí và giáo trình cho sinh viên học ít nhất nửa thời gian",
-      "notAllowed": "Tiền ăn ở và đi lại"
+      "notAllowed": "Tiền phòng, ăn uống và đi lại\nKhoản hoàn vượt quá số thuế của bạn, với phần lớn sinh viên dưới 24 tuổi"
     },
     "us_learning": {
       "allowed": "Học phí các năm sau, chương trình sau đại học hoặc khóa học kỹ năng nghề",
@@ -1788,7 +1791,7 @@
       "notAllowed": "Tiền phạt và tiền lãi ATO thu"
     },
     "au_super": {
-      "allowed": "Tiền từ tài khoản ngân hàng của bạn chuyển vào quỹ của bạn\nQuỹ đã xác nhận thông báo ý định khai giảm trừ của bạn",
+      "allowed": "Khoản nộp từ tài khoản ngân hàng của bạn vào quỹ của chính bạn\nQuỹ đã xác nhận thông báo ý định của bạn\nTrên $250.000 tổng thu nhập và super, 15% nữa được tính riêng",
       "notAllowed": "Salary sacrifice và phần nơi làm việc đóng\nTừ 67 tuổi trừ khi đã làm 40 giờ trong 30 ngày, từ 75 tuổi không được tính"
     },
     "au_income_protection": {
@@ -1857,6 +1860,10 @@
     },
     "ca_disability": {
       "allowed": "Người có T2201 được duyệt và phần con chuyển cho bạn",
+      "notAllowed": ""
+    },
+    "ca_manitoba": {
+      "allowed": "Bạn, bạn đời và con của bạn, giảm dần khi thu nhập tăng",
       "notAllowed": ""
     },
     "ca_saskatchewan": {
@@ -1980,7 +1987,7 @@
       "notAllowed": "Quần áo thường ngày\nKhoản nơi làm việc đã hoàn trả"
     },
     "de_second_home": {
-      "allowed": "Tiền thuê, phí dịch vụ và một chuyến về nhà mỗi tuần",
+      "allowed": "Tiền thuê và phí, tối đa €1.000 một tháng\nMột chuyến về nhà mỗi tuần",
       "notAllowed": "Nhà chính ở với bố mẹ mà bạn không chia sẻ chi phí"
     },
     "de_union": {
@@ -2024,7 +2031,7 @@
       "notAllowed": "Đào tạo về sau: đó là chi phí công việc"
     },
     "de_medical": {
-      "allowed": "Nha sĩ, thuốc kê đơn, kính mắt và viện dưỡng lão",
+      "allowed": "Nha sĩ, thuốc kê đơn, kính mắt và viện dưỡng lão\nMức cố định €900 cho đi lại với mức độ 80, hoặc 70 có ký hiệu G; €4.500 với aG, H, Bl hoặc TBl",
       "notAllowed": "Phần bảo hiểm đã trả\nThực phẩm ăn kiêng và chi phí ly hôn"
     },
     "de_support": {
@@ -2033,14 +2040,14 @@
     },
     "de_household": {
       "allowed": "Người dọn dẹp, làm vườn hoặc chăm sóc, trả bằng chuyển khoản",
-      "notAllowed": "Vật liệu\nTiền mặt"
+      "notAllowed": "Vật liệu\nTiền mặt\nNgười giúp việc làm mini-job, trên €2.550 một năm"
     },
     "de_craftsmen": {
       "allowed": "Tiền công và đi lại cho công việc sửa chữa nhà",
       "notAllowed": "Vật liệu và xây mới\nCông việc được nhà nước trợ cấp"
     },
     "de_energy": {
-      "allowed": "Toàn bộ chi phí cách nhiệt, cửa sổ hoặc hệ thống sưởi: khai lại trong mỗi năm của ba năm\nNhà của bạn, trên 10 năm tuổi",
+      "allowed": "Toàn bộ chi phí cách nhiệt, cửa sổ hoặc hệ thống sưởi: khai lại trong từng năm của ba năm, sáu phần bảy trong năm thứ ba\nNhà của chính bạn, trên 10 năm tuổi",
       "notAllowed": "Nhà bạn cho thuê\nCông việc được nhà nước trợ cấp"
     },
     "de_donations": {
@@ -2076,7 +2083,7 @@
       "notAllowed": "Hơn 40 km mỗi chiều mà không có lý do\nKhoản nơi làm việc đã hoàn trả"
     },
     "fr_home_help": {
-      "allowed": "Dọn dẹp, dạy kèm hoặc trông trẻ tại nhà bạn\nNăm đầu tiên bạn tự thuê người, thêm tối đa €3.000",
+      "allowed": "Dọn dẹp, dạy kèm hoặc trông trẻ tại nhà bạn",
       "notAllowed": "Tiền mặt\nKhoản giảm thuế đã trừ vào hóa đơn\nTrên €5.000 cho làm vườn, €3.000 cho hỗ trợ CNTT hoặc €500 cho sửa chữa nhỏ"
     },
     "fr_childcare": {
@@ -2341,7 +2348,7 @@
     },
     "it_furniture": {
       "allowed": "Mua cho nhà bạn đang sửa: khai lại toàn bộ chi phí trong mỗi năm của mười năm",
-      "notAllowed": "Không cải tạo\nTiền mặt"
+      "notAllowed": "Không có cải tạo\nTiền mặt\nThiết bị lớn mua từ 2027"
     },
     "it_school": {
       "allowed": "Học phí, căng tin, chuyến đi và xe buýt trường, từ mầm non đến trung học phổ thông",
@@ -2608,7 +2615,7 @@
       "notAllowed": "Đồ gia dụng\nChi phí đã được hoàn lại"
     },
     "pl_medicines": {
-      "allowed": "Thuốc do bác sĩ chuyên khoa khuyến nghị\n100 zł đầu tiên mỗi tháng không được tính",
+      "allowed": "Thuốc do bác sĩ chuyên khoa khuyên dùng: khai số tiền mỗi tháng vượt 100 zł",
       "notAllowed": "Thuốc không có lời khuyên của bác sĩ chuyên khoa"
     },
     "pl_mortgage": {
@@ -2776,7 +2783,7 @@
       "notAllowed": "Aktiesparekonto, có loại thuế riêng"
     },
     "dk_personal": {
-      "allowed": "Mọi người; phần không dùng hết chuyển cho vợ/chồng",
+      "allowed": "Mọi người; phần bạn không dùng hết chuyển cho vợ/chồng\nPhần vợ/chồng bạn không dùng hết không tính ở đây",
       "notAllowed": ""
     },
     "dk_employment": {
@@ -2992,11 +2999,11 @@
       "notAllowed": "INSS trên lương tháng 13\nINSS của người giúp việc"
     },
     "br_health": {
-      "allowed": "Bác sĩ, nha sĩ, nhà tâm lý, bệnh viện, xét nghiệm và gói bảo hiểm y tế",
+      "allowed": "Bác sĩ, nha sĩ, nhà tâm lý, bệnh viện, xét nghiệm và gói bảo hiểm sức khỏe, cho bạn và người phụ thuộc",
       "notAllowed": "Thuốc và vắc-xin ngoài hóa đơn bệnh viện\nPhần gói bảo hiểm đã hoàn trả"
     },
     "br_education": {
-      "allowed": "Học phí trường học, đại học, kỹ thuật và sau đại học",
+      "allowed": "Học phí trường học, đại học, kỹ thuật và sau đại học, cho bạn và người phụ thuộc",
       "notAllowed": "Lớp ngoại ngữ, âm nhạc và thể thao\nSách, đồng phục và khóa luyện thi"
     },
     "br_pension": {
@@ -3100,11 +3107,11 @@
       "notAllowed": "Nhà của bạn, hoặc nhà do vợ/chồng hay con sở hữu mà bạn ở\nThiếu PAN của chủ nhà khi tiền thuê trên ₹1 lakh"
     },
     "in_health": {
-      "allowed": "Phí bảo hiểm cho bạn, vợ/chồng và con, không trả bằng tiền mặt\nKhám sức khỏe, tối đa ₹5.000",
+      "allowed": "Phí bảo hiểm cho bạn, vợ/chồng và con, không phải tiền mặt\nKhám sức khỏe, tối đa ₹5.000\nChi phí y tế của người từ 60 tuổi trở lên không có bảo hiểm",
       "notAllowed": "Bảo hiểm do nơi làm việc trả\nBố mẹ vợ/chồng, anh chị em"
     },
     "in_health_parents": {
-      "allowed": "Phí bảo hiểm cho cha mẹ bạn, không trả bằng tiền mặt",
+      "allowed": "Phí bảo hiểm cho cha mẹ bạn, không phải tiền mặt\nChi phí y tế của cha hoặc mẹ từ 60 tuổi trở lên không có bảo hiểm",
       "notAllowed": "Bố mẹ vợ/chồng"
     },
     "in_home_loan": {
@@ -3308,7 +3315,7 @@
       "notAllowed": ""
     },
     "de_alimony": {
-      "allowed": "Tiền cấp dưỡng, có sự đồng ý của họ trên Anlage U\nBảo hiểm y tế bạn trả cho họ, cộng thêm",
+      "allowed": "Tiền cấp dưỡng, có sự đồng ý của họ trên Anlage U\nBảo hiểm y tế cơ bản của họ được cộng thêm, không tính ở đây",
       "notAllowed": "Tiền cấp dưỡng nuôi con\nMột khoản trả gộp"
     },
     "it_alimony": {

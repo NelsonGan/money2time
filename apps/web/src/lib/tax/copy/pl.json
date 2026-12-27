@@ -7,7 +7,9 @@
     "th_half_year": "Zeznanie półroczne (ภ.ง.ด.94)",
     "vn_rent_return": "Zeznanie z najmu (01/BĐS)",
     "vn_employer": "Rozlicza Cię pracodawca",
-    "vn_business_return": "Zeznanie z działalności (02/CNKD-TNCN)"
+    "vn_business_return": "Zeznanie z działalności (02/CNKD-TNCN)",
+    "cn_business_return": "Zeznanie dla firmy (经营所得 B表)",
+    "gb_register": "Powiadom HMRC, jeśli za zeszły rok nie złożono zeznania"
   },
   "deductions": "Odliczenia od dochodu",
   "sections": {
@@ -323,6 +325,7 @@
     "ca_age": "Kwota z tytułu wieku",
     "ca_pension": "Kwota z tytułu emerytury",
     "ca_disability": "Kwota z tytułu niepełnosprawności",
+    "ca_manitoba": "Świadczenie rodzinne Manitoby",
     "ca_saskatchewan": "Ulgi rodzinne w Saskatchewan",
     "ca_home_buyers": "Ulga na zakup mieszkania",
     "ca_workers_benefit": "Świadczenie dla pracujących",
@@ -1136,7 +1139,7 @@
       "notAllowed": "Spłata kapitału kredytu\nDrugie mieszkanie lub lokal w cenie powyżej limitu"
     },
     "kr_rent": {
-      "allowed": "Czynsz za mieszkanie, officetel lub goshiwon, gdzie masz meldunek\nPotwierdzenia przelewów i umowa najmu jako dowody",
+      "allowed": "Czynsz za mieszkanie, officetel lub goshiwon, gdzie masz meldunek\nPotwierdzenia przelewów i umowa najmu jako dowody\nOd 2027 r. młodzi pracownicy dostają 17%, tego tu nie liczymy",
       "notAllowed": "Kaucja\nWynagrodzenie powyżej 80 mln ₩ lub łączny dochód ze wszystkich źródeł powyżej 70 mln ₩\nCzynsz uwzględniony jako wydatek kartą"
     },
     "kr_umbrella": {
@@ -1148,7 +1151,7 @@
       "notAllowed": "Środki wypłacone w ciągu trzech lat"
     },
     "kr_medical_self": {
-      "allowed": "Szpital i leki dla Ciebie, osób od 65 lat, dzieci urodzonych od 2020 r. lub krewnego z niepełnosprawnością\nOkulary i ośrodek opieki poporodowej do właściwych limitów",
+      "allowed": "Szpital i leki dla Ciebie, osób od 65 lat, dzieci poniżej 6 lat na 1 stycznia lub krewnego z niepełnosprawnością\nOkulary i ośrodek opieki poporodowej do właściwych limitów",
       "notAllowed": "Kwoty zwrócone przez ubezpieczyciela\nChirurgia estetyczna i suplementy"
     },
     "kr_medical_family": {
@@ -1180,7 +1183,7 @@
       "notAllowed": "Konto małżonka"
     },
     "kr_irp": {
-      "allowed": "Własne wpłaty do IRP lub planu DC",
+      "allowed": "Własne wpłaty do IRP lub planu DC\nOd 2027 r. młodzi pracownicy dostają 15%, tego tu nie liczymy",
       "notAllowed": "Część opłacana przez pracodawcę"
     },
     "kr_donations": {
@@ -1333,7 +1336,7 @@
     },
     "jp_ideco": {
       "allowed": "Twoje wpłaty pobrane z konta w roku kalendarzowym",
-      "notAllowed": "Wpłaty na iDeCo małżonka\nSkładki pracodawcy"
+      "notAllowed": "Wpłaty na iDeCo małżonka\nSkładki pracodawcy, które obniżają też Twój własny limit"
     },
     "jp_mutual_aid": {
       "allowed": "Twoje wpłaty na 小規模企業共済",
@@ -1721,7 +1724,7 @@
     },
     "us_college": {
       "allowed": "Czesne, opłaty i podręczniki dla osoby studiującej co najmniej w połowie pełnego wymiaru",
-      "notAllowed": "Zakwaterowanie, wyżywienie i transport"
+      "notAllowed": "Zakwaterowanie, wyżywienie i transport\nWypłata ponad Twój podatek, dla większości studentów poniżej 24 lat"
     },
     "us_learning": {
       "allowed": "Czesne za kolejne lata studiów, studia magisterskie lub doktoranckie albo kurs zawodowy",
@@ -1788,7 +1791,7 @@
       "notAllowed": "Kary i odsetki naliczone przez ATO"
     },
     "au_super": {
-      "allowed": "Wpłaty z Twojego konta bankowego na własny fundusz\nFundusz potwierdził przyjęcie zawiadomienia o zamiarze odliczenia",
+      "allowed": "Wpłaty z Twojego konta bankowego na własny fundusz\nFundusz potwierdził przyjęcie zawiadomienia o zamiarze odliczenia\nPowyżej 250 000 $ dochodu i super łącznie dodatkowe 15% jest naliczane osobno",
       "notAllowed": "Salary sacrifice i część pracodawcy\nOd 67 lat, chyba że przepracowano 40 godzin w ciągu 30 dni. Od 75 lat bez wyjątków"
     },
     "au_income_protection": {
@@ -1857,6 +1860,10 @@
     },
     "ca_disability": {
       "allowed": "Każdy z zatwierdzonym T2201 oraz część przekazana przez dziecko",
+      "notAllowed": ""
+    },
+    "ca_manitoba": {
+      "allowed": "Ty, partner i Twoje dzieci, mniej przy rosnących dochodach",
       "notAllowed": ""
     },
     "ca_saskatchewan": {
@@ -1980,7 +1987,7 @@
       "notAllowed": "Ubrania na co dzień\nCo zwrócił pracodawca"
     },
     "de_second_home": {
-      "allowed": "Czynsz, opłaty i jeden powrót do domu tygodniowo",
+      "allowed": "Czynsz i opłaty, do 1 000 € miesięcznie\nJeden powrót do domu w tygodniu",
       "notAllowed": "Główne mieszkanie u rodziców, gdy nie dzielisz kosztów"
     },
     "de_union": {
@@ -2024,7 +2031,7 @@
       "notAllowed": "Późniejsze kształcenie: to koszt pracy"
     },
     "de_medical": {
-      "allowed": "Dentysta, leki na receptę, okulary i dom opieki",
+      "allowed": "Dentysta, leki na receptę, okulary i dom opieki\nRyczałt 900 € na podróże przy stopniu 80 lub 70 ze znakiem G; 4 500 € przy aG, H, Bl lub TBl",
       "notAllowed": "Co pokryło ubezpieczenie\nŻywność dietetyczna i koszty rozwodu"
     },
     "de_support": {
@@ -2033,14 +2040,14 @@
     },
     "de_household": {
       "allowed": "Sprzątaczka, ogrodnik lub opiekun, płatne przelewem",
-      "notAllowed": "Materiały\nGotówka"
+      "notAllowed": "Materiały\nGotówka\nPomocy domowej na minijob, powyżej 2 550 € rocznie"
     },
     "de_craftsmen": {
       "allowed": "Robocizna i dojazd przy pracach w domu",
       "notAllowed": "Materiały i budowa nowego domu\nPrace z dotacją publiczną"
     },
     "de_energy": {
-      "allowed": "Pełny koszt ocieplenia, okien lub ogrzewania: wpisz go ponownie w każdym z trzech lat\nTwój własny dom, starszy niż 10 lat",
+      "allowed": "Pełny koszt ocieplenia, okien lub ogrzewania: wpisz go ponownie w każdym z trzech lat, w trzecim sześć siódmych jego kwoty\nTwój własny dom, starszy niż 10 lat",
       "notAllowed": "Dom, który wynajmujesz\nPrace z dotacją publiczną"
     },
     "de_donations": {
@@ -2076,7 +2083,7 @@
       "notAllowed": "Ponad 40 km w jedną stronę bez uzasadnienia\nCo zwrócił pracodawca"
     },
     "fr_home_help": {
-      "allowed": "Sprzątanie, korepetycje lub opieka nad dziećmi w Twoim domu\nW pierwszym roku, gdy sam zatrudniasz osobę, do 3 000 € więcej",
+      "allowed": "Sprzątanie, korepetycje lub opieka nad dziećmi w Twoim domu",
       "notAllowed": "Gotówka\nUlga już odjęta od rachunku\nPonad 5 000 € za ogrodnictwo, 3 000 € za pomoc informatyczną lub 500 € za drobne naprawy"
     },
     "fr_childcare": {
@@ -2341,7 +2348,7 @@
     },
     "it_furniture": {
       "allowed": "Kupione do remontowanego mieszkania: wpisz pełny koszt ponownie w każdym z dziesięciu lat",
-      "notAllowed": "Bez remontu\nGotówka"
+      "notAllowed": "Bez remontu\nGotówka\nDuże sprzęty AGD kupione od 2027 r."
     },
     "it_school": {
       "allowed": "Opłaty, stołówka, wycieczki i autobus szkolny, od przedszkola do szkoły średniej",
@@ -2608,7 +2615,7 @@
       "notAllowed": "Sprzęt AGD\nZwrócone koszty"
     },
     "pl_medicines": {
-      "allowed": "Leki zalecone przez lekarza specjalistę\nPierwsze 100 zł miesięcznie nie wlicza się",
+      "allowed": "Leki zalecone przez lekarza specjalistę: wpisz to, co w każdym miesiącu kosztowało ponad 100 zł",
       "notAllowed": "Leki bez zalecenia specjalisty"
     },
     "pl_mortgage": {
@@ -2776,7 +2783,7 @@
       "notAllowed": "Aktiesparekonto, które ma własny podatek"
     },
     "dk_personal": {
-      "allowed": "Każdy; niewykorzystana część przechodzi na małżonka",
+      "allowed": "Każdy; niewykorzystana część przechodzi na małżonka\nTego, czego małżonek nie wykorzysta, tu nie liczymy",
       "notAllowed": ""
     },
     "dk_employment": {
@@ -2992,11 +2999,11 @@
       "notAllowed": "INSS od trzynastej pensji\nINSS pracownika domowego"
     },
     "br_health": {
-      "allowed": "Lekarze, dentyści, psychologowie, szpitale, badania i plany zdrowotne",
+      "allowed": "Lekarze, dentyści, psychologowie, szpitale, badania i plany zdrowotne, dla Ciebie i osób na Twoim utrzymaniu",
       "notAllowed": "Leki i szczepionki poza rachunkiem szpitalnym\nCo zwrócił plan"
     },
     "br_education": {
-      "allowed": "Opłaty za szkołę, uniwersytet, kursy techniczne i studia podyplomowe",
+      "allowed": "Opłaty za szkołę, uniwersytet, kursy techniczne i studia podyplomowe, dla Ciebie i osób na Twoim utrzymaniu",
       "notAllowed": "Zajęcia językowe, muzyczne i sportowe\nKsiążki, mundurki i kursy egzaminacyjne"
     },
     "br_pension": {
@@ -3100,11 +3107,11 @@
       "notAllowed": "Dom, którego jesteś właścicielem, lub którego właścicielem jest małżonek lub dziecko, gdy tam mieszkasz\nBrak PAN wynajmującego przy czynszu powyżej 100 000 ₹"
     },
     "in_health": {
-      "allowed": "Składki za Ciebie, małżonka i dzieci, nie gotówką\nBadania kontrolne, do 5 000 ₹",
+      "allowed": "Składki za Ciebie, małżonka i dzieci, nie gotówką\nBadania kontrolne, do 5 000 ₹\nRachunki medyczne każdej osoby od 60 lat bez ubezpieczenia",
       "notAllowed": "Ochrona opłacana przez pracodawcę\nTeściowie, rodzeństwo"
     },
     "in_health_parents": {
-      "allowed": "Składki za rodziców, nie gotówką",
+      "allowed": "Składki za rodziców, nie gotówką\nRachunki medyczne rodzica od 60 lat bez ubezpieczenia",
       "notAllowed": "Teściowie"
     },
     "in_home_loan": {
@@ -3308,7 +3315,7 @@
       "notAllowed": ""
     },
     "de_alimony": {
-      "allowed": "Alimenty, za jego zgodą na Anlage U\nSkładka na ubezpieczenie zdrowotne, którą za niego płacisz, dodatkowo",
+      "allowed": "Alimenty, za jego zgodą na Anlage U\nJego podstawowe ubezpieczenie zdrowotne dochodzi do tego, tu go nie liczymy",
       "notAllowed": "Alimenty na dziecko\nJednorazowa kwota"
     },
     "it_alimony": {

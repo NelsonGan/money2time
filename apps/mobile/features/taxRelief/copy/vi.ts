@@ -69,7 +69,7 @@ const vi = {
   tw_other_income:
     'Phần chịu thuế của lương hưu và thu nhập khác trong tờ khai của bạn, của vợ/chồng bạn cũng vậy. Với nhuận bút viết và thù lao diễn thuyết, 70% phần vượt quá NT$180.000 được tính. Lãi và cổ tức có dòng riêng.',
   de_other_income:
-    'Phần chịu thuế của lương hưu (Besteuerungsanteil), tiền bản quyền và thu nhập từ nước ngoài. Không khai lãi và cổ tức: các khoản này tính thuế riêng.',
+    'Phần chịu thuế của lương hưu (Besteuerungsanteil) trừ €102, tiền bản quyền và thu nhập từ nước ngoài. Không khai lãi và cổ tức: các khoản này tính thuế riêng.',
   kr_other_income:
     'Lương hưu công sau khoản giảm trừ riêng (연금소득공제), tiền bản quyền và thu nhập khác tính thuế cùng tiền lương. Không khai lãi và cổ tức: các khoản này tính thuế riêng.',
   th_other_income:
@@ -79,6 +79,8 @@ const vi = {
   pt_other_income: 'Lương hưu. Không khai lãi và cổ tức: các khoản này tính thuế riêng.',
   pension_free_income:
     'Thu nhập từ nước ngoài và mọi khoản khác tính thuế cùng tiền lương. Không khai lương hưu nhà nước vì không bị đánh thuế, cũng như lãi và cổ tức vì tính thuế riêng.',
+  tr_other_income:
+    'Thu nhập từ nước ngoài và các khoản khác tính thuế cùng tiền lương, cùng một nửa cổ tức của bạn khi nửa đó vượt hạn mức hằng năm (₺400.000 năm 2026). Không khai lương hưu nhà nước vì không chịu thuế, và tiền lãi vì được tính thuế riêng.',
   ua_income_abroad:
     'Thu nhập từ nước ngoài và khoản khác bị tính thuế cùng lương của bạn, phải kê khai trước ngày 30 tháng 4. Không khai lương hưu nhà nước vì không chịu thuế, cũng không khai lãi và cổ tức vì các khoản này tính thuế riêng.',
   payment_dates: 'Nếu bạn nộp thuế theo đợt',
@@ -86,6 +88,8 @@ const vi = {
   vn_rent_return: 'Tờ khai cho thuê bất động sản (01/BĐS)',
   vn_employer: 'Nơi làm việc quyết toán thuế thay bạn',
   vn_business_return: 'Tờ khai cho cá nhân kinh doanh (02/CNKD-TNCN)',
+  cn_business_return: 'Tờ khai cho kinh doanh (经营所得 B表)',
+  gb_register: 'Thông báo cho HMRC, nếu năm ngoái bạn chưa nộp tờ khai',
   instalment: 'Đợt {{n}} trên {{count}}',
   interim: 'Khoản tạm nộp',
   th_half_year: 'Tờ khai nửa năm (ภ.ง.ด.94)',
@@ -112,7 +116,8 @@ const vi = {
     'Thu nhập khác trên tờ khai. Bỏ qua lãi ngân hàng và cổ tức vì đã nộp thuế dứt điểm.',
   se_other_income:
     'Lương hưu và thu nhập từ lao động khác trên tờ khai. Trợ cấp ốm đau và chăm con có câu hỏi riêng, tiền lãi và cổ tức có mục riêng.',
-  no_other_income: 'Lương hưu. Tiền lãi và cổ tức có mục riêng.',
+  no_other_income:
+    'Lương hưu từ Nav hoặc nơi làm việc. Trợ cấp khuyết tật và AAP khai ở mục lương. Tiền lãi và cổ tức có dòng riêng.',
   dk_other_income:
     'Lương hưu, trợ cấp, SU và thu nhập khác không phải đóng AM-bidrag. Tiền lãi, cổ tức và lãi vốn có mục riêng.',
   br_other_income:
@@ -120,13 +125,13 @@ const vi = {
   mx_other_income:
     'Lãi thực trên sao kê năm của ngân hàng và thu nhập khác trên tờ khai. Chỉ tính phần lương hưu vượt 15 UMA mỗi ngày, khoảng $53.500 mỗi tháng. Cổ tức có mục riêng.',
   in_other_income:
-    'Tiền lãi, cổ tức và trợ cấp tuất tính thuế cùng tiền lương. Khai lương hưu do nơi làm việc chi trả ở mục lương. Bỏ qua lãi vốn, tiền trúng xổ số và tiền mã hóa.',
+    'Tiền lãi, cổ tức và trợ cấp tuất trừ một phần ba, tối đa ₹25.000 (₹15.000 theo chế độ cũ). Lương hưu do nơi làm việc chi trả khai ở mục lương. Bỏ qua lãi vốn, trúng xổ số và tiền mã hóa.',
   cn_other_income:
     'Phần chịu thuế của nhuận bút (56%) và tiền bản quyền (80%). Bỏ qua tiền lãi và cổ tức vì đã tính thuế tại nguồn.',
   nz_other_income:
     'NZ Super, lãi, cổ tức kèm khoản giảm thuế từ cổ tức của chúng, và thu nhập nhà thầu. Không khai thu nhập PIE và KiwiSaver: tính thuế riêng.',
   jp_other_income:
-    'Lương hưu công sau khi trừ khoản giảm trừ riêng (公的年金等控除), tiền bản quyền và thu nhập khác tính thuế cùng tiền lương. Bỏ qua tiền lãi và cổ tức vì được tính thuế riêng.',
+    'Lương hưu công sau khi trừ khoản giảm trừ riêng (公的年金等控除), và trừ thêm ¥100.000 nếu bạn cũng có tiền lương, tiền bản quyền và thu nhập khác tính thuế cùng tiền lương. Bỏ qua tiền lãi và cổ tức vì được tính thuế riêng.',
   section: {
     donations: 'Quyên góp',
   },
@@ -259,7 +264,18 @@ const vi = {
     ph_substituted:
       'Bạn chỉ làm cho một nơi cả năm, đã được khấu trừ đúng số thuế, không có thu nhập khác và vợ/chồng bạn cũng vậy? Khi đó, {{document}} do nơi làm việc cấp được xem là tờ khai của bạn. Bạn không cần nộp gì thêm.',
     ph_open: 'Mở {{form}} trong bộ phần mềm {{portal}} và điền {{login}} của bạn.',
+    br_parts: 'Phải nộp hơn R$100? Có thể chia tối đa 8 kỳ hằng tháng, tính lãi từ kỳ thứ hai.',
     ph_half: 'Phải nộp trên ₱2.000? Bạn có thể để đến ngày 15/10 mới nộp một nửa.',
+    gb_no_return:
+      'Nếu chỉ có tiền lương, bạn có thể không cần nộp tờ khai: khai chi phí công việc và ưu đãi lương hưu trực tuyến, lùi tối đa bốn năm.',
+    gb_digital:
+      'Nếu thu nhập từ kinh doanh và cho thuê trước chi phí vượt {{limit}} một năm, hãy dùng phần mềm cho Making Tax Digital: hạn cập nhật là 7/8, 7/11, 7/2 và 7/5.',
+    nz_acc: 'ACC tự thu phí kinh doanh của bạn: khoản này không được tính ở đây.',
+    id_rent:
+      'Thuế 10% trên tiền thuê phải nộp chậm nhất ngày 15 của tháng sau khi bạn nhận tiền, trừ khi công ty thuê nhà của bạn đã khấu trừ.',
+    vn_vat:
+      'Kinh doanh hoặc cho thuê trên ₫1 tỷ một năm còn phải nộp thuế GTGT, khoản này không được tính ở đây.',
+    cn_rent_monthly: 'Tiền thuê không nằm trong tờ khai này: hãy khai trong 15 ngày sau mỗi tháng.',
     tr_payroll:
       'Nộp biên lai bảo hiểm, chứng từ đóng đoàn phí công đoàn và giấy xác nhận khuyết tật cho nơi làm việc để được tính vào bảng lương hằng tháng.',
     tr_no_return:
@@ -352,7 +368,7 @@ const vi = {
     },
     kr_expense_rate: {
       title: 'Tỷ lệ chi phí đơn giản theo mã ngành',
-      info: 'Dùng tỷ lệ 단순경비율 trên Hometax cho mã ngành của bạn, 64,1% với dịch vụ cá nhân khác. Doanh thu năm trước phải dưới ₩36 triệu hoặc năm đầu dưới ₩75 triệu. Nếu không, nhập 0 và thêm chi phí thực tế.',
+      info: 'Tỷ lệ 단순경비율 Hometax hiển thị cho mã của bạn; 64,1% với dịch vụ cá nhân khác. Áp dụng khi doanh thu năm trước dưới ₩36 triệu, hoặc năm đầu dưới ₩75 triệu: nếu không, nhập 0 và thêm chi phí thực tế. Khi không có lương, quyên góp từ thiện là một chi phí như vậy.',
     },
     kr_small_firm: {
       title: 'Giảm thuế thu nhập cho người làm ở doanh nghiệp nhỏ',
@@ -402,11 +418,15 @@ const vi = {
     th_senior: {
       title: 'Bạn đã đủ 65 tuổi hoặc có thẻ người khuyết tật không?',
     },
+    th_spouse_senior: {
+      title: 'Vợ/chồng bạn từ 65 tuổi trở lên, hoặc có thẻ khuyết tật?',
+    },
     th_trade: {
       title: 'Bạn kinh doanh ngành gì?',
       info: 'Hầu hết các ngành được trừ chi phí theo tỷ lệ cố định mà không cần biên lai. Nếu chi phí thực tế cao hơn thì được tính theo thực tế.',
       options: {
         shop: 'Bán hàng, ăn uống hoặc vận tải',
+        freelance: 'Thù lao tự do hoặc hoa hồng',
         profession: 'Luật, kỹ thuật hoặc kế toán',
         medicine: 'Y khoa hoặc mỹ thuật',
         other: 'Ngành khác',
@@ -432,7 +452,7 @@ const vi = {
     },
     jp_blue: {
       title: 'Bạn ghi sổ kế toán theo cách nào?',
-      info: 'Tờ khai xanh cần được cơ quan thuế chấp thuận chậm nhất ngày 15/3 của năm đó.',
+      info: 'Tờ khai xanh cần được cơ quan thuế chấp thuận chậm nhất ngày 15/3 của năm đó. Với tiền thuê từ dưới khoảng mười phòng hoặc năm căn nhà, hãy chọn sổ sách đơn giản.',
       options: {
         white: 'Tờ khai trắng',
         simple: 'Tờ khai xanh, ghi sổ đơn giản',
@@ -490,6 +510,9 @@ const vi = {
       title: 'Tỷ lệ chi phí làm tự do',
       info: 'Nếu không ghi sổ, chi phí được tính theo tỷ lệ chuẩn, 20% cho đại lý và lập trình viên, 30% cho luật sư, 35% cho kế toán, 45% cho nghệ sĩ biểu diễn. Nếu chi phí thực tế cao hơn thì tính theo thực tế.',
     },
+    tw_couple_70: {
+      title: 'Một trong hai người có từ 70 tuổi trở lên không?',
+    },
     tw_rents: {
       title: 'Bạn có thuê nhà để ở không?',
       info: 'Hộ gia đình không được sở hữu nhà, trừ khi bạn thuê nhà ở nơi khác để làm việc, học tập hoặc chữa bệnh. Tiền thuê không còn được tính khi có thu nhập nào bị đánh thuế 20%.',
@@ -539,6 +562,17 @@ const vi = {
       title: 'Bạn có được hưởng Rental Income Relief không?',
       info: 'Áp dụng cho nhà cho thuê đã đăng ký với RTB và được bạn tiếp tục cho thuê trong 4 năm.',
     },
+    ie_side_income: {
+      title:
+        'Thu nhập ngoài lương của bạn có trên €5.000 sau chi phí, hoặc €30.000 trước chi phí không?',
+      info: 'Nếu có, bạn nộp Form 11. Dưới mức đó, Revenue thu thuế qua các khoản giảm thuế của bạn.',
+    },
+    ie_spouse_welfare: {
+      title: 'Lương hưu nhà nước hoặc phúc lợi khác chịu thuế của vợ/chồng bạn',
+    },
+    ie_spouse_card: {
+      title: 'Vợ/chồng bạn từ 70 tuổi trở lên, hoặc có thẻ y tế đầy đủ?',
+    },
     ie_medical_card: {
       title: 'Bạn có thẻ y tế toàn diện không?',
       info: 'Thẻ này giúp giảm USC nếu thu nhập của bạn từ €60.000 trở xuống.',
@@ -554,9 +588,12 @@ const vi = {
     ie_people: {
       title: 'Bạn thuộc những trường hợp nào?',
     },
+    us_spouse_plan: {
+      title: 'Vợ/chồng bạn có chương trình hưu trí tại nơi làm việc không?',
+    },
     us_status: {
       title: 'Tình trạng khai thuế',
-      info: 'Chủ hộ là người không có vợ/chồng và trả hơn một nửa chi phí của căn nhà ở cùng con hoặc người thân. Người góa vợ/chồng có con có thể chọn khai chung trong 2 năm.',
+      info: 'Chủ hộ: chưa kết hôn và chi hơn một nửa chi phí cho nhà ở chung với con hoặc người thân. Người góa bụa có con có thể chọn Khai chung trong hai năm. Khai riêng: nếu vợ/chồng bạn khai chi tiết các khoản trừ, bạn không có mức giảm trừ tiêu chuẩn.',
       options: {
         single: 'Độc thân',
         joint: 'Đã kết hôn, khai chung',
@@ -625,7 +662,7 @@ const vi = {
     },
     ca_province: {
       title: 'Tỉnh cư trú vào ngày 31/12',
-      info: 'Tỉnh cư trú quyết định thuế tỉnh của bạn. Quebec có tờ khai riêng (TP-1) nên nếu bạn ở Quebec, ứng dụng chỉ tính phần liên bang.',
+      info: 'Quyết định thuế tỉnh bang của bạn. Quebec có tờ khai riêng (TP-1), nên với Quebec phần này chỉ gồm tờ khai liên bang. Ở Alberta, Quebec và Nunavut, trợ cấp người lao động có mức riêng, không được tính ở đây.',
     },
     ca_age: {
       title: 'Tuổi của bạn vào ngày 31/12',
@@ -648,6 +685,10 @@ const vi = {
       title: 'Thu nhập ròng của bạn đời',
       info: 'Dòng 23600 trên tờ khai của người đó. Nhập 0 nếu không có.',
     },
+    ca_partner_work: {
+      title: 'Thu nhập từ công việc của bạn đời',
+      info: 'Chỉ gồm tiền lương và lợi nhuận. Khoản này được tính cho trợ cấp người lao động.',
+    },
     ca_children: {
       title: 'Con sống cùng bạn',
     },
@@ -669,6 +710,16 @@ const vi = {
       options: {
         single: 'Khai riêng',
         joint: 'Khai chung với vợ/chồng',
+      },
+    },
+    de_hebesatz: {
+      title: 'Thuế suất thương mại của thị trấn bạn (Hebesatz)',
+      info: 'Ghi trên thông báo thuế thương mại của bạn, ví dụ 400%. Để 0 với nghề tự do vì không phải nộp.',
+    },
+    de_turned_64: {
+      title: 'Bạn tròn 64 tuổi vào năm nào?',
+      options: {
+        no: 'Chưa, hoặc trong năm nay',
       },
     },
     de_church: {
@@ -723,13 +774,22 @@ const vi = {
         books: 'Chi phí thực tế (régime réel)',
       },
     },
+    fr_maintenance_received: {
+      title: 'Tiền cấp dưỡng bạn nhận',
+      info: 'Trong thu nhập khác của bạn, phần nhận dưới dạng pension alimentaire. Mức sàn của khoản mười phần trăm chỉ áp dụng cho lương hưu.',
+    },
+    fr_first_hire: {
+      title: 'Đây có phải năm đầu bạn tự thuê người giúp việc tại nhà?',
+      info: 'Nếu có, được tính thêm €3.000.',
+    },
     fr_letting: {
       title: 'Tiền cho thuê của bạn được tính thuế thế nào?',
       info: 'Thuế tính trên một tỷ lệ tiền thuê cố định, bất kể chi phí thực tế. Áp dụng cho tiền thuê tối đa €15.000/năm với nhà không có nội thất, €83.600/năm với nhà có nội thất.',
       options: {
         bare: 'Không có nội thất, micro-foncier',
         furnished: 'Có nội thất, micro-BIC',
-        books: 'Chi phí thực tế (régime réel)',
+        books: 'Không nội thất, chi phí thực tế (régime réel)',
+        furnishedBooks: 'Có nội thất, chi phí thực tế (régime réel)',
       },
     },
     fr_home: {
@@ -773,7 +833,13 @@ const vi = {
     },
     nl_annuity_room: {
       title: 'Hạn mức đóng niên kim (jaarruimte)',
-      info: 'Dùng công cụ tính của Belastingdienst. Nếu để 0, chỉ áp dụng mức tối đa theo luật.',
+      info: 'Lấy từ công cụ tính của Belastingdienst. Nếu là 0, mức này bằng 30% thu nhập của bạn vượt một ngưỡng nhất định; nếu có lương hưu từ nơi làm việc, hạn mức của bạn nhỏ hơn.',
+    },
+    nl_born_1945: {
+      title: 'Bạn sinh trước năm 1946?',
+    },
+    nl_partner_pensioner: {
+      title: 'Bạn đời của bạn đã đến tuổi nhận lương hưu nhà nước (AOW) chưa?',
     },
     nl_partner: {
       title: 'Bạn có bạn đời theo quy định thuế không?',
@@ -1003,7 +1069,7 @@ const vi = {
     },
     ph_regime: {
       title: 'Thu nhập kinh doanh của bạn được tính thuế thế nào?',
-      info: 'Chọn trong quý đầu và áp dụng cả năm. Nếu doanh thu vượt ₱3 triệu, áp dụng thuế suất thông thường thay cho mức 8%. Với hai cách còn lại, bạn còn phải nộp thuế theo tỷ lệ 3% mỗi quý trừ khi đã đăng ký VAT.',
+      info: 'Chọn trong quý đầu và áp dụng cả năm. Nếu doanh thu trên ₱3 triệu, mức 8% không áp dụng mà áp dụng thuế suất thông thường. Với hai cách còn lại, bạn còn phải nộp thuế theo tỷ lệ 3% mỗi quý, trừ khi đã đăng ký thuế GTGT. Nhà cho thuê đến ₱15.000 một tháng được miễn khoản này.',
       options: {
         eight: '8% doanh thu',
         standard: 'Giảm trừ tiêu chuẩn 40% doanh thu',
@@ -1049,6 +1115,10 @@ const vi = {
         joint: 'Khai chung với vợ/chồng',
         parent: 'Khai với tư cách cha/mẹ đơn thân',
       },
+    },
+    pl_married: {
+      title: 'Bạn đã kết hôn suốt cả năm?',
+      info: 'Với một con, thu nhập của cả hai vợ chồng quyết định mức giảm trừ cho con.',
     },
     pl_children: {
       title: 'Con bạn khai giảm trừ',
@@ -1159,9 +1229,14 @@ const vi = {
         third: 'Mức ba',
       },
     },
+    tr_young: {
+      title:
+        'Đây có phải việc kinh doanh đầu tiên của bạn, bắt đầu trước 29 tuổi và trong ba năm qua?',
+      info: 'Nếu có, một phần lợi nhuận nhất định được miễn thuế mỗi năm.',
+    },
     tr_letting: {
       title: 'Bạn trừ chi phí nào vào tiền cho thuê?',
-      info: 'Nếu chọn mức cố định 15%, bạn phải áp dụng trong 2 năm.',
+      info: 'Chọn mức cố định mười lăm phần trăm sẽ ràng buộc bạn trong hai năm. Tiền lãi vay mua nhà cho thuê không được tính là chi phí.',
       options: {
         flat: 'Cố định 15%',
         actual: 'Chi phí thực tế',
@@ -1179,6 +1254,10 @@ const vi = {
         general: 'Chế độ chung',
         professional: 'Hành nghề độc lập',
       },
+    },
+    ua_abroad: {
+      title: 'Bạn có thu nhập từ nước ngoài không?',
+      info: 'Nếu có, bạn phải nộp tờ khai chậm nhất ngày 30/4.',
     },
     ua_work: {
       title: 'Ai trả lương cho bạn?',
@@ -1224,7 +1303,7 @@ const vi = {
     },
     in_regime: {
       title: 'Chế độ thuế',
-      info: 'Chế độ mới là mặc định và hầu như không cho khai giảm trừ. Bạn có thể chọn chế độ cũ khi nộp tờ khai đúng hạn.',
+      info: 'Chế độ mới là chế độ tiêu chuẩn và gần như không cho phép khai giảm trừ. Chế độ cũ được chọn trong tờ khai nộp đúng hạn. Nếu có kinh doanh, lựa chọn đó được giữ và chỉ bỏ được một lần.',
       options: {
         best: 'Chế độ có số thuế thấp hơn',
         new: 'Chế độ mới',
@@ -1236,7 +1315,7 @@ const vi = {
     },
     in_trade: {
       title: 'Thu nhập kinh doanh của bạn được tính thuế thế nào?',
-      info: 'Cơ sở kinh doanh nhỏ được tính lợi nhuận theo tỷ lệ doanh thu cố định mà không cần ghi sổ. Doanh thu tối đa ₹50 lakh cho nghề chuyên môn và ₹2 crore cho các ngành khác.',
+      info: 'Cơ sở kinh doanh nhỏ được tính một tỷ lệ cố định của doanh thu là lợi nhuận mà không cần ghi sổ: nghề chuyên môn đến ₹50 lakh, ngành khác đến ₹2 crore, hoặc ₹75 lakh và ₹3 crore với tiền mặt tối đa 5%. Trên mức đó phải ghi sổ.',
       options: {
         profession: 'Nghề chuyên môn, 50% doanh thu',
         online: 'Kinh doanh nhận tiền qua ngân hàng, 6%',
@@ -1355,6 +1434,10 @@ const vi = {
     au_partner_senior: {
       title: 'Bạn đời của bạn cũng đủ điều kiện hưởng Age Pension phải không?',
       info: 'Khi đó, phần giảm thuế cho người cao tuổi mà bạn đời chưa dùng hết sẽ chuyển cho bạn.',
+    },
+    es_loyal_giver: {
+      title: 'Hai năm qua, mỗi năm bạn có tặng cùng các tổ chức đó số tiền như nhau không?',
+      info: 'Nếu có, 45% khoản tặng trên €250 được trừ vào thuế của bạn, thay vì 40%.',
     },
     es_disability: {
       title: 'Bạn có giấy xác nhận khuyết tật không?',
@@ -1541,13 +1624,13 @@ const vi = {
     no_special: 'Từ 12 tuổi, cần chăm sóc đặc biệt',
     dk_supported: 'Con sống nơi khác được bạn cấp dưỡng',
     ua_insured: 'Vợ/chồng, cha mẹ hoặc con mà bạn đóng bảo hiểm nhân thọ hoặc lương hưu',
-    br_pupils: 'Người được bạn đóng học phí, kể cả bạn',
+    br_pupils: 'Bạn và những người phụ thuộc mà bạn đóng học phí',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
     mx_secondary: 'Secundaria',
     mx_technical: 'Profesional técnico',
     mx_high: 'Bachillerato',
-    mx_relatives: 'Người thân có thu nhập thấp',
+    mx_relatives: 'Vợ/chồng, cha mẹ, ông bà, con hoặc cháu có thu nhập thấp',
     cn_whole: 'Tôi khai toàn bộ',
     cn_shared: 'Mỗi người khai một nửa',
     cn_siblings: 'Anh chị em',
@@ -1807,7 +1890,7 @@ const vi = {
     kr_rent: {
       title: 'Tiền thuê nhà hằng tháng',
       allowed:
-        'Tiền thuê căn hộ, officetel hoặc goshiwon nơi bạn đăng ký cư trú\nChứng từ chuyển khoản và hợp đồng thuê để chứng minh',
+        'Tiền thuê căn hộ, officetel hoặc goshiwon nơi bạn đăng ký cư trú\nChuyển khoản và hợp đồng thuê làm chứng từ\nTừ 2027 người lao động trẻ được 17%, không tính ở đây',
       not_allowed:
         'Tiền đặt cọc\nLương trên ₩80 triệu hoặc tổng thu nhập các nguồn trên ₩70 triệu\nTiền thuê đã tính vào chi tiêu qua thẻ',
     },
@@ -1824,7 +1907,7 @@ const vi = {
     kr_medical_self: {
       title: 'Y tế cho bạn, người 65+, trẻ nhỏ',
       allowed:
-        'Viện phí và tiền thuốc cho bạn, người từ 65 tuổi, con sinh từ năm 2020 hoặc người thân khuyết tật\nKính mắt và chi phí tại trung tâm chăm sóc sau sinh theo từng hạn mức',
+        'Viện phí và thuốc cho bạn, người từ 65 tuổi trở lên, con dưới 6 tuổi vào ngày 1/1, hoặc người thân khuyết tật\nKính mắt và trung tâm chăm sóc sau sinh, trong giới hạn của chúng',
       not_allowed: 'Khoản bảo hiểm đã hoàn trả\nPhẫu thuật thẩm mỹ và thực phẩm bổ sung',
     },
     kr_medical_family: {
@@ -1866,7 +1949,8 @@ const vi = {
     },
     kr_irp: {
       title: 'Tài khoản hưu trí (IRP)',
-      allowed: 'Tiền bạn tự đóng vào IRP hoặc chương trình DC',
+      allowed:
+        'Khoản bạn tự đóng vào IRP hoặc chương trình DC\nTừ 2027 người lao động trẻ được 15%, không tính ở đây',
       not_allowed: 'Phần nơi làm việc đóng',
     },
     kr_donations: {
@@ -2052,7 +2136,8 @@ const vi = {
     jp_ideco: {
       title: 'iDeCo',
       allowed: 'Khoản bạn tự đóng đã được trích từ tài khoản trong năm dương lịch',
-      not_allowed: 'Khoản đóng vào iDeCo của vợ/chồng\nKhoản nơi làm việc đóng',
+      not_allowed:
+        'Khoản đóng vào iDeCo của vợ/chồng\nKhoản đóng góp của nơi làm việc, cũng làm giảm hạn mức của chính bạn',
     },
     jp_mutual_aid: {
       title: 'Quỹ tương trợ doanh nghiệp nhỏ',
@@ -2535,7 +2620,8 @@ const vi = {
     us_college: {
       title: '4 năm đầu đại học',
       allowed: 'Học phí, lệ phí và giáo trình cho sinh viên học ít nhất nửa thời gian',
-      not_allowed: 'Tiền ăn ở và đi lại',
+      not_allowed:
+        'Tiền phòng, ăn uống và đi lại\nKhoản hoàn vượt quá số thuế của bạn, với phần lớn sinh viên dưới 24 tuổi',
     },
     us_learning: {
       title: 'Khóa học khác',
@@ -2620,7 +2706,7 @@ const vi = {
     au_super: {
       title: 'Super cá nhân',
       allowed:
-        'Tiền từ tài khoản ngân hàng của bạn chuyển vào quỹ của bạn\nQuỹ đã xác nhận thông báo ý định khai giảm trừ của bạn',
+        'Khoản nộp từ tài khoản ngân hàng của bạn vào quỹ của chính bạn\nQuỹ đã xác nhận thông báo ý định của bạn\nTrên $250.000 tổng thu nhập và super, 15% nữa được tính riêng',
       not_allowed:
         'Salary sacrifice và phần nơi làm việc đóng\nTừ 67 tuổi trừ khi đã làm 40 giờ trong 30 ngày, từ 75 tuổi không được tính',
     },
@@ -2699,6 +2785,10 @@ const vi = {
     ca_disability: {
       title: 'Mức cho người khuyết tật',
       allowed: 'Người có T2201 được duyệt và phần con chuyển cho bạn',
+    },
+    ca_manitoba: {
+      title: 'Trợ cấp gia đình Manitoba',
+      allowed: 'Bạn, bạn đời và con của bạn, giảm dần khi thu nhập tăng',
     },
     ca_saskatchewan: {
       title: 'Mức cho gia đình ở Saskatchewan',
@@ -2852,7 +2942,7 @@ const vi = {
     },
     de_second_home: {
       title: 'Nhà ở thứ hai vì công việc',
-      allowed: 'Tiền thuê, phí dịch vụ và một chuyến về nhà mỗi tuần',
+      allowed: 'Tiền thuê và phí, tối đa €1.000 một tháng\nMột chuyến về nhà mỗi tuần',
       not_allowed: 'Nhà chính ở với bố mẹ mà bạn không chia sẻ chi phí',
     },
     de_union: {
@@ -2908,7 +2998,8 @@ const vi = {
     },
     de_medical: {
       title: 'Chi phí y tế',
-      allowed: 'Nha sĩ, thuốc kê đơn, kính mắt và viện dưỡng lão',
+      allowed:
+        'Nha sĩ, thuốc kê đơn, kính mắt và viện dưỡng lão\nMức cố định €900 cho đi lại với mức độ 80, hoặc 70 có ký hiệu G; €4.500 với aG, H, Bl hoặc TBl',
       not_allowed: 'Phần bảo hiểm đã trả\nThực phẩm ăn kiêng và chi phí ly hôn',
     },
     de_support: {
@@ -2919,7 +3010,7 @@ const vi = {
     de_household: {
       title: 'Giúp việc tại nhà',
       allowed: 'Người dọn dẹp, làm vườn hoặc chăm sóc, trả bằng chuyển khoản',
-      not_allowed: 'Vật liệu\nTiền mặt',
+      not_allowed: 'Vật liệu\nTiền mặt\nNgười giúp việc làm mini-job, trên €2.550 một năm',
     },
     de_craftsmen: {
       title: 'Thợ thủ công',
@@ -2929,7 +3020,7 @@ const vi = {
     de_energy: {
       title: 'Cải tạo tiết kiệm năng lượng',
       allowed:
-        'Toàn bộ chi phí cách nhiệt, cửa sổ hoặc hệ thống sưởi: khai lại trong mỗi năm của ba năm\nNhà của bạn, trên 10 năm tuổi',
+        'Toàn bộ chi phí cách nhiệt, cửa sổ hoặc hệ thống sưởi: khai lại trong từng năm của ba năm, sáu phần bảy trong năm thứ ba\nNhà của chính bạn, trên 10 năm tuổi',
       not_allowed: 'Nhà bạn cho thuê\nCông việc được nhà nước trợ cấp',
     },
     de_donations: {
@@ -2970,8 +3061,7 @@ const vi = {
     },
     fr_home_help: {
       title: 'Giúp việc tại nhà',
-      allowed:
-        'Dọn dẹp, dạy kèm hoặc trông trẻ tại nhà bạn\nNăm đầu tiên bạn tự thuê người, thêm tối đa €3.000',
+      allowed: 'Dọn dẹp, dạy kèm hoặc trông trẻ tại nhà bạn',
       not_allowed:
         'Tiền mặt\nKhoản giảm thuế đã trừ vào hóa đơn\nTrên €5.000 cho làm vườn, €3.000 cho hỗ trợ CNTT hoặc €500 cho sửa chữa nhỏ',
     },
@@ -3298,7 +3388,7 @@ const vi = {
     it_furniture: {
       title: 'Đồ nội thất và thiết bị',
       allowed: 'Mua cho nhà bạn đang sửa: khai lại toàn bộ chi phí trong mỗi năm của mười năm',
-      not_allowed: 'Không cải tạo\nTiền mặt',
+      not_allowed: 'Không có cải tạo\nTiền mặt\nThiết bị lớn mua từ 2027',
     },
     it_school: {
       title: 'Trường học',
@@ -3628,7 +3718,7 @@ const vi = {
     },
     pl_medicines: {
       title: 'Thuốc cho người khuyết tật',
-      allowed: 'Thuốc do bác sĩ chuyên khoa khuyến nghị\n100 zł đầu tiên mỗi tháng không được tính',
+      allowed: 'Thuốc do bác sĩ chuyên khoa khuyên dùng: khai số tiền mỗi tháng vượt 100 zł',
       not_allowed: 'Thuốc không có lời khuyên của bác sĩ chuyên khoa',
     },
     pl_mortgage: {
@@ -3833,7 +3923,8 @@ const vi = {
     },
     dk_personal: {
       title: 'Giảm trừ cá nhân',
-      allowed: 'Mọi người; phần không dùng hết chuyển cho vợ/chồng',
+      allowed:
+        'Mọi người; phần bạn không dùng hết chuyển cho vợ/chồng\nPhần vợ/chồng bạn không dùng hết không tính ở đây',
     },
     dk_employment: {
       title: 'Giảm trừ việc làm',
@@ -4096,12 +4187,13 @@ const vi = {
     },
     br_health: {
       title: 'Sức khỏe',
-      allowed: 'Bác sĩ, nha sĩ, nhà tâm lý, bệnh viện, xét nghiệm và gói bảo hiểm y tế',
+      allowed:
+        'Bác sĩ, nha sĩ, nhà tâm lý, bệnh viện, xét nghiệm và gói bảo hiểm sức khỏe, cho bạn và người phụ thuộc',
       not_allowed: 'Thuốc và vắc-xin ngoài hóa đơn bệnh viện\nPhần gói bảo hiểm đã hoàn trả',
     },
     br_education: {
       title: 'Giáo dục',
-      allowed: 'Học phí trường học, đại học, kỹ thuật và sau đại học',
+      allowed: 'Học phí trường học, đại học, kỹ thuật và sau đại học, cho bạn và người phụ thuộc',
       not_allowed: 'Lớp ngoại ngữ, âm nhạc và thể thao\nSách, đồng phục và khóa luyện thi',
     },
     br_pension: {
@@ -4237,12 +4329,13 @@ const vi = {
     in_health: {
       title: 'Bảo hiểm y tế',
       allowed:
-        'Phí bảo hiểm cho bạn, vợ/chồng và con, không trả bằng tiền mặt\nKhám sức khỏe, tối đa ₹5.000',
+        'Phí bảo hiểm cho bạn, vợ/chồng và con, không phải tiền mặt\nKhám sức khỏe, tối đa ₹5.000\nChi phí y tế của người từ 60 tuổi trở lên không có bảo hiểm',
       not_allowed: 'Bảo hiểm do nơi làm việc trả\nBố mẹ vợ/chồng, anh chị em',
     },
     in_health_parents: {
       title: 'Bảo hiểm y tế cho cha mẹ',
-      allowed: 'Phí bảo hiểm cho cha mẹ bạn, không trả bằng tiền mặt',
+      allowed:
+        'Phí bảo hiểm cho cha mẹ bạn, không phải tiền mặt\nChi phí y tế của cha hoặc mẹ từ 60 tuổi trở lên không có bảo hiểm',
       not_allowed: 'Bố mẹ vợ/chồng',
     },
     in_home_loan: {
@@ -4502,7 +4595,7 @@ const vi = {
     de_alimony: {
       title: 'Cấp dưỡng cho vợ/chồng cũ',
       allowed:
-        'Tiền cấp dưỡng, có sự đồng ý của họ trên Anlage U\nBảo hiểm y tế bạn trả cho họ, cộng thêm',
+        'Tiền cấp dưỡng, có sự đồng ý của họ trên Anlage U\nBảo hiểm y tế cơ bản của họ được cộng thêm, không tính ở đây',
       not_allowed: 'Tiền cấp dưỡng nuôi con\nMột khoản trả gộp',
     },
     it_alimony: {

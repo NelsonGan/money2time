@@ -7,7 +7,9 @@
     "th_half_year": "Halfjaaraangifte (ภ.ง.ด.94)",
     "vn_rent_return": "Aangifte huurinkomsten (01/BĐS)",
     "vn_employer": "Je werkgever regelt de afrekening",
-    "vn_business_return": "Aangifte bedrijfsinkomsten (02/CNKD-TNCN)"
+    "vn_business_return": "Aangifte bedrijfsinkomsten (02/CNKD-TNCN)",
+    "cn_business_return": "Aangifte voor een bedrijf (经营所得 B表)",
+    "gb_register": "Meld je bij HMRC, als je vorig jaar geen aangifte deed"
   },
   "deductions": "Aftrekposten",
   "sections": {
@@ -323,6 +325,7 @@
     "ca_age": "Leeftijdsbedrag",
     "ca_pension": "Pensioenbedrag",
     "ca_disability": "Bedrag voor beperking",
+    "ca_manitoba": "Gezinsuitkering Manitoba",
     "ca_saskatchewan": "Gezinsbedragen Saskatchewan",
     "ca_home_buyers": "Bedrag voor huiskopers",
     "ca_workers_benefit": "Toeslag voor werkenden",
@@ -1136,7 +1139,7 @@
       "notAllowed": "Aflossingen op de lening zelf\nEen tweede woning, of een woning boven de prijsgrens"
     },
     "kr_rent": {
-      "allowed": "Huur voor een flat, officetel of goshiwon waar je staat ingeschreven\nOverschrijvingen en het huurcontract als bewijs",
+      "allowed": "Huur voor een flat, officetel of goshiwon waar je staat ingeschreven\nOverschrijvingen en het huurcontract als bewijs\nVanaf 2027 krijgen jonge werknemers 17%, dat telt hier niet mee",
       "notAllowed": "De borg\nLoon boven ₩ 80 miljoen, of inkomen van alle soorten boven ₩ 70 miljoen\nHuur die al als kaartuitgave meetelt"
     },
     "kr_umbrella": {
@@ -1148,7 +1151,7 @@
       "notAllowed": "Geld dat binnen drie jaar is opgenomen"
     },
     "kr_medical_self": {
-      "allowed": "Ziekenhuis en medicijnen voor jou, iedereen van 65 jaar of ouder, kinderen geboren vanaf 2020, of een familielid met een beperking\nEen bril en een kraamcentrum, tot de limiet",
+      "allowed": "Ziekenhuis en medicijnen voor jou, iedereen van 65 jaar of ouder, kinderen jonger dan 6 op 1 januari, of een familielid met een beperking\nEen bril en een kraamcentrum, tot de limiet",
       "notAllowed": "Wat de verzekering terugbetaalde\nCosmetische chirurgie en supplementen"
     },
     "kr_medical_family": {
@@ -1180,7 +1183,7 @@
       "notAllowed": "De rekening van een partner"
     },
     "kr_irp": {
-      "allowed": "Je eigen stortingen op een IRP- of DC-regeling",
+      "allowed": "Je eigen stortingen op een IRP- of DC-regeling\nVanaf 2027 krijgen jonge werknemers 15%, dat telt hier niet mee",
       "notAllowed": "Het aandeel van je werkgever"
     },
     "kr_donations": {
@@ -1333,7 +1336,7 @@
     },
     "jp_ideco": {
       "allowed": "Je eigen betalingen die in het kalenderjaar zijn afgeschreven",
-      "notAllowed": "Betalingen op de iDeCo van een partner\nDe bijdragen van je werkgever"
+      "notAllowed": "Betalingen op de iDeCo van een partner\nDe bijdragen van je werkgever, die ook je eigen limiet verlagen"
     },
     "jp_mutual_aid": {
       "allowed": "Je eigen betalingen aan 小規模企業共済",
@@ -1721,7 +1724,7 @@
     },
     "us_college": {
       "allowed": "Collegegeld, kosten en studieboeken voor een student die minstens halftijds studeert",
-      "notAllowed": "Kost en inwoning en vervoer"
+      "notAllowed": "Kost en inwoning en vervoer\nEen uitbetaling boven je belasting, voor de meeste studenten onder de 24"
     },
     "us_learning": {
       "allowed": "Collegegeld voor elk later jaar, een masteropleiding of een beroepsvaardigheid",
@@ -1788,7 +1791,7 @@
       "notAllowed": "Boetes en rente van de ATO"
     },
     "au_super": {
-      "allowed": "Betalingen van je bankrekening naar je eigen fonds\nHet fonds heeft je kennisgeving bevestigd",
+      "allowed": "Betalingen van je bankrekening naar je eigen fonds\nHet fonds heeft je kennisgeving bevestigd\nBoven $ 250.000 aan inkomen en super samen wordt nog eens 15% apart in rekening gebracht",
       "notAllowed": "Salarisruil en het deel van je werkgever\nVanaf 67 jaar, tenzij je 40 uur in 30 dagen werkte; vanaf 75 helemaal niet"
     },
     "au_income_protection": {
@@ -1857,6 +1860,10 @@
     },
     "ca_disability": {
       "allowed": "Iedereen met een goedgekeurde T2201, en het deel dat een kind overdraagt",
+      "notAllowed": ""
+    },
+    "ca_manitoba": {
+      "allowed": "Jij, een partner en je kinderen, minder naarmate je inkomen groeit",
       "notAllowed": ""
     },
     "ca_saskatchewan": {
@@ -1980,7 +1987,7 @@
       "notAllowed": "Gewone kleding\nWat je werkgever terugbetaalde"
     },
     "de_second_home": {
-      "allowed": "Huur, lasten en één reis naar huis per week",
+      "allowed": "Huur en lasten, tot € 1.000 per maand\nÉén reis naar huis per week",
       "notAllowed": "Een hoofdverblijf bij je ouders waaraan je niet meebetaalt"
     },
     "de_union": {
@@ -2024,7 +2031,7 @@
       "notAllowed": "Latere opleiding: dat is een werkkost"
     },
     "de_medical": {
-      "allowed": "Tandarts, voorgeschreven medicijnen, brillen en verzorgingshuis",
+      "allowed": "Tandarts, voorgeschreven medicijnen, brillen en verzorgingshuis\nEen vast bedrag van € 900 voor reizen met een graad van 80, of 70 met merk G; € 4.500 met aG, H, Bl of TBl",
       "notAllowed": "Wat je verzekering betaalde\nDieetvoeding en scheidingskosten"
     },
     "de_support": {
@@ -2033,14 +2040,14 @@
     },
     "de_household": {
       "allowed": "Schoonmaker, tuinman of verzorger, per overschrijving betaald",
-      "notAllowed": "Materialen\nContant geld"
+      "notAllowed": "Materialen\nContant geld\nVan een hulp met een minijob, meer dan € 2.550 per jaar"
     },
     "de_craftsmen": {
       "allowed": "Arbeid en reiskosten voor werk aan je woning",
       "notAllowed": "Materialen en nieuwbouw\nWerk met overheidssubsidie"
     },
     "de_energy": {
-      "allowed": "De volledige kosten van isolatie, ramen of verwarming: voer ze in elk van de drie jaar opnieuw in\nJe eigen woning, ouder dan 10 jaar",
+      "allowed": "De volledige kosten van isolatie, ramen of verwarming: voer ze in elk van de drie jaar opnieuw in, in het derde jaar zes zevende ervan\nJe eigen woning, ouder dan 10 jaar",
       "notAllowed": "Een woning die je verhuurt\nWerk met overheidssubsidie"
     },
     "de_donations": {
@@ -2076,7 +2083,7 @@
       "notAllowed": "Meer dan 40 km enkele reis zonder reden\nWat je werkgever terugbetaalde"
     },
     "fr_home_help": {
-      "allowed": "Schoonmaak, bijles of kinderopvang in je woning\nHet eerste jaar dat je zelf iemand in dienst neemt, tot € 3.000 meer",
+      "allowed": "Schoonmaak, bijles of kinderopvang in je woning",
       "notAllowed": "Contant geld\nEen korting die al van je rekening af is\nMeer dan € 5.000 voor tuinwerk, € 3.000 voor computerhulp of € 500 voor kleine reparaties"
     },
     "fr_childcare": {
@@ -2341,7 +2348,7 @@
     },
     "it_furniture": {
       "allowed": "Gekocht voor een woning die je verbouwt: voer de volledige kosten in elk van de tien jaar opnieuw in",
-      "notAllowed": "Zonder renovatie\nContant geld"
+      "notAllowed": "Zonder renovatie\nContant geld\nGrote apparaten gekocht vanaf 2027"
     },
     "it_school": {
       "allowed": "Schoolgeld, kantine, uitstapjes en schoolbus, van kleuterschool tot bovenbouw",
@@ -2608,7 +2615,7 @@
       "notAllowed": "Huishoudelijke apparaten\nTerugbetaalde kosten"
     },
     "pl_medicines": {
-      "allowed": "Medicijnen die een specialist aanbeveelt\nDe eerste 100 zł van elke maand telt niet mee",
+      "allowed": "Medicijnen die een specialist aanbeveelt: vul in wat elke maand boven 100 zł kostte",
       "notAllowed": "Medicijnen zonder advies van een specialist"
     },
     "pl_mortgage": {
@@ -2776,7 +2783,7 @@
       "notAllowed": "Een aktiesparekonto, waarvoor een eigen belasting geldt"
     },
     "dk_personal": {
-      "allowed": "Iedereen; wat je niet gebruikt gaat naar je partner",
+      "allowed": "Iedereen; wat je niet gebruikt gaat naar je partner\nWat je partner niet gebruikt, telt hier niet mee",
       "notAllowed": ""
     },
     "dk_employment": {
@@ -2992,11 +2999,11 @@
       "notAllowed": "INSS over het dertiende salaris\nDe INSS van een huishoudelijke hulp"
     },
     "br_health": {
-      "allowed": "Artsen, tandartsen, psychologen, ziekenhuizen, onderzoeken en zorgplannen",
+      "allowed": "Artsen, tandartsen, psychologen, ziekenhuizen, onderzoeken en zorgplannen, voor jou en je afhankelijke gezinsleden",
       "notAllowed": "Medicijnen en vaccins buiten een ziekenhuisrekening\nWat een plan terugbetaalde"
     },
     "br_education": {
-      "allowed": "Kosten voor school, universiteit, technische en postdoctorale opleidingen",
+      "allowed": "Kosten voor school, universiteit, technische en postdoctorale opleidingen, voor jou en je afhankelijke gezinsleden",
       "notAllowed": "Taal-, muziek- en sportlessen\nBoeken, uniformen en examencursussen"
     },
     "br_pension": {
@@ -3100,11 +3107,11 @@
       "notAllowed": "Een woning die je bezit, of die je partner of kind bezit waar je woont\nHet PAN van de verhuurder ontbreekt bij huur boven ₹ 1 lakh"
     },
     "in_health": {
-      "allowed": "Premies voor jou, je partner en kinderen, niet contant\nControles, tot ₹ 5.000",
+      "allowed": "Premies voor jou, je partner en kinderen, niet contant\nControles, tot ₹ 5.000\nMedische kosten van iedereen van 60 jaar of ouder zonder verzekering",
       "notAllowed": "Dekking die je werkgever betaalt\nSchoonouders, broers en zussen"
     },
     "in_health_parents": {
-      "allowed": "Premies voor je ouders, niet contant",
+      "allowed": "Premies voor je ouders, niet contant\nMedische kosten van een ouder van 60 jaar of ouder zonder verzekering",
       "notAllowed": "Schoonouders"
     },
     "in_home_loan": {
@@ -3308,7 +3315,7 @@
       "notAllowed": ""
     },
     "de_alimony": {
-      "allowed": "Onderhoud, met hun toestemming op Anlage U\nDe zorgverzekering die je voor hen betaalt, daarbovenop",
+      "allowed": "Alimentatie, met hun toestemming op Anlage U\nHun basiszorgverzekering komt daarbovenop, telt hier niet mee",
       "notAllowed": "Kinderalimentatie\nEen bedrag ineens"
     },
     "it_alimony": {

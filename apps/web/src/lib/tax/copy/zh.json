@@ -7,7 +7,9 @@
     "th_half_year": "半年度报税表（ภ.ง.ด.94）",
     "vn_rent_return": "租金报税表（01/BĐS）",
     "vn_employer": "由雇主代你办理汇算",
-    "vn_business_return": "经营报税表（02/CNKD-TNCN）"
+    "vn_business_return": "经营报税表（02/CNKD-TNCN）",
+    "cn_business_return": "生意的申报表（经营所得 B表）",
+    "gb_register": "去年没有报税的话，请告知 HMRC"
   },
   "deductions": "扣除额",
   "sections": {
@@ -323,6 +325,7 @@
     "ca_age": "年龄抵免额",
     "ca_pension": "养老金抵免额",
     "ca_disability": "残障抵免额",
+    "ca_manitoba": "曼尼托巴省家庭福利金",
     "ca_saskatchewan": "萨斯喀彻温省家庭抵免额",
     "ca_home_buyers": "购房者抵免额",
     "ca_workers_benefit": "劳工福利金",
@@ -1136,7 +1139,7 @@
       "notAllowed": "偿还的贷款本金\n第二套住房或价格超限的住房"
     },
     "kr_rent": {
-      "allowed": "已登记为住所的公寓、商住公寓或考试院的租金\n须以转账记录和租约为证",
+      "allowed": "已登记为住所的公寓、商住公寓或考试院的租金\n须以转账记录和租约为证\n自 2027 年起青年雇员为 17%，这里不计入",
       "notAllowed": "押金\n薪水超过 ₩8,000 万或各类所得合计超过 ₩7,000 万的情况\n已计入刷卡消费的租金"
     },
     "kr_umbrella": {
@@ -1148,7 +1151,7 @@
       "notAllowed": "三年内取出的款项"
     },
     "kr_medical_self": {
-      "allowed": "本人、年满 65 岁者、2020 年起出生的子女或残障亲属的医院费用和药费\n各自限额内的眼镜费和月子中心费用",
+      "allowed": "你本人、65 岁以上的人、1 月 1 日未满 6 岁的子女或残疾亲属的医院费和药费\n眼镜和月子中心费用，各有限额",
       "notAllowed": "保险已赔付的部分\n整容手术和保健品"
     },
     "kr_medical_family": {
@@ -1180,7 +1183,7 @@
       "notAllowed": "配偶的账户"
     },
     "kr_irp": {
-      "allowed": "你本人向 IRP 或 DC 计划缴纳的款项",
+      "allowed": "你本人向 IRP 或 DC 计划缴纳的款项\n自 2027 年起青年雇员为 15%，这里不计入",
       "notAllowed": "雇主缴纳的份额"
     },
     "kr_donations": {
@@ -1333,7 +1336,7 @@
     },
     "jp_ideco": {
       "allowed": "本日历年内实际扣款的本人供款",
-      "notAllowed": "向配偶的 iDeCo 缴纳的款项\n雇主供款"
+      "notAllowed": "向配偶的 iDeCo 缴纳的款项\n雇主供款，这也会降低你本人的限额"
     },
     "jp_mutual_aid": {
       "allowed": "你本人向小規模企業共済缴纳的款项",
@@ -1721,7 +1724,7 @@
     },
     "us_college": {
       "allowed": "修课量至少达到全日制一半的学生的学杂费和课程用书费",
-      "notAllowed": "食宿和交通费"
+      "notAllowed": "食宿和交通费\n多数 24 岁以下学生超出应缴税款的返还部分"
     },
     "us_learning": {
       "allowed": "大学后续学年、研究生课程或职业技能课程的学费",
@@ -1788,7 +1791,7 @@
       "notAllowed": "罚款及 ATO 收取的利息"
     },
     "au_super": {
-      "allowed": "从你的银行账户存入本人退休金基金的款项\n基金已确认收到你的扣除意向通知",
+      "allowed": "从你的银行账户存入本人退休金基金的款项\n基金已确认收到你的扣除意向通知\n收入与退休金供款合计超过 $250,000 的部分，另按 15% 征收",
       "notAllowed": "薪资转换供款及雇主供款\n年满 67 岁后须在 30 天内工作满 40 小时，年满 75 岁后一律不适用"
     },
     "au_income_protection": {
@@ -1857,6 +1860,10 @@
     },
     "ca_disability": {
       "allowed": "T2201 已获批准的人士，以及子女转给你的额度",
+      "notAllowed": ""
+    },
+    "ca_manitoba": {
+      "allowed": "你、伴侣和子女，收入越高领得越少",
       "notAllowed": ""
     },
     "ca_saskatchewan": {
@@ -1980,7 +1987,7 @@
       "notAllowed": "日常服装\n雇主已报销的部分"
     },
     "de_second_home": {
-      "allowed": "租金、杂费及每周一次回家的交通费",
+      "allowed": "房租和杂费，每月最多 €1,000\n每周一次回家的路费",
       "notAllowed": "以父母家为主要住所但未分担开销"
     },
     "de_union": {
@@ -2024,7 +2031,7 @@
       "notAllowed": "后续培训，应计入工作开销"
     },
     "de_medical": {
-      "allowed": "牙科费用、处方药费、眼镜和护理院费用",
+      "allowed": "牙科、处方药、眼镜和护理院费用\n残疾等级 80（或等级 70 且标有 G）可按定额 €900 计交通费；标有 aG、H、Bl 或 TBl 的为 €4,500",
       "notAllowed": "保险支付的部分\n特殊膳食食品及离婚费用"
     },
     "de_support": {
@@ -2033,14 +2040,14 @@
     },
     "de_household": {
       "allowed": "通过转账支付的保洁、园艺或护理费",
-      "notAllowed": "材料费\n现金付款"
+      "notAllowed": "材料费\n现金付款\n雇用迷你工作（mini-job）帮手时，每年超过 €2,550 的部分"
     },
     "de_craftsmen": {
       "allowed": "住宅施工的人工费和交通费",
       "notAllowed": "材料费及新建工程\n获政府补贴的工程"
     },
     "de_energy": {
-      "allowed": "保温、门窗或供暖的全部费用：三年中每年都重新填入\n房龄超过 10 年的自住住房",
+      "allowed": "保温、门窗或供暖的全部费用：三年中每年都重新填入，第三年填其中的七分之六\n房龄超过 10 年的自住住房",
       "notAllowed": "出租住房\n获政府补贴的工程"
     },
     "de_donations": {
@@ -2076,7 +2083,7 @@
       "notAllowed": "无正当理由单程超过 40 公里的部分\n雇主已报销的部分"
     },
     "fr_home_help": {
-      "allowed": "在家提供的保洁、家教或托儿服务\n首次自行雇人的当年，限额最多增加 €3,000",
+      "allowed": "在家中的清洁、辅导或育儿",
       "notAllowed": "现金付款\n账单上已扣减的抵免额\n园艺费超过 €5,000、电脑服务费超过 €3,000 或小修费超过 €500 的部分"
     },
     "fr_childcare": {
@@ -2341,7 +2348,7 @@
     },
     "it_furniture": {
       "allowed": "为正在装修的住房购买：十年中每年都重新填入全部费用",
-      "notAllowed": "未翻修住房的情况\n现金付款"
+      "notAllowed": "未翻修住房的情况\n现金付款\n2027 年起购买的大型家电"
     },
     "it_school": {
       "allowed": "幼儿园至高中的学费、食堂餐费、校外活动费及校车费",
@@ -2608,7 +2615,7 @@
       "notAllowed": "家电\n已报销的费用"
     },
     "pl_medicines": {
-      "allowed": "专科医生建议使用的药品\n每月最初的 100 zł 不计入",
+      "allowed": "专科医生建议使用的药品：填入每月超过 100 zł 的部分",
       "notAllowed": "未经专科医生建议使用的药品"
     },
     "pl_mortgage": {
@@ -2776,7 +2783,7 @@
       "notAllowed": "单独计税的 aktiesparekonto 账户"
     },
     "dk_personal": {
-      "allowed": "人人适用，未用完的额度转给配偶",
+      "allowed": "人人适用，未用完的额度转给配偶\n配偶没用完的部分这里不计入",
       "notAllowed": ""
     },
     "dk_employment": {
@@ -2992,11 +2999,11 @@
       "notAllowed": "第 13 个月薪水所缴的 INSS\n家政人员的 INSS"
     },
     "br_health": {
-      "allowed": "诊疗、牙科、心理咨询、医院、检查及医疗保险计划的费用",
+      "allowed": "你本人和受抚养人的医生、牙医、心理医生、医院、检查和医疗计划费用",
       "notAllowed": "未列入医院账单的药品和疫苗\n保险计划已赔付的部分"
     },
     "br_education": {
-      "allowed": "学校、大学、技术教育及研究生课程学费",
+      "allowed": "你本人和受抚养人的学校、大学、技术和研究生学费",
       "notAllowed": "语言、音乐和体育课程\n书籍、制服和应试课程"
     },
     "br_pension": {
@@ -3100,11 +3107,11 @@
       "notAllowed": "你拥有的住房，或配偶、子女在你居住地拥有的住房\n租金超过 ₹10 万但缺少房东的 PAN"
     },
     "in_health": {
-      "allowed": "以非现金方式为本人、配偶及子女支付的保费\n体检费，最高 ₹5,000",
+      "allowed": "以非现金方式为本人、配偶及子女支付的保费\n体检费，最高 ₹5,000\n无保险的 60 岁及以上人士的医疗费",
       "notAllowed": "雇主支付的保险费\n配偶的父母、你自己的兄弟姐妹"
     },
     "in_health_parents": {
-      "allowed": "以非现金方式为父母支付的保费",
+      "allowed": "以非现金方式为父母支付的保费\n无保险的 60 岁及以上父母的医疗费",
       "notAllowed": "配偶的父母"
     },
     "in_home_loan": {
@@ -3308,7 +3315,7 @@
       "notAllowed": ""
     },
     "de_alimony": {
-      "allowed": "对方在 Anlage U 上同意的赡养费\n你为对方缴纳的医疗保险费可另外计入",
+      "allowed": "前配偶在 Anlage U 上同意的赡养费\n另加其基本医疗保险，这里不计入",
       "notAllowed": "子女抚养费\n一次性付款"
     },
     "it_alimony": {

@@ -7,7 +7,9 @@
     "th_half_year": "SPT tengah tahun (ภ.ง.ด.94)",
     "vn_rent_return": "SPT sewa (01/BĐS)",
     "vn_employer": "Pemberi kerja menyelesaikan kewajiban pajak Anda",
-    "vn_business_return": "SPT usaha (02/CNKD-TNCN)"
+    "vn_business_return": "SPT usaha (02/CNKD-TNCN)",
+    "cn_business_return": "SPT untuk usaha (经营所得 B表)",
+    "gb_register": "Beri tahu HMRC, jika Anda tidak melapor tahun lalu"
   },
   "deductions": "Pengurangan penghasilan",
   "sections": {
@@ -323,6 +325,7 @@
     "ca_age": "Jumlah usia",
     "ca_pension": "Jumlah pensiun",
     "ca_disability": "Jumlah disabilitas",
+    "ca_manitoba": "Tunjangan keluarga Manitoba",
     "ca_saskatchewan": "Jumlah keluarga Saskatchewan",
     "ca_home_buyers": "Jumlah pembeli rumah",
     "ca_workers_benefit": "Tunjangan pekerja",
@@ -1136,7 +1139,7 @@
       "notAllowed": "Cicilan pokok pinjaman\nRumah kedua atau rumah dengan harga di atas batas"
     },
     "kr_rent": {
-      "allowed": "Sewa apartemen, officetel, atau goshiwon tempat Anda terdaftar\nBukti transfer dan perjanjian sewa",
+      "allowed": "Sewa flat, officetel, atau goshiwon tempat Anda terdaftar\nBukti transfer dan perjanjian sewa\nMulai 2027 karyawan muda mendapat 17%, tidak dihitung di sini",
       "notAllowed": "Uang jaminan\nGaji di atas ₩80 juta atau total seluruh penghasilan di atas ₩70 juta\nSewa yang dihitung sebagai belanja dengan kartu"
     },
     "kr_umbrella": {
@@ -1148,7 +1151,7 @@
       "notAllowed": "Dana yang ditarik dalam tiga tahun"
     },
     "kr_medical_self": {
-      "allowed": "Rumah sakit dan obat untuk Anda, siapa pun yang berusia 65 tahun ke atas, anak yang lahir sejak 2020, atau kerabat penyandang disabilitas\nKacamata dan pusat perawatan pascapersalinan hingga batas masing-masing",
+      "allowed": "Rumah sakit dan obat untuk Anda, siapa pun berusia 65 tahun ke atas, anak di bawah 6 tahun pada 1 Januari, atau kerabat penyandang disabilitas\nKacamata dan pusat perawatan pascapersalinan, hingga batasnya",
       "notAllowed": "Biaya yang diganti asuransi\nOperasi kosmetik dan suplemen"
     },
     "kr_medical_family": {
@@ -1180,7 +1183,7 @@
       "notAllowed": "Rekening pasangan"
     },
     "kr_irp": {
-      "allowed": "Setoran Anda sendiri ke IRP atau program DC",
+      "allowed": "Pembayaran Anda sendiri ke IRP atau program DC\nMulai 2027 karyawan muda mendapat 15%, tidak dihitung di sini",
       "notAllowed": "Bagian pemberi kerja"
     },
     "kr_donations": {
@@ -1333,7 +1336,7 @@
     },
     "jp_ideco": {
       "allowed": "Setoran Anda sendiri yang didebet pada tahun kalender",
-      "notAllowed": "Setoran ke iDeCo pasangan\nIuran pemberi kerja"
+      "notAllowed": "Iuran ke iDeCo pasangan\nIuran pemberi kerja Anda, yang juga menurunkan batas Anda sendiri"
     },
     "jp_mutual_aid": {
       "allowed": "Setoran Anda sendiri ke 小規模企業共済",
@@ -1721,7 +1724,7 @@
     },
     "us_college": {
       "allowed": "Uang kuliah, biaya, dan buku kuliah untuk mahasiswa minimal setengah waktu",
-      "notAllowed": "Kamar, makan, dan transportasi"
+      "notAllowed": "Kamar, makan, dan transportasi\nPembayaran di luar pajak Anda, untuk sebagian besar mahasiswa di bawah 24 tahun"
     },
     "us_learning": {
       "allowed": "Uang kuliah untuk tahun berikutnya, pascasarjana, atau keterampilan kerja",
@@ -1788,7 +1791,7 @@
       "notAllowed": "Denda dan bunga ATO"
     },
     "au_super": {
-      "allowed": "Pembayaran dari rekening bank Anda ke dana Anda sendiri\nDana sudah mengonfirmasi pemberitahuan niat Anda",
+      "allowed": "Pembayaran dari rekening bank Anda ke dana Anda sendiri\nDana sudah mengonfirmasi pemberitahuan niat Anda\nDi atas $250.000 penghasilan dan super sekaligus, tambahan 15% ditagih terpisah",
       "notAllowed": "Salary sacrifice dan bagian pemberi kerja\nMulai usia 67 tahun, kecuali Anda bekerja 40 jam dalam 30 hari; mulai 75 tahun, tidak bisa sama sekali"
     },
     "au_income_protection": {
@@ -1857,6 +1860,10 @@
     },
     "ca_disability": {
       "allowed": "Siapa pun dengan T2201 yang disetujui, dan bagian yang dilimpahkan anak",
+      "notAllowed": ""
+    },
+    "ca_manitoba": {
+      "allowed": "Anda, pasangan, dan anak Anda, berkurang seiring penghasilan naik",
       "notAllowed": ""
     },
     "ca_saskatchewan": {
@@ -1980,7 +1987,7 @@
       "notAllowed": "Pakaian sehari-hari\nYang dibayar kembali pemberi kerja"
     },
     "de_second_home": {
-      "allowed": "Sewa, biaya, dan satu perjalanan pulang seminggu",
+      "allowed": "Sewa dan biaya, hingga €1.000 sebulan\nSatu perjalanan pulang seminggu",
       "notAllowed": "Rumah utama bersama orang tua yang biayanya tidak Anda tanggung bersama"
     },
     "de_union": {
@@ -2024,7 +2031,7 @@
       "notAllowed": "Pelatihan berikutnya: itu termasuk biaya kerja"
     },
     "de_medical": {
-      "allowed": "Dokter gigi, obat resep, kacamata, dan panti perawatan",
+      "allowed": "Dokter gigi, obat resep, kacamata, dan panti perawatan\nTetap €900 untuk perjalanan dengan derajat 80, atau 70 dengan tanda G; €4.500 dengan aG, H, Bl, atau TBl",
       "notAllowed": "Yang dibayar asuransi Anda\nMakanan diet dan biaya perceraian"
     },
     "de_support": {
@@ -2033,14 +2040,14 @@
     },
     "de_household": {
       "allowed": "Tukang bersih-bersih, tukang kebun, atau perawat, dibayar lewat transfer",
-      "notAllowed": "Bahan\nTunai"
+      "notAllowed": "Bahan\nTunai\nPekerja bantu mini-job, lebih dari €2.550 setahun"
     },
     "de_craftsmen": {
       "allowed": "Upah dan perjalanan untuk pekerjaan di rumah Anda",
       "notAllowed": "Bahan dan bangunan baru\nPekerjaan dengan subsidi pemerintah"
     },
     "de_energy": {
-      "allowed": "Seluruh biaya isolasi, jendela, atau pemanas: masukkan lagi di tiap tahun dari tiga tahun\nRumah Anda sendiri, berusia lebih dari 10 tahun",
+      "allowed": "Seluruh biaya isolasi, jendela, atau pemanas: masukkan lagi setiap tahun selama tiga tahun, enam per tujuh darinya pada tahun ketiga\nRumah Anda sendiri, berusia lebih dari 10 tahun",
       "notAllowed": "Rumah yang Anda sewakan\nPekerjaan dengan subsidi pemerintah"
     },
     "de_donations": {
@@ -2076,7 +2083,7 @@
       "notAllowed": "Lebih dari 40 km tiap arah tanpa alasan\nYang dibayar kembali pemberi kerja"
     },
     "fr_home_help": {
-      "allowed": "Bersih-bersih, les privat, atau penitipan anak di rumah Anda\nPada tahun pertama Anda mempekerjakan sendiri, hingga €3.000 lebih",
+      "allowed": "Pembersihan, les, atau penitipan anak di rumah Anda",
       "notAllowed": "Tunai\nKredit yang sudah dipotong dari tagihan Anda\nLebih dari €5.000 untuk berkebun, €3.000 untuk bantuan TI, atau €500 untuk perbaikan kecil"
     },
     "fr_childcare": {
@@ -2341,7 +2348,7 @@
     },
     "it_furniture": {
       "allowed": "Dibeli untuk rumah yang Anda renovasi: masukkan lagi seluruh biayanya di tiap tahun dari sepuluh tahun",
-      "notAllowed": "Tanpa renovasi\nTunai"
+      "notAllowed": "Tanpa renovasi\nTunai\nPeralatan besar yang dibeli mulai 2027"
     },
     "it_school": {
       "allowed": "Biaya, kantin, perjalanan, dan bus sekolah, dari penitipan anak sampai SMA",
@@ -2608,7 +2615,7 @@
       "notAllowed": "Peralatan rumah tangga\nBiaya yang sudah dibayar kembali"
     },
     "pl_medicines": {
-      "allowed": "Obat yang dianjurkan dokter spesialis\n100 zł pertama tiap bulan tidak dihitung",
+      "allowed": "Obat yang dianjurkan dokter spesialis: masukkan biaya tiap bulan di atas 100 zł",
       "notAllowed": "Obat tanpa anjuran dokter spesialis"
     },
     "pl_mortgage": {
@@ -2776,7 +2783,7 @@
       "notAllowed": "Aktiesparekonto, yang punya pajak sendiri"
     },
     "dk_personal": {
-      "allowed": "Semua orang; yang tidak Anda pakai diberikan kepada pasangan",
+      "allowed": "Semua orang; yang tidak terpakai beralih ke pasangan Anda\nYang tidak dipakai pasangan Anda tidak dihitung di sini",
       "notAllowed": ""
     },
     "dk_employment": {
@@ -2992,11 +2999,11 @@
       "notAllowed": "INSS atas gaji ke-13\nINSS pekerja rumah tangga"
     },
     "br_health": {
-      "allowed": "Dokter, dokter gigi, psikolog, rumah sakit, tes, dan rencana kesehatan",
+      "allowed": "Dokter, dokter gigi, psikolog, rumah sakit, tes, dan asuransi kesehatan, untuk Anda dan tanggungan Anda",
       "notAllowed": "Obat dan vaksin di luar tagihan rumah sakit\nYang dibayar kembali rencana kesehatan"
     },
     "br_education": {
-      "allowed": "Biaya sekolah, universitas, teknik, dan pascasarjana",
+      "allowed": "Biaya sekolah, universitas, teknik, dan pascasarjana, untuk Anda dan tanggungan Anda",
       "notAllowed": "Kursus bahasa, musik, dan olahraga\nBuku, seragam, dan kursus ujian"
     },
     "br_pension": {
@@ -3100,11 +3107,11 @@
       "notAllowed": "Rumah milik Anda, atau milik pasangan atau anak Anda yang Anda tempati\nPAN pemilik rumah tidak ada untuk sewa di atas ₹1 lakh"
     },
     "in_health": {
-      "allowed": "Premi untuk Anda, pasangan, dan anak, bukan tunai\nPemeriksaan kesehatan, hingga ₹5.000",
+      "allowed": "Premi untuk Anda, pasangan, dan anak, tidak tunai\nPemeriksaan kesehatan, hingga ₹5.000\nBiaya medis siapa pun berusia 60 tahun ke atas tanpa asuransi",
       "notAllowed": "Pertanggungan yang dibayar pemberi kerja\nMertua, saudara kandung"
     },
     "in_health_parents": {
-      "allowed": "Premi untuk orang tua Anda, bukan tunai",
+      "allowed": "Premi untuk orang tua Anda, tidak tunai\nBiaya medis orang tua berusia 60 tahun ke atas tanpa asuransi",
       "notAllowed": "Mertua"
     },
     "in_home_loan": {
@@ -3308,7 +3315,7 @@
       "notAllowed": ""
     },
     "de_alimony": {
-      "allowed": "Tunjangan nafkah, dengan persetujuan mereka di Anlage U\nAsuransi kesehatan yang Anda bayar untuk mereka, di luar itu",
+      "allowed": "Nafkah, dengan persetujuan mereka pada Anlage U\nAsuransi kesehatan dasar mereka ditambahkan, tidak dihitung di sini",
       "notAllowed": "Nafkah anak\nSatu jumlah sekaligus"
     },
     "it_alimony": {

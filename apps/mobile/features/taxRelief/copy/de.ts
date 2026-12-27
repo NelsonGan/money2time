@@ -72,7 +72,7 @@ const de = {
   tw_other_income:
     'Der steuerpflichtige Teil deiner Rente und sonstige Einkünfte in deiner Steuererklärung, auch die deines Ehepartners. Bei Autoren- und Vortragshonoraren zählen 70 % des Teils über 180.000 NT$. Für Zinsen und Dividenden gibt es eigene Zeilen.',
   de_other_income:
-    'Besteuerungsanteil deiner Rente, Lizenzgebühren und ausländische Einkünfte. Lass Zinsen und Dividenden weg. Sie werden gesondert besteuert.',
+    'Der steuerpflichtige Teil einer Rente (Besteuerungsanteil) abzüglich 102 €, Lizenzgebühren und ausländische Einkünfte. Lass Zinsen und Dividenden weg: Sie werden gesondert besteuert.',
   kr_other_income:
     'Gesetzliche Rente nach Abzug des Rentenfreibetrags (연금소득공제), Lizenzgebühren und sonstige Einkünfte, die mit deinem Gehalt versteuert werden. Lass Zinsen und Dividenden weg. Sie werden getrennt besteuert.',
   th_other_income:
@@ -82,6 +82,8 @@ const de = {
   pt_other_income: 'Renten. Lass Zinsen und Dividenden weg: Sie werden getrennt besteuert.',
   pension_free_income:
     'Auslandseinkünfte und alles, was mit deinem Gehalt versteuert wird. Lass die steuerfreie staatliche Rente sowie getrennt besteuerte Zinsen und Dividenden weg.',
+  tr_other_income:
+    'Ausländische Einkünfte und alles, was mit deinem Gehalt besteuert wird, dazu die Hälfte deiner Dividenden, sobald diese Hälfte über einer Jahresgrenze liegt (400.000 ₺ im Jahr 2026). Lass eine staatliche Rente weg, die nicht besteuert wird, und Zinsen, die gesondert besteuert werden.',
   ua_income_abroad:
     'Einkünfte aus dem Ausland und alles andere, was wie dein Gehalt besteuert wird und bis zum 30. April angegeben werden muss. Lass eine staatliche Rente weg, die nicht besteuert wird, sowie Zinsen und Dividenden, die getrennt besteuert werden.',
   payment_dates: 'Falls du Steuern in Raten zahlst',
@@ -89,6 +91,8 @@ const de = {
   vn_rent_return: 'Erklärung für Mieteinnahmen (01/BĐS)',
   vn_employer: 'Dein Arbeitgeber übernimmt die Abrechnung',
   vn_business_return: 'Erklärung für Gewerbe (02/CNKD-TNCN)',
+  cn_business_return: 'Erklärung für ein Unternehmen (经营所得 B表)',
+  gb_register: 'Informiere HMRC, falls du letztes Jahr keine Erklärung abgegeben hast',
   instalment: 'Rate {{n}} von {{count}}',
   interim: 'Abschlagszahlung',
   th_half_year: 'Halbjahreserklärung (ภ.ง.ด.94)',
@@ -115,7 +119,8 @@ const de = {
     'Sonstige Einkünfte in deiner Steuererklärung. Lass Bankzinsen und Dividenden weg. Die Steuer darauf ist bereits abgegolten.',
   se_other_income:
     'Renten und sonstige Erwerbseinkünfte in deiner Steuererklärung. Für Kranken- und Elterngeld gibt es eine eigene Frage, für Zinsen und Dividenden eine eigene Zeile.',
-  no_other_income: 'Renten. Für Zinsen und Dividenden gibt es eigene Zeilen.',
+  no_other_income:
+    'Renten von Nav oder einem Arbeitgeber. Leistungen bei Behinderung und AAP gehören zum Gehalt. Zinsen und Dividenden haben eigene Zeilen.',
   dk_other_income:
     'Renten, Sozialleistungen, SU und sonstige Einkünfte ohne AM-bidrag. Für Zinsen, Dividenden und Gewinne gibt es eigene Zeilen.',
   br_other_income:
@@ -123,13 +128,13 @@ const de = {
   mx_other_income:
     'Realzinsen laut Jahresabrechnung deiner Bank und sonstige Einkünfte in deiner Steuererklärung. Von einer Rente zählt nur der Teil über 15 UMA täglich, also rund 53.500 $ monatlich. Für Dividenden gibt es eine eigene Zeile.',
   in_other_income:
-    'Zinsen, Dividenden und Hinterbliebenenrenten, die mit deinem Gehalt versteuert werden. Eine Betriebsrente gehört zum Gehalt. Lass Veräußerungsgewinne, Lotteriegewinne und Kryptowährungen weg.',
+    'Zinsen, Dividenden und eine Hinterbliebenenrente abzüglich eines Drittels davon, bis zu 25.000 ₹ (15.000 ₹ im alten System). Eine Betriebsrente gehört zum Gehalt. Lass Veräußerungsgewinne, Lotteriegewinne und Kryptowährungen weg.',
   cn_other_income:
     'Der steuerpflichtige Anteil von Autorenhonoraren (56 %) und Lizenzgebühren (80 %). Lass Zinsen und Dividenden weg. Sie werden an der Quelle besteuert.',
   nz_other_income:
     'NZ Super, Zinsen, Dividenden samt Imputation Credits und Honorare aus Auftragsarbeit. Lass Einkünfte aus PIE und KiwiSaver weg. Sie werden getrennt besteuert.',
   jp_other_income:
-    'Gesetzliche Renten nach Abzug des Rentenfreibetrags (公的年金等控除), Lizenzgebühren und sonstige Einkünfte, die mit deinem Gehalt versteuert werden. Lass Zinsen und Dividenden weg. Sie werden getrennt besteuert.',
+    'Gesetzliche Renten nach ihrem eigenen Abzug (公的年金等控除) und abzüglich weiterer 100.000 ¥, wenn du auch Gehalt hast, dazu Lizenzgebühren und sonstige Einkünfte, die mit deinem Gehalt besteuert werden. Lass Zinsen und Dividenden weg: Sie werden gesondert besteuert.',
   section: {
     donations: 'Spenden',
   },
@@ -273,7 +278,21 @@ const de = {
     ph_substituted:
       'Hattest du das ganze Jahr nur einen Arbeitgeber, den richtigen Steuerabzug und keine weiteren Einkünfte? Gilt das auch für deinen Ehepartner? Dann gilt {{document}} vom Arbeitgeber als Steuererklärung. Du musst nichts weiter einreichen.',
     ph_open: 'Öffne {{form}} im Programmpaket {{portal}} und trage {{login}} ein.',
+    br_parts:
+      'Mehr als 100 R$ zu zahlen? Das geht in bis zu 8 Monatsraten, mit Zinsen ab der zweiten.',
     ph_half: 'Mehr als 2.000 ₱ zu zahlen? Mit der Hälfte kannst du bis zum 15. Oktober warten.',
+    gb_no_return:
+      'Mit reinem Gehalt brauchst du womöglich keine Erklärung: Fordere Berufsauslagen und die Rentenentlastung online an, bis zu vier Jahre rückwirkend.',
+    gb_digital:
+      'Bei mehr als {{limit}} im Jahr aus Gewerbe und Vermietung vor Kosten nutze Software für Making Tax Digital: Die Meldungen sind bis zum 7. August, 7. November, 7. Februar und 7. Mai fällig.',
+    nz_acc:
+      'ACC stellt die Beiträge für dein Unternehmen selbst in Rechnung: Sie sind hier nicht eingerechnet.',
+    id_rent:
+      'Die 10 % auf Mieteinnahmen sind bis zum 15. des Monats nach dem Erhalt fällig, außer ein Unternehmen, das von dir mietet, hat sie einbehalten.',
+    vn_vat:
+      'Über 1 Mrd. ₫ im Jahr schuldet ein Unternehmen oder eine Vermietung auch Mehrwertsteuer, die hier nicht eingerechnet ist.',
+    cn_rent_monthly:
+      'Mieteinnahmen gehören nicht in diese Erklärung: Gib sie innerhalb von 15 Tagen nach jedem Monat an.',
     tr_payroll:
       'Reiche Nachweise über Versicherungen und Gewerkschaftsbeiträge sowie das Gutachten zur Behinderung bei deinem Arbeitgeber ein. Er berücksichtigt sie jeden Monat bei der Gehaltsabrechnung.',
     tr_no_return:
@@ -367,7 +386,7 @@ const de = {
     },
     kr_expense_rate: {
       title: 'Einfacher Kostensatz für deinen Tätigkeitsschlüssel',
-      info: 'Der Satz, den Hometax für deinen Schlüssel als 단순경비율 anzeigt. Für sonstige persönliche Dienstleistungen sind es 64,1 %. Der Vorjahresumsatz muss unter 36 Mio. ₩ liegen, im ersten Jahr der Umsatz unter 75 Mio. ₩. Gib sonst 0 ein und ergänze deine tatsächlichen Kosten.',
+      info: 'Der Satz 단순경비율, den Hometax für deinen Schlüssel anzeigt; 64,1 % für sonstige persönliche Dienstleistungen. Er gilt bei Einnahmen unter 36 Mio. ₩ im Vorjahr oder im ersten Jahr unter 75 Mio. ₩: Gib sonst 0 ein und ergänze deine tatsächlichen Kosten. Ohne Gehalt zählen Spenden an gemeinnützige Organisationen als solche Kosten.',
     },
     kr_small_firm: {
       title: 'Steuererleichterung für Beschäftigte kleiner Unternehmen',
@@ -417,11 +436,15 @@ const de = {
     th_senior: {
       title: 'Bist du mindestens 65 oder hast du einen Behindertenausweis?',
     },
+    th_spouse_senior: {
+      title: 'Ist dein Ehepartner mindestens 65 oder besitzt er einen Behindertenausweis?',
+    },
     th_trade: {
       title: 'In welcher Branche bist du tätig?',
       info: 'In den meisten Branchen kannst du ohne Belege eine Kostenpauschale abziehen. Sind deine tatsächlichen Kosten höher, zählen diese.',
       options: {
         shop: 'Handel, Gastronomie oder Transport',
+        freelance: 'Freiberufliche Honorare oder Provision',
         profession: 'Recht, Ingenieurwesen oder Buchhaltung',
         medicine: 'Medizin oder bildende Kunst',
         other: 'Etwas anderes',
@@ -447,7 +470,7 @@ const de = {
     },
     jp_blue: {
       title: 'Wie führst du Buch?',
-      info: 'Für die blaue Steuererklärung brauchst du bis zum 15. März des betreffenden Jahres die Genehmigung des Finanzamts.',
+      info: 'Für die blaue Steuererklärung brauchst du bis zum 15. März des Jahres die Genehmigung des Finanzamts. Bei Mieteinnahmen aus weniger als etwa zehn Zimmern oder fünf Häusern wähle die einfache Buchführung.',
       options: {
         white: 'Weiße Steuererklärung',
         simple: 'Blau, einfache Buchführung',
@@ -505,6 +528,9 @@ const de = {
       title: 'Kostensatz deiner freiberuflichen Tätigkeit',
       info: 'Ohne Buchführung gilt eine Kostenpauschale von 20 % für Vermittler und Programmierer, 30 % für Anwälte, 35 % für Buchhalter und 45 % für darstellende Künstler. Höhere tatsächliche Kosten werden berücksichtigt.',
     },
+    tw_couple_70: {
+      title: 'Ist einer von euch 70 oder älter?',
+    },
     tw_rents: {
       title: 'Wohnst du zur Miete?',
       info: 'Der Haushalt darf kein Eigenheim besitzen, außer du mietest für Arbeit, Studium oder Behandlung anderswo. Die Miete zählt nicht mehr, sobald ein Einkommen mit 20 % besteuert wird.',
@@ -554,6 +580,17 @@ const de = {
       title: 'Erhältst du Rental Income Relief?',
       info: 'Für beim RTB registrierte Mietobjekte, die du vier Jahre lang weitervermietest.',
     },
+    ie_side_income: {
+      title:
+        'Verdienst du neben deinem Gehalt mehr als 5.000 € nach Kosten oder 30.000 € vor Kosten?',
+      info: 'Dann gibst du das Form 11 ab. Darunter erhebt Revenue die Steuer über deine Steuergutschriften.',
+    },
+    ie_spouse_welfare: {
+      title: 'Staatliche Rente oder andere steuerpflichtige Sozialleistungen deines Ehepartners',
+    },
+    ie_spouse_card: {
+      title: 'Ist dein Ehepartner mindestens 70 oder hat er eine uneingeschränkte Medical Card?',
+    },
     ie_medical_card: {
       title: 'Hast du eine uneingeschränkte Medical Card?',
       info: 'Bei einem Einkommen bis 60.000 € sinkt dadurch die USC.',
@@ -569,9 +606,12 @@ const de = {
     ie_people: {
       title: 'Was davon trifft zu?',
     },
+    us_spouse_plan: {
+      title: 'Hat dein Ehepartner eine betriebliche Altersvorsorge?',
+    },
     us_status: {
       title: 'Veranlagungsstatus',
-      info: 'Als Haushaltsvorstand bist du unverheiratet und trägst mehr als die Hälfte der Wohnkosten für den gemeinsamen Haushalt mit einem Kind oder Angehörigen. Verwitwete mit Kind können zwei Jahre lang die gemeinsame Veranlagung wählen.',
+      info: 'Als Haushaltsvorstand bist du unverheiratet und trägst mehr als die Hälfte der Wohnkosten für den gemeinsamen Haushalt mit einem Kind oder Angehörigen. Verwitwete mit Kind können zwei Jahre lang die gemeinsame Veranlagung wählen. Verheiratet, getrennt: Setzt dein Ehepartner Einzelabzüge an, hast du keinen Standardabzug.',
       options: {
         single: 'Ledig',
         joint: 'Verheiratet, gemeinsam',
@@ -640,7 +680,7 @@ const de = {
     },
     ca_province: {
       title: 'Provinz am 31. Dezember',
-      info: 'Sie bestimmt deine Provinzsteuer. Québec hat eine eigene Steuererklärung (TP-1). Für Québec geht es hier daher nur um die Bundessteuererklärung.',
+      info: 'Sie bestimmt deine Provinzsteuer. Québec hat eine eigene Steuererklärung (TP-1). Für Québec geht es hier daher nur um die Bundessteuererklärung. In Alberta, Québec und Nunavut hat der Canada Workers Benefit eigene Beträge, die hier nicht berücksichtigt werden.',
     },
     ca_age: {
       title: 'Dein Alter am 31. Dezember',
@@ -663,6 +703,10 @@ const de = {
       title: 'Nettoeinkommen deines Partners',
       info: 'Zeile 23600 der Steuererklärung deines Partners. Bei keinem Einkommen 0.',
     },
+    ca_partner_work: {
+      title: 'Was dein Partner mit Arbeit verdient hat',
+      info: 'Nur Gehalt und Gewinn. Es zählt für den Canada Workers Benefit.',
+    },
     ca_children: {
       title: 'Kinder, die bei dir leben',
     },
@@ -684,6 +728,16 @@ const de = {
       options: {
         single: 'Einzelveranlagung',
         joint: 'Zusammenveranlagung mit meinem Ehepartner',
+      },
+    },
+    de_hebesatz: {
+      title: 'Hebesatz der Gewerbesteuer deiner Gemeinde',
+      info: 'Steht auf deinem Gewerbesteuerbescheid, zum Beispiel 400 %. Lass 0 stehen bei einem freien Beruf, der keine Gewerbesteuer zahlt.',
+    },
+    de_turned_64: {
+      title: 'In welchem Jahr bist du 64 geworden?',
+      options: {
+        no: 'Noch nicht oder in diesem Jahr',
       },
     },
     de_church: {
@@ -738,13 +792,22 @@ const de = {
         books: 'Tatsächliche Kosten (régime réel)',
       },
     },
+    fr_maintenance_received: {
+      title: 'Erhaltener Unterhalt',
+      info: 'Der Teil deiner sonstigen Einkünfte, der als pension alimentaire kam. Die niedrige Grenze der zehn Prozent gilt nur für Altersrenten.',
+    },
+    fr_first_hire: {
+      title: 'Ist es das erste Jahr, in dem du selbst Hilfe im Haushalt einstellst?',
+      info: 'Dann zählen 3.000 € mehr davon.',
+    },
     fr_letting: {
       title: 'Wie werden deine Mieteinnahmen besteuert?',
       info: 'Unabhängig von den Ausgaben wird ein fester Anteil der Miete besteuert. Das gilt bei unmöblierter Vermietung bis 15.000 € im Jahr, bei möblierter bis 83.600 €.',
       options: {
         bare: 'Unmöbliert, micro-foncier',
         furnished: 'Möbliert, micro-BIC',
-        books: 'Tatsächliche Kosten (régime réel)',
+        books: 'Unmöbliert, tatsächliche Kosten (régime réel)',
+        furnishedBooks: 'Möbliert, tatsächliche Kosten (régime réel)',
       },
     },
     fr_home: {
@@ -788,7 +851,13 @@ const de = {
     },
     nl_annuity_room: {
       title: 'Spielraum für Rentenbeiträge (jaarruimte)',
-      info: 'Aus dem Rechner des Belastingdienst. Bei 0 gilt nur der gesetzliche Höchstbetrag.',
+      info: 'Aus dem Rechner des Belastingdienst. Bei 0 sind es 30 % deines Einkommens über einem festen Betrag; mit einer Betriebsrente ist dein Spielraum kleiner.',
+    },
+    nl_born_1945: {
+      title: 'Wurdest du vor 1946 geboren?',
+    },
+    nl_partner_pensioner: {
+      title: 'Hat dein Partner das gesetzliche Rentenalter (AOW) erreicht?',
     },
     nl_partner: {
       title: 'Hast du einen steuerlichen Partner?',
@@ -1018,7 +1087,7 @@ const de = {
     },
     ph_regime: {
       title: 'Wie werden deine betrieblichen Einkünfte besteuert?',
-      info: 'Du wählst im ersten Quartal für das ganze Jahr. Über 3 Mio. ₱ Umsatz gelten die regulären Sätze statt der 8 %. Bei den beiden anderen Optionen zahlst du zusätzlich vierteljährlich 3 % Percentage Tax, sofern du nicht für die Mehrwertsteuer registriert bist.',
+      info: 'Du wählst im ersten Quartal für das ganze Jahr. Über 3 Mio. ₱ Umsatz gilt der Satz von 8 % nicht mehr, sondern die regulären Sätze. Bei den beiden anderen zahlst du zusätzlich jedes Quartal 3 % Percentage Tax, sofern du nicht für die Mehrwertsteuer registriert bist. Vermietete Wohnungen mit bis zu 15.000 ₱ Miete im Monat sind davon befreit.',
       options: {
         eight: '8 % des Umsatzes',
         standard: 'Pauschalabzug von 40 % des Umsatzes',
@@ -1064,6 +1133,10 @@ const de = {
         joint: 'Gemeinsam mit meinem Ehepartner',
         parent: 'Als alleinerziehender Elternteil',
       },
+    },
+    pl_married: {
+      title: 'Warst du das ganze Jahr verheiratet?',
+      info: 'Bei einem Kind entscheidet das Einkommen von euch beiden über die Erleichterung für das Kind.',
     },
     pl_children: {
       title: 'Kinder, für die du die Erleichterung geltend machst',
@@ -1174,9 +1247,14 @@ const de = {
         third: 'Dritter Grad',
       },
     },
+    tr_young: {
+      title:
+        'Ist das dein erstes Unternehmen, vor dem 29. Lebensjahr und in den letzten drei Jahren gegründet?',
+      info: 'Dann ist jedes Jahr ein fester Teil des Gewinns steuerfrei.',
+    },
     tr_letting: {
       title: 'Welche Kosten ziehst du von deinen Mieteinnahmen ab?',
-      info: 'An die Pauschale von fünfzehn Prozent bist du zwei Jahre gebunden.',
+      info: 'An die Pauschale von fünfzehn Prozent bist du zwei Jahre gebunden. Die Zinsen eines Kredits für eine vermietete Wohnung zählen nicht als Kosten.',
       options: {
         flat: 'Pauschal 15 %',
         actual: 'Tatsächliche Kosten',
@@ -1194,6 +1272,10 @@ const de = {
         general: 'Allgemeines System',
         professional: 'Freier Beruf',
       },
+    },
+    ua_abroad: {
+      title: 'Hast du Einkünfte aus dem Ausland?',
+      info: 'Dann musst du die Erklärung bis zum 30. April abgeben.',
     },
     ua_work: {
       title: 'Wer zahlt dein Gehalt?',
@@ -1239,7 +1321,7 @@ const de = {
     },
     in_regime: {
       title: 'Steuersystem',
-      info: 'Standardmäßig gilt das neue System mit kaum einer Abzugsmöglichkeit. Das alte kannst du in einer fristgerecht abgegebenen Erklärung wählen.',
+      info: 'Standardmäßig gilt das neue System mit kaum einer Abzugsmöglichkeit. Das alte kannst du in einer fristgerecht abgegebenen Erklärung wählen. Mit einem Gewerbe bleibt es dann dabei und kann nur einmal verlassen werden.',
       options: {
         best: 'Das günstigere System',
         new: 'Neues System',
@@ -1251,7 +1333,7 @@ const de = {
     },
     in_trade: {
       title: 'Wie werden deine betrieblichen Einkünfte besteuert?',
-      info: 'Kleinunternehmen dürfen ohne Buchführung einen festen Anteil ihrer Einnahmen als Gewinn ansetzen. Für freie Berufe gilt das bis 50 Lakh ₹, sonst bis 2 Crore ₹.',
+      info: 'Kleinunternehmen dürfen ohne Buchführung einen festen Anteil ihrer Einnahmen als Gewinn ansetzen: freie Berufe bis 50 Lakh ₹, andere bis 2 Crore ₹, oder 75 Lakh ₹ und 3 Crore ₹, wenn höchstens 5 % bar eingehen. Darüber ist Buchführung nötig.',
       options: {
         profession: 'Freier Beruf, 50 % der Einnahmen',
         online: 'Gewerbe mit Bankzahlung, 6 %',
@@ -1370,6 +1452,11 @@ const de = {
     au_partner_senior: {
       title: 'Erfüllt dein Partner auch die Voraussetzungen für die Age Pension?',
       info: 'Dann geht der ungenutzte Teil der Steuerermäßigung für Senioren von deinem Partner auf dich über.',
+    },
+    es_loyal_giver: {
+      title:
+        'Hast du in jedem der letzten zwei Jahre denselben Organisationen ebenso viel gespendet?',
+      info: 'Dann werden 45 % einer Spende über 250 € von deiner Steuer abgezogen, nicht 40 %.',
     },
     es_disability: {
       title: 'Hast du einen Nachweis über eine Behinderung?',
@@ -1557,13 +1644,13 @@ const de = {
     dk_supported: 'Auswärts lebende Kinder, für die du Unterhalt zahlst',
     ua_insured:
       'Dein Ehepartner, deine Eltern oder Kinder, für deren Lebensversicherung oder Rente du zahlst',
-    br_pupils: 'Personen, für die du Schulgeld zahlst, dich selbst eingeschlossen',
+    br_pupils: 'Du und deine Angehörigen, deren Schulgeld du zahlst',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
     mx_secondary: 'Secundaria',
     mx_technical: 'Profesional técnico',
     mx_high: 'Bachillerato',
-    mx_relatives: 'Angehörige mit geringem Einkommen',
+    mx_relatives: 'Ehepartner, Eltern, Großeltern, Kinder oder Enkel mit geringem Einkommen',
     cn_whole: 'Von mir in voller Höhe geltend gemacht',
     cn_shared: 'Je zur Hälfte aufgeteilt',
     cn_siblings: 'Geschwister',
@@ -1832,7 +1919,7 @@ const de = {
     kr_rent: {
       title: 'Monatsmiete',
       allowed:
-        'Miete für eine Wohnung, ein Officetel oder ein Goshiwon, wo du gemeldet bist\nÜberweisungen und Mietvertrag als Nachweise',
+        'Miete für eine Wohnung, ein Officetel oder ein Goshiwon, wo du gemeldet bist\nÜberweisungen und Mietvertrag als Nachweise\nAb 2027 erhalten junge Arbeitnehmer 17 %, hier nicht eingerechnet',
       not_allowed:
         'Kaution\nGehalt über 80 Mio. ₩ oder Gesamteinkommen über 70 Mio. ₩\nAls Kartenausgabe erfasste Miete',
     },
@@ -1849,7 +1936,7 @@ const de = {
     kr_medical_self: {
       title: 'Gesundheit: du, 65+, Kleinkinder',
       allowed:
-        'Krankenhaus und Medikamente für dich, Personen ab 65, ab 2020 geborene Kinder oder Angehörige mit Behinderung\nBrillen und Betreuung im Wochenbettzentrum bis zum jeweiligen Höchstbetrag',
+        'Krankenhaus und Medikamente für dich, Personen ab 65, Kinder unter 6 am 1. Januar oder Angehörige mit Behinderung\nBrillen und Betreuung im Wochenbettzentrum bis zum jeweiligen Höchstbetrag',
       not_allowed:
         'Erstattungen der Versicherung\nSchönheitsoperationen und Nahrungsergänzungsmittel',
     },
@@ -1895,7 +1982,8 @@ const de = {
     },
     kr_irp: {
       title: 'Altersvorsorgekonto (IRP)',
-      allowed: 'Deine eigenen Einzahlungen in einen IRP- oder DC-Plan',
+      allowed:
+        'Deine eigenen Einzahlungen in einen IRP- oder DC-Plan\nAb 2027 erhalten junge Arbeitnehmer 15 %, hier nicht eingerechnet',
       not_allowed: 'Arbeitgeberanteil',
     },
     kr_donations: {
@@ -2088,7 +2176,8 @@ const de = {
     jp_ideco: {
       title: 'iDeCo',
       allowed: 'Deine eigenen im Kalenderjahr abgebuchten Beiträge',
-      not_allowed: 'Einzahlungen in den iDeCo deines Ehepartners\nArbeitgeberbeiträge',
+      not_allowed:
+        'Einzahlungen in den iDeCo deines Ehepartners\nBeiträge deines Arbeitgebers, die auch deine eigene Grenze senken',
     },
     jp_mutual_aid: {
       title: 'Hilfsfonds für Kleinunternehmen',
@@ -2591,7 +2680,8 @@ const de = {
       title: 'Studium in den ersten vier Jahren',
       allowed:
         'Studiengebühren, weitere Gebühren und Lehrbücher bei mindestens halbem Studienpensum',
-      not_allowed: 'Unterkunft, Verpflegung und Transport',
+      not_allowed:
+        'Unterkunft, Verpflegung und Transport\nEine Auszahlung über deine Steuer hinaus, für die meisten Studierenden unter 24',
     },
     us_learning: {
       title: 'Weitere Kurse',
@@ -2677,7 +2767,7 @@ const de = {
     au_super: {
       title: 'Eigene Super-Beiträge',
       allowed:
-        'Einzahlungen von deinem Bankkonto in deinen eigenen Fonds\nDer Fonds hat deine Absichtserklärung bestätigt',
+        'Einzahlungen von deinem Bankkonto in deinen eigenen Fonds\nDer Fonds hat deine Absichtserklärung bestätigt\nBei über 250.000 $ aus Einkommen und Super zusammen werden weitere 15 % gesondert berechnet',
       not_allowed:
         'Salary Sacrifice und Arbeitgeberanteil\nAb 67 außer bei 40 Arbeitsstunden innerhalb von 30 Tagen, ab 75 generell ausgeschlossen',
     },
@@ -2762,6 +2852,10 @@ const de = {
     ca_disability: {
       title: 'Betrag bei Behinderung',
       allowed: 'Alle mit bewilligtem T2201 sowie der von einem Kind übertragene Anteil',
+    },
+    ca_manitoba: {
+      title: 'Familienleistung Manitoba',
+      allowed: 'Du, ein Partner und deine Kinder, weniger bei steigendem Einkommen',
     },
     ca_saskatchewan: {
       title: 'Familienbeträge in Saskatchewan',
@@ -2920,7 +3014,7 @@ const de = {
     },
     de_second_home: {
       title: 'Doppelte Haushaltsführung',
-      allowed: 'Miete, Nebenkosten und eine Familienheimfahrt pro Woche',
+      allowed: 'Miete und Nebenkosten bis 1.000 € im Monat\nEine Heimfahrt pro Woche',
       not_allowed: 'Hauptwohnung bei den Eltern ohne eigene Kostenbeteiligung',
     },
     de_union: {
@@ -2976,7 +3070,8 @@ const de = {
     },
     de_medical: {
       title: 'Krankheitskosten',
-      allowed: 'Zahnarzt, verordnete Medikamente, Brille und Pflegeheim',
+      allowed:
+        'Zahnarzt, verordnete Medikamente, Brille und Pflegeheim\nEine Pauschale von 900 € für Fahrten bei einem Grad der Behinderung von 80, oder von 70 mit Merkzeichen G; 4.500 € mit aG, H, Bl oder TBl',
       not_allowed: 'Leistungen deiner Versicherung\nDiätverpflegung und Scheidungskosten',
     },
     de_support: {
@@ -2988,7 +3083,8 @@ const de = {
     de_household: {
       title: 'Haushaltsnahe Dienstleistungen',
       allowed: 'Reinigungs-, Garten- oder Pflegekräfte, per Überweisung bezahlt',
-      not_allowed: 'Materialkosten\nBarzahlungen',
+      not_allowed:
+        'Materialkosten\nBarzahlungen\nBei einer Haushaltshilfe im Minijob mehr als 2.550 € im Jahr',
     },
     de_craftsmen: {
       title: 'Handwerkerleistungen',
@@ -2998,7 +3094,7 @@ const de = {
     de_energy: {
       title: 'Energetische Maßnahmen',
       allowed:
-        'Die vollen Kosten für Dämmung, Fenster oder Heizung: Gib sie in jedem der drei Jahre erneut an\nDein eigenes Haus, älter als 10 Jahre',
+        'Die vollen Kosten für Dämmung, Fenster oder Heizung: Gib sie in jedem der drei Jahre erneut an, im dritten Jahr sechs Siebtel davon\nDein eigenes Haus, älter als 10 Jahre',
       not_allowed: 'Vermieteter Wohnraum\nÖffentlich geförderte Maßnahmen',
     },
     de_donations: {
@@ -3039,8 +3135,7 @@ const de = {
     },
     fr_home_help: {
       title: 'Hilfe im Haushalt',
-      allowed:
-        'Reinigung, Nachhilfe oder Kinderbetreuung bei dir zu Hause\nBis zu 3.000 € mehr im ersten Jahr, in dem du selbst jemanden einstellst',
+      allowed: 'Reinigung, Nachhilfe oder Kinderbetreuung bei dir zu Hause',
       not_allowed:
         'Barzahlungen\nBereits von der Rechnung abgezogene Gutschrift\nÜber 5.000 € für Gartenarbeit, 3.000 € für IT-Hilfe oder 500 € für Kleinreparaturen',
     },
@@ -3373,7 +3468,7 @@ const de = {
       title: 'Möbel & Haushaltsgeräte',
       allowed:
         'Gekauft für eine Wohnung, die du renovierst: Gib die vollen Kosten in jedem der zehn Jahre erneut an',
-      not_allowed: 'Ohne Renovierung\nBarzahlungen',
+      not_allowed: 'Ohne Renovierung\nBarzahlungen\nGroßgeräte, die ab 2027 gekauft werden',
     },
     it_school: {
       title: 'Schule',
@@ -3713,7 +3808,8 @@ const de = {
     },
     pl_medicines: {
       title: 'Medikamente bei Behinderung',
-      allowed: 'Fachärztlich empfohlene Medikamente\nDie ersten 100 zł jedes Monats zählen nicht',
+      allowed:
+        'Von einem Facharzt empfohlene Medikamente: Gib an, was jeder Monat über 100 zł hinaus gekostet hat',
       not_allowed: 'Medikamente ohne fachärztliche Empfehlung',
     },
     pl_mortgage: {
@@ -3923,7 +4019,8 @@ const de = {
     },
     dk_personal: {
       title: 'Persönlicher Freibetrag',
-      allowed: 'Für alle. Der ungenutzte Teil geht auf deinen Ehepartner über',
+      allowed:
+        'Für alle; was du nicht nutzt, geht an deinen Ehepartner\nWas dein Ehepartner nicht nutzt, ist hier nicht eingerechnet',
     },
     dk_employment: {
       title: 'Beschäftigungsabzug',
@@ -4195,13 +4292,14 @@ const de = {
     br_health: {
       title: 'Gesundheit',
       allowed:
-        'Ärzte, Zahnärzte, Psychologen, Krankenhäuser, Untersuchungen und Krankenversicherungen',
+        'Ärzte, Zahnärzte, Psychologen, Krankenhäuser, Untersuchungen und Krankenversicherungen, für dich und deine Angehörigen',
       not_allowed:
         'Medikamente und Impfstoffe außerhalb einer Krankenhausrechnung\nErstattungen der Versicherung',
     },
     br_education: {
       title: 'Bildung',
-      allowed: 'Gebühren für Schule, Hochschule, technische Ausbildung und weiterführendes Studium',
+      allowed:
+        'Gebühren für Schule, Hochschule, technische Ausbildung und weiterführendes Studium, für dich und deine Angehörigen',
       not_allowed:
         'Sprach-, Musik- und Sportkurse\nBücher, Uniformen und Prüfungsvorbereitungskurse',
     },
@@ -4344,12 +4442,13 @@ const de = {
     in_health: {
       title: 'Krankenversicherung',
       allowed:
-        'Unbar gezahlte Prämien für dich, deinen Ehepartner und deine Kinder\nVorsorgeuntersuchungen bis 5.000 ₹',
+        'Unbar gezahlte Prämien für dich, deinen Ehepartner und deine Kinder\nVorsorgeuntersuchungen bis 5.000 ₹\nArztkosten von Personen ab 60 ohne Versicherung',
       not_allowed: 'Vom Arbeitgeber bezahlter Versicherungsschutz\nSchwiegereltern und Geschwister',
     },
     in_health_parents: {
       title: 'Krankenversicherung für Eltern',
-      allowed: 'Unbar gezahlte Prämien für deine Eltern',
+      allowed:
+        'Unbar gezahlte Prämien für deine Eltern\nArztkosten eines Elternteils ab 60 ohne Versicherung',
       not_allowed: 'Schwiegereltern',
     },
     in_home_loan: {
@@ -4620,7 +4719,7 @@ const de = {
     de_alimony: {
       title: 'Unterhalt an geschiedene Ehegatten',
       allowed:
-        'Unterhaltsleistungen mit Zustimmung des geschiedenen Ehegatten auf der Anlage U\nZusätzlich die von dir übernommenen Krankenversicherungsbeiträge',
+        'Unterhaltsleistungen mit Zustimmung des Empfängers auf der Anlage U\nDie Basiskrankenversicherung des Empfängers kommt obendrauf, hier nicht eingerechnet',
       not_allowed: 'Kindesunterhalt\nEinmalige Abfindung',
     },
     it_alimony: {
