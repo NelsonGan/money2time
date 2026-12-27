@@ -112,3 +112,16 @@ it('dates the monthly payments of fees and rent on the 17th', () => {
   expect([dates[0], dates[3], dates[11]]).toEqual(['2026-02-17', '2026-05-18', '2027-01-18']);
   expect(mexico.filing(2026, {}).schedule).toEqual([]);
 });
+
+it('measures the general limit by all that was received', () => {
+  const rent = mx({
+    answers: { incomeTypes: ['rental'], letting: 'blind' },
+    claims: { rental_income: 240_000, mx_predial: 4_000, mx_medical: 40_000 },
+  });
+  expect(rent.taxPayable).toBeCloseTo(8_312.96, 1);
+  const fees = mx({
+    answers: { incomeTypes: ['business'] },
+    claims: { business_income: 600_000, business_expense: 300_000, mx_medical: 80_000 },
+  });
+  expect(fees.taxPayable).toBeCloseTo(24_331.91, 1);
+});

@@ -260,6 +260,17 @@ export const brazil = defineCountry({
     form: 'Declaração de Ajuste Anual (DIRPF)',
     url: 'https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda',
     keep: 5,
+    guide: [
+      'sign_in',
+      'open',
+      ...(a.incomeTypes.includes('salary') ? ['check_pay'] : []),
+      ...(a.incomeTypes.some((type) => type !== 'salary') ? ['add_income'] : []),
+      'claims',
+      'submit',
+      'pay',
+      'br_parts',
+      'keep',
+    ],
     // Carnê-leão: tax on fees and rent from people. Banks close on 31 December.
     schedule: a.incomeTypes.some((type) => type !== 'salary')
       ? monthlyPayments(y.year).map((payment) => ({

@@ -155,7 +155,7 @@ it('gives child care to the partner with the lower income', () => {
 
 it('compares net incomes to see who claims child care', () => {
   const estimate = ca({
-    answers: { young: 1, partner: true, partnerIncome: 65_000 },
+    answers: { young: 1, partner: true, partnerIncome: 65_000, partnerWork: 65_000 },
     income: { salary: 75_000 },
     claims: { ca_rrsp: 15_000, ca_child_care: 7_000 },
   });
@@ -190,4 +190,22 @@ it('raises Saskatchewan’s family amounts for 2027', () => {
     2027,
   );
   expect(estimate.line('ca_saskatchewan').value).toBe(1_282.16);
+});
+
+it('counts only a partner’s work for the workers benefit', () => {
+  const benefit = (partnerWork: number) =>
+    ca({
+      answers: { partner: true, partnerIncome: 25_000, partnerWork },
+      income: { salary: 4_000 },
+    }).line('ca_workers_benefit').value;
+  expect(benefit(0)).toBe(270);
+  expect(benefit(25_000)).toBeGreaterThan(2_000);
+});
+
+it('gives Manitoba’s families their benefit', () => {
+  const estimate = ca({
+    answers: { province: 'MB', partner: true, older: 2 },
+    income: { salary: 45_000 },
+  });
+  expect(estimate.taxPayable).toBeCloseTo(1_382.3, 0);
 });

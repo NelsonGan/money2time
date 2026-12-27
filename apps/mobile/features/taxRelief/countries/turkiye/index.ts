@@ -123,7 +123,7 @@ export const turkiye = defineCountry({
     salary: 'Brüt ücret',
     withheld: 'Gelir vergisi stopajı',
   },
-  copy: { otherIncomeInfo: 'tax_country.pension_free_income' },
+  copy: { otherIncomeInfo: 'tax_country.tr_other_income' },
   years: [Y2026, Y2027],
   questions: [
     {
@@ -144,6 +144,13 @@ export const turkiye = defineCountry({
           type: 'choice',
           options: ['none', 'first', 'second', 'third'],
           initial: 'none',
+        },
+        {
+          key: 'young',
+          copy: 'tr_young',
+          type: 'yes_no',
+          initial: false,
+          when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('business'),
         },
         {
           key: 'letting',
@@ -222,7 +229,11 @@ export const turkiye = defineCountry({
 
     // The return.
     /** A business's profit; a loss comes off the other income on the return. */
-    const result = (c: TaxContext) => c.businessNet - c.claimed('tr_bagkur');
+    /** Profit, less what a new business of someone under 29 keeps (mük. m. 20). */
+    const result = (c: TaxContext) => {
+      const profit_ = c.businessNet - c.claimed('tr_bagkur');
+      return a.young && profit_ > 0 ? Math.max(0, profit_ - (y.others[1]?.[0] ?? 0)) : profit_;
+    };
     const profit = (c: TaxContext) => Math.max(0, result(c));
     /** Rent for a home is free up to a limit, lost with a business or above the wages' third band. */
     const rentFree = (c: TaxContext) => {
@@ -237,7 +248,8 @@ export const turkiye = defineCountry({
       if (left <= 0) return 0;
       return a.letting === 'flat'
         ? 0.85 * left
-        : Math.max(0, left - (c.claimed('rental_expense') * left) / received);
+        : // Costs above the rent come off other income (m. 88).
+          left - (c.claimed('rental_expense') * left) / received;
     };
     const declaredWages = (c: TaxContext) => (a.declared ? wages(c) : 0);
     /** Declared income, which the limits are shares of. */
@@ -334,7 +346,7 @@ export const turkiye = defineCountry({
           const [, , [wide] = [0, 0]] = y.wages;
           // Wages keep their wider band inside a mixed return.
           return paid > 0 && taxable > middle
-            ? plain - 0.08 * Math.min(((taxable - middle) * paid) / all, wide - middle)
+            ? plain - 0.08 * Math.min((taxable - middle) * Math.min(1, paid / all), wide - middle)
             : plain;
         };
         const payroll = a.declared ? 0 : cents(throughBands(wages(c), y.wages));

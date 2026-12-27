@@ -137,3 +137,20 @@ it('takes a business loss off rent on the same return', () => {
   // 85% of the rent less the loss.
   expect(estimate.chargeableIncome).toBe(85_000);
 });
+
+it('frees the first profits of someone who began before 29', () => {
+  const tax = (young: boolean) =>
+    tr({
+      answers: { incomeTypes: ['business'], young },
+      claims: { business_income: 600_000 },
+    }).taxPayable;
+  expect(tax(false) - tax(true)).toBe(124_500 - 30_500);
+});
+
+it('takes costs above the rent off other income', () => {
+  const estimate = tr({
+    answers: { incomeTypes: ['business', 'rental'], letting: 'actual' },
+    claims: { business_income: 800_000, rental_income: 200_000, rental_expense: 300_000 },
+  });
+  expect(estimate.taxPayable).toBe(151_500);
+});

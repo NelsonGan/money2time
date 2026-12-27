@@ -94,6 +94,8 @@ const en = {
   pt_other_income: 'Pensions. Leave out interest and dividends: they are taxed apart.',
   pension_free_income:
     'Income from abroad and anything else taxed with your pay. Leave out a state pension, which is not taxed, and interest and dividends, which are taxed apart.',
+  tr_other_income:
+    'Income from abroad and anything else taxed with your pay, and half of your dividends once that half is above ₺400,000. Leave out a state pension, which is not taxed, and interest, which is taxed apart.',
   ua_income_abroad:
     'Income from abroad and anything else taxed with your pay, which has to be declared by 30 April. Leave out a state pension, which is not taxed, and interest and dividends, which are taxed apart.',
   payment_dates: 'If you pay tax in instalments',
@@ -279,6 +281,8 @@ const en = {
     ph_substituted:
       'One employer all year, the right tax withheld, no other income, and the same for your spouse? Then its {{document}} counts as your return, with nothing more to file.',
     ph_open: 'Open {{form}} in the {{portal}} package and fill in your {{login}}.',
+    br_parts:
+      'More than R$100 to pay? It can go in up to 8 monthly parts, with interest from the second.',
     ph_half: 'More than ₱2,000 to pay? Half of it can wait until 15 October.',
     gb_no_return:
       'With pay alone you may not need a return: claim job expenses and pension relief online, up to four years back.',
@@ -660,7 +664,7 @@ const en = {
     },
     ca_province: {
       title: 'Province on 31 December',
-      info: 'It decides your provincial tax. Quebec has a return of its own (TP-1), so for Quebec this covers the federal one.',
+      info: 'It decides your provincial tax. Quebec has a return of its own (TP-1), so for Quebec this covers the federal one. In Alberta, Quebec and Nunavut the workers benefit has amounts of its own, not counted here.',
     },
     ca_age: {
       title: 'Your age on 31 December',
@@ -682,6 +686,10 @@ const en = {
     ca_partner_income: {
       title: 'Your partner’s net income',
       info: 'Line 23600 of their return. 0 for none.',
+    },
+    ca_partner_work: {
+      title: 'What your partner earned from work',
+      info: 'Pay and profit only. It counts for the workers benefit.',
     },
     ca_children: {
       title: 'Children living with you',
@@ -1223,9 +1231,13 @@ const en = {
         third: 'Third degree',
       },
     },
+    tr_young: {
+      title: 'Is this your first business, begun before 29 and in the last three years?',
+      info: 'Then ₺400,000 of its profit a year is free of tax.',
+    },
     tr_letting: {
       title: 'Which costs do you take off your rent?',
-      info: 'Choosing the flat fifteen percent binds you for two years.',
+      info: 'Choosing the flat fifteen percent binds you for two years. The interest on a loan for a home you let does not count as a cost.',
       options: {
         flat: 'Flat 15%',
         actual: 'Actual costs',
@@ -1612,13 +1624,13 @@ const en = {
     no_special: '12 or older, needing special care',
     dk_supported: 'Children living elsewhere you pay support for',
     ua_insured: 'Your spouse, parents or children whose life insurance or pension you pay',
-    br_pupils: 'People whose school fees you pay, you included',
+    br_pupils: 'You and your dependants whose school fees you pay',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
     mx_secondary: 'Secundaria',
     mx_technical: 'Profesional técnico',
     mx_high: 'Bachillerato',
-    mx_relatives: 'Relatives with little income',
+    mx_relatives: 'A spouse, parents, grandparents, children or grandchildren with little income',
     cn_whole: 'Claimed by me in full',
     cn_shared: 'Shared half and half',
     cn_siblings: 'Brothers and sisters',
@@ -2758,6 +2770,10 @@ const en = {
     ca_disability: {
       title: 'Disability amount',
       allowed: 'Anyone with an approved T2201, and the part a child passes on',
+    },
+    ca_manitoba: {
+      title: 'Manitoba family benefit',
+      allowed: 'You, a partner and your children, less as income grows',
     },
     ca_saskatchewan: {
       title: 'Saskatchewan family amounts',
@@ -4145,12 +4161,13 @@ const en = {
     },
     br_health: {
       title: 'Health',
-      allowed: 'Doctors, dentists, psychologists, hospitals, tests and health plans',
+      allowed:
+        'Doctors, dentists, psychologists, hospitals, tests and health plans, for you and your dependants',
       not_allowed: 'Medicine and vaccines outside a hospital bill\nWhat a plan paid back',
     },
     br_education: {
       title: 'Education',
-      allowed: 'School, university, technical and postgraduate fees',
+      allowed: 'School, university, technical and postgraduate fees, for you and your dependants',
       not_allowed: 'Language, music and sports classes\nBooks, uniforms and exam courses',
     },
     br_pension: {

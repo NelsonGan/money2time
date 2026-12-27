@@ -129,16 +129,16 @@ export const mexico = defineCountry({
       official: 'Ingresos exentos',
       law: 'LISR art. 93',
     });
+    /** Below zero with actual costs: that comes off other income, not pay or a business. */
     const rent = (c: TaxContext) =>
-      Math.max(
-        0,
-        blind ? 0.65 * c.claimed('rental_income') - c.claimed('mx_predial') : c.rentalNet,
-      );
+      blind
+        ? Math.max(0, 0.65 * c.claimed('rental_income') - c.claimed('mx_predial'))
+        : c.rentalNet;
     const dividends = (c: TaxContext) => 1.4286 * c.claimed('mx_dividends');
     const pay = (c: TaxContext) => Math.max(0, c.income.salary - c.value('mx_exempt'));
     /** Everything the yearly table applies to (ingresos acumulables). */
     const gathered = (c: TaxContext) =>
-      pay(c) + Math.max(0, c.businessNet) + rent(c) + dividends(c) + c.income.other;
+      pay(c) + Math.max(0, c.businessNet) + Math.max(0, rent(c) + dividends(c) + c.income.other);
 
     const general = { group: 'mx_general' } as const;
     const inside: TaxLine[] = [
@@ -262,10 +262,11 @@ export const mexico = defineCountry({
       ],
       groups: [{ key: 'mx_general', cap: GENERAL, capShare: 0.15, icon: 'receipt' }],
       // All income of the year, exempt pay with it.
+      // A share of everything received, before costs (art. 151, last paragraph).
       base: (c) =>
         c.income.salary +
-        Math.max(0, c.businessNet) +
-        rent(c) +
+        c.claimed('business_income') +
+        c.claimed('rental_income') +
         c.claimed('mx_dividends') +
         c.income.other,
       compute: (c) => {

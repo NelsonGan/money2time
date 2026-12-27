@@ -75,6 +75,8 @@ export interface CanadaFigures extends TaxYearFigures {
   newfoundland: { less: readonly [number, number]; from: readonly [number, number] };
   /** Amounts for each child under 18, and from 65. */
   saskatchewan: { child: number; senior: number };
+  /** Manitoba's family benefit: for you, a partner and from 65, and for a child or a disability. */
+  manitoba: { person: number; child: number };
   provinces: Record<ProvinceCode, Province>;
 }
 
@@ -305,6 +307,7 @@ const Y2026: CanadaFigures = {
   newBrunswick: { less: 818, from: 22_358 },
   newfoundland: { less: [842, 563], from: [24_191, 40_905] },
   saskatchewan: { child: 8_358, senior: 2_569 },
+  manitoba: { person: 2_065, child: 2_752 },
   provinces: PROVINCES_2026,
 };
 

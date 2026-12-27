@@ -123,6 +123,15 @@ export const canada = defineCountry({
           when: (a) => a.partner === true,
         },
         {
+          key: 'partnerWork',
+          copy: 'ca_partner_work',
+          type: 'number',
+          unit: 'money',
+          initial: 0,
+          max: 10_000_000,
+          when: (a) => a.partner === true,
+        },
+        {
           key: 'children',
           copy: 'ca_children',
           type: 'counts',
@@ -414,6 +423,27 @@ export const canada = defineCountry({
             ),
           ]
         : []),
+      ...(a.province === 'MB'
+        ? [
+            auto(
+              'ca_manitoba',
+              'family-group',
+              // Children go to the one of a couple who earns more.
+              worth(nothing, (c) => {
+                const others = Math.max(0, children - (a.partner ? 0 : 1));
+                const counted = a.partner && a.partnerIncome > net(c) ? 0 : others;
+                const { person, child } = y.manitoba;
+                return Math.max(
+                  0,
+                  person * (1 + (family ? 1 : 0) + (over65 ? 1 : 0)) +
+                    child * (counted + (a.disabled ? 1 : 0)) -
+                    0.09 * net(c),
+                );
+              }),
+              { ...tax, law: 'Manitoba Income Tax Act' },
+            ),
+          ]
+        : []),
       ...(a.province === 'SK' && (children > 0 || over65)
         ? [
             auto(
@@ -574,7 +604,7 @@ export const canada = defineCountry({
               'salary',
               (c) => {
                 const [most, from] = y.worker[family ? 1 : 0];
-                const partnerPay = a.partner ? a.partnerIncome : 0;
+                const partnerPay = a.partner ? a.partnerWork : 0;
                 const own = pay(c) + profit(c);
                 const counted = familyNet(c) - Math.min(own, partnerPay, y.secondEarner);
                 const part = (start: number, top: number, limit: number, of: number) =>

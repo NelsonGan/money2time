@@ -188,7 +188,7 @@ it('sets a shop’s trade tax against its income tax', () => {
   // 3.5% of what is above 24,500, four times over.
   expect(shop(400).extras?.find(({ key }) => key === 'de_trade_tax')?.amount).toBe(4_970);
   expect(shop(400).taxPayable).toBeCloseTo(shop(0).taxPayable, 0);
-  expect(shop(0).extras?.find(({ key }) => key === 'de_trade_tax')?.amount).toBe(0);
+  expect(shop(0).extras?.some(({ key }) => key === 'de_trade_tax')).toBe(false);
 });
 
 it('leaves part of rent out from 65', () => {
