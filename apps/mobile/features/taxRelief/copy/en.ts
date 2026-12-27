@@ -151,6 +151,7 @@ const en = {
     part_off_income: '{{percent}} of it comes off your income before tax.',
     scale_off_income: 'Comes off your income before tax, by an official scale.',
     off_tax: 'Comes straight off your tax.',
+    no_cash: 'Counts only when paid by card or transfer.',
     part_off_tax: '{{percent}} of it comes off your tax.',
     scale_off_tax: 'Comes off your tax, by an official scale.',
     per_day: '{{amount}} for each day.',
@@ -850,9 +851,10 @@ const en = {
     },
     it_regime: {
       title: 'How is your business taxed?',
-      info: 'The flat-rate scheme (regime forfettario) takes 15%, or 5% in a new business’s first five years.',
+      info: 'Ordinary: on receipts less costs. The flat-rate scheme (regime forfettario) takes 15%, or 5% in a new business’s first five years.',
       options: {
-        ordinary: 'Ordinary, on fees less costs',
+        ordinary: 'Ordinary, as a profession',
+        trade: 'Ordinary, as a shop or another trade',
         flat15: 'Flat rate, 15%',
         flat5: 'Flat rate, 5%',
       },
@@ -880,12 +882,24 @@ const en = {
         young: 'Yes, as a young tenant',
       },
     },
+    it_tenant_rent: {
+      title: 'Rent you pay in a year',
+    },
+    it_before_2025: {
+      title: 'Which of these are from before 2025?',
+      info: 'With an income above €75,000 they stay outside the limit on expenses.',
+      options: {
+        mortgage: 'The loan for your home',
+        insurance: 'Your life or accident insurance',
+        renovation: 'What you paid for renovation',
+      },
+    },
     it_spouse: {
       title: 'Does your spouse earn €2,840.51 or less?',
     },
     it_family: {
       title: 'Family you support',
-      info: 'Children with an income up to €4,000 to the age of 24, or up to €2,840.51 above it. A disabled child of 30 or older counts with those from 21 to 29. Parents live with you on little income.',
+      info: 'Children with an income up to €4,000 to the age of 24, or up to €2,840.51 above it. A disabled child of 30 or older counts with those from 21 to 29. Parents live with you on little income. Relatives abroad count only for citizens of the EU or EEA.',
     },
     it_whole: {
       title: 'Do you claim the children in full?',
@@ -3244,7 +3258,8 @@ const en = {
     },
     it_mortgage: {
       title: 'Mortgage interest',
-      allowed: 'Interest and the loan’s notary fee for your main home',
+      allowed:
+        'Interest and the loan’s notary fee for your main home, your share if you borrowed together\nA home you moved into within a year of buying it',
       not_allowed: 'A second home\nThe notary fee for the purchase',
     },
     it_renovation: {

@@ -146,7 +146,7 @@ export const italy = defineCountry({
           key: 'regime',
           copy: 'it_regime',
           type: 'choice',
-          options: ['ordinary', 'flat15', 'flat5'],
+          options: ['ordinary', 'trade', 'flat15', 'flat5'],
           initial: 'ordinary',
           when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('business'),
         },
@@ -173,6 +173,22 @@ export const italy = defineCountry({
           type: 'choice',
           options: ['none', 'free', 'agreed', 'moved', 'young'],
           initial: 'none',
+        },
+        {
+          key: 'tenantRent',
+          copy: 'it_tenant_rent',
+          type: 'number',
+          unit: 'money',
+          initial: 0,
+          max: 100_000,
+          when: (a) => a.tenant === 'young',
+        },
+        {
+          key: 'before2025',
+          copy: 'it_before_2025',
+          type: 'checks',
+          options: ['mortgage', 'insurance', 'renovation'],
+          initial: ['mortgage', 'insurance'],
         },
         { key: 'disabled', copy: 'disabled', type: 'yes_no', initial: false },
       ],
@@ -207,7 +223,9 @@ export const italy = defineCountry({
     const children = a.minors + a.teens + a.adults;
     const disabledChildren = Math.min(a.disabledChildren, children);
     const share = a.whole ? 1 : 0.5;
-    const flatScheme = a.regime !== 'ordinary';
+    const flatScheme = a.regime === 'flat15' || a.regime === 'flat5';
+    /** At school, or young enough for a crèche, sport or music. */
+    const pupils = a.minors + a.teens;
     const flatRent = a.letting !== 'ordinary';
     const tax = { effect: 'tax' } as const;
 
@@ -225,8 +243,12 @@ export const italy = defineCountry({
     const apart = (c: TaxContext) => flatProfit(c) + (flatRent ? rentReceived(c) : 0);
     /** Total income on the scale. */
     const total = (c: TaxContext) =>
-      c.income.salary +
-      (flatScheme ? 0 : Math.max(0, c.businessNet)) +
+      Math.max(
+        0,
+        c.income.salary +
+          // A profession's loss comes off other income, a trader's does not (TUIR art. 8).
+          (flatScheme ? 0 : a.regime === 'trade' ? Math.max(0, c.businessNet) : c.businessNet),
+      ) +
       (flatRent ? 0 : 0.95 * rentReceived(c)) +
       c.income.other;
     /** What every credit and threshold looks at, income taxed apart included. */
@@ -321,7 +343,7 @@ export const italy = defineCountry({
             ? 500 + 765 * q((28_000 - r) / 22_500)
             : 500 * q((50_000 - r) / 22_000)) + (r > 11_000 && r <= 17_000 ? 50 : 0);
       if (pay(c)) return a.pensioner ? pension() : employee(r);
-      return total(c) > 0 ? freelance() : 0;
+      return !flatScheme && c.businessNet > 0 ? freelance() : 0;
     };
     const wedgeCredit = (c: TaxContext) => {
       const r = reference(c);
@@ -370,7 +392,9 @@ export const italy = defineCountry({
 
     // Expenses that give a credit, and how each is limited at high incomes.
     const nineteen = { ...tax, rate: 0.19 } as const;
-    const perChild = Math.max(1, children);
+    /** Nearly all of the 19% kind: cash does not count (L. 160/2019). */
+    const paid = { ...nineteen, noCash: true } as const;
+    const old = a.before2025;
     const everyday = { capped: true, tapered: true, trimmed: true } as const;
     const expenses: Expense[] = [
       {
@@ -388,6 +412,8 @@ export const italy = defineCountry({
           law: 'TUIR art. 15, c. 1 b',
         }),
         trimmed: true,
+        // Loans and policies from before 2025 stay outside (TUIR art. 16-ter).
+        capped: !old.includes('mortgage'),
       },
       {
         line: expense('it_renovation', 'hammer', 96_000, {
@@ -397,7 +423,7 @@ export const italy = defineCountry({
           law: 'TUIR art. 16-bis',
         }),
         years: 10,
-        capped: true,
+        capped: !old.includes('renovation'),
       },
       {
         line: expense('it_renovation_other', 'apartment', 96_000, {
@@ -408,7 +434,7 @@ export const italy = defineCountry({
           more: true,
         }),
         years: 10,
-        capped: true,
+        capped: !old.includes('renovation'),
       },
       {
         line: expense('it_furniture', 'sofa', 5_000, {
@@ -418,47 +444,33 @@ export const italy = defineCountry({
           law: 'DL 63/2013 art. 16, c. 2',
         }),
         years: 10,
-        capped: true,
+        capped: !old.includes('renovation'),
       },
-      ...(children > 0
+      ...(pupils > 0
         ? [
             {
-              line: expense('it_school', 'school', 1_000 * perChild, {
-                ...eachOf('child', children),
-                ...nineteen,
+              line: expense('it_school', 'school', 1_000 * pupils, {
+                ...eachOf('child', pupils),
+                ...paid,
                 official: 'Spese per istruzione diverse da quelle universitarie (cod. 12)',
                 law: 'TUIR art. 15, c. 1 e-bis',
               }),
               ...everyday,
             },
             {
-              line: expense('it_creche', 'childcare', 632 * perChild, {
-                ...eachOf('child', children),
-                ...nineteen,
-                official: 'Rette per asili nido (cod. 33)',
-                law: 'L. 266/2005 art. 1, c. 335',
-              }),
-              capped: true,
-              trimmed: true,
-            },
-            {
-              line: expense('it_sport', 'dumbbell', 210 * perChild, {
-                ...eachOf('child', children),
-                ...nineteen,
+              line: expense('it_sport', 'dumbbell', 210 * pupils, {
+                ...eachOf('child', pupils),
+                ...paid,
                 official: 'Attività sportive praticate dai ragazzi (cod. 16)',
                 law: 'TUIR art. 15, c. 1 i-quinquies',
               }),
               ...everyday,
             },
-          ]
-        : []),
-      ...(children > 0
-        ? [
             {
-              line: expense('it_music', 'online-course', 1_000 * perChild, {
-                ...nineteen,
-                ...eachOf('child', children),
-                capOf: (c) => (reference(c) > 36_000 ? 0 : 1_000 * perChild),
+              line: expense('it_music', 'online-course', 1_000 * pupils, {
+                ...paid,
+                ...eachOf('child', pupils),
+                capOf: (c) => (reference(c) > 36_000 ? 0 : 1_000 * pupils),
                 official: 'Studio e pratica della musica (cod. 45)',
                 law: 'TUIR art. 15, c. 1 e-quater',
                 more: true,
@@ -467,9 +479,23 @@ export const italy = defineCountry({
             },
           ]
         : []),
+      ...(a.minors > 0
+        ? [
+            {
+              line: expense('it_creche', 'childcare', 632 * a.minors, {
+                ...eachOf('child', a.minors),
+                ...paid,
+                official: 'Rette per asili nido (cod. 33)',
+                law: 'L. 266/2005 art. 1, c. 335',
+              }),
+              capped: true,
+              trimmed: true,
+            },
+          ]
+        : []),
       {
         line: expense('it_agent', 'keys', 1_000, {
-          ...nineteen,
+          ...paid,
           official: 'Compensi per intermediazione immobiliare (cod. 17)',
           law: 'TUIR art. 15, c. 1 b-bis',
           more: true,
@@ -478,7 +504,7 @@ export const italy = defineCountry({
       },
       {
         line: expense('it_funeral', 'heart', 1_550, {
-          ...nineteen,
+          ...paid,
           official: 'Spese funebri (cod. 14)',
           law: 'TUIR art. 15, c. 1 d',
           more: true,
@@ -495,7 +521,7 @@ export const italy = defineCountry({
       },
       {
         line: expense('it_university', 'university', null, {
-          ...nineteen,
+          ...paid,
           official: 'Spese per istruzione universitaria (cod. 13)',
           law: 'TUIR art. 15, c. 1 e',
         }),
@@ -503,7 +529,7 @@ export const italy = defineCountry({
       },
       {
         line: statement('it_student_rent', 'apartment', 2_633, {
-          ...nineteen,
+          ...paid,
           official: 'Canoni di locazione di studenti universitari (cod. 18)',
           law: 'TUIR art. 15, c. 1 i-sexies',
         }),
@@ -511,7 +537,7 @@ export const italy = defineCountry({
       },
       {
         line: expense('it_transport', 'bus', 250, {
-          ...nineteen,
+          ...paid,
           official: 'Abbonamenti al trasporto pubblico (cod. 40)',
           law: 'TUIR art. 15, c. 1 i-decies',
         }),
@@ -519,16 +545,17 @@ export const italy = defineCountry({
       },
       {
         line: statement('it_insurance', 'shield', 530, {
-          ...nineteen,
+          ...paid,
           official: 'Assicurazioni sulla vita e contro gli infortuni (cod. 36)',
           law: 'TUIR art. 15, c. 1 f',
         }),
         tapered: true,
         trimmed: true,
+        capped: !old.includes('insurance'),
       },
       {
         line: expense('it_vet', 'veterinarian', 550 - NOT_COUNTED, {
-          ...nineteen,
+          ...paid,
           floor: NOT_COUNTED,
           official: 'Spese veterinarie (cod. 29)',
           law: 'TUIR art. 15, c. 1 c-bis',
@@ -537,7 +564,7 @@ export const italy = defineCountry({
       },
       {
         line: expense('it_carer', 'community', 2_100, {
-          ...nineteen,
+          ...paid,
           capOf: (c) => (reference(c) > 40_000 ? 0 : 2_100),
           official: 'Spese per addetti all’assistenza personale (cod. 15)',
           law: 'TUIR art. 15, c. 1 i-septies',
@@ -556,6 +583,9 @@ export const italy = defineCountry({
         line: donation('it_volunteers', 30_000, {
           ...tax,
           rate: 0.35,
+          // One limit for charities and volunteer bodies together.
+          capOf: (c) => 30_000 - Math.min(30_000, c.claimed('it_donations')),
+          capWith: 'it_donations',
           official: 'Erogazioni liberali a organizzazioni di volontariato (cod. 76)',
           law: 'D.Lgs. 117/2017 art. 83',
           more: true,
@@ -577,6 +607,8 @@ export const italy = defineCountry({
         line: donation('it_party', 30_000, {
           ...tax,
           rate: y.party,
+          // From 30 euro on.
+          gives: (counted) => (counted < 30 ? 0 : counted * y.party),
           official: 'Erogazioni liberali ai partiti politici (cod. 62)',
           law: 'DL 149/2013 art. 11',
           more: true,
@@ -622,7 +654,8 @@ export const italy = defineCountry({
       const r = reference(c);
       const low = r <= 15_493.71;
       if (r > 30_987.41 || a.tenant === 'none') return 0;
-      if (a.tenant === 'young') return low ? 991.6 : 0;
+      // A fifth of the rent, within bounds.
+      if (a.tenant === 'young') return low ? between(991.6, 0.2 * a.tenantRent, 2_000) : 0;
       return { free: [300, 150], agreed: [495.8, 247.9], moved: [991.6, 495.8] }[a.tenant][
         low ? 0 : 1
       ] as number;
@@ -656,17 +689,19 @@ export const italy = defineCountry({
       compute: (c) => {
         const due = gross(c);
         const given = sum(credits.map((line) => c.value(line.key)));
-        const net = euro(Math.max(0, due - given - expenseCredits(c)));
-        const paidOut = euro(tenant(c)) + euro(payBonus(c));
+        // The tenant's credit comes before the expenses, and only its rest is paid out.
+        const room = Math.max(0, due - given);
+        const rented = Math.min(tenant(c), room);
+        const net = euro(Math.max(0, room - rented - expenseCredits(c)));
+        const paidOut = euro(tenant(c) - rented) + euro(payBonus(c));
         const surcharged = net > 10;
         const region = surcharged
           ? euro(
-              regionalTax(a.region, taxable(c), apart(c), {
-                children,
-                minors: a.minors,
-                disabledChildren,
-                disabled: a.disabled,
-              }),
+              regionalTax(
+                a.region,
+                { taxable: taxable(c), total: total(c), apart: apart(c) },
+                { children, minors: a.minors, disabledChildren, disabled: a.disabled, share },
+              ),
             )
           : 0;
         const town =
@@ -695,16 +730,29 @@ export const italy = defineCountry({
   },
   filing: (y, a) => {
     const business = a.incomeTypes.includes('business');
+    const other = a.incomeTypes.some((type) => type !== 'salary');
+    // An employer or INPS settles a 730; without either there is the bank form (F24).
+    const settled = !business && a.incomeTypes.includes('salary');
     return {
       form: business ? 'Redditi PF' : 'Modello 730',
       url: 'https://www.agenziaentrate.gov.it',
       due: business ? y.redditi : undefined,
       payBy: `${y.year + 1}-06-30`,
-      keep: 5,
-      guide: business
-        ? undefined
-        : ['sign_in', 'open', 'check_pay', 'claims', 'submit', 'it_payroll', 'keep'],
-      schedule: business
+      // To the end of the fifth year after the one the return is filed in.
+      keep: 6,
+      guide: settled
+        ? [
+            'sign_in',
+            'open',
+            'check_pay',
+            ...(other ? ['add_income'] : []),
+            'claims',
+            'submit',
+            'it_payroll',
+            'keep',
+          ]
+        : undefined,
+      schedule: !settled
         ? [instalment(`${y.year}-06-30`, 1, 2), instalment(`${y.year}-11-30`, 2, 2)]
         : [],
     };

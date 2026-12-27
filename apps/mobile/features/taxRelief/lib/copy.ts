@@ -117,6 +117,7 @@ export function lineRules(result: TaxLineResult, currency: string): string[] {
         ? say('follows_income')
         : '',
     line.each ? say(`each_${line.each}`) : '',
+    line.noCash ? say('no_cash') : '',
     line.beats ? say('beats', { amount: money(line.beats) }) : '',
     result.assumed ? say('estimated') : '',
     [line.official ? say('on_return', { name: line.official }) : '', line.law]

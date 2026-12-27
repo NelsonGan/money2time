@@ -42,15 +42,16 @@ interface Household {
   minors: number;
   disabledChildren: number;
   disabled: boolean;
+  /** The part of the children this parent claims: a half, or all. */
+  share: number;
 }
 
 /** A region's surcharge on taxable income, with the exemptions and credits it gives. */
 export function regionalTax(
   region: RegionCode,
-  taxable: number,
-  /** Income taxed apart (a flat rent tax, the flat-rate scheme), which one province counts too. */
-  apart: number,
-  { children, minors, disabledChildren, disabled }: Household,
+  /** Income after deductions, before them, and what is taxed apart, which one province counts too. */
+  { taxable, total, apart }: { taxable: number; total: number; apart: number },
+  { children, minors, disabledChildren, disabled, share }: Household,
 ): number {
   const [, one, two, three, four] = RATES[region];
   const scaled = throughBands(taxable, [
@@ -63,14 +64,14 @@ export function regionalTax(
   const less = (amount: number, from = scaled) => Math.max(0, from - amount);
   switch (region) {
     case 'aosta':
-      return taxable + apart <= 15_000 ? 0 : scaled;
+      return total <= 15_000 ? 0 : scaled;
     case 'bolzano': {
       const top = 125 * Math.min(1, Math.max(0, taxable - 50_000) / 25_000);
-      return less((taxable + apart <= 90_000 ? 430.5 + 340 * children : 0) + top);
+      return less((taxable + apart <= 90_000 ? 430.5 + 340 * children * share : 0) + top);
     }
     case 'campania':
       return taxable <= 28_000
-        ? less((children > 1 ? 30 * children : 0) + 40 * disabledChildren)
+        ? less(share * ((children > 1 ? 30 * children : 0) + 40 * disabledChildren))
         : scaled;
     case 'friuli':
       return taxable > 15_000 ? flat(1.23) : scaled;
@@ -79,15 +80,15 @@ export function regionalTax(
     case 'marche':
       return taxable <= 50_000 && disabledChildren > 0 ? flat(1.23) : scaled;
     case 'piemonte':
-      return less((children > 2 ? 100 * children : 0) + 500 * disabledChildren);
+      return less(share * ((children > 2 ? 100 * children : 0) + 500 * disabledChildren));
     case 'puglia':
-      return children > 3 ? less(20 * children + 375 * disabledChildren) : scaled;
+      return children > 3 ? less(share * (20 * children + 375 * disabledChildren)) : scaled;
     case 'sardegna':
       return taxable <= 50_000
-        ? less(200 * minors + 100 * Math.min(minors, disabledChildren))
+        ? less(share * (200 * minors + 100 * Math.min(minors, disabledChildren)))
         : scaled;
     case 'trento':
-      return taxable <= 30_000 ? 0 : taxable <= 50_000 ? less(246 * children) : scaled;
+      return taxable <= 30_000 ? 0 : taxable <= 50_000 ? less(246 * children * share) : scaled;
     case 'umbria':
       return taxable <= 28_000 ? flat(1.23) : taxable <= 50_000 ? less(150) : scaled;
     case 'veneto':

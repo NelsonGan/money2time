@@ -113,6 +113,8 @@ export interface TaxLine {
   beats?: number;
   /** The limit is one child's or one person's: what one of them has left does not pass to another. */
   each?: 'child' | 'person';
+  /** Counts only when it was paid by card or transfer. */
+  noCash?: boolean;
   /** Paid out when it is more than the tax. */
   refundable?: boolean;
   /** Says what it does (`rules.<rule>` in the tax copy), where "off your income" would not be right. */

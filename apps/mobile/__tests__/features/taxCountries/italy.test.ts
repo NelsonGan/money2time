@@ -125,3 +125,59 @@ it('takes support for a former spouse off income, and music only on a modest one
   const more = it_({ answers: { minors: 1 }, income: { salary: 40_000 }, claims });
   expect(more.line('it_music').value).toBe(0);
 });
+
+it('sets a tenant’s credit before the expenses and pays out only its rest', () => {
+  const young = it_({
+    answers: { region: 'campania', townRate: 0, tenant: 'young', tenantRent: 7_200 },
+    income: { salary: 11_000 },
+    claims: { it_medical: 2_129.11 },
+  });
+  expect(young.taxPayable).toBe(-865);
+  const moved = it_({ answers: { tenant: 'moved' }, income: { salary: 10_000 } });
+  expect(moved.taxPayable).toBe(-647);
+});
+
+it('gives a landlord no credit for self-employment', () => {
+  const estimate = it_({
+    answers: { region: 'veneto', incomeTypes: ['rental'], letting: 'ordinary' },
+    claims: { rental_income: 20_000 },
+  });
+  expect(estimate.taxPayable).toBe(4_756);
+});
+
+it('gives each parent half of a region’s credit for children', () => {
+  const region = (whole: boolean) =>
+    it_({
+      answers: { region: 'trento', minors: 2, whole },
+      income: { salary: 45_000 },
+    }).extras?.find(({ key }) => key === 'it_region')?.amount;
+  expect(region(false)).toBe(308);
+  expect(region(true)).toBe(62);
+});
+
+it('counts school and sport for children of that age only', () => {
+  const estimate = it_({
+    answers: { minors: 1, adults: 1 },
+    income: { salary: 30_000 },
+    claims: { it_sport: 300 },
+  });
+  expect(estimate.line('it_sport').cap).toBe(210);
+});
+
+it('sets a profession’s loss against pay, but not a trader’s', () => {
+  const loss = (regime: string) =>
+    it_({
+      answers: { incomeTypes: ['salary', 'business'], regime },
+      income: { salary: 40_000 },
+      claims: { business_expense: 10_000 },
+    }).chargeableIncome;
+  expect(loss('ordinary')).toBe(30_000);
+  expect(loss('trade')).toBe(40_000);
+});
+
+it('has a landlord without pay settle by himself, twice a year in advance', () => {
+  const filing = italy.filing(2026, { incomeTypes: ['rental'] });
+  expect(filing.form).toBe('Modello 730');
+  expect(filing.schedule).toHaveLength(2);
+  expect(italy.filing(2026, { incomeTypes: ['salary', 'rental'] }).schedule).toEqual([]);
+});
