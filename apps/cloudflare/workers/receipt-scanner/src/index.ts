@@ -976,6 +976,13 @@ async function completeScan(
   }
 }
 
+/** Rows, but none with an amount: `content` still parses, to no transactions. */
+class NoUsableAmounts extends Error {
+  constructor(readonly content: string) {
+    super('answer held no usable amounts');
+  }
+}
+
 // An empty screenshot is a valid answer. Rows that all fail normalization
 // are a model failure, as is a review that answered none of the batch.
 function checkedAnswer(content: string, opts: AttemptOptions): string {
@@ -988,13 +995,15 @@ function checkedAnswer(content: string, opts: AttemptOptions): string {
     const rows = (parsed as { transactions?: unknown } | null)?.transactions;
     if (!Array.isArray(rows)) throw new Error('answer held no transactions array');
     if (rows.length && !rows.some((row) => coerceAmount(row?.amount) !== null)) {
-      throw new Error('answer held no usable amounts');
+      throw new NoUsableAmounts(content);
     }
   }
   return content;
 }
 
 // Tries each model in order, retrying on any error; rethrows the last failure.
+// The exception is a last model that found rows but no amount: the photo most
+// likely shows none, so its answer stands and the scan finds nothing.
 async function completeWithFailover(
   body: ScanRequest,
   env: Env,
@@ -1069,6 +1078,7 @@ async function completeTailWithFailover(
       if (!willRetry) break;
     }
   }
+  if (lastError instanceof NoUsableAmounts) return lastError.content;
   throw lastError;
 }
 

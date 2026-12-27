@@ -1004,10 +1004,12 @@ reasoning and defaults to maximum effort. Minimal effort and 1,024 extra
 tokens leave room for the answer even on a single notification. The Worker
 tries `BACKUP_MODEL` (`anthropic/claude-haiku-5.5`) on a refusal, timeout,
 incomplete reply or missing results. A nonempty transaction list needs at
-least one positive amount. An empty transaction list is valid. Photos still
-get one retry when time permits and screenshots get none. Notification
-reviews must answer at least one message in the batch. Every OpenRouter
-notification request requires a provider with `data_collection: deny`.
+least one positive amount, or the next model is tried; if the last one finds
+none either, the scan succeeds with nothing found. An empty transaction list is
+valid. Photos still get one retry when time permits and screenshots get none.
+Notification reviews must answer at least one message in the batch. Every
+OpenRouter notification request requires a provider with
+`data_collection: deny`.
 
 **Where Haiku cannot run, Ember still goes first.** OpenRouter refused
 Claude for 492 of 624 requests from Hong Kong and China in the 30 days to

@@ -198,6 +198,39 @@ describe('receipt scanner with Ember and Claude', () => {
     ).not.toContain(privateText);
   });
 
+  const NO_AMOUNT = completion('{"transactions":[{"type":"expense","amount":0.00}]}');
+  const scanBoth = (overrides = {}) =>
+    worker.fetch(request(overrides), { ...env, MODEL: EMBER, BACKUP_MODEL: CLAUDE }, ctx);
+
+  it('finds nothing, rather than failing, when no model can read an amount', async () => {
+    const { consumeQuota } = require('../../../cloudflare/workers/receipt-scanner/src/ratelimit');
+    jest.mocked(consumeQuota).mockClear();
+    answers.push(NO_AMOUNT, NO_AMOUNT);
+    const response = await scanBoth();
+    expect(response.status).toBe(200);
+    expect((await response.json()).transactions).toEqual([]);
+    expect(sent().map((s) => s.model)).toEqual([EMBER, CLAUDE]);
+    await Promise.all(waits);
+    expect(consumeQuota).not.toHaveBeenCalled();
+    // Each answer still counts as that model's error.
+    expect(generations().map(({ properties: p }) => p.$ai_error)).toEqual([
+      'answer held no usable amounts',
+      'answer held no usable amounts',
+    ]);
+  });
+
+  it('gives a photo without an amount the second pass an empty answer gets', async () => {
+    answers.push(NO_AMOUNT, NO_AMOUNT, completion(ANSWER));
+    const response = await scanBoth({ mode: 'quick' });
+    expect(response.status).toBe(200);
+    expect((await response.json()).transactions).toHaveLength(1);
+  });
+
+  it('still fails when the last model could not be asked', async () => {
+    answers.push(NO_AMOUNT, failure(403));
+    expect((await scanBoth()).status).toBe(502);
+  });
+
   it('accepts an empty screenshot from Ember without retrying it on Haiku', async () => {
     answers.push(completion('{"transactions":[]}'));
     const response = await worker.fetch(
