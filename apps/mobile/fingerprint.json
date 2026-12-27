@@ -1,7 +1,7 @@
 {
   "ios": {
     "engine": "hot-updater/interface@1",
-    "hash": "6aa1aac7ce0605d085883671af7175940c7a42b983edb7b2312f407260bd850c",
+    "hash": "5403d7c18e824042f8a6f0380c65cc2389f7b21f660953b654471cdbbfd4ab22",
     "sources": [
       {
         "type": "contents",
@@ -1305,7 +1305,7 @@
         "type": "file",
         "filePath": "plugins/widgets/android/kotlin/WidgetRenderer.kt",
         "reasons": ["extra-source"],
-        "hash": "db42ccd0a945c813ba0686b1ec08e60389cb37b8a853035b264b28c6dfedf9b9"
+        "hash": "92a3926d5071fc6971973b6bead852725d066de6ccf97ab83214e55d3c6ee97c"
       },
       {
         "type": "file",
@@ -1593,7 +1593,7 @@
   },
   "android": {
     "engine": "hot-updater/interface@1",
-    "hash": "2c8b6ba0af48f0996bdcaab9d5d5e0dc44ac7756cfe368b62436c93ef9078256",
+    "hash": "f741724f4a1d3ae307444f7a22904d0985fdaada3d0662efe728a4b666e1fcb2",
     "sources": [
       {
         "type": "contents",
@@ -2864,7 +2864,7 @@
         "type": "file",
         "filePath": "plugins/widgets/android/kotlin/WidgetRenderer.kt",
         "reasons": ["extra-source"],
-        "hash": "db42ccd0a945c813ba0686b1ec08e60389cb37b8a853035b264b28c6dfedf9b9"
+        "hash": "92a3926d5071fc6971973b6bead852725d066de6ccf97ab83214e55d3c6ee97c"
       },
       {
         "type": "file",
