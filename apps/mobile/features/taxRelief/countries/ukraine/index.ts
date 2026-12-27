@@ -22,6 +22,8 @@ interface UkraineFigures extends TaxYearFigures {
   month: number;
   /** The minimum wage on 1 January, which the limit on rent is thirty times. */
   wage: number;
+  /** What someone able to work needs to live on 1 January, by law: group 1's tax is a share of it. */
+  subsistence: number;
   /** Rent was taxed at 18% before this day; null once 5% holds all year. */
   rentCut: string | null;
 }
@@ -39,6 +41,7 @@ const Y2026: UkraineFigures = {
   due: '2027-12-31',
   month: 4_660,
   wage: 8_647,
+  subsistence: 3_328,
   rentCut: '2026-10-23',
 };
 
@@ -54,6 +57,7 @@ const Y2027: UkraineFigures = {
   due: '2028-12-31',
   month: 5_170,
   wage: 9_546,
+  subsistence: 3_691,
   rentCut: null,
 };
 
@@ -62,6 +66,14 @@ const LEVY = 0.05;
 /** On military pay (section XX, subsection 10, 16-1, 1.3). */
 const SERVICE_LEVY = 0.015;
 const cents = (amount: number) => Math.round(amount * 100 + 1e-6) / 100;
+
+/**
+ * The single tax by group: the turnover it is for, in minimum wages (art.
+ * 291.4). Above that the tax is 15% (art. 293.4).
+ */
+const SINGLE_TAX = { group1: 167, group2: 834, group3: 1_167, group3vat: 1_167 } as const;
+type Group = keyof typeof SINGLE_TAX;
+const groupOf = (trade: string): Group | null => (trade in SINGLE_TAX ? (trade as Group) : null);
 
 /** The rebate is for pay from an employer alone, not for a service or a business. */
 const hasJob = (a: TaxAnswers) =>
@@ -91,8 +103,8 @@ export const ukraine = defineCountry({
           key: 'trade',
           copy: 'ua_trade',
           type: 'choice',
-          options: ['single', 'general', 'professional'],
-          initial: 'single',
+          options: ['group3', 'group3vat', 'group2', 'group1', 'general', 'professional'],
+          initial: 'group3',
           when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('business'),
         },
         {
@@ -122,8 +134,18 @@ export const ukraine = defineCountry({
     },
   ],
   rules: (y, a) => {
-    /** Taxed on profit through the return, not on turnover. */
-    const onProfit = a.trade !== 'single';
+    const group = groupOf(a.trade);
+    /** Taxed on profit through the return, not by the single tax. */
+    const onProfit = group === null;
+    /** The single tax with its levy: a share of the turnover, or the most a council may ask a month. */
+    const singleTax = (turnover: number) => {
+      if (!group) return 0;
+      const top = SINGLE_TAX[group] * y.wage;
+      const over = Math.max(0, turnover - top);
+      if (group === 'group1') return 12 * (0.1 * y.subsistence + 0.1 * y.wage) + 0.15 * over;
+      if (group === 'group2') return 12 * (0.2 * y.wage + 0.1 * y.wage) + 0.15 * over;
+      return (group === 'group3' ? 0.06 : 0.04) * (turnover - over) + 0.16 * over;
+    };
     const letting = a.incomeTypes.includes('rental');
     const benefit = statement('ua_benefit', 'family-group', null, {
       official: 'Податкова соціальна пільга (ПСП)',
@@ -212,7 +234,7 @@ export const ukraine = defineCountry({
               ...(y.rentCut ? [investment('ua_rent_before', 'keys')] : []),
             ]
           : []),
-        ...(a.incomeTypes.includes('salary') ? [benefit] : []),
+        ...(hasJob(a) ? [benefit] : []),
         ...rebate,
       ],
       base: all,
@@ -225,13 +247,14 @@ export const ukraine = defineCountry({
         const levy =
           (a.work === 'military' ? SERVICE_LEVY : LEVY) * c.income.salary +
           LEVY * (profit(c) + rentBefore(c) + rentNow(c) + c.income.other);
-        const turnover =
-          a.incomeTypes.includes('business') && !onProfit ? c.claimed('business_income') : 0;
+        const single =
+          a.incomeTypes.includes('business') && c.total > 0
+            ? singleTax(c.claimed('business_income'))
+            : 0;
         const extras = [
           { key: 'ua_other_income', amount: cents(others) },
           { key: 'ua_levy', amount: cents(levy) },
-          // Single tax, third group: 5% of the turnover and a 1% levy.
-          { key: 'business_tax', amount: cents(0.06 * turnover) },
+          { key: 'business_tax', amount: cents(single) },
         ];
         return {
           apart: Math.max(0, c.total - c.income.salary),
@@ -245,38 +268,64 @@ export const ukraine = defineCountry({
     };
   },
   filing: (y, a) => {
-    const trade = a.incomeTypes.includes('business') ? a.trade : null;
     // Rent and a business taxed on profit have to be declared before 1 May (art.
     // 49.18.4); the rebate can wait. A sole trader on the general system pays
     // before the 20th after a quarter and settles within ten days of the return
-    // (art. 177.5.1, 57.1), everyone else before 1 August (art. 179.7). On the
-    // single tax there is a return of its own, 40 days after the last quarter.
-    const general = trade === 'general';
+    // (art. 177.5.1, 57.1), everyone else before 1 August (art. 179.7).
+    const business = a.incomeTypes.includes('business');
+    const general = business && a.trade === 'general';
     const must =
-      general || trade === 'professional' || a.incomeTypes.includes('rental') || a.abroad;
-    const singleOnly = trade === 'single' && a.incomeTypes.length === 1 && !a.abroad;
+      general ||
+      (business && a.trade === 'professional') ||
+      a.incomeTypes.includes('rental') ||
+      a.abroad;
+    // The single tax has a return of its own: 40 days after each quarter, or in
+    // groups 1 and 2 60 days after the year (art. 49.18, 296). Those two pay by
+    // the 20th of each month, before a weekend rather than after it.
+    const group = business ? groupOf(a.trade) : null;
+    const fixed = group === 'group1' || group === 'group2';
+    const single = workday(
+      new Date(Date.UTC(y.year + 1, 0, fixed ? 60 : 40)).toISOString().slice(0, 10),
+    );
+    const singleOnly = group !== null && a.incomeTypes.length === 1 && !a.abroad;
     const pays = general
       ? [`${y.year}-04-19`, `${y.year}-07-19`, `${y.year}-10-19`]
-      : trade === 'single'
-        ? [`${y.year}-05-20`, `${y.year}-08-19`, `${y.year}-11-19`, `${y.year + 1}-02-19`]
-        : [];
+      : fixed
+        ? Array.from({ length: 12 }, (_, month) =>
+            workday(`${y.year}-${String(month + 1).padStart(2, '0')}-20`, -1),
+          )
+        : group
+          ? [`${y.year}-05-20`, `${y.year}-08-19`, `${y.year}-11-19`, `${y.year + 1}-02-19`]
+          : [];
+    const steps = singleOnly
+      ? ['sign_in', 'open', 'add_income', 'submit', ...(fixed ? [] : ['pay'])]
+      : must
+        ? [
+            'sign_in',
+            'open',
+            ...(a.incomeTypes.includes('salary') ? ['check_pay'] : []),
+            'add_income',
+            'claims',
+            'submit',
+            'pay',
+          ]
+        : // For the rebate alone there is nothing to pay.
+          ['sign_in', 'open', 'check_pay', 'claims', 'submit', 'refund'];
     return {
       form: singleOnly
         ? 'Декларація платника єдиного податку'
         : 'Декларація про майновий стан і доходи',
       url: 'https://cabinet.tax.gov.ua',
-      due: singleOnly
-        ? workday(`${y.year + 1}-02-09`)
-        : must
-          ? workday(`${y.year + 1}-04-30`)
-          : undefined,
+      due: singleOnly ? single : must ? workday(`${y.year + 1}-04-30`) : undefined,
       payBy: workday(`${y.year + 1}-${singleOnly ? '02-19' : general ? '05-10' : '07-31'}`),
       keep: 3,
-      // For the rebate alone there is nothing to pay.
-      guide:
-        must || singleOnly
-          ? undefined
-          : ['sign_in', 'open', 'check_pay', 'claims', 'submit', 'refund', 'keep'],
+      guide: [
+        ...(group && !fixed ? ['ua_single_quarterly'] : []),
+        ...(fixed && !singleOnly ? ['ua_single_yearly'] : []),
+        ...steps,
+        'keep',
+      ],
+      params: { single },
       schedule: pays.map((date, index) => instalment(date, index + 1, pays.length)),
     };
   },

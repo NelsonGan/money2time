@@ -95,7 +95,7 @@ it('gives a punctual freelancer five percent, and keeps the wider band for wages
 
 it('takes a freelancer’s disability off after the shares of income', () => {
   const estimate = tr({
-    answers: { incomeTypes: ['business'], disability: 'first' },
+    answers: { incomeTypes: ['business'], trade: 'freelance', disability: 'first' },
     claims: {
       business_income: 1_000_000,
       tr_education: 100_000,
@@ -153,4 +153,51 @@ it('takes costs above the rent off other income', () => {
     claims: { business_income: 800_000, rental_income: 200_000, rental_expense: 300_000 },
   });
   expect(estimate.taxPayable).toBe(151_500);
+});
+
+// Every claim checked against the law once more, 27 December 2026.
+it('keeps a small rent free at any income', () => {
+  const landlord = (rent: number, answers = {}) =>
+    tr({
+      answers: { incomeTypes: ['salary', 'rental'], ...answers },
+      income: { salary: 2_000_000 },
+      claims: { rental_income: rent },
+    });
+  expect(landlord(50_000).taxPayable).toBe(379_618.8);
+  expect(landlord(60_000).line('tr_rent_free').allowed).toBe(0);
+  expect(
+    tr({
+      answers: { incomeTypes: ['rental'], highIncome: true },
+      claims: { rental_income: 50_000 },
+    }).taxPayable,
+  ).toBe(0);
+});
+
+it('gives the disability allowance to a freelancer, not to a trader', () => {
+  const tax = (trade: string) =>
+    tr({
+      answers: { incomeTypes: ['business'], trade, disability: 'second' },
+      claims: { business_income: 500_000 },
+    }).taxPayable;
+  expect(tax('trader')).toBe(97_500);
+  expect(tax('freelance')).toBe(74_820);
+});
+
+it('takes no more than five percent of the tax off for filing on time', () => {
+  const estimate = tr({
+    answers: { incomeTypes: ['business', 'rental'], letting: 'actual', punctual: true },
+    claims: { business_income: 800_000, rental_income: 200_000, rental_expense: 300_000 },
+  });
+  expect(estimate.taxPayable).toBe(151_500 - 7_575);
+});
+
+it('has an employee with income from abroad file a return, with the claims it takes', () => {
+  const answers = { abroad: true };
+  expect(turkiye.filing(2026, answers).form).toBe('Yıllık Gelir Vergisi Beyannamesi');
+  const estimate = tr({
+    answers,
+    income: { salary: 720_000, other: 200_000 },
+    claims: { tr_education: 30_000 },
+  });
+  expect(estimate.line('tr_education').allowed).toBe(20_000);
 });

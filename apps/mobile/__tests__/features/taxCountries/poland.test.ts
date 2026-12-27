@@ -165,3 +165,90 @@ it('has a limit for each spouse on a joint return', () => {
   });
   expect(estimate.taxPayable).toBe(7_529);
 });
+
+// Every claim checked against the law once more, 27 December 2026.
+it('tests a couple’s income for one child after costs and contributions', () => {
+  const parents = { answers: { children: 1, married: true, spouseIncome: 65_000 } };
+  expect(pl({ ...parents, income: { salary: 65_000 } }).taxPayable).toBe(1_659);
+  // A business at 19% files alone, but the partner's income still counts.
+  const owner = (spouseIncome: number) =>
+    pl({
+      answers: {
+        incomeTypes: ['business'],
+        regime: 'flat',
+        filing: 'joint',
+        children: 1,
+        spouseIncome,
+      },
+      claims: { business_income: 60_000 },
+    }).line('pl_child_relief').value;
+  expect(owner(40_000)).toBe(1_112.04);
+  expect(owner(80_000)).toBe(0);
+});
+
+it('has a limit on gifts and dues for each spouse', () => {
+  const couple = (income: Record<string, number>, claims: Record<string, number>) =>
+    pl({ answers: { filing: 'joint' }, income, claims });
+  const both = { salary: 100_000, spouse: 100_000 };
+  expect(couple(both, { pl_donations: 11_640 }).taxPayable).toBe(11_393);
+  expect(couple(both, { pl_union: 1_680 }).line('pl_union').allowed).toBe(1_680);
+  expect(couple({ spouse: 100_000 }, { pl_donations: 3_000 }).line('pl_donations').allowed).toBe(
+    3_000,
+  );
+});
+
+it('gives child relief for a child entered only as disabled', () => {
+  expect(pl({ answers: { disabledChildren: 1 }, income: { salary: 60_000 } }).taxPayable).toBe(
+    1_141,
+  );
+});
+
+it('has more costs for several jobs at once', () => {
+  const costs = (answers: Record<string, unknown>) =>
+    pl({ answers, income: { salary: 100_000 } }).line('pl_costs').allowed;
+  expect(costs({ severalJobs: true })).toBe(4_500);
+  expect(costs({ severalJobs: true, commutes: true })).toBe(5_400);
+});
+
+it('takes off rent what a 19% business may not', () => {
+  const estimate = pl({
+    answers: { incomeTypes: ['business', 'rental'], regime: 'flat' },
+    claims: {
+      business_income: 100_000,
+      pl_own_social: 20_000,
+      rental_income: 60_000,
+      pl_internet: 760,
+      pl_donations: 2_000,
+    },
+  });
+  // 19% of 80,000, and 8.5% of 57,240.
+  expect(estimate.taxPayable).toBe(15_200 + 4_865);
+});
+
+it('tests the limit for one child without ryczałt, and without what a relief frees', () => {
+  const relief = (example: Parameters<typeof pl>[0]) => pl(example).line('pl_child_relief').value;
+  // 61,717.50 of pay after costs: contributions of the business do not bring it under 56,000.
+  expect(
+    relief({
+      answers: { incomeTypes: ['salary', 'business'], regime: 'lump', children: 1 },
+      income: { salary: 75_000 },
+      claims: { business_income: 50_000, pl_own_social: 20_000 },
+    }),
+  ).toBe(0);
+  const returned = {
+    answers: { incomeTypes: ['business'], regime: 'flat', relief: 'return', children: 1 },
+    claims: { business_income: 150_000, pl_own_social: 10_000 },
+  };
+  expect(relief(returned)).toBe(1_112.04);
+  expect(pl(returned).line('pl_free_pay').allowed).toBe(85_528);
+});
+
+it('pays child relief out up to the contributions of a business', () => {
+  expect(
+    pl({
+      answers: { incomeTypes: ['business'], children: 2 },
+      claims: { business_income: 3_000, pl_own_social: 1_000 },
+    }).taxPayable,
+    // 1,000, and 9% of 2,000.
+  ).toBe(-1_180);
+});

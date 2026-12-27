@@ -139,6 +139,23 @@ export const turkiye = defineCountry({
           when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('salary'),
         },
         {
+          key: 'abroad',
+          copy: 'tr_abroad',
+          type: 'yes_no',
+          initial: false,
+          // A business or rent goes on a return anyway.
+          when: (a) =>
+            !Array.isArray(a.incomeTypes) || a.incomeTypes.every((type) => type === 'salary'),
+        },
+        {
+          key: 'trade',
+          copy: 'tr_trade',
+          type: 'choice',
+          options: ['trader', 'freelance'],
+          initial: 'trader',
+          when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('business'),
+        },
+        {
           key: 'disability',
           copy: 'tr_disability',
           type: 'choice',
@@ -182,7 +199,7 @@ export const turkiye = defineCountry({
     const business = a.incomeTypes.includes('business');
     const letting = a.incomeTypes.includes('rental');
     /** Whether there is a return, which most claims need. */
-    const files = a.declared || business || letting;
+    const files = a.declared || a.abroad || business || letting;
     const tax = { effect: 'tax' } as const;
 
     // Payroll.
@@ -211,7 +228,8 @@ export const turkiye = defineCountry({
       official: 'Sendika aidatı',
       law: 'GVK m. 63/4',
     });
-    const disability = y.disability[a.disability];
+    // For wages and a freelance profession, not for a trader (m. 89/3).
+    const disability = employed || a.trade === 'freelance' ? y.disability[a.disability] : 0;
     /** Taxable wages. */
     const wages = (c: TaxContext) =>
       Math.max(
@@ -228,18 +246,20 @@ export const turkiye = defineCountry({
         : 0;
 
     // The return.
-    /** A business's profit; a loss comes off the other income on the return. */
     /** Profit, less what a new business of someone under 29 keeps (mük. m. 20). */
     const result = (c: TaxContext) => {
       const profit_ = c.businessNet - c.claimed('tr_bagkur');
       return a.young && profit_ > 0 ? Math.max(0, profit_ - (y.others[1]?.[0] ?? 0)) : profit_;
     };
     const profit = (c: TaxContext) => Math.max(0, result(c));
-    /** Rent for a home is free up to a limit, lost with a business or above the wages' third band. */
+    /**
+     * Rent for a home is free up to a limit. More than that loses it above the
+     * wages' third band, a declared business always (m. 21).
+     */
     const rentFree = (c: TaxContext) => {
       const received = c.claimed('rental_income');
       const gross = c.income.salary + received + c.income.other;
-      const high = a.highIncome || gross > (y.wages[2]?.[0] ?? Infinity);
+      const high = received > y.rentFree && (a.highIncome || gross > (y.wages[2]?.[0] ?? Infinity));
       return business || high ? 0 : Math.min(y.rentFree, received);
     };
     const rent = (c: TaxContext) => {
@@ -301,20 +321,26 @@ export const turkiye = defineCountry({
 
     return {
       lines: [
-        ...incomeLines(a.incomeTypes).filter(
-          ({ key }) => key !== 'rental_expense' || a.letting === 'actual',
-        ),
+        ...incomeLines(a.incomeTypes)
+          .filter(({ key }) => key !== 'rental_expense' || a.letting === 'actual')
+          .map((line) =>
+            line.key === 'business_income' || line.key === 'rental_expense'
+              ? { ...line, copyKey: `tr_${line.key}` }
+              : line,
+          ),
         ...trade,
         ...insurance,
         ...(employed ? [union] : []),
         ...spending,
         ...(employed
           ? [
-              auto('tr_contributions', 'globe-shield', contributions, { law: '5510 m. 81' }),
+              auto('tr_contributions', 'globe-shield', contributions, {
+                law: '5510 m. 81, 4447 m. 49',
+              }),
               auto('tr_minimum_wage', 'salary', spared, { ...tax, law: 'GVK m. 23/18' }),
             ]
           : []),
-        ...(disability > 0 && (employed || business)
+        ...(disability > 0
           ? [auto('tr_disability', 'hearing-aid', disability, { law: 'GVK m. 31' })]
           : []),
         ...(letting
@@ -355,7 +381,10 @@ export const turkiye = defineCountry({
         const punctual = Math.min(
           due - exempt,
           y.punctual,
-          a.punctual && all > 0 ? cents((0.05 * cents(onReturn()) * profit(c)) / all) : 0,
+          // On the profit's share of the tax: a loss on rent does not make it more than all of it.
+          a.punctual && all > 0
+            ? cents(0.05 * cents(onReturn()) * Math.min(1, profit(c) / all))
+            : 0,
         );
         return {
           chargeable: taxable + (a.declared ? 0 : wages(c)),
@@ -367,7 +396,7 @@ export const turkiye = defineCountry({
     };
   },
   filing: (y, a) => {
-    const files = a.declared || a.incomeTypes.some((type) => type !== 'salary');
+    const files = a.declared || a.abroad || a.incomeTypes.some((type) => type !== 'salary');
     return {
       form: files ? 'Yıllık Gelir Vergisi Beyannamesi' : 'Ücret bordrosu',
       url: 'https://hazirbeyan.gib.gov.tr',

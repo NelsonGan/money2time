@@ -301,6 +301,10 @@ const en = {
       'Give insurance receipts, union dues and a disability report to your employer: they count in payroll, month by month.',
     tr_no_return:
       'With one employer and no rent or business, there is no return to file. Your payroll tax is final.',
+    ua_single_quarterly:
+      'The single-tax return (Декларація платника єдиного податку) is separate: file it within 40 days of each quarter, the last one by {{single}}.',
+    ua_single_yearly:
+      'The single-tax return (Декларація платника єдиного податку) is separate: file it once a year, by {{single}}.',
     nz_automatic:
       'Inland Revenue works out your tax by itself from late May. Check the result in {{portal}}.',
     nz_other_costs:
@@ -1114,6 +1118,7 @@ const en = {
       title: 'Do you live in another town than you work in?',
       info: 'Without an allowance for it from your employer.',
     },
+    pl_several_jobs: { title: 'Do you have more than one job at the same time?' },
     pl_regime: {
       title: 'How is your business taxed?',
       options: {
@@ -1127,8 +1132,8 @@ const en = {
       info: '8.5% for most services, 12% for IT, 3% for trade, up to 17% for professions.',
     },
     pl_disabled: {
-      title: 'Do you have a disability certificate?',
-      info: 'Or a disability pension. A child’s counts below.',
+      title: 'Do you, or someone you support, have a disability certificate?',
+      info: 'Or a disability pension. You may claim for a spouse, parent, brother or sister who earns little. A child’s counts below.',
     },
     pl_filing: {
       title: 'How do you file?',
@@ -1248,6 +1253,15 @@ const en = {
       title: 'Do your wages go on a return?',
       info: 'With two or more employers, when all but one paid you more than 400,000 TL of taxable wages in 2026 (about 511,000 TL in 2027). Or when the total is above 5,300,000 TL (about 6,774,000 TL).',
     },
+    tr_abroad: {
+      title: 'Do you have income from abroad, or large dividends?',
+      info: 'Then you file a return in March for them.',
+    },
+    tr_trade: {
+      title: 'What is your business?',
+      info: 'Leave out profit on the simple method (basit usul), and content or app income through the bank account that takes 15%: neither is taxed further.',
+      options: { trader: 'A trade', freelance: 'A freelance profession' },
+    },
     tr_disability: {
       title: 'Disability degree',
       info: 'Yours or that of someone you support, from an approved report: 80%, 60% or 40% loss of working capacity.',
@@ -1276,9 +1290,12 @@ const en = {
     },
     ua_trade: {
       title: 'How is your business taxed?',
-      info: 'Social contributions (ЄСВ) are paid apart and not counted here.',
+      info: 'Social contributions (ЄСВ) are paid apart and not counted here. For groups 1 and 2, the most a council may ask is used.',
       options: {
-        single: 'Single tax, group 3 (5% and a 1% levy)',
+        group3: 'Single tax, group 3 (5% and a 1% levy)',
+        group3vat: 'Single tax, group 3 with VAT (3% and a 1% levy)',
+        group2: 'Single tax, group 2 (a fixed sum)',
+        group1: 'Single tax, group 1 (a fixed sum)',
         general: 'General system',
         professional: 'Independent profession',
       },
@@ -3712,7 +3729,8 @@ const en = {
     },
     pl_free_pay: {
       title: 'Pay free of tax',
-      allowed: 'Pay from a job or a mandate contract, up to the yearly limit',
+      allowed:
+        'Pay from a job or a mandate contract, up to the yearly limit\nA business too, except under 26',
     },
     pl_child_relief: {
       title: 'Child relief',
@@ -3762,12 +3780,14 @@ const en = {
     },
     pl_thermo: {
       title: 'Home energy works',
-      allowed: 'Insulation, windows, a heat pump or solar panels on a house you own',
+      allowed:
+        'Insulation, windows, a heat pump or solar panels on a house you own\n53,000 zł a person in all, not every year',
       not_allowed: 'Gas boilers and air conditioners\nWhat a subsidy paid',
     },
     pl_rehab: {
       title: 'Disability costs',
-      allowed: 'Therapy, rehabilitation stays and medical devices',
+      allowed:
+        'Therapy, rehabilitation stays and medical devices\nCar use, a guide, an assistance dog and incontinence products: up to 2,280 zł each',
       not_allowed: 'Household appliances\nCosts paid back',
     },
     pl_medicines: {
@@ -3778,12 +3798,13 @@ const en = {
     pl_mortgage: {
       title: 'Interest on an old home loan',
       allowed: 'A loan taken from 2002 to 2006',
-      not_allowed: 'Loans from 2007 on\nRepayments of the loan itself',
+      not_allowed:
+        'Loans from 2007 on\nRepayments of the loan itself\nThe part of a loan above the limit for the year your home was finished',
     },
     pl_donations: {
       title: 'Donations',
       allowed:
-        'Transfers to charities and parishes\nDonated blood, by the official amount for a litre',
+        'Transfers to charities and parishes\nDonated blood: 130 zł a litre, 260 zł from 2027',
       not_allowed: 'Cash and gifts to people',
     },
     pl_church_care: {
@@ -4097,7 +4118,7 @@ const en = {
     tr_rent_free: {
       title: 'Tax-free rent',
       allowed:
-        'Rent from homes you let, one amount a year for all of them\nNot for a shop or an office',
+        'Rent from homes you let, one amount a year for all of them: up to that you do not declare it\nNot for a shop or an office',
     },
     tr_rent_costs: {
       title: 'Flat costs of rent',
@@ -4120,12 +4141,14 @@ const en = {
     },
     tr_education: {
       title: 'Education',
-      allowed: 'Private school, nursery, courses, books and the school bus, with an invoice',
+      allowed:
+        'Private school, nursery, courses, books and the school bus, with an invoice\nFor you, your spouse and children under 18 (25 if studying)',
       not_allowed: 'State and foundation university fees\nSchools abroad',
     },
     tr_health: {
       title: 'Health',
-      allowed: 'Examinations, tests, surgery, medicine, glasses and lenses, with an invoice',
+      allowed:
+        'Examinations, tests, surgery, medicine, glasses and lenses, with an invoice\nFor you, your spouse and children under 18 (25 if studying)',
       not_allowed: 'Treatment abroad',
     },
     tr_donations: {
@@ -4136,7 +4159,8 @@ const en = {
     },
     tr_donations_full: {
       title: 'Donations without a limit',
-      allowed: 'Cash to Kızılay or Yeşilay\nPublic schools, hospitals and AFAD campaigns',
+      allowed:
+        'Cash to Kızılay, Yeşilay or Darülaceze\nPublic schools, hospitals and AFAD campaigns',
       not_allowed: 'Private schools and clinics\nPrivate campaigns',
     },
     tr_bagkur: {
@@ -4169,8 +4193,8 @@ const en = {
     ua_education: {
       title: 'Education',
       allowed:
-        'Fees for a Ukrainian kindergarten, school, college or university, for you, your spouse, parents or children',
-      not_allowed: 'Schools abroad\nDormitories and extra courses',
+        'Fees for a Ukrainian kindergarten, school, music or sports school, vocational school or university\nFor you, your spouse, parents, children or a child in your care',
+      not_allowed: 'Schools abroad\nDormitories',
     },
     ua_mortgage: {
       title: 'Mortgage interest',
@@ -4186,7 +4210,8 @@ const en = {
     ua_life_family: {
       title: 'Family’s life insurance & pension',
       allowed: 'Policies and pension payments for a spouse, parents or children',
-      not_allowed: 'Medical, car or travel insurance',
+      not_allowed:
+        'Medical, car or travel insurance\nMonths without cover: the limit goes by the month',
     },
     ua_rent_home: {
       title: 'Rent',
@@ -4693,6 +4718,19 @@ const en = {
       allowed:
         'Client payments, sales and commissions\nEverything your business earned in the year',
       not_allowed: 'Your salary\nLoans and your own money put in',
+    },
+    tr_business_income: {
+      title: 'Business income',
+      allowed:
+        'Client payments, sales and commissions\nEverything your business earned in the year',
+      not_allowed:
+        'Your salary\nProfit on the simple method (basit usul)\nContent or app income through the bank account that takes 15%',
+    },
+    tr_rental_expense: {
+      title: 'Rental costs',
+      allowed:
+        'Repairs, insurance, property tax and agent fees\n5% of what one let home cost you, for five years, and the rent of your own home, up to the rent you receive',
+      not_allowed: 'Loan interest\nImprovements',
     },
     any_business_expense: {
       title: 'Business costs',

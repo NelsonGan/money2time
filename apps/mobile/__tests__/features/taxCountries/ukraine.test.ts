@@ -142,3 +142,46 @@ it('taxes a profession on its profit, 18% and the levy', () => {
 it('has income from abroad declared by the end of April', () => {
   expect(ukraine.filing(2026, { abroad: true }).dueDate).toBe('2027-04-30');
 });
+
+// Every claim checked against the law once more, 27 December 2026.
+it('charges the single tax by group: a fixed sum, or a share of the turnover', () => {
+  const tax = (trade: string, turnover = 1_000_000, year = 2026) =>
+    ua(
+      {
+        answers: { incomeTypes: ['business'], trade },
+        claims: { business_income: turnover },
+      },
+      year,
+    ).taxPayable;
+  expect(tax('group1')).toBe(14_370);
+  expect(tax('group2')).toBe(31_129.2);
+  expect(tax('group3')).toBe(60_000);
+  expect(tax('group3vat')).toBe(40_000);
+  expect(tax('group2', 1_000_000, 2027)).toBeCloseTo(34_365.6, 2);
+  // 15% and the levy above 1,167 minimum wages, 10,091,049.
+  expect(tax('group3', 11_000_000)).toBeCloseTo(605_462.94 + 145_432.16, 2);
+});
+
+it('names the single tax’s own return beside another one', () => {
+  const filing = (year: number, answers: Record<string, unknown>) => ukraine.filing(year, answers);
+  const steps = (answers: Record<string, unknown>) =>
+    filing(2026, answers).guide.map(({ key }) => key.split('.').pop());
+  const both = { incomeTypes: ['salary', 'business'] };
+  expect(steps(both)).toContain('ua_single_quarterly');
+  expect(filing(2026, both).guide[0]?.params?.single).toBe('2027-02-09');
+  expect(steps({ ...both, trade: 'group2' })).toContain('ua_single_yearly');
+  // Groups 1 and 2: one return, 60 days after the year, and a payment by the 20th of each month.
+  const shop = { incomeTypes: ['business'], trade: 'group2' };
+  expect(filing(2026, shop).dueDate).toBe('2027-03-01');
+  expect(filing(2027, shop).dueDate).toBe('2028-02-29');
+  expect(filing(2026, shop).schedule).toHaveLength(12);
+  // 20 June 2026 is a Saturday.
+  expect(filing(2026, shop).schedule[5]?.date).toBe('2026-06-19');
+});
+
+it('gives the social benefit to nobody in service', () => {
+  const lines = (work: string) =>
+    ua({ answers: { work }, income: { salary: 300_000 } }).lines.map(({ line }) => line.key);
+  expect(lines('job')).toContain('ua_benefit');
+  expect(lines('military')).not.toContain('ua_benefit');
+});

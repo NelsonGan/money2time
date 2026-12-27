@@ -25,8 +25,6 @@ interface PolandFigures extends TaxYearFigures {
   /** Health contributions a 19% business may take off. */
   health: number;
   internet: boolean;
-  /** For a litre of donated blood. */
-  litre: number;
 }
 
 const PIT = 'https://api.sejm.gov.pl/eli/acts/DU/2026/592/text.pdf';
@@ -45,7 +43,6 @@ const Y2026: PolandFigures = {
   ikze: [11_304, 16_956],
   health: 14_100,
   internet: true,
-  litre: 130,
 };
 
 const Y2027: PolandFigures = {
@@ -62,7 +59,6 @@ const Y2027: PolandFigures = {
   ikze: [12_039.6, 18_059.4],
   health: 15_100,
   internet: false,
-  litre: 260,
 };
 
 /** The most pay the reliefs for the young, returners, large families and seniors leave untaxed. */
@@ -98,6 +94,13 @@ export const poland = defineCountry({
         {
           key: 'commutes',
           copy: 'pl_commutes',
+          type: 'yes_no',
+          initial: false,
+          when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('salary'),
+        },
+        {
+          key: 'severalJobs',
+          copy: 'pl_several_jobs',
           type: 'yes_no',
           initial: false,
           when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('salary'),
@@ -146,7 +149,11 @@ export const poland = defineCountry({
           unit: 'money',
           initial: 0,
           max: 10_000_000,
-          when: (a) => a.filing === 'single' && a.married === true,
+          // A business taxed apart files alone, so the partner's income is not on the return.
+          when: (a) =>
+            a.filing === 'single'
+              ? a.married === true
+              : a.filing === 'joint' && a.regime !== 'scale',
         },
         {
           key: 'children',
@@ -169,6 +176,7 @@ export const poland = defineCountry({
     const two = a.filing === 'single' || apart ? 1 : 2;
     /** Whose limits count: each spouse's own on a joint return. */
     const persons = joint ? 2 : 1;
+    const children = Math.max(a.children, a.disabledChildren);
     const tax = { effect: 'tax' } as const;
 
     const socialOn = (pay: number) =>
@@ -181,7 +189,9 @@ export const poland = defineCountry({
         : Math.min(FREE_PAY - free(c), c.claimed('business_income'));
     /** The part of the pay that is taxed, whose contributions alone count. */
     const taxedShare = (c: TaxContext) => (c.income.salary > 0 ? 1 - free(c) / c.income.salary : 1);
-    const lumpCosts = a.commutes ? 3_600 : 3_000;
+    const lumpCosts = (a.severalJobs ? 4_500 : 3_000) * (a.commutes ? 1.2 : 1);
+    /** Pay of a spouse, after costs and contributions. */
+    const afterCosts = (pay: number) => Math.max(0, pay - 3_000 - socialOn(pay));
 
     const social = statement('pl_social', 'globe-shield', null, {
       assumed: (c) => socialOn(c.income.salary),
@@ -239,7 +249,8 @@ export const poland = defineCountry({
             official: 'Koszty uzyskania przychodów, bilety okresowe (PIT-37)',
             law: 'art. 22 ust. 11 ustawy o PIT',
           }),
-          statement('pl_union', 'certificate', 840, {
+          statement('pl_union', 'certificate', 840 * persons, {
+            ...eachOf('person', persons),
             official: 'Składki na rzecz związków zawodowych (PIT/O)',
             law: 'art. 26 ust. 1 pkt 2c ustawy o PIT',
           }),
@@ -295,20 +306,16 @@ export const poland = defineCountry({
     const reliefTotal = (c: TaxContext) =>
       c.value('pl_union') + sum(reliefs.map((line) => c.value(line.key)));
 
-    /** What is left of the reliefs once pay and other income on the scale have used them. */
-    const spouseIncome = (c: TaxContext) =>
-      joint ? Math.max(0, c.income.spouse - 3_000 - socialOn(c.income.spouse)) : 0;
+    const spouseIncome = (c: TaxContext) => (joint ? afterCosts(c.income.spouse) : 0);
+    /** Income on the scale after reliefs, and what of them it left. */
     const onScale = (c: TaxContext) => {
       // A couple's reliefs come off what each earned, so off both together.
       const earned =
         Math.max(0, income(c) - c.value('pl_social') - (apart ? 0 : c.value('pl_own_social'))) +
         spouseIncome(c);
-      const left = Math.max(0, reliefTotal(c) - earned);
-      // The 19% tax takes only a pension account and energy works; ryczałt takes them all.
-      const flat = c.value('pl_ikze') + c.value('pl_thermo');
       return {
         base: Math.max(0, earned - reliefTotal(c)),
-        left: a.regime === 'flat' ? Math.min(left, flat) : left,
+        left: Math.max(0, reliefTotal(c) - earned),
       };
     };
     const chargeable = (c: TaxContext) => onScale(c).base;
@@ -318,21 +325,22 @@ export const poland = defineCountry({
 
     /** By month and child; with one child only up to an income limit. */
     const childRelief = (c: TaxContext) => {
-      if (a.children === 0) return 0;
+      if (children === 0) return 0;
+      // Ryczałt does not count, nor do the contributions taken off it (art. 27f, 2a).
       const earned =
         income(c) -
         c.value('pl_social') -
-        c.value('pl_own_social') +
-        (business && a.regime === 'flat' ? Math.max(0, c.businessNet) : 0) +
+        (a.regime === 'lump' ? 0 : c.value('pl_own_social')) +
+        (a.regime === 'flat' ? Math.max(0, c.businessNet - freeBusiness(c)) : 0) +
         spouseIncome(c) +
-        (a.married ? a.spouseIncome : 0);
+        afterCosts(a.spouseIncome);
       // A couple married all year and a lone parent have the higher limit, however they file.
       const limit = a.filing === 'single' && !a.married ? 56_000 : 112_000;
-      if (a.children === 1 && a.disabledChildren === 0 && earned > limit) return 0;
+      if (children === 1 && a.disabledChildren === 0 && earned > limit) return 0;
       return (
-        1_112.04 * Math.min(a.children, 2) +
-        (a.children > 2 ? 2_000.04 : 0) +
-        2_700 * Math.max(0, a.children - 3)
+        1_112.04 * Math.min(children, 2) +
+        (children > 2 ? 2_000.04 : 0) +
+        2_700 * Math.max(0, children - 3)
       );
     };
 
@@ -359,7 +367,7 @@ export const poland = defineCountry({
         ...(a.relief === 'none'
           ? []
           : [
-              auto('pl_free_pay', 'salary', free, {
+              auto('pl_free_pay', 'salary', (c) => free(c) + freeBusiness(c), {
                 law: {
                   youth: 'art. 21 ust. 1 pkt 148 ustawy o PIT',
                   return: 'art. 21 ust. 1 pkt 152 ustawy o PIT',
@@ -368,7 +376,7 @@ export const poland = defineCountry({
                 }[a.relief],
               }),
             ]),
-        ...(a.children > 0
+        ...(children > 0
           ? [
               auto('pl_child_relief', 'children', childRelief, {
                 ...tax,
@@ -379,9 +387,10 @@ export const poland = defineCountry({
           : []),
       ],
       joint,
-      // Ryczałt measures donations against its revenue.
+      // Ryczałt measures donations against its revenue, a couple against what both earn.
       base: (c) =>
         income(c) +
+        (joint ? Math.max(0, c.income.spouse - 3_000) : 0) +
         (business && a.regime === 'lump' ? c.claimed('business_income') : 0) +
         c.claimed('rental_income'),
       compute: (c) => {
@@ -394,7 +403,7 @@ export const poland = defineCountry({
             .map((pay) => socialOn(pay) + 0.09 * (pay - socialOn(pay)))
             .reduce((total, paid) => total + paid, 0) +
           (business && !apart
-            ? c.value('pl_own_social') * 1.09 +
+            ? c.value('pl_own_social') +
               0.09 * Math.max(0, c.businessNet - c.value('pl_own_social'))
             : 0);
         const back = Math.min(Math.max(0, relief - due), paidIn);
@@ -409,7 +418,10 @@ export const poland = defineCountry({
             : a.regime === 'lump'
               ? received - contributions
               : 0;
-        const onBusiness = business ? between(0, left, Math.max(0, room)) : 0;
+        // The 19% tax takes only a pension account and energy works; ryczałt takes them all.
+        const fits =
+          a.regime === 'flat' ? Math.min(left, c.value('pl_ikze') + c.value('pl_thermo')) : left;
+        const onBusiness = business ? between(0, fits, Math.max(0, room)) : 0;
         const own = contributions + onBusiness;
         const profit = Math.max(0, c.businessNet - (apart ? freeBusiness(c) : 0) - own);
         const businessTax =
@@ -427,8 +439,10 @@ export const poland = defineCountry({
           income(c) -
             c.value('pl_social') -
             (apart ? 0 : c.value('pl_own_social')) +
-            (business && a.regime === 'flat' ? Math.max(0, c.businessNet - contributions) : 0),
-          joint ? c.income.spouse - 3_000 - socialOn(c.income.spouse) : 0,
+            (business && a.regime === 'flat'
+              ? Math.max(0, c.businessNet - freeBusiness(c) - contributions)
+              : 0),
+          spouseIncome(c),
         ].reduce((total, earned) => total + Math.max(0, earned - 1_000_000), 0);
         const extras = [
           { key: 'business_tax', amount: Math.round(business ? businessTax : 0) },
