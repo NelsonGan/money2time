@@ -29,6 +29,8 @@ interface GermanyFigures extends TaxYearFigures {
   miniJob: number;
   /** What someone without children adds to care insurance. */
   childless: number;
+  /** Share and most of the age relief for those who turned 64 the year before (§ 24a). */
+  ageRelief: readonly [number, number];
 }
 
 const LAW = 'https://www.gesetze-im-internet.de/estg';
@@ -49,6 +51,7 @@ const Y2026: GermanyFigures = {
   energy: 0.07,
   miniJob: 603,
   childless: 0.006,
+  ageRelief: [0.128, 608],
 };
 
 /** 2027 as enacted; the reform of the scale was still in parliament in December 2026. */
@@ -69,6 +72,7 @@ const Y2027: GermanyFigures = {
   miniJob: 633,
   // Passed on 18 December 2026.
   childless: 0.009,
+  ageRelief: [0.124, 589],
 };
 
 const LUMP = 1_230;
@@ -118,13 +122,11 @@ const covered = (pay: number, ceiling: number, miniJob: number) => {
 /** State allowances for a Riester contract: one's own, and one for each child. */
 const RIESTER = { most: 2_100, own: 175, child: 300 };
 
-/** Share and most of the age relief, by the year of turning 64: the least of each range. */
-const AGE_RELIEF = {
-  no: [0, 0],
-  '2015': [0.224, 1_064],
-  '2020': [0.152, 722],
-  '2025': [0.128, 608],
-} as const;
+/**
+ * Share and most of the age relief, by the year of turning 64: the least of
+ * each range. For the last range it is the tax year's own.
+ */
+const AGE_RELIEF = { no: [0, 0], '2015': [0.224, 1_064], '2020': [0.152, 722] } as const;
 
 /** Germany (Finanzamt): income tax, solidarity surcharge and church tax. */
 export const germany = defineCountry({
@@ -167,7 +169,7 @@ export const germany = defineCountry({
           copy: 'de_turned_64',
           type: 'choice',
           options: ['no', '2015', '2020', '2025'],
-          names: { '2015': '≤ 2015', '2020': '2016-2020', '2025': '2021-2025' },
+          names: { '2015': '≤ 2015', '2020': '2016-2020', '2025': '≥ 2021' },
           initial: 'no',
         },
         {
@@ -409,7 +411,7 @@ export const germany = defineCountry({
     const parentRelief = a.singleParent ? 4_260 + 240 * (a.children - 1) : 0;
     /** Altersentlastungsbetrag: a share of pay, profit and rent, less for every later year (§ 24a). */
     const ageRelief = (c: TaxContext) => {
-      const [share, most] = AGE_RELIEF[a.turned64];
+      const [share, most] = a.turned64 === '2025' ? y.ageRelief : AGE_RELIEF[a.turned64];
       const looked = c.income.salary + Math.max(0, c.businessNet + c.rentalNet);
       return Math.min(most, Math.ceil(share * looked));
     };

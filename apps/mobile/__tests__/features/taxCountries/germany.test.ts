@@ -192,11 +192,17 @@ it('sets a shop’s trade tax against its income tax', () => {
 });
 
 it('leaves part of rent out from 65', () => {
-  const taxed = (turned64: string) =>
-    de({
-      answers: { incomeTypes: ['rental'], turned64 },
-      claims: { rental_income: 9_000 },
-      income: { other: 20_000 },
-    }).chargeableIncome;
+  const taxed = (turned64: string, year?: number) =>
+    de(
+      {
+        answers: { incomeTypes: ['rental'], turned64 },
+        claims: { rental_income: 9_000 },
+        income: { other: 20_000 },
+      },
+      year,
+    ).chargeableIncome;
   expect(taxed('no') - taxed('2020')).toBe(722);
+  // The youngest group's relief is less for every later tax year.
+  expect(taxed('no') - taxed('2025')).toBe(608);
+  expect(taxed('no', 2027) - taxed('2025', 2027)).toBe(589);
 });
