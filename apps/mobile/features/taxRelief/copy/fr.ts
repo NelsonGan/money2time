@@ -141,11 +141,11 @@ const fr = {
   },
   rules: {
     off_income: 'Se déduit de vos revenus avant impôt.',
-    part_off_income: '{{percent}} du montant se déduisent de vos revenus avant impôt.',
+    part_off_income: 'Part déductible de vos revenus avant impôt : {{percent}}.',
     scale_off_income: 'Se déduit de vos revenus avant impôt selon le barème officiel.',
     off_tax: 'Se déduit directement de votre impôt.',
     no_cash: 'Ne compte que si le paiement est fait par carte ou par virement.',
-    part_off_tax: '{{percent}} du montant se déduisent de votre impôt.',
+    part_off_tax: 'Part déductible de votre impôt : {{percent}}.',
     scale_off_tax: 'Se déduit de votre impôt selon le barème officiel.',
     per_day: '{{amount}} par jour.',
     per_hour: '{{amount}} par heure.',
@@ -162,7 +162,8 @@ const fr = {
     shares: 'Plafond commun avec {{name}}.',
     each_child: 'Le plafond s’applique par enfant. Excluez tout dépassement pour chacun.',
     each_person: 'Le plafond s’applique par personne. Excluez tout dépassement pour chacune.',
-    beats: 'Vous y gagnez dès que le total de ces frais dépasse les {{amount}} accordés d’office.',
+    beats:
+      'Vous y gagnez si le total de ces frais dépasse le forfait de {{amount}} accordé d’office.',
     estimated: 'Estimation basée sur votre salaire jusqu’à ce que vous saisissiez le montant réel.',
     group: 'Ces allègements partagent un plafond de {{cap}}.',
     on_return: 'Sur votre déclaration : {{name}}',
@@ -1425,7 +1426,7 @@ const fr = {
     nz_supported: {
       title:
         'Avez-vous perçu une prestation ou NZ Super, ou l’un de vous a-t-il bénéficié de Working for Families ?',
-      info: 'Une pension d’ancien combattant compte comme NZ Super. Le crédit d’impôt pour revenu autonome ne s’applique alors pas. Working for Families n’est pas calculé ici.',
+      info: 'Une pension d’ancien combattant compte comme NZ Super. L’Independent Earner Tax Credit ne s’applique alors pas. Working for Families n’est pas calculé ici.',
     },
     nz_childcare: {
       title: 'Payez-vous des frais de garde pour un enfant de 5 ans ou moins ?',
@@ -1931,7 +1932,7 @@ const fr = {
       not_allowed: 'Sommes retirées dans les trois ans',
     },
     kr_medical_self: {
-      title: 'Soins : vous, 65 ans et +, petits',
+      title: 'Soins : vous, 65 ans et +, jeunes enfants',
       allowed:
         'Hôpital et médicaments pour vous, toute personne de 65 ans ou plus, les enfants de moins de 6 ans au 1er janvier, ou un proche handicapé\nLunettes et centre de soins postnatals, dans leurs limites',
       not_allowed:
@@ -2380,7 +2381,7 @@ const fr = {
       allowed:
         'Barème de HMRC par mile parcouru pour aller chez des clients ou sur d’autres sites, déduction faite des versements de votre employeur',
       not_allowed:
-        'Trajets domicile-travail\nCarburant en plus du forfait ou voiture de fonction\nPlein tarif au-delà de 10 000 miles par an, puis tarif réduit à 25 p, ou 35 p dès avril 2027',
+        'Trajets domicile-travail\nCarburant en plus du forfait ou voiture de fonction\nPlein tarif au-delà de 10 000 miles par an (tarif réduit à 25 p par mile, puis à 35 p dès avril 2027)',
     },
     gb_travel: {
       title: 'Déplacements et matériel de travail',
@@ -2444,7 +2445,7 @@ const fr = {
       allowed: 'Pour tous, montant doublé pour un couple imposé ensemble',
     },
     ie_work_credit: {
-      title: 'Crédits salarié et revenu d’activité',
+      title: 'Crédits d’impôt sur le travail',
       allowed: 'Chacun de vous percevant un salaire ou des bénéfices',
     },
     ie_widowed: {
@@ -2558,7 +2559,7 @@ const fr = {
       not_allowed: 'Intérêts des obligations municipales',
     },
     us_dividends: {
-      title: 'Dividendes qualifiés et gains longs',
+      title: 'Dividendes qualifiés et gains à long terme',
       allowed: 'Case 1b de votre 1099-DIV\nPlus-values sur des actifs détenus plus d’un an',
       not_allowed: 'Plus-values sur des actifs détenus un an ou moins',
     },
@@ -4176,7 +4177,7 @@ const fr = {
       title: 'Éducation',
       allowed: 'École privée, crèche, cours, livres et transport scolaire, sur facture',
       not_allowed:
-        'Frais des universités publiques et des universités de fondation\nÉcoles à l’étranger',
+        'Frais des universités publiques ou gérées par des fondations\nÉcoles à l’étranger',
     },
     tr_health: {
       title: 'Santé',

@@ -19,7 +19,7 @@ import { dayKeyFromIsoLocal } from '~/utils/formatters';
 
 import { type TaxAmountDraft, TaxAmountSheet } from '../components/TaxAmountSheet';
 import { TaxRuleGuideCard } from '../components/TaxRuleGuideCard';
-import { TaxProgressBar, TaxSectionLabel } from '../components/TaxUi';
+import { roomy, TaxProgressBar, TaxSectionLabel } from '../components/TaxUi';
 import { replaceClaimReceipts, useSnapReceipt } from '../hooks/useSnapReceipt';
 import { useTaxClaimCount } from '../hooks/useTaxClaimCount';
 import { type TaxClaimView, useTaxProfileView } from '../hooks/useTaxProfileView';
@@ -439,16 +439,18 @@ function ClaimRow({
               >
                 <Camera size={12} color={themeColors.text} />
                 <Text variant="caption" className="font-medium text-warning-foreground">
-                  {I18n.t('tax_relief.snap_receipt')}
+                  {roomy(I18n.t('tax_relief.snap_receipt'))}
                 </Text>
               </Pressable>
             ) : (
               <View className="flex-row items-center gap-1">
                 <CircleCheck size={13} color={themeColors.success} />
                 <Text variant="caption" tone="success">
-                  {receipts.length > 1
-                    ? I18n.t('tax_relief.receipts_count', { count: receipts.length })
-                    : I18n.t('tax_relief.receipt')}
+                  {roomy(
+                    receipts.length > 1
+                      ? I18n.t('tax_relief.receipts_count', { count: receipts.length })
+                      : I18n.t('tax_relief.receipt'),
+                  )}
                 </Text>
               </View>
             )

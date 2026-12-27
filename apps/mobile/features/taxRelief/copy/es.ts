@@ -1929,7 +1929,7 @@ const es = {
       not_allowed: 'Dinero retirado antes de tres años',
     },
     kr_medical_self: {
-      title: 'Salud propia, de mayores y de niños',
+      title: 'Salud: tú, 65+, niños pequeños',
       allowed:
         'Hospital y medicinas para ti, mayores de 65 años, niños menores de 6 el 1 de enero o un familiar con discapacidad\nGafas y centro posparto, hasta sus límites',
       not_allowed: 'Lo que reembolsó el seguro\nCirugía estética y suplementos',

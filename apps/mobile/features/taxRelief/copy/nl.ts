@@ -2553,7 +2553,7 @@ const nl = {
       not_allowed: 'Rente op gemeenteobligaties',
     },
     us_dividends: {
-      title: 'Gekwalificeerd dividend en winst',
+      title: 'Gekwalificeerd dividend en langetermijnwinst',
       allowed: 'Vak 1b van je 1099-DIV\nWinst op bezittingen die je langer dan een jaar hield',
       not_allowed: 'Winst op bezittingen die je een jaar of korter hield',
     },

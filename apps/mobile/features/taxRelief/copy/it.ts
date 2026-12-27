@@ -1921,7 +1921,7 @@ const it = {
       not_allowed: 'Somme prelevate entro tre anni',
     },
     kr_medical_self: {
-      title: 'Cure per te, over 65 e bimbi',
+      title: 'Cure: tu, dai 65 anni, bambini piccoli',
       allowed:
         'Ospedale e farmaci per te, chi ha 65 anni o più, i figli sotto i 6 anni al 1º gennaio o un familiare con disabilità\nOcchiali e centro post-parto, entro i loro limiti',
       not_allowed: 'Rimborsi dell’assicurazione\nChirurgia estetica e integratori',
@@ -2543,7 +2543,7 @@ const it = {
       not_allowed: 'Interessi su obbligazioni comunali',
     },
     us_dividends: {
-      title: 'Dividendi qualificati e plusvalenze',
+      title: 'Dividendi qualif. e plusvalenze a lungo termine',
       allowed: 'Casella 1b del 1099-DIV\nPlusvalenze su beni detenuti per più di un anno',
       not_allowed: 'Plusvalenze su beni detenuti per un anno o meno',
     },

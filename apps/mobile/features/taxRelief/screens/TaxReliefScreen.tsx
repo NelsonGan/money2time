@@ -43,7 +43,7 @@ import { amountMaskOf, MASKED_AMOUNT } from '~/utils/amountMask';
 
 import { TaxFilingHistorySheet } from '../components/TaxFilingHistorySheet';
 import { TaxLineRow } from '../components/TaxLineRow';
-import { TaxPill, TaxSectionLabel } from '../components/TaxUi';
+import { roomy, TaxPill, TaxSectionLabel } from '../components/TaxUi';
 import { useSalaryPrefill } from '../hooks/useSalaryPrefill';
 import { useSnapReceipt } from '../hooks/useSnapReceipt';
 import { type TaxProfileView, useTaxProfileView } from '../hooks/useTaxProfileView';
@@ -430,7 +430,7 @@ function ProfileBody({ view }: { view: TaxProfileView }) {
             className="rounded-full bg-primary px-3.5 py-2 active:opacity-80"
           >
             <Text variant="caption" className="font-semibold text-primary-foreground">
-              {I18n.t('tax_relief.snap_now')}
+              {roomy(I18n.t('tax_relief.snap_now'))}
             </Text>
           </Pressable>
         </View>
@@ -673,7 +673,7 @@ function EstimatePrompt({ view }: { view: TaxProfileView }) {
       >
         {isPro ? null : <Lock size={14} color={themeColors.background} />}
         <Text variant="caption" className="font-semibold text-primary-foreground">
-          {I18n.t(isPro ? 'tax_relief.hero.add_income_action' : 'tax_relief.hero.unlock')}
+          {roomy(I18n.t(isPro ? 'tax_relief.hero.add_income_action' : 'tax_relief.hero.unlock'))}
         </Text>
       </Pressable>
     </View>

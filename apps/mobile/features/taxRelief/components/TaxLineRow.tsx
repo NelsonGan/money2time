@@ -8,7 +8,7 @@ import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 
 import { taxText } from '../lib/copy';
-import { TaxPill, TaxProgressBar } from './TaxUi';
+import { roomy, TaxPill, TaxProgressBar } from './TaxUi';
 
 export interface TaxLineRowProps {
   icon: string;
@@ -61,9 +61,11 @@ export function TaxLineRow({
   else if (items > 0)
     trailing = (
       <Text variant="caption" tone="muted">
-        {items === 1
-          ? I18n.t('tax_relief.item_count_one')
-          : I18n.t('tax_relief.item_count', { count: items })}
+        {roomy(
+          items === 1
+            ? I18n.t('tax_relief.item_count_one')
+            : I18n.t('tax_relief.item_count', { count: items }),
+        )}
       </Text>
     );
   else if (entered) trailing = null;
@@ -92,7 +94,7 @@ export function TaxLineRow({
       <View className="flex-1 gap-1">
         <View className="flex-row items-center gap-2">
           <Text variant="body" numberOfLines={2} className="flex-shrink">
-            {title}
+            {roomy(title)}
           </Text>
           {missingReceipt ? <View className="h-2 w-2 rounded-full bg-warning" /> : null}
         </View>

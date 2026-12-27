@@ -1,12 +1,22 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { Check, Minus, Plus } from 'lucide-react-native';
 import React from 'react';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 
 import { InfoTooltipButton, Text } from '~/components/ui';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
+
+/**
+ * A text sized to its own words, with a hair of room after them on Android.
+ * From Android 15 a text view leaves space for letters that reach past their
+ * width, as Hindi's do. React Native does not measure that space, so the last
+ * word would wrap out of sight.
+ */
+export function roomy(text: string): string {
+  return Platform.OS === 'android' ? `${text}\u200A` : text;
+}
 
 /**
  * A thin bar: rosewood (the theme's primary) while it fills, green once the
@@ -45,7 +55,7 @@ export function TaxSectionLabel({
   return (
     <View className="mb-2 mt-6 flex-row items-center gap-1.5 px-1">
       <Text variant="label" tone="muted" className="uppercase tracking-[1.5px]">
-        {title}
+        {roomy(title)}
       </Text>
       {info ? <InfoTooltipButton title={title} infoTooltip={info} iconSize={14} /> : null}
     </View>
@@ -75,7 +85,7 @@ export function TaxPill({
   return (
     <View className={`rounded-full px-2 py-0.5 ${bg}`}>
       <Text variant="caption" className={`font-medium ${text}`}>
-        {label}
+        {roomy(label)}
       </Text>
     </View>
   );

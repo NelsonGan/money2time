@@ -1924,7 +1924,7 @@ const pt = {
       not_allowed: 'Valores resgatados em até três anos',
     },
     kr_medical_self: {
-      title: 'Saúde de você, idosos 65+ e crianças',
+      title: 'Saúde: você, 65+, crianças pequenas',
       allowed:
         'Hospital e remédios para você, qualquer pessoa de 65 anos ou mais, crianças com menos de 6 anos em 1º de janeiro ou um parente com deficiência\nÓculos e centro pós-parto, até os seus limites',
       not_allowed: 'Valores reembolsados pelo seguro\nCirurgia estética e suplementos',
@@ -2539,7 +2539,7 @@ const pt = {
       not_allowed: 'Juros de títulos municipais',
     },
     us_dividends: {
-      title: 'Dividendos qualif. e ganhos longos',
+      title: 'Dividendos qualif. e ganhos de longo prazo',
       allowed: 'Campo 1b do 1099-DIV\nGanhos com bens mantidos por mais de um ano',
       not_allowed: 'Ganhos com bens mantidos por um ano ou menos',
     },

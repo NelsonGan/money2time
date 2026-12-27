@@ -147,7 +147,7 @@
     "kr_rent": "Loyer mensuel",
     "kr_umbrella": "Yellow Umbrella",
     "kr_growth_fund": "Fonds national de croissance",
-    "kr_medical_self": "Soins : vous, 65 ans et +, petits",
+    "kr_medical_self": "Soins : vous, 65 ans et +, jeunes enfants",
     "kr_medical_family": "Soins du reste de la famille",
     "kr_fertility": "Traitement de l’infertilité",
     "kr_education_self": "Vos études",
@@ -245,7 +245,7 @@
     "gb_shares": "Dons d’actions ou de terrains",
     "ie_dividends": "Dividendes",
     "ie_personal": "Crédit d’impôt personnel",
-    "ie_work_credit": "Crédits salarié et revenu d’activité",
+    "ie_work_credit": "Crédits d’impôt sur le travail",
     "ie_widowed": "Crédit d’impôt pour veuvage",
     "ie_single_parent": "Crédit pour parent isolé",
     "ie_home_carer": "Crédit pour aidant à domicile",
@@ -268,7 +268,7 @@
     "ie_income_protection": "Assurance perte de revenus",
     "ie_maintenance": "Pension alimentaire",
     "us_interest": "Intérêts et dividendes ordinaires",
-    "us_dividends": "Dividendes qualifiés et gains longs",
+    "us_dividends": "Dividendes qualifiés et gains à long terme",
     "us_standard": "Déduction forfaitaire",
     "us_senior": "Déduction pour seniors",
     "us_se_half": "Moitié de l’impôt des indépendants",
@@ -1492,7 +1492,7 @@
     },
     "gb_mileage": {
       "allowed": "Barème de HMRC par mile parcouru pour aller chez des clients ou sur d’autres sites, déduction faite des versements de votre employeur",
-      "notAllowed": "Trajets domicile-travail\nCarburant en plus du forfait ou voiture de fonction\nPlein tarif au-delà de 10 000 miles par an, puis tarif réduit à 25 p, ou 35 p dès avril 2027"
+      "notAllowed": "Trajets domicile-travail\nCarburant en plus du forfait ou voiture de fonction\nPlein tarif au-delà de 10 000 miles par an (tarif réduit à 25 p par mile, puis à 35 p dès avril 2027)"
     },
     "gb_travel": {
       "allowed": "Trains, hôtels et matériel exclusivement professionnels",
@@ -2904,7 +2904,7 @@
     },
     "tr_education": {
       "allowed": "École privée, crèche, cours, livres et transport scolaire, sur facture",
-      "notAllowed": "Frais des universités publiques et des universités de fondation\nÉcoles à l’étranger"
+      "notAllowed": "Frais des universités publiques ou gérées par des fondations\nÉcoles à l’étranger"
     },
     "tr_health": {
       "allowed": "Consultations, analyses, chirurgie, médicaments, lunettes et lentilles, sur facture",

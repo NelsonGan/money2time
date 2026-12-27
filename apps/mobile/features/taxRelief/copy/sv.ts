@@ -2538,7 +2538,7 @@ const sv = {
       not_allowed: 'Ränta på kommunobligationer',
     },
     us_dividends: {
-      title: 'Qualified dividends och långa vinster',
+      title: 'Qualified dividends och långsiktiga vinster',
       allowed: 'Ruta 1b på din 1099-DIV\nVinster på tillgångar som innehafts i mer än ett år',
       not_allowed: 'Vinster på tillgångar som innehafts i ett år eller kortare',
     },
