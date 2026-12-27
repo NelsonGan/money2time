@@ -26,6 +26,7 @@ interface NewZealandFigures extends TaxYearFigures {
 }
 
 const IRD = 'https://www.ird.govt.nz';
+/** The rates in force and withheld; the yearly Act confirming them had not passed by December 2026. */
 const Y2026: NewZealandFigures = {
   year: 2026,
   status: 'enacted',
@@ -118,7 +119,7 @@ export const newZealand = defineCountry({
       }),
       expense('nz_tax_agent', 'calculator', null, {
         official: 'Other expenses (Box 29)',
-        law: 'ITA 2007 s DB 3',
+        law: 'ITA 2007 s DB 3, DB 3B',
       }),
       statement('nz_investment_costs', 'investment-chart', null, {
         official: 'Other expenses (Box 29)',

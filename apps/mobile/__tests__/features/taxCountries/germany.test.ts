@@ -206,3 +206,29 @@ it('leaves part of rent out from 65', () => {
   expect(taxed('no') - taxed('2025')).toBe(608);
   expect(taxed('no', 2027) - taxed('2025', 2027)).toBe(589);
 });
+
+// Every claim checked against the law once more, 27 December 2026.
+it('gives each parent half for a child in training, and nothing without a child', () => {
+  const pay = { income: { salary: 60_000 } };
+  expect(de({ ...pay, answers: { children: 1, students: 1 } }).taxPayable).toBe(9_260);
+  expect(de({ ...pay, answers: { students: 2, under14: 3 } }).taxPayable).toBe(de(pay).taxPayable);
+});
+
+it('counts private health cover in full, and does not guess it from pay', () => {
+  const person = { answers: { privateHealth: true }, income: { salary: 90_000 } };
+  expect(de({ ...person, claims: { de_health: 7_000, de_care: 1_000 } }).taxPayable).toBe(19_257);
+  expect(de(person).line('de_health').value).toBe(0);
+});
+
+it('gives the same in each year of an energy renovation from 2027', () => {
+  const owner = { income: { salary: 60_000 }, claims: { de_energy: 40_000 } };
+  expect(de(owner).line('de_energy').value).toBe(2_800);
+  expect(de(owner, 2027).line('de_energy').value).toBe(2_000);
+});
+
+it('never takes more than 2,100 off for a Riester contract', () => {
+  const parent = { answers: { status: 'joint', children: 8 }, income: { salary: 90_000 } };
+  const riester = de({ ...parent, claims: { de_riester: 600 } });
+  expect(riester.line('de_riester').allowed).toBe(60);
+  expect(riester.taxPayable).toBeLessThanOrEqual(de(parent).taxPayable);
+});

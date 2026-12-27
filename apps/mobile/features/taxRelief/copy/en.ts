@@ -230,6 +230,7 @@ const en = {
     ca_health_premium: 'Ontario Health Premium',
     ca_cpp: 'CPP on your business',
     de_child_benefit: 'Child benefit set off',
+    de_trade_tax: 'Trade tax',
     fr_high_income: 'High-income contribution',
     nl_adjustment: 'Limit on deductions at the top rate',
     nl_health: 'Health insurance contribution (Zvw)',
@@ -754,6 +755,7 @@ const en = {
         helpless: 'Helpless or blind',
       },
     },
+    de_private_health: { title: 'Private health insurance' },
     de_benefits: {
       title: 'Parental, unemployment or sick pay you got',
       info: 'Elterngeld, Arbeitslosengeld, Kurzarbeitergeld or Krankengeld. It is free of tax, but raises the rate on the rest.',
@@ -853,7 +855,7 @@ const en = {
     },
     nl_annuity_room: {
       title: 'Annuity room (jaarruimte)',
-      info: 'From the Belastingdienst’s calculator. At 0, it is 30% of your income above a set amount; with a pension at work your room is smaller.',
+      info: 'From the Belastingdienst’s calculator. At 0, it is 30% of your income above a set amount; with a pension at work your room is smaller. Add unused room of earlier years (reserveringsruimte).',
     },
     nl_born_1945: {
       title: 'Were you born before 1946?',
@@ -2992,7 +2994,7 @@ const en = {
     },
     de_health: {
       title: 'Health insurance',
-      allowed: 'Statutory cover, line 25, or basic private cover',
+      allowed: 'Statutory cover, line 25\nBasic private cover, less your employer’s share',
       not_allowed: 'Extras such as a private room',
     },
     de_care: {
@@ -3053,6 +3055,12 @@ const en = {
         'The full cost of insulation, windows or heating: enter it again in each of the three years, six sevenths of it in the third\nYour own home, over 10 years old',
       not_allowed: 'A home you let\nWork with public subsidies',
     },
+    de_energy_2027: {
+      title: 'Energy renovation',
+      allowed:
+        'The full cost of insulation, windows or heating: enter it again in each of the three years\nYour own home, over 10 years old',
+      not_allowed: 'A home you let\nWork with public subsidies',
+    },
     de_donations: {
       title: 'Donations',
       allowed: 'Charities, churches and foundations',
@@ -3061,7 +3069,7 @@ const en = {
     de_party: {
       title: 'Party donations',
       allowed: 'Gifts and dues to a political party',
-      not_allowed: 'Gifts to a campaign that is not a party',
+      not_allowed: 'Parties shut out of state funding',
     },
     fr_ten: {
       title: 'Ten percent for work costs',
@@ -3206,13 +3214,13 @@ const en = {
     nl_medicine: {
       title: 'Medicine, aids & transport',
       allowed:
-        'Prescribed medicine, hearing aids and trips to a doctor\nThe set amount for a diet on prescription',
-      not_allowed:
-        'Glasses, wheelchairs and mobility scooters\nHome help, which has a threshold of its own\nHealth insurance premiums',
+        'Prescribed medicine, hearing aids and trips to a doctor\nThe set amount for a diet on prescription\nHome help because of illness, on an invoice; from about €40,000 of income only what is above 1 to 3% of it',
+      not_allowed: 'Glasses, wheelchairs and mobility scooters\nHealth insurance premiums',
     },
     nl_gifts: {
       title: 'One-off donations',
-      allowed: 'Transfers to a charity with ANBI status',
+      allowed:
+        'Transfers to a charity with ANBI status\nA cultural ANBI counts 1.25 times: enter it so, up to €1,250 more',
       not_allowed: 'Cash and lottery tickets',
     },
     nl_gifts_periodic: {
@@ -3228,7 +3236,8 @@ const en = {
     },
     nl_weekend_care: {
       title: 'Care at home for a disabled relative',
-      allowed: 'Days a child, brother or sister of 21 or older from an institution stays with you',
+      allowed:
+        'Days a child, brother, sister or someone in your legal care, 21 or older, comes home from an institution\nFetching and bringing them by car, €0.25 a km',
       not_allowed: 'Costs that were paid back',
     },
     es_savings: {
@@ -4533,7 +4542,8 @@ const en = {
     },
     nz_imputation: {
       title: 'Imputation credits',
-      allowed: 'Credits on New Zealand dividends, also in your other income',
+      allowed:
+        'Credits on New Zealand dividends, also in your other income\nNever paid out: what is left goes to next year',
       not_allowed: 'Foreign dividends',
     },
     jp_disaster: {
@@ -4559,7 +4569,8 @@ const en = {
     de_riester: {
       title: 'Riester contract',
       allowed: 'Your own payments, without the state allowances',
-      not_allowed: 'A contract without a certificate\nThe basic pension (Rürup)',
+      not_allowed:
+        'A contract signed from 2027\nA contract without a certificate\nThe basic pension (Rürup)',
     },
     pl_internet_last: {
       title: 'Internet, second year',
@@ -4630,7 +4641,7 @@ const en = {
       title: 'Support for a former spouse',
       allowed:
         'Maintenance, with their consent on Anlage U\nTheir basic health insurance comes on top, not counted here',
-      not_allowed: 'Child support\nOne lump sum',
+      not_allowed: 'Child support',
     },
     it_alimony: {
       title: 'Support for a former spouse',

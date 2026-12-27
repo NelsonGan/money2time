@@ -345,7 +345,7 @@ if (COUNTRIES.length > 0) {
         }
       });
 
-      it('never charges more for claiming more', () => {
+      it('never charges more for claiming more, and names what it adds', () => {
         const problems = new Set<string>();
         for (const year of years) {
           for (const answers of samples) {
@@ -363,6 +363,8 @@ if (COUNTRIES.length > 0) {
             if (!figures.every(Number.isFinite)) problems.add(`not a number in ${year}`);
             if (before.chargeableIncome < 0 || before.tax < 0)
               problems.add(`below zero in ${year}`);
+            for (const { key } of before.extras)
+              gaps({ key: `tax_country.extras.${key}` }).forEach((gap) => problems.add(gap));
             // Income & tax paid shows these in a column: they add up.
             const { aggregateIncome, apart, reliefs, chargeableIncome } = before;
             if (Math.abs(aggregateIncome - apart - reliefs - chargeableIncome) > 0.02)

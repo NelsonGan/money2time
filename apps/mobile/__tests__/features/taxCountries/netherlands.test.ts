@@ -149,3 +149,10 @@ it('builds annuity room from benefits, and raises medicine for a retired partner
   });
   expect(medicine.taxPayable).toBe(940);
 });
+
+// Every claim checked against the law once more, 27 December 2026.
+it('counts home help because of illness, raised, for a pensioner', () => {
+  const pensioner = { answers: { pensioner: true }, income: { other: 35_000 } };
+  expect(nl(pensioner).taxPayable).toBe(2_252);
+  expect(nl({ ...pensioner, claims: { nl_medicine: 2_000 } }).taxPayable).toBe(1_476);
+});
