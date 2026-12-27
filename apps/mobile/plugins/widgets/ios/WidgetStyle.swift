@@ -39,9 +39,11 @@ struct WidgetStyle {
   let isDark: Bool
 
   /// The look for a snapshot: light or dark as the user chose for their widgets,
-  /// or as the phone is.
+  /// or as the phone is. Always the phone's where a widget has no ground of its
+  /// own: StandBy shows it over black.
   static func resolve(
-    _ snapshot: WidgetSnapshot?, scheme: ColorScheme, mode: WidgetRenderingMode
+    _ snapshot: WidgetSnapshot?, scheme: ColorScheme, mode: WidgetRenderingMode,
+    hasGround: Bool = true
   ) -> WidgetStyle {
     if mode != .fullColor {
       return WidgetStyle(
@@ -50,7 +52,8 @@ struct WidgetStyle {
         accent: .white, button: .white.opacity(0.28), onButton: .white, good: .white, over: .white,
         isTinted: true, isDark: true)
     }
-    if snapshot?.theme == "dark" || (scheme == .dark && snapshot?.theme != "light") {
+    let theme = hasGround ? snapshot?.theme : nil
+    if theme == "dark" || (scheme == .dark && theme != "light") {
       let accent = Color(hexText: snapshot?.accentDark) ?? Color(hex: 0xDF8693)
       return WidgetStyle(
         // iOS 26 lightens a dark widget's ground, so what sits on it is lighter

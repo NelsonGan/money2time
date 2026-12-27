@@ -1242,9 +1242,11 @@ private struct EarningsTickerSmall: View {
   let entry: EarningsTickerEntry
   @Environment(\\.colorScheme) private var scheme
   @Environment(\\.widgetRenderingMode) private var mode
+  @Environment(\\.showsWidgetContainerBackground) private var hasGround
 
   var body: some View {
-    let style = WidgetStyle.resolve(entry.look, scheme: scheme, mode: mode)
+    let style = WidgetStyle.resolve(
+      entry.look, scheme: scheme, mode: mode, hasGround: hasGround)
     VStack(alignment: .leading, spacing: 6) {
       if !entry.captionText.isEmpty { WidgetCaption(text: entry.captionText, style: style) }
 

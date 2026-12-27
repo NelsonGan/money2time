@@ -394,6 +394,7 @@ struct SnapshotWidgetScene: View {
   @Environment(\.widgetFamily) private var family
   @Environment(\.colorScheme) private var scheme
   @Environment(\.widgetRenderingMode) private var mode
+  @Environment(\.showsWidgetContainerBackground) private var hasGround
 
   private var isLocked: Bool {
     guard let snapshot = entry.snapshot, !entry.isGallery else { return false }
@@ -411,7 +412,8 @@ struct SnapshotWidgetScene: View {
   }
 
   var body: some View {
-    let style = WidgetStyle.resolve(entry.snapshot, scheme: scheme, mode: mode)
+    let style = WidgetStyle.resolve(
+      entry.snapshot, scheme: scheme, mode: mode, hasGround: hasGround)
     content(style)
       .environment(\.widgetOrigin, widget.id)
       .widgetURL(link)

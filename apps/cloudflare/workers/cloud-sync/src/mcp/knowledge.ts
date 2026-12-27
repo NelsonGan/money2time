@@ -2387,7 +2387,7 @@ export const topics: Topic[] = [
     facts: [
       'What you choose applies to every Money2Time widget on this phone at once, Lock Screen ones included. The look is the same for all ledgers; what the widgets show is kept for each ledger.',
       'Theme: light, dark, or the same as the phone. Theme color: any of the eight app colors; until you pick another it is the color the app has. On iPhone, a home screen set to tinted or clear icons draws widgets its own way, whatever is chosen here.',
-      'Hide amounts shows •••• in place of your money. Charts, rings and percentages stay.',
+      'Hide amounts shows •••• in place of your money, in the Live Earnings widget too. Charts, rings and percentages stay. The Live earnings card on the Lock Screen and in the Dynamic Island is not a widget and keeps its amount.',
       'Hours of work puts how long you work for what you spent under the amount. Turned off, the widgets compare with last month instead. It shows once an hourly value is set.',
       'Quick Add: pick up to 7 categories, subcategories too, in the order you want them, or leave it on Most used.',
       'Price in Hours: type up to 4 prices, or leave it on Automatic for ones that suit your hourly value.',
