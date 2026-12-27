@@ -979,7 +979,9 @@ async function completeScan(
 /** Every row's amount is missing or zero: the model saw none in the photo. */
 class NoAmountFound extends Error {}
 
-const isNoAmount = (value: unknown) => value == null || value === '' || Number(value) === 0;
+// Text without a digit above zero ("0,00", "N/A") is no amount either.
+const isNoAmount = (value: unknown) =>
+  typeof value === 'string' ? !/[^\P{N}0]/u.test(value) : value == null || value === 0;
 
 // An empty screenshot is a valid answer. Rows that all fail normalization
 // send the scan to the next model, as is a review that answered none of the batch.
@@ -1002,6 +1004,8 @@ function checkedAnswer(content: string, opts: AttemptOptions): string {
 }
 
 // Tries each model in order, retrying on any error; rethrows the last failure.
+// NoAmountFound comes out only when every model asked saw no amount: any other
+// failure, before or after it, says more about the scan.
 async function completeWithFailover(
   body: ScanRequest,
   env: Env,
@@ -1060,7 +1064,7 @@ async function completeTailWithFailover(
       return await completeScan(env, reqId, { ...opts, deadline }, choice, tail);
     } catch (err) {
       const failure = err;
-      lastError = failure;
+      if (!lastError || !(failure instanceof NoAmountFound)) lastError = failure;
       // Read the clock after the attempt, not before it: the attempt is what
       // spends the budget, so a check made at loop entry can wave through a
       // model that then throws inference_budget_exhausted, burying this error.
@@ -1131,8 +1135,8 @@ async function runInference(
         country,
       );
     } catch (err) {
-      // The last model asked saw no amount: nothing found. A second pass would
-      // ask the same models the same question for twice the wait and cost.
+      // Every model asked saw no amount: nothing found. A second pass would ask
+      // them the same question again for twice the wait and cost.
       if (err instanceof NoAmountFound) {
         log('no_amount_found', { reqId, attempt, mode });
         break;
