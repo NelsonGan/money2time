@@ -1454,9 +1454,12 @@ the argument in `_meta["openai/fileParams"]`. Only connections whose callback is
 on `chatgpt.com` see that tool, `upload_chat_files` (`src/mcp/chatFiles.ts`).
 OpenAI does not document the host of those links: the Worker fetches only
 `https://*.oaiusercontent.com`, checks again at each of up to 3 redirects, and
-logs the host of any other link it refuses (`chat file host refused`). If
-ChatGPT starts sending files from elsewhere, that log says where. The file then
-passes the size, type and storage checks of any upload.
+logs the host of any other link it refuses (`chat file host refused`). A link to
+the Azure account behind that domain (`oaisdmntpr<region>.blob.core.windows.net`)
+is fetched as `sdmntpr<region>.oaiusercontent.com`, because anyone can register
+an Azure account name. If ChatGPT starts sending files from elsewhere, that log
+says where. The file then passes the size, type and storage checks of any
+upload.
 
 A chat keeps the tool list it connected with, so one from before
 `upload_images` sends a logo through `upload_receipts`. `write_changes` takes

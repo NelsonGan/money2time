@@ -21,6 +21,13 @@ import { folderFor, isAccepted, recordUpload } from './uploads';
 export const MAX_CHAT_FILES = 10;
 /** OpenAI documents no host; these are where its download links point. */
 const FILE_HOST = /^(?:[a-z0-9-]+\.)+oaiusercontent\.com$/;
+/**
+ * Some links name the Azure account behind `sdmntpr<region>.oaiusercontent.com`
+ * instead. Anyone can register an account name that starts like this, so such a
+ * link is fetched through OpenAI's domain, which only OpenAI can point
+ * somewhere. Azure signs the account and path, not the host, so it stays valid.
+ */
+const STORAGE_HOST = /^oai(sdmntpr[a-z0-9]+)\.blob\.core\.windows\.net$/;
 const MAX_REDIRECTS = 3;
 /** For all the files of a call together: ChatGPT does not wait for minutes. */
 const TIMEOUT_MS = 40_000;
@@ -31,6 +38,7 @@ export const isChatGpt = (grant: Pick<Grant, 'redirect'>) =>
 function fileUrl(value: string, base?: URL): URL {
   check(URL.canParse(value, base), 'its download_url is not a link');
   const url = new URL(value, base);
+  url.hostname = url.hostname.replace(STORAGE_HOST, '$1.oaiusercontent.com');
   const allowed =
     url.protocol === 'https:' &&
     !url.port &&
