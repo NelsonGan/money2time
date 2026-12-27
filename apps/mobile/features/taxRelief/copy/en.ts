@@ -436,7 +436,6 @@ const en = {
     th_spouse_senior: {
       title: 'Is your spouse 65 or older, or do they hold a disability card?',
     },
-    th_pensioner: { title: 'Is it a pension?', info: 'No social security comes off a pension.' },
     th_trade: {
       title: 'What does your business do?',
       info: 'Most trades may take a flat share off for costs, without receipts. Real costs count when they are higher, but not for freelance fees: half of those comes off, up to ฿100,000 together with pay.',
@@ -616,7 +615,7 @@ const en = {
     },
     us_under_24: {
       title: 'Are you under 24?',
-      info: 'The college credit is paid out beyond your tax to hardly any student under 24.',
+      info: 'Under 24, the college credit is rarely paid out beyond your tax.',
     },
     us_status: {
       title: 'Filing status',
@@ -3254,7 +3253,7 @@ const en = {
     nl_medicine: {
       title: 'Medicine, aids & transport',
       allowed:
-        'Prescribed medicine, hearing aids and trips to a doctor\nThe set amount for a diet on prescription\nHome help because of illness, on an invoice; from about €40,000 of income only what is above 1 to 3% of it',
+        'Prescribed medicine, hearing aids and trips to a doctor\nThe set amount for a diet on prescription\nHome help because of illness, on an invoice; above about €40,000 of income, only what exceeds 1 to 3% of that income',
       not_allowed: 'Glasses, wheelchairs and mobility scooters\nHealth insurance premiums',
     },
     nl_gifts: {
