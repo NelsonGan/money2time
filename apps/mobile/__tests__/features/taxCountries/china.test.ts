@@ -170,3 +170,14 @@ it('moves the monthly dates of long holidays', () => {
   expect(dates).toContain('2026-10-26');
   expect(china.filing(2027, { incomeTypes: ['rental'] }).dueDate).toBe('2028-01-17');
 });
+
+it('counts a landlord’s parents against fees typed in as other income', () => {
+  const tax = (elders: boolean) =>
+    cn({
+      answers: { incomeTypes: ['rental'], elders },
+      income: { other: 80_000 },
+    }).taxPayable;
+  // 3% of what is above 60,000; a parent takes another 36,000 off.
+  expect(tax(false)).toBe(600);
+  expect(tax(true)).toBe(0);
+});

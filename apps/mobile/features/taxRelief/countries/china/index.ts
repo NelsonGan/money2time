@@ -255,7 +255,11 @@ export const china = defineCountry({
       more: true,
     });
     const deductions = (c: TaxContext) =>
-      BASIC + sum([...claims, ...special].map((line) => c.value(line.key)));
+      BASIC +
+      // A landlord has no lines for these, but they count against any fees typed in.
+      (onlyLets
+        ? sum(special.map((line) => line.autoAmount ?? 0))
+        : sum([...claims, ...special].map((line) => c.value(line.key))));
 
     const service = (c: TaxContext) => (fees ? 0.8 * c.claimed('business_income') : 0);
     /** Income of the yearly settlement, without a bonus taxed apart. */
