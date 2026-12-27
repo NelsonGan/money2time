@@ -99,6 +99,8 @@ export const thailand = defineCountry({
   },
   copy: { otherIncomeInfo: 'tax_country.th_other_income' },
   years: [Y2026, Y2027],
+  // The Revenue Department counts tax years in the Buddhist era.
+  yearLabel: (year) => `${year} (พ.ศ. ${year + 543})`,
   questions: [
     {
       key: 'about',
