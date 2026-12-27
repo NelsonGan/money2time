@@ -363,6 +363,10 @@ if (COUNTRIES.length > 0) {
             if (!figures.every(Number.isFinite)) problems.add(`not a number in ${year}`);
             if (before.chargeableIncome < 0 || before.tax < 0)
               problems.add(`below zero in ${year}`);
+            // Income & tax paid shows these in a column: they add up.
+            const { aggregateIncome, apart, reliefs, chargeableIncome } = before;
+            if (Math.abs(aggregateIncome - apart - reliefs - chargeableIncome) > 0.02)
+              problems.add(`does not add up in ${year}`);
             for (const line of rules.lines.filter(takesAmounts)) {
               // A typed figure replaces one worked out from pay, which may be higher.
               if ((line.assumed && !claims.get(line.key)) || CAN_COST.has(line.key)) continue;

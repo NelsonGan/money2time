@@ -409,9 +409,7 @@ export const japan = defineCountry({
         const gift = Math.min(tax - loan, floorTo(Math.min(c.value('jp_npo'), tax * 0.25), 100));
         const due = tax - loan - gift;
         const surtax = floorTo(due * 0.021);
-        const all = c.income.salary + Math.max(0, c.businessNet + c.rentalNet) + c.income.other;
         return {
-          deductions: Math.max(0, all - chargeable),
           chargeable,
           tax,
           credits: loan + gift,

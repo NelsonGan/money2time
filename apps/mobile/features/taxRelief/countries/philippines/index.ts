@@ -203,7 +203,7 @@ export const philippines = defineCountry({
         const business = Math.round(flat(c));
         const credit = Math.min(tax + business, c.value('ph_pera'));
         return {
-          deductions: Math.max(0, c.total - chargeable - (eight(c) ? sales(c) : 0)),
+          apart: eight(c) ? sales(c) + c.income.other : 0,
           chargeable,
           tax,
           credits: credit,

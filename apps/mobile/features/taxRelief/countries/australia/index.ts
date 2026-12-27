@@ -520,7 +520,6 @@ export const australia = defineCountry({
         ];
         const back = sum(paidOut.map((line) => c.value(line.key)));
         return {
-          deductions: Math.max(0, c.total - income),
           chargeable: income,
           tax: due,
           credits: used + back,

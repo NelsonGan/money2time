@@ -475,7 +475,6 @@ export const ireland = defineCountry({
           { key: 'ie_prsi', amount: prsi },
         ];
         return {
-          deductions: total - chargeable,
           chargeable,
           tax: best.gross,
           credits: best.used + heldBack,

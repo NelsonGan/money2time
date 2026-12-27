@@ -418,7 +418,7 @@ export const sweden = defineCountry({
           { key: 'se_invoices', amount: owed },
         ];
         return {
-          deductions: off(c) + allowance(c),
+          apart: c.claimed('se_capital') + Math.max(0, c.rentalNet),
           chargeable: income,
           tax: municipal + state,
           credits: used,

@@ -233,7 +233,7 @@ export const vietnam = defineCountry({
           { key: 'rental_tax', amount: cut * 0.05 * Math.max(0, rent - y.revenueFree) },
         ];
         return {
-          deductions,
+          apart: Math.max(0, c.businessNet) + Math.max(0, c.rentalNet),
           chargeable,
           tax,
           credits,

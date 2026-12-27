@@ -319,9 +319,8 @@ export const taiwan = defineCountry({
         });
       });
       const best = options.reduce((low, option) => (option.payable < low.payable ? option : low));
-      const salaryOff = Math.min(c.income.salary, y.salary) + Math.min(c.income.spouse, y.salary);
       return {
-        deductions: Math.min(best.all, best.off) + salaryOff,
+        apart: best.flat > 0 ? dividends : 0,
         chargeable: best.net,
         tax: best.tax,
         credits: Math.round(best.credit),

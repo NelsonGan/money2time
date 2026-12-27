@@ -50,6 +50,7 @@ const en = {
 
   year_hint: 'Income from {{start}} to {{end}}',
   estimated: 'Estimated',
+  apart: 'Taxed separately',
   nothing_title: '{{country}} has no personal income tax',
   nothing_body: 'There is nothing to claim or file.',
   non_resident:

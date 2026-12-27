@@ -543,7 +543,6 @@ export const spain = defineCountry({
         const back = maternity + large + carers + (a.mother ? value(nursery) : 0);
         const base = taxable(c) + savings(c);
         return {
-          deductions: Math.max(0, c.total - base),
           chargeable: base,
           tax: state + region,
           credits: state + region - after + back,

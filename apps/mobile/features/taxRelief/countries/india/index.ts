@@ -451,7 +451,6 @@ export const india = defineCountry({
       compute: (c) => {
         const result = best(c);
         return {
-          deductions: Math.max(0, c.total - result.income),
           chargeable: result.income,
           tax: result.gross,
           credits: result.rebate,

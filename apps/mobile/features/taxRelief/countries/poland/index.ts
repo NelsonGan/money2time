@@ -436,7 +436,7 @@ export const poland = defineCountry({
           { key: 'pl_solidarity', amount: Math.round(0.04 * levied) },
         ];
         return {
-          deductions: Math.max(0, c.total - chargeable(c)),
+          apart: (apart ? Math.max(0, c.businessNet) : 0) + Math.max(0, c.rentalNet),
           chargeable: Math.round(chargeable(c)),
           tax: due,
           credits: due - after + back,

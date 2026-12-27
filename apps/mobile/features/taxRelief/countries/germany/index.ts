@@ -630,7 +630,6 @@ export const germany = defineCountry({
             { key: 'church', amount: floorTo(churchRate * measure, 0.01) },
           ];
           return {
-            deductions: Math.max(0, c.total - chargeable),
             chargeable,
             tax: gross,
             credits: used,

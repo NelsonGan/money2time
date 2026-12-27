@@ -298,7 +298,6 @@ export const uk = defineCountry({
       return {
         personal,
         marriage,
-        deductions: jobCosts(c) + reliefs + allowance - left,
         chargeable: o + p + s + d,
         tax,
         credits,

@@ -258,7 +258,8 @@ export const indonesia = defineCountry({
           { key: 'rental_tax', amount: 0.1 * c.claimed('rental_income') },
         ];
         return {
-          deductions: Math.max(0, c.total - chargeable),
+          apart:
+            c.claimed('rental_income') + (a.method === 'final' ? Math.max(0, c.businessNet) : 0),
           chargeable,
           tax,
           credits: borne,

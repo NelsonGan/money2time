@@ -192,9 +192,11 @@ export interface TaxExtra {
 
 /** What a country's own arithmetic gives: the estimate, step by step. */
 export interface TaxWorkings {
-  /** Everything that comes off income, as the return adds it up. */
-  deductions: number;
-  /** The income the rates apply to. */
+  /** The year's income as the law counts it, when that is not what was typed in (a dividend with its company's tax). */
+  total?: number;
+  /** The part of it taxed on a scale of its own (`extras`), which `chargeable` leaves out. */
+  apart?: number;
+  /** The income the rates apply to. What is missing to the total came off as deductions. */
   chargeable: number;
   /** The tax on it, before credits. */
   tax: number;

@@ -293,8 +293,9 @@ export const hongKong = defineCountry({
           },
         ];
         const apart = own.tax + sum(extras.map(({ amount }) => amount));
+        const elsewhere = profits + Math.max(0, c.rentalNet);
         const separate = {
-          deductions: Math.min(pay, off) + (own.usesAllowance ? allowance : 0),
+          apart: elsewhere,
           chargeable: Math.max(0, net - (own.usesAllowance ? allowance : 0)),
           tax: own.tax,
           credits: 0,
@@ -323,7 +324,7 @@ export const hongKong = defineCountry({
               Math.max(0, spouseNet - (theirs.usesAllowance ? allowances.basic : 0));
           const tax = Math.min(alone, together.tax);
           best = {
-            deductions: Math.max(0, pay + c.income.spouse - chargeable),
+            apart: elsewhere,
             chargeable,
             tax,
             credits: 0,
@@ -343,7 +344,6 @@ export const hongKong = defineCountry({
           const assessed = taxOn(all, allowance);
           if (assessed.tax < best.payable) {
             return {
-              deductions: Math.min(income, reductions) + (assessed.usesAllowance ? allowance : 0),
               chargeable: Math.max(0, all - (assessed.usesAllowance ? allowance : 0)),
               tax: assessed.tax,
               credits: 0,

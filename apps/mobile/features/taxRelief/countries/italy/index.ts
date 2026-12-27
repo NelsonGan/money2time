@@ -720,7 +720,7 @@ export const italy = defineCountry({
         ];
         const settled = net - paidOut;
         return {
-          deductions: Math.max(0, total(c) - taxable(c)),
+          apart: (flatScheme ? receipts(c) : 0) + (flatRent ? rentReceived(c) : 0),
           chargeable: taxable(c),
           tax: euro(due),
           credits: euro(due) - settled,

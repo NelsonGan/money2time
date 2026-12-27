@@ -49,7 +49,7 @@ const country = (lines: TaxLine[], extra: Partial<TaxYearRules> = {}): TaxYearRu
         [Infinity, 0.3],
       ]);
       const credits = Math.min(tax, 500 + off('tax'));
-      return { deductions, chargeable, tax, credits, payable: tax - credits };
+      return { chargeable, tax, credits, payable: tax - credits };
     },
     ...extra,
   };
@@ -186,6 +186,27 @@ describe('a country with its own arithmetic', () => {
     expect(still('vet')).toBe(650);
     expect(taxSavingFor(rules, estimate, figures, 'vet', still('vet'))).toBe(550 * 0.3);
     expect(still('open')).toBe(0);
+  });
+
+  it('adds the income up as the law counts it', () => {
+    const rules = country([]);
+    const compute = rules.compute;
+    if (!compute) throw new Error('no arithmetic');
+    const of = (more: Partial<ReturnType<typeof compute>>, claims: [string, number][] = []) => {
+      const { aggregateIncome, apart, reliefs, chargeableIncome } = estimateTax(
+        { ...rules, compute: (c) => ({ ...compute(c), ...more }) },
+        new Map(claims),
+        income({ salary: 30_000, other: 5_000 }),
+      );
+      return [aggregateIncome, apart, reliefs, chargeableIncome];
+    };
+    expect(of({ chargeable: 28_000 })).toEqual([35_000, 0, 7_000, 28_000]);
+    // Interest taxed on its own scale, a dividend with its company's tax.
+    expect(of({ chargeable: 28_000, apart: 5_000 })).toEqual([35_000, 5_000, 2_000, 28_000]);
+    expect(of({ chargeable: 28_000, total: 37_000 })).toEqual([37_000, 0, 9_000, 28_000]);
+    // A business loss that may not come off pay.
+    const loss: [string, number][] = [['business_expense', 9_000]];
+    expect(of({ chargeable: 33_000 }, loss)).toEqual([35_000, 0, 2_000, 33_000]);
   });
 
   it('gives an automatic amount that follows income, and hides one that comes to nothing', () => {

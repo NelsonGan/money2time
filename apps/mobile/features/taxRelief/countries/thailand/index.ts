@@ -428,8 +428,7 @@ export const thailand = defineCountry({
         const { others } = split(c);
         const minimum = others >= 120_000 && others * 0.005 > 5_000 ? others * 0.005 : 0;
         const tax = Math.max(scale, minimum);
-        const all = c.income.salary + (joint ? c.income.spouse : 0) + gross(c);
-        return { deductions: all - chargeable, chargeable, tax, credits: 0, payable: tax };
+        return { chargeable, tax, credits: 0, payable: tax };
       },
     };
   },

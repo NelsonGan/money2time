@@ -219,6 +219,9 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
     ...(estimate.donations > 0
       ? ([[t('donations'), -estimate.donations]] as [string, number][])
       : []),
+    ...(estimate.apart > 0
+      ? ([[taxText('apart'), -estimate.apart]] as [string, number][])
+      : []),
     [
       estimate.reliefCapHit && rules.reliefCap != null
         ? t('reliefs_capped', { cap: money(rules.reliefCap) })

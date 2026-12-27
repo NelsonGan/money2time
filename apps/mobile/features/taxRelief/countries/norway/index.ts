@@ -341,7 +341,7 @@ export const norway = defineCountry({
           { key: 'no_insurance', amount: insurance },
         ];
         return {
-          deductions: Math.max(0, c.total - base),
+          total: c.total + (DIVIDENDS - 1) * c.claimed('no_dividends'),
           chargeable: base,
           tax: incomeTax,
           credits,

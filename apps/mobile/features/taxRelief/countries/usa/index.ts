@@ -200,7 +200,7 @@ export const usa = defineCountry({
       totalIncome(c) -
       round(selfEmployment(c) / 2) -
       sum(aboveTheLine.map((line) => c.value(line.key)));
-    const iraOf = (from50: boolean) => (from50 ? y.ira.from50 : y.ira.cap);
+    const iraOf = (older: boolean) => (older ? y.ira.from50 : y.ira.cap);
     const ownIra = iraOf(from50);
     const spouseIra = joint ? iraOf(a.spouseAge !== 'under50') : 0;
     const iraCap = ownIra + spouseIra;
@@ -564,7 +564,6 @@ export const usa = defineCountry({
           { key: 'us_medicare', amount: medicare },
         ];
         return {
-          deductions: Math.max(0, totalIncome(c) - taxable),
           chargeable: taxable,
           tax: due,
           credits: credited,

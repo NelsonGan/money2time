@@ -234,7 +234,7 @@ export const ukraine = defineCountry({
           { key: 'business_tax', amount: cents(0.06 * turnover) },
         ];
         return {
-          deductions: c.income.salary - taxed + used,
+          apart: Math.max(0, c.total - c.income.salary),
           chargeable: taxed - used,
           tax: before,
           credits: before - after,

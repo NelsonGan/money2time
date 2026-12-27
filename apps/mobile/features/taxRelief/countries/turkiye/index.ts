@@ -358,7 +358,6 @@ export const turkiye = defineCountry({
           a.punctual && all > 0 ? cents((0.05 * cents(onReturn()) * profit(c)) / all) : 0,
         );
         return {
-          deductions: Math.max(0, c.total - taxable - (a.declared ? 0 : wages(c))),
           chargeable: taxable + (a.declared ? 0 : wages(c)),
           tax: due,
           credits: exempt + punctual,

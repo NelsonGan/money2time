@@ -699,7 +699,7 @@ export const canada = defineCountry({
       base: net,
       compute: (c) => {
         const taxable = net(c);
-        const { deducted, owed } = contributions(c);
+        const { owed } = contributions(c);
         const gross = throughBands(taxable, bandsOf(FEDERAL_RATES, y.from));
         const given = gifts(c);
         const amounts = CREDIT * sum(federal.map((amount) => amount(c)));
@@ -724,7 +724,6 @@ export const canada = defineCountry({
           { key: 'ca_oas', amount: oasBack(c) },
         ];
         return {
-          deductions: sum(income.map((line) => c.value(line.key))) + deducted,
           chargeable: taxable,
           tax: gross,
           credits: gross - due + back,

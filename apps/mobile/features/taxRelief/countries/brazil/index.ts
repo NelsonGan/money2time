@@ -207,8 +207,8 @@ export const brazil = defineCountry({
       const given = Math.min(detailed.left, sum(funds.map((line) => c.value(line.key))));
       const simple = settle(c, flatTotal(c));
       return simple.left <= detailed.left - given
-        ? { ...simple, given: 0, simple: true, off: flatTotal(c) }
-        : { ...detailed, given, simple: false, off: fullTotal(c) };
+        ? { ...simple, given: 0, simple: true }
+        : { ...detailed, given, simple: false };
     };
 
     return {
@@ -245,9 +245,8 @@ export const brazil = defineCountry({
       joint: a.joint,
       base: taxable,
       compute: (c) => {
-        const { base, due, left, given, off } = models(c);
+        const { base, due, left, given } = models(c);
         return {
-          deductions: off + seniorPart(c),
           chargeable: base,
           tax: due,
           credits: due - left + given,

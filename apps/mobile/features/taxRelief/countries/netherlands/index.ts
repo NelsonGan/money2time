@@ -478,7 +478,6 @@ export const netherlands = defineCountry({
           { key: 'nl_health', amount: health },
         ];
         return {
-          deductions: Math.max(0, c.total - due),
           chargeable: due,
           tax: gross,
           credits: used,

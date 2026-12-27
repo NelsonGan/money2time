@@ -108,6 +108,8 @@ export interface TaxEstimate {
   rentalNet: number;
   /** Every source added up (employment, net business and rental, other). */
   aggregateIncome: number;
+  /** The part of it taxed on a scale of its own, outside the chargeable income. */
+  apart: number;
   donations: number;
   chargeableIncome: number;
   /** Tax on chargeable income, before rebates. */
@@ -256,6 +258,8 @@ function workOutLines(
   income: TaxIncomeFigures,
 ): {
   context: TaxContext;
+  /** The total before any loss. */
+  withoutLosses: number;
   lines: TaxLineResult[];
   groups: TaxCapGroup[];
   hasIncome: boolean;
@@ -264,14 +268,12 @@ function workOutLines(
   const values = new Map<string, number>();
   const businessNet = sum('business_income') - sum('business_expense');
   const rentalNet = sum('rental_income') - sum('rental_expense');
+  const others = income.salary + sum('investment_income') + income.other + spouse;
   const context: TaxContext = {
     income: { ...income, spouse },
     businessNet,
     rentalNet,
-    total: Math.max(
-      0,
-      income.salary + businessNet + rentalNet + sum('investment_income') + income.other + spouse,
-    ),
+    total: Math.max(0, others + businessNet + rentalNet),
     value: (key) => values.get(key) ?? 0,
     claimed: (key) => claimedByLine.get(key) ?? 0,
   };
@@ -352,7 +354,8 @@ function workOutLines(
     const cap = groupCap(group);
     return { ...group, cap: Number.isFinite(cap) ? roundMoney(cap) : null };
   });
-  return { context, lines, groups, hasIncome };
+  const withoutLosses = others + Math.max(0, businessNet) + Math.max(0, rentalNet);
+  return { context, withoutLosses, lines, groups, hasIncome };
 }
 
 /** The estimate of a country with its own arithmetic: its lines, then its steps. Pure. */
@@ -362,7 +365,11 @@ function estimateByCountry(
   claimedByLine: ReadonlyMap<string, number>,
   income: TaxIncomeFigures,
 ): TaxEstimate {
-  const { context, lines, groups, hasIncome } = workOutLines(rules, claimedByLine, income);
+  const { context, withoutLosses, lines, groups, hasIncome } = workOutLines(
+    rules,
+    claimedByLine,
+    income,
+  );
   const steps = compute(context);
   // The same year with none of the person's own claims, only their income.
   const incomeClaims = new Map(
@@ -378,17 +385,24 @@ function estimateByCountry(
         .reduce((sum, result) => sum + result.allowed, 0),
     );
   const paid = income.withheld + income.instalments;
+  const apart = steps.apart ?? 0;
+  const counted = apart + steps.chargeable;
+  const answered = rules.answered ?? 0;
+  // More is taxed than was added up when the law keeps a loss out of other income.
+  const added = (counted > context.total + answered ? withoutLosses : context.total) + answered;
+  const aggregate = Math.max(counted, steps.total ?? added);
   return {
     lines,
     groups,
     automaticReliefs: total(({ line }) => line.kind === 'auto' && line.effect !== 'tax'),
     claimedReliefs: total(({ line, assumed }) => line.kind !== 'auto' && !assumed),
-    reliefs: roundMoney(steps.deductions),
+    reliefs: roundMoney(aggregate - counted),
     reliefCapHit: false,
     employmentExpenses: 0,
     businessNet: roundMoney(context.businessNet),
     rentalNet: roundMoney(context.rentalNet),
-    aggregateIncome: roundMoney(context.total),
+    aggregateIncome: roundMoney(aggregate),
+    apart: roundMoney(apart),
     donations: 0,
     chargeableIncome: roundMoney(steps.chargeable),
     tax: roundMoney(steps.tax),
@@ -522,6 +536,7 @@ export function estimateTax(
     businessNet: roundMoney(businessNet),
     rentalNet: roundMoney(rentalNet),
     aggregateIncome: roundMoney(aggregateIncome),
+    apart: 0,
     donations: roundMoney(donations),
     chargeableIncome: actual.chargeableIncome,
     tax: actual.tax,

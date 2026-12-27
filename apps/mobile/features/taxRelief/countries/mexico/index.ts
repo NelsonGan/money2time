@@ -261,8 +261,7 @@ export const mexico = defineCountry({
         ...(employed ? [subsidy] : []),
       ],
       groups: [{ key: 'mx_general', cap: GENERAL, capShare: 0.15, icon: 'receipt' }],
-      // All income of the year, exempt pay with it.
-      // A share of everything received, before costs (art. 151, last paragraph).
+      // Everything received, exempt pay with it and before any costs (art. 151, last paragraph).
       base: (c) =>
         c.income.salary +
         c.claimed('business_income') +
@@ -276,7 +275,7 @@ export const mexico = defineCountry({
         // The company's own tax on a dividend, paid out when it is more than the tax.
         const paidByCompany = 0.3 * dividends(c);
         return {
-          deductions: Math.max(0, c.total - chargeable),
+          total: c.total + dividends(c) - c.claimed('mx_dividends'),
           chargeable,
           tax: due,
           credits: relief + paidByCompany,

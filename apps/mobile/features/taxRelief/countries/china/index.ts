@@ -294,7 +294,10 @@ export const china = defineCountry({
           },
         ];
         return {
-          deductions: Math.max(0, c.total - taxable),
+          apart:
+            (merged ? 0 : bonus(c)) +
+            (fees ? 0 : Math.max(0, c.businessNet)) +
+            Math.max(0, c.rentalNet),
           chargeable: taxable,
           tax,
           credits: waived ? owed : 0,

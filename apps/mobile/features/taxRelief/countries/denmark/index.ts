@@ -406,7 +406,7 @@ export const denmark = defineCountry({
         const am = market(c);
         const payable = floorTo(state + town - used + am + onShares);
         return {
-          deductions: Math.max(0, c.total - dividends - Math.max(0, taxable)),
+          apart: dividends,
           chargeable: Math.max(0, taxable),
           tax: state + town,
           credits: used,

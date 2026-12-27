@@ -624,10 +624,6 @@ export const korea = defineCountry({
         const best = claimed.due <= standard.due ? claimed : standard;
         const local = floorTo(best.due * 0.1);
         return {
-          deductions: Math.min(
-            pay(c) + c.claimed('business_income') + c.income.other,
-            employmentDeduction(pay(c)) + best.off,
-          ),
           chargeable: best.chargeable,
           tax: best.tax,
           credits: best.credits,

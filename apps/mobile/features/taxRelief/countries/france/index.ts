@@ -515,7 +515,6 @@ export const france = defineCountry({
           { key: 'social', amount: levies },
         ];
         return {
-          deductions: Math.max(0, c.total - best.chargeable),
           chargeable: best.chargeable,
           tax: best.due,
           credits: best.due + best.high - best.payable,
