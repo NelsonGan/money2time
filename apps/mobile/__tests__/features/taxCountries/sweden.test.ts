@@ -95,8 +95,8 @@ it('counts own pension savings beside a job only against the business', () => {
     income: { salary: 600_000 },
     claims: { business_income: 50_000, se_pension: 100_000 },
   });
-  expect(estimate.line('se_pension').allowed).toBe(13_125);
-  expect(estimate.taxPayable).toBe(156_441);
+  expect(estimate.line('se_pension').allowed).toBe(17_500);
+  expect(estimate.taxPayable).toBe(155_035);
   expect(
     se(
       {
@@ -130,4 +130,19 @@ it('has a sole trader pay F-skatt by the month, later in August and January', ()
     expect.arrayContaining(['2026-02-12', '2026-04-13', '2026-08-17', '2027-01-18']),
   );
   expect(sweden.filing(2026, {}).schedule).toEqual([]);
+});
+
+it('measures a pension by the profit before contributions', () => {
+  const estimate = se({
+    answers: { incomeTypes: ['business'] },
+    claims: { business_income: 400_000, se_pension: 140_000 },
+  });
+  expect(estimate.line('se_pension').allowed).toBe(140_000);
+});
+
+it('taxes a year on benefits alone', () => {
+  const estimate = se({ answers: { benefits: 200_000 } });
+  expect(estimate.hasIncome).toBe(true);
+  expect(estimate.taxPayable).toBeGreaterThan(50_000);
+  expect(estimate.taxPayable).toBeLessThan(52_000);
 });

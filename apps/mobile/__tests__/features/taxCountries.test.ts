@@ -333,7 +333,10 @@ if (COUNTRIES.length > 0) {
       it('asks nothing of someone with no income', () => {
         for (const year of years) {
           for (const answers of samples) {
-            const estimate = estimateTax(rulesOf(year, answers), new Map(), EMPTY_INCOME);
+            const rules = rulesOf(year, answers);
+            // A benefit typed in the setup is income.
+            if (rules.answered) continue;
+            const estimate = estimateTax(rules, new Map(), EMPTY_INCOME);
             expect(estimate.hasIncome).toBe(false);
             expect(estimate.taxPayable).toBeLessThanOrEqual(0);
           }

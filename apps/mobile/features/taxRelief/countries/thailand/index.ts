@@ -83,7 +83,7 @@ const Y2027: ThailandFigures = {
 };
 
 /** Costs taken off without receipts, by kind of business (s. 43, 45, 46). */
-const FLAT_COSTS = { shop: 0.6, medicine: 0.6, profession: 0.3, other: 0 };
+const FLAT_COSTS = { freelance: 0, shop: 0.6, medicine: 0.6, profession: 0.3, other: 0 };
 
 /** Thailand (กรมสรรพากร): pay less half of it, allowances and gifts, on one scale. */
 export const thailand = defineCountry({
@@ -114,12 +114,19 @@ export const thailand = defineCountry({
           when: (a) => a.marital === 'married',
         },
         { key: 'senior', copy: 'th_senior', type: 'yes_no', initial: false },
+        {
+          key: 'spouseSenior',
+          copy: 'th_spouse_senior',
+          type: 'yes_no',
+          initial: false,
+          when: (a) => a.marital === 'married' && a.spouse === 'joint',
+        },
         incomeQuestion(['salary', 'business', 'rental']),
         {
           key: 'trade',
           copy: 'th_trade',
           type: 'choice',
-          options: ['shop', 'profession', 'medicine', 'other'],
+          options: ['shop', 'freelance', 'profession', 'medicine', 'other'],
           initial: 'shop',
           when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('business'),
         },
@@ -176,12 +183,14 @@ export const thailand = defineCountry({
     const retirementCap = 500_000 * two;
     const lifeCap = 100_000 * two;
     const provident = statement('th_provident_fund', 'retirement', retirementCap, {
+      ...eachOf('person', two),
       capOf: (c) => 0.15 * (c.income.salary + c.income.spouse),
       group: 'th_retirement',
       official: 'เงินสะสมกองทุนสำรองเลี้ยงชีพ',
       law: 'ป.รัษฎากร ม.47(1)(ช)',
     });
     const government = statement('th_gpf', 'office-building', retirementCap, {
+      ...eachOf('person', two),
       capOf: (c) => 0.3 * (c.income.salary + c.income.spouse),
       group: 'th_retirement',
       official: 'เงินสะสม กบข.',
@@ -189,6 +198,7 @@ export const thailand = defineCountry({
       more: true,
     });
     const life = statement('th_life', 'shield', lifeCap, {
+      ...eachOf('person', two),
       group: 'th_life',
       official: 'เบี้ยประกันชีวิต',
       law: 'ป.รัษฎากร ม.47(1)(ง)',
@@ -221,6 +231,7 @@ export const thailand = defineCountry({
         law: 'กฎกระทรวง 126 ข้อ 2(76)',
       }),
       statement('th_rmf', 'investment-chart', retirementCap, {
+        ...eachOf('person', two),
         capShare: 0.3,
         group: 'th_retirement',
         official: 'ค่าซื้อหน่วยลงทุน RMF',
@@ -322,6 +333,8 @@ export const thailand = defineCountry({
         return used;
       };
       const flat = FLAT_COSTS[a.trade];
+      // Fees for work done share the costs of pay (s. 42 bis, 40(2)).
+      const fees = a.trade === 'freelance';
       const other = c.income.other - spare(c.income.other);
       let pay = Math.max(0, c.income.salary - exempt(c));
       pay -= spare(pay - 200_000);
@@ -332,12 +345,17 @@ export const thailand = defineCountry({
       trade -= spare(trade);
       const cost = (amount: number, share: number, real: number) =>
         Math.min(amount, Math.max(amount * share, real));
+      const spouse = joint
+        ? c.income.spouse - (a.spouseSenior ? Math.min(y.senior, c.income.spouse) : 0)
+        : 0;
       return {
-        kept: other + pay + trade + rent + (joint ? c.income.spouse : 0),
-        workCosts: halfOf(pay) + (joint ? halfOf(c.income.spouse) : 0),
+        kept: other + pay + trade + rent + spouse,
+        workCosts: halfOf(pay + (fees ? trade : 0)) + halfOf(spouse),
         otherCosts:
-          cost(trade, flat, c.claimed('business_expense')) +
+          (fees ? 0 : cost(trade, flat, c.claimed('business_expense'))) +
           cost(rent, 0.3, c.claimed('rental_expense')),
+        /** What is not pay, without what a senior leaves out of it. */
+        others: other + trade + rent,
         spared: (a.senior ? y.senior : 0) - left,
       };
     };
@@ -405,21 +423,25 @@ export const thailand = defineCountry({
         );
         const scale = throughBands(chargeable, y.bands);
         // At least 0.5% of what is not pay, once that comes to more than 5,000.
-        const others = gross(c);
+        const { others } = split(c);
         const minimum = others >= 120_000 && others * 0.005 > 5_000 ? others * 0.005 : 0;
         const tax = Math.max(scale, minimum);
-        const all = c.income.salary + (joint ? c.income.spouse : 0) + others;
+        const all = c.income.salary + (joint ? c.income.spouse : 0) + gross(c);
         return { deductions: all - chargeable, chargeable, tax, credits: 0, payable: tax };
       },
     };
   },
   filing: (y, a) => {
     const onlyPay = a.incomeTypes.every((type) => type === 'salary');
+    // The half-year return is for shops, professions and rent, not for fees.
+    const half =
+      a.incomeTypes.includes('rental') ||
+      (a.incomeTypes.includes('business') && a.trade !== 'freelance');
     return {
       form: onlyPay ? 'ภ.ง.ด.91' : 'ภ.ง.ด.90',
       url: 'https://efiling.rd.go.th',
       keep: 5,
-      schedule: onlyPay
+      schedule: !half
         ? []
         : [{ date: `${y.year}-09-30`, copy: { key: 'tax_country.th_half_year' } }],
     };

@@ -129,3 +129,39 @@ it('holds author’s costs and free pay to one limit, and lets a couple’s rent
     'PIT-36L + PIT-37',
   );
 });
+
+it('keeps a business loss for the business', () => {
+  const estimate = pl({
+    answers: { incomeTypes: ['salary', 'business'], regime: 'scale' },
+    income: { salary: 100_000 },
+    claims: { business_income: 20_000, business_expense: 50_000 },
+  });
+  expect(estimate.taxPayable).toBe(6_395);
+});
+
+it('takes a pension account and gifts off private rent', () => {
+  const estimate = pl({
+    answers: { incomeTypes: ['rental'] },
+    claims: { rental_income: 60_000, pl_ikze: 10_000, pl_donations: 2_000 },
+  });
+  expect(estimate.taxPayable).toBe(4_080);
+});
+
+it('gives a married parent of one child the higher limit when filing alone', () => {
+  const tax = (married: boolean) =>
+    pl({
+      answers: { children: 1, married, spouseIncome: 20_000 },
+      income: { salary: 80_000 },
+    }).taxPayable;
+  expect(tax(true)).toBe(3_212);
+  expect(tax(false)).toBe(4_324);
+});
+
+it('has a limit for each spouse on a joint return', () => {
+  const estimate = pl({
+    answers: { filing: 'joint' },
+    income: { salary: 150_000, spouse: 150_000 },
+    claims: { pl_ikze: 22_608, pl_thermo: 106_000, pl_internet: 1_520 },
+  });
+  expect(estimate.taxPayable).toBe(7_529);
+});

@@ -223,7 +223,8 @@ function incomeOf(
         sum('rental_income') +
         sum('investment_income') +
         income.other +
-        spouse >
+        spouse +
+        (rules.answered ?? 0) >
       0,
   };
 }

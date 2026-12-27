@@ -172,9 +172,9 @@ export const sweden = defineCountry({
     const employed = a.incomeTypes.includes('salary');
     const business = a.incomeTypes.includes('business');
     const tax = { effect: 'tax' } as const;
-    /** What the questions add, once there is income to work out a year from. */
-    const benefits = (c: TaxContext) => (c.total > 0 ? a.benefits : 0);
-    const houseFee = (c: TaxContext) => (c.total > 0 ? a.houseFee : 0);
+    /** What the questions add. */
+    const benefits = (_: TaxContext) => a.benefits;
+    const houseFee = (c: TaxContext) => (c.total > 0 || a.benefits > 0 ? a.houseFee : 0);
 
     const trips: TaxLine[] = employed
       ? [
@@ -210,9 +210,12 @@ export const sweden = defineCountry({
       ...(a.workPension && !business
         ? []
         : [
-            statement('se_pension', 'retirement', 10 * p, {
-              // Beside an employer's pension, only the business counts.
-              capOf: (c) => 0.35 * ((a.workPension ? 0 : c.income.salary) + net(c)),
+            statement('se_pension', 'retirement', null, {
+              // Beside an employer's pension, only the business counts: its profit
+              // before the share for contributions (IL 59:4-5).
+              capOf: (c) =>
+                Math.min(10 * p, a.workPension ? 0 : 0.35 * c.income.salary) +
+                Math.min(10 * p, 0.35 * Math.max(0, c.businessNet)),
               official: 'Pensionssparande (3.1)',
               law: 'IL 59 kap.',
             }),
@@ -337,6 +340,7 @@ export const sweden = defineCountry({
     const earnedCredit = (c: TaxContext) =>
       Math.min(1_500, whole(0.0075 * Math.max(0, taxable(c) - 40_000)));
     return {
+      answered: a.benefits,
       lines: [
         ...incomeLines(a.incomeTypes)
           .filter(({ key }) => key !== 'rental_expense')

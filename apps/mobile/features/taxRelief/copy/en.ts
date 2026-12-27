@@ -130,7 +130,8 @@ const en = {
     'Other income on your return. Leave out bank interest and dividends: their tax is final.',
   se_other_income:
     'Pensions and other earned income on your return. Sickness and parental benefit have a question of their own, interest and dividends a row.',
-  no_other_income: 'Pensions. Interest and dividends have rows of their own.',
+  no_other_income:
+    'Pensions from Nav or an employer. Disability benefit and AAP go under pay. Interest and dividends have rows of their own.',
   dk_other_income:
     'Pensions, benefits, SU and other income without AM-bidrag. Interest, dividends and gains have rows of their own.',
   br_other_income:
@@ -416,11 +417,15 @@ const en = {
     th_senior: {
       title: 'Are you 65 or older, or do you hold a disability card?',
     },
+    th_spouse_senior: {
+      title: 'Is your spouse 65 or older, or do they hold a disability card?',
+    },
     th_trade: {
       title: 'What does your business do?',
       info: 'Most trades may take a flat share off for costs, without receipts. Real costs count when they are higher.',
       options: {
         shop: 'Shop, food or transport',
+        freelance: 'Freelance fees or commission',
         profession: 'Law, engineering or accounting',
         medicine: 'Medicine or fine arts',
         other: 'Something else',
@@ -1066,6 +1071,10 @@ const en = {
         joint: 'Together with my spouse',
         parent: 'As a single parent',
       },
+    },
+    pl_married: {
+      title: 'Were you married all year?',
+      info: 'With one child, the income of both of you decides the child relief.',
     },
     pl_children: {
       title: 'Children you claim the relief for',
@@ -3624,7 +3633,7 @@ const en = {
     },
     pl_medicines: {
       title: 'Medicine with a disability',
-      allowed: 'Medicine a specialist recommends\nThe first 100 zł of every month does not count',
+      allowed: 'Medicine a specialist recommends: enter what each month cost above 100 zł',
       not_allowed: 'Medicine without a specialist’s advice',
     },
     pl_mortgage: {

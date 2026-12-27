@@ -170,6 +170,8 @@ export interface TaxYearRules {
   rebate: { threshold: number; amount: number; spouseLines: readonly string[] };
   /** Assessed jointly: the spouse's income is added to the user's. */
   joint: boolean;
+  /** Income the setup asks for by itself (a benefit): with it alone there is a year to work out. */
+  answered?: number;
   /**
    * The country's own arithmetic, where bands, reliefs and a rebate alone do
    * not give the tax (credits, splitting, an allowance that shrinks with

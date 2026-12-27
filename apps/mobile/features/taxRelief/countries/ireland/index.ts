@@ -228,7 +228,7 @@ export const ireland = defineCountry({
     const employed = a.incomeTypes.includes('salary');
     const earnings = (c: TaxContext) => c.income.salary + Math.max(0, c.businessNet);
     /** The State pension and other taxed welfare: no USC or PRSI on it, but the employee credit. */
-    const welfare = (c: TaxContext) => (c.total > 0 ? a.welfare : 0);
+    const welfare = (_: TaxContext) => a.welfare;
     const tuitionOff = a.partTime ? TUITION_OFF.part : TUITION_OFF.full;
     const dividends = (c: TaxContext) => c.claimed('ie_dividends');
     const unearned = (c: TaxContext) => Math.max(0, c.rentalNet) + dividends(c) + c.income.other;
@@ -389,6 +389,7 @@ export const ireland = defineCountry({
           : []),
       ],
       joint,
+      answered: a.welfare,
       compute: (c) => {
         const off = sum(income.map((line) => c.value(line.key)));
         // A trading loss comes off the year's other income (s. 381).

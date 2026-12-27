@@ -165,3 +165,17 @@ it('takes a civil servant’s fund at its own limit, and insurance for a spouse 
     }).taxPayable,
   ).toBe(41_675);
 });
+
+it('takes half of freelance fees off, up to 100,000 with pay', () => {
+  const answers = { incomeTypes: ['business'], trade: 'freelance' };
+  expect(th({ answers, claims: { business_income: 600_000 } }).taxPayable).toBe(21_500);
+  expect(thailand.filing(2026, answers).schedule).toEqual([]);
+});
+
+it('spares 190,000 for each of a couple of 65', () => {
+  const estimate = th({
+    answers: { marital: 'married', spouse: 'joint', senior: true, spouseSenior: true },
+    income: { salary: 500_000, spouse: 500_000 },
+  });
+  expect(estimate.taxPayable).toBe(6_450);
+});

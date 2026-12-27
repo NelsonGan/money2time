@@ -320,7 +320,6 @@ export const australia = defineCountry({
       (c.claimed('business_income') >= 20_000 && c.income.salary + c.income.other < 250_000)
         ? c.businessNet
         : 0;
-    const rentalLoss = (c: TaxContext) => Math.max(0, -c.rentalNet);
     const rent = (c: TaxContext) =>
       y.newRentalLosses && a.newRental ? Math.max(0, c.rentalNet) : c.rentalNet;
     const taxable = (c: TaxContext) =>

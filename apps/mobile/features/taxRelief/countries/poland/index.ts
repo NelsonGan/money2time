@@ -1,12 +1,14 @@
 import type { TaxContext, TaxLine } from '../../lib/rules';
 import {
   auto,
+  between,
   defineCountry,
   donation,
+  eachOf,
   expense,
   incomeLines,
   incomeQuestion,
-  instalment,
+  monthlyPayments,
   RESIDENT,
   statement,
   sum,
@@ -131,6 +133,22 @@ export const poland = defineCountry({
           initial: 'single',
         },
         {
+          key: 'married',
+          copy: 'pl_married',
+          type: 'yes_no',
+          initial: false,
+          when: (a) => a.filing === 'single',
+        },
+        {
+          key: 'spouseIncome',
+          copy: 'nl_partner_income',
+          type: 'number',
+          unit: 'money',
+          initial: 0,
+          max: 10_000_000,
+          when: (a) => a.filing === 'single' && a.married === true,
+        },
+        {
           key: 'children',
           copy: 'pl_children',
           type: 'counts',
@@ -149,6 +167,8 @@ export const poland = defineCountry({
     // A business at 19% or by ryczałt closes both joint returns.
     const joint = a.filing === 'joint' && !apart;
     const two = a.filing === 'single' || apart ? 1 : 2;
+    /** Whose limits count: each spouse's own on a joint return. */
+    const persons = joint ? 2 : 1;
     const tax = { effect: 'tax' } as const;
 
     const socialOn = (pay: number) =>
@@ -199,7 +219,8 @@ export const poland = defineCountry({
         c.income.salary -
           free(c) -
           costs(c) +
-          (business && a.regime === 'scale' ? c.businessNet - freeBusiness(c) : 0) +
+          // A loss waits for later profits of the business (art. 9).
+          (business && a.regime === 'scale' ? Math.max(0, c.businessNet - freeBusiness(c)) : 0) +
           c.income.other,
       );
 
@@ -225,18 +246,21 @@ export const poland = defineCountry({
         ]
       : [];
     const reliefs: TaxLine[] = [
-      statement('pl_ikze', 'retirement', business ? y.ikze[1] : y.ikze[0], {
+      statement('pl_ikze', 'retirement', y.ikze[business ? 1 : 0] + (joint ? y.ikze[0] : 0), {
+        ...eachOf('person', persons),
         official: 'Wpłaty na IKZE (PIT/O)',
         law: 'art. 26 ust. 1 pkt 2b ustawy o PIT',
       }),
-      expense('pl_internet', 'wifi-router', 760, {
+      expense('pl_internet', 'wifi-router', 760 * persons, {
+        ...eachOf('person', persons),
         // In 2027 only for someone who first claimed it in 2026.
         copyKey: y.internet ? undefined : 'pl_internet_last',
         official: 'Wydatki na internet (PIT/O)',
         law: 'art. 26 ust. 1 pkt 6a ustawy o PIT',
         more: !y.internet,
       }),
-      expense('pl_thermo', 'home-insurance', 53_000, {
+      expense('pl_thermo', 'home-insurance', 53_000 * persons, {
+        ...eachOf('person', persons),
         official: 'Ulga termomodernizacyjna (PIT/O)',
         law: 'art. 26h ustawy o PIT',
       }),
@@ -247,8 +271,6 @@ export const poland = defineCountry({
               law: 'art. 26 ust. 7a ustawy o PIT',
             }),
             expense('pl_medicines', 'medicine', null, {
-              // 100 zł of every month does not count.
-              floor: 1_200,
               official: 'Wydatki na cele rehabilitacyjne, leki (PIT/O)',
               law: 'art. 26 ust. 7a pkt 12 ustawy o PIT',
             }),
@@ -274,23 +296,22 @@ export const poland = defineCountry({
       c.value('pl_union') + sum(reliefs.map((line) => c.value(line.key)));
 
     /** What is left of the reliefs once pay and other income on the scale have used them. */
+    const spouseIncome = (c: TaxContext) =>
+      joint ? Math.max(0, c.income.spouse - 3_000 - socialOn(c.income.spouse)) : 0;
     const onScale = (c: TaxContext) => {
-      const own = Math.max(
-        0,
-        income(c) - c.value('pl_social') - (apart ? 0 : c.value('pl_own_social')),
-      );
-      const left = Math.max(0, reliefTotal(c) - own);
+      // A couple's reliefs come off what each earned, so off both together.
+      const earned =
+        Math.max(0, income(c) - c.value('pl_social') - (apart ? 0 : c.value('pl_own_social'))) +
+        spouseIncome(c);
+      const left = Math.max(0, reliefTotal(c) - earned);
       // The 19% tax takes only a pension account and energy works; ryczałt takes them all.
       const flat = c.value('pl_ikze') + c.value('pl_thermo');
       return {
-        own: Math.max(0, own - reliefTotal(c)),
+        base: Math.max(0, earned - reliefTotal(c)),
         left: a.regime === 'flat' ? Math.min(left, flat) : left,
       };
     };
-    const chargeable = (c: TaxContext) => {
-      const spouse = joint ? Math.max(0, c.income.spouse - 3_000 - socialOn(c.income.spouse)) : 0;
-      return onScale(c).own + spouse;
-    };
+    const chargeable = (c: TaxContext) => onScale(c).base;
     const scale = (base: number) =>
       base <= 120_000 ? Math.max(0, 0.12 * base - 3_600) : 10_800 + 0.32 * (base - 120_000);
     const gross = (c: TaxContext) => two * scale(Math.round(chargeable(c) / two));
@@ -303,9 +324,11 @@ export const poland = defineCountry({
         c.value('pl_social') -
         c.value('pl_own_social') +
         (business && a.regime === 'flat' ? Math.max(0, c.businessNet) : 0) +
-        (joint ? Math.max(0, c.income.spouse - 3_000 - socialOn(c.income.spouse)) : 0);
-      if (a.children === 1 && a.disabledChildren === 0 && earned > (two === 2 ? 112_000 : 56_000))
-        return 0;
+        spouseIncome(c) +
+        (a.married ? a.spouseIncome : 0);
+      // A couple married all year and a lone parent have the higher limit, however they file.
+      const limit = a.filing === 'single' && !a.married ? 56_000 : 112_000;
+      if (a.children === 1 && a.disabledChildren === 0 && earned > limit) return 0;
       return (
         1_112.04 * Math.min(a.children, 2) +
         (a.children > 2 ? 2_000.04 : 0) +
@@ -357,7 +380,10 @@ export const poland = defineCountry({
       ],
       joint,
       // Ryczałt measures donations against its revenue.
-      base: (c) => income(c) + (business && a.regime === 'lump' ? c.claimed('business_income') : 0),
+      base: (c) =>
+        income(c) +
+        (business && a.regime === 'lump' ? c.claimed('business_income') : 0) +
+        c.claimed('rental_income'),
       compute: (c) => {
         const due = gross(c);
         const relief = childRelief(c);
@@ -376,7 +402,15 @@ export const poland = defineCountry({
         const { left } = onScale(c);
         const received = c.claimed('business_income') - (apart ? freeBusiness(c) : 0);
         const contributions = c.value('pl_own_social') + c.value('pl_own_health');
-        const own = contributions + left;
+        // What the scale left of the reliefs comes off the business, and the rest off rent.
+        const room =
+          a.regime === 'flat'
+            ? c.businessNet - (apart ? freeBusiness(c) : 0) - contributions
+            : a.regime === 'lump'
+              ? received - contributions
+              : 0;
+        const onBusiness = business ? between(0, left, Math.max(0, room)) : 0;
+        const own = contributions + onBusiness;
         const profit = Math.max(0, c.businessNet - (apart ? freeBusiness(c) : 0) - own);
         const businessTax =
           a.regime === 'flat'
@@ -384,7 +418,7 @@ export const poland = defineCountry({
             : a.regime === 'lump'
               ? (a.lumpRate / 100) * Math.max(0, received - own)
               : 0;
-        const rent = throughBands(c.claimed('rental_income'), [
+        const rent = throughBands(Math.max(0, c.claimed('rental_income') - (left - onBusiness)), [
           [joint ? 200_000 : 100_000, 0.085],
           [Infinity, 0.125],
         ]);
@@ -427,12 +461,8 @@ export const poland = defineCountry({
       url: 'https://podatki.gov.pl/twoj-e-pit-rozlicz-roczny-pit-online',
       keep: 5,
       schedule: others
-        ? [
-            instalment(`${y.year}-04-20`, 1, 4),
-            instalment(`${y.year}-07-20`, 2, 4),
-            instalment(`${y.year}-10-20`, 3, 4),
-            instalment(`${y.year + 1}-01-20`, 4, 4),
-          ]
+        ? // By the month; a small business may ask for quarters.
+          monthlyPayments(y.year, 20)
         : [],
     };
   },
