@@ -204,7 +204,7 @@ export const norway = defineCountry({
           }),
           statement('no_work_pension', 'retirement', null, {
             official: 'Premie til pensjonsordning',
-            law: 'skatteloven § 6-47 a',
+            law: 'skatteloven § 6-47 a-b',
           }),
         ]
       : [];
@@ -228,7 +228,7 @@ export const norway = defineCountry({
         : []),
       statement('no_ips', 'piggy-bank', 25_000, {
         official: 'Individuell sparing til pensjon (IPS)',
-        law: 'skatteloven § 6-47 c',
+        law: 'skatteloven § 6-47 d',
       }),
       donation('no_donations', 25_000, {
         // Nothing below 500 to one organisation.
@@ -291,7 +291,9 @@ export const norway = defineCountry({
 
     return {
       lines: [
-        ...incomeLines(a.incomeTypes),
+        ...incomeLines(a.incomeTypes).map((line) =>
+          line.key === 'rental_income' ? { ...line, copyKey: 'no_rental_income' } : line,
+        ),
         ...(a.incomeTypes.includes('investment')
           ? [investment('no_savings', 'bank'), investment('no_dividends', 'stocks')]
           : []),

@@ -38,7 +38,6 @@ it('counts each parent’s interest, with the green cheque for children', () => 
     dk({ answers: { children }, income: { salary }, claims: { dk_interest: 35_000 } }).taxPayable;
   expect(parent(520_000)).toBe(168_933);
   expect(parent(400_000)).toBe(122_020);
-  // 240 for one child, before the total is cut to whole kroner.
   // 120 for the child: the other parent has the other half.
   expect(parent(400_000, 1)).toBe(121_900);
 });
@@ -109,4 +108,30 @@ it('looks at benefits too for the extra commuting deduction', () => {
     ).allowed;
   expect(extra(0)).toBeGreaterThan(0);
   expect(extra(120_000)).toBe(0);
+});
+
+// Every claim checked against the law once more, 27 December 2026.
+it('looks at pay and benefits for the extra commuting deduction, not at pensions or interest', () => {
+  const extra = (answers: object, income: object, claims = {}) =>
+    dk({
+      answers: { townRate: 24.52, ...answers },
+      income: { salary: 300_000, ...income },
+      claims: { dk_commuting: 20_000, ...claims },
+    });
+  const investor = extra({ incomeTypes: ['salary', 'investment'] }, {}, { dk_savings: 60_000 });
+  expect(investor.line('dk_commute_extra').allowed).toBe(12_800);
+  const pensioner = extra({ pensioner: true }, { other: 100_000 });
+  expect(pensioner.line('dk_commute_extra').allowed).toBe(12_800);
+  expect(pensioner.taxPayable).toBe(122_578);
+  // Unemployment benefit does count.
+  expect(extra({}, { other: 100_000 }).line('dk_commute_extra').allowed).toBe(0);
+});
+
+it('gives a business its union dues in full, and no costs of a job', () => {
+  const estimate = dk({
+    answers: { townRate: 24.52, incomeTypes: ['business'] },
+    claims: { business_income: 400_000, dk_union: 10_000 },
+  });
+  expect(estimate.taxPayable).toBe(130_950);
+  expect(estimate.lines.some(({ line }) => line.key === 'dk_work_costs')).toBe(false);
 });

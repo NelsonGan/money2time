@@ -96,7 +96,8 @@ it('counts own pension savings beside a job only against the business', () => {
     claims: { business_income: 50_000, se_pension: 100_000 },
   });
   expect(estimate.line('se_pension').allowed).toBe(17_500);
-  expect(estimate.taxPayable).toBe(155_035);
+  // Its payroll tax, 4,245, is nearly what it saves.
+  expect(estimate.taxPayable).toBe(154_915);
   expect(
     se(
       {
@@ -145,4 +146,29 @@ it('taxes a year on benefits alone', () => {
   expect(estimate.hasIncome).toBe(true);
   expect(estimate.taxPayable).toBeGreaterThan(50_000);
   expect(estimate.taxPayable).toBeLessThan(52_000);
+});
+
+// Every claim checked against the law once more, 27 December 2026.
+it('takes a sole trader’s pension savings off the profit, with their payroll tax', () => {
+  const estimate = se({
+    answers: { incomeTypes: ['business'] },
+    claims: { business_income: 400_000, se_pension: 100_000 },
+  });
+  expect(estimate.extras).toContainEqual({ key: 'se_pension_tax', amount: 24_260 });
+  expect(estimate.extras).toContainEqual({ key: 'social', amount: 44_907 });
+  expect(estimate.taxPayable).toBe(100_893);
+});
+
+it('asks invoices’ credits back from someone with benefits alone', () => {
+  const estimate = se({ answers: { benefits: 80_000 }, claims: { se_rot: 100_000 } });
+  expect(estimate.taxPayable).toBe(36_253);
+});
+
+it('charges the lower burial fee in Stockholm', () => {
+  const fees = (place: string) =>
+    se({ answers: { place }, income: { salary: 600_000 } }).extras.find(
+      ({ key }) => key === 'se_fees',
+    )?.amount;
+  expect(fees('elsewhere')).toBe(2_885);
+  expect(fees('stockholm')).toBe(1_591);
 });

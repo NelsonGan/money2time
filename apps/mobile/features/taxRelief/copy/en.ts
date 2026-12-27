@@ -134,7 +134,7 @@ const en = {
   se_other_income:
     'Pensions and other earned income on your return. Sickness and parental benefit have a question of their own, interest and dividends a row.',
   no_other_income:
-    'Pensions from Nav or an employer. Disability benefit and AAP go under pay. Interest and dividends have rows of their own.',
+    'Pensions from Nav or an employer. Disability benefit and AAP go under pay. Interest and dividends have rows of their own. Wealth tax is not worked out here.',
   dk_other_income:
     'Pensions, benefits, SU and other income without AM-bidrag. Interest, dividends and gains have rows of their own.',
   br_other_income:
@@ -240,6 +240,7 @@ const en = {
     se_pension_fee: 'General pension fee',
     se_fees: 'Burial, church and public service fees',
     se_house_fee: 'Property fee',
+    se_pension_tax: 'Payroll tax on pension savings',
     se_capital: 'Tax on capital',
     no_bracket: 'Bracket tax',
     no_insurance: 'National insurance',
@@ -1169,9 +1170,14 @@ const en = {
       title: 'Property fee for your house',
       info: 'Your share of it, on your pre-filled return. Leave 0 for a flat.',
     },
-    se_north: {
-      title: 'Do you live in a northern or inland municipality?',
-      info: 'One on the list for the regional tax reduction.',
+    se_place: {
+      title: 'Where do you live?',
+      info: 'The burial fee is lower in Stockholm. Some northern and inland municipalities have a regional tax reduction: see Skatteverket’s list.',
+      options: {
+        elsewhere: 'Elsewhere in Sweden',
+        stockholm: 'The municipality of Stockholm',
+        north: 'A municipality with the reduction',
+      },
     },
     no_resident: {
       title: 'Are you taxed as a resident?',
@@ -1229,6 +1235,7 @@ const en = {
     },
     dk_pensioner: {
       title: 'Are you a pensioner?',
+      info: 'With folkepension, førtidspension, seniorpension or tidlig pension. A work or private pension alone does not count.',
     },
     dk_family: {
       title: 'Children',
@@ -3821,7 +3828,8 @@ const en = {
     },
     se_away: {
       title: 'Work away from home',
-      allowed: 'Rent and meals at a workplace over 50 km away\nOne trip home a week',
+      allowed:
+        'Rent at a workplace over 50 km away, and meals in the first month\nOne trip home a week',
       not_allowed: 'Visits by your family',
     },
     se_business_trips: {
@@ -3852,7 +3860,8 @@ const en = {
     },
     se_gifts: {
       title: 'Donations',
-      allowed: 'Money to a charity Skatteverket approves, at least 200 kr each time',
+      allowed:
+        'Money to a charity Skatteverket approves, at least 200 kr each time and 2,000 kr in the year',
       not_allowed: 'Goods\nBodies that are not approved',
     },
     se_rut: {
@@ -3882,7 +3891,7 @@ const en = {
     },
     no_dividends: {
       title: 'Dividends & share gains',
-      allowed: 'Dividends and gains, less losses on shares',
+      allowed: 'Dividends and gains, less losses and the shielding deduction (skjermingsfradrag)',
       not_allowed: 'Funds in a share savings account you have not taken out',
     },
     no_allowance: {
@@ -3944,7 +3953,8 @@ const en = {
     },
     no_lodging: {
       title: 'Living away for work',
-      allowed: 'Rent, power and meals where you stay overnight for work',
+      allowed:
+        'Rent and power where you stay overnight for work\nMeals, only where you cannot cook',
       not_allowed: 'What your employer covers\nMore than 24 months at one place',
     },
     no_work_pension: {
@@ -3954,7 +3964,7 @@ const en = {
     },
     no_bsu: {
       title: 'Home savings (BSU)',
-      allowed: 'Deposits by 31 December, until the year you turn 33',
+      allowed: 'Deposits by 31 December, until the year you turn 33, up to 300,000 kr in all',
       not_allowed: 'A year in which you own a home\nInterest the account earned',
     },
     dk_savings: {
@@ -4018,7 +4028,7 @@ const en = {
     dk_commuting: {
       title: 'Commuting',
       allowed:
-        'Each day at work, above 24 km there and back, by any transport\nAbove 120 km a day, enter half of the kilometres',
+        'Each day at work, above 24 km there and back, by any transport\nAbove 120 km a day, enter half of the kilometres\nIn an outlying municipality all of them count, at 3.51 kr (2.70 from 2027)',
       not_allowed: 'Days at home or ill\nA company car',
     },
     dk_union: {
@@ -4688,6 +4698,12 @@ const en = {
       title: 'Business costs',
       allowed: 'Costs only for the business\nSoftware, supplies, ads, travel to clients',
       not_allowed: 'Private spending\nFines',
+    },
+    no_rental_income: {
+      title: 'Rent',
+      allowed:
+        'Rent from a property you do not live in\nShort lets of your own or holiday home, under 30 days: enter 85% of what is above 15,000 kr',
+      not_allowed: 'Part of your own home let for longer, if you use at least half: it is tax-free',
     },
     any_rental_income: {
       title: 'Rental income',

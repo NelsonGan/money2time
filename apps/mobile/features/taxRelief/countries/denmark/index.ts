@@ -206,6 +206,8 @@ export const denmark = defineCountry({
     },
   ],
   rules: (y, a) => {
+    const employed = a.incomeTypes.includes('salary');
+    const business = a.incomeTypes.includes('business');
     const local = (a.townRate + a.churchRate) / 100;
     const tax = { effect: 'tax' } as const;
     const offLocal = { rule: 'dk_local' } as const;
@@ -228,7 +230,8 @@ export const denmark = defineCountry({
         official: 'Befordring (rubrik 51)',
         law: 'ligningsloven § 9 C',
       }),
-      statement('dk_union', 'certificate', 7_000, {
+      // Someone in business has no limit (§ 13, 1).
+      statement('dk_union', 'certificate', business && !employed ? null : 7_000, {
         ...offLocal,
         official: 'Fagligt kontingent (rubrik 50)',
         law: 'ligningsloven § 13',
@@ -253,13 +256,17 @@ export const denmark = defineCountry({
         official: 'Motion og musikundervisning (rubrik 60)',
         law: 'ligningsloven § 8 Z',
       }),
-      expense('dk_work_costs', 'briefcase', null, {
-        ...offLocal,
-        floor: y.workCosts,
-        official: 'Øvrige lønmodtagerudgifter (rubrik 58)',
-        law: 'ligningsloven § 9',
-        more: true,
-      }),
+      ...(employed
+        ? [
+            expense('dk_work_costs', 'briefcase', null, {
+              ...offLocal,
+              floor: y.workCosts,
+              official: 'Øvrige lønmodtagerudgifter (rubrik 58)',
+              law: 'ligningsloven § 9',
+              more: true,
+            }),
+          ]
+        : []),
       statement('dk_travel', 'business-trip', y.travel, {
         ...offLocal,
         official: 'Rejseudgifter og dobbelt husførelse (rubrik 53)',
@@ -313,8 +320,8 @@ export const denmark = defineCountry({
           Math.min(y.pensionExtra, 0.92 * a.workPension + c.value('dk_pension')),
       );
     const commuteExtra = (c: TaxContext) => {
-      // Benefits, pensions and interest received count here too (LL 9 C, 4).
-      const looked = work(c) + c.income.other + Math.max(0, capital(c));
+      // Pay, profit and benefits count here; pensions and interest do not (LL 9 C, 4).
+      const looked = work(c) + (a.pensioner ? 0 : c.income.other);
       const steps = Math.floor(above(looked, y.commute.from) / 1_000);
       return up(
         Math.max(

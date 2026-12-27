@@ -113,8 +113,9 @@ const MONEY_SCALE: Record<string, number> = {
 /**
  * Claims the law itself can charge for: Gift Aid by someone who paid too
  * little tax to cover it, Swedish credits an invoice gave before there was tax
- * for them, and costs that lower the income which limits other claims (Turkish
- * union dues and Bağ-Kur, what New Zealand takes off before donations).
+ * for them and pension savings with a payroll tax, and costs that lower the
+ * income which limits other claims (Turkish union dues and Bağ-Kur, what New
+ * Zealand takes off before donations).
  */
 const CAN_COST = new Set([
   'gb_gift_aid',
@@ -123,6 +124,7 @@ const CAN_COST = new Set([
   'nz_income_protection',
   'nz_tax_agent',
   'nz_investment_costs',
+  'se_pension',
   'se_rut',
   'se_rot',
   'se_solar',
