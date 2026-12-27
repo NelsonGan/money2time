@@ -1,10 +1,20 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { dayKeyOf, parseLocalDate } from "@/lib/backup/dates";
-import { taxGroupGuide, taxGroupTitle, taxLineGuide, taxLineTitle, taxSectionName, taxSectionNote } from "@/lib/tax/copy";
+import {
+  fillCopy,
+  loadTaxCopy,
+  type TaxCopy,
+  taxGroupGuide,
+  taxGroupTitle,
+  taxLineGuide,
+  taxLineTitle,
+  taxSectionName,
+  taxSectionNote,
+} from "@/lib/tax/copy";
 import { overviewEntries, taxCountryRules, type TaxLineSection, type TaxOverviewEntry } from "@/lib/tax/engine";
 import { defaultTaxProfile, nextDeadline, type TaxBookEntry, type TaxClaimView, type TaxProfileView } from "@/lib/tax/model";
 
@@ -24,8 +34,32 @@ const SECTIONS: readonly TaxLineSection[] = ["spending", "statements", "business
 const FILLING = "var(--primary)";
 const FULL = "var(--success)";
 
+/** The app's words for the page's language; null while they load. Throws, so that the page says it cannot be shown, when they do not arrive. */
+function useTaxCopy(): TaxCopy | null {
+  const locale = useLocale();
+  const [copy, setCopy] = useState<TaxCopy | null>(null);
+  const [failure, setFailure] = useState<Error | null>(null);
+  useEffect(() => {
+    let current = true;
+    loadTaxCopy(locale).then(
+      (next) => {
+        if (current) setCopy(next);
+      },
+      (error: unknown) => {
+        if (current) setFailure(error instanceof Error ? error : new Error("No tax copy"));
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [locale]);
+  if (failure) throw failure;
+  return copy;
+}
+
 export function TaxReliefView() {
   const t = useTranslations("dashboard.tax");
+  const copy = useTaxCopy();
   const { fullModel } = useDashboard();
   const book = fullModel.tax;
   const [chosenId, setChosenId] = useState<string | null>(null);
@@ -39,11 +73,13 @@ export function TaxReliefView() {
     );
   }
 
+  // Its words are on their way: a moment at most, once per visit.
+  if (!copy) return <div aria-busy="true" />;
   return (
     <div className="space-y-5">
-      <ProfileBar book={book} entry={entry} onChoose={setChosenId} />
+      <ProfileBar book={book} entry={entry} copy={copy} onChoose={setChosenId} />
       {entry.view ? (
-        <ProfileBody key={entry.profile.id} entry={entry} view={entry.view} />
+        <ProfileBody key={entry.profile.id} entry={entry} view={entry.view} copy={copy} />
       ) : (
         <Card>
           <Empty
@@ -61,14 +97,24 @@ export function TaxReliefView() {
 }
 
 /** The profile switcher (name · YA · form) and where to change it. */
-function ProfileBar({ book, entry, onChoose }: { book: TaxBookEntry[]; entry: TaxBookEntry; onChoose: (id: string) => void }) {
+function ProfileBar({
+  book,
+  entry,
+  copy,
+  onChoose,
+}: {
+  book: TaxBookEntry[];
+  entry: TaxBookEntry;
+  copy: TaxCopy;
+  onChoose: (id: string) => void;
+}) {
   const t = useTranslations("dashboard.tax");
   const label = (candidate: TaxBookEntry) =>
     candidate.view
       ? t("profile", {
           name: candidate.profile.name,
           year: yearLabel(candidate),
-          form: candidate.view.filing.form,
+          form: formName(copy, candidate.view),
         })
       : t("profileShort", {
           name: candidate.profile.name,
@@ -112,9 +158,13 @@ function yearLabel(entry: TaxBookEntry): string {
   return taxCountryRules(entry.profile.country)?.yearLabel(entry.profile.year) ?? String(entry.profile.year);
 }
 
-function ProfileBody({ entry, view }: { entry: TaxBookEntry; view: TaxProfileView }) {
+/** The return's name: "PIT-37", or "Form BE" for one known by letters. */
+function formName(copy: TaxCopy, { filing }: Pick<TaxProfileView, "filing">): string {
+  return filing.formIsName ? filing.form : fillCopy(copy.formName, { form: filing.form });
+}
+
+function ProfileBody({ entry, view, copy }: { entry: TaxBookEntry; view: TaxProfileView; copy: TaxCopy }) {
   const t = useTranslations("dashboard.tax");
-  const locale = useLocale();
   const { link, fullModel } = useDashboard();
   const f = useFormat();
   const paywall = usePaywall();
@@ -129,20 +179,20 @@ function ProfileBody({ entry, view }: { entry: TaxBookEntry; view: TaxProfileVie
       items: (key: string) => view.claimsByLine.get(key)?.length ?? 0,
       missingReceipt: (key: string) => (view.claimsByLine.get(key) ?? []).some((claim) => claim.missingReceipt),
     };
-    const { main, more } = overviewEntries(estimate.lines, rules.groups, activity);
+    const { main, more } = overviewEntries(estimate.lines, estimate.groups, activity);
     const business = estimate.lines
       .filter((result) => result.line.section === "business")
       .map((result) => overviewEntries([{ ...result, line: { ...result.line, section: "spending" } }], [], activity).main[0])
       .filter((entry): entry is TaxOverviewEntry => !!entry)
       .map((entry) => ({ ...entry, section: "business" as const }));
     return [...main, ...more, ...business];
-  }, [estimate.lines, rules.groups, view.claimsByLine]);
+  }, [estimate.groups, estimate.lines, view.claimsByLine]);
   const sections = SECTIONS.map((section) => ({
     section,
     rows: entries.filter((entry) => entry.section === section),
   })).filter((group) => group.rows.length > 0);
   const claimsOf = (entry: TaxOverviewEntry) => entry.lineKeys.flatMap((key) => view.claimsByLine.get(key) ?? []);
-  const titleOf = (entry: TaxOverviewEntry) => (entry.kind === "group" ? taxGroupTitle(entry.key, locale) : taxLineTitle(entry.first.line, locale));
+  const titleOf = (entry: TaxOverviewEntry) => (entry.kind === "group" ? taxGroupTitle(copy, entry.key) : taxLineTitle(copy, entry.first.line));
   // Open on the first spending row with claims, as that is where receipts
   // matter; else any row with claims; else the first row.
   const [chosenKey, setChosenKey] = useState<string | null>(null);
@@ -177,11 +227,16 @@ function ProfileBody({ entry, view }: { entry: TaxBookEntry; view: TaxProfileVie
   // The next instalment or revision from the day the phone sent this data.
   const upcoming = nextDeadline(filing, dayKeyOf(fullModel.today));
   const deadlineName = upcoming?.copy.key.split(".").pop() ?? "";
-  const deadlineText = t.has(`deadlines.${deadlineName}`) ? t(`deadlines.${deadlineName}`, upcoming?.copy.params ?? {}) : deadlineName;
-  const sectionKey = (section: TaxLineSection) =>
+  const deadlineText = t.has(`deadlines.${deadlineName}`)
+    ? t(`deadlines.${deadlineName}`, upcoming?.copy.params ?? {})
+    : fillCopy(copy.deadlines[deadlineName] ?? "", upcoming?.copy.params);
+  const sectionKey = (section: TaxLineSection, rows: readonly TaxOverviewEntry[]) =>
     section === "adjustments" && country?.copy.adjustmentsSection
       ? (country.copy.adjustmentsSection.split(".").pop() ?? section)
-      : section;
+      : // Interest, dividends or a bonus are neither a business nor rent.
+        section === "business" && rows.some((row) => row.first.line.kind === "investment_income")
+        ? "income"
+        : section;
 
   return (
     <div className="space-y-5">
@@ -215,10 +270,13 @@ function ProfileBody({ entry, view }: { entry: TaxBookEntry; view: TaxProfileVie
         <Kpi
           icon="money-time/coins-stack"
           tone="neutral"
-          label={t("reliefs")}
-          value={money(estimate.reliefs)}
+          // Countries with credits beside their deductions: what was claimed, as the phone's header has it.
+          label={rules.compute ? t("columns.claimed") : t("reliefs")}
+          value={money(rules.compute ? estimate.claimedReliefs : estimate.reliefs)}
           sub={
-            estimate.reliefCapHit && rules.reliefCap != null
+            rules.compute
+              ? `${copy.deductions} ${money(estimate.reliefs)}`
+              : estimate.reliefCapHit && rules.reliefCap != null
               ? t("reliefsCapped", { cap: money(rules.reliefCap) })
               : t("reliefsDetail", {
                   automatic: money(estimate.automaticReliefs),
@@ -253,18 +311,19 @@ function ProfileBody({ entry, view }: { entry: TaxBookEntry; view: TaxProfileVie
               <span className="text-right">{t("columns.items")}</span>
             </div>
             {sections.map(({ section, rows }) => {
-              const sKey = sectionKey(section);
-              const note = taxSectionNote(sKey, locale);
+              const sKey = sectionKey(section, rows);
+              // The app's note on income says to tap a row, which adds nothing here.
+              const note = sKey === "income" ? "" : taxSectionNote(copy, sKey);
               return (
                 <section key={section} className="mt-3 first:mt-2">
                   <div className="px-3 pb-1.5">
-                    <h3 className="text-[11.5px] font-extrabold uppercase tracking-[0.06em] text-foreground-muted">{taxSectionName(sKey, locale)}</h3>
+                    <h3 className="text-[11.5px] font-extrabold uppercase tracking-[0.06em] text-foreground-muted">{taxSectionName(copy, sKey)}</h3>
                     {note ? <p className="mt-0.5 text-[12px] text-foreground-soft">{note}</p> : null}
                   </div>
                   <ul className="divide-y divide-border/60">
                     {rows.map((row) => (
                       <li key={row.key}>
-                        <LineRow entry={row} title={titleOf(row)} money={money} active={selected?.key === row.key} onSelect={() => setChosenKey(row.key)} />
+                        <LineRow entry={row} title={titleOf(row)} estimated={copy.estimated} money={money} active={selected?.key === row.key} onSelect={() => setChosenKey(row.key)} />
                       </li>
                     ))}
                   </ul>
@@ -275,7 +334,9 @@ function ProfileBody({ entry, view }: { entry: TaxBookEntry; view: TaxProfileVie
         </Card>
 
         <div className="space-y-5">
-          {selected ? <LineClaims entry={selected} claims={claimsOf(selected)} title={titleOf(selected)} money={money} currency={rules.currency} /> : null}
+          {selected ? (
+            <LineClaims entry={selected} claims={claimsOf(selected)} title={titleOf(selected)} copy={copy} money={money} currency={rules.currency} />
+          ) : null}
 
           <Card title={t("filing")} icon="money-time/invoice">
             <ul className="space-y-3">
@@ -284,7 +345,7 @@ function ProfileBody({ entry, view }: { entry: TaxBookEntry; view: TaxProfileVie
                 <div className="min-w-0">
                   <p className="text-[14.5px] font-bold text-foreground">
                     {t("formDue", {
-                      form: filing.form,
+                      form: formName(copy, view),
                       date: f.day(filing.dueDate),
                     })}
                   </p>
@@ -308,7 +369,7 @@ function ProfileBody({ entry, view }: { entry: TaxBookEntry; view: TaxProfileVie
       </div>
 
       <p className="px-1 text-[12.5px] text-foreground-muted">
-        {country?.code === "SG" ? t("disclaimerSg") : t("disclaimer")}
+        {country?.terms ? fillCopy(copy.disclaimer, country.terms) : country?.code === "SG" ? t("disclaimerSg") : t("disclaimer")}
       </p>
     </div>
   );
@@ -334,12 +395,15 @@ function useTaxMoney(currency: string) {
 function LineRow({
   entry,
   title,
+  estimated,
   money,
   active,
   onSelect,
 }: {
   entry: TaxOverviewEntry;
   title: string;
+  /** What an amount worked out from pay is marked with. */
+  estimated: string;
   money: (amount: number) => string;
   active: boolean;
   onSelect: () => void;
@@ -350,6 +414,8 @@ function LineRow({
   const ratio = cap ? entry.used / cap : 0;
   const trailing: ReactNode = entry.automatic ? (
     <Pill tone="good">{t("automatic")}</Pill>
+  ) : entry.assumed ? (
+    <Pill>{estimated}</Pill>
   ) : entry.full ? (
     <Pill tone="good">{t("full")}</Pill>
   ) : entry.items > 0 ? (
@@ -400,23 +466,24 @@ function LineClaims({
   entry,
   claims,
   title,
+  copy,
   money,
   currency,
 }: {
   entry: TaxOverviewEntry;
   claims: TaxClaimView[];
   title: string;
+  copy: TaxCopy;
   money: (amount: number) => string;
   currency: string;
 }) {
   const t = useTranslations("dashboard.tax");
   const tc = useTranslations("dashboard.common");
-  const locale = useLocale();
   const { fullModel } = useDashboard();
   const f = useFormat();
   // A group lists every claim under its lines; receipts follow each claim's own line.
   const subtitle = entry.cap != null ? t("ofCap", { used: money(entry.used), cap: money(entry.cap) }) : t("total", { amount: money(entry.used) });
-  const guide = entry.kind === "group" ? taxGroupGuide(entry.key, locale) : taxLineGuide(entry.first.line, locale);
+  const guide = entry.kind === "group" ? taxGroupGuide(copy, entry.key) : taxLineGuide(copy, entry.first.line);
   const hasGuide = guide.allowed.length > 0 || guide.notAllowed.length > 0;
 
   return (

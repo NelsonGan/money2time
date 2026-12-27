@@ -26,6 +26,7 @@ on:
       # The dashboard bundles tax rules, receipt parsing and issuer artwork metadata.
       - 'apps/mobile/features/investments/lib/interest.ts'
       - 'apps/mobile/features/investments/lib/treemap.ts'
+      - 'apps/mobile/features/taxRelief/copy/**'
       - 'apps/mobile/features/taxRelief/countries/**'
       - 'apps/mobile/features/taxRelief/lib/**'
       - 'apps/mobile/features/taxRelief/types.ts'
@@ -49,6 +50,7 @@ on:
       # and shows its line names (`src/lib/tax/copy.test.ts` checks the copy).
       - 'apps/mobile/features/investments/lib/interest.ts'
       - 'apps/mobile/features/investments/lib/treemap.ts'
+      - 'apps/mobile/features/taxRelief/copy/**'
       - 'apps/mobile/features/taxRelief/countries/**'
       - 'apps/mobile/features/taxRelief/lib/**'
       - 'apps/mobile/features/taxRelief/types.ts'

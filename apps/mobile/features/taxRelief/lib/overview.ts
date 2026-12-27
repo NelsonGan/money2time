@@ -26,6 +26,8 @@ export interface TaxOverviewEntry {
   used: number;
   cap: number | null;
   automatic: boolean;
+  /** Worked out from pay, until the person adds the real figure. */
+  assumed: boolean;
   /** Nothing left under the limit. */
   full: boolean;
   items: number;
@@ -39,8 +41,9 @@ export interface TaxLineActivity {
 
 /**
  * The overview's rows by section: lines sharing a limit become one group row
- * (where the group's first line is), and rarely claimed lines (`more`) with
- * no claim wait under "More reliefs". Pure.
+ * (where the group's first line is). With no claim, rarely claimed lines
+ * (`more`) and those the law gives this person nothing for (a limit of zero)
+ * wait under "More reliefs". Pure.
  */
 export function overviewEntries(
   results: readonly TaxLineResult[],
@@ -77,14 +80,18 @@ export function overviewEntries(
         used,
         cap: group.cap,
         automatic: false,
-        full: used >= group.cap,
+        assumed: members.every((member) => member.assumed),
+        full: group.cap != null && used > 0 && used >= group.cap,
         items: keys.reduce((total, key) => total + activity.items(key), 0),
         missingReceipt: keys.some((key) => activity.missingReceipt(key)),
       });
       continue;
     }
+    // An automatic one that comes to nothing here (income too high, or
+    // something better instead) has nothing to say.
+    if (line.kind === 'auto' && line.autoOf && result.allowed === 0) continue;
     const relief = isReliefLine(line);
-    const effectiveCap = relief ? (line.offsetBy ? result.limit : line.cap) : null;
+    const effectiveCap = relief ? result.cap : null;
     entries.push({
       kind: 'line',
       key: line.key,
@@ -95,6 +102,7 @@ export function overviewEntries(
       used: relief ? result.allowed : result.claimed,
       cap: effectiveCap,
       automatic: line.kind === 'auto',
+      assumed: result.assumed,
       full:
         relief &&
         line.kind !== 'auto' &&
@@ -108,7 +116,9 @@ export function overviewEntries(
 
   const resultByKey = new Map(results.map((result) => [result.line.key, result]));
   const isMore = (entry: TaxOverviewEntry) =>
-    entry.items === 0 && entry.lineKeys.every((key) => resultByKey.get(key)?.line.more === true);
+    entry.items === 0 &&
+    !entry.assumed &&
+    (entry.cap === 0 || entry.lineKeys.every((key) => resultByKey.get(key)?.line.more === true));
   const ordered = OVERVIEW_SECTIONS.flatMap((section) =>
     entries.filter((entry) => entry.section === section),
   );
@@ -153,7 +163,7 @@ export function incomeRows(
     icon: FIGURE_ICONS[key],
     amount,
   });
-  const lines = (type: 'business' | 'rental'): TaxIncomeRow[] =>
+  const lines = (type: 'business' | 'rental' | 'investment'): TaxIncomeRow[] =>
     results
       .filter(
         (result) => result.line.section === 'business' && result.line.kind.startsWith(`${type}_`),
@@ -166,7 +176,7 @@ export function incomeRows(
   }
   // The estimate counts a spouse's income only on a joint return.
   if (joint) rows.push(figure('spouse', income.spouse));
-  rows.push(...lines('business'), ...lines('rental'));
+  rows.push(...lines('business'), ...lines('rental'), ...lines('investment'));
   if (incomeTypes.includes('investment') || income.other > 0) {
     rows.push(figure('other', income.other));
   }

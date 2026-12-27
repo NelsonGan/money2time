@@ -1519,7 +1519,7 @@
     "tax": {
       "edit": "Sửa trong ứng dụng",
       "profileLabel": "Hồ sơ thuế",
-      "profile": "{name} · {year} · Form {form}",
+      "profile": "{name} · {year} · {form}",
       "profileShort": "{name} · {year}",
       "emptyTitle": "Đóng ít thuế hơn trong năm nay",
       "emptyBody": "Thiết lập hồ sơ thuế trong ứng dụng để xem các khoản giảm trừ, khoản đã khai và số tiền hoàn ước tính tại đây.",
@@ -1566,7 +1566,7 @@
       "receipts": "{count, plural, other {# biên lai}}",
       "notConverted": "Không phải {currency}",
       "filing": "Nộp tờ khai",
-      "formDue": "Form {form} · hạn {date}",
+      "formDue": "{form} · hạn {date}",
       "grace": "e-Filing thường được phép đến {date}.",
       "deadlines": {
         "cp500_instalment": "Đợt CP500 thứ {n} trên 6",

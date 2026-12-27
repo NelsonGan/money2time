@@ -1519,7 +1519,7 @@
     "tax": {
       "edit": "Editar no app",
       "profileLabel": "Perfil fiscal",
-      "profile": "{name} · {year} · Formulário {form}",
+      "profile": "{name} · {year} · {form}",
       "profileShort": "{name} · {year}",
       "emptyTitle": "Pague menos imposto este ano",
       "emptyBody": "Crie um perfil fiscal no app para ver aqui suas deduções, lançamentos e a restituição estimada.",
@@ -1566,7 +1566,7 @@
       "receipts": "{count, plural, one {# recibo} other {# recibos}}",
       "notConverted": "Não está em {currency}",
       "filing": "Declaração",
-      "formDue": "Formulário {form} · prazo {date}",
+      "formDue": "{form} · prazo {date}",
       "grace": "O e-Filing costuma ser aceito até {date}.",
       "deadlines": {
         "cp500_instalment": "Parcela {n} de 6 do CP500",

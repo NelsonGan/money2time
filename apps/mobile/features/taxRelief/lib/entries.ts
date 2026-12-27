@@ -2,6 +2,7 @@ import type { TransactionWithRelations } from '~/types';
 import { dayKeyFromIsoLocal } from '~/utils/formatters';
 
 import { type EntryAmounts, roundMoney, transactionValueIn } from './claimMath';
+import type { TaxPeriod } from './period';
 import type { TaxLine } from './rules';
 
 type Entry = Pick<
@@ -18,22 +19,23 @@ type Entry = Pick<
 >;
 
 /**
- * Whether an entry falls in the year of assessment (its income year), by the
- * local day it was entered for: an entry for 1 Jan 2027 is stored as
- * 2026-12-31T16:00Z in Malaysia, and belongs to 2027.
+ * Whether an entry falls in the tax year, by the local day it was entered
+ * for: an entry for 1 Jan 2027 is stored as 2026-12-31T16:00Z in Malaysia,
+ * and belongs to 2027.
  */
-export function inTaxYear(entry: Pick<Entry, 'date'>, year: number): boolean {
-  return dayKeyFromIsoLocal(entry.date).slice(0, 4) === String(year);
+export function inTaxYear(entry: Pick<Entry, 'date'>, period: TaxPeriod): boolean {
+  const day = dayKeyFromIsoLocal(entry.date);
+  return day >= period.start && day <= period.end;
 }
 
 /** Entries a line can claim: the year's expenses, or its income for an income line. Pure. */
 export function claimableEntries<T extends Entry>(
   entries: readonly T[],
   line: TaxLine,
-  year: number,
+  period: TaxPeriod,
 ): T[] {
   return entries.filter(
-    (entry) => entry.type === line.entryType && entry.amount !== 0 && inTaxYear(entry, year),
+    (entry) => entry.type === line.entryType && entry.amount !== 0 && inTaxYear(entry, period),
   );
 }
 
@@ -90,7 +92,7 @@ export function isSalaryEntry(entry: Entry): boolean {
  */
 export function salaryPrefill(
   entries: readonly (Entry & EntryAmounts & { accountId: string | null })[],
-  year: number,
+  period: TaxPeriod,
   currency: string,
   accountCurrencyOf: (accountId: string) => string | null | undefined,
   claimedAsIncome: ReadonlyMap<string, number>,
@@ -98,7 +100,7 @@ export function salaryPrefill(
   let salary = 0;
   let count = 0;
   for (const entry of entries) {
-    if (!inTaxYear(entry, year) || !isSalaryEntry(entry)) continue;
+    if (!inTaxYear(entry, period) || !isSalaryEntry(entry)) continue;
     const accountCurrency = entry.accountId ? accountCurrencyOf(entry.accountId) : null;
     const value = transactionValueIn(entry, currency, accountCurrency);
     if (value == null) continue;

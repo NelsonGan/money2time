@@ -1,0 +1,3506 @@
+{
+  "formName": "Form {{form}}",
+  "disclaimer": "ये सिर्फ़ अनुमान हैं, जो {{authority}} के प्रकाशित नियमों पर आधारित हैं। Tax Relief आपकी ओर से रिटर्न फ़ाइल नहीं करता और पेशेवर सलाह का विकल्प नहीं है।",
+  "deadlines": {
+    "instalment": "किस्त {{n}}/{{count}}",
+    "interim": "अंतरिम भुगतान",
+    "th_half_year": "छमाही रिटर्न (ภ.ง.ด.94)",
+    "vn_rent_return": "किराये का रिटर्न (01/BĐS)",
+    "vn_employer": "आपका नियोक्ता आपकी ओर से टैक्स का हिसाब करता है",
+    "vn_business_return": "व्यवसाय का रिटर्न (02/CNKD-TNCN-QTT)",
+    "cn_business_return": "व्यवसाय का रिटर्न (经营所得 B表)",
+    "gb_register": "अगर पिछले साल रिटर्न फ़ाइल नहीं किया, तो HMRC को बताएँ"
+  },
+  "deductions": "कटौतियाँ",
+  "estimated": "अनुमानित",
+  "sections": {
+    "income": "आपकी आय",
+    "more": "और राहतें",
+    "automatic": "अपने आप",
+    "spending": "आपका खर्च",
+    "statements": "स्टेटमेंट और योगदान",
+    "business": "व्यवसाय और किराया",
+    "adjustments": "दान और zakat",
+    "sg_adjustments": "दान और रिबेट",
+    "donations": "दान"
+  },
+  "sectionNotes": {
+    "income": "आपकी प्रोफ़ाइल के अनुसार, आप कैसे कमाते हैं। जोड़ने के लिए किसी पंक्ति पर टैप करें।",
+    "more": "कम आम राहतें। जो आप पर लागू हों, उन्हें जोड़ें।",
+    "spending": "रसीदें संभालकर रखें। किसी छूट पर टैप करके देखें कि क्या मान्य है और क्या नहीं।",
+    "statements": "अपने वार्षिक स्टेटमेंट या पेस्लिप का उपयोग करें। रसीद की आवश्यकता नहीं है।",
+    "business": "इनवॉइस और रसीदें रखें; निजी और पूंजीगत खर्च शामिल नहीं होते।",
+    "adjustments": "आधिकारिक रसीद ज़रूरी है। कर योग्य आय या कर को कम करता है।",
+    "sg_adjustments": "स्वीकृत IPC दान (250% कटौती) और Parenthood Tax Rebate (PTR)।",
+    "automatic": "आपके प्रोफ़ाइल के उत्तरों से स्वतः लागू। कुछ जोड़ने की ज़रूरत नहीं।",
+    "donations": "हर दान की आधिकारिक रसीद रखें।"
+  },
+  "lines": {
+    "individual": "व्यक्ति",
+    "disabled_self": "दिव्यांग व्यक्ति",
+    "spouse": "जीवनसाथी",
+    "alimony": "पूर्व पत्नी को गुज़ारा भत्ता",
+    "disabled_spouse": "दिव्यांग जीवनसाथी",
+    "children": "बच्चे",
+    "epf": "EPF",
+    "life_insurance": "जीवन बीमा और takaful",
+    "prs": "निजी रिटायरमेंट स्कीम",
+    "edu_med_insurance": "शिक्षा और मेडिकल बीमा",
+    "socso": "SOCSO और EIS",
+    "lindung": "स्वैच्छिक PERKESO LINDUNG",
+    "sspn": "SSPN बचत",
+    "medical_serious": "गंभीर बीमारी",
+    "fertility": "फ़र्टिलिटी इलाज",
+    "vaccination": "टीकाकरण",
+    "dental": "दाँत",
+    "checkup": "चेक-अप और मानसिक स्वास्थ्य",
+    "learning_disability": "सीखने की अक्षमता (बच्चा)",
+    "postnatal": "प्रसव के बाद की देखभाल",
+    "breastfeeding": "स्तनपान के उपकरण",
+    "breastfeeding_medical": "स्तनपान के उपकरण",
+    "parents_medical": "माता-पिता का इलाज और देखभाल",
+    "parents_medical_2027": "माता-पिता का इलाज और देखभाल",
+    "parents_checkup": "माता-पिता के चेक-अप और टीके",
+    "disability_equipment": "दिव्यांगता के उपकरण",
+    "education": "शिक्षा शुल्क (खुद का)",
+    "education_2027": "शिक्षा शुल्क (खुद का)",
+    "upskilling": "अपस्किलिंग कोर्स",
+    "education_tvet": "TVET कार्यक्रम",
+    "education_course": "कोर्स और बच्चे की ट्यूशन",
+    "lifestyle": "लाइफ़स्टाइल",
+    "lifestyle_2027": "लाइफ़स्टाइल",
+    "sports": "खेल",
+    "sports_shoes": "स्पोर्ट्स शूज़",
+    "tourism": "घरेलू पर्यटन",
+    "childcare": "चाइल्डकेयर शुल्क",
+    "sustainability": "EV चार्जिंग और हरित घर",
+    "home_loan_interest": "पहले घर के लोन का ब्याज",
+    "business_income": "व्यवसाय की आय",
+    "business_expense": "व्यवसाय का खर्च",
+    "rental_income": "किराये की आय",
+    "rental_expense": "किराये का खर्च",
+    "donations": "मान्य संस्थाओं को दान",
+    "donations_government": "सरकार को दान",
+    "zakat": "Zakat और fitrah",
+    "sg_earned_income": "अर्जित आय",
+    "sg_spouse": "जीवनसाथी",
+    "sg_spouse_disabled": "जीवनसाथी (दिव्यांगता)",
+    "sg_children": "पात्र और दिव्यांग बच्चे",
+    "sg_wmcr": "कामकाजी माँ चाइल्ड रिलीफ",
+    "sg_wmcr_percent": "कामकाजी माँ चाइल्ड रिलीफ",
+    "sg_wmcr_mixed": "कामकाजी माँ चाइल्ड रिलीफ",
+    "sg_grandparent_caregiver": "दादा-दादी देखभालकर्ता",
+    "sg_parents": "माता-पिता रिलीफ",
+    "sg_disabled_siblings": "भाई-बहन रिलीफ (दिव्यांगता)",
+    "sg_nsman": "NSman रिलीफ",
+    "sg_cpf_employee": "CPF (कर्मचारी)",
+    "sg_cpf_self_employed": "CPF और MediSave (स्व-रोज़गार)",
+    "sg_cpf_topup_self": "CPF नकद टॉप-अप (स्वयं)",
+    "sg_cpf_topup_family": "CPF नकद टॉप-अप (परिवार)",
+    "sg_srs": "SRS योगदान",
+    "sg_life_insurance": "जीवन बीमा",
+    "sg_employment_expense": "नौकरी के खर्च",
+    "sg_rental_expense": "किराये का खर्च",
+    "sg_donations": "दान (250% कटौती)",
+    "sg_ptr": "पैरेंटहुड टैक्स रिबेट",
+    "hk_basic": "मूल भत्ता",
+    "hk_married": "विवाहित जोड़ों का भत्ता",
+    "hk_child": "बाल भत्ता",
+    "hk_single_parent": "अकेले अभिभावक का भत्ता",
+    "hk_parent": "माता-पिता, दादा-दादी, नाना-नानी",
+    "hk_sibling": "भाई-बहन",
+    "hk_disabled": "व्यक्तिगत दिव्यांगता भत्ता",
+    "hk_disabled_dependant": "दिव्यांग आश्रित",
+    "hk_education": "अपनी पढ़ाई",
+    "hk_rent": "किराया",
+    "hk_home_loan": "होम लोन का ब्याज",
+    "hk_mpf": "MPF योगदान",
+    "hk_vhis": "स्वैच्छिक स्वास्थ्य बीमा (VHIS)",
+    "hk_annuity": "एन्युटी और स्वैच्छिक MPF योगदान",
+    "hk_care_home": "माता-पिता का देखभाल केंद्र",
+    "hk_fertility": "संतान पाने का इलाज",
+    "hk_work_costs": "नौकरी के खर्च",
+    "hk_let_interest": "किराये पर दिए घर के लोन का ब्याज",
+    "hk_rental_expense": "प्रॉपर्टी दरें और डूबा किराया",
+    "hk_donations": "दान",
+    "vn_self": "आपकी अपनी कटौती",
+    "vn_dependants": "आश्रित",
+    "vn_insurance": "अनिवार्य बीमा",
+    "vn_medical": "इलाज के खर्च",
+    "vn_tuition": "पढ़ाई की फ़ीस",
+    "vn_pension_life": "पेंशन और जीवन बीमा",
+    "vn_voluntary_insurance": "स्वैच्छिक सरकारी बीमा",
+    "vn_charity": "दान",
+    "vn_hardship": "आपदा और गंभीर बीमारी",
+    "kr_employment": "वेतन पर कटौती",
+    "kr_people": "आप और आपका परिवार",
+    "kr_family_credit": "बच्चे और शादी",
+    "kr_pension": "राष्ट्रीय पेंशन",
+    "kr_social": "स्वास्थ्य और रोज़गार बीमा",
+    "kr_credit_card": "क्रेडिट कार्ड",
+    "kr_debit_card": "डेबिट कार्ड और नकद रसीदें",
+    "kr_culture": "संस्कृति और खेल",
+    "kr_market": "पारंपरिक बाज़ार",
+    "kr_transport": "सार्वजनिक परिवहन",
+    "kr_housing_savings": "आवास सदस्यता बचत",
+    "kr_jeonse": "Jeonse लोन",
+    "kr_mortgage": "होम लोन का ब्याज",
+    "kr_rent": "मासिक किराया",
+    "kr_umbrella": "Yellow Umbrella",
+    "kr_growth_fund": "राष्ट्रीय विकास फ़ंड",
+    "kr_medical_self": "इलाज: आप, 65+ और छोटे बच्चे",
+    "kr_medical_family": "इलाज: परिवार के बाकी सदस्य",
+    "kr_fertility": "संतान पाने का इलाज",
+    "kr_education_self": "आपकी अपनी पढ़ाई",
+    "kr_education_school": "स्कूल और प्रीस्कूल",
+    "kr_education_university": "परिवार की यूनिवर्सिटी फ़ीस",
+    "kr_insurance": "बीमा",
+    "kr_pension_savings": "पेंशन बचत",
+    "kr_irp": "रिटायरमेंट खाता (IRP)",
+    "kr_donations": "दान",
+    "kr_hometown": "गृहनगर को दान",
+    "kr_political": "राजनीतिक दान",
+    "th_expenses": "नौकरी के खर्च",
+    "th_senior": "65 या ज़्यादा उम्र, या दिव्यांग",
+    "th_self": "व्यक्तिगत भत्ता",
+    "th_spouse": "जीवनसाथी",
+    "th_children": "बच्चे",
+    "th_parents": "माता-पिता",
+    "th_disabled": "दिव्यांग आश्रित",
+    "th_social": "सामाजिक सुरक्षा",
+    "th_provident_fund": "प्रोविडेंट फ़ंड",
+    "th_life": "जीवन बीमा",
+    "th_health": "स्वास्थ्य बीमा",
+    "th_parents_health": "माता-पिता का स्वास्थ्य बीमा",
+    "th_rmf": "RMF",
+    "th_annuity": "एन्युटी बीमा",
+    "th_nsf": "राष्ट्रीय बचत फ़ंड",
+    "th_thai_esg": "Thai ESG",
+    "th_mortgage": "होम लोन का ब्याज",
+    "th_maternity": "गर्भावस्था की जाँच और प्रसव",
+    "th_solar": "छत पर सोलर",
+    "th_flood_home": "बाढ़ की मरम्मत: घर",
+    "th_flood_car": "बाढ़ की मरम्मत: कार",
+    "th_new_home": "नया घर बनवाना",
+    "th_art": "थाई कला",
+    "th_political": "राजनीतिक दल को दान",
+    "th_donations_double": "दोगुना गिना जाने वाला दान",
+    "th_donations": "अन्य दान",
+    "jp_employment": "रोज़गार कटौती",
+    "jp_basic": "बुनियादी कटौती",
+    "jp_spouse": "जीवनसाथी",
+    "jp_relatives": "आश्रित",
+    "jp_disability": "दिव्यांगता",
+    "jp_alone": "अकेले अभिभावक या विधवा",
+    "jp_working_student": "कामकाजी छात्र",
+    "jp_social": "सामाजिक बीमा",
+    "jp_ideco": "iDeCo",
+    "jp_mutual_aid": "छोटे व्यवसाय की म्यूचुअल एड",
+    "jp_life": "जीवन बीमा",
+    "jp_life_medical": "मेडिकल और देखभाल बीमा",
+    "jp_life_pension": "निजी पेंशन बीमा",
+    "jp_earthquake": "भूकंप बीमा",
+    "jp_medical": "इलाज के खर्च",
+    "jp_self_medication": "सेल्फ़-मेडिकेशन",
+    "jp_casualty": "आपदा और चोरी",
+    "jp_donations": "Furusato और अन्य दान",
+    "jp_npo": "प्रमाणित NPO को दान",
+    "jp_home_loan": "हाउसिंग लोन क्रेडिट",
+    "tw_interest": "बैंक ब्याज",
+    "tw_dividends": "डिविडेंड",
+    "tw_exemption": "छूट",
+    "tw_standard": "मानक कटौती",
+    "tw_salary": "वेतन कटौती",
+    "tw_savings": "बचत कटौती",
+    "tw_disability": "दिव्यांगता",
+    "tw_preschool": "प्रीस्कूल के बच्चे",
+    "tw_care": "लंबी अवधि की देखभाल",
+    "tw_living": "बुनियादी जीवन-यापन का अंतर",
+    "tw_rent": "किराया",
+    "tw_tuition": "यूनिवर्सिटी ट्यूशन",
+    "tw_social": "स्वास्थ्य और सामाजिक बीमा",
+    "tw_insurance": "जीवन और स्वास्थ्य बीमा",
+    "tw_medical": "इलाज और प्रसव",
+    "tw_mortgage": "होम लोन का ब्याज",
+    "tw_disaster": "आपदा से नुकसान",
+    "tw_charity": "चैरिटी को दान",
+    "tw_government": "सरकार को दान",
+    "tw_political": "राजनीतिक दान",
+    "gb_interest": "बचत पर ब्याज",
+    "gb_dividends": "डिविडेंड",
+    "gb_personal": "Personal Allowance",
+    "gb_marriage": "Marriage Allowance",
+    "gb_blind": "Blind Person’s Allowance",
+    "gb_subscriptions": "पेशेवर फ़ीस",
+    "gb_uniform": "यूनिफ़ॉर्म और औज़ार",
+    "gb_mileage": "काम के लिए माइलेज",
+    "gb_travel": "काम की यात्रा और उपकरण",
+    "gb_home_working": "घर से काम",
+    "gb_pension": "पेंशन भुगतान",
+    "gb_pension_gross": "बिना रिलीफ वाली पेंशन",
+    "gb_finance": "मकान मालिक का लोन ब्याज",
+    "gb_eis": "EIS शेयर",
+    "gb_seis": "SEIS शेयर",
+    "gb_vct": "VCT शेयर",
+    "gb_gift_aid": "Gift Aid दान",
+    "gb_shares": "चैरिटी को शेयर या ज़मीन",
+    "ie_dividends": "डिविडेंड",
+    "ie_personal": "व्यक्तिगत क्रेडिट",
+    "ie_work_credit": "Employee और Earned Income क्रेडिट",
+    "ie_widowed": "विधवा या विधुर क्रेडिट",
+    "ie_single_parent": "Single parent क्रेडिट",
+    "ie_home_carer": "Home carer क्रेडिट",
+    "ie_incapacitated": "अक्षम बच्चा",
+    "ie_relatives": "आश्रित रिश्तेदार",
+    "ie_age": "उम्र क्रेडिट",
+    "ie_blind": "दृष्टिहीन व्यक्ति का क्रेडिट",
+    "ie_landlord": "Rental Income Relief",
+    "ie_health": "इलाज के खर्च",
+    "ie_rent": "किराया",
+    "ie_tuition": "कॉलेज की फ़ीस",
+    "ie_mortgage": "होम लोन का ब्याज",
+    "ie_employer_insurance": "काम से मिला स्वास्थ्य बीमा",
+    "ie_pension": "पेंशन भुगतान",
+    "ie_flat_rate": "फ़्लैट रेट खर्च",
+    "ie_remote": "घर से काम",
+    "ie_work_costs": "नौकरी के अन्य खर्च",
+    "ie_nursing_home": "नर्सिंग होम",
+    "ie_carer": "देखभाल करने वाले को रखना",
+    "ie_income_protection": "इनकम प्रोटेक्शन",
+    "ie_maintenance": "गुज़ारा भत्ता",
+    "us_interest": "ब्याज और सामान्य डिविडेंड",
+    "us_dividends": "योग्य डिविडेंड, लंबी अवधि का लाभ",
+    "us_standard": "मानक कटौती",
+    "us_senior": "वरिष्ठ कटौती",
+    "us_se_half": "स्वरोज़गार टैक्स का आधा",
+    "us_qbi": "व्यवसाय आय पर कटौती",
+    "us_children": "Child Tax Credit",
+    "us_earned_income": "Earned Income Credit",
+    "us_charity": "दान",
+    "us_goods": "दान में दिया सामान",
+    "us_mortgage": "होम लोन का ब्याज",
+    "us_salt": "राज्य और स्थानीय टैक्स",
+    "us_medical": "इलाज के खर्च",
+    "us_ira": "Traditional IRA",
+    "us_student_loan": "स्टूडेंट लोन का ब्याज",
+    "us_hsa": "हेल्थ सेविंग्स अकाउंट",
+    "us_educator": "शिक्षक के खर्च",
+    "us_se_health": "स्वरोज़गार का स्वास्थ्य बीमा",
+    "us_se_pension": "SEP IRA",
+    "us_solo_401k": "Solo 401(k)",
+    "us_overtime": "ओवरटाइम",
+    "us_tips": "टिप",
+    "us_car_loan": "कार लोन का ब्याज",
+    "us_child_care": "बच्चे और आश्रित की देखभाल",
+    "us_college": "कॉलेज: पहले चार साल",
+    "us_learning": "अन्य कोर्स",
+    "us_saver": "Saver’s क्रेडिट",
+    "au_standard": "मानक कटौती",
+    "au_low_income": "Low income offset",
+    "au_worker": "Working Australians offset",
+    "au_senior": "Seniors and pensioners offset",
+    "au_small_business": "Small business offset",
+    "au_zone": "Zone offset",
+    "au_home": "घर से काम",
+    "au_car": "काम के लिए कार",
+    "au_travel": "काम की यात्रा",
+    "au_clothing": "काम के कपड़े और धुलाई",
+    "au_study": "नौकरी के लिए कोर्स",
+    "au_tools": "औज़ार, फ़ोन और अन्य खर्च",
+    "au_union": "यूनियन और पेशेवर फ़ीस",
+    "au_tax_agent": "टैक्स एजेंट",
+    "au_super": "निजी super",
+    "au_income_protection": "इनकम प्रोटेक्शन",
+    "au_investment_costs": "निवेश के खर्च",
+    "au_donations": "दान",
+    "au_political": "राजनीतिक दान",
+    "au_spouse_super": "जीवनसाथी के लिए super",
+    "au_benefits": "सरकारी भत्ते",
+    "au_private_health": "निजी स्वास्थ्य बीमा",
+    "au_franking": "Franking credits",
+    "ca_basic": "Basic personal amount",
+    "ca_employment": "Canada employment amount",
+    "ca_contributions": "CPP और EI",
+    "ca_cpp": "CPP enhancement",
+    "ca_spouse": "Spouse amount",
+    "ca_eligible": "Eligible dependant",
+    "ca_age": "Age amount",
+    "ca_pension": "Pension amount",
+    "ca_disability": "Disability amount",
+    "ca_manitoba": "मैनिटोबा परिवार लाभ",
+    "ca_saskatchewan": "Saskatchewan family amounts",
+    "ca_home_buyers": "Home buyers’ amount",
+    "ca_workers_benefit": "Workers benefit",
+    "ca_rrsp": "RRSP",
+    "ca_fhsa": "First home savings account",
+    "ca_child_care": "बच्चे की देखभाल",
+    "ca_union": "यूनियन और पेशेवर फ़ीस",
+    "ca_home_office": "होम ऑफ़िस",
+    "ca_moving": "काम के लिए घर बदलना",
+    "ca_investment_costs": "निवेश के खर्च",
+    "ca_medical": "इलाज के खर्च",
+    "ca_training": "Canada training credit",
+    "ca_tuition": "ट्यूशन",
+    "ca_student_loan": "स्टूडेंट लोन का ब्याज",
+    "ca_accessibility": "घर में सुगमता",
+    "ca_dividends": "डिविडेंड टैक्स क्रेडिट",
+    "ca_educator": "स्कूल का सामान",
+    "ca_support_worker": "Support worker क्रेडिट",
+    "ca_donations": "दान",
+    "ca_political": "राजनीतिक दान",
+    "de_work_lump": "कर्मचारी की तय कटौती",
+    "de_special_lump": "विशेष खर्चों की तय रकम",
+    "de_single_parent": "अकेले अभिभावक की राहत",
+    "de_disability": "दिव्यांगता की तय रकम",
+    "de_carer": "देखभालकर्ता की तय रकम",
+    "de_students": "ट्रेनिंग में बच्चे",
+    "de_children": "बच्चों के भत्ते",
+    "de_commute": "आना-जाना",
+    "de_home_office": "घर से काम",
+    "de_work_costs": "काम के उपकरण और कोर्स",
+    "de_second_home": "काम के लिए दूसरा घर",
+    "de_union": "यूनियन फ़ीस",
+    "de_pension": "सरकारी पेंशन योगदान",
+    "de_basisrente": "Basisrente (Rürup)",
+    "de_health": "स्वास्थ्य बीमा",
+    "de_care": "देखभाल बीमा",
+    "de_insurance": "अन्य बीमा",
+    "de_church_tax": "चुकाया चर्च टैक्स",
+    "de_childcare": "चाइल्डकेयर",
+    "de_school": "स्कूल फ़ीस",
+    "de_first_training": "पहली डिग्री या ट्रेनिंग",
+    "de_medical": "इलाज के खर्च",
+    "de_support": "रिश्तेदारों की मदद",
+    "de_household": "घर पर मदद",
+    "de_craftsmen": "कारीगर",
+    "de_energy": "ऊर्जा रेनोवेशन",
+    "de_energy_2027": "ऊर्जा रेनोवेशन",
+    "de_donations": "दान",
+    "de_party": "पार्टी को दान",
+    "fr_ten": "काम के खर्च का दस प्रतिशत",
+    "fr_pension_ten": "पेंशन पर दस प्रतिशत",
+    "fr_elder": "65 से ऊपर या दिव्यांग",
+    "fr_family": "परिवार भाग (family quotient)",
+    "fr_rebate": "कम टैक्स पर छूट",
+    "fr_real_costs": "काम के असल खर्च",
+    "fr_home_help": "घर पर मदद",
+    "fr_childcare": "घर के बाहर चाइल्डकेयर",
+    "fr_plan": "रिटायरमेंट प्लान (PER)",
+    "fr_maintenance": "गुज़ारा भत्ता",
+    "fr_adult_child": "वयस्क बच्चों की मदद",
+    "fr_union": "यूनियन फ़ीस",
+    "fr_sme": "छोटी कंपनियों के शेयर",
+    "fr_gifts_aid": "ज़रूरतमंदों की मदद की चैरिटी को दान",
+    "fr_gifts": "अन्य दान",
+    "fr_party": "राजनीतिक दल",
+    "fr_care_home": "केयर होम",
+    "nl_general": "सामान्य टैक्स क्रेडिट",
+    "nl_labour": "श्रम टैक्स क्रेडिट",
+    "nl_parent": "कामकाजी अभिभावक का क्रेडिट",
+    "nl_elderly": "बुज़ुर्गों का टैक्स क्रेडिट",
+    "nl_elderly_single": "अकेले बुज़ुर्ग का क्रेडिट",
+    "nl_self_employed": "स्वरोज़गार कटौती",
+    "nl_small_business": "छोटे व्यवसाय की छूट",
+    "nl_mortgage": "होम लोन का ब्याज",
+    "nl_commute": "काम के लिए सार्वजनिक परिवहन",
+    "nl_annuity": "निजी पेंशन (lijfrente)",
+    "nl_disability": "दिव्यांगता बीमा",
+    "nl_medical": "डॉक्टर और दंत चिकित्सक",
+    "nl_medicine": "दवाएँ, उपकरण और आना-जाना",
+    "nl_gifts": "एकबारगी दान",
+    "nl_gifts_periodic": "अनुबंध से दान",
+    "nl_alimony": "पार्टनर को गुज़ारा भत्ता",
+    "nl_weekend_care": "दिव्यांग रिश्तेदार की घर पर देखभाल",
+    "es_savings": "ब्याज, डिविडेंड और लाभ",
+    "es_flat_costs": "काम के खर्च की तय रकम",
+    "es_work_cut": "कम वेतन पर कटौती",
+    "es_joint": "संयुक्त रिटर्न",
+    "es_minimum": "व्यक्तिगत और पारिवारिक न्यूनतम",
+    "es_low_wage": "कम वेतन का क्रेडिट",
+    "es_maternity": "मातृत्व क्रेडिट",
+    "es_large_family": "बड़े परिवार का क्रेडिट",
+    "es_social": "सामाजिक सुरक्षा",
+    "es_union": "यूनियन फ़ीस",
+    "es_college": "पेशेवर कॉलेज की फ़ीस",
+    "es_legal": "नियोक्ता के खिलाफ़ कानूनी खर्च",
+    "es_pension": "पेंशन प्लान",
+    "es_company_plan": "कंपनी का पेंशन प्लान",
+    "es_maintenance": "पूर्व जीवनसाथी को गुज़ारा भत्ता",
+    "es_rent": "किराया",
+    "es_insulation": "इन्सुलेशन का काम",
+    "es_energy": "ऊर्जा रेनोवेशन",
+    "es_building": "इमारत का रेनोवेशन",
+    "es_solar": "सोलर पैनल",
+    "es_solar_building": "साझा सोलर पैनल",
+    "es_electric_car": "इलेक्ट्रिक कार",
+    "es_charger": "चार्जिंग पॉइंट",
+    "es_startup": "स्टार्ट-अप के शेयर",
+    "es_old_mortgage": "2013 से पहले खरीदा घर",
+    "es_donations": "दान",
+    "es_party": "पार्टी की सदस्यता",
+    "es_regional": "क्षेत्रीय क्रेडिट",
+    "es_nursery": "नर्सरी",
+    "it_work": "काम या पेंशन का क्रेडिट",
+    "it_wedge": "कर्मचारियों का अतिरिक्त क्रेडिट",
+    "it_spouse": "जीवनसाथी",
+    "it_children": "21 से 29 साल के बच्चे",
+    "it_parents": "घर पर माता-पिता",
+    "it_tenant": "किरायेदार का क्रेडिट",
+    "it_medical": "इलाज के खर्च",
+    "it_mortgage": "होम लोन का ब्याज",
+    "it_renovation": "रेनोवेशन, मुख्य घर",
+    "it_renovation_other": "रेनोवेशन, अन्य घर",
+    "it_furniture": "फ़र्नीचर और उपकरण",
+    "it_furniture_old": "2024 से पहले खरीदा फ़र्नीचर",
+    "it_school": "स्कूल",
+    "it_creche": "क्रेच",
+    "it_sport": "बच्चों का खेल",
+    "it_university": "यूनिवर्सिटी",
+    "it_student_rent": "छात्र का किराया",
+    "it_transport": "ट्रांसपोर्ट पास",
+    "it_insurance": "जीवन और दुर्घटना बीमा",
+    "it_vet": "पशु चिकित्सक",
+    "it_carer": "देखभालकर्ता",
+    "it_donations": "दान",
+    "it_volunteers": "स्वयंसेवी संस्थाएँ",
+    "it_aid": "आपदा और मानवीय सहायता",
+    "it_party": "राजनीतिक दल",
+    "it_pension_fund": "पेंशन फ़ंड",
+    "it_contributions": "सामाजिक योगदान",
+    "it_domestic": "घरेलू कर्मचारी",
+    "it_church": "चर्च",
+    "pt_specific": "विशिष्ट कटौती",
+    "pt_subsistence": "न्यूनतम निर्वाह रकम",
+    "pt_jovem": "IRS Jovem",
+    "pt_children": "बच्चे",
+    "pt_parents": "घर पर माता-पिता",
+    "pt_disability": "दिव्यांगता",
+    "pt_general": "रोज़मर्रा का खर्च",
+    "pt_health": "स्वास्थ्य",
+    "pt_education": "शिक्षा",
+    "pt_student_rent": "छात्र का किराया",
+    "pt_rent": "किराया",
+    "pt_loan": "होम लोन का ब्याज",
+    "pt_invoice_vat": "इनवॉइस पर VAT",
+    "pt_ppr": "रिटायरमेंट बचत (PPR)",
+    "pt_care_home": "केयर होम",
+    "pt_alimony": "बच्चे और जीवनसाथी का गुज़ारा भत्ता",
+    "pt_domestic": "घरेलू कामगार",
+    "pt_donations": "दान",
+    "pt_disability_education": "दिव्यांगता के साथ शिक्षा",
+    "pt_union": "यूनियन फ़ीस",
+    "pt_order": "पेशेवर संस्था",
+    "pt_self_social": "आपके व्यवसाय का सामाजिक बीमा",
+    "id_free": "कर-मुक्त रकम (PTKP)",
+    "id_job": "नौकरी का खर्च",
+    "id_pension": "JHT और JP",
+    "id_own_pension": "खुद चुकाई पेंशन",
+    "id_zakat": "Zakat",
+    "id_religious": "अनिवार्य धार्मिक दान",
+    "ph_pera": "PERA",
+    "ph_bonus": "13वें महीने का वेतन और बोनस",
+    "ph_contributions": "SSS, PhilHealth और Pag-IBIG",
+    "ph_union": "यूनियन फ़ीस",
+    "ph_small_benefits": "छोटे लाभ",
+    "ph_donations": "दान",
+    "ph_standard": "मानक कटौती",
+    "ph_flat_free": "कर-मुक्त बिक्री",
+    "pl_costs": "कर्मचारी के खर्च",
+    "pl_free_pay": "कर-मुक्त वेतन",
+    "pl_child_relief": "बच्चे की राहत",
+    "pl_social": "सामाजिक योगदान",
+    "pl_own_social": "आपके व्यवसाय का सामाजिक बीमा",
+    "pl_own_health": "स्वास्थ्य योगदान",
+    "pl_author": "लेखक के खर्च",
+    "pl_tickets": "सीज़न टिकट",
+    "pl_union": "यूनियन फ़ीस",
+    "pl_ikze": "IKZE",
+    "pl_internet": "इंटरनेट",
+    "pl_thermo": "घर के ऊर्जा काम",
+    "pl_rehab": "दिव्यांगता के खर्च",
+    "pl_medicines": "दिव्यांगता की दवाएँ",
+    "pl_mortgage": "पुराने होम लोन का ब्याज",
+    "pl_donations": "दान",
+    "pl_church_care": "चर्च का परोपकार कार्य",
+    "se_capital": "ब्याज, डिविडेंड और लाभ",
+    "se_basic": "बुनियादी भत्ता",
+    "se_job": "नौकरी टैक्स क्रेडिट",
+    "se_pension_fee": "पेंशन शुल्क क्रेडिट",
+    "se_earned": "अर्जित आय क्रेडिट",
+    "se_region": "क्षेत्रीय कटौती",
+    "se_travel": "काम तक यात्रा",
+    "se_work_costs": "काम के अन्य खर्च",
+    "se_away": "घर से दूर काम",
+    "se_business_trips": "व्यावसायिक यात्राएँ",
+    "se_pension": "पेंशन बचत",
+    "se_support": "पूर्व जीवनसाथी की मदद",
+    "se_interest": "लोन का ब्याज",
+    "se_unemployment": "बेरोज़गारी फ़ंड",
+    "se_gifts": "दान",
+    "se_rut": "घरेलू सेवाएँ (RUT)",
+    "se_rot": "घर की मरम्मत (ROT)",
+    "se_solar": "सोलर पैनल",
+    "se_charger": "बैटरी और चार्जिंग पॉइंट",
+    "no_savings": "मिला ब्याज",
+    "no_dividends": "डिविडेंड और शेयर लाभ",
+    "no_allowance": "व्यक्तिगत भत्ता",
+    "no_flat": "न्यूनतम कटौती",
+    "no_north": "उत्तरी कटौती",
+    "no_young": "युवाओं के लिए नौकरी कटौती",
+    "no_pension": "पेंशन क्रेडिट",
+    "no_interest": "लोन का ब्याज",
+    "no_childcare": "चाइल्डकेयर",
+    "no_ips": "पेंशन बचत (IPS)",
+    "no_donations": "दान",
+    "no_work_costs": "काम के असल खर्च",
+    "no_union": "यूनियन फ़ीस",
+    "no_travel": "काम तक यात्रा और घर की मुलाकातें",
+    "no_lodging": "काम के लिए घर से दूर रहना",
+    "no_work_pension": "नौकरी से पेंशन",
+    "no_bsu": "घर के लिए बचत (BSU)",
+    "dk_savings": "मिला ब्याज",
+    "dk_dividends": "डिविडेंड और शेयर लाभ",
+    "dk_personal": "व्यक्तिगत भत्ता",
+    "dk_employment": "रोज़गार कटौती",
+    "dk_job": "नौकरी कटौती",
+    "dk_single_parent": "अकेले अभिभावक की कटौती",
+    "dk_senior": "वरिष्ठ कटौती",
+    "dk_pension_extra": "अतिरिक्त पेंशन कटौती",
+    "dk_commute_extra": "अतिरिक्त आना-जाना कटौती",
+    "dk_interest_relief": "ब्याज राहत",
+    "dk_green": "Green cheque",
+    "dk_pension": "निजी पेंशन (ratepension)",
+    "dk_interest": "लोन का ब्याज",
+    "dk_commuting": "आना-जाना",
+    "dk_union": "यूनियन फ़ीस",
+    "dk_akasse": "बेरोज़गारी बीमा",
+    "dk_services": "घर पर मदद",
+    "dk_renovation": "हरित रेनोवेशन",
+    "dk_exercise": "व्यायाम और संगीत की क्लास",
+    "dk_work_costs": "काम के अन्य खर्च",
+    "dk_travel": "काम की यात्रा और दोहरा घर",
+    "dk_child_support": "बच्चे का खर्च",
+    "dk_spouse_support": "पूर्व जीवनसाथी की मदद",
+    "dk_charity": "दान",
+    "tr_contributions": "सामाजिक सुरक्षा",
+    "tr_minimum_wage": "न्यूनतम वेतन की छूट",
+    "tr_disability": "दिव्यांगता भत्ता",
+    "tr_rent_free": "कर-मुक्त किराया",
+    "tr_rent_costs": "किराये के तय खर्च",
+    "tr_insurance": "स्वास्थ्य और निजी बीमा",
+    "tr_life": "बचत वाला जीवन बीमा",
+    "tr_union": "यूनियन फ़ीस",
+    "tr_education": "शिक्षा",
+    "tr_health": "स्वास्थ्य",
+    "tr_donations": "दान और सहायता",
+    "tr_donations_full": "बिना सीमा के दान",
+    "tr_bagkur": "Bağ-Kur",
+    "tr_export": "विदेशी ग्राहकों की सेवाएँ",
+    "ua_rent": "मिला किराया",
+    "ua_rent_before": "23 अक्टूबर 2026 से पहले का किराया",
+    "ua_benefit": "सामाजिक टैक्स छूट (ПСП)",
+    "ua_education": "शिक्षा",
+    "ua_mortgage": "होम लोन का ब्याज",
+    "ua_life": "जीवन बीमा और पेंशन",
+    "ua_life_family": "परिवार का जीवन बीमा और पेंशन",
+    "ua_rent_home": "किराया",
+    "ua_housing": "किफ़ायती आवास",
+    "ua_fertility": "संतान पाने का इलाज",
+    "ua_adoption": "गोद लेना",
+    "ua_vehicle": "वाहन में बदलाव",
+    "ua_donations": "दान",
+    "br_flat": "तय छूट",
+    "br_dependants": "आश्रित",
+    "br_senior": "65 से पेंशन",
+    "br_reduction": "कम आय पर कटौती",
+    "br_inss": "INSS",
+    "br_health": "स्वास्थ्य",
+    "br_education": "शिक्षा",
+    "br_pension": "निजी पेंशन (PGBL)",
+    "br_alimony": "गुज़ारा भत्ता",
+    "br_funds": "बाल, वृद्ध फ़ंड और संस्कृति",
+    "br_sport": "खेल परियोजनाएँ",
+    "mx_exempt": "छूट वाला वेतन",
+    "mx_blind": "किराये का 35% तय छूट",
+    "mx_dividends": "डिविडेंड",
+    "mx_predial": "प्रॉपर्टी टैक्स",
+    "mx_medical": "इलाज के खर्च",
+    "mx_glasses": "चश्मे",
+    "mx_insurance": "स्वास्थ्य बीमा",
+    "mx_mortgage": "होम लोन का ब्याज",
+    "mx_bus": "स्कूल बस",
+    "mx_funeral": "अंतिम संस्कार",
+    "mx_donations": "दान",
+    "mx_tuition": "निजी स्कूल",
+    "mx_retirement": "रिटायरमेंट बचत",
+    "mx_savings": "विशेष बचत खाते",
+    "mx_disability": "दिव्यांगता के खर्च",
+    "in_standard": "मानक कटौती",
+    "in_repairs": "किराये का तीस प्रतिशत",
+    "in_disability": "दिव्यांगता",
+    "in_dependant_care": "दिव्यांग रिश्तेदार की देखभाल",
+    "in_first_home_loan": "पहले घर पर अतिरिक्त ब्याज",
+    "in_vehicle_loan": "इलेक्ट्रिक वाहन का लोन",
+    "in_rebate": "रिबेट",
+    "in_savings": "बचत और बीमा (80C)",
+    "in_rent": "किराया",
+    "in_health": "स्वास्थ्य बीमा",
+    "in_health_parents": "माता-पिता का स्वास्थ्य बीमा",
+    "in_home_loan": "होम लोन का ब्याज",
+    "in_municipal_tax": "नगरपालिका कर",
+    "in_let_interest": "किराये के घर के लोन का ब्याज",
+    "in_nps": "अतिरिक्त NPS",
+    "in_nps_employer": "नियोक्ता का NPS",
+    "in_education_loan": "शिक्षा लोन का ब्याज",
+    "in_deposit_interest": "जमा पर ब्याज",
+    "in_illness": "गंभीर बीमारी",
+    "in_donations": "दान",
+    "in_donations_full": "राष्ट्रीय कोषों को दान",
+    "in_professional_tax": "प्रोफ़ेशनल टैक्स",
+    "in_child_allowance": "बच्चों के भत्ते",
+    "cn_basic": "बुनियादी कटौती",
+    "cn_children": "बच्चे",
+    "cn_elders": "60 साल या ज़्यादा उम्र के माता-पिता",
+    "cn_rent": "किराया",
+    "cn_loan": "पहले घर का लोन",
+    "cn_study": "आगे की पढ़ाई",
+    "cn_bonus": "साल के अंत का बोनस",
+    "cn_contributions": "सामाजिक बीमा और आवास फ़ंड",
+    "cn_pension": "निजी पेंशन",
+    "cn_illness": "गंभीर बीमारी",
+    "cn_health_insurance": "टैक्स छूट वाला स्वास्थ्य बीमा",
+    "cn_annuity": "कार्यस्थल की पेंशन",
+    "cn_donations": "दान",
+    "nz_earner": "Independent earner क्रेडिट",
+    "nz_donations": "दान",
+    "nz_family_boost": "FamilyBoost",
+    "nz_income_protection": "इनकम प्रोटेक्शन",
+    "nz_tax_agent": "टैक्स एजेंट",
+    "nz_investment_costs": "निवेश के खर्च",
+    "nz_imputation": "Imputation credits",
+    "jp_disaster": "आपदा के बाद की सफ़ाई",
+    "th_gpf": "सरकारी पेंशन फ़ंड (GPF)",
+    "th_spouse_life": "जीवनसाथी का जीवन बीमा",
+    "de_spouse_work": "जीवनसाथी के काम के खर्च",
+    "de_riester": "Riester अनुबंध",
+    "pl_internet_last": "इंटरनेट, दूसरा साल",
+    "fr_spouse_costs": "जीवनसाथी के काम के खर्च",
+    "mx_subsidy": "रोज़गार सब्सिडी",
+    "mx_business_income": "व्यवसाय की आय",
+    "ph_donations_full": "पूरी तरह गिना जाने वाला दान",
+    "es_disabled_family": "परिवार में दिव्यांगता",
+    "us_scholarship": "स्कूल स्कॉलरशिप दान",
+    "id_borne": "सरकार का चुकाया टैक्स",
+    "kr_insurance_disabled": "दिव्यांगता का बीमा",
+    "kr_religious": "धार्मिक दान",
+    "se_rental_income": "किराया",
+    "ie_widowed_parent": "विधवा या विधुर अभिभावक क्रेडिट",
+    "it_pay_bonus": "कम वेतन के लिए बोनस",
+    "de_alimony": "पूर्व जीवनसाथी की मदद",
+    "it_alimony": "पूर्व जीवनसाथी की मदद",
+    "it_disabled_care": "दिव्यांगता की देखभाल",
+    "it_music": "बच्चों का संगीत",
+    "it_agent": "प्रॉपर्टी एजेंट",
+    "it_funeral": "अंतिम संस्कार",
+    "it_aids": "दिव्यांगता के उपकरण",
+    "ca_caregiver": "Caregiver amount",
+    "any_business_income": "व्यवसाय की आय",
+    "br_business_expense": "व्यवसाय के खर्च",
+    "fr_rental_expense": "किराये के खर्च",
+    "br_rental_expense": "किराये के खर्च",
+    "tr_business_income": "व्यवसाय की आय",
+    "tr_rental_expense": "किराये के खर्च",
+    "any_business_expense": "व्यवसाय के खर्च",
+    "no_rental_income": "किराया",
+    "any_rental_income": "किराये की आय",
+    "vn_rental_income": "किराये की आय",
+    "cn_rental_income": "किराये की आय",
+    "cn_repairs": "किराये पर दी संपत्ति की मरम्मत",
+    "ie_rental_expense": "किराये के खर्च",
+    "any_rental_expense": "किराये के खर्च"
+  },
+  "lineNotes": {
+    "individual": {
+      "allowed": "मलेशिया के कर निवासी (मलेशिया में 182+ दिन)\nप्रति रिटर्न एक बार स्वतः लागू",
+      "notAllowed": "गैर-निवासी (बिना किसी छूट के सीधे 30% कर)"
+    },
+    "disabled_self": {
+      "allowed": "JKM में OKU के रूप में पंजीकृत व्यक्ति\nव्यक्तिगत छूट के अतिरिक्त दावा किया जाता है",
+      "notAllowed": "JKM OKU कार्ड के बिना अपंजीकृत स्थिति"
+    },
+    "spouse": {
+      "allowed": "कानूनी रूप से विवाहित जीवनसाथी जिसकी कोई आय न हो\nसंयुक्त कर निर्धारण (joint assessment) के तहत जीवनसाथी",
+      "notAllowed": "विदेश में RM4,000 से अधिक कमाने वाला जीवनसाथी (दिव्यांग होने को छोड़कर)\nअविवाहित साथी, या अलग से कर निर्धारित आय वाला जीवनसाथी"
+    },
+    "alimony": {
+      "allowed": "अदालती आदेश के तहत पूर्व पत्नी को भुगतान\nऔपचारिक तलाक समझौते के तहत भुगतान",
+      "notAllowed": "औपचारिक समझौते के बिना स्वैच्छिक भुगतान\nजीवनसाथी छूट के साथ एक साथ दावा करना"
+    },
+    "disabled_spouse": {
+      "allowed": "JKM में OKU के रूप में पंजीकृत जीवनसाथी\nजीवनसाथी छूट के अतिरिक्त दावा किया जाता है",
+      "notAllowed": "JKM OKU कार्ड के बिना अपंजीकृत दिव्यांगता\nपात्र जीवनसाथी छूट के बिना दावा करना"
+    },
+    "children": {
+      "allowed": "18 वर्ष से कम आयु के अविवाहित बच्चे\nपूर्णकालिक प्री-यूनिवर्सिटी, डिप्लोमा या डिग्री कर रहे 18+ बच्चे\nदिव्यांग बच्चे (किसी भी उम्र के, पढ़ाई करने पर उच्च सीमा)",
+      "notAllowed": "विवाहित बच्चे या छूट सीमा से अधिक कमाने वाले बच्चे\nएक ही बच्चे के लिए दोनों माता-पिता द्वारा पूर्ण छूट का दावा"
+    },
+    "epf": {
+      "allowed": "आपके EA फॉर्म पर अनिवार्य कर्मचारी EPF\nस्वैच्छिक EPF योगदान (जैसे i-Saraan, स्व-योगदान)",
+      "notAllowed": "नियोक्ता का EPF हिस्सा\nकिसी अन्य व्यक्ति की ओर से किया गया योगदान"
+    },
+    "life_insurance": {
+      "allowed": "जीवन बीमा या फैमिली तकाफुल प्रीमियम (स्वयं, जीवनसाथी, बच्चा)\nEPF सीमा से अधिक स्वैच्छिक EPF टॉप-अप",
+      "notAllowed": "केवल मेडिकल या यात्रा बीमा पॉलिसी\nमाता-पिता या भाई-बहनों के लिए पॉलिसी"
+    },
+    "prs": {
+      "allowed": "स्वीकृत Private Retirement Scheme (PRS) में योगदान\nस्वीकृत डेफर्ड एन्युटी (deferred annuity) प्रीमियम",
+      "notAllowed": "यूनिट ट्रस्ट, शेयर या फिक्स्ड डिपॉजिट\nअस्वीकृत निजी बचत योजनाएं"
+    },
+    "edu_med_insurance": {
+      "allowed": "मेडिकल और स्वास्थ्य बीमा (मेडिकल कार्ड)\nस्वयं, जीवनसाथी या बच्चे के लिए शिक्षा बीमा",
+      "notAllowed": "यात्रा, वाहन, गृह या व्यक्तिगत दुर्घटना बीमा\nमाता-पिता या भाई-बहनों को कवर करने वाली पॉलिसी"
+    },
+    "socso": {
+      "allowed": "कर्मचारी SOCSO (PERKESO) योगदान\nEmployment Insurance System (EIS) योगदान",
+      "notAllowed": "नियोक्ता का SOCSO या EIS हिस्सा\nविलंब शुल्क या असंबंधित कटौतियां"
+    },
+    "lindung": {
+      "allowed": "स्वैच्छिक PERKESO LINDUNG 24 Jam योगदान\nगैर-अनिवार्य क्षेत्रों में स्वैच्छिक LINDUNG Kendiri",
+      "notAllowed": "अनिवार्य SOCSO या LINDUNG Kendiri (SOCSO और EIS के तहत दावा करें)\nनिजी व्यक्तिगत दुर्घटना बीमा पॉलिसी"
+    },
+    "sspn": {
+      "allowed": "अपने बच्चे के लिए SSPN में शुद्ध वार्षिक जमा\nउच्च शिक्षा के लिए की गई निकासी को घटाया नहीं जाता",
+      "notAllowed": "गैर-शैक्षणिक उपयोग के लिए निकाली गई जमा राशि\nयदि आप खाता जमाकर्ता नहीं हैं तो दावा करना"
+    },
+    "medical_serious": {
+      "allowed": "डॉक्टर द्वारा प्रमाणित गंभीर बीमारियां (कैंसर, हृदय, किडनी, स्ट्रोक)\nअस्पताल में भर्ती, सर्जरी और विशेषज्ञ दवाएं (स्वयं, जीवनसाथी, बच्चा)",
+      "notAllowed": "सामान्य बीमारियों के लिए नियमित क्लिनिक विज़िट\nविटामिन, सप्लीमेंट या कॉस्मेटिक सर्जरी\nबीमा या नियोक्ता द्वारा पहले ही प्रतिपूर्ति की गई राशि"
+    },
+    "fertility": {
+      "allowed": "IVF, IUI और फर्टिलिटी विशेषज्ञ परामर्श\nआपका या आपके जीवनसाथी का उपचार (केवल विवाहित दंपती)",
+      "notAllowed": "अविवाहित होने पर उपचार\nअप्रमाणित सप्लीमेंट या गैर-चिकित्सीय उपाय\nवापस मिली (reimbursed) चिकित्सा लागत"
+    },
+    "vaccination": {
+      "allowed": "NPRA-पंजीकृत टीके (फ्लू, HPV, हेपेटाइटिस, न्यूमोकोकल)\nस्वयं, जीवनसाथी या बच्चे के लिए टीके",
+      "notAllowed": "अपंजीकृत टीके या गैर-टीका इंजेक्शन\nमाता-पिता के लिए चुकाए गए टीके (माता-पिता की जांच में दावा करें)"
+    },
+    "dental": {
+      "allowed": "दांतों की जांच, स्केलिंग और पॉलिशिंग\nपंजीकृत दंत चिकित्सक द्वारा फिलिंग, दांत निकालना, रूट कैनाल, डेन्चर और ब्रेसेस",
+      "notAllowed": "टूथब्रश, टूथपेस्ट या घरेलू दंत किट\nबीमा या नियोक्ता से वापस मिली राशि"
+    },
+    "checkup": {
+      "allowed": "पूर्ण स्वास्थ्य जांच और रक्त या रोग स्क्रीनिंग\nसेल्फ-टेस्ट किट और लाइसेंस प्राप्त विशेषज्ञों के साथ मानसिक स्वास्थ्य परामर्श",
+      "notAllowed": "सामान्य सर्दी के लिए वॉक-इन क्लिनिक विज़िट\nअप्रमाणित लाइफ कोचिंग या स्पा वेलनेस पैकेज"
+    },
+    "learning_disability": {
+      "allowed": "मलेशिया में 18 वर्ष या उससे कम आयु के बच्चे का मूल्यांकन और निदान\nप्रारंभिक हस्तक्षेप और थेरेपी (स्पीच, ऑक्यूपेशनल, ऑटिज़्म, ADHD)",
+      "notAllowed": "मलेशिया के बाहर या 18 वर्ष से अधिक आयु के बच्चों की सेवाएं\nनियमित स्कूल ट्यूशन या अप्रमाणित ट्यूटरिंग"
+    },
+    "postnatal": {
+      "allowed": "पंजीकृत कन्फाइनमेंट सेंटर में प्रसवोत्तर देखभाल\nलाइसेंस प्राप्त प्रसवोत्तर होम केयर या नर्सिंग",
+      "notAllowed": "अपंजीकृत बेबीसिटर या घरेलू सहायक\nबच्चों के कपड़े, फॉर्मूला दूध या सामान्य किराना"
+    },
+    "breastfeeding": {
+      "allowed": "ब्रेस्ट पंप किट, आइस पैक, मिल्क स्टोरेज बैग और कूलर बैग\n2 वर्ष या उससे कम उम्र के बच्चे वाली कामकाजी माताएं (हर 2 साल में एक बार)",
+      "notAllowed": "फॉर्मूला दूध, बोतलें, स्टेरिलाइज़र या नर्सिंग कपड़े\nपति के नाम पर संयुक्त रूप से रिटर्न दाखिल करना"
+    },
+    "breastfeeding_medical": {
+      "allowed": "ब्रेस्ट पंप किट, आइस पैक, मिल्क स्टोरेज बैग और कूलर बैग\n2 वर्ष या उससे कम उम्र के बच्चे के लिए (चिकित्सा सीमा के भीतर गिना जाता है)",
+      "notAllowed": "फॉर्मूला दूध, फीडिंग बोतलें, स्टेरिलाइज़र या नर्सिंग कपड़े\n2 वर्ष से अधिक उम्र के बच्चों के लिए दावा"
+    },
+    "parents_medical": {
+      "allowed": "मलेशिया में डॉक्टर द्वारा प्रमाणित चिकित्सा, दंत और विशेष देखभाल\nमाता-पिता या दादा-दादी/नाना-नानी के लिए पंजीकृत केयरर या नर्सिंग होम",
+      "notAllowed": "मलेशिया के बाहर या डॉक्टर के प्रमाणपत्र के बिना उपचार\nसामान्य जीवन-यापन खर्च, भत्ते या सप्लीमेंट"
+    },
+    "parents_medical_2027": {
+      "allowed": "मलेशिया में चिकित्सा, दंत और विशेष ज़रूरतों की देखभाल (डॉक्टर द्वारा प्रमाणित)\nरसीद सहित देखभालकर्ता या नर्सिंग होम का खर्च (डॉक्टर का पत्र ज़रूरी नहीं)",
+      "notAllowed": "मलेशिया के बाहर उपचार या देखभाल\nसामान्य जीवन-यापन खर्च, भत्ते या सप्लीमेंट"
+    },
+    "parents_checkup": {
+      "allowed": "माता-पिता के लिए पूर्ण स्वास्थ्य जांच और रक्त स्क्रीनिंग\nमलेशिया में माता-पिता के लिए NPRA-पंजीकृत टीके",
+      "notAllowed": "सामान्य बीमारियों के लिए नियमित क्लिनिक विज़िट\nविटामिन, सप्लीमेंट या चश्मा"
+    },
+    "disability_equipment": {
+      "allowed": "व्हीलचेयर, श्रवण यंत्र, कृत्रिम अंग और डायलिसिस मशीन\nJKM-पंजीकृत OKU स्वयं, जीवनसाथी, बच्चे या माता-पिता के लिए",
+      "notAllowed": "चश्मा, कॉन्टैक्ट लेंस या सामान्य फर्नीचर\nउन लोगों के लिए उपकरण जो JKM में OKU के रूप में पंजीकृत नहीं हैं"
+    },
+    "education": {
+      "allowed": "कानून, लेखा, इस्लामी वित्त, तकनीक, व्यावसायिक या विज्ञान पाठ्यक्रम\nमान्यता प्राप्त संस्थान में कोई भी मास्टर्स या PhD (केवल स्वयं के लिए)",
+      "notAllowed": "गैर-पात्र विषयों (जैसे कला) में स्नातक डिग्री\nजीवनसाथी या बच्चों के पाठ्यक्रम\nकिताबें, लैपटॉप या नियोक्ता द्वारा चुकाई गई फीस"
+    },
+    "education_2027": {
+      "allowed": "किसी भी क्षेत्र में प्रमाणपत्र से लेकर PhD तक कोई भी मान्यता प्राप्त पाठ्यक्रम\nमान्यता प्राप्त संस्थान में आपकी अपनी ट्यूशन फीस",
+      "notAllowed": "गैर-मान्यता प्राप्त संस्थान या शौकिया कक्षाएं\nकिताबें, लैपटॉप, आवास या नियोक्ता द्वारा चुकाई गई फीस"
+    },
+    "upskilling": {
+      "allowed": "JPK द्वारा मान्यता प्राप्त अपस्किलिंग और स्व-विकास पाठ्यक्रम\nस्वयं के लिए आधिकारिक पाठ्यक्रम शुल्क और वर्कशॉप",
+      "notAllowed": "गैर-मान्यता प्राप्त ऑनलाइन वीडियो या शौकिया वर्कशॉप\nनियोक्ता द्वारा प्रायोजित या प्रतिपूर्ति किए गए पाठ्यक्रम"
+    },
+    "education_tvet": {
+      "allowed": "मान्यता प्राप्त TVET व्यावसायिक और तकनीकी कार्यक्रम\nस्वयं या जीवनसाथी के लिए पात्र पाठ्यक्रम",
+      "notAllowed": "अमान्यता प्राप्त वर्कशॉप या बच्चों के पाठ्यक्रम\nउपकरण, यात्रा या नियोक्ता द्वारा प्रतिपूर्ति शुल्क"
+    },
+    "education_course": {
+      "allowed": "स्वयं या जीवनसाथी के लिए गैर-व्यावसायिक पाठ्यक्रम या कक्षाएं\nबच्चों की STEM, कला, भाषा या धार्मिक कक्षाएं और ट्यूशन",
+      "notAllowed": "नियमित स्कूल फीस (TASKA/TADIKA के लिए चाइल्डकेयर छूट चुनें)\nनियोक्ता द्वारा चुकाया गया प्रशिक्षण या बिना रसीद की निजी कक्षाएं"
+    },
+    "lifestyle": {
+      "allowed": "किताबें, ई-बुक, जर्नल, पत्रिकाएं और अखबार\nनिजी फोन, कंप्यूटर या टैबलेट\nआपके नाम का इंटरनेट बिल और स्व-विकास पाठ्यक्रम",
+      "notAllowed": "व्यवसाय के लिए उपयोग किए जाने वाले उपकरण\nस्ट्रीमिंग ऐप (Netflix, Spotify) और गेमिंग\nएक्सेसरी, मरम्मत या एक्सटेंडेड वारंटी"
+    },
+    "lifestyle_2027": {
+      "allowed": "किताबें, निजी फोन, कंप्यूटर या टैबलेट और घरेलू इंटरनेट\nआपके नाम पर AI ऐप सब्सक्रिप्शन\nलाइसेंस प्राप्त शेल्टर से पालतू गोद लेना, पशु चिकित्सा टीके और नसबंदी",
+      "notAllowed": "व्यावसायिक उपकरण, एक्सेसरीज़ या मरम्मत\nस्ट्रीमिंग और मनोरंजन सब्सक्रिप्शन\nपालतू भोजन, ग्रूमिंग, खिलौने या ब्रीडर से पालतू खरीदना"
+    },
+    "sports": {
+      "allowed": "खेल उपकरण, जिम सदस्यता और खेल प्रशिक्षण\nकोर्ट या खेल सुविधा का किराया\nलाइसेंस प्राप्त प्रतियोगिताओं की प्रवेश फीस (स्वयं और परिवार)",
+      "notAllowed": "स्पोर्ट्सवियर, स्विमवियर या रोज़ाना पहनने के स्नीकर्स\nमोटर वाली दोपहिया साइकिल (ई-बाइक)\nबिना लाइसेंस वाली फन रन या आयोजन"
+    },
+    "sports_shoes": {
+      "allowed": "रनिंग शूज़, कोर्ट शूज़ और विशेष खेल के जूते\nस्वयं, जीवनसाथी या बच्चे के लिए",
+      "notAllowed": "कैजुअल स्नीकर्स, चमड़े के जूते या सैंडल\nमोज़े, इनसोल या गैर-खेल जूते"
+    },
+    "tourism": {
+      "allowed": "मलेशियाई पर्यटन स्थलों के प्रवेश टिकट (संग्रहालय, चिड़ियाघर, थीम पार्क)\nराष्ट्रीय उद्यान और स्थानीय सांस्कृतिक या कला कार्यक्रम",
+      "notAllowed": "होटल, रिज़ॉर्ट, फ्लाइट और पेट्रोल\nभोजन, स्मृति चिन्ह या टूर पैकेज\nविदेशी पर्यटन स्थल"
+    },
+    "childcare": {
+      "allowed": "पंजीकृत TASKA या TADIKA शुल्क (6 वर्ष या उससे कम आयु का बच्चा)\nपंजीकृत डेकेयर या ट्रांज़िट सेंटर शुल्क (12 वर्ष या उससे कम आयु का बच्चा)",
+      "notAllowed": "अपंजीकृत बेबीसिटर, नैनी या घरेलू सहायक\nप्राथमिक स्कूल की फीस, यूनिफॉर्म या परिवहन\nअलग-अलग रिटर्न दाखिल करते समय दोनों माता-पिता द्वारा दावा"
+    },
+    "sustainability": {
+      "allowed": "निजी EV चार्जर की खरीद, इंस्टॉलेशन, किराया या सब्सक्रिप्शन\nघरेलू फूड-वेस्ट कम्पोस्टर और होम CCTV",
+      "notAllowed": "व्यावसायिक या बिज़नेस उपयोग के EV चार्जर और CCTV\nसोलर पैनल, एयर कंडीशनर या सामान्य उपकरण"
+    },
+    "home_loan_interest": {
+      "allowed": "अपने पहले घर पर होम लोन का ब्याज (2025-2027 में हस्ताक्षरित SPA)\nब्याज देने के पहले वर्ष से लगातार 3 वर्ष",
+      "notAllowed": "लोन मूलधन की अदायगी, स्टांप ड्यूटी या कानूनी शुल्क\nदूसरा घर, या आय के लिए किराए पर दिया गया घर"
+    },
+    "business_income": {
+      "allowed": "बिक्री, फ्रीलांस इनवॉइस, परामर्श शुल्क और कमीशन\nवर्ष में अर्जित सभी सकल व्यावसायिक आय",
+      "notAllowed": "नौकरी का वेतन (आय और चुकाए गए कर के तहत दर्ज करें)\nनिजी ट्रांसफर, लोन या पूंजी निवेश"
+    },
+    "business_expense": {
+      "allowed": "पूरी तरह और विशेष रूप से आपके व्यवसाय के लिए किए गए खर्च\nसॉफ्टवेयर, सप्लाई, विज्ञापन, कूरियर और कार्यस्थल खर्च",
+      "notAllowed": "निजी या घरेलू खर्च\nपूंजीगत संपत्तियां (बजाय इसके कैपिटल अलाउंस का दावा करें) और जुर्माने"
+    },
+    "rental_income": {
+      "allowed": "इस वर्ष प्राप्त मासिक किराया और अग्रिम किराया\nआपकी संपत्ति से अल्पकालिक किराए की आय",
+      "notAllowed": "वापसी योग्य सिक्योरिटी और यूटिलिटी डिपॉजिट\nसंपत्ति की बिक्री से प्राप्त राशि"
+    },
+    "rental_expense": {
+      "allowed": "असेसमेंट टैक्स, क्विट रेंट, अग्नि बीमा और लोन ब्याज\nमरम्मत, रखरखाव और किराया वसूली खर्च",
+      "notAllowed": "नवीनीकरण, अपग्रेड या नया फर्नीचर खरीदना\nपहला किराएदार पाने के लिए शुरुआती एजेंट शुल्क और कानूनी खर्च"
+    },
+    "donations": {
+      "allowed": "LHDN-स्वीकृत धर्मार्थ संस्थाओं को नकद दान (s44(6) रसीद)\nस्वीकृत खेल, राष्ट्रीय परियोजनाएं और वक्फ (आय का 10% तक)",
+      "notAllowed": "क्राउडफंडिंग, अनौपचारिक अपील या गैर-स्वीकृत संस्थाएं\nवस्तु दान (कपड़े, भोजन) या बिना आधिकारिक रसीद के उपहार"
+    },
+    "donations_government": {
+      "allowed": "संघीय या राज्य सरकार को नकद दान\nआधिकारिक रसीद के साथ स्थानीय प्राधिकरण को नकद दान",
+      "notAllowed": "कर, जुर्माने, असेसमेंट बिल या वैधानिक शुल्क\nराजनीतिक दलों को दान या बिना रसीद के उपहार"
+    },
+    "zakat": {
+      "allowed": "आधिकारिक धार्मिक प्राधिकरण को चुकाई गई ज़कात और फितरा\nआपके देय कर से रिंगित-दर-रिंगित छूट मिलती है",
+      "notAllowed": "आधिकारिक ज़कात रसीद के बिना अनौपचारिक दान (सदका)\nआपके वास्तविक देय कर से अधिक रिफंड"
+    },
+    "sg_earned_income": {
+      "allowed": "रोज़गार या व्यापार आय वाले सिंगापुर कर निवासी\n55+, 60+ आयु या दिव्यांगता के लिए उच्च सीमा (अर्जित आय तक सीमित)",
+      "notAllowed": "गैर-निवासी या केवल निष्क्रिय आय (किराया, ब्याज)\nआपकी वास्तविक शुद्ध अर्जित आय से अधिक राशि"
+    },
+    "sg_spouse": {
+      "allowed": "कानूनी रूप से विवाहित जीवनसाथी जो आपके साथ रहता हो या आप पर निर्भर हो\nजीवनसाथी की पिछले वर्ष की आय S$8,000 या उससे कम",
+      "notAllowed": "S$8,000 से अधिक कमाने वाला जीवनसाथी, विदेशी आय सहित\nतलाकशुदा जीवनसाथी, भले ही आप गुज़ारा भत्ता देते हों"
+    },
+    "sg_spouse_disabled": {
+      "allowed": "शारीरिक या मानसिक दिव्यांगता वाला कानूनी रूप से विवाहित जीवनसाथी\nजीवनसाथी की आय की कोई सीमा नहीं",
+      "notAllowed": "तलाकशुदा जीवनसाथी या अविवाहित साथी\nसाथ में सामान्य Spouse Relief का दावा करना"
+    },
+    "sg_children": {
+      "allowed": "16 वर्ष से कम या पूर्णकालिक पढ़ाई करने वाला अविवाहित बच्चा (आय ≤ S$8,000)\nअविवाहित दिव्यांग बच्चा: S$7,500, आयु या आय की कोई सीमा नहीं",
+      "notAllowed": "विवाहित बच्चे, या S$8,000 से अधिक कमाने वाला पात्र बच्चा\nWMCR के साथ मिलाकर प्रति बच्चा S$50,000 से अधिक"
+    },
+    "sg_wmcr": {
+      "allowed": "विवाहित, तलाकशुदा या विधवा कामकाजी माताएं\n2024 से जन्मे सिंगापुर नागरिक बच्चों के लिए निश्चित S$8k / S$10k / S$12k",
+      "notAllowed": "अविवाहित माताएं, पिता या गैर-सिंगापुर नागरिक बच्चे\nअर्जित आय के बिना केवल निष्क्रिय आय"
+    },
+    "sg_wmcr_percent": {
+      "allowed": "विवाहित, तलाकशुदा या विधवा कामकाजी माताएं\n2024 से पहले जन्मे SC बच्चों के लिए अर्जित आय का 15% / 20% / 25%",
+      "notAllowed": "अविवाहित माताएं, पिता या गैर-सिंगापुर नागरिक बच्चे\nकुल WMCR का अर्जित आय के 100% से अधिक होना"
+    },
+    "sg_wmcr_mixed": {
+      "allowed": "ऐसी कामकाजी माताएं जिनके SC बच्चे 2024 से पहले और बाद दोनों में जन्मे हैं\nप्रतिशत (2024 से पहले) और निश्चित डॉलर (2024+) दोनों सीमाओं को जोड़ता है",
+      "notAllowed": "अविवाहित माताएं, पिता या गैर-सिंगापुर नागरिक बच्चे\nअर्जित आय के 100% या QCR/HCR के साथ प्रति बच्चा S$50k से अधिक"
+    },
+    "sg_grandparent_caregiver": {
+      "allowed": "कामकाजी मां जिनके सिंगापुर निवासी माता-पिता या दादा-दादी/नाना-नानी बच्चे की देखभाल करते हैं\n12 वर्ष या कम आयु का SC बच्चा (या दिव्यांग); देखभालकर्ता की आय ≤ S$8,000",
+      "notAllowed": "विदेश में रहने वाला या S$8,000 से अधिक कमाने वाला देखभालकर्ता\nएक से अधिक देखभालकर्ता या गैर-SC बच्चे के लिए दावा"
+    },
+    "sg_parents": {
+      "allowed": "सिंगापुर में रहने वाले अधिकतम 2 माता-पिता या दादा-दादी/नाना-नानी\n55+ आयु और आय S$8,000 या उससे कम, या दिव्यांग (आयु या आय की जांच नहीं)\nआपके साथ रहते हों, या आपने उन पर S$2,000+ खर्च किए हों",
+      "notAllowed": "2 से अधिक आश्रित, या विदेश में रहने वाले माता-पिता\nबंटवारे पर सहमति के बिना एक ही माता-पिता को साझा करना"
+    },
+    "sg_disabled_siblings": {
+      "allowed": "सिंगापुर में रहने वाले दिव्यांग भाई-बहन या साले/साली/देवर/ननद का भरण-पोषण\nसाथ न रहने पर कम से कम S$2,000 खर्च करना ज़रूरी",
+      "notAllowed": "सिंगापुर के बाहर रहने वाले भाई-बहन\nऐसे भाई-बहन जिनके लिए कोई और पहले से दूसरी छूट का दावा कर चुका हो"
+    },
+    "sg_nsman": {
+      "allowed": "MINDEF, SPF या SCDF रिकॉर्ड से स्वतः प्रदान किया जाता है\nS$1,500-S$5,000 (स्वयं) या S$750 (SC पत्नी/माता-पिता)",
+      "notAllowed": "NSman पत्नी और माता-पिता दोनों की छूट (केवल अधिक वाली लागू होती है)\nगैर-सिंगापुर नागरिक पत्नी या माता-पिता"
+    },
+    "sg_cpf_employee": {
+      "allowed": "Ordinary और Additional Wages पर अनिवार्य कर्मचारी CPF\nS$102,000 वार्षिक वेतन सीमा तक (AIS में स्वतः शामिल)",
+      "notAllowed": "नियोक्ता का CPF योगदान\nस्वैच्छिक CPF टॉप-अप (CPF नकद टॉप-अप के तहत दावा करें)"
+    },
+    "sg_cpf_self_employed": {
+      "allowed": "अनिवार्य MediSave योगदान\nशुद्ध व्यापार आय के 37% तक स्वैच्छिक CPF योगदान (अधिकतम S$37,740)",
+      "notAllowed": "S$37,740 की वार्षिक CPF सीमा से अधिक CPF योगदान\nकिसी अन्य व्यक्ति के लिए किया गया योगदान"
+    },
+    "sg_cpf_topup_self": {
+      "allowed": "अपने Special, Retirement या MediSave खाते में नकद टॉप-अप\n31 दिसंबर तक पूरा किया गया (S$8,000 तक)",
+      "notAllowed": "MRSS या MMSS द्वारा मैच किए गए टॉप-अप\nCPF-से-CPF ट्रांसफर या Full Retirement Sum / BHS से ऊपर के टॉप-अप"
+    },
+    "sg_cpf_topup_family": {
+      "allowed": "31 दिसंबर तक माता-पिता, दादा-दादी/नाना-नानी, जीवनसाथी या भाई-बहनों के लिए नकद टॉप-अप\nजीवनसाथी या भाई-बहन की आय ≤ S$8,000 (दिव्यांग होने को छोड़कर)",
+      "notAllowed": "MRSS या MMSS द्वारा मैच किए गए टॉप-अप\nबच्चों के CPF खातों में टॉप-अप या S$8,000 से अधिक कमाने वाले जीवनसाथी के लिए"
+    },
+    "sg_srs": {
+      "allowed": "आपके DBS, OCBC या UOB के SRS खाते में स्वैच्छिक योगदान\n31 दिसंबर तक जमा (S$15,300 नागरिक/PR; S$35,700 विदेशी)",
+      "notAllowed": "31 दिसंबर के बाद किए गए योगदान\nSRS के भीतर खरीदे गए निवेश (केवल नकद जमा ही गिना जाता है)"
+    },
+    "sg_life_insurance": {
+      "allowed": "आपके या आपके जीवनसाथी के जीवन बीमा प्रीमियम\nकेवल तब जब आपका अनिवार्य CPF S$5,000 से कम हो",
+      "notAllowed": "अनिवार्य CPF योगदान S$5,000+ वाला कोई भी व्यक्ति\nआपके बच्चे की पॉलिसी, या केवल चिकित्सा या यात्रा कवर"
+    },
+    "sg_employment_expense": {
+      "allowed": "बिना प्रतिपूर्ति के ऐसे खर्च जो पूरी तरह और केवल काम के लिए हों\nअनिवार्य पेशेवर निकाय शुल्क और WFH के अतिरिक्त उपयोगिता खर्च",
+      "notAllowed": "आना-जाना, भोजन, काम के कपड़े या यूनियन शुल्क\nलैपटॉप, फोन या अन्य उपकरण, और प्रतिपूर्ति किए गए खर्च"
+    },
+    "sg_rental_expense": {
+      "allowed": "IRAS का 15% अनुमानित खर्च और वास्तविक मॉर्गेज ब्याज\nया वास्तविक संपत्ति कर, अग्नि बीमा, मरम्मत, एजेंट शुल्क और ब्याज",
+      "notAllowed": "शुरुआती नवीनीकरण, फर्नीचर या पहली बार किराए पर देने का खर्च\nपूंजीगत सुधार या संपत्ति में स्वयं रहने के दौरान के खर्च"
+    },
+    "sg_donations": {
+      "allowed": "स्वीकृत IPC या सिंगापुर सरकार को नकद दान\n250% कर कटौती मिलती है, S$80,000 छूट सीमा से बाहर",
+      "notAllowed": "विदेशी धर्मार्थ संस्थाएं या गैर-IPC फंडरेज़र\nबदले में लाभ वाले दान (जैसे कॉन्सर्ट टिकट, लकी ड्रॉ)"
+    },
+    "sg_ptr": {
+      "allowed": "myTax Portal से उपलब्ध Parenthood Tax Rebate (PTR) शेष\nसिंगापुर नागरिक बच्चों के लिए S$5k (पहला), S$10k (दूसरा), S$20k (तीसरा+)",
+      "notAllowed": "गैर-सिंगापुर नागरिक बच्चे\nनकद रिफंड (अप्रयुक्त शेष अगले वर्षों के लिए आगे बढ़ता है)"
+    },
+    "hk_basic": {
+      "allowed": "हर व्यक्ति जिसके हांगकांग के वेतन पर टैक्स लगता है",
+      "notAllowed": ""
+    },
+    "hk_married": {
+      "allowed": "जीवनसाथी को वेतन न मिलता हो\nजिन जोड़ों का आकलन साथ होता है",
+      "notAllowed": ""
+    },
+    "hk_child": {
+      "allowed": "18 साल से कम उम्र के अविवाहित बच्चे\nफ़ुल-टाइम पढ़ाई करने पर 24 साल तक\nपहले दो टैक्स वर्षों में दोगुनी रकम",
+      "notAllowed": ""
+    },
+    "hk_single_parent": {
+      "allowed": "जिस बच्चे के लिए आप क्लेम करते हैं उसकी पूरी या मुख्य देखभाल आप करते हों",
+      "notAllowed": ""
+    },
+    "hk_parent": {
+      "allowed": "हांगकांग में रहने वाले, उम्र 55 साल या ज़्यादा\nआपके साथ रहने पर दोगुनी रकम",
+      "notAllowed": ""
+    },
+    "hk_sibling": {
+      "allowed": "अविवाहित और मुख्य रूप से आपकी देखभाल में, बच्चों की उम्र वाले नियमों के अनुसार",
+      "notAllowed": ""
+    },
+    "hk_disabled": {
+      "allowed": "Disability Allowance के लिए पात्र कोई भी व्यक्ति",
+      "notAllowed": ""
+    },
+    "hk_disabled_dependant": {
+      "allowed": "जिन परिजनों के लिए आप क्लेम करते हैं और जो Disability Allowance के पात्र हैं",
+      "notAllowed": ""
+    },
+    "hk_education": {
+      "allowed": "मान्यता प्राप्त संस्थान में काम से जुड़े कोर्स की फ़ीस\nकाम की योग्यता के लिए परीक्षा फ़ीस",
+      "notAllowed": "शौक की क्लास और निजी ट्यूटर\nनियोक्ता या किसी फ़ंड से वापस मिली फ़ीस"
+    },
+    "hk_rent": {
+      "allowed": "स्टांप लगे किरायानामे के तहत मुख्य घर का किराया\nकिराये में शामिल प्रबंधन शुल्क",
+      "notAllowed": "सरकारी आवास\nमकान मालिक आपका परिजन या आपकी अपनी कंपनी हो"
+    },
+    "hk_home_loan": {
+      "allowed": "जिस घर में आप रहते हैं उसके लोन के ब्याज में आपका हिस्सा\nकुल 20 टैक्स वर्षों के लिए",
+      "notAllowed": "लोन के मूलधन की अदायगी\nघर में रहने आने से पहले का ब्याज"
+    },
+    "hk_mpf": {
+      "allowed": "आपका अपना अनिवार्य 5%\nउतनी ही रकम तक ORSO योगदान",
+      "notAllowed": "नियोक्ता का 5%\nसामान्य स्वैच्छिक योगदान"
+    },
+    "hk_vhis": {
+      "allowed": "प्रमाणित VHIS प्लान के प्रीमियम\nजीवनसाथी, बच्चों, माता-पिता या भाई-बहनों के प्लान",
+      "notAllowed": "ऐसा स्वास्थ्य बीमा जो प्रमाणित VHIS प्लान नहीं है\nपॉलिसी का जीवन बीमा वाला हिस्सा"
+    },
+    "hk_annuity": {
+      "allowed": "अपने TVC खाते में जमा रकम\nप्रमाणित डिफ़र्ड एन्युटी के प्रीमियम",
+      "notAllowed": "सामान्य स्वैच्छिक MPF योगदान\nबिना प्रमाणन वाली एन्युटी"
+    },
+    "hk_care_home": {
+      "allowed": "हांगकांग में लाइसेंस वाले देखभाल केंद्र का कमरा, खाना और नर्सिंग",
+      "notAllowed": "केंद्र के ज़रिए लिए गए इलाज के बिल\nमाता या पिता जिनके लिए आप भत्ता भी क्लेम करते हैं"
+    },
+    "hk_fertility": {
+      "allowed": "हांगकांग के लाइसेंस वाले केंद्र में IVF और उससे जुड़ी जाँच व दवाएँ, केंद्र के हस्ताक्षर वाले सबूत के साथ",
+      "notAllowed": "हांगकांग के बाहर इलाज\nबिना चिकित्सकीय कारण के अंडाणु फ़्रीज़ कराना"
+    },
+    "hk_work_costs": {
+      "allowed": "नौकरी के लिए ज़रूरी एक पेशेवर संस्था की फ़ीस\nअनिवार्य यूनिफ़ॉर्म की धुलाई",
+      "notAllowed": "काम पर आने-जाने का खर्च\nनियोक्ता से वापस मिली कोई भी रकम"
+    },
+    "hk_let_interest": {
+      "allowed": "किराये पर दिया घर खरीदने के लिए लिए गए लोन का ब्याज",
+      "notAllowed": "जिन महीनों में घर खाली था या आप वहाँ रहते थे\nलोन के मूलधन की अदायगी"
+    },
+    "hk_rental_expense": {
+      "allowed": "मालिक के तौर पर चुकाए गए स्थानीय प्रॉपर्टी शुल्क\nऐसा किराया जो अब वसूल नहीं हो सकता",
+      "notAllowed": "मरम्मत और प्रबंधन शुल्क, जिनके लिए किराये का पाँचवाँ हिस्सा पहले ही घटता है"
+    },
+    "hk_donations": {
+      "allowed": "IRD की सूची की चैरिटी को या परोपकार के लिए सरकार को दी गई रकम",
+      "notAllowed": "रैफ़ल, शो और बाज़ार के टिकट\nपूरे साल में कुल HK$100 से कम का दान"
+    },
+    "vn_self": {
+      "allowed": "वेतन पाने वाले हर निवासी के लिए, पूरे साल की",
+      "notAllowed": ""
+    },
+    "vn_dependants": {
+      "allowed": "हर रजिस्टर्ड आश्रित के लिए, पूरे साल की",
+      "notAllowed": ""
+    },
+    "vn_insurance": {
+      "allowed": "वेतन से कटे सामाजिक, स्वास्थ्य और बेरोज़गारी बीमा के प्रीमियम",
+      "notAllowed": "नियोक्ता का हिस्सा"
+    },
+    "vn_medical": {
+      "allowed": "वियतनाम में आपका या किसी आश्रित का इलाज, जो स्वास्थ्य बीमा की सूची में हो\nइनवॉइस और अस्पताल की खर्च सूची",
+      "notAllowed": "उस सूची से बाहर का इलाज, या विदेश में इलाज\nबीमा या नियोक्ता से चुकाई गई रकम\nनियोक्ता के ज़रिए निपटाया गया रिटर्न"
+    },
+    "vn_tuition": {
+      "allowed": "प्रीस्कूल से यूनिवर्सिटी तक या व्यावसायिक कोर्स की फ़ीस\nआपके या किसी आश्रित के लिए, इनवॉइस के साथ",
+      "notAllowed": "विदेश के स्कूल और पढ़ाई की फ़ीस के अलावा दूसरे खर्च\nनियोक्ता के ज़रिए निपटाया गया रिटर्न"
+    },
+    "vn_pension_life": {
+      "allowed": "स्वैच्छिक पेंशन पॉलिसियाँ और जीवन बीमा प्रीमियम\nइनमें आपके लिए नियोक्ता का योगदान भी सीमा में गिना जाता है",
+      "notAllowed": "स्वास्थ्य बीमा और बचत योजनाएँ"
+    },
+    "vn_voluntary_insurance": {
+      "allowed": "आपका खुद खरीदा स्वैच्छिक सामाजिक या स्वास्थ्य बीमा\nपेशे के लिए अनिवार्य देयता बीमा",
+      "notAllowed": "निजी स्वास्थ्य बीमा\nसरकार का दिया हिस्सा"
+    },
+    "vn_charity": {
+      "allowed": "सरकार से मान्यता प्राप्त चैरिटी और शिक्षा फ़ंड\nबच्चों, दिव्यांगजनों या बुज़ुर्गों के आश्रय गृह",
+      "notAllowed": "सीधे किसी व्यक्ति को दी गई रकम"
+    },
+    "vn_hardship": {
+      "allowed": "आग, बाढ़ या दुर्घटना के बाद मरम्मत\nटैक्स ऑफ़िस की मंज़ूरी पर सूची में शामिल गंभीर बीमारी का इलाज",
+      "notAllowed": "इलाज के खर्च में भी क्लेम की गई रकम\nबीमा से कवर हुई रकम"
+    },
+    "kr_employment": {
+      "allowed": "वेतन पाने वाले सभी लोग, वेतन के स्लैब के अनुसार",
+      "notAllowed": ""
+    },
+    "kr_people": {
+      "allowed": "आप और कम आय वाले जीवनसाथी, माता-पिता और बच्चे\n70 साल या ज़्यादा उम्र, दिव्यांगता या अकेले अभिभावक के लिए ज़्यादा कटौती",
+      "notAllowed": ""
+    },
+    "kr_family_credit": {
+      "allowed": "2016 तक जन्मे बच्चे\nसाल में बच्चे का जन्म, गोद लेना या शादी, जहाँ कानून में क्रेडिट मिलता है",
+      "notAllowed": ""
+    },
+    "kr_pension": {
+      "allowed": "वेतन प्रमाणपत्र में दिया आपका हिस्सा",
+      "notAllowed": "नियोक्ता का हिस्सा"
+    },
+    "kr_social": {
+      "allowed": "स्वास्थ्य, लंबी अवधि की देखभाल और रोज़गार बीमा में आपका हिस्सा",
+      "notAllowed": "नियोक्ता का हिस्सा"
+    },
+    "kr_credit_card": {
+      "allowed": "वेतन के एक चौथाई से ज़्यादा का रोज़मर्रा का खर्च\nकम आय वाले जीवनसाथी, माता-पिता और बच्चों के कार्ड\n2027 से बस और ट्रेन का किराया भी",
+      "notAllowed": "बिजली-पानी जैसे बिल, टैक्स और नई कारें\nस्कूल फ़ीस, विदेश में खर्च या भाई-बहन का कार्ड"
+    },
+    "kr_debit_card": {
+      "allowed": "डेबिट कार्ड और नकद रसीद (현금영수증) वाले नकद भुगतान\n2027 से बस और ट्रेन का किराया भी",
+      "notAllowed": "बिजली-पानी जैसे बिल, टैक्स और नई कारें\nकिराये या बीमा में पहले ही गिनी गई रकम"
+    },
+    "kr_culture": {
+      "allowed": "किताबें, फ़िल्में, शो और संग्रहालय\nजिम और स्विमिंग पूल में प्रवेश",
+      "notAllowed": "क्लास और पर्सनल ट्रेनिंग\nऊपर गिने गए कार्ड खर्च में शामिल किताबें\n2026 में ₩7 करोड़ से ज़्यादा वेतन पर ऊँची दर"
+    },
+    "kr_market": {
+      "allowed": "रजिस्टर्ड पारंपरिक बाज़ार में खरीदारी",
+      "notAllowed": "सुपरमार्केट और ऑनलाइन दुकानें"
+    },
+    "kr_transport": {
+      "allowed": "बस, मेट्रो और ट्रेन",
+      "notAllowed": "टैक्सी और हवाई यात्रा"
+    },
+    "kr_housing_savings": {
+      "allowed": "주택청약종합저축 खाते में जमा रकम",
+      "notAllowed": "समय से पहले बंद खाता\nपरिवार का अपना घर हो या वेतन ₩7 करोड़ से ज़्यादा हो"
+    },
+    "kr_jeonse": {
+      "allowed": "डिपॉज़िट के लिए लिए गए लोन का चुकाया मूलधन और ब्याज",
+      "notAllowed": "रहने आने के तीन महीने से ज़्यादा बाद लिया गया लोन"
+    },
+    "kr_mortgage": {
+      "allowed": "अपने इकलौते घर के लिए अपने नाम के लोन का ब्याज",
+      "notAllowed": "लोन के मूलधन की अदायगी\nदूसरा घर या तय कीमत से महँगा घर\n2027 से, ऐसे घर का नया लोन जिसमें आप नहीं रहते"
+    },
+    "kr_rent": {
+      "allowed": "जिस फ़्लैट, officetel या goshiwon में आपका पता रजिस्टर्ड है उसका किराया\nसबूत के लिए भुगतान का रिकॉर्ड और किरायानामा\n2027 से युवा कर्मचारियों को 17% मिलता है, जो यहाँ नहीं गिना गया",
+      "notAllowed": "डिपॉज़िट\n₩8 करोड़ से ज़्यादा वेतन या सभी स्रोतों से कुल आय ₩7 करोड़ से ज़्यादा\n85 m² से बड़ा घर जिसकी सरकारी कीमत ₩40 करोड़ से ज़्यादा हो\nकार्ड खर्च में गिना गया किराया"
+    },
+    "kr_umbrella": {
+      "allowed": "स्वरोज़गार करने वालों का 노란우산 में योगदान",
+      "notAllowed": "किसी और के लिए भुगतान"
+    },
+    "kr_growth_fund": {
+      "allowed": "मई 2026 से 국민성장펀드 खाते में जमा रकम",
+      "notAllowed": "तीन साल के अंदर निकाली गई रकम\nजिसे पिछले तीन सालों में से किसी एक में भी ₩2 करोड़ से ज़्यादा ब्याज और डिविडेंड मिला हो"
+    },
+    "kr_medical_self": {
+      "allowed": "आपके, 65 साल या उससे ज़्यादा उम्र के किसी व्यक्ति, 1 जनवरी को 6 साल से छोटे बच्चों या विकलांग रिश्तेदार के अस्पताल और दवा के खर्च\nचश्मे और प्रसव के बाद की देखभाल केंद्र, अपनी-अपनी सीमा तक",
+      "notAllowed": "बीमा से वापस मिली रकम\nकॉस्मेटिक सर्जरी और सप्लीमेंट"
+    },
+    "kr_medical_family": {
+      "allowed": "जीवनसाथी, बच्चों और अन्य आश्रितों के अस्पताल और दवा के खर्च",
+      "notAllowed": "बीमा से वापस मिली रकम\nकॉस्मेटिक सर्जरी और सप्लीमेंट"
+    },
+    "kr_fertility": {
+      "allowed": "संतान प्राप्ति के इलाज का खर्च और डॉक्टर की लिखी दवाएँ",
+      "notAllowed": "ऐसा खर्च जो किसी सरकारी योजना ने चुकाया"
+    },
+    "kr_education_self": {
+      "allowed": "यूनिवर्सिटी, ग्रेजुएट स्कूल और मान्यता प्राप्त नौकरी की ट्रेनिंग\nआपके अपने स्टूडेंट लोन की अदायगी",
+      "notAllowed": "भाषा और शौक की क्लास\nनियोक्ता ने जो चुकाया"
+    },
+    "kr_education_school": {
+      "allowed": "फ़ीस, भोजन और यूनिफ़ॉर्म, हर बच्चे के लिए एक सीमा तक\nप्रीस्कूल, और सबसे छोटे बच्चों की कला या खेल की क्लास",
+      "notAllowed": "स्कूली बच्चों के निजी कोचिंग संस्थान"
+    },
+    "kr_education_university": {
+      "allowed": "बच्चे, जीवनसाथी या भाई-बहन की ट्यूशन फ़ीस, उनकी आय कितनी भी हो",
+      "notAllowed": "परिवार के किसी सदस्य की ग्रेजुएट स्कूल की फ़ीस\nस्कॉलरशिप या छात्र के अपने लोन से चुकाई गई रकम"
+    },
+    "kr_insurance": {
+      "allowed": "आपके या किसी आश्रित का जीवन, दुर्घटना और कार बीमा",
+      "notAllowed": "बचत वाली पॉलिसियाँ\nऐसे व्यक्ति की पॉलिसी जो आपका आश्रित नहीं है"
+    },
+    "kr_pension_savings": {
+      "allowed": "अपने 연금저축 खाते में आपका योगदान",
+      "notAllowed": "जीवनसाथी का खाता"
+    },
+    "kr_irp": {
+      "allowed": "IRP या DC योजना में आपके अपने भुगतान\n2027 से युवा कर्मचारियों को 15% मिलता है, जो यहाँ नहीं गिना गया",
+      "notAllowed": "नियोक्ता का हिस्सा"
+    },
+    "kr_donations": {
+      "allowed": "रजिस्टर्ड चैरिटी और यूनियन की सदस्यता फ़ीस",
+      "notAllowed": "कुल-वंश के समूह और स्कूल के पुनर्मिलन"
+    },
+    "kr_hometown": {
+      "allowed": "आप जहाँ रहते हैं उससे अलग किसी नगर को आपका अपना दान\n2027 से कुछ क्षेत्रों को दान पर ज़्यादा फ़ायदा मिलता है, जो यहाँ नहीं गिना गया",
+      "notAllowed": "किसी और के नाम से दिया गया दान"
+    },
+    "kr_political": {
+      "allowed": "किसी पार्टी या उसके समर्थक फ़ंड को आपका अपना दान",
+      "notAllowed": "किसी कंपनी का दान"
+    },
+    "th_expenses": {
+      "allowed": "वेतन और फ़्रीलांस फ़ीस: उनका आधा, एक सीमा तक",
+      "notAllowed": ""
+    },
+    "th_senior": {
+      "allowed": "सबसे पहले आपकी आय से घटता है",
+      "notAllowed": ""
+    },
+    "th_self": {
+      "allowed": "रिटर्न भरने वाले सभी लोग",
+      "notAllowed": ""
+    },
+    "th_spouse": {
+      "allowed": "बिना आय वाला कानूनी जीवनसाथी, या संयुक्त रिटर्न होने पर",
+      "notAllowed": ""
+    },
+    "th_children": {
+      "allowed": "2018 से जन्मे दूसरे या बाद के बच्चे के लिए ज़्यादा",
+      "notAllowed": ""
+    },
+    "th_parents": {
+      "allowed": "60 साल या ज़्यादा उम्र के कम आय वाले माता-पिता, हर एक के लिए एक बार",
+      "notAllowed": ""
+    },
+    "th_disabled": {
+      "allowed": "जिनके दिव्यांगता कार्ड में देखभाल करने वाले के रूप में आपका नाम है",
+      "notAllowed": ""
+    },
+    "th_social": {
+      "allowed": "धारा 33, 39 या 40 में आपका अपना योगदान",
+      "notAllowed": "नियोक्ता का हिस्सा"
+    },
+    "th_provident_fund": {
+      "allowed": "प्रोविडेंट फ़ंड या निजी शिक्षक फ़ंड में आपका अपना योगदान",
+      "notAllowed": "नियोक्ता का योगदान"
+    },
+    "th_life": {
+      "allowed": "दस साल या उससे लंबी अवधि की थाई पॉलिसियाँ",
+      "notAllowed": "राइडर\nऐसी पॉलिसियाँ जो हर साल प्रीमियम के पाँचवें हिस्से से ज़्यादा लौटाती हैं"
+    },
+    "th_health": {
+      "allowed": "आपकी अपनी स्वास्थ्य पॉलिसी",
+      "notAllowed": "इलाज के बिल\nजीवनसाथी या बच्चे की पॉलिसी"
+    },
+    "th_parents_health": {
+      "allowed": "कम आय वाले माता-पिता की स्वास्थ्य पॉलिसियाँ\nसबके लिए एक ही सीमा, जो प्रीमियम भरने वाले भाई-बहनों के साथ साझा होती है",
+      "notAllowed": "जीवनसाथी के माता-पिता, जब जीवनसाथी की अपनी आय हो"
+    },
+    "th_rmf": {
+      "allowed": "इस साल खरीदी गई यूनिट, जो पाँच साल और आपके 55 साल के होने तक रखी जाएँ",
+      "notAllowed": "प्रोविडेंट फ़ंड से ट्रांसफ़र की गई यूनिट"
+    },
+    "th_annuity": {
+      "allowed": "दस साल या ज़्यादा की एन्युटी पॉलिसियाँ जो 55 साल की उम्र से भुगतान करती हैं\nये पहले जीवन बीमा के नीचे बची गुंजाइश को पूरा भरती हैं",
+      "notAllowed": "सामान्य जीवन बीमा"
+    },
+    "th_nsf": {
+      "allowed": "กอช. में आपका अपना योगदान",
+      "notAllowed": "सरकार का योगदान"
+    },
+    "th_thai_esg": {
+      "allowed": "31 दिसंबर तक खरीदी गई और ज़रूरी सालों तक रखी गई यूनिट",
+      "notAllowed": "SSF और सामान्य फ़ंड"
+    },
+    "th_mortgage": {
+      "allowed": "आप जिस घर में रहते हैं, उसकी जमानत पर लिए लोन का ब्याज\nसह-कर्ज़दारों में बराबर बँटता है",
+      "notAllowed": "लोन के मूलधन की अदायगी"
+    },
+    "th_maternity": {
+      "allowed": "रसीदों के साथ जाँच, दवाएँ और प्रसव का खर्च",
+      "notAllowed": "सामाजिक सुरक्षा या बीमा से चुकाई गई रकम"
+    },
+    "th_solar": {
+      "allowed": "घर पर 10 kW तक का ग्रिड से जुड़ा एक सिस्टम, e-Tax इनवॉइस के साथ",
+      "notAllowed": "ऑफ़-ग्रिड सिस्टम\nकागज़ी इनवॉइस"
+    },
+    "th_flood_home": {
+      "allowed": "घोषित आपदा क्षेत्र में 15 मई से आई बाढ़ के बाद की मरम्मत और सामग्री",
+      "notAllowed": "ऐसा फ़र्नीचर और उपकरण जो घर में लगे हुए नहीं हैं\nघोषित क्षेत्र के बाहर का नुकसान"
+    },
+    "th_flood_car": {
+      "allowed": "घोषित आपदा क्षेत्र में 15 मई से आई बाढ़ के बाद कार या मोटरसाइकिल की मरम्मत",
+      "notAllowed": "घोषित क्षेत्र के बाहर का नुकसान"
+    },
+    "th_new_home": {
+      "allowed": "9 अप्रैल 2024 से 31 दिसंबर 2025 के बीच VAT में रजिस्टर्ड बिल्डर को चुकाई रकम, उस साल जब घर बनकर तैयार हो\nसिर्फ़ पूरे दस लाख वाले हिस्से गिने जाते हैं",
+      "notAllowed": "जनवरी 2026 से चुकाई गई कोई भी रकम\nउन तारीखों से बाहर शुरू हुआ काम, और रेनोवेशन"
+    },
+    "th_art": {
+      "allowed": "राष्ट्रीय, Silpathorn या रजिस्टर्ड कलाकारों की दृश्य कला, टैक्स इनवॉइस के साथ",
+      "notAllowed": "दूसरे कलाकारों की कृतियाँ और स्मृति चिह्न"
+    },
+    "th_political": {
+      "allowed": "थाई नागरिकों का रजिस्टर्ड दल को दिया दान\n2027 से सिर्फ़ e-Donation के ज़रिए",
+      "notAllowed": "कंपनी का दान"
+    },
+    "th_donations_double": {
+      "allowed": "स्कूल, यूनिवर्सिटी, सरकारी अस्पताल, खेल संस्थाएँ और सूचीबद्ध फ़ाउंडेशन\nसिर्फ़ e-Donation के ज़रिए",
+      "notAllowed": "ऐसा दान जो आप नीचे पहले ही गिन चुके हैं"
+    },
+    "th_donations": {
+      "allowed": "मंदिर, फ़ाउंडेशन और चैरिटी, e-Donation के ज़रिए",
+      "notAllowed": "जनवरी 2026 से उनकी कागज़ी रसीदें\nजीवनसाथी का दान, जब जीवनसाथी की आय न हो"
+    },
+    "jp_employment": {
+      "allowed": "वेतन पाने वाले सभी, एक स्केल के अनुसार",
+      "notAllowed": ""
+    },
+    "jp_basic": {
+      "allowed": "सभी लोग, आय बढ़ने पर कम",
+      "notAllowed": ""
+    },
+    "jp_spouse": {
+      "allowed": "कम वेतन वाला कानूनी जीवनसाथी, जब तक आपकी अपनी आय ¥1 करोड़ या उससे कम हो",
+      "notAllowed": ""
+    },
+    "jp_relatives": {
+      "allowed": "16 साल या ज़्यादा उम्र के कम आय वाले रिश्तेदार\n19 से 22 साल और 70 साल के बाद की उम्र में ज़्यादा",
+      "notAllowed": ""
+    },
+    "jp_disability": {
+      "allowed": "आप, या ¥13.6 लाख तक कमाने वाला आपका आश्रित जीवनसाथी या रिश्तेदार\nदिव्यांगता प्रमाणपत्र, या 65 की उम्र से नगरपालिका की मान्यता",
+      "notAllowed": ""
+    },
+    "jp_alone": {
+      "allowed": "अकेले बच्चे की परवरिश करने वाले या विधवा, ¥50 लाख तक की आय पर",
+      "notAllowed": ""
+    },
+    "jp_working_student": {
+      "allowed": "ऐसे छात्र जिनकी अपनी थोड़ी आय है",
+      "notAllowed": ""
+    },
+    "jp_social": {
+      "allowed": "आपका चुकाया पेंशन, स्वास्थ्य, देखभाल और रोज़गार बीमा\nपरिवार का भी, अगर आपने चुकाया हो",
+      "notAllowed": "रिश्तेदार की पेंशन से कटे प्रीमियम"
+    },
+    "jp_ideco": {
+      "allowed": "कैलेंडर वर्ष में आपके खाते से कटे आपके अपने भुगतान",
+      "notAllowed": "जीवनसाथी के iDeCo में भुगतान\nनियोक्ता का योगदान, जो आपकी अपनी सीमा भी घटाता है"
+    },
+    "jp_mutual_aid": {
+      "allowed": "小規模企業共済 में आपके अपने भुगतान",
+      "notAllowed": "किसी और के लिए भुगतान"
+    },
+    "jp_life": {
+      "allowed": "बीमा कंपनी के प्रमाणपत्र में दिए प्रीमियम, 2012 से हुए अनुबंध",
+      "notAllowed": "आपको मिला पॉलिसी डिविडेंड\nपाँच साल से कम की बचत पॉलिसियाँ"
+    },
+    "jp_life_medical": {
+      "allowed": "अस्पताल, कैंसर और देखभाल की पॉलिसियाँ, 2012 से हुए अनुबंध",
+      "notAllowed": "सरकारी स्वास्थ्य बीमा, जो ऊपर गिना जाता है"
+    },
+    "jp_life_pension": {
+      "allowed": "पेंशन राइडर (税制適格特約) वाली पॉलिसियाँ",
+      "notAllowed": "बिना राइडर वाली वेरिएबल एन्युटी"
+    },
+    "jp_earthquake": {
+      "allowed": "आप जिस घर में रहते हैं उसका और आपके सामान का कवर",
+      "notAllowed": "आग के बीमे वाला हिस्सा"
+    },
+    "jp_medical": {
+      "allowed": "साथ रहने वाले परिवार का इलाज, डॉक्टर की लिखी दवाएँ और दाँतों की देखभाल\nअस्पताल जाने का ट्रेन या बस का किराया",
+      "notAllowed": "रूटीन जाँच और विटामिन\nपेट्रोल और पार्किंग"
+    },
+    "jp_self_medication": {
+      "allowed": "इस योजना के निशान वाली दवाएँ, फ़ार्मेसी से",
+      "notAllowed": "इलाज के खर्च के साथ नहीं: इनमें से सिर्फ़ एक गिना जाता है\nऐसा साल जिसमें जाँच या टीका नहीं लगवाया"
+    },
+    "jp_casualty": {
+      "allowed": "आपदा या चोरी से आपका नुकसान, बीमा के बाद",
+      "notAllowed": "धोखाधड़ी\nछुट्टियों के घर और कीमती सामान"
+    },
+    "jp_donations": {
+      "allowed": "Furusato nozei, और मंज़ूर संस्थाओं को दान\nFurusato nozei का ज़्यादातर हिस्सा अगले साल के निवास टैक्स से घटता है, जो यहाँ नहीं दिखता",
+      "notAllowed": "वन-स्टॉप व्यवस्था में दिया दान, अगर आप रिटर्न नहीं भरते\nस्कूल में दाखिले के लिए दी गई रकम"
+    },
+    "jp_npo": {
+      "allowed": "प्रमाणित NPO और जनहित संस्थाएँ, जब क्रेडिट कटौती से बेहतर हो",
+      "notAllowed": "Furusato दान\nऐसा दान जो आप ऊपर पहले ही गिन चुके हैं"
+    },
+    "jp_home_loan": {
+      "allowed": "साल के अंत में लोन की बकाया रकम, आपके कर्जदाता के प्रमाणपत्र से\nजो बचता है वह निवास टैक्स से घटता है, जो यहाँ नहीं दिखता",
+      "notAllowed": "परिवार से लिया गया या दस साल से कम का लोन\nवह साल जब आप घर में नहीं रहते"
+    },
+    "tw_interest": {
+      "allowed": "बैंक जमा का ब्याज, टैक्स से पहले",
+      "notAllowed": "डाकघर की पासबुक का ब्याज\nबॉन्ड और बिल का ब्याज, जिस पर स्रोत पर टैक्स कटता है"
+    },
+    "tw_dividends": {
+      "allowed": "ताइवान की कंपनियों का डिविडेंड, टैक्स से पहले",
+      "notAllowed": "विदेश से डिविडेंड"
+    },
+    "tw_exemption": {
+      "allowed": "आप, आपका जीवनसाथी और हर आश्रित\n70 साल या उससे ऊपर के लिए और आपके अपने नाबालिग बच्चों के लिए ज़्यादा",
+      "notAllowed": ""
+    },
+    "tw_standard": {
+      "allowed": "वे सभी जो इससे ज़्यादा की कटौतियाँ अलग-अलग नहीं गिनाते",
+      "notAllowed": ""
+    },
+    "tw_salary": {
+      "allowed": "वेतन पाने वाला हर कमाने वाला",
+      "notAllowed": ""
+    },
+    "tw_savings": {
+      "allowed": "घर के लिए बैंक जमा का ब्याज",
+      "notAllowed": ""
+    },
+    "tw_disability": {
+      "allowed": "घर में दिव्यांगता कार्ड वाला कोई भी सदस्य",
+      "notAllowed": ""
+    },
+    "tw_preschool": {
+      "allowed": "आपके अपने 6 साल या उससे छोटे बच्चे, दूसरे बच्चे से ज़्यादा",
+      "notAllowed": ""
+    },
+    "tw_care": {
+      "allowed": "देखभाल स्तर 2 से 8 जिसमें सेवाएँ ली गई हों, केयर होम में 90 दिन, या विदेशी देखभालकर्ता रखने की पात्रता\nजब तक किसी आय पर 20%, या डिविडेंड पर 28% टैक्स न लगने लगे",
+      "notAllowed": ""
+    },
+    "tw_living": {
+      "allowed": "बुनियादी जीवन-यापन के खर्च का वह हिस्सा जहाँ तक आपकी बाकी कटौतियाँ नहीं पहुँचतीं",
+      "notAllowed": ""
+    },
+    "tw_rent": {
+      "allowed": "आपके घर का, या पढ़ रहे बच्चे का किराया\nछात्रावास",
+      "notAllowed": "किराया सब्सिडी से कवर हुआ हिस्सा\nव्यवसाय के लिए इस्तेमाल होने वाला या विदेश का घर"
+    },
+    "tw_tuition": {
+      "allowed": "यूनिवर्सिटी या कॉलेज में पढ़ रहे बच्चे की फ़ीस, विदेश में भी",
+      "notAllowed": "आपकी या जीवनसाथी की अपनी फ़ीस\nओपन यूनिवर्सिटी, और पाँच साल के कॉलेज के पहले तीन साल\nजितनी फ़ीस सरकार ने चुकाई"
+    },
+    "tw_social": {
+      "allowed": "आपके, जीवनसाथी, माता-पिता और बच्चों के लिए राष्ट्रीय स्वास्थ्य, श्रम और राष्ट्रीय पेंशन बीमा",
+      "notAllowed": "नियोक्ता का हिस्सा"
+    },
+    "tw_insurance": {
+      "allowed": "जीवन, मेडिकल और दुर्घटना पॉलिसियाँ, हर बीमित व्यक्ति के लिए एक सीमा तक",
+      "notAllowed": "कार और घर का बीमा\nभाई-बहनों की पॉलिसियाँ"
+    },
+    "tw_medical": {
+      "allowed": "घर के किसी भी सदस्य के लिए सरकारी अस्पताल और क्लिनिक, या स्वास्थ्य बीमा से जुड़े अस्पताल और क्लिनिक",
+      "notAllowed": "बीमा से चुकाई गई रकम\nकॉस्मेटिक इलाज और प्रसव के बाद देखभाल केंद्र"
+    },
+    "tw_mortgage": {
+      "allowed": "अपना घर खरीदने वाले बैंक लोन का ब्याज, जहाँ आप में से कोई एक पंजीकृत है, आपकी बचत कटौती से ऊपर",
+      "notAllowed": "रेनोवेशन और कंज़्यूमर लोन\nकिराये पर दिया घर"
+    },
+    "tw_disaster": {
+      "allowed": "तूफ़ान, भूकंप या आग से हुआ नुकसान, टैक्स ऑफ़िस के प्रमाणपत्र के साथ",
+      "notAllowed": "बीमा या राहत राशि से कवर हुई रकम"
+    },
+    "tw_charity": {
+      "allowed": "रजिस्टर्ड चैरिटी, फ़ाउंडेशन और सांस्कृतिक समूह",
+      "notAllowed": "किसी व्यक्ति को दिया दान\nगैर-रजिस्टर्ड समूह"
+    },
+    "tw_government": {
+      "allowed": "सरकारी संस्थाएँ और सेना",
+      "notAllowed": "निजी चैरिटी"
+    },
+    "tw_political": {
+      "allowed": "पंजीकृत उम्मीदवार, हर एक के लिए NT$1,00,000 तक, पार्टियाँ और राजनीतिक समूह",
+      "notAllowed": "ऐसी पार्टियाँ जिन्हें पिछले चुनाव में 1% से कम वोट मिले"
+    },
+    "gb_interest": {
+      "allowed": "बैंकों और building societies का ब्याज",
+      "notAllowed": "ISA का ब्याज"
+    },
+    "gb_dividends": {
+      "allowed": "शेयरों और फ़ंड का डिविडेंड",
+      "notAllowed": "ISA या पेंशन के अंदर का डिविडेंड"
+    },
+    "gb_personal": {
+      "allowed": "सभी लोग, आय £1,00,000 पार करने पर कम",
+      "notAllowed": ""
+    },
+    "gb_marriage": {
+      "allowed": "जीवनसाथी या civil partner से मिला, जब तक आप बेसिक रेट पर टैक्स देते हैं (Scotland में इंटरमीडिएट रेट तक)",
+      "notAllowed": ""
+    },
+    "gb_blind": {
+      "allowed": "गंभीर दृष्टिहीन (severely sight impaired) के रूप में रजिस्टर्ड कोई भी व्यक्ति\nस्कॉटलैंड और उत्तरी आयरलैंड में, कोई भी जो ऐसा काम नहीं कर सकता जिसमें देखने की ज़रूरत होती है",
+      "notAllowed": ""
+    },
+    "gb_subscriptions": {
+      "allowed": "HMRC की List 3 की संस्थाएँ, जैसे नर्सिंग रजिस्टर",
+      "notAllowed": "आजीवन सदस्यता\nनियोक्ता की चुकाई फ़ीस"
+    },
+    "gb_uniform": {
+      "allowed": "आपकी नौकरी के लिए HMRC की तय दर, या आपकी चुकाई धुलाई और मरम्मत",
+      "notAllowed": "रोज़ के कपड़े, चाहे आप उन्हें सिर्फ़ काम के लिए पहनें"
+    },
+    "gb_mileage": {
+      "allowed": "क्लाइंट या दूसरी साइटों तक हर मील के लिए HMRC की दर, नियोक्ता की दी रकम घटाकर",
+      "notAllowed": "घर से दफ़्तर आना-जाना\nदर के ऊपर ईंधन, या कंपनी की कार\nसाल में 10,000 मील के बाद की पूरी दर: वहाँ से 25p, अप्रैल 2027 से 35p"
+    },
+    "gb_travel": {
+      "allowed": "ट्रेन, होटल और सिर्फ़ आपके काम के उपकरण",
+      "notAllowed": "घर से दफ़्तर आना-जाना\nनियोक्ता से वापस मिली रकम"
+    },
+    "gb_home_working": {
+      "allowed": "हफ़्ते की तय रकम, जब आपकी नौकरी में इस्तेमाल लायक दफ़्तर न हो",
+      "notAllowed": "अपनी मर्ज़ी से घर पर काम करना"
+    },
+    "gb_pension": {
+      "allowed": "टैक्स कटे वेतन से personal pension में आपकी जमा रकम",
+      "notAllowed": "नेट पे और salary sacrifice योजनाएँ: ये पहले ही आपके वेतन से कट चुकी हैं\nनियोक्ता का हिस्सा\nसब मिलाकर साल में £60,000 से ज़्यादा, जब तक पिछले तीन सालों की बची गुंजाइश न हो"
+    },
+    "gb_pension_gross": {
+      "allowed": "ऐसी योजना में भुगतान जो खुद कुछ नहीं जोड़ती",
+      "notAllowed": "जिस पर आपके प्रोवाइडर ने पहले ही टॉप-अप कर दिया"
+    },
+    "gb_finance": {
+      "allowed": "किराये पर दिए घरों के मॉर्गेज का ब्याज और लोन फ़ीस",
+      "notAllowed": "लोन के मूलधन की अदायगी"
+    },
+    "gb_eis": {
+      "allowed": "EIS3 प्रमाणपत्र वाले नए शेयर",
+      "notAllowed": "आपके अपने नियोक्ता के शेयर"
+    },
+    "gb_seis": {
+      "allowed": "SEIS3 प्रमाणपत्र वाले नए शेयर",
+      "notAllowed": "किसी और से खरीदे गए शेयर"
+    },
+    "gb_vct": {
+      "allowed": "Venture Capital Trust के नए शेयर",
+      "notAllowed": "किसी और से खरीदे गए शेयर"
+    },
+    "gb_gift_aid": {
+      "allowed": "Gift Aid घोषणा वाले दान",
+      "notAllowed": "इवेंट टिकट, रैफ़ल और सामान"
+    },
+    "gb_shares": {
+      "allowed": "चैरिटी को दिए सूचीबद्ध शेयर या UK की ज़मीन",
+      "notAllowed": "स्पोर्ट्स क्लब को दिया दान"
+    },
+    "ie_dividends": {
+      "allowed": "कटे 25% से पहले का आयरिश डिविडेंड: वह 25% चुकाया हुआ गिना जाता है",
+      "notAllowed": "विदेश से डिविडेंड: वह अन्य आय है\nजमा पर ब्याज और आयरिश फ़ंड, जिन पर अलग से टैक्स लगता है"
+    },
+    "ie_personal": {
+      "allowed": "सभी लोग, साथ में टैक्स भरने वाले जोड़े के लिए दोगुना",
+      "notAllowed": ""
+    },
+    "ie_work_credit": {
+      "allowed": "वेतन या मुनाफ़े वाले आप दोनों में से हर एक",
+      "notAllowed": ""
+    },
+    "ie_widowed": {
+      "allowed": "विधवा या विधुर व्यक्ति जिसे single parent क्रेडिट न मिलता हो",
+      "notAllowed": ""
+    },
+    "ie_single_parent": {
+      "allowed": "आपके साथ रहने वाला बच्चा, और चौड़ा standard band",
+      "notAllowed": ""
+    },
+    "ie_home_carer": {
+      "allowed": "घर पर देखभाल करने वाला जीवनसाथी, जब यह चौड़े band से बेहतर हो",
+      "notAllowed": ""
+    },
+    "ie_incapacitated": {
+      "allowed": "हर वह बच्चा जो हमेशा के लिए अपना खर्च उठाने में असमर्थ है",
+      "notAllowed": ""
+    },
+    "ie_relatives": {
+      "allowed": "थोड़ी आय वाले रिश्तेदार जिनका खर्च आप उठाते हैं",
+      "notAllowed": ""
+    },
+    "ie_age": {
+      "allowed": "आप या आपका जीवनसाथी, 65 या उससे ज़्यादा उम्र का",
+      "notAllowed": ""
+    },
+    "ie_blind": {
+      "allowed": "आँखों के विशेषज्ञ के प्रमाणपत्र के साथ",
+      "notAllowed": ""
+    },
+    "ie_landlord": {
+      "allowed": "किराये के मुनाफ़े का पाँचवाँ हिस्सा, एक सीमा तक",
+      "notAllowed": ""
+    },
+    "ie_health": {
+      "allowed": "GP, कंसल्टेंट और अस्पताल के बिल, डॉक्टर की लिखी दवाएँ\nक्राउन, रूट कैनाल और ब्रेसेस, Form Med 2 के साथ",
+      "notAllowed": "फ़िलिंग, सफ़ाई, आँखों की जाँच और चश्मे\nबीमा से वापस मिली रकम"
+    },
+    "ie_rent": {
+      "allowed": "आपका घर, या पढ़ाई के सत्र के दौरान पढ़ रहे बच्चे का घर",
+      "notAllowed": "डिपॉज़िट और बिल\nHAP या RAS वाली किरायेदारी, या जिनमें कोई रिश्तेदार मकान मालिक हो"
+    },
+    "ie_tuition": {
+      "allowed": "ट्यूशन और स्टूडेंट कंट्रीब्यूशन\nसालाना तय रकम से ऊपर का हिस्सा ही गिना जाता है",
+      "notAllowed": "रजिस्ट्रेशन और परीक्षा फ़ीस\nग्रांट या नियोक्ता से चुकाई रकम"
+    },
+    "ie_mortgage": {
+      "allowed": "आपके मुख्य घर पर 2022 के मुकाबले कितना ज़्यादा ब्याज चुकाया\n2022 के अंत में €80,000 से €5,00,000 की बकाया रकम",
+      "notAllowed": "किराये पर दी संपत्ति\nपूरा ब्याज नहीं: सिर्फ़ बढ़त गिनी जाती है"
+    },
+    "ie_employer_insurance": {
+      "allowed": "आपके और आपके परिवार के लिए नियोक्ता का चुकाया प्रीमियम",
+      "notAllowed": "आपकी खुद चुकाई पॉलिसी: वह पहले से सस्ती है"
+    },
+    "ie_pension": {
+      "allowed": "आपके खुद चुकाए AVC, PRSA या RAC",
+      "notAllowed": "जो पेरोल में टैक्स से पहले ही कट चुका है\nनियोक्ता का योगदान\nMy Future Fund"
+    },
+    "ie_flat_rate": {
+      "allowed": "Revenue की सूची में आपकी नौकरी की तय रकम, जैसे नर्स या शिक्षक",
+      "notAllowed": "सूची में न होने वाली नौकरियाँ"
+    },
+    "ie_remote": {
+      "allowed": "जिन दिनों आपने घर से काम किया, उनकी बिजली, हीटिंग और ब्रॉडबैंड",
+      "notAllowed": "लैपटॉप और फ़र्नीचर\nइसके लिए नियोक्ता का दिया हिस्सा"
+    },
+    "ie_work_costs": {
+      "allowed": "कानूनी रजिस्ट्रेशन, औज़ार और यूनिफ़ॉर्म जो आपकी नौकरी में ज़रूरी हैं",
+      "notAllowed": "घर से दफ़्तर आना-जाना, कोर्स और यूनियन फ़ीस"
+    },
+    "ie_nursing_home": {
+      "allowed": "24 घंटे नर्सिंग वाली देखभाल की आपकी चुकाई फ़ीस",
+      "notAllowed": "Fair Deal में HSE का हिस्सा"
+    },
+    "ie_carer": {
+      "allowed": "अक्षम रिश्तेदार की देखभाल के लिए रखा गया व्यक्ति",
+      "notAllowed": "हाउसकीपर\nजो खर्च HSE ने चुकाया"
+    },
+    "ie_income_protection": {
+      "allowed": "मंज़ूर पॉलिसियाँ जो बीमार होने पर आपके वेतन की भरपाई करती हैं",
+      "notAllowed": "पेरोल ने टैक्स से पहले जो प्रीमियम पहले ही काटा"
+    },
+    "ie_maintenance": {
+      "allowed": "अदालत के आदेश या deed के तहत पूर्व पार्टनर को भुगतान",
+      "notAllowed": "बच्चों के लिए भुगतान\nस्वैच्छिक भुगतान"
+    },
+    "us_interest": {
+      "allowed": "बैंक ब्याज और वह डिविडेंड जिस पर आपकी सामान्य दर से टैक्स लगता है",
+      "notAllowed": "म्युनिसिपल बॉन्ड का ब्याज"
+    },
+    "us_dividends": {
+      "allowed": "आपके 1099-DIV का Box 1b\nएक साल से ज़्यादा रखी संपत्ति पर लाभ",
+      "notAllowed": "एक साल या उससे कम रखी संपत्ति पर लाभ"
+    },
+    "us_standard": {
+      "allowed": "वे सभी जो इससे ज़्यादा की कटौतियाँ अलग-अलग नहीं गिनाते\n65 साल की उम्र पर या दृष्टिहीन होने पर ज़्यादा",
+      "notAllowed": ""
+    },
+    "us_senior": {
+      "allowed": "आप या आपका जीवनसाथी, 65 या उससे ज़्यादा उम्र का, ऊँची आय पर कम",
+      "notAllowed": ""
+    },
+    "us_se_half": {
+      "allowed": "स्वरोज़गार टैक्स देने वाला कोई भी",
+      "notAllowed": ""
+    },
+    "us_qbi": {
+      "allowed": "व्यवसाय के मुनाफ़े का पाँचवाँ हिस्सा\nबिना कर्मचारियों वाले के लिए लगभग $2,00,000 की आय (जोड़े के लिए $4,00,000) से ऊपर कम, और कानून, स्वास्थ्य, कंसल्टिंग या फ़ाइनेंस में सबसे कम",
+      "notAllowed": ""
+    },
+    "us_children": {
+      "allowed": "17 साल से छोटे बच्चे जिनके पास Social Security number है\nअन्य आश्रितों के लिए कम रकम",
+      "notAllowed": ""
+    },
+    "us_earned_income": {
+      "allowed": "कम वेतन या मुनाफ़ा, ज़्यादातर बच्चों वाले परिवारों के लिए\nबिना बच्चों के, 25 से 64 साल की उम्र में\nटैक्स बाकी न होने पर भी रकम मिलती है",
+      "notAllowed": ""
+    },
+    "us_charity": {
+      "allowed": "चैरिटी को कार्ड, चेक या पेरोल से दिया दान\nकुछ दान अलग-अलग गिनाए बिना भी गिने जाते हैं",
+      "notAllowed": "लोगों या राजनीतिक अभियानों को दिया दान\nरैफ़ल टिकट"
+    },
+    "us_goods": {
+      "allowed": "चैरिटी को दिए कपड़े, फ़र्नीचर और अन्य सामान, उनकी मौजूदा कीमत पर\nएक साल से ज़्यादा रखे शेयर, आपकी आय के 30% तक",
+      "notAllowed": "आपका समय\nखराब हालत की चीज़ें"
+    },
+    "us_mortgage": {
+      "allowed": "आपका घर खरीदने, बनाने या सुधारने के लिए लिए गए $7,50,000 तक के लोन का ब्याज",
+      "notAllowed": "लोन के मूलधन की अदायगी\nकिसी और काम पर खर्च हुए equity loan"
+    },
+    "us_salt": {
+      "allowed": "राज्य का आय या बिक्री टैक्स, और प्रॉपर्टी टैक्स",
+      "notAllowed": "फ़ेडरल और पेरोल टैक्स\nसेवाओं के शुल्क"
+    },
+    "us_medical": {
+      "allowed": "डॉक्टर, दंत चिकित्सक, दवाएँ और आपके खुद चुकाए प्रीमियम",
+      "notAllowed": "कॉस्मेटिक सर्जरी\nटैक्स से पहले आपके वेतन से कटे प्रीमियम"
+    },
+    "us_ira": {
+      "allowed": "साल के भुगतान, फ़ाइलिंग की अंतिम तिथि तक",
+      "notAllowed": "Roth IRA और 401(k) के भुगतान"
+    },
+    "us_student_loan": {
+      "allowed": "आपके 1098-E में दिया ब्याज",
+      "notAllowed": "लोन के मूलधन की अदायगी\nपरिवार से लिए लोन"
+    },
+    "us_hsa": {
+      "allowed": "जो आपने खुद जमा किया",
+      "notAllowed": "जो आपके नियोक्ता या पेरोल ने जमा किया\nMedicare वाले महीने"
+    },
+    "us_educator": {
+      "allowed": "शुरुआती बाल शिक्षा से कक्षा 12 तक के शिक्षकों और सहायकों के लिए कक्षा का सामान",
+      "notAllowed": "होमस्कूलिंग"
+    },
+    "us_se_health": {
+      "allowed": "आपके और आपके परिवार के प्रीमियम",
+      "notAllowed": "वे महीने जब काम की जगह की योजना आपके लिए उपलब्ध थी"
+    },
+    "us_se_pension": {
+      "allowed": "आपके व्यवसाय के लिए SEP IRA में आपका भुगतान",
+      "notAllowed": "Roth प्लान\nआपके कर्मचारियों के लिए भुगतान, जो व्यवसाय का खर्च है"
+    },
+    "us_solo_401k": {
+      "allowed": "मालिक के तौर पर और कर्मचारी के तौर पर आपका भुगतान, जब जीवनसाथी के अलावा कोई स्टाफ़ न हो",
+      "notAllowed": "Roth प्लान\nसालाना सीमा का वह हिस्सा जो आपने नौकरी के 401(k) में इस्तेमाल किया"
+    },
+    "us_overtime": {
+      "allowed": "डेढ़ गुना वेतन का अतिरिक्त आधा हिस्सा, आपके W-2 के box 12 में",
+      "notAllowed": "छुट्टी का वेतन\nऐसा ओवरटाइम जो सिर्फ़ अनुबंध से मिलता है"
+    },
+    "us_tips": {
+      "allowed": "IRS की सूची की नौकरियों में नकद और कार्ड से मिली टिप",
+      "notAllowed": "अपने आप जुड़ने वाला सर्विस चार्ज\nआपके अपने व्यवसाय के मुनाफ़े से ज़्यादा की टिप"
+    },
+    "us_car_loan": {
+      "allowed": "आपके अपने इस्तेमाल की नई, US में असेंबल हुई कार, 2025 से लिए लोन पर",
+      "notAllowed": "पुरानी और लीज़ की कारें"
+    },
+    "us_child_care": {
+      "allowed": "डे केयर, आया या डे कैंप, ताकि आप काम कर सकें",
+      "notAllowed": "रात भर के कैंप और स्कूल फ़ीस\nकेयर FSA ने जो चुकाया"
+    },
+    "us_college": {
+      "allowed": "कम से कम आधे समय पढ़ने वाले छात्र की ट्यूशन, फ़ीस और कोर्स की किताबें",
+      "notAllowed": "रहना, खाना और आना-जाना\nआपके टैक्स से ज़्यादा की वापसी, 24 साल से कम उम्र के ज़्यादातर छात्रों के लिए"
+    },
+    "us_learning": {
+      "allowed": "बाद के किसी भी साल, ग्रेजुएट स्कूल या नौकरी के हुनर की ट्यूशन",
+      "notAllowed": "ऐसा छात्र जिसके लिए आप कॉलेज क्रेडिट क्लेम करते हैं"
+    },
+    "us_saver": {
+      "allowed": "कम आय पर IRA या 401(k) में आपका जमा किया",
+      "notAllowed": "फ़ुल-टाइम छात्र और आश्रित"
+    },
+    "au_standard": {
+      "allowed": "वेतन पाने वाले सभी, आपके क्लेम किए काम के खर्च घटाकर",
+      "notAllowed": ""
+    },
+    "au_low_income": {
+      "allowed": "कम आय पर, ATO के हिसाब से",
+      "notAllowed": ""
+    },
+    "au_worker": {
+      "allowed": "वेतन या व्यवसाय पर टैक्स देने वाला कोई भी",
+      "notAllowed": ""
+    },
+    "au_senior": {
+      "allowed": "Age Pension की उम्र और कम आय",
+      "notAllowed": ""
+    },
+    "au_small_business": {
+      "allowed": "आपके व्यवसाय के मुनाफ़े पर टैक्स का एक हिस्सा",
+      "notAllowed": ""
+    },
+    "au_zone": {
+      "allowed": "दूर-दराज़ के zone में आपका आम घर\nआश्रितों के लिए ATO और जोड़ता है",
+      "notAllowed": ""
+    },
+    "au_home": {
+      "allowed": "ATO की प्रति घंटा दर में बिजली, इंटरनेट, फ़ोन और स्टेशनरी शामिल हैं\nआपके घंटों का लॉग और हर खर्च का एक बिल",
+      "notAllowed": "किराया और होम लोन का ब्याज\nफ़ोन या इंटरनेट का दूसरी बार क्लेम"
+    },
+    "au_car": {
+      "allowed": "क्लाइंट तक या दो नौकरियों के बीच ड्राइविंग, हर कार के लिए 5,000 km तक\nलॉगबुक के साथ और ज़्यादा, कार के असल खर्च के हिसाब से",
+      "notAllowed": "घर से काम तक\nनियोक्ता की दी कार"
+    },
+    "au_travel": {
+      "allowed": "काम के लिए हवाई टिकट, टैक्सी और टोल\nरात भर की यात्राओं में होटल और खाना",
+      "notAllowed": "घर से दफ़्तर आना-जाना\nनियोक्ता से वापस मिली रकम"
+    },
+    "au_clothing": {
+      "allowed": "लोगो वाली यूनिफ़ॉर्म, सेफ़्टी बूट और सुरक्षात्मक कपड़े\nउनकी धुलाई",
+      "notAllowed": "सूट और सादी काली पतलून"
+    },
+    "au_study": {
+      "allowed": "आपकी मौजूदा नौकरी के लिए कोर्स की फ़ीस और पाठ्यपुस्तकें",
+      "notAllowed": "HECS-HELP की रकम और लोन की अदायगी\nनए करियर की पढ़ाई"
+    },
+    "au_tools": {
+      "allowed": "औज़ार और उपकरण, जितना हिस्सा आप काम में इस्तेमाल करते हैं\nमहँगी चीज़ें हर साल थोड़ी-थोड़ी",
+      "notAllowed": "जो कुछ आपके नियोक्ता ने खरीदा\nचाइल्डकेयर और जुर्माने"
+    },
+    "au_union": {
+      "allowed": "यूनियन की सदस्यता फ़ीस और पेशेवर सदस्यताएँ\nये मानक कटौती के ऊपर भी गिनी जाती हैं",
+      "notAllowed": "सोशल क्लब की फ़ीस"
+    },
+    "au_tax_agent": {
+      "allowed": "रजिस्टर्ड एजेंट की फ़ीस\nटैक्स सॉफ़्टवेयर",
+      "notAllowed": "जुर्माने और ATO का ब्याज"
+    },
+    "au_super": {
+      "allowed": "आपके बैंक खाते से आपके अपने फ़ंड में भुगतान\nफ़ंड ने आपका notice of intent कन्फ़र्म कर दिया है\nआय और super मिलाकर $250,000 से ऊपर होने पर 15% और अलग से लगता है",
+      "notAllowed": "Salary sacrifice और नियोक्ता का हिस्सा\n67 साल से, जब तक आपने 30 दिनों में 40 घंटे काम न किया हो; 75 साल से बिल्कुल नहीं"
+    },
+    "au_income_protection": {
+      "allowed": "ऐसा कवर जो काम न कर पाने पर आपके वेतन की भरपाई करता है",
+      "notAllowed": "जीवन या trauma कवर\nsuper के अंदर चुकाए प्रीमियम"
+    },
+    "au_investment_costs": {
+      "allowed": "शेयर खरीदने के लिए लिए गए लोन का ब्याज\nखाता रखरखाव फ़ीस",
+      "notAllowed": "पहली निवेश योजना की फ़ीस"
+    },
+    "au_donations": {
+      "allowed": "DGR दर्जे वाली चैरिटी\nकार्यस्थल के ज़रिए दान",
+      "notAllowed": "रैफ़ल टिकट और क्राउडफ़ंडिंग\nपरिवार को दिया दान"
+    },
+    "au_political": {
+      "allowed": "रजिस्टर्ड पार्टियों को दान और सदस्यता फ़ीस, $1,500 तक\nनिर्दलीयों को दान, $1,500 तक",
+      "notAllowed": "किसी व्यवसाय का दान"
+    },
+    "au_spouse_super": {
+      "allowed": "जीवनसाथी के फ़ंड में टैक्स के बाद आपके अपने भुगतान",
+      "notAllowed": "आपके पहले किए योगदान का बँटवारा"
+    },
+    "au_benefits": {
+      "allowed": "JobSeeker, Youth Allowance या Austudy, आपकी अन्य आय में भी",
+      "notAllowed": "Age Pension और परिवार के भुगतान"
+    },
+    "au_private_health": {
+      "allowed": "अस्पताल या extras के वे प्रीमियम जो आपने rebate घटाए बिना चुकाए",
+      "notAllowed": "वे प्रीमियम जो आपके बीमाकर्ता ने पहले ही घटा दिए\nLifetime loading और इलाज के बिल"
+    },
+    "au_franking": {
+      "allowed": "आपके डिविडेंड स्टेटमेंट के क्रेडिट, आपकी अन्य आय में भी",
+      "notAllowed": "45 दिन से कम रखे शेयर, जब आपके क्रेडिट साल में $5,000 तक पहुँच जाएँ"
+    },
+    "ca_basic": {
+      "allowed": "सभी लोग, ऊँची आय पर कम",
+      "notAllowed": ""
+    },
+    "ca_employment": {
+      "allowed": "नौकरी करने वाले सभी लोग",
+      "notAllowed": ""
+    },
+    "ca_contributions": {
+      "allowed": "आपके T4 पर आपके योगदान का बुनियादी हिस्सा",
+      "notAllowed": ""
+    },
+    "ca_cpp": {
+      "allowed": "आपके CPP योगदान का बढ़ाया गया हिस्सा",
+      "notAllowed": ""
+    },
+    "ca_spouse": {
+      "allowed": "कम या बिना आय वाला पार्टनर",
+      "notAllowed": ""
+    },
+    "ca_eligible": {
+      "allowed": "आपके साथ रहने वाला एक बच्चा, जब आपका कोई पार्टनर न हो",
+      "notAllowed": ""
+    },
+    "ca_age": {
+      "allowed": "65 या उससे ज़्यादा उम्र, आय बढ़ने पर कम",
+      "notAllowed": ""
+    },
+    "ca_pension": {
+      "allowed": "निजी पेंशन या RRIF के भुगतान",
+      "notAllowed": ""
+    },
+    "ca_disability": {
+      "allowed": "T2201 मंज़ूर होने वाला कोई भी, और बच्चे से आगे बढ़ाया गया हिस्सा",
+      "notAllowed": ""
+    },
+    "ca_manitoba": {
+      "allowed": "आप, आपका साथी और बच्चे; आय बढ़ने पर कम मिलता है",
+      "notAllowed": ""
+    },
+    "ca_saskatchewan": {
+      "allowed": "18 साल से छोटे हर बच्चे के लिए\nआप, 65 साल से",
+      "notAllowed": ""
+    },
+    "ca_home_buyers": {
+      "allowed": "आपका पहला घर, जिस साल आपने उसे खरीदा\nघर के लिए एक ही रकम, जो उसे खरीदने वाले सब आपस में बाँटते हैं",
+      "notAllowed": ""
+    },
+    "ca_workers_benefit": {
+      "allowed": "कम वेतन या मुनाफ़ा, 19 साल से\nटैक्स बाकी न होने पर भी रकम मिलती है",
+      "notAllowed": ""
+    },
+    "ca_rrsp": {
+      "allowed": "आपका अपना या जीवनसाथी का RRSP\nअगले साल के पहले 60 दिनों के भुगतान भी गिने जाते हैं",
+      "notAllowed": "TFSA में जमा\nHome Buyers’ Plan की अदायगी"
+    },
+    "ca_fhsa": {
+      "allowed": "31 दिसंबर तक आपके अपने FHSA में भुगतान",
+      "notAllowed": "RRSP से ट्रांसफ़र"
+    },
+    "ca_child_care": {
+      "allowed": "डे केयर, आया या डे कैंप, ताकि आप काम कर सकें\nकम कमाने वाले पार्टनर के क्लेम में",
+      "notAllowed": "स्कूल की फ़ीस और खेल की कक्षाएँ\n18 साल से कम उम्र का रिश्तेदार देखभाल करने वाले के रूप में\n17 साल के बच्चे की देखभाल"
+    },
+    "ca_union": {
+      "allowed": "सालाना फ़ीस, आपके T4 के box 44 में या रसीद पर",
+      "notAllowed": "सदस्यता शुल्क और लाइसेंस"
+    },
+    "ca_home_office": {
+      "allowed": "किराये, बिजली, हीटिंग और इंटरनेट का काम वाला हिस्सा\nआपके नियोक्ता ने T2200 पर दस्तखत किए हों",
+      "notAllowed": "होम लोन का ब्याज\nफ़र्नीचर"
+    },
+    "ca_moving": {
+      "allowed": "नई नौकरी या फ़ुल-टाइम पढ़ाई के कम से कम 40 km और पास नया घर",
+      "notAllowed": "नियोक्ता से वापस मिली रकम"
+    },
+    "ca_investment_costs": {
+      "allowed": "आय कमाने के लिए उधार लिए पैसे का ब्याज\nटैक्स वाले खातों की फ़ीस",
+      "notAllowed": "RRSP, FHSA या TFSA की फ़ीस\nट्रेडिंग कमीशन\nऐसी चीज़ के लिए लोन जिससे सिर्फ़ कैपिटल गेन मिल सकता है"
+    },
+    "ca_medical": {
+      "allowed": "दंत चिकित्सक, दवाएँ, चश्मे और निजी स्वास्थ्य प्रीमियम\nसाल में खत्म होने वाले कोई भी 12 महीने",
+      "notAllowed": "जिम और विटामिन\nजो किसी योजना ने वापस चुकाया"
+    },
+    "ca_training": {
+      "allowed": "आपके कोर्स की फ़ीस का आधा, आपके notice of assessment की सीमा तक\nयह फ़ीस ट्यूशन में भी दर्ज करें",
+      "notAllowed": "26 साल से छोटा या 65 से बड़ा कोई भी"
+    },
+    "ca_tuition": {
+      "allowed": "आपके T2202 की या विदेश के प्रमाणपत्र की फ़ीस",
+      "notAllowed": "किताबें और आवास\nनियोक्ता से चुकाई रकम"
+    },
+    "ca_student_loan": {
+      "allowed": "सरकारी स्टूडेंट लोन का ब्याज",
+      "notAllowed": "बैंक लोन और क्रेडिट लाइन\nलोन के मूलधन की अदायगी"
+    },
+    "ca_accessibility": {
+      "allowed": "रैंप, ग्रैब बार और walk-in शॉवर",
+      "notAllowed": "मरम्मत और उपकरण\nवह खर्च जो आप इलाज के खर्च में भी क्लेम करते हैं"
+    },
+    "ca_dividends": {
+      "allowed": "आपके T5 (box 12 और 26) का फ़ेडरल क्रेडिट\nआपका प्रांत भी एक देता है, जो यहाँ नहीं गिना जाता",
+      "notAllowed": "विदेशी डिविडेंड"
+    },
+    "ca_educator": {
+      "allowed": "शिक्षक या बचपन की शिक्षा के educator ने जो सामान खरीदा\nवह कंप्यूटर या प्रिंटर जो स्कूल ने नहीं दिया",
+      "notAllowed": "फ़र्नीचर\nस्कूल ने जो वापस चुकाया"
+    },
+    "ca_support_worker": {
+      "allowed": "नियोक्ता से personal support work प्रमाणित वेतन",
+      "notAllowed": "दूसरी नौकरियों का वेतन"
+    },
+    "ca_donations": {
+      "allowed": "रजिस्टर्ड चैरिटी, आधिकारिक रसीद के साथ",
+      "notAllowed": "लोगों को दिया दान\nरैफ़ल टिकट"
+    },
+    "ca_political": {
+      "allowed": "फ़ेडरल पार्टियाँ और उम्मीदवार, आधिकारिक रसीद के साथ",
+      "notAllowed": "प्रांतीय पार्टियाँ, जिनका अपना क्रेडिट है"
+    },
+    "de_work_lump": {
+      "allowed": "वेतन पाने वाले सभी, आपके क्लेम किए काम के खर्च घटाकर",
+      "notAllowed": ""
+    },
+    "de_special_lump": {
+      "allowed": "वे सभी जिनके पास दान, चाइल्डकेयर या ऐसे खर्च नहीं हैं",
+      "notAllowed": ""
+    },
+    "de_single_parent": {
+      "allowed": "घर में कोई और वयस्क नहीं\nहर अगले बच्चे के लिए ज़्यादा",
+      "notAllowed": ""
+    },
+    "de_disability": {
+      "allowed": "आपके नोटिस की डिग्री के अनुसार, देखभाल के असल खर्च की जगह",
+      "notAllowed": ""
+    },
+    "de_carer": {
+      "allowed": "घर पर बिना वेतन की देखभाल, देखभाल ग्रेड के अनुसार",
+      "notAllowed": ""
+    },
+    "de_students": {
+      "allowed": "घर से दूर रहकर ट्रेनिंग कर रहा वयस्क बच्चा",
+      "notAllowed": ""
+    },
+    "de_children": {
+      "allowed": "तब गिने जाते हैं जब वे child benefit से ज़्यादा बचाते हैं, और तब child benefit घटा दिया जाता है",
+      "notAllowed": ""
+    },
+    "de_commute": {
+      "allowed": "काम तक एक तरफ़ का रास्ता, हर पूरे किलोमीटर और दफ़्तर के दिन के लिए\nअपनी कार से बिना सीमा; ट्रेन, बस या साइकिल से €4,500 तक, या टिकट अगर वे ज़्यादा महँगे हों",
+      "notAllowed": "वापसी का रास्ता\nघर पर बिताए दिन"
+    },
+    "de_home_office": {
+      "allowed": "वे दिन जब आपने ज़्यादातर घर से काम किया, सूची के अनुसार",
+      "notAllowed": "वे दिन जब आप दफ़्तर भी गए, जब तक वहाँ आपकी डेस्क न हो"
+    },
+    "de_work_costs": {
+      "allowed": "लैपटॉप, कोर्स, नौकरी के आवेदन और काम की यात्राएँ",
+      "notAllowed": "रोज़ के कपड़े\nनियोक्ता से वापस मिली रकम"
+    },
+    "de_second_home": {
+      "allowed": "किराया और खर्चे, महीने में €1,000 तक\nहर हफ़्ते एक बार घर आने-जाने का सफ़र",
+      "notAllowed": "माता-पिता के साथ मुख्य घर, जहाँ आप कोई खर्च साझा नहीं करते"
+    },
+    "de_union": {
+      "allowed": "ट्रेड यूनियन की फ़ीस, तय रकम के ऊपर",
+      "notAllowed": "पेशेवर संघ: ये काम के खर्च हैं"
+    },
+    "de_pension": {
+      "allowed": "आपका अपना हिस्सा, आपके प्रमाणपत्र की line 23",
+      "notAllowed": "नियोक्ता का हिस्सा"
+    },
+    "de_basisrente": {
+      "allowed": "प्रमाणित बुनियादी पेंशन में आपका भुगतान",
+      "notAllowed": "सामान्य निजी पेंशन योजनाएँ"
+    },
+    "de_health": {
+      "allowed": "कानूनी कवर, line 25\nबुनियादी निजी कवर, नियोक्ता का हिस्सा घटाकर",
+      "notAllowed": "प्राइवेट कमरे जैसे एक्स्ट्रा"
+    },
+    "de_care": {
+      "allowed": "आपका अपना हिस्सा, आपके प्रमाणपत्र की line 26",
+      "notAllowed": "नियोक्ता का हिस्सा"
+    },
+    "de_insurance": {
+      "allowed": "बेरोज़गारी बीमा (line 27)\nदेयता, दुर्घटना, दिव्यांगता और टर्म जीवन बीमा",
+      "notAllowed": "घरेलू सामान, कानूनी और कार के नुकसान का बीमा"
+    },
+    "de_church_tax": {
+      "allowed": "साल में जो आपने चुकाया, रिफ़ंड घटाकर",
+      "notAllowed": "तय दर पर टैक्स वाले निवेश पर चर्च टैक्स"
+    },
+    "de_childcare": {
+      "allowed": "नर्सरी, चाइल्डमाइंडर या स्कूल के बाद की देखभाल, ट्रांसफ़र से चुकाई",
+      "notAllowed": "भोजन, क्लास और खेल\nनकद"
+    },
+    "de_school": {
+      "allowed": "EU या EEA का मान्यता प्राप्त निजी स्कूल",
+      "notAllowed": "बोर्डिंग और भोजन\nयूनिवर्सिटी"
+    },
+    "de_first_training": {
+      "allowed": "आपकी पहली ट्रेनिंग की फ़ीस, सामग्री और यात्रा",
+      "notAllowed": "बाद की ट्रेनिंग: वह काम का खर्च है"
+    },
+    "de_medical": {
+      "allowed": "दंत चिकित्सक, डॉक्टर की लिखी दवाएँ, चश्मे और केयर होम\nयात्रा के लिए तय €900, अगर विकलांगता का स्तर 80 हो, या G निशान के साथ 70; aG, H, Bl या TBl होने पर €4,500",
+      "notAllowed": "बीमा से चुकाई रकम\nडाइट का खाना और तलाक के खर्च"
+    },
+    "de_support": {
+      "allowed": "ज़रूरतमंद माता-पिता या वयस्क बच्चे को बैंक ट्रांसफ़र",
+      "notAllowed": "ऐसा बच्चा जिसके लिए आपको child benefit मिलता है\nउनकी अपनी आय का €624 से ऊपर का हिस्सा"
+    },
+    "de_household": {
+      "allowed": "सफ़ाईकर्मी, माली या देखभालकर्ता, ट्रांसफ़र से चुकाए",
+      "notAllowed": "सामग्री\nनकद\nमिनी-जॉब वाले सहायक का साल में €2,550 से ऊपर का हिस्सा"
+    },
+    "de_craftsmen": {
+      "allowed": "आपके घर के काम की मज़दूरी और यात्रा",
+      "notAllowed": "सामग्री और नई इमारत\nसरकारी सब्सिडी वाला काम"
+    },
+    "de_energy": {
+      "allowed": "इन्सुलेशन, खिड़कियों या हीटिंग का पूरा खर्च: तीनों सालों में से हर साल दोबारा दर्ज करें, तीसरे साल उसका सात में से छह हिस्सा, ज़्यादा से ज़्यादा €171,428\nआपका अपना घर, जो 10 साल से ज़्यादा पुराना हो",
+      "notAllowed": "किराये पर दिया घर\nसरकारी सब्सिडी वाला काम"
+    },
+    "de_energy_2027": {
+      "allowed": "इन्सुलेशन, खिड़कियों या हीटिंग का पूरा खर्च: तीनों सालों में से हर साल दोबारा दर्ज करें\nआपका अपना घर, जो 10 साल से ज़्यादा पुराना हो",
+      "notAllowed": "किराये पर दिया घर\nसरकारी सब्सिडी वाला काम"
+    },
+    "de_donations": {
+      "allowed": "चैरिटी, चर्च और फ़ाउंडेशन",
+      "notAllowed": "स्पोर्ट्स क्लब की फ़ीस\nलॉटरी टिकट"
+    },
+    "de_party": {
+      "allowed": "राजनीतिक पार्टी को दान और सदस्यता फ़ीस",
+      "notAllowed": "वे पार्टियाँ जिन्हें सरकारी फ़ंडिंग से बाहर रखा गया है"
+    },
+    "fr_ten": {
+      "allowed": "वेतन पाने वाले सभी, हर कोई अपने-अपने लिए",
+      "notAllowed": ""
+    },
+    "fr_pension_ten": {
+      "allowed": "पेंशन और आपको मिला गुज़ारा भत्ता",
+      "notAllowed": ""
+    },
+    "fr_elder": {
+      "allowed": "आप दोनों में से हर एक, मामूली आय पर",
+      "notAllowed": ""
+    },
+    "fr_family": {
+      "allowed": "पहले दो बच्चों में से हर एक के लिए आधा हिस्सा, फिर पूरा\nदिव्यांगता होने पर, या अकेले बच्चे पालने पर ज़्यादा",
+      "notAllowed": ""
+    },
+    "fr_rebate": {
+      "allowed": "वे सभी जिनका टैक्स कम है (décote)",
+      "notAllowed": ""
+    },
+    "fr_real_costs": {
+      "allowed": "आना-जाना, सरकारी स्केल के अनुसार\nघर से बाहर भोजन, काम के कपड़े और कोर्स",
+      "notAllowed": "हर तरफ़ 40 km से ज़्यादा, बिना किसी कारण के\nनियोक्ता से वापस मिली रकम"
+    },
+    "fr_home_help": {
+      "allowed": "आपके घर में सफ़ाई, ट्यूशन या बच्चों की देखभाल",
+      "notAllowed": "नकद\nवह क्रेडिट जो आपके बिल से पहले ही घट चुका है\nबागवानी का €5,000, IT मदद का €3,000 या छोटी मरम्मत का €500 से ज़्यादा"
+    },
+    "fr_childcare": {
+      "allowed": "नर्सरी, रजिस्टर्ड चाइल्डमाइंडर या स्कूल के बाद की देखभाल",
+      "notAllowed": "भोजन\n1 जनवरी को 6 साल या उससे ज़्यादा उम्र के बच्चे"
+    },
+    "fr_plan": {
+      "allowed": "आपके अपने स्वैच्छिक भुगतान",
+      "notAllowed": "70 साल की उम्र से किए भुगतान\nवे भुगतान जिन्हें आपने न घटाने का चुना"
+    },
+    "fr_maintenance": {
+      "allowed": "दूसरे अभिभावक के साथ रहने वाला बच्चा\nज़रूरतमंद माता या पिता, या अदालती फ़ैसले से पूर्व जीवनसाथी",
+      "notAllowed": "साझा कस्टडी\nमिलने जाने का खर्च"
+    },
+    "fr_adult_child": {
+      "allowed": "ज़रूरतमंद बच्चे को किराया, खाना और ट्रांसफ़र",
+      "notAllowed": "ऐसा बच्चा जो आपके अपने रिटर्न में शामिल है"
+    },
+    "fr_union": {
+      "allowed": "कर्मचारियों और पेंशनभोगियों की यूनियनें, सदस्य के अपने वेतन या पेंशन के 1% तक",
+      "notAllowed": "वह चंदा जिसे आप असल काम के खर्चों में पहले ही गिन चुके हैं"
+    },
+    "fr_sme": {
+      "allowed": "गैर-सूचीबद्ध कंपनी के नए शेयर, नकद रकम से खरीदे",
+      "notAllowed": "सूचीबद्ध शेयर\nपाँच साल के अंदर दोबारा बेचे गए शेयर"
+    },
+    "fr_gifts_aid": {
+      "allowed": "ज़रूरतमंद लोगों के लिए मुफ़्त भोजन, देखभाल या आवास\nघरेलू हिंसा के पीड़ितों की मदद",
+      "notAllowed": "ऐसा दान जिसके बदले आपको कुछ मिलता है"
+    },
+    "fr_gifts": {
+      "allowed": "शोध, कला, खेल, धर्म और अन्य चैरिटी",
+      "notAllowed": "खरीदारी और रैफ़ल टिकट"
+    },
+    "fr_party": {
+      "allowed": "कार्ड या ट्रांसफ़र से सदस्यता फ़ीस और दान",
+      "notAllowed": "नकद"
+    },
+    "fr_care_home": {
+      "allowed": "आपके रिटर्न में शामिल किसी व्यक्ति का रहने और देखभाल का खर्च",
+      "notAllowed": "चिकित्सा देखभाल\nमाता या पिता का बिल: वह गुज़ारा भत्ता है"
+    },
+    "nl_general": {
+      "allowed": "सभी लोग, आय बढ़ने पर कम",
+      "notAllowed": ""
+    },
+    "nl_labour": {
+      "allowed": "वेतन या मुनाफ़ा पाने वाला कोई भी",
+      "notAllowed": ""
+    },
+    "nl_parent": {
+      "allowed": "घर में 12 साल से छोटा बच्चा\nसिर्फ़ कम कमाने वाला पार्टनर",
+      "notAllowed": ""
+    },
+    "nl_elderly": {
+      "allowed": "सरकारी पेंशन की उम्र, ऊँची आय पर कम",
+      "notAllowed": ""
+    },
+    "nl_elderly_single": {
+      "allowed": "अकेले व्यक्ति की सरकारी पेंशन पाने वाला कोई भी",
+      "notAllowed": ""
+    },
+    "nl_self_employed": {
+      "allowed": "आपके व्यवसाय में 1,225 घंटे या ज़्यादा\nनए शुरू करने वाले के लिए ज़्यादा",
+      "notAllowed": ""
+    },
+    "nl_small_business": {
+      "allowed": "हर व्यवसाय के मुनाफ़े का एक हिस्सा",
+      "notAllowed": ""
+    },
+    "nl_mortgage": {
+      "allowed": "आप जिस घर में रहते हैं उसके लोन का ब्याज, ज़्यादा से ज़्यादा 30 साल तक\n2013 के बाद के लोन सिर्फ़ तब, जब आप उन्हें हर महीने चुकाते हों\nलोन के लिए नोटरी, वैल्यूएशन और सलाह",
+      "notAllowed": "लोन के मूलधन की अदायगी\nप्रॉपर्टी एजेंट और रेनोवेशन के बिल"
+    },
+    "nl_commute": {
+      "allowed": "आपकी दूरी और दिनों के लिए यात्रा तालिका की रकम, नियोक्ता की दी रकम घटाकर",
+      "notAllowed": "कार या साइकिल\nहर तरफ़ 10 km से कम"
+    },
+    "nl_annuity": {
+      "allowed": "एन्युटी खाते या पॉलिसी में भुगतान, आपकी एन्युटी की गुंजाइश के अंदर",
+      "notAllowed": "नियोक्ता के ज़रिए पेंशन योगदान\nसामान्य बचत"
+    },
+    "nl_disability": {
+      "allowed": "निजी कवर जो नियमित आय देता है",
+      "notAllowed": "ऐसा कवर जो एकमुश्त रकम देता है\nनियोक्ता के ज़रिए प्रीमियम"
+    },
+    "nl_medical": {
+      "allowed": "ऐसा इलाज जिसे आपका स्वास्थ्य बीमा कवर नहीं करता",
+      "notAllowed": "स्वास्थ्य बीमा के प्रीमियम और eigen risico\nजो वापस चुकाया जा सकता था"
+    },
+    "nl_medicine": {
+      "allowed": "डॉक्टर की लिखी दवाएँ, सुनने की मशीनें और डॉक्टर तक यात्राएँ\nपर्चे पर डाइट के लिए तय रकम\nबीमारी के कारण घर पर मदद, इनवॉइस के साथ; करीब €40,000 से ज़्यादा आय हो तो सिर्फ़ वह रकम जो उस आय के 1 से 3% से ऊपर हो",
+      "notAllowed": "चश्मे, व्हीलचेयर और मोबिलिटी स्कूटर\nस्वास्थ्य बीमा के प्रीमियम"
+    },
+    "nl_gifts": {
+      "allowed": "ANBI दर्जे वाली चैरिटी को ट्रांसफ़र\nसांस्कृतिक ANBI का दान 1.25 गुना गिना जाता है: वही रकम दर्ज करें, बढ़त €1,250 तक",
+      "notAllowed": "नकद और लॉटरी टिकट"
+    },
+    "nl_gifts_periodic": {
+      "allowed": "कम से कम पाँच साल तक हर साल उतनी ही रकम, ANBI या 25 या ज़्यादा सदस्यों वाले क्लब के साथ लिखित समझौते से",
+      "notAllowed": "आपके दस्तखत से पहले के दान"
+    },
+    "nl_alimony": {
+      "allowed": "पूर्व जीवनसाथी को भुगतान",
+      "notAllowed": "बच्चों का खर्च\nवकील की फ़ीस"
+    },
+    "nl_weekend_care": {
+      "allowed": "वे दिन जब 21 साल या ज़्यादा उम्र का बच्चा, भाई, बहन या आपकी कानूनी देखरेख वाला व्यक्ति संस्था से घर आता है\nउन्हें कार से लाना और छोड़ना, €0.25 प्रति km",
+      "notAllowed": "जो खर्च वापस चुकाया गया"
+    },
+    "es_savings": {
+      "allowed": "इन पर अपनी अलग दरों से टैक्स लगता है",
+      "notAllowed": "वे नुकसान जो आपने समायोजित नहीं किए"
+    },
+    "es_flat_costs": {
+      "allowed": "वेतन पाने वाले सभी\nदिव्यांगता होने पर ज़्यादा",
+      "notAllowed": ""
+    },
+    "es_work_cut": {
+      "allowed": "कम वेतन, बहुत ज़्यादा अन्य आय के बिना",
+      "notAllowed": ""
+    },
+    "es_joint": {
+      "allowed": "जोड़ा, या बच्चों वाला अकेला अभिभावक",
+      "notAllowed": ""
+    },
+    "es_minimum": {
+      "allowed": "आप, आपके बच्चे और घर में माता-पिता\n65 साल से या दिव्यांगता होने पर ज़्यादा",
+      "notAllowed": ""
+    },
+    "es_low_wage": {
+      "allowed": "न्यूनतम वेतन के आसपास का वेतन",
+      "notAllowed": ""
+    },
+    "es_maternity": {
+      "allowed": "3 साल से छोटे हर बच्चे के लिए\nटैक्स बाकी न होने पर भी रकम मिलती है",
+      "notAllowed": ""
+    },
+    "es_large_family": {
+      "allowed": "आधिकारिक दर्जे वाले परिवार, जब आप काम करते हों या भत्ता लेते हों\nदोनों माता-पिता क्लेम करें तो आधा-आधा\nटैक्स बाकी न होने पर भी रकम मिलती है",
+      "notAllowed": ""
+    },
+    "es_social": {
+      "allowed": "आपका अपना योगदान, आपके प्रमाणपत्र पर",
+      "notAllowed": "नियोक्ता का योगदान"
+    },
+    "es_union": {
+      "allowed": "ट्रेड यूनियन की सदस्यता",
+      "notAllowed": "राजनीतिक पार्टी की फ़ीस"
+    },
+    "es_college": {
+      "allowed": "वह फ़ीस जो आपकी नौकरी के लिए भरना ज़रूरी है",
+      "notAllowed": "स्वैच्छिक संघ और कोर्स"
+    },
+    "es_legal": {
+      "allowed": "बर्खास्तगी या वेतन के दावे के लिए वकील",
+      "notAllowed": "तलाक और अन्य निजी मामले"
+    },
+    "es_pension": {
+      "allowed": "पेंशन प्लान या PPA में आपके अपने भुगतान",
+      "notAllowed": "सामान्य जीवन या बचत बीमा"
+    },
+    "es_company_plan": {
+      "allowed": "कंपनी प्लान में आपका मैच, और नियोक्ता का हिस्सा जब वह आपके वेतन में गिना जाता है",
+      "notAllowed": "मैच से ज़्यादा"
+    },
+    "es_maintenance": {
+      "allowed": "अदालत के तय किए भुगतान",
+      "notAllowed": "बच्चों का खर्च\nस्वैच्छिक भुगतान"
+    },
+    "es_rent": {
+      "allowed": "आप जिस घर में रहते हैं, अनुबंध के तहत\nसबूत के तौर पर ट्रांसफ़र",
+      "notAllowed": "दूसरा या छुट्टियों का घर\nजब आपके परिवार का घर 50 km के अंदर हो"
+    },
+    "es_insulation": {
+      "allowed": "हीटिंग और कूलिंग की ज़रूरत घटाने वाले काम\nपहले और बाद के ऊर्जा प्रमाणपत्र",
+      "notAllowed": "नकद\nजीवाश्म ईंधन वाले बॉयलर"
+    },
+    "es_energy": {
+      "allowed": "ऐसे काम जो ऊर्जा का इस्तेमाल 30% घटाएँ, या क्लास A या B तक पहुँचें",
+      "notAllowed": "नकद\nवह काम जो इन्सुलेशन के तौर पर भी क्लेम हुआ"
+    },
+    "es_building": {
+      "allowed": "पूरी इमारत के ऊर्जा कामों में आपका हिस्सा",
+      "notAllowed": "नकद\nसिर्फ़ आपके अपने फ़्लैट का काम"
+    },
+    "es_solar": {
+      "allowed": "आपके अपने घर पर पैनल, और उनके साथ लगी बैटरियाँ",
+      "notAllowed": "ऐसा इंस्टॉलेशन जो ऊर्जा के काम के तौर पर भी क्लेम हुआ"
+    },
+    "es_solar_building": {
+      "allowed": "आपकी इमारत ने अपने घरों के लिए जो पैनल लगवाए, उनमें आपका हिस्सा",
+      "notAllowed": "ऐसा इंस्टॉलेशन जो ऊर्जा के काम के तौर पर भी क्लेम हुआ"
+    },
+    "es_electric_car": {
+      "allowed": "आपके अपने इस्तेमाल की नई इलेक्ट्रिक या प्लग-इन कार, जो 2026 के अंत तक खरीद ली हो या जिसकी एक चौथाई कीमत चुका दी हो",
+      "notAllowed": "पुरानी कारें और कंपनी की कारें"
+    },
+    "es_charger": {
+      "allowed": "घर पर चार्जर, इंस्टॉलर के इनवॉइस के साथ",
+      "notAllowed": "व्यवसाय के लिए चार्जर"
+    },
+    "es_startup": {
+      "allowed": "किसी नई गैर-सूचीबद्ध कंपनी के नए शेयर",
+      "notAllowed": "सूचीबद्ध शेयर\n40% से ऊपर परिवार की हिस्सेदारी"
+    },
+    "es_old_mortgage": {
+      "allowed": "अदायगी, ब्याज और जुड़ा बीमा",
+      "notAllowed": "2013 से खरीदा गया घर\nअगर आपने 2013 से पहले इसे कभी क्लेम नहीं किया"
+    },
+    "es_donations": {
+      "allowed": "चैरिटी, फ़ाउंडेशन और यूनिवर्सिटी",
+      "notAllowed": "किसी व्यक्ति के लिए दान या क्राउडफ़ंडिंग"
+    },
+    "es_party": {
+      "allowed": "राजनीतिक पार्टी की सदस्यता फ़ीस",
+      "notAllowed": "यूनियन फ़ीस"
+    },
+    "es_regional": {
+      "allowed": "आपके क्षेत्र का कोई क्रेडिट जिसके आप पात्र हैं, जैसे युवाओं का किराया, नर्सरी, स्कूल की किताबें या बच्चे का जन्म",
+      "notAllowed": "दूसरे क्षेत्र के क्रेडिट"
+    },
+    "es_nursery": {
+      "allowed": "अधिकृत केंद्र में नामांकन, उपस्थिति और भोजन",
+      "notAllowed": "जो वाउचर या ग्रांट से चुकाया गया\nजिन महीनों में बच्चा सिर्फ़ आंशिक रूप से गया"
+    },
+    "it_work": {
+      "allowed": "वेतन, पेंशन या व्यवसाय वाले सभी, आय बढ़ने पर कम",
+      "notAllowed": ""
+    },
+    "it_wedge": {
+      "allowed": "मध्यम आय वाले कर्मचारी",
+      "notAllowed": ""
+    },
+    "it_spouse": {
+      "allowed": "कम आय वाला पति, पत्नी या civil partner",
+      "notAllowed": ""
+    },
+    "it_children": {
+      "allowed": "कम आय वाले बच्चे\nछोटे बच्चों के लिए INPS इसकी जगह family allowance देता है",
+      "notAllowed": ""
+    },
+    "it_parents": {
+      "allowed": "कम आय वाले माता-पिता और दादा-दादी जो आपके साथ रहते हैं",
+      "notAllowed": ""
+    },
+    "it_tenant": {
+      "allowed": "आपके मुख्य घर का रजिस्टर्ड किरायानामा\nटैक्स बाकी न होने पर भी रकम मिलती है",
+      "notAllowed": ""
+    },
+    "it_medical": {
+      "allowed": "रसीद पर आपके tax code के साथ डॉक्टर की विज़िट, जाँच, दंत चिकित्सक और दवाएँ\nआपके आश्रित परिवार के भी",
+      "notAllowed": "केयर होम में भोजन और रहना\nनौकरी के स्वास्थ्य फ़ंड से वापस मिली रकम"
+    },
+    "it_mortgage": {
+      "allowed": "आपके मुख्य घर का ब्याज और लोन की नोटरी फ़ीस, मिलकर लोन लिया हो तो आपका हिस्सा\nवह घर जिसमें आप खरीद के एक साल के भीतर रहने गए",
+      "notAllowed": "दूसरा घर\nखरीद की नोटरी फ़ीस"
+    },
+    "it_renovation": {
+      "allowed": "काम का पूरा खर्च: दसों सालों में से हर साल दोबारा दर्ज करें\nख़ास ट्रांसफ़र (bonifico parlante) से चुकाया हुआ",
+      "notAllowed": "आपके अपने फ़्लैट का सामान्य रखरखाव\nनकद और कार्ड"
+    },
+    "it_renovation_other": {
+      "allowed": "काम का पूरा खर्च: दसों सालों में से हर साल दोबारा दर्ज करें",
+      "notAllowed": "आपके अपने फ़्लैट का सामान्य रखरखाव\nनकद और कार्ड"
+    },
+    "it_furniture": {
+      "allowed": "रेनोवेट किए जा रहे घर के लिए खरीदा: दसों सालों में से हर साल पूरा खर्च दोबारा दर्ज करें",
+      "notAllowed": "बिना रेनोवेशन के\nनकद\n2027 से खरीदे बड़े उपकरण"
+    },
+    "it_furniture_old": {
+      "allowed": "रेनोवेट किए गए घर के लिए: दसों सालों में से हर साल पूरा खर्च दोबारा दर्ज करें\n2023 में €8,000, 2022 में €10,000, 2021 में €16,000 और उससे पहले €10,000 तक",
+      "notAllowed": "बिना रेनोवेशन के\nनकद"
+    },
+    "it_school": {
+      "allowed": "फ़ीस, कैंटीन, यात्राएँ और स्कूल बस, नर्सरी से ऊपरी माध्यमिक तक",
+      "notAllowed": "क्रेच\nकिताबें और स्टेशनरी"
+    },
+    "it_creche": {
+      "allowed": "3 साल से छोटे बच्चों की फ़ीस",
+      "notAllowed": "ऐसा साल जिसमें INPS क्रेच बोनस देता है"
+    },
+    "it_sport": {
+      "allowed": "5 से 18 साल के बच्चों के लिए क्लब, जिम या पूल",
+      "notAllowed": "कपड़े और उपकरण\nवयस्कों के खेल"
+    },
+    "it_university": {
+      "allowed": "सरकारी यूनिवर्सिटी की फ़ीस\nनिजी यूनिवर्सिटी, उसके विषय की सालाना रकम तक",
+      "notAllowed": "किराया और किताबें"
+    },
+    "it_student_rent": {
+      "allowed": "दूसरे प्रांत में 100 km से ज़्यादा दूर की यूनिवर्सिटी के छात्र का किरायानामा",
+      "notAllowed": "डिपॉज़िट, इमारत के शुल्क और एजेंसी फ़ीस"
+    },
+    "it_transport": {
+      "allowed": "मासिक और सालाना पास, परिवार के भी",
+      "notAllowed": "सिंगल टिकट"
+    },
+    "it_insurance": {
+      "allowed": "मृत्यु या स्थायी दिव्यांगता का कवर",
+      "notAllowed": "कार बीमा\nबचत वाली पॉलिसियाँ"
+    },
+    "it_vet": {
+      "allowed": "आपके पालतू जानवरों की विज़िट, ऑपरेशन और दवाएँ",
+      "notAllowed": "पालतू का खाना"
+    },
+    "it_carer": {
+      "allowed": "ऐसे व्यक्ति का वेतन जो अकेले न रह सकने वाले की देखभाल करता है, मेडिकल प्रमाणपत्र के साथ",
+      "notAllowed": "चाइल्डकेयर और सफ़ाई"
+    },
+    "it_donations": {
+      "allowed": "रजिस्टर्ड चैरिटी (ETS), कार्ड या ट्रांसफ़र से",
+      "notAllowed": "नकद\nवही दान, अगर आपने उसे आय से घटाया हो"
+    },
+    "it_volunteers": {
+      "allowed": "रजिस्टर्ड स्वयंसेवी संगठन, कार्ड या ट्रांसफ़र से",
+      "notAllowed": "नकद"
+    },
+    "it_aid": {
+      "allowed": "मान्यता प्राप्त संस्थाएँ और सरकारी अपीलें",
+      "notAllowed": "नकद"
+    },
+    "it_party": {
+      "allowed": "रजिस्टर्ड पार्टियाँ, कार्ड या ट्रांसफ़र से",
+      "notAllowed": "नकद\nयूनियन की सदस्यता"
+    },
+    "it_pension_fund": {
+      "allowed": "पेंशन फ़ंड में आपके और आपके नियोक्ता के भुगतान",
+      "notAllowed": "जो नियोक्ता ने पहले ही आपके वेतन से घटाया"
+    },
+    "it_contributions": {
+      "allowed": "स्वरोज़गार वालों के लिए INPS, स्वैच्छिक भुगतान और खरीदे गए डिग्री के साल",
+      "notAllowed": "INPS जो पहले ही आपके वेतन से कट चुका है"
+    },
+    "it_domestic": {
+      "allowed": "सफ़ाईकर्मी, आया या देखभालकर्ता के लिए नियोक्ता का INPS हिस्सा",
+      "notAllowed": "उनका वेतन"
+    },
+    "it_church": {
+      "allowed": "मान्यता प्राप्त चर्चों के पादरी फ़ंड को दान",
+      "notAllowed": "नकद चंदे"
+    },
+    "pt_specific": {
+      "allowed": "वेतन या पेंशन पाने वाले सभी, या आपका योगदान जब वह ज़्यादा हो",
+      "notAllowed": ""
+    },
+    "pt_subsistence": {
+      "allowed": "न्यूनतम वेतन के आसपास की आय",
+      "notAllowed": ""
+    },
+    "pt_jovem": {
+      "allowed": "आपकी काम की आय का एक हिस्सा, आप जिस साल में हैं उसके अनुसार",
+      "notAllowed": ""
+    },
+    "pt_children": {
+      "allowed": "25 साल तक के हर बच्चे के लिए, छोटे बच्चों के लिए ज़्यादा",
+      "notAllowed": ""
+    },
+    "pt_parents": {
+      "allowed": "न्यूनतम पेंशन वाले माता-पिता और दादा-दादी जो आपके साथ रहते हैं",
+      "notAllowed": ""
+    },
+    "pt_disability": {
+      "allowed": "आप या आपका परिवार, 60% से",
+      "notAllowed": ""
+    },
+    "pt_general": {
+      "allowed": "सुपरमार्केट, बिजली, पानी, फ़ोन, ईंधन और कपड़े, इनवॉइस पर आपके NIF के साथ",
+      "notAllowed": "बिना आपके NIF वाले इनवॉइस\nव्यवसाय के लिए खरीदारी"
+    },
+    "pt_health": {
+      "allowed": "डॉक्टर, दंत चिकित्सक, फ़ार्मेसी और स्वास्थ्य बीमा",
+      "notAllowed": "बीमाकर्ता ने जो वापस चुकाया\nबिना पर्चे के 23% VAT वाली चीज़ें"
+    },
+    "pt_education": {
+      "allowed": "नर्सरी, स्कूल और यूनिवर्सिटी की फ़ीस, स्कूल की किताबें और स्कूल का भोजन",
+      "notAllowed": "स्टेशनरी और कंप्यूटर"
+    },
+    "pt_student_rent": {
+      "allowed": "25 साल तक का छात्र, घर से 50 km से ज़्यादा दूर, छात्र के किरायानामे के साथ",
+      "notAllowed": "वह किराया जो आप अपने घर के लिए भी क्लेम करते हैं"
+    },
+    "pt_rent": {
+      "allowed": "आप जिस घर में रहते हैं उसका रजिस्टर्ड किरायानामा",
+      "notAllowed": "दूसरा घर\nवह हिस्सा जो सब्सिडी चुकाती है\nहोम लोन का ब्याज भी हो तो: दोनों में से सिर्फ़ बड़ा गिना जाता है"
+    },
+    "pt_loan": {
+      "allowed": "2011 के अंत तक दस्तखत किया आपके घर का लोन",
+      "notAllowed": "लोन के मूलधन की अदायगी\nउसके बाद दस्तखत किए लोन"
+    },
+    "pt_invoice_vat": {
+      "allowed": "e-Fatura में रेस्तराँ, गैराज, नाई, जिम, पशु चिकित्सक और ट्रांसपोर्ट पास के लिए दिखाई रकम",
+      "notAllowed": "कीमत खुद\nबिना आपके NIF वाले इनवॉइस"
+    },
+    "pt_ppr": {
+      "allowed": "PPR में आपके अपने भुगतान",
+      "notAllowed": "रिटायर होने के बाद के भुगतान"
+    },
+    "pt_care_home": {
+      "allowed": "आपके या कम आय वाले परिवार के लिए केयर होम, डे सेंटर या घर पर मदद",
+      "notAllowed": "इलाज के बिल: वे स्वास्थ्य खर्च हैं"
+    },
+    "pt_alimony": {
+      "allowed": "अदालत या मंज़ूर समझौते से तय भुगतान",
+      "notAllowed": "ऐसा बच्चा जिसे आप भी क्लेम करते हैं"
+    },
+    "pt_domestic": {
+      "allowed": "वह वेतन जो आप Social Security को घोषित करते हैं",
+      "notAllowed": "घोषित न किया गया वेतन"
+    },
+    "pt_donations": {
+      "allowed": "सामाजिक और सांस्कृतिक संस्थाओं को दिया गया पैसा",
+      "notAllowed": "सामान\nवे संस्थाएँ जिनका नाम कानून में नहीं है"
+    },
+    "pt_disability_education": {
+      "allowed": "आपके या आपके बच्चे के लिए स्कूल और पुनर्वास, 60% से",
+      "notAllowed": "ग्रांट से चुकाई रकम"
+    },
+    "pt_union": {
+      "allowed": "ट्रेड यूनियन की सदस्यता",
+      "notAllowed": "पेशेवर संस्था (order) की फ़ीस"
+    },
+    "pt_order": {
+      "allowed": "आपके पेशे की ज़रूरी फ़ीस, जब वह तय कटौती से ऊपर जाए",
+      "notAllowed": "स्वैच्छिक संघ"
+    },
+    "pt_self_social": {
+      "allowed": "आपका अपना योगदान, आपकी प्राप्तियों के दसवें हिस्से से ऊपर के हिस्से के लिए",
+      "notAllowed": "आपके वेतन से कटे योगदान"
+    },
+    "id_free": {
+      "allowed": "आप, जीवनसाथी और तीन तक आश्रित",
+      "notAllowed": ""
+    },
+    "id_job": {
+      "allowed": "स्थायी नौकरी वाले सभी (biaya jabatan)",
+      "notAllowed": ""
+    },
+    "id_pension": {
+      "allowed": "BPJS Ketenagakerjaan के दोनों योगदान में आपका अपना हिस्सा, आपके BPA1 पर",
+      "notAllowed": "BPJS Kesehatan\nनियोक्ता का हिस्सा"
+    },
+    "id_own_pension": {
+      "allowed": "लाइसेंस वाले पेंशन फ़ंड (DPLK) में आपके वेतन से जुड़े भुगतान",
+      "notAllowed": "जीवन बीमा\nजो आपका BPA1 पहले ही दिखाता है"
+    },
+    "id_zakat": {
+      "allowed": "आय या संपत्ति पर Zakat, BAZNAS या सूचीबद्ध LAZ के ज़रिए, रसीद के साथ\nआपके धर्म में जितना ज़रूरी है, उससे ज़्यादा नहीं",
+      "notAllowed": "Infak और sedekah\nसीधे लोगों को दिया Zakat, या जो आपके BPA1 पर पहले से है"
+    },
+    "id_religious": {
+      "allowed": "DJP की सूची की ईसाई, कैथोलिक, बौद्ध, हिंदू या Khonghucu संस्थाएँ",
+      "notAllowed": "स्वैच्छिक दान\nसूची में न होने वाली संस्थाएँ"
+    },
+    "ph_pera": {
+      "allowed": "PERA प्रमाणपत्र (Form 2337) पर जमा रकम जो आप इस साल इस्तेमाल करते हैं",
+      "notAllowed": "Pag-IBIG MP2\nसामान्य फ़ंड और बीमा"
+    },
+    "ph_bonus": {
+      "allowed": "13वें महीने का वेतन, बोनस और अन्य लाभ, कर-मुक्त सीमा तक",
+      "notAllowed": "आपका नियमित वेतन"
+    },
+    "ph_contributions": {
+      "allowed": "आपके अपने अनिवार्य योगदान, या सरकारी नौकरी में GSIS",
+      "notAllowed": "MP2 और अन्य स्वैच्छिक बचत\nनियोक्ता का हिस्सा"
+    },
+    "ph_union": {
+      "allowed": "आपके वेतन से कटी फ़ीस",
+      "notAllowed": "पेशेवर संस्थाओं की फ़ीस"
+    },
+    "ph_small_benefits": {
+      "allowed": "BIR की सीमाओं के अंदर चावल, यूनिफ़ॉर्म, मेडिकल और ऐसे लाभ (de minimis)",
+      "notAllowed": "जो उन सीमाओं से ऊपर है"
+    },
+    "ph_donations": {
+      "allowed": "व्यवसाय की ओर से मान्यता प्राप्त चैरिटी, चर्च और स्कूल",
+      "notAllowed": "लोगों को दिया दान\nमान्यता के बिना समूह"
+    },
+    "ph_standard": {
+      "allowed": "आपकी बिक्री का एक तय हिस्सा, बिना रसीद के",
+      "notAllowed": ""
+    },
+    "ph_flat_free": {
+      "allowed": "बिना वेतन के 8% दर वाले सभी लोग",
+      "notAllowed": ""
+    },
+    "pl_costs": {
+      "allowed": "नौकरी वाले सभी\nदूसरे शहर में रहने पर ज़्यादा",
+      "notAllowed": ""
+    },
+    "pl_free_pay": {
+      "allowed": "नौकरी या mandate contract का वेतन, सालाना सीमा तक\nव्यवसाय की आय भी, 26 साल से कम उम्र को छोड़कर",
+      "notAllowed": ""
+    },
+    "pl_child_relief": {
+      "allowed": "हर बच्चे के लिए, तीसरे से ज़्यादा\nन इस्तेमाल हुआ हिस्सा आपके योगदान तक चुकाया जाता है",
+      "notAllowed": ""
+    },
+    "pl_social": {
+      "allowed": "आपका अपना हिस्सा, आपके PIT-11 पर",
+      "notAllowed": "नियोक्ता का हिस्सा\n9% स्वास्थ्य योगदान"
+    },
+    "pl_own_social": {
+      "allowed": "आपके अपने लिए ZUS योगदान",
+      "notAllowed": "आपके कर्मचारियों के योगदान: वे खर्च हैं"
+    },
+    "pl_own_health": {
+      "allowed": "आपके अपने ZUS भुगतान का स्वास्थ्य वाला हिस्सा",
+      "notAllowed": "निजी स्वास्थ्य कवर"
+    },
+    "pl_author": {
+      "allowed": "रचनात्मक काम के लिए आपके PIT-11 पर पचास प्रतिशत खर्च\nकर-मुक्त वेतन के साथ एक ही सीमा",
+      "notAllowed": "लेखक के अधिकार ट्रांसफ़र किए बिना किया गया काम"
+    },
+    "pl_tickets": {
+      "allowed": "काम के लिए नाम वाले बस, ट्रेन या शहर के पास, जब वे तय रकम से ज़्यादा महँगे हों",
+      "notAllowed": "ईंधन और सिंगल टिकट"
+    },
+    "pl_union": {
+      "allowed": "ट्रेड यूनियन की फ़ीस, सीधे या आपके वेतन से चुकाई",
+      "notAllowed": "अन्य संस्थाओं की फ़ीस"
+    },
+    "pl_ikze": {
+      "allowed": "IKZE पेंशन खाते में आपके अपने भुगतान",
+      "notAllowed": "IKE और PPK"
+    },
+    "pl_internet": {
+      "allowed": "बिल पर घर या मोबाइल इंटरनेट\nलगातार दो साल में, जीवन में एक बार",
+      "notAllowed": "राउटर और इंस्टॉलेशन"
+    },
+    "pl_thermo": {
+      "allowed": "आपके अपने मकान पर इन्सुलेशन, खिड़कियाँ, हीट पंप या सोलर पैनल\nहर व्यक्ति के लिए कुल मिलाकर 53,000 zł, हर साल नहीं",
+      "notAllowed": "गैस बॉयलर और एयर कंडीशनर\nसब्सिडी से चुकाई रकम"
+    },
+    "pl_rehab": {
+      "allowed": "थेरेपी, पुनर्वास के ठहराव और मेडिकल उपकरण\nकार का इस्तेमाल, गाइड, सहायक कुत्ता और इनकॉन्टिनेंस के उत्पाद: हर एक पर 2,280 zł तक",
+      "notAllowed": "घरेलू उपकरण\nवापस मिले खर्च"
+    },
+    "pl_medicines": {
+      "allowed": "विशेषज्ञ की सुझाई दवा: हर महीने का जो खर्च 100 zł से ऊपर रहा, वह दर्ज करें",
+      "notAllowed": "विशेषज्ञ की सलाह के बिना दवा"
+    },
+    "pl_mortgage": {
+      "allowed": "2002 से 2006 के बीच लिया लोन",
+      "notAllowed": "2007 से आगे के लोन\nलोन के मूलधन की अदायगी\nलोन का वह हिस्सा जो आपका घर बनकर तैयार होने के साल की सीमा से ऊपर हो"
+    },
+    "pl_donations": {
+      "allowed": "चैरिटी और पैरिश को ट्रांसफ़र\nदिया हुआ रक्त: 130 zł प्रति लीटर, 2027 से 260 zł",
+      "notAllowed": "नकद और लोगों को दिया दान"
+    },
+    "pl_church_care": {
+      "allowed": "चर्च के देखभाल कार्य के लिए दान, उनके इस्तेमाल की रिपोर्ट के साथ",
+      "notAllowed": "पूजा के लिए दान"
+    },
+    "se_capital": {
+      "allowed": "बैंक ब्याज, डिविडेंड और बिक्री पर लाभ",
+      "notAllowed": "ISK खाता: सिर्फ़ उसकी सालाना मानक आय गिनी जाती है"
+    },
+    "se_basic": {
+      "allowed": "आय वाले सभी\nबड़ी उम्र वालों के लिए ज़्यादा",
+      "notAllowed": ""
+    },
+    "se_job": {
+      "allowed": "काम से वेतन या मुनाफ़ा",
+      "notAllowed": ""
+    },
+    "se_pension_fee": {
+      "allowed": "आपके चुकाए पेंशन शुल्क का पूरा हिस्सा",
+      "notAllowed": ""
+    },
+    "se_earned": {
+      "allowed": "एक छोटी सालाना रकम से ऊपर की आय",
+      "notAllowed": ""
+    },
+    "se_region": {
+      "allowed": "उत्तरी और भीतरी नगरपालिकाएँ",
+      "notAllowed": ""
+    },
+    "se_travel": {
+      "allowed": "सीज़न टिकट, या आपकी अपनी कार जब वह रोज़ दो घंटे बचाए",
+      "notAllowed": "घर पर बिताए दिन\nपार्किंग"
+    },
+    "se_work_costs": {
+      "allowed": "औज़ार, सुरक्षात्मक कपड़े और लाइसेंस जो आपकी नौकरी में ज़रूरी हैं",
+      "notAllowed": "सामान्य कपड़े, डेस्क या फ़ोन\nजो नियोक्ता देता है"
+    },
+    "se_away": {
+      "allowed": "50 km से दूर कार्यस्थल पर किराया, और पहले महीने का भोजन\nहफ़्ते में घर की एक यात्रा",
+      "notAllowed": "आपके परिवार की मुलाकातें"
+    },
+    "se_business_trips": {
+      "allowed": "आपकी अपनी कार, और रात भर बाहर रहने के दिन",
+      "notAllowed": "नियोक्ता की चुकाई यात्राएँ"
+    },
+    "se_pension": {
+      "allowed": "आपकी अपनी पेंशन पॉलिसी या IPS खाता",
+      "notAllowed": "ISK में बचत\nजब नौकरी आपके लिए पेंशन में जमा करती हो, तब आपके कारोबारी मुनाफ़े के हिस्से से ज़्यादा"
+    },
+    "se_support": {
+      "allowed": "नियमित गुज़ारा भत्ता जो तय हुआ हो या अदालत ने तय किया हो",
+      "notAllowed": "बच्चों का खर्च"
+    },
+    "se_interest": {
+      "allowed": "होम लोन, गिरवी वाला कार लोन या सूचीबद्ध शेयरों पर लोन",
+      "notAllowed": "बिना गारंटी वाले लोन\nस्टूडेंट लोन"
+    },
+    "se_unemployment": {
+      "allowed": "आपके a-kassa की फ़ीस",
+      "notAllowed": "यूनियन फ़ीस और इनकम इंश्योरेंस"
+    },
+    "se_gifts": {
+      "allowed": "Skatteverket से मंज़ूर चैरिटी को पैसे, हर बार कम से कम 200 kr और साल में कम से कम 2,000 kr",
+      "notAllowed": "सामान\nअमंज़ूर संस्थाएँ"
+    },
+    "se_rut": {
+      "allowed": "सफ़ाई, बागवानी, सामान शिफ़्ट करने और चाइल्डकेयर की मज़दूरी",
+      "notAllowed": "सामग्री और यात्रा\nनकद"
+    },
+    "se_rot": {
+      "allowed": "आपके अपने घर की मरम्मत और विस्तार की मज़दूरी",
+      "notAllowed": "सामग्री\nकिराये का घर"
+    },
+    "se_solar": {
+      "allowed": "आपके अपने घर पर पैनल की मज़दूरी और सामग्री",
+      "notAllowed": "नया फ़्यूज़ बॉक्स"
+    },
+    "se_charger": {
+      "allowed": "सोलर पैनल के साथ बैटरी, या कार चार्जर की मज़दूरी और सामग्री",
+      "notAllowed": "सोलर पैनल के बिना बैटरी"
+    },
+    "no_savings": {
+      "allowed": "बैंक जमा का ब्याज, आपके रिटर्न में पहले से भरा",
+      "notAllowed": "आपका चुकाया ब्याज"
+    },
+    "no_dividends": {
+      "allowed": "डिविडेंड और लाभ, नुकसान और शील्डिंग कटौती (skjermingsfradrag) घटाकर",
+      "notAllowed": "शेयर बचत खाते का वह फ़ंड जो आपने निकाला नहीं"
+    },
+    "no_allowance": {
+      "allowed": "नॉर्वे में रहने वाले सभी",
+      "notAllowed": ""
+    },
+    "no_flat": {
+      "allowed": "काम के असल खर्च की जगह वेतन या पेंशन का एक हिस्सा",
+      "notAllowed": ""
+    },
+    "no_north": {
+      "allowed": "Finnmark और Nord-Troms, कम दर के साथ भी",
+      "notAllowed": ""
+    },
+    "no_young": {
+      "allowed": "ट्रायल के लिए लॉटरी से चुने गए युवा, ज़्यादा वेतन पर कम",
+      "notAllowed": ""
+    },
+    "no_pension": {
+      "allowed": "सरकारी वृद्धावस्था पेंशन, बढ़ने पर कम",
+      "notAllowed": ""
+    },
+    "no_interest": {
+      "allowed": "होम, स्टूडेंट, कार और कंज़्यूमर लोन, और हाउसिंग co-op के लोन में आपका हिस्सा",
+      "notAllowed": "लोन के मूलधन की अदायगी\nकर्ज़ वसूली की फ़ीस"
+    },
+    "no_childcare": {
+      "allowed": "किंडरगार्टन, स्कूल के बाद की देखभाल या चाइल्डमाइंडर",
+      "notAllowed": "भोजन\nखेल और छुट्टियों के कैंप"
+    },
+    "no_ips": {
+      "allowed": "31 दिसंबर तक IPS खाते में आपके अपने भुगतान",
+      "notAllowed": "सामान्य फ़ंड और शेयर खाते"
+    },
+    "no_donations": {
+      "allowed": "मंज़ूर संस्था को पैसे, साल में किसी एक को कम से कम 500 kr",
+      "notAllowed": "सामान\nवे दान जिनकी संस्था ने रिपोर्ट नहीं की"
+    },
+    "no_work_costs": {
+      "allowed": "औज़ार, काम के कपड़े, होम ऑफ़िस या नौकरी के लिए घर बदलना, जब वे न्यूनतम कटौती से ज़्यादा हों",
+      "notAllowed": "नई डिग्री की पढ़ाई\nघर से दफ़्तर आना-जाना, जिसकी अपनी अलग पंक्ति है"
+    },
+    "no_union": {
+      "allowed": "सामूहिक समझौते वाली यूनियन की फ़ीस",
+      "notAllowed": "दूसरी यूनियन के लिए दूसरी सीमा"
+    },
+    "no_travel": {
+      "allowed": "किसी भी साधन से सबसे छोटा रास्ता\nटोल और फ़ेरी साल में 3,300 kr से ऊपर, जब कार रोज़ दो घंटे बचाए",
+      "notAllowed": "पार्किंग\nहर तरफ़ 2.5 km से कम"
+    },
+    "no_lodging": {
+      "allowed": "जहाँ आप काम के लिए रात रुकते हैं वहाँ किराया और बिजली\nभोजन, सिर्फ़ वहाँ जहाँ आप खाना नहीं बना सकते",
+      "notAllowed": "जो आपका नियोक्ता कवर करता है\nएक ही जगह 24 महीने से ज़्यादा"
+    },
+    "no_work_pension": {
+      "allowed": "आपका अपना हिस्सा, जो वेतन से कटता है",
+      "notAllowed": "जो नियोक्ता चुकाता है"
+    },
+    "no_bsu": {
+      "allowed": "31 दिसंबर तक जमा, 33 साल के होने के साल तक, कुल मिलाकर 3,00,000 kr तक",
+      "notAllowed": "वह साल जिसमें आपका अपना घर हो\nखाते की कमाई का ब्याज"
+    },
+    "dk_savings": {
+      "allowed": "बैंकों और आपके दिए लोन का ब्याज",
+      "notAllowed": "डिविडेंड, जिनकी अपनी पंक्ति है"
+    },
+    "dk_dividends": {
+      "allowed": "शेयरों का डिविडेंड और लाभ",
+      "notAllowed": "aktiesparekonto, जिस पर अपना अलग टैक्स है"
+    },
+    "dk_personal": {
+      "allowed": "सभी लोग; जो आप इस्तेमाल न करें वह आपके जीवनसाथी को जाता है\nजो आपका जीवनसाथी इस्तेमाल न करे, वह यहाँ नहीं गिना जाता",
+      "notAllowed": ""
+    },
+    "dk_employment": {
+      "allowed": "काम करने वाले सभी, वेतन और पेंशन से तय",
+      "notAllowed": ""
+    },
+    "dk_job": {
+      "allowed": "एक सालाना रकम से ऊपर काम करने वाले सभी",
+      "notAllowed": ""
+    },
+    "dk_single_parent": {
+      "allowed": "काम करने वाले अकेले अभिभावक",
+      "notAllowed": ""
+    },
+    "dk_senior": {
+      "allowed": "पेंशन की उम्र से पहले के आख़िरी सालों में काम करने वाले लोग",
+      "notAllowed": ""
+    },
+    "dk_pension_extra": {
+      "allowed": "पेंशन में आपके और आपकी नौकरी के भुगतान का एक हिस्सा",
+      "notAllowed": ""
+    },
+    "dk_commute_extra": {
+      "allowed": "कम आय पर, आना-जाना कटौती के ऊपर",
+      "notAllowed": ""
+    },
+    "dk_interest_relief": {
+      "allowed": "आपका चुकाया शुद्ध ब्याज, सालाना सीमा तक",
+      "notAllowed": ""
+    },
+    "dk_green": {
+      "allowed": "बच्चे, दो तक, और पेंशनभोगी, कम आय पर",
+      "notAllowed": ""
+    },
+    "dk_pension": {
+      "allowed": "ratepension में आपके अपने भुगतान",
+      "notAllowed": "Aldersopsparing\nवह रकम जो आपके वेतन से पहले जमा हो चुकी है: वहाँ का ratepension उसी सीमा को भरता है"
+    },
+    "dk_interest": {
+      "allowed": "होम, बैंक, कार्ड और स्टूडेंट लोन",
+      "notAllowed": "लोन के मूलधन की अदायगी\nटैक्स बकाया पर ब्याज"
+    },
+    "dk_commuting": {
+      "allowed": "काम के हर दिन के लिए, आने-जाने में 24 km से ऊपर, किसी भी साधन से\nदिन में 120 km से ऊपर हो तो आधे किलोमीटर दर्ज करें\nदूर-दराज़ की नगरपालिका में सभी किलोमीटर गिने जाते हैं, 3.51 kr पर (2027 से 2.70)",
+      "notAllowed": "घर पर या बीमारी में बिताए दिन\nकंपनी की कार"
+    },
+    "dk_union": {
+      "allowed": "आपकी यूनियन की रिपोर्ट की सामान्य फ़ीस",
+      "notAllowed": "a-kasse वाला हिस्सा"
+    },
+    "dk_akasse": {
+      "allowed": "A-kasse, efterløn और fleksydelse",
+      "notAllowed": "यूनियन फ़ीस"
+    },
+    "dk_services": {
+      "allowed": "सफ़ाई, घर पर चाइल्डकेयर या बागवानी की मज़दूरी, डिजिटल तरीके से चुकाई",
+      "notAllowed": "सामग्री\nनकद"
+    },
+    "dk_renovation": {
+      "allowed": "VAT रजिस्टर्ड फ़र्म से इन्सुलेशन, खिड़कियों या हीट पंप की मज़दूरी",
+      "notAllowed": "सामग्री और नई इमारत\nसरकारी सब्सिडी वाला काम"
+    },
+    "dk_exercise": {
+      "allowed": "व्यावसायिक जिम, योगा या संगीत की क्लास, अगर आप 30 या ज़्यादा उम्र के हैं",
+      "notAllowed": "स्पोर्ट्स क्लब\nसब्सिडी वाली शाम की क्लास"
+    },
+    "dk_work_costs": {
+      "allowed": "आपके हुनर को ताज़ा रखने वाले कोर्स और पेशेवर किताबें",
+      "notAllowed": "सामान्य कपड़े और खाना\nआगे की पढ़ाई"
+    },
+    "dk_travel": {
+      "allowed": "अस्थायी कार्यस्थल पर भोजन और ठहरना, 24 घंटे या ज़्यादा के लिए",
+      "notAllowed": "एक दिन की यात्राएँ\nजो आपका नियोक्ता कवर करता है"
+    },
+    "dk_child_support": {
+      "allowed": "लिखित समझौते के तहत भुगतान, मासिक रकम से ऊपर के हिस्से के लिए",
+      "notAllowed": "आपके साथ रजिस्टर्ड बच्चा"
+    },
+    "dk_spouse_support": {
+      "allowed": "अलगाव या तलाक के बाद के भुगतान",
+      "notAllowed": "साथ रहते हुए किए भुगतान"
+    },
+    "dk_charity": {
+      "allowed": "मंज़ूर चैरिटी और धार्मिक समूह जिनके पास आपका CPR नंबर है",
+      "notAllowed": "सदस्यता शुल्क\nखरीदारी"
+    },
+    "tr_contributions": {
+      "allowed": "वेतन पाने वाले सभी, सालाना सीमा के अनुसार",
+      "notAllowed": ""
+    },
+    "tr_minimum_wage": {
+      "allowed": "वेतन पाने वाले सभी के लिए, न्यूनतम वेतन पर लगा टैक्स",
+      "notAllowed": ""
+    },
+    "tr_disability": {
+      "allowed": "डिग्री के अनुसार, आपके या आपके आश्रित के लिए\nफ़्रीलांस पेशे के लिए भी, पर पूरे बही-खाते वाले व्यापारी के लिए नहीं",
+      "notAllowed": ""
+    },
+    "tr_rent_free": {
+      "allowed": "किराये पर दिए घरों का किराया, सभी के लिए साल में एक ही रकम: उस रकम तक इसे रिटर्न में नहीं दिखाना होता\nदुकान या दफ़्तर के लिए नहीं",
+      "notAllowed": ""
+    },
+    "tr_rent_costs": {
+      "allowed": "किराये का एक तय हिस्सा, बिना रसीद के",
+      "notAllowed": ""
+    },
+    "tr_insurance": {
+      "allowed": "आपका, आपके जीवनसाथी और बच्चों का स्वास्थ्य, दुर्घटना, मृत्यु या दिव्यांगता कवर",
+      "notAllowed": "निजी पेंशन (BES)\nअगले साल का कवर"
+    },
+    "tr_life": {
+      "allowed": "आपके, आपके जीवनसाथी और बच्चों के प्रीमियम",
+      "notAllowed": "निजी पेंशन (BES)"
+    },
+    "tr_union": {
+      "allowed": "आपकी पे-स्लिप पर या यूनियन की रसीद पर फ़ीस",
+      "notAllowed": "अन्य संघों की फ़ीस"
+    },
+    "tr_education": {
+      "allowed": "निजी स्कूल, नर्सरी, कोर्स, किताबें और स्कूल बस, इनवॉइस के साथ\nआपके, जीवनसाथी और 18 साल से छोटे बच्चों के लिए (पढ़ रहे हों तो 25 साल)",
+      "notAllowed": "सरकारी और फ़ाउंडेशन यूनिवर्सिटी की फ़ीस\nविदेश के स्कूल"
+    },
+    "tr_health": {
+      "allowed": "जाँच, टेस्ट, सर्जरी, दवाएँ, चश्मे और लेंस, इनवॉइस के साथ\nआपके, जीवनसाथी और 18 साल से छोटे बच्चों के लिए (पढ़ रहे हों तो 25 साल)",
+      "notAllowed": "विदेश में इलाज"
+    },
+    "tr_donations": {
+      "allowed": "सरकारी संस्थाएँ, जनहित के संघ और टैक्स-छूट वाले फ़ाउंडेशन",
+      "notAllowed": "अन्य संघ\nलोगों को दिया दान"
+    },
+    "tr_donations_full": {
+      "allowed": "Kızılay, Yeşilay या Darülaceze को नकद\nसरकारी स्कूल, अस्पताल और AFAD अभियान",
+      "notAllowed": "निजी स्कूल और क्लिनिक\nनिजी अभियान"
+    },
+    "tr_bagkur": {
+      "allowed": "साल में आपके अपने लिए चुकाए प्रीमियम",
+      "notAllowed": "जो प्रीमियम अभी बाकी हैं"
+    },
+    "tr_export": {
+      "allowed": "विदेशी ग्राहक के लिए सॉफ़्टवेयर, डिज़ाइन, इंजीनियरिंग या डेटा के काम का मुनाफ़ा, समय पर Türkiye लाया गया",
+      "notAllowed": "Türkiye में इस्तेमाल हुई सेवाएँ"
+    },
+    "ua_rent": {
+      "allowed": "घर या दूसरी इमारत का किराया, 5% टैक्स के साथ",
+      "notAllowed": "ज़मीन, 18% टैक्स के साथ: इसे अन्य आय में दर्ज करें\nकंपनी या अकेले कारोबारी से मिला किराया, जो टैक्स पहले ही काट लेते हैं"
+    },
+    "ua_rent_before": {
+      "allowed": "पुरानी दर लागू रहते मिली संपत्ति का किराया",
+      "notAllowed": "उसके बाद मिला किराया"
+    },
+    "ua_benefit": {
+      "allowed": "आपकी आय के प्रमाणपत्र पर, नियोक्ता ने हर महीने जो बिना टैक्स छोड़ा",
+      "notAllowed": "एक ही समय में दो नियोक्ता"
+    },
+    "ua_education": {
+      "allowed": "यूक्रेन के किंडरगार्टन, स्कूल, संगीत या खेल के स्कूल, व्यावसायिक स्कूल या यूनिवर्सिटी की फ़ीस\nआपके, जीवनसाथी, माता-पिता, बच्चों या आपकी देखरेख में रहने वाले बच्चे के लिए",
+      "notAllowed": "विदेश के स्कूल\nछात्रावास"
+    },
+    "ua_mortgage": {
+      "allowed": "आपके मुख्य घर के लोन का ब्याज; 100 m² से ऊपर सिर्फ़ 100 m² का हिस्सा",
+      "notAllowed": "लोन के मूलधन की अदायगी\nदूसरा घर\nदसवें साल के बाद"
+    },
+    "ua_life": {
+      "allowed": "आपकी अपनी पाँच साल या उससे लंबी जीवन पॉलिसी, पेंशन फ़ंड या पेंशन जमा",
+      "notAllowed": "मेडिकल, कार या यात्रा बीमा\nबिना कवर वाले महीने: सीमा महीने के हिसाब से चलती है"
+    },
+    "ua_life_family": {
+      "allowed": "जीवनसाथी, माता-पिता या बच्चों की पॉलिसियाँ और पेंशन भुगतान",
+      "notAllowed": "मेडिकल, कार या यात्रा बीमा\nबिना कवर वाले महीने: सीमा महीने के हिसाब से चलती है"
+    },
+    "ua_rent_home": {
+      "allowed": "आप जिस घर को किराये पर लेते हैं, उचित अनुबंध के तहत",
+      "notAllowed": "जब सरकार आपको आवास के लिए पैसे दे"
+    },
+    "ua_housing": {
+      "allowed": "सरकार की किफ़ायती आवास योजना के तहत घर का खर्च",
+      "notAllowed": "єОселя, जहाँ सिर्फ़ ब्याज गिना जाता है\nसामान्य घर की खरीद"
+    },
+    "ua_fertility": {
+      "allowed": "असिस्टेड रिप्रोडक्शन, रसीदें आपके नाम पर हों तो",
+      "notAllowed": "दवाएँ और अन्य इलाज"
+    },
+    "ua_adoption": {
+      "allowed": "गोद लेने की सरकारी सेवाएँ और शुल्क",
+      "notAllowed": "अन्य खर्च"
+    },
+    "ua_vehicle": {
+      "allowed": "आपकी अपनी कार का गैस या बायोफ़्यूल में बदलाव",
+      "notAllowed": "इलेक्ट्रिक बदलाव\nकार खरीदना या मरम्मत"
+    },
+    "ua_donations": {
+      "allowed": "गैर-लाभकारी संगठनों के रजिस्टर में दर्ज संस्था को पैसे या सामान",
+      "notAllowed": "स्वयंसेवकों के निजी कार्ड\nUNITED24 और National Bank के खाते"
+    },
+    "br_flat": {
+      "allowed": "सभी लोग, बाकी सभी क्लेम की जगह",
+      "notAllowed": ""
+    },
+    "br_dependants": {
+      "allowed": "आपके खर्च पर निर्भर हर व्यक्ति, पूरे मॉडल में",
+      "notAllowed": ""
+    },
+    "br_senior": {
+      "allowed": "हर पेंशन का एक हिस्सा, उस महीने से जब आप 65 के होते हैं",
+      "notAllowed": ""
+    },
+    "br_reduction": {
+      "allowed": "कम आय, और सालाना सीमा के नीचे पूरा टैक्स",
+      "notAllowed": ""
+    },
+    "br_inss": {
+      "allowed": "आपके वेतन से कटी या खुद चुकाई सामाजिक सुरक्षा",
+      "notAllowed": "13वें वेतन पर INSS\nघरेलू कामगार का INSS"
+    },
+    "br_health": {
+      "allowed": "डॉक्टर, दंत चिकित्सक, मनोवैज्ञानिक, अस्पताल, जाँच और हेल्थ प्लान, आपके और आपके आश्रितों के लिए",
+      "notAllowed": "अस्पताल के बिल से बाहर की दवाएँ और टीके\nजो किसी योजना ने वापस चुकाया"
+    },
+    "br_education": {
+      "allowed": "स्कूल, विश्वविद्यालय, तकनीकी और स्नातकोत्तर की फ़ीस, आपके और आपके आश्रितों के लिए",
+      "notAllowed": "भाषा, संगीत और खेल की क्लास\nकिताबें, यूनिफ़ॉर्म और परीक्षा की तैयारी के कोर्स"
+    },
+    "br_pension": {
+      "allowed": "PGBL में भुगतान या काम की योजना में आपका अपना हिस्सा\nसिर्फ़ तब जब आप INSS या सरकारी कर्मचारियों की योजना में भी भुगतान करते हों, या उसकी पेंशन पाते हों",
+      "notAllowed": "VGBL\nनियोक्ता का हिस्सा"
+    },
+    "br_alimony": {
+      "allowed": "अदालत या सार्वजनिक दस्तावेज़ से तय रकम",
+      "notAllowed": "स्वैच्छिक भुगतान\nऐसा बच्चा जिसे आप आश्रित के रूप में भी क्लेम करते हैं"
+    },
+    "br_funds": {
+      "allowed": "बच्चों और बुज़ुर्गों के आधिकारिक फ़ंड\nमंज़ूर संस्कृति और रीसाइक्लिंग परियोजनाएँ",
+      "notAllowed": "सीधे किसी चैरिटी को दान\nराजनीतिक दल\nधारा 26 की Rouanet परियोजनाएँ, जो आंशिक रूप से गिनी जाती हैं"
+    },
+    "br_sport": {
+      "allowed": "खेल मंत्रालय से मंज़ूर परियोजनाएँ",
+      "notAllowed": "क्लब की सदस्यता"
+    },
+    "mx_exempt": {
+      "allowed": "आपके क्रिसमस बोनस, छुट्टी प्रीमियम, मुनाफ़े में हिस्से और ओवरटाइम का छूट वाला हिस्सा",
+      "notAllowed": "आपका सामान्य वेतन"
+    },
+    "mx_blind": {
+      "allowed": "वे सभी जो असल खर्च क्लेम नहीं करते",
+      "notAllowed": ""
+    },
+    "mx_dividends": {
+      "allowed": "मेक्सिको की कंपनियों के डिविडेंड\nअतिरिक्त 10% हमेशा के लिए कट जाता है: इसे शामिल न करें",
+      "notAllowed": "सूचीबद्ध शेयरों का लाभ, जिस पर अलग से टैक्स लगता है"
+    },
+    "mx_predial": {
+      "allowed": "आपकी किराये पर दी संपत्ति का predial",
+      "notAllowed": "अन्य खर्च: तय 35% उन्हें कवर करता है"
+    },
+    "mx_medical": {
+      "allowed": "डॉक्टर, दंत चिकित्सक, मनोवैज्ञानिक, पोषण विशेषज्ञ, अस्पताल और जाँच, CFDI के साथ\nआपके, जीवनसाथी, माता-पिता, बच्चों या नाती-पोतों के लिए",
+      "notAllowed": "फ़ार्मेसी की दवाएँ\nजो बीमाकर्ता ने चुकाया"
+    },
+    "mx_glasses": {
+      "allowed": "नंबर वाले चश्मे, CFDI पर लेंस के ब्योरे के साथ",
+      "notAllowed": "धूप के चश्मे"
+    },
+    "mx_insurance": {
+      "allowed": "आपके, जीवनसाथी, माता-पिता, बच्चों या नाती-पोतों के मेडिकल कवर के प्रीमियम",
+      "notAllowed": "जीवन और कार बीमा"
+    },
+    "mx_mortgage": {
+      "allowed": "आपके कर्जदाता के सालाना स्टेटमेंट में दिया वास्तविक ब्याज",
+      "notAllowed": "अदायगी और नाममात्र का ब्याज\nकिराये पर दिया घर\n7,50,000 UDIS से ऊपर का लोन हिस्सा, लगभग $65 लाख"
+    },
+    "mx_bus": {
+      "allowed": "ऐसी बस जिसका शुल्क आपके बच्चे या नाती-पोते का स्कूल हर छात्र से लेता है",
+      "notAllowed": "वैकल्पिक परिवहन और पेट्रोल"
+    },
+    "mx_funeral": {
+      "allowed": "जीवनसाथी, माता-पिता, दादा-दादी, नाना-नानी, बच्चे या नाती-पोते का अंतिम संस्कार",
+      "notAllowed": "पहले से चुकाई योजनाएँ"
+    },
+    "mx_donations": {
+      "allowed": "SAT की सूची की संस्थाएँ (donatarias autorizadas)\nसीमा पिछले साल की आय पर निर्भर है; यहाँ इस साल की आय उसकी जगह ली गई है",
+      "notAllowed": "लोगों को दिया दान"
+    },
+    "mx_tuition": {
+      "allowed": "RVOE वाले स्कूल में preescolar से bachillerato तक की मासिक फ़ीस\nसाल के बीच पढ़ाई का स्तर बदलने वाला बच्चा: ज़्यादा वाली सीमा",
+      "notAllowed": "नामांकन, किताबें और यूनिफ़ॉर्म\nयूनिवर्सिटी"
+    },
+    "mx_retirement": {
+      "allowed": "आपके Afore में लंबी अवधि की स्वैच्छिक बचत, या निजी रिटायरमेंट प्लान",
+      "notAllowed": "नियोक्ता के भुगतान\nवह बचत जो आप 65 से पहले निकाल सकते हैं"
+    },
+    "mx_savings": {
+      "allowed": "अनुच्छेद 185 के तहत खाते, बीमा या फ़ंड",
+      "notAllowed": "सामान्य बचत"
+    },
+    "mx_disability": {
+      "allowed": "इलाज, नर्सिंग और उपकरण, 50% या ज़्यादा के प्रमाणपत्र के साथ",
+      "notAllowed": "ऐसे इनवॉइस जिनमें दिव्यांगता का नाम नहीं है"
+    },
+    "in_standard": {
+      "allowed": "वेतन या पेंशन पाने वाले सभी",
+      "notAllowed": ""
+    },
+    "in_repairs": {
+      "allowed": "घर किराये पर देने वाले सभी, मरम्मत और बीमा के लिए",
+      "notAllowed": ""
+    },
+    "in_disability": {
+      "allowed": "आप, प्रमाणपत्र के साथ",
+      "notAllowed": ""
+    },
+    "in_dependant_care": {
+      "allowed": "इलाज, नर्सिंग, प्रशिक्षण और पुनर्वास जिसका खर्च आपने उठाया\nउनके लिए मंज़ूर बीमा योजना",
+      "notAllowed": "ऐसा रिश्तेदार जिसके पास प्रमाणपत्र नहीं है, या जो अपने लिए खुद क्लेम करता है"
+    },
+    "in_first_home_loan": {
+      "allowed": "होम लोन के ब्याज की सीमा से ऊपर का ब्याज, अप्रैल 2019 से मार्च 2022 के बीच मंज़ूर लोन पर\nआपका पहला घर, जिसकी स्टांप वैल्यू ₹45 लाख तक हो",
+      "notAllowed": "बाद में मंज़ूर हुए लोन"
+    },
+    "in_vehicle_loan": {
+      "allowed": "अप्रैल 2019 से मार्च 2023 के बीच मंज़ूर लोन का ब्याज",
+      "notAllowed": "लोन के मूलधन की अदायगी\nबाद में मंज़ूर हुए लोन"
+    },
+    "in_rebate": {
+      "allowed": "कम आय: सालाना सीमा से नीचे कोई टैक्स नहीं, जो नई टैक्स व्यवस्था में ज़्यादा है",
+      "notAllowed": ""
+    },
+    "in_savings": {
+      "allowed": "EPF, PPF, ELSS, NSC, सुकन्या और 5 साल की टैक्स-सेविंग जमा\nजीवन बीमा, दो बच्चों की ट्यूशन फ़ीस, होम लोन का मूलधन",
+      "notAllowed": "आपके नियोक्ता का EPF हिस्सा\nमाता-पिता का जीवन बीमा"
+    },
+    "in_rent": {
+      "allowed": "आप जिस घर में किराये पर रहते हैं, किराये की रसीदों के साथ\nमाता या पिता को चुकाया किराया, जिनका वह घर है",
+      "notAllowed": "आपका अपना घर, या जहाँ आप रहते हैं वहाँ आपके जीवनसाथी या बच्चे का घर\n₹1 लाख से ऊपर के किराये पर मकान मालिक का PAN न होना"
+    },
+    "in_health": {
+      "allowed": "आपके, जीवनसाथी और बच्चों के प्रीमियम, नकद में नहीं\nहेल्थ चेक-अप, ₹5,000 तक\nबिना बीमा वाले 60 साल या उससे बड़े किसी भी व्यक्ति का इलाज खर्च",
+      "notAllowed": "जो कवर आपका नियोक्ता देता है\nसास-ससुर, भाई-बहन"
+    },
+    "in_health_parents": {
+      "allowed": "आपके माता-पिता के प्रीमियम, नकद में नहीं\nबिना बीमा वाले 60 साल या उससे बड़े माता-पिता का इलाज खर्च",
+      "notAllowed": "सास-ससुर"
+    },
+    "in_home_loan": {
+      "allowed": "आप जिस घर में रहते हैं उसका ब्याज, घर बनकर तैयार होने के बाद",
+      "notAllowed": "लोन के मूलधन की अदायगी: वह बचत है (80C)\nमरम्मत पर ₹30,000 से ज़्यादा, या लोन के पाँच साल से ज़्यादा बाद पूरे हुए घर पर"
+    },
+    "in_municipal_tax": {
+      "allowed": "किराये पर दिए घर पर साल में चुकाया प्रॉपर्टी टैक्स",
+      "notAllowed": "सोसायटी शुल्क और मरम्मत: तीस प्रतिशत में आ जाते हैं"
+    },
+    "in_let_interest": {
+      "allowed": "किराये पर दिए घर के लोन का ब्याज",
+      "notAllowed": "लोन के मूलधन की अदायगी"
+    },
+    "in_nps": {
+      "allowed": "80C के ऊपर NPS में आपकी अपनी जमा रकम",
+      "notAllowed": "जो रकम 80C में पहले ही गिनी गई\nनियोक्ता का हिस्सा"
+    },
+    "in_nps_employer": {
+      "allowed": "आपका नियोक्ता आपके NPS में जो जमा करता है, दोनों व्यवस्थाओं में",
+      "notAllowed": "आपकी अपनी जमा रकम"
+    },
+    "in_education_loan": {
+      "allowed": "12वीं के बाद की पढ़ाई के लिए बैंक लोन का ब्याज\nअधिकतम आठ साल तक",
+      "notAllowed": "लोन के मूलधन की अदायगी\nपरिवार से लिए लोन"
+    },
+    "in_deposit_interest": {
+      "allowed": "बचत खाते का ब्याज, जो आपकी अन्य आय में पहले से है\n60 साल से, जमा पर सारा ब्याज",
+      "notAllowed": "60 से पहले की फ़िक्स्ड डिपॉज़िट\nबॉन्ड"
+    },
+    "in_illness": {
+      "allowed": "कैंसर, किडनी फ़ेल होना और सूची की अन्य बीमारियाँ, विशेषज्ञ के पर्चे के साथ\nआपकी या आश्रित की, माता या पिता समेत",
+      "notAllowed": "सामान्य बीमारी\nबीमा से चुकाई रकम"
+    },
+    "in_donations": {
+      "allowed": "मंज़ूर चैरिटी, बैंक के ज़रिए, Form 114 के साथ",
+      "notAllowed": "₹2,000 से ऊपर का नकद\nसामान और खाना"
+    },
+    "in_donations_full": {
+      "allowed": "PM CARES, प्रधानमंत्री और मुख्यमंत्रियों के राहत कोष",
+      "notAllowed": "₹2,000 से ऊपर का नकद"
+    },
+    "in_professional_tax": {
+      "allowed": "आपके वेतन से कटा राज्य का टैक्स",
+      "notAllowed": "इनकम टैक्स और EPF"
+    },
+    "in_child_allowance": {
+      "allowed": "दो बच्चों के लिए आपके नियोक्ता के दिए भत्ते: स्कूल के लिए हर बच्चे का ₹3,000 प्रति माह तक, हॉस्टल के लिए ₹9,000",
+      "notAllowed": "भत्ते के बिना स्कूल फ़ीस"
+    },
+    "cn_basic": {
+      "allowed": "सभी लोग, पूरे साल के लिए",
+      "notAllowed": ""
+    },
+    "cn_children": {
+      "allowed": "जन्म से फ़ुल-टाइम पढ़ाई पूरी होने तक हर बच्चे के लिए, महीने के हिसाब से",
+      "notAllowed": ""
+    },
+    "cn_elders": {
+      "allowed": "दोनों माता-पिता के लिए एक रकम, भाई-बहनों के साथ साझा",
+      "notAllowed": ""
+    },
+    "cn_rent": {
+      "allowed": "शहर के हिसाब से तय रकम, किराया चाहे जितना हो",
+      "notAllowed": ""
+    },
+    "cn_loan": {
+      "allowed": "हर महीने की तय रकम, ब्याज चाहे जितना हो",
+      "notAllowed": ""
+    },
+    "cn_study": {
+      "allowed": "चीन में डिग्री कोर्स, महीने के हिसाब से\nसरकारी सूची का प्रमाणपत्र, एक बार",
+      "notAllowed": ""
+    },
+    "cn_bonus": {
+      "allowed": "साल में एक बार मिलने वाला बोनस (全年一次性奖金), जब अलग टैक्स सस्ता पड़े तब अलग से टैक्स लगता है",
+      "notAllowed": "मासिक और तिमाही बोनस: वे वेतन हैं"
+    },
+    "cn_contributions": {
+      "allowed": "पेंशन, मेडिकल, बेरोज़गारी और आवास फ़ंड में आपका अपना हिस्सा\nदरें शहर के हिसाब से अलग हैं: रकम अपनी पे-स्लिप से लें",
+      "notAllowed": "नियोक्ता का हिस्सा"
+    },
+    "cn_pension": {
+      "allowed": "इस साल आपके 个人养老金 खाते में जमा",
+      "notAllowed": "अन्य पेंशन उत्पाद"
+    },
+    "cn_illness": {
+      "allowed": "सरकारी बीमा सूची के अंदर के वे खर्च जो आपने खुद चुकाए\nआपके, आपके जीवनसाथी या 18 साल से छोटे बच्चों के लिए, एक बार में एक व्यक्ति",
+      "notAllowed": "सूची से बाहर की चीज़ें\nआपके माता-पिता के बिल"
+    },
+    "cn_health_insurance": {
+      "allowed": "टैक्स कोड (税优识别码) वाली पॉलिसी",
+      "notAllowed": "कोई भी अन्य स्वास्थ्य बीमा"
+    },
+    "cn_annuity": {
+      "allowed": "कंपनी या व्यावसायिक एन्युटी में आपका अपना हिस्सा, आपके शहर के औसत वेतन के तीन गुना तक के वेतन पर",
+      "notAllowed": "नियोक्ता का हिस्सा"
+    },
+    "cn_donations": {
+      "allowed": "योग्य चैरिटी या सरकारी दफ़्तर के ज़रिए, रसीद के साथ",
+      "notAllowed": "सीधे किसी व्यक्ति को दिया दान"
+    },
+    "nz_earner": {
+      "allowed": "मध्यम आय, बिना family क्रेडिट या भत्ते के",
+      "notAllowed": ""
+    },
+    "nz_donations": {
+      "allowed": "स्कूल, किंडरगार्टन, चर्च और मंज़ूर चैरिटी, हर बार $5 या ज़्यादा\nटैक्स बाकी न होने पर भी रकम मिलती है",
+      "notAllowed": "स्कूल और कोर्स की फ़ीस, रैफ़ल टिकट और सामान\nआपके वेतन के ज़रिए दिए दान"
+    },
+    "nz_family_boost": {
+      "allowed": "लाइसेंस वाले early childhood केंद्र की फ़ीस, हर तिमाही क्लेम की गई",
+      "notAllowed": "वह फ़ीस जो Childcare Subsidy चुकाती है\nकेंद्र को दिए दान"
+    },
+    "nz_income_protection": {
+      "allowed": "ऐसा कवर जिसका भुगतान टैक्स योग्य है",
+      "notAllowed": "जीवन बीमा"
+    },
+    "nz_tax_agent": {
+      "allowed": "आपका रिटर्न तैयार करने की फ़ीस\nInland Revenue को चुकाया ब्याज",
+      "notAllowed": "जुर्माने"
+    },
+    "nz_investment_costs": {
+      "allowed": "शेयर खरीदने के लिए लिए गए लोन का ब्याज\nब्याज या डिविडेंड पर कमीशन",
+      "notAllowed": "बैंक फ़ीस और होम लोन का ब्याज"
+    },
+    "nz_imputation": {
+      "allowed": "न्यूज़ीलैंड के डिविडेंड के क्रेडिट, आपकी अन्य आय में भी\nकभी नकद नहीं मिलते: जो बचता है वह अगले साल में जाता है",
+      "notAllowed": "विदेशी डिविडेंड"
+    },
+    "jp_disaster": {
+      "allowed": "तूफ़ान, भूकंप या बर्फ़बारी के बाद एक साल के अंदर मलबा हटाना और मरम्मत",
+      "notAllowed": "बीमा से चुकाई रकम"
+    },
+    "th_gpf": {
+      "allowed": "सिविल सेवक के रूप में आपका अपना योगदान (กบข.)",
+      "notAllowed": "सरकार का योगदान"
+    },
+    "th_spouse_life": {
+      "allowed": "बिना आय वाले जीवनसाथी के लिए दस साल या उससे लंबी पॉलिसी, पूरे साल विवाहित",
+      "notAllowed": "कमाने वाला जीवनसाथी: वह खुद क्लेम करता है"
+    },
+    "de_spouse_work": {
+      "allowed": "आपके रिटर्न पर दूसरे व्यक्ति का आना-जाना, घर पर बिताए दिन, उपकरण और कोर्स",
+      "notAllowed": "आपके अपने खर्च, जिनकी अपनी पंक्तियाँ हैं"
+    },
+    "de_riester": {
+      "allowed": "आपके अपने भुगतान, सरकारी भत्तों के बिना\n2027 से पहले का अनुबंध: नए अनुबंधों की सीमाएँ अलग हैं, जिनका हिसाब यहाँ नहीं होता",
+      "notAllowed": "बिना प्रमाणपत्र का अनुबंध\nबुनियादी पेंशन (Rürup)"
+    },
+    "pl_internet_last": {
+      "allowed": "बिल पर घर या मोबाइल इंटरनेट, अगर आपने इसे पहली बार 2026 के लिए क्लेम किया था",
+      "notAllowed": "पहली बार का क्लेम: रिलीफ़ खत्म हो चुका है\nराउटर और इंस्टॉलेशन"
+    },
+    "fr_spouse_costs": {
+      "allowed": "आना-जाना, सरकारी स्केल के अनुसार\nघर से बाहर भोजन, काम के कपड़े और कोर्स",
+      "notAllowed": "हर तरफ़ 40 km से ज़्यादा, बिना किसी कारण के\nनियोक्ता से वापस मिली रकम"
+    },
+    "mx_subsidy": {
+      "allowed": "वे महीने जिनकी पे-स्लिप में यह दिखता है, कम वेतन के लिए",
+      "notAllowed": "ज़्यादा वेतन वाले महीने"
+    },
+    "mx_business_income": {
+      "allowed": "CFDI के साथ फ़ीस और बिक्री",
+      "notAllowed": "RESICO के तहत आय, जिसका अपना रिटर्न है"
+    },
+    "ph_donations_full": {
+      "allowed": "सरकार की प्राथमिकता वाली परियोजनाएँ\nमान्यता प्राप्त NGO जिनके प्रमाणपत्र में ऐसा लिखा हो",
+      "notAllowed": "मान्यता प्राप्त चैरिटी को अन्य दान"
+    },
+    "es_disabled_family": {
+      "allowed": "आपका हर बच्चा या माता-पिता जिनके पास प्रमाणपत्र है, जब आप काम करते हों या भत्ता लेते हों\nजिन बच्चों का क्लेम माता-पिता दोनों करते हैं, उनके लिए दोनों को आधा-आधा\nटैक्स बाकी न होने पर भी रकम मिलती है",
+      "notAllowed": ""
+    },
+    "us_scholarship": {
+      "allowed": "आपके राज्य की सूची के स्कॉलरशिप समूह को नकद दान",
+      "notAllowed": "ऐसे राज्य में दान जो इसमें शामिल नहीं हुआ\nवही दान जो दान के रूप में भी क्लेम किया गया\nजो रकम राज्य का टैक्स क्रेडिट पहले ही लौटा देता है"
+    },
+    "id_borne": {
+      "allowed": "जिन व्यवसायों पर यह लागू है उनमें प्रति माह Rp1 करोड़ तक का वेतन\nआपका नियोक्ता इसे आपके वेतन में जोड़ता है",
+      "notAllowed": ""
+    },
+    "kr_insurance_disabled": {
+      "allowed": "सिर्फ़ दिव्यांग लोगों के लिए पॉलिसी, आपके या किसी आश्रित के लिए",
+      "notAllowed": "वही प्रीमियम जो ऊपर पहले ही गिना गया"
+    },
+    "kr_religious": {
+      "allowed": "चर्च, मंदिर और अन्य धार्मिक संस्थाएँ",
+      "notAllowed": "बिना रसीद के चढ़ावा"
+    },
+    "se_rental_income": {
+      "allowed": "अपने मकान या छुट्टियों के घर का किराया: 40,000 kr और उसका पाँचवाँ हिस्सा बिना टैक्स के रहते हैं",
+      "notAllowed": "को-ऑप फ़्लैट, जहाँ पाँचवें हिस्से की जगह मासिक शुल्क गिना जाता है"
+    },
+    "ie_widowed_parent": {
+      "allowed": "घर में बच्चे वाला अभिभावक, जीवनसाथी की मृत्यु के बाद के पाँच सालों में",
+      "notAllowed": ""
+    },
+    "it_pay_bonus": {
+      "allowed": "वे कर्मचारी जिन्हें वेतन में ये बोनस नहीं मिले\nटैक्स न बनने पर भी चुकाया जाता है",
+      "notAllowed": ""
+    },
+    "de_alimony": {
+      "allowed": "पूर्व जीवनसाथी की सहमति से Anlage U पर भरा भरण-पोषण\nउनका बेसिक हेल्थ इंश्योरेंस ऊपर से जुड़ता है, जो यहाँ नहीं गिना गया",
+      "notAllowed": "बच्चों का खर्च"
+    },
+    "it_alimony": {
+      "allowed": "अदालत के तय किए नियमित भुगतान",
+      "notAllowed": "बच्चों का खर्च\nएकमुश्त रकम"
+    },
+    "it_disabled_care": {
+      "allowed": "आपके या करीबी परिवार के लिए नर्स, थेरेपिस्ट, देखभाल स्टाफ़, फ़ैमिली डॉक्टर और दवाएँ",
+      "notAllowed": "विशेषज्ञ डॉक्टर और सर्जरी: वे इलाज के खर्च हैं"
+    },
+    "it_music": {
+      "allowed": "5 से 18 साल के बच्चों के लिए कंज़र्वेटरी, गायक मंडली, बैंड और रजिस्टर्ड संगीत स्कूल",
+      "notAllowed": "निजी क्लास\n€36,000 से ऊपर की आय"
+    },
+    "it_agent": {
+      "allowed": "आपका मुख्य घर खरीदने की फ़ीस",
+      "notAllowed": "किराये पर दिया या दूसरा घर"
+    },
+    "it_funeral": {
+      "allowed": "किसी का भी अंतिम संस्कार, हर एक के लिए सीमा तक",
+      "notAllowed": "पहले से खरीदी कब्र"
+    },
+    "it_aids": {
+      "allowed": "व्हीलचेयर, लिफ़्ट, और मदद करने वाले फ़ोन या कंप्यूटर",
+      "notAllowed": "रेनोवेशन के तौर पर भी क्लेम किए गए निर्माण कार्य"
+    },
+    "ca_caregiver": {
+      "allowed": "दिव्यांग बच्चा, या वयस्क रिश्तेदार जो आप पर निर्भर है",
+      "notAllowed": ""
+    },
+    "any_business_income": {
+      "allowed": "ग्राहकों के भुगतान, बिक्री और कमीशन\nसाल में आपके व्यवसाय की पूरी कमाई",
+      "notAllowed": "आपका वेतन\nलोन और आपके अपने लगाए पैसे"
+    },
+    "br_business_expense": {
+      "allowed": "आपके काम के लिए किराया, बिजली, फ़ोन, सामान और स्टाफ़",
+      "notAllowed": "ईंधन, आना-जाना और पार्किंग, जब तक आप सेल्स प्रतिनिधि न हों\nउपकरण और लीज़िंग\nनिजी खर्च"
+    },
+    "fr_rental_expense": {
+      "allowed": "मरम्मत, घर में सुधार, बीमा, प्रॉपर्टी टैक्स और एजेंट की फ़ीस\nलोन का ब्याज, जितना किराये से पूरा हो",
+      "notAllowed": "किराये से ज़्यादा लोन का ब्याज: यह बाद के किराये से घटता है\nनिर्माण या विस्तार\nलोन के मूलधन की अदायगी"
+    },
+    "br_rental_expense": {
+      "allowed": "आपका चुकाया प्रॉपर्टी टैक्स (IPTU) और कॉन्डोमिनियम शुल्क\nएजेंट, प्लैटफ़ॉर्म और किराया वसूली की फ़ीस",
+      "notAllowed": "मरम्मत, बीमा और सुधार के काम\nलोन का ब्याज और अदायगी"
+    },
+    "tr_business_income": {
+      "allowed": "ग्राहकों के भुगतान, बिक्री और कमीशन\nसाल में आपके व्यवसाय की पूरी कमाई",
+      "notAllowed": "आपका वेतन\nसरल तरीके (basit usul) का मुनाफ़ा\n15% काटने वाले बैंक खाते से मिली कंटेंट या ऐप की आय"
+    },
+    "tr_rental_expense": {
+      "allowed": "मरम्मत, बीमा, प्रॉपर्टी टैक्स और एजेंट की फ़ीस\nकिराये पर दिए केवल एक घर की खरीद कीमत का 5%, पाँच साल तक, और आपके अपने रहने के घर का किराया, मिलने वाले किराये की रकम तक",
+      "notAllowed": "लोन का ब्याज\nसुधार के काम"
+    },
+    "any_business_expense": {
+      "allowed": "सिर्फ़ व्यवसाय के खर्च\nसॉफ़्टवेयर, सामान, विज्ञापन, ग्राहकों तक यात्रा",
+      "notAllowed": "निजी खर्च\nजुर्माने"
+    },
+    "no_rental_income": {
+      "allowed": "जिस संपत्ति में आप नहीं रहते उसका किराया\nअपना घर या छुट्टियों का घर 30 दिन से कम के लिए किराये पर देना: 15,000 kr से ऊपर की रकम का 85% दर्ज करें, और कोई खर्च नहीं",
+      "notAllowed": "अपने घर का वह हिस्सा जो ज़्यादा लंबे समय के लिए किराये पर दिया हो, अगर कम से कम आधा घर आप इस्तेमाल करते हैं: वह कर-मुक्त है"
+    },
+    "any_rental_income": {
+      "allowed": "साल में मिला किराया",
+      "notAllowed": "वापस होने वाले डिपॉज़िट\nसंपत्ति बेचने से मिला पैसा"
+    },
+    "vn_rental_income": {
+      "allowed": "साल में मिला किराया",
+      "notAllowed": "कम दिनों के लिए दिया किराया: वह व्यवसाय गिना जाता है\nवापस होने वाले डिपॉज़िट"
+    },
+    "cn_rental_income": {
+      "allowed": "साल में मिला किराया, उस पर आपके चुकाए टैक्स घटाकर",
+      "notAllowed": "वापस होने वाले डिपॉज़िट\nसंपत्ति बेचने से मिला पैसा"
+    },
+    "cn_repairs": {
+      "allowed": "इनवॉइस के साथ मरम्मत, महीने में ¥800 तक",
+      "notAllowed": "सुधार के काम और फ़र्नीचर"
+    },
+    "ie_rental_expense": {
+      "allowed": "मरम्मत, बीमा, एजेंट और RTB की फ़ीस, और लोन का ब्याज",
+      "notAllowed": "Local Property Tax\nलोन के मूलधन की अदायगी\nसुधार के काम"
+    },
+    "any_rental_expense": {
+      "allowed": "मरम्मत, बीमा, प्रॉपर्टी टैक्स और एजेंट की फ़ीस",
+      "notAllowed": "लोन की अदायगी, जहाँ मान्य हो वहाँ ब्याज को छोड़कर\nसुधार के काम"
+    }
+  },
+  "groups": {
+    "medical": "चिकित्सा",
+    "epf_life": "EPF और जीवन बीमा",
+    "education": "शिक्षा",
+    "sports": "खेल",
+    "parents": "माता-पिता",
+    "kr_retirement": "पेंशन बचत और IRP",
+    "th_retirement": "रिटायरमेंट के लिए बचत",
+    "th_life": "जीवन और स्वास्थ्य बीमा",
+    "mx_general": "सामान्य सीमा",
+    "tr_schooling": "शिक्षा और स्वास्थ्य"
+  },
+  "groupNotes": {
+    "medical": {
+      "allowed": "गंभीर बीमारी और प्रजनन (फर्टिलिटी) उपचार (विवाहित दंपती)\nNPRA-पंजीकृत टीके और दंत चिकित्सा\nपूर्ण स्वास्थ्य जांच, मानसिक स्वास्थ्य और बच्चे की सीखने की अक्षमता",
+      "notAllowed": "कॉस्मेटिक प्रक्रियाएं\nमामूली सर्दी-जुकाम के लिए सामान्य क्लिनिक विज़िट\nबिना प्रिस्क्रिप्शन वाले सप्लीमेंट या विटामिन"
+    },
+    "epf_life": {
+      "allowed": "अनिवार्य और स्वैच्छिक EPF योगदान\nजीवन बीमा या फैमिली तकाफुल प्रीमियम\nजीवन बीमा सीमा के तहत स्वैच्छिक EPF टॉप-अप",
+      "notAllowed": "नियोक्ता का EPF हिस्सा\nकेवल मेडिकल या केवल निवेश वाली पॉलिसी\nमाता-पिता या भाई-बहनों के लिए चुकाया गया प्रीमियम"
+    },
+    "education": {
+      "allowed": "मान्यता प्राप्त उच्च शिक्षा और पेशेवर शुल्क (स्वयं के लिए)\nJPK-मान्यता प्राप्त अपस्किलिंग और TVET कार्यक्रम\nस्वीकृत पाठ्यक्रम (YA2027 से बच्चों की ट्यूशन भी शामिल)",
+      "notAllowed": "गैर-मान्यता प्राप्त संस्थान या शौकिया क्लब\nकिताबें, लैपटॉप या परीक्षा यात्रा खर्च\nनियोक्ता द्वारा प्रतिपूर्ति (reimbursed) किए गए पाठ्यक्रम शुल्क"
+    },
+    "sports": {
+      "allowed": "खेल उपकरण, जिम सदस्यता और कोचिंग\nकोर्ट या खेल सुविधा का किराया\nलाइसेंस प्राप्त प्रतियोगिताओं की प्रवेश फीस (स्वयं और परिवार)",
+      "notAllowed": "स्पोर्ट्सवियर या रोज़मर्रा के कपड़े\nमोटर वाली दोपहिया साइकिल (ई-बाइक)\nबिना लाइसेंस वाले सामाजिक आयोजन"
+    },
+    "parents": {
+      "allowed": "मलेशिया में माता-पिता के लिए चिकित्सा और दंत उपचार\nकेयरर, नर्सिंग होम और विशेष देखभाल का खर्च\nपूर्ण स्वास्थ्य जांच और टीकाकरण",
+      "notAllowed": "मलेशिया के बाहर उपचार या देखभाल\nसामान्य जीवन-यापन खर्च या पॉकेट मनी\nविटामिन, सप्लीमेंट या चश्मा"
+    },
+    "kr_retirement": {
+      "allowed": "पेंशन बचत खाते या IRP में आपका अपना योगदान",
+      "notAllowed": "नियोक्ता का हिस्सा\nजीवनसाथी का खाता"
+    },
+    "th_retirement": {
+      "allowed": "प्रॉविडेंट फ़ंड, GPF, RMF और National Savings Fund\nइनके बाद बची सीमा एन्युटी बीमा पर लागू होती है",
+      "notAllowed": "नियोक्ता का योगदान\nThai ESG, जिसकी अलग सीमा है"
+    },
+    "th_life": {
+      "allowed": "आपका जीवन बीमा और उसी सीमा के अंदर स्वास्थ्य बीमा",
+      "notAllowed": "बच्चों की पॉलिसियाँ\nइलाज के बिल"
+    },
+    "mx_general": {
+      "allowed": "इलाज, चश्मे, स्वास्थ्य बीमा, होम लोन के ब्याज, स्कूल बस, अंतिम संस्कार और दान की यह साझा सीमा है",
+      "notAllowed": "पढ़ाई की फ़ीस, रिटायरमेंट बचत और दिव्यांगता के खर्च, जिनकी अलग सीमाएँ हैं"
+    },
+    "tr_schooling": {
+      "allowed": "दोनों की कुल सीमा रिटर्न में दिखाई गई आय का दसवाँ हिस्सा है",
+      "notAllowed": "बीमा प्रीमियम, जिसकी अलग सीमा है"
+    }
+  }
+}

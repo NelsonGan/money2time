@@ -19,14 +19,14 @@ import { dayKeyFromIsoLocal } from '~/utils/formatters';
 
 import { type TaxAmountDraft, TaxAmountSheet } from '../components/TaxAmountSheet';
 import { TaxRuleGuideCard } from '../components/TaxRuleGuideCard';
-import { TaxProgressBar, TaxSectionLabel } from '../components/TaxUi';
+import { roomy, TaxProgressBar, TaxSectionLabel } from '../components/TaxUi';
 import { replaceClaimReceipts, useSnapReceipt } from '../hooks/useSnapReceipt';
 import { useTaxClaimCount } from '../hooks/useTaxClaimCount';
 import { type TaxClaimView, useTaxProfileView } from '../hooks/useTaxProfileView';
 import { entryClaimLabel } from '../lib/claimMath';
-import { lineCopy, lineGuide, lineTitle } from '../lib/copy';
+import { countryText, lineCopy, lineGuide, lineRules, lineTitle, taxText } from '../lib/copy';
 import { claimableEntries } from '../lib/entries';
-import { taxSavingFor } from '../lib/estimate';
+import { claimToFill, taxSavingFor } from '../lib/estimate';
 import { formatTaxDate, formatTaxMoney } from '../lib/format';
 import { isReliefLine } from '../lib/rules';
 
@@ -87,7 +87,7 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
   const taggable = useMemo(() => {
     const current = view?.lineByKey.get(lineKey);
     if (!view || !current || !amountSheet) return [];
-    const list = claimableEntries(transactions, current, view.profile.year).filter(
+    const list = claimableEntries(transactions, current, view.period).filter(
       (entry) => entry.id === editedEntryId || !view.claimedIds.has(entry.id),
     );
     // An older app's claim may be tagged to an entry outside the year: it still shows.
@@ -110,19 +110,19 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
   const money = (amount: number) => formatTaxMoney(amount, currency);
   const relief = isReliefLine(line);
   const auto = line.kind === 'auto';
-  const cap = line.offsetBy ? result.limit : line.cap;
+  const cap = relief ? result.cap : null;
   const sharedCap = line.group
-    ? view.rules.groups.find((group) => group.key === line.group)?.cap
+    ? view.estimate.groups.find((group) => group.key === line.group)?.cap
     : null;
   const saving =
     isPro && result.remaining
-      ? taxSavingFor(view.rules, view.estimate, view.income, line.key, result.remaining)
+      ? taxSavingFor(view.rules, view.estimate, view.income, line.key, claimToFill(result))
       : 0;
   const guide = lineGuide(line);
   const statementLine = line.kind === 'statement';
   // What the amount being typed saves, once there is income to estimate from:
   // against the line without the claim being edited. Income lines add tax.
-  const addsIncome = line.kind === 'business_income' || line.kind === 'rental_income';
+  const addsIncome = line.kind.endsWith('_income');
   const editedValue = amountSheet?.mode === 'edit' ? (amountSheet.claim.value ?? 0) : 0;
   const amountSaving =
     isPro && view.estimate.hasIncome && !addsIncome
@@ -130,8 +130,10 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
           taxSavingFor(view.rules, view.estimate, view.income, line.key, amount, editedValue)
       : null;
 
+  const rules = lineRules(result, currency);
   const ruleNotes = [
-    statementLine ? I18n.t(view.country.copy.statementHint) : '',
+    ...rules,
+    statementLine ? countryText(view.country, 'statementHint') : '',
     sharedCap && sharedCap !== cap
       ? I18n.t('tax_relief.line.shared_limit', { cap: money(sharedCap) })
       : '',
@@ -139,7 +141,7 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
   ].filter(Boolean);
 
   const info = [lineCopy(line, 'info'), ...ruleNotes].filter(Boolean).join('\n\n');
-  const guideFooter = ruleNotes.join(' ');
+  const guideFooter = ruleNotes.join(rules.length > 0 ? '\n' : ' ');
 
   const openClaim = (claimView: TaxClaimView) => {
     void triggerHaptic('selection');
@@ -155,29 +157,45 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
           cap: money(cap),
         })
       : I18n.t('tax_relief.line.total', { amount: money(result.claimed) });
+  // What a credit, or a share of what was claimed, comes to.
+  const gives =
+    relief && !auto && result.value > 0 && (line.effect === 'tax' || line.rate || line.gives)
+      ? taxText(line.effect === 'tax' ? 'gives_tax' : 'gives_income', {
+          amount: money(result.value),
+        })
+      : '';
   const summaryCaption = auto
     ? I18n.t('tax_relief.line.automatic_hint')
-    : relief && cap != null
-      ? result.remaining === 0
-        ? I18n.t('tax_relief.line.limit_reached')
-        : [
-            I18n.t('tax_relief.line.left', {
-              amount: money(result.remaining ?? 0),
-            }),
-            saving > 0
-              ? I18n.t('tax_relief.line.saves', {
-                  amount: formatTaxMoney(saving, currency, true),
-                })
-              : '',
-          ]
-            .filter(Boolean)
-            .join(' · ')
-      : line.deductionMultiplier && line.deductionMultiplier > 1 && result.claimed > 0
-        ? I18n.t('tax_relief.line.deduction_multiplier', {
-            percent: Math.round(line.deductionMultiplier * 100),
-            amount: money(result.claimed * line.deductionMultiplier),
-          })
-        : '';
+    : gives
+      ? [
+          gives,
+          result.remaining
+            ? I18n.t('tax_relief.line.left', { amount: money(result.remaining) })
+            : '',
+        ]
+          .filter(Boolean)
+          .join(' · ')
+      : relief && cap != null
+        ? result.remaining === 0
+          ? I18n.t('tax_relief.line.limit_reached')
+          : [
+              I18n.t('tax_relief.line.left', {
+                amount: money(result.remaining ?? 0),
+              }),
+              saving > 0
+                ? I18n.t('tax_relief.line.saves', {
+                    amount: formatTaxMoney(saving, currency, true),
+                  })
+                : '',
+            ]
+              .filter(Boolean)
+              .join(' · ')
+        : line.deductionMultiplier && line.deductionMultiplier > 1 && result.claimed > 0
+          ? I18n.t('tax_relief.line.deduction_multiplier', {
+              percent: Math.round(line.deductionMultiplier * 100),
+              amount: money(result.claimed * line.deductionMultiplier),
+            })
+          : '';
 
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
@@ -266,7 +284,7 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
         visible={!!amountSheet}
         currency={currency}
         withReceipt={line.needsReceipt}
-        descriptionPlaceholder={I18n.t(view.country.copy.amountPlaceholder)}
+        descriptionPlaceholder={countryText(view.country, 'amountPlaceholder')}
         initial={
           resumed
             ? resumed.draft
@@ -323,8 +341,8 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
               reliefKey: line.key,
               amount: draft.amount,
               label: draft.label,
-              // A tagged entry's day; else the year's last day.
-              date: tagged ? dayKeyFromIsoLocal(tagged.date) : `${view.profile.year}-12-31`,
+              // A tagged entry's day; else the tax year's last day.
+              date: tagged ? dayKeyFromIsoLocal(tagged.date) : view.period.end,
               receiptUris: draft.receiptUris,
               transactionId: draft.transactionId,
             });
@@ -421,16 +439,18 @@ function ClaimRow({
               >
                 <Camera size={12} color={themeColors.text} />
                 <Text variant="caption" className="font-medium text-warning-foreground">
-                  {I18n.t('tax_relief.snap_receipt')}
+                  {roomy(I18n.t('tax_relief.snap_receipt'))}
                 </Text>
               </Pressable>
             ) : (
               <View className="flex-row items-center gap-1">
                 <CircleCheck size={13} color={themeColors.success} />
                 <Text variant="caption" tone="success">
-                  {receipts.length > 1
-                    ? I18n.t('tax_relief.receipts_count', { count: receipts.length })
-                    : I18n.t('tax_relief.receipt')}
+                  {roomy(
+                    receipts.length > 1
+                      ? I18n.t('tax_relief.receipts_count', { count: receipts.length })
+                      : I18n.t('tax_relief.receipt'),
+                  )}
                 </Text>
               </View>
             )

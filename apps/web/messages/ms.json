@@ -1519,7 +1519,7 @@
     "tax": {
       "edit": "Edit dalam aplikasi",
       "profileLabel": "Profil cukai",
-      "profile": "{name} · {year} · Borang {form}",
+      "profile": "{name} · {year} · {form}",
       "profileShort": "{name} · {year}",
       "emptyTitle": "Bayar cukai lebih sedikit tahun ini",
       "emptyBody": "Sediakan profil cukai dalam aplikasi untuk melihat pelepasan, tuntutan dan anggaran bayaran balik anda di sini.",
@@ -1566,7 +1566,7 @@
       "receipts": "{count, plural, other {# resit}}",
       "notConverted": "Bukan dalam {currency}",
       "filing": "Pemfailan",
-      "formDue": "Borang {form} · tarikh akhir {date}",
+      "formDue": "{form} · tarikh akhir {date}",
       "grace": "e-Filing biasanya dibenarkan sehingga {date}.",
       "deadlines": {
         "cp500_instalment": "Ansuran CP500 {n} daripada 6",

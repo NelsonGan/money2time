@@ -13,7 +13,7 @@ import { TaxLineRow } from '../components/TaxLineRow';
 import { TaxRuleGuideCard } from '../components/TaxRuleGuideCard';
 import { TaxProgressBar } from '../components/TaxUi';
 import { useTaxProfileView } from '../hooks/useTaxProfileView';
-import { groupGuide, groupTitle, lineTitle } from '../lib/copy';
+import { groupGuide, groupInfo, groupTitle, lineTitle } from '../lib/copy';
 import { formatTaxMoney } from '../lib/format';
 
 interface TaxGroupScreenProps {
@@ -30,7 +30,7 @@ export function TaxGroupScreen({ profileId, groupKey, onClose }: TaxGroupScreenP
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const insets = useSafeAreaInsets();
   const view = useTaxProfileView(profileId);
-  const group = view?.rules.groups.find((candidate) => candidate.key === groupKey);
+  const group = view?.estimate.groups.find((candidate) => candidate.key === groupKey);
   const members = view?.estimate.lines.filter((result) => result.line.group === groupKey) ?? [];
 
   if (!view || !group) {
@@ -43,11 +43,9 @@ export function TaxGroupScreen({ profileId, groupKey, onClose }: TaxGroupScreenP
 
   const money = (amount: number) => formatTaxMoney(amount, view.rules.currency);
   const used = members.reduce((total, member) => total + member.allowed, 0);
-  const left = Math.max(0, group.cap - used);
+  const left = group.cap == null ? null : Math.max(0, group.cap - used);
   const guide = groupGuide(groupKey);
-  const groupInfo = I18n.t(`tax_relief.groups.${groupKey}.info`, {
-    cap: money(group.cap),
-  });
+  const info = group.cap == null ? undefined : groupInfo(groupKey, money(group.cap));
 
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
@@ -55,7 +53,7 @@ export function TaxGroupScreen({ profileId, groupKey, onClose }: TaxGroupScreenP
         <SettingsHeader
           className="px-5 pt-5 pb-3"
           title={groupTitle(groupKey)}
-          infoTooltip={groupInfo}
+          infoTooltip={info}
           onBack={onClose}
         />
         <ScrollView
@@ -71,35 +69,46 @@ export function TaxGroupScreen({ profileId, groupKey, onClose }: TaxGroupScreenP
             </View>
             <View className="flex-1 gap-1.5">
               <Text variant="title" numberOfLines={1} adjustsFontSizeToFit>
-                {I18n.t('tax_relief.line.of_cap', {
-                  used: money(used),
-                  cap: money(group.cap),
-                })}
+                {group.cap == null
+                  ? money(used)
+                  : I18n.t('tax_relief.line.of_cap', {
+                      used: money(used),
+                      cap: money(group.cap),
+                    })}
               </Text>
-              <TaxProgressBar ratio={group.cap > 0 ? used / group.cap : 0} height={8} />
-              <Text variant="caption" tone="muted">
-                {left > 0
-                  ? I18n.t('tax_relief.line.left', { amount: money(left) })
-                  : I18n.t('tax_relief.line.limit_reached')}
-              </Text>
+              {group.cap != null && left != null ? (
+                <>
+                  <TaxProgressBar ratio={group.cap > 0 ? used / group.cap : 0} height={8} />
+                  <Text variant="caption" tone="muted">
+                    {left > 0
+                      ? I18n.t('tax_relief.line.left', { amount: money(left) })
+                      : I18n.t('tax_relief.line.limit_reached')}
+                  </Text>
+                </>
+              ) : null}
             </View>
           </View>
 
           <View className="mt-5 overflow-hidden rounded-3xl border border-border/30 bg-card">
             {members.map((member, index) => {
               const claims = view.claimsByLine.get(member.line.key) ?? [];
-              const cap = member.line.cap ?? group.cap;
+              const cap = member.cap ?? group.cap;
               return (
                 <TaxLineRow
                   key={member.line.key}
                   icon={member.line.icon}
                   title={lineTitle(member.line)}
-                  usedLabel={I18n.t('tax_relief.used_of_cap', {
-                    used: money(member.allowed),
-                    cap: money(cap),
-                  })}
-                  ratio={cap > 0 ? member.allowed / cap : 0}
+                  usedLabel={
+                    cap == null
+                      ? money(member.allowed)
+                      : I18n.t('tax_relief.used_of_cap', {
+                          used: money(member.allowed),
+                          cap: money(cap),
+                        })
+                  }
+                  ratio={cap == null ? null : cap > 0 ? member.allowed / cap : 0}
                   full={member.remaining === 0}
+                  assumed={member.assumed}
                   items={claims.length}
                   missingReceipt={claims.some((claim) => claim.missingReceipt)}
                   first={index === 0}
@@ -117,7 +126,7 @@ export function TaxGroupScreen({ profileId, groupKey, onClose }: TaxGroupScreenP
           <TaxRuleGuideCard
             allowed={guide.allowed}
             notAllowed={guide.notAllowed}
-            footer={groupInfo}
+            footer={info}
             className="mt-5"
           />
         </ScrollView>

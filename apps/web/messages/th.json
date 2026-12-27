@@ -1519,7 +1519,7 @@
     "tax": {
       "edit": "แก้ไขในแอป",
       "profileLabel": "โปรไฟล์ภาษี",
-      "profile": "{name} · {year} · Form {form}",
+      "profile": "{name} · {year} · {form}",
       "profileShort": "{name} · {year}",
       "emptyTitle": "เสียภาษีน้อยลงในปีนี้",
       "emptyBody": "ตั้งค่าโปรไฟล์ภาษีในแอปเพื่อดูรายการลดหย่อน การเคลม และเงินคืนโดยประมาณที่นี่",
@@ -1566,7 +1566,7 @@
       "receipts": "{count, plural, other {ใบเสร็จ # ใบ}}",
       "notConverted": "ไม่ใช่ {currency}",
       "filing": "การยื่นภาษี",
-      "formDue": "Form {form} · ครบกำหนด {date}",
+      "formDue": "{form} · ครบกำหนด {date}",
       "grace": "โดยปกติ e-Filing ยื่นได้ถึง {date}",
       "deadlines": {
         "cp500_instalment": "CP500 งวดที่ {n} จาก 6",

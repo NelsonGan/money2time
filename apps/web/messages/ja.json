@@ -1519,7 +1519,7 @@
     "tax": {
       "edit": "アプリで編集",
       "profileLabel": "税務プロフィール",
-      "profile": "{name} · {year} · Form {form}",
+      "profile": "{name} · {year} · {form}",
       "profileShort": "{name} · {year}",
       "emptyTitle": "今年の税金を減らしましょう",
       "emptyBody": "アプリで税務プロフィールを作成すると、控除、申請、還付の見込み額がここに表示されます。",
@@ -1566,7 +1566,7 @@
       "receipts": "{count, plural, other {領収書 # 枚}}",
       "notConverted": "{currency} ではありません",
       "filing": "申告",
-      "formDue": "Form {form} · 期限 {date}",
+      "formDue": "{form} · 期限 {date}",
       "grace": "e-Filing は通常 {date} まで認められます。",
       "deadlines": {
         "cp500_instalment": "CP500 分割払い 第 {n} 回 / 全 6 回",

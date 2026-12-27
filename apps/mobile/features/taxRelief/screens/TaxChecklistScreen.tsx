@@ -18,6 +18,8 @@ import { nowIso } from '~/utils/id';
 import { TaxSectionLabel } from '../components/TaxUi';
 import { useTaxProfileView } from '../hooks/useTaxProfileView';
 import { useTaxRemindersSetting } from '../hooks/useTaxReminders';
+import { copyText, countryText } from '../lib/copy';
+import type { TaxCopy } from '../lib/country';
 import { formatTaxDate } from '../lib/format';
 import { filingSummaryText } from '../lib/summary';
 
@@ -54,7 +56,8 @@ export function TaxChecklistScreen({ profileId, onClose }: TaxChecklistScreenPro
   const { filing, profile } = view;
   const filed = !!profile.filedAt;
   // Only the dates still ahead: a list of past instalments is noise.
-  const upcoming = filing.schedule.filter((deadline) => deadline.date >= today);
+  // The next few: where tax is paid monthly there are twelve.
+  const upcoming = filing.schedule.filter((deadline) => deadline.date >= today).slice(0, 8);
 
   const copySummary = async () => {
     if (!requirePro('tax_summary')) return;
@@ -75,7 +78,7 @@ export function TaxChecklistScreen({ profileId, onClose }: TaxChecklistScreenPro
     }
   };
 
-  const numbered = (items: readonly { key: string; params?: Record<string, string | number> }[]) =>
+  const numbered = (items: readonly TaxCopy[]) =>
     items.map((item, index) => (
       <View
         key={item.key}
@@ -87,7 +90,7 @@ export function TaxChecklistScreen({ profileId, onClose }: TaxChecklistScreenPro
           </Text>
         </View>
         <Text variant="body" className="flex-1">
-          {I18n.t(item.key, item.params)}
+          {copyText(item)}
         </Text>
       </View>
     ));
@@ -98,7 +101,7 @@ export function TaxChecklistScreen({ profileId, onClose }: TaxChecklistScreenPro
         <SettingsHeader
           className="px-5 pt-5 pb-3"
           title={I18n.t('tax_relief.filing.title')}
-          infoTooltip={I18n.t(view.country.copy.disclaimer)}
+          infoTooltip={countryText(view.country, 'disclaimer')}
           onBack={onClose}
         />
         <ScrollView
@@ -117,7 +120,7 @@ export function TaxChecklistScreen({ profileId, onClose }: TaxChecklistScreenPro
                 <FileText size={20} color={themeColors.primary} />
               )}
               <Text variant="heading" className="flex-1">
-                {I18n.t(filing.formCopy.key, filing.formCopy.params)}
+                {copyText(filing.formCopy)}
               </Text>
             </View>
             {filed && profile.filedAt ? (
@@ -173,7 +176,7 @@ export function TaxChecklistScreen({ profileId, onClose }: TaxChecklistScreenPro
               >
                 <FileText size={18} color={themeColors.textMuted} />
                 <Text variant="body" className="flex-1">
-                  {I18n.t(item.key, item.params)}
+                  {copyText(item)}
                 </Text>
               </View>
             ))}
@@ -181,7 +184,7 @@ export function TaxChecklistScreen({ profileId, onClose }: TaxChecklistScreenPro
 
           {upcoming.length > 0 ? (
             <>
-              <TaxSectionLabel title={I18n.t('tax_relief.filing.deadlines')} />
+              <TaxSectionLabel title={countryText(view.country, 'deadlinesSection')} />
               <View className="overflow-hidden rounded-3xl border border-border/30 bg-card">
                 {upcoming.map((deadline, index) => (
                   <View
@@ -190,7 +193,7 @@ export function TaxChecklistScreen({ profileId, onClose }: TaxChecklistScreenPro
                   >
                     <CalendarClock size={18} color={themeColors.primary} />
                     <Text variant="body" className="flex-1">
-                      {I18n.t(deadline.copy.key, deadline.copy.params)}
+                      {copyText(deadline.copy)}
                     </Text>
                     <Text variant="caption" tone="muted">
                       {formatTaxDate(deadline.date)}

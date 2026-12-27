@@ -144,7 +144,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     budget: budgetTemplates.length > 0,
     items: items.length > 0,
   };
-  // Tax Relief knows a few countries only: elsewhere it is not offered.
+  // Tax Relief is for the countries it knows: elsewhere it is not offered.
   const hasTaxRelief = TAX_COUNTRIES.some(
     ({ code, currency }) => currency === settings.currencyCode || code === getDeviceRegionCode(),
   );

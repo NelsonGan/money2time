@@ -1,5 +1,6 @@
 import type { MoneyPage } from '~/features/money/lib/moneyPages';
 import type { OpenableSettingsScreen } from '~/services/settingsNavigation';
+import { foldText } from '~/utils/foldText';
 import { UNSPACED_SCRIPT } from '~/utils/singleWord';
 
 import { settingsSearchAliases } from './settingsSearchAliases';
@@ -296,28 +297,6 @@ export function settingsSearchEntries(
   ];
 }
 
-const PLAIN_LETTERS: Record<string, string> = {
-  đ: 'd',
-  ł: 'l',
-  ø: 'o',
-  ı: 'i',
-  æ: 'ae',
-  œ: 'oe',
-  ß: 'ss',
-};
-
-/** Lower case, words apart, and without the accents of Latin, Greek and Cyrillic letters. */
-const fold = (text: string) =>
-  text
-    .normalize('NFD')
-    // Not every mark: in Thai or Hindi they are vowels, and tell words apart.
-    .replace(/[\u0300-\u036F]/g, '')
-    .toLowerCase()
-    // Letters of their own, which do not come apart into a base and an accent.
-    .replace(/[đłøıæœß]/g, (letter) => PLAIN_LETTERS[letter])
-    .replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ')
-    .trim();
-
 const startsAWord = (text: string, word: string) =>
   UNSPACED_SCRIPT.test(word) ? text.includes(word) : ` ${text}`.includes(` ${word}`);
 
@@ -411,12 +390,12 @@ export function searchSettings(
   entries: readonly SettingsSearchEntry[],
   query: string,
 ): SettingsSearchEntry[] {
-  const typed = fold(query);
+  const typed = foldText(query);
   if (!typed) return [];
   const targets = entries.map((entry, index): Target => {
-    const label = fold(entry.label);
-    const aliases = entry.aliases.map(fold);
-    const all = [label, ...aliases, fold(entry.words), fold(entry.path)].join(' ');
+    const label = foldText(entry.label);
+    const aliases = entry.aliases.map(foldText);
+    const all = [label, ...aliases, foldText(entry.words), foldText(entry.path)].join(' ');
     return { entry, index, label, aliases, all };
   });
   const find = (text: string) => ranked(targets, (target) => rankOf(target, text));

@@ -59,7 +59,7 @@ const TUTORIAL_UPDATED_DATES: Record<string, string> = {
   'split-a-bill': '2026-12-23',
   'split-a-trip': '2026-12-16',
   'split-costs-in-a-group': '2026-12-16',
-  'tax-relief': '2026-12-23',
+  'tax-relief': '2026-12-27',
   'the-add-button': '2026-12-23',
   transfers: '2026-12-23',
   'update-your-pay': '2026-12-24',

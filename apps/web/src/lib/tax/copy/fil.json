@@ -1,0 +1,3506 @@
+{
+  "formName": "Form {{form}}",
+  "disclaimer": "Tantiya lang ito, batay sa mga patakaran ng {{authority}} ayon sa pagkakalathala. Hindi nagfa-file para sa iyo ang Tax Relief at hindi ito kapalit ng payo ng eksperto.",
+  "deadlines": {
+    "instalment": "Hulog {{n}} sa {{count}}",
+    "interim": "Pansamantalang bayad",
+    "th_half_year": "Kalahating-taong return (ภ.ง.ด.94)",
+    "vn_rent_return": "Return para sa upa (01/BĐS)",
+    "vn_employer": "Ang employer mo ang nag-aayos nito para sa iyo",
+    "vn_business_return": "Return para sa negosyo (02/CNKD-TNCN-QTT)",
+    "cn_business_return": "Return para sa negosyo (经营所得 B表)",
+    "gb_register": "Sabihin sa HMRC, kung hindi ka nag-file noong nakaraang taon"
+  },
+  "deductions": "Mga bawas",
+  "estimated": "Tantiya",
+  "sections": {
+    "income": "Ang kita mo",
+    "more": "Iba pang relief",
+    "automatic": "Awtomatiko",
+    "spending": "Mga gastos mo",
+    "statements": "Mga statement at kontribusyon",
+    "business": "Negosyo at paupahan",
+    "adjustments": "Mga donasyon at zakat",
+    "sg_adjustments": "Mga donasyon at rebate",
+    "donations": "Mga donasyon"
+  },
+  "sectionNotes": {
+    "income": "Batay sa paraan ng pagkita mo, mula sa profile mo. I-tap ang isang row para magdagdag.",
+    "more": "Mga relief na hindi gaanong karaniwan. Idagdag ang mga para sa iyo.",
+    "spending": "Itabi ang mga resibo. I-tap ang isang relief para makita kung ano ang pasok at hindi pasok.",
+    "statements": "Gamitin ang annual statement o payslip mo. Hindi na kailangan ng resibo.",
+    "business": "Itabi ang mga invoice at resibo; hindi kasama ang personal at capital na gastos.",
+    "adjustments": "Kailangan ng opisyal na resibo. Nagpapababa ng taxable income o buwis.",
+    "sg_adjustments": "Mga aprubadong donasyon sa IPC (250% bawas) at Parenthood Tax Rebate (PTR).",
+    "automatic": "Kusang inilalapat mula sa mga sagot sa profile mo. Wala nang idadagdag.",
+    "donations": "Itago ang opisyal na resibo ng bawat donasyon."
+  },
+  "lines": {
+    "individual": "Indibidwal",
+    "disabled_self": "Indibidwal na may kapansanan",
+    "spouse": "Asawa",
+    "alimony": "Alimony sa dating asawa",
+    "disabled_spouse": "Asawang may kapansanan",
+    "children": "Mga anak",
+    "epf": "EPF",
+    "life_insurance": "Life insurance at takaful",
+    "prs": "Pribadong retirement scheme",
+    "edu_med_insurance": "Insurance sa edukasyon at medikal",
+    "socso": "SOCSO at EIS",
+    "lindung": "Kusang-loob na PERKESO LINDUNG",
+    "sspn": "Ipon sa SSPN",
+    "medical_serious": "Malubhang sakit",
+    "fertility": "Fertility treatment",
+    "vaccination": "Bakuna",
+    "dental": "Dental",
+    "checkup": "Check-up at mental health",
+    "learning_disability": "Learning disability (anak)",
+    "postnatal": "Post-natal care",
+    "breastfeeding": "Gamit sa pagpapasuso",
+    "breastfeeding_medical": "Gamit sa pagpapasuso",
+    "parents_medical": "Medikal at pag-aalaga sa magulang",
+    "parents_medical_2027": "Medikal at pag-aalaga sa magulang",
+    "parents_checkup": "Check-up at bakuna ng magulang",
+    "disability_equipment": "Kagamitan para sa kapansanan",
+    "education": "Bayad sa edukasyon (sarili)",
+    "education_2027": "Bayad sa edukasyon (sarili)",
+    "upskilling": "Mga kursong upskilling",
+    "education_tvet": "Mga programang TVET",
+    "education_course": "Mga kurso at tuition ng anak",
+    "lifestyle": "Lifestyle",
+    "lifestyle_2027": "Lifestyle",
+    "sports": "Palakasan",
+    "sports_shoes": "Sapatos pang-sports",
+    "tourism": "Lokal na turismo",
+    "childcare": "Bayad sa childcare",
+    "sustainability": "EV charging at berdeng tahanan",
+    "home_loan_interest": "Interes sa loan ng unang bahay",
+    "business_income": "Kita sa negosyo",
+    "business_expense": "Gastos sa negosyo",
+    "rental_income": "Kita sa upa",
+    "rental_expense": "Gastos sa paupahan",
+    "donations": "Mga donasyon sa aprubadong grupo",
+    "donations_government": "Mga regalo sa gobyerno",
+    "zakat": "Zakat at fitrah",
+    "sg_earned_income": "Earned income",
+    "sg_spouse": "Asawa",
+    "sg_spouse_disabled": "Asawa (may kapansanan)",
+    "sg_children": "Kwalipikado at may kapansanang anak",
+    "sg_wmcr": "Working mother’s child relief",
+    "sg_wmcr_percent": "Working mother’s child relief",
+    "sg_wmcr_mixed": "Working mother’s child relief",
+    "sg_grandparent_caregiver": "Grandparent caregiver",
+    "sg_parents": "Parent relief",
+    "sg_disabled_siblings": "Sibling relief (may kapansanan)",
+    "sg_nsman": "NSman relief",
+    "sg_cpf_employee": "CPF (empleyado)",
+    "sg_cpf_self_employed": "CPF at MediSave (self-employed)",
+    "sg_cpf_topup_self": "CPF cash top-up (sarili)",
+    "sg_cpf_topup_family": "CPF cash top-up (pamilya)",
+    "sg_srs": "Mga kontribusyon sa SRS",
+    "sg_life_insurance": "Life insurance",
+    "sg_employment_expense": "Mga gastos sa trabaho",
+    "sg_rental_expense": "Mga gastos sa paupahan",
+    "sg_donations": "Mga donasyon (250% bawas)",
+    "sg_ptr": "Parenthood tax rebate",
+    "hk_basic": "Basic allowance",
+    "hk_married": "Married allowance",
+    "hk_child": "Child allowance",
+    "hk_single_parent": "Single parent allowance",
+    "hk_parent": "Mga magulang at lolo't lola",
+    "hk_sibling": "Mga kapatid",
+    "hk_disabled": "Personal disability allowance",
+    "hk_disabled_dependant": "Mga dependant na may disability",
+    "hk_education": "Self-education",
+    "hk_rent": "Upa",
+    "hk_home_loan": "Interes sa home loan",
+    "hk_mpf": "Mga kontribusyon sa MPF",
+    "hk_vhis": "Voluntary health insurance (VHIS)",
+    "hk_annuity": "Annuity at boluntaryong MPF",
+    "hk_care_home": "Care home para sa mga magulang",
+    "hk_fertility": "Fertility treatment",
+    "hk_work_costs": "Gastos sa trabaho mo",
+    "hk_let_interest": "Interes ng loan sa pinaupahang bahay",
+    "hk_rental_expense": "Rates at nawalang upa",
+    "hk_donations": "Mga donasyon",
+    "vn_self": "Sarili mong bawas",
+    "vn_dependants": "Mga dependant",
+    "vn_insurance": "Sapilitang insurance",
+    "vn_medical": "Gastos sa medikal",
+    "vn_tuition": "Tuition",
+    "vn_pension_life": "Pensiyon at life insurance",
+    "vn_voluntary_insurance": "Boluntaryong public insurance",
+    "vn_charity": "Mga donasyon",
+    "vn_hardship": "Kalamidad at malubhang sakit",
+    "kr_employment": "Employment deduction",
+    "kr_people": "Ikaw at pamilya mo",
+    "kr_family_credit": "Mga anak at kasal",
+    "kr_pension": "Pambansang pensiyon",
+    "kr_social": "Health at employment insurance",
+    "kr_credit_card": "Credit card",
+    "kr_debit_card": "Debit card at cash receipt",
+    "kr_culture": "Kultura at sports",
+    "kr_market": "Mga tradisyonal na palengke",
+    "kr_transport": "Pampublikong transportasyon",
+    "kr_housing_savings": "Housing subscription savings",
+    "kr_jeonse": "Jeonse loan",
+    "kr_mortgage": "Interes sa mortgage",
+    "kr_rent": "Buwanang upa",
+    "kr_umbrella": "Yellow Umbrella",
+    "kr_growth_fund": "National growth fund",
+    "kr_medical_self": "Medikal: ikaw, 65+, maliliit na bata",
+    "kr_medical_family": "Medikal: ibang pamilya",
+    "kr_fertility": "Fertility treatment",
+    "kr_education_self": "Sarili mong edukasyon",
+    "kr_education_school": "Paaralan at preschool",
+    "kr_education_university": "Fee sa unibersidad ng pamilya",
+    "kr_insurance": "Insurance",
+    "kr_pension_savings": "Pension savings",
+    "kr_irp": "Retirement account (IRP)",
+    "kr_donations": "Mga donasyon",
+    "kr_hometown": "Hometown donation",
+    "kr_political": "Political donation",
+    "th_expenses": "Gastos sa pagtatrabaho",
+    "th_senior": "65 pataas, o may disability",
+    "th_self": "Personal allowance",
+    "th_spouse": "Asawa",
+    "th_children": "Mga anak",
+    "th_parents": "Mga magulang",
+    "th_disabled": "Mga dependant na may disability",
+    "th_social": "Social security",
+    "th_provident_fund": "Provident fund",
+    "th_life": "Life insurance",
+    "th_health": "Health insurance",
+    "th_parents_health": "Health insurance ng mga magulang",
+    "th_rmf": "RMF",
+    "th_annuity": "Annuity insurance",
+    "th_nsf": "National Savings Fund",
+    "th_thai_esg": "Thai ESG",
+    "th_mortgage": "Interes sa home loan",
+    "th_maternity": "Antenatal care at panganganak",
+    "th_solar": "Rooftop solar",
+    "th_flood_home": "Pagkukumpuni dahil sa baha: bahay",
+    "th_flood_car": "Pagkukumpuni dahil sa baha: kotse",
+    "th_new_home": "Pagpapatayo ng bagong bahay",
+    "th_art": "Thai art",
+    "th_political": "Donasyon sa political party",
+    "th_donations_double": "Mga donasyong dalawang beses ang bilang",
+    "th_donations": "Iba pang donasyon",
+    "jp_employment": "Employment deduction",
+    "jp_basic": "Basic deduction",
+    "jp_spouse": "Asawa",
+    "jp_relatives": "Mga dependant",
+    "jp_disability": "Disability",
+    "jp_alone": "Single parent o biyuda",
+    "jp_working_student": "Working student",
+    "jp_social": "Social insurance",
+    "jp_ideco": "iDeCo",
+    "jp_mutual_aid": "Small business mutual aid",
+    "jp_life": "Life insurance",
+    "jp_life_medical": "Medical at care insurance",
+    "jp_life_pension": "Pribadong pension insurance",
+    "jp_earthquake": "Earthquake insurance",
+    "jp_medical": "Gastos sa medikal",
+    "jp_self_medication": "Self-medication",
+    "jp_casualty": "Kalamidad at nakaw",
+    "jp_donations": "Furusato at iba pang regalo",
+    "jp_npo": "Mga regalo sa certified na NPO",
+    "jp_home_loan": "Housing loan credit",
+    "tw_interest": "Interes sa bangko",
+    "tw_dividends": "Dividend",
+    "tw_exemption": "Mga exemption",
+    "tw_standard": "Standard deduction",
+    "tw_salary": "Salary deduction",
+    "tw_savings": "Savings deduction",
+    "tw_disability": "Disability",
+    "tw_preschool": "Mga batang preschool",
+    "tw_care": "Long-term care",
+    "tw_living": "Basic living difference",
+    "tw_rent": "Upa",
+    "tw_tuition": "Tuition sa unibersidad",
+    "tw_social": "Health at social insurance",
+    "tw_insurance": "Life at health insurance",
+    "tw_medical": "Medikal at panganganak",
+    "tw_mortgage": "Interes sa home loan",
+    "tw_disaster": "Pagkalugi sa kalamidad",
+    "tw_charity": "Mga donasyon sa charity",
+    "tw_government": "Mga donasyon sa gobyerno",
+    "tw_political": "Mga political donation",
+    "gb_interest": "Interes sa ipon",
+    "gb_dividends": "Dividend",
+    "gb_personal": "Personal Allowance",
+    "gb_marriage": "Marriage Allowance",
+    "gb_blind": "Blind Person’s Allowance",
+    "gb_subscriptions": "Professional fees",
+    "gb_uniform": "Uniporme at gamit",
+    "gb_mileage": "Mileage sa trabaho",
+    "gb_travel": "Biyahe at kagamitan sa trabaho",
+    "gb_home_working": "Pagtatrabaho sa bahay",
+    "gb_pension": "Mga bayad sa pension",
+    "gb_pension_gross": "Pension na walang relief",
+    "gb_finance": "Interes ng loan ng landlord",
+    "gb_eis": "EIS shares",
+    "gb_seis": "SEIS shares",
+    "gb_vct": "VCT shares",
+    "gb_gift_aid": "Mga donasyong Gift Aid",
+    "gb_shares": "Shares o lupa para sa charity",
+    "ie_dividends": "Dividend",
+    "ie_personal": "Personal credit",
+    "ie_work_credit": "Employee at Earned Income credit",
+    "ie_widowed": "Widowed credit",
+    "ie_single_parent": "Single parent credit",
+    "ie_home_carer": "Home carer credit",
+    "ie_incapacitated": "Anak na incapacitated",
+    "ie_relatives": "Mga dependent na kamag-anak",
+    "ie_age": "Age credit",
+    "ie_blind": "Blind person’s credit",
+    "ie_landlord": "Rental Income Relief",
+    "ie_health": "Gastos sa kalusugan",
+    "ie_rent": "Upa",
+    "ie_tuition": "Fee sa kolehiyo",
+    "ie_mortgage": "Interes sa mortgage",
+    "ie_employer_insurance": "Health insurance mula sa trabaho",
+    "ie_pension": "Mga bayad sa pension",
+    "ie_flat_rate": "Flat rate na gastos",
+    "ie_remote": "Pagtatrabaho sa bahay",
+    "ie_work_costs": "Iba pang gastos sa trabaho",
+    "ie_nursing_home": "Nursing home",
+    "ie_carer": "Pagkuha ng carer",
+    "ie_income_protection": "Income protection",
+    "ie_maintenance": "Maintenance",
+    "us_interest": "Interes at ordinaryong dividend",
+    "us_dividends": "Qualified dividend at long-term gain",
+    "us_standard": "Standard deduction",
+    "us_senior": "Senior deduction",
+    "us_se_half": "Kalahati ng self-employment tax",
+    "us_qbi": "Bawas sa kita ng negosyo",
+    "us_children": "Child Tax Credit",
+    "us_earned_income": "Earned Income Credit",
+    "us_charity": "Mga donasyon",
+    "us_goods": "Mga naibigay na gamit",
+    "us_mortgage": "Interes sa mortgage",
+    "us_salt": "Mga buwis ng estado at lokal",
+    "us_medical": "Gastos sa medikal",
+    "us_ira": "Traditional IRA",
+    "us_student_loan": "Interes sa student loan",
+    "us_hsa": "Health savings account",
+    "us_educator": "Gastos ng educator",
+    "us_se_health": "Health insurance ng self-employed",
+    "us_se_pension": "SEP IRA",
+    "us_solo_401k": "Solo 401(k)",
+    "us_overtime": "Overtime",
+    "us_tips": "Mga tip",
+    "us_car_loan": "Interes sa car loan",
+    "us_child_care": "Child at dependent care",
+    "us_college": "Kolehiyo: unang apat na taon",
+    "us_learning": "Iba pang kurso",
+    "us_saver": "Saver’s credit",
+    "au_standard": "Standard deduction",
+    "au_low_income": "Low income offset",
+    "au_worker": "Working Australians offset",
+    "au_senior": "Seniors and pensioners offset",
+    "au_small_business": "Small business offset",
+    "au_zone": "Zone offset",
+    "au_home": "Pagtatrabaho sa bahay",
+    "au_car": "Kotse para sa trabaho",
+    "au_travel": "Biyahe sa trabaho",
+    "au_clothing": "Damit at labada sa trabaho",
+    "au_study": "Mga kurso para sa trabaho mo",
+    "au_tools": "Mga gamit, telepono at iba pang gastos",
+    "au_union": "Union at professional fee",
+    "au_tax_agent": "Tax agent",
+    "au_super": "Personal super",
+    "au_income_protection": "Income protection",
+    "au_investment_costs": "Gastos sa investment",
+    "au_donations": "Mga donasyon",
+    "au_political": "Mga political donation",
+    "au_spouse_super": "Super para sa asawa mo",
+    "au_benefits": "Mga benepisyo ng gobyerno",
+    "au_private_health": "Private health insurance",
+    "au_franking": "Franking credit",
+    "ca_basic": "Basic personal amount",
+    "ca_employment": "Canada employment amount",
+    "ca_contributions": "CPP at EI",
+    "ca_cpp": "CPP enhancement",
+    "ca_spouse": "Spouse amount",
+    "ca_eligible": "Eligible dependant",
+    "ca_age": "Age amount",
+    "ca_pension": "Pension amount",
+    "ca_disability": "Disability amount",
+    "ca_manitoba": "Family benefit ng Manitoba",
+    "ca_saskatchewan": "Saskatchewan family amounts",
+    "ca_home_buyers": "Home buyers’ amount",
+    "ca_workers_benefit": "Workers benefit",
+    "ca_rrsp": "RRSP",
+    "ca_fhsa": "First home savings account",
+    "ca_child_care": "Child care",
+    "ca_union": "Union at professional dues",
+    "ca_home_office": "Home office",
+    "ca_moving": "Paglipat para sa trabaho",
+    "ca_investment_costs": "Gastos sa investment",
+    "ca_medical": "Gastos sa medikal",
+    "ca_training": "Canada training credit",
+    "ca_tuition": "Tuition",
+    "ca_student_loan": "Interes sa student loan",
+    "ca_accessibility": "Home accessibility",
+    "ca_dividends": "Dividend tax credit",
+    "ca_educator": "Gamit sa paaralan",
+    "ca_support_worker": "Support worker credit",
+    "ca_donations": "Mga donasyon",
+    "ca_political": "Mga political donation",
+    "de_work_lump": "Lump sum ng empleyado",
+    "de_special_lump": "Lump sum sa special expenses",
+    "de_single_parent": "Single parent relief",
+    "de_disability": "Disability lump sum",
+    "de_carer": "Carer’s lump sum",
+    "de_students": "Mga anak na nagte-training",
+    "de_children": "Child allowance",
+    "de_commute": "Commute",
+    "de_home_office": "Pagtatrabaho sa bahay",
+    "de_work_costs": "Kagamitan at kurso sa trabaho",
+    "de_second_home": "Pangalawang bahay para sa trabaho",
+    "de_union": "Union dues",
+    "de_pension": "Kontribusyon sa state pension",
+    "de_basisrente": "Basisrente (Rürup)",
+    "de_health": "Health insurance",
+    "de_care": "Care insurance",
+    "de_insurance": "Iba pang insurance",
+    "de_church_tax": "Nabayarang church tax",
+    "de_childcare": "Childcare",
+    "de_school": "Mga school fee",
+    "de_first_training": "Unang degree o training",
+    "de_medical": "Gastos sa medikal",
+    "de_support": "Suporta sa mga kamag-anak",
+    "de_household": "Tulong sa bahay",
+    "de_craftsmen": "Mga craftsman",
+    "de_energy": "Energy renovation",
+    "de_energy_2027": "Energy renovation",
+    "de_donations": "Mga donasyon",
+    "de_party": "Mga donasyon sa partido",
+    "fr_ten": "10% para sa gastos sa trabaho",
+    "fr_pension_ten": "10% sa mga pensiyon",
+    "fr_elder": "Lampas 65 o may disability",
+    "fr_family": "Family quotient",
+    "fr_rebate": "Rebate sa mababang buwis",
+    "fr_real_costs": "Aktwal na gastos sa trabaho",
+    "fr_home_help": "Tulong sa bahay",
+    "fr_childcare": "Childcare sa labas ng bahay",
+    "fr_plan": "Retirement plan (PER)",
+    "fr_maintenance": "Sustento",
+    "fr_adult_child": "Suporta sa mga adult na anak",
+    "fr_union": "Union dues",
+    "fr_sme": "Shares sa maliliit na kumpanya",
+    "fr_gifts_aid": "Mga regalo sa aid charity",
+    "fr_gifts": "Iba pang donasyon",
+    "fr_party": "Mga political party",
+    "fr_care_home": "Care home",
+    "nl_general": "General tax credit",
+    "nl_labour": "Labour tax credit",
+    "nl_parent": "Working parent credit",
+    "nl_elderly": "Elderly tax credit",
+    "nl_elderly_single": "Single elderly credit",
+    "nl_self_employed": "Self-employed deduction",
+    "nl_small_business": "Small business exemption",
+    "nl_mortgage": "Interes sa mortgage",
+    "nl_commute": "Public transport papuntang trabaho",
+    "nl_annuity": "Private pension (lijfrente)",
+    "nl_disability": "Disability insurance",
+    "nl_medical": "Doktor at dentista",
+    "nl_medicine": "Gamot, gamit at transportasyon",
+    "nl_gifts": "Isang beses na donasyon",
+    "nl_gifts_periodic": "Mga donasyon sa pamamagitan ng deed",
+    "nl_alimony": "Alimony sa partner",
+    "nl_weekend_care": "Pag-aalaga ng may disability sa bahay",
+    "es_savings": "Interes, dividend at tubo",
+    "es_flat_costs": "Flat na gastos sa trabaho",
+    "es_work_cut": "Bawas para sa mas mababang sahod",
+    "es_joint": "Joint return",
+    "es_minimum": "Personal at family minimum",
+    "es_low_wage": "Low-wage credit",
+    "es_maternity": "Maternity credit",
+    "es_large_family": "Large family credit",
+    "es_social": "Social security",
+    "es_union": "Union dues",
+    "es_college": "Fee sa professional college",
+    "es_legal": "Gastos sa legal laban sa employer",
+    "es_pension": "Pension plan",
+    "es_company_plan": "Company pension plan",
+    "es_maintenance": "Maintenance sa dating asawa",
+    "es_rent": "Upa",
+    "es_insulation": "Insulation works",
+    "es_energy": "Energy renovation",
+    "es_building": "Building renovation",
+    "es_solar": "Solar panel",
+    "es_solar_building": "Pinagsasaluhang solar panel",
+    "es_electric_car": "Electric car",
+    "es_charger": "Charging point",
+    "es_startup": "Shares sa start-up",
+    "es_old_mortgage": "Bahay na binili bago ang 2013",
+    "es_donations": "Mga donasyon",
+    "es_party": "Membership sa partido",
+    "es_regional": "Mga regional credit",
+    "es_nursery": "Nursery",
+    "it_work": "Credit para sa trabaho o pensiyon",
+    "it_wedge": "Extra credit para sa mga empleyado",
+    "it_spouse": "Asawa",
+    "it_children": "Mga anak na 21 hanggang 29",
+    "it_parents": "Mga magulang sa bahay",
+    "it_tenant": "Tenant’s credit",
+    "it_medical": "Gastos sa medikal",
+    "it_mortgage": "Interes sa mortgage",
+    "it_renovation": "Renovation, pangunahing bahay",
+    "it_renovation_other": "Renovation, ibang bahay",
+    "it_furniture": "Muwebles at appliance",
+    "it_furniture_old": "Muwebles na binili bago mag-2024",
+    "it_school": "Paaralan",
+    "it_creche": "Crèche",
+    "it_sport": "Sports ng mga bata",
+    "it_university": "Unibersidad",
+    "it_student_rent": "Upa ng estudyante",
+    "it_transport": "Mga transport pass",
+    "it_insurance": "Life at accident insurance",
+    "it_vet": "Beterinaryo",
+    "it_carer": "Carer",
+    "it_donations": "Mga donasyon",
+    "it_volunteers": "Mga volunteer body",
+    "it_aid": "Tulong sa kalamidad at humanitarian",
+    "it_party": "Mga political party",
+    "it_pension_fund": "Pension fund",
+    "it_contributions": "Mga social contribution",
+    "it_domestic": "Mga domestic staff",
+    "it_church": "Mga simbahan",
+    "pt_specific": "Specific deduction",
+    "pt_subsistence": "Subsistence minimum",
+    "pt_jovem": "IRS Jovem",
+    "pt_children": "Mga anak",
+    "pt_parents": "Mga magulang sa bahay",
+    "pt_disability": "Disability",
+    "pt_general": "Pang-araw-araw na gastos",
+    "pt_health": "Kalusugan",
+    "pt_education": "Edukasyon",
+    "pt_student_rent": "Upa ng estudyante",
+    "pt_rent": "Upa",
+    "pt_loan": "Interes sa mortgage",
+    "pt_invoice_vat": "VAT sa mga invoice",
+    "pt_ppr": "Ipon sa pagreretiro (PPR)",
+    "pt_care_home": "Care home",
+    "pt_alimony": "Child at spousal support",
+    "pt_domestic": "Kasambahay",
+    "pt_donations": "Mga donasyon",
+    "pt_disability_education": "Edukasyon na may disability",
+    "pt_union": "Union dues",
+    "pt_order": "Professional order",
+    "pt_self_social": "Social security ng negosyo mo",
+    "id_free": "Halagang walang buwis (PTKP)",
+    "id_job": "Gastos sa trabaho",
+    "id_pension": "JHT at JP",
+    "id_own_pension": "Pensiyong binabayaran mo mismo",
+    "id_zakat": "Zakat",
+    "id_religious": "Sapilitang pagbibigay sa relihiyon",
+    "ph_pera": "PERA",
+    "ph_bonus": "13th month pay at mga bonus",
+    "ph_contributions": "SSS, PhilHealth at Pag-IBIG",
+    "ph_union": "Union dues",
+    "ph_small_benefits": "Maliliit na benepisyo",
+    "ph_donations": "Mga donasyon",
+    "ph_standard": "Standard deduction",
+    "ph_flat_free": "Benta na walang buwis",
+    "pl_costs": "Gastos ng empleyado",
+    "pl_free_pay": "Sahod na libre sa buwis",
+    "pl_child_relief": "Child relief",
+    "pl_social": "Mga social contribution",
+    "pl_own_social": "Social security ng negosyo mo",
+    "pl_own_health": "Mga health contribution",
+    "pl_author": "Gastos ng may-akda",
+    "pl_tickets": "Mga season ticket",
+    "pl_union": "Union dues",
+    "pl_ikze": "IKZE",
+    "pl_internet": "Internet",
+    "pl_thermo": "Energy works sa bahay",
+    "pl_rehab": "Gastos sa disability",
+    "pl_medicines": "Gamot na may disability",
+    "pl_mortgage": "Interes sa lumang home loan",
+    "pl_donations": "Mga donasyon",
+    "pl_church_care": "Charity work ng simbahan",
+    "se_capital": "Interes, dividend at tubo",
+    "se_basic": "Basic allowance",
+    "se_job": "Job tax credit",
+    "se_pension_fee": "Pension fee credit",
+    "se_earned": "Earned income credit",
+    "se_region": "Regional reduction",
+    "se_travel": "Biyahe papunta sa trabaho",
+    "se_work_costs": "Iba pang gastos sa trabaho",
+    "se_away": "Trabaho sa malayo sa bahay",
+    "se_business_trips": "Mga business trip",
+    "se_pension": "Ipon sa pensiyon",
+    "se_support": "Suporta sa dating asawa",
+    "se_interest": "Interes sa mga loan",
+    "se_unemployment": "Unemployment fund",
+    "se_gifts": "Mga donasyon",
+    "se_rut": "Household services (RUT)",
+    "se_rot": "Pagkukumpuni sa bahay (ROT)",
+    "se_solar": "Solar panel",
+    "se_charger": "Baterya at charging point",
+    "no_savings": "Natanggap na interes",
+    "no_dividends": "Dividend at tubo sa share",
+    "no_allowance": "Personal allowance",
+    "no_flat": "Minimum deduction",
+    "no_north": "Northern deduction",
+    "no_young": "Job deduction para sa kabataan",
+    "no_pension": "Pension credit",
+    "no_interest": "Interes sa mga loan",
+    "no_childcare": "Childcare",
+    "no_ips": "Ipon sa pensiyon (IPS)",
+    "no_donations": "Mga donasyon",
+    "no_work_costs": "Aktwal na gastos sa trabaho",
+    "no_union": "Union dues",
+    "no_travel": "Biyahe sa trabaho at pag-uwi",
+    "no_lodging": "Pamumuhay sa malayo para sa trabaho",
+    "no_work_pension": "Pensiyon sa pamamagitan ng trabaho mo",
+    "no_bsu": "Ipon para sa bahay (BSU)",
+    "dk_savings": "Natanggap na interes",
+    "dk_dividends": "Dividend at tubo sa share",
+    "dk_personal": "Personal allowance",
+    "dk_employment": "Employment deduction",
+    "dk_job": "Job deduction",
+    "dk_single_parent": "Single parent deduction",
+    "dk_senior": "Senior deduction",
+    "dk_pension_extra": "Extra pension deduction",
+    "dk_commute_extra": "Extra commuting deduction",
+    "dk_interest_relief": "Interest relief",
+    "dk_green": "Green cheque",
+    "dk_pension": "Private pension (ratepension)",
+    "dk_interest": "Interes sa mga loan",
+    "dk_commuting": "Commuting",
+    "dk_union": "Union dues",
+    "dk_akasse": "Unemployment insurance",
+    "dk_services": "Tulong sa bahay",
+    "dk_renovation": "Green renovation",
+    "dk_exercise": "Ehersisyo at music lesson",
+    "dk_work_costs": "Iba pang gastos sa trabaho",
+    "dk_travel": "Biyahe at double household sa trabaho",
+    "dk_child_support": "Child support",
+    "dk_spouse_support": "Suporta sa dating asawa",
+    "dk_charity": "Mga donasyon",
+    "tr_contributions": "Social security",
+    "tr_minimum_wage": "Minimum wage exemption",
+    "tr_disability": "Disability allowance",
+    "tr_rent_free": "Tax-free na upa",
+    "tr_rent_costs": "Flat na gastos sa upa",
+    "tr_insurance": "Health at personal insurance",
+    "tr_life": "Life insurance na may ipon",
+    "tr_union": "Union dues",
+    "tr_education": "Edukasyon",
+    "tr_health": "Kalusugan",
+    "tr_donations": "Mga donasyon",
+    "tr_donations_full": "Donasyon na walang limit",
+    "tr_bagkur": "Bağ-Kur",
+    "tr_export": "Serbisyo sa kliyente sa ibang bansa",
+    "ua_rent": "Natanggap na upa",
+    "ua_rent_before": "Upa bago ang 23 Oktubre 2026",
+    "ua_benefit": "Social tax benefit (ПСП)",
+    "ua_education": "Edukasyon",
+    "ua_mortgage": "Interes sa mortgage",
+    "ua_life": "Life insurance at pensiyon",
+    "ua_life_family": "Life insurance at pensiyon ng pamilya",
+    "ua_rent_home": "Upa",
+    "ua_housing": "Abot-kayang pabahay",
+    "ua_fertility": "Fertility treatment",
+    "ua_adoption": "Pag-ampon",
+    "ua_vehicle": "Pag-convert ng sasakyan",
+    "ua_donations": "Mga donasyon",
+    "br_flat": "Flat discount",
+    "br_dependants": "Mga dependant",
+    "br_senior": "Pensiyon mula 65",
+    "br_reduction": "Bawas para sa mas mababang kita",
+    "br_inss": "INSS",
+    "br_health": "Kalusugan",
+    "br_education": "Edukasyon",
+    "br_pension": "Private pension (PGBL)",
+    "br_alimony": "Alimony",
+    "br_funds": "Pondo ng bata, matatanda at kultura",
+    "br_sport": "Mga proyekto sa sports",
+    "mx_exempt": "Sahod na exempt",
+    "mx_blind": "Flat 35% bawas sa upa",
+    "mx_dividends": "Dividend",
+    "mx_predial": "Property tax",
+    "mx_medical": "Gastos sa medikal",
+    "mx_glasses": "Salamin",
+    "mx_insurance": "Health insurance",
+    "mx_mortgage": "Interes sa mortgage",
+    "mx_bus": "School bus",
+    "mx_funeral": "Libing",
+    "mx_donations": "Mga donasyon",
+    "mx_tuition": "Pribadong paaralan",
+    "mx_retirement": "Ipon sa pagreretiro",
+    "mx_savings": "Mga espesyal na savings account",
+    "mx_disability": "Gastos sa disability",
+    "in_standard": "Standard deduction",
+    "in_repairs": "Tatlumpung porsiyento ng upa",
+    "in_disability": "Disability",
+    "in_dependant_care": "Alaga sa kaanak na may disability",
+    "in_first_home_loan": "Dagdag na interes sa unang bahay",
+    "in_vehicle_loan": "Loan sa electric vehicle",
+    "in_rebate": "Rebate",
+    "in_savings": "Ipon at insurance (80C)",
+    "in_rent": "Upa",
+    "in_health": "Health insurance",
+    "in_health_parents": "Health insurance para sa mga magulang",
+    "in_home_loan": "Interes sa home loan",
+    "in_municipal_tax": "Municipal tax",
+    "in_let_interest": "Interes ng loan sa pinaupahang bahay",
+    "in_nps": "Extra NPS",
+    "in_nps_employer": "NPS ng employer",
+    "in_education_loan": "Interes sa education loan",
+    "in_deposit_interest": "Interes sa mga deposito",
+    "in_illness": "Malubhang sakit",
+    "in_donations": "Mga donasyon",
+    "in_donations_full": "Donasyon sa mga pambansang pondo",
+    "in_professional_tax": "Professional tax",
+    "in_child_allowance": "Allowance para sa mga anak",
+    "cn_basic": "Basic deduction",
+    "cn_children": "Mga anak",
+    "cn_elders": "Mga magulang na 60 pataas",
+    "cn_rent": "Upa",
+    "cn_loan": "Loan sa unang bahay",
+    "cn_study": "Karagdagang pag-aaral",
+    "cn_bonus": "Year-end bonus",
+    "cn_contributions": "Social insurance at housing fund",
+    "cn_pension": "Personal pension",
+    "cn_illness": "Malubhang sakit",
+    "cn_health_insurance": "Health insurance na may tax benefit",
+    "cn_annuity": "Pensiyon sa trabaho",
+    "cn_donations": "Mga donasyon",
+    "nz_earner": "Independent earner credit",
+    "nz_donations": "Mga donasyon",
+    "nz_family_boost": "FamilyBoost",
+    "nz_income_protection": "Income protection",
+    "nz_tax_agent": "Tax agent",
+    "nz_investment_costs": "Gastos sa investment",
+    "nz_imputation": "Imputation credit",
+    "jp_disaster": "Paglilinis pagkatapos ng kalamidad",
+    "th_gpf": "Government pension fund (GPF)",
+    "th_spouse_life": "Life insurance ng asawa",
+    "de_spouse_work": "Gastos sa trabaho ng asawa mo",
+    "de_riester": "Riester contract",
+    "pl_internet_last": "Internet, ikalawang taon",
+    "fr_spouse_costs": "Gastos sa trabaho ng asawa mo",
+    "mx_subsidy": "Employment subsidy",
+    "mx_business_income": "Kita sa negosyo",
+    "ph_donations_full": "Mga donasyong binibilang nang buo",
+    "es_disabled_family": "Disability sa pamilya",
+    "us_scholarship": "Mga regalo sa school scholarship",
+    "id_borne": "Buwis na binabayaran ng Estado",
+    "kr_insurance_disabled": "Insurance para sa disability",
+    "kr_religious": "Mga religious donation",
+    "se_rental_income": "Upa",
+    "ie_widowed_parent": "Widowed parent credit",
+    "it_pay_bonus": "Mga bonus para sa mas mababang sahod",
+    "de_alimony": "Suporta sa dating asawa",
+    "it_alimony": "Suporta sa dating asawa",
+    "it_disabled_care": "Pangangalaga sa disability",
+    "it_music": "Musika ng mga bata",
+    "it_agent": "Estate agent",
+    "it_funeral": "Libing",
+    "it_aids": "Gamit para sa disability",
+    "ca_caregiver": "Caregiver amount",
+    "any_business_income": "Kita sa negosyo",
+    "br_business_expense": "Gastos sa negosyo",
+    "fr_rental_expense": "Gastos sa paupahan",
+    "br_rental_expense": "Gastos sa paupahan",
+    "tr_business_income": "Kita sa negosyo",
+    "tr_rental_expense": "Gastos sa paupahan",
+    "any_business_expense": "Gastos sa negosyo",
+    "no_rental_income": "Upa",
+    "any_rental_income": "Kita sa upa",
+    "vn_rental_income": "Kita sa upa",
+    "cn_rental_income": "Kita sa upa",
+    "cn_repairs": "Kumpuni sa pinapaupahan mo",
+    "ie_rental_expense": "Gastos sa paupahan",
+    "any_rental_expense": "Gastos sa paupahan"
+  },
+  "lineNotes": {
+    "individual": {
+      "allowed": "Mga tax resident ng Malaysia (182+ araw sa Malaysia)\nKusang inilalapat nang isang beses kada tax return",
+      "notAllowed": "Mga non-resident (may flat na 30% buwis at walang tax relief)"
+    },
+    "disabled_self": {
+      "allowed": "Mga indibidwal na rehistrado bilang OKU sa JKM\nIkinakaltas bukod pa sa individual relief",
+      "notAllowed": "Mga kondisyong hindi rehistrado at walang JKM OKU card"
+    },
+    "spouse": {
+      "allowed": "Legal na asawang walang kita\nAsawa kapag nag-file ng joint assessment",
+      "notAllowed": "Asawang kumikita ng mahigit RM4,000 sa ibang bansa (maliban kung may kapansanan)\nHindi kasal na partner, o asawang hiwalay ang assessment ng kita"
+    },
+    "alimony": {
+      "allowed": "Sustento sa dating asawa ayon sa utos ng korte\nBayad ayon sa pormal na kasunduan sa diborsyo",
+      "notAllowed": "Boluntaryong bigay nang walang pormal na kasunduan\nPag-claim nito kasabay ng spouse relief"
+    },
+    "disabled_spouse": {
+      "allowed": "Asawang rehistrado bilang OKU sa JKM\nIkinakaltas bukod pa sa spouse relief",
+      "notAllowed": "Kapansanang hindi rehistrado at walang JKM OKU card\nPag-claim kung hindi kwalipikado sa spouse relief"
+    },
+    "children": {
+      "allowed": "Mga anak na walang asawa at wala pang 18 taong gulang\n18+ na full-time na nag-aaral sa pre-U, diploma, o degree\nAnak na may kapansanan (kahit anong edad; mas mataas kung nag-aaral)",
+      "notAllowed": "Mga anak na may asawa o kumikita nang lampas sa relief\nParehong magulang na nag-claim ng buong relief para sa parehong anak"
+    },
+    "epf": {
+      "allowed": "Mandatory employee EPF na nasa EA form mo\nBoluntaryong kontribusyon sa EPF (hal. i-Saraan, sariling hulog)",
+      "notAllowed": "Bahagi ng employer sa EPF\nMga kontribusyong binayaran para sa ibang tao"
+    },
+    "life_insurance": {
+      "allowed": "Premium ng life insurance o family takaful (sarili, asawa, anak)\nBoluntaryong dagdag sa EPF na lampas sa limitasyon ng EPF",
+      "notAllowed": "Polisiyang medical-only o travel insurance\nMga polisiya para sa magulang o kapatid"
+    },
+    "prs": {
+      "allowed": "Kontribusyon sa aprubadong Private Retirement Scheme (PRS)\nAprubadong premium ng deferred annuity",
+      "notAllowed": "Unit trusts, shares, o fixed deposits\nMga pribadong savings plan na hindi aprubado"
+    },
+    "edu_med_insurance": {
+      "allowed": "Medical at health insurance (medical card)\nEducation insurance para sa iyo, asawa, o anak",
+      "notAllowed": "Travel, sasakyan, bahay, o personal accident insurance\nMga polisiyang sumasakop sa magulang o kapatid"
+    },
+    "socso": {
+      "allowed": "Kontribusyon ng empleyado sa SOCSO (PERKESO)\nKontribusyon sa Employment Insurance System (EIS)",
+      "notAllowed": "Bahagi ng employer sa SOCSO o EIS\nMulta sa huling bayad o hindi kaugnay na kaltas"
+    },
+    "lindung": {
+      "allowed": "Boluntaryong kontribusyon sa PERKESO LINDUNG 24 Jam\nBoluntaryong LINDUNG Kendiri sa mga sektor na hindi mandatory",
+      "notAllowed": "Mandatory na SOCSO o LINDUNG Kendiri (i-claim sa 'SOCSO at EIS')\nPribadong personal accident insurance"
+    },
+    "sspn": {
+      "allowed": "Netong taunang deposito sa SSPN para sa anak mo\nHindi ibinabawas ang mga withdrawal para sa mas mataas na edukasyon",
+      "notAllowed": "Mga depositong kinuha para sa hindi pang-edukasyon na gamit\nPag-claim kung hindi ikaw ang nakalistang depositor ng account"
+    },
+    "medical_serious": {
+      "allowed": "Malubhang sakit na sertipikado ng doktor (kanser, puso, bato, stroke)\nPagkakaospital, operasyon, at gamot ng espesyalista (sarili, asawa, anak)",
+      "notAllowed": "Karaniwang pagpunta sa klinika para sa maliliit na sakit\nBitamina, supplement, o cosmetic surgery\nHalagang ni-reimburse na ng insurance o employer"
+    },
+    "fertility": {
+      "allowed": "IVF, IUI, at konsultasyon sa fertility specialist\nGamutan para sa iyo o sa asawa mo (mag-asawa lang)",
+      "notAllowed": "Gamutan kung hindi ka kasal\nHindi napatunayang supplement o hindi medikal na lunas\nMga gastusing medikal na na-reimburse"
+    },
+    "vaccination": {
+      "allowed": "Mga bakunang rehistrado sa NPRA (flu, HPV, hepatitis, pneumococcal)\nBakuna para sa iyo, sa asawa mo, o sa anak mo",
+      "notAllowed": "Hindi rehistradong bakuna o turok na hindi bakuna\nBakuna para sa magulang (gamitin ang 'Check-up at bakuna ng magulang')"
+    },
+    "dental": {
+      "allowed": "Dental check-up, scaling at polishing\nPasta, bunot, root canal, pustiso at braces mula sa rehistradong dentista",
+      "notAllowed": "Toothbrush, toothpaste o home dental kit\nMga halagang na-reimburse ng insurance o employer mo"
+    },
+    "checkup": {
+      "allowed": "Kumpletong medical check-up at blood o disease screening\nSelf-test kits at konsultasyon sa mental health sa lisensyadong espesyalista",
+      "notAllowed": "Minsanang walk-in sa klinika para sa simpleng sipon\nHindi sertipikadong life coaching o spa wellness package"
+    },
+    "learning_disability": {
+      "allowed": "Pagsusuri at diagnosis sa Malaysia para sa batang 18 pababa\nMaagang interbensyon at therapy (speech, occupational, autism, ADHD)",
+      "notAllowed": "Serbisyo sa labas ng Malaysia o para sa batang higit 18\nKaraniwang tuition sa eskwela o hindi sertipikadong tutor"
+    },
+    "postnatal": {
+      "allowed": "Post-natal care sa rehistradong confinement centre\nLisensyadong post-natal home care o nursing",
+      "notAllowed": "Hindi rehistradong yaya o kasambahay\nDamit ng sanggol, formula milk, o karaniwang grocery"
+    },
+    "breastfeeding": {
+      "allowed": "Breast pump kit, ice packs, milk storage bags, at cooler bag\nMga nagtatrabahong ina na may anak na 2 taong gulang pababa (minsan kada 2 taon)",
+      "notAllowed": "Formula milk, bote, steriliser, o damit pang-nursing\nJoint filing na nakapangalan sa asawang lalaki"
+    },
+    "breastfeeding_medical": {
+      "allowed": "Breast pump kit, ice packs, milk storage bags, at cooler bag\nPara sa anak na 2 taong gulang pababa (saklaw ng limitasyon sa medical)",
+      "notAllowed": "Formula milk, bote ng gatas, steriliser, o damit pang-nursing\nPag-claim para sa anak na lampas 2 taong gulang"
+    },
+    "parents_medical": {
+      "allowed": "Medikal, dental, at special-needs care sa Malaysia na sertipikado ng doktor\nRehistradong tagapag-alaga o nursing home para sa magulang o lolo’t lola",
+      "notAllowed": "Paggamot sa labas ng Malaysia o walang sertipikasyon ng doktor\nKaraniwang gastusin, allowance, o supplement"
+    },
+    "parents_medical_2027": {
+      "allowed": "Medikal, dental at special-needs na pangangalaga sa Malaysia (may sertipikasyon ng doktor)\nGastos sa caregiver o nursing home na may resibo (hindi kailangan ng sulat ng doktor)",
+      "notAllowed": "Gamutan o pangangalaga sa labas ng Malaysia\nPangkalahatang gastusin sa pamumuhay, allowance o supplement"
+    },
+    "parents_checkup": {
+      "allowed": "Kumpletong medical check-up at blood screening para sa magulang\nMga bakunang rehistrado sa NPRA para sa magulang sa Malaysia",
+      "notAllowed": "Karaniwang pagpunta sa klinika para sa maliliit na sakit\nBitamina, supplement, o salamin sa mata"
+    },
+    "disability_equipment": {
+      "allowed": "Wheelchair, hearing aid, prosthetic limb, at dialysis machine\nPara sa sarili, asawa, anak, o magulang na rehistradong OKU sa JKM",
+      "notAllowed": "Salamin sa mata, contact lens, o karaniwang muwebles\nKagamitan para sa mga hindi rehistrado bilang OKU sa JKM"
+    },
+    "education": {
+      "allowed": "Mga kursong batas, accounting, Islamic finance, tech, bokasyonal, o agham\nAnumang Master’s o PhD sa kinikilalang institusyon (sarili lang)",
+      "notAllowed": "Undergraduate degree sa hindi saklaw na larangan (hal. arts)\nMga kurso para sa asawa o anak\nLibro, laptop, o bayaring sagot ng employer"
+    },
+    "education_2027": {
+      "allowed": "Anumang kinikilalang kurso mula certificate hanggang PhD sa kahit anong larangan\nSariling tuition fee sa kinikilalang institusyon",
+      "notAllowed": "Hindi kinikilalang institusyon o hobby class\nLibro, laptop, tirahan, o bayaring sagot ng employer"
+    },
+    "upskilling": {
+      "allowed": "Mga kursong upskilling at self-enhancement na kinikilala ng JPK\nOpisyal na bayarin sa kurso at workshop para sa sarili",
+      "notAllowed": "Hindi accredited na online video o hobby workshop\nMga kursong sagot o ni-reimburse ng employer"
+    },
+    "education_tvet": {
+      "allowed": "Mga kinikilalang bokasyonal at teknikal na programang TVET\nMga kwalipikadong kurso para sa sarili o asawa",
+      "notAllowed": "Hindi kinikilalang workshop o kurso para sa mga anak\nMga kasangkapan, pamasahe, o bayaring ni-reimburse ng employer"
+    },
+    "education_course": {
+      "allowed": "Mga kurso o klase na hindi pang-trabaho para sa iyo o sa asawa mo\nKlase sa STEM, sining, wika, o relihiyon at tuition ng anak",
+      "notAllowed": "Regular na tuition sa paaralan (gamitin ang 'Bayad sa childcare' para sa TASKA/TADIKA)\nTraining na sagot ng employer o pribadong klase na walang resibo"
+    },
+    "lifestyle": {
+      "allowed": "Mga libro, e-book, journal, magazine at pahayagan\nPersonal na telepono, computer o tablet\nInternet bill sa pangalan mo at mga kursong pang-self-improvement",
+      "notAllowed": "Mga device na ginagamit sa negosyo\nMga streaming app (Netflix, Spotify) at gaming\nMga accessory, pagpapaayos o extended warranty"
+    },
+    "lifestyle_2027": {
+      "allowed": "Libro, personal na telepono, computer o tablet, at internet sa bahay\nSubscription sa AI app na nakapangalan sa iyo\nPag-ampon ng alaga mula sa lisensyadong shelter, bakuna at kapon sa vet",
+      "notAllowed": "Device na pang-negosyo, accessories, o pagpapagawa\nMga subscription sa streaming at entertainment\nPagkain ng alaga, grooming, laruan, o pagbili mula sa breeder"
+    },
+    "sports": {
+      "allowed": "Sports equipment, gym membership at sports training\nPagrenta ng court o sports facility\nBayad sa pagsali sa lisensyadong kompetisyon (ikaw at pamilya)",
+      "notAllowed": "Sportswear, swimwear o pang-araw-araw na sneakers\nMotorized na dalawang-gulong na bisikleta (e-bike)\nMga fun run o event na walang lisensya"
+    },
+    "sports_shoes": {
+      "allowed": "Running shoes, court shoes, at sapatos na sadyang pang-sports\nPara sa sarili, asawa, o anak",
+      "notAllowed": "Kaswal na sneakers, sapatos na balat, o sandalyas\nMedyas, insoles, o sapatos na hindi pang-sports"
+    },
+    "tourism": {
+      "allowed": "Entrance ticket sa mga atraksyon sa Malaysia (museo, zoo, theme park)\nPambansang parke at lokal na programang kultural o pansining",
+      "notAllowed": "Hotel, resort, pamasahe sa eroplano, at gasolina\nPagkain, pasalubong, o tour package\nMga atraksyon sa ibang bansa"
+    },
+    "childcare": {
+      "allowed": "Bayad sa rehistradong TASKA o TADIKA (anak na 6 pababa)\nBayad sa rehistradong daycare o transit centre (anak na 12 pababa)",
+      "notAllowed": "Hindi rehistradong yaya, nanny, o kasambahay\nTuition sa elementarya, uniporme, o service\nParehong magulang na nag-claim kapag hiwalay ang pag-file"
+    },
+    "sustainability": {
+      "allowed": "Pagbili, pagkabit, pag-upa, o subscription ng personal na EV charger\nFood-waste composter sa bahay at home CCTV",
+      "notAllowed": "Pang-komersyo o pang-negosyong EV charger at CCTV\nSolar panel, aircon, o karaniwang gamit sa bahay"
+    },
+    "home_loan_interest": {
+      "allowed": "Interes sa housing loan para sa unang bahay (SPA nilagdaan 2025-2027)\nSa loob ng 3 magkakasunod na taon mula sa unang taon ng pagbabayad mo ng interes",
+      "notAllowed": "Bayad sa prinsipal ng loan, stamp duty o bayad sa abogado\nPangalawang bahay, o bahay na pinaparenta para kumita"
+    },
+    "business_income": {
+      "allowed": "Benta, freelance invoice, consulting fee, at komisyon\nLahat ng kabuuang kita ng negosyo sa loob ng taon",
+      "notAllowed": "Sahod mula sa trabaho (ilagay sa 'Kita at buwis na nabayaran')\nPersonal na padala, utang, o dagdag na puhunan"
+    },
+    "business_expense": {
+      "allowed": "Mga gastos na buo at eksklusibo para lang sa negosyo mo\nSoftware, supplies, advertising, courier, at gastos sa workspace",
+      "notAllowed": "Personal o pambahay na gastos\nCapital assets (i-claim bilang capital allowance) at mga multa"
+    },
+    "rental_income": {
+      "allowed": "Buwanang upa at paunang upa na natanggap ngayong taon\nKita mula sa panandaliang pagpapaupa ng ari-arian mo",
+      "notAllowed": "Refundable na security at utility deposit\nPinagbentahan ng ari-arian"
+    },
+    "rental_expense": {
+      "allowed": "Assessment tax, quit rent, fire insurance, at interes ng loan\nPagkukumpuni, maintenance, at gastos sa paniningil ng upa",
+      "notAllowed": "Renovation, upgrade, o pagbili ng bagong muwebles\nUnang bayad sa ahente at legal na gastos para makahanap ng unang nangungupahan"
+    },
+    "donations": {
+      "allowed": "Cash na donasyon sa mga charity na aprubado ng LHDN (resibo ng s44(6))\nAprubadong sports, pambansang proyekto, at wakaf (hanggang 10% ng kita)",
+      "notAllowed": "Crowdfunding, impormal na panawagan, o hindi aprubadong charity\nDonasyong gamit o pagkain, o bigay na walang opisyal na resibo"
+    },
+    "donations_government": {
+      "allowed": "Cash na donasyon sa gobyerno ng pederasyon o estado\nCash na donasyon sa lokal na awtoridad na may opisyal na resibo",
+      "notAllowed": "Buwis, multa, assessment bill, o statutory fee\nDonasyon sa partidong pulitikal o bigay na walang resibo"
+    },
+    "zakat": {
+      "allowed": "Zakat at fitrah na binayaran sa opisyal na awtoridad panrelihiyon\nDirektang ibinabawas ringgit-para-sa-ringgit sa buwis na babayaran",
+      "notAllowed": "Impormal na kawanggawa (sadaqah) na walang opisyal na resibo ng zakat\nRefund na lampas sa aktwal mong babayarang buwis"
+    },
+    "sg_earned_income": {
+      "allowed": "Mga tax resident ng Singapore na may kita mula sa trabaho o negosyo\nMas mataas na antas para sa edad 55+, 60+, o may kapansanan (hanggang sa earned income)",
+      "notAllowed": "Mga non-resident o passive income lang (upa, interes)\nHalagang lampas sa aktwal mong net earned income"
+    },
+    "sg_spouse": {
+      "allowed": "Legal na asawang kasama mo o sinusuportahan mo\nKita ng asawa noong nakaraang taon na S$8,000 o mas mababa",
+      "notAllowed": "Asawang kumikita ng mahigit S$8,000, kasama ang kita sa ibang bansa\nMga hiniwalayang asawa, kahit nagbabayad ka ng alimony"
+    },
+    "sg_spouse_disabled": {
+      "allowed": "Legal na asawang may pisikal o mental na kapansanan\nWalang limitasyon sa kita ng asawa",
+      "notAllowed": "Mga hiniwalayang asawa o hindi kasal na partner\nPag-claim din ng regular na Spouse Relief"
+    },
+    "sg_children": {
+      "allowed": "Hindi kasal na anak na wala pang 16 o full-time na nag-aaral (kita ≤ S$8,000)\nHindi kasal na anak na may kapansanan: S$7,500, walang limitasyon sa edad o kita",
+      "notAllowed": "Mga anak na kasal, o kwalipikadong anak na kumikita ng higit S$8,000\nHigit S$50,000 bawat anak kasama ang WMCR"
+    },
+    "sg_wmcr": {
+      "allowed": "Mga nagtatrabahong ina na kasal, diborsyado, o biyuda\nFixed na S$8k / S$10k / S$12k para sa anak na Singapore Citizen na ipinanganak mula 2024",
+      "notAllowed": "Single mother na hindi kailanman nakasal, ama, o anak na hindi Singapore Citizen\nPassive income lang nang walang earned income"
+    },
+    "sg_wmcr_percent": {
+      "allowed": "Mga nagtatrabahong ina na kasal, diborsyado, o biyuda\n15% / 20% / 25% ng earned income para sa anak na SC na ipinanganak bago ang 2024",
+      "notAllowed": "Single mother na hindi kailanman nakasal, ama, o anak na hindi Singapore Citizen\nKabuuang WMCR na lampas sa 100% ng earned income"
+    },
+    "sg_wmcr_mixed": {
+      "allowed": "Nagtatrabahong ina na may mga anak na SC na ipinanganak bago at mula 2024\nPinagsasama ang porsyento (bago 2024) at fixed na halaga (2024+)",
+      "notAllowed": "Single mother na hindi kailanman nakasal, ama, o anak na hindi Singapore Citizen\nLampas sa 100% ng earned income o S$50k bawat anak kasama ang QCR/HCR"
+    },
+    "sg_grandparent_caregiver": {
+      "allowed": "Nagtatrabahong ina na ang magulang o lolo’t lola sa Singapore ang nag-aalaga ng anak\nAnak na SC na 12 pababa (o may kapansanan); kita ng tagapag-alaga ≤ S$8,000",
+      "notAllowed": "Tagapag-alagang nakatira sa ibang bansa o kumikita ng mahigit S$8,000\nPag-claim ng higit sa isang tagapag-alaga o anak na hindi SC"
+    },
+    "sg_parents": {
+      "allowed": "Hanggang 2 magulang o lolo’t lola na nakatira sa Singapore\nEdad 55+ na may kita na S$8,000 o mas mababa, o may kapansanan (walang pagsubok sa edad o kita)\nKasama mo sa bahay, o gumastos ka ng S$2,000+ para sa kanila",
+      "notAllowed": "Higit sa 2 dependent, o magulang na nakatira sa ibang bansa\nPagbabahagi ng magulang nang walang kasunduan sa hatian"
+    },
+    "sg_disabled_siblings": {
+      "allowed": "Pagsuporta sa kapatid o bayaw/hipag na may kapansanan na nakatira sa Singapore\nKailangang gumastos ng hindi bababa sa S$2,000 kung hindi mo sila kasama sa bahay",
+      "notAllowed": "Mga kapatid na nakatira sa labas ng Singapore\nKapatid na may ibang relief nang na-claim ang iba"
+    },
+    "sg_nsman": {
+      "allowed": "Kusang ibinibigay batay sa talaan ng MINDEF, SPF, o SCDF\nS$1,500-S$5,000 (Sarili) o S$750 (Asawa/Magulang na SC)",
+      "notAllowed": "Parehong NSman Wife at Parent relief (mas mataas lang ang ilalapat)\nAsawa o magulang na hindi Singapore Citizen"
+    },
+    "sg_cpf_employee": {
+      "allowed": "Compulsory employee CPF sa Ordinary at Additional Wages\nHanggang S$102,000 taunang wage ceiling (kusang kasama sa AIS)",
+      "notAllowed": "Kontribusyon ng employer sa CPF\nBoluntaryong dagdag sa CPF (i-claim sa 'CPF cash top-up')"
+    },
+    "sg_cpf_self_employed": {
+      "allowed": "Compulsory na kontribusyon sa MediSave\nBoluntaryong CPF hanggang 37% ng Net Trade Income (hanggang S$37,740)",
+      "notAllowed": "Kontribusyon sa CPF na lampas sa S$37,740 taunang limitasyon\nKontribusyong binayaran para sa ibang tao"
+    },
+    "sg_cpf_topup_self": {
+      "allowed": "Cash top-up sa sarili mong Special, Retirement, o MediSave account\nNakumpleto hanggang Disyembre 31 (hanggang S$8,000)",
+      "notAllowed": "Mga top-up na may katumbas mula sa MRSS o MMSS\nCPF-to-CPF transfer o top-up na lampas sa Full Retirement Sum / BHS"
+    },
+    "sg_cpf_topup_family": {
+      "allowed": "Cash top-up para sa magulang, lolo’t lola, asawa, o kapatid hanggang Dis 31\nKita ng asawa o kapatid ≤ S$8,000 (maliban kung may kapansanan)",
+      "notAllowed": "Mga top-up na may katumbas mula sa MRSS o MMSS\nTop-up sa CPF ng anak o asawang kumikita ng mahigit S$8,000"
+    },
+    "sg_srs": {
+      "allowed": "Boluntaryong hulog sa SRS account mo sa DBS, OCBC, o UOB\nNagawa hanggang Disyembre 31 (S$15,300 Citizen/PR; S$35,700 dayuhan)",
+      "notAllowed": "Mga hulog na ginawa pagkatapos ng Disyembre 31\nMga investment na binili sa loob ng SRS (cash deposit lang ang binibilang)"
+    },
+    "sg_life_insurance": {
+      "allowed": "Premium ng life insurance para sa sarili o asawa mo\nKapag ang mandatory CPF mo ay mas mababa sa S$5,000 lang",
+      "notAllowed": "Sinumang may S$5,000+ na mandatory CPF contribution\nMga polisiya para sa anak mo, o medikal o travel-only na coverage"
+    },
+    "sg_employment_expense": {
+      "allowed": "Mga gastos na hindi na-reimburse na buo at para lang sa trabaho\nMandatory na bayad sa professional body at dagdag na utilities sa WFH",
+      "notAllowed": "Pagko-commute, pagkain, damit pantrabaho o bayad sa union\nMga laptop, telepono o iba pang gamit, at mga na-reimburse na gastos"
+    },
+    "sg_rental_expense": {
+      "allowed": "15% deemed expenses ng IRAS dagdag ang aktwal na mortgage interest\nO aktwal na property tax, fire insurance, pagkukumpuni, bayad sa ahente, at interes",
+      "notAllowed": "Paunang renovation, muwebles, o unang gastos sa pagpapaupa\nCapital improvements o gastos habang ikaw ang nakatira sa bahay"
+    },
+    "sg_donations": {
+      "allowed": "Cash na donasyon sa aprubadong IPC o Gobyerno ng Singapore\nMay 250% tax deduction, hiwalay sa S$80,000 relief cap",
+      "notAllowed": "Charity sa ibang bansa o fundraiser na hindi IPC\nDonasyong may kapalit na benepisyo (hal. tiket sa konsiyerto, raffle)"
+    },
+    "sg_ptr": {
+      "allowed": "Natitirang balanse ng Parenthood Tax Rebate (PTR) mula sa myTax Portal\nS$5k (una), S$10k (pangalawa), S$20k (pangatlo+) para sa anak na Singapore Citizen",
+      "notAllowed": "Anak na hindi Singapore Citizen\nCash refund (ililipat sa mga susunod na taon ang hindi nagamit na balanse)"
+    },
+    "hk_basic": {
+      "allowed": "Lahat ng binubuwisan sa sahod sa Hong Kong",
+      "notAllowed": ""
+    },
+    "hk_married": {
+      "allowed": "Asawang walang sahod\nMga mag-asawang magkasamang tinataya",
+      "notAllowed": ""
+    },
+    "hk_child": {
+      "allowed": "Mga anak na wala pang 18 at walang asawa\nHanggang 24 kung full-time na nag-aaral\nDoble ang halaga sa unang dalawang tax year",
+      "notAllowed": ""
+    },
+    "hk_single_parent": {
+      "allowed": "Nag-iisa o pangunahing nag-aalaga sa anak na kini-claim mo",
+      "notAllowed": ""
+    },
+    "hk_parent": {
+      "allowed": "Nakatira sa Hong Kong, 55 pataas\nDoble ang halaga kapag kasama mo sa bahay",
+      "notAllowed": ""
+    },
+    "hk_sibling": {
+      "allowed": "Walang asawa at pangunahing inaalagaan mo, ayon sa age rules ng anak",
+      "notAllowed": ""
+    },
+    "hk_disabled": {
+      "allowed": "Sinumang eligible sa Disability Allowance",
+      "notAllowed": ""
+    },
+    "hk_disabled_dependant": {
+      "allowed": "Pamilyang kini-claim mo na eligible sa Disability Allowance",
+      "notAllowed": ""
+    },
+    "hk_education": {
+      "allowed": "Tuition para sa kursong may kaugnayan sa trabaho sa kinikilalang provider\nBayad sa exam para sa work qualification",
+      "notAllowed": "Mga hobby class at private tutor\nMga fee na ibinalik ng employer mo o ng isang fund"
+    },
+    "hk_rent": {
+      "allowed": "Upa sa pangunahing tirahan mo sa ilalim ng stamped na tenancy\nMga management fee na kasama sa upa",
+      "notAllowed": "Public housing\nLandlord na kamag-anak, o sarili mong kumpanya"
+    },
+    "hk_home_loan": {
+      "allowed": "Bahagi mo ng interes sa bahay na tinitirhan mo\nPara sa 20 tax year sa kabuuan",
+      "notAllowed": "Mga bayad sa mismong loan\nInteres bago ka lumipat"
+    },
+    "hk_mpf": {
+      "allowed": "Ang sarili mong sapilitang 5%\nMga kontribusyon sa ORSO hanggang sa parehong halaga",
+      "notAllowed": "5% ng employer mo\nOrdinaryong boluntaryong kontribusyon"
+    },
+    "hk_vhis": {
+      "allowed": "Mga premium ng certified na VHIS plan\nMga plan para sa asawa, anak, magulang o kapatid mo",
+      "notAllowed": "Medical cover na hindi certified na VHIS plan\nAng bahagi ng life insurance ng isang policy"
+    },
+    "hk_annuity": {
+      "allowed": "Mga bayad sa sarili mong TVC account\nMga premium ng certified na deferred annuity",
+      "notAllowed": "Ordinaryong boluntaryong kontribusyon sa MPF\nMga annuity na hindi certified"
+    },
+    "hk_care_home": {
+      "allowed": "Kuwarto, pagkain at nursing sa licensed na care home sa Hong Kong",
+      "notAllowed": "Mga medical bill na sinisingil sa pamamagitan ng care home\nMagulang na kini-claim mo na rin ang allowance"
+    },
+    "hk_fertility": {
+      "allowed": "IVF at mga kaugnay na test at gamot sa licensed na center sa Hong Kong, may pirmadong patunay nito",
+      "notAllowed": "Treatment sa labas ng Hong Kong\nPag-freeze ng egg nang walang medikal na dahilan"
+    },
+    "hk_work_costs": {
+      "allowed": "Fee ng isang professional body na kailangan ng trabaho mo\nLaba ng uniporme na kailangan mong isuot",
+      "notAllowed": "Pamasahe papunta at pauwi sa trabaho\nAnumang ibinabalik ng employer mo"
+    },
+    "hk_let_interest": {
+      "allowed": "Interes ng loan na ginamit sa pagbili ng bahay na pinapaupahan mo",
+      "notAllowed": "Mga buwang walang nakatira o ikaw ang nakatira\nMga bayad sa mismong loan"
+    },
+    "hk_rental_expense": {
+      "allowed": "Mga rate na binayaran mo bilang may-ari\nUpa na hindi mo na makokolekta",
+      "notAllowed": "Pagkukumpuni at management fee: ikalimang bahagi ng upa ang ibinabawas para sa mga ito"
+    },
+    "hk_donations": {
+      "allowed": "Pera na ibinigay sa mga charity sa listahan ng IRD, o sa gobyerno para sa charity",
+      "notAllowed": "Mga ticket sa raffle, show at bazaar\nMga regalong wala pang HK$100 sa buong taon"
+    },
+    "vn_self": {
+      "allowed": "Bawat residenteng may sahod, para sa buong taon",
+      "notAllowed": ""
+    },
+    "vn_dependants": {
+      "allowed": "Bawat rehistradong dependant, para sa buong taon",
+      "notAllowed": ""
+    },
+    "vn_insurance": {
+      "allowed": "Social, health at unemployment insurance na kinakaltas sa sahod mo",
+      "notAllowed": "Bahagi ng employer mo"
+    },
+    "vn_medical": {
+      "allowed": "Treatment sa Vietnam na nasa listahan ng health insurance, para sa iyo o sa dependant\nAng invoice at ang listahan ng gastos ng ospital",
+      "notAllowed": "Treatment na wala sa listahang iyon, o sa ibang bansa\nAng binayaran ng insurance o ng employer mo\nReturn na inaayos ng employer mo"
+    },
+    "vn_tuition": {
+      "allowed": "Mga fee mula preschool hanggang unibersidad, o vocational course\nPara sa iyo o sa dependant, may invoice",
+      "notAllowed": "Mga paaralan sa ibang bansa at gastos na hindi tuition\nReturn na inaayos ng employer mo"
+    },
+    "vn_pension_life": {
+      "allowed": "Mga boluntaryong pension policy at premium ng life insurance\nBinibilang sa limit ang ibinabayad dito ng employer mo para sa iyo",
+      "notAllowed": "Health cover at mga savings product"
+    },
+    "vn_voluntary_insurance": {
+      "allowed": "Boluntaryong social o health insurance na ikaw mismo ang bumili\nLiability insurance na kailangan ng propesyon mo",
+      "notAllowed": "Pribadong health insurance\nAng bahaging binabayaran ng estado"
+    },
+    "vn_charity": {
+      "allowed": "Mga charity at study fund na kinikilala ng estado\nMga tahanan para sa mga bata, may disability o matatanda",
+      "notAllowed": "Perang ibinigay nang diretso sa tao"
+    },
+    "vn_hardship": {
+      "allowed": "Pagkukumpuni pagkatapos ng sunog, baha o aksidente\nGamutan ng nakalistang malubhang sakit, kapag pumayag ang tax office",
+      "notAllowed": "Mga gastos na kini-claim na rin bilang gastos sa medikal\nAng sinaklaw ng insurance"
+    },
+    "kr_employment": {
+      "allowed": "Lahat ng may sahod, ayon sa scale ng sahod",
+      "notAllowed": ""
+    },
+    "kr_people": {
+      "allowed": "Ikaw, asawa, magulang at mga anak na maliit ang kita\nMas mataas para sa 70 pataas, may disability, o single parent",
+      "notAllowed": ""
+    },
+    "kr_family_credit": {
+      "allowed": "Mga anak na ipinanganak hanggang 2016\nPanganganak, pag-ampon o kasal sa taon, kung may ibinibigay ang batas",
+      "notAllowed": ""
+    },
+    "kr_pension": {
+      "allowed": "Ang sarili mong bahagi, sa pay certificate mo",
+      "notAllowed": "Bahagi ng employer mo"
+    },
+    "kr_social": {
+      "allowed": "Ang sarili mong bahagi sa health, long-term care at employment insurance",
+      "notAllowed": "Bahagi ng employer mo"
+    },
+    "kr_credit_card": {
+      "allowed": "Pang-araw-araw na gastos na lampas sa ikaapat na bahagi ng sahod mo\nMga card ng asawa, magulang at anak mo, kung maliit ang kita nila\nSimula 2027, pati pamasahe sa bus at tren",
+      "notAllowed": "Mga utility, buwis at bagong kotse\nSchool fee, gastos sa ibang bansa, o card ng kapatid"
+    },
+    "kr_debit_card": {
+      "allowed": "Mga debit card at cash na may cash receipt (현금영수증)\nSimula 2027, pati pamasahe sa bus at tren",
+      "notAllowed": "Mga utility, buwis at bagong kotse\nAng binibilang mo na bilang upa o insurance"
+    },
+    "kr_culture": {
+      "allowed": "Mga libro, pelikula, palabas at museo\nPasok sa gym at pool",
+      "notAllowed": "Mga klase at personal training\nMga librong binili sa card na nabilang na sa itaas\nAng mas mataas na rate sa 2026, para sa sahod na lampas ₩70 milyon"
+    },
+    "kr_market": {
+      "allowed": "Mga binili sa rehistradong tradisyonal na palengke",
+      "notAllowed": "Mga supermarket at online shop"
+    },
+    "kr_transport": {
+      "allowed": "Mga bus, underground at tren",
+      "notAllowed": "Mga taxi at flight"
+    },
+    "kr_housing_savings": {
+      "allowed": "Mga deposito sa 주택청약종합저축 account",
+      "notAllowed": "Account na maagang isinara\nSambahayang may-ari ng bahay, o sahod na lampas ₩70 milyon"
+    },
+    "kr_jeonse": {
+      "allowed": "Mga bayad at interes sa loan para sa deposito mo",
+      "notAllowed": "Loan na kinuha mahigit tatlong buwan matapos lumipat"
+    },
+    "kr_mortgage": {
+      "allowed": "Interes sa sarili mong loan para sa nag-iisa mong bahay",
+      "notAllowed": "Mga bayad sa mismong loan\nIkalawang bahay, o bahay na lampas sa price limit\nSimula 2027, bagong loan sa bahay na hindi mo tinitirhan"
+    },
+    "kr_rent": {
+      "allowed": "Upa sa flat, officetel o goshiwon kung saan ka nakarehistro\nMga transfer at ang lease bilang patunay\nSimula 2027, 17% ang makukuha ng mga batang empleyado, hindi binibilang dito",
+      "notAllowed": "Ang deposito\nSahod na lampas ₩80 milyon, o kita ng bawat uri na lampas ₩70 milyon\nBahay na lampas 85 m² at may opisyal na presyong lampas ₩400 milyon\nUpa na binilang bilang gastos sa card"
+    },
+    "kr_umbrella": {
+      "allowed": "Mga bayad ng self-employed sa 노란우산",
+      "notAllowed": "Mga bayad para sa ibang tao"
+    },
+    "kr_growth_fund": {
+      "allowed": "Mga bayad sa 국민성장펀드 account mula Mayo 2026",
+      "notAllowed": "Perang kinuha sa loob ng tatlong taon\nSinumang may mahigit ₩20 milyong interes at dividend sa isa sa nakaraang tatlong taon"
+    },
+    "kr_medical_self": {
+      "allowed": "Ospital at gamot para sa iyo, sinumang 65 pataas, mga batang wala pang 6 noong 1 Enero, o kamag-anak na may disability\nSalamin sa mata, at postnatal center, hanggang sa kanilang limit",
+      "notAllowed": "Ang ibinalik ng insurance\nCosmetic surgery at supplement"
+    },
+    "kr_medical_family": {
+      "allowed": "Ospital at gamot para sa asawa, mga anak at iba pang sinusuportahan mo",
+      "notAllowed": "Ang ibinalik ng insurance\nCosmetic surgery at supplement"
+    },
+    "kr_fertility": {
+      "allowed": "Treatment at iniresetang gamot para sa infertility",
+      "notAllowed": "Mga gastos na binayaran ng public programme"
+    },
+    "kr_education_self": {
+      "allowed": "Unibersidad, graduate school at kinikilalang job training\nMga bayad sa sarili mong student loan",
+      "notAllowed": "Mga klase sa wika at hobby\nAng binayaran ng employer mo"
+    },
+    "kr_education_school": {
+      "allowed": "Mga fee, pagkain at uniporme, hanggang sa limit para sa bawat anak\nPreschool, at mga klase sa sining o sports para sa pinakabata",
+      "notAllowed": "Mga pribadong academy para sa mga mag-aaral"
+    },
+    "kr_education_university": {
+      "allowed": "Tuition ng anak, asawa o kapatid, anuman ang kita nila",
+      "notAllowed": "Graduate school ng pamilya\nAng binayaran ng scholarship o ng sariling loan ng estudyante"
+    },
+    "kr_insurance": {
+      "allowed": "Life, accident at car insurance para sa iyo o sa dependant",
+      "notAllowed": "Mga savings policy\nMga policy sa taong hindi mo dependant"
+    },
+    "kr_pension_savings": {
+      "allowed": "Ang mga bayad mo sa 연금저축 account",
+      "notAllowed": "Account ng asawa"
+    },
+    "kr_irp": {
+      "allowed": "Sarili mong bayad sa IRP o DC plan\nSimula 2027, 15% ang makukuha ng mga batang empleyado, hindi binibilang dito",
+      "notAllowed": "Bahagi ng employer mo"
+    },
+    "kr_donations": {
+      "allowed": "Mga rehistradong charity at union dues",
+      "notAllowed": "Mga clan group at school reunion"
+    },
+    "kr_hometown": {
+      "allowed": "Ang sarili mong regalo sa bayang hindi mo tinitirhan\nSimula 2027, mas malaki ang balik ng mga regalo sa ilang rehiyon, hindi binibilang dito",
+      "notAllowed": "Regalong nasa pangalan ng iba"
+    },
+    "kr_political": {
+      "allowed": "Ang sarili mong regalo sa isang partido o sa supporters’ fund nito",
+      "notAllowed": "Regalo ng kumpanya"
+    },
+    "th_expenses": {
+      "allowed": "Sahod at bayad sa freelance: kalahati ng mga ito, hanggang sa limit",
+      "notAllowed": ""
+    },
+    "th_senior": {
+      "allowed": "Unang ibinabawas sa kita mo",
+      "notAllowed": ""
+    },
+    "th_self": {
+      "allowed": "Lahat ng nagfa-file",
+      "notAllowed": ""
+    },
+    "th_spouse": {
+      "allowed": "Legal na asawang walang kita, o nasa joint return",
+      "notAllowed": ""
+    },
+    "th_children": {
+      "allowed": "Mas mataas para sa pangalawang anak o mas huli, ipinanganak mula 2018",
+      "notAllowed": ""
+    },
+    "th_parents": {
+      "allowed": "60 pataas na maliit ang kita, isang beses bawat magulang",
+      "notAllowed": ""
+    },
+    "th_disabled": {
+      "allowed": "Mga taong ikaw ang pinangalanang tagapag-alaga sa disability card",
+      "notAllowed": ""
+    },
+    "th_social": {
+      "allowed": "Ang sarili mong kontribusyon sa section 33, 39 o 40",
+      "notAllowed": "Bahagi ng employer mo"
+    },
+    "th_provident_fund": {
+      "allowed": "Ang sarili mong bayad sa provident fund o private teachers’ fund",
+      "notAllowed": "Mga kontribusyon ng employer mo"
+    },
+    "th_life": {
+      "allowed": "Mga Thai policy na sampung taon o higit pa",
+      "notAllowed": "Mga rider\nMga policy na nagbabalik ng higit sa ikalimang bahagi ng premium bawat taon"
+    },
+    "th_health": {
+      "allowed": "Sarili mong health policy",
+      "notAllowed": "Mga medical bill\nPolicy ng asawa o anak"
+    },
+    "th_parents_health": {
+      "allowed": "Mga health policy para sa mga magulang na maliit ang kita\nIsang limit para sa lahat ng ito, hati sa mga kapatid na nagbabayad",
+      "notAllowed": "Mga magulang ng asawa mo, kapag may kita ang asawa mo"
+    },
+    "th_rmf": {
+      "allowed": "Mga unit na binili ngayong taon, hawak nang limang taon at hanggang 55 ka",
+      "notAllowed": "Mga unit na inilipat mula sa provident fund"
+    },
+    "th_annuity": {
+      "allowed": "Mga annuity policy na sampung taon o higit pa na nagbabayad mula edad 55\nUna nitong pinupuno ang natitirang room sa ilalim ng life insurance",
+      "notAllowed": "Ordinaryong life insurance"
+    },
+    "th_nsf": {
+      "allowed": "Ang sarili mong bayad sa กอช.",
+      "notAllowed": "Mga kontribusyon ng estado"
+    },
+    "th_thai_esg": {
+      "allowed": "Mga unit na binili hanggang 31 Disyembre at hawak sa kinakailangang bilang ng taon",
+      "notAllowed": "SSF at ordinaryong mga fund"
+    },
+    "th_mortgage": {
+      "allowed": "Interes sa loan na nakasangla sa bahay na tinitirhan mo\nPantay na hati ng mga co-borrower",
+      "notAllowed": "Mga bayad sa mismong loan"
+    },
+    "th_maternity": {
+      "allowed": "Mga check-up, gamot at panganganak, may resibo",
+      "notAllowed": "Ang binayaran ng social security o insurance"
+    },
+    "th_solar": {
+      "allowed": "Isang grid-connected na sistemang hanggang 10 kW sa bahay, may e-Tax invoice",
+      "notAllowed": "Mga off-grid na sistema\nMga papel na invoice"
+    },
+    "th_flood_home": {
+      "allowed": "Pagkukumpuni at materyales pagkatapos ng baha mula 15 Mayo, sa idineklarang disaster area",
+      "notAllowed": "Muwebles at appliance na hindi nakakabit\nPinsala sa labas ng idineklarang lugar"
+    },
+    "th_flood_car": {
+      "allowed": "Pagkukumpuni ng kotse o motorsiklo pagkatapos ng baha mula 15 Mayo, sa idineklarang disaster area",
+      "notAllowed": "Pinsala sa labas ng idineklarang lugar"
+    },
+    "th_new_home": {
+      "allowed": "Ang binayaran mo sa VAT-registered na builder mula Abril 9, 2024 hanggang Disyembre 31, 2025, sa taon na natapos ang bahay\nBuong milyon lang ang binibilang",
+      "notAllowed": "Anumang binayaran mula Enero 2026\nGawang sinimulan sa labas ng mga petsang iyon, at renovation"
+    },
+    "th_art": {
+      "allowed": "Visual art ng mga national, Silpathorn o rehistradong artist, may tax invoice",
+      "notAllowed": "Gawa ng ibang artist, at mga souvenir"
+    },
+    "th_political": {
+      "allowed": "Mga regalo ng mga Thai national sa rehistradong partido\nSimula 2027, sa pamamagitan lang ng e-Donation",
+      "notAllowed": "Mga regalo mula sa kumpanya"
+    },
+    "th_donations_double": {
+      "allowed": "Mga paaralan, unibersidad, ospital ng estado, sports body at nakalistang foundation\nSa pamamagitan lang ng e-Donation",
+      "notAllowed": "Regalong binibilang mo na sa ibaba"
+    },
+    "th_donations": {
+      "allowed": "Mga templo, foundation at charity, sa pamamagitan ng e-Donation",
+      "notAllowed": "Mga papel na resibo mula sa kanila simula Enero 2026\nMga regalo ng asawa, kapag walang kita ang asawa mo"
+    },
+    "jp_employment": {
+      "allowed": "Lahat ng may sahod, ayon sa scale",
+      "notAllowed": ""
+    },
+    "jp_basic": {
+      "allowed": "Lahat, paliit habang tumataas ang kita",
+      "notAllowed": ""
+    },
+    "jp_spouse": {
+      "allowed": "Legal na asawang maliit ang sahod, habang ¥10 milyon o mas mababa ang sarili mong kita",
+      "notAllowed": ""
+    },
+    "jp_relatives": {
+      "allowed": "Mga kamag-anak na 16 pataas na maliit ang kita\nMas mataas mula 19 hanggang 22, at mula 70",
+      "notAllowed": ""
+    },
+    "jp_disability": {
+      "allowed": "Ikaw, o ang asawa o kamag-anak na sinusuportahan mo na may sahod na hanggang ¥1.36 milyon\nDisability certificate, o pagkilala ng munisipyo mula edad 65",
+      "notAllowed": ""
+    },
+    "jp_alone": {
+      "allowed": "Mag-isang nagpapalaki ng anak, o biyuda, na may kitang hanggang ¥5 milyon",
+      "notAllowed": ""
+    },
+    "jp_working_student": {
+      "allowed": "Mga estudyanteng may maliit na sariling kita",
+      "notAllowed": ""
+    },
+    "jp_social": {
+      "allowed": "Pension, health, care at employment insurance na binayaran mo\nPati sa pamilya mo, kung ikaw ang nagbayad",
+      "notAllowed": "Mga premium na kinaltas sa pensiyon ng kamag-anak"
+    },
+    "jp_ideco": {
+      "allowed": "Ang sarili mong mga bayad na na-debit sa calendar year",
+      "notAllowed": "Mga bayad sa iDeCo ng asawa\nMga kontribusyon ng employer mo, na nagpapababa rin sa sarili mong limit"
+    },
+    "jp_mutual_aid": {
+      "allowed": "Ang sarili mong mga bayad sa 小規模企業共済",
+      "notAllowed": "Mga bayad para sa iba"
+    },
+    "jp_life": {
+      "allowed": "Mga premium sa certificate ng insurer, mga kontrata mula 2012",
+      "notAllowed": "Mga policy dividend na natanggap mo\nMga savings policy na wala pang limang taon"
+    },
+    "jp_life_medical": {
+      "allowed": "Mga policy sa ospital, cancer at care, mga kontrata mula 2012",
+      "notAllowed": "Public health insurance, na nasa itaas"
+    },
+    "jp_life_pension": {
+      "allowed": "Mga policy na may pension rider (税制適格特約)",
+      "notAllowed": "Mga variable annuity na walang rider"
+    },
+    "jp_earthquake": {
+      "allowed": "Cover para sa bahay na tinitirhan mo at mga gamit mo",
+      "notAllowed": "Ang bahagi ng fire insurance"
+    },
+    "jp_medical": {
+      "allowed": "Treatment, iniresetang gamot at dental care para sa pamilyang kasama mo sa bahay\nTren o bus papunta sa ospital",
+      "notAllowed": "Mga check-up at bitamina\nGasolina at parking"
+    },
+    "jp_self_medication": {
+      "allowed": "Mga gamot na may marka para sa scheme na ito, mula sa botika",
+      "notAllowed": "Kasama ng gastos sa medikal: isa lang sa dalawa ang binibilang\nIsang taon na walang check-up o bakuna"
+    },
+    "jp_casualty": {
+      "allowed": "Ang naging gastos mo sa kalamidad o nakaw, pagkatapos ng insurance",
+      "notAllowed": "Panloloko\nMga holiday home at mamahaling gamit"
+    },
+    "jp_donations": {
+      "allowed": "Furusato nozei, at mga regalo sa aprubadong grupo\nKaramihan ng furusato nozei ay ibinabawas sa residence tax sa susunod na taon, hindi ipinapakita rito",
+      "notAllowed": "Mga regalo sa ilalim ng one-stop system, kung hindi ka nagfa-file ng return\nMga bayad para makapasok sa paaralan"
+    },
+    "jp_npo": {
+      "allowed": "Mga certified na NPO at public-interest body, kapag mas mabuti ang credit kaysa sa bawas",
+      "notAllowed": "Mga regalong furusato\nRegalong binibilang mo na sa itaas"
+    },
+    "jp_home_loan": {
+      "allowed": "Ang balanse ng loan sa katapusan ng taon, mula sa certificate ng nagpautang\nAng matitira ay ibinabawas sa residence tax, hindi ipinapakita rito",
+      "notAllowed": "Mga loan mula sa pamilya o wala pang sampung taon\nTaon na hindi ka nakatira sa bahay"
+    },
+    "tw_interest": {
+      "allowed": "Interes mula sa mga deposito sa bangko, bago ang buwis",
+      "notAllowed": "Interes sa post office passbook\nInteres ng bond at bill, binubuwisan sa pinagmulan"
+    },
+    "tw_dividends": {
+      "allowed": "Mga dividend mula sa mga kumpanya sa Taiwan, bago ang buwis",
+      "notAllowed": "Mga dividend mula sa ibang bansa"
+    },
+    "tw_exemption": {
+      "allowed": "Ikaw, ang asawa mo at bawat dependant\nMas mataas mula 70, at para sa sarili mong mga menor de edad na anak",
+      "notAllowed": ""
+    },
+    "tw_standard": {
+      "allowed": "Lahat ng hindi nag-i-itemize nang mas malaki",
+      "notAllowed": ""
+    },
+    "tw_salary": {
+      "allowed": "Bawat kumikitang may sahod",
+      "notAllowed": ""
+    },
+    "tw_savings": {
+      "allowed": "Interes mula sa mga deposito sa bangko, para sa sambahayan",
+      "notAllowed": ""
+    },
+    "tw_disability": {
+      "allowed": "Sinuman sa sambahayan na may disability card",
+      "notAllowed": ""
+    },
+    "tw_preschool": {
+      "allowed": "Ang sarili mong mga anak na 6 pababa, mas mataas mula sa pangalawa",
+      "notAllowed": ""
+    },
+    "tw_care": {
+      "allowed": "Care level 2 hanggang 8 na may ginamit na serbisyo, 90 araw sa care home, o kwalipikado sa dayuhang tagapag-alaga\nHanggang sa may kitang binubuwisan nang 20%, o dividend nang 28%",
+      "notAllowed": ""
+    },
+    "tw_living": {
+      "allowed": "Ang bahagi ng basic living costs na hindi naaabot ng iba mong bawas",
+      "notAllowed": ""
+    },
+    "tw_rent": {
+      "allowed": "Upa sa bahay mo, o ng anak na nag-aaral\nDormitoryo",
+      "notAllowed": "Bahaging sakop ng rent subsidy\nBahay na ginagamit sa negosyo, o nasa ibang bansa"
+    },
+    "tw_tuition": {
+      "allowed": "Mga fee ng anak sa unibersidad o kolehiyo, kahit sa ibang bansa",
+      "notAllowed": "Mga fee mo o ng asawa mo\nAng open university, at ang unang tatlong taon ng limang-taong kolehiyo\nAng binayaran ng gobyerno"
+    },
+    "tw_social": {
+      "allowed": "National health, labour at national pension insurance para sa iyo, asawa, mga magulang at mga anak",
+      "notAllowed": "Bahagi ng employer mo"
+    },
+    "tw_insurance": {
+      "allowed": "Mga life, medical at accident policy, hanggang sa limit para sa bawat may insurance",
+      "notAllowed": "Car at home insurance\nMga policy sa mga kapatid"
+    },
+    "tw_medical": {
+      "allowed": "Mga ospital at klinikang pampubliko o may kontrata sa health insurance, para sa sinuman sa sambahayan",
+      "notAllowed": "Ang binayaran ng insurance\nCosmetic treatment at postnatal centre"
+    },
+    "tw_mortgage": {
+      "allowed": "Interes sa bank loan na ginamit sa pagbili ng sarili mong bahay, kung saan nakarehistro ang isa sa inyo, lampas sa savings deduction mo",
+      "notAllowed": "Renovation at consumer loan\nBahay na pinapaupahan mo"
+    },
+    "tw_disaster": {
+      "allowed": "Mga pagkalugi mula sa bagyo, lindol o sunog, may certificate ng tax office",
+      "notAllowed": "Ang sinaklaw ng insurance o relief money"
+    },
+    "tw_charity": {
+      "allowed": "Mga rehistradong charity, foundation at cultural group",
+      "notAllowed": "Mga regalo sa isang tao\nMga hindi rehistradong grupo"
+    },
+    "tw_government": {
+      "allowed": "Mga ahensiya ng gobyerno at ang sandatahang lakas",
+      "notAllowed": "Mga pribadong charity"
+    },
+    "tw_political": {
+      "allowed": "Mga rehistradong kandidato, hanggang NT$100,000 bawat isa, mga partido at political group",
+      "notAllowed": "Mga partidong wala pang 1% ng huling boto"
+    },
+    "gb_interest": {
+      "allowed": "Interes mula sa mga bangko at building society",
+      "notAllowed": "Interes ng ISA"
+    },
+    "gb_dividends": {
+      "allowed": "Mga dividend mula sa shares at funds",
+      "notAllowed": "Mga dividend sa loob ng ISA o pension"
+    },
+    "gb_personal": {
+      "allowed": "Lahat, paliit habang lumalampas ang kita sa £100,000",
+      "notAllowed": ""
+    },
+    "gb_marriage": {
+      "allowed": "Ipinasa ng asawa o civil partner, habang nagbabayad ka ng basic rate (sa Scotland, hanggang intermediate rate)",
+      "notAllowed": ""
+    },
+    "gb_blind": {
+      "allowed": "Sinumang nakarehistro bilang severely sight impaired\nSa Scotland at Northern Ireland, sinumang hindi makagawa ng trabahong nangangailangan ng paningin",
+      "notAllowed": ""
+    },
+    "gb_subscriptions": {
+      "allowed": "Mga grupong nasa List 3 ng HMRC, gaya ng nursing register",
+      "notAllowed": "Life membership\nMga fee na binayaran ng employer mo"
+    },
+    "gb_uniform": {
+      "allowed": "Flat rate ng HMRC para sa trabaho mo, o labada at pagkukumpuning binayaran mo",
+      "notAllowed": "Pang-araw-araw na damit, kahit sa trabaho mo lang isinusuot"
+    },
+    "gb_mileage": {
+      "allowed": "Rate ng HMRC bawat milya papunta sa mga kliyente o iba pang site, bawas ang binayaran ng employer mo",
+      "notAllowed": "Pagko-commute\nGasolina bukod sa rate, o company car\nAng buong rate na lampas 10,000 milya kada taon: 25p mula roon, 35p mula Abril 2027"
+    },
+    "gb_travel": {
+      "allowed": "Mga tren, hotel at kagamitang para lang sa trabaho mo",
+      "notAllowed": "Pagko-commute\nAng ibinalik ng employer mo"
+    },
+    "gb_home_working": {
+      "allowed": "Flat na halaga kada linggo kapag walang opisinang magagamit ang trabaho mo",
+      "notAllowed": "Piniling magtrabaho sa bahay"
+    },
+    "gb_pension": {
+      "allowed": "Ang ibinayad mo sa personal pension mula sa sahod na may buwis",
+      "notAllowed": "Net pay at salary sacrifice scheme: nabawas na sa sahod mo\nBahagi ng employer mo\nHigit sa £60,000 kada taon sa kabuuan, nang walang hindi nagamit na room mula sa huling tatlong taon"
+    },
+    "gb_pension_gross": {
+      "allowed": "Mga bayad sa scheme na hindi nagdaragdag ng anuman",
+      "notAllowed": "Anumang dinagdagan na ng provider mo"
+    },
+    "gb_finance": {
+      "allowed": "Interes sa mortgage at fee ng loan sa mga bahay na pinapaupahan mo",
+      "notAllowed": "Mga bayad sa mismong loan"
+    },
+    "gb_eis": {
+      "allowed": "Mga bagong share na may EIS3 certificate",
+      "notAllowed": "Mga share ng sarili mong employer"
+    },
+    "gb_seis": {
+      "allowed": "Mga bagong share na may SEIS3 certificate",
+      "notAllowed": "Mga share na binili sa iba"
+    },
+    "gb_vct": {
+      "allowed": "Mga bagong share sa Venture Capital Trust",
+      "notAllowed": "Mga share na binili sa iba"
+    },
+    "gb_gift_aid": {
+      "allowed": "Mga donasyong may Gift Aid declaration",
+      "notAllowed": "Mga ticket sa event, raffle at paninda"
+    },
+    "gb_shares": {
+      "allowed": "Mga nakalistang share o lupa sa UK na ibinigay sa charity",
+      "notAllowed": "Mga regalo sa sports club"
+    },
+    "ie_dividends": {
+      "allowed": "Mga Irish na dividend bago ang 25% na kinuha rito: ang 25% na iyon ay binibilang na bayad na",
+      "notAllowed": "Mga dividend mula sa ibang bansa: ibang kita ang mga iyon\nInteres sa deposito at mga Irish fund, binubuwisan nang hiwalay"
+    },
+    "ie_personal": {
+      "allowed": "Lahat, dalawang beses para sa mag-asawang magkasamang binubuwisan",
+      "notAllowed": ""
+    },
+    "ie_work_credit": {
+      "allowed": "Bawat isa sa inyo na may sahod o kita",
+      "notAllowed": ""
+    },
+    "ie_widowed": {
+      "allowed": "Biyudo o biyuda na walang credit ng single parent",
+      "notAllowed": ""
+    },
+    "ie_single_parent": {
+      "allowed": "Anak na kasama mo sa bahay, at mas malawak na standard band",
+      "notAllowed": ""
+    },
+    "ie_home_carer": {
+      "allowed": "Asawang nag-aalaga sa bahay, kapag mas mabuti ito kaysa sa mas malawak na band",
+      "notAllowed": ""
+    },
+    "ie_incapacitated": {
+      "allowed": "Bawat anak na permanenteng hindi kayang buhayin ang sarili",
+      "notAllowed": ""
+    },
+    "ie_relatives": {
+      "allowed": "Mga kamag-anak na maliit ang kita na sinusuportahan mo",
+      "notAllowed": ""
+    },
+    "ie_age": {
+      "allowed": "Ikaw o ang asawa mo, 65 pataas",
+      "notAllowed": ""
+    },
+    "ie_blind": {
+      "allowed": "May certificate mula sa eye specialist",
+      "notAllowed": ""
+    },
+    "ie_landlord": {
+      "allowed": "Ikalimang bahagi ng tubo mo sa upa, hanggang sa limit",
+      "notAllowed": ""
+    },
+    "ie_health": {
+      "allowed": "Mga bill ng GP, consultant at ospital, mga iniresetang gamot\nMga crown, root canal at braces, may Form Med 2",
+      "notAllowed": "Mga pasta, paglilinis, eye test at salamin\nAng ibinalik ng insurance"
+    },
+    "ie_rent": {
+      "allowed": "Ang bahay mo, o ang tinitirhan ng anak na estudyante habang may klase",
+      "notAllowed": "Mga deposito at bill\nMga tenancy na may HAP o RAS, o may kamag-anak na landlord"
+    },
+    "ie_tuition": {
+      "allowed": "Tuition at ang student contribution\nAng bahaging lampas sa taunang halaga lang ang binibilang",
+      "notAllowed": "Mga registration at exam fee\nAng binayaran ng grant o employer"
+    },
+    "ie_mortgage": {
+      "allowed": "Gaano kalaki ang dagdag na interes na binayaran mo kumpara sa 2022, sa pangunahing bahay mo\nBalanseng €80,000 hanggang €500,000 sa katapusan ng 2022",
+      "notAllowed": "Paupahang property\nAng buong interes: ang pagtaas lang ang binibilang"
+    },
+    "ie_employer_insurance": {
+      "allowed": "Ang premium na binayaran ng employer mo para sa iyo at sa pamilya mo",
+      "notAllowed": "Policy na ikaw mismo ang nagbabayad: mas mura na ito"
+    },
+    "ie_pension": {
+      "allowed": "Mga AVC, PRSA o RAC na ikaw mismo ang nagbayad",
+      "notAllowed": "Ang kinuha na ng payroll bago ang buwis\nMga kontribusyon ng employer mo\nMy Future Fund"
+    },
+    "ie_flat_rate": {
+      "allowed": "Ang takdang halaga para sa trabaho mo sa listahan ng Revenue, gaya ng nurse o guro",
+      "notAllowed": "Mga trabahong wala sa listahan"
+    },
+    "ie_remote": {
+      "allowed": "Kuryente, heating at broadband sa mga araw na nagtrabaho ka sa bahay",
+      "notAllowed": "Mga laptop at muwebles\nAng ibinayad ng employer mo rito"
+    },
+    "ie_work_costs": {
+      "allowed": "Statutory registration, mga gamit at uniporme na kailangan ng trabaho mo",
+      "notAllowed": "Pagko-commute, mga kurso at union fee"
+    },
+    "ie_nursing_home": {
+      "allowed": "Mga fee na binabayaran mo para sa pangangalagang may 24-oras na nursing",
+      "notAllowed": "Ang bahagi ng HSE sa Fair Deal"
+    },
+    "ie_carer": {
+      "allowed": "Taong inuupahan mo para alagaan ang incapacitated na kamag-anak",
+      "notAllowed": "Mga kasambahay\nMga gastos na binayaran ng HSE"
+    },
+    "ie_income_protection": {
+      "allowed": "Mga aprubadong policy na pumapalit sa sahod mo kapag may sakit",
+      "notAllowed": "Mga premium na kinuha na ng payroll bago ang buwis"
+    },
+    "ie_maintenance": {
+      "allowed": "Mga bayad sa dating partner sa ilalim ng utos ng korte o deed",
+      "notAllowed": "Mga bayad para sa mga anak\nMga boluntaryong bayad"
+    },
+    "us_interest": {
+      "allowed": "Interes sa bangko at mga dividend na binubuwisan sa karaniwan mong rate",
+      "notAllowed": "Interes ng municipal bond"
+    },
+    "us_dividends": {
+      "allowed": "Box 1b ng 1099-DIV mo\nMga tubo sa asset na hawak nang higit sa isang taon",
+      "notAllowed": "Mga tubo sa asset na hawak nang isang taon o mas maikli"
+    },
+    "us_standard": {
+      "allowed": "Lahat ng hindi nag-i-itemize nang mas malaki\nMas mataas sa 65, o kapag bulag",
+      "notAllowed": ""
+    },
+    "us_senior": {
+      "allowed": "Ikaw o ang asawa mo, 65 pataas, paliit sa mas mataas na kita",
+      "notAllowed": ""
+    },
+    "us_se_half": {
+      "allowed": "Sinumang nagbabayad ng self-employment tax",
+      "notAllowed": ""
+    },
+    "us_qbi": {
+      "allowed": "Ikalimang bahagi ng tubo ng negosyo mo\nPaliit kapag lampas mga $200,000 ang kita ($400,000 para sa mag-asawa) na walang empleyado, at pinakamababa sa batas, kalusugan, consulting o finance",
+      "notAllowed": ""
+    },
+    "us_children": {
+      "allowed": "Mga anak na wala pang 17 na may Social Security number\nMas maliit na halaga para sa ibang dependent",
+      "notAllowed": ""
+    },
+    "us_earned_income": {
+      "allowed": "Mas mababang sahod o kita, kadalasan may mga anak\nKung walang anak, mula 25 hanggang 64\nIbinabayad kahit wala kang utang na buwis",
+      "notAllowed": ""
+    },
+    "us_charity": {
+      "allowed": "Mga regalo sa charity sa pamamagitan ng card, tseke o payroll\nMay ilang binibilang kahit hindi nag-i-itemize",
+      "notAllowed": "Mga regalo sa tao o political campaign\nMga ticket sa raffle"
+    },
+    "us_goods": {
+      "allowed": "Mga damit, muwebles at iba pang gamit na ibinigay sa charity, sa halaga nila ngayon\nMga share na hawak nang mahigit isang taon, hanggang 30% ng kita mo",
+      "notAllowed": "Ang oras mo\nMga gamit na hindi maayos ang kondisyon"
+    },
+    "us_mortgage": {
+      "allowed": "Interes sa hanggang $750,000 na inutang para bumili, magtayo o mag-improve ng bahay mo",
+      "notAllowed": "Mga bayad sa mismong loan\nMga equity loan na ginastos sa iba"
+    },
+    "us_salt": {
+      "allowed": "Income o sales tax ng estado, at property tax",
+      "notAllowed": "Mga federal at payroll tax\nMga fee para sa serbisyo"
+    },
+    "us_medical": {
+      "allowed": "Mga doktor, dentista, reseta at premium na ikaw mismo ang nagbayad",
+      "notAllowed": "Cosmetic surgery\nMga premium na kinuha sa sahod mo bago ang buwis"
+    },
+    "us_ira": {
+      "allowed": "Mga bayad para sa taon, hanggang sa filing deadline",
+      "notAllowed": "Mga bayad sa Roth IRA at 401(k)"
+    },
+    "us_student_loan": {
+      "allowed": "Interes sa 1098-E mo",
+      "notAllowed": "Mga bayad sa mismong loan\nMga loan mula sa pamilya"
+    },
+    "us_hsa": {
+      "allowed": "Ang inilagay mo mismo",
+      "notAllowed": "Ang inilagay ng employer mo o ng payroll\nMga buwang nasa Medicare"
+    },
+    "us_educator": {
+      "allowed": "Mga gamit sa silid-aralan para sa mga guro at aide, early childhood hanggang grade 12",
+      "notAllowed": "Homeschooling"
+    },
+    "us_se_health": {
+      "allowed": "Mga premium para sa iyo at sa pamilya mo",
+      "notAllowed": "Mga buwang may bukas na plan sa trabaho para sa iyo"
+    },
+    "us_se_pension": {
+      "allowed": "Ang mga bayad mo sa SEP IRA para sa negosyo mo",
+      "notAllowed": "Roth plan\nMga bayad para sa mga empleyado mo, na gastos ng negosyo"
+    },
+    "us_solo_401k": {
+      "allowed": "Ang mga bayad mo bilang may-ari at bilang empleyado, walang tauhan maliban sa asawa mo",
+      "notAllowed": "Roth plan\nAng bahagi ng taunang limit na nagamit mo sa 401(k) sa trabaho"
+    },
+    "us_overtime": {
+      "allowed": "Ang dagdag na kalahati ng time-and-a-half na bayad, sa box 12 ng W-2 mo",
+      "notAllowed": "Holiday pay\nOvertime na kontrata lang ang nagbibigay"
+    },
+    "us_tips": {
+      "allowed": "Mga cash at card tip sa mga trabahong nasa listahan ng IRS",
+      "notAllowed": "Mga awtomatikong service charge\nMga tip na lampas sa tubo ng sarili mong negosyo"
+    },
+    "us_car_loan": {
+      "allowed": "Bago at US-assembled na kotse para sa sarili mong gamit, sa loan mula 2025",
+      "notAllowed": "Mga gamit na kotse at lease"
+    },
+    "us_child_care": {
+      "allowed": "Day care, yaya o day camp para makapagtrabaho ka",
+      "notAllowed": "Mga overnight camp at school fee\nAng binayaran ng care FSA"
+    },
+    "us_college": {
+      "allowed": "Tuition, mga fee at libro sa kurso ng estudyanteng hindi bababa sa half-time",
+      "notAllowed": "Kuwarto, pagkain at transportasyon\nPayout na lampas sa buwis mo, para sa karamihan ng estudyanteng wala pang 24"
+    },
+    "us_learning": {
+      "allowed": "Tuition sa anumang mas huling taon, graduate school o job skill",
+      "notAllowed": "Estudyanteng kini-claim mo ang college credit"
+    },
+    "us_saver": {
+      "allowed": "Ang inilagay mo sa IRA o 401(k), sa mas mababang kita",
+      "notAllowed": "Mga full-time student at dependent"
+    },
+    "au_standard": {
+      "allowed": "Lahat ng may sahod, bawas ang anumang gastos sa trabaho na kini-claim mo",
+      "notAllowed": ""
+    },
+    "au_low_income": {
+      "allowed": "Mas mababang kita, kinukuwenta ng ATO",
+      "notAllowed": ""
+    },
+    "au_worker": {
+      "allowed": "Sinumang nagbabayad ng buwis sa sahod o negosyo",
+      "notAllowed": ""
+    },
+    "au_senior": {
+      "allowed": "Edad ng Age Pension at mas mababang kita",
+      "notAllowed": ""
+    },
+    "au_small_business": {
+      "allowed": "Bahagi ng buwis sa tubo ng negosyo mo",
+      "notAllowed": ""
+    },
+    "au_zone": {
+      "allowed": "Ang karaniwan mong tirahan sa malayong zone\nMay dagdag pa ang ATO para sa mga dependant",
+      "notAllowed": ""
+    },
+    "au_home": {
+      "allowed": "Sakop ng hourly rate ng ATO ang kuryente, internet, telepono at stationery\nLog ng mga oras mo at isang bill para sa bawat gastos",
+      "notAllowed": "Upa at interes sa mortgage\nTelepono o internet na kini-claim nang pangalawang beses"
+    },
+    "au_car": {
+      "allowed": "Pagmamaneho papunta sa mga kliyente o sa pagitan ng dalawang trabaho, hanggang 5,000 km kada kotse\nMas marami kung may logbook, ayon sa tunay na gastos ng kotse",
+      "notAllowed": "Bahay papunta sa trabaho\nKotseng ibinibigay ng employer mo"
+    },
+    "au_travel": {
+      "allowed": "Mga flight, taxi at toll para sa trabaho\nHotel at pagkain sa mga overnight na biyahe",
+      "notAllowed": "Pagko-commute\nAng ibinalik ng employer mo"
+    },
+    "au_clothing": {
+      "allowed": "Uniporme na may logo, safety boots at protective clothing\nPaglalaba ng mga ito",
+      "notAllowed": "Mga suit at simpleng itim na pantalon"
+    },
+    "au_study": {
+      "allowed": "Mga fee sa kurso at textbook para sa kasalukuyan mong trabaho",
+      "notAllowed": "Mga halaga ng HECS-HELP at bayad sa loan\nPag-aaral para sa bagong karera"
+    },
+    "au_tools": {
+      "allowed": "Mga gamit at kagamitan, para sa bahaging ginagamit mo sa trabaho\nMas mamahaling item, kaunti bawat taon",
+      "notAllowed": "Anumang binayaran ng employer mo\nChildcare at multa"
+    },
+    "au_union": {
+      "allowed": "Mga union dues at professional membership\nIsinasama ang mga ito bukod sa standard deduction",
+      "notAllowed": "Mga fee ng social club"
+    },
+    "au_tax_agent": {
+      "allowed": "Fee ng rehistradong agent\nTax software",
+      "notAllowed": "Mga penalty at interes ng ATO"
+    },
+    "au_super": {
+      "allowed": "Mga bayad mula sa bank account mo papunta sa sarili mong fund\nKinumpirma ng fund ang notice of intent mo\nKapag lampas $250,000 ang kita at super nang magkasama, hiwalay na sinisingil ang dagdag na 15%",
+      "notAllowed": "Salary sacrifice at bahagi ng employer mo\nMula 67, maliban kung nagtrabaho ka ng 40 oras sa loob ng 30 araw; mula 75, hindi na puwede"
+    },
+    "au_income_protection": {
+      "allowed": "Cover na pumapalit sa sahod mo kapag hindi ka makapagtrabaho",
+      "notAllowed": "Life o trauma cover\nMga premium na binayaran sa loob ng super"
+    },
+    "au_investment_costs": {
+      "allowed": "Interes sa loan na ginamit sa pagbili ng share\nMga account-keeping fee",
+      "notAllowed": "Fee para sa unang investment plan"
+    },
+    "au_donations": {
+      "allowed": "Mga charity na may DGR status\nWorkplace giving",
+      "notAllowed": "Mga ticket sa raffle at crowdfunding\nMga regalo sa pamilya"
+    },
+    "au_political": {
+      "allowed": "Mga regalo at membership fee sa mga rehistradong partido, hanggang $1,500\nMga regalo sa mga independent, hanggang $1,500",
+      "notAllowed": "Mga regalo ng negosyo"
+    },
+    "au_spouse_super": {
+      "allowed": "Ang sarili mong bayad pagkatapos ng buwis sa fund ng asawa",
+      "notAllowed": "Paghahati ng mga kontribusyong nabayaran mo na"
+    },
+    "au_benefits": {
+      "allowed": "JobSeeker, Youth Allowance o Austudy, kasama rin sa iba mong kita",
+      "notAllowed": "Age Pension at mga family payment"
+    },
+    "au_private_health": {
+      "allowed": "Mga premium ng hospital o extras na binayaran mo nang hindi binawasan ng rebate",
+      "notAllowed": "Mga premium na binabaan na ng insurer mo\nLifetime loading at mga medical bill"
+    },
+    "au_franking": {
+      "allowed": "Mga credit sa dividend statement mo, kasama rin sa iba mong kita",
+      "notAllowed": "Mga share na hawak nang wala pang 45 araw, kapag umabot na sa $5,000 kada taon ang mga credit mo"
+    },
+    "ca_basic": {
+      "allowed": "Lahat, paliit sa mataas na kita",
+      "notAllowed": ""
+    },
+    "ca_employment": {
+      "allowed": "Lahat ng may trabaho",
+      "notAllowed": ""
+    },
+    "ca_contributions": {
+      "allowed": "Ang base na bahagi ng mga kontribusyon mo, sa T4 mo",
+      "notAllowed": ""
+    },
+    "ca_cpp": {
+      "allowed": "Ang idinagdag na bahagi ng mga kontribusyon mo sa CPP",
+      "notAllowed": ""
+    },
+    "ca_spouse": {
+      "allowed": "Partner na maliit o walang kita",
+      "notAllowed": ""
+    },
+    "ca_eligible": {
+      "allowed": "Isang anak na kasama mo sa bahay, kapag wala kang partner",
+      "notAllowed": ""
+    },
+    "ca_age": {
+      "allowed": "65 pataas, paliit habang lumalaki ang kita",
+      "notAllowed": ""
+    },
+    "ca_pension": {
+      "allowed": "Private pension o mga bayad sa RRIF",
+      "notAllowed": ""
+    },
+    "ca_disability": {
+      "allowed": "Sinumang may aprubadong T2201, at ang bahaging ipinapasa ng anak",
+      "notAllowed": ""
+    },
+    "ca_manitoba": {
+      "allowed": "Ikaw, ang partner mo at ang mga anak mo, mas kaunti habang lumalaki ang kita",
+      "notAllowed": ""
+    },
+    "ca_saskatchewan": {
+      "allowed": "Bawat anak na wala pang 18\nIkaw, mula 65",
+      "notAllowed": ""
+    },
+    "ca_home_buyers": {
+      "allowed": "Ang una mong bahay, sa taon na binili mo ito\nIsang halaga para sa bahay, hati ng lahat ng bumili nito",
+      "notAllowed": ""
+    },
+    "ca_workers_benefit": {
+      "allowed": "Mas mababang sahod o kita, mula 19\nIbinabayad kahit wala kang utang na buwis",
+      "notAllowed": ""
+    },
+    "ca_rrsp": {
+      "allowed": "Ang sarili mong RRSP o spousal RRSP\nBinibilang din ang mga bayad sa unang 60 araw ng susunod na taon",
+      "notAllowed": "Mga deposito sa TFSA\nMga bayad sa Home Buyers’ Plan"
+    },
+    "ca_fhsa": {
+      "allowed": "Mga bayad sa sarili mong FHSA hanggang 31 Disyembre",
+      "notAllowed": "Mga transfer mula sa RRSP"
+    },
+    "ca_child_care": {
+      "allowed": "Daycare, yaya o day camp para makapagtrabaho ka\nKini-claim ng partner na mas mababa ang kita",
+      "notAllowed": "Mga bayad sa paaralan at sports lesson\nIsang kamag-anak na wala pang 18 bilang tagapag-alaga\nPag-aalaga sa batang 17"
+    },
+    "ca_union": {
+      "allowed": "Taunang dues, sa box 44 ng T4 mo o sa resibo",
+      "notAllowed": "Mga joining fee at lisensya"
+    },
+    "ca_home_office": {
+      "allowed": "Ang bahagi para sa trabaho ng upa, kuryente, heating at internet\nPinirmahan ng employer mo ang T2200",
+      "notAllowed": "Interes sa mortgage\nMuwebles"
+    },
+    "ca_moving": {
+      "allowed": "Bagong bahay na hindi bababa sa 40 km na mas malapit sa bagong trabaho o full-time na pag-aaral",
+      "notAllowed": "Ang ibinalik ng employer mo"
+    },
+    "ca_investment_costs": {
+      "allowed": "Interes sa perang inutang para kumita\nMga fee sa taxable account",
+      "notAllowed": "Mga fee ng RRSP, FHSA o TFSA\nMga trading commission\nLoan para sa bagay na capital gains lang ang puwedeng kitain"
+    },
+    "ca_medical": {
+      "allowed": "Dentista, reseta, salamin at private health premium\nAnumang 12 buwan na nagtatapos sa taon",
+      "notAllowed": "Gym at bitamina\nAng ibinalik ng plan"
+    },
+    "ca_training": {
+      "allowed": "Kalahati ng mga fee mo sa kurso, hanggang sa limit sa notice of assessment mo\nIlagay rin ang mga fee sa Tuition",
+      "notAllowed": "Sinumang wala pang 26 o lampas 65"
+    },
+    "ca_tuition": {
+      "allowed": "Mga fee sa T2202 mo, o sa certificate mula sa ibang bansa",
+      "notAllowed": "Mga libro at tirahan\nAng binayaran ng employer mo"
+    },
+    "ca_student_loan": {
+      "allowed": "Interes sa student loan ng gobyerno",
+      "notAllowed": "Mga loan sa bangko at credit line\nMga bayad sa mismong loan"
+    },
+    "ca_accessibility": {
+      "allowed": "Mga ramp, grab bar at walk-in shower",
+      "notAllowed": "Pagkukumpuni at appliance\nMga gastos na kini-claim mo na rin bilang medikal"
+    },
+    "ca_dividends": {
+      "allowed": "Ang federal credit sa T5 mo (box 12 at 26)\nMay ibinibigay rin ang province mo, hindi binibilang dito",
+      "notAllowed": "Mga dividend mula sa ibang bansa"
+    },
+    "ca_educator": {
+      "allowed": "Mga gamit na binayaran ng guro o early childhood educator\nComputer o printer na hindi ibinigay ng paaralan",
+      "notAllowed": "Muwebles\nAng ibinalik ng paaralan"
+    },
+    "ca_support_worker": {
+      "allowed": "Sahod na na-certify ng employer mo bilang personal support work",
+      "notAllowed": "Sahod sa ibang trabaho"
+    },
+    "ca_donations": {
+      "allowed": "Mga rehistradong charity, may opisyal na resibo",
+      "notAllowed": "Mga regalo sa tao\nMga ticket sa raffle"
+    },
+    "ca_political": {
+      "allowed": "Mga federal na partido at kandidato, may opisyal na resibo",
+      "notAllowed": "Mga provincial na partido, na may sariling credit"
+    },
+    "de_work_lump": {
+      "allowed": "Lahat ng may sahod, bawas ang gastos sa trabaho na kini-claim mo",
+      "notAllowed": ""
+    },
+    "de_special_lump": {
+      "allowed": "Lahat ng walang regalo, childcare o katulad na gastos",
+      "notAllowed": ""
+    },
+    "de_single_parent": {
+      "allowed": "Walang ibang adult sa bahay\nMas mataas para sa bawat karagdagang anak",
+      "notAllowed": ""
+    },
+    "de_disability": {
+      "allowed": "Ayon sa antas sa notice mo, sa halip na tunay na gastos sa pangangalaga",
+      "notAllowed": ""
+    },
+    "de_carer": {
+      "allowed": "Walang bayad na pag-aalaga sa bahay, ayon sa care grade",
+      "notAllowed": ""
+    },
+    "de_students": {
+      "allowed": "Adult na anak na nagte-training at nakatira sa malayo",
+      "notAllowed": ""
+    },
+    "de_children": {
+      "allowed": "Binibilang kapag mas malaki ang natitipid nila kaysa sa child benefit, na siyang ibinabawas",
+      "notAllowed": ""
+    },
+    "de_commute": {
+      "allowed": "Isang daan papunta sa trabaho, bawat buong kilometro at araw sa opisina\nGamit ang sarili mong kotse nang walang limit; sa tren, bus o bisikleta hanggang €4,500, o ang mga ticket kung mas mahal",
+      "notAllowed": "Ang pabalik\nMga araw sa bahay"
+    },
+    "de_home_office": {
+      "allowed": "Mga araw na halos sa bahay ka nagtrabaho, ayon sa listahan",
+      "notAllowed": "Mga araw na pumunta ka rin sa opisina, maliban kung wala kang mesa roon"
+    },
+    "de_work_costs": {
+      "allowed": "Laptop, mga kurso, job application at mga biyahe sa trabaho",
+      "notAllowed": "Pang-araw-araw na damit\nAng ibinalik ng employer mo"
+    },
+    "de_second_home": {
+      "allowed": "Upa at mga singil, hanggang €1,000 kada buwan\nIsang uwi kada linggo",
+      "notAllowed": "Pangunahing bahay kasama ang mga magulang mo na walang hati sa gastos"
+    },
+    "de_union": {
+      "allowed": "Dues sa trade union, bukod sa lump sum",
+      "notAllowed": "Mga professional association: gastos sa trabaho ang mga iyon"
+    },
+    "de_pension": {
+      "allowed": "Ang sarili mong bahagi, line 23 ng certificate mo",
+      "notAllowed": "Bahagi ng employer mo"
+    },
+    "de_basisrente": {
+      "allowed": "Ang mga bayad mo sa certified na basic pension",
+      "notAllowed": "Ordinaryong private pension plan"
+    },
+    "de_health": {
+      "allowed": "Statutory cover, line 25\nBasic private cover, bawas ang bahagi ng employer mo",
+      "notAllowed": "Mga extra gaya ng private room"
+    },
+    "de_care": {
+      "allowed": "Ang sarili mong bahagi, line 26 ng certificate mo",
+      "notAllowed": "Bahagi ng employer mo"
+    },
+    "de_insurance": {
+      "allowed": "Unemployment insurance (line 27)\nLiability, accident, disability at term life cover",
+      "notAllowed": "Household contents, legal at car hull cover"
+    },
+    "de_church_tax": {
+      "allowed": "Ang binayaran mo sa taon, bawas ang mga refund",
+      "notAllowed": "Church tax sa mga investment na binubuwisan sa flat rate"
+    },
+    "de_childcare": {
+      "allowed": "Nursery, childminder o after-school care, binayaran sa pamamagitan ng transfer",
+      "notAllowed": "Pagkain, mga lesson at sports\nCash"
+    },
+    "de_school": {
+      "allowed": "Kinikilalang pribadong paaralan sa EU o EEA",
+      "notAllowed": "Boarding at pagkain\nMga unibersidad"
+    },
+    "de_first_training": {
+      "allowed": "Mga fee, materyales at biyahe para sa una mong training",
+      "notAllowed": "Mas huling training: gastos iyon sa trabaho"
+    },
+    "de_medical": {
+      "allowed": "Dentista, iniresetang gamot, salamin sa mata at care home\nTakdang €900 para sa biyahe kung may degree na 80, o 70 na may marka G; €4,500 kung may aG, H, Bl o TBl",
+      "notAllowed": "Ang binayaran ng insurance mo\nDiet food at gastos sa diborsyo"
+    },
+    "de_support": {
+      "allowed": "Mga bank transfer sa mga magulang o adult na anak na nangangailangan",
+      "notAllowed": "Anak na pinagkukunan mo ng child benefit\nAng bahagi ng sarili nilang kita na lampas €624"
+    },
+    "de_household": {
+      "allowed": "Tagalinis, hardinero o carer, binayaran sa pamamagitan ng transfer",
+      "notAllowed": "Mga materyales\nCash\nSa katulong na may mini-job, higit sa €2,550 kada taon"
+    },
+    "de_craftsmen": {
+      "allowed": "Labor at biyahe para sa gawain sa bahay mo",
+      "notAllowed": "Mga materyales at bagong gusali\nGawaing may public subsidy"
+    },
+    "de_energy": {
+      "allowed": "Ang buong gastos sa insulation, bintana o heating: ilagay ito ulit sa bawat isa sa tatlong taon, anim na pitong bahagi nito sa ikatlo, hanggang €171,428\nSarili mong bahay, mahigit 10 taon na",
+      "notAllowed": "Bahay na pinapaupahan mo\nGawaing may public subsidy"
+    },
+    "de_energy_2027": {
+      "allowed": "Ang buong gastos sa insulation, bintana o heating: ilagay ito ulit sa bawat isa sa tatlong taon\nSarili mong bahay, mahigit 10 taon na",
+      "notAllowed": "Bahay na pinapaupahan mo\nGawaing may public subsidy"
+    },
+    "de_donations": {
+      "allowed": "Mga charity, simbahan at foundation",
+      "notAllowed": "Mga fee ng sports club\nMga lottery ticket"
+    },
+    "de_party": {
+      "allowed": "Mga regalo at dues sa political party",
+      "notAllowed": "Mga partidong inalisan ng karapatan sa pondo ng estado"
+    },
+    "fr_ten": {
+      "allowed": "Lahat ng may sahod, bawat isa sa sarili",
+      "notAllowed": ""
+    },
+    "fr_pension_ten": {
+      "allowed": "Mga pensiyon at sustento na natanggap mo",
+      "notAllowed": ""
+    },
+    "fr_elder": {
+      "allowed": "Bawat isa sa inyo, sa katamtamang kita",
+      "notAllowed": ""
+    },
+    "fr_family": {
+      "allowed": "Kalahating bahagi para sa bawat isa sa unang dalawang anak, tapos buo na\nMas mataas para sa disability, o pagpapalaki ng mga anak nang mag-isa",
+      "notAllowed": ""
+    },
+    "fr_rebate": {
+      "allowed": "Lahat na mababa ang buwis (décote)",
+      "notAllowed": ""
+    },
+    "fr_real_costs": {
+      "allowed": "Pagko-commute, ayon sa opisyal na scale\nPagkain sa labas ng bahay, damit sa trabaho at mga kurso",
+      "notAllowed": "Mahigit 40 km bawat daan nang walang dahilan\nAng ibinalik ng employer mo"
+    },
+    "fr_home_help": {
+      "allowed": "Paglilinis, pagtuturo o pag-aalaga ng bata sa bahay mo",
+      "notAllowed": "Cash\nCredit na ibinawas na sa bill mo\nHigit €5,000 sa paghahardin, €3,000 sa IT help o €500 sa maliliit na pagkukumpuni"
+    },
+    "fr_childcare": {
+      "allowed": "Nursery, rehistradong childminder o after-school care",
+      "notAllowed": "Pagkain\nMga batang 6 pataas sa 1 Enero"
+    },
+    "fr_plan": {
+      "allowed": "Ang sarili mong boluntaryong bayad",
+      "notAllowed": "Mga bayad mula edad 70\nMga bayad na pinili mong huwag ibawas"
+    },
+    "fr_maintenance": {
+      "allowed": "Anak na nakatira sa kabilang magulang\nMagulang na nangangailangan, o dating asawa ayon sa hatol",
+      "notAllowed": "Shared custody\nGastos sa pagdalaw"
+    },
+    "fr_adult_child": {
+      "allowed": "Upa, pagkain at mga transfer sa anak na nangangailangan",
+      "notAllowed": "Anak na nasa sarili niyang return"
+    },
+    "fr_union": {
+      "allowed": "Mga union ng empleyado at pensioner, hanggang 1% ng sariling sahod o pensiyon ng miyembro",
+      "notAllowed": "Mga dues na binibilang mo na sa actual work costs"
+    },
+    "fr_sme": {
+      "allowed": "Mga bagong share ng unlisted na kumpanya, binili ng cash",
+      "notAllowed": "Mga nakalistang share\nMga share na ibinenta ulit sa loob ng limang taon"
+    },
+    "fr_gifts_aid": {
+      "allowed": "Libreng pagkain, pangangalaga o tirahan para sa mga nangangailangan\nTulong para sa mga biktima ng domestic violence",
+      "notAllowed": "Mga regalong may kapalit"
+    },
+    "fr_gifts": {
+      "allowed": "Pananaliksik, sining, sports, relihiyon at iba pang charity",
+      "notAllowed": "Mga binili at ticket sa raffle"
+    },
+    "fr_party": {
+      "allowed": "Mga membership fee at regalo sa pamamagitan ng card o transfer",
+      "notAllowed": "Cash"
+    },
+    "fr_care_home": {
+      "allowed": "Gastos sa tuluyan at pangangalaga ng taong nasa return mo",
+      "notAllowed": "Medikal na pangangalaga\nBill ng magulang: sustento iyon"
+    },
+    "nl_general": {
+      "allowed": "Lahat, paliit habang lumalaki ang kita",
+      "notAllowed": ""
+    },
+    "nl_labour": {
+      "allowed": "Sinumang may sahod o tubo",
+      "notAllowed": ""
+    },
+    "nl_parent": {
+      "allowed": "Batang wala pang 12 sa bahay\nAng partner na mas mababa ang kita lang",
+      "notAllowed": ""
+    },
+    "nl_elderly": {
+      "allowed": "Edad ng state pension, paliit sa mas mataas na kita",
+      "notAllowed": ""
+    },
+    "nl_elderly_single": {
+      "allowed": "Sinumang may state pension ng single person",
+      "notAllowed": ""
+    },
+    "nl_self_employed": {
+      "allowed": "1,225 oras o higit sa negosyo mo\nMas mataas para sa starter",
+      "notAllowed": ""
+    },
+    "nl_small_business": {
+      "allowed": "Bahagi ng bawat tubo ng negosyo",
+      "notAllowed": ""
+    },
+    "nl_mortgage": {
+      "allowed": "Interes sa loan para sa bahay na tinitirhan mo, hanggang 30 taon\nMga loan mula 2013 kung binabayaran mo lang buwan-buwan\nNotary, valuation at payo para sa loan",
+      "notAllowed": "Mga bayad sa mismong loan\nMga bill ng estate agent at renovation"
+    },
+    "nl_commute": {
+      "allowed": "Ang halaga sa travel table para sa distansya at mga araw mo, bawas ang binayaran ng employer mo",
+      "notAllowed": "Kotse o bisikleta\nMas mababa sa 10 km bawat daan"
+    },
+    "nl_annuity": {
+      "allowed": "Mga bayad sa annuity account o policy, sa loob ng annuity room mo",
+      "notAllowed": "Mga kontribusyon sa pensiyon sa pamamagitan ng employer mo\nOrdinaryong ipon"
+    },
+    "nl_disability": {
+      "allowed": "Pribadong cover na nagbibigay ng regular na kita",
+      "notAllowed": "Cover na nagbibigay ng isang lump sum\nMga premium sa pamamagitan ng employer mo"
+    },
+    "nl_medical": {
+      "allowed": "Treatment na hindi saklaw ng health insurance mo",
+      "notAllowed": "Mga premium ng health insurance at ang own risk (eigen risico)\nAng puwede sanang naibalik"
+    },
+    "nl_medicine": {
+      "allowed": "Gamot na may reseta, hearing aid at biyahe sa doktor\nAng takdang halaga para sa diet na may reseta\nTulong sa bahay dahil sa sakit, may invoice; kapag lampas sa mga €40,000 ang kita, ang bahagi lang na lampas sa 1 hanggang 3% ng kitang iyon",
+      "notAllowed": "Salamin, wheelchair at mobility scooter\nMga premium ng health insurance"
+    },
+    "nl_gifts": {
+      "allowed": "Mga transfer sa charity na may ANBI status\nAng cultural ANBI ay binibilang nang 1.25 beses: ganoon ang ilagay, hanggang €1,250 na dagdag",
+      "notAllowed": "Cash at lottery ticket"
+    },
+    "nl_gifts_periodic": {
+      "allowed": "Parehong halaga bawat taon nang hindi bababa sa limang taon, sa nakasulat na kasunduan sa isang ANBI o club na may 25 miyembro o higit pa",
+      "notAllowed": "Mga regalong bago ka pumirma"
+    },
+    "nl_alimony": {
+      "allowed": "Mga bayad sa dating asawa",
+      "notAllowed": "Child support\nBayad sa abogado"
+    },
+    "nl_weekend_care": {
+      "allowed": "Mga araw na umuuwi mula sa institusyon ang anak, kapatid o taong nasa legal mong pangangalaga, 21 pataas\nPagsundo at paghatid sa kanila gamit ang kotse, €0.25 kada km",
+      "notAllowed": "Mga gastos na ibinalik"
+    },
+    "es_savings": {
+      "allowed": "Binubuwisan sa sarili nilang scale",
+      "notAllowed": "Mga lugi na hindi mo pa naibabawas"
+    },
+    "es_flat_costs": {
+      "allowed": "Lahat ng may sahod\nMas mataas kapag may disability",
+      "notAllowed": ""
+    },
+    "es_work_cut": {
+      "allowed": "Mas mababang sahod, na walang gaanong ibang kita",
+      "notAllowed": ""
+    },
+    "es_joint": {
+      "allowed": "Mag-asawa, o single parent na may mga anak",
+      "notAllowed": ""
+    },
+    "es_minimum": {
+      "allowed": "Ikaw, mga anak at mga magulang mo sa bahay\nMas mataas mula 65, o may disability",
+      "notAllowed": ""
+    },
+    "es_low_wage": {
+      "allowed": "Sahod na malapit sa minimum wage",
+      "notAllowed": ""
+    },
+    "es_maternity": {
+      "allowed": "Bawat anak na wala pang 3\nIbinabayad kahit wala kang utang na buwis",
+      "notAllowed": ""
+    },
+    "es_large_family": {
+      "allowed": "Mga pamilyang may opisyal na titulo, habang nagtatrabaho ka o kumukuha ng benepisyo\nTig-kalahati kapag parehong magulang ang nagki-claim\nIbinabayad kahit wala kang utang na buwis",
+      "notAllowed": ""
+    },
+    "es_social": {
+      "allowed": "Ang sarili mong kontribusyon, sa certificate mo",
+      "notAllowed": "Mga kontribusyon ng employer mo"
+    },
+    "es_union": {
+      "allowed": "Pagiging miyembro ng trade union",
+      "notAllowed": "Dues sa political party"
+    },
+    "es_college": {
+      "allowed": "Mga fee na kailangan mong bayaran ng trabaho mo",
+      "notAllowed": "Mga boluntaryong asosasyon at kurso"
+    },
+    "es_legal": {
+      "allowed": "Abogado para sa pagkakatanggal o claim sa sahod",
+      "notAllowed": "Diborsyo at iba pang pribadong kaso"
+    },
+    "es_pension": {
+      "allowed": "Ang sarili mong bayad sa pension plan o PPA",
+      "notAllowed": "Ordinaryong life o savings insurance"
+    },
+    "es_company_plan": {
+      "allowed": "Ang match mo sa company plan, at ang bahagi ng employer mo kapag kasama ito sa sahod mo",
+      "notAllowed": "Higit sa match"
+    },
+    "es_maintenance": {
+      "allowed": "Mga bayad na itinakda ng korte",
+      "notAllowed": "Child support\nMga boluntaryong bayad"
+    },
+    "es_rent": {
+      "allowed": "Ang bahay na tinitirhan mo, sa ilalim ng kontrata\nMga transfer bilang patunay",
+      "notAllowed": "Pangalawang bahay o holiday home\nKapag may bahay ang pamilya mo sa loob ng 50 km"
+    },
+    "es_insulation": {
+      "allowed": "Mga gawaing nagbabawas sa pangangailangan sa heating at cooling\nMga energy certificate bago at pagkatapos",
+      "notAllowed": "Cash\nMga boiler na gumagamit ng fossil fuel"
+    },
+    "es_energy": {
+      "allowed": "Mga gawaing nagbabawas ng 30% sa paggamit ng enerhiya, o umaabot sa class A o B",
+      "notAllowed": "Cash\nMga gawaing kini-claim na rin bilang insulation"
+    },
+    "es_building": {
+      "allowed": "Ang bahagi mo sa energy works sa buong gusali",
+      "notAllowed": "Cash\nMga gawain sa sarili mong apartment lang"
+    },
+    "es_solar": {
+      "allowed": "Mga panel sa sarili mong bahay, at mga bateryang kasama nito",
+      "notAllowed": "Installation na kini-claim na rin bilang energy works"
+    },
+    "es_solar_building": {
+      "allowed": "Ang bahagi mo sa mga panel na ipinakabit ng gusali ninyo para sa mga tirahan nito",
+      "notAllowed": "Installation na kini-claim na rin bilang energy works"
+    },
+    "es_electric_car": {
+      "allowed": "Bagong electric o plug-in na kotse para sa sarili mong gamit, binili o nabayaran na ang ikaapat na bahagi bago matapos ang 2026",
+      "notAllowed": "Mga gamit na kotse at company car"
+    },
+    "es_charger": {
+      "allowed": "Charger sa bahay, may invoice ng installer",
+      "notAllowed": "Charger para sa negosyo"
+    },
+    "es_startup": {
+      "allowed": "Mga bagong share ng batang unlisted na kumpanya",
+      "notAllowed": "Mga nakalistang share\nStake ng pamilya na higit sa 40%"
+    },
+    "es_old_mortgage": {
+      "allowed": "Mga bayad, interes at kaugnay na insurance",
+      "notAllowed": "Bahay na binili mula 2013\nKung hindi mo pa ito nai-claim bago ang 2013"
+    },
+    "es_donations": {
+      "allowed": "Mga charity, foundation at unibersidad",
+      "notAllowed": "Mga regalo o crowdfunding para sa isang tao"
+    },
+    "es_party": {
+      "allowed": "Mga membership fee ng political party",
+      "notAllowed": "Union dues"
+    },
+    "es_regional": {
+      "allowed": "Credit ng rehiyon mo na kwalipikado ka, gaya ng upa para sa mga kabataan, nursery, school books o panganganak",
+      "notAllowed": "Mga credit ng ibang rehiyon"
+    },
+    "es_nursery": {
+      "allowed": "Enrolment, attendance at pagkain sa awtorisadong center",
+      "notAllowed": "Ang binayaran ng voucher o grant\nMga buwang bahagi lang ang pasok"
+    },
+    "it_work": {
+      "allowed": "Lahat ng may sahod, pensiyon o negosyo, paliit habang lumalaki ang kita",
+      "notAllowed": ""
+    },
+    "it_wedge": {
+      "allowed": "Mga empleyadong katamtaman ang kita",
+      "notAllowed": ""
+    },
+    "it_spouse": {
+      "allowed": "Asawang lalaki o babae o civil partner na maliit ang kita",
+      "notAllowed": ""
+    },
+    "it_children": {
+      "allowed": "Mga anak na maliit ang kita\nPara sa mas bata, ang INPS ang nagbabayad ng family allowance",
+      "notAllowed": ""
+    },
+    "it_parents": {
+      "allowed": "Mga magulang at lolo’t lola na maliit ang kita at kasama mo sa bahay",
+      "notAllowed": ""
+    },
+    "it_tenant": {
+      "allowed": "Rehistradong lease sa pangunahing bahay mo\nIbinabayad kahit wala kang utang na buwis",
+      "notAllowed": ""
+    },
+    "it_medical": {
+      "allowed": "Mga pagpapatingin, test, dentista at gamot na may tax code mo sa resibo\nPati pamilyang sinusuportahan mo",
+      "notAllowed": "Board sa care home\nAng ibinalik ng health fund ng trabaho mo"
+    },
+    "it_mortgage": {
+      "allowed": "Interes at notary fee ng loan para sa pangunahing bahay mo, bahagi mo kung magkasama kayong umutang\nBahay na nilipatan mo sa loob ng isang taon pagkabili",
+      "notAllowed": "Pangalawang bahay\nNotary fee sa pagbili"
+    },
+    "it_renovation": {
+      "allowed": "Ang buong gastos sa gawa: ilagay ulit sa bawat isa sa sampung taon\nBinayaran sa pamamagitan ng espesyal na transfer (bonifico parlante)",
+      "notAllowed": "Ordinaryong maintenance ng sarili mong apartment\nCash at card"
+    },
+    "it_renovation_other": {
+      "allowed": "Ang buong gastos sa gawa: ilagay ulit sa bawat isa sa sampung taon",
+      "notAllowed": "Ordinaryong maintenance ng sarili mong apartment\nCash at card"
+    },
+    "it_furniture": {
+      "allowed": "Binili para sa bahay na nire-renovate mo: ilagay ulit ang buong gastos sa bawat isa sa sampung taon",
+      "notAllowed": "Kung walang renovation\nCash\nMalalaking appliance na binili simula 2027"
+    },
+    "it_furniture_old": {
+      "allowed": "Para sa bahay na ni-renovate mo: ilagay ulit ang buong gastos sa bawat isa sa sampung taon\nHanggang €8,000 noong 2023, €10,000 noong 2022, €16,000 noong 2021 at €10,000 bago iyon",
+      "notAllowed": "Kung walang renovation\nCash"
+    },
+    "it_school": {
+      "allowed": "Mga fee, canteen, biyahe at school bus, nursery hanggang upper secondary",
+      "notAllowed": "Crèche\nMga libro at stationery"
+    },
+    "it_creche": {
+      "allowed": "Mga fee para sa mga batang wala pang 3",
+      "notAllowed": "Taon na ang INPS ang nagbabayad ng crèche bonus"
+    },
+    "it_sport": {
+      "allowed": "Club, gym o pool para sa mga batang 5 hanggang 18",
+      "notAllowed": "Damit at kagamitan\nSports para sa mga adult"
+    },
+    "it_university": {
+      "allowed": "Mga fee ng state university\nPribado, hanggang sa taunang halaga para sa kurso nito",
+      "notAllowed": "Upa at mga libro"
+    },
+    "it_student_rent": {
+      "allowed": "Lease para sa estudyante sa unibersidad na mahigit 100 km ang layo, sa ibang probinsiya",
+      "notAllowed": "Ang deposito, building charges at agency fee"
+    },
+    "it_transport": {
+      "allowed": "Buwanan at taunang pass, pati sa pamilya",
+      "notAllowed": "Mga single ticket"
+    },
+    "it_insurance": {
+      "allowed": "Cover para sa kamatayan o permanenteng disability",
+      "notAllowed": "Car insurance\nMga savings policy"
+    },
+    "it_vet": {
+      "allowed": "Pagpapatingin, operasyon at gamot para sa mga alaga mo",
+      "notAllowed": "Pagkain ng alaga"
+    },
+    "it_carer": {
+      "allowed": "Sahod ng taong nag-aalaga sa taong hindi kayang mag-isa, may medical certificate",
+      "notAllowed": "Childcare at paglilinis"
+    },
+    "it_donations": {
+      "allowed": "Mga rehistradong charity (ETS), sa pamamagitan ng card o transfer",
+      "notAllowed": "Cash\nParehong regalo na ibinawas sa kita"
+    },
+    "it_volunteers": {
+      "allowed": "Mga rehistradong volunteer organisation, sa pamamagitan ng card o transfer",
+      "notAllowed": "Cash"
+    },
+    "it_aid": {
+      "allowed": "Mga kinikilalang grupo at apela ng gobyerno",
+      "notAllowed": "Cash"
+    },
+    "it_party": {
+      "allowed": "Mga rehistradong partido, sa pamamagitan ng card o transfer",
+      "notAllowed": "Cash\nMembership sa union"
+    },
+    "it_pension_fund": {
+      "allowed": "Ang sarili mong bayad at ng employer mo sa pension fund",
+      "notAllowed": "Ang kinuha na ng employer mo sa sahod mo"
+    },
+    "it_contributions": {
+      "allowed": "INPS para sa self-employed, boluntaryong bayad at mga taon sa degree na binili ulit",
+      "notAllowed": "INPS na kinuha na sa sahod mo"
+    },
+    "it_domestic": {
+      "allowed": "Bahagi ng INPS ng employer para sa tagalinis, yaya o carer",
+      "notAllowed": "Ang sahod nila"
+    },
+    "it_church": {
+      "allowed": "Mga regalo sa clergy fund ng mga kinikilalang simbahan",
+      "notAllowed": "Mga koleksyon sa cash"
+    },
+    "pt_specific": {
+      "allowed": "Lahat ng may sahod o pensiyon, o ang mga kontribusyon mo kapag mas mataas ang mga ito",
+      "notAllowed": ""
+    },
+    "pt_subsistence": {
+      "allowed": "Kitang malapit sa minimum wage",
+      "notAllowed": ""
+    },
+    "pt_jovem": {
+      "allowed": "Bahagi ng kita mo sa trabaho, ayon sa taon mo",
+      "notAllowed": ""
+    },
+    "pt_children": {
+      "allowed": "Bawat anak hanggang 25, mas mataas para sa maliliit",
+      "notAllowed": ""
+    },
+    "pt_parents": {
+      "allowed": "Mga magulang at lolo’t lola na minimum pension ang tinatanggap at kasama mo sa bahay",
+      "notAllowed": ""
+    },
+    "pt_disability": {
+      "allowed": "Ikaw o ang pamilya mo, mula 60%",
+      "notAllowed": ""
+    },
+    "pt_general": {
+      "allowed": "Supermarket, kuryente, tubig, telepono, gasolina at damit, may NIF mo sa invoice",
+      "notAllowed": "Mga invoice na walang NIF mo\nMga binili para sa negosyo"
+    },
+    "pt_health": {
+      "allowed": "Mga doktor, dentista, botika at health insurance",
+      "notAllowed": "Ang ibinalik ng insurer\nMga item na may 23% VAT na walang reseta"
+    },
+    "pt_education": {
+      "allowed": "Mga fee sa nursery, paaralan at unibersidad, schoolbook at pagkain sa paaralan",
+      "notAllowed": "Stationery at mga computer"
+    },
+    "pt_student_rent": {
+      "allowed": "Estudyanteng hanggang 25, mahigit 50 km mula sa bahay, may student lease",
+      "notAllowed": "Upa na kini-claim mo na rin para sa sarili mong bahay"
+    },
+    "pt_rent": {
+      "allowed": "Rehistradong lease para sa bahay na tinitirhan mo",
+      "notAllowed": "Pangalawang bahay\nAng bahaging binabayaran ng subsidy\nPati interes sa mortgage: ang mas malaki lang sa dalawa ang binibilang"
+    },
+    "pt_loan": {
+      "allowed": "Loan para sa bahay mo na pinirmahan hanggang katapusan ng 2011",
+      "notAllowed": "Mga bayad sa mismong loan\nMga loan na pinirmahan mula noon"
+    },
+    "pt_invoice_vat": {
+      "allowed": "Ang halagang ipinapakita ng e-Fatura para sa mga restaurant, garahe, salon, gym, beterinaryo at transport pass",
+      "notAllowed": "Ang presyo mismo\nMga invoice na walang NIF mo"
+    },
+    "pt_ppr": {
+      "allowed": "Ang sarili mong bayad sa PPR",
+      "notAllowed": "Mga bayad pagkatapos mong magretiro"
+    },
+    "pt_care_home": {
+      "allowed": "Care home, day centre o home help para sa iyo o sa pamilyang maliit ang kita",
+      "notAllowed": "Mga medical bill: gastos sa kalusugan ang mga iyon"
+    },
+    "pt_alimony": {
+      "allowed": "Mga bayad na itinakda ng korte o aprubadong kasunduan",
+      "notAllowed": "Anak na kini-claim mo na rin"
+    },
+    "pt_domestic": {
+      "allowed": "Sahod na dineklara mo sa Social Security",
+      "notAllowed": "Sahod na hindi dineklara"
+    },
+    "pt_donations": {
+      "allowed": "Perang ibinigay sa mga social at cultural body",
+      "notAllowed": "Mga gamit\nMga grupong hindi binanggit sa batas"
+    },
+    "pt_disability_education": {
+      "allowed": "Paaralan at rehabilitation para sa iyo o sa anak, mula 60%",
+      "notAllowed": "Ang binayaran ng grant"
+    },
+    "pt_union": {
+      "allowed": "Pagiging miyembro ng trade union",
+      "notAllowed": "Mga fee ng professional order"
+    },
+    "pt_order": {
+      "allowed": "Mga fee na kailangan ng propesyon mo, kapag lumampas sa takdang bawas",
+      "notAllowed": "Mga boluntaryong asosasyon"
+    },
+    "pt_self_social": {
+      "allowed": "Ang sarili mong kontribusyon, para sa bahaging lampas sa ikasampung bahagi ng mga natanggap mo",
+      "notAllowed": "Mga kontribusyong kinuha sa sahod mo"
+    },
+    "id_free": {
+      "allowed": "Ikaw, asawa, at hanggang tatlong dependant",
+      "notAllowed": ""
+    },
+    "id_job": {
+      "allowed": "Lahat ng may permanenteng trabaho (biaya jabatan)",
+      "notAllowed": ""
+    },
+    "id_pension": {
+      "allowed": "Ang sarili mong bahagi sa dalawang kontribusyon ng BPJS Ketenagakerjaan, sa BPA1 mo",
+      "notAllowed": "BPJS Kesehatan\nBahagi ng employer mo"
+    },
+    "id_own_pension": {
+      "allowed": "Mga bayad na nakatali sa sahod mo sa licensed na pension fund (DPLK)",
+      "notAllowed": "Life insurance\nAng nasa BPA1 mo na"
+    },
+    "id_zakat": {
+      "allowed": "Zakat sa kita o yaman sa pamamagitan ng BAZNAS o nakalistang LAZ, may resibo\nHindi hihigit sa hinihingi ng relihiyon mo",
+      "notAllowed": "Infak at sedekah\nZakat na diretsong ibinigay sa tao, o nasa BPA1 mo na"
+    },
+    "id_religious": {
+      "allowed": "Mga grupong Christian, Catholic, Buddhist, Hindu o Khonghucu sa listahan ng DJP",
+      "notAllowed": "Mga boluntaryong regalo\nMga grupong wala sa listahan"
+    },
+    "ph_pera": {
+      "allowed": "Mga deposito sa PERA certificate (Form 2337) na ginagamit mo ngayong taon",
+      "notAllowed": "Pag-IBIG MP2\nOrdinaryong fund at insurance"
+    },
+    "ph_bonus": {
+      "allowed": "13th month pay, mga bonus at iba pang benepisyo, hanggang sa tax-free limit",
+      "notAllowed": "Ang regular mong sahod"
+    },
+    "ph_contributions": {
+      "allowed": "Ang sarili mong sapilitang kontribusyon, o GSIS sa gobyerno",
+      "notAllowed": "MP2 at iba pang boluntaryong ipon\nBahagi ng employer mo"
+    },
+    "ph_union": {
+      "allowed": "Dues na kinuha sa sahod mo",
+      "notAllowed": "Mga fee ng professional body"
+    },
+    "ph_small_benefits": {
+      "allowed": "Bigas, uniporme, medikal at katulad na benepisyo sa loob ng limit ng BIR (de minimis)",
+      "notAllowed": "Ang lampas sa mga limit na iyon"
+    },
+    "ph_donations": {
+      "allowed": "Mga accredited na charity, simbahan at paaralan, mula sa negosyo",
+      "notAllowed": "Mga regalo sa tao\nMga grupong walang accreditation"
+    },
+    "ph_standard": {
+      "allowed": "Takdang bahagi ng benta mo, walang resibo",
+      "notAllowed": ""
+    },
+    "ph_flat_free": {
+      "allowed": "Lahat ng nasa 8% na rate na walang sahod",
+      "notAllowed": ""
+    },
+    "pl_costs": {
+      "allowed": "Lahat ng may trabaho\nMas mataas kapag nakatira ka sa ibang bayan",
+      "notAllowed": ""
+    },
+    "pl_free_pay": {
+      "allowed": "Sahod mula sa trabaho o mandate contract, hanggang sa taunang limit\nPati negosyo, maliban kung wala pang 26",
+      "notAllowed": ""
+    },
+    "pl_child_relief": {
+      "allowed": "Bawat anak, mas mataas mula sa pangatlo\nIbinabayad ang hindi nagamit na bahagi, hanggang sa mga kontribusyon mo",
+      "notAllowed": ""
+    },
+    "pl_social": {
+      "allowed": "Ang sarili mong bahagi, sa PIT-11 mo",
+      "notAllowed": "Bahagi ng employer mo\nAng 9% na health contribution"
+    },
+    "pl_own_social": {
+      "allowed": "Mga kontribusyon sa ZUS para sa sarili mo",
+      "notAllowed": "Mga kontribusyon para sa mga tauhan mo: gastos ang mga iyon"
+    },
+    "pl_own_health": {
+      "allowed": "Ang health na bahagi ng sarili mong bayad sa ZUS",
+      "notAllowed": "Pribadong health cover"
+    },
+    "pl_author": {
+      "allowed": "Ang fifty percent na gastos sa PIT-11 mo, para sa malikhaing gawa\nIsang limit kasama ng sahod na libre sa buwis",
+      "notAllowed": "Gawaing walang paglilipat ng karapatan ng may-akda"
+    },
+    "pl_tickets": {
+      "allowed": "Mga may-pangalang bus, tren o city pass para sa trabaho, kapag mas mahal kaysa sa lump sum",
+      "notAllowed": "Gasolina at mga single ticket"
+    },
+    "pl_union": {
+      "allowed": "Dues sa trade union, binayaran nang direkta o mula sa sahod mo",
+      "notAllowed": "Mga dues sa ibang grupo"
+    },
+    "pl_ikze": {
+      "allowed": "Ang sarili mong bayad sa IKZE pension account",
+      "notAllowed": "IKE at PPK"
+    },
+    "pl_internet": {
+      "allowed": "Internet sa bahay o mobile sa bill\nSa dalawang magkasunod na taon, isang beses sa buong buhay",
+      "notAllowed": "Ang router at installation"
+    },
+    "pl_thermo": {
+      "allowed": "Insulation, bintana, heat pump o solar panel sa bahay na pag-aari mo\n53,000 zł bawat tao sa kabuuan, hindi taon-taon",
+      "notAllowed": "Mga gas boiler at aircon\nAng binayaran ng subsidy"
+    },
+    "pl_rehab": {
+      "allowed": "Therapy, pananatili sa rehabilitation at mga medical device\nPaggamit ng kotse, guide, assistance dog at mga produktong pang-incontinence: hanggang 2,280 zł bawat isa",
+      "notAllowed": "Mga gamit sa bahay\nMga gastos na ibinalik"
+    },
+    "pl_medicines": {
+      "allowed": "Gamot na inirekomenda ng espesyalista: ilagay ang gastos sa bawat buwan na higit sa 100 zł",
+      "notAllowed": "Gamot na walang payo ng espesyalista"
+    },
+    "pl_mortgage": {
+      "allowed": "Loan na kinuha mula 2002 hanggang 2006",
+      "notAllowed": "Mga loan mula 2007\nMga bayad sa mismong loan\nAng bahagi ng loan na lampas sa limit para sa taon na natapos ang bahay mo"
+    },
+    "pl_donations": {
+      "allowed": "Mga transfer sa charity at parokya\nDugong naibigay: 130 zł kada litro, 260 zł simula 2027",
+      "notAllowed": "Cash at mga regalo sa tao"
+    },
+    "pl_church_care": {
+      "allowed": "Mga regalo para sa care work ng isang simbahan, may ulat kung paano ginamit",
+      "notAllowed": "Mga regalo para sa pagsamba"
+    },
+    "se_capital": {
+      "allowed": "Interes sa bangko, dividend at tubo sa pagbebenta",
+      "notAllowed": "ISK account: ang taunang standard income lang nito ang binibilang"
+    },
+    "se_basic": {
+      "allowed": "Lahat ng may kita\nMas mataas para sa mga matatanda",
+      "notAllowed": ""
+    },
+    "se_job": {
+      "allowed": "Sahod o tubo mula sa trabaho",
+      "notAllowed": ""
+    },
+    "se_pension_fee": {
+      "allowed": "Buong pension fee na binabayaran mo",
+      "notAllowed": ""
+    },
+    "se_earned": {
+      "allowed": "Kitang lampas sa maliit na taunang halaga",
+      "notAllowed": ""
+    },
+    "se_region": {
+      "allowed": "Mga munisipyo sa hilaga at inland",
+      "notAllowed": ""
+    },
+    "se_travel": {
+      "allowed": "Mga season ticket, o sarili mong kotse kapag nakakatipid ito ng dalawang oras bawat araw",
+      "notAllowed": "Mga araw sa bahay\nParking"
+    },
+    "se_work_costs": {
+      "allowed": "Mga gamit, protective clothing at lisensyang kailangan ng trabaho mo",
+      "notAllowed": "Ordinaryong damit, mesa o telepono\nAng ibinibigay ng employer mo"
+    },
+    "se_away": {
+      "allowed": "Upa sa lugar ng trabahong mahigit 50 km ang layo, at pagkain sa unang buwan\nIsang biyahe pauwi kada linggo",
+      "notAllowed": "Mga pagdalaw ng pamilya mo"
+    },
+    "se_business_trips": {
+      "allowed": "Sarili mong kotse, at mga araw na magdamag ang layo",
+      "notAllowed": "Mga biyaheng binayaran ng employer mo"
+    },
+    "se_pension": {
+      "allowed": "Ang sarili mong pension policy o IPS account",
+      "notAllowed": "Ipon sa isang ISK\nHigit sa isang bahagi ng tubo ng negosyo mo, kapag may trabahong nagbabayad sa pensiyon para sa iyo"
+    },
+    "se_support": {
+      "allowed": "Regular na maintenance na napagkasunduan o itinakda ng korte",
+      "notAllowed": "Child support"
+    },
+    "se_interest": {
+      "allowed": "Mortgage, secured na car loan o loan sa mga nakalistang share",
+      "notAllowed": "Mga loan na walang security\nMga student loan"
+    },
+    "se_unemployment": {
+      "allowed": "Ang fee sa a-kassa mo",
+      "notAllowed": "Union dues at income insurance"
+    },
+    "se_gifts": {
+      "allowed": "Pera sa charity na aprubado ng Skatteverket, hindi bababa sa 200 kr bawat beses at 2,000 kr sa taon",
+      "notAllowed": "Mga gamit\nMga grupong hindi aprubado"
+    },
+    "se_rut": {
+      "allowed": "Labor para sa paglilinis, paghahardin, paglilipat at childcare",
+      "notAllowed": "Mga materyales at biyahe\nCash"
+    },
+    "se_rot": {
+      "allowed": "Labor para sa pagkukumpuni at extension ng bahay na pag-aari mo",
+      "notAllowed": "Mga materyales\nBahay na inuupahan mo"
+    },
+    "se_solar": {
+      "allowed": "Labor at materyales para sa mga panel sa bahay na pag-aari mo",
+      "notAllowed": "Bagong fuse box"
+    },
+    "se_charger": {
+      "allowed": "Labor at materyales para sa baterya na may solar panel, o car charger",
+      "notAllowed": "Baterya na walang solar panel"
+    },
+    "no_savings": {
+      "allowed": "Interes sa mga deposito sa bangko, pre-filled sa return mo",
+      "notAllowed": "Interes na binayaran mo"
+    },
+    "no_dividends": {
+      "allowed": "Mga dividend at tubo, bawas ang lugi at ang shielding deduction (skjermingsfradrag)",
+      "notAllowed": "Mga pondo sa share savings account na hindi mo pa nakukuha"
+    },
+    "no_allowance": {
+      "allowed": "Lahat ng nakatira sa Norway",
+      "notAllowed": ""
+    },
+    "no_flat": {
+      "allowed": "Bahagi ng sahod o pensiyon, sa halip na tunay na gastos sa trabaho",
+      "notAllowed": ""
+    },
+    "no_north": {
+      "allowed": "Finnmark at Nord-Troms, may mas mababang rate din",
+      "notAllowed": ""
+    },
+    "no_young": {
+      "allowed": "Mga kabataang pinili sa palabunutan para sa trial, mas kaunti sa mas mataas na sahod",
+      "notAllowed": ""
+    },
+    "no_pension": {
+      "allowed": "State old-age pension, paliit habang lumalaki ito",
+      "notAllowed": ""
+    },
+    "no_interest": {
+      "allowed": "Mortgage, student, car at consumer loan, at ang bahagi mo sa loan ng housing co-op",
+      "notAllowed": "Mga bayad sa mismong loan\nMga fee sa debt collection"
+    },
+    "no_childcare": {
+      "allowed": "Kindergarten, after-school care o childminder",
+      "notAllowed": "Pagkain\nSports at holiday camp"
+    },
+    "no_ips": {
+      "allowed": "Ang sarili mong bayad sa IPS account hanggang 31 Disyembre",
+      "notAllowed": "Ordinaryong fund at share account"
+    },
+    "no_donations": {
+      "allowed": "Pera sa aprubadong organisasyon, hindi bababa sa 500 kr sa isa sa mga ito sa loob ng taon",
+      "notAllowed": "Mga gamit\nMga regalong hindi iniulat ng organisasyon"
+    },
+    "no_work_costs": {
+      "allowed": "Mga gamit, damit sa trabaho, home office o paglipat para sa trabaho, kapag mas mataas kaysa sa minimum deduction",
+      "notAllowed": "Pag-aaral para sa bagong degree\nPagko-commute, na may sariling row"
+    },
+    "no_union": {
+      "allowed": "Dues sa union na may collective agreement",
+      "notAllowed": "Pangalawang limit para sa pangalawang union"
+    },
+    "no_travel": {
+      "allowed": "Ang pinakamaikling ruta sa anumang transportasyon\nMga toll at ferry na lampas 3,300 kr kada taon, kapag nakakatipid ang kotse ng dalawang oras bawat araw",
+      "notAllowed": "Parking\nMas mababa sa 2.5 km bawat daan"
+    },
+    "no_lodging": {
+      "allowed": "Upa at kuryente kung saan ka natutulog para sa trabaho\nPagkain, sa mga lugar lang na hindi ka makapagluto",
+      "notAllowed": "Ang sinasaklaw ng employer mo\nHigit 24 na buwan sa iisang lugar"
+    },
+    "no_work_pension": {
+      "allowed": "Ang sarili mong bahagi, kinuha sa sahod mo",
+      "notAllowed": "Ang binabayaran ng employer mo"
+    },
+    "no_bsu": {
+      "allowed": "Mga deposito hanggang 31 Disyembre, hanggang sa taon na mag-33 ka, at hindi lalampas sa 300,000 kr sa kabuuan",
+      "notAllowed": "Taon na may bahay ka\nInteres na kinita ng account"
+    },
+    "dk_savings": {
+      "allowed": "Interes mula sa mga bangko at mga loan na ibinigay mo",
+      "notAllowed": "Mga dividend, na may sariling row"
+    },
+    "dk_dividends": {
+      "allowed": "Mga dividend at tubo sa share",
+      "notAllowed": "Aktiesparekonto, na may sariling buwis"
+    },
+    "dk_personal": {
+      "allowed": "Lahat; ang hindi mo nagamit ay napupunta sa asawa mo\nAng hindi nagamit ng asawa mo ay hindi binibilang dito",
+      "notAllowed": ""
+    },
+    "dk_employment": {
+      "allowed": "Lahat ng may trabaho, kinukuwenta mula sa sahod at pensiyon",
+      "notAllowed": ""
+    },
+    "dk_job": {
+      "allowed": "Lahat ng may trabaho na lampas sa taunang halaga",
+      "notAllowed": ""
+    },
+    "dk_single_parent": {
+      "allowed": "Mga single parent na may trabaho",
+      "notAllowed": ""
+    },
+    "dk_senior": {
+      "allowed": "Mga taong may trabaho sa huling mga taon bago ang edad ng pensiyon",
+      "notAllowed": ""
+    },
+    "dk_pension_extra": {
+      "allowed": "Bahagi ng ibinabayad mo at ng trabaho mo sa mga pensiyon",
+      "notAllowed": ""
+    },
+    "dk_commute_extra": {
+      "allowed": "Mas mababang kita, bukod pa sa commuting deduction",
+      "notAllowed": ""
+    },
+    "dk_interest_relief": {
+      "allowed": "Net interes na binabayaran mo, hanggang sa taunang limit",
+      "notAllowed": ""
+    },
+    "dk_green": {
+      "allowed": "Mga anak, hanggang dalawa, at mga pensiyonado, sa mas mababang kita",
+      "notAllowed": ""
+    },
+    "dk_pension": {
+      "allowed": "Ang sarili mong bayad sa ratepension",
+      "notAllowed": "Aldersopsparing\nAng naibayad na ng sahod mo: ang ratepension doon ay gumagamit ng parehong limit"
+    },
+    "dk_interest": {
+      "allowed": "Mortgage, bangko, card at student loan",
+      "notAllowed": "Mga bayad sa mismong loan\nInteres sa utang sa buwis"
+    },
+    "dk_commuting": {
+      "allowed": "Bawat araw sa trabaho, lampas 24 km pabalik-balik, sa anumang sasakyan\nLampas 120 km bawat araw, ilagay ang kalahati ng kilometro\nSa liblib na munisipyo, binibilang ang lahat ng kilometro, sa 3.51 kr (2.70 simula 2027)",
+      "notAllowed": "Mga araw sa bahay o may sakit\nCompany car"
+    },
+    "dk_union": {
+      "allowed": "Normal na dues na iniulat ng union mo",
+      "notAllowed": "Ang bahagi para sa a-kasse"
+    },
+    "dk_akasse": {
+      "allowed": "A-kasse, efterløn at fleksydelse",
+      "notAllowed": "Union dues"
+    },
+    "dk_services": {
+      "allowed": "Labor para sa paglilinis, childcare sa bahay o paghahardin, binayaran nang digital",
+      "notAllowed": "Mga materyales\nCash"
+    },
+    "dk_renovation": {
+      "allowed": "Labor para sa insulation, bintana o heat pump, ng kumpanyang rehistrado sa VAT",
+      "notAllowed": "Mga materyales at bagong gusali\nGawaing may public subsidy"
+    },
+    "dk_exercise": {
+      "allowed": "Komersyal na gym, yoga o music lesson, kung 30 pataas ka",
+      "notAllowed": "Mga sports club\nMga evening class na may subsidy"
+    },
+    "dk_work_costs": {
+      "allowed": "Mga kursong nagpapanatili ng kasanayan mo at mga propesyonal na libro",
+      "notAllowed": "Ordinaryong damit at pagkain\nFurther education"
+    },
+    "dk_travel": {
+      "allowed": "Pagkain at tuluyan sa pansamantalang lugar ng trabaho, para sa 24 oras o higit pa",
+      "notAllowed": "Mga day trip\nAng sinasaklaw ng employer mo"
+    },
+    "dk_child_support": {
+      "allowed": "Mga bayad sa ilalim ng nakasulat na kasunduan, para sa bahaging lampas sa buwanang halaga",
+      "notAllowed": "Anak na nakarehistro sa iyo"
+    },
+    "dk_spouse_support": {
+      "allowed": "Mga bayad pagkatapos ng paghihiwalay o diborsyo",
+      "notAllowed": "Mga bayad habang magkasama kayong nakatira"
+    },
+    "dk_charity": {
+      "allowed": "Mga aprubadong charity at faith group na may CPR number mo",
+      "notAllowed": "Mga membership fee\nMga binili"
+    },
+    "tr_contributions": {
+      "allowed": "Lahat ng may sahod, ayon sa taunang ceiling",
+      "notAllowed": ""
+    },
+    "tr_minimum_wage": {
+      "allowed": "Ang buwis sa minimum wage, para sa lahat ng may sahod",
+      "notAllowed": ""
+    },
+    "tr_disability": {
+      "allowed": "Ayon sa antas, para sa iyo o sa sinusuportahan mo\nPara rin sa freelance na propesyon, pero hindi sa trader na may buong libro",
+      "notAllowed": ""
+    },
+    "tr_rent_free": {
+      "allowed": "Upa mula sa mga bahay na ipinapaupa mo, isang halaga bawat taon para sa lahat: hanggang doon, hindi mo na ito idedeklara\nHindi para sa tindahan o opisina",
+      "notAllowed": ""
+    },
+    "tr_rent_costs": {
+      "allowed": "Takdang bahagi ng upa, walang resibo",
+      "notAllowed": ""
+    },
+    "tr_insurance": {
+      "allowed": "Health, accident, death o disability cover para sa iyo, asawa at mga anak",
+      "notAllowed": "Private pension (BES)\nCover para sa susunod na taon"
+    },
+    "tr_life": {
+      "allowed": "Mga premium para sa iyo, asawa at mga anak",
+      "notAllowed": "Private pension (BES)"
+    },
+    "tr_union": {
+      "allowed": "Dues sa payslip mo o resibo ng union",
+      "notAllowed": "Mga fee ng ibang asosasyon"
+    },
+    "tr_education": {
+      "allowed": "Pribadong paaralan, nursery, kurso, libro at school bus, may invoice\nPara sa iyo, sa asawa mo at mga anak na wala pang 18 (25 kung nag-aaral)",
+      "notAllowed": "Mga fee sa state at foundation university\nMga paaralan sa ibang bansa"
+    },
+    "tr_health": {
+      "allowed": "Mga eksaminasyon, test, operasyon, gamot, salamin at lens, may invoice\nPara sa iyo, sa asawa mo at mga anak na wala pang 18 (25 kung nag-aaral)",
+      "notAllowed": "Treatment sa ibang bansa"
+    },
+    "tr_donations": {
+      "allowed": "Mga pampublikong grupo, asosasyon para sa public benefit at foundation na may tax exemption",
+      "notAllowed": "Ibang asosasyon\nMga regalo sa tao"
+    },
+    "tr_donations_full": {
+      "allowed": "Cash sa Kızılay, Yeşilay o Darülaceze\nMga pampublikong paaralan, ospital at kampanya ng AFAD",
+      "notAllowed": "Mga pribadong paaralan at klinika\nMga pribadong kampanya"
+    },
+    "tr_bagkur": {
+      "allowed": "Mga premium na binayaran mo sa taon para sa sarili mo",
+      "notAllowed": "Mga premium na may utang pa"
+    },
+    "tr_export": {
+      "allowed": "Tubo mula sa software, design, engineering o data work para sa kliyente sa ibang bansa, na naipasok sa Türkiye sa tamang oras",
+      "notAllowed": "Mga serbisyong ginagamit sa Türkiye"
+    },
+    "ua_rent": {
+      "allowed": "Upa sa bahay o ibang gusali, binubuwisan sa 5%",
+      "notAllowed": "Lupa, binubuwisan sa 18%: ilagay sa ibang kita\nUpa mula sa kumpanya o sole trader, na kumukuha na ng buwis"
+    },
+    "ua_rent_before": {
+      "allowed": "Upa sa property na natanggap habang umiiral ang lumang rate",
+      "notAllowed": "Upa na natanggap mula noon"
+    },
+    "ua_benefit": {
+      "allowed": "Ang hindi binuwisan ng employer mo bawat buwan, sa income certificate mo",
+      "notAllowed": "Dalawang employer nang sabay"
+    },
+    "ua_education": {
+      "allowed": "Mga fee ng Ukrainian na kindergarten, paaralan, paaralan ng musika o sports, vocational school o unibersidad\nPara sa iyo, asawa, magulang, anak o batang nasa pangangalaga mo",
+      "notAllowed": "Mga paaralan sa ibang bansa\nMga dormitoryo"
+    },
+    "ua_mortgage": {
+      "allowed": "Interes sa loan para sa pangunahing bahay mo; lampas 100 m², ang bahagi lang para sa 100 m²",
+      "notAllowed": "Mga bayad sa mismong loan\nPangalawang bahay\nPagkatapos ng ikasampung taon"
+    },
+    "ua_life": {
+      "allowed": "Ang sarili mong life policy na limang taon o higit pa, pension fund o pension deposit",
+      "notAllowed": "Medical, car o travel insurance\nMga buwang walang cover: ang limit ay ayon sa buwan"
+    },
+    "ua_life_family": {
+      "allowed": "Mga policy at bayad sa pensiyon para sa asawa, magulang o mga anak",
+      "notAllowed": "Medical, car o travel insurance\nMga buwang walang cover: ang limit ay ayon sa buwan"
+    },
+    "ua_rent_home": {
+      "allowed": "Bahay na inuupahan mo, sa ilalim ng wastong kontrata",
+      "notAllowed": "Kapag binabayaran ka ng estado para sa tirahan"
+    },
+    "ua_housing": {
+      "allowed": "Mga gastos sa bahay sa ilalim ng state affordable housing programme",
+      "notAllowed": "єОселя, kung saan interes lang ang binibilang\nOrdinaryong pagbili ng bahay"
+    },
+    "ua_fertility": {
+      "allowed": "Assisted reproduction, na may mga resibong nasa pangalan mo",
+      "notAllowed": "Gamot at iba pang treatment"
+    },
+    "ua_adoption": {
+      "allowed": "Mga serbisyo ng estado at duty para sa pag-ampon",
+      "notAllowed": "Iba pang gastos"
+    },
+    "ua_vehicle": {
+      "allowed": "Sarili mong kotse na na-convert sa gas o biofuel",
+      "notAllowed": "Electric conversion\nPagbili o pagkukumpuni ng kotse"
+    },
+    "ua_donations": {
+      "allowed": "Pera o gamit sa grupong nasa Register of non-profit organisations",
+      "notAllowed": "Mga personal card ng volunteer\nMga account ng UNITED24 at National Bank"
+    },
+    "br_flat": {
+      "allowed": "Lahat, kapalit ng lahat ng iba pang claim",
+      "notAllowed": ""
+    },
+    "br_dependants": {
+      "allowed": "Bawat taong sinusuportahan mo, sa full model",
+      "notAllowed": ""
+    },
+    "br_senior": {
+      "allowed": "Bahagi ng bawat pensiyon mula sa buwan na mag-65 ka",
+      "notAllowed": ""
+    },
+    "br_reduction": {
+      "allowed": "Mas mababang kita, at sa ilalim ng taunang limit, ang buong buwis",
+      "notAllowed": ""
+    },
+    "br_inss": {
+      "allowed": "Social security na kinuha sa sahod mo, o binayaran mo mismo",
+      "notAllowed": "INSS sa 13th salary\nINSS ng kasambahay"
+    },
+    "br_health": {
+      "allowed": "Doktor, dentista, psychologist, ospital, laboratory test at health plan, para sa iyo at sa mga dependent mo",
+      "notAllowed": "Gamot at bakuna na wala sa bill ng ospital\nAng ibinalik ng plan"
+    },
+    "br_education": {
+      "allowed": "Bayad sa paaralan, unibersidad, technical at postgraduate, para sa iyo at sa mga dependent mo",
+      "notAllowed": "Mga klase sa wika, musika at sports\nMga libro, uniporme at exam course"
+    },
+    "br_pension": {
+      "allowed": "Mga bayad sa PGBL o sa sarili mong bahagi sa plan sa trabaho\nKung nagbabayad ka rin sa INSS o scheme ng mga public servant, o kumukuha ng pensiyon nito",
+      "notAllowed": "VGBL\nBahagi ng employer mo"
+    },
+    "br_alimony": {
+      "allowed": "Perang itinakda ng korte, o ng public deed",
+      "notAllowed": "Mga boluntaryong bayad\nAnak na kini-claim mo na rin bilang dependant"
+    },
+    "br_funds": {
+      "allowed": "Mga opisyal na pondo para sa mga bata at matatanda\nMga aprubadong proyekto sa kultura at recycling",
+      "notAllowed": "Mga regalong diretso sa charity\nMga political party\nMga proyektong Rouanet sa ilalim ng article 26, na bahagi lang ang binibilang"
+    },
+    "br_sport": {
+      "allowed": "Mga proyektong aprubado ng Ministry of Sport",
+      "notAllowed": "Membership sa club"
+    },
+    "mx_exempt": {
+      "allowed": "Ang exempt na bahagi ng Christmas bonus, holiday premium, profit share at overtime mo",
+      "notAllowed": "Ang ordinaryong sahod mo"
+    },
+    "mx_blind": {
+      "allowed": "Lahat ng hindi nagki-claim ng aktwal na gastos",
+      "notAllowed": ""
+    },
+    "mx_dividends": {
+      "allowed": "Mga dividend ng mga kumpanyang Mexican\nIsa pang 10% ang pinal na ini-withhold: huwag isama",
+      "notAllowed": "Ang tubo sa mga nakalistang share, binubuwisan nang hiwalay"
+    },
+    "mx_predial": {
+      "allowed": "Ang predial ng property na pinapaupahan mo",
+      "notAllowed": "Iba pang gastos: sakop na ng flat 35%"
+    },
+    "mx_medical": {
+      "allowed": "Mga doktor, dentista, psychologist, nutritionist, ospital at test, may CFDI\nPara sa iyo, o sa asawa, magulang, anak o apo mo",
+      "notAllowed": "Gamot mula sa botika\nAng binayaran ng insurer"
+    },
+    "mx_glasses": {
+      "allowed": "Salamin na may grado, na nakasulat ang mga lens sa CFDI",
+      "notAllowed": "Sunglasses"
+    },
+    "mx_insurance": {
+      "allowed": "Mga premium para sa medical cover mo, o ng asawa, magulang, anak o apo mo",
+      "notAllowed": "Life at car insurance"
+    },
+    "mx_mortgage": {
+      "allowed": "Ang tunay na interes sa taunang statement ng nagpautang",
+      "notAllowed": "Mga bayad at nominal na interes\nBahay na pinapaupahan mo\nAng bahagi ng loan na lampas 750,000 UDIS, mga $6.5 milyon"
+    },
+    "mx_bus": {
+      "allowed": "Bus na pinababayaran ng paaralan ng anak o apo mo sa bawat mag-aaral",
+      "notAllowed": "Optional na transportasyon at gasolina"
+    },
+    "mx_funeral": {
+      "allowed": "Ang libing ng asawa, magulang, lolo o lola, anak o apo mo",
+      "notAllowed": "Mga planong binayaran nang maaga"
+    },
+    "mx_donations": {
+      "allowed": "Mga grupong nasa listahan ng SAT (donatarias autorizadas)\nAng limit ay batay sa kita noong nakaraang taon; ang kita ngayong taon ang ipinapalit dito",
+      "notAllowed": "Mga regalo sa tao"
+    },
+    "mx_tuition": {
+      "allowed": "Buwanang fee mula preescolar hanggang bachillerato, sa paaralang may RVOE\nAnak na lumipat ng antas sa taon: ang mas mataas na limit",
+      "notAllowed": "Enrolment, libro at uniporme\nUnibersidad"
+    },
+    "mx_retirement": {
+      "allowed": "Pangmatagalang boluntaryong ipon sa Afore mo, o personal retirement plan",
+      "notAllowed": "Mga bayad ng employer mo\nIpon na puwede mong kunin bago mag-65"
+    },
+    "mx_savings": {
+      "allowed": "Mga account, insurance o fund sa ilalim ng article 185",
+      "notAllowed": "Ordinaryong ipon"
+    },
+    "mx_disability": {
+      "allowed": "Treatment, nursing at mga gamit, may certificate na 50% o higit pa",
+      "notAllowed": "Mga invoice na hindi nakasulat ang disability"
+    },
+    "in_standard": {
+      "allowed": "Lahat ng may sahod o pensiyon",
+      "notAllowed": ""
+    },
+    "in_repairs": {
+      "allowed": "Lahat ng nagpapaupa ng bahay, para sa pagkukumpuni at insurance",
+      "notAllowed": ""
+    },
+    "in_disability": {
+      "allowed": "Ikaw, may certificate",
+      "notAllowed": ""
+    },
+    "in_dependant_care": {
+      "allowed": "Treatment, nursing, training at rehabilitation na binayaran mo\nAprubadong insurance scheme para sa kanila",
+      "notAllowed": "Kamag-anak na walang certificate, o nagki-claim para sa sarili"
+    },
+    "in_first_home_loan": {
+      "allowed": "Interes na lampas sa limit ng interes sa home loan, para sa loan na inaprubahan mula Abril 2019 hanggang Marso 2022\nUnang bahay mo, may stamp value na hanggang ₹45 lakh",
+      "notAllowed": "Mga loan na inaprubahan nang mas huli"
+    },
+    "in_vehicle_loan": {
+      "allowed": "Interes sa loan na inaprubahan mula Abril 2019 hanggang Marso 2023",
+      "notAllowed": "Mga bayad sa mismong loan\nMga loan na inaprubahan nang mas huli"
+    },
+    "in_rebate": {
+      "allowed": "Mas mababang kita: walang buwis sa ilalim ng taunang limit, na mas mataas sa bagong regime",
+      "notAllowed": ""
+    },
+    "in_savings": {
+      "allowed": "EPF, PPF, ELSS, NSC, Sukanya at 5-year tax-saver deposit\nLife insurance, tuition ng dalawang anak, principal ng home loan",
+      "notAllowed": "Bahagi ng EPF ng employer mo\nLife insurance para sa mga magulang mo"
+    },
+    "in_rent": {
+      "allowed": "Bahay na inuupahan at tinitirhan mo, may mga resibo ng upa\nUpa na binayaran sa magulang na may-ari ng bahay",
+      "notAllowed": "Bahay na pag-aari mo, o pag-aari ng asawa o anak mo kung saan ka nakatira\nWalang PAN ng landlord para sa upa na higit ₹1 lakh"
+    },
+    "in_health": {
+      "allowed": "Premium para sa iyo, sa asawa at mga anak mo, hindi cash\nMga check-up, hanggang ₹5,000\nMga medical bill ng sinumang 60 pataas na walang insurance",
+      "notAllowed": "Cover na binabayaran ng employer mo\nMga biyenan, kapatid"
+    },
+    "in_health_parents": {
+      "allowed": "Premium para sa mga magulang mo, hindi cash\nMga medical bill ng magulang na 60 pataas na walang insurance",
+      "notAllowed": "Mga biyenan"
+    },
+    "in_home_loan": {
+      "allowed": "Interes sa bahay na tinitirhan mo, kapag tapos na ito",
+      "notAllowed": "Mga bayad sa mismong loan: ipon ang mga iyon (80C)\nHigit ₹30,000 para sa pagkukumpuni, o para sa bahay na natapos nang mahigit limang taon pagkatapos ng loan"
+    },
+    "in_municipal_tax": {
+      "allowed": "Property tax na binayaran mo sa taon para sa bahay na pinapaupahan mo",
+      "notAllowed": "Society charges at pagkukumpuni: sakop na ng tatlumpung porsiyento"
+    },
+    "in_let_interest": {
+      "allowed": "Interes sa loan para sa bahay na pinapaupahan mo",
+      "notAllowed": "Mga bayad sa mismong loan"
+    },
+    "in_nps": {
+      "allowed": "Ang sarili mong deposito sa NPS, bukod sa 80C",
+      "notAllowed": "Mga rupee na nabilang na sa 80C\nBahagi ng employer mo"
+    },
+    "in_nps_employer": {
+      "allowed": "Ang ibinabayad ng employer mo sa NPS mo, sa parehong regime",
+      "notAllowed": "Ang sarili mong deposito"
+    },
+    "in_education_loan": {
+      "allowed": "Interes sa bank loan para sa pag-aaral pagkatapos ng class 12\nHanggang walong taon",
+      "notAllowed": "Mga bayad sa mismong loan\nMga loan mula sa pamilya"
+    },
+    "in_deposit_interest": {
+      "allowed": "Interes ng savings account, kasama na sa iba mong kita\nMula 60, lahat ng interes sa deposito",
+      "notAllowed": "Mga fixed deposit bago mag-60\nMga bond"
+    },
+    "in_illness": {
+      "allowed": "Cancer, kidney failure at iba pang nakalistang sakit, may reseta ng espesyalista\nIkaw o dependant, kasama ang magulang",
+      "notAllowed": "Ordinaryong sakit\nAng binayaran ng insurance"
+    },
+    "in_donations": {
+      "allowed": "Mga aprubadong charity, sa pamamagitan ng bangko, may Form 114",
+      "notAllowed": "Cash na higit ₹2,000\nMga gamit at pagkain"
+    },
+    "in_donations_full": {
+      "allowed": "PM CARES, ang relief fund ng PM at ng mga Chief Minister",
+      "notAllowed": "Cash na higit ₹2,000"
+    },
+    "in_professional_tax": {
+      "allowed": "Buwis ng estado na kinuha sa sahod mo",
+      "notAllowed": "Income tax at EPF"
+    },
+    "in_child_allowance": {
+      "allowed": "Mga allowance na binabayaran ng employer mo para sa dalawang anak: hanggang ₹3,000 kada buwan bawat isa para sa paaralan, ₹9,000 para sa hostel",
+      "notAllowed": "Mga school fee na walang allowance"
+    },
+    "cn_basic": {
+      "allowed": "Lahat, para sa buong taon",
+      "notAllowed": ""
+    },
+    "cn_children": {
+      "allowed": "Bawat anak mula pagsilang hanggang katapusan ng full-time na pag-aaral, kada buwan",
+      "notAllowed": ""
+    },
+    "cn_elders": {
+      "allowed": "Isang halaga para sa dalawang magulang, hati sa mga kapatid",
+      "notAllowed": ""
+    },
+    "cn_rent": {
+      "allowed": "Flat na halaga ayon sa lungsod, anuman ang upa",
+      "notAllowed": ""
+    },
+    "cn_loan": {
+      "allowed": "Flat na halaga kada buwan, anuman ang interes",
+      "notAllowed": ""
+    },
+    "cn_study": {
+      "allowed": "Degree course sa China, kada buwan\nCertificate sa opisyal na listahan, isang beses",
+      "notAllowed": ""
+    },
+    "cn_bonus": {
+      "allowed": "Ang bonus na binabayaran minsan sa isang taon (全年一次性奖金), binubuwisan nang hiwalay kapag mas mura ito",
+      "notAllowed": "Mga buwanan at quarterly na bonus: sahod ang mga iyon"
+    },
+    "cn_contributions": {
+      "allowed": "Ang sarili mong bahagi sa pensiyon, medikal, unemployment at housing fund\nIba-iba ang rate ayon sa lungsod: kunin ang halaga sa payslip mo",
+      "notAllowed": "Bahagi ng employer mo"
+    },
+    "cn_pension": {
+      "allowed": "Inilagay sa 个人养老金 account mo ngayong taon",
+      "notAllowed": "Iba pang pension product"
+    },
+    "cn_illness": {
+      "allowed": "Mga gastos sa loob ng listahan ng public insurance na ikaw mismo ang nagbayad\nPara sa iyo, asawa o mga anak na wala pang 18, isang tao bawat pagkakataon",
+      "notAllowed": "Mga item sa labas ng listahan\nMga bill ng mga magulang mo"
+    },
+    "cn_health_insurance": {
+      "allowed": "Policy na may tax code (税优识别码)",
+      "notAllowed": "Anumang ibang health insurance"
+    },
+    "cn_annuity": {
+      "allowed": "Ang sarili mong bahagi sa company o occupational annuity, sa sahod na hanggang tatlong average na sahod ng lungsod mo",
+      "notAllowed": "Bahagi ng employer mo"
+    },
+    "cn_donations": {
+      "allowed": "Sa pamamagitan ng kwalipikadong charity o tanggapan ng gobyerno, may resibo",
+      "notAllowed": "Mga regalong diretso sa tao"
+    },
+    "nz_earner": {
+      "allowed": "Katamtamang kita, walang family credit o benefit",
+      "notAllowed": ""
+    },
+    "nz_donations": {
+      "allowed": "Mga paaralan, kindergarten, simbahan at aprubadong charity, $5 o higit pa bawat isa\nIbinabayad kahit wala kang utang na buwis",
+      "notAllowed": "Mga school at course fee, ticket sa raffle at gamit\nMga regalo sa pamamagitan ng sahod mo"
+    },
+    "nz_family_boost": {
+      "allowed": "Mga fee ng licensed early childhood centre, kini-claim kada quarter",
+      "notAllowed": "Mga fee na binabayaran ng Childcare Subsidy\nMga donasyon sa center"
+    },
+    "nz_income_protection": {
+      "allowed": "Cover na binubuwisan ang payout",
+      "notAllowed": "Life insurance"
+    },
+    "nz_tax_agent": {
+      "allowed": "Fee sa paghahanda ng return mo\nInteres na binayaran mo sa Inland Revenue",
+      "notAllowed": "Mga penalty"
+    },
+    "nz_investment_costs": {
+      "allowed": "Interes sa loan para sa share\nKomisyon sa interes o dividend",
+      "notAllowed": "Mga bank fee at interes sa home loan"
+    },
+    "nz_imputation": {
+      "allowed": "Mga credit sa mga dividend ng New Zealand, kasama na sa iba mong kita\nHindi ito ibinabayad sa iyo: ang natitira ay napupunta sa susunod na taon",
+      "notAllowed": "Mga dividend mula sa ibang bansa"
+    },
+    "jp_disaster": {
+      "allowed": "Pag-alis ng guho at pagkukumpuni pagkatapos ng bagyo, lindol o niyebe, sa loob ng isang taon",
+      "notAllowed": "Ang binayaran ng insurance"
+    },
+    "th_gpf": {
+      "allowed": "Ang sarili mong kontribusyon bilang civil servant (กบข.)",
+      "notAllowed": "Mga kontribusyon ng gobyerno"
+    },
+    "th_spouse_life": {
+      "allowed": "Policy na sampung taon o higit pa para sa asawang walang kita, kasal buong taon",
+      "notAllowed": "Asawang kumikita: sila mismo ang magki-claim nito"
+    },
+    "de_spouse_work": {
+      "allowed": "Pagko-commute, mga araw sa bahay, kagamitan at kurso ng kabilang tao sa return mo",
+      "notAllowed": "Ang sarili mong gastos, na may kani-kaniyang row"
+    },
+    "de_riester": {
+      "allowed": "Ang sarili mong bayad, hindi kasama ang state allowance\nKontrata bago ang 2027: iba ang limit ng mga mas bago, at hindi kinukuwenta rito",
+      "notAllowed": "Kontratang walang certificate\nAng basic pension (Rürup)"
+    },
+    "pl_internet_last": {
+      "allowed": "Internet sa bahay o mobile sa bill, kung una mo itong kini-claim para sa 2026",
+      "notAllowed": "Unang claim: tapos na ang relief\nAng router at installation"
+    },
+    "fr_spouse_costs": {
+      "allowed": "Pagko-commute, ayon sa opisyal na scale\nPagkain sa labas ng bahay, damit sa trabaho at mga kurso",
+      "notAllowed": "Mahigit 40 km bawat daan nang walang dahilan\nAng ibinalik ng employer"
+    },
+    "mx_subsidy": {
+      "allowed": "Mga buwang may nakasulat nito sa payslip mo, para sa mababang sahod",
+      "notAllowed": "Mga buwan ng mas mataas na sahod"
+    },
+    "mx_business_income": {
+      "allowed": "Mga fee at benta na may CFDI",
+      "notAllowed": "Kita sa ilalim ng RESICO, na may sariling return"
+    },
+    "ph_donations_full": {
+      "allowed": "Mga priority project ng gobyerno\nMga accredited na NGO, kung iyon ang nakasaad sa certificate nila",
+      "notAllowed": "Iba pang regalo sa mga accredited na charity"
+    },
+    "es_disabled_family": {
+      "allowed": "Bawat anak o magulang mong may certificate, habang nagtatrabaho ka o kumukuha ng benepisyo\nTig-kalahati para sa mga anak na kini-claim ng parehong magulang\nIbinabayad kahit wala kang utang na buwis",
+      "notAllowed": ""
+    },
+    "us_scholarship": {
+      "allowed": "Mga cash na regalo sa scholarship group sa listahan ng estado mo",
+      "notAllowed": "Mga regalo sa estadong hindi sumali\nParehong regalo na kini-claim bilang donasyon\nAng ibinabalik na ng state credit"
+    },
+    "id_borne": {
+      "allowed": "Sahod hanggang Rp10 milyon kada buwan sa mga trabahong sakop nito\nIdinadagdag ito ng employer mo sa sahod mo",
+      "notAllowed": ""
+    },
+    "kr_insurance_disabled": {
+      "allowed": "Policy na para lang sa mga may disability, para sa iyo o sa dependant",
+      "notAllowed": "Parehong premium na binilang sa itaas"
+    },
+    "kr_religious": {
+      "allowed": "Mga simbahan, templo at iba pang religious body",
+      "notAllowed": "Mga handog na walang resibo"
+    },
+    "se_rental_income": {
+      "allowed": "Upa sa sarili mong bahay o holiday home: 40,000 kr at ikalimang bahagi nito ang hindi binubuwisan",
+      "notAllowed": "Co-op apartment, kung saan ang buwanang fee ang binibilang sa halip na ikalimang bahagi"
+    },
+    "ie_widowed_parent": {
+      "allowed": "Magulang na may anak sa bahay, sa limang taon pagkamatay ng asawa",
+      "notAllowed": ""
+    },
+    "it_pay_bonus": {
+      "allowed": "Mga empleyadong hindi nakatanggap ng mga bonus na ito sa sahod nila\nIbinabayad kahit wala kang utang na buwis",
+      "notAllowed": ""
+    },
+    "de_alimony": {
+      "allowed": "Sustento, kasama ang pagsang-ayon nila sa Anlage U\nIdinaragdag ang basic health insurance nila, hindi binibilang dito",
+      "notAllowed": "Child support"
+    },
+    "it_alimony": {
+      "allowed": "Mga regular na bayad na itinakda ng korte",
+      "notAllowed": "Child support\nIsang lump sum"
+    },
+    "it_disabled_care": {
+      "allowed": "Mga nurse, therapist, care staff, family doctor at gamot, para sa iyo o sa malapit na pamilya",
+      "notAllowed": "Mga espesyalista at operasyon: gastos sa medikal ang mga iyon"
+    },
+    "it_music": {
+      "allowed": "Mga conservatory, koro, banda at rehistradong music school, mula 5 hanggang 18",
+      "notAllowed": "Mga private lesson\nKitang lampas €36,000"
+    },
+    "it_agent": {
+      "allowed": "Ang fee sa pagbili ng pangunahing bahay mo",
+      "notAllowed": "Bahay na pinapaupahan mo o pangalawang bahay"
+    },
+    "it_funeral": {
+      "allowed": "Ang libing ng sinuman, hanggang sa limit para sa bawat isa",
+      "notAllowed": "Puntod na binili nang maaga"
+    },
+    "it_aids": {
+      "allowed": "Mga wheelchair, lift, at telepono o computer na nakakatulong",
+      "notAllowed": "Gawaing pagpapatayo na kini-claim na rin bilang renovation"
+    },
+    "ca_caregiver": {
+      "allowed": "Anak na may kapansanan, o adultong kamag-anak na umaasa sa iyo",
+      "notAllowed": ""
+    },
+    "any_business_income": {
+      "allowed": "Bayad ng kliyente, benta at komisyon\nLahat ng kinita ng negosyo mo sa taon",
+      "notAllowed": "Ang sahod mo\nMga loan at sarili mong perang inilagay"
+    },
+    "br_business_expense": {
+      "allowed": "Upa, kuryente, telepono, supplies at tauhan para sa trabaho mo",
+      "notAllowed": "Gasolina, transportasyon at parking, maliban kung sales representative ka\nKagamitan at leasing\nPersonal na gastos"
+    },
+    "fr_rental_expense": {
+      "allowed": "Pagkukumpuni, pagpapaganda ng bahay, insurance, property tax at fee ng agent\nInteres ng loan, hanggang sa kaya ng upa",
+      "notAllowed": "Interes ng loan na lampas sa upa: maghihintay ito ng susunod na upa\nPagtatayo o pagpapalaki\nMga bayad sa mismong loan"
+    },
+    "br_rental_expense": {
+      "allowed": "Property tax (IPTU) at condominium fee na binayaran mo\nMga fee ng agent, platform at paniningil",
+      "notAllowed": "Pagkukumpuni, insurance at mga improvement\nInteres at mga bayad sa loan"
+    },
+    "tr_business_income": {
+      "allowed": "Bayad ng kliyente, benta at komisyon\nLahat ng kinita ng negosyo mo sa taon",
+      "notAllowed": "Ang sahod mo\nTubo sa simpleng paraan (basit usul)\nKita sa content o app sa bank account na nagkakaltas ng 15%"
+    },
+    "tr_rental_expense": {
+      "allowed": "Pagkukumpuni, insurance, property tax at fee ng agent\n5% ng halaga ng pagkabili mo sa iisang pinapaupahang bahay, sa loob ng limang taon, at ang upa sa sarili mong tirahan, hanggang sa upang natatanggap mo",
+      "notAllowed": "Interes sa loan\nMga improvement"
+    },
+    "any_business_expense": {
+      "allowed": "Mga gastos na para lang sa negosyo\nSoftware, supplies, ads, biyahe papunta sa kliyente",
+      "notAllowed": "Personal na gastos\nMga multa"
+    },
+    "no_rental_income": {
+      "allowed": "Upa mula sa property na hindi mo tinitirhan\nMaikling pagpapaupa ng sarili mong bahay o holiday home, wala pang 30 araw: ilagay ang 85% ng lampas sa 15,000 kr, at walang gastos",
+      "notAllowed": "Bahagi ng sarili mong bahay na mas matagal na pinapaupahan, kung ginagamit mo ang hindi bababa sa kalahati ng bahay: walang buwis ito"
+    },
+    "any_rental_income": {
+      "allowed": "Upa na natanggap sa taon",
+      "notAllowed": "Mga deposito na ibabalik\nPera mula sa pagbebenta ng property"
+    },
+    "vn_rental_income": {
+      "allowed": "Upa na natanggap sa taon",
+      "notAllowed": "Maiikling pananatili: negosyo ang bilang ng mga ito\nMga deposito na ibabalik"
+    },
+    "cn_rental_income": {
+      "allowed": "Upa na natanggap sa taon, bawas ang mga buwis na binayaran mo rito",
+      "notAllowed": "Mga deposito na ibabalik\nPera mula sa pagbebenta ng property"
+    },
+    "cn_repairs": {
+      "allowed": "Pagkukumpuni na may invoice, hanggang ¥800 kada buwan",
+      "notAllowed": "Mga improvement at muwebles"
+    },
+    "ie_rental_expense": {
+      "allowed": "Pagkukumpuni, insurance, fee ng agent at RTB, at ang interes ng loan",
+      "notAllowed": "Local Property Tax\nMga bayad sa mismong loan\nMga improvement"
+    },
+    "any_rental_expense": {
+      "allowed": "Pagkukumpuni, insurance, property tax at fee ng agent",
+      "notAllowed": "Mga bayad sa loan, maliban sa interes kung pinapayagan\nMga improvement"
+    }
+  },
+  "groups": {
+    "medical": "Medikal",
+    "epf_life": "EPF at life insurance",
+    "education": "Edukasyon",
+    "sports": "Palakasan",
+    "parents": "Mga magulang",
+    "kr_retirement": "Pension savings at IRP",
+    "th_retirement": "Ipon sa pagreretiro",
+    "th_life": "Life at health insurance",
+    "mx_general": "Pangkalahatang limit",
+    "tr_schooling": "Edukasyon at kalusugan"
+  },
+  "groupNotes": {
+    "medical": {
+      "allowed": "Paggamot sa malubhang sakit at fertility treatment (mag-asawa)\nMga bakunang rehistrado sa NPRA at dental care\nKumpletong check-up, mental health, at learning disability ng anak",
+      "notAllowed": "Mga cosmetic procedure\nKaraniwang pagpunta sa klinika dahil sa simpleng sipon\nMga over-the-counter na supplement o bitamina"
+    },
+    "epf_life": {
+      "allowed": "Mandatory at boluntaryong kontribusyon sa EPF\nPremium ng life insurance o family takaful\nBoluntaryong dagdag sa EPF sa ilalim ng limitasyon ng life insurance",
+      "notAllowed": "Bahagi ng employer sa kontribusyon sa EPF\nMga polisiyang para lang sa medical o investment\nPremium na binayaran para sa magulang o kapatid"
+    },
+    "education": {
+      "allowed": "Kinikilalang bayarin sa kolehiyo at propesyonal na kurso (sarili)\nMga programang upskilling na kinikilala ng JPK at TVET\nMga aprubadong kurso (mula YA2027, kasama ang tuition ng anak)",
+      "notAllowed": "Mga hindi kinikilalang institusyon o hobby club\nMga libro, laptop, o pamasahe para sa pagsusulit\nBayarin sa kursong ni-reimburse ng employer"
+    },
+    "sports": {
+      "allowed": "Sports gear, gym membership at coaching\nPagrenta ng court o sports facility\nBayad sa pagsali sa lisensyadong kompetisyon (ikaw at pamilya)",
+      "notAllowed": "Sportswear o pang-araw-araw na damit\nMotorized na dalawang-gulong na bisikleta (e-bike)\nMga social event na walang lisensya"
+    },
+    "parents": {
+      "allowed": "Pangangalagang medikal at dental sa Malaysia para sa magulang\nGastos sa tagapag-alaga, nursing home, at special needs\nKumpletong medical check-up at bakuna",
+      "notAllowed": "Paggamot o pag-aalaga sa labas ng Malaysia\nKaraniwang gastusin sa bahay o baon\nMga bitamina, supplement, o salamin sa mata"
+    },
+    "kr_retirement": {
+      "allowed": "Ang sarili mong bayad sa pension savings account o IRP",
+      "notAllowed": "Bahagi ng employer mo\nAccount ng asawa mo"
+    },
+    "th_retirement": {
+      "allowed": "Provident fund, GPF, RMF at National Savings Fund\nGinagamit ng annuity insurance ang matitira sa mga ito",
+      "notAllowed": "Mga kontribusyon ng employer mo\nThai ESG, na may sariling limit"
+    },
+    "th_life": {
+      "allowed": "Life insurance mo, kasama sa iisang limit ang health insurance",
+      "notAllowed": "Mga policy sa mga anak\nMga medical bill"
+    },
+    "mx_general": {
+      "allowed": "Hati rito ang gastos sa medikal, salamin, health insurance, interes sa mortgage, school bus, libing at donasyon",
+      "notAllowed": "Tuition, ipon sa pagreretiro at gastos dahil sa disability, na may kani-kaniyang limit"
+    },
+    "tr_schooling": {
+      "allowed": "Pareho silang hati sa ikasampung bahagi ng kita sa return mo",
+      "notAllowed": "Mga insurance premium, na may sariling limit"
+    }
+  }
+}

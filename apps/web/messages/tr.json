@@ -1519,7 +1519,7 @@
     "tax": {
       "edit": "Uygulamada düzenle",
       "profileLabel": "Vergi profili",
-      "profile": "{name} · {year} · Form {form}",
+      "profile": "{name} · {year} · {form}",
       "profileShort": "{name} · {year}",
       "emptyTitle": "Bu yıl daha az vergi ödeyin",
       "emptyBody": "İndirimlerini, beyanlarını ve tahmini iadeni burada görmek için uygulamada bir vergi profili oluştur.",
@@ -1566,7 +1566,7 @@
       "receipts": "{count, plural, one {# fiş} other {# fiş}}",
       "notConverted": "{currency} değil",
       "filing": "Beyanname",
-      "formDue": "Form {form} · son gün {date}",
+      "formDue": "{form} · son gün {date}",
       "grace": "e-Filing genellikle {date} tarihine kadar kabul edilir.",
       "deadlines": {
         "cp500_instalment": "CP500 taksiti {n} / 6",

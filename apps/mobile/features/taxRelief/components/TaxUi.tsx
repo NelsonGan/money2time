@@ -1,12 +1,24 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { Check, Minus, Plus } from 'lucide-react-native';
 import React from 'react';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 
 import { InfoTooltipButton, Text } from '~/components/ui';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
+
+import { needsRow } from '../lib/format';
+
+/**
+ * A text sized to its own words, with a hair of room after them on Android.
+ * From Android 15 a text view leaves space for letters that reach past their
+ * width, as Hindi's do. React Native does not measure that space, so the last
+ * word would wrap out of sight.
+ */
+export function roomy(text: string): string {
+  return Platform.OS === 'android' ? `${text}\u200A` : text;
+}
 
 /**
  * A thin bar: rosewood (the theme's primary) while it fills, green once the
@@ -45,7 +57,7 @@ export function TaxSectionLabel({
   return (
     <View className="mb-2 mt-6 flex-row items-center gap-1.5 px-1">
       <Text variant="label" tone="muted" className="uppercase tracking-[1.5px]">
-        {title}
+        {roomy(title)}
       </Text>
       {info ? <InfoTooltipButton title={title} infoTooltip={info} iconSize={14} /> : null}
     </View>
@@ -75,7 +87,7 @@ export function TaxPill({
   return (
     <View className={`rounded-full px-2 py-0.5 ${bg}`}>
       <Text variant="caption" className={`font-medium ${text}`}>
-        {label}
+        {roomy(label)}
       </Text>
     </View>
   );
@@ -140,7 +152,7 @@ export function ChoiceGrid<T extends string>({
             }}
             accessibilityRole={multiple ? 'checkbox' : 'radio'}
             accessibilityState={multiple ? { checked: isOn } : { selected: isOn }}
-            style={{ width: '48%', flexGrow: 1 }}
+            style={{ width: needsRow(option.label) ? '100%' : '48%', flexGrow: 1 }}
             className={`min-h-[48px] flex-row items-center gap-2 rounded-2xl border px-3 py-2.5 active:opacity-80 ${
               isOn ? 'border-primary/60 bg-primary/10' : 'border-border/50 bg-background'
             }`}
@@ -151,7 +163,7 @@ export function ChoiceGrid<T extends string>({
             <Text
               variant="body"
               className={`flex-1 ${isOn ? 'font-semibold text-primary' : ''}`}
-              numberOfLines={2}
+              numberOfLines={4}
             >
               {option.label}
             </Text>

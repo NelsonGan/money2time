@@ -7,7 +7,8 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 
-import { TaxPill, TaxProgressBar } from './TaxUi';
+import { itemCount, taxText } from '../lib/copy';
+import { roomy, TaxPill, TaxProgressBar } from './TaxUi';
 
 export interface TaxLineRowProps {
   icon: string;
@@ -20,6 +21,8 @@ export interface TaxLineRowProps {
   automatic?: boolean;
   /** The limit (or the limit it shares) has nothing left. */
   full?: boolean;
+  /** Worked out from pay, until the real figure is added. */
+  assumed?: boolean;
   /** Claims on it. */
   items: number;
   /** A claim on it is missing its receipt. */
@@ -42,6 +45,7 @@ export function TaxLineRow({
   ratio,
   automatic = false,
   full = false,
+  assumed = false,
   items,
   missingReceipt = false,
   entered = false,
@@ -52,13 +56,12 @@ export function TaxLineRow({
 
   let trailing: React.ReactNode;
   if (automatic) trailing = <TaxPill label={I18n.t('tax_relief.automatic_badge')} tone="success" />;
+  else if (assumed) trailing = <TaxPill label={taxText('estimated')} />;
   else if (full) trailing = <TaxPill label={I18n.t('tax_relief.full_badge')} tone="success" />;
   else if (items > 0)
     trailing = (
       <Text variant="caption" tone="muted">
-        {items === 1
-          ? I18n.t('tax_relief.item_count_one')
-          : I18n.t('tax_relief.item_count', { count: items })}
+        {roomy(itemCount(items))}
       </Text>
     );
   else if (entered) trailing = null;
@@ -87,7 +90,7 @@ export function TaxLineRow({
       <View className="flex-1 gap-1">
         <View className="flex-row items-center gap-2">
           <Text variant="body" numberOfLines={2} className="flex-shrink">
-            {title}
+            {roomy(title)}
           </Text>
           {missingReceipt ? <View className="h-2 w-2 rounded-full bg-warning" /> : null}
         </View>

@@ -1519,7 +1519,7 @@
     "tax": {
       "edit": "Redigera i appen",
       "profileLabel": "Skatteprofil",
-      "profile": "{name} · {year} · Formulär {form}",
+      "profile": "{name} · {year} · {form}",
       "profileShort": "{name} · {year}",
       "emptyTitle": "Betala mindre skatt i år",
       "emptyBody": "Skapa en skatteprofil i appen för att se dina avdrag, yrkanden och beräknad återbetalning här.",
@@ -1566,7 +1566,7 @@
       "receipts": "{count, plural, one {# kvitto} other {# kvitton}}",
       "notConverted": "Inte i {currency}",
       "filing": "Deklaration",
-      "formDue": "Formulär {form} · senast {date}",
+      "formDue": "{form} · senast {date}",
       "grace": "e-Filing tillåts oftast till {date}.",
       "deadlines": {
         "cp500_instalment": "CP500-delbetalning {n} av 6",

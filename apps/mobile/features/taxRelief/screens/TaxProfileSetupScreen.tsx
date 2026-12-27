@@ -19,17 +19,20 @@ import { useApp } from '~/context/AppContext';
 import { useIsFlatIcons } from '~/context/ThemeContext';
 import { useProGate } from '~/hooks/useProGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
-import { I18n } from '~/lib/i18n';
+import { getDeviceRegionCode, I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
+import { foldText } from '~/utils/foldText';
 import { dayKeyFromDateLocal } from '~/utils/formatters';
 
 import { TaxPill, TaxSectionLabel } from '../components/TaxUi';
 import { TAX_COUNTRIES, taxCountry } from '../countries';
-import { lineTitle } from '../lib/copy';
+import { copyText, countryText, formName, lineTitle, taxText } from '../lib/copy';
 import type { TaxSetupStepProps } from '../lib/country';
-import { countryChoices, OTHER_COUNTRY } from '../lib/countryList';
+import { countryChoices, likelyTaxCountry, OTHER_COUNTRY } from '../lib/countryList';
+import { answersWithPay, parseIncome } from '../lib/estimate';
 import { formatTaxDate, formatTaxMoney } from '../lib/format';
+import { isCalendarYear, taxPeriod } from '../lib/period';
 import { linesDropped, takesClaims } from '../lib/rules';
 import { selectTaxProfile } from '../lib/selectedProfile';
 
@@ -52,7 +55,7 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
   const insets = useSafeAreaInsets();
   const themeColors = useThemeColors();
   const isFlatIcons = useIsFlatIcons();
-  const { taxProfiles, taxClaims, createTaxProfile, updateTaxProfile } = useApp();
+  const { settings, taxProfiles, taxClaims, createTaxProfile, updateTaxProfile } = useApp();
   const { checkLimit } = useProGate();
   const existing = profileId ? taxProfiles.find((profile) => profile.id === profileId) : null;
   // Fixed when opened: editing never turns into a new profile mid-way.
@@ -63,10 +66,11 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
     if (gone) onClose();
   }, [gone, onClose]);
 
-  // With one supported country, it starts picked: step one is a Continue.
-  const [countryCode, setCountryCode] = useState<string | null>(
-    existing?.country ?? (TAX_COUNTRIES.length === 1 ? (TAX_COUNTRIES[0]?.code ?? null) : null),
+  // Their own country starts picked and leads the list: step one is a Continue.
+  const [ownCountry] = useState(() =>
+    likelyTaxCountry(TAX_COUNTRIES, getDeviceRegionCode(), settings.currencyCode),
   );
+  const [countryCode, setCountryCode] = useState<string | null>(existing?.country ?? ownCountry);
   const country = taxCountry(countryCode);
   // The oldest year still in its filing season: from January to July people
   // file last year's return, not this year's.
@@ -80,17 +84,24 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
   const [year, setYear] = useState<number | null>(existing?.year ?? null);
   const activeYear = year ?? defaultYear;
   const [name, setName] = useState(existing?.name ?? '');
-  const [answers, setAnswers] = useState<Record<string, unknown>>(
-    existing?.answers ?? TAX_COUNTRIES[0]?.defaultAnswers() ?? {},
+  // Pay typed on the income page makes an employee, who is asked more.
+  const [answers, setAnswers] = useState<Record<string, unknown>>(() =>
+    existing && country
+      ? answersWithPay(country, existing.answers, parseIncome(existing.income))
+      : (existing?.answers ?? country?.defaultAnswers() ?? {}),
   );
   const [query, setQuery] = useState('');
 
-  const steps = useMemo(() => {
-    // Before a country is picked, count the first supported one's steps, so
-    // the progress bar does not grow once one is.
-    const countrySteps = (country ?? TAX_COUNTRIES[0])?.setupSteps.map((step) => step.key) ?? [];
-    return ['country', 'year', ...countrySteps, 'review'];
-  }, [country]);
+  // Before a country is picked, count the first supported one's steps, so the
+  // progress bar does not grow once one is.
+  const setupSteps = useMemo(
+    () =>
+      (country ?? TAX_COUNTRIES[0])?.setupSteps.filter(
+        (step) => step.asks?.(answers, activeYear) ?? true,
+      ) ?? [],
+    [country, answers, activeYear],
+  );
+  const steps = ['country', 'year', ...setupSteps.map((step) => step.key), 'review'];
   const [stepIndex, setStepIndex] = useState(0);
   const stepKey = steps[Math.min(stepIndex, steps.length - 1)] ?? 'country';
   const countryStep = country?.setupSteps.find((step) => step.key === stepKey);
@@ -119,13 +130,15 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
     () =>
       countryChoices(
         TAX_COUNTRIES.map((option) => option.code),
+        (code) => taxText(`countries.${code}`),
         I18n.locale ?? 'en',
+        ownCountry,
       ),
-    [],
+    [ownCountry],
   );
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return q ? choices.filter((choice) => choice.name.toLowerCase().includes(q)) : choices;
+    const typed = foldText(query);
+    return typed ? choices.filter((choice) => foldText(choice.name).includes(typed)) : choices;
   }, [choices, query]);
 
   const pickCountry = (code: string) => {
@@ -220,6 +233,7 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
       : selectedChoice && !selectedChoice.supported
         ? selectedChoice.name
         : null;
+  const nothingToClaim = selectedChoice?.nothingToClaim ?? null;
 
   const renderCountry = () => (
     <View className="gap-3">
@@ -260,7 +274,6 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
             <Text variant="body" className={`flex-1 ${isOn ? 'font-semibold' : ''}`}>
               {choice.name}
             </Text>
-            {choice.supported ? <TaxPill label={t('supported')} tone="success" /> : null}
             <View
               className={`h-5 w-5 items-center justify-center rounded-full border-2 ${
                 isOn ? 'border-primary' : 'border-border'
@@ -296,6 +309,16 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
     </View>
   );
 
+  const yearHint = (value: number) => {
+    const period = taxPeriod(country, value);
+    return isCalendarYear(period)
+      ? t('year_hint', { year: value, next: value + 1 })
+      : taxText('year_hint', {
+          start: formatTaxDate(period.start),
+          end: formatTaxDate(period.end),
+        });
+  };
+
   const renderYear = () => {
     const years = country?.years ?? [];
     return (
@@ -324,10 +347,7 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
                     ) : null}
                   </View>
                   <Text variant="caption" tone="muted">
-                    {t('year_hint', {
-                      year: option.year,
-                      next: option.year + 1,
-                    })}
+                    {yearHint(option.year)}
                   </Text>
                 </View>
                 {isOn ? <CircleCheck size={20} color={themeColors.primary} /> : null}
@@ -343,22 +363,31 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
   const renderReview = () => {
     const rules = country?.rules(activeYear, answers);
     const filing = country?.filing(activeYear, answers);
-    if (!rules || !filing) return null;
-    const rawAutomatic = rules.lines
-      .filter((line) => line.kind === 'auto')
-      .reduce((total, line) => total + (line.autoAmount ?? 0), 0);
-    const automatic =
-      rules.reliefCap != null ? Math.min(rawAutomatic, rules.reliefCap) : rawAutomatic;
+    if (!country || !rules || !filing) return null;
+    // What the answers alone give; what depends on income shows once it is in.
+    const given = (effect: 'income' | 'tax') =>
+      rules.lines
+        .filter((line) => line.kind === 'auto' && (line.effect ?? 'income') === effect)
+        .reduce((total, line) => total + (line.autoAmount ?? 0), 0);
+    const automatic = Math.min(given('income'), rules.reliefCap ?? Infinity);
+    const credits = given('tax');
     const rows: [string, string][] = [
       [
         t('review_form', {
-          form: filing.form,
+          form: formName(filing),
           date: formatTaxDate(filing.dueDate),
         }),
         '',
       ],
-      [t('review_automatic'), formatTaxMoney(automatic, rules.currency)],
-    ];
+      ...(automatic > 0
+        ? ([[t('review_automatic'), formatTaxMoney(automatic, rules.currency)]] as const)
+        : []),
+      ...(credits > 0
+        ? ([
+            [countryText(country, 'rebatesLabel'), formatTaxMoney(credits, rules.currency)],
+          ] as const)
+        : []),
+    ].map(([label, value]) => [label, value]);
     return (
       <View className="gap-3">
         <View className="overflow-hidden rounded-3xl border border-border/30 bg-card">
@@ -389,7 +418,7 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
         ) : null}
         {blocker ? (
           <View className="rounded-2xl bg-warning/15 px-4 py-3">
-            <Text variant="body">{I18n.t(blocker)}</Text>
+            <Text variant="body">{copyText({ key: blocker })}</Text>
           </View>
         ) : null}
         <Text variant="caption" tone="muted" className="px-1">
@@ -463,7 +492,7 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
             <Text variant="display">{I18n.t('tax_relief.edit_profile')}</Text>
             <View className="h-5" />
             {renderName()}
-            {country?.setupSteps.map((step) => {
+            {setupSteps.map((step) => {
               const Step = step.Component as React.ComponentType<TaxSetupStepProps>;
               return (
                 <View key={step.key}>
@@ -474,7 +503,7 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
             })}
             {blocker ? (
               <View className="mt-4 rounded-2xl bg-warning/15 px-4 py-3">
-                <Text variant="body">{I18n.t(blocker)}</Text>
+                <Text variant="body">{copyText({ key: blocker })}</Text>
               </View>
             ) : null}
           </ScrollView>
@@ -582,7 +611,16 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
           className="gap-2 border-t border-border/20 bg-background px-5 pt-3"
           style={{ paddingBottom: Math.max(insets.bottom, 12) }}
         >
-          {stepKey === 'country' && unsupportedName ? (
+          {stepKey === 'country' && unsupportedName && nothingToClaim ? (
+            <View className="mb-1 gap-2 rounded-2xl bg-primary/10 px-4 py-3">
+              <Text variant="bodyStrong">
+                {taxText(`${nothingToClaim}_title`, { country: unsupportedName })}
+              </Text>
+              <Text variant="body" tone="muted">
+                {taxText(`${nothingToClaim}_body`)}
+              </Text>
+            </View>
+          ) : stepKey === 'country' && unsupportedName ? (
             <View className="mb-1 gap-2 rounded-2xl bg-primary/10 px-4 py-3">
               <Text variant="bodyStrong">
                 {t('unsupported_title', { country: unsupportedName })}

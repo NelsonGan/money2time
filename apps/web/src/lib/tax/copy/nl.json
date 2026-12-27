@@ -1,0 +1,3506 @@
+{
+  "formName": "Formulier {{form}}",
+  "disclaimer": "Dit zijn schattingen op basis van de gepubliceerde regels van {{authority}}. Belastingaftrek doet geen aangifte voor je en vervangt geen advies.",
+  "deadlines": {
+    "instalment": "Termijn {{n}} van {{count}}",
+    "interim": "Tussentijdse betaling",
+    "th_half_year": "Halfjaaraangifte (ภ.ง.ด.94)",
+    "vn_rent_return": "Aangifte huurinkomsten (01/BĐS)",
+    "vn_employer": "Je werkgever regelt de afrekening",
+    "vn_business_return": "Aangifte bedrijfsinkomsten (02/CNKD-TNCN-QTT)",
+    "cn_business_return": "Aangifte voor een bedrijf (经营所得 B表)",
+    "gb_register": "Meld je bij HMRC, als je vorig jaar geen aangifte deed"
+  },
+  "deductions": "Aftrekposten",
+  "estimated": "Geschat",
+  "sections": {
+    "income": "Je inkomen",
+    "more": "Meer aftrekposten",
+    "automatic": "Automatisch",
+    "spending": "Je uitgaven",
+    "statements": "Overzichten en bijdragen",
+    "business": "Bedrijf en verhuur",
+    "adjustments": "Giften en zakat",
+    "sg_adjustments": "Giften en kortingen",
+    "donations": "Giften"
+  },
+  "sectionNotes": {
+    "income": "Op basis van hoe je verdient, uit je profiel. Tik op een rij om iets toe te voegen.",
+    "more": "Minder gebruikelijke aftrekposten. Voeg toe wat voor jou geldt.",
+    "spending": "Bewaar bonnen. Tik op een aftrekpost om te zien wat wel en niet telt.",
+    "statements": "Gebruik je jaaropgaven of loonstroken. Geen bon nodig.",
+    "business": "Bewaar facturen en bonnen; privé- en kapitaaluitgaven tellen niet mee.",
+    "adjustments": "Officiële kwitantie nodig. Verlaagt je belastbaar inkomen of belasting.",
+    "sg_adjustments": "Erkende IPC-donaties (250% aftrek) en Parenthood Tax Rebate (PTR).",
+    "automatic": "Toegepast op basis van je profielantwoorden. Niets toe te voegen.",
+    "donations": "Bewaar van elke gift de officiële kwitantie."
+  },
+  "lines": {
+    "individual": "Persoon",
+    "disabled_self": "Persoon met een beperking",
+    "spouse": "Partner",
+    "alimony": "Alimentatie aan ex-vrouw",
+    "disabled_spouse": "Partner met een beperking",
+    "children": "Kinderen",
+    "epf": "EPF",
+    "life_insurance": "Levensverzekering en takaful",
+    "prs": "Privé-pensioenregeling",
+    "edu_med_insurance": "Studie- en zorgverzekering",
+    "socso": "SOCSO en EIS",
+    "lindung": "Vrijwillige PERKESO LINDUNG",
+    "sspn": "SSPN-sparen",
+    "medical_serious": "Ernstige ziekte",
+    "fertility": "Vruchtbaarheidsbehandeling",
+    "vaccination": "Vaccinatie",
+    "dental": "Tandarts",
+    "checkup": "Check-up en geestelijke gezondheid",
+    "learning_disability": "Leerstoornis (kind)",
+    "postnatal": "Kraamzorg",
+    "breastfeeding": "Borstvoedingsspullen",
+    "breastfeeding_medical": "Borstvoedingsspullen",
+    "parents_medical": "Medisch en zorg voor ouders",
+    "parents_medical_2027": "Medisch en zorg voor ouders",
+    "parents_checkup": "Check-ups en vaccins voor ouders",
+    "disability_equipment": "Hulpmiddelen bij beperking",
+    "education": "Studiekosten (jezelf)",
+    "education_2027": "Studiekosten (jezelf)",
+    "upskilling": "Bijscholingscursussen",
+    "education_tvet": "TVET-opleidingen",
+    "education_course": "Cursussen en bijles voor kinderen",
+    "lifestyle": "Levensstijl",
+    "lifestyle_2027": "Levensstijl",
+    "sports": "Sport",
+    "sports_shoes": "Sportschoenen",
+    "tourism": "Binnenlands toerisme",
+    "childcare": "Kinderopvang",
+    "sustainability": "EV-laden en groen huis",
+    "home_loan_interest": "Rente op lening eerste woning",
+    "business_income": "Bedrijfsinkomsten",
+    "business_expense": "Bedrijfskosten",
+    "rental_income": "Huurinkomsten",
+    "rental_expense": "Verhuurkosten",
+    "donations": "Giften aan erkende instanties",
+    "donations_government": "Giften aan de overheid",
+    "zakat": "Zakat en fitrah",
+    "sg_earned_income": "Arbeidsinkomen",
+    "sg_spouse": "Partner",
+    "sg_spouse_disabled": "Partner (beperking)",
+    "sg_children": "In aanmerking komende kinderen en kinderen met beperking",
+    "sg_wmcr": "Kinderaftrek voor werkende moeder",
+    "sg_wmcr_percent": "Kinderaftrek voor werkende moeder",
+    "sg_wmcr_mixed": "Kinderaftrek voor werkende moeder",
+    "sg_grandparent_caregiver": "Grootouder als verzorger",
+    "sg_parents": "Ouderaftrek",
+    "sg_disabled_siblings": "Aftrek voor broers/zussen (beperking)",
+    "sg_nsman": "NSman-aftrek",
+    "sg_cpf_employee": "CPF (werknemer)",
+    "sg_cpf_self_employed": "CPF en MediSave (zelfstandige)",
+    "sg_cpf_topup_self": "CPF-bijstorting in contanten (zelf)",
+    "sg_cpf_topup_family": "CPF-bijstorting in contanten (familie)",
+    "sg_srs": "SRS-bijdragen",
+    "sg_life_insurance": "Levensverzekering",
+    "sg_employment_expense": "Werkkosten (loondienst)",
+    "sg_rental_expense": "Verhuurkosten",
+    "sg_donations": "Giften (250% aftrek)",
+    "sg_ptr": "Parenthood tax rebate",
+    "hk_basic": "Basisaftrek",
+    "hk_married": "Gehuwdenaftrek",
+    "hk_child": "Kinderaftrek",
+    "hk_single_parent": "Alleenstaandeouderaftrek",
+    "hk_parent": "Ouders en grootouders",
+    "hk_sibling": "Broers en zussen",
+    "hk_disabled": "Aftrek voor eigen beperking",
+    "hk_disabled_dependant": "Naasten met een beperking",
+    "hk_education": "Eigen opleiding",
+    "hk_rent": "Huur",
+    "hk_home_loan": "Hypotheekrente",
+    "hk_mpf": "MPF-bijdragen",
+    "hk_vhis": "Vrijwillige zorgverzekering (VHIS)",
+    "hk_annuity": "Lijfrente en vrijwillige MPF-inleg",
+    "hk_care_home": "Verzorgingshuis voor ouders",
+    "hk_fertility": "Vruchtbaarheidsbehandeling",
+    "hk_work_costs": "Kosten van je baan",
+    "hk_let_interest": "Leningrente op een verhuurde woning",
+    "hk_rental_expense": "Onroerendgoedbelasting en gemiste huur",
+    "hk_donations": "Giften",
+    "vn_self": "Je eigen aftrek",
+    "vn_dependants": "Personen ten laste",
+    "vn_insurance": "Verplichte verzekering",
+    "vn_medical": "Medische kosten",
+    "vn_tuition": "Collegegeld en schoolgeld",
+    "vn_pension_life": "Pensioen en levensverzekering",
+    "vn_voluntary_insurance": "Vrijwillige openbare verzekering",
+    "vn_charity": "Giften",
+    "vn_hardship": "Ramp en ernstige ziekte",
+    "kr_employment": "Werknemersaftrek",
+    "kr_people": "Jij en je gezin",
+    "kr_family_credit": "Kinderen en huwelijk",
+    "kr_pension": "Nationaal pensioen",
+    "kr_social": "Zorg- en werkloosheidsverzekering",
+    "kr_credit_card": "Creditcard",
+    "kr_debit_card": "Pinpas en contantbonnen",
+    "kr_culture": "Cultuur en sport",
+    "kr_market": "Traditionele markten",
+    "kr_transport": "Openbaar vervoer",
+    "kr_housing_savings": "Woningspaarrekening",
+    "kr_jeonse": "Jeonse-lening",
+    "kr_mortgage": "Hypotheekrente",
+    "kr_rent": "Maandelijkse huur",
+    "kr_umbrella": "Gele Paraplu",
+    "kr_growth_fund": "Nationaal groeifonds",
+    "kr_medical_self": "Medisch: jij, 65+, jonge kinderen",
+    "kr_medical_family": "Medisch: rest van het gezin",
+    "kr_fertility": "Vruchtbaarheidsbehandeling",
+    "kr_education_self": "Je eigen opleiding",
+    "kr_education_school": "School en kleuterschool",
+    "kr_education_university": "Collegegeld voor familie",
+    "kr_insurance": "Verzekering",
+    "kr_pension_savings": "Pensioensparen",
+    "kr_irp": "Pensioenrekening (IRP)",
+    "kr_donations": "Giften",
+    "kr_hometown": "Gift aan je geboortestreek",
+    "kr_political": "Politieke gift",
+    "th_expenses": "Kosten van loondienst",
+    "th_senior": "65 jaar of ouder, of met een beperking",
+    "th_self": "Persoonlijke aftrek",
+    "th_spouse": "Partner",
+    "th_children": "Kinderen",
+    "th_parents": "Ouders",
+    "th_disabled": "Personen ten laste met een beperking",
+    "th_social": "Sociale zekerheid",
+    "th_provident_fund": "Voorzieningsfonds",
+    "th_life": "Levensverzekering",
+    "th_health": "Zorgverzekering",
+    "th_parents_health": "Zorgverzekering van je ouders",
+    "th_rmf": "RMF",
+    "th_annuity": "Lijfrenteverzekering",
+    "th_nsf": "Nationaal spaarfonds",
+    "th_thai_esg": "Thai ESG",
+    "th_mortgage": "Rente op woninglening",
+    "th_maternity": "Prenatale zorg en bevalling",
+    "th_solar": "Zonnepanelen op het dak",
+    "th_flood_home": "Overstromingsherstel: woning",
+    "th_flood_car": "Overstromingsherstel: auto",
+    "th_new_home": "Een nieuwe woning bouwen",
+    "th_art": "Thaise kunst",
+    "th_political": "Gift aan een politieke partij",
+    "th_donations_double": "Giften die dubbel tellen",
+    "th_donations": "Andere giften",
+    "jp_employment": "Werknemersaftrek",
+    "jp_basic": "Basisaftrek",
+    "jp_spouse": "Partner",
+    "jp_relatives": "Personen ten laste",
+    "jp_disability": "Beperking",
+    "jp_alone": "Alleenstaande ouder of weduwe",
+    "jp_working_student": "Werkstudent",
+    "jp_social": "Sociale verzekering",
+    "jp_ideco": "iDeCo",
+    "jp_mutual_aid": "Onderlinge hulp voor kleine bedrijven",
+    "jp_life": "Levensverzekering",
+    "jp_life_medical": "Medische en zorgverzekering",
+    "jp_life_pension": "Particuliere pensioenverzekering",
+    "jp_earthquake": "Aardbevingsverzekering",
+    "jp_medical": "Medische kosten",
+    "jp_self_medication": "Zelfmedicatie",
+    "jp_casualty": "Ramp en diefstal",
+    "jp_donations": "Furusato en andere giften",
+    "jp_npo": "Giften aan erkende NPO’s",
+    "jp_home_loan": "Heffingskorting woninglening",
+    "tw_interest": "Bankrente",
+    "tw_dividends": "Dividend",
+    "tw_exemption": "Vrijstellingen",
+    "tw_standard": "Standaardaftrek",
+    "tw_salary": "Loonaftrek",
+    "tw_savings": "Spaaraftrek",
+    "tw_disability": "Beperking",
+    "tw_preschool": "Kinderen tot en met 6 jaar",
+    "tw_care": "Langdurige zorg",
+    "tw_living": "Verschil in basislevensonderhoud",
+    "tw_rent": "Huur",
+    "tw_tuition": "Collegegeld",
+    "tw_social": "Zorg- en sociale verzekering",
+    "tw_insurance": "Leven- en zorgverzekering",
+    "tw_medical": "Medisch en bevalling",
+    "tw_mortgage": "Rente op woninglening",
+    "tw_disaster": "Rampschade",
+    "tw_charity": "Giften aan goede doelen",
+    "tw_government": "Giften aan de overheid",
+    "tw_political": "Politieke giften",
+    "gb_interest": "Spaarrente",
+    "gb_dividends": "Dividend",
+    "gb_personal": "Personal Allowance",
+    "gb_marriage": "Marriage Allowance",
+    "gb_blind": "Blind Person’s Allowance",
+    "gb_subscriptions": "Beroepscontributies",
+    "gb_uniform": "Uniform en gereedschap",
+    "gb_mileage": "Zakelijke mijlen",
+    "gb_travel": "Zakelijke reizen en apparatuur",
+    "gb_home_working": "Thuiswerken",
+    "gb_pension": "Pensioenpremies",
+    "gb_pension_gross": "Pensioen zonder belastingvoordeel",
+    "gb_finance": "Leningrente van een verhuurder",
+    "gb_eis": "EIS-aandelen",
+    "gb_seis": "SEIS-aandelen",
+    "gb_vct": "VCT-aandelen",
+    "gb_gift_aid": "Gift Aid-giften",
+    "gb_shares": "Aandelen of grond aan een goed doel",
+    "ie_dividends": "Dividend",
+    "ie_personal": "Persoonlijke heffingskorting",
+    "ie_work_credit": "Heffingskorting werknemer en arbeid",
+    "ie_widowed": "Heffingskorting weduwe of weduwnaar",
+    "ie_single_parent": "Heffingskorting alleenstaande ouder",
+    "ie_home_carer": "Heffingskorting thuiszorger",
+    "ie_incapacitated": "Kind met een arbeidsbeperking",
+    "ie_relatives": "Onderhouden familieleden",
+    "ie_age": "Leeftijdskorting",
+    "ie_blind": "Heffingskorting voor blinden",
+    "ie_landlord": "Aftrek huurinkomsten",
+    "ie_health": "Zorgkosten",
+    "ie_rent": "Huur",
+    "ie_tuition": "Collegegeld",
+    "ie_mortgage": "Hypotheekrente",
+    "ie_employer_insurance": "Zorgverzekering via je werk",
+    "ie_pension": "Pensioenpremies",
+    "ie_flat_rate": "Vaste kostenvergoeding",
+    "ie_remote": "Thuiswerken",
+    "ie_work_costs": "Andere werkkosten",
+    "ie_nursing_home": "Verpleeghuis",
+    "ie_carer": "Een verzorger in dienst",
+    "ie_income_protection": "Inkomensverzekering",
+    "ie_maintenance": "Alimentatie",
+    "us_interest": "Rente en gewoon dividend",
+    "us_dividends": "Gekwalificeerd dividend en winst",
+    "us_standard": "Standaardaftrek",
+    "us_senior": "Aftrek voor ouderen",
+    "us_se_half": "Helft van de zelfstandigenbelasting",
+    "us_qbi": "Aftrek bedrijfsinkomen",
+    "us_children": "Heffingskorting kinderen",
+    "us_earned_income": "Heffingskorting op arbeidsinkomen",
+    "us_charity": "Giften",
+    "us_goods": "Geschonken goederen",
+    "us_mortgage": "Hypotheekrente",
+    "us_salt": "Belastingen van staat en gemeente",
+    "us_medical": "Medische kosten",
+    "us_ira": "Traditionele IRA",
+    "us_student_loan": "Rente op studieschuld",
+    "us_hsa": "Gezondheidsspaarrekening",
+    "us_educator": "Kosten voor leraren",
+    "us_se_health": "Zorgverzekering voor zelfstandigen",
+    "us_se_pension": "SEP IRA",
+    "us_solo_401k": "Solo 401(k)",
+    "us_overtime": "Overwerk",
+    "us_tips": "Fooien",
+    "us_car_loan": "Rente op autolening",
+    "us_child_care": "Kinder- en zorgopvang",
+    "us_college": "Studie: eerste vier jaar",
+    "us_learning": "Andere cursussen",
+    "us_saver": "Heffingskorting voor sparen",
+    "au_standard": "Standaardaftrek",
+    "au_low_income": "Korting voor lage inkomens",
+    "au_worker": "Korting voor werkende Australiërs",
+    "au_senior": "Korting voor ouderen en gepensioneerden",
+    "au_small_business": "Korting voor kleine bedrijven",
+    "au_zone": "Zonekorting",
+    "au_home": "Thuiswerken",
+    "au_car": "Auto voor je werk",
+    "au_travel": "Zakelijke reizen",
+    "au_clothing": "Werkkleding en wassen",
+    "au_study": "Cursussen voor je baan",
+    "au_tools": "Gereedschap, telefoon en andere kosten",
+    "au_union": "Vakbonds- en beroepscontributie",
+    "au_tax_agent": "Belastingadviseur",
+    "au_super": "Persoonlijk pensioen (super)",
+    "au_income_protection": "Inkomensverzekering",
+    "au_investment_costs": "Beleggingskosten",
+    "au_donations": "Giften",
+    "au_political": "Politieke giften",
+    "au_spouse_super": "Super voor je partner",
+    "au_benefits": "Uitkeringen van de overheid",
+    "au_private_health": "Particuliere zorgverzekering",
+    "au_franking": "Franking-heffingskorting",
+    "ca_basic": "Basisbedrag persoonlijke aftrek",
+    "ca_employment": "Werknemersbedrag Canada",
+    "ca_contributions": "CPP en EI",
+    "ca_cpp": "CPP-uitbreiding",
+    "ca_spouse": "Bedrag voor partner",
+    "ca_eligible": "Persoon ten laste",
+    "ca_age": "Leeftijdsbedrag",
+    "ca_pension": "Pensioenbedrag",
+    "ca_disability": "Bedrag voor beperking",
+    "ca_manitoba": "Gezinsuitkering Manitoba",
+    "ca_saskatchewan": "Gezinsbedragen Saskatchewan",
+    "ca_home_buyers": "Bedrag voor huiskopers",
+    "ca_workers_benefit": "Toeslag voor werkenden",
+    "ca_rrsp": "RRSP",
+    "ca_fhsa": "Spaarrekening eerste woning",
+    "ca_child_care": "Kinderopvang",
+    "ca_union": "Vakbonds- en beroepscontributie",
+    "ca_home_office": "Thuiskantoor",
+    "ca_moving": "Verhuizen voor werk",
+    "ca_investment_costs": "Beleggingskosten",
+    "ca_medical": "Medische kosten",
+    "ca_training": "Canadese opleidingskorting",
+    "ca_tuition": "Collegegeld",
+    "ca_student_loan": "Rente op studieschuld",
+    "ca_accessibility": "Toegankelijke woning",
+    "ca_dividends": "Heffingskorting dividend",
+    "ca_educator": "Schoolbenodigdheden",
+    "ca_support_worker": "Heffingskorting zorgmedewerkers",
+    "ca_donations": "Giften",
+    "ca_political": "Politieke giften",
+    "de_work_lump": "Werknemersforfait",
+    "de_special_lump": "Forfait bijzondere uitgaven",
+    "de_single_parent": "Aftrek alleenstaande ouder",
+    "de_disability": "Forfait beperking",
+    "de_carer": "Forfait mantelzorger",
+    "de_students": "Kinderen in opleiding",
+    "de_children": "Kinderaftrek",
+    "de_commute": "Woon-werkverkeer",
+    "de_home_office": "Thuiswerken",
+    "de_work_costs": "Werkapparatuur en cursussen",
+    "de_second_home": "Tweede woning voor werk",
+    "de_union": "Vakbondscontributie",
+    "de_pension": "Bijdragen wettelijk pensioen",
+    "de_basisrente": "Basisrente (Rürup)",
+    "de_health": "Zorgverzekering",
+    "de_care": "Zorgverzekering voor langdurige zorg",
+    "de_insurance": "Andere verzekeringen",
+    "de_church_tax": "Betaalde kerkbelasting",
+    "de_childcare": "Kinderopvang",
+    "de_school": "Schoolgeld",
+    "de_first_training": "Eerste opleiding of studie",
+    "de_medical": "Medische kosten",
+    "de_support": "Onderhoud van familieleden",
+    "de_household": "Hulp in huis",
+    "de_craftsmen": "Vakmensen",
+    "de_energy": "Energiebesparende renovatie",
+    "de_energy_2027": "Energiebesparende renovatie",
+    "de_donations": "Giften",
+    "de_party": "Giften aan partijen",
+    "fr_ten": "Tien procent voor werkkosten",
+    "fr_pension_ten": "Tien procent op pensioenen",
+    "fr_elder": "65 jaar of ouder, of met een beperking",
+    "fr_family": "Gezinsquotiënt",
+    "fr_rebate": "Korting bij lage belasting",
+    "fr_real_costs": "Werkelijke werkkosten",
+    "fr_home_help": "Hulp in huis",
+    "fr_childcare": "Kinderopvang buitenshuis",
+    "fr_plan": "Pensioenplan (PER)",
+    "fr_maintenance": "Alimentatie",
+    "fr_adult_child": "Onderhoud van volwassen kinderen",
+    "fr_union": "Vakbondscontributie",
+    "fr_sme": "Aandelen in kleine bedrijven",
+    "fr_gifts_aid": "Giften aan hulporganisaties",
+    "fr_gifts": "Andere giften",
+    "fr_party": "Politieke partijen",
+    "fr_care_home": "Verzorgingshuis",
+    "nl_general": "Algemene heffingskorting",
+    "nl_labour": "Arbeidskorting",
+    "nl_parent": "Inkomensafhankelijke combinatiekorting",
+    "nl_elderly": "Ouderenkorting",
+    "nl_elderly_single": "Alleenstaande ouderenkorting",
+    "nl_self_employed": "Zelfstandigenaftrek",
+    "nl_small_business": "MKB-winstvrijstelling",
+    "nl_mortgage": "Hypotheekrente",
+    "nl_commute": "Openbaar vervoer naar werk",
+    "nl_annuity": "Lijfrente",
+    "nl_disability": "Arbeidsongeschiktheidsverzekering",
+    "nl_medical": "Artsen en tandartsen",
+    "nl_medicine": "Medicijnen, hulpmiddelen en vervoer",
+    "nl_gifts": "Gewone giften",
+    "nl_gifts_periodic": "Periodieke giften",
+    "nl_alimony": "Partneralimentatie",
+    "nl_weekend_care": "Gehandicapt familielid thuis",
+    "es_savings": "Rente, dividend en winst",
+    "es_flat_costs": "Forfaitaire werkkosten",
+    "es_work_cut": "Vermindering bij lager loon",
+    "es_joint": "Gezamenlijke aangifte",
+    "es_minimum": "Persoonlijk en gezinsminimum",
+    "es_low_wage": "Heffingskorting laag loon",
+    "es_maternity": "Heffingskorting moederschap",
+    "es_large_family": "Heffingskorting groot gezin",
+    "es_social": "Sociale zekerheid",
+    "es_union": "Vakbondscontributie",
+    "es_college": "Contributie beroepsorganisatie",
+    "es_legal": "Juridische kosten tegen je werkgever",
+    "es_pension": "Pensioenplan",
+    "es_company_plan": "Bedrijfspensioenplan",
+    "es_maintenance": "Alimentatie aan een ex-partner",
+    "es_rent": "Huur",
+    "es_insulation": "Isolatiewerken",
+    "es_energy": "Energiebesparende renovatie",
+    "es_building": "Renovatie van het gebouw",
+    "es_solar": "Zonnepanelen",
+    "es_solar_building": "Gedeelde zonnepanelen",
+    "es_electric_car": "Elektrische auto",
+    "es_charger": "Laadpunt",
+    "es_startup": "Aandelen in een start-up",
+    "es_old_mortgage": "Woning gekocht vóór 2013",
+    "es_donations": "Giften",
+    "es_party": "Partijlidmaatschap",
+    "es_regional": "Regionale heffingskortingen",
+    "es_nursery": "Kinderopvang",
+    "it_work": "Heffingskorting voor werk of pensioen",
+    "it_wedge": "Extra heffingskorting voor werknemers",
+    "it_spouse": "Partner",
+    "it_children": "Kinderen van 21 tot 29",
+    "it_parents": "Ouders thuis",
+    "it_tenant": "Heffingskorting huurder",
+    "it_medical": "Medische kosten",
+    "it_mortgage": "Hypotheekrente",
+    "it_renovation": "Renovatie, hoofdverblijf",
+    "it_renovation_other": "Renovatie, andere woningen",
+    "it_furniture": "Meubels en apparaten",
+    "it_furniture_old": "Meubels gekocht vóór 2024",
+    "it_school": "School",
+    "it_creche": "Crèche",
+    "it_sport": "Sport van kinderen",
+    "it_university": "Universiteit",
+    "it_student_rent": "Studentenhuur",
+    "it_transport": "Abonnementen openbaar vervoer",
+    "it_insurance": "Leven- en ongevallenverzekering",
+    "it_vet": "Dierenarts",
+    "it_carer": "Zorgverlener",
+    "it_donations": "Giften",
+    "it_volunteers": "Vrijwilligersorganisaties",
+    "it_aid": "Rampen en noodhulp",
+    "it_party": "Politieke partijen",
+    "it_pension_fund": "Pensioenfonds",
+    "it_contributions": "Sociale premies",
+    "it_domestic": "Huishoudelijk personeel",
+    "it_church": "Kerken",
+    "pt_specific": "Specifieke aftrek",
+    "pt_subsistence": "Bestaansminimum",
+    "pt_jovem": "IRS Jovem",
+    "pt_children": "Kinderen",
+    "pt_parents": "Ouders thuis",
+    "pt_disability": "Beperking",
+    "pt_general": "Dagelijkse uitgaven",
+    "pt_health": "Gezondheid",
+    "pt_education": "Onderwijs",
+    "pt_student_rent": "Studentenhuur",
+    "pt_rent": "Huur",
+    "pt_loan": "Hypotheekrente",
+    "pt_invoice_vat": "Btw op facturen",
+    "pt_ppr": "Pensioensparen (PPR)",
+    "pt_care_home": "Verzorgingshuis",
+    "pt_alimony": "Kinder- en partneralimentatie",
+    "pt_domestic": "Huishoudelijke hulp",
+    "pt_donations": "Giften",
+    "pt_disability_education": "Onderwijs bij een beperking",
+    "pt_union": "Vakbondscontributie",
+    "pt_order": "Beroepsorde",
+    "pt_self_social": "Sociale zekerheid voor je bedrijf",
+    "id_free": "Belastingvrij bedrag (PTKP)",
+    "id_job": "Werkkosten",
+    "id_pension": "JHT en JP",
+    "id_own_pension": "Zelf betaald pensioen",
+    "id_zakat": "Zakat",
+    "id_religious": "Verplichte religieuze giften",
+    "ph_pera": "PERA",
+    "ph_bonus": "Dertiende maand en bonussen",
+    "ph_contributions": "SSS, PhilHealth en Pag-IBIG",
+    "ph_union": "Vakbondscontributie",
+    "ph_small_benefits": "Kleine voordelen",
+    "ph_donations": "Giften",
+    "ph_standard": "Standaardaftrek",
+    "ph_flat_free": "Belastingvrije omzet",
+    "pl_costs": "Werknemerskosten",
+    "pl_free_pay": "Belastingvrij loon",
+    "pl_child_relief": "Aftrek voor kinderen",
+    "pl_social": "Sociale premies",
+    "pl_own_social": "Sociale zekerheid voor je bedrijf",
+    "pl_own_health": "Zorgpremies",
+    "pl_author": "Kosten voor auteurs",
+    "pl_tickets": "Abonnementen",
+    "pl_union": "Vakbondscontributie",
+    "pl_ikze": "IKZE",
+    "pl_internet": "Internet",
+    "pl_thermo": "Energiewerken aan je woning",
+    "pl_rehab": "Kosten bij een beperking",
+    "pl_medicines": "Medicijnen bij een beperking",
+    "pl_mortgage": "Rente op een oude woninglening",
+    "pl_donations": "Giften",
+    "pl_church_care": "Liefdadigheid van de kerk",
+    "se_capital": "Rente, dividend en winst",
+    "se_basic": "Basisaftrek",
+    "se_job": "Heffingskorting werk",
+    "se_pension_fee": "Heffingskorting pensioenpremie",
+    "se_earned": "Heffingskorting arbeidsinkomen",
+    "se_region": "Regionale vermindering",
+    "se_travel": "Reizen naar je werk",
+    "se_work_costs": "Andere werkkosten",
+    "se_away": "Werk buiten je woonplaats",
+    "se_business_trips": "Zakenreizen",
+    "se_pension": "Pensioensparen",
+    "se_support": "Onderhoud van een ex-partner",
+    "se_interest": "Rente op leningen",
+    "se_unemployment": "Werkloosheidsfonds",
+    "se_gifts": "Giften",
+    "se_rut": "Huishoudelijke diensten (RUT)",
+    "se_rot": "Woningreparaties (ROT)",
+    "se_solar": "Zonnepanelen",
+    "se_charger": "Accu en laadpunt",
+    "no_savings": "Ontvangen rente",
+    "no_dividends": "Dividend en aandelenwinst",
+    "no_allowance": "Persoonlijke aftrek",
+    "no_flat": "Minimumaftrek",
+    "no_north": "Aftrek voor het noorden",
+    "no_young": "Werkaftrek voor jongeren",
+    "no_pension": "Heffingskorting pensioen",
+    "no_interest": "Rente op leningen",
+    "no_childcare": "Kinderopvang",
+    "no_ips": "Pensioensparen (IPS)",
+    "no_donations": "Giften",
+    "no_work_costs": "Werkelijke werkkosten",
+    "no_union": "Vakbondscontributie",
+    "no_travel": "Reizen naar werk en naar huis",
+    "no_lodging": "Elders wonen voor werk",
+    "no_work_pension": "Pensioen via je werk",
+    "no_bsu": "Woningsparen (BSU)",
+    "dk_savings": "Ontvangen rente",
+    "dk_dividends": "Dividend en aandelenwinst",
+    "dk_personal": "Persoonlijke aftrek",
+    "dk_employment": "Werkaftrek",
+    "dk_job": "Baanaftrek",
+    "dk_single_parent": "Aftrek alleenstaande ouder",
+    "dk_senior": "Aftrek voor ouderen",
+    "dk_pension_extra": "Extra pensioenaftrek",
+    "dk_commute_extra": "Extra aftrek woon-werkverkeer",
+    "dk_interest_relief": "Renteaftrek",
+    "dk_green": "Groene cheque",
+    "dk_pension": "Particulier pensioen (ratepension)",
+    "dk_interest": "Rente op leningen",
+    "dk_commuting": "Woon-werkverkeer",
+    "dk_union": "Vakbondscontributie",
+    "dk_akasse": "Werkloosheidsverzekering",
+    "dk_services": "Hulp in huis",
+    "dk_renovation": "Groene renovatie",
+    "dk_exercise": "Sport en muzieklessen",
+    "dk_work_costs": "Andere werkkosten",
+    "dk_travel": "Zakenreizen en dubbele huishouding",
+    "dk_child_support": "Kinderalimentatie",
+    "dk_spouse_support": "Onderhoud van een ex-partner",
+    "dk_charity": "Giften",
+    "tr_contributions": "Sociale zekerheid",
+    "tr_minimum_wage": "Vrijstelling minimumloon",
+    "tr_disability": "Aftrek voor beperking",
+    "tr_rent_free": "Belastingvrije huur",
+    "tr_rent_costs": "Forfaitaire kosten van verhuur",
+    "tr_insurance": "Zorg- en persoonlijke verzekering",
+    "tr_life": "Levensverzekering met sparen",
+    "tr_union": "Vakbondscontributie",
+    "tr_education": "Onderwijs",
+    "tr_health": "Gezondheid",
+    "tr_donations": "Giften",
+    "tr_donations_full": "Giften zonder limiet",
+    "tr_bagkur": "Bağ-Kur",
+    "tr_export": "Diensten voor klanten in het buitenland",
+    "ua_rent": "Ontvangen huur",
+    "ua_rent_before": "Huur vóór 23 oktober 2026",
+    "ua_benefit": "Sociale belastingkorting (ПСП)",
+    "ua_education": "Onderwijs",
+    "ua_mortgage": "Hypotheekrente",
+    "ua_life": "Levensverzekering en pensioen",
+    "ua_life_family": "Levensverzekering en pensioen gezin",
+    "ua_rent_home": "Huur",
+    "ua_housing": "Betaalbare woning",
+    "ua_fertility": "Vruchtbaarheidsbehandeling",
+    "ua_adoption": "Adoptie",
+    "ua_vehicle": "Voertuigaanpassing",
+    "ua_donations": "Giften",
+    "br_flat": "Vereenvoudigde aftrek",
+    "br_dependants": "Personen ten laste",
+    "br_senior": "Pensioen vanaf 65",
+    "br_reduction": "Vermindering bij lager inkomen",
+    "br_inss": "INSS",
+    "br_health": "Gezondheid",
+    "br_education": "Onderwijs",
+    "br_pension": "Particulier pensioen (PGBL)",
+    "br_alimony": "Alimentatie",
+    "br_funds": "Fondsen voor kinderen en ouderen, cultuur",
+    "br_sport": "Sportprojecten",
+    "mx_exempt": "Vrijgesteld loon",
+    "mx_blind": "Vaste 35% van de huur",
+    "mx_dividends": "Dividend",
+    "mx_predial": "Onroerendgoedbelasting",
+    "mx_medical": "Medische kosten",
+    "mx_glasses": "Brillen",
+    "mx_insurance": "Zorgverzekering",
+    "mx_mortgage": "Hypotheekrente",
+    "mx_bus": "Schoolbus",
+    "mx_funeral": "Uitvaart",
+    "mx_donations": "Giften",
+    "mx_tuition": "Particuliere school",
+    "mx_retirement": "Pensioensparen",
+    "mx_savings": "Bijzondere spaarrekeningen",
+    "mx_disability": "Kosten van een beperking",
+    "in_standard": "Standaardaftrek",
+    "in_repairs": "Dertig procent van de huur",
+    "in_disability": "Beperking",
+    "in_dependant_care": "Zorg voor familie met een beperking",
+    "in_first_home_loan": "Extra rente voor een eerste woning",
+    "in_vehicle_loan": "Lening voor een elektrisch voertuig",
+    "in_rebate": "Korting",
+    "in_savings": "Sparen en verzekering (80C)",
+    "in_rent": "Huur",
+    "in_health": "Zorgverzekering",
+    "in_health_parents": "Zorgverzekering voor ouders",
+    "in_home_loan": "Rente op woninglening",
+    "in_municipal_tax": "Gemeentelijke belasting",
+    "in_let_interest": "Leningrente op een verhuurde woning",
+    "in_nps": "Extra NPS",
+    "in_nps_employer": "NPS van de werkgever",
+    "in_education_loan": "Rente op studielening",
+    "in_deposit_interest": "Rente op deposito’s",
+    "in_illness": "Ernstige ziekte",
+    "in_donations": "Giften",
+    "in_donations_full": "Giften aan nationale fondsen",
+    "in_professional_tax": "Beroepsbelasting",
+    "in_child_allowance": "Kindertoelagen",
+    "cn_basic": "Basisaftrek",
+    "cn_children": "Kinderen",
+    "cn_elders": "Ouders van 60 jaar of ouder",
+    "cn_rent": "Huur",
+    "cn_loan": "Lening eerste woning",
+    "cn_study": "Vervolgstudie",
+    "cn_bonus": "Jaarlijkse bonus",
+    "cn_contributions": "Sociale verzekering en woonfonds",
+    "cn_pension": "Persoonlijk pensioen",
+    "cn_illness": "Ernstige ziekte",
+    "cn_health_insurance": "Fiscaal gunstige zorgverzekering",
+    "cn_annuity": "Pensioen via werk",
+    "cn_donations": "Giften",
+    "nz_earner": "Heffingskorting onafhankelijke verdiener",
+    "nz_donations": "Giften",
+    "nz_family_boost": "FamilyBoost",
+    "nz_income_protection": "Inkomensverzekering",
+    "nz_tax_agent": "Belastingadviseur",
+    "nz_investment_costs": "Beleggingskosten",
+    "nz_imputation": "Imputatiekortingen",
+    "jp_disaster": "Opruimen na een ramp",
+    "th_gpf": "Overheidspensioenfonds (GPF)",
+    "th_spouse_life": "Levensverzekering van je partner",
+    "de_spouse_work": "Werkkosten van je partner",
+    "de_riester": "Riester-contract",
+    "pl_internet_last": "Internet, tweede jaar",
+    "fr_spouse_costs": "Werkkosten van je partner",
+    "mx_subsidy": "Werkgelegenheidssubsidie",
+    "mx_business_income": "Bedrijfsinkomsten",
+    "ph_donations_full": "Giften die volledig meetellen",
+    "es_disabled_family": "Beperking in het gezin",
+    "us_scholarship": "Giften voor schoolbeurzen",
+    "id_borne": "Belasting die de staat betaalt",
+    "kr_insurance_disabled": "Verzekering bij een beperking",
+    "kr_religious": "Religieuze giften",
+    "se_rental_income": "Huur",
+    "ie_widowed_parent": "Korting weduwe/weduwnaar met kind",
+    "it_pay_bonus": "Bonussen voor lager loon",
+    "de_alimony": "Onderhoud van een ex-partner",
+    "it_alimony": "Onderhoud van een ex-partner",
+    "it_disabled_care": "Zorg bij een beperking",
+    "it_music": "Muziek van kinderen",
+    "it_agent": "Makelaar",
+    "it_funeral": "Uitvaart",
+    "it_aids": "Hulpmiddelen bij een beperking",
+    "ca_caregiver": "Bedrag voor mantelzorger",
+    "any_business_income": "Bedrijfsinkomsten",
+    "br_business_expense": "Bedrijfskosten",
+    "fr_rental_expense": "Verhuurkosten",
+    "br_rental_expense": "Verhuurkosten",
+    "tr_business_income": "Bedrijfsinkomsten",
+    "tr_rental_expense": "Verhuurkosten",
+    "any_business_expense": "Bedrijfskosten",
+    "no_rental_income": "Huurinkomsten",
+    "any_rental_income": "Huurinkomsten",
+    "vn_rental_income": "Huurinkomsten",
+    "cn_rental_income": "Huurinkomsten",
+    "cn_repairs": "Reparaties aan wat je verhuurt",
+    "ie_rental_expense": "Verhuurkosten",
+    "any_rental_expense": "Verhuurkosten"
+  },
+  "lineNotes": {
+    "individual": {
+      "allowed": "Fiscaal inwoners van Maleisië (182+ dagen in Maleisië)\nAutomatisch één keer per aangifte toegepast",
+      "notAllowed": "Niet-inwoners (belast tegen een vast tarief van 30% zonder aftrekposten)"
+    },
+    "disabled_self": {
+      "allowed": "Personen geregistreerd als OKU bij JKM\nBovenop de persoonlijke basisaftrek",
+      "notAllowed": "Niet-geregistreerde beperkingen zonder JKM OKU-kaart"
+    },
+    "spouse": {
+      "allowed": "Wettelijk gehuwde echtgenoot zonder inkomen\nEchtgenoot bij gezamenlijke aangifte",
+      "notAllowed": "Echtgenoot met meer dan RM4.000 buitenlands inkomen (tenzij gehandicapt)\nOngehuwde partners, of een echtgenoot met apart belast inkomen"
+    },
+    "alimony": {
+      "allowed": "Betalingen aan een ex-echtgenote volgens rechterlijk bevel\nBetalingen volgens een formele scheidingsovereenkomst",
+      "notAllowed": "Vrijwillige betalingen zonder formele overeenkomst\nCombineren met de echtgenootaftrek"
+    },
+    "disabled_spouse": {
+      "allowed": "Echtgenoot geregistreerd als OKU bij JKM\nBovenop de echtgenootaftrek",
+      "notAllowed": "Niet-geregistreerde beperkingen zonder JKM OKU-kaart\nClaimen zonder recht op echtgenootaftrek"
+    },
+    "children": {
+      "allowed": "Ongehuwde kinderen onder de 18\n18+ in voltijd vooropleiding, diploma of graad\nGehandicapte kinderen (elke leeftijd, hoger tarief bij studie)",
+      "notAllowed": "Gehuwde kinderen of kinderen met inkomen boven de aftrek\nBeide ouders die volledige aftrek claimen voor hetzelfde kind"
+    },
+    "epf": {
+      "allowed": "Verplichte werknemers-EPF op je EA-formulier\nVrijwillige EPF-bijdragen (bijv. i-Saraan, eigen storting)",
+      "notAllowed": "Werkgeversdeel van EPF\nBijdragen betaald namens iemand anders"
+    },
+    "life_insurance": {
+      "allowed": "Premies levensverzekering of familie-takaful (zelf, partner, kind)\nVrijwillige EPF-stortingen boven de EPF-limiet",
+      "notAllowed": "Alleen medische of reisverzekeringen\nPolissen voor ouders of broers/zussen"
+    },
+    "prs": {
+      "allowed": "Stortingen in een erkend Private Retirement Scheme (PRS)\nPremies voor erkende uitgestelde lijfrente",
+      "notAllowed": "Beleggingsfondsen, aandelen of termijndeposito's\nNiet-erkende particuliere spaarplannen"
+    },
+    "edu_med_insurance": {
+      "allowed": "Ziektekosten- & zorgverzekering (medical card)\nStudieverzekering voor jou, partner of kind",
+      "notAllowed": "Reis-, auto-, woon- of ongevallenverzekering\nPolissen voor ouders of broers/zussen"
+    },
+    "socso": {
+      "allowed": "Werknemersbijdragen SOCSO (PERKESO)\nBijdragen Employment Insurance System (EIS)",
+      "notAllowed": "Werkgeversdeel van SOCSO of EIS\nBoetes voor te late betaling of overige inhoudingen"
+    },
+    "lindung": {
+      "allowed": "Vrijwillige PERKESO LINDUNG 24 Jam-bijdragen\nVrijwillige LINDUNG Kendiri in niet-verplichte sectoren",
+      "notAllowed": "Verplichte SOCSO of LINDUNG Kendiri (claim onder SOCSO & EIS)\nPrivé-ongevallenverzekeringen"
+    },
+    "sspn": {
+      "allowed": "Jaarlijkse nettostortingen in SSPN voor je kind\nOpnames voor hoger onderwijs worden niet afgetrokken",
+      "notAllowed": "Opgenomen stortingen voor niet-educatieve doeleinden\nClaimen als jij niet de rekeningstorter bent"
+    },
+    "medical_serious": {
+      "allowed": "Door arts bevestigde ernstige ziekten (kanker, hart, nieren, beroerte)\nZiekenhuisopname, operatie & specialistische medicatie (zelf, partner, kind)",
+      "notAllowed": "Gewone huisartsbezoeken voor lichte klachten\nVitamines, supplementen of cosmetische chirurgie\nBedragen al vergoed door verzekering of werkgever"
+    },
+    "fertility": {
+      "allowed": "IVF, IUI en vruchtbaarheidsconsulten bij specialisten\nBehandeling voor jou of je echtgenoot (alleen gehuwde stellen)",
+      "notAllowed": "Behandeling als je ongehuwd bent\nNiet-bewezen supplementen of niet-medische middelen\nVergoede medische kosten"
+    },
+    "vaccination": {
+      "allowed": "NPRA-geregistreerde vaccins (griep, HPV, hepatitis, pneumokokken)\nVaccins voor jou, je partner of je kind",
+      "notAllowed": "Niet-geregistreerde vaccins of andere injecties\nVaccins betaald voor ouders (gebruik Check-ups ouders)"
+    },
+    "dental": {
+      "allowed": "Tandartscontroles, tandsteen verwijderen & polijsten\nVullingen, extracties, wortelkanaalbehandelingen, kunstgebitten & beugels door een geregistreerde tandarts",
+      "notAllowed": "Tandenborstels, tandpasta of tandverzorgingssets voor thuis\nBedragen vergoed door verzekering of werkgever"
+    },
+    "checkup": {
+      "allowed": "Volledige medische check-ups & bloed- of ziektescreening\nZelftests & consulten geestelijke gezondheid bij erkende specialisten",
+      "notAllowed": "Losse huisartsbezoeken voor lichte verkoudheden\nNiet-gecertificeerde lifecoaching of wellnesspakketten"
+    },
+    "learning_disability": {
+      "allowed": "Onderzoek & diagnose in Maleisië voor kind van 18 jaar of jonger\nVroege interventie & therapie (logopedie, ergotherapie, autisme, ADHD)",
+      "notAllowed": "Diensten buiten Maleisië of voor kinderen ouder dan 18\nRegulier schoolgeld of niet-gecertificeerde bijles"
+    },
+    "postnatal": {
+      "allowed": "Kraamzorg in een geregistreerd kraamcentrum (confinement centre)\nErkende kraamzorg of verpleging aan huis",
+      "notAllowed": "Niet-geregistreerde oppassers of huishoudelijke hulpen\nBabykleding, flesvoeding of gewone boodschappen"
+    },
+    "breastfeeding": {
+      "allowed": "Borstkolfset, koelelementen, moedermelkzakjes & koeltas\nWerkende moeders met een kind van 2 jaar of jonger (eens per 2 jaar)",
+      "notAllowed": "Flesvoeding, flesjes, sterilisatoren of voedingskleding\nGezamenlijke aangifte op naam van je echtgenoot"
+    },
+    "breastfeeding_medical": {
+      "allowed": "Borstkolfset, koelelementen, moedermelkzakjes & koeltas\nVoor een kind van 2 jaar of jonger (telt mee binnen het medische plafond)",
+      "notAllowed": "Flesvoeding, babyflesjes, sterilisatoren of voedingskleding\nClaims voor kinderen ouder dan 2 jaar"
+    },
+    "parents_medical": {
+      "allowed": "Door arts bevestigde medische, tandheelkundige & speciale zorg in Maleisië\nGeregistreerde verzorger of verpleeghuis voor ouders of grootouders",
+      "notAllowed": "Behandeling buiten Maleisië of zonder doktersverklaring\nAlgemene kosten van levensonderhoud, zakgeld of supplementen"
+    },
+    "parents_medical_2027": {
+      "allowed": "Medische, tandheelkundige & speciale zorg in Maleisië (door arts bevestigd)\nKosten voor verzorger of verpleeghuis met bonnen (geen doktersbrief nodig)",
+      "notAllowed": "Behandeling of zorg buiten Maleisië\nAlgemene kosten van levensonderhoud, zakgeld of supplementen"
+    },
+    "parents_checkup": {
+      "allowed": "Volledige medische check-ups & bloedscreenings voor ouders\nNPRA-geregistreerde vaccins voor ouders in Maleisië",
+      "notAllowed": "Gewone huisartsbezoeken voor lichte klachten\nVitamines, supplementen of brillen"
+    },
+    "disability_equipment": {
+      "allowed": "Rolstoelen, gehoorapparaten, prothesen & dialyseapparaten\nVoor bij JKM geregistreerde OKU (zelf, partner, kind of ouder)",
+      "notAllowed": "Brillen, contactlenzen of standaard meubels\nHulpmiddelen voor personen niet geregistreerd als OKU bij JKM"
+    },
+    "education": {
+      "allowed": "Opleidingen recht, accountancy, islamitische financiering, techniek, beroeps- of bètavakken\nElke master of PhD aan een erkende instelling (alleen zelf)",
+      "notAllowed": "Bacheloropleidingen in niet-kwalificerende richtingen (bijv. kunst)\nOpleidingen voor je partner of kinderen\nBoeken, laptops of door werkgever betaalde kosten"
+    },
+    "education_2027": {
+      "allowed": "Elke erkende opleiding van certificaat tot PhD in elk vakgebied\nJe eigen collegegeld aan een erkende instelling",
+      "notAllowed": "Niet-erkende instellingen of hobbycursussen\nBoeken, laptops, huisvesting of door werkgever betaalde kosten"
+    },
+    "upskilling": {
+      "allowed": "Door JPK erkende bijscholings- & zelfontwikkelingscursussen\nOfficiële cursuskosten & workshops voor jezelf",
+      "notAllowed": "Niet-geaccrediteerde online video's of hobbyworkshops\nDoor werkgever gesponsorde of vergoede cursussen"
+    },
+    "education_tvet": {
+      "allowed": "Erkende beroeps- en technische TVET-opleidingen\nKwalificerende cursussen voor jou of je partner",
+      "notAllowed": "Niet-erkende workshops of cursussen voor kinderen\nGereedschap, reiskosten of door werkgever vergoede kosten"
+    },
+    "education_course": {
+      "allowed": "Niet-werkgerelateerde cursussen of lessen voor jou of je partner\nSTEM-, kunst-, taal- of religielessen & bijles voor je kind",
+      "notAllowed": "Regulier schoolgeld (gebruik Kinderopvang voor TASKA/TADIKA)\nDoor werkgever betaalde training of privélessen zonder bon"
+    },
+    "lifestyle": {
+      "allowed": "Boeken, e-books, tijdschriften & kranten\nPersoonlijke telefoon, computer of tablet\nInternetrekening op jouw naam & cursussen voor zelfontwikkeling",
+      "notAllowed": "Apparaten voor zakelijk gebruik\nStreamingapps (Netflix, Spotify) & gaming\nAccessoires, reparaties of verlengde garantie"
+    },
+    "lifestyle_2027": {
+      "allowed": "Boeken, persoonlijke telefoon, computer of tablet & thuisinternet\nAI-app-abonnementen op jouw naam\nHuisdieradoptie uit erkend asiel, dierenartsvaccins & sterilisatie",
+      "notAllowed": "Zakelijke apparaten, accessoires of reparaties\nStreaming- & entertainmentabonnementen\nDierenvoer, trimmen, speelgoed of aankoop bij fokkers"
+    },
+    "sports": {
+      "allowed": "Sportuitrusting, sportschoolabonnementen & sporttraining\nHuur van banen of sportfaciliteiten\nInschrijfgeld voor erkende wedstrijden (jezelf & gezin)",
+      "notAllowed": "Sportkleding, zwemkleding of dagelijkse sneakers\nGemotoriseerde tweewielers (e-bikes)\nNiet-erkende fun runs of evenementen"
+    },
+    "sports_shoes": {
+      "allowed": "Hardloopschoenen, zaalschoenen & speciale sportschoenen\nVoor jezelf, je partner of je kind",
+      "notAllowed": "Casual sneakers, leren schoenen of sandalen\nSokken, inlegzolen of alledaags schoeisel"
+    },
+    "tourism": {
+      "allowed": "Toegangskaarten voor Maleisische attracties (musea, dierentuinen, pretparken)\nNationale parken & lokale cultuur- of kunstprogramma's",
+      "notAllowed": "Hotels, resorts, vluchten & benzine\nEten, souvenirs of pakketreizen\nBuitenlandse attracties"
+    },
+    "childcare": {
+      "allowed": "Kosten geregistreerde TASKA of TADIKA (kind van 6 jaar of jonger)\nKosten geregistreerde opvang of BSO (kind van 12 jaar of jonger)",
+      "notAllowed": "Niet-geregistreerde oppassers, nanny's of huishoudelijke hulpen\nBasisschoolgeld, uniformen of schoolvervoer\nBeide ouders die claimen bij gescheiden aangifte"
+    },
+    "sustainability": {
+      "allowed": "Aankoop, installatie, huur of abonnement voor persoonlijke EV-lader\nHuishoudelijke voedselcomposteerder & thuis-CCTV",
+      "notAllowed": "Commerciële of zakelijke EV-laders & CCTV\nZonnepanelen, airco's of gewone huishoudapparaten"
+    },
+    "home_loan_interest": {
+      "allowed": "Hypotheekrente op je eerste woning (SPA getekend 2025-2027)\n3 jaar achter elkaar vanaf het eerste jaar waarin je rente betaalt",
+      "notAllowed": "Aflossing van de hoofdsom, zegelrecht of juridische kosten\nTweede woningen, of een woning die je verhuurt voor inkomsten"
+    },
+    "business_income": {
+      "allowed": "Verkoop, freelancefacturen, advieskosten & commissies\nAlle bruto bedrijfsomzet verdiend in het jaar",
+      "notAllowed": "Salaris uit loondienst (vul in bij Inkomen & betaalde belasting)\nPrivéoverboekingen, leningen of kapitaalinjecties"
+    },
+    "business_expense": {
+      "allowed": "Kosten volledig en uitsluitend voor je bedrijf\nSoftware, kantoorbenodigdheden, reclame, koerier & werkplekkosten",
+      "notAllowed": "Privé- of huishouduitgaven\nKapitaalgoederen (claim in plaats daarvan afschrijving) & boetes"
+    },
+    "rental_income": {
+      "allowed": "Maandelijkse huur & vooruitbetaalde huur dit jaar ontvangen\nKortetermijn-huurinkomsten uit je woning",
+      "notAllowed": "Terugbetaalbare borg & nutswaarborgen\nOpbrengst uit woningverkoop"
+    },
+    "rental_expense": {
+      "allowed": "Onroerendezaakbelasting, erfpacht (quit rent), brandverzekering & hypotheekrente\nReparaties, onderhoud & kosten voor huurincasso",
+      "notAllowed": "Renovaties, upgrades of aankoop van nieuwe meubels\nMakelaars- & juridische kosten om de eerste huurder te vinden"
+    },
+    "donations": {
+      "allowed": "Geldgiften aan door LHDN erkende goede doelen (s44(6)-kwitantie)\nErkende sport-, nationale projecten & wakaf (tot 10% van het inkomen)",
+      "notAllowed": "Crowdfunding, informele acties of niet-erkende doelen\nGiften in natura (kleding, voedsel) of giften zonder officiële kwitantie"
+    },
+    "donations_government": {
+      "allowed": "Geldgiften aan de federale of deelstaatregering\nGeldgiften aan een lokale overheid met officiële kwitantie",
+      "notAllowed": "Belastingen, boetes, aanslagen of wettelijke heffingen\nDonaties aan politieke partijen of giften zonder kwitantie"
+    },
+    "zakat": {
+      "allowed": "Zakat & fitrah betaald aan een officiële religieuze autoriteit\nVerlaagt je te betalen belasting ringgit voor ringgit",
+      "notAllowed": "Informele liefdadigheid (sadaqah) zonder officiële zakat-kwitantie\nTeruggaven boven je werkelijk te betalen belasting"
+    },
+    "sg_earned_income": {
+      "allowed": "Fiscaal inwoners van Singapore met loon- of bedrijfsinkomen\nHoger tarief voor 55+, 60+ of handicap (gemaximeerd op arbeidsinkomen)",
+      "notAllowed": "Niet-inwoners of uitsluitend passief inkomen (huur, rente)\nBedragen boven je werkelijke netto arbeidsinkomen"
+    },
+    "sg_spouse": {
+      "allowed": "Wettelijk gehuwde echtgenoot die bij je woont of door jou wordt onderhouden\nInkomen van de echtgenoot vorig jaar van S$8.000 of minder",
+      "notAllowed": "Echtgenoot met meer dan S$8.000 inkomen, inclusief buitenlands inkomen\nGescheiden echtgenoten, ook als je alimentatie betaalt"
+    },
+    "sg_spouse_disabled": {
+      "allowed": "Wettelijk gehuwde echtgenoot met een lichamelijke of geestelijke beperking\nGeen inkomensgrens voor de echtgenoot",
+      "notAllowed": "Gescheiden echtgenoten of ongehuwde partners\nOok de gewone Spouse Relief claimen"
+    },
+    "sg_children": {
+      "allowed": "Ongehuwd kind onder 16 of voltijd studerend (inkomen ≤ S$8.000)\nOngehuwd gehandicapt kind: S$7.500, geen leeftijds- of inkomensgrens",
+      "notAllowed": "Gehuwde kinderen, of een kwalificerend kind met inkomen boven S$8.000\nMeer dan S$50.000 per kind samen met WMCR"
+    },
+    "sg_wmcr": {
+      "allowed": "Gehuwde, gescheiden of verweduwde werkende moeders\nVast bedrag S$8k / S$10k / S$12k voor Singaporese kinderen geboren vanaf 2024",
+      "notAllowed": "Alleenstaande moeders, vaders of niet-Singaporese kinderen\nUitsluitend passief inkomen zonder arbeidsinkomen"
+    },
+    "sg_wmcr_percent": {
+      "allowed": "Gehuwde, gescheiden of verweduwde werkende moeders\n15% / 20% / 25% van het arbeidsinkomen voor SC-kinderen geboren vóór 2024",
+      "notAllowed": "Alleenstaande moeders, vaders of niet-Singaporese kinderen\nTotale WMCR boven 100% van het arbeidsinkomen"
+    },
+    "sg_wmcr_mixed": {
+      "allowed": "Werkende moeders met SC-kinderen geboren zowel vóór als vanaf 2024\nCombineert percentage- (vóór 2024) en vaste bedrag-schijven (2024+)",
+      "notAllowed": "Alleenstaande moeders, vaders of niet-Singaporese kinderen\nBoven 100% van het arbeidsinkomen of S$50k per kind met QCR/HCR"
+    },
+    "sg_grandparent_caregiver": {
+      "allowed": "Werkende moeder wier ouder of grootouder in Singapore voor het kind zorgt\nSC-kind van 12 jaar of jonger (of gehandicapt); inkomen verzorger ≤ S$8.000",
+      "notAllowed": "Verzorger in het buitenland of met inkomen boven S$8.000\nClaimen voor meer dan één verzorger of niet-SC-kind"
+    },
+    "sg_parents": {
+      "allowed": "Max. 2 ouders of grootouders die in Singapore wonen\n55+ met inkomen van S$8.000 of minder, of gehandicapt (geen leeftijds- of inkomenstoets)\nWonen bij je, of je gaf S$2.000+ aan hen uit",
+      "notAllowed": "Meer dan 2 gezinsleden, of ouders die in het buitenland wonen\nEen ouder delen zonder afspraak over de verdeling"
+    },
+    "sg_disabled_siblings": {
+      "allowed": "Onderhoud van een gehandicapte broer, zus of zwager/schoonzus in Singapore\nMinstens S$2.000 uitgeven als zij niet bij je wonen",
+      "notAllowed": "Broers of zussen die buiten Singapore wonen\nEen broer of zus waarvoor iemand anders al een andere aftrek claimt"
+    },
+    "sg_nsman": {
+      "allowed": "Automatisch toegekend op basis van MINDEF-, SPF- of SCDF-gegevens\nS$1.500-S$5.000 (zelf) of S$750 (SC-echtgenote/ouder)",
+      "notAllowed": "NSman-aftrek voor echtgenote en ouder samen (alleen de hoogste geldt)\nNiet-Singaporese echtgenotes of ouders"
+    },
+    "sg_cpf_employee": {
+      "allowed": "Verplichte werknemers-CPF over gewoon & aanvullend loon\nTot het jaarloonplafond van S$102.000 (automatisch via AIS)",
+      "notAllowed": "Werkgeversbijdragen CPF\nVrijwillige CPF-stortingen (claim onder CPF-contante storting)"
+    },
+    "sg_cpf_self_employed": {
+      "allowed": "Verplichte MediSave-bijdragen\nVrijwillige CPF-bijdragen tot 37% van netto bedrijfsinkomen (max. S$37.740)",
+      "notAllowed": "CPF-bijdragen boven de jaarlijkse CPF-limiet van S$37.740\nBijdragen gedaan voor iemand anders"
+    },
+    "sg_cpf_topup_self": {
+      "allowed": "Contante stortingen op je eigen Special-, Retirement- of MediSave-rekening\nVoltooid uiterlijk 31 december (tot S$8.000)",
+      "notAllowed": "Stortingen gematcht door MRSS of MMSS\nCPF-naar-CPF-overboekingen of stortingen boven Full Retirement Sum / BHS"
+    },
+    "sg_cpf_topup_family": {
+      "allowed": "Contante stortingen uiterlijk 31 dec voor ouders, grootouders, partner of broers/zussen\nInkomen partner of broer/zus ≤ S$8.000 (tenzij gehandicapt)",
+      "notAllowed": "Stortingen gematcht door MRSS of MMSS\nStortingen op CPF-rekeningen van kinderen of voor partner met inkomen boven S$8.000"
+    },
+    "sg_srs": {
+      "allowed": "Vrijwillige stortingen op je SRS-rekening bij DBS, OCBC of UOB\nGedaan uiterlijk 31 december (S$15.300 burger/PR; S$35.700 buitenlander)",
+      "notAllowed": "Stortingen gedaan na 31 december\nBeleggingen gekocht binnen SRS (alleen de geldstorting telt)"
+    },
+    "sg_life_insurance": {
+      "allowed": "Levensverzekeringspremies voor jezelf of je echtgenoot\nAlleen als je verplichte CPF onder S$5.000 ligt",
+      "notAllowed": "Iedereen met S$5.000+ aan verplichte CPF-bijdragen\nPolissen voor je kind, of alleen medische of reisdekking"
+    },
+    "sg_employment_expense": {
+      "allowed": "Niet-vergoede kosten volledig & uitsluitend voor het werk\nVerplichte beroepsverenigingskosten & extra thuiswerk-nutskosten",
+      "notAllowed": "Woon-werkverkeer, maaltijden, werkkleding of vakbondscontributie\nLaptops, telefoons of andere apparatuur, en vergoede kosten"
+    },
+    "sg_rental_expense": {
+      "allowed": "IRAS 15% forfaitaire kosten plus werkelijke hypotheekrente\nOf werkelijke onroerendezaakbelasting, brandverzekering, reparaties, makelaarskosten & rente",
+      "notAllowed": "Eerste renovatie, meubels of kosten voor eerste verhuur\nKapitaalverbeteringen of kosten tijdens eigen bewoning"
+    },
+    "sg_donations": {
+      "allowed": "Geldgiften aan erkende IPC's of de regering van Singapore\nGeeft 250% belastingaftrek, buiten het aftrekplafond van S$80.000",
+      "notAllowed": "Buitenlandse goede doelen of niet-IPC-inzamelingen\nDonaties met tegenprestatie (bijv. concertkaartjes, loterijen)"
+    },
+    "sg_ptr": {
+      "allowed": "Beschikbaar Parenthood Tax Rebate (PTR)-saldo uit myTax Portal\nS$5k (1e), S$10k (2e), S$20k (3e+) voor Singaporese kinderen",
+      "notAllowed": "Niet-Singaporese kinderen\nContante teruggave (ongebruikt saldo schuift door naar volgende jaren)"
+    },
+    "hk_basic": {
+      "allowed": "Iedereen die in Hongkong belasting betaalt over loon",
+      "notAllowed": ""
+    },
+    "hk_married": {
+      "allowed": "Een partner zonder loon\nStellen met een gezamenlijke aanslag",
+      "notAllowed": ""
+    },
+    "hk_child": {
+      "allowed": "Ongehuwde kinderen jonger dan 18\nTot en met 24 jaar bij voltijdonderwijs\nHet dubbele bedrag in de eerste twee belastingjaren",
+      "notAllowed": ""
+    },
+    "hk_single_parent": {
+      "allowed": "Je zorgt als enige of voor het grootste deel voor een kind voor wie je aftrek claimt",
+      "notAllowed": ""
+    },
+    "hk_parent": {
+      "allowed": "Wonen in Hongkong en zijn 55 jaar of ouder\nHet dubbele bedrag als ze bij je wonen",
+      "notAllowed": ""
+    },
+    "hk_sibling": {
+      "allowed": "Ongehuwd en voornamelijk door jou verzorgd, met dezelfde leeftijdsgrenzen als voor kinderen",
+      "notAllowed": ""
+    },
+    "hk_disabled": {
+      "allowed": "Iedereen die recht heeft op de Disability Allowance",
+      "notAllowed": ""
+    },
+    "hk_disabled_dependant": {
+      "allowed": "Familieleden voor wie je aftrek claimt en die recht hebben op de Disability Allowance",
+      "notAllowed": ""
+    },
+    "hk_education": {
+      "allowed": "Lesgeld voor een werkgerelateerde opleiding bij een erkende aanbieder\nExamengeld voor een beroepskwalificatie",
+      "notAllowed": "Hobbycursussen en privélessen\nKosten die je werkgever of een fonds heeft vergoed"
+    },
+    "hk_rent": {
+      "allowed": "Huur van je hoofdverblijf met een afgestempeld huurcontract\nBeheerkosten die in de huur zitten",
+      "notAllowed": "Sociale huurwoningen\nHuur van familie of je eigen bedrijf"
+    },
+    "hk_home_loan": {
+      "allowed": "Jouw deel van de rente voor de woning waarin je woont\nVoor in totaal 20 belastingjaren",
+      "notAllowed": "Aflossingen op de lening\nRente van vóór je verhuizing naar de woning"
+    },
+    "hk_mpf": {
+      "allowed": "Je eigen verplichte bijdrage van 5%\nORSO-bijdragen tot hetzelfde bedrag",
+      "notAllowed": "De 5% van je werkgever\nGewone vrijwillige bijdragen"
+    },
+    "hk_vhis": {
+      "allowed": "Premies voor een gecertificeerd VHIS-plan\nPlannen voor je partner, kinderen, ouders of broers en zussen",
+      "notAllowed": "Zorgverzekering die geen gecertificeerd VHIS-plan is\nHet levensverzekeringsdeel van een polis"
+    },
+    "hk_annuity": {
+      "allowed": "Betalingen op je eigen TVC-rekening\nPremies voor een gecertificeerde uitgestelde lijfrente",
+      "notAllowed": "Gewone vrijwillige MPF-inleg\nLijfrentes die niet gecertificeerd zijn"
+    },
+    "hk_care_home": {
+      "allowed": "Kamer, maaltijden en verpleging in een erkend verzorgingshuis in Hongkong",
+      "notAllowed": "Medische kosten die via het huis worden gefactureerd\nEen ouder voor wie je ook de aftrek claimt"
+    },
+    "hk_fertility": {
+      "allowed": "IVF en bijbehorende onderzoeken en medicijnen bij een erkend centrum in Hongkong, met een ondertekend bewijs van dat centrum",
+      "notAllowed": "Behandeling buiten Hongkong\nEicellen invriezen zonder medische reden"
+    },
+    "hk_work_costs": {
+      "allowed": "Contributie van één beroepsvereniging die je baan vereist\nWassen van een uniform dat je moet dragen",
+      "notAllowed": "Reizen van en naar je werk\nAlles wat je werkgever vergoedt"
+    },
+    "hk_let_interest": {
+      "allowed": "Rente op de lening waarmee je de verhuurde woning hebt gekocht",
+      "notAllowed": "Maanden dat de woning leeg stond of je er zelf woonde\nAflossingen op de lening zelf"
+    },
+    "hk_rental_expense": {
+      "allowed": "Onroerendgoedbelasting die je als eigenaar betaalde\nHuur die je niet meer kunt innen",
+      "notAllowed": "Reparaties en beheerkosten: daarvoor gaat een vijfde van de huur eraf"
+    },
+    "hk_donations": {
+      "allowed": "Geld aan goede doelen op de lijst van de IRD, of aan de overheid voor een goed doel",
+      "notAllowed": "Loterij-, show- en bazaarkaartjes\nGiften onder HK$ 100 in het hele jaar"
+    },
+    "vn_self": {
+      "allowed": "Elke inwoner met loon, voor het hele jaar",
+      "notAllowed": ""
+    },
+    "vn_dependants": {
+      "allowed": "Elke geregistreerde persoon ten laste, voor het hele jaar",
+      "notAllowed": ""
+    },
+    "vn_insurance": {
+      "allowed": "Sociale verzekering, zorgverzekering en werkloosheidsverzekering, ingehouden op je loon",
+      "notAllowed": "Het aandeel van je werkgever"
+    },
+    "vn_medical": {
+      "allowed": "Behandeling in Vietnam die op de lijst van de zorgverzekering staat, voor jou of een persoon ten laste\nDe factuur en de kostenlijst van het ziekenhuis",
+      "notAllowed": "Behandeling die niet op die lijst staat, of in het buitenland\nWat de verzekering of je werkgever betaalde\nEen aangifte die je werkgever afhandelt"
+    },
+    "vn_tuition": {
+      "allowed": "Kosten van kleuterschool tot universiteit, of van een beroepsopleiding\nVoor jou of een persoon ten laste, met factuur",
+      "notAllowed": "Scholen in het buitenland en kosten die geen onderwijskosten zijn\nEen aangifte die je werkgever afhandelt"
+    },
+    "vn_pension_life": {
+      "allowed": "Vrijwillige pensioenpolissen en premies voor levensverzekeringen\nWat je werkgever daarvoor voor je inlegt, telt mee voor de limiet",
+      "notAllowed": "Zorgverzekering en spaarproducten"
+    },
+    "vn_voluntary_insurance": {
+      "allowed": "Vrijwillige sociale verzekering of zorgverzekering die je zelf koopt\nAansprakelijkheidsverzekering die je beroep vereist",
+      "notAllowed": "Particuliere zorgverzekering\nHet deel dat de staat betaalt"
+    },
+    "vn_charity": {
+      "allowed": "Door de staat erkende goededoelen- en studiefondsen\nTehuizen voor kinderen, mensen met een beperking of ouderen",
+      "notAllowed": "Geld dat je rechtstreeks aan een persoon geeft"
+    },
+    "vn_hardship": {
+      "allowed": "Herstel na brand, overstroming of ongeval\nBehandeling van een ernstige ziekte op de lijst, zodra de belastingdienst akkoord is",
+      "notAllowed": "Kosten die je ook als medische kosten claimt\nWat de verzekering dekte"
+    },
+    "kr_employment": {
+      "allowed": "Iedereen met loon, volgens een loonschaal",
+      "notAllowed": ""
+    },
+    "kr_people": {
+      "allowed": "Jijzelf, een partner, ouders en kinderen met weinig inkomen\nMeer bij 70 jaar of ouder, een beperking, of als alleenstaande ouder",
+      "notAllowed": ""
+    },
+    "kr_family_credit": {
+      "allowed": "Kinderen geboren tot en met 2016\nEen geboorte, adoptie of huwelijk in het jaar, als de wet daarvoor iets geeft",
+      "notAllowed": ""
+    },
+    "kr_pension": {
+      "allowed": "Je eigen aandeel, volgens je loonbewijs",
+      "notAllowed": "Het aandeel van je werkgever"
+    },
+    "kr_social": {
+      "allowed": "Je eigen aandeel in de zorgverzekering, de langdurige zorg en de werkloosheidsverzekering",
+      "notAllowed": "Het aandeel van je werkgever"
+    },
+    "kr_credit_card": {
+      "allowed": "Dagelijkse uitgaven boven een kwart van je loon\nDe kaarten van je partner, ouders en kinderen, als zij weinig verdienen\nVanaf 2027 ook bus- en treinkaartjes",
+      "notAllowed": "Nutsvoorzieningen, belastingen en nieuwe auto’s\nSchoolgeld, uitgaven in het buitenland of de kaart van een broer of zus"
+    },
+    "kr_debit_card": {
+      "allowed": "Pinpassen en contant geld met een contantbon (현금영수증)\nVanaf 2027 ook bus- en treinkaartjes",
+      "notAllowed": "Nutsvoorzieningen, belastingen en nieuwe auto’s\nWat je al als huur of verzekering meetelt"
+    },
+    "kr_culture": {
+      "allowed": "Boeken, films, voorstellingen en musea\nEntree voor sportschool en zwembad",
+      "notAllowed": "Lessen en personal training\nBoeken die je betaalde met een kaart die hierboven al meetelt\nHet hogere tarief in 2026, bij loon boven ₩ 70 miljoen"
+    },
+    "kr_market": {
+      "allowed": "Aankopen op een geregistreerde traditionele markt",
+      "notAllowed": "Supermarkten en webwinkels"
+    },
+    "kr_transport": {
+      "allowed": "Bussen, metro en treinen",
+      "notAllowed": "Taxi’s en vliegtickets"
+    },
+    "kr_housing_savings": {
+      "allowed": "Stortingen op een 주택청약종합저축-rekening",
+      "notAllowed": "Een rekening die vroegtijdig is opgeheven\nEen huishouden met een eigen woning, of loon boven ₩ 70 miljoen"
+    },
+    "kr_jeonse": {
+      "allowed": "Aflossingen en rente op een lening voor je borg",
+      "notAllowed": "Een lening die meer dan drie maanden na je verhuizing is afgesloten"
+    },
+    "kr_mortgage": {
+      "allowed": "Rente op je eigen lening voor je enige woning",
+      "notAllowed": "Aflossingen op de lening zelf\nEen tweede woning, of een woning boven de prijsgrens\nVanaf 2027 een nieuwe lening voor een woning waarin je niet woont"
+    },
+    "kr_rent": {
+      "allowed": "Huur voor een flat, officetel of goshiwon waar je staat ingeschreven\nOverschrijvingen en het huurcontract als bewijs\nVanaf 2027 krijgen jonge werknemers 17%, dat telt hier niet mee",
+      "notAllowed": "De borg\nLoon boven ₩ 80 miljoen, of inkomen van alle soorten boven ₩ 70 miljoen\nEen woning groter dan 85 m² met een officiële prijs boven ₩ 400 miljoen\nHuur die al als kaartuitgave meetelt"
+    },
+    "kr_umbrella": {
+      "allowed": "Betalingen aan 노란우산 door zelfstandigen",
+      "notAllowed": "Betalingen voor een ander"
+    },
+    "kr_growth_fund": {
+      "allowed": "Stortingen op de 국민성장펀드-rekening sinds mei 2026",
+      "notAllowed": "Geld dat binnen drie jaar is opgenomen\nIedereen die in een van de laatste drie jaar meer dan ₩ 20 miljoen rente en dividend had"
+    },
+    "kr_medical_self": {
+      "allowed": "Ziekenhuis en medicijnen voor jou, iedereen van 65 jaar of ouder, kinderen jonger dan 6 op 1 januari, of een familielid met een beperking\nEen bril en een kraamcentrum, tot de limiet",
+      "notAllowed": "Wat de verzekering terugbetaalde\nCosmetische chirurgie en supplementen"
+    },
+    "kr_medical_family": {
+      "allowed": "Ziekenhuis en medicijnen voor een partner, kinderen en anderen die je onderhoudt",
+      "notAllowed": "Wat de verzekering terugbetaalde\nCosmetische chirurgie en supplementen"
+    },
+    "kr_fertility": {
+      "allowed": "Behandeling en voorgeschreven medicijnen bij onvruchtbaarheid",
+      "notAllowed": "Kosten die een openbare regeling betaalde"
+    },
+    "kr_education_self": {
+      "allowed": "Universiteit, postdoctorale opleiding en erkende beroepsopleiding\nAflossingen op je eigen studielening",
+      "notAllowed": "Taal- en hobbycursussen\nWat je werkgever betaalde"
+    },
+    "kr_education_school": {
+      "allowed": "Kosten, maaltijden en uniformen, tot een limiet per kind\nKleuterschool, en kunst- of sportlessen voor de jongsten",
+      "notAllowed": "Particuliere bijlesinstituten voor scholieren"
+    },
+    "kr_education_university": {
+      "allowed": "Collegegeld voor een kind, partner, broer of zus, ongeacht hun inkomen",
+      "notAllowed": "Postdoctorale opleiding voor het gezin\nWat een beurs of de eigen lening van de student betaalde"
+    },
+    "kr_insurance": {
+      "allowed": "Leven-, ongevallen- en autoverzekering voor jou of een persoon ten laste",
+      "notAllowed": "Spaarpolissen\nPolissen op iemand die geen persoon ten laste is"
+    },
+    "kr_pension_savings": {
+      "allowed": "Je eigen stortingen op een 연금저축-rekening",
+      "notAllowed": "De rekening van een partner"
+    },
+    "kr_irp": {
+      "allowed": "Je eigen stortingen op een IRP- of DC-regeling\nVanaf 2027 krijgen jonge werknemers 15%, dat telt hier niet mee",
+      "notAllowed": "Het aandeel van je werkgever"
+    },
+    "kr_donations": {
+      "allowed": "Geregistreerde goede doelen en vakbondscontributie",
+      "notAllowed": "Familieverenigingen en reünies van school"
+    },
+    "kr_hometown": {
+      "allowed": "Je eigen gift aan een gemeente waar je niet woont\nVanaf 2027 leveren giften aan sommige regio’s meer op, dat telt hier niet mee",
+      "notAllowed": "Een gift op andermans naam"
+    },
+    "kr_political": {
+      "allowed": "Je eigen gift aan een partij of het fonds van haar aanhangers",
+      "notAllowed": "Een gift van een bedrijf"
+    },
+    "th_expenses": {
+      "allowed": "Loon en vergoedingen als freelancer: de helft ervan, tot een limiet",
+      "notAllowed": ""
+    },
+    "th_senior": {
+      "allowed": "Wordt eerst van je inkomen afgetrokken",
+      "notAllowed": ""
+    },
+    "th_self": {
+      "allowed": "Iedereen die aangifte doet",
+      "notAllowed": ""
+    },
+    "th_spouse": {
+      "allowed": "Een wettelijke partner zonder inkomen, of bij een gezamenlijke aangifte",
+      "notAllowed": ""
+    },
+    "th_children": {
+      "allowed": "Meer vanaf het tweede kind, geboren vanaf 2018",
+      "notAllowed": ""
+    },
+    "th_parents": {
+      "allowed": "Vanaf 60 jaar met weinig inkomen, eenmaal per ouder",
+      "notAllowed": ""
+    },
+    "th_disabled": {
+      "allowed": "Mensen bij wie op de beperkingspas jij als verzorger staat",
+      "notAllowed": ""
+    },
+    "th_social": {
+      "allowed": "Je eigen bijdragen op grond van artikel 33, 39 of 40",
+      "notAllowed": "Het aandeel van je werkgever"
+    },
+    "th_provident_fund": {
+      "allowed": "Je eigen stortingen in een voorzieningsfonds of een particulier fonds voor leraren",
+      "notAllowed": "De bijdragen van je werkgever"
+    },
+    "th_life": {
+      "allowed": "Thaise polissen met een looptijd van tien jaar of langer",
+      "notAllowed": "Aanvullende dekkingen\nPolissen die elk jaar meer dan een vijfde van de premie uitkeren"
+    },
+    "th_health": {
+      "allowed": "Je eigen zorgpolis",
+      "notAllowed": "Medische rekeningen\nDe polis van een partner of kind"
+    },
+    "th_parents_health": {
+      "allowed": "Zorgpolissen voor ouders met weinig inkomen\nEén limiet voor allemaal, gedeeld met broers en zussen die betalen",
+      "notAllowed": "De ouders van je partner, als je partner inkomen heeft"
+    },
+    "th_rmf": {
+      "allowed": "Dit jaar gekochte aandelen, vijf jaar aangehouden en tot je 55e",
+      "notAllowed": "Aandelen die uit een voorzieningsfonds zijn overgezet"
+    },
+    "th_annuity": {
+      "allowed": "Lijfrenteverzekeringen van tien jaar of langer die uitkeren vanaf 55 jaar\nZe gebruiken eerst de ruimte die onder de levensverzekering overblijft",
+      "notAllowed": "Gewone levensverzekering"
+    },
+    "th_nsf": {
+      "allowed": "Je eigen stortingen in กอช.",
+      "notAllowed": "De bijdragen van de staat"
+    },
+    "th_thai_esg": {
+      "allowed": "Aandelen gekocht uiterlijk 31 december en zo lang aangehouden als vereist",
+      "notAllowed": "SSF en gewone fondsen"
+    },
+    "th_mortgage": {
+      "allowed": "Rente op een lening met je woning als onderpand, waarin je woont\nGelijk verdeeld over medeleners",
+      "notAllowed": "Aflossingen op de lening zelf"
+    },
+    "th_maternity": {
+      "allowed": "Controles, medicijnen en de bevalling, met bonnen",
+      "notAllowed": "Wat de sociale zekerheid of verzekering betaalde"
+    },
+    "th_solar": {
+      "allowed": "Eén installatie aangesloten op het net tot 10 kW bij je woning, met een e-Tax-factuur",
+      "notAllowed": "Installaties zonder netaansluiting\nPapieren facturen"
+    },
+    "th_flood_home": {
+      "allowed": "Herstel en materialen na een overstroming vanaf 15 mei, in een uitgeroepen rampgebied",
+      "notAllowed": "Meubels en apparaten die niet vastzitten\nSchade buiten een uitgeroepen gebied"
+    },
+    "th_flood_car": {
+      "allowed": "Herstel van een auto of motor na een overstroming vanaf 15 mei, in een uitgeroepen rampgebied",
+      "notAllowed": "Schade buiten een uitgeroepen gebied"
+    },
+    "th_new_home": {
+      "allowed": "Wat je van 9 april 2024 tot en met 31 december 2025 betaalde aan een bouwer met btw-registratie, in het jaar dat het huis klaar is\nAlleen hele miljoenen tellen",
+      "notAllowed": "Alles wat sinds januari 2026 is betaald\nWerk dat buiten die periode is begonnen, en verbouwing"
+    },
+    "th_art": {
+      "allowed": "Beeldende kunst van nationale kunstenaars, Silpathorn-kunstenaars of geregistreerde kunstenaars, met een belastingfactuur",
+      "notAllowed": "Werk van andere kunstenaars, en souvenirs"
+    },
+    "th_political": {
+      "allowed": "Giften van Thaise onderdanen aan een geregistreerde partij\nVanaf 2027 alleen via e-Donation",
+      "notAllowed": "Giften van een bedrijf"
+    },
+    "th_donations_double": {
+      "allowed": "Scholen, universiteiten, staatsziekenhuizen, sportorganisaties en fondsen op de lijst\nAlleen via e-Donation",
+      "notAllowed": "Een gift die je hieronder al meetelt"
+    },
+    "th_donations": {
+      "allowed": "Tempels, stichtingen en goede doelen, via e-Donation",
+      "notAllowed": "Papieren bewijzen daarvan sinds januari 2026\nGiften van een partner, als je partner geen inkomen heeft"
+    },
+    "jp_employment": {
+      "allowed": "Iedereen met loon, volgens een schaal",
+      "notAllowed": ""
+    },
+    "jp_basic": {
+      "allowed": "Iedereen, minder naarmate het inkomen stijgt",
+      "notAllowed": ""
+    },
+    "jp_spouse": {
+      "allowed": "Een wettelijke partner met weinig loon, zolang je eigen inkomen ¥ 10 miljoen of minder is",
+      "notAllowed": ""
+    },
+    "jp_relatives": {
+      "allowed": "Familieleden van 16 jaar of ouder met weinig inkomen\nMeer van 19 tot 22 jaar, en vanaf 70",
+      "notAllowed": ""
+    },
+    "jp_disability": {
+      "allowed": "Jij, of een partner of familielid dat je onderhoudt en dat hooguit ¥ 1,36 miljoen verdient\nEen beperkingsbewijs, of vanaf 65 jaar de erkenning door de gemeente",
+      "notAllowed": ""
+    },
+    "jp_alone": {
+      "allowed": "Alleen een kind opvoeden, of weduwe, met een inkomen tot ¥ 5 miljoen",
+      "notAllowed": ""
+    },
+    "jp_working_student": {
+      "allowed": "Studenten met een klein eigen inkomen",
+      "notAllowed": ""
+    },
+    "jp_social": {
+      "allowed": "Pensioen-, zorg-, verpleeg- en werkloosheidspremies die je betaalde\nOok die van je gezin, als jij ze betaalde",
+      "notAllowed": "Premies die op het pensioen van een familielid zijn ingehouden"
+    },
+    "jp_ideco": {
+      "allowed": "Je eigen betalingen die in het kalenderjaar zijn afgeschreven",
+      "notAllowed": "Betalingen op de iDeCo van een partner\nDe bijdragen van je werkgever, die ook je eigen limiet verlagen"
+    },
+    "jp_mutual_aid": {
+      "allowed": "Je eigen betalingen aan 小規模企業共済",
+      "notAllowed": "Betalingen voor een ander"
+    },
+    "jp_life": {
+      "allowed": "Premies volgens het bewijs van de verzekeraar, contracten vanaf 2012",
+      "notAllowed": "Winstuitkeringen van de polis die je ontving\nSpaarpolissen van minder dan vijf jaar"
+    },
+    "jp_life_medical": {
+      "allowed": "Ziekenhuis-, kanker- en zorgpolissen, contracten vanaf 2012",
+      "notAllowed": "Openbare zorgverzekering, die hierboven staat"
+    },
+    "jp_life_pension": {
+      "allowed": "Polissen met de pensioenclausule (税制適格特約)",
+      "notAllowed": "Variabele lijfrentes zonder die clausule"
+    },
+    "jp_earthquake": {
+      "allowed": "Dekking voor de woning waarin je woont en je spullen",
+      "notAllowed": "Het brandverzekeringsdeel"
+    },
+    "jp_medical": {
+      "allowed": "Behandeling, voorgeschreven medicijnen en tandzorg voor het gezin waarmee je samenwoont\nTrein of bus naar het ziekenhuis",
+      "notAllowed": "Controles en vitamines\nBenzine en parkeren"
+    },
+    "jp_self_medication": {
+      "allowed": "Medicijnen met het merkteken van deze regeling, bij een apotheek",
+      "notAllowed": "Samen met medische kosten: er telt er maar één van beide\nEen jaar zonder controle of vaccinatie"
+    },
+    "jp_casualty": {
+      "allowed": "Wat een ramp of diefstal je kostte, na verzekering",
+      "notAllowed": "Fraude\nVakantiehuizen en kostbaarheden"
+    },
+    "jp_donations": {
+      "allowed": "Furusato nozei, en giften aan erkende organisaties\nHet grootste deel van furusato nozei gaat af van de gemeentebelasting van volgend jaar, dat zie je hier niet",
+      "notAllowed": "Giften via het one-stopsysteem, als je geen aangifte doet\nBetalingen om op een school te komen"
+    },
+    "jp_npo": {
+      "allowed": "Erkende NPO’s en organisaties van algemeen belang, als de heffingskorting gunstiger is dan de aftrek",
+      "notAllowed": "Furusato-giften\nEen gift die je hierboven al meetelt"
+    },
+    "jp_home_loan": {
+      "allowed": "Het saldo van de lening aan het eind van het jaar, volgens de verklaring van je kredietverstrekker\nWat daarvan overblijft gaat af van de gemeentebelasting, dat zie je hier niet",
+      "notAllowed": "Leningen van familie of met een looptijd onder tien jaar\nEen jaar waarin je niet in de woning woont"
+    },
+    "tw_interest": {
+      "allowed": "Rente op bankdeposito’s, vóór belasting",
+      "notAllowed": "Rente op een postspaarboekje\nRente op obligaties en schatkistpapier, bij de bron belast"
+    },
+    "tw_dividends": {
+      "allowed": "Dividend van Taiwanese bedrijven, vóór belasting",
+      "notAllowed": "Dividend uit het buitenland"
+    },
+    "tw_exemption": {
+      "allowed": "Jij, je partner en elke persoon ten laste\nMeer vanaf 70, en voor je eigen minderjarige kinderen",
+      "notAllowed": ""
+    },
+    "tw_standard": {
+      "allowed": "Iedereen die niet meer specificeert",
+      "notAllowed": ""
+    },
+    "tw_salary": {
+      "allowed": "Elke verdiener met loon",
+      "notAllowed": ""
+    },
+    "tw_savings": {
+      "allowed": "Rente op bankdeposito’s, voor het huishouden",
+      "notAllowed": ""
+    },
+    "tw_disability": {
+      "allowed": "Iedereen in het huishouden met een beperkingspas",
+      "notAllowed": ""
+    },
+    "tw_preschool": {
+      "allowed": "Je eigen kinderen van 6 jaar of jonger, meer vanaf het tweede",
+      "notAllowed": ""
+    },
+    "tw_care": {
+      "allowed": "Zorgniveau 2 tot 8 waarbij je zorg gebruikt, 90 dagen in een verzorgingshuis, of recht op een buitenlandse verzorger\nTot een deel van je inkomen tegen 20% wordt belast, of dividend tegen 28%",
+      "notAllowed": ""
+    },
+    "tw_living": {
+      "allowed": "Het deel van de basale levenskosten dat je andere aftrekposten niet dekken",
+      "notAllowed": ""
+    },
+    "tw_rent": {
+      "allowed": "Huur voor je woning, of die van een studerend kind\nEen studentenhuis",
+      "notAllowed": "Het deel dat een huursubsidie dekt\nEen woning voor het bedrijf, of in het buitenland"
+    },
+    "tw_tuition": {
+      "allowed": "Kosten voor een kind op de universiteit of hogeschool, ook in het buitenland",
+      "notAllowed": "Je eigen collegegeld of dat van je echtgenoot\nDe open universiteit, en de eerste drie jaar van een vijfjarig college\nWat de overheid daarvan betaalde"
+    },
+    "tw_social": {
+      "allowed": "Nationale ziektekosten-, arbeids- en pensioenverzekering voor jou, je echtgenoot, ouders en kinderen",
+      "notAllowed": "Het aandeel van je werkgever"
+    },
+    "tw_insurance": {
+      "allowed": "Leven-, medische en ongevallenpolissen, tot een limiet per verzekerde",
+      "notAllowed": "Auto- en woningverzekering\nPolissen op broers en zussen"
+    },
+    "tw_medical": {
+      "allowed": "Openbare ziekenhuizen en klinieken, of die met een contract met de zorgverzekering, voor iedereen in het huishouden",
+      "notAllowed": "Wat de verzekering betaalde\nCosmetische behandeling en kraamcentra"
+    },
+    "tw_mortgage": {
+      "allowed": "Rente op de bankhypotheek voor je eigen woning, waar een van jullie op staat ingeschreven, boven je spaaraftrek",
+      "notAllowed": "Verbouwing en consumptieve leningen\nEen woning die je verhuurt"
+    },
+    "tw_disaster": {
+      "allowed": "Schade door een tyfoon, aardbeving of brand, met de verklaring van de belastingdienst",
+      "notAllowed": "Wat verzekering of rampengeld dekte"
+    },
+    "tw_charity": {
+      "allowed": "Geregistreerde goede doelen, stichtingen en culturele verenigingen",
+      "notAllowed": "Giften aan een persoon\nNiet-geregistreerde groepen"
+    },
+    "tw_government": {
+      "allowed": "Overheidsinstanties en de krijgsmacht",
+      "notAllowed": "Particuliere goede doelen"
+    },
+    "tw_political": {
+      "allowed": "Geregistreerde kandidaten, tot NT$ 100.000 per kandidaat, partijen en politieke groepen",
+      "notAllowed": "Partijen met minder dan 1% van de stemmen bij de laatste verkiezing"
+    },
+    "gb_interest": {
+      "allowed": "Rente van banken en building societies",
+      "notAllowed": "Rente op een ISA"
+    },
+    "gb_dividends": {
+      "allowed": "Dividend van aandelen en fondsen",
+      "notAllowed": "Dividend binnen een ISA of pensioen"
+    },
+    "gb_personal": {
+      "allowed": "Iedereen, minder zodra je inkomen boven £ 100.000 komt",
+      "notAllowed": ""
+    },
+    "gb_marriage": {
+      "allowed": "Overgedragen door een echtgenoot of geregistreerd partner, zolang je het basistarief betaalt (in Schotland tot het middentarief)",
+      "notAllowed": ""
+    },
+    "gb_blind": {
+      "allowed": "Iedereen die als ernstig slechtziend is geregistreerd\nIn Schotland en Noord-Ierland iedereen die geen werk kan doen waarvoor je moet kunnen zien",
+      "notAllowed": ""
+    },
+    "gb_subscriptions": {
+      "allowed": "Organisaties op List 3 van HMRC, zoals een register voor verpleegkundigen",
+      "notAllowed": "Lidmaatschap voor het leven\nContributies die je werkgever betaalde"
+    },
+    "gb_uniform": {
+      "allowed": "Het vaste bedrag van HMRC voor jouw beroep, of wassen en herstellen dat je zelf betaalde",
+      "notAllowed": "Gewone kleding, ook als je die alleen voor je werk draagt"
+    },
+    "gb_mileage": {
+      "allowed": "Het tarief van HMRC per mijl naar klanten of andere locaties, min wat je werkgever betaalde",
+      "notAllowed": "Woon-werkverkeer\nBrandstof bovenop het tarief, of een bedrijfsauto\nHet volle tarief boven 10.000 mijl per jaar: vanaf dat punt 25 pence, vanaf april 2027 35 pence"
+    },
+    "gb_travel": {
+      "allowed": "Treinen, hotels en apparatuur uitsluitend voor je werk",
+      "notAllowed": "Woon-werkverkeer\nWat je werkgever terugbetaalde"
+    },
+    "gb_home_working": {
+      "allowed": "Een vast bedrag per week als je baan geen kantoor heeft dat je kunt gebruiken",
+      "notAllowed": "Zelf kiezen om thuis te werken"
+    },
+    "gb_pension": {
+      "allowed": "Wat je uit belast loon in een persoonlijk pensioen stortte",
+      "notAllowed": "Netto-loon- en salarisruilregelingen: al van je loon af\nHet deel van je werkgever\nMeer dan £ 60.000 per jaar in totaal, zonder ongebruikte ruimte uit de afgelopen drie jaar"
+    },
+    "gb_pension_gross": {
+      "allowed": "Betalingen aan een regeling die zelf niets bijstort",
+      "notAllowed": "Alles wat je aanbieder al heeft aangevuld"
+    },
+    "gb_finance": {
+      "allowed": "Hypotheekrente en leningkosten voor woningen die je verhuurt",
+      "notAllowed": "Aflossingen op de lening zelf"
+    },
+    "gb_eis": {
+      "allowed": "Nieuwe aandelen met een EIS3-certificaat",
+      "notAllowed": "Aandelen van je eigen werkgever"
+    },
+    "gb_seis": {
+      "allowed": "Nieuwe aandelen met een SEIS3-certificaat",
+      "notAllowed": "Aandelen die je van iemand anders kocht"
+    },
+    "gb_vct": {
+      "allowed": "Nieuwe aandelen in een Venture Capital Trust",
+      "notAllowed": "Aandelen die je van iemand anders kocht"
+    },
+    "gb_gift_aid": {
+      "allowed": "Giften met een Gift Aid-verklaring",
+      "notAllowed": "Toegangskaarten, loten en goederen"
+    },
+    "gb_shares": {
+      "allowed": "Beursgenoteerde aandelen of Britse grond die je aan een goed doel schonk",
+      "notAllowed": "Giften aan een sportclub"
+    },
+    "ie_dividends": {
+      "allowed": "Iers dividend vóór de 25% die ervan wordt ingehouden: die 25% telt als betaald",
+      "notAllowed": "Dividend uit het buitenland: dat is ander inkomen\nDepositorente en Ierse fondsen, apart belast"
+    },
+    "ie_personal": {
+      "allowed": "Iedereen, tweemaal voor een stel dat samen wordt belast",
+      "notAllowed": ""
+    },
+    "ie_work_credit": {
+      "allowed": "Ieder van jullie met loon of winst",
+      "notAllowed": ""
+    },
+    "ie_widowed": {
+      "allowed": "Een weduwe of weduwnaar zonder de heffingskorting voor alleenstaande ouders",
+      "notAllowed": ""
+    },
+    "ie_single_parent": {
+      "allowed": "Een kind dat bij je woont, en een bredere standaardschijf",
+      "notAllowed": ""
+    },
+    "ie_home_carer": {
+      "allowed": "Een partner die thuis zorgt, als dit gunstiger is dan de bredere schijf",
+      "notAllowed": ""
+    },
+    "ie_incapacitated": {
+      "allowed": "Elk kind dat blijvend niet in zijn eigen onderhoud kan voorzien",
+      "notAllowed": ""
+    },
+    "ie_relatives": {
+      "allowed": "Familieleden met een klein inkomen die je onderhoudt",
+      "notAllowed": ""
+    },
+    "ie_age": {
+      "allowed": "Jij of je partner, 65 jaar of ouder",
+      "notAllowed": ""
+    },
+    "ie_blind": {
+      "allowed": "Met een verklaring van een oogarts",
+      "notAllowed": ""
+    },
+    "ie_landlord": {
+      "allowed": "Een vijfde van je huurwinst, tot een limiet",
+      "notAllowed": ""
+    },
+    "ie_health": {
+      "allowed": "Rekeningen van huisarts, specialist en ziekenhuis, voorgeschreven medicijnen\nKronen, wortelkanaalbehandelingen en beugels, met Form Med 2",
+      "notAllowed": "Vullingen, gebitsreiniging, oogtesten en brillen\nWat de verzekering terugbetaalde"
+    },
+    "ie_rent": {
+      "allowed": "Je woning, of die van een studerend kind tijdens de collegeperiode",
+      "notAllowed": "Borgsommen en rekeningen\nHuurcontracten met HAP of RAS, of met een familielid als verhuurder"
+    },
+    "ie_tuition": {
+      "allowed": "Collegegeld en de bijdrage van de student\nAlleen het deel boven een jaarbedrag telt",
+      "notAllowed": "Inschrijf- en examengeld\nWat een beurs of werkgever betaalde"
+    },
+    "ie_mortgage": {
+      "allowed": "Hoeveel meer rente je betaalde dan in 2022, op je hoofdverblijf\nEen saldo van € 80.000 tot € 500.000 eind 2022",
+      "notAllowed": "Verhuurde woning\nAlle rente: alleen de stijging telt"
+    },
+    "ie_employer_insurance": {
+      "allowed": "De premie die je werkgever voor jou en je gezin betaalde",
+      "notAllowed": "Een polis die je zelf betaalt: die is al goedkoper"
+    },
+    "ie_pension": {
+      "allowed": "AVC’s, een PRSA of RAC die je zelf betaalde",
+      "notAllowed": "Wat de loonadministratie al vóór belasting inhield\nDe bijdragen van je werkgever\nMy Future Fund"
+    },
+    "ie_flat_rate": {
+      "allowed": "Het vaste bedrag voor je beroep op de lijst van Revenue, zoals verpleegkundige of leraar",
+      "notAllowed": "Beroepen die niet op de lijst staan"
+    },
+    "ie_remote": {
+      "allowed": "Stroom, verwarming en breedband voor de dagen dat je thuis werkte",
+      "notAllowed": "Laptops en meubels\nWat je werkgever daaraan bijdroeg"
+    },
+    "ie_work_costs": {
+      "allowed": "Wettelijke registratie, gereedschap en uniformen die je baan vereist",
+      "notAllowed": "Woon-werkverkeer, cursussen en vakbondscontributie"
+    },
+    "ie_nursing_home": {
+      "allowed": "Kosten voor zorg met verpleging dag en nacht",
+      "notAllowed": "Het deel van de HSE in Fair Deal"
+    },
+    "ie_carer": {
+      "allowed": "Iemand die je in dienst hebt voor de zorg voor een familielid met een beperking",
+      "notAllowed": "Huishoudelijk personeel\nKosten die de HSE betaalde"
+    },
+    "ie_income_protection": {
+      "allowed": "Erkende polissen die je loon vervangen als je ziek bent",
+      "notAllowed": "Premies die de loonadministratie al vóór belasting inhield"
+    },
+    "ie_maintenance": {
+      "allowed": "Betalingen aan een ex-partner op grond van een rechterlijk bevel of akte",
+      "notAllowed": "Betalingen voor kinderen\nVrijwillige betalingen"
+    },
+    "us_interest": {
+      "allowed": "Bankrente en dividend dat tegen je gewone tarief wordt belast",
+      "notAllowed": "Rente op gemeenteobligaties"
+    },
+    "us_dividends": {
+      "allowed": "Vak 1b van je 1099-DIV\nWinst op bezittingen die je langer dan een jaar hield",
+      "notAllowed": "Winst op bezittingen die je een jaar of korter hield"
+    },
+    "us_standard": {
+      "allowed": "Iedereen die niet meer specificeert\nMeer vanaf 65, of als je blind bent",
+      "notAllowed": ""
+    },
+    "us_senior": {
+      "allowed": "Jij of je partner, 65 jaar of ouder, minder bij een hoger inkomen",
+      "notAllowed": ""
+    },
+    "us_se_half": {
+      "allowed": "Iedereen die zelfstandigenbelasting betaalt",
+      "notAllowed": ""
+    },
+    "us_qbi": {
+      "allowed": "Een vijfde van je bedrijfswinst\nMinder boven ongeveer $ 200.000 inkomen ($ 400.000 voor een stel) zonder personeel, en het minst in recht, gezondheidszorg, advies of financiën",
+      "notAllowed": ""
+    },
+    "us_children": {
+      "allowed": "Kinderen onder 17 met een Social Security-nummer\nEen kleiner bedrag voor andere personen ten laste",
+      "notAllowed": ""
+    },
+    "us_earned_income": {
+      "allowed": "Lager loon of lagere winst, meestal met kinderen\nZonder kinderen van 25 tot 64 jaar\nWordt ook uitbetaald als je geen belasting verschuldigd bent",
+      "notAllowed": ""
+    },
+    "us_charity": {
+      "allowed": "Gift met kaart, cheque of via de loonadministratie aan een goed doel\nSommige tellen mee zonder specificeren",
+      "notAllowed": "Giften aan personen of politieke campagnes\nLoten"
+    },
+    "us_goods": {
+      "allowed": "Kleding, meubels en andere spullen aan een goed doel, tegen de waarde van nu\nAandelen die je langer dan een jaar hield, tot 30% van je inkomen",
+      "notAllowed": "Je tijd\nSpullen in slechte staat"
+    },
+    "us_mortgage": {
+      "allowed": "Rente over maximaal $ 750.000 die je leende om je woning te kopen, te bouwen of te verbeteren",
+      "notAllowed": "Aflossingen op de lening zelf\nLeningen op de overwaarde die je aan iets anders uitgaf"
+    },
+    "us_salt": {
+      "allowed": "Inkomsten- of omzetbelasting van de staat, en onroerendgoedbelasting",
+      "notAllowed": "Federale belastingen en loonbelasting\nVergoedingen voor diensten"
+    },
+    "us_medical": {
+      "allowed": "Artsen, tandartsen, recepten en premies die je zelf betaalde",
+      "notAllowed": "Cosmetische chirurgie\nPremies die vóór belasting van je loon zijn ingehouden"
+    },
+    "us_ira": {
+      "allowed": "Betalingen voor het jaar, tot de uiterste aangiftedatum",
+      "notAllowed": "Roth IRA- en 401(k)-betalingen"
+    },
+    "us_student_loan": {
+      "allowed": "Rente op je 1098-E",
+      "notAllowed": "Aflossingen op de lening zelf\nLeningen van familie"
+    },
+    "us_hsa": {
+      "allowed": "Wat je zelf inlegde",
+      "notAllowed": "Wat je werkgever of de loonadministratie inlegde\nMaanden met Medicare"
+    },
+    "us_educator": {
+      "allowed": "Lesmateriaal voor leraren en assistenten, van voorschools onderwijs tot 12e klas",
+      "notAllowed": "Thuisonderwijs"
+    },
+    "us_se_health": {
+      "allowed": "Premies voor jou en je gezin",
+      "notAllowed": "Maanden waarin je een regeling via je werk kon nemen"
+    },
+    "us_se_pension": {
+      "allowed": "Je betalingen aan een SEP IRA voor je bedrijf",
+      "notAllowed": "Een Roth-regeling\nBetalingen voor je werknemers: dat zijn bedrijfskosten"
+    },
+    "us_solo_401k": {
+      "allowed": "Je betalingen als eigenaar en als werknemer, als je geen personeel hebt behalve je partner",
+      "notAllowed": "Een Roth-regeling\nHet deel van de jaarlimiet dat je al gebruikte in een 401(k) bij een werkgever"
+    },
+    "us_overtime": {
+      "allowed": "De extra helft van betaling met een toeslag van 50%, in vak 12 van je W-2",
+      "notAllowed": "Vakantiegeld\nOverwerk dat alleen een contract geeft"
+    },
+    "us_tips": {
+      "allowed": "Fooien in contanten en met de kaart in beroepen op de lijst van de IRS",
+      "notAllowed": "Automatische servicekosten\nFooien boven de winst van je eigen bedrijf"
+    },
+    "us_car_loan": {
+      "allowed": "Een nieuwe, in de VS geassembleerde auto voor eigen gebruik, op een lening vanaf 2025",
+      "notAllowed": "Tweedehands en geleasete auto’s"
+    },
+    "us_child_care": {
+      "allowed": "Dagopvang, oppas of dagkamp zodat je kunt werken",
+      "notAllowed": "Kampen met overnachting en schoolgeld\nWat een zorg-FSA betaalde"
+    },
+    "us_college": {
+      "allowed": "Collegegeld, kosten en studieboeken voor een student die minstens halftijds studeert",
+      "notAllowed": "Kost en inwoning en vervoer\nEen uitbetaling boven je belasting, voor de meeste studenten onder de 24"
+    },
+    "us_learning": {
+      "allowed": "Collegegeld voor elk later jaar, een masteropleiding of een beroepsvaardigheid",
+      "notAllowed": "Een student voor wie je de heffingskorting voor studie claimt"
+    },
+    "us_saver": {
+      "allowed": "Wat je in een IRA of 401(k) stortte, bij een lager inkomen",
+      "notAllowed": "Voltijdstudenten en personen ten laste"
+    },
+    "au_standard": {
+      "allowed": "Iedereen met loon, min de werkkosten die je claimt",
+      "notAllowed": ""
+    },
+    "au_low_income": {
+      "allowed": "Lagere inkomens, berekend door de ATO",
+      "notAllowed": ""
+    },
+    "au_worker": {
+      "allowed": "Iedereen die belasting betaalt over loon of een bedrijf",
+      "notAllowed": ""
+    },
+    "au_senior": {
+      "allowed": "Leeftijd voor de Age Pension en een lager inkomen",
+      "notAllowed": ""
+    },
+    "au_small_business": {
+      "allowed": "Een deel van de belasting op je bedrijfswinst",
+      "notAllowed": ""
+    },
+    "au_zone": {
+      "allowed": "Je vaste woonplaats in een afgelegen zone\nDe ATO geeft meer voor personen ten laste",
+      "notAllowed": ""
+    },
+    "au_home": {
+      "allowed": "Het uurtarief van de ATO dekt stroom, internet, telefoon en kantoorartikelen\nEen overzicht van je uren en één rekening per kostenpost",
+      "notAllowed": "Huur en hypotheekrente\nTelefoon of internet dat je voor de tweede keer claimt"
+    },
+    "au_car": {
+      "allowed": "Rijden naar klanten of tussen twee banen, tot 5.000 km per auto\nMeer met een logboek, op basis van wat de auto echt kostte",
+      "notAllowed": "Van huis naar werk\nEen auto die je werkgever beschikbaar stelt"
+    },
+    "au_travel": {
+      "allowed": "Vluchten, taxi’s en tol voor werk\nHotel en maaltijden bij reizen met overnachting",
+      "notAllowed": "Woon-werkverkeer\nWat je werkgever terugbetaalde"
+    },
+    "au_clothing": {
+      "allowed": "Uniform met logo, veiligheidsschoenen en beschermende kleding\nHet wassen ervan",
+      "notAllowed": "Pakken en gewone zwarte broeken"
+    },
+    "au_study": {
+      "allowed": "Cursusgeld en studieboeken voor de baan die je nu hebt",
+      "notAllowed": "HECS-HELP-bedragen en aflossingen op leningen\nStudie voor een nieuwe loopbaan"
+    },
+    "au_tools": {
+      "allowed": "Gereedschap en apparatuur, voor het deel dat je voor werk gebruikt\nDuurdere spullen elk jaar een klein deel",
+      "notAllowed": "Alles wat je werkgever betaalde\nKinderopvang en boetes"
+    },
+    "au_union": {
+      "allowed": "Vakbondscontributie en beroepslidmaatschappen\nDeze tellen mee bovenop de standaardaftrek",
+      "notAllowed": "Contributie voor een sociale club"
+    },
+    "au_tax_agent": {
+      "allowed": "De kosten van een geregistreerde adviseur\nBelastingsoftware",
+      "notAllowed": "Boetes en rente van de ATO"
+    },
+    "au_super": {
+      "allowed": "Betalingen van je bankrekening naar je eigen fonds\nHet fonds heeft je kennisgeving bevestigd\nBoven $ 250.000 aan inkomen en super samen wordt nog eens 15% apart in rekening gebracht",
+      "notAllowed": "Salarisruil en het deel van je werkgever\nVanaf 67 jaar, tenzij je 40 uur in 30 dagen werkte; vanaf 75 helemaal niet"
+    },
+    "au_income_protection": {
+      "allowed": "Dekking die je loon vervangt als je niet kunt werken",
+      "notAllowed": "Levens- of traumadekking\nPremies die binnen de super worden betaald"
+    },
+    "au_investment_costs": {
+      "allowed": "Rente op een lening waarmee je aandelen kocht\nRekeningkosten",
+      "notAllowed": "De kosten van een eerste beleggingsplan"
+    },
+    "au_donations": {
+      "allowed": "Goede doelen met DGR-status\nGeven via je werk",
+      "notAllowed": "Loten en crowdfunding\nGiften aan familie"
+    },
+    "au_political": {
+      "allowed": "Giften en lidmaatschapsgeld aan geregistreerde partijen, tot $ 1.500\nGiften aan onafhankelijke kandidaten, tot $ 1.500",
+      "notAllowed": "Giften van een bedrijf"
+    },
+    "au_spouse_super": {
+      "allowed": "Je eigen betalingen uit nettoloon aan het fonds van een partner",
+      "notAllowed": "Het splitsen van bijdragen die je al deed"
+    },
+    "au_benefits": {
+      "allowed": "JobSeeker, Youth Allowance of Austudy, ook in je overige inkomen",
+      "notAllowed": "Age Pension en gezinsuitkeringen"
+    },
+    "au_private_health": {
+      "allowed": "Premies voor ziekenhuis of extra’s die je betaalde zonder dat de teruggave eraf is",
+      "notAllowed": "Premies die je verzekeraar al verlaagde\nToeslag voor levenslange dekking en medische rekeningen"
+    },
+    "au_franking": {
+      "allowed": "Bedragen op je dividendoverzichten, ook in je overige inkomen",
+      "notAllowed": "Aandelen die je korter dan 45 dagen hield, zodra je kortingen $ 5.000 per jaar bereiken"
+    },
+    "ca_basic": {
+      "allowed": "Iedereen, minder bij hoge inkomens",
+      "notAllowed": ""
+    },
+    "ca_employment": {
+      "allowed": "Iedereen met een baan",
+      "notAllowed": ""
+    },
+    "ca_contributions": {
+      "allowed": "Het basisdeel van je premies, op je T4",
+      "notAllowed": ""
+    },
+    "ca_cpp": {
+      "allowed": "Het extra deel van je CPP-premies",
+      "notAllowed": ""
+    },
+    "ca_spouse": {
+      "allowed": "Een partner met weinig of geen inkomen",
+      "notAllowed": ""
+    },
+    "ca_eligible": {
+      "allowed": "Eén kind dat bij je woont, als je geen partner hebt",
+      "notAllowed": ""
+    },
+    "ca_age": {
+      "allowed": "65 jaar of ouder, minder naarmate je inkomen groeit",
+      "notAllowed": ""
+    },
+    "ca_pension": {
+      "allowed": "Een particulier pensioen of RRIF-uitkeringen",
+      "notAllowed": ""
+    },
+    "ca_disability": {
+      "allowed": "Iedereen met een goedgekeurde T2201, en het deel dat een kind overdraagt",
+      "notAllowed": ""
+    },
+    "ca_manitoba": {
+      "allowed": "Jij, een partner en je kinderen, minder naarmate je inkomen groeit",
+      "notAllowed": ""
+    },
+    "ca_saskatchewan": {
+      "allowed": "Elk kind onder 18\nJij, vanaf 65",
+      "notAllowed": ""
+    },
+    "ca_home_buyers": {
+      "allowed": "Je eerste woning, in het jaar dat je die kocht\nEén bedrag voor de woning, gedeeld door alle kopers",
+      "notAllowed": ""
+    },
+    "ca_workers_benefit": {
+      "allowed": "Lager loon of lagere winst, vanaf 19 jaar\nWordt ook uitbetaald als je geen belasting verschuldigd bent",
+      "notAllowed": ""
+    },
+    "ca_rrsp": {
+      "allowed": "Je eigen RRSP of die van je partner\nBetalingen in de eerste 60 dagen van het volgende jaar tellen ook mee",
+      "notAllowed": "TFSA-stortingen\nAflossingen van het Home Buyers’ Plan"
+    },
+    "ca_fhsa": {
+      "allowed": "Betalingen op je eigen FHSA uiterlijk 31 december",
+      "notAllowed": "Overboekingen van een RRSP"
+    },
+    "ca_child_care": {
+      "allowed": "Dagopvang, oppas of dagkamp zodat je kunt werken\nTe claimen door de partner die minder verdient",
+      "notAllowed": "Schoolgeld en sportlessen\nEen familielid onder 18 als verzorger\nOpvang van een kind van 17"
+    },
+    "ca_union": {
+      "allowed": "Jaarlijkse contributie, in vak 44 van je T4 of op een bon",
+      "notAllowed": "Inschrijfgeld en vergunningen"
+    },
+    "ca_home_office": {
+      "allowed": "Het werkdeel van huur, stroom, verwarming en internet\nJe werkgever tekende een T2200",
+      "notAllowed": "Hypotheekrente\nMeubels"
+    },
+    "ca_moving": {
+      "allowed": "Een nieuwe woning die minstens 40 km dichter bij een nieuwe baan of voltijdstudie ligt",
+      "notAllowed": "Wat je werkgever terugbetaalde"
+    },
+    "ca_investment_costs": {
+      "allowed": "Rente op geleend geld om inkomen te verdienen\nKosten op belaste rekeningen",
+      "notAllowed": "Kosten van RRSP, FHSA of TFSA\nHandelscommissies\nEen lening voor iets dat alleen vermogenswinst kan opleveren"
+    },
+    "ca_medical": {
+      "allowed": "Tandarts, recepten, brillen en particuliere zorgpremies\nElke 12 maanden die in het jaar eindigen",
+      "notAllowed": "Sportschool en vitamines\nWat een regeling terugbetaalde"
+    },
+    "ca_training": {
+      "allowed": "De helft van je cursuskosten, tot de limiet op je aanslagbiljet\nVul de kosten ook in bij Collegegeld",
+      "notAllowed": "Iedereen onder 26 of boven 65"
+    },
+    "ca_tuition": {
+      "allowed": "Kosten op je T2202, of op een bewijs uit het buitenland",
+      "notAllowed": "Boeken en huisvesting\nWat je werkgever betaalde"
+    },
+    "ca_student_loan": {
+      "allowed": "Rente op een studielening van de overheid",
+      "notAllowed": "Banklening en kredietlijnen\nAflossingen op de lening zelf"
+    },
+    "ca_accessibility": {
+      "allowed": "Hellingen, steunbeugels en inloopdouches",
+      "notAllowed": "Reparaties en apparaten\nKosten die je ook als medisch claimt"
+    },
+    "ca_dividends": {
+      "allowed": "De federale heffingskorting op je T5 (vak 12 en 26)\nJe provincie geeft er ook een, die telt hier niet mee",
+      "notAllowed": "Buitenlands dividend"
+    },
+    "ca_educator": {
+      "allowed": "Benodigdheden die een leraar of kinderopvangmedewerker zelf betaalde\nEen computer of printer die de school niet verstrekte",
+      "notAllowed": "Meubels\nWat de school terugbetaalde"
+    },
+    "ca_support_worker": {
+      "allowed": "Loon dat je werkgever als persoonlijke zorg heeft gecertificeerd",
+      "notAllowed": "Loon voor andere banen"
+    },
+    "ca_donations": {
+      "allowed": "Geregistreerde goede doelen, met een officieel bewijs",
+      "notAllowed": "Giften aan personen\nLoten"
+    },
+    "ca_political": {
+      "allowed": "Federale partijen en kandidaten, met een officieel bewijs",
+      "notAllowed": "Provinciale partijen, die een eigen heffingskorting hebben"
+    },
+    "de_work_lump": {
+      "allowed": "Iedereen met loon, min de werkkosten die je claimt",
+      "notAllowed": ""
+    },
+    "de_special_lump": {
+      "allowed": "Iedereen zonder giften, kinderopvang of vergelijkbare kosten",
+      "notAllowed": ""
+    },
+    "de_single_parent": {
+      "allowed": "Geen andere volwassene thuis\nMeer voor elk volgend kind",
+      "notAllowed": ""
+    },
+    "de_disability": {
+      "allowed": "Naar de graad op je beschikking, in plaats van echte zorgkosten",
+      "notAllowed": ""
+    },
+    "de_carer": {
+      "allowed": "Onbetaalde zorg thuis, naar zorggraad",
+      "notAllowed": ""
+    },
+    "de_students": {
+      "allowed": "Een volwassen kind in opleiding dat niet thuis woont",
+      "notAllowed": ""
+    },
+    "de_children": {
+      "allowed": "Telt mee als het meer bespaart dan kinderbijslag, die dan wordt verrekend",
+      "notAllowed": ""
+    },
+    "de_commute": {
+      "allowed": "Enkele reis naar je werk, per volle kilometer en kantoordag\nMet je eigen auto zonder limiet; met trein, bus of fiets tot € 4.500, of de kaartjes als die meer kosten",
+      "notAllowed": "De terugweg\nDagen thuis"
+    },
+    "de_home_office": {
+      "allowed": "Dagen dat je vooral thuis werkte, volgens een lijst",
+      "notAllowed": "Dagen dat je ook naar kantoor ging, tenzij je daar geen bureau hebt"
+    },
+    "de_work_costs": {
+      "allowed": "Laptop, cursussen, sollicitaties en zakenreizen",
+      "notAllowed": "Gewone kleding\nWat je werkgever terugbetaalde"
+    },
+    "de_second_home": {
+      "allowed": "Huur en lasten, tot € 1.000 per maand\nEén reis naar huis per week",
+      "notAllowed": "Een hoofdverblijf bij je ouders waaraan je niet meebetaalt"
+    },
+    "de_union": {
+      "allowed": "Contributie aan een vakbond, bovenop het forfait",
+      "notAllowed": "Beroepsverenigingen: dat zijn werkkosten"
+    },
+    "de_pension": {
+      "allowed": "Je eigen aandeel, regel 23 van je bewijs",
+      "notAllowed": "Het aandeel van je werkgever"
+    },
+    "de_basisrente": {
+      "allowed": "Je betalingen aan een gecertificeerd basispensioen",
+      "notAllowed": "Gewone particuliere pensioenplannen"
+    },
+    "de_health": {
+      "allowed": "Wettelijke dekking, regel 25\nParticuliere basisverzekering, min het deel van je werkgever",
+      "notAllowed": "Extra’s zoals een eigen kamer"
+    },
+    "de_care": {
+      "allowed": "Je eigen aandeel, regel 26 van je bewijs",
+      "notAllowed": "Het aandeel van je werkgever"
+    },
+    "de_insurance": {
+      "allowed": "Werkloosheidsverzekering (regel 27)\nAansprakelijkheids-, ongevallen-, arbeidsongeschiktheids- en overlijdensrisicoverzekering",
+      "notAllowed": "Inboedel-, rechtsbijstand- en casco-autoverzekering"
+    },
+    "de_church_tax": {
+      "allowed": "Wat je in het jaar betaalde, min teruggaven",
+      "notAllowed": "Kerkbelasting op beleggingen die tegen het vaste tarief worden belast"
+    },
+    "de_childcare": {
+      "allowed": "Kinderdagverblijf, gastouder of naschoolse opvang, per overschrijving betaald",
+      "notAllowed": "Maaltijden, lessen en sport\nContant geld"
+    },
+    "de_school": {
+      "allowed": "Een erkende particuliere school in de EU of de EER",
+      "notAllowed": "Internaat en maaltijden\nUniversiteiten"
+    },
+    "de_first_training": {
+      "allowed": "Kosten, materiaal en reizen voor je eerste opleiding",
+      "notAllowed": "Latere opleiding: dat is een werkkost"
+    },
+    "de_medical": {
+      "allowed": "Tandarts, voorgeschreven medicijnen, brillen en verzorgingshuis\nEen vast bedrag van € 900 voor reizen met een graad van 80, of 70 met merk G; € 4.500 met aG, H, Bl of TBl",
+      "notAllowed": "Wat je verzekering betaalde\nDieetvoeding en scheidingskosten"
+    },
+    "de_support": {
+      "allowed": "Bankoverschrijvingen aan ouders of een volwassen kind in nood",
+      "notAllowed": "Een kind waarvoor je kindergeld krijgt\nHet deel van hun eigen inkomen boven € 624"
+    },
+    "de_household": {
+      "allowed": "Schoonmaker, tuinman of verzorger, per overschrijving betaald",
+      "notAllowed": "Materialen\nContant geld\nVan een hulp met een minijob, meer dan € 2.550 per jaar"
+    },
+    "de_craftsmen": {
+      "allowed": "Arbeid en reiskosten voor werk aan je woning",
+      "notAllowed": "Materialen en nieuwbouw\nWerk met overheidssubsidie"
+    },
+    "de_energy": {
+      "allowed": "De volledige kosten van isolatie, ramen of verwarming: voer ze in elk van de drie jaar opnieuw in, in het derde jaar zes zevende ervan, hoogstens € 171.428\nJe eigen woning, ouder dan 10 jaar",
+      "notAllowed": "Een woning die je verhuurt\nWerk met overheidssubsidie"
+    },
+    "de_energy_2027": {
+      "allowed": "De volledige kosten van isolatie, ramen of verwarming: voer ze in elk van de drie jaar opnieuw in\nJe eigen woning, ouder dan 10 jaar",
+      "notAllowed": "Een woning die je verhuurt\nWerk met overheidssubsidie"
+    },
+    "de_donations": {
+      "allowed": "Goede doelen, kerken en stichtingen",
+      "notAllowed": "Contributie van sportclubs\nLoten"
+    },
+    "de_party": {
+      "allowed": "Giften en contributie aan een politieke partij",
+      "notAllowed": "Partijen die zijn uitgesloten van overheidsfinanciering"
+    },
+    "fr_ten": {
+      "allowed": "Iedereen met loon, ieder apart",
+      "notAllowed": ""
+    },
+    "fr_pension_ten": {
+      "allowed": "Pensioenen en alimentatie die je ontving",
+      "notAllowed": ""
+    },
+    "fr_elder": {
+      "allowed": "Ieder van jullie, bij een bescheiden inkomen",
+      "notAllowed": ""
+    },
+    "fr_family": {
+      "allowed": "Een half deel voor elk van de eerste twee kinderen, daarna een heel deel\nMeer bij een beperking, of als je alleen kinderen opvoedt",
+      "notAllowed": ""
+    },
+    "fr_rebate": {
+      "allowed": "Iedereen met weinig belasting (décote)",
+      "notAllowed": ""
+    },
+    "fr_real_costs": {
+      "allowed": "Woon-werkverkeer, volgens de officiële schaal\nMaaltijden buiten de deur, werkkleding en cursussen",
+      "notAllowed": "Meer dan 40 km enkele reis zonder reden\nWat je werkgever terugbetaalde"
+    },
+    "fr_home_help": {
+      "allowed": "Schoonmaak, bijles of kinderopvang in je woning",
+      "notAllowed": "Contant geld\nEen korting die al van je rekening af is\nMeer dan € 5.000 voor tuinwerk, € 3.000 voor computerhulp of € 500 voor kleine reparaties"
+    },
+    "fr_childcare": {
+      "allowed": "Kinderdagverblijf, erkende gastouder of naschoolse opvang",
+      "notAllowed": "Maaltijden\nKinderen van 6 jaar of ouder op 1 januari"
+    },
+    "fr_plan": {
+      "allowed": "Je eigen vrijwillige betalingen",
+      "notAllowed": "Betalingen vanaf je 70e\nBetalingen die je niet wilde aftrekken"
+    },
+    "fr_maintenance": {
+      "allowed": "Een kind dat bij de andere ouder woont\nEen ouder in nood, of een ex-partner op grond van een vonnis",
+      "notAllowed": "Gedeelde zorg\nBezoekkosten"
+    },
+    "fr_adult_child": {
+      "allowed": "Huur, eten en overschrijvingen aan een kind in nood",
+      "notAllowed": "Een kind dat op je eigen aangifte staat"
+    },
+    "fr_union": {
+      "allowed": "Vakbonden van werknemers en gepensioneerden, tot 1% van het eigen loon of pensioen van het lid",
+      "notAllowed": "Contributie die je al meetelt bij werkelijke werkkosten"
+    },
+    "fr_sme": {
+      "allowed": "Nieuwe aandelen van een niet-beursgenoteerd bedrijf, contant gekocht",
+      "notAllowed": "Beursgenoteerde aandelen\nAandelen die binnen vijf jaar weer zijn verkocht"
+    },
+    "fr_gifts_aid": {
+      "allowed": "Gratis maaltijden, zorg of onderdak voor mensen in nood\nHulp voor slachtoffers van huiselijk geweld",
+      "notAllowed": "Giften waarvoor je iets terugkrijgt"
+    },
+    "fr_gifts": {
+      "allowed": "Onderzoek, kunst, sport, religie en andere goede doelen",
+      "notAllowed": "Aankopen en loten"
+    },
+    "fr_party": {
+      "allowed": "Contributie en giften per kaart of overschrijving",
+      "notAllowed": "Contant geld"
+    },
+    "fr_care_home": {
+      "allowed": "Kosten voor verblijf en zorg van iemand op je aangifte",
+      "notAllowed": "Medische zorg\nDe rekening van een ouder: dat is alimentatie"
+    },
+    "nl_general": {
+      "allowed": "Iedereen, minder naarmate het inkomen stijgt",
+      "notAllowed": ""
+    },
+    "nl_labour": {
+      "allowed": "Iedereen met loon of winst",
+      "notAllowed": ""
+    },
+    "nl_parent": {
+      "allowed": "Een kind jonger dan 12 thuis\nAlleen de partner die minder verdient",
+      "notAllowed": ""
+    },
+    "nl_elderly": {
+      "allowed": "AOW-leeftijd, minder bij hogere inkomens",
+      "notAllowed": ""
+    },
+    "nl_elderly_single": {
+      "allowed": "Iedereen met een AOW voor alleenstaanden",
+      "notAllowed": ""
+    },
+    "nl_self_employed": {
+      "allowed": "1.225 uur of meer in je bedrijf\nMeer voor een starter",
+      "notAllowed": ""
+    },
+    "nl_small_business": {
+      "allowed": "Een deel van elke bedrijfswinst",
+      "notAllowed": ""
+    },
+    "nl_mortgage": {
+      "allowed": "Rente op de lening voor de woning waarin je woont, maximaal 30 jaar\nLeningen sinds 2013 alleen als je ze maand na maand aflost\nNotaris, taxatie en advies voor de lening",
+      "notAllowed": "Aflossingen op de lening zelf\nDe makelaar en verbouwingsrekeningen"
+    },
+    "nl_commute": {
+      "allowed": "Het bedrag uit de reistabel voor je afstand en dagen, min wat je werkgever betaalde",
+      "notAllowed": "Auto of fiets\nMinder dan 10 km enkele reis"
+    },
+    "nl_annuity": {
+      "allowed": "Betalingen op een lijfrenterekening of -polis, binnen je jaarruimte",
+      "notAllowed": "Pensioenpremies via je werkgever\nGewoon sparen"
+    },
+    "nl_disability": {
+      "allowed": "Particuliere dekking die een regelmatig inkomen uitkeert",
+      "notAllowed": "Dekking die een bedrag ineens uitkeert\nPremies via je werkgever"
+    },
+    "nl_medical": {
+      "allowed": "Behandeling die je zorgverzekering niet vergoedt",
+      "notAllowed": "Zorgpremies en het eigen risico\nWat terugbetaald had kunnen worden"
+    },
+    "nl_medicine": {
+      "allowed": "Voorgeschreven medicijnen, hoortoestellen en reizen naar een arts\nHet vaste bedrag voor een dieet op voorschrift\nExtra gezinshulp door ziekte, met een factuur; boven ongeveer € 40.000 inkomen alleen het deel boven 1 tot 3% van dat inkomen",
+      "notAllowed": "Brillen, rolstoelen en scootmobielen\nZorgpremies"
+    },
+    "nl_gifts": {
+      "allowed": "Overschrijvingen aan een goed doel met ANBI-status\nEen gift aan een culturele ANBI telt 1,25 keer mee: vul dat hogere bedrag in, hooguit € 1.250 extra",
+      "notAllowed": "Contant geld en loten"
+    },
+    "nl_gifts_periodic": {
+      "allowed": "Elk jaar hetzelfde bedrag, minstens vijf jaar lang, volgens een schriftelijke overeenkomst met een ANBI of een vereniging met 25 leden of meer",
+      "notAllowed": "Giften van vóór je ondertekening"
+    },
+    "nl_alimony": {
+      "allowed": "Betalingen aan een ex-partner",
+      "notAllowed": "Kinderalimentatie\nAdvocaatkosten"
+    },
+    "nl_weekend_care": {
+      "allowed": "Dagen dat een kind, broer, zus of iemand van wie je mentor of curator bent, van 21 jaar of ouder, thuiskomt uit een instelling\nHalen en brengen met de auto, € 0,25 per km",
+      "notAllowed": "Kosten die zijn terugbetaald"
+    },
+    "es_savings": {
+      "allowed": "Belast volgens een eigen schaal",
+      "notAllowed": "Verliezen die je niet hebt verrekend"
+    },
+    "es_flat_costs": {
+      "allowed": "Iedereen met loon\nMeer bij een beperking",
+      "notAllowed": ""
+    },
+    "es_work_cut": {
+      "allowed": "Lager loon, zonder veel ander inkomen",
+      "notAllowed": ""
+    },
+    "es_joint": {
+      "allowed": "Een stel, of een alleenstaande ouder met kinderen",
+      "notAllowed": ""
+    },
+    "es_minimum": {
+      "allowed": "Jij, je kinderen en ouders thuis\nMeer vanaf 65, of bij een beperking",
+      "notAllowed": ""
+    },
+    "es_low_wage": {
+      "allowed": "Loon rond het minimumloon",
+      "notAllowed": ""
+    },
+    "es_maternity": {
+      "allowed": "Elk kind onder 3\nWordt ook uitbetaald als je geen belasting verschuldigd bent",
+      "notAllowed": ""
+    },
+    "es_large_family": {
+      "allowed": "Gezinnen met de officiële titel, terwijl je werkt of een uitkering krijgt\nElk de helft als beide ouders claimen\nWordt ook uitbetaald als je geen belasting verschuldigd bent",
+      "notAllowed": ""
+    },
+    "es_social": {
+      "allowed": "Je eigen bijdragen, volgens je bewijs",
+      "notAllowed": "De bijdragen van je werkgever"
+    },
+    "es_union": {
+      "allowed": "Lidmaatschap van een vakbond",
+      "notAllowed": "Contributie aan een politieke partij"
+    },
+    "es_college": {
+      "allowed": "Kosten die je baan je verplicht te betalen",
+      "notAllowed": "Vrijwillige verenigingen en cursussen"
+    },
+    "es_legal": {
+      "allowed": "Een advocaat voor een ontslag of een loonvordering",
+      "notAllowed": "Scheiding en andere privézaken"
+    },
+    "es_pension": {
+      "allowed": "Je eigen betalingen aan een pensioenplan of PPA",
+      "notAllowed": "Gewone levens- of spaarverzekering"
+    },
+    "es_company_plan": {
+      "allowed": "Je eigen inleg in een bedrijfsplan, en het deel van je werkgever als dat in je loon zit",
+      "notAllowed": "Meer dan de inleg"
+    },
+    "es_maintenance": {
+      "allowed": "Betalingen die een rechter heeft vastgesteld",
+      "notAllowed": "Kinderalimentatie\nVrijwillige betalingen"
+    },
+    "es_rent": {
+      "allowed": "De woning waarin je woont, met een huurcontract\nOverschrijvingen als bewijs",
+      "notAllowed": "Een tweede woning of vakantiehuis\nAls je gezin binnen 50 km een woning bezit"
+    },
+    "es_insulation": {
+      "allowed": "Werken die de behoefte aan verwarming en koeling verminderen\nEnergiecertificaten van vóór en na",
+      "notAllowed": "Contant geld\nKetels op fossiele brandstof"
+    },
+    "es_energy": {
+      "allowed": "Werken die het energiegebruik met 30% verminderen, of klasse A of B halen",
+      "notAllowed": "Contant geld\nWerken die je ook als isolatie claimt"
+    },
+    "es_building": {
+      "allowed": "Je aandeel in energiewerken aan het hele gebouw",
+      "notAllowed": "Contant geld\nWerken aan alleen je eigen appartement"
+    },
+    "es_solar": {
+      "allowed": "Panelen op je eigen woning, en accu’s die daarbij zijn geplaatst",
+      "notAllowed": "Een installatie die je ook als energiewerken claimt"
+    },
+    "es_solar_building": {
+      "allowed": "Jouw deel van de panelen die je gebouw voor zijn woningen heeft geplaatst",
+      "notAllowed": "Een installatie die je ook als energiewerken claimt"
+    },
+    "es_electric_car": {
+      "allowed": "Een nieuwe elektrische of plug-in auto voor eigen gebruik, uiterlijk eind 2026 gekocht of voor een kwart betaald",
+      "notAllowed": "Tweedehands auto’s en bedrijfsauto’s"
+    },
+    "es_charger": {
+      "allowed": "Een lader thuis, met de factuur van de installateur",
+      "notAllowed": "Een lader voor een bedrijf"
+    },
+    "es_startup": {
+      "allowed": "Nieuwe aandelen van een jong, niet-beursgenoteerd bedrijf",
+      "notAllowed": "Beursgenoteerde aandelen\nEen familiebelang boven 40%"
+    },
+    "es_old_mortgage": {
+      "allowed": "Aflossingen, rente en gekoppelde verzekering",
+      "notAllowed": "Een woning gekocht vanaf 2013\nAls je het vóór 2013 nooit claimde"
+    },
+    "es_donations": {
+      "allowed": "Goede doelen, stichtingen en universiteiten",
+      "notAllowed": "Giften of crowdfunding voor een persoon"
+    },
+    "es_party": {
+      "allowed": "Contributie van een politieke partij",
+      "notAllowed": "Vakbondscontributie"
+    },
+    "es_regional": {
+      "allowed": "Een heffingskorting van je regio waarvoor je in aanmerking komt, zoals huur voor jongeren, kinderopvang, schoolboeken of een geboorte",
+      "notAllowed": "Heffingskortingen van een andere regio"
+    },
+    "es_nursery": {
+      "allowed": "Inschrijving, aanwezigheid en maaltijden bij een erkend centrum",
+      "notAllowed": "Wat bonnen of een beurs betaalden\nMaanden dat het kind maar deels aanwezig was"
+    },
+    "it_work": {
+      "allowed": "Iedereen met loon, een pensioen of een bedrijf, minder naarmate het inkomen stijgt",
+      "notAllowed": ""
+    },
+    "it_wedge": {
+      "allowed": "Werknemers met een middeninkomen",
+      "notAllowed": ""
+    },
+    "it_spouse": {
+      "allowed": "Een echtgenoot, echtgenote of geregistreerd partner met weinig inkomen",
+      "notAllowed": ""
+    },
+    "it_children": {
+      "allowed": "Kinderen met weinig inkomen\nVoor jongere kinderen betaalt INPS in plaats daarvan de gezinstoeslag",
+      "notAllowed": ""
+    },
+    "it_parents": {
+      "allowed": "Ouders en grootouders met weinig inkomen die bij je wonen",
+      "notAllowed": ""
+    },
+    "it_tenant": {
+      "allowed": "Een geregistreerd huurcontract voor je hoofdverblijf\nWordt ook uitbetaald als je geen belasting verschuldigd bent",
+      "notAllowed": ""
+    },
+    "it_medical": {
+      "allowed": "Bezoeken, onderzoeken, tandarts en medicijnen met je belastingnummer op de bon\nOok voor gezinsleden die je onderhoudt",
+      "notAllowed": "Verblijf in een verzorgingshuis\nWat het zorgfonds van je werk terugbetaalde"
+    },
+    "it_mortgage": {
+      "allowed": "Rente en de notariskosten van de lening voor je hoofdverblijf, jouw deel als je samen hebt geleend\nEen woning waar je binnen een jaar na aankoop bent ingetrokken",
+      "notAllowed": "Een tweede woning\nDe notariskosten voor de aankoop"
+    },
+    "it_renovation": {
+      "allowed": "De volledige kosten van de werken: voer ze in elk van de tien jaar opnieuw in\nBetaald met de speciale overschrijving (bonifico parlante)",
+      "notAllowed": "Gewoon onderhoud van je eigen appartement\nContant geld en kaarten"
+    },
+    "it_renovation_other": {
+      "allowed": "De volledige kosten van de werken: voer ze in elk van de tien jaar opnieuw in",
+      "notAllowed": "Gewoon onderhoud van je eigen appartement\nContant geld en kaarten"
+    },
+    "it_furniture": {
+      "allowed": "Gekocht voor een woning die je verbouwt: voer de volledige kosten in elk van de tien jaar opnieuw in",
+      "notAllowed": "Zonder renovatie\nContant geld\nGrote apparaten gekocht vanaf 2027"
+    },
+    "it_furniture_old": {
+      "allowed": "Voor een woning die je hebt verbouwd: voer de volledige kosten in elk van de tien jaar opnieuw in\nTot € 8.000 in 2023, € 10.000 in 2022, € 16.000 in 2021 en € 10.000 daarvoor",
+      "notAllowed": "Zonder renovatie\nContant geld"
+    },
+    "it_school": {
+      "allowed": "Schoolgeld, kantine, uitstapjes en schoolbus, van kleuterschool tot bovenbouw",
+      "notAllowed": "Crèche\nBoeken en schrijfwaren"
+    },
+    "it_creche": {
+      "allowed": "Kosten voor kinderen onder 3",
+      "notAllowed": "Een jaar waarin INPS de crèchebonus betaalt"
+    },
+    "it_sport": {
+      "allowed": "Club, sportschool of zwembad voor kinderen van 5 tot 18",
+      "notAllowed": "Kleding en uitrusting\nSport voor volwassenen"
+    },
+    "it_university": {
+      "allowed": "Collegegeld van een staatsuniversiteit\nBij een particuliere, tot het jaarbedrag voor het vak",
+      "notAllowed": "Huur en boeken"
+    },
+    "it_student_rent": {
+      "allowed": "Een huurcontract voor een student aan een universiteit op meer dan 100 km afstand, in een andere provincie",
+      "notAllowed": "De borg, servicekosten en makelaarskosten"
+    },
+    "it_transport": {
+      "allowed": "Maand- en jaarabonnementen, ook voor het gezin",
+      "notAllowed": "Losse kaartjes"
+    },
+    "it_insurance": {
+      "allowed": "Dekking bij overlijden of blijvende invaliditeit",
+      "notAllowed": "Autoverzekering\nSpaarpolissen"
+    },
+    "it_vet": {
+      "allowed": "Bezoeken, operaties en medicijnen voor je huisdieren",
+      "notAllowed": "Voer voor huisdieren"
+    },
+    "it_carer": {
+      "allowed": "Loon van iemand die zorgt voor een persoon die het niet alleen redt, met een medisch attest",
+      "notAllowed": "Kinderopvang en schoonmaak"
+    },
+    "it_donations": {
+      "allowed": "Geregistreerde goede doelen (ETS), per kaart of overschrijving",
+      "notAllowed": "Contant geld\nDezelfde gift in plaats daarvan van je inkomen afgetrokken"
+    },
+    "it_volunteers": {
+      "allowed": "Geregistreerde vrijwilligersorganisaties, per kaart of overschrijving",
+      "notAllowed": "Contant geld"
+    },
+    "it_aid": {
+      "allowed": "Erkende organisaties en oproepen van de overheid",
+      "notAllowed": "Contant geld"
+    },
+    "it_party": {
+      "allowed": "Geregistreerde partijen, per kaart of overschrijving",
+      "notAllowed": "Contant geld\nLidmaatschap van een vakbond"
+    },
+    "it_pension_fund": {
+      "allowed": "Je eigen betalingen en die van je werkgever aan een pensioenfonds",
+      "notAllowed": "Wat je werkgever al van je loon aftrok"
+    },
+    "it_contributions": {
+      "allowed": "INPS voor zelfstandigen, vrijwillige betalingen en teruggekochte studiejaren",
+      "notAllowed": "INPS dat al van je loon is ingehouden"
+    },
+    "it_domestic": {
+      "allowed": "Het INPS-aandeel van de werkgever voor een schoonmaker, oppas of verzorger",
+      "notAllowed": "Hun loon"
+    },
+    "it_church": {
+      "allowed": "Giften aan de geestelijkenfondsen van erkende kerken",
+      "notAllowed": "Collectes in contanten"
+    },
+    "pt_specific": {
+      "allowed": "Iedereen met loon of een pensioen, of je eigen premies als die hoger zijn",
+      "notAllowed": ""
+    },
+    "pt_subsistence": {
+      "allowed": "Inkomen rond het minimumloon",
+      "notAllowed": ""
+    },
+    "pt_jovem": {
+      "allowed": "Een deel van je loon uit werk, naar het jaar waarin je zit",
+      "notAllowed": ""
+    },
+    "pt_children": {
+      "allowed": "Elk kind tot 25, meer voor kleine kinderen",
+      "notAllowed": ""
+    },
+    "pt_parents": {
+      "allowed": "Ouders en grootouders met een minimumpensioen die bij je wonen",
+      "notAllowed": ""
+    },
+    "pt_disability": {
+      "allowed": "Jij of je gezin, vanaf 60%",
+      "notAllowed": ""
+    },
+    "pt_general": {
+      "allowed": "Supermarkt, stroom, water, telefoon, brandstof en kleding, met je NIF op de factuur",
+      "notAllowed": "Facturen zonder je NIF\nAankopen voor een bedrijf"
+    },
+    "pt_health": {
+      "allowed": "Artsen, tandartsen, apotheek en zorgverzekering",
+      "notAllowed": "Wat een verzekeraar terugbetaalde\nArtikelen met 23% btw zonder recept"
+    },
+    "pt_education": {
+      "allowed": "Kosten voor kinderopvang, school en universiteit, schoolboeken en schoolmaaltijden",
+      "notAllowed": "Schrijfwaren en computers"
+    },
+    "pt_student_rent": {
+      "allowed": "Een student tot 25, op meer dan 50 km van huis, met een studentenhuurcontract",
+      "notAllowed": "Huur die je ook voor je eigen woning claimt"
+    },
+    "pt_rent": {
+      "allowed": "Een geregistreerd huurcontract voor de woning waarin je woont",
+      "notAllowed": "Een tweede woning\nHet deel dat een subsidie betaalt\nOok hypotheekrente: alleen de grootste van de twee telt"
+    },
+    "pt_loan": {
+      "allowed": "Een lening voor je woning, uiterlijk eind 2011 getekend",
+      "notAllowed": "Aflossingen op de lening zelf\nLeningen van daarna"
+    },
+    "pt_invoice_vat": {
+      "allowed": "Het bedrag dat e-Fatura toont voor restaurants, garages, kappers, sportscholen, dierenartsen en abonnementen voor vervoer",
+      "notAllowed": "De prijs zelf\nFacturen zonder je NIF"
+    },
+    "pt_ppr": {
+      "allowed": "Je eigen betalingen aan een PPR",
+      "notAllowed": "Betalingen nadat je met pensioen bent"
+    },
+    "pt_care_home": {
+      "allowed": "Een verzorgingshuis, dagcentrum of thuishulp voor jou of familie met weinig inkomen",
+      "notAllowed": "Medische rekeningen: dat zijn zorgkosten"
+    },
+    "pt_alimony": {
+      "allowed": "Betalingen die een rechter of een goedgekeurde overeenkomst heeft vastgesteld",
+      "notAllowed": "Een kind dat je ook claimt"
+    },
+    "pt_domestic": {
+      "allowed": "Loon dat je bij de sociale zekerheid opgeeft",
+      "notAllowed": "Loon dat je niet opgeeft"
+    },
+    "pt_donations": {
+      "allowed": "Geld gegeven aan sociale en culturele instellingen",
+      "notAllowed": "Goederen\nOrganisaties die niet in de wet staan"
+    },
+    "pt_disability_education": {
+      "allowed": "School en revalidatie voor jou of een kind, vanaf 60%",
+      "notAllowed": "Wat een beurs betaalde"
+    },
+    "pt_union": {
+      "allowed": "Lidmaatschap van een vakbond",
+      "notAllowed": "Contributie aan een beroepsorde"
+    },
+    "pt_order": {
+      "allowed": "Contributie die je beroep vereist, als die de vaste aftrek overstijgt",
+      "notAllowed": "Vrijwillige verenigingen"
+    },
+    "pt_self_social": {
+      "allowed": "Je eigen premies, voor het deel boven een tiende van je ontvangsten",
+      "notAllowed": "Premies die op je loon zijn ingehouden"
+    },
+    "id_free": {
+      "allowed": "Jij, een partner en maximaal drie personen ten laste",
+      "notAllowed": ""
+    },
+    "id_job": {
+      "allowed": "Iedereen met een vaste baan (biaya jabatan)",
+      "notAllowed": ""
+    },
+    "id_pension": {
+      "allowed": "Je eigen aandeel in beide BPJS Ketenagakerjaan-premies, op je BPA1",
+      "notAllowed": "BPJS Kesehatan\nHet aandeel van je werkgever"
+    },
+    "id_own_pension": {
+      "allowed": "Aan je loon gekoppelde betalingen aan een erkend pensioenfonds (DPLK)",
+      "notAllowed": "Levensverzekering\nWat je BPA1 al toont"
+    },
+    "id_zakat": {
+      "allowed": "Zakat over inkomen of vermogen via BAZNAS of een LAZ op de lijst, met een bewijs\nNiet meer dan je geloof voorschrijft",
+      "notAllowed": "Infak en sedekah\nZakat die je rechtstreeks aan mensen gaf, of die al op je BPA1 staat"
+    },
+    "id_religious": {
+      "allowed": "Christelijke, katholieke, boeddhistische, hindoeïstische of confucianistische organisaties op de lijst van DJP",
+      "notAllowed": "Vrijwillige giften\nOrganisaties die niet op de lijst staan"
+    },
+    "ph_pera": {
+      "allowed": "Stortingen op het PERA-bewijs (Form 2337) die je dit jaar gebruikt",
+      "notAllowed": "Pag-IBIG MP2\nGewone fondsen en verzekeringen"
+    },
+    "ph_bonus": {
+      "allowed": "Dertiende maand, bonussen en andere voordelen, tot de belastingvrije limiet",
+      "notAllowed": "Je gewone loon"
+    },
+    "ph_contributions": {
+      "allowed": "Je eigen verplichte bijdragen, of GSIS bij de overheid",
+      "notAllowed": "MP2 en ander vrijwillig sparen\nHet aandeel van je werkgever"
+    },
+    "ph_union": {
+      "allowed": "Contributie die op je loon is ingehouden",
+      "notAllowed": "Contributie aan beroepsorganisaties"
+    },
+    "ph_small_benefits": {
+      "allowed": "Rijst, uniform, medische en vergelijkbare voordelen binnen de grenzen van de BIR (de minimis)",
+      "notAllowed": "Wat boven die grenzen uitkomt"
+    },
+    "ph_donations": {
+      "allowed": "Erkende goede doelen, kerken en scholen, vanuit een bedrijf",
+      "notAllowed": "Giften aan personen\nGroepen zonder erkenning"
+    },
+    "ph_standard": {
+      "allowed": "Een vast deel van je omzet, zonder bonnen",
+      "notAllowed": ""
+    },
+    "ph_flat_free": {
+      "allowed": "Iedereen met het tarief van 8% zonder loondienst",
+      "notAllowed": ""
+    },
+    "pl_costs": {
+      "allowed": "Iedereen met een baan\nMeer als je in een andere plaats woont",
+      "notAllowed": ""
+    },
+    "pl_free_pay": {
+      "allowed": "Loon uit een baan of een opdrachtcontract, tot de jaarlijkse limiet\nOok winst uit een bedrijf, behalve als je jonger dan 26 bent",
+      "notAllowed": ""
+    },
+    "pl_child_relief": {
+      "allowed": "Elk kind, meer vanaf het derde\nHet ongebruikte deel wordt uitbetaald, tot je premies",
+      "notAllowed": ""
+    },
+    "pl_social": {
+      "allowed": "Je eigen aandeel, op je PIT-11",
+      "notAllowed": "Het aandeel van je werkgever\nDe zorgpremie van 9%"
+    },
+    "pl_own_social": {
+      "allowed": "ZUS-premies voor jezelf",
+      "notAllowed": "Premies voor je personeel: dat zijn kosten"
+    },
+    "pl_own_health": {
+      "allowed": "Het zorgdeel van je eigen ZUS-betalingen",
+      "notAllowed": "Particuliere zorgverzekering"
+    },
+    "pl_author": {
+      "allowed": "De kosten van vijftig procent op je PIT-11, voor creatief werk\nEén limiet samen met belastingvrij loon",
+      "notAllowed": "Werk zonder overdracht van auteursrechten"
+    },
+    "pl_tickets": {
+      "allowed": "Persoonlijke bus-, trein- of stadsabonnementen voor werk, als ze meer kosten dan het forfait",
+      "notAllowed": "Brandstof en losse kaartjes"
+    },
+    "pl_union": {
+      "allowed": "Contributie aan een vakbond, rechtstreeks betaald of via je loon",
+      "notAllowed": "Contributie aan andere organisaties"
+    },
+    "pl_ikze": {
+      "allowed": "Je eigen betalingen aan een IKZE-pensioenrekening",
+      "notAllowed": "IKE en PPK"
+    },
+    "pl_internet": {
+      "allowed": "Internet thuis of mobiel op een rekening\nIn twee opeenvolgende jaren, eenmaal in je leven",
+      "notAllowed": "De router en de installatie"
+    },
+    "pl_thermo": {
+      "allowed": "Isolatie, ramen, een warmtepomp of zonnepanelen op een huis dat je bezit\n53.000 zł per persoon in totaal, niet elk jaar",
+      "notAllowed": "Gasketels en airconditioners\nWat een subsidie betaalde"
+    },
+    "pl_rehab": {
+      "allowed": "Therapie, revalidatieverblijf en medische hulpmiddelen\nAutogebruik, een begeleider, een hulphond en incontinentiemateriaal: elk tot 2.280 zł",
+      "notAllowed": "Huishoudelijke apparaten\nTerugbetaalde kosten"
+    },
+    "pl_medicines": {
+      "allowed": "Medicijnen die een specialist aanbeveelt: vul in wat elke maand boven 100 zł kostte",
+      "notAllowed": "Medicijnen zonder advies van een specialist"
+    },
+    "pl_mortgage": {
+      "allowed": "Een lening afgesloten van 2002 tot 2006",
+      "notAllowed": "Leningen vanaf 2007\nAflossingen op de lening zelf\nHet deel van een lening boven de limiet voor het jaar waarin je woning klaar was"
+    },
+    "pl_donations": {
+      "allowed": "Overschrijvingen aan goede doelen en parochies\nGedoneerd bloed: 130 zł per liter, 260 zł vanaf 2027",
+      "notAllowed": "Contant geld en giften aan personen"
+    },
+    "pl_church_care": {
+      "allowed": "Giften voor het zorgwerk van een kerk, met een verslag over het gebruik",
+      "notAllowed": "Giften voor de eredienst"
+    },
+    "se_capital": {
+      "allowed": "Bankrente, dividend en winst bij verkoop",
+      "notAllowed": "Een ISK-rekening: alleen het jaarlijkse standaardinkomen telt"
+    },
+    "se_basic": {
+      "allowed": "Iedereen met inkomen\nMeer voor ouderen",
+      "notAllowed": ""
+    },
+    "se_job": {
+      "allowed": "Loon of winst uit werk",
+      "notAllowed": ""
+    },
+    "se_pension_fee": {
+      "allowed": "Alle pensioenpremie die je betaalt",
+      "notAllowed": ""
+    },
+    "se_earned": {
+      "allowed": "Inkomen boven een klein jaarbedrag",
+      "notAllowed": ""
+    },
+    "se_region": {
+      "allowed": "Gemeenten in het noorden en het binnenland",
+      "notAllowed": ""
+    },
+    "se_travel": {
+      "allowed": "Abonnementen, of je eigen auto als die twee uur per dag scheelt",
+      "notAllowed": "Dagen thuis\nParkeren"
+    },
+    "se_work_costs": {
+      "allowed": "Gereedschap, beschermende kleding en vergunningen die je baan vereist",
+      "notAllowed": "Gewone kleding, een bureau of een telefoon\nWat je werkgever levert"
+    },
+    "se_away": {
+      "allowed": "Huur op een werkplek op meer dan 50 km afstand, en maaltijden in de eerste maand\nEén reis naar huis per week",
+      "notAllowed": "Bezoeken van je gezin"
+    },
+    "se_business_trips": {
+      "allowed": "Je eigen auto, en dagen met overnachting",
+      "notAllowed": "Reizen die je werkgever betaalde"
+    },
+    "se_pension": {
+      "allowed": "Je eigen pensioenpolis of IPS-rekening",
+      "notAllowed": "Sparen in een ISK\nMeer dan een deel van de winst van je bedrijf, als je werkgever in een pensioen voor je stort"
+    },
+    "se_support": {
+      "allowed": "Regelmatig onderhoud dat is overeengekomen of door een rechter vastgesteld",
+      "notAllowed": "Kinderalimentatie"
+    },
+    "se_interest": {
+      "allowed": "Een hypotheek, een autolening met onderpand of een lening op beursgenoteerde aandelen",
+      "notAllowed": "Leningen zonder onderpand\nStudieleningen"
+    },
+    "se_unemployment": {
+      "allowed": "De bijdrage aan je a-kassa",
+      "notAllowed": "Vakbondscontributie en inkomensverzekering"
+    },
+    "se_gifts": {
+      "allowed": "Geld aan een goed doel dat Skatteverket goedkeurt, minstens 200 kr per keer en 2.000 kr in het jaar",
+      "notAllowed": "Goederen\nOrganisaties die niet zijn goedgekeurd"
+    },
+    "se_rut": {
+      "allowed": "Arbeid voor schoonmaak, tuinwerk, verhuizen en kinderopvang",
+      "notAllowed": "Materialen en reizen\nContant geld"
+    },
+    "se_rot": {
+      "allowed": "Arbeid voor reparaties en uitbreidingen van een woning die je bezit",
+      "notAllowed": "Materialen\nEen woning die je huurt"
+    },
+    "se_solar": {
+      "allowed": "Arbeid en materialen voor panelen op een woning die je bezit",
+      "notAllowed": "Een nieuwe meterkast"
+    },
+    "se_charger": {
+      "allowed": "Arbeid en materialen voor een accu bij zonnepanelen, of een autolader",
+      "notAllowed": "Een accu zonder zonnepanelen"
+    },
+    "no_savings": {
+      "allowed": "Rente op bankdeposito’s, vooraf ingevuld in je aangifte",
+      "notAllowed": "Rente die je betaalde"
+    },
+    "no_dividends": {
+      "allowed": "Dividend en winst, min verliezen en de afschermingsaftrek (skjermingsfradrag)",
+      "notAllowed": "Fondsen op een aandelenspaarrekening die je niet hebt opgenomen"
+    },
+    "no_allowance": {
+      "allowed": "Iedereen die in Noorwegen woont",
+      "notAllowed": ""
+    },
+    "no_flat": {
+      "allowed": "Een deel van loon of pensioen, in plaats van echte werkkosten",
+      "notAllowed": ""
+    },
+    "no_north": {
+      "allowed": "Finnmark en Nord-Troms, ook met een lager tarief",
+      "notAllowed": ""
+    },
+    "no_young": {
+      "allowed": "Jongeren die door loting voor de proef zijn gekozen, minder bij een hoger loon",
+      "notAllowed": ""
+    },
+    "no_pension": {
+      "allowed": "Een staatspensioen, minder naarmate het groeit",
+      "notAllowed": ""
+    },
+    "no_interest": {
+      "allowed": "Hypotheek-, studie-, auto- en consumptieleningen, en jouw deel van de lening van een woningcoöperatie",
+      "notAllowed": "Aflossingen op de lening zelf\nIncassokosten"
+    },
+    "no_childcare": {
+      "allowed": "Kinderdagverblijf, naschoolse opvang of een gastouder",
+      "notAllowed": "Maaltijden\nSport- en vakantiekampen"
+    },
+    "no_ips": {
+      "allowed": "Je eigen betalingen aan een IPS-rekening uiterlijk 31 december",
+      "notAllowed": "Gewone fonds- en aandelenrekeningen"
+    },
+    "no_donations": {
+      "allowed": "Geld aan een erkende organisatie, minstens 500 kr aan één ervan in het jaar",
+      "notAllowed": "Goederen\nGiften die de organisatie niet heeft opgegeven"
+    },
+    "no_work_costs": {
+      "allowed": "Gereedschap, werkkleding, een thuiswerkplek of verhuizen voor een baan, als ze meer zijn dan de minimumaftrek",
+      "notAllowed": "Studie voor een nieuwe opleiding\nWoon-werkverkeer, dat een eigen rij heeft"
+    },
+    "no_union": {
+      "allowed": "Contributie aan een vakbond met een cao",
+      "notAllowed": "Een tweede limiet voor een tweede vakbond"
+    },
+    "no_travel": {
+      "allowed": "De kortste route met elk vervoermiddel\nTol en veerboten boven 3.300 kr per jaar, als een auto twee uur per dag scheelt",
+      "notAllowed": "Parkeren\nMinder dan 2,5 km enkele reis"
+    },
+    "no_lodging": {
+      "allowed": "Huur en stroom op de plek waar je voor werk overnacht\nMaaltijden, alleen als je er niet kunt koken",
+      "notAllowed": "Wat je werkgever vergoedt\nLanger dan 24 maanden op één plek"
+    },
+    "no_work_pension": {
+      "allowed": "Je eigen deel, van je loon ingehouden",
+      "notAllowed": "Wat je werkgever betaalt"
+    },
+    "no_bsu": {
+      "allowed": "Stortingen uiterlijk 31 december, tot het jaar waarin je 33 wordt, tot 300.000 kr in totaal",
+      "notAllowed": "Een jaar waarin je een woning bezit\nRente die de rekening opbracht"
+    },
+    "dk_savings": {
+      "allowed": "Rente van banken en leningen die je verstrekte",
+      "notAllowed": "Dividend, dat een eigen rij heeft"
+    },
+    "dk_dividends": {
+      "allowed": "Dividend en winst op aandelen",
+      "notAllowed": "Een aktiesparekonto, waarvoor een eigen belasting geldt"
+    },
+    "dk_personal": {
+      "allowed": "Iedereen; wat je niet gebruikt gaat naar je partner\nWat je partner niet gebruikt, telt hier niet mee",
+      "notAllowed": ""
+    },
+    "dk_employment": {
+      "allowed": "Iedereen met werk, berekend uit loon en pensioen",
+      "notAllowed": ""
+    },
+    "dk_job": {
+      "allowed": "Iedereen met werk boven een jaarbedrag",
+      "notAllowed": ""
+    },
+    "dk_single_parent": {
+      "allowed": "Alleenstaande ouders met werk",
+      "notAllowed": ""
+    },
+    "dk_senior": {
+      "allowed": "Mensen met werk in de laatste jaren vóór de pensioenleeftijd",
+      "notAllowed": ""
+    },
+    "dk_pension_extra": {
+      "allowed": "Een deel van wat jij en je baan in pensioenen storten",
+      "notAllowed": ""
+    },
+    "dk_commute_extra": {
+      "allowed": "Lagere inkomens, bovenop de aftrek voor woon-werkverkeer",
+      "notAllowed": ""
+    },
+    "dk_interest_relief": {
+      "allowed": "Netto rente die je betaalt, tot een jaarlijkse limiet",
+      "notAllowed": ""
+    },
+    "dk_green": {
+      "allowed": "Kinderen, maximaal twee, en gepensioneerden, bij lagere inkomens",
+      "notAllowed": ""
+    },
+    "dk_pension": {
+      "allowed": "Je eigen betalingen aan een ratepension",
+      "notAllowed": "Aldersopsparing\nWat je loon al heeft ingelegd: een ratepension daar gebruikt dezelfde grens"
+    },
+    "dk_interest": {
+      "allowed": "Hypotheek-, bank-, kaart- en studieleningen",
+      "notAllowed": "Aflossingen op de lening zelf\nRente op belastingschuld"
+    },
+    "dk_commuting": {
+      "allowed": "Elke dag op het werk, boven 24 km heen en terug, met elk vervoermiddel\nBoven 120 km per dag vul je de helft van de kilometers in\nIn een afgelegen gemeente tellen ze allemaal, tegen 3,51 kr (2,70 kr vanaf 2027)",
+      "notAllowed": "Dagen thuis of ziek\nEen bedrijfsauto"
+    },
+    "dk_union": {
+      "allowed": "Normale contributie die je vakbond opgaf",
+      "notAllowed": "Het deel voor een a-kasse"
+    },
+    "dk_akasse": {
+      "allowed": "A-kasse, efterløn en fleksydelse",
+      "notAllowed": "Vakbondscontributie"
+    },
+    "dk_services": {
+      "allowed": "Arbeid voor schoonmaak, kinderopvang thuis of tuinwerk, digitaal betaald",
+      "notAllowed": "Materialen\nContant geld"
+    },
+    "dk_renovation": {
+      "allowed": "Arbeid voor isolatie, ramen of een warmtepomp, door een btw-plichtig bedrijf",
+      "notAllowed": "Materialen en nieuwbouw\nWerk met een overheidssubsidie"
+    },
+    "dk_exercise": {
+      "allowed": "Een commerciële sportschool, yoga of muzieklessen, als je 30 jaar of ouder bent",
+      "notAllowed": "Sportclubs\nGesubsidieerde avondcursussen"
+    },
+    "dk_work_costs": {
+      "allowed": "Cursussen die je vaardigheden op peil houden en vakboeken",
+      "notAllowed": "Gewone kleding en eten\nVervolgonderwijs"
+    },
+    "dk_travel": {
+      "allowed": "Maaltijden en onderdak op een tijdelijke werkplek, voor 24 uur of langer",
+      "notAllowed": "Dagreizen\nWat je werkgever vergoedt"
+    },
+    "dk_child_support": {
+      "allowed": "Betalingen volgens een schriftelijke overeenkomst, voor het deel boven het maandbedrag",
+      "notAllowed": "Een kind dat bij jou is ingeschreven"
+    },
+    "dk_spouse_support": {
+      "allowed": "Betalingen na een scheiding of echtscheiding",
+      "notAllowed": "Betalingen terwijl je samenwoont"
+    },
+    "dk_charity": {
+      "allowed": "Erkende goede doelen en geloofsgroepen die je CPR-nummer hebben",
+      "notAllowed": "Contributie\nAankopen"
+    },
+    "tr_contributions": {
+      "allowed": "Iedereen met loon, tot een jaarlijks plafond",
+      "notAllowed": ""
+    },
+    "tr_minimum_wage": {
+      "allowed": "De belasting over het minimumloon, voor iedereen met loon",
+      "notAllowed": ""
+    },
+    "tr_disability": {
+      "allowed": "Naar graad, voor jou of iemand die je onderhoudt\nOok voor een vrij beroep, maar niet voor een handelaar met volledige boekhouding",
+      "notAllowed": ""
+    },
+    "tr_rent_free": {
+      "allowed": "Huur van woningen die je verhuurt, één bedrag per jaar voor alle samen: tot dat bedrag geef je de huur niet aan\nNiet voor een winkel of kantoor",
+      "notAllowed": ""
+    },
+    "tr_rent_costs": {
+      "allowed": "Een vast deel van de huur, zonder bonnen",
+      "notAllowed": ""
+    },
+    "tr_insurance": {
+      "allowed": "Zorg-, ongevallen-, overlijdens- of arbeidsongeschiktheidsdekking voor jou, je partner en kinderen",
+      "notAllowed": "Particulier pensioen (BES)\nDekking voor volgend jaar"
+    },
+    "tr_life": {
+      "allowed": "Premies voor jou, je partner en kinderen",
+      "notAllowed": "Particulier pensioen (BES)"
+    },
+    "tr_union": {
+      "allowed": "Contributie op je loonstrook of een bewijs van de vakbond",
+      "notAllowed": "Contributie aan andere verenigingen"
+    },
+    "tr_education": {
+      "allowed": "Particuliere school, kinderopvang, cursussen, boeken en de schoolbus, met een factuur\nVoor jou, je partner en kinderen onder 18 (25 als ze studeren)",
+      "notAllowed": "Collegegeld van staats- en stichtingsuniversiteiten\nScholen in het buitenland"
+    },
+    "tr_health": {
+      "allowed": "Onderzoeken, tests, operaties, medicijnen, brillen en lenzen, met een factuur\nVoor jou, je partner en kinderen onder 18 (25 als ze studeren)",
+      "notAllowed": "Behandeling in het buitenland"
+    },
+    "tr_donations": {
+      "allowed": "Overheidsinstanties, verenigingen van algemeen nut en stichtingen met een belastingvrijstelling",
+      "notAllowed": "Andere verenigingen\nGiften aan personen"
+    },
+    "tr_donations_full": {
+      "allowed": "Geldgiften aan Kızılay, Yeşilay of Darülaceze\nOpenbare scholen, ziekenhuizen en AFAD-acties",
+      "notAllowed": "Particuliere scholen en klinieken\nParticuliere acties"
+    },
+    "tr_bagkur": {
+      "allowed": "Premies die je in het jaar voor jezelf betaalde",
+      "notAllowed": "Premies die je nog schuldig bent"
+    },
+    "tr_export": {
+      "allowed": "Winst uit software-, ontwerp-, engineering- of datawerk voor een klant in het buitenland, op tijd naar Türkiye gehaald",
+      "notAllowed": "Diensten die in Türkiye worden gebruikt"
+    },
+    "ua_rent": {
+      "allowed": "Huur voor een woning of een ander gebouw, belast tegen 5%",
+      "notAllowed": "Grond, belast tegen 18%: vul het in bij overig inkomen\nHuur van een bedrijf of eenmanszaak, die de belasting al inhoudt"
+    },
+    "ua_rent_before": {
+      "allowed": "Huur voor onroerend goed ontvangen toen het oude tarief gold",
+      "notAllowed": "Huur die sindsdien is ontvangen"
+    },
+    "ua_benefit": {
+      "allowed": "Wat je werkgever elke maand onbelast liet, volgens je inkomensverklaring",
+      "notAllowed": "Twee werkgevers tegelijk"
+    },
+    "ua_education": {
+      "allowed": "Kosten voor een Oekraïense kleuterschool, school, muziekschool, jeugdsportschool, beroepsschool of universiteit\nVoor jou, je echtgenoot, ouders, kinderen of een kind voor wie je zorgt",
+      "notAllowed": "Scholen in het buitenland\nStudentenhuizen"
+    },
+    "ua_mortgage": {
+      "allowed": "Rente op de lening voor je hoofdverblijf; boven 100 m² alleen het deel voor 100 m²",
+      "notAllowed": "Aflossingen op de lening zelf\nEen tweede woning\nNa het tiende jaar"
+    },
+    "ua_life": {
+      "allowed": "Je eigen levenspolis van vijf jaar of langer, een pensioenfonds of een pensioendeposito",
+      "notAllowed": "Zorg-, auto- of reisverzekering\nMaanden zonder dekking: de grens gaat per maand"
+    },
+    "ua_life_family": {
+      "allowed": "Polissen en pensioenbetalingen voor een partner, ouders of kinderen",
+      "notAllowed": "Zorg-, auto- of reisverzekering\nMaanden zonder dekking: de grens gaat per maand"
+    },
+    "ua_rent_home": {
+      "allowed": "De woning die je huurt, met een echt huurcontract",
+      "notAllowed": "Als de staat je woonkosten betaalt"
+    },
+    "ua_housing": {
+      "allowed": "Kosten van een woning binnen een staatsprogramma voor betaalbare woningen",
+      "notAllowed": "єОселя, waarbij alleen de rente telt\nEen gewone woningaankoop"
+    },
+    "ua_fertility": {
+      "allowed": "Kunstmatige voortplanting, met kwitanties op jouw naam",
+      "notAllowed": "Medicijnen en andere behandeling"
+    },
+    "ua_adoption": {
+      "allowed": "Staatsdiensten en leges voor een adoptie",
+      "notAllowed": "Andere kosten"
+    },
+    "ua_vehicle": {
+      "allowed": "Je eigen auto omgebouwd naar gas of biobrandstof",
+      "notAllowed": "Elektrische ombouw\nEen auto kopen of repareren"
+    },
+    "ua_donations": {
+      "allowed": "Geld of goederen aan een organisatie in het register van non-profitorganisaties",
+      "notAllowed": "Persoonlijke kaarten van vrijwilligers\nUNITED24 en rekeningen van de Nationale Bank"
+    },
+    "br_flat": {
+      "allowed": "Iedereen, in plaats van alle andere claims",
+      "notAllowed": ""
+    },
+    "br_dependants": {
+      "allowed": "Elke persoon die je onderhoudt, in het volledige model",
+      "notAllowed": ""
+    },
+    "br_senior": {
+      "allowed": "Een deel van elk pensioen vanaf de maand waarin je 65 wordt",
+      "notAllowed": ""
+    },
+    "br_reduction": {
+      "allowed": "Lagere inkomens, en onder een jaarlimiet de hele belasting",
+      "notAllowed": ""
+    },
+    "br_inss": {
+      "allowed": "Sociale zekerheid die op je loon is ingehouden, of die je zelf betaalde",
+      "notAllowed": "INSS over het dertiende salaris\nDe INSS van een huishoudelijke hulp"
+    },
+    "br_health": {
+      "allowed": "Artsen, tandartsen, psychologen, ziekenhuizen, onderzoeken en zorgplannen, voor jou en je afhankelijke gezinsleden",
+      "notAllowed": "Medicijnen en vaccins buiten een ziekenhuisrekening\nWat een plan terugbetaalde"
+    },
+    "br_education": {
+      "allowed": "Kosten voor school, universiteit, technische en postdoctorale opleidingen, voor jou en je afhankelijke gezinsleden",
+      "notAllowed": "Taal-, muziek- en sportlessen\nBoeken, uniformen en examencursussen"
+    },
+    "br_pension": {
+      "allowed": "Betalingen aan een PGBL of je eigen deel van een plan via je werk\nAlleen als je ook aan INSS of een regeling voor ambtenaren betaalt, of daar een pensioen van ontvangt",
+      "notAllowed": "VGBL\nHet aandeel van je werkgever"
+    },
+    "br_alimony": {
+      "allowed": "Geld dat een rechter of een notariële akte heeft vastgesteld",
+      "notAllowed": "Vrijwillige betalingen\nEen kind dat je ook als persoon ten laste claimt"
+    },
+    "br_funds": {
+      "allowed": "Officiële fondsen voor kinderen en ouderen\nGoedgekeurde cultuur- en recyclingprojecten",
+      "notAllowed": "Giften rechtstreeks aan een goed doel\nPolitieke partijen\nRouanet-projecten onder artikel 26, die voor een deel meetellen"
+    },
+    "br_sport": {
+      "allowed": "Projecten die het ministerie van Sport heeft goedgekeurd",
+      "notAllowed": "Lidmaatschap van een club"
+    },
+    "mx_exempt": {
+      "allowed": "Het vrijgestelde deel van je kerstbonus, vakantietoeslag, winstdeling en overwerk",
+      "notAllowed": "Je gewone loon"
+    },
+    "mx_blind": {
+      "allowed": "Iedereen die geen werkelijke kosten claimt",
+      "notAllowed": ""
+    },
+    "mx_dividends": {
+      "allowed": "Dividend van Mexicaanse bedrijven\nNog eens 10% wordt definitief ingehouden: laat dat weg",
+      "notAllowed": "De winst op beursgenoteerde aandelen, apart belast"
+    },
+    "mx_predial": {
+      "allowed": "De predial van het onroerend goed dat je verhuurt",
+      "notAllowed": "Andere kosten: de vaste 35% dekt ze"
+    },
+    "mx_medical": {
+      "allowed": "Artsen, tandartsen, psychologen, voedingsdeskundigen, ziekenhuizen en onderzoeken, met een CFDI\nVoor jou, je partner, ouders, kinderen of kleinkinderen",
+      "notAllowed": "Medicijnen uit de apotheek\nWat een verzekeraar betaalde"
+    },
+    "mx_glasses": {
+      "allowed": "Brillen op sterkte, met de glazen omschreven op de CFDI",
+      "notAllowed": "Zonnebrillen"
+    },
+    "mx_insurance": {
+      "allowed": "Premies voor medische dekking voor jou, je partner, ouders, kinderen of kleinkinderen",
+      "notAllowed": "Leven- en autoverzekering"
+    },
+    "mx_mortgage": {
+      "allowed": "De reële rente op het jaaroverzicht van je kredietverstrekker",
+      "notAllowed": "Aflossingen en nominale rente\nEen woning die je verhuurt\nHet deel van een lening boven 750.000 UDIS, ongeveer $ 6,5 miljoen"
+    },
+    "mx_bus": {
+      "allowed": "Een bus waarvoor de school van je kind of kleinkind elke leerling laat betalen",
+      "notAllowed": "Vervoer op vrijwillige basis en benzine"
+    },
+    "mx_funeral": {
+      "allowed": "De uitvaart van je partner, een ouder, grootouder, kind of kleinkind",
+      "notAllowed": "Plannen die vooraf zijn betaald"
+    },
+    "mx_donations": {
+      "allowed": "Organisaties op de lijst van SAT (donatarias autorizadas)\nDe limiet volgt het inkomen van vorig jaar; hier geldt dat van dit jaar in plaats daarvan",
+      "notAllowed": "Giften aan personen"
+    },
+    "mx_tuition": {
+      "allowed": "Maandelijks schoolgeld van preescolar tot bachillerato, op een school met RVOE\nVoor een kind dat in het jaar van schoolniveau wisselde: de hogere limiet",
+      "notAllowed": "Inschrijving, boeken en uniformen\nUniversiteit"
+    },
+    "mx_retirement": {
+      "allowed": "Vrijwillig langetermijnsparen in je Afore, of een persoonlijk pensioenplan",
+      "notAllowed": "De betalingen van je werkgever\nSpaargeld dat je vóór je 65e kunt opnemen"
+    },
+    "mx_savings": {
+      "allowed": "Rekeningen, verzekeringen of fondsen onder artikel 185",
+      "notAllowed": "Gewoon sparen"
+    },
+    "mx_disability": {
+      "allowed": "Behandeling, verpleging en hulpmiddelen, met een attest van 50% of meer",
+      "notAllowed": "Facturen waarop de beperking niet staat"
+    },
+    "in_standard": {
+      "allowed": "Iedereen met loon of een pensioen",
+      "notAllowed": ""
+    },
+    "in_repairs": {
+      "allowed": "Iedereen die een woning verhuurt, voor reparaties en verzekering",
+      "notAllowed": ""
+    },
+    "in_disability": {
+      "allowed": "Jijzelf, met een attest",
+      "notAllowed": ""
+    },
+    "in_dependant_care": {
+      "allowed": "Behandeling, verpleging, training en revalidatie die je betaalde\nEen goedgekeurde verzekering voor dat familielid",
+      "notAllowed": "Een familielid dat geen attest heeft of de aftrek zelf claimt"
+    },
+    "in_first_home_loan": {
+      "allowed": "Rente boven de limiet voor een woninglening, voor een lening die van april 2019 tot en met maart 2022 is goedgekeurd\nJe eerste woning, met een waarde voor het zegelrecht tot ₹ 45 lakh",
+      "notAllowed": "Later goedgekeurde leningen"
+    },
+    "in_vehicle_loan": {
+      "allowed": "Rente op een lening die van april 2019 tot en met maart 2023 is goedgekeurd",
+      "notAllowed": "Aflossingen op de lening zelf\nLater goedgekeurde leningen"
+    },
+    "in_rebate": {
+      "allowed": "Lagere inkomens: geen belasting onder een jaarlimiet, die in het nieuwe stelsel hoger is",
+      "notAllowed": ""
+    },
+    "in_savings": {
+      "allowed": "EPF, PPF, ELSS, NSC, Sukanya en een belastingspaardeposito van 5 jaar\nLevensverzekering, collegegeld voor twee kinderen, aflossing van een woninglening",
+      "notAllowed": "Het EPF-aandeel van je werkgever\nLevensverzekering voor je ouders"
+    },
+    "in_rent": {
+      "allowed": "De woning die je huurt en waarin je woont, met huurbewijzen\nHuur aan een ouder die de woning bezit",
+      "notAllowed": "Een woning die je bezit, of die je partner of kind bezit waar je woont\nHet PAN van de verhuurder ontbreekt bij huur boven ₹ 1 lakh"
+    },
+    "in_health": {
+      "allowed": "Premies voor jou, je partner en kinderen, niet contant\nControles, tot ₹ 5.000\nMedische kosten van iedereen van 60 jaar of ouder zonder verzekering",
+      "notAllowed": "Dekking die je werkgever betaalt\nSchoonouders, broers en zussen"
+    },
+    "in_health_parents": {
+      "allowed": "Premies voor je ouders, niet contant\nMedische kosten van een ouder van 60 jaar of ouder zonder verzekering",
+      "notAllowed": "Schoonouders"
+    },
+    "in_home_loan": {
+      "allowed": "Rente op de woning waarin je woont, zodra die klaar is",
+      "notAllowed": "Aflossingen op de lening zelf: dat is sparen (80C)\nMeer dan ₹ 30.000 voor reparaties, of voor een woning die meer dan vijf jaar na de lening klaar is"
+    },
+    "in_municipal_tax": {
+      "allowed": "Onroerendgoedbelasting die je in het jaar betaalde voor de woning die je verhuurt",
+      "notAllowed": "Servicekosten en reparaties: de dertig procent dekt ze"
+    },
+    "in_let_interest": {
+      "allowed": "Rente op de lening voor de woning die je verhuurt",
+      "notAllowed": "Aflossingen op de lening zelf"
+    },
+    "in_nps": {
+      "allowed": "Je eigen stortingen in NPS, bovenop 80C",
+      "notAllowed": "Roepies die al onder 80C meetellen\nHet aandeel van je werkgever"
+    },
+    "in_nps_employer": {
+      "allowed": "Wat je werkgever in je NPS stort, in beide stelsels",
+      "notAllowed": "Je eigen stortingen"
+    },
+    "in_education_loan": {
+      "allowed": "Rente op een banklening voor een studie na klas 12\nTot acht jaar",
+      "notAllowed": "Aflossingen op de lening zelf\nLeningen van familie"
+    },
+    "in_deposit_interest": {
+      "allowed": "Rente op een spaarrekening, al in je overige inkomen\nVanaf 60 alle rente op deposito’s",
+      "notAllowed": "Termijndeposito’s vóór 60\nObligaties"
+    },
+    "in_illness": {
+      "allowed": "Kanker, nierfalen en andere ziekten op de lijst, met een recept van een specialist\nVan jou of een persoon ten laste, ook een ouder",
+      "notAllowed": "Gewone ziekte\nWat verzekering betaalde"
+    },
+    "in_donations": {
+      "allowed": "Erkende goede doelen, per bank, met Form 114",
+      "notAllowed": "Contant geld boven ₹ 2.000\nGoederen en voedsel"
+    },
+    "in_donations_full": {
+      "allowed": "PM CARES, de hulpfondsen van de premier en van de chief ministers",
+      "notAllowed": "Contant geld boven ₹ 2.000"
+    },
+    "in_professional_tax": {
+      "allowed": "Belasting van de staat, op je loon ingehouden",
+      "notAllowed": "Inkomstenbelasting en EPF"
+    },
+    "in_child_allowance": {
+      "allowed": "Toelagen die je werkgever voor twee kinderen betaalt: tot ₹ 3.000 per maand elk voor school, ₹ 9.000 voor een internaat",
+      "notAllowed": "Schoolgeld zonder toelage"
+    },
+    "cn_basic": {
+      "allowed": "Iedereen, voor het hele jaar",
+      "notAllowed": ""
+    },
+    "cn_children": {
+      "allowed": "Elk kind van de geboorte tot het einde van de voltijdstudie, per maand",
+      "notAllowed": ""
+    },
+    "cn_elders": {
+      "allowed": "Eén bedrag voor beide ouders, gedeeld met broers en zussen",
+      "notAllowed": ""
+    },
+    "cn_rent": {
+      "allowed": "Een vast bedrag per stad, wat de huur ook is",
+      "notAllowed": ""
+    },
+    "cn_loan": {
+      "allowed": "Een vast bedrag per maand, wat de rente ook is",
+      "notAllowed": ""
+    },
+    "cn_study": {
+      "allowed": "Een graadopleiding in China per maand\nEen certificaat op de officiële lijst, eenmalig",
+      "notAllowed": ""
+    },
+    "cn_bonus": {
+      "allowed": "De bonus die je één keer per jaar krijgt (全年一次性奖金), apart belast als dat minder kost",
+      "notAllowed": "Maand- en kwartaalbonussen: dat is loon"
+    },
+    "cn_contributions": {
+      "allowed": "Je eigen aandeel in pensioen, zorg, werkloosheid en woonfonds\nDe percentages verschillen per stad: neem het bedrag van je loonstrook",
+      "notAllowed": "Het aandeel van je werkgever"
+    },
+    "cn_pension": {
+      "allowed": "Dit jaar gestort op je 个人养老金-rekening",
+      "notAllowed": "Andere pensioenproducten"
+    },
+    "cn_illness": {
+      "allowed": "Kosten binnen de lijst van de openbare verzekering die je zelf betaalde\nVoor jou, je partner of kinderen onder 18, één persoon tegelijk",
+      "notAllowed": "Kosten buiten de lijst\nDe rekeningen van je ouders"
+    },
+    "cn_health_insurance": {
+      "allowed": "Een polis met een belastingcode (税优识别码)",
+      "notAllowed": "Elke andere zorgverzekering"
+    },
+    "cn_annuity": {
+      "allowed": "Je eigen deel van een bedrijfs- of beroepspensioen, bij loon tot drie keer het gemiddelde loon van je stad",
+      "notAllowed": "Het aandeel van je werkgever"
+    },
+    "cn_donations": {
+      "allowed": "Via een erkend goed doel of een overheidskantoor, met een bewijs",
+      "notAllowed": "Giften rechtstreeks aan een persoon"
+    },
+    "nz_earner": {
+      "allowed": "Een middeninkomen, zonder gezinskortingen of een uitkering",
+      "notAllowed": ""
+    },
+    "nz_donations": {
+      "allowed": "Scholen, kleuterscholen, kerken en erkende goede doelen, $ 5 of meer per gift\nWordt ook uitbetaald als je geen belasting verschuldigd bent",
+      "notAllowed": "School- en cursusgeld, loten en goederen\nGiften via je loon"
+    },
+    "nz_family_boost": {
+      "allowed": "Kosten van een erkend centrum voor jonge kinderen, per kwartaal geclaimd",
+      "notAllowed": "Kosten die de Childcare Subsidy betaalt\nGiften aan het centrum"
+    },
+    "nz_income_protection": {
+      "allowed": "Dekking waarvan de uitkering wordt belast",
+      "notAllowed": "Levensverzekering"
+    },
+    "nz_tax_agent": {
+      "allowed": "Een vergoeding voor het opstellen van je aangifte\nRente die je aan Inland Revenue betaalde",
+      "notAllowed": "Boetes"
+    },
+    "nz_investment_costs": {
+      "allowed": "Rente op een lening voor aandelen\nCommissie op rente of dividend",
+      "notAllowed": "Bankkosten en rente op een woninglening"
+    },
+    "nz_imputation": {
+      "allowed": "Kortingen op Nieuw-Zeelandse dividenden, ook in je overige inkomen\nNooit uitbetaald: wat overblijft, gaat naar het volgende jaar",
+      "notAllowed": "Buitenlands dividend"
+    },
+    "jp_disaster": {
+      "allowed": "Puin ruimen en herstel na een storm, aardbeving of sneeuw, binnen een jaar",
+      "notAllowed": "Wat de verzekering betaalde"
+    },
+    "th_gpf": {
+      "allowed": "Je eigen bijdragen als ambtenaar (กบข.)",
+      "notAllowed": "De bijdragen van de overheid"
+    },
+    "th_spouse_life": {
+      "allowed": "Een polis van tien jaar of langer voor een partner zonder inkomen, het hele jaar getrouwd",
+      "notAllowed": "Een partner met inkomen: die claimt het zelf"
+    },
+    "de_spouse_work": {
+      "allowed": "Woon-werkverkeer, dagen thuis, apparatuur en cursussen van de ander op je aangifte",
+      "notAllowed": "Je eigen kosten, die een eigen rij hebben"
+    },
+    "de_riester": {
+      "allowed": "Je eigen betalingen, zonder de staatstoelagen\nEen contract van vóór 2027: voor nieuwere gelden andere limieten, die hier niet worden berekend",
+      "notAllowed": "Een contract zonder certificaat\nDe basisrente (Rürup)"
+    },
+    "pl_internet_last": {
+      "allowed": "Internet thuis of mobiel op een rekening, als je het voor het eerst voor 2026 claimde",
+      "notAllowed": "Een eerste claim: de aftrek is afgelopen\nDe router en de installatie"
+    },
+    "fr_spouse_costs": {
+      "allowed": "Woon-werkverkeer, volgens de officiële schaal\nMaaltijden buiten de deur, werkkleding en cursussen",
+      "notAllowed": "Meer dan 40 km enkele reis zonder reden\nWat de werkgever terugbetaalde"
+    },
+    "mx_subsidy": {
+      "allowed": "De maanden waarin je loonstroken er een tonen, bij laag loon",
+      "notAllowed": "Maanden met hoger loon"
+    },
+    "mx_business_income": {
+      "allowed": "Honoraria en verkopen met een CFDI",
+      "notAllowed": "Inkomsten onder RESICO, dat een eigen aangifte heeft"
+    },
+    "ph_donations_full": {
+      "allowed": "Prioriteitsprojecten van de overheid\nErkende ngo’s waarvan het certificaat dat vermeldt",
+      "notAllowed": "Andere giften aan erkende goede doelen"
+    },
+    "es_disabled_family": {
+      "allowed": "Elk kind of elke ouder van jou met een attest, terwijl je werkt of een uitkering krijgt\nIeder de helft voor kinderen die beide ouders claimen\nWordt ook uitbetaald als je geen belasting verschuldigd bent",
+      "notAllowed": ""
+    },
+    "us_scholarship": {
+      "allowed": "Contante giften aan een beursgroep op de lijst van je staat",
+      "notAllowed": "Giften in een staat die niet is aangesloten\nDezelfde gift die je als donatie claimt\nWat je al terugkrijgt via een heffingskorting van de staat"
+    },
+    "id_borne": {
+      "allowed": "Loon tot Rp 10 miljoen per maand in de beroepen die eronder vallen\nJe werkgever telt het bij je loon op",
+      "notAllowed": ""
+    },
+    "kr_insurance_disabled": {
+      "allowed": "Een polis uitsluitend voor mensen met een beperking, voor jou of een persoon ten laste",
+      "notAllowed": "Dezelfde premie die hierboven al meetelt"
+    },
+    "kr_religious": {
+      "allowed": "Kerken, tempels en andere religieuze organisaties",
+      "notAllowed": "Offergaven zonder bewijs"
+    },
+    "se_rental_income": {
+      "allowed": "Huur voor je eigen huis of vakantiehuis: 40.000 kr en een vijfde ervan blijven onbelast",
+      "notAllowed": "Een coöperatieve flat, waar de maandelijkse bijdrage telt in plaats van het vijfde"
+    },
+    "ie_widowed_parent": {
+      "allowed": "Een ouder met een kind thuis, in de vijf jaar nadat een partner is overleden",
+      "notAllowed": ""
+    },
+    "it_pay_bonus": {
+      "allowed": "Werknemers die deze bonussen niet in hun loon kregen\nUitbetaald, ook als je geen belasting verschuldigd bent",
+      "notAllowed": ""
+    },
+    "de_alimony": {
+      "allowed": "Alimentatie, met hun toestemming op Anlage U\nHun basiszorgverzekering komt daarbovenop, telt hier niet mee",
+      "notAllowed": "Kinderalimentatie"
+    },
+    "it_alimony": {
+      "allowed": "Regelmatige betalingen die een rechter heeft vastgesteld",
+      "notAllowed": "Kinderalimentatie\nEen bedrag ineens"
+    },
+    "it_disabled_care": {
+      "allowed": "Verpleegkundigen, therapeuten, zorgpersoneel, huisartsen en medicijnen, voor jou of naaste familie",
+      "notAllowed": "Specialisten en operaties: dat zijn medische kosten"
+    },
+    "it_music": {
+      "allowed": "Conservatoria, koren, orkesten en geregistreerde muziekscholen, van 5 tot 18",
+      "notAllowed": "Privélessen\nEen inkomen boven € 36.000"
+    },
+    "it_agent": {
+      "allowed": "De vergoeding voor de aankoop van je hoofdverblijf",
+      "notAllowed": "Een woning die je verhuurt of een tweede woning"
+    },
+    "it_funeral": {
+      "allowed": "De uitvaart van wie dan ook, tot de limiet per uitvaart",
+      "notAllowed": "Een graf dat je vooraf kocht"
+    },
+    "it_aids": {
+      "allowed": "Rolstoelen, liften, en telefoons of computers die helpen",
+      "notAllowed": "Bouwwerken die je ook als renovatie claimt"
+    },
+    "ca_caregiver": {
+      "allowed": "Een kind met een beperking, of een volwassen familielid dat van je afhankelijk is",
+      "notAllowed": ""
+    },
+    "any_business_income": {
+      "allowed": "Betalingen van klanten, verkopen en commissies\nAlles wat je bedrijf in het jaar verdiende",
+      "notAllowed": "Je loon\nLeningen en je eigen inbreng"
+    },
+    "br_business_expense": {
+      "allowed": "Huur, stroom, telefoon, benodigdheden en personeel voor je werk",
+      "notAllowed": "Brandstof, vervoer en parkeren, tenzij je handelsvertegenwoordiger bent\nApparatuur en leasing\nPrivé-uitgaven"
+    },
+    "fr_rental_expense": {
+      "allowed": "Reparaties, verbeteringen aan een woning, verzekering, onroerendgoedbelasting en makelaarskosten\nRente op de lening, voor zover de huur die dekt",
+      "notAllowed": "Rente boven de huur: die wacht op latere huur\nBouwen of uitbreiden\nAflossingen op de lening zelf"
+    },
+    "br_rental_expense": {
+      "allowed": "Onroerendgoedbelasting (IPTU) en bijdragen aan de vereniging van eigenaren die je betaalde\nKosten van makelaar, platform en inning van de huur",
+      "notAllowed": "Reparaties, verzekering en verbeteringen\nRente en aflossingen op leningen"
+    },
+    "tr_business_income": {
+      "allowed": "Betalingen van klanten, verkopen en commissies\nAlles wat je bedrijf in het jaar verdiende",
+      "notAllowed": "Je loon\nWinst volgens de eenvoudige methode (basit usul)\nInkomsten uit content of apps via de bankrekening waarop 15% wordt ingehouden"
+    },
+    "tr_rental_expense": {
+      "allowed": "Reparaties, verzekering, onroerendgoedbelasting en makelaarskosten\nVijf jaar lang 5% van wat één verhuurde woning je kostte, en de huur die je zelf voor je woning betaalt, tot de huur die je ontvangt",
+      "notAllowed": "Rente op leningen\nVerbeteringen"
+    },
+    "any_business_expense": {
+      "allowed": "Kosten alleen voor het bedrijf\nSoftware, benodigdheden, advertenties, reizen naar klanten",
+      "notAllowed": "Privé-uitgaven\nBoetes"
+    },
+    "no_rental_income": {
+      "allowed": "Huur van een pand waarin je niet woont\nKorte verhuur van je eigen woning of vakantiehuis, minder dan 30 dagen: vul 85% in van wat boven 15.000 kr komt, zonder kosten",
+      "notAllowed": "Een deel van je eigen woning dat je langer verhuurt, als je zelf minstens de helft gebruikt: dat is belastingvrij"
+    },
+    "any_rental_income": {
+      "allowed": "Huur die je in het jaar ontving",
+      "notAllowed": "Terugbetaalbare borgsommen\nGeld uit de verkoop van het onroerend goed"
+    },
+    "vn_rental_income": {
+      "allowed": "Huur die je in het jaar ontving",
+      "notAllowed": "Korte verblijven: die tellen als bedrijf\nTerugbetaalbare borgsommen"
+    },
+    "cn_rental_income": {
+      "allowed": "Huur die je in het jaar ontving, min de belastingen die je daarover betaalde",
+      "notAllowed": "Terugbetaalbare borgsommen\nGeld uit de verkoop van het onroerend goed"
+    },
+    "cn_repairs": {
+      "allowed": "Reparaties met een factuur, tot ¥ 800 per maand",
+      "notAllowed": "Verbeteringen en meubels"
+    },
+    "ie_rental_expense": {
+      "allowed": "Reparaties, verzekering, kosten van makelaar en RTB, en de rente op de lening",
+      "notAllowed": "Local Property Tax\nAflossingen op de lening zelf\nVerbeteringen"
+    },
+    "any_rental_expense": {
+      "allowed": "Reparaties, verzekering, onroerendgoedbelasting en makelaarskosten",
+      "notAllowed": "Aflossingen op leningen, behalve de rente waar die is toegestaan\nVerbeteringen"
+    }
+  },
+  "groups": {
+    "medical": "Medisch",
+    "epf_life": "EPF en levensverzekering",
+    "education": "Onderwijs",
+    "sports": "Sport",
+    "parents": "Ouders",
+    "kr_retirement": "Pensioensparen en IRP",
+    "th_retirement": "Pensioensparen",
+    "th_life": "Levens- en zorgverzekering",
+    "mx_general": "Algemene limiet",
+    "tr_schooling": "Onderwijs en zorg"
+  },
+  "groupNotes": {
+    "medical": {
+      "allowed": "Ernstige ziekte & vruchtbaarheidsbehandeling (gehuwde stellen)\nNPRA-geregistreerde vaccinaties & tandheelkundige zorg\nVolledige check-ups, geestelijke gezondheid & leerstoornis van kinderen",
+      "notAllowed": "Cosmetische ingrepen\nReguliere kliniekbezoeken voor lichte verkoudheid\nSupplementen of vitamines zonder recept"
+    },
+    "epf_life": {
+      "allowed": "Verplichte & vrijwillige EPF-bijdragen\nPremies voor levensverzekering of familie-takaful\nVrijwillige EPF-stortingen binnen de levensverzekeringslimiet",
+      "notAllowed": "Werkgeversdeel van EPF-bijdragen\nPolissen voor alleen medische zorg of alleen beleggingen\nPremies betaald voor ouders of broers/zussen"
+    },
+    "education": {
+      "allowed": "Erkend hoger & beroepsonderwijs (zelf)\nDoor JPK erkende bijscholing & TVET-opleidingen\nErkende cursussen (vanaf YA2027 incl. bijles voor kinderen)",
+      "notAllowed": "Niet-erkende instellingen of hobbyclubs\nBoeken, laptops of reiskosten voor examens\nDoor werkgever vergoede cursuskosten"
+    },
+    "sports": {
+      "allowed": "Sportuitrusting, sportschoolabonnementen & coaching\nHuur van banen of sportfaciliteiten\nInschrijfgeld voor erkende wedstrijden (jezelf & gezin)",
+      "notAllowed": "Sportkleding of dagelijkse kleding\nGemotoriseerde tweewielers (e-bikes)\nNiet-erkende sociale evenementen"
+    },
+    "parents": {
+      "allowed": "Medische & tandheelkundige zorg in Maleisië voor ouders\nVerzorger, verpleeghuis & kosten voor speciale zorg\nVolledige medische check-ups & vaccinaties",
+      "notAllowed": "Behandeling of zorg buiten Maleisië\nAlgemene kosten van levensonderhoud of zakgeld\nVitamines, supplementen of brillen"
+    },
+    "kr_retirement": {
+      "allowed": "Je eigen inleg op een pensioenspaarrekening of in een IRP",
+      "notAllowed": "Het aandeel van je werkgever\nEen rekening van je partner"
+    },
+    "th_retirement": {
+      "allowed": "Provident fund, GPF, RMF en het National Savings Fund\nVoor een lijfrenteverzekering geldt de resterende ruimte",
+      "notAllowed": "Bijdragen van je werkgever\nThai ESG, waarvoor een eigen limiet geldt"
+    },
+    "th_life": {
+      "allowed": "Je levensverzekering en je zorgverzekering, samen tot dezelfde limiet",
+      "notAllowed": "Polissen voor kinderen\nZorgrekeningen"
+    },
+    "mx_general": {
+      "allowed": "Eén gezamenlijke limiet voor zorgkosten, brillen, zorgverzekering, hypotheekrente, schoolbus, uitvaarten en giften",
+      "notAllowed": "Lesgeld, pensioensparen en kosten vanwege een beperking hebben elk een eigen limiet"
+    },
+    "tr_schooling": {
+      "allowed": "Samen tot een tiende van het inkomen op je aangifte",
+      "notAllowed": "Verzekeringspremies, waarvoor een eigen limiet geldt"
+    }
+  }
+}

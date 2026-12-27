@@ -4,7 +4,7 @@
 // screen, label or limit changes, change the topic that names it. Free plan
 // limits come from the app through product.generated.ts.
 import type { Topic } from './help';
-import { limits } from './product.generated';
+import { limits, taxCountries } from './product.generated';
 
 export const topics: Topic[] = [
   // Finding your way around
@@ -3159,16 +3159,24 @@ export const topics: Topic[] = [
       'Singapore tax',
       'income tax',
       'other country',
-      'Indonesia',
-      'Philippines',
+      ...taxCountries,
+      'IRS',
+      'HMRC',
       'US tax',
+      'UK tax',
+      'BIR',
+      'UAE',
+      'Dubai',
+      'Saudi Arabia',
+      'Brunei',
     ],
     facts: [
-      'Tax Relief supports Malaysia and Singapore only.',
-      'Malaysia: income years 2026 and 2027 (filed in 2027 and 2028). The 2027 rules are marked Proposed until they become law, so amounts may change.',
-      'Singapore: income years 2026 and 2027 (Year of Assessment 2027 and 2028).',
-      'Other countries are not supported yet. Pick yours under Other country and tap Request on Discord to ask for it.',
-      'Non-residents cannot claim reliefs, so there is nothing to track for them.',
+      `Tax Relief has the rules of ${taxCountries.length} countries: ${taxCountries.join(', ')}.`,
+      'Each has income years 2026 and 2027, and the United Kingdom 2025/26 too. A year marked Proposed has rules or amounts that are not final, so they may change.',
+      "It covers the national income tax return. In the United States that is the federal one, without state returns; for Quebec the federal one, without Quebec's own; and in Spain not Navarra or the Basque Country.",
+      'The United Arab Emirates, Saudi Arabia and Brunei have no personal income tax, so there is nothing to claim or track.',
+      'For any other country, pick Other country and tap Request on Discord to ask for it.',
+      'Non-residents mostly cannot claim these reliefs, so there is nothing to track for them.',
     ],
     tutorials: ['tax-relief'],
   },
@@ -3249,8 +3257,9 @@ export const topics: Topic[] = [
       'how much tax',
     ],
     facts: [
-      'Income & tax paid takes your salary, business, rental and other income, and the tax already paid (PCB/MTD and CP500 in Malaysia; tax paid or GIRO in Singapore).',
-      'Salary is prefilled from your salary entries for that year; check it against your EA form (Malaysia) or IR8A (Singapore).',
+      'Income & tax paid takes your salary, business, rental and other income, and the tax already paid (PCB/MTD and CP500 in Malaysia; tax paid or GIRO in Singapore; elsewhere the tax withheld from pay and what you paid yourself).',
+      'Salary is prefilled from your salary entries for that year; check it against your yearly pay certificate, such as the EA form (Malaysia), IR8A (Singapore), P60 (United Kingdom) or W-2 (United States).',
+      'In many countries social security and similar contributions are worked out from your pay until you add the real figure; the row says Estimated until then.',
       'With Pro, the top of the page works out your estimated refund or tax to pay, and the tax your reliefs saved.',
       "It is an estimate only, from the tax office's published rules. Tax Relief does not file for you or replace advice.",
     ],
@@ -3272,8 +3281,8 @@ export const topics: Topic[] = [
       'filed returns',
     ],
     facts: [
-      'The filing checklist shows the form you file (BE or B in Malaysia, B1 or B in Singapore), its due date, what to gather, and step-by-step how to file, with a button to open the tax site.',
-      'The Reminders switch notifies you before your return is due, before each CP500 instalment, when filing opens, and in December to claim before the year ends.',
+      "The filing checklist shows the return you file by its own name (such as BE or B in Malaysia, B1 or B in Singapore, Form 1040 in the United States), its due date, what to gather, and step-by-step how to file, with a button to open the tax office's site.",
+      'The Reminders switch notifies you before your return is due, before each instalment (CP500 in Malaysia), when filing opens, and a month before the tax year ends to claim in time.',
       'Mark as filed when you are done; Mark as not filed yet reverses it.',
       'Filing history (tap the profile name at the top of Tax Relief) lists returns you marked as filed, each with one figure: the refund or tax due (Pro, once income is entered), otherwise the reliefs claimed.',
     ],
@@ -3284,8 +3293,8 @@ export const topics: Topic[] = [
     title: 'Can the app file my tax return for me?',
     keywords: ['submit tax', 'auto file', 'e-file for me', 'connect to LHDN', 'connect to IRAS'],
     facts: [
-      'No. Tax Relief does not file for you and is not connected to LHDN or IRAS.',
-      'Nearest alternative: follow the filing checklist, and with Pro use Copy filing summary to get every figure ready to type into e-Filing or myTax Portal.',
+      'No. Tax Relief does not file for you and is not connected to LHDN, IRAS or any other tax office.',
+      "Nearest alternative: follow the filing checklist, and with Pro use Copy filing summary to get every figure ready to type into the tax office's site.",
     ],
     tutorials: ['tax-relief'],
   },
@@ -4614,7 +4623,7 @@ export const topics: Topic[] = [
     facts: [
       'Money2Time is not tied to a country. It works with about 160 currencies and in 24 languages, and needs no bank connection.',
       'During onboarding, Where does your money live? suggests popular local banks, e-wallets and cards with their logos, and you can switch country there or search for others. The step after it, Where do you invest?, does the same for brokers, crypto exchanges and funds.',
-      'Tax Relief is the only country-specific feature, and covers Malaysia and Singapore only.',
+      `Tax Relief is the only country-specific feature: it has the rules of ${taxCountries.length} countries.`,
     ],
     tutorials: ['getting-started', 'accounts'],
   },
@@ -4751,7 +4760,7 @@ export const topics: Topic[] = [
       'expenses for taxes',
     ],
     facts: [
-      'Tax Relief in Settings > Money > Tax Relief tracks claims and their receipts, for Malaysia and Singapore only.',
+      `Tax Relief in Settings > Money > Tax Relief tracks claims and their receipts, in the ${taxCountries.length} countries it has rules for.`,
       'Elsewhere there is no tax-deductible tag. Keep deductible costs in their own category or subcategory, then filter Breakdown to it, or use Export to Excel in Settings > Data > Data Management and filter the Category column.',
       'For the proof, the share button on Settings > Transactions > Receipts exports the receipts listed as a ZIP, with a folder per year and month. Narrow the list first with search and the date range.',
     ],
@@ -4846,6 +4855,7 @@ export const topics: Topic[] = [
       'To count the fund in Net Assets, add a Debit account for it from the plus on the Accounts tab and update its balance from your statement. When asked, choose Record as account difference so the change stays out of your income and spending.',
       'For tax relief in Malaysia or Singapore, open Settings > Money > Tax Relief, tap EPF or CPF (employee), then Add amount with the figure from your statement or EA form. No receipt is needed.',
       'In Malaysia, EPF shares one limit with life insurance or takaful, under EPF & life insurance.',
+      'In the other countries Tax Relief covers, contributions taken from pay count by themselves or have a row of their own, and so do private pension payments that can be claimed.',
     ],
     tutorials: ['accounts', 'tax-relief', 'fix-a-balance'],
   },

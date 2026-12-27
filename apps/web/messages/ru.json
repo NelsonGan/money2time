@@ -1519,7 +1519,7 @@
     "tax": {
       "edit": "Изменить в приложении",
       "profileLabel": "Налоговый профиль",
-      "profile": "{name} · {year} · Форма {form}",
+      "profile": "{name} · {year} · {form}",
       "profileShort": "{name} · {year}",
       "emptyTitle": "Платите меньше налога в этом году",
       "emptyBody": "Создайте налоговый профиль в приложении, чтобы видеть здесь вычеты, заявленные расходы и примерный возврат.",
@@ -1566,7 +1566,7 @@
       "receipts": "{count, plural, one {# чек} few {# чека} many {# чеков} other {# чека}}",
       "notConverted": "Не в {currency}",
       "filing": "Декларация",
-      "formDue": "Форма {form} · срок {date}",
+      "formDue": "{form} · срок {date}",
       "grace": "e-Filing обычно принимается до {date}.",
       "deadlines": {
         "cp500_instalment": "Взнос CP500 {n} из 6",

@@ -20,9 +20,11 @@ import { type Filled, filledMoney } from '~/utils/typedAmount';
 import { TaxSectionLabel } from '../components/TaxUi';
 import { useSalaryPrefill } from '../hooks/useSalaryPrefill';
 import { type TaxProfileView, useTaxProfileView } from '../hooks/useTaxProfileView';
-import { estimateTax, type TaxIncomeFigures } from '../lib/estimate';
+import { countryText, itemCount, lineTitle, taxText } from '../lib/copy';
+import { answersWithPay, claimsOf, estimateTax, type TaxIncomeFigures } from '../lib/estimate';
 import { formatTaxMoney, parseTaxAmount } from '../lib/format';
-import type { TaxLineKind } from '../lib/rules';
+import { isCalendarYear } from '../lib/period';
+import type { TaxLine, TaxLineKind } from '../lib/rules';
 
 type Field = 'salary' | 'withheld' | 'other' | 'instalments' | 'spouse';
 const FIELDS: readonly Field[] = ['salary', 'withheld', 'other', 'instalments', 'spouse'];
@@ -62,11 +64,11 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
   const isPro = useIsPro();
   const { requirePro } = useProGate();
   const { updateTaxProfile } = useApp();
-  const { profile, rules, country, income } = view;
-  const currency = rules.currency;
+  const { profile, country, income } = view;
+  const { currency, joint } = view.rules;
   const money = (amount: number) => formatTaxMoney(amount, currency);
 
-  const prefill = useSalaryPrefill(profile.year, currency, view.claimedAsIncome);
+  const prefill = useSalaryPrefill(view.period, currency, view.claimedAsIncome);
 
   const prefilled = !income.confirmed && income.salary === 0 && prefill.count > 0;
   const [filled] = useState(() => {
@@ -92,19 +94,27 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
     withheld: read('withheld'),
     other: read('other'),
     instalments: read('instalments'),
-    spouse: rules.joint ? read('spouse') : 0,
+    spouse: joint ? read('spouse') : 0,
     confirmed: true,
   };
-  const claimedByLine = new Map(
-    view.estimate.lines.map((result) => [result.line.key, result.claimed] as const),
-  );
-  const estimate = estimateTax(rules, claimedByLine, figures);
+  // Pay typed here can bring lines of its own.
+  const answers = answersWithPay(country, profile.answers, figures);
+  const rules =
+    answers === profile.answers ? view.rules : (country.rules(profile.year, answers) ?? view.rules);
+  const estimate = estimateTax(rules, claimsOf(view.estimate.lines), figures);
   const lineOf = (kind: TaxLineKind) => rules.lines.find((line) => line.kind === kind);
   const businessIncome = lineOf('business_income');
   const businessExpense = lineOf('business_expense');
   const rentalIncome = lineOf('rental_income');
   const rentalExpense = lineOf('rental_expense');
-  const hasInstalments = view.filing.schedule.length > 0;
+  const incomesUnder = (place: TaxLine['under']) =>
+    rules.lines.filter((line) => line.kind === 'investment_income' && line.under === place);
+  const investments = incomesUnder(undefined);
+  const rents = incomesUnder('rental');
+  // Tax paid beside pay: instalments, or what a bank took from interest and dividends.
+  const paysBeside =
+    view.filing.schedule.length > 0 ||
+    country.incomeTypes(profile.answers).some((type) => type !== 'salary');
   const nothingPaid = figures.withheld === 0 && figures.instalments === 0;
 
   // Save keeps the figures (a prefill too); leaving by back or a swipe back
@@ -188,7 +198,7 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
           {label}
         </Text>
         <Text variant="body" tone="muted">
-          {`${money(total)} · ${t('entries', { count })}`}
+          {`${money(total)} · ${itemCount(count)}`}
         </Text>
         <ChevronRight size={16} color={themeColors.textMuted} />
       </Pressable>
@@ -212,17 +222,22 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
     ...(estimate.donations > 0
       ? ([[t('donations'), -estimate.donations]] as [string, number][])
       : []),
+    ...(estimate.apart > 0 ? ([[taxText('apart'), -estimate.apart]] as [string, number][]) : []),
     [
       estimate.reliefCapHit && rules.reliefCap != null
         ? t('reliefs_capped', { cap: money(rules.reliefCap) })
-        : t('reliefs'),
+        : countryText(country, 'reliefsLabel'),
       -estimate.reliefs,
     ],
     [t('chargeable'), estimate.chargeableIncome],
     [t('tax'), estimate.tax],
     ...(estimate.rebates > 0
-      ? ([[I18n.t(country.copy.rebatesLabel), -estimate.rebates]] as [string, number][])
+      ? ([[countryText(country, 'rebatesLabel'), -estimate.rebates]] as [string, number][])
       : []),
+    ...estimate.extras.map(({ key, amount }): [string, number] => [
+      taxText(`extras.${key}`),
+      amount,
+    ]),
     ...(nothingPaid ? [] : ([[t('already_paid'), -estimate.paid]] as [string, number][])),
   ];
 
@@ -239,19 +254,26 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
             <FileText size={18} color={themeColors.primary} />
             <Text variant="body" className="flex-1">
               {prefilled && !salaryEdited
-                ? I18n.t(country.copy.prefilled, {
+                ? countryText(country, 'prefilled', {
                     count: prefill.count,
-                    year: profile.year,
+                    year: isCalendarYear(view.period)
+                      ? profile.year
+                      : country.yearLabel(profile.year),
                   })
-                : I18n.t(country.copy.incomeHint)}
+                : countryText(country, 'incomeHint')}
             </Text>
           </View>
 
           <TaxSectionLabel title={t('employment')} />
           <View className="overflow-hidden rounded-3xl border border-border/30 bg-card">
             {inputRow('salary', t('salary'), undefined, true)}
-            {country.withholdsFromPay ? inputRow('withheld', I18n.t(country.copy.withheld)) : null}
-            {rules.joint ? inputRow('spouse', t('spouse_income'), t('spouse_income_info')) : null}
+            {country.withholdsFromPay
+              ? inputRow('withheld', countryText(country, 'withheld'))
+              : null}
+            {joint ? inputRow('spouse', t('spouse_income'), t('spouse_income_info')) : null}
+            {incomesUnder('salary').map((line) => (
+              <React.Fragment key={line.key}>{lineRow(line.key, lineTitle(line))}</React.Fragment>
+            ))}
           </View>
 
           {businessIncome ? (
@@ -276,11 +298,37 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
             </>
           ) : null}
 
+          {rents.length > 0 ? (
+            <>
+              <TaxSectionLabel title={t('rental')} />
+              <View className="overflow-hidden rounded-3xl border border-border/30 bg-card">
+                {rents.map((line, index) => (
+                  <React.Fragment key={line.key}>
+                    {lineRow(line.key, lineTitle(line), index === 0)}
+                  </React.Fragment>
+                ))}
+              </View>
+            </>
+          ) : null}
+
+          {investments.length > 0 ? (
+            <>
+              <TaxSectionLabel title={I18n.t('tax_relief.setup.income_investment')} />
+              <View className="overflow-hidden rounded-3xl border border-border/30 bg-card">
+                {investments.map((line, index) => (
+                  <React.Fragment key={line.key}>
+                    {lineRow(line.key, lineTitle(line), index === 0)}
+                  </React.Fragment>
+                ))}
+              </View>
+            </>
+          ) : null}
+
           <TaxSectionLabel title={t('other')} />
           <View className="overflow-hidden rounded-3xl border border-border/30 bg-card">
-            {inputRow('other', t('other_income'), I18n.t(country.copy.otherIncomeInfo), true)}
-            {!country.withholdsFromPay || hasInstalments || figures.instalments > 0
-              ? inputRow('instalments', I18n.t(country.copy.instalments))
+            {inputRow('other', t('other_income'), countryText(country, 'otherIncomeInfo'), true)}
+            {!country.withholdsFromPay || paysBeside || figures.instalments > 0
+              ? inputRow('instalments', countryText(country, 'instalments'))
               : null}
           </View>
 
@@ -301,7 +349,7 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
               {country.withholdsFromPay && nothingPaid && estimate.taxPayable > 0 ? (
                 <View className="border-t border-primary/30 px-4 py-3.5">
                   <Text variant="body" tone="muted">
-                    {I18n.t(country.copy.addPaid)}
+                    {countryText(country, 'addPaid')}
                   </Text>
                 </View>
               ) : (

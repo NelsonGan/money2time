@@ -1,19 +1,22 @@
 /**
- * Regenerates src/lib/tax/copy.generated.ts: the app's names for each Tax
- * Relief line and section, in every language this website has, read from the
- * app's catalogs (apps/mobile/lib/i18n/locales, `tax_relief.lines.<key>.title`
- * `tax_relief.section.<section>` and `tax_relief.groups.<key>.title`). The dashboard shows them as the phone
- * does, without a second translation to keep in step.
+ * Regenerates src/lib/tax/copy/<language>.json: what the app calls each Tax
+ * Relief line, section and shared limit, with what counts and what does not,
+ * in every language this website has. Read from the app's catalogs
+ * (apps/mobile/lib/i18n/locales, for Malaysia and Singapore) and its tax copy
+ * (apps/mobile/features/taxRelief/copy, for every other country). The
+ * dashboard shows them as the phone does, without a second translation to
+ * keep in step, and loads only the page's language.
  *
  * Run after the app's tax copy changes:  node scripts/sync-tax-copy.mjs
- * `src/lib/tax/copy.test.ts` fails while the generated file is stale.
+ * `src/lib/tax/copy.test.ts` fails while a generated file is stale.
  */
-import { readdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const LOCALES_DIR = new URL("../../mobile/lib/i18n/locales/", import.meta.url);
+const TAX_COPY_DIR = new URL("../../mobile/features/taxRelief/copy/", import.meta.url);
 const MESSAGES_DIR = new URL("../messages/", import.meta.url);
-export const OUTPUT = new URL("../src/lib/tax/copy.generated.ts", import.meta.url);
+export const OUTPUT_DIR = new URL("../src/lib/tax/copy/", import.meta.url);
 
 /** The website's full catalogs (`en-my` and the like borrow `en`'s). */
 function webLocales() {
@@ -23,88 +26,77 @@ function webLocales() {
     .sort();
 }
 
-/** One app catalog's line titles and section names, or null when the app has no such language. */
+/** What the dates of a year are called (`TaxDeadline.copy`); copy.test.ts knows when one is missing. */
+const DEADLINES = [
+  "instalment",
+  "interim",
+  "th_half_year",
+  "vn_rent_return",
+  "vn_employer",
+  "vn_business_return",
+  "cn_business_return",
+  "gb_register",
+];
+
+/** Titles by key, and the allowed / not allowed notes of those that have them. */
+function named(entries = {}) {
+  const titled = Object.entries(entries).filter(([, copy]) => typeof copy?.title === "string" && copy.title);
+  return {
+    titles: Object.fromEntries(titled.map(([key, copy]) => [key, copy.title])),
+    notes: Object.fromEntries(
+      Object.entries(entries)
+        .filter(([, copy]) => copy?.allowed || copy?.not_allowed)
+        .map(([key, copy]) => [key, { allowed: copy.allowed ?? "", notAllowed: copy.not_allowed ?? "" }]),
+    ),
+  };
+}
+
+/** One language's copy, or null when the app has no such language. */
 async function readLocale(locale) {
-  const url = new URL(`${locale}.ts`, LOCALES_DIR);
-  let catalog;
-  try {
-    catalog = (await import(url.href)).default;
-  } catch (error) {
-    if (error?.code === "ERR_MODULE_NOT_FOUND") return null;
-    throw error;
-  }
-  const tax = catalog?.tax_relief ?? {};
-  const lines = Object.fromEntries(
-    Object.entries(tax.lines ?? {})
-      .filter(([, copy]) => typeof copy?.title === "string" && copy.title)
-      .map(([key, copy]) => [key, copy.title]),
-  );
-  const lineNotes = Object.fromEntries(
-    Object.entries(tax.lines ?? {})
-      .filter(([, copy]) => typeof copy?.allowed === "string" || typeof copy?.not_allowed === "string")
-      .map(([key, copy]) => [
-        key,
-        {
-          allowed: typeof copy?.allowed === "string" ? copy.allowed : "",
-          notAllowed: typeof copy?.not_allowed === "string" ? copy.not_allowed : "",
-        },
-      ]),
-  );
-  const sections = Object.fromEntries(Object.entries(tax.section ?? {}).filter(([, name]) => typeof name === "string" && name));
-  const sectionNotes = Object.fromEntries(
-    Object.entries(tax.section_note ?? {}).filter(([, note]) => typeof note === "string" && note),
-  );
-  const groups = Object.fromEntries(
-    Object.entries(tax.groups ?? {})
-      .filter(([, copy]) => typeof copy?.title === "string" && copy.title)
-      .map(([key, copy]) => [key, copy.title]),
-  );
-  const groupNotes = Object.fromEntries(
-    Object.entries(tax.groups ?? {})
-      .filter(([, copy]) => typeof copy?.allowed === "string" || typeof copy?.not_allowed === "string")
-      .map(([key, copy]) => [
-        key,
-        {
-          allowed: typeof copy?.allowed === "string" ? copy.allowed : "",
-          notAllowed: typeof copy?.not_allowed === "string" ? copy.not_allowed : "",
-        },
-      ]),
-  );
-  return { lines, lineNotes, sections, sectionNotes, groups, groupNotes };
+  const read = async (dir) => {
+    try {
+      return (await import(new URL(`${locale}.ts`, dir).href)).default;
+    } catch (error) {
+      if (error?.code === "ERR_MODULE_NOT_FOUND") return null;
+      throw error;
+    }
+  };
+  const app = (await read(LOCALES_DIR))?.tax_relief;
+  if (!app) return null;
+  const countries = await read(TAX_COPY_DIR);
+  if (!countries) throw new Error(`The app has no tax copy for ${locale}.`);
+  const lines = named({ ...app.lines, ...countries.lines });
+  const groups = named({ ...app.groups, ...countries.groups });
+  return {
+    formName: app.form_name,
+    disclaimer: countries.disclaimer,
+    deadlines: Object.fromEntries(DEADLINES.map((key) => [key, countries[key]])),
+    deductions: countries.deductions,
+    estimated: countries.estimated,
+    sections: { ...app.section, ...countries.section },
+    sectionNotes: { ...app.section_note, ...countries.section_note },
+    lines: lines.titles,
+    lineNotes: lines.notes,
+    groups: groups.titles,
+    groupNotes: groups.notes,
+  };
 }
 
-/** The generated file's text. */
+/** Each generated file's text, by its name. */
 export async function renderTaxCopy() {
-  const copy = {};
+  const files = {};
   for (const locale of webLocales()) {
-    const read = await readLocale(locale);
-    if (read) copy[locale] = read;
+    const copy = await readLocale(locale);
+    if (copy) files[`${locale}.json`] = `${JSON.stringify(copy, null, 2)}\n`;
   }
-  if (!copy.en || Object.keys(copy.en.lines).length === 0) throw new Error("No tax line titles in the app's en catalog.");
-  return `// AUTO-GENERATED by scripts/sync-tax-copy.mjs from the app's catalogs
-// (apps/mobile/lib/i18n/locales): do not edit by hand.
-
-/** Each Tax Relief line's title & allowed/not-allowed notes, section names & notes, and shared-limit group names & notes, per language. */
-export interface TaxGuideCopy {
-  allowed: string;
-  notAllowed: string;
-}
-
-export const TAX_COPY: Record<
-  string,
-  {
-    lines: Record<string, string>;
-    lineNotes: Record<string, TaxGuideCopy>;
-    sections: Record<string, string>;
-    sectionNotes: Record<string, string>;
-    groups: Record<string, string>;
-    groupNotes: Record<string, TaxGuideCopy>;
-  }
-> = ${JSON.stringify(copy, null, 2)};
-`;
+  if (!files["en.json"]) throw new Error("No tax copy in the app's en catalog.");
+  return files;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  writeFileSync(OUTPUT, await renderTaxCopy());
-  console.log(`Wrote ${fileURLToPath(OUTPUT)}`);
+  const files = await renderTaxCopy();
+  rmSync(OUTPUT_DIR, { recursive: true, force: true });
+  mkdirSync(OUTPUT_DIR, { recursive: true });
+  for (const [name, text] of Object.entries(files)) writeFileSync(new URL(name, OUTPUT_DIR), text);
+  console.log(`Wrote ${Object.keys(files).length} languages to ${fileURLToPath(OUTPUT_DIR)}`);
 }

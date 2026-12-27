@@ -1,0 +1,3506 @@
+{
+  "formName": "Skjema {{form}}",
+  "disclaimer": "Bare beregninger, basert på regler fra {{authority}} slik de er publisert. Skattefradrag leverer ikke for deg og erstatter ikke rådgivning.",
+  "deadlines": {
+    "instalment": "Avdrag {{n}} av {{count}}",
+    "interim": "Foreløpig innbetaling",
+    "th_half_year": "Halvårsmelding (ภ.ง.ด.94)",
+    "vn_rent_return": "Skattemelding for utleie (01/BĐS)",
+    "vn_employer": "Arbeidsgiveren din gjør opp for deg",
+    "vn_business_return": "Skattemelding for virksomhet (02/CNKD-TNCN-QTT)",
+    "cn_business_return": "Skattemelding for en virksomhet (经营所得 B表)",
+    "gb_register": "Si fra til HMRC, hvis du ikke leverte i fjor"
+  },
+  "deductions": "Fradrag",
+  "estimated": "Beregnet",
+  "sections": {
+    "income": "Inntekten din",
+    "more": "Flere fradrag",
+    "automatic": "Automatisk",
+    "spending": "Dine utgifter",
+    "statements": "Utskrifter og innskudd",
+    "business": "Virksomhet og utleie",
+    "adjustments": "Gaver og zakat",
+    "sg_adjustments": "Gaver og skattereduksjoner",
+    "donations": "Gaver"
+  },
+  "sectionNotes": {
+    "income": "Basert på hvordan du tjener penger, fra profilen din. Trykk på en rad for å legge til.",
+    "more": "Mindre vanlige fradrag. Legg til dem som gjelder deg.",
+    "spending": "Ta vare på kvitteringer. Trykk på et fradrag for å se hva som teller og ikke.",
+    "statements": "Bruk årsoppgaver eller lønnsslipper. Ingen kvittering nødvendig.",
+    "business": "Ta vare på fakturaer og kvitteringer; private og kapitalutgifter teller ikke.",
+    "adjustments": "Offisiell kvittering kreves. Reduserer skattbar inntekt eller skatt.",
+    "sg_adjustments": "Godkjente IPC-donasjoner (250 % fradrag) og Parenthood Tax Rebate (PTR).",
+    "automatic": "Lagt til fra profilsvarene dine. Ingenting å legge til.",
+    "donations": "Ta vare på den offisielle kvitteringen for hver gave."
+  },
+  "lines": {
+    "individual": "Person",
+    "disabled_self": "Person med funksjonsnedsettelse",
+    "spouse": "Ektefelle",
+    "alimony": "Underholdsbidrag til tidligere kone",
+    "disabled_spouse": "Ektefelle med funksjonsnedsettelse",
+    "children": "Barn",
+    "epf": "EPF",
+    "life_insurance": "Livsforsikring og takaful",
+    "prs": "Privat pensjonsordning",
+    "edu_med_insurance": "Utdannings- og helseforsikring",
+    "socso": "SOCSO og EIS",
+    "lindung": "Frivillig PERKESO LINDUNG",
+    "sspn": "SSPN-sparing",
+    "medical_serious": "Alvorlig sykdom",
+    "fertility": "Fertilitetsbehandling",
+    "vaccination": "Vaksinasjon",
+    "dental": "Tannlege",
+    "checkup": "Helsesjekk og psykisk helse",
+    "learning_disability": "Lærevansker (barn)",
+    "postnatal": "Barselomsorg",
+    "breastfeeding": "Utstyr til amming",
+    "breastfeeding_medical": "Utstyr til amming",
+    "parents_medical": "Foreldres helse og omsorg",
+    "parents_medical_2027": "Foreldres helse og omsorg",
+    "parents_checkup": "Foreldres helsesjekker og vaksiner",
+    "disability_equipment": "Hjelpemidler",
+    "education": "Studieavgifter (egne)",
+    "education_2027": "Studieavgifter (egne)",
+    "upskilling": "Kompetansekurs",
+    "education_tvet": "TVET-programmer",
+    "education_course": "Kurs og barnas undervisning",
+    "lifestyle": "Livsstil",
+    "lifestyle_2027": "Livsstil",
+    "sports": "Sport",
+    "sports_shoes": "Sportssko",
+    "tourism": "Innenlands turisme",
+    "childcare": "Barnepass",
+    "sustainability": "Elbillading og grønn bolig",
+    "home_loan_interest": "Renter på første boliglån",
+    "business_income": "Inntekt fra virksomhet",
+    "business_expense": "Utgifter i virksomhet",
+    "rental_income": "Leieinntekt",
+    "rental_expense": "Utgifter ved utleie",
+    "donations": "Gaver til godkjente organisasjoner",
+    "donations_government": "Gaver til staten",
+    "zakat": "Zakat og fitrah",
+    "sg_earned_income": "Arbeidsinntekt",
+    "sg_spouse": "Ektefelle",
+    "sg_spouse_disabled": "Ektefelle (funksjonsnedsettelse)",
+    "sg_children": "Kvalifiserende og funksjonsnedsatte barn",
+    "sg_wmcr": "Yrkesaktiv mors barnefradrag",
+    "sg_wmcr_percent": "Yrkesaktiv mors barnefradrag",
+    "sg_wmcr_mixed": "Yrkesaktiv mors barnefradrag",
+    "sg_grandparent_caregiver": "Besteforelder som omsorgsperson",
+    "sg_parents": "Foreldrefradrag",
+    "sg_disabled_siblings": "Søskenfradrag (funksjonsnedsettelse)",
+    "sg_nsman": "NSman-fradrag",
+    "sg_cpf_employee": "CPF (ansatt)",
+    "sg_cpf_self_employed": "CPF og MediSave (selvstendig)",
+    "sg_cpf_topup_self": "Kontant CPF-innskudd (selv)",
+    "sg_cpf_topup_family": "Kontant CPF-innskudd (familie)",
+    "sg_srs": "SRS-innskudd",
+    "sg_life_insurance": "Livsforsikring",
+    "sg_employment_expense": "Arbeidsutgifter",
+    "sg_rental_expense": "Utgifter ved utleie",
+    "sg_donations": "Gaver (250 % fradrag)",
+    "sg_ptr": "Skattereduksjon for foreldre (PTR)",
+    "hk_basic": "Grunnfradrag",
+    "hk_married": "Fradrag for gifte",
+    "hk_child": "Barnefradrag",
+    "hk_single_parent": "Fradrag for enslig forelder",
+    "hk_parent": "Foreldre og besteforeldre",
+    "hk_sibling": "Søsken",
+    "hk_disabled": "Personlig fradrag for funksjonshemming",
+    "hk_disabled_dependant": "Funksjonshemmede forsørgede",
+    "hk_education": "Egenutdanning",
+    "hk_rent": "Husleie",
+    "hk_home_loan": "Renter på boliglån",
+    "hk_mpf": "MPF-innskudd",
+    "hk_vhis": "Frivillig helseforsikring (VHIS)",
+    "hk_annuity": "Livrente og frivillig MPF",
+    "hk_care_home": "Pleiehjem for foreldre",
+    "hk_fertility": "Fertilitetsbehandling",
+    "hk_work_costs": "Kostnader ved jobben din",
+    "hk_let_interest": "Lånerenter på utleid bolig",
+    "hk_rental_expense": "Eiendomsskatt og tapt leie",
+    "hk_donations": "Gaver",
+    "vn_self": "Ditt eget fradrag",
+    "vn_dependants": "Forsørgede",
+    "vn_insurance": "Obligatorisk forsikring",
+    "vn_medical": "Legeutgifter",
+    "vn_tuition": "Skolepenger",
+    "vn_pension_life": "Pensjon og livsforsikring",
+    "vn_voluntary_insurance": "Frivillig offentlig forsikring",
+    "vn_charity": "Gaver",
+    "vn_hardship": "Katastrofe og alvorlig sykdom",
+    "kr_employment": "Fradrag for arbeidsinntekt",
+    "kr_people": "Du og familien din",
+    "kr_family_credit": "Barn og ekteskap",
+    "kr_pension": "Folketrygd",
+    "kr_social": "Helse- og arbeidsledighetsforsikring",
+    "kr_credit_card": "Kredittkort",
+    "kr_debit_card": "Debetkort og kontantkvitteringer",
+    "kr_culture": "Kultur og sport",
+    "kr_market": "Tradisjonelle markeder",
+    "kr_transport": "Kollektivtransport",
+    "kr_housing_savings": "Boligsparing (subscription)",
+    "kr_jeonse": "Jeonse-lån",
+    "kr_mortgage": "Boliglånsrenter",
+    "kr_rent": "Månedlig husleie",
+    "kr_umbrella": "Yellow Umbrella",
+    "kr_growth_fund": "Nasjonalt vekstfond",
+    "kr_medical_self": "Helse: deg, 65+, små barn",
+    "kr_medical_family": "Helse: resten av familien",
+    "kr_fertility": "Fertilitetsbehandling",
+    "kr_education_self": "Din egen utdanning",
+    "kr_education_school": "Skole og barnehage",
+    "kr_education_university": "Studieavgifter for familien",
+    "kr_insurance": "Forsikring",
+    "kr_pension_savings": "Pensjonssparing",
+    "kr_irp": "Pensjonskonto (IRP)",
+    "kr_donations": "Gaver",
+    "kr_hometown": "Hjembygdsgave",
+    "kr_political": "Politisk gave",
+    "th_expenses": "Kostnader ved arbeid",
+    "th_senior": "65 år eller eldre, eller funksjonshemmet",
+    "th_self": "Personfradrag",
+    "th_spouse": "Ektefelle",
+    "th_children": "Barn",
+    "th_parents": "Foreldre",
+    "th_disabled": "Funksjonshemmede forsørgede",
+    "th_social": "Trygd",
+    "th_provident_fund": "Provident fund",
+    "th_life": "Livsforsikring",
+    "th_health": "Helseforsikring",
+    "th_parents_health": "Foreldres helseforsikring",
+    "th_rmf": "RMF",
+    "th_annuity": "Livrenteforsikring",
+    "th_nsf": "National Savings Fund",
+    "th_thai_esg": "Thai ESG",
+    "th_mortgage": "Renter på boliglån",
+    "th_maternity": "Svangerskapsomsorg og fødsel",
+    "th_solar": "Solceller på taket",
+    "th_flood_home": "Flomreparasjoner: bolig",
+    "th_flood_car": "Flomreparasjoner: bil",
+    "th_new_home": "Bygging av ny bolig",
+    "th_art": "Thailandsk kunst",
+    "th_political": "Gave til politisk parti",
+    "th_donations_double": "Gaver som teller dobbelt",
+    "th_donations": "Andre gaver",
+    "jp_employment": "Fradrag for arbeidsinntekt",
+    "jp_basic": "Grunnfradrag",
+    "jp_spouse": "Ektefelle",
+    "jp_relatives": "Forsørgede",
+    "jp_disability": "Funksjonshemming",
+    "jp_alone": "Enslig forelder eller enke",
+    "jp_working_student": "Student ved siden av jobb",
+    "jp_social": "Trygdeavgift",
+    "jp_ideco": "iDeCo",
+    "jp_mutual_aid": "Gjensidig hjelp for småbedrifter",
+    "jp_life": "Livsforsikring",
+    "jp_life_medical": "Helse- og pleieforsikring",
+    "jp_life_pension": "Privat pensjonsforsikring",
+    "jp_earthquake": "Jordskjelvforsikring",
+    "jp_medical": "Legeutgifter",
+    "jp_self_medication": "Egenbehandling med legemidler",
+    "jp_casualty": "Katastrofe og tyveri",
+    "jp_donations": "Furusato og andre gaver",
+    "jp_npo": "Gaver til sertifiserte NPO-er",
+    "jp_home_loan": "Skattefradrag for boliglån",
+    "tw_interest": "Bankrenter",
+    "tw_dividends": "Utbytte",
+    "tw_exemption": "Personfradrag",
+    "tw_standard": "Standardfradrag",
+    "tw_salary": "Lønnsfradrag",
+    "tw_savings": "Sparefradrag",
+    "tw_disability": "Funksjonshemming",
+    "tw_preschool": "Barn før skolealder",
+    "tw_care": "Langtidspleie",
+    "tw_living": "Forskjell i grunnleggende levekostnader",
+    "tw_rent": "Husleie",
+    "tw_tuition": "Studieavgift ved universitet",
+    "tw_social": "Helse- og trygdeavgift",
+    "tw_insurance": "Liv- og helseforsikring",
+    "tw_medical": "Lege og fødsel",
+    "tw_mortgage": "Renter på boliglån",
+    "tw_disaster": "Katastrofetap",
+    "tw_charity": "Gaver til veldedighet",
+    "tw_government": "Gaver til staten",
+    "tw_political": "Politiske gaver",
+    "gb_interest": "Renter på sparing",
+    "gb_dividends": "Utbytte",
+    "gb_personal": "Personal Allowance",
+    "gb_marriage": "Marriage Allowance",
+    "gb_blind": "Blind Person’s Allowance",
+    "gb_subscriptions": "Faglige kontingenter",
+    "gb_uniform": "Uniform og verktøy",
+    "gb_mileage": "Kjørt distanse for jobb",
+    "gb_travel": "Jobbreiser og utstyr",
+    "gb_home_working": "Hjemmekontor",
+    "gb_pension": "Pensjonsinnbetalinger",
+    "gb_pension_gross": "Pensjon uten skattefradrag",
+    "gb_finance": "Utleierens lånerenter",
+    "gb_eis": "EIS-aksjer",
+    "gb_seis": "SEIS-aksjer",
+    "gb_vct": "VCT-aksjer",
+    "gb_gift_aid": "Gaver med Gift Aid",
+    "gb_shares": "Aksjer eller jord til veldedighet",
+    "ie_dividends": "Utbytte",
+    "ie_personal": "Personlig skattefradrag",
+    "ie_work_credit": "Employee- og Earned Income-fradrag",
+    "ie_widowed": "Fradrag for enke eller enkemann",
+    "ie_single_parent": "Fradrag for enslig forelder",
+    "ie_home_carer": "Fradrag for hjemmeomsorg",
+    "ie_incapacitated": "Barn som ikke kan klare seg selv",
+    "ie_relatives": "Forsørgede slektninger",
+    "ie_age": "Aldersfradrag",
+    "ie_blind": "Fradrag for blinde",
+    "ie_landlord": "Rental Income Relief",
+    "ie_health": "Helseutgifter",
+    "ie_rent": "Husleie",
+    "ie_tuition": "Studieavgifter",
+    "ie_mortgage": "Boliglånsrenter",
+    "ie_employer_insurance": "Helseforsikring fra jobben",
+    "ie_pension": "Pensjonsinnbetalinger",
+    "ie_flat_rate": "Fast jobbfradrag",
+    "ie_remote": "Hjemmekontor",
+    "ie_work_costs": "Andre jobbutgifter",
+    "ie_nursing_home": "Sykehjem",
+    "ie_carer": "Ansatt omsorgsperson",
+    "ie_income_protection": "Inntektssikring",
+    "ie_maintenance": "Underholdsbidrag",
+    "us_interest": "Renter og ordinært utbytte",
+    "us_dividends": "Kvalifisert utbytte og langsiktige gevinster",
+    "us_standard": "Standardfradrag",
+    "us_senior": "Seniorfradrag",
+    "us_se_half": "Halvparten av egenvirksomhetsskatten",
+    "us_qbi": "Fradrag for virksomhetsinntekt",
+    "us_children": "Child Tax Credit",
+    "us_earned_income": "Earned Income Credit",
+    "us_charity": "Gaver",
+    "us_goods": "Gitte varer",
+    "us_mortgage": "Boliglånsrenter",
+    "us_salt": "Stats- og lokalskatter",
+    "us_medical": "Legeutgifter",
+    "us_ira": "Traditional IRA",
+    "us_student_loan": "Renter på studielån",
+    "us_hsa": "Helsesparekonto",
+    "us_educator": "Utgifter for lærere",
+    "us_se_health": "Helseforsikring for selvstendige",
+    "us_se_pension": "SEP IRA",
+    "us_solo_401k": "Solo 401(k)",
+    "us_overtime": "Overtid",
+    "us_tips": "Driks",
+    "us_car_loan": "Renter på billån",
+    "us_child_care": "Barne- og pårørendeomsorg",
+    "us_college": "College: de fire første årene",
+    "us_learning": "Andre kurs",
+    "us_saver": "Saver’s credit",
+    "au_standard": "Standardfradrag",
+    "au_low_income": "Low income offset",
+    "au_worker": "Working Australians offset",
+    "au_senior": "Seniors and pensioners offset",
+    "au_small_business": "Small business offset",
+    "au_zone": "Zone offset",
+    "au_home": "Hjemmekontor",
+    "au_car": "Bil til jobben",
+    "au_travel": "Jobbreiser",
+    "au_clothing": "Arbeidsklær og vask",
+    "au_study": "Kurs for jobben din",
+    "au_tools": "Verktøy, telefon og andre kostnader",
+    "au_union": "Fagforening og faglige kontingenter",
+    "au_tax_agent": "Skatterådgiver",
+    "au_super": "Personlig super",
+    "au_income_protection": "Inntektssikring",
+    "au_investment_costs": "Investeringskostnader",
+    "au_donations": "Gaver",
+    "au_political": "Politiske gaver",
+    "au_spouse_super": "Super for ektefellen din",
+    "au_benefits": "Offentlige ytelser",
+    "au_private_health": "Privat helseforsikring",
+    "au_franking": "Franking credits",
+    "ca_basic": "Basic personal amount",
+    "ca_employment": "Canada employment amount",
+    "ca_contributions": "CPP og EI",
+    "ca_cpp": "CPP enhancement",
+    "ca_spouse": "Spouse amount",
+    "ca_eligible": "Eligible dependant",
+    "ca_age": "Age amount",
+    "ca_pension": "Pension amount",
+    "ca_disability": "Disability amount",
+    "ca_manitoba": "Familiestøtte i Manitoba",
+    "ca_saskatchewan": "Familiefradrag i Saskatchewan",
+    "ca_home_buyers": "Home buyers’ amount",
+    "ca_workers_benefit": "Workers benefit",
+    "ca_rrsp": "RRSP",
+    "ca_fhsa": "Sparekonto for første bolig (FHSA)",
+    "ca_child_care": "Barnepass",
+    "ca_union": "Fagforening og faglige kontingenter",
+    "ca_home_office": "Hjemmekontor",
+    "ca_moving": "Flytting for jobb",
+    "ca_investment_costs": "Investeringskostnader",
+    "ca_medical": "Legeutgifter",
+    "ca_training": "Canada training credit",
+    "ca_tuition": "Studieavgifter",
+    "ca_student_loan": "Renter på studielån",
+    "ca_accessibility": "Tilgjengelighet i hjemmet",
+    "ca_dividends": "Skattefradrag for utbytte",
+    "ca_educator": "Skolemateriell",
+    "ca_support_worker": "Skattefradrag for hjelpepleiere",
+    "ca_donations": "Gaver",
+    "ca_political": "Politiske gaver",
+    "de_work_lump": "Fast arbeidstakerfradrag",
+    "de_special_lump": "Fast fradrag for særutgifter",
+    "de_single_parent": "Fradrag for enslig forelder",
+    "de_disability": "Fast fradrag for funksjonshemming",
+    "de_carer": "Fast fradrag for omsorg",
+    "de_students": "Barn under utdanning",
+    "de_children": "Barnefradrag",
+    "de_commute": "Arbeidsvei",
+    "de_home_office": "Hjemmekontor",
+    "de_work_costs": "Jobbutstyr og kurs",
+    "de_second_home": "Andrebolig for jobb",
+    "de_union": "Fagforeningskontingent",
+    "de_pension": "Trygdeavgift til pensjon",
+    "de_basisrente": "Basisrente (Rürup)",
+    "de_health": "Helseforsikring",
+    "de_care": "Pleieforsikring",
+    "de_insurance": "Annen forsikring",
+    "de_church_tax": "Betalt kirkeskatt",
+    "de_childcare": "Barnepass",
+    "de_school": "Skoleavgifter",
+    "de_first_training": "Første grad eller utdanning",
+    "de_medical": "Legeutgifter",
+    "de_support": "Underhold til slektninger",
+    "de_household": "Hjelp hjemme",
+    "de_craftsmen": "Håndverkere",
+    "de_energy": "Energioppussing",
+    "de_energy_2027": "Energioppussing",
+    "de_donations": "Gaver",
+    "de_party": "Gaver til politiske partier",
+    "fr_ten": "Ti prosent for jobbkostnader",
+    "fr_pension_ten": "Ti prosent på pensjoner",
+    "fr_elder": "Over 65 år eller funksjonshemmet",
+    "fr_family": "Familiekvotient",
+    "fr_rebate": "Rabatt ved lav skatt",
+    "fr_real_costs": "Faktiske jobbkostnader",
+    "fr_home_help": "Hjelp hjemme",
+    "fr_childcare": "Barnepass utenfor hjemmet",
+    "fr_plan": "Pensjonssparing (PER)",
+    "fr_maintenance": "Underholdsbidrag",
+    "fr_adult_child": "Underhold til voksne barn",
+    "fr_union": "Fagforeningskontingent",
+    "fr_sme": "Aksjer i små selskaper",
+    "fr_gifts_aid": "Gaver til hjelpeorganisasjoner",
+    "fr_gifts": "Andre gaver",
+    "fr_party": "Politiske partier",
+    "fr_care_home": "Pleiehjem",
+    "nl_general": "Generelt skattefradrag",
+    "nl_labour": "Skattefradrag for arbeid",
+    "nl_parent": "Skattefradrag for yrkesaktive foreldre",
+    "nl_elderly": "Skattefradrag for eldre",
+    "nl_elderly_single": "Skattefradrag for enslige eldre",
+    "nl_self_employed": "Fradrag for selvstendige",
+    "nl_small_business": "Fritak for småbedrifter",
+    "nl_mortgage": "Boliglånsrenter",
+    "nl_commute": "Kollektivtransport til jobb",
+    "nl_annuity": "Privat pensjon (lijfrente)",
+    "nl_disability": "Uføreforsikring",
+    "nl_medical": "Leger og tannleger",
+    "nl_medicine": "Medisin, hjelpemidler og transport",
+    "nl_gifts": "Enkeltgaver",
+    "nl_gifts_periodic": "Gaver ved avtale",
+    "nl_alimony": "Underholdsbidrag til partner",
+    "nl_weekend_care": "Omsorg hjemme for en funksjonshemmet slektning",
+    "es_savings": "Renter, utbytte og gevinster",
+    "es_flat_costs": "Faste jobbkostnader",
+    "es_work_cut": "Nedsettelse for lavere lønn",
+    "es_joint": "Felles skattemelding",
+    "es_minimum": "Personlig og familiemessig minimum",
+    "es_low_wage": "Skattefradrag for lav lønn",
+    "es_maternity": "Skattefradrag for mødre",
+    "es_large_family": "Skattefradrag for barnerike familier",
+    "es_social": "Trygdeavgift",
+    "es_union": "Fagforeningskontingent",
+    "es_college": "Avgifter til faglige sammenslutninger",
+    "es_legal": "Advokatkostnader mot arbeidsgiveren",
+    "es_pension": "Pensjonsordning",
+    "es_company_plan": "Bedriftspensjon",
+    "es_maintenance": "Underhold til tidligere ektefelle",
+    "es_rent": "Husleie",
+    "es_insulation": "Isolasjonsarbeid",
+    "es_energy": "Energioppussing",
+    "es_building": "Oppussing av bygning",
+    "es_solar": "Solcellepaneler",
+    "es_solar_building": "Felles solcellepaneler",
+    "es_electric_car": "Elbil",
+    "es_charger": "Ladepunkt",
+    "es_startup": "Aksjer i en oppstart",
+    "es_old_mortgage": "Bolig kjøpt før 2013",
+    "es_donations": "Gaver",
+    "es_party": "Partimedlemskap",
+    "es_regional": "Regionale skattefradrag",
+    "es_nursery": "Barnehage",
+    "it_work": "Skattefradrag for jobb eller pensjon",
+    "it_wedge": "Ekstra skattefradrag for ansatte",
+    "it_spouse": "Ektefelle",
+    "it_children": "Barn fra 21 til 29 år",
+    "it_parents": "Foreldre hjemme",
+    "it_tenant": "Skattefradrag for leietakere",
+    "it_medical": "Legeutgifter",
+    "it_mortgage": "Boliglånsrenter",
+    "it_renovation": "Oppussing, hovedbolig",
+    "it_renovation_other": "Oppussing, andre boliger",
+    "it_furniture": "Møbler og apparater",
+    "it_furniture_old": "Møbler kjøpt før 2024",
+    "it_school": "Skole",
+    "it_creche": "Krybbe",
+    "it_sport": "Barns idrett",
+    "it_university": "Universitet",
+    "it_student_rent": "Studenthusleie",
+    "it_transport": "Kollektivkort",
+    "it_insurance": "Liv- og ulykkesforsikring",
+    "it_vet": "Veterinær",
+    "it_carer": "Omsorgsperson",
+    "it_donations": "Gaver",
+    "it_volunteers": "Frivillige organisasjoner",
+    "it_aid": "Katastrofe- og nødhjelp",
+    "it_party": "Politiske partier",
+    "it_pension_fund": "Pensjonsfond",
+    "it_contributions": "Trygdeavgifter",
+    "it_domestic": "Hushjelp",
+    "it_church": "Kirkesamfunn",
+    "pt_specific": "Fast fradrag",
+    "pt_subsistence": "Eksistensminimum",
+    "pt_jovem": "IRS Jovem",
+    "pt_children": "Barn",
+    "pt_parents": "Foreldre hjemme",
+    "pt_disability": "Funksjonshemming",
+    "pt_general": "Hverdagsutgifter",
+    "pt_health": "Helse",
+    "pt_education": "Utdanning",
+    "pt_student_rent": "Studenthusleie",
+    "pt_rent": "Husleie",
+    "pt_loan": "Boliglånsrenter",
+    "pt_invoice_vat": "Mva på fakturaer",
+    "pt_ppr": "Pensjonssparing (PPR)",
+    "pt_care_home": "Pleiehjem",
+    "pt_alimony": "Barne- og ektefellebidrag",
+    "pt_domestic": "Hushjelp i hjemmet",
+    "pt_donations": "Gaver",
+    "pt_disability_education": "Utdanning med funksjonshemming",
+    "pt_union": "Fagforeningskontingent",
+    "pt_order": "Yrkesorden",
+    "pt_self_social": "Trygdeavgift for virksomheten din",
+    "id_free": "Skattefritt beløp (PTKP)",
+    "id_job": "Jobbutgift",
+    "id_pension": "JHT og JP",
+    "id_own_pension": "Pensjon betalt selv",
+    "id_zakat": "Zakat",
+    "id_religious": "Obligatoriske religiøse gaver",
+    "ph_pera": "PERA",
+    "ph_bonus": "13. månedslønn og bonuser",
+    "ph_contributions": "SSS, PhilHealth og Pag-IBIG",
+    "ph_union": "Fagforeningskontingent",
+    "ph_small_benefits": "Små goder",
+    "ph_donations": "Gaver",
+    "ph_standard": "Standardfradrag",
+    "ph_flat_free": "Skattefri omsetning",
+    "pl_costs": "Kostnader for ansatte",
+    "pl_free_pay": "Skattefri lønn",
+    "pl_child_relief": "Fradrag for barn",
+    "pl_social": "Trygdeavgifter",
+    "pl_own_social": "Trygd for virksomheten din",
+    "pl_own_health": "Helseinnskudd",
+    "pl_author": "Opphavsrettskostnader",
+    "pl_tickets": "Periodekort",
+    "pl_union": "Fagforeningskontingent",
+    "pl_ikze": "IKZE",
+    "pl_internet": "Internett",
+    "pl_thermo": "Energiarbeid i boligen",
+    "pl_rehab": "Kostnader ved funksjonshemming",
+    "pl_medicines": "Medisin ved funksjonshemming",
+    "pl_mortgage": "Renter på et gammelt boliglån",
+    "pl_donations": "Gaver",
+    "pl_church_care": "Kirkens veldedige arbeid",
+    "se_capital": "Renter, utbytte og gevinster",
+    "se_basic": "Grunnavdrag",
+    "se_job": "Skattefradrag for arbeid",
+    "se_pension_fee": "Skattefradrag for pensjonsavgift",
+    "se_earned": "Skattefradrag for arbeidsinntekt",
+    "se_region": "Regional nedsettelse",
+    "se_travel": "Reise til jobb",
+    "se_work_costs": "Andre jobbkostnader",
+    "se_away": "Arbeid borte fra hjemmet",
+    "se_business_trips": "Tjenestereiser",
+    "se_pension": "Pensjonssparing",
+    "se_support": "Underhold til tidligere ektefelle",
+    "se_interest": "Renter på lån",
+    "se_unemployment": "A-kasse",
+    "se_gifts": "Gaver",
+    "se_rut": "Husholdningstjenester (RUT)",
+    "se_rot": "Boligreparasjoner (ROT)",
+    "se_solar": "Solcellepaneler",
+    "se_charger": "Batteri og ladepunkt",
+    "no_savings": "Mottatte renter",
+    "no_dividends": "Utbytte og aksjegevinst",
+    "no_allowance": "Personfradrag",
+    "no_flat": "Minstefradrag",
+    "no_north": "Særfradrag Finnmark/Nord-Troms",
+    "no_young": "Arbeidsfradrag for unge",
+    "no_pension": "Skattefradrag for pensjon",
+    "no_interest": "Gjeldsrenter",
+    "no_childcare": "Fradrag for pass og stell av barn",
+    "no_ips": "Pensjonssparing (IPS)",
+    "no_donations": "Gave til frivillige organisasjoner",
+    "no_work_costs": "Faktiske kostnader ved arbeid",
+    "no_union": "Fagforeningskontingent",
+    "no_travel": "Arbeids- og pendlerreiser",
+    "no_lodging": "Merkostnader ved overnatting",
+    "no_work_pension": "Premie til pensjonsordning",
+    "no_bsu": "Boligsparing for ungdom (BSU)",
+    "dk_savings": "Mottatte renter",
+    "dk_dividends": "Utbytte og aksjegevinst",
+    "dk_personal": "Personfradrag",
+    "dk_employment": "Beskæftigelsesfradrag",
+    "dk_job": "Jobfradrag",
+    "dk_single_parent": "Fradrag for enlig forsørger",
+    "dk_senior": "Seniorfradrag",
+    "dk_pension_extra": "Ekstra pensjonsfradrag",
+    "dk_commute_extra": "Ekstra pendlerfradrag",
+    "dk_interest_relief": "Rentefradrag",
+    "dk_green": "Grøn check",
+    "dk_pension": "Privat pensjon (ratepension)",
+    "dk_interest": "Renter på lån",
+    "dk_commuting": "Pendling",
+    "dk_union": "Fagforeningskontingent",
+    "dk_akasse": "Arbeidsledighetsforsikring",
+    "dk_services": "Hjelp hjemme",
+    "dk_renovation": "Grønn oppussing",
+    "dk_exercise": "Trening og musikktimer",
+    "dk_work_costs": "Andre jobbkostnader",
+    "dk_travel": "Jobbreiser og dobbel husholdning",
+    "dk_child_support": "Barnebidrag",
+    "dk_spouse_support": "Underhold til tidligere ektefelle",
+    "dk_charity": "Gaver",
+    "tr_contributions": "Trygdeavgift",
+    "tr_minimum_wage": "Fritak for minstelønn",
+    "tr_disability": "Fradrag for funksjonshemming",
+    "tr_rent_free": "Skattefri leie",
+    "tr_rent_costs": "Faste kostnader ved utleie",
+    "tr_insurance": "Helse- og personforsikring",
+    "tr_life": "Livsforsikring med sparing",
+    "tr_union": "Fagforeningskontingent",
+    "tr_education": "Utdanning",
+    "tr_health": "Helse",
+    "tr_donations": "Gaver",
+    "tr_donations_full": "Gaver uten grense",
+    "tr_bagkur": "Bağ-Kur",
+    "tr_export": "Tjenester for kunder i utlandet",
+    "ua_rent": "Mottatt leie",
+    "ua_rent_before": "Leie før 23. oktober 2026",
+    "ua_benefit": "Sosialt skattefradrag (ПСП)",
+    "ua_education": "Utdanning",
+    "ua_mortgage": "Boliglånsrenter",
+    "ua_life": "Livsforsikring og pensjon",
+    "ua_life_family": "Familiens livsforsikring og pensjon",
+    "ua_rent_home": "Husleie",
+    "ua_housing": "Rimelig bolig",
+    "ua_fertility": "Fertilitetsbehandling",
+    "ua_adoption": "Adopsjon",
+    "ua_vehicle": "Ombygging av kjøretøy",
+    "ua_donations": "Gaver",
+    "br_flat": "Fast avslag",
+    "br_dependants": "Forsørgede",
+    "br_senior": "Pensjon fra 65",
+    "br_reduction": "Nedsettelse for lavere inntekter",
+    "br_inss": "INSS",
+    "br_health": "Helse",
+    "br_education": "Utdanning",
+    "br_pension": "Privat pensjon (PGBL)",
+    "br_alimony": "Underholdsbidrag",
+    "br_funds": "Fond for barn og eldre, kultur",
+    "br_sport": "Idrettsprosjekter",
+    "mx_exempt": "Skattefri lønn",
+    "mx_blind": "Fast 35 % av leien",
+    "mx_dividends": "Utbytte",
+    "mx_predial": "Eiendomsskatt",
+    "mx_medical": "Legeutgifter",
+    "mx_glasses": "Briller",
+    "mx_insurance": "Helseforsikring",
+    "mx_mortgage": "Boliglånsrenter",
+    "mx_bus": "Skolebuss",
+    "mx_funeral": "Begravelse",
+    "mx_donations": "Gaver",
+    "mx_tuition": "Privatskole",
+    "mx_retirement": "Pensjonssparing",
+    "mx_savings": "Spesielle sparekontoer",
+    "mx_disability": "Kostnader ved funksjonshemming",
+    "in_standard": "Standardfradrag",
+    "in_repairs": "Tretti prosent av leien",
+    "in_disability": "Funksjonshemming",
+    "in_dependant_care": "Pleie av funksjonshemmet slektning",
+    "in_first_home_loan": "Ekstra renter på første bolig",
+    "in_vehicle_loan": "Lån til elektrisk kjøretøy",
+    "in_rebate": "Rabatt",
+    "in_savings": "Sparing og forsikring (80C)",
+    "in_rent": "Husleie",
+    "in_health": "Helseforsikring",
+    "in_health_parents": "Helseforsikring for foreldre",
+    "in_home_loan": "Renter på boliglån",
+    "in_municipal_tax": "Kommunal skatt",
+    "in_let_interest": "Lånerenter på utleid bolig",
+    "in_nps": "Ekstra NPS",
+    "in_nps_employer": "Arbeidsgiverens NPS",
+    "in_education_loan": "Renter på studielån",
+    "in_deposit_interest": "Renter på innskudd",
+    "in_illness": "Alvorlig sykdom",
+    "in_donations": "Gaver",
+    "in_donations_full": "Gaver til nasjonale fond",
+    "in_professional_tax": "Yrkesskatt",
+    "in_child_allowance": "Tillegg for barn",
+    "cn_basic": "Grunnfradrag",
+    "cn_children": "Barn",
+    "cn_elders": "Foreldre på 60 år eller eldre",
+    "cn_rent": "Husleie",
+    "cn_loan": "Lån på første bolig",
+    "cn_study": "Videre studier",
+    "cn_bonus": "Bonus ved årsslutt",
+    "cn_contributions": "Trygd og boligfond",
+    "cn_pension": "Personlig pensjon",
+    "cn_illness": "Alvorlig sykdom",
+    "cn_health_insurance": "Skattegunstig helseforsikring",
+    "cn_annuity": "Pensjon på jobben",
+    "cn_donations": "Gaver",
+    "nz_earner": "Skattefradrag for selvstendige",
+    "nz_donations": "Gaver",
+    "nz_family_boost": "FamilyBoost",
+    "nz_income_protection": "Inntektssikring",
+    "nz_tax_agent": "Skatterådgiver",
+    "nz_investment_costs": "Investeringskostnader",
+    "nz_imputation": "Imputation credits",
+    "jp_disaster": "Opprydding etter en katastrofe",
+    "th_gpf": "Statlig pensjonsfond (GPF)",
+    "th_spouse_life": "Ektefellens livsforsikring",
+    "de_spouse_work": "Ektefellens jobbkostnader",
+    "de_riester": "Riester-avtale",
+    "pl_internet_last": "Internett, andre år",
+    "fr_spouse_costs": "Ektefellens jobbkostnader",
+    "mx_subsidy": "Tilskudd til arbeid",
+    "mx_business_income": "Inntekt fra virksomhet",
+    "ph_donations_full": "Gaver som teller fullt ut",
+    "es_disabled_family": "Funksjonshemming i familien",
+    "us_scholarship": "Gaver til skolestipend",
+    "id_borne": "Skatt staten betaler",
+    "kr_insurance_disabled": "Forsikring ved funksjonshemming",
+    "kr_religious": "Religiøse gaver",
+    "se_rental_income": "Leie",
+    "ie_widowed_parent": "Skattefradrag gjenlevende forelder",
+    "it_pay_bonus": "Tillegg for lavere lønn",
+    "de_alimony": "Underhold til tidligere ektefelle",
+    "it_alimony": "Underhold til tidligere ektefelle",
+    "it_disabled_care": "Omsorg ved funksjonshemming",
+    "it_music": "Barns musikk",
+    "it_agent": "Eiendomsmegler",
+    "it_funeral": "Begravelse",
+    "it_aids": "Hjelpemidler ved funksjonshemming",
+    "ca_caregiver": "Omsorgsfradrag (caregiver)",
+    "any_business_income": "Inntekt fra virksomhet",
+    "br_business_expense": "Kostnader i virksomheten",
+    "fr_rental_expense": "Kostnader ved utleie",
+    "br_rental_expense": "Kostnader ved utleie",
+    "tr_business_income": "Inntekt fra virksomhet",
+    "tr_rental_expense": "Kostnader ved utleie",
+    "any_business_expense": "Kostnader i virksomheten",
+    "no_rental_income": "Leieinntekt",
+    "any_rental_income": "Leieinntekt",
+    "vn_rental_income": "Leieinntekt",
+    "cn_rental_income": "Leieinntekt",
+    "cn_repairs": "Reparasjoner på det du leier ut",
+    "ie_rental_expense": "Kostnader ved utleie",
+    "any_rental_expense": "Kostnader ved utleie"
+  },
+  "lineNotes": {
+    "individual": {
+      "allowed": "Skattemessig bosatte i Malaysia (182+ dager i Malaysia)\nBrukes automatisk én gang per skattemelding",
+      "notAllowed": "Ikke-bosatte (skattlegges flatt med 30 % uten fradrag)"
+    },
+    "disabled_self": {
+      "allowed": "Personer registrert som OKU hos JKM\nKreves i tillegg til personfradraget",
+      "notAllowed": "Uregistrerte tilstander uten JKM OKU-kort"
+    },
+    "spouse": {
+      "allowed": "Lovlig gift ektefelle uten inntekt\nEktefelle ved felles ligning",
+      "notAllowed": "Ektefelle som tjener over RM4 000 i utlandet (med mindre funksjonshemmet)\nUgifte partnere, eller en ektefelle med separat skattlagt inntekt"
+    },
+    "alimony": {
+      "allowed": "Utbetalinger til tidligere kone etter rettskjennelse\nUtbetalinger etter en formell skilsmisseavtale",
+      "notAllowed": "Frivillige betalinger uten formell avtale\nKombinere med ektefellefradrag"
+    },
+    "disabled_spouse": {
+      "allowed": "Ektefelle registrert som OKU hos JKM\nKreves i tillegg til ektefellefradraget",
+      "notAllowed": "Uregistrerte funksjonsnedsettelser uten JKM OKU-kort\nKrav uten rett til ektefellefradrag"
+    },
+    "children": {
+      "allowed": "Ugifte barn under 18 år\n18+ i fulltids forberedende utdanning, diplom eller grad\nFunksjonshemmede barn (alle aldre, høyere sats under utdanning)",
+      "notAllowed": "Gifte barn eller barn med inntekt over fradraget\nAt begge foreldre krever fullt fradrag for samme barn"
+    },
+    "epf": {
+      "allowed": "Obligatorisk arbeidstaker-EPF på EA-skjemaet ditt\nFrivillige EPF-bidrag (f.eks. i-Saraan, egeninnskudd)",
+      "notAllowed": "Arbeidsgivers EPF-andel\nBidrag betalt på vegne av noen andre"
+    },
+    "life_insurance": {
+      "allowed": "Premier på livsforsikring eller familie-takaful (selv, ektefelle, barn)\nFrivillige EPF-innskudd over EPF-grensen",
+      "notAllowed": "Rene helse- eller reiseforsikringer\nPoliser for foreldre eller søsken"
+    },
+    "prs": {
+      "allowed": "Bidrag til et godkjent Private Retirement Scheme (PRS)\nGodkjente premier på utsatt livrente",
+      "notAllowed": "Verdipapirfond, aksjer eller fastrenteinnskudd\nIkke-godkjente private spareordninger"
+    },
+    "edu_med_insurance": {
+      "allowed": "Helse- og sykeforsikring (medical card)\nUtdanningsforsikring for deg, ektefelle eller barn",
+      "notAllowed": "Reise-, bil-, bolig- eller ulykkesforsikring\nPoliser som dekker foreldre eller søsken"
+    },
+    "socso": {
+      "allowed": "Arbeidstakerbidrag til SOCSO (PERKESO)\nBidrag til Employment Insurance System (EIS)",
+      "notAllowed": "Arbeidsgivers SOCSO- eller EIS-andel\nForsinkelsesgebyrer eller uvedkommende trekk"
+    },
+    "lindung": {
+      "allowed": "Frivillige PERKESO LINDUNG 24 Jam-bidrag\nFrivillig LINDUNG Kendiri i ikke-obligatoriske sektorer",
+      "notAllowed": "Obligatorisk SOCSO eller LINDUNG Kendiri (krev under SOCSO & EIS)\nPrivate ulykkesforsikringer"
+    },
+    "sspn": {
+      "allowed": "Årlige nettoinnskudd i SSPN for barnet ditt\nUttak til høyere utdanning trekkes ikke fra",
+      "notAllowed": "Innskudd tatt ut til annet enn utdanning\nFradrag når du ikke er kontoinnskyter"
+    },
+    "medical_serious": {
+      "allowed": "Legeattesterte alvorlige sykdommer (kreft, hjerte, nyre, hjerneslag)\nSykehusinnleggelse, operasjon og spesialistmedisiner (selv, ektefelle, barn)",
+      "notAllowed": "Vanlige klinikkbesøk for mindre sykdommer\nVitaminer, kosttilskudd eller kosmetisk kirurgi\nBeløp allerede refundert av forsikring eller arbeidsgiver"
+    },
+    "fertility": {
+      "allowed": "IVF, IUI og fertilitetskonsultasjoner hos spesialist\nBehandling for deg eller ektefellen din (kun gifte par)",
+      "notAllowed": "Behandling hvis du er ugift\nUdokumenterte kosttilskudd eller ikke-medisinske midler\nRefunderte medisinske utgifter"
+    },
+    "vaccination": {
+      "allowed": "NPRA-registrerte vaksiner (influensa, HPV, hepatitt, pneumokokk)\nVaksiner til deg, ektefelle eller barn",
+      "notAllowed": "Uregistrerte vaksiner eller andre injeksjoner\nVaksiner betalt for foreldre (bruk Helsesjekk foreldre)"
+    },
+    "dental": {
+      "allowed": "Tannundersøkelser, tannsteinfjerning & polering\nFyllinger, trekking, rotfyllinger, tannproteser & tannregulering hos registrert tannlege",
+      "notAllowed": "Tannbørster, tannkrem eller tannpleiesett til hjemmebruk\nBeløp refundert av forsikring eller arbeidsgiver"
+    },
+    "checkup": {
+      "allowed": "Komplette helsesjekker og blod- eller sykdomsscreening\nSelvtestsett og psykiske helsekonsultasjoner hos autoriserte spesialister",
+      "notAllowed": "Enkelte legebesøk for lette forkjølelser\nUsertifisert livscoaching eller spa-velværepakker"
+    },
+    "learning_disability": {
+      "allowed": "Utredning og diagnose i Malaysia for barn 18 år eller yngre\nTidlig innsats og terapi (logopedi, ergoterapi, autisme, ADHD)",
+      "notAllowed": "Tjenester utenfor Malaysia eller for barn over 18\nVanlig skolepenger eller usertifisert leksehjelp"
+    },
+    "postnatal": {
+      "allowed": "Barselomsorg ved et registrert barselsenter (confinement centre)\nAutorisert barselhjemmepleie eller sykepleie",
+      "notAllowed": "Uregistrerte barnevakter eller hushjelp\nBabyklær, morsmelkerstatning eller vanlige dagligvarer"
+    },
+    "breastfeeding": {
+      "allowed": "Brystpumpesett, kjøleelementer, melkeposer og kjølebag\nYrkesaktive mødre med barn på 2 år eller yngre (én gang hvert 2. år)",
+      "notAllowed": "Morsmelkerstatning, tåteflasker, sterilisatorer eller ammeklær\nFelles ligning i ektemannens navn"
+    },
+    "breastfeeding_medical": {
+      "allowed": "Brystpumpesett, kjøleelementer, melkeposer og kjølebag\nFor barn på 2 år eller yngre (teller innenfor helsegrensen)",
+      "notAllowed": "Morsmelkerstatning, tåteflasker, sterilisatorer eller ammeklær\nKrav for barn over 2 år"
+    },
+    "parents_medical": {
+      "allowed": "Legeattestert lege-, tann- og spesialomsorg i Malaysia\nRegistrert pleier eller sykehjem for foreldre eller besteforeldre",
+      "notAllowed": "Behandling utenfor Malaysia eller uten legeattest\nVanlige levekostnader, pengegaver eller kosttilskudd"
+    },
+    "parents_medical_2027": {
+      "allowed": "Lege-, tann- og spesialomsorg i Malaysia (legeattestert)\nUtgifter til pleier eller sykehjem med kvitteringer (ingen legeerklæring kreves)",
+      "notAllowed": "Behandling eller pleie utenfor Malaysia\nVanlige levekostnader, pengegaver eller kosttilskudd"
+    },
+    "parents_checkup": {
+      "allowed": "Komplette helsesjekker og blodscreeninger for foreldre\nNPRA-registrerte vaksiner for foreldre i Malaysia",
+      "notAllowed": "Vanlige klinikkbesøk for mindre sykdommer\nVitaminer, kosttilskudd eller briller"
+    },
+    "disability_equipment": {
+      "allowed": "Rullestoler, høreapparater, proteser og dialysemaskiner\nFor JKM-registrert OKU (selv, ektefelle, barn eller forelder)",
+      "notAllowed": "Briller, kontaktlinser eller vanlige møbler\nUtstyr til personer som ikke er registrert som OKU hos JKM"
+    },
+    "education": {
+      "allowed": "Jus, regnskap, islamsk finans, teknologi, yrkesfag eller realfag\nEnhver master eller PhD ved en godkjent institusjon (kun selv)",
+      "notAllowed": "Bachelorgrader i ikke-godkjente fag (f.eks. kunst)\nKurs for ektefelle eller barn\nBøker, PC-er eller avgifter betalt av arbeidsgiver"
+    },
+    "education_2027": {
+      "allowed": "Ethvert godkjent kurs fra sertifikat til PhD i alle fagfelt\nDine egne studieavgifter ved en godkjent institusjon",
+      "notAllowed": "Ikke-godkjente institusjoner eller hobbykurs\nBøker, PC-er, bolig eller avgifter betalt av arbeidsgiver"
+    },
+    "upskilling": {
+      "allowed": "Oppkvalifiserings- og selvutviklingskurs godkjent av JPK\nOffisielle kursavgifter og workshops for deg selv",
+      "notAllowed": "Ikke-akkrediterte nettvideoer eller hobbyworkshops\nKurs sponset eller refundert av arbeidsgiver"
+    },
+    "education_tvet": {
+      "allowed": "Godkjente yrkesfaglige og tekniske TVET-programmer\nKvalifiserende kurs for deg eller din ektefelle",
+      "notAllowed": "Ikke-godkjente workshops eller kurs for barn\nVerktøy, reise eller avgifter refundert av arbeidsgiver"
+    },
+    "education_course": {
+      "allowed": "Ikke-jobbrelaterte kurs eller timer for deg eller ektefelle\nBarnets STEM-, kunst-, språk- eller religionskurs og undervisning",
+      "notAllowed": "Vanlige skolepenger (bruk Barnepass for TASKA/TADIKA)\nArbeidsgiverbetalt opplæring eller privattimer uten kvittering"
+    },
+    "lifestyle": {
+      "allowed": "Bøker, e-bøker, tidsskrifter, magasiner & aviser\nPersonlig telefon, datamaskin eller nettbrett\nInternettregning i ditt navn & kurs for selvutvikling",
+      "notAllowed": "Enheter brukt i næringsvirksomhet\nStrømmeapper (Netflix, Spotify) & spill\nTilbehør, reparasjoner eller utvidet garanti"
+    },
+    "lifestyle_2027": {
+      "allowed": "Bøker, privat telefon, datamaskin eller nettbrett og hjemmeinternett\nKI-app-abonnementer i ditt navn\nAdopsjon fra godkjent dyresenter, veterinærvaksiner og kastrering",
+      "notAllowed": "Næringsenheter, tilbehør eller reparasjoner\nStrømme- og underholdningsabonnementer\nDyrefôr, stell, leker eller kjøp fra oppdrettere"
+    },
+    "sports": {
+      "allowed": "Sportsutstyr, treningsmedlemskap & sportstrening\nLeie av baner eller sportsfasiliteter\nPåmeldingsavgifter til lisensierte konkurranser (deg selv & familie)",
+      "notAllowed": "Treningsklær, badetøy eller hverdagssko\nMotoriserte tohjulssykler (el-sykler)\nIkke-lisensierte mosjonsløp eller arrangementer"
+    },
+    "sports_shoes": {
+      "allowed": "Løpesko, hallsko og spesialiserte sportssko\nFor deg selv, ektefelle eller barn",
+      "notAllowed": "Hverdagssneakers, skinnsko eller sandaler\nSokker, innleggssåler eller hverdagssko"
+    },
+    "tourism": {
+      "allowed": "Inngangsbilletter til malaysiske attraksjoner (museer, dyreparker, fornøyelsesparker)\nNasjonalparker og lokale kultur- eller kunstprogrammer",
+      "notAllowed": "Hoteller, resorter, flyreiser og bensin\nMat, suvenirer eller pakkereiser\nUtenlandske attraksjoner"
+    },
+    "childcare": {
+      "allowed": "Avgifter til registrert TASKA eller TADIKA (barn 6 år eller yngre)\nAvgifter til registrert barnehage eller SFO (barn 12 år eller yngre)",
+      "notAllowed": "Uregistrerte barnevakter, dagmammaer eller hushjelp\nBarneskoleavgifter, uniformer eller transport\nAt begge foreldre krever fradrag ved separat ligning"
+    },
+    "sustainability": {
+      "allowed": "Kjøp, installasjon, leie eller abonnement på privat elbillader\nMatavfallskomposterer for hjemmet og hjemme-CCTV",
+      "notAllowed": "Kommersielle eller nærings-elbilladere og CCTV\nSolcellepaneler, klimaanlegg eller vanlige hvitevarer"
+    },
+    "home_loan_interest": {
+      "allowed": "Renter på ditt første boliglån (SPA signert 2025-2027)\n3 år på rad fra det første året du betaler renter",
+      "notAllowed": "Avdrag på lånet, stempelavgift eller juridiske kostnader\nAndre boliger, eller en bolig utleid for inntekt"
+    },
+    "business_income": {
+      "allowed": "Salg, frilansfakturaer, konsulenthonorarer og provisjoner\nAll brutto næringsomsetning opptjent i året",
+      "notAllowed": "Lønnsinntekt (før under Inntekt og betalt skatt)\nPrivate overføringer, lån eller kapitalinnskudd"
+    },
+    "business_expense": {
+      "allowed": "Kostnader utelukkende og fullt ut for virksomheten din\nProgramvare, rekvisita, annonsering, budtjenester og arbeidsplasskostnader",
+      "notAllowed": "Private eller husholdningsutgifter\nAnleggsmidler (krev avskrivning/capital allowance i stedet) og bøter"
+    },
+    "rental_income": {
+      "allowed": "Månedlig husleie og forskuddsleie mottatt i år\nKorttidsleieinntekter fra eiendommen din",
+      "notAllowed": "Refunderbare depositumer og forbruksdepositumer\nSalgsinntekter ved boligsalg"
+    },
+    "rental_expense": {
+      "allowed": "Eiendomsskatt, festeavgift (quit rent), brannforsikring og lånerenter\nReparasjoner, vedlikehold og leieinnkrevingskostnader",
+      "notAllowed": "Oppussing, oppgraderinger eller kjøp av nye møbler\nMegler- og advokatutgifter for å skaffe første leietaker"
+    },
+    "donations": {
+      "allowed": "Pengegaver til LHDN-godkjente veldedige organisasjoner (s44(6)-kvittering)\nGodkjente idretts-, nasjonale prosjekter og wakaf (opptil 10 % av inntekten)",
+      "notAllowed": "Folkefinansiering, uformelle innsamlinger eller ikke-godkjente organisasjoner\nGaver i naturalia (klær, mat) eller gaver uten offisiell kvittering"
+    },
+    "donations_government": {
+      "allowed": "Pengegaver til den føderale eller delstatlige regjeringen\nPengegaver til en lokal myndighet med offisiell kvittering",
+      "notAllowed": "Skatter, bøter, eiendomsavgifter eller lovpålagte gebyrer\nDonasjoner til politiske partier eller gaver uten kvittering"
+    },
+    "zakat": {
+      "allowed": "Zakat og fitrah betalt til en offisiell religiøs myndighet\nReduserer skyldig skatt ringgit for ringgit",
+      "notAllowed": "Uformell veldedighet (sadaqah) uten offisiell zakat-kvittering\nTilbakebetaling ut over faktisk skyldig skatt"
+    },
+    "sg_earned_income": {
+      "allowed": "Skattemessig bosatte i Singapore med lønns- eller næringsinntekt\nHøyere sats for 55+, 60+ eller funksjonshemming (begrenset til arbeidsinntekt)",
+      "notAllowed": "Ikke-bosatte eller kun passiv inntekt (utleie, renter)\nBeløp over din faktiske netto arbeidsinntekt"
+    },
+    "sg_spouse": {
+      "allowed": "Lovlig gift ektefelle som bor hos eller forsørges av deg\nEktefellens inntekt i fjor på S$8 000 eller mindre",
+      "notAllowed": "Ektefelle med over S$8 000 i inntekt, inkludert utenlandsk inntekt\nSkilte ektefeller, selv om du betaler underholdsbidrag"
+    },
+    "sg_spouse_disabled": {
+      "allowed": "Lovlig gift ektefelle med fysisk eller psykisk funksjonshemming\nIngen inntektsgrense for ektefellen",
+      "notAllowed": "Skilte ektefeller eller ugifte partnere\nSamtidig krav på vanlig Spouse Relief"
+    },
+    "sg_children": {
+      "allowed": "Ugift barn under 16 eller fulltidsstudent (inntekt ≤ S$8 000)\nUgift funksjonshemmet barn: S$7 500, ingen alders- eller inntektsgrense",
+      "notAllowed": "Gifte barn, eller et kvalifisert barn med inntekt over S$8 000\nOver S$50 000 per barn sammen med WMCR"
+    },
+    "sg_wmcr": {
+      "allowed": "Gifte, skilte eller enke yrkesaktive mødre\nFast S$8k / S$10k / S$12k for barn med singaporsk statsborgerskap født fra 2024",
+      "notAllowed": "Ugifte alenemødre, fedre eller barn uten singaporsk statsborgerskap\nKun passiv inntekt uten arbeidsinntekt"
+    },
+    "sg_wmcr_percent": {
+      "allowed": "Gifte, skilte eller enke yrkesaktive mødre\n15 % / 20 % / 25 % av arbeidsinntekt for SC-barn født før 2024",
+      "notAllowed": "Ugifte alenemødre, fedre eller barn uten singaporsk statsborgerskap\nSamlet WMCR over 100 % av arbeidsinntekten"
+    },
+    "sg_wmcr_mixed": {
+      "allowed": "Yrkesaktive mødre med SC-barn født både før og fra 2024\nKombinerer prosent- (før 2024) og faste dollarsatser (2024+)",
+      "notAllowed": "Ugifte alenemødre, fedre eller barn uten singaporsk statsborgerskap\nOver 100 % av arbeidsinntekten eller S$50k per barn med QCR/HCR"
+    },
+    "sg_grandparent_caregiver": {
+      "allowed": "Yrkesaktiv mor hvis forelder eller besteforelder i Singapore passer barnet\nSC-barn 12 år eller yngre (eller funksjonshemmet); omsorgspersons inntekt ≤ S$8 000",
+      "notAllowed": "Omsorgsperson bosatt i utlandet eller som tjener over S$8 000\nKrav for mer enn én omsorgsperson eller ikke-SC-barn"
+    },
+    "sg_parents": {
+      "allowed": "Opptil 2 foreldre eller besteforeldre bosatt i Singapore\nAlder 55+ med inntekt på S$8 000 eller mindre, eller funksjonshemmet (ingen alders- eller inntektstest)\nBor hos deg, eller du brukte S$2 000+ på dem",
+      "notAllowed": "Mer enn 2 forsørgede, eller foreldre bosatt i utlandet\nDeling av en forelder uten avtale om fordelingen"
+    },
+    "sg_disabled_siblings": {
+      "allowed": "Forsørgelse av funksjonshemmet søsken eller svoger/svigerinne bosatt i Singapore\nMå bruke minst S$2 000 hvis de ikke bor hos deg",
+      "notAllowed": "Søsken bosatt utenfor Singapore\nSøsken som en annen allerede har krevd et annet fradrag for"
+    },
+    "sg_nsman": {
+      "allowed": "Innvilges automatisk fra MINDEF-, SPF- eller SCDF-registre\nS$1 500-S$5 000 (selv) eller S$750 (SC-kone/forelder)",
+      "notAllowed": "NSman-fradrag for kone og forelder samtidig (bare det høyeste gjelder)\nKoner eller foreldre uten singaporsk statsborgerskap"
+    },
+    "sg_cpf_employee": {
+      "allowed": "Obligatorisk arbeidstaker-CPF på ordinær og tilleggslønn\nOpptil årlig lønnstak på S$102 000 (inkluderes automatisk i AIS)",
+      "notAllowed": "Arbeidsgivers CPF-bidrag\nFrivillige CPF-innskudd (før under CPF kontantinnskudd)"
+    },
+    "sg_cpf_self_employed": {
+      "allowed": "Obligatoriske MediSave-bidrag\nFrivillige CPF-bidrag opptil 37 % av netto næringsinntekt (maks. S$37 740)",
+      "notAllowed": "CPF-bidrag over den årlige CPF-grensen på S$37 740\nBidrag betalt for en annen person"
+    },
+    "sg_cpf_topup_self": {
+      "allowed": "Kontantinnskudd til egen Special-, Retirement- eller MediSave-konto\nFullført innen 31. desember (opptil S$8 000)",
+      "notAllowed": "Innskudd matchet av MRSS eller MMSS\nCPF-til-CPF-overføringer eller innskudd over Full Retirement Sum / BHS"
+    },
+    "sg_cpf_topup_family": {
+      "allowed": "Kontantinnskudd innen 31. des. til foreldre, besteforeldre, ektefelle eller søsken\nInntekt for ektefelle eller søsken ≤ S$8 000 (med mindre funksjonshemmet)",
+      "notAllowed": "Innskudd matchet av MRSS eller MMSS\nInnskudd til barns CPF-kontoer eller arbeidende ektefelle som tjener over S$8 000"
+    },
+    "sg_srs": {
+      "allowed": "Frivillige bidrag til din SRS-konto hos DBS, OCBC eller UOB\nInnbetalt innen 31. desember (S$15 300 borger/PR; S$35 700 utlending)",
+      "notAllowed": "Innbetalinger gjort etter 31. desember\nInvesteringer kjøpt inne i SRS (kun kontantinnskuddet teller)"
+    },
+    "sg_life_insurance": {
+      "allowed": "Livsforsikringspremier på deg selv eller ektefellen\nKun når din obligatoriske CPF er under S$5 000",
+      "notAllowed": "Alle med S$5 000+ i obligatoriske CPF-bidrag\nPoliser på barnet ditt, eller kun medisinsk dekning eller reisedekning"
+    },
+    "sg_employment_expense": {
+      "allowed": "Ikke-refunderte kostnader utelukkende og fullt ut for jobben\nObligatoriske gebyrer til profesjonsorganisasjoner og ekstra utgifter ved hjemmekontor",
+      "notAllowed": "Pendling, måltider, arbeidsklær eller fagforeningskontingent\nBærbare datamaskiner, telefoner eller annet utstyr, og refunderte kostnader"
+    },
+    "sg_rental_expense": {
+      "allowed": "IRAS 15 % sjablongfradrag pluss faktiske boliglånsrenter\nEller faktisk eiendomsskatt, brannforsikring, reparasjoner, meglergebyr og renter",
+      "notAllowed": "Første oppussing, møbler eller kostnader ved førstegangsutleie\nKapitalforbedringer eller utgifter mens du selv bor i boligen"
+    },
+    "sg_donations": {
+      "allowed": "Kontantdonasjoner til godkjente IPC-er eller Singapores regjering\nGir 250 % skattefradrag, utenfor fradragsgrensen på S$80 000",
+      "notAllowed": "Utenlandske veldedige organisasjoner eller ikke-IPC-innsamlinger\nDonasjoner med motytelse (f.eks. konsertbilletter, loddtrekninger)"
+    },
+    "sg_ptr": {
+      "allowed": "Tilgjengelig Parenthood Tax Rebate (PTR)-saldo fra myTax Portal\nS$5k (1.), S$10k (2.), S$20k (3.+) for barn med singaporsk statsborgerskap",
+      "notAllowed": "Barn uten singaporsk statsborgerskap\nKontant utbetaling (ubrukt saldo overføres til kommende år)"
+    },
+    "hk_basic": {
+      "allowed": "Alle som blir beskattet av en lønn i Hongkong",
+      "notAllowed": ""
+    },
+    "hk_married": {
+      "allowed": "En ektefelle uten lønn\nPar som blir skattlagt sammen",
+      "notAllowed": ""
+    },
+    "hk_child": {
+      "allowed": "Ugifte barn under 18 år\nOpptil 24 år i heltidsutdanning\nDobbelt beløp i de to første skatteårene",
+      "notAllowed": ""
+    },
+    "hk_single_parent": {
+      "allowed": "Eneansvar eller hovedansvar for et barn du krever fradrag for",
+      "notAllowed": ""
+    },
+    "hk_parent": {
+      "allowed": "Bosatt i Hongkong, 55 år eller eldre\nDobbelt beløp når de bor hos deg",
+      "notAllowed": ""
+    },
+    "hk_sibling": {
+      "allowed": "Ugifte og hovedsakelig under din omsorg, etter reglene om barns alder",
+      "notAllowed": ""
+    },
+    "hk_disabled": {
+      "allowed": "Alle som har rett til Disability Allowance",
+      "notAllowed": ""
+    },
+    "hk_disabled_dependant": {
+      "allowed": "Familie du krever fradrag for og som har rett til Disability Allowance",
+      "notAllowed": ""
+    },
+    "hk_education": {
+      "allowed": "Skolepenger for et jobbrelatert kurs hos en godkjent tilbyder\nEksamensavgifter for en jobbrelatert kvalifikasjon",
+      "notAllowed": "Hobbykurs og privatlærere\nAvgifter som arbeidsgiveren eller et fond har betalt tilbake"
+    },
+    "hk_rent": {
+      "allowed": "Husleie for hovedboligen din etter en stemplet leieavtale\nFellesutgifter som er med i husleien",
+      "notAllowed": "Offentlig bolig\nEn utleier som er familie, eller ditt eget selskap"
+    },
+    "hk_home_loan": {
+      "allowed": "Din andel av rentene på boligen du bor i\nI 20 skatteår til sammen",
+      "notAllowed": "Avdrag på selve lånet\nRenter fra før du flyttet inn"
+    },
+    "hk_mpf": {
+      "allowed": "Dine egne obligatoriske 5 %\nORSO-innskudd opptil samme beløp",
+      "notAllowed": "Arbeidsgiverens 5 %\nOrdinære frivillige innskudd"
+    },
+    "hk_vhis": {
+      "allowed": "Premier for en godkjent VHIS-ordning\nOrdninger for ektefellen, barn, foreldre eller søsken",
+      "notAllowed": "Helsedekning som ikke er en godkjent VHIS-ordning\nLivsforsikringsdelen av en polise"
+    },
+    "hk_annuity": {
+      "allowed": "Innbetalinger til din egen TVC-konto\nPremier for en godkjent utsatt livrente",
+      "notAllowed": "Ordinære frivillige MPF-innskudd\nLivrenter som ikke er godkjent"
+    },
+    "hk_care_home": {
+      "allowed": "Rom, mat og pleie på et lisensiert pleiehjem i Hongkong",
+      "notAllowed": "Legeregninger belastet gjennom hjemmet\nEn forelder du også krever fradrag for"
+    },
+    "hk_fertility": {
+      "allowed": "IVF og tilhørende tester og medisin ved et lisensiert senter i Hongkong, med et signert bevis fra senteret",
+      "notAllowed": "Behandling utenfor Hongkong\nFrysing av egg uten medisinsk grunn"
+    },
+    "hk_work_costs": {
+      "allowed": "Avgiften til ett fagforbund som jobben krever\nVask av en uniform du må bruke",
+      "notAllowed": "Reise til og fra jobben\nAlt arbeidsgiveren betaler tilbake"
+    },
+    "hk_let_interest": {
+      "allowed": "Renter på lånet som kjøpte boligen du leier ut",
+      "notAllowed": "Måneder den sto tom eller du bodde der\nAvdrag på selve lånet"
+    },
+    "hk_rental_expense": {
+      "allowed": "Eiendomsskatt du betalte som eier\nLeie du ikke lenger kan kreve inn",
+      "notAllowed": "Reparasjoner og forvaltningsgebyrer: en femtedel av leien trekkes fra for disse"
+    },
+    "hk_donations": {
+      "allowed": "Penger gitt til veldedige organisasjoner på IRDs liste, eller til staten for veldedighet",
+      "notAllowed": "Lodd, show- og basarbilletter\nGaver under HK$100 i hele året"
+    },
+    "vn_self": {
+      "allowed": "Alle bosatte med lønn, for hele året",
+      "notAllowed": ""
+    },
+    "vn_dependants": {
+      "allowed": "Hver registrerte forsørgede, for hele året",
+      "notAllowed": ""
+    },
+    "vn_insurance": {
+      "allowed": "Trygd, helse- og arbeidsledighetsforsikring trukket fra lønnen din",
+      "notAllowed": "Arbeidsgiverens andel"
+    },
+    "vn_medical": {
+      "allowed": "Behandling i Vietnam som står på helseforsikringens liste, for deg eller en forsørget\nFakturaen og sykehusets kostnadsliste",
+      "notAllowed": "Behandling som ikke står på den listen, eller i utlandet\nDet forsikring eller arbeidsgiveren din betalte\nEn skattemelding arbeidsgiveren gjør opp"
+    },
+    "vn_tuition": {
+      "allowed": "Avgifter fra barnehage til universitet, eller et yrkeskurs\nFor deg eller en forsørget, med faktura",
+      "notAllowed": "Skoler i utlandet og kostnader som ikke er skolepenger\nEn skattemelding arbeidsgiveren gjør opp"
+    },
+    "vn_pension_life": {
+      "allowed": "Frivillige pensjonsavtaler og premier på livsforsikring\nDet arbeidsgiveren betaler inn på dem for deg, teller med i grensen",
+      "notAllowed": "Helsedekning og spareprodukter"
+    },
+    "vn_voluntary_insurance": {
+      "allowed": "Frivillig trygd eller helseforsikring du kjøper selv\nAnsvarsforsikring som yrket ditt krever",
+      "notAllowed": "Privat helseforsikring\nDen delen staten betaler"
+    },
+    "vn_charity": {
+      "allowed": "Statlig godkjente veldedighets- og studiefond\nHjem for barn, funksjonshemmede eller eldre",
+      "notAllowed": "Penger gitt rett til en person"
+    },
+    "vn_hardship": {
+      "allowed": "Reparasjoner etter brann, flom eller ulykke\nBehandling av en oppført alvorlig sykdom, når skattekontoret går med på det",
+      "notAllowed": "Kostnader som også kreves som legeutgifter\nDet forsikring dekket"
+    },
+    "kr_employment": {
+      "allowed": "Alle med lønn, etter en lønnsskala",
+      "notAllowed": ""
+    },
+    "kr_people": {
+      "allowed": "Deg selv, en ektefelle, foreldre og barn med lav inntekt\nMer for 70 år eller eldre, funksjonshemming, eller enslig forelder",
+      "notAllowed": ""
+    },
+    "kr_family_credit": {
+      "allowed": "Barn født innen 2016\nEn fødsel, adopsjon eller et ekteskap i året, der loven gir det",
+      "notAllowed": ""
+    },
+    "kr_pension": {
+      "allowed": "Din egen andel, på lønnsbeviset",
+      "notAllowed": "Arbeidsgiverens andel"
+    },
+    "kr_social": {
+      "allowed": "Din egen andel av helse-, langtidspleie- og arbeidsledighetsforsikring",
+      "notAllowed": "Arbeidsgiverens andel"
+    },
+    "kr_credit_card": {
+      "allowed": "Hverdagsutgifter over en fjerdedel av lønnen\nEktefellens, foreldrenes og barnas kort, hvis de tjener lite\nFra 2027 også buss- og togbilletter",
+      "notAllowed": "Strøm, skatter og nye biler\nSkoleavgifter, utgifter i utlandet, eller et søskenkort"
+    },
+    "kr_debit_card": {
+      "allowed": "Debetkort og kontanter med kontantkvittering (현금영수증)\nFra 2027 også buss- og togbilletter",
+      "notAllowed": "Strøm, skatter og nye biler\nDet du allerede regner som husleie eller forsikring"
+    },
+    "kr_culture": {
+      "allowed": "Bøker, filmer, show og museer\nInngang til treningssenter og basseng",
+      "notAllowed": "Kurs og personlig trening\nBøker kjøpt på et kort som allerede er regnet med ovenfor\nDen høyere satsen i 2026, for lønn over ₩70 millioner"
+    },
+    "kr_market": {
+      "allowed": "Kjøp på et registrert tradisjonelt marked",
+      "notAllowed": "Supermarkeder og nettbutikker"
+    },
+    "kr_transport": {
+      "allowed": "Busser, T-bane og tog",
+      "notAllowed": "Drosjer og flyreiser"
+    },
+    "kr_housing_savings": {
+      "allowed": "Innskudd på en 주택청약종합저축-konto",
+      "notAllowed": "En konto som er stengt tidlig\nEn husholdning som eier en bolig, eller lønn over ₩70 millioner"
+    },
+    "kr_jeonse": {
+      "allowed": "Avdrag og renter på et lån til depositumet ditt",
+      "notAllowed": "Et lån tatt opp mer enn tre måneder etter innflytting"
+    },
+    "kr_mortgage": {
+      "allowed": "Renter på ditt eget lån til din eneste bolig",
+      "notAllowed": "Avdrag på selve lånet\nEn andrebolig, eller en bolig over prisgrensen\nFra 2027 et nytt lån på en bolig du ikke bor i"
+    },
+    "kr_rent": {
+      "allowed": "Leie for en leilighet, officetel eller goshiwon der du er registrert\nOverføringer og leiekontrakten som bevis\nFra 2027 får unge ansatte 17 %, det teller ikke med her",
+      "notAllowed": "Depositumet\nLønn over ₩80 millioner, eller inntekt av alle slag over ₩70 millioner\nEn bolig på over 85 m² med en offisiell pris over ₩400 millioner\nHusleie som er regnet som kortutgifter"
+    },
+    "kr_umbrella": {
+      "allowed": "Innbetalinger til 노란우산 fra selvstendig næringsdrivende",
+      "notAllowed": "Innbetalinger for noen andre"
+    },
+    "kr_growth_fund": {
+      "allowed": "Innbetalinger til 국민성장펀드-kontoen siden mai 2026",
+      "notAllowed": "Penger tatt ut innen tre år\nAlle med over ₩20 millioner i renter og utbytte i ett av de tre siste årene"
+    },
+    "kr_medical_self": {
+      "allowed": "Sykehus og medisin for deg, alle på 65 år eller eldre, barn under 6 år 1. januar, eller en funksjonshemmet slektning\nBriller og et barselsenter, opptil grensene deres",
+      "notAllowed": "Det forsikring betalte tilbake\nKosmetisk kirurgi og kosttilskudd"
+    },
+    "kr_medical_family": {
+      "allowed": "Sykehus og medisin for en ektefelle, barn og andre du forsørger",
+      "notAllowed": "Det forsikring betalte tilbake\nKosmetisk kirurgi og kosttilskudd"
+    },
+    "kr_fertility": {
+      "allowed": "Behandling og foreskrevet medisin mot infertilitet",
+      "notAllowed": "Kostnader et offentlig program betalte"
+    },
+    "kr_education_self": {
+      "allowed": "Universitet, høyskole og godkjent yrkesopplæring\nAvdrag på ditt eget studielån",
+      "notAllowed": "Språk- og hobbykurs\nDet arbeidsgiveren din betalte"
+    },
+    "kr_education_school": {
+      "allowed": "Avgifter, måltider og uniformer, opptil en grense for hvert barn\nBarnehage, og kunst- eller idrettskurs for de yngste",
+      "notAllowed": "Private kurs for elever"
+    },
+    "kr_education_university": {
+      "allowed": "Skolepenger for et barn, en ektefelle, en bror eller en søster, uansett hva de tjener",
+      "notAllowed": "Videreutdanning for familien\nDet et stipend eller studentens eget lån betalte"
+    },
+    "kr_insurance": {
+      "allowed": "Liv-, ulykkes- og bilforsikring for deg eller en forsørget",
+      "notAllowed": "Sparepoliser\nPoliser på noen som ikke er forsørget"
+    },
+    "kr_pension_savings": {
+      "allowed": "Dine innbetalinger til en 연금저축-konto",
+      "notAllowed": "En ektefelles konto"
+    },
+    "kr_irp": {
+      "allowed": "Dine egne innbetalinger til en IRP eller DC-ordning\nFra 2027 får unge ansatte 15 %, det teller ikke med her",
+      "notAllowed": "Arbeidsgiverens andel"
+    },
+    "kr_donations": {
+      "allowed": "Registrerte veldedige organisasjoner og fagforeningskontingent",
+      "notAllowed": "Slektsforeninger og klassetreff"
+    },
+    "kr_hometown": {
+      "allowed": "Din egen gave til en by du ikke bor i\nFra 2027 gir gaver til noen regioner mer, det teller ikke med her",
+      "notAllowed": "En gave i en annens navn"
+    },
+    "kr_political": {
+      "allowed": "Din egen gave til et parti eller støttefondet dets",
+      "notAllowed": "Et selskaps gave"
+    },
+    "th_expenses": {
+      "allowed": "Lønn og honorarer som frilanser: halvparten av dem, opptil en grense",
+      "notAllowed": ""
+    },
+    "th_senior": {
+      "allowed": "Trekkes først fra inntekten din",
+      "notAllowed": ""
+    },
+    "th_self": {
+      "allowed": "Alle som leverer",
+      "notAllowed": ""
+    },
+    "th_spouse": {
+      "allowed": "En lovlig ektefelle uten inntekt, eller i en felles skattemelding",
+      "notAllowed": ""
+    },
+    "th_children": {
+      "allowed": "Mer for et andre barn eller senere, født fra 2018",
+      "notAllowed": ""
+    },
+    "th_parents": {
+      "allowed": "60 år eller eldre med lav inntekt, én gang per forelder",
+      "notAllowed": ""
+    },
+    "th_disabled": {
+      "allowed": "Personer hvis funksjonshemmingskort oppgir deg som omsorgsperson",
+      "notAllowed": ""
+    },
+    "th_social": {
+      "allowed": "Dine egne innskudd etter paragraf 33, 39 eller 40",
+      "notAllowed": "Arbeidsgiverens andel"
+    },
+    "th_provident_fund": {
+      "allowed": "Dine egne innbetalinger til en provident fund eller et privat lærerfond",
+      "notAllowed": "Arbeidsgiverens innskudd"
+    },
+    "th_life": {
+      "allowed": "Thailandske poliser på ti år eller mer",
+      "notAllowed": "Tilleggsdekninger\nPoliser som betaler tilbake over en femtedel av premien hvert år"
+    },
+    "th_health": {
+      "allowed": "Din egen helsepolise",
+      "notAllowed": "Legeregninger\nEn ektefelles eller et barns polise"
+    },
+    "th_parents_health": {
+      "allowed": "Helsepoliser for foreldre med lav inntekt\nÉn grense for dem alle, delt med søsken som betaler",
+      "notAllowed": "Ektefellens foreldre, når ektefellen har inntekt"
+    },
+    "th_rmf": {
+      "allowed": "Andeler kjøpt i år, holdt i fem år og til du er 55",
+      "notAllowed": "Andeler flyttet over fra en provident fund"
+    },
+    "th_annuity": {
+      "allowed": "Livrentepoliser på ti år eller mer som utbetaler fra 55 år\nDe bruker først det som er igjen under livsforsikringen",
+      "notAllowed": "Vanlig livsforsikring"
+    },
+    "th_nsf": {
+      "allowed": "Dine egne innbetalinger til กอช.",
+      "notAllowed": "Statens innskudd"
+    },
+    "th_thai_esg": {
+      "allowed": "Andeler kjøpt innen 31. desember og holdt i de påkrevde årene",
+      "notAllowed": "SSF og ordinære fond"
+    },
+    "th_mortgage": {
+      "allowed": "Renter på et lån med pant i boligen du bor i\nDeles likt av medlåntakere",
+      "notAllowed": "Avdrag på selve lånet"
+    },
+    "th_maternity": {
+      "allowed": "Kontroller, medisin og fødselen, med kvitteringer",
+      "notAllowed": "Det trygden eller forsikring betalte"
+    },
+    "th_solar": {
+      "allowed": "Ett nettilkoblet anlegg opptil 10 kW hjemme, med e-Tax-faktura",
+      "notAllowed": "Anlegg uten nettilkobling\nPapirfakturaer"
+    },
+    "th_flood_home": {
+      "allowed": "Reparasjoner og materialer etter en flom fra 15. mai, i et erklært katastrofeområde",
+      "notAllowed": "Møbler og apparater som ikke er festet\nSkade utenfor et erklært område"
+    },
+    "th_flood_car": {
+      "allowed": "Reparasjoner av en bil eller motorsykkel etter en flom fra 15. mai, i et erklært katastrofeområde",
+      "notAllowed": "Skade utenfor et erklært område"
+    },
+    "th_new_home": {
+      "allowed": "Det du betalte en mva-registrert byggmester fra 9. april 2024 til 31. desember 2025, i året huset blir ferdig\nBare hele millioner teller",
+      "notAllowed": "Alt som er betalt siden januar 2026\nArbeid som ble påbegynt utenfor de datoene, og oppussing"
+    },
+    "th_art": {
+      "allowed": "Billedkunst av nasjonale, Silpathorn- eller registrerte kunstnere, med skattefaktura",
+      "notAllowed": "Verk av andre kunstnere, og suvenirer"
+    },
+    "th_political": {
+      "allowed": "Gaver fra thailandske borgere til et registrert parti\nFra 2027 bare via e-Donation",
+      "notAllowed": "Gaver fra et selskap"
+    },
+    "th_donations_double": {
+      "allowed": "Skoler, universiteter, statlige sykehus, idrettsorganer og oppførte stiftelser\nBare gjennom e-Donation",
+      "notAllowed": "En gave du allerede regner med nedenfor"
+    },
+    "th_donations": {
+      "allowed": "Templer, stiftelser og veldedige organisasjoner, gjennom e-Donation",
+      "notAllowed": "Papirkvitteringer fra dem siden januar 2026\nEn ektefelles gaver, når ektefellen ikke har inntekt"
+    },
+    "jp_employment": {
+      "allowed": "Alle med lønn, etter en skala",
+      "notAllowed": ""
+    },
+    "jp_basic": {
+      "allowed": "Alle, mindre når inntekten stiger",
+      "notAllowed": ""
+    },
+    "jp_spouse": {
+      "allowed": "En lovlig ektefelle med lav lønn, mens din egen inntekt er ¥10 millioner eller mindre",
+      "notAllowed": ""
+    },
+    "jp_relatives": {
+      "allowed": "Slektninger på 16 år eller eldre med lav inntekt\nMer fra 19 til 22, og fra 70",
+      "notAllowed": ""
+    },
+    "jp_disability": {
+      "allowed": "Du, eller en ektefelle eller slektning du forsørger, som tjener opptil ¥1,36 millioner\nEn attest på funksjonshemming, eller fra 65 år kommunens godkjenning",
+      "notAllowed": ""
+    },
+    "jp_alone": {
+      "allowed": "Oppdrar et barn alene, eller enke, med inntekt opptil ¥5 millioner",
+      "notAllowed": ""
+    },
+    "jp_working_student": {
+      "allowed": "Studenter med en liten egen inntekt",
+      "notAllowed": ""
+    },
+    "jp_social": {
+      "allowed": "Pensjons-, helse-, pleie- og arbeidsledighetsforsikring du betalte\nFamiliens også, hvis du betalte den",
+      "notAllowed": "Premier trukket fra en slektnings pensjon"
+    },
+    "jp_ideco": {
+      "allowed": "Dine egne innbetalinger trukket i kalenderåret",
+      "notAllowed": "Innbetalinger til en ektefelles iDeCo\nArbeidsgiverens innskudd, som også senker din egen grense"
+    },
+    "jp_mutual_aid": {
+      "allowed": "Dine egne innbetalinger til 小規模企業共済",
+      "notAllowed": "Innbetalinger for noen andre"
+    },
+    "jp_life": {
+      "allowed": "Premier på forsikringsselskapets attest, avtaler fra 2012",
+      "notAllowed": "Poliseutbytte du mottok\nSparepoliser under fem år"
+    },
+    "jp_life_medical": {
+      "allowed": "Sykehus-, kreft- og pleiepoliser, avtaler fra 2012",
+      "notAllowed": "Offentlig helseforsikring, som føres ovenfor"
+    },
+    "jp_life_pension": {
+      "allowed": "Poliser med pensjonstillegget (税制適格特約)",
+      "notAllowed": "Variable livrenter uten tillegget"
+    },
+    "jp_earthquake": {
+      "allowed": "Dekning for boligen du bor i og tingene dine",
+      "notAllowed": "Branndekningen"
+    },
+    "jp_medical": {
+      "allowed": "Behandling, foreskrevet medisin og tannpleie for familien du bor med\nTog eller buss til sykehuset",
+      "notAllowed": "Helsesjekker og vitaminer\nBensin og parkering"
+    },
+    "jp_self_medication": {
+      "allowed": "Legemidler merket for denne ordningen, fra et apotek",
+      "notAllowed": "Sammen med legeutgifter: bare én av dem teller\nEt år uten helsesjekk eller vaksine"
+    },
+    "jp_casualty": {
+      "allowed": "Det en katastrofe eller et tyveri kostet deg, etter forsikring",
+      "notAllowed": "Svindel\nFritidsboliger og verdisaker"
+    },
+    "jp_donations": {
+      "allowed": "Furusato nozei, og gaver til godkjente organer\nMesteparten av furusato nozei trekkes fra neste års bostedsskatt, ikke vist her",
+      "notAllowed": "Gaver under one-stop-ordningen, hvis du ikke leverer skattemelding\nBetalinger for å komme inn på en skole"
+    },
+    "jp_npo": {
+      "allowed": "Sertifiserte NPO-er og allmennyttige organer, når skattefradraget er bedre enn fradraget",
+      "notAllowed": "Furusato-gaver\nEn gave du allerede regner med ovenfor"
+    },
+    "jp_home_loan": {
+      "allowed": "Lånesaldoen ved årets slutt, fra långiverens attest\nDet som blir igjen, trekkes fra bostedsskatten, ikke vist her",
+      "notAllowed": "Lån fra familie eller under ti år\nEt år du ikke bor i boligen"
+    },
+    "tw_interest": {
+      "allowed": "Renter fra bankinnskudd, før skatt",
+      "notAllowed": "Renter på postkontobok\nRenter på obligasjoner og vekslere, beskattet ved kilden"
+    },
+    "tw_dividends": {
+      "allowed": "Utbytte fra taiwanske selskaper, før skatt",
+      "notAllowed": "Utbytte fra utlandet"
+    },
+    "tw_exemption": {
+      "allowed": "Deg, ektefellen din og hver forsørget\nMer fra 70 år, og for dine egne mindreårige barn",
+      "notAllowed": ""
+    },
+    "tw_standard": {
+      "allowed": "Alle som ikke spesifiserer mer",
+      "notAllowed": ""
+    },
+    "tw_salary": {
+      "allowed": "Hver lønnsmottaker",
+      "notAllowed": ""
+    },
+    "tw_savings": {
+      "allowed": "Renter fra bankinnskudd, for husholdningen",
+      "notAllowed": ""
+    },
+    "tw_disability": {
+      "allowed": "Alle i husholdningen med funksjonshemmingskort",
+      "notAllowed": ""
+    },
+    "tw_preschool": {
+      "allowed": "Dine egne barn på 6 år eller yngre, mer fra det andre",
+      "notAllowed": ""
+    },
+    "tw_care": {
+      "allowed": "Pleienivå 2 til 8 når tjenestene er brukt, 90 dager på pleiehjem, eller rett til en utenlandsk pleier\nTil noen inntekt beskattes med 20 %, eller utbytte med 28 %",
+      "notAllowed": ""
+    },
+    "tw_living": {
+      "allowed": "Den delen av grunnleggende levekostnader som de andre fradragene dine ikke dekker",
+      "notAllowed": ""
+    },
+    "tw_rent": {
+      "allowed": "Leie for boligen din, eller for et studerende barns\nEt studenthjem",
+      "notAllowed": "Delen som dekkes av et husleietilskudd\nEn bolig brukt i næring, eller i utlandet"
+    },
+    "tw_tuition": {
+      "allowed": "Avgifter for et barn ved universitet eller høyskole, også i utlandet",
+      "notAllowed": "Dine egne eller ektefellens avgifter\nDet åpne universitetet, og de tre første årene på en femårig høyskole\nDet staten betalte av dem"
+    },
+    "tw_social": {
+      "allowed": "Nasjonal helse-, arbeids- og pensjonsforsikring for deg, ektefellen din, foreldre og barn",
+      "notAllowed": "Arbeidsgiverens andel"
+    },
+    "tw_insurance": {
+      "allowed": "Liv-, lege- og ulykkespoliser, opptil en grense for hver forsikrede",
+      "notAllowed": "Bil- og husforsikring\nPoliser på søsken"
+    },
+    "tw_medical": {
+      "allowed": "Offentlige sykehus og klinikker, eller de som har avtale med helseforsikringen, for alle i husholdningen",
+      "notAllowed": "Det forsikring betalte\nKosmetisk behandling og barselsentre"
+    },
+    "tw_mortgage": {
+      "allowed": "Renter på banklånet til din egen bolig, der en av dere er registrert, over sparefradraget ditt",
+      "notAllowed": "Oppussing og forbrukslån\nEn bolig du leier ut"
+    },
+    "tw_disaster": {
+      "allowed": "Tap fra tyfon, jordskjelv eller brann, med skattekontorets attest",
+      "notAllowed": "Det forsikring eller nødhjelp dekket"
+    },
+    "tw_charity": {
+      "allowed": "Registrerte veldedige organisasjoner, stiftelser og kulturgrupper",
+      "notAllowed": "Gaver til en person\nUregistrerte grupper"
+    },
+    "tw_government": {
+      "allowed": "Offentlige organer og forsvaret",
+      "notAllowed": "Private veldedige organisasjoner"
+    },
+    "tw_political": {
+      "allowed": "Registrerte kandidater, opptil NT$100 000 hver, partier og politiske grupper",
+      "notAllowed": "Partier med under 1 % av stemmene ved forrige valg"
+    },
+    "gb_interest": {
+      "allowed": "Renter fra banker og building societies",
+      "notAllowed": "ISA-renter"
+    },
+    "gb_dividends": {
+      "allowed": "Utbytte fra aksjer og fond",
+      "notAllowed": "Utbytte i en ISA eller pensjon"
+    },
+    "gb_personal": {
+      "allowed": "Alle, mindre når inntekten går over £100 000",
+      "notAllowed": ""
+    },
+    "gb_marriage": {
+      "allowed": "Overført av en ektefelle eller registrert partner, mens du betaler grunnsats (i Skottland, opptil mellomsats)",
+      "notAllowed": ""
+    },
+    "gb_blind": {
+      "allowed": "Alle som er registrert som alvorlig synshemmet\nI Skottland og Nord-Irland alle som ikke kan gjøre arbeid som krever syn",
+      "notAllowed": ""
+    },
+    "gb_subscriptions": {
+      "allowed": "Organer på HMRCs List 3, som et sykepleierregister",
+      "notAllowed": "Livsvarig medlemskap\nKontingent arbeidsgiveren betalte"
+    },
+    "gb_uniform": {
+      "allowed": "HMRCs fastsats for jobben din, eller vask og reparasjon du betalte",
+      "notAllowed": "Hverdagsklær, selv om du bare bruker dem på jobb"
+    },
+    "gb_mileage": {
+      "allowed": "HMRCs sats for hver mil til kunder eller andre steder, minus det arbeidsgiveren betalte",
+      "notAllowed": "Pendling\nDrivstoff utover satsen, eller en firmabil\nHel sats utover 10 000 miles i året: 25p derfra, 35p fra april 2027"
+    },
+    "gb_travel": {
+      "allowed": "Tog, hoteller og utstyr bare til jobben din",
+      "notAllowed": "Pendling\nDet arbeidsgiveren betalte tilbake"
+    },
+    "gb_home_working": {
+      "allowed": "Et fast ukebeløp når jobben din ikke har et kontor du kan bruke",
+      "notAllowed": "Å velge å jobbe hjemme"
+    },
+    "gb_pension": {
+      "allowed": "Det du betalte inn på en personlig pensjon fra beskattet lønn",
+      "notAllowed": "Net pay- og salary sacrifice-ordninger: allerede trukket fra lønnen\nArbeidsgiverens del\nMer enn £60 000 i året til sammen, uten ubrukt rom fra de tre siste årene"
+    },
+    "gb_pension_gross": {
+      "allowed": "Innbetalinger til en ordning som ikke selv legger til noe",
+      "notAllowed": "Alt leverandøren din allerede har fylt opp"
+    },
+    "gb_finance": {
+      "allowed": "Boliglånsrenter og lånegebyrer på boliger du leier ut",
+      "notAllowed": "Avdrag på selve lånet"
+    },
+    "gb_eis": {
+      "allowed": "Nye aksjer med et EIS3-sertifikat",
+      "notAllowed": "Din egen arbeidsgivers aksjer"
+    },
+    "gb_seis": {
+      "allowed": "Nye aksjer med et SEIS3-sertifikat",
+      "notAllowed": "Aksjer kjøpt fra noen andre"
+    },
+    "gb_vct": {
+      "allowed": "Nye aksjer i en Venture Capital Trust",
+      "notAllowed": "Aksjer kjøpt fra noen andre"
+    },
+    "gb_gift_aid": {
+      "allowed": "Gaver med en Gift Aid-erklæring",
+      "notAllowed": "Arrangementsbilletter, lotterier og varer"
+    },
+    "gb_shares": {
+      "allowed": "Børsnoterte aksjer eller jord i Storbritannia gitt til en veldedig organisasjon",
+      "notAllowed": "Gaver til en idrettsklubb"
+    },
+    "ie_dividends": {
+      "allowed": "Irsk utbytte før de 25 % som trekkes fra det: de 25 % regnes som betalt",
+      "notAllowed": "Utbytte fra utlandet: det er annen inntekt\nInnskuddsrenter og irske fond, skattlagt for seg"
+    },
+    "ie_personal": {
+      "allowed": "Alle, dobbelt for et par som skattlegges sammen",
+      "notAllowed": ""
+    },
+    "ie_work_credit": {
+      "allowed": "Hver av dere med lønn eller overskudd",
+      "notAllowed": ""
+    },
+    "ie_widowed": {
+      "allowed": "En enke eller enkemann uten fradrag for enslig forelder",
+      "notAllowed": ""
+    },
+    "ie_single_parent": {
+      "allowed": "Et barn som bor hos deg, og et bredere standardbånd",
+      "notAllowed": ""
+    },
+    "ie_home_carer": {
+      "allowed": "En ektefelle som passer noen hjemme, når det lønner seg mer enn det bredere båndet",
+      "notAllowed": ""
+    },
+    "ie_incapacitated": {
+      "allowed": "Hvert barn som varig ikke kan forsørge seg selv",
+      "notAllowed": ""
+    },
+    "ie_relatives": {
+      "allowed": "Slektninger med lav inntekt som du forsørger",
+      "notAllowed": ""
+    },
+    "ie_age": {
+      "allowed": "Du eller ektefellen din, 65 år eller eldre",
+      "notAllowed": ""
+    },
+    "ie_blind": {
+      "allowed": "Med attest fra en øyespesialist",
+      "notAllowed": ""
+    },
+    "ie_landlord": {
+      "allowed": "En femtedel av leieoverskuddet ditt, opptil en grense",
+      "notAllowed": ""
+    },
+    "ie_health": {
+      "allowed": "Regninger hos fastlege, spesialist og sykehus, foreskrevet medisin\nKroner, rotfyllinger og tannregulering, med skjema Med 2",
+      "notAllowed": "Fyllinger, rens, øyetester og briller\nDet forsikring betalte tilbake"
+    },
+    "ie_rent": {
+      "allowed": "Boligen din, eller et studerende barns i semesteret",
+      "notAllowed": "Depositum og regninger\nLeieforhold med HAP eller RAS, eller med en slektning som utleier"
+    },
+    "ie_tuition": {
+      "allowed": "Skolepenger og studentbidraget\nBare den delen over et årlig beløp teller",
+      "notAllowed": "Registrerings- og eksamensavgifter\nDet et stipend eller arbeidsgiveren betalte"
+    },
+    "ie_mortgage": {
+      "allowed": "Hvor mye mer rente du betalte enn i 2022, på hovedboligen din\nEn saldo på €80 000 til €500 000 ved utgangen av 2022",
+      "notAllowed": "Utleieeiendom\nAlle rentene: bare økningen teller"
+    },
+    "ie_employer_insurance": {
+      "allowed": "Premien arbeidsgiveren din betalte for deg og familien din",
+      "notAllowed": "En polise du betaler selv: den er allerede billigere"
+    },
+    "ie_pension": {
+      "allowed": "AVC-er, en PRSA eller RAC du betalte selv",
+      "notAllowed": "Det lønnssystemet allerede trakk før skatt\nArbeidsgiverens innskudd\nMy Future Fund"
+    },
+    "ie_flat_rate": {
+      "allowed": "Det faste beløpet for jobben din på Revenues liste, som sykepleier eller lærer",
+      "notAllowed": "Jobber som ikke står på listen"
+    },
+    "ie_remote": {
+      "allowed": "Strøm, oppvarming og bredbånd for dagene du jobbet hjemme",
+      "notAllowed": "Bærbare PC-er og møbler\nDet arbeidsgiveren betalte til det"
+    },
+    "ie_work_costs": {
+      "allowed": "Lovpålagt registrering, verktøy og uniformer jobben din krever",
+      "notAllowed": "Pendling, kurs og fagforeningskontingent"
+    },
+    "ie_nursing_home": {
+      "allowed": "Avgifter du betaler for omsorg med sykepleie hele døgnet",
+      "notAllowed": "HSEs del av Fair Deal"
+    },
+    "ie_carer": {
+      "allowed": "Noen du ansetter for å passe en slektning som ikke kan klare seg selv",
+      "notAllowed": "Hushjelp\nKostnader HSE betalte"
+    },
+    "ie_income_protection": {
+      "allowed": "Godkjente poliser som erstatter lønnen din ved sykdom",
+      "notAllowed": "Premier lønnssystemet allerede trakk før skatt"
+    },
+    "ie_maintenance": {
+      "allowed": "Betalinger til en tidligere partner etter kjennelse eller avtale",
+      "notAllowed": "Betalinger for barn\nFrivillige betalinger"
+    },
+    "us_interest": {
+      "allowed": "Bankrenter og utbytte skattlagt med din vanlige sats",
+      "notAllowed": "Renter på kommuneobligasjoner"
+    },
+    "us_dividends": {
+      "allowed": "Rute 1b på 1099-DIV\nGevinster på eiendeler holdt i mer enn ett år",
+      "notAllowed": "Gevinster på eiendeler holdt i ett år eller mindre"
+    },
+    "us_standard": {
+      "allowed": "Alle som ikke spesifiserer mer\nMer ved 65 år, eller når du er blind",
+      "notAllowed": ""
+    },
+    "us_senior": {
+      "allowed": "Du eller ektefellen din, 65 år eller eldre, mindre ved høyere inntekt",
+      "notAllowed": ""
+    },
+    "us_se_half": {
+      "allowed": "Alle som betaler egenvirksomhetsskatt",
+      "notAllowed": ""
+    },
+    "us_qbi": {
+      "allowed": "En femtedel av overskuddet i virksomheten din\nMindre over omtrent $200 000 i inntekt ($400 000 for et par) uten ansatte, og minst innen jus, helse, rådgivning eller finans",
+      "notAllowed": ""
+    },
+    "us_children": {
+      "allowed": "Barn under 17 år med et Social Security-nummer\nEt mindre beløp for andre forsørgede",
+      "notAllowed": ""
+    },
+    "us_earned_income": {
+      "allowed": "Lavere lønn eller overskudd, for det meste med barn\nUten barn, fra 25 til 64 år\nUtbetales selv om du ikke skylder skatt",
+      "notAllowed": ""
+    },
+    "us_charity": {
+      "allowed": "Gaver med kort, sjekk eller via lønn til en veldedig organisasjon\nNoen teller uten å spesifisere",
+      "notAllowed": "Gaver til personer eller politiske kampanjer\nLoddbilletter"
+    },
+    "us_goods": {
+      "allowed": "Klær, møbler og andre ting gitt til en veldedig organisasjon, til verdien de har nå\nAksjer du har eid i mer enn ett år, opptil 30 % av inntekten din",
+      "notAllowed": "Din tid\nGjenstander i dårlig stand"
+    },
+    "us_mortgage": {
+      "allowed": "Renter på opptil $750 000 lånt til å kjøpe, bygge eller forbedre boligen din",
+      "notAllowed": "Avdrag på selve lånet\nBoliglån i egenkapital brukt til noe annet"
+    },
+    "us_salt": {
+      "allowed": "Inntekts- eller omsetningsskatt til staten, og eiendomsskatt",
+      "notAllowed": "Føderale skatter og lønnsskatter\nAvgifter for tjenester"
+    },
+    "us_medical": {
+      "allowed": "Leger, tannleger, resepter og premier du betalte selv",
+      "notAllowed": "Kosmetisk kirurgi\nPremier trukket fra lønnen før skatt"
+    },
+    "us_ira": {
+      "allowed": "Innbetalinger for året, frem til fristen for innlevering",
+      "notAllowed": "Innbetalinger til Roth IRA og 401(k)"
+    },
+    "us_student_loan": {
+      "allowed": "Renter på 1098-E",
+      "notAllowed": "Avdrag på selve lånet\nLån fra familie"
+    },
+    "us_hsa": {
+      "allowed": "Det du betalte inn selv",
+      "notAllowed": "Det arbeidsgiveren eller lønnssystemet betalte inn\nMåneder på Medicare"
+    },
+    "us_educator": {
+      "allowed": "Klasseromsmateriell for lærere og assistenter, fra førskole til 12. trinn",
+      "notAllowed": "Hjemmeundervisning"
+    },
+    "us_se_health": {
+      "allowed": "Premier for deg og familien din",
+      "notAllowed": "Måneder da en ordning på jobben var åpen for deg"
+    },
+    "us_se_pension": {
+      "allowed": "Dine innbetalinger til en SEP IRA for virksomheten din",
+      "notAllowed": "En Roth-ordning\nInnbetalinger for de ansatte dine: de er en kostnad i virksomheten"
+    },
+    "us_solo_401k": {
+      "allowed": "Dine innbetalinger som eier og som ansatt, når du ikke har andre ansatte enn ektefellen din",
+      "notAllowed": "En Roth-ordning\nDen delen av årsgrensen du har brukt i en 401(k) hos en arbeidsgiver"
+    },
+    "us_overtime": {
+      "allowed": "Det ekstra halve av time-and-a-half-lønnen, i rute 12 på W-2",
+      "notAllowed": "Helligdagslønn\nOvertid bare en avtale gir"
+    },
+    "us_tips": {
+      "allowed": "Kontant- og kortdriks i jobber på IRS-listen",
+      "notAllowed": "Automatiske serviceavgifter\nDriks utover overskuddet i din egen virksomhet"
+    },
+    "us_car_loan": {
+      "allowed": "En ny bil satt sammen i USA til eget bruk, på et lån fra 2025",
+      "notAllowed": "Brukte og leasede biler"
+    },
+    "us_child_care": {
+      "allowed": "Barnehage, barnevakt eller dagleir slik at du kan jobbe",
+      "notAllowed": "Overnattingsleirer og skoleavgifter\nDet en omsorgs-FSA betalte"
+    },
+    "us_college": {
+      "allowed": "Studieavgifter og kursbøker for en student på minst halv tid",
+      "notAllowed": "Rom, kost og transport\nEn utbetaling utover skatten din, for de fleste studenter under 24"
+    },
+    "us_learning": {
+      "allowed": "Studieavgifter for et senere år, videreutdanning eller en jobbferdighet",
+      "notAllowed": "En student du krever college-skattefradraget for"
+    },
+    "us_saver": {
+      "allowed": "Det du betalte inn på en IRA eller 401(k), med lavere inntekt",
+      "notAllowed": "Heltidsstudenter og forsørgede"
+    },
+    "au_standard": {
+      "allowed": "Alle med lønn, minus jobbutgiftene du krever",
+      "notAllowed": ""
+    },
+    "au_low_income": {
+      "allowed": "Lavere inntekter, beregnet av ATO",
+      "notAllowed": ""
+    },
+    "au_worker": {
+      "allowed": "Alle som betaler skatt på lønn eller virksomhet",
+      "notAllowed": ""
+    },
+    "au_senior": {
+      "allowed": "Pensjonsalder for Age Pension og lavere inntekt",
+      "notAllowed": ""
+    },
+    "au_small_business": {
+      "allowed": "En del av skatten på overskuddet i virksomheten din",
+      "notAllowed": ""
+    },
+    "au_zone": {
+      "allowed": "Din faste bolig i en utkantsone\nATO legger til mer for forsørgede",
+      "notAllowed": ""
+    },
+    "au_home": {
+      "allowed": "ATOs timesats dekker strøm, internett, telefon og kontorrekvisita\nEn logg over timene dine og én regning for hver kostnad",
+      "notAllowed": "Husleie og boliglånsrenter\nTelefon eller internett krevd en gang til"
+    },
+    "au_car": {
+      "allowed": "Kjøring til kunder eller mellom to jobber, opptil 5 000 km per bil\nMer med kjørebok, etter hva bilen faktisk kostet",
+      "notAllowed": "Hjem til jobb\nEn bil arbeidsgiveren stiller til rådighet"
+    },
+    "au_travel": {
+      "allowed": "Fly, drosjer og bompenger for jobben\nHotell og måltider på overnattingsturer",
+      "notAllowed": "Pendling\nDet arbeidsgiveren betalte tilbake"
+    },
+    "au_clothing": {
+      "allowed": "Uniform med logo, vernesko og verneklær\nVask av dem",
+      "notAllowed": "Dresser og vanlige svarte bukser"
+    },
+    "au_study": {
+      "allowed": "Kursavgifter og lærebøker for jobben du har nå",
+      "notAllowed": "HECS-HELP-beløp og lånebetalinger\nStudier for en ny karriere"
+    },
+    "au_tools": {
+      "allowed": "Verktøy og utstyr, for den delen du bruker på jobb\nDyrere ting litt hvert år",
+      "notAllowed": "Alt arbeidsgiveren betalte for\nBarnepass og bøter"
+    },
+    "au_union": {
+      "allowed": "Fagforeningskontingent og faglige medlemskap\nDisse teller i tillegg til standardfradraget",
+      "notAllowed": "Avgifter til sosiale klubber"
+    },
+    "au_tax_agent": {
+      "allowed": "Gebyr til en registrert rådgiver\nSkatteprogramvare",
+      "notAllowed": "Gebyrer og ATO-renter"
+    },
+    "au_super": {
+      "allowed": "Innbetalinger fra din bankkonto til ditt eget fond\nFondet har bekreftet meldingen din om hensikt\nOver $250 000 i inntekt og super til sammen faktureres ytterligere 15 % for seg",
+      "notAllowed": "Salary sacrifice og arbeidsgiverens del\nFra 67 år, med mindre du jobbet 40 timer på 30 dager; fra 75 år, ikke i det hele tatt"
+    },
+    "au_income_protection": {
+      "allowed": "Dekning som erstatter lønnen din når du ikke kan jobbe",
+      "notAllowed": "Liv- eller traumedekning\nPremier betalt innenfor super"
+    },
+    "au_investment_costs": {
+      "allowed": "Renter på et lån som kjøpte aksjer\nKontoførselsgebyrer",
+      "notAllowed": "Gebyret for en første investeringsplan"
+    },
+    "au_donations": {
+      "allowed": "Veldedige organisasjoner med DGR-status\nGaver via arbeidsplassen",
+      "notAllowed": "Loddbilletter og folkefinansiering\nGaver til familie"
+    },
+    "au_political": {
+      "allowed": "Gaver og medlemsavgifter til registrerte partier, opptil $1 500\nGaver til uavhengige kandidater, opptil $1 500",
+      "notAllowed": "Gaver fra en virksomhet"
+    },
+    "au_spouse_super": {
+      "allowed": "Dine egne innbetalinger etter skatt til en ektefelles fond",
+      "notAllowed": "Deling av innskudd du allerede har betalt"
+    },
+    "au_benefits": {
+      "allowed": "JobSeeker, Youth Allowance eller Austudy, også i den andre inntekten din",
+      "notAllowed": "Age Pension og familieytelser"
+    },
+    "au_private_health": {
+      "allowed": "Premier for sykehus eller tilleggsdekning du betalte uten at rabatten er trukket fra",
+      "notAllowed": "Premier forsikringsselskapet allerede har satt ned\nLifetime loading og legeregninger"
+    },
+    "au_franking": {
+      "allowed": "Fradrag på utbytteoppgavene dine, også i den andre inntekten din",
+      "notAllowed": "Aksjer holdt i mindre enn 45 dager, så snart fradragene dine kommer opp i $5 000 i året"
+    },
+    "ca_basic": {
+      "allowed": "Alle, mindre ved høy inntekt",
+      "notAllowed": ""
+    },
+    "ca_employment": {
+      "allowed": "Alle med jobb",
+      "notAllowed": ""
+    },
+    "ca_contributions": {
+      "allowed": "Grunndelen av innskuddene dine, på T4",
+      "notAllowed": ""
+    },
+    "ca_cpp": {
+      "allowed": "Tilleggsdelen av CPP-innskuddene dine",
+      "notAllowed": ""
+    },
+    "ca_spouse": {
+      "allowed": "En partner med lav eller ingen inntekt",
+      "notAllowed": ""
+    },
+    "ca_eligible": {
+      "allowed": "Ett barn som bor hos deg, når du ikke har partner",
+      "notAllowed": ""
+    },
+    "ca_age": {
+      "allowed": "65 år eller eldre, mindre når inntekten vokser",
+      "notAllowed": ""
+    },
+    "ca_pension": {
+      "allowed": "En privat pensjon eller utbetalinger fra RRIF",
+      "notAllowed": ""
+    },
+    "ca_disability": {
+      "allowed": "Alle med en godkjent T2201, og den delen et barn overfører",
+      "notAllowed": ""
+    },
+    "ca_manitoba": {
+      "allowed": "Du, en partner og barna dine, mindre når inntekten vokser",
+      "notAllowed": ""
+    },
+    "ca_saskatchewan": {
+      "allowed": "Hvert barn under 18 år\nDu, fra 65 år",
+      "notAllowed": ""
+    },
+    "ca_home_buyers": {
+      "allowed": "Din første bolig, i året du kjøpte den\nÉn sum for boligen, delt av alle som kjøpte den",
+      "notAllowed": ""
+    },
+    "ca_workers_benefit": {
+      "allowed": "Lavere lønn eller overskudd, fra 19 år\nUtbetales selv om du ikke skylder skatt",
+      "notAllowed": ""
+    },
+    "ca_rrsp": {
+      "allowed": "Din egen eller en RRSP for ektefelle\nInnbetalinger de første 60 dagene av neste år teller også",
+      "notAllowed": "TFSA-innskudd\nAvdrag på Home Buyers’ Plan"
+    },
+    "ca_fhsa": {
+      "allowed": "Innbetalinger til din egen FHSA innen 31. desember",
+      "notAllowed": "Overføringer fra en RRSP"
+    },
+    "ca_child_care": {
+      "allowed": "Barnehage, barnevakt eller dagleir slik at du kan jobbe\nKreves av partneren som tjener minst",
+      "notAllowed": "Skoleavgifter og idrettskurs\nEn slektning under 18 år som omsorgsperson\nPass av et barn på 17"
+    },
+    "ca_union": {
+      "allowed": "Årlig kontingent, i rute 44 på T4 eller på en kvittering",
+      "notAllowed": "Innmeldingsavgifter og lisenser"
+    },
+    "ca_home_office": {
+      "allowed": "Jobbandelen av husleie, strøm, varme og internett\nArbeidsgiveren din har signert en T2200",
+      "notAllowed": "Boliglånsrenter\nMøbler"
+    },
+    "ca_moving": {
+      "allowed": "En ny bolig minst 40 km nærmere en ny jobb eller heltidsstudier",
+      "notAllowed": "Det arbeidsgiveren betalte tilbake"
+    },
+    "ca_investment_costs": {
+      "allowed": "Renter på penger lånt for å tjene inntekt\nGebyrer på skattepliktige kontoer",
+      "notAllowed": "Gebyrer på RRSP, FHSA eller TFSA\nHandelsprovisjoner\nEt lån til noe som bare kan gi kapitalgevinst"
+    },
+    "ca_medical": {
+      "allowed": "Tannlege, resepter, briller og private helsepremier\nHvilke som helst 12 måneder som slutter i året",
+      "notAllowed": "Treningssenter og vitaminer\nDet en ordning betalte tilbake"
+    },
+    "ca_training": {
+      "allowed": "Halvparten av kursavgiftene dine, opptil grensen på notice of assessment\nFør også inn avgiftene under Studieavgifter",
+      "notAllowed": "Alle under 26 år eller over 65 år"
+    },
+    "ca_tuition": {
+      "allowed": "Avgifter på T2202, eller på en attest fra utlandet",
+      "notAllowed": "Bøker og bolig\nDet arbeidsgiveren din betalte"
+    },
+    "ca_student_loan": {
+      "allowed": "Renter på et statlig studielån",
+      "notAllowed": "Banklån og kredittlinjer\nAvdrag på selve lånet"
+    },
+    "ca_accessibility": {
+      "allowed": "Ramper, håndtak og dusjer uten kant",
+      "notAllowed": "Reparasjoner og apparater\nKostnader du også krever som legeutgifter"
+    },
+    "ca_dividends": {
+      "allowed": "Det føderale skattefradraget på T5 (rute 12 og 26)\nProvinsen din gir også et, ikke regnet med her",
+      "notAllowed": "Utenlandsk utbytte"
+    },
+    "ca_educator": {
+      "allowed": "Materiell en lærer eller barnehagepedagog har betalt for\nEn datamaskin eller skriver som skolen ikke stilte med",
+      "notAllowed": "Møbler\nDet skolen betalte tilbake"
+    },
+    "ca_support_worker": {
+      "allowed": "Lønn arbeidsgiveren din har bekreftet som arbeid som hjelpepleier",
+      "notAllowed": "Lønn for andre jobber"
+    },
+    "ca_donations": {
+      "allowed": "Registrerte veldedige organisasjoner, med offisiell kvittering",
+      "notAllowed": "Gaver til personer\nLoddbilletter"
+    },
+    "ca_political": {
+      "allowed": "Føderale partier og kandidater, med offisiell kvittering",
+      "notAllowed": "Provinspartier, som har et eget skattefradrag"
+    },
+    "de_work_lump": {
+      "allowed": "Alle med lønn, minus jobbkostnadene du krever",
+      "notAllowed": ""
+    },
+    "de_special_lump": {
+      "allowed": "Alle uten gaver, barnepass eller lignende kostnader",
+      "notAllowed": ""
+    },
+    "de_single_parent": {
+      "allowed": "Ingen annen voksen hjemme\nMer for hvert ekstra barn",
+      "notAllowed": ""
+    },
+    "de_disability": {
+      "allowed": "Etter graden på vedtaket ditt, i stedet for faktiske pleiekostnader",
+      "notAllowed": ""
+    },
+    "de_carer": {
+      "allowed": "Ulønnet omsorg hjemme, etter pleiegrad",
+      "notAllowed": ""
+    },
+    "de_students": {
+      "allowed": "Et voksent barn under utdanning som bor borte fra hjemmet",
+      "notAllowed": ""
+    },
+    "de_children": {
+      "allowed": "Regnes med når de sparer mer enn barnetrygden, som da regnes av",
+      "notAllowed": ""
+    },
+    "de_commute": {
+      "allowed": "Én vei til jobben, for hver hele kilometer og kontordag\nMed egen bil uten grense; med tog, buss eller sykkel opptil €4 500, eller billettene hvis de koster mer",
+      "notAllowed": "Veien tilbake\nDager hjemme"
+    },
+    "de_home_office": {
+      "allowed": "Dager du for det meste jobbet hjemme, på en liste",
+      "notAllowed": "Dager du også var på kontoret, med mindre du ikke har noen pult der"
+    },
+    "de_work_costs": {
+      "allowed": "Bærbar PC, kurs, jobbsøknader og jobbreiser",
+      "notAllowed": "Hverdagsklær\nDet arbeidsgiveren betalte tilbake"
+    },
+    "de_second_home": {
+      "allowed": "Husleie og avgifter, opptil €1 000 i måneden\nÉn hjemreise i uken",
+      "notAllowed": "En hovedbolig hos foreldrene dine der du ikke deler kostnader"
+    },
+    "de_union": {
+      "allowed": "Kontingent til en fagforening, i tillegg til det faste fradraget",
+      "notAllowed": "Faglige foreninger: de er jobbkostnader"
+    },
+    "de_pension": {
+      "allowed": "Din egen andel, linje 23 på attesten din",
+      "notAllowed": "Arbeidsgiverens andel"
+    },
+    "de_basisrente": {
+      "allowed": "Dine innbetalinger til en godkjent basispensjon",
+      "notAllowed": "Vanlige private pensjonsordninger"
+    },
+    "de_health": {
+      "allowed": "Lovfestet dekning, linje 25\nPrivat grunndekning, minus arbeidsgiverens andel",
+      "notAllowed": "Tillegg som enkeltrom"
+    },
+    "de_care": {
+      "allowed": "Din egen andel, linje 26 på attesten din",
+      "notAllowed": "Arbeidsgiverens andel"
+    },
+    "de_insurance": {
+      "allowed": "Arbeidsledighetsforsikring (linje 27)\nAnsvars-, ulykkes-, uføre- og risikolivsdekning",
+      "notAllowed": "Innbo-, rettshjelps- og kaskodekning"
+    },
+    "de_church_tax": {
+      "allowed": "Det du betalte i året, minus refusjoner",
+      "notAllowed": "Kirkeskatt på investeringer skattlagt med fast sats"
+    },
+    "de_childcare": {
+      "allowed": "Barnehage, dagmamma eller skolefritidsordning, betalt med overføring",
+      "notAllowed": "Måltider, kurs og idrett\nKontanter"
+    },
+    "de_school": {
+      "allowed": "En godkjent privatskole i EU eller EØS",
+      "notAllowed": "Internat og måltider\nUniversiteter"
+    },
+    "de_first_training": {
+      "allowed": "Avgifter, materiell og reiser for din første utdanning",
+      "notAllowed": "Senere utdanning: det er en jobbkostnad"
+    },
+    "de_medical": {
+      "allowed": "Tannlege, foreskrevet medisin, briller og pleiehjem\nEt fast beløp på €900 for reiser med en grad på 80, eller 70 med merket G; €4 500 med aG, H, Bl eller TBl",
+      "notAllowed": "Det forsikringen din betalte\nDiettmat og skilsmissekostnader"
+    },
+    "de_support": {
+      "allowed": "Bankoverføringer til foreldre eller et voksent barn i nød",
+      "notAllowed": "Et barn du får barnetrygd for\nDen delen av deres egen inntekt over €624"
+    },
+    "de_household": {
+      "allowed": "Renholder, gartner eller omsorgsperson, betalt med overføring",
+      "notAllowed": "Materialer\nKontanter\nFor en hjelp på minijobb, mer enn €2 550 i året"
+    },
+    "de_craftsmen": {
+      "allowed": "Arbeid og reise for arbeid på boligen din",
+      "notAllowed": "Materialer og nybygg\nArbeid med offentlig tilskudd"
+    },
+    "de_energy": {
+      "allowed": "Hele kostnaden for isolasjon, vinduer eller oppvarming: før den inn igjen i hvert av de tre årene, seks syvendedeler av den i det tredje, høyst €171 428\nDitt eget hjem, over 10 år gammelt",
+      "notAllowed": "En bolig du leier ut\nArbeid med offentlig tilskudd"
+    },
+    "de_energy_2027": {
+      "allowed": "Hele kostnaden for isolasjon, vinduer eller oppvarming: før den inn igjen i hvert av de tre årene\nDitt eget hjem, over 10 år gammelt",
+      "notAllowed": "En bolig du leier ut\nArbeid med offentlig tilskudd"
+    },
+    "de_donations": {
+      "allowed": "Veldedige organisasjoner, kirker og stiftelser",
+      "notAllowed": "Kontingent til idrettsklubber\nLotterilodd"
+    },
+    "de_party": {
+      "allowed": "Gaver og kontingent til et politisk parti",
+      "notAllowed": "Partier som er utestengt fra statlig støtte"
+    },
+    "fr_ten": {
+      "allowed": "Alle med lønn, hver for seg",
+      "notAllowed": ""
+    },
+    "fr_pension_ten": {
+      "allowed": "Pensjoner og underholdsbidrag du har mottatt",
+      "notAllowed": ""
+    },
+    "fr_elder": {
+      "allowed": "Hver av dere, med beskjeden inntekt",
+      "notAllowed": ""
+    },
+    "fr_family": {
+      "allowed": "En halv andel for hvert av de to første barna, deretter en hel\nMer for funksjonshemming, eller når du oppdrar barn alene",
+      "notAllowed": ""
+    },
+    "fr_rebate": {
+      "allowed": "Alle med lav skatt (décote)",
+      "notAllowed": ""
+    },
+    "fr_real_costs": {
+      "allowed": "Pendling, etter den offisielle satsen\nMåltider borte fra hjemmet, arbeidsklær og kurs",
+      "notAllowed": "Mer enn 40 km hver vei uten grunn\nDet arbeidsgiveren betalte tilbake"
+    },
+    "fr_home_help": {
+      "allowed": "Rengjøring, leksehjelp eller barnepass i hjemmet ditt",
+      "notAllowed": "Kontanter\nEt fradrag som allerede er trukket fra regningen\nMer enn €5 000 til hagearbeid, €3 000 til IT-hjelp eller €500 til små reparasjoner"
+    },
+    "fr_childcare": {
+      "allowed": "Barnehage, registrert dagmamma eller skolefritidsordning",
+      "notAllowed": "Måltider\nBarn som er 6 år eller eldre per 1. januar"
+    },
+    "fr_plan": {
+      "allowed": "Dine egne frivillige innbetalinger",
+      "notAllowed": "Innbetalinger fra 70 års alder\nInnbetalinger du valgte å ikke trekke fra"
+    },
+    "fr_maintenance": {
+      "allowed": "Et barn som bor hos den andre forelderen\nEn forelder i nød, eller en tidligere ektefelle etter dom",
+      "notAllowed": "Delt omsorg\nKostnader til samvær"
+    },
+    "fr_adult_child": {
+      "allowed": "Husleie, mat og overføringer til et barn i nød",
+      "notAllowed": "Et barn i din egen skattemelding"
+    },
+    "fr_union": {
+      "allowed": "Fagforeninger for ansatte og pensjonister, opptil 1 % av medlemmets egen lønn eller pensjon",
+      "notAllowed": "Kontingent du allerede teller med under faktiske arbeidskostnader"
+    },
+    "fr_sme": {
+      "allowed": "Nye aksjer i et ikke-børsnotert selskap, kjøpt med kontanter",
+      "notAllowed": "Børsnoterte aksjer\nAksjer solgt igjen innen fem år"
+    },
+    "fr_gifts_aid": {
+      "allowed": "Gratis måltider, omsorg eller bolig til folk i nød\nHjelp til ofre for vold i hjemmet",
+      "notAllowed": "Gaver du får noe for"
+    },
+    "fr_gifts": {
+      "allowed": "Forskning, kunst, idrett, religion og andre veldedige organisasjoner",
+      "notAllowed": "Kjøp og loddbilletter"
+    },
+    "fr_party": {
+      "allowed": "Medlemskontingent og gaver med kort eller overføring",
+      "notAllowed": "Kontanter"
+    },
+    "fr_care_home": {
+      "allowed": "Opphold og pleie for noen i din skattemelding",
+      "notAllowed": "Medisinsk behandling\nEn forelders regning: det er underhold"
+    },
+    "nl_general": {
+      "allowed": "Alle, mindre når inntekten vokser",
+      "notAllowed": ""
+    },
+    "nl_labour": {
+      "allowed": "Alle med lønn eller overskudd",
+      "notAllowed": ""
+    },
+    "nl_parent": {
+      "allowed": "Et barn under 12 år hjemme\nBare partneren som tjener minst",
+      "notAllowed": ""
+    },
+    "nl_elderly": {
+      "allowed": "Pensjonsalder for folketrygd, mindre ved høyere inntekt",
+      "notAllowed": ""
+    },
+    "nl_elderly_single": {
+      "allowed": "Alle med folketrygd som enslig",
+      "notAllowed": ""
+    },
+    "nl_self_employed": {
+      "allowed": "1 225 timer eller mer i virksomheten din\nMer for en starter",
+      "notAllowed": ""
+    },
+    "nl_small_business": {
+      "allowed": "En del av alt virksomhetsoverskudd",
+      "notAllowed": ""
+    },
+    "nl_mortgage": {
+      "allowed": "Renter på lånet til boligen du bor i, i høyst 30 år\nLån siden 2013 bare hvis du betaler dem ned måned for måned\nNotar, taksering og rådgivning for lånet",
+      "notAllowed": "Avdrag på selve lånet\nMegler- og oppussingsregninger"
+    },
+    "nl_commute": {
+      "allowed": "Beløpet i reisetabellen for avstanden og dagene dine, minus det arbeidsgiveren betalte",
+      "notAllowed": "Bil eller sykkel\nMindre enn 10 km hver vei"
+    },
+    "nl_annuity": {
+      "allowed": "Innbetalinger til en livrentekonto eller -polise, innenfor sparerommet ditt",
+      "notAllowed": "Pensjonsinnskudd via arbeidsgiveren\nVanlig sparing"
+    },
+    "nl_disability": {
+      "allowed": "Privat dekning som utbetaler en jevn inntekt",
+      "notAllowed": "Dekning som utbetaler ett engangsbeløp\nPremier via arbeidsgiveren"
+    },
+    "nl_medical": {
+      "allowed": "Behandling helseforsikringen din ikke dekker",
+      "notAllowed": "Helseforsikringspremier og egenandelen (eigen risico)\nDet som kunne vært betalt tilbake"
+    },
+    "nl_medicine": {
+      "allowed": "Reseptbelagte legemidler, høreapparater og turer til lege\nDet faste beløpet for et kosthold på resept\nHjemmehjelp på grunn av sykdom, med faktura; over omtrent €40 000 i inntekt bare det som overstiger 1 til 3 % av den inntekten",
+      "notAllowed": "Briller, rullestoler og elektriske scootere\nHelseforsikringspremier"
+    },
+    "nl_gifts": {
+      "allowed": "Overføringer til en veldedig organisasjon med ANBI-status\nEn gave til en kulturell ANBI teller 1,25 ganger: før den inn slik, høyst €1 250 ekstra",
+      "notAllowed": "Kontanter og lotterilodd"
+    },
+    "nl_gifts_periodic": {
+      "allowed": "Samme beløp hvert år i minst fem år, etter skriftlig avtale med en ANBI eller en forening med 25 medlemmer eller flere",
+      "notAllowed": "Gaver fra før du signerte"
+    },
+    "nl_alimony": {
+      "allowed": "Betalinger til en tidligere ektefelle",
+      "notAllowed": "Barnebidrag\nAdvokatsalær"
+    },
+    "nl_weekend_care": {
+      "allowed": "Dager et barn, en bror, en søster eller noen du er verge for, på 21 år eller eldre, kommer hjem fra en institusjon\nHenting og bringing med bil, €0,25 per km",
+      "notAllowed": "Kostnader som ble betalt tilbake"
+    },
+    "es_savings": {
+      "allowed": "Skattlagt etter en egen skala",
+      "notAllowed": "Tap du ikke har regnet av"
+    },
+    "es_flat_costs": {
+      "allowed": "Alle med lønn\nMer med funksjonshemming",
+      "notAllowed": ""
+    },
+    "es_work_cut": {
+      "allowed": "Lavere lønn, uten mye annen inntekt",
+      "notAllowed": ""
+    },
+    "es_joint": {
+      "allowed": "Et par, eller en enslig forelder med barn",
+      "notAllowed": ""
+    },
+    "es_minimum": {
+      "allowed": "Du, barna dine og foreldre hjemme\nMer fra 65 år, eller med funksjonshemming",
+      "notAllowed": ""
+    },
+    "es_low_wage": {
+      "allowed": "Lønn rundt minstelønnen",
+      "notAllowed": ""
+    },
+    "es_maternity": {
+      "allowed": "Hvert barn under 3 år\nUtbetales selv om du ikke skylder skatt",
+      "notAllowed": ""
+    },
+    "es_large_family": {
+      "allowed": "Familier med den offisielle tittelen, mens du jobber eller får en ytelse\nHalvparten hver når begge foreldre krever det\nUtbetales selv om du ikke skylder skatt",
+      "notAllowed": ""
+    },
+    "es_social": {
+      "allowed": "Dine egne innskudd, på attesten din",
+      "notAllowed": "Arbeidsgiverens innskudd"
+    },
+    "es_union": {
+      "allowed": "Medlemskap i en fagforening",
+      "notAllowed": "Kontingent til et politisk parti"
+    },
+    "es_college": {
+      "allowed": "Avgifter jobben din krever at du betaler",
+      "notAllowed": "Frivillige foreninger og kurs"
+    },
+    "es_legal": {
+      "allowed": "En advokat for en oppsigelse eller et lønnskrav",
+      "notAllowed": "Skilsmisse og andre private saker"
+    },
+    "es_pension": {
+      "allowed": "Dine egne innbetalinger til en pensjonsordning eller PPA",
+      "notAllowed": "Vanlig liv- eller spareforsikring"
+    },
+    "es_company_plan": {
+      "allowed": "Din egen andel i en bedriftsordning, og arbeidsgiverens del når lønnen din inkluderer den",
+      "notAllowed": "Mer enn din egen andel"
+    },
+    "es_maintenance": {
+      "allowed": "Betalinger en domstol har fastsatt",
+      "notAllowed": "Barnebidrag\nFrivillige betalinger"
+    },
+    "es_rent": {
+      "allowed": "Boligen du bor i, etter en kontrakt\nOverføringer som bevis",
+      "notAllowed": "En andrebolig eller fritidsbolig\nNår familien din eier en bolig innen 50 km"
+    },
+    "es_insulation": {
+      "allowed": "Arbeid som kutter behovet for oppvarming og kjøling\nEnergiattester fra før og etter",
+      "notAllowed": "Kontanter\nKjeler som bruker fossilt brensel"
+    },
+    "es_energy": {
+      "allowed": "Arbeid som kutter energibruken med 30 %, eller når klasse A eller B",
+      "notAllowed": "Kontanter\nArbeid som også kreves som isolasjon"
+    },
+    "es_building": {
+      "allowed": "Din andel av energiarbeid på hele bygningen",
+      "notAllowed": "Kontanter\nArbeid bare på din egen leilighet"
+    },
+    "es_solar": {
+      "allowed": "Paneler på din egen bolig, og batterier montert sammen med dem",
+      "notAllowed": "Et anlegg som også kreves som energiarbeid"
+    },
+    "es_solar_building": {
+      "allowed": "Din andel av panelene bygningen din har satt opp for boligene sine",
+      "notAllowed": "Et anlegg som også kreves som energiarbeid"
+    },
+    "es_electric_car": {
+      "allowed": "En ny elbil eller ladbar hybrid til eget bruk, kjøpt eller med en fjerdedel betalt innen utgangen av 2026",
+      "notAllowed": "Brukte biler og firmabiler"
+    },
+    "es_charger": {
+      "allowed": "En lader hjemme, med installatørens faktura",
+      "notAllowed": "En lader til en virksomhet"
+    },
+    "es_startup": {
+      "allowed": "Nye aksjer i et ungt, ikke-børsnotert selskap",
+      "notAllowed": "Børsnoterte aksjer\nEn familieandel over 40 %"
+    },
+    "es_old_mortgage": {
+      "allowed": "Avdrag, renter og tilhørende forsikring",
+      "notAllowed": "En bolig kjøpt fra 2013\nHvis du aldri krevde det før 2013"
+    },
+    "es_donations": {
+      "allowed": "Veldedige organisasjoner, stiftelser og universiteter",
+      "notAllowed": "Gaver eller folkefinansiering til en person"
+    },
+    "es_party": {
+      "allowed": "Medlemskontingent til et politisk parti",
+      "notAllowed": "Fagforeningskontingent"
+    },
+    "es_regional": {
+      "allowed": "Et skattefradrag i regionen din som du kvalifiserer for, som husleie for unge, barnehage, skolebøker eller en fødsel",
+      "notAllowed": "Skattefradrag i en annen region"
+    },
+    "es_nursery": {
+      "allowed": "Innmelding, oppmøte og måltider ved et autorisert senter",
+      "notAllowed": "Det kuponger eller et tilskudd betalte\nMåneder med bare delvis oppmøte"
+    },
+    "it_work": {
+      "allowed": "Alle med lønn, pensjon eller virksomhet, mindre når inntekten vokser",
+      "notAllowed": ""
+    },
+    "it_wedge": {
+      "allowed": "Ansatte med middels inntekt",
+      "notAllowed": ""
+    },
+    "it_spouse": {
+      "allowed": "En ektefelle eller registrert partner med lav inntekt",
+      "notAllowed": ""
+    },
+    "it_children": {
+      "allowed": "Barn med lav inntekt\nFor yngre barn betaler INPS familietillegget i stedet",
+      "notAllowed": ""
+    },
+    "it_parents": {
+      "allowed": "Foreldre og besteforeldre med lav inntekt som bor hos deg",
+      "notAllowed": ""
+    },
+    "it_tenant": {
+      "allowed": "En registrert leieavtale på hovedboligen din\nUtbetales selv om du ikke skylder skatt",
+      "notAllowed": ""
+    },
+    "it_medical": {
+      "allowed": "Besøk, tester, tannlege og medisin med personnummeret ditt på kvitteringen\nFamilie du forsørger også",
+      "notAllowed": "Opphold på pleiehjem\nDet helsefondet på jobben betalte tilbake"
+    },
+    "it_mortgage": {
+      "allowed": "Renter og lånets notargebyr for hovedboligen din, din andel hvis dere lånte sammen\nEn bolig du flyttet inn i innen ett år etter kjøpet",
+      "notAllowed": "En andrebolig\nNotargebyret for kjøpet"
+    },
+    "it_renovation": {
+      "allowed": "Hele kostnaden for arbeidene: før den inn igjen i hvert av de ti årene\nBetalt med den spesielle overføringen (bonifico parlante)",
+      "notAllowed": "Vanlig vedlikehold av din egen leilighet\nKontanter og kort"
+    },
+    "it_renovation_other": {
+      "allowed": "Hele kostnaden for arbeidene: før den inn igjen i hvert av de ti årene",
+      "notAllowed": "Vanlig vedlikehold av din egen leilighet\nKontanter og kort"
+    },
+    "it_furniture": {
+      "allowed": "Kjøpt til en bolig du pusser opp: før hele kostnaden inn igjen i hvert av de ti årene",
+      "notAllowed": "Uten oppussing\nKontanter\nStore hvitevarer kjøpt fra 2027"
+    },
+    "it_furniture_old": {
+      "allowed": "Til en bolig du har pusset opp: før hele kostnaden inn igjen i hvert av de ti årene\nOpptil €8 000 i 2023, €10 000 i 2022, €16 000 i 2021 og €10 000 før det",
+      "notAllowed": "Uten oppussing\nKontanter"
+    },
+    "it_school": {
+      "allowed": "Avgifter, kantine, turer og skolebuss, fra barnehage til videregående",
+      "notAllowed": "Krybbe\nBøker og skrivesaker"
+    },
+    "it_creche": {
+      "allowed": "Avgifter for barn under 3 år",
+      "notAllowed": "Et år da INPS betaler krybbebonusen"
+    },
+    "it_sport": {
+      "allowed": "Klubb, treningssenter eller basseng for barn fra 5 til 18 år",
+      "notAllowed": "Klær og utstyr\nIdrett for voksne"
+    },
+    "it_university": {
+      "allowed": "Avgifter ved et statlig universitet\nEt privat, opptil det årlige beløpet for faget",
+      "notAllowed": "Husleie og bøker"
+    },
+    "it_student_rent": {
+      "allowed": "En leieavtale for en student ved et universitet over 100 km unna, i en annen provins",
+      "notAllowed": "Depositum, felleskostnader og meglergebyrer"
+    },
+    "it_transport": {
+      "allowed": "Måneds- og årskort, for familien også",
+      "notAllowed": "Enkeltbilletter"
+    },
+    "it_insurance": {
+      "allowed": "Dekning ved død eller varig uførhet",
+      "notAllowed": "Bilforsikring\nSparepoliser"
+    },
+    "it_vet": {
+      "allowed": "Besøk, operasjoner og medisin til kjæledyrene dine",
+      "notAllowed": "Dyremat"
+    },
+    "it_carer": {
+      "allowed": "Lønn til noen som tar seg av en person som ikke klarer seg alene, med legeattest",
+      "notAllowed": "Barnepass og rengjøring"
+    },
+    "it_donations": {
+      "allowed": "Registrerte veldedige organisasjoner (ETS), med kort eller overføring",
+      "notAllowed": "Kontanter\nSamme gave trukket fra inntekten i stedet"
+    },
+    "it_volunteers": {
+      "allowed": "Registrerte frivillige organisasjoner, med kort eller overføring",
+      "notAllowed": "Kontanter"
+    },
+    "it_aid": {
+      "allowed": "Godkjente organer og offentlige innsamlinger",
+      "notAllowed": "Kontanter"
+    },
+    "it_party": {
+      "allowed": "Registrerte partier, med kort eller overføring",
+      "notAllowed": "Kontanter\nMedlemskap i en fagforening"
+    },
+    "it_pension_fund": {
+      "allowed": "Dine egne og arbeidsgiverens innbetalinger til et pensjonsfond",
+      "notAllowed": "Det arbeidsgiveren din allerede trakk fra lønnen"
+    },
+    "it_contributions": {
+      "allowed": "INPS for selvstendige, frivillige innbetalinger og studieår kjøpt tilbake",
+      "notAllowed": "INPS som allerede er trukket fra lønnen din"
+    },
+    "it_domestic": {
+      "allowed": "Arbeidsgiverens INPS-andel for en renholder, barnevakt eller omsorgsperson",
+      "notAllowed": "Lønnen deres"
+    },
+    "it_church": {
+      "allowed": "Gaver til prestefondene til anerkjente kirkesamfunn",
+      "notAllowed": "Kollekt i kontanter"
+    },
+    "pt_specific": {
+      "allowed": "Alle med lønn eller pensjon, eller innskuddene dine når de er høyere",
+      "notAllowed": ""
+    },
+    "pt_subsistence": {
+      "allowed": "Inntekt rundt minstelønnen",
+      "notAllowed": ""
+    },
+    "pt_jovem": {
+      "allowed": "En del av arbeidsinntekten din, etter hvilket år du er i",
+      "notAllowed": ""
+    },
+    "pt_children": {
+      "allowed": "Hvert barn opptil 25 år, mer for små",
+      "notAllowed": ""
+    },
+    "pt_parents": {
+      "allowed": "Foreldre og besteforeldre på minstepensjon som bor hos deg",
+      "notAllowed": ""
+    },
+    "pt_disability": {
+      "allowed": "Du eller familien din, fra 60 %",
+      "notAllowed": ""
+    },
+    "pt_general": {
+      "allowed": "Supermarked, strøm, vann, telefon, drivstoff og klær, med NIF-nummeret ditt på fakturaen",
+      "notAllowed": "Fakturaer uten NIF-nummeret ditt\nKjøp til en virksomhet"
+    },
+    "pt_health": {
+      "allowed": "Leger, tannleger, apotek og helseforsikring",
+      "notAllowed": "Det et forsikringsselskap betalte tilbake\nVarer med 23 % mva uten resept"
+    },
+    "pt_education": {
+      "allowed": "Avgifter for barnehage, skole og universitet, skolebøker og skolemåltider",
+      "notAllowed": "Skrivesaker og datamaskiner"
+    },
+    "pt_student_rent": {
+      "allowed": "En student opptil 25 år, over 50 km fra hjemmet, med studentleieavtale",
+      "notAllowed": "Husleie du også krever for din egen bolig"
+    },
+    "pt_rent": {
+      "allowed": "En registrert leieavtale for boligen du bor i",
+      "notAllowed": "En andrebolig\nDelen et tilskudd betaler\nOgså boliglånsrenter: bare den største av de to teller"
+    },
+    "pt_loan": {
+      "allowed": "Et lån til boligen din signert innen utgangen av 2011",
+      "notAllowed": "Avdrag på selve lånet\nLån signert siden"
+    },
+    "pt_invoice_vat": {
+      "allowed": "Beløpet e-Fatura viser for restauranter, verksteder, frisører, treningssentre, veterinærer og kollektivkort",
+      "notAllowed": "Selve prisen\nFakturaer uten NIF-nummeret ditt"
+    },
+    "pt_ppr": {
+      "allowed": "Dine egne innbetalinger til en PPR",
+      "notAllowed": "Innbetalinger etter at du har gått av med pensjon"
+    },
+    "pt_care_home": {
+      "allowed": "Et pleiehjem, dagsenter eller hjemmehjelp for deg eller familie med lav inntekt",
+      "notAllowed": "Legeregninger: de er helsekostnader"
+    },
+    "pt_alimony": {
+      "allowed": "Betalinger en domstol eller en godkjent avtale har fastsatt",
+      "notAllowed": "Et barn du også krever fradrag for"
+    },
+    "pt_domestic": {
+      "allowed": "Lønn du melder til trygden",
+      "notAllowed": "Lønn som ikke er meldt"
+    },
+    "pt_donations": {
+      "allowed": "Penger gitt til sosiale og kulturelle organer",
+      "notAllowed": "Varer\nOrganer som ikke er nevnt i loven"
+    },
+    "pt_disability_education": {
+      "allowed": "Skole og rehabilitering for deg eller et barn, fra 60 %",
+      "notAllowed": "Det et stipend betalte"
+    },
+    "pt_union": {
+      "allowed": "Medlemskap i en fagforening",
+      "notAllowed": "Avgifter til en yrkesorden"
+    },
+    "pt_order": {
+      "allowed": "Avgifter yrket ditt krever, når de hever det faste fradraget",
+      "notAllowed": "Frivillige foreninger"
+    },
+    "pt_self_social": {
+      "allowed": "Dine egne innskudd, for den delen over en tiendedel av inntektene dine",
+      "notAllowed": "Innskudd trukket fra lønnen din"
+    },
+    "id_free": {
+      "allowed": "Deg selv, en ektefelle og opptil tre forsørgede",
+      "notAllowed": ""
+    },
+    "id_job": {
+      "allowed": "Alle med fast jobb (biaya jabatan)",
+      "notAllowed": ""
+    },
+    "id_pension": {
+      "allowed": "Din egen andel av begge BPJS Ketenagakerjaan-innskuddene, på BPA1",
+      "notAllowed": "BPJS Kesehatan\nArbeidsgiverens andel"
+    },
+    "id_own_pension": {
+      "allowed": "Innbetalinger knyttet til lønnen din til et lisensiert pensjonsfond (DPLK)",
+      "notAllowed": "Livsforsikring\nDet BPA1 allerede viser"
+    },
+    "id_zakat": {
+      "allowed": "Zakat på inntekt eller formue via BAZNAS eller en oppført LAZ, med kvittering\nIkke mer enn religionen din krever",
+      "notAllowed": "Infak og sedekah\nZakat gitt rett til personer, eller allerede på BPA1"
+    },
+    "id_religious": {
+      "allowed": "Kristne, katolske, buddhistiske, hinduistiske eller Khonghucu-organer på DJPs liste",
+      "notAllowed": "Frivillige gaver\nOrganer som ikke står på listen"
+    },
+    "ph_pera": {
+      "allowed": "Innskudd på PERA-attesten (skjema 2337) som du bruker i år",
+      "notAllowed": "Pag-IBIG MP2\nOrdinære fond og forsikring"
+    },
+    "ph_bonus": {
+      "allowed": "13. månedslønn, bonuser og andre goder, opptil den skattefrie grensen",
+      "notAllowed": "Din vanlige lønn"
+    },
+    "ph_contributions": {
+      "allowed": "Dine egne obligatoriske innskudd, eller GSIS i staten",
+      "notAllowed": "MP2 og annen frivillig sparing\nArbeidsgiverens andel"
+    },
+    "ph_union": {
+      "allowed": "Kontingent trukket fra lønnen din",
+      "notAllowed": "Avgifter til faglige organer"
+    },
+    "ph_small_benefits": {
+      "allowed": "Ris, uniform, helse og lignende goder innenfor BIRs grenser (de minimis)",
+      "notAllowed": "Det som er over disse grensene"
+    },
+    "ph_donations": {
+      "allowed": "Godkjente veldedige organisasjoner, kirker og skoler, fra en virksomhet",
+      "notAllowed": "Gaver til personer\nGrupper uten godkjenning"
+    },
+    "ph_standard": {
+      "allowed": "En fast andel av omsetningen din, uten kvitteringer",
+      "notAllowed": ""
+    },
+    "ph_flat_free": {
+      "allowed": "Alle på 8 %-satsen uten lønn",
+      "notAllowed": ""
+    },
+    "pl_costs": {
+      "allowed": "Alle med jobb\nMer når du bor i en annen by",
+      "notAllowed": ""
+    },
+    "pl_free_pay": {
+      "allowed": "Lønn fra en jobb eller en oppdragskontrakt, opptil den årlige grensen\nOgså overskudd fra en virksomhet, men ikke under 26 år",
+      "notAllowed": ""
+    },
+    "pl_child_relief": {
+      "allowed": "Hvert barn, mer fra det tredje\nDen ubrukte delen utbetales, opptil innskuddene dine",
+      "notAllowed": ""
+    },
+    "pl_social": {
+      "allowed": "Din egen andel, på PIT-11",
+      "notAllowed": "Arbeidsgiverens andel\nHelseinnskuddet på 9 %"
+    },
+    "pl_own_social": {
+      "allowed": "ZUS-innskudd for deg selv",
+      "notAllowed": "Innskudd for de ansatte dine: de er kostnader"
+    },
+    "pl_own_health": {
+      "allowed": "Helsedelen av dine egne ZUS-innbetalinger",
+      "notAllowed": "Privat helsedekning"
+    },
+    "pl_author": {
+      "allowed": "Femti prosent kostnader på PIT-11, for kreativt arbeid\nÉn grense sammen med skattefri lønn",
+      "notAllowed": "Arbeid uten overdragelse av opphavsrett"
+    },
+    "pl_tickets": {
+      "allowed": "Navngitte buss-, tog- eller bykort til jobb, når de koster mer enn det faste beløpet",
+      "notAllowed": "Drivstoff og enkeltbilletter"
+    },
+    "pl_union": {
+      "allowed": "Kontingent til en fagforening, betalt direkte eller fra lønnen din",
+      "notAllowed": "Kontingent til andre organer"
+    },
+    "pl_ikze": {
+      "allowed": "Dine egne innbetalinger til en IKZE-pensjonskonto",
+      "notAllowed": "IKE og PPK"
+    },
+    "pl_internet": {
+      "allowed": "Internett hjemme eller på mobil på en regning\nI to år på rad, én gang i livet",
+      "notAllowed": "Ruteren og installasjonen"
+    },
+    "pl_thermo": {
+      "allowed": "Isolasjon, vinduer, varmepumpe eller solcellepaneler på et hus du eier\n53 000 zł per person til sammen, ikke hvert år",
+      "notAllowed": "Gasskjeler og klimaanlegg\nDet et tilskudd betalte"
+    },
+    "pl_rehab": {
+      "allowed": "Terapi, rehabiliteringsopphold og medisinsk utstyr\nBilbruk, ledsager, servicehund og inkontinensprodukter: opptil 2 280 zł for hver",
+      "notAllowed": "Husholdningsapparater\nKostnader betalt tilbake"
+    },
+    "pl_medicines": {
+      "allowed": "Medisin en spesialist anbefaler: før inn det hver måned kostet over 100 zł",
+      "notAllowed": "Medisin uten spesialistråd"
+    },
+    "pl_mortgage": {
+      "allowed": "Et lån tatt opp fra 2002 til 2006",
+      "notAllowed": "Lån fra 2007 og senere\nAvdrag på selve lånet\nDen delen av et lån som er over grensen for året boligen din ble ferdig"
+    },
+    "pl_donations": {
+      "allowed": "Overføringer til veldedige organisasjoner og menigheter\nGitt blod: 130 zł per liter, 260 zł fra 2027",
+      "notAllowed": "Kontanter og gaver til personer"
+    },
+    "pl_church_care": {
+      "allowed": "Gaver til omsorgsarbeidet til en kirke, med en rapport om bruken",
+      "notAllowed": "Gaver til gudstjeneste"
+    },
+    "se_capital": {
+      "allowed": "Bankrenter, utbytte og gevinster ved salg",
+      "notAllowed": "En ISK-konto: bare dens årlige standardinntekt teller"
+    },
+    "se_basic": {
+      "allowed": "Alle med inntekt\nMer for eldre",
+      "notAllowed": ""
+    },
+    "se_job": {
+      "allowed": "Lønn eller overskudd fra arbeid",
+      "notAllowed": ""
+    },
+    "se_pension_fee": {
+      "allowed": "Hele pensjonsavgiften du betaler",
+      "notAllowed": ""
+    },
+    "se_earned": {
+      "allowed": "Inntekt over et lite årlig beløp",
+      "notAllowed": ""
+    },
+    "se_region": {
+      "allowed": "Nordlige kommuner og kommuner i innlandet",
+      "notAllowed": ""
+    },
+    "se_travel": {
+      "allowed": "Periodekort, eller din egen bil når den sparer to timer om dagen",
+      "notAllowed": "Dager hjemme\nParkering"
+    },
+    "se_work_costs": {
+      "allowed": "Verktøy, verneklær og lisenser jobben din krever",
+      "notAllowed": "Vanlige klær, et skrivebord eller en telefon\nDet arbeidsgiveren stiller til rådighet"
+    },
+    "se_away": {
+      "allowed": "Husleie på en arbeidsplass over 50 km unna, og måltider den første måneden\nÉn hjemreise i uken",
+      "notAllowed": "Besøk av familien din"
+    },
+    "se_business_trips": {
+      "allowed": "Din egen bil, og overnattinger borte",
+      "notAllowed": "Reiser arbeidsgiveren betalte for"
+    },
+    "se_pension": {
+      "allowed": "Din egen pensjonspolise eller IPS-konto",
+      "notAllowed": "Sparing i en ISK\nMer enn en andel av virksomhetens overskudd, når en arbeidsgiver betaler inn på en pensjon for deg"
+    },
+    "se_support": {
+      "allowed": "Regelmessig underhold som er avtalt eller fastsatt av en domstol",
+      "notAllowed": "Barnebidrag"
+    },
+    "se_interest": {
+      "allowed": "Et boliglån, et billån med sikkerhet eller et lån på børsnoterte aksjer",
+      "notAllowed": "Lån uten sikkerhet\nStudielån"
+    },
+    "se_unemployment": {
+      "allowed": "Avgiften til a-kassen din",
+      "notAllowed": "Fagforeningskontingent og inntektsforsikring"
+    },
+    "se_gifts": {
+      "allowed": "Penger til en veldedig organisasjon Skatteverket godkjenner, minst 200 kr hver gang og 2 000 kr i løpet av året",
+      "notAllowed": "Varer\nOrganer som ikke er godkjent"
+    },
+    "se_rut": {
+      "allowed": "Arbeid til rengjøring, hagearbeid, flytting og barnepass",
+      "notAllowed": "Materialer og reise\nKontanter"
+    },
+    "se_rot": {
+      "allowed": "Arbeid til reparasjoner og påbygg på en bolig du eier",
+      "notAllowed": "Materialer\nEn bolig du leier"
+    },
+    "se_solar": {
+      "allowed": "Arbeid og materialer til paneler på en bolig du eier",
+      "notAllowed": "Et nytt sikringsskap"
+    },
+    "se_charger": {
+      "allowed": "Arbeid og materialer til et batteri med solcellepaneler, eller en billader",
+      "notAllowed": "Et batteri uten solcellepaneler"
+    },
+    "no_savings": {
+      "allowed": "Renter på bankinnskudd, forhåndsutfylt i skattemeldingen din",
+      "notAllowed": "Renter du har betalt"
+    },
+    "no_dividends": {
+      "allowed": "Utbytte og gevinst, minus tap og skjermingsfradrag",
+      "notAllowed": "Midler på en aksjesparekonto som du ikke har tatt ut"
+    },
+    "no_allowance": {
+      "allowed": "Alle som bor i Norge",
+      "notAllowed": ""
+    },
+    "no_flat": {
+      "allowed": "En andel av lønn eller pensjon, i stedet for faktiske kostnader ved arbeid",
+      "notAllowed": ""
+    },
+    "no_north": {
+      "allowed": "Finnmark og Nord-Troms, også med lavere sats",
+      "notAllowed": ""
+    },
+    "no_young": {
+      "allowed": "Unge som er trukket ut til forsøket, mindre ved høyere lønn",
+      "notAllowed": ""
+    },
+    "no_pension": {
+      "allowed": "Alderspensjon fra folketrygden, mindre når den vokser",
+      "notAllowed": ""
+    },
+    "no_interest": {
+      "allowed": "Boliglån, studielån, billån og forbrukslån, og din andel av et borettslags lån",
+      "notAllowed": "Avdrag på selve lånet\nInkassogebyrer"
+    },
+    "no_childcare": {
+      "allowed": "Barnehage, skolefritidsordning eller dagmamma",
+      "notAllowed": "Måltider\nIdretts- og feriecamper"
+    },
+    "no_ips": {
+      "allowed": "Dine egne innbetalinger til en IPS-konto innen 31. desember",
+      "notAllowed": "Vanlige fonds- og aksjekontoer"
+    },
+    "no_donations": {
+      "allowed": "Penger til en godkjent organisasjon, minst 500 kr til én av dem i året",
+      "notAllowed": "Varer\nGaver organisasjonen ikke har rapportert"
+    },
+    "no_work_costs": {
+      "allowed": "Verktøy, arbeidsklær, hjemmekontor eller flytting for en jobb, når de overstiger minstefradraget",
+      "notAllowed": "Studier til en ny grad\nPendling, som har sin egen rad"
+    },
+    "no_union": {
+      "allowed": "Kontingent til en fagforening med tariffavtale",
+      "notAllowed": "En ekstra grense for en fagforening til"
+    },
+    "no_travel": {
+      "allowed": "Korteste vei med alle transportmidler\nBom og ferge over 3 300 kr i året, når en bil sparer to timer om dagen",
+      "notAllowed": "Parkering\nMindre enn 2,5 km hver vei"
+    },
+    "no_lodging": {
+      "allowed": "Husleie og strøm der du overnatter for jobb\nMåltider, bare når du ikke har kokemuligheter",
+      "notAllowed": "Det arbeidsgiveren dekker\nMer enn 24 måneder på ett sted"
+    },
+    "no_work_pension": {
+      "allowed": "Din egen del, trukket fra lønnen",
+      "notAllowed": "Det arbeidsgiveren betaler"
+    },
+    "no_bsu": {
+      "allowed": "Innskudd innen 31. desember, til og med året du fyller 33, opptil 300 000 kr til sammen",
+      "notAllowed": "Et år du eier en bolig\nRenter kontoen har tjent"
+    },
+    "dk_savings": {
+      "allowed": "Renter fra banker og lån du har gitt",
+      "notAllowed": "Utbytte, som har en egen rad"
+    },
+    "dk_dividends": {
+      "allowed": "Utbytte og gevinster på aksjer",
+      "notAllowed": "En aktiesparekonto, som har en egen skatt"
+    },
+    "dk_personal": {
+      "allowed": "Alle; det du ikke bruker går til ektefellen din\nDet ektefellen din ikke bruker, teller ikke med her",
+      "notAllowed": ""
+    },
+    "dk_employment": {
+      "allowed": "Alle med arbeid, beregnet ut fra lønn og pensjon",
+      "notAllowed": ""
+    },
+    "dk_job": {
+      "allowed": "Alle med arbeid over et årlig beløp",
+      "notAllowed": ""
+    },
+    "dk_single_parent": {
+      "allowed": "Enlige forsørgere med arbeid",
+      "notAllowed": ""
+    },
+    "dk_senior": {
+      "allowed": "Personer med arbeid de siste årene før pensjonsalder",
+      "notAllowed": ""
+    },
+    "dk_pension_extra": {
+      "allowed": "En andel av det du og jobben din betaler inn på pensjon",
+      "notAllowed": ""
+    },
+    "dk_commute_extra": {
+      "allowed": "Lavere inntekter, i tillegg til pendlerfradraget",
+      "notAllowed": ""
+    },
+    "dk_interest_relief": {
+      "allowed": "Nettorenter du betaler, opptil en årlig grense",
+      "notAllowed": ""
+    },
+    "dk_green": {
+      "allowed": "Barn, opptil to, og pensjonister, med lavere inntekt",
+      "notAllowed": ""
+    },
+    "dk_pension": {
+      "allowed": "Dine egne innbetalinger til en ratepension",
+      "notAllowed": "Aldersopsparing\nDet lønnen din allerede har betalt inn: en ratepension der bruker den samme grensen"
+    },
+    "dk_interest": {
+      "allowed": "Boliglån, banklån, kortlån og studielån",
+      "notAllowed": "Avdrag på selve lånet\nRenter på skattegjeld"
+    },
+    "dk_commuting": {
+      "allowed": "Hver dag på jobb, over 24 km frem og tilbake, med hvilket som helst transportmiddel\nOver 120 km om dagen fører du inn halvparten av kilometerne\nI en utkantkommune teller alle, med 3,51 kr (2,70 kr fra 2027)",
+      "notAllowed": "Dager hjemme eller syk\nEn firmabil"
+    },
+    "dk_union": {
+      "allowed": "Vanlig kontingent som fagforeningen din har rapportert",
+      "notAllowed": "Den delen som går til en a-kasse"
+    },
+    "dk_akasse": {
+      "allowed": "A-kasse, efterløn og fleksydelse",
+      "notAllowed": "Fagforeningskontingent"
+    },
+    "dk_services": {
+      "allowed": "Arbeid til rengjøring, barnepass hjemme eller hagearbeid, betalt digitalt",
+      "notAllowed": "Materialer\nKontanter"
+    },
+    "dk_renovation": {
+      "allowed": "Arbeid til isolasjon, vinduer eller varmepumpe, av en mva-registrert bedrift",
+      "notAllowed": "Materialer og nybygg\nArbeid med offentlig tilskudd"
+    },
+    "dk_exercise": {
+      "allowed": "Et kommersielt treningssenter, yoga eller musikktimer, hvis du er 30 år eller eldre",
+      "notAllowed": "Idrettsklubber\nSubsidierte kveldskurs"
+    },
+    "dk_work_costs": {
+      "allowed": "Kurs som holder ferdighetene dine ved like og faglitteratur",
+      "notAllowed": "Vanlige klær og mat\nVidereutdanning"
+    },
+    "dk_travel": {
+      "allowed": "Måltider og overnatting på en midlertidig arbeidsplass, i 24 timer eller lenger",
+      "notAllowed": "Dagsturer\nDet arbeidsgiveren dekker"
+    },
+    "dk_child_support": {
+      "allowed": "Betalinger etter en skriftlig avtale, for den delen over månedsbeløpet",
+      "notAllowed": "Et barn registrert hos deg"
+    },
+    "dk_spouse_support": {
+      "allowed": "Betalinger etter separasjon eller skilsmisse",
+      "notAllowed": "Betalinger mens dere bor sammen"
+    },
+    "dk_charity": {
+      "allowed": "Godkjente veldedige organisasjoner og trossamfunn som har CPR-nummeret ditt",
+      "notAllowed": "Medlemskontingent\nKjøp"
+    },
+    "tr_contributions": {
+      "allowed": "Alle med lønn, etter et årlig tak",
+      "notAllowed": ""
+    },
+    "tr_minimum_wage": {
+      "allowed": "Skatten på minstelønnen, for alle med lønn",
+      "notAllowed": ""
+    },
+    "tr_disability": {
+      "allowed": "Etter grad, for deg eller noen du forsørger\nOgså for et frilansyrke, men ikke for en næringsdrivende med fullt regnskap",
+      "notAllowed": ""
+    },
+    "tr_rent_free": {
+      "allowed": "Leie fra boliger du leier ut, ett beløp i året for alle: opptil det beløpet oppgir du den ikke\nIkke for en butikk eller et kontor",
+      "notAllowed": ""
+    },
+    "tr_rent_costs": {
+      "allowed": "En fast andel av leien, uten kvitteringer",
+      "notAllowed": ""
+    },
+    "tr_insurance": {
+      "allowed": "Helse-, ulykkes-, døds- eller uføredekning for deg, ektefellen din og barna",
+      "notAllowed": "Privat pensjon (BES)\nDekning for neste år"
+    },
+    "tr_life": {
+      "allowed": "Premier for deg, ektefellen din og barna",
+      "notAllowed": "Privat pensjon (BES)"
+    },
+    "tr_union": {
+      "allowed": "Kontingent på lønnsslippen eller en kvittering fra fagforeningen",
+      "notAllowed": "Avgifter til andre foreninger"
+    },
+    "tr_education": {
+      "allowed": "Privatskole, barnehage, kurs, bøker og skolebuss, med faktura\nFor deg, ektefellen din og barn under 18 år (25 under utdanning)",
+      "notAllowed": "Avgifter ved statlige universiteter og stiftelsesuniversiteter\nSkoler i utlandet"
+    },
+    "tr_health": {
+      "allowed": "Undersøkelser, tester, operasjon, medisin, briller og linser, med faktura\nFor deg, ektefellen din og barn under 18 år (25 under utdanning)",
+      "notAllowed": "Behandling i utlandet"
+    },
+    "tr_donations": {
+      "allowed": "Offentlige organer, allmennyttige foreninger og stiftelser med skattefritak",
+      "notAllowed": "Andre foreninger\nGaver til personer"
+    },
+    "tr_donations_full": {
+      "allowed": "Pengegaver til Kızılay, Yeşilay eller Darülaceze\nOffentlige skoler, sykehus og AFAD-innsamlinger",
+      "notAllowed": "Privatskoler og klinikker\nPrivate innsamlinger"
+    },
+    "tr_bagkur": {
+      "allowed": "Premier du betalte i året for deg selv",
+      "notAllowed": "Premier du fortsatt skylder"
+    },
+    "tr_export": {
+      "allowed": "Overskudd fra programvare, design, ingeniørarbeid eller dataarbeid for en kunde i utlandet, ført til Türkiye i tide",
+      "notAllowed": "Tjenester brukt i Türkiye"
+    },
+    "ua_rent": {
+      "allowed": "Leie for en bolig eller en annen bygning, beskattet med 5 %",
+      "notAllowed": "Jord, beskattet med 18 %: før den inn under annen inntekt\nLeie fra et selskap eller en enkeltpersonforetak, som allerede tar skatten"
+    },
+    "ua_rent_before": {
+      "allowed": "Leie for eiendom mottatt mens den gamle satsen gjaldt",
+      "notAllowed": "Leie mottatt siden da"
+    },
+    "ua_benefit": {
+      "allowed": "Det arbeidsgiveren din lot stå uten skatt hver måned, på inntektsattesten din",
+      "notAllowed": "To arbeidsgivere samtidig"
+    },
+    "ua_education": {
+      "allowed": "Avgifter for en ukrainsk barnehage, skole, musikk- eller idrettsskole, yrkesskole eller et universitet\nFor deg, ektefellen din, foreldre, barn eller et barn du har omsorg for",
+      "notAllowed": "Skoler i utlandet\nStudenthjem"
+    },
+    "ua_mortgage": {
+      "allowed": "Renter på lånet til hovedboligen din; over 100 m² bare den delen som gjelder 100 m²",
+      "notAllowed": "Avdrag på selve lånet\nEn andrebolig\nEtter det tiende året"
+    },
+    "ua_life": {
+      "allowed": "Din egen livspolise på fem år eller mer, et pensjonsfond eller et pensjonsinnskudd",
+      "notAllowed": "Helse-, bil- eller reiseforsikring\nMåneder uten dekning: grensen gjelder per måned"
+    },
+    "ua_life_family": {
+      "allowed": "Poliser og pensjonsinnbetalinger for en ektefelle, foreldre eller barn",
+      "notAllowed": "Helse-, bil- eller reiseforsikring\nMåneder uten dekning: grensen gjelder per måned"
+    },
+    "ua_rent_home": {
+      "allowed": "Boligen du leier, med en ordentlig kontrakt",
+      "notAllowed": "Når staten betaler deg for bolig"
+    },
+    "ua_housing": {
+      "allowed": "Kostnader for en bolig under et statlig program for rimelige boliger",
+      "notAllowed": "єОселя, der bare rentene teller\nEt vanlig boligkjøp"
+    },
+    "ua_fertility": {
+      "allowed": "Assistert befruktning, med kvitteringer i ditt navn",
+      "notAllowed": "Medisin og annen behandling"
+    },
+    "ua_adoption": {
+      "allowed": "Statlige tjenester og gebyr for en adopsjon",
+      "notAllowed": "Andre kostnader"
+    },
+    "ua_vehicle": {
+      "allowed": "Din egen bil ombygd til gass eller biodrivstoff",
+      "notAllowed": "Ombygging til elektrisk\nKjøp eller reparasjon av en bil"
+    },
+    "ua_donations": {
+      "allowed": "Penger eller varer til et organ i registeret over ideelle organisasjoner",
+      "notAllowed": "Frivilliges personlige kort\nUNITED24 og kontoer i Nasjonalbanken"
+    },
+    "br_flat": {
+      "allowed": "Alle, i stedet for alle andre krav",
+      "notAllowed": ""
+    },
+    "br_dependants": {
+      "allowed": "Hver person du forsørger, i den fulle modellen",
+      "notAllowed": ""
+    },
+    "br_senior": {
+      "allowed": "En del av hver pensjon fra måneden du fyller 65",
+      "notAllowed": ""
+    },
+    "br_reduction": {
+      "allowed": "Lavere inntekter, og under en årlig grense hele skatten",
+      "notAllowed": ""
+    },
+    "br_inss": {
+      "allowed": "Trygd trukket fra lønnen din, eller betalt selv",
+      "notAllowed": "INSS på 13. lønn\nINSS for hushjelp"
+    },
+    "br_health": {
+      "allowed": "Leger, tannleger, psykologer, sykehus, tester og helseplaner, for deg og de du forsørger",
+      "notAllowed": "Medisin og vaksiner utenom en sykehusregning\nDet en plan betalte tilbake"
+    },
+    "br_education": {
+      "allowed": "Avgifter for skole, universitet, teknisk utdanning og videreutdanning, for deg og de du forsørger",
+      "notAllowed": "Språk-, musikk- og idrettskurs\nBøker, uniformer og eksamenskurs"
+    },
+    "br_pension": {
+      "allowed": "Innbetalinger til en PGBL eller din egen andel av en ordning på jobben\nBare hvis du også betaler til INSS eller en ordning for offentlige ansatte, eller mottar pensjon fra den",
+      "notAllowed": "VGBL\nArbeidsgiverens andel"
+    },
+    "br_alimony": {
+      "allowed": "Penger en domstol eller en offentlig avtale har fastsatt",
+      "notAllowed": "Frivillige betalinger\nEt barn du også krever som forsørget"
+    },
+    "br_funds": {
+      "allowed": "Offisielle fond for barn og eldre\nGodkjente kultur- og gjenvinningsprosjekter",
+      "notAllowed": "Gaver rett til en veldedig organisasjon\nPolitiske partier\nRouanet-prosjekter etter artikkel 26, som teller delvis"
+    },
+    "br_sport": {
+      "allowed": "Prosjekter godkjent av idrettsdepartementet",
+      "notAllowed": "Klubbmedlemskap"
+    },
+    "mx_exempt": {
+      "allowed": "Den skattefrie delen av julebonusen, feriepremien, overskuddsdelingen og overtiden din",
+      "notAllowed": "Din ordinære lønn"
+    },
+    "mx_blind": {
+      "allowed": "Alle som ikke krever faktiske kostnader",
+      "notAllowed": ""
+    },
+    "mx_dividends": {
+      "allowed": "Utbytte fra meksikanske selskaper\nEnda 10 % trekkes endelig: la det stå utenfor",
+      "notAllowed": "Gevinsten på børsnoterte aksjer, skattlagt for seg"
+    },
+    "mx_predial": {
+      "allowed": "Eiendomsskatten (predial) på eiendommen du leier ut",
+      "notAllowed": "Andre kostnader: de faste 35 % dekker dem"
+    },
+    "mx_medical": {
+      "allowed": "Leger, tannleger, psykologer, ernæringsfysiologer, sykehus og tester, med en CFDI\nFor deg, ektefellen din, foreldre, barn eller barnebarn",
+      "notAllowed": "Medisin fra et apotek\nDet et forsikringsselskap betalte"
+    },
+    "mx_glasses": {
+      "allowed": "Korrigerende briller, med glassene beskrevet på CFDI",
+      "notAllowed": "Solbriller"
+    },
+    "mx_insurance": {
+      "allowed": "Premier for helsedekning for deg, ektefellen din, foreldre, barn eller barnebarn",
+      "notAllowed": "Liv- og bilforsikring"
+    },
+    "mx_mortgage": {
+      "allowed": "De reelle rentene på långiverens årsoppgave",
+      "notAllowed": "Avdrag og nominelle renter\nEn bolig du leier ut\nDen delen av et lån over 750 000 UDIS, omtrent $6,5 millioner"
+    },
+    "mx_bus": {
+      "allowed": "En buss skolen til barnet eller barnebarnet ditt får alle elever til å betale for",
+      "notAllowed": "Valgfri transport og bensin"
+    },
+    "mx_funeral": {
+      "allowed": "Begravelsen til ektefellen din, en forelder, en besteforelder, et barn eller et barnebarn",
+      "notAllowed": "Planer betalt på forhånd"
+    },
+    "mx_donations": {
+      "allowed": "Organer på SATs liste (donatarias autorizadas)\nGrensen følger fjorårets inntekt; årets inntekt står i for den her",
+      "notAllowed": "Gaver til personer"
+    },
+    "mx_tuition": {
+      "allowed": "Månedlige avgifter fra preescolar til bachillerato, ved en skole med RVOE\nFor et barn som byttet nivå i løpet av året: den høyere grensen",
+      "notAllowed": "Innmelding, bøker og uniformer\nUniversitet"
+    },
+    "mx_retirement": {
+      "allowed": "Frivillig langsiktig sparing i din Afore, eller en personlig pensjonsordning",
+      "notAllowed": "Arbeidsgiverens innbetalinger\nSparing du kan ta ut før 65"
+    },
+    "mx_savings": {
+      "allowed": "Kontoer, forsikring eller fond etter artikkel 185",
+      "notAllowed": "Vanlig sparing"
+    },
+    "mx_disability": {
+      "allowed": "Behandling, pleie og hjelpemidler, med en attest på 50 % eller mer",
+      "notAllowed": "Fakturaer som ikke nevner funksjonshemmingen"
+    },
+    "in_standard": {
+      "allowed": "Alle med lønn eller pensjon",
+      "notAllowed": ""
+    },
+    "in_repairs": {
+      "allowed": "Alle som leier ut en bolig, for reparasjoner og forsikring",
+      "notAllowed": ""
+    },
+    "in_disability": {
+      "allowed": "Deg selv, med en attest",
+      "notAllowed": ""
+    },
+    "in_dependant_care": {
+      "allowed": "Behandling, pleie, opplæring og rehabilitering du har betalt for\nEn godkjent forsikringsordning for slektningen",
+      "notAllowed": "En slektning uten attest, eller som krever fradraget selv"
+    },
+    "in_first_home_loan": {
+      "allowed": "Renter over grensen for boliglån, på et lån godkjent fra april 2019 til mars 2022\nDin første bolig, med en verdi for stempelavgift på opptil ₹45 lakh",
+      "notAllowed": "Lån som er godkjent senere"
+    },
+    "in_vehicle_loan": {
+      "allowed": "Renter på et lån godkjent fra april 2019 til mars 2023",
+      "notAllowed": "Avdrag på selve lånet\nLån som er godkjent senere"
+    },
+    "in_rebate": {
+      "allowed": "Lavere inntekter: ingen skatt under en årlig grense, som er høyere i det nye regimet",
+      "notAllowed": ""
+    },
+    "in_savings": {
+      "allowed": "EPF, PPF, ELSS, NSC, Sukanya og et 5-årig skattesparende innskudd\nLivsforsikring, skolepenger for to barn, avdrag på boliglån",
+      "notAllowed": "Arbeidsgiverens EPF-andel\nLivsforsikring for foreldrene dine"
+    },
+    "in_rent": {
+      "allowed": "Boligen du leier og bor i, med husleiekvitteringer\nHusleie betalt til en forelder som eier boligen",
+      "notAllowed": "En bolig du eier, eller som ektefellen eller barnet ditt eier der du bor\nUtleierens PAN mangler for husleie over ₹1 lakh"
+    },
+    "in_health": {
+      "allowed": "Premier for deg, ektefellen din og barna, ikke kontant\nHelsesjekker, opptil ₹5 000\nLegeregninger for alle på 60 år eller eldre uten forsikring",
+      "notAllowed": "Dekning arbeidsgiveren betaler for\nSvigerforeldre, søsken"
+    },
+    "in_health_parents": {
+      "allowed": "Premier for foreldrene dine, ikke kontant\nLegeregninger for en forelder på 60 år eller eldre uten forsikring",
+      "notAllowed": "Svigerforeldre"
+    },
+    "in_home_loan": {
+      "allowed": "Renter på boligen du bor i, når den er ferdig",
+      "notAllowed": "Avdrag på selve lånet: de er sparing (80C)\nMer enn ₹30 000 for reparasjoner, eller for en bolig som er ferdig over fem år etter lånet"
+    },
+    "in_municipal_tax": {
+      "allowed": "Eiendomsskatt du betalte i året på boligen du leier ut",
+      "notAllowed": "Fellesutgifter og reparasjoner: de tretti prosentene dekker dem"
+    },
+    "in_let_interest": {
+      "allowed": "Renter på lånet til boligen du leier ut",
+      "notAllowed": "Avdrag på selve lånet"
+    },
+    "in_nps": {
+      "allowed": "Dine egne innskudd i NPS, i tillegg til 80C",
+      "notAllowed": "Rupier som allerede er regnet under 80C\nArbeidsgiverens andel"
+    },
+    "in_nps_employer": {
+      "allowed": "Det arbeidsgiveren din betaler inn i din NPS, i begge regimer",
+      "notAllowed": "Dine egne innskudd"
+    },
+    "in_education_loan": {
+      "allowed": "Renter på et banklån til studier etter klasse 12\nI opptil åtte år",
+      "notAllowed": "Avdrag på selve lånet\nLån fra familie"
+    },
+    "in_deposit_interest": {
+      "allowed": "Renter på sparekonto, allerede i den andre inntekten din\nFra 60 år, alle renter på innskudd",
+      "notAllowed": "Fastrenteinnskudd før 60 år\nObligasjoner"
+    },
+    "in_illness": {
+      "allowed": "Kreft, nyresvikt og andre oppførte sykdommer, med spesialistens resept\nDin egen eller en forsørgets, en forelder medregnet",
+      "notAllowed": "Vanlig sykdom\nDet forsikring betalte"
+    },
+    "in_donations": {
+      "allowed": "Godkjente veldedige organisasjoner, via bank, med skjema 114",
+      "notAllowed": "Kontanter over ₹2 000\nVarer og mat"
+    },
+    "in_donations_full": {
+      "allowed": "PM CARES, statsministerens og regionsministrenes nødhjelpsfond",
+      "notAllowed": "Kontanter over ₹2 000"
+    },
+    "in_professional_tax": {
+      "allowed": "Delstatsskatt trukket fra lønnen din",
+      "notAllowed": "Inntektsskatt og EPF"
+    },
+    "in_child_allowance": {
+      "allowed": "Tillegg arbeidsgiveren betaler for to barn: opptil ₹3 000 i måneden hver for skole, ₹9 000 for internat",
+      "notAllowed": "Skolepenger uten tillegg"
+    },
+    "cn_basic": {
+      "allowed": "Alle, for hele året",
+      "notAllowed": ""
+    },
+    "cn_children": {
+      "allowed": "Hvert barn fra fødselen til heltidsstudiene er ferdige, per måned",
+      "notAllowed": ""
+    },
+    "cn_elders": {
+      "allowed": "Ett beløp for begge foreldre, delt med søsken",
+      "notAllowed": ""
+    },
+    "cn_rent": {
+      "allowed": "Et fast beløp etter by, uansett leie",
+      "notAllowed": ""
+    },
+    "cn_loan": {
+      "allowed": "Et fast beløp i måneden, uansett renter",
+      "notAllowed": ""
+    },
+    "cn_study": {
+      "allowed": "Et gradsstudium i Kina per måned\nEt sertifikat på den offisielle listen, én gang",
+      "notAllowed": ""
+    },
+    "cn_bonus": {
+      "allowed": "Bonusen som utbetales én gang i året (全年一次性奖金), skattlagt for seg når det koster mindre",
+      "notAllowed": "Månedlige og kvartalsvise bonuser: de er lønn"
+    },
+    "cn_contributions": {
+      "allowed": "Din egen andel av pensjon, helse, arbeidsledighet og boligfond\nSatsene varierer fra by til by: bruk tallet fra lønnsslippen",
+      "notAllowed": "Arbeidsgiverens andel"
+    },
+    "cn_pension": {
+      "allowed": "Innbetalt til 个人养老金-kontoen din i år",
+      "notAllowed": "Andre pensjonsprodukter"
+    },
+    "cn_illness": {
+      "allowed": "Kostnader innenfor listen til den offentlige forsikringen som du betalte selv\nFor deg, ektefellen din eller barn under 18 år, én person om gangen",
+      "notAllowed": "Poster utenfor listen\nForeldrenes regninger"
+    },
+    "cn_health_insurance": {
+      "allowed": "En polise med en skattekode (税优识别码)",
+      "notAllowed": "All annen helseforsikring"
+    },
+    "cn_annuity": {
+      "allowed": "Din egen andel av en bedrifts- eller bransjeannuitet, på lønn opptil tre gjennomsnittslønner i byen din",
+      "notAllowed": "Arbeidsgiverens andel"
+    },
+    "cn_donations": {
+      "allowed": "Gjennom en kvalifisert veldedig organisasjon eller et offentlig kontor, med kvittering",
+      "notAllowed": "Gaver rett til en person"
+    },
+    "nz_earner": {
+      "allowed": "En middels inntekt, uten familiefradrag eller ytelse",
+      "notAllowed": ""
+    },
+    "nz_donations": {
+      "allowed": "Skoler, barnehager, kirker og godkjente veldedige organisasjoner, $5 eller mer hver\nUtbetales selv om du ikke skylder skatt",
+      "notAllowed": "Skole- og kursavgifter, loddbilletter og varer\nGaver via lønnen"
+    },
+    "nz_family_boost": {
+      "allowed": "Avgifter til et lisensiert senter for tidlig barndom, krevd hvert kvartal",
+      "notAllowed": "Avgifter Childcare Subsidy betaler\nGaver til senteret"
+    },
+    "nz_income_protection": {
+      "allowed": "Dekning der utbetalingen er skattepliktig",
+      "notAllowed": "Livsforsikring"
+    },
+    "nz_tax_agent": {
+      "allowed": "Et gebyr for å lage skattemeldingen din\nRenter du betalte til Inland Revenue",
+      "notAllowed": "Gebyrer"
+    },
+    "nz_investment_costs": {
+      "allowed": "Renter på et lån til aksjer\nProvisjon på renter eller utbytte",
+      "notAllowed": "Bankgebyrer og renter på boliglån"
+    },
+    "nz_imputation": {
+      "allowed": "Fradrag på utbytte fra New Zealand, også i den andre inntekten din\nUtbetales aldri: det som er til overs, går videre til neste år",
+      "notAllowed": "Utenlandsk utbytte"
+    },
+    "jp_disaster": {
+      "allowed": "Fjerning av rusk og reparasjoner etter storm, jordskjelv eller snø, innen ett år",
+      "notAllowed": "Det forsikring betalte"
+    },
+    "th_gpf": {
+      "allowed": "Dine egne innskudd som statsansatt (กบข.)",
+      "notAllowed": "Statens innskudd"
+    },
+    "th_spouse_life": {
+      "allowed": "En polise på ti år eller mer for en ektefelle uten inntekt, gift hele året",
+      "notAllowed": "En ektefelle som tjener penger: de krever det selv"
+    },
+    "de_spouse_work": {
+      "allowed": "Pendling, dager hjemme, utstyr og kurs for den andre personen i din skattemelding",
+      "notAllowed": "Dine egne kostnader, som har egne rader"
+    },
+    "de_riester": {
+      "allowed": "Dine egne innbetalinger, uten statlige tilskudd\nEn avtale fra før 2027: nyere har andre grenser, som ikke regnes ut her",
+      "notAllowed": "En avtale uten attest\nBasispensjonen (Rürup)"
+    },
+    "pl_internet_last": {
+      "allowed": "Internett hjemme eller på mobil på en regning, hvis du først krevde det for 2026",
+      "notAllowed": "Et første krav: fradraget er avsluttet\nRuteren og installasjonen"
+    },
+    "fr_spouse_costs": {
+      "allowed": "Pendling, etter den offisielle satsen\nMåltider borte fra hjemmet, arbeidsklær og kurs",
+      "notAllowed": "Mer enn 40 km hver vei uten grunn\nDet arbeidsgiveren betalte tilbake"
+    },
+    "mx_subsidy": {
+      "allowed": "Månedene lønnsslippene dine viser et, for lav lønn",
+      "notAllowed": "Måneder med høyere lønn"
+    },
+    "mx_business_income": {
+      "allowed": "Honorarer og salg med en CFDI",
+      "notAllowed": "Inntekt under RESICO, som har en egen skattemelding"
+    },
+    "ph_donations_full": {
+      "allowed": "Statens prioriterte prosjekter\nGodkjente frivillige organisasjoner når attesten sier det",
+      "notAllowed": "Andre gaver til godkjente veldedige organisasjoner"
+    },
+    "es_disabled_family": {
+      "allowed": "Hvert barn eller hver forelder av deg med attest, mens du jobber eller får en ytelse\nHalvparten hver for barn begge foreldrene krever for\nUtbetales selv om du ikke skylder skatt",
+      "notAllowed": ""
+    },
+    "us_scholarship": {
+      "allowed": "Kontantgaver til en stipendgruppe på delstatens liste",
+      "notAllowed": "Gaver i en delstat som ikke har sluttet seg til\nSamme gave krevd som en gave\nDet et skattefradrag fra delstaten allerede gir tilbake"
+    },
+    "id_borne": {
+      "allowed": "Lønn opptil Rp10 millioner i måneden i bransjene den dekker\nArbeidsgiveren din legger det til lønnen din",
+      "notAllowed": ""
+    },
+    "kr_insurance_disabled": {
+      "allowed": "En polise bare for funksjonshemmede, for deg eller en forsørget",
+      "notAllowed": "Samme premie regnet med ovenfor"
+    },
+    "kr_religious": {
+      "allowed": "Kirker, templer og andre religiøse organer",
+      "notAllowed": "Offergaver uten kvittering"
+    },
+    "se_rental_income": {
+      "allowed": "Leie for ditt eget hus eller din egen fritidsbolig: 40 000 kr og en femtedel av det forblir skattefritt",
+      "notAllowed": "En borettslagsleilighet, der månedsavgiften teller i stedet for femtedelen"
+    },
+    "ie_widowed_parent": {
+      "allowed": "En forelder med et barn hjemme, i de fem årene etter at en ektefelle døde",
+      "notAllowed": ""
+    },
+    "it_pay_bonus": {
+      "allowed": "Ansatte som ikke fikk disse bonusene i lønnen\nUtbetales selv om du ikke skylder skatt",
+      "notAllowed": ""
+    },
+    "de_alimony": {
+      "allowed": "Underhold, med samtykke på Anlage U\nDeres grunnleggende helseforsikring kommer i tillegg og teller ikke med her",
+      "notAllowed": "Barnebidrag"
+    },
+    "it_alimony": {
+      "allowed": "Regelmessige betalinger en domstol har fastsatt",
+      "notAllowed": "Barnebidrag\nÉn engangssum"
+    },
+    "it_disabled_care": {
+      "allowed": "Sykepleiere, terapeuter, omsorgspersonell, fastleger og medisin, for deg eller nær familie",
+      "notAllowed": "Spesialister og operasjoner: de er legeutgifter"
+    },
+    "it_music": {
+      "allowed": "Konservatorier, kor, korps og registrerte musikkskoler, fra 5 til 18 år",
+      "notAllowed": "Privattimer\nEn inntekt over €36 000"
+    },
+    "it_agent": {
+      "allowed": "Honoraret for kjøp av hovedboligen din",
+      "notAllowed": "En bolig du leier ut eller en andrebolig"
+    },
+    "it_funeral": {
+      "allowed": "Begravelsen til hvem som helst, opptil grensen for hver",
+      "notAllowed": "En grav kjøpt på forhånd"
+    },
+    "it_aids": {
+      "allowed": "Rullestoler, heiser, og telefoner eller datamaskiner som hjelper",
+      "notAllowed": "Byggearbeid som også kreves som oppussing"
+    },
+    "ca_caregiver": {
+      "allowed": "Et barn med funksjonshemming eller en voksen slektning som er avhengig av deg",
+      "notAllowed": ""
+    },
+    "any_business_income": {
+      "allowed": "Betalinger fra kunder, salg og provisjoner\nAlt virksomheten din tjente i året",
+      "notAllowed": "Lønnen din\nLån og dine egne penger satt inn"
+    },
+    "br_business_expense": {
+      "allowed": "Leie, strøm, telefon, rekvisita og ansatte til arbeidet ditt",
+      "notAllowed": "Drivstoff, transport og parkering, med mindre du er salgsrepresentant\nUtstyr og leasing\nPrivate utgifter"
+    },
+    "fr_rental_expense": {
+      "allowed": "Reparasjoner, forbedringer av en bolig, forsikring, eiendomsskatt og meglergebyrer\nRenter på lånet, så langt leien dekker dem",
+      "notAllowed": "Renter utover leien: de venter på senere leie\nBygging eller utvidelse\nAvdrag på selve lånet"
+    },
+    "br_rental_expense": {
+      "allowed": "Eiendomsskatt (IPTU) og felleskostnader du betalte\nGebyrer til megler, plattform og innkreving",
+      "notAllowed": "Reparasjoner, forsikring og forbedringer\nRenter og avdrag på lån"
+    },
+    "tr_business_income": {
+      "allowed": "Betalinger fra kunder, salg og provisjoner\nAlt virksomheten din tjente i året",
+      "notAllowed": "Lønnen din\nOverskudd etter den enkle metoden (basit usul)\nInntekt fra innhold eller apper via bankkontoen som trekker 15 %"
+    },
+    "tr_rental_expense": {
+      "allowed": "Reparasjoner, forsikring, eiendomsskatt og meglergebyrer\n5 % av det én utleid bolig kostet deg, i fem år, og leien du selv betaler for boligen din, opptil leien du mottar",
+      "notAllowed": "Renter på lån\nForbedringer"
+    },
+    "any_business_expense": {
+      "allowed": "Kostnader bare for virksomheten\nProgramvare, rekvisita, annonser, reiser til kunder",
+      "notAllowed": "Private utgifter\nBøter"
+    },
+    "no_rental_income": {
+      "allowed": "Leie fra en eiendom du ikke bor i\nKorttidsutleie av egen bolig eller fritidsbolig, under 30 dager: før inn 85 % av det som er over 15 000 kr, og ingen kostnader",
+      "notAllowed": "En del av egen bolig som leies ut lenger, når du selv bruker minst halvparten: det er skattefritt"
+    },
+    "any_rental_income": {
+      "allowed": "Leie mottatt i året",
+      "notAllowed": "Depositum som skal tilbakebetales\nPenger fra salg av eiendommen"
+    },
+    "vn_rental_income": {
+      "allowed": "Leie mottatt i året",
+      "notAllowed": "Korte opphold: de teller som virksomhet\nDepositum som skal tilbakebetales"
+    },
+    "cn_rental_income": {
+      "allowed": "Leie mottatt i året, minus skattene du betalte av den",
+      "notAllowed": "Depositum som skal tilbakebetales\nPenger fra salg av eiendommen"
+    },
+    "cn_repairs": {
+      "allowed": "Reparasjoner med faktura, opptil ¥800 i måneden",
+      "notAllowed": "Forbedringer og møbler"
+    },
+    "ie_rental_expense": {
+      "allowed": "Reparasjoner, forsikring, gebyrer til megler og RTB, og rentene på lånet",
+      "notAllowed": "Local Property Tax\nAvdrag på selve lånet\nForbedringer"
+    },
+    "any_rental_expense": {
+      "allowed": "Reparasjoner, forsikring, eiendomsskatt og meglergebyrer",
+      "notAllowed": "Avdrag på lån, bortsett fra renter der de er tillatt\nForbedringer"
+    }
+  },
+  "groups": {
+    "medical": "Medisinsk",
+    "epf_life": "EPF og livsforsikring",
+    "education": "Utdanning",
+    "sports": "Sport",
+    "parents": "Foreldre",
+    "kr_retirement": "Pensjonssparing og IRP",
+    "th_retirement": "Pensjonssparing",
+    "th_life": "Liv- og helseforsikring",
+    "mx_general": "Generell grense",
+    "tr_schooling": "Utdanning og helse"
+  },
+  "groupNotes": {
+    "medical": {
+      "allowed": "Alvorlig sykdom & fertilitetsbehandling (gifte par)\nNPRA-registrerte vaksiner & tannpleie\nFull helsesjekk, psykisk helse & lærevansker hos barn",
+      "notAllowed": "Kosmetiske inngrep\nVanlige legebesøk ved lett forkjølelse\nReseptfrie kosttilskudd eller vitaminer"
+    },
+    "epf_life": {
+      "allowed": "Obligatoriske og frivillige EPF-bidrag\nPremier på livsforsikring eller familie-takaful\nFrivillige EPF-innskudd innenfor livsforsikringsgrensen",
+      "notAllowed": "Arbeidsgivers andel av EPF-bidrag\nRene helse- eller investeringspoliser\nPremier betalt for foreldre eller søsken"
+    },
+    "education": {
+      "allowed": "Godkjente høyere og faglige studieavgifter (selv)\nJPK-godkjente oppkvalifiserings- og TVET-programmer\nGodkjente kurs (YA2027 legger til undervisning for barn)",
+      "notAllowed": "Ikke-godkjente institusjoner eller hobbyklubber\nBøker, PC-er eller reiseutgifter til eksamen\nKursavgifter refundert av arbeidsgiver"
+    },
+    "sports": {
+      "allowed": "Sportsutstyr, treningsmedlemskap & coaching\nLeie av baner eller sportsfasiliteter\nPåmeldingsavgifter til lisensierte konkurranser (deg selv & familie)",
+      "notAllowed": "Treningsklær eller hverdagsklær\nMotoriserte tohjulssykler (el-sykler)\nIkke-lisensierte sosiale arrangementer"
+    },
+    "parents": {
+      "allowed": "Lege- og tannbehandling i Malaysia for foreldre\nPleier, sykehjem og utgifter til særskilte behov\nKomplette helsesjekker og vaksiner",
+      "notAllowed": "Behandling eller pleie utenfor Malaysia\nVanlige levekostnader eller lommepenger\nVitaminer, kosttilskudd eller briller"
+    },
+    "kr_retirement": {
+      "allowed": "Dine egne innbetalinger til en pensjonssparekonto eller IRP",
+      "notAllowed": "Arbeidsgiverens andel\nEn konto som tilhører ektefellen din"
+    },
+    "th_retirement": {
+      "allowed": "Provident fund, GPF, RMF og National Savings Fund\nLivrenteforsikring bruker det som er igjen",
+      "notAllowed": "Arbeidsgiverens innskudd\nThai ESG, som har sin egen grense"
+    },
+    "th_life": {
+      "allowed": "Din livsforsikring, med helseforsikring innenfor samme grense",
+      "notAllowed": "Forsikringer på barn\nLegeregninger"
+    },
+    "mx_general": {
+      "allowed": "Legeutgifter, briller, helseforsikring, boliglånsrenter, skolebuss, begravelser og gaver deler den",
+      "notAllowed": "Skolepenger, pensjonssparing og kostnader ved funksjonshemming, som har sine egne grenser"
+    },
+    "tr_schooling": {
+      "allowed": "Begge deler deler en tiendedel av inntekten i skattemeldingen din",
+      "notAllowed": "Forsikringspremier, som har en egen grense"
+    }
+  }
+}
