@@ -46,6 +46,8 @@ export function questionSteps(country: TaxCountryRules): TaxSetupStep[] {
     Component: (props: TaxSetupStepProps) => (
       <QuestionStep country={country} step={step} showsReturn={index === 0} {...props} />
     ),
+    asks: (answers, year) =>
+      askedQuestions(step, readAnswers(country.questions ?? [], answers), year).length > 0,
   }));
 }
 

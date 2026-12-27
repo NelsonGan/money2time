@@ -110,31 +110,38 @@ export const philippines = defineCountry({
     const bonuses = a.job === 'government' ? 2 : 1;
     const month = (c: TaxContext) => c.income.salary / (12 + bonuses);
 
-    const pay: TaxLine[] = employed
-      ? [
-          statement('ph_bonus', 'bonus', 90_000, {
-            assumed: (c) => bonuses * month(c),
-            official: '13th month pay and other benefits (Form 2316)',
-            law: 'Tax Code s. 32(B)(7)(e)',
-          }),
-          statement('ph_contributions', 'globe-shield', null, {
-            assumed: (c) =>
-              Math.min(c.income.salary, 12 * contributions(month(c), a.job === 'government')),
-            official: 'SSS, GSIS, PHIC and Pag-IBIG contributions (Form 2316)',
-            law: 'Tax Code s. 32(B)(7)(f)',
-          }),
-          statement('ph_union', 'certificate', null, {
-            official: 'Union dues (Form 2316)',
-            law: 'Tax Code s. 32(B)(7)(f)',
-            more: true,
-          }),
-          statement('ph_small_benefits', 'tip-jar', null, {
-            official: 'De minimis benefits (Form 2316)',
-            law: 'RR 29-2025',
-            more: true,
-          }),
-        ]
-      : [];
+    // Left out of taxable pay by the employer. At the minimum wage all of it is.
+    const byEmployer = { rule: 'ph_payroll' } as const;
+    const pay: TaxLine[] =
+      employed && a.job !== 'minimum'
+        ? [
+            statement('ph_bonus', 'bonus', 90_000, {
+              ...byEmployer,
+              assumed: (c) => bonuses * month(c),
+              official: '13th month pay and other benefits (Form 2316)',
+              law: 'Tax Code s. 32(B)(7)(e)',
+            }),
+            statement('ph_contributions', 'globe-shield', null, {
+              ...byEmployer,
+              assumed: (c) =>
+                Math.min(c.income.salary, 12 * contributions(month(c), a.job === 'government')),
+              official: 'SSS, GSIS, PHIC and Pag-IBIG contributions (Form 2316)',
+              law: 'Tax Code s. 32(B)(7)(f)',
+            }),
+            statement('ph_union', 'certificate', null, {
+              ...byEmployer,
+              official: 'Union dues (Form 2316)',
+              law: 'Tax Code s. 32(B)(7)(f)',
+              more: true,
+            }),
+            statement('ph_small_benefits', 'tip-jar', null, {
+              ...byEmployer,
+              official: 'De minimis benefits (Form 2316)',
+              law: 'RR 29-2025',
+              more: true,
+            }),
+          ]
+        : [];
     const taxedPay = (c: TaxContext) =>
       a.job === 'minimum'
         ? 0
@@ -144,12 +151,14 @@ export const philippines = defineCountry({
     const costs = (c: TaxContext) => c.claimed('business_expense') + c.claimed('rental_expense');
     const eight = (c: TaxContext) =>
       trading && a.regime === 'eight' && sales(c) + c.income.other <= FLAT_LIMIT;
-    /** Two fifths of sales instead of costs, also once sales are too high for the flat 8%. */
-    const standard = (c: TaxContext) => (trading && !itemised && !eight(c) ? 0.4 * sales(c) : 0);
+    /** Two fifths of sales instead of costs, for someone who chose that. */
+    const standard = (c: TaxContext) => (a.regime === 'standard' ? 0.4 * sales(c) : 0);
+    // Above the limit of the flat 8%, costs come off: the 40% has to be chosen in the first
+    // quarter's return (RR 8-2018, s. 8).
     const profit = (c: TaxContext) =>
-      itemised
-        ? Math.max(0, sales(c) - costs(c) - c.value('ph_donations') - c.value('ph_donations_full'))
-        : sales(c) - standard(c);
+      a.regime === 'standard'
+        ? sales(c) - standard(c)
+        : Math.max(0, sales(c) - costs(c) - c.value('ph_donations') - c.value('ph_donations_full'));
     const taxable = (c: TaxContext) => taxedPay(c) + (eight(c) ? 0 : profit(c) + c.income.other);
     /** The flat 8% on sales; only without a salary does it leave the first 250,000 out. */
     const flat = (c: TaxContext) => {
@@ -166,9 +175,13 @@ export const philippines = defineCountry({
     });
     return {
       lines: [
-        ...incomeLines(a.incomeTypes).filter(
-          ({ key }) => itemised || (key !== 'business_expense' && key !== 'rental_expense'),
-        ),
+        ...incomeLines(a.incomeTypes)
+          .filter((line) => a.regime !== 'standard' || line.entryType === 'income')
+          .map((line) =>
+            a.regime === 'eight' && line.entryType === 'expense'
+              ? { ...line, copyKey: `ph_${line.key}` }
+              : line,
+          ),
         pera,
         ...pay,
         ...(itemised
@@ -179,13 +192,13 @@ export const philippines = defineCountry({
                 law: 'Tax Code s. 34(H)(1)',
               }),
               donation('ph_donations_full', null, {
-                official: 'Contributions deductible in full (Schedule 4)',
+                official: 'Charitable and Other Contributions (Schedule 4)',
                 law: 'Tax Code s. 34(H)(2)',
                 more: true,
               }),
             ]
           : []),
-        ...(trading && !itemised
+        ...(trading && a.regime === 'standard'
           ? [auto('ph_standard', 'taxes', 0, { autoOf: standard, law: 'Tax Code s. 34(L)' })]
           : []),
         ...(trading && a.regime === 'eight' && !employed

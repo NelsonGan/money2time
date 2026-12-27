@@ -5,10 +5,14 @@ import { taxExample } from '../../helpers/taxExample';
 /** Tax for 2026-27: every total is what both official calculators give, rounded to ten rupees (27 December 2026). */
 const inr = (example: Parameters<typeof taxExample>[2], year = 2026) =>
   taxExample(india, year, example);
-const both = (example: Parameters<typeof taxExample>[2]) =>
-  (['new', 'old', 'best'] as const).map(
-    (regime) => inr({ ...example, answers: { ...example.answers, regime } }).taxPayable,
-  );
+/** What either regime and the cheaper one cost: the new one has no line for most claims. */
+const both = ({ answers, income, claims = {} }: Parameters<typeof taxExample>[2]) =>
+  (['new', 'old', 'best'] as const).map((regime) => {
+    const given = { ...india.defaultAnswers(), ...answers, regime };
+    const known = new Set(india.rules(2026, given)?.lines.map(({ key }) => key));
+    const counted = Object.entries(claims).filter(([key]) => known.has(key));
+    return inr({ answers: given, income, claims: Object.fromEntries(counted) }).taxPayable;
+  });
 
 it('uses the cheaper regime', () => {
   expect(both({ income: { salary: 600_000 } })).toEqual([0, 23_400, 0]);
@@ -23,7 +27,7 @@ it('uses the cheaper regime', () => {
 
 it('works out rent allowance, savings and health cover in the old regime', () => {
   const example = {
-    answers: { basic: 750_000, hra: 300_000, seniorParents: true },
+    answers: { basic: 750_000, hra: 300_000, metro: true, seniorParents: true },
     income: { salary: 1_500_000 },
     claims: {
       in_rent: 300_000,
@@ -116,7 +120,7 @@ it('goes by the patient’s age for a serious illness, and bars rent beside one�
 
 it('measures the ten percent for gifts before gifts to national funds', () => {
   const estimate = inr({
-    answers: { regime: 'old', basic: 1_000_000, hra: 400_000, seniorParents: true },
+    answers: { regime: 'old', basic: 1_000_000, hra: 400_000, metro: true, seniorParents: true },
     income: { salary: 2_400_000 },
     claims: {
       in_rent: 420_000,
@@ -152,4 +156,54 @@ it('takes a loss in the books off rent and other income, not off pay', () => {
       claims: { business_expense },
     }).taxPayable;
   expect(paid(300_000)).toBe(paid(0));
+});
+
+// Every claim checked against the law once more, 27 December 2026.
+it('raises the health limit for a spouse of 60, whatever one’s own age', () => {
+  const tax = (seniorSpouse: boolean) =>
+    inr({
+      answers: { regime: 'old', seniorSpouse },
+      income: { salary: 1_200_000 },
+      claims: { in_health: 45_000 },
+    }).taxPayable;
+  expect(tax(false)).toBe(156_000);
+  expect(tax(true)).toBe(149_760);
+});
+
+it('counts a relative’s disability only for what was spent on them', () => {
+  const tax = (spent: number) =>
+    inr({
+      answers: { regime: 'old', dependant: 'some' },
+      income: { salary: 1_200_000 },
+      claims: { in_dependant_care: spent },
+    }).taxPayable;
+  expect(tax(0)).toBe(163_800);
+  expect(tax(90_000)).toBe(140_400);
+});
+
+it('frees no more deposit interest than was declared', () => {
+  const tax = (other: number) =>
+    inr({
+      answers: { regime: 'old' },
+      income: { salary: 1_200_000, other },
+      claims: { in_deposit_interest: 10_000 },
+    }).taxPayable;
+  expect(tax(0)).toBe(163_800);
+  expect(tax(10_000)).toBe(163_800);
+});
+
+it('adds the interest on a first home above the ordinary limit', () => {
+  const estimate = inr({
+    answers: { regime: 'old' },
+    income: { salary: 1_200_000 },
+    claims: { in_home_loan: 200_000, in_first_home_loan: 170_000 },
+  });
+  // 12,500 and a fifth of 300,000, with the cess.
+  expect(estimate).toMatchObject({ chargeableIncome: 800_000, taxPayable: 75_400 });
+});
+
+it('asks and offers nothing of the old regime to someone in the new one', () => {
+  const lines = india.rules(2026, { regime: 'new', dependant: 'some' })?.lines;
+  expect(lines?.filter((line) => line.rule === 'in_old')).toEqual([]);
+  expect(lines?.map(({ key }) => key)).toEqual(['in_nps_employer', 'in_standard', 'in_rebate']);
 });

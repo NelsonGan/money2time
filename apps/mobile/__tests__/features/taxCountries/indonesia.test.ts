@@ -98,3 +98,27 @@ it('takes the smaller expense off a pension, and no contributions', () => {
   const estimate = id({ answers: { pensioner: true }, income: { salary: 120_000_000 } });
   expect(estimate.taxPayable).toBe(3_540_000);
 });
+
+// Every claim checked against the law once more, 27 December 2026.
+it('has the State pay the tax on one’s own pay only', () => {
+  const couple = (spouse: number) =>
+    id({
+      answers: { borne: true, marital: 'added', spousePay: true },
+      income: { salary: 120_000_000, spouse },
+    });
+  expect(couple(300_000_000)).toMatchObject({ rebates: 2_608_800, taxPayable: 37_720_700 });
+  expect(couple(500_000_000).rebates).toBe(2_608_800);
+  const next = indonesia.rules(2027, { borne: true })?.lines.map(({ key }) => key);
+  expect(next).not.toContain('id_borne');
+});
+
+it('shares one tax between a couple who each file, as in the tax office’s example', () => {
+  // Net income of 200 and 300 million, one child.
+  const share = (own: number, spouseNet: number) =>
+    id({
+      answers: { incomeTypes: [], marital: 'split', dependants: 1, spouseNet },
+      income: { other: own },
+    }).taxPayable;
+  expect(share(200_000_000, 300_000_000)).toBe(25_900_000);
+  expect(share(300_000_000, 200_000_000)).toBe(38_850_000);
+});

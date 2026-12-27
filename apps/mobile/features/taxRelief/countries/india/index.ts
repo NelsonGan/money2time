@@ -1,3 +1,4 @@
+import type { TaxAnswers } from '../../lib/questions';
 import type { TaxContext, TaxLine } from '../../lib/rules';
 import {
   auto,
@@ -65,6 +66,8 @@ const DISABILITY = { none: 0, some: 75_000, severe: 125_000 };
 const toTen = (amount: number) => Math.round(Math.floor(amount + 1e-6) / 10 + 1e-9) * 10;
 
 type Regime = 'new' | 'old';
+/** The new regime takes almost no claims, so nothing about them is asked with it. */
+const canBeOld = (a: TaxAnswers) => a.regime !== 'new';
 
 /** India (Income Tax Department): both regimes worked out, and the cheaper one used. */
 export const india = defineCountry({
@@ -117,19 +120,34 @@ export const india = defineCountry({
           type: 'choice',
           options: ['none', 'some', 'severe'],
           initial: 'none',
+          when: canBeOld,
         },
       ],
     },
     {
       key: 'family',
       questions: [
-        { key: 'seniorParents', copy: 'in_senior_parents', type: 'yes_no', initial: false },
+        {
+          key: 'seniorSpouse',
+          copy: 'in_senior_spouse',
+          type: 'yes_no',
+          initial: false,
+          when: canBeOld,
+        },
+        {
+          key: 'seniorParents',
+          copy: 'in_senior_parents',
+          type: 'yes_no',
+          initial: false,
+          when: canBeOld,
+        },
         {
           key: 'dependant',
           copy: 'in_dependant',
           type: 'choice',
           options: ['none', 'some', 'severe'],
           initial: 'none',
+          when: canBeOld,
         },
       ],
     },
@@ -152,13 +170,14 @@ export const india = defineCountry({
           unit: 'money',
           initial: 0,
           max: 1_000_000_000,
-          when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('salary'),
+          when: (a) =>
+            canBeOld(a) && Array.isArray(a.incomeTypes) && a.incomeTypes.includes('salary'),
         },
         {
           key: 'metro',
           copy: 'in_metro',
           type: 'yes_no',
-          initial: true,
+          initial: false,
           when: (a) => Number(a.hra) > 0,
         },
         {
@@ -175,7 +194,9 @@ export const india = defineCountry({
     const employed = a.incomeTypes.includes('salary');
     const letting = a.incomeTypes.includes('rental');
     const senior = a.age !== 'under60';
-    const oldOnly = { rule: 'in_old' } as const;
+    /** Lines of the old regime, said so while either may win and left out of the new one. */
+    const oldOnly = a.regime === 'best' ? ({ rule: 'in_old' } as const) : {};
+    const inOld = (lines: TaxLine[]) => (a.regime === 'new' ? [] : lines);
 
     /** Basic pay with dearness allowance; half of the salary until it is entered. */
     const basic = (c: TaxContext) => a.basic || 0.5 * c.income.salary;
@@ -288,7 +309,7 @@ export const india = defineCountry({
         official: '80CCD(1B): contribution to NPS',
         law: 's. 124(3) (80CCD(1B))',
       }),
-      statement('in_health', 'health-insurance', senior ? 50_000 : 25_000, {
+      statement('in_health', 'health-insurance', senior || a.seniorSpouse ? 50_000 : 25_000, {
         ...oldOnly,
         official: '80D: health insurance, self and family',
         law: 's. 126 (80D)',
@@ -305,14 +326,43 @@ export const india = defineCountry({
       }),
       statement('in_deposit_interest', 'bank', senior ? 50_000 : 10_000, {
         ...oldOnly,
+        // Of interest that was declared (s. 153, 1).
+        capOf: (c) => c.income.other,
         official: senior ? '80TTB: interest on deposits' : '80TTA: interest on savings account',
         law: senior ? 's. 153 (80TTB)' : 's. 153 (80TTA)',
       }),
-      // By the patient's age, who may be a parent.
-      expense('in_illness', 'hospital', senior || a.seniorParents ? 100_000 : 40_000, {
+      // By the patient's age, who may be a spouse or a parent.
+      expense(
+        'in_illness',
+        'hospital',
+        senior || a.seniorSpouse || a.seniorParents ? 100_000 : 40_000,
+        {
+          ...oldOnly,
+          official: '80DDB: medical treatment of a specified disease',
+          law: 's. 128 (80DDB)',
+          more: true,
+        },
+      ),
+      ...(a.dependant === 'none'
+        ? []
+        : [
+            // Only what was spent on them, unlike one's own disability (s. 127, 1).
+            expense('in_dependant_care', 'hearing-aid', DISABILITY[a.dependant], {
+              ...oldOnly,
+              official: '80DD: maintenance and treatment of a dependant with a disability',
+              law: 's. 127 (80DD)',
+            }),
+          ]),
+      statement('in_first_home_loan', 'home-insurance', 150_000, {
         ...oldOnly,
-        official: '80DDB: medical treatment of a specified disease',
-        law: 's. 128 (80DDB)',
+        official: '80EEA: interest on loan for a first house property',
+        law: 's. 131 (80EEA)',
+        more: true,
+      }),
+      statement('in_vehicle_loan', 'ev-charger', 150_000, {
+        ...oldOnly,
+        official: '80EEB: interest on loan for an electric vehicle',
+        law: 's. 132 (80EEB)',
         more: true,
       }),
     ];
@@ -322,7 +372,7 @@ export const india = defineCountry({
       law: 's. 133 (80G)',
       more: true,
     });
-    const fixed = DISABILITY[a.disability] + DISABILITY[a.dependant];
+    const fixed = DISABILITY[a.disability];
     const beforeGifts = (c: TaxContext) =>
       Math.max(
         0,
@@ -341,10 +391,12 @@ export const india = defineCountry({
     });
     /** Rent without a house rent allowance (80GG). */
     const rentDeduction = (c: TaxContext) => {
-      // Nor for someone who lives in a home of their own.
-      if (a.hra > 0 || c.claimed('in_home_loan') > 0) return 0;
-      const income = beforeGifts(c) - allGifts(c);
-      return between(0, rentPaid(c) - 0.1 * income, Math.min(60_000, 0.25 * income));
+      if (a.hra > 0) return 0;
+      // Nor beside the interest on a home of your own: the larger of the two counts.
+      const onHome = c.value('in_home_loan') + c.value('in_first_home_loan');
+      const income = beforeGifts(c) + onHome - allGifts(c);
+      const allowed = between(0, rentPaid(c) - 0.1 * income, Math.min(60_000, 0.25 * income));
+      return Math.max(0, allowed - onHome);
     };
     const rent = expense('in_rent', 'apartment', null, {
       rule: 'in_rent',
@@ -418,13 +470,9 @@ export const india = defineCountry({
             key !== 'rental_expense' && !(key === 'business_expense' && a.trade !== 'books'),
         ),
         ...letLines,
-        ...professional,
-        homeLoan,
+        ...inOld([...professional, homeLoan]),
         ...employerPension,
-        ...chapter,
-        fullGifts,
-        gifts,
-        rent,
+        ...inOld([...chapter, fullGifts, gifts, rent]),
         ...(employed
           ? [
               auto('in_standard', 'briefcase', 75_000, {
@@ -438,7 +486,7 @@ export const india = defineCountry({
           ? [
               auto('in_disability', 'hearing-aid', fixed, {
                 autoOf: (c) => (best(c).regime === 'old' ? fixed : 0),
-                law: 's. 127, 154 (80DD, 80U)',
+                law: 's. 154 (80U)',
               }),
             ]
           : []),

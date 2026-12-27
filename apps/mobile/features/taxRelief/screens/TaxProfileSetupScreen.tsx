@@ -88,12 +88,16 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
   );
   const [query, setQuery] = useState('');
 
-  const steps = useMemo(() => {
-    // Before a country is picked, count the first supported one's steps, so
-    // the progress bar does not grow once one is.
-    const countrySteps = (country ?? TAX_COUNTRIES[0])?.setupSteps.map((step) => step.key) ?? [];
-    return ['country', 'year', ...countrySteps, 'review'];
-  }, [country]);
+  // Before a country is picked, count the first supported one's steps, so the
+  // progress bar does not grow once one is.
+  const setupSteps = useMemo(
+    () =>
+      (country ?? TAX_COUNTRIES[0])?.setupSteps.filter(
+        (step) => step.asks?.(answers, activeYear) ?? true,
+      ) ?? [],
+    [country, answers, activeYear],
+  );
+  const steps = ['country', 'year', ...setupSteps.map((step) => step.key), 'review'];
   const [stepIndex, setStepIndex] = useState(0);
   const stepKey = steps[Math.min(stepIndex, steps.length - 1)] ?? 'country';
   const countryStep = country?.setupSteps.find((step) => step.key === stepKey);
@@ -484,7 +488,7 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
             <Text variant="display">{I18n.t('tax_relief.edit_profile')}</Text>
             <View className="h-5" />
             {renderName()}
-            {country?.setupSteps.map((step) => {
+            {setupSteps.map((step) => {
               const Step = step.Component as React.ComponentType<TaxSetupStepProps>;
               return (
                 <View key={step.key}>

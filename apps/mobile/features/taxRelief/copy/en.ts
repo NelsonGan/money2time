@@ -195,6 +195,7 @@ const en = {
       'Comes off your income for municipal and church tax, so it is worth about a quarter of the amount.',
     dk_interest:
       'Comes off your income for municipal and church tax, with a small extra credit up to a yearly limit.',
+    ph_payroll: 'Your employer has already left it out of your taxable pay.',
     br_full_tax:
       'Comes off your tax in the full model, when your claims add up to more than the flat twenty percent discount.',
     br_full:
@@ -1100,7 +1101,7 @@ const en = {
     },
     ph_regime: {
       title: 'How is your business taxed?',
-      info: 'Chosen in the first quarter, for the whole year. Above ₱3 million of sales the 8% rate does not apply, and the ordinary rates do. With the other two, you also pay the 3% percentage tax each quarter unless you are VAT-registered. Homes let for up to ₱15,000 a month are free of it.',
+      info: 'Chosen in the first quarter, for the whole year. Above ₱3 million of sales the 8% rate ends: the ordinary rates then apply to sales less costs. With the other two, you also pay the 3% percentage tax each quarter unless you are VAT-registered. Homes let for up to ₱15,000 a month are free of it.',
       options: {
         eight: '8% of sales',
         standard: 'Standard deduction, 40% of sales',
@@ -1364,7 +1365,7 @@ const en = {
     },
     in_trade: {
       title: 'How is your business taxed?',
-      info: 'A small business may take a set share of its receipts as profit, without books: professions up to ₹50 lakh, others up to ₹2 crore, or ₹75 lakh and ₹3 crore with at most 5% in cash. Above that, books are needed.',
+      info: 'A small business may take a set share of its receipts as profit, without books: professions up to ₹50 lakh, others up to ₹2 crore, or ₹75 lakh and ₹3 crore with at most 5% in cash. The professions are law, medicine, engineering, architecture, accounts, technical consulting, interior design, IT, company secretary and film. Commission and agency work needs books.',
       options: {
         profession: 'Profession, 50% of receipts',
         online: 'Trade paid by bank, 6%',
@@ -1387,6 +1388,9 @@ const en = {
         some: '40% or more',
         severe: '80% or more',
       },
+    },
+    in_senior_spouse: {
+      title: 'Is your spouse 60 or older?',
     },
     in_senior_parents: {
       title: 'Is one of your parents 60 or older?',
@@ -1528,13 +1532,18 @@ const en = {
     },
     id_marital: {
       title: 'Marital status on 1 January',
-      info: 'A wife with one employer keeps her own final tax. Her income is added when she has a business or several employers.',
+      info: 'A wife with one employer keeps her own final tax. Her income is added when she has a business or several employers. When you each file a return, for separate property (PH) or by a wife’s choice (MT), one tax on both incomes is shared by income.',
       options: {
         single: 'Single',
         apart: 'Married, my spouse’s income is not added',
         wife: 'Married woman, on my own pay',
         added: 'Married, both incomes on one return',
+        split: 'Married, and we each file a return',
       },
+    },
+    id_spouse_net: {
+      title: 'Your spouse’s net income for the year',
+      info: 'After job expense and pension contributions, as on their own return.',
     },
     id_spouse_pay: {
       title: 'Is the other income from a job?',
@@ -3684,7 +3693,8 @@ const en = {
     },
     id_zakat: {
       title: 'Zakat',
-      allowed: 'Zakat on income or wealth through BAZNAS or a listed LAZ, with a receipt',
+      allowed:
+        'Zakat on income or wealth through BAZNAS or a listed LAZ, with a receipt\nNo more than your religion requires',
       not_allowed: 'Infak and sedekah\nZakat given straight to people, or already on your BPA1',
     },
     id_religious: {
@@ -4395,7 +4405,24 @@ const en = {
     },
     in_disability: {
       title: 'Disability',
-      allowed: 'You, or a relative you support, with a certificate',
+      allowed: 'You, with a certificate',
+    },
+    in_dependant_care: {
+      title: 'Care of a disabled relative',
+      allowed:
+        'Treatment, nursing, training and rehabilitation you paid for\nAn approved insurance scheme for them',
+      not_allowed: 'A relative without a certificate, or who claims for themselves',
+    },
+    in_first_home_loan: {
+      title: 'Extra interest on a first home',
+      allowed:
+        'Interest above the limit for a home loan, on a loan approved from April 2019 to March 2022\nYour first home, with a stamp value up to ₹45 lakh',
+      not_allowed: 'Loans approved later',
+    },
+    in_vehicle_loan: {
+      title: 'Electric vehicle loan',
+      allowed: 'Interest on a loan approved from April 2019 to March 2023',
+      not_allowed: 'Repayments of the loan itself\nLoans approved later',
     },
     in_rebate: {
       title: 'Rebate',
@@ -4636,7 +4663,7 @@ const en = {
     },
     ph_donations_full: {
       title: 'Donations that count in full',
-      allowed: 'Priority projects of the government\nAccredited NGOs that spend it within the year',
+      allowed: 'Priority projects of the government\nAccredited NGOs whose certificate says so',
       not_allowed: 'Other gifts to accredited charities',
     },
     es_disabled_family: {
@@ -4766,6 +4793,16 @@ const en = {
       title: 'Rental income',
       allowed: 'Rent received in the year',
       not_allowed: 'Refundable deposits\nMoney from selling the property',
+    },
+    ph_business_expense: {
+      title: 'Business costs',
+      allowed: 'What your business cost you, in a year your sales pass ₱3 million',
+      not_allowed: 'Up to ₱3 million: the 8% is on sales, and costs do not count',
+    },
+    ph_rental_expense: {
+      title: 'Rental costs',
+      allowed: 'What the property cost you, in a year your sales pass ₱3 million',
+      not_allowed: 'Up to ₱3 million: the 8% is on rent, and costs do not count',
     },
     vn_rental_income: {
       title: 'Rental income',

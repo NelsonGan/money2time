@@ -71,9 +71,22 @@ it('taxes sales above ₱3 million at the ordinary rates', () => {
       claims: { business_income: sales },
     });
   expect(tax(3_000_000).taxPayable).toBe(220_000);
-  expect(tax(4_000_000).taxPayable).toBe(522_500);
-  expect(tax(4_000_000).taxPayable).toBe(tax(4_000_000, 'standard').taxPayable);
-  expect(tax(4_000_000).line('ph_standard').allowed).toBe(1_600_000);
+  expect(tax(4_000_000, 'standard').taxPayable).toBe(522_500);
+  expect(tax(4_000_000, 'standard').line('ph_standard').allowed).toBe(1_600_000);
+  // The 40% is for those who chose it in their first return: here only costs come off.
+  expect(tax(4_000_000).taxPayable).toBe(1_002_500);
+  expect(
+    ph({
+      answers: { incomeTypes: ['business'], regime: 'eight' },
+      claims: { business_income: 6_500_000, business_expense: 4_440_000 },
+    }).taxPayable,
+  ).toBe(420_500);
+});
+
+it('offers nothing to claim from the minimum wage, which is free of tax', () => {
+  const estimate = ph({ answers: { job: 'minimum' }, income: { salary: 200_000 } });
+  expect(estimate.lines.map(({ line }) => line.key)).toEqual(['ph_pera']);
+  expect(estimate.taxPayable).toBe(0);
 });
 
 it('counts two bonuses for government staff, and gifts that count in full', () => {

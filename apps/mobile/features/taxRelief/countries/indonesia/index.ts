@@ -94,6 +94,8 @@ export const indonesia = defineCountry({
           copy: 'id_borne',
           type: 'yes_no',
           initial: false,
+          // The rule for 2027 was only announced.
+          years: [2026],
           when: (a) =>
             Array.isArray(a.incomeTypes) &&
             a.incomeTypes.includes('salary') &&
@@ -128,7 +130,7 @@ export const indonesia = defineCountry({
           key: 'marital',
           copy: 'id_marital',
           type: 'choice',
-          options: ['single', 'apart', 'wife', 'added'],
+          options: ['single', 'apart', 'wife', 'added', 'split'],
           initial: 'single',
         },
         {
@@ -137,6 +139,15 @@ export const indonesia = defineCountry({
           type: 'yes_no',
           initial: false,
           when: (a) => a.marital === 'added',
+        },
+        {
+          key: 'spouseNet',
+          copy: 'id_spouse_net',
+          type: 'number',
+          unit: 'money',
+          initial: 0,
+          max: 100_000_000_000,
+          when: (a) => a.marital === 'split',
         },
         {
           key: 'family',
@@ -150,6 +161,8 @@ export const indonesia = defineCountry({
   ],
   rules: (y, a) => {
     const joint = a.marital === 'added';
+    // Two returns, but one tax on both incomes, shared by income (UU PPh Pasal 8).
+    const theirs = a.marital === 'split' ? a.spouseNet : 0;
     const employed = a.incomeTypes.includes('salary');
     // A spouse's own business is added as it is; only pay has costs of its own.
     const twoJobs = joint && a.spousePay;
@@ -183,16 +196,16 @@ export const indonesia = defineCountry({
       }),
     ];
     /** Biaya jabatan, or biaya pensiun: at most 200,000 a month (PMK 168/2023, 11). */
+    const ownJobCosts = (c: TaxContext) =>
+      Math.min(a.pensioner ? 2_400_000 : 6_000_000, 0.05 * c.income.salary);
     const jobCosts = (c: TaxContext) =>
-      Math.min(a.pensioner ? 2_400_000 : 6_000_000, 0.05 * c.income.salary) +
-      (twoJobs ? Math.min(6_000_000, 0.05 * c.income.spouse) : 0);
+      ownJobCosts(c) + (twoJobs ? Math.min(6_000_000, 0.05 * c.income.spouse) : 0);
     // A married woman taxed on her own pay has only her own amount.
-    const free =
+    const ownFree =
       a.marital === 'wife'
         ? y.self
-        : y.self +
-          y.each * ((a.marital === 'single' ? 0 : 1) + a.dependants) +
-          (joint ? y.self : 0);
+        : y.self + y.each * ((a.marital === 'single' ? 0 : 1) + a.dependants);
+    const free = ownFree + (joint || a.marital === 'split' ? y.self : 0);
 
     const receipts = (c: TaxContext) => c.claimed('business_income');
     const profit = (c: TaxContext) =>
@@ -221,6 +234,15 @@ export const indonesia = defineCountry({
       return { chargeable, tax: Math.round(throughBands(chargeable, BANDS)) };
     };
 
+    /** What the State pays: the tax an employer worked out on your own pay alone (PMK 105/2025). */
+    const borneTax = (c: TaxContext) =>
+      taxOn(
+        c.income.salary -
+          ownJobCosts(c) -
+          Math.min(c.value('id_pension'), ofWages(c.income.salary)) -
+          ownFree,
+      ).tax;
+
     return {
       lines: [
         ...incomeLines(a.incomeTypes).filter(
@@ -234,11 +256,11 @@ export const indonesia = defineCountry({
         ...(employed || twoJobs
           ? [auto('id_job', 'briefcase', jobCosts, { law: 'PMK 168/2023 Pasal 10' })]
           : []),
-        ...(a.borne
+        ...(a.borne && y.borne
           ? [
               auto('id_borne', 'office-building', 0, {
                 effect: 'tax',
-                autoOf: (c) => (y.borne ? taxOn(fromPay(c) - free).tax : 0),
+                autoOf: borneTax,
                 law: 'PMK 105/2025',
               }),
             ]
@@ -248,7 +270,11 @@ export const indonesia = defineCountry({
       compute: (c) => {
         const income = net(c);
         const given = Math.min(income, c.value('id_zakat') + c.value('id_religious'));
-        const { chargeable, tax } = taxOn(income - given - free);
+        const own = income - given;
+        const share = theirs > 0 ? own / (own + theirs) : 1;
+        const both = taxOn(own + theirs - free);
+        const chargeable = Math.round(both.chargeable * share);
+        const tax = Math.round(both.tax * share);
         const borne = Math.min(tax, c.value('id_borne'));
         const extras = [
           {

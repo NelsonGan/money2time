@@ -111,6 +111,8 @@ export interface TaxSetupStep {
   subtitleKey: string;
   /** A React component; typed loosely so the rules stay free of React. */
   Component: (props: TaxSetupStepProps) => unknown;
+  /** Whether it has anything to ask after these answers: an empty page is left out. */
+  asks?: (answers: Record<string, unknown>, year: number) => boolean;
 }
 
 /** An i18n key and its interpolations. */
