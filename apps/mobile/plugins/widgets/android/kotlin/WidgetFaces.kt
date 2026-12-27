@@ -101,32 +101,21 @@ private fun square(x: Float, y: Float, width: Float, height: Float) =
 
 // Buttons
 
-/** Add an expense or an income: the expense, which people come for, is the one filled in. */
-private fun WidgetFace.entryButton(
-  area: RectF, isIncome: Boolean, name: String, url: String, nameSize: Float = 13.5f,
-) {
-  val color = if (isIncome) style.ink else style.onAccent
-  box(area, min(area.height() * 0.36f, 17f), if (isIncome) style.tile else style.accent)
-  if (area.width() > 90) {
-    val room = area.width() - 38
-    val length = min(measure(name, 13.5f), room)
-    val left = area.centerX() - (length + 20) / 2
-    plus(left + 7, area.centerY(), 11f, color, isMinus = !isIncome)
-    text(name, left + 20, area.centerY() - 8.2f, 13.5f, color, isBold = true, room = room, isSpoken = false)
-  } else if (nameSize < 9) {
-    // Too long a word in this language: its sign says as much.
-    plus(area.centerX(), area.centerY(), 16f, color, isMinus = !isIncome)
-  } else {
-    plus(area.centerX(), area.centerY() - 9, 11f, color, isMinus = !isIncome)
-    text(
-      name, area.left + 3, area.centerY() + 4, nameSize, color, isBold = true, room = area.width() - 6,
-      align = Align.CENTER, isSpoken = false)
-  }
+/**
+ * Add an income or an expense: a plus and a minus, in the colors the app gives the
+ * two. The expense, which people come for, is the one filled in.
+ */
+private fun WidgetFace.entryButton(area: RectF, isIncome: Boolean, name: String, url: String) {
+  box(area, area.height() / 2, if (isIncome) style.wash(style.good) else style.accent)
+  plus(
+    area.centerX(), area.centerY(), 15f, if (isIncome) style.good else style.onAccent,
+    isMinus = !isIncome)
   taps += Tap(area, name, url = url)
 }
 
 private fun WidgetFace.monthlySpend(data: JSONObject, snapshot: WidgetSnapshot) {
-  val room = width - PADDING * 2 - 124
+  val size = 42f
+  val left = width - PADDING - size * 2 - 8
   val chart = data.optJSONObject("chart")
   val current = chart?.optJSONArray("current").numbers()
   val previous = chart?.optJSONArray("previous").numbers()
@@ -136,30 +125,28 @@ private fun WidgetFace.monthlySpend(data: JSONObject, snapshot: WidgetSnapshot) 
       style.accent, data.text("previousMonthLabel"))
   }
   headline(
-    data.text("monthLabel"), data.text("expenseLabel"), data.text("timeEquivalentLabel"), room = room)
-  val left = width - PADDING - 112
+    data.text("monthLabel"), data.text("expenseLabel"), data.text("timeEquivalentLabel"),
+    room = left - PADDING - 12)
   entryButton(
-    RectF(left, PADDING, left + 112, PADDING + 36), true, snapshot.string("income", "Income"),
+    RectF(left, PADDING, left + size, PADDING + size), true, snapshot.string("income", "Income"),
     data.text("incomeUrl"))
   entryButton(
-    RectF(left, PADDING + 43, left + 112, PADDING + 79), false,
+    RectF(left + size + 8, PADDING, width - PADDING, PADDING + size), false,
     snapshot.string("expense", "Expense"), data.text("expenseUrl"))
 }
 
 private fun WidgetFace.quickAdd(data: JSONObject, snapshot: WidgetSnapshot) {
-  val high = min(60f, height - 110).coerceAtLeast(40f)
+  val high = min(46f, height - 110).coerceAtLeast(38f)
   val top = height - PADDING - high
   headline(
     data.text("monthLabel"), data.text("expenseLabel"), data.text("timeEquivalentLabel"), size = 28f)
   val half = (width - PADDING * 2 - 8) / 2
-  val income = snapshot.string("income", "Income")
-  val expense = snapshot.string("expense", "Expense")
-  val names = nameSize(listOf(income, expense), half - 6, isBold = true)
   entryButton(
-    RectF(PADDING, top, PADDING + half, top + high), true, income, data.text("incomeUrl"), names)
+    RectF(PADDING, top, PADDING + half, top + high), true, snapshot.string("income", "Income"),
+    data.text("incomeUrl"))
   entryButton(
-    RectF(width - PADDING - half, top, width - PADDING, top + high), false, expense,
-    data.text("expenseUrl"), names)
+    RectF(width - PADDING - half, top, width - PADDING, top + high), false,
+    snapshot.string("expense", "Expense"), data.text("expenseUrl"))
 }
 
 /** Rounded tiles filling the widget, [columns] to a row. */
@@ -216,9 +203,13 @@ private fun WidgetFace.waysToAdd(snapshot: WidgetSnapshot) {
   tiles(4, columns) { index, area ->
     val (name, art, action) = ways[index]
     val size = min(area.width() * 0.64f, area.height() * 0.5f)
-    // A strip one cell high is drawn small, so its words are larger to be read.
-    val most = if (area.height() > 90) max(14f, 13f / scale) else 11.5f
-    val words = nameSize(ways.map { it.first }, room, isBold = false, most = most)
+    // A strip one cell high is drawn small, so its words are larger to be read:
+    // as large as the tile has room for under its picture.
+    val most = if (columns == 4 || area.height() > 90) max(14f, 13f / scale) else 11.5f
+    val words =
+      nameSize(
+        ways.map { it.first }, room, isBold = false,
+        most = min(most, (area.height() - size - 9) / line(1f)))
     val top = area.centerY() - (size + line(words) + 3) / 2
     box(area, 17f, style.tile)
     picture(art, area.centerX(), top + size / 2, size)

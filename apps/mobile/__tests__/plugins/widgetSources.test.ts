@@ -91,10 +91,12 @@ describe('the iPhone widgets', () => {
     const structs = new Map(
       [...swift.matchAll(/struct (\w+): Decodable \{([\s\S]*?)\n\}/g)].map(([, name, body]) => [
         name!,
-        [...body!.matchAll(/^ {2}let (\w+): (.+)$/gm)].map(([, field, type]) => ({
-          field: field!,
-          type: type!.replace(/\W/g, ''),
-        })),
+        [...body!.matchAll(/^ {2}(?:let|private\(set\) var) (\w+): (.+)$/gm)].map(
+          ([, field, type]) => ({
+            field: field!,
+            type: type!.replace(/\W/g, ''),
+          }),
+        ),
       ]),
     );
     const missing: string[] = [];

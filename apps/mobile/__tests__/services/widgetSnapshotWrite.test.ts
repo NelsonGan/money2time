@@ -91,6 +91,9 @@ describe('isHandedOver', () => {
     expect(isHandedOver(left, handedOver(snapshot('$20', [], 'later'), 1), false)).toBe(true);
     expect(isHandedOver(left, handedOver(snapshot('$25', []), 1), false)).toBe(false);
     expect(isHandedOver(null, left, true)).toBe(false);
+    // However long it stays open.
+    const hourOn = handedOver(snapshot('$20', []), 60 * 60 * 1000);
+    expect(isHandedOver(left, hourOn, false)).toBe(true);
   });
 
   it('hands over the coming days as the app is left, when they are new', () => {

@@ -28,6 +28,8 @@ import { runAfterInteractions } from '~/utils/interactions';
 type RootNavigationRef = NavigationContainerRefWithCurrent<RootStackParamList>;
 
 let handledInitialUrl: string | null = null;
+/** Counts the links handled, so that an entry can tell a later one has come. */
+let latestLink = 0;
 
 interface NativeWidgetLinks {
   takeWaitingLink?: () => Promise<string | null>;
@@ -90,6 +92,9 @@ function normalizeBackTapAction(value: string | undefined): AddButtonAction | nu
 export function handleMoney2TimeDeepLink(url: string, navigationRef: RootNavigationRef): boolean {
   const parsed = parseMoney2TimeUrl(url);
   if (!parsed) return false;
+  // The latest link wins over an entry still waiting for the app lock.
+  latestLink += 1;
+  const link = latestLink;
 
   if (parsed.action === 'quick-add') {
     const type = normalizeQuickEntryType(parsed.params.type);
@@ -101,7 +106,7 @@ export function handleMoney2TimeDeepLink(url: string, navigationRef: RootNavigat
     noteDeepLinkNavigation();
     // The entry sheet raises the keyboard, which would come up over the app lock.
     runAfterInteractions(() => {
-      runWhenUnlocked(() => {
+      runWhenUnlocked(link, () => {
         runDeepLinkNavigation(navigationRef, {
           name: 'AddTransaction',
           params: { initialValues: categoryId ? { type, categoryId } : { type } },
@@ -126,7 +131,7 @@ export function handleMoney2TimeDeepLink(url: string, navigationRef: RootNavigat
     // Any app or page can open this URL, and voice and scan start the
     // microphone or camera at once, so nothing runs behind the app lock.
     runDeepLinkNavigation(navigationRef, null, () => {
-      runWhenUnlocked(() => {
+      runWhenUnlocked(link, () => {
         // The sheet, camera or voice capture reports itself a render later.
         noteDeepLinkNavigation();
         requestRunAddAction(action);
@@ -335,8 +340,6 @@ function runDeepLinkNavigation(
   modal: DeepLinkModal | null,
   afterReset?: () => void,
 ) {
-  // The latest link wins over an entry still waiting for the app lock.
-  lockedEntrySeq += 1;
   // Before anything moves, so the periodic paywall cannot push on top of it.
   noteDeepLinkNavigation();
   Keyboard.dismiss();
@@ -365,17 +368,15 @@ function runDeepLinkNavigation(
   });
 }
 
-// An entry asked for while locked opens once the person unlocks, but only the
-// latest one, and only soon after: an unlock much later, for some other reason,
-// must not start the microphone or camera out of nowhere.
+// An entry asked for while locked opens once the person unlocks, but only if no
+// other link has come since, and only soon after: an unlock much later, for some
+// other reason, must not start the microphone or camera out of nowhere.
 const LOCKED_ENTRY_TTL_MS = 60_000;
-let lockedEntrySeq = 0;
 
-function runWhenUnlocked(run: () => void) {
-  const seq = ++lockedEntrySeq;
+function runWhenUnlocked(link: number, run: () => void) {
   const requestedAt = Date.now();
   void whenAppUnlocked().then(() => {
-    if (seq !== lockedEntrySeq) return;
+    if (link !== latestLink) return;
     if (Date.now() - requestedAt > LOCKED_ENTRY_TTL_MS) return;
     // After the lock overlay's own modal has gone, so two native modals never
     // overlap (that freezes touch input on iOS).

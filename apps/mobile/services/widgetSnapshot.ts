@@ -43,7 +43,7 @@ export function handedOver(
   return { today: JSON.stringify(today), frames: JSON.stringify(frames), at };
 }
 
-/** An unchanged snapshot is handed over again after this long all the same. */
+/** As the app is left, an unchanged snapshot is handed over again after this long. */
 const HAND_OVER_AGAIN_MS = 30 * 60 * 1000;
 
 /**
@@ -52,12 +52,8 @@ const HAND_OVER_AGAIN_MS = 30 * 60 * 1000;
  * those the widgets have stay in force while today's figures are the same.
  */
 export function isHandedOver(last: HandedOver | null, next: HandedOver, daysAhead: boolean) {
-  return (
-    last !== null &&
-    last.today === next.today &&
-    (!daysAhead || last.frames === next.frames) &&
-    next.at - last.at < HAND_OVER_AGAIN_MS
-  );
+  if (last?.today !== next.today) return false;
+  return !daysAhead || (last.frames === next.frames && next.at - last.at < HAND_OVER_AGAIN_MS);
 }
 
 /** The snapshot as the widgets read it: its pictures go beside it, as files. */

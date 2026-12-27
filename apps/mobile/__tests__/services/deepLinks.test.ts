@@ -25,9 +25,11 @@ jest.mock('react-native', () => ({
   NativeModules: { Money2TimeWidget: { takeWaitingLink: jest.fn(async () => null) } },
 }));
 
+const mockInteractions = { areDeferred: false };
 jest.mock('~/utils/interactions', () => ({
   runAfterInteractions: (cb: () => void) => {
-    cb();
+    if (mockInteractions.areDeferred) setImmediate(cb);
+    else cb();
     return { cancel: jest.fn() };
   },
 }));
@@ -159,16 +161,21 @@ describe('handleMoney2TimeDeepLink', () => {
     });
 
     it('drops a Back Tap made while locked once a later link leads elsewhere', async () => {
+      // As in the app, where two links can come before either has moved anything.
+      mockInteractions.areDeferred = true;
       setAppLocked(true);
       try {
         handleMoney2TimeDeepLink('money2time://add?action=scan', makeNavigationRef());
         handleMoney2TimeDeepLink('money2time://calendar', makeNavigationRef());
+        await settle();
         setAppLocked(false);
+        await settle();
         await settle();
         expect(requestRunAddAction).not.toHaveBeenCalled();
         expect(requestOpenTab).toHaveBeenCalledWith('calendar');
       } finally {
         setAppLocked(false);
+        mockInteractions.areDeferred = false;
       }
     });
 

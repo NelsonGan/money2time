@@ -94,30 +94,19 @@ function Headline({
   );
 }
 
-function EntryButton({
-  isIncome,
-  label,
-  isStacked = false,
-}: {
-  isIncome: boolean;
-  label: string;
-  isStacked?: boolean;
-}) {
+function EntryButtons({ height }: { height: number }) {
   const themeColors = useThemeColors();
-  const color = isIncome ? themeColors.text : themeColors.background;
-  const Icon = isIncome ? Plus : Minus;
+  const buttons = [
+    { Icon: Plus, color: themeColors.success, ground: withColorAlpha(themeColors.success, 0.13) },
+    { Icon: Minus, color: themeColors.background, ground: themeColors.primary },
+  ];
   return (
-    <View
-      style={[
-        styles.button,
-        isStacked ? styles.buttonStacked : styles.buttonWide,
-        { backgroundColor: isIncome ? themeColors.surfaceMuted : themeColors.primary },
-      ]}
-    >
-      <Icon size={14} color={color} strokeWidth={3.2} />
-      <Label size={isStacked ? 11.5 : 13} color={color} isBold>
-        {label}
-      </Label>
+    <View style={[styles.buttonRow, { height }]}>
+      {buttons.map(({ Icon, color, ground }, index) => (
+        <View key={index} style={[styles.button, { backgroundColor: ground }]}>
+          <Icon size={18} color={color} strokeWidth={3.4} />
+        </View>
+      ))}
     </View>
   );
 }
@@ -168,7 +157,7 @@ function MonthLine({ chart }: { chart: Snapshot['monthlyExpenseQuickLog']['chart
   );
 }
 
-function Monthly({ snapshot: { monthlyExpenseQuickLog: data, strings } }: { snapshot: Snapshot }) {
+function Monthly({ snapshot: { monthlyExpenseQuickLog: data } }: { snapshot: Snapshot }) {
   return (
     <>
       <MonthLine chart={data.chart} />
@@ -181,15 +170,14 @@ function Monthly({ snapshot: { monthlyExpenseQuickLog: data, strings } }: { snap
           />
         </View>
         <View style={styles.monthlyButtons}>
-          <EntryButton isIncome label={strings.income} />
-          <EntryButton isIncome={false} label={strings.expense} />
+          <EntryButtons height={42} />
         </View>
       </View>
     </>
   );
 }
 
-function QuickAdd({ snapshot: { quickAddSmall: data, strings } }: { snapshot: Snapshot }) {
+function QuickAdd({ snapshot: { quickAddSmall: data } }: { snapshot: Snapshot }) {
   return (
     <View style={[styles.pad, styles.apart]}>
       <Headline
@@ -198,10 +186,7 @@ function QuickAdd({ snapshot: { quickAddSmall: data, strings } }: { snapshot: Sn
         caption={data.timeEquivalentLabel}
         size={27}
       />
-      <View style={styles.buttonRow}>
-        <EntryButton isIncome label={strings.income} isStacked />
-        <EntryButton isIncome={false} label={strings.expense} isStacked />
-      </View>
+      <EntryButtons height={44} />
     </View>
   );
 }
@@ -505,11 +490,9 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: '#F6B750',
   },
-  button: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
-  buttonWide: { height: 36, borderRadius: 13, flexDirection: 'row', gap: 6 },
-  buttonStacked: { flex: 1, height: 48, borderRadius: 17, gap: 2 },
+  button: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 999 },
   buttonRow: { flexDirection: 'row', gap: 8 },
-  monthlyButtons: { width: 112, gap: 7 },
+  monthlyButtons: { width: 92 },
   monthLine: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   bars: { flex: 1, flexDirection: 'row', alignItems: 'flex-end', gap: 7 },
   column: { flex: 1, height: '100%', justifyContent: 'flex-end', gap: 3 },

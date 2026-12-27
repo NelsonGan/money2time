@@ -47,42 +47,24 @@ struct WidgetTap<Content: View>: View {
   }
 }
 
-/// Add an expense or an income. The expense is the one people come for, so it
-/// alone is filled in.
+/// Add an income or an expense: a plus and a minus, in the colors the app gives
+/// the two. The expense is the one people come for, so it alone is filled in.
 struct EntryButton: View {
   let isIncome: Bool
+  /// Only spoken: the sign says as much, in any language.
   let name: String
   let url: String
-  /// On a small widget the word goes under its sign, or is left to it in the
-  /// languages it is too long for.
+  /// In a small widget, which takes another kind of link.
   var isSmall = false
-  var nameSize: CGFloat = 13.5
-  var height: CGFloat = 36
   let style: WidgetStyle
 
   var body: some View {
-    let hasName = nameSize >= 9
-    let layout =
-      isSmall ? AnyLayout(VStackLayout(spacing: 3)) : AnyLayout(HStackLayout(spacing: 6))
     WidgetTap(url: url, isSmall: isSmall) {
-      layout {
-        Image(systemName: isIncome ? "plus" : "minus")
-          .font(.system(size: hasName ? 14 : 19, weight: .heavy))
-          .frame(width: hasName ? 14 : 19, height: hasName ? 14 : 19)
-        if hasName {
-          Text(name)
-            .font(.system(size: nameSize, weight: .bold, design: .rounded))
-            .lineLimit(1)
-            .minimumScaleFactor(0.75)
-        }
-      }
-      .foregroundStyle(isIncome ? style.ink : style.onButton)
-      .padding(.horizontal, isSmall ? 3 : 8)
-      .frame(maxWidth: .infinity)
-      .frame(height: height)
-      .background(
-        isIncome ? style.tile : style.button,
-        in: RoundedRectangle(cornerRadius: height * 0.36, style: .continuous))
+      Image(systemName: isIncome ? "plus" : "minus")
+        .font(.system(size: 17, weight: .heavy))
+        .foregroundStyle(isIncome ? style.good : style.onButton)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(isIncome ? style.wash(style.good) : style.button, in: Capsule())
     }
     .accessibilityLabel(name)
   }
@@ -101,7 +83,7 @@ struct MonthlySpendView: View {
         MonthLine(
           days: chart.days, current: chart.current, previous: chart.previous,
           color: style.accent, style: style, previousLabel: data.previousMonthLabel ?? "")
-          // Its highest point stays under the buttons on the smallest phones.
+          // Its highest point stays under the headline on the smallest phones.
           .padding(.top, 90)
       }
       HStack(alignment: .top, spacing: 12) {
@@ -109,14 +91,14 @@ struct MonthlySpendView: View {
           label: data.monthLabel ?? "", figure: data.expenseLabel,
           caption: data.timeEquivalentLabel, style: style)
         Spacer(minLength: 0)
-        VStack(spacing: 7) {
+        HStack(spacing: 8) {
           EntryButton(
             isIncome: true, name: strings?.income ?? "Income", url: data.incomeUrl, style: style)
           EntryButton(
             isIncome: false, name: strings?.expense ?? "Expense", url: data.expenseUrl,
             style: style)
         }
-        .frame(width: 112)
+        .frame(width: 92, height: 42)
       }
       .padding(16)
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -140,21 +122,15 @@ struct QuickAddSmallView: View {
         caption: data.timeEquivalentLabel, size: 28, style: style)
         .layoutPriority(1)
       Spacer(minLength: 6)
-      let income = strings?.income ?? "Income"
-      let expense = strings?.expense ?? "Expense"
-      GeometryReader { geo in
-        let nameSize = WidgetText.nameSize(
-          [income, expense], room: (geo.size.width - 8) / 2 - 6, weight: .bold)
-        HStack(spacing: 8) {
-          EntryButton(
-            isIncome: true, name: income, url: data.incomeUrl, isSmall: isSmall,
-            nameSize: nameSize, height: geo.size.height, style: style)
-          EntryButton(
-            isIncome: false, name: expense, url: data.expenseUrl, isSmall: isSmall,
-            nameSize: nameSize, height: geo.size.height, style: style)
-        }
+      HStack(spacing: 8) {
+        EntryButton(
+          isIncome: true, name: strings?.income ?? "Income", url: data.incomeUrl,
+          isSmall: isSmall, style: style)
+        EntryButton(
+          isIncome: false, name: strings?.expense ?? "Expense", url: data.expenseUrl,
+          isSmall: isSmall, style: style)
       }
-      .frame(minHeight: isSmall ? 41 : 36, maxHeight: isSmall ? 48 : 36)
+      .frame(minHeight: 36, maxHeight: 44)
     }
     .padding(16)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
