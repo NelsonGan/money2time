@@ -1,5 +1,6 @@
 import { taxCountryRules } from '../countries/core';
 import type { TaxProfile } from '../types';
+import { answersWithPay, parseIncome } from './estimate';
 import { shiftDay, taxPeriod } from './period';
 
 /**
@@ -40,8 +41,11 @@ export function taxReminders(
   for (const profile of profiles) {
     if (profile.filedAt) continue;
     const country = taxCountryRules(profile.country);
-    if (!country || !country.rules(profile.year, profile.answers)) continue;
-    const filing = country.filing(profile.year, profile.answers);
+    if (!country) continue;
+    // As the page reads them: pay typed in can mean another return, due another day.
+    const answers = answersWithPay(country, profile.answers, parseIncome(profile.income));
+    if (!country.rules(profile.year, answers)) continue;
+    const filing = country.filing(profile.year, answers);
     const year = country.yearLabel(profile.year);
     const add = (kind: TaxReminderKind, key: string, day: string, params = {}) =>
       reminders.push({
@@ -65,6 +69,7 @@ export function taxReminders(
       add('deadline', `deadline-${index}`, shiftDay(deadline.date, -3), {
         date: deadline.date,
         copyKey: deadline.copy.key,
+        pays: deadline.pays === false ? 0 : 1,
         ...deadline.copy.params,
       }),
     );

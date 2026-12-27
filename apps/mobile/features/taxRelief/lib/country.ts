@@ -125,6 +125,8 @@ export interface TaxDeadline {
   /** ISO date (YYYY-MM-DD). */
   date: string;
   copy: TaxCopy;
+  /** False for something to tell the tax office, or that others do: nothing is paid. */
+  pays?: boolean;
 }
 
 export interface TaxFilingInfo {

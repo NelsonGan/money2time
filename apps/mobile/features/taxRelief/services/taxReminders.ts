@@ -65,7 +65,7 @@ function reminderCopy(reminder: TaxReminder): { title: string; body: string } {
   if (reminder.kind === 'deadline' && typeof reminder.params.copyKey === 'string') {
     return {
       title: `${copyText({ key: reminder.params.copyKey, params })} · ${params.date}`,
-      body: t('body'),
+      body: params.pays === 0 ? I18n.t('tax_relief.profile_label', params) : t('body'),
     };
   }
   return { title: t('title'), body: t('body') };

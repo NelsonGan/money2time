@@ -293,7 +293,7 @@ export const vietnam = defineCountry({
       // Pay, a business and rent each have a return and a day of their own.
       schedule: [
         ...(rental ? [filed('vn_rent_return', `${next}-01-31`)] : []),
-        ...(salary ? [filed('vn_employer', `${next}-03-31`)] : []),
+        ...(salary ? [{ ...filed('vn_employer', `${next}-03-31`), pays: false }] : []),
         ...(business
           ? [
               // Above the free part a business declares and pays by the quarter (art. 8, 10).
