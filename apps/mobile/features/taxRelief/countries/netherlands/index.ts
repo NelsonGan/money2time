@@ -47,6 +47,8 @@ interface NetherlandsFigures extends TaxYearFigures {
     atTop: number;
   };
   annuity: number;
+  /** Income that builds up no annuity room. */
+  annuityFree: number;
   travel: number;
   weekend: number;
 }
@@ -91,6 +93,7 @@ const Y2026: NetherlandsFigures = {
   home: { top: 1_350_000, atTop: 4_725, paidOff: 0.71867 },
   medical: { raisedUpTo: 41_123, least: [9_680, 166], upTo: 51_411, atTop: 848 },
   annuity: 35_589,
+  annuityFree: 19_172,
   travel: 2_649,
   weekend: 13,
 };
@@ -134,6 +137,7 @@ const Y2027: NetherlandsFigures = {
   home: { top: 1_370_000, atTop: 4_795, paidOff: 0.67067 },
   medical: { raisedUpTo: 41_763, least: [9_831, 168], upTo: 52_211, atTop: 861 },
   annuity: 35_373,
+  annuityFree: 19_892,
   travel: 2_691,
   weekend: 14,
 };
@@ -207,6 +211,13 @@ export const netherlands = defineCountry({
           when: (a) => a.partner === true,
         },
         { key: 'youngChild', copy: 'nl_young_child', type: 'yes_no', initial: false },
+        {
+          key: 'lowerEarner',
+          copy: 'nl_lower_earner',
+          type: 'yes_no',
+          initial: false,
+          when: (a) => a.partner === true && a.youngChild === true,
+        },
       ],
     },
   ],
@@ -215,11 +226,12 @@ export const netherlands = defineCountry({
     const business = a.incomeTypes.includes('business');
     /** A loss comes off other income in box 1. */
     const profit = (c: TaxContext) => c.businessNet;
+    const work = (c: TaxContext) => Math.max(0, c.income.salary + profit(c));
     /** What the self-employed take off first, half of it from pension age; a starter below nothing too. */
     const ownDeduction = (c: TaxContext) => {
       if (a.hours === 'no') return 0;
       const starts = a.hours === 'starter';
-      const most = (y.selfEmployed + (starts ? y.starter : 0)) / (age ? 2 : 1);
+      const most = up((y.selfEmployed + (starts ? y.starter : 0)) / (age ? 2 : 1));
       return starts ? most : Math.min(most, Math.max(0, profit(c)));
     };
     /** The exempt part of the profit; of a loss, that part does not count either. */
@@ -243,7 +255,9 @@ export const netherlands = defineCountry({
     };
     const home = (c: TaxContext) => {
       // Nothing is taxed in a year without any income.
-      const net = (c.total > 0 ? rentValue() : 0) - c.value('nl_mortgage');
+      const any =
+        c.total > 0 || c.claimed('business_income') > 0 || c.claimed('business_expense') > 0;
+      const net = (any ? rentValue() : 0) - c.value('nl_mortgage');
       return net > 0 ? net - up(y.home.paidOff * net) : net;
     };
 
@@ -265,6 +279,8 @@ export const netherlands = defineCountry({
           ]
         : []),
       statement('nl_annuity', 'retirement', a.annuityRoom || y.annuity, {
+        // Without the room from the calculator, at most what the income builds up.
+        ...(a.annuityRoom ? {} : { capOf: (c: TaxContext) => 0.3 * above(work(c), y.annuityFree) }),
         official: 'Uitgaven voor inkomensvoorzieningen: lijfrente',
         law: 'Wet IB 2001 art. 3.127',
       }),
@@ -339,7 +355,6 @@ export const netherlands = defineCountry({
     const personalTotal = (c: TaxContext) => sum(personal.map((line) => c.value(line.key)));
     const taxable = (c: TaxContext) => floorTo(Math.max(0, income(c) - personalTotal(c)));
 
-    const work = (c: TaxContext) => Math.max(0, c.income.salary + profit(c));
     const credit = (amount: number, most: number) => Math.min(most, up(Math.max(0, amount)));
     const general = (c: TaxContext) =>
       taxable(c) >= y.bands.second
@@ -357,7 +372,7 @@ export const netherlands = defineCountry({
       return credit(three - fall[age] * above(earned, from[2]), third[0][age]);
     };
     const parent = (c: TaxContext) =>
-      a.partner && work(c) >= a.partnerIncome
+      a.partner && !a.lowerEarner
         ? 0
         : credit(y.parent.rate[age] * above(work(c), y.parent.from), y.parent.most[age]);
     const elderly = (c: TaxContext) =>
@@ -420,7 +435,6 @@ export const netherlands = defineCountry({
               ? upTo[0] + rates[1] * (due - first)
               : upTo[1] + TOP_RATE * (due - second);
         const gross = floorTo(incomeTax) + floorTo(INSURANCE[age] * Math.min(due, first));
-        const used = Math.min(gross, sum(credits.map((line) => c.value(line.key))));
         // Interest, gifts and the rest save no more than the middle rate.
         const limited =
           c.value('nl_mortgage') + personalTotal(c) + ownDeduction(c) + Math.max(0, exemption(c));
@@ -430,7 +444,10 @@ export const netherlands = defineCountry({
         const adjustment = floorTo(
           y.adjustment * Math.min(limited, above(before, second) - above(due, second)),
         );
-        const covered = Math.max(0, y.health.ceiling - c.income.salary);
+        // Part of the tax itself, so credits go against it too (art. 2.10, 8.8).
+        const used = Math.min(gross + adjustment, sum(credits.map((line) => c.value(line.key))));
+        // Pay, pensions and benefits have had this contribution taken already.
+        const covered = Math.max(0, y.health.ceiling - c.income.salary - c.income.other);
         const health = floorTo(
           y.health.rate *
             Math.min(covered, Math.max(0, profit(c) - ownDeduction(c) - exemption(c))),

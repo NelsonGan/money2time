@@ -106,3 +106,27 @@ it('limits deductions at the top rate only for what they took off there', () => 
   // 108,000 less 40,000: 29,574 of it was above 78,426.
   expect(adjustment(108_000, 40_000)).toBe(3_531);
 });
+
+it('sets credits against the limit on deductions too', () => {
+  const estimate = nl({ income: { salary: 100_000 }, claims: { nl_gifts_periodic: 95_000 } });
+  expect(estimate.taxPayable).toBe(0);
+});
+
+it('gives the working parent credit to the partner who earns less from work', () => {
+  const parent = (lowerEarner: boolean) =>
+    nl({
+      answers: { partner: true, partnerIncome: 35_000, youngChild: true, lowerEarner },
+      income: { salary: 35_000 },
+    }).taxPayable;
+  expect(parent(true)).toBe(1_222);
+  expect(parent(false)).toBe(4_254);
+});
+
+it('counts a pension toward the top of the health contribution', () => {
+  const estimate = nl({
+    answers: { pensioner: true, incomeTypes: ['business'] },
+    income: { other: 50_000 },
+    claims: { business_income: 40_000 },
+  });
+  expect(estimate.taxPayable).toBe(23_713);
+});

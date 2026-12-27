@@ -118,7 +118,7 @@ const en = {
   fr_other_income:
     'Pensions, and maintenance you received. The ten percent for pensions comes off by itself. Leave out interest and dividends: they are taxed apart.',
   nl_other_income:
-    'State and other pensions, benefits and partner alimony you received. Leave out savings and investments: they are taxed apart, in box 3.',
+    'State and other pensions, benefits and partner alimony you received; the health contribution on alimony is not counted here. Leave out savings and investments: they are taxed apart, in box 3.',
   es_other_income:
     'Benefits and other income on the general scale, with the imputed rent of a second home. A pension goes under salary. Interest and dividends have their own row.',
   id_other_income:
@@ -633,6 +633,7 @@ const en = {
     },
     ca_pension: {
       title: 'Do you get a private pension or RRIF payments?',
+      info: 'Enter it under other income. Before 65, only a lifetime pension from an employer’s plan counts.',
     },
     ca_student: {
       title: 'Were you a full-time student for 13 weeks or more?',
@@ -661,7 +662,7 @@ const en = {
     },
     ca_first_home: {
       title: 'Did you buy your first home in {{year}}?',
-      info: 'You did not live in a home you owned this year or in the four years before.',
+      info: 'Neither you nor your partner lived in a home of your own this year or in the four years before.',
     },
     de_status: {
       title: 'How do you file?',
@@ -756,7 +757,7 @@ const en = {
     },
     nl_pensioner: {
       title: 'Have you reached state pension age (AOW)?',
-      info: '67 in this year. Pick Yes from the year after your birthday.',
+      info: '67 in this year. Pick Yes from the year after your birthday; in the year itself you also get the elderly credit, not counted here.',
     },
     nl_hours: {
       title: 'Do you spend 1,225 hours a year on your business?',
@@ -781,6 +782,10 @@ const en = {
     },
     nl_partner_income: {
       title: 'Your partner’s yearly income',
+    },
+    nl_lower_earner: {
+      title: 'Do you earn less from work than your partner?',
+      info: 'Then the working parent credit is yours. If you earn the same, it goes to the older of you.',
     },
     nl_young_child: {
       title: 'Does a child under 12 live with you?',
@@ -1407,7 +1412,7 @@ const en = {
     },
     ca_oas: {
       title: 'Old age security you received',
-      info: 'Box 18 of your T4A(OAS). A net income above $95,323 in 2026, or $97,801 in 2027, pays part of it back.',
+      info: 'Box 18 of your T4A(OAS). Enter it under other income too. A net income above $95,323 in 2026, or $97,801 in 2027, pays part of it back.',
     },
     ie_spouse_65: {
       title: 'Is your spouse 65 or older?',
@@ -1532,7 +1537,8 @@ const en = {
     cn_whole: 'Claimed by me in full',
     cn_shared: 'Shared half and half',
     cn_siblings: 'Brothers and sisters',
-    ca_infirm: 'Grown relatives with an illness or disability who depend on you',
+    ca_infirm:
+      'Grown relatives on a low income who depend on you because of an illness or disability',
   },
 
   groups: {
@@ -2668,7 +2674,8 @@ const en = {
     },
     ca_home_buyers: {
       title: 'Home buyers’ amount',
-      allowed: 'Your first home, in the year you bought it',
+      allowed:
+        'Your first home, in the year you bought it\nOne amount for the home, shared by all who bought it',
     },
     ca_workers_benefit: {
       title: 'Workers benefit',
@@ -2688,7 +2695,8 @@ const en = {
       title: 'Child care',
       allowed:
         'Daycare, a nanny or day camp so that you can work\nClaimed by the partner who earns less',
-      not_allowed: 'School fees and sports lessons\nA relative under 18',
+      not_allowed:
+        'School fees and sports lessons\nA relative under 18 as the carer\nCare of a child of 17',
     },
     ca_union: {
       title: 'Union & professional dues',
@@ -3014,7 +3022,7 @@ const en = {
     nl_mortgage: {
       title: 'Mortgage interest',
       allowed:
-        'Interest on the loan for the home you live in\nNotary, valuation and advice for the loan',
+        'Interest on the loan for the home you live in, for 30 years at most\nLoans since 2013 only if you repay them month by month\nNotary, valuation and advice for the loan',
       not_allowed: 'Repayments of the loan itself\nThe estate agent and renovation bills',
     },
     nl_commute: {
@@ -3042,8 +3050,9 @@ const en = {
     nl_medicine: {
       title: 'Medicine, aids & transport',
       allowed:
-        'Prescribed medicine, hearing aids and trips to a doctor\nA diet or home help on prescription',
-      not_allowed: 'Glasses, wheelchairs and mobility scooters\nHealth insurance premiums',
+        'Prescribed medicine, hearing aids and trips to a doctor\nThe set amount for a diet on prescription',
+      not_allowed:
+        'Glasses, wheelchairs and mobility scooters\nHome help, which has a threshold of its own\nHealth insurance premiums',
     },
     nl_gifts: {
       title: 'One-off donations',
@@ -3052,7 +3061,8 @@ const en = {
     },
     nl_gifts_periodic: {
       title: 'Donations by deed',
-      allowed: 'The same amount every year for at least five years, by written agreement',
+      allowed:
+        'The same amount every year for at least five years, by written agreement with an ANBI or a club of 25 members or more',
       not_allowed: 'Gifts from before you signed',
     },
     nl_alimony: {
@@ -3062,7 +3072,7 @@ const en = {
     },
     nl_weekend_care: {
       title: 'Care at home for a disabled relative',
-      allowed: 'Days a child, brother or sister from an institution stays with you',
+      allowed: 'Days a child, brother or sister of 21 or older from an institution stays with you',
       not_allowed: 'Costs that were paid back',
     },
     es_savings: {
@@ -4475,8 +4485,7 @@ const en = {
     },
     ca_caregiver: {
       title: 'Caregiver amount',
-      allowed:
-        'A child with a disability, or a grown relative who depends on you\nYour province may give one too, not counted here',
+      allowed: 'A child with a disability, or a grown relative who depends on you',
     },
     any_business_income: {
       title: 'Business income',

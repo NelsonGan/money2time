@@ -137,7 +137,8 @@ it('spares part of a second earner’s pay in the workers benefit', () => {
 it('gives the caregiver amount for a grown relative and a disabled child', () => {
   const credit = (answers: Record<string, unknown>) =>
     ca({ answers, income: { salary: 70_000 } }).line('ca_caregiver').value;
-  expect(credit({ infirm: 1 })).toBe(1_228.22);
+  // 14% of 8,773 and Ontario's 5.05% of 6,122.
+  expect(credit({ infirm: 1 })).toBe(1_537.38);
   expect(credit({ young: 1, disabledChildren: 1 })).toBe(383.6);
 });
 
@@ -150,4 +151,43 @@ it('gives child care to the partner with the lower income', () => {
     }).line('ca_child_care').allowed;
   expect(claim(40_000)).toBe(0);
   expect(claim(90_000)).toBe(7_000);
+});
+
+it('compares net incomes to see who claims child care', () => {
+  const estimate = ca({
+    answers: { young: 1, partner: true, partnerIncome: 65_000 },
+    income: { salary: 75_000 },
+    claims: { ca_rrsp: 15_000, ca_child_care: 7_000 },
+  });
+  expect(estimate.taxPayable).toBeCloseTo(6_789.99, 1);
+});
+
+it('pays the workers benefit to a student with a child, and more with a disability', () => {
+  const student = ca({
+    answers: { young: 1, student: true },
+    income: { salary: 20_000 },
+    claims: { ca_tuition: 4_000 },
+  });
+  expect(student.taxPayable).toBeCloseTo(-2_869, 1);
+  expect(
+    ca({ answers: { disabled: true }, income: { salary: 18_000 } }).line('ca_workers_benefit')
+      .value,
+  ).toBe(1_665 + 860);
+});
+
+it('takes a disabled child’s extra amount back for child care above a limit', () => {
+  const estimate = ca({
+    answers: { young: 1, disabledChildren: 1 },
+    income: { salary: 90_000 },
+    claims: { ca_child_care: 11_000 },
+  });
+  expect(estimate.taxPayable).toBeCloseTo(8_550.52, 1);
+});
+
+it('raises Saskatchewan’s family amounts for 2027', () => {
+  const estimate = ca(
+    { answers: { province: 'SK', age: '65to69', young: 1 }, income: { salary: 60_000 } },
+    2027,
+  );
+  expect(estimate.line('ca_saskatchewan').value).toBe(1_282.16);
 });

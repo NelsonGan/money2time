@@ -94,7 +94,6 @@ export const canada = defineCountry({
           copy: 'ca_pension',
           type: 'yes_no',
           initial: false,
-          when: (a) => a.age !== 'under65',
         },
         {
           key: 'oas',
@@ -195,9 +194,21 @@ export const canada = defineCountry({
       };
     };
 
+    /** Net income but for child care, whose line comes before some of these. */
+    const beforeCare = (c: TaxContext) =>
+      pay(c) +
+      c.businessNet +
+      c.rentalNet +
+      c.income.other -
+      contributions(c).deducted -
+      c.value('ca_rrsp') -
+      c.value('ca_fhsa') -
+      sum(['ca_union', 'ca_home_office', 'ca_moving', 'ca_investment_costs'].map(c.claimed));
+
     const income: TaxLine[] = [
       statement('ca_rrsp', 'retirement', null, {
-        capOf: (c) => a.rrspLimit || Math.min(y.rrsp, 0.18 * (pay(c) + profit(c))),
+        capOf: (c) =>
+          a.rrspLimit || Math.min(y.rrsp, 0.18 * Math.max(0, pay(c) + profit(c) + c.rentalNet)),
         official: 'RRSP deduction, line 20800',
         law: 'ITA 146',
       }),
@@ -213,12 +224,12 @@ export const canada = defineCountry({
               // 11,000 for a disabled child, whatever its age.
               8_000 * a.young +
                 5_000 * a.older +
-                3_000 * disabledChildren +
-                3_000 * Math.max(0, disabledChildren - a.young),
+                6_000 * Math.min(disabledChildren, a.older) +
+                3_000 * Math.max(0, disabledChildren - a.older),
               {
-                // Of a couple, only the one with the lower income may claim it.
+                // Of a couple, only the one with the lower net income may claim it.
                 capOf: (c) =>
-                  a.partner && a.partnerIncome < c.total ? 0 : (2 / 3) * (pay(c) + profit(c)),
+                  a.partner && a.partnerIncome < beforeCare(c) ? 0 : (2 / 3) * (pay(c) + profit(c)),
                 official: 'Child care expenses, line 21400 (T778)',
                 law: 'ITA 63',
               },
@@ -280,6 +291,15 @@ export const canada = defineCountry({
       return (c) => CREDIT * country(c) + lowest * province(c);
     };
     const nothing: Amount = () => 0;
+    /** What a disabled child adds, less child care above a set amount. */
+    const forChildren =
+      (amount: number): Amount =>
+      (c) =>
+        Math.max(
+          0,
+          disabledChildren * amount -
+            Math.max(0, c.value('ca_child_care') - disabledChildren * y.careFree),
+        );
 
     const basicFederal: Amount = (c) => {
       const { most, least, from, to } = y.basic;
@@ -355,9 +375,10 @@ export const canada = defineCountry({
             auto(
               'ca_pension',
               'retirement',
+              // The pension itself is part of the other income.
               worth(
-                () => 2_000,
-                () => p?.pension ?? 0,
+                (c) => Math.min(2_000, c.income.other),
+                (c) => Math.min(p?.pension ?? 0, c.income.other),
               ),
               { ...tax, law: 'ITA 118(3)' },
             ),
@@ -369,10 +390,12 @@ export const canada = defineCountry({
               'ca_disability',
               'hearing-aid',
               worth(
-                () =>
-                  (a.disabled ? y.disability : 0) +
-                  disabledChildren * (y.disability + y.disabledChild),
-                () => (p?.disability ?? 0) * ((a.disabled ? 1 : 0) + disabledChildren),
+                (c) =>
+                  y.disability * ((a.disabled ? 1 : 0) + disabledChildren) +
+                  forChildren(y.disabledChild)(c),
+                (c) =>
+                  (p?.disability ?? 0) * ((a.disabled ? 1 : 0) + disabledChildren) +
+                  forChildren(p?.disabledChild ?? 0)(c),
               ),
               { ...tax, law: 'ITA 118.3' },
             ),
@@ -383,7 +406,10 @@ export const canada = defineCountry({
             auto(
               'ca_caregiver',
               'community',
-              worth(() => y.caregiver[0] * disabledChildren + y.caregiver[1] * a.infirm, nothing),
+              worth(
+                () => y.caregiver[0] * disabledChildren + y.caregiver[1] * a.infirm,
+                () => (p?.caregiver ?? 0) * a.infirm,
+              ),
               { ...tax, law: 'ITA 118(1)(d), 118(1)(b.1)' },
             ),
           ]
@@ -393,7 +419,15 @@ export const canada = defineCountry({
             auto(
               'ca_saskatchewan',
               'family-group',
-              worth(nothing, () => 8_358 * children + (over65 ? 2_569 : 0)),
+              // Of a couple, the lower earner takes the children first and passes on the rest.
+              worth(nothing, (c) => {
+                const { child, senior } = y.saskatchewan;
+                const taken =
+                  a.partner && a.partnerIncome < net(c)
+                    ? Math.max(0, a.partnerIncome - (p?.basic ?? 0))
+                    : 0;
+                return Math.max(0, child * children - taken) + (over65 ? senior : 0);
+              }),
               { ...tax, law: 'Saskatchewan Income Tax Act, 2000' },
             ),
           ]
@@ -447,18 +481,22 @@ export const canada = defineCountry({
         official: 'Medical expenses, line 33099',
         law: 'ITA 118.2',
       }),
-      // Before tuition, which it lowers.
-      statement('ca_training', 'online-course', null, {
-        ...tax,
-        refundable: true,
-        capOf: (c) => 0.5 * c.claimed('ca_tuition'),
-        capWith: null,
-        official: 'Canada training credit, line 45350',
-        law: 'ITA 122.91',
-        more: true,
-      }),
+      ...(a.age === '70plus'
+        ? []
+        : [
+            // Before tuition, which it lowers. The limit has grown by 250 a year since 2019.
+            statement('ca_training', 'online-course', 250 * (y.year - 2_019), {
+              ...tax,
+              refundable: true,
+              capOf: (c) => 0.5 * c.claimed('ca_tuition'),
+              capWith: null,
+              official: 'Canada training credit, line 45350',
+              law: 'ITA 122.91',
+              more: true,
+            }),
+          ]),
       statement('ca_tuition', 'university', null, {
-        ...claimed(tuition, p?.tuition ? tuition : nothing),
+        ...claimed(tuition, p?.tuition ? (c) => c.claimed('ca_tuition') : nothing),
         official: 'Your federal tuition fees, line 32300 (T2202)',
         law: 'ITA 118.5',
       }),
@@ -528,7 +566,7 @@ export const canada = defineCountry({
     ];
     // Alberta, Quebec and Nunavut have amounts of their own.
     const workersBenefit =
-      a.student || ['AB', 'QC', 'NU'].includes(a.province)
+      (a.student && children === 0) || ['AB', 'QC', 'NU'].includes(a.province)
         ? []
         : [
             auto(
@@ -538,11 +576,17 @@ export const canada = defineCountry({
                 const [most, from] = y.worker[family ? 1 : 0];
                 const partnerPay = a.partner ? a.partnerIncome : 0;
                 const own = pay(c) + profit(c);
-                const spared = Math.min(own, partnerPay, y.secondEarner);
-                return Math.max(
-                  0,
-                  Math.min(0.27 * Math.max(0, own + partnerPay - 3_000), most) -
-                    0.15 * Math.max(0, familyNet(c) - spared - from),
+                const counted = familyNet(c) - Math.min(own, partnerPay, y.secondEarner);
+                const part = (start: number, top: number, limit: number, of: number) =>
+                  Math.max(
+                    0,
+                    Math.min(0.27 * Math.max(0, of - start), top) -
+                      0.15 * Math.max(0, counted - limit),
+                  );
+                const extra = y.workerDisabled;
+                return (
+                  part(3_000, most, from, own + partnerPay) +
+                  (a.disabled ? part(1_150, extra.most, extra.from[family ? 1 : 0], own) : 0)
                 );
               },
               { ...tax, refundable: true, law: 'ITA 122.7' },
@@ -561,16 +605,20 @@ export const canada = defineCountry({
         case 'BC':
           return less(690, 0.0356, own - 25_570);
         case 'NB':
-          return less(818 * (1 + second), 0.03, joint - 22_358);
+          return less(y.newBrunswick.less * (1 + second), 0.03, joint - y.newBrunswick.from);
         case 'NL':
-          return less(842 + 563 * second, 0.16, joint - (second ? 40_905 : 24_191));
+          return less(
+            y.newfoundland.less[0] + y.newfoundland.less[1] * second,
+            0.16,
+            joint - y.newfoundland.from[second],
+          );
         case 'NS':
           return less(300 * (1 + second) + 165 * others, 0.05, joint - 15_000);
         case 'PE':
           return less(350 * (1 + second) + 300 * others + (over65 ? 250 : 0), 0.05, joint - 23_000);
         case 'ON': {
           const { reduction: person, child } = y.ontario;
-          const counted = a.partner && a.partnerIncome > own ? 0 : children;
+          const counted = a.partner && a.partnerIncome > own ? 0 : children + a.infirm;
           const basic = Math.max(0, 2 * (person + child * counted) - due);
           const lowWage = Math.max(
             0,
@@ -665,7 +713,8 @@ export const canada = defineCountry({
     keep: 6,
     guide: [
       'ca_open',
-      'check_pay',
+      ...(a.incomeTypes.includes('salary') ? ['check_pay'] : []),
+      ...(a.incomeTypes.some((type) => type !== 'salary') ? ['add_income'] : []),
       'claims',
       'submit',
       'pay',
