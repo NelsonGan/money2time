@@ -104,7 +104,10 @@ export const indonesia = defineCountry({
           unit: 'percent',
           initial: 50,
           max: 100,
-          when: (a) => a.method === 'norma',
+          when: (a) =>
+            Array.isArray(a.incomeTypes) &&
+            a.incomeTypes.includes('business') &&
+            a.method === 'norma',
         },
       ],
     },

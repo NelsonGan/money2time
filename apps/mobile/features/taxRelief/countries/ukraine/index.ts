@@ -84,7 +84,7 @@ export const ukraine = defineCountry({
           key: 'trade',
           copy: 'ua_trade',
           type: 'choice',
-          options: ['single', 'general'],
+          options: ['single', 'general', 'professional'],
           initial: 'single',
           when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('business'),
         },
@@ -104,7 +104,8 @@ export const ukraine = defineCountry({
     },
   ],
   rules: (y, a) => {
-    const general = a.trade === 'general';
+    /** Taxed on profit through the return, not on turnover. */
+    const onProfit = a.trade !== 'single';
     const letting = a.incomeTypes.includes('rental');
     const benefit = statement('ua_benefit', 'family-group', null, {
       official: 'Податкова соціальна пільга (ПСП)',
@@ -113,7 +114,7 @@ export const ukraine = defineCountry({
     });
     /** Pay taxed at 18%: what the rebate works against. */
     const pay = (c: TaxContext) => Math.max(0, c.income.salary - c.value('ua_benefit'));
-    const profit = (c: TaxContext) => (general ? Math.max(0, c.businessNet) : 0);
+    const profit = (c: TaxContext) => (onProfit ? Math.max(0, c.businessNet) : 0);
     const rentNow = (c: TaxContext) => c.claimed('ua_rent');
     const rentBefore = (c: TaxContext) => (y.rentCut ? c.claimed('ua_rent_before') : 0);
     /** All taxable income of the year, which the limit on donations is a share of. */
@@ -183,7 +184,7 @@ export const ukraine = defineCountry({
           ({ kind }) =>
             kind !== 'rental_income' &&
             kind !== 'rental_expense' &&
-            !(kind === 'business_expense' && !general),
+            !(kind === 'business_expense' && !onProfit),
         ),
         ...(letting
           ? [
@@ -204,7 +205,7 @@ export const ukraine = defineCountry({
         const levy =
           LEVY * (c.income.salary + profit(c) + rentBefore(c) + rentNow(c) + c.income.other);
         const turnover =
-          a.incomeTypes.includes('business') && !general ? c.claimed('business_income') : 0;
+          a.incomeTypes.includes('business') && !onProfit ? c.claimed('business_income') : 0;
         const extras = [
           { key: 'ua_other_income', amount: cents(others) },
           { key: 'ua_levy', amount: cents(levy) },
@@ -223,23 +224,25 @@ export const ukraine = defineCountry({
     };
   },
   filing: (y, a) => {
-    const business = a.incomeTypes.includes('business');
-    const general = business && a.trade === 'general';
-    // Rent and a general-system business have to be declared before 1 May; the
-    // rebate can wait. Tax due on a weekend is paid on the Friday before.
-    const must = general || a.incomeTypes.includes('rental');
+    const trade = a.incomeTypes.includes('business') ? a.trade : null;
+    // Rent and a business taxed on profit have to be declared before 1 May (art.
+    // 49.18.4); the rebate can wait. A sole trader on the general system pays by
+    // the quarter and settles within ten days of that (art. 177.5.1, 57.1),
+    // everyone else before 1 August (art. 179.7).
+    const general = trade === 'general';
+    const must = general || trade === 'professional' || a.incomeTypes.includes('rental');
     const pays = general
       ? [`${y.year}-04-20`, `${y.year}-07-20`, `${y.year}-10-20`]
-      : business
+      : trade === 'single'
         ? [`${y.year}-05-20`, `${y.year}-08-19`, `${y.year}-11-19`, `${y.year + 1}-02-19`]
         : [];
     return {
       form: 'Декларація про майновий стан і доходи',
       url: 'https://cabinet.tax.gov.ua',
       due: must ? workday(`${y.year + 1}-04-30`) : undefined,
-      payBy: workday(`${y.year + 1}-07-31`, -1),
+      payBy: workday(`${y.year + 1}-${general ? '05-10' : '07-31'}`),
       keep: 3,
-      schedule: pays.map((date, index) => instalment(workday(date, -1), index + 1, pays.length)),
+      schedule: pays.map((date, index) => instalment(date, index + 1, pays.length)),
     };
   },
 });

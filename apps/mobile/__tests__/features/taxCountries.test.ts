@@ -9,7 +9,13 @@ import {
   type TaxIncomeFigures,
 } from '~/features/taxRelief/lib/estimate';
 import { taxPeriod } from '~/features/taxRelief/lib/period';
-import { readAnswers, type TaxQuestionStep } from '~/features/taxRelief/lib/questions';
+import {
+  readAnswers,
+  type TaxAnswer,
+  type TaxAnswers,
+  type TaxQuestion,
+  type TaxQuestionStep,
+} from '~/features/taxRelief/lib/questions';
 import { isReliefLine, type TaxLine, type TaxYearRules } from '~/features/taxRelief/lib/rules';
 import en from '~/lib/i18n/locales/en';
 
@@ -184,6 +190,31 @@ if (COUNTRIES.length > 0) {
             .filter((line) => line.kind !== 'auto' && random() < 0.5)
             .map((line) => [line.key, Math.round(12_000 * scale * random() * random())]),
         );
+
+      it('asks no follow-up to a question it left out', () => {
+        const questions = country.questions.flatMap((step) => step.questions);
+        const asks = (question: TaxQuestion, given: TaxAnswers) => question.when?.(given) ?? true;
+        const led = new Set<string>();
+        for (const sample of samples) {
+          const answers = readAnswers(country.questions, sample);
+          for (const hidden of questions.filter((question) => !asks(question, answers))) {
+            const others: readonly TaxAnswer[] =
+              hidden.type === 'choice'
+                ? hidden.options
+                : hidden.type === 'yes_no'
+                  ? [true, false]
+                  : [];
+            for (const other of others) {
+              for (const question of questions) {
+                const given = { ...answers, [hidden.key]: other };
+                if (asks(question, answers) && !asks(question, given))
+                  led.add(`${question.key} is asked for ${hidden.key}, which was not`);
+              }
+            }
+          }
+        }
+        expect([...led]).toEqual([]);
+      });
 
       it('explains every question', () => {
         const problems = country.questions.flatMap(({ questions }) =>

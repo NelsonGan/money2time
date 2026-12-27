@@ -83,3 +83,31 @@ it('gives pay and a pension a deduction each', () => {
   expect(both.line('pt_specific').allowed).toBe(2 * 4_587.09);
   expect(pt({ income: { other: 3_000 } }).line('pt_specific').allowed).toBe(3_000);
 });
+
+it('halves the overall limit for a couple who file apart, and raises it for children only', () => {
+  const claims = { pt_health: 10_000, pt_education: 4_000, pt_rent: 12_000 };
+  const credits = (answers: Record<string, unknown>) => {
+    const estimate = pt({ answers, income: { salary: 140_000 }, claims });
+    return estimate.tax - estimate.taxPayable;
+  };
+  expect(credits({})).toBeCloseTo(1_000, 1);
+  expect(credits({ filing: 'separate' })).toBeCloseTo(500, 1);
+  // A parent at home gives 635, and is no dependant for the limit: two children give 1,200.
+  expect(credits({ older: 2, parents: 1 })).toBeCloseTo(1_000 + 1_200 + 635, 1);
+  expect(credits({ older: 3 })).toBeCloseTo(1_150 + 1_800, 1);
+});
+
+it('counts a freelancer’s contributions once', () => {
+  const estimate = pt({
+    answers: { incomeTypes: ['business'] },
+    claims: { business_income: 60_000, pt_self_social: 8_988 },
+  });
+  // 45,000 taxed, less the 2,988 above a tenth of receipts. Of the 9,000 to
+  // prove the other 6,000 count, so 3,000 without invoices is added back.
+  expect(estimate.chargeableIncome).toBe(45_012);
+});
+
+it('leaves out a tenth of a pension with a disability', () => {
+  const estimate = pt({ answers: { disability: '60' }, income: { other: 20_000 } });
+  expect(estimate.chargeableIncome).toBe(20_000 - 2_000 - 4_587.09);
+});

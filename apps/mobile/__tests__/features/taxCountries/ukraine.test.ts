@@ -77,7 +77,30 @@ it('has a single-tax business pay by quarter, with nothing else to declare', () 
     '2026-11-19',
     '2027-02-19',
   ]);
-  const general = ukraine.filing(2027, { incomeTypes: ['business'], trade: 'general' });
-  // 30 April 2028 is a Sunday.
-  expect(general.dueDate).toBe('2028-05-01');
+});
+
+it('has a business taxed on profit declare it by May, and a sole trader pay ten days later', () => {
+  const filing = (year: number, trade: string) => {
+    const info = ukraine.filing(year, { incomeTypes: ['business'], trade });
+    const pay = info.guide.find(({ key }) => key.endsWith('filing.pay'));
+    return [info.dueDate, pay?.params?.date, ...info.schedule.map(({ date }) => date)];
+  };
+  expect(filing(2026, 'general')).toEqual([
+    '2027-04-30',
+    '2027-05-10',
+    '2026-04-20',
+    '2026-07-20',
+    '2026-10-20',
+  ]);
+  // 31 July 2027 is a Saturday, 30 April 2028 a Sunday.
+  expect(filing(2026, 'professional')).toEqual(['2027-04-30', '2027-08-02']);
+  expect(filing(2027, 'professional')[0]).toBe('2028-05-01');
+});
+
+it('taxes a profession on its profit, 18% and the levy', () => {
+  const estimate = ua({
+    answers: { incomeTypes: ['business'], trade: 'professional' },
+    claims: { business_income: 400_000, business_expense: 100_000 },
+  });
+  expect(estimate.taxPayable).toBe(300_000 * 0.23);
 });

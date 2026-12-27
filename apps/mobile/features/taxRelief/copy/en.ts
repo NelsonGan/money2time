@@ -1153,9 +1153,11 @@ const en = {
     },
     ua_trade: {
       title: 'How is your business taxed?',
+      info: 'Social contributions (ЄСВ) are paid apart and not counted here.',
       options: {
         single: 'Single tax, group 3 (5%)',
-        general: 'General system, or an independent professional',
+        general: 'General system',
+        professional: 'Independent profession',
       },
     },
     ua_displaced: {
@@ -3958,7 +3960,7 @@ const en = {
     ua_mortgage: {
       title: 'Mortgage interest',
       allowed: 'Interest on the loan for your main home; above 100 m², only the part for 100 m²',
-      not_allowed: 'Repayments of the loan itself\nA second home',
+      not_allowed: 'Repayments of the loan itself\nA second home\nAfter the tenth year',
     },
     ua_life: {
       title: 'Life insurance & pension',

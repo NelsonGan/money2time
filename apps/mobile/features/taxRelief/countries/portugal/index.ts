@@ -173,7 +173,10 @@ export const portugal = defineCountry({
           type: 'choice',
           options: ['later', 'first', 'second'],
           initial: 'later',
-          when: (a) => a.trade === 'professions' || a.trade === 'services',
+          when: (a) =>
+            Array.isArray(a.incomeTypes) &&
+            a.incomeTypes.includes('business') &&
+            a.trade !== 'sales',
         },
         {
           key: 'lease',
@@ -224,7 +227,6 @@ export const portugal = defineCountry({
     /** Parents who file apart each get half of a household's limits. */
     const part = a.filing === 'separate' ? 0.5 : 1;
     const children = a.babies + a.small + a.older;
-    const dependants = children + a.parents;
     const tax = { effect: 'tax' } as const;
     const first = y.bands[0]?.[0] ?? 0;
 
@@ -233,7 +235,7 @@ export const portugal = defineCountry({
     /** The taxed part of a freelancer's receipts under the simplified regime. */
     const business = (c: TaxContext) => {
       const received = receipts(c);
-      const alone = c.income.salary === 0;
+      const alone = c.income.salary === 0 && c.income.other === 0;
       const start =
         a.trade !== 'sales' && alone ? { first: 0.5, second: 0.75, later: 1 }[a.started] : 1;
       const taxed = received * TRADES[a.trade] * start;
@@ -241,13 +243,23 @@ export const portugal = defineCountry({
       const paid = c.claimed('pt_self_social');
       const unproved = Math.max(
         0,
-        0.15 * received - Math.max(SPECIFIC, paid) - c.claimed('business_expense'),
+        // Of the contributions, only what did not come off already.
+        0.15 * received -
+          Math.max(SPECIFIC, Math.min(paid, 0.1 * received)) -
+          c.claimed('business_expense'),
       );
       return Math.max(0, taxed - Math.max(0, paid - 0.1 * received)) + unproved;
     };
     const work = (c: TaxContext) => c.income.salary + business(c);
-    const spared = (income: number) =>
-      a.disability === 'none' ? 0 : Math.min(2_500, 0.15 * income);
+    /** With a disability 15% of pay and of a business, and 10% of a pension, is left out. */
+    const spared = (c: TaxContext) =>
+      a.disability === 'none'
+        ? 0
+        : sum(
+            [0.15 * c.income.salary, 0.15 * business(c), 0.1 * c.income.other].map((share) =>
+              Math.min(2_500, share),
+            ),
+          );
     const jovem = (c: TaxContext) => Math.min(55 * IAS, JOVEM[a.jovem] * work(c));
 
     const dues: TaxLine[] = a.incomeTypes.includes('salary')
@@ -316,7 +328,7 @@ export const portugal = defineCountry({
           c.income.other +
           c.income.spouse +
           business(c) -
-          spared(work(c)) -
+          spared(c) -
           jovem(c) -
           specific(c) -
           subsistence(c) -
@@ -485,7 +497,7 @@ export const portugal = defineCountry({
         : []),
       ...(a.parents > 0
         ? [
-            auto('pt_parents', 'elderly', a.parents === 1 ? 635 : 525 * a.parents, {
+            auto('pt_parents', 'elderly', part * (a.parents === 1 ? 635 : 525 * a.parents), {
               ...tax,
               law: 'CIRS art. 78.º-A',
             }),
@@ -497,7 +509,7 @@ export const portugal = defineCountry({
               'pt_disability',
               'hearing-aid',
               { none: 0, '60': 4, '90': 8 }[a.disability] * IAS +
-                a.disabledFamily * DEPENDANT_DISABLED,
+                part * a.disabledFamily * DEPENDANT_DISABLED,
               { ...tax, law: 'CIRS art. 87.º' },
             ),
           ]
@@ -508,7 +520,8 @@ export const portugal = defineCountry({
       const x = each(c);
       if (x <= first) return Infinity;
       const most = 1_000 + 1_500 * between(0, (y.surcharge - x) / (y.surcharge - first), 1);
-      return most * (dependants > 2 ? 1 + 0.05 * dependants : 1);
+      // Only children count here: a parent at home is no `dependente`.
+      return part * most * (children > 2 ? 1 + 0.05 * children : 1);
     };
     const rentRate = {
       moderate: y.moderateRent,
