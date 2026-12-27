@@ -191,6 +191,14 @@ it('charges the house fee and takes credits back beside a business loss, which w
   });
   expect(estimate.taxPayable).toBe(36_253);
   expect(estimate.aggregateIncome).toBe(80_000);
+  // Support paid can take all of the income, but not the fee.
+  const giver = se({
+    answers: { benefits: 60_000, houseFee: 5_212 },
+    claims: { se_support: 60_000 },
+  });
+  expect(giver.chargeableIncome).toBe(0);
+  expect(giver.extras).toContainEqual({ key: 'se_house_fee', amount: 5_212 });
+  expect(se({ answers: { houseFee: 5_212 } }).taxPayable).toBe(0);
 });
 
 it('gives the regional reduction where it applies', () => {

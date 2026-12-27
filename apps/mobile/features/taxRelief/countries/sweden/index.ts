@@ -186,9 +186,16 @@ export const sweden = defineCountry({
     const tax = { effect: 'tax' } as const;
     /** What the questions add. */
     const benefits = (_: TaxContext) => a.benefits;
-    /** A year with something to tax: pay counts even beside a larger business loss, which waits. */
-    const taxes = (c: TaxContext) => c.total > 0 || assessed(c) > 0;
-    const houseFee = (c: TaxContext) => (taxes(c) ? a.houseFee : 0);
+    /** A year with income, even one that a loss or support paid takes all of. */
+    const earns = (c: TaxContext) =>
+      c.income.salary +
+        c.income.other +
+        a.benefits +
+        c.claimed('business_income') +
+        c.claimed('rental_income') +
+        c.claimed('se_capital') >
+      0;
+    const houseFee = (c: TaxContext) => (earns(c) ? a.houseFee : 0);
 
     const trips: TaxLine[] = employed
       ? [
@@ -425,7 +432,7 @@ export const sweden = defineCountry({
           spend(a.place === 'north' ? 1_675 : 0, true) +
           spend(worth(interest));
         // Credits the invoices already gave, as far as there is tax for them.
-        const given = taxes(c) ? sum(invoices.map(worth)) : 0;
+        const given = earns(c) ? sum(invoices.map(worth)) : 0;
         const owed = given - spend(given);
         const used = forWork + spend(worth(gifts)) + spend(worth(unemployment));
         const extras = [
