@@ -40,7 +40,6 @@ it('comes in every language the app has, and each is loaded', () => {
 });
 
 describe.each(languages)('%s', (language) => {
-   
   const copy = flatten((require(`${COPY}/${language}`) as { default: Tree }).default);
 
   it('has the same keys, and nothing empty', () => {
