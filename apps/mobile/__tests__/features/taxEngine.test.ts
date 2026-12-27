@@ -229,6 +229,32 @@ describe('a country with its own arithmetic', () => {
     expect(total(9_000)).toMatchObject({ aggregateIncome: 31_000, reliefs: 5_000 });
   });
 
+  it('counts a loss whole when allowances take what it leaves, and each of two by itself', () => {
+    const allowance = 12_000;
+    const estimate = (salary: number, claims: [string, number][]) =>
+      estimateTax(
+        {
+          ...country([auto('allowance', 'taxes', allowance)]),
+          // A business loss comes off pay, one on rent waits.
+          compute: (c) => ({
+            chargeable: Math.max(0, c.income.salary + c.income.other + c.businessNet - allowance),
+            tax: 0,
+            credits: 0,
+            payable: 0,
+          }),
+        },
+        new Map(claims),
+        income({ salary }),
+      );
+    const small = estimate(15_000, [['business_expense', 10_000]]);
+    expect(small).toMatchObject({ aggregateIncome: 5_000, reliefs: 5_000, chargeableIncome: 0 });
+    const both = estimate(40_000, [
+      ['business_expense', 10_000],
+      ['rental_expense', 4_000],
+    ]);
+    expect(both).toMatchObject({ aggregateIncome: 30_000, chargeableIncome: 18_000 });
+  });
+
   it('gives an automatic amount that follows income, and hides one that comes to nothing', () => {
     const rules = country([
       auto('basic', 'taxes', (c) => Math.max(0, 5_000 - c.total / 10)),

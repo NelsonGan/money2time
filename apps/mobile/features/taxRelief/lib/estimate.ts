@@ -358,10 +358,17 @@ function workOutLines(
   return { context, sumOfAll, lines, groups, hasIncome };
 }
 
+/** What comes off income, as credits do not, in a country with its own arithmetic. */
+function offIncome(lines: readonly TaxLineResult[]): number {
+  return lines
+    .filter(({ line }) => isReliefLine(line) && line.effect !== 'tax')
+    .reduce((sum, result) => sum + result.value, 0);
+}
+
 /**
- * A loss of the business or of rent, as far as it lowered nothing this year:
- * the law keeps it for later income of its kind. Found by working the year out
- * once more without the loss. Pure.
+ * What a loss of the business or of rent did not take off other income: the
+ * law keeps it for later income of its kind. Found by working the year out with
+ * the loss and without, before anything else comes off. Pure.
  */
 function lossesWaiting(
   rules: TaxYearRules,
@@ -369,17 +376,38 @@ function lossesWaiting(
   claimedByLine: ReadonlyMap<string, number>,
   income: TaxIncomeFigures,
   { businessNet, rentalNet }: TaxContext,
-  counted: number,
 ): number {
-  const waiting = (kind: 'business' | 'rental', loss: number) => {
-    if (loss <= 0) return 0;
-    const costs = `${kind}_expense`;
-    const even = new Map(claimedByLine).set(costs, (claimedByLine.get(costs) ?? 0) - loss);
-    const steps = compute(workOutLines(rules, even, income).context);
-    const used = (steps.apart ?? 0) + steps.chargeable - counted;
+  const losses = { business: Math.max(0, -businessNet), rental: Math.max(0, -rentalNet) };
+  type Kind = keyof typeof losses;
+  const without = (...kinds: Kind[]) => {
+    const claims = new Map(claimedByLine);
+    for (const kind of kinds) {
+      const costs = `${kind}_expense`;
+      claims.set(costs, (claims.get(costs) ?? 0) - losses[kind]);
+    }
+    return claims;
+  };
+  const taxed = (claims: ReadonlyMap<string, number>, more = 0) => {
+    const { context, lines } = workOutLines(rules, claims, {
+      ...income,
+      other: income.other + more,
+    });
+    const { apart = 0, chargeable } = compute(context);
+    const off = offIncome(lines);
+    return { chargeable, off, before: apart + chargeable + off };
+  };
+  const waiting = (kind: Kind, other: Kind) => {
+    const loss = losses[kind];
+    if (loss === 0) return 0;
+    // Without the other loss, which could hide what this one does.
+    const alone = without(other);
+    const left = taxed(alone);
+    // Nor does it show once nothing is left to tax: then beside enough income.
+    const more = left.chargeable > 0 ? 0 : loss + left.off;
+    const used = taxed(without('business', 'rental'), more).before - taxed(alone, more).before;
     return loss - Math.min(loss, Math.max(0, used));
   };
-  return waiting('business', -businessNet) + waiting('rental', -rentalNet);
+  return waiting('business', 'rental') + waiting('rental', 'business');
 }
 
 /** The estimate of a country with its own arithmetic: its lines, then its steps. Pure. */
@@ -414,7 +442,7 @@ function estimateByCountry(
   const added =
     sumOfAll +
     (rules.answered ?? 0) +
-    lossesWaiting(rules, compute, claimedByLine, income, context, counted);
+    lossesWaiting(rules, compute, claimedByLine, income, context);
   const aggregate = Math.max(counted, steps.total ?? added);
   return {
     lines,

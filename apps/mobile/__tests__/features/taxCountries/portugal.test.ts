@@ -147,6 +147,20 @@ it('sets the limit on gifts once union dues are off the income', () => {
   }
 });
 
+it('shows a freelancer’s receipts whole, for costs do not lower the taxed share', () => {
+  const total = (business_expense: number) =>
+    pt({
+      answers: { incomeTypes: ['salary', 'business'] },
+      income: { salary: 80_000 },
+      claims: { business_income: 20_000, business_expense },
+    });
+  expect(total(5_000)).toMatchObject({
+    aggregateIncome: 100_000,
+    taxPayable: total(35_000).taxPayable,
+  });
+  expect(total(35_000).aggregateIncome).toBe(100_000);
+});
+
 it('gives rent or mortgage interest, not both', () => {
   const estimate = pt({
     income: { salary: 25_000 },

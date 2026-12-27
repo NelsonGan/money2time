@@ -641,6 +641,13 @@ export const portugal = defineCountry({
         const rent = cents(rentRate * Math.max(0, c.rentalNet)) * (a.place === 'azores' ? 0.7 : 1);
         const extras = [{ key: 'rental_tax', amount: rent }];
         return {
+          // Receipts whole: what is not taxed of them comes off, whatever the costs were.
+          total:
+            c.income.salary +
+            c.income.other +
+            c.income.spouse +
+            receipts(c) +
+            Math.max(0, c.rentalNet),
           apart: Math.max(0, c.rentalNet),
           chargeable: x,
           tax: due,
