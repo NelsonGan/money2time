@@ -185,3 +185,10 @@ it('gives no credit for a disability of nobody', () => {
   const pay = { income: { salary: 30_000 } };
   expect(pt({ ...pay, answers: { disabledFamily: 5 } }).taxPayable).toBe(pt(pay).taxPayable);
 });
+
+it('gives a couple the credit and the free part of pay whoever has the disability', () => {
+  const joint = (answers: Record<string, string>, salary: number, spouse: number) =>
+    pt({ answers: { filing: 'joint', ...answers }, income: { salary, spouse } }).taxPayable;
+  expect(joint({ spouseDisability: '60' }, 30_000, 20_000)).toBeCloseTo(3_976.65, 2);
+  expect(joint({ disability: '60' }, 20_000, 30_000)).toBeCloseTo(3_976.65, 2);
+});

@@ -106,9 +106,10 @@ export const usa = defineCountry({
           type: 'counts',
           rows: [
             { key: 'children', copy: 'child_under', params: { age: 17 } },
-            { key: 'inCare', copy: 'us_in_care' },
+            // Day care and college give nothing to someone married who files separately.
+            { key: 'inCare', copy: 'us_in_care', when: (a) => a.status !== 'separate' },
             { key: 'dependents', copy: 'us_dependents' },
-            { key: 'students', copy: 'us_students' },
+            { key: 'students', copy: 'us_students', when: (a) => a.status !== 'separate' },
             { key: 'blind', copy: 'us_blind', max: 2 },
           ],
         },
@@ -441,7 +442,10 @@ export const usa = defineCountry({
       const top = y.bands[status][5]?.[0] ?? Infinity;
       const all = itemisedTotal(c);
       const usual = standard + Math.min(c.value('us_charity'), giftFree);
-      const left = Math.max(0, profit(c) - c.value('us_se_health') - plans(c));
+      // Tips deducted by themselves are no business income here (§ 199A(c)(4)(D)): the business's
+      // own, when there is no pay beside it.
+      const ownTips = c.income.salary + c.income.spouse > 0 ? 0 : c.value('us_tips');
+      const left = Math.max(0, profit(c) - c.value('us_se_health') - plans(c) - ownTips);
       /** A fifth of the profit, which shrinks at higher incomes for a business that pays no wages. */
       const deduction = (before: number) => {
         if (c.businessNet <= 0) return 0;

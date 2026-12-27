@@ -100,3 +100,16 @@ it('counts travel to work for someone in business', () => {
   expect(estimate.line('no_travel').allowed).toBe(38_000);
   expect(estimate.taxPayable).toBe(176_076);
 });
+
+it('adds the raise on dividends to the year’s total, and has its own words for rent', () => {
+  const estimate = no({
+    answers: { incomeTypes: ['salary', 'investment'] },
+    income: { salary: 500_000 },
+    claims: { no_dividends: 100_000 },
+  });
+  expect(estimate.aggregateIncome).toBe(672_000);
+  const rent = norway
+    .rules(2026, { incomeTypes: ['rental'] })
+    ?.lines.find(({ key }) => key === 'rental_income');
+  expect(rent?.copyKey).toBe('no_rental_income');
+});

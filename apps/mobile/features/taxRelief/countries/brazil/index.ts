@@ -104,10 +104,8 @@ export const brazil = defineCountry({
   rules: (_y, a) => {
     const tax = { effect: 'tax' } as const;
     const full = { rule: 'br_full' } as const;
-    const people = 1 + a.dependants + (a.joint ? 1 : 0);
-    const pupils = Math.min(a.pupils, people);
     // The other spouse on a joint return counts as a dependant.
-    const dependants = DEPENDANT * (people - 1);
+    const dependants = DEPENDANT * (a.dependants + (a.joint ? 1 : 0));
 
     const seniorPart = (c: TaxContext) => (a.senior ? Math.min(SENIOR, c.income.other) : 0);
     const receipts = (c: TaxContext) => c.claimed('business_income');
@@ -122,6 +120,7 @@ export const brazil = defineCountry({
     const work = a.incomeTypes.includes('salary') || a.joint;
     const deductions: TaxLine[] = [
       statement('br_inss', 'globe-shield', null, {
+        both: a.joint,
         ...full,
         ...(work
           ? {
@@ -139,10 +138,10 @@ export const brazil = defineCountry({
         official: 'Pagamentos efetuados: despesas médicas',
         law: 'Lei 9.250/1995 art. 8, II, a',
       }),
-      ...(pupils > 0
+      ...(a.pupils > 0
         ? [
-            expense('br_education', 'school', SCHOOL * pupils, {
-              ...eachOf('person', pupils),
+            expense('br_education', 'school', SCHOOL * a.pupils, {
+              ...eachOf('person', a.pupils),
               ...full,
               official: 'Pagamentos efetuados: instrução',
               law: 'Lei 9.250/1995 art. 8, II, b',
@@ -253,6 +252,8 @@ export const brazil = defineCountry({
       compute: (c) => {
         const { base, due, left, given } = models(c);
         return {
+          // The flat discount replaces the costs of a business too.
+          total: taxable(c) + seniorPart(c),
           chargeable: base,
           tax: due,
           credits: due - left + given,

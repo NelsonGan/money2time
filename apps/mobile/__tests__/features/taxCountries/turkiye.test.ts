@@ -201,3 +201,11 @@ it('has an employee with income from abroad file a return, with the claims it ta
   });
   expect(estimate.line('tr_education').allowed).toBe(20_000);
 });
+
+it('has a return for income from abroad add that income, not check the pay', () => {
+  const steps = (answers: Record<string, unknown>) =>
+    turkiye.filing(2026, answers).guide.map(({ key }) => key.split('.').pop());
+  expect(steps({ abroad: true })).toContain('add_income');
+  expect(steps({ abroad: true })).not.toContain('check_pay');
+  expect(steps({ abroad: true, declared: true })).toContain('check_pay');
+});

@@ -169,7 +169,7 @@ export const spain = defineCountry({
     const severeChildren = Math.min(a.severeChildren, a.children);
     const disabledChildren = Math.min(a.disabledChildren, a.children - severeChildren);
     /** What one parent takes of the children, when both claim them. */
-    const part = a.filing === 'single' && a.halves ? 0.5 : 1;
+    const part = a.filing === 'single' && a.children > 0 && a.halves ? 0.5 : 1;
     // Both of a couple's ages and disabilities count on their joint return.
     const people = [
       { age: a.age, disability: a.disability },
@@ -177,6 +177,7 @@ export const spain = defineCountry({
     ];
 
     const social = statement('es_social', 'globe-shield', null, {
+      both: joint,
       // A pension is taxed like pay, with no contributions to take from it.
       assumed: (c) =>
         sum(

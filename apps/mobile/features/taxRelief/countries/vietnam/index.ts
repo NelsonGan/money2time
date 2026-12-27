@@ -118,15 +118,16 @@ export const vietnam = defineCountry({
       key: 'about',
       questions: [
         RESIDENT,
+        incomeQuestion(['salary', 'business', 'rental']),
         {
           key: 'region',
           copy: 'vn_region',
           type: 'choice',
           options: ['I', 'II', 'III', 'IV'],
           initial: 'I',
+          when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('salary'),
           names: { I: 'I', II: 'II', III: 'III', IV: 'IV' },
         },
-        incomeQuestion(['salary', 'business', 'rental']),
         {
           key: 'trade',
           copy: 'vn_trade',

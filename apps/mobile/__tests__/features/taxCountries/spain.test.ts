@@ -189,3 +189,10 @@ it('gives each of a couple a pension limit from what they earned', () => {
   });
   expect(estimate.line('es_pension').allowed).toBe(3_000);
 });
+
+it('gives the whole large family credit when no child is counted', () => {
+  const holder = { answers: { largeFamily: 'general' }, income: { salary: 30_000 } };
+  expect(es(holder).taxPayable).toBeCloseTo(3_398.01, 2);
+  // Unemployment benefit is pay (art. 17), so it goes there and keeps the credits.
+  expect(es({ income: { salary: 15_000 } }).taxPayable).toBe(0);
+});

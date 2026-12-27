@@ -182,3 +182,19 @@ it('charges no payroll tax on pension savings before there is a profit', () => {
     ),
   ).toBe(false);
 });
+
+it('charges the house fee and takes credits back beside a business loss, which waits', () => {
+  const estimate = se({
+    answers: { incomeTypes: ['salary', 'business'], houseFee: 10_000 },
+    income: { salary: 80_000 },
+    claims: { business_expense: 90_000, se_rot: 100_000 },
+  });
+  expect(estimate.taxPayable).toBe(36_253);
+  expect(estimate.aggregateIncome).toBe(80_000);
+});
+
+it('gives the regional reduction where it applies', () => {
+  const tax = (place: string) => se({ answers: { place }, income: { salary: 400_000 } }).taxPayable;
+  expect(tax('elsewhere')).toBe(78_627);
+  expect(tax('north')).toBe(76_952);
+});

@@ -1,3 +1,4 @@
+import type { TaxAnswers } from '../../lib/questions';
 import type { TaxContext, TaxLine } from '../../lib/rules';
 import {
   auto,
@@ -104,6 +105,9 @@ const MORTGAGE_CAPS = {
   short: 6_000_000,
 } as const;
 
+/** Homes, tuition and the small firm credit count for employees alone. */
+const isPaid = (a: TaxAnswers) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('salary');
+
 /** South Korea (국세청): the year-end settlement for employees, the May return for the others. */
 export const korea = defineCountry({
   code: 'KR',
@@ -157,6 +161,7 @@ export const korea = defineCountry({
           type: 'choice',
           options: ['none', 'youth', 'other'],
           initial: 'none',
+          when: isPaid,
         },
       ],
     },
@@ -181,7 +186,7 @@ export const korea = defineCountry({
             { key: 'parents', copy: 'kr_parents' },
             { key: 'seniors', copy: 'kr_seniors' },
             { key: 'disabledPeople', copy: 'kr_disabled' },
-            { key: 'university', copy: 'kr_university' },
+            { key: 'university', copy: 'kr_university', when: isPaid },
           ],
         },
       ],
@@ -195,6 +200,7 @@ export const korea = defineCountry({
           type: 'choice',
           options: ['rent', 'jeonse', 'free', 'own', 'paid'],
           initial: 'rent',
+          when: isPaid,
         },
         {
           key: 'mortgage',

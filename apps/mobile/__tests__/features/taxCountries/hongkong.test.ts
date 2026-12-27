@@ -184,3 +184,14 @@ it('gives no allowance for a disabled dependant who is not there', () => {
   const pay = { income: { salary: 500_000 } };
   expect(hk({ ...pay, answers: { disabledDependants: 4 } }).taxPayable).toBe(hk(pay).taxPayable);
 });
+
+it('takes a trader’s MPF off the profits only, not off a spouse’s pay as well', () => {
+  const couple = (spouse: number) =>
+    hk({
+      answers: { marital: 'married', spouse: 'joint', incomeTypes: ['business'] },
+      income: { spouse },
+      claims: { business_income: 400_000, hk_mpf: 18_000 },
+    }).taxPayable;
+  expect(couple(500_000)).toBe(43_530);
+  expect(couple(1_000_000)).toBe(128_290);
+});

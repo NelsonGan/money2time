@@ -161,6 +161,10 @@ export const turkiye = defineCountry({
           type: 'choice',
           options: ['none', 'first', 'second', 'third'],
           initial: 'none',
+          when: (a) =>
+            Array.isArray(a.incomeTypes) &&
+            (a.incomeTypes.includes('salary') ||
+              (a.incomeTypes.includes('business') && a.trade === 'freelance')),
         },
         {
           key: 'young',
@@ -401,7 +405,21 @@ export const turkiye = defineCountry({
       form: files ? 'Yıllık Gelir Vergisi Beyannamesi' : 'Ücret bordrosu',
       url: 'https://hazirbeyan.gib.gov.tr',
       keep: 5,
-      guide: files ? undefined : ['tr_payroll', 'tr_no_return', 'keep'],
+      // Income from abroad goes on a return of its own, the wages staying in payroll.
+      guide: !files
+        ? ['tr_payroll', 'tr_no_return', 'keep']
+        : a.abroad
+          ? [
+              'sign_in',
+              'open',
+              ...(a.declared ? ['check_pay'] : []),
+              'add_income',
+              'claims',
+              'submit',
+              'pay',
+              'keep',
+            ]
+          : undefined,
       schedule: [
         // A business pays on account each quarter.
         ...(a.incomeTypes.includes('business')

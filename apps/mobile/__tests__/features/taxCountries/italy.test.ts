@@ -233,3 +233,16 @@ it('cites the new code from 2027', () => {
   expect(law(2026)).toBe('TUIR art. 15, c. 1 c');
   expect(law(2027)).toBe('TUIR 2026 art. 14');
 });
+
+it('measures limits by income after a flat-rate business’s contributions', () => {
+  const owner = (claims: Record<string, number>, answers = {}) =>
+    it_({
+      answers: { incomeTypes: ['salary', 'business'], regime: 'flat15', ...answers },
+      income: { salary: 20_000 },
+      claims: { it_contributions: 2_500, ...claims },
+    });
+  // 38,560 of income, under the 40,000 of a carer.
+  const carer = owner({ business_income: 27_000, it_carer: 2_100 });
+  expect(carer.line('it_carer').allowed).toBe(2_100);
+  expect(carer.taxPayable).toBe(6_236);
+});

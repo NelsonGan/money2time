@@ -144,7 +144,7 @@ export const poland = defineCountry({
         },
         {
           key: 'spouseIncome',
-          copy: 'nl_partner_income',
+          copy: 'pl_partner_pay',
           type: 'number',
           unit: 'money',
           initial: 0,
@@ -331,7 +331,10 @@ export const poland = defineCountry({
         income(c) -
         c.value('pl_social') -
         (a.regime === 'lump' ? 0 : c.value('pl_own_social')) +
-        (a.regime === 'flat' ? Math.max(0, c.businessNet - freeBusiness(c)) : 0) +
+        // Of a business at 19% its health contributions come off as well (art. 30c, 2).
+        (a.regime === 'flat'
+          ? Math.max(0, c.businessNet - freeBusiness(c)) - c.value('pl_own_health')
+          : 0) +
         spouseIncome(c) +
         afterCosts(a.spouseIncome);
       // A couple married all year and a lone parent have the higher limit, however they file.
@@ -402,6 +405,8 @@ export const poland = defineCountry({
           [c.income.salary, c.income.spouse]
             .map((pay) => socialOn(pay) + 0.09 * (pay - socialOn(pay)))
             .reduce((total, paid) => total + paid, 0) +
+          // A pension bears the health contribution alone.
+          0.09 * c.income.other +
           (business && !apart
             ? c.value('pl_own_social') +
               0.09 * Math.max(0, c.businessNet - c.value('pl_own_social'))

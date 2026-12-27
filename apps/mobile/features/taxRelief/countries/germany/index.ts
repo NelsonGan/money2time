@@ -183,6 +183,15 @@ export const germany = defineCountry({
           when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('salary'),
         },
         {
+          key: 'spouseTurned64',
+          copy: 'de_spouse_turned_64',
+          type: 'choice',
+          options: ['no', '2015', '2020', '2025'],
+          names: { '2015': '≤ 2015', '2020': '2016-2020', '2025': '≥ 2021' },
+          initial: 'no',
+          when: (a) => a.status === 'joint',
+        },
+        {
           key: 'church',
           copy: 'de_church',
           type: 'choice',
@@ -310,6 +319,7 @@ export const germany = defineCountry({
     const fromPay = (rate: number, top: number, own = true) =>
       employed || joint
         ? {
+            both: joint,
             assumed: (c: TaxContext) =>
               rate *
               ((own ? covered(c.income.salary, top, y.miniJob) : 0) +
@@ -345,7 +355,8 @@ export const germany = defineCountry({
     const insurance: TaxLine[] = [
       statement('de_health', 'health-insurance', null, {
         // A freelancer types what counts in full, so a spouse's part leaves sick pay out already.
-        ...fromPay(employed ? 0.0875 : 0.084, healthTop, statutory),
+        // Without the part for sick pay where all that is typed counts.
+        ...fromPay(sickPay ? 0.0875 : 0.084, healthTop, statutory),
         rate: 1 - sickPay,
         official: 'Krankenversicherung, Zeile 25 (Anlage Vorsorgeaufwand)',
         law: '§ 10(1) Nr. 3 EStG',
@@ -431,11 +442,13 @@ export const germany = defineCountry({
     };
     const parentRelief = a.singleParent ? 4_260 + 240 * (a.children - 1) : 0;
     /** Altersentlastungsbetrag: a share of pay, profit and rent, less for every later year (§ 24a). */
-    const ageRelief = (c: TaxContext) => {
-      const [share, most] = a.turned64 === '2025' ? y.ageRelief : AGE_RELIEF[a.turned64];
-      const looked = c.income.salary + Math.max(0, c.businessNet + c.rentalNet);
+    const reliefFrom = (turned64: keyof typeof AGE_RELIEF | '2025', looked: number) => {
+      const [share, most] = turned64 === '2025' ? y.ageRelief : AGE_RELIEF[turned64];
       return Math.min(most, Math.ceil(share * looked));
     };
+    const ageRelief = (c: TaxContext) =>
+      reliefFrom(a.turned64, c.income.salary + Math.max(0, c.businessNet + c.rentalNet)) +
+      reliefFrom(a.spouseTurned64, c.income.spouse);
     /** Total income (Gesamtbetrag der Einkünfte), which the limits below look at. */
     const total = (c: TaxContext) =>
       Math.max(
@@ -633,7 +646,7 @@ export const germany = defineCountry({
           : 0;
         const tradeTax = (tradeBase * a.hebesatz) / 100;
         const settle = (riester: boolean) => {
-          const income = taxable(c) - (riester ? Math.min(RIESTER.most, paid + granted) : 0);
+          const income = taxable(c) - (riester ? paid + granted : 0);
           const counted = childAllowances(c, income);
           const chargeable = Math.max(0, income - counted * allowance);
           const gross = onScale(c, chargeable);

@@ -134,3 +134,13 @@ it('takes the personal deduction off a landlord’s other wages', () => {
   });
   expect(estimate.taxPayable).toBe(7_000_000);
 });
+
+it('keeps a business loss out of the year’s total', () => {
+  const estimate = vn({
+    answers: { incomeTypes: ['salary', 'business'] },
+    income: { salary: 360 * M },
+    claims: { business_income: 100 * M, business_expense: 300 * M },
+  });
+  expect(estimate.aggregateIncome).toBe(360 * M);
+  expect(estimate.taxPayable).toBe(7_620_000);
+});

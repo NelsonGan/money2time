@@ -126,7 +126,7 @@ const en = {
   nl_other_income:
     'State and other pensions, benefits and partner alimony you received; the health contribution on alimony is not counted here. Leave out savings and investments: they are taxed apart, in box 3.',
   es_other_income:
-    'Benefits and other income on the general scale, with the imputed rent of a second home. A pension goes under salary. Interest and dividends have their own row.',
+    'Other income on the general scale, with the imputed rent of a second home. A pension or unemployment benefit goes under salary. Interest and dividends have their own row.',
   id_other_income:
     'Royalties, vehicle rent, income from abroad and other income on your return. Leave out what is under final tax, such as bank interest and dividends.',
   ph_other_income:
@@ -144,7 +144,7 @@ const en = {
   in_other_income:
     'Interest, dividends and a family pension less a third of it, up to ₹25,000 (₹15,000 in the old regime). A pension from your employer goes under salary. Leave out capital gains, lottery and crypto.',
   cn_other_income:
-    'The taxed part of author’s fees (56%) and royalties (80%). Leave out interest and dividends: they are taxed at source.',
+    'The taxed part of author’s fees (56%) and royalties (80%). If you picked rent alone, pick Business and fees for services too: only then do your claims count. Leave out interest and dividends: they are taxed at source.',
   nz_other_income:
     'NZ Super, interest, dividends with their imputation credits, and contractor pay. Leave out PIE and KiwiSaver income: it is taxed apart.',
   jp_other_income:
@@ -178,6 +178,7 @@ const en = {
     each_person: 'Each person has a limit of their own, so leave out what goes above it.',
     beats: 'Helps once costs like this add up to more than the {{amount}} you get anyway.',
     estimated: 'Estimated from your pay until you add the real figure.',
+    both: 'Add yours and your spouse’s together.',
     group: 'These share one {{cap}} limit.',
     on_return: 'On your return: {{name}}',
     cn_repairs: 'Comes off the rent before its tax.',
@@ -427,7 +428,7 @@ const en = {
       options: {
         none: 'No income',
         separate: 'Files separately',
-        joint: 'Files with me',
+        joint: 'Has income, files with me',
       },
     },
     th_senior: {
@@ -748,6 +749,12 @@ const en = {
         no: 'Not yet, or this year',
       },
     },
+    de_spouse_turned_64: {
+      title: 'In which year did your spouse turn 64?',
+      options: {
+        no: 'Not yet, or this year',
+      },
+    },
     de_church: {
       title: 'Do you pay church tax?',
       options: {
@@ -834,7 +841,7 @@ const en = {
       info: 'On 1 January, without a partner (box T).',
     },
     fr_low_tax: {
-      title: 'Was your household’s tax on 2025 income under €61?',
+      title: 'Did you draw a pension in 2025 and owe under €61 of tax for that year?',
       info: 'Then the ten percent off pensions keeps its old, higher limit for 2026.',
     },
     fr_raised_alone: {
@@ -878,6 +885,10 @@ const en = {
     },
     nl_partner_income: {
       title: 'Your partner’s yearly income',
+    },
+    pl_partner_pay: {
+      title: 'Your partner’s yearly pay',
+      info: 'Before tax and contributions.',
     },
     nl_lower_earner: {
       title: 'Do you earn less from work than your partner?',
@@ -1066,6 +1077,12 @@ const en = {
         none: 'None or below 60%',
       },
     },
+    pt_spouse_disability: {
+      title: 'Your spouse’s certified disability',
+      options: {
+        none: 'None or below 60%',
+      },
+    },
     pt_family: {
       title: 'People in your household',
       info: 'Children up to 25 who earn no more than the minimum wage. Parents live with you on a minimum pension.',
@@ -1173,7 +1190,7 @@ const en = {
     },
     se_work_pension: {
       title: 'Does your employer pay into a pension for you?',
-      info: 'Only without one may you take off your own pension savings.',
+      info: 'Your own pension savings count only without one, or from the profit of a business.',
     },
     se_house_fee: {
       title: 'Property fee for your house',
@@ -1689,7 +1706,7 @@ const en = {
     no_special: '12 or older, needing special care',
     dk_supported: 'Children living elsewhere you pay support for',
     ua_insured: 'Your spouse, parents or children whose life insurance or pension you pay',
-    br_pupils: 'You and your dependants whose school fees you pay',
+    br_pupils: 'You and dependants whose school fees you pay, also by court order',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
     mx_secondary: 'Secundaria',
@@ -2663,7 +2680,7 @@ const en = {
     },
     us_se_pension: {
       title: 'SEP IRA',
-      allowed: 'Your payments into a SEP or SIMPLE IRA for your business',
+      allowed: 'Your payments into a SEP IRA for your business',
       not_allowed: 'A Roth plan\nPayments for your employees, which are a business cost',
     },
     us_solo_401k: {
@@ -3091,7 +3108,7 @@ const en = {
     de_energy: {
       title: 'Energy renovation',
       allowed:
-        'The full cost of insulation, windows or heating: enter it again in each of the three years, six sevenths of it in the third\nYour own home, over 10 years old',
+        'The full cost of insulation, windows or heating: enter it again in each of the three years, six sevenths of it in the third, at most €171,428\nYour own home, over 10 years old',
       not_allowed: 'A home you let\nWork with public subsidies',
     },
     de_energy_2027: {
@@ -4636,9 +4653,9 @@ const en = {
     },
     de_riester: {
       title: 'Riester contract',
-      allowed: 'Your own payments, without the state allowances',
-      not_allowed:
-        'A contract signed from 2027\nA contract without a certificate\nThe basic pension (Rürup)',
+      allowed:
+        'Your own payments, without the state allowances\nA contract from before 2027: newer ones have other limits, not worked out here',
+      not_allowed: 'A contract without a certificate\nThe basic pension (Rürup)',
     },
     pl_internet_last: {
       title: 'Internet, second year',
@@ -4758,6 +4775,13 @@ const en = {
       not_allowed:
         'Fuel, transport and parking, unless you are a sales representative\nEquipment and leasing\nPrivate spending',
     },
+    fr_rental_expense: {
+      title: 'Rental costs',
+      allowed:
+        'Repairs, improvements to a home, insurance, property tax and agent fees\nLoan interest, as far as the rent covers it',
+      not_allowed:
+        'Loan interest above the rent: it waits for later rent\nBuilding or enlarging\nRepayments of the loan itself',
+    },
     br_rental_expense: {
       title: 'Rental costs',
       allowed:
@@ -4785,7 +4809,7 @@ const en = {
     no_rental_income: {
       title: 'Rent',
       allowed:
-        'Rent from a property you do not live in\nShort lets of your own or holiday home, under 30 days: enter 85% of what is above 15,000 kr',
+        'Rent from a property you do not live in\nShort lets of your own or holiday home, under 30 days: enter 85% of what is above 15,000 kr, and no costs',
       not_allowed: 'Part of your own home let for longer, if you use at least half: it is tax-free',
     },
     any_rental_income: {

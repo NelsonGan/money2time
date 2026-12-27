@@ -214,3 +214,15 @@ it('counts a State pension as income for the limit on income protection', () => 
   expect(estimate.line('ie_income_protection')).toMatchObject({ allowed: 3_000, cap: 3_500 });
   expect(estimate.aggregateIncome).toBe(35_000);
 });
+
+it('takes a couple’s nursing home costs off both incomes, whoever earns more', () => {
+  const couple = (salary: number, spouse: number, ie_nursing_home: number) =>
+    ie({
+      answers: { status: 'joint' },
+      income: { salary, spouse },
+      claims: { ie_nursing_home },
+    }).taxPayable;
+  expect(couple(20_000, 60_000, 40_000)).toBeCloseTo(1_552.64, 2);
+  expect(couple(60_000, 20_000, 40_000)).toBeCloseTo(1_552.64, 2);
+  expect(couple(0, 70_000, 12_000)).toBeCloseTo(8_232.82, 2);
+});

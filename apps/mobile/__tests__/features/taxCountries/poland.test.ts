@@ -252,3 +252,30 @@ it('pays child relief out up to the contributions of a business', () => {
     // 1,000, and 9% of 2,000.
   ).toBe(-1_180);
 });
+
+it('pays child relief out of a pensioner’s health contributions', () => {
+  const pensioner = (children: number) =>
+    pl({ answers: { children }, income: { other: 30_000 } }).taxPayable;
+  expect(pensioner(2)).toBe(-2_224.08);
+  // No more than 9% of the pension.
+  expect(pensioner(3)).toBe(-2_700);
+});
+
+it('takes a 19% business’s health contributions off the income tested for one child', () => {
+  expect(
+    pl({
+      answers: { children: 1, incomeTypes: ['salary', 'business'], regime: 'flat' },
+      income: { salary: 38_000 },
+      claims: { business_income: 30_000, pl_own_health: 4_300 },
+    }).taxPayable,
+  ).toBeCloseTo(3_770.96, 0);
+});
+
+it('leaves what a relief frees out of the solidarity levy', () => {
+  const estimate = pl({
+    answers: { incomeTypes: ['business'], regime: 'flat', relief: 'return' },
+    claims: { business_income: 1_200_000 },
+  });
+  // 4% of what is above a million once 85,528 are free.
+  expect(estimate.extras).toContainEqual({ key: 'pl_solidarity', amount: 4_579 });
+});

@@ -1,4 +1,5 @@
 import { india } from '~/features/taxRelief/countries/india';
+import { askedQuestions, readAnswers } from '~/features/taxRelief/lib/questions';
 
 import { taxExample } from '../../helpers/taxExample';
 
@@ -112,10 +113,11 @@ it('goes by the patientâ€™s age for a serious illness, and bars rent beside oneâ
   expect(
     inr({
       answers: { regime: 'old' },
-      income: { salary: 1_000_000 },
-      claims: { in_home_loan: 200_000, in_rent: 180_000 },
+      income: { salary: 1_200_000 },
+      // However little the interest is.
+      claims: { in_home_loan: 10_000, in_rent: 240_000 },
     }).taxPayable,
-  ).toBe(65_000);
+  ).toBe(160_680);
 });
 
 it('measures the ten percent for gifts before gifts to national funds', () => {
@@ -204,6 +206,13 @@ it('adds the interest on a first home above the ordinary limit', () => {
 
 it('asks and offers nothing of the old regime to someone in the new one', () => {
   const lines = india.rules(2026, { regime: 'new', dependant: 'some' })?.lines;
-  expect(lines?.filter((line) => line.rule === 'in_old')).toEqual([]);
   expect(lines?.map(({ key }) => key)).toEqual(['in_nps_employer', 'in_standard', 'in_rebate']);
+  const asked = (regime: string) => {
+    const answers = readAnswers(india.questions ?? [], { regime });
+    return (india.questions ?? []).flatMap((step) =>
+      askedQuestions(step, answers, 2026).map(({ key }) => key),
+    );
+  };
+  expect(asked('new')).toEqual(['resident', 'regime', 'age', 'incomeTypes', 'basic']);
+  expect(asked('old')).toEqual(expect.arrayContaining(['seniorSpouse', 'hra', 'government']));
 });

@@ -279,7 +279,13 @@ export const mexico = defineCountry({
         // The company's own tax on a dividend, paid out when it is more than the tax.
         const paidByCompany = 0.3 * dividends(c);
         return {
-          total: c.total + dividends(c) - c.claimed('mx_dividends'),
+          // A loss waits for later income of its kind.
+          total:
+            c.income.salary +
+            Math.max(0, c.businessNet) +
+            Math.max(0, c.rentalNet) +
+            c.income.other +
+            dividends(c),
           chargeable,
           tax: due,
           credits: relief + paidByCompany,

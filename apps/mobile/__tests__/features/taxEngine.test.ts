@@ -204,9 +204,29 @@ describe('a country with its own arithmetic', () => {
     // Interest taxed on its own scale, a dividend with its company's tax.
     expect(of({ chargeable: 28_000, apart: 5_000 })).toEqual([35_000, 5_000, 2_000, 28_000]);
     expect(of({ chargeable: 28_000, total: 37_000 })).toEqual([37_000, 0, 9_000, 28_000]);
-    // A business loss that may not come off pay.
+    // A business loss that may not come off pay, whether the deductions are smaller or larger.
     const loss: [string, number][] = [['business_expense', 9_000]];
     expect(of({ chargeable: 33_000 }, loss)).toEqual([35_000, 0, 2_000, 33_000]);
+    expect(of({ chargeable: 20_000 }, loss)).toEqual([35_000, 0, 15_000, 20_000]);
+  });
+
+  it('takes a loss off the total only as far as the law lets it count', () => {
+    const rules = country([]);
+    const total = (limit: number) =>
+      estimateTax(
+        {
+          ...rules,
+          compute: (c) => {
+            const counts = Math.min(limit, Math.max(0, -c.rentalNet));
+            return { chargeable: 40_000 - 5_000 - counts, tax: 0, credits: 0, payable: 0 };
+          },
+        },
+        new Map([['rental_expense', 9_000]]),
+        income({ salary: 40_000 }),
+      );
+    expect(total(0)).toMatchObject({ aggregateIncome: 40_000, reliefs: 5_000 });
+    expect(total(3_000)).toMatchObject({ aggregateIncome: 37_000, reliefs: 5_000 });
+    expect(total(9_000)).toMatchObject({ aggregateIncome: 31_000, reliefs: 5_000 });
   });
 
   it('gives an automatic amount that follows income, and hides one that comes to nothing', () => {

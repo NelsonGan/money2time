@@ -258,8 +258,8 @@ function workOutLines(
   income: TaxIncomeFigures,
 ): {
   context: TaxContext;
-  /** The total before any loss. */
-  withoutLosses: number;
+  /** Everything added up, losses taken off, below zero too. */
+  sumOfAll: number;
   lines: TaxLineResult[];
   groups: TaxCapGroup[];
   hasIncome: boolean;
@@ -268,12 +268,13 @@ function workOutLines(
   const values = new Map<string, number>();
   const businessNet = sum('business_income') - sum('business_expense');
   const rentalNet = sum('rental_income') - sum('rental_expense');
-  const others = income.salary + sum('investment_income') + income.other + spouse;
+  const sumOfAll =
+    income.salary + sum('investment_income') + income.other + spouse + businessNet + rentalNet;
   const context: TaxContext = {
     income: { ...income, spouse },
     businessNet,
     rentalNet,
-    total: Math.max(0, others + businessNet + rentalNet),
+    total: Math.max(0, sumOfAll),
     value: (key) => values.get(key) ?? 0,
     claimed: (key) => claimedByLine.get(key) ?? 0,
   };
@@ -354,8 +355,31 @@ function workOutLines(
     const cap = groupCap(group);
     return { ...group, cap: Number.isFinite(cap) ? roundMoney(cap) : null };
   });
-  const withoutLosses = others + Math.max(0, businessNet) + Math.max(0, rentalNet);
-  return { context, withoutLosses, lines, groups, hasIncome };
+  return { context, sumOfAll, lines, groups, hasIncome };
+}
+
+/**
+ * A loss of the business or of rent, as far as it lowered nothing this year:
+ * the law keeps it for later income of its kind. Found by working the year out
+ * once more without the loss. Pure.
+ */
+function lossesWaiting(
+  rules: TaxYearRules,
+  compute: NonNullable<TaxYearRules['compute']>,
+  claimedByLine: ReadonlyMap<string, number>,
+  income: TaxIncomeFigures,
+  { businessNet, rentalNet }: TaxContext,
+  counted: number,
+): number {
+  const waiting = (kind: 'business' | 'rental', loss: number) => {
+    if (loss <= 0) return 0;
+    const costs = `${kind}_expense`;
+    const even = new Map(claimedByLine).set(costs, (claimedByLine.get(costs) ?? 0) - loss);
+    const steps = compute(workOutLines(rules, even, income).context);
+    const used = (steps.apart ?? 0) + steps.chargeable - counted;
+    return loss - Math.min(loss, Math.max(0, used));
+  };
+  return waiting('business', -businessNet) + waiting('rental', -rentalNet);
 }
 
 /** The estimate of a country with its own arithmetic: its lines, then its steps. Pure. */
@@ -365,7 +389,7 @@ function estimateByCountry(
   claimedByLine: ReadonlyMap<string, number>,
   income: TaxIncomeFigures,
 ): TaxEstimate {
-  const { context, withoutLosses, lines, groups, hasIncome } = workOutLines(
+  const { context, sumOfAll, lines, groups, hasIncome } = workOutLines(
     rules,
     claimedByLine,
     income,
@@ -387,9 +411,10 @@ function estimateByCountry(
   const paid = income.withheld + income.instalments;
   const apart = steps.apart ?? 0;
   const counted = apart + steps.chargeable;
-  const answered = rules.answered ?? 0;
-  // More is taxed than was added up when the law keeps a loss out of other income.
-  const added = (counted > context.total + answered ? withoutLosses : context.total) + answered;
+  const added =
+    sumOfAll +
+    (rules.answered ?? 0) +
+    lossesWaiting(rules, compute, claimedByLine, income, context, counted);
   const aggregate = Math.max(counted, steps.total ?? added);
   return {
     lines,

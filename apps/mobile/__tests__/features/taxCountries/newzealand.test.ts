@@ -94,3 +94,13 @@ it('takes a business loss off pay', () => {
   });
   expect(estimate).toMatchObject({ chargeableIncome: 70_000, taxPayable: 14_620.5 });
 });
+
+it('keeps a loss on rent out of the year’s total', () => {
+  const estimate = nz({
+    answers: { incomeTypes: ['salary', 'rental'] },
+    income: { salary: 70_000 },
+    claims: { rental_income: 10_000, rental_expense: 12_000, nz_income_protection: 3_000 },
+  });
+  expect(estimate).toMatchObject({ aggregateIncome: 70_000, reliefs: 3_000 });
+  expect(estimate.taxPayable).toBeCloseTo(13_155.5, 2);
+});

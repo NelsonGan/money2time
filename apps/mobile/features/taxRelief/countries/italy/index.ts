@@ -253,7 +253,8 @@ export const italy = defineCountry({
     );
     const receipts = (c: TaxContext) => c.claimed('business_income');
     const rentReceived = (c: TaxContext) => c.claimed('rental_income');
-    const contributions = (c: TaxContext) => c.value('it_contributions');
+    // As claimed: the line comes after some whose limits look at this income.
+    const contributions = (c: TaxContext) => c.claimed('it_contributions');
     /** Profit of the flat-rate scheme (regime forfettario) less contributions, below zero too. */
     const flatNet = (c: TaxContext) =>
       flatScheme ? (receipts(c) * a.coefficient) / 100 - contributions(c) : 0;

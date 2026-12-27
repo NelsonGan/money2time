@@ -1,3 +1,4 @@
+import type { TaxAnswers } from '../../lib/questions';
 import type { TaxContext, TaxLine } from '../../lib/rules';
 import {
   auto,
@@ -17,6 +18,9 @@ import {
 import { CANADA_YEARS, type ProvinceCode } from './figures';
 
 type Amount = (c: TaxContext) => number;
+
+/** Where the workers benefit is worked out here: three regions have one of their own. */
+const hasBenefit = (a: TaxAnswers) => !['AB', 'QC', 'NU'].includes(String(a.province));
 
 const FEDERAL_RATES = [0.14, 0.205, 0.26, 0.29, 0.33];
 /** The lowest federal rate, which credits are worth. */
@@ -105,7 +109,13 @@ export const canada = defineCountry({
           when: (a) => a.age !== 'under65',
         },
         incomeQuestion(['salary', 'business', 'rental']),
-        { key: 'student', copy: 'ca_student', type: 'yes_no', initial: false },
+        {
+          key: 'student',
+          copy: 'ca_student',
+          type: 'yes_no',
+          initial: false,
+          when: hasBenefit,
+        },
         { key: 'disabled', copy: 'ca_disabled', type: 'yes_no', initial: false },
       ],
     },
@@ -129,7 +139,7 @@ export const canada = defineCountry({
           unit: 'money',
           initial: 0,
           max: 10_000_000,
-          when: (a) => a.partner === true,
+          when: (a) => a.partner === true && hasBenefit(a),
         },
         {
           key: 'children',
@@ -597,7 +607,7 @@ export const canada = defineCountry({
     ];
     // Alberta, Quebec and Nunavut have amounts of their own.
     const workersBenefit =
-      (a.student && children === 0) || ['AB', 'QC', 'NU'].includes(a.province)
+      (a.student && children === 0) || !hasBenefit(a)
         ? []
         : [
             auto(

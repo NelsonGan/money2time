@@ -305,7 +305,8 @@ export const hongKong = defineCountry({
         const household = pay - outgoings + c.income.spouse;
         const both = Math.max(
           0,
-          pay - outgoings + spouseNet - (study + fromPay(household) + other),
+          // Not the trader's MPF once more: it came off the profits.
+          pay - outgoings + spouseNet - (study + fromPay(household) + other - mpfOnProfit),
         );
         const together = taxOn(both, allowance);
         const single = allowance - allowances.married + allowances.basic;

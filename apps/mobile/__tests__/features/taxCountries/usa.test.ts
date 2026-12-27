@@ -254,3 +254,19 @@ it('pays no college credit out to a student under 24', () => {
   expect(paid(true)).toBe(0);
   expect(paid(false)).toBe(-1_000);
 });
+
+it('leaves tips of a business, deducted by themselves, out of the business deduction', () => {
+  const estimate = us({
+    answers: { incomeTypes: ['business'] },
+    income: { other: 30_000 },
+    claims: { business_income: 30_000, us_tips: 10_000 },
+  });
+  expect(estimate.taxPayable).toBe(7_378);
+});
+
+it('asks someone married who files separately nothing about day care or college', () => {
+  const rules = usa.rules(2026, { status: 'separate', inCare: 1, students: 1 });
+  const keys = rules?.lines.map(({ key }) => key);
+  expect(keys).not.toContain('us_child_care');
+  expect(keys).not.toContain('us_college');
+});

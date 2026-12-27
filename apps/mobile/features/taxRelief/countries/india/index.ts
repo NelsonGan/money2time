@@ -132,7 +132,8 @@ export const india = defineCountry({
           copy: 'in_senior_spouse',
           type: 'yes_no',
           initial: false,
-          when: canBeOld,
+          // From 60 one's own age raises the same limits.
+          when: (a) => canBeOld(a) && a.age === 'under60',
         },
         {
           key: 'seniorParents',
@@ -185,7 +186,8 @@ export const india = defineCountry({
           copy: 'in_government',
           type: 'yes_no',
           initial: false,
-          when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('salary'),
+          when: (a) =>
+            canBeOld(a) && Array.isArray(a.incomeTypes) && a.incomeTypes.includes('salary'),
         },
       ],
     },
@@ -391,12 +393,10 @@ export const india = defineCountry({
     });
     /** Rent without a house rent allowance (80GG). */
     const rentDeduction = (c: TaxContext) => {
-      if (a.hra > 0) return 0;
-      // Nor beside the interest on a home of your own: the larger of the two counts.
-      const onHome = c.value('in_home_loan') + c.value('in_first_home_loan');
-      const income = beforeGifts(c) + onHome - allGifts(c);
-      const allowed = between(0, rentPaid(c) - 0.1 * income, Math.min(60_000, 0.25 * income));
-      return Math.max(0, allowed - onHome);
+      // Nor for someone who lives in a home of their own, whatever its interest (s. 134, 4).
+      if (a.hra > 0 || c.claimed('in_home_loan') > 0) return 0;
+      const income = beforeGifts(c) - allGifts(c);
+      return between(0, rentPaid(c) - 0.1 * income, Math.min(60_000, 0.25 * income));
     };
     const rent = expense('in_rent', 'apartment', null, {
       rule: 'in_rent',

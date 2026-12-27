@@ -257,7 +257,11 @@ export const ukraine = defineCountry({
           { key: 'business_tax', amount: cents(single) },
         ];
         return {
-          apart: Math.max(0, c.total - c.income.salary),
+          apart:
+            (onProfit ? profit(c) : c.claimed('business_income')) +
+            rentNow(c) +
+            rentBefore(c) +
+            c.income.other,
           chargeable: taxed - used,
           tax: before,
           credits: before - after,

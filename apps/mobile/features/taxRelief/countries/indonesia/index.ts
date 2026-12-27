@@ -173,6 +173,7 @@ export const indonesia = defineCountry({
       0.02 * wages(pay) + 0.01 * Math.min(wages(pay), y.pensionWages);
 
     const pension = statement('id_pension', 'retirement', null, {
+      both: twoJobs,
       // A pensioner pays none.
       assumed: (c) =>
         (a.pensioner ? 0 : ofWages(c.income.salary)) + (twoJobs ? ofWages(c.income.spouse) : 0),
@@ -205,7 +206,7 @@ export const indonesia = defineCountry({
       a.marital === 'wife'
         ? y.self
         : y.self + y.each * ((a.marital === 'single' ? 0 : 1) + a.dependants);
-    const free = ownFree + (joint || a.marital === 'split' ? y.self : 0);
+    const free = ownFree + (joint || theirs > 0 ? y.self : 0);
 
     const receipts = (c: TaxContext) => c.claimed('business_income');
     const profit = (c: TaxContext) =>

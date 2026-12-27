@@ -109,6 +109,8 @@ export interface TaxLine {
   autoOf?: (context: TaxContext) => number;
   /** Counted as this until the person adds the real figure (compulsory contributions, from pay). */
   assumed?: (context: TaxContext) => number;
+  /** On a joint return a typed figure has to be both people's, as the one worked out from pay is. */
+  both?: boolean;
   /** The lump sum given anyway, which this line's costs count only once they beat (with others like it). */
   beats?: number;
   /** The limit is one child's or one person's: what one of them has left does not pass to another. */

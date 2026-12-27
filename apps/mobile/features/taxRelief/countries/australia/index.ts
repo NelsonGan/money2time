@@ -162,6 +162,7 @@ export const australia = defineCountry({
           copy: 'au_new_rental',
           type: 'yes_no',
           initial: false,
+          years: [2027],
           when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('rental'),
         },
         { key: 'medicare', copy: 'au_medicare', type: 'yes_no', initial: true },

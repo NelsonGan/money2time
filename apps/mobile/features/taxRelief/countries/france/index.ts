@@ -170,7 +170,6 @@ export const france = defineCountry({
           copy: 'fr_low_tax',
           type: 'yes_no',
           initial: false,
-          when: (a) => Number(a.elders) > 0,
           years: [2026],
         },
         {
@@ -276,7 +275,9 @@ export const france = defineCountry({
       ? [
           expense('fr_real_costs', 'car', null, {
             rule: 'fr_real_costs',
-            gives: (costs, c) => (payCosts(c).real ? costs : 0),
+            // With the union dues, which are one of them: so box 1AK takes them.
+            gives: (_, c) => (payCosts(c).real ? payCosts(c).off : 0),
+            grossed: true,
             official: 'Frais réels, 1AK (2042)',
             law: 'CGI art. 83, 3°',
           }),
@@ -479,14 +480,21 @@ export const france = defineCountry({
     return {
       lines: [
         // A set part of the receipts is taxed, whatever was spent, but for real books.
-        ...incomeLines(a.incomeTypes).filter(
-          ({ key }) =>
-            !(key === 'business_expense' && a.trade !== 'books') &&
-            !(key === 'rental_expense' && LETTING[a.letting] !== null),
-        ),
+        ...incomeLines(a.incomeTypes)
+          .filter(
+            ({ key }) =>
+              !(key === 'business_expense' && a.trade !== 'books') &&
+              !(key === 'rental_expense' && LETTING[a.letting] !== null),
+          )
+          .map((line) =>
+            line.key === 'rental_expense' && a.letting === 'books'
+              ? { ...line, copyKey: 'fr_rental_expense' }
+              : line,
+          ),
+        // Before the real costs, which are weighed against the ten percent on what these leave.
+        ...income,
         ...realCosts,
         ...paidBack,
-        ...income,
         union,
         sme,
         ...reductions,

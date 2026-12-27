@@ -73,14 +73,6 @@ export const japan = defineCountry({
       key: 'about',
       questions: [
         RESIDENT,
-        {
-          key: 'age',
-          copy: 'jp_age',
-          type: 'choice',
-          options: ['under40', '40to64', '65plus'],
-          names: { under40: '~39', '40to64': '40~64', '65plus': '65~' },
-          initial: 'under40',
-        },
         MARITAL,
         {
           key: 'spousePay',
@@ -99,6 +91,16 @@ export const japan = defineCountry({
           when: (a) => a.marital === 'married' && Number(a.spousePay) <= 1_360_000,
         },
         incomeQuestion(['salary', 'business', 'rental']),
+        {
+          key: 'age',
+          copy: 'jp_age',
+          type: 'choice',
+          options: ['under40', '40to64', '65plus'],
+          names: { under40: '~39', '40to64': '40~64', '65plus': '65~' },
+          initial: 'under40',
+          // For the care insurance in pay.
+          when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('salary'),
+        },
         {
           key: 'blue',
           copy: 'jp_blue',

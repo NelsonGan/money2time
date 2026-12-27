@@ -229,3 +229,24 @@ it('takes costs off receipts only for real books', () => {
     expect.arrayContaining(['business_expense', 'rental_expense']),
   );
 });
+
+it('keeps the old limit for a couple of 63 who owed next to nothing the year before', () => {
+  const tax = (lowTax: boolean) =>
+    fr({ answers: { status: 'couple', lowTax }, income: { other: 35_000 } }).taxPayable;
+  expect(tax(false)).toBe(131);
+  expect(tax(true)).toBe(0);
+});
+
+it('shows the ten percent or the real costs, never both, with dues inside the costs', () => {
+  // What is paid to a parent leaves so little that the ten percent does as well.
+  const small = fr({
+    income: { salary: 30_000 },
+    claims: { fr_real_costs: 4_000, fr_maintenance: 20_000 },
+  });
+  expect(small.line('fr_real_costs').value).toBe(0);
+  expect(small.line('fr_ten').allowed).toBe(3_000);
+  const real = fr({ income: { salary: 30_000 }, claims: { fr_real_costs: 4_000, fr_union: 300 } });
+  expect(real.line('fr_real_costs').value).toBe(4_300);
+  expect(real.line('fr_union').value).toBe(0);
+  expect(real.lines.find(({ line }) => line.key === 'fr_ten')?.allowed).toBe(0);
+});

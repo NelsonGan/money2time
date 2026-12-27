@@ -197,6 +197,15 @@ export const portugal = defineCountry({
           names: { '60': '60%', '90': '90%' },
           initial: 'none',
         },
+        {
+          key: 'spouseDisability',
+          copy: 'pt_spouse_disability',
+          type: 'choice',
+          options: ['none', '60', '90'],
+          names: { '60': '60%', '90': '90%' },
+          initial: 'none',
+          when: (a) => a.filing === 'joint',
+        },
       ],
     },
     {
@@ -239,8 +248,10 @@ export const portugal = defineCountry({
 
     const receipts = (c: TaxContext) => c.claimed('business_income');
     /** With a disability 15% of pay and of receipts, and 10% of a pension, is left out (CIRS 56-A). */
-    const spared = (amount: number, share = 0.15) =>
-      a.disability === 'none' ? 0 : Math.min(2_500, share * amount);
+    const sparedFor = (disability: string, amount: number, share = 0.15) =>
+      disability === 'none' ? 0 : Math.min(2_500, share * amount);
+    const spared = (amount: number, share?: number) => sparedFor(a.disability, amount, share);
+    const sparedSpouse = (c: TaxContext) => sparedFor(a.spouseDisability, c.income.spouse);
     const social = (pay: number) => Math.max(SPECIFIC, 0.11 * pay);
     /** The taxed part of a freelancer's receipts under the simplified regime. */
     const business = (c: TaxContext) => {
@@ -350,6 +361,7 @@ export const portugal = defineCountry({
           business(c) -
           spared(c.income.salary) -
           spared(c.income.other, 0.1) -
+          sparedSpouse(c) -
           jovem(c) -
           specific(c) -
           subsistence(c) -
@@ -487,7 +499,7 @@ export const portugal = defineCountry({
     ];
     const outside: TaxLine[] = [
       everyday,
-      ...(a.disability !== 'none' || disabledFamily > 0
+      ...(a.disability !== 'none' || a.spouseDisability !== 'none' || disabledFamily > 0
         ? [
             expense('pt_disability_education', 'hearing-aid', null, {
               ...tax,
@@ -513,6 +525,9 @@ export const portugal = defineCountry({
         ages.map((age, index) => 600 + (age > 0 && index > 0 ? 300 : age === 2 ? 126 : 0)),
       );
     };
+    /** Four times the index for each of a couple with a disability, four more from 90%. */
+    const DISABLED = { none: 0, '60': 4, '90': 8 };
+    const disabled = DISABLED[a.disability] + DISABLED[a.spouseDisability];
     const fixed: TaxLine[] = [
       ...(children > 0
         ? [
@@ -535,13 +550,12 @@ export const portugal = defineCountry({
             }),
           ]
         : []),
-      ...(a.disability !== 'none' || disabledFamily > 0
+      ...(disabled > 0 || disabledFamily > 0
         ? [
             auto(
               'pt_disability',
               'hearing-aid',
-              { none: 0, '60': 4, '90': 8 }[a.disability] * y.ias +
-                part * disabledFamily * 2.5 * y.ias,
+              disabled * y.ias + part * disabledFamily * 2.5 * y.ias,
               { ...tax, law: 'CIRS art. 87.º' },
             ),
           ]

@@ -112,10 +112,28 @@ it('counts a private pension for a pensioner of any age', () => {
   expect(pensioner.taxPayable).toBe(11_095.34);
 });
 
-it('names Brazil’s own costs, and no more pupils than people', () => {
-  const lines = brazil.rules(2026, { incomeTypes: ['business', 'rental'], pupils: 4 })?.lines;
+it('names Brazil’s own costs', () => {
+  const lines = brazil.rules(2026, { incomeTypes: ['business', 'rental'] })?.lines;
   const line = (key: string) => lines?.find((candidate) => candidate.key === key);
   expect(line('rental_expense')?.copyKey).toBe('br_rental_expense');
   expect(line('business_expense')?.copyKey).toBe('br_business_expense');
-  expect(line('br_education')?.cap).toBe(3_561.5);
+});
+
+it('counts school fees a court has one pay for children who are no dependants', () => {
+  expect(
+    br({
+      answers: { pupils: 2 },
+      income: { salary: 200_000 },
+      claims: { br_alimony: 40_000, br_education: 7_123 },
+    }).taxPayable,
+  ).toBeCloseTo(27_875.81, 2);
+});
+
+it('shows a freelancer’s receipts whole when the flat discount replaces the costs', () => {
+  const estimate = br({
+    answers: { incomeTypes: ['business'] },
+    claims: { business_income: 100_000, business_expense: 10_000 },
+  });
+  expect(estimate).toMatchObject({ aggregateIncome: 100_000, reliefs: 17_640 });
+  expect(estimate.taxPayable).toBeCloseTo(11_744.34, 2);
 });

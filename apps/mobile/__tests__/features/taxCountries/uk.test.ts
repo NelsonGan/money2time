@@ -188,3 +188,15 @@ it('takes a trading loss off pay', () => {
   });
   expect(estimate.chargeableIncome).toBe(40_000 - 8_000 - 12_570);
 });
+
+it('keeps a loss on rent out of the year’s total, and pays a pension in with its tax', () => {
+  const landlord = gb({
+    answers: { incomeTypes: ['salary', 'rental'] },
+    income: { salary: 60_000 },
+    claims: { rental_income: 10_000, rental_expense: 15_000, gb_pension: 4_000 },
+  });
+  expect(landlord.aggregateIncome).toBe(60_000);
+  // The return's box 1 takes 5,000, not the 4,000 paid.
+  expect(landlord.line('gb_pension')).toMatchObject({ allowed: 4_000, value: 5_000 });
+  expect(landlord.line('gb_pension').line.grossed).toBe(true);
+});

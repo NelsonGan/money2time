@@ -169,6 +169,7 @@ export const thailand = defineCountry({
     const joint = a.marital === 'married' && a.spouse === 'joint';
     // Two who both earn keep a limit each on one return, and each claims the children.
     const two = joint ? 2 : 1;
+    const pair = (c: TaxContext) => (joint && c.income.spouse > 0 ? 2 : 1);
     const parents = Math.min(a.parents, a.marital === 'married' && a.spouse !== 'separate' ? 4 : 2);
     const spouseCounts = a.marital === 'married' && a.spouse !== 'separate';
     const spouseSenior = joint && a.spouseSenior;
@@ -182,15 +183,18 @@ export const thailand = defineCountry({
       if (amount > 0) family.push(auto(key, icon, amount, { law }));
     };
     allow('th_spouse', 'couple', spouseCounts ? y.person : 0, 'ป.รัษฎากร ม.47(1)(ข)');
-    allow(
-      'th_children',
-      'children',
-      (a.children * y.child + a.laterChildren * y.laterChild) * two,
-      'ป.รัษฎากร ม.47(1)(ค)',
-    );
+    const forChildren = a.children * y.child + a.laterChildren * y.laterChild;
+    if (forChildren > 0)
+      family.push(
+        auto('th_children', 'children', forChildren * two, {
+          autoOf: (c) => forChildren * pair(c),
+          law: 'ป.รัษฎากร ม.47(1)(ค)',
+        }),
+      );
     allow('th_parents', 'elderly', parents * y.parent, 'ป.รัษฎากร ม.47(1)(ญ)');
     allow('th_disabled', 'heart', a.disabledPeople * y.disabled, 'ป.รัษฎากร ม.47(1)(ฎ)');
-    const familyTotal = sum(family.map((line) => line.autoAmount ?? 0));
+    const familyTotal = (c: TaxContext) =>
+      sum(family.map((line) => line.autoOf?.(c) ?? line.autoAmount ?? 0));
 
     const retirementCap = 500_000 * two;
     const lifeCap = 100_000 * two;
@@ -223,6 +227,7 @@ export const thailand = defineCountry({
     });
     const claims: TaxLine[] = [
       statement('th_social', 'globe-shield', socialCap, {
+        both: joint,
         assumed: (c) =>
           (a.pensioner ? 0 : socialOn(c.income.salary)) + (joint ? socialOn(c.income.spouse) : 0),
         official: 'เงินสมทบกองทุนประกันสังคม',
@@ -288,6 +293,8 @@ export const thailand = defineCountry({
       }),
       expense('th_solar', 'solar-panel', 200_000 * two, {
         ...eachOf('person', two),
+        capOf: (c) => 200_000 * pair(c),
+        capWith: null,
         official: 'ค่าติดตั้ง Solar Rooftop',
         law: 'พ.ร.ฎ. 805',
         more: true,
@@ -383,7 +390,7 @@ export const thailand = defineCountry({
         kept -
           workCosts -
           otherCosts -
-          familyTotal -
+          familyTotal(c) -
           fund -
           sum(claims.map((line) => c.value(line.key))),
       );

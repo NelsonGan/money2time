@@ -127,3 +127,14 @@ it('measures the general limit by all that was received', () => {
   });
   expect(fees.taxPayable).toBeCloseTo(24_331.91, 1);
 });
+
+it('keeps a business loss out of the year’s total', () => {
+  const estimate = mx({
+    answers: { incomeTypes: ['salary', 'business'] },
+    income: { salary: 300_000 },
+    claims: { business_income: 40_000, business_expense: 96_000 },
+  });
+  expect(estimate.aggregateIncome).toBe(300_000);
+  expect(estimate.reliefs).toBeCloseTo(3_519.3, 2);
+  expect(estimate.taxPayable).toBeCloseTo(40_668.19, 2);
+});

@@ -217,3 +217,13 @@ it('takes no social security off a pension', () => {
   const pension = th({ answers: { pensioner: true }, income: { salary: 420_000 } });
   expect(pension).toMatchObject({ chargeableIncome: 260_000, taxPayable: 5_500 });
 });
+
+it('doubles solar and children only once a spouse has income', () => {
+  const answers = { marital: 'married', spouse: 'joint' };
+  expect(
+    th({ answers, income: { salary: 2_000_000 }, claims: { th_solar: 400_000 } }).taxPayable,
+  ).toBe(257_375);
+  expect(
+    th({ answers: { ...answers, children: 2 }, income: { salary: 1_000_000 } }).taxPayable,
+  ).toBe(58_925);
+});

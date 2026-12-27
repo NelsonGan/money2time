@@ -132,3 +132,10 @@ it('works the State’s part out from the contributions on the pay certificate',
   // 5% of 120 million less 6 million twice and 54 million.
   expect(estimate.line('id_borne').value).toBe(2_700_000);
 });
+
+it('gives a second tax-free amount only once the spouse’s income is there', () => {
+  const of = (marital: string) =>
+    id({ answers: { marital }, income: { salary: 240_000_000 } }).taxPayable;
+  expect(of('split')).toBe(19_462_350);
+  expect(of('split')).toBe(of('apart'));
+});

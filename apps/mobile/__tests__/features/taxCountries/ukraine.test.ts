@@ -185,3 +185,14 @@ it('gives the social benefit to nobody in service', () => {
   expect(lines('job')).toContain('ua_benefit');
   expect(lines('military')).not.toContain('ua_benefit');
 });
+
+it('keeps a business loss out of pay and rent, and follows the subsistence minimum of 2027', () => {
+  const estimate = ua({
+    answers: { incomeTypes: ['salary', 'business', 'rental'], trade: 'general' },
+    income: { salary: 300_000 },
+    claims: { business_income: 100_000, business_expense: 130_000, ua_rent: 100_000 },
+  });
+  expect(estimate).toMatchObject({ aggregateIncome: 400_000, apart: 100_000 });
+  const small = { answers: { incomeTypes: ['business'], trade: 'group1' } };
+  expect(ua({ ...small, claims: { business_income: 500_000 } }, 2027).taxPayable).toBe(15_884.4);
+});

@@ -192,7 +192,14 @@ export const ireland = defineCountry({
           max: 100_000,
           when: (a) => a.status === 'joint',
         },
-        { key: 'medicalCard', copy: 'ie_medical_card', type: 'yes_no', initial: false },
+        {
+          key: 'medicalCard',
+          copy: 'ie_medical_card',
+          type: 'yes_no',
+          initial: false,
+          // The lower charge is everyone's from 70.
+          when: (a) => a.age !== '70plus',
+        },
         {
           key: 'spouseCard',
           copy: 'ie_spouse_card',
@@ -428,8 +435,12 @@ export const ireland = defineCountry({
         const off = sum(income.map((line) => c.value(line.key)));
         // A trading loss comes off the year's other income (s. 381).
         const loss = Math.max(0, -c.businessNet);
-        const own = Math.max(0, earnings(c) + welfare(c) + unearned(c) - loss - off);
-        const chargeable = own + theirs(c);
+        // Costs of the user's own work come off that income; the rest comes off a couple's
+        // together, and does not narrow their wider band (s. 15(4), 1017).
+        const forWork = ['ie_pension', 'ie_flat_rate', 'ie_remote', 'ie_work_costs'];
+        const ofWork = sum(forWork.map((key) => c.value(key)));
+        const own = Math.max(0, earnings(c) + welfare(c) + unearned(c) - loss - ofWork);
+        const chargeable = Math.max(0, own + theirs(c) - (off - ofWork));
         const given =
           sum([...credits, ...fixed].map((line) => c.value(line.key))) +
           workCredit(c) +
@@ -450,9 +461,7 @@ export const ireland = defineCountry({
 
         // From 65: nothing up to a limit, then at most 40% of what is above it.
         const total = earnings(c) + welfare(c) + unearned(c) + theirs(c);
-        const forWork = ['ie_pension', 'ie_flat_rate', 'ie_remote', 'ie_work_costs'];
-        const measured =
-          total - loss - sum([...forWork, 'ie_maintenance'].map((key) => c.value(key)));
+        const measured = total - loss - ofWork - c.value('ie_maintenance');
         const limit = joint ? 36_000 : 18_000;
         if (over65 && measured < limit * 2) {
           const most = Math.max(0, 0.4 * (measured - limit));
