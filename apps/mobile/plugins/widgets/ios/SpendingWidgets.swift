@@ -147,23 +147,27 @@ struct QuickCategoriesView: View {
 
   var body: some View {
     let tiles = Array((data.categories ?? []).prefix(7))
+    // One more tile than there are categories: the last adds to any of them. They
+    // fill the widget however few they are, in two rows from the fifth on.
+    let count = tiles.count + 1
+    let isRow = count <= 4
+    let across = isRow ? count : (count + 1) / 2
     GeometryReader { geo in
+      let room = (geo.size.width - gap * CGFloat(across - 1)) / CGFloat(across) - 6
       let nameSize = max(
         10,
         WidgetText.nameSize(
-          tiles.map(\.name), room: (geo.size.width - gap * 3) / 4 - 6, weight: .semibold))
+          tiles.map(\.name), room: room, weight: .semibold, most: isRow ? 13 : 11.5))
       VStack(spacing: gap) {
-        // One more tile than there are categories: the last adds to any of them.
-        ForEach(0...(tiles.count / 4), id: \.self) { row in
+        ForEach(Array(stride(from: 0, to: count, by: across)), id: \.self) { first in
           HStack(spacing: gap) {
-            ForEach(0..<4, id: \.self) { column in
-              let index = row * 4 + column
+            ForEach(first..<min(first + across, count), id: \.self) { index in
               if index < tiles.count {
-                category(tiles[index], nameSize: nameSize, hue: style.hue(index))
-              } else if index == tiles.count {
-                anyCategory
+                category(
+                  tiles[index], iconSize: isRow ? 38 : 27, nameSize: nameSize,
+                  hue: style.hue(index))
               } else {
-                Color.clear
+                anyCategory
               }
             }
           }
@@ -175,10 +179,12 @@ struct QuickCategoriesView: View {
 }
 
 extension QuickCategoriesView {
-  private func category(_ item: QuickCategoryData, nameSize: CGFloat, hue: Color) -> some View {
+  private func category(
+    _ item: QuickCategoryData, iconSize: CGFloat, nameSize: CGFloat, hue: Color
+  ) -> some View {
     WidgetTap(url: item.url) {
       VStack(spacing: 3) {
-        WidgetIcon(icon: item.icon, emoji: item.emoji, size: 27, style: style)
+        WidgetIcon(icon: item.icon, emoji: item.emoji, size: iconSize, style: style)
         Text(item.name)
           .font(.system(size: nameSize, weight: .semibold, design: .rounded))
           .foregroundStyle(style.ink)

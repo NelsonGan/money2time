@@ -2676,6 +2676,20 @@
       }
     ]
   },
+  "widgets-6": {
+    "source": "RAW/widgets-6.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.05,
+        "y": 0.398,
+        "w": 0.9,
+        "h": 0.241,
+        "radius": 0.045,
+        "pad": 0.006
+      }
+    ]
+  },
   "getting-started-6": {
     "source": "RAW/gs-backup.png",
     "marks": [

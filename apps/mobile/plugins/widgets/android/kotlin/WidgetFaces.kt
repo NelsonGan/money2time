@@ -149,14 +149,15 @@ private fun WidgetFace.quickAdd(data: JSONObject, snapshot: WidgetSnapshot) {
     snapshot.string("expense", "Expense"), data.text("expenseUrl"))
 }
 
-/** Rounded tiles filling the widget, [columns] to a row. */
+/** Rounded tiles filling the widget, [columns] to a row, or wider in a last row with fewer. */
 private fun WidgetFace.tiles(count: Int, columns: Int, tile: (Int, RectF) -> Unit) {
   val gap = 8f
   val edge = 12f
   val rows = ceil(count / columns.toFloat()).toInt()
-  val across = (width - edge * 2 - gap * (columns - 1)) / columns
   val down = (height - edge * 2 - gap * (rows - 1)) / rows
   repeat(count) { index ->
+    val inRow = min(columns, count - index / columns * columns)
+    val across = (width - edge * 2 - gap * (inRow - 1)) / inRow
     val left = edge + (index % columns) * (across + gap)
     val top = edge + (index / columns) * (down + gap)
     tile(index, RectF(left, top, left + across, top + down))
@@ -167,16 +168,24 @@ private fun WidgetFace.quickCategories(
   data: JSONObject, categories: List<JSONObject>, snapshot: WidgetSnapshot,
 ) {
   val shown = categories.take(7)
-  val names = max(10f, nameSize(shown.map { it.text("name") }, (width - 48) / 4 - 6, isBold = false))
-  // One more tile than there are categories: the last adds to any of them.
-  tiles(shown.size + 1, 4) { index, area ->
+  // One more tile than there are categories: the last adds to any of them. They
+  // fill the widget however few they are, in two rows from the fifth on.
+  val count = shown.size + 1
+  val isRow = count <= 4
+  val columns = if (isRow) count else (count + 1) / 2
+  val room = (width - 24 - 8 * (columns - 1)) / columns - 6
+  val names =
+    max(10f, nameSize(shown.map { it.text("name") }, room, isBold = false, most = if (isRow) 13f else 11.5f))
+  val size = if (isRow) 38f else 28f
+  tiles(count, columns) { index, area ->
     when {
       index < shown.size -> {
         val item = shown[index]
+        val top = area.centerY() - (size + 3 + line(names)) / 2
         box(area, 15f, style.wash(style.hue(index)))
-        icon(item.text("icon"), item.text("emoji"), area.centerX(), area.centerY() - 9, 28f)
+        icon(item.text("icon"), item.text("emoji"), area.centerX(), top + size / 2, size)
         text(
-          item.text("name"), area.left + 3, area.centerY() + 8, names, style.ink,
+          item.text("name"), area.left + 3, top + size + 3, names, style.ink,
           room = area.width() - 6, align = Align.CENTER, least = 0.85f, isSpoken = false)
         taps += Tap(area, item.text("name"), url = item.text("url"))
       }

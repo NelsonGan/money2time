@@ -1717,7 +1717,10 @@ export const tutorials: Tutorial[] = [
       "lock screen",
       "shortcut",
       "ios",
-      "monthly spend"
+      "monthly spend",
+      "customize",
+      "dark widget",
+      "hide amounts"
     ],
     "platform": "ios",
     "steps": [
@@ -1740,6 +1743,10 @@ export const tutorials: Tutorial[] = [
       [
         "Put one on your Lock Screen",
         "Hold your Lock Screen, tap Customize, then Add Widgets, and choose Money2Time. Tap one to add it: this month, today, a button to add an expense, or one to scan a receipt."
+      ],
+      [
+        "Make them yours",
+        "In Money2Time, open Settings and tap Widgets. Pick a theme and a color, hide your amounts, and choose the categories, prices, goal and budget your widgets show."
       ]
     ]
   },

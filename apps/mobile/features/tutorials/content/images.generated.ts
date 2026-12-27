@@ -247,4 +247,5 @@ export const TUTORIAL_IMAGE_SOURCES: Record<string, ImageRequireSource> = {
   'widgets-3': require('~/assets/tutorials/widgets-3.webp'),
   'widgets-4': require('~/assets/tutorials/widgets-4.webp'),
   'widgets-5': require('~/assets/tutorials/widgets-5.webp'),
+  'widgets-6': require('~/assets/tutorials/widgets-6.webp'),
 };

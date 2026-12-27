@@ -175,10 +175,11 @@ enum WidgetText {
     return (text as NSString).size(withAttributes: [.font: font]).width
   }
 
-  /// The one size for the names on a row of buttons: the largest, up to 11.5,
+  /// The one size for the names on a row of buttons: the largest, up to `most`,
   /// at which the longest of them fits.
-  static func nameSize(_ names: [String], room: CGFloat, weight: PlatformFont.Weight) -> CGFloat {
-    let most: CGFloat = 11.5
+  static func nameSize(
+    _ names: [String], room: CGFloat, weight: PlatformFont.Weight, most: CGFloat = 11.5
+  ) -> CGFloat {
     let longest = names.map { width($0, size: most, weight: weight) }.max()
     return min(most, most * room / max(longest ?? 1, 1))
   }

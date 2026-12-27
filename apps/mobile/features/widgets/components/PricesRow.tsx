@@ -10,6 +10,7 @@ import { hoursOf } from '~/services/widgets/labels';
 import { usualPrices } from '~/services/widgets/planning';
 import { MOST_PRICES, typedPrices } from '~/services/widgets/prefs';
 import type { UserSettings } from '~/types';
+import { FONT } from '~/utils/fonts';
 import { formatCompactNumber } from '~/utils/formatters';
 import { amountCharacters, moneyInputText, parseTypedAmount } from '~/utils/typedAmount';
 
@@ -76,8 +77,8 @@ export function PricesRow({
                 selectTextOnFocus
                 maxLength={12}
                 accessibilityLabel={`${I18n.t('widgets.price_in_hours')} ${index + 1}`}
-                className="min-w-0 flex-1 text-[16px] font-medium"
-                style={{ paddingVertical: 0, color: themeColors.text }}
+                className="min-w-0 flex-1 text-[16px]"
+                style={{ paddingVertical: 0, color: themeColors.text, fontFamily: FONT.medium }}
               />
             </View>
             <Text variant="bodyStrong" tone="primary" className="w-24 text-right" numberOfLines={1}>

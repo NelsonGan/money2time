@@ -165,7 +165,11 @@ export function WidgetsScreen({ onBack, onOpenLiveEarnings }: WidgetsScreenProps
           onPress={() => setPicking(quickAdd.map(({ id }) => id))}
         >
           {quickAdd.length > 0 ? (
-            <View className="shrink flex-row flex-wrap justify-end gap-1">
+            <View
+              className="flex-row flex-wrap justify-end gap-1"
+              // On a narrow phone they take two lines, or their label would be cut.
+              style={{ maxWidth: contentWidth < 390 ? 4 * (QUICK_ICON + 4) : undefined }}
+            >
               {quickAdd.map(({ id, icon, parentId }) => (
                 <CategoryEmoji
                   key={id}

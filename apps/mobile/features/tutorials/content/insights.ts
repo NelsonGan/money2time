@@ -134,7 +134,17 @@ export const INSIGHTS_TUTORIALS: Tutorial[] = [
     title: 'Add a home screen widget',
     summary: 'Log from your home screen and check daily income and spending.',
     platform: 'ios',
-    keywords: ['widget', 'home screen', 'lock screen', 'shortcut', 'ios', 'monthly spend'],
+    keywords: [
+      'widget',
+      'home screen',
+      'lock screen',
+      'shortcut',
+      'ios',
+      'monthly spend',
+      'customize',
+      'dark widget',
+      'hide amounts',
+    ],
     steps: [
       {
         image: 'widgets-1',
@@ -160,6 +170,11 @@ export const INSIGHTS_TUTORIALS: Tutorial[] = [
         image: 'widgets-5',
         title: 'Put one on your Lock Screen',
         body: 'Hold your Lock Screen, tap Customize, then Add Widgets, and choose Money2Time. Tap one to add it: this month, today, a button to add an expense, or one to scan a receipt.',
+      },
+      {
+        image: 'widgets-6',
+        title: 'Make them yours',
+        body: 'In Money2Time, open Settings and tap Widgets. Pick a theme and a color, hide your amounts, and choose the categories, prices, goal and budget your widgets show.',
       },
     ],
   },
