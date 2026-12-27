@@ -77,15 +77,15 @@ it('takes hardship off the tax itself, never below nothing', () => {
   });
 });
 
-it('gives business and rent one free part, and one limit for the 30% cut', () => {
+it('gives business and rent a free part each', () => {
   const both = (business: number, rent: number) =>
     vn({
       answers: { incomeTypes: ['business', 'rental'] },
       claims: { business_income: business * M, rental_income: rent * M },
     }).taxPayable;
-  // The free billion covers the rent and 200m of the services.
-  expect(both(800, 800)).toBe(8_400_000);
-  expect(both(600, 400)).toBe(0);
+  // Decree 68/2026, art. 4, 3 and 4.
+  expect(both(800, 800)).toBe(0);
+  expect(both(2_000, 1_200)).toBe(21_000_000);
 });
 
 it('taxes profit at 15, 17 or 20% by revenue, and digital content at 5% of it', () => {

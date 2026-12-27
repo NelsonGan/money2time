@@ -101,9 +101,10 @@ const Y2026: HongKongFigures = {
 const Y2027: HongKongFigures = {
   ...Y2026,
   year: 2027,
-  opens: '2028-05-02',
-  due: '2028-06-02',
-  ends: '2028-09-02',
+  // 2 May 2028 is the Buddha's Birthday.
+  opens: '2028-05-03',
+  due: '2028-06-03',
+  ends: '2028-09-03',
 };
 
 export const HONG_KONG_YEARS: readonly HongKongFigures[] = [Y2026, Y2027];

@@ -146,3 +146,18 @@ it('follows the lowest rate for the offset on benefits', () => {
       .taxPayable,
   ).toBe(4_432);
 });
+
+it('adds back only a rental loss that came off income', () => {
+  const estimate = au(
+    {
+      answers: { incomeTypes: ['salary', 'rental'], newRental: true, studyLoan: 30_000 },
+      income: { salary: 80_000 },
+      claims: { rental_income: 20_000, rental_expense: 40_000 },
+    },
+    2027,
+  );
+  expect(estimate.extras?.find(({ key }) => key === 'au_study_loan')?.amount).toBeCloseTo(
+    1_420.8,
+    2,
+  );
+});

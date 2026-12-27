@@ -321,9 +321,16 @@ export const korea = defineCountry({
     const umbrella = statement('kr_umbrella', 'shield', 6_000_000, {
       capOf: (c) => {
         const income = Math.max(0, fromBusiness(c));
-        if (income <= 40_000_000) return 6_000_000;
-        if (income <= 60_000_000) return 5_000_000;
-        return income <= 100_000_000 ? 4_000_000 : 2_000_000;
+        const most =
+          income <= 40_000_000
+            ? 6_000_000
+            : income <= 60_000_000
+              ? 5_000_000
+              : income <= 100_000_000
+                ? 4_000_000
+                : 2_000_000;
+        // Never more than the business earns.
+        return Math.min(most, income);
       },
       official: '소기업·소상공인 공제부금 (노란우산)',
       law: '조특법 86조의3',
@@ -465,16 +472,29 @@ export const korea = defineCountry({
         law: '소득세법 59조의4④',
       }),
     ];
+    /**
+     * With a business, what these gifts have above 100,000 is a cost of it, not a
+     * credit (조특법 58조, 76조).
+     */
+    const inBusiness = a.incomeTypes.includes('business');
+    const above = (given: number) => Math.max(0, given - 100_000);
+    const giftCosts = (c: TaxContext) =>
+      inBusiness
+        ? above(Math.min(c.claimed('kr_hometown'), 20_000_000, allIncome(c))) +
+          above(Math.min(c.claimed('kr_political'), allIncome(c)))
+        : 0;
     const alwaysGifts = [
       donation('kr_hometown', 20_000_000, {
         effect: 'tax',
         capOf: allIncome,
         gives: (counted) =>
           firstHundred(counted) +
-          throughBands(Math.max(0, counted - 100_000), [
-            [100_000, 0.4],
-            [Infinity, 0.15],
-          ]),
+          (inBusiness
+            ? 0
+            : throughBands(above(counted), [
+                [100_000, 0.4],
+                [Infinity, 0.15],
+              ])),
         official: '고향사랑기부금',
         law: '조특법 58조',
         more: true,
@@ -485,10 +505,12 @@ export const korea = defineCountry({
           const counted = Math.min(given, allIncome(c));
           return (
             firstHundred(counted) +
-            throughBands(Math.max(0, counted - 100_000), [
-              [29_900_000, 0.15],
-              [Infinity, 0.25],
-            ])
+            (inBusiness
+              ? 0
+              : throughBands(above(counted), [
+                  [29_900_000, 0.15],
+                  [Infinity, 0.25],
+                ]))
           );
         },
         official: '정치자금기부금',
@@ -533,7 +555,8 @@ export const korea = defineCountry({
         ]
       : [];
 
-    const inRouteA = [...credits, ...gifts];
+    // Without pay a gift to charity is a cost of the business alone (소득세법 34조).
+    const inRouteA = employed ? [...credits, ...gifts] : credits;
     return {
       lines: [
         ...incomeLines(a.incomeTypes),
@@ -545,7 +568,7 @@ export const korea = defineCountry({
         ...savings,
         ...(a.incomeTypes.includes('business') ? [umbrella] : []),
         ...(employed ? [fund] : []),
-        ...gifts,
+        ...(employed ? gifts : []),
         ...alwaysGifts,
         ...fromPay,
         people_,
@@ -573,7 +596,7 @@ export const korea = defineCountry({
               saved +
               (withClaims ? loan : 0),
           );
-          const off = fixed + capped + (withClaims ? c.value('kr_social') : 0);
+          const off = fixed + capped + giftCosts(c) + (withClaims ? c.value('kr_social') : 0);
           const chargeable = floorTo(Math.max(0, income - off));
           const tax = floorTo(throughBands(chargeable, y.bands));
           const workShare = income > 0 ? Math.min(1, fromWork / income) : 0;

@@ -27,7 +27,16 @@ function webLocales() {
 }
 
 /** What the dates of a year are called (`TaxDeadline.copy`); copy.test.ts knows when one is missing. */
-const DEADLINES = ["instalment", "interim", "th_half_year", "vn_rent_return", "vn_employer", "vn_business_return"];
+const DEADLINES = [
+  "instalment",
+  "interim",
+  "th_half_year",
+  "vn_rent_return",
+  "vn_employer",
+  "vn_business_return",
+  "cn_business_return",
+  "gb_register",
+];
 
 /** Titles by key, and the allowed / not allowed notes of those that have them. */
 function named(entries = {}) {

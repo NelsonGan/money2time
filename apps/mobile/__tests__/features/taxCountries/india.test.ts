@@ -91,7 +91,7 @@ it('takes half of a profession’s receipts as profit', () => {
   });
   expect(estimate).toMatchObject({ chargeableIncome: 1_330_000, taxPayable: 82_680 });
   expect(india.filing(2026, { incomeTypes: ['business'] })).toMatchObject({
-    form: 'ITR-4',
+    form: 'ITR-4 / ITR-3',
     dueDate: '2027-08-31',
   });
 });
@@ -139,4 +139,17 @@ it('asks advance tax of a small business once, and of no pensioner', () => {
   expect(dates({ incomeTypes: ['business'], trade: 'profession' })).toEqual(['2027-03-15']);
   expect(dates({ incomeTypes: ['rental'], age: '60to79' })).toEqual([]);
   expect(dates({ incomeTypes: ['rental'] })).toHaveLength(4);
+});
+
+it('takes a loss in the books off rent and other income, not off pay', () => {
+  const answers = { regime: 'new', incomeTypes: ['business', 'rental'], trade: 'books' };
+  const claims = { business_income: 500_000, business_expense: 800_000, rental_income: 1_500_000 };
+  expect(inr({ answers, income: { other: 600_000 }, claims }).taxPayable).toBe(85_800);
+  const paid = (business_expense: number) =>
+    inr({
+      answers: { regime: 'new', incomeTypes: ['salary', 'business'], trade: 'books' },
+      income: { salary: 2_000_000 },
+      claims: { business_expense },
+    }).taxPayable;
+  expect(paid(300_000)).toBe(paid(0));
 });

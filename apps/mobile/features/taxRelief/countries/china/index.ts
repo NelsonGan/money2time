@@ -10,6 +10,7 @@ import {
   incomeQuestion,
   instalment,
   investment,
+  monthlyPayments,
   RESIDENT,
   statement,
   sum,
@@ -271,7 +272,8 @@ export const china = defineCountry({
       compute: (c) => {
         const { taxable, tax, apart, business, merged } = settle(c);
         // Little income, or little to pay, needs no payment when tax was withheld.
-        const paid = c.income.withheld + c.income.instalments;
+        // What a trader prepaid is for the business, not for the pay.
+        const paid = c.income.withheld + (fees ? c.income.instalments : 0);
         const gross =
           c.income.salary +
           (fees ? c.claimed('business_income') : 0) +
@@ -303,22 +305,47 @@ export const china = defineCountry({
     };
   },
   filing: (y, a) => {
-    const onlyTrader =
-      a.trade === 'trader' &&
-      a.incomeTypes.includes('business') &&
-      !a.incomeTypes.includes('salary');
+    const trader = a.trade === 'trader' && a.incomeTypes.includes('business');
+    const settles =
+      a.incomeTypes.includes('salary') || (a.incomeTypes.includes('business') && !trader);
+    const lets = a.incomeTypes.includes('rental');
+    const next = y.year + 1;
+    // Rent is declared by the month, and never in the yearly settlement (law art. 12, 13).
+    const onlyRent = lets && !settles && !trader;
     return {
-      form: onlyTrader ? '经营所得纳税申报表（B表）' : '年度自行纳税申报表',
+      form: settles
+        ? '年度自行纳税申报表'
+        : trader
+          ? '经营所得纳税申报表（B表）'
+          : '财产租赁所得申报',
       url: 'https://etax.chinatax.gov.cn',
-      due: onlyTrader ? `${y.year + 1}-03-31` : undefined,
+      due: settles ? undefined : trader ? `${next}-03-31` : `${next}-01-15`,
       keep: 5,
-      // A trader prepays within 15 days of each quarter (law art. 12).
-      schedule:
-        a.trade === 'trader' && a.incomeTypes.includes('business')
-          ? [`${y.year}-04-15`, `${y.year}-07-15`, `${y.year}-10-15`, `${y.year + 1}-01-15`].map(
-              (date, index) => instalment(date, index + 1, 4),
-            )
-          : [],
+      schedule: [
+        // A trader prepays within 15 days of each quarter, and settles by March.
+        ...(trader
+          ? [
+              ...[`${y.year}-04-15`, `${y.year}-07-15`, `${y.year}-10-15`, `${next}-01-15`].map(
+                (date, index) => instalment(date, index + 1, 4),
+              ),
+              { date: `${next}-03-31`, copy: { key: 'tax_country.cn_business_return' } },
+            ]
+          : []),
+        ...(onlyRent ? monthlyPayments(y.year, 15) : []),
+      ],
+      guide:
+        lets && !onlyRent
+          ? [
+              'sign_in',
+              'open',
+              ...(a.incomeTypes.includes('salary') ? ['check_pay'] : []),
+              'claims',
+              'submit',
+              'pay',
+              'cn_rent_monthly',
+              'keep',
+            ]
+          : undefined,
     };
   },
 });

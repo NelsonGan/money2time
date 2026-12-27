@@ -308,7 +308,8 @@ if (COUNTRIES.length > 0) {
               ...filing.schedule.map((deadline) => deadline.date),
             ];
             expect(days.filter((day) => !isDay(day))).toEqual([]);
-            expect(filing.dueDate >= country.filingOpens(year)).toBe(true);
+            // Rent alone in China is declared by the month, before the yearly return opens.
+            expect(filing.dueDate > period.end).toBe(true);
             expect(filing.schedule.map((deadline) => deadline.date)).toEqual(
               filing.schedule.map((deadline) => deadline.date).sort(),
             );

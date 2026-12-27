@@ -45,7 +45,8 @@ it('E: a high-earning couple who itemise', () => {
   expect(estimate.line('us_standard').allowed).toBe(0);
   expect(estimate).toMatchObject({ chargeableIncome: 448_700, tax: 96_496 });
   // 4,400 of child credit less 50 for each 1,000 above 400,000 leaves nothing.
-  expect(estimate.taxPayable).toBe(98_926);
+  // The employer has taken 1,800 of the extra Medicare tax itself.
+  expect(estimate.taxPayable).toBe(98_926 - 1_800);
 });
 
 it('G: a parent on a low wage is paid credits back', () => {
@@ -132,7 +133,7 @@ it('takes 2/37 of what a very high earner itemises', () => {
     income: { salary: 850_000 },
     claims: { us_salt: 50_000, us_mortgage: 30_000, us_charity: 20_000 },
   });
-  expect(estimate.taxPayable).toBe(222_552);
+  expect(estimate.taxPayable).toBe(222_552 - 5_400);
 });
 
 it('gives the earned income credit by age and by investment income', () => {
@@ -165,4 +166,33 @@ it('adds catch-up payments by each age, and the scholarship credit from 2027', (
   expect(cap({}, 'us_scholarship')).toBeUndefined();
   expect(cap({}, 'us_scholarship', 2027)).toBe(1_700);
   expect(usa.filing(2027, { incomeTypes: ['business'] }).schedule[3]?.date).toBe('2028-01-18');
+});
+
+it('takes a business loss off what was earned', () => {
+  const estimate = us({
+    answers: { status: 'head', children: 1, incomeTypes: ['salary', 'business'] },
+    income: { salary: 20_000 },
+    claims: { business_expense: 8_000 },
+  });
+  expect(estimate.taxPayable).toBe(-5_514);
+});
+
+it('keeps the IRA of a spouse without a plan at work', () => {
+  const tax = (spousePlan: boolean) =>
+    us({
+      answers: { status: 'joint', workPlan: true, spousePlan },
+      income: { salary: 100_000, spouse: 60_000 },
+      claims: { us_ira: 7_500 },
+    }).taxPayable;
+  expect(tax(true)).toBe(17_540);
+  expect(tax(false)).toBe(15_890);
+});
+
+it('pays no college credit out to a student under 24', () => {
+  const estimate = us({
+    answers: { age: 'under25', students: 1 },
+    income: { salary: 15_000 },
+    claims: { us_college: 4_000 },
+  });
+  expect(estimate.taxPayable).toBe(0);
 });

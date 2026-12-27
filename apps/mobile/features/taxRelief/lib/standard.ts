@@ -62,6 +62,8 @@ export interface FilingPlan {
   schedule?: readonly TaxDeadline[];
   /** The steps, by their names in `filing`, when the shared ones do not fit (a claim through an employer). */
   guide?: readonly string[];
+  /** Figures those steps name. */
+  params?: Readonly<Record<string, string | number>>;
 }
 
 export interface CountrySpec<
@@ -191,7 +193,7 @@ function filingInfo(
   terms: TaxTerms,
   incomeTypes: readonly TaxIncomeType[],
 ): TaxFilingInfo {
-  const params = { ...terms, form: plan.form, year, date: due, years: plan.keep };
+  const params = { ...terms, form: plan.form, year, date: due, years: plan.keep, ...plan.params };
   const step = (name: string, more = {}): TaxCopy => ({
     key: text(`filing.${name}`),
     params: { ...params, ...more },

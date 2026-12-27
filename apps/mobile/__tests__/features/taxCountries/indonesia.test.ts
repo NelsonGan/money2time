@@ -93,3 +93,8 @@ it('leaves nothing to pay where the State pays the tax on pay', () => {
     3_960_000,
   );
 });
+
+it('takes the smaller expense off a pension, and no contributions', () => {
+  const estimate = id({ answers: { pensioner: true }, income: { salary: 120_000_000 } });
+  expect(estimate.taxPayable).toBe(3_540_000);
+});

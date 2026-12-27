@@ -101,6 +101,8 @@ const en = {
   vn_rent_return: 'Return for rent (01/BĐS)',
   vn_employer: 'Your employer settles for you',
   vn_business_return: 'Return for a business (02/CNKD-TNCN)',
+  cn_business_return: 'Return for a business (经营所得 B表)',
+  gb_register: 'Tell HMRC, if you did not file last year',
   instalment: 'Instalment {{n}} of {{count}}',
   interim: 'Interim payment',
 
@@ -136,13 +138,13 @@ const en = {
   mx_other_income:
     'Real interest from your bank’s yearly statement and other income on your return. A pension counts only above 15 UMA a day, about $53,500 a month. Dividends have a row of their own.',
   in_other_income:
-    'Interest, dividends and a family pension, taxed with your pay. A pension from your employer goes under salary. Leave out capital gains, lottery and crypto.',
+    'Interest, dividends and a family pension less a third of it, up to ₹25,000 (₹15,000 in the old regime). A pension from your employer goes under salary. Leave out capital gains, lottery and crypto.',
   cn_other_income:
     'The taxed part of author’s fees (56%) and royalties (80%). Leave out interest and dividends: they are taxed at source.',
   nz_other_income:
     'NZ Super, interest, dividends with their imputation credits, and contractor pay. Leave out PIE and KiwiSaver income: it is taxed apart.',
   jp_other_income:
-    'Public pensions after their own deduction (公的年金等控除), royalties and other income taxed with your pay. Leave out interest and dividends: they are taxed apart.',
+    'Public pensions after their own deduction (公的年金等控除), and less another ¥100,000 if you also have pay, royalties and other income taxed with your pay. Leave out interest and dividends: they are taxed apart.',
   section: { donations: 'Donations' },
   section_note: { donations: 'Keep the official receipt of each gift.' },
 
@@ -277,6 +279,15 @@ const en = {
       'One employer all year, the right tax withheld, no other income, and the same for your spouse? Then its {{document}} counts as your return, with nothing more to file.',
     ph_open: 'Open {{form}} in the {{portal}} package and fill in your {{login}}.',
     ph_half: 'More than ₱2,000 to pay? Half of it can wait until 15 October.',
+    gb_no_return:
+      'With pay alone you may not need a return: claim job expenses and pension relief online, up to four years back.',
+    gb_digital:
+      'With more than {{limit}} a year from a business and rent before costs, use software for Making Tax Digital: updates are due by 7 August, 7 November, 7 February and 7 May.',
+    nz_acc: 'ACC bills the levies on your business itself: they are not counted here.',
+    id_rent:
+      'The 10% on rent is due by the 15th of the month after you received it, unless a company renting from you withheld it.',
+    vn_vat: 'Above ₫1 billion a year a business or rent also owes VAT, which is not counted here.',
+    cn_rent_monthly: 'Rent is not part of this return: declare it within 15 days after each month.',
     tr_payroll:
       'Give insurance receipts, union dues and a disability report to your employer: they count in payroll, month by month.',
     tr_no_return:
@@ -355,7 +366,7 @@ const en = {
     },
     kr_expense_rate: {
       title: 'Simple expense rate of your work code',
-      info: 'The 단순경비율 Hometax shows for your code; 64.1% for other personal services. It takes revenue under ₩36 million last year, or a first year under ₩75 million: otherwise enter 0 and add your real costs.',
+      info: 'The 단순경비율 Hometax shows for your code; 64.1% for other personal services. It takes revenue under ₩36 million last year, or a first year under ₩75 million: otherwise enter 0 and add your real costs. Without pay, gifts to charity are such a cost.',
     },
     kr_small_firm: {
       title: 'Small-firm income tax relief',
@@ -435,7 +446,7 @@ const en = {
     },
     jp_blue: {
       title: 'How do you keep your books?',
-      info: 'Blue returns need approval from the tax office by 15 March of the year.',
+      info: 'Blue returns need approval from the tax office by 15 March of the year. For rent from fewer than about ten rooms or five houses, pick the simple books.',
       options: {
         white: 'White return',
         simple: 'Blue, simple books',
@@ -557,9 +568,12 @@ const en = {
     ie_people: {
       title: 'Which of these apply?',
     },
+    us_spouse_plan: {
+      title: 'Does your spouse have one?',
+    },
     us_status: {
       title: 'Filing status',
-      info: 'Head of household: unmarried, and paying more than half the cost of a home you share with a child or relative. A surviving spouse with a child may pick Jointly for two years.',
+      info: 'Head of household: unmarried, and paying more than half the cost of a home you share with a child or relative. A surviving spouse with a child may pick Jointly for two years. Separately: if your spouse itemizes, you have no standard deduction.',
       options: {
         single: 'Single',
         joint: 'Married, jointly',
@@ -1006,7 +1020,7 @@ const en = {
     },
     ph_regime: {
       title: 'How is your business taxed?',
-      info: 'Chosen in the first quarter, for the whole year. Above ₱3 million of sales the 8% rate does not apply, and the ordinary rates do. With the other two, you also pay the 3% percentage tax each quarter unless you are VAT-registered.',
+      info: 'Chosen in the first quarter, for the whole year. Above ₱3 million of sales the 8% rate does not apply, and the ordinary rates do. With the other two, you also pay the 3% percentage tax each quarter unless you are VAT-registered. Homes let for up to ₱15,000 a month are free of it.',
       options: {
         eight: '8% of sales',
         standard: 'Standard deduction, 40% of sales',
@@ -1227,7 +1241,7 @@ const en = {
     },
     in_regime: {
       title: 'Tax regime',
-      info: 'The new regime is the standard one and allows almost no claims. The old one is picked in a return filed on time.',
+      info: 'The new regime is the standard one and allows almost no claims. The old one is picked in a return filed on time. With a business it then stays, and can be left only once.',
       options: {
         best: 'Whichever costs less',
         new: 'New regime',
@@ -1239,7 +1253,7 @@ const en = {
     },
     in_trade: {
       title: 'How is your business taxed?',
-      info: 'A small business may take a set share of its receipts as profit, without books: professions up to ₹50 lakh, others up to ₹2 crore.',
+      info: 'A small business may take a set share of its receipts as profit, without books: professions up to ₹50 lakh, others up to ₹2 crore, or ₹75 lakh and ₹3 crore with at most 5% in cash. Above that, books are needed.',
       options: {
         profession: 'Profession, 50% of receipts',
         online: 'Trade paid by bank, 6%',
@@ -1805,7 +1819,7 @@ const en = {
     kr_rent: {
       title: 'Monthly rent',
       allowed:
-        'Rent for a flat, officetel or goshiwon where you are registered\nTransfers and the lease as proof',
+        'Rent for a flat, officetel or goshiwon where you are registered\nTransfers and the lease as proof\nFrom 2027 young employees get 17%, not counted here',
       not_allowed:
         'The deposit\nPay above ₩80 million, or income of every kind above ₩70 million\nRent counted as card spending',
     },
@@ -1822,7 +1836,7 @@ const en = {
     kr_medical_self: {
       title: 'Medical: you, 65+, small children',
       allowed:
-        'Hospital and medicine for you, anyone 65 or older, children born from 2020, or a disabled relative\nGlasses, and a postnatal centre, up to their limits',
+        'Hospital and medicine for you, anyone 65 or older, children under 6 on 1 January, or a disabled relative\nGlasses, and a postnatal centre, up to their limits',
       not_allowed: 'What insurance paid back\nCosmetic surgery and supplements',
     },
     kr_medical_family: {
@@ -1864,7 +1878,8 @@ const en = {
     },
     kr_irp: {
       title: 'Retirement account (IRP)',
-      allowed: 'Your own payments into an IRP or DC plan',
+      allowed:
+        'Your own payments into an IRP or DC plan\nFrom 2027 young employees get 15%, not counted here',
       not_allowed: 'Your employer’s share',
     },
     kr_donations: {
@@ -2048,7 +2063,8 @@ const en = {
     jp_ideco: {
       title: 'iDeCo',
       allowed: 'Your own payments debited in the calendar year',
-      not_allowed: 'Payments into a spouse’s iDeCo\nYour employer’s contributions',
+      not_allowed:
+        'Payments into a spouse’s iDeCo\nYour employer’s contributions, which also lower your own limit',
     },
     jp_mutual_aid: {
       title: 'Small business mutual aid',
@@ -2525,7 +2541,8 @@ const en = {
     us_college: {
       title: 'College: first four years',
       allowed: 'Tuition, fees and course books for a student at least half-time',
-      not_allowed: 'Room, board and transport',
+      not_allowed:
+        'Room, board and transport\nA payout beyond your tax, for most students under 24',
     },
     us_learning: {
       title: 'Other courses',
@@ -2607,7 +2624,7 @@ const en = {
     au_super: {
       title: 'Personal super',
       allowed:
-        'Payments from your bank account into your own fund\nThe fund has confirmed your notice of intent',
+        'Payments from your bank account into your own fund\nThe fund has confirmed your notice of intent\nAbove $250,000 of income and super together, another 15% is billed apart',
       not_allowed:
         'Salary sacrifice and your employer’s part\nFrom 67, unless you worked 40 hours in 30 days; from 75, not at all',
     },
@@ -4212,12 +4229,14 @@ const en = {
     },
     in_health: {
       title: 'Health insurance',
-      allowed: 'Premiums for you, your spouse and children, not in cash\nCheck-ups, up to ₹5,000',
+      allowed:
+        'Premiums for you, your spouse and children, not in cash\nCheck-ups, up to ₹5,000\nMedical bills of anyone of 60 or older without insurance',
       not_allowed: 'Cover your employer pays for\nIn-laws, brothers and sisters',
     },
     in_health_parents: {
       title: 'Health insurance for parents',
-      allowed: 'Premiums for your parents, not in cash',
+      allowed:
+        'Premiums for your parents, not in cash\nMedical bills of a parent of 60 or older without insurance',
       not_allowed: 'In-laws',
     },
     in_home_loan: {

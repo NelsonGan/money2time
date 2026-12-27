@@ -83,11 +83,21 @@ export const indonesia = defineCountry({
         RESIDENT,
         incomeQuestion(['salary', 'business', 'rental']),
         {
+          key: 'pensioner',
+          copy: 'pension_as_pay',
+          type: 'yes_no',
+          initial: false,
+          when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('salary'),
+        },
+        {
           key: 'borne',
           copy: 'id_borne',
           type: 'yes_no',
           initial: false,
-          when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('salary'),
+          when: (a) =>
+            Array.isArray(a.incomeTypes) &&
+            a.incomeTypes.includes('salary') &&
+            a.pensioner !== true,
         },
         {
           key: 'method',
@@ -143,14 +153,16 @@ export const indonesia = defineCountry({
     const employed = a.incomeTypes.includes('salary');
     // A spouse's own business is added as it is; only pay has costs of its own.
     const twoJobs = joint && a.spousePay;
-    const each = (c: TaxContext, part: (pay: number) => number) =>
-      part(c.income.salary) + (twoJobs ? part(c.income.spouse) : 0);
     // Pay holds twelve wages and the holiday allowance (THR); pensions are taken from the wages.
     const wages = (pay: number) => (pay * 12) / 13;
 
+    const ofWages = (pay: number) =>
+      0.02 * wages(pay) + 0.01 * Math.min(wages(pay), y.pensionWages);
+
     const pension = statement('id_pension', 'retirement', null, {
+      // A pensioner pays none.
       assumed: (c) =>
-        each(c, (pay) => 0.02 * wages(pay) + 0.01 * Math.min(wages(pay), y.pensionWages)),
+        (a.pensioner ? 0 : ofWages(c.income.salary)) + (twoJobs ? ofWages(c.income.spouse) : 0),
       official: 'Iuran JHT dan JP (BPA1)',
       law: 'PMK 168/2023 Pasal 10',
     });
@@ -170,7 +182,10 @@ export const indonesia = defineCountry({
         more: true,
       }),
     ];
-    const jobCosts = (c: TaxContext) => each(c, (pay) => Math.min(6_000_000, 0.05 * pay));
+    /** Biaya jabatan, or biaya pensiun: at most 200,000 a month (PMK 168/2023, 11). */
+    const jobCosts = (c: TaxContext) =>
+      Math.min(a.pensioner ? 2_400_000 : 6_000_000, 0.05 * c.income.salary) +
+      (twoJobs ? Math.min(6_000_000, 0.05 * c.income.spouse) : 0);
     // A married woman taxed on her own pay has only her own amount.
     const free =
       a.marital === 'wife'
@@ -257,6 +272,19 @@ export const indonesia = defineCountry({
     form: 'SPT Tahunan PPh Orang Pribadi',
     url: 'https://coretaxdjp.pajak.go.id',
     keep: 10,
+    guide: a.incomeTypes.includes('rental')
+      ? [
+          'sign_in',
+          'open',
+          ...(a.incomeTypes.includes('salary') ? ['check_pay'] : []),
+          'add_income',
+          'claims',
+          'submit',
+          'pay',
+          'id_rent',
+          'keep',
+        ]
+      : undefined,
     schedule: a.incomeTypes.includes('business') ? monthlyPayments(y.year, 15) : [],
   }),
 });

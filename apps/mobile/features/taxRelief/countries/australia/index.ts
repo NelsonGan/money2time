@@ -337,7 +337,7 @@ export const australia = defineCountry({
         ),
       );
     /** What the surcharge, loan and seniors tests look at: losses and super go back in. */
-    const tested = (c: TaxContext) => taxable(c) + rentalLoss(c) + c.value('au_super');
+    const tested = (c: TaxContext) => taxable(c) + Math.max(0, -rent(c)) + c.value('au_super');
 
     const basic = (c: TaxContext) => throughBands(taxable(c), y.bands);
     const tier = (c: TaxContext) => {

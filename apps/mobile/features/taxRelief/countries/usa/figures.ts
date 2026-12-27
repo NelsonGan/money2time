@@ -14,7 +14,13 @@ export interface UsaFigures extends TaxYearFigures {
   childCredit: number;
   childRefund: number;
   socialSecurityCap: number;
-  ira: { cap: number; from50: number; phase: Record<FilingStatus, readonly [number, number]> };
+  ira: {
+    cap: number;
+    from50: number;
+    phase: Record<FilingStatus, readonly [number, number]>;
+    /** For the one of a couple without a plan at work, when the other has one. */
+    spousal: readonly [number, number];
+  };
   studentLoan: readonly [single: number, joint: number];
   hsa: readonly [self: number, family: number];
   salt: { cap: number; from: number };
@@ -81,6 +87,7 @@ const Y2026: UsaFigures = {
   ira: {
     cap: 7_500,
     from50: 8_600,
+    spousal: [242_000, 252_000],
     phase: {
       single: [81_000, 91_000],
       joint: [129_000, 149_000],
@@ -149,6 +156,7 @@ const Y2027: UsaFigures = {
   ira: {
     cap: 7_500,
     from50: 8_600,
+    spousal: [250_000, 260_000],
     phase: {
       single: [83_000, 93_000],
       joint: [133_000, 153_000],

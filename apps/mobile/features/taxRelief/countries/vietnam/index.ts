@@ -6,6 +6,7 @@ import {
   expense,
   incomeLines,
   incomeQuestion,
+  instalment,
   RESIDENT,
   statement,
   sum,
@@ -220,10 +221,9 @@ export const vietnam = defineCountry({
         // Business: a rate on revenue above the free part, or on the profit, whichever is less.
         const revenue = c.claimed('business_income');
         const rent = c.claimed('rental_income');
-        // One free part for both, off the rent first: its rate is the higher one.
-        const free = Math.max(0, y.revenueFree - rent);
         const profitTax = Math.max(0, c.businessNet) * profitRate(revenue);
-        const revenueTax = Math.max(0, revenue - free) * REVENUE_RATES[a.trade];
+        // Rent has a free part of its own (Decree 68/2026, art. 4, 3 and 4).
+        const revenueTax = Math.max(0, revenue - y.revenueFree) * REVENUE_RATES[a.trade];
         const business =
           revenue > y.revenueMethodUpTo ? profitTax : Math.min(profitTax, revenueTax);
         // Resolution 43/2026: 30% off for revenue up to 10bn, in 2026 and 2027.
@@ -258,12 +258,34 @@ export const vietnam = defineCountry({
             ? `${next}-03-31`
             : workday(`${next}-01-31`),
       keep: 10,
+      guide:
+        business || rental
+          ? [
+              'sign_in',
+              'open',
+              ...(salary ? ['check_pay'] : []),
+              'add_income',
+              'claims',
+              'submit',
+              'pay',
+              'vn_vat',
+              'keep',
+            ]
+          : undefined,
       // Pay, a business and rent each have a return and a day of their own.
       schedule: [
         ...(rental ? [filed('vn_rent_return', `${next}-01-31`)] : []),
         ...(salary ? [filed('vn_employer', `${next}-03-31`)] : []),
-        ...(business ? [filed('vn_business_return', `${next}-03-31`)] : []),
-      ],
+        ...(business
+          ? [
+              // Above the free part a business declares and pays by the quarter (art. 8, 10).
+              ...[`${y.year}-04-30`, `${y.year}-07-31`, `${y.year}-10-31`, `${next}-01-31`].map(
+                (date, index) => instalment(date, index + 1, 4),
+              ),
+              filed('vn_business_return', `${next}-03-31`),
+            ]
+          : []),
+      ].sort((one, two) => one.date.localeCompare(two.date)),
     };
   },
 });

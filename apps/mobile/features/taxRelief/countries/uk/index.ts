@@ -344,12 +344,35 @@ export const uk = defineCountry({
       compute: best,
     };
   },
-  filing: (y, a) => ({
-    form: 'Self Assessment (SA100)',
-    url: 'https://www.gov.uk/log-in-file-self-assessment-tax-return',
-    keep: a.incomeTypes.some((type) => type === 'business' || type === 'rental') ? 6 : 2,
-    schedule: a.incomeTypes.some((type) => type !== 'salary')
-      ? [instalment(`${y.year + 1}-01-31`, 1, 2), instalment(`${y.year + 1}-07-31`, 2, 2)]
-      : [],
-  }),
+  filing: (y, a) => {
+    const lets = a.incomeTypes.some((type) => type === 'business' || type === 'rental');
+    const other = a.incomeTypes.some((type) => type !== 'salary');
+    /** Turnover and rents above which updates go in every quarter (Making Tax Digital). */
+    const digital = lets ? ({ 2026: '£50,000', 2027: '£30,000' }[y.year] ?? null) : null;
+    return {
+      form: 'Self Assessment (SA100)',
+      url: 'https://www.gov.uk/log-in-file-self-assessment-tax-return',
+      keep: lets ? 6 : 2,
+      guide: [
+        ...(other ? [] : ['gb_no_return']),
+        'sign_in',
+        'open',
+        ...(digital ? ['gb_digital'] : []),
+        ...(a.incomeTypes.includes('salary') ? ['check_pay'] : []),
+        ...(other ? ['add_income'] : []),
+        'claims',
+        'submit',
+        'pay',
+        'keep',
+      ],
+      params: { limit: digital ?? '' },
+      schedule: other
+        ? [
+            instalment(`${y.year + 1}-01-31`, 1, 2),
+            instalment(`${y.year + 1}-07-31`, 2, 2),
+            { date: `${y.year + 1}-10-05`, copy: { key: 'tax_country.gb_register' } },
+          ]
+        : [],
+    };
+  },
 });

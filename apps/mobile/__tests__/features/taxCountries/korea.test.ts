@@ -209,3 +209,20 @@ it('counts religious gifts up to a tenth of income', () => {
   });
   expect(both.line('kr_religious').allowed).toBe(0);
 });
+
+it('makes gifts a cost of a business, above what they give in full', () => {
+  const answers = { incomeTypes: ['business'], expenseRate: 0 };
+  const tax = (claims: Record<string, number>) =>
+    kr({ answers, claims: { business_income: 80_000_000, ...claims } }).taxPayable;
+  expect(tax({ business_expense: 25_000_000 })).toBe(7_711_000);
+  expect(tax({ business_expense: 20_000_000, kr_hometown: 1_000_000 })).toBe(8_693_400);
+});
+
+it('holds the Yellow Umbrella to what the business earns', () => {
+  const estimate = kr({
+    answers: { incomeTypes: ['salary', 'business'], expenseRate: 0 },
+    income: { salary: 80_000_000 },
+    claims: { business_income: 1_000_000, kr_umbrella: 6_000_000 },
+  });
+  expect(estimate.taxPayable).toBe(8_183_774);
+});

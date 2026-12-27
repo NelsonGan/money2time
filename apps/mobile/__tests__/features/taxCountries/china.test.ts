@@ -88,7 +88,7 @@ it('halves a sole trader’s tax', () => {
   });
   expect(estimate.taxPayable).toBe(3_450);
   const trader = china.filing(2026, { incomeTypes: ['business'], trade: 'trader' });
-  expect(trader.schedule).toHaveLength(4);
+  expect(trader.schedule.map(({ date }) => date).at(-1)).toBe('2027-03-31');
   expect(trader.dueDate).toBe('2027-03-31');
 });
 
@@ -131,4 +131,13 @@ it('limits a workplace pension to four percent of three average wages', () => {
       },
     }).line('cn_annuity').allowed,
   ).toBe(18_110.88);
+});
+
+it('keeps a trader’s prepayments apart from the waiver on pay', () => {
+  const estimate = cn({
+    answers: { incomeTypes: ['salary', 'business'], trade: 'trader' },
+    income: { salary: 110_000, withheld: 100, instalments: 500 },
+    claims: { cn_contributions: 15_000, business_income: 20_000 },
+  });
+  expect(estimate.balance).toBe(0);
 });

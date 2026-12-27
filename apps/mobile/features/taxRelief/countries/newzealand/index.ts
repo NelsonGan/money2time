@@ -205,10 +205,21 @@ export const newZealand = defineCountry({
     return {
       form: files ? 'IR3' : 'Income tax assessment',
       url: 'https://myir.ird.govt.nz',
-      payBy: `${y.year + 2}-02-07`,
+      // 7 February 2028 is a holiday, after Waitangi Day on a Sunday.
+      payBy: y.year === 2026 ? '2028-02-08' : `${y.year + 2}-02-07`,
       keep: 7,
       guide: files
-        ? ['sign_in', 'open', 'add_income', 'claims', 'submit', 'nz_separate', 'pay', 'keep']
+        ? [
+            'sign_in',
+            'open',
+            'add_income',
+            'claims',
+            'submit',
+            'nz_separate',
+            'pay',
+            ...(a.incomeTypes.includes('business') ? ['nz_acc'] : []),
+            'keep',
+          ]
         : ['nz_automatic', 'nz_other_costs', 'nz_separate', 'pay', 'keep'],
       schedule: files ? y.provisional.map((date, index) => instalment(date, index + 1, 3)) : [],
     };

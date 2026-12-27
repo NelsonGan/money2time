@@ -149,3 +149,11 @@ it('takes a sole trader’s MPF off the profits', () => {
     }).taxPayable,
   ).toBeLessThanOrEqual(36_150);
 });
+
+it('takes a sole trader’s gifts off profits', () => {
+  const estimate = hk({
+    answers: { incomeTypes: ['business'] },
+    claims: { business_income: 800_000, business_expense: 100_000, hk_donations: 60_000 },
+  });
+  expect(estimate.taxPayable).toBe(48_000);
+});

@@ -179,7 +179,7 @@ export const india = defineCountry({
     const basic = (c: TaxContext) => a.basic || 0.5 * c.income.salary;
     const presumed = PRESUMED[a.trade];
     const business = (c: TaxContext) =>
-      Math.max(0, presumed === null ? c.businessNet : presumed * c.claimed('business_income'));
+      presumed === null ? c.businessNet : presumed * c.claimed('business_income');
     const standard = (c: TaxContext, regime: Regime) =>
       Math.min(regime === 'new' ? 75_000 : 50_000, c.income.salary);
 
@@ -251,9 +251,13 @@ export const india = defineCountry({
           (regime === 'old'
             ? rentExempt(c) + sum(professional.map((line) => c.value(line.key)))
             : 0) +
-          house(c, regime) +
-          business(c) +
-          c.income.other,
+          // A loss in the books comes off rent and other income, never off pay (s. 109).
+          (business(c) < 0
+            ? Math.max(
+                Math.min(0, house(c, regime)),
+                house(c, regime) + business(c) + c.income.other,
+              )
+            : house(c, regime) + business(c) + c.income.other),
       );
 
     const employerPension = employed
@@ -463,7 +467,8 @@ export const india = defineCountry({
     const others = a.incomeTypes.some((type) => type !== 'salary');
     const last = instalment(`${y.year + 1}-03-15`, 4, 4);
     return {
-      form: business ? (a.trade === 'books' ? 'ITR-3' : 'ITR-4') : 'ITR-1 / ITR-2',
+      // ITR-3 as well for a set share when all income is above 50 lakh.
+      form: business ? (a.trade === 'books' ? 'ITR-3' : 'ITR-4 / ITR-3') : 'ITR-1 / ITR-2',
       url: 'https://www.incometax.gov.in',
       due: business ? `${y.year + 1}-08-31` : undefined,
       keep: 7,
@@ -471,7 +476,7 @@ export const india = defineCountry({
       schedule:
         !others || (!business && a.age !== 'under60')
           ? []
-          : business && a.trade !== 'books' && !a.incomeTypes.includes('rental')
+          : business && a.trade !== 'books'
             ? [instalment(last.date, 1, 1)]
             : [
                 instalment(`${y.year}-06-15`, 1, 4),

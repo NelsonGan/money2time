@@ -424,8 +424,8 @@ export const japan = defineCountry({
   filing: (y, a) => ({
     form: '確定申告書',
     url: 'https://www.keisan.nta.go.jp',
-    keep: a.incomeTypes.includes('business') ? 7 : 5,
-    schedule: a.incomeTypes.includes('business')
+    keep: a.incomeTypes.some((type) => type !== 'salary') ? 7 : 5,
+    schedule: a.incomeTypes.some((type) => type !== 'salary')
       ? [
           // 31 July 2027 is a Saturday.
           instalment(y.year === 2027 ? '2027-08-02' : `${y.year}-07-31`, 1, 2),

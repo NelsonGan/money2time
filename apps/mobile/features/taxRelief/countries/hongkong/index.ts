@@ -250,7 +250,8 @@ export const hongKong = defineCountry({
       joint,
       // Assessed together, gifts are measured against both incomes.
       base: (c) =>
-        Math.max(0, c.income.salary + c.income.other + c.income.spouse - c.value('hk_work_costs')),
+        Math.max(0, c.income.salary + c.income.other + c.income.spouse - c.value('hk_work_costs')) +
+        Math.max(0, c.businessNet),
       compute: (c) => {
         const pay = c.income.salary + c.income.other;
         const outgoings = Math.min(c.value('hk_work_costs'), pay);
@@ -273,6 +274,12 @@ export const hongKong = defineCountry({
             c.value('hk_mpf') - Math.max(0, pay - (off - other) - (other - c.value('hk_mpf'))),
           ),
         );
+        // Nor of the gifts: the rest comes off profits, up to the same share (s. 16D).
+        const profits = Math.max(0, c.businessNet);
+        const giftsOnProfit = Math.min(
+          given - donated(pay - outgoings),
+          floorTo(y.donationShare * profits),
+        );
         const extras = [
           {
             key: 'hk_property',
@@ -280,7 +287,9 @@ export const hongKong = defineCountry({
           },
           {
             key: 'hk_profits',
-            amount: floorTo(throughBands(Math.max(0, c.businessNet) - mpfOnProfit, y.profits)),
+            amount: floorTo(
+              throughBands(Math.max(0, profits - mpfOnProfit - giftsOnProfit), y.profits),
+            ),
           },
         ];
         const apart = own.tax + sum(extras.map(({ amount }) => amount));
