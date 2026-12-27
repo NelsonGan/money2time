@@ -202,29 +202,33 @@ describe('receipt scanner with Ember and Claude', () => {
   const scanBoth = (overrides = {}) =>
     worker.fetch(request(overrides), { ...env, MODEL: EMBER, BACKUP_MODEL: CLAUDE }, ctx);
 
-  it('finds nothing, rather than failing, when no model can read an amount', async () => {
-    const { consumeQuota } = require('../../../cloudflare/workers/receipt-scanner/src/ratelimit');
-    jest.mocked(consumeQuota).mockClear();
-    answers.push(NO_AMOUNT, NO_AMOUNT);
-    const response = await scanBoth();
-    expect(response.status).toBe(200);
-    expect((await response.json()).transactions).toEqual([]);
-    expect(sent().map((s) => s.model)).toEqual([EMBER, CLAUDE]);
-    await Promise.all(waits);
-    expect(consumeQuota).not.toHaveBeenCalled();
-    // Each answer still counts as that model's error.
-    expect(generations().map(({ properties: p }) => p.$ai_error)).toEqual([
-      'answer held no usable amounts',
-      'answer held no usable amounts',
-    ]);
-  });
+  it.each(['screenshot', 'quick', 'itemized'])(
+    'finds nothing, rather than failing, when no model sees an amount in a %s scan',
+    async (mode) => {
+      const { consumeQuota } = require('../../../cloudflare/workers/receipt-scanner/src/ratelimit');
+      jest.mocked(consumeQuota).mockClear();
+      answers.push(NO_AMOUNT, completion('{"transactions":[{"amount":null},{"amount":"0.00"}]}'));
+      const response = await scanBoth({ mode });
+      expect(response.status).toBe(200);
+      expect((await response.json()).transactions).toEqual([]);
+      expect(sent().map((s) => s.model)).toEqual([EMBER, CLAUDE]);
+      await Promise.all(waits);
+      expect(consumeQuota).not.toHaveBeenCalled();
+      // Each answer still counts as that model's error.
+      expect(generations().map(({ properties: p }) => p.$ai_error)).toEqual([
+        'answer held no usable amounts',
+        'answer held no usable amounts',
+      ]);
+    },
+  );
 
-  it('gives a photo without an amount the second pass an empty answer gets', async () => {
-    answers.push(NO_AMOUNT, NO_AMOUNT, completion(ANSWER));
-    const response = await scanBoth({ mode: 'quick' });
-    expect(response.status).toBe(200);
-    expect((await response.json()).transactions).toHaveLength(1);
-  });
+  it.each(['"1,234.56"', '"RM 12.50"', '-12.5', 'true'])(
+    'still fails when the amount was read as %s',
+    async (amount) => {
+      answers.push(NO_AMOUNT, completion(`{"transactions":[{"amount":${amount}}]}`));
+      expect((await scanBoth()).status).toBe(502);
+    },
+  );
 
   it('still fails when the last model could not be asked', async () => {
     answers.push(NO_AMOUNT, failure(403));
