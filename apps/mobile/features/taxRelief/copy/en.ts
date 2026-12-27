@@ -93,6 +93,8 @@ const en = {
     'Pensions, income from abroad and anything else taxed with your pay. Leave out interest and dividends: they are taxed apart.',
   pension_free_income:
     'Income from abroad and anything else taxed with your pay. Leave out a state pension, which is not taxed, and interest and dividends, which are taxed apart.',
+  ua_income_abroad:
+    'Income from abroad and anything else taxed with your pay, which has to be declared by 30 April. Leave out a state pension, which is not taxed, and interest and dividends, which are taxed apart.',
   payment_dates: 'If you pay tax in instalments',
   other_dates: 'Other dates',
   vn_rent_return: 'Return for rent (01/BĐS)',
@@ -254,6 +256,7 @@ const en = {
     submit: 'Compare the result with your estimate here, then submit by {{date}}.',
     pay: 'Pay any balance by {{date}}. A refund goes to your bank account.',
     pay_bill: 'Wait for the tax bill and pay by the date on it.',
+    refund: 'The refund goes to your bank account.',
     keep: 'Save the confirmation, then mark this return as filed.',
     kr_data: 'From 15 January, open the yearly settlement data (연말정산 간소화) on Hometax.',
     kr_add: 'Add receipts it misses, such as glasses, rent or donations.',
@@ -1155,14 +1158,23 @@ const en = {
       title: 'How is your business taxed?',
       info: 'Social contributions (ЄСВ) are paid apart and not counted here.',
       options: {
-        single: 'Single tax, group 3 (5%)',
+        single: 'Single tax, group 3 (5% and a 1% levy)',
         general: 'General system',
         professional: 'Independent profession',
       },
     },
+    ua_work: {
+      title: 'What pays your salary?',
+      info: 'Pay for service (грошове забезпечення) gives no tax rebate.',
+      options: {
+        job: 'An employer',
+        military: 'Military service',
+        police: 'Police or rescue service',
+      },
+    },
     ua_displaced: {
       title: 'Are you displaced, a combatant or disabled by the war?',
-      info: 'With no home of your own to live in outside occupied territory. Then rent counts.',
+      info: 'Then rent counts, when neither you nor your spouse, parents or children own a home outside occupied territory or get housing payments.',
     },
     ua_family: {
       title: 'Life insurance for your family',
@@ -1509,7 +1521,7 @@ const en = {
     pl_children: 'Children',
     no_special: '12 or older, needing special care',
     dk_supported: 'Children living elsewhere you pay support for',
-    ua_insured: 'Relatives whose life insurance or pension you pay',
+    ua_insured: 'Your spouse, parents or children whose life insurance or pension you pay',
     br_pupils: 'People whose school fees you pay, you included',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
@@ -3938,8 +3950,9 @@ const en = {
     },
     ua_rent: {
       title: 'Rent received',
-      allowed: 'Rent for property, taxed at the new lower rate',
-      not_allowed: 'Rent received before the rate changed',
+      allowed: 'Rent for a home or another building, taxed at 5%',
+      not_allowed:
+        'Land, taxed at 18%: enter it under other income\nRent from a company or sole trader, who takes the tax already',
     },
     ua_rent_before: {
       title: 'Rent before 23 October 2026',
@@ -3954,7 +3967,7 @@ const en = {
     ua_education: {
       title: 'Education',
       allowed:
-        'Fees for a Ukrainian kindergarten, school, college or university, for you or close family',
+        'Fees for a Ukrainian kindergarten, school, college or university, for you, your spouse, parents or children',
       not_allowed: 'Schools abroad\nDormitories and extra courses',
     },
     ua_mortgage: {
@@ -3965,7 +3978,8 @@ const en = {
     ua_life: {
       title: 'Life insurance & pension',
       allowed: 'Your own life policy of five years or longer, a pension fund or a pension deposit',
-      not_allowed: 'Medical, car or travel insurance',
+      not_allowed:
+        'Medical, car or travel insurance\nMonths without cover: the limit goes by the month',
     },
     ua_life_family: {
       title: 'Family’s life insurance & pension',
@@ -3984,7 +3998,7 @@ const en = {
     },
     ua_fertility: {
       title: 'Fertility treatment',
-      allowed: 'Assisted reproduction paid by you or your spouse',
+      allowed: 'Assisted reproduction, with the receipts in your name',
       not_allowed: 'Medicine and other treatment',
     },
     ua_adoption: {

@@ -1,3 +1,4 @@
+import type { TaxAnswers } from '../../lib/questions';
 import type { TaxContext, TaxLine } from '../../lib/rules';
 import {
   defineCountry,
@@ -58,7 +59,13 @@ const Y2027: UkraineFigures = {
 
 const PIT = 0.18;
 const LEVY = 0.05;
+/** On military pay (section XX, subsection 10, 16-1, 1.3). */
+const SERVICE_LEVY = 0.015;
 const cents = (amount: number) => Math.round(amount * 100 + 1e-6) / 100;
+
+/** The rebate is for pay from an employer alone, not for a service or a business. */
+const hasJob = (a: TaxAnswers) =>
+  Array.isArray(a.incomeTypes) && a.incomeTypes.includes('salary') && a.work === 'job';
 
 /** Ukraine (ДПС): the tax rebate (податкова знижка) on pay, and other income by return. */
 export const ukraine = defineCountry({
@@ -72,7 +79,7 @@ export const ukraine = defineCountry({
     salary: 'Нарахований дохід',
     withheld: 'ПДФО + військовий збір',
   },
-  copy: { otherIncomeInfo: 'tax_country.pension_free_income' },
+  copy: { otherIncomeInfo: 'tax_country.ua_income_abroad' },
   years: [Y2026, Y2027],
   questions: [
     {
@@ -88,17 +95,27 @@ export const ukraine = defineCountry({
           initial: 'single',
           when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('business'),
         },
-        { key: 'displaced', copy: 'ua_displaced', type: 'yes_no', initial: false },
-      ],
-    },
-    {
-      key: 'family',
-      questions: [
+        {
+          key: 'work',
+          copy: 'ua_work',
+          type: 'choice',
+          options: ['job', 'military', 'police'],
+          initial: 'job',
+          when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('salary'),
+        },
+        {
+          key: 'displaced',
+          copy: 'ua_displaced',
+          type: 'yes_no',
+          initial: false,
+          when: hasJob,
+        },
         {
           key: 'family',
           copy: 'ua_family',
           type: 'counts',
           rows: [{ key: 'insured', copy: 'ua_insured' }],
+          when: hasJob,
         },
       ],
     },
@@ -117,10 +134,11 @@ export const ukraine = defineCountry({
     const profit = (c: TaxContext) => (onProfit ? Math.max(0, c.businessNet) : 0);
     const rentNow = (c: TaxContext) => c.claimed('ua_rent');
     const rentBefore = (c: TaxContext) => (y.rentCut ? c.claimed('ua_rent_before') : 0);
-    /** All taxable income of the year, which the limit on donations is a share of. */
-    const all = (c: TaxContext) => pay(c) + profit(c) + rentNow(c) + rentBefore(c) + c.income.other;
+    /** All taxable income of the year, before the social benefit, which limits donations. */
+    const all = (c: TaxContext) =>
+      c.income.salary + profit(c) + rentNow(c) + rentBefore(c) + c.income.other;
 
-    const rebate: TaxLine[] = [
+    const claims: TaxLine[] = [
       expense('ua_education', 'school', null, {
         official: 'Витрати на навчання (Ф3, рядок 3)',
         law: 'ПКУ ст. 166.3.3',
@@ -177,6 +195,7 @@ export const ukraine = defineCountry({
         law: 'ПКУ ст. 166.3.2',
       }),
     ];
+    const rebate = hasJob(a) ? claims : [];
 
     return {
       lines: [
@@ -203,7 +222,8 @@ export const ukraine = defineCountry({
         const after = cents(PIT * (taxed - used));
         const others = PIT * (profit(c) + rentBefore(c) + c.income.other) + 0.05 * rentNow(c);
         const levy =
-          LEVY * (c.income.salary + profit(c) + rentBefore(c) + rentNow(c) + c.income.other);
+          (a.work === 'military' ? SERVICE_LEVY : LEVY) * c.income.salary +
+          LEVY * (profit(c) + rentBefore(c) + rentNow(c) + c.income.other);
         const turnover =
           a.incomeTypes.includes('business') && !onProfit ? c.claimed('business_income') : 0;
         const extras = [
@@ -226,22 +246,35 @@ export const ukraine = defineCountry({
   filing: (y, a) => {
     const trade = a.incomeTypes.includes('business') ? a.trade : null;
     // Rent and a business taxed on profit have to be declared before 1 May (art.
-    // 49.18.4); the rebate can wait. A sole trader on the general system pays by
-    // the quarter and settles within ten days of that (art. 177.5.1, 57.1),
-    // everyone else before 1 August (art. 179.7).
+    // 49.18.4); the rebate can wait. A sole trader on the general system pays
+    // before the 20th after a quarter and settles within ten days of the return
+    // (art. 177.5.1, 57.1), everyone else before 1 August (art. 179.7). On the
+    // single tax there is a return of its own, 40 days after the last quarter.
     const general = trade === 'general';
     const must = general || trade === 'professional' || a.incomeTypes.includes('rental');
+    const singleOnly = trade === 'single' && a.incomeTypes.length === 1;
     const pays = general
-      ? [`${y.year}-04-20`, `${y.year}-07-20`, `${y.year}-10-20`]
+      ? [`${y.year}-04-19`, `${y.year}-07-19`, `${y.year}-10-19`]
       : trade === 'single'
         ? [`${y.year}-05-20`, `${y.year}-08-19`, `${y.year}-11-19`, `${y.year + 1}-02-19`]
         : [];
     return {
-      form: 'Декларація про майновий стан і доходи',
+      form: singleOnly
+        ? 'Декларація платника єдиного податку'
+        : 'Декларація про майновий стан і доходи',
       url: 'https://cabinet.tax.gov.ua',
-      due: must ? workday(`${y.year + 1}-04-30`) : undefined,
-      payBy: workday(`${y.year + 1}-${general ? '05-10' : '07-31'}`),
+      due: singleOnly
+        ? workday(`${y.year + 1}-02-09`)
+        : must
+          ? workday(`${y.year + 1}-04-30`)
+          : undefined,
+      payBy: workday(`${y.year + 1}-${singleOnly ? '02-19' : general ? '05-10' : '07-31'}`),
       keep: 3,
+      // For the rebate alone there is nothing to pay.
+      guide:
+        must || singleOnly
+          ? undefined
+          : ['sign_in', 'open', 'check_pay', 'claims', 'submit', 'refund', 'keep'],
       schedule: pays.map((date, index) => instalment(date, index + 1, pays.length)),
     };
   },

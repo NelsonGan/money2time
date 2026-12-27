@@ -79,6 +79,39 @@ it('has a single-tax business pay by quarter, with nothing else to declare', () 
   ]);
 });
 
+it('has a business on the single tax alone file its own return in February', () => {
+  const filing = ukraine.filing(2026, { incomeTypes: ['business'] });
+  expect(filing).toMatchObject({
+    form: 'Декларація платника єдиного податку',
+    dueDate: '2027-02-09',
+  });
+  expect(ukraine.rules(2026, { incomeTypes: ['business'] })?.lines.map(({ key }) => key)).toEqual([
+    'business_income',
+  ]);
+});
+
+it('has nothing to pay in a return for the rebate alone', () => {
+  const steps = ukraine.filing(2026, {}).guide.map(({ key }) => key.split('.').pop());
+  expect(steps).toContain('refund');
+  expect(steps).not.toContain('pay');
+});
+
+it('limits donations to 4% of pay before the social benefit', () => {
+  const estimate = ua({
+    income: { salary: 108_000 },
+    claims: { ua_benefit: 39_936, ua_education: 24_000, ua_donations: 5_000 },
+  });
+  expect(estimate.line('ua_donations').allowed).toBe(4_320);
+  expect(estimate.taxPayable).toBeCloseTo(12_553.92, 2);
+});
+
+it('gives pay for a service no rebate, and military pay the lower levy', () => {
+  const of = (work: string) => ua({ answers: { work }, income: { salary: 300_000 } });
+  expect(of('military').taxPayable).toBe(54_000 + 4_500);
+  expect(of('police').taxPayable).toBe(69_000);
+  expect(of('police').lines.some(({ line }) => line.key === 'ua_education')).toBe(false);
+});
+
 it('has a business taxed on profit declare it by May, and a sole trader pay ten days later', () => {
   const filing = (year: number, trade: string) => {
     const info = ukraine.filing(year, { incomeTypes: ['business'], trade });
@@ -88,9 +121,10 @@ it('has a business taxed on profit declare it by May, and a sole trader pay ten 
   expect(filing(2026, 'general')).toEqual([
     '2027-04-30',
     '2027-05-10',
+    // Before the 20th: two of those days are Sundays.
     '2026-04-20',
     '2026-07-20',
-    '2026-10-20',
+    '2026-10-19',
   ]);
   // 31 July 2027 is a Saturday, 30 April 2028 a Sunday.
   expect(filing(2026, 'professional')).toEqual(['2027-04-30', '2027-08-02']);
