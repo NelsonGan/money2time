@@ -3172,7 +3172,7 @@ export const topics: Topic[] = [
     ],
     facts: [
       `Tax Relief has the rules of ${taxCountries.length} countries: ${taxCountries.join(', ')}.`,
-      'Each has income years 2026 and 2027, and the United Kingdom 2025/26 too. A year marked Estimated (Proposed in Malaysia and Singapore) has rules or amounts that are not final, so they may change.',
+      'Each has income years 2026 and 2027, and the United Kingdom 2025/26 too. A year marked Proposed has rules or amounts that are not final, so they may change.',
       "It covers the national income tax return. In the United States that is the federal one, without state returns; for Quebec the federal one, without Quebec's own; and in Spain not Navarra or the Basque Country.",
       'The United Arab Emirates, Saudi Arabia and Brunei have no personal income tax, so there is nothing to claim or track.',
       'For any other country, pick Other country and tap Request on Discord to ask for it.',
