@@ -835,7 +835,7 @@ const nl = {
       'Widgets tonen •••• in plaats van je bedragen. Grafieken en ringen blijven zichtbaar.',
     hours_of_work: 'Werkuren',
     hours_of_work_info:
-      'Hoe lang je werkt voor wat je uitgeeft. Als dit uit staat, vergelijken widgets het met vorige maand.',
+      'Hoe lang je werkt voor wat je uitgeeft. Als dit uitstaat, vergelijken widgets het met vorige maand.',
     automatic: 'Automatisch',
     most_used: 'Meest gebruikt',
     quick_add: 'Snelle invoer',

@@ -1,5 +1,6 @@
 import { getThemeColorSwatch } from '~/constants/designSystem';
 import { NO_REIMBURSEMENT } from '~/features/reimbursements/lib/reimbursementMath';
+import { budgetPeriodsOn, shownGoals } from '~/services/widgets/planning';
 import {
   changedWidgetPrefs,
   typedPrices,
@@ -18,6 +19,7 @@ import type {
   TransactionWithRelations,
   UserSettings,
 } from '~/types';
+import { monthCycleOf } from '~/utils/financialMonth';
 
 const settings = {
   locale: 'en',
@@ -140,6 +142,25 @@ it('lists typed prices once each, the lowest first, without what is no price', (
   expect(typedPrices([null, 0])).toEqual([]);
 });
 
+const BUDGETS = [
+  budget('month', '2026-12', 900),
+  budget('week', '2026-12-21', 150),
+  budget('year', '2026', 9000),
+];
+
+it('offers the budgets that run on the day, and the goals with something to reach', () => {
+  const monthCycle = monthCycleOf(settings);
+  expect(budgetPeriodsOn(BUDGETS, { dayKey: '2026-12-23', monthCycle })).toEqual([
+    'week',
+    'month',
+    'year',
+  ]);
+  expect(budgetPeriodsOn(BUDGETS, { dayKey: '2026-12-28', monthCycle })).toEqual(['month', 'year']);
+  const archived = { ...goal('old', 10), goalArchivedAt: '2026-01-01' } as Account;
+  const open = { ...goal('open', 10), goalTargetAmount: null } as Account;
+  expect(shownGoals([archived, goal('car', 700), open]).map(({ id }) => id)).toEqual(['car']);
+});
+
 describe('the widgets', () => {
   const build = (change: Partial<WidgetPrefs>) =>
     buildMoney2TimeWidgetSnapshot({
@@ -163,11 +184,7 @@ describe('the widgets', () => {
       ],
       categories: CATEGORIES,
       accounts: [goal('japan', 380), goal('car', 700)],
-      periodBudgets: [
-        budget('month', '2026-12', 900),
-        budget('week', '2026-12-21', 150),
-        budget('year', '2026', 9000),
-      ],
+      periodBudgets: BUDGETS,
       recurringRules: [
         {
           id: 'tv',
