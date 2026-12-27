@@ -828,6 +828,21 @@ const fr = {
     unlock_pro: 'Débloquer Pro',
     open_app: 'Ouvrir Money2Time',
     settings_title: 'Widgets',
+    add_info:
+      "Pour ajouter un widget, maintenez le doigt sur un espace vide de votre écran d'accueil.",
+    section_content: 'Contenu',
+    hide_amounts: 'Masquer les montants',
+    hide_amounts_info:
+      'Les widgets affichent •••• à la place de vos montants. Les graphiques et les anneaux restent.',
+    hours_of_work: 'Heures de travail',
+    hours_of_work_info:
+      'Le temps de travail que représentent vos dépenses. Désactivé, les widgets les comparent au mois dernier.',
+    automatic: 'Automatique',
+    most_used: 'Les plus utilisées',
+    quick_add: 'Saisie rapide',
+    price_in_hours: 'Prix en heures',
+    goal: 'Objectif',
+    budget: 'Budget',
     live: {
       title: 'Gains en direct',
       subtitle: 'Votre paie, qui grimpe sur l’écran verrouillé.',

@@ -827,6 +827,20 @@ const pl = {
     unlock_pro: 'Odblokuj Pro',
     open_app: 'Otwórz Money2Time',
     settings_title: 'Widżety',
+    add_info: 'Aby dodać widżet, przytrzymaj puste miejsce na ekranie głównym.',
+    section_content: 'Zawartość',
+    hide_amounts: 'Ukryj kwoty',
+    hide_amounts_info:
+      'Widżety pokazują •••• zamiast Twoich kwot. Wykresy i pierścienie pozostają.',
+    hours_of_work: 'Godziny pracy',
+    hours_of_work_info:
+      'Ile pracujesz na to, co wydajesz. Po wyłączeniu widżety porównują wydatki z poprzednim miesiącem.',
+    automatic: 'Automatycznie',
+    most_used: 'Najczęściej używane',
+    quick_add: 'Szybki wpis',
+    price_in_hours: 'Cena w godzinach',
+    goal: 'Cel',
+    budget: 'Budżet',
     live: {
       title: 'Zarobki na żywo',
       subtitle: 'Twoja wypłata rosnąca na ekranie blokady.',

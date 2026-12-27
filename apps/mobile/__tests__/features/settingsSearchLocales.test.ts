@@ -77,7 +77,17 @@ function entriesOf(locale: string) {
       label: id === 'mcp' ? 'MCP' : t(PAGES[id]),
       section: '',
     })),
-    { ios: true, currencies: true, entryCurrencies: true, people: true, groups: true, voice: true },
+    {
+      ios: true,
+      currencies: true,
+      entryCurrencies: true,
+      people: true,
+      groups: true,
+      voice: true,
+      hourlyValue: true,
+      goals: true,
+      budgets: true,
+    },
     t,
     locale,
   );

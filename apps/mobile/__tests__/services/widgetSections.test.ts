@@ -678,9 +678,11 @@ describe('hours of work', () => {
 });
 
 describe('labels', () => {
+  const dollars = { symbol: '$', isHidden: false };
+
   it('writes whole amounts without cents, however they were added up', () => {
     const sums = [10.1 + 10.2 + 9.7, 64.01 - 63.01, 99.999, 6.0046, 5670.4, 7267.4999999999];
-    expect(sums.map((sum) => figureMoney(sum, '$'))).toEqual([
+    expect(sums.map((sum) => figureMoney(sum, dollars))).toEqual([
       '$30',
       '$1',
       '$100',
@@ -688,9 +690,9 @@ describe('labels', () => {
       '$5,670',
       '$7,268',
     ]);
-    expect(figureMoney(12.5, '$')).toBe('$12.50');
-    expect(figureMoney(130.7, '$', true)).toBe('$130.70');
-    expect(figureMoney(999_999.6, '$')).toBe('$1M');
+    expect(figureMoney(12.5, dollars)).toBe('$12.50');
+    expect(figureMoney(130.7, dollars, true)).toBe('$130.70');
+    expect(figureMoney(999_999.6, dollars)).toBe('$1M');
   });
 
   it('counts the way a language does', () => {

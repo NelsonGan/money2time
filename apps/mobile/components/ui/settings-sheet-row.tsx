@@ -12,13 +12,16 @@ import { SettingsRow } from './settings-rows';
 import { Text } from './text';
 
 /**
- * A row whose value is picked on wheels, in a sheet: on the page itself, a
- * scroll that starts on a wheel would turn it. Nothing changes until Done.
+ * A row whose value is picked on wheels, or typed, in a sheet: on the page
+ * itself, a scroll that starts on a wheel would turn it. Nothing changes until
+ * Done.
  */
 export function SettingsSheetRow({
   onOpen,
   onDone,
   onOpenChange,
+  action,
+  avoidKeyboard,
   children,
   ...row
 }: Pick<React.ComponentProps<typeof SettingsRow>, 'icon' | 'label' | 'value' | 'detail'> & {
@@ -28,6 +31,10 @@ export function SettingsSheetRow({
   onDone: () => void;
   /** For a page that redraws by itself, which would make the wheels stutter. */
   onOpenChange?: (open: boolean) => void;
+  /** Beside the sheet's title. */
+  action?: React.ReactNode;
+  /** For a sheet with something to type in. */
+  avoidKeyboard?: boolean;
   children: React.ReactNode;
 }) {
   const themeColors = useThemeColors();
@@ -49,10 +56,15 @@ export function SettingsSheetRow({
       <BottomSheetModal
         visible={open}
         onClose={() => setOpen(false)}
+        avoidKeyboard={avoidKeyboard}
         style={{ paddingBottom: Math.max(insets.bottom, 16) }}
       >
-        <View className="flex-row items-center justify-between px-5 pb-2 pt-5">
-          <Text variant="subheading">{row.label}</Text>
+        <View className="flex-row items-center gap-2 px-5 pb-2 pt-5">
+          <Text variant="subheading" className="shrink">
+            {row.label}
+          </Text>
+          {action}
+          <View className="flex-1" />
           <Pressable
             onPress={() => setOpen(false)}
             accessibilityRole="button"

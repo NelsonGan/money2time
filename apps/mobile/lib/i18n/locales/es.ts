@@ -828,6 +828,20 @@ const es = {
     unlock_pro: 'Consigue Pro',
     open_app: 'Abre Money2Time',
     settings_title: 'Widgets',
+    add_info: 'Para añadir un widget, mantén pulsado un espacio vacío de tu pantalla de inicio.',
+    section_content: 'Contenido',
+    hide_amounts: 'Ocultar importes',
+    hide_amounts_info:
+      'Los widgets muestran •••• en lugar de tus importes. Los gráficos y los anillos se mantienen.',
+    hours_of_work: 'Horas de trabajo',
+    hours_of_work_info:
+      'Cuánto trabajas para pagar lo que gastas. Si lo desactivas, los widgets lo comparan con el mes pasado.',
+    automatic: 'Automático',
+    most_used: 'Más usadas',
+    quick_add: 'Entrada rápida',
+    price_in_hours: 'Precio en horas',
+    goal: 'Meta',
+    budget: 'Presupuesto',
     live: {
       title: 'Ganancias en directo',
       subtitle: 'Tu sueldo, subiendo en la pantalla de bloqueo.',

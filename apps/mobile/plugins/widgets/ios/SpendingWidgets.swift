@@ -377,7 +377,8 @@ struct CalendarView: View {
           ForEach(data.days, id: \.dayKey) { day in
             CalendarCell(
               day: day, fill: fill(level(day)), isStrong: level(day) == 4 && !style.isTinted,
-              isToday: day.dayKey == today, isFuture: day.dayKey > (today ?? "9999"),
+              isToday: day.dayKey == today,
+              isBlank: day.dayKey > (today ?? "9999") && level(day) == 0,
               height: height, style: style)
           }
         }
@@ -394,7 +395,8 @@ struct CalendarCell: View {
   /// The deepest fill, which takes the button's text color.
   let isStrong: Bool
   let isToday: Bool
-  let isFuture: Bool
+  /// Still to come, with nothing planned.
+  let isBlank: Bool
   let height: CGFloat
   let style: WidgetStyle
 
@@ -404,7 +406,7 @@ struct CalendarCell: View {
     VStack(spacing: 0) {
       Text("\(day.dayNumber)")
         .font(.system(size: 12, weight: .semibold, design: .rounded))
-        .foregroundStyle(isFuture && day.expenseLabel.isEmpty ? style.faint : ink)
+        .foregroundStyle(isBlank ? style.faint : ink)
       if !day.expenseLabel.isEmpty, height > 30 {
         Text(day.expenseLabel)
           .font(.system(size: 9.5, weight: .semibold, design: .rounded))
@@ -415,7 +417,7 @@ struct CalendarCell: View {
     }
     .frame(maxWidth: .infinity)
     .frame(height: height)
-    .background(isFuture && day.expenseLabel.isEmpty ? .clear : fill, in: shape)
+    .background(isBlank ? .clear : fill, in: shape)
     .overlay(alignment: .topTrailing) {
       if !day.incomeLabel.isEmpty {
         Circle().fill(style.good).frame(width: 6, height: 6).padding(5)

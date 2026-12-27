@@ -825,6 +825,20 @@ const id = {
     unlock_pro: 'Buka Pro',
     open_app: 'Buka Money2Time',
     settings_title: 'Widget',
+    add_info: 'Untuk menambahkan widget, tekan lama area kosong di layar beranda Anda.',
+    section_content: 'Konten',
+    hide_amounts: 'Sembunyikan nominal',
+    hide_amounts_info:
+      'Widget menampilkan •••• sebagai ganti nominal uang Anda. Grafik dan cincin tetap ada.',
+    hours_of_work: 'Jam kerja',
+    hours_of_work_info:
+      'Berapa lama Anda bekerja untuk pengeluaran Anda. Jika dimatikan, widget membandingkannya dengan bulan lalu.',
+    automatic: 'Otomatis',
+    most_used: 'Paling sering dipakai',
+    quick_add: 'Tambah cepat',
+    price_in_hours: 'Harga dalam jam',
+    goal: 'Target',
+    budget: 'Anggaran',
     live: {
       title: 'Penghasilan langsung',
       subtitle: 'Gaji Anda, bertambah di Layar Terkunci.',

@@ -1207,6 +1207,7 @@ interface AppContextValue extends Omit<AppState, 'transactions'> {
         | 'navTabsJson'
         | 'moneyPagesJson'
         | 'stayOnMoneyPage'
+        | 'widgetPrefsJson'
         | 'splitPresetsJson'
       >
     >,
@@ -8588,6 +8589,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           | 'navTabsJson'
           | 'moneyPagesJson'
           | 'stayOnMoneyPage'
+          | 'widgetPrefsJson'
           | 'splitPresetsJson'
         >
       >,

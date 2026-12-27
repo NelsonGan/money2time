@@ -56,6 +56,7 @@ const VALID_ROW = {
   recurringCalendarDesign: 'poster',
   navTabsJson: null,
   moneyPagesJson: null,
+  widgetPrefsJson: null,
   stayOnMoneyPage: false,
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',

@@ -18,6 +18,7 @@ import type {
   PeriodBudget,
   RateTable,
   RecurringTransactionRule,
+  ThemeMode,
   TransactionWithRelations,
   UserSettings,
   WageConfig,
@@ -57,6 +58,7 @@ import {
   runningBudget,
   SAVINGS_HISTORY_MONTHS,
 } from './widgets/planning';
+import { type WidgetPrefs, widgetPrefsOf } from './widgets/prefs';
 import { sampleWidgetInput } from './widgets/sample';
 import {
   buildCalendarMonth,
@@ -94,9 +96,13 @@ export interface Money2TimeWidgetSnapshot extends WidgetSections {
   currencySymbol: string;
   /** The day the sections below stand on. */
   dayKey: string;
-  /** The user's theme color, for the light and dark widgets. */
+  /** The widgets' color, for the light and dark ones. */
   accentLight: string;
   accentDark: string;
+  /** Which of the two they are: `system` follows the phone. */
+  theme: ThemeMode;
+  /** For Live Earnings, whose amounts do not come from here. The others' are dots already. */
+  hideAmounts: boolean;
   /** The words a widget draws itself: its buttons, and its locked state. */
   strings: ReturnType<typeof widgetStrings>;
   proUnlockUrlByWidgetId: Record<string, string>;
@@ -168,6 +174,7 @@ export function parseSavingsExclusions(insightsPrefsJson: string | null | undefi
 function rowsInWidgetWindow(
   transactions: TransactionWithRelations[],
   periodBudgets: PeriodBudget[],
+  prefs: WidgetPrefs,
   monthCycle: MonthCycleInput,
   [todayKey, ...comingDays]: WidgetDays,
 ): TransactionWithRelations[] {
@@ -179,7 +186,7 @@ function rowsInWidgetWindow(
   );
   const starts = [addDaysToDayKey(todayKey, -USUAL_DAYS_BACK), dayKeyFromDateLocal(oldestMonth)];
   for (const dayKey of [todayKey, ...comingDays]) {
-    const budget = runningBudget(periodBudgets, { dayKey, monthCycle });
+    const budget = runningBudget(periodBudgets, { dayKey, monthCycle, prefs });
     if (budget) starts.push(budgetPeriodRange(budget.period, budget.periodKey, monthCycle).start);
   }
   const firstDayKey = starts.reduce((earliest, key) => (key < earliest ? key : earliest));
@@ -254,8 +261,9 @@ function widgetSections(
   artwork: WidgetArtworkList,
 ) {
   const [todayKey] = days;
+  const prefs = widgetPrefsOf(settings);
   const monthCycle = monthCycleOf(settings);
-  const recent = rowsInWidgetWindow(transactions, periodBudgets, monthCycle, days);
+  const recent = rowsInWidgetWindow(transactions, periodBudgets, prefs, monthCycle, days);
   // Every widget is a spending readout, so the reimbursement rows come out here
   // once rather than in each builder.
   const rows = toSpendingRows(
@@ -298,20 +306,27 @@ function widgetSections(
   const incomeUrl = buildQuickAddWidgetUrl('income');
   const expenseUrl = buildQuickAddWidgetUrl('expense');
   const hourlyUrl = buildHourlyValueWidgetUrl();
-  const quickAddCategories = quickCategories(sums.categoryUses, book, (categoryId) =>
-    buildQuickAddWidgetUrl('expense', categoryId),
+  const quickAddCategories = quickCategories(
+    sums.categoryUses,
+    book,
+    (categoryId) => buildQuickAddWidgetUrl('expense', categoryId),
+    prefs.categoryIds,
   );
   const goal = buildGoal(
     accounts,
+    prefs.goalId,
     // Balances lag one refresh right after a goal is made; its starting balance
     // is the right value until they catch up.
     (account) => balances.get(account.id) ?? account.startingBalance,
     book,
     {
-      symbolOf: (currency) =>
-        currency === settings.currencyCode
-          ? settings.currencySymbol
-          : currencySymbolForCode(currency),
+      moneyOf: (currency) => ({
+        symbol:
+          currency === settings.currencyCode
+            ? settings.currencySymbol
+            : currencySymbolForCode(currency),
+        isHidden: prefs.hideAmounts,
+      }),
       urlOf: buildGoalWidgetUrl,
     },
   );
@@ -334,7 +349,7 @@ function widgetSections(
       // to this cycle's rate (never the previous one for an early day).
       const start = dayKeyFromDateLocal(financialMonthStartDate(monthKey, monthCycle));
       const hourlyRate = getTrueHourlyRateForDate(`${start}T12:00:00`);
-      const month = widgetMonth(monthKey, sums, settings, monthCycle, hourlyRate);
+      const month = widgetMonth(monthKey, sums, settings, prefs, monthCycle, hourlyRate);
       built = { month, sections: buildMonth(month) };
       months.set(monthKey, built);
     }
@@ -397,6 +412,8 @@ export function buildMoney2TimeWidgetSnapshot(
     return { dayKey, ...(Object.fromEntries(changed) as Partial<WidgetSections>) };
   });
 
+  const { theme, color, hideAmounts } = widgetPrefsOf(settings);
+  const accent = color ?? settings.themeColor;
   return {
     schemaVersion: 3,
     generatedAt: new Date().toISOString(),
@@ -404,8 +421,10 @@ export function buildMoney2TimeWidgetSnapshot(
     locale: settings.locale,
     currencySymbol: settings.currencySymbol,
     dayKey: todayKey,
-    accentLight: getThemeColorSwatch(settings.themeColor, 'light'),
-    accentDark: getThemeColorSwatch(settings.themeColor, 'dark'),
+    accentLight: getThemeColorSwatch(accent, 'light'),
+    accentDark: getThemeColorSwatch(accent, 'dark'),
+    theme,
+    hideAmounts,
     strings: widgetStrings(),
     ...today,
     frames,

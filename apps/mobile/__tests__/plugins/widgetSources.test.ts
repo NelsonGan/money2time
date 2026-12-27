@@ -29,6 +29,18 @@ function fieldNames(value: unknown): string[] {
   return Object.entries(value).flatMap(([name, inner]) => [name, ...fieldNames(inner)]);
 }
 
+it('calls a widget the same in Settings as in the gallery', () => {
+  const gallery = JSON.parse(read('gallery.json')) as Record<string, { name: Json }>;
+  for (const id of ['quick_add', 'price_in_hours', 'goal', 'budget']) {
+    for (const [locale, name] of Object.entries(gallery[id]!.name)) {
+      const { widgets } = (
+        require(`~/lib/i18n/locales/${locale}`) as { default: { widgets: Json } }
+      ).default;
+      expect([locale, widgets[id]]).toEqual([locale, name]);
+    }
+  }
+});
+
 describe('the sample baked into the widgets', () => {
   const samplePath = path.join(widgetsDir, 'sample.json');
   const { artwork, ...sample } = buildSampleWidgetSnapshot(

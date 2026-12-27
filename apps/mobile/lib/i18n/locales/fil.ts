@@ -827,6 +827,21 @@ const fil = {
     unlock_pro: 'I-unlock ang Pro',
     open_app: 'Buksan ang Money2Time',
     settings_title: 'Mga widget',
+    add_info:
+      'Para magdagdag ng widget, pindutin nang matagal ang bakanteng bahagi ng home screen mo.',
+    section_content: 'Nilalaman',
+    hide_amounts: 'Itago ang mga halaga',
+    hide_amounts_info:
+      '•••• ang ipapakita ng mga widget sa halip na ang pera mo. Mananatili ang mga chart at ring.',
+    hours_of_work: 'Oras ng trabaho',
+    hours_of_work_info:
+      'Gaano katagal kang nagtatrabaho para sa ginagastos mo. Kapag naka-off, ikukumpara ito ng mga widget sa nakaraang buwan.',
+    automatic: 'Awtomatiko',
+    most_used: 'Pinakamadalas gamitin',
+    quick_add: 'Idagdag agad',
+    price_in_hours: 'Presyo sa oras',
+    goal: 'Goal',
+    budget: 'Badyet',
     live: {
       title: 'Live na kita',
       subtitle: 'Ang sahod mo, umaakyat sa Lock Screen.',

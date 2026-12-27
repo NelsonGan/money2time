@@ -60,6 +60,7 @@ const baseSettings: UserSettings = {
   recurringCalendarDesign: 'poster',
   navTabsJson: null,
   moneyPagesJson: null,
+  widgetPrefsJson: null,
   stayOnMoneyPage: false,
   activeLedgerId: 'default',
   createdAt: '2026-06-01T00:00:00.000Z',

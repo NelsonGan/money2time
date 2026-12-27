@@ -828,6 +828,20 @@ const nl = {
     unlock_pro: 'Ontgrendel Pro',
     open_app: 'Open Money2Time',
     settings_title: 'Widgets',
+    add_info: 'Houd een lege plek op je beginscherm ingedrukt om een widget toe te voegen.',
+    section_content: 'Inhoud',
+    hide_amounts: 'Bedragen verbergen',
+    hide_amounts_info:
+      'Widgets tonen •••• in plaats van je bedragen. Grafieken en ringen blijven zichtbaar.',
+    hours_of_work: 'Werkuren',
+    hours_of_work_info:
+      'Hoe lang je werkt voor wat je uitgeeft. Als dit uit staat, vergelijken widgets het met vorige maand.',
+    automatic: 'Automatisch',
+    most_used: 'Meest gebruikt',
+    quick_add: 'Snelle invoer',
+    price_in_hours: 'Prijs in uren',
+    goal: 'Doel',
+    budget: 'Budget',
     live: {
       title: 'Live verdiensten',
       subtitle: 'Je loon dat oploopt op je toegangsscherm.',

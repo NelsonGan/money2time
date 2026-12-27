@@ -20,7 +20,6 @@ import {
   MS_PER_MINUTE,
   sessionProgress,
 } from './liveEarnings';
-import type { LiveEarningsAccent } from './liveEarningsAccent';
 
 /** One precomputed frame of the widget's timeline. */
 export interface LiveEarningsTick {
@@ -34,7 +33,7 @@ export interface LiveEarningsTick {
   progress: number;
 }
 
-export interface LiveEarningsWidgetPayload extends LiveEarningsAccent {
+export interface LiveEarningsWidgetPayload {
   /** False when no session is running: the widget then shows `idleText`. */
   active: boolean;
   /** Epoch ms. Both are 0 when idle. */
@@ -134,13 +133,11 @@ export const LIVE_EARNINGS_WIDGET_URL = 'money2time://live-earnings';
 export function buildLiveEarningsWidgetPayload({
   session,
   copy,
-  accent,
   formatAmount,
   now,
 }: {
   session: LiveEarningsSession | null;
   copy: LiveEarningsWidgetCopy;
-  accent: LiveEarningsAccent;
   formatAmount: (value: number) => string;
   now: number;
 }): LiveEarningsWidgetPayload {
@@ -154,7 +151,6 @@ export function buildLiveEarningsWidgetPayload({
       endsText: '',
       idleText: copy.idleText,
       openUrl: LIVE_EARNINGS_WIDGET_URL,
-      ...accent,
       ticks: [],
     };
   }
@@ -169,7 +165,6 @@ export function buildLiveEarningsWidgetPayload({
     endsText: copy.endsText,
     idleText: copy.idleText,
     openUrl: LIVE_EARNINGS_WIDGET_URL,
-    ...accent,
     ticks,
   };
 }

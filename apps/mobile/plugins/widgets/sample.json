@@ -7,6 +7,8 @@
   "dayKey": "2026-12-23",
   "accentLight": "#B1525F",
   "accentDark": "#DF8693",
+  "theme": "system",
+  "hideAmounts": false,
   "strings": {
     "income": "Income",
     "expense": "Expense",

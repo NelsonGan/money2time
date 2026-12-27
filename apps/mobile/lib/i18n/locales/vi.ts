@@ -826,6 +826,20 @@ const vi = {
     unlock_pro: 'Mở khóa Pro',
     open_app: 'Mở Money2Time',
     settings_title: 'Tiện ích',
+    add_info: 'Để thêm tiện ích, nhấn giữ một chỗ trống trên màn hình chính.',
+    section_content: 'Nội dung',
+    hide_amounts: 'Ẩn số tiền',
+    hide_amounts_info:
+      'Tiện ích hiện •••• thay cho số tiền của bạn. Biểu đồ và vòng tròn vẫn giữ nguyên.',
+    hours_of_work: 'Giờ làm việc',
+    hours_of_work_info:
+      'Bạn làm việc bao lâu cho khoản đã chi. Khi tắt, tiện ích so sánh với tháng trước.',
+    automatic: 'Tự động',
+    most_used: 'Dùng nhiều nhất',
+    quick_add: 'Thêm nhanh',
+    price_in_hours: 'Giá tính bằng giờ',
+    goal: 'Mục tiêu',
+    budget: 'Ngân sách',
     live: {
       title: 'Thu nhập trực tiếp',
       subtitle: 'Tiền lương của bạn, tăng dần trên Màn hình khóa.',

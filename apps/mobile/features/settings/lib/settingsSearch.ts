@@ -57,6 +57,11 @@ interface SettingConditions {
   groups: boolean;
   /** Speech recognition. */
   voice: boolean;
+  /** An hourly value, for the widgets that show hours. */
+  hourlyValue: boolean;
+  /** More than one goal, or budget, for its widget to show. */
+  goals: boolean;
+  budgets: boolean;
 }
 
 interface IndexedSetting {
@@ -82,6 +87,7 @@ const themeColors = [
   'emerald',
   'rosewood',
 ].map((color) => `settings.theme_color_${color}`);
+const themes = ['settings.theme_dark', 'settings.theme_light', 'settings.theme_system'];
 const homeCards = ['nav.income', 'nav.expense', 'nav.balance'];
 
 const display = (
@@ -89,6 +95,11 @@ const display = (
   words?: readonly string[],
   when?: keyof SettingConditions,
 ): IndexedSetting => ({ page: 'display', screen: 'DisplaySettings', label, words, when });
+const widget = (
+  label: string,
+  words?: readonly string[],
+  when?: keyof SettingConditions,
+): IndexedSetting => ({ page: 'widgets', screen: 'Widgets', label, words, when });
 const notification = (key: string, when?: keyof SettingConditions): IndexedSetting => ({
   when,
   page: 'notifications',
@@ -104,11 +115,7 @@ const data = (label: string): IndexedSetting => ({
 
 /** Every single setting the search finds, by the i18n keys of its copy. Add a new row here too. */
 export const INDEXED_SETTINGS: readonly IndexedSetting[] = [
-  display('settings.theme', [
-    'settings.theme_dark',
-    'settings.theme_light',
-    'settings.theme_system',
-  ]),
+  display('settings.theme', themes),
   display('settings.theme_color', themeColors),
   display('settings.icon_style', ['settings.icon_style_clay', 'settings.icon_style_flat']),
   display('app_icon.title'),
@@ -185,6 +192,19 @@ export const INDEXED_SETTINGS: readonly IndexedSetting[] = [
     label: 'settings.app_lock.toggle_label',
     words: ['settings.app_lock.delay_section'],
   },
+  widget('settings.theme', themes),
+  widget('settings.theme_color', themeColors),
+  widget('widgets.hide_amounts'),
+  widget('widgets.hours_of_work', undefined, 'hourlyValue'),
+  widget('widgets.quick_add', ['categories.title']),
+  widget('widgets.price_in_hours', undefined, 'hourlyValue'),
+  widget('widgets.goal', undefined, 'goals'),
+  widget(
+    'widgets.budget',
+    ['budget.period_month', 'budget.period_week', 'budget.period_year'],
+    'budgets',
+  ),
+  widget('widgets.live.title', ['widgets.live.subtitle'], 'ios'),
   { page: 'money', label: 'settings.stay_on_last_page' },
   { page: 'money', label: 'accounts.groups_title' },
   { page: 'money', label: 'investments.show_in_accounts' },

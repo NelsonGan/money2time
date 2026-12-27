@@ -397,6 +397,8 @@ export interface UserSettings {
   moneyPagesJson: string | null;
   /** The Money tab opens on the page it was left on, not the first one. Off by default. */
   stayOnMoneyPage: boolean;
+  /** How the home screen widgets look and what they show, as stored. Null means the usual; read with widgetPrefsOf. */
+  widgetPrefsJson: string | null;
   /** Saved offline split-bill friend presets as stored JSON. Null means none. */
   splitPresetsJson?: string | null;
   /**

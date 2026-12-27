@@ -827,6 +827,20 @@ const da = {
     unlock_pro: 'Lås op for Pro',
     open_app: 'Åbn Money2Time',
     settings_title: 'Widgets',
+    add_info: 'Hold fingeren på et tomt sted på startskærmen for at tilføje en widget.',
+    section_content: 'Indhold',
+    hide_amounts: 'Skjul beløb',
+    hide_amounts_info:
+      'Widgets viser •••• i stedet for dine beløb. Grafer og ringe bliver stående.',
+    hours_of_work: 'Arbejdstimer',
+    hours_of_work_info:
+      'Hvor længe du arbejder for det, du bruger. Når det er slået fra, sammenligner widgets i stedet med sidste måned.',
+    automatic: 'Automatisk',
+    most_used: 'Mest brugte',
+    quick_add: 'Hurtig indtastning',
+    price_in_hours: 'Pris i timer',
+    goal: 'Mål',
+    budget: 'Budget',
     live: {
       title: 'Live-indtjening',
       subtitle: 'Din løn, der vokser på låseskærmen.',

@@ -327,16 +327,17 @@ private fun WidgetFace.calendar(data: JSONObject, today: String) {
     val day = days[index]
     val key = day.text("dayKey")
     val spent = day.text("expenseLabel")
-    val isFuture = key > today
     val level = day.optInt("level", if (spent.isEmpty()) 0 else 2)
+    // Still to come, with nothing planned.
+    val isBlank = key > today && level == 0
     val radius = min(12f, area.height() * 0.28f)
     val color =
       if (level > 0) style.accent.fade(floatArrayOf(0.16f, 0.32f, 0.52f, 0.86f)[min(level, 4) - 1])
       else style.tile
-    if (!isFuture || spent.isNotEmpty()) box(area, radius, color)
+    if (!isBlank) box(area, radius, color)
     val ink =
       if (level >= 4) style.onAccent
-      else if (isFuture && spent.isEmpty()) style.faint
+      else if (isBlank) style.faint
       else style.ink
     val hasAmount = spent.isNotEmpty() && area.height() > 30
     val number = day.optInt("dayNumber").toString()

@@ -38,8 +38,10 @@ struct WidgetStyle {
   let isTinted: Bool
   let isDark: Bool
 
+  /// The look for a snapshot: light or dark as the user chose for their widgets,
+  /// or as the phone is.
   static func resolve(
-    scheme: ColorScheme, mode: WidgetRenderingMode, accentLight: String?, accentDark: String?
+    _ snapshot: WidgetSnapshot?, scheme: ColorScheme, mode: WidgetRenderingMode
   ) -> WidgetStyle {
     if mode != .fullColor {
       return WidgetStyle(
@@ -48,21 +50,21 @@ struct WidgetStyle {
         accent: .white, button: .white.opacity(0.28), onButton: .white, good: .white, over: .white,
         isTinted: true, isDark: true)
     }
-    if scheme == .dark {
+    if snapshot?.theme == "dark" || (scheme == .dark && snapshot?.theme != "light") {
+      let accent = Color(hexText: snapshot?.accentDark) ?? Color(hex: 0xDF8693)
       return WidgetStyle(
         // iOS 26 lightens a dark widget's ground, so what sits on it is lighter
         // than whatever it turns out to be, not a color of its own.
         ink: Color(hex: 0xE8EDF2), soft: Color(hex: 0x9DAFA9), faint: .white.opacity(0.34),
         track: .white.opacity(0.13), tile: .white.opacity(0.075), ground: Color(hex: 0x121A24),
-        accent: Color(hexText: accentDark) ?? Color(hex: 0xDF8693),
-        button: Color(hexText: accentDark) ?? Color(hex: 0xDF8693), onButton: Color(hex: 0x121A24),
+        accent: accent, button: accent, onButton: Color(hex: 0x121A24),
         good: Color(hex: 0x2DB87E), over: Color(hex: 0xE06B63), isTinted: false, isDark: true)
     }
+    let accent = Color(hexText: snapshot?.accentLight) ?? Color(hex: 0xB1525F)
     return WidgetStyle(
       ink: Color(hex: 0x1A2E2A), soft: Color(hex: 0x66756F), faint: Color(hex: 0xB4BCB5),
       track: Color(hex: 0xEBE5D8), tile: Color(hex: 0xF3EEE3), ground: Color(hex: 0xFAF7F0),
-      accent: Color(hexText: accentLight) ?? Color(hex: 0xB1525F),
-      button: Color(hexText: accentLight) ?? Color(hex: 0xB1525F), onButton: .white,
+      accent: accent, button: accent, onButton: .white,
       good: Color(hex: 0x1E9468), over: Color(hex: 0xD45F57), isTinted: false, isDark: false)
   }
 

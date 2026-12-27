@@ -34,7 +34,7 @@ internal class WidgetStyle(val isDark: Boolean, accentText: String) {
   val faint = color(0xB4BCB5, 0x5C6C70)
   val track = color(0xEBE5D8, 0x263341)
   val tile = color(0xF3EEE3, 0x1E2A36)
-  /** What res/drawable/m2t_widget_ground.xml puts behind the picture. */
+  /** Also in res/values, for before the first picture is drawn. */
   val ground = color(0xFAF7F0, 0x121A24)
   val good = color(0x1E9468, 0x2DB87E)
   val over = color(0xD45F57, 0xE06B63)

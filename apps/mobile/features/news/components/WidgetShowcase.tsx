@@ -1,11 +1,13 @@
 import { Minus, Plus } from 'lucide-react-native';
-import React, { useMemo } from 'react';
+import React, { createContext, useContext, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { Text } from '~/components/ui';
+import { getThemePalette } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
-import { useThemeColors } from '~/hooks/useThemeColors';
+import { useResolvedTheme } from '~/context/ThemeContext';
+import { widgetPrefsOf } from '~/services/widgets/prefs';
 import { buildSampleWidgetSnapshot } from '~/services/widgetSnapshot.shared';
 import { withColorAlpha } from '~/utils/color';
 import { FONT } from '~/utils/fonts';
@@ -19,6 +21,9 @@ export type WidgetShowcaseKind =
   | 'savingsHistory';
 
 type Snapshot = ReturnType<typeof buildSampleWidgetSnapshot>;
+
+/** The widgets' own colors, which need not be the app's. */
+const WidgetColors = createContext(getThemePalette('rosewood', 'light'));
 
 interface WidgetFaceProps {
   snapshot: Snapshot;
@@ -49,7 +54,7 @@ function Label({
   color?: string;
   isBold?: boolean;
 }) {
-  const themeColors = useThemeColors();
+  const themeColors = useContext(WidgetColors);
   return (
     <Text
       allowFontScaling={false}
@@ -82,7 +87,7 @@ function Headline({
   size?: number;
   color?: string;
 }) {
-  const themeColors = useThemeColors();
+  const themeColors = useContext(WidgetColors);
   return (
     <View>
       <Label size={13.5}>{label}</Label>
@@ -95,7 +100,7 @@ function Headline({
 }
 
 function EntryButtons({ height }: { height: number }) {
-  const themeColors = useThemeColors();
+  const themeColors = useContext(WidgetColors);
   const buttons = [
     { Icon: Plus, color: themeColors.success, ground: withColorAlpha(themeColors.success, 0.13) },
     { Icon: Minus, color: themeColors.background, ground: themeColors.primary },
@@ -111,9 +116,13 @@ function EntryButtons({ height }: { height: number }) {
   );
 }
 
-/** The month as a line up to today, over last month's as dashes. */
-function MonthLine({ chart }: { chart: Snapshot['monthlyExpenseQuickLog']['chart'] }) {
-  const themeColors = useThemeColors();
+/** The month as a line up to today, over last month's as dashes, which the corner names. */
+function MonthLine({
+  data: { chart, previousMonthLabel },
+}: {
+  data: Snapshot['monthlyExpenseQuickLog'];
+}) {
+  const themeColors = useContext(WidgetColors);
   const high = Math.max(...chart.current, ...chart.previous, 1);
   const points = (values: number[]) =>
     values.map((value, index) => ({
@@ -124,43 +133,54 @@ function MonthLine({ chart }: { chart: Snapshot['monthlyExpenseQuickLog']['chart
     points(values)
       .map(({ x, y }, index) => `${index === 0 ? 'M' : 'L'}${x} ${y}`)
       .join('');
-  const end = points(chart.current).at(-1)?.x ?? 0;
+  const end = points(chart.current).at(-1) ?? { x: 0, y: 96 };
+  const dashes = {
+    stroke: withColorAlpha(themeColors.textMuted, 0.6),
+    strokeWidth: 1.5,
+    strokeDasharray: [3, 4],
+  };
   return (
-    <Svg
-      style={styles.monthLine}
-      width="100%"
-      height="43%"
-      viewBox="0 0 100 100"
-      preserveAspectRatio="none"
-    >
-      <Path
-        d={line(chart.previous)}
-        stroke={withColorAlpha(themeColors.textMuted, 0.6)}
-        strokeWidth={1.5}
-        strokeDasharray={[3, 4]}
-        vectorEffect="non-scaling-stroke"
-        fill="none"
+    <View style={styles.monthLine}>
+      <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <Path {...dashes} d={line(chart.previous)} vectorEffect="non-scaling-stroke" fill="none" />
+        <Path
+          d={`${line(chart.current)}L${end.x} 100L0 100Z`}
+          fill={withColorAlpha(themeColors.primary, 0.13)}
+        />
+        <Path
+          d={line(chart.current)}
+          stroke={themeColors.primary}
+          strokeWidth={2.6}
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+          fill="none"
+        />
+      </Svg>
+      <View
+        style={[
+          styles.lineEnd,
+          {
+            left: `${end.x}%`,
+            top: `${end.y}%`,
+            backgroundColor: themeColors.primary,
+            borderColor: themeColors.background,
+          },
+        ]}
       />
-      <Path
-        d={`${line(chart.current)}L${end} 100L0 100Z`}
-        fill={withColorAlpha(themeColors.primary, 0.13)}
-      />
-      <Path
-        d={line(chart.current)}
-        stroke={themeColors.primary}
-        strokeWidth={2.6}
-        strokeLinejoin="round"
-        vectorEffect="non-scaling-stroke"
-        fill="none"
-      />
-    </Svg>
+      <View style={styles.lineKey}>
+        <Svg width={18} height={2}>
+          <Path {...dashes} d="M0 1H18" />
+        </Svg>
+        <Label size={11}>{previousMonthLabel}</Label>
+      </View>
+    </View>
   );
 }
 
 function Monthly({ snapshot: { monthlyExpenseQuickLog: data } }: { snapshot: Snapshot }) {
   return (
     <>
-      <MonthLine chart={data.chart} />
+      <MonthLine data={data} />
       <View style={[styles.pad, styles.row]}>
         <View style={styles.fill}>
           <Headline
@@ -192,7 +212,7 @@ function QuickAdd({ snapshot: { quickAddSmall: data } }: { snapshot: Snapshot })
 }
 
 function Weekly({ snapshot: { weeklyExpense: data } }: { snapshot: Snapshot }) {
-  const themeColors = useThemeColors();
+  const themeColors = useContext(WidgetColors);
   return (
     <View style={[styles.pad, styles.row, { gap: 16 }]}>
       <View style={[styles.apart, { width: 104 }]}>
@@ -232,7 +252,7 @@ function Weekly({ snapshot: { weeklyExpense: data } }: { snapshot: Snapshot }) {
 const DAY_FILL = [0.16, 0.32, 0.52, 0.86];
 
 function Calendar({ snapshot: { calendarMonth: data, dayKey: today }, markRoom }: WidgetFaceProps) {
-  const themeColors = useThemeColors();
+  const themeColors = useContext(WidgetColors);
   const cells = [...Array.from({ length: data.leadingSpacers }, () => null), ...data.days];
   while (cells.length % 7 !== 0) cells.push(null);
   const weeks = Array.from({ length: cells.length / 7 }, (_, week) =>
@@ -297,7 +317,7 @@ function Calendar({ snapshot: { calendarMonth: data, dayKey: today }, markRoom }
 }
 
 function Savings({ snapshot: { savingsRate: data } }: { snapshot: Snapshot }) {
-  const themeColors = useThemeColors();
+  const themeColors = useContext(WidgetColors);
   return (
     <View style={[styles.pad, styles.apart]}>
       <Headline
@@ -332,7 +352,7 @@ function Savings({ snapshot: { savingsRate: data } }: { snapshot: Snapshot }) {
 }
 
 function SavingsHistory({ snapshot: { savingsHistory: data } }: { snapshot: Snapshot }) {
-  const themeColors = useThemeColors();
+  const themeColors = useContext(WidgetColors);
   const months = [...data.months].reverse();
   const high = Math.max(...months.map(({ saved }) => saved), 1);
   const low = Math.min(...months.map(({ saved }) => saved), 0);
@@ -424,9 +444,14 @@ export function WidgetShowcase({
   maxHeight?: number;
   hidePro?: boolean;
 }) {
-  const themeColors = useThemeColors();
   const { settings } = useApp();
+  const resolvedTheme = useResolvedTheme();
   const snapshot = useMemo(() => buildSampleWidgetSnapshot(settings), [settings]);
+  const { theme, color } = widgetPrefsOf(settings);
+  const themeColors = getThemePalette(
+    color ?? settings.themeColor,
+    theme === 'system' ? resolvedTheme : theme,
+  );
   const isPro = !hidePro && kind !== 'monthly' && kind !== 'quickAdd';
   const Widget = WIDGETS[kind];
 
@@ -451,14 +476,16 @@ export function WidgetShowcase({
         },
       ]}
     >
-      <Widget snapshot={snapshot} markRoom={isPro ? 38 : 0} />
-      {isPro ? (
-        <View style={styles.proMark}>
-          <Label size={10} color="#5A3A06" isBold>
-            PRO
-          </Label>
-        </View>
-      ) : null}
+      <WidgetColors.Provider value={themeColors}>
+        <Widget snapshot={snapshot} markRoom={isPro ? 38 : 0} />
+        {isPro ? (
+          <View style={styles.proMark}>
+            <Label size={10} color="#5A3A06" isBold>
+              PRO
+            </Label>
+          </View>
+        ) : null}
+      </WidgetColors.Provider>
     </View>
   );
 }
@@ -493,7 +520,24 @@ const styles = StyleSheet.create({
   button: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 999 },
   buttonRow: { flexDirection: 'row', gap: 8 },
   monthlyButtons: { width: 92 },
-  monthLine: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  monthLine: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '43%' },
+  lineEnd: {
+    position: 'absolute',
+    width: 12,
+    height: 12,
+    marginLeft: -6,
+    marginTop: -6,
+    borderRadius: 6,
+    borderWidth: 2,
+  },
+  lineKey: {
+    position: 'absolute',
+    right: 16,
+    bottom: 9,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
   bars: { flex: 1, flexDirection: 'row', alignItems: 'flex-end', gap: 7 },
   column: { flex: 1, height: '100%', justifyContent: 'flex-end', gap: 3 },
   weekday: { alignItems: 'center', marginTop: 2 },

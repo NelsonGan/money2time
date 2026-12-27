@@ -411,9 +411,7 @@ struct SnapshotWidgetScene: View {
   }
 
   var body: some View {
-    let style = WidgetStyle.resolve(
-      scheme: scheme, mode: mode, accentLight: entry.snapshot?.accentLight,
-      accentDark: entry.snapshot?.accentDark)
+    let style = WidgetStyle.resolve(entry.snapshot, scheme: scheme, mode: mode)
     content(style)
       .environment(\.widgetOrigin, widget.id)
       .widgetURL(link)

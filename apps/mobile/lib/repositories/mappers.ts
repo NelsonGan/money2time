@@ -1475,6 +1475,7 @@ export function toSettings(row: SettingsRow): UserSettings {
     navTabsJson: row.navTabsJson ?? null,
     moneyPagesJson: row.moneyPagesJson ?? null,
     stayOnMoneyPage: row.stayOnMoneyPage ?? false,
+    widgetPrefsJson: row.widgetPrefsJson ?? null,
     splitPresetsJson: row.splitPresetsJson ?? null,
     activeLedgerId: row.activeLedgerId || DEFAULT_LEDGER_ID,
     createdAt: row.createdAt,

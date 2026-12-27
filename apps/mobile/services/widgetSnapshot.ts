@@ -93,6 +93,7 @@ export function widgetGalleryKey(settings: UserSettings, now = new Date()): stri
     settings.weekStartsOn,
     settings.workdayDisplayEnabled,
     settings.workingHoursPerDay,
+    settings.widgetPrefsJson,
     dayKeyFromDateLocal(now).slice(0, 7),
   ].join('|');
 }

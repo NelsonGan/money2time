@@ -828,6 +828,20 @@ const sv = {
     unlock_pro: 'Lås upp Pro',
     open_app: 'Öppna Money2Time',
     settings_title: 'Widgetar',
+    add_info: 'Håll fingret på en tom plats på hemskärmen för att lägga till en widget.',
+    section_content: 'Innehåll',
+    hide_amounts: 'Dölj belopp',
+    hide_amounts_info:
+      'Widgetarna visar •••• i stället för dina belopp. Diagram och ringar finns kvar.',
+    hours_of_work: 'Arbetstimmar',
+    hours_of_work_info:
+      'Hur länge du arbetar för det du spenderar. När det är av jämför widgetarna det med förra månaden i stället.',
+    automatic: 'Automatiskt',
+    most_used: 'Mest använda',
+    quick_add: 'Snabbinmatning',
+    price_in_hours: 'Pris i timmar',
+    goal: 'Mål',
+    budget: 'Budget',
     live: {
       title: 'Live-intäkter',
       subtitle: 'Din lön som växer på låsskärmen.',

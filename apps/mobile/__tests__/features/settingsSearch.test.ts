@@ -27,6 +27,9 @@ const everything = {
   people: true,
   groups: true,
   voice: true,
+  hourlyValue: true,
+  goals: true,
+  budgets: true,
 };
 
 function entriesIn(locale: Tree, conditions = everything, code = 'en') {
@@ -108,6 +111,9 @@ describe('settings search', () => {
       people: false,
       groups: false,
       voice: false,
+      hourlyValue: false,
+      goals: false,
+      budgets: false,
     }).map(({ label }) => label);
     expect(labels).not.toContain('Display currency');
     expect(labels).not.toContain('Show name');

@@ -301,6 +301,9 @@ struct WidgetSnapshot: Decodable {
   private(set) var dayKey: String?
   let accentLight: String?
   let accentDark: String?
+  /// "light" or "dark" whatever the phone is; anything else follows it.
+  let theme: String?
+  let hideAmounts: Bool?
   let strings: WidgetStrings?
   let proUnlockUrlByWidgetId: [String: String]
   /// Later days, each holding only the sections that change by then if nothing
@@ -326,7 +329,8 @@ struct WidgetSnapshot: Decodable {
   let moneyChick: MoneyChickData?
 
   private enum CodingKeys: String, CodingKey {
-    case isPro, dayKey, accentLight, accentDark, strings, proUnlockUrlByWidgetId, frames
+    case isPro, dayKey, accentLight, accentDark, theme, hideAmounts, strings
+    case proUnlockUrlByWidgetId, frames
     case monthly = "monthlyExpenseQuickLog"
     case quickAdd = "quickAddSmall"
     case today
@@ -347,6 +351,8 @@ struct WidgetSnapshot: Decodable {
     dayKey = read(.dayKey)
     accentLight = read(.accentLight)
     accentDark = read(.accentDark)
+    theme = read(.theme)
+    hideAmounts = read(.hideAmounts)
     strings = read(.strings)
     proUnlockUrlByWidgetId = read(.proUnlockUrlByWidgetId) ?? [:]
     frames = read(.frames) ?? []
@@ -374,6 +380,8 @@ struct WidgetSnapshot: Decodable {
     dayKey = frame.dayKey ?? base.dayKey
     accentLight = base.accentLight
     accentDark = base.accentDark
+    theme = base.theme
+    hideAmounts = base.hideAmounts
     strings = base.strings
     proUnlockUrlByWidgetId = base.proUnlockUrlByWidgetId
     frames = []

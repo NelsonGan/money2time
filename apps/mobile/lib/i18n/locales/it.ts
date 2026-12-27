@@ -828,6 +828,20 @@ const it = {
     unlock_pro: 'Sblocca Pro',
     open_app: 'Apri Money2Time',
     settings_title: 'Widget',
+    add_info: 'Per aggiungere un widget, tieni premuto uno spazio vuoto della schermata Home.',
+    section_content: 'Contenuto',
+    hide_amounts: 'Nascondi importi',
+    hide_amounts_info:
+      'I widget mostrano •••• al posto dei tuoi importi. Grafici e anelli restano.',
+    hours_of_work: 'Ore di lavoro',
+    hours_of_work_info:
+      'Quanto lavori per ciò che spendi. Se disattivato, i widget lo confrontano con il mese scorso.',
+    automatic: 'Automatico',
+    most_used: 'Più usate',
+    quick_add: 'Inserimento rapido',
+    price_in_hours: 'Prezzo in ore',
+    goal: 'Obiettivo',
+    budget: 'Budget',
     live: {
       title: 'Guadagni in diretta',
       subtitle: 'La tua paga che sale sulla schermata di blocco.',

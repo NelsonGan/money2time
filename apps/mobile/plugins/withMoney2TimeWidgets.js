@@ -176,8 +176,6 @@ struct Money2TimeEarningsFeed: Decodable {
   let endsText: String
   let idleText: String
   let openUrl: String
-  let accentLightHex: UInt32
-  let accentDarkHex: UInt32
   let ticks: [Money2TimeEarningsTick]
 
   /// The frame in force at 'date': the last tick that has already begun.
@@ -1113,17 +1111,21 @@ private struct EarningsTickerEntry: TimelineEntry {
   let date: Date
   let feed: Money2TimeEarningsFeed?
   let tick: Money2TimeEarningsTick?
+  /// How the user set their widgets to look, which the app writes with the
+  /// figures of the others.
+  let look: WidgetSnapshot?
 
   var isRunning: Bool { feed?.active == true && tick != nil }
-  var amountText: String { tick?.label ?? feed?.idleText ?? earningsTickerIdleFallback }
-  var captionText: String { isRunning ? (feed?.rateText ?? "") : "" }
+  var amountText: String {
+    guard let tick, isRunning else { return feed?.idleText ?? earningsTickerIdleFallback }
+    return look?.hideAmounts == true ? "••••" : tick.label
+  }
+  /// The hourly value, which is money too.
+  var captionText: String {
+    isRunning && look?.hideAmounts != true ? (feed?.rateText ?? "") : ""
+  }
   var footnoteText: String { isRunning ? (feed?.endsText ?? "") : "" }
   var progress: Double { min(max(tick?.progress ?? 0, 0), 1) }
-
-  var accent: Color {
-    guard let feed else { return .primary }
-    return Color.liveAdaptive(light: feed.accentLightHex, dark: feed.accentDarkHex)
-  }
 
   var url: URL? { URL(string: feed?.openUrl ?? "money2time://live-earnings") }
 }
@@ -1143,19 +1145,20 @@ private struct EarningsTickerProvider: TimelineProvider {
   ) {
     let now = Date()
     let feed = Money2TimeEarningsFeedStore.load()
+    let look = WidgetStore.snapshot()
 
     guard let feed, feed.active, !feed.ticks.isEmpty else {
-      completion(
-        Timeline(entries: [EarningsTickerEntry(date: now, feed: feed, tick: nil)], policy: .never))
+      let idle = EarningsTickerEntry(date: now, feed: feed, tick: nil, look: look)
+      completion(Timeline(entries: [idle], policy: .never))
       return
     }
 
     // The first entry is 'now' rather than the next tick, so the widget is
     // right the instant it reloads instead of holding the previous figure
     // until the following minute.
-    var entries = [EarningsTickerEntry(date: now, feed: feed, tick: feed.tick(at: now))]
+    var entries = [EarningsTickerEntry(date: now, feed: feed, tick: feed.tick(at: now), look: look)]
     for tick in feed.ticks where tick.date > now {
-      entries.append(EarningsTickerEntry(date: tick.date, feed: feed, tick: tick))
+      entries.append(EarningsTickerEntry(date: tick.date, feed: feed, tick: tick, look: look))
     }
 
     // '.never': the app rewrites the feed on every foreground transition, and
@@ -1167,7 +1170,7 @@ private struct EarningsTickerProvider: TimelineProvider {
   private func entry(at date: Date) -> EarningsTickerEntry {
     let feed = Money2TimeEarningsFeedStore.load()
     let tick = feed?.active == true ? feed?.tick(at: date) : nil
-    return EarningsTickerEntry(date: date, feed: feed, tick: tick)
+    return EarningsTickerEntry(date: date, feed: feed, tick: tick, look: WidgetStore.snapshot())
   }
 }
 
@@ -1234,19 +1237,16 @@ private struct EarningsTickerCircular: View {
   }
 }
 
-/// Home Screen and StandBy, where colour survives, so the amount carries the
-/// user's theme the way it does on the Live Activity.
+/// Home Screen and StandBy, in the palette of the other widgets.
 private struct EarningsTickerSmall: View {
   let entry: EarningsTickerEntry
+  @Environment(\\.colorScheme) private var scheme
+  @Environment(\\.widgetRenderingMode) private var mode
 
   var body: some View {
+    let style = WidgetStyle.resolve(entry.look, scheme: scheme, mode: mode)
     VStack(alignment: .leading, spacing: 6) {
-      if !entry.captionText.isEmpty {
-        Text(entry.captionText)
-          .font(.system(size: 12.5, weight: .medium, design: .rounded))
-          .foregroundStyle(.secondary)
-          .lineLimit(1)
-      }
+      if !entry.captionText.isEmpty { WidgetCaption(text: entry.captionText, style: style) }
 
       // Idle drops out of the hero treatment: "Not tracking" set at 27pt heavy
       // reads as something having gone wrong rather than as nothing running.
@@ -1256,28 +1256,23 @@ private struct EarningsTickerSmall: View {
             size: entry.isRunning ? 27 : 17,
             weight: entry.isRunning ? .heavy : .semibold,
             design: .rounded))
-        .foregroundStyle(entry.isRunning ? entry.accent : Color.secondary)
+        .foregroundStyle(entry.isRunning ? style.accent : style.soft)
         .minimumScaleFactor(0.5)
         .lineLimit(1)
 
       if entry.isRunning {
-        ProgressView(value: entry.progress)
-          .progressViewStyle(.linear)
-          .tint(entry.accent)
+        WidgetBar(ratio: entry.progress, color: style.accent, height: 8, style: style)
       }
 
       Spacer(minLength: 0)
 
       if !entry.footnoteText.isEmpty {
-        Text(entry.footnoteText)
-          .font(.system(size: 11.5, weight: .medium, design: .rounded))
-          .foregroundStyle(.secondary)
-          .lineLimit(1)
+        WidgetCaption(text: entry.footnoteText, size: 11.5, style: style)
       }
     }
     .padding(14)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    .earningsTickerBackground(Color(uiColor: .systemBackground))
+    .earningsTickerBackground(style.ground)
   }
 }
 

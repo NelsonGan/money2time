@@ -23,6 +23,8 @@ internal class WidgetSnapshot(private val base: JSONObject, day: String) {
   val isPro: Boolean = base.optBoolean("isPro")
   val accentLight: String = base.optString("accentLight")
   val accentDark: String = base.optString("accentDark")
+  /** "light" or "dark" whatever the phone is; anything else follows it. */
+  val theme: String = base.optString("theme")
 
   fun section(name: String): JSONObject? =
     frame?.optJSONObject(name) ?: base.optJSONObject(name)

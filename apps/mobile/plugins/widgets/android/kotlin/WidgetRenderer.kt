@@ -178,8 +178,11 @@ private class WidgetDrawing(
     val views =
       RemoteViews(
         context.packageName, if (isGallery) R.layout.m2t_widget_preview else R.layout.m2t_widget)
-    val day = draw(size, pixelsPerDp, isDark = false)
-    val night = draw(size, pixelsPerDp, isDark = true)
+    val theme = snapshot?.theme
+    val day = draw(size, pixelsPerDp, isDark = theme == "dark")
+    // One look for both when the user chose it for their widgets.
+    val night =
+      if (theme == "light" || theme == "dark") day else draw(size, pixelsPerDp, isDark = true)
     views.setImageViewBitmap(R.id.m2t_day, day.first)
     views.setImageViewBitmap(R.id.m2t_night, night.first)
     val face = day.second
@@ -224,9 +227,10 @@ private class WidgetDrawing(
     val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
     val scale = scaleFor(size) * pixelsPerDp
     val canvas = Canvas(bitmap)
+    val face = face(canvas, size, isDark)
+    canvas.drawColor(face.style.ground)
     if (isLocked) preview(canvas, size, width, height, isDark)
     canvas.scale(scale, scale)
-    val face = face(canvas, size, isDark)
     if (isGallery && kind.isPro) face.markRoom = 38f
     when {
       isLocked -> face.unlock(snapshot?.string("unlock", "Unlock Pro") ?: "Unlock Pro")

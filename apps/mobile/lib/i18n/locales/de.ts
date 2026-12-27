@@ -829,6 +829,20 @@ const de = {
     unlock_pro: 'Pro holen',
     open_app: 'Money2Time öffnen',
     settings_title: 'Widgets',
+    add_info:
+      'Halte eine leere Stelle auf deinem Startbildschirm gedrückt, um ein Widget hinzuzufügen.',
+    section_content: 'Inhalt',
+    hide_amounts: 'Beträge ausblenden',
+    hide_amounts_info: 'Widgets zeigen •••• statt deiner Beträge. Diagramme und Ringe bleiben.',
+    hours_of_work: 'Arbeitsstunden',
+    hours_of_work_info:
+      'Wie lange du für deine Ausgaben arbeitest. Wenn aus, vergleichen Widgets sie stattdessen mit dem letzten Monat.',
+    automatic: 'Automatisch',
+    most_used: 'Meistgenutzte',
+    quick_add: 'Schnelleingabe',
+    price_in_hours: 'Preis in Stunden',
+    goal: 'Ziel',
+    budget: 'Budget',
     live: {
       title: 'Live-Verdienst',
       subtitle: 'Dein Lohn, der auf dem Sperrbildschirm mitzählt.',

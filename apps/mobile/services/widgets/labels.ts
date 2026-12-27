@@ -1,10 +1,12 @@
 import { I18n } from '~/lib/i18n';
 import type { UserSettings } from '~/types';
+import { MASKED_AMOUNT } from '~/utils/amountMask';
 import { dateFormat } from '~/utils/dateFormat';
 import {
   amountToHoursByRate,
   dateFromDayKeyLocal,
   formatCompactCurrency,
+  formatCompactNumber,
   formatCurrency,
   formatHours,
   normalizeMoneyAmount,
@@ -14,17 +16,38 @@ import { addDaysToDayKey } from '~/utils/recurringRules';
 /** Past this a figure no longer fits a small widget, and is shortened. */
 const LONGEST_EXACT_AMOUNT = 1_000_000;
 
+/** How the widgets write the user's money: in a currency, or as dots when it is hidden. */
+export interface MoneyStyle {
+  symbol: string;
+  isHidden: boolean;
+}
+
 /**
  * A widget's own figure: "RM1,284", not "RM1.3K", since it is the one number
  * the widget is for. Cents show on small amounts, or everywhere with `cents`
  * (a bill's exact price).
  */
-export function figureMoney(amount: number, symbol: string, cents = false): string {
+export function figureMoney(
+  amount: number,
+  { symbol, isHidden }: MoneyStyle,
+  cents = false,
+): string {
+  if (isHidden) return MASKED_AMOUNT;
   const value = normalizeMoneyAmount(Math.abs(amount));
   const shown = cents || value < 100 ? value : Math.round(value);
   if (shown >= LONGEST_EXACT_AMOUNT) return formatCompactCurrency(shown, symbol);
   const exact = formatCurrency(shown, symbol);
   return Number.isInteger(shown) ? exact.slice(0, -3) : exact;
+}
+
+/** The same with a minus for what was spent beyond an income. */
+export function signedMoney(amount: number, money: MoneyStyle): string {
+  return `${amount < 0 && !money.isHidden ? '−' : ''}${figureMoney(amount, money)}`;
+}
+
+/** Over a bar or in a day's cell: "42", "1.2K", or nothing. */
+export function shortAmount(amount: number, { isHidden }: MoneyStyle): string {
+  return amount > 0 && !isHidden ? formatCompactNumber(amount) : '';
 }
 
 const decimalFormats = new Map<string, Intl.NumberFormat>();

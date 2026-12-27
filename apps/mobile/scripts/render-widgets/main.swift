@@ -134,8 +134,7 @@ struct Sheet: View {
 
 @MainActor
 func draw(_ name: String, _ scheme: ColorScheme, _ mode: WidgetRenderingMode, on wallpaper: some View) {
-  let style = WidgetStyle.resolve(
-    scheme: scheme, mode: mode, accentLight: snapshot.accentLight, accentDark: snapshot.accentDark)
+  let style = WidgetStyle.resolve(snapshot, scheme: scheme, mode: mode)
   let sheet = Sheet(style: style, wallpaper: AnyView(wallpaper))
   let renderer = ImageRenderer(content: sheet.environment(\.colorScheme, scheme))
   renderer.scale = 2

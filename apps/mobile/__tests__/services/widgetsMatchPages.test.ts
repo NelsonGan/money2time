@@ -25,6 +25,7 @@ function seededRandom(seed: number) {
   };
 }
 
+const DOLLARS = { symbol: '$', isHidden: false };
 const CATEGORIES = [
   { id: 'food', parentId: null, name: 'Food', icon: null, type: 'expense' },
   { id: 'coffee', parentId: 'food', name: 'Coffee', icon: null, type: 'expense' },
@@ -177,13 +178,13 @@ describe.each(Array.from({ length: 40 }, (_, index) => index + 1))(
       }).summaryFor(budget)!;
       expect(snapshot.budgetRing.usageRatio).toBeCloseTo(summary.usageRatio);
       expect(snapshot.budgetRing.remainingLabel).toBe(
-        figureMoney(summary.exceededBy || summary.remaining, '$'),
+        figureMoney(summary.exceededBy || summary.remaining, DOLLARS),
       );
       for (const line of summary.categories) {
         expect(snapshot.budgetBreakdown.categories).toContainEqual(
           expect.objectContaining({
             categoryId: line.categoryId,
-            spentLabel: figureMoney(line.spent, '$'),
+            spentLabel: figureMoney(line.spent, DOLLARS),
           }),
         );
       }
@@ -206,7 +207,7 @@ describe.each(Array.from({ length: 40 }, (_, index) => index + 1))(
         .map(({ charges }) => charges.filter(({ spend }) => spend > 0).length);
       expect(snapshot.upcomingBills.month.map(({ billCount }) => billCount)).toEqual(spendingOn);
       expect(snapshot.upcomingBills.monthTotalLabel).toBe(
-        figureMoney(Math.round((page.dueSpend + page.paidSpend) * 100) / 100, '$', true),
+        figureMoney(Math.round((page.dueSpend + page.paidSpend) * 100) / 100, DOLLARS, true),
       );
     });
 

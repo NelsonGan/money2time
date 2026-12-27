@@ -826,6 +826,20 @@ const ms = {
     unlock_pro: 'Buka kunci Pro',
     open_app: 'Buka Money2Time',
     settings_title: 'Widget',
+    add_info: 'Untuk menambah widget, tekan lama ruang kosong pada skrin utama anda.',
+    section_content: 'Kandungan',
+    hide_amounts: 'Sembunyikan jumlah',
+    hide_amounts_info:
+      'Widget memaparkan •••• sebagai ganti jumlah wang anda. Carta dan gelang kekal.',
+    hours_of_work: 'Jam kerja',
+    hours_of_work_info:
+      'Berapa lama anda bekerja untuk perbelanjaan anda. Jika dimatikan, widget membandingkannya dengan bulan lepas.',
+    automatic: 'Automatik',
+    most_used: 'Paling kerap digunakan',
+    quick_add: 'Tambah cepat',
+    price_in_hours: 'Harga dalam jam',
+    goal: 'Matlamat',
+    budget: 'Bajet',
     live: {
       title: 'Pendapatan langsung',
       subtitle: 'Gaji anda, bertambah pada Skrin Kunci.',

@@ -22,8 +22,6 @@ function sessionOf(hours: number, startedAt = NOW): LiveEarningsSession {
 
 const money = (value: number) => `$${value.toFixed(2)}`;
 
-const accent = { accentLightHex: 0x1f8a6f, accentDarkHex: 0x34c99a };
-
 describe('buildLiveEarningsTicks', () => {
   it('opens on the moment it was built, so the widget is right immediately', () => {
     const ticks = buildLiveEarningsTicks(sessionOf(8), money, NOW);
@@ -114,7 +112,6 @@ describe('buildLiveEarningsWidgetPayload', () => {
     const payload = buildLiveEarningsWidgetPayload({
       session: sessionOf(4),
       copy,
-      accent,
       formatAmount: money,
       now: NOW,
     });
@@ -127,7 +124,6 @@ describe('buildLiveEarningsWidgetPayload', () => {
     const payload = buildLiveEarningsWidgetPayload({
       session: null,
       copy,
-      accent,
       formatAmount: money,
       now: NOW,
     });
@@ -136,7 +132,6 @@ describe('buildLiveEarningsWidgetPayload', () => {
     expect(payload.active).toBe(false);
     expect(payload.ticks).toEqual([]);
     expect(payload.idleText).toBe('Not tracking');
-    expect(payload.accentLightHex).toBe(accent.accentLightHex);
   });
 
   it('always names a deep link, so a tap has somewhere to go', () => {
@@ -144,7 +139,6 @@ describe('buildLiveEarningsWidgetPayload', () => {
       const payload = buildLiveEarningsWidgetPayload({
         session,
         copy,
-        accent,
         formatAmount: money,
         now: NOW,
       });

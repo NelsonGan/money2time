@@ -1,28 +1,84 @@
 import { useFocusEffect } from '@react-navigation/native';
-import { useCallback, useState } from 'react';
+import {
+  CalendarRange,
+  Clock,
+  EyeOff,
+  Palette,
+  SquarePlus,
+  Sun,
+  Target,
+} from 'lucide-react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { View } from 'react-native';
 
-import { ClayIcon, SettingsRow, SettingsRowGroup, SettingsRowsPage } from '~/components/ui';
+import {
+  buildCategoryPickerOptions,
+  CategoryEmoji,
+  CategoryPickerSheet,
+  ClayIcon,
+  SettingsRow,
+  SettingsRowGroup,
+  SettingsRowsPage,
+  SettingsSelectRow,
+  SettingsSwitchRow,
+} from '~/components/ui';
+import { ThemeColorSwatches } from '~/components/ui/theme-color-swatches';
+import { spacing } from '~/constants/designSystem';
+import { useApp } from '~/context/AppContext';
+import { WidgetShowcase } from '~/features/news/components/WidgetShowcase';
+import { ThemeSegments } from '~/features/settings/components/ThemeSegments';
+import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { I18n } from '~/lib/i18n';
+import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { getCurrentLiveActivity, isLiveActivityAvailable } from '~/services/liveActivity';
+import {
+  changedWidgetPrefs,
+  MOST_QUICK_CATEGORIES,
+  pickedCategories,
+  type WidgetPrefs,
+  widgetPrefsOf,
+} from '~/services/widgets/prefs';
+import type { BudgetPeriod } from '~/types';
+
+import { PricesRow } from '../components/PricesRow';
+import { useWidgetChoices } from '../hooks/useWidgetChoices';
 
 interface WidgetsScreenProps {
   onBack: () => void;
   onOpenLiveEarnings: () => void;
 }
 
-/**
- * The hub for everything widget-shaped. Deliberately a list rather than the
- * live-earnings screen itself: there is one Lock Screen widget today and more
- * to come, and a page that grows a second entry should not have to be taken
- * apart to make room for it.
- */
-export function WidgetsScreen({ onBack, onOpenLiveEarnings }: WidgetsScreenProps) {
-  const [liveRunning, setLiveRunning] = useState(false);
+/** Stands for no goal of the user's own choosing, in a list of their ids. */
+const AUTOMATIC = 'automatic';
+/** Wider than a phone's column the widget would not look like itself. */
+const PREVIEW_MAX_WIDTH = 400;
+const QUICK_ICON = 20;
 
-  // Read-only: the detail screen owns the activity, so the hub only asks
-  // ActivityKit whether one is on rather than mounting a second controller
-  // that would push its own updates. Re-read on focus so coming back from
-  // starting or stopping one lands on the truth.
+/** How the home screen widgets look, and what they show. Every change is on the home screen at once. */
+export function WidgetsScreen({ onBack, onOpenLiveEarnings }: WidgetsScreenProps) {
+  const { settings, updateSettings, categories } = useApp();
+  const { contentWidth } = useDeviceLayout();
+  const { hourlyRate, goals, budgetPeriods, budgetPeriod } = useWidgetChoices();
+  const [liveRunning, setLiveRunning] = useState(false);
+  const prefs = widgetPrefsOf(settings);
+
+  const change = <K extends keyof WidgetPrefs>(key: K, value: WidgetPrefs[K]) => {
+    if (JSON.stringify(value) === JSON.stringify(prefs[key])) return;
+    updateSettings({ widgetPrefsJson: changedWidgetPrefs(settings, { [key]: value }) });
+    void trackEvent(AnalyticsEvents.WIDGETS_CUSTOMIZED, { setting: key });
+  };
+
+  // Saved as the sheet closes, not tap by tap: each change redraws the widgets.
+  const [picking, setPicking] = useState<string[] | null>(null);
+  const quickAdd = pickedCategories(categories, prefs.categoryIds);
+  const categoryOptions = useMemo(
+    () => buildCategoryPickerOptions(categories.filter(({ type }) => type === 'expense')),
+    [categories],
+  );
+
+  // Read-only: the detail screen owns the activity, so this only asks ActivityKit
+  // whether one is on. Asked again on focus, so coming back from starting or
+  // stopping one lands on the truth.
   useFocusEffect(
     useCallback(() => {
       let active = true;
@@ -36,10 +92,130 @@ export function WidgetsScreen({ onBack, onOpenLiveEarnings }: WidgetsScreenProps
   );
 
   return (
-    <SettingsRowsPage title={I18n.t('widgets.settings_title')} onBack={onBack}>
-      {/* Android has no Live Activities. Settings already hides the tile that
-          leads here, so this is belt and braces rather than the only guard, but
-          it keeps the page honest if it is ever reached another way. */}
+    <SettingsRowsPage
+      title={I18n.t('widgets.settings_title')}
+      info={I18n.t('widgets.add_info')}
+      onBack={onBack}
+      overlay={
+        <CategoryPickerSheet
+          visible={picking !== null}
+          parents={categoryOptions.parents}
+          childByParent={categoryOptions.childByParent}
+          allowParentSelection
+          selectedCategoryIds={picking ?? prefs.categoryIds}
+          limit={MOST_QUICK_CATEGORIES}
+          onToggleSelect={(id) =>
+            setPicking((ids) =>
+              ids?.includes(id) ? ids.filter((other) => other !== id) : [...(ids ?? []), id],
+            )
+          }
+          onClear={() => setPicking([])}
+          onClose={() => {
+            if (picking) change('categoryIds', picking);
+            setPicking(null);
+          }}
+        />
+      }
+    >
+      {/* Made-up figures: only the look is what the user set. */}
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <WidgetShowcase
+          kind="monthly"
+          width={Math.min(contentWidth - 2 * spacing.screenHorizontal, PREVIEW_MAX_WIDTH)}
+        />
+      </View>
+
+      <SettingsRowGroup title={I18n.t('settings.display_section_appearance')}>
+        <SettingsRow icon={Sun} label={I18n.t('settings.theme')}>
+          <ThemeSegments value={prefs.theme} onChange={(theme) => change('theme', theme)} />
+        </SettingsRow>
+        <SettingsRow icon={Palette} label={I18n.t('settings.theme_color')}>
+          <ThemeColorSwatches
+            value={prefs.color ?? settings.themeColor}
+            // The app's own is no choice: the widgets then change with it.
+            onChange={(color) => change('color', color === settings.themeColor ? null : color)}
+          />
+        </SettingsRow>
+        <SettingsSwitchRow
+          icon={EyeOff}
+          label={I18n.t('widgets.hide_amounts')}
+          info={I18n.t('widgets.hide_amounts_info')}
+          value={prefs.hideAmounts}
+          onValueChange={(value) => change('hideAmounts', value)}
+        />
+        {hourlyRate > 0 ? (
+          <SettingsSwitchRow
+            icon={Clock}
+            label={I18n.t('widgets.hours_of_work')}
+            info={I18n.t('widgets.hours_of_work_info')}
+            value={prefs.showHours}
+            onValueChange={(value) => change('showHours', value)}
+          />
+        ) : null}
+      </SettingsRowGroup>
+
+      <SettingsRowGroup title={I18n.t('widgets.section_content')}>
+        <SettingsRow
+          icon={SquarePlus}
+          label={I18n.t('widgets.quick_add')}
+          value={quickAdd.length > 0 ? undefined : I18n.t('widgets.most_used')}
+          accessibilityValue={
+            quickAdd.map(({ name }) => name).join(', ') || I18n.t('widgets.most_used')
+          }
+          onPress={() => setPicking(quickAdd.map(({ id }) => id))}
+        >
+          {quickAdd.length > 0 ? (
+            <View className="shrink flex-row flex-wrap justify-end gap-1">
+              {quickAdd.map(({ id, icon, parentId }) => (
+                <CategoryEmoji
+                  key={id}
+                  icon={icon}
+                  parentIcon={categories.find((parent) => parent.id === parentId)?.icon}
+                  size={QUICK_ICON}
+                />
+              ))}
+            </View>
+          ) : null}
+        </SettingsRow>
+        {hourlyRate > 0 ? (
+          <PricesRow
+            prices={prefs.prices}
+            hourlyRate={hourlyRate}
+            settings={settings}
+            onChange={(prices) => change('prices', prices)}
+          />
+        ) : null}
+        {goals.length > 1 ? (
+          <SettingsSelectRow
+            icon={Target}
+            label={I18n.t('widgets.goal')}
+            value={goals.some(({ id }) => id === prefs.goalId) ? prefs.goalId : AUTOMATIC}
+            options={[
+              { value: AUTOMATIC, label: I18n.t('widgets.automatic') },
+              ...goals.map(({ id, name, goalEmoji }) => ({
+                value: id,
+                label: name,
+                icon: <CategoryEmoji icon={goalEmoji} size={QUICK_ICON} />,
+              })),
+            ]}
+            optionsLayout="list"
+            onChange={(id) => change('goalId', id === AUTOMATIC ? null : id)}
+          />
+        ) : null}
+        {budgetPeriods.length > 1 ? (
+          <SettingsSelectRow
+            icon={CalendarRange}
+            label={I18n.t('widgets.budget')}
+            value={budgetPeriod}
+            options={budgetPeriods.map((period) => ({
+              value: period,
+              label: I18n.t(`budget.period_${period}`),
+            }))}
+            onChange={(period) => change('budget', period as BudgetPeriod)}
+          />
+        ) : null}
+      </SettingsRowGroup>
+
       {isLiveActivityAvailable ? (
         <SettingsRowGroup>
           <SettingsRow
