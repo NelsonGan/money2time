@@ -36,8 +36,8 @@ export const generate = () =>
     const { TUTORIALS } = await app('features/tutorials/content/tutorials.ts');
     const { PRO_LIMITS } = await app('constants/proLimits.ts');
     const { TAX_COUNTRY_RULES } = await app('features/taxRelief/countries/core.ts');
-    const { COUNTRY_NAMES } = await app('features/taxRelief/lib/countryList.ts');
-    const taxCountries = TAX_COUNTRY_RULES.map(({ code }) => COUNTRY_NAMES[code]).sort();
+    const { default: taxCopy } = await app('features/taxRelief/copy/en.ts');
+    const taxCountries = TAX_COUNTRY_RULES.map(({ code }) => taxCopy.countries[code]).sort();
     const tutorials = TUTORIALS.map((t) => ({
       id: t.id,
       category: t.category,

@@ -8,6 +8,8 @@ import { I18n } from '~/lib/i18n';
 /* eslint-disable @typescript-eslint/no-require-imports -- read on demand, as lib/i18n does */
 const LOADERS: Record<string, () => { default: object }> = {
   en: () => require('./en') as { default: object },
+  es: () => require('./es') as { default: object },
+  zh: () => require('./zh') as { default: object },
 };
 /* eslint-enable @typescript-eslint/no-require-imports */
 

@@ -22,6 +22,7 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { getDeviceRegionCode, I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
+import { foldText } from '~/utils/foldText';
 import { dayKeyFromDateLocal } from '~/utils/formatters';
 
 import { TaxPill, TaxSectionLabel } from '../components/TaxUi';
@@ -121,14 +122,15 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
     () =>
       countryChoices(
         TAX_COUNTRIES.map((option) => option.code),
+        (code) => taxText(`countries.${code}`),
         I18n.locale ?? 'en',
         ownCountry,
       ),
     [ownCountry],
   );
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return q ? choices.filter((choice) => choice.name.toLowerCase().includes(q)) : choices;
+    const typed = foldText(query);
+    return typed ? choices.filter((choice) => foldText(choice.name).includes(typed)) : choices;
   }, [choices, query]);
 
   const pickCountry = (code: string) => {

@@ -2,6 +2,7 @@ import { CATEGORY_ICON_SOURCES } from '~/constants/categoryIcons.generated';
 import taxCopyEn from '~/features/taxRelief/copy/en';
 import { TAX_COUNTRY_RULES } from '~/features/taxRelief/countries/core';
 import type { TaxCopy, TaxCountryRules } from '~/features/taxRelief/lib/country';
+import { countryChoices } from '~/features/taxRelief/lib/countryList';
 import {
   EMPTY_INCOME,
   estimateTax,
@@ -16,7 +17,7 @@ import en from '~/lib/i18n/locales/en';
  * What every country written with `lib/standard.ts` must hold, whatever its
  * law says: complete text, sound dates, and an estimate that behaves for any
  * answers, income and claims. Each country's figures are checked against its
- * law in `taxCountryExamples.test.ts`.
+ * law in `taxCountries/<country>.test.ts`.
  */
 
 /** The same "random" numbers on every run. */
@@ -132,6 +133,15 @@ const COUNTRIES = TAX_COUNTRY_RULES.filter(
 );
 
 const takesAmounts = (line: TaxLine) => isReliefLine(line) && line.kind !== 'auto';
+
+it('lists every country with a name, those it has rules for first', () => {
+  const names: Record<string, string> = taxCopyEn.countries;
+  const codes = TAX_COUNTRY_RULES.map((country) => country.code);
+  const list = countryChoices(codes, (code) => names[code] ?? '', 'en');
+  expect(list.filter((choice) => !choice.name)).toEqual([]);
+  expect(list.slice(0, codes.length).every((choice) => choice.supported)).toBe(true);
+  expect(list.map((choice) => choice.code).sort()).toEqual(Object.keys(names).sort());
+});
 
 it('has every country once, each with years in order', () => {
   const codes = TAX_COUNTRY_RULES.map((country) => country.code);
