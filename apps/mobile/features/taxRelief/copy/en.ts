@@ -103,7 +103,7 @@ const en = {
   other_dates: 'Other dates',
   vn_rent_return: 'Return for rent (01/BĐS)',
   vn_employer: 'Your employer settles for you',
-  vn_business_return: 'Return for a business (02/CNKD-TNCN)',
+  vn_business_return: 'Return for a business (02/CNKD-TNCN-QTT)',
   cn_business_return: 'Return for a business (经营所得 B表)',
   gb_register: 'Tell HMRC, if you did not file last year',
   instalment: 'Instalment {{n}} of {{count}}',
@@ -433,9 +433,10 @@ const en = {
     th_spouse_senior: {
       title: 'Is your spouse 65 or older, or do they hold a disability card?',
     },
+    th_pensioner: { title: 'Is it a pension?', info: 'No social security comes off a pension.' },
     th_trade: {
       title: 'What does your business do?',
-      info: 'Most trades may take a flat share off for costs, without receipts. Real costs count when they are higher.',
+      info: 'Most trades may take a flat share off for costs, without receipts. Real costs count when they are higher, but not for freelance fees: half of those comes off, up to ฿100,000 together with pay.',
       options: {
         shop: 'Shop, food or transport',
         freelance: 'Freelance fees or commission',
@@ -521,14 +522,15 @@ const en = {
     },
     tw_cost_rate: {
       title: 'Cost rate of your freelance work',
-      info: 'Without books, a standard share counts as costs: 20% for agents and programmers, 30% for lawyers, 35% for accountants, 45% for performers. Real costs count when higher.',
+      info: 'Without books, a standard share counts as costs: 20% for programmers and most agents, 26% for insurance agents, 30% for lawyers, 35% for accountants, 45% for performers. Real costs count when higher. For a small shop, enter the profit the tax office set under other income.',
     },
-    tw_couple_70: {
-      title: 'Is one of you 70 or older?',
+    tw_seniors: {
+      title: 'How many of you are 70 or older?',
+      info: 'You and your spouse. Parents and grandparents are counted below.',
     },
     tw_rents: {
       title: 'Do you rent your home?',
-      info: 'The household must not own a home, unless you rent elsewhere for work, study or treatment. Rent stops counting once any income is taxed at 20%.',
+      info: 'The household must not own a home, unless you rent elsewhere for work, study or treatment. Rent stops counting once any income is taxed at 20%, or dividends at 28%.',
     },
     tw_dependants: {
       title: 'Others in the household',
@@ -1635,7 +1637,7 @@ const en = {
     tw_minors: 'Your children, 7 to 17',
     tw_students: 'Children at university',
     tw_others: 'Parents and other dependants',
-    tw_over70: 'Of you, your spouse, parents and grandparents, 70 or older',
+    tw_over70: 'Of your parents and grandparents, 70 or older',
     tw_disabled: 'Of all these and you, with a disability card',
     tw_in_care: 'Of all these and you, needing long-term care',
     gb_children: 'Children',
@@ -1838,9 +1840,9 @@ const en = {
     vn_medical: {
       title: 'Medical costs',
       allowed:
-        'Treatment in Vietnam for you or a dependant\nThe invoice and the hospital’s list of costs',
+        'Treatment in Vietnam on the health insurance list, for you or a dependant\nThe invoice and the hospital’s list of costs',
       not_allowed:
-        'What insurance or your employer paid\nTreatment abroad, or a return your employer settles',
+        'Treatment outside that list, or abroad\nWhat insurance or your employer paid\nA return your employer settles',
     },
     vn_tuition: {
       title: 'Tuition',
@@ -2028,7 +2030,7 @@ const en = {
     },
     th_expenses: {
       title: 'Costs of employment',
-      allowed: 'Everyone with pay: half of it, up to a limit',
+      allowed: 'Pay and freelance fees: half of them, up to a limit',
     },
     th_senior: {
       title: '65 or older, or disabled',
@@ -2130,17 +2132,18 @@ const en = {
     th_new_home: {
       title: 'Building a new home',
       allowed:
-        'A contract signed from 9 April 2024 to 31 December 2025, in the year the house is finished\nOnly the whole millions of the price count',
-      not_allowed: 'Renovation\nContracts signed later',
+        'What you paid a VAT-registered builder from 9 April 2024 to 31 December 2025, in the year the house is finished\nOnly whole millions count',
+      not_allowed:
+        'Anything paid since January 2026\nWork begun outside those dates, and renovation',
     },
     th_art: {
       title: 'Thai art',
       allowed: 'Visual art by national, Silpathorn or registered artists, with a tax invoice',
-      not_allowed: 'Prints and souvenirs from other sellers',
+      not_allowed: 'Work by other artists, and souvenirs',
     },
     th_political: {
       title: 'Political party donation',
-      allowed: 'Gifts by Thai nationals to a registered party',
+      allowed: 'Gifts by Thai nationals to a registered party\nFrom 2027 only through e-Donation',
       not_allowed: 'Gifts from a company',
     },
     th_donations_double: {
@@ -2293,7 +2296,8 @@ const en = {
     },
     tw_care: {
       title: 'Long-term care',
-      allowed: 'Care level 2 to 8, or 90 days in a care home\nUntil any income is taxed at 20%',
+      allowed:
+        'Care level 2 to 8 with services used, 90 days in a care home, or fit for a foreign carer\nUntil any income is taxed at 20%, or dividends at 28%',
     },
     tw_living: {
       title: 'Basic living difference',
@@ -2308,7 +2312,7 @@ const en = {
       title: 'University tuition',
       allowed: 'Fees for a child at university or college, also abroad',
       not_allowed:
-        'Your own or your spouse’s fees\nThe first three years of a five-year college\nWhat the government paid of them',
+        'Your own or your spouse’s fees\nThe open university, and the first three years of a five-year college\nWhat the government paid of them',
     },
     tw_social: {
       title: 'Health & social insurance',
@@ -4747,6 +4751,11 @@ const en = {
       title: 'Rental income',
       allowed: 'Rent received in the year',
       not_allowed: 'Refundable deposits\nMoney from selling the property',
+    },
+    vn_rental_income: {
+      title: 'Rental income',
+      allowed: 'Rent received in the year',
+      not_allowed: 'Short stays: they count as a business\nRefundable deposits',
     },
     cn_rental_income: {
       title: 'Rental income',

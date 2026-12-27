@@ -1,3 +1,4 @@
+import type { TaxLine } from '../../lib/rules';
 import {
   auto,
   type Bands,
@@ -149,6 +150,10 @@ export const vietnam = defineCountry({
     },
   ],
   rules: (y, a) => {
+    /** Every deduction is from pay: a business or rent alone has none (law 109/2025, art. 10, 11). */
+    const paid =
+      a.incomeTypes.includes('salary') ||
+      !(a.incomeTypes.includes('business') || a.incomeTypes.includes('rental'));
     /** What an employee pays for social (8%), health (1.5%) and unemployment (1%) insurance. */
     const insurance = (salary: number) => {
       const monthly = salary / 12;
@@ -160,7 +165,7 @@ export const vietnam = defineCountry({
       );
       return social + 12 * Math.min(monthly, y.unemploymentCeiling[a.region]) * 0.01;
     };
-    const reliefs = [
+    const reliefs: TaxLine[] = [
       auto('vn_self', 'taxes', y.self, { law: 'Luật 109/2025/QH15 Điều 10' }),
       ...(a.dependants > 0
         ? [
@@ -170,7 +175,7 @@ export const vietnam = defineCountry({
           ]
         : []),
     ];
-    const claims = [
+    const claims: TaxLine[] = [
       expense('vn_medical', 'medical-bag', y.medical, {
         official: 'Chi khám bệnh, chữa bệnh [34]',
         law: 'Nghị định 253/2026 Điều 49',
@@ -207,16 +212,19 @@ export const vietnam = defineCountry({
     return {
       lines: [
         // Rent is taxed on what is received: its costs do not count.
-        ...incomeLines(a.incomeTypes).filter((line) => line.key !== 'rental_expense'),
-        ...claims,
+        ...incomeLines(a.incomeTypes)
+          .filter((line) => line.key !== 'rental_expense')
+          .map((line) =>
+            line.key === 'rental_income' ? { ...line, copyKey: 'vn_rental_income' } : line,
+          ),
+        ...(paid ? claims : []),
         hardship,
-        ...reliefs,
+        ...(paid ? reliefs : []),
       ],
       compute: (c) => {
-        const deductions = sum([...claims, ...reliefs].map((line) => c.value(line.key)));
+        const deductions = paid ? sum([...claims, ...reliefs].map((line) => c.value(line.key))) : 0;
         const chargeable = Math.max(0, c.income.salary + c.income.other - deductions);
         const tax = throughBands(chargeable, y.bands);
-        const credits = Math.min(tax, c.value('vn_hardship'));
 
         // Business: a rate on revenue above the free part, or on the profit, whichever is less.
         const revenue = c.claimed('business_income');
@@ -232,13 +240,16 @@ export const vietnam = defineCountry({
           { key: 'business_tax', amount: cut * business },
           { key: 'rental_tax', amount: cut * 0.05 * Math.max(0, rent - y.revenueFree) },
         ];
+        // Off all of the year's income tax (Decree 253/2026, art. 40).
+        const due = tax + sum(extras.map(({ amount }) => amount));
+        const credits = Math.min(due, c.value('vn_hardship'));
         return {
           apart: Math.max(0, c.businessNet) + Math.max(0, c.rentalNet),
           chargeable,
           tax,
           credits,
           extras,
-          payable: tax - credits + sum(extras.map(({ amount }) => amount)),
+          payable: due - credits,
         };
       },
     };
@@ -249,7 +260,8 @@ export const vietnam = defineCountry({
     );
     const next = y.year + 1;
     return {
-      form: salary || !(business || rental) ? '02/QTT-TNCN' : business ? '02/CNKD-TNCN' : '01/BĐS',
+      form:
+        salary || !(business || rental) ? '02/QTT-TNCN' : business ? '02/CNKD-TNCN-QTT' : '01/BĐS',
       url: 'https://dichvucong.gdt.gov.vn',
       due:
         salary || !(business || rental)

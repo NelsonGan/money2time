@@ -108,3 +108,20 @@ it('files pay, a business and rent by their own days', () => {
     dueDate: '2027-02-01',
   });
 });
+
+// Every claim checked against the law once more, 27 December 2026.
+it('takes hardship off tax on a business too', () => {
+  const estimate = vn({
+    answers: { incomeTypes: ['business'] },
+    claims: { business_income: 2_000 * M, vn_hardship: 20 * M },
+  });
+  expect(estimate).toMatchObject({ rebates: 14_000_000, taxPayable: 0 });
+});
+
+it('offers deductions from pay to nobody without pay', () => {
+  const lines = (incomeTypes: string[]) =>
+    vietnam.rules(2026, { incomeTypes, dependants: 2 })?.lines.map(({ key }) => key);
+  expect(lines(['business'])).toEqual(['business_income', 'business_expense', 'vn_hardship']);
+  expect(lines(['salary', 'business'])).toEqual(expect.arrayContaining(['vn_self', 'vn_medical']));
+  expect(vietnam.filing(2026, { incomeTypes: ['business'] }).form).toBe('02/CNKD-TNCN-QTT');
+});

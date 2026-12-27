@@ -179,3 +179,41 @@ it('spares 190,000 for each of a couple of 65', () => {
   });
   expect(estimate.taxPayable).toBe(6_450);
 });
+
+// Every claim checked against the law once more, 27 December 2026.
+it('gives each of a couple 200,000 for rooftop solar on a joint return', () => {
+  const estimate = th({
+    answers: { marital: 'married', spouse: 'joint' },
+    income: { salary: 2_000_000, spouse: 1_000_000 },
+    claims: { th_solar: 400_000 },
+  });
+  expect(estimate.taxPayable).toBe(442_700);
+});
+
+it('takes a spouse’s provident fund off the spouse’s pay', () => {
+  const estimate = th({
+    answers: { marital: 'married', spouse: 'joint' },
+    income: { spouse: 800_000 },
+    claims: { th_provident_fund: 100_000 },
+  });
+  // 90,000 of it is no pay; then costs, two allowances, social security and 10,000.
+  expect(estimate).toMatchObject({ chargeableIncome: 469_500, taxPayable: 24_450 });
+});
+
+it('shows what a spouse of 65 leaves out, and no costs for freelance fees', () => {
+  const spared = th({
+    answers: { marital: 'married', spouse: 'joint', spouseSenior: true },
+    income: { salary: 500_000, spouse: 500_000 },
+  }).line('th_senior').allowed;
+  expect(spared).toBe(190_000);
+  const lines = thailand
+    .rules(2026, { incomeTypes: ['business'], trade: 'freelance' })
+    ?.lines.map(({ key }) => key);
+  expect(lines).toContain('th_expenses');
+  expect(lines).not.toContain('business_expense');
+});
+
+it('takes no social security off a pension', () => {
+  const pension = th({ answers: { pensioner: true }, income: { salary: 420_000 } });
+  expect(pension).toMatchObject({ chargeableIncome: 260_000, taxPayable: 5_500 });
+});

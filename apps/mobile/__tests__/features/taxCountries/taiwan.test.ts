@@ -98,7 +98,7 @@ it('limits gifts by the income on the scale, without dividends taxed apart', () 
 
 it('gives a couple of 70 their own exemption when one income is taxed apart', () => {
   const estimate = tw({
-    answers: { married: true, couple70: true, over70: 2, inCare: 1 },
+    answers: { married: true, seniors: '2', inCare: 1 },
     income: { salary: 1_750_000, spouse: 1_750_000 },
   });
   expect(estimate.taxPayable).toBe(189_520);
@@ -116,9 +116,27 @@ it('shows no rent once an income is taxed at 20%', () => {
 it('taxes the one of 70 apart when that is the only one', () => {
   const tax = (inCare: number) =>
     tw({
-      answers: { married: true, couple70: true, over70: 1, inCare },
+      answers: { married: true, seniors: '1', inCare },
       income: { salary: 1_750_000, spouse: 1_750_000 },
     }).taxPayable;
   expect(tax(0)).toBe(217_180);
   expect(tax(1)).toBe(195_580);
+});
+
+// Every claim checked against the law once more, 27 December 2026.
+it('limits gifts by the income without dividends, on the line as in the sum', () => {
+  const estimate = tw({
+    answers: { incomeTypes: ['salary', 'investment'] },
+    income: { salary: 6_500_000 },
+    claims: { tw_dividends: 2_000_000, tw_charity: 1_500_000 },
+  });
+  expect(estimate.line('tw_charity').allowed).toBe(1_254_600);
+  expect(estimate.taxPayable).toBe(1_605_120);
+});
+
+it('gives nobody a deduction for more people than there are', () => {
+  const tax = (inCare: number) =>
+    tw({ answers: { inCare }, income: { salary: 900_000 } }).taxPayable;
+  expect(tax(1)).toBe(12_800);
+  expect(tax(2)).toBe(12_800);
 });

@@ -125,6 +125,13 @@ export const thailand = defineCountry({
         },
         incomeQuestion(['salary', 'business', 'rental']),
         {
+          key: 'pensioner',
+          copy: 'th_pensioner',
+          type: 'yes_no',
+          initial: false,
+          when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('salary'),
+        },
+        {
           key: 'trade',
           copy: 'th_trade',
           type: 'choice',
@@ -164,6 +171,9 @@ export const thailand = defineCountry({
     const two = joint ? 2 : 1;
     const parents = Math.min(a.parents, a.marital === 'married' && a.spouse !== 'separate' ? 4 : 2);
     const spouseCounts = a.marital === 'married' && a.spouse !== 'separate';
+    const spouseSenior = joint && a.spouseSenior;
+    // Fees for work done share the costs of pay (s. 42 bis, 40(2)): no others count.
+    const fees = a.incomeTypes.includes('business') && a.trade === 'freelance';
     const socialOn = (salary: number) => Math.min(salary * 0.05, y.socialCeiling * 12 * 0.05);
     const socialCap = y.socialCeiling * 12 * 0.05 * two;
 
@@ -213,7 +223,8 @@ export const thailand = defineCountry({
     });
     const claims: TaxLine[] = [
       statement('th_social', 'globe-shield', socialCap, {
-        assumed: (c) => socialOn(c.income.salary) + (joint ? socialOn(c.income.spouse) : 0),
+        assumed: (c) =>
+          (a.pensioner ? 0 : socialOn(c.income.salary)) + (joint ? socialOn(c.income.spouse) : 0),
         official: 'เงินสมทบกองทุนประกันสังคม',
         law: 'ป.รัษฎากร ม.47(1)(ฌ)',
       }),
@@ -275,7 +286,8 @@ export const thailand = defineCountry({
         official: 'ค่าฝากครรภ์และค่าคลอดบุตร',
         law: 'กฎกระทรวง 126 ข้อ 2(99)',
       }),
-      expense('th_solar', 'solar-panel', 200_000, {
+      expense('th_solar', 'solar-panel', 200_000 * two, {
+        ...eachOf('person', two),
         official: 'ค่าติดตั้ง Solar Rooftop',
         law: 'พ.ร.ฎ. 805',
         more: true,
@@ -322,7 +334,7 @@ export const thailand = defineCountry({
       c.claimed('business_income') + c.claimed('rental_income') + c.income.other;
     /** All income, which the limits by share look at. */
     const income = (c: TaxContext) =>
-      Math.max(0, c.income.salary - exempt(c)) + (joint ? c.income.spouse : 0) + gross(c);
+      Math.max(0, c.income.salary + (joint ? c.income.spouse : 0) - exempt(c)) + gross(c);
     /**
      * Each kind of income with its costs, after the 190,000 a senior leaves
      * out of any of them: first where it takes no costs away with it.
@@ -335,8 +347,6 @@ export const thailand = defineCountry({
         return used;
       };
       const flat = FLAT_COSTS[a.trade];
-      // Fees for work done share the costs of pay (s. 42 bis, 40(2)).
-      const fees = a.trade === 'freelance';
       const other = c.income.other - spare(c.income.other);
       let pay = Math.max(0, c.income.salary - exempt(c));
       pay -= spare(pay - 200_000);
@@ -347,9 +357,12 @@ export const thailand = defineCountry({
       trade -= spare(trade);
       const cost = (amount: number, share: number, real: number) =>
         Math.min(amount, Math.max(amount * share, real));
-      const spouse = joint
-        ? c.income.spouse - (a.spouseSenior ? Math.min(y.senior, c.income.spouse) : 0)
+      // What the funds have beyond your own pay was paid from your spouse's.
+      const theirs = joint
+        ? Math.max(0, c.income.spouse - Math.max(0, exempt(c) - c.income.salary))
         : 0;
+      const sparedThem = spouseSenior ? Math.min(y.senior, theirs) : 0;
+      const spouse = theirs - sparedThem;
       return {
         kept: other + pay + trade + rent + spouse,
         workCosts: halfOf(pay + (fees ? trade : 0)) + halfOf(spouse),
@@ -358,7 +371,7 @@ export const thailand = defineCountry({
           cost(rent, 0.3, c.claimed('rental_expense')),
         /** What is not pay, without what a senior leaves out of it. */
         others: other + trade + rent,
-        spared: (a.senior ? y.senior : 0) - left,
+        spared: (a.senior ? y.senior : 0) - left + sparedThem,
       };
     };
     /** Income after costs and allowances, before gifts: what the 10% limits are of. */
@@ -379,7 +392,7 @@ export const thailand = defineCountry({
       rate: 2,
       capOf: (c) => (0.1 * beforeGifts(c)) / 2,
       official: 'เงินบริจาคที่หักได้ 2 เท่า (e-Donation)',
-      law: 'พ.ร.ฎ. 806, 809, 810',
+      law: 'พ.ร.ฎ. 663, 795, 809, 810',
     });
     const plain = donation('th_donations', null, {
       capOf: (c) => 0.1 * (beforeGifts(c) - c.value('th_donations_double')),
@@ -389,22 +402,22 @@ export const thailand = defineCountry({
 
     return {
       lines: [
-        ...incomeLines(a.incomeTypes),
+        ...incomeLines(a.incomeTypes).filter(({ key }) => !(fees && key === 'business_expense')),
         provident,
         government,
         ...claims,
         doubled,
         plain,
-        ...(a.incomeTypes.includes('salary')
+        ...(a.incomeTypes.includes('salary') || joint || fees
           ? [
               auto('th_expenses', 'salary', (c) => split(c).workCosts, {
                 law: 'ป.รัษฎากร ม.42 ทวิ',
               }),
             ]
           : []),
-        ...(a.senior
+        ...(a.senior || spouseSenior
           ? [
-              auto('th_senior', 'elderly', y.senior, {
+              auto('th_senior', 'elderly', y.senior * (a.senior && spouseSenior ? 2 : 1), {
                 autoOf: (c) => split(c).spared,
                 law: 'กฎกระทรวง 126 ข้อ 2(72), (81)',
               }),
