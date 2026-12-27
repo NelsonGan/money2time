@@ -394,6 +394,9 @@ test('a link to OpenAI’s storage account is fetched through OpenAI’s own dom
 test('a chat file that does not arrive is logged under the host ChatGPT named, not the link', async (t) => {
   const { refusal } = await setup(t, { callback: chatgpt });
   fileHost(t, {
+    'https://files.oaiusercontent.com/moved': redirectTo(
+      'https://oaisdmntprwestus.blob.core.windows.net/a?sig=secret',
+    ),
     'https://sdmntprnowhere.oaiusercontent.com/a?sig=secret': () => {
       throw new TypeError('fetch failed');
     },
@@ -406,9 +409,12 @@ test('a chat file that does not arrive is logged under the host ChatGPT named, n
   const ask = (url: string) => refusal('upload_chat_files', { files: [file(url)] });
   await ask(`https://${storage('oaisdmntprnowhere')}/a?sig=secret`);
   await ask(`https://${storage('oaisdmntprwestus')}/a?sig=secret`);
+  await ask('https://files.oaiusercontent.com/moved');
   await ask(`http://${storage('oaisdmntprwestus')}/a?sig=secret`);
   assert.deepEqual(logged, [
     ['[cloud-sync] chat file not sent', storage('oaisdmntprnowhere'), 'TypeError'],
+    ['[cloud-sync] chat file not sent', storage('oaisdmntprwestus'), 403],
+    // After a redirect, the host that failed and not the one that sent us there.
     ['[cloud-sync] chat file not sent', storage('oaisdmntprwestus'), 403],
     ['[cloud-sync] chat file host refused', storage('oaisdmntprwestus')],
   ]);

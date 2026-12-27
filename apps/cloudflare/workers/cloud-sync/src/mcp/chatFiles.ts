@@ -35,7 +35,8 @@ const TIMEOUT_MS = 40_000;
 export const isChatGpt = (grant: Pick<Grant, 'redirect'>) =>
   URL.canParse(grant.redirect) && new URL(grant.redirect).origin === 'https://chatgpt.com';
 
-function fileUrl(value: string, base?: URL): URL {
+/** Where to fetch a link from, and the host it named. */
+function fileUrl(value: string, base?: URL): { url: URL; given: string } {
   check(URL.canParse(value, base), 'its download_url is not a link');
   const url = new URL(value, base);
   const given = url.hostname;
@@ -49,23 +50,31 @@ function fileUrl(value: string, base?: URL): URL {
   // The host alone: the rest of the link is a credential.
   if (!allowed) console.warn('[cloud-sync] chat file host refused', given);
   check(allowed, 'its download_url is not a ChatGPT file');
-  return url;
+  return { url, given };
 }
 
 /** The file's bytes, or an InputError saying why not. */
 async function download(link: string, signal: AbortSignal): Promise<ArrayBuffer> {
-  let url = fileUrl(link);
+  // The files before this one can use up the time: then it was never asked for.
+  signal.throwIfAborted();
+  let { url, given } = fileUrl(link);
+  // The host as named, never the link, which is a credential.
+  const notSent = (reason: unknown) =>
+    console.warn('[cloud-sync] chat file not sent', given, reason);
   for (let hop = 0; ; hop++) {
-    const res = await fetch(url, { redirect: 'manual', signal });
+    const res = await fetch(url, { redirect: 'manual', signal }).catch((error: unknown) => {
+      notSent(error instanceof Error ? error.name : 'unknown');
+      throw error;
+    });
     if (res.status >= 300 && res.status < 400) {
       const next = res.headers.get('location');
       await res.body?.cancel();
       check(next && hop < MAX_REDIRECTS, 'ChatGPT did not send it');
-      url = fileUrl(next, url);
+      ({ url, given } = fileUrl(next, url));
       continue;
     }
     if (!res.ok || !res.body) {
-      console.warn('[cloud-sync] chat file not sent', new URL(link).hostname, res.status);
+      notSent(res.status);
       await res.body?.cancel();
       throw new InputError('ChatGPT did not send it; its link may have expired');
     }
@@ -129,12 +138,8 @@ export async function saveChatFiles(
         object(file) && typeof file.download_url === 'string',
         'ChatGPT did not pass the file itself',
       );
-      const source = file.download_url;
-      const bytes = await download(source, signal).catch((error: unknown) => {
+      const bytes = await download(file.download_url, signal).catch((error: unknown) => {
         if (error instanceof InputError) throw error;
-        // The host as given: a storage account OpenAI has no domain for ends here.
-        const reason = error instanceof Error ? error.name : 'unknown';
-        console.warn('[cloud-sync] chat file not sent', new URL(source).hostname, reason);
         throw new InputError('ChatGPT did not send it in time');
       });
       const type = typeOf(headOf(bytes));
