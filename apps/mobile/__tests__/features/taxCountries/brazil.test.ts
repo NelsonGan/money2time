@@ -101,3 +101,21 @@ it('dates the monthly payments of fees and rent on the last working day', () => 
   // 28 February is a Saturday, and banks close on 31 December.
   expect([dates[0], dates[10], dates[11]]).toEqual(['2026-02-27', '2026-12-30', '2027-01-29']);
 });
+
+// Every claim checked against the law once more, 27 December 2026.
+it('counts a private pension for a pensioner of any age', () => {
+  const pensioner = br({
+    answers: { incomeTypes: [] },
+    income: { other: 120_000 },
+    claims: { br_health: 30_000, br_pension: 10_000 },
+  });
+  expect(pensioner.taxPayable).toBe(11_095.34);
+});
+
+it('names Brazil’s own costs, and no more pupils than people', () => {
+  const lines = brazil.rules(2026, { incomeTypes: ['business', 'rental'], pupils: 4 })?.lines;
+  const line = (key: string) => lines?.find((candidate) => candidate.key === key);
+  expect(line('rental_expense')?.copyKey).toBe('br_rental_expense');
+  expect(line('business_expense')?.copyKey).toBe('br_business_expense');
+  expect(line('br_education')?.cap).toBe(3_561.5);
+});

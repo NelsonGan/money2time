@@ -157,3 +157,30 @@ it('takes a sole trader’s gifts off profits', () => {
   });
   expect(estimate.taxPayable).toBe(48_000);
 });
+
+// Every claim checked against the law once more, 27 December 2026.
+it('takes gifts off pay or off profits, whichever costs less', () => {
+  const estimate = hk({
+    answers: { incomeTypes: ['salary', 'business'] },
+    income: { salary: 200_000 },
+    claims: { business_income: 300_000, hk_mpf: 18_000, hk_vhis: 8_000, hk_donations: 100_000 },
+  });
+  // 7.5% of 200,000, and 2% of 29,000 of pay.
+  expect(estimate.taxPayable).toBe(15_580);
+  expect(estimate.line('hk_donations').allowed).toBe(100_000);
+});
+
+it('shows a landlord the gifts that count, and none below HK$100', () => {
+  const gifts = (given: number) =>
+    hk({
+      answers: { incomeTypes: ['rental'] },
+      claims: { rental_income: 1_000_000, hk_donations: given },
+    }).line('hk_donations');
+  expect(gifts(100_000).allowed).toBe(100_000);
+  expect(gifts(50).value).toBe(0);
+});
+
+it('gives no allowance for a disabled dependant who is not there', () => {
+  const pay = { income: { salary: 500_000 } };
+  expect(hk({ ...pay, answers: { disabledDependants: 4 } }).taxPayable).toBe(hk(pay).taxPayable);
+});

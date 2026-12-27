@@ -24,8 +24,8 @@ interface PortugalFigures extends TaxYearFigures {
   ias: number;
   /** The law's own average rate up to the end of each band, in percent, rounded as printed. */
   averages: readonly number[];
-  /** Income everyone keeps (mínimo de existência). */
-  subsistence: number;
+  /** Income everyone keeps (mínimo de existência): fourteen times the minimum wage there. */
+  subsistence: { mainland: number; azores: number; madeira: number };
   /** Where the solidarity surcharge starts. */
   surcharge: number;
   /** The credit for rent: the most on a low income, and on any other. */
@@ -60,7 +60,7 @@ const Y2026: PortugalFigures = {
     [Infinity, 0.48],
   ],
   averages: [12.2, 13.212, 15.416, 17.277, 20.136, 24.732, 26.103, 34.658],
-  subsistence: 12_880,
+  subsistence: { mainland: 12_880, azores: 12_880, madeira: 12_880 },
   surcharge: 80_000,
   rent: { low: 1_050, from: 750, most: 300, least: 900 },
   moderateRent: 0.1,
@@ -91,7 +91,8 @@ const Y2027: PortugalFigures = {
     [Infinity, 0.48],
   ],
   averages: [12.2, 13.212, 15.416, 17.277, 20.136, 24.732, 26.104, 34.658],
-  subsistence: 13_580,
+  // From 2027 the islands' own minimum wages count: 1,018.50 and 1,050 a month.
+  subsistence: { mainland: 13_580, azores: 14_259, madeira: 14_700 },
   surcharge: 89_995,
   rent: { low: 1_100, from: 800, most: 300, least: 1_000 },
   moderateRent: 0.25,
@@ -230,6 +231,7 @@ export const portugal = defineCountry({
     /** Parents who file apart each get half of a household's limits. */
     const part = a.filing === 'separate' ? 0.5 : 1;
     const children = a.babies + a.small + a.older;
+    const disabledFamily = Math.min(a.disabledFamily, children + a.parents);
     /** The least that comes off each person's pay (CIRS 25): 8.54 times the index. */
     const SPECIFIC = cents(8.54 * y.ias);
     const tax = { effect: 'tax' } as const;
@@ -307,7 +309,7 @@ export const portugal = defineCountry({
     };
     /** Nothing is taxed up to about the minimum wage, then less and less is left out (CIRS 70). */
     const kept = (gross: number, deduction: number) => {
-      const v = y.subsistence;
+      const v = y.subsistence[a.place];
       const k = 250 / 0.122;
       const l = v - 250 / (3.6 * 0.122) + first / 3.6;
       const amount =
@@ -485,7 +487,7 @@ export const portugal = defineCountry({
     ];
     const outside: TaxLine[] = [
       everyday,
-      ...(a.disability !== 'none' || a.disabledFamily > 0
+      ...(a.disability !== 'none' || disabledFamily > 0
         ? [
             expense('pt_disability_education', 'hearing-aid', null, {
               ...tax,
@@ -498,9 +500,9 @@ export const portugal = defineCountry({
         : []),
     ];
 
-    /** Every child, oldest first: more for a small one, most from the second child on. */
     /** Living half the time with the other parent, who gets the other half. */
     const shared = Math.min(a.shared, children);
+    /** Every child, oldest first: more for a small one, most from the second child on. */
     const childCredit = () => {
       const ages = [
         ...Array<number>(a.older).fill(0),
@@ -533,13 +535,13 @@ export const portugal = defineCountry({
             }),
           ]
         : []),
-      ...(a.disability !== 'none' || a.disabledFamily > 0
+      ...(a.disability !== 'none' || disabledFamily > 0
         ? [
             auto(
               'pt_disability',
               'hearing-aid',
               { none: 0, '60': 4, '90': 8 }[a.disability] * y.ias +
-                part * a.disabledFamily * 2.5 * y.ias,
+                part * disabledFamily * 2.5 * y.ias,
               { ...tax, law: 'CIRS art. 87.º' },
             ),
           ]
@@ -564,13 +566,15 @@ export const portugal = defineCountry({
 
     return {
       lines: [
-        ...incomeLines(a.incomeTypes),
-        ...(a.incomeTypes.includes('business')
+        // A shop's costs and contributions are all in its share of the receipts (CIRS 31).
+        ...incomeLines(a.incomeTypes).filter(
+          ({ key }) => key !== 'business_expense' || a.trade !== 'sales',
+        ),
+        ...(a.incomeTypes.includes('business') && a.trade !== 'sales'
           ? [
               statement('pt_self_social', 'globe-shield', null, {
                 // Already off the taxed part of the receipts (`business`).
-                gives: (paid, c) =>
-                  a.trade === 'sales' ? 0 : Math.max(0, paid - 0.1 * receipts(c)),
+                gives: (paid, c) => Math.max(0, paid - 0.1 * receipts(c)),
                 rule: 'pt_self_social',
                 official: 'Contribuições obrigatórias (Anexo B)',
                 law: 'CIRS art. 31.º',

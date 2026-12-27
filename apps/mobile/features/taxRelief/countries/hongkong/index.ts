@@ -1,4 +1,4 @@
-import type { TaxLine } from '../../lib/rules';
+import type { TaxContext, TaxLine, TaxWorkings } from '../../lib/rules';
 import {
   auto,
   defineCountry,
@@ -151,10 +151,19 @@ export const hongKong = defineCountry({
     allow('hk_parent', 'elderly', parents, 'IRO s. 30, 30A');
     allow('hk_sibling', 'community', a.siblings * allowances.sibling, 'IRO s. 30B');
     allow('hk_disabled', 'heart', a.disabled ? allowances.disabled : 0, 'IRO s. 28A');
+    const family =
+      children +
+      a.parents60 +
+      a.parents60Home +
+      a.parents55 +
+      a.parents55Home +
+      a.siblings +
+      a.careHomes +
+      (marriedAllowance ? 1 : 0);
     allow(
       'hk_disabled_dependant',
       'hearing-aid',
-      a.disabledDependants * allowances.disabled,
+      Math.min(a.disabledDependants, family) * allowances.disabled,
       'IRO s. 31A',
     );
 
@@ -216,6 +225,9 @@ export const hongKong = defineCountry({
     ];
     const gifts = donation('hk_donations', null, {
       capShare: y.donationShare,
+      // Nothing below HK$100 in the year.
+      gives: (given) => (given >= 100 ? given : 0),
+      rate: 1,
       official: 'Approved charitable donations (Part 4)',
       law: 'IRO s. 26C',
     });
@@ -235,6 +247,110 @@ export const hongKong = defineCountry({
       return { tax: Math.min(progressive, standard), usesAllowance: progressive <= standard };
     };
 
+    /** What a way of working the year out comes to, and the income its gifts are a share of. */
+    type Way = TaxWorkings & { giftsOf: number };
+    const settle = (c: TaxContext): Way => {
+      const pay = c.income.salary + c.income.other;
+      const outgoings = Math.min(c.value('hk_work_costs'), pay);
+      const study = Math.min(c.value('hk_education'), pay - outgoings);
+      const given = c.claimed('hk_donations') < 100 ? 0 : c.claimed('hk_donations');
+      const donated = (income: number) =>
+        Math.min(given, floorTo(y.donationShare * Math.max(0, income)));
+      const other = sum(others.map((line) => c.value(line.key)));
+      const allowance = sum(allowed.map((line) => c.value(line.key)));
+      const profits = Math.max(0, c.businessNet);
+      const spouseOff = joint ? mpfOn(c.income.spouse) : 0;
+      const spouseNet = Math.max(0, c.income.spouse - spouseOff);
+
+      /** Each kind of income by itself. Gifts come off pay or off profits, not some off each (s. 16D, 26C). */
+      const apart = (giftsOnPay: boolean): Way => {
+        const fromPay = (income: number) => (giftsOnPay ? donated(income) : 0);
+        // Salaries tax alone.
+        const off = outgoings + study + fromPay(pay - outgoings) + other;
+        const net = Math.max(0, pay - off);
+        const own = taxOn(net, allowance);
+        // What pay does not use of the MPF limit comes off a sole trader's profits.
+        const mpfOnProfit = Math.min(
+          profits,
+          Math.max(
+            0,
+            c.value('hk_mpf') - Math.max(0, pay - (off - other) - (other - c.value('hk_mpf'))),
+          ),
+        );
+        const taxedProfits = profits - mpfOnProfit - (giftsOnPay ? 0 : donated(profits));
+        const extras = [
+          {
+            key: 'hk_property',
+            amount: floorTo(y.propertyRate * floorTo(0.8 * Math.max(0, c.rentalNet))),
+          },
+          {
+            key: 'hk_profits',
+            amount: floorTo(throughBands(Math.max(0, taxedProfits), y.profits)),
+          },
+        ];
+        const beside = sum(extras.map(({ amount }) => amount));
+        const elsewhere = profits + Math.max(0, c.rentalNet);
+        if (!joint) {
+          return {
+            apart: elsewhere,
+            chargeable: Math.max(0, net - (own.usesAllowance ? allowance : 0)),
+            tax: own.tax,
+            credits: 0,
+            extras,
+            payable: own.tax + beside,
+            giftsOf: giftsOnPay ? pay - outgoings : profits,
+          };
+        }
+        // A couple is charged together only when that costs less than two bills.
+        const household = pay - outgoings + c.income.spouse;
+        const both = Math.max(
+          0,
+          pay - outgoings + spouseNet - (study + fromPay(household) + other),
+        );
+        const together = taxOn(both, allowance);
+        const single = allowance - allowances.married + allowances.basic;
+        const mine = taxOn(net, single);
+        const theirs = taxOn(spouseNet, allowances.basic);
+        const alone = mine.tax + theirs.tax;
+        const onOneBill = together.tax <= alone;
+        const free = together.usesAllowance ? allowance : 0;
+        const chargeable = onOneBill
+          ? Math.max(0, both - free)
+          : Math.max(0, net - (mine.usesAllowance ? single : 0)) +
+            Math.max(0, spouseNet - (theirs.usesAllowance ? allowances.basic : 0));
+        const tax = Math.min(alone, together.tax);
+        return {
+          apart: elsewhere,
+          chargeable,
+          tax,
+          credits: 0,
+          extras,
+          payable: tax + beside,
+          giftsOf: !giftsOnPay ? profits : onOneBill ? household : pay - outgoings,
+        };
+      };
+      const ways = [apart(true), ...(profits > 0 && given > 0 ? [apart(false)] : [])];
+
+      // Everything in one calculation: personal assessment, when it costs less.
+      if (c.rentalNet > 0 || c.businessNet !== 0) {
+        const rent = floorTo(0.8 * Math.max(0, c.rentalNet));
+        const letIncome = rent - Math.min(c.value('hk_let_interest'), rent);
+        const income = pay - outgoings + spouseNet + letIncome + profits;
+        const reductions =
+          study + donated(income + spouseOff) + other + Math.max(0, -c.businessNet);
+        const all = Math.max(0, income - reductions);
+        const assessed = taxOn(all, allowance);
+        ways.push({
+          chargeable: Math.max(0, all - (assessed.usesAllowance ? allowance : 0)),
+          tax: assessed.tax,
+          credits: 0,
+          payable: assessed.tax,
+          giftsOf: income + spouseOff,
+        });
+      }
+      return ways.reduce((least, way) => (way.payable < least.payable ? way : least));
+    };
+
     return {
       lines: [
         ...incomeLines(a.incomeTypes).map((line) =>
@@ -244,115 +360,13 @@ export const hongKong = defineCountry({
         ...others,
         work,
         ...letInterest,
-        gifts,
         ...allowed,
+        // Limited by income, on the way of working it out that everything above decides.
+        gifts,
       ],
       joint,
-      // Assessed together, gifts are measured against both incomes.
-      base: (c) =>
-        Math.max(0, c.income.salary + c.income.other + c.income.spouse - c.value('hk_work_costs')) +
-        Math.max(0, c.businessNet),
-      compute: (c) => {
-        const pay = c.income.salary + c.income.other;
-        const outgoings = Math.min(c.value('hk_work_costs'), pay);
-        const study = Math.min(c.value('hk_education'), pay - outgoings);
-        const given = c.claimed('hk_donations') < 100 ? 0 : c.claimed('hk_donations');
-        const donated = (income: number) =>
-          Math.min(given, floorTo(y.donationShare * Math.max(0, income)));
-        const other = sum(others.map((line) => c.value(line.key)));
-        const allowance = sum(allowed.map((line) => c.value(line.key)));
-
-        // Salaries tax alone.
-        const off = outgoings + study + donated(pay - outgoings) + other;
-        const net = Math.max(0, pay - off);
-        const own = taxOn(net, allowance);
-        // What pay does not use of the MPF limit comes off a sole trader's profits.
-        const mpfOnProfit = Math.min(
-          Math.max(0, c.businessNet),
-          Math.max(
-            0,
-            c.value('hk_mpf') - Math.max(0, pay - (off - other) - (other - c.value('hk_mpf'))),
-          ),
-        );
-        // Nor of the gifts: the rest comes off profits, up to the same share (s. 16D).
-        const profits = Math.max(0, c.businessNet);
-        const giftsOnProfit = Math.min(
-          given - donated(pay - outgoings),
-          floorTo(y.donationShare * profits),
-        );
-        const extras = [
-          {
-            key: 'hk_property',
-            amount: floorTo(y.propertyRate * floorTo(0.8 * Math.max(0, c.rentalNet))),
-          },
-          {
-            key: 'hk_profits',
-            amount: floorTo(
-              throughBands(Math.max(0, profits - mpfOnProfit - giftsOnProfit), y.profits),
-            ),
-          },
-        ];
-        const apart = own.tax + sum(extras.map(({ amount }) => amount));
-        const elsewhere = profits + Math.max(0, c.rentalNet);
-        const separate = {
-          apart: elsewhere,
-          chargeable: Math.max(0, net - (own.usesAllowance ? allowance : 0)),
-          tax: own.tax,
-          credits: 0,
-          extras,
-          payable: apart,
-        };
-
-        const spouseOff = joint ? mpfOn(c.income.spouse) : 0;
-        const spouseNet = Math.max(0, c.income.spouse - spouseOff);
-        let best = separate;
-        if (joint) {
-          // Charged together only when that costs less than two bills.
-          const all = pay - outgoings + spouseNet;
-          const reductions = study + donated(pay - outgoings + c.income.spouse) + other;
-          const both = Math.max(0, all - reductions);
-          const together = taxOn(both, allowance);
-          const single = allowance - allowances.married + allowances.basic;
-          const mine = taxOn(net, single);
-          const theirs = taxOn(spouseNet, allowances.basic);
-          const alone = mine.tax + theirs.tax;
-          const onOneBill = together.tax <= alone;
-          const free = together.usesAllowance ? allowance : 0;
-          const chargeable = onOneBill
-            ? Math.max(0, both - free)
-            : Math.max(0, net - (mine.usesAllowance ? single : 0)) +
-              Math.max(0, spouseNet - (theirs.usesAllowance ? allowances.basic : 0));
-          const tax = Math.min(alone, together.tax);
-          best = {
-            apart: elsewhere,
-            chargeable,
-            tax,
-            credits: 0,
-            extras,
-            payable: tax + apart - own.tax,
-          };
-        }
-
-        // Everything in one calculation: personal assessment, when it costs less.
-        if (c.rentalNet > 0 || c.businessNet !== 0) {
-          const rent = floorTo(0.8 * Math.max(0, c.rentalNet));
-          const letIncome = rent - Math.min(c.value('hk_let_interest'), rent);
-          const income = pay - outgoings + spouseNet + letIncome + Math.max(0, c.businessNet);
-          const reductions =
-            study + donated(income + spouseOff) + other + Math.max(0, -c.businessNet);
-          const all = Math.max(0, income - reductions);
-          const assessed = taxOn(all, allowance);
-          if (assessed.tax < best.payable) {
-            return {
-              chargeable: Math.max(0, all - (assessed.usesAllowance ? allowance : 0)),
-              tax: assessed.tax,
-              credits: 0,
-              payable: assessed.tax,
-            };
-          }
-        }
-        return best;
-      },
+      base: (c) => settle(c).giftsOf,
+      compute: settle,
     };
   },
   filing: (y, a) => {

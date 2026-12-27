@@ -195,6 +195,8 @@ const en = {
       'Comes off your income for municipal and church tax, so it is worth about a quarter of the amount.',
     dk_interest:
       'Comes off your income for municipal and church tax, with a small extra credit up to a yearly limit.',
+    br_full_tax:
+      'Comes off your tax in the full model, when your claims add up to more than the flat twenty percent discount.',
     br_full:
       'Counts in the full model, when your claims add up to more than the flat twenty percent discount.',
     in_old: 'Counts in the old regime only. The cheaper of the two regimes is used.',
@@ -1773,7 +1775,7 @@ const en = {
     },
     hk_home_loan: {
       title: 'Home loan interest',
-      allowed: 'Your share of the interest on the home you live in',
+      allowed: 'Your share of the interest on the home you live in\nFor 20 tax years in all',
       not_allowed: 'Repayments of the loan itself\nInterest from before you moved in',
     },
     hk_mpf: {
@@ -1801,7 +1803,8 @@ const en = {
     },
     hk_fertility: {
       title: 'Fertility treatment',
-      allowed: 'IVF and related tests and medicine at a licensed Hong Kong centre',
+      allowed:
+        'IVF and related tests and medicine at a licensed Hong Kong centre, with its signed proof',
       not_allowed: 'Treatment outside Hong Kong\nFreezing eggs without a medical reason',
     },
     hk_work_costs: {
@@ -3639,7 +3642,7 @@ const en = {
     pt_donations: {
       title: 'Donations',
       allowed: 'Money given to social and cultural bodies',
-      not_allowed: 'Goods\nBodies outside the official list',
+      not_allowed: 'Goods\nBodies the law does not name',
     },
     pt_disability_education: {
       title: 'Education with a disability',
@@ -4722,6 +4725,18 @@ const en = {
       allowed:
         'Client payments, sales and commissions\nEverything your business earned in the year',
       not_allowed: 'Your salary\nLoans and your own money put in',
+    },
+    br_business_expense: {
+      title: 'Business costs',
+      allowed: 'Rent, power, phone, supplies and staff for your work',
+      not_allowed:
+        'Fuel, transport and parking, unless you are a sales representative\nEquipment and leasing\nPrivate spending',
+    },
+    br_rental_expense: {
+      title: 'Rental costs',
+      allowed:
+        'Property tax (IPTU) and condominium fees you paid\nAgent, platform and collection fees',
+      not_allowed: 'Repairs, insurance and improvements\nLoan interest and repayments',
     },
     tr_business_income: {
       title: 'Business income',

@@ -162,3 +162,26 @@ it('halves the credit for a child who lives with both parents in turn', () => {
   expect(credit(1)).toBe(300);
   expect(credit(0)).toBe(600);
 });
+
+// Every claim checked against the law once more, 27 December 2026.
+it('leaves the islands’ own minimum wages untaxed from 2027', () => {
+  const tax = (place: string, salary: number) =>
+    pt({ answers: { place }, income: { salary }, claims: { pt_general: 1_000 } }, 2027).taxPayable;
+  expect(tax('azores', 14_259)).toBe(0);
+  expect(tax('madeira', 14_700)).toBe(0);
+  expect(tax('mainland', 14_700)).toBeGreaterThan(0);
+});
+
+it('offers a shop no costs or contributions, which its share covers', () => {
+  const lines = portugal
+    .rules(2026, { incomeTypes: ['business'], trade: 'sales' })
+    ?.lines.map(({ key }) => key);
+  expect(lines).toContain('business_income');
+  expect(lines).not.toContain('business_expense');
+  expect(lines).not.toContain('pt_self_social');
+});
+
+it('gives no credit for a disability of nobody', () => {
+  const pay = { income: { salary: 30_000 } };
+  expect(pt({ ...pay, answers: { disabledFamily: 5 } }).taxPayable).toBe(pt(pay).taxPayable);
+});

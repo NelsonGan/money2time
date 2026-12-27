@@ -21,7 +21,7 @@ const Y2026: TaxYearFigures = {
   status: 'enacted',
   sources: [
     'Yearly table 2026: https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026',
-    'Reduction for lower incomes: Lei 15.270/2025 art. 11-A',
+    'Reduction for lower incomes: Lei 15.270/2025, in Lei 9.250/1995 art. 11-A',
     'Deductions: Lei 9.250/1995 art. 8, 10, 12: https://www.planalto.gov.br/ccivil_03/leis/l9250.htm',
     'Questions and answers IRPF 2026 (Receita Federal)',
     'Eleven returns match two independent calculators to the cent',
@@ -104,8 +104,10 @@ export const brazil = defineCountry({
   rules: (_y, a) => {
     const tax = { effect: 'tax' } as const;
     const full = { rule: 'br_full' } as const;
+    const people = 1 + a.dependants + (a.joint ? 1 : 0);
+    const pupils = Math.min(a.pupils, people);
     // The other spouse on a joint return counts as a dependant.
-    const dependants = DEPENDANT * (a.dependants + (a.joint ? 1 : 0));
+    const dependants = DEPENDANT * (people - 1);
 
     const seniorPart = (c: TaxContext) => (a.senior ? Math.min(SENIOR, c.income.other) : 0);
     const receipts = (c: TaxContext) => c.claimed('business_income');
@@ -137,10 +139,10 @@ export const brazil = defineCountry({
         official: 'Pagamentos efetuados: despesas médicas',
         law: 'Lei 9.250/1995 art. 8, II, a',
       }),
-      ...(a.pupils > 0
+      ...(pupils > 0
         ? [
-            expense('br_education', 'school', SCHOOL * a.pupils, {
-              ...eachOf('person', a.pupils),
+            expense('br_education', 'school', SCHOOL * pupils, {
+              ...eachOf('person', pupils),
               ...full,
               official: 'Pagamentos efetuados: instrução',
               law: 'Lei 9.250/1995 art. 8, II, b',
@@ -150,8 +152,8 @@ export const brazil = defineCountry({
       statement('br_pension', 'retirement', null, {
         ...full,
         capShare: 0.12,
-        // Only beside social security, or for its pensioners.
-        capOf: (c) => (c.value('br_inss') > 0 || a.senior ? Infinity : 0),
+        // Only beside social security, or for its pensioners at any age (art. 11, § 5).
+        capOf: (c) => (c.value('br_inss') > 0 || a.senior || c.income.other > 0 ? Infinity : 0),
         official: 'Pagamentos efetuados: previdência complementar (36)',
         law: 'Lei 9.532/1997 art. 11',
       }),
@@ -188,12 +190,14 @@ export const brazil = defineCountry({
     const funds: TaxLine[] = [
       donation('br_funds', null, {
         ...tax,
+        rule: 'br_full_tax',
         capOf: (c) => 0.06 * fullModel(c).left,
         official: 'Doações efetuadas: fundos da criança, do idoso e cultura',
-        law: 'Lei 9.250/1995 art. 12, I a III',
+        law: 'Lei 9.250/1995 art. 12, I a III; Lei 14.260/2021 art. 4',
       }),
       donation('br_sport', null, {
         ...tax,
+        rule: 'br_full_tax',
         // One limit of 7% with the funds.
         capOf: (c) => 0.07 * fullModel(c).left - c.value('br_funds'),
         official: 'Doações efetuadas: incentivo ao esporte',
@@ -213,7 +217,9 @@ export const brazil = defineCountry({
 
     return {
       lines: [
-        ...incomeLines(a.incomeTypes),
+        ...incomeLines(a.incomeTypes).map((line) =>
+          line.entryType === 'expense' ? { ...line, copyKey: `br_${line.key}` } : line,
+        ),
         ...deductions,
         ...funds,
         auto('br_flat', 'receipt', 0, {
@@ -239,7 +245,7 @@ export const brazil = defineCountry({
         auto('br_reduction', 'taxes', 0, {
           ...tax,
           autoOf: (c) => models(c).due - models(c).left,
-          law: 'Lei 15.270/2025 art. 11-A',
+          law: 'Lei 9.250/1995 art. 11-A',
         }),
       ],
       joint: a.joint,
