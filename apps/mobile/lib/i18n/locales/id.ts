@@ -786,7 +786,7 @@ const id = {
     of_work_kept: '≈ {{hours}} kerja disisihkan',
     of_work_behind: '≈ {{hours}} kerja tekor',
     budget_setup: 'Atur anggaran bulanan',
-    budget_over: 'melebihi anggaran',
+    budget_over: 'lewat anggaran',
     budget_left_of: 'sisa dari {{total}}',
     budget_left: 'Sisa {{amount}}',
     budget_days_left_one: '{{count}} hari lagi',

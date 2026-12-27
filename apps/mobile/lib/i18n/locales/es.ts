@@ -789,7 +789,7 @@ const es = {
     of_work_kept: '≈ {{hours}} de trabajo conservado',
     of_work_behind: '≈ {{hours}} de trabajo de déficit',
     budget_setup: 'Configura un presupuesto mensual',
-    budget_over: 'sobre el presupuesto',
+    budget_over: 'de más',
     budget_left_of: 'restante de {{total}}',
     budget_left: '{{amount}} restante',
     budget_days_left_one: 'Queda {{count}} día',

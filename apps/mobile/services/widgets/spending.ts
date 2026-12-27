@@ -12,7 +12,6 @@ import {
 } from '~/utils/financialMonth';
 import {
   dateFromDayKeyLocal,
-  dayKeyFromIsoLocal,
   formatCompactCurrency,
   formatCompactNumber,
   normalizeMoneyAmount,
@@ -21,7 +20,7 @@ import { addDaysToDayKey } from '~/utils/recurringRules';
 
 import type { WidgetArtworkList } from './artwork';
 import { figureMoney, hoursOf, monthInPhrase, monthName, weekdayLetter } from './labels';
-import { NO_CATEGORY, type WidgetSums } from './sums';
+import type { WidgetSums } from './sums';
 
 /** A financial month, with the one before it to compare it with. */
 export interface WidgetMonth {
@@ -361,13 +360,13 @@ const QUICK_CATEGORIES = 7;
  * last two months, then the user's own order until the tiles are full.
  */
 export function quickCategories(
-  useCount: ReadonlyMap<string, number>,
+  uses: ReadonlyMap<string, number>,
   book: CategoryBook,
   urlOf: (categoryId: string) => string,
 ) {
   return book.categories
     .filter((category) => category.type === 'expense' && !category.parentId)
-    .map((category, index) => ({ category, index, uses: useCount.get(category.id) ?? 0 }))
+    .map((category, index) => ({ category, index, uses: uses.get(category.id) ?? 0 }))
     .sort((a, b) => b.uses - a.uses || a.index - b.index)
     .slice(0, QUICK_CATEGORIES)
     .map(({ category }) => ({
@@ -456,21 +455,4 @@ export function buildMoneyChick(day: WidgetDay) {
       ? I18n.t('widgets.about_same')
       : I18n.t(difference < 0 ? 'widgets.less' : 'widgets.more', { amount }),
   };
-}
-
-/** How often each root category was spent in lately, for Quick Add. */
-export function categoryUse(
-  rows: readonly { type: string; date: string; categoryId: string | null }[],
-  categories: readonly Pick<Category, 'id' | 'parentId'>[],
-  since: string,
-): Map<string, number> {
-  const rootOf = new Map(categories.map(({ id, parentId }) => [id, parentId ?? id]));
-  const uses = new Map<string, number>();
-  for (const row of rows) {
-    if (row.type !== 'expense' || !row.categoryId) continue;
-    if (dayKeyFromIsoLocal(row.date) < since) continue;
-    const root = rootOf.get(row.categoryId) ?? NO_CATEGORY;
-    uses.set(root, (uses.get(root) ?? 0) + 1);
-  }
-  return uses;
 }

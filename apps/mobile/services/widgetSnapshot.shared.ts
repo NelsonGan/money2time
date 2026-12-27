@@ -66,7 +66,6 @@ import {
   buildTopCategories,
   buildWeeklyExpense,
   type CategoryBook,
-  categoryUse,
   monthChart,
   monthHeadline,
   quickCategories,
@@ -274,6 +273,7 @@ function widgetSections(
       savingsExpenseMode,
     ),
     albumIdByTransaction,
+    usedSince: addDaysToDayKey(todayKey, -USUAL_DAYS_BACK),
   });
   const book: CategoryBook = { categories, albums, artwork };
   const budgets = budgetSource({
@@ -298,10 +298,8 @@ function widgetSections(
   const incomeUrl = buildQuickAddWidgetUrl('income');
   const expenseUrl = buildQuickAddWidgetUrl('expense');
   const hourlyUrl = buildHourlyValueWidgetUrl();
-  const quickAddCategories = quickCategories(
-    categoryUse(rows, categories, addDaysToDayKey(todayKey, -USUAL_DAYS_BACK)),
-    book,
-    (categoryId) => buildQuickAddWidgetUrl('expense', categoryId),
+  const quickAddCategories = quickCategories(sums.categoryUses, book, (categoryId) =>
+    buildQuickAddWidgetUrl('expense', categoryId),
   );
   const goal = buildGoal(
     accounts,

@@ -788,7 +788,7 @@ const pt = {
     of_work_kept: '≈ {{hours}} de trabalho guardadas',
     of_work_behind: '≈ {{hours}} de trabalho no vermelho',
     budget_setup: 'Defina um orçamento mensal',
-    budget_over: 'acima do orçamento',
+    budget_over: 'a mais',
     budget_left_of: 'restante de {{total}}',
     budget_left: '{{amount}} restante',
     budget_days_left_one: 'Falta {{count}} dia',

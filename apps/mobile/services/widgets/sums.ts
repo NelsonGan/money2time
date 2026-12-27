@@ -5,7 +5,7 @@ import { financialMonthKeyForIso } from '~/utils/financialMonth';
 import { dayKeyFromIsoLocal, normalizeMoneyAmount } from '~/utils/formatters';
 
 /** The line an expense without a category or album counts under. */
-export const NO_CATEGORY = '';
+const NO_CATEGORY = '';
 
 /** What every widget reads, added up in one pass over the rows. */
 export interface WidgetSums {
@@ -21,6 +21,8 @@ export interface WidgetSums {
   savingsIncomeIn: (monthKey: string) => number;
   /** A month's spending by line: a root category, or the album an entry is in. */
   linesIn: (monthKey: string) => ReadonlyMap<string, number>;
+  /** How often each root category was spent in lately, for Quick Add. */
+  categoryUses: ReadonlyMap<string, number>;
 }
 
 /**
@@ -41,6 +43,7 @@ export function sumWidgetRows({
   categories,
   includeInSavings,
   albumIdByTransaction,
+  usedSince,
 }: {
   /** Live spending rows: reimbursements and counted transfers already settled. */
   rows: readonly TransactionWithRelations[];
@@ -48,6 +51,8 @@ export function sumWidgetRows({
   categories: readonly Pick<Category, 'id' | 'parentId'>[];
   includeInSavings: SavingsIncludePredicate;
   albumIdByTransaction?: ReadonlyMap<string, string>;
+  /** The first day `categoryUses` counts. */
+  usedSince: string;
 }): WidgetSums {
   const rootOf = new Map(categories.map(({ id, parentId }) => [id, parentId ?? id]));
   // A day's month is worked out once, however many rows it has.
@@ -61,6 +66,7 @@ export function sumWidgetRows({
     savingsIncome: new Map<string, number>(),
   };
   const lines = new Map<string, Map<string, number>>();
+  const categoryUses = new Map<string, number>();
   const add = (map: Map<string, number>, key: string, value: number) =>
     map.set(key, (map.get(key) ?? 0) + value);
 
@@ -81,11 +87,9 @@ export function sumWidgetRows({
     }
     if (isExpense) {
       const albumId = albumIdByTransaction?.get(row.id);
-      const line = albumId
-        ? albumLineId(albumId)
-        : row.categoryId
-          ? (rootOf.get(row.categoryId) ?? NO_CATEGORY)
-          : NO_CATEGORY;
+      const category = (row.categoryId && rootOf.get(row.categoryId)) || NO_CATEGORY;
+      const line = albumId ? albumLineId(albumId) : category;
+      if (day >= usedSince) add(categoryUses, category, 1);
       let monthLines = lines.get(month);
       if (!monthLines) lines.set(month, (monthLines = new Map()));
       add(monthLines, line, value);
@@ -103,5 +107,6 @@ export function sumWidgetRows({
     savingsExpenseIn: reader(totals.savingsExpense),
     savingsIncomeIn: reader(totals.savingsIncome),
     linesIn: (monthKey) => lines.get(monthKey) ?? new Map(),
+    categoryUses,
   };
 }
