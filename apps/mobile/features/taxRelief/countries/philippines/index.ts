@@ -153,8 +153,8 @@ export const philippines = defineCountry({
       trading && a.regime === 'eight' && sales(c) + c.income.other <= FLAT_LIMIT;
     /** Two fifths of sales instead of costs, for someone who chose that. */
     const standard = (c: TaxContext) => (a.regime === 'standard' ? 0.4 * sales(c) : 0);
-    // Above the limit of the flat 8%, costs come off: the 40% has to be chosen in the first
-    // quarter's return (RR 8-2018, s. 8).
+    // Above the limit of the flat 8% it is costs that come off, by picking them in the setup: the
+    // 40% has to be chosen in the first quarter's return (RR 8-2018, s. 8).
     const profit = (c: TaxContext) =>
       a.regime === 'standard'
         ? sales(c) - standard(c)
@@ -175,13 +175,7 @@ export const philippines = defineCountry({
     });
     return {
       lines: [
-        ...incomeLines(a.incomeTypes)
-          .filter((line) => a.regime !== 'standard' || line.entryType === 'income')
-          .map((line) =>
-            a.regime === 'eight' && line.entryType === 'expense'
-              ? { ...line, copyKey: `ph_${line.key}` }
-              : line,
-          ),
+        ...incomeLines(a.incomeTypes).filter((line) => itemised || line.entryType === 'income'),
         pera,
         ...pay,
         ...(itemised

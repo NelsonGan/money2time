@@ -1100,7 +1100,7 @@ const en = {
     },
     ph_regime: {
       title: 'How is your business taxed?',
-      info: 'Chosen in the first quarter, for the whole year. Above ₱3 million of sales the 8% rate ends: the ordinary rates then apply to sales less costs. With the other two, you also pay the 3% percentage tax each quarter unless you are VAT-registered. Homes let for up to ₱15,000 a month are free of it.',
+      info: 'Chosen in the first quarter, for the whole year. Above ₱3 million of sales the 8% rate ends and the ordinary rates apply: then pick Itemised costs. With the other two, you also pay the 3% percentage tax each quarter unless you are VAT-registered. Homes let for up to ₱15,000 a month are free of it.',
       options: {
         eight: '8% of sales',
         standard: 'Standard deduction, 40% of sales',
@@ -4792,16 +4792,6 @@ const en = {
       title: 'Rental income',
       allowed: 'Rent received in the year',
       not_allowed: 'Refundable deposits\nMoney from selling the property',
-    },
-    ph_business_expense: {
-      title: 'Business costs',
-      allowed: 'What your business cost you, in a year your sales pass ₱3 million',
-      not_allowed: 'Up to ₱3 million: the 8% is on sales, and costs do not count',
-    },
-    ph_rental_expense: {
-      title: 'Rental costs',
-      allowed: 'What the property cost you, in a year your sales pass ₱3 million',
-      not_allowed: 'Up to ₱3 million: the 8% is on rent, and costs do not count',
     },
     vn_rental_income: {
       title: 'Rental income',

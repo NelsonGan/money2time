@@ -77,7 +77,7 @@ it('taxes sales above ₱3 million at the ordinary rates', () => {
   expect(tax(4_000_000).taxPayable).toBe(1_002_500);
   expect(
     ph({
-      answers: { incomeTypes: ['business'], regime: 'eight' },
+      answers: { incomeTypes: ['business'], regime: 'itemised' },
       claims: { business_income: 6_500_000, business_expense: 4_440_000 },
     }).taxPayable,
   ).toBe(420_500);
