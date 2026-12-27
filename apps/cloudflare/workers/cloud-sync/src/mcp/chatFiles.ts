@@ -21,6 +21,13 @@ import { folderFor, isAccepted, recordUpload } from './uploads';
 export const MAX_CHAT_FILES = 10;
 /** OpenAI documents no host; these are where its download links point. */
 const FILE_HOST = /^(?:[a-z0-9-]+\.)+oaiusercontent\.com$/;
+/**
+ * Some links name the Azure account behind `sdmntpr<region>.oaiusercontent.com`
+ * instead. Anyone can register an account name that starts like this, so such a
+ * link is fetched through OpenAI's domain, which only OpenAI can point
+ * somewhere. Azure signs the account and path, not the host, so it stays valid.
+ */
+const STORAGE_HOST = /^oai(sdmntpr[a-z0-9]+)\.blob\.core\.windows\.net$/;
 const MAX_REDIRECTS = 3;
 /** For all the files of a call together: ChatGPT does not wait for minutes. */
 const TIMEOUT_MS = 40_000;
@@ -28,9 +35,12 @@ const TIMEOUT_MS = 40_000;
 export const isChatGpt = (grant: Pick<Grant, 'redirect'>) =>
   URL.canParse(grant.redirect) && new URL(grant.redirect).origin === 'https://chatgpt.com';
 
-function fileUrl(value: string, base?: URL): URL {
+/** Where to fetch a link from, and the host it named. */
+function fileUrl(value: string, base?: URL): { url: URL; given: string } {
   check(URL.canParse(value, base), 'its download_url is not a link');
   const url = new URL(value, base);
+  const given = url.hostname;
+  url.hostname = given.replace(STORAGE_HOST, '$1.oaiusercontent.com');
   const allowed =
     url.protocol === 'https:' &&
     !url.port &&
@@ -38,24 +48,33 @@ function fileUrl(value: string, base?: URL): URL {
     !url.password &&
     FILE_HOST.test(url.hostname);
   // The host alone: the rest of the link is a credential.
-  if (!allowed) console.warn('[cloud-sync] chat file host refused', url.hostname);
+  if (!allowed) console.warn('[cloud-sync] chat file host refused', given);
   check(allowed, 'its download_url is not a ChatGPT file');
-  return url;
+  return { url, given };
 }
 
 /** The file's bytes, or an InputError saying why not. */
 async function download(link: string, signal: AbortSignal): Promise<ArrayBuffer> {
-  let url = fileUrl(link);
+  // The files before this one can use up the time: then it was never asked for.
+  signal.throwIfAborted();
+  let { url, given } = fileUrl(link);
+  // The host as named, never the link, which is a credential.
+  const notSent = (reason: unknown) =>
+    console.warn('[cloud-sync] chat file not sent', given, reason);
   for (let hop = 0; ; hop++) {
-    const res = await fetch(url, { redirect: 'manual', signal });
+    const res = await fetch(url, { redirect: 'manual', signal }).catch((error: unknown) => {
+      notSent(error instanceof Error ? error.name : 'unknown');
+      throw error;
+    });
     if (res.status >= 300 && res.status < 400) {
       const next = res.headers.get('location');
       await res.body?.cancel();
       check(next && hop < MAX_REDIRECTS, 'ChatGPT did not send it');
-      url = fileUrl(next, url);
+      ({ url, given } = fileUrl(next, url));
       continue;
     }
     if (!res.ok || !res.body) {
+      notSent(res.status);
       await res.body?.cancel();
       throw new InputError('ChatGPT did not send it; its link may have expired');
     }

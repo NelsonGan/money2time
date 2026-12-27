@@ -371,6 +371,55 @@ test('a chat file whose store fails keeps its record, so the sweep deletes what 
   assert.equal(f.media.size, 0);
 });
 
+test('a link to OpenAI’s storage account is fetched through OpenAI’s own domain', async (t) => {
+  const { f, call } = await setup(t, { callback: chatgpt });
+  const path = '/files/1/raw?se=2026&sig=a%2Bb%3D';
+  const storage = 'https://oaisdmntprindiasocentral.blob.core.windows.net' + path;
+  const asked = fileHost(t, {
+    ['https://sdmntprindiasocentral.oaiusercontent.com' + path]: () => new Response(pdf),
+    'https://files.oaiusercontent.com/moved': redirectTo(storage),
+  });
+  const result = await call('upload_chat_files', {
+    files: [file(storage, 'a.pdf'), file('https://files.oaiusercontent.com/moved', 'b.pdf')],
+  });
+  // The signed link is a credential: the record holds only its own id.
+  const records = f.auth.prepare('SELECT link FROM mcp_uploads').all();
+  assert.ok(records.length === 2 && records.every(({ link }) => /^chat:/.test(String(link))));
+  assert.equal(result.files.length, 2);
+  assert.equal(f.media.size, 2);
+  // Azure sells the account names, so the storage host itself is never asked.
+  assert.ok(asked.every(({ url }) => new URL(url).hostname.endsWith('.oaiusercontent.com')));
+});
+
+test('a chat file that does not arrive is logged under the host ChatGPT named, not the link', async (t) => {
+  const { refusal } = await setup(t, { callback: chatgpt });
+  fileHost(t, {
+    'https://files.oaiusercontent.com/moved': redirectTo(
+      'https://oaisdmntprwestus.blob.core.windows.net/a?sig=secret',
+    ),
+    'https://sdmntprnowhere.oaiusercontent.com/a?sig=secret': () => {
+      throw new TypeError('fetch failed');
+    },
+    'https://sdmntprwestus.oaiusercontent.com/a?sig=secret': () =>
+      new Response('', { status: 403 }),
+  });
+  const logged: unknown[][] = [];
+  t.mock.method(console, 'warn', (...line: unknown[]) => logged.push(line.slice(0)));
+  const storage = (account: string) => account + '.blob.core.windows.net';
+  const ask = (url: string) => refusal('upload_chat_files', { files: [file(url)] });
+  await ask(`https://${storage('oaisdmntprnowhere')}/a?sig=secret`);
+  await ask(`https://${storage('oaisdmntprwestus')}/a?sig=secret`);
+  await ask('https://files.oaiusercontent.com/moved');
+  await ask(`http://${storage('oaisdmntprwestus')}/a?sig=secret`);
+  assert.deepEqual(logged, [
+    ['[cloud-sync] chat file not sent', storage('oaisdmntprnowhere'), 'TypeError'],
+    ['[cloud-sync] chat file not sent', storage('oaisdmntprwestus'), 403],
+    // After a redirect, the host that failed and not the one that sent us there.
+    ['[cloud-sync] chat file not sent', storage('oaisdmntprwestus'), 403],
+    ['[cloud-sync] chat file host refused', storage('oaisdmntprwestus')],
+  ]);
+});
+
 test('nothing but ChatGPT’s file host is fetched, at first or after a redirect', async (t) => {
   const { f, refusal } = await setup(t, { callback: chatgpt });
   const loop = 'https://files.oaiusercontent.com/loop';
@@ -388,6 +437,10 @@ test('nothing but ChatGPT’s file host is fetched, at first or after a redirect
     'https://evil-oaiusercontent.com/a',
     'https://169.254.169.254/latest',
     'file:///etc/passwd',
+    'https://someone.blob.core.windows.net/a',
+    'https://evil.oaisdmntprwestus.blob.core.windows.net/a',
+    'https://oaisdmntprwestus.blob.core.windows.net.evil.example/a',
+    'http://oaisdmntprwestus.blob.core.windows.net/a',
   ];
   for (const url of refused)
     assert.match(await refusal('upload_chat_files', { files: [file(url)] }), /not a ChatGPT file/);
