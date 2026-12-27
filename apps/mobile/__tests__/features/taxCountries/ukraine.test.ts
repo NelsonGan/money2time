@@ -138,3 +138,7 @@ it('taxes a profession on its profit, 18% and the levy', () => {
   });
   expect(estimate.taxPayable).toBe(300_000 * 0.23);
 });
+
+it('has income from abroad declared by the end of April', () => {
+  expect(ukraine.filing(2026, { abroad: true }).dueDate).toBe('2027-04-30');
+});

@@ -178,3 +178,25 @@ it('takes support for a former spouse off income, up to its limit', () => {
   // The €36 lump sum for special expenses goes with it.
   expect(de(pay).chargeableIncome - estimate.chargeableIncome).toBe(13_805 - 36);
 });
+
+it('sets a shop’s trade tax against its income tax', () => {
+  const shop = (hebesatz: number) =>
+    de({
+      answers: { incomeTypes: ['business'], hebesatz },
+      claims: { business_income: 60_000 },
+    });
+  // 3.5% of what is above 24,500, four times over.
+  expect(shop(400).extras?.find(({ key }) => key === 'de_trade_tax')?.amount).toBe(4_970);
+  expect(shop(400).taxPayable).toBeCloseTo(shop(0).taxPayable, 0);
+  expect(shop(0).extras?.find(({ key }) => key === 'de_trade_tax')?.amount).toBe(0);
+});
+
+it('leaves part of rent out from 65', () => {
+  const taxed = (turned64: string) =>
+    de({
+      answers: { incomeTypes: ['rental'], turned64 },
+      claims: { rental_income: 9_000 },
+      income: { other: 20_000 },
+    }).chargeableIncome;
+  expect(taxed('no') - taxed('2020')).toBe(722);
+});

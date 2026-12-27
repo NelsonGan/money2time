@@ -26,7 +26,8 @@ interface FranceFigures extends TaxYearFigures {
   rebate: readonly [number, number];
   /** Taken off pay, and off pensions, instead of real costs. */
   pay: { least: number; most: number };
-  pensions: { least: number; most: number };
+  /** `most` for retirement pensions; `usual` for maintenance received. */
+  pensions: { least: number; most: number; usual: number };
   dependant: number;
   /** From 65, or disabled: the allowance in full, then half, up to these incomes. */
   elder: readonly (readonly [upTo: number, amount: number])[];
@@ -58,7 +59,7 @@ const Y2026: FranceFigures = {
   share: { half: 1_847, parent: 4_356, alone: 1_103, disabled: 1_841, widowed: 2_055 },
   rebate: [915, 1_513],
   pay: { least: 520, most: 14_875 },
-  pensions: { least: 464, most: 1_000 },
+  pensions: { least: 464, most: 1_000, usual: 4_537 },
   dependant: 7_006,
   elder: [
     [18_060, 2_885],
@@ -79,7 +80,7 @@ const Y2027: FranceFigures = {
 
 /** The taxed part of a small business's receipts, by its trade; real books count as they are. */
 const MICRO = { goods: 0.29, services: 0.5, professions: 0.66, books: null };
-const LETTING = { bare: 0.7, furnished: 0.5, books: null };
+const LETTING = { bare: 0.7, furnished: 0.5, books: null, furnishedBooks: null };
 const OVERSEAS = { mainland: [0, 0], islands: [0.3, 2_450], guyane: [0.4, 4_050] } as const;
 
 /** France (DGFiP): one household's return, with the family quotient. */
@@ -118,10 +119,19 @@ export const france = defineCountry({
           when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('business'),
         },
         {
+          key: 'maintenance',
+          copy: 'fr_maintenance_received',
+          type: 'number',
+          unit: 'money',
+          initial: 0,
+          max: 1_000_000,
+        },
+        { key: 'firstHire', copy: 'fr_first_hire', type: 'yes_no', initial: false },
+        {
           key: 'letting',
           copy: 'fr_letting',
           type: 'choice',
-          options: ['bare', 'furnished', 'books'],
+          options: ['bare', 'furnished', 'books', 'furnishedBooks'],
           initial: 'bare',
           when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('rental'),
         },
@@ -193,11 +203,14 @@ export const france = defineCountry({
     const flat = (pay: number) =>
       Math.min(pay, Math.max(y.pay.least, Math.min(y.pay.most, Math.round(pay * 0.1))));
     const ten = (c: TaxContext) => flat(c.income.salary) + flat(c.income.spouse);
-    const pensionTen = (c: TaxContext) =>
-      Math.min(
-        c.income.other,
-        between(y.pensions.least, Math.round(c.income.other * 0.1), y.pensions.most),
-      );
+    /** The low limit is for retirement pensions alone, not for maintenance received. */
+    const pensionTen = (c: TaxContext) => {
+      const upkeep = Math.min(a.maintenance, c.income.other);
+      const tenth =
+        Math.min(y.pensions.most, 0.1 * (c.income.other - upkeep)) +
+        Math.min(y.pensions.usual, 0.1 * upkeep);
+      return Math.min(c.income.other, Math.max(y.pensions.least, Math.round(tenth)));
+    };
     const trading = (c: TaxContext) => {
       const share = MICRO[a.trade];
       const received = c.claimed('business_income');
@@ -208,8 +221,10 @@ export const france = defineCountry({
     };
     const letting = (c: TaxContext) => {
       const share = LETTING[a.letting];
-      // A loss on rent does too, up to 10,700.
-      return share === null ? Math.max(-10_700, c.rentalNet) : share * c.claimed('rental_income');
+      // A loss on rent does too, up to 10,700, but not on a furnished one (CGI 156, I-1° ter).
+      return share === null
+        ? Math.max(a.letting === 'furnishedBooks' ? 0 : -10_700, c.rentalNet)
+        : share * c.claimed('rental_income');
     };
 
     /** A tenth of what one person earned, with more for a business on its books. */
@@ -329,7 +344,9 @@ export const france = defineCountry({
     const homeCap =
       a.disabled > 0
         ? 20_000
-        : Math.min(15_000, 12_000 + 1_500 * (a.children + a.elders) + 750 * a.shared);
+        : // 3,000 more in the first year someone hires help themselves.
+          Math.min(15_000, 12_000 + 1_500 * (a.children + a.elders) + 750 * a.shared) +
+          (a.firstHire ? 3_000 : 0);
     // Shared custody halves the limit of a child.
     const cared = Math.min(a.under6, a.children) + 0.5 * Math.max(0, a.under6 - a.children);
     const paidBack: TaxLine[] = [
@@ -459,7 +476,7 @@ export const france = defineCountry({
       base: (c) => usual(c).net - usual(c).elder,
       compute: (c) => {
         const levies = Math.round(
-          Math.max(0, letting(c)) * (a.letting === 'furnished' ? 0.186 : 0.172),
+          Math.max(0, letting(c)) * (a.letting === 'bare' || a.letting === 'books' ? 0.172 : 0.186),
         );
         const settle = (costs: number, dues: number) => {
           const { net, elder } = taxable(c, costs);

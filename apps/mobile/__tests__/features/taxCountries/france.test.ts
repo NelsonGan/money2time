@@ -157,3 +157,34 @@ it('takes payments on account by the month, on rent too', () => {
   // 15 February 2026 is a Sunday.
   expect(dates.slice(0, 3)).toEqual(['2026-01-15', '2026-02-16', '2026-03-16']);
 });
+
+it('keeps a loss on furnished rent apart, with the higher levies on a profit', () => {
+  const answers = { incomeTypes: ['salary', 'rental'], letting: 'furnishedBooks' };
+  const loss = fr({
+    answers,
+    income: { salary: 50_000 },
+    claims: { rental_income: 9_000, rental_expense: 15_000 },
+  });
+  expect(loss.taxPayable).toBe(6_452);
+});
+
+it('holds only a retirement pension to the low limit of the ten percent', () => {
+  const estimate = fr({
+    answers: { status: 'single', children: 2, maintenance: 24_000 },
+    income: { salary: 30_000, other: 24_000 },
+  });
+  const without = fr({
+    answers: { status: 'single', children: 2 },
+    income: { salary: 30_000, other: 24_000 },
+  });
+  expect(estimate.chargeableIncome).toBe(without.chargeableIncome - 1_400);
+});
+
+it('counts 15,000 of help in the first year of hiring it', () => {
+  const estimate = fr({
+    answers: { firstHire: true },
+    income: { salary: 60_000 },
+    claims: { fr_home_help: 15_000 },
+  });
+  expect(estimate.taxPayable).toBe(1_652);
+});

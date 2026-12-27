@@ -98,7 +98,7 @@ it('limits gifts by the income on the scale, without dividends taxed apart', () 
 
 it('gives a couple of 70 their own exemption when one income is taxed apart', () => {
   const estimate = tw({
-    answers: { married: true, over70: 2, inCare: 1 },
+    answers: { married: true, couple70: true, over70: 2, inCare: 1 },
     income: { salary: 1_750_000, spouse: 1_750_000 },
   });
   expect(estimate.taxPayable).toBe(189_520);
@@ -111,4 +111,14 @@ it('shows no rent once an income is taxed at 20%', () => {
     ).allowed;
   expect(rent(1_200_000)).toBe(180_000);
   expect(rent(2_025_000)).toBe(0);
+});
+
+it('taxes the one of 70 apart when that is the only one', () => {
+  const tax = (inCare: number) =>
+    tw({
+      answers: { married: true, couple70: true, over70: 1, inCare },
+      income: { salary: 1_750_000, spouse: 1_750_000 },
+    }).taxPayable;
+  expect(tax(0)).toBe(217_180);
+  expect(tax(1)).toBe(195_580);
 });

@@ -103,6 +103,7 @@ export const ukraine = defineCountry({
           initial: 'job',
           when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('salary'),
         },
+        { key: 'abroad', copy: 'ua_abroad', type: 'yes_no', initial: false },
         {
           key: 'displaced',
           copy: 'ua_displaced',
@@ -251,8 +252,9 @@ export const ukraine = defineCountry({
     // (art. 177.5.1, 57.1), everyone else before 1 August (art. 179.7). On the
     // single tax there is a return of its own, 40 days after the last quarter.
     const general = trade === 'general';
-    const must = general || trade === 'professional' || a.incomeTypes.includes('rental');
-    const singleOnly = trade === 'single' && a.incomeTypes.length === 1;
+    const must =
+      general || trade === 'professional' || a.incomeTypes.includes('rental') || a.abroad;
+    const singleOnly = trade === 'single' && a.incomeTypes.length === 1 && !a.abroad;
     const pays = general
       ? [`${y.year}-04-19`, `${y.year}-07-19`, `${y.year}-10-19`]
       : trade === 'single'

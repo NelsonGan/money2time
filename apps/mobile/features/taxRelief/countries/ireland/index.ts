@@ -166,6 +166,16 @@ export const ireland = defineCountry({
           when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('rental'),
         },
         {
+          key: 'sideIncome',
+          copy: 'ie_side_income',
+          type: 'yes_no',
+          initial: true,
+          when: (a) =>
+            Array.isArray(a.incomeTypes) &&
+            !a.incomeTypes.includes('business') &&
+            (a.incomeTypes.includes('rental') || a.incomeTypes.includes('investment')),
+        },
+        {
           key: 'welfare',
           copy: 'ie_welfare',
           type: 'number',
@@ -173,7 +183,23 @@ export const ireland = defineCountry({
           initial: 0,
           max: 100_000,
         },
+        {
+          key: 'spouseWelfare',
+          copy: 'ie_spouse_welfare',
+          type: 'number',
+          unit: 'money',
+          initial: 0,
+          max: 100_000,
+          when: (a) => a.status === 'joint',
+        },
         { key: 'medicalCard', copy: 'ie_medical_card', type: 'yes_no', initial: false },
+        {
+          key: 'spouseCard',
+          copy: 'ie_spouse_card',
+          type: 'yes_no',
+          initial: false,
+          when: (a) => a.status === 'joint',
+        },
       ],
     },
     {
@@ -229,6 +255,8 @@ export const ireland = defineCountry({
     const earnings = (c: TaxContext) => c.income.salary + Math.max(0, c.businessNet);
     /** The State pension and other taxed welfare: no USC or PRSI on it, but the employee credit. */
     const welfare = (_: TaxContext) => a.welfare;
+    /** The spouse's pay and welfare: USC is on the pay alone. */
+    const theirs = (c: TaxContext) => (joint ? c.income.spouse + a.spouseWelfare : 0);
     const tuitionOff = a.partTime ? TUITION_OFF.part : TUITION_OFF.full;
     const dividends = (c: TaxContext) => c.claimed('ie_dividends');
     const unearned = (c: TaxContext) => Math.max(0, c.rentalNet) + dividends(c) + c.income.other;
@@ -348,7 +376,7 @@ export const ireland = defineCountry({
 
     const workCredit = (c: TaxContext) =>
       Math.min(y.work, 0.2 * (earnings(c) + welfare(c))) +
-      (joint ? Math.min(y.work, 0.2 * c.income.spouse) : 0);
+      (joint ? Math.min(y.work, 0.2 * theirs(c)) : 0);
     /** Half of what a home carer, the one who earns less, makes above 7,200 comes off the credit. */
     const carerCredit = (c: TaxContext) => {
       const carer = Math.min(earnings(c) + unearned(c), c.income.spouse);
@@ -389,18 +417,18 @@ export const ireland = defineCountry({
           : []),
       ],
       joint,
-      answered: a.welfare,
+      answered: a.welfare + a.spouseWelfare,
       compute: (c) => {
         const off = sum(income.map((line) => c.value(line.key)));
         // A trading loss comes off the year's other income (s. 381).
         const loss = Math.max(0, -c.businessNet);
         const own = Math.max(0, earnings(c) + welfare(c) + unearned(c) - loss - off);
-        const chargeable = own + (joint ? c.income.spouse : 0);
+        const chargeable = own + theirs(c);
         const given =
           sum([...credits, ...fixed].map((line) => c.value(line.key))) +
           workCredit(c) +
           landlord(c);
-        const lower = Math.min(own, c.income.spouse);
+        const lower = Math.min(own, theirs(c));
         const settle = (band: number, more: number) => {
           const gross = throughBands(chargeable, [
             [band, 0.2],
@@ -415,7 +443,7 @@ export const ireland = defineCountry({
         let best = carer.gross - carer.used < usual.gross - usual.used ? carer : usual;
 
         // From 65: nothing up to a limit, then at most 40% of what is above it.
-        const total = earnings(c) + welfare(c) + unearned(c) + (joint ? c.income.spouse : 0);
+        const total = earnings(c) + welfare(c) + unearned(c) + theirs(c);
         const forWork = ['ie_pension', 'ie_flat_rate', 'ie_remote', 'ie_work_costs'];
         const measured =
           total - loss - sum([...forWork, 'ie_maintenance'].map((key) => c.value(key)));
@@ -429,7 +457,7 @@ export const ireland = defineCountry({
         const usc =
           uscOn(uscBase, a.age === '70plus' || a.medicalCard) +
           0.03 * Math.max(0, uscBase - c.income.salary - 100_000) +
-          (joint ? uscOn(c.income.spouse, false) : 0);
+          (joint ? uscOn(c.income.spouse, a.spouseCard) : 0);
         // A PAYE worker's PRSI is final in payroll; Form 11 charges it on the
         // rest: with a least of 650 for the self-employed (class S), without
         // one on an employee's other income (class K), and never on a pensioner.
@@ -458,7 +486,10 @@ export const ireland = defineCountry({
     };
   },
   filing: (y, a) => {
-    const selfAssessed = a.incomeTypes.some((type) => type !== 'salary');
+    // A little beside pay goes on the PAYE return, with the tax taken through credits.
+    const selfAssessed =
+      a.incomeTypes.includes('business') ||
+      (a.sideIncome && a.incomeTypes.some((type) => type !== 'salary'));
     return {
       form: selfAssessed ? 'Form 11' : 'PAYE Income Tax Return',
       url: selfAssessed ? 'https://www.ros.ie' : 'https://www.revenue.ie/myaccount',

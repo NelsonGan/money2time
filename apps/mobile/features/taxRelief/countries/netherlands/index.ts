@@ -20,6 +20,8 @@ type ByAge = readonly [under: number, over: number];
 interface NetherlandsFigures extends TaxYearFigures {
   /** Where the second and third rate start, and the tax up to there. */
   bands: { first: number; second: number; rates: readonly [number, number]; upTo: ByAge };
+  /** The longer first band of people born before 1946. */
+  bornBefore1946: { first: number; upTo: ByAge };
   /** The rate deductions stop at, below the top one. */
   adjustment: number;
   general: { most: ByAge; fall: ByAge; from: number };
@@ -66,6 +68,7 @@ const Y2026: NetherlandsFigures = {
   // The return has to arrive before 1 May.
   due: '2027-04-30',
   bands: { first: 38_883, second: 78_426, rates: [0.081, 0.3756], upTo: [3_149, 18_001] },
+  bornBefore1946: { first: 41_123, upTo: [3_330, 17_341] },
   adjustment: 0.1194,
   general: { most: [3_115, 1_556], fall: [0.06398, 0.03195], from: 29_736 },
   labour: {
@@ -110,6 +113,7 @@ const Y2027: NetherlandsFigures = {
   opens: '2028-03-01',
   due: '2028-04-30',
   bands: { first: 39_337, second: 80_819, rates: [0.0819, 0.3802], upTo: [3_221, 18_992] },
+  bornBefore1946: { first: 41_763, upTo: [3_420, 18_269] },
   adjustment: 0.1148,
   general: { most: [3_164, 1_585], fall: [0.0634, 0.03174], from: 30_910 },
   labour: {
@@ -170,6 +174,13 @@ export const netherlands = defineCountry({
       questions: [
         RESIDENT,
         { key: 'pensioner', copy: 'nl_pensioner', type: 'yes_no', initial: false },
+        {
+          key: 'born1945',
+          copy: 'nl_born_1945',
+          type: 'yes_no',
+          initial: false,
+          when: (a) => a.pensioner === true,
+        },
         incomeQuestion(['salary', 'business']),
         {
           key: 'hours',
@@ -208,6 +219,13 @@ export const netherlands = defineCountry({
           unit: 'money',
           initial: 0,
           max: 10_000_000,
+          when: (a) => a.partner === true,
+        },
+        {
+          key: 'partnerPensioner',
+          copy: 'nl_partner_pensioner',
+          type: 'yes_no',
+          initial: false,
           when: (a) => a.partner === true,
         },
         { key: 'youngChild', copy: 'nl_young_child', type: 'yes_no', initial: false },
@@ -280,7 +298,9 @@ export const netherlands = defineCountry({
         : []),
       statement('nl_annuity', 'retirement', a.annuityRoom || y.annuity, {
         // Without the room from the calculator, at most what the income builds up.
-        ...(a.annuityRoom ? {} : { capOf: (c: TaxContext) => 0.3 * above(work(c), y.annuityFree) }),
+        ...(a.annuityRoom
+          ? {}
+          : { capOf: (c: TaxContext) => 0.3 * above(work(c) + c.income.other, y.annuityFree) }),
         official: 'Uitgaven voor inkomensvoorzieningen: lijfrente',
         law: 'Wet IB 2001 art. 3.127',
       }),
@@ -312,7 +332,7 @@ export const netherlands = defineCountry({
     };
     /** Medicine and aids count for more on a modest income. */
     const raised = (c: TaxContext) =>
-      base(c) > y.medical.raisedUpTo ? 1 : a.pensioner ? 2.13 : 1.4;
+      base(c) > y.medical.raisedUpTo ? 1 : a.pensioner || a.partnerPensioner ? 2.13 : 1.4;
     const personal: TaxLine[] = [
       expense('nl_medical', 'medical-bag', null, {
         floorOf: medicalFloor,
@@ -427,7 +447,8 @@ export const netherlands = defineCountry({
       ],
       compute: (c) => {
         const due = taxable(c);
-        const { first, second, rates, upTo } = y.bands;
+        const { second, rates } = y.bands;
+        const { first, upTo } = a.born1945 ? y.bornBefore1946 : y.bands;
         const incomeTax =
           due <= first
             ? rates[0] * due

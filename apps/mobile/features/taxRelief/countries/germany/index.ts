@@ -118,6 +118,14 @@ const covered = (pay: number, ceiling: number, miniJob: number) => {
 /** State allowances for a Riester contract: one's own, and one for each child. */
 const RIESTER = { most: 2_100, own: 175, child: 300 };
 
+/** Share and most of the age relief, by the year of turning 64: the least of each range. */
+const AGE_RELIEF = {
+  no: [0, 0],
+  '2015': [0.224, 1_064],
+  '2020': [0.152, 722],
+  '2025': [0.128, 608],
+} as const;
+
 /** Germany (Finanzamt): income tax, solidarity surcharge and church tax. */
 export const germany = defineCountry({
   code: 'DE',
@@ -145,6 +153,23 @@ export const germany = defineCountry({
           initial: 'single',
         },
         incomeQuestion(['salary', 'business', 'rental']),
+        {
+          key: 'hebesatz',
+          copy: 'de_hebesatz',
+          type: 'number',
+          unit: 'percent',
+          initial: 0,
+          max: 900,
+          when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('business'),
+        },
+        {
+          key: 'turned64',
+          copy: 'de_turned_64',
+          type: 'choice',
+          options: ['no', '2015', '2020', '2025'],
+          names: { '2015': '≤ 2015', '2020': '2016-2020', '2025': '2021-2025' },
+          initial: 'no',
+        },
         {
           key: 'church',
           copy: 'de_church',
@@ -382,6 +407,12 @@ export const germany = defineCountry({
       return beside <= 410 ? beside : Math.max(0, 820 - beside);
     };
     const parentRelief = a.singleParent ? 4_260 + 240 * (a.children - 1) : 0;
+    /** Altersentlastungsbetrag: a share of pay, profit and rent, less for every later year (§ 24a). */
+    const ageRelief = (c: TaxContext) => {
+      const [share, most] = AGE_RELIEF[a.turned64];
+      const looked = c.income.salary + Math.max(0, c.businessNet + c.rentalNet);
+      return Math.min(most, Math.ceil(share * looked));
+    };
     /** Total income (Gesamtbetrag der Einkünfte), which the limits below look at. */
     const total = (c: TaxContext) =>
       Math.max(
@@ -395,7 +426,8 @@ export const germany = defineCountry({
           c.businessNet +
           c.rentalNet +
           c.income.other -
-          parentRelief,
+          parentRelief -
+          ageRelief(c),
       );
     const burden = (c: TaxContext) => {
       const rates =
@@ -567,22 +599,31 @@ export const germany = defineCountry({
         const paid = c.value('de_riester');
         const granted = RIESTER.own + RIESTER.child * a.children;
         const churchRate = { none: 0, south: 0.08, other: 0.09 }[a.church];
+        // Trade tax above 24,500 of profit, and four times its base off the income tax (§ 35).
+        const tradeBase = a.hebesatz
+          ? 0.035 * Math.max(0, floorTo(c.businessNet, 100) - 24_500)
+          : 0;
+        const tradeTax = (tradeBase * a.hebesatz) / 100;
         const settle = (riester: boolean) => {
           const income = taxable(c) - (riester ? paid + granted : 0);
           const counted = childAllowances(c, income);
           const chargeable = Math.max(0, income - counted * allowance);
           const gross = onScale(c, chargeable);
           const given = sum([...credits, party].map((line) => c.value(line.key)));
-          const used = Math.min(gross, given);
+          const earned = c.total > 0 ? Math.max(0, c.businessNet) / c.total : 0;
+          const trade = Math.min(4 * tradeBase, tradeTax, gross * Math.min(1, earned));
+          const used = Math.min(gross, given + trade);
 
           // Surcharge and church tax are on the tax with every child's allowance.
           const measure = Math.max(0, onScale(c, income - a.children * allowance) - given);
           const limit = 20_350 * two;
-          const surcharge =
-            measure <= limit ? 0 : Math.min(0.055 * measure, 0.119 * (measure - limit));
+          // The trade credit lowers the surcharge, not church tax.
+          const left = Math.max(0, measure - trade);
+          const surcharge = left <= limit ? 0 : Math.min(0.055 * left, 0.119 * (left - limit));
           const extras = [
             { key: 'de_child_benefit', amount: counted * benefit },
             { key: 'de_riester', amount: riester ? granted : 0 },
+            { key: 'de_trade_tax', amount: floorTo(tradeTax, 0.01) },
             { key: 'surcharge', amount: floorTo(surcharge, 0.01) },
             { key: 'church', amount: floorTo(churchRate * measure, 0.01) },
           ];

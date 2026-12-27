@@ -84,7 +84,7 @@ const en = {
   tw_other_income:
     'The taxed part of a pension and other income on your return, your spouse’s too. Of writing and lecture fees, 70% of what is above NT$180,000 counts. Interest and dividends have rows of their own.',
   de_other_income:
-    'The taxed part of a pension (Besteuerungsanteil), royalties and income from abroad. Leave out interest and dividends: they are taxed apart.',
+    'The taxed part of a pension (Besteuerungsanteil) less €102, royalties and income from abroad. Leave out interest and dividends: they are taxed apart.',
   kr_other_income:
     'A public pension after its own deduction (연금소득공제), royalties and other income taxed with your pay. Leave out interest and dividends: they are taxed apart.',
   th_other_income:
@@ -509,6 +509,9 @@ const en = {
       title: 'Cost rate of your freelance work',
       info: 'Without books, a standard share counts as costs: 20% for agents and programmers, 30% for lawyers, 35% for accountants, 45% for performers. Real costs count when higher.',
     },
+    tw_couple_70: {
+      title: 'Is one of you 70 or older?',
+    },
     tw_rents: {
       title: 'Do you rent your home?',
       info: 'The household must not own a home, unless you rent elsewhere for work, study or treatment. Rent stops counting once any income is taxed at 20%.',
@@ -557,6 +560,16 @@ const en = {
     ie_landlord: {
       title: 'Do you get Rental Income Relief?',
       info: 'For lets registered with the RTB that you keep letting for four years.',
+    },
+    ie_side_income: {
+      title: 'Is what you earn beside your pay above €5,000 after costs, or €30,000 before?',
+      info: 'Then you file Form 11. Below that Revenue takes the tax through your credits.',
+    },
+    ie_spouse_welfare: {
+      title: 'Your spouse’s State pension or other taxed welfare',
+    },
+    ie_spouse_card: {
+      title: 'Is your spouse 70 or older, or do they have a full medical card?',
     },
     ie_medical_card: {
       title: 'Do you have a full medical card?',
@@ -693,6 +706,16 @@ const en = {
         joint: 'Together with my spouse',
       },
     },
+    de_hebesatz: {
+      title: 'Trade tax rate of your town (Hebesatz)',
+      info: 'On your trade tax bill, 400% for example. Leave 0 for a freelance profession, which pays none.',
+    },
+    de_turned_64: {
+      title: 'In which year did you turn 64?',
+      options: {
+        no: 'Not yet, or this year',
+      },
+    },
     de_church: {
       title: 'Do you pay church tax?',
       options: {
@@ -745,13 +768,22 @@ const en = {
         books: 'Real costs (régime réel)',
       },
     },
+    fr_maintenance_received: {
+      title: 'Maintenance you received',
+      info: 'Of your other income, what came as a pension alimentaire. The low limit of the ten percent is for retirement pensions only.',
+    },
+    fr_first_hire: {
+      title: 'Is this the first year you hire help at home yourself?',
+      info: 'Then €3,000 more of it counts.',
+    },
     fr_letting: {
       title: 'How is your rent taxed?',
       info: 'A set part of the rent is taxed, whatever you spent: up to €15,000 a year unfurnished, €83,600 furnished.',
       options: {
         bare: 'Unfurnished, micro-foncier',
         furnished: 'Furnished, micro-BIC',
-        books: 'Real costs (régime réel)',
+        books: 'Unfurnished, real costs (régime réel)',
+        furnishedBooks: 'Furnished, real costs (régime réel)',
       },
     },
     fr_home: {
@@ -795,7 +827,13 @@ const en = {
     },
     nl_annuity_room: {
       title: 'Annuity room (jaarruimte)',
-      info: 'From the Belastingdienst’s calculator. At 0, only the legal maximum applies.',
+      info: 'From the Belastingdienst’s calculator. At 0, it is 30% of your income above a set amount; with a pension at work your room is smaller.',
+    },
+    nl_born_1945: {
+      title: 'Were you born before 1946?',
+    },
+    nl_partner_pensioner: {
+      title: 'Has your partner reached state pension age (AOW)?',
     },
     nl_partner: {
       title: 'Do you have a fiscal partner?',
@@ -1206,6 +1244,10 @@ const en = {
         professional: 'Independent profession',
       },
     },
+    ua_abroad: {
+      title: 'Do you have income from abroad?',
+      info: 'Then you have to file by 30 April.',
+    },
     ua_work: {
       title: 'What pays your salary?',
       info: 'Pay for service (грошове забезпечення) gives no tax rebate.',
@@ -1380,6 +1422,10 @@ const en = {
     au_partner_senior: {
       title: 'Does your partner qualify for the Age Pension too?',
       info: 'What your partner does not use of the seniors offset then passes to you.',
+    },
+    es_loyal_giver: {
+      title: 'Did you give the same bodies as much in each of the last two years?',
+      info: 'Then 45% of a gift above €250 comes off your tax, not 40%.',
     },
     es_disability: {
       title: 'Do you have a disability certificate?',
@@ -2861,7 +2907,7 @@ const en = {
     },
     de_second_home: {
       title: 'Second home for work',
-      allowed: 'Rent, charges and one trip home a week',
+      allowed: 'Rent and charges, up to €1,000 a month\nOne trip home a week',
       not_allowed: 'A main home with your parents where you share no costs',
     },
     de_union: {
@@ -2917,7 +2963,8 @@ const en = {
     },
     de_medical: {
       title: 'Medical costs',
-      allowed: 'Dentist, prescribed medicine, glasses and care home',
+      allowed:
+        'Dentist, prescribed medicine, glasses and care home\nA set €900 for travel with a degree of 80, or 70 with mark G; €4,500 with aG, H, Bl or TBl',
       not_allowed: 'What your insurance paid\nDiet food and divorce costs',
     },
     de_support: {
@@ -2928,7 +2975,7 @@ const en = {
     de_household: {
       title: 'Help at home',
       allowed: 'Cleaner, gardener or carer, paid by transfer',
-      not_allowed: 'Materials\nCash',
+      not_allowed: 'Materials\nCash\nOf a helper on a mini-job, more than €2,550 a year',
     },
     de_craftsmen: {
       title: 'Craftsmen',
@@ -2938,7 +2985,7 @@ const en = {
     de_energy: {
       title: 'Energy renovation',
       allowed:
-        'The full cost of insulation, windows or heating: enter it again in each of the three years\nYour own home, over 10 years old',
+        'The full cost of insulation, windows or heating: enter it again in each of the three years, six sevenths of it in the third\nYour own home, over 10 years old',
       not_allowed: 'A home you let\nWork with public subsidies',
     },
     de_donations: {
@@ -2979,8 +3026,7 @@ const en = {
     },
     fr_home_help: {
       title: 'Help at home',
-      allowed:
-        'Cleaning, tutoring or childcare in your home\nThe first year you hire someone yourself, up to €3,000 more',
+      allowed: 'Cleaning, tutoring or childcare in your home',
       not_allowed:
         'Cash\nA credit already taken off your bill\nMore than €5,000 of gardening, €3,000 of IT help or €500 of small repairs',
     },
@@ -3307,7 +3353,7 @@ const en = {
     it_furniture: {
       title: 'Furniture & appliances',
       allowed: 'Bought for a home you renovate: enter the full cost again in each of the ten years',
-      not_allowed: 'Without a renovation\nCash',
+      not_allowed: 'Without a renovation\nCash\nLarge appliances bought from 2027',
     },
     it_school: {
       title: 'School',
@@ -3837,7 +3883,8 @@ const en = {
     },
     dk_personal: {
       title: 'Personal allowance',
-      allowed: 'Everyone; what you do not use goes to your spouse',
+      allowed:
+        'Everyone; what you do not use goes to your spouse\nWhat your spouse does not use is not counted here',
     },
     dk_employment: {
       title: 'Employment deduction',
@@ -4501,7 +4548,7 @@ const en = {
     de_alimony: {
       title: 'Support for a former spouse',
       allowed:
-        'Maintenance, with their consent on Anlage U\nThe health insurance you pay for them, on top',
+        'Maintenance, with their consent on Anlage U\nTheir basic health insurance comes on top, not counted here',
       not_allowed: 'Child support\nOne lump sum',
     },
     it_alimony: {

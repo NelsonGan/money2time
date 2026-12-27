@@ -428,7 +428,8 @@ export const italy = defineCountry({
       {
         line: expense('it_renovation_other', 'apartment', 96_000, {
           ...tax,
-          rate: 0.036,
+          // Half for any home when it was paid before 2025.
+          rate: a.before2025.includes('renovation') ? 0.05 : 0.036,
           official: 'Recupero del patrimonio edilizio (E41)',
           law: 'TUIR art. 16-bis',
           more: true,

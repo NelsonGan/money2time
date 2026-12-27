@@ -103,6 +103,13 @@ export const taiwan = defineCountry({
       questions: [
         RESIDENT,
         { key: 'married', copy: 'tw_married', type: 'yes_no', initial: false },
+        {
+          key: 'couple70',
+          copy: 'tw_couple_70',
+          type: 'yes_no',
+          initial: false,
+          when: (a) => a.married === true,
+        },
         incomeQuestion(['salary', 'business', 'rental', 'investment']),
         {
           key: 'costRate',
@@ -248,8 +255,8 @@ export const taiwan = defineCountry({
     const itemisedTotal = (c: TaxContext) => sum(itemised.map((line) => c.value(line.key)));
     const taxOn = (net: number) => floorTo(throughBands(Math.max(0, net), y.bands));
 
-    /** Both of a couple are 70 or older when nobody else can be. */
-    const alone = a.married && a.over70 >= 2 && a.others === 0 ? y.higherExemption : y.exemption;
+    /** The exemption of the one of a couple who is taxed apart: more from 70. */
+    const alone = a.couple70 ? y.higherExemption : y.exemption;
 
     const settle = (
       c: TaxContext,

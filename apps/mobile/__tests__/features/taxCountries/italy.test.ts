@@ -181,3 +181,13 @@ it('has a landlord without pay settle by himself, twice a year in advance', () =
   expect(filing.schedule).toHaveLength(2);
   expect(italy.filing(2026, { incomeTypes: ['salary', 'rental'] }).schedule).toEqual([]);
 });
+
+it('gives half for a second home renovated before 2025', () => {
+  const estimate = it_({
+    answers: { ...milan, townFree: 0, before2025: ['renovation'] },
+    income: { salary: 45_000 },
+    claims: { it_renovation_other: 96_000 },
+  });
+  expect(estimate.line('it_renovation_other').value).toBe(4_800);
+  expect(estimate.taxPayable).toBe(7_858);
+});

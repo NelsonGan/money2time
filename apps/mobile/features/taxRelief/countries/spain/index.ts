@@ -149,6 +149,7 @@ export const spain = defineCountry({
           initial: false,
           when: (a) => Number(a.under3) > 0,
         },
+        { key: 'loyalGiver', copy: 'es_loyal_giver', type: 'yes_no', initial: false },
         {
           key: 'largeFamily',
           copy: 'es_large_family',
@@ -217,10 +218,12 @@ export const spain = defineCountry({
           ),
       );
 
-    const [hardRate, hardMost] = y.hardCosts;
+    // Ceuta has five points more in 2026 (RDL 43/2026).
+    const [hardRate, hardMost] =
+      y.year === 2026 && a.region === 'ceuta' ? ([0.15, 3_000] as const) : y.hardCosts;
     const business = (c: TaxContext) => {
       const profit = c.businessNet - Math.min(hardMost, hardRate * Math.max(0, c.businessNet));
-      const all = pay(c) + c.businessNet + c.rentalNet + c.income.other;
+      const all = pay(c) + c.businessNet + c.rentalNet + c.income.other + c.claimed('es_savings');
       // A small extra on a very low income (art. 32.2).
       const low = all < 12_000 ? 1_620 - 0.405 * Math.max(0, all - 8_000) : 0;
       return profit > 0 ? Math.max(0, profit - Math.max(0, low)) : profit;
@@ -406,7 +409,9 @@ export const spain = defineCountry({
       donation('es_donations', null, {
         ...tax,
         capShare: 0.1,
-        gives: (given) => 0.8 * Math.min(given, 250) + 0.4 * Math.max(0, given - 250),
+        // More for as much to the same bodies in both years before (Ley 49/2002, 19).
+        gives: (given) =>
+          0.8 * Math.min(given, 250) + (a.loyalGiver ? 0.45 : 0.4) * Math.max(0, given - 250),
         official: 'Donativos, Ley 49/2002 (0723)',
         law: 'Ley 35/2006 art. 68.3',
       }),

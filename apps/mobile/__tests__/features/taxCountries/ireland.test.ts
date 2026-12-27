@@ -167,3 +167,25 @@ it('leaves less of part-time fees out', () => {
   expect(credit(false)).toBe(130);
   expect(credit(true)).toBe(365);
 });
+
+it('taxes two State pensions with a credit each and no USC', () => {
+  const estimate = ie({
+    answers: {
+      status: 'joint',
+      age: '70plus',
+      welfare: 15_700,
+      spouseWelfare: 15_700,
+      spouseCard: true,
+    },
+    income: { salary: 22_000 },
+  });
+  expect(estimate.taxPayable).toBeCloseTo(2_449.82, 1);
+});
+
+it('leaves a little beside pay on the PAYE return', () => {
+  const answers = { incomeTypes: ['salary', 'investment'] };
+  expect(ireland.filing(2026, { ...answers, sideIncome: false }).form).toBe(
+    'PAYE Income Tax Return',
+  );
+  expect(ireland.filing(2026, { ...answers, sideIncome: true }).form).toBe('Form 11');
+});

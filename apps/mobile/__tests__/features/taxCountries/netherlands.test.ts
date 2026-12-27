@@ -130,3 +130,22 @@ it('counts a pension toward the top of the health contribution', () => {
   });
   expect(estimate.taxPayable).toBe(23_713);
 });
+
+it('gives people born before 1946 their longer first band', () => {
+  const tax = (year: number) =>
+    nl({ answers: { pensioner: true, born1945: true }, income: { other: 45_000 } }, year)
+      .taxPayable;
+  expect(tax(2026)).toBe(5_119);
+  expect(tax(2027)).toBe(4_934);
+});
+
+it('builds annuity room from benefits, and raises medicine for a retired partner', () => {
+  const annuity = nl({ income: { other: 45_000 }, claims: { nl_annuity: 3_000 } });
+  expect(annuity.taxPayable).toBe(12_739);
+  const medicine = nl({
+    answers: { partner: true, partnerIncome: 10_000, partnerPensioner: true },
+    income: { salary: 30_000 },
+    claims: { nl_medicine: 2_000 },
+  });
+  expect(medicine.taxPayable).toBe(940);
+});

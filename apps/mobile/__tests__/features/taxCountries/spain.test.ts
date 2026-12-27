@@ -127,3 +127,20 @@ it('taxes a pension like pay, without contributions or the low-wage credit', () 
   expect(estimate.line('es_flat_costs').allowed).toBe(2_000);
   expect(estimate.line('es_work_cut').allowed).toBeGreaterThan(3_500);
 });
+
+it('gives Ceuta’s freelancers 15% for costs hard to prove in 2026', () => {
+  const estimate = es({
+    answers: { region: 'ceuta', incomeTypes: ['business'] },
+    claims: { business_income: 15_000 },
+  });
+  expect(estimate.taxPayable).toBeCloseTo(553.2, 1);
+});
+
+it('gives a loyal donor 45% above 250', () => {
+  const estimate = es({
+    answers: { loyalGiver: true },
+    income: { salary: 30_000 },
+    claims: { es_donations: 600 },
+  });
+  expect(estimate.line('es_donations').value).toBe(357.5);
+});
