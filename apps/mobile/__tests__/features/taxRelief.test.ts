@@ -672,6 +672,11 @@ describe('reminders', () => {
       ['2027-06-16', '年度自行纳税申报表', '2027-06-30'],
       ['2027-06-27', '年度自行纳税申报表', '2027-06-30'],
     ]);
+    // Rent is still declared every month.
+    const rent = taxReminders([landlord], '2026-01-01', 99).filter(
+      ({ kind }) => kind === 'deadline',
+    );
+    expect(rent).toHaveLength(12);
   });
 
   it('knows which dates have nothing to pay', () => {

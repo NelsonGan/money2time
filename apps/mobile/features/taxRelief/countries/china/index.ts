@@ -391,7 +391,8 @@ export const china = defineCountry({
               { date: `${next}-03-31`, copy: { key: 'tax_country.cn_business_return' } },
             ]
           : []),
-        ...(onlyRent
+        // Beside pay too; a trader's own dates are what is listed otherwise.
+        ...(lets && !trader
           ? monthlyPayments(y.year, 15).map((payment) => ({
               ...payment,
               date: MOVED[payment.date] ?? payment.date,
