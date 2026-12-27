@@ -3408,7 +3408,7 @@
       "notAllowed": "Il tuo stipendio\nUtili con il metodo semplificato (basit usul)\nRedditi da contenuti o app incassati sul conto bancario che trattiene il 15%"
     },
     "tr_rental_expense": {
-      "allowed": "Riparazioni, assicurazione, imposta immobiliare e provvigioni di agenzia\nIl 5% del costo di una casa che dai in affitto, per cinque anni, e l’affitto della casa in cui vivi, fino all’importo degli affitti che ricevi",
+      "allowed": "Riparazioni, assicurazione, imposta immobiliare e provvigioni di agenzia\nIl 5% del costo di una sola casa che dai in affitto, per cinque anni, e l’affitto della casa in cui vivi, fino all’importo degli affitti che ricevi",
       "notAllowed": "Interessi sul prestito\nMigliorie"
     },
     "any_business_expense": {

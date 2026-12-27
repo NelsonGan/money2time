@@ -4909,7 +4909,7 @@ const it = {
     tr_rental_expense: {
       title: 'Spese di locazione',
       allowed:
-        'Riparazioni, assicurazione, imposta immobiliare e provvigioni di agenzia\nIl 5% del costo di una casa che dai in affitto, per cinque anni, e l’affitto della casa in cui vivi, fino all’importo degli affitti che ricevi',
+        'Riparazioni, assicurazione, imposta immobiliare e provvigioni di agenzia\nIl 5% del costo di una sola casa che dai in affitto, per cinque anni, e l’affitto della casa in cui vivi, fino all’importo degli affitti che ricevi',
       not_allowed: 'Interessi sul prestito\nMigliorie',
     },
     any_business_expense: {

@@ -3408,7 +3408,7 @@
       "notAllowed": "Dein Gehalt\nGewinne nach der vereinfachten Methode (basit usul)\nEinnahmen aus Inhalten oder Apps über das Bankkonto, von dem 15 % einbehalten werden"
     },
     "tr_rental_expense": {
-      "allowed": "Reparaturen, Versicherungen, Grundsteuer und Maklergebühren\n5 % des Kaufpreises einer vermieteten Wohnung, fünf Jahre lang, und die Miete, die du selbst für deine Wohnung zahlst, höchstens bis zu deinen Mieteinnahmen",
+      "allowed": "Reparaturen, Versicherungen, Grundsteuer und Maklergebühren\n5 % des Kaufpreises einer einzigen vermieteten Wohnung, fünf Jahre lang, und die Miete, die du selbst für deine Wohnung zahlst, höchstens bis zu deinen Mieteinnahmen",
       "notAllowed": "Darlehenszinsen\nWertsteigernde Maßnahmen"
     },
     "any_business_expense": {

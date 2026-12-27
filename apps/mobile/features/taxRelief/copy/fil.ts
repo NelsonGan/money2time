@@ -4871,7 +4871,7 @@ const fil = {
     tr_rental_expense: {
       title: 'Gastos sa paupahan',
       allowed:
-        'Pagkukumpuni, insurance, property tax at fee ng agent\n5% ng halaga ng pagkabili mo sa isang pinapaupahang bahay, sa loob ng limang taon, at ang upa sa sarili mong tirahan, hanggang sa upang natatanggap mo',
+        'Pagkukumpuni, insurance, property tax at fee ng agent\n5% ng halaga ng pagkabili mo sa iisang pinapaupahang bahay, sa loob ng limang taon, at ang upa sa sarili mong tirahan, hanggang sa upang natatanggap mo',
       not_allowed: 'Interes sa loan\nMga improvement',
     },
     any_business_expense: {

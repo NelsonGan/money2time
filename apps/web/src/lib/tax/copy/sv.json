@@ -3408,7 +3408,7 @@
       "notAllowed": "Din lön\nVinst enligt den enkla metoden (basit usul)\nInkomst från innehåll eller appar via bankkontot som drar 15%"
     },
     "tr_rental_expense": {
-      "allowed": "Reparationer, försäkring, fastighetsskatt och mäklararvoden\n5% av vad en uthyrd bostad kostade dig, i fem år, och hyran du själv betalar för din bostad, upp till den hyra du får in",
+      "allowed": "Reparationer, försäkring, fastighetsskatt och mäklararvoden\n5% av vad en enda uthyrd bostad kostade dig, i fem år, och hyran du själv betalar för din bostad, upp till den hyra du får in",
       "notAllowed": "Ränta på lån\nFörbättringar"
     },
     "any_business_expense": {

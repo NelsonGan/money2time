@@ -3408,7 +3408,7 @@
       "notAllowed": "Tu salario\nBeneficio del método simplificado (basit usul)\nIngresos por contenidos o aplicaciones cobrados en la cuenta bancaria que retiene el 15 %"
     },
     "tr_rental_expense": {
-      "allowed": "Reparaciones, seguros, impuesto sobre la propiedad y comisiones de agencia\nEl 5 % de lo que te costó una vivienda que alquilas, durante cinco años, y el alquiler de la vivienda en la que vives, hasta lo que cobras de alquiler",
+      "allowed": "Reparaciones, seguros, impuesto sobre la propiedad y comisiones de agencia\nEl 5 % de lo que te costó una sola vivienda alquilada a terceros, durante cinco años, y el alquiler de la vivienda en la que vives, hasta lo que cobras de alquiler",
       "notAllowed": "Intereses del préstamo\nMejoras"
     },
     "any_business_expense": {

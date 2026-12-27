@@ -1465,7 +1465,7 @@ const es = {
       },
     },
     cn_let: {
-      title: '¿Qué alquilas?',
+      title: '¿Qué alquilas a terceros?',
       options: {
         home: 'Una vivienda',
         shop: 'Un local, una oficina o una plaza de aparcamiento',
@@ -1724,7 +1724,7 @@ const es = {
     cn_siblings: 'Hermanos',
     cn_months_home: 'Sin el alquiler o el préstamo',
     cn_months_study: 'Sin los estudios universitarios',
-    cn_months_child: 'Antes de nacer un hijo',
+    cn_months_child: 'Antes del nacimiento de un hijo',
     cn_months_elder: 'Antes de que tu padre o madre cumpliera 60 años',
     ca_infirm:
       'Familiares adultos con pocos ingresos que dependen de ti por una enfermedad o discapacidad',
@@ -4918,7 +4918,7 @@ const es = {
     tr_rental_expense: {
       title: 'Gastos del alquiler',
       allowed:
-        'Reparaciones, seguros, impuesto sobre la propiedad y comisiones de agencia\nEl 5 % de lo que te costó una vivienda que alquilas, durante cinco años, y el alquiler de la vivienda en la que vives, hasta lo que cobras de alquiler',
+        'Reparaciones, seguros, impuesto sobre la propiedad y comisiones de agencia\nEl 5 % de lo que te costó una sola vivienda alquilada a terceros, durante cinco años, y el alquiler de la vivienda en la que vives, hasta lo que cobras de alquiler',
       not_allowed: 'Intereses del préstamo\nMejoras',
     },
     any_business_expense: {

@@ -3408,7 +3408,7 @@
       "notAllowed": "Lương của bạn\nLợi nhuận tính theo phương pháp đơn giản (basit usul)\nThu nhập từ nội dung hoặc ứng dụng nhận qua tài khoản ngân hàng trừ sẵn 15%"
     },
     "tr_rental_expense": {
-      "allowed": "Sửa chữa, bảo hiểm, thuế bất động sản và phí môi giới\n5% giá mua của một căn nhà cho thuê, trong năm năm, và tiền thuê căn nhà bạn ở, tối đa bằng tiền thuê bạn nhận được",
+      "allowed": "Sửa chữa, bảo hiểm, thuế bất động sản và phí môi giới\n5% giá mua của chỉ một căn nhà cho thuê, trong năm năm, và tiền thuê căn nhà bạn ở, tối đa bằng tiền thuê bạn nhận được",
       "notAllowed": "Lãi vay\nCải tạo nâng cấp"
     },
     "any_business_expense": {

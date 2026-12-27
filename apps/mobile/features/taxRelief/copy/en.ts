@@ -4774,7 +4774,7 @@ const en = {
     tr_rental_expense: {
       title: 'Rental costs',
       allowed:
-        'Repairs, insurance, property tax and agent fees\n5% of what one let home cost you, for five years, and the rent of your own home, up to the rent you receive',
+        'Repairs, insurance, property tax and agent fees\n5% of the cost of just one let home, for five years, and the rent of your own home, up to the rent you receive',
       not_allowed: 'Loan interest\nImprovements',
     },
     any_business_expense: {

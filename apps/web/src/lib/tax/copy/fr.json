@@ -3408,7 +3408,7 @@
       "notAllowed": "Votre salaire\nBénéfices au régime simplifié (basit usul)\nRevenus de contenus en ligne ou d’applications versés sur le compte bancaire qui retient 15 %"
     },
     "tr_rental_expense": {
-      "allowed": "Réparations, assurance, taxe foncière et frais d’agence\n5 % du prix d’achat d’un logement loué, pendant cinq ans, et le loyer du logement où vous vivez, dans la limite des loyers perçus",
+      "allowed": "Réparations, assurance, taxe foncière et frais d’agence\n5 % du prix d’achat d’un seul logement loué, pendant cinq ans, et le loyer du logement où vous vivez, dans la limite des loyers perçus",
       "notAllowed": "Intérêts du prêt\nTravaux d’amélioration"
     },
     "any_business_expense": {

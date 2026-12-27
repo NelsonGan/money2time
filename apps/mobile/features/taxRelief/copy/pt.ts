@@ -1335,7 +1335,7 @@ const pt = {
     ua_displaced: {
       title:
         'Você teve que se deslocar por causa da guerra, é combatente ou tem deficiência decorrente da guerra?',
-      info: 'Então a renda conta, quando nem você nem o seu cônjuge, pais ou filhos têm casa própria fora do território ocupado nem recebem apoio à habitação.',
+      info: 'Então o aluguel conta, quando nem você nem seu cônjuge, pais ou filhos têm casa própria fora do território ocupado nem recebem auxílio-moradia.',
     },
     ua_family: {
       title: 'Seguro de vida da família',
@@ -2360,7 +2360,7 @@ const pt = {
       title: 'Aluguel',
       allowed: 'Aluguel da sua casa ou da moradia de filho que estuda\nAlojamento estudantil',
       not_allowed:
-        'Parcela coberta por um subsídio de renda\nUma casa usada para negócio, ou no estrangeiro',
+        'Parte coberta por um subsídio de aluguel\nCasa usada para negócio, ou no exterior',
     },
     tw_tuition: {
       title: 'Mensalidades do ensino superior',
@@ -4293,9 +4293,9 @@ const pt = {
     },
     ua_rent: {
       title: 'Aluguéis recebidos',
-      allowed: 'Renda de uma casa ou outro edifício, tributada a 5%',
+      allowed: 'Aluguel de uma casa ou de outro imóvel, tributado a 5%',
       not_allowed:
-        'Terreno, tributado a 18%: indique-o em outros rendimentos\nRenda paga por uma empresa ou empresário em nome individual, que já retém o imposto',
+        'Terreno, tributado a 18%: informe em outra renda tributável\nAluguel pago por empresa ou empresário individual, que já retém o imposto',
     },
     ua_rent_before: {
       title: 'Aluguel antes de 23 de out. de 2026',
@@ -4311,7 +4311,7 @@ const pt = {
       title: 'Educação',
       allowed:
         'Mensalidades de jardim de infância, escola, escola de música ou de esportes, escola profissionalizante ou universidade da Ucrânia\nPara você, cônjuge, pais, filhos ou uma criança sob sua guarda',
-      not_allowed: 'Escolas no exterior\nAlojamentos',
+      not_allowed: 'Escolas no exterior\nAlojamentos estudantis',
     },
     ua_mortgage: {
       title: 'Juros do financiamento imobiliário',
@@ -4889,7 +4889,7 @@ const pt = {
     tr_rental_expense: {
       title: 'Despesas de aluguel',
       allowed:
-        'Reparos, seguro, imposto predial e corretagem\n5% do custo de um imóvel que você aluga a terceiros, por cinco anos, e o aluguel da casa onde você mora, até o valor dos aluguéis que recebe',
+        'Reparos, seguro, imposto predial e corretagem\n5% do custo de um só imóvel que você aluga a terceiros, por cinco anos, e o aluguel da casa onde você mora, até o valor dos aluguéis que recebe',
       not_allowed: 'Juros do financiamento\nBenfeitorias',
     },
     any_business_expense: {

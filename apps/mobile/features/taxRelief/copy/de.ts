@@ -4941,7 +4941,7 @@ const de = {
     tr_rental_expense: {
       title: 'Vermietungskosten',
       allowed:
-        'Reparaturen, Versicherungen, Grundsteuer und Maklergebühren\n5 % des Kaufpreises einer vermieteten Wohnung, fünf Jahre lang, und die Miete, die du selbst für deine Wohnung zahlst, höchstens bis zu deinen Mieteinnahmen',
+        'Reparaturen, Versicherungen, Grundsteuer und Maklergebühren\n5 % des Kaufpreises einer einzigen vermieteten Wohnung, fünf Jahre lang, und die Miete, die du selbst für deine Wohnung zahlst, höchstens bis zu deinen Mieteinnahmen',
       not_allowed: 'Darlehenszinsen\nWertsteigernde Maßnahmen',
     },
     any_business_expense: {

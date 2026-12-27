@@ -4864,7 +4864,7 @@ const sv = {
     tr_rental_expense: {
       title: 'Uthyrningskostnader',
       allowed:
-        'Reparationer, försäkring, fastighetsskatt och mäklararvoden\n5% av vad en uthyrd bostad kostade dig, i fem år, och hyran du själv betalar för din bostad, upp till den hyra du får in',
+        'Reparationer, försäkring, fastighetsskatt och mäklararvoden\n5% av vad en enda uthyrd bostad kostade dig, i fem år, och hyran du själv betalar för din bostad, upp till den hyra du får in',
       not_allowed: 'Ränta på lån\nFörbättringar',
     },
     any_business_expense: {

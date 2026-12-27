@@ -4811,7 +4811,7 @@ const vi = {
     tr_rental_expense: {
       title: 'Chi phí cho thuê',
       allowed:
-        'Sửa chữa, bảo hiểm, thuế bất động sản và phí môi giới\n5% giá mua của một căn nhà cho thuê, trong năm năm, và tiền thuê căn nhà bạn ở, tối đa bằng tiền thuê bạn nhận được',
+        'Sửa chữa, bảo hiểm, thuế bất động sản và phí môi giới\n5% giá mua của chỉ một căn nhà cho thuê, trong năm năm, và tiền thuê căn nhà bạn ở, tối đa bằng tiền thuê bạn nhận được',
       not_allowed: 'Lãi vay\nCải tạo nâng cấp',
     },
     any_business_expense: {

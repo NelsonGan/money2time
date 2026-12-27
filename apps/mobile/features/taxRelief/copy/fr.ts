@@ -1471,7 +1471,7 @@ const fr = {
       },
     },
     cn_let: {
-      title: 'Que louez-vous ?',
+      title: 'Que donnez-vous en location ?',
       options: {
         home: 'Un logement',
         shop: 'Un commerce, un bureau ou une place de parking',
@@ -4950,7 +4950,7 @@ const fr = {
     tr_rental_expense: {
       title: 'Dépenses locatives',
       allowed:
-        'Réparations, assurance, taxe foncière et frais d’agence\n5 % du prix d’achat d’un logement loué, pendant cinq ans, et le loyer du logement où vous vivez, dans la limite des loyers perçus',
+        'Réparations, assurance, taxe foncière et frais d’agence\n5 % du prix d’achat d’un seul logement loué, pendant cinq ans, et le loyer du logement où vous vivez, dans la limite des loyers perçus',
       not_allowed: 'Intérêts du prêt\nTravaux d’amélioration',
     },
     any_business_expense: {

@@ -1441,7 +1441,7 @@
     },
     "tw_rent": {
       "allowed": "Aluguel da sua casa ou da moradia de filho que estuda\nAlojamento estudantil",
-      "notAllowed": "Parcela coberta por um subsídio de renda\nUma casa usada para negócio, ou no estrangeiro"
+      "notAllowed": "Parte coberta por um subsídio de aluguel\nCasa usada para negócio, ou no exterior"
     },
     "tw_tuition": {
       "allowed": "Mensalidades de filho em universidade ou faculdade, inclusive no exterior",
@@ -2960,8 +2960,8 @@
       "notAllowed": "Serviços utilizados na Turquia"
     },
     "ua_rent": {
-      "allowed": "Renda de uma casa ou outro edifício, tributada a 5%",
-      "notAllowed": "Terreno, tributado a 18%: indique-o em outros rendimentos\nRenda paga por uma empresa ou empresário em nome individual, que já retém o imposto"
+      "allowed": "Aluguel de uma casa ou de outro imóvel, tributado a 5%",
+      "notAllowed": "Terreno, tributado a 18%: informe em outra renda tributável\nAluguel pago por empresa ou empresário individual, que já retém o imposto"
     },
     "ua_rent_before": {
       "allowed": "Aluguel de imóvel recebido na vigência da alíquota antiga",
@@ -2973,7 +2973,7 @@
     },
     "ua_education": {
       "allowed": "Mensalidades de jardim de infância, escola, escola de música ou de esportes, escola profissionalizante ou universidade da Ucrânia\nPara você, cônjuge, pais, filhos ou uma criança sob sua guarda",
-      "notAllowed": "Escolas no exterior\nAlojamentos"
+      "notAllowed": "Escolas no exterior\nAlojamentos estudantis"
     },
     "ua_mortgage": {
       "allowed": "Juros do financiamento da residência principal. Acima de 100 m², só conta a parcela referente a 100 m²",
@@ -3408,7 +3408,7 @@
       "notAllowed": "Seu salário\nLucro no método simplificado (basit usul)\nRenda de conteúdo ou aplicativos recebida na conta bancária que retém 15%"
     },
     "tr_rental_expense": {
-      "allowed": "Reparos, seguro, imposto predial e corretagem\n5% do custo de um imóvel que você aluga a terceiros, por cinco anos, e o aluguel da casa onde você mora, até o valor dos aluguéis que recebe",
+      "allowed": "Reparos, seguro, imposto predial e corretagem\n5% do custo de um só imóvel que você aluga a terceiros, por cinco anos, e o aluguel da casa onde você mora, até o valor dos aluguéis que recebe",
       "notAllowed": "Juros do financiamento\nBenfeitorias"
     },
     "any_business_expense": {
