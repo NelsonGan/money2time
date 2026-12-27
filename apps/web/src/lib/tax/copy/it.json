@@ -12,6 +12,7 @@
     "gb_register": "Avvisa l’HMRC se l’anno scorso non hai presentato la dichiarazione"
   },
   "deductions": "Deduzioni",
+  "estimated": "Stima",
   "sections": {
     "income": "Il tuo reddito",
     "more": "Altre detrazioni",

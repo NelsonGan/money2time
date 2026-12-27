@@ -12,6 +12,7 @@
     "gb_register": "작년에 신고하지 않았다면 HMRC에 알리기"
   },
   "deductions": "소득공제",
+  "estimated": "예상",
   "sections": {
     "income": "내 소득",
     "more": "기타 공제",

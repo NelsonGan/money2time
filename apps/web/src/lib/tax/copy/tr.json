@@ -12,6 +12,7 @@
     "gb_register": "Geçen yıl beyanname vermediyseniz HMRC’ye bildirin"
   },
   "deductions": "Gelirden indirimler",
+  "estimated": "Tahmini",
   "sections": {
     "income": "Gelirin",
     "more": "Diğer indirimler",

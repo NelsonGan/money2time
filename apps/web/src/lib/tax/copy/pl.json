@@ -12,6 +12,7 @@
     "gb_register": "Powiadom HMRC, jeśli za zeszły rok nie złożono zeznania"
   },
   "deductions": "Odliczenia od dochodu",
+  "estimated": "Szacunek",
   "sections": {
     "income": "Twoje dochody",
     "more": "Więcej ulg",

@@ -1,7 +1,7 @@
 import { I18n } from '~/lib/i18n';
 import { currencySymbolForCode } from '~/utils/currency';
 import { dateFromDayKeyLocal, dayKeyFromIsoLocal, formatCurrency } from '~/utils/formatters';
-import { type Filled, parseTypedAmount } from '~/utils/typedAmount';
+import { type Filled, parseTypedAmount, parseTypedPercent } from '~/utils/typedAmount';
 
 /**
  * An amount in the profile's currency: whole when it has no cents ("RM9,000"),
@@ -30,6 +30,12 @@ export function formatTaxDate(value: string): string {
     month: 'short',
     year: 'numeric',
   });
+}
+
+/** A typed percentage, by the same rule as {@link parseTaxAmount}; "1,025" is a little over one. */
+export function parseTaxPercent(text: string, filled?: Filled | null): number {
+  const typed = text.trim() ? parseTypedPercent(text, filled) : 0;
+  return Math.max(0, typed ?? filled?.value ?? 0);
 }
 
 /**

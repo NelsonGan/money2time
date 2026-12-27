@@ -12,6 +12,7 @@
     "gb_register": "昨年申告していない場合は HMRC に届け出る"
   },
   "deductions": "所得控除",
+  "estimated": "見込み",
   "sections": {
     "income": "あなたの収入",
     "more": "その他の控除",

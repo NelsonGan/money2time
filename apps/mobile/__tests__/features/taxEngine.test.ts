@@ -1,5 +1,6 @@
 import {
   claimsOf,
+  claimToFill,
   EMPTY_INCOME,
   estimateTax,
   type TaxIncomeFigures,
@@ -163,6 +164,27 @@ describe('a country with its own arithmetic', () => {
     expect(known.lines.find(({ line }) => line.key === 'social')?.assumed).toBe(false);
     // Adding a first figure replaces the guess rather than stacking on it.
     expect(taxSavingFor(rules, guessed, figures, 'social', 4_000)).toBe(0);
+  });
+
+  it('knows what is still to claim for a limit to be full', () => {
+    const rules = country([
+      statement('social', 'globe-shield', 10_000, { assumed: (c) => c.income.salary * 0.1 }),
+      expense('vet', 'paw', 550, { floor: 130 }),
+      expense('open', 'receipt', null),
+    ]);
+    const figures = income({ salary: 40_000 });
+    const estimate = estimateTax(rules, new Map([['vet', 30]]), figures);
+    const still = (key: string) => {
+      const line = estimate.lines.find((result) => result.line.key === key);
+      return line ? claimToFill(line) : NaN;
+    };
+    // 6,000 are left, and an own figure stands in for the 4,000 worked out from pay.
+    expect(still('social')).toBe(10_000);
+    expect(taxSavingFor(rules, estimate, figures, 'social', still('social'))).toBe(6_000 * 0.3);
+    // The other 100 to the floor, then the 550.
+    expect(still('vet')).toBe(650);
+    expect(taxSavingFor(rules, estimate, figures, 'vet', still('vet'))).toBe(550 * 0.3);
+    expect(still('open')).toBe(0);
   });
 
   it('gives an automatic amount that follows income, and hides one that comes to nothing', () => {

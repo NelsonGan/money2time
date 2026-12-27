@@ -12,6 +12,7 @@
     "gb_register": "Maklumkan kepada HMRC, jika anda tidak memfailkan tahun lepas"
   },
   "deductions": "Potongan",
+  "estimated": "Anggaran",
   "sections": {
     "income": "Pendapatan anda",
     "more": "Lagi pelepasan",

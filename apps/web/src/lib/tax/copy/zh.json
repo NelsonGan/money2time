@@ -12,6 +12,7 @@
     "gb_register": "去年没有报税的话，请告知 HMRC"
   },
   "deductions": "扣除额",
+  "estimated": "估算",
   "sections": {
     "income": "你的收入",
     "more": "更多减免",

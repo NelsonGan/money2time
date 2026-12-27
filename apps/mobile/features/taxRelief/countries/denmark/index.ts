@@ -13,7 +13,6 @@ import {
   statement,
   sum,
   type TaxYearFigures,
-  workday,
 } from '../../lib/standard';
 
 /** What changes between Danish income years, in kroner. */
@@ -59,6 +58,7 @@ const Y2026: DenmarkFigures = {
   opens: '2027-03-15',
   // 1 May 2027 is a Saturday.
   due: '2027-05-03',
+  ends: '2027-07-01',
   personal: 54_100,
   middle: 641_200,
   top: 777_900,
@@ -88,6 +88,8 @@ const Y2027: DenmarkFigures = {
   year: 2027,
   opens: '2028-03-15',
   due: '2028-05-01',
+  // 1 July 2028 is a Saturday.
+  ends: '2028-07-03',
   personal: 55_700,
   middle: 659_900,
   top: 800_500,
@@ -425,8 +427,8 @@ export const denmark = defineCountry({
     return {
       form: longer ? 'Oplysningsskema' : 'Årsopgørelse',
       url: 'https://www.tastselv.skat.dk',
-      due: longer ? (y.year === 2027 ? '2028-07-03' : `${y.year + 1}-07-01`) : undefined,
-      payBy: workday(`${y.year + 1}-07-01`),
+      due: longer ? y.ends : undefined,
+      payBy: y.ends,
       keep: 5,
       // B-skat: ten payments, none in June or December.
       schedule: longer

@@ -29,6 +29,7 @@ const Y2026: TaxYearFigures = {
   ],
   opens: '2027-04-01',
   due: '2027-07-31',
+  ends: '2027-08-31',
 };
 /** 2027-28: the new regime's bands stand by law; the old one's are set by each Finance Act. */
 const Y2027: TaxYearFigures = {
@@ -37,6 +38,7 @@ const Y2027: TaxYearFigures = {
   status: 'proposed',
   opens: '2028-04-01',
   due: '2028-07-31',
+  ends: '2028-08-31',
 };
 
 const NEW: Bands = [
@@ -470,7 +472,7 @@ export const india = defineCountry({
       // ITR-3 as well for a set share when all income is above 50 lakh.
       form: business ? (a.trade === 'books' ? 'ITR-3' : 'ITR-4 / ITR-3') : 'ITR-1 / ITR-2',
       url: 'https://www.incometax.gov.in',
-      due: business ? `${y.year + 1}-08-31` : undefined,
+      due: business ? y.ends : undefined,
       keep: 7,
       // None from 60 without a business; one payment for a business taxed on a set share.
       schedule:

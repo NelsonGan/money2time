@@ -12,6 +12,7 @@
     "gb_register": "Avisa a HMRC si no presentaste la declaración el año pasado"
   },
   "deductions": "Deducciones de la base imponible",
+  "estimated": "Estimación",
   "sections": {
     "income": "Tus ingresos",
     "more": "Más desgravaciones",

@@ -738,7 +738,7 @@ export const canada = defineCountry({
   filing: (y, a) => ({
     form: 'T1',
     url: 'https://www.canada.ca/en/revenue-agency/services/e-services/cra-login-services.html',
-    due: a.incomeTypes.includes('business') ? `${y.year + 1}-06-15` : undefined,
+    due: a.incomeTypes.includes('business') ? y.ends : undefined,
     payBy: y.due,
     keep: 6,
     guide: [

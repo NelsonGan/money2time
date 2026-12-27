@@ -10,6 +10,8 @@ export type TaxCopy = {
   deadlines: Record<string, string>;
   /** What comes off income, where a country has no reliefs of its own name. */
   deductions: string;
+  /** On an amount worked out from pay, until the real one is claimed. */
+  estimated: string;
   sections: Record<string, string>;
   sectionNotes: Record<string, string>;
   lines: Record<string, string>;

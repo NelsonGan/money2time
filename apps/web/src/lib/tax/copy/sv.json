@@ -12,6 +12,7 @@
     "gb_register": "Meddela HMRC, om du inte deklarerade förra året"
   },
   "deductions": "Avdrag",
+  "estimated": "Beräknad",
   "sections": {
     "income": "Din inkomst",
     "more": "Fler avdrag",

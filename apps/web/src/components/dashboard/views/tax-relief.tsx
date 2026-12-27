@@ -34,22 +34,26 @@ const SECTIONS: readonly TaxLineSection[] = ["spending", "statements", "business
 const FILLING = "var(--primary)";
 const FULL = "var(--success)";
 
-/** The app's words for the page's language; null while they load. */
+/** The app's words for the page's language; null while they load. Throws, so that the page says it cannot be shown, when they do not arrive. */
 function useTaxCopy(): TaxCopy | null {
   const locale = useLocale();
   const [copy, setCopy] = useState<TaxCopy | null>(null);
+  const [failure, setFailure] = useState<Error | null>(null);
   useEffect(() => {
     let current = true;
     loadTaxCopy(locale).then(
       (next) => {
         if (current) setCopy(next);
       },
-      () => undefined,
+      (error: unknown) => {
+        if (current) setFailure(error instanceof Error ? error : new Error("No tax copy"));
+      },
     );
     return () => {
       current = false;
     };
   }, [locale]);
+  if (failure) throw failure;
   return copy;
 }
 
@@ -263,10 +267,13 @@ function ProfileBody({ entry, view, copy }: { entry: TaxBookEntry; view: TaxProf
         <Kpi
           icon="money-time/coins-stack"
           tone="neutral"
-          label={t("reliefs")}
-          value={money(estimate.reliefs)}
+          // Countries with credits beside their deductions: what was claimed, as the phone's header has it.
+          label={rules.compute ? t("columns.claimed") : t("reliefs")}
+          value={money(rules.compute ? estimate.claimedReliefs : estimate.reliefs)}
           sub={
-            estimate.reliefCapHit && rules.reliefCap != null
+            rules.compute
+              ? `${copy.deductions} ${money(estimate.reliefs)}`
+              : estimate.reliefCapHit && rules.reliefCap != null
               ? t("reliefsCapped", { cap: money(rules.reliefCap) })
               : t("reliefsDetail", {
                   automatic: money(estimate.automaticReliefs),
@@ -312,7 +319,7 @@ function ProfileBody({ entry, view, copy }: { entry: TaxBookEntry; view: TaxProf
                   <ul className="divide-y divide-border/60">
                     {rows.map((row) => (
                       <li key={row.key}>
-                        <LineRow entry={row} title={titleOf(row)} money={money} active={selected?.key === row.key} onSelect={() => setChosenKey(row.key)} />
+                        <LineRow entry={row} title={titleOf(row)} estimated={copy.estimated} money={money} active={selected?.key === row.key} onSelect={() => setChosenKey(row.key)} />
                       </li>
                     ))}
                   </ul>
@@ -384,12 +391,15 @@ function useTaxMoney(currency: string) {
 function LineRow({
   entry,
   title,
+  estimated,
   money,
   active,
   onSelect,
 }: {
   entry: TaxOverviewEntry;
   title: string;
+  /** What an amount worked out from pay is marked with. */
+  estimated: string;
   money: (amount: number) => string;
   active: boolean;
   onSelect: () => void;
@@ -400,6 +410,8 @@ function LineRow({
   const ratio = cap ? entry.used / cap : 0;
   const trailing: ReactNode = entry.automatic ? (
     <Pill tone="good">{t("automatic")}</Pill>
+  ) : entry.assumed ? (
+    <Pill>{estimated}</Pill>
   ) : entry.full ? (
     <Pill tone="good">{t("full")}</Pill>
   ) : entry.items > 0 ? (

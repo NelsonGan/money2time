@@ -13,10 +13,11 @@ import { SelectField, Text } from '~/components/ui';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { currencySymbolForCode } from '~/utils/currency';
+import { type Filled, filledMoney, filledNumber } from '~/utils/typedAmount';
 
 import { copyText, formName, taxText } from '../lib/copy';
 import type { TaxCountryRules, TaxSetupStep, TaxSetupStepProps } from '../lib/country';
-import { parseTaxAmount } from '../lib/format';
+import { parseTaxAmount, parseTaxPercent } from '../lib/format';
 import {
   askedQuestions,
   readAnswers,
@@ -182,8 +183,7 @@ function Question({
         <NumberField
           label={title}
           value={Number(value ?? 0)}
-          unit={question.unit === 'percent' ? '%' : currencySymbolForCode(currency)}
-          currency={currency}
+          currency={question.unit === 'percent' ? null : currency}
           onChange={(next) => answer(Math.min(next, question.max))}
         />
       );
@@ -196,31 +196,37 @@ function Question({
   );
 }
 
-/** A typed figure with its unit: a municipal rate, a spouse's income. */
+/** A typed figure with its unit: a spouse's income, or a municipal rate when there is no currency. */
 function NumberField({
   label,
   value,
-  unit,
   currency,
   onChange,
 }: {
   label: string;
   value: number;
-  unit: string;
-  currency: string;
+  currency: string | null;
   onChange: (value: number) => void;
 }) {
   const themeColors = useThemeColors();
-  // What is being typed ("32,"), kept as typed until the field is left.
-  const [draft, setDraft] = useState<string | null>(null);
+  // What is being typed ("32,"), kept as typed until the field is left, and
+  // what the field was filled with when it was entered.
+  const [draft, setDraft] = useState<{ text: string; filled: Filled | null } | null>(null);
   return (
     <View className="flex-row items-center gap-2 rounded-2xl border border-border/50 bg-background px-3.5 py-2.5">
       <TextInput
-        value={draft ?? (value ? value.toLocaleString(I18n.locale) : '')}
-        onFocus={() => setDraft(value ? String(value) : '')}
+        value={draft?.text ?? (value ? value.toLocaleString(I18n.locale) : '')}
+        onFocus={() => {
+          const typed = value || null;
+          const filled = currency ? filledMoney(typed, currency) : filledNumber(typed);
+          setDraft({ text: filled?.text ?? '', filled });
+        }}
         onChangeText={(text) => {
-          setDraft(text);
-          onChange(parseTaxAmount(text, currency));
+          const filled = draft?.filled ?? null;
+          setDraft({ text, filled });
+          onChange(
+            currency ? parseTaxAmount(text, currency, filled) : parseTaxPercent(text, filled),
+          );
         }}
         onBlur={() => setDraft(null)}
         placeholder="0"
@@ -232,7 +238,7 @@ function NumberField({
         accessibilityLabel={label}
       />
       <Text variant="body" tone="muted">
-        {unit}
+        {currency ? currencySymbolForCode(currency) : '%'}
       </Text>
     </View>
   );

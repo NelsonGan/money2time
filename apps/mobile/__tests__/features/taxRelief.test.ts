@@ -34,7 +34,7 @@ import {
   type TaxIncomeFigures,
   taxSavingFor,
 } from '~/features/taxRelief/lib/estimate';
-import { parseTaxAmount } from '~/features/taxRelief/lib/format';
+import { parseTaxAmount, parseTaxPercent } from '~/features/taxRelief/lib/format';
 import { filedTaxProfiles, taxHistoryFigure } from '~/features/taxRelief/lib/history';
 import { incomeRows, overviewEntries } from '~/features/taxRelief/lib/overview';
 import { taxPeriod } from '~/features/taxRelief/lib/period';
@@ -461,6 +461,15 @@ describe('review fixes', () => {
     expect(parseTaxAmount('84,000.25', 'MYR')).toBe(84_000.25);
     expect(parseTaxAmount('1.234,5', 'MYR')).toBe(1234.5);
     expect(parseTaxAmount('abc', 'MYR')).toBe(0);
+  });
+
+  it('reads a typed percentage, never in the thousands', () => {
+    expect(parseTaxPercent('32,38')).toBe(32.38);
+    expect(parseTaxPercent('1,025')).toBe(1.025);
+    expect(parseTaxPercent('32.380')).toBe(32.38);
+    expect(parseTaxPercent('')).toBe(0);
+    expect(parseTaxPercent('-3')).toBe(0);
+    expect(parseTaxPercent('3x', { text: '3', value: 3 })).toBe(3);
   });
 
   it('counts an amount as typed, whatever its tagged entry is worth now', () => {

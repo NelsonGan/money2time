@@ -26,7 +26,7 @@ import { type TaxClaimView, useTaxProfileView } from '../hooks/useTaxProfileView
 import { entryClaimLabel } from '../lib/claimMath';
 import { countryText, lineCopy, lineGuide, lineRules, lineTitle, taxText } from '../lib/copy';
 import { claimableEntries } from '../lib/entries';
-import { taxSavingFor } from '../lib/estimate';
+import { claimToFill, taxSavingFor } from '../lib/estimate';
 import { formatTaxDate, formatTaxMoney } from '../lib/format';
 import { isReliefLine } from '../lib/rules';
 
@@ -116,7 +116,7 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
     : null;
   const saving =
     isPro && result.remaining
-      ? taxSavingFor(view.rules, view.estimate, view.income, line.key, result.remaining)
+      ? taxSavingFor(view.rules, view.estimate, view.income, line.key, claimToFill(result))
       : 0;
   const guide = lineGuide(line);
   const statementLine = line.kind === 'statement';

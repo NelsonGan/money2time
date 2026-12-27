@@ -44,6 +44,7 @@ const Y2026: NorwayFigures = {
   ],
   opens: '2027-03-10',
   due: '2027-04-30',
+  ends: '2027-05-31',
   allowance: 114_540,
   wageMost: 95_700,
   pensionMost: 75_400,
@@ -72,6 +73,7 @@ const Y2027: NorwayFigures = {
   ],
   opens: '2028-03-10',
   due: '2028-05-02',
+  ends: '2028-05-31',
   allowance: 121_155,
   wageMost: 99_550,
   pensionMost: 77_950,
@@ -354,7 +356,7 @@ export const norway = defineCountry({
     return {
       form: 'Skattemelding',
       url: 'https://www.skatteetaten.no/person/skatt/skattemelding/',
-      due: business ? `${y.year + 1}-05-31` : undefined,
+      due: business ? y.ends : undefined,
       payBy: 'bill',
       keep: 5,
       schedule: a.incomeTypes.some((type) => type !== 'salary')

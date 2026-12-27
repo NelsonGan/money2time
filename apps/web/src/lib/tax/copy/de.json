@@ -12,6 +12,7 @@
     "gb_register": "Informiere HMRC, falls du letztes Jahr keine Erklärung abgegeben hast"
   },
   "deductions": "Abzüge",
+  "estimated": "Geschätzt",
   "sections": {
     "income": "Dein Einkommen",
     "more": "Weitere Entlastungen",

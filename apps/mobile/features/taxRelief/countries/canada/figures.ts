@@ -282,6 +282,7 @@ const Y2026: CanadaFigures = {
   ],
   opens: '2027-02-22',
   due: '2027-04-30',
+  ends: '2027-06-15',
   from: [58_523, 117_045, 181_440, 258_482],
   basic: { most: 16_452, least: 14_829, from: 181_440, to: 258_482 },
   employment: 1_501,
@@ -323,6 +324,7 @@ const Y2027: CanadaFigures = {
   opens: '2028-02-21',
   // 30 April is a Sunday.
   due: '2028-05-01',
+  ends: '2028-06-15',
   from: [60_044, 120_088, 186_157, 265_203],
   basic: { most: 16_879, least: 15_214, from: 186_157, to: 265_203 },
   employment: 1_540,

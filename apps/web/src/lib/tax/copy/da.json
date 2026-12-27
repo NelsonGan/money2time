@@ -12,6 +12,7 @@
     "gb_register": "Giv HMRC besked, hvis du ikke indberettede sidste år"
   },
   "deductions": "Fradrag",
+  "estimated": "Anslået",
   "sections": {
     "income": "Din indkomst",
     "more": "Flere fradrag",

@@ -72,6 +72,7 @@ async function readLocale(locale) {
     disclaimer: countries.disclaimer,
     deadlines: Object.fromEntries(DEADLINES.map((key) => [key, countries[key]])),
     deductions: countries.deductions,
+    estimated: countries.estimated,
     sections: { ...app.section, ...countries.section },
     sectionNotes: { ...app.section_note, ...countries.section_note },
     lines: lines.titles,

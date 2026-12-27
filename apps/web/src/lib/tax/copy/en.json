@@ -12,6 +12,7 @@
     "gb_register": "Tell HMRC, if you did not file last year"
   },
   "deductions": "Deductions",
+  "estimated": "Estimated",
   "sections": {
     "income": "Your income",
     "more": "More reliefs",

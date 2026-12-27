@@ -519,6 +519,17 @@ export function estimateTax(
 }
 
 /**
+ * How much more to claim for all that is left of a line's limit to count: over
+ * what is missing to its floor, and in place of a figure worked out from pay,
+ * which an own claim replaces. Pure.
+ */
+export function claimToFill(result: TaxLineResult): number {
+  if (!result.remaining) return 0;
+  const toFloor = Math.max(0, result.floor - result.claimed);
+  return roundMoney(result.remaining + toFloor + (result.assumed ? result.claimed : 0));
+}
+
+/**
  * What claiming `amount` more on a line would take off the tax payable, after
  * its limits, rebates and zakat: the estimate run again with it. `replacing`
  * is a claim already on the line that `amount` stands in for (an edit): the

@@ -310,6 +310,8 @@ if (COUNTRIES.length > 0) {
             expect(days.filter((day) => !isDay(day))).toEqual([]);
             // Rent alone in China is declared by the month, before the yearly return opens.
             expect(filing.dueDate > period.end).toBe(true);
+            // Until then setup opens on this year. An Irish employee's claim stays open for four more.
+            if (code !== 'IE') expect(filing.dueDate <= country.filingSeasonEnds(year)).toBe(true);
             expect(filing.schedule.map((deadline) => deadline.date)).toEqual(
               filing.schedule.map((deadline) => deadline.date).sort(),
             );
