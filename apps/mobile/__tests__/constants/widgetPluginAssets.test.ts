@@ -1,6 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
+import widgetImages from '~/plugins/widgets/images';
+
 const REPO_ROOT = path.resolve(__dirname, '../..');
 const PLUGINS_DIR = path.join(REPO_ROOT, 'plugins');
 
@@ -25,17 +27,14 @@ describe('config plugin assets', () => {
     expect(pluginFiles).toContain('withMoney2TimeWidgets.js');
   });
 
-  it.each(pluginFiles)('%s references only assets that exist', (pluginFile) => {
-    const referenced = assetPathsReferencedBy(path.join(PLUGINS_DIR, pluginFile));
+  it.each([...pluginFiles, 'widgets/images.js'])('%s names only assets that exist', (file) => {
+    const referenced = assetPathsReferencedBy(path.join(PLUGINS_DIR, file));
     const missing = referenced.filter((asset) => !existsSync(path.join(REPO_ROOT, asset)));
 
     expect(missing).toEqual([]);
   });
 
-  it('uses the shipped headshot for native widget branding and locked states', () => {
-    const referenced = assetPathsReferencedBy(path.join(PLUGINS_DIR, 'withMoney2TimeWidgets.js'));
-
-    expect(referenced).toContain('assets/app-icons/classic/icon-light.png');
-    expect(referenced.some((asset) => asset.startsWith('assets/mascots/'))).toBe(false);
+  it('ships the headshot with the widgets, for one the app has not written to yet', () => {
+    expect(widgetImages['app-logo.png']).toBe('assets/app-icons/classic/icon-light.png');
   });
 });

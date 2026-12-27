@@ -634,7 +634,11 @@ export function QuickAddSheet({
 
   const effectiveAccountId = accountId ?? inferredAccountId ?? defaultAccountId;
 
-  const manualCategoryId = manualCategoryByType[type] ?? null;
+  const chosenCategoryId = manualCategoryByType[type] ?? null;
+  // A widget's tile can still name a category that has since been deleted.
+  const manualCategoryId = categories.some(({ id }) => id === chosenCategoryId)
+    ? chosenCategoryId
+    : null;
   // Wait for the same pause as category inference before scanning the ledger.
   // Typing # requests immediate completion, even without a note or price.
   const suggestionNote =
@@ -1158,7 +1162,9 @@ export function QuickAddSheet({
                     </Text>
                   </Pressable>
                 </>
-                {showAmountChip ? (
+                {/* A guess waits for an amount; one already chosen, as by a widget's
+                    category tile, shows at once. */}
+                {showAmountChip || manualCategoryId ? (
                   <>
                     <Text style={styles.summarySep}>·</Text>
                     <Pressable

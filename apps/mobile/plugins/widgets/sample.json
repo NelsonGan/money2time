@@ -1,0 +1,1134 @@
+{
+  "schemaVersion": 3,
+  "generatedAt": "2026-12-23T12:00:00.000Z",
+  "isPro": true,
+  "locale": "en",
+  "currencySymbol": "$",
+  "dayKey": "2026-12-23",
+  "accentLight": "#B1525F",
+  "accentDark": "#DF8693",
+  "strings": {
+    "income": "Income",
+    "expense": "Expense",
+    "type": "Type",
+    "scan": "Scan",
+    "speak": "Speak",
+    "split": "Split",
+    "unlock": "Unlock Pro",
+    "open": "Open Money2Time"
+  },
+  "calendarMonth": {
+    "monthKey": "2026-12",
+    "monthLabel": "December 2026",
+    "monthName": "December",
+    "weekdayLabels": ["M", "T", "W", "T", "F", "S", "S"],
+    "leadingSpacers": 1,
+    "days": [
+      {
+        "dayKey": "2026-12-01",
+        "dayNumber": 1,
+        "income": 2640,
+        "expense": 52,
+        "incomeLabel": "2.6K",
+        "expenseLabel": "52",
+        "level": 3
+      },
+      {
+        "dayKey": "2026-12-02",
+        "dayNumber": 2,
+        "income": 0,
+        "expense": 24,
+        "incomeLabel": "",
+        "expenseLabel": "24",
+        "level": 1
+      },
+      {
+        "dayKey": "2026-12-03",
+        "dayNumber": 3,
+        "income": 0,
+        "expense": 59,
+        "incomeLabel": "",
+        "expenseLabel": "59",
+        "level": 3
+      },
+      {
+        "dayKey": "2026-12-04",
+        "dayNumber": 4,
+        "income": 0,
+        "expense": 88,
+        "incomeLabel": "",
+        "expenseLabel": "88",
+        "level": 4
+      },
+      {
+        "dayKey": "2026-12-05",
+        "dayNumber": 5,
+        "income": 0,
+        "expense": 132,
+        "incomeLabel": "",
+        "expenseLabel": "132",
+        "level": 4
+      },
+      {
+        "dayKey": "2026-12-06",
+        "dayNumber": 6,
+        "income": 0,
+        "expense": 0,
+        "incomeLabel": "",
+        "expenseLabel": "",
+        "level": 0
+      },
+      {
+        "dayKey": "2026-12-07",
+        "dayNumber": 7,
+        "income": 0,
+        "expense": 12,
+        "incomeLabel": "",
+        "expenseLabel": "12",
+        "level": 1
+      },
+      {
+        "dayKey": "2026-12-08",
+        "dayNumber": 8,
+        "income": 0,
+        "expense": 40,
+        "incomeLabel": "",
+        "expenseLabel": "40",
+        "level": 2
+      },
+      {
+        "dayKey": "2026-12-09",
+        "dayNumber": 9,
+        "income": 0,
+        "expense": 200,
+        "incomeLabel": "",
+        "expenseLabel": "200",
+        "level": 4
+      },
+      {
+        "dayKey": "2026-12-10",
+        "dayNumber": 10,
+        "income": 0,
+        "expense": 60,
+        "incomeLabel": "",
+        "expenseLabel": "60",
+        "level": 3
+      },
+      {
+        "dayKey": "2026-12-11",
+        "dayNumber": 11,
+        "income": 0,
+        "expense": 210,
+        "incomeLabel": "",
+        "expenseLabel": "210",
+        "level": 4
+      },
+      {
+        "dayKey": "2026-12-12",
+        "dayNumber": 12,
+        "income": 0,
+        "expense": 0,
+        "incomeLabel": "",
+        "expenseLabel": "",
+        "level": 0
+      },
+      {
+        "dayKey": "2026-12-13",
+        "dayNumber": 13,
+        "income": 0,
+        "expense": 35,
+        "incomeLabel": "",
+        "expenseLabel": "35",
+        "level": 2
+      },
+      {
+        "dayKey": "2026-12-14",
+        "dayNumber": 14,
+        "income": 0,
+        "expense": 77,
+        "incomeLabel": "",
+        "expenseLabel": "77",
+        "level": 3
+      },
+      {
+        "dayKey": "2026-12-15",
+        "dayNumber": 15,
+        "income": 0,
+        "expense": 0,
+        "incomeLabel": "",
+        "expenseLabel": "",
+        "level": 0
+      },
+      {
+        "dayKey": "2026-12-16",
+        "dayNumber": 16,
+        "income": 0,
+        "expense": 20,
+        "incomeLabel": "",
+        "expenseLabel": "20",
+        "level": 1
+      },
+      {
+        "dayKey": "2026-12-17",
+        "dayNumber": 17,
+        "income": 0,
+        "expense": 42,
+        "incomeLabel": "",
+        "expenseLabel": "42",
+        "level": 2
+      },
+      {
+        "dayKey": "2026-12-18",
+        "dayNumber": 18,
+        "income": 0,
+        "expense": 18,
+        "incomeLabel": "",
+        "expenseLabel": "18",
+        "level": 1
+      },
+      {
+        "dayKey": "2026-12-19",
+        "dayNumber": 19,
+        "income": 0,
+        "expense": 96,
+        "incomeLabel": "",
+        "expenseLabel": "96",
+        "level": 4
+      },
+      {
+        "dayKey": "2026-12-20",
+        "dayNumber": 20,
+        "income": 0,
+        "expense": 64,
+        "incomeLabel": "",
+        "expenseLabel": "64",
+        "level": 3
+      },
+      {
+        "dayKey": "2026-12-21",
+        "dayNumber": 21,
+        "income": 0,
+        "expense": 0,
+        "incomeLabel": "",
+        "expenseLabel": "",
+        "level": 0
+      },
+      {
+        "dayKey": "2026-12-22",
+        "dayNumber": 22,
+        "income": 0,
+        "expense": 31,
+        "incomeLabel": "",
+        "expenseLabel": "31",
+        "level": 2
+      },
+      {
+        "dayKey": "2026-12-23",
+        "dayNumber": 23,
+        "income": 0,
+        "expense": 24,
+        "incomeLabel": "",
+        "expenseLabel": "24",
+        "level": 1
+      },
+      {
+        "dayKey": "2026-12-24",
+        "dayNumber": 24,
+        "income": 0,
+        "expense": 0,
+        "incomeLabel": "",
+        "expenseLabel": "",
+        "level": 0
+      },
+      {
+        "dayKey": "2026-12-25",
+        "dayNumber": 25,
+        "income": 0,
+        "expense": 0,
+        "incomeLabel": "",
+        "expenseLabel": "",
+        "level": 0
+      },
+      {
+        "dayKey": "2026-12-26",
+        "dayNumber": 26,
+        "income": 0,
+        "expense": 0,
+        "incomeLabel": "",
+        "expenseLabel": "",
+        "level": 0
+      },
+      {
+        "dayKey": "2026-12-27",
+        "dayNumber": 27,
+        "income": 0,
+        "expense": 0,
+        "incomeLabel": "",
+        "expenseLabel": "",
+        "level": 0
+      },
+      {
+        "dayKey": "2026-12-28",
+        "dayNumber": 28,
+        "income": 0,
+        "expense": 0,
+        "incomeLabel": "",
+        "expenseLabel": "",
+        "level": 0
+      },
+      {
+        "dayKey": "2026-12-29",
+        "dayNumber": 29,
+        "income": 0,
+        "expense": 0,
+        "incomeLabel": "",
+        "expenseLabel": "",
+        "level": 0
+      },
+      {
+        "dayKey": "2026-12-30",
+        "dayNumber": 30,
+        "income": 0,
+        "expense": 0,
+        "incomeLabel": "",
+        "expenseLabel": "",
+        "level": 0
+      },
+      {
+        "dayKey": "2026-12-31",
+        "dayNumber": 31,
+        "income": 0,
+        "expense": 0,
+        "incomeLabel": "",
+        "expenseLabel": "",
+        "level": 0
+      }
+    ],
+    "totalIncome": 2640,
+    "totalExpense": 1284,
+    "incomeLabel": "$2,640",
+    "expenseLabel": "$1,284"
+  },
+  "topCategories": {
+    "titleLabel": "December",
+    "totalLabel": "$1,284",
+    "emptyLabel": "Nothing yet",
+    "items": [
+      {
+        "name": "Food",
+        "emoji": "🍔",
+        "icon": "icon-meal.png",
+        "share": 0.36,
+        "percentLabel": "36%",
+        "amountLabel": "$462"
+      },
+      {
+        "name": "Groceries",
+        "emoji": "🛒",
+        "icon": "icon-grocery-basket.png",
+        "share": 0.23,
+        "percentLabel": "23%",
+        "amountLabel": "$295"
+      },
+      {
+        "name": "Transport",
+        "emoji": "🚗",
+        "icon": "icon-car.png",
+        "share": 0.171,
+        "percentLabel": "17%",
+        "amountLabel": "$220"
+      },
+      {
+        "name": "Shopping",
+        "emoji": "🛍️",
+        "icon": "icon-shopping-bag.png",
+        "share": 0.164,
+        "percentLabel": "16%",
+        "amountLabel": "$210"
+      },
+      {
+        "name": "Leisure",
+        "emoji": "🎬",
+        "icon": "icon-cinema.png",
+        "share": 0.076,
+        "percentLabel": "8%",
+        "amountLabel": "$97"
+      }
+    ]
+  },
+  "savingsRate": {
+    "monthKey": "2026-12",
+    "titleLabel": "Saved this month",
+    "income": 2640,
+    "expense": 1284,
+    "saved": 1356,
+    "savingsRate": 0.5136363636363637,
+    "rateLabel": "51%",
+    "expenseLabel": "$1,284",
+    "savedLabel": "$1,356",
+    "savedCaption": "Saved",
+    "spentCaption": "Spent",
+    "hintLabel": "Add income to see your rate",
+    "isPositive": true,
+    "hasIncome": true,
+    "timeEquivalentLabel": "≈ 90h 24m of work kept"
+  },
+  "savingsHistory": {
+    "titleLabel": "Saved in 6 months",
+    "months": [
+      {
+        "monthKey": "2026-12",
+        "monthLabel": "Dec",
+        "income": 2640,
+        "expense": 1284,
+        "saved": 1356,
+        "savedLabel": "1.4K",
+        "isPositive": true,
+        "hasIncome": true,
+        "hasActivity": true
+      },
+      {
+        "monthKey": "2026-11",
+        "monthLabel": "Nov",
+        "income": 2640,
+        "expense": 1600,
+        "saved": 1040,
+        "savedLabel": "1K",
+        "isPositive": true,
+        "hasIncome": true,
+        "hasActivity": true
+      },
+      {
+        "monthKey": "2026-10",
+        "monthLabel": "Oct",
+        "income": 2640,
+        "expense": 1660,
+        "saved": 980,
+        "savedLabel": "980",
+        "isPositive": true,
+        "hasIncome": true,
+        "hasActivity": true
+      },
+      {
+        "monthKey": "2026-09",
+        "monthLabel": "Sep",
+        "income": 2640,
+        "expense": 2850,
+        "saved": -210,
+        "savedLabel": "210",
+        "isPositive": false,
+        "hasIncome": true,
+        "hasActivity": true
+      },
+      {
+        "monthKey": "2026-08",
+        "monthLabel": "Aug",
+        "income": 2640,
+        "expense": 2000,
+        "saved": 640,
+        "savedLabel": "640",
+        "isPositive": true,
+        "hasIncome": true,
+        "hasActivity": true
+      },
+      {
+        "monthKey": "2026-07",
+        "monthLabel": "Jul",
+        "income": 2640,
+        "expense": 1820,
+        "saved": 820,
+        "savedLabel": "820",
+        "isPositive": true,
+        "hasIncome": true,
+        "hasActivity": true
+      }
+    ],
+    "averageRateLabel": "29%",
+    "averageLabel": "29% on average",
+    "totalSaved": 4626,
+    "totalSavedLabel": "$4,626",
+    "totalIsPositive": true
+  },
+  "priceInHours": {
+    "hasRate": true,
+    "titleLabel": "1 hour = $15",
+    "rows": [
+      { "price": "$10", "time": "40m" },
+      { "price": "$50", "time": "3h 20m" },
+      { "price": "$100", "time": "6h 40m" },
+      { "price": "$500", "time": "33h 20m" }
+    ],
+    "setupLabel": "Set my hourly value",
+    "url": "money2time://hourly-value"
+  },
+  "workDays": {
+    "hasRate": true,
+    "titleLabel": "Spent this month",
+    "figureLabel": "10.7 work days",
+    "captionLabel": "$1,284, at 8h a day",
+    "used": 10.7,
+    "total": 22,
+    "setupLabel": "Set my hourly value",
+    "url": "money2time://hourly-value"
+  },
+  "monthlyExpenseQuickLog": {
+    "monthKey": "2026-12",
+    "monthLabel": "December",
+    "expenseAmount": 1284,
+    "expenseLabel": "$1,284",
+    "timeEquivalentLabel": "85h 36m of work",
+    "hasHourlyRate": true,
+    "incomeUrl": "money2time://quick-add?type=income",
+    "expenseUrl": "money2time://quick-add?type=expense",
+    "deltaLabel": "$66 less than Nov",
+    "previousMonthLabel": "Nov",
+    "chart": {
+      "days": 31,
+      "current": [
+        52, 76, 135, 223, 355, 355, 367, 407, 607, 667, 877, 877, 912, 989, 989, 1009, 1051, 1069,
+        1165, 1229, 1229, 1260, 1284
+      ],
+      "previous": [
+        30, 75, 140, 190, 205, 290, 340, 372, 430, 520, 560, 640, 700, 735, 810, 850, 930, 985,
+        1040, 1120, 1200, 1280, 1350, 1400, 1450, 1485, 1530, 1600, 1600, 1600
+      ]
+    }
+  },
+  "quickAddSmall": {
+    "monthKey": "2026-12",
+    "monthLabel": "December",
+    "expenseAmount": 1284,
+    "expenseLabel": "$1,284",
+    "timeEquivalentLabel": "85h 36m of work",
+    "hasHourlyRate": true,
+    "incomeUrl": "money2time://quick-add?type=income",
+    "expenseUrl": "money2time://quick-add?type=expense",
+    "categories": [
+      {
+        "name": "Food",
+        "emoji": "🍔",
+        "icon": "icon-meal.png",
+        "url": "money2time://quick-add?type=expense&category=food"
+      },
+      {
+        "name": "Transport",
+        "emoji": "🚗",
+        "icon": "icon-car.png",
+        "url": "money2time://quick-add?type=expense&category=transport"
+      },
+      {
+        "name": "Groceries",
+        "emoji": "🛒",
+        "icon": "icon-grocery-basket.png",
+        "url": "money2time://quick-add?type=expense&category=groceries"
+      },
+      {
+        "name": "Leisure",
+        "emoji": "🎬",
+        "icon": "icon-cinema.png",
+        "url": "money2time://quick-add?type=expense&category=leisure"
+      },
+      {
+        "name": "Shopping",
+        "emoji": "🛍️",
+        "icon": "icon-shopping-bag.png",
+        "url": "money2time://quick-add?type=expense&category=shopping"
+      },
+      {
+        "name": "Coffee",
+        "emoji": "☕",
+        "icon": "icon-coffee.png",
+        "url": "money2time://quick-add?type=expense&category=coffee"
+      },
+      {
+        "name": "Healthcare",
+        "emoji": "💊",
+        "icon": "icon-pills.png",
+        "url": "money2time://quick-add?type=expense&category=health"
+      }
+    ]
+  },
+  "today": {
+    "title": "Today",
+    "amount": 24,
+    "amountLabel": "$24",
+    "shortLabel": "$24",
+    "timeLabel": "1h 36m of work",
+    "usualLabel": "Usual day $55",
+    "ratio": 0.436,
+    "isOver": false
+  },
+  "weeklyExpense": {
+    "titleLabel": "Past 7 days",
+    "days": [
+      {
+        "dayKey": "2026-12-17",
+        "weekdayLabel": "T",
+        "amount": 42,
+        "barLabel": "42",
+        "isToday": false
+      },
+      {
+        "dayKey": "2026-12-18",
+        "weekdayLabel": "F",
+        "amount": 18,
+        "barLabel": "18",
+        "isToday": false
+      },
+      {
+        "dayKey": "2026-12-19",
+        "weekdayLabel": "S",
+        "amount": 96,
+        "barLabel": "96",
+        "isToday": false
+      },
+      {
+        "dayKey": "2026-12-20",
+        "weekdayLabel": "S",
+        "amount": 64,
+        "barLabel": "64",
+        "isToday": false
+      },
+      {
+        "dayKey": "2026-12-21",
+        "weekdayLabel": "M",
+        "amount": 0,
+        "barLabel": "",
+        "isToday": false
+      },
+      {
+        "dayKey": "2026-12-22",
+        "weekdayLabel": "T",
+        "amount": 31,
+        "barLabel": "31",
+        "isToday": false
+      },
+      {
+        "dayKey": "2026-12-23",
+        "weekdayLabel": "W",
+        "amount": 24,
+        "barLabel": "24",
+        "isToday": true
+      }
+    ],
+    "totalAmount": 275,
+    "totalLabel": "$275",
+    "maxAmount": 96,
+    "averageAmount": 39.29,
+    "averageLabel": "$39 a day"
+  },
+  "monthOverview": {
+    "titleLabel": "December",
+    "previousLabel": "Nov",
+    "days": 31,
+    "tiles": [
+      {
+        "key": "spent",
+        "label": "Spent",
+        "value": "$1,284",
+        "series": [
+          52, 76, 135, 223, 355, 355, 367, 407, 607, 667, 877, 877, 912, 989, 989, 1009, 1051, 1069,
+          1165, 1229, 1229, 1260, 1284
+        ],
+        "previous": [
+          30, 75, 140, 190, 205, 290, 340, 372, 430, 520, 560, 640, 700, 735, 810, 850, 930, 985,
+          1040, 1120, 1200, 1280, 1350, 1400, 1450, 1485, 1530, 1600, 1600, 1600
+        ]
+      },
+      {
+        "key": "income",
+        "label": "Income",
+        "value": "$2,640",
+        "series": [
+          2640, 2640, 2640, 2640, 2640, 2640, 2640, 2640, 2640, 2640, 2640, 2640, 2640, 2640, 2640,
+          2640, 2640, 2640, 2640, 2640, 2640, 2640, 2640
+        ],
+        "previous": [
+          2640, 2640, 2640, 2640, 2640, 2640, 2640, 2640, 2640, 2640, 2640, 2640, 2640, 2640, 2640,
+          2640, 2640, 2640, 2640, 2640, 2640, 2640, 2640, 2640, 2640, 2640, 2640, 2640, 2640, 2640
+        ]
+      },
+      {
+        "key": "saved",
+        "label": "Saved",
+        "value": "$1,356",
+        "series": [
+          2588, 2564, 2505, 2417, 2285, 2285, 2273, 2233, 2033, 1973, 1763, 1763, 1728, 1651, 1651,
+          1631, 1589, 1571, 1475, 1411, 1411, 1380, 1356
+        ],
+        "previous": [
+          2610, 2565, 2500, 2450, 2435, 2350, 2300, 2268, 2210, 2120, 2080, 2000, 1940, 1905, 1830,
+          1790, 1710, 1655, 1600, 1520, 1440, 1360, 1290, 1240, 1190, 1155, 1110, 1040, 1040, 1040
+        ]
+      },
+      {
+        "key": "day",
+        "label": "A day",
+        "value": "$56",
+        "series": [
+          52, 38, 45, 55.75, 71, 59.17, 52.43, 50.88, 67.44, 66.7, 79.73, 73.08, 70.15, 70.64,
+          65.93, 63.06, 61.82, 59.39, 61.32, 61.45, 58.52, 57.27, 55.83
+        ],
+        "previous": []
+      }
+    ]
+  },
+  "moneyChick": { "mood": "level", "titleLabel": "vs November", "valueLabel": "About the same" },
+  "upcomingBills": {
+    "hasBills": true,
+    "titleLabel": "3 bills in 7 days",
+    "totalLabel": "$98.70",
+    "monthTitle": "December",
+    "monthTotalLabel": "$130.70",
+    "week": [
+      {
+        "dayKey": "2026-12-23",
+        "weekdayLabel": "W",
+        "dayNumber": 23,
+        "billCount": 0,
+        "icon": null,
+        "emoji": ""
+      },
+      {
+        "dayKey": "2026-12-24",
+        "weekdayLabel": "T",
+        "dayNumber": 24,
+        "billCount": 1,
+        "icon": "logo-global-spotify.png",
+        "emoji": "🎬"
+      },
+      {
+        "dayKey": "2026-12-25",
+        "weekdayLabel": "F",
+        "dayNumber": 25,
+        "billCount": 0,
+        "icon": null,
+        "emoji": ""
+      },
+      {
+        "dayKey": "2026-12-26",
+        "weekdayLabel": "S",
+        "dayNumber": 26,
+        "billCount": 1,
+        "icon": "logo-global-icloud.png",
+        "emoji": "🎬"
+      },
+      {
+        "dayKey": "2026-12-27",
+        "weekdayLabel": "S",
+        "dayNumber": 27,
+        "billCount": 0,
+        "icon": null,
+        "emoji": ""
+      },
+      {
+        "dayKey": "2026-12-28",
+        "weekdayLabel": "M",
+        "dayNumber": 28,
+        "billCount": 1,
+        "icon": "logo-global-netflix.png",
+        "emoji": "🎬"
+      },
+      {
+        "dayKey": "2026-12-29",
+        "weekdayLabel": "T",
+        "dayNumber": 29,
+        "billCount": 0,
+        "icon": null,
+        "emoji": ""
+      }
+    ],
+    "alsoDue": 0,
+    "next": [
+      {
+        "name": "Spotify",
+        "amountLabel": "$17.90",
+        "whenLabel": "Tomorrow",
+        "icon": "logo-global-spotify.png",
+        "emoji": "🎬"
+      },
+      {
+        "name": "iCloud+",
+        "amountLabel": "$13.90",
+        "whenLabel": "26 Sat",
+        "icon": "logo-global-icloud.png",
+        "emoji": "🎬"
+      },
+      {
+        "name": "Netflix",
+        "amountLabel": "$66.90",
+        "whenLabel": "28 Mon",
+        "icon": "logo-global-netflix.png",
+        "emoji": "🎬"
+      },
+      {
+        "name": "YouTube Premium",
+        "amountLabel": "$12",
+        "whenLabel": "Jan 7",
+        "icon": "logo-global-youtube-premium.png",
+        "emoji": "🎬"
+      }
+    ],
+    "weekdayLabels": ["M", "T", "W", "T", "F", "S", "S"],
+    "leadingSpacers": 1,
+    "month": [
+      {
+        "dayKey": "2026-12-01",
+        "weekdayLabel": "T",
+        "dayNumber": 1,
+        "billCount": 0,
+        "icon": null,
+        "emoji": ""
+      },
+      {
+        "dayKey": "2026-12-02",
+        "weekdayLabel": "W",
+        "dayNumber": 2,
+        "billCount": 0,
+        "icon": null,
+        "emoji": ""
+      },
+      {
+        "dayKey": "2026-12-03",
+        "weekdayLabel": "T",
+        "dayNumber": 3,
+        "billCount": 0,
+        "icon": null,
+        "emoji": ""
+      },
+      {
+        "dayKey": "2026-12-04",
+        "weekdayLabel": "F",
+        "dayNumber": 4,
+        "billCount": 0,
+        "icon": null,
+        "emoji": ""
+      },
+      {
+        "dayKey": "2026-12-05",
+        "weekdayLabel": "S",
+        "dayNumber": 5,
+        "billCount": 0,
+        "icon": null,
+        "emoji": ""
+      },
+      {
+        "dayKey": "2026-12-06",
+        "weekdayLabel": "S",
+        "dayNumber": 6,
+        "billCount": 0,
+        "icon": null,
+        "emoji": ""
+      },
+      {
+        "dayKey": "2026-12-07",
+        "weekdayLabel": "M",
+        "dayNumber": 7,
+        "billCount": 1,
+        "icon": "logo-global-youtube-premium.png",
+        "emoji": "🎬"
+      },
+      {
+        "dayKey": "2026-12-08",
+        "weekdayLabel": "T",
+        "dayNumber": 8,
+        "billCount": 0,
+        "icon": null,
+        "emoji": ""
+      },
+      {
+        "dayKey": "2026-12-09",
+        "weekdayLabel": "W",
+        "dayNumber": 9,
+        "billCount": 0,
+        "icon": null,
+        "emoji": ""
+      },
+      {
+        "dayKey": "2026-12-10",
+        "weekdayLabel": "T",
+        "dayNumber": 10,
+        "billCount": 0,
+        "icon": null,
+        "emoji": ""
+      },
+      {
+        "dayKey": "2026-12-11",
+        "weekdayLabel": "F",
+        "dayNumber": 11,
+        "billCount": 0,
+        "icon": null,
+        "emoji": ""
+      },
+      {
+        "dayKey": "2026-12-12",
+        "weekdayLabel": "S",
+        "dayNumber": 12,
+        "billCount": 0,
+        "icon": null,
+        "emoji": ""
+      },
+      {
+        "dayKey": "2026-12-13",
+        "weekdayLabel": "S",
+        "dayNumber": 13,
+        "billCount": 0,
+        "icon": null,
+        "emoji": ""
+      },
+      {
+        "dayKey": "2026-12-14",
+        "weekdayLabel": "M",
+        "dayNumber": 14,
+        "billCount": 0,
+        "icon": null,
+        "emoji": ""
+      },
+      {
+        "dayKey": "2026-12-15",
+        "weekdayLabel": "T",
+        "dayNumber": 15,
+        "billCount": 0,
+        "icon": null,
+        "emoji": ""
+      },
+      {
+        "dayKey": "2026-12-16",
+        "weekdayLabel": "W",
+        "dayNumber": 16,
+        "billCount": 1,
+        "icon": "logo-global-duolingo.png",
+        "emoji": "🎬"
+      },
+      {
+        "dayKey": "2026-12-17",
+        "weekdayLabel": "T",
+        "dayNumber": 17,
+        "billCount": 0,
+        "icon": null,
+        "emoji": ""
+      },
+      {
+        "dayKey": "2026-12-18",
+        "weekdayLabel": "F",
+        "dayNumber": 18,
+        "billCount": 0,
+        "icon": null,
+        "emoji": ""
+      },
+      {
+        "dayKey": "2026-12-19",
+        "weekdayLabel": "S",
+        "dayNumber": 19,
+        "billCount": 0,
+        "icon": null,
+        "emoji": ""
+      },
+      {
+        "dayKey": "2026-12-20",
+        "weekdayLabel": "S",
+        "dayNumber": 20,
+        "billCount": 0,
+        "icon": null,
+        "emoji": ""
+      },
+      {
+        "dayKey": "2026-12-21",
+        "weekdayLabel": "M",
+        "dayNumber": 21,
+        "billCount": 0,
+        "icon": null,
+        "emoji": ""
+      },
+      {
+        "dayKey": "2026-12-22",
+        "weekdayLabel": "T",
+        "dayNumber": 22,
+        "billCount": 0,
+        "icon": null,
+        "emoji": ""
+      },
+      {
+        "dayKey": "2026-12-23",
+        "weekdayLabel": "W",
+        "dayNumber": 23,
+        "billCount": 0,
+        "icon": null,
+        "emoji": ""
+      },
+      {
+        "dayKey": "2026-12-24",
+        "weekdayLabel": "T",
+        "dayNumber": 24,
+        "billCount": 1,
+        "icon": "logo-global-spotify.png",
+        "emoji": "🎬"
+      },
+      {
+        "dayKey": "2026-12-25",
+        "weekdayLabel": "F",
+        "dayNumber": 25,
+        "billCount": 0,
+        "icon": null,
+        "emoji": ""
+      },
+      {
+        "dayKey": "2026-12-26",
+        "weekdayLabel": "S",
+        "dayNumber": 26,
+        "billCount": 1,
+        "icon": "logo-global-icloud.png",
+        "emoji": "🎬"
+      },
+      {
+        "dayKey": "2026-12-27",
+        "weekdayLabel": "S",
+        "dayNumber": 27,
+        "billCount": 0,
+        "icon": null,
+        "emoji": ""
+      },
+      {
+        "dayKey": "2026-12-28",
+        "weekdayLabel": "M",
+        "dayNumber": 28,
+        "billCount": 1,
+        "icon": "logo-global-netflix.png",
+        "emoji": "🎬"
+      },
+      {
+        "dayKey": "2026-12-29",
+        "weekdayLabel": "T",
+        "dayNumber": 29,
+        "billCount": 0,
+        "icon": null,
+        "emoji": ""
+      },
+      {
+        "dayKey": "2026-12-30",
+        "weekdayLabel": "W",
+        "dayNumber": 30,
+        "billCount": 0,
+        "icon": null,
+        "emoji": ""
+      },
+      {
+        "dayKey": "2026-12-31",
+        "weekdayLabel": "T",
+        "dayNumber": 31,
+        "billCount": 0,
+        "icon": null,
+        "emoji": ""
+      }
+    ],
+    "setupLabel": "Add a recurring bill",
+    "url": "money2time://recurring"
+  },
+  "budgetRing": {
+    "monthKey": "2026-12",
+    "hasBudget": true,
+    "usageRatio": 0.642,
+    "isOver": false,
+    "isRunningOut": false,
+    "paceRatio": 0.7419354838709677,
+    "setupLabel": "Set a monthly budget",
+    "budgetUrl": "money2time://budget",
+    "remainingLabel": "$716",
+    "captionLabel": "left of $2,000",
+    "leftWord": "left for 9 days",
+    "daysLeftLabel": "9 days left"
+  },
+  "budgetBreakdown": {
+    "monthKey": "2026-12",
+    "hasBudget": true,
+    "usageRatio": 0.642,
+    "isOver": false,
+    "isRunningOut": false,
+    "paceRatio": 0.7419354838709677,
+    "setupLabel": "Set a monthly budget",
+    "budgetUrl": "money2time://budget",
+    "monthLabel": "December",
+    "totalSpentLabel": "$1,284",
+    "totalBudgetLabel": "$2,000",
+    "remainingLabel": "$716 left",
+    "detailLabel": "of $2,000 · 9 days left",
+    "categories": [
+      {
+        "categoryId": "shopping",
+        "name": "Shopping",
+        "emoji": "🛍️",
+        "icon": "icon-shopping-bag.png",
+        "usageRatio": 1.0606060606060606,
+        "isOver": true,
+        "isRunningOut": true,
+        "leftLabel": "$12 over",
+        "spentLabel": "$210",
+        "budgetedLabel": "$198"
+      },
+      {
+        "categoryId": "food",
+        "name": "Food",
+        "emoji": "🍔",
+        "icon": "icon-meal.png",
+        "usageRatio": 0.77,
+        "isOver": false,
+        "isRunningOut": false,
+        "leftLabel": "$138 left",
+        "spentLabel": "$462",
+        "budgetedLabel": "$600"
+      },
+      {
+        "categoryId": "groceries",
+        "name": "Groceries",
+        "emoji": "🛒",
+        "icon": "icon-grocery-basket.png",
+        "usageRatio": 0.7375,
+        "isOver": false,
+        "isRunningOut": false,
+        "leftLabel": "$105 left",
+        "spentLabel": "$295",
+        "budgetedLabel": "$400"
+      },
+      {
+        "categoryId": "transport",
+        "name": "Transport",
+        "emoji": "🚗",
+        "icon": "icon-car.png",
+        "usageRatio": 0.7333333333333333,
+        "isOver": false,
+        "isRunningOut": false,
+        "leftLabel": "$80 left",
+        "spentLabel": "$220",
+        "budgetedLabel": "$300"
+      }
+    ]
+  },
+  "goal": {
+    "hasGoal": true,
+    "name": "Japan trip",
+    "emoji": "✈️",
+    "icon": null,
+    "cover": "cover-sample-goal-japan.jpg",
+    "ratio": 0.62,
+    "percentLabel": "62%",
+    "leftLabel": "$1,140 to go",
+    "savedLabel": "$1,860 of $3,000",
+    "setupLabel": "Set a savings goal",
+    "url": "money2time://goals?id=sample-goal"
+  },
+  "frames": [],
+  "proUnlockUrlByWidgetId": {
+    "month_overview": "money2time://pro?source=widget_month_overview",
+    "upcoming_bills": "money2time://pro?source=widget_upcoming_bills",
+    "top_categories": "money2time://pro?source=widget_top_categories",
+    "weekly_expense": "money2time://pro?source=widget_weekly_expense",
+    "calendar_month": "money2time://pro?source=widget_calendar_month",
+    "goal": "money2time://pro?source=widget_goal",
+    "work_days": "money2time://pro?source=widget_work_days",
+    "money_chick": "money2time://pro?source=widget_money_chick",
+    "savings_rate": "money2time://pro?source=widget_savings_rate",
+    "savings_history": "money2time://pro?source=widget_savings_history",
+    "budget_ring": "money2time://pro?source=widget_budget_ring",
+    "budget_breakdown": "money2time://pro?source=widget_budget_breakdown"
+  }
+}

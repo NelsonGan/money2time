@@ -1,3 +1,5 @@
+import { NativeModules } from 'react-native';
+
 import { sharedAlbumFor } from '~/features/cloudSync/services/sharedLedgerStore';
 import { setAppLocked } from '~/features/settings/lib/appLockState';
 import { LIVE_EARNINGS_MIN_HOURS } from '~/features/widgets/lib/liveEarnings';
@@ -5,7 +7,7 @@ import { getActiveLedgerId } from '~/lib/db/ledgerScope';
 import { requestRunAddAction } from '~/services/addActionNavigation';
 import { requestOpenAlbumsTab } from '~/services/albumsNavigation';
 import { trackEvent } from '~/services/analytics';
-import { handleMoney2TimeDeepLink } from '~/services/deepLinks';
+import { handleMoney2TimeDeepLink, subscribeMoney2TimeDeepLinks } from '~/services/deepLinks';
 import { requestFocusInsight } from '~/services/insightsNavigation';
 import { requestOpenLedger } from '~/services/ledgerNavigation';
 import { consumePendingLiveEarningsStart } from '~/services/liveEarningsNavigation';
@@ -15,8 +17,12 @@ import { requestOpenSettingsScreen } from '~/services/settingsNavigation';
 import { requestOpenTab } from '~/services/tabNavigation';
 
 jest.mock('react-native', () => ({
-  Linking: { addEventListener: jest.fn(), getInitialURL: jest.fn() },
+  Linking: {
+    addEventListener: jest.fn(() => ({ remove: jest.fn() })),
+    getInitialURL: jest.fn(async () => null),
+  },
   Keyboard: { dismiss: jest.fn() },
+  NativeModules: { Money2TimeWidget: { takeWaitingLink: jest.fn(async () => null) } },
 }));
 
 jest.mock('~/utils/interactions', () => ({
@@ -93,13 +99,13 @@ function resetMock(ref: unknown) {
   return (ref as { reset: jest.Mock }).reset;
 }
 
+// An entry waits for `whenAppUnlocked()`, which resolves on a later tick.
+const settle = () => new Promise((resolve) => setImmediate(resolve));
+
 describe('handleMoney2TimeDeepLink', () => {
   beforeEach(() => jest.clearAllMocks());
 
   describe('Back Tap (money2time://add)', () => {
-    // The action waits for `whenAppUnlocked()`, which resolves on a later tick.
-    const settle = () => new Promise((resolve) => setImmediate(resolve));
-
     it('runs the configured entry action', async () => {
       for (const action of ['quick', 'full', 'scan', 'voice', 'split', 'splitScan']) {
         jest.clearAllMocks();
@@ -287,9 +293,95 @@ describe('handleMoney2TimeDeepLink', () => {
     expect(requestOpenTab).not.toHaveBeenCalled();
   });
 
-  it('replaces an open modal with a single fresh quick-add modal', () => {
+  it('opens an expense already filed from a category tile, saying which widget it was', async () => {
+    const ref = makeNavigationRef();
+    handleMoney2TimeDeepLink(
+      'money2time://quick-add?type=expense&category=cat%201&from=quick_add_small',
+      ref,
+    );
+    await settle();
+    expect(resetMock(ref).mock.calls[0][0].routes.at(-1)).toEqual({
+      name: 'AddTransaction',
+      params: { initialValues: { type: 'expense', categoryId: 'cat 1' } },
+    });
+    expect(trackEvent).toHaveBeenCalledWith('widget_opened', {
+      widget: 'quick_add',
+      type: 'expense',
+      focus: 'category',
+      from: 'quick_add_small',
+    });
+  });
+
+  it('opens the entry sheet, and its keyboard, only once the app is unlocked', async () => {
+    const ref = makeNavigationRef();
+    setAppLocked(true);
+    try {
+      handleMoney2TimeDeepLink('money2time://quick-add?type=expense&from=control', ref);
+      await settle();
+      expect(resetMock(ref)).not.toHaveBeenCalled();
+      setAppLocked(false);
+      await settle();
+      expect(resetMock(ref)).toHaveBeenCalledTimes(1);
+    } finally {
+      setAppLocked(false);
+    }
+  });
+
+  it('counts a Ways to Add tap as a widget, not as a Back Tap', () => {
+    handleMoney2TimeDeepLink('money2time://add?action=scan&from=ways_to_add', makeNavigationRef());
+    expect(trackEvent).toHaveBeenCalledTimes(1);
+    expect(trackEvent).toHaveBeenCalledWith('widget_opened', {
+      widget: 'add',
+      type: 'scan',
+      from: 'ways_to_add',
+    });
+  });
+
+  it('opens each newer widget on its own page', () => {
+    handleMoney2TimeDeepLink('money2time://recurring', makeNavigationRef());
+    expect(consumeMoneyPageRequest()).toBe('recurring');
+
+    handleMoney2TimeDeepLink('money2time://goals', makeNavigationRef());
+    expect(consumeMoneyPageRequest()).toBe('goals');
+
+    const goal = makeNavigationRef();
+    handleMoney2TimeDeepLink('money2time://goals?id=acc1', goal);
+    expect(resetMock(goal).mock.calls[0][0].routes.at(-1)).toEqual({
+      name: 'GoalDetail',
+      params: { accountId: 'acc1' },
+    });
+    // Behind it, where a goal deleted since leads back to.
+    expect(consumeMoneyPageRequest()).toBe('goals');
+
+    const wage = makeNavigationRef();
+    handleMoney2TimeDeepLink('money2time://hourly-value', wage);
+    expect(resetMock(wage).mock.calls[0][0].routes.at(-1)).toEqual({
+      name: 'SettingsHourlyValue',
+      params: undefined,
+    });
+  });
+
+  it('follows the link whose tap started the app, once', async () => {
+    jest
+      .mocked(NativeModules.Money2TimeWidget.takeWaitingLink)
+      .mockResolvedValueOnce('money2time://quick-add?type=income&from=quick_add_small');
+    const ref = makeNavigationRef();
+    subscribeMoney2TimeDeepLinks(ref);
+    await settle();
+    expect(resetMock(ref)).toHaveBeenCalledTimes(1);
+    expect(resetMock(ref).mock.calls[0][0].routes.at(-1).params).toEqual({
+      initialValues: { type: 'income' },
+    });
+
+    subscribeMoney2TimeDeepLinks(ref);
+    await settle();
+    expect(resetMock(ref)).toHaveBeenCalledTimes(1);
+  });
+
+  it('replaces an open modal with a single fresh quick-add modal', async () => {
     const ref = makeNavigationRef(true);
     handleMoney2TimeDeepLink('money2time://quick-add?type=expense', ref);
+    await settle();
     // Exactly [Main, AddTransaction] — the prior modal is dropped, not stacked.
     expect(resetMock(ref)).toHaveBeenCalledWith({
       index: 1,

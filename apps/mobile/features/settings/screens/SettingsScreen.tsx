@@ -4,7 +4,6 @@ import {
   CalendarDays,
   Camera,
   ChevronRight,
-  Code2,
   Crown,
   Pencil,
   ReceiptText,
@@ -161,7 +160,6 @@ interface SettingsScreenProps {
   onOpenSettleUp: () => void;
   onOpenReimbursements: () => void;
   onOpenWidgets: () => void;
-  onOpenWidgetPreviews?: () => void;
   onCreateLedger: () => void;
   onManageLedgers: () => void;
 }
@@ -213,7 +211,6 @@ export function SettingsScreen({
   onOpenSettleUp,
   onOpenReimbursements,
   onOpenWidgets,
-  onOpenWidgetPreviews,
   onCreateLedger,
   onManageLedgers,
 }: SettingsScreenProps) {
@@ -920,13 +917,6 @@ export function SettingsScreen({
                     label={isPro ? 'Pro: ON' : 'Pro: OFF'}
                     onPress={() => setDevProOverride(!isPro)}
                   />
-                  {onOpenWidgetPreviews ? (
-                    <SettingsGridTile
-                      icon={<Code2 size={20} color={themeColors.primary} />}
-                      label="Widget previews"
-                      onPress={onOpenWidgetPreviews}
-                    />
-                  ) : null}
                   <SettingsGridTile
                     icon={<RefreshCcw size={20} color={themeColors.primary} />}
                     label="Reset cloud prompt"

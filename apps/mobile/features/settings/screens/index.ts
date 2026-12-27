@@ -29,6 +29,5 @@ export { StatementImportScreen } from './StatementImportScreen';
 export { TagsScreen } from './TagsScreen';
 export { VersionScreen } from './VersionScreen';
 export { WageEditorScreen } from './WageEditorScreen';
-export { WidgetPreviewsScreen } from './WidgetPreviewsScreen';
 export { NewsScreen } from '~/features/news/screens/NewsScreen';
 export type { SettingsStackParamList } from '~/navigation/settingsStack';

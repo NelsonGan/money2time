@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- m2t_widget.xml for the widget picker, whose cells are of a shape only it knows: cropped to them, not stretched. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@android:id/background"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:background="@drawable/m2t_widget_ground"
+  android:clipToOutline="true">
+
+  <ImageView
+    android:id="@+id/m2t_day"
+    style="@style/M2TWidgetDay"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:importantForAccessibility="no"
+    android:scaleType="centerCrop" />
+
+  <ImageView
+    android:id="@+id/m2t_night"
+    style="@style/M2TWidgetNight"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:importantForAccessibility="no"
+    android:scaleType="centerCrop" />
+
+  <FrameLayout
+    android:id="@+id/m2t_taps"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent" />
+</FrameLayout>

@@ -1935,7 +1935,12 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "widgets-4",
           "title": "Add the calendar",
-          "body": "Repeat the same steps and choose Calendar to see daily income and spending for the month. Calendar and other widgets with a Pro badge require Pro."
+          "body": "Repeat the same steps and choose Calendar to see what each day of the month cost: the darker the day, the more you spent. Widgets marked PRO require Pro."
+        },
+        {
+          "image": "widgets-5",
+          "title": "Put one on your Lock Screen",
+          "body": "Hold your Lock Screen, tap Customize, then Add Widgets, and choose Money2Time. Tap one to add it: this month, today, a button to add an expense, or one to scan a receipt."
         }
       ]
     },

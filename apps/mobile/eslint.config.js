@@ -87,6 +87,10 @@ module.exports = defineConfig([
     languageOptions: { globals: { Buffer: 'readonly' } },
   },
   {
+    files: ['plugins/**/*.js'],
+    languageOptions: { globals: { __dirname: 'readonly' } },
+  },
+  {
     // Jest hoists jest.mock above imports, so tests import (or require) the
     // module under test after declaring its mocks.
     files: ['__tests__/**/*.{ts,tsx}'],

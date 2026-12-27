@@ -1,6 +1,5 @@
 import { buildCalendarMonthFromGrouped } from '~/features/calendar/lib/calendarBuild';
 import { NO_REIMBURSEMENT } from '~/features/reimbursements/lib/reimbursementMath';
-import { WIDGET_IDS } from '~/services/widgetRegistry';
 import { buildMoney2TimeWidgetSnapshot } from '~/services/widgetSnapshot.shared';
 import type { TransactionWithRelations, UserSettings } from '~/types';
 
@@ -198,9 +197,5 @@ describe('widget snapshot totals', () => {
     expect(excluded.income).toBe(0);
     // Net is unchanged either way: the two halves cancel.
     expect(counted.income - counted.expense).toBe(excluded.income - excluded.expense);
-  });
-
-  it('keeps the widget registry ids stable', () => {
-    expect(build(false).monthlyExpenseQuickLog.widgetId).toBe(WIDGET_IDS.monthlyExpenseQuickLog);
   });
 });

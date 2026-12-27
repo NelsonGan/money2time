@@ -139,10 +139,10 @@ describe('buildMoney2TimeWidgetSnapshot', () => {
     });
 
     expect(snapshot.monthlyExpenseQuickLog).toMatchObject({
-      widgetId: WIDGET_IDS.monthlyExpenseQuickLog,
       monthKey: '2026-06',
+      monthLabel: 'June',
       expenseAmount: 75.5,
-      expenseLabel: '$75.5',
+      expenseLabel: '$75.50',
       timeEquivalentLabel: '5h 2m of work',
       hasHourlyRate: true,
       incomeUrl: 'money2time://quick-add?type=income',
@@ -174,7 +174,6 @@ describe('buildMoney2TimeWidgetSnapshot', () => {
     });
 
     expect(snapshot.isPro).toBe(false);
-    expect(snapshot.widgets.some((widget) => widget.access === 'pro')).toBe(true);
     expect(snapshot.proUnlockUrlByWidgetId[WIDGET_IDS.weeklyExpense]).toBe(
       'money2time://pro?source=widget_weekly_expense',
     );
@@ -236,13 +235,11 @@ describe('buildMoney2TimeWidgetSnapshot', () => {
 
     const june3 = calendar.days.find((day) => day.dayNumber === 3);
     expect(june3?.expense).toBe(30);
-    expect(june3?.isToday).toBe(true);
-    expect(june3?.incomeStronger).toBe(false);
+    expect(june3?.dayKey).toBe(snapshot.dayKey);
 
     const june10 = calendar.days.find((day) => day.dayNumber === 10);
     expect(june10?.income).toBe(200);
-    expect(june10?.incomeStronger).toBe(true);
-    expect(june10?.isFuture).toBe(true);
+    expect(june10?.expenseLabel).toBe('');
 
     expect(calendar.totalIncome).toBe(200);
     expect(calendar.totalExpense).toBe(30);
@@ -277,7 +274,7 @@ describe('buildMoney2TimeWidgetSnapshot', () => {
   it('keeps October 1–3 activity after the September boundary for either week start', () => {
     jest.setSystemTime(new Date('2026-10-01T12:00:00'));
     for (const weekStartsOn of [0, 1] as const) {
-      const { calendarMonth } = buildMoney2TimeWidgetSnapshot({
+      const { calendarMonth, dayKey } = buildMoney2TimeWidgetSnapshot({
         transactions: [
           transaction({ amount: 99, date: '2026-09-30T12:00:00' }),
           transaction({ amount: 10, date: '2026-10-01T12:00:00' }),
@@ -291,7 +288,7 @@ describe('buildMoney2TimeWidgetSnapshot', () => {
 
       expect(calendarMonth.leadingSpacers).toBe(weekStartsOn === 1 ? 3 : 4);
       expect(calendarMonth.days.slice(0, 3).map((day) => day.expense)).toEqual([10, 20, 30]);
-      expect(calendarMonth.days[0].isToday).toBe(true);
+      expect(calendarMonth.days[0].dayKey).toBe(dayKey);
       expect(calendarMonth.totalExpense).toBe(60);
     }
   });
@@ -332,7 +329,6 @@ describe('buildMoney2TimeWidgetSnapshot', () => {
     });
 
     expect(snapshot.savingsRate).toMatchObject({
-      widgetId: WIDGET_IDS.savingsRate,
       monthKey: '2026-06',
       income: 1000,
       expense: 320,

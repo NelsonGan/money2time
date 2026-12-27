@@ -8,6 +8,8 @@ import { expo } from '@hot-updater/expo';
 import { defineConfig, secret } from 'hot-updater';
 import { apiKeys, insights, remoteConfig } from 'hot-updater/plugins';
 
+import widgetImages from './plugins/widgets/images';
+
 // The HotUpdater CLI's configuration (README: OTA updates): what `hot-updater
 // deploy` bundles, where it uploads (the money2time-ota R2 bucket and D1
 // database the OTA Worker in apps/cloudflare/workers/ota serves), and which
@@ -168,9 +170,10 @@ export default defineConfig({
       'GoogleService-Info.plist',
       'google-services.json',
       // Read by plugins at prebuild: the payment apps Payment Capture listens
-      // to, the widget's logo, and the app icons and splash the native
-      // projects are drawn from.
+      // to, the pictures inside the widgets, and the app icons and splash the
+      // native projects are drawn from.
       'features/autoLog/lib/paymentApps.ts',
+      ...Object.values(widgetImages),
       'assets/app-icons/',
       'assets/ios/',
       'assets/splash.png',

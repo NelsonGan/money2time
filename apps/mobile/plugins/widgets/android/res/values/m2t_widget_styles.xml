@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="m2t_widget_ground">#FAF7F0</color>
+
+  <!-- The launcher picks the picture that fits the phone, without asking the app. -->
+  <style name="M2TWidgetDay">
+    <item name="android:visibility">visible</item>
+  </style>
+  <style name="M2TWidgetNight">
+    <item name="android:visibility">gone</item>
+  </style>
+</resources>

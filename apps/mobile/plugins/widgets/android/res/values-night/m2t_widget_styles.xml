@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="m2t_widget_ground">#121A24</color>
+
+  <style name="M2TWidgetDay">
+    <item name="android:visibility">gone</item>
+  </style>
+  <style name="M2TWidgetNight">
+    <item name="android:visibility">visible</item>
+  </style>
+</resources>

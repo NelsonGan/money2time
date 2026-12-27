@@ -334,8 +334,9 @@ import { saveReceiptImage, sourceFileExists } from '~/services/userAssets';
 import {
   buildMoney2TimeWidgetSnapshot,
   parseSavingsExclusions,
-  reloadMoney2TimeWidgets,
+  widgetGalleryKey,
   writeMoney2TimeWidgetSnapshot,
+  writeWidgetGallery,
 } from '~/services/widgetSnapshot';
 import type {
   AccountType,
@@ -348,6 +349,7 @@ import type {
 import { foldSpan, readableColumn } from '~/utils/adaptiveLayout';
 import { convert } from '~/utils/currency';
 import { financialMonthKeyForDate, monthCycleOf } from '~/utils/financialMonth';
+import { dayKeyFromDateLocal } from '~/utils/formatters';
 import { runAfterInteractions } from '~/utils/interactions';
 import { perfInteraction, perfMark, perfSpan, perfStartupDone } from '~/utils/perfTrace';
 import { markSplashHidden, whenSplashHidden } from '~/utils/splashState';
@@ -1692,25 +1694,32 @@ const WIDGET_SNAPSHOT_REWRITE_MS = 30 * 60 * 1000;
 function WidgetSnapshotSync() {
   const {
     settings,
+    accounts,
     albums,
+    budgetTemplates,
     categories,
+    currentMonthWage,
+    instalmentPlans,
     periodBudgets,
     rateTable,
+    recurringRules,
     insightsPreferencesJson,
     getTrueHourlyRateForDate,
     getAlbumIdByTransaction,
   } = useApp();
-  const { transactions } = useTransactions();
+  const { transactions, accountBalances } = useTransactions();
   const isPro = useIsPro();
   // What was last handed to the widgets (without its `generatedAt`), and when.
   const lastWrittenRef = useRef<{ json: string; at: number } | null>(null);
-  // The build waiting out its delay, run at once if the app leaves the
-  // foreground first, so the widgets never miss a save made just before.
-  const pendingBuildRef = useRef<(() => void) | null>(null);
+  // Run as the app is left. The widgets are then on their own for a while, so
+  // they get the coming days too, and any save still waiting out its delay.
+  const buildOnLeavingRef = useRef<(() => void) | null>(null);
+  // The day they last got the coming days from; null once the data has changed.
+  const daysAheadFromRef = useRef<string | null>(null);
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') return;
-      pendingBuildRef.current?.();
+      buildOnLeavingRef.current?.();
     });
     return () => subscription.remove();
   }, []);
@@ -1726,7 +1735,8 @@ function WidgetSnapshotSync() {
     // the JS thread more than the home-screen widgets need fresh data.
     let cancelled = false;
     let handle: ReturnType<typeof runAfterInteractions> | null = null;
-    const buildSnapshot = () => {
+    daysAheadFromRef.current = null;
+    const buildSnapshot = (daysAhead: boolean) => {
       if (cancelled) return;
       perfMark('widget_snapshot_start');
       const savingsExclusions = parseSavingsExclusions(insightsPreferencesJson);
@@ -1736,14 +1746,22 @@ function WidgetSnapshotSync() {
           settings,
           isPro,
           getTrueHourlyRateForDate,
+          wage: currentMonthWage,
+          accounts,
+          accountBalances,
+          albums,
           categories,
           periodBudgets,
+          budgetTemplates,
+          recurringRules,
+          instalmentPlans,
           rateTable,
           albumIdByTransaction: getAlbumIdByTransaction(),
           excludedSavingsIncomeCategoryIds: savingsExclusions.income,
           excludedSavingsExpenseCategoryIds: savingsExclusions.expense,
           savingsIncomeMode: savingsExclusions.incomeMode,
           savingsExpenseMode: savingsExclusions.expenseMode,
+          daysAhead,
         }),
       );
       perfMark('widget_snapshot_built');
@@ -1756,58 +1774,80 @@ function WidgetSnapshotSync() {
       if (last && last.json === json && now - last.at < WIDGET_SNAPSHOT_REWRITE_MS) return;
       const written = { json, at: now };
       lastWrittenRef.current = written;
-      void writeMoney2TimeWidgetSnapshot(snapshot)
-        .then(() => reloadMoney2TimeWidgets())
-        .catch(() => {
-          // Not written: the next build writes it again.
-          if (lastWrittenRef.current === written) lastWrittenRef.current = null;
-        });
+      void writeMoney2TimeWidgetSnapshot(snapshot).catch(() => {
+        // Not written: the next build, or leaving the app again, does it.
+        if (lastWrittenRef.current === written) lastWrittenRef.current = null;
+        daysAheadFromRef.current = null;
+      });
     };
     // A trailing delay, so the walk lands after a save's own frames (and a
     // burst of writes, like a sync pull, builds once) rather than in them.
     let timer: ReturnType<typeof setTimeout> | null = null;
-    const runNow = () => {
+    const buildOnLeaving = () => {
+      const today = dayKeyFromDateLocal(new Date());
+      if (daysAheadFromRef.current === today) return;
+      daysAheadFromRef.current = today;
       if (timer) clearTimeout(timer);
       timer = null;
       handle?.cancel();
-      pendingBuildRef.current = null;
-      buildSnapshot();
+      buildSnapshot(true);
     };
     const stopWaiting = whenSplashHidden(() => {
+      buildOnLeavingRef.current = buildOnLeaving;
       // Already in the background (a write from a background task, a sync
       // finishing late): the app may be suspended before a timer fires.
       if (AppState.currentState !== 'active') {
-        runNow();
+        buildOnLeaving();
         return;
       }
-      pendingBuildRef.current = runNow;
       timer = setTimeout(() => {
         timer = null;
-        handle = runAfterInteractions(() => {
-          pendingBuildRef.current = null;
-          buildSnapshot();
-        });
+        handle = runAfterInteractions(() => buildSnapshot(false));
       }, WIDGET_SNAPSHOT_DELAY_MS);
     });
     return () => {
       cancelled = true;
       stopWaiting();
       if (timer) clearTimeout(timer);
-      if (pendingBuildRef.current === runNow) pendingBuildRef.current = null;
+      if (buildOnLeavingRef.current === buildOnLeaving) buildOnLeavingRef.current = null;
       handle?.cancel();
     };
   }, [
+    accountBalances,
+    accounts,
     albums,
+    budgetTemplates,
     categories,
+    currentMonthWage,
     getAlbumIdByTransaction,
     getTrueHourlyRateForDate,
     insightsPreferencesJson,
+    instalmentPlans,
     isPro,
     periodBudgets,
     rateTable,
+    recurringRules,
     settings,
     transactions,
   ]);
+
+  const galleryKey = widgetGalleryKey(settings);
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
+  useEffect(() => {
+    let handle: ReturnType<typeof runAfterInteractions> | null = null;
+    const stopWaiting = whenSplashHidden(() => {
+      handle = runAfterInteractions(() => {
+        // A failure is tried again on the next launch: until then the gallery
+        // keeps the sample it has.
+        writeWidgetGallery(settingsRef.current).catch(() => undefined);
+      });
+    });
+    return () => {
+      stopWaiting();
+      handle?.cancel();
+    };
+  }, [galleryKey]);
 
   return null;
 }

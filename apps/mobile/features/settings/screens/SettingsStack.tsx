@@ -60,7 +60,6 @@ import { StatementImportListScreen, StatementImportScreen } from './StatementImp
 import { TagsScreen } from './TagsScreen';
 import { VersionScreen } from './VersionScreen';
 import { WebDashboardScreen } from './WebDashboardScreen';
-import { WidgetPreviewsScreen } from './WidgetPreviewsScreen';
 
 interface SettingsStackProps {
   resetToRootToken?: number;
@@ -144,7 +143,6 @@ function SettingsHomeRoute({
       onOpenReceipts={() => navigation.navigate('Receipts')}
       onOpenReimbursements={() => navigation.navigate('Reimbursements')}
       onOpenWidgets={() => navigation.navigate('Widgets')}
-      onOpenWidgetPreviews={__DEV__ ? () => navigation.navigate('WidgetPreviews') : undefined}
       onOpenProPaywall={onOpenProPaywall}
       onOpenProManagement={() => navigation.navigate('ProManagement')}
       onOpenShareAndEarn={() => navigation.navigate('ShareAndEarn')}
@@ -714,14 +712,6 @@ export function SettingsStack({
           );
         }}
       </SettingsStackNavigator.Screen>
-      {__DEV__ ? (
-        <SettingsStackNavigator.Screen name="WidgetPreviews">
-          {(props) => {
-            stackNavigationRef.current = props.navigation;
-            return <WidgetPreviewsScreen onBack={() => props.navigation.goBack()} />;
-          }}
-        </SettingsStackNavigator.Screen>
-      ) : null}
     </SettingsStackNavigator.Navigator>
   );
 }
