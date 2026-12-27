@@ -1,9 +1,8 @@
 /**
  * The pictures that ship inside the widgets, by the name they are drawn under:
- * the ones a widget always draws itself, and the ones in the gallery's sample
- * (sample.json), which shows before the app is first opened. The user's own
- * category icons, logos and photos are not here: the app writes those as files
- * (services/widgetArtwork.native.ts).
+ * the ones a widget always draws itself, and every one in the gallery's sample
+ * (services/widgets/sample.ts). The user's own category icons, logos and photos
+ * are not here: the app writes those as files (services/widgetArtwork.native.ts).
  *
  * Read at prebuild, and hashed into the native fingerprint by
  * hot-updater.config.ts.

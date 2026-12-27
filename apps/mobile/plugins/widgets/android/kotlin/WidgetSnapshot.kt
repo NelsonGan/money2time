@@ -80,13 +80,13 @@ internal object WidgetStore {
 
   /** A made-up month for the widget picker, in the user's language and currency. */
   fun gallery(context: Context): WidgetSnapshot {
-    val json =
-      prefs(context).getString(GALLERY, null)
-        ?: context.resources.openRawResource(R.raw.m2t_widget_sample).bufferedReader().use {
-          it.readText()
-        }
     // Its day is the one it was made for, not today.
-    return WidgetSnapshot(JSONObject(json), "")
+    val read = { json: String -> WidgetSnapshot(JSONObject(json), "") }
+    val own = prefs(context).getString(GALLERY, null)
+    return own?.let { runCatching { read(it) }.getOrNull() }
+      ?: context.resources.openRawResource(R.raw.m2t_widget_sample).bufferedReader().use {
+        read(it.readText())
+      }
   }
 
   fun writeSnapshot(context: Context, json: String) =

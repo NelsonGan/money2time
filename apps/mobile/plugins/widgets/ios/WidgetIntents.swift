@@ -5,14 +5,16 @@ import Foundation
   import UIKit
 #endif
 
-/// Opens the app on one of its links. A small widget, a Lock Screen button and
-/// a Control Center button cannot hold a `Link`, only an intent.
+/// Opens the app on one of its links. A small widget and a Control Center
+/// button cannot hold a `Link`, only an intent.
 ///
 /// This file is compiled into the app and the widget extension: the extension
 /// names the intent on its buttons, and `openAppWhenRun` runs it in the app,
 /// the only one of the two that may open a URL.
 struct OpenMoney2TimeIntent: AppIntent {
   static let title: LocalizedStringResource = "Open Money2Time"
+  /// Shortcuts would list it with a bare link to type in.
+  static let isDiscoverable = false
   static let openAppWhenRun = true
 
   @Parameter(title: "Link")

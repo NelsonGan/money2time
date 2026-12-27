@@ -7,6 +7,7 @@ import {
   formatCompactCurrency,
   formatCurrency,
   formatHours,
+  normalizeMoneyAmount,
 } from '~/utils/formatters';
 import { addDaysToDayKey } from '~/utils/recurringRules';
 
@@ -19,11 +20,11 @@ const LONGEST_EXACT_AMOUNT = 1_000_000;
  * (a bill's exact price).
  */
 export function figureMoney(amount: number, symbol: string, cents = false): string {
-  const value = Math.abs(amount);
-  if (value >= LONGEST_EXACT_AMOUNT) return formatCompactCurrency(value, symbol);
-  const exact = formatCurrency(value, symbol);
-  if (Number.isInteger(value)) return exact.slice(0, -3);
-  return cents || value < 100 ? exact : formatCurrency(Math.round(value), symbol).slice(0, -3);
+  const value = normalizeMoneyAmount(Math.abs(amount));
+  const shown = cents || value < 100 ? value : Math.round(value);
+  if (shown >= LONGEST_EXACT_AMOUNT) return formatCompactCurrency(shown, symbol);
+  const exact = formatCurrency(shown, symbol);
+  return Number.isInteger(shown) ? exact.slice(0, -3) : exact;
 }
 
 const decimalFormats = new Map<string, Intl.NumberFormat>();

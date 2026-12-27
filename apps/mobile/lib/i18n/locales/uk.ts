@@ -811,7 +811,7 @@ const uk = {
     on_average: 'У середньому {{rate}}',
     budget_left_for_one: 'ще на {{count}} день',
     budget_left_for_other: 'ще на {{count}} дн.',
-    budget_over_line: 'Перебір {{amount}}',
+    budget_over_line: 'Перевитрата {{amount}}',
     bills_week_one: 'Платежі на 7 днів: {{count}}',
     bills_week_other: 'Платежі на 7 днів: {{count}}',
     bills_week_none: 'Немає платежів на 7 днів',

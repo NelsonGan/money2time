@@ -8,7 +8,6 @@ import { getOtaContext } from '~/services/otaUpdates';
 import { getCustomLogoUri, getGoalCoverUri, isCustomLogoId } from '~/services/userAssets';
 
 import type { WidgetArtwork } from './widgets/artwork';
-import { SAMPLE_GOAL_COVER, sampleArtwork } from './widgets/sample';
 
 /**
  * Writes the pictures the widgets show as files they can open. A widget runs
@@ -139,11 +138,8 @@ async function drawLogo(ref: string): Promise<Uint8Array | null> {
 }
 
 async function drawCover(ref: string): Promise<Uint8Array | null> {
-  const source =
-    ref === SAMPLE_GOAL_COVER
-      ? require('~/assets/news/goal-cover-japan.jpg')
-      : getGoalCoverUri(ref);
-  const image = source ? await load(source) : null;
+  const uri = getGoalCoverUri(ref);
+  const image = uri ? await load(uri) : null;
   if (!image) return null;
   const shrink = Math.min(1, COVER_LONGEST_SIDE / Math.max(image.width(), image.height()));
   const width = Math.round(image.width() * shrink);
@@ -186,7 +182,7 @@ async function write(artwork: readonly WidgetArtwork[], isAll: boolean): Promise
   }
   atlases.clear();
   if (isAll) {
-    const shown = new Set([...artwork, ...sampleArtwork()].map(({ name }) => name));
+    const shown = new Set(artwork.map(({ name }) => name));
     for (const file of files) {
       if (!shown.has(file.name)) file.delete();
     }

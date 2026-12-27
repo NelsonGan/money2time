@@ -811,7 +811,7 @@ const sv = {
     on_average: '{{rate}} i snitt',
     budget_left_for_one: 'kvar för {{count}} dag',
     budget_left_for_other: 'kvar för {{count}} dagar',
-    budget_over_line: '{{amount}} för mycket',
+    budget_over_line: '{{amount}} över',
     bills_week_one: '{{count}} räkning på 7 dagar',
     bills_week_other: '{{count}} räkningar på 7 dagar',
     bills_week_none: 'Inga räkningar på 7 dagar',

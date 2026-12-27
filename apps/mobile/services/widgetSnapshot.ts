@@ -2,7 +2,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { nativeBuildVersion } from 'expo-application';
 import { NativeModules, Platform } from 'react-native';
 
+import { getOtaContext } from '~/services/otaUpdates';
 import type { UserSettings } from '~/types';
+import { dayKeyFromDateLocal } from '~/utils/formatters';
 
 import { writeWidgetArtwork } from './widgetArtwork';
 import { buildSampleWidgetSnapshot, type Money2TimeWidgetSnapshot } from './widgetSnapshot.shared';
@@ -25,6 +27,38 @@ interface NativeWidgetModule {
 }
 
 const nativeWidgetModule = NativeModules.Money2TimeWidget as NativeWidgetModule | undefined;
+
+/** What the widgets have been handed: today's figures and the coming days', and when. */
+export interface HandedOver {
+  today: string;
+  frames: string;
+  at: number;
+}
+
+/** A snapshot as handed over: not its pictures, which its figures name. */
+export function handedOver(
+  { generatedAt: _generatedAt, artwork: _artwork, frames, ...today }: Money2TimeWidgetSnapshot,
+  at = Date.now(),
+): HandedOver {
+  return { today: JSON.stringify(today), frames: JSON.stringify(frames), at };
+}
+
+/** An unchanged snapshot is handed over again after this long all the same. */
+const HAND_OVER_AGAIN_MS = 30 * 60 * 1000;
+
+/**
+ * Whether the widgets have all this already. Each write redraws them, which iOS
+ * budgets. One built without the coming days (`daysAhead`) says nothing of them:
+ * those the widgets have stay in force while today's figures are the same.
+ */
+export function isHandedOver(last: HandedOver | null, next: HandedOver, daysAhead: boolean) {
+  return (
+    last !== null &&
+    last.today === next.today &&
+    (!daysAhead || last.frames === next.frames) &&
+    next.at - last.at < HAND_OVER_AGAIN_MS
+  );
+}
 
 /** The snapshot as the widgets read it: its pictures go beside it, as files. */
 function toJson({ artwork: _artwork, ...data }: Money2TimeWidgetSnapshot): string {
@@ -49,11 +83,13 @@ export async function writeMoney2TimeWidgetSnapshot(snapshot: Money2TimeWidgetSn
 
 /**
  * All that the gallery's sample changes with: how the user's app looks, and the
- * month. And the app itself, since Android forgets its previews when it is updated.
+ * month. And the app itself: an update may bring other words, and Android forgets
+ * its previews with each one from the store.
  */
 export function widgetGalleryKey(settings: UserSettings, now = new Date()): string {
   return [
     nativeBuildVersion,
+    getOtaContext().ota_bundle_id,
     settings.locale,
     settings.currencyCode,
     settings.currencySymbol,
@@ -61,7 +97,7 @@ export function widgetGalleryKey(settings: UserSettings, now = new Date()): stri
     settings.weekStartsOn,
     settings.workdayDisplayEnabled,
     settings.workingHoursPerDay,
-    now.getMonth(),
+    dayKeyFromDateLocal(now).slice(0, 7),
   ].join('|');
 }
 
@@ -73,9 +109,8 @@ export async function writeWidgetGallery(settings: UserSettings) {
   if (!nativeWidgetModule?.writeGallery) return;
   const key = widgetGalleryKey(settings);
   if ((await AsyncStorage.getItem(WIDGET_GALLERY_STORAGE_KEY)) === key) return;
+  // Its pictures need no writing: they ship inside the widgets.
   const snapshot = buildSampleWidgetSnapshot(settings);
-  // The other way round: a preview is drawn once, with what is there by then.
-  await writeWidgetArtwork(snapshot.artwork);
   if (!(await nativeWidgetModule.writeGallery(toJson(snapshot)))) return;
   await AsyncStorage.setItem(WIDGET_GALLERY_STORAGE_KEY, key);
 }

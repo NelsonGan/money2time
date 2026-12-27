@@ -822,7 +822,7 @@ const pt = {
     work_days_other: '{{days}} dias de trabalho',
     work_days_basis: '{{amount}}, a {{hours}} por dia',
     way_type: 'Digitar',
-    way_scan: 'Escanear',
+    way_scan: 'Digitalizar',
     way_speak: 'Falar',
     unlock_pro: 'Assinar Pro',
     open_app: 'Abrir o Money2Time',

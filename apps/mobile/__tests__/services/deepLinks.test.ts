@@ -158,6 +158,20 @@ describe('handleMoney2TimeDeepLink', () => {
       }
     });
 
+    it('drops a Back Tap made while locked once a later link leads elsewhere', async () => {
+      setAppLocked(true);
+      try {
+        handleMoney2TimeDeepLink('money2time://add?action=scan', makeNavigationRef());
+        handleMoney2TimeDeepLink('money2time://calendar', makeNavigationRef());
+        setAppLocked(false);
+        await settle();
+        expect(requestRunAddAction).not.toHaveBeenCalled();
+        expect(requestOpenTab).toHaveBeenCalledWith('calendar');
+      } finally {
+        setAppLocked(false);
+      }
+    });
+
     it('drops a Back Tap when the unlock comes much later', async () => {
       const now = jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
       setAppLocked(true);

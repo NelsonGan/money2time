@@ -25,7 +25,7 @@ internal fun WidgetFace.draw(kind: WidgetKind, snapshot: WidgetSnapshot, tile: S
     WidgetKind.QUICK_ADD -> {
       val section = data("quickAddSmall") ?: return false
       val tiles = section.optJSONArray("categories").objects()
-      if (width < WIDE || tiles.isEmpty()) quickAdd(section, snapshot)
+      if (design == 'S' || tiles.isEmpty()) quickAdd(section, snapshot)
       else quickCategories(section, tiles, snapshot)
     }
     WidgetKind.TODAY -> today(data("today") ?: return false, snapshot)
@@ -41,8 +41,8 @@ internal fun WidgetFace.draw(kind: WidgetKind, snapshot: WidgetSnapshot, tile: S
       when {
         !section.optBoolean("hasBills") ->
           setup("setup-recurring.png", section.text("setupLabel"))
-        width < WIDE -> nextBill(section)
-        height >= TALL -> billsMonth(section, snapshot.dayKey)
+        design == 'S' -> nextBill(section)
+        design == 'L' -> billsMonth(section, snapshot.dayKey)
         else -> billsWeek(section)
       }
     }
@@ -62,7 +62,7 @@ internal fun WidgetFace.draw(kind: WidgetKind, snapshot: WidgetSnapshot, tile: S
     WidgetKind.MONEY_CHICK -> moneyChick(data("moneyChick") ?: return false)
     WidgetKind.SAVINGS_RATE -> {
       val section = data("savingsRate") ?: return false
-      if (width < WIDE) savingsRing(section) else savingsRate(section)
+      if (design == 'S') savingsRing(section) else savingsRate(section)
     }
     WidgetKind.SAVINGS_HISTORY -> savingsHistory(data("savingsHistory") ?: return false)
     WidgetKind.BUDGET -> {
@@ -78,10 +78,6 @@ internal fun WidgetFace.draw(kind: WidgetKind, snapshot: WidgetSnapshot, tile: S
   }
   return true
 }
-
-/** From here a widget has room for its medium or its large face, in design points. */
-internal const val WIDE = 250f
-internal const val TALL = 270f
 
 /** A widget with nothing of its own to show yet, and what would change that. */
 internal fun WidgetFace.setup(art: String, label: String) {
@@ -214,10 +210,15 @@ private fun WidgetFace.waysToAdd(snapshot: WidgetSnapshot) {
       Triple(snapshot.string("speak", "Speak"), "add-mic.png", "voice"),
       Triple(snapshot.string("split", "Split"), "add-split-notes.png", "split"),
     )
-  tiles(4, if (width < WIDE) 2 else 4) { index, area ->
+  // Side by side where it is a strip, whatever its size: down to one cell high.
+  val columns = if (width > height * 1.6f) 4 else 2
+  val room = (width - 24 - 8 * (columns - 1)) / columns - 8
+  tiles(4, columns) { index, area ->
     val (name, art, action) = ways[index]
-    val size = min(46f, area.height() * 0.5f)
-    val words = if (area.height() > 90) 14f else 11.5f
+    val size = min(area.width() * 0.64f, area.height() * 0.5f)
+    // A strip one cell high is drawn small, so its words are larger to be read.
+    val most = if (area.height() > 90) max(14f, 13f / scale) else 11.5f
+    val words = nameSize(ways.map { it.first }, room, isBold = false, most = most)
     val top = area.centerY() - (size + line(words) + 3) / 2
     box(area, 17f, style.tile)
     picture(art, area.centerX(), top + size / 2, size)
@@ -342,7 +343,10 @@ private fun WidgetFace.calendar(data: JSONObject, today: String) {
       if (level > 0) style.accent.fade(floatArrayOf(0.16f, 0.32f, 0.52f, 0.86f)[min(level, 4) - 1])
       else style.tile
     if (!isFuture || spent.isNotEmpty()) box(area, radius, color)
-    val ink = if (isFuture) style.faint else if (level >= 4) style.onAccent else style.ink
+    val ink =
+      if (level >= 4) style.onAccent
+      else if (isFuture && spent.isEmpty()) style.faint
+      else style.ink
     val hasAmount = spent.isNotEmpty() && area.height() > 30
     val number = day.optInt("dayNumber").toString()
     val top = area.centerY() - if (hasAmount) 13f else 7.2f
@@ -376,7 +380,7 @@ private fun blockWidths(shares: List<Float>, room: Float): List<Float> {
 }
 
 private fun WidgetFace.topCategories(data: JSONObject) {
-  val isLarge = height >= TALL
+  val isLarge = design == 'L'
   headline(data.text("titleLabel"), data.text("totalLabel"), size = if (isLarge) 34f else 28f)
   val items = data.optJSONArray("items").objects()
   if (items.isEmpty()) {
@@ -460,7 +464,9 @@ private fun WidgetFace.moneyChick(data: JSONObject) {
     }
   val size = min(height * 0.66f, width * 0.76f)
   picture(art, width - 4 - size / 2, height + 5 - size / 2, size)
-  headline(data.text("titleLabel"), data.text("valueLabel"), size = 23f)
+  headline(
+    data.text("titleLabel"), data.text("valueLabel"), size = 23f,
+    labelRoom = width - PADDING * 2 - markRoom)
 }
 
 // Savings and budget
@@ -573,7 +579,7 @@ private fun WidgetFace.budgetBreakdown(data: JSONObject) {
   val categories = data.optJSONArray("categories").objects()
   var first = PADDING - 6
   // Medium is its categories alone, unless the budget has none.
-  if (height >= TALL || categories.isEmpty()) {
+  if (design == 'L' || categories.isEmpty()) {
     val top =
       headline(
         data.text("monthLabel"), data.text("remainingLabel"), data.text("detailLabel"),
@@ -709,7 +715,7 @@ private fun WidgetFace.billsMonth(data: JSONObject, today: String) {
 private fun WidgetFace.goal(data: JSONObject) {
   val onPhoto = photo(data.text("cover"))
   val ink = if (onPhoto) -1 else style.ink
-  val isSmall = width < WIDE
+  val isSmall = design == 'S'
   if (!onPhoto) {
     val size = if (isSmall) 40f else 46f
     icon(

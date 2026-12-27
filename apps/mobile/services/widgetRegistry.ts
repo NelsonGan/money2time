@@ -1,5 +1,4 @@
 export type WidgetAccess = 'free' | 'pro';
-export type WidgetSize = 'small' | 'medium' | 'large';
 
 export const WIDGET_DEEP_LINK_SCHEME = 'money2time';
 
@@ -34,28 +33,27 @@ export type WidgetId = (typeof WIDGET_IDS)[keyof typeof WIDGET_IDS];
 export interface WidgetDefinition {
   id: WidgetId;
   access: WidgetAccess;
-  sizes: WidgetSize[];
 }
 
 /** In the order the widget gallery lists them. */
 export const WIDGET_DEFINITIONS: WidgetDefinition[] = [
-  { id: WIDGET_IDS.monthlyExpenseQuickLog, access: 'free', sizes: ['medium'] },
-  { id: WIDGET_IDS.quickAddSmall, access: 'free', sizes: ['small', 'medium'] },
-  { id: WIDGET_IDS.today, access: 'free', sizes: ['small'] },
-  { id: WIDGET_IDS.waysToAdd, access: 'free', sizes: ['small', 'medium'] },
-  { id: WIDGET_IDS.priceInHours, access: 'free', sizes: ['small'] },
-  { id: WIDGET_IDS.monthOverview, access: 'pro', sizes: ['large'] },
-  { id: WIDGET_IDS.upcomingBills, access: 'pro', sizes: ['small', 'medium', 'large'] },
-  { id: WIDGET_IDS.topCategories, access: 'pro', sizes: ['medium', 'large'] },
-  { id: WIDGET_IDS.weeklyExpense, access: 'pro', sizes: ['medium'] },
-  { id: WIDGET_IDS.calendarMonth, access: 'pro', sizes: ['large'] },
-  { id: WIDGET_IDS.goal, access: 'pro', sizes: ['small', 'medium'] },
-  { id: WIDGET_IDS.workDays, access: 'pro', sizes: ['medium'] },
-  { id: WIDGET_IDS.moneyChick, access: 'pro', sizes: ['small'] },
-  { id: WIDGET_IDS.savingsRate, access: 'pro', sizes: ['small', 'medium'] },
-  { id: WIDGET_IDS.savingsHistory, access: 'pro', sizes: ['large'] },
-  { id: WIDGET_IDS.budgetRing, access: 'pro', sizes: ['small'] },
-  { id: WIDGET_IDS.budgetBreakdown, access: 'pro', sizes: ['medium', 'large'] },
+  { id: WIDGET_IDS.monthlyExpenseQuickLog, access: 'free' },
+  { id: WIDGET_IDS.quickAddSmall, access: 'free' },
+  { id: WIDGET_IDS.today, access: 'free' },
+  { id: WIDGET_IDS.waysToAdd, access: 'free' },
+  { id: WIDGET_IDS.priceInHours, access: 'free' },
+  { id: WIDGET_IDS.monthOverview, access: 'pro' },
+  { id: WIDGET_IDS.upcomingBills, access: 'pro' },
+  { id: WIDGET_IDS.topCategories, access: 'pro' },
+  { id: WIDGET_IDS.weeklyExpense, access: 'pro' },
+  { id: WIDGET_IDS.calendarMonth, access: 'pro' },
+  { id: WIDGET_IDS.goal, access: 'pro' },
+  { id: WIDGET_IDS.workDays, access: 'pro' },
+  { id: WIDGET_IDS.moneyChick, access: 'pro' },
+  { id: WIDGET_IDS.savingsRate, access: 'pro' },
+  { id: WIDGET_IDS.savingsHistory, access: 'pro' },
+  { id: WIDGET_IDS.budgetRing, access: 'pro' },
+  { id: WIDGET_IDS.budgetBreakdown, access: 'pro' },
 ];
 
 /** What the paywall's comparison says: how many widgets each plan has. */

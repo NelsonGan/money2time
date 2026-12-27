@@ -757,6 +757,7 @@ struct WorkDaysView: View {
 struct MoneyChickView: View {
   let data: MoneyChickData
   let style: WidgetStyle
+  @Environment(\.markRoom) private var markRoom
 
   static func ground(_ data: MoneyChickData?, style: WidgetStyle) -> Color {
     guard !style.isTinted else { return .clear }
@@ -785,7 +786,7 @@ struct MoneyChickView: View {
           .offset(x: -4, y: 5)
       }
       VStack(alignment: .leading, spacing: 0) {
-        WidgetLabel(text: data.titleLabel, style: style)
+        WidgetLabel(text: data.titleLabel, style: style).padding(.trailing, markRoom)
         WidgetFigure(text: data.valueLabel, size: 23, style: style)
         Spacer(minLength: 0)
       }

@@ -811,7 +811,7 @@ const nl = {
     on_average: '{{rate}} gemiddeld',
     budget_left_for_one: 'over voor {{count}} dag',
     budget_left_for_other: 'over voor {{count}} dagen',
-    budget_over_line: '{{amount}} te veel',
+    budget_over_line: '{{amount}} erover',
     bills_week_one: '{{count}} betaling in 7 dagen',
     bills_week_other: '{{count}} betalingen in 7 dagen',
     bills_week_none: '7 dagen geen betalingen',

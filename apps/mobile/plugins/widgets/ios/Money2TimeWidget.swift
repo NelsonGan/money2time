@@ -163,8 +163,8 @@ enum SnapshotWidget: String {
 
 // MARK: - Faces
 
-/// What a widget shows once it has its figures. Nil when this snapshot has none
-/// for it, as one written by an older app has not.
+/// What a widget shows once it has its figures. One this snapshot has none for,
+/// as one written by an older app may not, asks for the app to be opened.
 struct WidgetFace: View {
   let widget: SnapshotWidget
   let snapshot: WidgetSnapshot

@@ -159,7 +159,7 @@ export function parseSavingsExclusions(insightsPrefsJson: string | null | undefi
 }
 
 /**
- * The transactions a widget can show. Every builder reads a window that ends
+ * The live transactions a widget can show. Every builder reads a window that ends
  * today: the last seven days, a usual day's two months, the savings history's
  * six months, or the period of the budget running on one of the days. So the
  * rows before the earliest of those starts are dropped here, once, instead of
@@ -185,6 +185,7 @@ function rowsInWidgetWindow(
   }
   const firstDayKey = starts.reduce((earliest, key) => (key < earliest ? key : earliest));
   return transactions.filter((transaction) => {
+    if (transaction.deletedAt) return false;
     const key = dayKeyFromIsoLocal(transaction.date);
     return key.length < firstDayKey.length || key >= firstDayKey;
   });

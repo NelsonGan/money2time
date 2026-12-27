@@ -8,12 +8,13 @@ import {
   budgetPeriodKeyForDate,
   budgetPeriodRange,
   budgetRangeLength,
+  budgetWeekOverlaps,
 } from '~/features/budget/lib/budgetPeriods';
 import { budgetPeriodLabel, budgetShortDayLabel } from '~/features/budget/lib/format';
 import { weekdayColumnIndex } from '~/features/calendar/lib/calendarBuild';
 import { isGoalAchieved } from '~/features/goals/lib/goalMath';
 import type {
-  InstalmentEntryStatus,
+  InstalmentEntry,
   InstalmentProgress,
 } from '~/features/instalments/lib/instalmentPlan';
 import { collectRecurringRuns } from '~/features/settings/lib/recurringMonth';
@@ -121,7 +122,6 @@ export function buildSavingsHistory({ sums, settings, monthDays, monthCycle }: W
       saved,
       /** Without a sign or symbol: the column's side of the line says which. */
       savedLabel: hasActivity ? formatCompactCurrency(Math.abs(saved), '') : '',
-      isPositive: saved >= 0,
       hasIncome: income > 0,
       hasActivity,
     };
@@ -194,6 +194,9 @@ export function budgetSource({
   todayKey: string;
 }): BudgetSource {
   const { monthCycle } = clock;
+  const weekKeys = periodBudgets
+    .filter(({ period }) => period === 'week')
+    .map(({ periodKey }) => periodKey);
   /**
    * The budget the app will make by itself when a coming week, month or year
    * begins, from the template that repeats. Without it, a widget would ask for
@@ -203,6 +206,9 @@ export function budgetSource({
     const periodKey = budgetPeriodKeyForDate(period, dateFromDayKeyLocal(dayKey), clock);
     // One that has already begun without a budget had it deleted.
     if (budgetPeriodRange(period, periodKey, monthCycle).start <= todayKey) return null;
+    // Nor does the app make a week's while another, from before the first day of
+    // the week was changed, still covers some of it.
+    if (period === 'week' && budgetWeekOverlaps(periodKey, weekKeys)) return null;
     const template = pickAutoCreateTemplate({
       period,
       currentPeriodHasEverHadBudget: false,
@@ -318,7 +324,10 @@ export function buildBudgets(
       ...shared,
       monthLabel:
         period === 'week'
-          ? `${budgetShortDayLabel(range.start, locale)} – ${budgetShortDayLabel(range.end, locale)}`
+          ? I18n.t('budget.week_range', {
+              start: budgetShortDayLabel(range.start, locale),
+              end: budgetShortDayLabel(range.end, locale),
+            })
           : period === 'month'
             ? monthName(monthKey, locale)
             : budgetPeriodLabel(period, monthKey, locale, monthCycle),
@@ -388,7 +397,13 @@ export function billSource(
       ? amount
       : convert(amount, currency, reportingCurrency, rateTable).value;
 
-  const planBills = (status: InstalmentEntryStatus) =>
+  /** A plan's payment: once made, at the rate of its day, as its entry was saved. */
+  const paymentAmount = ({ amount, transactionId }: InstalmentEntry, currency: string) => {
+    if (currency === reportingCurrency) return amount;
+    const made = transactionId ? transactions.find(({ id }) => id === transactionId) : undefined;
+    return made?.reportingAmount ?? toReporting(amount, currency);
+  };
+  const planBills = (status: InstalmentEntry['status']) =>
     plans.flatMap(({ rule, entries }) =>
       entries
         .filter((entry) => entry.status === status)
@@ -396,7 +411,7 @@ export function billSource(
           (entry): Bill => ({
             dayKey: dayKeyFromIsoLocal(entry.paidDateIso ?? entry.dateIso),
             name: rule.name,
-            amount: toReporting(entry.amount, rule.currency),
+            amount: paymentAmount(entry, rule.currency),
             logoId: rule.logoId,
             categoryId: rule.categoryId,
           }),
@@ -441,7 +456,11 @@ export function billSource(
       categoryId: rule.categoryId,
     }),
   );
-  const instalmentsDue = planBills('upcoming').filter(({ dayKey }) => dayKey >= todayKey);
+  // One already behind is charged as soon as the app is opened: due today, as a
+  // rule that is behind is.
+  const instalmentsDue = planBills('upcoming').map((bill) =>
+    bill.dayKey < todayKey ? { ...bill, dayKey: todayKey } : bill,
+  );
   return {
     paid: [...charged, ...planBills('paid')],
     coming: [...due, ...instalmentsDue].sort(
@@ -559,10 +578,10 @@ export function buildGoal(
     };
   }
   const target = goal.goalTargetAmount ?? 0;
-  const saved = Math.max(0, balanceOf(goal));
+  const balance = balanceOf(goal);
   const symbol = symbolOf(goal.currency);
   const reached = isReached(goal);
-  const ratio = reached ? 1 : Math.min(saved / target, 1);
+  const ratio = reached ? 1 : Math.min(Math.max(0, balance) / target, 1);
   return {
     hasGoal: true,
     name: goal.name,
@@ -572,7 +591,7 @@ export function buildGoal(
     ratio: Math.round(ratio * 1000) / 1000,
     leftLabel: reached
       ? I18n.t('widgets.goal_reached')
-      : I18n.t('widgets.goal_to_go', { amount: figureMoney(target - saved, symbol) }),
+      : I18n.t('widgets.goal_to_go', { amount: figureMoney(target - balance, symbol) }),
     setupLabel,
     url: urlOf(goal.id),
   };

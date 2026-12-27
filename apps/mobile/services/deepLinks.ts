@@ -335,6 +335,8 @@ function runDeepLinkNavigation(
   modal: DeepLinkModal | null,
   afterReset?: () => void,
 ) {
+  // The latest link wins over an entry still waiting for the app lock.
+  lockedEntrySeq += 1;
   // Before anything moves, so the periodic paywall cannot push on top of it.
   noteDeepLinkNavigation();
   Keyboard.dismiss();

@@ -84,15 +84,12 @@ struct CalendarDayData: Decodable {
   let incomeLabel: String
   /// 0 for nothing spent, then 1 to 4 by how the day compares with the others.
   let level: Int?
-  let expense: Double?
-  let income: Double?
 }
 
 struct CalendarMonthData: Decodable {
   let monthLabel: String
   let weekdayLabels: [String]
   let leadingSpacers: Int
-  let incomeLabel: String
   let expenseLabel: String
   let days: [CalendarDayData]
   let monthName: String?
@@ -116,7 +113,6 @@ struct SavingsHistoryMonthData: Decodable {
   let monthLabel: String
   let saved: Double?
   let savedLabel: String
-  let isPositive: Bool
   let hasActivity: Bool
 }
 
@@ -301,7 +297,8 @@ struct WidgetStrings: Decodable {
 
 struct WidgetSnapshot: Decodable {
   let isPro: Bool
-  let dayKey: String?
+  /// The day it stands on. Missing from one an app before the widget refresh wrote.
+  private(set) var dayKey: String?
   let accentLight: String?
   let accentDark: String?
   let strings: WidgetStrings?
@@ -405,7 +402,10 @@ struct WidgetSnapshot: Decodable {
 
   /// This snapshot as it stands on a day.
   func on(_ day: String) -> WidgetSnapshot {
-    frame(on: day).map { WidgetSnapshot(self, on: $0) } ?? self
+    if let frame = frame(on: day) { return WidgetSnapshot(self, on: frame) }
+    var snapshot = self
+    snapshot.dayKey = dayKey ?? day
+    return snapshot
   }
 }
 

@@ -306,7 +306,6 @@
     ],
     "totalIncome": 2640,
     "totalExpense": 1284,
-    "incomeLabel": "$2,640",
     "expenseLabel": "$1,284"
   },
   "topCategories": {
@@ -383,7 +382,6 @@
         "expense": 1284,
         "saved": 1356,
         "savedLabel": "1.4K",
-        "isPositive": true,
         "hasIncome": true,
         "hasActivity": true
       },
@@ -394,7 +392,6 @@
         "expense": 1600,
         "saved": 1040,
         "savedLabel": "1K",
-        "isPositive": true,
         "hasIncome": true,
         "hasActivity": true
       },
@@ -405,7 +402,6 @@
         "expense": 1660,
         "saved": 980,
         "savedLabel": "980",
-        "isPositive": true,
         "hasIncome": true,
         "hasActivity": true
       },
@@ -416,7 +412,6 @@
         "expense": 2850,
         "saved": -210,
         "savedLabel": "210",
-        "isPositive": false,
         "hasIncome": true,
         "hasActivity": true
       },
@@ -427,7 +422,6 @@
         "expense": 2000,
         "saved": 640,
         "savedLabel": "640",
-        "isPositive": true,
         "hasIncome": true,
         "hasActivity": true
       },
@@ -438,7 +432,6 @@
         "expense": 1820,
         "saved": 820,
         "savedLabel": "820",
-        "isPositive": true,
         "hasIncome": true,
         "hasActivity": true
       }

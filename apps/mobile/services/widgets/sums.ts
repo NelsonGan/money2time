@@ -42,7 +42,7 @@ export function sumWidgetRows({
   includeInSavings,
   albumIdByTransaction,
 }: {
-  /** Spending rows: reimbursements and counted transfers already settled. */
+  /** Live spending rows: reimbursements and counted transfers already settled. */
   rows: readonly TransactionWithRelations[];
   monthCycle: MonthCycleInput;
   categories: readonly Pick<Category, 'id' | 'parentId'>[];
@@ -65,7 +65,7 @@ export function sumWidgetRows({
     map.set(key, (map.get(key) ?? 0) + value);
 
   for (const row of rows) {
-    if (row.deletedAt || (row.type !== 'income' && row.type !== 'expense')) continue;
+    if (row.type !== 'income' && row.type !== 'expense') continue;
     const value = reportingValue(row);
     const day = dayKeyFromIsoLocal(row.date);
     let month = monthOfDay.get(day);

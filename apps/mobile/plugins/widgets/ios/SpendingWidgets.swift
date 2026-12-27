@@ -428,7 +428,7 @@ struct CalendarCell: View {
     VStack(spacing: 0) {
       Text("\(day.dayNumber)")
         .font(.system(size: 12, weight: .semibold, design: .rounded))
-        .foregroundStyle(isFuture ? style.faint : ink)
+        .foregroundStyle(isFuture && day.expenseLabel.isEmpty ? style.faint : ink)
       if !day.expenseLabel.isEmpty, height > 30 {
         Text(day.expenseLabel)
           .font(.system(size: 9.5, weight: .semibold, design: .rounded))

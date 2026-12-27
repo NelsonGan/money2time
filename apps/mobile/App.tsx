@@ -333,6 +333,9 @@ import {
 import { saveReceiptImage, sourceFileExists } from '~/services/userAssets';
 import {
   buildMoney2TimeWidgetSnapshot,
+  type HandedOver,
+  handedOver,
+  isHandedOver,
   parseSavingsExclusions,
   widgetGalleryKey,
   writeMoney2TimeWidgetSnapshot,
@@ -1688,8 +1691,6 @@ function PaymentAlertsSetupRouteScreen({
 // After the splash lifts or data changes, the widget snapshot waits this long
 // (restarting on each change) before it is built.
 const WIDGET_SNAPSHOT_DELAY_MS = 1000;
-// An unchanged snapshot is still re-sent after this long.
-const WIDGET_SNAPSHOT_REWRITE_MS = 30 * 60 * 1000;
 
 function WidgetSnapshotSync() {
   const {
@@ -1709,8 +1710,7 @@ function WidgetSnapshotSync() {
   } = useApp();
   const { transactions, accountBalances } = useTransactions();
   const isPro = useIsPro();
-  // What was last handed to the widgets (without its `generatedAt`), and when.
-  const lastWrittenRef = useRef<{ json: string; at: number } | null>(null);
+  const lastWrittenRef = useRef<HandedOver | null>(null);
   // Run as the app is left. The widgets are then on their own for a while, so
   // they get the coming days too, and any save still waiting out its delay.
   const buildOnLeavingRef = useRef<(() => void) | null>(null);
@@ -1765,14 +1765,8 @@ function WidgetSnapshotSync() {
         }),
       );
       perfMark('widget_snapshot_built');
-      // An unchanged snapshot is not written again: each write also reloads
-      // the widgets, which iOS budgets. Re-sent after a while regardless, so
-      // `generatedAt` never goes stale.
-      const json = JSON.stringify({ ...snapshot, generatedAt: null });
-      const last = lastWrittenRef.current;
-      const now = Date.now();
-      if (last && last.json === json && now - last.at < WIDGET_SNAPSHOT_REWRITE_MS) return;
-      const written = { json, at: now };
+      const written = handedOver(snapshot);
+      if (isHandedOver(lastWrittenRef.current, written, daysAhead)) return;
       lastWrittenRef.current = written;
       void writeMoney2TimeWidgetSnapshot(snapshot).catch(() => {
         // Not written: the next build, or leaving the app again, does it.

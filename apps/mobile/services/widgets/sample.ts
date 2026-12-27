@@ -21,7 +21,6 @@ import { dateFromDayKeyLocal, normalizeMoneyAmount } from '~/utils/formatters';
 import { addDaysToDayKey } from '~/utils/recurringRules';
 
 import type { WidgetSnapshotInput } from '../widgetSnapshot.shared';
-import { type WidgetArtwork, WidgetArtworkList } from './artwork';
 
 /**
  * A made-up month for the widget gallery, where people choose a widget by how
@@ -91,17 +90,8 @@ const SUBSCRIPTIONS = [
   { name: 'Duolingo', logo: 'global/duolingo', day: 16, amount: 20 },
 ];
 
-/** A goal's cover by this path is the photo that ships with the app. */
-export const SAMPLE_GOAL_COVER = 'sample/goal-japan.jpg';
-
-/** Every picture the sample shows. */
-export function sampleArtwork(): WidgetArtwork[] {
-  const list = new WidgetArtworkList();
-  for (const { icon } of Object.values(CATEGORIES)) list.icon(icon);
-  for (const { logo } of SUBSCRIPTIONS) list.logo(logo);
-  list.cover(SAMPLE_GOAL_COVER);
-  return list.all();
-}
+/** Like every picture here, one that ships inside the widgets (plugins/widgets/images.js). */
+const GOAL_COVER = 'sample/goal-japan.jpg';
 
 /** How many times larger everyday prices are written in a currency than in dollars. */
 const CURRENCY_SCALE: Record<string, number> = {
@@ -250,7 +240,7 @@ export function sampleWidgetInput(
     startingBalance: 0,
     goalTargetAmount: money(3000),
     goalEmoji: 'emoji:✈️',
-    goalCoverUri: SAMPLE_GOAL_COVER,
+    goalCoverUri: GOAL_COVER,
   } as Account;
 
   return {

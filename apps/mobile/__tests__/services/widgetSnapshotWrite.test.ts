@@ -2,6 +2,8 @@ import { NativeModules } from 'react-native';
 
 import { writeWidgetArtwork } from '~/services/widgetArtwork';
 import {
+  handedOver,
+  isHandedOver,
   type Money2TimeWidgetSnapshot,
   writeMoney2TimeWidgetSnapshot,
   writeWidgetGallery,
@@ -9,7 +11,7 @@ import {
 import type { UserSettings } from '~/types';
 
 const mockStored = new Map<string, string>();
-const mockApp = { nativeBuildVersion: '1' };
+const mockApp = { nativeBuildVersion: '1', otaBundle: 'a' };
 
 jest.mock('react-native', () => ({
   NativeModules: {
@@ -30,6 +32,9 @@ jest.mock('expo-application', () => ({
     return mockApp.nativeBuildVersion;
   },
 }));
+jest.mock('~/services/otaUpdates', () => ({
+  getOtaContext: () => ({ ota_bundle_id: mockApp.otaBundle }),
+}));
 jest.mock('~/services/widgetArtwork', () => ({ writeWidgetArtwork: jest.fn(async () => false) }));
 jest.mock('~/services/widgetSnapshot.shared', () => ({
   buildSampleWidgetSnapshot: () => ({ schemaVersion: 3, artwork: [] }),
@@ -38,16 +43,21 @@ jest.mock('~/services/widgetSnapshot.shared', () => ({
 const { writeSnapshot, writeGallery, reloadAll } = NativeModules.Money2TimeWidget;
 const pictures = jest.mocked(writeWidgetArtwork);
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockStored.clear();
+});
 
 describe('writeMoney2TimeWidgetSnapshot', () => {
   const artwork = [{ name: 'icon-meal.png', kind: 'icon', ref: 'meal' }];
   const snapshot = { schemaVersion: 3, frames: [], artwork } as unknown as Money2TimeWidgetSnapshot;
 
-  it('hands over the figures without waiting for a picture that never comes', () => {
+  it('hands over the figures without waiting for a picture that never comes', async () => {
     pictures.mockReturnValueOnce(new Promise(() => {}));
     void writeMoney2TimeWidgetSnapshot(snapshot);
     expect(writeSnapshot).toHaveBeenCalledWith('{"schemaVersion":3,"frames":[]}');
+    await Promise.resolve();
+    expect(pictures).toHaveBeenCalledTimes(1);
   });
 
   it('clears out old pictures only when the coming days are among those shown', async () => {
@@ -67,20 +77,53 @@ describe('writeMoney2TimeWidgetSnapshot', () => {
   });
 });
 
+describe('isHandedOver', () => {
+  const snapshot = (spent: string, frames: string[], generatedAt = '') =>
+    ({
+      generatedAt,
+      today: { amountLabel: spent },
+      frames: frames.map((dayKey) => ({ dayKey })),
+      artwork: frames.map((name) => ({ name })),
+    }) as unknown as Money2TimeWidgetSnapshot;
+  const left = handedOver(snapshot('$20', ['2026-12-28']), 0);
+
+  it('leaves the widgets the coming days while the app is open and nothing has changed', () => {
+    expect(isHandedOver(left, handedOver(snapshot('$20', [], 'later'), 1), false)).toBe(true);
+    expect(isHandedOver(left, handedOver(snapshot('$25', []), 1), false)).toBe(false);
+    expect(isHandedOver(null, left, true)).toBe(false);
+  });
+
+  it('hands over the coming days as the app is left, when they are new', () => {
+    const open = handedOver(snapshot('$20', []), 0);
+    const again = handedOver(snapshot('$20', ['2026-12-28']), 1);
+    expect(isHandedOver(open, again, true)).toBe(false);
+    expect(isHandedOver(left, again, true)).toBe(true);
+    // Half an hour on, all the same.
+    expect(isHandedOver(left, { ...again, at: 30 * 60 * 1000 }, true)).toBe(false);
+  });
+});
+
 describe('writeWidgetGallery', () => {
   const english = { locale: 'en', currencyCode: 'USD' } as UserSettings;
   const german = { ...english, locale: 'de' } as UserSettings;
 
-  it('writes the sample once, then again for another language or a new build', async () => {
+  it('writes the sample once, then again for another language or an update', async () => {
     await writeWidgetGallery(english);
     await writeWidgetGallery(english);
     expect(writeGallery).toHaveBeenCalledTimes(1);
     await writeWidgetGallery(german);
     expect(writeGallery).toHaveBeenCalledTimes(2);
-    // An update: Android has dropped the previews it was given.
+    // From the store: Android has dropped the previews it was given.
     mockApp.nativeBuildVersion = '2';
     await writeWidgetGallery(german);
     expect(writeGallery).toHaveBeenCalledTimes(3);
+    // Over the air: its words may be others.
+    mockApp.otaBundle = 'b';
+    await writeWidgetGallery(german);
+    await writeWidgetGallery(german);
+    expect(writeGallery).toHaveBeenCalledTimes(4);
+    // The pictures it shows ship inside the widgets.
+    expect(pictures).not.toHaveBeenCalled();
   });
 
   it('tries again on the next launch when Android takes no more previews', async () => {

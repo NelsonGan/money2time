@@ -22,9 +22,4 @@
     android:layout_height="match_parent"
     android:importantForAccessibility="no"
     android:scaleType="centerCrop" />
-
-  <FrameLayout
-    android:id="@+id/m2t_taps"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent" />
 </FrameLayout>

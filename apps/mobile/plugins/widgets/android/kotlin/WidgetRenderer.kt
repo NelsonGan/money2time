@@ -61,7 +61,10 @@ internal object WidgetRenderer {
     val assets = WidgetAssets(context)
     placed.forEach { (kind, ids) ->
       val drawing = WidgetDrawing(context, kind, snapshot, assets)
-      for (id in ids) manager.updateAppWidget(id, drawing.forSizes(sizes(context, manager, id)))
+      for (id in ids) {
+        // One the system refuses must not leave the others as they were.
+        runCatching { manager.updateAppWidget(id, drawing.forSizes(sizes(context, manager, id))) }
+      }
     }
   }
 
@@ -70,8 +73,9 @@ internal object WidgetRenderer {
    * language, currency and theme. Older phones, and one whose app has not been
    * opened since its last update, show the pictures that ship with the app.
    *
-   * The system limits how often this may be called, so only a new sample asks
-   * for it. False when it took no more for now.
+   * The system limits how often each widget's may change, so only a new sample
+   * asks for it. False when it did not take them all for now; one that failed
+   * would only fail again, and counts as taken.
    */
   fun updatePreviews(context: Context): Boolean {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return true
@@ -129,15 +133,12 @@ internal object WidgetRenderer {
     return listOf(upright, onItsSide).distinct().filter { it.width > 0 && it.height > 0 }
   }
 
-  /** How much larger than its design a widget is drawn: than the largest it has that fits. */
+  /** How much larger than its design a widget is drawn. */
   fun scaleFor(kind: WidgetKind, size: SizeF): Float {
-    val isWide = size.width >= WIDE
     val scale =
-      when {
-        'L' in kind.designs && (isWide && size.height >= TALL || kind.designs == "L") ->
-          min(size.width / WIDTH, size.height / LARGE)
-        'M' in kind.designs && (isWide || 'S' !in kind.designs) ->
-          min(size.width / WIDTH, size.height / SMALL)
+      when (kind.designAt(size)) {
+        'L' -> min(size.width / WIDTH, size.height / LARGE)
+        'M' -> min(size.width / WIDTH, size.height / SMALL)
         else -> min(size.width, size.height) / SMALL
       }
     return scale.coerceIn(0.6f, 1.3f)
@@ -213,7 +214,8 @@ private class WidgetDrawing(
     val scale = scaleFor(size)
     val accent = if (isDark) snapshot?.accentDark else snapshot?.accentLight
     return WidgetFace(
-      canvas, WidgetStyle(isDark, accent.orEmpty()), assets, size.width / scale, size.height / scale)
+      canvas, WidgetStyle(isDark, accent.orEmpty()), assets, kind.designAt(size), scale,
+      size.width / scale, size.height / scale)
   }
 
   private fun draw(size: SizeF, pixelsPerDp: Float, isDark: Boolean): Pair<Bitmap, WidgetFace> {
@@ -336,6 +338,8 @@ internal object WidgetClock {
     val turn =
       PendingIntent.getBroadcast(
         context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-    alarms.setWindow(AlarmManager.RTC, midnight.timeInMillis, LEEWAY, turn)
+    // An app has only so many alarms, and its reminders may have used them up. The
+    // widgets then turn when it is next opened.
+    runCatching { alarms.setWindow(AlarmManager.RTC, midnight.timeInMillis, LEEWAY, turn) }
   }
 }

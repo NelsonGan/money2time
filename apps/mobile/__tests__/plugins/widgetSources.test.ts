@@ -157,8 +157,11 @@ describe('the Android widgets', () => {
     const sent = new Set(fieldNames(sampleSnapshot));
     const names = [
       ...kotlin.matchAll(
-        /\b(?:data|section|text|number|string|optBoolean|optInt|optJSONArray|optJSONObject)\("(\w+)"/g,
+        /\b(?:data|section|text|number|string|opt(?:Boolean|Double|Int|JSONArray|JSONObject|String))\("(\w+)"/g,
       ),
+      // `url("goal", "url", …)`: a section and its field.
+      ...kotlin.matchAll(/\burl\("(\w+)"/g),
+      ...kotlin.matchAll(/\burl\("\w+", "(\w+)"/g),
     ].map(([, name]) => name!);
     expect(names.length).toBeGreaterThan(60);
     expect([...new Set(names)].filter((name) => !sent.has(name))).toEqual([]);

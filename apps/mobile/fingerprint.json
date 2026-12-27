@@ -1,7 +1,7 @@
 {
   "ios": {
     "engine": "hot-updater/interface@1",
-    "hash": "a3b3da3a71c12749d5023d2a569a27f88cc0b81a582d951d251cb6f46e77d960",
+    "hash": "6e624d3fbb8cd5fe5d2d37d4e7349b631916168bb4d75df946e92f070086c8f6",
     "sources": [
       {
         "type": "contents",
@@ -1287,31 +1287,31 @@
         "type": "file",
         "filePath": "plugins/widgets/android/kotlin/WidgetFace.kt",
         "reasons": ["extra-source"],
-        "hash": "f400ee74f2a73440cef6236e3cbd2480bf7827109657100762d2c7ff0074b330"
+        "hash": "c524e173451394e7186b184d4654bab828db05dca3933b3d49e3a2232c9eb9c9"
       },
       {
         "type": "file",
         "filePath": "plugins/widgets/android/kotlin/WidgetFaces.kt",
         "reasons": ["extra-source"],
-        "hash": "675f80086a6c43f9ef183f2d37e2d49c6f3298efe6f2749a9a4dd308089f9611"
+        "hash": "c47eedb642206f92a87b0531aa5cb3c37b99691d379df70b9d46c05ad123fd02"
       },
       {
         "type": "file",
         "filePath": "plugins/widgets/android/kotlin/WidgetKinds.kt",
         "reasons": ["extra-source"],
-        "hash": "b9945659aa8f5dc4ff9255001840b7662a2d027f6a6a928c3944af98a0142d19"
+        "hash": "84361d853229b97efd88b9eb5400222d3ae6b5e45a3271fe884a230ac5c0278e"
       },
       {
         "type": "file",
         "filePath": "plugins/widgets/android/kotlin/WidgetRenderer.kt",
         "reasons": ["extra-source"],
-        "hash": "27145f8db4079d3135a56e6fa1e09b5de2c50179b2afa69b9eed8ea2f1b9721d"
+        "hash": "9923f2edbd7c964890e48337aaa48e75438a9d184b7fa4db5e6a3c27f57e3f9d"
       },
       {
         "type": "file",
         "filePath": "plugins/widgets/android/kotlin/WidgetSnapshot.kt",
         "reasons": ["extra-source"],
-        "hash": "6a4695e207e37e06e9ef2d87ff37a59706b295b174fe02a8a921083cc8c24dfc"
+        "hash": "e5e0b669eb0118c6867769617d2d4bd4f1732028ebdafe75902727aef5458785"
       },
       {
         "type": "file",
@@ -1407,7 +1407,7 @@
         "type": "file",
         "filePath": "plugins/widgets/android/previews/ways_to_add.webp",
         "reasons": ["extra-source"],
-        "hash": "0845e54fe4063a86bf9ab7e524401610bd7bf36187a3174b1ddf5778d57ea951"
+        "hash": "cef8552248babf33263044fa556051ee15d763abfeaee5d45d71e5aabdb07220"
       },
       {
         "type": "file",
@@ -1443,7 +1443,7 @@
         "type": "file",
         "filePath": "plugins/widgets/android/res/layout/m2t_widget_preview.xml",
         "reasons": ["extra-source"],
-        "hash": "f4466fb9f89c118dc6f96d7f9736952e6b10924b9c9e953c933bfd3bae95581a"
+        "hash": "00c45fffd2b6f59671848afdff08f651d78817c14a575ae1c65ae0116070a7c3"
       },
       {
         "type": "file",
@@ -1467,7 +1467,7 @@
         "type": "file",
         "filePath": "plugins/widgets/images.js",
         "reasons": ["extra-source"],
-        "hash": "f30f33f3d74ca4d73e3b2dd533ec4fa5b546e9fe36261e9aa46d1c2f86819a3c"
+        "hash": "82b477c5ae98302cdc5bd3bde8965e37bd2a62578fcf9e4d1c876f737cac4d60"
       },
       {
         "type": "file",
@@ -1479,19 +1479,19 @@
         "type": "file",
         "filePath": "plugins/widgets/ios/Money2TimeWidget.swift",
         "reasons": ["extra-source"],
-        "hash": "7c6f6ce2d3ddda16290d3c541f7463f8f4969604573a73a65e2e8d61071ba928"
+        "hash": "8bc2743b12c75ec10ae2851d4b76d8e42e86fd1964796fbffeaaca6c25345ae9"
       },
       {
         "type": "file",
         "filePath": "plugins/widgets/ios/PlanningWidgets.swift",
         "reasons": ["extra-source"],
-        "hash": "a7543066f942aeff65f4321bf8d3889ccc4902786c27c49d7e1a0b18edca091d"
+        "hash": "4abddb4474fd8d243a64edf8f80ca779f37d7775aabb438346cc340645bde16f"
       },
       {
         "type": "file",
         "filePath": "plugins/widgets/ios/SpendingWidgets.swift",
         "reasons": ["extra-source"],
-        "hash": "c53459b6fd5368e000d047a4434cfabc01ce7281448ac08608910f6c4c24360b"
+        "hash": "cafb4fd1e59516dd7c5bb2cc8386afb5ca78d76033b87a200b03462950fc68db"
       },
       {
         "type": "file",
@@ -1509,13 +1509,13 @@
         "type": "file",
         "filePath": "plugins/widgets/ios/WidgetIntents.swift",
         "reasons": ["extra-source"],
-        "hash": "3a08936c66833e13512333e6d862a8ee2db685dbae7082dec8431c274154fffc"
+        "hash": "96e38fd951122da9bec73194a5b3aed2dd1e43da3617b81e17e0866acdb5ddb1"
       },
       {
         "type": "file",
         "filePath": "plugins/widgets/ios/WidgetSnapshot.swift",
         "reasons": ["extra-source"],
-        "hash": "6c11756d9818f1d3f779e2b4abbda9529db75df20aa20b96736cc2da94305cf7"
+        "hash": "149bf04e4d2551d92087d85883a05d196d5ff671c91f07605e461c4e996cd00d"
       },
       {
         "type": "file",
@@ -1527,7 +1527,7 @@
         "type": "file",
         "filePath": "plugins/widgets/sample.json",
         "reasons": ["extra-source"],
-        "hash": "31191c6e8eb0273d71b6d8ed33f8cd5063b2d44bb0cd793228a45f0329e12768"
+        "hash": "5cf8845d4c6a1028b6ffe965f0454ec4211e1028acd35618afdb002a143f3060"
       },
       {
         "type": "file",
@@ -1593,7 +1593,7 @@
   },
   "android": {
     "engine": "hot-updater/interface@1",
-    "hash": "5936efcfc7068cff222dfe2517e09c438a1677390c3d9bc7cb06cda8657bf81b",
+    "hash": "fcff4e970cee3587007569250999d2f658bc2a11fabc33eb340e6acae4c1cdcc",
     "sources": [
       {
         "type": "contents",
@@ -2846,31 +2846,31 @@
         "type": "file",
         "filePath": "plugins/widgets/android/kotlin/WidgetFace.kt",
         "reasons": ["extra-source"],
-        "hash": "f400ee74f2a73440cef6236e3cbd2480bf7827109657100762d2c7ff0074b330"
+        "hash": "c524e173451394e7186b184d4654bab828db05dca3933b3d49e3a2232c9eb9c9"
       },
       {
         "type": "file",
         "filePath": "plugins/widgets/android/kotlin/WidgetFaces.kt",
         "reasons": ["extra-source"],
-        "hash": "675f80086a6c43f9ef183f2d37e2d49c6f3298efe6f2749a9a4dd308089f9611"
+        "hash": "c47eedb642206f92a87b0531aa5cb3c37b99691d379df70b9d46c05ad123fd02"
       },
       {
         "type": "file",
         "filePath": "plugins/widgets/android/kotlin/WidgetKinds.kt",
         "reasons": ["extra-source"],
-        "hash": "b9945659aa8f5dc4ff9255001840b7662a2d027f6a6a928c3944af98a0142d19"
+        "hash": "84361d853229b97efd88b9eb5400222d3ae6b5e45a3271fe884a230ac5c0278e"
       },
       {
         "type": "file",
         "filePath": "plugins/widgets/android/kotlin/WidgetRenderer.kt",
         "reasons": ["extra-source"],
-        "hash": "27145f8db4079d3135a56e6fa1e09b5de2c50179b2afa69b9eed8ea2f1b9721d"
+        "hash": "9923f2edbd7c964890e48337aaa48e75438a9d184b7fa4db5e6a3c27f57e3f9d"
       },
       {
         "type": "file",
         "filePath": "plugins/widgets/android/kotlin/WidgetSnapshot.kt",
         "reasons": ["extra-source"],
-        "hash": "6a4695e207e37e06e9ef2d87ff37a59706b295b174fe02a8a921083cc8c24dfc"
+        "hash": "e5e0b669eb0118c6867769617d2d4bd4f1732028ebdafe75902727aef5458785"
       },
       {
         "type": "file",
@@ -2966,7 +2966,7 @@
         "type": "file",
         "filePath": "plugins/widgets/android/previews/ways_to_add.webp",
         "reasons": ["extra-source"],
-        "hash": "0845e54fe4063a86bf9ab7e524401610bd7bf36187a3174b1ddf5778d57ea951"
+        "hash": "cef8552248babf33263044fa556051ee15d763abfeaee5d45d71e5aabdb07220"
       },
       {
         "type": "file",
@@ -3002,7 +3002,7 @@
         "type": "file",
         "filePath": "plugins/widgets/android/res/layout/m2t_widget_preview.xml",
         "reasons": ["extra-source"],
-        "hash": "f4466fb9f89c118dc6f96d7f9736952e6b10924b9c9e953c933bfd3bae95581a"
+        "hash": "00c45fffd2b6f59671848afdff08f651d78817c14a575ae1c65ae0116070a7c3"
       },
       {
         "type": "file",
@@ -3026,7 +3026,7 @@
         "type": "file",
         "filePath": "plugins/widgets/images.js",
         "reasons": ["extra-source"],
-        "hash": "f30f33f3d74ca4d73e3b2dd533ec4fa5b546e9fe36261e9aa46d1c2f86819a3c"
+        "hash": "82b477c5ae98302cdc5bd3bde8965e37bd2a62578fcf9e4d1c876f737cac4d60"
       },
       {
         "type": "file",
@@ -3038,19 +3038,19 @@
         "type": "file",
         "filePath": "plugins/widgets/ios/Money2TimeWidget.swift",
         "reasons": ["extra-source"],
-        "hash": "7c6f6ce2d3ddda16290d3c541f7463f8f4969604573a73a65e2e8d61071ba928"
+        "hash": "8bc2743b12c75ec10ae2851d4b76d8e42e86fd1964796fbffeaaca6c25345ae9"
       },
       {
         "type": "file",
         "filePath": "plugins/widgets/ios/PlanningWidgets.swift",
         "reasons": ["extra-source"],
-        "hash": "a7543066f942aeff65f4321bf8d3889ccc4902786c27c49d7e1a0b18edca091d"
+        "hash": "4abddb4474fd8d243a64edf8f80ca779f37d7775aabb438346cc340645bde16f"
       },
       {
         "type": "file",
         "filePath": "plugins/widgets/ios/SpendingWidgets.swift",
         "reasons": ["extra-source"],
-        "hash": "c53459b6fd5368e000d047a4434cfabc01ce7281448ac08608910f6c4c24360b"
+        "hash": "cafb4fd1e59516dd7c5bb2cc8386afb5ca78d76033b87a200b03462950fc68db"
       },
       {
         "type": "file",
@@ -3068,13 +3068,13 @@
         "type": "file",
         "filePath": "plugins/widgets/ios/WidgetIntents.swift",
         "reasons": ["extra-source"],
-        "hash": "3a08936c66833e13512333e6d862a8ee2db685dbae7082dec8431c274154fffc"
+        "hash": "96e38fd951122da9bec73194a5b3aed2dd1e43da3617b81e17e0866acdb5ddb1"
       },
       {
         "type": "file",
         "filePath": "plugins/widgets/ios/WidgetSnapshot.swift",
         "reasons": ["extra-source"],
-        "hash": "6c11756d9818f1d3f779e2b4abbda9529db75df20aa20b96736cc2da94305cf7"
+        "hash": "149bf04e4d2551d92087d85883a05d196d5ff671c91f07605e461c4e996cd00d"
       },
       {
         "type": "file",
@@ -3086,7 +3086,7 @@
         "type": "file",
         "filePath": "plugins/widgets/sample.json",
         "reasons": ["extra-source"],
-        "hash": "31191c6e8eb0273d71b6d8ed33f8cd5063b2d44bb0cd793228a45f0329e12768"
+        "hash": "5cf8845d4c6a1028b6ffe965f0454ec4211e1028acd35618afdb002a143f3060"
       },
       {
         "type": "file",

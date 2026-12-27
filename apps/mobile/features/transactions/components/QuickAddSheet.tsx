@@ -636,7 +636,7 @@ export function QuickAddSheet({
 
   const chosenCategoryId = manualCategoryByType[type] ?? null;
   // A widget's tile can still name a category that has since been deleted.
-  const manualCategoryId = categories.some(({ id }) => id === chosenCategoryId)
+  const manualCategoryId = candidateCategories.some(({ id }) => id === chosenCategoryId)
     ? chosenCategoryId
     : null;
   // Wait for the same pause as category inference before scanning the ledger.

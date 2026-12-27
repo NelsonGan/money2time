@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.util.SizeF
 
 /**
  * Every widget, with its id in services/widgetRegistry.ts. A widget already on
@@ -36,6 +37,25 @@ internal enum class WidgetKind(
   BUDGET("budget_ring", true, "S", Money2TimeBudgetRingWidgetProvider::class.java),
   BUDGET_BREAKDOWN(
     "budget_breakdown", true, "ML", Money2TimeBudgetBreakdownWidgetProvider::class.java);
+
+  /**
+   * The design it has at a size in dp: the largest of its own that has room
+   * there. Asked of the size itself, not of what it comes to once it is scaled
+   * for a design, or a tall medium one would pass for a large one.
+   */
+  fun designAt(size: SizeF): Char {
+    val isWide = size.width >= WIDE
+    return when {
+      'L' in designs && (isWide && size.height >= TALL || designs == "L") -> 'L'
+      'M' in designs && (isWide || 'S' !in designs) -> 'M'
+      else -> 'S'
+    }
+  }
+
+  private companion object {
+    const val WIDE = 250f
+    const val TALL = 270f
+  }
 
   /** Where a tap that is not on a button goes. */
   fun link(snapshot: WidgetSnapshot): String {

@@ -1,9 +1,14 @@
 import type { InstalmentProgress } from '~/features/instalments/lib/instalmentPlan';
 import { NO_REIMBURSEMENT } from '~/features/reimbursements/lib/reimbursementMath';
 import { WidgetArtworkList } from '~/services/widgets/artwork';
-import { counted, monthInPhrase, monthName, weekdayLetter } from '~/services/widgets/labels';
+import {
+  counted,
+  figureMoney,
+  monthInPhrase,
+  monthName,
+  weekdayLetter,
+} from '~/services/widgets/labels';
 import { shelfPrice } from '~/services/widgets/planning';
-import { sampleArtwork } from '~/services/widgets/sample';
 import {
   buildMoney2TimeWidgetSnapshot,
   buildSampleWidgetSnapshot,
@@ -13,6 +18,7 @@ import type {
   Account,
   BudgetTemplate,
   PeriodBudget,
+  RateTable,
   RecurringTransactionRule,
   TransactionWithRelations,
   UserSettings,
@@ -218,6 +224,11 @@ describe('against last month', () => {
     expect(moneyChick).toMatchObject({ mood: 'level', titleLabel: 'December' });
     expect(build({}).moneyChick).toMatchObject({ mood: 'quiet', valueLabel: 'Nothing yet' });
   });
+
+  it('lets the chick sleep while all there is this month is dated ahead', () => {
+    const { moneyChick } = build({ transactions: [...november, spentOn('2026-12-28', 500)] });
+    expect(moneyChick).toMatchObject({ mood: 'quiet', valueLabel: 'Nothing yet' });
+  });
 });
 
 describe('categories', () => {
@@ -341,6 +352,58 @@ describe('Budget', () => {
     // A budget deleted this month is not made again: neither is its widget's.
     const { budgetRing } = build({ budgetTemplates: [template], transactions: spent });
     expect(budgetRing.hasBudget).toBe(false);
+  });
+
+  it('reads in the budget’s own currency, this month and the next', () => {
+    const abroad = { currency: 'EUR', fxRate: 2 };
+    const template = {
+      id: 't',
+      name: 'Abroad',
+      period: 'month',
+      currency: 'EUR',
+      totalAmount: 1200,
+      isDefault: true,
+      countUnbudgeted: true,
+      allocations: [],
+    } as unknown as BudgetTemplate;
+    const { budgetRing, frames } = build({
+      categories,
+      periodBudgets: [{ ...budget, ...abroad } as PeriodBudget],
+      budgetTemplates: [template],
+      rateTable: { base: 'USD', rates: { USD: 1, EUR: 0.5 } } as unknown as RateTable,
+      // $500 of it is €250, and what is planned for January €50.
+      transactions: [
+        spentOn('2026-12-01', 500, 'rent'),
+        row({ date: '2027-01-01', amount: 50, currency: 'EUR', reportingAmount: 100 }),
+      ],
+    });
+    expect(budgetRing).toMatchObject({ remainingLabel: '€750', usageRatio: 0.25 });
+    expect(frames.at(-1)?.budgetRing).toMatchObject({ remainingLabel: '€1,150' });
+  });
+
+  it('shows no new week’s budget while one from another first day covers part of it', () => {
+    // Made when weeks began on Sunday: it covers 20 to 26 December. They now begin
+    // on Monday, so the next one, from the 28th, is free, but not that of the 21st.
+    const week = { ...budget, id: 'w', period: 'week' } as PeriodBudget;
+    const template = {
+      id: 't',
+      name: 'Weekly',
+      period: 'week',
+      currency: null,
+      totalAmount: 90,
+      isDefault: true,
+      countUnbudgeted: true,
+      allocations: [],
+    } as unknown as BudgetTemplate;
+    const on = (dayKey: string, now: string) =>
+      build({
+        categories,
+        periodBudgets: [{ ...week, periodKey: '2026-12-20', totalAmount: 100 }],
+        budgetTemplates: [template],
+        now: new Date(now),
+      }).frames.find((frame) => frame.dayKey === dayKey)?.budgetRing;
+    expect(on('2026-12-27', '2026-12-20T12:00:00')).toMatchObject({ hasBudget: false });
+    expect(on('2026-12-28', '2026-12-23T12:00:00')).toMatchObject({ remainingLabel: '$90' });
   });
 
   it('counts the whole year once the month’s budget gives way to the year’s', () => {
@@ -484,6 +547,34 @@ describe('Upcoming Bills', () => {
     expect(upcomingBills.month[8]).toMatchObject({ dayNumber: 9, billCount: 1 });
   });
 
+  it('charges an instalment that is behind today, and one made at the rate of its day', () => {
+    const entry = { transactionId: null, paidDateIso: null, amount: 50 };
+    const plan = {
+      rule: rule({ id: 'phone', name: 'Phone', currency: 'EUR' }),
+      entries: [
+        {
+          ...entry,
+          dateIso: '2026-12-01',
+          paidDateIso: '2026-12-01',
+          transactionId: 'first',
+          status: 'paid',
+        },
+        { ...entry, dateIso: '2026-12-22', status: 'upcoming' },
+      ],
+    } as unknown as InstalmentProgress;
+    const { upcomingBills } = build({
+      instalmentPlans: [plan],
+      transactions: [
+        row({ id: 'first', amount: 50, currency: 'EUR', reportingAmount: 60, date: '2026-12-01' }),
+      ],
+      rateTable: { base: 'USD', rates: { USD: 1, EUR: 0.5 } } as unknown as RateTable,
+    });
+    expect(upcomingBills.next).toMatchObject([
+      { name: 'Phone', whenLabel: 'Today', amountLabel: '$100' },
+    ]);
+    expect(upcomingBills.monthTotalLabel).toBe('$160');
+  });
+
   it('asks for a first bill when there is none', () => {
     expect(build({}).upcomingBills).toMatchObject({
       hasBills: false,
@@ -529,6 +620,11 @@ describe('Goal', () => {
       kind: 'cover',
       ref: 'goal-covers/9f3c.jpg',
     });
+  });
+
+  it('has further to go when more was taken out than put in, in the goal’s own currency', () => {
+    const accounts = [goal({ currency: 'EUR', startingBalance: -100 })];
+    expect(build({ accounts }).goal).toMatchObject({ leftLabel: '€1,100 to go', ratio: 0 });
   });
 
   it('keeps a reached goal when it is the only one, and asks for one when there is none', () => {
@@ -582,6 +678,21 @@ describe('hours of work', () => {
 });
 
 describe('labels', () => {
+  it('writes whole amounts without cents, however they were added up', () => {
+    const sums = [10.1 + 10.2 + 9.7, 64.01 - 63.01, 99.999, 6.0046, 5670.4, 7267.4999999999];
+    expect(sums.map((sum) => figureMoney(sum, '$'))).toEqual([
+      '$30',
+      '$1',
+      '$100',
+      '$6',
+      '$5,670',
+      '$7,268',
+    ]);
+    expect(figureMoney(12.5, '$')).toBe('$12.50');
+    expect(figureMoney(130.7, '$', true)).toBe('$130.70');
+    expect(figureMoney(999_999.6, '$')).toBe('$1M');
+  });
+
   it('counts the way a language does', () => {
     const days = (count: number, locale: string) =>
       counted('widgets.work_days', count, locale, { days: count });
@@ -657,10 +768,5 @@ describe('the gallery’s sample', () => {
       expect(february.monthlyExpenseQuickLog.chart.current).toHaveLength(23);
       expect(february.monthlyExpenseQuickLog.expenseLabel).toBe('$1,284');
     }
-  });
-
-  it('names every picture it shows, so none of them is cleared away', () => {
-    const shown = buildSampleWidgetSnapshot(settings).artwork.map(({ name }) => name);
-    expect(sampleArtwork().map(({ name }) => name)).toEqual(expect.arrayContaining(shown));
   });
 });

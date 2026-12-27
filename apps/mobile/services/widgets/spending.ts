@@ -289,7 +289,6 @@ export function buildCalendarMonth(month: WidgetMonth) {
     }),
     totalIncome,
     totalExpense,
-    incomeLabel: figureMoney(totalIncome, settings.currencySymbol),
     expenseLabel: figureMoney(totalExpense, settings.currencySymbol),
   };
 }
@@ -433,13 +432,16 @@ const LEVEL_SHARE = 0.05;
 export function buildMoneyChick(day: WidgetDay) {
   const { sums, settings, monthKey, previousMonthKey } = day;
   const symbol = settings.currencySymbol;
-  const spent = sums.expenseIn(monthKey);
+  // So far, as last month is counted: an entry dated ahead is not spent yet.
+  const hasSpent = (day.spent.at(-1) ?? 0) > 0;
   const comparison = againstLastMonth(day);
-  if (spent <= 0 || !comparison) {
+  if (!hasSpent || !comparison) {
     return {
-      mood: spent > 0 ? 'level' : 'quiet',
+      mood: hasSpent ? 'level' : 'quiet',
       titleLabel: monthName(monthKey, settings.locale),
-      valueLabel: spent > 0 ? figureMoney(spent, symbol) : I18n.t('widgets.nothing_yet'),
+      valueLabel: hasSpent
+        ? figureMoney(sums.expenseIn(monthKey), symbol)
+        : I18n.t('widgets.nothing_yet'),
     };
   }
   const { difference, before } = comparison;
@@ -458,14 +460,14 @@ export function buildMoneyChick(day: WidgetDay) {
 
 /** How often each root category was spent in lately, for Quick Add. */
 export function categoryUse(
-  rows: readonly { type: string; date: string; categoryId: string | null; deletedAt?: unknown }[],
+  rows: readonly { type: string; date: string; categoryId: string | null }[],
   categories: readonly Pick<Category, 'id' | 'parentId'>[],
   since: string,
 ): Map<string, number> {
   const rootOf = new Map(categories.map(({ id, parentId }) => [id, parentId ?? id]));
   const uses = new Map<string, number>();
   for (const row of rows) {
-    if (row.deletedAt || row.type !== 'expense' || !row.categoryId) continue;
+    if (row.type !== 'expense' || !row.categoryId) continue;
     if (dayKeyFromIsoLocal(row.date) < since) continue;
     const root = rootOf.get(row.categoryId) ?? NO_CATEGORY;
     uses.set(root, (uses.get(root) ?? 0) + 1);

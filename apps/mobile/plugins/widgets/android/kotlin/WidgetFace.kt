@@ -125,6 +125,10 @@ internal class WidgetFace(
   private val canvas: Canvas,
   val style: WidgetStyle,
   private val assets: WidgetAssets,
+  /** Which of its designs it is: 'S', 'M' or 'L'. */
+  val design: Char,
+  /** How many dp one of these points is drawn at. */
+  val scale: Float,
   val width: Float,
   val height: Float,
 ) {
@@ -246,12 +250,13 @@ internal class WidgetFace(
   }
 
   /**
-   * The one size for the names on a row of buttons: the largest, up to 11.5, at
+   * The one size for the names on a row of buttons: the largest, up to [most], at
    * which the longest of them fits. Each shrunk on its own would leave them all
    * different.
    */
-  fun nameSize(names: List<String>, room: Float, isBold: Boolean): Float {
-    val most = 11.5f
+  fun nameSize(
+    names: List<String>, room: Float, isBold: Boolean, most: Float = 11.5f,
+  ): Float {
     val longest = names.maxOfOrNull { measure(it, most, isBold) } ?: return most
     return min(most, most * room / max(longest, 1f) * 0.98f)
   }
