@@ -5,6 +5,7 @@ import {
   between,
   defineCountry,
   donation,
+  eachOf,
   expense,
   incomeLines,
   incomeQuestion,
@@ -19,6 +20,8 @@ import {
 /** What changes between Portuguese tax years, in euro. */
 interface PortugalFigures extends TaxYearFigures {
   bands: Bands;
+  /** The social index (IAS), which several limits are multiples of. */
+  ias: number;
   /** The law's own average rate up to the end of each band, in percent, rounded as printed. */
   averages: readonly number[];
   /** Income everyone keeps (mínimo de existência). */
@@ -33,8 +36,6 @@ interface PortugalFigures extends TaxYearFigures {
 
 const CODE =
   'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages';
-/** The social index (IAS) for 2026, which several limits are multiples of; 2027's was not set yet. */
-const IAS = 537.13;
 const Y2026: PortugalFigures = {
   year: 2026,
   status: 'enacted',
@@ -46,6 +47,7 @@ const Y2026: PortugalFigures = {
   ],
   opens: '2027-04-01',
   due: '2027-06-30',
+  ias: 537.13,
   bands: [
     [8_342, 0.122],
     [12_587, 0.152],
@@ -75,6 +77,8 @@ const Y2027: PortugalFigures = {
   ],
   opens: '2028-04-01',
   due: '2028-06-30',
+  // By the law's formula; the order that sets it was not out yet.
+  ias: 555.39,
   bands: [
     [8_666, 0.122],
     [13_075, 0.152],
@@ -93,9 +97,6 @@ const Y2027: PortugalFigures = {
   moderateRent: 0.25,
 };
 
-/** The least that comes off each person's pay. */
-const SPECIFIC = 4_587.09;
-const DEPENDANT_DISABLED = 1_342.83;
 const TRADES = { professions: 0.75, services: 0.35, sales: 0.15 };
 /** Youth exemption by year of work, up to 55 times the social index. */
 const JOVEM = { none: 0, first: 1, second: 0.75, fifth: 0.5, eighth: 0.25 };
@@ -113,7 +114,7 @@ export const portugal = defineCountry({
     salary: 'Rendimento bruto',
     withheld: 'Retenções na fonte',
   },
-  copy: { otherIncomeInfo: 'tax_country.pensions_income' },
+  copy: { otherIncomeInfo: 'tax_country.pt_other_income' },
   years: [Y2026, Y2027],
   questions: [
     {
@@ -157,6 +158,7 @@ export const portugal = defineCountry({
           type: 'choice',
           options: ['none', 'first', 'second', 'fifth', 'eighth'],
           initial: 'none',
+          when: (a) => a.age !== 'over50',
         },
         incomeQuestion(['salary', 'business', 'rental']),
         {
@@ -207,6 +209,7 @@ export const portugal = defineCountry({
             { key: 'babies', copy: 'child_between', params: { from: 0, to: 3 } },
             { key: 'small', copy: 'child_between', params: { from: 4, to: 6 } },
             { key: 'older', copy: 'child_between', params: { from: 7, to: 25 } },
+            { key: 'shared', copy: 'pt_shared' },
             { key: 'parents', copy: 'pt_parents' },
             { key: 'disabledFamily', copy: 'pt_disabled_family' },
           ],
@@ -227,10 +230,15 @@ export const portugal = defineCountry({
     /** Parents who file apart each get half of a household's limits. */
     const part = a.filing === 'separate' ? 0.5 : 1;
     const children = a.babies + a.small + a.older;
+    /** The least that comes off each person's pay (CIRS 25): 8.54 times the index. */
+    const SPECIFIC = cents(8.54 * y.ias);
     const tax = { effect: 'tax' } as const;
     const first = y.bands[0]?.[0] ?? 0;
 
     const receipts = (c: TaxContext) => c.claimed('business_income');
+    /** With a disability 15% of pay and of receipts, and 10% of a pension, is left out (CIRS 56-A). */
+    const spared = (amount: number, share = 0.15) =>
+      a.disability === 'none' ? 0 : Math.min(2_500, share * amount);
     const social = (pay: number) => Math.max(SPECIFIC, 0.11 * pay);
     /** The taxed part of a freelancer's receipts under the simplified regime. */
     const business = (c: TaxContext) => {
@@ -238,7 +246,7 @@ export const portugal = defineCountry({
       const alone = c.income.salary === 0 && c.income.other === 0;
       const start =
         a.trade !== 'sales' && alone ? { first: 0.5, second: 0.75, later: 1 }[a.started] : 1;
-      const taxed = received * TRADES[a.trade] * start;
+      const taxed = (received - spared(received)) * TRADES[a.trade] * start;
       if (a.trade === 'sales') return taxed;
       const paid = c.claimed('pt_self_social');
       const unproved = Math.max(
@@ -251,16 +259,14 @@ export const portugal = defineCountry({
       return Math.max(0, taxed - Math.max(0, paid - 0.1 * received)) + unproved;
     };
     const work = (c: TaxContext) => c.income.salary + business(c);
-    /** With a disability 15% of pay and of a business, and 10% of a pension, is left out. */
-    const spared = (c: TaxContext) =>
-      a.disability === 'none'
-        ? 0
-        : sum(
-            [0.15 * c.income.salary, 0.15 * business(c), 0.1 * c.income.other].map((share) =>
-              Math.min(2_500, share),
-            ),
-          );
-    const jovem = (c: TaxContext) => Math.min(55 * IAS, JOVEM[a.jovem] * work(c));
+    const jovem = (c: TaxContext) => Math.min(55 * y.ias, JOVEM[a.jovem] * work(c));
+
+    /** Pay still taxed once a disability and the youth exemption are off it. */
+    const taxedPay = (c: TaxContext) => {
+      const { salary } = c.income;
+      const young = work(c) > 0 ? (jovem(c) * salary) / work(c) : 0;
+      return Math.max(0, salary - spared(salary) - young);
+    };
 
     const dues: TaxLine[] = a.incomeTypes.includes('salary')
       ? [
@@ -271,20 +277,30 @@ export const portugal = defineCountry({
             official: 'Quotizações sindicais (Anexo A, 4A)',
             law: 'CIRS art. 25.º',
           }),
-          statement('pt_order', 'office-building', null, {
-            // Lifts the fixed deduction, up to 75% of twelve times the index.
-            capOf: (c) => Math.max(0, 0.75 * 12 * IAS - social(c.income.salary)),
-            official: 'Quotizações para ordens profissionais (Anexo A, 4C)',
-            law: 'CIRS art. 25.º',
-            more: true,
-          }),
+          ...(a.incomeTypes.includes('business')
+            ? []
+            : [
+                statement('pt_order', 'office-building', null, {
+                  // Lifts the fixed deduction, up to 75% of twelve times the index.
+                  capOf: (c) => Math.max(0, 0.75 * 12 * y.ias - social(c.income.salary)),
+                  official: 'Quotizações para ordens profissionais (Anexo A, 4C)',
+                  law: 'CIRS art. 25.º',
+                  more: true,
+                }),
+              ]),
         ]
       : [];
-    const fromSalary = (pay: number) => (pay > 0 ? Math.min(pay, social(pay)) : 0);
+    const fromSalary = (pay: number, taxed = pay) => (pay > 0 ? Math.min(taxed, social(pay)) : 0);
+    /** Dues, never beyond what is left of the pay they are for (CIRS 25). */
+    const duesOf = (c: TaxContext) =>
+      Math.min(
+        Math.max(0, taxedPay(c) - fromSalary(c.income.salary, taxedPay(c))),
+        sum(dues.map((line) => c.value(line.key))),
+      );
     /** Off pay and, on its own, off a pension. */
     const specific = (c: TaxContext) => {
       return (
-        fromSalary(c.income.salary) +
+        fromSalary(c.income.salary, taxedPay(c)) +
         Math.min(c.income.other, SPECIFIC) +
         fromSalary(c.income.spouse)
       );
@@ -305,13 +321,15 @@ export const portugal = defineCountry({
     const subsistence = (c: TaxContext) => {
       const own = c.income.salary + c.income.other;
       const listed = a.trade === 'professions' ? receipts(c) : 0;
-      const all = own + receipts(c) + c.income.spouse;
-      if (all > 2.2 * 14 * IAS * (joint ? 2 : 1)) return 0;
+      const rent = Math.max(0, c.rentalNet);
+      const all = own + receipts(c) + rent + c.income.spouse;
+      if (all > 2.2 * 14 * y.ias * (joint ? 2 : 1)) return 0;
       const mine =
-        own + listed > 0 && own + listed >= (own + receipts(c)) / 2
+        own + listed > 0 && own + listed >= (own + receipts(c) + rent) / 2
           ? kept(
-              own + receipts(c),
+              own + receipts(c) + rent,
               fromSalary(c.income.salary) +
+                duesOf(c) +
                 Math.min(c.income.other, SPECIFIC) +
                 receipts(c) -
                 business(c),
@@ -328,11 +346,12 @@ export const portugal = defineCountry({
           c.income.other +
           c.income.spouse +
           business(c) -
-          spared(c) -
+          spared(c.income.salary) -
+          spared(c.income.other, 0.1) -
           jovem(c) -
           specific(c) -
           subsistence(c) -
-          sum(dues.map((line) => c.value(line.key))),
+          duesOf(c),
       );
     const two = joint ? 2 : 1;
     const inIslands = a.place === 'mainland' ? 1 : 0.7;
@@ -375,6 +394,7 @@ export const portugal = defineCountry({
         })
       : expense('pt_general', 'receipt', (250 * two) / 0.35, {
           ...tax,
+          ...eachOf('person', two),
           rate: 0.35,
           official: 'Despesas gerais familiares (e-Fatura)',
           law: 'CIRS art. 78.º-B',
@@ -416,6 +436,8 @@ export const portugal = defineCountry({
         ...tax,
         rate: 0.15,
         capOf: (c) => (loanCap(c) * part) / 0.15,
+        // Not with rent: the larger of the two counts.
+        gives: (counted, c) => Math.max(0, 0.15 * counted - c.value('pt_rent')),
         official: 'Juros de dívidas da habitação (655)',
         law: 'CIRS art. 78.º-E',
         more: true,
@@ -427,6 +449,7 @@ export const portugal = defineCountry({
       }),
       statement('pt_ppr', 'retirement', planCap / 0.2, {
         ...tax,
+        ...eachOf('person', two),
         rate: 0.2,
         official: 'Planos de poupança-reforma (601)',
         law: 'EBF art. 21.º',
@@ -476,6 +499,8 @@ export const portugal = defineCountry({
     ];
 
     /** Every child, oldest first: more for a small one, most from the second child on. */
+    /** Living half the time with the other parent, who gets the other half. */
+    const shared = Math.min(a.shared, children);
     const childCredit = () => {
       const ages = [
         ...Array<number>(a.older).fill(0),
@@ -489,10 +514,15 @@ export const portugal = defineCountry({
     const fixed: TaxLine[] = [
       ...(children > 0
         ? [
-            auto('pt_children', 'children', childCredit() * part, {
-              ...tax,
-              law: 'CIRS art. 78.º-A',
-            }),
+            auto(
+              'pt_children',
+              'children',
+              childCredit() * part * (1 - (0.5 * shared) / children),
+              {
+                ...tax,
+                law: 'CIRS art. 78.º-A',
+              },
+            ),
           ]
         : []),
       ...(a.parents > 0
@@ -508,8 +538,8 @@ export const portugal = defineCountry({
             auto(
               'pt_disability',
               'hearing-aid',
-              { none: 0, '60': 4, '90': 8 }[a.disability] * IAS +
-                part * a.disabledFamily * DEPENDANT_DISABLED,
+              { none: 0, '60': 4, '90': 8 }[a.disability] * y.ias +
+                part * a.disabledFamily * 2.5 * y.ias,
               { ...tax, law: 'CIRS art. 87.º' },
             ),
           ]

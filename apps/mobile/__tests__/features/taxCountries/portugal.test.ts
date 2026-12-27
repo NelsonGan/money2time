@@ -111,3 +111,54 @@ it('leaves out a tenth of a pension with a disability', () => {
   const estimate = pt({ answers: { disability: '60' }, income: { other: 20_000 } });
   expect(estimate.chargeableIncome).toBe(20_000 - 2_000 - 4_587.09);
 });
+
+it('keeps what comes off exempt pay from spilling onto other income', () => {
+  const answers = { filing: 'joint', jovem: 'first' };
+  expect(pt({ answers, income: { salary: 20_000, spouse: 30_000 } }).taxPayable).toBeCloseTo(
+    4_363.58,
+    1,
+  );
+  expect(
+    pt({ answers: { jovem: 'first' }, income: { salary: 20_000, other: 10_000 } }).taxPayable,
+  ).toBeCloseTo(1_001.14, 1);
+});
+
+it('looks at rent and dues for what a low income keeps', () => {
+  const rented = pt({
+    answers: { incomeTypes: ['salary', 'rental'] },
+    income: { salary: 12_880 },
+    claims: { rental_income: 12_000, pt_general: 1_000 },
+  });
+  expect(rented.taxPayable).toBeCloseTo(3_761.74, 1);
+  const member = pt({ income: { salary: 13_500 }, claims: { pt_union: 135, pt_general: 1_000 } });
+  // What the dues take off, the law leaves out of the free amount again.
+  expect(member.taxPayable).toBeCloseTo(272.3, 1);
+});
+
+it('gives rent or mortgage interest, not both', () => {
+  const estimate = pt({
+    income: { salary: 25_000 },
+    claims: { pt_rent: 8_400, pt_loan: 3_000 },
+  });
+  expect(estimate.taxPayable).toBeCloseTo(2_457.58, 1);
+});
+
+it('leaves out part of a disabled freelancer’s receipts before the coefficient', () => {
+  const estimate = pt({
+    answers: { disability: '60', incomeTypes: ['business'] },
+    claims: { business_income: 30_000 },
+  });
+  expect(estimate.taxPayable).toBeCloseTo(1_259.12, 1);
+});
+
+it('follows the social index in 2027', () => {
+  const estimate = pt({ income: { salary: 28_000 }, claims: { pt_general: 1_000 } }, 2027);
+  expect(estimate.taxPayable).toBeCloseTo(3_722.15, 1);
+});
+
+it('halves the credit for a child who lives with both parents in turn', () => {
+  const credit = (shared: number) =>
+    pt({ answers: { older: 1, shared }, income: { salary: 30_000 } }).line('pt_children').value;
+  expect(credit(1)).toBe(300);
+  expect(credit(0)).toBe(600);
+});

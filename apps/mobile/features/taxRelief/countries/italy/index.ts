@@ -622,33 +622,34 @@ export const italy = defineCountry({
       const r = reference(c);
       const taper = between(0, (240_000 - r) / 120_000, 1);
       const items = expenses.map(({ line, years = 1, ...flags }) => {
-        const credit = c.value(line.key);
         const rate = (line.rate ?? 1) * years;
         return {
           ...flags,
-          rate,
-          credit,
-          spent: credit / rate,
-          /** What a euro is worth in the end: the cap is filled with the best ones first. */
+          spent: c.value(line.key) / rate,
+          /** What a euro gives in the end. */
           worth: rate * (flags.tapered ? taper : 1),
         };
       });
-      if (r > 75_000) {
-        const base = r <= 100_000 ? 14_000 : 8_000;
-        const factor = disabledChildren > 0 ? 1 : ([0.5, 0.7, 0.85][children] ?? 1);
-        let left = base * factor;
-        for (const item of items
-          .filter(({ capped }) => capped)
-          .sort((one, two) => two.worth - one.worth)) {
-          const counted = Math.min(item.spent, left);
-          left -= counted;
-          item.credit = counted * item.rate;
+      const factor = disabledChildren > 0 ? 1 : ([0.5, 0.7, 0.85][children] ?? 1);
+      const room = r > 75_000 ? (r <= 100_000 ? 14_000 : 8_000) * factor : Infinity;
+      /** All credits, with the limit filled in this order. */
+      const filled = (order: (item: (typeof items)[number]) => number) => {
+        let left = room;
+        let trimmed = 0;
+        let rest = 0;
+        for (const item of [...items].sort((one, two) => order(two) - order(one))) {
+          const counted = item.capped ? Math.min(item.spent, left) : item.spent;
+          if (item.capped) left -= counted;
+          if (item.trimmed) trimmed += counted * item.worth;
+          else rest += counted * item.worth;
         }
-      }
-      for (const item of items) if (item.tapered) item.credit *= taper;
-      const trimmed = sum(items.filter((item) => item.trimmed).map(({ credit }) => credit));
-      const rest = sum(items.filter((item) => !item.trimmed).map(({ credit }) => credit));
-      return rest + Math.max(0, trimmed - (r > 200_000 ? 440 : 0));
+        return rest + Math.max(0, trimmed - (r > 200_000 ? 440 : 0));
+      };
+      // The person chooses what fills it: the best ones, or first those the 440 spares.
+      return Math.max(
+        filled((item) => item.worth),
+        filled((item) => item.worth - (item.trimmed ? 1 : 0)),
+      );
     };
     const tenant = (c: TaxContext) => {
       const r = reference(c);

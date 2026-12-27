@@ -91,6 +91,7 @@ const en = {
     'Royalties, income from abroad and anything else taxed with your pay. A pension goes under salary. Leave out interest and dividends: they are taxed apart.',
   pensions_income:
     'Pensions, income from abroad and anything else taxed with your pay. Leave out interest and dividends: they are taxed apart.',
+  pt_other_income: 'Pensions. Leave out interest and dividends: they are taxed apart.',
   pension_free_income:
     'Income from abroad and anything else taxed with your pay. Leave out a state pension, which is not taxed, and interest and dividends, which are taxed apart.',
   ua_income_abroad:
@@ -929,7 +930,7 @@ const en = {
     },
     pt_jovem: {
       title: 'IRS Jovem',
-      info: 'Up to 35, and not on your parents’ return. Count the years you filed a return of your own.',
+      info: 'Up to 35, and not on your parents’ return. Count the years you had work income of your own. Not with the regimes for people who moved to Portugal.',
       options: {
         none: 'No',
         first: '1st year',
@@ -1535,6 +1536,7 @@ const en = {
     es_disabled_parents: 'Parents, 33% to 64%',
     es_severe_parents: 'Parents, 65% or more',
     it_parents: 'Parents or grandparents living with you',
+    pt_shared: 'Children of these who live half the time with the other parent',
     pt_parents: 'Parents or grandparents living with you',
     pt_disabled_family: 'Of all these, with a disability of 60% or more',
     pl_children: 'Children',
@@ -3411,7 +3413,8 @@ const en = {
     pt_rent: {
       title: 'Rent',
       allowed: 'A registered lease for the home you live in',
-      not_allowed: 'A second home\nThe part a subsidy pays',
+      not_allowed:
+        'A second home\nThe part a subsidy pays\nMortgage interest as well: only the larger of the two counts',
     },
     pt_loan: {
       title: 'Mortgage interest',
@@ -3446,7 +3449,7 @@ const en = {
     },
     pt_donations: {
       title: 'Donations',
-      allowed: 'Money given to social, cultural or religious bodies',
+      allowed: 'Money given to social and cultural bodies',
       not_allowed: 'Goods\nBodies outside the official list',
     },
     pt_disability_education: {
