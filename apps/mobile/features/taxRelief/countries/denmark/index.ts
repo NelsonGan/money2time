@@ -311,7 +311,9 @@ export const denmark = defineCountry({
           Math.min(y.pensionExtra, 0.92 * a.workPension + c.value('dk_pension')),
       );
     const commuteExtra = (c: TaxContext) => {
-      const steps = Math.floor(above(work(c), y.commute.from) / 1_000);
+      // Benefits, pensions and interest received count here too (LL 9 C, 4).
+      const looked = work(c) + c.income.other + Math.max(0, capital(c));
+      const steps = Math.floor(above(looked, y.commute.from) / 1_000);
       return up(
         Math.max(
           0,
@@ -337,9 +339,12 @@ export const denmark = defineCountry({
     const personalAllowance = (BOTTOM + local) * y.personal;
     const relief = (c: TaxContext) => 0.08 * Math.min(50_000, Math.max(0, -capital(c)));
     const green = (c: TaxContext) => {
-      const income = personalIncome(c) + Math.max(0, capital(c));
+      const income = personalIncome(c) + above(capital(c), y.capital);
+      // Parents who share custody, as couples do, have half of a child's each.
+      const child = a.singleParent ? 240 : 120;
       const amount =
-        (a.pensioner ? 875 + (income < y.green.low ? 280 : 0) : 0) + 240 * Math.min(2, a.children);
+        (a.pensioner ? 875 + (income < y.green.low ? 280 : 0) : 0) +
+        child * Math.min(2, a.children);
       return Math.max(0, amount - 0.075 * above(income, y.green.taper));
     };
 
@@ -367,6 +372,7 @@ export const denmark = defineCountry({
           ? [
               auto('dk_green', 'recycling-bin', green, {
                 ...tax,
+                refundable: true,
                 law: 'lov om skattefri kompensation',
               }),
             ]
@@ -390,8 +396,9 @@ export const denmark = defineCountry({
         const state = bottom + middle + top - ceiling;
         const town = local * Math.max(0, taxable);
 
-        const given = personalAllowance + relief(c) + local * Math.max(0, -taxable) + green(c);
-        const used = Math.min(state + town, given);
+        const given = personalAllowance + relief(c) + local * Math.max(0, -taxable);
+        // The green cheque is paid out when there is no tax to set it against.
+        const used = Math.min(state + town, given) + green(c);
         const dividends = c.claimed('dk_dividends');
         const onShares = 0.27 * Math.min(dividends, y.shares) + 0.42 * above(dividends, y.shares);
         const am = market(c);

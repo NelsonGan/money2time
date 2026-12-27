@@ -39,7 +39,8 @@ it('counts each parent’s interest, with the green cheque for children', () => 
   expect(parent(520_000)).toBe(168_933);
   expect(parent(400_000)).toBe(122_020);
   // 240 for one child, before the total is cut to whole kroner.
-  expect(parent(400_000, 1)).toBe(121_780);
+  // 120 for the child: the other parent has the other half.
+  expect(parent(400_000, 1)).toBe(121_900);
 });
 
 it('adds the middle and top taxes, under the ceiling', () => {
@@ -95,4 +96,17 @@ it('keeps the May deadline for letting your own home, and gives July to a proper
   // 1 May 2027 is a Saturday.
   expect(filing('platform')).toMatchObject({ dueDate: '2027-05-03', schedule: [] });
   expect(filing('other').dueDate).toBe('2027-07-01');
+});
+
+it('pays the green cheque out to a pensioner without tax', () => {
+  expect(dk({ answers: { pensioner: true }, income: { other: 50_000 } }).taxPayable).toBe(-1_155);
+});
+
+it('looks at benefits too for the extra commuting deduction', () => {
+  const extra = (other: number) =>
+    dk({ income: { salary: 280_000, other }, claims: { dk_commuting: 8_000 } }).line(
+      'dk_commute_extra',
+    ).allowed;
+  expect(extra(0)).toBeGreaterThan(0);
+  expect(extra(120_000)).toBe(0);
 });

@@ -82,7 +82,7 @@ const en = {
   hk_other_income:
     'A pension and other income taxed like your salary. Interest, dividends and share gains are not taxed: leave them out.',
   tw_other_income:
-    'The taxed part of a pension and other income on your return. Of writing and lecture fees, 70% of what is above NT$180,000 counts. Interest and dividends have rows of their own.',
+    'The taxed part of a pension and other income on your return, your spouse’s too. Of writing and lecture fees, 70% of what is above NT$180,000 counts. Interest and dividends have rows of their own.',
   de_other_income:
     'The taxed part of a pension (Besteuerungsanteil), royalties and income from abroad. Leave out interest and dividends: they are taxed apart.',
   kr_other_income:
@@ -495,7 +495,7 @@ const en = {
     },
     tw_rents: {
       title: 'Do you rent your home?',
-      info: 'The household must not own a home. Rent stops counting once any income is taxed at 20%.',
+      info: 'The household must not own a home, unless you rent elsewhere for work, study or treatment. Rent stops counting once any income is taxed at 20%.',
     },
     tw_dependants: {
       title: 'Others in the household',
@@ -1502,7 +1502,7 @@ const en = {
     tw_minors: 'Your children, 7 to 17',
     tw_students: 'Children at university',
     tw_others: 'Parents and other dependants',
-    tw_over70: 'Of all these and you, 70 or older',
+    tw_over70: 'Of you, your spouse, parents and grandparents, 70 or older',
     tw_disabled: 'Of all these and you, with a disability card',
     tw_in_care: 'Of all these and you, needing long-term care',
     gb_children: 'Children',
@@ -2156,16 +2156,18 @@ const en = {
     tw_rent: {
       title: 'Rent',
       allowed: 'Rent for your home, or a studying child’s\nA dormitory',
-      not_allowed: 'Part covered by a rent subsidy\nA home used for business',
+      not_allowed: 'Part covered by a rent subsidy\nA home used for business, or abroad',
     },
     tw_tuition: {
       title: 'University tuition',
       allowed: 'Fees for a child at university or college, also abroad',
-      not_allowed: 'Your own or your spouse’s fees\nThe first three years of a five-year college',
+      not_allowed:
+        'Your own or your spouse’s fees\nThe first three years of a five-year college\nWhat the government paid of them',
     },
     tw_social: {
       title: 'Health & social insurance',
-      allowed: 'National health, labour and national pension insurance for the household',
+      allowed:
+        'National health, labour and national pension insurance for you, your spouse, parents and children',
       not_allowed: 'Your employer’s share',
     },
     tw_insurance: {
@@ -2181,7 +2183,8 @@ const en = {
     },
     tw_mortgage: {
       title: 'Home loan interest',
-      allowed: 'Interest on the loan that bought your own home, above your savings deduction',
+      allowed:
+        'Interest on the bank loan that bought your own home, where one of you is registered, above your savings deduction',
       not_allowed: 'Renovation and consumer loans\nA home you let',
     },
     tw_disaster: {
@@ -2201,7 +2204,7 @@ const en = {
     },
     tw_political: {
       title: 'Political donations',
-      allowed: 'Registered candidates, parties and political groups',
+      allowed: 'Registered candidates, up to NT$100,000 each, parties and political groups',
       not_allowed: 'Parties with under 1% of the last vote',
     },
     gb_interest: {
@@ -3845,7 +3848,8 @@ const en = {
     dk_pension: {
       title: 'Private pension (ratepension)',
       allowed: 'Your own payments into a ratepension',
-      not_allowed: 'Aldersopsparing\nWhat your pay already paid in',
+      not_allowed:
+        'Aldersopsparing\nWhat your pay already paid in: a ratepension there uses up the same limit',
     },
     dk_interest: {
       title: 'Interest on loans',
@@ -3854,7 +3858,8 @@ const en = {
     },
     dk_commuting: {
       title: 'Commuting',
-      allowed: 'Each day at work, above 24 km there and back, by any transport',
+      allowed:
+        'Each day at work, above 24 km there and back, by any transport\nAbove 120 km a day, enter half of the kilometres',
       not_allowed: 'Days at home or ill\nA company car',
     },
     dk_union: {

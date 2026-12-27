@@ -69,10 +69,11 @@ const Y2026: TaiwanFigures = {
   careLimit: 1_380_000,
 };
 
-/** 116年度: the ministry's notice keeps every amount; the basic living figure comes in December 2027. */
+/** 116年度: the ministry's notice keeps every amount, but the basic living figure comes in December 2027. */
 const Y2027: TaiwanFigures = {
   ...Y2026,
   year: 2027,
+  status: 'proposed',
   sources: [
     ...Y2026.sources,
     '116年度 notice: https://www.mof.gov.tw/singlehtml/384fb3077bb349ea973e7fc6f13b6974?cntId=96d53b8c8d8b4d16954e5d2ffb460107',
@@ -221,14 +222,6 @@ export const taiwan = defineCountry({
       }),
     ];
     const special: TaxLine[] = [
-      ...(a.rents
-        ? [
-            expense('tw_rent', 'apartment', y.rent, {
-              official: '房屋租金支出特別扣除額',
-              law: '所得稅法 17',
-            }),
-          ]
-        : []),
       ...(a.students > 0
         ? [
             expense('tw_tuition', 'university', y.tuition * a.students, {
@@ -238,20 +231,49 @@ export const taiwan = defineCountry({
             }),
           ]
         : []),
+      ...(a.rents
+        ? [
+            expense('tw_rent', 'apartment', y.rent, {
+              // Nothing once any income is taxed at 20%, or dividends apart.
+              capOf: (c) => {
+                const paid = Math.min(c.claimed('tw_rent'), y.rent);
+                return paid > 0 && settle(c, paid).rent === 0 ? 0 : y.rent;
+              },
+              official: '房屋租金支出特別扣除額',
+              law: '所得稅法 17',
+            }),
+          ]
+        : []),
     ];
     const itemisedTotal = (c: TaxContext) => sum(itemised.map((line) => c.value(line.key)));
     const taxOn = (net: number) => floorTo(throughBands(Math.max(0, net), y.bands));
 
-    const settle = (c: TaxContext): TaxWorkings & { living: number; care: number } => {
+    /** Both of a couple are 70 or older when nobody else can be. */
+    const alone = a.married && a.over70 >= 2 && a.others === 0 ? y.higherExemption : y.exemption;
+
+    const settle = (
+      c: TaxContext,
+      rent = c.value('tw_rent'),
+    ): TaxWorkings & { living: number; care: number; rent: number } => {
       const dividends = c.claimed('tw_dividends');
-      const main = Math.max(standard, itemisedTotal(c));
+      /** Itemised or standard: gifts are limited by the income on the scale. */
+      const mainOf = (all: number) =>
+        Math.max(
+          standard,
+          itemisedTotal(c) -
+            c.value('tw_charity') -
+            c.value('tw_political') +
+            Math.min(c.claimed('tw_charity'), 0.2 * all) +
+            Math.min(c.claimed('tw_political'), 200_000, 0.2 * all),
+        );
       const always = savings(c) + disability + preschool + c.value('tw_tuition');
-      const tested = care + c.value('tw_rent');
+      const tested = care + rent;
       const own = payIncome(c.income.salary);
       const spouse = payIncome(c.income.spouse);
 
       const options = (['combined', 'apart'] as const).flatMap((dividendWay) => {
         const all = income(c, dividendWay === 'combined' ? dividends : 0);
+        const main = mainOf(all);
         const work = (extra: number) => {
           const living = Math.max(0, y.basicLiving * people - exemptions - main - always - extra);
           const off = exemptions + main + always + extra + living;
@@ -262,15 +284,15 @@ export const taiwan = defineCountry({
             [net],
             ...(a.married
               ? [own, spouse].map((pay) => {
-                  const alone = Math.max(0, pay - y.exemption);
-                  return [alone, Math.max(0, net - alone)];
+                  const single = Math.max(0, pay - alone);
+                  return [single, Math.max(0, net - single)];
                 })
               : []),
             ...(a.married
               ? [
                   [
-                    Math.max(0, mine - y.exemption - savings(c)),
-                    Math.max(0, spouse - (off - y.exemption - savings(c))),
+                    Math.max(0, mine - alone - savings(c)),
+                    Math.max(0, spouse - (off - alone - savings(c))),
                   ],
                 ]
               : []),
@@ -300,6 +322,7 @@ export const taiwan = defineCountry({
         payable: best.payable,
         living: best.all > best.off - best.living ? best.living : 0,
         care: best.extra > 0 ? care : 0,
+        rent: best.extra > 0 ? rent : 0,
       };
     };
 
@@ -309,8 +332,8 @@ export const taiwan = defineCountry({
         ...(a.incomeTypes.includes('investment')
           ? [investment('tw_interest', 'bank'), investment('tw_dividends', 'stocks')]
           : []),
-        ...special,
         ...itemised,
+        ...special,
         auto('tw_exemption', 'family-group', exemptions, { law: '所得稅法 17' }),
         auto('tw_standard', 'taxes', standard, {
           autoOf: (c) => (itemisedTotal(c) > standard ? 0 : standard),
@@ -347,7 +370,7 @@ export const taiwan = defineCountry({
       ],
       joint: a.married,
       base: (c) => income(c, c.claimed('tw_dividends')),
-      compute: settle,
+      compute: (c) => settle(c),
     };
   },
   filing: () => ({

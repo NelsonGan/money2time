@@ -86,3 +86,29 @@ it('lets a couple’s two salaries be taxed apart', () => {
     Math.floor(1_672_000 * 0.2 - 153_100) + Math.floor(1_400_000 * 0.2 - 153_100),
   );
 });
+
+it('limits gifts by the income on the scale, without dividends taxed apart', () => {
+  const estimate = tw({
+    answers: { incomeTypes: ['salary', 'investment'] },
+    income: { salary: 6_500_000 },
+    claims: { tw_dividends: 2_000_000, tw_charity: 1_500_000 },
+  });
+  expect(estimate.taxPayable).toBe(1_605_120);
+});
+
+it('gives a couple of 70 their own exemption when one income is taxed apart', () => {
+  const estimate = tw({
+    answers: { married: true, over70: 2, inCare: 1 },
+    income: { salary: 1_750_000, spouse: 1_750_000 },
+  });
+  expect(estimate.taxPayable).toBe(189_520);
+});
+
+it('shows no rent once an income is taxed at 20%', () => {
+  const rent = (salary: number) =>
+    tw({ answers: { rents: true }, income: { salary }, claims: { tw_rent: 180_000 } }).line(
+      'tw_rent',
+    ).allowed;
+  expect(rent(1_200_000)).toBe(180_000);
+  expect(rent(2_025_000)).toBe(0);
+});
