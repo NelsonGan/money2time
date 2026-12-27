@@ -368,7 +368,11 @@ export const uk = defineCountry({
         ? [
             instalment(`${y.year + 1}-01-31`, 1, 2),
             instalment(`${y.year + 1}-07-31`, 2, 2),
-            { date: `${y.year + 1}-10-05`, copy: { key: 'tax_country.gb_register' } },
+            {
+              date: `${y.year + 1}-10-05`,
+              copy: { key: 'tax_country.gb_register' },
+              pays: false,
+            },
           ]
         : [],
     };

@@ -661,6 +661,34 @@ describe('reminders', () => {
     );
   });
 
+  it('reminds of the return the page shows once pay is typed in beside other income', () => {
+    const landlord = profile({
+      country: 'CN',
+      answers: { incomeTypes: ['rental'] },
+      income: { salary: 200_000 },
+    });
+    const due = taxReminders([landlord], '2027-01-01').filter(({ kind }) => kind === 'due');
+    expect(due.map(({ day, params }) => [day, params.form, params.date])).toEqual([
+      ['2027-06-16', '年度自行纳税申报表', '2027-06-30'],
+      ['2027-06-27', '年度自行纳税申报表', '2027-06-30'],
+    ]);
+    // Rent is still declared every month.
+    const rent = taxReminders([landlord], '2026-01-01', 99).filter(
+      ({ kind }) => kind === 'deadline',
+    );
+    expect(rent).toHaveLength(12);
+  });
+
+  it('knows which dates have nothing to pay', () => {
+    const unpaid = (country: string, year: number, incomeTypes: string[]) =>
+      taxReminders([profile({ country, year, answers: { incomeTypes } })], '2026-01-01', 99)
+        .filter(({ kind, params }) => kind === 'deadline' && params.pays === 0)
+        .map(({ params }) => params.copyKey);
+    expect(unpaid('GB', 2026, ['business'])).toEqual(['tax_country.gb_register']);
+    expect(unpaid('VN', 2026, ['salary', 'business'])).toEqual(['tax_country.vn_employer']);
+    expect(unpaid('US', 2026, ['business'])).toEqual([]);
+  });
+
   it('keeps only future dates, soonest first, and at most the limit', () => {
     const plan = taxReminders([profile(), profile({ id: 'p2', year: 2027 })], '2027-03-02', 3);
     expect(plan).toHaveLength(3);
