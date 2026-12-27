@@ -166,6 +166,10 @@ export const spain = defineCountry({
     const tax = { effect: 'tax' } as const;
     const regional = y.regions[a.region];
     const under3 = Math.min(a.under3, a.children);
+    const severeChildren = Math.min(a.severeChildren, a.children);
+    const disabledChildren = Math.min(a.disabledChildren, a.children - severeChildren);
+    /** What one parent takes of the children, when both claim them. */
+    const part = a.filing === 'single' && a.halves ? 0.5 : 1;
     // Both of a couple's ages and disabilities count on their joint return.
     const people = [
       { age: a.age, disability: a.disability },
@@ -213,7 +217,7 @@ export const spain = defineCountry({
         afterDues(c),
         2_000 +
           Math.max(
-            c.income.salary > 0 ? DISABLED_COSTS[a.disability] : 0,
+            c.income.salary > 0 && !a.pensioner ? DISABLED_COSTS[a.disability] : 0,
             c.income.spouse > 0 ? DISABLED_COSTS[a.spouseDisability] : 0,
           ),
       );
@@ -253,11 +257,11 @@ export const spain = defineCountry({
       );
     const jointCut = joint ? 3_400 : a.filing === 'parent' ? 2_150 : 0;
 
-    const earned = (c: TaxContext) =>
-      Math.max(0, afterDues(c) - flatCosts(c)) + Math.max(0, business(c));
+    const netPay = (c: TaxContext) => Math.max(0, afterDues(c) - flatCosts(c));
+    const earned = (c: TaxContext) => netPay(c) + Math.max(0, business(c));
     /** Three tenths of what each of a couple earned, within a limit of their own. */
     const pensionRoom = (c: TaxContext) => {
-      const spouse = pay(c) > 0 ? (earned(c) * c.income.spouse) / pay(c) : 0;
+      const spouse = pay(c) > 0 ? (netPay(c) * c.income.spouse) / pay(c) : 0;
       return Math.min(1_500, 0.3 * (earned(c) - spouse)) + Math.min(1_500, 0.3 * spouse);
     };
     const reductions: TaxLine[] = [
@@ -280,12 +284,20 @@ export const spain = defineCountry({
         more: true,
       }),
     ];
-    const taxable = (c: TaxContext) =>
-      Math.max(0, general(c) - jointCut - sum(reductions.map((line) => c.value(line.key))));
+    /** Both bases after the reductions: what everything but savings is taxed on, and savings. */
+    const bases = (c: TaxContext) => {
+      const whole = general(c);
+      const upkeep = c.value('es_maintenance');
+      const plans = c.value('es_pension') + c.value('es_company_plan');
+      const left = Math.max(0, Math.max(0, whole - jointCut) - plans);
+      // Savings take what joint filing or maintenance has left over (art. 84.2, 50.2), not a plan.
+      const over = Math.max(0, jointCut - whole) + Math.max(0, upkeep - left);
+      return [Math.max(0, left - upkeep), Math.max(0, savings(c) - over)] as const;
+    };
+    const reduced = (c: TaxContext) => sum(bases(c));
 
     /** What everyone keeps: taxed at nothing, from the bottom of the scale. */
     const minimum = (m: Minimum) => {
-      const part = a.filing === 'single' && a.halves ? 0.5 : 1;
       let children = 0;
       for (let child = 0; child < a.children; child += 1)
         children += m.children[Math.min(child, 3)] ?? 0;
@@ -301,8 +313,7 @@ export const spain = defineCountry({
               disabled[disability],
           ),
         ) +
-        part *
-          (children + under3 * m.under3 + a.disabledChildren * some + a.severeChildren * severe) +
+        part * (children + under3 * m.under3 + disabledChildren * some + severeChildren * severe) +
         (a.parents65 + a.parents75) * m.from65 +
         a.parents75 * m.from75 +
         a.disabledParents * some +
@@ -315,9 +326,8 @@ export const spain = defineCountry({
     ] as const;
     /** One half of the tax: a scale, less the scale on the minimum; the rest of it comes off savings. */
     const half = (c: TaxContext, scale: Bands, free: number) => {
-      const base = taxable(c);
+      const [base, saved] = bases(c);
       const left = Math.max(0, free - base);
-      const saved = savings(c);
       return (
         cents(throughBands(base, scale)) -
         cents(throughBands(Math.min(free, base), scale)) +
@@ -370,8 +380,17 @@ export const spain = defineCountry({
             expense('es_solar', 'solar-panel', 5_000, {
               ...tax,
               rate: 0.1,
+              noCash: true,
               official: 'Autoconsumo de energía renovable',
-              law: 'Ley 35/2006 DA 62',
+              law: 'Ley 35/2006 DA 62.1',
+              more: true,
+            }),
+            expense('es_solar_building', 'office-building', 5_000, {
+              ...tax,
+              rate: 0.2,
+              noCash: true,
+              official: 'Autoconsumo de energía renovable, edificios',
+              law: 'Ley 35/2006 DA 62.2',
               more: true,
             }),
             expense('es_electric_car', 'electric-car', 20_000, {
@@ -384,6 +403,7 @@ export const spain = defineCountry({
             expense('es_charger', 'ev-charger', 4_000, {
               ...tax,
               rate: 0.15,
+              noCash: true,
               official: 'Puntos de recarga (0608)',
               law: 'Ley 35/2006 DA 58',
               more: true,
@@ -419,7 +439,7 @@ export const spain = defineCountry({
         ...tax,
         rate: 0.2,
         // One limit of a tenth with the donations.
-        capOf: (c) => Math.max(0, 0.1 * (taxable(c) + savings(c)) - c.claimed('es_donations')),
+        capOf: (c) => Math.max(0, 0.1 * reduced(c) - c.claimed('es_donations')),
         official: 'Cuotas de afiliación a partidos políticos (0725)',
         law: 'Ley 35/2006 art. 68.3 c',
         more: true,
@@ -430,7 +450,7 @@ export const spain = defineCountry({
       official: 'Deducciones autonómicas',
       law: 'Ley 22/2009 art. 46',
     });
-    const nursery = expense('es_nursery', 'childcare', Math.max(1, under3) * 1_000, {
+    const nursery = expense('es_nursery', 'childcare', under3 * 1_000, {
       ...eachOf('child', under3),
       ...tax,
       refundable: true,
@@ -451,14 +471,19 @@ export const spain = defineCountry({
       );
     };
     const maternity = a.mother ? 1_200 * under3 : 0;
-    const large = {
-      none: 0,
-      // More for each child above the three or five the title takes.
-      general: 1_200 + 600 * Math.max(0, a.children - 3),
-      special: 2_400 + 600 * Math.max(0, a.children - 5),
-    }[a.largeFamily];
+    // Both for someone at work, or on a benefit or a pension (art. 81 bis), half each when
+    // both parents claim them.
+    const working = (c: TaxContext) => (pay(c) > 0 || c.claimed('business_income') > 0 ? 1 : 0);
+    const large =
+      part *
+      {
+        none: 0,
+        // More for each child above the three or five the title takes.
+        general: 1_200 + 600 * Math.max(0, a.children - 3),
+        special: 2_400 + 600 * Math.max(0, a.children - 5),
+      }[a.largeFamily];
     const carers =
-      1_200 * (a.disabledChildren + a.severeChildren + a.disabledParents + a.severeParents);
+      1_200 * (part * (disabledChildren + severeChildren) + a.disabledParents + a.severeParents);
 
     return {
       lines: [
@@ -470,7 +495,7 @@ export const spain = defineCountry({
         ...onlyState,
         ...both,
         ofRegion,
-        ...(a.mother ? [nursery] : []),
+        ...(a.mother && under3 > 0 ? [nursery] : []),
         ...(employed || joint
           ? [
               auto('es_flat_costs', 'briefcase', 2_000, {
@@ -513,6 +538,7 @@ export const spain = defineCountry({
           ? [
               auto('es_large_family', 'family-group', large, {
                 ...tax,
+                autoOf: (c) => working(c) * large,
                 refundable: true,
                 law: 'Ley 35/2006 art. 81 bis',
               }),
@@ -522,6 +548,7 @@ export const spain = defineCountry({
           ? [
               auto('es_disabled_family', 'hearing-aid', carers, {
                 ...tax,
+                autoOf: (c) => working(c) * carers,
                 refundable: true,
                 law: 'Ley 35/2006 art. 81 bis',
               }),
@@ -529,7 +556,7 @@ export const spain = defineCountry({
           : []),
       ],
       joint,
-      base: (c) => taxable(c) + savings(c),
+      base: reduced,
       compute: (c) => {
         const [state, region] = quotas(c);
         const value = (line: TaxLine) => c.value(line.key);
@@ -540,10 +567,9 @@ export const spain = defineCountry({
           Math.max(0, state - sum(onlyState.map(value)) - shared) +
           Math.max(0, region - value(ofRegion) - shared);
         const after = Math.max(0, left - lowWage(c));
-        const back = maternity + large + carers + (a.mother ? value(nursery) : 0);
-        const base = taxable(c) + savings(c);
+        const back = maternity + working(c) * (large + carers) + value(nursery);
         return {
-          chargeable: base,
+          chargeable: reduced(c),
           tax: state + region,
           credits: state + region - after + back,
           payable: after - back,

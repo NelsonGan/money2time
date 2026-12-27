@@ -68,6 +68,16 @@ const q = (value: number) => Math.max(0, Math.floor(value * 10_000 + 1e-7) / 10_
 const euro = (value: number) => Math.round(value + 1e-9);
 const NOT_COUNTED = 129.11;
 
+/** Credit for a tenant, up to 15,493.71 of income and up to twice that. */
+const TENANT = { free: [300, 150], agreed: [495.8, 247.9], moved: [991.6, 495.8] } as const;
+/** Articles and decrees by what they are in the code of 2027; the others keep their number. */
+const NEW_ARTICLES: Partial<Record<string, string>> = {
+  '15': '14',
+  '16-bis': '17',
+  'DL 63/2013 art. 16, c. 2': '360-quater',
+  'DL 149/2013 art. 11': '15',
+};
+
 /** How a credit of the 19% kind is cut at high incomes. */
 interface Expense {
   line: TaxLine;
@@ -190,7 +200,14 @@ export const italy = defineCountry({
           options: ['mortgage', 'insurance', 'renovation'],
           initial: ['mortgage', 'insurance'],
         },
-        { key: 'disabled', copy: 'disabled', type: 'yes_no', initial: false },
+        {
+          key: 'disabled',
+          copy: 'disabled',
+          type: 'yes_no',
+          initial: false,
+          // Only Veneto's surcharge looks at it.
+          when: (a) => a.region === 'veneto',
+        },
       ],
     },
     {
@@ -237,9 +254,11 @@ export const italy = defineCountry({
     const receipts = (c: TaxContext) => c.claimed('business_income');
     const rentReceived = (c: TaxContext) => c.claimed('rental_income');
     const contributions = (c: TaxContext) => c.value('it_contributions');
-    /** Profit of the flat-rate scheme (regime forfettario), taxed apart. */
-    const flatProfit = (c: TaxContext) =>
-      flatScheme ? Math.max(0, (receipts(c) * a.coefficient) / 100 - contributions(c)) : 0;
+    /** Profit of the flat-rate scheme (regime forfettario) less contributions, below zero too. */
+    const flatNet = (c: TaxContext) =>
+      flatScheme ? (receipts(c) * a.coefficient) / 100 - contributions(c) : 0;
+    /** What of it is taxed, apart. */
+    const flatProfit = (c: TaxContext) => Math.max(0, flatNet(c));
     const apart = (c: TaxContext) => flatProfit(c) + (flatRent ? rentReceived(c) : 0);
     /** Total income on the scale. */
     const total = (c: TaxContext) =>
@@ -247,10 +266,10 @@ export const italy = defineCountry({
         0,
         c.income.salary +
           // A profession's loss comes off other income, a trader's does not (TUIR art. 8).
-          (flatScheme ? 0 : a.regime === 'trade' ? Math.max(0, c.businessNet) : c.businessNet),
-      ) +
-      (flatRent ? 0 : 0.95 * rentReceived(c)) +
-      c.income.other;
+          (flatScheme ? 0 : a.regime === 'trade' ? Math.max(0, c.businessNet) : c.businessNet) +
+          (flatRent ? 0 : 0.95 * rentReceived(c)) +
+          c.income.other,
+      );
     /** What every credit and threshold looks at, income taxed apart included. */
     const reference = (c: TaxContext) => euro(total(c) + apart(c));
 
@@ -289,10 +308,12 @@ export const italy = defineCountry({
         total(c) -
           sum(
             off
-              // The flat scheme takes contributions off its own profit.
+              // The flat scheme takes contributions off its own profit, and only the
+              // rest off other income (L. 190/2014 art. 1, c. 64).
               .filter((line) => !(flatScheme && line.key === 'it_contributions'))
               .map((line) => c.value(line.key)),
-          ),
+          ) -
+          Math.max(0, -flatNet(c)),
       );
     const scale: Bands = [
       [28_000, 0.23],
@@ -447,6 +468,17 @@ export const italy = defineCountry({
         years: 10,
         capped: !old.includes('renovation'),
       },
+      {
+        // The limit is that of the year of purchase, 16,000 at most.
+        line: expense('it_furniture_old', 'sofa', 16_000, {
+          ...tax,
+          rate: 0.05,
+          official: 'Bonus mobili (E57)',
+          law: 'DL 63/2013 art. 16, c. 2',
+          more: true,
+        }),
+        years: 10,
+      },
       ...(pupils > 0
         ? [
             {
@@ -547,7 +579,7 @@ export const italy = defineCountry({
       {
         line: statement('it_insurance', 'shield', 530, {
           ...paid,
-          official: 'Assicurazioni sulla vita e contro gli infortuni (cod. 36)',
+          official: `Assicurazioni sulla vita e contro gli infortuni (cod. ${old.includes('insurance') ? 36 : 51})`,
           law: 'TUIR art. 15, c. 1 f',
         }),
         tapered: true,
@@ -658,36 +690,45 @@ export const italy = defineCountry({
       if (r > 30_987.41 || a.tenant === 'none') return 0;
       // A fifth of the rent, within bounds.
       if (a.tenant === 'young') return low ? between(991.6, 0.2 * a.tenantRent, 2_000) : 0;
-      return { free: [300, 150], agreed: [495.8, 247.9], moved: [991.6, 495.8] }[a.tenant][
-        low ? 0 : 1
-      ] as number;
+      // The one for moving is for employees alone.
+      const kind = a.tenant === 'moved' && (!pay(c) || a.pensioner) ? 'free' : a.tenant;
+      const [most, less] = TENANT[kind];
+      return low ? most : less;
+    };
+    /** The new code of 2027 (D.Lgs. 117/2026) numbers what this return cites afresh. */
+    const cited = (law: string) => {
+      if (y.year < 2027) return law;
+      const [, article] = /^TUIR art\. ([\d]+(?:-bis)?)/.exec(law) ?? [];
+      const now = article ? (NEW_ARTICLES[article] ?? article) : NEW_ARTICLES[law];
+      return now ? `TUIR 2026 art. ${now}` : law;
     };
 
+    const lines: TaxLine[] = [
+      ...incomes,
+      ...expenses.map(({ line }) => line),
+      ...off,
+      ...credits,
+      ...(a.tenant === 'none'
+        ? []
+        : [
+            auto('it_tenant', 'keys', tenant, {
+              ...tax,
+              refundable: true,
+              law: 'TUIR art. 16',
+            }),
+          ]),
+      ...(a.bonusPaid || a.pensioner
+        ? []
+        : [
+            auto('it_pay_bonus', 'bonus', payBonus, {
+              ...tax,
+              refundable: true,
+              law: 'DL 3/2020 art. 1; L. 207/2024 art. 1, c. 4',
+            }),
+          ]),
+    ];
     return {
-      lines: [
-        ...incomes,
-        ...expenses.map(({ line }) => line),
-        ...off,
-        ...credits,
-        ...(a.tenant === 'none'
-          ? []
-          : [
-              auto('it_tenant', 'keys', tenant, {
-                ...tax,
-                refundable: true,
-                law: 'TUIR art. 16',
-              }),
-            ]),
-        ...(a.bonusPaid || a.pensioner
-          ? []
-          : [
-              auto('it_pay_bonus', 'bonus', payBonus, {
-                ...tax,
-                refundable: true,
-                law: 'DL 3/2020 art. 1; L. 207/2024 art. 1, c. 4',
-              }),
-            ]),
-      ],
+      lines: lines.map((line) => (line.law ? { ...line, law: cited(line.law) } : line)),
       compute: (c) => {
         const due = gross(c);
         const given = sum(credits.map((line) => c.value(line.key)));

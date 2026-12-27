@@ -15,6 +15,8 @@ interface QuestionBase {
   params?: Readonly<Record<string, string | number>>;
   /** Asked only while the answers before it call for it; until then it keeps its first answer. */
   when?: (answers: TaxAnswers) => boolean;
+  /** Shown for these years alone, when the rules of the others do not look at it. */
+  years?: readonly number[];
 }
 
 /** One thing to count (children of an age), an answer of its own. */
@@ -110,7 +112,13 @@ export function readAnswers<const Steps extends readonly TaxQuestionStep[]>(
   return answers as AnswersOf<Steps>;
 }
 
-/** The questions to show for these answers, in order. Pure. */
-export function askedQuestions(step: TaxQuestionStep, answers: TaxAnswers): TaxQuestion[] {
-  return step.questions.filter((question) => question.when?.(answers) ?? true);
+/** The questions to show for these answers in a year, in order. Pure. */
+export function askedQuestions(
+  step: TaxQuestionStep,
+  answers: TaxAnswers,
+  year: number,
+): TaxQuestion[] {
+  return step.questions.filter(
+    ({ when, years }) => (when?.(answers) ?? true) && (years?.includes(year) ?? true),
+  );
 }

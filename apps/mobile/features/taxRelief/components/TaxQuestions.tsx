@@ -69,7 +69,7 @@ function QuestionStep({
   const filing = country.filing(year, stored);
   return (
     <View className="gap-3">
-      {askedQuestions(step, answers).map((question) => (
+      {askedQuestions(step, answers, year).map((question) => (
         <Question
           key={question.key}
           question={question}

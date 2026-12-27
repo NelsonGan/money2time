@@ -114,9 +114,10 @@ it('counts both ages and both pension plans on a joint return', () => {
 
 it('adds €600 for each child beyond a large family’s three', () => {
   const credit = (children: number) =>
-    es({ answers: { children, largeFamily: 'general' }, income: { salary: 40_000 } }).line(
-      'es_large_family',
-    ).value;
+    es({
+      answers: { children, halves: false, largeFamily: 'general' },
+      income: { salary: 40_000 },
+    }).line('es_large_family').value;
   expect([credit(3), credit(4), credit(5)]).toEqual([1_200, 1_800, 2_400]);
 });
 
@@ -143,4 +144,48 @@ it('gives a loyal donor 45% above 250', () => {
     claims: { es_donations: 600 },
   });
   expect(estimate.line('es_donations').value).toBe(357.5);
+});
+
+it('takes off savings what joint filing or maintenance has left over', () => {
+  const tax = (filing: string, claims = {}) =>
+    es({
+      answers: { filing, incomeTypes: ['investment'] },
+      claims: { es_savings: 40_000, ...claims },
+    }).taxPayable;
+  expect(tax('joint')).toBe(6_472.87);
+  expect(tax('single', { es_maintenance: 6_000 })).toBe(5_926.87);
+});
+
+it('halves the family credits both parents claim, for someone at work', () => {
+  const parent = (answers: Record<string, unknown>, salary = 30_000) =>
+    es({ answers: { children: 3, ...answers }, income: { salary } });
+  expect(parent({ largeFamily: 'general' }).taxPayable).toBe(3_146.13);
+  expect(parent({ largeFamily: 'general', halves: false }).taxPayable).toBeLessThan(3_146.13);
+  const disabled = es({
+    answers: { children: 1, disabledChildren: 2 },
+    income: { salary: 30_000 },
+  });
+  expect(disabled.line('es_disabled_family').value).toBe(600);
+  const investor = es({
+    answers: { children: 3, largeFamily: 'general', incomeTypes: ['investment'] },
+    claims: { es_savings: 20_000 },
+  });
+  expect(investor.line('es_large_family').value).toBe(0);
+});
+
+it('gives the costs of a disabled worker to someone at work, not to a pensioner', () => {
+  const costs = (pensioner: boolean) =>
+    es({ answers: { pensioner, disability: 'some' }, income: { salary: 24_000 } }).line(
+      'es_flat_costs',
+    ).allowed;
+  expect([costs(false), costs(true)]).toEqual([5_500, 2_000]);
+});
+
+it('gives each of a couple a pension limit from what they earned', () => {
+  const estimate = es({
+    answers: { filing: 'joint', incomeTypes: ['business'] },
+    income: { spouse: 20_000 },
+    claims: { business_income: 40_000, es_pension: 3_000 },
+  });
+  expect(estimate.line('es_pension').allowed).toBe(3_000);
 });

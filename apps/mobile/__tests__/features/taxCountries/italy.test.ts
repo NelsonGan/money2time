@@ -191,3 +191,45 @@ it('gives half for a second home renovated before 2025', () => {
   expect(estimate.line('it_renovation_other').value).toBe(4_800);
   expect(estimate.taxPayable).toBe(7_858);
 });
+
+it('sets a profession’s loss against rent too', () => {
+  const estimate = it_({
+    answers: { incomeTypes: ['business', 'rental'], regime: 'ordinary', letting: 'ordinary' },
+    claims: { rental_income: 30_000, business_expense: 10_000 },
+  });
+  expect(estimate.chargeableIncome).toBe(18_500);
+});
+
+it('takes what the flat-rate scheme leaves of the contributions off other income', () => {
+  const estimate = it_({
+    answers: { incomeTypes: ['salary', 'business'], regime: 'flat15', coefficient: 40 },
+    income: { salary: 30_000 },
+    claims: { business_income: 5_000, it_contributions: 4_500 },
+  });
+  // The scheme's profit is 2,000.
+  expect(estimate.chargeableIncome).toBe(27_500);
+});
+
+it('keeps the higher limits of furniture bought before 2024', () => {
+  const estimate = it_({
+    income: { salary: 45_000 },
+    claims: { it_furniture: 8_000, it_furniture_old: 8_000 },
+  });
+  expect(estimate.line('it_furniture').value).toBe(250);
+  expect(estimate.line('it_furniture_old').value).toBe(400);
+});
+
+it('gives the credit for moving to employees alone', () => {
+  const credit = (pensioner: boolean) =>
+    it_({ answers: { tenant: 'moved', pensioner }, income: { salary: 14_000 } }).line('it_tenant')
+      .allowed;
+  expect(credit(false)).toBe(991.6);
+  expect(credit(true)).toBe(300);
+});
+
+it('cites the new code from 2027', () => {
+  const law = (year: number) =>
+    italy.rules(year, italy.defaultAnswers())?.lines.find(({ key }) => key === 'it_medical')?.law;
+  expect(law(2026)).toBe('TUIR art. 15, c. 1 c');
+  expect(law(2027)).toBe('TUIR 2026 art. 14');
+});

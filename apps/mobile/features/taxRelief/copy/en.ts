@@ -819,6 +819,10 @@ const en = {
       title: 'Do you live alone with them?',
       info: 'On 1 January, without a partner (box T).',
     },
+    fr_low_tax: {
+      title: 'Was your household’s tax on 2025 income under €61?',
+      info: 'Then the ten percent off pensions keeps its old, higher limit for 2026.',
+    },
     fr_raised_alone: {
       title: 'Did you raise a child on your own for five years?',
       info: 'And you live alone now (box L).',
@@ -964,7 +968,7 @@ const en = {
     },
     it_before_2025: {
       title: 'Which of these are from before 2025?',
-      info: 'With an income above €75,000 they stay outside the limit on expenses.',
+      info: 'With an income above €75,000 they stay outside the limit on expenses. Renovation paid before 2025 gives half back for any home.',
       options: {
         mortgage: 'The loan for your home',
         insurance: 'Your life or accident insurance',
@@ -3093,7 +3097,7 @@ const en = {
     },
     fr_union: {
       title: 'Union dues',
-      allowed: 'Employee and pensioner unions',
+      allowed: 'Employee and pensioner unions, up to 1% of the member’s own pay or pension',
       not_allowed: 'Dues you already count under actual work costs',
     },
     fr_sme: {
@@ -3298,12 +3302,18 @@ const en = {
     },
     es_solar: {
       title: 'Solar panels',
-      allowed: 'Panels, and batteries fitted with them',
-      not_allowed: 'Cash\nAn installation also claimed as energy works',
+      allowed: 'Panels on your own home, and batteries fitted with them',
+      not_allowed: 'An installation also claimed as energy works',
+    },
+    es_solar_building: {
+      title: 'Shared solar panels',
+      allowed: 'Your share of the panels your building put up for its homes',
+      not_allowed: 'An installation also claimed as energy works',
     },
     es_electric_car: {
       title: 'Electric car',
-      allowed: 'A new electric or plug-in car for your own use',
+      allowed:
+        'A new electric or plug-in car for your own use, bought or a quarter paid by the end of 2026',
       not_allowed: 'Used cars and company cars',
     },
     es_charger: {
@@ -3371,7 +3381,7 @@ const en = {
       title: 'Medical costs',
       allowed:
         'Visits, tests, dentist and medicines with your tax code on the receipt\nFamily you support too',
-      not_allowed: 'Board in a care home\nWhat insurance paid back',
+      not_allowed: 'Board in a care home\nWhat your work’s health fund paid back',
     },
     it_mortgage: {
       title: 'Mortgage interest',
@@ -3394,6 +3404,12 @@ const en = {
       title: 'Furniture & appliances',
       allowed: 'Bought for a home you renovate: enter the full cost again in each of the ten years',
       not_allowed: 'Without a renovation\nCash\nLarge appliances bought from 2027',
+    },
+    it_furniture_old: {
+      title: 'Furniture bought before 2024',
+      allowed:
+        'For a home you renovated: enter the full cost again in each of the ten years\nUp to €8,000 in 2023, €10,000 in 2022, €16,000 in 2021 and €10,000 before',
+      not_allowed: 'Without a renovation\nCash',
     },
     it_school: {
       title: 'School',
@@ -4552,7 +4568,7 @@ const en = {
     es_disabled_family: {
       title: 'Disability in the family',
       allowed:
-        'Each child or parent of yours with a certificate, while you work or draw a benefit\nPaid out even when you owe no tax',
+        'Each child or parent of yours with a certificate, while you work or draw a benefit\nHalf each for children both parents claim\nPaid out even when you owe no tax',
     },
     us_scholarship: {
       title: 'School scholarship gifts',
@@ -4602,8 +4618,9 @@ const en = {
     },
     it_disabled_care: {
       title: 'Care for a disability',
-      allowed: 'Nurses, therapists and care staff, for you or close family',
-      not_allowed: 'Medicine and visits: those are medical costs',
+      allowed:
+        'Nurses, therapists, care staff, family doctors and medicines, for you or close family',
+      not_allowed: 'Specialists and surgery: those are medical costs',
     },
     it_music: {
       title: 'Children’s music',

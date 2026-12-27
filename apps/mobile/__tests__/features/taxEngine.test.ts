@@ -294,7 +294,7 @@ describe('questions as data', () => {
   it('forgets an answer no longer asked for', () => {
     const answers = readAnswers(steps, { marital: 'single', joint: true });
     expect(answers.joint).toBe(false);
-    expect(askedQuestions(steps[0], answers).map(({ key }) => key)).toEqual([
+    expect(askedQuestions(steps[0], answers, 2026).map(({ key }) => key)).toEqual([
       'marital',
       'rate',
       'kids',

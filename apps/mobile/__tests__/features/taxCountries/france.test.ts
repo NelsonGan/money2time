@@ -188,3 +188,44 @@ it('counts 15,000 of help in the first year of hiring it', () => {
   });
   expect(estimate.taxPayable).toBe(1_652);
 });
+
+it('gives a pensioner the credit for union dues, up to 1% of the pension', () => {
+  const estimate = fr({
+    answers: { incomeTypes: [] },
+    income: { other: 30_000 },
+    claims: { fr_union: 200 },
+  });
+  expect(estimate.line('fr_union')).toMatchObject({ allowed: 200, value: 132, cap: 300 });
+  expect(estimate.taxPayable).toBe(1_692);
+});
+
+it('keeps the old limit on pensions for a household that owed nothing in 2025', () => {
+  const tax = (lowTax: boolean, year?: number) =>
+    fr({ answers: { status: 'couple', elders: 2, lowTax }, income: { other: 35_000 } }, year)
+      .taxPayable;
+  expect(tax(false)).toBe(131);
+  expect(tax(true)).toBe(0);
+  expect(tax(true, 2027)).toBe(tax(false, 2027));
+});
+
+it('limits gifts by the income left after real work costs', () => {
+  const estimate = fr({
+    income: { salary: 150_000 },
+    claims: { fr_real_costs: 70_000, fr_gifts: 25_000 },
+  });
+  expect(estimate.line('fr_gifts').cap).toBe(16_000);
+  expect(estimate.line('fr_ten').value).toBe(0);
+  expect(estimate.taxPayable).toBe(6_392);
+});
+
+it('takes costs off receipts only for real books', () => {
+  const lines = (trade: string, letting: string) =>
+    fr({ answers: { incomeTypes: ['business', 'rental'], trade, letting } }).lines.map(
+      ({ line }) => line.key,
+    );
+  expect(lines('services', 'bare')).not.toContain('business_expense');
+  expect(lines('services', 'bare')).not.toContain('rental_expense');
+  expect(lines('books', 'furnishedBooks')).toEqual(
+    expect.arrayContaining(['business_expense', 'rental_expense']),
+  );
+});
