@@ -198,6 +198,52 @@ describe('receipt scanner with Ember and Claude', () => {
     ).not.toContain(privateText);
   });
 
+  const NO_AMOUNT = completion('{"transactions":[{"type":"expense","amount":0.00}]}');
+  const scanBoth = (overrides = {}) =>
+    worker.fetch(request(overrides), { ...env, MODEL: EMBER, BACKUP_MODEL: CLAUDE }, ctx);
+
+  it.each(['screenshot', 'quick', 'itemized'])(
+    'finds nothing, rather than failing, when no model sees an amount in a %s scan',
+    async (mode) => {
+      const { consumeQuota } = require('../../../cloudflare/workers/receipt-scanner/src/ratelimit');
+      jest.mocked(consumeQuota).mockClear();
+      answers.push(NO_AMOUNT, completion('{"transactions":[{"amount":null},{"amount":"0.00"}]}'));
+      const response = await scanBoth({ mode });
+      expect(response.status).toBe(200);
+      expect((await response.json()).transactions).toEqual([]);
+      expect(sent().map((s) => s.model)).toEqual([EMBER, CLAUDE]);
+      await Promise.all(waits);
+      expect(consumeQuota).not.toHaveBeenCalled();
+      // Each answer still counts as that model's error.
+      expect(generations().map(({ properties: p }) => p.$ai_error)).toEqual([
+        'answer held no usable amounts',
+        'answer held no usable amounts',
+      ]);
+    },
+  );
+
+  const readAs = (amount: string) => completion(`{"transactions":[{"amount":${amount}}]}`);
+
+  it.each(['"0,00"', '"RM 0.00"', '"N/A"', '""'])('takes %s for no amount', async (amount) => {
+    answers.push(readAs(amount), readAs(amount));
+    expect((await scanBoth()).status).toBe(200);
+  });
+
+  it.each(['"1,234.56"', '"RM 12.50"', '"١٢"', '-12.5', 'true'])(
+    'still fails when either model read the amount as %s',
+    async (amount) => {
+      answers.push(NO_AMOUNT, readAs(amount), readAs(amount), NO_AMOUNT);
+      expect((await scanBoth()).status).toBe(502);
+      expect((await scanBoth()).status).toBe(502);
+    },
+  );
+
+  it('still fails when either model could not be asked', async () => {
+    answers.push(NO_AMOUNT, failure(403), failure(429), NO_AMOUNT);
+    expect((await scanBoth()).status).toBe(502);
+    expect((await scanBoth()).status).toBe(429);
+  });
+
   it('accepts an empty screenshot from Ember without retrying it on Haiku', async () => {
     answers.push(completion('{"transactions":[]}'));
     const response = await worker.fetch(

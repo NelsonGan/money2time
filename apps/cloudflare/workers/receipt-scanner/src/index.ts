@@ -976,8 +976,15 @@ async function completeScan(
   }
 }
 
+/** Every row's amount is missing or zero: the model saw none in the photo. */
+class NoAmountFound extends Error {}
+
+// Text without a digit above zero ("0,00", "N/A") is no amount either.
+const isNoAmount = (value: unknown) =>
+  typeof value === 'string' ? !/[^\P{N}0]/u.test(value) : value == null || value === 0;
+
 // An empty screenshot is a valid answer. Rows that all fail normalization
-// are a model failure, as is a review that answered none of the batch.
+// send the scan to the next model, as is a review that answered none of the batch.
 function checkedAnswer(content: string, opts: AttemptOptions): string {
   if (typeof content !== 'string') throw new Error('missing answer text');
   const parsed = extractParsedObject(content);
@@ -988,13 +995,17 @@ function checkedAnswer(content: string, opts: AttemptOptions): string {
     const rows = (parsed as { transactions?: unknown } | null)?.transactions;
     if (!Array.isArray(rows)) throw new Error('answer held no transactions array');
     if (rows.length && !rows.some((row) => coerceAmount(row?.amount) !== null)) {
-      throw new Error('answer held no usable amounts');
+      // An amount in the wrong form ("1,234.56") was read, so that is a failure.
+      const Failure = rows.every((row) => isNoAmount(row?.amount)) ? NoAmountFound : Error;
+      throw new Failure('answer held no usable amounts');
     }
   }
   return content;
 }
 
 // Tries each model in order, retrying on any error; rethrows the last failure.
+// NoAmountFound comes out only when every model asked saw no amount: any other
+// failure, before or after it, says more about the scan.
 async function completeWithFailover(
   body: ScanRequest,
   env: Env,
@@ -1053,7 +1064,7 @@ async function completeTailWithFailover(
       return await completeScan(env, reqId, { ...opts, deadline }, choice, tail);
     } catch (err) {
       const failure = err;
-      lastError = failure;
+      if (!lastError || !(failure instanceof NoAmountFound)) lastError = failure;
       // Read the clock after the attempt, not before it: the attempt is what
       // spends the budget, so a check made at loop entry can wave through a
       // model that then throws inference_budget_exhausted, burying this error.
@@ -1124,6 +1135,12 @@ async function runInference(
         country,
       );
     } catch (err) {
+      // Every model asked saw no amount: nothing found. A second pass would ask
+      // them the same question again for twice the wait and cost.
+      if (err instanceof NoAmountFound) {
+        log('no_amount_found', { reqId, attempt, mode });
+        break;
+      }
       // The first attempt's failure is the request's failure, as before. A
       // later one only ever had an empty result to improve on, so a 429 or a
       // timeout there must not turn "couldn't read it" into "scan failed".
