@@ -1,0 +1,3413 @@
+{
+  "formName": "Form {{form}}",
+  "disclaimer": "{{authority}}에서 공개한 규정에 따른 예상치입니다. 세금 공제는 대신 신고해 주지 않으며 전문가의 조언을 대체하지 않습니다.",
+  "deadlines": {
+    "instalment": "분할 납부 {{n}} / {{count}}",
+    "interim": "중간예납",
+    "th_half_year": "반기 신고(ภ.ง.ด.94)",
+    "vn_rent_return": "임대 소득 신고(01/BĐS)",
+    "vn_employer": "고용주가 대신 정산",
+    "vn_business_return": "사업 소득 신고(02/CNKD-TNCN)"
+  },
+  "deductions": "소득공제",
+  "sections": {
+    "income": "내 소득",
+    "more": "기타 공제",
+    "automatic": "자동",
+    "spending": "내 지출",
+    "statements": "명세서 및 납입금",
+    "business": "사업 및 임대",
+    "adjustments": "기부 및 자카트",
+    "sg_adjustments": "기부 및 세액 감면",
+    "donations": "기부금"
+  },
+  "sectionNotes": {
+    "income": "프로필의 소득 유형에 따라 표시돼요. 행을 탭해 추가하세요.",
+    "more": "흔하지 않은 공제예요. 해당하는 항목을 추가하세요.",
+    "spending": "영수증을 보관하세요. 항목을 탭하면 공제 가능 여부를 확인할 수 있습니다.",
+    "statements": "연간 명세서나 급여명세서를 사용하세요. 영수증은 필요 없습니다.",
+    "business": "인보이스와 영수증을 보관하세요. 개인 지출과 자본적 지출은 제외됩니다.",
+    "adjustments": "공식 영수증이 필요합니다. 과세소득 또는 세액을 줄여 줍니다.",
+    "sg_adjustments": "승인된 IPC 기부금(250% 공제) 및 Parenthood Tax Rebate(PTR).",
+    "automatic": "프로필 응답을 바탕으로 자동 적용됩니다. 추가할 내용이 없습니다.",
+    "donations": "기부할 때마다 공식 영수증을 받아 보관하세요."
+  },
+  "lines": {
+    "individual": "본인",
+    "disabled_self": "장애인 본인",
+    "spouse": "배우자",
+    "alimony": "전 부인에게 지급하는 위자료",
+    "disabled_spouse": "장애인 배우자",
+    "children": "자녀",
+    "epf": "EPF",
+    "life_insurance": "생명보험 및 타카풀",
+    "prs": "개인연금제도",
+    "edu_med_insurance": "교육 및 의료 보험",
+    "socso": "SOCSO 및 EIS",
+    "lindung": "PERKESO LINDUNG 임의 가입",
+    "sspn": "SSPN 저축",
+    "medical_serious": "중증 질환",
+    "fertility": "난임 치료",
+    "vaccination": "예방접종",
+    "dental": "치과",
+    "checkup": "건강검진 및 정신 건강",
+    "learning_disability": "학습 장애 (자녀)",
+    "postnatal": "산후 관리",
+    "breastfeeding": "수유 용품",
+    "breastfeeding_medical": "수유 용품",
+    "parents_medical": "부모님 의료 및 돌봄",
+    "parents_medical_2027": "부모님 의료 및 돌봄",
+    "parents_checkup": "부모님 건강검진 및 예방접종",
+    "disability_equipment": "장애인 보조 기기",
+    "education": "교육비 (본인)",
+    "education_2027": "교육비 (본인)",
+    "upskilling": "직무 역량 강화 과정",
+    "education_tvet": "TVET 프로그램",
+    "education_course": "강좌 및 자녀 학원",
+    "lifestyle": "라이프스타일",
+    "lifestyle_2027": "라이프스타일",
+    "sports": "스포츠",
+    "sports_shoes": "운동화",
+    "tourism": "국내 관광",
+    "childcare": "보육비",
+    "sustainability": "전기차 충전 및 친환경 주택",
+    "home_loan_interest": "첫 주택 대출 이자",
+    "business_income": "사업 소득",
+    "business_expense": "사업 경비",
+    "rental_income": "임대 소득",
+    "rental_expense": "임대 경비",
+    "donations": "승인된 단체에 기부",
+    "donations_government": "정부에 낸 기부",
+    "zakat": "자카트 및 피트라",
+    "sg_earned_income": "근로소득",
+    "sg_spouse": "배우자",
+    "sg_spouse_disabled": "배우자 (장애)",
+    "sg_children": "적격 및 장애인 자녀",
+    "sg_wmcr": "직장인 어머니 자녀 공제",
+    "sg_wmcr_percent": "직장인 어머니 자녀 공제",
+    "sg_wmcr_mixed": "직장인 어머니 자녀 공제",
+    "sg_grandparent_caregiver": "조부모 양육 지원",
+    "sg_parents": "부모 공제",
+    "sg_disabled_siblings": "형제자매 공제 (장애)",
+    "sg_nsman": "NSman 공제",
+    "sg_cpf_employee": "CPF (근로자)",
+    "sg_cpf_self_employed": "CPF 및 MediSave (자영업)",
+    "sg_cpf_topup_self": "CPF 현금 추가 납입 (본인)",
+    "sg_cpf_topup_family": "CPF 현금 추가 납입 (가족)",
+    "sg_srs": "SRS 납입금",
+    "sg_life_insurance": "생명보험",
+    "sg_employment_expense": "근로 경비",
+    "sg_rental_expense": "임대 경비",
+    "sg_donations": "기부 (250% 공제)",
+    "sg_ptr": "Parenthood Tax Rebate",
+    "hk_basic": "기본공제",
+    "hk_married": "기혼자 공제",
+    "hk_child": "자녀 공제",
+    "hk_single_parent": "한부모 공제",
+    "hk_parent": "부모님 및 조부모님",
+    "hk_sibling": "형제자매",
+    "hk_disabled": "본인 장애인 공제",
+    "hk_disabled_dependant": "장애인 부양가족",
+    "hk_education": "본인 교육비",
+    "hk_rent": "임대료",
+    "hk_home_loan": "주택 대출 이자",
+    "hk_mpf": "MPF 납입금",
+    "hk_vhis": "자발적 건강보험(VHIS)",
+    "hk_annuity": "연금보험 및 MPF 임의 납입금",
+    "hk_care_home": "부모님 요양시설 비용",
+    "hk_fertility": "난임시술비",
+    "hk_work_costs": "근로 경비",
+    "hk_let_interest": "임대 주택 대출 이자",
+    "hk_rental_expense": "부동산세 및 미수 임대료",
+    "hk_donations": "기부금",
+    "vn_self": "본인 공제",
+    "vn_dependants": "부양가족",
+    "vn_insurance": "의무보험료",
+    "vn_medical": "의료비",
+    "vn_tuition": "수업료",
+    "vn_pension_life": "연금 및 생명보험",
+    "vn_voluntary_insurance": "임의 가입 공적보험",
+    "vn_charity": "기부금",
+    "vn_hardship": "재해 및 중증질환",
+    "kr_employment": "근로소득공제",
+    "kr_people": "인적공제",
+    "kr_family_credit": "자녀세액공제 및 혼인세액공제",
+    "kr_pension": "국민연금보험료",
+    "kr_social": "건강·장기요양·고용보험료",
+    "kr_credit_card": "신용카드 사용액",
+    "kr_debit_card": "직불카드 등 및 현금영수증 사용액",
+    "kr_culture": "문화체육사용분",
+    "kr_market": "전통시장사용분",
+    "kr_transport": "대중교통이용분",
+    "kr_housing_savings": "주택청약종합저축",
+    "kr_jeonse": "주택임차차입금 원리금상환액",
+    "kr_mortgage": "장기주택저당차입금 이자상환액",
+    "kr_rent": "월세액",
+    "kr_umbrella": "소기업·소상공인 공제부금(노란우산)",
+    "kr_growth_fund": "국민성장집합투자증권저축",
+    "kr_medical_self": "의료비(본인·65세 이상·6세 이하·장애인)",
+    "kr_medical_family": "의료비(그 밖의 부양가족)",
+    "kr_fertility": "난임시술비",
+    "kr_education_self": "교육비(본인)",
+    "kr_education_school": "교육비(취학 전·초중고)",
+    "kr_education_university": "교육비(대학생)",
+    "kr_insurance": "보장성보험료",
+    "kr_pension_savings": "연금계좌(연금저축)",
+    "kr_irp": "연금계좌(퇴직연금 IRP)",
+    "kr_donations": "기부금(일반기부금, 종교단체 외)",
+    "kr_hometown": "고향사랑기부금",
+    "kr_political": "정치자금기부금",
+    "th_expenses": "근로 경비",
+    "th_senior": "65세 이상 또는 장애인",
+    "th_self": "본인 공제",
+    "th_spouse": "배우자",
+    "th_children": "자녀",
+    "th_parents": "부모님",
+    "th_disabled": "장애인 부양가족",
+    "th_social": "사회보장보험료",
+    "th_provident_fund": "퇴직적립기금",
+    "th_life": "생명보험",
+    "th_health": "건강보험",
+    "th_parents_health": "부모님 건강보험",
+    "th_rmf": "RMF",
+    "th_annuity": "연금보험",
+    "th_nsf": "National Savings Fund",
+    "th_thai_esg": "Thai ESG",
+    "th_mortgage": "주택 대출 이자",
+    "th_maternity": "산전 진료 및 출산",
+    "th_solar": "옥상 태양광 설비",
+    "th_flood_home": "수해 복구비(주택)",
+    "th_flood_car": "수해 복구비(차량)",
+    "th_new_home": "주택 신축",
+    "th_art": "태국 미술품",
+    "th_political": "정당 기부금",
+    "th_donations_double": "두 배로 인정되는 기부금",
+    "th_donations": "기타 기부금",
+    "jp_employment": "급여소득공제",
+    "jp_basic": "기초공제",
+    "jp_spouse": "배우자",
+    "jp_relatives": "부양가족",
+    "jp_disability": "장애인",
+    "jp_alone": "한부모 또는 과부",
+    "jp_working_student": "근로학생",
+    "jp_social": "사회보험료",
+    "jp_ideco": "iDeCo",
+    "jp_mutual_aid": "소규모 기업 공제",
+    "jp_life": "생명보험",
+    "jp_life_medical": "의료·요양보험",
+    "jp_life_pension": "개인연금보험",
+    "jp_earthquake": "지진보험",
+    "jp_medical": "의료비",
+    "jp_self_medication": "자가 치료비",
+    "jp_casualty": "재해 및 도난",
+    "jp_donations": "후루사토 납세 및 기타 기부금",
+    "jp_npo": "인증 NPO 기부금",
+    "jp_home_loan": "주택 대출 세액공제",
+    "tw_interest": "은행 이자",
+    "tw_dividends": "배당금",
+    "tw_exemption": "인적공제",
+    "tw_standard": "표준공제",
+    "tw_salary": "급여소득공제",
+    "tw_savings": "저축 공제",
+    "tw_disability": "장애인",
+    "tw_preschool": "취학 전 아동",
+    "tw_care": "장기요양",
+    "tw_living": "기본생활비 차액",
+    "tw_rent": "임대료",
+    "tw_tuition": "대학 등록금",
+    "tw_social": "건강보험 및 사회보험",
+    "tw_insurance": "생명보험 및 건강보험",
+    "tw_medical": "의료비 및 출산비",
+    "tw_mortgage": "주택 대출 이자",
+    "tw_disaster": "재해 손실",
+    "tw_charity": "자선 기부금",
+    "tw_government": "정부 기부금",
+    "tw_political": "정치 기부금",
+    "gb_interest": "저축 이자",
+    "gb_dividends": "배당금",
+    "gb_personal": "Personal Allowance",
+    "gb_marriage": "Marriage Allowance",
+    "gb_blind": "Blind Person’s Allowance",
+    "gb_subscriptions": "전문 단체 회비",
+    "gb_uniform": "제복 및 도구",
+    "gb_mileage": "업무용 주행거리",
+    "gb_travel": "출장 및 업무 장비",
+    "gb_home_working": "재택근무",
+    "gb_pension": "연금 납입금",
+    "gb_pension_gross": "공제 미적용 연금",
+    "gb_finance": "임대인 대출 이자",
+    "gb_eis": "EIS 주식",
+    "gb_seis": "SEIS 주식",
+    "gb_vct": "VCT 주식",
+    "gb_gift_aid": "Gift Aid 기부금",
+    "gb_shares": "자선단체에 기부한 주식 또는 토지",
+    "ie_dividends": "배당금",
+    "ie_personal": "본인 세액공제",
+    "ie_work_credit": "근로자 및 근로소득 세액공제",
+    "ie_widowed": "사별자 세액공제",
+    "ie_single_parent": "한부모 세액공제",
+    "ie_home_carer": "가정 돌봄 세액공제",
+    "ie_incapacitated": "자립이 어려운 자녀",
+    "ie_relatives": "부양 친족",
+    "ie_age": "고령자 세액공제",
+    "ie_blind": "시각장애인 세액공제",
+    "ie_landlord": "Rental Income Relief",
+    "ie_health": "의료비",
+    "ie_rent": "임대료",
+    "ie_tuition": "대학 등록금",
+    "ie_mortgage": "주택담보대출 이자",
+    "ie_employer_insurance": "직장 건강보험",
+    "ie_pension": "연금 납입금",
+    "ie_flat_rate": "정액 경비",
+    "ie_remote": "재택근무",
+    "ie_work_costs": "기타 근로 경비",
+    "ie_nursing_home": "요양시설",
+    "ie_carer": "돌봄 인력 고용",
+    "ie_income_protection": "소득보장보험",
+    "ie_maintenance": "부양료",
+    "us_interest": "이자 및 일반 배당금",
+    "us_dividends": "적격 배당금 및 장기 양도차익",
+    "us_standard": "표준공제",
+    "us_senior": "고령자 공제",
+    "us_se_half": "자영업세의 절반",
+    "us_qbi": "사업소득공제",
+    "us_children": "자녀 세액공제",
+    "us_earned_income": "근로소득 세액공제",
+    "us_charity": "기부금",
+    "us_goods": "현물 기부",
+    "us_mortgage": "주택담보대출 이자",
+    "us_salt": "주세 및 지방세",
+    "us_medical": "의료비",
+    "us_ira": "Traditional IRA",
+    "us_student_loan": "학자금 대출 이자",
+    "us_hsa": "의료비 저축계좌",
+    "us_educator": "교직원 경비",
+    "us_se_health": "자영업자 건강보험",
+    "us_se_pension": "SEP 또는 1인 퇴직연금",
+    "us_overtime": "초과근무수당",
+    "us_tips": "팁",
+    "us_car_loan": "자동차 대출 이자",
+    "us_child_care": "자녀 및 부양가족 돌봄비",
+    "us_college": "대학 교육비(첫 4년)",
+    "us_learning": "기타 교육 과정",
+    "us_saver": "저축자 세액공제",
+    "au_standard": "표준공제",
+    "au_low_income": "저소득자 세액공제",
+    "au_worker": "호주 근로자 세액공제",
+    "au_senior": "고령자 및 연금 수급자 세액공제",
+    "au_small_business": "소규모 사업자 세액공제",
+    "au_zone": "지역 세액공제",
+    "au_home": "재택근무",
+    "au_car": "업무용 차량",
+    "au_travel": "출장비",
+    "au_clothing": "작업복 및 세탁비",
+    "au_study": "직무교육",
+    "au_tools": "도구·전화 및 기타 경비",
+    "au_union": "노조비 및 전문 단체 회비",
+    "au_tax_agent": "세무 대리 비용",
+    "au_super": "개인 퇴직연금",
+    "au_income_protection": "소득보장보험",
+    "au_investment_costs": "투자 경비",
+    "au_donations": "기부금",
+    "au_political": "정치 기부금",
+    "au_spouse_super": "배우자 퇴직연금",
+    "au_benefits": "정부 지원금",
+    "au_private_health": "민간 건강보험",
+    "au_franking": "배당세액공제",
+    "ca_basic": "기본 인적공제액",
+    "ca_employment": "캐나다 근로자 공제액",
+    "ca_contributions": "CPP 및 EI",
+    "ca_cpp": "CPP 추가 납입분",
+    "ca_spouse": "배우자 공제액",
+    "ca_eligible": "적격 부양가족",
+    "ca_age": "고령자 공제액",
+    "ca_pension": "연금 공제액",
+    "ca_disability": "장애인 공제액",
+    "ca_saskatchewan": "서스캐처원주 가족 공제액",
+    "ca_home_buyers": "주택 구입자 공제액",
+    "ca_workers_benefit": "근로자 지원금",
+    "ca_rrsp": "RRSP",
+    "ca_fhsa": "첫 주택 저축계좌",
+    "ca_child_care": "보육비",
+    "ca_union": "노조비 및 전문 단체 회비",
+    "ca_home_office": "재택근무 공간",
+    "ca_moving": "취업·학업을 위한 이사",
+    "ca_investment_costs": "투자 경비",
+    "ca_medical": "의료비",
+    "ca_training": "캐나다 직업훈련 세액공제",
+    "ca_tuition": "수업료",
+    "ca_student_loan": "학자금 대출 이자",
+    "ca_accessibility": "주택 접근성 개선",
+    "ca_dividends": "배당세액공제",
+    "ca_educator": "학용품",
+    "ca_support_worker": "돌봄 근로자 세액공제",
+    "ca_donations": "기부금",
+    "ca_political": "정치 기부금",
+    "de_work_lump": "근로자 정액공제",
+    "de_special_lump": "특별경비 정액공제",
+    "de_single_parent": "한부모 공제",
+    "de_disability": "장애인 정액공제",
+    "de_carer": "돌봄 제공자 정액공제",
+    "de_students": "직업교육을 받는 자녀",
+    "de_children": "자녀 공제",
+    "de_commute": "통근비",
+    "de_home_office": "재택근무",
+    "de_work_costs": "업무 장비 및 교육비",
+    "de_second_home": "근무지의 두 번째 거주지",
+    "de_union": "노동조합비",
+    "de_pension": "공적연금 보험료",
+    "de_basisrente": "Basisrente(Rürup)",
+    "de_health": "건강보험",
+    "de_care": "요양보험",
+    "de_insurance": "기타 보험",
+    "de_church_tax": "납부한 교회세",
+    "de_childcare": "보육비",
+    "de_school": "학비",
+    "de_first_training": "첫 학위 또는 직업교육",
+    "de_medical": "의료비",
+    "de_support": "친족 부양비",
+    "de_household": "가사 지원",
+    "de_craftsmen": "주택 수리 기술자 비용",
+    "de_energy": "에너지 효율 개선",
+    "de_donations": "기부금",
+    "de_party": "정당 기부금",
+    "fr_ten": "근로 경비 10% 공제",
+    "fr_pension_ten": "연금 10% 공제",
+    "fr_elder": "65세 초과 또는 장애인",
+    "fr_family": "가족계수",
+    "fr_rebate": "소액 납세자 세액 감면",
+    "fr_real_costs": "실제 근로 경비",
+    "fr_home_help": "가사 지원",
+    "fr_childcare": "집 밖에서 받는 보육 서비스",
+    "fr_plan": "퇴직연금(PER)",
+    "fr_maintenance": "부양료",
+    "fr_adult_child": "성년 자녀 부양비",
+    "fr_union": "노동조합비",
+    "fr_sme": "소규모 기업 주식",
+    "fr_gifts_aid": "구호단체 기부금",
+    "fr_gifts": "기타 기부금",
+    "fr_party": "정당",
+    "fr_care_home": "요양시설",
+    "nl_general": "일반 세액공제",
+    "nl_labour": "근로 세액공제",
+    "nl_parent": "일하는 부모 세액공제",
+    "nl_elderly": "고령자 세액공제",
+    "nl_elderly_single": "독거 고령자 세액공제",
+    "nl_self_employed": "자영업자 공제",
+    "nl_small_business": "소규모 사업자 비과세",
+    "nl_mortgage": "주택담보대출 이자",
+    "nl_commute": "대중교통 통근비",
+    "nl_annuity": "개인연금(lijfrente)",
+    "nl_disability": "장애보험",
+    "nl_medical": "일반 진료 및 치과 치료",
+    "nl_medicine": "의약품·보조기기·교통비",
+    "nl_gifts": "일시 기부금",
+    "nl_gifts_periodic": "약정 기부금",
+    "nl_alimony": "전 배우자 부양료",
+    "nl_weekend_care": "장애인 친족의 가정 돌봄",
+    "es_savings": "이자·배당금·양도차익",
+    "es_flat_costs": "정액 근로 경비",
+    "es_work_cut": "저임금 근로자 소득공제",
+    "es_joint": "합산 신고",
+    "es_minimum": "본인 및 가족 최저생계비",
+    "es_low_wage": "저임금 근로자 세액공제",
+    "es_maternity": "출산·육아 세액공제",
+    "es_large_family": "다자녀가족 세액공제",
+    "es_social": "사회보장보험료",
+    "es_union": "노동조합비",
+    "es_college": "전문직 협회비",
+    "es_legal": "고용주 상대 소송 비용",
+    "es_pension": "연금",
+    "es_company_plan": "기업연금",
+    "es_maintenance": "전 배우자 부양료",
+    "es_rent": "임대료",
+    "es_insulation": "단열 공사",
+    "es_energy": "에너지 효율 개선",
+    "es_building": "건물 개보수",
+    "es_solar": "태양광 패널",
+    "es_electric_car": "전기차",
+    "es_charger": "충전기",
+    "es_startup": "창업기업 주식",
+    "es_old_mortgage": "2013년 전에 구입한 주택",
+    "es_donations": "기부금",
+    "es_party": "정당 가입",
+    "es_regional": "지역별 세액공제",
+    "es_nursery": "어린이집",
+    "it_work": "근로·연금 세액공제",
+    "it_wedge": "근로자 추가 세액공제",
+    "it_spouse": "배우자",
+    "it_children": "21-29세 자녀",
+    "it_parents": "동거 부모님",
+    "it_tenant": "임차인 세액공제",
+    "it_medical": "의료비",
+    "it_mortgage": "주택담보대출 이자",
+    "it_renovation": "주 거주지 개보수",
+    "it_renovation_other": "기타 주택 개보수",
+    "it_furniture": "가구 및 가전제품",
+    "it_school": "학교 교육비",
+    "it_creche": "어린이집",
+    "it_sport": "자녀 체육 활동",
+    "it_university": "대학교",
+    "it_student_rent": "대학생 임대료",
+    "it_transport": "교통 정기권",
+    "it_insurance": "생명보험 및 상해보험",
+    "it_vet": "동물병원비",
+    "it_carer": "돌봄 인력",
+    "it_donations": "기부금",
+    "it_volunteers": "자원봉사단체",
+    "it_aid": "재난 및 인도적 지원",
+    "it_party": "정당",
+    "it_pension_fund": "연금기금",
+    "it_contributions": "사회보험료",
+    "it_domestic": "가사 도우미",
+    "it_church": "교회",
+    "pt_specific": "특정 공제",
+    "pt_subsistence": "최저생계비",
+    "pt_jovem": "IRS Jovem",
+    "pt_children": "자녀",
+    "pt_parents": "함께 사는 부모",
+    "pt_disability": "장애",
+    "pt_general": "일상 지출",
+    "pt_health": "의료비",
+    "pt_education": "교육비",
+    "pt_student_rent": "학생 월세",
+    "pt_rent": "월세",
+    "pt_loan": "주택담보대출 이자",
+    "pt_invoice_vat": "청구서 부가세",
+    "pt_ppr": "노후 저축(PPR)",
+    "pt_care_home": "요양원",
+    "pt_alimony": "자녀 및 배우자 부양비",
+    "pt_domestic": "가사 근로자",
+    "pt_donations": "기부금",
+    "pt_disability_education": "장애인 교육",
+    "pt_union": "노동조합비",
+    "pt_order": "전문직 협회",
+    "pt_self_social": "사업자 사회보장료",
+    "id_free": "비과세 금액(PTKP)",
+    "id_job": "직무 경비",
+    "id_pension": "JHT 및 JP",
+    "id_own_pension": "직접 낸 연금",
+    "id_zakat": "자카트",
+    "id_religious": "의무적 종교 기부",
+    "ph_pera": "PERA",
+    "ph_bonus": "13개월 급여 및 상여금",
+    "ph_contributions": "SSS, PhilHealth 및 Pag-IBIG",
+    "ph_union": "노동조합비",
+    "ph_small_benefits": "소액 수당",
+    "ph_donations": "기부금",
+    "ph_standard": "표준 공제",
+    "ph_flat_free": "비과세 매출",
+    "pl_costs": "근로 경비",
+    "pl_free_pay": "비과세 급여",
+    "pl_child_relief": "자녀 세액공제",
+    "pl_social": "사회보험료",
+    "pl_own_social": "사업자 사회보장료",
+    "pl_own_health": "건강보험료",
+    "pl_author": "저작권 경비",
+    "pl_tickets": "정기권",
+    "pl_union": "노동조합비",
+    "pl_ikze": "IKZE",
+    "pl_internet": "인터넷",
+    "pl_thermo": "주택 에너지 공사",
+    "pl_rehab": "장애 관련 비용",
+    "pl_medicines": "장애인 의약품",
+    "pl_mortgage": "옛 주택대출 이자",
+    "pl_donations": "기부금",
+    "pl_church_care": "교회 자선 활동",
+    "se_capital": "이자, 배당금 및 양도차익",
+    "se_basic": "기본 공제",
+    "se_job": "근로 세액공제",
+    "se_pension_fee": "연금 보험료 세액공제",
+    "se_earned": "근로소득 세액공제",
+    "se_region": "지역 감면",
+    "se_travel": "출퇴근",
+    "se_work_costs": "기타 근로 경비",
+    "se_away": "집을 떠난 근무",
+    "se_business_trips": "출장",
+    "se_pension": "연금 저축",
+    "se_support": "전 배우자 부양비",
+    "se_interest": "대출 이자",
+    "se_unemployment": "실업보험 기금",
+    "se_gifts": "기부금",
+    "se_rut": "가사 서비스(RUT)",
+    "se_rot": "주택 수리(ROT)",
+    "se_solar": "태양광 패널",
+    "se_charger": "배터리 및 충전기",
+    "no_savings": "받은 이자",
+    "no_dividends": "배당금 및 주식 양도차익",
+    "no_allowance": "개인 공제",
+    "no_flat": "최저 공제",
+    "no_north": "북부 공제",
+    "no_young": "청년 근로 공제",
+    "no_pension": "연금 세액공제",
+    "no_interest": "대출 이자",
+    "no_childcare": "보육비",
+    "no_ips": "연금 저축(IPS)",
+    "no_donations": "기부금",
+    "no_work_costs": "실제 근로 경비",
+    "no_union": "노동조합비",
+    "no_travel": "출퇴근 및 귀가 여행",
+    "no_lodging": "출장 거주",
+    "no_work_pension": "직장 연금",
+    "no_bsu": "주택 저축(BSU)",
+    "dk_savings": "받은 이자",
+    "dk_dividends": "배당금 및 주식 양도차익",
+    "dk_personal": "개인 공제",
+    "dk_employment": "근로 공제",
+    "dk_job": "직무 공제",
+    "dk_single_parent": "한부모 공제",
+    "dk_senior": "고령자 공제",
+    "dk_pension_extra": "추가 연금 공제",
+    "dk_commute_extra": "추가 통근 공제",
+    "dk_interest_relief": "이자 공제",
+    "dk_green": "그린 체크",
+    "dk_pension": "개인연금(ratepension)",
+    "dk_interest": "대출 이자",
+    "dk_commuting": "통근",
+    "dk_union": "노동조합비",
+    "dk_akasse": "실업보험",
+    "dk_services": "가사 도움",
+    "dk_renovation": "친환경 리모델링",
+    "dk_exercise": "운동 및 음악 수업",
+    "dk_work_costs": "기타 근로 경비",
+    "dk_travel": "출장 및 이중 생활",
+    "dk_child_support": "자녀 양육비",
+    "dk_spouse_support": "전 배우자 부양비",
+    "dk_charity": "기부금",
+    "tr_contributions": "사회보장",
+    "tr_minimum_wage": "최저임금 면세",
+    "tr_disability": "장애 공제",
+    "tr_rent_free": "비과세 임대소득",
+    "tr_rent_costs": "임대 정액 경비",
+    "tr_insurance": "건강 및 개인 보험",
+    "tr_life": "저축성 생명보험",
+    "tr_union": "노동조합비",
+    "tr_education": "교육비",
+    "tr_health": "의료비",
+    "tr_donations": "기부금",
+    "tr_donations_full": "한도 없는 기부금",
+    "tr_bagkur": "Bağ-Kur",
+    "tr_export": "해외 고객 대상 서비스",
+    "ua_rent": "받은 임대료",
+    "ua_rent_before": "2026년 10월 23일 이전 임대료",
+    "ua_benefit": "사회 세금 혜택(ПСП)",
+    "ua_education": "교육비",
+    "ua_mortgage": "주택담보대출 이자",
+    "ua_life": "생명보험 및 연금",
+    "ua_life_family": "가족의 생명보험 및 연금",
+    "ua_rent_home": "월세",
+    "ua_housing": "저렴한 주택",
+    "ua_fertility": "난임 치료",
+    "ua_adoption": "입양",
+    "ua_vehicle": "차량 개조",
+    "ua_donations": "기부금",
+    "br_flat": "정액 할인",
+    "br_dependants": "부양가족",
+    "br_senior": "65세 이후 연금",
+    "br_reduction": "저소득 감면",
+    "br_inss": "INSS",
+    "br_health": "의료비",
+    "br_education": "교육비",
+    "br_pension": "개인연금(PGBL)",
+    "br_alimony": "부양비",
+    "br_funds": "아동·노인 기금 및 문화",
+    "br_sport": "스포츠 프로젝트",
+    "mx_exempt": "면세 급여",
+    "mx_blind": "임대료 35% 정액 공제",
+    "mx_dividends": "배당금",
+    "mx_predial": "재산세",
+    "mx_medical": "의료비",
+    "mx_glasses": "안경",
+    "mx_insurance": "건강보험",
+    "mx_mortgage": "주택담보대출 이자",
+    "mx_bus": "통학 버스",
+    "mx_funeral": "장례비",
+    "mx_donations": "기부금",
+    "mx_tuition": "사립학교",
+    "mx_retirement": "노후 저축",
+    "mx_savings": "특별 저축 계좌",
+    "mx_disability": "장애 비용",
+    "in_standard": "표준 공제",
+    "in_repairs": "임대료의 30%",
+    "in_disability": "장애",
+    "in_rebate": "세액 감면",
+    "in_savings": "저축 및 보험(80C)",
+    "in_rent": "월세",
+    "in_health": "건강보험",
+    "in_health_parents": "부모 건강보험",
+    "in_home_loan": "주택대출 이자",
+    "in_municipal_tax": "지방세",
+    "in_let_interest": "임대 주택 대출 이자",
+    "in_nps": "추가 NPS",
+    "in_nps_employer": "고용주 NPS",
+    "in_education_loan": "학자금 대출 이자",
+    "in_deposit_interest": "예금 이자",
+    "in_illness": "중증 질환",
+    "in_donations": "기부금",
+    "in_donations_full": "국가 기금 기부",
+    "in_professional_tax": "직업세",
+    "in_child_allowance": "자녀 수당",
+    "cn_basic": "기본 공제",
+    "cn_children": "자녀",
+    "cn_elders": "60세 이상 부모",
+    "cn_rent": "월세",
+    "cn_loan": "첫 주택 대출",
+    "cn_study": "계속 교육",
+    "cn_bonus": "연말 상여금",
+    "cn_contributions": "사회보험 및 주택기금",
+    "cn_pension": "개인연금",
+    "cn_illness": "중대 질병 의료비",
+    "cn_health_insurance": "세제 혜택 건강보험",
+    "cn_annuity": "직장 연금",
+    "cn_donations": "기부금",
+    "nz_earner": "독립 근로자 세액공제",
+    "nz_donations": "기부금",
+    "nz_family_boost": "FamilyBoost",
+    "nz_income_protection": "소득 보호 보험",
+    "nz_tax_agent": "세무 대리인",
+    "nz_investment_costs": "투자 비용",
+    "nz_imputation": "배당 귀속 세액공제",
+    "jp_disaster": "재해 후 정리 비용",
+    "th_gpf": "공무원연금기금(GPF)",
+    "th_spouse_life": "배우자 생명보험",
+    "de_spouse_work": "배우자 근로 경비",
+    "de_riester": "Riester 계약",
+    "pl_internet_last": "인터넷, 2년 차",
+    "fr_spouse_costs": "배우자 근로 경비",
+    "mx_subsidy": "고용 보조금",
+    "mx_business_income": "사업 소득",
+    "ph_donations_full": "전액 인정되는 기부금",
+    "es_disabled_family": "가족의 장애",
+    "us_scholarship": "학교 장학금 기부",
+    "id_borne": "국가가 내는 세금",
+    "kr_insurance_disabled": "장애인 보험",
+    "kr_religious": "종교단체 기부금",
+    "se_rental_income": "임대료",
+    "ie_widowed_parent": "사별 부모 세액공제",
+    "it_pay_bonus": "저임금 근로자 보너스",
+    "de_alimony": "전 배우자 부양비",
+    "it_alimony": "전 배우자 부양비",
+    "it_disabled_care": "장애 돌봄",
+    "it_music": "자녀 음악 교육",
+    "it_agent": "부동산 중개",
+    "it_funeral": "장례비",
+    "it_aids": "장애 보조 기기",
+    "ca_caregiver": "돌봄 제공자 공제액",
+    "any_business_income": "사업 소득",
+    "any_business_expense": "사업 경비",
+    "any_rental_income": "임대 소득",
+    "any_rental_expense": "임대 경비"
+  },
+  "lineNotes": {
+    "individual": {
+      "allowed": "말레이시아 세법상 거주자(연 182일 이상 체류)\n신고서당 1회 자동 적용",
+      "notAllowed": "비거주자(공제 없이 30% 단일 세율 적용)"
+    },
+    "disabled_self": {
+      "allowed": "JKM에 OKU로 등록된 본인\n개인 기본 공제에 추가로 적용",
+      "notAllowed": "JKM OKU 카드가 없는 미등록 장애"
+    },
+    "spouse": {
+      "allowed": "소득이 없는 법률상 배우자\n합산 신고 시 배우자",
+      "notAllowed": "해외 소득이 RM4,000을 초과하는 배우자(장애인 제외)\n사실혼 파트너 또는 소득을 별도로 과세하는 배우자"
+    },
+    "alimony": {
+      "allowed": "법원 명령에 따라 전처에게 지급하는 부양비\n공식 이혼 합의서에 따른 지급액",
+      "notAllowed": "공식 합의 없는 자발적 송금\n배우자 공제와 중복 신청"
+    },
+    "disabled_spouse": {
+      "allowed": "JKM에 OKU로 등록된 배우자\n배우자 공제에 추가로 적용",
+      "notAllowed": "JKM OKU 카드가 없는 미등록 장애\n배우자 공제 자격이 없는 경우의 신청"
+    },
+    "children": {
+      "allowed": "만 18세 미만 미혼 자녀\n대학 예비과정·전문학사·학사 이상 정규 과정 재학 중인 만 18세 이상\n장애 자녀(연령 무관, 재학 시 상위 한도)",
+      "notAllowed": "기혼 자녀 또는 공제액을 초과하는 소득이 있는 자녀\n부모 양쪽이 동일 자녀에 대해 전액 중복 공제"
+    },
+    "epf": {
+      "allowed": "EA 양식에 기재된 근로자 의무 EPF 납입금\n자발적 EPF 납입금(i-Saraan, 본인 납입 등)",
+      "notAllowed": "고용주 부담분 EPF\n타인을 대신해 납입한 금액"
+    },
+    "life_insurance": {
+      "allowed": "생명보험 또는 가족 타카풀 보험료(본인, 배우자, 자녀)\nEPF 항목 한도를 초과한 자발적 EPF 추가 납입",
+      "notAllowed": "의료 전용 보험 또는 여행자 보험\n부모님이나 형제자매 대상 보험"
+    },
+    "prs": {
+      "allowed": "승인된 Private Retirement Scheme(PRS) 납입금\n승인된 거치연금(Deferred Annuity) 보험료",
+      "notAllowed": "펀드(Unit Trust), 주식 또는 정기예금\n미승인 민간 저축 상품"
+    },
+    "edu_med_insurance": {
+      "allowed": "의료·건강 보험(메디컬 카드)\n본인, 배우자, 자녀를 위한 교육 보험",
+      "notAllowed": "여행, 자동차, 주택 또는 상해 보험\n부모님이나 형제자매 보장 보험"
+    },
+    "socso": {
+      "allowed": "근로자 부담 SOCSO(PERKESO) 납입금\n고용보험제도(EIS) 납입금",
+      "notAllowed": "고용주 부담분 SOCSO 또는 EIS\n연체료 또는 무관한 급여 공제"
+    },
+    "lindung": {
+      "allowed": "자발적 PERKESO LINDUNG 24 Jam 납입금\n의무가 아닌 업종의 자발적 LINDUNG Kendiri 납입금",
+      "notAllowed": "의무 SOCSO 또는 LINDUNG Kendiri('SOCSO 및 EIS' 항목에서 신청)\n민간 상해 보험"
+    },
+    "sspn": {
+      "allowed": "자녀 명의 SSPN 연간 순납입액\n고등교육 목적 인출액은 차감되지 않음",
+      "notAllowed": "교육 외 목적으로 인출한 납입금\n계좌 예금주 본인이 아닌 경우의 신청"
+    },
+    "medical_serious": {
+      "allowed": "의사 진단을 받은 중대 질환(암, 심장·신장 질환, 뇌졸중 등)\n입원, 수술 및 전문의 처방 약제비(본인, 배우자, 자녀)",
+      "notAllowed": "경미한 질환의 일반 의원 진료\n비타민, 영양제 또는 미용 성형\n보험사나 회사에서 이미 보전받은 금액"
+    },
+    "fertility": {
+      "allowed": "시험관(IVF), 인공수정(IUI) 및 난임 전문의 상담\n본인 또는 배우자 치료(기혼 부부만)",
+      "notAllowed": "미혼인 경우의 치료\n효과가 입증되지 않은 영양제 또는 비의료 요법\n환급받은 의료비"
+    },
+    "vaccination": {
+      "allowed": "NPRA 등록 백신(독감, HPV, 간염, 폐렴구균 등)\n본인, 배우자, 자녀의 예방접종",
+      "notAllowed": "미등록 백신 또는 비백신 주사\n부모님 예방접종('부모님 건강검진 및 예방접종' 항목 사용)"
+    },
+    "dental": {
+      "allowed": "치과 검진, 스케일링 및 연마\n등록 치과의사의 충전, 발치, 신경치료, 틀니 및 교정",
+      "notAllowed": "칫솔, 치약 또는 가정용 치과 키트\n보험이나 회사에서 환급받은 금액"
+    },
+    "checkup": {
+      "allowed": "종합건강검진 및 혈액·질환 선별 검사\n자가진단 키트 및 공인 전문가 정신건강 상담",
+      "notAllowed": "가벼운 감기 등 단발성 일반 진료\n비공인 라이프 코칭 또는 스파 웰니스 패키지"
+    },
+    "learning_disability": {
+      "allowed": "만 18세 이하 자녀의 말레이시아 내 평가 및 진단\n조기 중재 및 치료(언어, 작업치료, 자폐, ADHD)",
+      "notAllowed": "말레이시아 외 서비스 또는 만 18세 초과 자녀\n일반 학교 수업료 또는 비공인 과외"
+    },
+    "postnatal": {
+      "allowed": "등록된 산후조리원에서의 산후 관리\n인가된 방문 산후 관리 또는 간호 서비스",
+      "notAllowed": "미등록 베이비시터 또는 가사도우미\n아기 옷, 분유 또는 일반 식료품"
+    },
+    "breastfeeding": {
+      "allowed": "유축기 세트, 아이스팩, 모유 저장팩 및 보냉백\n만 2세 이하 자녀가 있는 직장맘(2년당 1회)",
+      "notAllowed": "분유, 젖병, 소독기 또는 수유복\n남편 명의로 합산 신고하는 경우"
+    },
+    "breastfeeding_medical": {
+      "allowed": "유축기 세트, 아이스팩, 모유 저장팩 및 보냉백\n만 2세 이하 자녀 대상(의료비 공제 한도 내 포함)",
+      "notAllowed": "분유, 젖병, 소독기 또는 수유복\n만 2세 초과 자녀에 대한 신청"
+    },
+    "parents_medical": {
+      "allowed": "의사 인증을 받은 말레이시아 내 의료·치과·특수 돌봄\n부모님 또는 조부모님의 등록 간병인·요양원 비용",
+      "notAllowed": "해외 치료 또는 의사 인증이 없는 경우\n일반 생활비, 용돈 또는 영양제"
+    },
+    "parents_medical_2027": {
+      "allowed": "말레이시아 내 의료, 치과 및 특수 돌봄(의사 확인)\n영수증이 있는 간병인 또는 요양원 비용(의사 소견서 불필요)",
+      "notAllowed": "말레이시아 밖의 치료 또는 돌봄\n일반 생활비, 용돈 또는 영양제"
+    },
+    "parents_checkup": {
+      "allowed": "부모님 종합건강검진 및 혈액 선별 검사\n말레이시아 내 부모님 대상 NPRA 등록 백신 접종",
+      "notAllowed": "경미한 질환의 일반 의원 진료\n비타민, 영양제 또는 시력 교정용 안경"
+    },
+    "disability_equipment": {
+      "allowed": "휠체어, 보청기, 의수·의족 및 투석기\nJKM 등록 OKU 본인, 배우자, 자녀 또는 부모님용",
+      "notAllowed": "안경, 콘택트렌즈 또는 일반 가구\nJKM에 OKU 미등록자를 위한 장비"
+    },
+    "education": {
+      "allowed": "법학, 회계, 이슬람 금융, 기술, 직업훈련, 과학 과정\n공인 기관의 석사·박사 과정(전공 무관, 본인 한정)",
+      "notAllowed": "비대상 전공(예: 예술) 학사 과정\n배우자나 자녀의 수강료\n도서, 노트북 또는 회사 지원 학비"
+    },
+    "education_2027": {
+      "allowed": "공인 기관의 수료증~박사 과정(전공 무관)\n공인 교육기관에 납부한 본인 수업료",
+      "notAllowed": "미승인 기관 또는 취미 강좌\n도서, 노트북, 숙박비 또는 회사 지원 학비"
+    },
+    "upskilling": {
+      "allowed": "JPK 공인 역량 강화 및 자기계발 과정\n본인 대상 공식 수강료 및 워크숍 비용",
+      "notAllowed": "미인증 온라인 강의 또는 취미 워크숍\n회사에서 지원하거나 보전받은 과정"
+    },
+    "education_tvet": {
+      "allowed": "공인 TVET 직업 및 기술 교육 프로그램\n본인 또는 배우자 대상 적격 과정",
+      "notAllowed": "미승인 워크숍 또는 자녀 대상 과정\n공구, 교통비 또는 회사에서 보전받은 비용"
+    },
+    "education_course": {
+      "allowed": "본인 또는 배우자의 비업무 강좌 및 수업\n자녀의 STEM, 예술, 어학, 종교 수업 및 학원비",
+      "notAllowed": "일반 학교 수업료(TASKA/TADIKA는 '보육비' 사용)\n회사 부담 교육 또는 영수증 없는 개인 과외"
+    },
+    "lifestyle": {
+      "allowed": "도서, 전자책, 학술지, 잡지 및 신문\n개인용 휴대폰, 컴퓨터 또는 태블릿\n본인 명의 인터넷 요금 및 자기계발 강좌",
+      "notAllowed": "사업용 기기\n스트리밍 앱(Netflix, Spotify) 및 게임\n액세서리, 수리 또는 연장 보증"
+    },
+    "lifestyle_2027": {
+      "allowed": "도서, 개인용 폰·PC·태블릿 및 가정용 인터넷\n본인 명의 AI 앱 구독료\n인가 보호소 반려동물 입양, 예방접종 및 중성화 수술",
+      "notAllowed": "업무용 기기, 액세서리 또는 수리비\n스트리밍 및 엔터테인먼트 구독료\n사료, 미용, 장난감 또는 브리더 분양 비용"
+    },
+    "sports": {
+      "allowed": "스포츠 용품, 헬스장 회원권 및 스포츠 강습\n코트 또는 스포츠 시설 대관\n공인 대회 참가비(본인 및 가족)",
+      "notAllowed": "운동복, 수영복 또는 일상용 스니커즈\n원동기 장착 이륜 자전거(전기 자전거)\n비공인 펀런 또는 행사"
+    },
+    "sports_shoes": {
+      "allowed": "러닝화, 코트화 등 전용 스포츠 신발\n본인, 배우자 또는 자녀용",
+      "notAllowed": "캐주얼 스니커즈, 구두 또는 샌들\n양말, 깔창 또는 비스포츠 신발"
+    },
+    "tourism": {
+      "allowed": "말레이시아 관광지 입장권(박물관, 동물원, 테마파크)\n국립공원 및 지역 문화·예술 프로그램",
+      "notAllowed": "호텔, 리조트, 항공권 및 주유비\n식비, 기념품 또는 투어 패키지\n해외 관광지"
+    },
+    "childcare": {
+      "allowed": "등록 TASKA 또는 TADIKA 비용(만 6세 이하)\n등록 보육원 또는 방과후 돌봄센터 비용(만 12세 이하)",
+      "notAllowed": "미등록 베이비시터, 보모 또는 가사도우미\n초등학교 수업료, 교복 또는 통학비\n개별 신고 시 부모 양쪽 중복 신청"
+    },
+    "sustainability": {
+      "allowed": "개인용 EV 충전기 구매·설치·대여 또는 구독\n가정용 음식물 퇴비기 및 가정용 CCTV",
+      "notAllowed": "상업·업무용 EV 충전기 및 CCTV\n태양광 패널, 에어컨 또는 일반 가전제품"
+    },
+    "home_loan_interest": {
+      "allowed": "생애 첫 주택 담보대출 이자(2025~2027년 SPA 체결)\n이자를 처음 낸 해부터 3년 연속",
+      "notAllowed": "대출 원금 상환, 인지세 또는 변호사 비용\n두 번째 주택 또는 임대 수익을 위한 주택"
+    },
+    "business_income": {
+      "allowed": "매출, 프리랜서 청구액, 컨설팅비 및 커미션\n해당 연도에 발생한 모든 사업 총수입",
+      "notAllowed": "근로 급여('소득 및 납부한 세금'에 입력)\n개인 간 송금, 대출금 또는 자본 투입"
+    },
+    "business_expense": {
+      "allowed": "전적으로 사업 운영만을 위해 지출한 비용\n소프트웨어, 소모품, 광고, 배송 및 업무 공간 비용",
+      "notAllowed": "개인 또는 가계 지출\n자본 자산(자본 공제 적용) 및 벌금"
+    },
+    "rental_income": {
+      "allowed": "해당 연도에 수령한 월세 및 선납 임대료\n보유 부동산의 단기 임대 수입",
+      "notAllowed": "반환 대상 보증금 및 공과금 예치금\n부동산 매각 대금"
+    },
+    "rental_expense": {
+      "allowed": "재산세(Assessment Tax), 토지세(Quit Rent), 화재보험, 대출 이자\n수리비, 유지관리비 및 임대료 수금 비용",
+      "notAllowed": "리노베이션, 업그레이드 또는 새 가구 구매\n첫 임차인 모집을 위한 중개수수료 및 법무 비용"
+    },
+    "donations": {
+      "allowed": "LHDN 승인 자선단체 현금 기부(s44(6) 영수증)\n승인 스포츠·국가 사업 및 와카프(소득의 최대 10%)",
+      "notAllowed": "크라우드펀딩, 개인 모금 또는 미승인 단체\n현물 기부(의류, 식품) 또는 공식 영수증 없는 기부"
+    },
+    "donations_government": {
+      "allowed": "연방 또는 주 정부에 대한 현금 기부\n공식 영수증이 있는 지방자치단체 현금 기부",
+      "notAllowed": "세금, 벌금, 부과금 또는 법정 수수료\n정당 후원금 또는 영수증 없는 기부"
+    },
+    "zakat": {
+      "allowed": "공식 종교 당국에 납부한 자카트 및 피트라\n납부할 세액에서 링깃 대 링깃으로 전액 세액 공제",
+      "notAllowed": "공식 자카트 영수증 없는 일반 기부(사다카)\n실제 납부세액을 초과하는 환급"
+    },
+    "sg_earned_income": {
+      "allowed": "근로 또는 사업 소득이 있는 싱가포르 세법상 거주자\n만 55세 이상·60세 이상·장애인은 상위 한도(근로소득 한도)",
+      "notAllowed": "비거주자 또는 비근로 소득만 있는 경우(임대료, 이자)\n실제 순근로소득을 초과하는 금액"
+    },
+    "sg_spouse": {
+      "allowed": "동거 중이거나 본인이 부양하는 법률상 배우자\n배우자의 전년도 소득 S$8,000 이하",
+      "notAllowed": "해외 소득을 포함해 S$8,000를 초과하는 배우자\n위자료를 지급하더라도 이혼한 배우자"
+    },
+    "sg_spouse_disabled": {
+      "allowed": "신체적 또는 정신적 장애가 있는 법률상 배우자\n배우자 소득 한도 없음",
+      "notAllowed": "이혼한 배우자 또는 사실혼 파트너\n일반 배우자 공제와 중복 신청"
+    },
+    "sg_children": {
+      "allowed": "만 16세 미만이거나 전일제 재학 중인 미혼 자녀(소득 ≤ S$8,000)\n장애가 있는 미혼 자녀: S$7,500, 나이·소득 제한 없음",
+      "notAllowed": "기혼 자녀 또는 소득이 S$8,000를 초과하는 자녀\nWMCR과 합산해 자녀 1인당 S$50,000 초과"
+    },
+    "sg_wmcr": {
+      "allowed": "기혼, 이혼 또는 사별한 근로 여성(어머니)\n2024년 이후 출생 싱가포르 시민권 자녀 정액 S$8k / S$10k / S$12k",
+      "notAllowed": "미혼모, 아버지 또는 비싱가포르 시민권 자녀\n근로소득 없는 비근로 소득만 있는 경우"
+    },
+    "sg_wmcr_percent": {
+      "allowed": "기혼, 이혼 또는 사별한 근로 여성(어머니)\n2024년 이전 출생 시민권 자녀에 대해 근로소득의 15% / 20% / 25%",
+      "notAllowed": "미혼모, 아버지 또는 비싱가포르 시민권 자녀\n총 WMCR이 근로소득의 100%를 초과하는 부분"
+    },
+    "sg_wmcr_mixed": {
+      "allowed": "2024년 이전 및 이후 출생 시민권 자녀를 모두 둔 근로 여성\n비율제(2024년 이전)와 정액제(2024년 이후) 혼합 적용",
+      "notAllowed": "미혼모, 아버지 또는 비싱가포르 시민권 자녀\n근로소득의 100% 또는 QCR/HCR 합산 자녀당 S$50k 초과"
+    },
+    "sg_grandparent_caregiver": {
+      "allowed": "싱가포르 거주 부모님·조부모님이 자녀를 돌보는 근로 여성\n만 12세 이하(또는 장애) 시민권 자녀, 돌봄자 소득 S$8,000 이하",
+      "notAllowed": "해외 거주 또는 소득 S$8,000 초과 돌봄자\n2명 이상의 돌봄자 또는 비시민권 자녀 신청"
+    },
+    "sg_parents": {
+      "allowed": "싱가포르 거주 부모님 또는 조부모님 최대 2명\n만 55세 이상으로 소득 S$8,000 이하이거나 장애인(나이·소득 요건 없음)\n동거하거나 S$2,000 이상 지출",
+      "notAllowed": "부양가족 2명 초과 또는 해외 거주 부모님\n분할 합의 없이 같은 부모님을 공동 신청"
+    },
+    "sg_disabled_siblings": {
+      "allowed": "싱가포르 거주 장애 형제자매 또는 그 배우자 부양\n동거하지 않으면 최소 S$2,000 지출 필요",
+      "notAllowed": "싱가포르 밖에 사는 형제자매\n다른 사람이 이미 다른 공제를 신청한 형제자매"
+    },
+    "sg_nsman": {
+      "allowed": "MINDEF, SPF 또는 SCDF 기록에 따라 자동 적용\n본인 S$1,500-S$5,000 또는 시민권 배우자·부모 S$750",
+      "notAllowed": "NSman 배우자 공제와 부모 공제 동시 적용(더 높은 쪽만 적용)\n비싱가포르 시민권 배우자 또는 부모"
+    },
+    "sg_cpf_employee": {
+      "allowed": "통상임금 및 추가임금에 대한 근로자 의무 CPF 납입\n연간 임금 상한 S$102,000까지(AIS 자동 반영)",
+      "notAllowed": "고용주 부담 CPF 납입금\n자발적 CPF 추가 납입('CPF 현금 추가 납입'에서 신청)"
+    },
+    "sg_cpf_self_employed": {
+      "allowed": "자영업자 의무 MediSave 납입금\n순사업소득의 37%(최대 S$37,740)까지 자발적 CPF 납입",
+      "notAllowed": "연간 CPF 한도 S$37,740을 초과하는 납입금\n타인을 대신해 납입한 금액"
+    },
+    "sg_cpf_topup_self": {
+      "allowed": "본인 Special, Retirement 또는 MediSave 계좌 현금 추가 납입\n12월 31일까지 완료된 금액(최대 S$8,000)",
+      "notAllowed": "MRSS 또는 MMSS 매칭 대상 추가 납입\nCPF 계좌 간 이체 또는 Full Retirement Sum / BHS 초과 납입"
+    },
+    "sg_cpf_topup_family": {
+      "allowed": "12월 31일까지 부모님·조부모님·배우자·형제자매 계좌 현금 납입\n배우자·형제자매 소득 S$8,000 이하(장애인 제외)",
+      "notAllowed": "MRSS 또는 MMSS 매칭 대상 추가 납입\n자녀 CPF 계좌 또는 소득 S$8,000 초과 배우자 계좌 납입"
+    },
+    "sg_srs": {
+      "allowed": "DBS, OCBC 또는 UOB 본인 SRS 계좌 자발적 납입\n12월 31일까지 납입(시민권·영주권 S$15,300, 외국인 S$35,700)",
+      "notAllowed": "12월 31일 이후 납입분\nSRS 계좌 내 투자 상품 매수(현금 입금액만 인정)"
+    },
+    "sg_life_insurance": {
+      "allowed": "본인 또는 배우자의 생명보험료\n의무 CPF가 S$5,000 미만일 때만",
+      "notAllowed": "의무 CPF 납입액이 S$5,000 이상인 경우\n자녀 보험, 또는 의료·여행 전용 보장"
+    },
+    "sg_employment_expense": {
+      "allowed": "업무만을 위해 지출한 환급받지 않은 비용\n의무 전문가 단체 회비 및 추가 재택근무 공과금",
+      "notAllowed": "통근, 식사, 업무용 의복 또는 노조비\n노트북, 휴대폰 등 장비 및 환급받은 비용"
+    },
+    "sg_rental_expense": {
+      "allowed": "IRAS 15% 간주 경비 + 실제 모기지 이자\n또는 실제 재산세, 화재보험, 수리비, 중개수수료 및 이자",
+      "notAllowed": "초기 리노베이션, 가구 구매 또는 최초 임대 비용\n자본적 개량비 또는 본인 거주 기간 중 지출"
+    },
+    "sg_donations": {
+      "allowed": "승인된 IPC 또는 싱가포르 정부에 대한 현금 기부\n250% 소득 공제(S$80,000 공제 한도 외 별도 적용)",
+      "notAllowed": "해외 자선단체 또는 비IPC 모금\n대가가 따르는 기부(공연 티켓, 경품 응모권 등)"
+    },
+    "sg_ptr": {
+      "allowed": "myTax Portal에서 확인 가능한 Parenthood Tax Rebate(PTR) 잔액\n싱가포르 시민권 자녀: 첫째 S$5k, 둘째 S$10k, 셋째 이상 S$20k",
+      "notAllowed": "비싱가포르 시민권 자녀\n현금 환급(미사용 잔액은 다음 해로 이월)"
+    },
+    "hk_basic": {
+      "allowed": "홍콩에서 급여에 대해 세금을 내는 모든 사람",
+      "notAllowed": ""
+    },
+    "hk_married": {
+      "allowed": "급여 소득이 없는 배우자\n합산 과세를 받는 부부",
+      "notAllowed": ""
+    },
+    "hk_child": {
+      "allowed": "18세 미만 미혼 자녀\n전일제 교육을 받으면 24세까지\n첫 두 과세연도에는 공제액 두 배",
+      "notAllowed": ""
+    },
+    "hk_single_parent": {
+      "allowed": "공제를 청구하는 자녀를 혼자 또는 주로 돌보는 경우",
+      "notAllowed": ""
+    },
+    "hk_parent": {
+      "allowed": "홍콩에 거주하는 55세 이상 부모님 및 조부모님\n함께 살면 공제액 두 배",
+      "notAllowed": ""
+    },
+    "hk_sibling": {
+      "allowed": "자녀와 같은 나이 요건을 충족하며 본인이 주로 돌보는 미혼 형제자매",
+      "notAllowed": ""
+    },
+    "hk_disabled": {
+      "allowed": "Disability Allowance 수급 자격이 있는 사람",
+      "notAllowed": ""
+    },
+    "hk_disabled_dependant": {
+      "allowed": "공제를 청구하는 가족 중 Disability Allowance 수급 자격이 있는 사람",
+      "notAllowed": ""
+    },
+    "hk_education": {
+      "allowed": "인정 교육기관의 업무 관련 과정 수업료\n직무 자격시험 응시료",
+      "notAllowed": "취미 강좌 및 개인 과외\n고용주나 기금에서 돌려받은 비용"
+    },
+    "hk_rent": {
+      "allowed": "인지세를 낸 임대차계약에 따른 주 거주지 임대료\n임대료에 포함된 관리비",
+      "notAllowed": "공공주택\n임대인이 가족이거나 본인 소유 회사인 경우"
+    },
+    "hk_home_loan": {
+      "allowed": "거주 주택의 대출 이자 중 본인 부담분",
+      "notAllowed": "대출 원금 상환액\n입주 전 이자"
+    },
+    "hk_mpf": {
+      "allowed": "본인 의무 납입분 5%\n같은 금액 한도 내의 ORSO 납입금",
+      "notAllowed": "고용주 부담분 5%\n일반 임의 납입금"
+    },
+    "hk_vhis": {
+      "allowed": "인증된 VHIS 상품 보험료\n배우자, 자녀, 부모님 또는 형제자매를 위한 보험",
+      "notAllowed": "VHIS 인증을 받지 않은 의료보험\n보험료 중 생명보험에 해당하는 부분"
+    },
+    "hk_annuity": {
+      "allowed": "본인 TVC 계좌 납입금\n인증된 거치식 연금보험 보험료",
+      "notAllowed": "일반 MPF 임의 납입금\n인증받지 않은 연금보험"
+    },
+    "hk_care_home": {
+      "allowed": "홍콩의 허가받은 요양시설 숙식비 및 간호비",
+      "notAllowed": "요양시설을 통해 청구된 의료비\n부모 공제도 청구하는 부모님"
+    },
+    "hk_fertility": {
+      "allowed": "홍콩의 허가받은 기관에서 받은 체외수정 시술과 관련 검사비 및 약값",
+      "notAllowed": "홍콩 외 지역에서 받은 치료\n의학적 사유 없는 난자 냉동"
+    },
+    "hk_work_costs": {
+      "allowed": "업무상 가입이 필수인 전문 단체 한 곳의 회비\n의무 착용 제복 세탁비",
+      "notAllowed": "출퇴근 비용\n고용주에게 돌려받은 비용"
+    },
+    "hk_let_interest": {
+      "allowed": "임대 중인 주택을 살 때 받은 대출의 이자",
+      "notAllowed": "집이 비어 있거나 본인이 거주한 달\n대출 원금 상환액"
+    },
+    "hk_rental_expense": {
+      "allowed": "소유자로서 낸 부동산세\n더 이상 받을 수 없는 임대료",
+      "notAllowed": "수리비와 관리비(해당 비용으로 임대료의 20%를 일괄 공제)"
+    },
+    "hk_donations": {
+      "allowed": "IRD 목록에 있는 자선단체 또는 자선 목적으로 정부에 기부한 금액",
+      "notAllowed": "경품 추첨권, 공연 및 바자회 입장권\n연간 합계 HK$100 미만 기부금"
+    },
+    "vn_self": {
+      "allowed": "급여를 받는 모든 거주자에게 1년분 적용",
+      "notAllowed": ""
+    },
+    "vn_dependants": {
+      "allowed": "등록한 부양가족 1인당 1년분 적용",
+      "notAllowed": ""
+    },
+    "vn_insurance": {
+      "allowed": "급여에서 공제된 사회보험료, 건강보험료 및 실업보험료",
+      "notAllowed": "고용주 부담분"
+    },
+    "vn_medical": {
+      "allowed": "베트남에서 본인이나 부양가족이 받은 치료\n인보이스 및 병원 진료비 세부 내역서",
+      "notAllowed": "보험사나 고용주가 부담한 금액\n해외 치료 또는 고용주가 대신 정산하는 경우"
+    },
+    "vn_tuition": {
+      "allowed": "유치원부터 대학교까지의 수업료 또는 직업교육 과정 수강료\n인보이스가 있는 본인 또는 부양가족의 교육비",
+      "notAllowed": "해외 학교 및 수업료 외 비용\n고용주가 대신 정산하는 경우"
+    },
+    "vn_pension_life": {
+      "allowed": "임의 가입 연금보험 및 생명보험 보험료\n고용주가 대신 납입한 금액도 한도에 포함",
+      "notAllowed": "건강보험 및 저축 상품"
+    },
+    "vn_voluntary_insurance": {
+      "allowed": "본인이 직접 가입한 임의 사회보험 또는 건강보험\n직업상 의무적으로 가입하는 배상책임보험",
+      "notAllowed": "민간 건강보험\n정부 부담분"
+    },
+    "vn_charity": {
+      "allowed": "정부가 인정한 자선기금 및 장학기금\n아동·장애인·노인 보호시설",
+      "notAllowed": "개인에게 직접 준 돈"
+    },
+    "vn_hardship": {
+      "allowed": "화재, 홍수 또는 사고 후 수리비\n세무서의 승인을 받은 지정 중증질환 치료비",
+      "notAllowed": "의료비로도 청구한 비용\n보험으로 보상받은 금액"
+    },
+    "kr_employment": {
+      "allowed": "근로소득이 있는 모든 사람에게 총급여액 구간별로 적용",
+      "notAllowed": ""
+    },
+    "kr_people": {
+      "allowed": "본인과 소득 요건을 충족하는 배우자, 부모님, 자녀\n경로우대자(70세 이상), 장애인, 한부모 추가공제",
+      "notAllowed": ""
+    },
+    "kr_family_credit": {
+      "allowed": "2016년까지 출생한 자녀\n해당 과세기간에 출산·입양하거나 혼인신고를 한 경우로 법정 요건을 충족하는 경우",
+      "notAllowed": ""
+    },
+    "kr_pension": {
+      "allowed": "근로소득 원천징수영수증에 기재된 본인 부담금",
+      "notAllowed": "사용자 부담금"
+    },
+    "kr_social": {
+      "allowed": "건강보험료, 노인장기요양보험료 및 고용보험료 중 본인 부담금",
+      "notAllowed": "사용자 부담금"
+    },
+    "kr_credit_card": {
+      "allowed": "총급여액의 25%를 초과하는 일상생활비 지출액\n소득 요건을 충족하는 배우자, 부모님, 자녀의 카드 사용액",
+      "notAllowed": "공과금, 세금, 신차 구입비\n학교 납입금, 국외 사용액, 형제자매의 카드 사용액"
+    },
+    "kr_debit_card": {
+      "allowed": "직불카드·체크카드 사용액 및 현금영수증 발급분",
+      "notAllowed": "공과금, 세금, 신차 구입비\n월세액이나 보험료로 이미 공제받은 금액"
+    },
+    "kr_culture": {
+      "allowed": "도서 구입비, 영화·공연 관람료, 박물관 입장료\n체력단련장·수영장 시설 이용료",
+      "notAllowed": "강습비 및 개인 지도비\n위 카드 사용액에 이미 포함한 도서 구입비\n2026년 총급여액 7천만 원 초과자의 우대 공제율 적용"
+    },
+    "kr_market": {
+      "allowed": "등록된 전통시장에서 사용한 금액",
+      "notAllowed": "대형마트 및 온라인 쇼핑몰"
+    },
+    "kr_transport": {
+      "allowed": "버스, 지하철, 철도 이용료",
+      "notAllowed": "택시 및 항공 요금"
+    },
+    "kr_housing_savings": {
+      "allowed": "주택청약종합저축 납입액",
+      "notAllowed": "중도 해지한 계좌\n주택을 소유한 세대 또는 총급여액이 7천만 원을 초과하는 경우"
+    },
+    "kr_jeonse": {
+      "allowed": "임차보증금 마련을 위해 차입한 자금의 원리금상환액",
+      "notAllowed": "입주일부터 3개월이 지나 차입한 자금"
+    },
+    "kr_mortgage": {
+      "allowed": "1주택자가 해당 주택을 취득하기 위해 본인 명의로 차입한 자금의 이자상환액",
+      "notAllowed": "원금상환액\n두 번째 주택 또는 기준시가 요건을 초과하는 주택"
+    },
+    "kr_rent": {
+      "allowed": "전입신고한 아파트, 오피스텔 또는 고시원의 월세액\n계좌이체 내역과 임대차계약서로 증빙",
+      "notAllowed": "임차보증금\n총급여액 8천만 원 초과 또는 종합소득금액 7천만 원 초과\n신용카드 등 사용금액에 포함한 월세액"
+    },
+    "kr_umbrella": {
+      "allowed": "개인사업자가 노란우산에 납입한 공제부금",
+      "notAllowed": "다른 사람을 대신해 납입한 금액"
+    },
+    "kr_growth_fund": {
+      "allowed": "2026년 5월부터 국민성장펀드 계좌에 납입한 금액",
+      "notAllowed": "3년 이내에 인출한 금액"
+    },
+    "kr_medical_self": {
+      "allowed": "본인, 65세 이상인 사람, 2020년 이후 출생한 자녀 또는 장애인인 가족의 진료비와 의약품 구입비\n각각의 한도 내에서 안경 구입비 및 산후조리원 비용",
+      "notAllowed": "실손의료보험금으로 보전받은 금액\n미용·성형수술비 및 건강기능식품 구입비"
+    },
+    "kr_medical_family": {
+      "allowed": "배우자, 자녀 등 부양가족의 진료비와 의약품 구입비",
+      "notAllowed": "실손의료보험금으로 보전받은 금액\n미용·성형수술비 및 건강기능식품 구입비"
+    },
+    "kr_fertility": {
+      "allowed": "난임시술비 및 처방받은 의약품 구입비",
+      "notAllowed": "공적 지원을 받은 금액"
+    },
+    "kr_education_self": {
+      "allowed": "대학·대학원 교육비 및 인정되는 직업능력개발훈련비\n본인의 학자금대출 원리금상환액",
+      "notAllowed": "어학·취미 강좌 수강료\n회사 부담분"
+    },
+    "kr_education_school": {
+      "allowed": "자녀 1명당 한도 내에서 수업료, 급식비, 교복 구입비\n취학 전 아동의 유치원비와 예체능 학원비",
+      "notAllowed": "취학 후 사설 학원비"
+    },
+    "kr_education_university": {
+      "allowed": "부양하는 자녀의 대학 등록금",
+      "notAllowed": "가족의 대학원 교육비\n장학금으로 충당한 금액"
+    },
+    "kr_insurance": {
+      "allowed": "본인 또는 부양가족을 위한 생명보험료, 상해보험료, 자동차보험료",
+      "notAllowed": "저축성보험\n부양가족이 아닌 사람을 피보험자로 한 보험"
+    },
+    "kr_pension_savings": {
+      "allowed": "본인이 연금저축계좌에 납입한 금액",
+      "notAllowed": "배우자 명의 계좌"
+    },
+    "kr_irp": {
+      "allowed": "개인형퇴직연금(IRP) 또는 확정기여형(DC) 퇴직연금에 본인이 납입한 금액",
+      "notAllowed": "사용자 부담금"
+    },
+    "kr_donations": {
+      "allowed": "등록된 자선단체에 낸 기부금 및 노동조합비",
+      "notAllowed": "종친회비 및 동창회비"
+    },
+    "kr_hometown": {
+      "allowed": "본인의 주소지 외 지방자치단체에 본인이 기부한 금액",
+      "notAllowed": "다른 사람 명의로 기부한 금액"
+    },
+    "kr_political": {
+      "allowed": "본인이 정당이나 후원회에 기부한 금액",
+      "notAllowed": "법인 명의 기부금"
+    },
+    "th_expenses": {
+      "allowed": "급여를 받는 사람은 누구나 한도 내에서 급여의 절반 공제",
+      "notAllowed": ""
+    },
+    "th_senior": {
+      "allowed": "소득에서 우선 공제",
+      "notAllowed": ""
+    },
+    "th_self": {
+      "allowed": "신고자 전원",
+      "notAllowed": ""
+    },
+    "th_spouse": {
+      "allowed": "소득이 없거나 합산 신고하는 법률상 배우자",
+      "notAllowed": ""
+    },
+    "th_children": {
+      "allowed": "2018년 이후 출생한 둘째 이상 자녀는 추가 공제",
+      "notAllowed": ""
+    },
+    "th_parents": {
+      "allowed": "소득이 적은 60세 이상 부모님 1인당 한 번만 적용",
+      "notAllowed": ""
+    },
+    "th_disabled": {
+      "allowed": "장애인 카드에 본인이 돌봄 제공자로 기재된 사람",
+      "notAllowed": ""
+    },
+    "th_social": {
+      "allowed": "제33조, 제39조 또는 제40조에 따른 본인 납입금",
+      "notAllowed": "고용주 부담분"
+    },
+    "th_provident_fund": {
+      "allowed": "퇴직적립기금 또는 사립학교 교원기금에 낸 본인 납입금",
+      "notAllowed": "고용주 납입금"
+    },
+    "th_life": {
+      "allowed": "보험 기간이 10년 이상인 태국 보험",
+      "notAllowed": "특약\n매년 보험료의 20%를 초과해 돌려주는 보험"
+    },
+    "th_health": {
+      "allowed": "본인의 건강보험",
+      "notAllowed": "의료비\n배우자나 자녀의 보험"
+    },
+    "th_parents_health": {
+      "allowed": "소득이 적은 부모님의 건강보험\n부모님 전체에 적용되는 한도를 보험료를 내는 형제자매와 공유",
+      "notAllowed": "배우자에게 소득이 있는 경우 배우자의 부모님"
+    },
+    "th_rmf": {
+      "allowed": "올해 매입해 5년 이상 보유하고 55세까지 유지하는 수익증권",
+      "notAllowed": "퇴직적립기금에서 이전한 수익증권"
+    },
+    "th_annuity": {
+      "allowed": "보험 기간이 10년 이상이고 55세부터 연금을 지급하는 보험\n생명보험 공제 한도 중 남은 금액부터 사용",
+      "notAllowed": "일반 생명보험"
+    },
+    "th_nsf": {
+      "allowed": "กอช.에 낸 본인 납입금",
+      "notAllowed": "정부 납입금"
+    },
+    "th_thai_esg": {
+      "allowed": "12월 31일까지 매입해 의무 보유 기간을 채운 수익증권",
+      "notAllowed": "SSF 및 일반 펀드"
+    },
+    "th_mortgage": {
+      "allowed": "거주 주택을 담보로 받은 대출의 이자\n공동 차입자가 균등하게 분할",
+      "notAllowed": "대출 원금 상환액"
+    },
+    "th_maternity": {
+      "allowed": "영수증이 있는 검진비, 약값 및 출산비",
+      "notAllowed": "사회보장제도나 보험으로 보전받은 금액"
+    },
+    "th_solar": {
+      "allowed": "e-Tax 인보이스가 있는 가정용 전력망 연결 설비 1대(10kW 이하)",
+      "notAllowed": "독립형 설비\n종이 인보이스"
+    },
+    "th_flood_home": {
+      "allowed": "재난 선포 지역에서 5월 15일 이후 발생한 홍수로 인한 수리비와 자재비",
+      "notAllowed": "고정 설치하지 않은 가구 및 가전제품\n재난 선포 지역 밖의 피해"
+    },
+    "th_flood_car": {
+      "allowed": "재난 선포 지역에서 5월 15일 이후 발생한 홍수로 인한 자동차 또는 오토바이 수리비",
+      "notAllowed": "재난 선포 지역 밖의 피해"
+    },
+    "th_new_home": {
+      "allowed": "2024년 4월 9일부터 2025년 12월 31일까지 체결한 계약으로 주택 완공 연도에 적용\n지급액 중 100만 단위 미만은 제외",
+      "notAllowed": "리모델링\n그 이후에 체결한 계약"
+    },
+    "th_art": {
+      "allowed": "세금계산서가 있는 국가 예술가, Silpathorn 수상 작가 또는 등록 예술가의 시각예술 작품",
+      "notAllowed": "다른 판매자에게 구입한 인쇄물과 기념품"
+    },
+    "th_political": {
+      "allowed": "태국 국민이 등록 정당에 낸 기부금",
+      "notAllowed": "법인 기부금"
+    },
+    "th_donations_double": {
+      "allowed": "학교, 대학, 국립병원, 체육단체 및 지정 재단\ne-Donation을 통한 기부만 인정",
+      "notAllowed": "아래에 이미 포함한 기부금"
+    },
+    "th_donations": {
+      "allowed": "e-Donation을 통해 사찰, 재단 및 자선단체에 낸 기부금",
+      "notAllowed": "2026년 1월부터 해당 기관이 발급한 종이 영수증\n소득이 없는 배우자의 기부금"
+    },
+    "jp_employment": {
+      "allowed": "급여를 받는 모든 사람에게 구간별로 적용",
+      "notAllowed": ""
+    },
+    "jp_basic": {
+      "allowed": "누구나 적용되며 소득이 높을수록 공제액 감소",
+      "notAllowed": ""
+    },
+    "jp_spouse": {
+      "allowed": "본인 소득이 ¥10,000,000 이하이고 법률상 배우자의 급여가 적은 경우",
+      "notAllowed": ""
+    },
+    "jp_relatives": {
+      "allowed": "소득이 적은 16세 이상 친족\n19-22세와 70세 이상은 추가 공제",
+      "notAllowed": ""
+    },
+    "jp_disability": {
+      "allowed": "장애인 증명서가 있는 본인, 배우자 또는 부양가족(나이 제한 없음)",
+      "notAllowed": ""
+    },
+    "jp_alone": {
+      "allowed": "소득이 ¥5,000,000 이하로 혼자 자녀를 키우거나 과부인 경우",
+      "notAllowed": ""
+    },
+    "jp_working_student": {
+      "allowed": "본인 소득이 적은 학생",
+      "notAllowed": ""
+    },
+    "jp_social": {
+      "allowed": "본인이 낸 연금·건강·요양·고용보험료\n본인이 대신 낸 가족 보험료도 포함",
+      "notAllowed": "친족의 연금에서 공제된 보험료"
+    },
+    "jp_ideco": {
+      "allowed": "해당 연도에 계좌에서 출금된 본인 납입금",
+      "notAllowed": "배우자의 iDeCo 납입금\n고용주 납입금"
+    },
+    "jp_mutual_aid": {
+      "allowed": "小規模企業共済에 낸 본인 부담금",
+      "notAllowed": "다른 사람을 대신해 낸 금액"
+    },
+    "jp_life": {
+      "allowed": "2012년부터 체결한 계약으로 보험사 증명서에 기재된 보험료",
+      "notAllowed": "받은 보험계약자 배당금\n5년 미만 저축성보험"
+    },
+    "jp_life_medical": {
+      "allowed": "2012년부터 가입한 입원·암·요양보험",
+      "notAllowed": "위 항목에 입력하는 공적 건강보험"
+    },
+    "jp_life_pension": {
+      "allowed": "연금 세제 적격 특약(税制適格特約)이 있는 보험",
+      "notAllowed": "해당 특약이 없는 변액연금"
+    },
+    "jp_earthquake": {
+      "allowed": "거주 주택 및 가재도구 보장분",
+      "notAllowed": "화재보험에 해당하는 부분"
+    },
+    "jp_medical": {
+      "allowed": "함께 사는 가족의 진료비, 처방약값 및 치과 치료비\n통원 시 기차·버스 요금",
+      "notAllowed": "건강검진 및 비타민\n주유비와 주차비"
+    },
+    "jp_self_medication": {
+      "allowed": "약국에서 구입한 제도 대상 표시 의약품",
+      "notAllowed": "의료비와 중복 공제(둘 중 하나만 인정)\n건강검진이나 예방접종을 받지 않은 해"
+    },
+    "jp_casualty": {
+      "allowed": "재해나 도난으로 인한 손실에서 보험금을 뺀 금액",
+      "notAllowed": "사기 피해\n별장 및 귀중품"
+    },
+    "jp_donations": {
+      "allowed": "후루사토 납세 및 승인 단체 기부금\n후루사토 납세액 대부분은 다음 해 주민세에서 공제되며 여기에는 표시되지 않음",
+      "notAllowed": "세금 신고를 하지 않는 경우 원스톱 제도를 이용한 기부금\n학교 입학을 위해 낸 기부금"
+    },
+    "jp_npo": {
+      "allowed": "소득공제보다 세액공제가 유리한 경우 인증 NPO 및 공익단체에 낸 기부금",
+      "notAllowed": "후루사토 납세\n위에 이미 포함한 기부금"
+    },
+    "jp_home_loan": {
+      "allowed": "대출기관 증명서의 연말 대출 잔액\n남은 공제액은 주민세에서 차감되며 여기에는 표시되지 않음",
+      "notAllowed": "가족에게 빌린 돈 또는 기간이 10년 미만인 대출\n해당 주택에 거주하지 않은 해"
+    },
+    "tw_interest": {
+      "allowed": "은행 예금의 세전 이자",
+      "notAllowed": "우체국 통장 이자\n원천징수되는 채권 및 어음 이자"
+    },
+    "tw_dividends": {
+      "allowed": "대만 기업에서 받은 세전 배당금",
+      "notAllowed": "해외 배당금"
+    },
+    "tw_exemption": {
+      "allowed": "본인, 배우자 및 부양가족 각 1명\n70세 이상 및 본인의 미성년 자녀는 추가 공제",
+      "notAllowed": ""
+    },
+    "tw_standard": {
+      "allowed": "항목별 공제액이 표준공제액보다 크지 않은 모든 사람",
+      "notAllowed": ""
+    },
+    "tw_salary": {
+      "allowed": "급여를 받는 사람 1명당 적용",
+      "notAllowed": ""
+    },
+    "tw_savings": {
+      "allowed": "가구원의 은행 예금 이자",
+      "notAllowed": ""
+    },
+    "tw_disability": {
+      "allowed": "장애인 카드가 있는 가구원",
+      "notAllowed": ""
+    },
+    "tw_preschool": {
+      "allowed": "본인의 6세 이하 자녀로 둘째부터 추가 공제",
+      "notAllowed": ""
+    },
+    "tw_care": {
+      "allowed": "요양등급 2-8등급 또는 요양시설 90일 입소\n소득 중 일부라도 20% 세율이 적용되면 제외",
+      "notAllowed": ""
+    },
+    "tw_living": {
+      "allowed": "기본생활비 중 다른 공제 합계액을 초과하는 부분",
+      "notAllowed": ""
+    },
+    "tw_rent": {
+      "allowed": "본인 또는 재학 중인 자녀의 주택 임대료\n기숙사비",
+      "notAllowed": "임대료 보조금으로 충당한 금액\n사업용 주택"
+    },
+    "tw_tuition": {
+      "allowed": "해외 대학을 포함한 자녀의 대학·전문대학 등록금",
+      "notAllowed": "본인 또는 배우자의 등록금\n5년제 전문대학의 첫 3년간 등록금"
+    },
+    "tw_social": {
+      "allowed": "가구원의 국민건강보험료, 노동보험료 및 국민연금보험료",
+      "notAllowed": "고용주 부담분"
+    },
+    "tw_insurance": {
+      "allowed": "피보험자별 한도 내에서 생명·의료·상해보험료",
+      "notAllowed": "자동차보험 및 주택보험\n형제자매의 보험"
+    },
+    "tw_medical": {
+      "allowed": "가구원이 공립 또는 건강보험 계약 병의원에 낸 비용",
+      "notAllowed": "보험으로 보전받은 금액\n미용 시술 및 산후조리원 비용"
+    },
+    "tw_mortgage": {
+      "allowed": "자가 주택 구입 대출 이자 중 저축 공제액 초과분",
+      "notAllowed": "리모델링 대출 및 소비자 대출\n임대 중인 주택"
+    },
+    "tw_disaster": {
+      "allowed": "세무서 확인서가 있는 태풍, 지진 또는 화재 피해액",
+      "notAllowed": "보험금이나 구호금으로 보전받은 금액"
+    },
+    "tw_charity": {
+      "allowed": "등록된 자선단체, 재단 및 문화단체",
+      "notAllowed": "개인에게 준 돈\n미등록 단체"
+    },
+    "tw_government": {
+      "allowed": "정부 기관 및 군대",
+      "notAllowed": "민간 자선단체"
+    },
+    "tw_political": {
+      "allowed": "등록된 후보자, 정당 및 정치단체",
+      "notAllowed": "직전 선거 득표율이 1% 미만인 정당"
+    },
+    "gb_interest": {
+      "allowed": "은행과 주택금융조합에서 받은 이자",
+      "notAllowed": "ISA 이자"
+    },
+    "gb_dividends": {
+      "allowed": "주식 및 펀드 배당금",
+      "notAllowed": "ISA 또는 연금 계좌 내 배당금"
+    },
+    "gb_personal": {
+      "allowed": "누구나 적용되며 소득이 £100,000을 넘으면 공제액 감소",
+      "notAllowed": ""
+    },
+    "gb_marriage": {
+      "allowed": "기본세율(스코틀랜드는 중간세율까지)이 적용될 때 배우자나 법적 동반자가 넘겨준 공제액",
+      "notAllowed": ""
+    },
+    "gb_blind": {
+      "allowed": "중증 시각장애인으로 등록된 사람",
+      "notAllowed": ""
+    },
+    "gb_subscriptions": {
+      "allowed": "간호사 등록기관 등 HMRC의 List 3에 있는 단체",
+      "notAllowed": "평생회비\n고용주가 낸 회비"
+    },
+    "gb_uniform": {
+      "allowed": "HMRC 직종별 정액 또는 본인이 낸 세탁비와 수리비",
+      "notAllowed": "업무에만 입더라도 일반 의류는 제외"
+    },
+    "gb_mileage": {
+      "allowed": "고객이나 다른 근무지 방문 시 마일당 HMRC 단가로 계산한 금액에서 고용주 지급액을 뺀 금액",
+      "notAllowed": "출퇴근\n단가 외 추가 유류비 또는 회사 차량\n연 10,000마일 초과분에 기본 단가 전액 적용(초과분은 25p, 2027년 4월부터 35p)"
+    },
+    "gb_travel": {
+      "allowed": "업무 전용 기차 요금, 숙박비 및 장비 구입비",
+      "notAllowed": "출퇴근\n고용주에게 돌려받은 금액"
+    },
+    "gb_home_working": {
+      "allowed": "직장에 이용할 수 있는 사무실이 없는 경우 주당 정액",
+      "notAllowed": "본인이 선택한 재택근무"
+    },
+    "gb_pension": {
+      "allowed": "세후 급여에서 개인연금에 납입한 금액",
+      "notAllowed": "급여에서 이미 공제된 Net pay 및 salary sacrifice 방식의 납입금\n고용주 부담분\n직전 3년간 남은 한도가 없을 때 연간 합계 £60,000 초과분"
+    },
+    "gb_pension_gross": {
+      "allowed": "가입 기관이 공제액을 더해 주지 않는 연금에 낸 금액",
+      "notAllowed": "가입 기관이 이미 공제액을 더한 납입금"
+    },
+    "gb_finance": {
+      "allowed": "임대 중인 주택의 주택담보대출 이자와 대출 수수료",
+      "notAllowed": "대출 원금 상환액"
+    },
+    "gb_eis": {
+      "allowed": "EIS3 증명서가 있는 신주",
+      "notAllowed": "본인이 근무하는 회사의 주식"
+    },
+    "gb_seis": {
+      "allowed": "SEIS3 증명서가 있는 신주",
+      "notAllowed": "다른 사람에게서 매입한 주식"
+    },
+    "gb_vct": {
+      "allowed": "Venture Capital Trust의 신주",
+      "notAllowed": "다른 사람에게서 매입한 주식"
+    },
+    "gb_gift_aid": {
+      "allowed": "Gift Aid 신고서가 있는 기부금",
+      "notAllowed": "행사 입장권, 경품 추첨권 및 물품"
+    },
+    "gb_shares": {
+      "allowed": "자선단체에 기부한 상장주식 또는 영국 내 토지",
+      "notAllowed": "스포츠클럽에 기부한 재산"
+    },
+    "ie_dividends": {
+      "allowed": "25% 원천징수 전 아일랜드 배당금: 그 25%는 납부한 것으로 계산됩니다",
+      "notAllowed": "해외 배당금: 기타 소득에 해당\n별도 과세되는 예금 이자와 아일랜드 펀드"
+    },
+    "ie_personal": {
+      "allowed": "누구나 적용되며 합산 과세 부부는 두 배",
+      "notAllowed": ""
+    },
+    "ie_work_credit": {
+      "allowed": "급여나 사업 이익이 있는 사람마다 적용",
+      "notAllowed": ""
+    },
+    "ie_widowed": {
+      "allowed": "한부모 세액공제를 받지 않는 사별자",
+      "notAllowed": ""
+    },
+    "ie_single_parent": {
+      "allowed": "자녀와 함께 살면 기본세율 적용 구간도 확대",
+      "notAllowed": ""
+    },
+    "ie_home_carer": {
+      "allowed": "배우자가 집에서 가족을 돌보고 기본세율 구간 확대보다 공제가 유리한 경우",
+      "notAllowed": ""
+    },
+    "ie_incapacitated": {
+      "allowed": "영구적으로 스스로 생계를 유지할 수 없는 자녀 1명당 적용",
+      "notAllowed": ""
+    },
+    "ie_relatives": {
+      "allowed": "소득이 적고 본인이 생계를 지원하는 친족",
+      "notAllowed": ""
+    },
+    "ie_age": {
+      "allowed": "65세 이상인 본인 또는 배우자",
+      "notAllowed": ""
+    },
+    "ie_blind": {
+      "allowed": "안과 전문의 증명서가 있는 경우",
+      "notAllowed": ""
+    },
+    "ie_landlord": {
+      "allowed": "한도 내에서 임대 순이익의 20%",
+      "notAllowed": ""
+    },
+    "ie_health": {
+      "allowed": "일반의·전문의 진료비, 병원비, 처방약값\nForm Med 2가 있는 크라운, 신경치료 및 치아 교정",
+      "notAllowed": "충전 치료, 스케일링, 시력검사 및 안경\n보험으로 돌려받은 금액"
+    },
+    "ie_rent": {
+      "allowed": "본인 거주지 또는 학생 자녀의 승인된 하숙집 임대료",
+      "notAllowed": "보증금 및 공과금\nHAP 또는 RAS 적용 주택이나 부모님이 임대인인 주택"
+    },
+    "ie_tuition": {
+      "allowed": "수업료와 학생 부담금\n연간 기준액 초과분만 인정",
+      "notAllowed": "등록 수수료 및 시험 응시료\n지원금이나 고용주가 부담한 금액"
+    },
+    "ie_mortgage": {
+      "allowed": "주 거주지 대출 이자 중 2022년보다 더 낸 금액\n2022년 말 대출 잔액 €80,000-500,000",
+      "notAllowed": "임대 부동산\n이자 전액(증가분만 인정)"
+    },
+    "ie_employer_insurance": {
+      "allowed": "고용주가 본인을 위해 낸 보험료",
+      "notAllowed": "본인이 직접 낸 보험료(이미 할인 적용)"
+    },
+    "ie_pension": {
+      "allowed": "본인이 낸 AVC, PRSA 또는 RAC 납입금",
+      "notAllowed": "세전 급여에서 이미 공제한 금액\n고용주 납입금"
+    },
+    "ie_flat_rate": {
+      "allowed": "간호사나 교사 등 Revenue 목록에 있는 직종별 정액",
+      "notAllowed": "목록에 없는 직종"
+    },
+    "ie_remote": {
+      "allowed": "재택근무일에 해당하는 전기료, 난방비 및 인터넷 요금",
+      "notAllowed": "노트북 및 가구\n고용주 지원금"
+    },
+    "ie_work_costs": {
+      "allowed": "업무에 필요한 법정 등록비, 도구 및 제복",
+      "notAllowed": "출퇴근, 교육 과정 및 노조비"
+    },
+    "ie_nursing_home": {
+      "allowed": "24시간 간호 서비스가 제공되는 요양시설에 낸 비용",
+      "notAllowed": "Fair Deal 중 HSE 부담분"
+    },
+    "ie_carer": {
+      "allowed": "자립이 어려운 친족을 돌보도록 고용한 사람",
+      "notAllowed": "가사도우미\nHSE가 낸 비용"
+    },
+    "ie_income_protection": {
+      "allowed": "질병으로 인한 급여 손실을 보장하는 승인 보험",
+      "notAllowed": "세전 급여에서 이미 공제한 보험료"
+    },
+    "ie_maintenance": {
+      "allowed": "법원 명령이나 약정 증서에 따라 전 배우자나 동반자에게 지급한 금액",
+      "notAllowed": "자녀 양육비\n자발적으로 지급한 금액"
+    },
+    "us_interest": {
+      "allowed": "일반세율로 과세되는 은행 이자 및 배당금",
+      "notAllowed": "지방채 이자"
+    },
+    "us_dividends": {
+      "allowed": "1099-DIV의 1b칸\n1년을 초과해 보유한 자산의 양도차익",
+      "notAllowed": "1년 이하 보유한 자산의 양도차익"
+    },
+    "us_standard": {
+      "allowed": "항목별 공제액이 표준공제액보다 크지 않은 모든 사람\n65세 이상 또는 시각장애인은 추가 공제",
+      "notAllowed": ""
+    },
+    "us_senior": {
+      "allowed": "65세 이상인 본인 또는 배우자에게 적용되며 고소득자는 공제액 감소",
+      "notAllowed": ""
+    },
+    "us_se_half": {
+      "allowed": "자영업세를 내는 사람",
+      "notAllowed": ""
+    },
+    "us_qbi": {
+      "allowed": "사업 순이익의 20%\n소득이 약 $200,000(부부 $400,000)을 넘고 직원이 없으면 공제액이 줄며 법률·의료·컨설팅·금융업은 가장 적게 적용",
+      "notAllowed": ""
+    },
+    "us_children": {
+      "allowed": "Social Security 번호가 있는 17세 미만 자녀\n그 밖의 부양가족은 더 적은 금액 적용",
+      "notAllowed": ""
+    },
+    "us_earned_income": {
+      "allowed": "급여나 사업 이익이 적고 주로 자녀가 있는 경우\n자녀가 없으면 25-64세\n낼 세금이 없어도 지급",
+      "notAllowed": ""
+    },
+    "us_charity": {
+      "allowed": "카드, 수표 또는 급여 공제로 자선단체에 낸 기부금\n일부는 항목별 공제 없이도 인정",
+      "notAllowed": "개인이나 선거운동에 낸 기부금\n경품 추첨권"
+    },
+    "us_goods": {
+      "allowed": "자선단체에 기부한 의류, 가구 및 주식의 현재 가치",
+      "notAllowed": "본인의 봉사 시간\n상태가 좋지 않은 물품"
+    },
+    "us_mortgage": {
+      "allowed": "주택 구입·신축·개량을 위한 대출금 중 최대 $750,000에 대한 이자",
+      "notAllowed": "대출 원금 상환액\n다른 용도에 쓴 주택 순자산 담보대출"
+    },
+    "us_salt": {
+      "allowed": "주 소득세 또는 판매세와 재산세",
+      "notAllowed": "연방세 및 급여세\n서비스 수수료"
+    },
+    "us_medical": {
+      "allowed": "본인이 부담한 진료비, 치과 치료비, 처방약값 및 보험료",
+      "notAllowed": "미용 성형수술\n세전 급여에서 공제된 보험료"
+    },
+    "us_ira": {
+      "allowed": "신고 기한까지 납입한 해당 연도 납입금",
+      "notAllowed": "Roth IRA 및 401(k) 납입금"
+    },
+    "us_student_loan": {
+      "allowed": "1098-E에 기재된 이자",
+      "notAllowed": "대출 원금 상환액\n가족에게 빌린 돈"
+    },
+    "us_hsa": {
+      "allowed": "본인이 직접 납입한 금액",
+      "notAllowed": "고용주 납입금 또는 급여를 통해 납입한 금액\nMedicare 가입 기간에 해당하는 달"
+    },
+    "us_educator": {
+      "allowed": "유치원부터 12학년까지 교사와 보조교사가 구입한 수업용품",
+      "notAllowed": "홈스쿨링"
+    },
+    "us_se_health": {
+      "allowed": "본인과 가족의 보험료",
+      "notAllowed": "직장 보험에 가입할 수 있었던 달"
+    },
+    "us_se_pension": {
+      "allowed": "본인의 SEP IRA 또는 solo 401(k) 납입금",
+      "notAllowed": "Roth 방식 연금"
+    },
+    "us_overtime": {
+      "allowed": "W-2의 12번 칸에 기재된 1.5배 급여 중 추가 지급분 0.5배",
+      "notAllowed": "휴일수당\n계약상으로만 인정되는 초과근무수당"
+    },
+    "us_tips": {
+      "allowed": "IRS 지정 직종에서 현금이나 카드로 받은 팁",
+      "notAllowed": "자동 부과되는 서비스 요금"
+    },
+    "us_car_loan": {
+      "allowed": "2025년부터 받은 대출로 본인용으로 구입한 미국 조립 신차",
+      "notAllowed": "중고차 및 리스 차량"
+    },
+    "us_child_care": {
+      "allowed": "일하기 위해 이용한 주간 돌봄, 아이돌보미 또는 당일 캠프 비용",
+      "notAllowed": "숙박 캠프 및 학비\n돌봄 FSA에서 지급한 금액"
+    },
+    "us_college": {
+      "allowed": "전일제의 절반 이상을 이수하는 학생의 수업료, 수수료 및 교재비",
+      "notAllowed": "숙식비와 교통비"
+    },
+    "us_learning": {
+      "allowed": "대학 5년 차 이후, 대학원 또는 직무교육 수업료",
+      "notAllowed": "대학 교육비 세액공제를 청구한 학생"
+    },
+    "us_saver": {
+      "allowed": "소득이 적은 경우 본인이 IRA 또는 401(k)에 납입한 금액",
+      "notAllowed": "전일제 학생 및 부양가족"
+    },
+    "au_standard": {
+      "allowed": "급여를 받는 모든 사람에게 청구한 근로 경비를 빼고 적용",
+      "notAllowed": ""
+    },
+    "au_low_income": {
+      "allowed": "ATO가 계산하는 저소득자 공제액",
+      "notAllowed": ""
+    },
+    "au_worker": {
+      "allowed": "급여나 사업소득에 대해 세금을 내는 사람",
+      "notAllowed": ""
+    },
+    "au_senior": {
+      "allowed": "Age Pension 수급 연령에 도달하고 소득이 적은 경우",
+      "notAllowed": ""
+    },
+    "au_small_business": {
+      "allowed": "사업 순이익에 부과된 세금의 일부",
+      "notAllowed": ""
+    },
+    "au_zone": {
+      "allowed": "평소 거주지가 오지에 있는 경우\n부양가족이 있으면 ATO가 추가 공제",
+      "notAllowed": ""
+    },
+    "au_home": {
+      "allowed": "ATO 시간당 정액에 전기료, 인터넷·전화 요금 및 문구비 포함\n근무시간 기록과 비용 항목별 청구서 1장",
+      "notAllowed": "임대료 및 주택담보대출 이자\n전화·인터넷 요금 중복 청구"
+    },
+    "au_car": {
+      "allowed": "고객 방문 또는 두 근무지 사이의 이동 거리로 차량당 최대 5,000km\n운행일지가 있으면 실제 차량 비용에 따라 초과분도 인정",
+      "notAllowed": "집과 직장 간 이동\n고용주가 제공한 차량"
+    },
+    "au_travel": {
+      "allowed": "업무상 항공료, 택시비 및 통행료\n숙박 출장 시 숙박비 및 식비",
+      "notAllowed": "출퇴근\n고용주에게 돌려받은 비용"
+    },
+    "au_clothing": {
+      "allowed": "로고가 있는 제복, 안전화 및 보호복\n해당 의류 세탁비",
+      "notAllowed": "정장 및 무늬 없는 검은색 바지"
+    },
+    "au_study": {
+      "allowed": "현재 업무에 필요한 수강료와 교재비",
+      "notAllowed": "HECS-HELP 금액 및 대출 상환액\n다른 직종으로 옮기기 위한 교육"
+    },
+    "au_tools": {
+      "allowed": "도구와 장비의 업무 사용분\n고가 물품은 매년 일부씩 공제",
+      "notAllowed": "고용주가 낸 비용\n보육비 및 벌금"
+    },
+    "au_union": {
+      "allowed": "노동조합비와 전문 단체 회비\n표준공제와 별도로 추가 인정",
+      "notAllowed": "친목회비"
+    },
+    "au_tax_agent": {
+      "allowed": "등록 세무 대리인 수수료\n세금 신고 프로그램",
+      "notAllowed": "과태료 및 ATO 부과 이자"
+    },
+    "au_super": {
+      "allowed": "본인 은행 계좌에서 본인 퇴직연금 기금에 납입한 금액\n기금이 공제 신청 의향서 접수를 확인한 경우",
+      "notAllowed": "급여 전환 납입금 및 고용주 부담분\n67세부터는 30일 내 40시간 근무하지 않으면 제외, 75세부터는 전면 제외"
+    },
+    "au_income_protection": {
+      "allowed": "일할 수 없을 때 급여 손실을 보장하는 보험",
+      "notAllowed": "생명보험 또는 중대질병보험\n퇴직연금에서 낸 보험료"
+    },
+    "au_investment_costs": {
+      "allowed": "주식 매입용 대출 이자\n계좌 관리 수수료",
+      "notAllowed": "최초 투자계획 수립 수수료"
+    },
+    "au_donations": {
+      "allowed": "DGR 자격이 있는 자선단체\n직장을 통한 기부",
+      "notAllowed": "경품 추첨권 및 크라우드펀딩\n가족에게 준 돈"
+    },
+    "au_political": {
+      "allowed": "등록 정당이나 무소속 정치인에게 낸 기부금과 회비",
+      "notAllowed": "사업체 명의 기부금"
+    },
+    "au_spouse_super": {
+      "allowed": "본인의 세후 소득으로 배우자 퇴직연금 기금에 납입한 금액",
+      "notAllowed": "이미 납입한 금액을 나누는 경우"
+    },
+    "au_benefits": {
+      "allowed": "기타 소득에도 포함한 JobSeeker, Youth Allowance 또는 Austudy",
+      "notAllowed": "Age Pension 및 가족 지원금"
+    },
+    "au_private_health": {
+      "allowed": "환급액을 미리 차감하지 않고 낸 입원 또는 추가 보장 보험료",
+      "notAllowed": "보험사가 이미 할인한 보험료\n평생건강보험 할증료 및 의료비"
+    },
+    "au_franking": {
+      "allowed": "배당금 명세서에 기재되고 기타 소득에도 포함한 세액공제액",
+      "notAllowed": "45일 미만 보유한 주식의 배당금"
+    },
+    "ca_basic": {
+      "allowed": "누구나 적용되며 고소득자는 공제액 감소",
+      "notAllowed": ""
+    },
+    "ca_employment": {
+      "allowed": "직장이 있는 모든 사람",
+      "notAllowed": ""
+    },
+    "ca_contributions": {
+      "allowed": "T4에 기재된 본인 납입금 중 기본분",
+      "notAllowed": ""
+    },
+    "ca_cpp": {
+      "allowed": "본인의 CPP 납입금 중 추가분",
+      "notAllowed": ""
+    },
+    "ca_spouse": {
+      "allowed": "소득이 적거나 없는 배우자",
+      "notAllowed": ""
+    },
+    "ca_eligible": {
+      "allowed": "배우자가 없을 때 함께 사는 자녀 1명",
+      "notAllowed": ""
+    },
+    "ca_age": {
+      "allowed": "65세 이상이며 소득이 높을수록 공제액 감소",
+      "notAllowed": ""
+    },
+    "ca_pension": {
+      "allowed": "사적연금 또는 RRIF 지급금",
+      "notAllowed": ""
+    },
+    "ca_disability": {
+      "allowed": "T2201 승인을 받은 사람 및 자녀가 넘겨준 공제액",
+      "notAllowed": ""
+    },
+    "ca_saskatchewan": {
+      "allowed": "18세 미만 자녀 1명당 적용\n본인은 65세부터 적용",
+      "notAllowed": ""
+    },
+    "ca_home_buyers": {
+      "allowed": "첫 주택을 구입한 해에 적용",
+      "notAllowed": ""
+    },
+    "ca_workers_benefit": {
+      "allowed": "급여나 사업 이익이 적은 19세 이상 근로자 또는 사업자\n낼 세금이 없어도 지급",
+      "notAllowed": ""
+    },
+    "ca_rrsp": {
+      "allowed": "본인 또는 배우자용 RRSP\n다음 해 첫 60일간 납입한 금액도 인정",
+      "notAllowed": "TFSA 입금액\nHome Buyers’ Plan 상환액"
+    },
+    "ca_fhsa": {
+      "allowed": "12월 31일까지 본인 FHSA에 납입한 금액",
+      "notAllowed": "RRSP에서 이전한 금액"
+    },
+    "ca_child_care": {
+      "allowed": "일하기 위해 이용한 어린이집, 아이돌보미 또는 당일 캠프 비용\n부부 중 소득이 더 적은 쪽이 청구",
+      "notAllowed": "학비 및 체육 강습비\n18세 미만 친족"
+    },
+    "ca_union": {
+      "allowed": "T4의 44번 칸 또는 영수증에 기재된 연회비",
+      "notAllowed": "가입비 및 면허 비용"
+    },
+    "ca_home_office": {
+      "allowed": "임대료, 전기료, 난방비, 인터넷 요금 중 업무 사용분\n고용주가 T2200에 서명한 경우",
+      "notAllowed": "주택담보대출 이자\n가구"
+    },
+    "ca_moving": {
+      "allowed": "새 직장이나 전일제 교육기관까지 거리가 40km 이상 가까워진 새집",
+      "notAllowed": "고용주에게 돌려받은 금액"
+    },
+    "ca_investment_costs": {
+      "allowed": "소득을 얻기 위해 빌린 돈의 이자\n과세 계좌 수수료",
+      "notAllowed": "RRSP, FHSA 또는 TFSA 수수료\n매매 수수료"
+    },
+    "ca_medical": {
+      "allowed": "치과 치료비, 처방약값, 안경 구입비 및 민간 건강보험료\n해당 연도에 끝나는 연속 12개월 중 선택",
+      "notAllowed": "헬스장 및 비타민\n보험으로 돌려받은 금액"
+    },
+    "ca_training": {
+      "allowed": "세액결정통지서 한도 내에서 수강료의 절반",
+      "notAllowed": "26세 미만 또는 65세 초과"
+    },
+    "ca_tuition": {
+      "allowed": "T2202 또는 해외 발급 증명서에 기재된 수업료",
+      "notAllowed": "교재비 및 주거비\n고용주 부담분"
+    },
+    "ca_student_loan": {
+      "allowed": "정부 학자금 대출 이자",
+      "notAllowed": "은행 대출 및 한도대출\n대출 원금 상환액"
+    },
+    "ca_accessibility": {
+      "allowed": "경사로, 안전 손잡이 및 문턱 없는 샤워실",
+      "notAllowed": "수리비 및 가전제품\n의료비로도 청구한 비용"
+    },
+    "ca_dividends": {
+      "allowed": "T5에 기재된 연방 세액공제액(12번 및 26번 칸)\n주 세액공제도 있지만 여기서는 계산하지 않음",
+      "notAllowed": "해외 배당금"
+    },
+    "ca_educator": {
+      "allowed": "교사나 유아교육 종사자가 직접 구입한 수업용품",
+      "notAllowed": "컴퓨터 및 가구\n학교에서 돌려받은 금액"
+    },
+    "ca_support_worker": {
+      "allowed": "고용주가 일상생활 지원 업무의 대가로 확인한 급여",
+      "notAllowed": "다른 업무의 급여"
+    },
+    "ca_donations": {
+      "allowed": "공식 영수증이 있는 등록 자선단체 기부금",
+      "notAllowed": "개인에게 준 돈\n경품 추첨권"
+    },
+    "ca_political": {
+      "allowed": "공식 영수증이 있는 연방 정당 및 후보자 기부금",
+      "notAllowed": "별도 세액공제가 적용되는 주 정당"
+    },
+    "de_work_lump": {
+      "allowed": "급여를 받는 모든 사람에게 청구한 근로 경비를 빼고 적용",
+      "notAllowed": ""
+    },
+    "de_special_lump": {
+      "allowed": "기부금, 보육비 등의 지출이 없는 모든 사람",
+      "notAllowed": ""
+    },
+    "de_single_parent": {
+      "allowed": "함께 사는 다른 성인이 없는 경우\n둘째부터 자녀 1명당 추가 공제",
+      "notAllowed": ""
+    },
+    "de_disability": {
+      "allowed": "실제 돌봄 비용 대신 통지서의 장애 정도에 따라 적용",
+      "notAllowed": ""
+    },
+    "de_carer": {
+      "allowed": "집에서 무보수로 돌보는 경우 요양등급별로 적용",
+      "notAllowed": ""
+    },
+    "de_students": {
+      "allowed": "집을 떠나 살며 직업교육을 받는 성년 자녀",
+      "notAllowed": ""
+    },
+    "de_children": {
+      "allowed": "절세액이 아동수당보다 크면 공제를 적용하고 아동수당은 상계",
+      "notAllowed": ""
+    },
+    "de_commute": {
+      "allowed": "사무실 출근일마다 편도 거리 1km 단위로 계산(1km 미만 버림)\n자가용은 한도 없음, 기차·버스·자전거는 최대 €4,500 또는 승차권 비용이 더 크면 실제 요금",
+      "notAllowed": "퇴근 거리\n재택근무일"
+    },
+    "de_home_office": {
+      "allowed": "주로 집에서 일한 날을 기록한 목록",
+      "notAllowed": "사무실에도 출근한 날(사무실에 본인 자리가 없는 경우 제외)"
+    },
+    "de_work_costs": {
+      "allowed": "노트북, 교육 과정, 입사 지원 및 출장 비용",
+      "notAllowed": "일상복\n고용주에게 돌려받은 금액"
+    },
+    "de_second_home": {
+      "allowed": "임대료, 관리비 및 주 1회 귀가 교통비",
+      "notAllowed": "부모님과 함께 사는 주 거주지에서 비용을 분담하지 않는 경우"
+    },
+    "de_union": {
+      "allowed": "정액공제 외에 추가로 인정되는 노동조합 회비",
+      "notAllowed": "전문 단체 회비(근로 경비에 포함)"
+    },
+    "de_pension": {
+      "allowed": "증명서 23번 항목의 본인 부담분",
+      "notAllowed": "고용주 부담분"
+    },
+    "de_basisrente": {
+      "allowed": "인증받은 기초연금에 낸 본인 납입금",
+      "notAllowed": "일반 개인연금"
+    },
+    "de_health": {
+      "allowed": "25번 항목의 법정 건강보험 또는 민간 건강보험 기본 보장분",
+      "notAllowed": "1인실 등 추가 보장분"
+    },
+    "de_care": {
+      "allowed": "증명서 26번 항목의 본인 부담분",
+      "notAllowed": "고용주 부담분"
+    },
+    "de_insurance": {
+      "allowed": "실업보험(27번 항목)\n배상책임보험, 상해보험, 장애보험 및 정기 생명보험",
+      "notAllowed": "가재보험, 법률비용보험 및 자기차량손해보험"
+    },
+    "de_church_tax": {
+      "allowed": "한 해 동안 납부한 금액에서 환급액을 뺀 금액",
+      "notAllowed": "단일세율로 과세되는 투자소득에 대한 교회세"
+    },
+    "de_childcare": {
+      "allowed": "계좌이체로 낸 어린이집, 아이돌보미 또는 방과 후 돌봄 비용",
+      "notAllowed": "식비, 수업료 및 체육 활동비\n현금 지급분"
+    },
+    "de_school": {
+      "allowed": "EU 또는 EEA 내 인가 사립학교",
+      "notAllowed": "기숙사비 및 식비\n대학교"
+    },
+    "de_first_training": {
+      "allowed": "첫 교육 과정의 수업료, 교재비 및 교통비",
+      "notAllowed": "이후 교육비(근로 경비에 포함)"
+    },
+    "de_medical": {
+      "allowed": "치과 치료비, 처방약값, 안경 구입비 및 요양시설 비용",
+      "notAllowed": "보험으로 보전받은 금액\n식이요법용 식품 및 이혼 비용"
+    },
+    "de_support": {
+      "allowed": "형편이 어려운 부모님이나 성년 자녀에게 은행으로 송금한 금액",
+      "notAllowed": "아동수당을 받는 자녀\n부양받는 사람의 소득 중 €624 초과분"
+    },
+    "de_household": {
+      "allowed": "계좌이체로 지급한 청소, 정원 관리 또는 돌봄 비용",
+      "notAllowed": "자재비\n현금 지급분"
+    },
+    "de_craftsmen": {
+      "allowed": "거주 주택 공사의 인건비와 출장비",
+      "notAllowed": "자재비 및 신축비\n공적 보조금을 받은 공사"
+    },
+    "de_energy": {
+      "allowed": "단열·창호·난방 공사비 전액을 3년간 매년 다시 입력\n지은 지 10년이 넘은 자가 주택",
+      "notAllowed": "임대 중인 주택\n공적 보조금을 받은 공사"
+    },
+    "de_donations": {
+      "allowed": "자선단체, 교회 및 재단",
+      "notAllowed": "스포츠클럽 회비\n복권"
+    },
+    "de_party": {
+      "allowed": "정당에 낸 기부금과 당비",
+      "notAllowed": "정당 외 선거운동 조직에 낸 기부금"
+    },
+    "fr_ten": {
+      "allowed": "급여를 받는 사람마다 개별 적용",
+      "notAllowed": ""
+    },
+    "fr_pension_ten": {
+      "allowed": "받은 연금과 부양료",
+      "notAllowed": ""
+    },
+    "fr_elder": {
+      "allowed": "소득이 많지 않은 경우 각자 적용",
+      "notAllowed": ""
+    },
+    "fr_family": {
+      "allowed": "첫째와 둘째는 각각 0.5단위, 셋째부터는 각각 1단위\n장애가 있거나 혼자 자녀를 키우면 추가 적용",
+      "notAllowed": ""
+    },
+    "fr_rebate": {
+      "allowed": "세액이 적은 모든 사람(décote)",
+      "notAllowed": ""
+    },
+    "fr_real_costs": {
+      "allowed": "공식 기준에 따른 통근비\n외부 식비, 작업복 및 교육비",
+      "notAllowed": "사유 없이 편도 40km를 초과한 거리\n고용주에게 돌려받은 금액"
+    },
+    "fr_home_help": {
+      "allowed": "집에서 받는 청소, 과외 또는 보육 서비스\n직접 고용한 첫해에는 최대 €3,000 추가",
+      "notAllowed": "현금 지급분\n청구서에서 이미 차감한 세액공제액\n정원 관리 €5,000, IT 지원 €3,000, 간단한 수리 €500 초과분"
+    },
+    "fr_childcare": {
+      "allowed": "어린이집, 등록 아이돌보미 또는 방과 후 돌봄",
+      "notAllowed": "식비\n1월 1일 기준 6세 이상 자녀"
+    },
+    "fr_plan": {
+      "allowed": "본인의 임의 납입금",
+      "notAllowed": "70세부터 낸 금액\n공제받지 않기로 선택한 납입금"
+    },
+    "fr_maintenance": {
+      "allowed": "다른 부모와 사는 자녀\n형편이 어려운 부모님 또는 판결에 따라 부양료를 받는 전 배우자",
+      "notAllowed": "공동 양육\n면접교섭 비용"
+    },
+    "fr_adult_child": {
+      "allowed": "형편이 어려운 자녀의 임대료와 식비 및 자녀에게 송금한 금액",
+      "notAllowed": "본인 신고서에 포함한 자녀"
+    },
+    "fr_union": {
+      "allowed": "근로자 및 연금 수급자 조합",
+      "notAllowed": "회비를 실제 근로 경비에 포함해 중복 청구하는 경우"
+    },
+    "fr_sme": {
+      "allowed": "현금으로 매입한 비상장기업 신주",
+      "notAllowed": "상장주식\n5년 이내에 다시 매도한 주식"
+    },
+    "fr_gifts_aid": {
+      "allowed": "취약계층에 무료 식사, 돌봄 또는 주거 제공\n가정폭력 피해자 지원",
+      "notAllowed": "대가를 받은 기부"
+    },
+    "fr_gifts": {
+      "allowed": "연구, 예술, 스포츠, 종교 및 기타 자선단체",
+      "notAllowed": "물품 구입비 및 경품 추첨권"
+    },
+    "fr_party": {
+      "allowed": "카드나 계좌이체로 낸 당비와 기부금",
+      "notAllowed": "현금 지급분"
+    },
+    "fr_care_home": {
+      "allowed": "신고서에 포함된 사람의 숙박비 및 돌봄 비용",
+      "notAllowed": "의료비\n부모님 비용(부양료에 포함)"
+    },
+    "nl_general": {
+      "allowed": "누구나 적용되며 소득이 높을수록 공제액 감소",
+      "notAllowed": ""
+    },
+    "nl_labour": {
+      "allowed": "급여 또는 사업 이익이 있는 사람",
+      "notAllowed": ""
+    },
+    "nl_parent": {
+      "allowed": "함께 사는 12세 미만 자녀가 있는 경우\n두 사람 중 소득이 더 적은 쪽만 적용",
+      "notAllowed": ""
+    },
+    "nl_elderly": {
+      "allowed": "국가연금 수급 연령부터 적용되며 고소득자는 공제액 감소",
+      "notAllowed": ""
+    },
+    "nl_elderly_single": {
+      "allowed": "독신자용 국가연금을 받는 사람",
+      "notAllowed": ""
+    },
+    "nl_self_employed": {
+      "allowed": "사업에 1,225시간 이상 종사한 경우\n신규 사업자는 추가 공제",
+      "notAllowed": ""
+    },
+    "nl_small_business": {
+      "allowed": "모든 사업 이익의 일부",
+      "notAllowed": ""
+    },
+    "nl_mortgage": {
+      "allowed": "거주 주택의 대출 이자\n대출 관련 공증료, 감정평가비 및 상담료",
+      "notAllowed": "대출 원금 상환액\n부동산 중개 수수료와 리모델링 비용"
+    },
+    "nl_commute": {
+      "allowed": "거리와 출근일 수에 따른 교통비 기준표 금액에서 고용주 지급액을 뺀 금액",
+      "notAllowed": "자동차 또는 자전거\n편도 10km 미만"
+    },
+    "nl_annuity": {
+      "allowed": "남은 납입 한도 내에서 연금 계좌나 연금보험에 낸 금액",
+      "notAllowed": "고용주를 통한 연금 납입금\n일반 저축"
+    },
+    "nl_disability": {
+      "allowed": "정기적으로 소득을 지급하는 민간보험",
+      "notAllowed": "일시금을 지급하는 보험\n고용주를 통해 낸 보험료"
+    },
+    "nl_medical": {
+      "allowed": "건강보험으로 보장되지 않는 치료",
+      "notAllowed": "건강보험료 및 자기부담금(eigen risico)\n돌려받을 수 있었던 금액"
+    },
+    "nl_medicine": {
+      "allowed": "처방약, 보청기 및 통원 교통비\n의사 처방에 따른 식이요법이나 가사 지원",
+      "notAllowed": "안경, 휠체어 및 전동스쿠터\n건강보험료"
+    },
+    "nl_gifts": {
+      "allowed": "ANBI 자격이 있는 자선단체에 이체한 금액",
+      "notAllowed": "현금 및 복권"
+    },
+    "nl_gifts_periodic": {
+      "allowed": "서면 약정에 따라 최소 5년간 매년 같은 금액 기부",
+      "notAllowed": "서명 전에 낸 기부금"
+    },
+    "nl_alimony": {
+      "allowed": "전 배우자에게 지급한 금액",
+      "notAllowed": "자녀 양육비\n변호사 비용"
+    },
+    "nl_weekend_care": {
+      "allowed": "시설에서 생활하는 자녀나 형제자매가 집에 와서 함께 지낸 일수",
+      "notAllowed": "돌려받은 비용"
+    },
+    "es_savings": {
+      "allowed": "별도 세율표에 따라 과세",
+      "notAllowed": "아직 상계하지 않은 손실"
+    },
+    "es_flat_costs": {
+      "allowed": "급여를 받는 모든 사람\n장애인은 추가 공제",
+      "notAllowed": ""
+    },
+    "es_work_cut": {
+      "allowed": "급여가 적고 다른 소득도 많지 않은 경우",
+      "notAllowed": ""
+    },
+    "es_joint": {
+      "allowed": "부부 또는 자녀가 있는 한부모",
+      "notAllowed": ""
+    },
+    "es_minimum": {
+      "allowed": "본인과 함께 사는 자녀 및 부모님, 본인 포함\n65세 이상이거나 장애가 있으면 추가 적용",
+      "notAllowed": ""
+    },
+    "es_low_wage": {
+      "allowed": "최저임금 수준의 급여",
+      "notAllowed": ""
+    },
+    "es_maternity": {
+      "allowed": "3세 미만 자녀 1명당 적용\n낼 세금이 없어도 지급",
+      "notAllowed": ""
+    },
+    "es_large_family": {
+      "allowed": "근로 중이거나 급여성 지원금을 받는 공식 다자녀가족 자격 보유자\n부모 모두 청구하면 절반씩 적용\n낼 세금이 없어도 지급",
+      "notAllowed": ""
+    },
+    "es_social": {
+      "allowed": "증명서에 기재된 본인 납입금",
+      "notAllowed": "고용주 납입금"
+    },
+    "es_union": {
+      "allowed": "노동조합 회비",
+      "notAllowed": "정당에 낸 당비"
+    },
+    "es_college": {
+      "allowed": "업무상 의무적으로 내야 하는 회비",
+      "notAllowed": "임의 가입 단체 및 교육 과정"
+    },
+    "es_legal": {
+      "allowed": "해고 또는 임금 청구 관련 변호사 비용",
+      "notAllowed": "이혼 등 개인 소송"
+    },
+    "es_pension": {
+      "allowed": "연금 또는 PPA에 낸 본인 납입금",
+      "notAllowed": "일반 생명보험 또는 저축성보험"
+    },
+    "es_company_plan": {
+      "allowed": "기업연금에 낸 본인 매칭 납입금과 급여에 포함된 고용주 부담금",
+      "notAllowed": "매칭 금액 초과분"
+    },
+    "es_maintenance": {
+      "allowed": "법원이 정한 지급액",
+      "notAllowed": "자녀 양육비\n자발적으로 지급한 금액"
+    },
+    "es_rent": {
+      "allowed": "계약을 맺고 거주하는 주택\n계좌이체 내역으로 증빙",
+      "notAllowed": "두 번째 주택이나 별장\n가족이 50km 이내에 주택을 소유한 경우"
+    },
+    "es_insulation": {
+      "allowed": "냉난방 수요를 줄이는 공사\n공사 전후 에너지 인증서",
+      "notAllowed": "현금 지급분\n화석연료 보일러"
+    },
+    "es_energy": {
+      "allowed": "에너지 사용량을 30% 줄이거나 A 또는 B 등급을 달성한 공사",
+      "notAllowed": "현금 지급분\n단열 공사로도 청구한 공사"
+    },
+    "es_building": {
+      "allowed": "건물 전체 에너지 효율 개선 공사비 중 본인 부담분",
+      "notAllowed": "현금 지급분\n본인 세대만 진행한 공사"
+    },
+    "es_solar": {
+      "allowed": "패널 및 함께 설치한 배터리",
+      "notAllowed": "현금 지급분\n에너지 효율 개선 공사로도 청구한 설비"
+    },
+    "es_electric_car": {
+      "allowed": "개인용으로 구입한 신차 중 전기차 또는 플러그인 차량",
+      "notAllowed": "중고차 및 회사 차량"
+    },
+    "es_charger": {
+      "allowed": "설치업체 인보이스가 있는 가정용 충전기",
+      "notAllowed": "사업용 충전기"
+    },
+    "es_startup": {
+      "allowed": "설립 초기 비상장기업의 신주",
+      "notAllowed": "상장주식\n가족 지분율이 40%를 초과하는 경우"
+    },
+    "es_old_mortgage": {
+      "allowed": "원금 상환액, 이자 및 연계 보험료",
+      "notAllowed": "2013년부터 구입한 주택\n2013년 전에 공제를 청구한 적이 없는 경우"
+    },
+    "es_donations": {
+      "allowed": "자선단체, 재단 및 대학교",
+      "notAllowed": "개인을 위한 기부금이나 크라우드펀딩"
+    },
+    "es_party": {
+      "allowed": "정당에 낸 당비",
+      "notAllowed": "노동조합비"
+    },
+    "es_regional": {
+      "allowed": "청년 임대료, 어린이집, 교과서, 출산 등 거주 지역에서 요건을 충족하는 세액공제",
+      "notAllowed": "다른 지역의 세액공제"
+    },
+    "es_nursery": {
+      "allowed": "인가 시설의 입소비, 보육료 및 식비",
+      "notAllowed": "바우처나 지원금으로 낸 금액\n한 달 중 일부 기간만 다닌 달"
+    },
+    "it_work": {
+      "allowed": "급여, 연금 또는 사업소득이 있는 모든 사람에게 적용되며 소득이 높을수록 공제액 감소",
+      "notAllowed": ""
+    },
+    "it_wedge": {
+      "allowed": "중간 소득층 근로자",
+      "notAllowed": ""
+    },
+    "it_spouse": {
+      "allowed": "소득이 적은 배우자 또는 법적 동반자",
+      "notAllowed": ""
+    },
+    "it_children": {
+      "allowed": "소득이 적은 자녀\n더 어린 자녀는 INPS가 대신 가족수당 지급",
+      "notAllowed": ""
+    },
+    "it_parents": {
+      "allowed": "함께 사는 소득이 적은 부모님과 조부모님",
+      "notAllowed": ""
+    },
+    "it_tenant": {
+      "allowed": "주 거주지의 등록된 임대차계약\n낼 세금이 없어도 지급",
+      "notAllowed": ""
+    },
+    "it_medical": {
+      "allowed": "영수증에 납세자 번호가 기재된 진료비, 검사비, 치과 치료비 및 약값\n부양가족도 포함",
+      "notAllowed": "요양시설 식비\n보험으로 돌려받은 금액"
+    },
+    "it_mortgage": {
+      "allowed": "주 거주지 대출 이자와 대출 공증료",
+      "notAllowed": "두 번째 주택\n매매계약 공증료"
+    },
+    "it_renovation": {
+      "allowed": "공사비 전액을 10년간 매년 다시 입력\n특별 계좌이체(bonifico parlante)로 지급한 경우",
+      "notAllowed": "본인 아파트의 일상적인 유지관리\n현금 및 카드 결제분"
+    },
+    "it_renovation_other": {
+      "allowed": "공사비 전액을 10년간 매년 다시 입력",
+      "notAllowed": "본인 아파트의 일상적인 유지관리\n현금 및 카드 결제분"
+    },
+    "it_furniture": {
+      "allowed": "개보수하는 주택용으로 구입한 금액 전액을 10년간 매년 다시 입력",
+      "notAllowed": "개보수하지 않은 경우\n현금 지급분"
+    },
+    "it_school": {
+      "allowed": "유치원부터 고등학교까지의 학비, 급식비, 현장학습비 및 통학버스비",
+      "notAllowed": "어린이집\n도서 및 문구류"
+    },
+    "it_creche": {
+      "allowed": "3세 미만 자녀의 보육료",
+      "notAllowed": "INPS에서 어린이집 지원금을 받은 해"
+    },
+    "it_sport": {
+      "allowed": "5-18세 자녀의 스포츠클럽, 체육관 또는 수영장 이용료",
+      "notAllowed": "의류 및 장비\n성인 체육 활동"
+    },
+    "it_university": {
+      "allowed": "국립대학 등록금\n사립대학은 전공별 연간 한도까지 인정",
+      "notAllowed": "임대료 및 도서 구입비"
+    },
+    "it_student_rent": {
+      "allowed": "100km 넘게 떨어진 다른 주의 대학에 다니는 학생의 임대차계약",
+      "notAllowed": "보증금, 관리비 및 중개 수수료"
+    },
+    "it_transport": {
+      "allowed": "월간 및 연간 정기권(가족 포함)",
+      "notAllowed": "일회용 승차권"
+    },
+    "it_insurance": {
+      "allowed": "사망 또는 영구장애 보장분",
+      "notAllowed": "자동차보험\n저축성보험"
+    },
+    "it_vet": {
+      "allowed": "반려동물 진료비, 수술비 및 약값",
+      "notAllowed": "반려동물 사료"
+    },
+    "it_carer": {
+      "allowed": "의사 진단서로 혼자 생활하기 어렵다고 확인된 사람을 돌보는 인력의 급여",
+      "notAllowed": "보육 및 청소"
+    },
+    "it_donations": {
+      "allowed": "카드나 계좌이체로 등록 자선단체(ETS)에 낸 기부금",
+      "notAllowed": "현금 지급분\n같은 기부금을 소득에서 공제한 경우"
+    },
+    "it_volunteers": {
+      "allowed": "카드나 계좌이체로 등록 자원봉사단체에 낸 기부금",
+      "notAllowed": "현금 지급분"
+    },
+    "it_aid": {
+      "allowed": "인정 단체 및 정부 모금 활동",
+      "notAllowed": "현금 지급분"
+    },
+    "it_party": {
+      "allowed": "카드나 계좌이체로 등록 정당에 낸 금액",
+      "notAllowed": "현금 지급분\n노동조합 회비"
+    },
+    "it_pension_fund": {
+      "allowed": "본인과 고용주가 연금기금에 납입한 금액",
+      "notAllowed": "고용주가 급여에서 이미 공제한 금액"
+    },
+    "it_contributions": {
+      "allowed": "자영업자 INPS 보험료, 임의 납입금 및 대학 재학 기간 추납액",
+      "notAllowed": "급여에서 이미 공제된 INPS 보험료"
+    },
+    "it_domestic": {
+      "allowed": "청소부, 보모, 간병인에 대해 고용주가 낸 INPS 몫",
+      "notAllowed": "그들의 급여"
+    },
+    "it_church": {
+      "allowed": "인정된 교회의 성직자 기금에 낸 기부",
+      "notAllowed": "현금으로 낸 헌금"
+    },
+    "pt_specific": {
+      "allowed": "급여나 연금이 있는 모든 사람, 또는 본인 부담 보험료가 더 클 때는 그 금액",
+      "notAllowed": ""
+    },
+    "pt_subsistence": {
+      "allowed": "최저임금 수준의 소득",
+      "notAllowed": ""
+    },
+    "pt_jovem": {
+      "allowed": "근로소득의 일부, 해당 연차에 따라",
+      "notAllowed": ""
+    },
+    "pt_children": {
+      "allowed": "25세까지 자녀 1명당, 어린 자녀는 더 많이",
+      "notAllowed": ""
+    },
+    "pt_parents": {
+      "allowed": "최저 연금을 받으며 함께 사는 부모와 조부모",
+      "notAllowed": ""
+    },
+    "pt_disability": {
+      "allowed": "본인 또는 가족, 장애 정도 60% 이상",
+      "notAllowed": ""
+    },
+    "pt_general": {
+      "allowed": "청구서에 본인 NIF가 있는 슈퍼마켓, 전기, 수도, 통신, 연료, 의류 지출",
+      "notAllowed": "NIF가 없는 청구서\n사업용 구매"
+    },
+    "pt_health": {
+      "allowed": "병원, 치과, 약국, 건강보험",
+      "notAllowed": "보험사가 돌려준 금액\n처방전 없이 구입한 부가세 23% 품목"
+    },
+    "pt_education": {
+      "allowed": "어린이집, 학교, 대학 수업료, 교과서, 학교 급식",
+      "notAllowed": "문구류와 컴퓨터"
+    },
+    "pt_student_rent": {
+      "allowed": "25세까지 학생, 집에서 50km 넘게 떨어진 곳, 학생용 임대차 계약",
+      "notAllowed": "본인 집에 대해 함께 청구하는 월세"
+    },
+    "pt_rent": {
+      "allowed": "거주하는 집의 등록된 임대차 계약",
+      "notAllowed": "두 번째 집\n보조금으로 지급된 부분"
+    },
+    "pt_loan": {
+      "allowed": "2011년 말까지 체결한 주택 대출",
+      "notAllowed": "대출 원금 상환액\n그 이후 체결한 대출"
+    },
+    "pt_invoice_vat": {
+      "allowed": "음식점, 정비소, 미용실, 헬스장, 동물병원, 교통 정기권에 대해 e-Fatura에 표시된 금액",
+      "notAllowed": "가격 자체\nNIF가 없는 청구서"
+    },
+    "pt_ppr": {
+      "allowed": "PPR에 직접 낸 납입금",
+      "notAllowed": "은퇴 후 납입금"
+    },
+    "pt_care_home": {
+      "allowed": "소득이 적은 본인 또는 가족을 위한 요양원, 주간보호센터, 방문 돌봄",
+      "notAllowed": "치료비: 의료비에 해당"
+    },
+    "pt_alimony": {
+      "allowed": "법원 또는 승인된 합의로 정한 지급액",
+      "notAllowed": "함께 청구하는 자녀"
+    },
+    "pt_domestic": {
+      "allowed": "사회보장에 신고한 급여",
+      "notAllowed": "신고하지 않은 급여"
+    },
+    "pt_donations": {
+      "allowed": "사회, 문화, 종교 단체에 낸 금전",
+      "notAllowed": "물품\n공식 목록에 없는 단체"
+    },
+    "pt_disability_education": {
+      "allowed": "본인 또는 자녀의 학교 및 재활 비용, 장애 정도 60% 이상",
+      "notAllowed": "보조금으로 지급된 금액"
+    },
+    "pt_union": {
+      "allowed": "노동조합 조합원 회비",
+      "notAllowed": "전문직 협회 회비"
+    },
+    "pt_order": {
+      "allowed": "직업상 필요한 회비, 정액공제를 넘을 때",
+      "notAllowed": "임의 단체"
+    },
+    "pt_self_social": {
+      "allowed": "본인 부담 보험료, 수입의 10분의 1을 넘는 부분",
+      "notAllowed": "급여에서 공제된 보험료"
+    },
+    "id_free": {
+      "allowed": "본인, 배우자, 부양가족 최대 3명",
+      "notAllowed": ""
+    },
+    "id_job": {
+      "allowed": "정규 직업이 있는 모든 사람(biaya jabatan)",
+      "notAllowed": ""
+    },
+    "id_pension": {
+      "allowed": "BPJS Ketenagakerjaan 두 보험료의 본인 부담분, BPA1 기준",
+      "notAllowed": "BPJS Kesehatan\n고용주 부담분"
+    },
+    "id_own_pension": {
+      "allowed": "급여와 연계해 인가된 연금기금(DPLK)에 낸 납입금",
+      "notAllowed": "생명보험\nBPA1에 이미 표시된 금액"
+    },
+    "id_zakat": {
+      "allowed": "BAZNAS 또는 등록된 LAZ를 통해 낸 소득·재산 자카트, 영수증 필요",
+      "notAllowed": "인팍과 세데카\n사람에게 직접 준 자카트 또는 BPA1에 이미 있는 자카트"
+    },
+    "id_religious": {
+      "allowed": "DJP 목록에 있는 기독교, 가톨릭, 불교, 힌두교, 유교 단체",
+      "notAllowed": "자발적 기부\n목록에 없는 단체"
+    },
+    "ph_pera": {
+      "allowed": "올해 사용하는 PERA 증명서(Form 2337)의 납입액",
+      "notAllowed": "Pag-IBIG MP2\n일반 기금과 보험"
+    },
+    "ph_bonus": {
+      "allowed": "13개월 급여, 상여금 및 기타 수당, 비과세 한도까지",
+      "notAllowed": "정기 급여"
+    },
+    "ph_contributions": {
+      "allowed": "본인 의무 납부액, 공무원은 GSIS",
+      "notAllowed": "MP2 및 기타 임의 저축\n고용주 부담분"
+    },
+    "ph_union": {
+      "allowed": "급여에서 공제된 회비",
+      "notAllowed": "전문직 단체 회비"
+    },
+    "ph_small_benefits": {
+      "allowed": "BIR 한도(de minimis) 안의 쌀, 유니폼, 의료 등 유사 수당",
+      "notAllowed": "한도를 넘는 부분"
+    },
+    "ph_donations": {
+      "allowed": "사업체가 낸 인가된 자선단체, 교회, 학교 기부",
+      "notAllowed": "개인에게 준 선물\n인가받지 않은 단체"
+    },
+    "ph_standard": {
+      "allowed": "영수증 없이 매출의 정해진 비율",
+      "notAllowed": ""
+    },
+    "ph_flat_free": {
+      "allowed": "급여 없이 8% 세율을 적용받는 모든 사람",
+      "notAllowed": ""
+    },
+    "pl_costs": {
+      "allowed": "일하는 모든 사람\n다른 도시에 살면 더 많이",
+      "notAllowed": ""
+    },
+    "pl_free_pay": {
+      "allowed": "근로 또는 위임 계약 급여, 연 한도까지",
+      "notAllowed": ""
+    },
+    "pl_child_relief": {
+      "allowed": "자녀 1명당, 셋째부터 더 많이\n쓰지 못한 부분은 낸 보험료 한도까지 환급",
+      "notAllowed": ""
+    },
+    "pl_social": {
+      "allowed": "PIT-11에 기재된 본인 부담분",
+      "notAllowed": "고용주 부담분\n건강보험료 9%"
+    },
+    "pl_own_social": {
+      "allowed": "본인을 위한 ZUS 납부액",
+      "notAllowed": "직원을 위한 보험료: 경비에 해당"
+    },
+    "pl_own_health": {
+      "allowed": "본인 ZUS 납부액 중 건강보험 부분",
+      "notAllowed": "민간 건강보험"
+    },
+    "pl_author": {
+      "allowed": "창작 활동에 대해 PIT-11에 기재된 50% 경비\n비과세 급여와 한도 공통",
+      "notAllowed": "저작권 양도가 없는 업무"
+    },
+    "pl_tickets": {
+      "allowed": "업무용 기명 버스, 기차, 시내 정기권 중 정액 경비보다 비쌀 때",
+      "notAllowed": "연료와 1회권"
+    },
+    "pl_union": {
+      "allowed": "직접 또는 급여에서 낸 노동조합 회비",
+      "notAllowed": "다른 단체에 낸 회비"
+    },
+    "pl_ikze": {
+      "allowed": "IKZE 연금 계좌에 직접 낸 납입금",
+      "notAllowed": "IKE와 PPK"
+    },
+    "pl_internet": {
+      "allowed": "청구서에 기재된 가정용 또는 모바일 인터넷\n2년 연속, 평생 1회",
+      "notAllowed": "공유기와 설치비"
+    },
+    "pl_thermo": {
+      "allowed": "본인 소유 주택의 단열, 창문, 히트펌프, 태양광 패널",
+      "notAllowed": "가스보일러와 에어컨\n보조금으로 지급된 금액"
+    },
+    "pl_rehab": {
+      "allowed": "치료, 재활 체류, 의료기기",
+      "notAllowed": "가전제품\n환급받은 비용"
+    },
+    "pl_medicines": {
+      "allowed": "전문의가 권장한 의약품\n매월 처음 100 zł는 제외",
+      "notAllowed": "전문의 권고 없는 의약품"
+    },
+    "pl_mortgage": {
+      "allowed": "2002년부터 2006년 사이에 받은 대출",
+      "notAllowed": "2007년 이후 대출\n대출 원금 상환액"
+    },
+    "pl_donations": {
+      "allowed": "자선단체와 교구에 계좌이체\n헌혈, 공식 리터당 금액 기준",
+      "notAllowed": "현금 및 개인에게 준 선물"
+    },
+    "pl_church_care": {
+      "allowed": "교회의 돌봄 사업을 위한 기부, 사용 보고서 포함",
+      "notAllowed": "예배를 위한 기부"
+    },
+    "se_capital": {
+      "allowed": "은행 이자, 배당금, 매각 차익",
+      "notAllowed": "ISK 계좌: 연간 표준소득만 인정"
+    },
+    "se_basic": {
+      "allowed": "소득이 있는 모든 사람\n고령자는 더 많이",
+      "notAllowed": ""
+    },
+    "se_job": {
+      "allowed": "일에서 얻은 급여 또는 이익",
+      "notAllowed": ""
+    },
+    "se_pension_fee": {
+      "allowed": "납부한 연금 보험료 전액",
+      "notAllowed": ""
+    },
+    "se_earned": {
+      "allowed": "연간 소액을 넘는 소득",
+      "notAllowed": ""
+    },
+    "se_region": {
+      "allowed": "북부 및 내륙 지자체",
+      "notAllowed": ""
+    },
+    "se_travel": {
+      "allowed": "정기권, 또는 하루 2시간을 절약할 때 본인 자동차",
+      "notAllowed": "집에 있던 날\n주차"
+    },
+    "se_work_costs": {
+      "allowed": "직업상 필요한 도구, 보호복, 면허",
+      "notAllowed": "평상복, 책상, 전화기\n고용주가 제공한 것"
+    },
+    "se_away": {
+      "allowed": "50km 넘게 떨어진 근무지의 숙박비와 식비\n주 1회 귀가",
+      "notAllowed": "가족의 방문"
+    },
+    "se_business_trips": {
+      "allowed": "본인 자동차, 숙박 출장일",
+      "notAllowed": "고용주가 비용을 낸 출장"
+    },
+    "se_pension": {
+      "allowed": "본인 연금보험 또는 IPS 계좌",
+      "notAllowed": "ISK 저축\n고용주가 연금에 납입하는 경우, 사업상 허용 한도를 넘는 금액"
+    },
+    "se_support": {
+      "allowed": "합의했거나 법원이 정한 정기 부양비",
+      "notAllowed": "자녀 양육비"
+    },
+    "se_interest": {
+      "allowed": "주택담보대출, 담보 자동차 대출, 상장 주식 담보 대출",
+      "notAllowed": "무담보 대출\n학자금 대출"
+    },
+    "se_unemployment": {
+      "allowed": "a-kassa에 내는 회비",
+      "notAllowed": "노동조합비와 소득보험"
+    },
+    "se_gifts": {
+      "allowed": "Skatteverket가 승인한 자선단체에 1회 200 kr 이상 낸 금전",
+      "notAllowed": "물품\n승인받지 않은 단체"
+    },
+    "se_rut": {
+      "allowed": "청소, 정원 관리, 이사, 보육 인건비",
+      "notAllowed": "자재와 교통비\n현금"
+    },
+    "se_rot": {
+      "allowed": "본인 소유 주택의 수리와 증축 인건비",
+      "notAllowed": "자재\n임차한 집"
+    },
+    "se_solar": {
+      "allowed": "본인 소유 주택의 패널 인건비와 자재비",
+      "notAllowed": "새 두꺼비집"
+    },
+    "se_charger": {
+      "allowed": "태양광 패널과 함께 설치한 배터리 또는 자동차 충전기의 인건비와 자재비",
+      "notAllowed": "태양광 패널 없는 배터리"
+    },
+    "no_savings": {
+      "allowed": "소득신고서에 미리 입력된 은행 예금 이자",
+      "notAllowed": "낸 이자"
+    },
+    "no_dividends": {
+      "allowed": "주식 배당금과 차익에서 손실을 뺀 금액",
+      "notAllowed": "찾지 않은 주식저축계좌의 자금"
+    },
+    "no_allowance": {
+      "allowed": "노르웨이에 사는 모든 사람",
+      "notAllowed": ""
+    },
+    "no_flat": {
+      "allowed": "실제 근로 경비 대신 급여 또는 연금의 일정 비율",
+      "notAllowed": ""
+    },
+    "no_north": {
+      "allowed": "Finnmark와 Nord-Troms, 낮은 세율도 적용",
+      "notAllowed": ""
+    },
+    "no_young": {
+      "allowed": "시범 사업 추첨 대상자, 급여가 높을수록 적게",
+      "notAllowed": ""
+    },
+    "no_pension": {
+      "allowed": "공적 노령연금, 연금이 늘수록 감소",
+      "notAllowed": ""
+    },
+    "no_interest": {
+      "allowed": "주택담보, 학자금, 자동차, 소비자 대출과 주택협동조합 대출 중 본인 몫",
+      "notAllowed": "대출 원금 상환액\n채권 추심 수수료"
+    },
+    "no_childcare": {
+      "allowed": "유치원, 방과 후 돌봄, 보모",
+      "notAllowed": "식비\n스포츠 및 방학 캠프"
+    },
+    "no_ips": {
+      "allowed": "12월 31일까지 IPS 계좌에 직접 낸 납입금",
+      "notAllowed": "일반 펀드 및 주식 계좌"
+    },
+    "no_donations": {
+      "allowed": "승인된 단체에 낸 금전, 1년에 단체당 500 kr 이상",
+      "notAllowed": "물품\n단체가 신고하지 않은 기부"
+    },
+    "no_work_costs": {
+      "allowed": "최저 공제를 넘을 때의 도구, 작업복, 재택 사무실, 이직 이사 비용",
+      "notAllowed": "새 학위 공부\n출퇴근: 별도 항목이 있음"
+    },
+    "no_union": {
+      "allowed": "단체협약이 있는 노동조합에 낸 회비",
+      "notAllowed": "두 번째 노동조합의 두 번째 한도"
+    },
+    "no_travel": {
+      "allowed": "교통수단과 관계없이 최단 경로\n하루 2시간을 절약하는 자동차는 연 3,300 kr 초과 통행료와 페리",
+      "notAllowed": "주차\n편도 2.5km 미만"
+    },
+    "no_lodging": {
+      "allowed": "일 때문에 숙박하는 곳의 월세, 전기, 식비",
+      "notAllowed": "고용주가 부담한 비용\n한 곳에서 24개월 초과"
+    },
+    "no_work_pension": {
+      "allowed": "급여에서 공제된 본인 부담분",
+      "notAllowed": "고용주가 낸 금액"
+    },
+    "no_bsu": {
+      "allowed": "12월 31일까지의 납입금, 33세가 되는 해까지",
+      "notAllowed": "주택을 소유한 해\n계좌에서 발생한 이자"
+    },
+    "dk_savings": {
+      "allowed": "은행과 빌려준 대출에서 받은 이자",
+      "notAllowed": "배당금: 별도 항목이 있음"
+    },
+    "dk_dividends": {
+      "allowed": "주식 배당금과 양도차익",
+      "notAllowed": "aktiesparekonto: 별도 세금이 있음"
+    },
+    "dk_personal": {
+      "allowed": "모든 사람, 쓰지 않은 부분은 배우자에게 이전",
+      "notAllowed": ""
+    },
+    "dk_employment": {
+      "allowed": "근로하는 모든 사람, 급여와 연금으로 계산",
+      "notAllowed": ""
+    },
+    "dk_job": {
+      "allowed": "연간 일정액을 넘게 일하는 모든 사람",
+      "notAllowed": ""
+    },
+    "dk_single_parent": {
+      "allowed": "일하는 한부모",
+      "notAllowed": ""
+    },
+    "dk_senior": {
+      "allowed": "연금 수령 연령 직전 몇 해 동안 일하는 사람",
+      "notAllowed": ""
+    },
+    "dk_pension_extra": {
+      "allowed": "본인과 직장이 연금에 내는 금액의 일정 비율",
+      "notAllowed": ""
+    },
+    "dk_commute_extra": {
+      "allowed": "소득이 낮은 사람, 통근 공제에 더해",
+      "notAllowed": ""
+    },
+    "dk_interest_relief": {
+      "allowed": "연간 한도까지 낸 순이자",
+      "notAllowed": ""
+    },
+    "dk_green": {
+      "allowed": "자녀 2명까지와 연금 수급자, 소득이 낮은 경우",
+      "notAllowed": ""
+    },
+    "dk_pension": {
+      "allowed": "ratepension에 직접 낸 납입금",
+      "notAllowed": "Aldersopsparing\n급여에서 이미 납입된 금액"
+    },
+    "dk_interest": {
+      "allowed": "주택담보, 은행, 카드, 학자금 대출",
+      "notAllowed": "대출 원금 상환액\n세금 체납 이자"
+    },
+    "dk_commuting": {
+      "allowed": "근무한 날마다, 왕복 24km 초과, 모든 교통수단",
+      "notAllowed": "집에 있거나 아픈 날\n회사 차량"
+    },
+    "dk_union": {
+      "allowed": "노동조합이 신고한 일반 회비",
+      "notAllowed": "a-kasse에 해당하는 부분"
+    },
+    "dk_akasse": {
+      "allowed": "A-kasse, efterløn, fleksydelse",
+      "notAllowed": "노동조합비"
+    },
+    "dk_services": {
+      "allowed": "디지털로 결제한 청소, 재택 보육, 정원 관리 인건비",
+      "notAllowed": "자재\n현금"
+    },
+    "dk_renovation": {
+      "allowed": "부가세 등록 업체가 한 단열, 창문, 히트펌프 인건비",
+      "notAllowed": "자재와 신축\n공공 보조금을 받은 공사"
+    },
+    "dk_exercise": {
+      "allowed": "30세 이상일 때 상업 헬스장, 요가, 음악 수업",
+      "notAllowed": "스포츠 클럽\n보조금을 받는 야간 강좌"
+    },
+    "dk_work_costs": {
+      "allowed": "직무 능력을 유지하는 강좌와 전문 서적",
+      "notAllowed": "평상복과 식비\n추가 교육"
+    },
+    "dk_travel": {
+      "allowed": "임시 근무지에서 24시간 이상 지낼 때의 식비와 숙박비",
+      "notAllowed": "당일 출장\n고용주가 부담한 비용"
+    },
+    "dk_child_support": {
+      "allowed": "서면 합의에 따른 지급액 중 월 정액을 넘는 부분",
+      "notAllowed": "본인에게 등록된 자녀"
+    },
+    "dk_spouse_support": {
+      "allowed": "별거 또는 이혼 후 지급액",
+      "notAllowed": "함께 사는 동안의 지급액"
+    },
+    "dk_charity": {
+      "allowed": "본인 CPR 번호를 보유한 승인된 자선단체와 종교 단체",
+      "notAllowed": "회비\n구매"
+    },
+    "tr_contributions": {
+      "allowed": "임금을 받는 모든 사람, 연간 상한까지",
+      "notAllowed": ""
+    },
+    "tr_minimum_wage": {
+      "allowed": "임금을 받는 모든 사람의 최저임금에 대한 세금",
+      "notAllowed": ""
+    },
+    "tr_disability": {
+      "allowed": "장애 정도에 따라, 본인 또는 부양가족\n프리랜서 직업에도 적용, 장부를 완전히 쓰는 상인은 제외",
+      "notAllowed": ""
+    },
+    "tr_rent_free": {
+      "allowed": "주택 임대료 수입, 1인당 1회\n상점이나 사무실은 제외",
+      "notAllowed": ""
+    },
+    "tr_rent_costs": {
+      "allowed": "영수증 없이 임대료의 정해진 비율",
+      "notAllowed": ""
+    },
+    "tr_insurance": {
+      "allowed": "본인, 배우자, 자녀의 건강, 상해, 사망 또는 장해 보장",
+      "notAllowed": "개인연금(BES)\n다음 해 보장분"
+    },
+    "tr_life": {
+      "allowed": "본인, 배우자, 자녀의 보험료",
+      "notAllowed": "개인연금(BES)"
+    },
+    "tr_union": {
+      "allowed": "급여명세서 또는 노동조합 영수증에 기재된 회비",
+      "notAllowed": "다른 단체의 회비"
+    },
+    "tr_education": {
+      "allowed": "청구서가 있는 사립학교, 어린이집, 강좌, 도서, 통학 버스",
+      "notAllowed": "국립 및 재단 대학 수업료\n해외 학교"
+    },
+    "tr_health": {
+      "allowed": "청구서가 있는 진찰, 검사, 수술, 약, 안경과 렌즈",
+      "notAllowed": "해외 치료"
+    },
+    "tr_donations": {
+      "allowed": "공공기관, 공익 단체, 면세 재단",
+      "notAllowed": "기타 단체\n개인에게 준 선물"
+    },
+    "tr_donations_full": {
+      "allowed": "Kızılay 또는 Yeşilay에 낸 현금\n공립학교, 병원, AFAD 모금",
+      "notAllowed": "사립학교와 병원\n민간 모금"
+    },
+    "tr_bagkur": {
+      "allowed": "해당 연도에 본인 몫으로 낸 보험료",
+      "notAllowed": "아직 내지 않은 보험료"
+    },
+    "tr_export": {
+      "allowed": "해외 고객을 위한 소프트웨어, 디자인, 엔지니어링, 데이터 작업의 이익 중 기한 내에 튀르키예로 들여온 금액",
+      "notAllowed": "튀르키예에서 이용한 서비스"
+    },
+    "ua_rent": {
+      "allowed": "부동산 임대료, 새로 낮아진 세율 적용",
+      "notAllowed": "세율이 바뀌기 전에 받은 임대료"
+    },
+    "ua_rent_before": {
+      "allowed": "예전 세율이 적용되던 때 받은 부동산 임대료",
+      "notAllowed": "그 이후에 받은 임대료"
+    },
+    "ua_benefit": {
+      "allowed": "소득 증명서에 기재된, 고용주가 매달 과세하지 않은 금액",
+      "notAllowed": "동시에 두 고용주"
+    },
+    "ua_education": {
+      "allowed": "본인 또는 가까운 가족의 우크라이나 유치원, 학교, 전문대, 대학 학비",
+      "notAllowed": "해외 학교\n기숙사와 추가 강좌"
+    },
+    "ua_mortgage": {
+      "allowed": "주 거주 주택 대출의 이자, 100 m²를 넘으면 100 m²에 해당하는 부분만",
+      "notAllowed": "대출 원금 상환액\n두 번째 집\n10년 차 이후"
+    },
+    "ua_life": {
+      "allowed": "5년 이상 본인 생명보험, 연금기금 또는 연금 예금",
+      "notAllowed": "의료, 자동차, 여행 보험"
+    },
+    "ua_life_family": {
+      "allowed": "배우자, 부모 또는 자녀의 보험과 연금 납입금",
+      "notAllowed": "의료, 자동차, 여행 보험"
+    },
+    "ua_rent_home": {
+      "allowed": "정식 계약으로 임차한 집",
+      "notAllowed": "국가가 주거비를 지급하는 경우"
+    },
+    "ua_housing": {
+      "allowed": "국가 저렴한 주택 프로그램에 따른 주택 비용",
+      "notAllowed": "이자만 인정되는 єОселя\n일반 주택 구입"
+    },
+    "ua_fertility": {
+      "allowed": "본인 또는 배우자가 낸 보조생식 비용",
+      "notAllowed": "약과 기타 치료"
+    },
+    "ua_adoption": {
+      "allowed": "입양을 위한 국가 서비스와 수수료",
+      "notAllowed": "기타 비용"
+    },
+    "ua_vehicle": {
+      "allowed": "가스 또는 바이오 연료로 개조한 본인 자동차",
+      "notAllowed": "전기 개조\n자동차 구입 또는 수리"
+    },
+    "ua_donations": {
+      "allowed": "비영리단체 등록부에 있는 단체에 낸 금전 또는 물품",
+      "notAllowed": "자원봉사자 개인 카드\nUNITED24와 국립은행 계좌"
+    },
+    "br_flat": {
+      "allowed": "모든 사람, 다른 모든 공제를 대신해",
+      "notAllowed": ""
+    },
+    "br_dependants": {
+      "allowed": "본인이 부양하는 사람 1명당, 완전 모델에서",
+      "notAllowed": ""
+    },
+    "br_senior": {
+      "allowed": "65세가 되는 달부터 모든 연금의 일부",
+      "notAllowed": ""
+    },
+    "br_reduction": {
+      "allowed": "소득이 낮은 경우, 연간 한도 아래에서는 세금 전액",
+      "notAllowed": ""
+    },
+    "br_inss": {
+      "allowed": "급여에서 공제되었거나 직접 낸 사회보장",
+      "notAllowed": "13번째 급여의 INSS\n가사 근로자의 INSS"
+    },
+    "br_health": {
+      "allowed": "의사, 치과, 심리상담사, 병원, 검사, 건강보험",
+      "notAllowed": "병원 청구서 밖의 약과 백신\n보험이 돌려준 금액"
+    },
+    "br_education": {
+      "allowed": "학교, 대학, 기술 과정, 대학원 학비",
+      "notAllowed": "어학, 음악, 스포츠 수업\n도서, 교복, 시험 준비 과정"
+    },
+    "br_pension": {
+      "allowed": "PGBL 납입금 또는 직장 플랜의 본인 부담분\nINSS나 공무원 제도에도 납입하거나 그 연금을 받는 경우에만",
+      "notAllowed": "VGBL\n고용주 부담분"
+    },
+    "br_alimony": {
+      "allowed": "법원 또는 공정증서로 정한 금액",
+      "notAllowed": "자발적 지급\n부양가족으로도 청구하는 자녀"
+    },
+    "br_funds": {
+      "allowed": "아동과 노인을 위한 공식 기금\n승인된 문화 및 재활용 프로젝트",
+      "notAllowed": "자선단체에 직접 낸 기부\n정당\nRouanet 법 26조 프로젝트, 일부만 인정"
+    },
+    "br_sport": {
+      "allowed": "체육부가 승인한 프로젝트",
+      "notAllowed": "클럽 회비"
+    },
+    "mx_exempt": {
+      "allowed": "성탄 보너스, 휴가 수당, 이익 배분, 초과근무 수당 중 면세 부분",
+      "notAllowed": "정상 급여"
+    },
+    "mx_blind": {
+      "allowed": "실제 비용을 청구하지 않는 모든 사람",
+      "notAllowed": ""
+    },
+    "mx_dividends": {
+      "allowed": "멕시코 기업의 배당금\n10%가 추가로 최종 원천징수되므로 제외하세요",
+      "notAllowed": "별도로 과세되는 상장 주식 차익"
+    },
+    "mx_predial": {
+      "allowed": "임대하는 부동산의 predial",
+      "notAllowed": "기타 비용: 정액 35%에 포함"
+    },
+    "mx_medical": {
+      "allowed": "의사, 치과, 심리상담사, 영양사, 병원, 검사\n카드 또는 계좌이체로 결제, CFDI 필요",
+      "notAllowed": "약국에서 산 약\n현금 결제 또는 보험이 지급한 금액"
+    },
+    "mx_glasses": {
+      "allowed": "CFDI에 렌즈가 기재된 처방 안경",
+      "notAllowed": "선글라스"
+    },
+    "mx_insurance": {
+      "allowed": "본인 또는 가족을 위한 의료 보장 보험료",
+      "notAllowed": "생명보험과 자동차보험"
+    },
+    "mx_mortgage": {
+      "allowed": "대출기관의 연간 명세서에 기재된 실질 이자",
+      "notAllowed": "원금 상환액과 명목 이자\n임대하는 집\n750,000 UDIS(약 $650만)를 넘는 대출 부분"
+    },
+    "mx_bus": {
+      "allowed": "학교가 모든 학생에게 요금을 받는 버스",
+      "notAllowed": "선택 이동 수단과 휘발유"
+    },
+    "mx_funeral": {
+      "allowed": "가까운 친족의 장례",
+      "notAllowed": "사용 전에 미리 납부한 상품"
+    },
+    "mx_donations": {
+      "allowed": "SAT 목록의 단체(donatarias autorizadas)\n한도는 전년도 소득 기준이며 여기서는 올해 소득으로 대신함",
+      "notAllowed": "개인에게 준 선물"
+    },
+    "mx_tuition": {
+      "allowed": "RVOE가 있는 학교의 preescolar부터 bachillerato까지 월 수업료",
+      "notAllowed": "등록금, 도서, 교복\n대학"
+    },
+    "mx_retirement": {
+      "allowed": "Afore의 장기 임의 저축 또는 개인 은퇴 플랜",
+      "notAllowed": "고용주 납입금\n65세 전에 인출할 수 있는 저축"
+    },
+    "mx_savings": {
+      "allowed": "185조에 따른 계좌, 보험, 펀드",
+      "notAllowed": "일반 저축"
+    },
+    "mx_disability": {
+      "allowed": "50% 이상 장애 증명서가 있는 치료, 간병, 기기",
+      "notAllowed": "장애가 명시되지 않은 청구서"
+    },
+    "in_standard": {
+      "allowed": "급여나 연금이 있는 모든 사람",
+      "notAllowed": ""
+    },
+    "in_repairs": {
+      "allowed": "수리와 보험 명목으로 집을 임대하는 모든 사람",
+      "notAllowed": ""
+    },
+    "in_disability": {
+      "allowed": "증명서가 있는 본인 또는 부양 친족",
+      "notAllowed": ""
+    },
+    "in_rebate": {
+      "allowed": "저소득: 연간 한도 아래에서는 세금 없음, 새 제도에서 한도가 더 높음",
+      "notAllowed": ""
+    },
+    "in_savings": {
+      "allowed": "EPF, PPF, ELSS, NSC, Sukanya, 5년 세금 절감 예금\n생명보험, 자녀 2명의 수업료, 주택대출 원금",
+      "notAllowed": "고용주의 EPF 부담분\n부모의 생명보험"
+    },
+    "in_rent": {
+      "allowed": "임차해 사는 집, 임대료 영수증 필요\n집 소유주인 부모에게 낸 월세",
+      "notAllowed": "본인 소유 집, 또는 배우자나 자녀가 소유한 거주 집\n월세가 ₹100,000를 넘는데 집주인 PAN이 없는 경우"
+    },
+    "in_health": {
+      "allowed": "본인, 배우자, 자녀의 현금이 아닌 보험료\n건강검진, ₹5,000까지",
+      "notAllowed": "고용주가 내는 보장\n배우자의 부모, 형제자매"
+    },
+    "in_health_parents": {
+      "allowed": "부모의 현금이 아닌 보험료",
+      "notAllowed": "배우자의 부모"
+    },
+    "in_home_loan": {
+      "allowed": "거주하는 집의 완공 후 이자",
+      "notAllowed": "대출 원금 상환액: 저축(80C)에 해당\n수리 목적으로 ₹30,000 초과, 또는 대출 후 5년이 지나 완공된 집"
+    },
+    "in_municipal_tax": {
+      "allowed": "임대하는 집에 대해 해당 연도에 낸 재산세",
+      "notAllowed": "관리비와 수리: 30%에 포함"
+    },
+    "in_let_interest": {
+      "allowed": "임대하는 집의 대출 이자",
+      "notAllowed": "대출 원금 상환액"
+    },
+    "in_nps": {
+      "allowed": "80C 외에 본인이 NPS에 직접 낸 납입금",
+      "notAllowed": "80C에서 이미 반영된 루피\n고용주 부담분"
+    },
+    "in_nps_employer": {
+      "allowed": "두 제도 모두에서 고용주가 본인 NPS에 낸 금액",
+      "notAllowed": "본인이 낸 납입금"
+    },
+    "in_education_loan": {
+      "allowed": "12학년 이후 학업을 위한 은행 대출의 이자\n최대 8년",
+      "notAllowed": "대출 원금 상환액\n가족에게 받은 대출"
+    },
+    "in_deposit_interest": {
+      "allowed": "다른 소득에 이미 포함된 저축계좌 이자\n60세부터는 모든 예금 이자",
+      "notAllowed": "60세 이전의 정기예금\n채권"
+    },
+    "in_illness": {
+      "allowed": "전문의 처방이 있는 암, 신부전 등 목록에 있는 질환\n본인 또는 부양가족, 부모 포함",
+      "notAllowed": "일반 질환\n보험이 지급한 금액"
+    },
+    "in_donations": {
+      "allowed": "은행으로 낸 승인된 자선단체 기부, Form 114 필요",
+      "notAllowed": "₹2,000 초과 현금\n물품과 음식"
+    },
+    "in_donations_full": {
+      "allowed": "PM CARES, 총리 및 주 총리 구호 기금",
+      "notAllowed": "₹2,000 초과 현금"
+    },
+    "in_professional_tax": {
+      "allowed": "급여에서 공제되는 주 세금",
+      "notAllowed": "소득세와 EPF"
+    },
+    "in_child_allowance": {
+      "allowed": "고용주가 자녀 2명에 지급하는 수당: 자녀 1명당 월 최대 학교 ₹3,000, 기숙사 ₹9,000",
+      "notAllowed": "수당 없이 낸 학비"
+    },
+    "cn_basic": {
+      "allowed": "모든 사람, 연간 전체",
+      "notAllowed": ""
+    },
+    "cn_children": {
+      "allowed": "3세 미만 또는 전일제 재학 중인 자녀 1명당, 월 단위",
+      "notAllowed": ""
+    },
+    "cn_elders": {
+      "allowed": "부모 두 분에 대해 하나의 금액, 형제자매와 나눔",
+      "notAllowed": ""
+    },
+    "cn_rent": {
+      "allowed": "임대료와 관계없이 도시별 정액",
+      "notAllowed": ""
+    },
+    "cn_loan": {
+      "allowed": "이자와 관계없이 월 정액",
+      "notAllowed": ""
+    },
+    "cn_study": {
+      "allowed": "중국 내 학위 과정은 월 단위\n공식 목록의 자격증은 1회",
+      "notAllowed": ""
+    },
+    "cn_bonus": {
+      "allowed": "1년에 한 번 지급되는 상여금(全年一次性奖金), 세금이 더 적으면 따로 과세",
+      "notAllowed": "월별 및 분기 상여금: 급여에 해당"
+    },
+    "cn_contributions": {
+      "allowed": "연금, 의료, 실업보험과 주택기금의 본인 부담분\n요율은 도시마다 다르니 급여명세서의 금액을 사용하세요",
+      "notAllowed": "고용주 부담분"
+    },
+    "cn_pension": {
+      "allowed": "올해 个人养老金 계좌에 낸 금액",
+      "notAllowed": "기타 연금 상품"
+    },
+    "cn_illness": {
+      "allowed": "본인이 낸 공공보험 목록 안의 비용\n본인, 배우자 또는 18세 미만 자녀, 한 번에 한 사람",
+      "notAllowed": "목록에 없는 항목\n부모의 청구서"
+    },
+    "cn_health_insurance": {
+      "allowed": "세금 코드(税优识别码)가 있는 보험",
+      "notAllowed": "그 밖의 건강보험"
+    },
+    "cn_annuity": {
+      "allowed": "기업 또는 직업 연금(年金)의 본인 부담분, 도시 평균 임금 3배까지의 급여 기준",
+      "notAllowed": "고용주 부담분"
+    },
+    "cn_donations": {
+      "allowed": "공인 자선단체 또는 정부 기관을 통해 영수증을 받은 경우",
+      "notAllowed": "개인에게 직접 준 선물"
+    },
+    "nz_earner": {
+      "allowed": "가족 세액공제나 복지 급여를 받지 않는 중간 소득",
+      "notAllowed": ""
+    },
+    "nz_donations": {
+      "allowed": "학교, 유치원, 교회, 승인된 자선단체, 각각 $5 이상\n세금이 없어도 환급",
+      "notAllowed": "학교 및 강좌 수업료, 경품권, 물품\n급여를 통한 기부"
+    },
+    "nz_family_boost": {
+      "allowed": "허가받은 유아 교육 기관의 비용, 분기마다 청구",
+      "notAllowed": "Childcare Subsidy가 지급하는 비용\n기관에 낸 기부금"
+    },
+    "nz_income_protection": {
+      "allowed": "지급금이 과세되는 보장",
+      "notAllowed": "생명보험"
+    },
+    "nz_tax_agent": {
+      "allowed": "신고서 작성 수수료\n국세청(Inland Revenue)에 낸 이자",
+      "notAllowed": "벌금"
+    },
+    "nz_investment_costs": {
+      "allowed": "주식 구입 대출 이자\n이자 또는 배당금 수수료",
+      "notAllowed": "은행 수수료와 주택대출 이자"
+    },
+    "nz_imputation": {
+      "allowed": "뉴질랜드 배당금에 붙은 세액공제, 다른 소득에도 포함",
+      "notAllowed": "해외 배당금"
+    },
+    "jp_disaster": {
+      "allowed": "폭풍, 지진, 눈 피해 후 1년 안의 잔해 제거와 수리",
+      "notAllowed": "보험이 지급한 금액"
+    },
+    "th_gpf": {
+      "allowed": "공무원으로서 본인이 낸 납입금(กบข.)",
+      "notAllowed": "정부 납입금"
+    },
+    "th_spouse_life": {
+      "allowed": "소득이 없는 배우자를 위한 10년 이상 보험, 1년 내내 혼인 상태",
+      "notAllowed": "소득이 있는 배우자: 본인이 직접 청구"
+    },
+    "de_spouse_work": {
+      "allowed": "신고서에 함께 있는 상대방의 통근, 재택 일수, 장비, 강좌",
+      "notAllowed": "본인 경비: 별도 항목이 있음"
+    },
+    "de_riester": {
+      "allowed": "국가 보조금을 제외한 본인 납입금",
+      "notAllowed": "인증서 없는 계약\n기초연금(Rürup)"
+    },
+    "pl_internet_last": {
+      "allowed": "청구서에 기재된 가정용 또는 모바일 인터넷, 2026년에 처음 청구했다면",
+      "notAllowed": "첫 청구: 이 공제는 종료됨\n공유기와 설치비"
+    },
+    "fr_spouse_costs": {
+      "allowed": "공식 요율표에 따른 통근\n집 밖 식사, 작업복, 강좌",
+      "notAllowed": "이유 없이 편도 40km 초과\n고용주가 돌려준 금액"
+    },
+    "mx_subsidy": {
+      "allowed": "급여가 낮아 급여명세서에 보조금이 나온 달",
+      "notAllowed": "급여가 높았던 달"
+    },
+    "mx_business_income": {
+      "allowed": "CFDI가 있는 수수료와 매출",
+      "notAllowed": "별도 신고서가 있는 RESICO 소득"
+    },
+    "ph_donations_full": {
+      "allowed": "정부 우선 사업\n올해 안에 사용하는 인가된 NGO",
+      "notAllowed": "인가된 자선단체에 낸 기타 기부"
+    },
+    "es_disabled_family": {
+      "allowed": "증명서가 있는 자녀 또는 부모 1명당, 본인이 일하거나 급여를 받는 동안\n세금이 없어도 환급",
+      "notAllowed": ""
+    },
+    "us_scholarship": {
+      "allowed": "주 목록에 있는 장학금 단체에 낸 현금 기부",
+      "notAllowed": "참여하지 않은 주에서 낸 기부\n기부금으로도 청구한 같은 기부"
+    },
+    "id_borne": {
+      "allowed": "해당 업종에서 월 Rp1,000만까지의 급여\n고용주가 급여에 더해 지급",
+      "notAllowed": ""
+    },
+    "kr_insurance_disabled": {
+      "allowed": "본인 또는 부양가족을 위한 장애인 전용 보험",
+      "notAllowed": "위에서 이미 반영한 같은 보험료"
+    },
+    "kr_religious": {
+      "allowed": "교회, 사찰, 기타 종교 단체",
+      "notAllowed": "영수증이 없는 헌금"
+    },
+    "se_rental_income": {
+      "allowed": "본인 소유 주택이나 별장의 임대료: 40,000 kr과 그 5분의 1은 과세되지 않음",
+      "notAllowed": "협동조합 아파트: 5분의 1 대신 월 관리비를 반영"
+    },
+    "ie_widowed_parent": {
+      "allowed": "배우자 사망 후 5년 동안 집에 자녀가 있는 부모",
+      "notAllowed": ""
+    },
+    "it_pay_bonus": {
+      "allowed": "고용주가 지급하지 않은 근로자\n세금이 없어도 환급",
+      "notAllowed": ""
+    },
+    "de_alimony": {
+      "allowed": "Anlage U에 동의를 표시한 부양비\n그에 더해 본인이 내는 상대방의 건강보험료",
+      "notAllowed": "자녀 양육비\n일시불"
+    },
+    "it_alimony": {
+      "allowed": "법원이 정한 정기 지급액",
+      "notAllowed": "자녀 양육비\n일시불"
+    },
+    "it_disabled_care": {
+      "allowed": "본인 또는 가까운 가족을 위한 간호사, 치료사, 돌봄 인력",
+      "notAllowed": "약과 진료: 의료비에 해당"
+    },
+    "it_music": {
+      "allowed": "5세부터 18세까지 음악원, 합창단, 밴드, 등록된 음악 학교",
+      "notAllowed": "개인 레슨\n€36,000 초과 소득"
+    },
+    "it_agent": {
+      "allowed": "주 거주 주택 구입 중개 수수료",
+      "notAllowed": "임대하는 집 또는 두 번째 집"
+    },
+    "it_funeral": {
+      "allowed": "누구의 장례든, 1인당 한도까지",
+      "notAllowed": "미리 구입한 묘지"
+    },
+    "it_aids": {
+      "allowed": "휠체어, 승강기, 도움이 되는 전화기와 컴퓨터",
+      "notAllowed": "리모델링으로도 청구한 공사"
+    },
+    "ca_caregiver": {
+      "allowed": "장애가 있는 자녀 또는 본인에게 의존하는 성인 친족\n거주 주 정부도 별도로 줄 수 있으며 여기서는 계산하지 않음",
+      "notAllowed": ""
+    },
+    "any_business_income": {
+      "allowed": "고객 결제, 매출, 수수료\n사업이 해당 연도에 번 모든 금액",
+      "notAllowed": "본인 급여\n대출과 본인이 넣은 돈"
+    },
+    "any_business_expense": {
+      "allowed": "사업에만 쓴 비용\n소프트웨어, 소모품, 광고, 고객 방문 교통비",
+      "notAllowed": "개인 지출\n벌금"
+    },
+    "any_rental_income": {
+      "allowed": "해당 연도에 받은 임대료",
+      "notAllowed": "돌려줄 보증금\n부동산 매각 대금"
+    },
+    "any_rental_expense": {
+      "allowed": "수리, 보험, 재산세, 중개 수수료",
+      "notAllowed": "대출 원금 상환액, 허용되는 경우의 이자는 제외\n개량 공사"
+    }
+  },
+  "groups": {
+    "medical": "의료",
+    "epf_life": "EPF 및 생명보험",
+    "education": "교육",
+    "sports": "스포츠",
+    "parents": "부모님",
+    "kr_retirement": "연금저축 및 IRP",
+    "th_retirement": "노후 저축",
+    "th_life": "생명보험 및 건강보험",
+    "mx_general": "공통 한도",
+    "tr_schooling": "교육비 및 의료비"
+  },
+  "groupNotes": {
+    "medical": {
+      "allowed": "중대 질환 및 난임 치료(기혼 부부)\nNPRA 등록 예방접종 및 치과 진료\n종합건강검진, 정신건강 및 자녀 학습장애",
+      "notAllowed": "미용 시술\n가벼운 감기로 인한 일반 외래 진료\n일반 의약품 영양제 또는 비타민"
+    },
+    "epf_life": {
+      "allowed": "의무 및 자발적 EPF 납입금\n생명보험 또는 가족 타카풀 보험료\n생명보험 한도 내 자발적 EPF 추가 납입",
+      "notAllowed": "고용주 부담분 EPF 납입금\n의료 전용 또는 투자 전용 보험\n부모님이나 형제자매를 위해 낸 보험료"
+    },
+    "education": {
+      "allowed": "공인 고등교육 및 전문 자격 과정 학비(본인)\nJPK 공인 역량 강화 및 TVET 과정\n승인 과정(YA2027부터 자녀 학원·수강료 포함)",
+      "notAllowed": "미승인 교육기관 또는 취미 동호회\n도서, 노트북, 시험 응시용 교통비\n회사에서 보전받은 수강료"
+    },
+    "sports": {
+      "allowed": "스포츠 용품, 헬스장 회원권 및 코칭\n코트 또는 스포츠 시설 대관\n공인 대회 참가비(본인 및 가족)",
+      "notAllowed": "운동복 또는 일상복\n원동기 장착 이륜 자전거(전기 자전거)\n비공인 친목 행사"
+    },
+    "parents": {
+      "allowed": "말레이시아 내 부모님 의료 및 치과 진료\n간병인, 요양원 및 특수 돌봄 비용\n종합건강검진 및 예방접종",
+      "notAllowed": "말레이시아 외 해외 진료 및 돌봄\n일반 생활비 또는 용돈\n비타민, 영양제 또는 시력 교정용 안경"
+    },
+    "kr_retirement": {
+      "allowed": "본인이 연금저축계좌 또는 IRP에 납입한 금액",
+      "notAllowed": "사용자 부담금\n배우자 명의 계좌"
+    },
+    "th_retirement": {
+      "allowed": "퇴직적립기금, GPF, RMF 및 National Savings Fund\n연금보험은 남은 한도 내에서 적용",
+      "notAllowed": "고용주 부담금\n별도 한도가 있는 Thai ESG"
+    },
+    "th_life": {
+      "allowed": "본인의 생명보험과 같은 한도를 공유하는 건강보험",
+      "notAllowed": "자녀 보험\n의료비"
+    },
+    "mx_general": {
+      "allowed": "의료비, 안경 구입비, 건강보험료, 주택담보대출 이자, 통학버스비, 장례비, 기부금이 한도를 공유",
+      "notAllowed": "각각 별도 한도가 있는 수업료, 노후 저축 및 장애 관련 비용"
+    },
+    "tr_schooling": {
+      "allowed": "두 항목 합산 한도는 신고 소득의 10%",
+      "notAllowed": "별도 한도가 있는 보험료"
+    }
+  }
+}

@@ -1,0 +1,3413 @@
+{
+  "formName": "Modulo {{form}}",
+  "disclaimer": "Sono solo stime basate sulle regole pubblicate da {{authority}}. Detrazioni fiscali non presenta la dichiarazione per te e non sostituisce una consulenza.",
+  "deadlines": {
+    "instalment": "Rata {{n}} di {{count}}",
+    "interim": "Acconto",
+    "th_half_year": "Dichiarazione semestrale (ภ.ง.ด.94)",
+    "vn_rent_return": "Dichiarazione degli affitti (01/BĐS)",
+    "vn_employer": "Il datore di lavoro fa il conguaglio per te",
+    "vn_business_return": "Dichiarazione dell’attività (02/CNKD-TNCN)"
+  },
+  "deductions": "Deduzioni",
+  "sections": {
+    "income": "Il tuo reddito",
+    "more": "Altre detrazioni",
+    "automatic": "Automatiche",
+    "spending": "Le tue spese",
+    "statements": "Estratti e contributi",
+    "business": "Attività e affitti",
+    "adjustments": "Donazioni e zakat",
+    "sg_adjustments": "Donazioni e sgravi",
+    "donations": "Donazioni"
+  },
+  "sectionNotes": {
+    "income": "In base a come guadagni, dal tuo profilo. Tocca una riga per aggiungere.",
+    "more": "Detrazioni meno comuni. Aggiungi quelle che ti riguardano.",
+    "spending": "Conserva le ricevute. Tocca una detrazione per vedere cosa conta e cosa no.",
+    "statements": "Usa i riepiloghi annuali o le buste paga. Nessuna ricevuta richiesta.",
+    "business": "Conserva fatture e ricevute; le spese private e in conto capitale non contano.",
+    "adjustments": "Ricevuta ufficiale richiesta. Riduce il reddito imponibile o l’imposta.",
+    "sg_adjustments": "Donazioni a IPC approvati (deduzione del 250%) e Parenthood Tax Rebate (PTR).",
+    "automatic": "Applicata in base alle risposte del profilo. Nulla da aggiungere.",
+    "donations": "Conserva la ricevuta ufficiale di ogni donazione."
+  },
+  "lines": {
+    "individual": "Persona",
+    "disabled_self": "Persona con disabilità",
+    "spouse": "Coniuge",
+    "alimony": "Mantenimento all’ex moglie",
+    "disabled_spouse": "Coniuge con disabilità",
+    "children": "Figli",
+    "epf": "EPF",
+    "life_insurance": "Assicurazione vita e takaful",
+    "prs": "Piano pensionistico privato",
+    "edu_med_insurance": "Assicurazione studi e sanitaria",
+    "socso": "SOCSO ed EIS",
+    "lindung": "PERKESO LINDUNG volontario",
+    "sspn": "Risparmio SSPN",
+    "medical_serious": "Malattia grave",
+    "fertility": "Cure per la fertilità",
+    "vaccination": "Vaccinazioni",
+    "dental": "Dentista",
+    "checkup": "Check-up e salute mentale",
+    "learning_disability": "Disturbi dell’apprendimento (figlio)",
+    "postnatal": "Assistenza post-parto",
+    "breastfeeding": "Attrezzature per l’allattamento",
+    "breastfeeding_medical": "Attrezzature per l’allattamento",
+    "parents_medical": "Spese mediche e assistenza dei genitori",
+    "parents_medical_2027": "Spese mediche e assistenza dei genitori",
+    "parents_checkup": "Check-up e vaccini dei genitori",
+    "disability_equipment": "Ausili per la disabilità",
+    "education": "Rette scolastiche (tue)",
+    "education_2027": "Rette scolastiche (tue)",
+    "upskilling": "Corsi di aggiornamento",
+    "education_tvet": "Programmi TVET",
+    "education_course": "Corsi e lezioni dei figli",
+    "lifestyle": "Stile di vita",
+    "lifestyle_2027": "Stile di vita",
+    "sports": "Sport",
+    "sports_shoes": "Scarpe sportive",
+    "tourism": "Turismo interno",
+    "childcare": "Rette per l’infanzia",
+    "sustainability": "Ricarica EV e casa green",
+    "home_loan_interest": "Interessi sul mutuo prima casa",
+    "business_income": "Ricavi dell’attività",
+    "business_expense": "Spese dell’attività",
+    "rental_income": "Redditi da affitto",
+    "rental_expense": "Spese di affitto",
+    "donations": "Donazioni a enti approvati",
+    "donations_government": "Donazioni allo Stato",
+    "zakat": "Zakat e fitrah",
+    "sg_earned_income": "Reddito da lavoro",
+    "sg_spouse": "Coniuge",
+    "sg_spouse_disabled": "Coniuge (disabilità)",
+    "sg_children": "Figli idonei e con disabilità",
+    "sg_wmcr": "Detrazione figli per madre lavoratrice",
+    "sg_wmcr_percent": "Detrazione figli per madre lavoratrice",
+    "sg_wmcr_mixed": "Detrazione figli per madre lavoratrice",
+    "sg_grandparent_caregiver": "Nonno caregiver",
+    "sg_parents": "Detrazione per genitori",
+    "sg_disabled_siblings": "Detrazione per fratelli (disabilità)",
+    "sg_nsman": "Detrazione NSman",
+    "sg_cpf_employee": "CPF (dipendente)",
+    "sg_cpf_self_employed": "CPF e MediSave (autonomo)",
+    "sg_cpf_topup_self": "Versamento in contanti CPF (personale)",
+    "sg_cpf_topup_family": "Versamento in contanti CPF (famiglia)",
+    "sg_srs": "Contributi SRS",
+    "sg_life_insurance": "Assicurazione sulla vita",
+    "sg_employment_expense": "Spese di lavoro dipendente",
+    "sg_rental_expense": "Spese di affitto",
+    "sg_donations": "Donazioni (deduzione del 250%)",
+    "sg_ptr": "Parenthood tax rebate",
+    "hk_basic": "Deduzione di base",
+    "hk_married": "Deduzione per coniugi",
+    "hk_child": "Deduzione per figli",
+    "hk_single_parent": "Deduzione per genitore solo",
+    "hk_parent": "Genitori e nonni",
+    "hk_sibling": "Fratelli e sorelle",
+    "hk_disabled": "Deduzione per disabilità personale",
+    "hk_disabled_dependant": "Persone a carico con disabilità",
+    "hk_education": "Formazione personale",
+    "hk_rent": "Affitto",
+    "hk_home_loan": "Interessi sul mutuo",
+    "hk_mpf": "Contributi MPF",
+    "hk_vhis": "Polizza sanitaria volontaria (VHIS)",
+    "hk_annuity": "Rendita e contributi volontari MPF",
+    "hk_care_home": "Casa di riposo per i genitori",
+    "hk_fertility": "Trattamenti per la fertilità",
+    "hk_work_costs": "Spese di lavoro dipendente",
+    "hk_let_interest": "Interessi sul mutuo di casa locata",
+    "hk_rental_expense": "Tributi e affitti non riscossi",
+    "hk_donations": "Donazioni",
+    "vn_self": "Deduzione personale",
+    "vn_dependants": "Persone a carico",
+    "vn_insurance": "Assicurazioni obbligatorie",
+    "vn_medical": "Spese mediche",
+    "vn_tuition": "Rette scolastiche e universitarie",
+    "vn_pension_life": "Previdenza e assicurazione vita",
+    "vn_voluntary_insurance": "Assicurazione pubblica volontaria",
+    "vn_charity": "Donazioni",
+    "vn_hardship": "Calamità e malattie gravi",
+    "kr_employment": "Deduzione per lavoro dipendente",
+    "kr_people": "Tu e la tua famiglia",
+    "kr_family_credit": "Figli e matrimonio",
+    "kr_pension": "Pensione nazionale",
+    "kr_social": "Assicurazione sanitaria e lavoro",
+    "kr_credit_card": "Carta di credito",
+    "kr_debit_card": "Carta di debito e contanti",
+    "kr_culture": "Cultura e sport",
+    "kr_market": "Mercati tradizionali",
+    "kr_transport": "Trasporti pubblici",
+    "kr_housing_savings": "Risparmio per la casa",
+    "kr_jeonse": "Prestito Jeonse",
+    "kr_mortgage": "Interessi sul mutuo",
+    "kr_rent": "Affitto mensile",
+    "kr_umbrella": "Yellow Umbrella",
+    "kr_growth_fund": "Fondo nazionale per la crescita",
+    "kr_medical_self": "Cure per te, over 65 e bimbi",
+    "kr_medical_family": "Cure per gli altri familiari",
+    "kr_fertility": "Trattamenti per la fertilità",
+    "kr_education_self": "La tua istruzione",
+    "kr_education_school": "Scuola e scuola dell’infanzia",
+    "kr_education_university": "Tasse universitarie dei figli",
+    "kr_insurance": "Assicurazioni",
+    "kr_pension_savings": "Risparmio previdenziale",
+    "kr_irp": "Conto pensionistico (IRP)",
+    "kr_donations": "Donazioni",
+    "kr_hometown": "Donazioni ai comuni",
+    "kr_political": "Donazioni politiche",
+    "th_expenses": "Spese di lavoro dipendente",
+    "th_senior": "Dai 65 anni o con disabilità",
+    "th_self": "Deduzione personale",
+    "th_spouse": "Coniuge",
+    "th_children": "Figli",
+    "th_parents": "Genitori",
+    "th_disabled": "Persone a carico con disabilità",
+    "th_social": "Previdenza sociale",
+    "th_provident_fund": "Fondo di previdenza",
+    "th_life": "Assicurazione sulla vita",
+    "th_health": "Assicurazione sanitaria",
+    "th_parents_health": "Polizza sanitaria dei genitori",
+    "th_rmf": "RMF",
+    "th_annuity": "Assicurazione di rendita",
+    "th_nsf": "National Savings Fund",
+    "th_thai_esg": "Thai ESG",
+    "th_mortgage": "Interessi sul mutuo",
+    "th_maternity": "Cure prenatali e parto",
+    "th_solar": "Fotovoltaico sul tetto",
+    "th_flood_home": "Casa, danni da alluvione",
+    "th_flood_car": "Auto, danni da alluvione",
+    "th_new_home": "Costruzione di una nuova casa",
+    "th_art": "Arte thailandese",
+    "th_political": "Donazioni a partiti politici",
+    "th_donations_double": "Donazioni che valgono il doppio",
+    "th_donations": "Altre donazioni",
+    "jp_employment": "Deduzione per lavoro dipendente",
+    "jp_basic": "Deduzione di base",
+    "jp_spouse": "Coniuge",
+    "jp_relatives": "Persone a carico",
+    "jp_disability": "Disabilità",
+    "jp_alone": "Genitore solo o vedova",
+    "jp_working_student": "Studenti lavoratori",
+    "jp_social": "Assicurazioni sociali",
+    "jp_ideco": "iDeCo",
+    "jp_mutual_aid": "Mutua per piccole imprese",
+    "jp_life": "Assicurazione sulla vita",
+    "jp_life_medical": "Polizze sanitarie e assistenziali",
+    "jp_life_pension": "Polizza pensionistica privata",
+    "jp_earthquake": "Assicurazione contro i terremoti",
+    "jp_medical": "Spese mediche",
+    "jp_self_medication": "Automedicazione",
+    "jp_casualty": "Calamità e furti",
+    "jp_donations": "Furusato e altre donazioni",
+    "jp_npo": "Donazioni a NPO certificate",
+    "jp_home_loan": "Detrazione per il mutuo",
+    "tw_interest": "Interessi bancari",
+    "tw_dividends": "Dividendi",
+    "tw_exemption": "Esenzioni",
+    "tw_standard": "Deduzione forfettaria",
+    "tw_salary": "Deduzione sullo stipendio",
+    "tw_savings": "Deduzione sul risparmio",
+    "tw_disability": "Disabilità",
+    "tw_preschool": "Figli in età prescolare",
+    "tw_care": "Assistenza a lungo termine",
+    "tw_living": "Differenza per spese essenziali",
+    "tw_rent": "Affitto",
+    "tw_tuition": "Tasse universitarie",
+    "tw_social": "Assicurazioni sanitarie e sociali",
+    "tw_insurance": "Assicurazione vita e salute",
+    "tw_medical": "Spese mediche e parto",
+    "tw_mortgage": "Interessi sul mutuo",
+    "tw_disaster": "Danni da calamità",
+    "tw_charity": "Donazioni a enti benefici",
+    "tw_government": "Donazioni allo Stato",
+    "tw_political": "Donazioni politiche",
+    "gb_interest": "Interessi sui risparmi",
+    "gb_dividends": "Dividendi",
+    "gb_personal": "Personal Allowance",
+    "gb_marriage": "Marriage Allowance",
+    "gb_blind": "Blind Person’s Allowance",
+    "gb_subscriptions": "Quote professionali",
+    "gb_uniform": "Divise e attrezzi",
+    "gb_mileage": "Miglia percorse per lavoro",
+    "gb_travel": "Trasferte e attrezzature",
+    "gb_home_working": "Lavoro da casa",
+    "gb_pension": "Contributi pensionistici",
+    "gb_pension_gross": "Pensione senza agevolazione",
+    "gb_finance": "Interessi sui mutui del locatore",
+    "gb_eis": "Azioni EIS",
+    "gb_seis": "Azioni SEIS",
+    "gb_vct": "Azioni VCT",
+    "gb_gift_aid": "Donazioni Gift Aid",
+    "gb_shares": "Azioni o terreni in beneficenza",
+    "ie_dividends": "Dividendi",
+    "ie_personal": "Detrazione personale",
+    "ie_work_credit": "Detrazioni per redditi da lavoro",
+    "ie_widowed": "Detrazione per vedovanza",
+    "ie_single_parent": "Detrazione per genitore solo",
+    "ie_home_carer": "Detrazione per assistenza in casa",
+    "ie_incapacitated": "Figli con inabilità",
+    "ie_relatives": "Familiari a carico",
+    "ie_age": "Detrazione per età",
+    "ie_blind": "Detrazione per cecità",
+    "ie_landlord": "Rental Income Relief",
+    "ie_health": "Spese sanitarie",
+    "ie_rent": "Affitto",
+    "ie_tuition": "Tasse universitarie",
+    "ie_mortgage": "Interessi sul mutuo",
+    "ie_employer_insurance": "Polizza sanitaria aziendale",
+    "ie_pension": "Contributi pensionistici",
+    "ie_flat_rate": "Spese forfettarie",
+    "ie_remote": "Lavoro da casa",
+    "ie_work_costs": "Altre spese di lavoro",
+    "ie_nursing_home": "Casa di riposo",
+    "ie_carer": "Assunzione di un assistente",
+    "ie_income_protection": "Tutela del reddito",
+    "ie_maintenance": "Assegni di mantenimento",
+    "us_interest": "Interessi e dividendi ordinari",
+    "us_dividends": "Dividendi qualificati e plusvalenze",
+    "us_standard": "Deduzione forfettaria",
+    "us_senior": "Deduzione per anziani",
+    "us_se_half": "Metà imposta sul lavoro autonomo",
+    "us_qbi": "Deduzione sul reddito d’impresa",
+    "us_children": "Child Tax Credit",
+    "us_earned_income": "Earned Income Credit",
+    "us_charity": "Donazioni",
+    "us_goods": "Beni donati",
+    "us_mortgage": "Interessi sul mutuo",
+    "us_salt": "Imposte statali e locali",
+    "us_medical": "Spese mediche",
+    "us_ira": "IRA tradizionale",
+    "us_student_loan": "Interessi sui prestiti per studi",
+    "us_hsa": "Conto di risparmio sanitario",
+    "us_educator": "Spese degli insegnanti",
+    "us_se_health": "Polizza sanitaria per autonomi",
+    "us_se_pension": "Piano SEP o individuale",
+    "us_overtime": "Straordinari",
+    "us_tips": "Mance",
+    "us_car_loan": "Interessi sul prestito auto",
+    "us_child_care": "Cura di figli e persone a carico",
+    "us_college": "Primi quattro anni di college",
+    "us_learning": "Altri corsi",
+    "us_saver": "Saver’s Credit",
+    "au_standard": "Deduzione forfettaria",
+    "au_low_income": "Detrazione per redditi bassi",
+    "au_worker": "Working Australians offset",
+    "au_senior": "Detrazione per anziani e pensionati",
+    "au_small_business": "Detrazione per piccole imprese",
+    "au_zone": "Detrazione per zona",
+    "au_home": "Lavoro da casa",
+    "au_car": "Auto per lavoro",
+    "au_travel": "Trasferte di lavoro",
+    "au_clothing": "Abiti da lavoro e lavaggio",
+    "au_study": "Corsi per il tuo lavoro",
+    "au_tools": "Attrezzi, telefono e altre spese",
+    "au_union": "Quote sindacali e professionali",
+    "au_tax_agent": "Consulente fiscale",
+    "au_super": "Versamenti personali al super",
+    "au_income_protection": "Tutela del reddito",
+    "au_investment_costs": "Spese di investimento",
+    "au_donations": "Donazioni",
+    "au_political": "Donazioni politiche",
+    "au_spouse_super": "Super per il coniuge",
+    "au_benefits": "Sussidi pubblici",
+    "au_private_health": "Assicurazione sanitaria privata",
+    "au_franking": "Franking credits",
+    "ca_basic": "Importo personale di base",
+    "ca_employment": "Canada employment amount",
+    "ca_contributions": "CPP ed EI",
+    "ca_cpp": "Maggiorazione CPP",
+    "ca_spouse": "Importo per il coniuge",
+    "ca_eligible": "Persona a carico idonea",
+    "ca_age": "Importo per età",
+    "ca_pension": "Importo per pensione",
+    "ca_disability": "Importo per disabilità",
+    "ca_saskatchewan": "Importi familiari del Saskatchewan",
+    "ca_home_buyers": "Importo per l’acquisto della casa",
+    "ca_workers_benefit": "Sussidio per i lavoratori",
+    "ca_rrsp": "RRSP",
+    "ca_fhsa": "Conto di risparmio prima casa",
+    "ca_child_care": "Cura dei figli",
+    "ca_union": "Quote sindacali e professionali",
+    "ca_home_office": "Lavoro da casa",
+    "ca_moving": "Trasloco per lavoro",
+    "ca_investment_costs": "Spese di investimento",
+    "ca_medical": "Spese mediche",
+    "ca_training": "Canada training credit",
+    "ca_tuition": "Tasse di iscrizione ai corsi",
+    "ca_student_loan": "Interessi sui prestiti per studi",
+    "ca_accessibility": "Accessibilità della casa",
+    "ca_dividends": "Detrazione sui dividendi",
+    "ca_educator": "Materiale scolastico",
+    "ca_support_worker": "Detrazione per assistenti",
+    "ca_donations": "Donazioni",
+    "ca_political": "Donazioni politiche",
+    "de_work_lump": "Deduzione forfettaria dipendenti",
+    "de_special_lump": "Forfait per spese speciali",
+    "de_single_parent": "Agevolazione per genitore solo",
+    "de_disability": "Forfait per disabilità",
+    "de_carer": "Forfait per chi presta assistenza",
+    "de_students": "Figli in formazione",
+    "de_children": "Deduzioni per figli",
+    "de_commute": "Tragitto casa-lavoro",
+    "de_home_office": "Lavoro da casa",
+    "de_work_costs": "Attrezzature e corsi di lavoro",
+    "de_second_home": "Seconda casa per lavoro",
+    "de_union": "Quote sindacali",
+    "de_pension": "Contributi pensionistici pubblici",
+    "de_basisrente": "Basisrente (Rürup)",
+    "de_health": "Assicurazione sanitaria",
+    "de_care": "Polizza per non autosufficienza",
+    "de_insurance": "Altre assicurazioni",
+    "de_church_tax": "Imposta ecclesiastica versata",
+    "de_childcare": "Cura dei figli",
+    "de_school": "Rette scolastiche",
+    "de_first_training": "Prima laurea o formazione iniziale",
+    "de_medical": "Spese mediche",
+    "de_support": "Mantenimento di familiari",
+    "de_household": "Aiuto in casa",
+    "de_craftsmen": "Artigiani",
+    "de_energy": "Riqualificazione energetica",
+    "de_donations": "Donazioni",
+    "de_party": "Donazioni ai partiti",
+    "fr_ten": "10% per spese di lavoro",
+    "fr_pension_ten": "10% sulle pensioni",
+    "fr_elder": "Oltre 65 anni o con disabilità",
+    "fr_family": "Quoziente familiare",
+    "fr_rebate": "Sconto per imposte basse",
+    "fr_real_costs": "Spese di lavoro effettive",
+    "fr_home_help": "Aiuto in casa",
+    "fr_childcare": "Cura dei figli fuori casa",
+    "fr_plan": "Piano pensionistico (PER)",
+    "fr_maintenance": "Assegni di mantenimento",
+    "fr_adult_child": "Mantenimento di figli maggiorenni",
+    "fr_union": "Quote sindacali",
+    "fr_sme": "Azioni di piccole imprese",
+    "fr_gifts_aid": "Donazioni a enti di assistenza",
+    "fr_gifts": "Altre donazioni",
+    "fr_party": "Partiti politici",
+    "fr_care_home": "Casa di riposo",
+    "nl_general": "Detrazione generale",
+    "nl_labour": "Detrazione per lavoro",
+    "nl_parent": "Detrazione per genitori lavoratori",
+    "nl_elderly": "Detrazione per anziani",
+    "nl_elderly_single": "Detrazione per anziani soli",
+    "nl_self_employed": "Deduzione per lavoratori autonomi",
+    "nl_small_business": "Esenzione per piccole imprese",
+    "nl_mortgage": "Interessi sul mutuo",
+    "nl_commute": "Trasporti pubblici per il lavoro",
+    "nl_annuity": "Pensione privata (lijfrente)",
+    "nl_disability": "Polizza per inabilità al lavoro",
+    "nl_medical": "Medici e dentisti",
+    "nl_medicine": "Farmaci, ausili e trasporti",
+    "nl_gifts": "Donazioni occasionali",
+    "nl_gifts_periodic": "Donazioni con accordo scritto",
+    "nl_alimony": "Mantenimento dell’ex partner",
+    "nl_weekend_care": "Familiari con disabilità a casa",
+    "es_savings": "Interessi, dividendi e plusvalenze",
+    "es_flat_costs": "Spese di lavoro forfettarie",
+    "es_work_cut": "Riduzione per stipendi bassi",
+    "es_joint": "Dichiarazione congiunta",
+    "es_minimum": "Minimo personale e familiare",
+    "es_low_wage": "Detrazione per stipendi bassi",
+    "es_maternity": "Detrazione per maternità",
+    "es_large_family": "Detrazione per famiglie numerose",
+    "es_social": "Previdenza sociale",
+    "es_union": "Quote sindacali",
+    "es_college": "Quote degli ordini professionali",
+    "es_legal": "Cause contro il datore di lavoro",
+    "es_pension": "Piano pensionistico",
+    "es_company_plan": "Piano pensionistico aziendale",
+    "es_maintenance": "Mantenimento dell’ex coniuge",
+    "es_rent": "Affitto",
+    "es_insulation": "Lavori di isolamento",
+    "es_energy": "Riqualificazione energetica",
+    "es_building": "Riqualificazione dell’edificio",
+    "es_solar": "Pannelli solari",
+    "es_electric_car": "Auto elettrica",
+    "es_charger": "Punto di ricarica",
+    "es_startup": "Azioni di una start-up",
+    "es_old_mortgage": "Casa acquistata prima del 2013",
+    "es_donations": "Donazioni",
+    "es_party": "Iscrizione a partiti",
+    "es_regional": "Detrazioni regionali",
+    "es_nursery": "Asilo nido",
+    "it_work": "Detrazione per lavoro o pensione",
+    "it_wedge": "Ulteriore detrazione per dipendenti",
+    "it_spouse": "Coniuge a carico",
+    "it_children": "Figli a carico da 21 a 29 anni",
+    "it_parents": "Ascendenti conviventi",
+    "it_tenant": "Detrazione per inquilini",
+    "it_medical": "Spese sanitarie",
+    "it_mortgage": "Interessi mutuo abitazione principale",
+    "it_renovation": "Recupero edilizio, casa principale",
+    "it_renovation_other": "Recupero edilizio, altre abitazioni",
+    "it_furniture": "Bonus mobili ed elettrodomestici",
+    "it_school": "Spese di istruzione non universitaria",
+    "it_creche": "Rette per asili nido",
+    "it_sport": "Attività sportive dei ragazzi",
+    "it_university": "Spese per istruzione universitaria",
+    "it_student_rent": "Affitto studenti universitari",
+    "it_transport": "Abbonamenti al trasporto pubblico",
+    "it_insurance": "Assicurazioni vita e infortuni",
+    "it_vet": "Spese veterinarie",
+    "it_carer": "Addetti all’assistenza personale",
+    "it_donations": "Erogazioni liberali a ETS",
+    "it_volunteers": "Erogazioni al volontariato",
+    "it_aid": "Calamità e iniziative umanitarie",
+    "it_party": "Erogazioni ai partiti politici",
+    "it_pension_fund": "Previdenza complementare",
+    "it_contributions": "Contributi previd. e assistenziali",
+    "it_domestic": "Contributi per servizi domestici",
+    "it_church": "Erogazioni a istituzioni religiose",
+    "pt_specific": "Deduzione specifica",
+    "pt_subsistence": "Minimo vitale",
+    "pt_jovem": "IRS Jovem",
+    "pt_children": "Figli",
+    "pt_parents": "Genitori conviventi",
+    "pt_disability": "Disabilità",
+    "pt_general": "Spese quotidiane",
+    "pt_health": "Salute",
+    "pt_education": "Istruzione",
+    "pt_student_rent": "Affitto per studenti",
+    "pt_rent": "Affitto",
+    "pt_loan": "Interessi sul mutuo",
+    "pt_invoice_vat": "IVA sulle fatture",
+    "pt_ppr": "Risparmio previdenziale (PPR)",
+    "pt_care_home": "Casa di riposo",
+    "pt_alimony": "Mantenimento di figli e coniuge",
+    "pt_domestic": "Collaboratori domestici",
+    "pt_donations": "Donazioni",
+    "pt_disability_education": "Istruzione e disabilità",
+    "pt_union": "Quote sindacali",
+    "pt_order": "Ordine professionale",
+    "pt_self_social": "Previdenza per l’attività",
+    "id_free": "Importo esente (PTKP)",
+    "id_job": "Spese di lavoro",
+    "id_pension": "JHT e JP",
+    "id_own_pension": "Contributi pensionistici propri",
+    "id_zakat": "Zakat",
+    "id_religious": "Donazioni religiose obbligatorie",
+    "ph_pera": "PERA 5%",
+    "ph_bonus": "Tredicesima e premi",
+    "ph_contributions": "SSS, PhilHealth e Pag-IBIG",
+    "ph_union": "Quote sindacali",
+    "ph_small_benefits": "Benefici di modico valore",
+    "ph_donations": "Donazioni",
+    "ph_standard": "Deduzione forfettaria",
+    "ph_flat_free": "Vendite esenti",
+    "pl_costs": "Spese di lavoro dipendente",
+    "pl_free_pay": "Retribuzione esente",
+    "pl_child_relief": "Agevolazione per figli",
+    "pl_social": "Contributi sociali",
+    "pl_own_social": "Previdenza per l’attività",
+    "pl_own_health": "Contributi sanitari",
+    "pl_author": "Spese per diritti d’autore",
+    "pl_tickets": "Abbonamenti ai trasporti",
+    "pl_union": "Quote sindacali",
+    "pl_ikze": "IKZE",
+    "pl_internet": "Internet",
+    "pl_thermo": "Riqualificazione energetica",
+    "pl_rehab": "Spese per disabilità",
+    "pl_medicines": "Farmaci in caso di disabilità",
+    "pl_mortgage": "Interessi su vecchi mutui casa",
+    "pl_donations": "Donazioni",
+    "pl_church_care": "Opere caritative della Chiesa",
+    "se_capital": "Interessi, dividendi e plusvalenze",
+    "se_basic": "Deduzione di base",
+    "se_job": "Detrazione per lavoro",
+    "se_pension_fee": "Detrazione contributo pensione",
+    "se_earned": "Detrazione sui redditi da lavoro",
+    "se_region": "Riduzione regionale",
+    "se_travel": "Tragitto casa-lavoro",
+    "se_work_costs": "Altre spese di lavoro",
+    "se_away": "Lavoro fuori sede",
+    "se_business_trips": "Trasferte di lavoro",
+    "se_pension": "Risparmio previdenziale",
+    "se_support": "Mantenimento dell’ex coniuge",
+    "se_interest": "Interessi sui prestiti",
+    "se_unemployment": "Fondo di disoccupazione",
+    "se_gifts": "Donazioni",
+    "se_rut": "Servizi domestici (RUT)",
+    "se_rot": "Riparazioni in casa (ROT)",
+    "se_solar": "Pannelli solari",
+    "se_charger": "Batteria e punto di ricarica",
+    "no_savings": "Interessi percepiti",
+    "no_dividends": "Dividendi e plusvalenze azionarie",
+    "no_allowance": "Deduzione personale",
+    "no_flat": "Deduzione minima",
+    "no_north": "Deduzione per il nord",
+    "no_young": "Deduzione per giovani lavoratori",
+    "no_pension": "Detrazione per pensione",
+    "no_interest": "Interessi sui prestiti",
+    "no_childcare": "Cura dei figli",
+    "no_ips": "Risparmio previdenziale (IPS)",
+    "no_donations": "Donazioni",
+    "no_work_costs": "Spese di lavoro effettive",
+    "no_union": "Quote sindacali",
+    "no_travel": "Tragitto casa-lavoro e rientri",
+    "no_lodging": "Soggiorno fuori sede per lavoro",
+    "no_work_pension": "Pensione aziendale",
+    "no_bsu": "Risparmio per la casa (BSU)",
+    "dk_savings": "Interessi percepiti",
+    "dk_dividends": "Dividendi e plusvalenze azionarie",
+    "dk_personal": "Agevolazione personale",
+    "dk_employment": "Deduzione per lavoro",
+    "dk_job": "Deduzione per attività lavorativa",
+    "dk_single_parent": "Deduzione per genitore solo",
+    "dk_senior": "Deduzione per anziani",
+    "dk_pension_extra": "Deduzione pensionistica aggiuntiva",
+    "dk_commute_extra": "Deduzione extra per pendolari",
+    "dk_interest_relief": "Agevolazione sugli interessi",
+    "dk_green": "Assegno verde",
+    "dk_pension": "Pensione privata (ratepension)",
+    "dk_interest": "Interessi sui prestiti",
+    "dk_commuting": "Tragitto casa-lavoro",
+    "dk_union": "Quote sindacali",
+    "dk_akasse": "Assicurazione di disoccupazione",
+    "dk_services": "Aiuto in casa",
+    "dk_renovation": "Ristrutturazione ecologica",
+    "dk_exercise": "Attività fisica e lezioni di musica",
+    "dk_work_costs": "Altre spese di lavoro",
+    "dk_travel": "Trasferte e doppia residenza",
+    "dk_child_support": "Mantenimento dei figli",
+    "dk_spouse_support": "Mantenimento dell’ex coniuge",
+    "dk_charity": "Donazioni",
+    "tr_contributions": "Previdenza sociale",
+    "tr_minimum_wage": "Esenzione sul salario minimo",
+    "tr_disability": "Deduzione per disabilità",
+    "tr_rent_free": "Affitto esente",
+    "tr_rent_costs": "Spese forfettarie sugli affitti",
+    "tr_insurance": "Polizze sanitarie e personali",
+    "tr_life": "Polizza vita con risparmio",
+    "tr_union": "Quote sindacali",
+    "tr_education": "Istruzione",
+    "tr_health": "Salute",
+    "tr_donations": "Donazioni",
+    "tr_donations_full": "Donazioni senza limite",
+    "tr_bagkur": "Bağ-Kur",
+    "tr_export": "Servizi per clienti esteri",
+    "ua_rent": "Affitti incassati",
+    "ua_rent_before": "Affitti prima del 23 ottobre 2026",
+    "ua_benefit": "Agevolazione fiscale sociale (ПСП)",
+    "ua_education": "Istruzione",
+    "ua_mortgage": "Interessi sul mutuo",
+    "ua_life": "Assicurazione vita e pensione",
+    "ua_life_family": "Polizze vita e pensioni familiari",
+    "ua_rent_home": "Affitto",
+    "ua_housing": "Edilizia agevolata",
+    "ua_fertility": "Trattamenti per la fertilità",
+    "ua_adoption": "Adozione",
+    "ua_vehicle": "Conversione del veicolo",
+    "ua_donations": "Donazioni",
+    "br_flat": "Deduzione forfettaria",
+    "br_dependants": "Persone a carico",
+    "br_senior": "Pensione dai 65 anni",
+    "br_reduction": "Riduzione per redditi bassi",
+    "br_inss": "INSS",
+    "br_health": "Salute",
+    "br_education": "Istruzione",
+    "br_pension": "Pensione privata (PGBL)",
+    "br_alimony": "Assegni di mantenimento",
+    "br_funds": "Fondi per minori, anziani e cultura",
+    "br_sport": "Progetti sportivi",
+    "mx_exempt": "Retribuzione esente",
+    "mx_blind": "Deduzione del 35% sugli affitti",
+    "mx_dividends": "Dividendi",
+    "mx_predial": "Imposta sugli immobili",
+    "mx_medical": "Spese mediche",
+    "mx_glasses": "Occhiali",
+    "mx_insurance": "Assicurazione sanitaria",
+    "mx_mortgage": "Interessi sul mutuo",
+    "mx_bus": "Scuolabus",
+    "mx_funeral": "Spese funebri",
+    "mx_donations": "Donazioni",
+    "mx_tuition": "Scuola privata",
+    "mx_retirement": "Risparmio previdenziale",
+    "mx_savings": "Conti di risparmio speciali",
+    "mx_disability": "Spese per disabilità",
+    "in_standard": "Deduzione forfettaria",
+    "in_repairs": "30% dell’affitto",
+    "in_disability": "Disabilità",
+    "in_rebate": "Sgravio",
+    "in_savings": "Risparmio e assicurazioni (80C)",
+    "in_rent": "Affitto",
+    "in_health": "Assicurazione sanitaria",
+    "in_health_parents": "Polizza sanitaria dei genitori",
+    "in_home_loan": "Interessi sul mutuo",
+    "in_municipal_tax": "Imposta comunale",
+    "in_let_interest": "Interessi sul mutuo di casa locata",
+    "in_nps": "NPS aggiuntivo",
+    "in_nps_employer": "NPS del datore di lavoro",
+    "in_education_loan": "Interessi sui prestiti per studi",
+    "in_deposit_interest": "Interessi sui depositi",
+    "in_illness": "Malattie gravi",
+    "in_donations": "Donazioni",
+    "in_donations_full": "Donazioni a fondi nazionali",
+    "in_professional_tax": "Imposta professionale",
+    "in_child_allowance": "Indennità per i figli",
+    "cn_basic": "Deduzione di base",
+    "cn_children": "Figli",
+    "cn_elders": "Genitori di almeno 60 anni",
+    "cn_rent": "Affitto",
+    "cn_loan": "Mutuo prima casa",
+    "cn_study": "Proseguimento degli studi",
+    "cn_bonus": "Premio di fine anno",
+    "cn_contributions": "Assicurazioni sociali e fondo casa",
+    "cn_pension": "Pensione individuale",
+    "cn_illness": "Malattie gravi",
+    "cn_health_insurance": "Polizza sanitaria agevolata",
+    "cn_annuity": "Pensione aziendale",
+    "cn_donations": "Donazioni",
+    "nz_earner": "Independent Earner Tax Credit",
+    "nz_donations": "Donazioni",
+    "nz_family_boost": "FamilyBoost",
+    "nz_income_protection": "Tutela del reddito",
+    "nz_tax_agent": "Consulente fiscale",
+    "nz_investment_costs": "Spese di investimento",
+    "nz_imputation": "Imputation credits",
+    "jp_disaster": "Sgombero dopo una calamità",
+    "th_gpf": "Fondo pensione pubblico (GPF)",
+    "th_spouse_life": "Polizza vita del coniuge",
+    "de_spouse_work": "Spese di lavoro del coniuge",
+    "de_riester": "Contratto Riester",
+    "pl_internet_last": "Internet, secondo anno",
+    "fr_spouse_costs": "Spese di lavoro del coniuge",
+    "mx_subsidy": "Sussidio per il lavoro",
+    "mx_business_income": "Ricavi dell’attività",
+    "ph_donations_full": "Donazioni interamente deducibili",
+    "es_disabled_family": "Disabilità in famiglia",
+    "us_scholarship": "Donazioni per borse di studio",
+    "id_borne": "Imposta pagata dallo Stato",
+    "kr_insurance_disabled": "Polizza per persone con disabilità",
+    "kr_religious": "Donazioni religiose",
+    "se_rental_income": "Affitto",
+    "ie_widowed_parent": "Detrazione per genitore vedovo",
+    "it_pay_bonus": "Bonus per redditi da lavoro bassi",
+    "de_alimony": "Mantenimento dell’ex coniuge",
+    "it_alimony": "Assegno all’ex coniuge",
+    "it_disabled_care": "Assistenza per disabilità",
+    "it_music": "Musica per i figli",
+    "it_agent": "Agenzia immobiliare",
+    "it_funeral": "Spese funebri",
+    "it_aids": "Ausili per disabilità",
+    "ca_caregiver": "Importo per chi assiste",
+    "any_business_income": "Ricavi dell’attività",
+    "any_business_expense": "Spese dell’attività",
+    "any_rental_income": "Redditi da affitto",
+    "any_rental_expense": "Spese di locazione"
+  },
+  "lineNotes": {
+    "individual": {
+      "allowed": "Residenti fiscali in Malaysia (182+ giorni in Malaysia)\nApplicata automaticamente una volta per dichiarazione",
+      "notAllowed": "Non residenti (tassati con aliquota fissa del 30% senza detrazioni)"
+    },
+    "disabled_self": {
+      "allowed": "Persone registrate come OKU presso il JKM\nSi aggiunge alla detrazione individuale",
+      "notAllowed": "Condizioni non registrate senza tessera OKU del JKM"
+    },
+    "spouse": {
+      "allowed": "Coniuge legalmente sposato senza reddito\nConiuge in caso di dichiarazione congiunta",
+      "notAllowed": "Coniuge con oltre RM4,000 di reddito estero (salvo disabilità)\nPartner non sposati, o coniuge con reddito tassato separatamente"
+    },
+    "alimony": {
+      "allowed": "Assegni all’ex moglie stabiliti dal tribunale\nPagamenti in base a un accordo formale di divorzio",
+      "notAllowed": "Pagamenti volontari senza accordo formale\nCumulo con la detrazione per coniuge"
+    },
+    "disabled_spouse": {
+      "allowed": "Coniuge registrato come OKU presso il JKM\nSi aggiunge alla detrazione per coniuge",
+      "notAllowed": "Disabilità non registrate senza tessera OKU del JKM\nRichiesta senza diritto alla detrazione per coniuge"
+    },
+    "children": {
+      "allowed": "Figli non sposati sotto i 18 anni\n18+ a tempo pieno in corsi pre-universitari, diplomi o lauree\nFigli con disabilità (ogni età, fascia più alta se studiano)",
+      "notAllowed": "Figli sposati o con reddito oltre la soglia di detrazione\nEntrambi i genitori che richiedono l’intera detrazione per lo stesso figlio"
+    },
+    "epf": {
+      "allowed": "EPF obbligatorio del dipendente sul modulo EA\nContributi EPF volontari (es. i-Saraan, versamento autonomo)",
+      "notAllowed": "Quota EPF del datore di lavoro\nContributi versati per conto di un’altra persona"
+    },
+    "life_insurance": {
+      "allowed": "Premi assicurazione vita o takaful familiare (sé, coniuge, figlio)\nVersamenti EPF volontari oltre il limite della voce EPF",
+      "notAllowed": "Polizze solo mediche o di viaggio\nPolizze per genitori o fratelli"
+    },
+    "prs": {
+      "allowed": "Contributi a un Private Retirement Scheme (PRS) approvato\nPremi di rendita differita approvata",
+      "notAllowed": "Fondi comuni, azioni o depositi vincolati\nPiani di risparmio privati non approvati"
+    },
+    "edu_med_insurance": {
+      "allowed": "Assicurazione medica e sanitaria (medical card)\nAssicurazione istruzione per te, coniuge o figlio",
+      "notAllowed": "Assicurazioni viaggio, auto, casa o infortuni personali\nPolizze a copertura di genitori o fratelli"
+    },
+    "socso": {
+      "allowed": "Contributi SOCSO (PERKESO) del dipendente\nContributi all’Employment Insurance System (EIS)",
+      "notAllowed": "Quota SOCSO o EIS del datore di lavoro\nSanzioni per ritardi o trattenute non correlate"
+    },
+    "lindung": {
+      "allowed": "Contributi volontari PERKESO LINDUNG 24 Jam\nLINDUNG Kendiri volontario nei settori non obbligatori",
+      "notAllowed": "SOCSO obbligatorio o LINDUNG Kendiri (richiedi sotto SOCSO e EIS)\nAssicurazioni private contro gli infortuni"
+    },
+    "sspn": {
+      "allowed": "Versamenti netti annuali nel conto SSPN per tuo figlio\nI prelievi per studi superiori non vengono sottratti",
+      "notAllowed": "Versamenti prelevati per scopi non educativi\nRichiesta se non sei il depositante del conto"
+    },
+    "medical_serious": {
+      "allowed": "Malattie gravi certificate dal medico (tumori, cuore, reni, ictus)\nRicoveri, interventi e farmaci specialistici (sé, coniuge, figlio)",
+      "notAllowed": "Visite di routine per disturbi lievi\nVitamine, integratori o chirurgia estetica\nImporti già rimborsati da assicurazione o datore di lavoro"
+    },
+    "fertility": {
+      "allowed": "FIV, IUI e consulti con specialisti della fertilità\nTrattamento per te o il tuo coniuge (solo coppie sposate)",
+      "notAllowed": "Trattamento se non sei sposato\nIntegratori non provati o rimedi non medici\nSpese mediche rimborsate"
+    },
+    "vaccination": {
+      "allowed": "Vaccini registrati NPRA (influenza, HPV, epatite, pneumococco)\nVaccini per te, il coniuge o il figlio",
+      "notAllowed": "Vaccini non registrati o iniezioni non vaccinali\nVaccini pagati per i genitori (usa Check-up e vaccini dei genitori)"
+    },
+    "dental": {
+      "allowed": "Controlli dentistici, detartrasi e lucidatura\nOtturazioni, estrazioni, devitalizzazioni, protesi e apparecchi da dentista registrato",
+      "notAllowed": "Spazzolini, dentifricio o kit dentali per la casa\nImporti rimborsati da assicurazione o datore di lavoro"
+    },
+    "checkup": {
+      "allowed": "Check-up medici completi e analisi o screening diagnostici\nTest di autodiagnosi e sedute di salute mentale con specialisti abilitati",
+      "notAllowed": "Singole visite ambulatoriali per lievi raffreddori\nLife coaching non certificato o pacchetti spa"
+    },
+    "learning_disability": {
+      "allowed": "Valutazione e diagnosi in Malaysia per figlio fino a 18 anni\nIntervento precoce e terapie (logopedia, terapia occupazionale, autismo, ADHD)",
+      "notAllowed": "Servizi fuori dalla Malaysia o per figli oltre i 18 anni\nRette scolastiche ordinarie o ripetizioni non certificate"
+    },
+    "postnatal": {
+      "allowed": "Assistenza post-parto presso un centro registrato\nAssistenza post-parto o infermieristica a domicilio autorizzata",
+      "notAllowed": "Babysitter non registrate o collaboratori domestici\nVestiti per neonati, latte artificiale o spesa generica"
+    },
+    "breastfeeding": {
+      "allowed": "Kit tiralatte, ghiaccioli, sacchetti per latte e borsa termica\nMadri lavoratrici con figlio fino a 2 anni (una volta ogni 2 anni)",
+      "notAllowed": "Latte artificiale, biberon, sterilizzatori o abbigliamento premaman/allattamento\nDichiarazione congiunta a nome del marito"
+    },
+    "breastfeeding_medical": {
+      "allowed": "Kit tiralatte, ghiaccioli, sacchetti per latte e borsa termica\nPer figlio fino a 2 anni (rientra nel tetto medico)",
+      "notAllowed": "Latte artificiale, biberon, sterilizzatori o abbigliamento per allattamento\nRichieste per figli oltre i 2 anni"
+    },
+    "parents_medical": {
+      "allowed": "Cure mediche, dentistiche e bisogni speciali in Malaysia con certificato medico\nBadante registrata o casa di riposo per genitori o nonni",
+      "notAllowed": "Cure fuori dalla Malaysia o senza certificato medico\nSpese generali di vita, assegni di mantenimento o integratori"
+    },
+    "parents_medical_2027": {
+      "allowed": "Cure mediche, dentistiche e per bisogni speciali in Malaysia (certificate da un medico)\nCosti di badante o casa di riposo con ricevute (nessuna lettera medica richiesta)",
+      "notAllowed": "Cure o assistenza fuori dalla Malaysia\nSpese generali di vita, assegni o integratori"
+    },
+    "parents_checkup": {
+      "allowed": "Check-up medici completi ed esami del sangue per i genitori\nVaccini registrati NPRA per i genitori in Malaysia",
+      "notAllowed": "Visite di routine per disturbi lievi\nVitamine, integratori o occhiali da vista"
+    },
+    "disability_equipment": {
+      "allowed": "Sedie a rotelle, apparecchi acustici, protesi e macchinari per dialisi\nPer sé, coniuge, figlio o genitore registrato OKU presso il JKM",
+      "notAllowed": "Occhiali, lenti a contatto o mobili standard\nAttrezzature per persone non registrate come OKU presso il JKM"
+    },
+    "education": {
+      "allowed": "Corsi di diritto, contabilità, finanza islamica, tech, formazione pro o scienze\nQualsiasi Master o dottorato in un istituto riconosciuto (solo personale)",
+      "notAllowed": "Lauree triennali in ambiti non idonei (es. arti)\nCorsi per coniuge o figli\nLibri, portatili o rette pagate dal datore di lavoro"
+    },
+    "education_2027": {
+      "allowed": "Qualsiasi corso riconosciuto dal certificato al dottorato in ogni disciplina\nLe tue rette presso un istituto riconosciuto",
+      "notAllowed": "Istituti non riconosciuti o corsi hobbistici\nLibri, portatili, alloggio o rette pagate dal datore di lavoro"
+    },
+    "upskilling": {
+      "allowed": "Corsi di aggiornamento e crescita personale riconosciuti dal JPK\nQuote ufficiali di corsi e workshop per te",
+      "notAllowed": "Video online non accreditati o workshop hobbistici\nCorsi sponsorizzati o rimborsati dal datore di lavoro"
+    },
+    "education_tvet": {
+      "allowed": "Programmi professionali e tecnici TVET riconosciuti\nCorsi idonei per te o per il tuo coniuge",
+      "notAllowed": "Workshop non riconosciuti o corsi per figli\nStrumenti, viaggi o spese rimborsate dal datore di lavoro"
+    },
+    "education_course": {
+      "allowed": "Corsi o lezioni non lavorative per te o il coniuge\nCorsi STEM, artistici, linguistici o religiosi e ripetizioni per figli",
+      "notAllowed": "Rette scolastiche ordinarie (usa Rette per l’infanzia per TASKA/TADIKA)\nFormazione pagata dal datore di lavoro o lezioni private senza ricevuta"
+    },
+    "lifestyle": {
+      "allowed": "Libri, e-book, riviste specializzate, riviste e giornali\nTelefono, computer o tablet personale\nBolletta internet a tuo nome e corsi di crescita personale",
+      "notAllowed": "Dispositivi usati per l’attività\nApp di streaming (Netflix, Spotify) e videogiochi\nAccessori, riparazioni o garanzie estese"
+    },
+    "lifestyle_2027": {
+      "allowed": "Libri, smartphone, computer o tablet personali e internet domestico\nAbbonamenti ad app di IA a tuo nome\nAdozione in canili/rifugi autorizzati, vaccini veterinari e sterilizzazione",
+      "notAllowed": "Dispositivi aziendali, accessori o riparazioni\nAbbonamenti streaming e intrattenimento\nCibo per animali, toelettatura, giochi o acquisto da allevatori"
+    },
+    "sports": {
+      "allowed": "Attrezzatura sportiva, abbonamenti in palestra e allenamento sportivo\nAffitto di campi o impianti sportivi\nQuote di iscrizione a gare con licenza (te e famiglia)",
+      "notAllowed": "Abbigliamento sportivo, costumi da bagno o sneaker di tutti i giorni\nBiciclette a due ruote motorizzate (e-bike)\nCorse amatoriali o eventi senza licenza"
+    },
+    "sports_shoes": {
+      "allowed": "Scarpe da corsa, da campo e calzature sportive dedicate\nPer te, il tuo coniuge o tuo figlio",
+      "notAllowed": "Sneakers casual, scarpe in pelle o sandali\nCalze, solette o calzature non sportive"
+    },
+    "tourism": {
+      "allowed": "Biglietti d’ingresso ad attrazioni in Malaysia (musei, zoo, parchi a tema)\nParchi nazionali e programmi culturali o artistici locali",
+      "notAllowed": "Hotel, resort, voli e carburante\nCibo, souvenir o pacchetti turistici\nAttrazioni all’estero"
+    },
+    "childcare": {
+      "allowed": "Rette di TASKA o TADIKA registrati (figlio fino a 6 anni)\nRette di asili o centri doposcuola registrati (figlio fino a 12 anni)",
+      "notAllowed": "Babysitter non registrate, tate o collaboratori domestici\nRette scuola primaria, divise o trasporto\nRichiesta da entrambi i genitori con dichiarazione separata"
+    },
+    "sustainability": {
+      "allowed": "Acquisto, installazione, noleggio o abbonamento di colonnina EV personale\nCompostiera domestica per rifiuti organici e videosorveglianza (CCTV) domestica",
+      "notAllowed": "Colonnine EV e CCTV a uso commerciale o aziendale\nPannelli solari, condizionatori o elettrodomestici comuni"
+    },
+    "home_loan_interest": {
+      "allowed": "Interessi del mutuo prima casa (SPA firmato 2025-2027)\n3 anni consecutivi dal primo anno in cui paghi interessi",
+      "notAllowed": "Rimborso del capitale, imposta di bollo o spese legali\nSeconde case, o immobile affittato per reddito"
+    },
+    "business_income": {
+      "allowed": "Vendite, fatture freelance, consulenze e provvigioni\nTutti i ricavi lordi d’impresa percepiti nell’anno",
+      "notAllowed": "Stipendio da dipendente (inseriscilo in Reddito e imposte pagate)\nBonifici personali, prestiti o conferimenti di capitale"
+    },
+    "business_expense": {
+      "allowed": "Spese sostenute esclusivamente per l’attività\nSoftware, forniture, pubblicità, spedizioni e spazio di lavoro",
+      "notAllowed": "Spese personali o domestiche\nBeni strumentali (usa gli ammortamenti fiscali) e multe"
+    },
+    "rental_income": {
+      "allowed": "Canoni mensili e affitti anticipati ricevuti nell’anno\nRedditi da affitti brevi del tuo immobile",
+      "notAllowed": "Depositi cauzionali e cauzioni utenze rimborsabili\nProventi dalla vendita dell’immobile"
+    },
+    "rental_expense": {
+      "allowed": "Imposta immobiliare, canone fondiario, assicurazione incendio e interessi mutuo\nRiparazioni, manutenzione e spese di riscossione affitti",
+      "notAllowed": "Ristrutturazioni, migliorie o acquisto di mobili nuovi\nProvvigioni d’agenzia e spese legali per il primo inquilino"
+    },
+    "donations": {
+      "allowed": "Donazioni in denaro a enti approvati LHDN (ricevuta s44(6))\nSport approvati, progetti nazionali e wakaf (fino al 10% del reddito)",
+      "notAllowed": "Crowdfunding, raccolte informali o enti non approvati\nDonazioni in natura (vestiti, cibo) o senza ricevuta ufficiale"
+    },
+    "donations_government": {
+      "allowed": "Donazioni in denaro al governo federale o statale\nDonazioni in denaro a un ente locale con ricevuta ufficiale",
+      "notAllowed": "Tasse, multe, imposte locali o tariffe obbligatorie\nDonazioni a partiti politici o senza ricevuta"
+    },
+    "zakat": {
+      "allowed": "Zakat e fitrah pagate a un’autorità religiosa ufficiale\nRiduce l’imposta dovuta ringgit per ringgit",
+      "notAllowed": "Beneficenza informale (sadaqah) senza ricevuta zakat ufficiale\nRimborsi oltre l’imposta effettivamente dovuta"
+    },
+    "sg_earned_income": {
+      "allowed": "Residenti fiscali a Singapore con reddito da lavoro o impresa\nFascia maggiore per 55+, 60+ o disabilità (entro il reddito da lavoro)",
+      "notAllowed": "Non residenti o redditi solo passivi (affitti, interessi)\nImporti superiori al reddito da lavoro netto effettivo"
+    },
+    "sg_spouse": {
+      "allowed": "Coniuge legalmente sposato convivente o a tuo carico\nReddito annuo del coniuge dell’anno precedente pari o inferiore a S$8,000",
+      "notAllowed": "Coniuge con reddito superiore a S$8,000, compreso quello estero\nConiugi divorziati, anche se paghi gli alimenti"
+    },
+    "sg_spouse_disabled": {
+      "allowed": "Coniuge legalmente sposato con disabilità fisica o mentale\nNessun limite di reddito del coniuge",
+      "notAllowed": "Coniugi divorziati o partner non sposati\nRichiedere anche la detrazione Spouse Relief ordinaria"
+    },
+    "sg_children": {
+      "allowed": "Figlio non sposato sotto i 16 anni o studente a tempo pieno (reddito ≤ S$8,000)\nFiglio non sposato con disabilità: S$7,500, nessun limite di età o reddito",
+      "notAllowed": "Figli sposati, o figlio idoneo con reddito superiore a S$8,000\nOltre S$50,000 per figlio insieme a WMCR"
+    },
+    "sg_wmcr": {
+      "allowed": "Madri lavoratrici sposate, divorziate o vedove\nImporto fisso S$8k / S$10k / S$12k per figli cittadini di Singapore nati dal 2024",
+      "notAllowed": "Madri nubili, padri o figli non cittadini di Singapore\nRedditi solo passivi senza reddito da lavoro"
+    },
+    "sg_wmcr_percent": {
+      "allowed": "Madri lavoratrici sposate, divorziate o vedove\n15% / 20% / 25% del reddito da lavoro per figli cittadini di Singapore nati prima del 2024",
+      "notAllowed": "Madri nubili, padri o figli non cittadini di Singapore\nWMCR totale oltre il 100% del reddito da lavoro"
+    },
+    "sg_wmcr_mixed": {
+      "allowed": "Madri lavoratrici con figli cittadini di Singapore nati sia prima sia dal 2024\nCombina fasce percentuali (pre-2024) e fisse (dal 2024)",
+      "notAllowed": "Madri nubili, padri o figli non cittadini di Singapore\nOltre il 100% del reddito da lavoro o S$50k per figlio con QCR/HCR"
+    },
+    "sg_grandparent_caregiver": {
+      "allowed": "Madre lavoratrice il cui genitore o nonno a Singapore accudisce il figlio\nFiglio cittadino di Singapore ≤ 12 anni (o disabile); reddito caregiver ≤ S$8,000",
+      "notAllowed": "Caregiver residente all’estero o con reddito oltre S$8,000\nRichiesta per più di un caregiver o figlio non cittadino di Singapore"
+    },
+    "sg_parents": {
+      "allowed": "Fino a 2 genitori o nonni residenti a Singapore\n55+ con reddito di S$8,000 o meno, o disabilità (nessun test di età o reddito)\nConviventi, oppure hai speso S$2,000+ per loro",
+      "notAllowed": "Più di 2 persone a carico, o genitori residenti all’estero\nCondividere un genitore senza accordo sulla ripartizione"
+    },
+    "sg_disabled_siblings": {
+      "allowed": "Sostegno a un fratello/sorella o cognato con disabilità residente a Singapore\nDevi spendere almeno S$2,000 se non convive con te",
+      "notAllowed": "Fratelli o sorelle residenti fuori Singapore\nUn fratello o sorella per cui qualcun altro richiede già un’altra detrazione"
+    },
+    "sg_nsman": {
+      "allowed": "Concessa automaticamente dai registri MINDEF, SPF o SCDF\nS$1,500-S$5,000 (personale) o S$750 (moglie/genitore cittadino di Singapore)",
+      "notAllowed": "Cumulare le detrazioni NSman moglie e genitore (si applica solo la più alta)\nMogli o genitori non cittadini di Singapore"
+    },
+    "sg_cpf_employee": {
+      "allowed": "CPF obbligatorio del dipendente su Ordinary & Additional Wages\nFino al tetto salariale annuo di S$102,000 (incluso in automatico via AIS)",
+      "notAllowed": "Contributi CPF del datore di lavoro\nVersamenti CPF volontari (inserisci in Versamento in contanti CPF)"
+    },
+    "sg_cpf_self_employed": {
+      "allowed": "Contributi MediSave obbligatori\nContributi CPF volontari fino al 37% del reddito d’impresa netto (max S$37,740)",
+      "notAllowed": "Contributi CPF oltre il limite annuo di S$37,740\nContributi versati per un’altra persona"
+    },
+    "sg_cpf_topup_self": {
+      "allowed": "Versamenti in contanti sul proprio conto Special, Retirement o MediSave\nCompletati entro il 31 dicembre (fino a S$8,000)",
+      "notAllowed": "Versamenti abbinati da MRSS o MMSS\nTrasferimenti CPF-CPF o versamenti oltre Full Retirement Sum / BHS"
+    },
+    "sg_cpf_topup_family": {
+      "allowed": "Versamenti in contanti per genitori, nonni, coniuge o fratelli entro il 31 dic\nReddito del coniuge o fratello ≤ S$8,000 (salvo disabilità)",
+      "notAllowed": "Versamenti abbinati da MRSS o MMSS\nVersamenti sui conti CPF dei figli o per coniuge con reddito oltre S$8,000"
+    },
+    "sg_srs": {
+      "allowed": "Contributi volontari sul tuo conto SRS presso DBS, OCBC o UOB\nEffettuati entro il 31 dicembre (S$15,300 cittadino/PR; S$35,700 straniero)",
+      "notAllowed": "Contributi effettuati dopo il 31 dicembre\nInvestimenti acquistati nel SRS (conta solo il versamento in contanti)"
+    },
+    "sg_life_insurance": {
+      "allowed": "Premi di assicurazione vita per te o il tuo coniuge\nSolo se il tuo CPF obbligatorio è inferiore a S$5,000",
+      "notAllowed": "Chiunque abbia S$5,000+ di contributi CPF obbligatori\nPolizze per tuo figlio, o coperture solo mediche o di viaggio"
+    },
+    "sg_employment_expense": {
+      "allowed": "Spese non rimborsate sostenute esclusivamente per lavoro\nQuote obbligatorie di ordini professionali e costi extra utenze da lavoro da remoto",
+      "notAllowed": "Pendolarismo, pasti, abbigliamento da lavoro o quote sindacali\nLaptop, telefoni o altre attrezzature, e spese rimborsate"
+    },
+    "sg_rental_expense": {
+      "allowed": "Spese forfettarie IRAS del 15% più interessi reali del mutuo\nOppure imposta immobiliare, assicurazione incendio, riparazioni, agenzia e interessi reali",
+      "notAllowed": "Ristrutturazione iniziale, mobili o costi della prima locazione\nMigliorie in conto capitale o spese mentre abiti nell’immobile"
+    },
+    "sg_donations": {
+      "allowed": "Donazioni in denaro a IPC approvati o al Governo di Singapore\nDà diritto a deduzione fiscale del 250%, fuori dal tetto di S$80,000",
+      "notAllowed": "Enti esteri o raccolte fondi senza status IPC\nDonazioni con benefici in cambio (es. biglietti per concerti, lotterie)"
+    },
+    "sg_ptr": {
+      "allowed": "Saldo disponibile del Parenthood Tax Rebate (PTR) su myTax Portal\nS$5k (1°), S$10k (2°), S$20k (3°+) per figli cittadini di Singapore",
+      "notAllowed": "Figli non cittadini di Singapore\nRimborsi in contanti (il saldo inutilizzato si riporta agli anni successivi)"
+    },
+    "hk_basic": {
+      "allowed": "Chiunque paghi imposte su uno stipendio a Hong Kong",
+      "notAllowed": ""
+    },
+    "hk_married": {
+      "allowed": "Coniuge senza stipendio\nCoppie con tassazione congiunta",
+      "notAllowed": ""
+    },
+    "hk_child": {
+      "allowed": "Figli non sposati sotto i 18 anni\nFino a 24 anni se studiano a tempo pieno\nImporto doppio nei primi due anni fiscali",
+      "notAllowed": ""
+    },
+    "hk_single_parent": {
+      "allowed": "Cura esclusiva o prevalente di un figlio che dichiari a carico",
+      "notAllowed": ""
+    },
+    "hk_parent": {
+      "allowed": "Residenti a Hong Kong di almeno 55 anni\nImporto doppio se vivono con te",
+      "notAllowed": ""
+    },
+    "hk_sibling": {
+      "allowed": "Non sposati e prevalentemente a tuo carico, con gli stessi limiti di età dei figli",
+      "notAllowed": ""
+    },
+    "hk_disabled": {
+      "allowed": "Chi ha diritto alla Disability Allowance",
+      "notAllowed": ""
+    },
+    "hk_disabled_dependant": {
+      "allowed": "Familiari che dichiari a carico e che hanno diritto alla Disability Allowance",
+      "notAllowed": ""
+    },
+    "hk_education": {
+      "allowed": "Rette di corsi attinenti al lavoro presso un ente riconosciuto\nTasse d’esame per qualifiche professionali",
+      "notAllowed": "Corsi per hobby e lezioni private\nSpese rimborsate dal datore di lavoro o da un fondo"
+    },
+    "hk_rent": {
+      "allowed": "Affitto dell’abitazione principale con contratto in regola con l’imposta di bollo\nSpese di gestione incluse nel canone",
+      "notAllowed": "Edilizia residenziale pubblica\nLocatore che è un familiare o una tua società"
+    },
+    "hk_home_loan": {
+      "allowed": "La tua quota degli interessi sul mutuo della casa in cui vivi",
+      "notAllowed": "Rimborso della quota capitale\nInteressi maturati prima del trasferimento nella casa"
+    },
+    "hk_mpf": {
+      "allowed": "Il 5% obbligatorio a tuo carico\nContributi ORSO fino allo stesso importo",
+      "notAllowed": "Il 5% a carico del datore di lavoro\nContributi volontari ordinari"
+    },
+    "hk_vhis": {
+      "allowed": "Premi di un piano VHIS certificato\nPiani per coniuge, figli, genitori, fratelli o sorelle",
+      "notAllowed": "Copertura sanitaria senza certificazione VHIS\nQuota della polizza relativa all’assicurazione sulla vita"
+    },
+    "hk_annuity": {
+      "allowed": "Versamenti sul tuo conto TVC\nPremi per una rendita differita certificata",
+      "notAllowed": "Contributi volontari MPF ordinari\nRendite non certificate"
+    },
+    "hk_care_home": {
+      "allowed": "Vitto, alloggio e assistenza infermieristica in una casa di riposo autorizzata a Hong Kong",
+      "notAllowed": "Spese mediche addebitate tramite la struttura\nGenitore per cui richiedi anche la deduzione"
+    },
+    "hk_fertility": {
+      "allowed": "Fecondazione in vitro e relativi esami e farmaci presso un centro autorizzato a Hong Kong",
+      "notAllowed": "Trattamenti fuori da Hong Kong\nCongelamento degli ovociti senza indicazione medica"
+    },
+    "hk_work_costs": {
+      "allowed": "Quota di iscrizione a un solo ordine professionale richiesta per il lavoro\nLavaggio della divisa obbligatoria",
+      "notAllowed": "Tragitto casa-lavoro\nSpese rimborsate dal datore di lavoro"
+    },
+    "hk_let_interest": {
+      "allowed": "Interessi sul mutuo per acquistare la casa che dai in affitto",
+      "notAllowed": "Mesi in cui la casa era vuota o ci abitavi tu\nRimborso della quota capitale"
+    },
+    "hk_rental_expense": {
+      "allowed": "Tributi immobiliari che hai pagato come proprietario\nCanoni ormai inesigibili",
+      "notAllowed": "Riparazioni e spese di gestione, per cui si deduce già un quinto dell’affitto"
+    },
+    "hk_donations": {
+      "allowed": "Denaro donato a enti benefici nell’elenco dell’IRD o al governo per beneficenza",
+      "notAllowed": "Biglietti per lotterie, spettacoli e mercatini\nDonazioni per un totale annuo inferiore a 100 HK$"
+    },
+    "vn_self": {
+      "allowed": "Tutti i residenti con uno stipendio, per l’intero anno",
+      "notAllowed": ""
+    },
+    "vn_dependants": {
+      "allowed": "Ogni persona a carico registrata, per l’intero anno",
+      "notAllowed": ""
+    },
+    "vn_insurance": {
+      "allowed": "Contributi previdenziali, sanitari e per la disoccupazione trattenuti dallo stipendio",
+      "notAllowed": "Quota del datore di lavoro"
+    },
+    "vn_medical": {
+      "allowed": "Cure in Vietnam per te o una persona a carico\nFattura e dettaglio delle spese fornito dall’ospedale",
+      "notAllowed": "Importi pagati dall’assicurazione o dal datore di lavoro\nCure all’estero o conguaglio effettuato dal datore di lavoro"
+    },
+    "vn_tuition": {
+      "allowed": "Rette dalla scuola dell’infanzia all’università o per un corso professionale\nPer te o una persona a carico, con fattura",
+      "notAllowed": "Scuole all’estero e spese diverse dalle rette\nConguaglio effettuato dal datore di lavoro"
+    },
+    "vn_pension_life": {
+      "allowed": "Polizze pensionistiche volontarie e premi di assicurazione sulla vita\nNel limite rientrano anche i versamenti del datore di lavoro per te",
+      "notAllowed": "Copertura sanitaria e prodotti di risparmio"
+    },
+    "vn_voluntary_insurance": {
+      "allowed": "Assicurazione sociale o sanitaria volontaria a tue spese\nAssicurazione di responsabilità civile obbligatoria per la tua professione",
+      "notAllowed": "Assicurazione sanitaria privata\nQuota pagata dallo Stato"
+    },
+    "vn_charity": {
+      "allowed": "Fondi di beneficenza e per lo studio riconosciuti dallo Stato\nStrutture di accoglienza per minori, persone con disabilità o anziani",
+      "notAllowed": "Denaro dato direttamente a una persona"
+    },
+    "vn_hardship": {
+      "allowed": "Riparazioni dopo un incendio, un’alluvione o un incidente\nCure per una malattia grave in elenco, previa autorizzazione dell’ufficio fiscale",
+      "notAllowed": "Spese già indicate tra quelle mediche\nImporti coperti dall’assicurazione"
+    },
+    "kr_employment": {
+      "allowed": "Tutti i dipendenti, in base agli scaglioni di retribuzione",
+      "notAllowed": ""
+    },
+    "kr_people": {
+      "allowed": "Tu, il coniuge, i genitori e i figli con reddito basso\nImporto maggiore dai 70 anni, in caso di disabilità o per un genitore solo",
+      "notAllowed": ""
+    },
+    "kr_family_credit": {
+      "allowed": "Figli nati entro il 2016\nNascita, adozione o matrimonio nell’anno, nei casi previsti dalla legge",
+      "notAllowed": ""
+    },
+    "kr_pension": {
+      "allowed": "La tua quota indicata nella certificazione dello stipendio",
+      "notAllowed": "Quota del datore di lavoro"
+    },
+    "kr_social": {
+      "allowed": "La tua quota di assicurazione sanitaria, per l’assistenza a lungo termine e per l’impiego",
+      "notAllowed": "Quota del datore di lavoro"
+    },
+    "kr_credit_card": {
+      "allowed": "Spese quotidiane per la parte che supera un quarto dello stipendio\nCarte del coniuge, dei genitori e dei figli se hanno un reddito basso",
+      "notAllowed": "Utenze, imposte e auto nuove\nRette scolastiche, spese all’estero o carte di fratelli e sorelle"
+    },
+    "kr_debit_card": {
+      "allowed": "Pagamenti con carta di debito o in contanti con ricevuta (현금영수증)",
+      "notAllowed": "Utenze, imposte e auto nuove\nSpese già indicate come affitto o assicurazione"
+    },
+    "kr_culture": {
+      "allowed": "Libri, film, spettacoli e musei\nIngresso in palestra e piscina",
+      "notAllowed": "Corsi e lezioni con personal trainer\nLibri acquistati con una carta già conteggiata sopra\nAliquota maggiorata nel 2026 per stipendi oltre 70 milioni di ₩"
+    },
+    "kr_market": {
+      "allowed": "Acquisti in un mercato tradizionale registrato",
+      "notAllowed": "Supermercati e negozi online"
+    },
+    "kr_transport": {
+      "allowed": "Autobus, metropolitana e treni",
+      "notAllowed": "Taxi e voli"
+    },
+    "kr_housing_savings": {
+      "allowed": "Versamenti su un conto 주택청약종합저축",
+      "notAllowed": "Conto chiuso in anticipo\nNucleo familiare con casa di proprietà o stipendio superiore a 70 milioni di ₩"
+    },
+    "kr_jeonse": {
+      "allowed": "Capitale e interessi rimborsati sul prestito per la cauzione",
+      "notAllowed": "Prestito contratto oltre tre mesi dopo il trasferimento nella casa"
+    },
+    "kr_mortgage": {
+      "allowed": "Interessi sul mutuo a te intestato per la tua unica casa",
+      "notAllowed": "Rimborso della quota capitale\nSeconda casa o casa di prezzo superiore al limite"
+    },
+    "kr_rent": {
+      "allowed": "Affitto di un appartamento, officetel o goshiwon in cui hai la residenza\nBonifici e contratto di locazione come prova",
+      "notAllowed": "Deposito cauzionale\nStipendio oltre 80 milioni di ₩ o reddito complessivo oltre 70 milioni di ₩\nAffitto già incluso nelle spese con carta"
+    },
+    "kr_umbrella": {
+      "allowed": "Versamenti dei lavoratori autonomi a 노란우산",
+      "notAllowed": "Versamenti per altre persone"
+    },
+    "kr_growth_fund": {
+      "allowed": "Versamenti sul conto 국민성장펀드 da maggio 2026",
+      "notAllowed": "Somme prelevate entro tre anni"
+    },
+    "kr_medical_self": {
+      "allowed": "Ospedale e farmaci per te, persone di almeno 65 anni, figli nati dal 2020 o familiari con disabilità\nOcchiali e centro post parto, entro i rispettivi limiti",
+      "notAllowed": "Rimborsi dell’assicurazione\nChirurgia estetica e integratori"
+    },
+    "kr_medical_family": {
+      "allowed": "Ospedale e farmaci per coniuge, figli e altre persone a carico",
+      "notAllowed": "Rimborsi dell’assicurazione\nChirurgia estetica e integratori"
+    },
+    "kr_fertility": {
+      "allowed": "Cure e farmaci prescritti per l’infertilità",
+      "notAllowed": "Spese coperte da un programma pubblico"
+    },
+    "kr_education_self": {
+      "allowed": "Università, studi post laurea e formazione professionale riconosciuta\nRimborso del tuo prestito per gli studi",
+      "notAllowed": "Corsi di lingua e per hobby\nImporti pagati dal datore di lavoro"
+    },
+    "kr_education_school": {
+      "allowed": "Rette, mensa e uniformi entro il limite per ciascun figlio\nScuola dell’infanzia e corsi artistici o sportivi per i più piccoli",
+      "notAllowed": "Accademie private per scolari"
+    },
+    "kr_education_university": {
+      "allowed": "Tasse universitarie per un figlio a carico",
+      "notAllowed": "Studi post laurea dei familiari\nSpese coperte da una borsa di studio"
+    },
+    "kr_insurance": {
+      "allowed": "Assicurazioni vita, infortuni e auto per te o una persona a carico",
+      "notAllowed": "Polizze di risparmio\nPolizze per persone non a carico"
+    },
+    "kr_pension_savings": {
+      "allowed": "I tuoi versamenti su un conto 연금저축",
+      "notAllowed": "Conto del coniuge"
+    },
+    "kr_irp": {
+      "allowed": "I tuoi versamenti in un piano IRP o DC",
+      "notAllowed": "Quota del datore di lavoro"
+    },
+    "kr_donations": {
+      "allowed": "Enti benefici registrati e quote sindacali",
+      "notAllowed": "Associazioni di clan e raduni di ex alunni"
+    },
+    "kr_hometown": {
+      "allowed": "Una tua donazione a un comune diverso da quello in cui vivi",
+      "notAllowed": "Donazione a nome di un’altra persona"
+    },
+    "kr_political": {
+      "allowed": "Una tua donazione a un partito o al fondo dei suoi sostenitori",
+      "notAllowed": "Donazione di una società"
+    },
+    "th_expenses": {
+      "allowed": "Per tutti i dipendenti, metà dello stipendio entro un limite",
+      "notAllowed": ""
+    },
+    "th_senior": {
+      "allowed": "Si deduce dal reddito prima delle altre voci",
+      "notAllowed": ""
+    },
+    "th_self": {
+      "allowed": "Tutti coloro che presentano la dichiarazione",
+      "notAllowed": ""
+    },
+    "th_spouse": {
+      "allowed": "Coniuge legalmente sposato senza reddito o in dichiarazione congiunta",
+      "notAllowed": ""
+    },
+    "th_children": {
+      "allowed": "Importo maggiore dal secondo figlio in poi per i nati dal 2018",
+      "notAllowed": ""
+    },
+    "th_parents": {
+      "allowed": "Dai 60 anni con reddito basso, una sola volta per genitore",
+      "notAllowed": ""
+    },
+    "th_disabled": {
+      "allowed": "Persone sulla cui tessera di disabilità risulti come assistente",
+      "notAllowed": ""
+    },
+    "th_social": {
+      "allowed": "I tuoi contributi ai sensi delle sezioni 33, 39 o 40",
+      "notAllowed": "Quota del datore di lavoro"
+    },
+    "th_provident_fund": {
+      "allowed": "I tuoi versamenti a un fondo di previdenza o a un fondo per docenti di scuole private",
+      "notAllowed": "Contributi del datore di lavoro"
+    },
+    "th_life": {
+      "allowed": "Polizze thailandesi di almeno dieci anni",
+      "notAllowed": "Garanzie accessorie\nPolizze che rimborsano ogni anno più di un quinto del premio"
+    },
+    "th_health": {
+      "allowed": "La tua polizza sanitaria",
+      "notAllowed": "Spese mediche\nPolizza del coniuge o di un figlio"
+    },
+    "th_parents_health": {
+      "allowed": "Polizze sanitarie per genitori con reddito basso\nUn unico limite per tutti i genitori, da dividere con fratelli e sorelle che contribuiscono",
+      "notAllowed": "Suoceri, se il coniuge ha un reddito"
+    },
+    "th_rmf": {
+      "allowed": "Quote acquistate quest’anno e detenute per cinque anni e fino ai 55 anni",
+      "notAllowed": "Quote trasferite da un fondo di previdenza"
+    },
+    "th_annuity": {
+      "allowed": "Polizze di almeno dieci anni che erogano una rendita dai 55 anni\nSi utilizza prima il limite residuo dell’assicurazione sulla vita",
+      "notAllowed": "Assicurazione sulla vita ordinaria"
+    },
+    "th_nsf": {
+      "allowed": "I tuoi versamenti a กอช.",
+      "notAllowed": "Contributi dello Stato"
+    },
+    "th_thai_esg": {
+      "allowed": "Quote acquistate entro il 31 dicembre e detenute per gli anni richiesti",
+      "notAllowed": "SSF e fondi ordinari"
+    },
+    "th_mortgage": {
+      "allowed": "Interessi sul mutuo garantito dalla casa in cui vivi\nDivisi in parti uguali tra i cointestatari",
+      "notAllowed": "Rimborso della quota capitale"
+    },
+    "th_maternity": {
+      "allowed": "Visite di controllo, farmaci e parto, con ricevute",
+      "notAllowed": "Importi pagati dalla previdenza sociale o dall’assicurazione"
+    },
+    "th_solar": {
+      "allowed": "Un solo impianto domestico fino a 10 kW collegato alla rete, con fattura e-Tax",
+      "notAllowed": "Impianti non collegati alla rete\nFatture cartacee"
+    },
+    "th_flood_home": {
+      "allowed": "Riparazioni e materiali dopo un’alluvione dal 15 maggio in una zona dichiarata calamitatosa",
+      "notAllowed": "Mobili ed elettrodomestici non fissi\nDanni fuori dalla zona dichiarata"
+    },
+    "th_flood_car": {
+      "allowed": "Riparazioni di auto o moto dopo un’alluvione dal 15 maggio in una zona dichiarata calamitatosa",
+      "notAllowed": "Danni fuori dalla zona dichiarata"
+    },
+    "th_new_home": {
+      "allowed": "Contratto firmato dal 9 aprile 2024 al 31 dicembre 2025, nell’anno di ultimazione della casa\nSolo i milioni interi dell’importo pagato",
+      "notAllowed": "Ristrutturazione\nContratti firmati successivamente"
+    },
+    "th_art": {
+      "allowed": "Opere di arti visive di artisti nazionali, Silpathorn o registrati, con fattura fiscale",
+      "notAllowed": "Stampe e souvenir di altri venditori"
+    },
+    "th_political": {
+      "allowed": "Donazioni di cittadini thailandesi a un partito registrato",
+      "notAllowed": "Donazioni di società"
+    },
+    "th_donations_double": {
+      "allowed": "Scuole, università, ospedali pubblici, enti sportivi e fondazioni in elenco\nSolo tramite e-Donation",
+      "notAllowed": "Donazione già conteggiata sotto"
+    },
+    "th_donations": {
+      "allowed": "Templi, fondazioni ed enti benefici tramite e-Donation",
+      "notAllowed": "Ricevute cartacee di questi enti da gennaio 2026\nDonazioni del coniuge se non ha reddito"
+    },
+    "jp_employment": {
+      "allowed": "Tutti i dipendenti, in base agli scaglioni",
+      "notAllowed": ""
+    },
+    "jp_basic": {
+      "allowed": "Per tutti, con importo decrescente all’aumentare del reddito",
+      "notAllowed": ""
+    },
+    "jp_spouse": {
+      "allowed": "Coniuge legalmente sposato con stipendio basso, se il tuo reddito non supera 10 milioni di ¥",
+      "notAllowed": ""
+    },
+    "jp_relatives": {
+      "allowed": "Familiari di almeno 16 anni con reddito basso\nImporto maggiore dai 19 ai 22 anni e dai 70 anni in poi",
+      "notAllowed": ""
+    },
+    "jp_disability": {
+      "allowed": "Tu, il coniuge o una persona a carico di qualsiasi età con certificato di disabilità",
+      "notAllowed": ""
+    },
+    "jp_alone": {
+      "allowed": "Chi cresce un figlio da solo o è vedova, con reddito fino a 5 milioni di ¥",
+      "notAllowed": ""
+    },
+    "jp_working_student": {
+      "allowed": "Studenti con un reddito proprio modesto",
+      "notAllowed": ""
+    },
+    "jp_social": {
+      "allowed": "Contributi che hai pagato per pensione, sanità, assistenza e lavoro\nAnche quelli dei familiari, se li hai pagati tu",
+      "notAllowed": "Premi trattenuti dalla pensione di un familiare"
+    },
+    "jp_ideco": {
+      "allowed": "I tuoi versamenti addebitati nell’anno solare",
+      "notAllowed": "Versamenti sull’iDeCo del coniuge\nContributi del datore di lavoro"
+    },
+    "jp_mutual_aid": {
+      "allowed": "I tuoi versamenti a 小規模企業共済",
+      "notAllowed": "Versamenti per altre persone"
+    },
+    "jp_life": {
+      "allowed": "Premi sul certificato dell’assicuratore per contratti stipulati dal 2012",
+      "notAllowed": "Dividendi ricevuti dalla polizza\nPolizze di risparmio di durata inferiore a cinque anni"
+    },
+    "jp_life_medical": {
+      "allowed": "Polizze per ricovero, tumori e assistenza stipulate dal 2012",
+      "notAllowed": "Assicurazione sanitaria pubblica, da indicare sopra"
+    },
+    "jp_life_pension": {
+      "allowed": "Polizze con clausola pensionistica (税制適格特約)",
+      "notAllowed": "Rendite variabili senza la clausola"
+    },
+    "jp_earthquake": {
+      "allowed": "Copertura per la casa in cui vivi e i tuoi beni",
+      "notAllowed": "Quota relativa all’assicurazione incendio"
+    },
+    "jp_medical": {
+      "allowed": "Cure, farmaci prescritti e cure dentistiche per i familiari conviventi\nTreno o autobus per raggiungere l’ospedale",
+      "notAllowed": "Visite di controllo e vitamine\nBenzina e parcheggio"
+    },
+    "jp_self_medication": {
+      "allowed": "Farmaci acquistati in farmacia con il contrassegno del regime",
+      "notAllowed": "Cumulo con le spese mediche, perché puoi scegliere una sola delle due voci\nAnno senza visite di controllo né vaccinazioni"
+    },
+    "jp_casualty": {
+      "allowed": "Danni da calamità o furto al netto del rimborso assicurativo",
+      "notAllowed": "Truffe\nCase di vacanza e oggetti di valore"
+    },
+    "jp_donations": {
+      "allowed": "Furusato nozei e donazioni a enti autorizzati\nGran parte del furusato nozei si detrae dall’imposta di residenza dell’anno prossimo, qui non indicata",
+      "notAllowed": "Donazioni con il sistema one-stop se non presenti la dichiarazione\nPagamenti per ottenere l’ammissione a una scuola"
+    },
+    "jp_npo": {
+      "allowed": "NPO certificate ed enti di interesse pubblico, se la detrazione conviene più della deduzione",
+      "notAllowed": "Donazioni Furusato\nDonazione già conteggiata sopra"
+    },
+    "jp_home_loan": {
+      "allowed": "Debito residuo a fine anno indicato sul certificato del mutuante\nL’eccedenza si detrae dall’imposta di residenza, qui non indicata",
+      "notAllowed": "Prestiti di familiari o di durata inferiore a dieci anni\nAnni in cui non abiti nella casa"
+    },
+    "tw_interest": {
+      "allowed": "Interessi lordi sui depositi bancari",
+      "notAllowed": "Interessi sui libretti postali\nInteressi su obbligazioni e cambiali, tassati alla fonte"
+    },
+    "tw_dividends": {
+      "allowed": "Dividendi lordi di società taiwanesi",
+      "notAllowed": "Dividendi esteri"
+    },
+    "tw_exemption": {
+      "allowed": "Tu, il coniuge e ogni persona a carico\nImporto maggiore dai 70 anni e per i tuoi figli minorenni",
+      "notAllowed": ""
+    },
+    "tw_standard": {
+      "allowed": "Chi non ha spese analitiche di importo superiore",
+      "notAllowed": ""
+    },
+    "tw_salary": {
+      "allowed": "Ogni componente che percepisce uno stipendio",
+      "notAllowed": ""
+    },
+    "tw_savings": {
+      "allowed": "Interessi sui depositi bancari del nucleo familiare",
+      "notAllowed": ""
+    },
+    "tw_disability": {
+      "allowed": "Chiunque nel nucleo familiare abbia una tessera di disabilità",
+      "notAllowed": ""
+    },
+    "tw_preschool": {
+      "allowed": "I tuoi figli fino a 6 anni, con importo maggiore dal secondo",
+      "notAllowed": ""
+    },
+    "tw_care": {
+      "allowed": "Livello di assistenza da 2 a 8 o 90 giorni in casa di riposo\nFinché nessuna parte del reddito è tassata al 20%",
+      "notAllowed": ""
+    },
+    "tw_living": {
+      "allowed": "Quota delle spese essenziali non coperta dalle altre deduzioni",
+      "notAllowed": ""
+    },
+    "tw_rent": {
+      "allowed": "Affitto della tua casa o di quella di un figlio che studia\nResidenza universitaria",
+      "notAllowed": "Quota coperta da un sussidio per l’affitto\nAbitazione usata per l’attività"
+    },
+    "tw_tuition": {
+      "allowed": "Rette per un figlio all’università o al college, anche all’estero",
+      "notAllowed": "Rette tue o del coniuge\nPrimi tre anni di un college di durata quinquennale"
+    },
+    "tw_social": {
+      "allowed": "Assicurazione sanitaria nazionale, assicurazione sul lavoro e pensione nazionale per il nucleo familiare",
+      "notAllowed": "Quota del datore di lavoro"
+    },
+    "tw_insurance": {
+      "allowed": "Polizze vita, sanitarie e infortuni entro il limite per ciascun assicurato",
+      "notAllowed": "Assicurazioni auto e casa\nPolizze su fratelli e sorelle"
+    },
+    "tw_medical": {
+      "allowed": "Ospedali e cliniche pubblici o convenzionati con l’assicurazione sanitaria, per tutti i componenti del nucleo familiare",
+      "notAllowed": "Importi pagati dall’assicurazione\nTrattamenti estetici e centri post parto"
+    },
+    "tw_mortgage": {
+      "allowed": "Interessi sul mutuo per l’acquisto della tua casa, per la parte che supera la deduzione sul risparmio",
+      "notAllowed": "Prestiti per ristrutturazione e credito al consumo\nCasa che dai in affitto"
+    },
+    "tw_disaster": {
+      "allowed": "Danni da tifone, terremoto o incendio con certificazione dell’ufficio fiscale",
+      "notAllowed": "Importi coperti dall’assicurazione o dagli aiuti ricevuti"
+    },
+    "tw_charity": {
+      "allowed": "Enti benefici, fondazioni e associazioni culturali registrati",
+      "notAllowed": "Donazioni a persone fisiche\nGruppi non registrati"
+    },
+    "tw_government": {
+      "allowed": "Enti pubblici e forze armate",
+      "notAllowed": "Enti benefici privati"
+    },
+    "tw_political": {
+      "allowed": "Candidati, partiti e gruppi politici registrati",
+      "notAllowed": "Partiti con meno dell’1% dei voti alle ultime elezioni"
+    },
+    "gb_interest": {
+      "allowed": "Interessi da banche e building societies",
+      "notAllowed": "Interessi ISA"
+    },
+    "gb_dividends": {
+      "allowed": "Dividendi da azioni e fondi",
+      "notAllowed": "Dividendi in un ISA o in un fondo pensione"
+    },
+    "gb_personal": {
+      "allowed": "Per tutti, con importo decrescente oltre 100.000 £ di reddito",
+      "notAllowed": ""
+    },
+    "gb_marriage": {
+      "allowed": "Ceduta dal coniuge o dal partner dell’unione civile se paghi l’aliquota base (in Scozia, fino all’aliquota intermedia)",
+      "notAllowed": ""
+    },
+    "gb_blind": {
+      "allowed": "Chi ha un riconoscimento ufficiale di grave disabilità visiva",
+      "notAllowed": ""
+    },
+    "gb_subscriptions": {
+      "allowed": "Enti nella List 3 di HMRC, come un albo degli infermieri",
+      "notAllowed": "Iscrizioni a vita\nQuote pagate dal datore di lavoro"
+    },
+    "gb_uniform": {
+      "allowed": "Importo forfettario di HMRC per il tuo lavoro o spese di lavaggio e riparazione a tuo carico",
+      "notAllowed": "Abiti comuni, anche se li indossi solo per lavoro"
+    },
+    "gb_mileage": {
+      "allowed": "Tariffa HMRC per ogni miglio percorso per raggiungere clienti o altre sedi, al netto di quanto pagato dal datore di lavoro",
+      "notAllowed": "Tragitto casa-lavoro\nCarburante in aggiunta alla tariffa o auto aziendale\nTariffa piena oltre 10.000 miglia l’anno. Da lì si applicano 25p, poi 35p da aprile 2027"
+    },
+    "gb_travel": {
+      "allowed": "Treni, alberghi e attrezzature esclusivamente per lavoro",
+      "notAllowed": "Tragitto casa-lavoro\nRimborsi del datore di lavoro"
+    },
+    "gb_home_working": {
+      "allowed": "Importo fisso settimanale se non hai un ufficio a disposizione per il tuo lavoro",
+      "notAllowed": "Lavoro da casa per scelta"
+    },
+    "gb_pension": {
+      "allowed": "Versamenti a una pensione individuale con lo stipendio già tassato",
+      "notAllowed": "Regimi net pay e salary sacrifice, già dedotti dallo stipendio\nQuota del datore di lavoro\nTotale oltre 60.000 £ l’anno se non hai quote inutilizzate dei tre anni precedenti"
+    },
+    "gb_pension_gross": {
+      "allowed": "Versamenti a un piano che non aggiunge alcun importo",
+      "notAllowed": "Versamenti già integrati dal gestore"
+    },
+    "gb_finance": {
+      "allowed": "Interessi sul mutuo e spese di finanziamento per case che dai in affitto",
+      "notAllowed": "Rimborso della quota capitale"
+    },
+    "gb_eis": {
+      "allowed": "Azioni di nuova emissione con certificato EIS3",
+      "notAllowed": "Azioni del tuo datore di lavoro"
+    },
+    "gb_seis": {
+      "allowed": "Azioni di nuova emissione con certificato SEIS3",
+      "notAllowed": "Azioni acquistate da terzi"
+    },
+    "gb_vct": {
+      "allowed": "Azioni di nuova emissione di un Venture Capital Trust",
+      "notAllowed": "Azioni acquistate da terzi"
+    },
+    "gb_gift_aid": {
+      "allowed": "Donazioni con dichiarazione Gift Aid",
+      "notAllowed": "Biglietti per eventi o lotterie e acquisti di beni"
+    },
+    "gb_shares": {
+      "allowed": "Azioni quotate o terreni nel Regno Unito donati a un ente benefico",
+      "notAllowed": "Donazioni a un’associazione sportiva"
+    },
+    "ie_dividends": {
+      "allowed": "Dividendi irlandesi al lordo del 25% trattenuto: quel 25% conta come già pagato",
+      "notAllowed": "Dividendi esteri: sono altri redditi\nInteressi sui depositi e fondi irlandesi, tassati a parte"
+    },
+    "ie_personal": {
+      "allowed": "Per tutti, doppia per le coppie con tassazione congiunta",
+      "notAllowed": ""
+    },
+    "ie_work_credit": {
+      "allowed": "Ciascuno di voi che percepisce uno stipendio o realizza utili",
+      "notAllowed": ""
+    },
+    "ie_widowed": {
+      "allowed": "Chi ha perso il coniuge e non beneficia della detrazione per genitore solo",
+      "notAllowed": ""
+    },
+    "ie_single_parent": {
+      "allowed": "Figlio convivente e ampliamento dello scaglione ad aliquota ordinaria",
+      "notAllowed": ""
+    },
+    "ie_home_carer": {
+      "allowed": "Coniuge che presta assistenza in casa, se la detrazione conviene più dell’ampliamento dello scaglione",
+      "notAllowed": ""
+    },
+    "ie_incapacitated": {
+      "allowed": "Ogni figlio permanentemente impossibilitato a mantenersi da solo",
+      "notAllowed": ""
+    },
+    "ie_relatives": {
+      "allowed": "Familiari con reddito basso che mantieni",
+      "notAllowed": ""
+    },
+    "ie_age": {
+      "allowed": "Tu o il coniuge, dai 65 anni",
+      "notAllowed": ""
+    },
+    "ie_blind": {
+      "allowed": "Con certificato dell’oculista",
+      "notAllowed": ""
+    },
+    "ie_landlord": {
+      "allowed": "Un quinto dell’utile da affitto, entro un limite",
+      "notAllowed": ""
+    },
+    "ie_health": {
+      "allowed": "Medico di base, specialisti, ospedale e farmaci prescritti\nCorone, devitalizzazioni e apparecchi ortodontici con Form Med 2",
+      "notAllowed": "Otturazioni, pulizia dentale, esami della vista e occhiali\nRimborsi dell’assicurazione"
+    },
+    "ie_rent": {
+      "allowed": "La tua abitazione o un alloggio autorizzato per un figlio studente",
+      "notAllowed": "Cauzioni e bollette\nAffitti con HAP o RAS o con un genitore come locatore"
+    },
+    "ie_tuition": {
+      "allowed": "Rette e contributo studentesco\nConta solo la parte che supera la soglia annua",
+      "notAllowed": "Tasse di iscrizione e d’esame\nSpese coperte da una borsa di studio o dal datore di lavoro"
+    },
+    "ie_mortgage": {
+      "allowed": "Interessi pagati in più rispetto al 2022 sull’abitazione principale\nDebito residuo da 80.000 € a 500.000 € a fine 2022",
+      "notAllowed": "Immobili dati in affitto\nIntero importo degli interessi, perché conta solo l’aumento"
+    },
+    "ie_employer_insurance": {
+      "allowed": "Premio pagato per te dal datore di lavoro",
+      "notAllowed": "Polizza che paghi tu, già scontata"
+    },
+    "ie_pension": {
+      "allowed": "Versamenti AVC, PRSA o RAC a tuo carico",
+      "notAllowed": "Importi già trattenuti in busta paga prima delle imposte\nContributi del datore di lavoro"
+    },
+    "ie_flat_rate": {
+      "allowed": "Importo fisso previsto dall’elenco di Revenue per il tuo lavoro, ad esempio infermiere o insegnante",
+      "notAllowed": "Lavori non inclusi nell’elenco"
+    },
+    "ie_remote": {
+      "allowed": "Elettricità, riscaldamento e internet a banda larga per i giorni di lavoro da casa",
+      "notAllowed": "Computer portatili e mobili\nQuota pagata dal datore di lavoro"
+    },
+    "ie_work_costs": {
+      "allowed": "Iscrizioni obbligatorie per legge, attrezzi e divise richiesti dal lavoro",
+      "notAllowed": "Tragitto casa-lavoro, corsi e quote sindacali"
+    },
+    "ie_nursing_home": {
+      "allowed": "Rette che paghi per l’assistenza infermieristica 24 ore su 24",
+      "notAllowed": "Quota di Fair Deal a carico dell’HSE"
+    },
+    "ie_carer": {
+      "allowed": "Persona che assumi per assistere un familiare non autosufficiente",
+      "notAllowed": "Collaboratori domestici\nSpese pagate dall’HSE"
+    },
+    "ie_income_protection": {
+      "allowed": "Polizze riconosciute che sostituiscono lo stipendio in caso di malattia",
+      "notAllowed": "Premi già trattenuti in busta paga prima delle imposte"
+    },
+    "ie_maintenance": {
+      "allowed": "Versamenti all’ex partner in base a un provvedimento giudiziario o a un atto formale",
+      "notAllowed": "Mantenimento dei figli\nVersamenti volontari"
+    },
+    "us_interest": {
+      "allowed": "Interessi bancari e dividendi tassati alla tua aliquota ordinaria",
+      "notAllowed": "Interessi su obbligazioni comunali"
+    },
+    "us_dividends": {
+      "allowed": "Casella 1b del 1099-DIV\nPlusvalenze su beni detenuti per più di un anno",
+      "notAllowed": "Plusvalenze su beni detenuti per un anno o meno"
+    },
+    "us_standard": {
+      "allowed": "Chi non ha spese analitiche di importo superiore\nImporto maggiore dai 65 anni o in caso di cecità",
+      "notAllowed": ""
+    },
+    "us_senior": {
+      "allowed": "Tu o il coniuge, dai 65 anni, con importo ridotto per i redditi più alti",
+      "notAllowed": ""
+    },
+    "us_se_half": {
+      "allowed": "Chi paga l’imposta sul lavoro autonomo",
+      "notAllowed": ""
+    },
+    "us_qbi": {
+      "allowed": "Un quinto dell’utile dell’attività\nImporto ridotto oltre circa 200.000 $ di reddito (400.000 $ per una coppia) se non hai dipendenti, ancora più basso nei settori legale, sanitario, finanziario o della consulenza",
+      "notAllowed": ""
+    },
+    "us_children": {
+      "allowed": "Figli sotto i 17 anni con numero di Social Security\nImporto inferiore per le altre persone a carico",
+      "notAllowed": ""
+    },
+    "us_earned_income": {
+      "allowed": "Stipendi o utili bassi, soprattutto con figli\nSenza figli, dai 25 ai 64 anni\nRicevi l’importo anche se non devi pagare imposte",
+      "notAllowed": ""
+    },
+    "us_charity": {
+      "allowed": "Donazioni a enti benefici con carta, assegno o trattenuta in busta paga\nAlcune contano anche senza indicare le spese analitiche",
+      "notAllowed": "Donazioni a persone fisiche o campagne politiche\nBiglietti della lotteria"
+    },
+    "us_goods": {
+      "allowed": "Abiti, mobili e azioni donati a un ente benefico, al valore attuale",
+      "notAllowed": "Il tuo tempo\nOggetti in cattive condizioni"
+    },
+    "us_mortgage": {
+      "allowed": "Interessi su un massimo di 750.000 $ presi a prestito per acquistare, costruire o migliorare la tua casa",
+      "notAllowed": "Rimborso della quota capitale\nPrestiti garantiti dalla casa usati per altri scopi"
+    },
+    "us_salt": {
+      "allowed": "Imposta statale sul reddito o sulle vendite e imposta sugli immobili",
+      "notAllowed": "Imposte federali e sul monte salari\nTariffe per servizi"
+    },
+    "us_medical": {
+      "allowed": "Medici, dentisti, farmaci prescritti e premi assicurativi a tuo carico",
+      "notAllowed": "Chirurgia estetica\nPremi trattenuti dallo stipendio prima delle imposte"
+    },
+    "us_ira": {
+      "allowed": "Versamenti per l’anno effettuati entro la scadenza della dichiarazione",
+      "notAllowed": "Versamenti a Roth IRA e 401(k)"
+    },
+    "us_student_loan": {
+      "allowed": "Interessi indicati sul 1098-E",
+      "notAllowed": "Rimborso della quota capitale\nPrestiti di familiari"
+    },
+    "us_hsa": {
+      "allowed": "I tuoi versamenti diretti",
+      "notAllowed": "Versamenti del datore di lavoro o tramite busta paga\nMesi con copertura Medicare"
+    },
+    "us_educator": {
+      "allowed": "Materiale didattico per insegnanti e assistenti, dalla scuola dell’infanzia al 12° anno",
+      "notAllowed": "Istruzione a domicilio"
+    },
+    "us_se_health": {
+      "allowed": "Premi per te e la tua famiglia",
+      "notAllowed": "Mesi in cui potevi aderire a un piano aziendale"
+    },
+    "us_se_pension": {
+      "allowed": "I tuoi versamenti a un SEP IRA o solo 401(k)",
+      "notAllowed": "Piano Roth"
+    },
+    "us_overtime": {
+      "allowed": "La sola maggiorazione del 50% sulle ore pagate una volta e mezza, nella casella 12 del W-2",
+      "notAllowed": "Retribuzione delle festività\nStraordinari previsti solo dal contratto"
+    },
+    "us_tips": {
+      "allowed": "Mance in contanti o con carta per i lavori nell’elenco dell’IRS",
+      "notAllowed": "Supplementi di servizio automatici"
+    },
+    "us_car_loan": {
+      "allowed": "Auto nuova per uso personale assemblata negli USA, con prestito contratto dal 2025",
+      "notAllowed": "Auto usate o in leasing"
+    },
+    "us_child_care": {
+      "allowed": "Asilo, babysitter o centro diurno per consentirti di lavorare",
+      "notAllowed": "Campi con pernottamento e rette scolastiche\nSpese coperte da un FSA per l’assistenza"
+    },
+    "us_college": {
+      "allowed": "Rette, tasse e libri di testo per chi studia almeno a metà tempo",
+      "notAllowed": "Vitto, alloggio e trasporti"
+    },
+    "us_learning": {
+      "allowed": "Rette per gli anni successivi, studi post laurea o formazione professionale",
+      "notAllowed": "Studente per cui richiedi la detrazione per il college"
+    },
+    "us_saver": {
+      "allowed": "Versamenti a un IRA o 401(k) se hai un reddito basso",
+      "notAllowed": "Studenti a tempo pieno e persone a carico"
+    },
+    "au_standard": {
+      "allowed": "Tutti i dipendenti, al netto delle spese di lavoro per cui chiedi la deduzione",
+      "notAllowed": ""
+    },
+    "au_low_income": {
+      "allowed": "Redditi bassi, con calcolo a cura dell’ATO",
+      "notAllowed": ""
+    },
+    "au_worker": {
+      "allowed": "Chi paga imposte sullo stipendio o su un’attività",
+      "notAllowed": ""
+    },
+    "au_senior": {
+      "allowed": "Età prevista per l’Age Pension e reddito basso",
+      "notAllowed": ""
+    },
+    "au_small_business": {
+      "allowed": "Una parte dell’imposta sull’utile dell’attività",
+      "notAllowed": ""
+    },
+    "au_zone": {
+      "allowed": "Abitazione abituale in una zona remota\nL’ATO aumenta l’importo per le persone a carico",
+      "notAllowed": ""
+    },
+    "au_home": {
+      "allowed": "La tariffa oraria dell’ATO copre energia, internet, telefono e cancelleria\nRegistro delle ore e una fattura per ogni tipo di spesa",
+      "notAllowed": "Affitto e interessi sul mutuo\nTelefono o internet indicati una seconda volta"
+    },
+    "au_car": {
+      "allowed": "Tragitti in auto verso clienti o tra due luoghi di lavoro, fino a 5.000 km per auto\nCon un registro dei tragitti puoi dedurre di più in base ai costi effettivi",
+      "notAllowed": "Tragitto casa-lavoro\nAuto fornita dal datore di lavoro"
+    },
+    "au_travel": {
+      "allowed": "Voli, taxi e pedaggi per lavoro\nAlbergo e pasti nelle trasferte con pernottamento",
+      "notAllowed": "Tragitto casa-lavoro\nRimborsi del datore di lavoro"
+    },
+    "au_clothing": {
+      "allowed": "Divise con logo, scarpe antinfortunistiche e indumenti protettivi\nLavaggio di questi capi",
+      "notAllowed": "Abiti eleganti e normali pantaloni neri"
+    },
+    "au_study": {
+      "allowed": "Rette e libri di testo per il lavoro che svolgi attualmente",
+      "notAllowed": "Importi HECS-HELP e rimborso di prestiti\nStudi per cambiare professione"
+    },
+    "au_tools": {
+      "allowed": "Attrezzi e attrezzature per la quota di utilizzo lavorativo\nPer i beni più costosi, una quota ogni anno",
+      "notAllowed": "Tutto ciò che ha pagato il datore di lavoro\nCura dei figli e multe"
+    },
+    "au_union": {
+      "allowed": "Quote sindacali e iscrizioni ad associazioni professionali\nSi aggiungono alla deduzione forfettaria",
+      "notAllowed": "Quote di circoli ricreativi"
+    },
+    "au_tax_agent": {
+      "allowed": "Compenso di un consulente abilitato\nSoftware fiscale",
+      "notAllowed": "Sanzioni e interessi dell’ATO"
+    },
+    "au_super": {
+      "allowed": "Versamenti dal tuo conto bancario al tuo fondo\nIl fondo ha confermato la tua dichiarazione d’intenti",
+      "notAllowed": "Salary sacrifice e quota del datore di lavoro\nDai 67 anni, salvo che tu abbia lavorato 40 ore in 30 giorni. Dai 75 anni, sempre esclusi"
+    },
+    "au_income_protection": {
+      "allowed": "Copertura che sostituisce lo stipendio quando non puoi lavorare",
+      "notAllowed": "Copertura vita o per malattie gravi\nPremi pagati tramite super"
+    },
+    "au_investment_costs": {
+      "allowed": "Interessi su un prestito per acquistare azioni\nSpese di tenuta del conto",
+      "notAllowed": "Compenso per il primo piano di investimento"
+    },
+    "au_donations": {
+      "allowed": "Enti benefici con qualifica DGR\nDonazioni tramite il datore di lavoro",
+      "notAllowed": "Biglietti della lotteria e crowdfunding\nDonazioni ai familiari"
+    },
+    "au_political": {
+      "allowed": "Donazioni e quote di adesione a un partito registrato o a un indipendente",
+      "notAllowed": "Donazioni di imprese"
+    },
+    "au_spouse_super": {
+      "allowed": "Versamenti al fondo del coniuge con il tuo reddito già tassato",
+      "notAllowed": "Ripartizione di contributi già versati"
+    },
+    "au_benefits": {
+      "allowed": "JobSeeker, Youth Allowance o Austudy, da includere anche negli altri redditi",
+      "notAllowed": "Age Pension e assegni familiari"
+    },
+    "au_private_health": {
+      "allowed": "Premi per copertura ospedaliera o integrativa che hai pagato senza sconto",
+      "notAllowed": "Premi già ridotti dall’assicuratore\nMaggiorazione Lifetime e spese mediche"
+    },
+    "au_franking": {
+      "allowed": "Crediti indicati nei prospetti dei dividendi, da includere anche negli altri redditi",
+      "notAllowed": "Dividendi da azioni detenute per meno di 45 giorni"
+    },
+    "ca_basic": {
+      "allowed": "Per tutti, con importo ridotto per i redditi alti",
+      "notAllowed": ""
+    },
+    "ca_employment": {
+      "allowed": "Chiunque abbia un lavoro",
+      "notAllowed": ""
+    },
+    "ca_contributions": {
+      "allowed": "Quota base dei tuoi contributi indicata sul T4",
+      "notAllowed": ""
+    },
+    "ca_cpp": {
+      "allowed": "Quota aggiuntiva dei tuoi contributi CPP",
+      "notAllowed": ""
+    },
+    "ca_spouse": {
+      "allowed": "Partner con reddito basso o nullo",
+      "notAllowed": ""
+    },
+    "ca_eligible": {
+      "allowed": "Un figlio convivente, se non hai un partner",
+      "notAllowed": ""
+    },
+    "ca_age": {
+      "allowed": "Dai 65 anni, con importo decrescente all’aumentare del reddito",
+      "notAllowed": ""
+    },
+    "ca_pension": {
+      "allowed": "Pensione privata o pagamenti da un RRIF",
+      "notAllowed": ""
+    },
+    "ca_disability": {
+      "allowed": "Chi ha un T2201 approvato e la quota ceduta da un figlio",
+      "notAllowed": ""
+    },
+    "ca_saskatchewan": {
+      "allowed": "Ogni figlio sotto i 18 anni\nTu, dai 65 anni",
+      "notAllowed": ""
+    },
+    "ca_home_buyers": {
+      "allowed": "La tua prima casa, nell’anno di acquisto",
+      "notAllowed": ""
+    },
+    "ca_workers_benefit": {
+      "allowed": "Stipendi o utili bassi, dai 19 anni\nRicevi l’importo anche se non devi pagare imposte",
+      "notAllowed": ""
+    },
+    "ca_rrsp": {
+      "allowed": "RRSP personale o coniugale\nContano anche i versamenti nei primi 60 giorni dell’anno successivo",
+      "notAllowed": "Depositi TFSA\nRimborsi dell’Home Buyers’ Plan"
+    },
+    "ca_fhsa": {
+      "allowed": "Versamenti sul tuo FHSA entro il 31 dicembre",
+      "notAllowed": "Trasferimenti da un RRSP"
+    },
+    "ca_child_care": {
+      "allowed": "Asilo, babysitter o centro diurno per consentirti di lavorare\nLa deduzione spetta al partner che guadagna meno",
+      "notAllowed": "Rette scolastiche e corsi sportivi\nFamiliare sotto i 18 anni"
+    },
+    "ca_union": {
+      "allowed": "Quote annuali nella casella 44 del T4 o su una ricevuta",
+      "notAllowed": "Quote di prima iscrizione e licenze"
+    },
+    "ca_home_office": {
+      "allowed": "Quota di affitto, elettricità, riscaldamento e internet relativa al lavoro\nIl datore di lavoro ha firmato un T2200",
+      "notAllowed": "Interessi sul mutuo\nMobili"
+    },
+    "ca_moving": {
+      "allowed": "Nuova casa almeno 40 km più vicina alla nuova sede di lavoro o di studio a tempo pieno",
+      "notAllowed": "Rimborsi del datore di lavoro"
+    },
+    "ca_investment_costs": {
+      "allowed": "Interessi su prestiti contratti per produrre reddito\nSpese per conti soggetti a tassazione",
+      "notAllowed": "Spese RRSP, FHSA o TFSA\nCommissioni di negoziazione"
+    },
+    "ca_medical": {
+      "allowed": "Dentista, farmaci prescritti, occhiali e premi sanitari privati\nQualsiasi periodo di 12 mesi che termina nell’anno",
+      "notAllowed": "Palestra e vitamine\nRimborsi di un piano assicurativo"
+    },
+    "ca_training": {
+      "allowed": "Metà delle rette dei corsi entro il limite indicato nell’avviso di accertamento",
+      "notAllowed": "Chi ha meno di 26 anni o più di 65"
+    },
+    "ca_tuition": {
+      "allowed": "Rette indicate sul T2202 o su un certificato estero",
+      "notAllowed": "Libri e alloggio\nImporti pagati dal datore di lavoro"
+    },
+    "ca_student_loan": {
+      "allowed": "Interessi su un prestito pubblico per gli studi",
+      "notAllowed": "Prestiti bancari e linee di credito\nRimborso della quota capitale"
+    },
+    "ca_accessibility": {
+      "allowed": "Rampe, maniglioni e docce a filo pavimento",
+      "notAllowed": "Riparazioni ed elettrodomestici\nSpese già indicate tra quelle mediche"
+    },
+    "ca_dividends": {
+      "allowed": "Detrazione federale sul T5 (caselle 12 e 26)\nAnche la provincia concede una detrazione, qui non calcolata",
+      "notAllowed": "Dividendi esteri"
+    },
+    "ca_educator": {
+      "allowed": "Materiale pagato da insegnanti o educatori della prima infanzia",
+      "notAllowed": "Computer e mobili\nRimborsi della scuola"
+    },
+    "ca_support_worker": {
+      "allowed": "Retribuzione certificata dal datore di lavoro per l’assistenza alla persona",
+      "notAllowed": "Retribuzione per altri lavori"
+    },
+    "ca_donations": {
+      "allowed": "Enti benefici registrati, con ricevuta ufficiale",
+      "notAllowed": "Donazioni a persone fisiche\nBiglietti della lotteria"
+    },
+    "ca_political": {
+      "allowed": "Partiti e candidati federali, con ricevuta ufficiale",
+      "notAllowed": "Partiti provinciali, per cui spetta una detrazione distinta"
+    },
+    "de_work_lump": {
+      "allowed": "Tutti i dipendenti, al netto delle spese di lavoro che deduci",
+      "notAllowed": ""
+    },
+    "de_special_lump": {
+      "allowed": "Chi non sostiene spese per donazioni, cura dei figli o simili",
+      "notAllowed": ""
+    },
+    "de_single_parent": {
+      "allowed": "Nessun altro adulto in casa\nImporto maggiore per ogni figlio successivo al primo",
+      "notAllowed": ""
+    },
+    "de_disability": {
+      "allowed": "In base al grado indicato sul verbale, in sostituzione delle spese di assistenza effettive",
+      "notAllowed": ""
+    },
+    "de_carer": {
+      "allowed": "Assistenza gratuita in casa, in base al grado di assistenza",
+      "notAllowed": ""
+    },
+    "de_students": {
+      "allowed": "Figlio maggiorenne in formazione che vive fuori casa",
+      "notAllowed": ""
+    },
+    "de_children": {
+      "allowed": "Si applicano se il risparmio supera l’assegno per i figli, che in tal caso viene compensato",
+      "notAllowed": ""
+    },
+    "de_commute": {
+      "allowed": "Solo andata, per ogni chilometro intero e ogni giorno in ufficio\nIn auto propria senza limite. In treno, autobus o bici fino a 4.500 € o al costo dei biglietti se superiore",
+      "notAllowed": "Tragitto di ritorno\nGiorni a casa"
+    },
+    "de_home_office": {
+      "allowed": "Elenco dei giorni in cui hai lavorato prevalentemente da casa",
+      "notAllowed": "Giorni in cui sei andato anche in ufficio, salvo che tu non abbia una postazione a disposizione"
+    },
+    "de_work_costs": {
+      "allowed": "Computer portatile, corsi, candidature e trasferte",
+      "notAllowed": "Abiti comuni\nRimborsi del datore di lavoro"
+    },
+    "de_second_home": {
+      "allowed": "Affitto, spese accessorie e un viaggio di rientro a casa a settimana",
+      "notAllowed": "Abitazione principale presso i genitori senza partecipare alle spese"
+    },
+    "de_union": {
+      "allowed": "Quote versate a un sindacato in aggiunta alla deduzione forfettaria",
+      "notAllowed": "Associazioni professionali, da includere nelle spese di lavoro"
+    },
+    "de_pension": {
+      "allowed": "La tua quota al rigo 23 della certificazione",
+      "notAllowed": "Quota del datore di lavoro"
+    },
+    "de_basisrente": {
+      "allowed": "I tuoi versamenti a un piano pensionistico di base certificato",
+      "notAllowed": "Piani pensionistici privati ordinari"
+    },
+    "de_health": {
+      "allowed": "Copertura obbligatoria al rigo 25 o copertura privata di base",
+      "notAllowed": "Servizi aggiuntivi come la camera singola"
+    },
+    "de_care": {
+      "allowed": "La tua quota al rigo 26 della certificazione",
+      "notAllowed": "Quota del datore di lavoro"
+    },
+    "de_insurance": {
+      "allowed": "Assicurazione contro la disoccupazione (rigo 27)\nResponsabilità civile, infortuni, invalidità e polizza temporanea caso morte",
+      "notAllowed": "Polizze per il contenuto della casa, tutela legale e kasko auto"
+    },
+    "de_church_tax": {
+      "allowed": "Quanto hai pagato nell’anno al netto dei rimborsi",
+      "notAllowed": "Imposta ecclesiastica sugli investimenti tassati ad aliquota fissa"
+    },
+    "de_childcare": {
+      "allowed": "Asilo, assistente all’infanzia o doposcuola, pagati con bonifico",
+      "notAllowed": "Pasti, lezioni e sport\nContanti"
+    },
+    "de_school": {
+      "allowed": "Scuola privata riconosciuta nell’UE o nel SEE",
+      "notAllowed": "Vitto e alloggio\nUniversità"
+    },
+    "de_first_training": {
+      "allowed": "Rette, materiali e viaggi per la formazione iniziale",
+      "notAllowed": "Formazione successiva, da includere nelle spese di lavoro"
+    },
+    "de_medical": {
+      "allowed": "Dentista, farmaci prescritti, occhiali e casa di riposo",
+      "notAllowed": "Importi pagati dall’assicurazione\nAlimenti dietetici e spese di divorzio"
+    },
+    "de_support": {
+      "allowed": "Bonifici a genitori o a un figlio maggiorenne in difficoltà",
+      "notAllowed": "Figlio per cui ricevi l’assegno familiare\nQuota del reddito del familiare superiore a 624 €"
+    },
+    "de_household": {
+      "allowed": "Addetti alle pulizie, giardinieri o assistenti pagati con bonifico",
+      "notAllowed": "Materiali\nContanti"
+    },
+    "de_craftsmen": {
+      "allowed": "Manodopera e trasferta per lavori sulla tua casa",
+      "notAllowed": "Materiali e nuove costruzioni\nLavori con sovvenzioni pubbliche"
+    },
+    "de_energy": {
+      "allowed": "Costo totale di isolamento, finestre o riscaldamento, da reinserire per intero in ciascuno dei tre anni\nCasa di proprietà in cui vivi, costruita da oltre 10 anni",
+      "notAllowed": "Casa che dai in affitto\nLavori con sovvenzioni pubbliche"
+    },
+    "de_donations": {
+      "allowed": "Enti benefici, chiese e fondazioni",
+      "notAllowed": "Quote di associazioni sportive\nBiglietti della lotteria"
+    },
+    "de_party": {
+      "allowed": "Donazioni e quote versate a un partito politico",
+      "notAllowed": "Donazioni a campagne non organizzate da un partito"
+    },
+    "fr_ten": {
+      "allowed": "Tutti i dipendenti, ciascuno separatamente",
+      "notAllowed": ""
+    },
+    "fr_pension_ten": {
+      "allowed": "Pensioni e assegni di mantenimento ricevuti",
+      "notAllowed": ""
+    },
+    "fr_elder": {
+      "allowed": "Ciascuno di voi con reddito modesto",
+      "notAllowed": ""
+    },
+    "fr_family": {
+      "allowed": "Mezza quota per ciascuno dei primi due figli, poi una quota intera\nQuota maggiore in caso di disabilità o per chi cresce i figli da solo",
+      "notAllowed": ""
+    },
+    "fr_rebate": {
+      "allowed": "Chi ha un’imposta di importo ridotto (décote)",
+      "notAllowed": ""
+    },
+    "fr_real_costs": {
+      "allowed": "Tragitto casa-lavoro secondo la tabella ufficiale\nPasti fuori casa, abiti da lavoro e corsi",
+      "notAllowed": "Oltre 40 km per tratta senza giustificazione\nRimborsi del datore di lavoro"
+    },
+    "fr_home_help": {
+      "allowed": "Pulizie, ripetizioni o cura dei figli a casa tua\nFino a 3.000 € in più il primo anno in cui assumi direttamente qualcuno",
+      "notAllowed": "Contanti\nCredito già scontato in fattura\nOltre 5.000 € per giardinaggio, 3.000 € per assistenza informatica o 500 € per piccole riparazioni"
+    },
+    "fr_childcare": {
+      "allowed": "Asilo, assistente all’infanzia autorizzato o doposcuola",
+      "notAllowed": "Pasti\nFigli che al 1° gennaio hanno almeno 6 anni"
+    },
+    "fr_plan": {
+      "allowed": "I tuoi versamenti volontari",
+      "notAllowed": "Versamenti dai 70 anni in poi\nVersamenti che hai scelto di non dedurre"
+    },
+    "fr_maintenance": {
+      "allowed": "Figlio che vive con l’altro genitore\nGenitore in difficoltà o ex coniuge in base a una sentenza",
+      "notAllowed": "Affidamento condiviso\nSpese per le visite"
+    },
+    "fr_adult_child": {
+      "allowed": "Affitto, vitto e bonifici per un figlio in difficoltà",
+      "notAllowed": "Figlio incluso nella tua dichiarazione"
+    },
+    "fr_union": {
+      "allowed": "Sindacati di dipendenti e pensionati",
+      "notAllowed": "Cumulo con le spese di lavoro effettive, che già includono le quote"
+    },
+    "fr_sme": {
+      "allowed": "Azioni di nuova emissione di una società non quotata, sottoscritte in denaro",
+      "notAllowed": "Azioni quotate\nAzioni rivendute entro cinque anni"
+    },
+    "fr_gifts_aid": {
+      "allowed": "Pasti, cure o alloggi gratuiti per persone in difficoltà\nAiuti alle vittime di violenza domestica",
+      "notAllowed": "Donazioni con qualcosa in cambio"
+    },
+    "fr_gifts": {
+      "allowed": "Ricerca, arte, sport, religione e altri enti benefici",
+      "notAllowed": "Acquisti e biglietti della lotteria"
+    },
+    "fr_party": {
+      "allowed": "Quote di iscrizione e donazioni con carta o bonifico",
+      "notAllowed": "Contanti"
+    },
+    "fr_care_home": {
+      "allowed": "Spese di alloggio e assistenza per una persona inclusa nella tua dichiarazione",
+      "notAllowed": "Cure mediche\nRetta di un genitore, da indicare tra le spese di mantenimento"
+    },
+    "nl_general": {
+      "allowed": "Per tutti, con importo decrescente all’aumentare del reddito",
+      "notAllowed": ""
+    },
+    "nl_labour": {
+      "allowed": "Chi percepisce uno stipendio o realizza utili",
+      "notAllowed": ""
+    },
+    "nl_parent": {
+      "allowed": "Figlio convivente sotto i 12 anni\nSolo per il partner che guadagna meno",
+      "notAllowed": ""
+    },
+    "nl_elderly": {
+      "allowed": "Dall’età per la pensione statale, con importo ridotto per i redditi più alti",
+      "notAllowed": ""
+    },
+    "nl_elderly_single": {
+      "allowed": "Chi percepisce la pensione statale per persone sole",
+      "notAllowed": ""
+    },
+    "nl_self_employed": {
+      "allowed": "Almeno 1.225 ore dedicate alla tua attività\nImporto maggiore per chi inizia",
+      "notAllowed": ""
+    },
+    "nl_small_business": {
+      "allowed": "Una quota dell’utile di ogni attività",
+      "notAllowed": ""
+    },
+    "nl_mortgage": {
+      "allowed": "Interessi sul mutuo per la casa in cui vivi\nSpese notarili, perizia e consulenza per il mutuo",
+      "notAllowed": "Rimborso della quota capitale\nAgenzia immobiliare e fatture di ristrutturazione"
+    },
+    "nl_commute": {
+      "allowed": "Importo della tabella dei trasporti per la tua distanza e i tuoi giorni, al netto di quanto pagato dal datore di lavoro",
+      "notAllowed": "Auto o bicicletta\nMeno di 10 km per tratta"
+    },
+    "nl_annuity": {
+      "allowed": "Versamenti su un conto o una polizza di rendita entro la quota disponibile",
+      "notAllowed": "Contributi pensionistici tramite il datore di lavoro\nRisparmi ordinari"
+    },
+    "nl_disability": {
+      "allowed": "Copertura privata che eroga una rendita periodica",
+      "notAllowed": "Copertura che paga in un’unica soluzione\nPremi tramite il datore di lavoro"
+    },
+    "nl_medical": {
+      "allowed": "Cure non coperte dall’assicurazione sanitaria",
+      "notAllowed": "Premi sanitari e franchigia (eigen risico)\nImporti per cui potevi ottenere un rimborso"
+    },
+    "nl_medicine": {
+      "allowed": "Farmaci prescritti, apparecchi acustici e viaggi per visite mediche\nDieta o assistenza domiciliare su prescrizione",
+      "notAllowed": "Occhiali, sedie a rotelle e scooter per disabili\nPremi dell’assicurazione sanitaria"
+    },
+    "nl_gifts": {
+      "allowed": "Bonifici a un ente benefico con qualifica ANBI",
+      "notAllowed": "Contanti e biglietti della lotteria"
+    },
+    "nl_gifts_periodic": {
+      "allowed": "Stesso importo ogni anno per almeno cinque anni, con accordo scritto",
+      "notAllowed": "Donazioni anteriori alla firma"
+    },
+    "nl_alimony": {
+      "allowed": "Versamenti all’ex coniuge",
+      "notAllowed": "Mantenimento dei figli\nSpese legali"
+    },
+    "nl_weekend_care": {
+      "allowed": "Giorni in cui ospiti un figlio, fratello o sorella che vive in una struttura",
+      "notAllowed": "Spese rimborsate"
+    },
+    "es_savings": {
+      "allowed": "Tassati secondo scaglioni specifici",
+      "notAllowed": "Perdite non ancora compensate"
+    },
+    "es_flat_costs": {
+      "allowed": "Tutti i dipendenti\nImporto maggiore in caso di disabilità",
+      "notAllowed": ""
+    },
+    "es_work_cut": {
+      "allowed": "Stipendio basso e pochi altri redditi",
+      "notAllowed": ""
+    },
+    "es_joint": {
+      "allowed": "Coppia o genitore solo con figli",
+      "notAllowed": ""
+    },
+    "es_minimum": {
+      "allowed": "Tu, i figli e i genitori conviventi\nImporto maggiore dai 65 anni o in caso di disabilità",
+      "notAllowed": ""
+    },
+    "es_low_wage": {
+      "allowed": "Stipendio vicino al salario minimo",
+      "notAllowed": ""
+    },
+    "es_maternity": {
+      "allowed": "Ogni figlio sotto i 3 anni\nRicevi l’importo anche se non devi pagare imposte",
+      "notAllowed": ""
+    },
+    "es_large_family": {
+      "allowed": "Famiglie con riconoscimento ufficiale, se lavori o ricevi un sussidio\nMetà ciascuno se la richiedono entrambi i genitori\nRicevi l’importo anche se non devi pagare imposte",
+      "notAllowed": ""
+    },
+    "es_social": {
+      "allowed": "I tuoi contributi indicati nella certificazione",
+      "notAllowed": "Contributi del datore di lavoro"
+    },
+    "es_union": {
+      "allowed": "Iscrizione a un sindacato",
+      "notAllowed": "Quote versate a un partito politico"
+    },
+    "es_college": {
+      "allowed": "Quote obbligatorie per il tuo lavoro",
+      "notAllowed": "Associazioni facoltative e corsi"
+    },
+    "es_legal": {
+      "allowed": "Avvocato per un licenziamento o una vertenza retributiva",
+      "notAllowed": "Divorzio e altre cause private"
+    },
+    "es_pension": {
+      "allowed": "I tuoi versamenti a un piano pensionistico o PPA",
+      "notAllowed": "Normali polizze vita o di risparmio"
+    },
+    "es_company_plan": {
+      "allowed": "I tuoi versamenti fino alla quota del datore di lavoro e la sua quota se inclusa nello stipendio",
+      "notAllowed": "Versamenti superiori alla quota del datore di lavoro"
+    },
+    "es_maintenance": {
+      "allowed": "Versamenti stabiliti dal tribunale",
+      "notAllowed": "Mantenimento dei figli\nVersamenti volontari"
+    },
+    "es_rent": {
+      "allowed": "Casa in cui vivi con contratto di locazione\nBonifici come prova",
+      "notAllowed": "Seconda casa o casa di vacanza\nFamiglia che possiede una casa nel raggio di 50 km"
+    },
+    "es_insulation": {
+      "allowed": "Lavori che riducono il fabbisogno di riscaldamento e raffrescamento\nCertificazioni energetiche prima e dopo i lavori",
+      "notAllowed": "Contanti\nCaldaie a combustibili fossili"
+    },
+    "es_energy": {
+      "allowed": "Lavori che riducono i consumi energetici del 30% o portano alla classe A o B",
+      "notAllowed": "Contanti\nLavori già indicati come isolamento"
+    },
+    "es_building": {
+      "allowed": "La tua quota dei lavori di riqualificazione energetica dell’intero edificio",
+      "notAllowed": "Contanti\nLavori limitati al tuo appartamento"
+    },
+    "es_solar": {
+      "allowed": "Pannelli e batterie installate insieme ai pannelli",
+      "notAllowed": "Contanti\nImpianto già indicato tra i lavori di riqualificazione energetica"
+    },
+    "es_electric_car": {
+      "allowed": "Auto nuova elettrica o ibrida plug-in per uso personale",
+      "notAllowed": "Auto usate e aziendali"
+    },
+    "es_charger": {
+      "allowed": "Dispositivo di ricarica a casa con fattura dell’installatore",
+      "notAllowed": "Dispositivo di ricarica per un’attività"
+    },
+    "es_startup": {
+      "allowed": "Azioni di nuova emissione di una società non quotata di recente costituzione",
+      "notAllowed": "Azioni quotate\nPartecipazione familiare superiore al 40%"
+    },
+    "es_old_mortgage": {
+      "allowed": "Quote capitale, interessi e assicurazione collegata",
+      "notAllowed": "Casa acquistata dal 2013\nAgevolazione mai richiesta prima del 2013"
+    },
+    "es_donations": {
+      "allowed": "Enti benefici, fondazioni e università",
+      "notAllowed": "Donazioni o crowdfunding per una persona"
+    },
+    "es_party": {
+      "allowed": "Quote di iscrizione a un partito politico",
+      "notAllowed": "Quote sindacali"
+    },
+    "es_regional": {
+      "allowed": "Detrazione della tua regione a cui hai diritto, ad esempio per affitto per giovani, asilo nido, libri scolastici o nascita di un figlio",
+      "notAllowed": "Detrazioni di un’altra regione"
+    },
+    "es_nursery": {
+      "allowed": "Iscrizione, frequenza e pasti presso un centro autorizzato",
+      "notAllowed": "Spese coperte da buoni o contributi\nMesi di frequenza parziale"
+    },
+    "it_work": {
+      "allowed": "Per chi ha redditi da lavoro dipendente, pensione o attività, con importo decrescente all’aumentare del reddito",
+      "notAllowed": ""
+    },
+    "it_wedge": {
+      "allowed": "Lavoratori dipendenti con reddito medio",
+      "notAllowed": ""
+    },
+    "it_spouse": {
+      "allowed": "Coniuge o parte dell’unione civile con reddito basso",
+      "notAllowed": ""
+    },
+    "it_children": {
+      "allowed": "Figli con reddito basso\nPer i più piccoli l’INPS eroga invece l’assegno unico e universale",
+      "notAllowed": ""
+    },
+    "it_parents": {
+      "allowed": "Genitori e nonni conviventi con reddito basso",
+      "notAllowed": ""
+    },
+    "it_tenant": {
+      "allowed": "Contratto di locazione registrato per l’abitazione principale\nRicevi l’importo anche se non devi pagare imposte",
+      "notAllowed": ""
+    },
+    "it_medical": {
+      "allowed": "Visite, esami, cure dentistiche e farmaci con codice fiscale sullo scontrino\nAnche per i familiari a carico",
+      "notAllowed": "Spese di vitto in casa di riposo\nRimborsi dell’assicurazione"
+    },
+    "it_mortgage": {
+      "allowed": "Interessi passivi e onorario del notaio per la stipula del mutuo per l’abitazione principale",
+      "notAllowed": "Seconda casa\nOnorario del notaio per l’atto di compravendita"
+    },
+    "it_renovation": {
+      "allowed": "Costo dei lavori, da indicare per intero in ciascuno dei dieci anni\nPagamento con bonifico parlante",
+      "notAllowed": "Manutenzione ordinaria del singolo appartamento\nPagamenti in contanti o con carta"
+    },
+    "it_renovation_other": {
+      "allowed": "Costo dei lavori, da indicare per intero in ciascuno dei dieci anni",
+      "notAllowed": "Manutenzione ordinaria del singolo appartamento\nPagamenti in contanti o con carta"
+    },
+    "it_furniture": {
+      "allowed": "Acquisti per un’abitazione che ristrutturi, da indicare per intero in ciascuno dei dieci anni",
+      "notAllowed": "Acquisti senza ristrutturazione\nContanti"
+    },
+    "it_school": {
+      "allowed": "Rette, mensa, gite e scuolabus dalla scuola dell’infanzia alla secondaria di secondo grado",
+      "notAllowed": "Asilo nido\nLibri e cancelleria"
+    },
+    "it_creche": {
+      "allowed": "Rette per bambini sotto i 3 anni",
+      "notAllowed": "Anno in cui l’INPS eroga il bonus asilo nido"
+    },
+    "it_sport": {
+      "allowed": "Iscrizione a società sportiva, palestra o piscina per ragazzi dai 5 ai 18 anni",
+      "notAllowed": "Abbigliamento e attrezzature\nAttività sportive per adulti"
+    },
+    "it_university": {
+      "allowed": "Tasse di un’università statale\nPer le università non statali, fino al limite annuo per l’area disciplinare",
+      "notAllowed": "Affitto e libri"
+    },
+    "it_student_rent": {
+      "allowed": "Contratto di locazione per uno studente iscritto a un’università distante oltre 100 km, in un’altra provincia",
+      "notAllowed": "Deposito cauzionale, spese condominiali e di agenzia"
+    },
+    "it_transport": {
+      "allowed": "Abbonamenti mensili e annuali, anche per i familiari",
+      "notAllowed": "Biglietti singoli"
+    },
+    "it_insurance": {
+      "allowed": "Copertura del rischio di morte o invalidità permanente",
+      "notAllowed": "Assicurazione auto\nPolizze di risparmio"
+    },
+    "it_vet": {
+      "allowed": "Visite, interventi e farmaci per gli animali da compagnia",
+      "notAllowed": "Alimenti per animali"
+    },
+    "it_carer": {
+      "allowed": "Retribuzione di chi assiste una persona non autosufficiente, con certificazione medica",
+      "notAllowed": "Cura dei bambini e pulizie"
+    },
+    "it_donations": {
+      "allowed": "Enti del Terzo settore (ETS) iscritti al registro, con carta o bonifico",
+      "notAllowed": "Contanti\nStessa erogazione già dedotta dal reddito"
+    },
+    "it_volunteers": {
+      "allowed": "Organizzazioni di volontariato iscritte al registro, con carta o bonifico",
+      "notAllowed": "Contanti"
+    },
+    "it_aid": {
+      "allowed": "Enti riconosciuti e raccolte promosse dallo Stato",
+      "notAllowed": "Contanti"
+    },
+    "it_party": {
+      "allowed": "Partiti iscritti al registro, con carta o bonifico",
+      "notAllowed": "Contanti\nIscrizione a un sindacato"
+    },
+    "it_pension_fund": {
+      "allowed": "Contributi versati da te e dal datore di lavoro a un fondo pensione",
+      "notAllowed": "Importi già dedotti dal datore di lavoro in busta paga"
+    },
+    "it_contributions": {
+      "allowed": "Contributi INPS dei lavoratori autonomi, versamenti volontari e riscatto degli anni di laurea",
+      "notAllowed": "Contributi INPS già trattenuti in busta paga"
+    },
+    "it_domestic": {
+      "allowed": "Quota INPS a carico del datore di lavoro per colf, babysitter o badanti",
+      "notAllowed": "Retribuzioni dei lavoratori domestici"
+    },
+    "it_church": {
+      "allowed": "Erogazioni ai fondi per il sostentamento del clero delle confessioni riconosciute",
+      "notAllowed": "Offerte in contanti"
+    },
+    "pt_specific": {
+      "allowed": "Per chi percepisce uno stipendio o una pensione. Se superiori, si deducono i contributi versati",
+      "notAllowed": ""
+    },
+    "pt_subsistence": {
+      "allowed": "Reddito vicino al salario minimo",
+      "notAllowed": ""
+    },
+    "pt_jovem": {
+      "allowed": "Una quota del reddito da lavoro in base all’anno in cui ti trovi",
+      "notAllowed": ""
+    },
+    "pt_children": {
+      "allowed": "Ogni figlio fino a 25 anni, con importo maggiore per i più piccoli",
+      "notAllowed": ""
+    },
+    "pt_parents": {
+      "allowed": "Genitori e nonni conviventi con pensione minima",
+      "notAllowed": ""
+    },
+    "pt_disability": {
+      "allowed": "Tu o i tuoi familiari, con disabilità di almeno il 60%",
+      "notAllowed": ""
+    },
+    "pt_general": {
+      "allowed": "Supermercato, elettricità, acqua, telefono, carburante e abbigliamento, con il tuo NIF in fattura",
+      "notAllowed": "Fatture senza il tuo NIF\nAcquisti per un’attività"
+    },
+    "pt_health": {
+      "allowed": "Medici, dentisti, farmacia e assicurazione sanitaria",
+      "notAllowed": "Rimborsi dell’assicurazione\nProdotti con IVA al 23% senza prescrizione"
+    },
+    "pt_education": {
+      "allowed": "Rette di asilo, scuola e università, libri di testo e mensa scolastica",
+      "notAllowed": "Cancelleria e computer"
+    },
+    "pt_student_rent": {
+      "allowed": "Studente fino a 25 anni a oltre 50 km da casa, con contratto di locazione per studenti",
+      "notAllowed": "Affitto per cui richiedi anche l’agevolazione per la tua abitazione"
+    },
+    "pt_rent": {
+      "allowed": "Contratto di locazione registrato per la casa in cui vivi",
+      "notAllowed": "Seconda casa\nQuota coperta da un sussidio"
+    },
+    "pt_loan": {
+      "allowed": "Mutuo per la tua casa stipulato entro la fine del 2011",
+      "notAllowed": "Rimborso della quota capitale\nMutui stipulati successivamente"
+    },
+    "pt_invoice_vat": {
+      "allowed": "Importo indicato da e-Fatura per ristoranti, officine, parrucchieri, palestre, veterinari e abbonamenti ai trasporti",
+      "notAllowed": "Prezzo di acquisto\nFatture senza il tuo NIF"
+    },
+    "pt_ppr": {
+      "allowed": "I tuoi versamenti a un PPR",
+      "notAllowed": "Versamenti dopo il pensionamento"
+    },
+    "pt_care_home": {
+      "allowed": "Casa di riposo, centro diurno o assistenza domiciliare per te o familiari con reddito basso",
+      "notAllowed": "Spese mediche, da indicare tra quelle sanitarie"
+    },
+    "pt_alimony": {
+      "allowed": "Versamenti stabiliti da un tribunale o da un accordo omologato",
+      "notAllowed": "Figlio che dichiari anche a carico"
+    },
+    "pt_domestic": {
+      "allowed": "Retribuzione dichiarata alla previdenza sociale",
+      "notAllowed": "Retribuzione non dichiarata"
+    },
+    "pt_donations": {
+      "allowed": "Denaro donato a enti sociali, culturali o religiosi",
+      "notAllowed": "Beni\nEnti non inclusi nell’elenco ufficiale"
+    },
+    "pt_disability_education": {
+      "allowed": "Scuola e riabilitazione per te o un figlio con disabilità di almeno il 60%",
+      "notAllowed": "Quota coperta da un contributo"
+    },
+    "pt_union": {
+      "allowed": "Iscrizione a un sindacato",
+      "notAllowed": "Quote di un ordine professionale"
+    },
+    "pt_order": {
+      "allowed": "Quote obbligatorie per la tua professione se aumentano la deduzione fissa",
+      "notAllowed": "Associazioni a cui aderisci volontariamente"
+    },
+    "pt_self_social": {
+      "allowed": "I tuoi contributi per la parte che supera un decimo degli incassi",
+      "notAllowed": "Contributi trattenuti dallo stipendio"
+    },
+    "id_free": {
+      "allowed": "Tu, il coniuge e fino a tre persone a carico",
+      "notAllowed": ""
+    },
+    "id_job": {
+      "allowed": "Chi ha un lavoro stabile (biaya jabatan)",
+      "notAllowed": ""
+    },
+    "id_pension": {
+      "allowed": "La tua quota di entrambi i contributi BPJS Ketenagakerjaan indicata sul BPA1",
+      "notAllowed": "BPJS Kesehatan\nQuota del datore di lavoro"
+    },
+    "id_own_pension": {
+      "allowed": "Versamenti legati allo stipendio a un fondo pensione autorizzato (DPLK)",
+      "notAllowed": "Assicurazione sulla vita\nImporti già indicati sul BPA1"
+    },
+    "id_zakat": {
+      "allowed": "Zakat sul reddito o sul patrimonio tramite BAZNAS o un LAZ in elenco, con ricevuta",
+      "notAllowed": "Infak e sedekah\nZakat versata direttamente a persone fisiche o già indicata sul BPA1"
+    },
+    "id_religious": {
+      "allowed": "Enti cristiani, cattolici, buddisti, induisti o Khonghucu nell’elenco di DJP",
+      "notAllowed": "Donazioni volontarie\nEnti non inclusi nell’elenco"
+    },
+    "ph_pera": {
+      "allowed": "Depositi indicati nel certificato PERA (Form 2337) che utilizzi quest’anno",
+      "notAllowed": "Pag-IBIG MP2\nFondi e assicurazioni ordinarie"
+    },
+    "ph_bonus": {
+      "allowed": "Tredicesima, premi e altri benefici fino al limite di esenzione",
+      "notAllowed": "Stipendio ordinario"
+    },
+    "ph_contributions": {
+      "allowed": "I tuoi contributi obbligatori o GSIS per il pubblico impiego",
+      "notAllowed": "MP2 e altre forme di risparmio volontario\nQuota del datore di lavoro"
+    },
+    "ph_union": {
+      "allowed": "Quote trattenute dallo stipendio",
+      "notAllowed": "Quote di associazioni professionali"
+    },
+    "ph_small_benefits": {
+      "allowed": "Riso, divise, assistenza medica e benefici simili entro i limiti del BIR (de minimis)",
+      "notAllowed": "Parte che supera questi limiti"
+    },
+    "ph_donations": {
+      "allowed": "Donazioni dell’attività a enti benefici, chiese e scuole accreditati",
+      "notAllowed": "Donazioni a persone fisiche\nGruppi non accreditati"
+    },
+    "ph_standard": {
+      "allowed": "Una quota fissa delle vendite, senza ricevute",
+      "notAllowed": ""
+    },
+    "ph_flat_free": {
+      "allowed": "Chi applica l’aliquota dell’8% e non percepisce uno stipendio",
+      "notAllowed": ""
+    },
+    "pl_costs": {
+      "allowed": "Tutti i dipendenti\nImporto maggiore se vivi in un altro comune",
+      "notAllowed": ""
+    },
+    "pl_free_pay": {
+      "allowed": "Retribuzione da lavoro dipendente o contratto di mandato entro il limite annuo",
+      "notAllowed": ""
+    },
+    "pl_child_relief": {
+      "allowed": "Ogni figlio, con importo maggiore dal terzo\nLa parte inutilizzata viene rimborsata fino all’importo dei contributi",
+      "notAllowed": ""
+    },
+    "pl_social": {
+      "allowed": "La tua quota indicata sul PIT-11",
+      "notAllowed": "Quota del datore di lavoro\nContributo sanitario del 9%"
+    },
+    "pl_own_social": {
+      "allowed": "Contributi ZUS versati per te",
+      "notAllowed": "Contributi per il personale, da indicare tra le spese"
+    },
+    "pl_own_health": {
+      "allowed": "Quota sanitaria dei tuoi versamenti ZUS",
+      "notAllowed": "Copertura sanitaria privata"
+    },
+    "pl_author": {
+      "allowed": "Spese al 50% indicate sul PIT-11 per attività creative\nLimite unico con la retribuzione esente",
+      "notAllowed": "Lavoro senza cessione dei diritti d’autore"
+    },
+    "pl_tickets": {
+      "allowed": "Abbonamenti nominativi a bus, treni o mezzi urbani per lavoro, se il costo supera l’importo forfettario",
+      "notAllowed": "Carburante e biglietti singoli"
+    },
+    "pl_union": {
+      "allowed": "Quote versate a un sindacato direttamente o tramite busta paga",
+      "notAllowed": "Quote versate ad altri enti"
+    },
+    "pl_ikze": {
+      "allowed": "I tuoi versamenti su un conto pensionistico IKZE",
+      "notAllowed": "IKE e PPK"
+    },
+    "pl_internet": {
+      "allowed": "Internet fisso o mobile con fattura\nPer due anni consecutivi, una sola volta nella vita",
+      "notAllowed": "Router e installazione"
+    },
+    "pl_thermo": {
+      "allowed": "Isolamento, finestre, pompa di calore o pannelli solari su una casa di tua proprietà",
+      "notAllowed": "Caldaie a gas e condizionatori\nQuota coperta da un sussidio"
+    },
+    "pl_rehab": {
+      "allowed": "Terapie, soggiorni riabilitativi e dispositivi medici",
+      "notAllowed": "Elettrodomestici\nSpese rimborsate"
+    },
+    "pl_medicines": {
+      "allowed": "Farmaci consigliati da uno specialista\nI primi 100 zł di ogni mese non contano",
+      "notAllowed": "Farmaci senza indicazione dello specialista"
+    },
+    "pl_mortgage": {
+      "allowed": "Mutuo stipulato dal 2002 al 2006",
+      "notAllowed": "Mutui stipulati dal 2007\nRimborso della quota capitale"
+    },
+    "pl_donations": {
+      "allowed": "Bonifici a enti benefici e parrocchie\nSangue donato, secondo l’importo ufficiale per litro",
+      "notAllowed": "Contanti e donazioni a persone fisiche"
+    },
+    "pl_church_care": {
+      "allowed": "Donazioni per le attività assistenziali di una chiesa, con relazione sul loro utilizzo",
+      "notAllowed": "Donazioni per il culto"
+    },
+    "se_capital": {
+      "allowed": "Interessi bancari, dividendi e plusvalenze da vendite",
+      "notAllowed": "Conto ISK, per cui conta solo il reddito annuo forfettario"
+    },
+    "se_basic": {
+      "allowed": "Chiunque abbia un reddito\nImporto maggiore per gli anziani",
+      "notAllowed": ""
+    },
+    "se_job": {
+      "allowed": "Stipendio o utili da lavoro",
+      "notAllowed": ""
+    },
+    "se_pension_fee": {
+      "allowed": "L’intero contributo pensionistico che versi",
+      "notAllowed": ""
+    },
+    "se_earned": {
+      "allowed": "Reddito superiore a una piccola soglia annua",
+      "notAllowed": ""
+    },
+    "se_region": {
+      "allowed": "Comuni del nord e dell’entroterra",
+      "notAllowed": ""
+    },
+    "se_travel": {
+      "allowed": "Abbonamenti o auto propria se fa risparmiare due ore al giorno",
+      "notAllowed": "Giorni a casa\nParcheggio"
+    },
+    "se_work_costs": {
+      "allowed": "Attrezzi, indumenti protettivi e licenze richiesti per il lavoro",
+      "notAllowed": "Abiti comuni, scrivania o telefono\nQuanto fornito dal datore di lavoro"
+    },
+    "se_away": {
+      "allowed": "Affitto e pasti nella sede di lavoro a oltre 50 km da casa\nUn viaggio di rientro a casa a settimana",
+      "notAllowed": "Visite dei familiari"
+    },
+    "se_business_trips": {
+      "allowed": "Auto propria e giornate di trasferta con pernottamento",
+      "notAllowed": "Viaggi pagati dal datore di lavoro"
+    },
+    "se_pension": {
+      "allowed": "La tua polizza pensionistica o il tuo conto IPS",
+      "notAllowed": "Risparmi in un ISK\nImporti oltre il limite per l’attività se il datore di lavoro versa contributi pensionistici"
+    },
+    "se_support": {
+      "allowed": "Assegno periodico di mantenimento concordato o stabilito dal tribunale",
+      "notAllowed": "Mantenimento dei figli"
+    },
+    "se_interest": {
+      "allowed": "Mutuo, prestito auto con garanzia o prestito garantito da azioni quotate",
+      "notAllowed": "Prestiti senza garanzia\nPrestiti per gli studi"
+    },
+    "se_unemployment": {
+      "allowed": "Quota versata alla tua a-kassa",
+      "notAllowed": "Quote sindacali e assicurazione sul reddito"
+    },
+    "se_gifts": {
+      "allowed": "Denaro donato a un ente benefico approvato da Skatteverket, almeno 200 kr per volta",
+      "notAllowed": "Beni\nEnti non approvati"
+    },
+    "se_rut": {
+      "allowed": "Manodopera per pulizie, giardinaggio, trasloco e cura dei figli",
+      "notAllowed": "Materiali e trasferte\nContanti"
+    },
+    "se_rot": {
+      "allowed": "Manodopera per riparazioni e ampliamenti di una casa di tua proprietà",
+      "notAllowed": "Materiali\nCasa in cui vivi in affitto"
+    },
+    "se_solar": {
+      "allowed": "Manodopera e materiali per pannelli su una casa di tua proprietà",
+      "notAllowed": "Nuovo quadro elettrico"
+    },
+    "se_charger": {
+      "allowed": "Manodopera e materiali per una batteria abbinata a pannelli solari o per una colonnina di ricarica auto",
+      "notAllowed": "Batteria senza pannelli solari"
+    },
+    "no_savings": {
+      "allowed": "Interessi sui depositi bancari già inseriti nella dichiarazione",
+      "notAllowed": "Interessi pagati"
+    },
+    "no_dividends": {
+      "allowed": "Dividendi e plusvalenze al netto delle perdite su azioni",
+      "notAllowed": "Somme non prelevate da un conto di risparmio azionario"
+    },
+    "no_allowance": {
+      "allowed": "Chiunque viva in Norvegia",
+      "notAllowed": ""
+    },
+    "no_flat": {
+      "allowed": "Una quota dello stipendio o della pensione al posto delle spese di lavoro effettive",
+      "notAllowed": ""
+    },
+    "no_north": {
+      "allowed": "Finnmark e Nord-Troms, anche con aliquota ridotta",
+      "notAllowed": ""
+    },
+    "no_young": {
+      "allowed": "Persone sorteggiate per la sperimentazione, con importo ridotto per gli stipendi più alti",
+      "notAllowed": ""
+    },
+    "no_pension": {
+      "allowed": "Pensione pubblica di vecchiaia, con detrazione decrescente all’aumentare della pensione",
+      "notAllowed": ""
+    },
+    "no_interest": {
+      "allowed": "Mutuo, prestiti per studi, auto e consumi e la tua quota del prestito della cooperativa edilizia",
+      "notAllowed": "Rimborso della quota capitale\nSpese di recupero crediti"
+    },
+    "no_childcare": {
+      "allowed": "Asilo, doposcuola o assistente all’infanzia",
+      "notAllowed": "Pasti\nCampi sportivi e vacanze organizzate"
+    },
+    "no_ips": {
+      "allowed": "I tuoi versamenti su un conto IPS entro il 31 dicembre",
+      "notAllowed": "Conti ordinari per fondi e azioni"
+    },
+    "no_donations": {
+      "allowed": "Denaro donato a enti approvati, almeno 500 kr nell’anno a uno stesso ente",
+      "notAllowed": "Beni\nDonazioni non comunicate dall’ente"
+    },
+    "no_work_costs": {
+      "allowed": "Attrezzi, abiti da lavoro, ufficio in casa o trasloco per lavoro, se la spesa supera la deduzione minima",
+      "notAllowed": "Studi per una nuova laurea\nTragitto casa-lavoro, che ha una voce dedicata"
+    },
+    "no_union": {
+      "allowed": "Quote versate a un sindacato firmatario di un contratto collettivo",
+      "notAllowed": "Secondo limite per un secondo sindacato"
+    },
+    "no_travel": {
+      "allowed": "Percorso più breve con qualsiasi mezzo\nPedaggi e traghetti oltre 3.300 kr l’anno se l’auto fa risparmiare due ore al giorno",
+      "notAllowed": "Parcheggio\nMeno di 2,5 km per tratta"
+    },
+    "no_lodging": {
+      "allowed": "Affitto, elettricità e pasti dove pernotti per lavoro",
+      "notAllowed": "Spese coperte dal datore di lavoro\nOltre 24 mesi nella stessa località"
+    },
+    "no_work_pension": {
+      "allowed": "La tua quota trattenuta dallo stipendio",
+      "notAllowed": "Quota pagata dal datore di lavoro"
+    },
+    "no_bsu": {
+      "allowed": "Depositi entro il 31 dicembre, fino all’anno in cui compi 33 anni",
+      "notAllowed": "Anno in cui possiedi una casa\nInteressi maturati sul conto"
+    },
+    "dk_savings": {
+      "allowed": "Interessi bancari e su prestiti che hai concesso",
+      "notAllowed": "Dividendi, che hanno una voce dedicata"
+    },
+    "dk_dividends": {
+      "allowed": "Dividendi e plusvalenze su azioni",
+      "notAllowed": "Aktiesparekonto, soggetto a un’imposta specifica"
+    },
+    "dk_personal": {
+      "allowed": "Per tutti. La quota che non utilizzi passa al coniuge",
+      "notAllowed": ""
+    },
+    "dk_employment": {
+      "allowed": "Per chi lavora, calcolata sulla retribuzione e sui contributi pensionistici",
+      "notAllowed": ""
+    },
+    "dk_job": {
+      "allowed": "Chi ha redditi da lavoro superiori a una soglia annua",
+      "notAllowed": ""
+    },
+    "dk_single_parent": {
+      "allowed": "Genitori soli che lavorano",
+      "notAllowed": ""
+    },
+    "dk_senior": {
+      "allowed": "Chi lavora negli ultimi anni prima dell’età pensionabile",
+      "notAllowed": ""
+    },
+    "dk_pension_extra": {
+      "allowed": "Una quota dei contributi pensionistici tuoi e del datore di lavoro",
+      "notAllowed": ""
+    },
+    "dk_commute_extra": {
+      "allowed": "Redditi bassi, in aggiunta alla deduzione per il tragitto casa-lavoro",
+      "notAllowed": ""
+    },
+    "dk_interest_relief": {
+      "allowed": "Interessi netti che paghi, entro un limite annuo",
+      "notAllowed": ""
+    },
+    "dk_green": {
+      "allowed": "Fino a due figli e pensionati, con reddito basso",
+      "notAllowed": ""
+    },
+    "dk_pension": {
+      "allowed": "I tuoi versamenti a una ratepension",
+      "notAllowed": "Aldersopsparing\nImporti già versati tramite busta paga"
+    },
+    "dk_interest": {
+      "allowed": "Mutui, prestiti bancari, credito su carta e prestiti per gli studi",
+      "notAllowed": "Rimborso della quota capitale\nInteressi sui debiti fiscali"
+    },
+    "dk_commuting": {
+      "allowed": "Ogni giorno in sede, oltre 24 km tra andata e ritorno, con qualsiasi mezzo",
+      "notAllowed": "Giorni a casa o in malattia\nAuto aziendale"
+    },
+    "dk_union": {
+      "allowed": "Quote ordinarie comunicate dal sindacato",
+      "notAllowed": "Quota destinata a una a-kasse"
+    },
+    "dk_akasse": {
+      "allowed": "A-kasse, efterløn e fleksydelse",
+      "notAllowed": "Quote sindacali"
+    },
+    "dk_services": {
+      "allowed": "Manodopera per pulizie, cura dei figli a domicilio o giardinaggio, con pagamento elettronico",
+      "notAllowed": "Materiali\nContanti"
+    },
+    "dk_renovation": {
+      "allowed": "Manodopera di un’impresa con partita IVA per isolamento, finestre o pompa di calore",
+      "notAllowed": "Materiali e nuove costruzioni\nLavori con sovvenzioni pubbliche"
+    },
+    "dk_exercise": {
+      "allowed": "Palestra commerciale, lezioni di yoga o musica se hai almeno 30 anni",
+      "notAllowed": "Associazioni sportive\nCorsi serali sovvenzionati"
+    },
+    "dk_work_costs": {
+      "allowed": "Corsi di aggiornamento e libri professionali",
+      "notAllowed": "Abiti comuni e cibo\nStudi di perfezionamento"
+    },
+    "dk_travel": {
+      "allowed": "Vitto e alloggio presso una sede di lavoro temporanea per almeno 24 ore",
+      "notAllowed": "Trasferte in giornata\nSpese coperte dal datore di lavoro"
+    },
+    "dk_child_support": {
+      "allowed": "Versamenti in base a un accordo scritto per la parte che supera la soglia mensile",
+      "notAllowed": "Figlio residente al tuo indirizzo"
+    },
+    "dk_spouse_support": {
+      "allowed": "Versamenti dopo la separazione o il divorzio",
+      "notAllowed": "Versamenti durante la convivenza"
+    },
+    "dk_charity": {
+      "allowed": "Enti benefici e gruppi religiosi approvati che hanno il tuo numero CPR",
+      "notAllowed": "Quote associative\nAcquisti"
+    },
+    "tr_contributions": {
+      "allowed": "Tutti i dipendenti, entro un massimale annuo",
+      "notAllowed": ""
+    },
+    "tr_minimum_wage": {
+      "allowed": "Imposta sul salario minimo per tutti i dipendenti",
+      "notAllowed": ""
+    },
+    "tr_disability": {
+      "allowed": "In base al grado di disabilità tuo o di una persona a carico\nAnche per i liberi professionisti, esclusi i commercianti in contabilità ordinaria",
+      "notAllowed": ""
+    },
+    "tr_rent_free": {
+      "allowed": "Affitto di un’abitazione, una volta per persona\nEsclusi negozi e uffici",
+      "notAllowed": ""
+    },
+    "tr_rent_costs": {
+      "allowed": "Una quota fissa dell’affitto, senza ricevute",
+      "notAllowed": ""
+    },
+    "tr_insurance": {
+      "allowed": "Copertura sanitaria, infortuni, morte o invalidità per te, coniuge e figli",
+      "notAllowed": "Pensione privata (BES)\nCopertura per l’anno prossimo"
+    },
+    "tr_life": {
+      "allowed": "Premi per te, coniuge e figli",
+      "notAllowed": "Pensione privata (BES)"
+    },
+    "tr_union": {
+      "allowed": "Quote in busta paga o su ricevuta del sindacato",
+      "notAllowed": "Quote di altre associazioni"
+    },
+    "tr_education": {
+      "allowed": "Scuola privata, asilo, corsi, libri e scuolabus, con fattura",
+      "notAllowed": "Tasse di università statali e di fondazioni\nScuole all’estero"
+    },
+    "tr_health": {
+      "allowed": "Visite, esami, interventi, farmaci, occhiali e lenti, con fattura",
+      "notAllowed": "Cure all’estero"
+    },
+    "tr_donations": {
+      "allowed": "Enti pubblici, associazioni di pubblica utilità e fondazioni fiscalmente esenti",
+      "notAllowed": "Altre associazioni\nDonazioni a persone fisiche"
+    },
+    "tr_donations_full": {
+      "allowed": "Donazioni in denaro a Kızılay o Yeşilay\nScuole pubbliche, ospedali e campagne AFAD",
+      "notAllowed": "Scuole e cliniche private\nCampagne private"
+    },
+    "tr_bagkur": {
+      "allowed": "Premi che hai versato per te nell’anno",
+      "notAllowed": "Premi ancora da pagare"
+    },
+    "tr_export": {
+      "allowed": "Utili da software, design, ingegneria o elaborazione dati per un cliente estero, trasferiti in Turchia nei termini",
+      "notAllowed": "Servizi utilizzati in Turchia"
+    },
+    "ua_rent": {
+      "allowed": "Canoni di locazione tassati alla nuova aliquota ridotta",
+      "notAllowed": "Affitti incassati prima del cambio di aliquota"
+    },
+    "ua_rent_before": {
+      "allowed": "Canoni incassati quando era in vigore la vecchia aliquota",
+      "notAllowed": "Affitti incassati da quella data in poi"
+    },
+    "ua_benefit": {
+      "allowed": "Importo mensile esentato dal datore di lavoro, indicato nella certificazione dei redditi",
+      "notAllowed": "Due datori di lavoro contemporaneamente"
+    },
+    "ua_education": {
+      "allowed": "Rette di asilo, scuola, college o università in Ucraina per te o i familiari stretti",
+      "notAllowed": "Scuole all’estero\nResidenze studentesche e corsi extra"
+    },
+    "ua_mortgage": {
+      "allowed": "Interessi sul mutuo per l’abitazione principale. Oltre 100 m² conta solo la quota relativa a 100 m²",
+      "notAllowed": "Rimborso della quota capitale\nSeconda casa\nInteressi dopo il decimo anno"
+    },
+    "ua_life": {
+      "allowed": "La tua polizza vita di almeno cinque anni, un fondo pensione o un deposito previdenziale",
+      "notAllowed": "Assicurazione sanitaria, auto o viaggio"
+    },
+    "ua_life_family": {
+      "allowed": "Polizze e versamenti pensionistici per coniuge, genitori o figli",
+      "notAllowed": "Assicurazione sanitaria, auto o viaggio"
+    },
+    "ua_rent_home": {
+      "allowed": "Casa in cui vivi in affitto con regolare contratto",
+      "notAllowed": "Se ricevi un contributo statale per l’alloggio"
+    },
+    "ua_housing": {
+      "allowed": "Spese per una casa nell’ambito di un programma statale di edilizia agevolata",
+      "notAllowed": "єОселя, per cui contano solo gli interessi\nAcquisto ordinario di un’abitazione"
+    },
+    "ua_fertility": {
+      "allowed": "Procreazione assistita pagata da te o dal coniuge",
+      "notAllowed": "Farmaci e altre cure"
+    },
+    "ua_adoption": {
+      "allowed": "Servizi statali e imposta per l’adozione",
+      "notAllowed": "Altre spese"
+    },
+    "ua_vehicle": {
+      "allowed": "Conversione della tua auto a gas o biocarburante",
+      "notAllowed": "Conversione elettrica\nAcquisto o riparazione di un’auto"
+    },
+    "ua_donations": {
+      "allowed": "Denaro o beni a un ente iscritto nel registro delle organizzazioni senza scopo di lucro",
+      "notAllowed": "Carte personali dei volontari\nConti di UNITED24 e della Banca nazionale"
+    },
+    "br_flat": {
+      "allowed": "Per tutti, in sostituzione di ogni altra agevolazione",
+      "notAllowed": ""
+    },
+    "br_dependants": {
+      "allowed": "Ogni persona a carico, nel modello completo",
+      "notAllowed": ""
+    },
+    "br_senior": {
+      "allowed": "Una quota di ogni pensione dal mese in cui compi 65 anni",
+      "notAllowed": ""
+    },
+    "br_reduction": {
+      "allowed": "Per i redditi bassi, fino ad azzerare l’imposta sotto una soglia annua",
+      "notAllowed": ""
+    },
+    "br_inss": {
+      "allowed": "Contributi previdenziali trattenuti dallo stipendio o versati direttamente da te",
+      "notAllowed": "INSS sulla tredicesima\nINSS di un collaboratore domestico"
+    },
+    "br_health": {
+      "allowed": "Medici, dentisti, psicologi, ospedali, esami e piani sanitari",
+      "notAllowed": "Farmaci e vaccini non inclusi nella fattura ospedaliera\nRimborsi del piano sanitario"
+    },
+    "br_education": {
+      "allowed": "Rette scolastiche, universitarie, di istituti tecnici e di corsi post laurea",
+      "notAllowed": "Corsi di lingua, musica e sport\nLibri, uniformi e corsi di preparazione agli esami"
+    },
+    "br_pension": {
+      "allowed": "Versamenti a un PGBL o la tua quota di un piano aziendale\nSolo se versi anche contributi all’INSS o a un regime per dipendenti pubblici o ne percepisci la pensione",
+      "notAllowed": "VGBL\nQuota del datore di lavoro"
+    },
+    "br_alimony": {
+      "allowed": "Somme stabilite dal tribunale o con atto pubblico",
+      "notAllowed": "Versamenti volontari\nFiglio che dichiari anche a carico"
+    },
+    "br_funds": {
+      "allowed": "Fondi ufficiali per minori e anziani\nProgetti culturali e di riciclaggio approvati",
+      "notAllowed": "Donazioni dirette a enti benefici\nPartiti politici\nProgetti Rouanet dell’articolo 26, che contano solo in parte"
+    },
+    "br_sport": {
+      "allowed": "Progetti approvati dal Ministero dello Sport",
+      "notAllowed": "Iscrizione a un’associazione sportiva"
+    },
+    "mx_exempt": {
+      "allowed": "Quota esente di gratifica natalizia, premio ferie, partecipazione agli utili e straordinari",
+      "notAllowed": "Stipendio ordinario"
+    },
+    "mx_blind": {
+      "allowed": "Chi non deduce le spese effettive",
+      "notAllowed": ""
+    },
+    "mx_dividends": {
+      "allowed": "Dividendi di società messicane\nEscludi l’ulteriore ritenuta del 10% a titolo definitivo",
+      "notAllowed": "Plusvalenze su azioni quotate, tassate separatamente"
+    },
+    "mx_predial": {
+      "allowed": "Il predial sull’immobile che dai in affitto",
+      "notAllowed": "Altre spese, già coperte dal 35% forfettario"
+    },
+    "mx_medical": {
+      "allowed": "Medici, dentisti, psicologi, nutrizionisti, ospedali ed esami\nPagamento con carta o bonifico, con CFDI",
+      "notAllowed": "Farmaci acquistati in farmacia\nContanti o importi pagati dall’assicurazione"
+    },
+    "mx_glasses": {
+      "allowed": "Occhiali da vista con descrizione delle lenti sul CFDI",
+      "notAllowed": "Occhiali da sole"
+    },
+    "mx_insurance": {
+      "allowed": "Premi per la copertura sanitaria tua o dei familiari",
+      "notAllowed": "Assicurazione vita e auto"
+    },
+    "mx_mortgage": {
+      "allowed": "Interessi reali indicati nel riepilogo annuale del finanziatore",
+      "notAllowed": "Quota capitale e interessi nominali\nCasa che dai in affitto\nParte del mutuo oltre 750.000 UDIS, circa 6,5 milioni di $"
+    },
+    "mx_bus": {
+      "allowed": "Servizio di scuolabus che la scuola impone a tutti gli alunni di pagare",
+      "notAllowed": "Trasporto facoltativo e benzina"
+    },
+    "mx_funeral": {
+      "allowed": "Funerale di un familiare stretto",
+      "notAllowed": "Piani pagati prima di usufruire del servizio"
+    },
+    "mx_donations": {
+      "allowed": "Enti nell’elenco del SAT (donatarias autorizadas)\nIl limite dipende dal reddito dell’anno scorso. Qui si usa quello di quest’anno",
+      "notAllowed": "Donazioni a persone fisiche"
+    },
+    "mx_tuition": {
+      "allowed": "Rette mensili da preescolar a bachillerato in una scuola con RVOE",
+      "notAllowed": "Iscrizione, libri e uniformi\nUniversità"
+    },
+    "mx_retirement": {
+      "allowed": "Risparmio volontario a lungo termine nel tuo Afore o in un piano pensionistico individuale",
+      "notAllowed": "Versamenti del datore di lavoro\nRisparmi che puoi prelevare prima dei 65 anni"
+    },
+    "mx_savings": {
+      "allowed": "Conti, assicurazioni o fondi ai sensi dell’articolo 185",
+      "notAllowed": "Risparmi ordinari"
+    },
+    "mx_disability": {
+      "allowed": "Cure, assistenza infermieristica e dispositivi con certificazione di disabilità di almeno il 50%",
+      "notAllowed": "Fatture che non indicano la disabilità"
+    },
+    "in_standard": {
+      "allowed": "Chi percepisce uno stipendio o una pensione",
+      "notAllowed": ""
+    },
+    "in_repairs": {
+      "allowed": "Chi dà in affitto un’abitazione, per riparazioni e assicurazione",
+      "notAllowed": ""
+    },
+    "in_disability": {
+      "allowed": "Tu o un familiare a carico con certificato",
+      "notAllowed": ""
+    },
+    "in_rebate": {
+      "allowed": "Per i redditi bassi non si pagano imposte sotto una soglia annua, più alta nel nuovo regime",
+      "notAllowed": ""
+    },
+    "in_savings": {
+      "allowed": "EPF, PPF, ELSS, NSC, Sukanya e deposito agevolato a 5 anni\nAssicurazione sulla vita, rette per due figli e quota capitale del mutuo",
+      "notAllowed": "Quota EPF del datore di lavoro\nAssicurazione sulla vita dei genitori"
+    },
+    "in_rent": {
+      "allowed": "Casa in cui vivi in affitto, con ricevute dei canoni\nAffitto pagato a un genitore proprietario della casa",
+      "notAllowed": "Casa di proprietà tua, del coniuge o di un figlio nel luogo in cui vivi\nPAN del locatore mancante per affitti oltre 1 lakh di ₹"
+    },
+    "in_health": {
+      "allowed": "Premi per te, coniuge e figli pagati con mezzi diversi dai contanti\nVisite di controllo fino a 5.000 ₹",
+      "notAllowed": "Copertura pagata dal datore di lavoro\nSuoceri, fratelli e sorelle"
+    },
+    "in_health_parents": {
+      "allowed": "Premi per i tuoi genitori pagati con mezzi diversi dai contanti",
+      "notAllowed": "Suoceri"
+    },
+    "in_home_loan": {
+      "allowed": "Interessi sulla casa in cui vivi, una volta ultimata",
+      "notAllowed": "Quota capitale del mutuo, da indicare tra i risparmi (80C)\nOltre 30.000 ₹ per riparazioni o per una casa ultimata più di cinque anni dopo la stipula del mutuo"
+    },
+    "in_municipal_tax": {
+      "allowed": "Imposta immobiliare pagata nell’anno sulla casa che dai in affitto",
+      "notAllowed": "Spese condominiali e riparazioni, già coperte dal 30%"
+    },
+    "in_let_interest": {
+      "allowed": "Interessi sul mutuo per la casa che dai in affitto",
+      "notAllowed": "Rimborso della quota capitale"
+    },
+    "in_nps": {
+      "allowed": "I tuoi versamenti a NPS in aggiunta a quelli della sezione 80C",
+      "notAllowed": "Somme già conteggiate nella sezione 80C\nQuota del datore di lavoro"
+    },
+    "in_nps_employer": {
+      "allowed": "Versamenti del datore di lavoro al tuo NPS, in entrambi i regimi",
+      "notAllowed": "I tuoi versamenti"
+    },
+    "in_education_loan": {
+      "allowed": "Interessi su un prestito bancario per studi successivi al 12° anno di scuola\nPer un massimo di otto anni",
+      "notAllowed": "Rimborso della quota capitale\nPrestiti di familiari"
+    },
+    "in_deposit_interest": {
+      "allowed": "Interessi sul conto di risparmio già inclusi negli altri redditi\nDai 60 anni, tutti gli interessi sui depositi",
+      "notAllowed": "Depositi vincolati prima dei 60 anni\nObbligazioni"
+    },
+    "in_illness": {
+      "allowed": "Tumori, insufficienza renale e altre malattie in elenco, con prescrizione specialistica\nPer te o una persona a carico, anche un genitore",
+      "notAllowed": "Malattie comuni\nImporti pagati dall’assicurazione"
+    },
+    "in_donations": {
+      "allowed": "Enti benefici approvati, tramite banca, con Form 114",
+      "notAllowed": "Contanti oltre 2.000 ₹\nBeni e alimenti"
+    },
+    "in_donations_full": {
+      "allowed": "PM CARES e fondi di soccorso del primo ministro e dei Chief Ministers",
+      "notAllowed": "Contanti oltre 2.000 ₹"
+    },
+    "in_professional_tax": {
+      "allowed": "Imposta statale trattenuta dallo stipendio",
+      "notAllowed": "Imposta sul reddito ed EPF"
+    },
+    "in_child_allowance": {
+      "allowed": "Indennità del datore di lavoro per due figli, fino a 3.000 ₹ al mese per figlio per la scuola e 9.000 ₹ per il convitto",
+      "notAllowed": "Rette scolastiche senza indennità"
+    },
+    "cn_basic": {
+      "allowed": "Per tutti, per l’intero anno",
+      "notAllowed": ""
+    },
+    "cn_children": {
+      "allowed": "Per ogni mese e per ogni figlio sotto i 3 anni o che studia a tempo pieno",
+      "notAllowed": ""
+    },
+    "cn_elders": {
+      "allowed": "Un unico importo per entrambi i genitori, da dividere con fratelli e sorelle",
+      "notAllowed": ""
+    },
+    "cn_rent": {
+      "allowed": "Importo fisso per città, indipendentemente dal canone",
+      "notAllowed": ""
+    },
+    "cn_loan": {
+      "allowed": "Importo fisso mensile, indipendentemente dagli interessi",
+      "notAllowed": ""
+    },
+    "cn_study": {
+      "allowed": "Corso di laurea in Cina, per ogni mese\nCertificazione nell’elenco ufficiale, una sola volta",
+      "notAllowed": ""
+    },
+    "cn_bonus": {
+      "allowed": "Premio corrisposto una volta l’anno (全年一次性奖金), tassato separatamente se conviene",
+      "notAllowed": "Premi mensili e trimestrali, da includere nello stipendio"
+    },
+    "cn_contributions": {
+      "allowed": "La tua quota per pensione, sanità, disoccupazione e fondo casa\nLe aliquote variano per città. Usa l’importo in busta paga",
+      "notAllowed": "Quota del datore di lavoro"
+    },
+    "cn_pension": {
+      "allowed": "Versamenti di quest’anno sul tuo conto 个人养老金",
+      "notAllowed": "Altri prodotti pensionistici"
+    },
+    "cn_illness": {
+      "allowed": "Spese a tuo carico incluse nell’elenco dell’assicurazione pubblica\nPer te, il coniuge o i figli sotto i 18 anni, una persona alla volta",
+      "notAllowed": "Voci fuori elenco\nSpese dei tuoi genitori"
+    },
+    "cn_health_insurance": {
+      "allowed": "Polizza con codice di agevolazione fiscale (税优识别码)",
+      "notAllowed": "Qualsiasi altra assicurazione sanitaria"
+    },
+    "cn_annuity": {
+      "allowed": "La tua quota di una rendita aziendale o professionale, su una retribuzione fino al triplo dello stipendio medio della tua città",
+      "notAllowed": "Quota del datore di lavoro"
+    },
+    "cn_donations": {
+      "allowed": "Tramite un ente benefico autorizzato o un ufficio pubblico, con ricevuta",
+      "notAllowed": "Donazioni dirette a una persona"
+    },
+    "nz_earner": {
+      "allowed": "Reddito medio, senza crediti per la famiglia né sussidi",
+      "notAllowed": ""
+    },
+    "nz_donations": {
+      "allowed": "Scuole, asili, chiese ed enti benefici approvati, almeno 5 $ per donazione\nRicevi l’importo anche se non devi pagare imposte",
+      "notAllowed": "Rette scolastiche e di corsi, biglietti della lotteria e beni\nDonazioni tramite busta paga"
+    },
+    "nz_family_boost": {
+      "allowed": "Rette di un centro autorizzato per la prima infanzia, con richiesta trimestrale",
+      "notAllowed": "Rette coperte dal Childcare Subsidy\nDonazioni al centro"
+    },
+    "nz_income_protection": {
+      "allowed": "Copertura che eroga un’indennità imponibile",
+      "notAllowed": "Assicurazione sulla vita"
+    },
+    "nz_tax_agent": {
+      "allowed": "Compenso per la preparazione della dichiarazione\nInteressi che hai pagato a Inland Revenue",
+      "notAllowed": "Sanzioni"
+    },
+    "nz_investment_costs": {
+      "allowed": "Interessi su un prestito per acquistare azioni\nCommissioni su interessi o dividendi",
+      "notAllowed": "Spese bancarie e interessi sul mutuo per la casa"
+    },
+    "nz_imputation": {
+      "allowed": "Crediti sui dividendi neozelandesi, da includere anche negli altri redditi",
+      "notAllowed": "Dividendi esteri"
+    },
+    "jp_disaster": {
+      "allowed": "Rimozione delle macerie e riparazioni entro un anno da una tempesta, un terremoto o una nevicata",
+      "notAllowed": "Importi pagati dall’assicurazione"
+    },
+    "th_gpf": {
+      "allowed": "I tuoi contributi da dipendente pubblico (กบข.)",
+      "notAllowed": "Contributi dello Stato"
+    },
+    "th_spouse_life": {
+      "allowed": "Polizza di almeno dieci anni per il coniuge senza reddito, se il matrimonio è durato tutto l’anno",
+      "notAllowed": "Coniuge con reddito, che richiede l’agevolazione per conto proprio"
+    },
+    "de_spouse_work": {
+      "allowed": "Tragitto casa-lavoro, giorni di lavoro da casa, attrezzature e corsi dell’altra persona inclusa nella dichiarazione",
+      "notAllowed": "Le tue spese, che hanno voci dedicate"
+    },
+    "de_riester": {
+      "allowed": "I tuoi versamenti, esclusi i contributi statali",
+      "notAllowed": "Contratto senza certificazione\nPensione di base (Rürup)"
+    },
+    "pl_internet_last": {
+      "allowed": "Internet fisso o mobile con fattura, se hai richiesto l’agevolazione per la prima volta per il 2026",
+      "notAllowed": "Prima richiesta, perché l’agevolazione è terminata\nRouter e installazione"
+    },
+    "fr_spouse_costs": {
+      "allowed": "Tragitto casa-lavoro secondo la tabella ufficiale\nPasti fuori casa, abiti da lavoro e corsi",
+      "notAllowed": "Oltre 40 km per tratta senza giustificazione\nRimborsi del datore di lavoro"
+    },
+    "mx_subsidy": {
+      "allowed": "Mesi in cui il sussidio per stipendi bassi compare in busta paga",
+      "notAllowed": "Mesi con stipendio più alto"
+    },
+    "mx_business_income": {
+      "allowed": "Compensi e vendite con CFDI",
+      "notAllowed": "Redditi in regime RESICO, che ha una dichiarazione separata"
+    },
+    "ph_donations_full": {
+      "allowed": "Progetti prioritari del governo\nONG accreditate che utilizzano la donazione entro l’anno",
+      "notAllowed": "Altre donazioni a enti benefici accreditati"
+    },
+    "es_disabled_family": {
+      "allowed": "Ogni tuo figlio o genitore con certificato, se lavori o ricevi un sussidio\nRicevi l’importo anche se non devi pagare imposte",
+      "notAllowed": ""
+    },
+    "us_scholarship": {
+      "allowed": "Donazioni in denaro a un ente che assegna borse di studio incluso nell’elenco del tuo Stato",
+      "notAllowed": "Donazioni in uno Stato che non ha aderito\nStessa somma già indicata tra le donazioni"
+    },
+    "id_borne": {
+      "allowed": "Stipendi fino a 10 milioni di Rp al mese nei settori previsti\nIl datore di lavoro aggiunge l’importo allo stipendio",
+      "notAllowed": ""
+    },
+    "kr_insurance_disabled": {
+      "allowed": "Polizza riservata alle persone con disabilità, per te o una persona a carico",
+      "notAllowed": "Stesso premio già conteggiato sopra"
+    },
+    "kr_religious": {
+      "allowed": "Chiese, templi e altri enti religiosi",
+      "notAllowed": "Offerte senza ricevuta"
+    },
+    "se_rental_income": {
+      "allowed": "Affitto della tua casa o casa di vacanza. Sono esenti 40.000 kr più un quinto dell’affitto",
+      "notAllowed": "Appartamento in cooperativa, per cui conta la quota mensile al posto del quinto"
+    },
+    "ie_widowed_parent": {
+      "allowed": "Genitore con un figlio convivente nei cinque anni successivi alla morte del coniuge",
+      "notAllowed": ""
+    },
+    "it_pay_bonus": {
+      "allowed": "Dipendenti che non li hanno ricevuti dal datore di lavoro\nRicevi l’importo anche se non devi pagare imposte",
+      "notAllowed": ""
+    },
+    "de_alimony": {
+      "allowed": "Il mantenimento, con il suo consenso sul modulo Anlage U\nIn più, l’assicurazione sanitaria che paghi per l’ex coniuge",
+      "notAllowed": "Mantenimento dei figli\nVersamento in un’unica soluzione"
+    },
+    "it_alimony": {
+      "allowed": "Assegni periodici stabiliti dal giudice",
+      "notAllowed": "Mantenimento dei figli\nVersamento in un’unica soluzione"
+    },
+    "it_disabled_care": {
+      "allowed": "Infermieri, terapisti e personale di assistenza, per te o i familiari stretti",
+      "notAllowed": "Farmaci e visite: vanno tra le spese sanitarie"
+    },
+    "it_music": {
+      "allowed": "Conservatori, cori, bande e scuole di musica riconosciute, dai 5 ai 18 anni",
+      "notAllowed": "Lezioni private\nUn reddito oltre 36.000 €"
+    },
+    "it_agent": {
+      "allowed": "La provvigione per l’acquisto dell’abitazione principale",
+      "notAllowed": "Una casa che affitti o una seconda casa"
+    },
+    "it_funeral": {
+      "allowed": "Il funerale di chiunque, fino al limite previsto per ciascuno",
+      "notAllowed": "Una tomba acquistata in anticipo"
+    },
+    "it_aids": {
+      "allowed": "Sedie a rotelle, montascale e telefoni o computer di ausilio",
+      "notAllowed": "Lavori edilizi già indicati come ristrutturazione"
+    },
+    "ca_caregiver": {
+      "allowed": "Un figlio con disabilità o un parente adulto a tuo carico\nAnche la tua provincia può prevederne uno, qui non contato",
+      "notAllowed": ""
+    },
+    "any_business_income": {
+      "allowed": "Pagamenti dei clienti, vendite e provvigioni\nTutti i ricavi dell’attività nell’anno",
+      "notAllowed": "Il tuo stipendio\nPrestiti e denaro personale versato nell’attività"
+    },
+    "any_business_expense": {
+      "allowed": "Spese sostenute esclusivamente per l’attività\nSoftware, forniture, pubblicità e viaggi per raggiungere i clienti",
+      "notAllowed": "Spese private\nMulte"
+    },
+    "any_rental_income": {
+      "allowed": "Affitti incassati nell’anno",
+      "notAllowed": "Depositi cauzionali rimborsabili\nRicavi dalla vendita dell’immobile"
+    },
+    "any_rental_expense": {
+      "allowed": "Riparazioni, assicurazione, imposta immobiliare e provvigioni di agenzia",
+      "notAllowed": "Rate del prestito, esclusi gli interessi se ammessi\nMigliorie"
+    }
+  },
+  "groups": {
+    "medical": "Spese mediche",
+    "epf_life": "EPF e assicurazione vita",
+    "education": "Istruzione",
+    "sports": "Sport",
+    "parents": "Genitori",
+    "kr_retirement": "Risparmio previdenziale e IRP",
+    "th_retirement": "Risparmio previdenziale",
+    "th_life": "Assicurazione vita e salute",
+    "mx_general": "Limite generale",
+    "tr_schooling": "Istruzione e salute"
+  },
+  "groupNotes": {
+    "medical": {
+      "allowed": "Malattie gravi e trattamenti per la fertilità (coppie sposate)\nVaccini registrati NPRA e cure dentistiche\nCheck-up completi, salute mentale e disturbi dell’apprendimento dei figli",
+      "notAllowed": "Procedure estetiche\nVisite ambulatoriali di routine per raffreddori lievi\nIntegratori o vitamine da banco"
+    },
+    "epf_life": {
+      "allowed": "Contributi EPF obbligatori e volontari\nPremi per assicurazione vita o takaful familiare\nVersamenti EPF volontari entro il limite dell’assicurazione vita",
+      "notAllowed": "Quota di contributi EPF del datore di lavoro\nPolizze solo mediche o solo di investimento\nPremi pagati per genitori o fratelli"
+    },
+    "education": {
+      "allowed": "Rette universitarie e professionali riconosciute (personali)\nCorsi di aggiornamento riconosciuti JPK e programmi TVET\nCorsi approvati (dal YA2027 include le lezioni per i figli)",
+      "notAllowed": "Istituti non riconosciuti o club hobbistici\nLibri, portatili o spese di viaggio per esami\nCosti dei corsi rimborsati dal datore di lavoro"
+    },
+    "sports": {
+      "allowed": "Attrezzatura sportiva, abbonamenti in palestra e coaching\nAffitto di campi o impianti sportivi\nQuote di iscrizione a gare con licenza (te e famiglia)",
+      "notAllowed": "Abbigliamento sportivo o di tutti i giorni\nBiciclette a due ruote motorizzate (e-bike)\nEventi sociali senza licenza"
+    },
+    "parents": {
+      "allowed": "Cure mediche e dentistiche in Malaysia per i genitori\nSpese per badanti, case di riposo e bisogni speciali\nCheck-up medici completi e vaccini",
+      "notAllowed": "Cure o assistenza fuori dalla Malaysia\nSpese di sostentamento generali o paghette\nVitamine, integratori o occhiali da vista"
+    },
+    "kr_retirement": {
+      "allowed": "I tuoi versamenti su un conto di risparmio previdenziale o IRP",
+      "notAllowed": "Quota del datore di lavoro\nConto del coniuge"
+    },
+    "th_retirement": {
+      "allowed": "Provident fund, GPF, RMF e National Savings Fund\nPer l’assicurazione di rendita vale il limite residuo",
+      "notAllowed": "Contributi del datore di lavoro\nThai ESG, che ha un limite distinto"
+    },
+    "th_life": {
+      "allowed": "La tua assicurazione sulla vita e quella sanitaria, con un unico limite",
+      "notAllowed": "Polizze sui figli\nSpese mediche"
+    },
+    "mx_general": {
+      "allowed": "Limite comune a spese mediche, occhiali, assicurazione sanitaria, interessi sul mutuo, scuolabus, spese funebri e donazioni",
+      "notAllowed": "Rette scolastiche, risparmio previdenziale e spese per disabilità, con limiti distinti"
+    },
+    "tr_schooling": {
+      "allowed": "Il limite complessivo è un decimo del reddito dichiarato",
+      "notAllowed": "Premi assicurativi, che hanno un limite distinto"
+    }
+  }
+}

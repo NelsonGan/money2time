@@ -1,0 +1,3413 @@
+{
+  "formName": "Form {{form}}",
+  "disclaimer": "{{authority}} が公表した規則に基づく見込み額です。“税金の控除”は申告を代行するものではなく、専門家の助言の代わりにもなりません。",
+  "deadlines": {
+    "instalment": "分割納付 第 {{n}} 回 / 全 {{count}} 回",
+    "interim": "中間納付",
+    "th_half_year": "半期申告（ภ.ง.ด.94）",
+    "vn_rent_return": "賃貸収入の申告（01/BĐS）",
+    "vn_employer": "勤務先による精算",
+    "vn_business_return": "事業収入の申告（02/CNKD-TNCN）"
+  },
+  "deductions": "所得控除",
+  "sections": {
+    "income": "あなたの収入",
+    "more": "その他の控除",
+    "automatic": "自動",
+    "spending": "あなたの支出",
+    "statements": "明細と拠出金",
+    "business": "事業と賃貸",
+    "adjustments": "寄付とザカート",
+    "sg_adjustments": "寄付と税額控除",
+    "donations": "寄付"
+  },
+  "sectionNotes": {
+    "income": "プロフィールの収入の種類に合わせて表示します。行をタップして追加。",
+    "more": "あまり使われない控除です。該当するものを追加してください。",
+    "spending": "領収書を保管しましょう。項目をタップすると、対象・対象外を確認できます。",
+    "statements": "年間明細や給与明細を使用します。領収書は不要です。",
+    "business": "請求書と領収書を保管してください。私的支出や資本的支出は対象外です。",
+    "adjustments": "公式領収書が必要です。課税所得または税額を減らせます。",
+    "sg_adjustments": "認定 IPC への寄付（250% 控除）と Parenthood Tax Rebate（PTR）。",
+    "automatic": "プロフィールの回答から自動適用されます。入力は不要です。",
+    "donations": "寄付ごとに公式領収書を保管してください。"
+  },
+  "lines": {
+    "individual": "本人",
+    "disabled_self": "障害のある本人",
+    "spouse": "配偶者",
+    "alimony": "元妻への扶養料",
+    "disabled_spouse": "障害のある配偶者",
+    "children": "子ども",
+    "epf": "EPF",
+    "life_insurance": "生命保険とタカフル",
+    "prs": "私的年金制度",
+    "edu_med_insurance": "教育保険と医療保険",
+    "socso": "SOCSO と EIS",
+    "lindung": "任意の PERKESO LINDUNG",
+    "sspn": "SSPN 貯蓄",
+    "medical_serious": "重い病気",
+    "fertility": "不妊治療",
+    "vaccination": "予防接種",
+    "dental": "歯科",
+    "checkup": "健診とメンタルヘルス",
+    "learning_disability": "学習障害（子ども）",
+    "postnatal": "産後ケア",
+    "breastfeeding": "授乳用品",
+    "breastfeeding_medical": "授乳用品",
+    "parents_medical": "親の医療と介護",
+    "parents_medical_2027": "親の医療と介護",
+    "parents_checkup": "親の健診と予防接種",
+    "disability_equipment": "障害者向け用具",
+    "education": "教育費（本人）",
+    "education_2027": "教育費（本人）",
+    "upskilling": "スキルアップ講座",
+    "education_tvet": "TVET プログラム",
+    "education_course": "講座と子どもの習い事",
+    "lifestyle": "ライフスタイル",
+    "lifestyle_2027": "ライフスタイル",
+    "sports": "スポーツ",
+    "sports_shoes": "スポーツシューズ",
+    "tourism": "国内観光",
+    "childcare": "保育料",
+    "sustainability": "EV 充電とグリーンな住まい",
+    "home_loan_interest": "初めての住宅ローンの利息",
+    "business_income": "事業収入",
+    "business_expense": "事業経費",
+    "rental_income": "賃貸収入",
+    "rental_expense": "賃貸経費",
+    "donations": "承認団体への寄付",
+    "donations_government": "政府への寄付",
+    "zakat": "ザカートとフィトラ",
+    "sg_earned_income": "勤労所得",
+    "sg_spouse": "配偶者",
+    "sg_spouse_disabled": "配偶者（障害）",
+    "sg_children": "適格および障害のある子ども",
+    "sg_wmcr": "働く母親の子ども控除",
+    "sg_wmcr_percent": "働く母親の子ども控除",
+    "sg_wmcr_mixed": "働く母親の子ども控除",
+    "sg_grandparent_caregiver": "祖父母の育児支援",
+    "sg_parents": "親の控除",
+    "sg_disabled_siblings": "兄弟姉妹の控除（障害）",
+    "sg_nsman": "NSman 控除",
+    "sg_cpf_employee": "CPF（従業員）",
+    "sg_cpf_self_employed": "CPF と MediSave（自営業）",
+    "sg_cpf_topup_self": "CPF 現金トップアップ（本人）",
+    "sg_cpf_topup_family": "CPF 現金トップアップ（家族）",
+    "sg_srs": "SRS 拠出金",
+    "sg_life_insurance": "生命保険",
+    "sg_employment_expense": "勤務上の経費",
+    "sg_rental_expense": "賃貸経費",
+    "sg_donations": "寄付（250% 控除）",
+    "sg_ptr": "Parenthood Tax Rebate",
+    "hk_basic": "基礎控除",
+    "hk_married": "配偶者控除",
+    "hk_child": "子ども控除",
+    "hk_single_parent": "ひとり親控除",
+    "hk_parent": "親と祖父母",
+    "hk_sibling": "兄弟姉妹",
+    "hk_disabled": "本人の障害者控除",
+    "hk_disabled_dependant": "障害のある扶養家族",
+    "hk_education": "本人の教育費",
+    "hk_rent": "家賃",
+    "hk_home_loan": "住宅ローン利息",
+    "hk_mpf": "MPF 拠出金",
+    "hk_vhis": "任意医療保険（VHIS）",
+    "hk_annuity": "年金保険と MPF 任意拠出金",
+    "hk_care_home": "親の介護施設費",
+    "hk_fertility": "不妊治療",
+    "hk_work_costs": "勤務上の経費",
+    "hk_let_interest": "賃貸住宅のローン利息",
+    "hk_rental_expense": "不動産税と回収不能の家賃",
+    "hk_donations": "寄付",
+    "vn_self": "本人の基礎控除",
+    "vn_dependants": "扶養家族",
+    "vn_insurance": "強制加入の保険",
+    "vn_medical": "医療費",
+    "vn_tuition": "授業料",
+    "vn_pension_life": "年金と生命保険",
+    "vn_voluntary_insurance": "任意加入の公的保険",
+    "vn_charity": "寄付",
+    "vn_hardship": "災害と重病",
+    "kr_employment": "勤労所得控除",
+    "kr_people": "本人と家族",
+    "kr_family_credit": "子どもと結婚",
+    "kr_pension": "国民年金",
+    "kr_social": "健康保険と雇用保険",
+    "kr_credit_card": "クレジットカード",
+    "kr_debit_card": "デビットカードと現金領収書",
+    "kr_culture": "文化とスポーツ",
+    "kr_market": "伝統市場",
+    "kr_transport": "公共交通機関",
+    "kr_housing_savings": "住宅購入申込用の積立貯蓄",
+    "kr_jeonse": "チョンセローン",
+    "kr_mortgage": "住宅ローン利息",
+    "kr_rent": "月払いの家賃",
+    "kr_umbrella": "Yellow Umbrella",
+    "kr_growth_fund": "国民成長ファンド",
+    "kr_medical_self": "医療費（本人・65 歳以上・乳幼児など）",
+    "kr_medical_family": "医療費（その他の家族）",
+    "kr_fertility": "不妊治療",
+    "kr_education_self": "本人の教育費",
+    "kr_education_school": "学校と就学前教育",
+    "kr_education_university": "子どもの大学授業料",
+    "kr_insurance": "保険",
+    "kr_pension_savings": "年金貯蓄",
+    "kr_irp": "退職年金口座（IRP）",
+    "kr_donations": "寄付",
+    "kr_hometown": "ふるさと寄付",
+    "kr_political": "政治献金",
+    "th_expenses": "給与所得の経費",
+    "th_senior": "65 歳以上または障害のある方",
+    "th_self": "基礎控除",
+    "th_spouse": "配偶者",
+    "th_children": "子ども",
+    "th_parents": "親",
+    "th_disabled": "障害のある扶養家族",
+    "th_social": "社会保障",
+    "th_provident_fund": "Provident Fund",
+    "th_life": "生命保険",
+    "th_health": "医療保険",
+    "th_parents_health": "親の医療保険",
+    "th_rmf": "RMF",
+    "th_annuity": "年金保険",
+    "th_nsf": "National Savings Fund",
+    "th_thai_esg": "Thai ESG",
+    "th_mortgage": "住宅ローン利息",
+    "th_maternity": "妊婦健診と出産",
+    "th_solar": "屋根置き太陽光発電",
+    "th_flood_home": "洪水後の住宅修繕",
+    "th_flood_car": "洪水後の車両修理",
+    "th_new_home": "住宅の新築",
+    "th_art": "タイの美術品",
+    "th_political": "政党への寄付",
+    "th_donations_double": "2 倍控除の寄付",
+    "th_donations": "その他の寄付",
+    "jp_employment": "給与所得控除",
+    "jp_basic": "基礎控除",
+    "jp_spouse": "配偶者控除・配偶者特別控除",
+    "jp_relatives": "扶養控除",
+    "jp_disability": "障害者控除",
+    "jp_alone": "ひとり親控除・寡婦控除",
+    "jp_working_student": "勤労学生控除",
+    "jp_social": "社会保険料控除",
+    "jp_ideco": "iDeCo",
+    "jp_mutual_aid": "小規模企業共済",
+    "jp_life": "一般生命保険料",
+    "jp_life_medical": "介護医療保険料",
+    "jp_life_pension": "個人年金保険料",
+    "jp_earthquake": "地震保険料控除",
+    "jp_medical": "医療費控除",
+    "jp_self_medication": "セルフメディケーション税制",
+    "jp_casualty": "雑損控除",
+    "jp_donations": "ふるさと納税とその他の寄附金控除",
+    "jp_npo": "認定NPO法人等寄附金特別控除",
+    "jp_home_loan": "住宅借入金等特別控除",
+    "tw_interest": "銀行預金の利息",
+    "tw_dividends": "配当",
+    "tw_exemption": "人的控除",
+    "tw_standard": "標準控除",
+    "tw_salary": "給与所得控除",
+    "tw_savings": "貯蓄控除",
+    "tw_disability": "障害者控除",
+    "tw_preschool": "就学前の子ども",
+    "tw_care": "長期介護",
+    "tw_living": "基本生活費の差額",
+    "tw_rent": "家賃",
+    "tw_tuition": "大学授業料",
+    "tw_social": "健康保険と社会保険",
+    "tw_insurance": "生命保険と医療保険",
+    "tw_medical": "医療費と出産費",
+    "tw_mortgage": "住宅ローン利息",
+    "tw_disaster": "災害損失",
+    "tw_charity": "慈善団体への寄付",
+    "tw_government": "政府への寄付",
+    "tw_political": "政治献金",
+    "gb_interest": "預貯金の利息",
+    "gb_dividends": "配当",
+    "gb_personal": "Personal Allowance",
+    "gb_marriage": "Marriage Allowance",
+    "gb_blind": "Blind Person’s Allowance",
+    "gb_subscriptions": "専門職団体の会費",
+    "gb_uniform": "制服と工具",
+    "gb_mileage": "業務走行距離",
+    "gb_travel": "出張費と業務用機器",
+    "gb_home_working": "在宅勤務",
+    "gb_pension": "年金掛金",
+    "gb_pension_gross": "税優遇が未適用の年金",
+    "gb_finance": "賃貸物件のローン利息",
+    "gb_eis": "EIS 株式",
+    "gb_seis": "SEIS 株式",
+    "gb_vct": "VCT 株式",
+    "gb_gift_aid": "Gift Aid 寄付",
+    "gb_shares": "慈善団体への株式・土地の寄付",
+    "ie_dividends": "配当",
+    "ie_personal": "基礎税額控除",
+    "ie_work_credit": "給与所得者・勤労所得の税額控除",
+    "ie_widowed": "死別者の税額控除",
+    "ie_single_parent": "ひとり親税額控除",
+    "ie_home_carer": "在宅介護者税額控除",
+    "ie_incapacitated": "自立が困難な子ども",
+    "ie_relatives": "扶養親族",
+    "ie_age": "高齢者税額控除",
+    "ie_blind": "視覚障害者税額控除",
+    "ie_landlord": "Rental Income Relief",
+    "ie_health": "医療費",
+    "ie_rent": "家賃",
+    "ie_tuition": "大学の学費",
+    "ie_mortgage": "住宅ローン利息",
+    "ie_employer_insurance": "勤務先の医療保険",
+    "ie_pension": "年金掛金",
+    "ie_flat_rate": "定額経費",
+    "ie_remote": "在宅勤務",
+    "ie_work_costs": "その他の勤務上の経費",
+    "ie_nursing_home": "介護施設",
+    "ie_carer": "介護者の雇用",
+    "ie_income_protection": "所得補償保険",
+    "ie_maintenance": "扶養料",
+    "us_interest": "利息と普通配当",
+    "us_dividends": "適格配当と長期譲渡益",
+    "us_standard": "標準控除",
+    "us_senior": "高齢者控除",
+    "us_se_half": "自営業税の半額",
+    "us_qbi": "事業所得控除",
+    "us_children": "Child Tax Credit",
+    "us_earned_income": "Earned Income Credit",
+    "us_charity": "寄付",
+    "us_goods": "物品の寄付",
+    "us_mortgage": "住宅ローン利息",
+    "us_salt": "州税と地方税",
+    "us_medical": "医療費",
+    "us_ira": "Traditional IRA",
+    "us_student_loan": "学資ローン利息",
+    "us_hsa": "医療貯蓄口座",
+    "us_educator": "教育関係者の経費",
+    "us_se_health": "自営業者の医療保険",
+    "us_se_pension": "SEP・個人向け退職年金",
+    "us_overtime": "残業手当",
+    "us_tips": "チップ",
+    "us_car_loan": "自動車ローン利息",
+    "us_child_care": "子どもと扶養家族のケア",
+    "us_college": "大学（最初の 4 年間）",
+    "us_learning": "その他の講座",
+    "us_saver": "貯蓄者税額控除",
+    "au_standard": "標準控除",
+    "au_low_income": "低所得者税額控除",
+    "au_worker": "働くオーストラリア人の税額控除",
+    "au_senior": "高齢者・年金受給者税額控除",
+    "au_small_business": "小規模事業者税額控除",
+    "au_zone": "遠隔地税額控除",
+    "au_home": "在宅勤務",
+    "au_car": "業務用の車",
+    "au_travel": "出張費",
+    "au_clothing": "仕事着と洗濯代",
+    "au_study": "仕事関連の講座",
+    "au_tools": "工具・電話などの経費",
+    "au_union": "組合費と専門職団体の会費",
+    "au_tax_agent": "税務代理人",
+    "au_super": "本人の退職年金",
+    "au_income_protection": "所得補償保険",
+    "au_investment_costs": "投資経費",
+    "au_donations": "寄付",
+    "au_political": "政治献金",
+    "au_spouse_super": "配偶者の退職年金",
+    "au_benefits": "政府給付金",
+    "au_private_health": "民間医療保険",
+    "au_franking": "フランキングクレジット",
+    "ca_basic": "基礎控除額",
+    "ca_employment": "カナダ雇用控除額",
+    "ca_contributions": "CPP と EI",
+    "ca_cpp": "CPP の上乗せ分",
+    "ca_spouse": "配偶者控除額",
+    "ca_eligible": "対象の扶養家族",
+    "ca_age": "年齢控除額",
+    "ca_pension": "年金控除額",
+    "ca_disability": "障害者控除額",
+    "ca_saskatchewan": "サスカチュワン州の家族控除額",
+    "ca_home_buyers": "住宅購入者控除額",
+    "ca_workers_benefit": "勤労者給付",
+    "ca_rrsp": "RRSP",
+    "ca_fhsa": "初回住宅購入貯蓄口座",
+    "ca_child_care": "保育料",
+    "ca_union": "組合費と専門職団体の会費",
+    "ca_home_office": "在宅勤務",
+    "ca_moving": "仕事のための引っ越し",
+    "ca_investment_costs": "投資経費",
+    "ca_medical": "医療費",
+    "ca_training": "カナダ職業訓練税額控除",
+    "ca_tuition": "授業料",
+    "ca_student_loan": "学資ローン利息",
+    "ca_accessibility": "住宅のバリアフリー化",
+    "ca_dividends": "配当税額控除",
+    "ca_educator": "教材・学用品",
+    "ca_support_worker": "生活支援員税額控除",
+    "ca_donations": "寄付",
+    "ca_political": "政治献金",
+    "de_work_lump": "給与所得者の定額控除",
+    "de_special_lump": "特別支出の定額控除",
+    "de_single_parent": "ひとり親控除",
+    "de_disability": "障害者の定額控除",
+    "de_carer": "介護者の定額控除",
+    "de_students": "教育・訓練中の子ども",
+    "de_children": "子どもの控除",
+    "de_commute": "通勤費",
+    "de_home_office": "在宅勤務",
+    "de_work_costs": "業務用機器と研修費",
+    "de_second_home": "仕事用の第二の住まい",
+    "de_union": "労働組合費",
+    "de_pension": "公的年金保険料",
+    "de_basisrente": "Basisrente（Rürup）",
+    "de_health": "健康保険",
+    "de_care": "介護保険",
+    "de_insurance": "その他の保険",
+    "de_church_tax": "納付した教会税",
+    "de_childcare": "保育料",
+    "de_school": "学費",
+    "de_first_training": "最初の学位・職業訓練",
+    "de_medical": "医療費",
+    "de_support": "親族の扶養費",
+    "de_household": "家事支援",
+    "de_craftsmen": "住宅工事の作業費",
+    "de_energy": "省エネ改修",
+    "de_donations": "寄付",
+    "de_party": "政党への寄付",
+    "fr_ten": "勤務上の経費の 10% 控除",
+    "fr_pension_ten": "年金の 10% 控除",
+    "fr_elder": "65 歳超または障害のある方",
+    "fr_family": "家族係数",
+    "fr_rebate": "少額税額の軽減",
+    "fr_real_costs": "勤務上の実費",
+    "fr_home_help": "家事支援",
+    "fr_childcare": "自宅外での保育",
+    "fr_plan": "退職年金制度（PER）",
+    "fr_maintenance": "扶養料",
+    "fr_adult_child": "成人の子どもの扶養費",
+    "fr_union": "組合費",
+    "fr_sme": "小規模企業の株式",
+    "fr_gifts_aid": "生活支援団体への寄付",
+    "fr_gifts": "その他の寄付",
+    "fr_party": "政党",
+    "fr_care_home": "介護施設",
+    "nl_general": "一般税額控除",
+    "nl_labour": "勤労税額控除",
+    "nl_parent": "働く親の税額控除",
+    "nl_elderly": "高齢者税額控除",
+    "nl_elderly_single": "単身高齢者税額控除",
+    "nl_self_employed": "自営業者控除",
+    "nl_small_business": "小規模事業者の非課税枠",
+    "nl_mortgage": "住宅ローン利息",
+    "nl_commute": "公共交通機関での通勤",
+    "nl_annuity": "私的年金（lijfrente）",
+    "nl_disability": "就業不能保険",
+    "nl_medical": "医科・歯科診療費",
+    "nl_medicine": "薬・補助器具・交通費",
+    "nl_gifts": "単発の寄付",
+    "nl_gifts_periodic": "書面契約による寄付",
+    "nl_alimony": "元配偶者への扶養料",
+    "nl_weekend_care": "障害のある親族の在宅ケア",
+    "es_savings": "利息・配当・譲渡益",
+    "es_flat_costs": "勤務上の定額経費",
+    "es_work_cut": "低給与所得者の所得控除",
+    "es_joint": "合算申告",
+    "es_minimum": "本人と家族の最低生活費",
+    "es_low_wage": "低賃金労働者の税額控除",
+    "es_maternity": "母親の税額控除",
+    "es_large_family": "多子世帯税額控除",
+    "es_social": "社会保障",
+    "es_union": "労働組合費",
+    "es_college": "専門職団体の会費",
+    "es_legal": "勤務先との紛争の法務費用",
+    "es_pension": "年金制度",
+    "es_company_plan": "企業年金制度",
+    "es_maintenance": "元配偶者への扶養料",
+    "es_rent": "家賃",
+    "es_insulation": "断熱工事",
+    "es_energy": "省エネ改修",
+    "es_building": "建物全体の改修",
+    "es_solar": "太陽光パネル",
+    "es_electric_car": "電気自動車",
+    "es_charger": "充電設備",
+    "es_startup": "スタートアップの株式",
+    "es_old_mortgage": "2013 年より前に購入した住宅",
+    "es_donations": "寄付",
+    "es_party": "党費",
+    "es_regional": "自治州の税額控除",
+    "es_nursery": "保育園",
+    "it_work": "勤労・年金税額控除",
+    "it_wedge": "従業員の追加税額控除",
+    "it_spouse": "配偶者",
+    "it_children": "21-29 歳の子ども",
+    "it_parents": "同居の親",
+    "it_tenant": "賃借人の税額控除",
+    "it_medical": "医療費",
+    "it_mortgage": "住宅ローン利息",
+    "it_renovation": "主な住まいの改修",
+    "it_renovation_other": "その他の住宅の改修",
+    "it_furniture": "家具と家電",
+    "it_school": "学校",
+    "it_creche": "乳幼児保育施設",
+    "it_sport": "子どものスポーツ",
+    "it_university": "大学",
+    "it_student_rent": "学生の家賃",
+    "it_transport": "公共交通機関の定期券",
+    "it_insurance": "生命保険と傷害保険",
+    "it_vet": "動物病院",
+    "it_carer": "介護者",
+    "it_donations": "寄付",
+    "it_volunteers": "ボランティア団体",
+    "it_aid": "災害支援と人道支援",
+    "it_party": "政党",
+    "it_pension_fund": "年金基金",
+    "it_contributions": "社会保険料",
+    "it_domestic": "家事労働者",
+    "it_church": "教会",
+    "pt_specific": "特定控除",
+    "pt_subsistence": "最低生活保障額",
+    "pt_jovem": "IRS Jovem",
+    "pt_children": "子ども",
+    "pt_parents": "同居の親",
+    "pt_disability": "障害者控除",
+    "pt_general": "日常の支出",
+    "pt_health": "医療費",
+    "pt_education": "教育費",
+    "pt_student_rent": "学生の家賃",
+    "pt_rent": "家賃",
+    "pt_loan": "住宅ローン利息",
+    "pt_invoice_vat": "請求書の VAT",
+    "pt_ppr": "退職年金貯蓄（PPR）",
+    "pt_care_home": "介護施設",
+    "pt_alimony": "養育費と配偶者の扶養料",
+    "pt_domestic": "家事労働者",
+    "pt_donations": "寄付",
+    "pt_disability_education": "障害のある方の教育費",
+    "pt_union": "労働組合費",
+    "pt_order": "専門職団体",
+    "pt_self_social": "事業の社会保険料",
+    "id_free": "非課税額（PTKP）",
+    "id_job": "勤務上の経費",
+    "id_pension": "JHT と JP",
+    "id_own_pension": "自分で支払った年金掛金",
+    "id_zakat": "ザカート",
+    "id_religious": "宗教上義務付けられた寄付",
+    "ph_pera": "PERA",
+    "ph_bonus": "13 か月目の給与と賞与",
+    "ph_contributions": "SSS・PhilHealth・Pag-IBIG",
+    "ph_union": "労働組合費",
+    "ph_small_benefits": "少額の福利厚生",
+    "ph_donations": "寄付",
+    "ph_standard": "標準控除",
+    "ph_flat_free": "売上の非課税枠",
+    "pl_costs": "給与所得者の経費",
+    "pl_free_pay": "非課税の給与",
+    "pl_child_relief": "子ども控除",
+    "pl_social": "社会保険料",
+    "pl_own_social": "事業の社会保険料",
+    "pl_own_health": "健康保険料",
+    "pl_author": "著作者の経費",
+    "pl_tickets": "定期券",
+    "pl_union": "労働組合費",
+    "pl_ikze": "IKZE",
+    "pl_internet": "インターネット",
+    "pl_thermo": "住宅の省エネ工事",
+    "pl_rehab": "障害に伴う費用",
+    "pl_medicines": "障害のある方の薬代",
+    "pl_mortgage": "旧住宅ローンの利息",
+    "pl_donations": "寄付",
+    "pl_church_care": "教会の慈善活動",
+    "se_capital": "利息・配当・譲渡益",
+    "se_basic": "基礎控除",
+    "se_job": "就労税額控除",
+    "se_pension_fee": "年金保険料の税額控除",
+    "se_earned": "勤労所得税額控除",
+    "se_region": "地域別の税額軽減",
+    "se_travel": "通勤費",
+    "se_work_costs": "その他の勤務上の経費",
+    "se_away": "遠隔地での勤務",
+    "se_business_trips": "出張費",
+    "se_pension": "年金貯蓄",
+    "se_support": "元配偶者への扶養料",
+    "se_interest": "ローン利息",
+    "se_unemployment": "失業保険基金",
+    "se_gifts": "寄付",
+    "se_rut": "家事サービス（RUT）",
+    "se_rot": "住宅修繕（ROT）",
+    "se_solar": "太陽光パネル",
+    "se_charger": "蓄電池と充電設備",
+    "no_savings": "受取利息",
+    "no_dividends": "配当と株式譲渡益",
+    "no_allowance": "基礎控除",
+    "no_flat": "最低控除",
+    "no_north": "北部地域控除",
+    "no_young": "若年者の勤労所得控除",
+    "no_pension": "年金税額控除",
+    "no_interest": "ローン利息",
+    "no_childcare": "保育料",
+    "no_ips": "年金貯蓄（IPS）",
+    "no_donations": "寄付",
+    "no_work_costs": "勤務上の実費",
+    "no_union": "労働組合費",
+    "no_travel": "通勤費と帰宅交通費",
+    "no_lodging": "仕事のための別居",
+    "no_work_pension": "勤務先経由の年金",
+    "no_bsu": "住宅貯蓄（BSU）",
+    "dk_savings": "受取利息",
+    "dk_dividends": "配当と株式譲渡益",
+    "dk_personal": "基礎控除",
+    "dk_employment": "勤労所得控除",
+    "dk_job": "就労控除",
+    "dk_single_parent": "ひとり親控除",
+    "dk_senior": "高齢者控除",
+    "dk_pension_extra": "年金の追加控除",
+    "dk_commute_extra": "通勤費の追加控除",
+    "dk_interest_relief": "利息の控除",
+    "dk_green": "Green Cheque",
+    "dk_pension": "私的年金（ratepension）",
+    "dk_interest": "ローン利息",
+    "dk_commuting": "通勤費",
+    "dk_union": "労働組合費",
+    "dk_akasse": "失業保険",
+    "dk_services": "家事支援",
+    "dk_renovation": "省エネ改修",
+    "dk_exercise": "運動と音楽のレッスン",
+    "dk_work_costs": "その他の勤務上の経費",
+    "dk_travel": "出張費と単身赴任費",
+    "dk_child_support": "養育費",
+    "dk_spouse_support": "元配偶者への扶養料",
+    "dk_charity": "寄付",
+    "tr_contributions": "社会保障",
+    "tr_minimum_wage": "最低賃金の非課税枠",
+    "tr_disability": "障害者控除",
+    "tr_rent_free": "家賃収入の非課税枠",
+    "tr_rent_costs": "賃貸収入の定額経費",
+    "tr_insurance": "医療保険と個人保険",
+    "tr_life": "貯蓄型生命保険",
+    "tr_union": "労働組合費",
+    "tr_education": "教育費",
+    "tr_health": "医療費",
+    "tr_donations": "寄付",
+    "tr_donations_full": "上限のない寄付",
+    "tr_bagkur": "Bağ-Kur",
+    "tr_export": "国外の顧客へのサービス",
+    "ua_rent": "受け取った家賃",
+    "ua_rent_before": "2026 年 10 月 23 日より前の家賃",
+    "ua_benefit": "社会税制優遇（ПСП）",
+    "ua_education": "教育費",
+    "ua_mortgage": "住宅ローン利息",
+    "ua_life": "生命保険と年金",
+    "ua_life_family": "家族の生命保険と年金",
+    "ua_rent_home": "家賃",
+    "ua_housing": "低価格住宅",
+    "ua_fertility": "不妊治療",
+    "ua_adoption": "養子縁組",
+    "ua_vehicle": "車両の改造",
+    "ua_donations": "寄付",
+    "br_flat": "一律控除",
+    "br_dependants": "扶養家族",
+    "br_senior": "65 歳からの年金",
+    "br_reduction": "低所得者の減税",
+    "br_inss": "INSS",
+    "br_health": "医療費",
+    "br_education": "教育費",
+    "br_pension": "私的年金（PGBL）",
+    "br_alimony": "扶養料",
+    "br_funds": "児童・高齢者基金と文化事業",
+    "br_sport": "スポーツ事業",
+    "mx_exempt": "非課税の給与",
+    "mx_blind": "家賃収入の一律 35% 控除",
+    "mx_dividends": "配当",
+    "mx_predial": "固定資産税",
+    "mx_medical": "医療費",
+    "mx_glasses": "眼鏡",
+    "mx_insurance": "医療保険",
+    "mx_mortgage": "住宅ローン利息",
+    "mx_bus": "スクールバス",
+    "mx_funeral": "葬儀費用",
+    "mx_donations": "寄付",
+    "mx_tuition": "私立学校",
+    "mx_retirement": "老後のための積立",
+    "mx_savings": "特別貯蓄口座",
+    "mx_disability": "障害に伴う費用",
+    "in_standard": "標準控除",
+    "in_repairs": "家賃収入の 30%",
+    "in_disability": "障害者控除",
+    "in_rebate": "税額軽減",
+    "in_savings": "貯蓄と保険（80C）",
+    "in_rent": "家賃",
+    "in_health": "医療保険",
+    "in_health_parents": "親の医療保険",
+    "in_home_loan": "住宅ローン利息",
+    "in_municipal_tax": "市町村税",
+    "in_let_interest": "賃貸住宅のローン利息",
+    "in_nps": "NPS の追加控除",
+    "in_nps_employer": "勤務先の NPS 拠出金",
+    "in_education_loan": "教育ローン利息",
+    "in_deposit_interest": "預金利息",
+    "in_illness": "重病",
+    "in_donations": "寄付",
+    "in_donations_full": "国の基金への寄付",
+    "in_professional_tax": "職業税",
+    "in_child_allowance": "子ども向け手当",
+    "cn_basic": "基礎控除",
+    "cn_children": "子ども",
+    "cn_elders": "60 歳以上の親",
+    "cn_rent": "家賃",
+    "cn_loan": "初回住宅ローン",
+    "cn_study": "継続教育",
+    "cn_bonus": "年末賞与",
+    "cn_contributions": "社会保険と住宅積立金",
+    "cn_pension": "個人年金",
+    "cn_illness": "重病",
+    "cn_health_insurance": "税制優遇対象の医療保険",
+    "cn_annuity": "勤務先の年金",
+    "cn_donations": "寄付",
+    "nz_earner": "独立勤労者税額控除",
+    "nz_donations": "寄付",
+    "nz_family_boost": "FamilyBoost",
+    "nz_income_protection": "所得補償保険",
+    "nz_tax_agent": "税務代理人",
+    "nz_investment_costs": "投資経費",
+    "nz_imputation": "インピュテーションクレジット",
+    "jp_disaster": "災害関連支出（雑損控除）",
+    "th_gpf": "政府年金基金（GPF）",
+    "th_spouse_life": "配偶者の生命保険",
+    "de_spouse_work": "配偶者の勤務上の経費",
+    "de_riester": "Riester 契約",
+    "pl_internet_last": "インターネット（2 年目）",
+    "fr_spouse_costs": "配偶者の勤務上の経費",
+    "mx_subsidy": "雇用補助金",
+    "mx_business_income": "事業収入",
+    "ph_donations_full": "全額控除の寄付",
+    "es_disabled_family": "障害のある家族",
+    "us_scholarship": "学校の奨学金への寄付",
+    "id_borne": "国が負担する税金",
+    "kr_insurance_disabled": "障害者専用保険",
+    "kr_religious": "宗教団体への寄付",
+    "se_rental_income": "家賃収入",
+    "ie_widowed_parent": "配偶者と死別した親の税額控除",
+    "it_pay_bonus": "低所得者向け加算金",
+    "de_alimony": "元配偶者への扶養料",
+    "it_alimony": "元配偶者への扶養料",
+    "it_disabled_care": "障害のある方の介護費",
+    "it_music": "子どもの音楽教育",
+    "it_agent": "不動産仲介手数料",
+    "it_funeral": "葬儀費用",
+    "it_aids": "障害のある方の補助器具",
+    "ca_caregiver": "介護者控除額",
+    "any_business_income": "事業収入",
+    "any_business_expense": "事業経費",
+    "any_rental_income": "賃貸収入",
+    "any_rental_expense": "賃貸経費"
+  },
+  "lineNotes": {
+    "individual": {
+      "allowed": "マレーシア税務居住者（国内滞在 182 日以上）\n確定申告ごとに 1 回自動適用",
+      "notAllowed": "非居住者（控除なし・一律 30% 課税）"
+    },
+    "disabled_self": {
+      "allowed": "JKM に OKU 登録されている本人\n個人基礎控除に上乗せして適用",
+      "notAllowed": "JKM の OKU カードがない未登録の障害"
+    },
+    "spouse": {
+      "allowed": "収入のない法律上の配偶者\n合算申告を選択した場合の配偶者",
+      "notAllowed": "国外で RM4,000 超の収入がある配偶者（障害がある場合を除く）\n未婚のパートナー、または個別に課税される所得のある配偶者"
+    },
+    "alimony": {
+      "allowed": "裁判所命令に基づく元妻への扶養料\n正式な離婚合意書に基づく支払い",
+      "notAllowed": "正式な合意のない任意の支払い\n配偶者控除との併用申請"
+    },
+    "disabled_spouse": {
+      "allowed": "JKM に OKU 登録されている配偶者\n配偶者控除に上乗せして適用",
+      "notAllowed": "JKM の OKU カードがない未登録の障害\n配偶者控除の要件を満たさない場合の申請"
+    },
+    "children": {
+      "allowed": "18 歳未満の未婚の子ども\n大学進学課程・ディプロマ・学位課程に全日制で在学する 18 歳以上\n障害のある子ども（年齢不問、就学中は上位枠）",
+      "notAllowed": "既婚の子ども、または控除額を超える収入がある子ども\n両親双方が同じ子どもで満額控除を申請すること"
+    },
+    "epf": {
+      "allowed": "EA フォーム記載の強制従業員 EPF 拠出\n任意 EPF 拠出（i-Saraan、自己拠出など）",
+      "notAllowed": "雇用主負担分の EPF\n他人の代わりに支払った拠出金"
+    },
+    "life_insurance": {
+      "allowed": "生命保険・ファミリー・タカフル保険料（本人・配偶者・子）\nEPF 枠を超えた任意 EPF 追加拠出",
+      "notAllowed": "医療専用保険や旅行保険\n親や兄弟姉妹のための保険"
+    },
+    "prs": {
+      "allowed": "認定 Private Retirement Scheme（PRS）への拠出\n認定繰延年金（Deferred Annuity）の保険料",
+      "notAllowed": "投資信託、株式、定期預金\n未認定の民間貯蓄プラン"
+    },
+    "edu_med_insurance": {
+      "allowed": "医療・健康保険（メディカルカード）\n本人・配偶者・子を対象とした教育保険",
+      "notAllowed": "旅行・自動車・火災・傷害保険\n親や兄弟姉妹を対象とした保険"
+    },
+    "socso": {
+      "allowed": "従業員負担の SOCSO（PERKESO）拠出\nEmployment Insurance System（EIS）拠出",
+      "notAllowed": "雇用主負担分の SOCSO・EIS\n延滞ペナルティや関係のない控除"
+    },
+    "lindung": {
+      "allowed": "PERKESO LINDUNG 24 Jam の任意拠出\n加入義務のない業種での LINDUNG Kendiri の任意拠出",
+      "notAllowed": "強制の SOCSO または LINDUNG Kendiri（「SOCSO と EIS」で申告）\n民間の傷害保険"
+    },
+    "sspn": {
+      "allowed": "子ども名義の SSPN への年間純預入額\n高等教育目的の引き出しは差し引かれません",
+      "notAllowed": "教育以外の目的で引き出した預入額\n口座の預入者本人でない場合の申請"
+    },
+    "medical_serious": {
+      "allowed": "医師認定の重病（がん、心疾患、腎疾患、脳卒中など）\n入院・手術・専門薬の費用（本人・配偶者・子）",
+      "notAllowed": "軽症での通常クリニック受診\nビタミン剤、サプリメント、美容整形\n保険や雇用主から補填済みの金額"
+    },
+    "fertility": {
+      "allowed": "体外受精（IVF）、人工授精（IUI）、不妊専門医の診察\n本人または配偶者の治療（既婚夫婦のみ）",
+      "notAllowed": "未婚の場合の治療\n効果が証明されていないサプリメントや医療外の療法\n払い戻しを受けた医療費"
+    },
+    "vaccination": {
+      "allowed": "NPRA 登録ワクチン（インフル、HPV、肝炎、肺炎球菌など）\n本人・配偶者・子の予防接種",
+      "notAllowed": "未登録ワクチンやワクチン以外の注射\n親の予防接種（「親の健診と予防接種」で申告）"
+    },
+    "dental": {
+      "allowed": "歯科検診、スケーリング、研磨\n登録歯科医による充填、抜歯、根管治療、入れ歯、矯正",
+      "notAllowed": "歯ブラシ、歯磨き粉、家庭用デンタルキット\n保険や勤務先から払い戻された金額"
+    },
+    "checkup": {
+      "allowed": "総合健康診断および血液・疾患スクリーニング\nセルフ検査キットと資格を持つ専門家へのメンタル相談",
+      "notAllowed": "軽い風邪などでの単発受診\n無資格のライフコーチングやスパのウェルネスプラン"
+    },
+    "learning_disability": {
+      "allowed": "18 歳以下の子どもに対するマレーシア国内での評価・診断\n早期療育・セラピー（言語、作業療法、自閉症、ADHD）",
+      "notAllowed": "マレーシア国外のサービスや 18 歳超の子ども\n通常の学校授業料や無資格の家庭教師"
+    },
+    "postnatal": {
+      "allowed": "登録された産後ケア施設での産後ケア\n認可された訪問産後ケアまたは看護サービス",
+      "notAllowed": "未登録のベビーシッターや家政婦\nベビー服、粉ミルク、一般的な日用品・食料品"
+    },
+    "breastfeeding": {
+      "allowed": "搾乳器セット、保冷剤、母乳保存バッグ、保冷バッグ\n2 歳以下の子がいる働く母親（2 年に 1 回）",
+      "notAllowed": "粉ミルク、哺乳瓶、消毒器、授乳服\n夫名義で合算申告する場合"
+    },
+    "breastfeeding_medical": {
+      "allowed": "搾乳器セット、保冷剤、母乳保存バッグ、保冷バッグ\n2 歳以下の子ども対象（医療費控除の上限内に算入）",
+      "notAllowed": "粉ミルク、哺乳瓶、消毒器、授乳服\n2 歳を超える子どもに対する申請"
+    },
+    "parents_medical": {
+      "allowed": "医師認定のマレーシア国内での医療・歯科・特別支援ケア\n親または祖父母の登録介護者・介護施設費用",
+      "notAllowed": "マレーシア国外での治療、または医師の認定がないもの\n一般生活費、仕送り、サプリメント"
+    },
+    "parents_medical_2027": {
+      "allowed": "マレーシア国内の医療、歯科、特別なケア（医師の証明あり）\n領収書のある介護者や介護施設の費用（医師の書面は不要）",
+      "notAllowed": "マレーシア国外での治療やケア\n一般的な生活費、手当、サプリメント"
+    },
+    "parents_checkup": {
+      "allowed": "親の総合健康診断および血液スクリーニング\nマレーシア国内での親への NPRA 登録ワクチン接種",
+      "notAllowed": "軽症での通常クリニック受診\nビタミン剤、サプリメント、眼鏡"
+    },
+    "disability_equipment": {
+      "allowed": "車椅子、補聴器、義手・義足、透析機器など\nJKM 登録 OKU の本人・配偶者・子・親のための機器",
+      "notAllowed": "眼鏡、コンタクトレンズ、一般的な家具\nJKM に OKU 登録されていない人の機器"
+    },
+    "education": {
+      "allowed": "法律・会計・イスラム金融・IT・職業訓練・科学分野の課程\n認定機関の修士・博士課程（全分野・本人のみ）",
+      "notAllowed": "対象外分野（芸術など）の学士課程\n配偶者や子どもの学費\n書籍、ノート PC、雇用主負担の学費"
+    },
+    "education_2027": {
+      "allowed": "認定機関の修了証〜博士課程（分野不問）\n認定機関に支払う本人の授業料",
+      "notAllowed": "未認定の教育機関や趣味の講座\n書籍、ノート PC、宿泊費、雇用主負担の学費"
+    },
+    "upskilling": {
+      "allowed": "JPK 認定のスキルアップ・自己啓発コース\n本人向けの公式受講料・ワークショップ費",
+      "notAllowed": "未認定のオンライン動画や趣味のワークショップ\n雇用主が負担・精算したコース"
+    },
+    "education_tvet": {
+      "allowed": "認定 TVET 職業・技術プログラム\n本人または配偶者の対象コース",
+      "notAllowed": "未認定のワークショップや子ども向けコース\n工具、旅費、雇用主から精算された受講料"
+    },
+    "education_course": {
+      "allowed": "本人または配偶者の業務外コース・教室\n子どもの STEM・芸術・語学・宗教クラスや塾",
+      "notAllowed": "通常の学校授業料（TASKA/TADIKA は「保育料」を使用）\n雇用主負担の研修や領収書のない個人レッスン"
+    },
+    "lifestyle": {
+      "allowed": "書籍、電子書籍、雑誌、新聞\n個人用のスマートフォン、パソコン、タブレット\n本人名義のインターネット料金と自己啓発コース",
+      "notAllowed": "事業に使うデバイス\n動画・音楽配信アプリ（Netflix、Spotify）やゲーム\nアクセサリー、修理、延長保証"
+    },
+    "lifestyle_2027": {
+      "allowed": "書籍、個人用スマホ・PC・タブレット、自宅インターネット\n本人名義の AI アプリサブスクリプション\n認可シェルターでのペット譲渡、動物病院ワクチン・避妊去勢",
+      "notAllowed": "業務用端末、周辺機器、修理費\n動画・エンタメ系サブスクリプション\nペットフード、トリミング、おもちゃ、ブリーダーからの購入"
+    },
+    "sports": {
+      "allowed": "スポーツ用品、ジム会費、スポーツ指導\nコートやスポーツ施設の利用料\n公認大会の参加費（本人と家族）",
+      "notAllowed": "スポーツウェア、水着、普段履きのスニーカー\n原動機付き二輪自転車（電動バイク）\n非公認のファンランやイベント"
+    },
+    "sports_shoes": {
+      "allowed": "ランニングシューズ、コートシューズなど専用スポーツ靴\n本人・配偶者・子ども用",
+      "notAllowed": "カジュアルスニーカー、革靴、サンダル\n靴下、インソール、スポーツ用以外の履物"
+    },
+    "tourism": {
+      "allowed": "マレーシア国内施設の入場券（博物館、動物園、テーマパーク）\n国立公園および地域の文化・芸術プログラム",
+      "notAllowed": "ホテル、リゾート、航空券、ガソリン代\n食事、お土産、ツアーパッケージ\n海外の観光施設"
+    },
+    "childcare": {
+      "allowed": "登録 TASKA・TADIKA の利用料（6 歳以下）\n登録託児所・放課後預かり施設の費用（12 歳以下）",
+      "notAllowed": "未登録のベビーシッター、ナニー、家政婦\n小学校の授業料、制服、通学送迎費\n個別申告で両親双方が申請すること"
+    },
+    "sustainability": {
+      "allowed": "個人用 EV 充電器の購入・設置・レンタル・サブスク\n家庭用生ごみコンポスターおよび家庭用防犯カメラ（CCTV）",
+      "notAllowed": "商業・業務用の EV 充電器および防犯カメラ\n太陽光パネル、エアコン、一般家電"
+    },
+    "home_loan_interest": {
+      "allowed": "初回購入住宅の住宅ローン利息（2025〜2027 年に SPA 締結）\n利息を初めて支払った年から連続 3 年間",
+      "notAllowed": "ローン元本返済、印紙税、弁護士費用\n2 軒目の住宅、または賃貸収入を得ている住宅"
+    },
+    "business_income": {
+      "allowed": "売上、フリーランス請求額、コンサル料、手数料収入\n当年中に得た事業総収入のすべて",
+      "notAllowed": "給与所得（「収入と納付済みの税金」に入力）\n個人間の送金、借入金、自己資本の投入"
+    },
+    "business_expense": {
+      "allowed": "事業のためだけに直接かつ専ら要した経費\nソフトウェア、消耗品、広告費、配送費、作業スペース費",
+      "notAllowed": "私的支出や家計費\n資本的資産（減価償却／キャピタルアローワンスで申告）や罰金"
+    },
+    "rental_income": {
+      "allowed": "当年中に受け取った月額家賃および前払家賃\n所有物件からの短期賃貸収入",
+      "notAllowed": "返還義務のある敷金・光熱費デポジット\n物件の売却代金"
+    },
+    "rental_expense": {
+      "allowed": "固定資産税、地代（Quit Rent）、火災保険、ローン利息\n修繕費、維持管理費、家賃回収コスト",
+      "notAllowed": "リノベーション、改装、新規家具の購入\n初回入居者募集のための仲介手数料・法務費用"
+    },
+    "donations": {
+      "allowed": "LHDN 認定慈善団体への現金寄付（s44(6) 領収書付き）\n認定スポーツ・国家事業・ワカフ（総所得の 10% 上限）",
+      "notAllowed": "クラウドファンディング、個人的な募金、未認定団体\n物品寄付（衣類・食料）や公式領収書のない寄付"
+    },
+    "donations_government": {
+      "allowed": "連邦政府または州政府への現金寄付\n公式領収書がある地方自治体への現金寄付",
+      "notAllowed": "税金、罰金、賦課金、法定手数料\n政党への寄付や領収書のない寄付"
+    },
+    "zakat": {
+      "allowed": "公式の宗教当局へ納付したザカートおよびフィトラ\n納付税額から RM 単位でそのまま税額控除",
+      "notAllowed": "公式ザカート領収書のない任意施し（サダカ）\n実際の納税額を超える還付"
+    },
+    "sg_earned_income": {
+      "allowed": "給与または事業所得のあるシンガポール税務居住者\n55 歳以上・60 歳以上・障害者は上位枠（勤労所得上限）",
+      "notAllowed": "非居住者、または不労所得のみ（家賃・利息など）\n実際の純勤労所得を超える金額"
+    },
+    "sg_spouse": {
+      "allowed": "同居中または扶養している法律上の配偶者\n配偶者の前年の所得が S$8,000 以下",
+      "notAllowed": "S$8,000 超の所得がある配偶者（海外所得を含む）\n離婚した配偶者（扶養料を支払っていても対象外）"
+    },
+    "sg_spouse_disabled": {
+      "allowed": "身体または精神に障害のある法律上の配偶者\n配偶者の所得制限なし",
+      "notAllowed": "離婚した配偶者や未婚のパートナー\n通常の Spouse Relief との併用"
+    },
+    "sg_children": {
+      "allowed": "16 歳未満または全日制で就学中の未婚の子（所得 ≤ S$8,000）\n障害のある未婚の子：S$7,500、年齢・所得制限なし",
+      "notAllowed": "既婚の子、または所得が S$8,000 超の対象の子\nWMCR と合わせて 1 人あたり S$50,000 超"
+    },
+    "sg_wmcr": {
+      "allowed": "既婚・離婚・死別の働く母親\n2024 年以降生まれのシンガポール市民の子に定額 S$8k / S$10k / S$12k",
+      "notAllowed": "未婚の母、父、またはシンガポール市民以外の子\n勤労所得のない不労所得のみの場合"
+    },
+    "sg_wmcr_percent": {
+      "allowed": "既婚・離婚・死別の働く母親\n2024 年以前生まれのシンガポール市民の子に勤労所得の 15% / 20% / 25%",
+      "notAllowed": "未婚の母、父、またはシンガポール市民以外の子\nWMCR 合計が勤労所得の 100% を超える部分"
+    },
+    "sg_wmcr_mixed": {
+      "allowed": "2024 年以前と 2024 年以降生まれのシンガポール市民の子がいる働く母親\n定率（2024 年以前）と定額（2024 年以降）を組み合わせて適用",
+      "notAllowed": "未婚の母、父、またはシンガポール市民以外の子\n勤労所得の 100% 超、または QCR/HCR 合算で子 1 人 S$50k 超"
+    },
+    "sg_grandparent_caregiver": {
+      "allowed": "シンガポール在住の親または祖父母に子育てを任せる働く母親\n12 歳以下（または障害あり）の市民の子、介護者の所得 S$8,000 以下",
+      "notAllowed": "国外在住または所得 S$8,000 超の介護者\n複数名の介護者、または市民以外の子に対する申請"
+    },
+    "sg_parents": {
+      "allowed": "シンガポール在住の親・祖父母を最大 2 名まで\n55 歳以上で所得 S$8,000 以下、または障害あり（年齢・所得の要件なし）\n同居、または S$2,000 以上を支出",
+      "notAllowed": "扶養親族が 3 名以上、または海外在住の親\n分割に合意せず同じ親を共有して申請"
+    },
+    "sg_disabled_siblings": {
+      "allowed": "シンガポール在住の障害のある兄弟姉妹・義理の兄弟姉妹を扶養\n別居の場合は S$2,000 以上の支出が必要",
+      "notAllowed": "シンガポール国外に住む兄弟姉妹\n他の人がすでに別の控除を申請している兄弟姉妹"
+    },
+    "sg_nsman": {
+      "allowed": "MINDEF、SPF、SCDF の記録に基づき自動適用\n本人 S$1,500〜S$5,000、市民の妻・親は S$750",
+      "notAllowed": "NSman の妻控除と親控除の併用（高い方のみ適用）\nシンガポール市民でない妻や親"
+    },
+    "sg_cpf_employee": {
+      "allowed": "通常賃金・賞与に対する強制従業員 CPF 拠出\n年間賃金上限 S$102,000 まで（AIS で自動反映）",
+      "notAllowed": "雇用主負担の CPF 拠出\n任意 CPF トップアップ（「CPF 現金トップアップ」で申告）"
+    },
+    "sg_cpf_self_employed": {
+      "allowed": "自営業者の強制 MediSave 拠出\n純事業所得の 37%（上限 S$37,740）までの任意 CPF 拠出",
+      "notAllowed": "年間 CPF 上限 S$37,740 を超える拠出\n他人のために行った拠出"
+    },
+    "sg_cpf_topup_self": {
+      "allowed": "本人の Special / Retirement / MediSave 口座への現金トップアップ\n12 月 31 日までに完了した分（上限 S$8,000）",
+      "notAllowed": "MRSS または MMSS のマッチング対象トップアップ\nCPF 口座間振替や Full Retirement Sum / BHS を超える入金"
+    },
+    "sg_cpf_topup_family": {
+      "allowed": "12 月 31 日までの親・祖父母・配偶者・兄弟姉妹への現金トップアップ\n配偶者・兄弟姉妹は所得 S$8,000 以下（障害者を除く）",
+      "notAllowed": "MRSS または MMSS のマッチング対象トップアップ\n子どもの CPF 口座、または所得 S$8,000 超の配偶者への入金"
+    },
+    "sg_srs": {
+      "allowed": "DBS・OCBC・UOB の本人 SRS 口座への任意拠出\n12 月 31 日までに入金（市民・PR は S$15,300、外国人は S$35,700）",
+      "notAllowed": "12 月 31 日を過ぎてからの拠出\nSRS 口座内での投資商品購入（現金入金のみ対象）"
+    },
+    "sg_life_insurance": {
+      "allowed": "本人または配偶者の生命保険料\n強制 CPF が S$5,000 未満の場合のみ",
+      "notAllowed": "強制 CPF 拠出額が S$5,000 以上の人\n子どもの保険、または医療・旅行のみの保障"
+    },
+    "sg_employment_expense": {
+      "allowed": "仕事のためだけに支出した、払い戻しのない費用\n加入必須の専門職団体の会費、在宅勤務による追加の光熱費",
+      "notAllowed": "通勤、食事、仕事用の服装、組合費\nノートパソコン、携帯電話などの機器、および払い戻された費用"
+    },
+    "sg_rental_expense": {
+      "allowed": "IRAS の 15% みなし経費＋実額の住宅ローン利息\nまたは実額の固定資産税・火災保険・修繕費・仲介手数料・利息",
+      "notAllowed": "初回リノベーション、家具購入、初回賃貸契約の諸費用\n資本的改良費や本人が居住していた期間の費用"
+    },
+    "sg_donations": {
+      "allowed": "認定 IPC またはシンガポール政府への現金寄付\n250% の所得控除（S$80,000 の控除上限枠外）",
+      "notAllowed": "海外の慈善団体や IPC 未認定の募金\n見返りのある寄付（コンサートチケット、抽選券など）"
+    },
+    "sg_ptr": {
+      "allowed": "myTax Portal で確認できる Parenthood Tax Rebate（PTR）の残高\nシンガポール市民の子：第 1 子 S$5k、第 2 子 S$10k、第 3 子以降 S$20k",
+      "notAllowed": "シンガポール市民以外の子\n現金での還付（未使用残高は翌年以降に繰越）"
+    },
+    "hk_basic": {
+      "allowed": "香港の給与所得に課税されるすべての方",
+      "notAllowed": ""
+    },
+    "hk_married": {
+      "allowed": "給与収入のない配偶者\n合算課税を受ける夫婦",
+      "notAllowed": ""
+    },
+    "hk_child": {
+      "allowed": "18 歳未満の未婚の子ども\n全日制で就学中なら 24 歳まで\n最初の 2 課税年度は控除額が 2 倍",
+      "notAllowed": ""
+    },
+    "hk_single_parent": {
+      "allowed": "控除を申請する子どもを単独または主に自分で養育",
+      "notAllowed": ""
+    },
+    "hk_parent": {
+      "allowed": "香港在住で 55 歳以上\n同居の場合は控除額が 2 倍",
+      "notAllowed": ""
+    },
+    "hk_sibling": {
+      "allowed": "未婚で主に本人が養育し、子どもと同じ年齢要件を満たす兄弟姉妹",
+      "notAllowed": ""
+    },
+    "hk_disabled": {
+      "allowed": "Disability Allowance の受給資格がある方",
+      "notAllowed": ""
+    },
+    "hk_disabled_dependant": {
+      "allowed": "控除を申請する家族のうち Disability Allowance の受給資格がある方",
+      "notAllowed": ""
+    },
+    "hk_education": {
+      "allowed": "認定機関で受ける仕事関連の講座の授業料\n仕事に必要な資格の受験料",
+      "notAllowed": "趣味の教室や家庭教師\n勤務先や基金から払い戻された費用"
+    },
+    "hk_rent": {
+      "allowed": "印紙税を納付済みの賃貸契約に基づく主な住まいの家賃\n家賃に含まれる管理費",
+      "notAllowed": "公営住宅\n家主が家族または自分の会社の場合"
+    },
+    "hk_home_loan": {
+      "allowed": "自分が住む住宅のローン利息のうち本人の負担分",
+      "notAllowed": "ローン元本の返済\n入居前の利息"
+    },
+    "hk_mpf": {
+      "allowed": "本人の義務拠出分 5%\n同額を上限とする ORSO 拠出金",
+      "notAllowed": "勤務先負担の 5%\n通常の任意拠出金"
+    },
+    "hk_vhis": {
+      "allowed": "認定 VHIS プランの保険料\n配偶者・子ども・親・兄弟姉妹のプラン",
+      "notAllowed": "VHIS 認定外の医療保障\n契約のうち生命保険の部分"
+    },
+    "hk_annuity": {
+      "allowed": "本人の TVC 口座への拠出金\n認定据置年金の保険料",
+      "notAllowed": "通常の MPF 任意拠出金\n未認定の年金保険"
+    },
+    "hk_care_home": {
+      "allowed": "香港の認可介護施設の居室料・食費・看護費",
+      "notAllowed": "施設経由で請求された医療費\n親の扶養控除も申請している場合"
+    },
+    "hk_fertility": {
+      "allowed": "香港の認可施設での体外受精と関連する検査・薬代",
+      "notAllowed": "香港外での治療\n医学的理由のない卵子凍結"
+    },
+    "hk_work_costs": {
+      "allowed": "仕事で加入が必要な専門職団体 1 団体の会費\n着用義務のある制服のクリーニング代",
+      "notAllowed": "通勤費\n勤務先から払い戻された費用"
+    },
+    "hk_let_interest": {
+      "allowed": "貸している住宅の購入に使ったローンの利息",
+      "notAllowed": "空室だった月や自分が住んでいた月の分\nローン元本の返済"
+    },
+    "hk_rental_expense": {
+      "allowed": "所有者として支払った不動産税\n回収できなくなった家賃",
+      "notAllowed": "修繕費・管理費（これらの費用として家賃の 5 分の 1 を控除済み）"
+    },
+    "hk_donations": {
+      "allowed": "IRD の一覧にある慈善団体への金銭寄付、または慈善目的の政府への金銭寄付",
+      "notAllowed": "抽選券・公演やバザーのチケット\n年間合計が HK$100 未満の寄付"
+    },
+    "vn_self": {
+      "allowed": "給与収入のあるすべての居住者に 1 年分を適用",
+      "notAllowed": ""
+    },
+    "vn_dependants": {
+      "allowed": "登録した扶養家族 1 人ごとに 1 年分を適用",
+      "notAllowed": ""
+    },
+    "vn_insurance": {
+      "allowed": "給与から天引きされた社会保険料・医療保険料・失業保険料",
+      "notAllowed": "勤務先の負担分"
+    },
+    "vn_medical": {
+      "allowed": "本人または扶養家族がベトナム国内で受けた治療\n請求書と病院の費用明細が必要",
+      "notAllowed": "保険や勤務先の負担分\n国外での治療、勤務先が精算する申告"
+    },
+    "vn_tuition": {
+      "allowed": "就学前教育から大学までの授業料、職業訓練の受講料\n本人または扶養家族の分で請求書があるもの",
+      "notAllowed": "国外の学校や授業料以外の費用\n勤務先が精算する申告"
+    },
+    "vn_pension_life": {
+      "allowed": "任意年金と生命保険の保険料\n勤務先が本人に代わって払う分も上限に算入",
+      "notAllowed": "医療保障や貯蓄商品"
+    },
+    "vn_voluntary_insurance": {
+      "allowed": "自分で任意加入した社会保険・医療保険\n職業上加入が必要な賠償責任保険",
+      "notAllowed": "民間医療保険\n国の負担分"
+    },
+    "vn_charity": {
+      "allowed": "国が認定した慈善基金・奨学基金\n児童・障害者・高齢者の入所施設",
+      "notAllowed": "個人に直接渡した金銭"
+    },
+    "vn_hardship": {
+      "allowed": "火災・洪水・事故後の修繕費\n税務署の承認を受けた指定の重病の治療費",
+      "notAllowed": "医療費としても申請した費用\n保険で補填された分"
+    },
+    "kr_employment": {
+      "allowed": "給与収入のあるすべての方に給与額に応じて適用",
+      "notAllowed": ""
+    },
+    "kr_people": {
+      "allowed": "本人と、所得の少ない配偶者・親・子ども\n70 歳以上、障害のある方、ひとり親には追加控除",
+      "notAllowed": ""
+    },
+    "kr_family_credit": {
+      "allowed": "2016 年以前に生まれた子ども\n法律で控除が認められる年内の出生・養子縁組・結婚",
+      "notAllowed": ""
+    },
+    "kr_pension": {
+      "allowed": "給与証明書に記載の本人負担分",
+      "notAllowed": "勤務先の負担分"
+    },
+    "kr_social": {
+      "allowed": "健康保険・長期療養保険・雇用保険の本人負担分",
+      "notAllowed": "勤務先の負担分"
+    },
+    "kr_credit_card": {
+      "allowed": "日常の支出のうち給与の 4 分の 1 を超える分\n所得の少ない配偶者・親・子どものカード利用分",
+      "notAllowed": "光熱費・税金・新車\n学費、国外での支出、兄弟姉妹のカード利用分"
+    },
+    "kr_debit_card": {
+      "allowed": "デビットカード利用分と現金領収書（현금영수증）のある現金払い",
+      "notAllowed": "光熱費・税金・新車\n家賃や保険料として計上済みの支出"
+    },
+    "kr_culture": {
+      "allowed": "書籍・映画・公演・博物館\nジムやプールの入場料",
+      "notAllowed": "レッスン料・パーソナルトレーニング料\n上のカード利用分に含めた書籍代\n2026 年に給与が ₩70,000,000 を超える場合の優遇率"
+    },
+    "kr_market": {
+      "allowed": "登録された伝統市場での買い物",
+      "notAllowed": "スーパーやオンラインショップ"
+    },
+    "kr_transport": {
+      "allowed": "バス・地下鉄・鉄道",
+      "notAllowed": "タクシー・航空機"
+    },
+    "kr_housing_savings": {
+      "allowed": "주택청약종합저축 口座への積立金",
+      "notAllowed": "中途解約した口座\n住宅を所有する世帯、または給与が ₩70,000,000 を超える場合"
+    },
+    "kr_jeonse": {
+      "allowed": "賃貸保証金ローンの元本返済額と利息",
+      "notAllowed": "入居から 3 か月を超えてから借りたローン"
+    },
+    "kr_mortgage": {
+      "allowed": "所有する唯一の住宅に対する本人名義のローン利息",
+      "notAllowed": "ローン元本の返済\n2 戸目の住宅や価格上限を超える住宅"
+    },
+    "kr_rent": {
+      "allowed": "住民登録のある集合住宅・オフィステル・考試院の家賃\n振込記録と賃貸契約書で証明",
+      "notAllowed": "保証金\n給与が ₩80,000,000 超、または総合所得が ₩70,000,000 超の場合\nカード利用分に含めた家賃"
+    },
+    "kr_umbrella": {
+      "allowed": "自営業者の 노란우산 への掛金",
+      "notAllowed": "他の人のための支払い"
+    },
+    "kr_growth_fund": {
+      "allowed": "2026 年 5 月以降の 국민성장펀드 口座への拠出金",
+      "notAllowed": "3 年以内に引き出した金額"
+    },
+    "kr_medical_self": {
+      "allowed": "本人、65 歳以上の方、2020 年以降に生まれた子ども、障害のある親族の病院代と薬代\n眼鏡代と産後ケア施設の費用（それぞれ上限あり）",
+      "notAllowed": "保険で払い戻された分\n美容整形・サプリメント"
+    },
+    "kr_medical_family": {
+      "allowed": "扶養している配偶者・子どもなどの病院代と薬代",
+      "notAllowed": "保険で払い戻された分\n美容整形・サプリメント"
+    },
+    "kr_fertility": {
+      "allowed": "不妊治療とその処方薬",
+      "notAllowed": "公的制度で支払われた費用"
+    },
+    "kr_education_self": {
+      "allowed": "大学・大学院・認定職業訓練の費用\n本人の学資ローンの返済",
+      "notAllowed": "語学や趣味の教室\n勤務先の負担分"
+    },
+    "kr_education_school": {
+      "allowed": "学費・給食費・制服代（子どもごとに上限あり）\n就学前教育と幼い子どもの芸術・スポーツ教室",
+      "notAllowed": "児童・生徒の学習塾"
+    },
+    "kr_education_university": {
+      "allowed": "扶養している子どもの授業料",
+      "notAllowed": "家族の大学院費用\n奨学金で賄った分"
+    },
+    "kr_insurance": {
+      "allowed": "本人または扶養家族の生命保険・傷害保険・自動車保険",
+      "notAllowed": "貯蓄型保険\n扶養家族以外を被保険者とする契約"
+    },
+    "kr_pension_savings": {
+      "allowed": "연금저축 口座への本人の拠出金",
+      "notAllowed": "配偶者の口座"
+    },
+    "kr_irp": {
+      "allowed": "IRP または DC 制度への本人の拠出金",
+      "notAllowed": "勤務先の負担分"
+    },
+    "kr_donations": {
+      "allowed": "登録慈善団体への寄付と労働組合費",
+      "notAllowed": "一族の親睦団体や同窓会"
+    },
+    "kr_hometown": {
+      "allowed": "居住地以外の自治体への本人の寄付",
+      "notAllowed": "他人名義の寄付"
+    },
+    "kr_political": {
+      "allowed": "政党またはその後援会基金への本人の寄付",
+      "notAllowed": "企業からの寄付"
+    },
+    "th_expenses": {
+      "allowed": "給与収入のあるすべての方に給与の半額を適用（上限あり）",
+      "notAllowed": ""
+    },
+    "th_senior": {
+      "allowed": "所得から最初に控除",
+      "notAllowed": ""
+    },
+    "th_self": {
+      "allowed": "申告するすべての方",
+      "notAllowed": ""
+    },
+    "th_spouse": {
+      "allowed": "収入のない法律上の配偶者、または合算申告する配偶者",
+      "notAllowed": ""
+    },
+    "th_children": {
+      "allowed": "2018 年以降に生まれた第 2 子以降は控除額を加算",
+      "notAllowed": ""
+    },
+    "th_parents": {
+      "allowed": "60 歳以上で所得の少ない親 1 人につき 1 回",
+      "notAllowed": ""
+    },
+    "th_disabled": {
+      "allowed": "障害者手帳にあなたが介護者として記載されている方",
+      "notAllowed": ""
+    },
+    "th_social": {
+      "allowed": "第 33 条・第 39 条・第 40 条に基づく本人の拠出金",
+      "notAllowed": "勤務先の負担分"
+    },
+    "th_provident_fund": {
+      "allowed": "Provident Fund または私立学校教員基金への本人の拠出金",
+      "notAllowed": "勤務先の拠出金"
+    },
+    "th_life": {
+      "allowed": "保険期間が 10 年以上のタイの保険契約",
+      "notAllowed": "特約\n毎年保険料の 5 分の 1 を超える払い戻しがある契約"
+    },
+    "th_health": {
+      "allowed": "本人の医療保険",
+      "notAllowed": "医療費\n配偶者や子どもの保険"
+    },
+    "th_parents_health": {
+      "allowed": "所得の少ない親の医療保険\n親全員の合計上限を保険料を負担する兄弟姉妹と共有",
+      "notAllowed": "配偶者に所得がある場合の配偶者の親"
+    },
+    "th_rmf": {
+      "allowed": "今年購入し、5 年以上かつ 55 歳になるまで保有する投資信託の受益権",
+      "notAllowed": "Provident Fund から移管した分"
+    },
+    "th_annuity": {
+      "allowed": "保険期間が 10 年以上で 55 歳から年金を受け取る契約\nまず生命保険の控除枠の残りを使用",
+      "notAllowed": "通常の生命保険"
+    },
+    "th_nsf": {
+      "allowed": "กอช. への本人の拠出金",
+      "notAllowed": "国の拠出金"
+    },
+    "th_thai_esg": {
+      "allowed": "12 月 31 日までに購入し、所定の年数保有する投資信託の受益権",
+      "notAllowed": "SSF と一般の投資信託"
+    },
+    "th_mortgage": {
+      "allowed": "自宅を担保とするローンの利息\n共同借入人で均等に分割",
+      "notAllowed": "ローン元本の返済"
+    },
+    "th_maternity": {
+      "allowed": "領収書のある健診費・薬代・出産費",
+      "notAllowed": "社会保障や保険で賄った分"
+    },
+    "th_solar": {
+      "allowed": "自宅の系統連系型設備 1 台（10 kW 以下、e-Tax 請求書あり）",
+      "notAllowed": "独立型の設備\n紙の請求書"
+    },
+    "th_flood_home": {
+      "allowed": "指定災害地域で 5 月 15 日以降の洪水による修繕費と材料費",
+      "notAllowed": "据え付けでない家具・家電\n指定地域外の被害"
+    },
+    "th_flood_car": {
+      "allowed": "指定災害地域で 5 月 15 日以降の洪水による自動車・バイクの修理費",
+      "notAllowed": "指定地域外の被害"
+    },
+    "th_new_home": {
+      "allowed": "2024 年 4 月 9 日から 2025 年 12 月 31 日までに締結した契約で、住宅が完成した年に適用\n支払額のうち 100 万バーツ単位の部分",
+      "notAllowed": "改修工事\n期限後に締結した契約"
+    },
+    "th_art": {
+      "allowed": "国家芸術家、Silpathorn 受賞者、登録芸術家の美術作品で税務請求書があるもの",
+      "notAllowed": "その他の販売者から購入した複製画や土産物"
+    },
+    "th_political": {
+      "allowed": "タイ国民から登録政党への寄付",
+      "notAllowed": "企業からの寄付"
+    },
+    "th_donations_double": {
+      "allowed": "学校・大学・公立病院・スポーツ団体・指定財団への寄付\ne-Donation 経由のみ",
+      "notAllowed": "下の項目に計上済みの寄付"
+    },
+    "th_donations": {
+      "allowed": "e-Donation 経由の寺院・財団・慈善団体への寄付",
+      "notAllowed": "2026 年 1 月以降にこれらの団体が発行した紙の領収書\n収入のない配偶者による寄付"
+    },
+    "jp_employment": {
+      "allowed": "給与収入のあるすべての方に給与収入額に応じて適用",
+      "notAllowed": ""
+    },
+    "jp_basic": {
+      "allowed": "すべての方が対象で、所得が高いほど控除額が減少",
+      "notAllowed": ""
+    },
+    "jp_spouse": {
+      "allowed": "本人の合計所得金額が ¥10,000,000 以下で、給与収入の少ない法律上の配偶者がいる場合",
+      "notAllowed": ""
+    },
+    "jp_relatives": {
+      "allowed": "所得の少ない 16 歳以上の親族\n19-22 歳と 70 歳以上は控除額を加算",
+      "notAllowed": ""
+    },
+    "jp_disability": {
+      "allowed": "障害者手帳をお持ちの本人・配偶者・扶養親族（年齢不問）",
+      "notAllowed": ""
+    },
+    "jp_alone": {
+      "allowed": "合計所得金額が ¥5,000,000 以下のひとり親または寡婦",
+      "notAllowed": ""
+    },
+    "jp_working_student": {
+      "allowed": "自分で働いて得た所得が少額の学生",
+      "notAllowed": ""
+    },
+    "jp_social": {
+      "allowed": "自分で支払った年金・健康保険・介護保険・雇用保険の保険料\n家族の分も自分で支払った場合は対象",
+      "notAllowed": "親族の年金から天引きされた保険料"
+    },
+    "jp_ideco": {
+      "allowed": "その年の 1 月から 12 月に引き落とされた本人の掛金",
+      "notAllowed": "配偶者の iDeCo の掛金\n事業主の掛金"
+    },
+    "jp_mutual_aid": {
+      "allowed": "本人が支払った小規模企業共済の掛金",
+      "notAllowed": "他の人のために支払った掛金"
+    },
+    "jp_life": {
+      "allowed": "2012 年以降の契約で保険料控除証明書に記載された保険料",
+      "notAllowed": "受け取った契約者配当金\n保険期間が 5 年未満の貯蓄性保険"
+    },
+    "jp_life_medical": {
+      "allowed": "2012 年以降に契約した入院保険・がん保険・介護保険",
+      "notAllowed": "上の社会保険料控除に含める公的医療保険料"
+    },
+    "jp_life_pension": {
+      "allowed": "個人年金保険料税制適格特約が付いた契約",
+      "notAllowed": "特約のない変額個人年金保険"
+    },
+    "jp_earthquake": {
+      "allowed": "自分が住む住宅と家財の地震保険料",
+      "notAllowed": "火災保険料にあたる部分"
+    },
+    "jp_medical": {
+      "allowed": "生計を一にする家族の治療費・処方薬代・歯科診療費\n通院のための電車代・バス代",
+      "notAllowed": "健康診断費・ビタミン剤\nガソリン代・駐車料金"
+    },
+    "jp_self_medication": {
+      "allowed": "薬局で購入した対象マークのある医薬品",
+      "notAllowed": "通常の医療費控除との併用（いずれか一方のみ）\n健診や予防接種などを受けていない年"
+    },
+    "jp_casualty": {
+      "allowed": "災害や盗難による損失額から保険金などを差し引いた額",
+      "notAllowed": "詐欺による被害\n別荘や貴金属など"
+    },
+    "jp_donations": {
+      "allowed": "ふるさと納税と指定団体への寄附\nふるさと納税の控除の大部分は翌年度の住民税に適用され、ここには表示されません",
+      "notAllowed": "確定申告をせずワンストップ特例を利用する寄附\n学校への入学に関連する寄附"
+    },
+    "jp_npo": {
+      "allowed": "認定NPO法人や公益法人などへの寄附で、所得控除より税額控除が有利な場合",
+      "notAllowed": "ふるさと納税\n上の項目に計上済みの寄附"
+    },
+    "jp_home_loan": {
+      "allowed": "金融機関の残高証明書に記載された年末残高\n控除しきれない分は住民税から差し引かれ、ここには表示されません",
+      "notAllowed": "家族からの借入れや返済期間が 10 年未満のローン\nその住宅に住んでいない年"
+    },
+    "tw_interest": {
+      "allowed": "銀行預金の税引き前の利息",
+      "notAllowed": "郵便貯金の通帳式普通預金の利息\n源泉徴収される債券・手形の利息"
+    },
+    "tw_dividends": {
+      "allowed": "台湾企業からの税引き前の配当",
+      "notAllowed": "国外からの配当"
+    },
+    "tw_exemption": {
+      "allowed": "本人・配偶者・扶養家族 1 人ごとに適用\n70 歳以上の方と本人の未成年の子どもは控除額を加算",
+      "notAllowed": ""
+    },
+    "tw_standard": {
+      "allowed": "項目別控除の合計が標準控除を超えない方",
+      "notAllowed": ""
+    },
+    "tw_salary": {
+      "allowed": "給与収入のある方 1 人ごとに適用",
+      "notAllowed": ""
+    },
+    "tw_savings": {
+      "allowed": "世帯全員の銀行預金の利息",
+      "notAllowed": ""
+    },
+    "tw_disability": {
+      "allowed": "世帯のうち障害者手帳をお持ちの方",
+      "notAllowed": ""
+    },
+    "tw_preschool": {
+      "allowed": "本人の 6 歳以下の子どもで、第 2 子以降は控除額を加算",
+      "notAllowed": ""
+    },
+    "tw_care": {
+      "allowed": "要介護度 2-8、または介護施設に 90 日間入所\n所得の一部でも 20% の税率が適用されると対象外",
+      "notAllowed": ""
+    },
+    "tw_living": {
+      "allowed": "他の控除の合計が基本生活費に満たない分",
+      "notAllowed": ""
+    },
+    "tw_rent": {
+      "allowed": "本人の住まい、または就学中の子どもの住まいの家賃\n学生寮の寮費",
+      "notAllowed": "家賃補助で賄った分\n事業に使う住宅"
+    },
+    "tw_tuition": {
+      "allowed": "大学や短大に通う子どもの学費（国外も含む）",
+      "notAllowed": "本人や配偶者の学費\n5 年制専科学校の最初の 3 年間"
+    },
+    "tw_social": {
+      "allowed": "世帯全員の全民健康保険・労働保険・国民年金保険の保険料",
+      "notAllowed": "勤務先の負担分"
+    },
+    "tw_insurance": {
+      "allowed": "生命保険・医療保険・傷害保険（被保険者ごとに上限あり）",
+      "notAllowed": "自動車保険・住宅保険\n兄弟姉妹を被保険者とする契約"
+    },
+    "tw_medical": {
+      "allowed": "世帯全員が公立または健康保険指定の病院・診療所で受けた診療",
+      "notAllowed": "保険で賄った分\n美容医療・産後ケア施設"
+    },
+    "tw_mortgage": {
+      "allowed": "自宅購入用のローン利息のうち貯蓄控除額を超える分",
+      "notAllowed": "リフォームローン・消費者ローン\n貸している住宅"
+    },
+    "tw_disaster": {
+      "allowed": "台風・地震・火災による損失で税務署の証明書があるもの",
+      "notAllowed": "保険金や救援金で補填された分"
+    },
+    "tw_charity": {
+      "allowed": "登録された慈善団体・財団・文化団体",
+      "notAllowed": "個人への寄付\n未登録の団体"
+    },
+    "tw_government": {
+      "allowed": "政府機関と軍",
+      "notAllowed": "民間の慈善団体"
+    },
+    "tw_political": {
+      "allowed": "登録された候補者・政党・政治団体",
+      "notAllowed": "前回の選挙で得票率が 1% 未満の政党"
+    },
+    "gb_interest": {
+      "allowed": "銀行や住宅金融組合からの利息",
+      "notAllowed": "ISA の利息"
+    },
+    "gb_dividends": {
+      "allowed": "株式や投資信託の配当・分配金",
+      "notAllowed": "ISA や年金口座内の配当"
+    },
+    "gb_personal": {
+      "allowed": "すべての方が対象で、所得が £100,000 を超えると控除額が減少",
+      "notAllowed": ""
+    },
+    "gb_marriage": {
+      "allowed": "基本税率（スコットランドでは中間税率まで）が適用される方が配偶者やシビルパートナーから譲り受けた控除枠",
+      "notAllowed": ""
+    },
+    "gb_blind": {
+      "allowed": "重度の視覚障害者として登録された方",
+      "notAllowed": ""
+    },
+    "gb_subscriptions": {
+      "allowed": "看護師登録機関など HMRC の List 3 に掲載された団体",
+      "notAllowed": "終身会員の会費\n勤務先が支払った会費"
+    },
+    "gb_uniform": {
+      "allowed": "HMRC が職種ごとに定めた定額、または自分で負担した洗濯・修理費",
+      "notAllowed": "仕事でしか着ない場合でも普段着は対象外"
+    },
+    "gb_mileage": {
+      "allowed": "顧客先や別の現場までの距離に HMRC のマイル単価を掛け、勤務先の負担分を引いた額",
+      "notAllowed": "通勤\n単価に上乗せする燃料代、社用車の利用\n年間 10,000 マイルを超える分への通常単価の適用（超過分は 25p、2027 年 4 月から 35p）"
+    },
+    "gb_travel": {
+      "allowed": "仕事専用の鉄道運賃・宿泊費・機器代",
+      "notAllowed": "通勤\n勤務先から払い戻された分"
+    },
+    "gb_home_working": {
+      "allowed": "使えるオフィスがない場合に週ごとの定額を適用",
+      "notAllowed": "自分の希望による在宅勤務"
+    },
+    "gb_pension": {
+      "allowed": "税引き後の給与から個人年金に拠出した金額",
+      "notAllowed": "給与から控除済みの Net Pay・Salary Sacrifice 制度\n勤務先の負担分\n過去 3 年間の未使用枠がない場合、年間合計 £60,000 を超える分"
+    },
+    "gb_pension_gross": {
+      "allowed": "加入先による加算がない年金制度への拠出金",
+      "notAllowed": "加入先がすでに加算した拠出分"
+    },
+    "gb_finance": {
+      "allowed": "貸している住宅のローン利息と融資手数料",
+      "notAllowed": "ローン元本の返済"
+    },
+    "gb_eis": {
+      "allowed": "EIS3 証明書のある新株",
+      "notAllowed": "自分の勤務先の株式"
+    },
+    "gb_seis": {
+      "allowed": "SEIS3 証明書のある新株",
+      "notAllowed": "他の人から購入した株式"
+    },
+    "gb_vct": {
+      "allowed": "Venture Capital Trust の新株",
+      "notAllowed": "他の人から購入した株式"
+    },
+    "gb_gift_aid": {
+      "allowed": "Gift Aid の申告書を提出した寄付",
+      "notAllowed": "イベントチケット・抽選券・物品"
+    },
+    "gb_shares": {
+      "allowed": "慈善団体に寄付した上場株式や英国内の土地",
+      "notAllowed": "スポーツクラブへの寄付"
+    },
+    "ie_dividends": {
+      "allowed": "25% が源泉徴収される前のアイルランド国内の配当（源泉徴収分は納付済みとして計算）",
+      "notAllowed": "国外からの配当（その他の所得に該当）\n分離課税される預金利息とアイルランドの投資信託"
+    },
+    "ie_personal": {
+      "allowed": "すべての方が対象で、合算課税の夫婦は 2 倍",
+      "notAllowed": ""
+    },
+    "ie_work_credit": {
+      "allowed": "給与または事業利益がある方それぞれに適用",
+      "notAllowed": ""
+    },
+    "ie_widowed": {
+      "allowed": "配偶者と死別し、ひとり親税額控除を受けていない方",
+      "notAllowed": ""
+    },
+    "ie_single_parent": {
+      "allowed": "同居する子どもがいる方が対象で、標準税率の適用枠も拡大",
+      "notAllowed": ""
+    },
+    "ie_home_carer": {
+      "allowed": "配偶者が自宅で家族の世話をしていて、標準税率の適用枠拡大より有利な場合",
+      "notAllowed": ""
+    },
+    "ie_incapacitated": {
+      "allowed": "恒久的に自力で生計を立てられない子ども 1 人ごとに適用",
+      "notAllowed": ""
+    },
+    "ie_relatives": {
+      "allowed": "扶養している所得の少ない親族",
+      "notAllowed": ""
+    },
+    "ie_age": {
+      "allowed": "本人または配偶者が 65 歳以上",
+      "notAllowed": ""
+    },
+    "ie_blind": {
+      "allowed": "眼科専門医の証明書がある場合",
+      "notAllowed": ""
+    },
+    "ie_landlord": {
+      "allowed": "賃貸利益の 5 分の 1（上限あり）",
+      "notAllowed": ""
+    },
+    "ie_health": {
+      "allowed": "かかりつけ医・専門医・病院の診療費、処方薬代\nForm Med 2 がある歯の被せ物・根管治療・歯列矯正",
+      "notAllowed": "歯の詰め物・クリーニング・視力検査・眼鏡\n保険で払い戻された分"
+    },
+    "ie_rent": {
+      "allowed": "自宅または学生の子どもが住む認定下宿の家賃",
+      "notAllowed": "保証金・光熱費など\nHAP・RAS の対象物件や親が家主の物件"
+    },
+    "ie_tuition": {
+      "allowed": "授業料と学生負担金\n年間の基準額を超える分のみ",
+      "notAllowed": "登録料・受験料\n助成金や勤務先が負担した分"
+    },
+    "ie_mortgage": {
+      "allowed": "主な住まいのローン利息のうち 2022 年より増えた額\n2022 年末の残高が €80,000-€500,000 の場合",
+      "notAllowed": "賃貸用物件\n利息の全額（増加分のみ対象）"
+    },
+    "ie_employer_insurance": {
+      "allowed": "勤務先が本人のために支払った保険料",
+      "notAllowed": "自分で保険料を払う契約（すでに割引済み）"
+    },
+    "ie_pension": {
+      "allowed": "本人が支払った AVC、PRSA、RAC の掛金",
+      "notAllowed": "税引き前の給与から天引き済みの分\n勤務先の拠出金"
+    },
+    "ie_flat_rate": {
+      "allowed": "看護師や教員など Revenue の一覧にある職種ごとの定額",
+      "notAllowed": "一覧にない職種"
+    },
+    "ie_remote": {
+      "allowed": "在宅勤務日の電気代・暖房費・インターネット回線料",
+      "notAllowed": "ノートパソコン・家具\n勤務先の補助分"
+    },
+    "ie_work_costs": {
+      "allowed": "仕事に必要な法定登録料・工具・制服",
+      "notAllowed": "通勤費・講座受講料・組合費"
+    },
+    "ie_nursing_home": {
+      "allowed": "24 時間看護体制の施設に支払う介護費",
+      "notAllowed": "Fair Deal の HSE 負担分"
+    },
+    "ie_carer": {
+      "allowed": "自立が困難な親族の介護のために雇った人",
+      "notAllowed": "家事代行者\nHSE の負担分"
+    },
+    "ie_income_protection": {
+      "allowed": "病気のときに給与を補う認定保険",
+      "notAllowed": "税引き前の給与から天引き済みの保険料"
+    },
+    "ie_maintenance": {
+      "allowed": "裁判所の命令や正式な証書に基づく元パートナーへの支払い",
+      "notAllowed": "子どもの養育費\n任意の支払い"
+    },
+    "us_interest": {
+      "allowed": "銀行利息と通常税率で課税される配当",
+      "notAllowed": "地方債の利息"
+    },
+    "us_dividends": {
+      "allowed": "1099-DIV の 1b 欄\n保有期間が 1 年を超える資産の譲渡益",
+      "notAllowed": "保有期間が 1 年以下の資産の譲渡益"
+    },
+    "us_standard": {
+      "allowed": "項目別控除の合計が標準控除を超えない方\n65 歳以上または全盲の場合は控除額を加算",
+      "notAllowed": ""
+    },
+    "us_senior": {
+      "allowed": "本人または配偶者が 65 歳以上で、所得が高いと控除額が減少",
+      "notAllowed": ""
+    },
+    "us_se_half": {
+      "allowed": "自営業税を納めるすべての方",
+      "notAllowed": ""
+    },
+    "us_qbi": {
+      "allowed": "事業利益の 5 分の 1\n所得が約 $200,000（夫婦は $400,000）を超え、従業員がいない場合は控除額が減少。法律・医療・コンサルティング・金融業では最も少額",
+      "notAllowed": ""
+    },
+    "us_children": {
+      "allowed": "社会保障番号のある 17 歳未満の子ども\nその他の扶養家族にはより少額の控除を適用",
+      "notAllowed": ""
+    },
+    "us_earned_income": {
+      "allowed": "給与や事業利益が少ない方で、主に子どもがいる方\n子どもがいない場合は 25-64 歳\n納める税金がなくても支給",
+      "notAllowed": ""
+    },
+    "us_charity": {
+      "allowed": "カード・小切手・給与天引きによる慈善団体への寄付\n一部は項目別控除を選ばなくても対象",
+      "notAllowed": "個人や選挙運動への寄付\n抽選券"
+    },
+    "us_goods": {
+      "allowed": "慈善団体に寄付した衣類・家具・株式の時価",
+      "notAllowed": "自分が費やした時間\n状態の悪い物品"
+    },
+    "us_mortgage": {
+      "allowed": "自宅の購入・新築・改良のための借入額のうち $750,000 までの利息",
+      "notAllowed": "ローン元本の返済\n他の目的に使った住宅担保ローン"
+    },
+    "us_salt": {
+      "allowed": "州所得税または売上税と、固定資産税",
+      "notAllowed": "連邦税・給与税\nサービス利用料"
+    },
+    "us_medical": {
+      "allowed": "自分で負担した診療費・歯科診療費・処方薬代・保険料",
+      "notAllowed": "美容整形\n税引き前の給与から天引きされた保険料"
+    },
+    "us_ira": {
+      "allowed": "申告期限までに支払ったその年の拠出金",
+      "notAllowed": "Roth IRA と 401(k) への拠出金"
+    },
+    "us_student_loan": {
+      "allowed": "1098-E に記載された利息",
+      "notAllowed": "ローン元本の返済\n家族からの借入れ"
+    },
+    "us_hsa": {
+      "allowed": "自分で拠出した金額",
+      "notAllowed": "勤務先の拠出分や給与天引き分\nMedicare に加入していた月の分"
+    },
+    "us_educator": {
+      "allowed": "幼稚園から第 12 学年までの教員・補助員が使う教室用品",
+      "notAllowed": "ホームスクーリング"
+    },
+    "us_se_health": {
+      "allowed": "本人と家族の保険料",
+      "notAllowed": "勤務先の保険に加入できた月の分"
+    },
+    "us_se_pension": {
+      "allowed": "本人の SEP IRA または Solo 401(k) への拠出金",
+      "notAllowed": "Roth プラン"
+    },
+    "us_overtime": {
+      "allowed": "W-2 の 12 欄にある 1.5 倍の残業代のうち割増分の 0.5 倍",
+      "notAllowed": "休日手当\n契約のみを根拠とする残業手当"
+    },
+    "us_tips": {
+      "allowed": "IRS の一覧にある職種で受け取った現金・カード払いのチップ",
+      "notAllowed": "自動加算されるサービス料"
+    },
+    "us_car_loan": {
+      "allowed": "2025 年以降のローンで購入した自家用の米国組立新車",
+      "notAllowed": "中古車・リース車"
+    },
+    "us_child_care": {
+      "allowed": "働くために利用した保育所・ベビーシッター・日帰りキャンプ",
+      "notAllowed": "宿泊キャンプ・学費\n扶養家族ケア用 FSA で賄った分"
+    },
+    "us_college": {
+      "allowed": "通常の半分以上の履修量の学生の授業料・諸費用・教科書代",
+      "notAllowed": "住居費・食費・交通費"
+    },
+    "us_learning": {
+      "allowed": "大学 5 年目以降、大学院、職業技能講座の授業料",
+      "notAllowed": "大学の税額控除を申請する学生"
+    },
+    "us_saver": {
+      "allowed": "所得が少ない方の IRA または 401(k) への本人拠出金",
+      "notAllowed": "全日制の学生・扶養家族"
+    },
+    "au_standard": {
+      "allowed": "給与収入のあるすべての方が対象で、申請した勤務上の経費を差し引いて適用",
+      "notAllowed": ""
+    },
+    "au_low_income": {
+      "allowed": "所得が少ない方が対象で、ATO が計算",
+      "notAllowed": ""
+    },
+    "au_worker": {
+      "allowed": "給与や事業所得に対して税金を納める方",
+      "notAllowed": ""
+    },
+    "au_senior": {
+      "allowed": "Age Pension の受給年齢に達し、所得が少ない方",
+      "notAllowed": ""
+    },
+    "au_small_business": {
+      "allowed": "事業利益にかかる税額の一部",
+      "notAllowed": ""
+    },
+    "au_zone": {
+      "allowed": "普段の住まいが遠隔地域にある方\n扶養家族がいる場合は ATO が控除額を加算",
+      "notAllowed": ""
+    },
+    "au_home": {
+      "allowed": "ATO の時間単価に電気代・インターネット代・電話代・文具代を含む\n勤務時間の記録と各費用の請求書 1 枚ずつが必要",
+      "notAllowed": "家賃・住宅ローン利息\n電話代やインターネット代の重複申請"
+    },
+    "au_car": {
+      "allowed": "顧客先への移動や勤務先間の移動（1 台あたり 5,000 km まで）\n運転記録があればそれ以上も実費で申請可能",
+      "notAllowed": "自宅から勤務先への移動\n勤務先が提供する車"
+    },
+    "au_travel": {
+      "allowed": "業務上の航空運賃・タクシー代・有料道路料金\n宿泊を伴う出張の宿泊費・食費",
+      "notAllowed": "通勤費\n勤務先から払い戻された分"
+    },
+    "au_clothing": {
+      "allowed": "ロゴ入り制服・安全靴・保護服\nこれらの洗濯代",
+      "notAllowed": "スーツや無地の黒いズボン"
+    },
+    "au_study": {
+      "allowed": "現在の仕事に関係する講座の受講料・教科書代",
+      "notAllowed": "HECS-HELP の対象額やローンの返済\n転職のための勉強"
+    },
+    "au_tools": {
+      "allowed": "工具・機器のうち業務に使う分\n高額なものは数年に分けて計上",
+      "notAllowed": "勤務先の負担分\n保育料・罰金"
+    },
+    "au_union": {
+      "allowed": "労働組合費・専門職団体の会費\n標準控除に加えて申請可能",
+      "notAllowed": "社交クラブの会費"
+    },
+    "au_tax_agent": {
+      "allowed": "登録税務代理人の報酬\n税務ソフト",
+      "notAllowed": "加算税・ATO に支払う利息"
+    },
+    "au_super": {
+      "allowed": "本人の銀行口座から自分の年金基金への拠出金\n控除申請の意向通知を基金が確認済みであること",
+      "notAllowed": "Salary Sacrifice と勤務先の負担分\n67 歳以上で 30 日間に 40 時間働いていない場合、75 歳以上は一律対象外"
+    },
+    "au_income_protection": {
+      "allowed": "働けないときに給与を補う保障",
+      "notAllowed": "生命保険・重大疾病保険\n退職年金から支払った保険料"
+    },
+    "au_investment_costs": {
+      "allowed": "株式購入用のローン利息\n口座管理料",
+      "notAllowed": "初回の投資プラン作成料"
+    },
+    "au_donations": {
+      "allowed": "DGR 認定の慈善団体\n職場を通じた寄付",
+      "notAllowed": "抽選券・クラウドファンディング\n家族への贈与"
+    },
+    "au_political": {
+      "allowed": "登録政党や無所属候補への寄付・会費",
+      "notAllowed": "事業者からの寄付"
+    },
+    "au_spouse_super": {
+      "allowed": "税引き後の収入から配偶者の年金基金に自分で拠出した金額",
+      "notAllowed": "すでに拠出した金額の分割"
+    },
+    "au_benefits": {
+      "allowed": "その他の所得にも含めた JobSeeker、Youth Allowance、Austudy",
+      "notAllowed": "Age Pension と家族向け給付金"
+    },
+    "au_private_health": {
+      "allowed": "還付分を差し引かずに支払った入院保障・追加保障の保険料",
+      "notAllowed": "保険会社がすでに減額した保険料\n加入年齢による割増保険料・医療費"
+    },
+    "au_franking": {
+      "allowed": "配当明細に記載され、その他の所得にも含めた税額控除額",
+      "notAllowed": "保有期間が 45 日未満の株式の配当"
+    },
+    "ca_basic": {
+      "allowed": "すべての方が対象で、高所得者は控除額が減少",
+      "notAllowed": ""
+    },
+    "ca_employment": {
+      "allowed": "雇用されているすべての方",
+      "notAllowed": ""
+    },
+    "ca_contributions": {
+      "allowed": "T4 に記載された拠出金の基礎部分",
+      "notAllowed": ""
+    },
+    "ca_cpp": {
+      "allowed": "CPP 拠出金の追加部分",
+      "notAllowed": ""
+    },
+    "ca_spouse": {
+      "allowed": "所得が少額またはゼロのパートナー",
+      "notAllowed": ""
+    },
+    "ca_eligible": {
+      "allowed": "パートナーがいない場合、同居している子ども 1 人",
+      "notAllowed": ""
+    },
+    "ca_age": {
+      "allowed": "65 歳以上が対象で、所得が高いほど控除額が減少",
+      "notAllowed": ""
+    },
+    "ca_pension": {
+      "allowed": "私的年金または RRIF の給付金",
+      "notAllowed": ""
+    },
+    "ca_disability": {
+      "allowed": "T2201 の承認を受けた方と、子どもから移された控除枠",
+      "notAllowed": ""
+    },
+    "ca_saskatchewan": {
+      "allowed": "18 歳未満の子ども 1 人ごと\n65 歳以上の本人",
+      "notAllowed": ""
+    },
+    "ca_home_buyers": {
+      "allowed": "初めての住宅を購入した年に適用",
+      "notAllowed": ""
+    },
+    "ca_workers_benefit": {
+      "allowed": "19 歳以上で給与や事業利益が少ない方\n納める税金がなくても支給",
+      "notAllowed": ""
+    },
+    "ca_rrsp": {
+      "allowed": "本人または配偶者向けの RRSP\n翌年の最初の 60 日間の拠出金も対象",
+      "notAllowed": "TFSA への入金\nHome Buyers’ Plan の返済"
+    },
+    "ca_fhsa": {
+      "allowed": "12 月 31 日までの本人の FHSA への拠出金",
+      "notAllowed": "RRSP からの振替"
+    },
+    "ca_child_care": {
+      "allowed": "働くために利用した保育所・ベビーシッター・日帰りキャンプ\n所得の低い方のパートナーが申請",
+      "notAllowed": "学費・スポーツ教室\n18 歳未満の親族への支払い"
+    },
+    "ca_union": {
+      "allowed": "T4 の 44 欄または領収書に記載された年会費",
+      "notAllowed": "入会金・免許料"
+    },
+    "ca_home_office": {
+      "allowed": "家賃・電気代・暖房費・インターネット代のうち業務に使う分\n勤務先が署名した T2200 が必要",
+      "notAllowed": "住宅ローン利息\n家具"
+    },
+    "ca_moving": {
+      "allowed": "新しい勤務先や全日制の学校までの距離が 40 km 以上短くなる転居",
+      "notAllowed": "勤務先から払い戻された分"
+    },
+    "ca_investment_costs": {
+      "allowed": "所得を得るための借入金の利息\n課税口座の手数料",
+      "notAllowed": "RRSP・FHSA・TFSA の手数料\n売買手数料"
+    },
+    "ca_medical": {
+      "allowed": "歯科診療費・処方薬代・眼鏡代・民間医療保険料\n年内に終了する任意の連続 12 か月間",
+      "notAllowed": "ジム・ビタミン剤\n保険で払い戻された分"
+    },
+    "ca_training": {
+      "allowed": "税額決定通知書の上限まで、受講料の半額",
+      "notAllowed": "26 歳未満または 65 歳超の方"
+    },
+    "ca_tuition": {
+      "allowed": "T2202 または国外の証明書に記載された学費",
+      "notAllowed": "書籍代・住居費\n勤務先の負担分"
+    },
+    "ca_student_loan": {
+      "allowed": "政府の学資ローンの利息",
+      "notAllowed": "銀行ローン・融資枠の利用\nローン元本の返済"
+    },
+    "ca_accessibility": {
+      "allowed": "スロープ・手すり・段差のないシャワー",
+      "notAllowed": "修繕費・家電\n医療費としても申請する費用"
+    },
+    "ca_dividends": {
+      "allowed": "T5 の 12 欄と 26 欄にある連邦税の控除額\n州税の控除もありますが、ここでは計算しません",
+      "notAllowed": "国外からの配当"
+    },
+    "ca_educator": {
+      "allowed": "教員や幼児教育者が自費で購入した用品",
+      "notAllowed": "パソコン・家具\n学校から払い戻された分"
+    },
+    "ca_support_worker": {
+      "allowed": "勤務先が生活支援業務の対価と証明した給与",
+      "notAllowed": "その他の仕事の給与"
+    },
+    "ca_donations": {
+      "allowed": "公式領収書のある登録慈善団体への寄付",
+      "notAllowed": "個人への寄付\n抽選券"
+    },
+    "ca_political": {
+      "allowed": "公式領収書のある連邦政党・候補者への寄付",
+      "notAllowed": "別の税額控除がある州の政党"
+    },
+    "de_work_lump": {
+      "allowed": "給与収入のあるすべての方が対象で、申請した勤務上の経費を差し引いて適用",
+      "notAllowed": ""
+    },
+    "de_special_lump": {
+      "allowed": "寄付や保育料などの支出がないすべての方",
+      "notAllowed": ""
+    },
+    "de_single_parent": {
+      "allowed": "他の成人と同居していない方\n子どもが 1 人増えるごとに加算",
+      "notAllowed": ""
+    },
+    "de_disability": {
+      "allowed": "実際の介護費に代えて、認定通知書の障害等級に応じて適用",
+      "notAllowed": ""
+    },
+    "de_carer": {
+      "allowed": "自宅での無償介護に要介護度に応じて適用",
+      "notAllowed": ""
+    },
+    "de_students": {
+      "allowed": "親元を離れて教育・訓練を受けている成人の子ども",
+      "notAllowed": ""
+    },
+    "de_children": {
+      "allowed": "児童手当より節税額が大きい場合に適用し、児童手当は相殺",
+      "notAllowed": ""
+    },
+    "de_commute": {
+      "allowed": "出勤日ごとの片道の通勤距離（1 km 未満切り捨て）\n自家用車は上限なし。鉄道・バス・自転車は €4,500 まで、運賃がそれを超える場合は実費",
+      "notAllowed": "帰りの距離\n在宅勤務日"
+    },
+    "de_home_office": {
+      "allowed": "主に自宅で働いた日を一覧に記録したもの",
+      "notAllowed": "出社もした日（勤務先に使える机がない場合を除く）"
+    },
+    "de_work_costs": {
+      "allowed": "ノートパソコン・講座・求職活動・出張",
+      "notAllowed": "普段着\n勤務先から払い戻された分"
+    },
+    "de_second_home": {
+      "allowed": "家賃・諸費用・週 1 回の帰宅交通費",
+      "notAllowed": "親と暮らす主な住まいで費用を分担していない場合"
+    },
+    "de_union": {
+      "allowed": "定額控除に加えて申請できる労働組合費",
+      "notAllowed": "専門職団体の会費（勤務上の経費に該当）"
+    },
+    "de_pension": {
+      "allowed": "証明書の 23 欄にある本人負担分",
+      "notAllowed": "勤務先の負担分"
+    },
+    "de_basisrente": {
+      "allowed": "認定基礎年金への本人の拠出金",
+      "notAllowed": "通常の私的年金"
+    },
+    "de_health": {
+      "allowed": "25 欄の法定健康保険、または民間保険の基本保障",
+      "notAllowed": "個室などの追加保障"
+    },
+    "de_care": {
+      "allowed": "証明書の 26 欄にある本人負担分",
+      "notAllowed": "勤務先の負担分"
+    },
+    "de_insurance": {
+      "allowed": "失業保険（27 欄）\n賠償責任保険・傷害保険・就業不能保険・定期生命保険",
+      "notAllowed": "家財保険・弁護士費用保険・車両保険"
+    },
+    "de_church_tax": {
+      "allowed": "年内の納付額から還付額を引いた額",
+      "notAllowed": "一律税率が適用される投資所得にかかる教会税"
+    },
+    "de_childcare": {
+      "allowed": "振込で支払った保育園・保育者・学童保育の費用",
+      "notAllowed": "食費・習い事・スポーツ\n現金払い"
+    },
+    "de_school": {
+      "allowed": "EU または EEA 内の認定私立学校",
+      "notAllowed": "寮費・食費\n大学"
+    },
+    "de_first_training": {
+      "allowed": "初めての教育・訓練の受講料・教材費・交通費",
+      "notAllowed": "その後の訓練（勤務上の経費に該当）"
+    },
+    "de_medical": {
+      "allowed": "歯科診療費・処方薬代・眼鏡代・介護施設費",
+      "notAllowed": "保険で賄った分\n食事療法用の食品・離婚費用"
+    },
+    "de_support": {
+      "allowed": "生活に困っている親や成人の子どもへの銀行振込",
+      "notAllowed": "児童手当を受給している子ども\n扶養される方の所得のうち €624 を超える分"
+    },
+    "de_household": {
+      "allowed": "振込で支払った清掃員・庭師・介護者の費用",
+      "notAllowed": "材料費\n現金払い"
+    },
+    "de_craftsmen": {
+      "allowed": "自宅の工事の人件費と出張費",
+      "notAllowed": "材料費・新築工事\n公的補助を受けた工事"
+    },
+    "de_energy": {
+      "allowed": "断熱・窓・暖房の工事費全額を 3 年間毎年計上\n築 10 年を超える自宅",
+      "notAllowed": "貸している住宅\n公的補助を受けた工事"
+    },
+    "de_donations": {
+      "allowed": "慈善団体・教会・財団",
+      "notAllowed": "スポーツクラブの会費\n宝くじ"
+    },
+    "de_party": {
+      "allowed": "政党への寄付と党費",
+      "notAllowed": "政党以外の選挙運動への寄付"
+    },
+    "fr_ten": {
+      "allowed": "給与収入のある方 1 人ごとに適用",
+      "notAllowed": ""
+    },
+    "fr_pension_ten": {
+      "allowed": "受け取った年金と扶養料",
+      "notAllowed": ""
+    },
+    "fr_elder": {
+      "allowed": "所得が少ない方それぞれに適用",
+      "notAllowed": ""
+    },
+    "fr_family": {
+      "allowed": "第 1 子・第 2 子はそれぞれ 0.5 人分、第 3 子以降は各 1 人分\n障害のある方やひとり親には加算あり",
+      "notAllowed": ""
+    },
+    "fr_rebate": {
+      "allowed": "税額が少ないすべての方（décote）",
+      "notAllowed": ""
+    },
+    "fr_real_costs": {
+      "allowed": "所定の計算表に基づく通勤費\n外食費・仕事着・研修費",
+      "notAllowed": "理由なく片道 40 km を超える分\n勤務先から払い戻された分"
+    },
+    "fr_home_help": {
+      "allowed": "自宅での清掃・家庭教師・保育\n自分で直接雇う初年度は最大 €3,000 加算",
+      "notAllowed": "現金払い\n請求時に適用済みの税額控除\n庭仕事は €5,000、IT 支援は €3,000、軽微な修繕は €500 を超える分"
+    },
+    "fr_childcare": {
+      "allowed": "保育園・登録保育者・学童保育",
+      "notAllowed": "食費\n1 月 1 日時点で 6 歳以上の子ども"
+    },
+    "fr_plan": {
+      "allowed": "本人の任意拠出金",
+      "notAllowed": "70 歳以降の拠出金\n控除しないことを選んだ拠出金"
+    },
+    "fr_maintenance": {
+      "allowed": "もう一方の親と暮らす子どもへの養育費\n生活に困っている親への仕送り、または判決に基づく元配偶者への扶養料",
+      "notAllowed": "共同養育の場合\n面会費用"
+    },
+    "fr_adult_child": {
+      "allowed": "生活に困っている子どもの家賃・食費・仕送り",
+      "notAllowed": "自分の申告に含めた子ども"
+    },
+    "fr_union": {
+      "allowed": "従業員組合・年金受給者組合",
+      "notAllowed": "勤務上の実費に組合費を含めて申請する場合の併用"
+    },
+    "fr_sme": {
+      "allowed": "金銭で購入した非上場企業の新株",
+      "notAllowed": "上場株式\n5 年以内に売却した株式"
+    },
+    "fr_gifts_aid": {
+      "allowed": "困窮者への食事・ケア・住居の無償提供\n家庭内暴力の被害者支援",
+      "notAllowed": "見返りのある寄付"
+    },
+    "fr_gifts": {
+      "allowed": "研究・芸術・スポーツ・宗教などの慈善団体",
+      "notAllowed": "商品の購入・抽選券"
+    },
+    "fr_party": {
+      "allowed": "カードまたは振込で支払った党費と寄付",
+      "notAllowed": "現金払い"
+    },
+    "fr_care_home": {
+      "allowed": "申告に含めた方の居住費・介護費",
+      "notAllowed": "医療費\n親の施設費（扶養料に該当）"
+    },
+    "nl_general": {
+      "allowed": "すべての方が対象で、所得が高いほど控除額が減少",
+      "notAllowed": ""
+    },
+    "nl_labour": {
+      "allowed": "給与または事業利益のある方",
+      "notAllowed": ""
+    },
+    "nl_parent": {
+      "allowed": "12 歳未満の子どもと同居\nパートナーがいる場合は所得が低い方のみ",
+      "notAllowed": ""
+    },
+    "nl_elderly": {
+      "allowed": "公的年金の受給年齢に達した方が対象で、高所得者は控除額が減少",
+      "notAllowed": ""
+    },
+    "nl_elderly_single": {
+      "allowed": "単身者向けの公的年金を受給している方",
+      "notAllowed": ""
+    },
+    "nl_self_employed": {
+      "allowed": "事業に 1,225 時間以上従事\n新規開業者は控除額を加算",
+      "notAllowed": ""
+    },
+    "nl_small_business": {
+      "allowed": "すべての事業利益の一定割合",
+      "notAllowed": ""
+    },
+    "nl_mortgage": {
+      "allowed": "自分が住む住宅のローン利息\n借入れに伴う公証人費用・鑑定料・相談料",
+      "notAllowed": "ローン元本の返済\n不動産仲介料・改修費"
+    },
+    "nl_commute": {
+      "allowed": "距離と日数に応じた通勤費表の金額から勤務先の負担分を引いた額",
+      "notAllowed": "自動車・自転車\n片道 10 km 未満"
+    },
+    "nl_annuity": {
+      "allowed": "個人年金の拠出枠内で年金口座や年金保険に支払った金額",
+      "notAllowed": "勤務先経由の年金拠出金\n通常の貯蓄"
+    },
+    "nl_disability": {
+      "allowed": "定期的に所得を補う民間保険",
+      "notAllowed": "一時金を支払う保険\n勤務先経由の保険料"
+    },
+    "nl_medical": {
+      "allowed": "健康保険で保障されない治療",
+      "notAllowed": "健康保険料と自己負担額（eigen risico）\n払い戻しを受けられたはずの分"
+    },
+    "nl_medicine": {
+      "allowed": "処方薬・補聴器・通院交通費\n医師の指示による食事療法や家事支援",
+      "notAllowed": "眼鏡・車いす・電動カート\n健康保険料"
+    },
+    "nl_gifts": {
+      "allowed": "ANBI 認定の慈善団体への振込",
+      "notAllowed": "現金・宝くじ"
+    },
+    "nl_gifts_periodic": {
+      "allowed": "書面での取り決めに基づき 5 年以上毎年同額を寄付",
+      "notAllowed": "署名前の寄付"
+    },
+    "nl_alimony": {
+      "allowed": "元配偶者への支払い",
+      "notAllowed": "子どもの養育費\n弁護士費用"
+    },
+    "nl_weekend_care": {
+      "allowed": "施設に入所中の子どもや兄弟姉妹が自宅に滞在した日数",
+      "notAllowed": "払い戻された費用"
+    },
+    "es_savings": {
+      "allowed": "専用の税率表に基づいて課税",
+      "notAllowed": "まだ相殺していない損失"
+    },
+    "es_flat_costs": {
+      "allowed": "給与収入のあるすべての方\n障害がある場合は加算",
+      "notAllowed": ""
+    },
+    "es_work_cut": {
+      "allowed": "給与が少なく、他の所得も少ない方",
+      "notAllowed": ""
+    },
+    "es_joint": {
+      "allowed": "夫婦、または子どもがいるひとり親",
+      "notAllowed": ""
+    },
+    "es_minimum": {
+      "allowed": "本人と同居の子ども・親\n65 歳以上または障害がある場合は加算",
+      "notAllowed": ""
+    },
+    "es_low_wage": {
+      "allowed": "最低賃金に近い給与の方",
+      "notAllowed": ""
+    },
+    "es_maternity": {
+      "allowed": "3 歳未満の子ども 1 人ごとに適用\n納める税金がなくても支給",
+      "notAllowed": ""
+    },
+    "es_large_family": {
+      "allowed": "就労中または給付受給中で、公的認定を受けた世帯\n両親が申請する場合は半分ずつ\n納める税金がなくても支給",
+      "notAllowed": ""
+    },
+    "es_social": {
+      "allowed": "証明書に記載の本人拠出分",
+      "notAllowed": "勤務先の拠出金"
+    },
+    "es_union": {
+      "allowed": "労働組合の組合費",
+      "notAllowed": "政党の党費"
+    },
+    "es_college": {
+      "allowed": "仕事上支払いが義務付けられている会費",
+      "notAllowed": "任意加入の団体や講座"
+    },
+    "es_legal": {
+      "allowed": "解雇や賃金請求に関する弁護士費用",
+      "notAllowed": "離婚などの私的な案件"
+    },
+    "es_pension": {
+      "allowed": "年金制度または PPA への本人の拠出金",
+      "notAllowed": "通常の生命保険・貯蓄型保険"
+    },
+    "es_company_plan": {
+      "allowed": "勤務先の拠出に対応する本人拠出分と、給与に含まれる場合の勤務先拠出分",
+      "notAllowed": "対応する拠出額を超える分"
+    },
+    "es_maintenance": {
+      "allowed": "裁判所が定めた支払い",
+      "notAllowed": "子どもの養育費\n任意の支払い"
+    },
+    "es_rent": {
+      "allowed": "契約に基づいて借りた自宅\n振込記録で証明",
+      "notAllowed": "第二の住まい・別荘\n50 km 以内に家族が住宅を所有する場合"
+    },
+    "es_insulation": {
+      "allowed": "冷暖房の必要量を減らす工事\n工事前後のエネルギー性能証明書",
+      "notAllowed": "現金払い\n化石燃料を使うボイラー"
+    },
+    "es_energy": {
+      "allowed": "エネルギー使用量を 30% 削減するか、等級 A または B を達成する工事",
+      "notAllowed": "現金払い\n断熱工事としても申請する工事"
+    },
+    "es_building": {
+      "allowed": "建物全体の省エネ工事のうち本人の負担分",
+      "notAllowed": "現金払い\n自分の住戸だけの工事"
+    },
+    "es_solar": {
+      "allowed": "太陽光パネルと、同時に設置した蓄電池",
+      "notAllowed": "現金払い\n省エネ工事としても申請する設備"
+    },
+    "es_electric_car": {
+      "allowed": "自家用の新車の電気自動車・プラグインハイブリッド車",
+      "notAllowed": "中古車・社用車"
+    },
+    "es_charger": {
+      "allowed": "施工業者の請求書がある自宅の充電器",
+      "notAllowed": "事業用の充電器"
+    },
+    "es_startup": {
+      "allowed": "設立から間もない非上場企業の新株",
+      "notAllowed": "上場株式\n家族の持分が 40% を超える場合"
+    },
+    "es_old_mortgage": {
+      "allowed": "元本返済額・利息・付帯保険料",
+      "notAllowed": "2013 年以降に購入した住宅\n2013 年より前に一度も申請していない場合"
+    },
+    "es_donations": {
+      "allowed": "慈善団体・財団・大学",
+      "notAllowed": "個人への寄付やクラウドファンディング"
+    },
+    "es_party": {
+      "allowed": "政党に支払う会費",
+      "notAllowed": "労働組合費"
+    },
+    "es_regional": {
+      "allowed": "若者の家賃・保育料・教科書代・出産など、居住する自治州で対象になる税額控除",
+      "notAllowed": "他の自治州の税額控除"
+    },
+    "es_nursery": {
+      "allowed": "認可施設の入園料・保育料・給食費",
+      "notAllowed": "利用券や助成金で賄った分\n月の一部しか通わなかった月"
+    },
+    "it_work": {
+      "allowed": "給与・年金・事業収入のあるすべての方が対象で、所得が高いほど控除額が減少",
+      "notAllowed": ""
+    },
+    "it_wedge": {
+      "allowed": "中所得の従業員",
+      "notAllowed": ""
+    },
+    "it_spouse": {
+      "allowed": "所得の少ない夫・妻・シビルパートナー",
+      "notAllowed": ""
+    },
+    "it_children": {
+      "allowed": "所得の少ない子ども\nそれより幼い子どもには代わりに INPS が家族手当を支給",
+      "notAllowed": ""
+    },
+    "it_parents": {
+      "allowed": "同居していて所得の少ない親・祖父母",
+      "notAllowed": ""
+    },
+    "it_tenant": {
+      "allowed": "主な住まいの登録済み賃貸契約\n納める税金がなくても支給",
+      "notAllowed": ""
+    },
+    "it_medical": {
+      "allowed": "領収書に本人の納税者番号がある診療費・検査費・歯科診療費・薬代\n扶養家族の分も対象",
+      "notAllowed": "介護施設の食費\n保険で払い戻された分"
+    },
+    "it_mortgage": {
+      "allowed": "主な住まいのローン利息と借入れに伴う公証人費用",
+      "notAllowed": "第二の住まい\n購入に伴う公証人費用"
+    },
+    "it_renovation": {
+      "allowed": "工事費全額を 10 年間毎年計上\n専用の振込方法（bonifico parlante）で支払ったもの",
+      "notAllowed": "自分の住戸の通常の維持管理\n現金・カード払い"
+    },
+    "it_renovation_other": {
+      "allowed": "工事費全額を 10 年間毎年計上",
+      "notAllowed": "自分の住戸の通常の維持管理\n現金・カード払い"
+    },
+    "it_furniture": {
+      "allowed": "改修する住宅のために購入した金額の全額を 10 年間毎年計上",
+      "notAllowed": "改修を伴わない購入\n現金払い"
+    },
+    "it_school": {
+      "allowed": "幼稚園から高校までの学費・給食費・遠足代・スクールバス代",
+      "notAllowed": "乳幼児保育施設\n書籍・文具"
+    },
+    "it_creche": {
+      "allowed": "3 歳未満の子どもの保育料",
+      "notAllowed": "INPS から保育料補助を受ける年"
+    },
+    "it_sport": {
+      "allowed": "5-18 歳の子どものクラブ・ジム・プールの費用",
+      "notAllowed": "衣類・用具\n大人のスポーツ"
+    },
+    "it_university": {
+      "allowed": "国立大学の学費\n私立大学は専攻ごとの年間上限まで",
+      "notAllowed": "家賃・書籍代"
+    },
+    "it_student_rent": {
+      "allowed": "100 km より遠くにある別の県の大学に通う学生の賃貸契約",
+      "notAllowed": "保証金・共益費・仲介手数料"
+    },
+    "it_transport": {
+      "allowed": "月間・年間定期券（家族の分も対象）",
+      "notAllowed": "普通乗車券"
+    },
+    "it_insurance": {
+      "allowed": "死亡または後遺障害に対する保障",
+      "notAllowed": "自動車保険\n貯蓄型保険"
+    },
+    "it_vet": {
+      "allowed": "ペットの診療費・手術費・薬代",
+      "notAllowed": "ペットフード"
+    },
+    "it_carer": {
+      "allowed": "自力で生活できないことを医師が証明した方の介護者に支払う給与",
+      "notAllowed": "保育・清掃"
+    },
+    "it_donations": {
+      "allowed": "カードまたは振込による登録慈善団体（ETS）への寄付",
+      "notAllowed": "現金払い\n所得控除を申請した同じ寄付"
+    },
+    "it_volunteers": {
+      "allowed": "カードまたは振込による登録ボランティア団体への寄付",
+      "notAllowed": "現金払い"
+    },
+    "it_aid": {
+      "allowed": "認定団体や政府の募金活動",
+      "notAllowed": "現金払い"
+    },
+    "it_party": {
+      "allowed": "カードまたは振込による登録政党への寄付",
+      "notAllowed": "現金払い\n労働組合費"
+    },
+    "it_pension_fund": {
+      "allowed": "本人と勤務先の年金基金への拠出金",
+      "notAllowed": "勤務先が給与から控除済みの分"
+    },
+    "it_contributions": {
+      "allowed": "自営業者の INPS 保険料、任意納付分、大学在学期間の追納分",
+      "notAllowed": "給与から天引き済みの INPS 保険料"
+    },
+    "it_domestic": {
+      "allowed": "清掃員・ベビーシッター・介護者の INPS 保険料の雇用主負担分",
+      "notAllowed": "本人に支払う給与"
+    },
+    "it_church": {
+      "allowed": "認定教会の聖職者基金への寄付",
+      "notAllowed": "現金での献金"
+    },
+    "pt_specific": {
+      "allowed": "給与または年金のあるすべての方に適用し、保険料の方が多い場合はその額",
+      "notAllowed": ""
+    },
+    "pt_subsistence": {
+      "allowed": "最低賃金に近い所得の方",
+      "notAllowed": ""
+    },
+    "pt_jovem": {
+      "allowed": "適用年数に応じた勤労所得の一部",
+      "notAllowed": ""
+    },
+    "pt_children": {
+      "allowed": "25 歳以下の子ども 1 人ごとに適用し、幼い子どもには加算",
+      "notAllowed": ""
+    },
+    "pt_parents": {
+      "allowed": "同居していて最低年金で暮らす親・祖父母",
+      "notAllowed": ""
+    },
+    "pt_disability": {
+      "allowed": "本人または家族で障害の程度が 60% 以上の方",
+      "notAllowed": ""
+    },
+    "pt_general": {
+      "allowed": "請求書に本人の NIF があるスーパーの買い物・電気代・水道代・電話代・燃料代・衣類代",
+      "notAllowed": "本人の NIF がない請求書\n事業用の購入"
+    },
+    "pt_health": {
+      "allowed": "医科・歯科診療費、薬局での支払い、医療保険料",
+      "notAllowed": "保険会社から払い戻された分\nVAT 23% の品目で処方箋のないもの"
+    },
+    "pt_education": {
+      "allowed": "保育料・学校や大学の学費・教科書代・給食費",
+      "notAllowed": "文具・パソコン"
+    },
+    "pt_student_rent": {
+      "allowed": "実家から 50 km より遠くに住み、学生用賃貸契約を結んだ 25 歳以下の学生",
+      "notAllowed": "自宅の家賃としても申請する分"
+    },
+    "pt_rent": {
+      "allowed": "自分が住む住宅の登録済み賃貸契約",
+      "notAllowed": "第二の住まい\n補助金で賄った分"
+    },
+    "pt_loan": {
+      "allowed": "2011 年末までに契約した自宅のローン",
+      "notAllowed": "ローン元本の返済\nそれ以降に契約したローン"
+    },
+    "pt_invoice_vat": {
+      "allowed": "飲食店・自動車整備工場・美容院・ジム・動物病院・交通定期券について e-Fatura に表示される金額",
+      "notAllowed": "商品やサービスの代金そのもの\n本人の NIF がない請求書"
+    },
+    "pt_ppr": {
+      "allowed": "本人の PPR への拠出金",
+      "notAllowed": "退職後の拠出金"
+    },
+    "pt_care_home": {
+      "allowed": "本人または所得の少ない家族の介護施設・デイサービス・訪問介護",
+      "notAllowed": "診療費（医療費に該当）"
+    },
+    "pt_alimony": {
+      "allowed": "裁判所または承認された合意で定められた支払い",
+      "notAllowed": "子ども控除も申請する子ども"
+    },
+    "pt_domestic": {
+      "allowed": "社会保障機関に届け出た給与",
+      "notAllowed": "未申告の給与"
+    },
+    "pt_donations": {
+      "allowed": "社会福祉・文化・宗教団体への金銭寄付",
+      "notAllowed": "物品\n公的な一覧にない団体"
+    },
+    "pt_disability_education": {
+      "allowed": "障害の程度が 60% 以上の本人や子どもの学費・リハビリ費",
+      "notAllowed": "助成金で賄った分"
+    },
+    "pt_union": {
+      "allowed": "労働組合の組合費",
+      "notAllowed": "専門職団体の会費"
+    },
+    "pt_order": {
+      "allowed": "定額控除額が増える場合の、職業上支払いが義務付けられた会費",
+      "notAllowed": "任意加入の団体"
+    },
+    "pt_self_social": {
+      "allowed": "本人の拠出金のうち売上の 10% を超える分",
+      "notAllowed": "給与から天引きされた保険料"
+    },
+    "id_free": {
+      "allowed": "本人・配偶者・扶養家族 3 人まで",
+      "notAllowed": ""
+    },
+    "id_job": {
+      "allowed": "常用雇用されているすべての方（biaya jabatan）",
+      "notAllowed": ""
+    },
+    "id_pension": {
+      "allowed": "BPA1 に記載された BPJS Ketenagakerjaan の両保険料の本人負担分",
+      "notAllowed": "BPJS Kesehatan\n勤務先の負担分"
+    },
+    "id_own_pension": {
+      "allowed": "認可年金基金（DPLK）への給与に連動した拠出金",
+      "notAllowed": "生命保険\nBPA1 に記載済みの分"
+    },
+    "id_zakat": {
+      "allowed": "BAZNAS または指定 LAZ 経由で納めた所得・財産に対するザカート（領収書あり）",
+      "notAllowed": "Infak と sedekah\n個人に直接渡したザカートや BPA1 に記載済みの分"
+    },
+    "id_religious": {
+      "allowed": "DJP の一覧にあるプロテスタント・カトリック・仏教・ヒンドゥー教・Khonghucu の団体",
+      "notAllowed": "任意の寄付\n一覧にない団体"
+    },
+    "ph_pera": {
+      "allowed": "今年使用する PERA 証明書（Form 2337）に記載された入金額",
+      "notAllowed": "Pag-IBIG MP2\n通常の投資信託や保険"
+    },
+    "ph_bonus": {
+      "allowed": "13 か月目の給与・賞与・その他の給付のうち非課税上限まで",
+      "notAllowed": "通常の給与"
+    },
+    "ph_contributions": {
+      "allowed": "本人の義務拠出金、公務員の場合は GSIS",
+      "notAllowed": "MP2 などの任意貯蓄\n勤務先の負担分"
+    },
+    "ph_union": {
+      "allowed": "給与から天引きされた組合費",
+      "notAllowed": "専門職団体の会費"
+    },
+    "ph_small_benefits": {
+      "allowed": "BIR の上限内の米・制服・医療などの給付（de minimis）",
+      "notAllowed": "各上限を超える分"
+    },
+    "ph_donations": {
+      "allowed": "事業者から認定慈善団体・教会・学校への寄付",
+      "notAllowed": "個人への寄付\n未認定の団体"
+    },
+    "ph_standard": {
+      "allowed": "領収書なしで売上の一定割合を控除",
+      "notAllowed": ""
+    },
+    "ph_flat_free": {
+      "allowed": "8% の税率が適用され、給与収入のないすべての方",
+      "notAllowed": ""
+    },
+    "pl_costs": {
+      "allowed": "雇用されているすべての方\n別の市町村に住んでいる場合は加算",
+      "notAllowed": ""
+    },
+    "pl_free_pay": {
+      "allowed": "雇用契約や委任契約に基づく報酬のうち年間上限まで",
+      "notAllowed": ""
+    },
+    "pl_child_relief": {
+      "allowed": "子ども 1 人ごとに適用し、第 3 子以降は加算\n未使用分は社会保険料の額を上限に支給",
+      "notAllowed": ""
+    },
+    "pl_social": {
+      "allowed": "PIT-11 に記載の本人負担分",
+      "notAllowed": "勤務先の負担分\n9% の健康保険料"
+    },
+    "pl_own_social": {
+      "allowed": "本人分の ZUS 保険料",
+      "notAllowed": "従業員の保険料（事業経費に該当）"
+    },
+    "pl_own_health": {
+      "allowed": "本人分の ZUS 保険料のうち健康保険の部分",
+      "notAllowed": "民間医療保険"
+    },
+    "pl_author": {
+      "allowed": "PIT-11 に記載の創作活動に対する 50% の経費\n非課税の給与と上限を共有",
+      "notAllowed": "著作権の譲渡を伴わない仕事"
+    },
+    "pl_tickets": {
+      "allowed": "定額控除を超える通勤用の記名式バス・鉄道・市内交通定期券",
+      "notAllowed": "燃料代・普通乗車券"
+    },
+    "pl_union": {
+      "allowed": "直接または給与天引きで支払った労働組合費",
+      "notAllowed": "他の団体の会費"
+    },
+    "pl_ikze": {
+      "allowed": "本人の IKZE 年金口座への拠出金",
+      "notAllowed": "IKE と PPK"
+    },
+    "pl_internet": {
+      "allowed": "請求書のある自宅や携帯のインターネット料金\n生涯に 1 回、連続する 2 年間",
+      "notAllowed": "ルーターと設置費"
+    },
+    "pl_thermo": {
+      "allowed": "持ち家の断熱・窓・ヒートポンプ・太陽光パネルの工事",
+      "notAllowed": "ガスボイラー・エアコン\n補助金で賄った分"
+    },
+    "pl_rehab": {
+      "allowed": "治療・宿泊リハビリ・医療機器",
+      "notAllowed": "家電\n払い戻された費用"
+    },
+    "pl_medicines": {
+      "allowed": "専門医が勧めた薬\n毎月最初の 100 zł は対象外",
+      "notAllowed": "専門医の助言なしで購入した薬"
+    },
+    "pl_mortgage": {
+      "allowed": "2002-2006 年に借りたローン",
+      "notAllowed": "2007 年以降のローン\nローン元本の返済"
+    },
+    "pl_donations": {
+      "allowed": "慈善団体・教区への振込\n献血（1 リットルあたりの公定額で計算）",
+      "notAllowed": "現金・個人への寄付"
+    },
+    "pl_church_care": {
+      "allowed": "使途報告書のある教会の福祉活動への寄付",
+      "notAllowed": "礼拝のための寄付"
+    },
+    "se_capital": {
+      "allowed": "銀行利息・配当・売却益",
+      "notAllowed": "ISK 口座（年間のみなし所得のみ対象）"
+    },
+    "se_basic": {
+      "allowed": "所得のあるすべての方\n高齢者は加算",
+      "notAllowed": ""
+    },
+    "se_job": {
+      "allowed": "仕事による給与や事業利益",
+      "notAllowed": ""
+    },
+    "se_pension_fee": {
+      "allowed": "自分が支払った年金保険料の全額",
+      "notAllowed": ""
+    },
+    "se_earned": {
+      "allowed": "年間の少額の基準額を超える所得",
+      "notAllowed": ""
+    },
+    "se_region": {
+      "allowed": "北部・内陸部の市町村",
+      "notAllowed": ""
+    },
+    "se_travel": {
+      "allowed": "定期券、または 1 日 2 時間短縮できる場合の自家用車",
+      "notAllowed": "在宅勤務日\n駐車料金"
+    },
+    "se_work_costs": {
+      "allowed": "仕事に必要な工具・保護服・免許",
+      "notAllowed": "普段着・机・電話\n勤務先から支給されたもの"
+    },
+    "se_away": {
+      "allowed": "自宅から 50 km より遠い勤務地での家賃・食費\n週 1 回の帰宅交通費",
+      "notAllowed": "家族が訪ねてくる費用"
+    },
+    "se_business_trips": {
+      "allowed": "自家用車の利用と宿泊を伴う出張日数",
+      "notAllowed": "勤務先が費用を負担した出張"
+    },
+    "se_pension": {
+      "allowed": "本人の年金保険または IPS 口座",
+      "notAllowed": "ISK での貯蓄\n勤務先が年金に拠出する場合、事業で認められる額を超える分"
+    },
+    "se_support": {
+      "allowed": "合意または裁判所の決定に基づく定期的な扶養料",
+      "notAllowed": "子どもの養育費"
+    },
+    "se_interest": {
+      "allowed": "住宅ローン・担保付き自動車ローン・上場株式担保ローン",
+      "notAllowed": "無担保ローン\n学資ローン"
+    },
+    "se_unemployment": {
+      "allowed": "加入先の a-kassa の会費",
+      "notAllowed": "労働組合費・所得補償保険"
+    },
+    "se_gifts": {
+      "allowed": "Skatteverket 認定の慈善団体への 1 回 200 kr 以上の金銭寄付",
+      "notAllowed": "物品\n未認定の団体"
+    },
+    "se_rut": {
+      "allowed": "清掃・庭仕事・引っ越し・保育の人件費",
+      "notAllowed": "材料費・交通費\n現金払い"
+    },
+    "se_rot": {
+      "allowed": "持ち家の修繕・増築の人件費",
+      "notAllowed": "材料費\n借りている住宅"
+    },
+    "se_solar": {
+      "allowed": "持ち家に設置するパネルの人件費・材料費",
+      "notAllowed": "新しい分電盤"
+    },
+    "se_charger": {
+      "allowed": "太陽光パネル併設の蓄電池または自動車用充電器の人件費・材料費",
+      "notAllowed": "太陽光パネルを併設しない蓄電池"
+    },
+    "no_savings": {
+      "allowed": "申告書に入力済みの銀行預金の利息",
+      "notAllowed": "支払った利息"
+    },
+    "no_dividends": {
+      "allowed": "配当と譲渡益から株式の損失を引いた額",
+      "notAllowed": "株式貯蓄口座から引き出していない資金"
+    },
+    "no_allowance": {
+      "allowed": "ノルウェーに住むすべての方",
+      "notAllowed": ""
+    },
+    "no_flat": {
+      "allowed": "勤務上の実費に代えて給与や年金の一定割合を控除",
+      "notAllowed": ""
+    },
+    "no_north": {
+      "allowed": "Finnmark と Nord-Troms が対象で、軽減税率も適用",
+      "notAllowed": ""
+    },
+    "no_young": {
+      "allowed": "試行対象に選ばれた方が対象で、給与が高いほど控除額が減少",
+      "notAllowed": ""
+    },
+    "no_pension": {
+      "allowed": "公的老齢年金が多いほど控除額が減少",
+      "notAllowed": ""
+    },
+    "no_interest": {
+      "allowed": "住宅・学資・自動車・消費者ローンと住宅協同組合のローンの本人負担分",
+      "notAllowed": "ローン元本の返済\n債権回収手数料"
+    },
+    "no_childcare": {
+      "allowed": "幼稚園・学童保育・保育者",
+      "notAllowed": "食費\nスポーツや休暇中のキャンプ"
+    },
+    "no_ips": {
+      "allowed": "12 月 31 日までの本人の IPS 口座への拠出金",
+      "notAllowed": "通常の投資信託・株式口座"
+    },
+    "no_donations": {
+      "allowed": "認定団体への金銭寄付で、1 団体あたり年 500 kr 以上",
+      "notAllowed": "物品\n団体が報告しなかった寄付"
+    },
+    "no_work_costs": {
+      "allowed": "工具・仕事着・自宅の仕事部屋・仕事のための転居費の合計が最低控除額を超える場合",
+      "notAllowed": "新たな学位取得のための勉強\n専用欄のある通勤費"
+    },
+    "no_union": {
+      "allowed": "労働協約を結んでいる組合の組合費",
+      "notAllowed": "2 つ目の組合に対する別枠の上限"
+    },
+    "no_travel": {
+      "allowed": "交通手段を問わず最短経路で計算\n車で 1 日 2 時間短縮できる場合、年 3,300 kr を超える通行料・フェリー代",
+      "notAllowed": "駐車料金\n片道 2.5 km 未満"
+    },
+    "no_lodging": {
+      "allowed": "仕事で宿泊する滞在先の家賃・電気代・食費",
+      "notAllowed": "勤務先の負担分\n同じ場所で 24 か月を超える分"
+    },
+    "no_work_pension": {
+      "allowed": "給与から天引きされた本人負担分",
+      "notAllowed": "勤務先の負担分"
+    },
+    "no_bsu": {
+      "allowed": "33 歳になる年まで、12 月 31 日までの入金額",
+      "notAllowed": "住宅を所有している年\n口座に付いた利息"
+    },
+    "dk_savings": {
+      "allowed": "銀行預金や貸付金の利息",
+      "notAllowed": "専用欄のある配当"
+    },
+    "dk_dividends": {
+      "allowed": "株式の配当と譲渡益",
+      "notAllowed": "独自の税制が適用される aktiesparekonto"
+    },
+    "dk_personal": {
+      "allowed": "すべての方が対象で、未使用分は配偶者に移転",
+      "notAllowed": ""
+    },
+    "dk_employment": {
+      "allowed": "働いているすべての方を対象に給与と年金から計算",
+      "notAllowed": ""
+    },
+    "dk_job": {
+      "allowed": "勤労収入が年間の基準額を超えるすべての方",
+      "notAllowed": ""
+    },
+    "dk_single_parent": {
+      "allowed": "働いているひとり親",
+      "notAllowed": ""
+    },
+    "dk_senior": {
+      "allowed": "年金受給年齢まであと数年の働いている方",
+      "notAllowed": ""
+    },
+    "dk_pension_extra": {
+      "allowed": "本人と勤務先の年金拠出額の一定割合",
+      "notAllowed": ""
+    },
+    "dk_commute_extra": {
+      "allowed": "所得が少ない方の通勤費控除に加算",
+      "notAllowed": ""
+    },
+    "dk_interest_relief": {
+      "allowed": "年間上限までの純支払利息",
+      "notAllowed": ""
+    },
+    "dk_green": {
+      "allowed": "所得が少ない世帯の子ども 2 人までと、所得の少ない年金受給者",
+      "notAllowed": ""
+    },
+    "dk_pension": {
+      "allowed": "本人の ratepension への拠出金",
+      "notAllowed": "Aldersopsparing\n給与から拠出済みの分"
+    },
+    "dk_interest": {
+      "allowed": "住宅・銀行・カード・学資ローン",
+      "notAllowed": "ローン元本の返済\n滞納税金の利息"
+    },
+    "dk_commuting": {
+      "allowed": "交通手段を問わず、出勤日ごとに往復 24 km を超える分",
+      "notAllowed": "在宅勤務日・病欠日\n社用車"
+    },
+    "dk_union": {
+      "allowed": "組合が報告した通常の組合費",
+      "notAllowed": "a-kasse の分"
+    },
+    "dk_akasse": {
+      "allowed": "A-kasse、efterløn、fleksydelse",
+      "notAllowed": "労働組合費"
+    },
+    "dk_services": {
+      "allowed": "電子決済で支払った清掃・自宅での保育・庭仕事の人件費",
+      "notAllowed": "材料費\n現金払い"
+    },
+    "dk_renovation": {
+      "allowed": "VAT 登録業者による断熱・窓・ヒートポンプ工事の人件費",
+      "notAllowed": "材料費・新築工事\n公的補助を受けた工事"
+    },
+    "dk_exercise": {
+      "allowed": "30 歳以上の方の民間ジム・ヨガ・音楽のレッスン",
+      "notAllowed": "スポーツクラブ\n補助金のある夜間講座"
+    },
+    "dk_work_costs": {
+      "allowed": "技能維持のための講座と専門書",
+      "notAllowed": "普段着・食費\n進学や追加の教育"
+    },
+    "dk_travel": {
+      "allowed": "一時的な勤務地に 24 時間以上滞在した場合の食費・宿泊費",
+      "notAllowed": "日帰り出張\n勤務先の負担分"
+    },
+    "dk_child_support": {
+      "allowed": "書面の合意に基づく支払いのうち月額の基準を超える分",
+      "notAllowed": "本人と同じ住所に登録されている子ども"
+    },
+    "dk_spouse_support": {
+      "allowed": "別居または離婚後の支払い",
+      "notAllowed": "同居中の支払い"
+    },
+    "dk_charity": {
+      "allowed": "本人の CPR 番号を把握している認定慈善団体・宗教団体",
+      "notAllowed": "会費\n商品の購入"
+    },
+    "tr_contributions": {
+      "allowed": "給与収入のあるすべての方に年間上限まで適用",
+      "notAllowed": ""
+    },
+    "tr_minimum_wage": {
+      "allowed": "給与収入のあるすべての方が対象で、最低賃金にかかる税額を免除",
+      "notAllowed": ""
+    },
+    "tr_disability": {
+      "allowed": "本人または扶養家族の障害等級に応じて適用\n独立専門職も対象、正規の帳簿を付ける商業者は対象外",
+      "notAllowed": ""
+    },
+    "tr_rent_free": {
+      "allowed": "住宅の家賃収入に 1 人 1 回適用\n店舗・事務所は対象外",
+      "notAllowed": ""
+    },
+    "tr_rent_costs": {
+      "allowed": "領収書なしで家賃の一定割合を経費に算入",
+      "notAllowed": ""
+    },
+    "tr_insurance": {
+      "allowed": "本人・配偶者・子どもの医療・傷害・死亡・障害保障",
+      "notAllowed": "私的年金（BES）\n翌年分の保障"
+    },
+    "tr_life": {
+      "allowed": "本人・配偶者・子どもの保険料",
+      "notAllowed": "私的年金（BES）"
+    },
+    "tr_union": {
+      "allowed": "給与明細または組合の領収書に記載された組合費",
+      "notAllowed": "その他の団体の会費"
+    },
+    "tr_education": {
+      "allowed": "請求書のある私立学校・保育園・講座・書籍・スクールバスの費用",
+      "notAllowed": "国立大学・財団立大学の学費\n国外の学校"
+    },
+    "tr_health": {
+      "allowed": "請求書のある診察・検査・手術・薬・眼鏡・コンタクトレンズの費用",
+      "notAllowed": "国外での治療"
+    },
+    "tr_donations": {
+      "allowed": "公的機関・公益団体・免税財団",
+      "notAllowed": "その他の団体\n個人への寄付"
+    },
+    "tr_donations_full": {
+      "allowed": "Kızılay または Yeşilay への現金寄付\n公立学校・公立病院・AFAD の募金活動",
+      "notAllowed": "私立学校・民間診療所\n民間の募金活動"
+    },
+    "tr_bagkur": {
+      "allowed": "年内に自分のために支払った保険料",
+      "notAllowed": "未払いの保険料"
+    },
+    "tr_export": {
+      "allowed": "国外の顧客向けのソフトウェア・デザイン・工学・データ関連業務の利益で、期限内にトルコに送金したもの",
+      "notAllowed": "トルコ国内で利用されるサービス"
+    },
+    "ua_rent": {
+      "allowed": "新しい低い税率が適用される不動産の賃貸収入",
+      "notAllowed": "税率変更前に受け取った家賃"
+    },
+    "ua_rent_before": {
+      "allowed": "旧税率の適用中に受け取った不動産の家賃",
+      "notAllowed": "同日以降に受け取った家賃"
+    },
+    "ua_benefit": {
+      "allowed": "勤務先が毎月非課税とした金額（所得証明書に記載）",
+      "notAllowed": "同時に 2 社での適用"
+    },
+    "ua_education": {
+      "allowed": "本人や近親者のウクライナ国内の幼稚園・学校・短大・大学の学費",
+      "notAllowed": "国外の学校\n寮費・追加講座"
+    },
+    "ua_mortgage": {
+      "allowed": "主な住まいのローン利息（100 m² を超える場合は 100 m² 相当分のみ）",
+      "notAllowed": "ローン元本の返済\n第二の住まい\n11 年目以降の利息"
+    },
+    "ua_life": {
+      "allowed": "本人の保険期間 5 年以上の生命保険・年金基金・年金預金",
+      "notAllowed": "医療保険・自動車保険・旅行保険"
+    },
+    "ua_life_family": {
+      "allowed": "配偶者・親・子どもの保険料と年金掛金",
+      "notAllowed": "医療保険・自動車保険・旅行保険"
+    },
+    "ua_rent_home": {
+      "allowed": "正式な賃貸契約に基づいて借りている自宅",
+      "notAllowed": "国から住宅費の支給を受けている場合"
+    },
+    "ua_housing": {
+      "allowed": "国の低価格住宅制度を利用した住宅の費用",
+      "notAllowed": "利息のみ対象の єОселя\n通常の住宅購入"
+    },
+    "ua_fertility": {
+      "allowed": "本人または配偶者が支払った生殖補助医療の費用",
+      "notAllowed": "薬代・その他の治療費"
+    },
+    "ua_adoption": {
+      "allowed": "養子縁組に伴う行政サービス料と公的手数料",
+      "notAllowed": "その他の費用"
+    },
+    "ua_vehicle": {
+      "allowed": "自分の車をガス燃料車やバイオ燃料車に改造した費用",
+      "notAllowed": "電気自動車への改造\n車の購入・修理"
+    },
+    "ua_donations": {
+      "allowed": "非営利団体登録簿にある団体への金銭・物品の寄付",
+      "notAllowed": "ボランティア個人のカードへの送金\nUNITED24・国立銀行の口座"
+    },
+    "br_flat": {
+      "allowed": "すべての方が他の控除に代えて適用可能",
+      "notAllowed": ""
+    },
+    "br_dependants": {
+      "allowed": "通常申告で扶養家族 1 人ごとに適用",
+      "notAllowed": ""
+    },
+    "br_senior": {
+      "allowed": "65 歳になった月から各年金の一部",
+      "notAllowed": ""
+    },
+    "br_reduction": {
+      "allowed": "所得が少ない方が対象で、年間基準額を下回ると税額全額を免除",
+      "notAllowed": ""
+    },
+    "br_inss": {
+      "allowed": "給与から天引きされた、または自分で支払った社会保険料",
+      "notAllowed": "13 か月目の給与にかかる INSS\n家事労働者の INSS"
+    },
+    "br_health": {
+      "allowed": "医師・歯科医・心理士・病院・検査・医療保険の費用",
+      "notAllowed": "病院の請求に含まれない薬・ワクチン\n保険で払い戻された分"
+    },
+    "br_education": {
+      "allowed": "学校・大学・専門教育・大学院の学費",
+      "notAllowed": "語学・音楽・スポーツ教室\n書籍・制服・受験対策講座"
+    },
+    "br_pension": {
+      "allowed": "PGBL への拠出金または勤務先の年金制度の本人負担分\nINSS や公務員年金制度にも拠出しているか、その年金を受給している場合のみ",
+      "notAllowed": "VGBL\n勤務先の負担分"
+    },
+    "br_alimony": {
+      "allowed": "裁判所または公正証書で定められた金額",
+      "notAllowed": "任意の支払い\n扶養家族としても申請する子ども"
+    },
+    "br_funds": {
+      "allowed": "児童・高齢者のための公的基金\n認定文化事業・リサイクル事業",
+      "notAllowed": "慈善団体への直接の寄付\n政党\n一部のみ対象となる第 26 条の Rouanet 事業"
+    },
+    "br_sport": {
+      "allowed": "スポーツ省が認定した事業",
+      "notAllowed": "クラブの会費"
+    },
+    "mx_exempt": {
+      "allowed": "クリスマス賞与・休暇手当・利益分配金・残業手当の非課税分",
+      "notAllowed": "通常の給与"
+    },
+    "mx_blind": {
+      "allowed": "実際の経費を申請しないすべての方",
+      "notAllowed": ""
+    },
+    "mx_dividends": {
+      "allowed": "メキシコ企業の配当\n追加で源泉徴収される 10% はそれで課税が完了するため除外",
+      "notAllowed": "分離課税される上場株式の譲渡益"
+    },
+    "mx_predial": {
+      "allowed": "貸している物件の predial",
+      "notAllowed": "その他の経費（一律 35% の控除に含まれる分）"
+    },
+    "mx_medical": {
+      "allowed": "医師・歯科医・心理士・栄養士・病院・検査の費用\nカードまたは振込で支払い、CFDI があるもの",
+      "notAllowed": "薬局で購入した薬\n現金払い、または保険会社の負担分"
+    },
+    "mx_glasses": {
+      "allowed": "CFDI にレンズの詳細が記載された処方眼鏡",
+      "notAllowed": "サングラス"
+    },
+    "mx_insurance": {
+      "allowed": "本人または家族の医療保障の保険料",
+      "notAllowed": "生命保険・自動車保険"
+    },
+    "mx_mortgage": {
+      "allowed": "金融機関の年間明細に記載された実質利息",
+      "notAllowed": "元本返済額・名目利息\n貸している住宅\n借入額のうち 750,000 UDIS（約 $6,500,000）を超える分"
+    },
+    "mx_bus": {
+      "allowed": "学校が全児童・生徒に料金の支払いを義務付けているバス",
+      "notAllowed": "任意の送迎・ガソリン代"
+    },
+    "mx_funeral": {
+      "allowed": "近親者の葬儀",
+      "notAllowed": "利用前に前払いした葬儀プラン"
+    },
+    "mx_donations": {
+      "allowed": "SAT の一覧にある団体（donatarias autorizadas）\n上限は前年の所得で決まりますが、ここでは今年の所得で代用します",
+      "notAllowed": "個人への寄付"
+    },
+    "mx_tuition": {
+      "allowed": "RVOE のある学校の就学前教育から高校までの月謝",
+      "notAllowed": "入学金・書籍・制服\n大学"
+    },
+    "mx_retirement": {
+      "allowed": "Afore での長期の任意積立、または個人退職年金制度",
+      "notAllowed": "勤務先の拠出金\n65 歳になる前に引き出せる貯蓄"
+    },
+    "mx_savings": {
+      "allowed": "第 185 条に基づく口座・保険・投資信託",
+      "notAllowed": "通常の貯蓄"
+    },
+    "mx_disability": {
+      "allowed": "障害の程度が 50% 以上との証明書がある場合の治療・看護・機器の費用",
+      "notAllowed": "障害名が記載されていない請求書"
+    },
+    "in_standard": {
+      "allowed": "給与または年金のあるすべての方",
+      "notAllowed": ""
+    },
+    "in_repairs": {
+      "allowed": "住宅を貸すすべての方の修繕費・保険料として適用",
+      "notAllowed": ""
+    },
+    "in_disability": {
+      "allowed": "証明書のある本人または扶養親族",
+      "notAllowed": ""
+    },
+    "in_rebate": {
+      "allowed": "所得が少ない方が対象で、年間基準額を下回ると税額はゼロ。新制度では基準額がより高くなります",
+      "notAllowed": ""
+    },
+    "in_savings": {
+      "allowed": "EPF、PPF、ELSS、NSC、Sukanya、5 年満期の節税定期預金\n生命保険料・子ども 2 人分の授業料・住宅ローン元本",
+      "notAllowed": "勤務先の EPF 負担分\n親の生命保険"
+    },
+    "in_rent": {
+      "allowed": "家賃の領収書がある自宅の賃貸料\n住宅を所有する親に支払った家賃",
+      "notAllowed": "自分の持ち家、または居住地に配偶者や子どもが所有する住宅\n家賃が ₹100,000 を超え、家主の PAN がない場合"
+    },
+    "in_health": {
+      "allowed": "現金以外で支払った本人・配偶者・子どもの保険料\n健診費は ₹5,000 まで",
+      "notAllowed": "勤務先が費用を負担する保障\n義父母・兄弟姉妹"
+    },
+    "in_health_parents": {
+      "allowed": "現金以外で支払った親の保険料",
+      "notAllowed": "義父母"
+    },
+    "in_home_loan": {
+      "allowed": "自分が住む住宅の完成後のローン利息",
+      "notAllowed": "ローン元本の返済（貯蓄の 80C に該当）\n修繕用の借入れや借入れから完成まで 5 年を超えた住宅の利息のうち ₹30,000 を超える分"
+    },
+    "in_municipal_tax": {
+      "allowed": "貸している住宅について年内に支払った固定資産税",
+      "notAllowed": "管理組合費・修繕費（30% の控除に含まれる分）"
+    },
+    "in_let_interest": {
+      "allowed": "貸している住宅のローン利息",
+      "notAllowed": "ローン元本の返済"
+    },
+    "in_nps": {
+      "allowed": "80C に加えて申請する本人の NPS への拠出金",
+      "notAllowed": "80C に計上済みの金額\n勤務先の負担分"
+    },
+    "in_nps_employer": {
+      "allowed": "新旧両制度で対象となる勤務先から本人の NPS への拠出金",
+      "notAllowed": "本人の拠出金"
+    },
+    "in_education_loan": {
+      "allowed": "第 12 学年修了後の進学のために銀行から借りたローンの利息\n最長 8 年間",
+      "notAllowed": "ローン元本の返済\n家族からの借入れ"
+    },
+    "in_deposit_interest": {
+      "allowed": "その他の所得に含めた普通預金の利息\n60 歳以上はすべての預金利息",
+      "notAllowed": "60 歳未満の方の定期預金\n債券"
+    },
+    "in_illness": {
+      "allowed": "がん・腎不全など指定疾患で専門医の処方箋があるもの\n本人または親を含む扶養家族の分",
+      "notAllowed": "一般の病気\n保険で賄った分"
+    },
+    "in_donations": {
+      "allowed": "銀行経由で認定慈善団体に寄付し、Form 114 があるもの",
+      "notAllowed": "₹2,000 を超える現金\n物品・食品"
+    },
+    "in_donations_full": {
+      "allowed": "PM CARES、首相や州首相の救援基金",
+      "notAllowed": "₹2,000 を超える現金"
+    },
+    "in_professional_tax": {
+      "allowed": "給与から天引きされた州税",
+      "notAllowed": "所得税・EPF"
+    },
+    "in_child_allowance": {
+      "allowed": "勤務先が子ども 2 人までに支給する手当（1 人あたり月額で学費 ₹3,000、寮費 ₹9,000 まで）",
+      "notAllowed": "手当のない学費"
+    },
+    "cn_basic": {
+      "allowed": "すべての方に 1 年分を適用",
+      "notAllowed": ""
+    },
+    "cn_children": {
+      "allowed": "3 歳未満または全日制で就学中の子ども 1 人ごとに月単位で適用",
+      "notAllowed": ""
+    },
+    "cn_elders": {
+      "allowed": "両親を合わせた定額を兄弟姉妹で分割",
+      "notAllowed": ""
+    },
+    "cn_rent": {
+      "allowed": "家賃にかかわらず都市ごとの定額",
+      "notAllowed": ""
+    },
+    "cn_loan": {
+      "allowed": "利息にかかわらず毎月定額",
+      "notAllowed": ""
+    },
+    "cn_study": {
+      "allowed": "中国国内の学位課程は月単位で適用\n公的な一覧にある資格は 1 回限り",
+      "notAllowed": ""
+    },
+    "cn_bonus": {
+      "allowed": "年 1 回の賞与（全年一次性奖金）は分離課税の方が安ければ分離課税を適用",
+      "notAllowed": "月次・四半期ごとの賞与（給与に該当）"
+    },
+    "cn_contributions": {
+      "allowed": "年金・医療・失業保険と住宅積立金の本人負担分\n料率は都市ごとに異なるため給与明細の金額を使用",
+      "notAllowed": "勤務先の負担分"
+    },
+    "cn_pension": {
+      "allowed": "今年の 个人养老金 口座への拠出金",
+      "notAllowed": "その他の年金商品"
+    },
+    "cn_illness": {
+      "allowed": "公的保険の対象一覧にある費用の自己負担分\n本人・配偶者・18 歳未満の子どもについて 1 人ずつ申請",
+      "notAllowed": "一覧にない項目\n親の医療費"
+    },
+    "cn_health_insurance": {
+      "allowed": "税制優遇識別コード（税优识别码）のある契約",
+      "notAllowed": "その他の医療保険"
+    },
+    "cn_annuity": {
+      "allowed": "企業年金・職業年金の本人負担分（市の平均賃金の 3 倍までの給与が対象）",
+      "notAllowed": "勤務先の負担分"
+    },
+    "cn_donations": {
+      "allowed": "認定慈善団体または政府機関を通じた領収書のある寄付",
+      "notAllowed": "個人への直接の寄付"
+    },
+    "nz_earner": {
+      "allowed": "中所得で家族向け税額控除や給付金を受けていない方",
+      "notAllowed": ""
+    },
+    "nz_donations": {
+      "allowed": "学校・幼稚園・教会・認定慈善団体への 1 回 $5 以上の寄付\n納める税金がなくても支給",
+      "notAllowed": "学費・受講料・抽選券・物品\n給与天引きによる寄付"
+    },
+    "nz_family_boost": {
+      "allowed": "認可幼児教育施設の利用料を四半期ごとに申請",
+      "notAllowed": "Childcare Subsidy で賄った分\n施設への寄付"
+    },
+    "nz_income_protection": {
+      "allowed": "受け取る保険金が課税対象の保障",
+      "notAllowed": "生命保険"
+    },
+    "nz_tax_agent": {
+      "allowed": "申告書の作成料\nInland Revenue に支払った利息",
+      "notAllowed": "罰金"
+    },
+    "nz_investment_costs": {
+      "allowed": "株式購入用ローンの利息\n利息や配当にかかる手数料",
+      "notAllowed": "銀行手数料・住宅ローン利息"
+    },
+    "nz_imputation": {
+      "allowed": "その他の所得にも含めたニュージーランドの配当に対する税額控除",
+      "notAllowed": "国外からの配当"
+    },
+    "jp_disaster": {
+      "allowed": "風水害・地震・雪害から 1 年以内のがれきの撤去費や修繕費",
+      "notAllowed": "保険で賄った分"
+    },
+    "th_gpf": {
+      "allowed": "公務員としての本人の拠出金（กบข.）",
+      "notAllowed": "政府の拠出金"
+    },
+    "th_spouse_life": {
+      "allowed": "年間を通じて婚姻関係にある無収入の配偶者の保険で、保険期間が 10 年以上のもの",
+      "notAllowed": "収入のある配偶者の分（配偶者本人が申請）"
+    },
+    "de_spouse_work": {
+      "allowed": "合算申告する配偶者の通勤費・在宅勤務日数・業務用機器・研修費",
+      "notAllowed": "専用欄のある本人の経費"
+    },
+    "de_riester": {
+      "allowed": "国の手当を除く本人の拠出金",
+      "notAllowed": "認定証のない契約\n基礎年金（Rürup）"
+    },
+    "pl_internet_last": {
+      "allowed": "2026 年分で初めて申請した方の自宅や携帯のインターネット料金（請求書あり）",
+      "notAllowed": "初回の申請（制度終了のため）\nルーターと設置費"
+    },
+    "fr_spouse_costs": {
+      "allowed": "所定の計算表に基づく通勤費\n外食費・仕事着・研修費",
+      "notAllowed": "理由なく片道 40 km を超える分\n勤務先から払い戻された分"
+    },
+    "mx_subsidy": {
+      "allowed": "低賃金のため給与明細に補助金の記載がある月",
+      "notAllowed": "給与が高い月"
+    },
+    "mx_business_income": {
+      "allowed": "CFDI のある報酬と売上",
+      "notAllowed": "専用の申告書がある RESICO の所得"
+    },
+    "ph_donations_full": {
+      "allowed": "政府の優先事業\n年内に寄付金を使う認定 NGO",
+      "notAllowed": "認定慈善団体へのその他の寄付"
+    },
+    "es_disabled_family": {
+      "allowed": "就労中または給付受給中に、障害証明書のある子どもや親 1 人ごとに適用\n納める税金がなくても支給",
+      "notAllowed": ""
+    },
+    "us_scholarship": {
+      "allowed": "居住州の一覧にある奨学金団体への現金寄付",
+      "notAllowed": "制度に参加していない州での寄付\n寄付控除も申請した同じ寄付"
+    },
+    "id_borne": {
+      "allowed": "対象業種で月給 Rp10,000,000 以下の方\n勤務先が給与に加算",
+      "notAllowed": ""
+    },
+    "kr_insurance_disabled": {
+      "allowed": "本人または扶養家族の障害者専用保険",
+      "notAllowed": "上の項目に計上済みの同じ保険料"
+    },
+    "kr_religious": {
+      "allowed": "教会・寺院・その他の宗教団体",
+      "notAllowed": "領収書のない献金"
+    },
+    "se_rental_income": {
+      "allowed": "自宅や別荘の家賃収入のうち 40,000 kr と家賃収入の 5 分の 1 が非課税",
+      "notAllowed": "5 分の 1 の代わりに月額管理費を差し引く協同組合住宅"
+    },
+    "ie_widowed_parent": {
+      "allowed": "子どもと同居する親が配偶者と死別した後の 5 年間",
+      "notAllowed": ""
+    },
+    "it_pay_bonus": {
+      "allowed": "勤務先から支給されなかった従業員\n納める税金がなくても支給",
+      "notAllowed": ""
+    },
+    "de_alimony": {
+      "allowed": "元配偶者が Anlage U で同意した扶養料\nこれに加えて元配偶者のために支払った健康保険料",
+      "notAllowed": "子どもの養育費\n一括払い"
+    },
+    "it_alimony": {
+      "allowed": "裁判所が定めた定期的な支払い",
+      "notAllowed": "子どもの養育費\n一括払い"
+    },
+    "it_disabled_care": {
+      "allowed": "本人や近親者のために看護師・療法士・介護職員に支払った費用",
+      "notAllowed": "薬代・診療費（医療費に該当）"
+    },
+    "it_music": {
+      "allowed": "5-18 歳の子どもの音楽院・合唱団・楽団・登録音楽学校の費用",
+      "notAllowed": "個人レッスン\n所得が €36,000 を超える場合"
+    },
+    "it_agent": {
+      "allowed": "主な住まいを購入した際の手数料",
+      "notAllowed": "貸している住宅や第二の住まい"
+    },
+    "it_funeral": {
+      "allowed": "故人との関係を問わず、1 人ごとの上限までの葬儀費用",
+      "notAllowed": "生前に購入した墓"
+    },
+    "it_aids": {
+      "allowed": "車いす・昇降機・生活を補助する電話やパソコン",
+      "notAllowed": "住宅改修としても申請する工事"
+    },
+    "ca_caregiver": {
+      "allowed": "障害のある子ども、または扶養している成人の親族\n州独自の控除がある場合も、ここでは計算しません",
+      "notAllowed": ""
+    },
+    "any_business_income": {
+      "allowed": "顧客からの入金・売上・手数料収入\n年内に事業で得た収入のすべて",
+      "notAllowed": "本人の給与\n借入金や自分で出資した資金"
+    },
+    "any_business_expense": {
+      "allowed": "事業のためだけに支出した費用\nソフトウェア・消耗品・広告・顧客先への交通費",
+      "notAllowed": "私的な支出\n罰金"
+    },
+    "any_rental_income": {
+      "allowed": "年内に受け取った家賃",
+      "notAllowed": "返還する敷金・保証金\n物件の売却代金"
+    },
+    "any_rental_expense": {
+      "allowed": "修繕費・保険料・固定資産税・仲介手数料",
+      "notAllowed": "ローン返済額（控除が認められる利息を除く）\n改良費"
+    }
+  },
+  "groups": {
+    "medical": "医療",
+    "epf_life": "EPF と生命保険",
+    "education": "教育",
+    "sports": "スポーツ",
+    "parents": "親",
+    "kr_retirement": "年金貯蓄と IRP",
+    "th_retirement": "老後のための積立",
+    "th_life": "生命保険と医療保険",
+    "mx_general": "共通の上限",
+    "tr_schooling": "教育費と医療費"
+  },
+  "groupNotes": {
+    "medical": {
+      "allowed": "重病治療および不妊治療（既婚夫婦）\nNPRA 登録の予防接種と歯科治療\n総合健診、メンタルヘルス、子どもの学習障害",
+      "notAllowed": "美容施術\n軽い風邪での通常の受診\n市販のサプリメントやビタミン剤"
+    },
+    "epf_life": {
+      "allowed": "EPF の強制・任意拠出\n生命保険またはファミリー・タカフルの保険料\n生命保険枠内の任意 EPF 追加拠出",
+      "notAllowed": "雇用主負担分の EPF 拠出\n医療専用または投資専用の保険\n親や兄弟姉妹のために支払った保険料"
+    },
+    "education": {
+      "allowed": "認定された高等教育・専門資格の学費（本人）\nJPK 認定のスキルアップおよび TVET プログラム\n認定講座（YA2027 以降は子どもの受講料も対象）",
+      "notAllowed": "未認定の教育機関や趣味の教室\n書籍・ノート PC・受験のための旅費\n雇用主から補助・精算された受講料"
+    },
+    "sports": {
+      "allowed": "スポーツ用品、ジム会費、コーチング\nコートやスポーツ施設の利用料\n公認大会の参加費（本人と家族）",
+      "notAllowed": "スポーツウェアや普段着\n原動機付き二輪自転車（電動バイク）\n非公認の親睦イベント"
+    },
+    "parents": {
+      "allowed": "マレーシア国内での親の医療・歯科治療\n介護者・介護施設・特別支援にかかる費用\n総合健康診断および予防接種",
+      "notAllowed": "マレーシア国外での治療や介護\n一般生活費や仕送り・小遣い\nビタミン剤、サプリメント、眼鏡"
+    },
+    "kr_retirement": {
+      "allowed": "年金貯蓄口座または IRP への本人の拠出金",
+      "notAllowed": "勤務先の負担分\n配偶者の口座"
+    },
+    "th_retirement": {
+      "allowed": "Provident Fund、GPF、RMF、National Savings Fund\n残りの枠は年金保険に利用可能",
+      "notAllowed": "勤務先の拠出金\n別枠の Thai ESG"
+    },
+    "th_life": {
+      "allowed": "本人の生命保険と、同じ上限枠に含まれる医療保険",
+      "notAllowed": "子どもの保険\n医療費"
+    },
+    "mx_general": {
+      "allowed": "医療費、眼鏡代、医療保険料、住宅ローン利息、スクールバス代、葬儀費用、寄付の合計に適用",
+      "notAllowed": "授業料、老後のための積立、障害に伴う費用には個別の上限あり"
+    },
+    "tr_schooling": {
+      "allowed": "合計で申告所得の 10% まで",
+      "notAllowed": "別枠の保険料"
+    }
+  }
+}

@@ -1910,7 +1910,7 @@ const en = {
     th_annuity: {
       title: 'Annuity insurance',
       allowed:
-        'Annuity policies of ten years or longer that pay from age 55\nIt first fills what life insurance leaves of its limit',
+        'Annuity policies of ten years or longer that pay from age 55\nThey first use up any room left under life insurance',
       not_allowed: 'Ordinary life insurance',
     },
     th_nsf: {
@@ -1952,7 +1952,7 @@ const en = {
     th_new_home: {
       title: 'Building a new home',
       allowed:
-        'A contract signed from 9 April 2024 to 31 December 2025, in the year the house is finished\nWhole millions of what you paid',
+        'A contract signed from 9 April 2024 to 31 December 2025, in the year the house is finished\nOnly the whole millions of the price count',
       not_allowed: 'Renovation\nContracts signed later',
     },
     th_art: {
@@ -2873,7 +2873,7 @@ const en = {
     de_energy: {
       title: 'Energy renovation',
       allowed:
-        'The full cost of insulation, windows or heating, again in each of three years\nYour own home, over 10 years old',
+        'The full cost of insulation, windows or heating: enter it again in each of the three years\nYour own home, over 10 years old',
       not_allowed: 'A home you let\nWork with public subsidies',
     },
     de_donations: {
@@ -2943,7 +2943,7 @@ const en = {
     fr_union: {
       title: 'Union dues',
       allowed: 'Employee and pensioner unions',
-      not_allowed: 'Together with actual work costs, where dues are one of them',
+      not_allowed: 'Dues you already count under actual work costs',
     },
     fr_sme: {
       title: 'Shares in small companies',
@@ -3228,17 +3228,17 @@ const en = {
     it_renovation: {
       title: 'Renovation, main home',
       allowed:
-        'The full cost of the works, again in each of the ten years\nPaid by the special transfer (bonifico parlante)',
+        'The full cost of the works: enter it again in each of the ten years\nPaid by the special transfer (bonifico parlante)',
       not_allowed: 'Ordinary upkeep of your own flat\nCash and cards',
     },
     it_renovation_other: {
       title: 'Renovation, other homes',
-      allowed: 'The full cost of the works, again in each of the ten years',
+      allowed: 'The full cost of the works: enter it again in each of the ten years',
       not_allowed: 'Ordinary upkeep of your own flat\nCash and cards',
     },
     it_furniture: {
       title: 'Furniture & appliances',
-      allowed: 'Bought for a home you renovate, in full, again in each of the ten years',
+      allowed: 'Bought for a home you renovate: enter the full cost again in each of the ten years',
       not_allowed: 'Without a renovation\nCash',
     },
     it_school: {
@@ -3632,7 +3632,7 @@ const en = {
       title: 'Pension savings',
       allowed: 'Your own pension policy or IPS account',
       not_allowed:
-        'Savings in an ISK\nMore than your business allows, if your employer pays into a pension',
+        'Savings in an ISK\nMore than a share of your business profit, when a job pays into a pension for you',
     },
     se_support: {
       title: 'Support for a former spouse',
@@ -3698,7 +3698,7 @@ const en = {
     },
     no_young: {
       title: 'Job deduction for the young',
-      allowed: 'People drawn for the trial, less at higher pay',
+      allowed: 'Young people chosen by lot for the trial, less at higher pay',
     },
     no_pension: {
       title: 'Pension credit',
@@ -3882,7 +3882,8 @@ const en = {
     },
     tr_rent_free: {
       title: 'Tax-free rent',
-      allowed: 'Rent for a home, once per person\nNot for a shop or an office',
+      allowed:
+        'Rent from homes you let, one amount a year for all of them\nNot for a shop or an office',
     },
     tr_rent_costs: {
       title: 'Flat costs of rent',
@@ -4419,7 +4420,8 @@ const en = {
     },
     it_pay_bonus: {
       title: 'Bonuses for lower pay',
-      allowed: 'Employees whose employer did not pay them\nPaid out even when you owe no tax',
+      allowed:
+        'Employees who did not get these bonuses in their pay\nPaid out even when you owe no tax',
     },
     de_alimony: {
       title: 'Support for a former spouse',

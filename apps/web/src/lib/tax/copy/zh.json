@@ -1,0 +1,3413 @@
+{
+  "formName": "{{form}}表格",
+  "disclaimer": "仅为估算，依据 {{authority}} 公布的规定。税务减免功能不会替你报税，也不能取代专业意见。",
+  "deadlines": {
+    "instalment": "第 {{n}} 期（共 {{count}} 期）",
+    "interim": "中期缴款",
+    "th_half_year": "半年度报税表（ภ.ง.ด.94）",
+    "vn_rent_return": "租金报税表（01/BĐS）",
+    "vn_employer": "由雇主代你办理汇算",
+    "vn_business_return": "经营报税表（02/CNKD-TNCN）"
+  },
+  "deductions": "扣除额",
+  "sections": {
+    "income": "你的收入",
+    "more": "更多减免",
+    "automatic": "自动",
+    "spending": "你的支出",
+    "statements": "结单与供款",
+    "business": "生意与租金",
+    "adjustments": "捐款与天课",
+    "sg_adjustments": "捐款与回扣",
+    "donations": "捐款"
+  },
+  "sectionNotes": {
+    "income": "根据档案中的收入方式显示。轻点一行即可添加。",
+    "more": "较少用到的减免。添加适用于你的项目。",
+    "spending": "保留收据。点选任一减免项，查看哪些可申报、哪些不可。",
+    "statements": "使用年度结单或薪资单。无需收据。",
+    "business": "保留发票和收据；私人及资本性开支不计入。",
+    "adjustments": "需要正式收据。可减少应课税收入或税款。",
+    "sg_adjustments": "认可 IPC 捐款（250% 扣税）及家长税务回扣。",
+    "automatic": "根据你的档案答案自动计入。无需添加。",
+    "donations": "请保留每笔捐款的正式收据。"
+  },
+  "lines": {
+    "individual": "个人",
+    "disabled_self": "残障个人",
+    "spouse": "配偶",
+    "alimony": "前妻赡养费",
+    "disabled_spouse": "残障配偶",
+    "children": "子女",
+    "epf": "EPF 公积金",
+    "life_insurance": "人寿保险与 takaful",
+    "prs": "私人退休计划",
+    "edu_med_insurance": "教育与医药保险",
+    "socso": "SOCSO 与 EIS",
+    "lindung": "PERKESO LINDUNG 自愿计划",
+    "sspn": "SSPN 储蓄",
+    "medical_serious": "严重疾病",
+    "fertility": "生育治疗",
+    "vaccination": "疫苗接种",
+    "dental": "牙科",
+    "checkup": "体检与心理健康",
+    "learning_disability": "学习障碍（孩子）",
+    "postnatal": "产后护理",
+    "breastfeeding": "哺乳器材",
+    "breastfeeding_medical": "哺乳器材",
+    "parents_medical": "父母的医药与看护",
+    "parents_medical_2027": "父母的医药与看护",
+    "parents_checkup": "父母的体检与疫苗",
+    "disability_equipment": "残障辅助器材",
+    "education": "教育费（本人）",
+    "education_2027": "教育费（本人）",
+    "upskilling": "技能提升课程",
+    "education_tvet": "TVET 课程",
+    "education_course": "课程与孩子补习",
+    "lifestyle": "生活方式",
+    "lifestyle_2027": "生活方式",
+    "sports": "体育",
+    "sports_shoes": "运动鞋",
+    "tourism": "国内旅游",
+    "childcare": "托儿费",
+    "sustainability": "电动车充电与环保家居",
+    "home_loan_interest": "首间房屋贷款利息",
+    "business_income": "生意收入",
+    "business_expense": "生意开销",
+    "rental_income": "租金收入",
+    "rental_expense": "租金开销",
+    "donations": "捐给认可机构",
+    "donations_government": "捐给政府",
+    "zakat": "天课与 fitrah",
+    "sg_earned_income": "劳动收入",
+    "sg_spouse": "配偶",
+    "sg_spouse_disabled": "配偶（残障）",
+    "sg_children": "合格及残障子女",
+    "sg_wmcr": "在职母亲子女减免",
+    "sg_wmcr_percent": "在职母亲子女减免",
+    "sg_wmcr_mixed": "在职母亲子女减免",
+    "sg_grandparent_caregiver": "祖父母看护者",
+    "sg_parents": "父母减免",
+    "sg_disabled_siblings": "兄弟姐妹减免（残障）",
+    "sg_nsman": "战备军人减免",
+    "sg_cpf_employee": "CPF（雇员）",
+    "sg_cpf_self_employed": "CPF 与 MediSave（自雇人士）",
+    "sg_cpf_topup_self": "CPF 现金填补（本人）",
+    "sg_cpf_topup_family": "CPF 现金填补（家人）",
+    "sg_srs": "SRS 供款",
+    "sg_life_insurance": "人寿保险",
+    "sg_employment_expense": "受雇开销",
+    "sg_rental_expense": "租金开销",
+    "sg_donations": "捐款（250% 扣税）",
+    "sg_ptr": "家长税务回扣",
+    "hk_basic": "基本免税额",
+    "hk_married": "已婚人士免税额",
+    "hk_child": "子女免税额",
+    "hk_single_parent": "单亲免税额",
+    "hk_parent": "供养父母及供养祖父母或外祖父母免税额",
+    "hk_sibling": "供养兄弟姊妹免税额",
+    "hk_disabled": "伤残人士免税额",
+    "hk_disabled_dependant": "伤残受养人免税额",
+    "hk_education": "个人进修开支",
+    "hk_rent": "住宅租金",
+    "hk_home_loan": "居所贷款利息",
+    "hk_mpf": "强积金强制性供款",
+    "hk_vhis": "自愿医保计划（VHIS）合资格保费",
+    "hk_annuity": "合资格年金保费及可扣税自愿性供款",
+    "hk_care_home": "长者住宿照顾开支",
+    "hk_fertility": "辅助生育服务开支",
+    "hk_work_costs": "受雇工作的支出及开支",
+    "hk_let_interest": "为赚取租金收入而支付的利息",
+    "hk_rental_expense": "差饷及不能追回的租金",
+    "hk_donations": "认可慈善捐款",
+    "vn_self": "本人扣除额",
+    "vn_dependants": "受供养人",
+    "vn_insurance": "强制保险",
+    "vn_medical": "医疗费",
+    "vn_tuition": "学费",
+    "vn_pension_life": "养老与人寿保险",
+    "vn_voluntary_insurance": "自愿参加的公共保险",
+    "vn_charity": "捐款",
+    "vn_hardship": "灾害与重大疾病",
+    "kr_employment": "劳动所得扣除",
+    "kr_people": "你和家人",
+    "kr_family_credit": "子女与婚姻",
+    "kr_pension": "国民年金",
+    "kr_social": "医疗与就业保险",
+    "kr_credit_card": "信用卡",
+    "kr_debit_card": "借记卡与现金收据",
+    "kr_culture": "文化与体育",
+    "kr_market": "传统市场",
+    "kr_transport": "公共交通",
+    "kr_housing_savings": "住房认购储蓄",
+    "kr_jeonse": "全租房押金贷款",
+    "kr_mortgage": "房贷利息",
+    "kr_rent": "月租金",
+    "kr_umbrella": "Yellow Umbrella",
+    "kr_growth_fund": "国民成长基金",
+    "kr_medical_self": "医疗费：本人、年满 65 岁者及幼儿",
+    "kr_medical_family": "医疗费：其他家人",
+    "kr_fertility": "生育治疗",
+    "kr_education_self": "本人教育费",
+    "kr_education_school": "中小学与学前教育",
+    "kr_education_university": "子女大学学费",
+    "kr_insurance": "保险",
+    "kr_pension_savings": "养老储蓄",
+    "kr_irp": "个人退休账户（IRP）",
+    "kr_donations": "捐款",
+    "kr_hometown": "故乡捐款",
+    "kr_political": "政治捐款",
+    "th_expenses": "受雇开销",
+    "th_senior": "年满 65 岁或有残障",
+    "th_self": "个人免税额",
+    "th_spouse": "配偶",
+    "th_children": "子女",
+    "th_parents": "父母",
+    "th_disabled": "残障受供养人",
+    "th_social": "社会保险",
+    "th_provident_fund": "公积金",
+    "th_life": "人寿保险",
+    "th_health": "医疗保险",
+    "th_parents_health": "父母医疗保险",
+    "th_rmf": "RMF",
+    "th_annuity": "年金保险",
+    "th_nsf": "National Savings Fund",
+    "th_thai_esg": "Thai ESG",
+    "th_mortgage": "住房贷款利息",
+    "th_maternity": "产前保健与分娩",
+    "th_solar": "屋顶太阳能",
+    "th_flood_home": "水灾修缮：住房",
+    "th_flood_car": "水灾维修：车辆",
+    "th_new_home": "新建住房",
+    "th_art": "泰国艺术品",
+    "th_political": "政党捐款",
+    "th_donations_double": "加倍扣除的捐款",
+    "th_donations": "其他捐款",
+    "jp_employment": "工资所得扣除",
+    "jp_basic": "基础扣除",
+    "jp_spouse": "配偶",
+    "jp_relatives": "受扶养亲属",
+    "jp_disability": "残障",
+    "jp_alone": "单亲家长或寡妇",
+    "jp_working_student": "勤工俭学",
+    "jp_social": "社会保险",
+    "jp_ideco": "iDeCo",
+    "jp_mutual_aid": "小型企业互助金",
+    "jp_life": "人寿保险",
+    "jp_life_medical": "医疗与护理保险",
+    "jp_life_pension": "个人年金保险",
+    "jp_earthquake": "地震保险",
+    "jp_medical": "医疗费",
+    "jp_self_medication": "自行用药",
+    "jp_casualty": "灾害与盗窃",
+    "jp_donations": "故乡纳税及其他捐款",
+    "jp_npo": "向认证非营利组织捐款",
+    "jp_home_loan": "住房贷款税额抵免",
+    "tw_interest": "银行利息",
+    "tw_dividends": "股利",
+    "tw_exemption": "免税额",
+    "tw_standard": "标准扣除额",
+    "tw_salary": "薪资所得特别扣除额",
+    "tw_savings": "储蓄投资特别扣除额",
+    "tw_disability": "身心障碍特别扣除额",
+    "tw_preschool": "幼儿学前特别扣除额",
+    "tw_care": "长期照顾特别扣除额",
+    "tw_living": "基本生活费差额",
+    "tw_rent": "房屋租金支出特别扣除额",
+    "tw_tuition": "教育学费特别扣除额",
+    "tw_social": "全民健保费、劳保费",
+    "tw_insurance": "人身保险费",
+    "tw_medical": "医药及生育费",
+    "tw_mortgage": "自用住宅购屋借款利息",
+    "tw_disaster": "灾害损失",
+    "tw_charity": "一般捐赠",
+    "tw_government": "对政府之捐献",
+    "tw_political": "政治献金",
+    "gb_interest": "储蓄利息",
+    "gb_dividends": "股息",
+    "gb_personal": "个人免税额",
+    "gb_marriage": "Marriage Allowance",
+    "gb_blind": "盲人免税额",
+    "gb_subscriptions": "专业团体费用",
+    "gb_uniform": "制服与工具",
+    "gb_mileage": "公务行车里程",
+    "gb_travel": "公务差旅与设备",
+    "gb_home_working": "居家办公",
+    "gb_pension": "养老金供款",
+    "gb_pension_gross": "未享减免的养老金供款",
+    "gb_finance": "房东贷款利息",
+    "gb_eis": "EIS 股票",
+    "gb_seis": "SEIS 股票",
+    "gb_vct": "VCT 股票",
+    "gb_gift_aid": "Gift Aid 捐款",
+    "gb_shares": "向慈善机构捐赠股票或土地",
+    "ie_dividends": "股息",
+    "ie_personal": "个人税额抵免",
+    "ie_work_credit": "雇员与劳动所得税额抵免",
+    "ie_widowed": "丧偶人士税额抵免",
+    "ie_single_parent": "单亲家长税额抵免",
+    "ie_home_carer": "居家照顾者税额抵免",
+    "ie_incapacitated": "无自立能力的子女",
+    "ie_relatives": "受供养亲属",
+    "ie_age": "长者税额抵免",
+    "ie_blind": "盲人税额抵免",
+    "ie_landlord": "Rental Income Relief",
+    "ie_health": "医疗费",
+    "ie_rent": "租金",
+    "ie_tuition": "大学费用",
+    "ie_mortgage": "房贷利息",
+    "ie_employer_insurance": "雇主提供的医疗保险",
+    "ie_pension": "养老金供款",
+    "ie_flat_rate": "定额开销",
+    "ie_remote": "居家办公",
+    "ie_work_costs": "其他工作开销",
+    "ie_nursing_home": "护理院",
+    "ie_carer": "雇用护理人员",
+    "ie_income_protection": "收入保障保险",
+    "ie_maintenance": "赡养费",
+    "us_interest": "利息与普通股息",
+    "us_dividends": "合格股息与长期资本利得",
+    "us_standard": "标准扣除额",
+    "us_senior": "长者扣除额",
+    "us_se_half": "自雇税的一半",
+    "us_qbi": "经营所得扣除",
+    "us_children": "子女税额抵免",
+    "us_earned_income": "劳动所得税额抵免",
+    "us_charity": "捐款",
+    "us_goods": "实物捐赠",
+    "us_mortgage": "房贷利息",
+    "us_salt": "州税与地方税",
+    "us_medical": "医疗费",
+    "us_ira": "传统 IRA",
+    "us_student_loan": "助学贷款利息",
+    "us_hsa": "健康储蓄账户",
+    "us_educator": "教育工作者开销",
+    "us_se_health": "自雇人士医疗保险",
+    "us_se_pension": "SEP 或个人退休计划",
+    "us_overtime": "加班费",
+    "us_tips": "小费",
+    "us_car_loan": "车贷利息",
+    "us_child_care": "子女及受扶养人照护",
+    "us_college": "大学前四年",
+    "us_learning": "其他课程",
+    "us_saver": "储蓄者税额抵免",
+    "au_standard": "标准扣除额",
+    "au_low_income": "低收入税额抵免",
+    "au_worker": "澳大利亚劳动者税额抵免",
+    "au_senior": "长者及养老金领取者税额抵免",
+    "au_small_business": "小企业税额抵免",
+    "au_zone": "地区税额抵免",
+    "au_home": "居家办公",
+    "au_car": "公务用车",
+    "au_travel": "公务差旅",
+    "au_clothing": "工作服与洗衣费",
+    "au_study": "工作相关课程",
+    "au_tools": "工具、电话及其他开销",
+    "au_union": "工会与专业团体会费",
+    "au_tax_agent": "税务代理",
+    "au_super": "个人退休金供款",
+    "au_income_protection": "收入保障保险",
+    "au_investment_costs": "投资开销",
+    "au_donations": "捐款",
+    "au_political": "政治捐款",
+    "au_spouse_super": "配偶退休金供款",
+    "au_benefits": "政府福利金",
+    "au_private_health": "私人医疗保险",
+    "au_franking": "股息所附的公司税抵免",
+    "ca_basic": "基本个人免税额",
+    "ca_employment": "加拿大就业抵免额",
+    "ca_contributions": "CPP 与 EI",
+    "ca_cpp": "CPP 增强供款",
+    "ca_spouse": "配偶抵免额",
+    "ca_eligible": "合资格受供养人",
+    "ca_age": "年龄抵免额",
+    "ca_pension": "养老金抵免额",
+    "ca_disability": "残障抵免额",
+    "ca_saskatchewan": "萨斯喀彻温省家庭抵免额",
+    "ca_home_buyers": "购房者抵免额",
+    "ca_workers_benefit": "劳工福利金",
+    "ca_rrsp": "RRSP",
+    "ca_fhsa": "首次购房储蓄账户",
+    "ca_child_care": "托儿费",
+    "ca_union": "工会与专业团体会费",
+    "ca_home_office": "居家办公",
+    "ca_moving": "因工作搬迁",
+    "ca_investment_costs": "投资开销",
+    "ca_medical": "医疗费",
+    "ca_training": "加拿大培训税额抵免",
+    "ca_tuition": "学费",
+    "ca_student_loan": "助学贷款利息",
+    "ca_accessibility": "住房无障碍改造",
+    "ca_dividends": "股息税额抵免",
+    "ca_educator": "教学用品",
+    "ca_support_worker": "个人护理员税额抵免",
+    "ca_donations": "捐款",
+    "ca_political": "政治捐款",
+    "de_work_lump": "雇员定额扣除",
+    "de_special_lump": "特别开支定额扣除",
+    "de_single_parent": "单亲家长减免",
+    "de_disability": "残障定额扣除",
+    "de_carer": "照顾者定额扣除",
+    "de_students": "接受培训的子女",
+    "de_children": "子女免税额",
+    "de_commute": "通勤",
+    "de_home_office": "居家办公",
+    "de_work_costs": "工作设备与课程",
+    "de_second_home": "因工作另租住房",
+    "de_union": "工会会费",
+    "de_pension": "法定养老保险费",
+    "de_basisrente": "Basisrente（Rürup）",
+    "de_health": "医疗保险",
+    "de_care": "护理保险",
+    "de_insurance": "其他保险",
+    "de_church_tax": "已缴教会税",
+    "de_childcare": "托儿费",
+    "de_school": "学费",
+    "de_first_training": "首次攻读学位或接受培训",
+    "de_medical": "医疗费",
+    "de_support": "供养亲属",
+    "de_household": "家政服务",
+    "de_craftsmen": "工匠服务",
+    "de_energy": "节能改造",
+    "de_donations": "捐款",
+    "de_party": "政党捐款",
+    "fr_ten": "工作开销扣除 10%",
+    "fr_pension_ten": "养老金扣除 10%",
+    "fr_elder": "超过 65 岁或有残障",
+    "fr_family": "家庭份额",
+    "fr_rebate": "低税额减免",
+    "fr_real_costs": "实际工作开销",
+    "fr_home_help": "家政服务",
+    "fr_childcare": "在外托儿",
+    "fr_plan": "退休储蓄计划（PER）",
+    "fr_maintenance": "扶养费",
+    "fr_adult_child": "供养成年子女",
+    "fr_union": "工会会费",
+    "fr_sme": "小企业股票",
+    "fr_gifts_aid": "向救助机构捐款",
+    "fr_gifts": "其他捐款",
+    "fr_party": "政党",
+    "fr_care_home": "护理院",
+    "nl_general": "一般税额抵免",
+    "nl_labour": "劳动税额抵免",
+    "nl_parent": "在职家长税额抵免",
+    "nl_elderly": "长者税额抵免",
+    "nl_elderly_single": "单身长者税额抵免",
+    "nl_self_employed": "自雇人士扣除",
+    "nl_small_business": "小企业免税额",
+    "nl_mortgage": "房贷利息",
+    "nl_commute": "公共交通通勤",
+    "nl_annuity": "私人养老金（lijfrente）",
+    "nl_disability": "失能保险",
+    "nl_medical": "医疗与牙科",
+    "nl_medicine": "药品、辅助器具与交通",
+    "nl_gifts": "一次性捐款",
+    "nl_gifts_periodic": "按契约捐款",
+    "nl_alimony": "配偶赡养费",
+    "nl_weekend_care": "在家照顾残障亲属",
+    "es_savings": "利息、股息与收益",
+    "es_flat_costs": "工作开销定额扣除",
+    "es_work_cut": "低薪减免",
+    "es_joint": "联合报税",
+    "es_minimum": "个人及家庭最低免税额",
+    "es_low_wage": "低薪税额抵免",
+    "es_maternity": "母亲税额抵免",
+    "es_large_family": "多子女家庭税额抵免",
+    "es_social": "社会保险",
+    "es_union": "工会会费",
+    "es_college": "专业公会会费",
+    "es_legal": "与雇主诉讼的费用",
+    "es_pension": "养老金计划",
+    "es_company_plan": "企业养老金计划",
+    "es_maintenance": "前配偶赡养费",
+    "es_rent": "租金",
+    "es_insulation": "隔热保温工程",
+    "es_energy": "节能改造",
+    "es_building": "整栋楼改造",
+    "es_solar": "太阳能板",
+    "es_electric_car": "电动汽车",
+    "es_charger": "充电桩",
+    "es_startup": "初创企业股票",
+    "es_old_mortgage": "2013 年前购买的住房",
+    "es_donations": "捐款",
+    "es_party": "党费",
+    "es_regional": "自治区税额抵免",
+    "es_nursery": "托儿所",
+    "it_work": "工作或养老金税额抵免",
+    "it_wedge": "雇员额外税额抵免",
+    "it_spouse": "配偶",
+    "it_children": "21 至 29 岁的子女",
+    "it_parents": "同住的父母",
+    "it_tenant": "租户税额抵免",
+    "it_medical": "医疗费",
+    "it_mortgage": "房贷利息",
+    "it_renovation": "主要住所翻修",
+    "it_renovation_other": "其他住房翻修",
+    "it_furniture": "家具与家电",
+    "it_school": "学校费用",
+    "it_creche": "托儿所",
+    "it_sport": "子女运动开销",
+    "it_university": "大学",
+    "it_student_rent": "学生租金",
+    "it_transport": "交通月票与年票",
+    "it_insurance": "人寿与意外保险",
+    "it_vet": "兽医费",
+    "it_carer": "护理人员",
+    "it_donations": "捐款",
+    "it_volunteers": "志愿服务组织",
+    "it_aid": "救灾与人道援助",
+    "it_party": "政党",
+    "it_pension_fund": "养老基金",
+    "it_contributions": "社保供款",
+    "it_domestic": "家政人员",
+    "it_church": "教会",
+    "pt_specific": "专项扣除",
+    "pt_subsistence": "最低生活保障额",
+    "pt_jovem": "IRS Jovem",
+    "pt_children": "子女",
+    "pt_parents": "同住的父母",
+    "pt_disability": "残障",
+    "pt_general": "日常开销",
+    "pt_health": "医疗",
+    "pt_education": "教育",
+    "pt_student_rent": "学生租金",
+    "pt_rent": "租金",
+    "pt_loan": "房贷利息",
+    "pt_invoice_vat": "发票上的增值税",
+    "pt_ppr": "退休储蓄（PPR）",
+    "pt_care_home": "护理院",
+    "pt_alimony": "子女抚养费与配偶赡养费",
+    "pt_domestic": "家政人员",
+    "pt_donations": "捐款",
+    "pt_disability_education": "残障人士教育",
+    "pt_union": "工会会费",
+    "pt_order": "专业公会",
+    "pt_self_social": "经营社保供款",
+    "id_free": "免税额（PTKP）",
+    "id_job": "工作开销",
+    "id_pension": "JHT 与 JP",
+    "id_own_pension": "自行缴纳的养老金",
+    "id_zakat": "天课",
+    "id_religious": "强制性宗教捐款",
+    "ph_pera": "PERA",
+    "ph_bonus": "第 13 个月薪水与奖金",
+    "ph_contributions": "SSS、PhilHealth 与 Pag-IBIG",
+    "ph_union": "工会会费",
+    "ph_small_benefits": "小额福利",
+    "ph_donations": "捐款",
+    "ph_standard": "标准扣除额",
+    "ph_flat_free": "免税销售额",
+    "pl_costs": "雇员开销",
+    "pl_free_pay": "免税薪水",
+    "pl_child_relief": "子女减免",
+    "pl_social": "社保供款",
+    "pl_own_social": "经营社保供款",
+    "pl_own_health": "医疗保险费",
+    "pl_author": "创作费用",
+    "pl_tickets": "交通通票",
+    "pl_union": "工会会费",
+    "pl_ikze": "IKZE",
+    "pl_internet": "网络费",
+    "pl_thermo": "住房节能工程",
+    "pl_rehab": "残障相关开销",
+    "pl_medicines": "残障人士药费",
+    "pl_mortgage": "旧房贷利息",
+    "pl_donations": "捐款",
+    "pl_church_care": "教会慈善服务",
+    "se_capital": "利息、股息与收益",
+    "se_basic": "基本免税额",
+    "se_job": "就业税额抵免",
+    "se_pension_fee": "养老金缴费抵免",
+    "se_earned": "劳动所得税额抵免",
+    "se_region": "地区减免",
+    "se_travel": "通勤",
+    "se_work_costs": "其他工作开销",
+    "se_away": "异地工作",
+    "se_business_trips": "公务出差",
+    "se_pension": "养老储蓄",
+    "se_support": "前配偶赡养费",
+    "se_interest": "贷款利息",
+    "se_unemployment": "失业保险基金",
+    "se_gifts": "捐款",
+    "se_rut": "家政服务（RUT）",
+    "se_rot": "住房修缮（ROT）",
+    "se_solar": "太阳能板",
+    "se_charger": "电池与充电桩",
+    "no_savings": "利息收入",
+    "no_dividends": "股息与股票收益",
+    "no_allowance": "个人免税额",
+    "no_flat": "最低扣除额",
+    "no_north": "北部地区扣除",
+    "no_young": "青年就业扣除",
+    "no_pension": "养老金税额抵免",
+    "no_interest": "贷款利息",
+    "no_childcare": "托儿费",
+    "no_ips": "养老储蓄（IPS）",
+    "no_donations": "捐款",
+    "no_work_costs": "实际工作开销",
+    "no_union": "工会会费",
+    "no_travel": "通勤与回家探亲",
+    "no_lodging": "因工作在外居住",
+    "no_work_pension": "单位养老金",
+    "no_bsu": "住房储蓄（BSU）",
+    "dk_savings": "利息收入",
+    "dk_dividends": "股息与股票收益",
+    "dk_personal": "个人免税额",
+    "dk_employment": "受雇所得扣除",
+    "dk_job": "工作扣除",
+    "dk_single_parent": "单亲家长扣除",
+    "dk_senior": "长者扣除",
+    "dk_pension_extra": "养老金额外扣除",
+    "dk_commute_extra": "额外通勤扣除",
+    "dk_interest_relief": "利息减免",
+    "dk_green": "绿色支票",
+    "dk_pension": "私人养老金（ratepension）",
+    "dk_interest": "贷款利息",
+    "dk_commuting": "通勤",
+    "dk_union": "工会会费",
+    "dk_akasse": "失业保险",
+    "dk_services": "家政服务",
+    "dk_renovation": "绿色改造",
+    "dk_exercise": "健身与音乐课程",
+    "dk_work_costs": "其他工作开销",
+    "dk_travel": "公务差旅与两地居住",
+    "dk_child_support": "子女抚养费",
+    "dk_spouse_support": "前配偶赡养费",
+    "dk_charity": "捐款",
+    "tr_contributions": "社会保险",
+    "tr_minimum_wage": "最低工资免税",
+    "tr_disability": "残障减免",
+    "tr_rent_free": "免税租金",
+    "tr_rent_costs": "租金定额费用扣除",
+    "tr_insurance": "医疗与人身保险",
+    "tr_life": "储蓄型人寿保险",
+    "tr_union": "工会会费",
+    "tr_education": "教育",
+    "tr_health": "医疗",
+    "tr_donations": "捐款",
+    "tr_donations_full": "不设上限的捐款",
+    "tr_bagkur": "Bağ-Kur",
+    "tr_export": "为境外客户提供服务",
+    "ua_rent": "已收租金",
+    "ua_rent_before": "2026 年 10 月 23 日前的租金",
+    "ua_benefit": "社会税收优惠（ПСП）",
+    "ua_education": "教育",
+    "ua_mortgage": "房贷利息",
+    "ua_life": "人寿保险与养老金",
+    "ua_life_family": "家人的人寿保险与养老金",
+    "ua_rent_home": "租金",
+    "ua_housing": "保障性住房",
+    "ua_fertility": "生育治疗",
+    "ua_adoption": "收养",
+    "ua_vehicle": "车辆改装",
+    "ua_donations": "捐款",
+    "br_flat": "统一比例扣除",
+    "br_dependants": "受供养人",
+    "br_senior": "年满 65 岁的养老金减免",
+    "br_reduction": "低收入减免",
+    "br_inss": "INSS",
+    "br_health": "医疗",
+    "br_education": "教育",
+    "br_pension": "私人养老金（PGBL）",
+    "br_alimony": "扶养费",
+    "br_funds": "儿童与老人基金及文化项目",
+    "br_sport": "体育项目",
+    "mx_exempt": "免税薪酬",
+    "mx_blind": "租金固定扣除 35%",
+    "mx_dividends": "股息",
+    "mx_predial": "房产税",
+    "mx_medical": "医疗费",
+    "mx_glasses": "眼镜",
+    "mx_insurance": "医疗保险",
+    "mx_mortgage": "房贷利息",
+    "mx_bus": "校车",
+    "mx_funeral": "丧葬费",
+    "mx_donations": "捐款",
+    "mx_tuition": "私立学校",
+    "mx_retirement": "退休储蓄",
+    "mx_savings": "特别储蓄账户",
+    "mx_disability": "残障相关开销",
+    "in_standard": "标准扣除额",
+    "in_repairs": "租金的 30%",
+    "in_disability": "残障",
+    "in_rebate": "税务回扣",
+    "in_savings": "储蓄与保险（80C）",
+    "in_rent": "租金",
+    "in_health": "医疗保险",
+    "in_health_parents": "父母医疗保险",
+    "in_home_loan": "住房贷款利息",
+    "in_municipal_tax": "市政税",
+    "in_let_interest": "出租住房贷款利息",
+    "in_nps": "额外 NPS 供款",
+    "in_nps_employer": "雇主 NPS 供款",
+    "in_education_loan": "助学贷款利息",
+    "in_deposit_interest": "存款利息",
+    "in_illness": "重大疾病",
+    "in_donations": "捐款",
+    "in_donations_full": "向国家基金捐款",
+    "in_professional_tax": "职业税",
+    "in_child_allowance": "子女津贴",
+    "cn_basic": "基本减除费用",
+    "cn_children": "3 岁以下婴幼儿照护及子女教育",
+    "cn_elders": "赡养老人（父母年满 60 周岁）",
+    "cn_rent": "住房租金",
+    "cn_loan": "首套住房贷款利息",
+    "cn_study": "继续教育",
+    "cn_bonus": "全年一次性奖金",
+    "cn_contributions": "专项扣除：三险一金",
+    "cn_pension": "个人养老金",
+    "cn_illness": "大病医疗",
+    "cn_health_insurance": "商业健康保险",
+    "cn_annuity": "年金",
+    "cn_donations": "公益慈善事业捐赠",
+    "nz_earner": "独立收入者税额抵免",
+    "nz_donations": "捐款",
+    "nz_family_boost": "FamilyBoost",
+    "nz_income_protection": "收入保障保险",
+    "nz_tax_agent": "税务代理",
+    "nz_investment_costs": "投资开销",
+    "nz_imputation": "股息所附的税额抵免",
+    "jp_disaster": "灾后清理",
+    "th_gpf": "政府养老基金（GPF）",
+    "th_spouse_life": "配偶人寿保险",
+    "de_spouse_work": "配偶的工作开销",
+    "de_riester": "Riester 合同",
+    "pl_internet_last": "网络费，第 2 年",
+    "fr_spouse_costs": "配偶的工作开销",
+    "mx_subsidy": "就业补贴",
+    "mx_business_income": "生意收入",
+    "ph_donations_full": "全额扣除的捐款",
+    "es_disabled_family": "残障家人",
+    "us_scholarship": "学校奖学金捐款",
+    "id_borne": "政府承担的税款",
+    "kr_insurance_disabled": "残障人士专属保险",
+    "kr_religious": "宗教捐款",
+    "se_rental_income": "租金",
+    "ie_widowed_parent": "丧偶家长税额抵免",
+    "it_pay_bonus": "低薪补贴",
+    "de_alimony": "前配偶赡养费",
+    "it_alimony": "前配偶赡养费",
+    "it_disabled_care": "残障护理",
+    "it_music": "子女音乐学习",
+    "it_agent": "房产中介",
+    "it_funeral": "丧葬费",
+    "it_aids": "残障辅助器具",
+    "ca_caregiver": "照护者抵免额",
+    "any_business_income": "生意收入",
+    "any_business_expense": "生意开销",
+    "any_rental_income": "租金收入",
+    "any_rental_expense": "租金开销"
+  },
+  "lineNotes": {
+    "individual": {
+      "allowed": "马来西亚税务居民（在马来西亚逗留 182 天及以上）\n每份报税表自动套用一次",
+      "notAllowed": "非居民（按固定 30% 课税，不享任何减免）"
+    },
+    "disabled_self": {
+      "allowed": "在 JKM 注册为 OKU 的个人\n在个人减免之外额外申报",
+      "notAllowed": "未持有 JKM OKU 卡的未注册残障情况"
+    },
+    "spouse": {
+      "allowed": "没有收入的合法配偶\n采用联合报税时的配偶",
+      "notAllowed": "在海外年收入超过 RM4,000 的配偶（残障除外）\n未婚伴侣，或收入单独评税的配偶"
+    },
+    "alimony": {
+      "allowed": "依法院命令支付给前妻的赡养费\n依正式离婚协议支付的款项",
+      "notAllowed": "无正式协议的自愿付款\n与配偶减免同时申报"
+    },
+    "disabled_spouse": {
+      "allowed": "在 JKM 注册为 OKU 的配偶\n在配偶减免之外额外申报",
+      "notAllowed": "未持有 JKM OKU 卡的未注册残障\n不符合配偶减免资格却单独申报"
+    },
+    "children": {
+      "allowed": "18 岁以下未婚子女\n18 岁以上全职就读大学预科、文凭或学位\n残障子女（不限年龄，在学者享更高额度）",
+      "notAllowed": "已婚子女或收入超过减免额的子女\n父母双方为同一孩子各申报全额减免"
+    },
+    "epf": {
+      "allowed": "EA表格上的强制雇员 EPF 供款\n自愿 EPF 供款（如 i-Saraan、自行供款）",
+      "notAllowed": "雇主的 EPF 份额\n代他人缴付的供款"
+    },
+    "life_insurance": {
+      "allowed": "人寿保险或家庭 takaful 保费（本人、配偶、子女）\n超出 EPF 项目上限的自愿 EPF 增存",
+      "notAllowed": "纯医疗或旅游保险保单\n为父母或兄弟姐妹投保的保单"
+    },
+    "prs": {
+      "allowed": "向认可私人退休计划（PRS）的供款\n认可的延期年金保费",
+      "notAllowed": "信托基金、股票或定期存款\n未经认可的私人储蓄计划"
+    },
+    "edu_med_insurance": {
+      "allowed": "医疗与健康保险（医药卡）\n本人、配偶或子女的教育保险",
+      "notAllowed": "旅游、汽车、房屋或个人意外保险\n承保父母或兄弟姐妹的保单"
+    },
+    "socso": {
+      "allowed": "雇员 SOCSO (PERKESO) 供款\n就业保险计划（EIS）供款",
+      "notAllowed": "雇主的 SOCSO 或 EIS 份额\n滞纳金或无关扣款"
+    },
+    "lindung": {
+      "allowed": "PERKESO LINDUNG 24 Jam 自愿供款\n非强制行业的 LINDUNG Kendiri 自愿供款",
+      "notAllowed": "强制性 SOCSO 或 LINDUNG Kendiri（请申报在 SOCSO 与 EIS 项下）\n私人个人意外保单"
+    },
+    "sspn": {
+      "allowed": "当年为孩子存入 SSPN 的净存款额\n用于高等教育的提款不会扣减额度",
+      "notAllowed": "提取作非教育用途的存款\n非该账户存款人却进行申报"
+    },
+    "medical_serious": {
+      "allowed": "经医生证明的严重疾病（癌症、心脏病、肾病、中风）\n住院、手术及专科药物（本人、配偶、子女）",
+      "notAllowed": "轻微病症的普通诊所看诊\n维他命、保健品或美容手术\n已由保险或雇主报销的金额"
+    },
+    "fertility": {
+      "allowed": "试管婴儿（IVF）、人工授精（IUI）及生育专科咨询\n本人或配偶的治疗（仅限已婚夫妇）",
+      "notAllowed": "未婚者的治疗\n未经证实的保健品或非医疗疗法\n已获报销的医疗费用"
+    },
+    "vaccination": {
+      "allowed": "NPRA 注册疫苗（流感、HPV、肝炎、肺炎球菌）\n本人、配偶或子女接种的疫苗",
+      "notAllowed": "未注册疫苗或非疫苗注射\n为父母支付的疫苗（请申报在父母的体检与疫苗）"
+    },
+    "dental": {
+      "allowed": "牙科检查、洗牙及抛光\n注册牙医提供的补牙、拔牙、根管治疗、假牙及牙套",
+      "notAllowed": "牙刷、牙膏或家用牙科套装\n保险或雇主已报销的金额"
+    },
+    "checkup": {
+      "allowed": "全面体检及验血或疾病筛查\n自我检测套装及持牌专科心理健康咨询",
+      "notAllowed": "因小感冒的单次诊所看诊\n无认证的人生教练或水疗养生配套"
+    },
+    "learning_disability": {
+      "allowed": "18 岁或以下孩子在马来西亚的评估与诊断\n早期干预及治疗（语言、职能、自闭症、ADHD）",
+      "notAllowed": "在马来西亚境外或 18 岁以上子女的服务\n常规学校补习或无认证家教"
+    },
+    "postnatal": {
+      "allowed": "注册月子中心的产后护理\n持牌上门产后护理或看护",
+      "notAllowed": "未注册保姆或家庭帮佣\n婴儿衣物、配方奶粉或日常杂货"
+    },
+    "breastfeeding": {
+      "allowed": "吸乳器套装、冰袋、储奶袋及保冷袋\n育有 2 岁或以下孩子的在职母亲（每 2 年一次）",
+      "notAllowed": "配方奶粉、奶瓶、消毒器或哺乳衣\n以丈夫名义联合报税"
+    },
+    "breastfeeding_medical": {
+      "allowed": "吸乳器套装、冰袋、储奶袋及保冷袋\n适用于 2 岁或以下孩子（计入医疗上限内）",
+      "notAllowed": "配方奶粉、奶瓶、消毒器或哺乳服\n为超过 2 岁的孩子申报"
+    },
+    "parents_medical": {
+      "allowed": "在马来西亚经医生证明的医疗、牙科及特殊需求照护\n为父母或祖父母聘请的注册看护或老人院",
+      "notAllowed": "在马来西亚境外或无医生证明的治疗\n日常家用、零用钱或保健品"
+    },
+    "parents_medical_2027": {
+      "allowed": "在马来西亚的医疗、牙科及特殊需求照护（医生证明）\n有收据的看护或疗养院费用（无需医生证明信）",
+      "notAllowed": "在马来西亚境外的治疗或照护\n一般生活开支、津贴或保健品"
+    },
+    "parents_checkup": {
+      "allowed": "为父母进行的全面体检及验血筛查\n父母在马来西亚接种的 NPRA 注册疫苗",
+      "notAllowed": "轻微病症的普通诊所看诊\n维他命、保健品或光学眼镜"
+    },
+    "disability_equipment": {
+      "allowed": "轮椅、助听器、义肢及洗肾机\n供在 JKM 注册为 OKU 的本人、配偶、子女或父母使用",
+      "notAllowed": "眼镜、隐形眼镜或普通家具\n未在 JKM 注册为 OKU 者使用的器材"
+    },
+    "education": {
+      "allowed": "法律、会计、伊斯兰金融、科技、职业或科学课程\n认可院校的任意领域硕士或博士课程（仅限本人）",
+      "notAllowed": "非合资格领域的学士学位（如艺术）\n为配偶或子女报读的课程\n书籍、手提电脑或雇主代付的学费"
+    },
+    "education_2027": {
+      "allowed": "从证书到博士的任意领域认可课程\n本人在认可院校缴付的学费",
+      "notAllowed": "非认可院校或兴趣班\n书籍、手提电脑、住宿或雇主代付的学费"
+    },
+    "upskilling": {
+      "allowed": "JPK 认可的技能提升及自我增值课程\n本人的正式课程费及工作坊",
+      "notAllowed": "无认证的线上视频或兴趣工作坊\n雇主资助或报销的课程"
+    },
+    "education_tvet": {
+      "allowed": "认可的 TVET 职业与技术课程\n本人或配偶修读的合资格课程",
+      "notAllowed": "未认可工作坊或儿童课程\n工具、交通或雇主报销的费用"
+    },
+    "education_course": {
+      "allowed": "本人或配偶的非工作相关课程或班级\n孩子的 STEM、艺术、语文或宗教班及补习",
+      "notAllowed": "常规学校学费（TASKA/TADIKA 请申报在托儿费）\n雇主付费培训或无收据私教课"
+    },
+    "lifestyle": {
+      "allowed": "书籍、电子书、期刊、杂志及报纸\n个人手机、电脑或平板\n本人名下的网络费用及自我提升课程",
+      "notAllowed": "用于业务的设备\n流媒体应用（Netflix、Spotify）及游戏\n配件、维修或延长保修"
+    },
+    "lifestyle_2027": {
+      "allowed": "书籍、个人手机、电脑或平板及家用网络\n本人名下的 AI 应用订阅\n持牌收容所领养宠物、兽医疫苗及结扎",
+      "notAllowed": "商用设备、配件或维修\n串流及娱乐订阅\n宠物食品、美容、玩具或向繁殖商购买宠物"
+    },
+    "sports": {
+      "allowed": "运动器材、健身房会籍及运动训练\n场地或运动设施租用\n认可比赛报名费（本人及家人）",
+      "notAllowed": "运动服、泳衣或日常运动鞋\n电动两轮自行车（e-bike）\n非认可的趣味跑或活动"
+    },
+    "sports_shoes": {
+      "allowed": "跑鞋、球场鞋及专用运动鞋\n供本人、配偶或子女使用",
+      "notAllowed": "休闲板鞋、皮鞋或凉鞋\n袜子、鞋垫或非运动鞋类"
+    },
+    "tourism": {
+      "allowed": "马来西亚景点门票（博物馆、动物园、主题乐园）\n国家公园及本地文化或艺术活动",
+      "notAllowed": "酒店、度假村、机票及汽油\n餐饮、纪念品或旅游配套\n海外景点"
+    },
+    "childcare": {
+      "allowed": "注册 TASKA 或 TADIKA 费用（6 岁或以下孩子）\n注册托儿所或接送中心费用（12 岁或以下孩子）",
+      "notAllowed": "未注册保姆、看护或家庭帮佣\n小学学费、校服或校车交通费\n分开报税时父母双方同时申报"
+    },
+    "sustainability": {
+      "allowed": "个人电动车充电器购买、安装、租赁或订阅\n家用厨余堆肥机及家用闭路电视",
+      "notAllowed": "商用或营业用途的电动车充电器及闭路电视\n太阳能板、冷气机或普通家电"
+    },
+    "home_loan_interest": {
+      "allowed": "首套住房贷款利息（2025-2027 年签署 SPA）\n自首次支付利息的年份起连续 3 年",
+      "notAllowed": "贷款本金偿还、印花税或律师费\n第二套房产，或出租赚取收入的房屋"
+    },
+    "business_income": {
+      "allowed": "销售额、自由职业发票、咨询费及佣金\n当年赚取的所有生意总营收",
+      "notAllowed": "受薪薪水（请填在收入与已缴税款下）\n个人转账、贷款或注资"
+    },
+    "business_expense": {
+      "allowed": "完全且专门用于生意的开支\n软件、用品、广告、快递及办公空间费用",
+      "notAllowed": "个人或家庭开支\n资本资产（请申报资本津贴）及罚款"
+    },
+    "rental_income": {
+      "allowed": "当年收到的月租及预付租金\n房产的短期出租收入",
+      "notAllowed": "可退还的押金及水电定金\n出售房产的所得款项"
+    },
+    "rental_expense": {
+      "allowed": "门牌税、地税、火险及贷款利息\n维修、保养及收租费用",
+      "notAllowed": "装修、翻新升级或购置新家具\n首次招租的中介费及律师费"
+    },
+    "donations": {
+      "allowed": "向 LHDN 认可慈善机构的现金捐款（s44(6) 收据）\n核准体育、国家项目及 wakaf（最高占收入 10%）",
+      "notAllowed": "众筹、非正式募捐或非认可慈善机构\n实物捐赠（衣物、食物）或无正式收据的捐款"
+    },
+    "donations_government": {
+      "allowed": "向联邦或州政府的现金捐款\n向地方政府捐献并取得正式收据的现金",
+      "notAllowed": "税款、罚款、门牌税账单或法定费用\n政党捐款或无收据的捐赠"
+    },
+    "zakat": {
+      "allowed": "向官方宗教机构缴付的天课及 fitrah\n按一元对一元直接抵扣应缴税款",
+      "notAllowed": "无官方天课收据的非正式施舍（sadaqah）\n超出实际应缴税款的退税"
+    },
+    "sg_earned_income": {
+      "allowed": "有受薪或贸易收入的新加坡税务居民\n55 岁+、60 岁+ 或残障享更高额度（上限为劳动收入）",
+      "notAllowed": "非居民或仅有被动收入（租金、利息）\n超过实际净劳动收入的金额"
+    },
+    "sg_spouse": {
+      "allowed": "与你同住或由你供养的合法配偶\n配偶上一年收入为 S$8,000 或以下",
+      "notAllowed": "收入超过 S$8,000 的配偶（含海外收入）\n已离异的配偶，即使你支付赡养费"
+    },
+    "sg_spouse_disabled": {
+      "allowed": "有身体或精神残障的合法配偶\n不设配偶收入上限",
+      "notAllowed": "已离异的配偶或未婚伴侣\n同时申报一般配偶减免"
+    },
+    "sg_children": {
+      "allowed": "未婚且未满 16 岁或全日制就读的子女（收入 ≤ S$8,000）\n未婚残障子女：S$7,500，不限年龄或收入",
+      "notAllowed": "已婚子女，或收入超过 S$8,000 的合资格子女\n与 WMCR 合计每名子女超过 S$50,000"
+    },
+    "sg_wmcr": {
+      "allowed": "已婚、离婚或丧偶的在职母亲\n2024 年起出生的新加坡公民子女固定 S$8k / S$10k / S$12k",
+      "notAllowed": "未婚单亲母亲、父亲或非新加坡公民子女\n无劳动收入、仅有被动收入者"
+    },
+    "sg_wmcr_percent": {
+      "allowed": "已婚、离婚或丧偶的在职母亲\n2024 年前出生的新加坡公民子女按劳动收入的 15% / 20% / 25%",
+      "notAllowed": "未婚单亲母亲、父亲或非新加坡公民子女\nWMCR 总额超过劳动收入的 100%"
+    },
+    "sg_wmcr_mixed": {
+      "allowed": "同时育有 2024 年前及 2024 年起出生新加坡公民子女的在职母亲\n结合百分比（2024 年前）与固定金额（2024 年起）档位",
+      "notAllowed": "未婚单亲母亲、父亲或非新加坡公民子女\n超过劳动收入 100% 或与 QCR/HCR 合计超过每名子女 S$50k"
+    },
+    "sg_grandparent_caregiver": {
+      "allowed": "在职母亲由在新加坡的父母或祖父母照顾孩子\n12 岁或以下（或残障）新加坡公民子女；看护者收入 ≤ S$8,000",
+      "notAllowed": "看护者住在海外或收入超过 S$8,000\n申报超过一位看护者或非新加坡公民子女"
+    },
+    "sg_parents": {
+      "allowed": "供养最多 2 位住在新加坡的父母或祖父母\n55 岁以上且收入 S$8,000 或以下，或残障（无年龄及收入限制）\n与你同住，或你为其花费 S$2,000 以上",
+      "notAllowed": "超过 2 位受养人，或住在海外的父母\n未协议分摊而共同申报同一位父母"
+    },
+    "sg_disabled_siblings": {
+      "allowed": "供养住在新加坡的残障兄弟姐妹或姻亲兄弟姐妹\n若未同住，须至少花费 S$2,000",
+      "notAllowed": "住在新加坡境外的兄弟姐妹\n已有他人为其申报其他减免的兄弟姐妹"
+    },
+    "sg_nsman": {
+      "allowed": "根据 MINDEF、SPF 或 SCDF 记录自动核发\nS$1,500-S$5,000（本人）或 S$750（新加坡公民妻子/父母）",
+      "notAllowed": "同时申报战备军人妻子及父母减免（仅适用较高者）\n非新加坡公民的妻子或父母"
+    },
+    "sg_cpf_employee": {
+      "allowed": "普通工资与额外工资的强制性雇员 CPF\n上限为每年 S$102,000 薪金顶限（通过 AIS 自动纳入）",
+      "notAllowed": "雇主的 CPF 供款\n自愿 CPF 填补（请申报在 CPF 现金填补项下）"
+    },
+    "sg_cpf_self_employed": {
+      "allowed": "强制性 MediSave 供款\n自愿 CPF 供款，最高为净贸易收入的 37%（上限 S$37,740）",
+      "notAllowed": "超出每年 S$37,740 CPF 顶限的供款\n为他人缴付的供款"
+    },
+    "sg_cpf_topup_self": {
+      "allowed": "向本人特别、退休或保健储蓄户头的现金填补\n须于 12 月 31 日前完成（最高 S$8,000）",
+      "notAllowed": "获 MRSS 或 MMSS 配对的填补\nCPF 户头间转账或超出全额退休存款 / BHS 的填补"
+    },
+    "sg_cpf_topup_family": {
+      "allowed": "12 月 31 日前为父母、祖父母、配偶或兄弟姐妹进行的现金填补\n配偶或兄弟姐妹收入 ≤ S$8,000（残障除外）",
+      "notAllowed": "获 MRSS 或 MMSS 配对的填补\n填补子女的 CPF 户头或收入超过 S$8,000 的在职配偶"
+    },
+    "sg_srs": {
+      "allowed": "向你的 DBS、OCBC 或 UOB SRS 户头自愿供款\n须于 12 月 31 日前缴付（公民/PR S$15,300；外国人 S$35,700）",
+      "notAllowed": "12 月 31 日之后缴付的供款\n在 SRS 内购买的投资产品（仅现金存入计入）"
+    },
+    "sg_life_insurance": {
+      "allowed": "为本人或配偶投保的人寿保险保费\n仅限强制性 CPF 缴款低于 S$5,000 时",
+      "notAllowed": "强制性 CPF 缴款达 S$5,000 以上者\n为子女投保的保单，或仅限医疗或旅游的保障"
+    },
+    "sg_employment_expense": {
+      "allowed": "完全且专为工作而支付、未获报销的费用\n强制性专业团体会费及额外在家办公水电费",
+      "notAllowed": "通勤、餐费、工作服装或工会费\n笔记本电脑、手机或其他设备，以及已报销的费用"
+    },
+    "sg_rental_expense": {
+      "allowed": "IRAS 15% 推定开销加实际房贷利息\n或实际产业税、火险、维修、中介费及房贷利息",
+      "notAllowed": "初始装修、家具或首次出租费用\n资本性改良或自住期间产生的费用"
+    },
+    "sg_donations": {
+      "allowed": "向认可公益机构（IPC）或新加坡政府的现金捐款\n享 250% 扣税，不计入 S$80,000 个人减免顶限",
+      "notAllowed": "海外慈善机构或非 IPC 筹款\n附带回报的捐款（如演唱会门票、幸运抽奖）"
+    },
+    "sg_ptr": {
+      "allowed": "myTax Portal 显示的可用家长税务回扣余额\n新加坡公民子女：第 1 胎 S$5k、第 2 胎 S$10k、第 3 胎+ S$20k",
+      "notAllowed": "非新加坡公民子女\n现金退款（未用完的余额将结转至未来年份）"
+    },
+    "hk_basic": {
+      "allowed": "所有须缴纳香港薪俸税的人士",
+      "notAllowed": ""
+    },
+    "hk_married": {
+      "allowed": "配偶没有薪俸\n合并评税的夫妇",
+      "notAllowed": ""
+    },
+    "hk_child": {
+      "allowed": "未满 18 岁的未婚子女\n接受全日制教育的未婚子女可至 24 岁\n首两个课税年度的免税额加倍",
+      "notAllowed": ""
+    },
+    "hk_single_parent": {
+      "allowed": "你独力或主要负责照顾已申报子女免税额的孩子",
+      "notAllowed": ""
+    },
+    "hk_parent": {
+      "allowed": "通常居于香港且年满 55 岁\n与你同住时免税额加倍",
+      "notAllowed": ""
+    },
+    "hk_sibling": {
+      "allowed": "未婚、主要由你照顾，年龄条件与子女相同",
+      "notAllowed": ""
+    },
+    "hk_disabled": {
+      "allowed": "符合资格领取伤残津贴的人士",
+      "notAllowed": ""
+    },
+    "hk_disabled_dependant": {
+      "allowed": "你申报供养且符合资格领取伤残津贴的家人",
+      "notAllowed": ""
+    },
+    "hk_education": {
+      "allowed": "在认可机构修读与工作有关课程的学费\n取得工作资格的考试费",
+      "notAllowed": "兴趣班和私人补习费\n雇主或基金已发还的费用"
+    },
+    "hk_rent": {
+      "allowed": "按已加盖印花的租约支付的主要居所租金\n租金已包含的管理费",
+      "notAllowed": "公共房屋\n业主为家人或你自己的公司"
+    },
+    "hk_home_loan": {
+      "allowed": "自住居所贷款利息中你承担的部分",
+      "notAllowed": "偿还的贷款本金\n入住前的利息"
+    },
+    "hk_mpf": {
+      "allowed": "你本人缴付的 5% 强制性供款\n不超过同一金额的 ORSO 供款",
+      "notAllowed": "雇主缴付的 5% 供款\n一般自愿性供款"
+    },
+    "hk_vhis": {
+      "allowed": "自愿医保计划认可产品的保费\n为配偶、子女、父母或兄弟姊妹投保的计划",
+      "notAllowed": "未经自愿医保计划认可的医疗保障\n保单中的人寿保险部分"
+    },
+    "hk_annuity": {
+      "allowed": "存入你本人可扣税自愿性供款（TVC）账户的款项\n合资格延期年金保单的保费",
+      "notAllowed": "一般强积金自愿性供款\n未经认证的年金"
+    },
+    "hk_care_home": {
+      "allowed": "香港持牌安老院的住宿、膳食及护理费",
+      "notAllowed": "经安老院收取的医疗费\n你已为其申报供养父母免税额的长者"
+    },
+    "hk_fertility": {
+      "allowed": "香港持牌中心的体外受精及相关检查和药物费用",
+      "notAllowed": "在香港以外接受的治疗\n非基于医疗理由冷冻卵子"
+    },
+    "hk_work_costs": {
+      "allowed": "工作所需的一个专业团体的会费\n工作规定穿着的制服洗涤费",
+      "notAllowed": "上下班交通费\n雇主发还的任何开支"
+    },
+    "hk_let_interest": {
+      "allowed": "购入出租住宅所借贷款的利息",
+      "notAllowed": "空置或自住月份的利息\n偿还的贷款本金"
+    },
+    "hk_rental_expense": {
+      "allowed": "你作为业主缴付的差饷\n已无法收回的租金",
+      "notAllowed": "修葺费及管理费，这些开支已按租金的五分之一扣除"
+    },
+    "hk_donations": {
+      "allowed": "向税务局名单上的慈善机构捐款，或向政府捐款作慈善用途",
+      "notAllowed": "奖券、表演及义卖会门票\n全年合计少于 HK$100 的捐款"
+    },
+    "vn_self": {
+      "allowed": "有薪水的居民均可享有全年扣除额",
+      "notAllowed": ""
+    },
+    "vn_dependants": {
+      "allowed": "每名已登记的受供养人均按全年计算",
+      "notAllowed": ""
+    },
+    "vn_insurance": {
+      "allowed": "从薪水中扣缴的社会保险、医疗保险和失业保险费",
+      "notAllowed": "雇主缴纳的份额"
+    },
+    "vn_medical": {
+      "allowed": "本人或受供养人在越南接受治疗的费用\n须有发票和医院的费用清单",
+      "notAllowed": "保险或雇主支付的部分\n境外治疗或由雇主代办汇算的情况"
+    },
+    "vn_tuition": {
+      "allowed": "学前至大学的学费或职业课程学费\n须为本人或受供养人缴付，并有发票",
+      "notAllowed": "境外学校的学费及学费以外的开销\n由雇主代办汇算的情况"
+    },
+    "vn_pension_life": {
+      "allowed": "自愿养老保险及人寿保险保费\n雇主为你缴付的部分也占用额度",
+      "notAllowed": "医疗保险和储蓄产品"
+    },
+    "vn_voluntary_insurance": {
+      "allowed": "自己购买的自愿社会保险或医疗保险\n从事本职业必须购买的责任保险",
+      "notAllowed": "私人医疗保险\n政府承担的部分"
+    },
+    "vn_charity": {
+      "allowed": "政府认可的慈善基金和助学基金\n儿童、残障人士或老人福利院",
+      "notAllowed": "直接给个人的钱"
+    },
+    "vn_hardship": {
+      "allowed": "火灾、水灾或意外事故后的修缮费\n经税务机关核准的指定重大疾病治疗费",
+      "notAllowed": "已作为医疗费申报的开销\n保险承担的部分"
+    },
+    "kr_employment": {
+      "allowed": "所有受薪人士按薪水分档扣除",
+      "notAllowed": ""
+    },
+    "kr_people": {
+      "allowed": "本人以及收入微薄的配偶、父母和子女\n年满 70 岁、残障或单亲家长可多扣除",
+      "notAllowed": ""
+    },
+    "kr_family_credit": {
+      "allowed": "2016 年或之前出生的子女\n年内生育、领养或结婚且依法可享抵免的情况",
+      "notAllowed": ""
+    },
+    "kr_pension": {
+      "allowed": "薪资证明上你本人缴纳的份额",
+      "notAllowed": "雇主缴纳的份额"
+    },
+    "kr_social": {
+      "allowed": "本人缴纳的医疗、长期护理及就业保险费",
+      "notAllowed": "雇主缴纳的份额"
+    },
+    "kr_credit_card": {
+      "allowed": "日常消费超过薪水四分之一的部分\n收入微薄的配偶、父母及子女的刷卡消费",
+      "notAllowed": "水电等公用事业费、税款和新车\n学费、境外消费或兄弟姐妹的刷卡消费"
+    },
+    "kr_debit_card": {
+      "allowed": "借记卡消费及有现金收据（현금영수증）的现金消费",
+      "notAllowed": "水电等公用事业费、税款和新车\n已计入租金或保险费的开销"
+    },
+    "kr_culture": {
+      "allowed": "书籍、电影、演出及博物馆门票\n健身房和泳池入场费",
+      "notAllowed": "课程和私教费\n上方刷卡消费已计入的购书费\n2026 年薪水超过 ₩7,000 万者不适用较高扣除率"
+    },
+    "kr_market": {
+      "allowed": "在已登记的传统市场购物的开销",
+      "notAllowed": "超市和网店购物"
+    },
+    "kr_transport": {
+      "allowed": "公交车、地铁及火车票",
+      "notAllowed": "出租车费和机票"
+    },
+    "kr_housing_savings": {
+      "allowed": "存入 주택청약종합저축 账户的款项",
+      "notAllowed": "提前销户的账户\n家庭名下有住房或薪水超过 ₩7,000 万的情况"
+    },
+    "kr_jeonse": {
+      "allowed": "偿还租房押金贷款的本金及利息",
+      "notAllowed": "入住超过三个月后才办理的贷款"
+    },
+    "kr_mortgage": {
+      "allowed": "本人为唯一住房所借贷款的利息",
+      "notAllowed": "偿还的贷款本金\n第二套住房或价格超限的住房"
+    },
+    "kr_rent": {
+      "allowed": "已登记为住所的公寓、商住公寓或考试院的租金\n须以转账记录和租约为证",
+      "notAllowed": "押金\n薪水超过 ₩8,000 万或各类所得合计超过 ₩7,000 万的情况\n已计入刷卡消费的租金"
+    },
+    "kr_umbrella": {
+      "allowed": "自雇人士向 노란우산 缴纳的款项",
+      "notAllowed": "为他人缴纳的款项"
+    },
+    "kr_growth_fund": {
+      "allowed": "自 2026 年 5 月起存入 국민성장펀드 账户的款项",
+      "notAllowed": "三年内取出的款项"
+    },
+    "kr_medical_self": {
+      "allowed": "本人、年满 65 岁者、2020 年起出生的子女或残障亲属的医院费用和药费\n各自限额内的眼镜费和月子中心费用",
+      "notAllowed": "保险已赔付的部分\n整容手术和保健品"
+    },
+    "kr_medical_family": {
+      "allowed": "配偶、子女及其他受你供养者的医院费用和药费",
+      "notAllowed": "保险已赔付的部分\n整容手术和保健品"
+    },
+    "kr_fertility": {
+      "allowed": "不孕不育治疗费及处方药费",
+      "notAllowed": "公共项目支付的费用"
+    },
+    "kr_education_self": {
+      "allowed": "大学、研究生院及认可职业培训的费用\n本人助学贷款还款",
+      "notAllowed": "语言班和兴趣班\n雇主支付的部分"
+    },
+    "kr_education_school": {
+      "allowed": "学费、餐费和校服费，每名子女各有上限\n学前教育及低龄儿童的艺术或体育课程",
+      "notAllowed": "中小学生的补习班费用"
+    },
+    "kr_education_university": {
+      "allowed": "受你供养的子女的学费",
+      "notAllowed": "家人就读研究生院的费用\n奖学金支付的部分"
+    },
+    "kr_insurance": {
+      "allowed": "本人或受供养人的人寿、意外及汽车保险费",
+      "notAllowed": "储蓄型保单\n为非受供养人投保的保单"
+    },
+    "kr_pension_savings": {
+      "allowed": "你存入 연금저축 账户的款项",
+      "notAllowed": "配偶的账户"
+    },
+    "kr_irp": {
+      "allowed": "你本人向 IRP 或 DC 计划缴纳的款项",
+      "notAllowed": "雇主缴纳的份额"
+    },
+    "kr_donations": {
+      "allowed": "向注册慈善机构的捐款及工会会费",
+      "notAllowed": "宗亲会和校友聚会"
+    },
+    "kr_hometown": {
+      "allowed": "你本人向居住地以外市镇的捐款",
+      "notAllowed": "以他人名义捐款"
+    },
+    "kr_political": {
+      "allowed": "你本人向政党或其后援基金的捐款",
+      "notAllowed": "公司捐款"
+    },
+    "th_expenses": {
+      "allowed": "所有受薪人士均可扣除薪水的一半，设有上限",
+      "notAllowed": ""
+    },
+    "th_senior": {
+      "allowed": "先从收入中扣除",
+      "notAllowed": ""
+    },
+    "th_self": {
+      "allowed": "所有报税人",
+      "notAllowed": ""
+    },
+    "th_spouse": {
+      "allowed": "无收入或与你联合报税的合法配偶",
+      "notAllowed": ""
+    },
+    "th_children": {
+      "allowed": "2018 年起出生的第二名及其后的子女可多扣除",
+      "notAllowed": ""
+    },
+    "th_parents": {
+      "allowed": "年满 60 岁且收入微薄，每位父母只能申报一次",
+      "notAllowed": ""
+    },
+    "th_disabled": {
+      "allowed": "残障证上列明由你照顾的人",
+      "notAllowed": ""
+    },
+    "th_social": {
+      "allowed": "本人按第 33、39 或 40 条缴纳的款项",
+      "notAllowed": "雇主缴纳的份额"
+    },
+    "th_provident_fund": {
+      "allowed": "你本人向公积金或私立学校教师基金缴纳的款项",
+      "notAllowed": "雇主供款"
+    },
+    "th_life": {
+      "allowed": "保险期至少十年的泰国保单",
+      "notAllowed": "附加险\n每年返还超过保费五分之一的保单"
+    },
+    "th_health": {
+      "allowed": "你本人的医疗保单",
+      "notAllowed": "医疗账单\n配偶或子女的保单"
+    },
+    "th_parents_health": {
+      "allowed": "为收入微薄的父母购买的医疗保险\n所有父母共用一个上限，与同样缴费的兄弟姐妹分摊",
+      "notAllowed": "配偶有收入时为其父母购买的保险"
+    },
+    "th_rmf": {
+      "allowed": "今年购买、持有至少五年且持有至 55 岁的份额",
+      "notAllowed": "从公积金转入的份额"
+    },
+    "th_annuity": {
+      "allowed": "保险期至少十年且从 55 岁起给付的年金保单\n先用人寿保险未用完的额度",
+      "notAllowed": "普通人寿保险"
+    },
+    "th_nsf": {
+      "allowed": "你本人向 กอช. 缴纳的款项",
+      "notAllowed": "政府供款"
+    },
+    "th_thai_esg": {
+      "allowed": "最迟于 12 月 31 日购买并持满规定年限的份额",
+      "notAllowed": "SSF 和普通基金"
+    },
+    "th_mortgage": {
+      "allowed": "以自住住房作抵押的贷款利息\n共同借款人平均分摊",
+      "notAllowed": "偿还的贷款本金"
+    },
+    "th_maternity": {
+      "allowed": "有收据的产检费、药费和分娩费",
+      "notAllowed": "社保或保险支付的部分"
+    },
+    "th_solar": {
+      "allowed": "家中一套不超过 10 kW 的并网系统，须有 e-Tax 发票",
+      "notAllowed": "离网系统\n纸质发票"
+    },
+    "th_flood_home": {
+      "allowed": "在公告灾区内，因 5 月 15 日起发生的水灾而支出的修缮费和材料费",
+      "notAllowed": "非固定式家具和电器\n公告灾区外的损失"
+    },
+    "th_flood_car": {
+      "allowed": "在公告灾区内，因 5 月 15 日起发生的水灾而支出的汽车或摩托车维修费",
+      "notAllowed": "公告灾区外的损失"
+    },
+    "th_new_home": {
+      "allowed": "合同须在 2024 年 4 月 9 日至 2025 年 12 月 31 日签订，在房屋竣工当年申报\n已付款项只计满百万的部分",
+      "notAllowed": "翻修\n之后签订的合同"
+    },
+    "th_art": {
+      "allowed": "国家级艺术家、Silpathorn 艺术家或注册艺术家的视觉艺术作品，须有税务发票",
+      "notAllowed": "其他卖家出售的印刷品和纪念品"
+    },
+    "th_political": {
+      "allowed": "泰国公民向注册政党的捐款",
+      "notAllowed": "公司捐款"
+    },
+    "th_donations_double": {
+      "allowed": "向学校、大学、公立医院、体育组织及指定基金会的捐款\n仅限通过 e-Donation 捐款",
+      "notAllowed": "已在下方计入的捐款"
+    },
+    "th_donations": {
+      "allowed": "通过 e-Donation 向寺庙、基金会和慈善机构的捐款",
+      "notAllowed": "上述机构自 2026 年 1 月起开具的纸质收据\n无收入配偶的捐款"
+    },
+    "jp_employment": {
+      "allowed": "所有受薪人士按规定分档扣除",
+      "notAllowed": ""
+    },
+    "jp_basic": {
+      "allowed": "人人适用，扣除额随所得增加而减少",
+      "notAllowed": ""
+    },
+    "jp_spouse": {
+      "allowed": "本人所得不超过 ¥1,000 万，且合法配偶薪水较低",
+      "notAllowed": ""
+    },
+    "jp_relatives": {
+      "allowed": "年满 16 岁且所得较低的亲属\n19 至 22 岁及年满 70 岁者可多扣除",
+      "notAllowed": ""
+    },
+    "jp_disability": {
+      "allowed": "持有残障证明的本人、配偶或任何年龄的受扶养亲属",
+      "notAllowed": ""
+    },
+    "jp_alone": {
+      "allowed": "独自抚养子女的家长或寡妇，所得不超过 ¥500 万",
+      "notAllowed": ""
+    },
+    "jp_working_student": {
+      "allowed": "本人所得较低的学生",
+      "notAllowed": ""
+    },
+    "jp_social": {
+      "allowed": "你缴纳的养老、医疗、护理和就业保险费\n由你缴纳的家人保费也计入",
+      "notAllowed": "从亲属养老金中扣缴的保费"
+    },
+    "jp_ideco": {
+      "allowed": "本日历年内实际扣款的本人供款",
+      "notAllowed": "向配偶的 iDeCo 缴纳的款项\n雇主供款"
+    },
+    "jp_mutual_aid": {
+      "allowed": "你本人向小規模企業共済缴纳的款项",
+      "notAllowed": "为他人缴纳的款项"
+    },
+    "jp_life": {
+      "allowed": "2012 年起签订的合同，以保险公司证明上的保费为准",
+      "notAllowed": "已领取的保单红利\n期限不足五年的储蓄型保单"
+    },
+    "jp_life_medical": {
+      "allowed": "2012 年起签订的住院、癌症和护理保单",
+      "notAllowed": "应填在上方的公共医疗保险"
+    },
+    "jp_life_pension": {
+      "allowed": "附有年金税务优惠条款（税制適格特約）的保单",
+      "notAllowed": "没有该附加条款的变额年金"
+    },
+    "jp_earthquake": {
+      "allowed": "自住住房和个人财物的保险",
+      "notAllowed": "火险部分"
+    },
+    "jp_medical": {
+      "allowed": "同住家人的治疗费、处方药费和牙科费用\n去医院的火车或公交车费",
+      "notAllowed": "体检和维生素\n汽油费和停车费"
+    },
+    "jp_self_medication": {
+      "allowed": "从药店购买且标有本计划标识的药品",
+      "notAllowed": "与医疗费同时申报，两者只能选一项\n全年未体检也未接种疫苗的情况"
+    },
+    "jp_casualty": {
+      "allowed": "扣除保险赔偿后的灾害或盗窃损失",
+      "notAllowed": "诈骗\n度假屋和贵重物品"
+    },
+    "jp_donations": {
+      "allowed": "故乡纳税（Furusato nozei）及向认可机构的捐款\n故乡纳税大部分从次年的居民税中抵减，此处未显示",
+      "notAllowed": "未报税时通过一站式特例制度申报的捐款\n为入学缴付的款项"
+    },
+    "jp_npo": {
+      "allowed": "向认证非营利组织及公益机构捐款，且税额抵免比所得扣除更划算",
+      "notAllowed": "故乡纳税\n上方已计入的捐款"
+    },
+    "jp_home_loan": {
+      "allowed": "贷款机构证明上的年末贷款余额\n未抵完的部分可抵减居民税，此处未显示",
+      "notAllowed": "向家人借款或期限不足十年的贷款\n未在该住房居住的年份"
+    },
+    "tw_interest": {
+      "allowed": "银行存款的税前利息",
+      "notAllowed": "邮政存簿储金利息\n已就源扣缴的债券及票券利息"
+    },
+    "tw_dividends": {
+      "allowed": "台湾公司分配的税前股利",
+      "notAllowed": "海外股利"
+    },
+    "tw_exemption": {
+      "allowed": "本人、配偶及每位受扶养亲属\n年满 70 岁者及本人未成年子女可享较高免税额",
+      "notAllowed": ""
+    },
+    "tw_standard": {
+      "allowed": "列举扣除额未超过标准扣除额的申报户",
+      "notAllowed": ""
+    },
+    "tw_salary": {
+      "allowed": "每位有薪资所得的人",
+      "notAllowed": ""
+    },
+    "tw_savings": {
+      "allowed": "全户的银行存款利息",
+      "notAllowed": ""
+    },
+    "tw_disability": {
+      "allowed": "申报户内持有身心障碍证明者",
+      "notAllowed": ""
+    },
+    "tw_preschool": {
+      "allowed": "本人 6 岁或以下的子女，第二名起扣除额较高",
+      "notAllowed": ""
+    },
+    "tw_care": {
+      "allowed": "长照需要等级第 2 至 8 级，或入住住宿式机构满 90 天\n有所得适用 20% 税率时即不适用",
+      "notAllowed": ""
+    },
+    "tw_living": {
+      "allowed": "基本生活费超过其他扣除额的部分",
+      "notAllowed": ""
+    },
+    "tw_rent": {
+      "allowed": "本人或就学子女自住房屋的租金\n宿舍费",
+      "notAllowed": "租金补贴支付的部分\n供营业使用的房屋"
+    },
+    "tw_tuition": {
+      "allowed": "子女就读国内外大专以上院校的学费",
+      "notAllowed": "本人或配偶的学费\n五专前三年的学费"
+    },
+    "tw_social": {
+      "allowed": "全户的全民健康保险费、劳工保险费及国民年金保险费",
+      "notAllowed": "雇主负担的部分"
+    },
+    "tw_insurance": {
+      "allowed": "人寿、医疗及伤害保险费，每位被保险人各有上限",
+      "notAllowed": "车险和住宅保险\n为兄弟姐妹投保的保单"
+    },
+    "tw_medical": {
+      "allowed": "申报户内成员在公立或健保特约医院、诊所的就医费用",
+      "notAllowed": "保险给付的部分\n美容治疗和月子中心费用"
+    },
+    "tw_mortgage": {
+      "allowed": "自用住宅购屋借款利息超过储蓄投资特别扣除额的部分",
+      "notAllowed": "修缮贷款及消费性贷款\n出租的房屋"
+    },
+    "tw_disaster": {
+      "allowed": "台风、地震或火灾造成的损失，须有税捐稽征机关的证明",
+      "notAllowed": "保险赔偿或救济金已弥补的部分"
+    },
+    "tw_charity": {
+      "allowed": "向已登记的慈善机构、基金会及文化团体捐赠",
+      "notAllowed": "向个人捐赠\n未登记的团体"
+    },
+    "tw_government": {
+      "allowed": "政府机关及军队",
+      "notAllowed": "民间慈善机构"
+    },
+    "tw_political": {
+      "allowed": "已登记的候选人、政党及政治团体",
+      "notAllowed": "上次选举得票率低于 1% 的政党"
+    },
+    "gb_interest": {
+      "allowed": "银行和建房互助协会的利息",
+      "notAllowed": "ISA 利息"
+    },
+    "gb_dividends": {
+      "allowed": "股票和基金的股息",
+      "notAllowed": "ISA 或养老金账户内的股息"
+    },
+    "gb_personal": {
+      "allowed": "人人适用，收入超过 £100,000 后递减",
+      "notAllowed": ""
+    },
+    "gb_marriage": {
+      "allowed": "由配偶或民事伴侣转给你，你须按基本税率缴税（苏格兰最高可至中间税率）",
+      "notAllowed": ""
+    },
+    "gb_blind": {
+      "allowed": "已登记为重度视障的人士",
+      "notAllowed": ""
+    },
+    "gb_subscriptions": {
+      "allowed": "HMRC 的 List 3 所列机构收取的费用，例如护士注册费",
+      "notAllowed": "终身会费\n雇主支付的费用"
+    },
+    "gb_uniform": {
+      "allowed": "HMRC 为你的职业规定的定额，或你支付的洗涤和维修费",
+      "notAllowed": "日常服装，即使只在工作时穿着"
+    },
+    "gb_mileage": {
+      "allowed": "前往客户处或其他工作地点，按 HMRC 每英里标准计算，减去雇主支付的金额",
+      "notAllowed": "上下班通勤\n定额以外的燃油费或公司配车\n每年超过 10,000 英里的部分不能按全额计算，每英里为 25p，2027 年 4 月起为 35p"
+    },
+    "gb_travel": {
+      "allowed": "仅用于工作的火车票、住宿和设备费用",
+      "notAllowed": "上下班通勤\n雇主已报销的部分"
+    },
+    "gb_home_working": {
+      "allowed": "单位没有可供你使用的办公室时，每周可扣除固定金额",
+      "notAllowed": "自行选择居家办公"
+    },
+    "gb_pension": {
+      "allowed": "从税后薪水中缴入个人养老金的款项",
+      "notAllowed": "已从薪水扣除的净薪供款和薪资转换计划供款\n雇主缴纳的部分\n没有前三年未用额度时，每年合计超过 £60,000 的部分"
+    },
+    "gb_pension_gross": {
+      "allowed": "向不会自动补入退税款的计划缴纳的款项",
+      "notAllowed": "服务机构已补入退税款的供款"
+    },
+    "gb_finance": {
+      "allowed": "出租住房的房贷利息及贷款手续费",
+      "notAllowed": "偿还的贷款本金"
+    },
+    "gb_eis": {
+      "allowed": "有 EIS3 证明的新股",
+      "notAllowed": "你雇主的股票"
+    },
+    "gb_seis": {
+      "allowed": "有 SEIS3 证明的新股",
+      "notAllowed": "从他人手中购买的股票"
+    },
+    "gb_vct": {
+      "allowed": "Venture Capital Trust 发行的新股",
+      "notAllowed": "从他人手中购买的股票"
+    },
+    "gb_gift_aid": {
+      "allowed": "已作 Gift Aid 声明的捐款",
+      "notAllowed": "活动门票、奖券和商品"
+    },
+    "gb_shares": {
+      "allowed": "捐给慈善机构的上市股票或英国土地",
+      "notAllowed": "向体育俱乐部的捐赠"
+    },
+    "ie_dividends": {
+      "allowed": "扣除 25% 税款前的爱尔兰股息，这 25% 会算作已缴税款",
+      "notAllowed": "境外股息，应计入其他收入\n存款利息和爱尔兰基金，单独计税"
+    },
+    "ie_personal": {
+      "allowed": "人人适用，合并评税的夫妻可享双倍金额",
+      "notAllowed": ""
+    },
+    "ie_work_credit": {
+      "allowed": "双方中有薪水或经营利润者各自享有",
+      "notAllowed": ""
+    },
+    "ie_widowed": {
+      "allowed": "未享有单亲家长税额抵免的丧偶人士",
+      "notAllowed": ""
+    },
+    "ie_single_parent": {
+      "allowed": "有子女与你同住，还可扩大标准税率适用范围",
+      "notAllowed": ""
+    },
+    "ie_home_carer": {
+      "allowed": "配偶在家照顾他人，且抵免比扩大标准税率适用范围更划算",
+      "notAllowed": ""
+    },
+    "ie_incapacitated": {
+      "allowed": "每名永久无法自食其力的子女",
+      "notAllowed": ""
+    },
+    "ie_relatives": {
+      "allowed": "由你供养且收入微薄的亲属",
+      "notAllowed": ""
+    },
+    "ie_age": {
+      "allowed": "你或配偶年满 65 岁",
+      "notAllowed": ""
+    },
+    "ie_blind": {
+      "allowed": "须有眼科专科医生的证明",
+      "notAllowed": ""
+    },
+    "ie_landlord": {
+      "allowed": "租金净收益的五分之一，设有上限",
+      "notAllowed": ""
+    },
+    "ie_health": {
+      "allowed": "全科医生、专科医生和医院的诊疗费及处方药费\n有 Form Med 2 的牙冠、根管治疗和牙齿矫正费用",
+      "notAllowed": "补牙、洗牙、验眼和眼镜\n保险已赔付的部分"
+    },
+    "ie_rent": {
+      "allowed": "你自住住房的租金，或在读子女租住认可寄宿住所的租金",
+      "notAllowed": "押金及各项杂费\n享有 HAP 或 RAS 的租约，或房东为父母的租约"
+    },
+    "ie_tuition": {
+      "allowed": "学费及学生分担费\n只计入超过年度规定金额的部分",
+      "notAllowed": "注册费及考试费\n助学金或雇主支付的部分"
+    },
+    "ie_mortgage": {
+      "allowed": "主要住所的房贷利息比 2022 年多付的金额\n2022 年底贷款余额须为 €80,000 至 €500,000",
+      "notAllowed": "出租房产\n全部利息，只能计入增加的部分"
+    },
+    "ie_employer_insurance": {
+      "allowed": "雇主为你支付的保费",
+      "notAllowed": "自己缴费的保单，保费已获减免"
+    },
+    "ie_pension": {
+      "allowed": "本人缴纳的 AVC、PRSA 或 RAC 供款",
+      "notAllowed": "已从税前薪水扣除的部分\n雇主供款"
+    },
+    "ie_flat_rate": {
+      "allowed": "Revenue 清单为你的职业规定的固定金额，例如护士或教师",
+      "notAllowed": "清单以外的职业"
+    },
+    "ie_remote": {
+      "allowed": "居家办公当天的电费、暖气费及宽带费",
+      "notAllowed": "笔记本电脑和家具\n雇主分担的费用"
+    },
+    "ie_work_costs": {
+      "allowed": "工作所需的法定注册费、工具和制服",
+      "notAllowed": "上下班通勤、课程费和工会会费"
+    },
+    "ie_nursing_home": {
+      "allowed": "你为全天 24 小时护理支付的费用",
+      "notAllowed": "Fair Deal 中由 HSE 承担的部分"
+    },
+    "ie_carer": {
+      "allowed": "雇人照顾无自理能力的亲属所付的费用",
+      "notAllowed": "家政人员\nHSE 支付的费用"
+    },
+    "ie_income_protection": {
+      "allowed": "生病时补偿薪水损失的认可保单",
+      "notAllowed": "已从税前薪水扣除的保费"
+    },
+    "ie_maintenance": {
+      "allowed": "按法院命令或契据付给前伴侣的款项",
+      "notAllowed": "子女抚养费\n自愿支付的款项"
+    },
+    "us_interest": {
+      "allowed": "银行利息及按普通税率计税的股息",
+      "notAllowed": "市政债券利息"
+    },
+    "us_dividends": {
+      "allowed": "1099-DIV 第 1b 栏的金额\n持有超过一年的资产产生的收益",
+      "notAllowed": "持有一年或以下的资产产生的收益"
+    },
+    "us_standard": {
+      "allowed": "分项扣除额不超过标准扣除额的人\n年满 65 岁或失明者可多扣除",
+      "notAllowed": ""
+    },
+    "us_senior": {
+      "allowed": "你或配偶年满 65 岁，收入较高时扣除额递减",
+      "notAllowed": ""
+    },
+    "us_se_half": {
+      "allowed": "所有缴纳自雇税的人",
+      "notAllowed": ""
+    },
+    "us_qbi": {
+      "allowed": "经营利润的五分之一\n没有雇员时，收入超过约 $200,000（夫妻为 $400,000）后扣除额减少，法律、医疗、咨询或金融业的扣除额最低",
+      "notAllowed": ""
+    },
+    "us_children": {
+      "allowed": "有社会安全号码且未满 17 岁的子女\n其他受扶养人的抵免额较低",
+      "notAllowed": ""
+    },
+    "us_earned_income": {
+      "allowed": "薪水或经营利润较低者，大多有子女\n无子女者须为 25 至 64 岁\n即使无需缴税也能领到",
+      "notAllowed": ""
+    },
+    "us_charity": {
+      "allowed": "通过刷卡、支票或从薪水扣款向慈善机构捐款\n部分捐款无需分项列报也可扣除",
+      "notAllowed": "向个人或竞选活动捐款\n奖券"
+    },
+    "us_goods": {
+      "allowed": "捐给慈善机构的衣物、家具及股票，按现值计算",
+      "notAllowed": "你投入的时间\n状况不佳的物品"
+    },
+    "us_mortgage": {
+      "allowed": "用于购买、建造或改善自住房的贷款利息，贷款本金最多计 $750,000",
+      "notAllowed": "偿还的贷款本金\n挪作他用的房屋净值贷款"
+    },
+    "us_salt": {
+      "allowed": "州所得税或销售税，以及房产税",
+      "notAllowed": "联邦税和工资税\n服务费"
+    },
+    "us_medical": {
+      "allowed": "你自付的诊疗费、牙科费用、处方药费及保费",
+      "notAllowed": "整容手术\n从税前薪水扣除的保费"
+    },
+    "us_ira": {
+      "allowed": "截至报税期限为该年度缴纳的供款",
+      "notAllowed": "Roth IRA 和 401(k) 供款"
+    },
+    "us_student_loan": {
+      "allowed": "1098-E 上的利息",
+      "notAllowed": "偿还的贷款本金\n向家人借款"
+    },
+    "us_hsa": {
+      "allowed": "你自行存入的款项",
+      "notAllowed": "雇主缴纳或从薪水中代扣代缴的款项\n参加 Medicare 的月份"
+    },
+    "us_educator": {
+      "allowed": "幼儿园至 12 年级教师和助教购买的课堂用品",
+      "notAllowed": "在家上学"
+    },
+    "us_se_health": {
+      "allowed": "你和家人的保费",
+      "notAllowed": "你有资格参加单位保险计划的月份"
+    },
+    "us_se_pension": {
+      "allowed": "你向 SEP IRA 或个人 401(k) 缴纳的款项",
+      "notAllowed": "Roth 计划"
+    },
+    "us_overtime": {
+      "allowed": "W-2 第 12 栏中，按 1.5 倍工资支付的额外 0.5 倍部分",
+      "notAllowed": "假日工资\n仅按合同约定支付的加班费"
+    },
+    "us_tips": {
+      "allowed": "IRS 清单所列职业收到的现金或刷卡小费",
+      "notAllowed": "自动加收的服务费"
+    },
+    "us_car_loan": {
+      "allowed": "2025 年起贷款购买、在美国组装的自用新车",
+      "notAllowed": "二手车和租赁车辆"
+    },
+    "us_child_care": {
+      "allowed": "为让你能够工作而支付的日托、保姆或日间营费用",
+      "notAllowed": "过夜营和学费\n照护 FSA 支付的部分"
+    },
+    "us_college": {
+      "allowed": "修课量至少达到全日制一半的学生的学杂费和课程用书费",
+      "notAllowed": "食宿和交通费"
+    },
+    "us_learning": {
+      "allowed": "大学后续学年、研究生课程或职业技能课程的学费",
+      "notAllowed": "已为其申报大学税额抵免的学生"
+    },
+    "us_saver": {
+      "allowed": "收入较低时向 IRA 或 401(k) 缴纳的款项",
+      "notAllowed": "全日制学生和受扶养人"
+    },
+    "au_standard": {
+      "allowed": "所有受薪人士均适用，须减去已申报的工作开销",
+      "notAllowed": ""
+    },
+    "au_low_income": {
+      "allowed": "适用于低收入人士，由 ATO 计算",
+      "notAllowed": ""
+    },
+    "au_worker": {
+      "allowed": "所有就薪水或经营所得缴税的人",
+      "notAllowed": ""
+    },
+    "au_senior": {
+      "allowed": "达到领取 Age Pension 的年龄且收入较低",
+      "notAllowed": ""
+    },
+    "au_small_business": {
+      "allowed": "经营利润应缴税款的一部分",
+      "notAllowed": ""
+    },
+    "au_zone": {
+      "allowed": "常住地位于偏远地区\n如有受供养人，ATO 会增加抵免额",
+      "notAllowed": ""
+    },
+    "au_home": {
+      "allowed": "ATO 的每小时定额涵盖电费、网络费、电话费和文具费\n须有工时记录及每项开销各一张账单",
+      "notAllowed": "租金和房贷利息\n重复申报的电话费或网络费"
+    },
+    "au_car": {
+      "allowed": "开车拜访客户或往返两处工作地点，每辆车最多 5,000 公里\n有行车日志可按实际用车开销申报更多",
+      "notAllowed": "从家到工作地点\n雇主提供的车辆"
+    },
+    "au_travel": {
+      "allowed": "公务机票、出租车费及通行费\n出差过夜的住宿费及餐费",
+      "notAllowed": "上下班通勤\n雇主已报销的部分"
+    },
+    "au_clothing": {
+      "allowed": "有标志的制服、安全靴及防护服\n清洗这些衣物的费用",
+      "notAllowed": "西装和普通黑色长裤"
+    },
+    "au_study": {
+      "allowed": "与当前工作相关的课程费和教材费",
+      "notAllowed": "HECS-HELP 金额和贷款还款\n为转行而进修的费用"
+    },
+    "au_tools": {
+      "allowed": "工具及设备用于工作的部分\n较贵的物品分年扣除",
+      "notAllowed": "雇主支付的任何费用\n托儿费及罚款"
+    },
+    "au_union": {
+      "allowed": "工会会费和专业团体会费\n可在标准扣除额之外另行扣除",
+      "notAllowed": "社交俱乐部会费"
+    },
+    "au_tax_agent": {
+      "allowed": "注册税务代理费\n报税软件",
+      "notAllowed": "罚款及 ATO 收取的利息"
+    },
+    "au_super": {
+      "allowed": "从你的银行账户存入本人退休金基金的款项\n基金已确认收到你的扣除意向通知",
+      "notAllowed": "薪资转换供款及雇主供款\n年满 67 岁后须在 30 天内工作满 40 小时，年满 75 岁后一律不适用"
+    },
+    "au_income_protection": {
+      "allowed": "无法工作时补偿薪水损失的保险",
+      "notAllowed": "人寿险或重疾险\n从退休金账户支付的保费"
+    },
+    "au_investment_costs": {
+      "allowed": "购股贷款利息\n账户管理费",
+      "notAllowed": "首次制定投资计划的费用"
+    },
+    "au_donations": {
+      "allowed": "向有 DGR 资格的慈善机构捐款\n通过工作单位捐款",
+      "notAllowed": "奖券及众筹\n赠予家人的款项"
+    },
+    "au_political": {
+      "allowed": "向注册政党或独立候选人支付的捐款及会费",
+      "notAllowed": "企业捐款"
+    },
+    "au_spouse_super": {
+      "allowed": "你用税后收入存入配偶退休金基金的款项",
+      "notAllowed": "分拆已缴纳的供款"
+    },
+    "au_benefits": {
+      "allowed": "JobSeeker、Youth Allowance 或 Austudy，也须计入其他收入",
+      "notAllowed": "Age Pension 和家庭津贴"
+    },
+    "au_private_health": {
+      "allowed": "你支付的尚未扣减回扣的住院险或附加医疗险保费",
+      "notAllowed": "保险公司已调低的保费\n终身医疗保险附加费及医疗账单"
+    },
+    "au_franking": {
+      "allowed": "股息结单上的抵免额，也须计入其他收入",
+      "notAllowed": "持股不足 45 天所得的股息"
+    },
+    "ca_basic": {
+      "allowed": "人人适用，高收入者的额度较低",
+      "notAllowed": ""
+    },
+    "ca_employment": {
+      "allowed": "所有受雇人士",
+      "notAllowed": ""
+    },
+    "ca_contributions": {
+      "allowed": "T4 上你缴费的基础部分",
+      "notAllowed": ""
+    },
+    "ca_cpp": {
+      "allowed": "你缴纳的 CPP 额外供款",
+      "notAllowed": ""
+    },
+    "ca_spouse": {
+      "allowed": "收入微薄或无收入的伴侣",
+      "notAllowed": ""
+    },
+    "ca_eligible": {
+      "allowed": "没有伴侣时，与你同住的一名子女",
+      "notAllowed": ""
+    },
+    "ca_age": {
+      "allowed": "年满 65 岁，抵免额随收入增加而减少",
+      "notAllowed": ""
+    },
+    "ca_pension": {
+      "allowed": "私人养老金或 RRIF 领取款项",
+      "notAllowed": ""
+    },
+    "ca_disability": {
+      "allowed": "T2201 已获批准的人士，以及子女转给你的额度",
+      "notAllowed": ""
+    },
+    "ca_saskatchewan": {
+      "allowed": "每名未满 18 岁的子女\n年满 65 岁的你本人",
+      "notAllowed": ""
+    },
+    "ca_home_buyers": {
+      "allowed": "首次购房，在购房当年申报",
+      "notAllowed": ""
+    },
+    "ca_workers_benefit": {
+      "allowed": "年满 19 岁且薪水或经营利润较低的人士\n即使无需缴税也能领到",
+      "notAllowed": ""
+    },
+    "ca_rrsp": {
+      "allowed": "本人或配偶 RRSP 的供款\n次年前 60 天内缴纳的款项也计入",
+      "notAllowed": "TFSA 存款\nHome Buyers’ Plan 还款"
+    },
+    "ca_fhsa": {
+      "allowed": "最迟于 12 月 31 日存入本人 FHSA 的款项",
+      "notAllowed": "从 RRSP 转入的款项"
+    },
+    "ca_child_care": {
+      "allowed": "为让你能够工作而支付的日托、保姆或日间营费用\n由收入较低的一方申报",
+      "notAllowed": "学费和体育课费用\n付给未满 18 岁亲属的费用"
+    },
+    "ca_union": {
+      "allowed": "T4 第 44 栏或收据上的年费",
+      "notAllowed": "入会费及执照费"
+    },
+    "ca_home_office": {
+      "allowed": "租金、电费、暖气费及网络费中用于工作的部分\n雇主已签署 T2200",
+      "notAllowed": "房贷利息\n家具"
+    },
+    "ca_moving": {
+      "allowed": "新家到新工作地点或全日制就读学校的距离至少缩短 40 公里",
+      "notAllowed": "雇主已报销的部分"
+    },
+    "ca_investment_costs": {
+      "allowed": "为赚取收入所借款项的利息\n应税账户的费用",
+      "notAllowed": "RRSP、FHSA 或 TFSA 费用\n交易佣金"
+    },
+    "ca_medical": {
+      "allowed": "牙科费用、处方药费、眼镜及私人医疗保险费\n可任选在本年度结束的连续 12 个月",
+      "notAllowed": "健身费及维生素\n保险计划已赔付的部分"
+    },
+    "ca_training": {
+      "allowed": "课程费的一半，最高为评税通知书上的限额",
+      "notAllowed": "未满 26 岁或超过 65 岁的人士"
+    },
+    "ca_tuition": {
+      "allowed": "T2202 或境外证明上的学费",
+      "notAllowed": "书费和住宿费\n雇主支付的部分"
+    },
+    "ca_student_loan": {
+      "allowed": "政府助学贷款的利息",
+      "notAllowed": "银行贷款及信贷额度\n偿还的贷款本金"
+    },
+    "ca_accessibility": {
+      "allowed": "坡道、扶手及无门槛淋浴间",
+      "notAllowed": "维修费及家电\n同时作为医疗费申报的开销"
+    },
+    "ca_dividends": {
+      "allowed": "T5 上的联邦抵免额（第 12 和 26 栏）\n省政府也提供抵免，此处未计入",
+      "notAllowed": "境外股息"
+    },
+    "ca_educator": {
+      "allowed": "教师或幼儿教育工作者自费购买的用品",
+      "notAllowed": "电脑和家具\n学校已报销的部分"
+    },
+    "ca_support_worker": {
+      "allowed": "雇主证明属于个人护理工作的薪水",
+      "notAllowed": "其他工作的薪水"
+    },
+    "ca_donations": {
+      "allowed": "向注册慈善机构捐款，须有正式收据",
+      "notAllowed": "向个人捐款\n奖券"
+    },
+    "ca_political": {
+      "allowed": "向联邦政党和候选人捐款，须有正式收据",
+      "notAllowed": "另有税额抵免的省级政党"
+    },
+    "de_work_lump": {
+      "allowed": "所有受薪人士均适用，须减去已申报的工作开销",
+      "notAllowed": ""
+    },
+    "de_special_lump": {
+      "allowed": "没有捐款、托儿费等开销的人",
+      "notAllowed": ""
+    },
+    "de_single_parent": {
+      "allowed": "家中没有其他成年人\n每多一名子女可增加减免额",
+      "notAllowed": ""
+    },
+    "de_disability": {
+      "allowed": "按通知书上的残障等级定额扣除，代替实际护理费",
+      "notAllowed": ""
+    },
+    "de_carer": {
+      "allowed": "在家无偿照顾他人，按护理等级扣除",
+      "notAllowed": ""
+    },
+    "de_students": {
+      "allowed": "离家在外接受培训的成年子女",
+      "notAllowed": ""
+    },
+    "de_children": {
+      "allowed": "比领取子女津贴更省税时采用，已领津贴会抵销相应减免",
+      "notAllowed": ""
+    },
+    "de_commute": {
+      "allowed": "按到单位上班的天数和单程整公里数计算\n自驾私家车不限额，搭火车、公交车或骑自行车上限 €4,500，票价更高时按票价计算",
+      "notAllowed": "返程\n居家办公的日子"
+    },
+    "de_home_office": {
+      "allowed": "主要在家工作的日子，须逐日列明",
+      "notAllowed": "也去了办公室的日子，除非那里没有你的工位"
+    },
+    "de_work_costs": {
+      "allowed": "笔记本电脑、课程、求职及出差费用",
+      "notAllowed": "日常服装\n雇主已报销的部分"
+    },
+    "de_second_home": {
+      "allowed": "租金、杂费及每周一次回家的交通费",
+      "notAllowed": "以父母家为主要住所但未分担开销"
+    },
+    "de_union": {
+      "allowed": "向工会缴纳的会费，可在定额扣除之外另行扣除",
+      "notAllowed": "专业协会会费，应计入工作开销"
+    },
+    "de_pension": {
+      "allowed": "证明第 23 行的本人缴费",
+      "notAllowed": "雇主缴纳的份额"
+    },
+    "de_basisrente": {
+      "allowed": "你向认证基础养老金计划缴纳的款项",
+      "notAllowed": "普通私人养老金计划"
+    },
+    "de_health": {
+      "allowed": "第 25 行的法定医疗保险或私人医疗保险的基本保障",
+      "notAllowed": "单人病房等额外保障"
+    },
+    "de_care": {
+      "allowed": "证明第 26 行的本人缴费",
+      "notAllowed": "雇主缴纳的份额"
+    },
+    "de_insurance": {
+      "allowed": "失业保险（第 27 行）\n责任险、意外险、失能险及定期寿险",
+      "notAllowed": "家财险、法律费用保险及车损险"
+    },
+    "de_church_tax": {
+      "allowed": "年内实缴金额减去退税",
+      "notAllowed": "按固定税率计税的投资所得所缴的教会税"
+    },
+    "de_childcare": {
+      "allowed": "通过转账支付的托儿所、保姆或课后托管费",
+      "notAllowed": "餐费、课程费和运动开销\n现金付款"
+    },
+    "de_school": {
+      "allowed": "欧盟或欧洲经济区内获认可的私立学校",
+      "notAllowed": "食宿费\n大学"
+    },
+    "de_first_training": {
+      "allowed": "首次培训的学费、材料费和交通费",
+      "notAllowed": "后续培训，应计入工作开销"
+    },
+    "de_medical": {
+      "allowed": "牙科费用、处方药费、眼镜和护理院费用",
+      "notAllowed": "保险支付的部分\n特殊膳食食品及离婚费用"
+    },
+    "de_support": {
+      "allowed": "通过银行转账资助生活困难的父母或成年子女",
+      "notAllowed": "你为其领取子女津贴的子女\n受供养人自身收入超过 €624 的部分"
+    },
+    "de_household": {
+      "allowed": "通过转账支付的保洁、园艺或护理费",
+      "notAllowed": "材料费\n现金付款"
+    },
+    "de_craftsmen": {
+      "allowed": "住宅施工的人工费和交通费",
+      "notAllowed": "材料费及新建工程\n获政府补贴的工程"
+    },
+    "de_energy": {
+      "allowed": "保温、窗户或供暖工程的全部费用，连续三年每年都填全额\n须为房龄超过 10 年的自有住房",
+      "notAllowed": "出租住房\n获政府补贴的工程"
+    },
+    "de_donations": {
+      "allowed": "慈善机构、教会及基金会",
+      "notAllowed": "体育俱乐部会费\n彩票"
+    },
+    "de_party": {
+      "allowed": "向政党支付的捐款和党费",
+      "notAllowed": "向非政党竞选组织的捐款"
+    },
+    "fr_ten": {
+      "allowed": "每位受薪人士分别计算",
+      "notAllowed": ""
+    },
+    "fr_pension_ten": {
+      "allowed": "你领取的养老金和赡养费",
+      "notAllowed": ""
+    },
+    "fr_elder": {
+      "allowed": "双方中收入不高者各自享有",
+      "notAllowed": ""
+    },
+    "fr_family": {
+      "allowed": "前两名子女每人半份，之后每人一份\n有残障或独自抚养子女可增加份额",
+      "notAllowed": ""
+    },
+    "fr_rebate": {
+      "allowed": "所有应缴税款较低的人（décote）",
+      "notAllowed": ""
+    },
+    "fr_real_costs": {
+      "allowed": "按官方标准计算的通勤费\n在外用餐、工作服及课程费",
+      "notAllowed": "无正当理由单程超过 40 公里的部分\n雇主已报销的部分"
+    },
+    "fr_home_help": {
+      "allowed": "在家提供的保洁、家教或托儿服务\n首次自行雇人的当年，限额最多增加 €3,000",
+      "notAllowed": "现金付款\n账单上已扣减的抵免额\n园艺费超过 €5,000、电脑服务费超过 €3,000 或小修费超过 €500 的部分"
+    },
+    "fr_childcare": {
+      "allowed": "托儿所、注册保姆或课后托管费",
+      "notAllowed": "餐费\n1 月 1 日已满 6 岁的子女"
+    },
+    "fr_plan": {
+      "allowed": "本人自愿供款",
+      "notAllowed": "年满 70 岁起的供款\n你选择不扣除的供款"
+    },
+    "fr_maintenance": {
+      "allowed": "与另一位家长同住的子女\n生活困难的父母，或按判决须供养的前配偶",
+      "notAllowed": "共同监护的子女\n探视费用"
+    },
+    "fr_adult_child": {
+      "allowed": "为生活困难的子女支付的租金、伙食费及汇款",
+      "notAllowed": "已列入你报税表的子女"
+    },
+    "fr_union": {
+      "allowed": "雇员工会及退休人员工会",
+      "notAllowed": "已在实际工作开销中计入的会费"
+    },
+    "fr_sme": {
+      "allowed": "用现金认购的非上市公司新股",
+      "notAllowed": "上市股票\n五年内转售的股票"
+    },
+    "fr_gifts_aid": {
+      "allowed": "为困难人士免费提供餐食、照护或住房\n帮助家庭暴力受害者",
+      "notAllowed": "有回报的捐赠"
+    },
+    "fr_gifts": {
+      "allowed": "科研、艺术、体育、宗教及其他慈善机构",
+      "notAllowed": "购物和奖券"
+    },
+    "fr_party": {
+      "allowed": "刷卡或转账支付的党费和捐款",
+      "notAllowed": "现金付款"
+    },
+    "fr_care_home": {
+      "allowed": "报税表所列人员的住宿费和护理费",
+      "notAllowed": "医疗费\n父母的账单，应计入扶养费"
+    },
+    "nl_general": {
+      "allowed": "人人适用，抵免额随收入增加而减少",
+      "notAllowed": ""
+    },
+    "nl_labour": {
+      "allowed": "有薪水或经营利润的人",
+      "notAllowed": ""
+    },
+    "nl_parent": {
+      "allowed": "家中有未满 12 岁的子女\n仅限伴侣中收入较低的一方",
+      "notAllowed": ""
+    },
+    "nl_elderly": {
+      "allowed": "达到领取国家养老金的年龄，收入较高时抵免额递减",
+      "notAllowed": ""
+    },
+    "nl_elderly_single": {
+      "allowed": "按单身标准领取国家养老金的人",
+      "notAllowed": ""
+    },
+    "nl_self_employed": {
+      "allowed": "投入至少 1,225 小时经营生意\n创业新手可多扣除",
+      "notAllowed": ""
+    },
+    "nl_small_business": {
+      "allowed": "各项经营利润中的一部分",
+      "notAllowed": ""
+    },
+    "nl_mortgage": {
+      "allowed": "自住住房的贷款利息\n办理贷款的公证费、估价费和咨询费",
+      "notAllowed": "偿还的贷款本金\n房产中介费及装修费"
+    },
+    "nl_commute": {
+      "allowed": "按通勤距离和天数查表得出的金额，减去雇主支付的部分",
+      "notAllowed": "汽车或自行车\n单程不足 10 公里"
+    },
+    "nl_annuity": {
+      "allowed": "在年金缴费额度内存入年金账户或缴入年金保单的款项",
+      "notAllowed": "通过雇主缴纳的养老金\n普通储蓄"
+    },
+    "nl_disability": {
+      "allowed": "定期给付收入的私人保险",
+      "notAllowed": "一次性赔付的保险\n通过雇主缴纳的保费"
+    },
+    "nl_medical": {
+      "allowed": "医疗保险不承保的治疗",
+      "notAllowed": "医疗保险费及自付额（eigen risico）\n本可报销的费用"
+    },
+    "nl_medicine": {
+      "allowed": "处方药、助听器和就医交通费\n遵医嘱安排的特殊膳食或家政服务",
+      "notAllowed": "眼镜、轮椅及电动代步车\n医疗保险费"
+    },
+    "nl_gifts": {
+      "allowed": "转账捐给有 ANBI 资格的慈善机构",
+      "notAllowed": "现金和彩票"
+    },
+    "nl_gifts_periodic": {
+      "allowed": "按书面协议每年捐出相同金额，至少持续五年",
+      "notAllowed": "签约前的捐款"
+    },
+    "nl_alimony": {
+      "allowed": "付给前配偶的款项",
+      "notAllowed": "子女抚养费\n律师费"
+    },
+    "nl_weekend_care": {
+      "allowed": "住在照护机构的子女或兄弟姐妹到你家暂住的天数",
+      "notAllowed": "已获报销的费用"
+    },
+    "es_savings": {
+      "allowed": "按单独的税率表计税",
+      "notAllowed": "尚未抵销的亏损"
+    },
+    "es_flat_costs": {
+      "allowed": "所有受薪人士\n残障人士可多扣除",
+      "notAllowed": ""
+    },
+    "es_work_cut": {
+      "allowed": "薪水较低且其他收入不多的人",
+      "notAllowed": ""
+    },
+    "es_joint": {
+      "allowed": "夫妻或带子女的单亲家长",
+      "notAllowed": ""
+    },
+    "es_minimum": {
+      "allowed": "本人以及同住的子女和父母\n年满 65 岁或有残障者额度更高",
+      "notAllowed": ""
+    },
+    "es_low_wage": {
+      "allowed": "薪水接近最低工资的人",
+      "notAllowed": ""
+    },
+    "es_maternity": {
+      "allowed": "每名未满 3 岁的子女\n即使无需缴税也能领到",
+      "notAllowed": ""
+    },
+    "es_large_family": {
+      "allowed": "获官方认定的多子女家庭，在你工作或领取福利金期间适用\n父母双方都申报时各占一半\n即使无需缴税也能领到",
+      "notAllowed": ""
+    },
+    "es_social": {
+      "allowed": "证明上的本人缴费",
+      "notAllowed": "雇主供款"
+    },
+    "es_union": {
+      "allowed": "加入工会所缴的会费",
+      "notAllowed": "党费"
+    },
+    "es_college": {
+      "allowed": "从事本职业必须缴纳的费用",
+      "notAllowed": "自愿加入的协会和课程"
+    },
+    "es_legal": {
+      "allowed": "因解雇或追讨薪水聘请律师的费用",
+      "notAllowed": "离婚及其他私人案件"
+    },
+    "es_pension": {
+      "allowed": "本人向养老金计划或 PPA 缴纳的款项",
+      "notAllowed": "普通寿险或储蓄保险"
+    },
+    "es_company_plan": {
+      "allowed": "本人在企业计划中的配套供款，以及已计入薪水的雇主供款",
+      "notAllowed": "超过配套供款的部分"
+    },
+    "es_maintenance": {
+      "allowed": "法院裁定的金额",
+      "notAllowed": "子女抚养费\n自愿支付的款项"
+    },
+    "es_rent": {
+      "allowed": "按租约支付的自住住房租金\n须有转账记录为证",
+      "notAllowed": "第二套住房或度假屋\n家人在 50 公里内拥有住房的情况"
+    },
+    "es_insulation": {
+      "allowed": "减少供暖和制冷需求的工程\n须有施工前后的能效证书",
+      "notAllowed": "现金付款\n化石燃料锅炉"
+    },
+    "es_energy": {
+      "allowed": "能耗降低 30% 或能效达到 A 级或 B 级的工程",
+      "notAllowed": "现金付款\n同时作为隔热保温工程申报的项目"
+    },
+    "es_building": {
+      "allowed": "整栋楼节能工程中你承担的费用",
+      "notAllowed": "现金付款\n仅改造自己公寓的工程"
+    },
+    "es_solar": {
+      "allowed": "太阳能板及一并安装的电池",
+      "notAllowed": "现金付款\n同时作为节能工程申报的安装项目"
+    },
+    "es_electric_car": {
+      "allowed": "自用的全新纯电动或插电式混合动力汽车",
+      "notAllowed": "二手车和公司用车"
+    },
+    "es_charger": {
+      "allowed": "家用充电桩，须有安装商发票",
+      "notAllowed": "经营用充电桩"
+    },
+    "es_startup": {
+      "allowed": "未上市初创企业发行的新股",
+      "notAllowed": "上市股票\n家庭持股比例超过 40% 的情况"
+    },
+    "es_old_mortgage": {
+      "allowed": "贷款还本付息及关联保险费",
+      "notAllowed": "2013 年起购买的住房\n2013 年前从未申报过此项减免的情况"
+    },
+    "es_donations": {
+      "allowed": "慈善机构、基金会和大学",
+      "notAllowed": "向个人捐款或为个人众筹"
+    },
+    "es_party": {
+      "allowed": "政党成员缴纳的党费",
+      "notAllowed": "工会会费"
+    },
+    "es_regional": {
+      "allowed": "你所在自治区提供且你符合条件的抵免，例如青年租房、托儿、课本或生育抵免",
+      "notAllowed": "其他自治区的抵免"
+    },
+    "es_nursery": {
+      "allowed": "认可机构的注册费、托儿费和餐费",
+      "notAllowed": "代金券或补助支付的部分\n只入托了部分天数的月份"
+    },
+    "it_work": {
+      "allowed": "有薪水、养老金或经营所得的人，抵免额随收入增加而减少",
+      "notAllowed": ""
+    },
+    "it_wedge": {
+      "allowed": "中等收入雇员",
+      "notAllowed": ""
+    },
+    "it_spouse": {
+      "allowed": "收入微薄的丈夫、妻子或民事伴侣",
+      "notAllowed": ""
+    },
+    "it_children": {
+      "allowed": "收入微薄的子女\n年龄更小的子女改由 INPS 发放家庭津贴",
+      "notAllowed": ""
+    },
+    "it_parents": {
+      "allowed": "与你同住且收入微薄的父母及祖父母",
+      "notAllowed": ""
+    },
+    "it_tenant": {
+      "allowed": "主要住所的已登记租约\n即使无需缴税也能领到",
+      "notAllowed": ""
+    },
+    "it_medical": {
+      "allowed": "诊疗费、检查费、牙科费用及药费，收据上须有你的税号\n受你供养的家人也适用",
+      "notAllowed": "护理院的膳食费\n保险已赔付的部分"
+    },
+    "it_mortgage": {
+      "allowed": "主要住所的贷款利息及贷款公证费",
+      "notAllowed": "第二套住房\n购房公证费"
+    },
+    "it_renovation": {
+      "allowed": "连续十年每年都填写工程费用全额\n须通过专用转账（bonifico parlante）支付",
+      "notAllowed": "自家公寓的日常维护\n现金或刷卡付款"
+    },
+    "it_renovation_other": {
+      "allowed": "连续十年每年都填写工程费用全额",
+      "notAllowed": "自家公寓的日常维护\n现金或刷卡付款"
+    },
+    "it_furniture": {
+      "allowed": "为翻修的住房购置，连续十年每年都填写全额",
+      "notAllowed": "未翻修住房的情况\n现金付款"
+    },
+    "it_school": {
+      "allowed": "幼儿园至高中的学费、食堂餐费、校外活动费及校车费",
+      "notAllowed": "托儿所\n书籍和文具"
+    },
+    "it_creche": {
+      "allowed": "未满 3 岁子女的托儿费",
+      "notAllowed": "INPS 发放托儿补贴的年份"
+    },
+    "it_sport": {
+      "allowed": "5 至 18 岁子女的俱乐部、健身房或泳池费用",
+      "notAllowed": "服装和器材\n成人运动开销"
+    },
+    "it_university": {
+      "allowed": "公立大学学费\n私立大学学费以相应学科的年度限额为上限",
+      "notAllowed": "租金和书费"
+    },
+    "it_student_rent": {
+      "allowed": "学生在外省且距离超过 100 公里的大学就读所签的租约",
+      "notAllowed": "押金、物业费和中介费"
+    },
+    "it_transport": {
+      "allowed": "月票和年票，家人的也算",
+      "notAllowed": "单程票"
+    },
+    "it_insurance": {
+      "allowed": "身故或永久残障保障",
+      "notAllowed": "车险\n储蓄型保单"
+    },
+    "it_vet": {
+      "allowed": "宠物的诊疗费、手术费和药费",
+      "notAllowed": "宠物食品"
+    },
+    "it_carer": {
+      "allowed": "雇人照顾经医生证明无法自理者所付的薪水",
+      "notAllowed": "托儿和保洁费"
+    },
+    "it_donations": {
+      "allowed": "刷卡或转账捐给注册慈善机构（ETS）",
+      "notAllowed": "现金捐款\n已从收入中扣除的同一笔捐款"
+    },
+    "it_volunteers": {
+      "allowed": "刷卡或转账捐给已登记的志愿服务组织",
+      "notAllowed": "现金捐款"
+    },
+    "it_aid": {
+      "allowed": "认可机构及政府发起的募捐",
+      "notAllowed": "现金捐款"
+    },
+    "it_party": {
+      "allowed": "刷卡或转账捐给注册政党",
+      "notAllowed": "现金捐款\n工会会费"
+    },
+    "it_pension_fund": {
+      "allowed": "本人和雇主向养老基金缴纳的款项",
+      "notAllowed": "雇主已从薪水中扣除的部分"
+    },
+    "it_contributions": {
+      "allowed": "自雇人士的 INPS 供款、自愿供款及补缴大学就读年限的费用",
+      "notAllowed": "已从薪水中扣除的 INPS 供款"
+    },
+    "it_domestic": {
+      "allowed": "为保洁员、保姆或护理人员缴纳的雇主部分 INPS 供款",
+      "notAllowed": "他们的薪水"
+    },
+    "it_church": {
+      "allowed": "向认可教会的神职人员基金捐款",
+      "notAllowed": "现金募捐"
+    },
+    "pt_specific": {
+      "allowed": "所有受薪人士或养老金领取者均适用，实际供款更高时按供款额扣除",
+      "notAllowed": ""
+    },
+    "pt_subsistence": {
+      "allowed": "收入接近最低工资的人",
+      "notAllowed": ""
+    },
+    "pt_jovem": {
+      "allowed": "按你所处的申报年次减免部分工作收入",
+      "notAllowed": ""
+    },
+    "pt_children": {
+      "allowed": "每名 25 岁或以下的子女，年幼子女额度更高",
+      "notAllowed": ""
+    },
+    "pt_parents": {
+      "allowed": "与你同住且领取最低养老金的父母及祖父母",
+      "notAllowed": ""
+    },
+    "pt_disability": {
+      "allowed": "本人或家人的残障程度达到 60% 或以上",
+      "notAllowed": ""
+    },
+    "pt_general": {
+      "allowed": "超市购物、电费、水费、电话费、燃油费和服装费，发票上须有你的 NIF",
+      "notAllowed": "没有你的 NIF 的发票\n经营采购"
+    },
+    "pt_health": {
+      "allowed": "诊疗费、牙科费用、药房购药及医疗保险费",
+      "notAllowed": "保险公司已赔付的部分\n适用 23% 增值税且无处方的物品"
+    },
+    "pt_education": {
+      "allowed": "托儿所、学校和大学学费、课本费及学校餐费",
+      "notAllowed": "文具及电脑"
+    },
+    "pt_student_rent": {
+      "allowed": "25 岁或以下、离家超过 50 公里且签有学生租约的学生",
+      "notAllowed": "同时作为自住住房租金申报的费用"
+    },
+    "pt_rent": {
+      "allowed": "自住住房的已登记租约",
+      "notAllowed": "第二套住房\n补贴支付的部分"
+    },
+    "pt_loan": {
+      "allowed": "2011 年底或之前签约的自住住房贷款",
+      "notAllowed": "偿还的贷款本金\n之后签约的贷款"
+    },
+    "pt_invoice_vat": {
+      "allowed": "e-Fatura 显示的餐厅、汽车维修店、理发店、健身房、兽医及交通通票的增值税额",
+      "notAllowed": "商品或服务本身的价格\n没有你的 NIF 的发票"
+    },
+    "pt_ppr": {
+      "allowed": "本人向 PPR 缴纳的款项",
+      "notAllowed": "退休后的供款"
+    },
+    "pt_care_home": {
+      "allowed": "本人或收入微薄的家人使用护理院、日间照护中心或居家照护服务的费用",
+      "notAllowed": "医疗账单，应计入医疗费"
+    },
+    "pt_alimony": {
+      "allowed": "法院或经批准的协议规定的付款",
+      "notAllowed": "同时由你申报子女减免的子女"
+    },
+    "pt_domestic": {
+      "allowed": "向社会保障部门申报的薪水",
+      "notAllowed": "未申报的薪水"
+    },
+    "pt_donations": {
+      "allowed": "向社会、文化或宗教机构捐款",
+      "notAllowed": "实物\n官方名单以外的机构"
+    },
+    "pt_disability_education": {
+      "allowed": "残障程度达 60% 或以上的本人或子女的教育和康复费用",
+      "notAllowed": "补助金支付的部分"
+    },
+    "pt_union": {
+      "allowed": "加入工会所缴的会费",
+      "notAllowed": "专业公会会费"
+    },
+    "pt_order": {
+      "allowed": "执业必须缴纳且能提高定额扣除额的会费",
+      "notAllowed": "自愿加入的协会"
+    },
+    "pt_self_social": {
+      "allowed": "本人供款超过营业收入十分之一的部分",
+      "notAllowed": "从薪水扣缴的供款"
+    },
+    "id_free": {
+      "allowed": "你本人、配偶及最多三名受供养人",
+      "notAllowed": ""
+    },
+    "id_job": {
+      "allowed": "所有固定雇员（biaya jabatan）",
+      "notAllowed": ""
+    },
+    "id_pension": {
+      "allowed": "BPA1 上两项 BPJS Ketenagakerjaan 供款中本人缴纳的部分",
+      "notAllowed": "BPJS Kesehatan\n雇主缴纳的份额"
+    },
+    "id_own_pension": {
+      "allowed": "按薪水向持牌养老基金（DPLK）缴纳的款项",
+      "notAllowed": "人寿保险\nBPA1 已列明的款项"
+    },
+    "id_zakat": {
+      "allowed": "通过 BAZNAS 或指定 LAZ 缴付的收入或财产天课，须有收据",
+      "notAllowed": "Infak 和 sedekah\n直接给个人或已列入 BPA1 的天课"
+    },
+    "id_religious": {
+      "allowed": "DJP 名单上的基督新教、天主教、佛教、印度教或孔教机构",
+      "notAllowed": "自愿捐款\n名单以外的机构"
+    },
+    "ph_pera": {
+      "allowed": "今年使用的 PERA 证明（Form 2337）所列存款",
+      "notAllowed": "Pag-IBIG MP2\n普通基金及保险"
+    },
+    "ph_bonus": {
+      "allowed": "免税限额内的第 13 个月薪水、奖金及其他福利",
+      "notAllowed": "平时的薪水"
+    },
+    "ph_contributions": {
+      "allowed": "本人强制供款，政府雇员则为 GSIS 供款",
+      "notAllowed": "MP2 及其他自愿储蓄\n雇主缴纳的份额"
+    },
+    "ph_union": {
+      "allowed": "从薪水扣缴的会费",
+      "notAllowed": "专业团体会费"
+    },
+    "ph_small_benefits": {
+      "allowed": "BIR 限额内的大米、制服、医疗等小额福利（de minimis）",
+      "notAllowed": "超过限额的部分"
+    },
+    "ph_donations": {
+      "allowed": "企业向认可慈善机构、教会及学校的捐款",
+      "notAllowed": "向个人捐款\n未获认可的团体"
+    },
+    "ph_standard": {
+      "allowed": "按销售额的固定比例扣除，无需收据",
+      "notAllowed": ""
+    },
+    "ph_flat_free": {
+      "allowed": "适用 8% 税率且无薪水的人",
+      "notAllowed": ""
+    },
+    "pl_costs": {
+      "allowed": "所有受雇人士\n住在工作地以外市镇的人可多扣除",
+      "notAllowed": ""
+    },
+    "pl_free_pay": {
+      "allowed": "年度限额内的受雇薪水或委托合同报酬",
+      "notAllowed": ""
+    },
+    "pl_child_relief": {
+      "allowed": "每名子女均适用，第三名起额度更高\n未用完的部分可领回，最多为你的供款额",
+      "notAllowed": ""
+    },
+    "pl_social": {
+      "allowed": "PIT-11 上本人缴纳的份额",
+      "notAllowed": "雇主缴纳的份额\n9% 的医疗保险费"
+    },
+    "pl_own_social": {
+      "allowed": "为自己缴纳的 ZUS 供款",
+      "notAllowed": "为员工缴纳的供款，应计入经营开销"
+    },
+    "pl_own_health": {
+      "allowed": "本人 ZUS 供款中的医疗保险部分",
+      "notAllowed": "私人医疗保险"
+    },
+    "pl_author": {
+      "allowed": "PIT-11 所列创作工作的 50% 费用扣除额\n与免税薪水共用一个上限",
+      "notAllowed": "未转让著作权的工作"
+    },
+    "pl_tickets": {
+      "allowed": "费用超过定额扣除额的实名通勤公交、火车或市内交通通票",
+      "notAllowed": "燃油费和单程票"
+    },
+    "pl_union": {
+      "allowed": "直接缴纳或从薪水扣缴的工会会费",
+      "notAllowed": "其他团体会费"
+    },
+    "pl_ikze": {
+      "allowed": "本人向 IKZE 养老金账户缴纳的款项",
+      "notAllowed": "IKE 和 PPK"
+    },
+    "pl_internet": {
+      "allowed": "账单上的家庭或移动网络费\n连续两年，一生仅可享受一次",
+      "notAllowed": "路由器和安装费"
+    },
+    "pl_thermo": {
+      "allowed": "自有住房的保温工程、窗户、热泵或太阳能板",
+      "notAllowed": "燃气锅炉及空调\n补贴支付的部分"
+    },
+    "pl_rehab": {
+      "allowed": "治疗、住院康复及医疗器械费用",
+      "notAllowed": "家电\n已报销的费用"
+    },
+    "pl_medicines": {
+      "allowed": "专科医生建议使用的药品\n每月最初的 100 zł 不计入",
+      "notAllowed": "未经专科医生建议使用的药品"
+    },
+    "pl_mortgage": {
+      "allowed": "2002 至 2006 年办理的贷款",
+      "notAllowed": "2007 年起办理的贷款\n偿还的贷款本金"
+    },
+    "pl_donations": {
+      "allowed": "转账捐给慈善机构及教区\n献血按官方规定的每升金额计算",
+      "notAllowed": "现金捐款和向个人捐赠"
+    },
+    "pl_church_care": {
+      "allowed": "用于教会照护服务的捐款，须有用途报告",
+      "notAllowed": "用于宗教礼拜的捐款"
+    },
+    "se_capital": {
+      "allowed": "银行利息、股息和出售资产的收益",
+      "notAllowed": "ISK 账户仅计入年度核定收入"
+    },
+    "se_basic": {
+      "allowed": "所有有收入的人\n长者额度更高",
+      "notAllowed": ""
+    },
+    "se_job": {
+      "allowed": "工作所得的薪水或利润",
+      "notAllowed": ""
+    },
+    "se_pension_fee": {
+      "allowed": "你缴纳的全部养老金费用",
+      "notAllowed": ""
+    },
+    "se_earned": {
+      "allowed": "收入超过年度小额门槛的部分",
+      "notAllowed": ""
+    },
+    "se_region": {
+      "allowed": "北部和内陆市镇",
+      "notAllowed": ""
+    },
+    "se_travel": {
+      "allowed": "交通通票，或每天能节省两小时的私家车通勤",
+      "notAllowed": "居家办公的日子\n停车费"
+    },
+    "se_work_costs": {
+      "allowed": "工作所需的工具、防护服和执照",
+      "notAllowed": "普通服装、书桌或电话\n雇主提供的物品"
+    },
+    "se_away": {
+      "allowed": "在离家超过 50 公里的工作地点支付的租金和餐费\n每周一次回家的交通费",
+      "notAllowed": "家人探访的费用"
+    },
+    "se_business_trips": {
+      "allowed": "使用私家车的费用及在外过夜的天数",
+      "notAllowed": "雇主支付的差旅费"
+    },
+    "se_pension": {
+      "allowed": "本人的养老保单或 IPS 账户",
+      "notAllowed": "ISK 账户内的储蓄\n雇主为你缴纳养老金时，超过经营所得可扣除额度的部分"
+    },
+    "se_support": {
+      "allowed": "按协议或法院裁定定期支付的赡养费",
+      "notAllowed": "子女抚养费"
+    },
+    "se_interest": {
+      "allowed": "住房抵押贷款、有担保的车贷或以上市股票作抵押的贷款",
+      "notAllowed": "无担保贷款\n助学贷款"
+    },
+    "se_unemployment": {
+      "allowed": "向 a-kassa 缴纳的费用",
+      "notAllowed": "工会会费及收入保险费"
+    },
+    "se_gifts": {
+      "allowed": "向 Skatteverket 认可的慈善机构捐款，每次至少 200 kr",
+      "notAllowed": "实物\n未获认可的机构"
+    },
+    "se_rut": {
+      "allowed": "保洁、园艺、搬家和托儿的人工费",
+      "notAllowed": "材料费和交通费\n现金付款"
+    },
+    "se_rot": {
+      "allowed": "修缮和扩建自有住房的人工费",
+      "notAllowed": "材料费\n租住的住房"
+    },
+    "se_solar": {
+      "allowed": "为自有住房安装太阳能板的人工费和材料费",
+      "notAllowed": "新配电箱"
+    },
+    "se_charger": {
+      "allowed": "安装太阳能板配套电池或汽车充电桩的人工费和材料费",
+      "notAllowed": "未配套太阳能板的电池"
+    },
+    "no_savings": {
+      "allowed": "报税表预填的银行存款利息",
+      "notAllowed": "你支付的利息"
+    },
+    "no_dividends": {
+      "allowed": "股息和股票收益减去股票亏损",
+      "notAllowed": "股票储蓄账户中尚未取出的资金"
+    },
+    "no_allowance": {
+      "allowed": "所有居住在挪威的人",
+      "notAllowed": ""
+    },
+    "no_flat": {
+      "allowed": "按薪水或养老金的一定比例扣除，代替实际工作开销",
+      "notAllowed": ""
+    },
+    "no_north": {
+      "allowed": "芬马克及北特罗姆斯，另享较低税率",
+      "notAllowed": ""
+    },
+    "no_young": {
+      "allowed": "被抽中参加试点的人，薪水较高时扣除额递减",
+      "notAllowed": ""
+    },
+    "no_pension": {
+      "allowed": "领取国家养老金的人，抵免额随养老金增加而减少",
+      "notAllowed": ""
+    },
+    "no_interest": {
+      "allowed": "房贷、助学贷款、车贷、消费贷款及你分担的住房合作社贷款的利息",
+      "notAllowed": "偿还的贷款本金\n催收费"
+    },
+    "no_childcare": {
+      "allowed": "幼儿园、课后托管或保姆费用",
+      "notAllowed": "餐费\n体育营及假期营费用"
+    },
+    "no_ips": {
+      "allowed": "最迟于 12 月 31 日存入本人 IPS 账户的款项",
+      "notAllowed": "普通基金及股票账户"
+    },
+    "no_donations": {
+      "allowed": "向认可机构捐款，年内向同一家机构捐款至少 500 kr",
+      "notAllowed": "实物\n机构未申报的捐款"
+    },
+    "no_work_costs": {
+      "allowed": "工具、工作服、居家办公或因工作搬迁的开销，合计须超过最低扣除额",
+      "notAllowed": "攻读新学位\n另有专栏的通勤费"
+    },
+    "no_union": {
+      "allowed": "向签有集体协议的工会缴纳的会费",
+      "notAllowed": "为第二个工会另计一份额度"
+    },
+    "no_travel": {
+      "allowed": "按最短路线计算，交通方式不限\n开车每天可节省两小时时，全年超过 3,300 kr 的通行费及渡轮费",
+      "notAllowed": "停车费\n单程不足 2.5 公里"
+    },
+    "no_lodging": {
+      "allowed": "因工作在外过夜期间的租金、电费及餐费",
+      "notAllowed": "雇主承担的部分\n同一地点超过 24 个月的部分"
+    },
+    "no_work_pension": {
+      "allowed": "从薪水中扣缴的本人供款",
+      "notAllowed": "雇主供款"
+    },
+    "no_bsu": {
+      "allowed": "最迟于 12 月 31 日存入的款项，至年满 33 岁当年为止",
+      "notAllowed": "名下有住房的年份\n账户产生的利息"
+    },
+    "dk_savings": {
+      "allowed": "银行利息及你借钱给他人收取的利息",
+      "notAllowed": "另有专栏的股息"
+    },
+    "dk_dividends": {
+      "allowed": "股息及股票交易收益",
+      "notAllowed": "单独计税的 aktiesparekonto 账户"
+    },
+    "dk_personal": {
+      "allowed": "人人适用，未用完的额度转给配偶",
+      "notAllowed": ""
+    },
+    "dk_employment": {
+      "allowed": "所有在职人士，按薪水和养老金计算",
+      "notAllowed": ""
+    },
+    "dk_job": {
+      "allowed": "工作收入超过年度规定金额的人",
+      "notAllowed": ""
+    },
+    "dk_single_parent": {
+      "allowed": "有工作的单亲家长",
+      "notAllowed": ""
+    },
+    "dk_senior": {
+      "allowed": "达到退休年龄前几年仍在工作的人",
+      "notAllowed": ""
+    },
+    "dk_pension_extra": {
+      "allowed": "本人和单位养老金供款的一定比例",
+      "notAllowed": ""
+    },
+    "dk_commute_extra": {
+      "allowed": "低收入者可在通勤扣除之外额外扣除",
+      "notAllowed": ""
+    },
+    "dk_interest_relief": {
+      "allowed": "你支付的净利息，设有年度上限",
+      "notAllowed": ""
+    },
+    "dk_green": {
+      "allowed": "收入较低家庭的子女（最多两名）及低收入养老金领取者",
+      "notAllowed": ""
+    },
+    "dk_pension": {
+      "allowed": "本人向 ratepension 缴纳的款项",
+      "notAllowed": "Aldersopsparing\n已从薪水中缴纳的款项"
+    },
+    "dk_interest": {
+      "allowed": "房贷、银行贷款、信用卡贷款及助学贷款的利息",
+      "notAllowed": "偿还的贷款本金\n欠税利息"
+    },
+    "dk_commuting": {
+      "allowed": "每个上班日往返超过 24 公里的部分，交通方式不限",
+      "notAllowed": "居家办公或病假的日子\n公司配车"
+    },
+    "dk_union": {
+      "allowed": "工会申报的常规会费",
+      "notAllowed": "用于 a-kasse 的部分"
+    },
+    "dk_akasse": {
+      "allowed": "A-kasse、efterløn 和 fleksydelse",
+      "notAllowed": "工会会费"
+    },
+    "dk_services": {
+      "allowed": "以电子方式支付的保洁、上门托儿或园艺人工费",
+      "notAllowed": "材料费\n现金付款"
+    },
+    "dk_renovation": {
+      "allowed": "已登记增值税的企业承接的保温、窗户或热泵工程人工费",
+      "notAllowed": "材料费和新建工程\n获政府补贴的工程"
+    },
+    "dk_exercise": {
+      "allowed": "年满 30 岁者的商业健身房、瑜伽或音乐课程费用",
+      "notAllowed": "体育俱乐部\n获补贴的夜校课程"
+    },
+    "dk_work_costs": {
+      "allowed": "维持职业技能的课程及专业书籍",
+      "notAllowed": "普通衣物和食品\n进修"
+    },
+    "dk_travel": {
+      "allowed": "在临时工作地点停留至少 24 小时的食宿费",
+      "notAllowed": "当天往返的行程\n雇主承担的部分"
+    },
+    "dk_child_support": {
+      "allowed": "按书面协议支付且超过每月规定金额的部分",
+      "notAllowed": "登记住址与你相同的子女"
+    },
+    "dk_spouse_support": {
+      "allowed": "分居或离婚后支付的款项",
+      "notAllowed": "同住期间支付的款项"
+    },
+    "dk_charity": {
+      "allowed": "有你的 CPR 号码的认可慈善机构和宗教团体",
+      "notAllowed": "会费\n购物"
+    },
+    "tr_contributions": {
+      "allowed": "所有受薪人士，设有年度上限",
+      "notAllowed": ""
+    },
+    "tr_minimum_wage": {
+      "allowed": "所有受薪人士均可免除最低工资对应的税款",
+      "notAllowed": ""
+    },
+    "tr_disability": {
+      "allowed": "按你或受你供养者的残障等级计算\n也适用于自由执业的专业人士，采用完整账簿的商户除外",
+      "notAllowed": ""
+    },
+    "tr_rent_free": {
+      "allowed": "住宅租金，每人限享一次\n不适用于店铺或办公室",
+      "notAllowed": ""
+    },
+    "tr_rent_costs": {
+      "allowed": "按租金的固定比例扣除，无需收据",
+      "notAllowed": ""
+    },
+    "tr_insurance": {
+      "allowed": "本人、配偶及子女的医疗、意外、身故或残障保障",
+      "notAllowed": "私人养老金（BES）\n下一年度的保障"
+    },
+    "tr_life": {
+      "allowed": "本人、配偶及子女的保费",
+      "notAllowed": "私人养老金（BES）"
+    },
+    "tr_union": {
+      "allowed": "薪资单或工会收据上的会费",
+      "notAllowed": "其他协会会费"
+    },
+    "tr_education": {
+      "allowed": "有发票的私立学校、托儿所、课程、书籍及校车费用",
+      "notAllowed": "公立大学及基金会大学的学费\n境外学校"
+    },
+    "tr_health": {
+      "allowed": "有发票的诊疗、检查、手术、药品、眼镜及隐形眼镜费用",
+      "notAllowed": "境外治疗"
+    },
+    "tr_donations": {
+      "allowed": "公共机构、公益协会和免税基金会",
+      "notAllowed": "其他协会\n向个人捐款"
+    },
+    "tr_donations_full": {
+      "allowed": "向 Kızılay 或 Yeşilay 的现金捐款\n公立学校、公立医院及 AFAD 募捐活动",
+      "notAllowed": "私立学校和诊所\n私人募捐活动"
+    },
+    "tr_bagkur": {
+      "allowed": "年内为自己缴纳的保费",
+      "notAllowed": "尚未缴清的保费"
+    },
+    "tr_export": {
+      "allowed": "为境外客户提供软件、设计、工程或数据服务所得且按时汇入土耳其的利润",
+      "notAllowed": "在土耳其境内使用的服务"
+    },
+    "ua_rent": {
+      "allowed": "按较低新税率计税的房产租金",
+      "notAllowed": "税率调整前收到的租金"
+    },
+    "ua_rent_before": {
+      "allowed": "旧税率适用期间收到的房产租金",
+      "notAllowed": "该日或之后收到的租金"
+    },
+    "ua_benefit": {
+      "allowed": "收入证明上雇主每月未扣税的金额",
+      "notAllowed": "同时有两位雇主"
+    },
+    "ua_education": {
+      "allowed": "本人或近亲属就读乌克兰幼儿园、学校、学院或大学的学费",
+      "notAllowed": "境外学校\n宿舍费及额外课程费"
+    },
+    "ua_mortgage": {
+      "allowed": "主要住所的贷款利息，面积超过 100 平方米时仅计入 100 平方米对应的部分",
+      "notAllowed": "偿还的贷款本金\n第二套住房\n第十年之后的利息"
+    },
+    "ua_life": {
+      "allowed": "本人保险期至少五年的寿险、养老基金或养老储蓄存款",
+      "notAllowed": "医疗险、车险或旅行险"
+    },
+    "ua_life_family": {
+      "allowed": "为配偶、父母或子女缴付的寿险保费及养老金",
+      "notAllowed": "医疗险、车险或旅行险"
+    },
+    "ua_rent_home": {
+      "allowed": "按正式合同租住的住房",
+      "notAllowed": "政府已向你发放住房补助的情况"
+    },
+    "ua_housing": {
+      "allowed": "通过政府保障性住房计划购买住房的费用",
+      "notAllowed": "єОселя 仅计入利息\n普通购房"
+    },
+    "ua_fertility": {
+      "allowed": "由你或配偶支付的辅助生殖费用",
+      "notAllowed": "药费及其他治疗费"
+    },
+    "ua_adoption": {
+      "allowed": "办理收养的政府服务费及规费",
+      "notAllowed": "其他费用"
+    },
+    "ua_vehicle": {
+      "allowed": "将自用汽车改为使用燃气或生物燃料的费用",
+      "notAllowed": "改装为电动汽车\n购车或修车"
+    },
+    "ua_donations": {
+      "allowed": "向非营利组织名册内的机构捐赠款项或物品",
+      "notAllowed": "志愿者的个人银行卡\nUNITED24 和国家银行账户"
+    },
+    "br_flat": {
+      "allowed": "人人可选，用于替代其他所有扣除项目",
+      "notAllowed": ""
+    },
+    "br_dependants": {
+      "allowed": "采用完整申报方式时，每名受你供养的人均可计入",
+      "notAllowed": ""
+    },
+    "br_senior": {
+      "allowed": "从年满 65 岁当月起，每笔养老金的一部分可免税",
+      "notAllowed": ""
+    },
+    "br_reduction": {
+      "allowed": "低收入者可减税，收入低于年度限额时全额免税",
+      "notAllowed": ""
+    },
+    "br_inss": {
+      "allowed": "从薪水扣缴或自行缴纳的社保费",
+      "notAllowed": "第 13 个月薪水所缴的 INSS\n家政人员的 INSS"
+    },
+    "br_health": {
+      "allowed": "诊疗、牙科、心理咨询、医院、检查及医疗保险计划的费用",
+      "notAllowed": "未列入医院账单的药品和疫苗\n保险计划已赔付的部分"
+    },
+    "br_education": {
+      "allowed": "学校、大学、技术教育及研究生课程学费",
+      "notAllowed": "语言、音乐和体育课程\n书籍、制服和应试课程"
+    },
+    "br_pension": {
+      "allowed": "向 PGBL 缴纳的款项或单位计划中的本人供款\n须同时向 INSS 或公务员计划供款，或领取相应养老金",
+      "notAllowed": "VGBL\n雇主缴纳的份额"
+    },
+    "br_alimony": {
+      "allowed": "法院裁定或公证文书规定的金额",
+      "notAllowed": "自愿支付的款项\n同时由你申报为受供养人的子女"
+    },
+    "br_funds": {
+      "allowed": "官方儿童及老人基金\n获批的文化及回收利用项目",
+      "notAllowed": "直接捐给慈善机构的款项\n政党\n按第 26 条仅可部分计入的 Rouanet 项目"
+    },
+    "br_sport": {
+      "allowed": "体育部批准的项目",
+      "notAllowed": "俱乐部会费"
+    },
+    "mx_exempt": {
+      "allowed": "圣诞奖金、休假津贴、利润分成及加班费中的免税部分",
+      "notAllowed": "平时的薪水"
+    },
+    "mx_blind": {
+      "allowed": "未申报实际开销的出租人",
+      "notAllowed": ""
+    },
+    "mx_dividends": {
+      "allowed": "墨西哥公司的股息\n另行预扣的 10% 为最终税款，请勿计入",
+      "notAllowed": "单独计税的上市股票收益"
+    },
+    "mx_predial": {
+      "allowed": "出租房产的 predial",
+      "notAllowed": "其他开销已包含在 35% 的定额扣除中"
+    },
+    "mx_medical": {
+      "allowed": "诊疗、牙科、心理咨询、营养咨询、医院及检查费用\n须刷卡或转账支付，并有 CFDI",
+      "notAllowed": "药房购买的药品\n现金付款或保险公司支付的部分"
+    },
+    "mx_glasses": {
+      "allowed": "凭处方配制的眼镜，CFDI 上须注明镜片详情",
+      "notAllowed": "太阳镜"
+    },
+    "mx_insurance": {
+      "allowed": "本人或家人的医疗保险费",
+      "notAllowed": "人寿保险和汽车保险"
+    },
+    "mx_mortgage": {
+      "allowed": "贷款机构年度结单上的实际利息",
+      "notAllowed": "偿还的本金及名义利息\n出租住房\n贷款超过 750,000 UDIS（约 $650 万）的部分"
+    },
+    "mx_bus": {
+      "allowed": "学校要求每名学生缴纳的校车费",
+      "notAllowed": "自选交通服务和汽油费"
+    },
+    "mx_funeral": {
+      "allowed": "近亲属的丧葬费",
+      "notAllowed": "预付的殡葬服务计划"
+    },
+    "mx_donations": {
+      "allowed": "SAT 名单上的机构（donatarias autorizadas）\n上限取决于去年的收入，这里用今年的收入估算",
+      "notAllowed": "向个人捐款"
+    },
+    "mx_tuition": {
+      "allowed": "有 RVOE 的学校从 preescolar 到 bachillerato 的月学费",
+      "notAllowed": "注册费、书费和校服费\n大学"
+    },
+    "mx_retirement": {
+      "allowed": "Afore 中的长期自愿储蓄或个人退休计划供款",
+      "notAllowed": "雇主供款\n未满 65 岁即可提取的储蓄"
+    },
+    "mx_savings": {
+      "allowed": "第 185 条规定的账户、保险或基金",
+      "notAllowed": "普通储蓄"
+    },
+    "mx_disability": {
+      "allowed": "治疗、护理及辅助器具费用，须有残障程度达 50% 或以上的证明",
+      "notAllowed": "未注明残障情况的发票"
+    },
+    "in_standard": {
+      "allowed": "所有领取薪水或养老金的人",
+      "notAllowed": ""
+    },
+    "in_repairs": {
+      "allowed": "所有出租住宅的人均可扣除，用于维修及保险",
+      "notAllowed": ""
+    },
+    "in_disability": {
+      "allowed": "持有残障证明的本人或受你供养的亲属",
+      "notAllowed": ""
+    },
+    "in_rebate": {
+      "allowed": "低收入者的收入低于年度限额时无需缴税，新税制的限额更高",
+      "notAllowed": ""
+    },
+    "in_savings": {
+      "allowed": "EPF、PPF、ELSS、NSC、Sukanya 及五年期节税存款\n人寿保险、两名子女的学费及房贷本金",
+      "notAllowed": "雇主缴纳的 EPF 份额\n为父母购买的人寿保险"
+    },
+    "in_rent": {
+      "allowed": "你租住的住房，须有租金收据\n向拥有该住房的父母支付的租金",
+      "notAllowed": "你拥有的住房，或配偶、子女在你居住地拥有的住房\n租金超过 ₹10 万但缺少房东的 PAN"
+    },
+    "in_health": {
+      "allowed": "以非现金方式为本人、配偶及子女支付的保费\n体检费，最高 ₹5,000",
+      "notAllowed": "雇主支付的保险费\n配偶的父母、你自己的兄弟姐妹"
+    },
+    "in_health_parents": {
+      "allowed": "以非现金方式为父母支付的保费",
+      "notAllowed": "配偶的父母"
+    },
+    "in_home_loan": {
+      "allowed": "自住住房竣工后的贷款利息",
+      "notAllowed": "偿还的贷款本金，应计入储蓄（80C）\n维修贷款或借款超过五年后才竣工的住房贷款，利息超过 ₹30,000 的部分"
+    },
+    "in_municipal_tax": {
+      "allowed": "年内为出租住房缴纳的房产税",
+      "notAllowed": "业主协会收费及维修费已包含在 30% 的扣除额中"
+    },
+    "in_let_interest": {
+      "allowed": "出租住房的贷款利息",
+      "notAllowed": "偿还的贷款本金"
+    },
+    "in_nps": {
+      "allowed": "本人在 80C 额度之外存入 NPS 的款项",
+      "notAllowed": "已计入 80C 的款项\n雇主缴纳的份额"
+    },
+    "in_nps_employer": {
+      "allowed": "雇主存入你 NPS 账户的款项，两种税制均适用",
+      "notAllowed": "本人存入的款项"
+    },
+    "in_education_loan": {
+      "allowed": "为 12 年级以后升学所借银行贷款的利息\n最多八年",
+      "notAllowed": "偿还的贷款本金\n向家人借款"
+    },
+    "in_deposit_interest": {
+      "allowed": "已计入其他收入的储蓄账户利息\n年满 60 岁后包括所有存款利息",
+      "notAllowed": "未满 60 岁时的定期存款\n债券"
+    },
+    "in_illness": {
+      "allowed": "癌症、肾衰竭及其他指定疾病，须有专科医生处方\n本人或受供养人，包括父母",
+      "notAllowed": "普通疾病\n保险支付的部分"
+    },
+    "in_donations": {
+      "allowed": "通过银行捐给认可慈善机构的款项，须有 Form 114",
+      "notAllowed": "超过 ₹2,000 的现金捐款\n物品和食品"
+    },
+    "in_donations_full": {
+      "allowed": "PM CARES、总理及各邦首席部长救济基金",
+      "notAllowed": "超过 ₹2,000 的现金捐款"
+    },
+    "in_professional_tax": {
+      "allowed": "从薪水扣缴的邦税",
+      "notAllowed": "所得税和 EPF"
+    },
+    "in_child_allowance": {
+      "allowed": "雇主为两名子女发放的津贴，每人每月上学津贴最高 ₹3,000，住宿津贴最高 ₹9,000",
+      "notAllowed": "没有津贴的学费"
+    },
+    "cn_basic": {
+      "allowed": "所有人均按全年计算",
+      "notAllowed": ""
+    },
+    "cn_children": {
+      "allowed": "每个未满 3 周岁的婴幼儿或接受全日制教育的子女，按月扣除",
+      "notAllowed": ""
+    },
+    "cn_elders": {
+      "allowed": "赡养父母共用一个扣除额度，与兄弟姐妹分摊",
+      "notAllowed": ""
+    },
+    "cn_rent": {
+      "allowed": "按城市定额扣除，与实际租金无关",
+      "notAllowed": ""
+    },
+    "cn_loan": {
+      "allowed": "按月定额扣除，与实际支付的利息无关",
+      "notAllowed": ""
+    },
+    "cn_study": {
+      "allowed": "在中国境内接受学历（学位）继续教育，按月扣除\n取得国家职业资格目录内的职业资格证书，一次性扣除",
+      "notAllowed": ""
+    },
+    "cn_bonus": {
+      "allowed": "单独计税更省税时，全年一次性奖金不并入当年综合所得",
+      "notAllowed": "月度奖和季度奖，应计入工资、薪金所得"
+    },
+    "cn_contributions": {
+      "allowed": "个人缴纳的基本养老保险费、基本医疗保险费、失业保险费和住房公积金\n各地缴费比例不同，请填写工资条上的金额",
+      "notAllowed": "单位缴纳的部分"
+    },
+    "cn_pension": {
+      "allowed": "本年度向个人养老金资金账户缴纳的金额",
+      "notAllowed": "其他养老金融产品"
+    },
+    "cn_illness": {
+      "allowed": "与基本医保相关的医药费用支出中，扣除医保报销后个人负担的医保目录范围内自付部分\n本人、配偶或未满 18 周岁的子女，分别计算",
+      "notAllowed": "医保目录范围外的费用\n父母的医药费用"
+    },
+    "cn_health_insurance": {
+      "allowed": "保单上注明税优识别码的商业健康保险",
+      "notAllowed": "其他健康保险"
+    },
+    "cn_annuity": {
+      "allowed": "个人缴纳的企业年金或职业年金，缴费工资基数最高按所在城市职工平均工资的 3 倍计算",
+      "notAllowed": "单位缴纳的部分"
+    },
+    "cn_donations": {
+      "allowed": "通过具有公益性捐赠税前扣除资格的公益性社会组织或国家机关捐赠，须有捐赠票据",
+      "notAllowed": "直接向个人捐赠"
+    },
+    "nz_earner": {
+      "allowed": "收入中等，且未享受家庭税额抵免、未领取福利金的人",
+      "notAllowed": ""
+    },
+    "nz_donations": {
+      "allowed": "向学校、幼儿园、教会及认可慈善机构捐款，每笔至少 $5\n即使无需缴税也能领到",
+      "notAllowed": "学费、课程费、奖券及实物\n从薪水中扣缴的捐款"
+    },
+    "nz_family_boost": {
+      "allowed": "持牌幼儿教育中心的费用，按季度申报",
+      "notAllowed": "Childcare Subsidy 支付的费用\n向中心捐款"
+    },
+    "nz_income_protection": {
+      "allowed": "赔款须缴税的保险",
+      "notAllowed": "人寿保险"
+    },
+    "nz_tax_agent": {
+      "allowed": "代填报税表的费用\n你付给 Inland Revenue 的利息",
+      "notAllowed": "罚款"
+    },
+    "nz_investment_costs": {
+      "allowed": "购股贷款利息\n利息或股息收入所付的佣金",
+      "notAllowed": "银行手续费及房贷利息"
+    },
+    "nz_imputation": {
+      "allowed": "新西兰股息所附的抵免额，也须计入其他收入",
+      "notAllowed": "境外股息"
+    },
+    "jp_disaster": {
+      "allowed": "风暴、地震或雪灾后一年内清理瓦砾和修缮的费用",
+      "notAllowed": "保险支付的部分"
+    },
+    "th_gpf": {
+      "allowed": "你作为公务员缴纳的个人供款（กบข.）",
+      "notAllowed": "政府供款"
+    },
+    "th_spouse_life": {
+      "allowed": "全年维持婚姻关系，为无收入配偶购买的保险期至少十年的保单",
+      "notAllowed": "有收入的配偶应自行申报"
+    },
+    "de_spouse_work": {
+      "allowed": "同一份报税表上另一方的通勤、居家办公天数、设备及课程费用",
+      "notAllowed": "你本人的开销，另有专栏"
+    },
+    "de_riester": {
+      "allowed": "本人供款，不含政府补贴",
+      "notAllowed": "未经认证的合同\n基础养老金（Rürup）"
+    },
+    "pl_internet_last": {
+      "allowed": "若首次申报的是 2026 年的网络费，可计入账单上的家庭或移动网络费",
+      "notAllowed": "首次申报，此项减免已结束\n路由器和安装费"
+    },
+    "fr_spouse_costs": {
+      "allowed": "按官方标准计算的通勤费\n在外用餐、工作服及课程费",
+      "notAllowed": "无正当理由单程超过 40 公里的部分\n雇主已报销的部分"
+    },
+    "mx_subsidy": {
+      "allowed": "薪资单上列有低薪补贴的月份",
+      "notAllowed": "薪水较高的月份"
+    },
+    "mx_business_income": {
+      "allowed": "有 CFDI 的服务报酬及销售收入",
+      "notAllowed": "须另行报税的 RESICO 收入"
+    },
+    "ph_donations_full": {
+      "allowed": "政府优先项目\n在年内用完捐款的认可非政府组织",
+      "notAllowed": "向认可慈善机构的其他捐款"
+    },
+    "es_disabled_family": {
+      "allowed": "你工作或领取福利金期间，每名持有残障证明的子女或父母均可计入\n即使无需缴税也能领到",
+      "notAllowed": ""
+    },
+    "us_scholarship": {
+      "allowed": "向所在州名单上的奖学金组织捐赠现金",
+      "notAllowed": "在未参与计划的州捐款\n已作为捐款申报的同一笔款项"
+    },
+    "id_borne": {
+      "allowed": "适用行业中月薪不超过 Rp1,000 万的雇员\n雇主会将这笔钱加到薪水中",
+      "notAllowed": ""
+    },
+    "kr_insurance_disabled": {
+      "allowed": "为本人或受供养人购买的残障人士专属保单",
+      "notAllowed": "上方已计入的同一笔保费"
+    },
+    "kr_religious": {
+      "allowed": "教会、寺庙和其他宗教团体",
+      "notAllowed": "没有收据的奉献款"
+    },
+    "se_rental_income": {
+      "allowed": "出租自有住宅或度假屋，可免税的金额为 40,000 kr 加上租金的五分之一",
+      "notAllowed": "合作社公寓，改按月费扣除，不扣租金的五分之一"
+    },
+    "ie_widowed_parent": {
+      "allowed": "配偶去世后五年内，有子女同住的家长",
+      "notAllowed": ""
+    },
+    "it_pay_bonus": {
+      "allowed": "雇主未发放补贴的雇员\n即使无需缴税也能领到",
+      "notAllowed": ""
+    },
+    "de_alimony": {
+      "allowed": "对方在 Anlage U 上同意的赡养费\n你为对方缴纳的医疗保险费可另外计入",
+      "notAllowed": "子女抚养费\n一次性付款"
+    },
+    "it_alimony": {
+      "allowed": "法院判定的定期付款",
+      "notAllowed": "子女抚养费\n一次性付款"
+    },
+    "it_disabled_care": {
+      "allowed": "为你或近亲提供服务的护士、治疗师和护理人员",
+      "notAllowed": "药品和就诊费用，属于医疗费用"
+    },
+    "it_music": {
+      "allowed": "5 至 18 岁子女的音乐学院、合唱团、乐队及注册音乐学校费用",
+      "notAllowed": "私人课程\n收入超过 €36,000"
+    },
+    "it_agent": {
+      "allowed": "购买主要住所的中介费",
+      "notAllowed": "出租房或第二套住房"
+    },
+    "it_funeral": {
+      "allowed": "任何人的丧葬费，每次均有上限",
+      "notAllowed": "提前购买的墓地"
+    },
+    "it_aids": {
+      "allowed": "轮椅、升降设备，以及起辅助作用的手机或电脑",
+      "notAllowed": "已按翻修申报的工程"
+    },
+    "ca_caregiver": {
+      "allowed": "残障子女，或依靠你供养的成年亲属\n你所在的省可能另有抵免，此处未计入",
+      "notAllowed": ""
+    },
+    "any_business_income": {
+      "allowed": "客户付款、销售收入及佣金\n全年所有生意收入",
+      "notAllowed": "你的薪水\n贷款及你自己投入的资金"
+    },
+    "any_business_expense": {
+      "allowed": "纯粹用于生意的开销\n软件、用品、广告及拜访客户的交通费",
+      "notAllowed": "私人开销\n罚款"
+    },
+    "any_rental_income": {
+      "allowed": "年内收到的租金",
+      "notAllowed": "应退还的押金\n出售房产所得的款项"
+    },
+    "any_rental_expense": {
+      "allowed": "维修费、保险费、房产税和中介费",
+      "notAllowed": "贷款还款，允许扣除的利息除外\n改良工程费用"
+    }
+  },
+  "groups": {
+    "medical": "医疗",
+    "epf_life": "公积金与人寿保险",
+    "education": "教育",
+    "sports": "运动",
+    "parents": "父母",
+    "kr_retirement": "养老储蓄与 IRP",
+    "th_retirement": "退休储蓄",
+    "th_life": "人寿与医疗保险",
+    "mx_general": "一般上限",
+    "tr_schooling": "教育与医疗"
+  },
+  "groupNotes": {
+    "medical": {
+      "allowed": "严重疾病及生育治疗（已婚夫妇）\nNPRA 注册疫苗及牙科治疗\n全面体检、心理健康及儿童学习障碍治疗",
+      "notAllowed": "美容疗程\n因轻微感冒的普通诊所看诊\n非处方保健品或维他命"
+    },
+    "epf_life": {
+      "allowed": "强制及自愿 EPF 公积金供款\n人寿保险或家庭 takaful 保费\n计入寿险上限内的自愿 EPF 增存",
+      "notAllowed": "雇主缴纳的 EPF 份额\n纯医疗或纯投资型保单\n为父母或兄弟姐妹缴付的保费"
+    },
+    "education": {
+      "allowed": "认可的高等教育及专业课程学费（本人）\nJPK 认可的技能提升及 TVET 课程\n核准课程（YA2027 起新增孩子补习）",
+      "notAllowed": "非认可院校或兴趣班社团\n书籍、手提电脑或考试交通费\n雇主已报销的课程费"
+    },
+    "sports": {
+      "allowed": "运动器材、健身房会籍及教练课程\n场地或运动设施租用\n认可比赛报名费（本人及家人）",
+      "notAllowed": "运动服饰或日常服装\n电动两轮自行车（e-bike）\n非认可的联谊活动"
+    },
+    "parents": {
+      "allowed": "父母在马来西亚的医疗及牙科费用\n看护、老人院及特殊需求费用\n全面体检及疫苗接种",
+      "notAllowed": "在马来西亚境外的治疗或看护\n日常家用或零用钱\n维他命、保健品或光学眼镜"
+    },
+    "kr_retirement": {
+      "allowed": "你本人向养老储蓄账户或 IRP 缴纳的款项",
+      "notAllowed": "雇主缴纳的份额\n配偶的账户"
+    },
+    "th_retirement": {
+      "allowed": "公积金、GPF、RMF 和 National Savings Fund\n年金保险可用上述项目剩余的额度",
+      "notAllowed": "雇主供款\n另有上限的 Thai ESG"
+    },
+    "th_life": {
+      "allowed": "你的人寿保险和医疗保险共用同一上限",
+      "notAllowed": "子女的保单\n医疗账单"
+    },
+    "mx_general": {
+      "allowed": "医疗费、眼镜、医疗保险、房贷利息、校车费、丧葬费和捐款共用此上限",
+      "notAllowed": "学费、退休储蓄和残障相关开销各有上限"
+    },
+    "tr_schooling": {
+      "allowed": "两项共用的上限为报税表所列收入的 10%",
+      "notAllowed": "另有上限的保险费"
+    }
+  }
+}

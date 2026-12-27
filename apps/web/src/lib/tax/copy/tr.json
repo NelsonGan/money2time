@@ -1,0 +1,3413 @@
+{
+  "formName": "Form {{form}}",
+  "disclaimer": "Tutarlar yalnızca tahmindir ve {{authority}} tarafından yayımlanan kurallara dayanır. Vergi İndirimi sizin yerinize beyanname vermez ve danışmanlık hizmetinin yerini tutmaz.",
+  "deadlines": {
+    "instalment": "Taksit {{n}} / {{count}}",
+    "interim": "Ara ödeme",
+    "th_half_year": "Altı aylık beyanname (ภ.ง.ด.94)",
+    "vn_rent_return": "Kira beyannamesi (01/BĐS)",
+    "vn_employer": "Hesabınızı işvereniniz kapatır",
+    "vn_business_return": "İşletme beyannamesi (02/CNKD-TNCN)"
+  },
+  "deductions": "Gelirden indirimler",
+  "sections": {
+    "income": "Gelirin",
+    "more": "Diğer indirimler",
+    "automatic": "Otomatik",
+    "spending": "Harcamalarınız",
+    "statements": "Ekstreler ve katkılar",
+    "business": "İş ve kira",
+    "adjustments": "Bağışlar ve zakat",
+    "sg_adjustments": "Bağışlar ve vergi indirimleri",
+    "donations": "Bağışlar"
+  },
+  "sectionNotes": {
+    "income": "Profilindeki gelir türlerine göre. Eklemek için bir satıra dokun.",
+    "more": "Daha az kullanılan indirimler. Sana uyanları ekle.",
+    "spending": "Fişlerinizi saklayın. Neyin dahil olup olmadığını görmek için bir indirime dokunun.",
+    "statements": "Yıllık dökümlerinizi veya maaş bordrolarınızı kullanın. Fiş gerekmez.",
+    "business": "Fatura ve fişleri saklayın; kişisel ve sermaye harcamaları dahil değildir.",
+    "adjustments": "Resmî makbuz gerekir. Vergiye tabi geliri veya vergiyi azaltır.",
+    "sg_adjustments": "Onaylı IPC bağışları (%250 indirim) ve Ebeveynlik Vergi İadesi (PTR).",
+    "automatic": "Profil yanıtlarınıza göre otomatik uygulanır. Eklemeniz gereken bir şey yok.",
+    "donations": "Her bağışın resmî makbuzunu saklayın."
+  },
+  "lines": {
+    "individual": "Kişi",
+    "disabled_self": "Engelli kişi",
+    "spouse": "Eş",
+    "alimony": "Eski eşe nafaka",
+    "disabled_spouse": "Engelli eş",
+    "children": "Çocuklar",
+    "epf": "EPF",
+    "life_insurance": "Hayat sigortası ve takaful",
+    "prs": "Özel emeklilik planı",
+    "edu_med_insurance": "Eğitim ve sağlık sigortası",
+    "socso": "SOCSO ve EIS",
+    "lindung": "Gönüllü PERKESO LINDUNG",
+    "sspn": "SSPN tasarrufu",
+    "medical_serious": "Ciddi hastalık",
+    "fertility": "Doğurganlık tedavisi",
+    "vaccination": "Aşılama",
+    "dental": "Diş",
+    "checkup": "Check-up ve ruh sağlığı",
+    "learning_disability": "Öğrenme güçlüğü (çocuk)",
+    "postnatal": "Doğum sonrası bakım",
+    "breastfeeding": "Emzirme ekipmanı",
+    "breastfeeding_medical": "Emzirme ekipmanı",
+    "parents_medical": "Anne babanın sağlık ve bakımı",
+    "parents_medical_2027": "Anne babanın sağlık ve bakımı",
+    "parents_checkup": "Anne babanın check-up ve aşıları",
+    "disability_equipment": "Engelli ekipmanı",
+    "education": "Eğitim ücretleri (kendiniz)",
+    "education_2027": "Eğitim ücretleri (kendiniz)",
+    "upskilling": "Beceri geliştirme kursları",
+    "education_tvet": "TVET programları",
+    "education_course": "Kurslar ve çocuk dersleri",
+    "lifestyle": "Yaşam tarzı",
+    "lifestyle_2027": "Yaşam tarzı",
+    "sports": "Spor",
+    "sports_shoes": "Spor ayakkabısı",
+    "tourism": "Yurt içi turizm",
+    "childcare": "Çocuk bakım ücretleri",
+    "sustainability": "Elektrikli araç şarjı ve yeşil ev",
+    "home_loan_interest": "İlk ev kredisi faizi",
+    "business_income": "İş geliri",
+    "business_expense": "İş giderleri",
+    "rental_income": "Kira geliri",
+    "rental_expense": "Kira giderleri",
+    "donations": "Onaylı kuruluşlara bağışlar",
+    "donations_government": "Hükümete bağışlar",
+    "zakat": "Zakat ve fitrah",
+    "sg_earned_income": "Kazanılmış gelir",
+    "sg_spouse": "Eş",
+    "sg_spouse_disabled": "Eş (engellilik)",
+    "sg_children": "Uygun ve engelli çocuklar",
+    "sg_wmcr": "Çalışan anne çocuk indirimi",
+    "sg_wmcr_percent": "Çalışan anne çocuk indirimi",
+    "sg_wmcr_mixed": "Çalışan anne çocuk indirimi",
+    "sg_grandparent_caregiver": "Büyükanne/büyükbaba bakıcı",
+    "sg_parents": "Anne baba indirimi",
+    "sg_disabled_siblings": "Kardeş indirimi (engellilik)",
+    "sg_nsman": "NSman indirimi",
+    "sg_cpf_employee": "CPF (çalışan)",
+    "sg_cpf_self_employed": "CPF ve MediSave (serbest meslek)",
+    "sg_cpf_topup_self": "CPF nakit ek ödeme (kendiniz)",
+    "sg_cpf_topup_family": "CPF nakit ek ödeme (aile)",
+    "sg_srs": "SRS katkıları",
+    "sg_life_insurance": "Hayat sigortası",
+    "sg_employment_expense": "İstihdam giderleri",
+    "sg_rental_expense": "Kira giderleri",
+    "sg_donations": "Bağışlar (%250 indirim)",
+    "sg_ptr": "Parenthood tax rebate",
+    "hk_basic": "Temel indirim",
+    "hk_married": "Evlilik indirimi",
+    "hk_child": "Çocuk indirimi",
+    "hk_single_parent": "Tek ebeveyn indirimi",
+    "hk_parent": "Anne baba, büyükanne ve büyükbaba",
+    "hk_sibling": "Kardeşler",
+    "hk_disabled": "Kişisel engellilik indirimi",
+    "hk_disabled_dependant": "Bakmakla yükümlü olunan engelliler",
+    "hk_education": "Kendi eğitiminiz",
+    "hk_rent": "Kira",
+    "hk_home_loan": "Konut kredisi faizi",
+    "hk_mpf": "MPF katkıları",
+    "hk_vhis": "İsteğe bağlı sağlık sigortası (VHIS)",
+    "hk_annuity": "Yıllık gelir ve gönüllü MPF katkısı",
+    "hk_care_home": "Anne baba için bakımevi",
+    "hk_fertility": "Kısırlık tedavisi",
+    "hk_work_costs": "İş giderleriniz",
+    "hk_let_interest": "Kiraya verilen evin kredi faizi",
+    "hk_rental_expense": "Emlak vergisi ve kira kaybı",
+    "hk_donations": "Bağışlar",
+    "vn_self": "Kişisel indirim",
+    "vn_dependants": "Bakmakla yükümlü olunan kişiler",
+    "vn_insurance": "Zorunlu sigorta",
+    "vn_medical": "Sağlık giderleri",
+    "vn_tuition": "Öğrenim ücretleri",
+    "vn_pension_life": "Emeklilik ve hayat sigortası",
+    "vn_voluntary_insurance": "İsteğe bağlı kamu sigortası",
+    "vn_charity": "Bağışlar",
+    "vn_hardship": "Afet ve ciddi hastalık",
+    "kr_employment": "Ücret geliri indirimi",
+    "kr_people": "Siz ve aileniz",
+    "kr_family_credit": "Çocuklar ve evlilik",
+    "kr_pension": "Ulusal emeklilik sigortası",
+    "kr_social": "Sağlık ve istihdam sigortası",
+    "kr_credit_card": "Kredi kartı",
+    "kr_debit_card": "Banka kartı ve nakit fişleri",
+    "kr_culture": "Kültür ve spor",
+    "kr_market": "Geleneksel pazarlar",
+    "kr_transport": "Toplu taşıma",
+    "kr_housing_savings": "Konut başvurusu birikimleri",
+    "kr_jeonse": "Jeonse kredisi",
+    "kr_mortgage": "Konut kredisi faizi",
+    "kr_rent": "Aylık kira",
+    "kr_umbrella": "Yellow Umbrella",
+    "kr_growth_fund": "Ulusal büyüme fonu",
+    "kr_medical_self": "Sağlık (siz, 65+, küçük çocuklar)",
+    "kr_medical_family": "Sağlık (diğer aile üyeleri)",
+    "kr_fertility": "Kısırlık tedavisi",
+    "kr_education_self": "Kendi eğitiminiz",
+    "kr_education_school": "Okul ve okul öncesi",
+    "kr_education_university": "Çocukların üniversite ücretleri",
+    "kr_insurance": "Sigorta",
+    "kr_pension_savings": "Emeklilik birikimleri",
+    "kr_irp": "Emeklilik hesabı (IRP)",
+    "kr_donations": "Bağışlar",
+    "kr_hometown": "Memleket bağışı",
+    "kr_political": "Siyasi bağış",
+    "th_expenses": "Ücretli çalışma giderleri",
+    "th_senior": "65 yaş ve üzeri veya engelli",
+    "th_self": "Kişisel indirim",
+    "th_spouse": "Eş",
+    "th_children": "Çocuklar",
+    "th_parents": "Anne baba",
+    "th_disabled": "Bakmakla yükümlü olunan engelliler",
+    "th_social": "Sosyal güvenlik",
+    "th_provident_fund": "Provident fund",
+    "th_life": "Hayat sigortası",
+    "th_health": "Sağlık sigortası",
+    "th_parents_health": "Anne babanın sağlık sigortası",
+    "th_rmf": "RMF",
+    "th_annuity": "Yıllık gelir sigortası",
+    "th_nsf": "National Savings Fund",
+    "th_thai_esg": "Thai ESG",
+    "th_mortgage": "Konut kredisi faizi",
+    "th_maternity": "Gebelik takibi ve doğum",
+    "th_solar": "Çatı tipi güneş enerjisi",
+    "th_flood_home": "Sel sonrası ev onarımı",
+    "th_flood_car": "Sel sonrası araç onarımı",
+    "th_new_home": "Yeni ev inşaatı",
+    "th_art": "Tayland sanatı",
+    "th_political": "Siyasi parti bağışı",
+    "th_donations_double": "İki kat sayılan bağışlar",
+    "th_donations": "Diğer bağışlar",
+    "jp_employment": "Ücret geliri indirimi",
+    "jp_basic": "Temel indirim",
+    "jp_spouse": "Eş",
+    "jp_relatives": "Bakmakla yükümlü olunan kişiler",
+    "jp_disability": "Engellilik",
+    "jp_alone": "Tek ebeveyn veya dul kadın",
+    "jp_working_student": "Çalışan öğrenci",
+    "jp_social": "Sosyal sigorta",
+    "jp_ideco": "iDeCo",
+    "jp_mutual_aid": "Küçük işletme dayanışma fonu",
+    "jp_life": "Hayat sigortası",
+    "jp_life_medical": "Sağlık ve bakım sigortası",
+    "jp_life_pension": "Özel emeklilik sigortası",
+    "jp_earthquake": "Deprem sigortası",
+    "jp_medical": "Sağlık giderleri",
+    "jp_self_medication": "Reçetesiz ilaçlar",
+    "jp_casualty": "Afet ve hırsızlık",
+    "jp_donations": "Furusato ve diğer bağışlar",
+    "jp_npo": "Onaylı NPO’lara bağışlar",
+    "jp_home_loan": "Konut kredisi vergi indirimi",
+    "tw_interest": "Banka faizi",
+    "tw_dividends": "Temettüler",
+    "tw_exemption": "Muafiyetler",
+    "tw_standard": "Standart indirim",
+    "tw_salary": "Maaş indirimi",
+    "tw_savings": "Tasarruf indirimi",
+    "tw_disability": "Engellilik",
+    "tw_preschool": "Okul öncesi çocuklar",
+    "tw_care": "Uzun süreli bakım",
+    "tw_living": "Temel geçim gideri farkı",
+    "tw_rent": "Kira",
+    "tw_tuition": "Üniversite öğrenim ücreti",
+    "tw_social": "Sağlık sigortası ve sosyal sigorta",
+    "tw_insurance": "Hayat ve sağlık sigortası",
+    "tw_medical": "Sağlık ve doğum",
+    "tw_mortgage": "Konut kredisi faizi",
+    "tw_disaster": "Afet zararı",
+    "tw_charity": "Hayır kurumlarına bağışlar",
+    "tw_government": "Devlete bağışlar",
+    "tw_political": "Siyasi bağışlar",
+    "gb_interest": "Tasarruf faizi",
+    "gb_dividends": "Temettüler",
+    "gb_personal": "Kişisel indirim",
+    "gb_marriage": "Evlilik indirimi",
+    "gb_blind": "Görme engelli indirimi",
+    "gb_subscriptions": "Meslek aidatları",
+    "gb_uniform": "Üniforma ve aletler",
+    "gb_mileage": "İş yolculuğu mesafesi",
+    "gb_travel": "İş yolculuğu ve ekipman",
+    "gb_home_working": "Evden çalışma",
+    "gb_pension": "Emeklilik ödemeleri",
+    "gb_pension_gross": "İndirimsiz emeklilik",
+    "gb_finance": "Ev sahibinin kredi faizi",
+    "gb_eis": "EIS hisseleri",
+    "gb_seis": "SEIS hisseleri",
+    "gb_vct": "VCT hisseleri",
+    "gb_gift_aid": "Gift Aid bağışları",
+    "gb_shares": "Hayır kurumuna hisse veya arazi",
+    "ie_dividends": "Temettüler",
+    "ie_personal": "Kişisel vergi indirimi",
+    "ie_work_credit": "Çalışan ve kazanç vergi indirimleri",
+    "ie_widowed": "Dul vergi indirimi",
+    "ie_single_parent": "Tek ebeveyn vergi indirimi",
+    "ie_home_carer": "Evde bakım vergi indirimi",
+    "ie_incapacitated": "Bakıma muhtaç çocuk",
+    "ie_relatives": "Bakmakla yükümlü olunan akrabalar",
+    "ie_age": "Yaş vergi indirimi",
+    "ie_blind": "Görme engelli vergi indirimi",
+    "ie_landlord": "Kira geliri indirimi",
+    "ie_health": "Sağlık giderleri",
+    "ie_rent": "Kira",
+    "ie_tuition": "Üniversite harçları",
+    "ie_mortgage": "Konut kredisi faizi",
+    "ie_employer_insurance": "İşten sağlık sigortası",
+    "ie_pension": "Emeklilik ödemeleri",
+    "ie_flat_rate": "Götürü giderler",
+    "ie_remote": "Evden çalışma",
+    "ie_work_costs": "Diğer iş giderleri",
+    "ie_nursing_home": "Huzurevi",
+    "ie_carer": "Bakıcı çalıştırma",
+    "ie_income_protection": "Gelir koruma sigortası",
+    "ie_maintenance": "Nafaka",
+    "us_interest": "Faiz ve olağan temettüler",
+    "us_dividends": "Nitelikli temettüler ve uzun vadeli kazançlar",
+    "us_standard": "Standart indirim",
+    "us_senior": "Yaşlı indirimi",
+    "us_se_half": "Serbest meslek vergisinin yarısı",
+    "us_qbi": "İş geliri indirimi",
+    "us_children": "Çocuk vergi indirimi",
+    "us_earned_income": "Kazanç vergi indirimi",
+    "us_charity": "Bağışlar",
+    "us_goods": "Bağışlanan mallar",
+    "us_mortgage": "Konut kredisi faizi",
+    "us_salt": "Eyalet ve yerel vergiler",
+    "us_medical": "Sağlık giderleri",
+    "us_ira": "Geleneksel IRA",
+    "us_student_loan": "Öğrenim kredisi faizi",
+    "us_hsa": "Sağlık tasarruf hesabı",
+    "us_educator": "Eğitimci giderleri",
+    "us_se_health": "Serbest meslek sağlık sigortası",
+    "us_se_pension": "SEP veya bireysel plan",
+    "us_overtime": "Fazla mesai",
+    "us_tips": "Bahşişler",
+    "us_car_loan": "Araç kredisi faizi",
+    "us_child_care": "Çocuk ve bakıma muhtaç kişi bakımı",
+    "us_college": "Üniversite: ilk dört yıl",
+    "us_learning": "Diğer kurslar",
+    "us_saver": "Tasarrufçu vergi indirimi",
+    "au_standard": "Standart indirim",
+    "au_low_income": "Düşük gelir vergi indirimi",
+    "au_worker": "Çalışan Avustralyalılar vergi indirimi",
+    "au_senior": "Yaşlılar ve emekliler vergi indirimi",
+    "au_small_business": "Küçük işletme vergi indirimi",
+    "au_zone": "Bölge vergi indirimi",
+    "au_home": "Evden çalışma",
+    "au_car": "İş için araba",
+    "au_travel": "İş seyahati",
+    "au_clothing": "İş kıyafeti ve yıkama",
+    "au_study": "İşiniz için kurslar",
+    "au_tools": "Aletler, telefon ve diğer giderler",
+    "au_union": "Sendika ve meslek aidatları",
+    "au_tax_agent": "Vergi danışmanı",
+    "au_super": "Kişisel super",
+    "au_income_protection": "Gelir koruma sigortası",
+    "au_investment_costs": "Yatırım giderleri",
+    "au_donations": "Bağışlar",
+    "au_political": "Siyasi bağışlar",
+    "au_spouse_super": "Eşiniz için super",
+    "au_benefits": "Devlet yardımları",
+    "au_private_health": "Özel sağlık sigortası",
+    "au_franking": "Franking vergi indirimi",
+    "ca_basic": "Temel kişisel tutar",
+    "ca_employment": "Kanada çalışma tutarı",
+    "ca_contributions": "CPP ve EI",
+    "ca_cpp": "CPP artışı",
+    "ca_spouse": "Eş tutarı",
+    "ca_eligible": "Bakmakla yükümlü kişi",
+    "ca_age": "Yaş tutarı",
+    "ca_pension": "Emekli aylığı tutarı",
+    "ca_disability": "Engellilik tutarı",
+    "ca_saskatchewan": "Saskatchewan aile tutarları",
+    "ca_home_buyers": "Ev alıcıları tutarı",
+    "ca_workers_benefit": "Çalışanlar yardımı",
+    "ca_rrsp": "RRSP",
+    "ca_fhsa": "İlk ev tasarruf hesabı",
+    "ca_child_care": "Çocuk bakımı",
+    "ca_union": "Sendika ve meslek aidatları",
+    "ca_home_office": "Ev ofisi",
+    "ca_moving": "İş için taşınma",
+    "ca_investment_costs": "Yatırım giderleri",
+    "ca_medical": "Sağlık giderleri",
+    "ca_training": "Kanada eğitim vergi indirimi",
+    "ca_tuition": "Öğrenim ücretleri",
+    "ca_student_loan": "Öğrenim kredisi faizi",
+    "ca_accessibility": "Konut erişilebilirliği",
+    "ca_dividends": "Temettü vergi indirimi",
+    "ca_educator": "Okul malzemeleri",
+    "ca_support_worker": "Destek çalışanı vergi indirimi",
+    "ca_donations": "Bağışlar",
+    "ca_political": "Siyasi bağışlar",
+    "de_work_lump": "Çalışan götürü indirimi",
+    "de_special_lump": "Özel giderler götürü indirimi",
+    "de_single_parent": "Tek ebeveyn indirimi",
+    "de_disability": "Engellilik götürü indirimi",
+    "de_carer": "Bakım götürü indirimi",
+    "de_students": "Eğitimdeki çocuklar",
+    "de_children": "Çocuk indirimleri",
+    "de_commute": "İşe gidiş geliş",
+    "de_home_office": "Evden çalışma",
+    "de_work_costs": "İş ekipmanı ve kurslar",
+    "de_second_home": "İş için ikinci ev",
+    "de_union": "Sendika aidatları",
+    "de_pension": "Devlet emeklilik primleri",
+    "de_basisrente": "Basisrente (Rürup)",
+    "de_health": "Sağlık sigortası",
+    "de_care": "Bakım sigortası",
+    "de_insurance": "Diğer sigortalar",
+    "de_church_tax": "Ödenen kilise vergisi",
+    "de_childcare": "Çocuk bakımı",
+    "de_school": "Okul ücretleri",
+    "de_first_training": "İlk diploma veya mesleki eğitim",
+    "de_medical": "Sağlık giderleri",
+    "de_support": "Akrabalara destek",
+    "de_household": "Evde yardım",
+    "de_craftsmen": "Ustalar",
+    "de_energy": "Enerji tadilatı",
+    "de_donations": "Bağışlar",
+    "de_party": "Parti bağışları",
+    "fr_ten": "İş giderleri için yüzde on",
+    "fr_pension_ten": "Emekli aylıklarında yüzde on",
+    "fr_elder": "65 yaş üstü veya engelli",
+    "fr_family": "Aile katsayısı",
+    "fr_rebate": "Düşük vergi indirimi",
+    "fr_real_costs": "Gerçek iş giderleri",
+    "fr_home_help": "Evde yardım",
+    "fr_childcare": "Ev dışında çocuk bakımı",
+    "fr_plan": "Emeklilik planı (PER)",
+    "fr_maintenance": "Nafaka",
+    "fr_adult_child": "Yetişkin çocuklara destek",
+    "fr_union": "Sendika aidatları",
+    "fr_sme": "Küçük şirketlerin hisseleri",
+    "fr_gifts_aid": "Yardım kuruluşlarına bağışlar",
+    "fr_gifts": "Diğer bağışlar",
+    "fr_party": "Siyasi partiler",
+    "fr_care_home": "Bakımevi",
+    "nl_general": "Genel vergi indirimi",
+    "nl_labour": "Çalışma vergi indirimi",
+    "nl_parent": "Çalışan ebeveyn vergi indirimi",
+    "nl_elderly": "Yaşlı vergi indirimi",
+    "nl_elderly_single": "Tek yaşayan yaşlı vergi indirimi",
+    "nl_self_employed": "Serbest meslek indirimi",
+    "nl_small_business": "Küçük işletme muafiyeti",
+    "nl_mortgage": "Mortgage faizi",
+    "nl_commute": "İşe toplu taşıma",
+    "nl_annuity": "Özel emeklilik (lijfrente)",
+    "nl_disability": "Maluliyet sigortası",
+    "nl_medical": "Doktorlar ve diş hekimleri",
+    "nl_medicine": "İlaç, yardımcı cihazlar ve ulaşım",
+    "nl_gifts": "Tek seferlik bağışlar",
+    "nl_gifts_periodic": "Senetle bağışlar",
+    "nl_alimony": "Partner nafakası",
+    "nl_weekend_care": "Engelli akrabanın evde bakımı",
+    "es_savings": "Faiz, temettü ve kazançlar",
+    "es_flat_costs": "Götürü iş giderleri",
+    "es_work_cut": "Düşük ücret indirimi",
+    "es_joint": "Ortak beyanname",
+    "es_minimum": "Kişisel ve ailevi asgari tutar",
+    "es_low_wage": "Düşük ücret vergi indirimi",
+    "es_maternity": "Annelik vergi indirimi",
+    "es_large_family": "Kalabalık aile vergi indirimi",
+    "es_social": "Sosyal güvenlik",
+    "es_union": "Sendika aidatları",
+    "es_college": "Meslek odası aidatları",
+    "es_legal": "İşverene karşı hukuki giderler",
+    "es_pension": "Emeklilik planı",
+    "es_company_plan": "Şirket emeklilik planı",
+    "es_maintenance": "Eski eşe nafaka",
+    "es_rent": "Kira",
+    "es_insulation": "Yalıtım işleri",
+    "es_energy": "Enerji tadilatı",
+    "es_building": "Bina tadilatı",
+    "es_solar": "Güneş panelleri",
+    "es_electric_car": "Elektrikli araç",
+    "es_charger": "Şarj noktası",
+    "es_startup": "Start-up hisseleri",
+    "es_old_mortgage": "2013’ten önce alınan ev",
+    "es_donations": "Bağışlar",
+    "es_party": "Parti üyeliği",
+    "es_regional": "Bölgesel vergi indirimleri",
+    "es_nursery": "Kreş",
+    "it_work": "Çalışma veya emekli aylığı vergi indirimi",
+    "it_wedge": "Çalışanlar için ek vergi indirimi",
+    "it_spouse": "Eş",
+    "it_children": "21 ile 29 yaş arası çocuklar",
+    "it_parents": "Evdeki anne baba",
+    "it_tenant": "Kiracı vergi indirimi",
+    "it_medical": "Sağlık giderleri",
+    "it_mortgage": "Mortgage faizi",
+    "it_renovation": "Tadilat, ana konut",
+    "it_renovation_other": "Tadilat, diğer konutlar",
+    "it_furniture": "Mobilya ve beyaz eşya",
+    "it_school": "Okul",
+    "it_creche": "Kreş",
+    "it_sport": "Çocukların sporu",
+    "it_university": "Üniversite",
+    "it_student_rent": "Öğrenci kirası",
+    "it_transport": "Ulaşım kartları",
+    "it_insurance": "Hayat ve kaza sigortası",
+    "it_vet": "Veteriner",
+    "it_carer": "Bakıcı",
+    "it_donations": "Bağışlar",
+    "it_volunteers": "Gönüllü kuruluşlar",
+    "it_aid": "Afet ve insani yardım",
+    "it_party": "Siyasi partiler",
+    "it_pension_fund": "Emeklilik fonu",
+    "it_contributions": "Sosyal güvenlik primleri",
+    "it_domestic": "Ev hizmetlisi",
+    "it_church": "Kiliseler",
+    "pt_specific": "Özel indirim",
+    "pt_subsistence": "Geçim asgarisi",
+    "pt_jovem": "IRS Jovem",
+    "pt_children": "Çocuklar",
+    "pt_parents": "Evdeki anne baba",
+    "pt_disability": "Engellilik",
+    "pt_general": "Günlük harcamalar",
+    "pt_health": "Sağlık",
+    "pt_education": "Eğitim",
+    "pt_student_rent": "Öğrenci kirası",
+    "pt_rent": "Kira",
+    "pt_loan": "Mortgage faizi",
+    "pt_invoice_vat": "Faturalardaki KDV",
+    "pt_ppr": "Emeklilik tasarrufu (PPR)",
+    "pt_care_home": "Bakımevi",
+    "pt_alimony": "Çocuk ve eş nafakası",
+    "pt_domestic": "Ev çalışanı",
+    "pt_donations": "Bağışlar",
+    "pt_disability_education": "Engelli eğitimi",
+    "pt_union": "Sendika aidatları",
+    "pt_order": "Meslek odası",
+    "pt_self_social": "İşletmeniz için sosyal güvenlik",
+    "id_free": "Vergisiz tutar (PTKP)",
+    "id_job": "İş gideri",
+    "id_pension": "JHT ve JP",
+    "id_own_pension": "Kendinizin ödediği emeklilik",
+    "id_zakat": "Zekât",
+    "id_religious": "Zorunlu dini bağışlar",
+    "ph_pera": "PERA",
+    "ph_bonus": "13. ay maaşı ve primler",
+    "ph_contributions": "SSS, PhilHealth ve Pag-IBIG",
+    "ph_union": "Sendika aidatları",
+    "ph_small_benefits": "Küçük yardımlar",
+    "ph_donations": "Bağışlar",
+    "ph_standard": "Standart indirim",
+    "ph_flat_free": "Vergisiz satışlar",
+    "pl_costs": "Çalışan giderleri",
+    "pl_free_pay": "Vergiden muaf ücret",
+    "pl_child_relief": "Çocuk indirimi",
+    "pl_social": "Sosyal sigorta primleri",
+    "pl_own_social": "İşletmeniz için sosyal güvenlik",
+    "pl_own_health": "Sağlık primleri",
+    "pl_author": "Yazar giderleri",
+    "pl_tickets": "Dönemlik biletler",
+    "pl_union": "Sendika aidatları",
+    "pl_ikze": "IKZE",
+    "pl_internet": "İnternet",
+    "pl_thermo": "Evde enerji işleri",
+    "pl_rehab": "Engellilik giderleri",
+    "pl_medicines": "Engelli için ilaç",
+    "pl_mortgage": "Eski konut kredisi faizi",
+    "pl_donations": "Bağışlar",
+    "pl_church_care": "Kilisenin hayır çalışmaları",
+    "se_capital": "Faiz, temettü ve kazançlar",
+    "se_basic": "Temel indirim",
+    "se_job": "İş vergi indirimi",
+    "se_pension_fee": "Emeklilik primi vergi indirimi",
+    "se_earned": "Kazanılan gelir vergi indirimi",
+    "se_region": "Bölgesel indirim",
+    "se_travel": "İşe gidiş geliş",
+    "se_work_costs": "Diğer iş giderleri",
+    "se_away": "Evden uzakta çalışma",
+    "se_business_trips": "İş seyahatleri",
+    "se_pension": "Emeklilik tasarrufu",
+    "se_support": "Eski eşe destek",
+    "se_interest": "Kredi faizi",
+    "se_unemployment": "İşsizlik fonu",
+    "se_gifts": "Bağışlar",
+    "se_rut": "Ev hizmetleri (RUT)",
+    "se_rot": "Ev onarımı (ROT)",
+    "se_solar": "Güneş panelleri",
+    "se_charger": "Batarya ve şarj noktası",
+    "no_savings": "Alınan faiz",
+    "no_dividends": "Temettüler ve hisse kazançları",
+    "no_allowance": "Kişisel indirim",
+    "no_flat": "Asgari indirim",
+    "no_north": "Kuzey indirimi",
+    "no_young": "Gençler için iş indirimi",
+    "no_pension": "Emekli aylığı vergi indirimi",
+    "no_interest": "Kredi faizi",
+    "no_childcare": "Çocuk bakımı",
+    "no_ips": "Emeklilik tasarrufu (IPS)",
+    "no_donations": "Bağışlar",
+    "no_work_costs": "Gerçek iş giderleri",
+    "no_union": "Sendika aidatları",
+    "no_travel": "İşe gidiş geliş ve eve ziyaretler",
+    "no_lodging": "İş için evden uzakta kalma",
+    "no_work_pension": "İş yeri emekli aylığı",
+    "no_bsu": "Ev tasarrufu (BSU)",
+    "dk_savings": "Alınan faiz",
+    "dk_dividends": "Temettüler ve hisse kazançları",
+    "dk_personal": "Kişisel indirim",
+    "dk_employment": "Çalışma indirimi",
+    "dk_job": "İş indirimi",
+    "dk_single_parent": "Tek ebeveyn indirimi",
+    "dk_senior": "Kıdemli indirimi",
+    "dk_pension_extra": "Ek emeklilik indirimi",
+    "dk_commute_extra": "Ek işe gidiş geliş indirimi",
+    "dk_interest_relief": "Faiz indirimi",
+    "dk_green": "Yeşil çek",
+    "dk_pension": "Özel emeklilik (ratepension)",
+    "dk_interest": "Kredi faizi",
+    "dk_commuting": "İşe gidiş geliş",
+    "dk_union": "Sendika aidatları",
+    "dk_akasse": "İşsizlik sigortası",
+    "dk_services": "Evde yardım",
+    "dk_renovation": "Yeşil tadilat",
+    "dk_exercise": "Egzersiz ve müzik dersleri",
+    "dk_work_costs": "Diğer iş giderleri",
+    "dk_travel": "İş seyahati ve ikinci hane",
+    "dk_child_support": "Çocuk nafakası",
+    "dk_spouse_support": "Eski eşe destek",
+    "dk_charity": "Bağışlar",
+    "tr_contributions": "Sosyal güvenlik primleri",
+    "tr_minimum_wage": "Asgari ücret istisnası",
+    "tr_disability": "Engellilik indirimi",
+    "tr_rent_free": "Vergiden istisna konut kirası",
+    "tr_rent_costs": "Kira götürü gideri",
+    "tr_insurance": "Sağlık ve şahıs sigortası",
+    "tr_life": "Tasarruflu hayat sigortası",
+    "tr_union": "Sendika aidatı",
+    "tr_education": "Eğitim harcamaları",
+    "tr_health": "Sağlık harcamaları",
+    "tr_donations": "Bağış ve yardımlar",
+    "tr_donations_full": "Sınırsız bağışlar",
+    "tr_bagkur": "Bağ-Kur primi",
+    "tr_export": "Yurt dışına hizmet indirimi",
+    "ua_rent": "Alınan kira",
+    "ua_rent_before": "23 Ekim 2026’dan önceki kira",
+    "ua_benefit": "Sosyal vergi avantajı (ПСП)",
+    "ua_education": "Eğitim",
+    "ua_mortgage": "İpotek kredisi faizi",
+    "ua_life": "Hayat sigortası ve emeklilik katkıları",
+    "ua_life_family": "Ailenin hayat sigortası ve emeklilik katkıları",
+    "ua_rent_home": "Kira",
+    "ua_housing": "Uygun fiyatlı konut",
+    "ua_fertility": "Kısırlık tedavisi",
+    "ua_adoption": "Evlat edinme",
+    "ua_vehicle": "Araç dönüşümü",
+    "ua_donations": "Bağışlar",
+    "br_flat": "Götürü indirim",
+    "br_dependants": "Bakmakla yükümlü olunanlar",
+    "br_senior": "65 yaşından itibaren emekli aylığı",
+    "br_reduction": "Düşük gelirler için indirim",
+    "br_inss": "INSS",
+    "br_health": "Sağlık",
+    "br_education": "Eğitim",
+    "br_pension": "Özel emeklilik (PGBL)",
+    "br_alimony": "Nafaka",
+    "br_funds": "Çocuk ve yaşlı fonları, kültür",
+    "br_sport": "Spor projeleri",
+    "mx_exempt": "Muaf ücret",
+    "mx_blind": "Kiradan götürü %35 indirim",
+    "mx_dividends": "Temettüler",
+    "mx_predial": "Emlak vergisi",
+    "mx_medical": "Sağlık giderleri",
+    "mx_glasses": "Gözlük",
+    "mx_insurance": "Sağlık sigortası",
+    "mx_mortgage": "Mortgage faizi",
+    "mx_bus": "Okul servisi",
+    "mx_funeral": "Cenaze",
+    "mx_donations": "Bağışlar",
+    "mx_tuition": "Özel okul",
+    "mx_retirement": "Emeklilik tasarrufu",
+    "mx_savings": "Özel tasarruf hesapları",
+    "mx_disability": "Engellilik giderleri",
+    "in_standard": "Standart indirim",
+    "in_repairs": "Kiranın yüzde otuzu",
+    "in_disability": "Engellilik",
+    "in_rebate": "Vergi iadesi",
+    "in_savings": "Tasarruf ve sigorta (80C)",
+    "in_rent": "Kira",
+    "in_health": "Sağlık sigortası",
+    "in_health_parents": "Anne baba için sağlık sigortası",
+    "in_home_loan": "Konut kredisi faizi",
+    "in_municipal_tax": "Belediye vergisi",
+    "in_let_interest": "Kiraya verilen evin kredi faizi",
+    "in_nps": "Ek NPS",
+    "in_nps_employer": "İşverenin NPS’si",
+    "in_education_loan": "Öğrenim kredisi faizi",
+    "in_deposit_interest": "Mevduat faizi",
+    "in_illness": "Ciddi hastalık",
+    "in_donations": "Bağışlar",
+    "in_donations_full": "Ulusal fonlara bağışlar",
+    "in_professional_tax": "Meslek vergisi",
+    "in_child_allowance": "Çocuk yardımları",
+    "cn_basic": "Temel indirim",
+    "cn_children": "Çocuklar",
+    "cn_elders": "60 yaş ve üzeri anne baba",
+    "cn_rent": "Kira",
+    "cn_loan": "İlk ev kredisi",
+    "cn_study": "İleri eğitim",
+    "cn_bonus": "Yıl sonu primi",
+    "cn_contributions": "Sosyal sigorta ve konut fonu",
+    "cn_pension": "Kişisel emeklilik",
+    "cn_illness": "Ciddi hastalık",
+    "cn_health_insurance": "Vergi avantajlı sağlık sigortası",
+    "cn_annuity": "İş yeri emekli aylığı",
+    "cn_donations": "Bağışlar",
+    "nz_earner": "Bağımsız kazanç vergi indirimi",
+    "nz_donations": "Bağış vergi indirimi",
+    "nz_family_boost": "FamilyBoost",
+    "nz_income_protection": "Gelir koruma sigortası",
+    "nz_tax_agent": "Vergi danışmanı",
+    "nz_investment_costs": "Yatırım giderleri",
+    "nz_imputation": "Temettü vergi mahsubu",
+    "jp_disaster": "Afet sonrası temizlik",
+    "th_gpf": "Devlet emeklilik fonu (กบข.)",
+    "th_spouse_life": "Eşin hayat sigortası",
+    "de_spouse_work": "Eşinizin iş giderleri",
+    "de_riester": "Riester sözleşmesi",
+    "pl_internet_last": "İnternet, ikinci yıl",
+    "fr_spouse_costs": "Eşinizin iş giderleri",
+    "mx_subsidy": "İstihdam desteği",
+    "mx_business_income": "İş geliri",
+    "ph_donations_full": "Tamamı sayılan bağışlar",
+    "es_disabled_family": "Ailede engellilik",
+    "us_scholarship": "Okul bursu bağışları",
+    "id_borne": "Devletin ödediği vergi",
+    "kr_insurance_disabled": "Engellilik sigortası",
+    "kr_religious": "Dini bağışlar",
+    "se_rental_income": "Kira",
+    "ie_widowed_parent": "Dul ebeveyn vergi indirimi",
+    "it_pay_bonus": "Düşük ücret için primler",
+    "de_alimony": "Eski eşe destek",
+    "it_alimony": "Eski eşe destek",
+    "it_disabled_care": "Engelli bakımı",
+    "it_music": "Çocukların müziği",
+    "it_agent": "Emlakçı",
+    "it_funeral": "Cenaze",
+    "it_aids": "Engelli yardımcı araçları",
+    "ca_caregiver": "Bakıcı tutarı",
+    "any_business_income": "İş geliri",
+    "any_business_expense": "İş giderleri",
+    "any_rental_income": "Kira geliri",
+    "any_rental_expense": "Kira giderleri"
+  },
+  "lineNotes": {
+    "individual": {
+      "allowed": "Malezya vergi mukimleri (Malezya’da 182+ gün)\nBeyanname başına bir kez otomatik uygulanır",
+      "notAllowed": "Mukim olmayanlar (indirim olmadan sabit %30 vergi)"
+    },
+    "disabled_self": {
+      "allowed": "JKM’de OKU olarak kayıtlı bireyler\nBireysel indirime ek olarak talep edilir",
+      "notAllowed": "JKM OKU kartı olmadan kayıtsız durumlar"
+    },
+    "spouse": {
+      "allowed": "Geliri olmayan resmî nikâhlı eş\nOrtak beyanname verirken eş",
+      "notAllowed": "Yurt dışında RM 4.000’den fazla kazanan eş (engelli değilse)\nEvli olmayan partnerler veya geliri ayrı vergilendirilen eş"
+    },
+    "alimony": {
+      "allowed": "Mahkeme kararıyla eski eşe yapılan ödemeler\nResmî boşanma anlaşması kapsamındaki ödemeler",
+      "notAllowed": "Resmî anlaşma olmadan gönüllü ödemeler\nEş indirimiyle birlikte talep etmek"
+    },
+    "disabled_spouse": {
+      "allowed": "JKM’de OKU olarak kayıtlı eş\nEş indirimine ek olarak talep edilir",
+      "notAllowed": "JKM OKU kartı olmadan kayıtsız engellilik\nGeçerli eş indirimi olmadan talep etmek"
+    },
+    "children": {
+      "allowed": "18 yaş altı bekâr çocuklar\n18+ tam zamanlı hazırlık (pre-U), ön lisans veya lisans öğrencileri\nEngelli çocuklar (her yaşta; okuyorsa daha yüksek kademe)",
+      "notAllowed": "Evli çocuklar veya indirim tutarından fazla kazanan çocuklar\nAynı çocuk için her iki ebeveynin de tam indirim talep etmesi"
+    },
+    "epf": {
+      "allowed": "EA formunuzdaki zorunlu çalışan EPF katkıları\nGönüllü EPF katkıları (ör. i-Saraan, bireysel katkı)",
+      "notAllowed": "İşverenin EPF payı\nBaşka biri adına ödenen katkılar"
+    },
+    "life_insurance": {
+      "allowed": "Hayat sigortası veya aile tekafül primleri (kendiniz, eş, çocuk)\nEPF satır limitini aşan gönüllü EPF ek katkıları",
+      "notAllowed": "Yalnızca sağlık veya seyahat sigortası poliçeleri\nEbeveynler veya kardeşler için poliçeler"
+    },
+    "prs": {
+      "allowed": "Onaylı Özel Emeklilik Planı (PRS) katkıları\nOnaylı ertelenmiş yıllık gelir sigortası primleri",
+      "notAllowed": "Yatırım fonları, hisse senetleri veya vadeli mevduatlar\nOnaysız özel birikim planları"
+    },
+    "edu_med_insurance": {
+      "allowed": "Tıbbi ve sağlık sigortası (sağlık kartı)\nKendiniz, eşiniz veya çocuğunuz için eğitim sigortası",
+      "notAllowed": "Seyahat, araç, konut veya ferdi kaza sigortası\nEbeveynleri veya kardeşleri kapsayan poliçeler"
+    },
+    "socso": {
+      "allowed": "Çalışan SOCSO (PERKESO) katkıları\nİşsizlik Sigortası Sistemi (EIS) katkıları",
+      "notAllowed": "İşverenin SOCSO veya EIS payı\nGecikme cezaları veya ilgisiz kesintiler"
+    },
+    "lindung": {
+      "allowed": "Gönüllü PERKESO LINDUNG 24 Jam katkıları\nZorunlu olmayan sektörlerde gönüllü LINDUNG Kendiri",
+      "notAllowed": "Zorunlu SOCSO veya LINDUNG Kendiri (SOCSO ve EIS altında talep edin)\nÖzel kişisel kaza sigortaları"
+    },
+    "sspn": {
+      "allowed": "Çocuğunuz için SSPN’ye yapılan yıllık net yatırımlar\nYükseköğrenim için yapılan çekimler düşülmez",
+      "notAllowed": "Eğitim dışı amaçla çekilen yatırımlar\nHesaba para yatıran kişi siz değilken talep etmek"
+    },
+    "medical_serious": {
+      "allowed": "Doktor onaylı ciddi hastalıklar (kanser, kalp, böbrek, felç)\nHastane yatışı, ameliyat ve uzman ilaçları (kendiniz, eş, çocuk)",
+      "notAllowed": "Hafif hastalıklar için rutin klinik ziyaretleri\nVitamin, takviye veya estetik ameliyat\nSigorta veya işveren tarafından zaten karşılanan tutarlar"
+    },
+    "fertility": {
+      "allowed": "IVF, IUI ve doğurganlık uzmanı muayeneleri\nSizin veya eşinizin tedavisi (yalnızca evli çiftler)",
+      "notAllowed": "Evli değilseniz tedavi\nKanıtlanmamış takviyeler veya tıbbi olmayan çözümler\nGeri ödenen tıbbi giderler"
+    },
+    "vaccination": {
+      "allowed": "NPRA onaylı aşılar (grip, HPV, hepatit, pnömokok)\nKendiniz, eşiniz veya çocuğunuz için aşılar",
+      "notAllowed": "Kayıtsız aşılar veya aşı dışı enjeksiyonlar\nEbeveynler için ödenen aşılar (Ebeveyn sağlık kontrollerini kullanın)"
+    },
+    "dental": {
+      "allowed": "Diş kontrolleri, diş taşı temizliği ve cilalama\nKayıtlı diş hekimi tarafından dolgu, çekim, kanal tedavisi, protez ve tel tedavisi",
+      "notAllowed": "Diş fırçaları, diş macunu veya evde diş bakım setleri\nSigorta veya işveren tarafından geri ödenen tutarlar"
+    },
+    "checkup": {
+      "allowed": "Tam kapsamlı check-up, kan testi veya hastalık taramaları\nKendi kendine test kitleri ve lisanslı uzmanlarla ruh sağlığı görüşmeleri",
+      "notAllowed": "Hafif soğuk algınlığı için tek seferlik klinik ziyaretleri\nSertifikasız yaşam koçluğu veya spa paketleri"
+    },
+    "learning_disability": {
+      "allowed": "18 yaş ve altı çocuk için Malezya’da değerlendirme ve tanı\nErken müdahale ve terapi (konuşma, ergoterapi, otizm, DEHB)",
+      "notAllowed": "Malezya dışındaki veya 18 yaş üstü çocuklar için hizmetler\nNormal okul ücretleri veya sertifikasız özel dersler"
+    },
+    "postnatal": {
+      "allowed": "Kayıtlı lohusalık merkezinde doğum sonrası bakım\nLisanslı evde doğum sonrası bakım veya hemşirelik",
+      "notAllowed": "Kayıtsız bebek bakıcıları veya ev yardımcıları\nBebek kıyafeti, mama veya genel market harcamaları"
+    },
+    "breastfeeding": {
+      "allowed": "Göğüs pompası seti, buz aküsü, süt saklama poşeti ve soğutucu çanta\n2 yaş ve altı çocuğu olan çalışan anneler (2 yılda bir)",
+      "notAllowed": "Mama, biberon, sterilizatör veya emzirme kıyafeti\nEşinizin adına ortak beyanname vermek"
+    },
+    "breastfeeding_medical": {
+      "allowed": "Göğüs pompası seti, buz aküsü, süt saklama poşeti ve soğutucu çanta\n2 yaş ve altı çocuk için (tıbbi harcama limitine dahil)",
+      "notAllowed": "Mama, biberon, sterilizatör veya emzirme kıyafeti\n2 yaşından büyük çocuklar için talepler"
+    },
+    "parents_medical": {
+      "allowed": "Malezya’da doktor onaylı tıbbi, diş ve özel gereksinim bakımı\nEbeveynler veya büyükanne/büyükbaba için kayıtlı bakıcı veya huzurevi",
+      "notAllowed": "Malezya dışındaki veya doktor raporu olmayan tedaviler\nGenel yaşam giderleri, harçlık veya takviyeler"
+    },
+    "parents_medical_2027": {
+      "allowed": "Malezya’da tıbbi, diş ve özel gereksinim bakımı (doktor onaylı)\nFişli bakıcı veya huzurevi giderleri (doktor mektubu gerekmez)",
+      "notAllowed": "Malezya dışındaki tedavi veya bakım\nGenel yaşam giderleri, harçlık veya takviyeler"
+    },
+    "parents_checkup": {
+      "allowed": "Ebeveynler için tam kapsamlı check-up ve kan taramaları\nMalezya’da ebeveynler için NPRA onaylı aşılar",
+      "notAllowed": "Hafif hastalıklar için rutin klinik ziyaretleri\nVitamin, takviye veya numaralı gözlükler"
+    },
+    "disability_equipment": {
+      "allowed": "Tekerlekli sandalye, işitme cihazı, protez uzuv ve diyaliz makineleri\nJKM’de OKU kayıtlı kendiniz, eşiniz, çocuğunuz veya ebeveyniniz için",
+      "notAllowed": "Gözlük, kontakt lens veya standart mobilya\nJKM’de OKU olarak kayıtlı olmayan kişiler için ekipman"
+    },
+    "education": {
+      "allowed": "Hukuk, muhasebe, İslami finans, teknoloji, mesleki veya fen kursları\nTanınan kurumlarda her alanda yüksek lisans veya doktora (sadece kendiniz)",
+      "notAllowed": "Kapsam dışı alanlarda lisans programları (ör. sanat)\nEşiniz veya çocuklarınız için kurslar\nKitap, dizüstü bilgisayar veya işveren ödemeli ücretler"
+    },
+    "education_2027": {
+      "allowed": "Herhangi bir alanda sertifikadan doktoraya kadar tanınan her program\nTanınan bir kurumda kendi öğrenim ücretleriniz",
+      "notAllowed": "Tanınmayan kurumlar veya hobi dersleri\nKitap, dizüstü bilgisayar, konaklama veya işveren ödemeli ücretler"
+    },
+    "upskilling": {
+      "allowed": "JPK tarafından tanınan beceri geliştirme ve kişisel gelişim kursları\nKendiniz için resmî kurs ücretleri ve atölyeler",
+      "notAllowed": "Akredite olmayan çevrimiçi videolar veya hobi atölyeleri\nİşveren destekli veya geri ödenen kurslar"
+    },
+    "education_tvet": {
+      "allowed": "Tanınan TVET mesleki ve teknik programları\nKendiniz veya eşiniz için uygun kurslar",
+      "notAllowed": "Tanınmayan atölyeler veya çocuklar için kurslar\nAletler, ulaşım veya işverence geri ödenen ücretler"
+    },
+    "education_course": {
+      "allowed": "Kendiniz veya eşiniz için iş dışı kurs ve dersler\nÇocuğun STEM, sanat, dil veya din dersleri ve etütleri",
+      "notAllowed": "Normal okul ücretleri (TASKA/TADIKA için Çocuk Bakımı’nı kullanın)\nİşveren ödemeli eğitimler veya makbuzsuz özel dersler"
+    },
+    "lifestyle": {
+      "allowed": "Kitaplar, e-kitaplar, dergiler ve gazeteler\nKişisel telefon, bilgisayar veya tablet\nAdınıza internet faturası ve kişisel gelişim kursları",
+      "notAllowed": "İş için kullanılan cihazlar\nYayın uygulamaları (Netflix, Spotify) ve oyunlar\nAksesuarlar, onarımlar veya uzatılmış garanti"
+    },
+    "lifestyle_2027": {
+      "allowed": "Kitap, kişisel telefon, bilgisayar veya tablet ve ev interneti\nAdınıza kayıtlı yapay zekâ uygulama abonelikleri\nLisanslı barınaktan evcil hayvan sahiplenme, veteriner aşısı ve kısırlaştırma",
+      "notAllowed": "İş cihazları, aksesuarlar veya tamirler\nYayın ve eğlence abonelikleri\nMama, bakım, oyuncak veya yetiştiricilerden hayvan satın alma"
+    },
+    "sports": {
+      "allowed": "Spor ekipmanı, spor salonu üyeliği ve spor antrenmanı\nKort veya spor tesisi kirası\nLisanslı yarışma kayıt ücretleri (kendiniz ve aile)",
+      "notAllowed": "Spor kıyafeti, mayo veya günlük spor ayakkabı\nMotorlu iki tekerlekli bisikletler (e-bisiklet)\nLisanssız eğlence koşuları veya etkinlikler"
+    },
+    "sports_shoes": {
+      "allowed": "Koşu ayakkabısı, kort ayakkabısı ve özel spor ayakkabıları\nKendiniz, eşiniz veya çocuğunuz için",
+      "notAllowed": "Günlük sneaker, deri ayakkabı veya sandalet\nÇorap, tabanlık veya spor dışı ayakkabılar"
+    },
+    "tourism": {
+      "allowed": "Malezya’daki turistik yerlere giriş biletleri (müze, hayvanat bahçesi, tema parkı)\nMillî parklar ve yerel kültür veya sanat programları",
+      "notAllowed": "Otel, tatil köyü, uçuş ve akaryakıt\nYemek, hediyelik eşya veya tur paketleri\nYurt dışındaki turistik yerler"
+    },
+    "childcare": {
+      "allowed": "Kayıtlı TASKA veya TADIKA ücretleri (6 yaş ve altı çocuk)\nKayıtlı kreş veya etüt merkezi ücretleri (12 yaş ve altı çocuk)",
+      "notAllowed": "Kayıtsız bakıcılar, dadılar veya ev yardımcıları\nİlkokul ücretleri, üniforma veya servis\nAyrı beyannamede her iki ebeveynin de talep etmesi"
+    },
+    "sustainability": {
+      "allowed": "Kişisel elektrikli araç (EV) şarj cihazı alımı, kurulumu, kiralama veya aboneliği\nEv tipi gıda atığı kompost cihazı ve ev güvenlik kamerası (CCTV)",
+      "notAllowed": "Ticari veya iş amaçlı EV şarj cihazları ve CCTV\nGüneş panelleri, klimalar veya standart ev aletleri"
+    },
+    "home_loan_interest": {
+      "allowed": "İlk evinizin konut kredisi faizi (2025-2027 arası imzalanan SPA)\nFaiz ödediğiniz ilk yıldan itibaren art arda 3 yıl",
+      "notAllowed": "Kredi anapara ödemeleri, damga vergisi veya hukuki giderler\nİkinci evler veya gelir için kiraya verilen ev"
+    },
+    "business_income": {
+      "allowed": "Satışlar, serbest çalışma faturaları, danışmanlık ücretleri ve komisyonlar\nYıl içinde elde edilen tüm brüt iş geliri",
+      "notAllowed": "Maaşlı çalışma geliri (Gelir ve ödenen vergi altına girin)\nKişisel transferler, krediler veya sermaye enjeksiyonları"
+    },
+    "business_expense": {
+      "allowed": "Tamamen ve yalnızca işiniz için yapılan giderler\nYazılım, sarf malzemesi, reklam, kurye ve çalışma alanı masrafları",
+      "notAllowed": "Kişisel veya ev harcamaları\nSermaye varlıkları (yerine amortisman talep edin) ve para cezaları"
+    },
+    "rental_income": {
+      "allowed": "Bu yıl alınan aylık kira ve peşin kira\nMülkünüzden elde edilen kısa dönem kira geliri",
+      "notAllowed": "İade edilebilir depozito ve fatura güvence bedelleri\nMülk satış gelirleri"
+    },
+    "rental_expense": {
+      "allowed": "Emlak vergisi, quit rent, yangın sigortası ve kredi faizi\nOnarım, bakım ve kira tahsilat giderleri",
+      "notAllowed": "Tadilat, iyileştirme veya yeni mobilya alımı\nİlk kiracıyı bulmak için ödenen ilk emlakçı ve hukuk ücretleri"
+    },
+    "donations": {
+      "allowed": "LHDN onaylı hayır kurumlarına nakit bağışlar (s44(6) makbuzu)\nOnaylı spor, ulusal projeler ve vakıf (gelirin %10’una kadar)",
+      "notAllowed": "Kitlesel fonlama, resmî olmayan kampanyalar veya onaysız kurumlar\nAyni bağışlar (giysi, gıda) veya resmî makbuzsuz bağışlar"
+    },
+    "donations_government": {
+      "allowed": "Federal veya eyalet hükümetine nakit bağışlar\nResmî makbuzlu yerel yönetim nakit bağışları",
+      "notAllowed": "Vergiler, cezalar, belediye faturaları veya yasal harçlar\nSiyasi parti bağışları veya makbuzsuz bağışlar"
+    },
+    "zakat": {
+      "allowed": "Resmî dinî kuruma ödenen zekât ve fitre\nÖdenecek verginizden bire bir mahsup edilir",
+      "notAllowed": "Resmî zekât makbuzu olmayan gayriresmî bağış (sadaka)\nGerçekte ödenecek vergiyi aşan iadeler"
+    },
+    "sg_earned_income": {
+      "allowed": "Maaş veya ticari geliri olan Singapur vergi mukimleri\n55+, 60+ yaş veya engellilik için yüksek kademe (kazanılan gelirle sınırlı)",
+      "notAllowed": "Mukim olmayanlar veya yalnızca pasif gelir (kira, faiz)\nGerçek net kazanılan gelirinizi aşan tutarlar"
+    },
+    "sg_spouse": {
+      "allowed": "Sizinle yaşayan veya geçimini sağladığınız resmî nikâhlı eş\nEşin geçen yılki geliri S$ 8.000 veya daha az",
+      "notAllowed": "Yurt dışı gelir dahil S$ 8.000’den fazla kazanan eş\nNafaka ödeseniz bile boşanmış eşler"
+    },
+    "sg_spouse_disabled": {
+      "allowed": "Bedensel veya zihinsel engeli olan resmî nikâhlı eş\nEş için gelir sınırı yok",
+      "notAllowed": "Boşanmış eşler veya evli olmayan partnerler\nNormal Spouse Relief’i de talep etmek"
+    },
+    "sg_children": {
+      "allowed": "16 yaş altı veya tam zamanlı okuyan bekâr çocuk (gelir ≤ S$ 8.000)\nBekâr engelli çocuk: S$ 7.500, yaş veya gelir sınırı yok",
+      "notAllowed": "Evli çocuklar veya S$ 8.000’den fazla kazanan uygun çocuk\nWMCR ile birlikte çocuk başına S$ 50.000’i aşmak"
+    },
+    "sg_wmcr": {
+      "allowed": "Evli, boşanmış veya dul çalışan anneler\n2024 ve sonrası doğumlu Singapur vatandaşı çocuklar için sabit S$ 8 bin / S$ 10 bin / S$ 12 bin",
+      "notAllowed": "Hiç evlenmemiş anneler, babalar veya Singapur vatandaşı olmayan çocuklar\nKazanılan gelir olmadan yalnızca pasif gelir"
+    },
+    "sg_wmcr_percent": {
+      "allowed": "Evli, boşanmış veya dul çalışan anneler\n2024 öncesi doğumlu Singapur vatandaşı çocuklar için kazanılan gelirin %15 / %20 / %25’i",
+      "notAllowed": "Hiç evlenmemiş anneler, babalar veya Singapur vatandaşı olmayan çocuklar\nKazanılan gelirin %100’ünü aşan toplam WMCR"
+    },
+    "sg_wmcr_mixed": {
+      "allowed": "Hem 2024 öncesi hem 2024 ve sonrası doğumlu Singapur vatandaşı çocukları olan çalışan anneler\nYüzdelik (2024 öncesi) ve sabit tutarlı (2024+) kademeleri birleştirir",
+      "notAllowed": "Hiç evlenmemiş anneler, babalar veya Singapur vatandaşı olmayan çocuklar\nKazanılan gelirin %100’ünü veya QCR/HCR ile çocuk başına S$ 50 bini aşmak"
+    },
+    "sg_grandparent_caregiver": {
+      "allowed": "Singapur’daki ebeveyni veya büyükanne/büyükbabası çocuğuna bakan çalışan anne\n12 yaş ve altı (veya engelli) Singapur vatandaşı çocuk; bakıcı geliri ≤ S$ 8.000",
+      "notAllowed": "Yurt dışında yaşayan veya S$ 8.000’den fazla kazanan bakıcı\nBirden fazla bakıcı veya Singapur vatandaşı olmayan çocuk için talep"
+    },
+    "sg_parents": {
+      "allowed": "Singapur’da yaşayan en fazla 2 ebeveyn veya büyükanne/büyükbaba\n55+ yaş ve gelir S$ 8.000 veya altı ya da engelli (yaş veya gelir testi yok)\nSizinle yaşıyor veya onlara S$ 2.000+ harcadınız",
+      "notAllowed": "2’den fazla bakmakla yükümlü olunan kişi veya yurt dışında yaşayan ebeveynler\nPaylaşım üzerinde anlaşmadan aynı ebeveyni birlikte talep etmek"
+    },
+    "sg_disabled_siblings": {
+      "allowed": "Singapur’da yaşayan engelli kardeş veya eşin kardeşine destek\nSizinle yaşamıyorsa en az S$ 2.000 harcama yapılmalıdır",
+      "notAllowed": "Singapur dışında yaşayan kardeşler\nBaşkasının zaten başka bir indirim talep ettiği kardeş"
+    },
+    "sg_nsman": {
+      "allowed": "MINDEF, SPF veya SCDF kayıtlarından otomatik tanımlanır\nS$ 1.500-S$ 5.000 (Kendisi) veya S$ 750 (Singapur vatandaşı eş/ebeveyn)",
+      "notAllowed": "NSman Eş ve Ebeveyn indirimlerini birlikte almak (yalnızca yüksek olan geçerli)\nSingapur vatandaşı olmayan eşler veya ebeveynler"
+    },
+    "sg_cpf_employee": {
+      "allowed": "Normal ve Ek Ücretler üzerinden zorunlu çalışan CPF katkıları\nYıllık S$ 102.000 ücret tavanına kadar (AIS’te otomatik dahil)",
+      "notAllowed": "İşverenin CPF katkıları\nGönüllü CPF ek katkıları (CPF nakit ek katkısı altında talep edin)"
+    },
+    "sg_cpf_self_employed": {
+      "allowed": "Zorunlu MediSave katkıları\nNet Ticari Gelirin %37’sine kadar gönüllü CPF katkıları (maks. S$ 37.740)",
+      "notAllowed": "Yıllık S$ 37.740 CPF limitini aşan CPF katkıları\nBaşkası için yapılan katkılar"
+    },
+    "sg_cpf_topup_self": {
+      "allowed": "Kendi Special, Retirement veya MediSave hesabınıza nakit ek katkılar\n31 Aralık’a kadar tamamlanan (S$ 8.000’e kadar)",
+      "notAllowed": "MRSS veya MMSS eşleştirmeli ek katkılar\nCPF’den CPF’ye transferler veya Full Retirement Sum / BHS üzeri katkılar"
+    },
+    "sg_cpf_topup_family": {
+      "allowed": "31 Aralık’a kadar ebeveyn, büyükanne/büyükbaba, eş veya kardeş hesaplarına nakit ek katkılar\nEş veya kardeş geliri ≤ S$ 8.000 (engelli değilse)",
+      "notAllowed": "MRSS veya MMSS eşleştirmeli ek katkılar\nÇocukların CPF hesaplarına veya S$ 8.000 üzeri kazanan eşe yapılan ek katkılar"
+    },
+    "sg_srs": {
+      "allowed": "DBS, OCBC veya UOB SRS hesabınıza gönüllü katkılar\n31 Aralık’a kadar yapılan (Vatandaş/PR S$ 15.300; yabancı S$ 35.700)",
+      "notAllowed": "31 Aralık’tan sonra yapılan katkılar\nSRS içinde alınan yatırımlar (yalnızca nakit yatırma geçerlidir)"
+    },
+    "sg_life_insurance": {
+      "allowed": "Kendiniz veya eşiniz için hayat sigortası primleri\nYalnızca zorunlu CPF katkınız S$ 5.000’in altındaysa",
+      "notAllowed": "Zorunlu CPF katkısı S$ 5.000+ olan herkes\nÇocuğunuza ait poliçeler veya yalnızca sağlık ya da seyahat teminatı"
+    },
+    "sg_employment_expense": {
+      "allowed": "Tamamen ve yalnızca iş için yapılan geri ödenmemiş giderler\nZorunlu meslek odası aidatları ve evden çalışma ek faturaları",
+      "notAllowed": "İşe gidiş geliş, yemek, iş kıyafeti veya sendika aidatları\nDizüstü bilgisayarlar, telefonlar veya diğer ekipmanlar ve geri ödenen giderler"
+    },
+    "sg_rental_expense": {
+      "allowed": "IRAS %15 götürü gider artı gerçek konut kredisi faizi\nVeya gerçek emlak vergisi, yangın sigortası, onarım, emlakçı ücreti ve faiz",
+      "notAllowed": "İlk tadilat, mobilya veya ilk kiralama giderleri\nSermaye iyileştirmeleri veya mülkte otururken yapılan masraflar"
+    },
+    "sg_donations": {
+      "allowed": "Onaylı IPC’lere veya Singapur Hükümeti’ne nakit bağışlar\nS$ 80.000 indirim tavanı dışında %250 vergi indirimi sağlar",
+      "notAllowed": "Yurt dışı hayır kurumları veya IPC dışı bağış kampanyaları\nKarşılığında menfaat sağlanan bağışlar (ör. konser bileti, çekiliş)"
+    },
+    "sg_ptr": {
+      "allowed": "myTax Portal’daki kullanılabilir Ebeveynlik Vergi İadesi (PTR) bakiyesi\nSingapur vatandaşı çocuklar için S$ 5 bin (1.), S$ 10 bin (2.), S$ 20 bin (3.+)",
+      "notAllowed": "Singapur vatandaşı olmayan çocuklar\nNakit iade (kullanılmayan bakiye sonraki yıllara devreder)"
+    },
+    "hk_basic": {
+      "allowed": "Hong Kong’da ücret geliri üzerinden vergi ödeyen herkes",
+      "notAllowed": ""
+    },
+    "hk_married": {
+      "allowed": "Maaş almayan eş\nBirlikte vergilendirilen çiftler",
+      "notAllowed": ""
+    },
+    "hk_child": {
+      "allowed": "18 yaş altı bekâr çocuklar\nTam zamanlı eğitimde 24 yaşına kadar\nİlk iki vergi yılında iki kat indirim",
+      "notAllowed": ""
+    },
+    "hk_single_parent": {
+      "allowed": "İndirim talep ettiğiniz çocuğun bakımını tek başınıza veya ağırlıklı olarak üstlenmeniz",
+      "notAllowed": ""
+    },
+    "hk_parent": {
+      "allowed": "Hong Kong’da yaşayan 55 yaş ve üzeri kişiler\nSizinle yaşıyorlarsa iki kat indirim",
+      "notAllowed": ""
+    },
+    "hk_sibling": {
+      "allowed": "Çocuklar için yaş koşullarını karşılayan, bakımını ağırlıklı olarak sizin üstlendiğiniz bekâr kardeşler",
+      "notAllowed": ""
+    },
+    "hk_disabled": {
+      "allowed": "Disability Allowance almaya hak kazanan herkes",
+      "notAllowed": ""
+    },
+    "hk_disabled_dependant": {
+      "allowed": "İndirim talep ettiğiniz ve Disability Allowance almaya hak kazanan aile üyeleri",
+      "notAllowed": ""
+    },
+    "hk_education": {
+      "allowed": "Tanınmış bir kurumda işle ilgili kurs ücretleri\nMesleki yeterlilik sınavı ücretleri",
+      "notAllowed": "Hobi kursları ve özel dersler\nİşvereninizin veya bir fonun geri ödediği ücretler"
+    },
+    "hk_rent": {
+      "allowed": "Asıl konutunuz için damga vergisi ödenmiş sözleşme kapsamındaki kira\nKiraya dahil aidatlar",
+      "notAllowed": "Kamu konutları\nEv sahibinin aileden biri veya kendi şirketiniz olması"
+    },
+    "hk_home_loan": {
+      "allowed": "Oturduğunuz evin kredi faizinden payınıza düşen tutar",
+      "notAllowed": "Kredinin anapara ödemeleri\nTaşınmadan önceki döneme ait faiz"
+    },
+    "hk_mpf": {
+      "allowed": "Zorunlu %5 çalışan payınız\nAynı tutara kadar ORSO katkıları",
+      "notAllowed": "İşvereninizin %5’lik payı\nOlağan gönüllü katkılar"
+    },
+    "hk_vhis": {
+      "allowed": "Onaylı VHIS planı primleri\nEşiniz, çocuklarınız, anne babanız veya kardeşleriniz için planlar",
+      "notAllowed": "Onaylı VHIS planı dışındaki sağlık teminatı\nPoliçenin hayat sigortası kısmı"
+    },
+    "hk_annuity": {
+      "allowed": "Kendi TVC hesabınıza ödemeler\nOnaylı ertelenmiş yıllık gelir sigortası primleri",
+      "notAllowed": "Olağan gönüllü MPF katkıları\nOnaysız yıllık gelir sigortaları"
+    },
+    "hk_care_home": {
+      "allowed": "Hong Kong’da ruhsatlı bir bakımevinde konaklama, yemek ve hemşirelik hizmetleri",
+      "notAllowed": "Bakımevi üzerinden faturalanan sağlık giderleri\nAyrıca anne baba indirimi talep ettiğiniz ebeveyn"
+    },
+    "hk_fertility": {
+      "allowed": "Hong Kong’da ruhsatlı bir merkezde tüp bebek tedavisi ve ilgili tetkik ve ilaçlar",
+      "notAllowed": "Hong Kong dışında tedavi\nTıbbi gerekçe olmadan yumurta dondurma"
+    },
+    "hk_work_costs": {
+      "allowed": "İşinizin gerektirdiği tek bir meslek kuruluşunun aidatı\nGiymek zorunda olduğunuz üniformanın yıkama gideri",
+      "notAllowed": "İşe gidiş geliş\nİşvereninizin geri ödediği her türlü gider"
+    },
+    "hk_let_interest": {
+      "allowed": "Kiraya verdiğiniz evi almak için kullandığınız kredinin faizi",
+      "notAllowed": "Evin boş kaldığı veya sizin oturduğunuz aylar\nKredinin anapara ödemeleri"
+    },
+    "hk_rental_expense": {
+      "allowed": "Ev sahibi olarak ödediğiniz emlak vergisi\nArtık tahsil edemeyeceğiniz kira",
+      "notAllowed": "Onarım ve yönetim giderleri. Bunlar için kiranın beşte biri düşülür"
+    },
+    "hk_donations": {
+      "allowed": "IRD listesindeki hayır kurumlarına veya hayır amacıyla devlete yapılan nakit bağışlar",
+      "notAllowed": "Çekiliş, gösteri ve kermes biletleri\nYıllık toplamı HK$100’ün altında kalan bağışlar"
+    },
+    "vn_self": {
+      "allowed": "Ücret alan tüm mukimler için yılın tamamı",
+      "notAllowed": ""
+    },
+    "vn_dependants": {
+      "allowed": "Bakmakla yükümlü olduğunuz kayıtlı her kişi için yılın tamamı",
+      "notAllowed": ""
+    },
+    "vn_insurance": {
+      "allowed": "Ücretinizden kesilen sosyal sigorta, sağlık ve işsizlik sigortası primleri",
+      "notAllowed": "İşvereninizin payı"
+    },
+    "vn_medical": {
+      "allowed": "Sizin veya bakmakla yükümlü olduğunuz birinin Vietnam’daki tedavisi\nFatura ve hastanenin gider dökümü",
+      "notAllowed": "Sigortanın veya işvereninizin ödediği tutar\nYurt dışında tedavi veya vergi hesabını işvereninizin kapattığı beyanname"
+    },
+    "vn_tuition": {
+      "allowed": "Okul öncesinden üniversiteye kadar öğrenim ücretleri veya meslek kursu ücretleri\nKendiniz veya bakmakla yükümlü olduğunuz biri için faturalı ödemeler",
+      "notAllowed": "Yurt dışındaki okullar ve öğrenim ücreti dışındaki giderler\nVergi hesabını işvereninizin kapattığı beyanname"
+    },
+    "vn_pension_life": {
+      "allowed": "Gönüllü emeklilik poliçeleri ve hayat sigortası primleri\nİşvereninizin sizin için yaptığı ödemeler de sınıra dahildir",
+      "notAllowed": "Sağlık teminatı ve tasarruf ürünleri"
+    },
+    "vn_voluntary_insurance": {
+      "allowed": "Kendinizin yaptırdığı isteğe bağlı sosyal sigorta veya sağlık sigortası\nMesleğinizin gerektirdiği sorumluluk sigortası",
+      "notAllowed": "Özel sağlık sigortası\nDevletin ödediği kısım"
+    },
+    "vn_charity": {
+      "allowed": "Devletçe tanınan yardım ve eğitim fonları\nÇocuklar, engelliler veya yaşlılar için bakımevleri",
+      "notAllowed": "Doğrudan bir kişiye verilen para"
+    },
+    "vn_hardship": {
+      "allowed": "Yangın, sel veya kaza sonrası onarım\nVergi dairesinin onayıyla listedeki ciddi bir hastalığın tedavisi",
+      "notAllowed": "Sağlık gideri olarak da beyan edilen giderler\nSigortanın karşıladığı tutar"
+    },
+    "kr_employment": {
+      "allowed": "Ücret tarifesine göre tüm ücretliler",
+      "notAllowed": ""
+    },
+    "kr_people": {
+      "allowed": "Siz ve geliri düşük eşiniz, anne babanız ve çocuklarınız\n70 yaş ve üzerindekiler, engelliler veya tek ebeveynler için daha yüksek indirim",
+      "notAllowed": ""
+    },
+    "kr_family_credit": {
+      "allowed": "2016 veya öncesinde doğan çocuklar\nKanunun indirim tanıdığı durumlarda yıl içindeki doğum, evlat edinme veya evlilik",
+      "notAllowed": ""
+    },
+    "kr_pension": {
+      "allowed": "Ücret belgenizdeki çalışan payınız",
+      "notAllowed": "İşvereninizin payı"
+    },
+    "kr_social": {
+      "allowed": "Sağlık, uzun süreli bakım ve istihdam sigortasındaki çalışan payınız",
+      "notAllowed": "İşvereninizin payı"
+    },
+    "kr_credit_card": {
+      "allowed": "Günlük harcamaların ücretinizin dörtte birini aşan kısmı\nGelirleri düşükse eşinizin, anne babanızın ve çocuklarınızın kartları",
+      "notAllowed": "Elektrik, su gibi faturalar, vergiler ve yeni otomobiller\nOkul ücretleri, yurt dışı harcamaları veya kardeşinizin kartı"
+    },
+    "kr_debit_card": {
+      "allowed": "Banka kartı harcamaları ve nakit ödeme fişi (현금영수증) olan harcamalar",
+      "notAllowed": "Elektrik, su gibi faturalar, vergiler ve yeni otomobiller\nKira veya sigorta olarak zaten saydığınız tutarlar"
+    },
+    "kr_culture": {
+      "allowed": "Kitaplar, filmler, gösteriler ve müzeler\nSpor salonu ve havuz girişleri",
+      "notAllowed": "Dersler ve kişisel antrenör ücretleri\nYukarıda sayılan kart harcamalarına dahil kitaplar\n2026’da ücreti ₩70 milyonu aşanlar için yüksek oran"
+    },
+    "kr_market": {
+      "allowed": "Kayıtlı geleneksel pazarlardaki alışverişler",
+      "notAllowed": "Süpermarketler ve çevrim içi mağazalar"
+    },
+    "kr_transport": {
+      "allowed": "Otobüs, metro ve tren",
+      "notAllowed": "Taksi ve uçak"
+    },
+    "kr_housing_savings": {
+      "allowed": "주택청약종합저축 hesabına yatırılan tutarlar",
+      "notAllowed": "Erken kapatılan hesap\nEv sahibi olan haneler veya ₩70 milyonu aşan ücret"
+    },
+    "kr_jeonse": {
+      "allowed": "Depozito kredinizin anapara ve faiz ödemeleri",
+      "notAllowed": "Taşındıktan üç aydan fazla süre sonra alınan kredi"
+    },
+    "kr_mortgage": {
+      "allowed": "Tek konutunuz için kendi adınıza aldığınız kredinin faizi",
+      "notAllowed": "Kredinin anapara ödemeleri\nİkinci konut veya fiyat sınırını aşan konut"
+    },
+    "kr_rent": {
+      "allowed": "Kayıtlı adresiniz olan daire, officetel veya goshiwon için kira\nKanıt olarak para transferi kayıtları ve kira sözleşmesi",
+      "notAllowed": "Depozito\n₩80 milyonu aşan ücret veya ₩70 milyonu aşan toplam gelir\nKart harcaması olarak sayılan kira"
+    },
+    "kr_umbrella": {
+      "allowed": "Kendi hesabına çalışanların 노란우산 ödemeleri",
+      "notAllowed": "Başkası için yapılan ödemeler"
+    },
+    "kr_growth_fund": {
+      "allowed": "Mayıs 2026’dan itibaren 국민성장펀드 hesabına yapılan ödemeler",
+      "notAllowed": "Üç yıl içinde çekilen para"
+    },
+    "kr_medical_self": {
+      "allowed": "Siz, 65 yaş ve üzerindekiler, 2020 veya sonrasında doğan çocuklar ya da engelli bir akraba için hastane ve ilaç giderleri\nKendi sınırlarına kadar gözlük ve doğum sonrası bakım merkezi giderleri",
+      "notAllowed": "Sigortanın geri ödediği tutar\nEstetik ameliyat ve takviye ürünleri"
+    },
+    "kr_medical_family": {
+      "allowed": "Eşiniz, çocuklarınız ve geçimini sağladığınız diğer kişiler için hastane ve ilaç giderleri",
+      "notAllowed": "Sigortanın geri ödediği tutar\nEstetik ameliyat ve takviye ürünleri"
+    },
+    "kr_fertility": {
+      "allowed": "Kısırlık tedavisi ve reçeteli ilaçlar",
+      "notAllowed": "Kamu programının ödediği giderler"
+    },
+    "kr_education_self": {
+      "allowed": "Üniversite, lisansüstü eğitim ve tanınan mesleki eğitimler\nKendi öğrenim kredinizin geri ödemeleri",
+      "notAllowed": "Dil ve hobi kursları\nİşvereninizin ödediği tutar"
+    },
+    "kr_education_school": {
+      "allowed": "Her çocuk için belirli bir sınıra kadar okul ücreti, yemek ve üniforma\nKüçük çocuklar için okul öncesi eğitim, sanat veya spor dersleri",
+      "notAllowed": "Okul öğrencileri için özel dershaneler"
+    },
+    "kr_education_university": {
+      "allowed": "Geçimini sağladığınız çocuğun öğrenim ücreti",
+      "notAllowed": "Aile üyelerinin lisansüstü eğitimi\nBursla karşılanan tutar"
+    },
+    "kr_insurance": {
+      "allowed": "Kendiniz veya bakmakla yükümlü olduğunuz biri için hayat, kaza ve araç sigortası",
+      "notAllowed": "Birikimli poliçeler\nBakmakla yükümlü olmadığınız kişiler için poliçeler"
+    },
+    "kr_pension_savings": {
+      "allowed": "연금저축 hesabına yaptığınız ödemeler",
+      "notAllowed": "Eşinize ait hesap"
+    },
+    "kr_irp": {
+      "allowed": "IRP veya DC planına kendi yaptığınız ödemeler",
+      "notAllowed": "İşvereninizin payı"
+    },
+    "kr_donations": {
+      "allowed": "Kayıtlı hayır kurumlarına bağışlar ve sendika aidatları",
+      "notAllowed": "Soy dernekleri ve mezun buluşmaları"
+    },
+    "kr_hometown": {
+      "allowed": "Yaşadığınız yer dışındaki bir belediyeye kendi yaptığınız bağış",
+      "notAllowed": "Başkası adına yapılan bağış"
+    },
+    "kr_political": {
+      "allowed": "Bir partiye veya destekçileri fonuna kendi yaptığınız bağış",
+      "notAllowed": "Şirket bağışı"
+    },
+    "th_expenses": {
+      "allowed": "Tüm ücretliler için belirli bir sınıra kadar ücretin yarısı",
+      "notAllowed": ""
+    },
+    "th_senior": {
+      "allowed": "Önce bu tutar gelirinizden düşülür",
+      "notAllowed": ""
+    },
+    "th_self": {
+      "allowed": "Beyanname veren herkes",
+      "notAllowed": ""
+    },
+    "th_spouse": {
+      "allowed": "Geliri olmayan veya ortak beyanname verdiğiniz resmî nikâhlı eş",
+      "notAllowed": ""
+    },
+    "th_children": {
+      "allowed": "2018 veya sonrasında doğan ikinci ve sonraki çocuklar için daha yüksek indirim",
+      "notAllowed": ""
+    },
+    "th_parents": {
+      "allowed": "60 yaş ve üzeri, geliri düşük her ebeveyn için bir kez",
+      "notAllowed": ""
+    },
+    "th_disabled": {
+      "allowed": "Engelli kartında bakıcı olarak adınızın yazdığı kişiler",
+      "notAllowed": ""
+    },
+    "th_social": {
+      "allowed": "33, 39 veya 40. madde kapsamındaki kendi primleriniz",
+      "notAllowed": "İşvereninizin payı"
+    },
+    "th_provident_fund": {
+      "allowed": "Provident fund veya özel okul öğretmenleri fonuna kendi yaptığınız ödemeler",
+      "notAllowed": "İşvereninizin katkıları"
+    },
+    "th_life": {
+      "allowed": "Tayland’da düzenlenen en az on yıllık poliçeler",
+      "notAllowed": "Ek teminatlar\nHer yıl primin beşte birinden fazlasını geri ödeyen poliçeler"
+    },
+    "th_health": {
+      "allowed": "Kendi sağlık poliçeniz",
+      "notAllowed": "Sağlık faturaları\nEşinize veya çocuğunuza ait poliçe"
+    },
+    "th_parents_health": {
+      "allowed": "Düşük gelirli anne baba için sağlık poliçeleri\nTümü için tek sınır geçerlidir ve ödeme yapan kardeşlerle paylaşılır",
+      "notAllowed": "Eşinizin geliri varsa onun anne babası"
+    },
+    "th_rmf": {
+      "allowed": "Bu yıl alınan, beş yıl boyunca ve 55 yaşınıza kadar elde tutulan paylar",
+      "notAllowed": "Provident fund’dan aktarılan paylar"
+    },
+    "th_annuity": {
+      "allowed": "55 yaşından itibaren ödeme yapan en az on yıllık yıllık gelir sigortaları\nÖnce hayat sigortası sınırının kullanılmayan kısmından düşülür",
+      "notAllowed": "Normal hayat sigortası"
+    },
+    "th_nsf": {
+      "allowed": "กอช. fonuna kendi yaptığınız ödemeler",
+      "notAllowed": "Devlet katkıları"
+    },
+    "th_thai_esg": {
+      "allowed": "31 Aralık’a kadar alınan ve gerekli süre boyunca elde tutulan paylar",
+      "notAllowed": "SSF ve normal fonlar"
+    },
+    "th_mortgage": {
+      "allowed": "Oturduğunuz evin teminat gösterildiği kredinin faizi\nKrediyi birlikte kullananlar arasında eşit paylaşılır",
+      "notAllowed": "Kredinin anapara ödemeleri"
+    },
+    "th_maternity": {
+      "allowed": "Fişli muayene, ilaç ve doğum giderleri",
+      "notAllowed": "Sosyal güvenlik kurumunun veya sigortanın ödediği tutar"
+    },
+    "th_solar": {
+      "allowed": "Evinizde şebekeye bağlı, en fazla 10 kW gücünde, e-Tax faturalı tek sistem",
+      "notAllowed": "Şebekeye bağlı olmayan sistemler\nKâğıt faturalar"
+    },
+    "th_flood_home": {
+      "allowed": "Afet bölgesi ilan edilen yerlerde 15 Mayıs veya sonrasındaki selin ardından yapılan onarımlar ve kullanılan malzemeler",
+      "notAllowed": "Sabit olmayan mobilya ve ev aletleri\nİlan edilen bölge dışındaki hasar"
+    },
+    "th_flood_car": {
+      "allowed": "Afet bölgesi ilan edilen yerlerde 15 Mayıs veya sonrasındaki selin ardından otomobil veya motosiklet onarımı",
+      "notAllowed": "İlan edilen bölge dışındaki hasar"
+    },
+    "th_new_home": {
+      "allowed": "9 Nisan 2024 ile 31 Aralık 2025 arasında imzalanan sözleşme, evin tamamlandığı yılda\nÖdediğiniz tutarın tam milyonluk kısmı",
+      "notAllowed": "Tadilat\nDaha sonra imzalanan sözleşmeler"
+    },
+    "th_art": {
+      "allowed": "Ulusal sanatçı, Silpathorn sanatçısı veya kayıtlı sanatçıların vergi faturasıyla alınan görsel sanat eserleri",
+      "notAllowed": "Diğer satıcılardan alınan baskılar ve hediyelik eşyalar"
+    },
+    "th_political": {
+      "allowed": "Tayland vatandaşlarının kayıtlı bir partiye bağışları",
+      "notAllowed": "Şirket bağışları"
+    },
+    "th_donations_double": {
+      "allowed": "Okullar, üniversiteler, devlet hastaneleri, spor kuruluşları ve listedeki vakıflar\nYalnızca e-Donation üzerinden",
+      "notAllowed": "Aşağıda zaten saydığınız bağış"
+    },
+    "th_donations": {
+      "allowed": "e-Donation üzerinden tapınaklara, vakıflara ve hayır kurumlarına yapılan bağışlar",
+      "notAllowed": "Bu kuruluşların Ocak 2026’dan itibaren verdiği kâğıt makbuzlar\nGeliri olmayan eşinizin bağışları"
+    },
+    "jp_employment": {
+      "allowed": "Tarifeye göre tüm ücretliler",
+      "notAllowed": ""
+    },
+    "jp_basic": {
+      "allowed": "Herkes için geçerlidir, gelir arttıkça azalır",
+      "notAllowed": ""
+    },
+    "jp_spouse": {
+      "allowed": "Kendi geliriniz en fazla ¥10 milyon ise düşük ücretli resmî nikâhlı eşiniz",
+      "notAllowed": ""
+    },
+    "jp_relatives": {
+      "allowed": "Geliri düşük, 16 yaş ve üzeri akrabalar\n19-22 yaş arası ve 70 yaş ve üzeri için daha yüksek indirim",
+      "notAllowed": ""
+    },
+    "jp_disability": {
+      "allowed": "Engellilik belgesi olan siz, eşiniz veya yaşı ne olursa olsun bakmakla yükümlü olduğunuz kişi",
+      "notAllowed": ""
+    },
+    "jp_alone": {
+      "allowed": "Geliri en fazla ¥5 milyon olan, tek başına çocuk yetiştiren kişi veya dul kadın",
+      "notAllowed": ""
+    },
+    "jp_working_student": {
+      "allowed": "Kendi geliri düşük olan öğrenciler",
+      "notAllowed": ""
+    },
+    "jp_social": {
+      "allowed": "Ödediğiniz emeklilik, sağlık, bakım ve istihdam sigortası primleri\nSiz ödediyseniz ailenizin primleri de dahil",
+      "notAllowed": "Bir akrabanızın emekli aylığından kesilen primler"
+    },
+    "jp_ideco": {
+      "allowed": "Takvim yılı içinde hesabınızdan çekilen kendi katkılarınız",
+      "notAllowed": "Eşinizin iDeCo hesabına ödemeler\nİşvereninizin katkıları"
+    },
+    "jp_mutual_aid": {
+      "allowed": "小規模企業共済 fonuna kendi yaptığınız ödemeler",
+      "notAllowed": "Başkası için yapılan ödemeler"
+    },
+    "jp_life": {
+      "allowed": "2012 veya sonrasında yapılan sözleşmeler için sigortacının belgesindeki primler",
+      "notAllowed": "Aldığınız poliçe kâr payları\nBeş yıldan kısa süreli birikimli poliçeler"
+    },
+    "jp_life_medical": {
+      "allowed": "2012 veya sonrasında yapılan hastane, kanser ve bakım sigortaları",
+      "notAllowed": "Yukarıya girilen kamu sağlık sigortası"
+    },
+    "jp_life_pension": {
+      "allowed": "Emeklilik ek teminatı (税制適格特約) olan poliçeler",
+      "notAllowed": "Bu ek teminatı olmayan değişken yıllık gelir sigortaları"
+    },
+    "jp_earthquake": {
+      "allowed": "Oturduğunuz ev ve eşyalarınız için teminat",
+      "notAllowed": "Yangın sigortası kısmı"
+    },
+    "jp_medical": {
+      "allowed": "Birlikte yaşadığınız aileniz için tedavi, reçeteli ilaç ve diş bakımı\nHastaneye tren veya otobüsle ulaşım",
+      "notAllowed": "Sağlık kontrolleri ve vitaminler\nBenzin ve otopark"
+    },
+    "jp_self_medication": {
+      "allowed": "Eczaneden alınan ve bu programa dahil olduğu belirtilen ilaçlar",
+      "notAllowed": "Sağlık giderleriyle birlikte beyan. İkisinden yalnızca biri sayılır\nSağlık kontrolü veya aşı yaptırmadığınız yıl"
+    },
+    "jp_casualty": {
+      "allowed": "Afet veya hırsızlık zararınızın sigortadan sonra kalan kısmı",
+      "notAllowed": "Dolandırıcılık\nTatil evleri ve değerli eşyalar"
+    },
+    "jp_donations": {
+      "allowed": "Furusato nozei ve onaylı kuruluşlara bağışlar\nFurusato nozei’nin çoğu gelecek yılın burada gösterilmeyen ikamet vergisinden düşülür",
+      "notAllowed": "Beyanname vermiyorsanız tek noktadan başvuru sistemi kapsamındaki bağışlar\nOkula kabul için yapılan ödemeler"
+    },
+    "jp_npo": {
+      "allowed": "Vergiden indirim gelirden indirime göre daha avantajlıysa onaylı NPO’lar ve kamu yararına çalışan kuruluşlar",
+      "notAllowed": "Furusato bağışları\nYukarıda zaten saydığınız bağış"
+    },
+    "jp_home_loan": {
+      "allowed": "Kredi kuruluşunuzun belgesindeki yıl sonu kredi bakiyesi\nİndirimin kalan kısmı burada gösterilmeyen ikamet vergisinden düşülür",
+      "notAllowed": "Aileden alınan veya on yıldan kısa vadeli krediler\nEvde oturmadığınız yıl"
+    },
+    "tw_interest": {
+      "allowed": "Banka mevduatının vergi öncesi faizi",
+      "notAllowed": "Postane tasarruf hesabı faizi\nKaynakta vergilendirilen tahvil ve bono faizleri"
+    },
+    "tw_dividends": {
+      "allowed": "Tayvan şirketlerinden alınan vergi öncesi temettüler",
+      "notAllowed": "Yurt dışından alınan temettüler"
+    },
+    "tw_exemption": {
+      "allowed": "Siz, eşiniz ve bakmakla yükümlü olduğunuz her kişi\n70 yaş ve üzerindekiler ve reşit olmayan kendi çocuklarınız için daha yüksek tutar",
+      "notAllowed": ""
+    },
+    "tw_standard": {
+      "allowed": "Kalem kalem beyan ettiği giderler bu tutarı aşmayan herkes",
+      "notAllowed": ""
+    },
+    "tw_salary": {
+      "allowed": "Maaş alan her kişi",
+      "notAllowed": ""
+    },
+    "tw_savings": {
+      "allowed": "Hane halkının banka mevduatı faizleri",
+      "notAllowed": ""
+    },
+    "tw_disability": {
+      "allowed": "Hanede engelli kartı olan herkes",
+      "notAllowed": ""
+    },
+    "tw_preschool": {
+      "allowed": "6 yaş ve altındaki kendi çocuklarınız, ikinci çocuktan itibaren daha yüksek indirim",
+      "notAllowed": ""
+    },
+    "tw_care": {
+      "allowed": "2-8. derece bakım veya bakımevinde 90 gün\nGelirin herhangi bir kısmı %20 oranında vergilendirilene kadar",
+      "notAllowed": ""
+    },
+    "tw_living": {
+      "allowed": "Temel geçim giderlerinin diğer indirimlerinizle karşılanmayan kısmı",
+      "notAllowed": ""
+    },
+    "tw_rent": {
+      "allowed": "Kendi evinizin veya okuyan çocuğunuzun evinin kirası\nÖğrenci yurdu",
+      "notAllowed": "Kira yardımıyla karşılanan kısım\nİş için kullanılan konut"
+    },
+    "tw_tuition": {
+      "allowed": "Yurt dışı dahil üniversite veya yüksekokulda okuyan çocuğun ücretleri",
+      "notAllowed": "Sizin veya eşinizin öğrenim ücretleri\nBeş yıllık yüksekokulun ilk üç yılı"
+    },
+    "tw_social": {
+      "allowed": "Hane halkının ulusal sağlık, işçi ve ulusal emeklilik sigortası primleri",
+      "notAllowed": "İşvereninizin payı"
+    },
+    "tw_insurance": {
+      "allowed": "Her sigortalı için belirli bir sınıra kadar hayat, sağlık ve kaza poliçeleri",
+      "notAllowed": "Araç ve konut sigortası\nKardeşler için poliçeler"
+    },
+    "tw_medical": {
+      "allowed": "Hanedeki herkes için kamuya ait veya sağlık sigortasıyla anlaşmalı hastane ve klinikler",
+      "notAllowed": "Sigortanın ödediği tutar\nEstetik tedaviler ve doğum sonrası bakım merkezleri"
+    },
+    "tw_mortgage": {
+      "allowed": "Kendi evinizi almak için kullandığınız kredinin faizinin tasarruf indiriminizi aşan kısmı",
+      "notAllowed": "Tadilat ve tüketici kredileri\nKiraya verdiğiniz ev"
+    },
+    "tw_disaster": {
+      "allowed": "Tayfun, deprem veya yangın zararları, vergi dairesinin belgesiyle",
+      "notAllowed": "Sigortanın veya yardım parasının karşıladığı tutar"
+    },
+    "tw_charity": {
+      "allowed": "Kayıtlı hayır kurumları, vakıflar ve kültür grupları",
+      "notAllowed": "Kişilere yapılan bağışlar\nKayıtsız gruplar"
+    },
+    "tw_government": {
+      "allowed": "Devlet kurumları ve silahlı kuvvetler",
+      "notAllowed": "Özel hayır kurumları"
+    },
+    "tw_political": {
+      "allowed": "Kayıtlı adaylar, partiler ve siyasi gruplar",
+      "notAllowed": "Son seçimde oyların %1’inin altında kalan partiler"
+    },
+    "gb_interest": {
+      "allowed": "Bankalardan ve yapı kooperatiflerinden alınan faiz",
+      "notAllowed": "ISA faizi"
+    },
+    "gb_dividends": {
+      "allowed": "Hisse senetlerinden ve fonlardan temettüler",
+      "notAllowed": "ISA veya emeklilik hesabı içindeki temettüler"
+    },
+    "gb_personal": {
+      "allowed": "Herkes; gelir £100.000’ı aştıkça azalır",
+      "notAllowed": ""
+    },
+    "gb_marriage": {
+      "allowed": "Eşiniz veya medeni birlikteliğiniz tarafından devredilir; temel orandan vergi ödediğiniz sürece (İskoçya’da orta orana kadar)",
+      "notAllowed": ""
+    },
+    "gb_blind": {
+      "allowed": "Ağır görme engelli olarak kayıtlı herkes",
+      "notAllowed": ""
+    },
+    "gb_subscriptions": {
+      "allowed": "HMRC’nin List 3 listesindeki kuruluşlar, örneğin bir hemşire sicili",
+      "notAllowed": "Ömür boyu üyelik\nİşvereninizin ödediği aidatlar"
+    },
+    "gb_uniform": {
+      "allowed": "HMRC’nin mesleğiniz için belirlediği götürü tutar veya ödediğiniz yıkama ve onarım giderleri",
+      "notAllowed": "Yalnızca iş için giyseniz bile günlük kıyafetler"
+    },
+    "gb_mileage": {
+      "allowed": "Müşterilere veya diğer iş yerlerine her mil için HMRC’nin oranı, işvereninizin ödediği tutar düşülerek",
+      "notAllowed": "İşe gidiş geliş\nOranın üzerine yakıt veya şirket aracı\nYılda 10.000 milin üzerinde tam oran: oradan sonra 25 peni, Nisan 2027’den itibaren 35 peni"
+    },
+    "gb_travel": {
+      "allowed": "Yalnızca işiniz için trenler, oteller ve ekipman",
+      "notAllowed": "İşe gidiş geliş\nİşvereninizin geri ödediği tutar"
+    },
+    "gb_home_working": {
+      "allowed": "Kullanabileceğiniz bir ofisin bulunmadığı işlerde haftalık götürü tutar",
+      "notAllowed": "Evden çalışmayı kendi isteğinizle seçmeniz"
+    },
+    "gb_pension": {
+      "allowed": "Vergisi kesilmiş ücretinizden bireysel emeklilik planına ödedikleriniz",
+      "notAllowed": "Net ücret ve maaştan feragat planları: zaten ücretinizden düşülmüştür\nİşvereninizin payı\nSon üç yıldan kullanılmayan hak olmadan yılda toplam £60.000’ın üzeri"
+    },
+    "gb_pension_gross": {
+      "allowed": "Kendisi herhangi bir ekleme yapmayan bir plana ödemeler",
+      "notAllowed": "Sağlayıcınızın zaten tamamladığı tutarlar"
+    },
+    "gb_finance": {
+      "allowed": "Kiraya verdiğiniz konutların mortgage faizi ve kredi masrafları",
+      "notAllowed": "Kredinin anapara ödemeleri"
+    },
+    "gb_eis": {
+      "allowed": "EIS3 belgesi olan yeni hisseler",
+      "notAllowed": "Kendi işvereninizin hisseleri"
+    },
+    "gb_seis": {
+      "allowed": "SEIS3 belgesi olan yeni hisseler",
+      "notAllowed": "Başkasından satın alınan hisseler"
+    },
+    "gb_vct": {
+      "allowed": "Bir Venture Capital Trust’ın yeni hisseleri",
+      "notAllowed": "Başkasından satın alınan hisseler"
+    },
+    "gb_gift_aid": {
+      "allowed": "Gift Aid beyanı olan bağışlar",
+      "notAllowed": "Etkinlik biletleri, çekilişler ve mallar"
+    },
+    "gb_shares": {
+      "allowed": "Bir hayır kurumuna verilen borsada işlem gören hisseler veya Birleşik Krallık arazisi",
+      "notAllowed": "Bir spor kulübüne yapılan bağışlar"
+    },
+    "ie_dividends": {
+      "allowed": "Kesilen %25’ten önceki İrlanda temettüleri: bu %25 ödenmiş sayılır",
+      "notAllowed": "Yurt dışı temettüleri: bunlar diğer gelirdir\nMevduat faizi ve İrlanda fonları, ayrı vergilendirilir"
+    },
+    "ie_personal": {
+      "allowed": "Herkes; birlikte vergilendirilen çiftler için iki katı",
+      "notAllowed": ""
+    },
+    "ie_work_credit": {
+      "allowed": "Ücreti veya kazancı olan her biriniz",
+      "notAllowed": ""
+    },
+    "ie_widowed": {
+      "allowed": "Tek ebeveyn vergi indirimi olmayan dul kişi",
+      "notAllowed": ""
+    },
+    "ie_single_parent": {
+      "allowed": "Sizinle yaşayan bir çocuk ve daha geniş bir standart dilim",
+      "notAllowed": ""
+    },
+    "ie_home_carer": {
+      "allowed": "Evde bakım veren eş, daha geniş dilimden daha avantajlı olduğunda",
+      "notAllowed": ""
+    },
+    "ie_incapacitated": {
+      "allowed": "Kendi geçimini kalıcı olarak sağlayamayan her çocuk",
+      "notAllowed": ""
+    },
+    "ie_relatives": {
+      "allowed": "Bakımını üstlendiğiniz, düşük gelirli akrabalar",
+      "notAllowed": ""
+    },
+    "ie_age": {
+      "allowed": "Siz veya eşiniz, 65 yaş ve üzeri",
+      "notAllowed": ""
+    },
+    "ie_blind": {
+      "allowed": "Göz uzmanından alınmış belgeyle",
+      "notAllowed": ""
+    },
+    "ie_landlord": {
+      "allowed": "Kira kazancınızın beşte biri, bir sınıra kadar",
+      "notAllowed": ""
+    },
+    "ie_health": {
+      "allowed": "Pratisyen hekim, uzman ve hastane faturaları, reçeteli ilaçlar\nDiş kaplamaları, kanal tedavisi ve tel tedavisi, Form Med 2 ile",
+      "notAllowed": "Dolgu, temizlik, göz muayenesi ve gözlük\nSigortanın geri ödediği tutar"
+    },
+    "ie_rent": {
+      "allowed": "Kendi eviniz veya öğrenci çocuğunuzun onaylı konutu",
+      "notAllowed": "Depozito ve faturalar\nHAP veya RAS kapsamındaki kiralar veya ev sahibinin anne babanız olduğu kiralar"
+    },
+    "ie_tuition": {
+      "allowed": "Öğrenim ücreti ve öğrenci katkı payı\nYalnızca yıllık bir tutarın üzerindeki kısım sayılır",
+      "notAllowed": "Kayıt ve sınav harçları\nBursun veya işvereninizin ödediği tutar"
+    },
+    "ie_mortgage": {
+      "allowed": "Ana konutunuz için 2022’ye göre ne kadar fazla faiz ödediğiniz\n2022 sonunda €80.000 ile €500.000 arasında kredi bakiyesi",
+      "notAllowed": "Kiralık mülk\nFaizin tamamı: yalnızca artış sayılır"
+    },
+    "ie_employer_insurance": {
+      "allowed": "İşvereninizin sizin için ödediği prim",
+      "notAllowed": "Kendinizin ödediği poliçe: zaten daha ucuzdur"
+    },
+    "ie_pension": {
+      "allowed": "Kendinizin ödediği AVC, PRSA veya RAC",
+      "notAllowed": "Bordronun vergiden önce zaten kestiği tutar\nİşvereninizin katkıları"
+    },
+    "ie_flat_rate": {
+      "allowed": "Revenue’nun listesindeki mesleğiniz için sabit tutar, örneğin hemşire veya öğretmen",
+      "notAllowed": "Listede olmayan meslekler"
+    },
+    "ie_remote": {
+      "allowed": "Evden çalıştığınız günler için elektrik, ısınma ve geniş bant internet",
+      "notAllowed": "Dizüstü bilgisayar ve mobilya\nİşvereninizin buna katkı olarak ödediği tutar"
+    },
+    "ie_work_costs": {
+      "allowed": "Mesleğinizin gerektirdiği yasal sicil, aletler ve üniformalar",
+      "notAllowed": "İşe gidiş geliş, kurslar ve sendika aidatları"
+    },
+    "ie_nursing_home": {
+      "allowed": "Günün 24 saati hemşire bakımı olan bakım için ödediğiniz ücretler",
+      "notAllowed": "HSE’nin Fair Deal kapsamındaki payı"
+    },
+    "ie_carer": {
+      "allowed": "Bakıma muhtaç bir akrabanın bakımı için çalıştırdığınız kişi",
+      "notAllowed": "Ev işlerine bakan çalışanlar\nHSE’nin ödediği giderler"
+    },
+    "ie_income_protection": {
+      "allowed": "Hastalandığınızda ücretinizin yerini alan onaylı poliçeler",
+      "notAllowed": "Bordronun vergiden önce zaten kestiği primler"
+    },
+    "ie_maintenance": {
+      "allowed": "Mahkeme kararı veya senet gereği eski eşe yapılan ödemeler",
+      "notAllowed": "Çocuklar için ödemeler\nGönüllü ödemeler"
+    },
+    "us_interest": {
+      "allowed": "Normal oranınızdan vergilendirilen banka faizi ve temettüler",
+      "notAllowed": "Belediye tahvili faizi"
+    },
+    "us_dividends": {
+      "allowed": "1099-DIV formunuzun 1b kutusu\nBir yıldan uzun süre elde tutulan varlıklardan kazançlar",
+      "notAllowed": "Bir yıl veya daha kısa süre elde tutulan varlıklardan kazançlar"
+    },
+    "us_standard": {
+      "allowed": "Daha fazlasını kalem kalem indirmeyen herkes\n65 yaşında veya görme engelliyseniz daha fazla",
+      "notAllowed": ""
+    },
+    "us_senior": {
+      "allowed": "Siz veya eşiniz, 65 yaş ve üzeri; gelir yükseldikçe azalır",
+      "notAllowed": ""
+    },
+    "us_se_half": {
+      "allowed": "Serbest meslek vergisi ödeyen herkes",
+      "notAllowed": ""
+    },
+    "us_qbi": {
+      "allowed": "İş kazancınızın beşte biri\nYaklaşık $200.000 gelirin üzerinde (çiftler için $400.000) ve çalışanı yoksa daha az; hukuk, sağlık, danışmanlık veya finansta en az",
+      "notAllowed": ""
+    },
+    "us_children": {
+      "allowed": "Sosyal güvenlik numarası olan 17 yaşın altındaki çocuklar\nBakmakla yükümlü olunan diğer kişiler için daha küçük bir tutar",
+      "notAllowed": ""
+    },
+    "us_earned_income": {
+      "allowed": "Düşük ücret veya kazançlar, çoğunlukla çocuklu olanlar\nÇocuksuzlar için 25 ile 64 yaş arası\nVergi borcunuz olmasa bile ödenir",
+      "notAllowed": ""
+    },
+    "us_charity": {
+      "allowed": "Bir hayır kurumuna kartla, çekle veya bordro yoluyla yapılan bağışlar\nBir kısmı kalem kalem indirmeden de sayılır",
+      "notAllowed": "Kişilere veya siyasi kampanyalara yapılan bağışlar\nÇekiliş biletleri"
+    },
+    "us_goods": {
+      "allowed": "Bir hayır kurumuna verilen kıyafetler, mobilyalar ve hisseler, şimdiki değerleriyle",
+      "notAllowed": "Zamanınız\nKötü durumdaki eşyalar"
+    },
+    "us_mortgage": {
+      "allowed": "Evinizi satın almak, yapmak veya iyileştirmek için borçlanılan $750.000’a kadar tutarın faizi",
+      "notAllowed": "Kredinin anapara ödemeleri\nBaşka bir şey için harcanan konut değeri kredileri"
+    },
+    "us_salt": {
+      "allowed": "Eyalet gelir veya satış vergisi ve emlak vergisi",
+      "notAllowed": "Federal ve bordro vergileri\nHizmet ücretleri"
+    },
+    "us_medical": {
+      "allowed": "Doktorlar, diş hekimleri, reçeteler ve kendinizin ödediği primler",
+      "notAllowed": "Estetik ameliyat\nVergiden önce ücretinizden kesilen primler"
+    },
+    "us_ira": {
+      "allowed": "Yıl için yapılan ödemeler, beyan süresine kadar",
+      "notAllowed": "Roth IRA ve 401(k) ödemeleri"
+    },
+    "us_student_loan": {
+      "allowed": "1098-E formunuzdaki faiz",
+      "notAllowed": "Kredinin anapara ödemeleri\nAileden alınan krediler"
+    },
+    "us_hsa": {
+      "allowed": "Kendinizin yatırdığı tutar",
+      "notAllowed": "İşvereninizin veya bordronun yatırdığı tutar\nMedicare kapsamında geçen aylar"
+    },
+    "us_educator": {
+      "allowed": "Anaokulundan 12. sınıfa kadar öğretmenler ve yardımcılar için sınıf malzemeleri",
+      "notAllowed": "Evde eğitim"
+    },
+    "us_se_health": {
+      "allowed": "Sizin ve aileniz için primler",
+      "notAllowed": "İşyerindeki bir planın size açık olduğu aylar"
+    },
+    "us_se_pension": {
+      "allowed": "SEP IRA veya bireysel 401(k) planına yaptığınız ödemeler",
+      "notAllowed": "Roth planı"
+    },
+    "us_overtime": {
+      "allowed": "W-2 formunuzun 12. kutusundaki, bir buçuk kat ödenen mesainin ek yarısı",
+      "notAllowed": "Tatil ücreti\nYalnızca sözleşmenin tanıdığı fazla mesai"
+    },
+    "us_tips": {
+      "allowed": "IRS listesindeki işlerde nakit ve kartla alınan bahşişler",
+      "notAllowed": "Otomatik servis ücretleri"
+    },
+    "us_car_loan": {
+      "allowed": "Kendi kullanımınız için, ABD’de monte edilmiş yeni bir araç, 2025’ten itibaren alınan kredi ile",
+      "notAllowed": "İkinci el ve kiralık araçlar"
+    },
+    "us_child_care": {
+      "allowed": "Çalışabilmeniz için kreş, bakıcı veya gündüz kampı",
+      "notAllowed": "Geceli kamplar ve okul ücretleri\nBakım FSA’sının ödediği tutar"
+    },
+    "us_college": {
+      "allowed": "En az yarım zamanlı öğrenci için öğrenim ücreti, harçlar ve ders kitapları",
+      "notAllowed": "Konaklama, yemek ve ulaşım"
+    },
+    "us_learning": {
+      "allowed": "Sonraki yıllar, yüksek lisans veya mesleki beceri için öğrenim ücreti",
+      "notAllowed": "Üniversite vergi indirimi talep ettiğiniz öğrenci"
+    },
+    "us_saver": {
+      "allowed": "Düşük gelirle IRA veya 401(k) hesabına yatırdıklarınız",
+      "notAllowed": "Tam zamanlı öğrenciler ve bakmakla yükümlü olunanlar"
+    },
+    "au_standard": {
+      "allowed": "Ücreti olan herkes, talep ettiğiniz iş giderleri düşüldükten sonra",
+      "notAllowed": ""
+    },
+    "au_low_income": {
+      "allowed": "Düşük gelirler, ATO tarafından hesaplanır",
+      "notAllowed": ""
+    },
+    "au_worker": {
+      "allowed": "Ücret veya iş geliri üzerinden vergi ödeyen herkes",
+      "notAllowed": ""
+    },
+    "au_senior": {
+      "allowed": "Yaşlılık aylığı yaşında ve düşük gelirli olanlar",
+      "notAllowed": ""
+    },
+    "au_small_business": {
+      "allowed": "İş kazancınız üzerindeki verginin bir kısmı",
+      "notAllowed": ""
+    },
+    "au_zone": {
+      "allowed": "Uzak bir bölgedeki asıl konutunuz\nATO bakmakla yükümlü olunanlar için daha fazlasını ekler",
+      "notAllowed": ""
+    },
+    "au_home": {
+      "allowed": "ATO’nun saatlik oranı elektrik, internet, telefon ve kırtasiyeyi kapsar\nÇalışma saatlerinizin kaydı ve her gider için bir fatura",
+      "notAllowed": "Kira ve mortgage faizi\nİkinci kez talep edilen telefon veya internet"
+    },
+    "au_car": {
+      "allowed": "Müşterilere veya iki iş arasında sürüş, araç başına 5.000 km’ye kadar\nSürüş defteriyle, aracın gerçek maliyetine göre daha fazlası",
+      "notAllowed": "Evden işe\nİşvereninizin sağladığı araç"
+    },
+    "au_travel": {
+      "allowed": "İş için uçak bileti, taksi ve geçiş ücretleri\nGeceleme gerektiren seyahatlerde otel ve yemek",
+      "notAllowed": "İşe gidiş geliş\nİşvereninizin geri ödediği tutar"
+    },
+    "au_clothing": {
+      "allowed": "Logolu üniforma, güvenlik botları ve koruyucu kıyafetler\nBunların yıkanması",
+      "notAllowed": "Takım elbiseler ve sade siyah pantolonlar"
+    },
+    "au_study": {
+      "allowed": "Şu anki işiniz için kurs ücretleri ve ders kitapları",
+      "notAllowed": "HECS-HELP tutarları ve kredi geri ödemeleri\nYeni bir meslek için eğitim"
+    },
+    "au_tools": {
+      "allowed": "Aletler ve ekipman, işte kullandığınız kısım için\nPahalı eşyalar her yıl biraz biraz",
+      "notAllowed": "İşvereninizin ödediği her şey\nÇocuk bakımı ve para cezaları"
+    },
+    "au_union": {
+      "allowed": "Sendika aidatları ve meslek üyelikleri\nBunlar standart indirimin üstüne sayılır",
+      "notAllowed": "Sosyal kulüp ücretleri"
+    },
+    "au_tax_agent": {
+      "allowed": "Kayıtlı bir danışmanın ücreti\nVergi yazılımı",
+      "notAllowed": "Cezalar ve ATO faizi"
+    },
+    "au_super": {
+      "allowed": "Banka hesabınızdan kendi fonunuza yapılan ödemeler\nFon, niyet bildiriminizi onayladı",
+      "notAllowed": "Salary sacrifice ve işvereninizin payı\n67 yaşından itibaren, 30 günde 40 saat çalışmadıysanız geçersiz; 75 yaşından itibaren hiç geçerli değil"
+    },
+    "au_income_protection": {
+      "allowed": "Çalışamadığınızda ücretinizin yerini alan teminat",
+      "notAllowed": "Hayat veya travma sigortası\nSuper içinde ödenen primler"
+    },
+    "au_investment_costs": {
+      "allowed": "Hisse almak için kullanılan kredinin faizi\nHesap işletim ücretleri",
+      "notAllowed": "İlk yatırım planı için ücret"
+    },
+    "au_donations": {
+      "allowed": "DGR statüsü olan hayır kurumları\nİş yerinden bağış",
+      "notAllowed": "Çekiliş biletleri ve kitle fonlaması\nAileye hediyeler"
+    },
+    "au_political": {
+      "allowed": "Kayıtlı bir partiye veya bağımsız adaya bağışlar ve üyelik aidatları",
+      "notAllowed": "Bir işletmenin yaptığı bağışlar"
+    },
+    "au_spouse_super": {
+      "allowed": "Eşinizin fonuna kendi vergilenmiş gelirinizden yaptığınız ödemeler",
+      "notAllowed": "Zaten yaptığınız katkıları bölmek"
+    },
+    "au_benefits": {
+      "allowed": "JobSeeker, Youth Allowance veya Austudy, diğer gelirinize de dahildir",
+      "notAllowed": "Yaşlılık aylığı ve aile ödemeleri"
+    },
+    "au_private_health": {
+      "allowed": "İndirim düşülmeden ödediğiniz hastane veya ek teminat primleri",
+      "notAllowed": "Sigortacınızın zaten düşürdüğü primler\nÖmür boyu ek ücret ve tıbbi faturalar"
+    },
+    "au_franking": {
+      "allowed": "Temettü belgelerinizdeki indirimler, diğer gelirinize de dahildir",
+      "notAllowed": "45 günden kısa süre elde tutulan hisselerden temettüler"
+    },
+    "ca_basic": {
+      "allowed": "Herkes; yüksek gelirde daha az",
+      "notAllowed": ""
+    },
+    "ca_employment": {
+      "allowed": "İşi olan herkes",
+      "notAllowed": ""
+    },
+    "ca_contributions": {
+      "allowed": "Katkılarınızın temel kısmı, T4 formunuzda",
+      "notAllowed": ""
+    },
+    "ca_cpp": {
+      "allowed": "CPP katkılarınızın eklenen kısmı",
+      "notAllowed": ""
+    },
+    "ca_spouse": {
+      "allowed": "Geliri az olan veya hiç olmayan partner",
+      "notAllowed": ""
+    },
+    "ca_eligible": {
+      "allowed": "Partneriniz yoksa sizinle yaşayan bir çocuk",
+      "notAllowed": ""
+    },
+    "ca_age": {
+      "allowed": "65 yaş ve üzeri; gelir arttıkça azalır",
+      "notAllowed": ""
+    },
+    "ca_pension": {
+      "allowed": "Özel emeklilik veya RRIF ödemeleri",
+      "notAllowed": ""
+    },
+    "ca_disability": {
+      "allowed": "Onaylı T2201 formu olan herkes ve çocuğun devrettiği kısım",
+      "notAllowed": ""
+    },
+    "ca_saskatchewan": {
+      "allowed": "18 yaşın altındaki her çocuk\n65 yaşından itibaren siz",
+      "notAllowed": ""
+    },
+    "ca_home_buyers": {
+      "allowed": "İlk eviniz, satın aldığınız yılda",
+      "notAllowed": ""
+    },
+    "ca_workers_benefit": {
+      "allowed": "Düşük ücret veya kazanç, 19 yaşından itibaren\nVergi borcunuz olmasa bile ödenir",
+      "notAllowed": ""
+    },
+    "ca_rrsp": {
+      "allowed": "Kendi RRSP’niz veya eşinizin RRSP’si\nGelecek yılın ilk 60 günündeki ödemeler de sayılır",
+      "notAllowed": "TFSA yatırımları\nHome Buyers’ Plan geri ödemeleri"
+    },
+    "ca_fhsa": {
+      "allowed": "31 Aralık’a kadar kendi FHSA’nıza yapılan ödemeler",
+      "notAllowed": "RRSP’den aktarımlar"
+    },
+    "ca_child_care": {
+      "allowed": "Çalışabilmeniz için kreş, bakıcı veya gündüz kampı\nDaha az kazanan partner tarafından talep edilir",
+      "notAllowed": "Okul ücretleri ve spor dersleri\n18 yaşın altındaki bir akraba"
+    },
+    "ca_union": {
+      "allowed": "Yıllık aidatlar, T4 formunuzun 44. kutusunda veya makbuzda",
+      "notAllowed": "Giriş ücretleri ve lisanslar"
+    },
+    "ca_home_office": {
+      "allowed": "Kira, elektrik, ısınma ve internetin iş için kullanılan payı\nİşvereniniz T2200 formunu imzaladı",
+      "notAllowed": "Mortgage faizi\nMobilya"
+    },
+    "ca_moving": {
+      "allowed": "Yeni bir işe veya tam zamanlı öğrenime en az 40 km daha yakın yeni bir ev",
+      "notAllowed": "İşvereninizin geri ödediği tutar"
+    },
+    "ca_investment_costs": {
+      "allowed": "Gelir elde etmek için borçlanılan paranın faizi\nVergiye tabi hesaplardaki ücretler",
+      "notAllowed": "RRSP, FHSA veya TFSA ücretleri\nAlım satım komisyonları"
+    },
+    "ca_medical": {
+      "allowed": "Diş hekimi, reçeteler, gözlük ve özel sağlık primleri\nYıl içinde biten herhangi 12 ay",
+      "notAllowed": "Spor salonu ve vitaminler\nBir planın geri ödediği tutar"
+    },
+    "ca_training": {
+      "allowed": "Kurs ücretlerinizin yarısı, vergi değerlendirme bildiriminizdeki sınıra kadar",
+      "notAllowed": "26 yaşın altındaki veya 65 yaşın üzerindeki herkes"
+    },
+    "ca_tuition": {
+      "allowed": "T2202 formunuzdaki veya yurt dışından bir belgedeki ücretler",
+      "notAllowed": "Kitaplar ve konaklama\nİşvereninizin ödediği tutar"
+    },
+    "ca_student_loan": {
+      "allowed": "Devlet öğrenim kredisinin faizi",
+      "notAllowed": "Banka kredileri ve kredi limitleri\nKredinin anapara ödemeleri"
+    },
+    "ca_accessibility": {
+      "allowed": "Rampalar, tutunma barları ve eşiksiz duşlar",
+      "notAllowed": "Onarımlar ve beyaz eşyalar\nSağlık gideri olarak da talep ettiğiniz giderler"
+    },
+    "ca_dividends": {
+      "allowed": "T5 formunuzdaki (12 ve 26. kutular) federal vergi indirimi\nEyaletiniz de bir indirim verir, burada sayılmaz",
+      "notAllowed": "Yurt dışı temettüleri"
+    },
+    "ca_educator": {
+      "allowed": "Öğretmenin veya okul öncesi eğitimcisinin kendi cebinden ödediği malzemeler",
+      "notAllowed": "Bilgisayarlar ve mobilya\nOkulun geri ödediği tutar"
+    },
+    "ca_support_worker": {
+      "allowed": "İşvereninizin kişisel destek işi olarak onayladığı ücret",
+      "notAllowed": "Diğer işlerden alınan ücret"
+    },
+    "ca_donations": {
+      "allowed": "Resmî makbuzla kayıtlı hayır kurumları",
+      "notAllowed": "Kişilere yapılan bağışlar\nÇekiliş biletleri"
+    },
+    "ca_political": {
+      "allowed": "Resmî makbuzla federal partiler ve adaylar",
+      "notAllowed": "Kendi vergi indirimi olan eyalet partileri"
+    },
+    "de_work_lump": {
+      "allowed": "Ücreti olan herkes; talep ettiğiniz iş giderleri düşülür",
+      "notAllowed": ""
+    },
+    "de_special_lump": {
+      "allowed": "Bağış, çocuk bakımı veya benzeri gideri olmayan herkes",
+      "notAllowed": ""
+    },
+    "de_single_parent": {
+      "allowed": "Evde başka yetişkin yok\nHer ek çocuk için daha fazla",
+      "notAllowed": ""
+    },
+    "de_disability": {
+      "allowed": "Gerçek bakım giderleri yerine, bildiriminizdeki dereceye göre",
+      "notAllowed": ""
+    },
+    "de_carer": {
+      "allowed": "Evde ücretsiz bakım, bakım derecesine göre",
+      "notAllowed": ""
+    },
+    "de_students": {
+      "allowed": "Evden uzakta yaşayan, eğitimdeki yetişkin çocuk",
+      "notAllowed": ""
+    },
+    "de_children": {
+      "allowed": "Çocuk parasından daha fazla vergi tasarrufu sağladıklarında sayılır; o zaman çocuk parası mahsup edilir",
+      "notAllowed": ""
+    },
+    "de_commute": {
+      "allowed": "İşe tek yön, her tam kilometre ve ofis günü için\nKendi arabanızla sınırsız; tren, otobüs veya bisikletle €4.500’e kadar, biletler daha pahalıysa biletlerin tutarı",
+      "notAllowed": "Dönüş yolu\nEvde geçen günler"
+    },
+    "de_home_office": {
+      "allowed": "Çoğunlukla evde çalıştığınız günler, listeye göre",
+      "notAllowed": "Ofise de gittiğiniz günler, orada masanız yoksa hariç"
+    },
+    "de_work_costs": {
+      "allowed": "Dizüstü bilgisayar, kurslar, iş başvuruları ve iş seyahatleri",
+      "notAllowed": "Günlük kıyafetler\nİşvereninizin geri ödediği tutar"
+    },
+    "de_second_home": {
+      "allowed": "Kira, aidatlar ve haftada bir eve dönüş yolculuğu",
+      "notAllowed": "Giderleri paylaşmadığınız, anne babanızla ortak ana konut"
+    },
+    "de_union": {
+      "allowed": "Sendika aidatları, götürü indirimin üstüne",
+      "notAllowed": "Meslek dernekleri: bunlar iş giderleridir"
+    },
+    "de_pension": {
+      "allowed": "Kendi payınız, belgenizin 23. satırı",
+      "notAllowed": "İşvereninizin payı"
+    },
+    "de_basisrente": {
+      "allowed": "Onaylı bir temel emekli aylığına yaptığınız ödemeler",
+      "notAllowed": "Olağan özel emeklilik planları"
+    },
+    "de_health": {
+      "allowed": "Yasal teminat, 25. satır, veya temel özel teminat",
+      "notAllowed": "Tek kişilik oda gibi ek hizmetler"
+    },
+    "de_care": {
+      "allowed": "Kendi payınız, belgenizin 26. satırı",
+      "notAllowed": "İşvereninizin payı"
+    },
+    "de_insurance": {
+      "allowed": "İşsizlik sigortası (27. satır)\nSorumluluk, kaza, maluliyet ve süreli hayat sigortası",
+      "notAllowed": "Ev eşyası, hukuki koruma ve araç kasko sigortası"
+    },
+    "de_church_tax": {
+      "allowed": "Yıl içinde ödediğiniz tutar, iadeler düşülerek",
+      "notAllowed": "Sabit oranla vergilendirilen yatırımlar üzerindeki kilise vergisi"
+    },
+    "de_childcare": {
+      "allowed": "Havale ile ödenen kreş, çocuk bakıcısı veya okul çıkışı bakım",
+      "notAllowed": "Yemek, dersler ve spor\nNakit"
+    },
+    "de_school": {
+      "allowed": "AB veya AEA’da tanınmış bir özel okul",
+      "notAllowed": "Yurt ve yemek\nÜniversiteler"
+    },
+    "de_first_training": {
+      "allowed": "İlk eğitiminiz için ücretler, malzemeler ve yol giderleri",
+      "notAllowed": "Sonraki eğitimler: bunlar iş giderleridir"
+    },
+    "de_medical": {
+      "allowed": "Diş hekimi, reçeteli ilaçlar, gözlük ve bakımevi",
+      "notAllowed": "Sigortanızın ödediği tutar\nDiyet gıdaları ve boşanma giderleri"
+    },
+    "de_support": {
+      "allowed": "Muhtaç anne babaya veya yetişkin çocuğa banka havaleleri",
+      "notAllowed": "Çocuk parası aldığınız çocuk\nKendi gelirinin €624’ü aşan kısmı"
+    },
+    "de_household": {
+      "allowed": "Havale ile ödenen temizlikçi, bahçıvan veya bakıcı",
+      "notAllowed": "Malzemeler\nNakit"
+    },
+    "de_craftsmen": {
+      "allowed": "Evinizdeki işler için işçilik ve yol giderleri",
+      "notAllowed": "Malzemeler ve yeni inşaat\nKamu desteği alan işler"
+    },
+    "de_energy": {
+      "allowed": "Yalıtım, pencere veya ısıtmanın tam maliyeti, üç yılın her birinde yeniden\n10 yaşından büyük kendi eviniz",
+      "notAllowed": "Kiraya verdiğiniz ev\nKamu desteği alan işler"
+    },
+    "de_donations": {
+      "allowed": "Hayır kurumları, kiliseler ve vakıflar",
+      "notAllowed": "Spor kulübü aidatları\nPiyango biletleri"
+    },
+    "de_party": {
+      "allowed": "Bir siyasi partiye bağışlar ve aidatlar",
+      "notAllowed": "Parti olmayan bir kampanyaya bağışlar"
+    },
+    "fr_ten": {
+      "allowed": "Ücreti olan herkes, her biri kendi adına",
+      "notAllowed": ""
+    },
+    "fr_pension_ten": {
+      "allowed": "Aldığınız emekli aylıkları ve nafaka",
+      "notAllowed": ""
+    },
+    "fr_elder": {
+      "allowed": "Her biriniz, gelir mütevazıysa",
+      "notAllowed": ""
+    },
+    "fr_family": {
+      "allowed": "İlk iki çocuğun her biri için yarım pay, sonrakiler için bütün pay\nEngellilik veya çocuk yalnız büyütme için daha fazla",
+      "notAllowed": ""
+    },
+    "fr_rebate": {
+      "allowed": "Vergisi düşük olan herkes (décote)",
+      "notAllowed": ""
+    },
+    "fr_real_costs": {
+      "allowed": "İşe gidiş geliş, resmî tarifeye göre\nEvden uzakta yemek, iş kıyafetleri ve kurslar",
+      "notAllowed": "Nedensiz, tek yönde 40 km’den fazla\nİşvereninizin geri ödediği tutar"
+    },
+    "fr_home_help": {
+      "allowed": "Evinizde temizlik, özel ders veya çocuk bakımı\nKendinizin birini işe aldığınız ilk yıl, €3.000 daha fazlasına kadar",
+      "notAllowed": "Nakit\nFaturanızdan zaten düşülmüş bir vergi indirimi\n€5.000’den fazla bahçe işi, €3.000’den fazla bilişim yardımı veya €500’den fazla küçük onarım"
+    },
+    "fr_childcare": {
+      "allowed": "Kreş, kayıtlı çocuk bakıcısı veya okul çıkışı bakım",
+      "notAllowed": "Yemekler\n1 Ocak’ta 6 yaş ve üzeri çocuklar"
+    },
+    "fr_plan": {
+      "allowed": "Kendi gönüllü ödemeleriniz",
+      "notAllowed": "70 yaşından itibaren yapılan ödemeler\nİndirmemeyi seçtiğiniz ödemeler"
+    },
+    "fr_maintenance": {
+      "allowed": "Diğer ebeveynle yaşayan çocuk\nMuhtaç bir anne baba veya karar gereği eski eş",
+      "notAllowed": "Ortak velayet\nZiyaret giderleri"
+    },
+    "fr_adult_child": {
+      "allowed": "Muhtaç bir çocuğa kira, yiyecek ve havaleler",
+      "notAllowed": "Kendi beyannamenizdeki çocuk"
+    },
+    "fr_union": {
+      "allowed": "Çalışan ve emekli sendikaları",
+      "notAllowed": "Aidatın bir kalemi olduğu gerçek iş giderleriyle birlikte"
+    },
+    "fr_sme": {
+      "allowed": "Borsada işlem görmeyen bir şirketin nakitle alınan yeni hisseleri",
+      "notAllowed": "Borsada işlem gören hisseler\nBeş yıl içinde yeniden satılan hisseler"
+    },
+    "fr_gifts_aid": {
+      "allowed": "Muhtaç kişilere ücretsiz yemek, bakım veya barınma\nAile içi şiddet mağdurlarına yardım",
+      "notAllowed": "Karşılığında bir şey aldığınız bağışlar"
+    },
+    "fr_gifts": {
+      "allowed": "Araştırma, sanat, spor, din ve diğer hayır kurumları",
+      "notAllowed": "Satın almalar ve çekiliş biletleri"
+    },
+    "fr_party": {
+      "allowed": "Kartla veya havaleyle üyelik aidatları ve bağışlar",
+      "notAllowed": "Nakit"
+    },
+    "fr_care_home": {
+      "allowed": "Beyannamenizdeki bir kişinin konaklama ve bakım giderleri",
+      "notAllowed": "Tıbbi bakım\nAnne babanın faturası: bu nafakadır"
+    },
+    "nl_general": {
+      "allowed": "Herkes; gelir arttıkça azalır",
+      "notAllowed": ""
+    },
+    "nl_labour": {
+      "allowed": "Ücreti veya kazancı olan herkes",
+      "notAllowed": ""
+    },
+    "nl_parent": {
+      "allowed": "Evdeki 12 yaşın altındaki çocuk\nYalnızca daha az kazanan partner",
+      "notAllowed": ""
+    },
+    "nl_elderly": {
+      "allowed": "Devlet emeklilik yaşı; yüksek gelirde daha az",
+      "notAllowed": ""
+    },
+    "nl_elderly_single": {
+      "allowed": "Tek kişilik devlet emekli aylığı alan herkes",
+      "notAllowed": ""
+    },
+    "nl_self_employed": {
+      "allowed": "İşletmenizde 1.225 saat veya daha fazla\nYeni başlayanlara daha fazla",
+      "notAllowed": ""
+    },
+    "nl_small_business": {
+      "allowed": "Her iş kazancının bir kısmı",
+      "notAllowed": ""
+    },
+    "nl_mortgage": {
+      "allowed": "Oturduğunuz evin kredisinin faizi\nKredi için noter, ekspertiz ve danışmanlık",
+      "notAllowed": "Kredinin anapara ödemeleri\nEmlakçı ve tadilat faturaları"
+    },
+    "nl_commute": {
+      "allowed": "Mesafeniz ve gün sayınız için seyahat tablosundaki tutar, işvereninizin ödediği düşülerek",
+      "notAllowed": "Araba veya bisiklet\nTek yönde 10 km’den az"
+    },
+    "nl_annuity": {
+      "allowed": "Yıllık gelir hakkınız dahilinde, bir yıllık gelir hesabına veya poliçesine yapılan ödemeler",
+      "notAllowed": "İşvereniniz aracılığıyla emeklilik katkıları\nOlağan birikimler"
+    },
+    "nl_disability": {
+      "allowed": "Düzenli gelir ödeyen özel teminat",
+      "notAllowed": "Tek seferlik toplu ödeme yapan teminat\nİşvereniniz aracılığıyla ödenen primler"
+    },
+    "nl_medical": {
+      "allowed": "Sağlık sigortanızın karşılamadığı tedavi",
+      "notAllowed": "Sağlık sigortası primleri ve muafiyet (eigen risico)\nGeri ödenebilecek tutar"
+    },
+    "nl_medicine": {
+      "allowed": "Reçeteli ilaçlar, işitme cihazları ve doktora yolculuklar\nReçeteyle diyet veya evde yardım",
+      "notAllowed": "Gözlük, tekerlekli sandalye ve mobilite scooterları\nSağlık sigortası primleri"
+    },
+    "nl_gifts": {
+      "allowed": "ANBI statüsündeki bir hayır kurumuna havaleler",
+      "notAllowed": "Nakit ve piyango biletleri"
+    },
+    "nl_gifts_periodic": {
+      "allowed": "Yazılı anlaşmayla, en az beş yıl boyunca her yıl aynı tutar",
+      "notAllowed": "İmzalamanızdan önceki bağışlar"
+    },
+    "nl_alimony": {
+      "allowed": "Eski eşe yapılan ödemeler",
+      "notAllowed": "Çocuk nafakası\nAvukat ücretleri"
+    },
+    "nl_weekend_care": {
+      "allowed": "Bir kurumdan gelen çocuğun, kardeşin sizde kaldığı günler",
+      "notAllowed": "Geri ödenen giderler"
+    },
+    "es_savings": {
+      "allowed": "Kendi tarifesine göre vergilendirilir",
+      "notAllowed": "Mahsup etmediğiniz zararlar"
+    },
+    "es_flat_costs": {
+      "allowed": "Ücreti olan herkes\nEngellilikte daha fazla",
+      "notAllowed": ""
+    },
+    "es_work_cut": {
+      "allowed": "Düşük ücret, başka fazla geliri olmayanlar",
+      "notAllowed": ""
+    },
+    "es_joint": {
+      "allowed": "Bir çift veya çocuklu tek ebeveyn",
+      "notAllowed": ""
+    },
+    "es_minimum": {
+      "allowed": "Siz, çocuklarınız ve evdeki anne babanız\n65 yaşından itibaren veya engelliyse daha fazla",
+      "notAllowed": ""
+    },
+    "es_low_wage": {
+      "allowed": "Asgari ücret civarında ücret",
+      "notAllowed": ""
+    },
+    "es_maternity": {
+      "allowed": "3 yaşın altındaki her çocuk\nVergi borcunuz olmasa bile ödenir",
+      "notAllowed": ""
+    },
+    "es_large_family": {
+      "allowed": "Resmî unvanı olan aileler, siz çalıştığınız veya yardım aldığınız sürece\nİki ebeveyn de talep ederse her biri yarım\nVergi borcunuz olmasa bile ödenir",
+      "notAllowed": ""
+    },
+    "es_social": {
+      "allowed": "Kendi primleriniz, belgenizde",
+      "notAllowed": "İşvereninizin primleri"
+    },
+    "es_union": {
+      "allowed": "Bir sendikaya üyelik",
+      "notAllowed": "Siyasi parti aidatları"
+    },
+    "es_college": {
+      "allowed": "İşinizin ödemenizi gerektirdiği ücretler",
+      "notAllowed": "Gönüllü dernekler ve kurslar"
+    },
+    "es_legal": {
+      "allowed": "İşten çıkarma veya ücret alacağı için avukat",
+      "notAllowed": "Boşanma ve diğer özel davalar"
+    },
+    "es_pension": {
+      "allowed": "Bir emeklilik planına veya PPA’ya kendi ödemeleriniz",
+      "notAllowed": "Olağan hayat veya tasarruf sigortası"
+    },
+    "es_company_plan": {
+      "allowed": "Şirket planındaki payınız ve ücretinize dahilse işvereninizin payı",
+      "notAllowed": "Eşleşen tutardan fazlası"
+    },
+    "es_maintenance": {
+      "allowed": "Mahkemenin belirlediği ödemeler",
+      "notAllowed": "Çocuk nafakası\nGönüllü ödemeler"
+    },
+    "es_rent": {
+      "allowed": "Sözleşmeyle oturduğunuz ev\nKanıt olarak havaleler",
+      "notAllowed": "İkinci veya yazlık ev\nAileniz 50 km içinde bir eve sahipse"
+    },
+    "es_insulation": {
+      "allowed": "Isıtma ve soğutma ihtiyacını azaltan işler\nÖncesi ve sonrası enerji belgeleri",
+      "notAllowed": "Nakit\nFosil yakıtlı kazanlar"
+    },
+    "es_energy": {
+      "allowed": "Enerji kullanımını %30 azaltan veya A ya da B sınıfına ulaşan işler",
+      "notAllowed": "Nakit\nYalıtım olarak da talep edilen işler"
+    },
+    "es_building": {
+      "allowed": "Binanın tamamındaki enerji işlerinden payınız",
+      "notAllowed": "Nakit\nYalnızca kendi daireniz içindeki işler"
+    },
+    "es_solar": {
+      "allowed": "Paneller ve birlikte takılan bataryalar",
+      "notAllowed": "Nakit\nEnerji işi olarak da talep edilen bir tesisat"
+    },
+    "es_electric_car": {
+      "allowed": "Kendi kullanımınız için yeni elektrikli veya şarj edilebilir hibrit araç",
+      "notAllowed": "İkinci el araçlar ve şirket araçları"
+    },
+    "es_charger": {
+      "allowed": "Evde şarj cihazı, montajcının faturasıyla",
+      "notAllowed": "İş yeri için şarj cihazı"
+    },
+    "es_startup": {
+      "allowed": "Borsada işlem görmeyen genç bir şirketin yeni hisseleri",
+      "notAllowed": "Borsada işlem gören hisseler\n%40’ı aşan bir aile payı"
+    },
+    "es_old_mortgage": {
+      "allowed": "Geri ödemeler, faiz ve bağlı sigorta",
+      "notAllowed": "2013’ten itibaren alınan ev\n2013’ten önce hiç talep etmediyseniz"
+    },
+    "es_donations": {
+      "allowed": "Hayır kurumları, vakıflar ve üniversiteler",
+      "notAllowed": "Bir kişi için bağış veya kitle fonlaması"
+    },
+    "es_party": {
+      "allowed": "Bir siyasi partinin üyelik aidatları",
+      "notAllowed": "Sendika aidatları"
+    },
+    "es_regional": {
+      "allowed": "Hak kazandığınız bölgenizin bir vergi indirimi, örneğin gençler için kira, kreş, okul kitapları veya doğum",
+      "notAllowed": "Başka bir bölgenin vergi indirimleri"
+    },
+    "es_nursery": {
+      "allowed": "Yetkili bir merkezde kayıt, devam ve yemek",
+      "notAllowed": "Çeklerin veya bir hibenin ödediği tutar\nYalnızca kısmen devam edilen aylar"
+    },
+    "it_work": {
+      "allowed": "Ücreti, emekli aylığı veya işi olan herkes; gelir arttıkça azalır",
+      "notAllowed": ""
+    },
+    "it_wedge": {
+      "allowed": "Orta gelirli çalışanlar",
+      "notAllowed": ""
+    },
+    "it_spouse": {
+      "allowed": "Geliri az olan bir koca, karı veya medeni ortak",
+      "notAllowed": ""
+    },
+    "it_children": {
+      "allowed": "Geliri az olan çocuklar\nDaha küçükler için bunun yerine INPS aile yardımı öder",
+      "notAllowed": ""
+    },
+    "it_parents": {
+      "allowed": "Sizinle yaşayan, geliri az olan anne baba ve büyükanne büyükbabalar",
+      "notAllowed": ""
+    },
+    "it_tenant": {
+      "allowed": "Ana konutunuz için tescilli kira sözleşmesi\nVergi borcunuz olmasa bile ödenir",
+      "notAllowed": ""
+    },
+    "it_medical": {
+      "allowed": "Fişte vergi kimlik numaranız olan muayeneler, tetkikler, diş hekimi ve ilaçlar\nBakmakta olduğunuz aile de dahil",
+      "notAllowed": "Bakımevinde konaklama\nSigortanın geri ödediği tutar"
+    },
+    "it_mortgage": {
+      "allowed": "Ana konutunuz için faiz ve kredinin noter ücreti",
+      "notAllowed": "İkinci ev\nSatın alma için noter ücreti"
+    },
+    "it_renovation": {
+      "allowed": "İşlerin tam maliyeti, on yılın her birinde yeniden\nÖzel havale (bonifico parlante) ile ödenen",
+      "notAllowed": "Kendi dairenizin olağan bakımı\nNakit ve kartlar"
+    },
+    "it_renovation_other": {
+      "allowed": "İşlerin tam maliyeti, on yılın her birinde yeniden",
+      "notAllowed": "Kendi dairenizin olağan bakımı\nNakit ve kartlar"
+    },
+    "it_furniture": {
+      "allowed": "Tadilat yaptığınız ev için alınanlar, tamamı, on yılın her birinde yeniden",
+      "notAllowed": "Tadilat olmadan\nNakit"
+    },
+    "it_school": {
+      "allowed": "Kreşten liseye kadar ücretler, yemekhane, geziler ve okul servisi",
+      "notAllowed": "Kreş (crèche)\nKitaplar ve kırtasiye"
+    },
+    "it_creche": {
+      "allowed": "3 yaşın altındaki çocuklar için ücretler",
+      "notAllowed": "INPS’nin kreş desteği ödediği bir yıl"
+    },
+    "it_sport": {
+      "allowed": "5 ile 18 yaş arası çocuklar için kulüp, spor salonu veya havuz",
+      "notAllowed": "Kıyafet ve ekipman\nYetişkinler için spor"
+    },
+    "it_university": {
+      "allowed": "Devlet üniversitesi ücretleri\nÖzel üniversite, bölümü için yıllık tutara kadar",
+      "notAllowed": "Kira ve kitaplar"
+    },
+    "it_student_rent": {
+      "allowed": "Başka bir ilde, 100 km’den uzaktaki bir üniversitede okuyan öğrenci için kira sözleşmesi",
+      "notAllowed": "Depozito, bina giderleri ve emlakçı ücretleri"
+    },
+    "it_transport": {
+      "allowed": "Aylık ve yıllık kartlar, aile için de",
+      "notAllowed": "Tek biniş biletleri"
+    },
+    "it_insurance": {
+      "allowed": "Ölüm veya kalıcı maluliyet teminatı",
+      "notAllowed": "Araç sigortası\nTasarruf poliçeleri"
+    },
+    "it_vet": {
+      "allowed": "Evcil hayvanlarınız için muayene, ameliyat ve ilaçlar",
+      "notAllowed": "Evcil hayvan maması"
+    },
+    "it_carer": {
+      "allowed": "Tek başına yaşayamayan bir kişiye bakan kişinin ücreti, sağlık raporuyla",
+      "notAllowed": "Çocuk bakımı ve temizlik"
+    },
+    "it_donations": {
+      "allowed": "Kartla veya havaleyle, kayıtlı hayır kurumları (ETS)",
+      "notAllowed": "Nakit\nGelirden indirilen aynı bağış"
+    },
+    "it_volunteers": {
+      "allowed": "Kartla veya havaleyle, kayıtlı gönüllü kuruluşlar",
+      "notAllowed": "Nakit"
+    },
+    "it_aid": {
+      "allowed": "Tanınmış kuruluşlar ve devletin yardım kampanyaları",
+      "notAllowed": "Nakit"
+    },
+    "it_party": {
+      "allowed": "Kartla veya havaleyle, kayıtlı partiler",
+      "notAllowed": "Nakit\nSendika üyeliği"
+    },
+    "it_pension_fund": {
+      "allowed": "Sizin ve işvereninizin bir emeklilik fonuna yaptığı ödemeler",
+      "notAllowed": "İşvereninizin ücretinizden zaten düştüğü tutar"
+    },
+    "it_contributions": {
+      "allowed": "Serbest çalışanlar için INPS, gönüllü ödemeler ve geriye dönük satın alınan okul yılları",
+      "notAllowed": "Ücretinizden zaten kesilen INPS"
+    },
+    "it_domestic": {
+      "allowed": "Temizlikçi, çocuk bakıcısı veya bakıcı için işverenin INPS payı",
+      "notAllowed": "Maaşları"
+    },
+    "it_church": {
+      "allowed": "Tanınmış kiliselerin din görevlisi fonlarına bağışlar",
+      "notAllowed": "Nakit toplanan bağışlar"
+    },
+    "pt_specific": {
+      "allowed": "Ücreti veya emekli aylığı olan herkes ya da daha yüksekse primleriniz",
+      "notAllowed": ""
+    },
+    "pt_subsistence": {
+      "allowed": "Asgari ücret civarında gelir",
+      "notAllowed": ""
+    },
+    "pt_jovem": {
+      "allowed": "Çalışma gelirinizin bir kısmı, bulunduğunuz yıla göre",
+      "notAllowed": ""
+    },
+    "pt_children": {
+      "allowed": "25 yaşına kadar her çocuk, küçükler için daha fazla",
+      "notAllowed": ""
+    },
+    "pt_parents": {
+      "allowed": "Sizinle yaşayan, asgari emekli aylığı alan anne baba ve büyükanne büyükbabalar",
+      "notAllowed": ""
+    },
+    "pt_disability": {
+      "allowed": "Siz veya aileniz, %60’tan itibaren",
+      "notAllowed": ""
+    },
+    "pt_general": {
+      "allowed": "Süpermarket, elektrik, su, telefon, akaryakıt ve kıyafet, faturada NIF numaranızla",
+      "notAllowed": "NIF numaranız olmayan faturalar\nİş için yapılan alımlar"
+    },
+    "pt_health": {
+      "allowed": "Doktorlar, diş hekimleri, eczane ve sağlık sigortası",
+      "notAllowed": "Sigortacının geri ödediği tutar\nReçetesiz %23 KDV’li ürünler"
+    },
+    "pt_education": {
+      "allowed": "Kreş, okul ve üniversite ücretleri, ders kitapları ve okul yemekleri",
+      "notAllowed": "Kırtasiye ve bilgisayarlar"
+    },
+    "pt_student_rent": {
+      "allowed": "Evden 50 km’den uzakta, öğrenci kira sözleşmesi olan, 25 yaşına kadar öğrenci",
+      "notAllowed": "Kendi eviniz için de talep ettiğiniz kira"
+    },
+    "pt_rent": {
+      "allowed": "Oturduğunuz ev için tescilli kira sözleşmesi",
+      "notAllowed": "İkinci ev\nBir desteğin ödediği kısım"
+    },
+    "pt_loan": {
+      "allowed": "2011 sonuna kadar imzalanan, eviniz için kredi",
+      "notAllowed": "Kredinin anapara ödemeleri\nSonradan imzalanan krediler"
+    },
+    "pt_invoice_vat": {
+      "allowed": "Restoranlar, tamirhaneler, kuaförler, spor salonları, veterinerler ve ulaşım kartları için e-Fatura’nın gösterdiği tutar",
+      "notAllowed": "Fiyatın kendisi\nNIF numaranız olmayan faturalar"
+    },
+    "pt_ppr": {
+      "allowed": "PPR’ye kendi ödemeleriniz",
+      "notAllowed": "Emekli olduktan sonraki ödemeler"
+    },
+    "pt_care_home": {
+      "allowed": "Sizin veya geliri düşük ailenizin bakımevi, gündüz merkezi veya evde yardımı",
+      "notAllowed": "Tıbbi faturalar: bunlar sağlık giderleridir"
+    },
+    "pt_alimony": {
+      "allowed": "Mahkemenin veya onaylı bir anlaşmanın belirlediği ödemeler",
+      "notAllowed": "Ayrıca talep ettiğiniz çocuk"
+    },
+    "pt_domestic": {
+      "allowed": "Sosyal Güvenlik’e bildirdiğiniz ücret",
+      "notAllowed": "Bildirilmemiş ücret"
+    },
+    "pt_donations": {
+      "allowed": "Sosyal, kültürel veya dini kuruluşlara verilen para",
+      "notAllowed": "Mallar\nResmî listede olmayan kuruluşlar"
+    },
+    "pt_disability_education": {
+      "allowed": "Sizin veya çocuğunuzun okulu ve rehabilitasyonu, %60’tan itibaren",
+      "notAllowed": "Bir hibenin ödediği tutar"
+    },
+    "pt_union": {
+      "allowed": "Bir sendikaya üyelik",
+      "notAllowed": "Bir meslek odasının ücretleri"
+    },
+    "pt_order": {
+      "allowed": "Mesleğinizin gerektirdiği ücretler, sabit indirimi aştığında",
+      "notAllowed": "Gönüllü dernekler"
+    },
+    "pt_self_social": {
+      "allowed": "Kendi primleriniz, hasılatınızın onda birini aşan kısım için",
+      "notAllowed": "Ücretinizden kesilen primler"
+    },
+    "id_free": {
+      "allowed": "Siz, eşiniz ve en fazla üç bakmakla yükümlü olunan kişi",
+      "notAllowed": ""
+    },
+    "id_job": {
+      "allowed": "Sürekli işi olan herkes (biaya jabatan)",
+      "notAllowed": ""
+    },
+    "id_pension": {
+      "allowed": "BPA1 formunuzda, her iki BPJS Ketenagakerjaan priminin kendi payınız",
+      "notAllowed": "BPJS Kesehatan\nİşvereninizin payı"
+    },
+    "id_own_pension": {
+      "allowed": "Ruhsatlı bir emeklilik fonuna (DPLK) ücretinize bağlı ödemeler",
+      "notAllowed": "Hayat sigortası\nBPA1 formunuzun zaten gösterdiği tutar"
+    },
+    "id_zakat": {
+      "allowed": "BAZNAS veya listedeki bir LAZ aracılığıyla gelir veya servet zekâtı, makbuzla",
+      "notAllowed": "Infak ve sedekah\nDoğrudan kişilere verilen veya BPA1 formunuzda zaten bulunan zekât"
+    },
+    "id_religious": {
+      "allowed": "DJP’nin listesindeki Hristiyan, Katolik, Budist, Hindu veya Konfüçyüsçü kuruluşlar",
+      "notAllowed": "Gönüllü bağışlar\nListede olmayan kuruluşlar"
+    },
+    "ph_pera": {
+      "allowed": "Bu yıl kullandığınız PERA belgesindeki (Form 2337) yatırımlar",
+      "notAllowed": "Pag-IBIG MP2\nOlağan fonlar ve sigorta"
+    },
+    "ph_bonus": {
+      "allowed": "13. ay maaşı, primler ve diğer yardımlar, vergisiz sınıra kadar",
+      "notAllowed": "Olağan ücretiniz"
+    },
+    "ph_contributions": {
+      "allowed": "Kendi zorunlu primleriniz veya devlette GSIS",
+      "notAllowed": "MP2 ve diğer gönüllü tasarruflar\nİşvereninizin payı"
+    },
+    "ph_union": {
+      "allowed": "Ücretinizden kesilen aidatlar",
+      "notAllowed": "Meslek kuruluşlarının ücretleri"
+    },
+    "ph_small_benefits": {
+      "allowed": "BIR’in sınırları içinde pirinç, üniforma, sağlık ve benzeri yardımlar (de minimis)",
+      "notAllowed": "Bu sınırların üzerindeki tutar"
+    },
+    "ph_donations": {
+      "allowed": "Bir işletmeden, akredite hayır kurumları, kiliseler ve okullar",
+      "notAllowed": "Kişilere yapılan bağışlar\nAkreditasyonu olmayan gruplar"
+    },
+    "ph_standard": {
+      "allowed": "Satışlarınızın makbuzsuz sabit bir oranı",
+      "notAllowed": ""
+    },
+    "ph_flat_free": {
+      "allowed": "%8 orana tabi, maaşı olmayan herkes",
+      "notAllowed": ""
+    },
+    "pl_costs": {
+      "allowed": "İşi olan herkes\nBaşka bir kentte yaşıyorsanız daha fazla",
+      "notAllowed": ""
+    },
+    "pl_free_pay": {
+      "allowed": "İş veya hizmet sözleşmesinden (mandat) ücret, yıllık sınıra kadar",
+      "notAllowed": ""
+    },
+    "pl_child_relief": {
+      "allowed": "Her çocuk, üçüncüden itibaren daha fazla\nKullanılmayan kısım, primlerinize kadar ödenir",
+      "notAllowed": ""
+    },
+    "pl_social": {
+      "allowed": "Kendi payınız, PIT-11 belgenizde",
+      "notAllowed": "İşvereninizin payı\n%9 sağlık primi"
+    },
+    "pl_own_social": {
+      "allowed": "Kendiniz için ZUS primleri",
+      "notAllowed": "Personeliniz için primler: bunlar giderdir"
+    },
+    "pl_own_health": {
+      "allowed": "Kendi ZUS ödemelerinizin sağlık kısmı",
+      "notAllowed": "Özel sağlık teminatı"
+    },
+    "pl_author": {
+      "allowed": "Yaratıcı çalışma için PIT-11 formunuzdaki yüzde elli gider\nVergiden muaf ücretle birlikte tek sınır",
+      "notAllowed": "Telif haklarının devredilmediği çalışma"
+    },
+    "pl_tickets": {
+      "allowed": "İş için adı yazılı otobüs, tren veya şehir kartları, götürü tutardan pahalıysa",
+      "notAllowed": "Yakıt ve tek biniş biletleri"
+    },
+    "pl_union": {
+      "allowed": "Doğrudan veya ücretinizden ödenen sendika aidatları",
+      "notAllowed": "Diğer kuruluşlara aidatlar"
+    },
+    "pl_ikze": {
+      "allowed": "Kendi IKZE emeklilik hesabınıza yaptığınız ödemeler",
+      "notAllowed": "IKE ve PPK"
+    },
+    "pl_internet": {
+      "allowed": "Faturada ev veya mobil internet\nArdışık iki yılda, ömürde bir kez",
+      "notAllowed": "Modem ve kurulum"
+    },
+    "pl_thermo": {
+      "allowed": "Sahibi olduğunuz evde yalıtım, pencere, ısı pompası veya güneş panelleri",
+      "notAllowed": "Gaz kazanları ve klimalar\nBir desteğin ödediği tutar"
+    },
+    "pl_rehab": {
+      "allowed": "Terapi, rehabilitasyon konaklamaları ve tıbbi cihazlar",
+      "notAllowed": "Ev aletleri\nGeri ödenen giderler"
+    },
+    "pl_medicines": {
+      "allowed": "Uzmanın önerdiği ilaç\nHer ayın ilk 100 zł’si sayılmaz",
+      "notAllowed": "Uzman tavsiyesi olmayan ilaç"
+    },
+    "pl_mortgage": {
+      "allowed": "2002 ile 2006 arasında alınan kredi",
+      "notAllowed": "2007’den itibaren krediler\nKredinin anapara ödemeleri"
+    },
+    "pl_donations": {
+      "allowed": "Hayır kurumlarına ve cemaatlere havaleler\nBağışlanan kan, litre başına resmî tutar üzerinden",
+      "notAllowed": "Nakit ve kişilere hediyeler"
+    },
+    "pl_church_care": {
+      "allowed": "Bir kilisenin bakım çalışmaları için, kullanım raporuyla bağışlar",
+      "notAllowed": "İbadet için bağışlar"
+    },
+    "se_capital": {
+      "allowed": "Banka faizi, temettüler ve satış kazançları",
+      "notAllowed": "Bir ISK hesabı: yalnızca yıllık standart geliri sayılır"
+    },
+    "se_basic": {
+      "allowed": "Geliri olan herkes\nYaşlılar için daha fazla",
+      "notAllowed": ""
+    },
+    "se_job": {
+      "allowed": "Çalışmadan ücret veya kazanç",
+      "notAllowed": ""
+    },
+    "se_pension_fee": {
+      "allowed": "Ödediğiniz emeklilik priminin tamamı",
+      "notAllowed": ""
+    },
+    "se_earned": {
+      "allowed": "Küçük bir yıllık tutarı aşan gelir",
+      "notAllowed": ""
+    },
+    "se_region": {
+      "allowed": "Kuzeydeki ve iç bölgelerdeki belediyeler",
+      "notAllowed": ""
+    },
+    "se_travel": {
+      "allowed": "Dönemlik biletler veya günde iki saat kazandırıyorsa kendi arabanız",
+      "notAllowed": "Evde geçen günler\nOtopark"
+    },
+    "se_work_costs": {
+      "allowed": "Mesleğinizin gerektirdiği aletler, koruyucu kıyafetler ve ruhsatlar",
+      "notAllowed": "Sıradan kıyafetler, bir masa veya telefon\nİşvereninizin sağladıkları"
+    },
+    "se_away": {
+      "allowed": "50 km’den uzak bir iş yerinde kira ve yemek\nHaftada bir eve dönüş yolculuğu",
+      "notAllowed": "Ailenizin ziyaretleri"
+    },
+    "se_business_trips": {
+      "allowed": "Kendi arabanız ve geceleme yapılan günler",
+      "notAllowed": "İşvereninizin ödediği seyahatler"
+    },
+    "se_pension": {
+      "allowed": "Kendi emeklilik poliçeniz veya IPS hesabınız",
+      "notAllowed": "ISK’de birikimler\nİşvereniniz emekli aylığına ödüyorsa, işletmenizin izin verdiğinden fazlası"
+    },
+    "se_support": {
+      "allowed": "Anlaşmayla veya mahkemece belirlenen düzenli nafaka",
+      "notAllowed": "Çocuk nafakası"
+    },
+    "se_interest": {
+      "allowed": "Mortgage, teminatlı taşıt kredisi veya borsada işlem gören hisseler karşılığı kredi",
+      "notAllowed": "Teminatsız krediler\nÖğrenim kredileri"
+    },
+    "se_unemployment": {
+      "allowed": "a-kassa’nıza ödenen ücret",
+      "notAllowed": "Sendika aidatları ve gelir sigortası"
+    },
+    "se_gifts": {
+      "allowed": "Skatteverket’in onayladığı bir hayır kurumuna, her seferinde en az 200 kr",
+      "notAllowed": "Mallar\nOnaylanmamış kuruluşlar"
+    },
+    "se_rut": {
+      "allowed": "Temizlik, bahçe işleri, taşınma ve çocuk bakımı için işçilik",
+      "notAllowed": "Malzemeler ve yol giderleri\nNakit"
+    },
+    "se_rot": {
+      "allowed": "Sahibi olduğunuz evin onarım ve ek yapıları için işçilik",
+      "notAllowed": "Malzemeler\nKiraladığınız ev"
+    },
+    "se_solar": {
+      "allowed": "Sahibi olduğunuz evdeki paneller için işçilik ve malzeme",
+      "notAllowed": "Yeni bir sigorta kutusu"
+    },
+    "se_charger": {
+      "allowed": "Güneş paneliyle birlikte batarya veya araç şarj cihazı için işçilik ve malzeme",
+      "notAllowed": "Güneş paneli olmayan batarya"
+    },
+    "no_savings": {
+      "allowed": "Banka mevduatı faizi, beyannamenizde önceden doldurulmuş",
+      "notAllowed": "Ödediğiniz faiz"
+    },
+    "no_dividends": {
+      "allowed": "Temettüler ve kazançlar, hisselerdeki zararlar düşülerek",
+      "notAllowed": "Çekmediğiniz hisse tasarruf hesabındaki fonlar"
+    },
+    "no_allowance": {
+      "allowed": "Norveç’te yaşayan herkes",
+      "notAllowed": ""
+    },
+    "no_flat": {
+      "allowed": "Gerçek iş giderleri yerine ücretin veya emekli aylığının bir oranı",
+      "notAllowed": ""
+    },
+    "no_north": {
+      "allowed": "Finnmark ve Nord-Troms, daha düşük oranla birlikte",
+      "notAllowed": ""
+    },
+    "no_young": {
+      "allowed": "Denemeye seçilenler; ücret yükseldikçe azalır",
+      "notAllowed": ""
+    },
+    "no_pension": {
+      "allowed": "Devlet yaşlılık aylığı; arttıkça azalır",
+      "notAllowed": ""
+    },
+    "no_interest": {
+      "allowed": "Mortgage, öğrenim, taşıt ve tüketici kredileri ve konut kooperatifi kredisindeki payınız",
+      "notAllowed": "Kredinin anapara ödemeleri\nBorç tahsil ücretleri"
+    },
+    "no_childcare": {
+      "allowed": "Anaokulu, okul çıkışı bakım veya çocuk bakıcısı",
+      "notAllowed": "Yemekler\nSpor ve tatil kampları"
+    },
+    "no_ips": {
+      "allowed": "31 Aralık’a kadar kendi IPS hesabınıza yaptığınız ödemeler",
+      "notAllowed": "Olağan fon ve hisse hesapları"
+    },
+    "no_donations": {
+      "allowed": "Onaylı bir kuruluşa verilen para, yıl içinde birine en az 500 kr",
+      "notAllowed": "Mallar\nKuruluşun bildirmediği bağışlar"
+    },
+    "no_work_costs": {
+      "allowed": "Aletler, iş kıyafetleri, ev ofisi veya iş için taşınma, asgari indirimi aştığında",
+      "notAllowed": "Yeni bir diploma için eğitim\nKendi satırı olan işe gidiş geliş"
+    },
+    "no_union": {
+      "allowed": "Toplu sözleşmesi olan bir sendikaya aidatlar",
+      "notAllowed": "İkinci sendika için ikinci bir sınır"
+    },
+    "no_travel": {
+      "allowed": "Herhangi bir ulaşımla en kısa yol\nGünde iki saat kazandıran araba için yılda 3.300 kr’yi aşan geçiş ve feribot ücretleri",
+      "notAllowed": "Otopark\nTek yönde 2,5 km’den az"
+    },
+    "no_lodging": {
+      "allowed": "İş için geceleme yaptığınız yerde kira, elektrik ve yemek",
+      "notAllowed": "İşvereninizin karşıladığı tutar\nAynı yerde 24 aydan fazla"
+    },
+    "no_work_pension": {
+      "allowed": "Ücretinizden kesilen kendi payınız",
+      "notAllowed": "İşvereninizin ödediği tutar"
+    },
+    "no_bsu": {
+      "allowed": "33 yaşına girdiğiniz yıla kadar, 31 Aralık’a kadar yatırılanlar",
+      "notAllowed": "Ev sahibi olduğunuz bir yıl\nHesabın kazandığı faiz"
+    },
+    "dk_savings": {
+      "allowed": "Bankalardan ve verdiğiniz borçlardan faiz",
+      "notAllowed": "Kendi satırı olan temettüler"
+    },
+    "dk_dividends": {
+      "allowed": "Hisselerden temettüler ve kazançlar",
+      "notAllowed": "Kendi vergisi olan bir aktiesparekonto"
+    },
+    "dk_personal": {
+      "allowed": "Herkes; kullanmadığınız eşinize geçer",
+      "notAllowed": ""
+    },
+    "dk_employment": {
+      "allowed": "Çalışan herkes, ücret ve emekli aylığından hesaplanır",
+      "notAllowed": ""
+    },
+    "dk_job": {
+      "allowed": "Yıllık bir tutarın üzerinde çalışan herkes",
+      "notAllowed": ""
+    },
+    "dk_single_parent": {
+      "allowed": "Çalışan tek ebeveynler",
+      "notAllowed": ""
+    },
+    "dk_senior": {
+      "allowed": "Emeklilik yaşından önceki son yıllarda çalışanlar",
+      "notAllowed": ""
+    },
+    "dk_pension_extra": {
+      "allowed": "Sizin ve işinizin emekli aylığına ödediklerinin bir kısmı",
+      "notAllowed": ""
+    },
+    "dk_commute_extra": {
+      "allowed": "Düşük gelirler, işe gidiş geliş indiriminin üstüne",
+      "notAllowed": ""
+    },
+    "dk_interest_relief": {
+      "allowed": "Ödediğiniz net faiz, yıllık sınıra kadar",
+      "notAllowed": ""
+    },
+    "dk_green": {
+      "allowed": "İki çocuğa kadar çocuklar ve emekliler, düşük gelirliler",
+      "notAllowed": ""
+    },
+    "dk_pension": {
+      "allowed": "Bir ratepension’a kendi ödemeleriniz",
+      "notAllowed": "Aldersopsparing\nÜcretinizin zaten ödediği tutar"
+    },
+    "dk_interest": {
+      "allowed": "Mortgage, banka, kart ve öğrenim kredileri",
+      "notAllowed": "Kredinin anapara ödemeleri\nVergi borcu faizi"
+    },
+    "dk_commuting": {
+      "allowed": "İş günü başına, gidiş dönüş 24 km’nin üzeri, herhangi bir ulaşımla",
+      "notAllowed": "Evde geçen veya hasta olduğunuz günler\nŞirket aracı"
+    },
+    "dk_union": {
+      "allowed": "Sendikanızın bildirdiği olağan aidatlar",
+      "notAllowed": "Bir a-kasse’ye giden kısım"
+    },
+    "dk_akasse": {
+      "allowed": "A-kasse, efterløn ve fleksydelse",
+      "notAllowed": "Sendika aidatları"
+    },
+    "dk_services": {
+      "allowed": "Dijital ödenen temizlik, evde çocuk bakımı veya bahçe işleri için işçilik",
+      "notAllowed": "Malzemeler\nNakit"
+    },
+    "dk_renovation": {
+      "allowed": "KDV mükellefi bir firma tarafından yapılan yalıtım, pencere veya ısı pompası için işçilik",
+      "notAllowed": "Malzemeler ve yeni inşaat\nKamu desteği alan işler"
+    },
+    "dk_exercise": {
+      "allowed": "30 yaş ve üzeriyseniz ticari bir spor salonu, yoga veya müzik dersleri",
+      "notAllowed": "Spor kulüpleri\nDestekli akşam kursları"
+    },
+    "dk_work_costs": {
+      "allowed": "Becerilerinizi güncel tutan kurslar ve mesleki kitaplar",
+      "notAllowed": "Sıradan kıyafetler ve yiyecek\nİleri eğitim"
+    },
+    "dk_travel": {
+      "allowed": "Geçici bir iş yerinde 24 saat veya daha uzun süre için yemek ve konaklama",
+      "notAllowed": "Günübirlik geziler\nİşvereninizin karşıladığı tutar"
+    },
+    "dk_child_support": {
+      "allowed": "Yazılı anlaşma gereği ödemeler, aylık tutarı aşan kısım için",
+      "notAllowed": "Sizin adınıza kayıtlı çocuk"
+    },
+    "dk_spouse_support": {
+      "allowed": "Ayrılık veya boşanmadan sonraki ödemeler",
+      "notAllowed": "Birlikte yaşarken yapılan ödemeler"
+    },
+    "dk_charity": {
+      "allowed": "CPR numaranızı alan onaylı hayır kurumları ve inanç grupları",
+      "notAllowed": "Üyelik aidatları\nSatın almalar"
+    },
+    "tr_contributions": {
+      "allowed": "Ücreti olan herkes, yıllık tavana göre",
+      "notAllowed": ""
+    },
+    "tr_minimum_wage": {
+      "allowed": "Asgari ücrete isabet eden vergi, ücretli herkes için",
+      "notAllowed": ""
+    },
+    "tr_disability": {
+      "allowed": "Derecesine göre, sizin veya bakmakla yükümlü olduğunuz biri için\nSerbest meslek için de, ancak bilanço esasına göre defter tutan tacir için değil",
+      "notAllowed": ""
+    },
+    "tr_rent_free": {
+      "allowed": "Bir konutun kirası, kişi başına bir kez\nDükkan veya büro için değil",
+      "notAllowed": ""
+    },
+    "tr_rent_costs": {
+      "allowed": "Makbuz olmadan kiranın sabit bir oranı",
+      "notAllowed": ""
+    },
+    "tr_insurance": {
+      "allowed": "Sizin, eşinizin ve çocuklarınızın sağlık, kaza, ölüm veya maluliyet teminatı",
+      "notAllowed": "Bireysel emeklilik (BES)\nGelecek yıl için teminat"
+    },
+    "tr_life": {
+      "allowed": "Sizin, eşinizin ve çocuklarınızın primleri",
+      "notAllowed": "Bireysel emeklilik (BES)"
+    },
+    "tr_union": {
+      "allowed": "Maaş bordronuzdaki aidat veya sendika makbuzu",
+      "notAllowed": "Diğer derneklerin ücretleri"
+    },
+    "tr_education": {
+      "allowed": "Özel okul, kreş, kurs, kitap ve okul servisi, faturayla",
+      "notAllowed": "Devlet ve vakıf üniversitesi ücretleri\nYurt dışındaki okullar"
+    },
+    "tr_health": {
+      "allowed": "Muayene, tetkik, ameliyat, ilaç, gözlük ve lens, faturayla",
+      "notAllowed": "Yurt dışında tedavi"
+    },
+    "tr_donations": {
+      "allowed": "Kamu kurumları, kamu yararına dernekler ve vergi muafiyeti olan vakıflar",
+      "notAllowed": "Diğer dernekler\nKişilere yapılan bağışlar"
+    },
+    "tr_donations_full": {
+      "allowed": "Kızılay’a veya Yeşilay’a nakit\nDevlet okulları, hastaneleri ve AFAD kampanyaları",
+      "notAllowed": "Özel okullar ve klinikler\nÖzel kampanyalar"
+    },
+    "tr_bagkur": {
+      "allowed": "Yıl içinde kendiniz için ödediğiniz primler",
+      "notAllowed": "Hâlâ ödenmesi gereken primler"
+    },
+    "tr_export": {
+      "allowed": "Yurt dışındaki bir müşteri için yazılım, tasarım, mühendislik veya veri işinden elde edilen, zamanında Türkiye’ye getirilen kazanç",
+      "notAllowed": "Türkiye’de yararlanılan hizmetler"
+    },
+    "ua_rent": {
+      "allowed": "Taşınmaz kirası, yeni düşük oranla vergilendirilir",
+      "notAllowed": "Oran değişmeden önce alınan kira"
+    },
+    "ua_rent_before": {
+      "allowed": "Eski oran geçerliyken alınan taşınmaz kirası",
+      "notAllowed": "O tarihten sonra alınan kira"
+    },
+    "ua_benefit": {
+      "allowed": "İşvereninizin her ay vergilendirmediği tutar, gelir belgenizde",
+      "notAllowed": "Aynı anda iki işveren"
+    },
+    "ua_education": {
+      "allowed": "Sizin veya yakın ailenizin Ukrayna’daki anaokulu, okul, kolej veya üniversite ücretleri",
+      "notAllowed": "Yurt dışındaki okullar\nYurtlar ve ek kurslar"
+    },
+    "ua_mortgage": {
+      "allowed": "Ana konutunuzun kredisinin faizi; 100 m²’nin üzerinde yalnızca 100 m²’lik kısım",
+      "notAllowed": "Kredinin anapara ödemeleri\nİkinci ev\nOnuncu yıldan sonra"
+    },
+    "ua_life": {
+      "allowed": "Beş yıl veya daha uzun süreli kendi hayat poliçeniz, bir emeklilik fonu veya emeklilik mevduatı",
+      "notAllowed": "Sağlık, araç veya seyahat sigortası"
+    },
+    "ua_life_family": {
+      "allowed": "Eşiniz, anne babanız veya çocuklarınız için poliçeler ve emeklilik ödemeleri",
+      "notAllowed": "Sağlık, araç veya seyahat sigortası"
+    },
+    "ua_rent_home": {
+      "allowed": "Düzgün bir sözleşmeyle kiraladığınız ev",
+      "notAllowed": "Devletin size konut için ödeme yaptığı durumlar"
+    },
+    "ua_housing": {
+      "allowed": "Devletin uygun fiyatlı konut programı kapsamındaki bir evin giderleri",
+      "notAllowed": "Yalnızca faizin sayıldığı єОселя\nSıradan bir ev alımı"
+    },
+    "ua_fertility": {
+      "allowed": "Sizin veya eşinizin ödediği yardımcı üreme tedavisi",
+      "notAllowed": "İlaç ve diğer tedaviler"
+    },
+    "ua_adoption": {
+      "allowed": "Evlat edinme için devlet hizmetleri ve harçlar",
+      "notAllowed": "Diğer giderler"
+    },
+    "ua_vehicle": {
+      "allowed": "Gaza veya biyoyakıta çevrilen kendi arabanız",
+      "notAllowed": "Elektrikli dönüşüm\nAraba satın alma veya onarma"
+    },
+    "ua_donations": {
+      "allowed": "Kâr amacı gütmeyen kuruluşlar sicilindeki bir kuruluşa para veya mal",
+      "notAllowed": "Gönüllülerin kişisel kartları\nUNITED24 ve Ulusal Banka hesapları"
+    },
+    "br_flat": {
+      "allowed": "Herkes, diğer tüm indirimlerin yerine",
+      "notAllowed": ""
+    },
+    "br_dependants": {
+      "allowed": "Bakmakta olduğunuz her kişi, ayrıntılı yöntemde",
+      "notAllowed": ""
+    },
+    "br_senior": {
+      "allowed": "65 yaşına girdiğiniz aydan itibaren her emekli aylığının bir kısmı",
+      "notAllowed": ""
+    },
+    "br_reduction": {
+      "allowed": "Düşük gelirler; yıllık sınırın altında verginin tamamı",
+      "notAllowed": ""
+    },
+    "br_inss": {
+      "allowed": "Maaşınızdan kesilen veya kendinizin ödediği sosyal güvenlik",
+      "notAllowed": "13. maaş üzerinden INSS\nEv çalışanının INSS’i"
+    },
+    "br_health": {
+      "allowed": "Doktorlar, diş hekimleri, psikologlar, hastaneler, tetkikler ve sağlık planları",
+      "notAllowed": "Hastane faturası dışındaki ilaç ve aşılar\nBir planın geri ödediği tutar"
+    },
+    "br_education": {
+      "allowed": "Okul, üniversite, teknik ve lisansüstü ücretleri",
+      "notAllowed": "Dil, müzik ve spor dersleri\nKitaplar, üniformalar ve sınav kursları"
+    },
+    "br_pension": {
+      "allowed": "PGBL’e veya işyerindeki bir planın kendi payınıza yapılan ödemeler\nYalnızca INSS’e veya bir kamu görevlileri sistemine de ödüyorsanız ya da aylığını alıyorsanız",
+      "notAllowed": "VGBL\nİşvereninizin payı"
+    },
+    "br_alimony": {
+      "allowed": "Mahkemenin veya resmî senedin belirlediği tutar",
+      "notAllowed": "Gönüllü ödemeler\nBakmakla yükümlü olunan kişi olarak da talep ettiğiniz çocuk"
+    },
+    "br_funds": {
+      "allowed": "Çocuklar ve yaşlılar için resmî fonlar\nOnaylı kültür ve geri dönüşüm projeleri",
+      "notAllowed": "Doğrudan bir hayır kurumuna bağışlar\nSiyasi partiler\n26. maddeye göre Rouanet projeleri, bunlar kısmen sayılır"
+    },
+    "br_sport": {
+      "allowed": "Spor Bakanlığı’nın onayladığı projeler",
+      "notAllowed": "Kulüp üyeliği"
+    },
+    "mx_exempt": {
+      "allowed": "Noel ikramiyesinin, tatil primi, kâr payı ve fazla mesainin muaf kısmı",
+      "notAllowed": "Olağan ücretiniz"
+    },
+    "mx_blind": {
+      "allowed": "Gerçek giderleri talep etmeyen herkes",
+      "notAllowed": ""
+    },
+    "mx_dividends": {
+      "allowed": "Meksika şirketlerinin temettüleri\nBir %10 daha kesin olarak kesilir: dahil etmeyin",
+      "notAllowed": "Borsada işlem gören hisselerin kazancı, ayrı vergilendirilir"
+    },
+    "mx_predial": {
+      "allowed": "Kiraya verdiğiniz taşınmazın predial vergisi",
+      "notAllowed": "Diğer giderler: götürü %35 bunları kapsar"
+    },
+    "mx_medical": {
+      "allowed": "Doktorlar, diş hekimleri, psikologlar, diyetisyenler, hastaneler ve tetkikler\nKartla veya havaleyle, CFDI ile ödenen",
+      "notAllowed": "Eczaneden ilaç\nNakit veya sigortacının ödediği tutar"
+    },
+    "mx_glasses": {
+      "allowed": "Camları CFDI’da belirtilen numaralı gözlükler",
+      "notAllowed": "Güneş gözlükleri"
+    },
+    "mx_insurance": {
+      "allowed": "Sizin veya aileniz için sağlık teminatı primleri",
+      "notAllowed": "Hayat ve araç sigortası"
+    },
+    "mx_mortgage": {
+      "allowed": "Kredi verenin yıllık ekstresindeki gerçek faiz",
+      "notAllowed": "Anapara ödemeleri ve nominal faiz\nKiraya verdiğiniz ev\nKredinin 750.000 UDIS’i aşan kısmı, yaklaşık 6,5 milyon peso"
+    },
+    "mx_bus": {
+      "allowed": "Okulun her öğrenciye ödetmek zorunda tuttuğu servis",
+      "notAllowed": "İsteğe bağlı ulaşım ve benzin"
+    },
+    "mx_funeral": {
+      "allowed": "Yakın bir akrabanın cenazesi",
+      "notAllowed": "Kullanımdan önce ödenen planlar"
+    },
+    "mx_donations": {
+      "allowed": "SAT’ın listesindeki kuruluşlar (donatarias autorizadas)\nSınır geçen yılın gelirine bağlıdır; burada bu yılın geliri onun yerine kullanılır",
+      "notAllowed": "Kişilere yapılan bağışlar"
+    },
+    "mx_tuition": {
+      "allowed": "RVOE’si olan bir okulda preescolar’dan bachillerato’ya aylık ücretler",
+      "notAllowed": "Kayıt, kitaplar ve üniformalar\nÜniversite"
+    },
+    "mx_retirement": {
+      "allowed": "Afore’nizdeki uzun vadeli gönüllü birikim veya kişisel emeklilik planı",
+      "notAllowed": "İşvereninizin ödemeleri\n65 yaşından önce çekebileceğiniz birikim"
+    },
+    "mx_savings": {
+      "allowed": "185. madde kapsamındaki hesaplar, sigortalar veya fonlar",
+      "notAllowed": "Olağan tasarruflar"
+    },
+    "mx_disability": {
+      "allowed": "%50 veya daha fazla raporla tedavi, hemşirelik ve cihazlar",
+      "notAllowed": "Engelliliği belirtmeyen faturalar"
+    },
+    "in_standard": {
+      "allowed": "Maaşı veya emekli aylığı olan herkes",
+      "notAllowed": ""
+    },
+    "in_repairs": {
+      "allowed": "Ev kiraya veren herkes, onarım ve sigorta için",
+      "notAllowed": ""
+    },
+    "in_disability": {
+      "allowed": "Siz veya bakmakta olduğunuz bir akraba, raporla",
+      "notAllowed": ""
+    },
+    "in_rebate": {
+      "allowed": "Düşük gelirler: yıllık sınırın altında vergi yok, yeni rejimde sınır daha yüksek",
+      "notAllowed": ""
+    },
+    "in_savings": {
+      "allowed": "EPF, PPF, ELSS, NSC, Sukanya ve 5 yıllık vergi tasarrufu mevduatı\nHayat sigortası, iki çocuğun öğrenim ücreti, konut kredisi anaparası",
+      "notAllowed": "İşvereninizin EPF payı\nAnne babanız için hayat sigortası"
+    },
+    "in_rent": {
+      "allowed": "Kiraladığınız ve oturduğunuz ev, kira makbuzlarıyla\nEvin sahibi olan anne baba için ödenen kira",
+      "notAllowed": "Sahibi olduğunuz ev veya eşinizin ya da çocuğunuzun sahibi olduğu ve sizin oturduğunuz ev\n₹1 lakh’ın üzerindeki kirada ev sahibinin PAN numarası eksik"
+    },
+    "in_health": {
+      "allowed": "Sizin, eşinizin ve çocuklarınızın nakit olmayan primleri\nSağlık kontrolleri, ₹5.000’e kadar",
+      "notAllowed": "İşvereninizin ödediği teminat\nEş tarafı anne babası, kardeşler"
+    },
+    "in_health_parents": {
+      "allowed": "Anne babanızın nakit olmayan primleri",
+      "notAllowed": "Eş tarafı anne babası"
+    },
+    "in_home_loan": {
+      "allowed": "Oturduğunuz evin faizi, ev tamamlandıktan sonra",
+      "notAllowed": "Kredinin anapara ödemeleri: bunlar tasarruftur (80C)\nOnarım için ₹30.000’in üzeri veya krediden beş yıldan fazla sonra tamamlanan ev"
+    },
+    "in_municipal_tax": {
+      "allowed": "Kiraya verdiğiniz ev için yıl içinde ödediğiniz emlak vergisi",
+      "notAllowed": "Site giderleri ve onarımlar: yüzde otuz bunları kapsar"
+    },
+    "in_let_interest": {
+      "allowed": "Kiraya verdiğiniz evin kredisinin faizi",
+      "notAllowed": "Kredinin anapara ödemeleri"
+    },
+    "in_nps": {
+      "allowed": "80C’nin üstüne, kendi NPS yatırımlarınız",
+      "notAllowed": "80C kapsamında zaten sayılan rupiler\nİşvereninizin payı"
+    },
+    "in_nps_employer": {
+      "allowed": "İşvereninizin NPS’nize ödediği tutar, her iki rejimde",
+      "notAllowed": "Kendi yatırımlarınız"
+    },
+    "in_education_loan": {
+      "allowed": "12. sınıftan sonra eğitim için banka kredisinin faizi\nEn fazla sekiz yıl",
+      "notAllowed": "Kredinin anapara ödemeleri\nAileden alınan krediler"
+    },
+    "in_deposit_interest": {
+      "allowed": "Diğer gelirinize zaten dahil olan tasarruf hesabı faizi\n60 yaşından itibaren mevduatın tüm faizi",
+      "notAllowed": "60 yaşından önce vadeli mevduat\nTahviller"
+    },
+    "in_illness": {
+      "allowed": "Kanser, böbrek yetmezliği ve listedeki diğer hastalıklar, uzman reçetesiyle\nSizin veya bakmakla yükümlü olduğunuz kişinin, anne baba dahil",
+      "notAllowed": "Olağan hastalık\nSigortanın ödediği tutar"
+    },
+    "in_donations": {
+      "allowed": "Onaylı hayır kurumları, banka yoluyla, Form 114 ile",
+      "notAllowed": "₹2.000’in üzerinde nakit\nMallar ve yiyecek"
+    },
+    "in_donations_full": {
+      "allowed": "PM CARES, Başbakan’ın ve eyalet başbakanlarının yardım fonları",
+      "notAllowed": "₹2.000’in üzerinde nakit"
+    },
+    "in_professional_tax": {
+      "allowed": "Ücretinizden kesilen eyalet vergisi",
+      "notAllowed": "Gelir vergisi ve EPF"
+    },
+    "in_child_allowance": {
+      "allowed": "İşvereninizin iki çocuk için ödediği yardımlar: okul için aylık çocuk başına ₹3.000’e kadar, yurt için ₹9.000",
+      "notAllowed": "Yardımı olmayan okul ücretleri"
+    },
+    "cn_basic": {
+      "allowed": "Herkes, yılın tamamı için",
+      "notAllowed": ""
+    },
+    "cn_children": {
+      "allowed": "3 yaşın altındaki veya tam zamanlı öğrenim gören her çocuk, aylık",
+      "notAllowed": ""
+    },
+    "cn_elders": {
+      "allowed": "Her iki anne baba için tek tutar, kardeşlerle paylaşılır",
+      "notAllowed": ""
+    },
+    "cn_rent": {
+      "allowed": "Kira ne olursa olsun, şehre göre sabit tutar",
+      "notAllowed": ""
+    },
+    "cn_loan": {
+      "allowed": "Faiz ne olursa olsun, aylık sabit tutar",
+      "notAllowed": ""
+    },
+    "cn_study": {
+      "allowed": "Çin’de bir lisans programı, aylık\nResmî listedeki bir sertifika, bir kez",
+      "notAllowed": ""
+    },
+    "cn_bonus": {
+      "allowed": "Yılda bir ödenen prim (全年一次性奖金), daha az vergi çıktığında ayrı vergilendirilir",
+      "notAllowed": "Aylık ve üç aylık primler: bunlar ücrettir"
+    },
+    "cn_contributions": {
+      "allowed": "Emeklilik, sağlık, işsizlik ve konut fonundaki kendi payınız\nOranlar şehre göre değişir: rakamı maaş bordronuzdan alın",
+      "notAllowed": "İşvereninizin payı"
+    },
+    "cn_pension": {
+      "allowed": "Bu yıl 个人养老金 hesabınıza yatırılan",
+      "notAllowed": "Diğer emeklilik ürünleri"
+    },
+    "cn_illness": {
+      "allowed": "Kendinizin ödediği, kamu sigortası listesi içindeki giderler\nSizin, eşinizin veya 18 yaşın altındaki çocuklarınızın, her seferinde bir kişi için",
+      "notAllowed": "Liste dışındaki kalemler\nAnne babanızın faturaları"
+    },
+    "cn_health_insurance": {
+      "allowed": "Vergi kodu (税优识别码) olan bir poliçe",
+      "notAllowed": "Diğer tüm sağlık sigortaları"
+    },
+    "cn_annuity": {
+      "allowed": "Şehrinizin ortalama ücretinin üç katına kadar ücret üzerinden, bir şirketin veya mesleki yıllık gelirin kendi payınız",
+      "notAllowed": "İşvereninizin payı"
+    },
+    "cn_donations": {
+      "allowed": "Nitelikli bir hayır kurumu veya devlet dairesi aracılığıyla, makbuzla",
+      "notAllowed": "Doğrudan bir kişiye yapılan bağışlar"
+    },
+    "nz_earner": {
+      "allowed": "Aile vergi indirimi veya yardım almayan, orta gelir",
+      "notAllowed": ""
+    },
+    "nz_donations": {
+      "allowed": "Okullar, anaokulları, kiliseler ve onaylı hayır kurumları, her biri $5 veya daha fazla\nVergi borcunuz olmasa bile ödenir",
+      "notAllowed": "Okul ve kurs ücretleri, çekiliş biletleri ve mallar\nÜcretiniz yoluyla yapılan bağışlar"
+    },
+    "nz_family_boost": {
+      "allowed": "Ruhsatlı bir erken çocukluk merkezinin ücretleri, her çeyrek için talep edilir",
+      "notAllowed": "Çocuk bakım desteğinin ödediği ücretler\nMerkeze yapılan bağışlar"
+    },
+    "nz_income_protection": {
+      "allowed": "Ödemesi vergilendirilen teminat",
+      "notAllowed": "Hayat sigortası"
+    },
+    "nz_tax_agent": {
+      "allowed": "Beyannamenizi hazırlama ücreti\nInland Revenue’ya ödediğiniz faiz",
+      "notAllowed": "Cezalar"
+    },
+    "nz_investment_costs": {
+      "allowed": "Hisse almak için kullanılan kredinin faizi\nFaiz veya temettü komisyonu",
+      "notAllowed": "Banka ücretleri ve konut kredisi faizi"
+    },
+    "nz_imputation": {
+      "allowed": "Diğer gelirinize de dahil olan, Yeni Zelanda temettülerindeki indirimler",
+      "notAllowed": "Yurt dışı temettüleri"
+    },
+    "jp_disaster": {
+      "allowed": "Bir yıl içinde fırtına, deprem veya kardan sonra enkaz kaldırma ve onarım",
+      "notAllowed": "Sigortanın ödediği tutar"
+    },
+    "th_gpf": {
+      "allowed": "Devlet memuru olarak kendi katkılarınız (กบข.)",
+      "notAllowed": "Devletin katkıları"
+    },
+    "th_spouse_life": {
+      "allowed": "Geliri olmayan, yıl boyunca evli olduğunuz eş için on yıl veya daha uzun süreli poliçe",
+      "notAllowed": "Geliri olan eş: kendisi talep eder"
+    },
+    "de_spouse_work": {
+      "allowed": "Beyannamenizdeki diğer kişinin işe gidiş gelişi, evde geçen günleri, ekipmanı ve kursları",
+      "notAllowed": "Kendi satırı olan kendi giderleriniz"
+    },
+    "de_riester": {
+      "allowed": "Devlet yardımları hariç, kendi ödemeleriniz",
+      "notAllowed": "Belgesiz sözleşme\nTemel emeklilik (Rürup)"
+    },
+    "pl_internet_last": {
+      "allowed": "Faturada ev veya mobil internet, ilk kez 2026 için talep ettiyseniz",
+      "notAllowed": "İlk talep: indirim sona erdi\nModem ve kurulum"
+    },
+    "fr_spouse_costs": {
+      "allowed": "İşe gidiş geliş, resmî tarifeye göre\nEvden uzakta yemek, iş kıyafetleri ve kurslar",
+      "notAllowed": "Nedensiz, tek yönde 40 km’den fazla\nİşverenin geri ödediği tutar"
+    },
+    "mx_subsidy": {
+      "allowed": "Düşük ücret için, bordronuzun bir destek gösterdiği aylar",
+      "notAllowed": "Daha yüksek ücretli aylar"
+    },
+    "mx_business_income": {
+      "allowed": "CFDI’lı ücretler ve satışlar",
+      "notAllowed": "Kendi beyannamesi olan RESICO kapsamındaki gelir"
+    },
+    "ph_donations_full": {
+      "allowed": "Devletin öncelikli projeleri\nBunu yıl içinde harcayan akredite STK’lar",
+      "notAllowed": "Akredite hayır kurumlarına diğer bağışlar"
+    },
+    "es_disabled_family": {
+      "allowed": "Siz çalışırken veya yardım alırken, raporu olan her çocuğunuz veya anne babanız\nVergi borcunuz olmasa bile ödenir",
+      "notAllowed": ""
+    },
+    "us_scholarship": {
+      "allowed": "Eyaletinizin listesindeki bir burs grubuna nakit bağışlar",
+      "notAllowed": "Katılmayan bir eyaletteki bağışlar\nBağış olarak da talep edilen aynı bağış"
+    },
+    "id_borne": {
+      "allowed": "Kapsadığı sektörlerde ayda Rp10 milyona kadar ücret\nİşvereniniz bunu ücretinize ekler",
+      "notAllowed": ""
+    },
+    "kr_insurance_disabled": {
+      "allowed": "Sizin veya bakmakla yükümlü olduğunuz kişi için yalnızca engellilere özel poliçe",
+      "notAllowed": "Yukarıda sayılan aynı prim"
+    },
+    "kr_religious": {
+      "allowed": "Kiliseler, tapınaklar ve diğer dini kuruluşlar",
+      "notAllowed": "Makbuzsuz bağışlar"
+    },
+    "se_rental_income": {
+      "allowed": "Kendi evinizin veya yazlığınızın kirası: 40.000 kr ve kalanın beşte biri vergisiz kalır",
+      "notAllowed": "Beşte bir yerine aylık aidatın sayıldığı kooperatif dairesi"
+    },
+    "ie_widowed_parent": {
+      "allowed": "Eşin ölümünden sonraki beş yılda, evde çocuğu olan ebeveyn",
+      "notAllowed": ""
+    },
+    "it_pay_bonus": {
+      "allowed": "İşvereninin ücret ödemediği çalışanlar\nVergi borcunuz olmasa bile ödenir",
+      "notAllowed": ""
+    },
+    "de_alimony": {
+      "allowed": "Nafaka, Anlage U’da onayıyla\nOnun için ödediğiniz sağlık sigortası, ayrıca",
+      "notAllowed": "Çocuk nafakası\nTek seferlik toplu ödeme"
+    },
+    "it_alimony": {
+      "allowed": "Mahkemenin belirlediği düzenli ödemeler",
+      "notAllowed": "Çocuk nafakası\nTek seferlik toplu ödeme"
+    },
+    "it_disabled_care": {
+      "allowed": "Sizin veya yakın ailenizin hemşireleri, terapistleri ve bakım personeli",
+      "notAllowed": "İlaç ve muayeneler: bunlar sağlık giderleridir"
+    },
+    "it_music": {
+      "allowed": "5 ile 18 yaş arası için konservatuvarlar, korolar, bandolar ve kayıtlı müzik okulları",
+      "notAllowed": "Özel dersler\n€36.000’in üzerinde gelir"
+    },
+    "it_agent": {
+      "allowed": "Ana konutunuzu satın alırken ödenen ücret",
+      "notAllowed": "Kiraya verdiğiniz veya ikinci ev"
+    },
+    "it_funeral": {
+      "allowed": "Herhangi birinin cenazesi, kişi başına sınıra kadar",
+      "notAllowed": "Önceden satın alınan mezar"
+    },
+    "it_aids": {
+      "allowed": "Tekerlekli sandalyeler, asansörler ve yardımcı olan telefonlar veya bilgisayarlar",
+      "notAllowed": "Tadilat olarak da talep edilen inşaat işleri"
+    },
+    "ca_caregiver": {
+      "allowed": "Engelli bir çocuk veya size bağımlı yetişkin bir akraba\nEyaletiniz de bir tane verebilir, burada sayılmaz",
+      "notAllowed": ""
+    },
+    "any_business_income": {
+      "allowed": "Müşteri ödemeleri, satışlar ve komisyonlar\nİşletmenizin yıl içinde kazandığı her şey",
+      "notAllowed": "Maaşınız\nKrediler ve kendi koyduğunuz para"
+    },
+    "any_business_expense": {
+      "allowed": "Yalnızca işletme için giderler\nYazılım, malzemeler, reklamlar, müşterilere seyahat",
+      "notAllowed": "Özel harcamalar\nPara cezaları"
+    },
+    "any_rental_income": {
+      "allowed": "Yıl içinde alınan kira",
+      "notAllowed": "İade edilebilir depozitolar\nTaşınmazın satışından gelen para"
+    },
+    "any_rental_expense": {
+      "allowed": "Onarımlar, sigorta, emlak vergisi ve emlakçı ücretleri",
+      "notAllowed": "Kredi geri ödemeleri, izin verilen yerlerde faiz hariç\nİyileştirmeler"
+    }
+  },
+  "groups": {
+    "medical": "Sağlık",
+    "epf_life": "EPF ve hayat sigortası",
+    "education": "Eğitim",
+    "sports": "Spor",
+    "parents": "Anne baba",
+    "kr_retirement": "Emeklilik birikimleri ve IRP",
+    "th_retirement": "Emeklilik birikimleri",
+    "th_life": "Hayat ve sağlık sigortası",
+    "mx_general": "Genel sınır",
+    "tr_schooling": "Eğitim ve sağlık harcamaları"
+  },
+  "groupNotes": {
+    "medical": {
+      "allowed": "Ağır hastalık ve doğurganlık tedavisi (evli çiftler)\nNPRA kayıtlı aşılar ve diş bakımı\nKapsamlı check-up, ruh sağlığı ve çocukta öğrenme güçlüğü",
+      "notAllowed": "Estetik işlemler\nHafif soğuk algınlığı için rutin klinik ziyaretleri\nReçetesiz takviyeler veya vitaminler"
+    },
+    "epf_life": {
+      "allowed": "Zorunlu ve gönüllü EPF katkıları\nHayat sigortası veya aile tekafül primleri\nHayat sigortası limiti kapsamında gönüllü EPF ek katkıları",
+      "notAllowed": "İşverenin EPF katkı payı\nYalnızca sağlık veya yalnızca yatırım amaçlı poliçeler\nEbeveynler veya kardeşler için ödenen primler"
+    },
+    "education": {
+      "allowed": "Tanınan yükseköğrenim ve mesleki eğitim ücretleri (kendiniz için)\nJPK onaylı beceri geliştirme ve TVET programları\nOnaylı kurslar (YA2027’de çocuk eğitim ücretleri eklenir)",
+      "notAllowed": "Tanınmayan kurumlar veya hobi kulüpleri\nKitap, dizüstü bilgisayar veya sınav ulaşım masrafları\nİşveren tarafından geri ödenen kurs ücretleri"
+    },
+    "sports": {
+      "allowed": "Spor ekipmanı, spor salonu üyeliği ve antrenörlük\nKort veya spor tesisi kirası\nLisanslı yarışma kayıt ücretleri (kendiniz ve aile)",
+      "notAllowed": "Spor kıyafeti veya günlük giyim\nMotorlu iki tekerlekli bisikletler (e-bisiklet)\nLisanssız sosyal etkinlikler"
+    },
+    "parents": {
+      "allowed": "Malezya’da ebeveynler için tıbbi ve diş bakımı\nBakıcı, huzurevi ve özel gereksinim giderleri\nTam kapsamlı sağlık kontrolleri ve aşılar",
+      "notAllowed": "Malezya dışındaki tedavi veya bakım\nGenel yaşam giderleri veya harçlık\nVitamin, takviye veya numaralı gözlükler"
+    },
+    "kr_retirement": {
+      "allowed": "Emeklilik birikim hesabına veya IRP’ye kendi yaptığınız ödemeler",
+      "notAllowed": "İşvereninizin payı\nEşinize ait hesap"
+    },
+    "th_retirement": {
+      "allowed": "Provident fund, GPF, RMF ve National Savings Fund\nYıllık gelir sigortası için bunlardan kalan limit kullanılır",
+      "notAllowed": "İşvereninizin katkıları\nAyrı sınırı olan Thai ESG"
+    },
+    "th_life": {
+      "allowed": "Hayat sigortanız ve aynı sınıra tabi sağlık sigortanız",
+      "notAllowed": "Çocuklar için poliçeler\nSağlık faturaları"
+    },
+    "mx_general": {
+      "allowed": "Sağlık giderleri, gözlük, sağlık sigortası, konut kredisi faizi, okul servisi, cenaze giderleri ve bağışlar aynı sınıra tabidir",
+      "notAllowed": "Kendi sınırları olan öğrenim ücretleri, emeklilik birikimleri ve engellilik giderleri"
+    },
+    "tr_schooling": {
+      "allowed": "Eğitim ve sağlık harcamaları toplamı beyan edilen gelirin %10’unu aşamaz",
+      "notAllowed": "Ayrı bir sınıra tabi olan şahıs sigortası primleri"
+    }
+  }
+}
