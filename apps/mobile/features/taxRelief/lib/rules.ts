@@ -109,6 +109,8 @@ export interface TaxLine {
   autoOf?: (context: TaxContext) => number;
   /** Counted as this until the person adds the real figure (compulsory contributions, from pay). */
   assumed?: (context: TaxContext) => number;
+  /** Goes on the return even when it gives nothing (health cover in Australia). */
+  reported?: boolean;
   /** On a joint return a typed figure has to be both people's, as the one worked out from pay is. */
   both?: boolean;
   /** The lump sum given anyway, which this line's costs count only once they beat (with others like it). */
@@ -143,6 +145,8 @@ export interface TaxCapGroup {
   cap: number | null;
   /** The limit as a share of `TaxYearRules.base`, within `cap`. */
   capShare?: number;
+  /** Or worked out from the income, within `cap`. */
+  capOf?: (context: TaxContext) => number;
   /** A bundled category icon id, for the group's row. */
   icon: string;
 }
@@ -202,6 +206,8 @@ export interface TaxWorkings {
   total?: number;
   /** The part of it taxed on a scale of its own (`extras`), which `chargeable` leaves out. */
   apart?: number;
+  /** What of a loss came off nothing this year: the law keeps it for later. */
+  waits?: number;
   /** The income the rates apply to. What is missing to the total came off as deductions. */
   chargeable: number;
   /** The tax on it, before credits. */

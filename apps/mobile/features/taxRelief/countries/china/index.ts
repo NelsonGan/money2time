@@ -10,6 +10,7 @@ import {
   incomeQuestion,
   instalment,
   investment,
+  lossOf,
   monthlyPayments,
   RESIDENT,
   statement,
@@ -353,6 +354,7 @@ export const china = defineCountry({
             (merged ? 0 : bonus(c)) +
             (fees ? 0 : Math.max(0, c.businessNet)) +
             Math.max(0, c.rentalNet),
+          waits: lossOf(c.businessNet),
           chargeable: taxable,
           tax,
           credits: waived ? owed : 0,

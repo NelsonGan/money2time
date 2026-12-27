@@ -10,6 +10,7 @@ import {
   incomeLines,
   incomeQuestion,
   instalment,
+  lossOf,
   OTHER_INCOME_APART,
   RESIDENT,
   statement,
@@ -763,6 +764,8 @@ export const italy = defineCountry({
         const settled = net - paidOut;
         return {
           apart: (flatScheme ? receipts(c) : 0) + (flatRent ? rentReceived(c) : 0),
+          // A trader's; a professional's comes off other income (TUIR art. 8).
+          waits: a.regime === 'trade' ? lossOf(c.businessNet) : 0,
           chargeable: taxable(c),
           tax: euro(due),
           credits: euro(due) - settled,

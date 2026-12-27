@@ -447,6 +447,8 @@ export const australia = defineCountry({
       statement('au_private_health', 'health-insurance', null, {
         ...tax,
         refundable: true,
+        // The return asks for the policy whatever the rebate comes to.
+        reported: true,
         gives: (paid, c) => {
           const byAge = REBATE[a.age][tier(c)] ?? 0;
           const plain = REBATE.under65[tier(c)] ?? 0;
@@ -527,6 +529,8 @@ export const australia = defineCountry({
         ];
         const back = sum(paidOut.map((line) => c.value(line.key)));
         return {
+          // Losses that may not come off other income (ITAA 1997 div. 35, and new rentals).
+          waits: business(c) - c.businessNet + rent(c) - c.rentalNet,
           chargeable: income,
           tax: due,
           credits: used + back,

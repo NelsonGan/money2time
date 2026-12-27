@@ -10,6 +10,7 @@ import {
   incomeQuestion,
   instalment,
   investment,
+  lossOf,
   RESIDENT,
   statement,
   sum,
@@ -142,12 +143,13 @@ export const usa = defineCountry({
     const interest = (c: TaxContext) => c.claimed('us_interest');
     const gains = (c: TaxContext) => c.claimed('us_dividends');
     /** Total income; a rental loss counts up to 25,000, less at higher incomes. */
-    const totalIncome = (c: TaxContext) => {
-      const before =
-        c.income.salary + c.income.spouse + c.businessNet + interest(c) + gains(c) + c.income.other;
-      const loss = separate ? 0 : between(0, 25_000 - Math.max(0, before - 100_000) / 2, 25_000);
-      return Math.max(0, before + Math.max(-loss, c.rentalNet));
-    };
+    const besideRent = (c: TaxContext) =>
+      c.income.salary + c.income.spouse + c.businessNet + interest(c) + gains(c) + c.income.other;
+    /** The most of a loss on rent that comes off other income. */
+    const rentLoss = (c: TaxContext) =>
+      separate ? 0 : between(0, 25_000 - Math.max(0, besideRent(c) - 100_000) / 2, 25_000);
+    const totalIncome = (c: TaxContext) =>
+      Math.max(0, besideRent(c) + Math.max(-rentLoss(c), c.rentalNet));
 
     const business = a.incomeTypes.includes('business');
     /** What a business earns once half of its own tax is off, which its plans and premiums share. */
@@ -452,7 +454,7 @@ export const usa = defineCountry({
         const { from, least, leastFrom } = y.business;
         const shrunk = fading(before, [from[status], from[status] + 75_000 * two]);
         const fifth = Math.min(0.2 * left * shrunk, 0.2 * (before - Math.min(gains(c), before)));
-        const active = profit(c) >= leastFrom;
+        const active = left >= leastFrom;
         return Math.min(before, round(Math.max(fifth, active ? least : 0)));
       };
       // High incomes lose 2/37 of what is itemised above the start of the 37% band.
@@ -568,6 +570,7 @@ export const usa = defineCountry({
           { key: 'us_medicare', amount: medicare },
         ];
         return {
+          waits: Math.max(0, lossOf(c.rentalNet) - rentLoss(c)),
           chargeable: taxable,
           tax: due,
           credits: credited,

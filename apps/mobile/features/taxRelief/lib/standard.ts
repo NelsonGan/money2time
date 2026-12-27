@@ -424,6 +424,11 @@ export function throughBands(amount: number, bands: Bands): number {
   return tax;
 }
 
+/** How far a result is below zero. */
+export function lossOf(net: number): number {
+  return Math.max(0, -net);
+}
+
 /** `value` held between `low` and `high`. Pure. */
 export function between(low: number, value: number, high: number): number {
   return Math.max(low, Math.min(value, high));

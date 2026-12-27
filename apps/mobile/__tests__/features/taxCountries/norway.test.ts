@@ -113,3 +113,12 @@ it('adds the raise on dividends to the year’s total, and has its own words for
     ?.lines.find(({ key }) => key === 'rental_income');
   expect(rent?.copyKey).toBe('no_rental_income');
 });
+
+it('adds the year up before it stops at nothing', () => {
+  const estimate = no({
+    answers: { incomeTypes: ['business', 'investment'] },
+    claims: { business_expense: 300_000, no_dividends: 200_000 },
+  });
+  // 1.72 times the dividend, less the loss.
+  expect(estimate).toMatchObject({ aggregateIncome: 44_000, reliefs: 44_000, taxPayable: 0 });
+});

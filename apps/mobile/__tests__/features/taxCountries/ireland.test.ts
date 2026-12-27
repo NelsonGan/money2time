@@ -112,6 +112,17 @@ it('asks for the year’s own tax by 31 October', () => {
   expect(ireland.filing(2026, {}).schedule).toEqual([]);
 });
 
+it('takes what a trading loss leaves off the spouse’s income (s. 381)', () => {
+  const couple = (salary: number, spouse: number, business_expense: number) =>
+    ie({
+      answers: { status: 'joint', incomeTypes: ['salary', 'business'] },
+      income: { salary, spouse },
+      claims: { business_expense },
+    }).taxPayable;
+  expect(couple(0, 60_000, 20_000)).toBeCloseTo(3_332.82, 2);
+  expect(couple(15_000, 60_000, 25_000)).toBeCloseTo(3_452.64, 2);
+});
+
 it('takes a trading loss off pay for income tax', () => {
   const estimate = ie({
     answers: { incomeTypes: ['salary', 'business'] },

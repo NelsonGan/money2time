@@ -8,6 +8,7 @@ import {
   expense,
   incomeLines,
   incomeQuestion,
+  lossOf,
   monthlyPayments,
   RESIDENT,
   statement,
@@ -456,6 +457,7 @@ export const poland = defineCountry({
         ];
         return {
           apart: (apart ? Math.max(0, c.businessNet) : 0) + Math.max(0, c.rentalNet),
+          waits: lossOf(c.businessNet),
           chargeable: Math.round(chargeable(c)),
           tax: due,
           credits: due - after + back,

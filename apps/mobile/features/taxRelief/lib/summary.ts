@@ -25,7 +25,7 @@ export function filingSummaryText(view: TaxProfileView): string {
   for (const result of estimate.lines) {
     if (!isReliefLine(result.line) || result.allowed <= 0) continue;
     // One that gives nothing beside another (dues that real costs hold already) is not for the return.
-    if (result.line.gives && result.value <= 0) continue;
+    if (result.line.gives && result.value <= 0 && !result.line.reported) continue;
     const count = view.claimsByLine.get(result.line.key)?.length ?? 0;
     const note = result.assumed
       ? taxText('estimated')

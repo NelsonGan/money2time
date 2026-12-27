@@ -11,6 +11,7 @@ import {
   incomeQuestion,
   instalment,
   investment,
+  lossOf,
   RESIDENT,
   statement,
   sum,
@@ -216,10 +217,7 @@ export const uk = defineCountry({
       const dividends = c.claimed('gb_dividends');
       const income = other + property + interest + dividends;
       // A trading loss may come off the year's other income, up to a limit.
-      const loss = Math.min(
-        Math.max(0, c.claimed('business_expense') - c.claimed('business_income')),
-        Math.max(50_000, income / 4),
-      );
+      const loss = Math.min(lossOf(c.businessNet), Math.max(50_000, income / 4));
       const reliefs = c.value('gb_pension_gross') + c.value('gb_shares') + loss;
       const extension = c.value('gb_pension') + c.value('gb_gift_aid');
       const adjusted = Math.max(0, income - reliefs - extension);
@@ -298,6 +296,7 @@ export const uk = defineCountry({
       return {
         personal,
         marriage,
+        waits: lossOf(c.businessNet) - loss + lossOf(c.rentalNet),
         chargeable: o + p + s + d,
         tax,
         credits,

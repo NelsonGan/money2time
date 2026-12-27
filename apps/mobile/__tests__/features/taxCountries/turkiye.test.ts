@@ -139,6 +139,16 @@ it('dates a business’s quarterly payments', () => {
   ]);
 });
 
+it('lets no loss reach wages that payroll settled', () => {
+  const estimate = tr({
+    answers: { incomeTypes: ['salary', 'business', 'rental'], letting: 'actual' },
+    income: { salary: 1_400_000, other: 175_000 },
+    claims: { business_expense: 105_000, rental_income: 175_000, rental_expense: 280_000 },
+  });
+  // 175,000 of the 210,000 comes off the other income.
+  expect(estimate).toMatchObject({ aggregateIncome: 1_400_000, reliefs: 210_000 });
+});
+
 it('takes a business loss off rent on the same return', () => {
   const estimate = tr({
     answers: { incomeTypes: ['business', 'rental'] },

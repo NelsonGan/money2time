@@ -30,6 +30,7 @@ import { TAX_COUNTRIES, taxCountry } from '../countries';
 import { copyText, countryText, formName, lineTitle, taxText } from '../lib/copy';
 import type { TaxSetupStepProps } from '../lib/country';
 import { countryChoices, likelyTaxCountry, OTHER_COUNTRY } from '../lib/countryList';
+import { answersWithPay, parseIncome } from '../lib/estimate';
 import { formatTaxDate, formatTaxMoney } from '../lib/format';
 import { isCalendarYear, taxPeriod } from '../lib/period';
 import { linesDropped, takesClaims } from '../lib/rules';
@@ -83,8 +84,11 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
   const [year, setYear] = useState<number | null>(existing?.year ?? null);
   const activeYear = year ?? defaultYear;
   const [name, setName] = useState(existing?.name ?? '');
-  const [answers, setAnswers] = useState<Record<string, unknown>>(
-    existing?.answers ?? country?.defaultAnswers() ?? {},
+  // Pay typed on the income page makes an employee, who is asked more.
+  const [answers, setAnswers] = useState<Record<string, unknown>>(() =>
+    existing && country
+      ? answersWithPay(country, existing.answers, parseIncome(existing.income))
+      : (existing?.answers ?? country?.defaultAnswers() ?? {}),
   );
   const [query, setQuery] = useState('');
 

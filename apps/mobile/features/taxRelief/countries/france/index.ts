@@ -574,6 +574,7 @@ export const france = defineCountry({
           { key: 'social', amount: levies },
         ];
         return {
+          waits: LETTING[a.letting] === null ? letting(c) - c.rentalNet : 0,
           chargeable: income_,
           tax: due,
           credits: due + high - payable,

@@ -9,6 +9,7 @@ import {
   incomeQuestion,
   interim,
   investment,
+  lossOf,
   RESIDENT,
   statement,
   sum,
@@ -434,14 +435,15 @@ export const ireland = defineCountry({
       base: (c) => c.total + a.welfare + a.spouseWelfare,
       compute: (c) => {
         const off = sum(income.map((line) => c.value(line.key)));
-        // A trading loss comes off the year's other income (s. 381).
-        const loss = Math.max(0, -c.businessNet);
+        // A trading loss comes off the year's other income, then off the spouse's (s. 381).
+        const loss = lossOf(c.businessNet);
         // Costs of the user's own work come off that income; the rest comes off a couple's
         // together, and does not narrow their wider band (s. 15(4), 1017).
         const forWork = ['ie_pension', 'ie_flat_rate', 'ie_remote', 'ie_work_costs'];
         const ofWork = sum(forWork.map((key) => c.value(key)));
-        const own = Math.max(0, earnings(c) + welfare(c) + unearned(c) - loss - ofWork);
-        const chargeable = Math.max(0, own + theirs(c) - (off - ofWork));
+        const mine = Math.max(0, earnings(c) + welfare(c) + unearned(c) - ofWork);
+        const own = Math.max(0, mine - loss);
+        const chargeable = Math.max(0, mine + theirs(c) - loss - (off - ofWork));
         const given =
           sum([...credits, ...fixed].map((line) => c.value(line.key))) +
           workCredit(c) +
@@ -491,6 +493,7 @@ export const ireland = defineCountry({
           { key: 'ie_prsi', amount: prsi },
         ];
         return {
+          waits: lossOf(c.rentalNet),
           chargeable,
           tax: best.gross,
           credits: best.used + heldBack,

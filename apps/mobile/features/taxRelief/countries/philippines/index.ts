@@ -8,6 +8,7 @@ import {
   incomeLines,
   incomeQuestion,
   instalment,
+  lossOf,
   RESIDENT,
   statement,
   type TaxYearFigures,
@@ -211,6 +212,8 @@ export const philippines = defineCountry({
         const credit = Math.min(tax + business, c.value('ph_pera'));
         return {
           apart: eight(c) ? sales(c) + c.income.other : 0,
+          // Never off pay (NIRC s. 34(D)).
+          waits: lossOf(c.businessNet + c.rentalNet),
           chargeable,
           tax,
           credits: credit,

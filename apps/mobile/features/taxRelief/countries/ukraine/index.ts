@@ -9,6 +9,7 @@ import {
   incomeQuestion,
   instalment,
   investment,
+  lossOf,
   RESIDENT,
   statement,
   sum,
@@ -275,6 +276,7 @@ export const ukraine = defineCountry({
             rentNow(c) +
             rentBefore(c) +
             c.income.other,
+          waits: lossOf(c.businessNet),
           chargeable: taxed - used,
           tax: before,
           credits: before - after,

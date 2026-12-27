@@ -7,6 +7,7 @@ import {
   floorTo,
   incomeLines,
   incomeQuestion,
+  lossOf,
   RESIDENT,
   statement,
   sum,
@@ -478,6 +479,8 @@ export const netherlands = defineCountry({
           { key: 'nl_health', amount: health },
         ];
         return {
+          // The small-business exemption takes its share of a loss too (art. 3.79a).
+          waits: up(0.127 * lossOf(c.businessNet)),
           chargeable: due,
           tax: gross,
           credits: used,

@@ -76,6 +76,18 @@ it('gives a married woman on her own pay only her own tax-free amount', () => {
   expect(estimate.taxPayable).toBe(7_770_000);
 });
 
+it('gives the second tax-free amount once the spouse’s income is there', () => {
+  const tax = (marital: string, spouse = 0) =>
+    id({ answers: { marital }, income: { salary: 240_000_000, spouse } }).taxPayable;
+  expect(tax('added')).toBe(19_462_350);
+  expect(tax('added')).toBe(tax('split'));
+  expect(
+    id({ answers: { marital: 'added' }, income: { salary: 240_000_000, spouse: 60_000_000 } }).line(
+      'id_free',
+    ).allowed,
+  ).toBe(112_500_000);
+});
+
 it('takes a loss in the books off pay', () => {
   const estimate = id({
     answers: { incomeTypes: ['salary', 'business'], method: 'books' },

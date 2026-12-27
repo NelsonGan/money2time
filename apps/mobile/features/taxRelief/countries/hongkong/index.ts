@@ -9,6 +9,7 @@ import {
   floorTo,
   incomeLines,
   incomeQuestion,
+  lossOf,
   MARITAL,
   statement,
   sum,
@@ -367,7 +368,7 @@ export const hongKong = defineCountry({
       ],
       joint,
       base: (c) => settle(c).giftsOf,
-      compute: settle,
+      compute: (c) => ({ ...settle(c), waits: lossOf(c.rentalNet) }),
     };
   },
   filing: (y, a) => {

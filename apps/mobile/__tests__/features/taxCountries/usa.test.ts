@@ -168,6 +168,29 @@ it('adds catch-up payments by each age, and the scholarship credit from 2027', (
   expect(usa.filing(2027, { incomeTypes: ['business'] }).schedule[3]?.date).toBe('2028-01-18');
 });
 
+it('takes a loss on rent off up to a limit, which looks at income after a business loss', () => {
+  const total = (answers: object, salary: number, claims: Record<string, number>) =>
+    us({
+      answers: { incomeTypes: ['salary', 'business', 'rental'], ...answers },
+      income: { salary },
+      claims,
+    }).aggregateIncome;
+  expect(total({}, 140_000, { business_expense: 40_000, rental_expense: 25_000 })).toBe(75_000);
+  // 25,000 of the 40,000; from 100,000 of income on, half of what is above it less.
+  expect(total({ status: 'joint' }, 50_000, { rental_expense: 40_000 })).toBe(25_000);
+  expect(total({}, 130_000, { rental_expense: 25_000 })).toBe(120_000);
+});
+
+it('gives the least business deduction only for profit that is no tips', () => {
+  const estimate = us({
+    answers: { incomeTypes: ['business'] },
+    income: { other: 30_000 },
+    claims: { business_income: 10_000, us_tips: 10_000 },
+  });
+  expect(estimate.line('us_qbi').value).toBe(0);
+  expect(estimate.taxPayable).toBe(2_836);
+});
+
 it('takes a business loss off what was earned', () => {
   const estimate = us({
     answers: { status: 'head', children: 1, incomeTypes: ['salary', 'business'] },

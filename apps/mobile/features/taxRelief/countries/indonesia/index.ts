@@ -206,7 +206,7 @@ export const indonesia = defineCountry({
       a.marital === 'wife'
         ? y.self
         : y.self + y.each * ((a.marital === 'single' ? 0 : 1) + a.dependants);
-    const free = ownFree + (joint || theirs > 0 ? y.self : 0);
+    const free = (c: TaxContext) => ownFree + (c.income.spouse > 0 || theirs > 0 ? y.self : 0);
 
     const receipts = (c: TaxContext) => c.claimed('business_income');
     const profit = (c: TaxContext) =>
@@ -252,7 +252,7 @@ export const indonesia = defineCountry({
         ...(employed || twoJobs ? [pension] : []),
         ...(employed ? [own] : []),
         ...giving,
-        auto('id_free', 'taxes', free, { law: 'PMK 101/PMK.010/2016' }),
+        auto('id_free', 'taxes', ownFree, { autoOf: free, law: 'PMK 101/PMK.010/2016' }),
         ...(employed || twoJobs
           ? [auto('id_job', 'briefcase', jobCosts, { law: 'PMK 168/2023 Pasal 10' })]
           : []),
@@ -272,7 +272,7 @@ export const indonesia = defineCountry({
         const given = Math.min(income, c.value('id_zakat') + c.value('id_religious'));
         const mine = income - given;
         const share = theirs > 0 ? mine / (mine + theirs) : 1;
-        const both = taxOn(mine + theirs - free);
+        const both = taxOn(mine + theirs - free(c));
         const chargeable = Math.round(both.chargeable * share);
         const tax = Math.round(both.tax * share);
         const borne = Math.min(tax, c.value('id_borne'));

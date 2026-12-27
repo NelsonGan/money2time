@@ -137,6 +137,15 @@ it('measures the general limit by all that was received', () => {
   expect(fees.taxPayable).toBeCloseTo(24_331.91, 1);
 });
 
+it('takes a loss on rent off other income in the year’s total', () => {
+  const estimate = mx({
+    answers: { incomeTypes: ['rental'], letting: 'actual' },
+    income: { other: 100_000 },
+    claims: { rental_income: 20_000, rental_expense: 60_000 },
+  });
+  expect(estimate).toMatchObject({ aggregateIncome: 60_000, reliefs: 0, taxPayable: 3_385.94 });
+});
+
 it('keeps a business loss out of the year’s total', () => {
   const estimate = mx({
     answers: { incomeTypes: ['salary', 'business'] },

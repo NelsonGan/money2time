@@ -9,6 +9,7 @@ import {
   floorTo,
   incomeLines,
   incomeQuestion,
+  lossOf,
   MARITAL,
   RESIDENT,
   statement,
@@ -170,13 +171,19 @@ export const thailand = defineCountry({
     // Two who both earn keep a limit each on one return, and each claims the children.
     const two = joint ? 2 : 1;
     const pair = (c: TaxContext) => (joint && c.income.spouse > 0 ? 2 : 1);
+    /** A limit of each: the other's only once their income is there. */
+    const ofEach = (amount: number): Partial<TaxLine> => ({
+      ...eachOf('person', two),
+      capOf: (c) => amount * pair(c),
+      capWith: null,
+    });
     const parents = Math.min(a.parents, a.marital === 'married' && a.spouse !== 'separate' ? 4 : 2);
     const spouseCounts = a.marital === 'married' && a.spouse !== 'separate';
     const spouseSenior = joint && a.spouseSenior;
     // Fees for work done share the costs of pay (s. 42 bis, 40(2)): no others count.
     const fees = a.incomeTypes.includes('business') && a.trade === 'freelance';
     const socialOn = (salary: number) => Math.min(salary * 0.05, y.socialCeiling * 12 * 0.05);
-    const socialCap = y.socialCeiling * 12 * 0.05 * two;
+    const socialCap = y.socialCeiling * 12 * 0.05;
 
     const family: TaxLine[] = [auto('th_self', 'taxes', y.person, { law: 'ป.รัษฎากร ม.47(1)(ก)' })];
     const allow = (key: string, icon: string, amount: number, law: string) => {
@@ -196,37 +203,39 @@ export const thailand = defineCountry({
     const familyTotal = (c: TaxContext) =>
       sum(family.map((line) => line.autoOf?.(c) ?? line.autoAmount ?? 0));
 
-    const retirementCap = 500_000 * two;
-    const lifeCap = 100_000 * two;
-    const provident = statement('th_provident_fund', 'retirement', retirementCap, {
+    const retirementCap = (c: TaxContext) => 500_000 * pair(c);
+    const lifeCap = (c: TaxContext) => 100_000 * pair(c);
+    const provident = statement('th_provident_fund', 'retirement', 500_000 * two, {
       ...eachOf('person', two),
-      capOf: (c) => 0.15 * (c.income.salary + c.income.spouse),
+      capOf: (c) => Math.min(retirementCap(c), 0.15 * (c.income.salary + c.income.spouse)),
       group: 'th_retirement',
       official: 'เงินสะสมกองทุนสำรองเลี้ยงชีพ',
       law: 'ป.รัษฎากร ม.47(1)(ช)',
     });
-    const government = statement('th_gpf', 'office-building', retirementCap, {
+    const government = statement('th_gpf', 'office-building', 500_000 * two, {
       ...eachOf('person', two),
-      capOf: (c) => 0.3 * (c.income.salary + c.income.spouse),
+      capOf: (c) => Math.min(retirementCap(c), 0.3 * (c.income.salary + c.income.spouse)),
       group: 'th_retirement',
       official: 'เงินสะสม กบข.',
       law: 'กฎกระทรวง 126 ข้อ 2(43)',
       more: true,
     });
-    const life = statement('th_life', 'shield', lifeCap, {
-      ...eachOf('person', two),
+    const life = statement('th_life', 'shield', 100_000 * two, {
+      ...ofEach(100_000),
       group: 'th_life',
       official: 'เบี้ยประกันชีวิต',
       law: 'ป.รัษฎากร ม.47(1)(ง)',
     });
     const health = statement('th_health', 'health-insurance', 25_000 * two, {
-      ...eachOf('person', two),
+      ...ofEach(25_000),
       group: 'th_life',
       official: 'เบี้ยประกันสุขภาพ',
       law: 'กฎกระทรวง 126 ข้อ 2(97)',
     });
     const claims: TaxLine[] = [
-      statement('th_social', 'globe-shield', socialCap, {
+      statement('th_social', 'globe-shield', socialCap * two, {
+        capOf: (c) => socialCap * pair(c),
+        capWith: null,
         both: joint,
         assumed: (c) =>
           (a.pensioner ? 0 : socialOn(c.income.salary)) + (joint ? socialOn(c.income.spouse) : 0),
@@ -244,19 +253,20 @@ export const thailand = defineCountry({
           ]
         : []),
       statement('th_parents_health', 'elderly', 15_000 * two, {
-        ...eachOf('person', two),
+        ...ofEach(15_000),
         official: 'เบี้ยประกันสุขภาพบิดามารดา',
         law: 'กฎกระทรวง 126 ข้อ 2(76)',
       }),
-      statement('th_rmf', 'investment-chart', retirementCap, {
+      statement('th_rmf', 'investment-chart', 500_000 * two, {
         ...eachOf('person', two),
+        capOf: retirementCap,
         capShare: 0.3,
         group: 'th_retirement',
         official: 'ค่าซื้อหน่วยลงทุน RMF',
         law: 'กฎกระทรวง 126 ข้อ 2(55)',
       }),
       statement('th_nsf', 'savings-jar', 30_000 * two, {
-        ...eachOf('person', two),
+        ...ofEach(30_000),
         group: 'th_retirement',
         official: 'กองทุนการออมแห่งชาติ (กอช.)',
         law: 'กฎกระทรวง 126 ข้อ 2(90)',
@@ -264,13 +274,13 @@ export const thailand = defineCountry({
       statement('th_annuity', 'piggy-bank', null, {
         // First what life insurance left of its limit, then what the retirement limit has left.
         capOf: (c) =>
-          Math.max(0, lifeCap - c.value('th_life') - c.value('th_health')) +
+          Math.max(0, lifeCap(c) - c.value('th_life') - c.value('th_health')) +
           Math.max(
             0,
             Math.min(
               0.15 * income(c),
-              200_000 * two,
-              retirementCap -
+              200_000 * pair(c),
+              retirementCap(c) -
                 sum(['th_provident_fund', 'th_gpf', 'th_rmf', 'th_nsf'].map((key) => c.value(key))),
             ),
           ),
@@ -279,6 +289,7 @@ export const thailand = defineCountry({
       }),
       statement('th_thai_esg', 'stocks', y.thaiEsg * two, {
         ...eachOf('person', two),
+        capOf: (c) => y.thaiEsg * pair(c),
         capShare: 0.3,
         official: 'ค่าซื้อหน่วยลงทุน Thai ESG',
         law: 'กฎกระทรวง 390, 395',
@@ -292,9 +303,7 @@ export const thailand = defineCountry({
         law: 'กฎกระทรวง 126 ข้อ 2(99)',
       }),
       expense('th_solar', 'solar-panel', 200_000 * two, {
-        ...eachOf('person', two),
-        capOf: (c) => 200_000 * pair(c),
-        capWith: null,
+        ...ofEach(200_000),
         official: 'ค่าติดตั้ง Solar Rooftop',
         law: 'พ.ร.ฎ. 805',
         more: true,
@@ -335,7 +344,7 @@ export const thailand = defineCountry({
 
     /** A provident or pension fund above 10,000 is exempt pay rather than an allowance. */
     const exempt = (c: TaxContext) =>
-      Math.max(0, c.value('th_provident_fund') - 10_000 * two) + c.value('th_gpf');
+      Math.max(0, c.value('th_provident_fund') - 10_000 * pair(c)) + c.value('th_gpf');
     const halfOf = (pay: number) => Math.min(pay * 0.5, 100_000);
     const gross = (c: TaxContext) =>
       c.claimed('business_income') + c.claimed('rental_income') + c.income.other;
@@ -383,7 +392,7 @@ export const thailand = defineCountry({
     };
     /** Income after costs and allowances, before gifts: what the 10% limits are of. */
     const beforeGifts = (c: TaxContext) => {
-      const fund = Math.min(c.value('th_provident_fund'), 10_000 * two);
+      const fund = Math.min(c.value('th_provident_fund'), 10_000 * pair(c));
       const { kept, workCosts, otherCosts } = split(c);
       return Math.max(
         0,
@@ -433,8 +442,8 @@ export const thailand = defineCountry({
         ...family,
       ],
       groups: [
-        { key: 'th_retirement', cap: retirementCap, icon: 'retirement' },
-        { key: 'th_life', cap: lifeCap, icon: 'shield' },
+        { key: 'th_retirement', cap: 500_000 * two, capOf: retirementCap, icon: 'retirement' },
+        { key: 'th_life', cap: 100_000 * two, capOf: lifeCap, icon: 'shield' },
       ],
       joint,
       base: income,
@@ -448,7 +457,13 @@ export const thailand = defineCountry({
         const { others } = split(c);
         const minimum = others >= 120_000 && others * 0.005 > 5_000 ? others * 0.005 : 0;
         const tax = Math.max(scale, minimum);
-        return { chargeable, tax, credits: 0, payable: tax };
+        return {
+          waits: lossOf(c.businessNet) + lossOf(c.rentalNet),
+          chargeable,
+          tax,
+          credits: 0,
+          payable: tax,
+        };
       },
     };
   },

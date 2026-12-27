@@ -8,6 +8,7 @@ import {
   incomeLines,
   incomeQuestion,
   instalment,
+  lossOf,
   RESIDENT,
   statement,
   sum,
@@ -249,6 +250,7 @@ export const vietnam = defineCountry({
         const credits = Math.min(due, c.value('vn_hardship'));
         return {
           apart: Math.max(0, c.businessNet) + Math.max(0, c.rentalNet),
+          waits: lossOf(c.businessNet),
           chargeable,
           tax,
           credits,

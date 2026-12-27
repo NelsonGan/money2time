@@ -206,53 +206,11 @@ describe('a country with its own arithmetic', () => {
     expect(of({ chargeable: 28_000, total: 37_000 })).toEqual([37_000, 0, 9_000, 28_000]);
     // A business loss that may not come off pay, whether the deductions are smaller or larger.
     const loss: [string, number][] = [['business_expense', 9_000]];
-    expect(of({ chargeable: 33_000 }, loss)).toEqual([35_000, 0, 2_000, 33_000]);
-    expect(of({ chargeable: 20_000 }, loss)).toEqual([35_000, 0, 15_000, 20_000]);
-  });
-
-  it('takes a loss off the total only as far as the law lets it count', () => {
-    const rules = country([]);
-    const total = (limit: number) =>
-      estimateTax(
-        {
-          ...rules,
-          compute: (c) => {
-            const counts = Math.min(limit, Math.max(0, -c.rentalNet));
-            return { chargeable: 40_000 - 5_000 - counts, tax: 0, credits: 0, payable: 0 };
-          },
-        },
-        new Map([['rental_expense', 9_000]]),
-        income({ salary: 40_000 }),
-      );
-    expect(total(0)).toMatchObject({ aggregateIncome: 40_000, reliefs: 5_000 });
-    expect(total(3_000)).toMatchObject({ aggregateIncome: 37_000, reliefs: 5_000 });
-    expect(total(9_000)).toMatchObject({ aggregateIncome: 31_000, reliefs: 5_000 });
-  });
-
-  it('counts a loss whole when allowances take what it leaves, and each of two by itself', () => {
-    const allowance = 12_000;
-    const estimate = (salary: number, claims: [string, number][]) =>
-      estimateTax(
-        {
-          ...country([auto('allowance', 'taxes', allowance)]),
-          // A business loss comes off pay, one on rent waits.
-          compute: (c) => ({
-            chargeable: Math.max(0, c.income.salary + c.income.other + c.businessNet - allowance),
-            tax: 0,
-            credits: 0,
-            payable: 0,
-          }),
-        },
-        new Map(claims),
-        income({ salary }),
-      );
-    const small = estimate(15_000, [['business_expense', 10_000]]);
-    expect(small).toMatchObject({ aggregateIncome: 5_000, reliefs: 5_000, chargeableIncome: 0 });
-    const both = estimate(40_000, [
-      ['business_expense', 10_000],
-      ['rental_expense', 4_000],
-    ]);
-    expect(both).toMatchObject({ aggregateIncome: 30_000, chargeableIncome: 18_000 });
+    expect(of({ chargeable: 33_000, waits: 9_000 }, loss)).toEqual([35_000, 0, 2_000, 33_000]);
+    expect(of({ chargeable: 20_000, waits: 9_000 }, loss)).toEqual([35_000, 0, 15_000, 20_000]);
+    // One that may, up to 3,000, and one larger than everything else.
+    expect(of({ chargeable: 28_000, waits: 6_000 }, loss)).toEqual([32_000, 0, 4_000, 28_000]);
+    expect(of({ chargeable: 0 }, [['rental_expense', 50_000]])).toEqual([0, 0, 0, 0]);
   });
 
   it('gives an automatic amount that follows income, and hides one that comes to nothing', () => {

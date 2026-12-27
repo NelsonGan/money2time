@@ -9,6 +9,7 @@ import {
   incomeQuestion,
   instalment,
   interim,
+  lossOf,
   RESIDENT,
   statement,
   sum,
@@ -399,7 +400,14 @@ export const turkiye = defineCountry({
             ? cents(0.05 * cents(onReturn()) * Math.min(1, profit(c) / all))
             : 0,
         );
+        // What the costs of rent take off other income, and not off its own free part.
+        const rentLoss = c.rentalNet < 0 ? rent(c) : c.rentalNet;
         return {
+          waits:
+            rentLoss -
+            c.rentalNet +
+            // Nor does a loss reach wages settled in payroll.
+            (a.declared ? 0 : lossOf(c.businessNet + rentLoss + c.income.other)),
           chargeable: taxable + (a.declared ? 0 : wages(c)),
           tax: due,
           credits: exempt + punctual,

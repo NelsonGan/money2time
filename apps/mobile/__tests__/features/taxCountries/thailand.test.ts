@@ -227,3 +227,19 @@ it('doubles solar and children only once a spouse has income', () => {
     th({ answers: { ...answers, children: 2 }, income: { salary: 1_000_000 } }).taxPayable,
   ).toBe(58_925);
 });
+
+it('gives a couple the second limit of each once both have income', () => {
+  const tax = (claims: Record<string, number>, salary: number, answers = {}, spouse = 0) =>
+    th({
+      answers: { marital: 'married', spouse: 'joint', ...answers },
+      income: { salary, spouse },
+      claims,
+    });
+  expect(tax({ th_life: 200_000 }, 1_000_000).taxPayable).toBe(52_925);
+  expect(tax({ th_thai_esg: 600_000 }, 2_000_000).taxPayable).toBe(232_375);
+  const family = tax({ th_life: 200_000, th_solar: 400_000 }, 1_000_000, { children: 2 });
+  expect(family.taxPayable).toBe(18_450);
+  // The limit life and health cover share doubles too.
+  const both = tax({ th_life: 200_000, th_health: 50_000 }, 1_000_000, {}, 500_000);
+  expect(both.line('th_life').allowed + both.line('th_health').allowed).toBe(200_000);
+});

@@ -10,6 +10,7 @@ import {
   incomeQuestion,
   instalment,
   investment,
+  lossOf,
   RESIDENT,
   statement,
   sum,
@@ -446,6 +447,7 @@ export const sweden = defineCountry({
         ];
         return {
           apart: c.claimed('se_capital') + Math.max(0, c.rentalNet),
+          waits: lossOf(c.businessNet),
           chargeable: income,
           tax: municipal + state,
           credits: used,

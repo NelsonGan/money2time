@@ -10,6 +10,7 @@ import {
   incomeLines,
   incomeQuestion,
   investment,
+  lossOf,
   RESIDENT,
   statement,
   sum,
@@ -322,6 +323,7 @@ export const taiwan = defineCountry({
       const best = options.reduce((low, option) => (option.payable < low.payable ? option : low));
       return {
         apart: best.flat > 0 ? dividends : 0,
+        waits: lossOf(c.businessNet) + lossOf(c.rentalNet),
         chargeable: best.net,
         tax: best.tax,
         credits: Math.round(best.credit),

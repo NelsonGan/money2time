@@ -267,6 +267,11 @@ export const india = defineCountry({
         ? Math.max(0, let_)
         : Math.max(-200_000, let_ - c.value('in_home_loan'));
     };
+    /** A loss in the books comes off rent and other income, never off pay (s. 109). */
+    const besidePay = (c: TaxContext, regime: Regime) => {
+      const all = house(c, regime) + business(c) + c.income.other;
+      return business(c) < 0 ? Math.max(Math.min(0, house(c, regime)), all) : all;
+    };
     /** Gross total income. */
     const total = (c: TaxContext, regime: Regime) =>
       Math.max(
@@ -276,13 +281,7 @@ export const india = defineCountry({
           (regime === 'old'
             ? rentExempt(c) + sum(professional.map((line) => c.value(line.key)))
             : 0) +
-          // A loss in the books comes off rent and other income, never off pay (s. 109).
-          (business(c) < 0
-            ? Math.max(
-                Math.min(0, house(c, regime)),
-                house(c, regime) + business(c) + c.income.other,
-              )
-            : house(c, regime) + business(c) + c.income.other),
+          besidePay(c, regime),
       );
 
     const employerPension = employed
@@ -499,6 +498,8 @@ export const india = defineCountry({
       compute: (c) => {
         const result = best(c);
         return {
+          waits:
+            besidePay(c, result.regime) - (house(c, result.regime) + business(c) + c.income.other),
           chargeable: result.income,
           tax: result.gross,
           credits: result.rebate,

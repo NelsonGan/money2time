@@ -163,6 +163,140 @@ it('has every country once, each with years in order', () => {
   }
 });
 
+/**
+ * What each law does with a loss of 5,000 beside pay of 60,000: it comes `off`
+ * the year's income, or `waits` for later income of its kind. With the answers
+ * that give a row for costs, where the first ones do not.
+ */
+const LOSSES: Record<string, ['business' | 'rental', 'off' | 'waits', object?][]> = {
+  // Small sales (ITAA 1997 div. 35).
+  AU: [
+    ['business', 'waits'],
+    ['rental', 'off'],
+  ],
+  BR: [
+    ['business', 'waits'],
+    ['rental', 'waits'],
+  ],
+  CA: [
+    ['business', 'off'],
+    ['rental', 'off'],
+  ],
+  CN: [['business', 'waits', { trade: 'trader' }]],
+  DK: [
+    ['business', 'off'],
+    ['rental', 'off', { letting: 'other' }],
+  ],
+  FR: [
+    ['business', 'off', { trade: 'books' }],
+    ['rental', 'off', { letting: 'books' }],
+    ['rental', 'waits', { letting: 'furnishedBooks' }],
+  ],
+  DE: [
+    ['business', 'off'],
+    ['rental', 'off'],
+  ],
+  HK: [
+    ['business', 'off'],
+    ['rental', 'waits'],
+  ],
+  // Never off pay (s. 109).
+  IN: [['business', 'waits', { trade: 'books' }]],
+  ID: [['business', 'off', { method: 'books' }]],
+  IE: [
+    ['business', 'off'],
+    ['rental', 'waits'],
+  ],
+  IT: [
+    ['business', 'off', { regime: 'ordinary' }],
+    ['business', 'waits', { regime: 'trade' }],
+  ],
+  JP: [
+    ['business', 'off'],
+    ['rental', 'off'],
+  ],
+  KR: [['business', 'off']],
+  // On rent off other income alone, so not off pay.
+  MX: [
+    ['business', 'waits'],
+    ['rental', 'waits', { letting: 'actual' }],
+  ],
+  // All but the 12.7% of the small-business exemption: see its own test.
+  NL: [],
+  NZ: [
+    ['business', 'off'],
+    ['rental', 'waits'],
+  ],
+  NO: [
+    ['business', 'off'],
+    ['rental', 'off'],
+  ],
+  PH: [
+    ['business', 'waits', { regime: 'itemised' }],
+    ['rental', 'waits', { regime: 'itemised' }],
+  ],
+  PL: [['business', 'waits']],
+  PT: [
+    ['business', 'waits'],
+    ['rental', 'waits'],
+  ],
+  ES: [
+    ['business', 'off'],
+    ['rental', 'off'],
+  ],
+  SE: [['business', 'waits']],
+  TW: [
+    ['business', 'waits'],
+    ['rental', 'waits'],
+  ],
+  TH: [
+    ['business', 'waits'],
+    ['rental', 'waits'],
+  ],
+  // Beside wages that payroll settled.
+  TR: [
+    ['business', 'waits'],
+    ['rental', 'waits', { letting: 'actual' }],
+  ],
+  GB: [
+    ['business', 'off'],
+    ['rental', 'waits'],
+  ],
+  UA: [['business', 'waits', { trade: 'general' }]],
+  US: [
+    ['business', 'off'],
+    ['rental', 'off'],
+  ],
+  VN: [['business', 'waits']],
+};
+
+it('counts a loss in the year’s income as each law does', () => {
+  expect(COUNTRIES.map(({ code }) => code).filter((code) => !LOSSES[code])).toEqual([]);
+  const wrong = COUNTRIES.flatMap((country) => {
+    const unit = MONEY_SCALE[country.currency] ?? 1;
+    const income = { ...EMPTY_INCOME, salary: 60_000 * unit };
+    return (LOSSES[country.code] ?? []).flatMap(([kind, what, more]) => {
+      const answers = {
+        ...country.defaultAnswers(),
+        incomeTypes: ['salary', kind],
+        ...more,
+      };
+      return country.years.flatMap(({ year }) => {
+        const rules = country.rules(year, answers);
+        if (!rules?.lines.some(({ key }) => key === `${kind}_expense`))
+          return [`${country.code} ${year} ${kind}: no row for costs`];
+        const claims = new Map([[`${kind}_expense`, 5_000 * unit]]);
+        const { aggregateIncome } = estimateTax(rules, claims, income);
+        const right = (what === 'off' ? 55_000 : 60_000) * unit;
+        return aggregateIncome === right
+          ? []
+          : [`${country.code} ${year} ${kind}: ${aggregateIncome}, not ${right}`];
+      });
+    });
+  });
+  expect(wrong).toEqual([]);
+});
+
 if (COUNTRIES.length > 0) {
   describe.each(COUNTRIES.map((country) => [country.code, country] as const))(
     '%s',

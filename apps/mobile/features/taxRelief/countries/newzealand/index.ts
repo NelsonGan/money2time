@@ -8,6 +8,7 @@ import {
   incomeLines,
   incomeQuestion,
   instalment,
+  lossOf,
   RESIDENT,
   statement,
   sum,
@@ -191,6 +192,7 @@ export const newZealand = defineCountry({
         const back = c.value('nz_donations') + (a.childcare ? c.value('nz_family_boost') : 0);
         const levy = Math.round(y.acc.rate * Math.min(c.income.salary, y.acc.ceiling) * 100) / 100;
         return {
+          waits: lossOf(c.rentalNet),
           chargeable: income,
           tax: due,
           credits: used + back,

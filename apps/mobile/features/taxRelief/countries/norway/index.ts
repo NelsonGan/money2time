@@ -273,14 +273,17 @@ export const norway = defineCountry({
           0.06 * Math.max(0, pension(c) - second),
       );
     };
-    /** General income: everything less every deduction, before the personal allowance. */
-    const general = (c: TaxContext) =>
+    /** Everything together, a dividend with its raise. */
+    const gathered = (c: TaxContext) =>
       c.income.salary +
       pension(c) +
       profit(c) +
       c.rentalNet +
       c.claimed('no_savings') +
-      DIVIDENDS * c.claimed('no_dividends') -
+      DIVIDENDS * c.claimed('no_dividends');
+    /** General income: everything less every deduction, before the personal allowance. */
+    const general = (c: TaxContext) =>
+      gathered(c) -
       flat(c) -
       sum(
         [...work, ...others]
@@ -343,7 +346,7 @@ export const norway = defineCountry({
           { key: 'no_insurance', amount: insurance },
         ];
         return {
-          total: c.total + (DIVIDENDS - 1) * c.claimed('no_dividends'),
+          total: Math.max(0, gathered(c)),
           chargeable: base,
           tax: incomeTax,
           credits,
