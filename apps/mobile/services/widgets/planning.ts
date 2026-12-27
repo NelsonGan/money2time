@@ -137,9 +137,7 @@ export function buildSavingsHistory({ sums, settings, monthDays, monthCycle }: W
     titleLabel: I18n.t('widgets.saved_in_months', { count: SAVINGS_HISTORY_MONTHS }),
     /** Most recent month first. */
     months,
-    averageRateLabel,
     averageLabel: average === null ? '' : I18n.t('widgets.on_average', { rate: averageRateLabel }),
-    totalSaved,
     totalSavedLabel: `${totalSaved < 0 ? '−' : ''}${figureMoney(totalSaved, symbol)}`,
     totalIsPositive: totalSaved >= 0,
   };
@@ -315,7 +313,6 @@ export function buildBudgets(
       leftWord: isOver
         ? I18n.t('widgets.budget_over')
         : counted('widgets.budget_left_for', daysLeft, locale),
-      daysLeftLabel,
     },
     budgetBreakdown: {
       ...shared,
@@ -325,8 +322,6 @@ export function buildBudgets(
           : period === 'month'
             ? monthName(monthKey, locale)
             : budgetPeriodLabel(period, monthKey, locale, monthCycle),
-      totalSpentLabel: figureMoney(summary?.totalSpent ?? 0, symbol),
-      totalBudgetLabel: totalLabel,
       /** "RM418 left" / "RM20 over". */
       remainingLabel: I18n.t(isOver ? 'widgets.budget_over_line' : 'widgets.budget_left', {
         amount: remaining,
@@ -558,9 +553,7 @@ export function buildGoal(
       icon: null,
       cover: null,
       ratio: 0,
-      percentLabel: '',
       leftLabel: '',
-      savedLabel: '',
       setupLabel,
       url: urlOf(),
     };
@@ -577,13 +570,9 @@ export function buildGoal(
     icon: book.artwork.icon(goal.goalEmoji),
     cover: book.artwork.cover(goal.goalCoverUri),
     ratio: Math.round(ratio * 1000) / 1000,
-    percentLabel: `${Math.floor(ratio * 100)}%`,
     leftLabel: reached
       ? I18n.t('widgets.goal_reached')
       : I18n.t('widgets.goal_to_go', { amount: figureMoney(target - saved, symbol) }),
-    savedLabel: `${figureMoney(saved, symbol)} ${I18n.t('widgets.live.of_total', {
-      total: figureMoney(target, symbol),
-    })}`,
     setupLabel,
     url: urlOf(goal.id),
   };

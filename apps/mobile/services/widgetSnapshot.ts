@@ -60,6 +60,7 @@ export function widgetGalleryKey(settings: UserSettings, now = new Date()): stri
     settings.themeColor,
     settings.weekStartsOn,
     settings.workdayDisplayEnabled,
+    settings.workingHoursPerDay,
     now.getMonth(),
   ].join('|');
 }

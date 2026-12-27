@@ -9,9 +9,13 @@
 # iPhone SE's sizes and --ipad at an iPad mini's, where a layout runs out of room
 # first.
 set -euo pipefail
-cd "$(dirname "$0")/../.."
+mobile=$(cd "$(dirname "$0")/../.." && pwd)
 out=${1:-/tmp/money2time-widgets}
-snapshot=${2:-plugins/widgets/sample.json}
+snapshot=${2:-$mobile/plugins/widgets/sample.json}
+# Paths are given from where this was called, before moving to the app's folder.
+[[ $out = /* ]] || out=$PWD/$out
+[[ $snapshot = /* ]] || snapshot=$PWD/$snapshot
+cd "$mobile"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$out" "$work/pictures"

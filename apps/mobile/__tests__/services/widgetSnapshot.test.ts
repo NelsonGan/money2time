@@ -566,7 +566,7 @@ describe('budget widgets', () => {
       periodBudget({ id: 'm', totalAmount: 1000 }),
     ]);
     expect(budgetRing).toMatchObject({ hasBudget: true, monthKey: '2026-10' });
-    expect(budgetRing.daysLeftLabel).toBe('4 days left'); // 28–31 Oct
+    expect(budgetRing.leftWord).toBe('left for 4 days'); // 28–31 Oct
   });
 
   it('falls back to the running week, counting only its days', () => {
@@ -576,7 +576,7 @@ describe('budget widgets', () => {
     ]);
     expect(budgetRing).toMatchObject({ hasBudget: true, monthKey: '2026-10-26' });
     expect(budgetRing.usageRatio).toBeCloseTo(0.5);
-    expect(budgetRing.daysLeftLabel).toBe('5 days left'); // Wed–Sun
+    expect(budgetRing.leftWord).toBe('left for 5 days'); // Wed–Sun
     expect(budgetBreakdown.monthLabel).toBe('Oct 26 – Nov 1');
   });
 

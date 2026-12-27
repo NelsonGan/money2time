@@ -425,5 +425,5 @@ export function buildSampleWidgetSnapshot(
   settings: UserSettings,
   now?: Date,
 ): Money2TimeWidgetSnapshot {
-  return { ...buildMoney2TimeWidgetSnapshot(sampleWidgetInput(settings, now)), frames: [] };
+  return buildMoney2TimeWidgetSnapshot({ ...sampleWidgetInput(settings, now), daysAhead: false });
 }

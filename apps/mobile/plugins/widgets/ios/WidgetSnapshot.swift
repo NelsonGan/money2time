@@ -123,7 +123,6 @@ struct SavingsHistoryMonthData: Decodable {
 struct SavingsHistoryData: Decodable {
   /// Most recent first.
   let months: [SavingsHistoryMonthData]
-  let averageRateLabel: String
   let totalSavedLabel: String
   let totalIsPositive: Bool
   let titleLabel: String?
@@ -139,7 +138,6 @@ struct BudgetRingData: Decodable {
   let remainingLabel: String
   let captionLabel: String
   let paceRatio: Double
-  let daysLeftLabel: String
   let setupLabel: String
   let budgetUrl: String
   let leftWord: String?
@@ -160,8 +158,6 @@ struct BudgetLineData: Decodable {
 struct BudgetBreakdownData: Decodable {
   let monthLabel: String
   let hasBudget: Bool
-  let totalSpentLabel: String
-  let totalBudgetLabel: String
   let usageRatio: Double
   let isOver: Bool
   let isRunningOut: Bool?
@@ -252,9 +248,7 @@ struct GoalData: Decodable {
   let icon: String?
   let cover: String?
   let ratio: Double
-  let percentLabel: String
   let leftLabel: String
-  let savedLabel: String
   let setupLabel: String
   let url: String
 }

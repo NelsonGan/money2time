@@ -12,6 +12,7 @@ import {
 } from '~/utils/financialMonth';
 import {
   dateFromDayKeyLocal,
+  dayKeyFromIsoLocal,
   formatCompactCurrency,
   formatCompactNumber,
   normalizeMoneyAmount,
@@ -465,7 +466,7 @@ export function categoryUse(
   const uses = new Map<string, number>();
   for (const row of rows) {
     if (row.deletedAt || row.type !== 'expense' || !row.categoryId) continue;
-    if (row.date.slice(0, 10) < since) continue;
+    if (dayKeyFromIsoLocal(row.date) < since) continue;
     const root = rootOf.get(row.categoryId) ?? NO_CATEGORY;
     uses.set(root, (uses.get(root) ?? 0) + 1);
   }

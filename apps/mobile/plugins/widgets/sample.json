@@ -443,9 +443,7 @@
         "hasActivity": true
       }
     ],
-    "averageRateLabel": "29%",
     "averageLabel": "29% on average",
-    "totalSaved": 4626,
     "totalSavedLabel": "$4,626",
     "totalIsPositive": true
   },
@@ -1035,8 +1033,7 @@
     "budgetUrl": "money2time://budget",
     "remainingLabel": "$716",
     "captionLabel": "left of $2,000",
-    "leftWord": "left for 9 days",
-    "daysLeftLabel": "9 days left"
+    "leftWord": "left for 9 days"
   },
   "budgetBreakdown": {
     "monthKey": "2026-12",
@@ -1048,8 +1045,6 @@
     "setupLabel": "Set a monthly budget",
     "budgetUrl": "money2time://budget",
     "monthLabel": "December",
-    "totalSpentLabel": "$1,284",
-    "totalBudgetLabel": "$2,000",
     "remainingLabel": "$716 left",
     "detailLabel": "of $2,000 · 9 days left",
     "categories": [
@@ -1110,9 +1105,7 @@
     "icon": null,
     "cover": "cover-sample-goal-japan.jpg",
     "ratio": 0.62,
-    "percentLabel": "62%",
     "leftLabel": "$1,140 to go",
-    "savedLabel": "$1,860 of $3,000",
     "setupLabel": "Set a savings goal",
     "url": "money2time://goals?id=sample-goal"
   },
