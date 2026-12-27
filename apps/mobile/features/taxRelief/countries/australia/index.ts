@@ -203,7 +203,12 @@ export const australia = defineCountry({
           type: 'counts',
           rows: [
             { key: 'children', copy: 'au_children' },
-            { key: 'uncovered', copy: 'au_uncovered', max: 12 },
+            {
+              key: 'uncovered',
+              copy: 'au_uncovered',
+              max: 12,
+              when: (a) => a.medicare === true,
+            },
           ],
         },
       ],

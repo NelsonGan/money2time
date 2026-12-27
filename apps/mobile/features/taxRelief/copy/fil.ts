@@ -112,7 +112,7 @@ const fil = {
   nl_other_income:
     'Pensiyon ng estado at iba pang pensiyon, mga benepisyo at alimony mula sa partner na natanggap mo; hindi binibilang dito ang health contribution sa alimony. Huwag isama ang ipon at puhunan: hiwalay ang buwis nila, sa box 3.',
   es_other_income:
-    'Mga benepisyo at iba pang kita sa general scale, kasama ang imputed rent ng pangalawang bahay. Sa sahod napupunta ang pensiyon. May sariling row ang interes at dividend.',
+    'Iba pang kita sa general scale, kasama ang imputed rent ng pangalawang bahay. Sa sahod napupunta ang pensiyon o unemployment benefit. May sariling row ang interes at dividend.',
   id_other_income:
     'Royalty, upa sa sasakyan, kita mula sa ibang bansa at iba pang kita sa return mo. Huwag isama ang may final tax, gaya ng interes sa bangko at dividend.',
   ph_other_income:
@@ -130,7 +130,7 @@ const fil = {
   in_other_income:
     'Interes, dividend at family pension bawas ang isang-katlo nito, hanggang ₹25,000 (₹15,000 sa lumang regime). Ang pensiyon mula sa employer mo ay sa sahod napupunta. Huwag isama ang capital gains, lottery at crypto.',
   cn_other_income:
-    'Ang bahaging may buwis ng bayad sa may-akda (56%) at royalty (80%). Huwag isama ang interes at dividend: binubuwisan na ang mga ito sa mismong pinagmulan.',
+    'Ang bahaging may buwis ng bayad sa may-akda (56%) at royalty (80%). Kung “Paupahan” lang ang pinili mo, piliin din ang “Negosyo o freelance” na may “Bayad sa serbisyo”: saka lang mabibilang ang mga claim mo. Huwag isama ang interes at dividend: binubuwisan na ang mga ito sa mismong pinagmulan.',
   nz_other_income:
     'NZ Super, interes, dividend kasama ang imputation credit nila, at bayad sa contractor. Huwag isama ang kita sa PIE at KiwiSaver: hiwalay ang buwis nito.',
   jp_other_income:
@@ -167,6 +167,7 @@ const fil = {
     beats:
       'Nakakatulong kapag lumampas na sa {{amount}} na makukuha mo na rin ang kabuuan ng mga ganitong gastos.',
     estimated: 'Tinatantiya mula sa sahod mo hanggang makapaglagay ka ng totoong halaga.',
+    both: 'Pagsamahin ang sa iyo at sa asawa mo.',
     group: 'Iisang limit na {{cap}} ang pinagsasaluhan ng mga ito.',
     on_return: 'Sa return mo: {{name}}',
     cn_repairs: 'Ibinabawas sa upa bago ang buwis nito.',
@@ -435,7 +436,7 @@ const fil = {
       options: {
         none: 'Walang kita',
         separate: 'Hiwalay mag-file',
-        joint: 'Kasama kong mag-file',
+        joint: 'May kita, kasama kong mag-file',
       },
     },
     th_senior: {
@@ -757,6 +758,12 @@ const fil = {
         no: 'Hindi pa, o ngayong taon',
       },
     },
+    de_spouse_turned_64: {
+      title: 'Anong taon naging 64 ang asawa mo?',
+      options: {
+        no: 'Hindi pa, o ngayong taon',
+      },
+    },
     de_church: {
       title: 'Nagbabayad ka ba ng church tax?',
       options: {
@@ -845,7 +852,8 @@ const fil = {
       info: 'Sa 1 Enero, walang partner (box T).',
     },
     fr_low_tax: {
-      title: 'Mas mababa ba sa €61 ang buwis ng sambahayan mo sa kita noong 2025?',
+      title:
+        'Tumanggap ka ba ng pensiyon noong 2025 at mas mababa sa €61 ang buwis mo sa taong iyon?',
       info: 'Kung oo, nananatili para sa 2026 ang luma at mas mataas na limit ng sampung porsiyentong bawas sa mga pensiyon.',
     },
     fr_raised_alone: {
@@ -889,6 +897,10 @@ const fil = {
     },
     nl_partner_income: {
       title: 'Taunang kita ng partner mo',
+    },
+    pl_partner_pay: {
+      title: 'Taunang sahod ng partner mo',
+      info: 'Bago ang buwis at mga kontribusyon.',
     },
     nl_lower_earner: {
       title: 'Mas mababa ba ang kita mo sa trabaho kaysa sa partner mo?',
@@ -1077,6 +1089,12 @@ const fil = {
         none: 'Wala o wala pang 60%',
       },
     },
+    pt_spouse_disability: {
+      title: 'Certified na disability ng asawa mo',
+      options: {
+        none: 'Wala o wala pang 60%',
+      },
+    },
     pt_family: {
       title: 'Mga tao sa sambahayan mo',
       info: 'Mga anak hanggang 25 na hindi kumikita nang higit sa minimum wage. Mga magulang na kasama mo sa bahay at minimum pension ang tinatanggap.',
@@ -1186,7 +1204,7 @@ const fil = {
     },
     se_work_pension: {
       title: 'Nagbabayad ba ang employer mo ng pensiyon para sa iyo?',
-      info: 'Puwede mo lang ibawas ang sarili mong ipon sa pensiyon kapag wala ka nito.',
+      info: 'Mabibilang lang ang sarili mong ipon sa pensiyon kapag wala ka nito, o kung mula sa kita ng negosyo.',
     },
     se_house_fee: {
       title: 'Property fee ng bahay mo',
@@ -1709,7 +1727,8 @@ const fil = {
     no_special: '12 pataas, nangangailangan ng espesyal na pangangalaga',
     dk_supported: 'Mga anak na nakatira sa ibang lugar na sinusuportahan mo',
     ua_insured: 'Ang asawa, magulang o anak mo na ikaw ang nagbabayad ng life insurance o pensiyon',
-    br_pupils: 'Ikaw at ang mga dependent mong binabayaran mo ang school fee',
+    br_pupils:
+      'Ikaw at ang mga dependent na binabayaran mo ang school fee, pati kung utos ng korte',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
     mx_secondary: 'Secundaria',
@@ -2714,7 +2733,7 @@ const fil = {
     },
     us_se_pension: {
       title: 'SEP IRA',
-      allowed: 'Ang mga bayad mo sa SEP o SIMPLE IRA para sa negosyo mo',
+      allowed: 'Ang mga bayad mo sa SEP IRA para sa negosyo mo',
       not_allowed: 'Roth plan\nMga bayad para sa mga empleyado mo, na gastos ng negosyo',
     },
     us_solo_401k: {
@@ -3154,7 +3173,7 @@ const fil = {
     de_energy: {
       title: 'Energy renovation',
       allowed:
-        'Ang buong gastos sa insulation, bintana o heating: ilagay ito ulit sa bawat isa sa tatlong taon, anim na pitong bahagi nito sa ikatlo\nSarili mong bahay, mahigit 10 taon na',
+        'Ang buong gastos sa insulation, bintana o heating: ilagay ito ulit sa bawat isa sa tatlong taon, anim na pitong bahagi nito sa ikatlo, hanggang €171,428\nSarili mong bahay, mahigit 10 taon na',
       not_allowed: 'Bahay na pinapaupahan mo\nGawaing may public subsidy',
     },
     de_energy_2027: {
@@ -4731,9 +4750,9 @@ const fil = {
     },
     de_riester: {
       title: 'Riester contract',
-      allowed: 'Ang sarili mong bayad, hindi kasama ang state allowance',
-      not_allowed:
-        'Kontratang pinirmahan simula 2027\nKontratang walang certificate\nAng basic pension (Rürup)',
+      allowed:
+        'Ang sarili mong bayad, hindi kasama ang state allowance\nKontrata bago ang 2027: iba ang limit ng mga mas bago, at hindi kinukuwenta rito',
+      not_allowed: 'Kontratang walang certificate\nAng basic pension (Rürup)',
     },
     pl_internet_last: {
       title: 'Internet, ikalawang taon',
@@ -4856,6 +4875,13 @@ const fil = {
       not_allowed:
         'Gasolina, transportasyon at parking, maliban kung sales representative ka\nKagamitan at leasing\nPersonal na gastos',
     },
+    fr_rental_expense: {
+      title: 'Gastos sa paupahan',
+      allowed:
+        'Pagkukumpuni, pagpapaganda ng bahay, insurance, property tax at fee ng agent\nInteres ng loan, hanggang sa kaya ng upa',
+      not_allowed:
+        'Interes ng loan na lampas sa upa: maghihintay ito ng susunod na upa\nPagtatayo o pagpapalaki\nMga bayad sa mismong loan',
+    },
     br_rental_expense: {
       title: 'Gastos sa paupahan',
       allowed:
@@ -4883,7 +4909,7 @@ const fil = {
     no_rental_income: {
       title: 'Upa',
       allowed:
-        'Upa mula sa property na hindi mo tinitirhan\nMaikling pagpapaupa ng sarili mong bahay o holiday home, wala pang 30 araw: ilagay ang 85% ng lampas sa 15,000 kr',
+        'Upa mula sa property na hindi mo tinitirhan\nMaikling pagpapaupa ng sarili mong bahay o holiday home, wala pang 30 araw: ilagay ang 85% ng lampas sa 15,000 kr, at walang gastos',
       not_allowed:
         'Bahagi ng sarili mong bahay na mas matagal na pinapaupahan, kung ginagamit mo ang hindi bababa sa kalahati ng bahay: walang buwis ito',
     },

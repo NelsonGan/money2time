@@ -706,6 +706,7 @@
     "ca_caregiver": "Bedrag voor mantelzorger",
     "any_business_income": "Bedrijfsinkomsten",
     "br_business_expense": "Bedrijfskosten",
+    "fr_rental_expense": "Verhuurkosten",
     "br_rental_expense": "Verhuurkosten",
     "tr_business_income": "Bedrijfsinkomsten",
     "tr_rental_expense": "Verhuurkosten",
@@ -1720,7 +1721,7 @@
       "notAllowed": "Maanden waarin je een regeling via je werk kon nemen"
     },
     "us_se_pension": {
-      "allowed": "Je betalingen aan een SEP of SIMPLE IRA voor je bedrijf",
+      "allowed": "Je betalingen aan een SEP IRA voor je bedrijf",
       "notAllowed": "Een Roth-regeling\nBetalingen voor je werknemers: dat zijn bedrijfskosten"
     },
     "us_solo_401k": {
@@ -2068,7 +2069,7 @@
       "notAllowed": "Materialen en nieuwbouw\nWerk met overheidssubsidie"
     },
     "de_energy": {
-      "allowed": "De volledige kosten van isolatie, ramen of verwarming: voer ze in elk van de drie jaar opnieuw in, in het derde jaar zes zevende ervan\nJe eigen woning, ouder dan 10 jaar",
+      "allowed": "De volledige kosten van isolatie, ramen of verwarming: voer ze in elk van de drie jaar opnieuw in, in het derde jaar zes zevende ervan, hoogstens € 171.428\nJe eigen woning, ouder dan 10 jaar",
       "notAllowed": "Een woning die je verhuurt\nWerk met overheidssubsidie"
     },
     "de_energy_2027": {
@@ -3304,8 +3305,8 @@
       "notAllowed": "Je eigen kosten, die een eigen rij hebben"
     },
     "de_riester": {
-      "allowed": "Je eigen betalingen, zonder de staatstoelagen",
-      "notAllowed": "Een contract dat vanaf 2027 is gesloten\nEen contract zonder certificaat\nDe basisrente (Rürup)"
+      "allowed": "Je eigen betalingen, zonder de staatstoelagen\nEen contract van vóór 2027: voor nieuwere gelden andere limieten, die hier niet worden berekend",
+      "notAllowed": "Een contract zonder certificaat\nDe basisrente (Rürup)"
     },
     "pl_internet_last": {
       "allowed": "Internet thuis of mobiel op een rekening, als je het voor het eerst voor 2026 claimde",
@@ -3399,6 +3400,10 @@
       "allowed": "Huur, stroom, telefoon, benodigdheden en personeel voor je werk",
       "notAllowed": "Brandstof, vervoer en parkeren, tenzij je handelsvertegenwoordiger bent\nApparatuur en leasing\nPrivé-uitgaven"
     },
+    "fr_rental_expense": {
+      "allowed": "Reparaties, verbeteringen aan een woning, verzekering, onroerendgoedbelasting en makelaarskosten\nRente op de lening, voor zover de huur die dekt",
+      "notAllowed": "Rente boven de huur: die wacht op latere huur\nBouwen of uitbreiden\nAflossingen op de lening zelf"
+    },
     "br_rental_expense": {
       "allowed": "Onroerendgoedbelasting (IPTU) en bijdragen aan de vereniging van eigenaren die je betaalde\nKosten van makelaar, platform en inning van de huur",
       "notAllowed": "Reparaties, verzekering en verbeteringen\nRente en aflossingen op leningen"
@@ -3416,7 +3421,7 @@
       "notAllowed": "Privé-uitgaven\nBoetes"
     },
     "no_rental_income": {
-      "allowed": "Huur van een pand waarin je niet woont\nKorte verhuur van je eigen woning of vakantiehuis, minder dan 30 dagen: vul 85% in van wat boven 15.000 kr komt",
+      "allowed": "Huur van een pand waarin je niet woont\nKorte verhuur van je eigen woning of vakantiehuis, minder dan 30 dagen: vul 85% in van wat boven 15.000 kr komt, zonder kosten",
       "notAllowed": "Een deel van je eigen woning dat je langer verhuurt, als je zelf minstens de helft gebruikt: dat is belastingvrij"
     },
     "any_rental_income": {

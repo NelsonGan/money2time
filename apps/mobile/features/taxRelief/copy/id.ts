@@ -112,7 +112,7 @@ const id = {
   nl_other_income:
     'Pensiun dari negara dan sumber lain, tunjangan, serta nafkah dari pasangan yang Anda terima. Iuran kesehatan atas nafkah tidak dihitung di sini. Jangan masukkan tabungan dan investasi karena pajaknya terpisah di kotak 3.',
   es_other_income:
-    'Tunjangan dan penghasilan lain pada tarif umum, dengan nilai sewa imputasi rumah kedua. Pensiun masuk ke gaji. Bunga dan dividen punya baris sendiri.',
+    'Penghasilan lain pada tarif umum, dengan nilai sewa imputasi rumah kedua. Pensiun atau tunjangan pengangguran masuk ke gaji. Bunga dan dividen punya baris sendiri.',
   id_other_income:
     'Royalti, sewa kendaraan, penghasilan dari luar negeri, dan penghasilan lain di SPT Anda. Jangan masukkan penghasilan yang dikenai PPh final, seperti bunga bank dan dividen.',
   ph_other_income:
@@ -130,7 +130,7 @@ const id = {
   in_other_income:
     'Bunga, dividen, dan pensiun keluarga dikurangi sepertiganya, maksimal ₹25.000 (₹15.000 pada rezim lama). Pensiun dari pemberi kerja masuk ke gaji. Jangan masukkan keuntungan modal, lotre, dan kripto.',
   cn_other_income:
-    'Bagian honor penulis (56%) dan royalti (80%) yang kena pajak. Jangan masukkan bunga dan dividen karena pajaknya dipotong langsung oleh pembayar.',
+    'Bagian honor penulis (56%) dan royalti (80%) yang kena pajak. Jika Anda hanya memilih “Sewa”, pilih juga “Usaha atau pekerjaan lepas” dengan “Imbalan jasa”: baru setelah itu klaim Anda dihitung. Jangan masukkan bunga dan dividen karena pajaknya dipotong langsung oleh pembayar.',
   nz_other_income:
     'NZ Super, bunga, dividen beserta kredit imputasinya, dan gaji kontraktor. Jangan masukkan penghasilan PIE dan KiwiSaver: pajaknya dipisah.',
   jp_other_income:
@@ -169,6 +169,7 @@ const id = {
     beats:
       'Baru menghemat pajak jika total biaya sejenis melebihi pengurangan otomatis sebesar {{amount}}.',
     estimated: 'Diperkirakan dari gaji Anda sampai Anda memasukkan angka sebenarnya.',
+    both: 'Jumlahkan milik Anda dan pasangan.',
     group: 'Batas gabungannya {{cap}}.',
     on_return: 'Di SPT Anda: {{name}}',
     cn_repairs: 'Mengurangi penghasilan sewa sebelum pajaknya dihitung.',
@@ -436,7 +437,7 @@ const id = {
       options: {
         none: 'Tidak berpenghasilan',
         separate: 'Melapor terpisah',
-        joint: 'Melapor bersama saya',
+        joint: 'Punya penghasilan, melapor bersama saya',
       },
     },
     th_senior: {
@@ -758,6 +759,12 @@ const id = {
         no: 'Belum, atau tahun ini',
       },
     },
+    de_spouse_turned_64: {
+      title: 'Pada tahun berapa pasangan Anda berusia 64 tahun?',
+      options: {
+        no: 'Belum, atau tahun ini',
+      },
+    },
     de_church: {
       title: 'Apakah Anda membayar pajak gereja?',
       options: {
@@ -846,7 +853,7 @@ const id = {
       info: 'Tanpa pasangan pada 1 Januari (kotak T).',
     },
     fr_low_tax: {
-      title: 'Apakah pajak rumah tangga Anda atas penghasilan 2025 di bawah €61?',
+      title: 'Apakah Anda menerima pensiun pada 2025 dan pajak Anda tahun itu di bawah €61?',
       info: 'Jika ya, pengurangan sepuluh persen untuk pensiun tetap memakai batas lama yang lebih tinggi untuk 2026.',
     },
     fr_raised_alone: {
@@ -890,6 +897,10 @@ const id = {
     },
     nl_partner_income: {
       title: 'Penghasilan tahunan pasangan',
+    },
+    pl_partner_pay: {
+      title: 'Gaji setahun pasangan Anda',
+      info: 'Sebelum pajak dan iuran.',
     },
     nl_lower_earner: {
       title: 'Apakah penghasilan kerja Anda lebih rendah dari pasangan?',
@@ -1078,6 +1089,12 @@ const id = {
         none: 'Tidak ada atau di bawah 60%',
       },
     },
+    pt_spouse_disability: {
+      title: 'Disabilitas pasangan sesuai surat keterangan',
+      options: {
+        none: 'Tidak ada atau di bawah 60%',
+      },
+    },
     pt_family: {
       title: 'Anggota keluarga Anda',
       info: 'Anak hingga usia 25 tahun dengan penghasilan maksimal sebesar upah minimum. Orang tua yang tinggal bersama Anda dan menerima pensiun minimum.',
@@ -1187,7 +1204,7 @@ const id = {
     },
     se_work_pension: {
       title: 'Apakah pemberi kerja membayar iuran pensiun untuk Anda?',
-      info: 'Anda hanya bisa mengurangi penghasilan dengan tabungan pensiun sendiri jika tidak ada iuran dari pemberi kerja.',
+      info: 'Tabungan pensiun Anda sendiri hanya dihitung jika tidak ada iuran dari pemberi kerja, atau jika berasal dari laba usaha.',
     },
     se_house_fee: {
       title: 'Iuran properti rumah Anda',
@@ -1712,7 +1729,8 @@ const id = {
     no_special: 'Usia 12 tahun ke atas, perlu perawatan khusus',
     dk_supported: 'Anak yang tinggal terpisah dan Anda nafkahi',
     ua_insured: 'Pasangan, orang tua, atau anak yang asuransi jiwa atau pensiunnya Anda bayar',
-    br_pupils: 'Anda dan tanggungan Anda yang biaya sekolahnya Anda bayar',
+    br_pupils:
+      'Anda dan tanggungan yang biaya sekolahnya Anda bayar, termasuk atas perintah pengadilan',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
     mx_secondary: 'Secundaria',
@@ -2722,7 +2740,7 @@ const id = {
     },
     us_se_pension: {
       title: 'SEP IRA',
-      allowed: 'Setoran Anda ke SEP IRA atau SIMPLE IRA untuk usaha Anda',
+      allowed: 'Setoran Anda ke SEP IRA untuk usaha Anda',
       not_allowed: 'Program Roth\nSetoran untuk karyawan Anda, yang termasuk biaya usaha',
     },
     us_solo_401k: {
@@ -3165,7 +3183,7 @@ const id = {
     de_energy: {
       title: 'Renovasi energi',
       allowed:
-        'Seluruh biaya isolasi, jendela, atau pemanas: masukkan lagi setiap tahun selama tiga tahun, enam per tujuh darinya pada tahun ketiga\nRumah Anda sendiri, berusia lebih dari 10 tahun',
+        'Seluruh biaya isolasi, jendela, atau pemanas: masukkan lagi setiap tahun selama tiga tahun, enam per tujuh darinya pada tahun ketiga, paling banyak €171.428\nRumah Anda sendiri, berusia lebih dari 10 tahun',
       not_allowed: 'Rumah yang Anda sewakan\nPekerjaan dengan subsidi pemerintah',
     },
     de_energy_2027: {
@@ -4741,9 +4759,9 @@ const id = {
     },
     de_riester: {
       title: 'Kontrak Riester',
-      allowed: 'Setoran Anda sendiri, tanpa tunjangan negara',
-      not_allowed:
-        'Kontrak yang ditandatangani mulai 2027\nKontrak tanpa sertifikat\nPensiun dasar (Rürup)',
+      allowed:
+        'Setoran Anda sendiri, tanpa tunjangan negara\nKontrak dari sebelum 2027: yang lebih baru punya batas lain dan tidak dihitung di sini',
+      not_allowed: 'Kontrak tanpa sertifikat\nPensiun dasar (Rürup)',
     },
     pl_internet_last: {
       title: 'Internet, tahun kedua',
@@ -4867,6 +4885,13 @@ const id = {
       not_allowed:
         'Bahan bakar, transportasi, dan parkir, kecuali Anda perwakilan penjualan\nPeralatan dan leasing\nPengeluaran pribadi',
     },
+    fr_rental_expense: {
+      title: 'Biaya properti sewaan',
+      allowed:
+        'Perbaikan, peningkatan rumah, asuransi, pajak properti, dan biaya agen\nBunga pinjaman, sejauh tertutup uang sewa',
+      not_allowed:
+        'Bunga pinjaman di atas uang sewa: menunggu sewa berikutnya\nMembangun atau memperluas\nCicilan pokok pinjaman',
+    },
     br_rental_expense: {
       title: 'Biaya properti sewaan',
       allowed:
@@ -4896,7 +4921,7 @@ const id = {
     no_rental_income: {
       title: 'Sewa',
       allowed:
-        'Sewa dari properti yang tidak Anda tempati\nSewa jangka pendek rumah sendiri atau rumah liburan, di bawah 30 hari: masukkan 85% dari jumlah di atas 15.000 kr',
+        'Sewa dari properti yang tidak Anda tempati\nSewa jangka pendek rumah sendiri atau rumah liburan, di bawah 30 hari: masukkan 85% dari jumlah di atas 15.000 kr, tanpa biaya',
       not_allowed:
         'Bagian rumah sendiri yang disewakan lebih lama, jika Anda memakai minimal separuh rumah itu: bebas pajak',
     },

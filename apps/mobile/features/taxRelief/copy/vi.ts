@@ -110,7 +110,7 @@ const vi = {
   nl_other_income:
     'Lương hưu nhà nước và khác, trợ cấp và tiền cấp dưỡng từ bạn đời mà bạn nhận; khoản đóng góp y tế trên tiền cấp dưỡng không tính ở đây. Không khai tiền tiết kiệm và đầu tư: các khoản này tính thuế riêng, ở ô 3.',
   es_other_income:
-    'Trợ cấp và thu nhập khác theo biểu chung, kèm tiền thuê quy đổi của nhà ở thứ hai. Lương hưu khai ở mục lương. Lãi và cổ tức có dòng riêng.',
+    'Thu nhập khác theo biểu chung, kèm tiền thuê quy đổi của nhà ở thứ hai. Lương hưu hoặc trợ cấp thất nghiệp khai ở mục lương. Lãi và cổ tức có dòng riêng.',
   id_other_income:
     'Tiền bản quyền, tiền cho thuê xe, thu nhập từ nước ngoài và thu nhập khác trên tờ khai. Bỏ qua các khoản đã nộp thuế dứt điểm như lãi ngân hàng và cổ tức.',
   ph_other_income:
@@ -128,7 +128,7 @@ const vi = {
   in_other_income:
     'Tiền lãi, cổ tức và trợ cấp tuất trừ một phần ba, tối đa ₹25.000 (₹15.000 theo chế độ cũ). Lương hưu do nơi làm việc chi trả khai ở mục lương. Bỏ qua lãi vốn, trúng xổ số và tiền mã hóa.',
   cn_other_income:
-    'Phần chịu thuế của nhuận bút (56%) và tiền bản quyền (80%). Bỏ qua tiền lãi và cổ tức vì đã tính thuế tại nguồn.',
+    'Phần chịu thuế của nhuận bút (56%) và tiền bản quyền (80%). Nếu chỉ chọn “Cho thuê”, hãy chọn thêm “Kinh doanh hoặc làm tự do” với “Thù lao dịch vụ”: chỉ khi đó các khoản giảm trừ mới được tính. Bỏ qua tiền lãi và cổ tức vì đã tính thuế tại nguồn.',
   nz_other_income:
     'NZ Super, lãi, cổ tức kèm khoản giảm thuế từ cổ tức của chúng, và thu nhập nhà thầu. Không khai thu nhập PIE và KiwiSaver: tính thuế riêng.',
   jp_other_income:
@@ -165,6 +165,7 @@ const vi = {
     beats:
       'Bạn chỉ được lợi khi tổng các chi phí này vượt mức {{amount}} bạn mặc nhiên được giảm trừ.',
     estimated: 'Ước tính theo lương cho đến khi bạn nhập số thực tế.',
+    both: 'Cộng số tiền của bạn và của vợ/chồng.',
     group: 'Các khoản này dùng chung hạn mức {{cap}}.',
     on_return: 'Trên tờ khai: {{name}}',
     cn_repairs: 'Trừ vào tiền thuê trước khi tính thuế.',
@@ -424,7 +425,7 @@ const vi = {
       options: {
         none: 'Không có thu nhập',
         separate: 'Khai riêng',
-        joint: 'Khai chung với tôi',
+        joint: 'Có thu nhập, khai chung với tôi',
       },
     },
     th_senior: {
@@ -746,6 +747,12 @@ const vi = {
         no: 'Chưa, hoặc trong năm nay',
       },
     },
+    de_spouse_turned_64: {
+      title: 'Vợ/chồng bạn tròn 64 tuổi vào năm nào?',
+      options: {
+        no: 'Chưa, hoặc trong năm nay',
+      },
+    },
     de_church: {
       title: 'Bạn có đóng thuế nhà thờ không?',
       options: {
@@ -834,7 +841,7 @@ const vi = {
       info: 'Không sống cùng bạn đời vào ngày 1/1 (ô T).',
     },
     fr_low_tax: {
-      title: 'Thuế của hộ bạn trên thu nhập năm 2025 có dưới €61 không?',
+      title: 'Năm 2025 bạn có nhận lương hưu và thuế năm đó dưới €61 không?',
       info: 'Nếu có, khoản giảm trừ 10% cho lương hưu vẫn giữ hạn mức cũ cao hơn trong năm 2026.',
     },
     fr_raised_alone: {
@@ -878,6 +885,10 @@ const vi = {
     },
     nl_partner_income: {
       title: 'Thu nhập năm của bạn đời',
+    },
+    pl_partner_pay: {
+      title: 'Lương cả năm của bạn đời',
+      info: 'Trước thuế và các khoản đóng góp.',
     },
     nl_lower_earner: {
       title: 'Thu nhập từ công việc của bạn thấp hơn bạn đời?',
@@ -1066,6 +1077,12 @@ const vi = {
         none: 'Không có hoặc dưới 60%',
       },
     },
+    pt_spouse_disability: {
+      title: 'Mức khuyết tật được chứng nhận của vợ/chồng',
+      options: {
+        none: 'Không có hoặc dưới 60%',
+      },
+    },
     pt_family: {
       title: 'Thành viên trong hộ',
       info: 'Con từ 25 tuổi trở xuống có thu nhập không quá lương tối thiểu. Cha mẹ sống cùng bạn và hưởng lương hưu tối thiểu.',
@@ -1175,7 +1192,7 @@ const vi = {
     },
     se_work_pension: {
       title: 'Nơi làm việc có đóng quỹ hưu trí cho bạn không?',
-      info: 'Chỉ khi nơi làm việc không đóng, bạn mới được giảm trừ tiền tự tiết kiệm hưu trí.',
+      info: 'Tiền bạn tự tiết kiệm hưu trí chỉ được tính khi nơi làm việc không đóng, hoặc khi trích từ lợi nhuận kinh doanh.',
     },
     se_house_fee: {
       title: 'Phí bất động sản của nhà bạn',
@@ -1699,7 +1716,7 @@ const vi = {
     no_special: 'Từ 12 tuổi, cần chăm sóc đặc biệt',
     dk_supported: 'Con sống nơi khác được bạn cấp dưỡng',
     ua_insured: 'Vợ/chồng, cha mẹ hoặc con mà bạn đóng bảo hiểm nhân thọ hoặc lương hưu',
-    br_pupils: 'Bạn và những người phụ thuộc mà bạn đóng học phí',
+    br_pupils: 'Bạn và những người phụ thuộc mà bạn đóng học phí, kể cả theo lệnh tòa',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
     mx_secondary: 'Secundaria',
@@ -2682,7 +2699,7 @@ const vi = {
     },
     us_se_pension: {
       title: 'SEP IRA',
-      allowed: 'Tiền bạn đóng vào SEP IRA hoặc SIMPLE IRA cho việc kinh doanh của mình',
+      allowed: 'Tiền bạn đóng vào SEP IRA cho việc kinh doanh của mình',
       not_allowed: 'Chương trình Roth\nTiền đóng cho nhân viên: đó là chi phí kinh doanh',
     },
     us_solo_401k: {
@@ -3119,7 +3136,7 @@ const vi = {
     de_energy: {
       title: 'Cải tạo tiết kiệm năng lượng',
       allowed:
-        'Toàn bộ chi phí cách nhiệt, cửa sổ hoặc hệ thống sưởi: khai lại trong từng năm của ba năm, sáu phần bảy trong năm thứ ba\nNhà của chính bạn, trên 10 năm tuổi',
+        'Toàn bộ chi phí cách nhiệt, cửa sổ hoặc hệ thống sưởi: khai lại trong từng năm của ba năm, sáu phần bảy trong năm thứ ba, tối đa €171.428\nNhà của chính bạn, trên 10 năm tuổi',
       not_allowed: 'Nhà bạn cho thuê\nCông việc được nhà nước trợ cấp',
     },
     de_energy_2027: {
@@ -4672,8 +4689,9 @@ const vi = {
     },
     de_riester: {
       title: 'Hợp đồng Riester',
-      allowed: 'Khoản bạn tự đóng, không tính trợ cấp nhà nước',
-      not_allowed: 'Hợp đồng ký từ năm 2027\nHợp đồng không có chứng nhận\nHưu trí cơ bản (Rürup)',
+      allowed:
+        'Khoản bạn tự đóng, không tính trợ cấp nhà nước\nHợp đồng trước năm 2027: hợp đồng mới hơn có hạn mức khác, không tính ở đây',
+      not_allowed: 'Hợp đồng không có chứng nhận\nHưu trí cơ bản (Rürup)',
     },
     pl_internet_last: {
       title: 'Internet, năm thứ hai',
@@ -4795,6 +4813,13 @@ const vi = {
       not_allowed:
         'Nhiên liệu, đi lại và đỗ xe, trừ khi bạn là đại diện bán hàng\nThiết bị và thuê tài chính\nChi tiêu cá nhân',
     },
+    fr_rental_expense: {
+      title: 'Chi phí cho thuê',
+      allowed:
+        'Sửa chữa, cải tạo nhà ở, bảo hiểm, thuế bất động sản và phí môi giới\nLãi vay, trong phạm vi tiền thuê đủ trả',
+      not_allowed:
+        'Lãi vay vượt tiền thuê: để trừ vào tiền thuê sau này\nXây mới hoặc mở rộng\nTiền gốc trả cho chính khoản vay',
+    },
     br_rental_expense: {
       title: 'Chi phí cho thuê',
       allowed:
@@ -4823,7 +4848,7 @@ const vi = {
     no_rental_income: {
       title: 'Thu nhập cho thuê',
       allowed:
-        'Tiền thuê từ bất động sản bạn không ở\nCho thuê ngắn ngày nhà bạn ở hoặc nhà nghỉ, dưới 30 ngày: nhập 85% của phần vượt 15.000 kr',
+        'Tiền thuê từ bất động sản bạn không ở\nCho thuê ngắn ngày nhà bạn ở hoặc nhà nghỉ, dưới 30 ngày: nhập 85% của phần vượt 15.000 kr, không nhập chi phí',
       not_allowed:
         'Cho thuê dài hạn một phần nhà bạn ở, khi bạn vẫn dùng ít nhất một nửa: được miễn thuế',
     },

@@ -706,6 +706,7 @@
     "ca_caregiver": "Caregiver amount",
     "any_business_income": "Företagsinkomst",
     "br_business_expense": "Företagskostnader",
+    "fr_rental_expense": "Uthyrningskostnader",
     "br_rental_expense": "Uthyrningskostnader",
     "tr_business_income": "Företagsinkomst",
     "tr_rental_expense": "Uthyrningskostnader",
@@ -1720,7 +1721,7 @@
       "notAllowed": "Månader då en försäkring via jobbet var öppen för dig"
     },
     "us_se_pension": {
-      "allowed": "Dina inbetalningar till en SEP eller SIMPLE IRA för ditt företag",
+      "allowed": "Dina inbetalningar till en SEP IRA för ditt företag",
       "notAllowed": "En Roth-plan\nInbetalningar för dina anställda: de är en företagskostnad"
     },
     "us_solo_401k": {
@@ -2068,7 +2069,7 @@
       "notAllowed": "Material och nybyggnad\nArbete med offentliga bidrag"
     },
     "de_energy": {
-      "allowed": "Hela kostnaden för isolering, fönster eller uppvärmning: ange den igen under vart och ett av de tre åren, sex sjundedelar av den under det tredje\nDitt eget hem, över 10 år gammalt",
+      "allowed": "Hela kostnaden för isolering, fönster eller uppvärmning: ange den igen under vart och ett av de tre åren, sex sjundedelar av den under det tredje, högst 171 428 €\nDitt eget hem, över 10 år gammalt",
       "notAllowed": "En bostad du hyr ut\nArbete med offentliga bidrag"
     },
     "de_energy_2027": {
@@ -3304,8 +3305,8 @@
       "notAllowed": "Dina egna kostnader, som har egna rader"
     },
     "de_riester": {
-      "allowed": "Dina egna inbetalningar, utan de statliga tilläggen",
-      "notAllowed": "Ett avtal som tecknats från 2027\nEtt avtal utan certifikat\nGrundpensionen (Rürup)"
+      "allowed": "Dina egna inbetalningar, utan de statliga tilläggen\nEtt avtal från före 2027: nyare har andra gränser, som inte räknas ut här",
+      "notAllowed": "Ett avtal utan certifikat\nGrundpensionen (Rürup)"
     },
     "pl_internet_last": {
       "allowed": "Internet hemma eller i mobilen enligt en räkning, om du först yrkade det för 2026",
@@ -3399,6 +3400,10 @@
       "allowed": "Hyra, el, telefon, förnödenheter och personal för ditt arbete",
       "notAllowed": "Bränsle, transport och parkering, om du inte är handelsrepresentant\nUtrustning och leasing\nPrivata utgifter"
     },
+    "fr_rental_expense": {
+      "allowed": "Reparationer, förbättringar av en bostad, försäkring, fastighetsskatt och mäklararvoden\nLåneränta, så långt hyran täcker den",
+      "notAllowed": "Låneränta över hyran: den väntar på senare hyra\nNybygge eller utbyggnad\nAmorteringar på själva lånet"
+    },
     "br_rental_expense": {
       "allowed": "Fastighetsskatt (IPTU) och föreningsavgifter som du betalat\nAvgifter för mäklare, plattform och inkassering av hyran",
       "notAllowed": "Reparationer, försäkring och förbättringar\nRänta och amorteringar på lån"
@@ -3416,7 +3421,7 @@
       "notAllowed": "Privata utgifter\nBöter"
     },
     "no_rental_income": {
-      "allowed": "Hyra från en fastighet du inte bor i\nKorttidsuthyrning av din egen bostad eller fritidsbostad, under 30 dagar: ange 85% av det som överstiger 15 000 kr",
+      "allowed": "Hyra från en fastighet du inte bor i\nKorttidsuthyrning av din egen bostad eller fritidsbostad, under 30 dagar: ange 85% av det som överstiger 15 000 kr, och inga kostnader",
       "notAllowed": "En del av din egen bostad som hyrs ut längre, om du själv använder minst hälften: det är skattefritt"
     },
     "any_rental_income": {

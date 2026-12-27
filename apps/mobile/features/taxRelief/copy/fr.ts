@@ -111,7 +111,7 @@ const fr = {
   nl_other_income:
     'Pensions publiques et autres pensions, prestations et pension alimentaire de votre partenaire que vous avez reçues ; la cotisation santé sur la pension alimentaire n’est pas comptée ici. Excluez l’épargne et les placements : ils sont imposés séparément, dans la case 3.',
   es_other_income:
-    'Prestations et autres revenus soumis au barème général, y compris la valeur locative imputée d’une résidence secondaire. Indiquez votre pension dans les salaires. Les intérêts et dividendes ont une ligne dédiée.',
+    'Autres revenus soumis au barème général, y compris la valeur locative imputée d’une résidence secondaire. Indiquez votre pension ou vos allocations chômage dans les salaires. Les intérêts et dividendes ont une ligne dédiée.',
   id_other_income:
     'Redevances, location de véhicules, revenus de l’étranger et autres revenus à déclarer. Excluez les revenus déjà imposés à titre définitif, comme les intérêts bancaires et les dividendes.',
   ph_other_income:
@@ -129,7 +129,7 @@ const fr = {
   in_other_income:
     'Intérêts, dividendes et pension de famille moins un tiers, jusqu’à 25 000 ₹ (15 000 ₹ dans l’ancien régime). Une pension de votre employeur va dans le salaire. Excluez plus-values, gains de loterie et cryptomonnaies.',
   cn_other_income:
-    'Part imposable des droits d’auteur (56 %) et des redevances (80 %). Excluez les intérêts et dividendes, imposés à la source.',
+    'Part imposable des droits d’auteur (56 %) et des redevances (80 %). Si vous n’avez choisi que « Location », choisissez aussi « Activité ou freelance » avec « Rémunération de services » : vos allègements ne comptent qu’à cette condition. Excluez les intérêts et dividendes, imposés à la source.',
   nz_other_income:
     'NZ Super, intérêts, dividendes avec leurs crédits d’impôt et rémunérations de prestataire. Excluez les revenus PIE et KiwiSaver, imposés séparément.',
   jp_other_income:
@@ -165,6 +165,7 @@ const fr = {
     each_person: 'Le plafond s’applique par personne. Excluez tout dépassement pour chacune.',
     beats: 'Vous y gagnez dès que le total de ces frais dépasse les {{amount}} accordés d’office.',
     estimated: 'Estimation basée sur votre salaire jusqu’à ce que vous saisissiez le montant réel.',
+    both: 'Additionnez votre montant et celui de votre conjoint.',
     group: 'Ces allègements partagent un plafond de {{cap}}.',
     on_return: 'Sur votre déclaration : {{name}}',
     cn_repairs: 'Se déduit des loyers avant leur imposition.',
@@ -439,7 +440,7 @@ const fr = {
       options: {
         none: 'Sans revenus',
         separate: 'Déclare séparément',
-        joint: 'Déclare avec moi',
+        joint: 'A des revenus, déclare avec moi',
       },
     },
     th_senior: {
@@ -763,6 +764,12 @@ const fr = {
         no: 'Pas encore, ou cette année',
       },
     },
+    de_spouse_turned_64: {
+      title: 'En quelle année votre conjoint a-t-il eu 64 ans ?',
+      options: {
+        no: 'Pas encore, ou cette année',
+      },
+    },
     de_church: {
       title: 'Payez-vous l’impôt cultuel ?',
       options: {
@@ -851,7 +858,8 @@ const fr = {
       info: 'Au 1er janvier, sans vivre en couple (case T).',
     },
     fr_low_tax: {
-      title: 'L’impôt de votre foyer sur les revenus de 2025 était-il inférieur à 61 € ?',
+      title:
+        'Avez-vous perçu une pension en 2025, avec moins de 61 € d’impôt pour cette année-là ?',
       info: 'L’abattement de 10 % sur les pensions garde alors pour 2026 son ancien plafond, plus élevé.',
     },
     fr_raised_alone: {
@@ -895,6 +903,10 @@ const fr = {
     },
     nl_partner_income: {
       title: 'Revenus annuels de votre partenaire',
+    },
+    pl_partner_pay: {
+      title: 'Salaire annuel de votre partenaire',
+      info: 'Avant impôt et cotisations.',
     },
     nl_lower_earner: {
       title: 'Gagnez-vous moins par votre travail que votre partenaire ?',
@@ -1083,6 +1095,12 @@ const fr = {
         none: 'Aucun ou moins de 60 %',
       },
     },
+    pt_spouse_disability: {
+      title: 'Handicap reconnu de votre conjoint',
+      options: {
+        none: 'Aucun ou moins de 60 %',
+      },
+    },
     pt_family: {
       title: 'Membres de votre foyer',
       info: 'Enfants jusqu’à 25 ans gagnant au plus le salaire minimum. Parents vivant avec vous et percevant la pension minimale.',
@@ -1192,7 +1210,7 @@ const fr = {
     },
     se_work_pension: {
       title: 'Votre employeur cotise-t-il pour votre retraite ?',
-      info: 'Vous ne pouvez déduire votre propre épargne retraite que si votre employeur ne cotise pas.',
+      info: 'Votre propre épargne retraite ne compte que si votre employeur ne cotise pas, ou sur les bénéfices d’une activité.',
     },
     se_house_fee: {
       title: 'Taxe foncière sur votre maison',
@@ -1718,7 +1736,8 @@ const fr = {
     dk_supported: 'Enfants vivant ailleurs pour qui vous versez une pension',
     ua_insured:
       'Votre conjoint, vos parents ou vos enfants dont vous payez l’assurance vie ou la retraite',
-    br_pupils: 'Vous et vos personnes à charge dont vous payez les frais de scolarité',
+    br_pupils:
+      'Vous et les personnes à charge dont vous payez les frais de scolarité, y compris par décision de justice',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
     mx_secondary: 'Secundaria',
@@ -2738,7 +2757,7 @@ const fr = {
     },
     us_se_pension: {
       title: 'SEP IRA',
-      allowed: 'Vos versements sur un SEP IRA ou un SIMPLE IRA pour votre activité',
+      allowed: 'Vos versements sur un SEP IRA pour votre activité',
       not_allowed:
         'Régime Roth\nVersements pour vos salariés, à compter dans les frais de l’activité',
     },
@@ -3194,7 +3213,7 @@ const fr = {
     de_energy: {
       title: 'Rénovation énergétique',
       allowed:
-        'Le coût total de l’isolation, des fenêtres ou du chauffage : à saisir de nouveau chacune des trois années, dont six septièmes la troisième\nVotre propre logement, de plus de 10 ans',
+        'Le coût total de l’isolation, des fenêtres ou du chauffage : à saisir de nouveau chacune des trois années, dont six septièmes la troisième, 171 428 € au plus\nVotre propre logement, de plus de 10 ans',
       not_allowed: 'Logement mis en location\nTravaux bénéficiant de subventions publiques',
     },
     de_energy_2027: {
@@ -4807,9 +4826,9 @@ const fr = {
     },
     de_riester: {
       title: 'Contrat Riester',
-      allowed: 'Vos propres versements, hors aides de l’État',
-      not_allowed:
-        'Contrat signé à partir de 2027\nContrat sans certificat\nRetraite de base (Rürup)',
+      allowed:
+        'Vos propres versements, hors aides de l’État\nUn contrat d’avant 2027 : les plus récents ont d’autres plafonds, non calculés ici',
+      not_allowed: 'Contrat sans certificat\nRetraite de base (Rürup)',
     },
     pl_internet_last: {
       title: 'Internet, deuxième année',
@@ -4933,6 +4952,13 @@ const fr = {
       not_allowed:
         'Carburant, transport et stationnement, sauf si vous êtes représentant de commerce\nMatériel et crédit-bail\nDépenses personnelles',
     },
+    fr_rental_expense: {
+      title: 'Dépenses locatives',
+      allowed:
+        'Réparations, améliorations d’un logement, assurance, taxe foncière et frais d’agence\nIntérêts du prêt, dans la limite du loyer',
+      not_allowed:
+        'Intérêts du prêt au-delà du loyer : ils attendent les loyers suivants\nConstruction ou agrandissement\nRemboursement du capital emprunté',
+    },
     br_rental_expense: {
       title: 'Dépenses locatives',
       allowed:
@@ -4962,7 +4988,7 @@ const fr = {
     no_rental_income: {
       title: 'Loyers',
       allowed:
-        'Loyers d’un bien que vous n’habitez pas\nLocations de moins de 30 jours de votre logement ou résidence de vacances : saisissez 85 % de la part au-delà de 15 000 kr',
+        'Loyers d’un bien que vous n’habitez pas\nLocations de moins de 30 jours de votre logement ou résidence de vacances : saisissez 85 % de la part au-delà de 15 000 kr, sans dépenses',
       not_allowed:
         'Partie de votre logement louée plus longtemps, si vous en occupez au moins la moitié : ce loyer est exonéré',
     },

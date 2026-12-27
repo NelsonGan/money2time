@@ -176,9 +176,11 @@ export const portugal = defineCountry({
           type: 'choice',
           options: ['later', 'first', 'second'],
           initial: 'later',
+          // A start counts for less only without pay (CIRS 31, n.º 10).
           when: (a) =>
             Array.isArray(a.incomeTypes) &&
             a.incomeTypes.includes('business') &&
+            !a.incomeTypes.includes('salary') &&
             a.trade !== 'sales',
         },
         {
@@ -281,12 +283,15 @@ export const portugal = defineCountry({
       return Math.max(0, salary - spared(salary) - young);
     };
 
+    const unionCap = (c: TaxContext) => 0.01 * c.income.salary;
+    /** Lifts the fixed deduction, up to 75% of twelve times the index. */
+    const orderCap = (c: TaxContext) => Math.max(0, 0.75 * 12 * y.ias - social(c.income.salary));
     const dues: TaxLine[] = a.incomeTypes.includes('salary')
       ? [
           statement('pt_union', 'certificate', null, {
             rate: 2,
             rule: 'pt_union',
-            capOf: (c) => 0.01 * c.income.salary,
+            capOf: unionCap,
             official: 'Quotizações sindicais (Anexo A, 4A)',
             law: 'CIRS art. 25.º',
           }),
@@ -294,8 +299,7 @@ export const portugal = defineCountry({
             ? []
             : [
                 statement('pt_order', 'office-building', null, {
-                  // Lifts the fixed deduction, up to 75% of twelve times the index.
-                  capOf: (c) => Math.max(0, 0.75 * 12 * y.ias - social(c.income.salary)),
+                  capOf: orderCap,
                   official: 'Quotizações para ordens profissionais (Anexo A, 4C)',
                   law: 'CIRS art. 25.º',
                   more: true,
@@ -304,18 +308,22 @@ export const portugal = defineCountry({
         ]
       : [];
     const fromSalary = (pay: number, taxed = pay) => (pay > 0 ? Math.min(taxed, social(pay)) : 0);
-    /** Dues, never beyond what is left of the pay they are for (CIRS 25). */
+    /**
+     * Dues, never beyond what is left of the pay they are for (CIRS 25). As
+     * typed: the limits on rent, a loan and gifts, higher on the page, need them.
+     */
     const duesOf = (c: TaxContext) =>
       Math.min(
         Math.max(0, taxedPay(c) - fromSalary(c.income.salary, taxedPay(c))),
-        sum(dues.map((line) => c.value(line.key))),
+        2 * Math.min(c.claimed('pt_union'), unionCap(c)) +
+          Math.min(c.claimed('pt_order'), orderCap(c)),
       );
     /** Off pay and, on its own, off a pension. */
     const specific = (c: TaxContext) => {
       return (
         fromSalary(c.income.salary, taxedPay(c)) +
-        Math.min(c.income.other, SPECIFIC) +
-        fromSalary(c.income.spouse)
+        Math.min(c.income.other - spared(c.income.other, 0.1), SPECIFIC) +
+        fromSalary(c.income.spouse, c.income.spouse - sparedSpouse(c))
       );
     };
     /** Nothing is taxed up to about the minimum wage, then less and less is left out (CIRS 70). */

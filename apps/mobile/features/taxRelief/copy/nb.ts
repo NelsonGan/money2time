@@ -111,7 +111,7 @@ const nb = {
   nl_other_income:
     'Statlige og andre pensjoner, stønader og underholdsbidrag fra partner som du har mottatt; helsebidraget på underholdsbidraget teller ikke med her. La sparing og investeringer stå utenfor: de skattlegges for seg, i boks 3.',
   es_other_income:
-    'Ytelser og annen inntekt på den alminnelige skalaen, med beregnet leieverdi av en andrebolig. En pensjon føres under lønn. Renter og utbytte har en egen rad.',
+    'Annen inntekt på den alminnelige skalaen, med beregnet leieverdi av en andrebolig. En pensjon eller dagpenger føres under lønn. Renter og utbytte har en egen rad.',
   id_other_income:
     'Royalty, utleie av kjøretøy, inntekt fra utlandet og annen inntekt i skattemeldingen. La det som er underlagt endelig skatt stå utenfor, som bankrenter og utbytte.',
   ph_other_income:
@@ -129,7 +129,7 @@ const nb = {
   in_other_income:
     'Renter, utbytte og familiepensjon minus en tredjedel av den, opptil ₹25 000 (₹15 000 i det gamle regimet). En pensjon fra arbeidsgiveren hører under lønn. La kapitalgevinster, lotteri og krypto stå utenfor.',
   cn_other_income:
-    'Den skattlagte delen av forfatterhonorar (56 %) og royalty (80 %). La renter og utbytte stå utenfor: de skattlegges ved kilden.',
+    'Den skattlagte delen av forfatterhonorar (56 %) og royalty (80 %). Har du bare valgt «Utleie», velg også «Virksomhet eller frilans» med «Honorarer for tjenester»: først da teller fradragene dine. La renter og utbytte stå utenfor: de skattlegges ved kilden.',
   nz_other_income:
     'NZ Super, renter, utbytte med tilhørende imputation credits, og lønn som oppdragstaker. La inntekt fra PIE og KiwiSaver stå utenfor: den skattlegges for seg.',
   jp_other_income:
@@ -165,6 +165,7 @@ const nb = {
     each_person: 'Hver person har sin egen grense, så utelat det som går over den.',
     beats: 'Lønner seg når slike kostnader til sammen er mer enn de {{amount}} du får uansett.',
     estimated: 'Beregnet ut fra lønnen din til du legger inn det faktiske tallet.',
+    both: 'Legg sammen ditt og ektefellens beløp.',
     group: 'Disse deler én grense på {{cap}}.',
     on_return: 'I skattemeldingen: {{name}}',
     cn_repairs: 'Trekkes fra leien før den skattlegges.',
@@ -429,7 +430,7 @@ const nb = {
       options: {
         none: 'Ingen inntekt',
         separate: 'Leverer hver for seg',
-        joint: 'Leverer sammen med meg',
+        joint: 'Har inntekt, leverer med meg',
       },
     },
     th_senior: {
@@ -752,6 +753,12 @@ const nb = {
         no: 'Ikke ennå, eller i år',
       },
     },
+    de_spouse_turned_64: {
+      title: 'Hvilket år fylte ektefellen din 64?',
+      options: {
+        no: 'Ikke ennå, eller i år',
+      },
+    },
     de_church: {
       title: 'Betaler du kirkeskatt?',
       options: {
@@ -840,7 +847,7 @@ const nb = {
       info: 'Per 1. januar, uten partner (rute T).',
     },
     fr_low_tax: {
-      title: 'Var husholdningens skatt på inntekten i 2025 under €61?',
+      title: 'Fikk du pensjon i 2025, og var skatten din for det året under €61?',
       info: 'Da beholder fradraget på ti prosent for pensjoner den gamle, høyere grensen for 2026.',
     },
     fr_raised_alone: {
@@ -884,6 +891,10 @@ const nb = {
     },
     nl_partner_income: {
       title: 'Partnerens årsinntekt',
+    },
+    pl_partner_pay: {
+      title: 'Partnerens årslønn',
+      info: 'Før skatt og avgifter.',
     },
     nl_lower_earner: {
       title: 'Tjener du mindre på arbeid enn partneren din?',
@@ -1072,6 +1083,12 @@ const nb = {
         none: 'Ingen eller under 60 %',
       },
     },
+    pt_spouse_disability: {
+      title: 'Ektefellens attesterte funksjonshemming',
+      options: {
+        none: 'Ingen eller under 60 %',
+      },
+    },
     pt_family: {
       title: 'Personer i husholdningen din',
       info: 'Barn opptil 25 år som ikke tjener mer enn minstelønnen. Foreldre som bor hos deg på minstepensjon.',
@@ -1181,7 +1198,7 @@ const nb = {
     },
     se_work_pension: {
       title: 'Betaler arbeidsgiveren din inn på en pensjon for deg?',
-      info: 'Bare uten en slik kan du trekke fra din egen pensjonssparing.',
+      info: 'Din egen pensjonssparing teller bare uten en slik, eller fra overskuddet i en virksomhet.',
     },
     se_house_fee: {
       title: 'Eiendomsavgift for huset ditt',
@@ -1704,7 +1721,7 @@ const nb = {
     dk_supported: 'Barn som bor andre steder og som du betaler underhold for',
     ua_insured:
       'Ektefellen din, foreldrene dine eller barna dine som du betaler livsforsikring eller pensjon for',
-    br_pupils: 'Du og de du forsørger, hvis skoleavgift du betaler',
+    br_pupils: 'Du og de du forsørger, hvis skoleavgift du betaler, også etter rettskjennelse',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
     mx_secondary: 'Secundaria',
@@ -2694,7 +2711,7 @@ const nb = {
     },
     us_se_pension: {
       title: 'SEP IRA',
-      allowed: 'Dine innbetalinger til en SEP eller SIMPLE IRA for virksomheten din',
+      allowed: 'Dine innbetalinger til en SEP IRA for virksomheten din',
       not_allowed:
         'En Roth-ordning\nInnbetalinger for de ansatte dine: de er en kostnad i virksomheten',
     },
@@ -3130,7 +3147,7 @@ const nb = {
     de_energy: {
       title: 'Energioppussing',
       allowed:
-        'Hele kostnaden for isolasjon, vinduer eller oppvarming: før den inn igjen i hvert av de tre årene, seks syvendedeler av den i det tredje\nDitt eget hjem, over 10 år gammelt',
+        'Hele kostnaden for isolasjon, vinduer eller oppvarming: før den inn igjen i hvert av de tre årene, seks syvendedeler av den i det tredje, høyst €171 428\nDitt eget hjem, over 10 år gammelt',
       not_allowed: 'En bolig du leier ut\nArbeid med offentlig tilskudd',
     },
     de_energy_2027: {
@@ -4690,8 +4707,9 @@ const nb = {
     },
     de_riester: {
       title: 'Riester-avtale',
-      allowed: 'Dine egne innbetalinger, uten statlige tilskudd',
-      not_allowed: 'En avtale inngått fra 2027\nEn avtale uten attest\nBasispensjonen (Rürup)',
+      allowed:
+        'Dine egne innbetalinger, uten statlige tilskudd\nEn avtale fra før 2027: nyere har andre grenser, som ikke regnes ut her',
+      not_allowed: 'En avtale uten attest\nBasispensjonen (Rürup)',
     },
     pl_internet_last: {
       title: 'Internett, andre år',
@@ -4813,6 +4831,13 @@ const nb = {
       not_allowed:
         'Drivstoff, transport og parkering, med mindre du er salgsrepresentant\nUtstyr og leasing\nPrivate utgifter',
     },
+    fr_rental_expense: {
+      title: 'Kostnader ved utleie',
+      allowed:
+        'Reparasjoner, forbedringer av en bolig, forsikring, eiendomsskatt og meglergebyrer\nRenter på lånet, så langt leien dekker dem',
+      not_allowed:
+        'Renter utover leien: de venter på senere leie\nBygging eller utvidelse\nAvdrag på selve lånet',
+    },
     br_rental_expense: {
       title: 'Kostnader ved utleie',
       allowed:
@@ -4840,7 +4865,7 @@ const nb = {
     no_rental_income: {
       title: 'Leieinntekt',
       allowed:
-        'Leie fra en eiendom du ikke bor i\nKorttidsutleie av egen bolig eller fritidsbolig, under 30 dager: før inn 85 % av det som er over 15 000 kr',
+        'Leie fra en eiendom du ikke bor i\nKorttidsutleie av egen bolig eller fritidsbolig, under 30 dager: før inn 85 % av det som er over 15 000 kr, og ingen kostnader',
       not_allowed:
         'En del av egen bolig som leies ut lenger, når du selv bruker minst halvparten: det er skattefritt',
     },

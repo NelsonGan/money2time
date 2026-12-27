@@ -706,6 +706,7 @@
     "ca_caregiver": "照护者抵免额",
     "any_business_income": "生意收入",
     "br_business_expense": "生意开销",
+    "fr_rental_expense": "租金开销",
     "br_rental_expense": "租金开销",
     "tr_business_income": "生意收入",
     "tr_rental_expense": "租金开销",
@@ -1720,7 +1721,7 @@
       "notAllowed": "你有资格参加单位保险计划的月份"
     },
     "us_se_pension": {
-      "allowed": "你为自己的生意向 SEP IRA 或 SIMPLE IRA 缴纳的款项",
+      "allowed": "你为自己的生意向 SEP IRA 缴纳的款项",
       "notAllowed": "Roth 计划\n为雇员缴纳的款项，属于生意开销"
     },
     "us_solo_401k": {
@@ -2068,7 +2069,7 @@
       "notAllowed": "材料费及新建工程\n获政府补贴的工程"
     },
     "de_energy": {
-      "allowed": "保温、门窗或供暖的全部费用：三年中每年都重新填入，第三年填其中的七分之六\n房龄超过 10 年的自住住房",
+      "allowed": "保温、门窗或供暖的全部费用：三年中每年都重新填入，第三年填其中的七分之六，最多 €171,428\n房龄超过 10 年的自住住房",
       "notAllowed": "出租住房\n获政府补贴的工程"
     },
     "de_energy_2027": {
@@ -3304,8 +3305,8 @@
       "notAllowed": "你本人的开销，另有专栏"
     },
     "de_riester": {
-      "allowed": "本人供款，不含政府补贴",
-      "notAllowed": "2027 年起签订的合同\n未经认证的合同\n基础养老金（Rürup）"
+      "allowed": "本人供款，不含政府补贴\n2027 年之前的合同：较新的合同限额不同，这里不计算",
+      "notAllowed": "未经认证的合同\n基础养老金（Rürup）"
     },
     "pl_internet_last": {
       "allowed": "若首次申报的是 2026 年的网络费，可计入账单上的家庭或移动网络费",
@@ -3399,6 +3400,10 @@
       "allowed": "工作所需的租金、电费、电话费、用品和员工开支",
       "notAllowed": "燃料、交通和停车费（销售代表除外）\n设备和融资租赁\n私人开销"
     },
+    "fr_rental_expense": {
+      "allowed": "维修费、住房改良费、保险费、房产税和中介费\n租金足以抵付部分的贷款利息",
+      "notAllowed": "超出租金的贷款利息：留待日后的租金抵扣\n新建或扩建\n偿还的贷款本金"
+    },
     "br_rental_expense": {
       "allowed": "你支付的房产税（IPTU）和物业管理费\n中介费、平台费和代收租金的费用",
       "notAllowed": "维修费、保险费和改良工程费用\n贷款的利息和还款"
@@ -3416,7 +3421,7 @@
       "notAllowed": "私人开销\n罚款"
     },
     "no_rental_income": {
-      "allowed": "非自住房产的租金\n自住房或度假屋的短租，每次不足 30 天：填入超过 15,000 kr 部分的 85%",
+      "allowed": "非自住房产的租金\n自住房或度假屋的短租，每次不足 30 天：填入超过 15,000 kr 部分的 85%，不填开销",
       "notAllowed": "较长期出租自住房的一部分，且你自己至少使用一半：免税"
     },
     "any_rental_income": {

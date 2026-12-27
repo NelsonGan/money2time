@@ -706,6 +706,7 @@
     "ca_caregiver": "Bakıcı tutarı",
     "any_business_income": "İş geliri",
     "br_business_expense": "İş giderleri",
+    "fr_rental_expense": "Kira giderleri",
     "br_rental_expense": "Kira giderleri",
     "tr_business_income": "İş geliri",
     "tr_rental_expense": "Kira giderleri",
@@ -1720,7 +1721,7 @@
       "notAllowed": "İşyerindeki bir planın size açık olduğu aylar"
     },
     "us_se_pension": {
-      "allowed": "İşletmeniz için SEP IRA veya SIMPLE IRA’ya yaptığınız ödemeler",
+      "allowed": "İşletmeniz için SEP IRA’ya yaptığınız ödemeler",
       "notAllowed": "Roth planı\nÇalışanlarınız için yaptığınız, işletme gideri sayılan ödemeler"
     },
     "us_solo_401k": {
@@ -2068,7 +2069,7 @@
       "notAllowed": "Malzemeler ve yeni inşaat\nKamu desteği alan işler"
     },
     "de_energy": {
-      "allowed": "Yalıtım, pencere veya ısıtmanın tüm maliyeti: üç yılın her birinde yeniden girin, üçüncü yılda yedide altısı\nKendi eviniz, 10 yaşından büyük",
+      "allowed": "Yalıtım, pencere veya ısıtmanın tüm maliyeti: üç yılın her birinde yeniden girin, üçüncü yılda yedide altısı, en fazla €171.428\nKendi eviniz, 10 yaşından büyük",
       "notAllowed": "Kiraya verdiğiniz ev\nKamu desteği alan işler"
     },
     "de_energy_2027": {
@@ -3304,8 +3305,8 @@
       "notAllowed": "Kendi satırı olan kendi giderleriniz"
     },
     "de_riester": {
-      "allowed": "Devlet yardımları hariç, kendi ödemeleriniz",
-      "notAllowed": "2027’den itibaren imzalanan sözleşme\nBelgesiz sözleşme\nTemel emeklilik (Rürup)"
+      "allowed": "Devlet yardımları hariç, kendi ödemeleriniz\n2027 öncesi bir sözleşme: daha yenilerin sınırları farklıdır ve burada hesaplanmaz",
+      "notAllowed": "Belgesiz sözleşme\nTemel emeklilik (Rürup)"
     },
     "pl_internet_last": {
       "allowed": "Faturada ev veya mobil internet, ilk kez 2026 için talep ettiyseniz",
@@ -3399,6 +3400,10 @@
       "allowed": "İşiniz için kira, elektrik, telefon, malzeme ve personel",
       "notAllowed": "Yakıt, ulaşım ve otopark, satış temsilcisi olmanız hariç\nEkipman ve leasing\nÖzel harcamalar"
     },
+    "fr_rental_expense": {
+      "allowed": "Onarımlar, konutta iyileştirmeler, sigorta, emlak vergisi ve emlakçı ücretleri\nKiranın karşıladığı kadar kredi faizi",
+      "notAllowed": "Kirayı aşan kredi faizi: sonraki kiraları bekler\nİnşaat veya genişletme\nKredinin anapara ödemeleri"
+    },
     "br_rental_expense": {
       "allowed": "Ödediğiniz emlak vergisi (IPTU) ve apartman aidatları\nEmlakçı, platform ve tahsilat ücretleri",
       "notAllowed": "Onarımlar, sigorta ve iyileştirmeler\nKredi faizi ve geri ödemeleri"
@@ -3416,7 +3421,7 @@
       "notAllowed": "Özel harcamalar\nPara cezaları"
     },
     "no_rental_income": {
-      "allowed": "Oturmadığınız bir taşınmazın kirası\nKendi evinizi veya yazlığınızı 30 günden kısa süreyle kiraya verme: 15.000 kr üzerindeki kısmın %85’ini girin",
+      "allowed": "Oturmadığınız bir taşınmazın kirası\nKendi evinizi veya yazlığınızı 30 günden kısa süreyle kiraya verme: 15.000 kr üzerindeki kısmın %85’ini girin, gider girmeyin",
       "notAllowed": "Kendi evinizin daha uzun süreyle kiraya verilen bölümü, evin en az yarısını siz kullanıyorsanız: vergisizdir"
     },
     "any_rental_income": {

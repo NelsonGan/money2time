@@ -706,6 +706,7 @@
     "ca_caregiver": "Mức cho người chăm sóc",
     "any_business_income": "Thu nhập kinh doanh",
     "br_business_expense": "Chi phí kinh doanh",
+    "fr_rental_expense": "Chi phí cho thuê",
     "br_rental_expense": "Chi phí cho thuê",
     "tr_business_income": "Thu nhập kinh doanh",
     "tr_rental_expense": "Chi phí cho thuê",
@@ -1720,7 +1721,7 @@
       "notAllowed": "Các tháng bạn có thể tham gia bảo hiểm tại nơi làm việc"
     },
     "us_se_pension": {
-      "allowed": "Tiền bạn đóng vào SEP IRA hoặc SIMPLE IRA cho việc kinh doanh của mình",
+      "allowed": "Tiền bạn đóng vào SEP IRA cho việc kinh doanh của mình",
       "notAllowed": "Chương trình Roth\nTiền đóng cho nhân viên: đó là chi phí kinh doanh"
     },
     "us_solo_401k": {
@@ -2068,7 +2069,7 @@
       "notAllowed": "Vật liệu và xây mới\nCông việc được nhà nước trợ cấp"
     },
     "de_energy": {
-      "allowed": "Toàn bộ chi phí cách nhiệt, cửa sổ hoặc hệ thống sưởi: khai lại trong từng năm của ba năm, sáu phần bảy trong năm thứ ba\nNhà của chính bạn, trên 10 năm tuổi",
+      "allowed": "Toàn bộ chi phí cách nhiệt, cửa sổ hoặc hệ thống sưởi: khai lại trong từng năm của ba năm, sáu phần bảy trong năm thứ ba, tối đa €171.428\nNhà của chính bạn, trên 10 năm tuổi",
       "notAllowed": "Nhà bạn cho thuê\nCông việc được nhà nước trợ cấp"
     },
     "de_energy_2027": {
@@ -3304,8 +3305,8 @@
       "notAllowed": "Chi phí của chính bạn, đã có dòng riêng"
     },
     "de_riester": {
-      "allowed": "Khoản bạn tự đóng, không tính trợ cấp nhà nước",
-      "notAllowed": "Hợp đồng ký từ năm 2027\nHợp đồng không có chứng nhận\nHưu trí cơ bản (Rürup)"
+      "allowed": "Khoản bạn tự đóng, không tính trợ cấp nhà nước\nHợp đồng trước năm 2027: hợp đồng mới hơn có hạn mức khác, không tính ở đây",
+      "notAllowed": "Hợp đồng không có chứng nhận\nHưu trí cơ bản (Rürup)"
     },
     "pl_internet_last": {
       "allowed": "Internet nhà hoặc di động có trên hóa đơn, nếu lần đầu bạn khai là cho năm 2026",
@@ -3399,6 +3400,10 @@
       "allowed": "Tiền thuê, điện, điện thoại, vật tư và nhân viên phục vụ công việc của bạn",
       "notAllowed": "Nhiên liệu, đi lại và đỗ xe, trừ khi bạn là đại diện bán hàng\nThiết bị và thuê tài chính\nChi tiêu cá nhân"
     },
+    "fr_rental_expense": {
+      "allowed": "Sửa chữa, cải tạo nhà ở, bảo hiểm, thuế bất động sản và phí môi giới\nLãi vay, trong phạm vi tiền thuê đủ trả",
+      "notAllowed": "Lãi vay vượt tiền thuê: để trừ vào tiền thuê sau này\nXây mới hoặc mở rộng\nTiền gốc trả cho chính khoản vay"
+    },
     "br_rental_expense": {
       "allowed": "Thuế bất động sản (IPTU) và phí quản lý chung cư bạn đã trả\nPhí môi giới, phí nền tảng và phí thu hộ tiền thuê",
       "notAllowed": "Sửa chữa, bảo hiểm và cải tạo nâng cấp\nLãi vay và tiền trả nợ vay"
@@ -3416,7 +3421,7 @@
       "notAllowed": "Chi tiêu cá nhân\nTiền phạt"
     },
     "no_rental_income": {
-      "allowed": "Tiền thuê từ bất động sản bạn không ở\nCho thuê ngắn ngày nhà bạn ở hoặc nhà nghỉ, dưới 30 ngày: nhập 85% của phần vượt 15.000 kr",
+      "allowed": "Tiền thuê từ bất động sản bạn không ở\nCho thuê ngắn ngày nhà bạn ở hoặc nhà nghỉ, dưới 30 ngày: nhập 85% của phần vượt 15.000 kr, không nhập chi phí",
       "notAllowed": "Cho thuê dài hạn một phần nhà bạn ở, khi bạn vẫn dùng ít nhất một nửa: được miễn thuế"
     },
     "any_rental_income": {

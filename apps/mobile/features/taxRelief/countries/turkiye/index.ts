@@ -153,7 +153,11 @@ export const turkiye = defineCountry({
           type: 'choice',
           options: ['trader', 'freelance'],
           initial: 'trader',
-          when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('business'),
+          // For a disability, which comes off wages when there are any.
+          when: (a) =>
+            Array.isArray(a.incomeTypes) &&
+            a.incomeTypes.includes('business') &&
+            !a.incomeTypes.includes('salary'),
         },
         {
           key: 'disability',
@@ -186,7 +190,11 @@ export const turkiye = defineCountry({
           copy: 'tr_high_income',
           type: 'yes_no',
           initial: false,
-          when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('rental'),
+          // Beside a business, rent for a home is never free.
+          when: (a) =>
+            Array.isArray(a.incomeTypes) &&
+            a.incomeTypes.includes('rental') &&
+            !a.incomeTypes.includes('business'),
         },
         {
           key: 'punctual',
@@ -240,7 +248,8 @@ export const turkiye = defineCountry({
         0,
         c.income.salary -
           contributions(c) -
-          c.value('tr_union') -
+          // As typed, for it has no limit of its own and the insurance limit above it needs it.
+          c.claimed('tr_union') -
           (inPayroll ? c.value('tr_insurance') + c.value('tr_life') : 0) -
           (employed ? disability : 0),
       );

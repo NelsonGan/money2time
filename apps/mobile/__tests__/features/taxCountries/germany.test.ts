@@ -158,6 +158,10 @@ it('counts a spouse’s own work costs, and a Riester contract when it pays off'
   expect(de({ ...pay, claims: { de_spouse_work: 2_230 } }).chargeableIncome).toBe(
     usual.chargeableIncome - 1_000,
   );
+  // Costs above that pay come off the couple's other income (§ 2(3)).
+  const little = { ...pay, income: { salary: 58_000, spouse: 2_000 } };
+  const costs = (de_spouse_work: number) => de({ ...little, claims: { de_spouse_work } });
+  expect(costs(2_000).chargeableIncome - costs(5_000).chargeableIncome).toBe(3_000);
   const single = { income: { salary: 60_000 } };
   const riester = de({ ...single, claims: { de_riester: 1_925 } });
   expect(riester.extras).toContainEqual({ key: 'de_riester', amount: 175 });

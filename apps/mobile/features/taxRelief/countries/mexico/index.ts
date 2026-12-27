@@ -225,12 +225,15 @@ export const mexico = defineCountry({
       const [from, fixed, rate] = TABLE.find(([lower]) => amount >= lower) ?? [0, 0, 0];
       return fixed + (amount - from) * rate;
     };
-    /** For each month of low pay: a full year of it, until the payslips' own figure is there. */
+    /**
+     * For each month of low pay: a full year of it, until the payslips' own
+     * figure is there. What the tax on that pay does not use is lost (art. 2).
+     */
     const subsidy = statement('mx_subsidy', 'salary', null, {
       ...tax,
       capOf: (c) => Math.min(SUBSIDY.year, onTable(base(c))),
       capWith: null,
-      assumed: (c) => (pay(c) > 0 && pay(c) / 12 <= SUBSIDY.month ? SUBSIDY.year : 0),
+      assumed: (c) => (pay(c) / 12 <= SUBSIDY.month ? Math.min(SUBSIDY.year, onTable(pay(c))) : 0),
       official: 'Subsidio para el empleo causado',
       law: 'Decreto DOF 31-12-2025',
       more: true,

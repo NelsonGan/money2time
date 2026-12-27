@@ -706,6 +706,7 @@
     "ca_caregiver": "Kwota dla opiekuna",
     "any_business_income": "Dochód z firmy",
     "br_business_expense": "Koszty firmy",
+    "fr_rental_expense": "Koszty najmu",
     "br_rental_expense": "Koszty najmu",
     "tr_business_income": "Dochód z firmy",
     "tr_rental_expense": "Koszty najmu",
@@ -1720,7 +1721,7 @@
       "notAllowed": "Miesiące, w których można było przystąpić do planu w pracy"
     },
     "us_se_pension": {
-      "allowed": "Twoje wpłaty na SEP IRA lub SIMPLE IRA w ramach działalności",
+      "allowed": "Twoje wpłaty na SEP IRA w ramach działalności",
       "notAllowed": "Plan Roth\nWpłaty za pracowników: to koszt firmy"
     },
     "us_solo_401k": {
@@ -2068,7 +2069,7 @@
       "notAllowed": "Materiały i budowa nowego domu\nPrace z dotacją publiczną"
     },
     "de_energy": {
-      "allowed": "Pełny koszt ocieplenia, okien lub ogrzewania: wpisz go ponownie w każdym z trzech lat, w trzecim sześć siódmych jego kwoty\nTwój własny dom, starszy niż 10 lat",
+      "allowed": "Pełny koszt ocieplenia, okien lub ogrzewania: wpisz go ponownie w każdym z trzech lat, w trzecim sześć siódmych jego kwoty, najwyżej 171 428 €\nTwój własny dom, starszy niż 10 lat",
       "notAllowed": "Dom, który wynajmujesz\nPrace z dotacją publiczną"
     },
     "de_energy_2027": {
@@ -3304,8 +3305,8 @@
       "notAllowed": "Własne koszty, które mają osobne wiersze"
     },
     "de_riester": {
-      "allowed": "Własne wpłaty, bez dopłat państwa",
-      "notAllowed": "Umowa zawarta od 2027 r.\nUmowa bez certyfikatu\nEmerytura podstawowa (Rürup)"
+      "allowed": "Własne wpłaty, bez dopłat państwa\nUmowa sprzed 2027 r.: nowsze mają inne limity, których tu nie obliczamy",
+      "notAllowed": "Umowa bez certyfikatu\nEmerytura podstawowa (Rürup)"
     },
     "pl_internet_last": {
       "allowed": "Internet domowy lub mobilny na rachunku, jeśli po raz pierwszy odliczono go za 2026",
@@ -3399,6 +3400,10 @@
       "allowed": "Czynsz, prąd, telefon, materiały i pracownicy potrzebni do Twojej pracy",
       "notAllowed": "Paliwo, transport i parkowanie, chyba że jesteś przedstawicielem handlowym\nSprzęt i leasing\nWydatki prywatne"
     },
+    "fr_rental_expense": {
+      "allowed": "Naprawy, ulepszenia mieszkania, ubezpieczenie, podatek od nieruchomości i prowizje pośredników\nOdsetki od kredytu, o ile pokrywa je czynsz",
+      "notAllowed": "Odsetki ponad czynsz: poczekają na późniejszy czynsz\nBudowa lub rozbudowa\nSpłaty samego kredytu"
+    },
     "br_rental_expense": {
       "allowed": "Zapłacony podatek od nieruchomości (IPTU) i opłaty dla wspólnoty\nProwizje pośredników, opłaty platformy i za pobieranie czynszu",
       "notAllowed": "Naprawy, ubezpieczenie i ulepszenia\nOdsetki i spłaty kredytu"
@@ -3416,7 +3421,7 @@
       "notAllowed": "Wydatki prywatne\nKary"
     },
     "no_rental_income": {
-      "allowed": "Czynsz z nieruchomości, w której nie mieszkasz\nKrótki najem własnego mieszkania lub domku wakacyjnego, poniżej 30 dni: wpisz 85% nadwyżki ponad 15 000 kr",
+      "allowed": "Czynsz z nieruchomości, w której nie mieszkasz\nKrótki najem własnego mieszkania lub domku wakacyjnego, poniżej 30 dni: wpisz 85% nadwyżki ponad 15 000 kr, bez kosztów",
       "notAllowed": "Część własnego mieszkania wynajmowana na dłużej, gdy co najmniej połowę zajmujesz Ty: jest wolna od podatku"
     },
     "any_rental_income": {

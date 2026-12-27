@@ -706,6 +706,7 @@
     "ca_caregiver": "Caregiver amount",
     "any_business_income": "Business income",
     "br_business_expense": "Business costs",
+    "fr_rental_expense": "Rental costs",
     "br_rental_expense": "Rental costs",
     "tr_business_income": "Business income",
     "tr_rental_expense": "Rental costs",
@@ -1720,7 +1721,7 @@
       "notAllowed": "Months when a plan at work was open to you"
     },
     "us_se_pension": {
-      "allowed": "Your payments into a SEP or SIMPLE IRA for your business",
+      "allowed": "Your payments into a SEP IRA for your business",
       "notAllowed": "A Roth plan\nPayments for your employees, which are a business cost"
     },
     "us_solo_401k": {
@@ -2068,7 +2069,7 @@
       "notAllowed": "Materials and new building\nWork with public subsidies"
     },
     "de_energy": {
-      "allowed": "The full cost of insulation, windows or heating: enter it again in each of the three years, six sevenths of it in the third\nYour own home, over 10 years old",
+      "allowed": "The full cost of insulation, windows or heating: enter it again in each of the three years, six sevenths of it in the third, at most €171,428\nYour own home, over 10 years old",
       "notAllowed": "A home you let\nWork with public subsidies"
     },
     "de_energy_2027": {
@@ -3304,8 +3305,8 @@
       "notAllowed": "Your own costs, which have rows of their own"
     },
     "de_riester": {
-      "allowed": "Your own payments, without the state allowances",
-      "notAllowed": "A contract signed from 2027\nA contract without a certificate\nThe basic pension (Rürup)"
+      "allowed": "Your own payments, without the state allowances\nA contract from before 2027: newer ones have other limits, not worked out here",
+      "notAllowed": "A contract without a certificate\nThe basic pension (Rürup)"
     },
     "pl_internet_last": {
       "allowed": "Home or mobile internet on a bill, if you first claimed it for 2026",
@@ -3399,6 +3400,10 @@
       "allowed": "Rent, power, phone, supplies and staff for your work",
       "notAllowed": "Fuel, transport and parking, unless you are a sales representative\nEquipment and leasing\nPrivate spending"
     },
+    "fr_rental_expense": {
+      "allowed": "Repairs, improvements to a home, insurance, property tax and agent fees\nLoan interest, as far as the rent covers it",
+      "notAllowed": "Loan interest above the rent: it waits for later rent\nBuilding or enlarging\nRepayments of the loan itself"
+    },
     "br_rental_expense": {
       "allowed": "Property tax (IPTU) and condominium fees you paid\nAgent, platform and collection fees",
       "notAllowed": "Repairs, insurance and improvements\nLoan interest and repayments"
@@ -3416,7 +3421,7 @@
       "notAllowed": "Private spending\nFines"
     },
     "no_rental_income": {
-      "allowed": "Rent from a property you do not live in\nShort lets of your own or holiday home, under 30 days: enter 85% of what is above 15,000 kr",
+      "allowed": "Rent from a property you do not live in\nShort lets of your own or holiday home, under 30 days: enter 85% of what is above 15,000 kr, and no costs",
       "notAllowed": "Part of your own home let for longer, if you use at least half: it is tax-free"
     },
     "any_rental_income": {

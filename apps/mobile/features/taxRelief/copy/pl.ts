@@ -113,7 +113,7 @@ const pl = {
   nl_other_income:
     'Emerytury państwowe i inne, świadczenia oraz otrzymane alimenty od partnera; składka zdrowotna od alimentów nie jest tu liczona. Pomiń oszczędności i inwestycje, bo są opodatkowane osobno w box 3.',
   es_other_income:
-    'Świadczenia i inne dochody opodatkowane według skali ogólnej, w tym hipotetyczny czynsz z drugiego mieszkania. Emerytura idzie do wynagrodzenia. Odsetki i dywidendy mają osobny wiersz.',
+    'Inne dochody opodatkowane według skali ogólnej, w tym hipotetyczny czynsz z drugiego mieszkania. Emeryturę lub zasiłek dla bezrobotnych wpisz do wynagrodzenia. Odsetki i dywidendy mają osobny wiersz.',
   id_other_income:
     'Tantiemy, przychody z wynajmu pojazdów, dochody z zagranicy i inne dochody wykazywane w zeznaniu. Pomiń dochody objęte podatkiem ostatecznym, np. odsetki bankowe i dywidendy.',
   ph_other_income:
@@ -131,7 +131,7 @@ const pl = {
   in_other_income:
     'Odsetki, dywidendy i renta rodzinna pomniejszona o jedną trzecią, maksymalnie o 25 000 ₹ (15 000 ₹ w starym systemie). Emeryturę od pracodawcy wpisz jako wynagrodzenie. Pomiń zyski kapitałowe, wygrane na loterii i kryptowaluty.',
   cn_other_income:
-    'Opodatkowana część honorariów autorskich (56%) i tantiem (80%). Pomiń odsetki i dywidendy, bo podatek pobierany jest u źródła.',
+    'Opodatkowana część honorariów autorskich (56%) i tantiem (80%). Jeśli wybrano tylko „Wynajem”, wybierz też „Firma lub freelance” z opcją „Wynagrodzenie za usługi”: dopiero wtedy liczą się odliczenia. Pomiń odsetki i dywidendy, bo podatek pobierany jest u źródła.',
   nz_other_income:
     'NZ Super, odsetki, dywidendy wraz z imputation credits i wynagrodzenie za zlecenia. Pomiń dochody z PIE i KiwiSaver, bo są opodatkowane osobno.',
   jp_other_income:
@@ -168,6 +168,7 @@ const pl = {
     beats:
       'Odliczenie daje korzyść, gdy suma takich kosztów przekroczy przysługującą Ci automatycznie kwotę {{amount}}.',
     estimated: 'Do czasu wpisania rzeczywistej kwoty szacujemy ją na podstawie wynagrodzenia.',
+    both: 'Zsumuj kwoty swoje i małżonka.',
     group: 'Wspólny limit wynosi {{cap}}.',
     on_return: 'W zeznaniu: {{name}}',
     cn_repairs: 'Odliczasz od czynszu przed obliczeniem podatku.',
@@ -434,7 +435,7 @@ const pl = {
       options: {
         none: 'Bez dochodu',
         separate: 'Rozlicza się osobno',
-        joint: 'Rozlicza się ze mną',
+        joint: 'Ma dochód i rozlicza się ze mną',
       },
     },
     th_senior: {
@@ -756,6 +757,12 @@ const pl = {
         no: 'Jeszcze nie lub w tym roku',
       },
     },
+    de_spouse_turned_64: {
+      title: 'W którym roku przypadły 64. urodziny małżonka?',
+      options: {
+        no: 'Jeszcze nie lub w tym roku',
+      },
+    },
     de_church: {
       title: 'Czy płacisz podatek kościelny?',
       options: {
@@ -845,7 +852,7 @@ const pl = {
     },
     fr_low_tax: {
       title:
-        'Czy podatek Twojego gospodarstwa domowego od dochodów za 2025 r. był niższy niż 61 €?',
+        'Czy w 2025 r. przysługiwała Ci emerytura lub renta, a podatek za ten rok był niższy niż 61 €?',
       info: 'Wtedy dla odliczenia 10% emerytur w 2026 r. nadal obowiązuje stary, wyższy limit.',
     },
     fr_raised_alone: {
@@ -889,6 +896,10 @@ const pl = {
     },
     nl_partner_income: {
       title: 'Roczny dochód partnera',
+    },
+    pl_partner_pay: {
+      title: 'Roczne wynagrodzenie partnera',
+      info: 'Przed podatkiem i składkami.',
     },
     nl_lower_earner: {
       title: 'Czy zarabiasz mniej z pracy niż Twój partner?',
@@ -1077,6 +1088,12 @@ const pl = {
         none: 'Brak lub poniżej 60%',
       },
     },
+    pt_spouse_disability: {
+      title: 'Orzeczona niepełnosprawność małżonka',
+      options: {
+        none: 'Brak lub poniżej 60%',
+      },
+    },
     pt_family: {
       title: 'Osoby w Twoim gospodarstwie domowym',
       info: 'Dzieci do 25 lat zarabiające najwyżej płacę minimalną. Rodzice mieszkają z Tobą i pobierają minimalną emeryturę.',
@@ -1186,7 +1203,7 @@ const pl = {
     },
     se_work_pension: {
       title: 'Czy pracodawca opłaca za Ciebie składki emerytalne?',
-      info: 'Własne oszczędności emerytalne możesz odliczyć tylko wtedy, gdy pracodawca nie opłaca składek.',
+      info: 'Własne oszczędności emerytalne liczą się tylko wtedy, gdy pracodawca nie opłaca składek, albo z zysku firmy.',
     },
     se_house_fee: {
       title: 'Opłata od nieruchomości za Twój dom',
@@ -1712,7 +1729,7 @@ const pl = {
     dk_supported: 'Dzieci mieszkające osobno, na które płacisz alimenty',
     ua_insured:
       'Twój małżonek, rodzice lub dzieci, za których płacisz ubezpieczenie na życie lub składki emerytalne',
-    br_pupils: 'Ty i osoby na Twoim utrzymaniu, za które płacisz czesne',
+    br_pupils: 'Ty i osoby na utrzymaniu, za które płacisz czesne, także na mocy orzeczenia sądu',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
     mx_secondary: 'Secundaria',
@@ -2719,7 +2736,7 @@ const pl = {
     },
     us_se_pension: {
       title: 'SEP IRA',
-      allowed: 'Twoje wpłaty na SEP IRA lub SIMPLE IRA w ramach działalności',
+      allowed: 'Twoje wpłaty na SEP IRA w ramach działalności',
       not_allowed: 'Plan Roth\nWpłaty za pracowników: to koszt firmy',
     },
     us_solo_401k: {
@@ -3165,7 +3182,7 @@ const pl = {
     de_energy: {
       title: 'Remont energetyczny',
       allowed:
-        'Pełny koszt ocieplenia, okien lub ogrzewania: wpisz go ponownie w każdym z trzech lat, w trzecim sześć siódmych jego kwoty\nTwój własny dom, starszy niż 10 lat',
+        'Pełny koszt ocieplenia, okien lub ogrzewania: wpisz go ponownie w każdym z trzech lat, w trzecim sześć siódmych jego kwoty, najwyżej 171 428 €\nTwój własny dom, starszy niż 10 lat',
       not_allowed: 'Dom, który wynajmujesz\nPrace z dotacją publiczną',
     },
     de_energy_2027: {
@@ -4734,8 +4751,9 @@ const pl = {
     },
     de_riester: {
       title: 'Umowa Riester',
-      allowed: 'Własne wpłaty, bez dopłat państwa',
-      not_allowed: 'Umowa zawarta od 2027 r.\nUmowa bez certyfikatu\nEmerytura podstawowa (Rürup)',
+      allowed:
+        'Własne wpłaty, bez dopłat państwa\nUmowa sprzed 2027 r.: nowsze mają inne limity, których tu nie obliczamy',
+      not_allowed: 'Umowa bez certyfikatu\nEmerytura podstawowa (Rürup)',
     },
     pl_internet_last: {
       title: 'Internet, drugi rok',
@@ -4859,6 +4877,13 @@ const pl = {
       not_allowed:
         'Paliwo, transport i parkowanie, chyba że jesteś przedstawicielem handlowym\nSprzęt i leasing\nWydatki prywatne',
     },
+    fr_rental_expense: {
+      title: 'Koszty najmu',
+      allowed:
+        'Naprawy, ulepszenia mieszkania, ubezpieczenie, podatek od nieruchomości i prowizje pośredników\nOdsetki od kredytu, o ile pokrywa je czynsz',
+      not_allowed:
+        'Odsetki ponad czynsz: poczekają na późniejszy czynsz\nBudowa lub rozbudowa\nSpłaty samego kredytu',
+    },
     br_rental_expense: {
       title: 'Koszty najmu',
       allowed:
@@ -4885,7 +4910,7 @@ const pl = {
     no_rental_income: {
       title: 'Dochód z najmu',
       allowed:
-        'Czynsz z nieruchomości, w której nie mieszkasz\nKrótki najem własnego mieszkania lub domku wakacyjnego, poniżej 30 dni: wpisz 85% nadwyżki ponad 15 000 kr',
+        'Czynsz z nieruchomości, w której nie mieszkasz\nKrótki najem własnego mieszkania lub domku wakacyjnego, poniżej 30 dni: wpisz 85% nadwyżki ponad 15 000 kr, bez kosztów',
       not_allowed:
         'Część własnego mieszkania wynajmowana na dłużej, gdy co najmniej połowę zajmujesz Ty: jest wolna od podatku',
     },

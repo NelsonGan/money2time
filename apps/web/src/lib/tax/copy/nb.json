@@ -706,6 +706,7 @@
     "ca_caregiver": "Omsorgsfradrag (caregiver)",
     "any_business_income": "Inntekt fra virksomhet",
     "br_business_expense": "Kostnader i virksomheten",
+    "fr_rental_expense": "Kostnader ved utleie",
     "br_rental_expense": "Kostnader ved utleie",
     "tr_business_income": "Inntekt fra virksomhet",
     "tr_rental_expense": "Kostnader ved utleie",
@@ -1720,7 +1721,7 @@
       "notAllowed": "Måneder da en ordning på jobben var åpen for deg"
     },
     "us_se_pension": {
-      "allowed": "Dine innbetalinger til en SEP eller SIMPLE IRA for virksomheten din",
+      "allowed": "Dine innbetalinger til en SEP IRA for virksomheten din",
       "notAllowed": "En Roth-ordning\nInnbetalinger for de ansatte dine: de er en kostnad i virksomheten"
     },
     "us_solo_401k": {
@@ -2068,7 +2069,7 @@
       "notAllowed": "Materialer og nybygg\nArbeid med offentlig tilskudd"
     },
     "de_energy": {
-      "allowed": "Hele kostnaden for isolasjon, vinduer eller oppvarming: før den inn igjen i hvert av de tre årene, seks syvendedeler av den i det tredje\nDitt eget hjem, over 10 år gammelt",
+      "allowed": "Hele kostnaden for isolasjon, vinduer eller oppvarming: før den inn igjen i hvert av de tre årene, seks syvendedeler av den i det tredje, høyst €171 428\nDitt eget hjem, over 10 år gammelt",
       "notAllowed": "En bolig du leier ut\nArbeid med offentlig tilskudd"
     },
     "de_energy_2027": {
@@ -3304,8 +3305,8 @@
       "notAllowed": "Dine egne kostnader, som har egne rader"
     },
     "de_riester": {
-      "allowed": "Dine egne innbetalinger, uten statlige tilskudd",
-      "notAllowed": "En avtale inngått fra 2027\nEn avtale uten attest\nBasispensjonen (Rürup)"
+      "allowed": "Dine egne innbetalinger, uten statlige tilskudd\nEn avtale fra før 2027: nyere har andre grenser, som ikke regnes ut her",
+      "notAllowed": "En avtale uten attest\nBasispensjonen (Rürup)"
     },
     "pl_internet_last": {
       "allowed": "Internett hjemme eller på mobil på en regning, hvis du først krevde det for 2026",
@@ -3399,6 +3400,10 @@
       "allowed": "Leie, strøm, telefon, rekvisita og ansatte til arbeidet ditt",
       "notAllowed": "Drivstoff, transport og parkering, med mindre du er salgsrepresentant\nUtstyr og leasing\nPrivate utgifter"
     },
+    "fr_rental_expense": {
+      "allowed": "Reparasjoner, forbedringer av en bolig, forsikring, eiendomsskatt og meglergebyrer\nRenter på lånet, så langt leien dekker dem",
+      "notAllowed": "Renter utover leien: de venter på senere leie\nBygging eller utvidelse\nAvdrag på selve lånet"
+    },
     "br_rental_expense": {
       "allowed": "Eiendomsskatt (IPTU) og felleskostnader du betalte\nGebyrer til megler, plattform og innkreving",
       "notAllowed": "Reparasjoner, forsikring og forbedringer\nRenter og avdrag på lån"
@@ -3416,7 +3421,7 @@
       "notAllowed": "Private utgifter\nBøter"
     },
     "no_rental_income": {
-      "allowed": "Leie fra en eiendom du ikke bor i\nKorttidsutleie av egen bolig eller fritidsbolig, under 30 dager: før inn 85 % av det som er over 15 000 kr",
+      "allowed": "Leie fra en eiendom du ikke bor i\nKorttidsutleie av egen bolig eller fritidsbolig, under 30 dager: før inn 85 % av det som er over 15 000 kr, og ingen kostnader",
       "notAllowed": "En del av egen bolig som leies ut lenger, når du selv bruker minst halvparten: det er skattefritt"
     },
     "any_rental_income": {

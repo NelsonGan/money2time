@@ -103,7 +103,7 @@ const zh = {
   nl_other_income:
     '国家养老金等各类养老金、津贴，以及从伴侣处收到的赡养费；赡养费所涉的医疗保险缴费不在此计算。储蓄和投资单独计税，在 box 3 中，请勿计入。',
   es_other_income:
-    '按一般税率表计税的福利金及其他收入，以及第二套住房的推定租金。养老金填在薪水栏。利息和股息另有专栏。',
+    '按一般税率表计税的其他收入，以及第二套住房的推定租金。养老金或失业金填在薪水栏。利息和股息另有专栏。',
   id_other_income:
     '报税表上的特许权使用费、车辆租金、境外收入及其他收入。银行利息、股息等已完税的收入请勿计入。',
   ph_other_income: '报税表上的其他收入。银行利息和股息已完税，请勿计入。',
@@ -119,7 +119,7 @@ const zh = {
   in_other_income:
     '利息、股息和遗属抚恤金。遗属抚恤金可扣除三分之一，最多 ₹25,000（旧税制为 ₹15,000）。雇主发放的养老金填在薪水栏。请勿计入资本利得、彩票奖金及加密货币收益。',
   cn_other_income:
-    '稿酬所得按 56%、特许权使用费所得按 80% 计入收入额。利息、股息所得已代扣代缴个人所得税，请勿计入。',
+    '稿酬所得按 56%、特许权使用费所得按 80% 计入收入额。如果只选了“租金”，请同时选“生意或自由职业”和“劳务报酬所得”，这样扣除才会计入。利息、股息所得已代扣代缴个人所得税，请勿计入。',
   nz_other_income:
     'NZ Super、利息、股息及其所附的税额抵免，以及承包报酬。PIE 和 KiwiSaver 收入单独计税，请勿计入。',
   jp_other_income:
@@ -154,6 +154,7 @@ const zh = {
     each_person: '每人各有上限，请勿计入超出部分。',
     beats: '这类开销合计超过你本来就能扣除的 {{amount}}，才能多省税。',
     estimated: '填写实际金额前，先按你的薪水估算。',
+    both: '将你和配偶的金额相加。',
     group: '这些项目共用 {{cap}} 的上限。',
     on_return: '报税表上的名称：{{name}}',
     cn_repairs: '计税前从租金中扣除。',
@@ -399,7 +400,7 @@ const zh = {
       options: {
         none: '没有收入',
         separate: '分开报税',
-        joint: '与我联合报税',
+        joint: '有收入，与我联合报税',
       },
     },
     th_senior: {
@@ -720,6 +721,12 @@ const zh = {
         no: '还没有，或就在今年',
       },
     },
+    de_spouse_turned_64: {
+      title: '你的配偶在哪一年满 64 岁？',
+      options: {
+        no: '还没有，或就在今年',
+      },
+    },
     de_church: {
       title: '你缴纳教会税吗？',
       options: {
@@ -808,7 +815,7 @@ const zh = {
       info: '1 月 1 日没有伴侣同住（T 栏）。',
     },
     fr_low_tax: {
-      title: '你家 2025 年收入的税款低于 €61 吗？',
+      title: '你 2025 年领取过养老金，且当年税款低于 €61 吗？',
       info: '那么 2026 年养老金的 10% 扣除仍沿用原先较高的上限。',
     },
     fr_raised_alone: {
@@ -852,6 +859,10 @@ const zh = {
     },
     nl_partner_income: {
       title: '伴侣的年收入',
+    },
+    pl_partner_pay: {
+      title: '伴侣的全年薪水',
+      info: '税款和社保缴费前的金额。',
     },
     nl_lower_earner: {
       title: '你的工作收入比伴侣低吗？',
@@ -1040,6 +1051,12 @@ const zh = {
         none: '无或低于 60%',
       },
     },
+    pt_spouse_disability: {
+      title: '配偶经认定的残障程度',
+      options: {
+        none: '无或低于 60%',
+      },
+    },
     pt_family: {
       title: '家庭成员',
       info: '25 岁或以下且收入不超过最低工资的子女。父母须与你同住且领取最低养老金。',
@@ -1149,7 +1166,7 @@ const zh = {
     },
     se_work_pension: {
       title: '雇主有为你缴纳养老金吗？',
-      info: '只有雇主未缴纳时，才可扣除自己的养老储蓄。',
+      info: '自己的养老储蓄只有在雇主未缴纳时，或用生意的利润存入时，才可计入。',
     },
     se_house_fee: {
       title: '房屋的房产费',
@@ -1671,7 +1688,7 @@ const zh = {
     no_special: '年满 12 岁且需要特殊照顾者',
     dk_supported: '未同住且由你支付抚养费的子女',
     ua_insured: '你为其支付人寿保险或养老金的配偶、父母或子女',
-    br_pupils: '你本人和由你缴付学费的受抚养人',
+    br_pupils: '你本人和由你缴付学费的受抚养人，包括按法院命令缴付的',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
     mx_secondary: 'Secundaria',
@@ -2595,7 +2612,7 @@ const zh = {
     },
     us_se_pension: {
       title: 'SEP IRA',
-      allowed: '你为自己的生意向 SEP IRA 或 SIMPLE IRA 缴纳的款项',
+      allowed: '你为自己的生意向 SEP IRA 缴纳的款项',
       not_allowed: 'Roth 计划\n为雇员缴纳的款项，属于生意开销',
     },
     us_solo_401k: {
@@ -3010,7 +3027,7 @@ const zh = {
     de_energy: {
       title: '节能改造',
       allowed:
-        '保温、门窗或供暖的全部费用：三年中每年都重新填入，第三年填其中的七分之六\n房龄超过 10 年的自住住房',
+        '保温、门窗或供暖的全部费用：三年中每年都重新填入，第三年填其中的七分之六，最多 €171,428\n房龄超过 10 年的自住住房',
       not_allowed: '出租住房\n获政府补贴的工程',
     },
     de_energy_2027: {
@@ -4500,8 +4517,8 @@ const zh = {
     },
     de_riester: {
       title: 'Riester 合同',
-      allowed: '本人供款，不含政府补贴',
-      not_allowed: '2027 年起签订的合同\n未经认证的合同\n基础养老金（Rürup）',
+      allowed: '本人供款，不含政府补贴\n2027 年之前的合同：较新的合同限额不同，这里不计算',
+      not_allowed: '未经认证的合同\n基础养老金（Rürup）',
     },
     pl_internet_last: {
       title: '网络费，第 2 年',
@@ -4614,6 +4631,11 @@ const zh = {
       allowed: '工作所需的租金、电费、电话费、用品和员工开支',
       not_allowed: '燃料、交通和停车费（销售代表除外）\n设备和融资租赁\n私人开销',
     },
+    fr_rental_expense: {
+      title: '租金开销',
+      allowed: '维修费、住房改良费、保险费、房产税和中介费\n租金足以抵付部分的贷款利息',
+      not_allowed: '超出租金的贷款利息：留待日后的租金抵扣\n新建或扩建\n偿还的贷款本金',
+    },
     br_rental_expense: {
       title: '租金开销',
       allowed: '你支付的房产税（IPTU）和物业管理费\n中介费、平台费和代收租金的费用',
@@ -4639,7 +4661,7 @@ const zh = {
     no_rental_income: {
       title: '租金收入',
       allowed:
-        '非自住房产的租金\n自住房或度假屋的短租，每次不足 30 天：填入超过 15,000 kr 部分的 85%',
+        '非自住房产的租金\n自住房或度假屋的短租，每次不足 30 天：填入超过 15,000 kr 部分的 85%，不填开销',
       not_allowed: '较长期出租自住房的一部分，且你自己至少使用一半：免税',
     },
     any_rental_income: {

@@ -74,6 +74,15 @@ it('gives low pay the employment subsidy', () => {
   expect(estimate.taxPayable).toBe(522.5);
 });
 
+it('loses the subsidy that the tax on low pay does not use', () => {
+  const alone = mx({ income: { salary: 60_000 }, claims: { mx_exempt: 2_400 } });
+  const beside = mx({ income: { salary: 60_000, other: 80_000 }, claims: { mx_exempt: 2_400 } });
+  // 194.59 + 6.4% of what 57,600 is above 10,135.12: none of the rest goes on other income.
+  expect(alone.line('mx_subsidy').value).toBe(3_232.34);
+  expect(alone.taxPayable).toBe(0);
+  expect(beside.line('mx_subsidy').value).toBe(3_232.34);
+});
+
 it('adds fees and rent, with the flat 35%', () => {
   const estimate = mx({
     answers: { incomeTypes: ['salary', 'business', 'rental'] },

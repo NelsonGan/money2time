@@ -111,7 +111,7 @@ const it = {
   nl_other_income:
     'Pensioni pubbliche e di altro tipo, sussidi e assegno di mantenimento del partner che hai ricevuto; il contributo sanitario sull’assegno non è contato qui. Escludi risparmi e investimenti: sono tassati a parte, nel box 3.',
   es_other_income:
-    'Prestazioni e altri redditi sulla scala generale, compresa la rendita imputata di una seconda casa. La pensione va inserita nello stipendio. Interessi e dividendi hanno una riga propria.',
+    'Altri redditi sulla scala generale, compresa la rendita imputata di una seconda casa. La pensione o l’indennità di disoccupazione va inserita nello stipendio. Interessi e dividendi hanno una riga propria.',
   id_other_income:
     'Royalty, proventi del noleggio di veicoli, redditi esteri e altri redditi da dichiarare. Escludi quelli già tassati a titolo definitivo, come interessi bancari e dividendi.',
   ph_other_income:
@@ -129,7 +129,7 @@ const it = {
   in_other_income:
     'Interessi, dividendi e una pensione ai familiari meno un terzo, fino a 25.000 ₹ (15.000 ₹ nel vecchio regime). Una pensione del datore di lavoro va nello stipendio. Non inserire plusvalenze, lotterie e criptovalute.',
   cn_other_income:
-    'Quota imponibile dei compensi d’autore (56%) e delle royalty (80%). Escludi interessi e dividendi, tassati alla fonte.',
+    'Quota imponibile dei compensi d’autore (56%) e delle royalty (80%). Se hai scelto solo «Affitti», scegli anche «Attività o libera professione» con «Compensi per servizi»: solo così contano le tue deduzioni. Escludi interessi e dividendi, tassati alla fonte.',
   nz_other_income:
     'NZ Super, interessi, dividendi con i loro crediti di imputazione e compensi da contractor. Non inserire i redditi PIE e KiwiSaver: sono tassati a parte.',
   jp_other_income:
@@ -167,6 +167,7 @@ const it = {
     beats:
       'Risparmi quando il totale di queste spese supera l’importo che ti spetta comunque, pari a {{amount}}.',
     estimated: 'La stima si basa sullo stipendio finché non inserisci l’importo effettivo.',
+    both: 'Somma il tuo importo e quello del coniuge.',
     group: 'Queste voci hanno un unico limite di {{cap}}.',
     on_return: 'In dichiarazione: {{name}}',
     cn_repairs: 'Si deduce dall’affitto prima del calcolo dell’imposta.',
@@ -434,7 +435,7 @@ const it = {
       options: {
         none: 'Nessun reddito',
         separate: 'Dichiarazione separata',
-        joint: 'Dichiarazione congiunta con me',
+        joint: 'Ha un reddito, dichiara con me',
       },
     },
     th_senior: {
@@ -756,6 +757,12 @@ const it = {
         no: 'Non ancora, o quest’anno',
       },
     },
+    de_spouse_turned_64: {
+      title: 'In che anno il tuo coniuge ha compiuto 64 anni?',
+      options: {
+        no: 'Non ancora, o quest’anno',
+      },
+    },
     de_church: {
       title: 'Paghi l’imposta ecclesiastica?',
       options: {
@@ -844,7 +851,8 @@ const it = {
       info: 'Al 1° gennaio, senza partner (casella T).',
     },
     fr_low_tax: {
-      title: 'L’imposta della tua famiglia sui redditi del 2025 era inferiore a 61 €?',
+      title:
+        'Nel 2025 hai percepito una pensione e la tua imposta per quell’anno era inferiore a 61 €?',
       info: 'In tal caso la deduzione del 10% sulle pensioni mantiene per il 2026 il vecchio limite, più alto.',
     },
     fr_raised_alone: {
@@ -888,6 +896,10 @@ const it = {
     },
     nl_partner_income: {
       title: 'Reddito annuo del partner',
+    },
+    pl_partner_pay: {
+      title: 'Stipendio annuo del partner',
+      info: 'Al lordo di imposte e contributi.',
     },
     nl_lower_earner: {
       title: 'Guadagni meno del tuo partner con il lavoro?',
@@ -1076,6 +1088,12 @@ const it = {
         none: 'Nessuna o inferiore al 60%',
       },
     },
+    pt_spouse_disability: {
+      title: 'Disabilità certificata del coniuge',
+      options: {
+        none: 'Nessuna o inferiore al 60%',
+      },
+    },
     pt_family: {
       title: 'Componenti del nucleo familiare',
       info: 'Figli fino a 25 anni con reddito non superiore al salario minimo. Genitori conviventi con pensione minima.',
@@ -1185,7 +1203,7 @@ const it = {
     },
     se_work_pension: {
       title: 'Il datore di lavoro versa contributi per la tua pensione?',
-      info: 'Puoi dedurre i tuoi versamenti previdenziali solo se il datore di lavoro non versa contributi per te.',
+      info: 'I tuoi versamenti previdenziali contano solo se il datore di lavoro non versa per te, oppure dagli utili di un’attività.',
     },
     se_house_fee: {
       title: 'Tributo immobiliare sulla casa',
@@ -1707,7 +1725,8 @@ const it = {
     no_special: 'Dai 12 anni, con necessità di cure particolari',
     dk_supported: 'Figli non conviventi per cui versi il mantenimento',
     ua_insured: 'Il tuo coniuge, i genitori o i figli di cui paghi la polizza vita o la pensione',
-    br_pupils: 'Tu e le persone a carico di cui paghi le rette scolastiche',
+    br_pupils:
+      'Tu e le persone a carico di cui paghi le rette scolastiche, anche per ordine del giudice',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
     mx_secondary: 'Secundaria',
@@ -2720,7 +2739,7 @@ const it = {
     },
     us_se_pension: {
       title: 'SEP IRA',
-      allowed: 'I tuoi versamenti a un SEP IRA o SIMPLE IRA per la tua attività',
+      allowed: 'I tuoi versamenti a un SEP IRA per la tua attività',
       not_allowed: 'Piano Roth\nVersamenti per i tuoi dipendenti, che sono una spesa dell’attività',
     },
     us_solo_401k: {
@@ -3166,7 +3185,7 @@ const it = {
     de_energy: {
       title: 'Riqualificazione energetica',
       allowed:
-        'Il costo totale di isolamento, finestre o riscaldamento: da indicare di nuovo in ciascuno dei tre anni, sei settimi nel terzo\nLa tua casa di proprietà, costruita da oltre 10 anni',
+        'Il costo totale di isolamento, finestre o riscaldamento: da indicare di nuovo in ciascuno dei tre anni, sei settimi nel terzo, al massimo 171.428 €\nLa tua casa di proprietà, costruita da oltre 10 anni',
       not_allowed: 'Casa che dai in affitto\nLavori con sovvenzioni pubbliche',
     },
     de_energy_2027: {
@@ -4765,9 +4784,9 @@ const it = {
     },
     de_riester: {
       title: 'Contratto Riester',
-      allowed: 'I tuoi versamenti, esclusi i contributi statali',
-      not_allowed:
-        'Contratto firmato dal 2027\nContratto senza certificazione\nPensione di base (Rürup)',
+      allowed:
+        'I tuoi versamenti, esclusi i contributi statali\nUn contratto precedente al 2027: quelli più recenti hanno altri limiti, qui non calcolati',
+      not_allowed: 'Contratto senza certificazione\nPensione di base (Rürup)',
     },
     pl_internet_last: {
       title: 'Internet, secondo anno',
@@ -4893,6 +4912,13 @@ const it = {
       not_allowed:
         'Carburante, trasporti e parcheggio, salvo che tu sia rappresentante di commercio\nAttrezzature e leasing\nSpese private',
     },
+    fr_rental_expense: {
+      title: 'Spese di locazione',
+      allowed:
+        'Riparazioni, migliorie a un’abitazione, assicurazione, imposta immobiliare e provvigioni di agenzia\nInteressi sul mutuo, fin dove li copre l’affitto',
+      not_allowed:
+        'Interessi sul mutuo oltre l’affitto: restano per gli affitti futuri\nCostruzione o ampliamento\nRimborso della quota capitale',
+    },
     br_rental_expense: {
       title: 'Spese di locazione',
       allowed:
@@ -4921,7 +4947,7 @@ const it = {
     no_rental_income: {
       title: 'Affitto',
       allowed:
-        'Affitto di un immobile in cui non vivi\nAffitti sotto i 30 giorni della tua casa o casa di vacanza: inserisci l’85% della parte oltre 15.000 kr',
+        'Affitto di un immobile in cui non vivi\nAffitti sotto i 30 giorni della tua casa o casa di vacanza: inserisci l’85% della parte oltre 15.000 kr, senza spese',
       not_allowed: 'Parte della tua casa affittata più a lungo, se ne usi almeno metà: è esente',
     },
     any_rental_income: {

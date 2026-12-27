@@ -112,7 +112,7 @@ const sv = {
   nl_other_income:
     'Statliga och andra pensioner, bidrag och partnerunderhåll du fått; hälsoavgiften på underhållet räknas inte här. Ta inte med sparande och investeringar: de beskattas separat, i box 3.',
   es_other_income:
-    'Bidrag och andra inkomster i den allmänna skalan, med imputerad hyra för en andra bostad. En pension hör till lönen. Ränta och utdelning har en egen rad.',
+    'Andra inkomster i den allmänna skalan, med imputerad hyra för en andra bostad. En pension eller arbetslöshetsersättning hör till lönen. Ränta och utdelning har en egen rad.',
   id_other_income:
     'Royalty, fordonshyra, utländsk inkomst och andra inkomster i din deklaration. Ta inte med det som omfattas av slutlig skatt, som bankränta och utdelning.',
   ph_other_income:
@@ -130,7 +130,7 @@ const sv = {
   in_other_income:
     'Ränta, utdelning och en familjepension minus en tredjedel av den, upp till 25 000 ₹ (15 000 ₹ i det gamla systemet). En pension från din arbetsgivare hör till lönen. Ta inte med kapitalvinster, lotterivinster och krypto.',
   cn_other_income:
-    'Den beskattade delen av författararvoden (56%) och royalty (80%). Ta inte med ränta och utdelning: de beskattas vid källan.',
+    'Den beskattade delen av författararvoden (56%) och royalty (80%). Om du bara valt ”Uthyrning”, välj även ”Företag eller frilans” med ”Arvoden för tjänster”: först då räknas dina avdrag. Ta inte med ränta och utdelning: de beskattas vid källan.',
   nz_other_income:
     'NZ Super, ränta, utdelning med tillhörande imputation credits och ersättning för uppdrag. Ta inte med PIE- och KiwiSaver-inkomst: den beskattas separat.',
   jp_other_income:
@@ -166,6 +166,7 @@ const sv = {
     each_person: 'Varje person har en egen gräns, så ta inte med det som överstiger den.',
     beats: 'Lönar sig när sådana kostnader sammanlagt överstiger de {{amount}} du får ändå.',
     estimated: 'Beräknas utifrån din lön tills du lägger till det riktiga beloppet.',
+    both: 'Lägg ihop ditt och din make/makas belopp.',
     group: 'De här delar på en gräns på {{cap}}.',
     on_return: 'I din deklaration: {{name}}',
     cn_repairs: 'Dras av från hyran innan den beskattas.',
@@ -434,7 +435,7 @@ const sv = {
       options: {
         none: 'Ingen inkomst',
         separate: 'Deklarerar separat',
-        joint: 'Deklarerar med mig',
+        joint: 'Har inkomst, deklarerar med mig',
       },
     },
     th_senior: {
@@ -755,6 +756,12 @@ const sv = {
         no: 'Inte ännu, eller i år',
       },
     },
+    de_spouse_turned_64: {
+      title: 'Vilket år fyllde din make/maka 64?',
+      options: {
+        no: 'Inte ännu, eller i år',
+      },
+    },
     de_church: {
       title: 'Betalar du kyrkoskatt?',
       options: {
@@ -843,7 +850,7 @@ const sv = {
       info: 'Den 1 januari, utan partner (ruta T).',
     },
     fr_low_tax: {
-      title: 'Var hushållets skatt på 2025 års inkomst under 61 €?',
+      title: 'Fick du pension 2025 och var din skatt för det året under 61 €?',
       info: 'Då behåller avdraget på tio procent för pensioner sin gamla, högre gräns för 2026.',
     },
     fr_raised_alone: {
@@ -887,6 +894,10 @@ const sv = {
     },
     nl_partner_income: {
       title: 'Din partners årsinkomst',
+    },
+    pl_partner_pay: {
+      title: 'Din partners årslön',
+      info: 'Före skatt och avgifter.',
     },
     nl_lower_earner: {
       title: 'Tjänar du mindre på arbete än din partner?',
@@ -1075,6 +1086,12 @@ const sv = {
         none: 'Ingen eller under 60%',
       },
     },
+    pt_spouse_disability: {
+      title: 'Din make/makas intygade funktionsnedsättning',
+      options: {
+        none: 'Ingen eller under 60%',
+      },
+    },
     pt_family: {
       title: 'Personer i ditt hushåll',
       info: 'Barn upp till 25 år som tjänar högst minimilönen. Föräldrar bor hos dig med minimipension.',
@@ -1184,7 +1201,7 @@ const sv = {
     },
     se_work_pension: {
       title: 'Betalar din arbetsgivare in till en pension åt dig?',
-      info: 'Bara utan en sådan får du dra av ditt eget pensionssparande.',
+      info: 'Ditt eget pensionssparande räknas bara utan en sådan, eller från vinsten i ett företag.',
     },
     se_house_fee: {
       title: 'Fastighetsavgift för ditt hus',
@@ -1707,7 +1724,7 @@ const sv = {
     dk_supported: 'Barn som bor någon annanstans och som du betalar underhåll för',
     ua_insured:
       'Din make eller maka, dina föräldrar eller barn vars livförsäkring eller pension du betalar',
-    br_pupils: 'Du och dina anhöriga vars skolavgifter du betalar',
+    br_pupils: 'Du och anhöriga vars skolavgifter du betalar, även enligt domstolsbeslut',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
     mx_secondary: 'Secundaria',
@@ -2714,7 +2731,7 @@ const sv = {
     },
     us_se_pension: {
       title: 'SEP IRA',
-      allowed: 'Dina inbetalningar till en SEP eller SIMPLE IRA för ditt företag',
+      allowed: 'Dina inbetalningar till en SEP IRA för ditt företag',
       not_allowed: 'En Roth-plan\nInbetalningar för dina anställda: de är en företagskostnad',
     },
     us_solo_401k: {
@@ -3152,7 +3169,7 @@ const sv = {
     de_energy: {
       title: 'Energirenovering',
       allowed:
-        'Hela kostnaden för isolering, fönster eller uppvärmning: ange den igen under vart och ett av de tre åren, sex sjundedelar av den under det tredje\nDitt eget hem, över 10 år gammalt',
+        'Hela kostnaden för isolering, fönster eller uppvärmning: ange den igen under vart och ett av de tre åren, sex sjundedelar av den under det tredje, högst 171 428 €\nDitt eget hem, över 10 år gammalt',
       not_allowed: 'En bostad du hyr ut\nArbete med offentliga bidrag',
     },
     de_energy_2027: {
@@ -4722,9 +4739,9 @@ const sv = {
     },
     de_riester: {
       title: 'Riester-avtal',
-      allowed: 'Dina egna inbetalningar, utan de statliga tilläggen',
-      not_allowed:
-        'Ett avtal som tecknats från 2027\nEtt avtal utan certifikat\nGrundpensionen (Rürup)',
+      allowed:
+        'Dina egna inbetalningar, utan de statliga tilläggen\nEtt avtal från före 2027: nyare har andra gränser, som inte räknas ut här',
+      not_allowed: 'Ett avtal utan certifikat\nGrundpensionen (Rürup)',
     },
     pl_internet_last: {
       title: 'Internet, andra året',
@@ -4848,6 +4865,13 @@ const sv = {
       not_allowed:
         'Bränsle, transport och parkering, om du inte är handelsrepresentant\nUtrustning och leasing\nPrivata utgifter',
     },
+    fr_rental_expense: {
+      title: 'Uthyrningskostnader',
+      allowed:
+        'Reparationer, förbättringar av en bostad, försäkring, fastighetsskatt och mäklararvoden\nLåneränta, så långt hyran täcker den',
+      not_allowed:
+        'Låneränta över hyran: den väntar på senare hyra\nNybygge eller utbyggnad\nAmorteringar på själva lånet',
+    },
     br_rental_expense: {
       title: 'Uthyrningskostnader',
       allowed:
@@ -4876,7 +4900,7 @@ const sv = {
     no_rental_income: {
       title: 'Hyresinkomst',
       allowed:
-        'Hyra från en fastighet du inte bor i\nKorttidsuthyrning av din egen bostad eller fritidsbostad, under 30 dagar: ange 85% av det som överstiger 15 000 kr',
+        'Hyra från en fastighet du inte bor i\nKorttidsuthyrning av din egen bostad eller fritidsbostad, under 30 dagar: ange 85% av det som överstiger 15 000 kr, och inga kostnader',
       not_allowed:
         'En del av din egen bostad som hyrs ut längre, om du själv använder minst hälften: det är skattefritt',
     },

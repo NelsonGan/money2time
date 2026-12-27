@@ -79,6 +79,12 @@ const groupOf = (trade: string): Group | null => (trade in SINGLE_TAX ? (trade a
 const hasJob = (a: TaxAnswers) =>
   Array.isArray(a.incomeTypes) && a.incomeTypes.includes('salary') && a.work === 'job';
 
+/** Rent, and a business taxed on its profit, go on a return by themselves. */
+const hasReturn = (a: TaxAnswers) =>
+  Array.isArray(a.incomeTypes) &&
+  (a.incomeTypes.includes('rental') ||
+    (a.incomeTypes.includes('business') && groupOf(String(a.trade)) === null));
+
 /** Ukraine (ДПС): the tax rebate (податкова знижка) on pay, and other income by return. */
 export const ukraine = defineCountry({
   code: 'UA',
@@ -115,7 +121,14 @@ export const ukraine = defineCountry({
           initial: 'job',
           when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('salary'),
         },
-        { key: 'abroad', copy: 'ua_abroad', type: 'yes_no', initial: false },
+        {
+          key: 'abroad',
+          copy: 'ua_abroad',
+          type: 'yes_no',
+          initial: false,
+          // It asks for a return, which rent and a business taxed on profit do already.
+          when: (a) => !hasReturn(a),
+        },
         {
           key: 'displaced',
           copy: 'ua_displaced',
@@ -278,11 +291,7 @@ export const ukraine = defineCountry({
     // (art. 177.5.1, 57.1), everyone else before 1 August (art. 179.7).
     const business = a.incomeTypes.includes('business');
     const general = business && a.trade === 'general';
-    const must =
-      general ||
-      (business && a.trade === 'professional') ||
-      a.incomeTypes.includes('rental') ||
-      a.abroad;
+    const must = hasReturn(a) || a.abroad;
     // The single tax has a return of its own: 40 days after each quarter, or in
     // groups 1 and 2 60 days after the year (art. 49.18, 296). Those two pay by
     // the 20th of each month, before a weekend rather than after it.

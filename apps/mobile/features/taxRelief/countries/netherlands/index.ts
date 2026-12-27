@@ -226,7 +226,7 @@ export const netherlands = defineCountry({
           copy: 'nl_partner_pensioner',
           type: 'yes_no',
           initial: false,
-          when: (a) => a.partner === true,
+          when: (a) => a.partner === true && a.pensioner !== true,
         },
         { key: 'youngChild', copy: 'nl_young_child', type: 'yes_no', initial: false },
         {

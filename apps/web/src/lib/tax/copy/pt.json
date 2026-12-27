@@ -706,6 +706,7 @@
     "ca_caregiver": "Valor para cuidador",
     "any_business_income": "Receita do negócio",
     "br_business_expense": "Despesas do negócio (livro-caixa)",
+    "fr_rental_expense": "Despesas de aluguel",
     "br_rental_expense": "Despesas de aluguel",
     "tr_business_income": "Receita do negócio",
     "tr_rental_expense": "Despesas de aluguel",
@@ -1720,7 +1721,7 @@
       "notAllowed": "Meses em que você podia aderir a um plano no trabalho"
     },
     "us_se_pension": {
-      "allowed": "Suas contribuições para SEP IRA ou SIMPLE IRA pelo seu negócio",
+      "allowed": "Suas contribuições para um SEP IRA pelo seu negócio",
       "notAllowed": "Plano Roth\nContribuições para seus empregados, que são despesa do negócio"
     },
     "us_solo_401k": {
@@ -2068,7 +2069,7 @@
       "notAllowed": "Materiais e construção nova\nObras com subsídios públicos"
     },
     "de_energy": {
-      "allowed": "O custo total do isolamento, das janelas ou do aquecimento: indique-o de novo em cada um dos três anos, seis sétimos dele no terceiro\nA sua casa própria, com mais de 10 anos",
+      "allowed": "O custo total do isolamento, das janelas ou do aquecimento: indique-o de novo em cada um dos três anos, seis sétimos dele no terceiro, no máximo € 171.428\nA sua casa própria, com mais de 10 anos",
       "notAllowed": "Imóvel alugado a terceiros\nObras com subsídios públicos"
     },
     "de_energy_2027": {
@@ -3304,8 +3305,8 @@
       "notAllowed": "Suas próprias despesas, que têm linhas específicas"
     },
     "de_riester": {
-      "allowed": "Suas contribuições, sem os subsídios do governo",
-      "notAllowed": "Contrato assinado a partir de 2027\nContrato sem certificado\nPrevidência básica (Rürup)"
+      "allowed": "Suas contribuições, sem os subsídios do governo\nUm contrato anterior a 2027: os mais novos têm outros limites, não calculados aqui",
+      "notAllowed": "Contrato sem certificado\nPrevidência básica (Rürup)"
     },
     "pl_internet_last": {
       "allowed": "Internet residencial ou móvel com fatura se você pediu a dedução pela primeira vez em 2026",
@@ -3399,6 +3400,10 @@
       "allowed": "Aluguel, luz, telefone, material de consumo e empregados para o seu trabalho",
       "notAllowed": "Combustível, transporte e estacionamento, salvo se você for representante comercial autônomo\nEquipamentos e leasing\nGastos pessoais"
     },
+    "fr_rental_expense": {
+      "allowed": "Reparos, melhorias em uma moradia, seguro, imposto predial e corretagem\nJuros do financiamento, até onde o aluguel os cubra",
+      "notAllowed": "Juros do financiamento acima do aluguel: ficam para aluguéis futuros\nConstrução ou ampliação\nAmortização do financiamento"
+    },
     "br_rental_expense": {
       "allowed": "IPTU e condomínio pagos por você\nTaxas de imobiliária, de plataforma e de cobrança",
       "notAllowed": "Reparos, seguro e benfeitorias\nJuros e parcelas do financiamento"
@@ -3416,7 +3421,7 @@
       "notAllowed": "Gastos pessoais\nMultas"
     },
     "no_rental_income": {
-      "allowed": "Aluguel de um imóvel onde você não mora\nLocações de menos de 30 dias da sua casa ou casa de veraneio: informe 85% do que passar de 15.000 kr",
+      "allowed": "Aluguel de um imóvel onde você não mora\nLocações de menos de 30 dias da sua casa ou casa de veraneio: informe 85% do que passar de 15.000 kr, sem despesas",
       "notAllowed": "Parte da sua casa alugada por mais tempo, se você usa pelo menos metade dela: é isenta"
     },
     "any_rental_income": {

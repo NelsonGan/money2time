@@ -111,7 +111,7 @@ const da = {
   nl_other_income:
     'Folkepension og andre pensioner, ydelser og underholdsbidrag fra din partner, som du har modtaget; sundhedsbidraget af underholdsbidraget tæller ikke med her. Udelad opsparing og investeringer: de beskattes for sig, i boks 3.',
   es_other_income:
-    'Ydelser og anden indkomst på den almindelige skala, med lejeværdien af en andenbolig. En pension hører under løn. Renter og udbytte har hver sin række.',
+    'Anden indkomst på den almindelige skala, med lejeværdien af en andenbolig. En pension eller dagpenge hører under løn. Renter og udbytte har hver sin række.',
   id_other_income:
     'Royalties, udlejning af køretøjer, indkomst fra udlandet og anden indkomst på din selvangivelse. Udelad det, der er omfattet af endelig skat, som bankrenter og udbytte.',
   ph_other_income:
@@ -129,7 +129,7 @@ const da = {
   in_other_income:
     'Renter, udbytte og en familiepension minus en tredjedel af den, op til 25.000 ₹ (15.000 ₹ i den gamle ordning). En pension fra din arbejdsgiver hører under løn. Udelad kapitalgevinster, lotterigevinster og krypto.',
   cn_other_income:
-    'Den beskattede del af forfatterhonorarer (56 %) og royalties (80 %). Udelad renter og udbytte: de beskattes ved kilden.',
+    'Den beskattede del af forfatterhonorarer (56 %) og royalties (80 %). Har du kun valgt »Udlejning«, så vælg også »Erhverv eller freelance« med »Honorarer for tjenesteydelser«: først da tæller dine fradrag. Udelad renter og udbytte: de beskattes ved kilden.',
   nz_other_income:
     'NZ Super, renter, udbytte med deres imputationsnedslag og honorar som selvstændig. Udelad PIE- og KiwiSaver-indkomst: den beskattes for sig.',
   jp_other_income:
@@ -165,6 +165,7 @@ const da = {
     each_person: 'Hver person har sin egen grænse, så udelad det, der går over den.',
     beats: 'Hjælper, når den slags udgifter tilsammen overstiger de {{amount}}, du får alligevel.',
     estimated: 'Anslået ud fra din løn, indtil du tilføjer det rigtige tal.',
+    both: 'Læg dit og din ægtefælles beløb sammen.',
     group: 'Disse deler én grænse på {{cap}}.',
     on_return: 'På din selvangivelse: {{name}}',
     cn_repairs: 'Trækkes fra huslejen, før den beskattes.',
@@ -431,7 +432,7 @@ const da = {
       options: {
         none: 'Ingen indkomst',
         separate: 'Indberetter hver for sig',
-        joint: 'Indberetter sammen med mig',
+        joint: 'Har indkomst, indberetter med mig',
       },
     },
     th_senior: {
@@ -752,6 +753,12 @@ const da = {
         no: 'Ikke endnu, eller i år',
       },
     },
+    de_spouse_turned_64: {
+      title: 'I hvilket år fyldte din ægtefælle 64?',
+      options: {
+        no: 'Ikke endnu, eller i år',
+      },
+    },
     de_church: {
       title: 'Betaler du kirkeskat?',
       options: {
@@ -840,7 +847,7 @@ const da = {
       info: 'Den 1. januar, uden en partner (rubrik T).',
     },
     fr_low_tax: {
-      title: 'Var din husstands skat af indkomsten i 2025 under 61 €?',
+      title: 'Fik du pension i 2025, og var din skat for det år under 61 €?',
       info: 'Så beholder de ti procent for pensioner deres gamle, højere grænse for 2026.',
     },
     fr_raised_alone: {
@@ -884,6 +891,10 @@ const da = {
     },
     nl_partner_income: {
       title: 'Din partners årsindkomst',
+    },
+    pl_partner_pay: {
+      title: 'Din partners årsløn',
+      info: 'Før skat og bidrag.',
     },
     nl_lower_earner: {
       title: 'Tjener du mindre på arbejde end din partner?',
@@ -1072,6 +1083,12 @@ const da = {
         none: 'Ingen eller under 60 %',
       },
     },
+    pt_spouse_disability: {
+      title: 'Din ægtefælles dokumenterede handicap',
+      options: {
+        none: 'Ingen eller under 60 %',
+      },
+    },
     pt_family: {
       title: 'Personer i din husstand',
       info: 'Børn op til 25, der tjener højst mindstelønnen. Forældre, der bor hos dig, på mindstepension.',
@@ -1181,7 +1198,7 @@ const da = {
     },
     se_work_pension: {
       title: 'Betaler din arbejdsgiver ind på en pension for dig?',
-      info: 'Kun uden en sådan pension må du trække din egen pensionsopsparing fra.',
+      info: 'Din egen pensionsopsparing tæller kun uden en sådan pension eller af overskuddet i en virksomhed.',
     },
     se_house_fee: {
       title: 'Ejendomsafgift for dit hus',
@@ -1705,7 +1722,7 @@ const da = {
     dk_supported: 'Børn, der bor andre steder, som du betaler bidrag til',
     ua_insured:
       'Din ægtefælle, dine forældre eller børn, hvis livsforsikring eller pension du betaler',
-    br_pupils: 'Dig og dine forsørgede, hvis skolepenge du betaler',
+    br_pupils: 'Dig og forsørgede, hvis skolepenge du betaler, også efter retskendelse',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
     mx_secondary: 'Secundaria',
@@ -2699,7 +2716,7 @@ const da = {
     },
     us_se_pension: {
       title: 'SEP IRA',
-      allowed: 'Dine indbetalinger til en SEP eller SIMPLE IRA for din virksomhed',
+      allowed: 'Dine indbetalinger til en SEP IRA for din virksomhed',
       not_allowed: 'En Roth-ordning\nIndbetalinger for dine ansatte: de er en erhvervsudgift',
     },
     us_solo_401k: {
@@ -3134,7 +3151,7 @@ const da = {
     de_energy: {
       title: 'Energirenovering',
       allowed:
-        'Hele udgiften til isolering, vinduer eller varme: indtast den igen i hvert af de tre år, seks syvendedele af den i det tredje\nDit eget hjem, over 10 år gammelt',
+        'Hele udgiften til isolering, vinduer eller varme: indtast den igen i hvert af de tre år, seks syvendedele af den i det tredje, højst 171.428 €\nDit eget hjem, over 10 år gammelt',
       not_allowed: 'En bolig, du udlejer\nArbejde med offentlig støtte',
     },
     de_energy_2027: {
@@ -4697,9 +4714,9 @@ const da = {
     },
     de_riester: {
       title: 'Riester-kontrakt',
-      allowed: 'Dine egne indbetalinger, uden statens tilskud',
-      not_allowed:
-        'En kontrakt underskrevet fra 2027\nEn kontrakt uden certifikat\nBasispensionen (Rürup)',
+      allowed:
+        'Dine egne indbetalinger, uden statens tilskud\nEn kontrakt fra før 2027: nyere har andre grænser, som ikke beregnes her',
+      not_allowed: 'En kontrakt uden certifikat\nBasispensionen (Rürup)',
     },
     pl_internet_last: {
       title: 'Internet, andet år',
@@ -4820,6 +4837,13 @@ const da = {
       not_allowed:
         'Brændstof, transport og parkering, medmindre du er handelsrepræsentant\nUdstyr og leasing\nPrivat forbrug',
     },
+    fr_rental_expense: {
+      title: 'Udlejningsudgifter',
+      allowed:
+        'Reparationer, forbedringer af en bolig, forsikring, ejendomsskat og mæglergebyrer\nRenter på lånet, så langt huslejen dækker dem',
+      not_allowed:
+        'Renter ud over huslejen: de venter på senere husleje\nByggeri eller udvidelse\nAfdrag på selve lånet',
+    },
     br_rental_expense: {
       title: 'Udlejningsudgifter',
       allowed:
@@ -4846,7 +4870,7 @@ const da = {
     no_rental_income: {
       title: 'Lejeindtægter',
       allowed:
-        'Husleje fra en ejendom, du ikke bor i\nKorttidsudlejning af din egen bolig eller dit feriehus, under 30 dage: indtast 85 % af det, der er over 15.000 kr',
+        'Husleje fra en ejendom, du ikke bor i\nKorttidsudlejning af din egen bolig eller dit feriehus, under 30 dage: indtast 85 % af det, der er over 15.000 kr, og ingen udgifter',
       not_allowed:
         'En del af din egen bolig, der udlejes længere, hvis du selv bruger mindst halvdelen: det er skattefrit',
     },

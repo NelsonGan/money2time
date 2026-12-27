@@ -706,6 +706,7 @@
     "ca_caregiver": "Importo per chi assiste",
     "any_business_income": "Ricavi dell’attività",
     "br_business_expense": "Spese dell’attività",
+    "fr_rental_expense": "Spese di locazione",
     "br_rental_expense": "Spese di locazione",
     "tr_business_income": "Ricavi dell’attività",
     "tr_rental_expense": "Spese di locazione",
@@ -1720,7 +1721,7 @@
       "notAllowed": "Mesi in cui potevi aderire a un piano aziendale"
     },
     "us_se_pension": {
-      "allowed": "I tuoi versamenti a un SEP IRA o SIMPLE IRA per la tua attività",
+      "allowed": "I tuoi versamenti a un SEP IRA per la tua attività",
       "notAllowed": "Piano Roth\nVersamenti per i tuoi dipendenti, che sono una spesa dell’attività"
     },
     "us_solo_401k": {
@@ -2068,7 +2069,7 @@
       "notAllowed": "Materiali e nuove costruzioni\nLavori con sovvenzioni pubbliche"
     },
     "de_energy": {
-      "allowed": "Il costo totale di isolamento, finestre o riscaldamento: da indicare di nuovo in ciascuno dei tre anni, sei settimi nel terzo\nLa tua casa di proprietà, costruita da oltre 10 anni",
+      "allowed": "Il costo totale di isolamento, finestre o riscaldamento: da indicare di nuovo in ciascuno dei tre anni, sei settimi nel terzo, al massimo 171.428 €\nLa tua casa di proprietà, costruita da oltre 10 anni",
       "notAllowed": "Casa che dai in affitto\nLavori con sovvenzioni pubbliche"
     },
     "de_energy_2027": {
@@ -3304,8 +3305,8 @@
       "notAllowed": "Le tue spese, che hanno voci dedicate"
     },
     "de_riester": {
-      "allowed": "I tuoi versamenti, esclusi i contributi statali",
-      "notAllowed": "Contratto firmato dal 2027\nContratto senza certificazione\nPensione di base (Rürup)"
+      "allowed": "I tuoi versamenti, esclusi i contributi statali\nUn contratto precedente al 2027: quelli più recenti hanno altri limiti, qui non calcolati",
+      "notAllowed": "Contratto senza certificazione\nPensione di base (Rürup)"
     },
     "pl_internet_last": {
       "allowed": "Internet fisso o mobile con fattura, se hai richiesto l’agevolazione per la prima volta per il 2026",
@@ -3399,6 +3400,10 @@
       "allowed": "Affitto, elettricità, telefono, materiali e personale per il tuo lavoro",
       "notAllowed": "Carburante, trasporti e parcheggio, salvo che tu sia rappresentante di commercio\nAttrezzature e leasing\nSpese private"
     },
+    "fr_rental_expense": {
+      "allowed": "Riparazioni, migliorie a un’abitazione, assicurazione, imposta immobiliare e provvigioni di agenzia\nInteressi sul mutuo, fin dove li copre l’affitto",
+      "notAllowed": "Interessi sul mutuo oltre l’affitto: restano per gli affitti futuri\nCostruzione o ampliamento\nRimborso della quota capitale"
+    },
     "br_rental_expense": {
       "allowed": "Imposta immobiliare (IPTU) e spese condominiali che hai pagato\nCommissioni di agenzia, di piattaforma e di riscossione",
       "notAllowed": "Riparazioni, assicurazione e migliorie\nInteressi e rate del prestito"
@@ -3416,7 +3421,7 @@
       "notAllowed": "Spese private\nMulte"
     },
     "no_rental_income": {
-      "allowed": "Affitto di un immobile in cui non vivi\nAffitti sotto i 30 giorni della tua casa o casa di vacanza: inserisci l’85% della parte oltre 15.000 kr",
+      "allowed": "Affitto di un immobile in cui non vivi\nAffitti sotto i 30 giorni della tua casa o casa di vacanza: inserisci l’85% della parte oltre 15.000 kr, senza spese",
       "notAllowed": "Parte della tua casa affittata più a lungo, se ne usi almeno metà: è esente"
     },
     "any_rental_income": {

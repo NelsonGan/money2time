@@ -102,7 +102,7 @@ const zhHant = {
   nl_other_income:
     '國家退休金等各類退休金、津貼，以及從伴侶收到的贍養費；贍養費所涉的健康保險費不在此計算。儲蓄和投資分開課稅，在 box 3，請勿計入。',
   es_other_income:
-    '按一般稅率表課稅的給付及其他所得，包括第二住所的推算租金收入。退休金請填在薪資項下。利息和股息另有專屬項目。',
+    '按一般稅率表課稅的其他所得，包括第二住所的推算租金收入。退休金或失業給付請填在薪資項下。利息和股息另有專屬項目。',
   id_other_income:
     '權利金、車輛租金、海外所得及申報表上的其他收入。銀行利息、股息等已就源完稅的收入請勿計入。',
   ph_other_income: '申報表上的其他收入。銀行利息和股息扣繳後即已完稅，請勿計入。',
@@ -117,7 +117,8 @@ const zhHant = {
     '銀行年度結單上的實質利息及申報表上的其他收入。退休金只計每天超過 15 UMA（每月約 $53,500）的部分。股息另有欄位。',
   in_other_income:
     '利息、股息和遺屬年金。遺屬年金可減去三分之一，最多 ₹25,000（舊制為 ₹15,000）。僱主發放的退休金請填在薪資欄。請勿計入資本利得、彩券獎金和加密貨幣所得。',
-  cn_other_income: '稿費和權利金的應稅部分，分別為 56% 和 80%。利息和股息已就源扣繳，請勿計入。',
+  cn_other_income:
+    '稿費和權利金的應稅部分，分別為 56% 和 80%。如果只選了“租金”，請同時選“生意或自由業”和“勞務報酬”，這樣扣除額才會計入。利息和股息已就源扣繳，請勿計入。',
   nz_other_income:
     'NZ Super、利息、附有股息可扣抵稅額的股息，以及承包商報酬。請勿計入 PIE 和 KiwiSaver 所得：其分開課稅。',
   jp_other_income:
@@ -152,6 +153,7 @@ const zhHant = {
     each_person: '每人各有上限，請勿計入超出部分。',
     beats: '這類費用合計超過原本就能扣除的 {{amount}}，才會更省稅。',
     estimated: '填寫實際金額前，先依你的薪資估算。',
+    both: '將你和配偶的金額相加。',
     group: '這些項目共用 {{cap}} 的上限。',
     on_return: '申報表上的名稱為“{{name}}”',
     cn_repairs: '計稅前從租金扣除。',
@@ -394,7 +396,7 @@ const zhHant = {
       options: {
         none: '沒有收入',
         separate: '分開報稅',
-        joint: '與我聯合報稅',
+        joint: '有所得，與我聯合報稅',
       },
     },
     th_senior: {
@@ -715,6 +717,12 @@ const zhHant = {
         no: '還沒有，或就在今年',
       },
     },
+    de_spouse_turned_64: {
+      title: '你的配偶是在哪一年滿 64 歲？',
+      options: {
+        no: '還沒有，或就在今年',
+      },
+    },
     de_church: {
       title: '你有繳教會稅嗎？',
       options: {
@@ -803,7 +811,7 @@ const zhHant = {
       info: '1 月 1 日時沒有與伴侶同住（T 欄）。',
     },
     fr_low_tax: {
-      title: '你家 2025 年所得的稅款低於 €61 嗎？',
+      title: '你 2025 年領過退休金，且當年稅款低於 €61 嗎？',
       info: '那麼 2026 年退休金的 10% 扣除仍沿用原本較高的上限。',
     },
     fr_raised_alone: {
@@ -847,6 +855,10 @@ const zhHant = {
     },
     nl_partner_income: {
       title: '伴侶的年收入',
+    },
+    pl_partner_pay: {
+      title: '伴侶的全年薪資',
+      info: '扣除稅款和保費前的金額。',
     },
     nl_lower_earner: {
       title: '你的工作所得比伴侶低嗎？',
@@ -1035,6 +1047,12 @@ const zhHant = {
         none: '無或低於 60%',
       },
     },
+    pt_spouse_disability: {
+      title: '配偶核定的身心障礙程度',
+      options: {
+        none: '無或低於 60%',
+      },
+    },
     pt_family: {
       title: '家戶成員',
       info: '25 歲以下且收入不超過最低工資的子女，以及與你同住且領取最低年金的父母。',
@@ -1144,7 +1162,7 @@ const zhHant = {
     },
     se_work_pension: {
       title: '僱主有為你提繳退休金嗎？',
-      info: '只有僱主未提繳時，才可扣除自己的退休儲蓄。',
+      info: '自己的退休儲蓄只有在僱主未提繳時，或用事業的利潤存入時，才可計入。',
     },
     se_house_fee: {
       title: '你的房屋應繳的房地產費',
@@ -1666,7 +1684,7 @@ const zhHant = {
     no_special: '年滿 12 歲且需特殊照護者',
     dk_supported: '未同住且由你支付扶養費的子女',
     ua_insured: '你為其支付人壽保險或退休金的配偶、父母或子女',
-    br_pupils: '你本人和由你支付學費的受扶養人',
+    br_pupils: '你本人和由你支付學費的受扶養人，包括依法院命令支付的',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
     mx_secondary: 'Secundaria',
@@ -2587,7 +2605,7 @@ const zhHant = {
     },
     us_se_pension: {
       title: 'SEP IRA',
-      allowed: '你為自己的事業存入 SEP IRA 或 SIMPLE IRA 的款項',
+      allowed: '你為自己的事業存入 SEP IRA 的款項',
       not_allowed: 'Roth 計畫\n為員工存入的款項，屬於營業成本',
     },
     us_solo_401k: {
@@ -3002,7 +3020,7 @@ const zhHant = {
     de_energy: {
       title: '節能改建',
       allowed:
-        '隔熱、門窗或暖氣的全部費用：三年中每年都重新填入，第三年填其中的七分之六\n屋齡超過 10 年的自用住宅',
+        '隔熱、門窗或暖氣的全部費用：三年中每年都重新填入，第三年填其中的七分之六，最多 €171,428\n屋齡超過 10 年的自用住宅',
       not_allowed: '你出租的住宅\n獲政府補貼的工程',
     },
     de_energy_2027: {
@@ -4489,8 +4507,8 @@ const zhHant = {
     },
     de_riester: {
       title: 'Riester 契約',
-      allowed: '你自己的繳款，不含國家津貼',
-      not_allowed: '2027 年起簽訂的契約\n沒有證書的契約\n基礎年金（Rürup）',
+      allowed: '你自己的繳款，不含國家津貼\n2027 年以前的契約：較新的契約限額不同，這裡不計算',
+      not_allowed: '沒有證書的契約\n基礎年金（Rürup）',
     },
     pl_internet_last: {
       title: '網路費，第二年',
@@ -4603,6 +4621,11 @@ const zhHant = {
       allowed: '工作所需的租金、電費、電話費、用品和員工費用',
       not_allowed: '燃料、交通和停車費（業務代表除外）\n設備和融資租賃\n私人開銷',
     },
+    fr_rental_expense: {
+      title: '租賃成本',
+      allowed: '維修、住宅改良、保險、財產稅及仲介費\n租金足以支應部分的貸款利息',
+      not_allowed: '超出租金的貸款利息：留待日後的租金扣抵\n新建或擴建\n貸款本金的還款',
+    },
     br_rental_expense: {
       title: '租賃成本',
       allowed: '你支付的財產稅（IPTU）和大樓管理費\n仲介費、平台費和代收租金的費用',
@@ -4628,7 +4651,7 @@ const zhHant = {
     no_rental_income: {
       title: '租金收入',
       allowed:
-        '非自住房產的租金\n自住房屋或度假屋的短租，每次未滿 30 天：填入超過 15,000 kr 部分的 85%',
+        '非自住房產的租金\n自住房屋或度假屋的短租，每次未滿 30 天：填入超過 15,000 kr 部分的 85%，不填成本',
       not_allowed: '較長期出租自住房屋的一部分，且你自己至少使用一半：免稅',
     },
     any_rental_income: {

@@ -142,6 +142,7 @@ export const sweden = defineCountry({
           copy: 'se_born_1959',
           type: 'yes_no',
           initial: false,
+          years: [2026],
           when: (a) =>
             a.senior === true && Array.isArray(a.incomeTypes) && a.incomeTypes.includes('business'),
         },

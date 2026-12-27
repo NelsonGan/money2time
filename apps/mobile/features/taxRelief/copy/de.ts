@@ -113,7 +113,7 @@ const de = {
   nl_other_income:
     'Gesetzliche und sonstige Renten, Sozialleistungen und erhaltener Partnerunterhalt; der Beitrag zur Krankenversicherung auf den Unterhalt zählt hier nicht. Lass Ersparnisse und Kapitalanlagen weg: Sie werden getrennt in Box 3 besteuert.',
   es_other_income:
-    'Sozialleistungen und sonstige Einkünfte zum allgemeinen Tarif einschließlich des fiktiven Mietwerts einer Zweitwohnung. Trage Renten beim Gehalt ein. Für Zinsen und Dividenden gibt es eine eigene Zeile.',
+    'Sonstige Einkünfte zum allgemeinen Tarif einschließlich des fiktiven Mietwerts einer Zweitwohnung. Trage Renten und Arbeitslosengeld beim Gehalt ein. Für Zinsen und Dividenden gibt es eine eigene Zeile.',
   id_other_income:
     'Lizenzgebühren, Einnahmen aus Fahrzeugvermietung, Auslandseinkünfte und sonstige Einkünfte in deiner Steuererklärung. Lass bereits abschließend besteuerte Einkünfte wie Bankzinsen und Dividenden weg.',
   ph_other_income:
@@ -131,7 +131,7 @@ const de = {
   in_other_income:
     'Zinsen, Dividenden und eine Hinterbliebenenrente abzüglich eines Drittels davon, bis zu 25.000 ₹ (15.000 ₹ im alten System). Eine Betriebsrente gehört zum Gehalt. Lass Veräußerungsgewinne, Lotteriegewinne und Kryptowährungen weg.',
   cn_other_income:
-    'Der steuerpflichtige Anteil von Autorenhonoraren (56 %) und Lizenzgebühren (80 %). Lass Zinsen und Dividenden weg. Sie werden an der Quelle besteuert.',
+    'Der steuerpflichtige Anteil von Autorenhonoraren (56 %) und Lizenzgebühren (80 %). Hast du nur „Vermietung“ ausgewählt, wähle auch „Gewerbe oder Freiberuf“ mit „Dienstleistungshonorare“: Erst dann zählen deine Abzüge. Lass Zinsen und Dividenden weg. Sie werden an der Quelle besteuert.',
   nz_other_income:
     'NZ Super, Zinsen, Dividenden samt Imputation Credits und Honorare aus Auftragsarbeit. Lass Einkünfte aus PIE und KiwiSaver weg. Sie werden getrennt besteuert.',
   jp_other_income:
@@ -169,6 +169,7 @@ const de = {
     beats:
       'Spart erst Steuern, wenn solche Kosten zusammen die Pauschale von {{amount}} übersteigen.',
     estimated: 'Wird anhand deines Gehalts geschätzt, bis du den tatsächlichen Betrag einträgst.',
+    both: 'Rechne deinen Betrag und den deines Ehepartners zusammen.',
     group: 'Hier gilt eine gemeinsame Grenze von {{cap}}.',
     on_return: 'In der Steuererklärung: {{name}}',
     cn_repairs: 'Wird vor der Besteuerung von der Miete abgezogen.',
@@ -443,7 +444,7 @@ const de = {
       options: {
         none: 'Kein Einkommen',
         separate: 'Gibt getrennt ab',
-        joint: 'Gibt mit mir zusammen ab',
+        joint: 'Hat Einkommen, gibt mit mir ab',
       },
     },
     th_senior: {
@@ -765,6 +766,12 @@ const de = {
         no: 'Noch nicht oder in diesem Jahr',
       },
     },
+    de_spouse_turned_64: {
+      title: 'In welchem Jahr ist dein Ehepartner 64 geworden?',
+      options: {
+        no: 'Noch nicht oder in diesem Jahr',
+      },
+    },
     de_church: {
       title: 'Zahlst du Kirchensteuer?',
       options: {
@@ -853,7 +860,7 @@ const de = {
       info: 'Am 1. Januar ohne Partner (Feld T).',
     },
     fr_low_tax: {
-      title: 'Lag die Steuer deines Haushalts auf das Einkommen von 2025 unter 61 €?',
+      title: 'Hast du 2025 Rente bezogen und lag deine Steuer für das Jahr unter 61 €?',
       info: 'Dann gilt für den Abzug von zehn Prozent auf Renten 2026 noch der alte, höhere Höchstbetrag.',
     },
     fr_raised_alone: {
@@ -897,6 +904,10 @@ const de = {
     },
     nl_partner_income: {
       title: 'Jahreseinkommen deines Partners',
+    },
+    pl_partner_pay: {
+      title: 'Jahresgehalt deines Partners',
+      info: 'Vor Steuern und Beiträgen.',
     },
     nl_lower_earner: {
       title: 'Verdienst du weniger aus Arbeit als dein Partner?',
@@ -1085,6 +1096,12 @@ const de = {
         none: 'Keine oder unter 60 %',
       },
     },
+    pt_spouse_disability: {
+      title: 'Bescheinigte Behinderung deines Ehepartners',
+      options: {
+        none: 'Keine oder unter 60 %',
+      },
+    },
     pt_family: {
       title: 'Personen in deinem Haushalt',
       info: 'Kinder bis 25, die höchstens den Mindestlohn verdienen. Eltern leben bei dir und beziehen eine Mindestrente.',
@@ -1194,7 +1211,7 @@ const de = {
     },
     se_work_pension: {
       title: 'Zahlt dein Arbeitgeber für dich in eine Altersvorsorge ein?',
-      info: 'Nur ohne betriebliche Altersvorsorge kannst du eigene Vorsorgebeiträge abziehen.',
+      info: 'Eigene Vorsorgebeiträge zählen nur ohne betriebliche Altersvorsorge oder aus dem Gewinn eines Unternehmens.',
     },
     se_house_fee: {
       title: 'Immobilienabgabe für dein Haus',
@@ -1720,7 +1737,8 @@ const de = {
     dk_supported: 'Auswärts lebende Kinder, für die du Unterhalt zahlst',
     ua_insured:
       'Dein Ehepartner, deine Eltern oder Kinder, für deren Lebensversicherung oder Rente du zahlst',
-    br_pupils: 'Du und deine Angehörigen, deren Schulgeld du zahlst',
+    br_pupils:
+      'Du und Angehörige, deren Schulgeld du zahlst, auch aufgrund eines Gerichtsbeschlusses',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
     mx_secondary: 'Secundaria',
@@ -2744,7 +2762,7 @@ const de = {
     },
     us_se_pension: {
       title: 'SEP IRA',
-      allowed: 'Deine Einzahlungen in einen SEP oder SIMPLE IRA für dein Unternehmen',
+      allowed: 'Deine Einzahlungen in einen SEP IRA für dein Unternehmen',
       not_allowed:
         'Roth-Plan\nEinzahlungen für deine Angestellten, die als Betriebsausgaben zählen',
     },
@@ -3200,7 +3218,7 @@ const de = {
     de_energy: {
       title: 'Energetische Maßnahmen',
       allowed:
-        'Die vollen Kosten für Dämmung, Fenster oder Heizung: Gib sie in jedem der drei Jahre erneut an, im dritten Jahr sechs Siebtel davon\nDein eigenes Haus, älter als 10 Jahre',
+        'Die vollen Kosten für Dämmung, Fenster oder Heizung: Gib sie in jedem der drei Jahre erneut an, im dritten Jahr sechs Siebtel davon, höchstens 171.428 €\nDein eigenes Haus, älter als 10 Jahre',
       not_allowed: 'Vermieteter Wohnraum\nÖffentlich geförderte Maßnahmen',
     },
     de_energy_2027: {
@@ -4795,9 +4813,9 @@ const de = {
     },
     de_riester: {
       title: 'Riester-Vertrag',
-      allowed: 'Deine Eigenbeiträge ohne staatliche Zulagen',
-      not_allowed:
-        'Ab 2027 abgeschlossener Vertrag\nNicht zertifizierter Vertrag\nBasisrente (Rürup)',
+      allowed:
+        'Deine Eigenbeiträge ohne staatliche Zulagen\nEin Vertrag von vor 2027: Für neuere gelten andere Grenzen, die hier nicht berechnet werden',
+      not_allowed: 'Nicht zertifizierter Vertrag\nBasisrente (Rürup)',
     },
     pl_internet_last: {
       title: 'Internet im zweiten Jahr',
@@ -4924,6 +4942,13 @@ const de = {
       not_allowed:
         'Kraftstoff, Fahrten und Parken, außer du bist Handelsvertreter\nGeräte und Leasing\nPrivate Ausgaben',
     },
+    fr_rental_expense: {
+      title: 'Vermietungskosten',
+      allowed:
+        'Reparaturen, Verbesserungen einer Wohnung, Versicherungen, Grundsteuer und Maklergebühren\nKreditzinsen, soweit die Miete sie deckt',
+      not_allowed:
+        'Kreditzinsen über der Miete: Sie werden mit späteren Mieten verrechnet\nBau oder Erweiterung\nTilgung des Kredits',
+    },
     br_rental_expense: {
       title: 'Vermietungskosten',
       allowed:
@@ -4953,7 +4978,7 @@ const de = {
     no_rental_income: {
       title: 'Mieteinnahmen',
       allowed:
-        'Miete für eine Immobilie, in der du nicht wohnst\nKurzzeitvermietung deiner eigenen Wohnung oder deines Ferienhauses, unter 30 Tagen: Gib 85 % des Teils über 15.000 kr an',
+        'Miete für eine Immobilie, in der du nicht wohnst\nKurzzeitvermietung deiner eigenen Wohnung oder deines Ferienhauses, unter 30 Tagen: Gib 85 % des Teils über 15.000 kr an, ohne Kosten',
       not_allowed:
         'Länger vermieteter Teil der eigenen Wohnung, wenn du mindestens die Hälfte selbst nutzt: Das ist steuerfrei',
     },

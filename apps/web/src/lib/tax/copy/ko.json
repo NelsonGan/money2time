@@ -706,6 +706,7 @@
     "ca_caregiver": "돌봄 제공자 공제액",
     "any_business_income": "사업 소득",
     "br_business_expense": "사업 경비",
+    "fr_rental_expense": "임대 경비",
     "br_rental_expense": "임대 경비",
     "tr_business_income": "사업 소득",
     "tr_rental_expense": "임대 경비",
@@ -1720,7 +1721,7 @@
       "notAllowed": "직장 보험에 가입할 수 있었던 달"
     },
     "us_se_pension": {
-      "allowed": "본인 사업을 위한 SEP IRA 또는 SIMPLE IRA 납입금",
+      "allowed": "본인 사업을 위한 SEP IRA 납입금",
       "notAllowed": "Roth 방식 연금\n직원을 위한 납입금(사업 경비에 해당)"
     },
     "us_solo_401k": {
@@ -2068,7 +2069,7 @@
       "notAllowed": "자재비 및 신축비\n공적 보조금을 받은 공사"
     },
     "de_energy": {
-      "allowed": "단열, 창문, 난방에 든 전체 비용: 3년 동안 매년 다시 입력하며, 3년째는 7분의 6\n10년이 넘은 본인 주택",
+      "allowed": "단열, 창문, 난방에 든 전체 비용: 3년 동안 매년 다시 입력하며, 3년째는 7분의 6, 최대 €171,428\n10년이 넘은 본인 주택",
       "notAllowed": "임대 중인 주택\n공적 보조금을 받은 공사"
     },
     "de_energy_2027": {
@@ -3304,8 +3305,8 @@
       "notAllowed": "본인 경비: 별도 항목이 있음"
     },
     "de_riester": {
-      "allowed": "국가 보조금을 제외한 본인 납입금",
-      "notAllowed": "2027년 이후에 체결한 계약\n인증서 없는 계약\n기초연금(Rürup)"
+      "allowed": "국가 보조금을 제외한 본인 납입금\n2027년 이전 계약: 그 이후 계약은 한도가 달라 여기서 계산하지 않습니다",
+      "notAllowed": "인증서 없는 계약\n기초연금(Rürup)"
     },
     "pl_internet_last": {
       "allowed": "청구서에 기재된 가정용 또는 모바일 인터넷, 2026년에 처음 청구했다면",
@@ -3399,6 +3400,10 @@
       "allowed": "업무용 임대료, 전기, 전화, 소모품, 직원 비용",
       "notAllowed": "연료비, 교통비, 주차비(영업 대리인은 인정)\n장비와 리스\n개인 지출"
     },
+    "fr_rental_expense": {
+      "allowed": "수리, 주택 개량, 보험, 재산세, 중개 수수료\n임대료로 충당되는 만큼의 대출 이자",
+      "notAllowed": "임대료를 초과하는 대출 이자: 이후 임대료에서 공제됩니다\n신축 또는 증축\n대출 원금 상환액"
+    },
     "br_rental_expense": {
       "allowed": "본인이 낸 재산세(IPTU)와 공동주택 관리비\n중개, 플랫폼, 수금 수수료",
       "notAllowed": "수리, 보험, 개량 공사\n대출 이자와 원금 상환액"
@@ -3416,7 +3421,7 @@
       "notAllowed": "개인 지출\n벌금"
     },
     "no_rental_income": {
-      "allowed": "본인이 살지 않는 부동산의 임대료\n본인 집이나 별장의 30일 미만 단기 임대: 15,000 kr 초과분의 85%를 입력하세요",
+      "allowed": "본인이 살지 않는 부동산의 임대료\n본인 집이나 별장의 30일 미만 단기 임대: 15,000 kr 초과분의 85%를 입력하고, 경비는 입력하지 마세요",
       "notAllowed": "본인 집의 절반 이상을 직접 쓰면서 나머지를 장기 임대한 경우: 비과세"
     },
     "any_rental_income": {

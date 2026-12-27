@@ -112,7 +112,7 @@ const tr = {
   nl_other_income:
     'Aldığınız devlet ve diğer emekli aylıkları, yardımlar ve partner nafakası; nafaka üzerindeki sağlık katkı payı burada sayılmaz. Birikim ve yatırımları eklemeyin. Bunlar 3. kutuda ayrı vergilendirilir.',
   es_other_income:
-    'Genel tarifedeki yardımlar ve diğer gelirler, ikinci evin zımni kirasıyla birlikte. Emekli aylığı maaşın altına girer. Faiz ve temettülerin kendi satırı var.',
+    'Genel tarifedeki diğer gelirler, ikinci evin zımni kirasıyla birlikte. Emekli aylığı veya işsizlik ödeneği maaşın altına girer. Faiz ve temettülerin kendi satırı var.',
   id_other_income:
     'Telif ücretleri, araç kira geliri, yurt dışı gelirleri ve beyannamenizdeki diğer gelirler. Banka faizi ve temettü gibi nihai vergiye tabi gelirleri eklemeyin.',
   ph_other_income:
@@ -130,7 +130,7 @@ const tr = {
   in_other_income:
     'Faiz, temettü ve dul ve yetim aylığının üçte biri düşüldükten sonraki tutarı, en fazla ₹25.000 (eski rejimde ₹15.000). İşvereninizden aldığınız emekli aylığı maaş bölümüne girilir. Değer artış kazançlarını, piyango ve kripto gelirlerini eklemeyin.',
   cn_other_income:
-    'Yazarlık ücretlerinin (%56) ve telif gelirlerinin (%80) vergiye tabi kısmı. Kaynakta vergilendirilen faiz ve temettüleri eklemeyin.',
+    'Yazarlık ücretlerinin (%56) ve telif gelirlerinin (%80) vergiye tabi kısmı. Yalnızca “Kira” seçtiyseniz “İş veya serbest çalışma” ile “Hizmet bedelleri” seçeneklerini de seçin: indirimleriniz ancak o zaman sayılır. Kaynakta vergilendirilen faiz ve temettüleri eklemeyin.',
   nz_other_income:
     'NZ Super, faiz, imputation indirimleriyle temettüler ve yüklenici ücreti. PIE ve KiwiSaver gelirini eklemeyin: ayrı vergilendirilir.',
   jp_other_income:
@@ -167,6 +167,7 @@ const tr = {
     beats:
       'Bu tür giderlerin toplamı, her durumda yararlandığınız {{amount}} tutarındaki indirimi aşarsa avantaj sağlar.',
     estimated: 'Gerçek tutarı ekleyene kadar ücretinize göre tahmin edilir.',
+    both: 'Kendi tutarınızla eşinizinkini toplayın.',
     group: 'Bunların toplam sınırı {{cap}}.',
     on_return: 'Beyannamedeki adı: {{name}}',
     cn_repairs: 'Vergi hesaplanmadan önce kiradan düşülür.',
@@ -435,7 +436,7 @@ const tr = {
       options: {
         none: 'Geliri yok',
         separate: 'Ayrı beyanname veriyor',
-        joint: 'Benimle ortak beyanname veriyor',
+        joint: 'Geliri var, benimle beyanname veriyor',
       },
     },
     th_senior: {
@@ -757,6 +758,12 @@ const tr = {
         no: 'Henüz değil veya bu yıl',
       },
     },
+    de_spouse_turned_64: {
+      title: 'Eşiniz 64 yaşını hangi yıl doldurdu?',
+      options: {
+        no: 'Henüz değil veya bu yıl',
+      },
+    },
     de_church: {
       title: 'Kilise vergisi ödüyor musunuz?',
       options: {
@@ -845,7 +852,7 @@ const tr = {
       info: '1 Ocak’ta bir partnerle yaşamıyorsanız geçerlidir (T kutusu).',
     },
     fr_low_tax: {
-      title: 'Hanenizin 2025 geliri üzerinden hesaplanan vergisi €61’in altında mıydı?',
+      title: '2025’te emekli aylığı aldınız mı ve o yılın vergisi €61’in altında mıydı?',
       info: 'Öyleyse emekli aylıklarından düşülen %10’un eski, daha yüksek sınırı 2026 için geçerli kalır.',
     },
     fr_raised_alone: {
@@ -889,6 +896,10 @@ const tr = {
     },
     nl_partner_income: {
       title: 'Partnerinizin yıllık geliri',
+    },
+    pl_partner_pay: {
+      title: 'Partnerinizin yıllık maaşı',
+      info: 'Vergi ve primlerden önce.',
     },
     nl_lower_earner: {
       title: 'Partnerinizden daha az mı kazanıyorsunuz?',
@@ -1077,6 +1088,12 @@ const tr = {
         none: 'Yok veya %60’ın altında',
       },
     },
+    pt_spouse_disability: {
+      title: 'Eşinizin belgelenmiş engelliliği',
+      options: {
+        none: 'Yok veya %60’ın altında',
+      },
+    },
     pt_family: {
       title: 'Hanenizdeki kişiler',
       info: 'En fazla asgari ücret kazanan 25 yaş ve altı çocuklar. Sizinle yaşayan ve asgari emekli aylığı alan anne baba.',
@@ -1186,7 +1203,7 @@ const tr = {
     },
     se_work_pension: {
       title: 'İşvereniniz sizin için emeklilik katkısı ödüyor mu?',
-      info: 'Kendi emeklilik birikimlerinizi yalnızca işvereniniz katkı ödemiyorsa düşebilirsiniz.',
+      info: 'Kendi emeklilik birikimleriniz yalnızca işvereniniz katkı ödemiyorsa veya bir işletmenin kârından geliyorsa sayılır.',
     },
     se_house_fee: {
       title: 'Evinizin emlak harcı',
@@ -1710,7 +1727,8 @@ const tr = {
     dk_supported: 'Başka yerde yaşayan, nafaka ödediğiniz çocuklar',
     ua_insured:
       'Hayat sigortasını veya emekli aylığını sizin ödediğiniz eşiniz, ebeveynleriniz veya çocuklarınız',
-    br_pupils: 'Siz ve okul ücretini ödediğiniz bakmakla yükümlü olduklarınız',
+    br_pupils:
+      'Siz ve okul ücretini ödediğiniz bakmakla yükümlü olduklarınız, mahkeme kararıyla olanlar dahil',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
     mx_secondary: 'Secundaria',
@@ -2709,7 +2727,7 @@ const tr = {
     },
     us_se_pension: {
       title: 'SEP IRA',
-      allowed: 'İşletmeniz için SEP IRA veya SIMPLE IRA’ya yaptığınız ödemeler',
+      allowed: 'İşletmeniz için SEP IRA’ya yaptığınız ödemeler',
       not_allowed: 'Roth planı\nÇalışanlarınız için yaptığınız, işletme gideri sayılan ödemeler',
     },
     us_solo_401k: {
@@ -3148,7 +3166,7 @@ const tr = {
     de_energy: {
       title: 'Enerji tadilatı',
       allowed:
-        'Yalıtım, pencere veya ısıtmanın tüm maliyeti: üç yılın her birinde yeniden girin, üçüncü yılda yedide altısı\nKendi eviniz, 10 yaşından büyük',
+        'Yalıtım, pencere veya ısıtmanın tüm maliyeti: üç yılın her birinde yeniden girin, üçüncü yılda yedide altısı, en fazla €171.428\nKendi eviniz, 10 yaşından büyük',
       not_allowed: 'Kiraya verdiğiniz ev\nKamu desteği alan işler',
     },
     de_energy_2027: {
@@ -4703,9 +4721,9 @@ const tr = {
     },
     de_riester: {
       title: 'Riester sözleşmesi',
-      allowed: 'Devlet yardımları hariç, kendi ödemeleriniz',
-      not_allowed:
-        '2027’den itibaren imzalanan sözleşme\nBelgesiz sözleşme\nTemel emeklilik (Rürup)',
+      allowed:
+        'Devlet yardımları hariç, kendi ödemeleriniz\n2027 öncesi bir sözleşme: daha yenilerin sınırları farklıdır ve burada hesaplanmaz',
+      not_allowed: 'Belgesiz sözleşme\nTemel emeklilik (Rürup)',
     },
     pl_internet_last: {
       title: 'İnternet, ikinci yıl',
@@ -4827,6 +4845,13 @@ const tr = {
       not_allowed:
         'Yakıt, ulaşım ve otopark, satış temsilcisi olmanız hariç\nEkipman ve leasing\nÖzel harcamalar',
     },
+    fr_rental_expense: {
+      title: 'Kira giderleri',
+      allowed:
+        'Onarımlar, konutta iyileştirmeler, sigorta, emlak vergisi ve emlakçı ücretleri\nKiranın karşıladığı kadar kredi faizi',
+      not_allowed:
+        'Kirayı aşan kredi faizi: sonraki kiraları bekler\nİnşaat veya genişletme\nKredinin anapara ödemeleri',
+    },
     br_rental_expense: {
       title: 'Kira giderleri',
       allowed:
@@ -4855,7 +4880,7 @@ const tr = {
     no_rental_income: {
       title: 'Kira',
       allowed:
-        'Oturmadığınız bir taşınmazın kirası\nKendi evinizi veya yazlığınızı 30 günden kısa süreyle kiraya verme: 15.000 kr üzerindeki kısmın %85’ini girin',
+        'Oturmadığınız bir taşınmazın kirası\nKendi evinizi veya yazlığınızı 30 günden kısa süreyle kiraya verme: 15.000 kr üzerindeki kısmın %85’ini girin, gider girmeyin',
       not_allowed:
         'Kendi evinizin daha uzun süreyle kiraya verilen bölümü, evin en az yarısını siz kullanıyorsanız: vergisizdir',
     },

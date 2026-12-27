@@ -144,7 +144,7 @@ const en = {
   in_other_income:
     'Interest, dividends and a family pension less a third of it, up to ₹25,000 (₹15,000 in the old regime). A pension from your employer goes under salary. Leave out capital gains, lottery and crypto.',
   cn_other_income:
-    'The taxed part of author’s fees (56%) and royalties (80%). If you picked rent alone, pick Business and fees for services too: only then do your claims count. Leave out interest and dividends: they are taxed at source.',
+    'The taxed part of author’s fees (56%) and royalties (80%). If you picked only “Rental”, pick “Business or freelance” with “Fees for services” too: only then do your claims count. Leave out interest and dividends: they are taxed at source.',
   nz_other_income:
     'NZ Super, interest, dividends with their imputation credits, and contractor pay. Leave out PIE and KiwiSaver income: it is taxed apart.',
   jp_other_income:

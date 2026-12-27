@@ -299,7 +299,6 @@ export const germany = defineCountry({
       ? [
           expense('de_spouse_work', 'work-bag', null, {
             beats: LUMP,
-            capOf: (c) => c.income.spouse,
             official: 'Werbungskosten der anderen Person (Anlage N)',
             law: '§ 9(1) EStG',
             more: true,

@@ -706,6 +706,7 @@
     "ca_caregiver": "Importe por cuidador",
     "any_business_income": "Ingresos del negocio",
     "br_business_expense": "Gastos del negocio",
+    "fr_rental_expense": "Gastos del alquiler",
     "br_rental_expense": "Gastos del alquiler",
     "tr_business_income": "Ingresos del negocio",
     "tr_rental_expense": "Gastos del alquiler",
@@ -1720,7 +1721,7 @@
       "notAllowed": "Meses en que podías acogerte a un plan del trabajo"
     },
     "us_se_pension": {
-      "allowed": "Tus aportaciones a una SEP IRA o una SIMPLE IRA por tu negocio",
+      "allowed": "Tus aportaciones a una SEP IRA por tu negocio",
       "notAllowed": "Planes Roth\nAportaciones por tus empleados, que son un gasto del negocio"
     },
     "us_solo_401k": {
@@ -2068,7 +2069,7 @@
       "notAllowed": "Materiales y obra nueva\nObras con subvenciones públicas"
     },
     "de_energy": {
-      "allowed": "El coste total del aislamiento, las ventanas o la calefacción: repítelo en cada uno de los tres años, con seis séptimas partes en el tercero\nTu vivienda propia, de más de 10 años",
+      "allowed": "El coste total del aislamiento, las ventanas o la calefacción: repítelo en cada uno de los tres años, con seis séptimas partes en el tercero, 171.428 € como máximo\nTu vivienda propia, de más de 10 años",
       "notAllowed": "Vivienda alquilada a terceros\nObras con subvenciones públicas"
     },
     "de_energy_2027": {
@@ -3304,8 +3305,8 @@
       "notAllowed": "Tus propios gastos, que tienen sus propias filas"
     },
     "de_riester": {
-      "allowed": "Tus aportaciones sin las ayudas estatales",
-      "notAllowed": "Contrato firmado desde 2027\nContrato sin certificado\nPensión básica (Rürup)"
+      "allowed": "Tus aportaciones sin las ayudas estatales\nUn contrato anterior a 2027: los más nuevos tienen otros límites, que aquí no se calculan",
+      "notAllowed": "Contrato sin certificado\nPensión básica (Rürup)"
     },
     "pl_internet_last": {
       "allowed": "Internet fijo o móvil con factura si lo dedujiste por primera vez en 2026",
@@ -3399,6 +3400,10 @@
       "allowed": "Alquiler, electricidad, teléfono, material y personal para tu trabajo",
       "notAllowed": "Combustible, transporte y aparcamiento, salvo que seas representante comercial\nEquipos y leasing\nGastos personales"
     },
+    "fr_rental_expense": {
+      "allowed": "Reparaciones, mejoras de una vivienda, seguros, impuesto sobre la propiedad y comisiones de agencia\nIntereses del préstamo, hasta donde los cubra el alquiler",
+      "notAllowed": "Intereses del préstamo por encima del alquiler: quedan para alquileres posteriores\nConstrucción o ampliación\nAmortización del capital del préstamo"
+    },
     "br_rental_expense": {
       "allowed": "Impuesto sobre la propiedad (IPTU) y gastos de comunidad que pagaste\nComisiones de agencia, de plataforma y de cobro",
       "notAllowed": "Reparaciones, seguros y mejoras\nIntereses y pagos del préstamo"
@@ -3416,7 +3421,7 @@
       "notAllowed": "Gastos personales\nMultas"
     },
     "no_rental_income": {
-      "allowed": "Alquiler de un inmueble en el que no vives\nAlquileres de menos de 30 días de tu vivienda o casa de vacaciones: introduce el 85 % de lo que supere 15.000 kr",
+      "allowed": "Alquiler de un inmueble en el que no vives\nAlquileres de menos de 30 días de tu vivienda o casa de vacaciones: introduce el 85 % de lo que supere 15.000 kr, sin gastos",
       "notAllowed": "Parte de tu vivienda alquilada por más tiempo, si usas al menos la mitad: está exenta"
     },
     "any_rental_income": {

@@ -159,7 +159,11 @@ export const france = defineCountry({
           rows: [
             { key: 'children', copy: 'fr_children' },
             { key: 'shared', copy: 'fr_shared' },
-            { key: 'under6', copy: 'fr_under_6' },
+            {
+              key: 'under6',
+              copy: 'fr_under_6',
+              when: (a) => Number(a.children) + Number(a.shared) > 0,
+            },
             { key: 'disabled', copy: 'fr_disabled' },
             { key: 'elders', copy: 'fr_elders', max: 2 },
             { key: 'adults', copy: 'fr_adults' },

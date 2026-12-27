@@ -112,7 +112,7 @@ const ms = {
   nl_other_income:
     'Pencen kerajaan dan pencen lain, manfaat serta nafkah pasangan yang anda terima; caruman kesihatan atas nafkah tidak dikira di sini. Jangan masukkan simpanan dan pelaburan kerana kedua-duanya dicukai berasingan dalam kotak 3.',
   es_other_income:
-    'Manfaat dan pendapatan lain mengikut skala am, termasuk nilai sewa anggapan rumah kedua. Pencen dimasukkan di bawah gaji. Faedah dan dividen ada ruangan tersendiri.',
+    'Pendapatan lain mengikut skala am, termasuk nilai sewa anggapan rumah kedua. Pencen atau manfaat pengangguran dimasukkan di bawah gaji. Faedah dan dividen ada ruangan tersendiri.',
   id_other_income:
     'Royalti, sewa kenderaan, pendapatan luar negara dan pendapatan lain dalam borang nyata anda. Jangan masukkan pendapatan yang tertakluk kepada cukai muktamad seperti faedah bank dan dividen.',
   ph_other_income:
@@ -130,7 +130,7 @@ const ms = {
   in_other_income:
     'Faedah, dividen dan pencen keluarga tolak satu pertiganya, sehingga ₹25,000 (₹15,000 dalam rejim lama). Pencen daripada majikan dimasukkan di bawah gaji. Jangan masukkan keuntungan modal, loteri dan kripto.',
   cn_other_income:
-    'Bahagian bayaran penulis (56%) dan royalti (80%) yang dikenakan cukai. Jangan masukkan faedah dan dividen kerana cukainya dipotong di punca.',
+    'Bahagian bayaran penulis (56%) dan royalti (80%) yang dikenakan cukai. Jika anda hanya memilih “Sewaan”, pilih juga “Perniagaan atau kerja bebas” dengan “Fi perkhidmatan”: barulah tuntutan anda dikira. Jangan masukkan faedah dan dividen kerana cukainya dipotong di punca.',
   nz_other_income:
     'NZ Super, faedah, dividen berserta rebat imputasinya, dan bayaran kontraktor. Jangan masukkan pendapatan PIE dan KiwiSaver kerana kedua-duanya dicukai berasingan.',
   jp_other_income:
@@ -168,6 +168,7 @@ const ms = {
     beats:
       'Anda mula berjimat apabila jumlah kos seperti ini melebihi potongan automatik {{amount}}.',
     estimated: 'Dianggarkan berdasarkan gaji anda sehingga anda memasukkan amaun sebenar.',
+    both: 'Jumlahkan amaun anda dan pasangan.',
     group: 'Semua ini berkongsi had {{cap}}.',
     on_return: 'Dalam borang nyata anda: {{name}}',
     cn_repairs: 'Ditolak daripada sewa sebelum sewa itu dicukai.',
@@ -438,7 +439,7 @@ const ms = {
       options: {
         none: 'Tiada pendapatan',
         separate: 'Fail berasingan',
-        joint: 'Fail bersama saya',
+        joint: 'Ada pendapatan, fail bersama saya',
       },
     },
     th_senior: {
@@ -760,6 +761,12 @@ const ms = {
         no: 'Belum, atau tahun ini',
       },
     },
+    de_spouse_turned_64: {
+      title: 'Pada tahun berapa pasangan anda berumur 64 tahun?',
+      options: {
+        no: 'Belum, atau tahun ini',
+      },
+    },
     de_church: {
       title: 'Adakah anda membayar cukai gereja?',
       options: {
@@ -848,7 +855,7 @@ const ms = {
       info: 'Tanpa pasangan pada 1 Januari (kotak T).',
     },
     fr_low_tax: {
-      title: 'Adakah cukai isi rumah anda atas pendapatan 2025 di bawah €61?',
+      title: 'Adakah anda menerima pencen pada 2025 dan cukai anda tahun itu di bawah €61?',
       info: 'Jika ya, potongan 10% untuk pencen mengekalkan had lamanya yang lebih tinggi bagi 2026.',
     },
     fr_raised_alone: {
@@ -892,6 +899,10 @@ const ms = {
     },
     nl_partner_income: {
       title: 'Pendapatan tahunan pasangan anda',
+    },
+    pl_partner_pay: {
+      title: 'Gaji setahun pasangan anda',
+      info: 'Sebelum cukai dan caruman.',
     },
     nl_lower_earner: {
       title: 'Adakah pendapatan kerja anda lebih rendah daripada pasangan?',
@@ -1080,6 +1091,12 @@ const ms = {
         none: 'Tiada atau bawah 60%',
       },
     },
+    pt_spouse_disability: {
+      title: 'Ketidakupayaan pasangan anda yang disahkan',
+      options: {
+        none: 'Tiada atau bawah 60%',
+      },
+    },
     pt_family: {
       title: 'Ahli isi rumah anda',
       info: 'Anak sehingga umur 25 tahun dengan pendapatan tidak melebihi gaji minimum. Ibu bapa yang tinggal bersama anda dan menerima pencen minimum.',
@@ -1189,7 +1206,7 @@ const ms = {
     },
     se_work_pension: {
       title: 'Adakah majikan anda mencarum untuk pencen anda?',
-      info: 'Anda hanya boleh menolak simpanan pencen sendiri jika majikan tidak mencarum.',
+      info: 'Simpanan pencen anda sendiri hanya dikira jika majikan tidak mencarum, atau jika datang daripada untung perniagaan.',
     },
     se_house_fee: {
       title: 'Fi harta rumah anda',
@@ -1716,7 +1733,8 @@ const ms = {
     no_special: '12 tahun ke atas dan memerlukan penjagaan khas',
     dk_supported: 'Anak yang tinggal di tempat lain dan anda bayar nafkahnya',
     ua_insured: 'Pasangan, ibu bapa atau anak anda yang insurans hayat atau pencennya anda bayar',
-    br_pupils: 'Anda dan tanggungan anda yang yuran sekolahnya anda bayar',
+    br_pupils:
+      'Anda dan tanggungan yang yuran sekolahnya anda bayar, termasuk atas perintah mahkamah',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
     mx_secondary: 'Secundaria',
@@ -2728,7 +2746,7 @@ const ms = {
     },
     us_se_pension: {
       title: 'SEP IRA',
-      allowed: 'Bayaran anda ke SEP IRA atau SIMPLE IRA untuk perniagaan anda',
+      allowed: 'Bayaran anda ke SEP IRA untuk perniagaan anda',
       not_allowed: 'Pelan Roth\nBayaran untuk pekerja anda, yang merupakan kos perniagaan',
     },
     us_solo_401k: {
@@ -3170,7 +3188,7 @@ const ms = {
     de_energy: {
       title: 'Pengubahsuaian tenaga',
       allowed:
-        'Kos penuh penebat, tingkap atau pemanas: masukkan semula pada setiap satu daripada tiga tahun, enam per tujuh daripadanya pada tahun ketiga\nRumah anda sendiri, berumur lebih 10 tahun',
+        'Kos penuh penebat, tingkap atau pemanas: masukkan semula pada setiap satu daripada tiga tahun, enam per tujuh daripadanya pada tahun ketiga, paling banyak €171,428\nRumah anda sendiri, berumur lebih 10 tahun',
       not_allowed: 'Rumah yang anda sewakan\nKerja dengan subsidi awam',
     },
     de_energy_2027: {
@@ -4748,9 +4766,9 @@ const ms = {
     },
     de_riester: {
       title: 'Kontrak Riester',
-      allowed: 'Bayaran anda sendiri, tanpa elaun kerajaan',
-      not_allowed:
-        'Kontrak yang ditandatangani mulai 2027\nKontrak tanpa perakuan\nPencen asas (Rürup)',
+      allowed:
+        'Bayaran anda sendiri, tanpa elaun kerajaan\nKontrak sebelum 2027: kontrak lebih baharu ada had lain yang tidak dikira di sini',
+      not_allowed: 'Kontrak tanpa perakuan\nPencen asas (Rürup)',
     },
     pl_internet_last: {
       title: 'Internet, tahun kedua',
@@ -4872,6 +4890,13 @@ const ms = {
       not_allowed:
         'Bahan api, pengangkutan dan parkir, kecuali anda wakil jualan\nPeralatan dan pajakan\nPerbelanjaan peribadi',
     },
+    fr_rental_expense: {
+      title: 'Kos sewaan',
+      allowed:
+        'Pembaikan, penambahbaikan rumah, insurans, cukai harta dan yuran ejen\nFaedah pinjaman, setakat yang ditampung oleh sewa',
+      not_allowed:
+        'Faedah pinjaman melebihi sewa: menunggu sewa kemudian\nPembinaan atau pembesaran\nBayaran balik pinjaman itu sendiri',
+    },
     br_rental_expense: {
       title: 'Kos sewaan',
       allowed:
@@ -4899,7 +4924,7 @@ const ms = {
     no_rental_income: {
       title: 'Sewa',
       allowed:
-        'Sewa daripada harta yang tidak anda diami\nSewaan jangka pendek rumah sendiri atau rumah percutian anda, bawah 30 hari: masukkan 85% daripada jumlah melebihi 15,000 kr',
+        'Sewa daripada harta yang tidak anda diami\nSewaan jangka pendek rumah sendiri atau rumah percutian anda, bawah 30 hari: masukkan 85% daripada jumlah melebihi 15,000 kr, tanpa kos',
       not_allowed:
         'Sebahagian rumah sendiri yang disewakan lebih lama, jika anda menggunakan sekurang-kurangnya separuh rumah itu: ia bebas cukai',
     },

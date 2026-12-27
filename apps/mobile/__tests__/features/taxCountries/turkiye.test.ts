@@ -45,6 +45,16 @@ it('takes schooling, health and gifts off wages that go on a return', () => {
   expect(estimate.taxPayable).toBeCloseTo(185_547 - 57_881.2, 2);
 });
 
+it('limits premiums to a share of the wage left after union dues', () => {
+  const estimate = tr({
+    answers: { declared: true },
+    income: { salary: 1_140_000 },
+    claims: { tr_union: 9_000, tr_insurance: 200_000 },
+  });
+  // 15% of 1,140,000 less 171,000 of contributions and the dues.
+  expect(estimate.line('tr_insurance')).toMatchObject({ allowed: 144_000, limit: 144_000 });
+});
+
 it('limits premiums and gifts on high pay', () => {
   const estimate = tr({
     answers: { declared: true },

@@ -112,7 +112,7 @@ const es = {
   nl_other_income:
     'Pensiones públicas y de otro tipo, prestaciones y pensión alimenticia de tu pareja que hayas recibido; la cotización sanitaria sobre la pensión alimenticia no se cuenta aquí. Excluye los ahorros e inversiones: tributan aparte, en la casilla 3.',
   es_other_income:
-    'Prestaciones y otras rentas de la base imponible general, incluida la imputación de rentas inmobiliarias por una segunda vivienda. Las pensiones se incluyen en el salario. Los intereses y dividendos tienen su propia fila.',
+    'Otras rentas de la base imponible general, incluida la imputación de rentas inmobiliarias por una segunda vivienda. Las pensiones y la prestación por desempleo se incluyen en el salario. Los intereses y dividendos tienen su propia fila.',
   id_other_income:
     'Regalías, alquiler de vehículos, ingresos del extranjero y otros ingresos que declares. Excluye las rentas sujetas a un impuesto definitivo, como los intereses bancarios y dividendos.',
   ph_other_income:
@@ -130,7 +130,7 @@ const es = {
   in_other_income:
     'Intereses, dividendos y una pensión familiar menos un tercio, hasta 25.000 ₹ (15.000 ₹ en el régimen antiguo). Una pensión de tu empleador va en el salario. Excluye ganancias de capital, lotería y criptomonedas.',
   cn_other_income:
-    'Parte sujeta a impuestos de los honorarios de autor (56 %) y las regalías (80 %). Excluye los intereses y dividendos, que tributan en origen.',
+    'Parte sujeta a impuestos de los honorarios de autor (56 %) y las regalías (80 %). Si solo elegiste «Alquiler», elige también «Negocio o freelance» con «Honorarios por servicios»: solo así cuentan tus desgravaciones. Excluye los intereses y dividendos, que tributan en origen.',
   nz_other_income:
     'NZ Super, intereses, dividendos con sus créditos por imputación e ingresos como contratista. Excluye los ingresos de PIE y KiwiSaver, que tributan aparte.',
   jp_other_income:
@@ -169,6 +169,7 @@ const es = {
     beats:
       'Ahorras cuando estos gastos suman más de {{amount}}, el importe que ya se te descuenta.',
     estimated: 'Se estima a partir de tu salario hasta que añadas el importe real.',
+    both: 'Suma tu importe y el de tu cónyuge.',
     group: 'Comparten un límite de {{cap}}.',
     on_return: 'En tu declaración figura como {{name}}',
     cn_repairs: 'Se resta del alquiler antes de calcular su impuesto.',
@@ -437,7 +438,7 @@ const es = {
       options: {
         none: 'Sin ingresos',
         separate: 'Declara por separado',
-        joint: 'Declara conmigo',
+        joint: 'Tiene ingresos y declara conmigo',
       },
     },
     th_senior: {
@@ -759,6 +760,12 @@ const es = {
         no: 'Todavía no, o este año',
       },
     },
+    de_spouse_turned_64: {
+      title: '¿En qué año cumplió 64 años tu cónyuge?',
+      options: {
+        no: 'Todavía no, o este año',
+      },
+    },
     de_church: {
       title: '¿Pagas el impuesto eclesiástico?',
       options: {
@@ -847,7 +854,7 @@ const es = {
       info: 'A 1 de enero, sin pareja (casilla T).',
     },
     fr_low_tax: {
-      title: '¿El impuesto de tu hogar sobre los ingresos de 2025 fue inferior a 61 €?',
+      title: '¿Cobraste una pensión en 2025 y tu impuesto de ese año fue inferior a 61 €?',
       info: 'Entonces la reducción del 10 % sobre las pensiones mantiene en 2026 su límite anterior, más alto.',
     },
     fr_raised_alone: {
@@ -891,6 +898,10 @@ const es = {
     },
     nl_partner_income: {
       title: 'Ingresos anuales de tu pareja',
+    },
+    pl_partner_pay: {
+      title: 'Salario anual de tu pareja',
+      info: 'Antes de impuestos y cotizaciones.',
     },
     nl_lower_earner: {
       title: '¿Ganas menos con tu trabajo que tu pareja?',
@@ -1079,6 +1090,12 @@ const es = {
         none: 'Ninguna o inferior al 60 %',
       },
     },
+    pt_spouse_disability: {
+      title: 'Discapacidad reconocida de tu cónyuge',
+      options: {
+        none: 'Ninguna o inferior al 60 %',
+      },
+    },
     pt_family: {
       title: 'Miembros de tu hogar',
       info: 'Hijos de hasta 25 años que ganen como máximo el salario mínimo. Padres que viven contigo y cobran una pensión mínima.',
@@ -1188,7 +1205,7 @@ const es = {
     },
     se_work_pension: {
       title: '¿Tu empleador aporta a un plan de pensiones para ti?',
-      info: 'Solo si no tienes ese plan puedes deducir tu propio ahorro para la jubilación.',
+      info: 'Tu propio ahorro para la jubilación solo cuenta si no tienes ese plan, o con los beneficios de un negocio.',
     },
     se_house_fee: {
       title: 'Tasa inmobiliaria de tu casa',
@@ -1712,7 +1729,7 @@ const es = {
     no_special: 'De 12 años o más que necesitan cuidados especiales',
     dk_supported: 'Hijos que viven en otro domicilio y por los que pagas alimentos',
     ua_insured: 'Tu cónyuge, padres o hijos cuyo seguro de vida o pensión pagas',
-    br_pupils: 'Tú y las personas a tu cargo cuyos estudios pagas',
+    br_pupils: 'Tú y las personas a tu cargo cuyos estudios pagas, también por orden judicial',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
     mx_secondary: 'Secundaria',
@@ -2730,7 +2747,7 @@ const es = {
     },
     us_se_pension: {
       title: 'SEP IRA',
-      allowed: 'Tus aportaciones a una SEP IRA o una SIMPLE IRA por tu negocio',
+      allowed: 'Tus aportaciones a una SEP IRA por tu negocio',
       not_allowed: 'Planes Roth\nAportaciones por tus empleados, que son un gasto del negocio',
     },
     us_solo_401k: {
@@ -3176,7 +3193,7 @@ const es = {
     de_energy: {
       title: 'Reforma energética',
       allowed:
-        'El coste total del aislamiento, las ventanas o la calefacción: repítelo en cada uno de los tres años, con seis séptimas partes en el tercero\nTu vivienda propia, de más de 10 años',
+        'El coste total del aislamiento, las ventanas o la calefacción: repítelo en cada uno de los tres años, con seis séptimas partes en el tercero, 171.428 € como máximo\nTu vivienda propia, de más de 10 años',
       not_allowed: 'Vivienda alquilada a terceros\nObras con subvenciones públicas',
     },
     de_energy_2027: {
@@ -4777,8 +4794,9 @@ const es = {
     },
     de_riester: {
       title: 'Contrato Riester',
-      allowed: 'Tus aportaciones sin las ayudas estatales',
-      not_allowed: 'Contrato firmado desde 2027\nContrato sin certificado\nPensión básica (Rürup)',
+      allowed:
+        'Tus aportaciones sin las ayudas estatales\nUn contrato anterior a 2027: los más nuevos tienen otros límites, que aquí no se calculan',
+      not_allowed: 'Contrato sin certificado\nPensión básica (Rürup)',
     },
     pl_internet_last: {
       title: 'Internet, segundo año',
@@ -4902,6 +4920,13 @@ const es = {
       not_allowed:
         'Combustible, transporte y aparcamiento, salvo que seas representante comercial\nEquipos y leasing\nGastos personales',
     },
+    fr_rental_expense: {
+      title: 'Gastos del alquiler',
+      allowed:
+        'Reparaciones, mejoras de una vivienda, seguros, impuesto sobre la propiedad y comisiones de agencia\nIntereses del préstamo, hasta donde los cubra el alquiler',
+      not_allowed:
+        'Intereses del préstamo por encima del alquiler: quedan para alquileres posteriores\nConstrucción o ampliación\nAmortización del capital del préstamo',
+    },
     br_rental_expense: {
       title: 'Gastos del alquiler',
       allowed:
@@ -4930,7 +4955,7 @@ const es = {
     no_rental_income: {
       title: 'Alquiler',
       allowed:
-        'Alquiler de un inmueble en el que no vives\nAlquileres de menos de 30 días de tu vivienda o casa de vacaciones: introduce el 85 % de lo que supere 15.000 kr',
+        'Alquiler de un inmueble en el que no vives\nAlquileres de menos de 30 días de tu vivienda o casa de vacaciones: introduce el 85 % de lo que supere 15.000 kr, sin gastos',
       not_allowed:
         'Parte de tu vivienda alquilada por más tiempo, si usas al menos la mitad: está exenta',
     },

@@ -135,6 +135,18 @@ it('looks at rent and dues for what a low income keeps', () => {
   expect(member.taxPayable).toBeCloseTo(272.3, 1);
 });
 
+it('sets the limit on gifts once union dues are off the income', () => {
+  const limit = (claims: Record<string, number>) =>
+    pt({ income: { salary: 60_000 }, claims: { pt_donations: 100_000, ...claims } });
+  const plain = limit({});
+  const member = limit({ pt_union: 1_000 });
+  // 600 of the dues count, twice.
+  expect(plain.chargeableIncome - member.chargeableIncome).toBeCloseTo(1_200, 2);
+  for (const { line, tax } of [plain, member]) {
+    expect(line('pt_donations').value).toBeCloseTo(0.15 * tax, 1);
+  }
+});
+
 it('gives rent or mortgage interest, not both', () => {
   const estimate = pt({
     income: { salary: 25_000 },
@@ -149,6 +161,19 @@ it('leaves out part of a disabled freelancer’s receipts before the coefficient
     claims: { business_income: 30_000 },
   });
   expect(estimate.taxPayable).toBeCloseTo(1_259.12, 1);
+});
+
+it('takes no more off a small pension than its taxed part', () => {
+  const tax = (other: number) =>
+    pt({ answers: { disability: '90' }, income: { salary: 40_000, other } }).tax;
+  // 400 of the 4,000 is left out, and the fixed deduction takes the other 3,600.
+  expect(tax(4_000)).toBeCloseTo(tax(0), 2);
+  const couple = (spouse: number) =>
+    pt({
+      answers: { filing: 'joint', spouseDisability: '60' },
+      income: { salary: 60_000, spouse },
+    }).tax;
+  expect(couple(4_000)).toBeCloseTo(couple(0), 2);
 });
 
 it('follows the social index in 2027', () => {

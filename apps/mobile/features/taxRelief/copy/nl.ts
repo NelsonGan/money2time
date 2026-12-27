@@ -112,7 +112,7 @@ const nl = {
   nl_other_income:
     'AOW, andere pensioenen, uitkeringen en ontvangen partneralimentatie; de bijdrage Zvw over de alimentatie telt hier niet mee. Laat spaargeld en beleggingen weg: die worden apart belast, in box 3.',
   es_other_income:
-    'Uitkeringen en ander inkomen in de algemene schaal, met de toegerekende huur van een tweede woning. Een pensioen valt onder salaris. Rente en dividend hebben een eigen rij.',
+    'Ander inkomen in de algemene schaal, met de toegerekende huur van een tweede woning. Een pensioen of werkloosheidsuitkering valt onder salaris. Rente en dividend hebben een eigen rij.',
   id_other_income:
     'Royalty’s, inkomsten uit voertuigverhuur, buitenlandse inkomsten en andere inkomsten op je aangifte. Laat inkomsten weg waarvoor een eindheffing geldt, zoals bankrente en dividend.',
   ph_other_income:
@@ -130,7 +130,7 @@ const nl = {
   in_other_income:
     'Rente, dividend en een nabestaandenpensioen min een derde ervan, tot ₹ 25.000 (₹ 15.000 in de oude regeling). Pensioen van je werkgever hoort bij salaris. Laat vermogenswinst, loterijprijzen en crypto weg.',
   cn_other_income:
-    'Het belastbare deel van je auteurshonoraria (56%) en royalty’s (80%). Laat rente en dividend weg. Die worden aan de bron belast.',
+    'Het belastbare deel van je auteurshonoraria (56%) en royalty’s (80%). Heb je alleen “Verhuur” gekozen, kies dan ook “Bedrijf of freelance” met “Vergoedingen voor diensten”: alleen dan tellen je aftrekposten mee. Laat rente en dividend weg. Die worden aan de bron belast.',
   nz_other_income:
     'NZ Super, rente, dividend met de bijbehorende imputatiekortingen, en loon van opdrachtnemers. Laat PIE- en KiwiSaver-inkomen weg: dat wordt apart belast.',
   jp_other_income:
@@ -169,6 +169,7 @@ const nl = {
     beats:
       'Je bespaart pas als dit soort kosten bij elkaar hoger zijn dan de {{amount}} die je sowieso krijgt.',
     estimated: 'Zolang je het werkelijke bedrag niet invult, schatten we het op basis van je loon.',
+    both: 'Tel het bedrag van jou en je partner bij elkaar op.',
     group: 'Hiervoor geldt samen één limiet van {{cap}}.',
     on_return: 'Op je aangifte: {{name}}',
     cn_repairs: 'Gaat van de huur af voordat de belasting daarover wordt berekend.',
@@ -440,7 +441,7 @@ const nl = {
       options: {
         none: 'Geen inkomen',
         separate: 'Doet apart aangifte',
-        joint: 'Doet samen met mij aangifte',
+        joint: 'Heeft inkomen, doet samen met mij aangifte',
       },
     },
     th_senior: {
@@ -761,6 +762,12 @@ const nl = {
         no: 'Nog niet, of dit jaar',
       },
     },
+    de_spouse_turned_64: {
+      title: 'In welk jaar is je partner 64 geworden?',
+      options: {
+        no: 'Nog niet, of dit jaar',
+      },
+    },
     de_church: {
       title: 'Betaal je kerkbelasting?',
       options: {
@@ -849,7 +856,7 @@ const nl = {
       info: 'Op 1 januari, zonder partner (vak T).',
     },
     fr_low_tax: {
-      title: 'Was de belasting van je huishouden over het inkomen van 2025 lager dan € 61?',
+      title: 'Kreeg je in 2025 een pensioen en was je belasting over dat jaar lager dan € 61?',
       info: 'Dan geldt voor de aftrek van 10% op pensioenen in 2026 nog de oude, hogere limiet.',
     },
     fr_raised_alone: {
@@ -893,6 +900,10 @@ const nl = {
     },
     nl_partner_income: {
       title: 'Jaarinkomen van je partner',
+    },
+    pl_partner_pay: {
+      title: 'Jaarsalaris van je partner',
+      info: 'Vóór belasting en premies.',
     },
     nl_lower_earner: {
       title: 'Verdien je minder uit werk dan je partner?',
@@ -1081,6 +1092,12 @@ const nl = {
         none: 'Geen of minder dan 60%',
       },
     },
+    pt_spouse_disability: {
+      title: 'Officieel vastgestelde beperking van je partner',
+      options: {
+        none: 'Geen of minder dan 60%',
+      },
+    },
     pt_family: {
       title: 'Personen in je huishouden',
       info: 'Kinderen tot en met 25 jaar die maximaal het minimumloon verdienen. Ouders wonen bij je en krijgen een minimumpensioen.',
@@ -1190,7 +1207,7 @@ const nl = {
     },
     se_work_pension: {
       title: 'Betaalt je werkgever pensioenpremie voor je?',
-      info: 'Alleen als dat niet zo is, mag je je eigen inleg voor pensioensparen aftrekken.',
+      info: 'Je eigen inleg voor pensioensparen telt alleen mee zonder werkgeverspensioen, of uit de winst van een bedrijf.',
     },
     se_house_fee: {
       title: 'Vastgoedheffing voor je huis',
@@ -1714,7 +1731,8 @@ const nl = {
     dk_supported: 'Elders wonende kinderen voor wie je alimentatie betaalt',
     ua_insured:
       'Je echtgenoot, ouders of kinderen voor wie je een levensverzekering of pensioenpremie betaalt',
-    br_pupils: 'Jij en je afhankelijke gezinsleden voor wie je schoolgeld betaalt',
+    br_pupils:
+      'Jij en afhankelijke gezinsleden voor wie je schoolgeld betaalt, ook op bevel van de rechter',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
     mx_secondary: 'Secundaria',
@@ -2728,7 +2746,7 @@ const nl = {
     },
     us_se_pension: {
       title: 'SEP IRA',
-      allowed: 'Je betalingen aan een SEP of SIMPLE IRA voor je bedrijf',
+      allowed: 'Je betalingen aan een SEP IRA voor je bedrijf',
       not_allowed: 'Een Roth-regeling\nBetalingen voor je werknemers: dat zijn bedrijfskosten',
     },
     us_solo_401k: {
@@ -3171,7 +3189,7 @@ const nl = {
     de_energy: {
       title: 'Energiebesparende renovatie',
       allowed:
-        'De volledige kosten van isolatie, ramen of verwarming: voer ze in elk van de drie jaar opnieuw in, in het derde jaar zes zevende ervan\nJe eigen woning, ouder dan 10 jaar',
+        'De volledige kosten van isolatie, ramen of verwarming: voer ze in elk van de drie jaar opnieuw in, in het derde jaar zes zevende ervan, hoogstens € 171.428\nJe eigen woning, ouder dan 10 jaar',
       not_allowed: 'Een woning die je verhuurt\nWerk met overheidssubsidie',
     },
     de_energy_2027: {
@@ -4745,9 +4763,9 @@ const nl = {
     },
     de_riester: {
       title: 'Riester-contract',
-      allowed: 'Je eigen betalingen, zonder de staatstoelagen',
-      not_allowed:
-        'Een contract dat vanaf 2027 is gesloten\nEen contract zonder certificaat\nDe basisrente (Rürup)',
+      allowed:
+        'Je eigen betalingen, zonder de staatstoelagen\nEen contract van vóór 2027: voor nieuwere gelden andere limieten, die hier niet worden berekend',
+      not_allowed: 'Een contract zonder certificaat\nDe basisrente (Rürup)',
     },
     pl_internet_last: {
       title: 'Internet, tweede jaar',
@@ -4873,6 +4891,13 @@ const nl = {
       not_allowed:
         'Brandstof, vervoer en parkeren, tenzij je handelsvertegenwoordiger bent\nApparatuur en leasing\nPrivé-uitgaven',
     },
+    fr_rental_expense: {
+      title: 'Verhuurkosten',
+      allowed:
+        'Reparaties, verbeteringen aan een woning, verzekering, onroerendgoedbelasting en makelaarskosten\nRente op de lening, voor zover de huur die dekt',
+      not_allowed:
+        'Rente boven de huur: die wacht op latere huur\nBouwen of uitbreiden\nAflossingen op de lening zelf',
+    },
     br_rental_expense: {
       title: 'Verhuurkosten',
       allowed:
@@ -4901,7 +4926,7 @@ const nl = {
     no_rental_income: {
       title: 'Huurinkomsten',
       allowed:
-        'Huur van een pand waarin je niet woont\nKorte verhuur van je eigen woning of vakantiehuis, minder dan 30 dagen: vul 85% in van wat boven 15.000 kr komt',
+        'Huur van een pand waarin je niet woont\nKorte verhuur van je eigen woning of vakantiehuis, minder dan 30 dagen: vul 85% in van wat boven 15.000 kr komt, zonder kosten',
       not_allowed:
         'Een deel van je eigen woning dat je langer verhuurt, als je zelf minstens de helft gebruikt: dat is belastingvrij',
     },

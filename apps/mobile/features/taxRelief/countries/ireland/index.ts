@@ -220,19 +220,20 @@ export const ireland = defineCountry({
           when: (a) => a.status === 'joint',
         },
         {
-          key: 'singleParent',
-          copy: 'ie_single_parent',
-          type: 'yes_no',
-          initial: false,
-          when: (a) => a.status !== 'joint',
-        },
-        {
           key: 'bereaved',
           copy: 'ie_bereaved',
           type: 'choice',
           options: ['longer', 'same', 'one', 'two', 'three', 'four', 'five'],
           initial: 'longer',
           when: (a) => a.status === 'widowed',
+        },
+        {
+          key: 'singleParent',
+          copy: 'ie_single_parent',
+          type: 'yes_no',
+          initial: false,
+          // In the year of the death the credit is still a couple's.
+          when: (a) => a.status !== 'joint' && !(a.status === 'widowed' && a.bereaved === 'same'),
         },
         {
           key: 'people',

@@ -706,6 +706,7 @@
     "ca_caregiver": "Montant pour aidants naturels",
     "any_business_income": "Revenus de l’activité",
     "br_business_expense": "Dépenses de l’activité",
+    "fr_rental_expense": "Dépenses locatives",
     "br_rental_expense": "Dépenses locatives",
     "tr_business_income": "Revenus de l’activité",
     "tr_rental_expense": "Dépenses locatives",
@@ -1720,7 +1721,7 @@
       "notAllowed": "Mois où vous aviez accès à une couverture au travail"
     },
     "us_se_pension": {
-      "allowed": "Vos versements sur un SEP IRA ou un SIMPLE IRA pour votre activité",
+      "allowed": "Vos versements sur un SEP IRA pour votre activité",
       "notAllowed": "Régime Roth\nVersements pour vos salariés, à compter dans les frais de l’activité"
     },
     "us_solo_401k": {
@@ -2068,7 +2069,7 @@
       "notAllowed": "Matériaux et construction neuve\nTravaux bénéficiant de subventions publiques"
     },
     "de_energy": {
-      "allowed": "Le coût total de l’isolation, des fenêtres ou du chauffage : à saisir de nouveau chacune des trois années, dont six septièmes la troisième\nVotre propre logement, de plus de 10 ans",
+      "allowed": "Le coût total de l’isolation, des fenêtres ou du chauffage : à saisir de nouveau chacune des trois années, dont six septièmes la troisième, 171 428 € au plus\nVotre propre logement, de plus de 10 ans",
       "notAllowed": "Logement mis en location\nTravaux bénéficiant de subventions publiques"
     },
     "de_energy_2027": {
@@ -3304,8 +3305,8 @@
       "notAllowed": "Vos propres frais, qui ont leurs propres lignes"
     },
     "de_riester": {
-      "allowed": "Vos propres versements, hors aides de l’État",
-      "notAllowed": "Contrat signé à partir de 2027\nContrat sans certificat\nRetraite de base (Rürup)"
+      "allowed": "Vos propres versements, hors aides de l’État\nUn contrat d’avant 2027 : les plus récents ont d’autres plafonds, non calculés ici",
+      "notAllowed": "Contrat sans certificat\nRetraite de base (Rürup)"
     },
     "pl_internet_last": {
       "allowed": "Internet fixe ou mobile sur facture si votre première demande portait sur 2026",
@@ -3399,6 +3400,10 @@
       "allowed": "Loyer, électricité, téléphone, fournitures et personnel pour votre travail",
       "notAllowed": "Carburant, transport et stationnement, sauf si vous êtes représentant de commerce\nMatériel et crédit-bail\nDépenses personnelles"
     },
+    "fr_rental_expense": {
+      "allowed": "Réparations, améliorations d’un logement, assurance, taxe foncière et frais d’agence\nIntérêts du prêt, dans la limite du loyer",
+      "notAllowed": "Intérêts du prêt au-delà du loyer : ils attendent les loyers suivants\nConstruction ou agrandissement\nRemboursement du capital emprunté"
+    },
     "br_rental_expense": {
       "allowed": "Taxe foncière (IPTU) et charges de copropriété que vous avez payées\nFrais d’agence, de plateforme et de recouvrement",
       "notAllowed": "Réparations, assurance et travaux d’amélioration\nIntérêts et remboursement du prêt"
@@ -3416,7 +3421,7 @@
       "notAllowed": "Dépenses personnelles\nAmendes"
     },
     "no_rental_income": {
-      "allowed": "Loyers d’un bien que vous n’habitez pas\nLocations de moins de 30 jours de votre logement ou résidence de vacances : saisissez 85 % de la part au-delà de 15 000 kr",
+      "allowed": "Loyers d’un bien que vous n’habitez pas\nLocations de moins de 30 jours de votre logement ou résidence de vacances : saisissez 85 % de la part au-delà de 15 000 kr, sans dépenses",
       "notAllowed": "Partie de votre logement louée plus longtemps, si vous en occupez au moins la moitié : ce loyer est exonéré"
     },
     "any_rental_income": {

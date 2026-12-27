@@ -111,7 +111,7 @@ const pt = {
   nl_other_income:
     'Pensões do Estado e outras, subsídios e pensão de alimentos do parceiro que recebeu; a contribuição de saúde sobre a pensão de alimentos não conta aqui. Deixe de fora poupança e investimentos: são tributados à parte, no box 3.',
   es_other_income:
-    'Benefícios e outras rendas sujeitas à tabela geral, incluindo o aluguel presumido de um segundo imóvel. Informe a aposentadoria ou pensão como salário. Juros e dividendos têm uma linha própria.',
+    'Outras rendas sujeitas à tabela geral, incluindo o aluguel presumido de um segundo imóvel. Informe aposentadoria, pensão ou seguro-desemprego como salário. Juros e dividendos têm uma linha própria.',
   id_other_income:
     'Royalties, aluguel de veículos, renda do exterior e outras rendas da declaração. Deixe de fora os rendimentos com tributação definitiva, como juros bancários e dividendos.',
   ph_other_income:
@@ -129,7 +129,7 @@ const pt = {
   in_other_income:
     'Juros, dividendos e uma pensão familiar menos um terço, até ₹ 25.000 (₹ 15.000 no regime antigo). A aposentadoria paga pelo empregador entra no salário. Deixe de fora ganhos de capital, loteria e criptomoedas.',
   cn_other_income:
-    'Parcela tributável da remuneração de autores (56%) e dos royalties (80%). Deixe de fora juros e dividendos, tributados na fonte.',
+    'Parcela tributável da remuneração de autores (56%) e dos royalties (80%). Se você escolheu apenas “Aluguel”, escolha também “Negócio ou freelancer” com “Remuneração por serviços”: só assim suas deduções contam. Deixe de fora juros e dividendos, tributados na fonte.',
   nz_other_income:
     'NZ Super, juros, dividendos com seus imputation credits e remuneração por serviços prestados como autônomo. Deixe de fora os rendimentos do PIE e do KiwiSaver, tributados à parte.',
   jp_other_income:
@@ -167,6 +167,7 @@ const pt = {
     beats:
       'Você economiza quando a soma desses gastos ultrapassa a dedução automática de {{amount}}.',
     estimated: 'A estimativa usa seu salário até você informar o valor real.',
+    both: 'Some o seu valor e o do seu cônjuge.',
     group: 'Estas deduções dividem um limite de {{cap}}.',
     on_return: 'Na declaração: {{name}}',
     cn_repairs: 'O valor é descontado do aluguel antes do cálculo do imposto.',
@@ -434,7 +435,7 @@ const pt = {
       options: {
         none: 'Sem renda',
         separate: 'Declara separadamente',
-        joint: 'Declara comigo',
+        joint: 'Tem renda, declara comigo',
       },
     },
     th_senior: {
@@ -756,6 +757,12 @@ const pt = {
         no: 'Ainda não, ou neste ano',
       },
     },
+    de_spouse_turned_64: {
+      title: 'Em que ano seu cônjuge fez 64 anos?',
+      options: {
+        no: 'Ainda não, ou neste ano',
+      },
+    },
     de_church: {
       title: 'Você paga imposto religioso?',
       options: {
@@ -844,7 +851,8 @@ const pt = {
       info: 'Em 1º de janeiro, sem companheiro(a) (campo T).',
     },
     fr_low_tax: {
-      title: 'O imposto da sua família sobre a renda de 2025 foi menor que € 61?',
+      title:
+        'Você recebeu aposentadoria ou pensão em 2025 e teve menos de € 61 de imposto naquele ano?',
       info: 'Nesse caso, o abatimento de 10% sobre aposentadorias e pensões mantém em 2026 o limite antigo, mais alto.',
     },
     fr_raised_alone: {
@@ -888,6 +896,10 @@ const pt = {
     },
     nl_partner_income: {
       title: 'Renda anual do seu parceiro',
+    },
+    pl_partner_pay: {
+      title: 'Salário anual do seu companheiro',
+      info: 'Antes de impostos e contribuições.',
     },
     nl_lower_earner: {
       title: 'Você ganha menos com o trabalho do que o seu parceiro?',
@@ -1076,6 +1088,12 @@ const pt = {
         none: 'Nenhum ou inferior a 60%',
       },
     },
+    pt_spouse_disability: {
+      title: 'Grau de incapacidade certificado do seu cônjuge',
+      options: {
+        none: 'Nenhum ou inferior a 60%',
+      },
+    },
     pt_family: {
       title: 'Pessoas do seu agregado familiar',
       info: 'Filhos de até 25 anos que ganham no máximo o salário mínimo. Pais que moram com você e recebem a pensão mínima.',
@@ -1185,7 +1203,7 @@ const pt = {
     },
     se_work_pension: {
       title: 'Seu empregador contribui para um plano de previdência em seu nome?',
-      info: 'Você só pode deduzir suas próprias contribuições se não tiver esse plano.',
+      info: 'Suas próprias contribuições só contam se você não tiver esse plano, ou com o lucro de um negócio.',
     },
     se_house_fee: {
       title: 'Taxa sobre a casa própria',
@@ -1709,7 +1727,8 @@ const pt = {
     no_special: '12 anos ou mais, com necessidade de cuidados especiais',
     dk_supported: 'Filhos que moram fora e recebem pensão alimentícia de você',
     ua_insured: 'O seu cônjuge, pais ou filhos cujo seguro de vida ou pensão você paga',
-    br_pupils: 'Você e seus dependentes cujas despesas com instrução você paga',
+    br_pupils:
+      'Você e os dependentes cujas despesas com instrução você paga, também por ordem judicial',
     mx_kindergarten: 'Preescolar',
     mx_primary: 'Primaria',
     mx_secondary: 'Secundaria',
@@ -2716,7 +2735,7 @@ const pt = {
     },
     us_se_pension: {
       title: 'SEP IRA',
-      allowed: 'Suas contribuições para SEP IRA ou SIMPLE IRA pelo seu negócio',
+      allowed: 'Suas contribuições para um SEP IRA pelo seu negócio',
       not_allowed: 'Plano Roth\nContribuições para seus empregados, que são despesa do negócio',
     },
     us_solo_401k: {
@@ -3160,7 +3179,7 @@ const pt = {
     de_energy: {
       title: 'Reforma para eficiência energética',
       allowed:
-        'O custo total do isolamento, das janelas ou do aquecimento: indique-o de novo em cada um dos três anos, seis sétimos dele no terceiro\nA sua casa própria, com mais de 10 anos',
+        'O custo total do isolamento, das janelas ou do aquecimento: indique-o de novo em cada um dos três anos, seis sétimos dele no terceiro, no máximo € 171.428\nA sua casa própria, com mais de 10 anos',
       not_allowed: 'Imóvel alugado a terceiros\nObras com subsídios públicos',
     },
     de_energy_2027: {
@@ -4748,9 +4767,9 @@ const pt = {
     },
     de_riester: {
       title: 'Contrato Riester',
-      allowed: 'Suas contribuições, sem os subsídios do governo',
-      not_allowed:
-        'Contrato assinado a partir de 2027\nContrato sem certificado\nPrevidência básica (Rürup)',
+      allowed:
+        'Suas contribuições, sem os subsídios do governo\nUm contrato anterior a 2027: os mais novos têm outros limites, não calculados aqui',
+      not_allowed: 'Contrato sem certificado\nPrevidência básica (Rürup)',
     },
     pl_internet_last: {
       title: 'Internet, segundo ano',
@@ -4874,6 +4893,13 @@ const pt = {
       not_allowed:
         'Combustível, transporte e estacionamento, salvo se você for representante comercial autônomo\nEquipamentos e leasing\nGastos pessoais',
     },
+    fr_rental_expense: {
+      title: 'Despesas de aluguel',
+      allowed:
+        'Reparos, melhorias em uma moradia, seguro, imposto predial e corretagem\nJuros do financiamento, até onde o aluguel os cubra',
+      not_allowed:
+        'Juros do financiamento acima do aluguel: ficam para aluguéis futuros\nConstrução ou ampliação\nAmortização do financiamento',
+    },
     br_rental_expense: {
       title: 'Despesas de aluguel',
       allowed:
@@ -4900,7 +4926,7 @@ const pt = {
     no_rental_income: {
       title: 'Aluguel',
       allowed:
-        'Aluguel de um imóvel onde você não mora\nLocações de menos de 30 dias da sua casa ou casa de veraneio: informe 85% do que passar de 15.000 kr',
+        'Aluguel de um imóvel onde você não mora\nLocações de menos de 30 dias da sua casa ou casa de veraneio: informe 85% do que passar de 15.000 kr, sem despesas',
       not_allowed:
         'Parte da sua casa alugada por mais tempo, se você usa pelo menos metade dela: é isenta',
     },

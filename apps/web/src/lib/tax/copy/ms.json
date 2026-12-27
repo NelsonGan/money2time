@@ -706,6 +706,7 @@
     "ca_caregiver": "Jumlah penjaga",
     "any_business_income": "Pendapatan perniagaan",
     "br_business_expense": "Kos perniagaan",
+    "fr_rental_expense": "Kos sewaan",
     "br_rental_expense": "Kos sewaan",
     "tr_business_income": "Pendapatan perniagaan",
     "tr_rental_expense": "Kos sewaan",
@@ -1720,7 +1721,7 @@
       "notAllowed": "Bulan apabila pelan di tempat kerja terbuka kepada anda"
     },
     "us_se_pension": {
-      "allowed": "Bayaran anda ke SEP IRA atau SIMPLE IRA untuk perniagaan anda",
+      "allowed": "Bayaran anda ke SEP IRA untuk perniagaan anda",
       "notAllowed": "Pelan Roth\nBayaran untuk pekerja anda, yang merupakan kos perniagaan"
     },
     "us_solo_401k": {
@@ -2068,7 +2069,7 @@
       "notAllowed": "Bahan dan binaan baharu\nKerja dengan subsidi awam"
     },
     "de_energy": {
-      "allowed": "Kos penuh penebat, tingkap atau pemanas: masukkan semula pada setiap satu daripada tiga tahun, enam per tujuh daripadanya pada tahun ketiga\nRumah anda sendiri, berumur lebih 10 tahun",
+      "allowed": "Kos penuh penebat, tingkap atau pemanas: masukkan semula pada setiap satu daripada tiga tahun, enam per tujuh daripadanya pada tahun ketiga, paling banyak €171,428\nRumah anda sendiri, berumur lebih 10 tahun",
       "notAllowed": "Rumah yang anda sewakan\nKerja dengan subsidi awam"
     },
     "de_energy_2027": {
@@ -3304,8 +3305,8 @@
       "notAllowed": "Kos anda sendiri, yang mempunyai baris tersendiri"
     },
     "de_riester": {
-      "allowed": "Bayaran anda sendiri, tanpa elaun kerajaan",
-      "notAllowed": "Kontrak yang ditandatangani mulai 2027\nKontrak tanpa perakuan\nPencen asas (Rürup)"
+      "allowed": "Bayaran anda sendiri, tanpa elaun kerajaan\nKontrak sebelum 2027: kontrak lebih baharu ada had lain yang tidak dikira di sini",
+      "notAllowed": "Kontrak tanpa perakuan\nPencen asas (Rürup)"
     },
     "pl_internet_last": {
       "allowed": "Internet rumah atau mudah alih pada bil, jika anda mula menuntutnya bagi 2026",
@@ -3399,6 +3400,10 @@
       "allowed": "Sewa, elektrik, telefon, bekalan dan kakitangan untuk kerja anda",
       "notAllowed": "Bahan api, pengangkutan dan parkir, kecuali anda wakil jualan\nPeralatan dan pajakan\nPerbelanjaan peribadi"
     },
+    "fr_rental_expense": {
+      "allowed": "Pembaikan, penambahbaikan rumah, insurans, cukai harta dan yuran ejen\nFaedah pinjaman, setakat yang ditampung oleh sewa",
+      "notAllowed": "Faedah pinjaman melebihi sewa: menunggu sewa kemudian\nPembinaan atau pembesaran\nBayaran balik pinjaman itu sendiri"
+    },
     "br_rental_expense": {
       "allowed": "Cukai harta (IPTU) dan yuran kondominium yang anda bayar\nYuran ejen, platform dan kutipan",
       "notAllowed": "Pembaikan, insurans dan penambahbaikan\nFaedah dan bayaran balik pinjaman"
@@ -3416,7 +3421,7 @@
       "notAllowed": "Perbelanjaan peribadi\nDenda"
     },
     "no_rental_income": {
-      "allowed": "Sewa daripada harta yang tidak anda diami\nSewaan jangka pendek rumah sendiri atau rumah percutian anda, bawah 30 hari: masukkan 85% daripada jumlah melebihi 15,000 kr",
+      "allowed": "Sewa daripada harta yang tidak anda diami\nSewaan jangka pendek rumah sendiri atau rumah percutian anda, bawah 30 hari: masukkan 85% daripada jumlah melebihi 15,000 kr, tanpa kos",
       "notAllowed": "Sebahagian rumah sendiri yang disewakan lebih lama, jika anda menggunakan sekurang-kurangnya separuh rumah itu: ia bebas cukai"
     },
     "any_rental_income": {

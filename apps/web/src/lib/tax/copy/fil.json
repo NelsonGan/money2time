@@ -706,6 +706,7 @@
     "ca_caregiver": "Caregiver amount",
     "any_business_income": "Kita sa negosyo",
     "br_business_expense": "Gastos sa negosyo",
+    "fr_rental_expense": "Gastos sa paupahan",
     "br_rental_expense": "Gastos sa paupahan",
     "tr_business_income": "Kita sa negosyo",
     "tr_rental_expense": "Gastos sa paupahan",
@@ -1720,7 +1721,7 @@
       "notAllowed": "Mga buwang may bukas na plan sa trabaho para sa iyo"
     },
     "us_se_pension": {
-      "allowed": "Ang mga bayad mo sa SEP o SIMPLE IRA para sa negosyo mo",
+      "allowed": "Ang mga bayad mo sa SEP IRA para sa negosyo mo",
       "notAllowed": "Roth plan\nMga bayad para sa mga empleyado mo, na gastos ng negosyo"
     },
     "us_solo_401k": {
@@ -2068,7 +2069,7 @@
       "notAllowed": "Mga materyales at bagong gusali\nGawaing may public subsidy"
     },
     "de_energy": {
-      "allowed": "Ang buong gastos sa insulation, bintana o heating: ilagay ito ulit sa bawat isa sa tatlong taon, anim na pitong bahagi nito sa ikatlo\nSarili mong bahay, mahigit 10 taon na",
+      "allowed": "Ang buong gastos sa insulation, bintana o heating: ilagay ito ulit sa bawat isa sa tatlong taon, anim na pitong bahagi nito sa ikatlo, hanggang €171,428\nSarili mong bahay, mahigit 10 taon na",
       "notAllowed": "Bahay na pinapaupahan mo\nGawaing may public subsidy"
     },
     "de_energy_2027": {
@@ -3304,8 +3305,8 @@
       "notAllowed": "Ang sarili mong gastos, na may kani-kaniyang row"
     },
     "de_riester": {
-      "allowed": "Ang sarili mong bayad, hindi kasama ang state allowance",
-      "notAllowed": "Kontratang pinirmahan simula 2027\nKontratang walang certificate\nAng basic pension (Rürup)"
+      "allowed": "Ang sarili mong bayad, hindi kasama ang state allowance\nKontrata bago ang 2027: iba ang limit ng mga mas bago, at hindi kinukuwenta rito",
+      "notAllowed": "Kontratang walang certificate\nAng basic pension (Rürup)"
     },
     "pl_internet_last": {
       "allowed": "Internet sa bahay o mobile sa bill, kung una mo itong kini-claim para sa 2026",
@@ -3399,6 +3400,10 @@
       "allowed": "Upa, kuryente, telepono, supplies at tauhan para sa trabaho mo",
       "notAllowed": "Gasolina, transportasyon at parking, maliban kung sales representative ka\nKagamitan at leasing\nPersonal na gastos"
     },
+    "fr_rental_expense": {
+      "allowed": "Pagkukumpuni, pagpapaganda ng bahay, insurance, property tax at fee ng agent\nInteres ng loan, hanggang sa kaya ng upa",
+      "notAllowed": "Interes ng loan na lampas sa upa: maghihintay ito ng susunod na upa\nPagtatayo o pagpapalaki\nMga bayad sa mismong loan"
+    },
     "br_rental_expense": {
       "allowed": "Property tax (IPTU) at condominium fee na binayaran mo\nMga fee ng agent, platform at paniningil",
       "notAllowed": "Pagkukumpuni, insurance at mga improvement\nInteres at mga bayad sa loan"
@@ -3416,7 +3421,7 @@
       "notAllowed": "Personal na gastos\nMga multa"
     },
     "no_rental_income": {
-      "allowed": "Upa mula sa property na hindi mo tinitirhan\nMaikling pagpapaupa ng sarili mong bahay o holiday home, wala pang 30 araw: ilagay ang 85% ng lampas sa 15,000 kr",
+      "allowed": "Upa mula sa property na hindi mo tinitirhan\nMaikling pagpapaupa ng sarili mong bahay o holiday home, wala pang 30 araw: ilagay ang 85% ng lampas sa 15,000 kr, at walang gastos",
       "notAllowed": "Bahagi ng sarili mong bahay na mas matagal na pinapaupahan, kung ginagamit mo ang hindi bababa sa kalahati ng bahay: walang buwis ito"
     },
     "any_rental_income": {
