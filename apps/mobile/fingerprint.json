@@ -1,7 +1,7 @@
 {
   "ios": {
     "engine": "hot-updater/interface@1",
-    "hash": "009f22073b96270a7fb718ad328efae047d2b10101d294f385fa0c60cf5f2a8c",
+    "hash": "6aa1aac7ce0605d085883671af7175940c7a42b983edb7b2312f407260bd850c",
     "sources": [
       {
         "type": "contents",
@@ -1461,7 +1461,7 @@
         "type": "file",
         "filePath": "plugins/widgets/gallery.json",
         "reasons": ["extra-source"],
-        "hash": "9ffd1a4b81a5fd3dbf8e4a874fb81bfd5258eec529d7086c695edbd4e04053df"
+        "hash": "75c6d3587d928d34d1ae56c0215958326122c2f064f4f76636701e69990f9458"
       },
       {
         "type": "file",
@@ -1479,7 +1479,7 @@
         "type": "file",
         "filePath": "plugins/widgets/ios/Money2TimeWidget.swift",
         "reasons": ["extra-source"],
-        "hash": "4f2077dc7d71a788c26a402768e6628ac3fbe40c7705b44cad0827a0eb6262e5"
+        "hash": "98a5e09f1342536c24e57549839f88b31199419f0969a482f9630926008ae496"
       },
       {
         "type": "file",
@@ -1521,7 +1521,7 @@
         "type": "file",
         "filePath": "plugins/widgets/ios/WidgetStyle.swift",
         "reasons": ["extra-source"],
-        "hash": "0028a84180a2d4009e91f344302cef43bc590164aab7a803d19b88be878fc8a8"
+        "hash": "1f87ee54614d63b60e9cb372fbab8ca6fe181c3069a5fa96bc32cefbdb3273f4"
       },
       {
         "type": "file",
@@ -1575,7 +1575,7 @@
         "type": "file",
         "filePath": "plugins/withMoney2TimeWidgets.js",
         "reasons": ["extra-source"],
-        "hash": "d8be37ba8a973617f1df5a1a3fb42355197cd43fce539ca67eca329e7ec1bb7a"
+        "hash": "e2b5bc05ab94969c7d818ba613bb26b0c5554522a340b22ba65b7c4a39ef8857"
       },
       {
         "type": "file",
@@ -1593,7 +1593,7 @@
   },
   "android": {
     "engine": "hot-updater/interface@1",
-    "hash": "c982ea15e198dbda84541086878cae819e9499c46285dfdd72dea87a1a9af521",
+    "hash": "2c8b6ba0af48f0996bdcaab9d5d5e0dc44ac7756cfe368b62436c93ef9078256",
     "sources": [
       {
         "type": "contents",
@@ -3020,7 +3020,7 @@
         "type": "file",
         "filePath": "plugins/widgets/gallery.json",
         "reasons": ["extra-source"],
-        "hash": "9ffd1a4b81a5fd3dbf8e4a874fb81bfd5258eec529d7086c695edbd4e04053df"
+        "hash": "75c6d3587d928d34d1ae56c0215958326122c2f064f4f76636701e69990f9458"
       },
       {
         "type": "file",
@@ -3038,7 +3038,7 @@
         "type": "file",
         "filePath": "plugins/widgets/ios/Money2TimeWidget.swift",
         "reasons": ["extra-source"],
-        "hash": "4f2077dc7d71a788c26a402768e6628ac3fbe40c7705b44cad0827a0eb6262e5"
+        "hash": "98a5e09f1342536c24e57549839f88b31199419f0969a482f9630926008ae496"
       },
       {
         "type": "file",
@@ -3080,7 +3080,7 @@
         "type": "file",
         "filePath": "plugins/widgets/ios/WidgetStyle.swift",
         "reasons": ["extra-source"],
-        "hash": "0028a84180a2d4009e91f344302cef43bc590164aab7a803d19b88be878fc8a8"
+        "hash": "1f87ee54614d63b60e9cb372fbab8ca6fe181c3069a5fa96bc32cefbdb3273f4"
       },
       {
         "type": "file",
@@ -3134,7 +3134,7 @@
         "type": "file",
         "filePath": "plugins/withMoney2TimeWidgets.js",
         "reasons": ["extra-source"],
-        "hash": "d8be37ba8a973617f1df5a1a3fb42355197cd43fce539ca67eca329e7ec1bb7a"
+        "hash": "e2b5bc05ab94969c7d818ba613bb26b0c5554522a340b22ba65b7c4a39ef8857"
       },
       {
         "type": "file",
