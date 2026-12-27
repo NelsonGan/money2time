@@ -9,6 +9,8 @@ import WidgetKit
 struct TodayAccessoryView: View {
   let data: TodayData
   let family: WidgetFamily
+  /// In the gallery, where a Pro widget says that it is one. The ring has no room for it.
+  let isMarked: Bool
 
   var body: some View {
     switch family {
@@ -38,7 +40,15 @@ struct TodayAccessoryView: View {
       }
     default:
       VStack(alignment: .leading, spacing: 0) {
-        Text(data.title).font(.system(size: 13, weight: .semibold, design: .rounded))
+        HStack(spacing: 5) {
+          Text(data.title).font(.system(size: 13, weight: .semibold, design: .rounded))
+          if isMarked {
+            Text(verbatim: "PRO")
+              .font(.system(size: 9, weight: .heavy, design: .rounded))
+              .padding(.horizontal, 5)
+              .overlay { Capsule().strokeBorder(lineWidth: 1) }
+          }
+        }
         Text(data.amountLabel).font(.system(size: 24, weight: .bold, design: .rounded))
           .widgetAccentable()
           .privacySensitive()
@@ -78,6 +88,24 @@ struct MonthAccessoryView: View {
       .lineLimit(1)
       .minimumScaleFactor(0.6)
       .frame(maxWidth: .infinity, alignment: .leading)
+    }
+  }
+}
+
+/// A Pro widget without Pro: nobody's figures, and the way in to it.
+struct LockedAccessoryView: View {
+  let label: String
+  let family: WidgetFamily
+
+  var body: some View {
+    switch family {
+    case .accessoryCircular:
+      GlyphAccessoryView(symbol: "lock.fill", name: label)
+    default:
+      Label(label, systemImage: "lock.fill")
+        .font(.system(size: 16, weight: .semibold, design: .rounded))
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
     }
   }
 }

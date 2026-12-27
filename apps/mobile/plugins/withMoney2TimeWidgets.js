@@ -1136,7 +1136,23 @@ private struct EarningsTickerProvider: TimelineProvider {
   }
 
   func getSnapshot(in context: Context, completion: @escaping (EarningsTickerEntry) -> Void) {
-    completion(entry(at: Date()))
+    let current = entry(at: Date())
+    completion(context.isPreview && !current.isRunning ? sample() ?? current : current)
+  }
+
+  /// The gallery shows a clock that runs, whether or not one does: what the
+  /// other widgets' sample spent today, earned at the hourly value of that sample.
+  private func sample() -> EarningsTickerEntry? {
+    guard
+      let look = WidgetStore.gallerySnapshot(), let earned = look.today,
+      let hour = look.priceInHours
+    else { return nil }
+    let feed = Money2TimeEarningsFeed(
+      active: true, startedAt: 0, endsAt: 0, rateText: hour.titleLabel, totalText: "",
+      endsText: "", idleText: "", openUrl: "money2time://live-earnings", ticks: [])
+    // An hour and a half into a day of eight.
+    let tick = Money2TimeEarningsTick(at: 0, label: earned.amountLabel, value: 0, progress: 0.2)
+    return EarningsTickerEntry(date: Date(), feed: feed, tick: tick, look: look)
   }
 
   func getTimeline(

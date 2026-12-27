@@ -1742,11 +1742,11 @@ export const tutorials: Tutorial[] = [
       ],
       [
         "Put one on your Lock Screen",
-        "Hold your Lock Screen, tap Customize, then Add Widgets, and choose Money2Time. Tap one to add it: this month, today, a button to add an expense, or one to scan a receipt."
+        "Hold your Lock Screen, tap Customize, then Add Widgets, and choose Money2Time. Tap one to add it: this month, a button to add an expense, or one to scan a receipt. Today requires Pro."
       ],
       [
         "Make them yours",
-        "In Money2Time, open Settings and tap Widgets. Pick a theme and a color, hide your amounts, and choose the categories, prices, goal and budget your widgets show."
+        "In Money2Time, open Settings and tap Widgets. Pick a theme and a color, hide your amounts, and choose the categories on Quick Add. With Pro, also the prices, goal and budget your widgets show."
       ]
     ]
   },

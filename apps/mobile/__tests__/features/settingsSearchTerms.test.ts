@@ -71,6 +71,7 @@ const entries = settingsSearchEntries(
     groups: true,
     voice: true,
     hourlyValue: true,
+    prices: true,
     goals: true,
     budgets: true,
   },

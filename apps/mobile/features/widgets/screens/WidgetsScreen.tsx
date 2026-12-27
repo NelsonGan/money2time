@@ -58,7 +58,7 @@ const QUICK_ICON = 20;
 export function WidgetsScreen({ onBack, onOpenLiveEarnings }: WidgetsScreenProps) {
   const { settings, updateSettings, categories } = useApp();
   const { contentWidth } = useDeviceLayout();
-  const { hourlyRate, goals, budgetPeriods, budgetPeriod } = useWidgetChoices();
+  const { hourlyRate, hasPrices, goals, budgetPeriods, budgetPeriod } = useWidgetChoices();
   const [liveRunning, setLiveRunning] = useState(false);
   const prefs = widgetPrefsOf(settings);
 
@@ -187,7 +187,7 @@ export function WidgetsScreen({ onBack, onOpenLiveEarnings }: WidgetsScreenProps
             </View>
           ) : null}
         </SettingsRow>
-        {hourlyRate > 0 ? (
+        {hasPrices ? (
           <PricesRow
             prices={prefs.prices}
             hourlyRate={hourlyRate}

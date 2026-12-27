@@ -88,12 +88,15 @@ internal fun WidgetFace.setup(art: String, label: String) {
 
 /** The way in to Pro, over the widget it opens. */
 internal fun WidgetFace.unlock(label: String) {
-  val length = min(measure(label, 14f), width - 70)
-  val pill = square(width / 2, height / 2, length + 46, 38f)
-  box(pill, 19f, style.accent)
-  lock(pill.left + 21, pill.centerY(), 13f, style.onAccent)
+  // A strip one cell high is drawn small, but this is to be read like on any other.
+  val grown = max(1f, 0.9f / scale)
+  val length = min(measure(label, 14f * grown), width - 70 * grown)
+  val pill = square(width / 2, height / 2, length + 46 * grown, 38f * grown)
+  box(pill, 19f * grown, style.accent)
+  lock(pill.left + 21 * grown, pill.centerY(), 13f * grown, style.onAccent)
   text(
-    label, pill.left + 33, pill.centerY() - 8.6f, 14f, style.onAccent, isBold = true, room = length + 1)
+    label, pill.left + 33 * grown, pill.centerY() - 8.6f * grown, 14f * grown, style.onAccent,
+    isBold = true, room = length + 1)
 }
 
 private fun square(x: Float, y: Float, width: Float, height: Float) =
@@ -198,6 +201,10 @@ private fun WidgetFace.quickCategories(
   }
 }
 
+/** Its tiles are side by side where it is a strip, whatever its size: down to one cell high. */
+internal val WidgetFace.isStrip
+  get() = width > height * 1.6f
+
 private fun WidgetFace.waysToAdd(snapshot: WidgetSnapshot) {
   val ways =
     listOf(
@@ -206,8 +213,7 @@ private fun WidgetFace.waysToAdd(snapshot: WidgetSnapshot) {
       Triple(snapshot.string("speak", "Speak"), "add-mic.png", "voice"),
       Triple(snapshot.string("split", "Split"), "add-split-notes.png", "split"),
     )
-  // Side by side where it is a strip, whatever its size: down to one cell high.
-  val columns = if (width > height * 1.6f) 4 else 2
+  val columns = if (isStrip) 4 else 2
   val room = (width - 24 - 8 * (columns - 1)) / columns - 8
   tiles(4, columns) { index, area ->
     val (name, art, action) = ways[index]
@@ -235,7 +241,7 @@ private fun WidgetFace.today(data: JSONObject, snapshot: WidgetSnapshot) {
   // The label is clear of the button beside it, which the figure then runs under.
   headline(
     data.text("title"), data.text("amountLabel"), data.text("timeLabel"),
-    labelRoom = width - PADDING * 2 - 30, gap = 6f)
+    labelRoom = width - PADDING * 2 - 30 - markRoom, gap = 6f)
   val button = square(width - 25, 25f, 30f, 30f)
   box(button, 15f, style.accent)
   plus(button.centerX(), button.centerY(), 11f, style.onAccent)

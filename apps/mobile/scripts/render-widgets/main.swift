@@ -58,6 +58,8 @@ struct Card: View {
   let family: WidgetFamily
   var tile: String?
   var isLocked = false
+  /// As the gallery shows a Pro one.
+  var isMarked = false
   let style: WidgetStyle
 
   var body: some View {
@@ -69,7 +71,7 @@ struct Card: View {
         if isLocked {
           LockedView(label: snapshot.strings?.unlock ?? "Unlock Pro", style: style) { face }
         } else {
-          face
+          face.proMark(on: widget, isShown: isMarked)
         }
       }
       .frame(width: size.width, height: size.height)
@@ -98,6 +100,10 @@ struct Sheet: View {
     }
     return all + [
       Card(name: "locked", widget: .weekly, family: .systemMedium, isLocked: true, style: style),
+      Card(name: "gallery", widget: .today, family: .systemSmall, isMarked: true, style: style),
+      Card(name: "gallery", widget: .waysToAdd, family: .systemSmall, isMarked: true, style: style),
+      Card(name: "gallery", widget: .waysToAdd, family: .systemMedium, isMarked: true, style: style),
+      Card(name: "gallery", widget: .priceInHours, family: .systemSmall, isMarked: true, style: style),
       Card(name: "monthOverview", widget: .monthOverview, family: .systemLarge, tile: "income", style: style),
       Card(name: "monthOverview", widget: .monthOverview, family: .systemLarge, tile: "saved", style: style),
     ]

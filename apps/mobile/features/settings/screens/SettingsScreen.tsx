@@ -559,6 +559,7 @@ export function SettingsScreen({
             groups: listAlbumShares().length > 0,
             voice: voiceSupported,
             hourlyValue: widgetChoices.hourlyRate > 0,
+            prices: widgetChoices.hasPrices,
             goals: widgetChoices.goals.length > 1,
             budgets: widgetChoices.budgetPeriods.length > 1,
           },

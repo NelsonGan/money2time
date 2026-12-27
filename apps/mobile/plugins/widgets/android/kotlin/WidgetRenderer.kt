@@ -38,9 +38,19 @@ internal object WidgetRenderer {
   private const val SMALL = 158f
   private const val WIDTH = 338f
   private const val LARGE = 354f
-  /** A launcher's cell, for the picker's previews: a phone's, and a tablet's either way up. */
-  private val PHONE_CELL = SizeF(90f, 112f)
-  private val TABLET_CELLS = listOf(SizeF(112f, 154f), SizeF(160f, 116f))
+  /** The launcher's grid, for the picker's previews: a phone's, and a tablet's either way up. */
+  private val PHONE_GRIDS = listOf(Grid(SizeF(78f, 104f), SizeF(16f, 16f)))
+  private val TABLET_GRIDS =
+    listOf(Grid(SizeF(102f, 120f), SizeF(16f, 70f)), Grid(SizeF(120f, 109f), SizeF(64f, 16f)))
+
+  private class Grid(val cell: SizeF, val gap: SizeF) {
+    /** A widget covers its cells and the gaps between them. */
+    fun size(columns: Int, rows: Int) =
+      SizeF(
+        columns * (cell.width + gap.width) - gap.width,
+        rows * (cell.height + gap.height) - gap.height,
+      )
+  }
 
   /** False when none of them is on the home screen. */
   fun updateAll(
@@ -90,8 +100,8 @@ internal object WidgetRenderer {
       // The picker shows it over the cells it will take. Launchers differ in
       // theirs, so the preview's layout crops to fit instead of stretching.
       val sizes =
-        (if (isTablet(context)) TABLET_CELLS else listOf(PHONE_CELL)).map {
-          SizeF(info.targetCellWidth * it.width, info.targetCellHeight * it.height)
+        (if (isTablet(context)) TABLET_GRIDS else PHONE_GRIDS).map {
+          it.size(info.targetCellWidth, info.targetCellHeight)
         }
       runCatching {
         manager.setWidgetPreview(
@@ -240,7 +250,7 @@ private class WidgetDrawing(
     when {
       isLocked -> face.unlock(snapshot?.string("unlock", "Unlock Pro") ?: "Unlock Pro")
       !paint(face) -> face.setup("app-logo.png", snapshot?.string("open", OPEN) ?: OPEN)
-      isGallery && kind.isPro -> face.proMark()
+      isGallery && kind.isPro -> face.proMark(kind)
     }
     // From Android 12 the layout rounds what it holds (clipToOutline).
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) cutCorners(bitmap, 24 * pixelsPerDp)
@@ -315,12 +325,23 @@ private class WidgetDrawing(
 }
 
 /** Marks a Pro widget in the picker, before anyone adds it. */
-private fun WidgetFace.proMark() {
-  val area = RectF(width - 47, 9f, width - 9, 27f)
-  box(area, 9f, Color.parseColor("#F6B750"))
+private fun WidgetFace.proMark(kind: WidgetKind) {
+  // A strip one cell high is drawn small, its mark as large as on any other.
+  val grown = max(1f, 0.9f / scale)
+  val (top, end) =
+    when (kind) {
+      // Beside the button it has in that corner.
+      WidgetKind.TODAY -> 16f to 45f
+      // Off the pictures on its tiles. Inside the last of a strip's, whose edges
+      // a launcher with other cells cuts to fit its picker.
+      WidgetKind.WAYS_TO_ADD -> if (isStrip) 15f to 15f else 5f to 5f
+      else -> 9f to 9f
+    }
+  val area = RectF(width - end - 38 * grown, top, width - end, top + 18 * grown)
+  box(area, 9f * grown, Color.parseColor("#F6B750"))
   text(
-    "PRO", area.left, area.top + 3, 10f, Color.parseColor("#5A3A06"), isBold = true, room = area.width(),
-    align = WidgetFace.Align.CENTER, isSpoken = false)
+    "PRO", area.left, area.top + 3 * grown, 10f * grown, Color.parseColor("#5A3A06"), isBold = true,
+    room = area.width(), align = WidgetFace.Align.CENTER, isSpoken = false)
 }
 
 /**

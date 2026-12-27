@@ -39,9 +39,9 @@ export interface WidgetDefinition {
 export const WIDGET_DEFINITIONS: WidgetDefinition[] = [
   { id: WIDGET_IDS.monthlyExpenseQuickLog, access: 'free' },
   { id: WIDGET_IDS.quickAddSmall, access: 'free' },
-  { id: WIDGET_IDS.today, access: 'free' },
-  { id: WIDGET_IDS.waysToAdd, access: 'free' },
-  { id: WIDGET_IDS.priceInHours, access: 'free' },
+  { id: WIDGET_IDS.today, access: 'pro' },
+  { id: WIDGET_IDS.waysToAdd, access: 'pro' },
+  { id: WIDGET_IDS.priceInHours, access: 'pro' },
   { id: WIDGET_IDS.monthOverview, access: 'pro' },
   { id: WIDGET_IDS.upcomingBills, access: 'pro' },
   { id: WIDGET_IDS.topCategories, access: 'pro' },

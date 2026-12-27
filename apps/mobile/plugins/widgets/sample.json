@@ -1106,6 +1106,9 @@
   },
   "frames": [],
   "proUnlockUrlByWidgetId": {
+    "today": "money2time://pro?source=widget_today",
+    "ways_to_add": "money2time://pro?source=widget_ways_to_add",
+    "price_in_hours": "money2time://pro?source=widget_price_in_hours",
     "month_overview": "money2time://pro?source=widget_month_overview",
     "upcoming_bills": "money2time://pro?source=widget_upcoming_bills",
     "top_categories": "money2time://pro?source=widget_top_categories",

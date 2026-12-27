@@ -169,12 +169,12 @@ export const INSIGHTS_TUTORIALS: Tutorial[] = [
       {
         image: 'widgets-5',
         title: 'Put one on your Lock Screen',
-        body: 'Hold your Lock Screen, tap Customize, then Add Widgets, and choose Money2Time. Tap one to add it: this month, today, a button to add an expense, or one to scan a receipt.',
+        body: 'Hold your Lock Screen, tap Customize, then Add Widgets, and choose Money2Time. Tap one to add it: this month, a button to add an expense, or one to scan a receipt. Today requires Pro.',
       },
       {
         image: 'widgets-6',
         title: 'Make them yours',
-        body: 'In Money2Time, open Settings and tap Widgets. Pick a theme and a color, hide your amounts, and choose the categories, prices, goal and budget your widgets show.',
+        body: 'In Money2Time, open Settings and tap Widgets. Pick a theme and a color, hide your amounts, and choose the categories on Quick Add. With Pro, also the prices, goal and budget your widgets show.',
       },
     ],
   },

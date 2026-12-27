@@ -159,7 +159,7 @@ struct MoneyChickWidget: Widget {
 
 // The gallery lists them in this order. A builder takes ten at most.
 
-struct FreeWidgets: WidgetBundle {
+struct EverydayWidgets: WidgetBundle {
   var body: some Widget {
     MonthlySpendWidget()
     QuickAddWidget()
@@ -170,7 +170,7 @@ struct FreeWidgets: WidgetBundle {
   }
 }
 
-struct ProWidgets: WidgetBundle {
+struct MonthWidgets: WidgetBundle {
   var body: some Widget {
     MonthOverviewWidget()
     UpcomingBillsWidget()
@@ -195,8 +195,8 @@ struct SavingAndBudgetWidgets: WidgetBundle {
 @main
 struct Money2TimeWidgetBundle: WidgetBundle {
   var body: some Widget {
-    FreeWidgets().body
-    ProWidgets().body
+    EverydayWidgets().body
+    MonthWidgets().body
     SavingAndBudgetWidgets().body
     Money2TimeLiveEarningsWidget()
     Money2TimeEarningsTickerWidget()

@@ -110,7 +110,7 @@ enum SnapshotWidget: String {
 
   var isPro: Bool {
     switch self {
-    case .monthlySpend, .quickAdd, .today, .waysToAdd, .priceInHours, .scanReceipt: return false
+    case .monthlySpend, .quickAdd, .scanReceipt: return false
     default: return true
     }
   }
@@ -386,6 +386,24 @@ struct ProMark: View {
   }
 }
 
+extension View {
+  /// The mark in a widget's corner, and the room its title leaves for it.
+  func proMark(on widget: SnapshotWidget, isShown: Bool) -> some View {
+    let (top, trailing): (CGFloat, CGFloat) =
+      switch widget {
+      // Beside the button it has in that corner.
+      case .today: (16, 45)
+      // Off the pictures on its tiles.
+      case .waysToAdd: (5, 5)
+      default: (9, 9)
+      }
+    return environment(\.markRoom, isShown ? 38 : 0)
+      .overlay(alignment: .topTrailing) {
+        if isShown { ProMark().padding(.top, top).padding(.trailing, trailing) }
+      }
+  }
+}
+
 // MARK: - Scene
 
 struct SnapshotWidgetScene: View {
@@ -434,11 +452,9 @@ struct SnapshotWidgetScene: View {
               isInteractive: false, style: style)
           }
         } else {
-          let isMarked = entry.isGallery && widget.isPro
           WidgetFace(
             widget: widget, snapshot: snapshot, family: family, tile: entry.tile, style: style)
-            .environment(\.markRoom, isMarked ? 38 : 0)
-            .overlay(alignment: .topTrailing) { if isMarked { ProMark().padding(9) } }
+            .proMark(on: widget, isShown: entry.isGallery && widget.isPro)
         }
       } else {
         SetupView(art: "app-logo.png", label: "Open Money2Time", style: style)
@@ -450,8 +466,10 @@ struct SnapshotWidgetScene: View {
   private var accessory: some View {
     switch widget {
     case .today:
-      if let data = entry.snapshot?.today {
-        TodayAccessoryView(data: data, family: family)
+      if isLocked {
+        LockedAccessoryView(label: entry.snapshot?.strings?.unlock ?? "Unlock Pro", family: family)
+      } else if let data = entry.snapshot?.today {
+        TodayAccessoryView(data: data, family: family, isMarked: entry.isGallery && widget.isPro)
       } else {
         GlyphAccessoryView(symbol: "creditcard", name: "Money2Time")
       }

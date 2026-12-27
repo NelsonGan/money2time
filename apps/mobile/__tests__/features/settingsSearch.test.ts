@@ -28,6 +28,7 @@ const everything = {
   groups: true,
   voice: true,
   hourlyValue: true,
+  prices: true,
   goals: true,
   budgets: true,
 };
@@ -112,6 +113,7 @@ describe('settings search', () => {
       groups: false,
       voice: false,
       hourlyValue: false,
+      prices: false,
       goals: false,
       budgets: false,
     }).map(({ label }) => label);

@@ -14,11 +14,13 @@ export function useWidgetChoices() {
   return useMemo(() => {
     const now = new Date();
     const day = { dayKey: dayKeyFromDateLocal(now), monthCycle: monthCycleOf(settings) };
-    // The goal and budget widgets are Pro.
+    const hourlyRate = getTrueHourlyRateForDate(now.toISOString());
+    // The price, goal and budget widgets are Pro.
     const budgets = isPro ? periodBudgets : [];
     return {
       /** 0 without one. */
-      hourlyRate: getTrueHourlyRateForDate(now.toISOString()),
+      hourlyRate,
+      hasPrices: isPro && hourlyRate > 0,
       goals: isPro ? shownGoals(accounts) : [],
       budgetPeriods: budgetPeriodsOn(budgets, day),
       /** The one of them on show. */

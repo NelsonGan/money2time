@@ -21,9 +21,9 @@ internal enum class WidgetKind(
 ) {
   MONTHLY_SPEND("monthly_expense_quick_log", false, "M", Money2TimeWidgetProvider::class.java),
   QUICK_ADD("quick_add_small", false, "SM", Money2TimeQuickAddWidgetProvider::class.java),
-  TODAY("today", false, "S", Money2TimeTodayWidgetProvider::class.java),
-  WAYS_TO_ADD("ways_to_add", false, "SM", Money2TimeWaysToAddWidgetProvider::class.java),
-  PRICE_IN_HOURS("price_in_hours", false, "S", Money2TimePriceInHoursWidgetProvider::class.java),
+  TODAY("today", true, "S", Money2TimeTodayWidgetProvider::class.java),
+  WAYS_TO_ADD("ways_to_add", true, "SM", Money2TimeWaysToAddWidgetProvider::class.java),
+  PRICE_IN_HOURS("price_in_hours", true, "S", Money2TimePriceInHoursWidgetProvider::class.java),
   MONTH_OVERVIEW("month_overview", true, "L", Money2TimeMonthOverviewWidgetProvider::class.java),
   UPCOMING_BILLS("upcoming_bills", true, "SML", Money2TimeUpcomingBillsWidgetProvider::class.java),
   TOP_CATEGORIES("top_categories", true, "ML", Money2TimeTopCategoriesWidgetProvider::class.java),

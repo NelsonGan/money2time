@@ -216,11 +216,13 @@ struct TodayView: View {
   let expenseUrl: String
   let strings: WidgetStrings?
   let style: WidgetStyle
+  @Environment(\.markRoom) private var markRoom
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       // Clear of the button beside it, which the figure then runs under.
-      WidgetLabel(text: data.title, style: style).padding(.trailing, 30).padding(.bottom, 5)
+      WidgetLabel(text: data.title, style: style).padding(.trailing, 30 + markRoom)
+        .padding(.bottom, 5)
       WidgetFigure(text: data.amountLabel, style: style)
       if !data.timeLabel.isEmpty { WidgetCaption(text: data.timeLabel, style: style) }
       Spacer(minLength: 4)

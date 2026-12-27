@@ -59,6 +59,8 @@ interface SettingConditions {
   voice: boolean;
   /** An hourly value, for the widgets that show hours. */
   hourlyValue: boolean;
+  /** Pro as well, for the one that lists prices. */
+  prices: boolean;
   /** More than one goal, or budget, for its widget to show. */
   goals: boolean;
   budgets: boolean;
@@ -197,7 +199,7 @@ export const INDEXED_SETTINGS: readonly IndexedSetting[] = [
   widget('widgets.hide_amounts'),
   widget('widgets.hours_of_work', undefined, 'hourlyValue'),
   widget('widgets.quick_add', ['categories.title']),
-  widget('widgets.price_in_hours', undefined, 'hourlyValue'),
+  widget('widgets.price_in_hours', undefined, 'prices'),
   widget('widgets.goal', undefined, 'goals'),
   widget(
     'widgets.budget',

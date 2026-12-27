@@ -85,6 +85,7 @@ function entriesOf(locale: string) {
       groups: true,
       voice: true,
       hourlyValue: true,
+      prices: true,
       goals: true,
       budgets: true,
     },
