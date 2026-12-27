@@ -308,7 +308,7 @@ export const china = defineCountry({
           .map((line) =>
             line.key === 'rental_income' ? { ...line, copyKey: 'cn_rental_income' } : line,
           ),
-        ...(employed ? [investment('cn_bonus', 'bonus')] : []),
+        ...(employed ? [investment('cn_bonus', 'bonus', 'salary')] : []),
         ...(a.incomeTypes.includes('rental') ? [repairs] : []),
         ...(onlyLets
           ? []

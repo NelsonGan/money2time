@@ -4147,7 +4147,6 @@ const vi = {
       already_paid: 'Đã nộp',
       balance_to_pay: 'Còn phải nộp',
       refund: 'Hoàn thuế',
-      entries: '{{count}} khoản',
       save: 'Lưu',
       add_pcb: 'Thêm PCB đã khấu trừ từ lương để xem khoản hoàn thuế.',
       spouse_income: 'Thu nhập của vợ/chồng',

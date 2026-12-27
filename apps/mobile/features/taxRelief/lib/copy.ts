@@ -40,6 +40,13 @@ export function taxText(key: string, params: Params = {}): string {
   return I18n.t(`tax_country.${key}`, { defaultValue: '', ...params });
 }
 
+/** How many entries a row has: "1 item", "3 items". */
+export function itemCount(count: number): string {
+  return count === 1
+    ? I18n.t('tax_relief.item_count_one')
+    : I18n.t('tax_relief.item_count', { count });
+}
+
 /** The return's name: "PIT-37", or "Form BE" for one known by letters. */
 export function formName(filing: Pick<TaxFilingInfo, 'form' | 'formIsName'>): string {
   return filing.formIsName ? filing.form : I18n.t('tax_relief.form_name', { form: filing.form });

@@ -4220,7 +4220,6 @@ const fr = {
       already_paid: 'Déjà payé',
       balance_to_pay: 'Solde à payer',
       refund: 'Remboursement',
-      entries: '{{count}} entrées',
       save: 'Enregistrer',
       add_pcb: 'Ajoutez le PCB retenu sur votre paie pour voir votre remboursement.',
       spouse_income: 'Revenus du conjoint',

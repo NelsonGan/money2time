@@ -4194,7 +4194,6 @@ const es = {
       already_paid: 'Ya pagado',
       balance_to_pay: 'Saldo a pagar',
       refund: 'Devolución',
-      entries: '{{count}} entradas',
       save: 'Guardar',
       add_pcb: 'Añade el PCB retenido de tu nómina para ver tu devolución.',
       spouse_income: 'Ingresos del cónyuge',

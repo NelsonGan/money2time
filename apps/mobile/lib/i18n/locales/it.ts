@@ -4194,7 +4194,6 @@ const it = {
       already_paid: 'Già pagato',
       balance_to_pay: 'Saldo da pagare',
       refund: 'Rimborso',
-      entries: '{{count}} voci',
       save: 'Salva',
       add_pcb: 'Aggiungi il PCB trattenuto dallo stipendio per vedere il rimborso.',
       spouse_income: 'Reddito del coniuge',

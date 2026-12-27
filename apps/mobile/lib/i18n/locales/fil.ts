@@ -4230,7 +4230,6 @@ const fil = {
       already_paid: 'Nabayaran na',
       balance_to_pay: 'Balanseng babayaran',
       refund: 'Refund',
-      entries: '{{count}} entry',
       save: 'I-save',
       add_pcb: 'Idagdag ang PCB na nakaltas sa sahod mo para makita ang refund mo.',
       spouse_income: 'Kita ng asawa',

@@ -4179,7 +4179,6 @@ const tr = {
       already_paid: 'Ödenen',
       balance_to_pay: 'Ödenecek tutar',
       refund: 'İade',
-      entries: '{{count}} kayıt',
       save: 'Kaydet',
       add_pcb: 'İadenizi görmek için maaşınızdan kesilen PCB’yi ekleyin.',
       spouse_income: 'Eşin geliri',

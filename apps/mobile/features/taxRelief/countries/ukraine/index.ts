@@ -230,8 +230,8 @@ export const ukraine = defineCountry({
         ),
         ...(letting
           ? [
-              investment('ua_rent', 'keys'),
-              ...(y.rentCut ? [investment('ua_rent_before', 'keys')] : []),
+              investment('ua_rent', 'keys', 'rental'),
+              ...(y.rentCut ? [investment('ua_rent_before', 'keys', 'rental')] : []),
             ]
           : []),
         ...(hasJob(a) ? [benefit] : []),

@@ -4185,7 +4185,6 @@ const id = {
       already_paid: 'Sudah dibayar',
       balance_to_pay: 'Sisa yang harus dibayar',
       refund: 'Pengembalian',
-      entries: '{{count}} catatan',
       save: 'Simpan',
       add_pcb: 'Tambahkan PCB yang dipotong dari gaji Anda untuk melihat pengembalian.',
       spouse_income: 'Penghasilan pasangan',

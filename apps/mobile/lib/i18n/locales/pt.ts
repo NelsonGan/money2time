@@ -4192,7 +4192,6 @@ const pt = {
       already_paid: 'Já pago',
       balance_to_pay: 'Saldo a pagar',
       refund: 'Restituição',
-      entries: '{{count}} lançamentos',
       save: 'Salvar',
       add_pcb: 'Adicione o PCB retido do seu pagamento para ver sua restituição.',
       spouse_income: 'Renda do cônjuge',

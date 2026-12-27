@@ -4115,7 +4115,6 @@ const ko = {
       already_paid: '이미 납부',
       balance_to_pay: '납부할 금액',
       refund: '환급',
-      entries: '{{count}}건',
       save: '저장',
       add_pcb: '급여에서 공제된 PCB를 추가하면 환급액을 볼 수 있습니다.',
       spouse_income: '배우자 소득',

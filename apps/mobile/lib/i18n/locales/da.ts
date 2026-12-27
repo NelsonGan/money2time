@@ -4177,7 +4177,6 @@ const da = {
       already_paid: 'Allerede betalt',
       balance_to_pay: 'Restskat',
       refund: 'Tilbagebetaling',
-      entries: '{{count}} poster',
       save: 'Gem',
       add_pcb: 'Tilføj den PCB, der er trukket fra din løn, for at se din tilbagebetaling.',
       spouse_income: 'Ægtefællens indkomst',

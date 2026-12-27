@@ -4015,7 +4015,6 @@ const zhHant = {
       already_paid: '已繳',
       balance_to_pay: '應補繳',
       refund: '退稅',
-      entries: '{{count}} 筆記錄',
       save: '保存',
       add_pcb: '填寫從薪水扣除的 PCB，查看你的退稅。',
       spouse_income: '配偶的收入',

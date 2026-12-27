@@ -362,9 +362,9 @@ export function donation(key: string, cap: number | null, extra: LineExtra = {})
   return expense(key, 'donation', cap, { section: 'adjustments', ...extra });
 }
 
-/** Interest or dividends with a scale of their own, for someone who has them. */
-export function investment(key: string, icon: string): TaxLine {
-  return { ...tracked('investment_income', icon, 'income'), key, copyKey: undefined };
+/** Interest or dividends with a scale of their own, for someone who has them; or a bonus or rent (`under`). */
+export function investment(key: string, icon: string, under?: TaxLine['under']): TaxLine {
+  return { ...tracked('investment_income', icon, 'income'), key, copyKey: undefined, under };
 }
 
 function tracked(

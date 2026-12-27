@@ -4198,7 +4198,6 @@ const ms = {
       already_paid: 'Sudah dibayar',
       balance_to_pay: 'Baki cukai perlu dibayar',
       refund: 'Bayaran balik',
-      entries: '{{count}} catatan',
       save: 'Simpan',
       add_pcb: 'Tambah PCB yang dipotong daripada gaji anda untuk melihat bayaran balik anda.',
       spouse_income: 'Pendapatan pasangan',

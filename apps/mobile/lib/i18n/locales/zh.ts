@@ -4015,7 +4015,6 @@ const zh = {
       already_paid: '已缴',
       balance_to_pay: '应补缴',
       refund: '退税',
-      entries: '{{count}} 笔记录',
       save: '保存',
       add_pcb: '填写从薪水扣除的 PCB，查看你的退税。',
       spouse_income: '配偶的收入',

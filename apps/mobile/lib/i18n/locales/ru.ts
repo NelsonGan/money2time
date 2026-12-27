@@ -4175,7 +4175,6 @@ const ru = {
       already_paid: 'Уже уплачено',
       balance_to_pay: 'К доплате',
       refund: 'Возврат',
-      entries: 'Записей: {{count}}',
       save: 'Сохранить',
       add_pcb: 'Добавьте PCB, удержанный из зарплаты, чтобы увидеть возврат.',
       spouse_income: 'Доход супруга',

@@ -4098,7 +4098,6 @@ const th = {
       already_paid: 'จ่ายแล้ว',
       balance_to_pay: 'ยอดที่ต้องจ่าย',
       refund: 'เงินคืน',
-      entries: '{{count}} รายการ',
       save: 'บันทึก',
       add_pcb: 'เพิ่ม PCB ที่หักจากเงินเดือนเพื่อดูเงินภาษีที่จะได้คืน',
       spouse_income: 'รายได้ของคู่สมรส',

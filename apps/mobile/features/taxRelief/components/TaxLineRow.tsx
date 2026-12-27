@@ -7,7 +7,7 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 
-import { taxText } from '../lib/copy';
+import { itemCount, taxText } from '../lib/copy';
 import { roomy, TaxPill, TaxProgressBar } from './TaxUi';
 
 export interface TaxLineRowProps {
@@ -61,11 +61,7 @@ export function TaxLineRow({
   else if (items > 0)
     trailing = (
       <Text variant="caption" tone="muted">
-        {roomy(
-          items === 1
-            ? I18n.t('tax_relief.item_count_one')
-            : I18n.t('tax_relief.item_count', { count: items }),
-        )}
+        {roomy(itemCount(items))}
       </Text>
     );
   else if (entered) trailing = null;

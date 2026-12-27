@@ -161,7 +161,8 @@ export function ChoiceGrid<T extends string>({
             <Text
               variant="body"
               className={`flex-1 ${isOn ? 'font-semibold text-primary' : ''}`}
-              numberOfLines={2}
+              // The check mark takes room from an answer that filled two lines.
+              numberOfLines={4}
             >
               {option.label}
             </Text>

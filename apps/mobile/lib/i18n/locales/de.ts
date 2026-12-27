@@ -4232,7 +4232,6 @@ const de = {
       already_paid: 'Bereits gezahlt',
       balance_to_pay: 'Restbetrag',
       refund: 'Erstattung',
-      entries: '{{count}} Einträge',
       save: 'Speichern',
       add_pcb: 'Trage die von deinem Lohn einbehaltene PCB ein, um deine Erstattung zu sehen.',
       spouse_income: 'Einkommen des Partners',

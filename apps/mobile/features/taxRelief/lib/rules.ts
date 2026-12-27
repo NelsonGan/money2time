@@ -117,6 +117,8 @@ export interface TaxLine {
   noCash?: boolean;
   /** Paid out when it is more than the tax. */
   refundable?: boolean;
+  /** Where the income page has a tracked income that is not interest or dividends: with pay, or with rent. */
+  under?: 'salary' | 'rental';
   /** The return's box takes what the line gives (a payment with tax added back), not what was paid. */
   grossed?: boolean;
   /** Says what it does (`rules.<rule>` in the tax copy), where "off your income" would not be right. */

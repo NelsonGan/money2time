@@ -4155,7 +4155,6 @@ const hi = {
       already_paid: 'पहले चुकाया',
       balance_to_pay: 'चुकाने को बाकी',
       refund: 'रिफ़ंड',
-      entries: '{{count}} प्रविष्टियाँ',
       save: 'सहेजें',
       add_pcb: 'अपना रिफ़ंड देखने के लिए वेतन से कटा PCB जोड़ें।',
       spouse_income: 'जीवनसाथी की आय',

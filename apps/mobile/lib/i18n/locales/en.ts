@@ -4157,7 +4157,6 @@ const en = {
       already_paid: 'Already paid',
       balance_to_pay: 'Balance to pay',
       refund: 'Refund',
-      entries: '{{count}} entries',
       save: 'Save',
       add_pcb: 'Add the PCB deducted from your pay to see your refund.',
       spouse_income: 'Spouse’s income',

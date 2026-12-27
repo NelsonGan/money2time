@@ -4180,7 +4180,6 @@ const pl = {
       already_paid: 'Już zapłacono',
       balance_to_pay: 'Do zapłaty',
       refund: 'Zwrot',
-      entries: 'Wpisy: {{count}}',
       save: 'Zapisz',
       add_pcb: 'Dodaj PCB potrącone z pensji, aby zobaczyć zwrot.',
       spouse_income: 'Dochód małżonka',

@@ -4143,7 +4143,6 @@ const ja = {
       already_paid: '納付済み',
       balance_to_pay: '納付額',
       refund: '還付',
-      entries: '{{count}} 件',
       save: '保存',
       add_pcb: '給与から天引きされた PCB を追加すると、還付額が表示されます。',
       spouse_income: '配偶者の収入',

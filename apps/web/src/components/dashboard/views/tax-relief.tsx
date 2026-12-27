@@ -230,10 +230,13 @@ function ProfileBody({ entry, view, copy }: { entry: TaxBookEntry; view: TaxProf
   const deadlineText = t.has(`deadlines.${deadlineName}`)
     ? t(`deadlines.${deadlineName}`, upcoming?.copy.params ?? {})
     : fillCopy(copy.deadlines[deadlineName] ?? "", upcoming?.copy.params);
-  const sectionKey = (section: TaxLineSection) =>
+  const sectionKey = (section: TaxLineSection, rows: readonly TaxOverviewEntry[]) =>
     section === "adjustments" && country?.copy.adjustmentsSection
       ? (country.copy.adjustmentsSection.split(".").pop() ?? section)
-      : section;
+      : // Interest, dividends or a bonus are neither a business nor rent.
+        section === "business" && rows.some((row) => row.first.line.kind === "investment_income")
+        ? "income"
+        : section;
 
   return (
     <div className="space-y-5">
@@ -308,8 +311,9 @@ function ProfileBody({ entry, view, copy }: { entry: TaxBookEntry; view: TaxProf
               <span className="text-right">{t("columns.items")}</span>
             </div>
             {sections.map(({ section, rows }) => {
-              const sKey = sectionKey(section);
-              const note = taxSectionNote(copy, sKey);
+              const sKey = sectionKey(section, rows);
+              // The app's note on income says to tap a row, which adds nothing here.
+              const note = sKey === "income" ? "" : taxSectionNote(copy, sKey);
               return (
                 <section key={section} className="mt-3 first:mt-2">
                   <div className="px-3 pb-1.5">

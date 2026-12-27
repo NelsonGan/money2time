@@ -4211,7 +4211,6 @@ const nl = {
       already_paid: 'Al betaald',
       balance_to_pay: 'Te betalen saldo',
       refund: 'Teruggave',
-      entries: '{{count}} posten',
       save: 'Opslaan',
       add_pcb: 'Voeg de PCB toe die van je loon is ingehouden om je teruggave te zien.',
       spouse_income: 'Inkomen van partner',

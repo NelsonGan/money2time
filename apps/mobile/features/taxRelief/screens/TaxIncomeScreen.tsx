@@ -20,11 +20,11 @@ import { type Filled, filledMoney } from '~/utils/typedAmount';
 import { TaxSectionLabel } from '../components/TaxUi';
 import { useSalaryPrefill } from '../hooks/useSalaryPrefill';
 import { type TaxProfileView, useTaxProfileView } from '../hooks/useTaxProfileView';
-import { countryText, lineTitle, taxText } from '../lib/copy';
+import { countryText, itemCount, lineTitle, taxText } from '../lib/copy';
 import { answersWithPay, claimsOf, estimateTax, type TaxIncomeFigures } from '../lib/estimate';
 import { formatTaxMoney, parseTaxAmount } from '../lib/format';
 import { isCalendarYear } from '../lib/period';
-import type { TaxLineKind } from '../lib/rules';
+import type { TaxLine, TaxLineKind } from '../lib/rules';
 
 type Field = 'salary' | 'withheld' | 'other' | 'instalments' | 'spouse';
 const FIELDS: readonly Field[] = ['salary', 'withheld', 'other', 'instalments', 'spouse'];
@@ -107,7 +107,10 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
   const businessExpense = lineOf('business_expense');
   const rentalIncome = lineOf('rental_income');
   const rentalExpense = lineOf('rental_expense');
-  const investments = rules.lines.filter((line) => line.kind === 'investment_income');
+  const incomesUnder = (place: TaxLine['under']) =>
+    rules.lines.filter((line) => line.kind === 'investment_income' && line.under === place);
+  const investments = incomesUnder(undefined);
+  const rents = incomesUnder('rental');
   // Tax paid beside pay: instalments, or what a bank took from interest and dividends.
   const paysBeside =
     view.filing.schedule.length > 0 ||
@@ -195,7 +198,7 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
           {label}
         </Text>
         <Text variant="body" tone="muted">
-          {`${money(total)} · ${t('entries', { count })}`}
+          {`${money(total)} · ${itemCount(count)}`}
         </Text>
         <ChevronRight size={16} color={themeColors.textMuted} />
       </Pressable>
@@ -219,9 +222,7 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
     ...(estimate.donations > 0
       ? ([[t('donations'), -estimate.donations]] as [string, number][])
       : []),
-    ...(estimate.apart > 0
-      ? ([[taxText('apart'), -estimate.apart]] as [string, number][])
-      : []),
+    ...(estimate.apart > 0 ? ([[taxText('apart'), -estimate.apart]] as [string, number][]) : []),
     [
       estimate.reliefCapHit && rules.reliefCap != null
         ? t('reliefs_capped', { cap: money(rules.reliefCap) })
@@ -270,6 +271,9 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
               ? inputRow('withheld', countryText(country, 'withheld'))
               : null}
             {joint ? inputRow('spouse', t('spouse_income'), t('spouse_income_info')) : null}
+            {incomesUnder('salary').map((line) => (
+              <React.Fragment key={line.key}>{lineRow(line.key, lineTitle(line))}</React.Fragment>
+            ))}
           </View>
 
           {businessIncome ? (
@@ -290,6 +294,19 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
                 {lineRow(rentalIncome.key, t('rental_income'), true)}
                 {lineRow(rentalExpense?.key, t('rental_expenses'))}
                 {totalRow(t('net_rental'), estimate.rentalNet)}
+              </View>
+            </>
+          ) : null}
+
+          {rents.length > 0 ? (
+            <>
+              <TaxSectionLabel title={t('rental')} />
+              <View className="overflow-hidden rounded-3xl border border-border/30 bg-card">
+                {rents.map((line, index) => (
+                  <React.Fragment key={line.key}>
+                    {lineRow(line.key, lineTitle(line), index === 0)}
+                  </React.Fragment>
+                ))}
               </View>
             </>
           ) : null}

@@ -4172,7 +4172,6 @@ const nb = {
       already_paid: 'Allerede betalt',
       balance_to_pay: 'Restskatt å betale',
       refund: 'Refusjon',
-      entries: '{{count}} poster',
       save: 'Lagre',
       add_pcb: 'Legg til PCB trukket fra lønnen din for å se refusjonen.',
       spouse_income: 'Ektefellens inntekt',

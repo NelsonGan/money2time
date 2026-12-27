@@ -4174,7 +4174,6 @@ const sv = {
       already_paid: 'Redan betalt',
       balance_to_pay: 'Att betala',
       refund: 'Återbetalning',
-      entries: '{{count}} poster',
       save: 'Spara',
       add_pcb: 'Lägg till PCB som dragits från din lön för att se din återbetalning.',
       spouse_income: 'Make/makas inkomst',
