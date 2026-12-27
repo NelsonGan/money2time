@@ -3814,8 +3814,7 @@ const en = {
     },
     dk_commuting: {
       title: 'Commuting',
-      allowed:
-        'Each day at work, above 24 km there and back, by any transport\nThe bridge to Sjælland or Sweden',
+      allowed: 'Each day at work, above 24 km there and back, by any transport',
       not_allowed: 'Days at home or ill\nA company car',
     },
     dk_union: {

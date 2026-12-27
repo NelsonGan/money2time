@@ -411,7 +411,10 @@ export const denmark = defineCountry({
     };
   },
   filing: (y, a) => {
-    const longer = a.incomeTypes.some((type) => type === 'business' || type === 'rental');
+    // A home you let while living in it goes on the årsopgørelse itself (rubrik 37).
+    const longer =
+      a.incomeTypes.includes('business') ||
+      (a.incomeTypes.includes('rental') && a.letting === 'other');
     return {
       form: longer ? 'Oplysningsskema' : 'Årsopgørelse',
       url: 'https://www.tastselv.skat.dk',
@@ -419,7 +422,7 @@ export const denmark = defineCountry({
       payBy: workday(`${y.year + 1}-07-01`),
       keep: 5,
       // B-skat: ten payments, none in June or December.
-      schedule: a.incomeTypes.some((type) => type !== 'salary')
+      schedule: longer
         ? ['01', '02', '03', '04', '05', '07', '08', '09', '10', '11'].map((month, index) =>
             instalment(`${y.year}-${month}-20`, index + 1, 10),
           )

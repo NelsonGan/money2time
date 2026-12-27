@@ -89,3 +89,10 @@ it('taxes a property let as a business, and takes its loss off other income', ()
   expect(landlord(20_000, 50_000).taxPayable).toBeLessThan(landlord(0, 0).taxPayable);
   expect(denmark.filing(2026, { incomeTypes: ['business'] }).schedule).toHaveLength(10);
 });
+
+it('keeps the May deadline for letting your own home, and gives July to a property', () => {
+  const filing = (letting: string) => denmark.filing(2026, { incomeTypes: ['rental'], letting });
+  // 1 May 2027 is a Saturday.
+  expect(filing('platform')).toMatchObject({ dueDate: '2027-05-03', schedule: [] });
+  expect(filing('other').dueDate).toBe('2027-07-01');
+});

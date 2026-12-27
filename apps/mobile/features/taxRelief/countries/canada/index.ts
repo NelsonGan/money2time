@@ -216,7 +216,9 @@ export const canada = defineCountry({
                 3_000 * disabledChildren +
                 3_000 * Math.max(0, disabledChildren - a.young),
               {
-                capOf: (c) => (2 / 3) * (pay(c) + profit(c)),
+                // Of a couple, only the one with the lower income may claim it.
+                capOf: (c) =>
+                  a.partner && a.partnerIncome < c.total ? 0 : (2 / 3) * (pay(c) + profit(c)),
                 official: 'Child care expenses, line 21400 (T778)',
                 law: 'ITA 63',
               },

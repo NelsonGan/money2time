@@ -140,3 +140,14 @@ it('gives the caregiver amount for a grown relative and a disabled child', () =>
   expect(credit({ infirm: 1 })).toBe(1_228.22);
   expect(credit({ young: 1, disabledChildren: 1 })).toBe(383.6);
 });
+
+it('gives child care to the partner with the lower income', () => {
+  const claim = (partnerIncome: number) =>
+    ca({
+      answers: { young: 1, partner: true, partnerIncome },
+      income: { salary: 70_000 },
+      claims: { ca_child_care: 7_000 },
+    }).line('ca_child_care').allowed;
+  expect(claim(40_000)).toBe(0);
+  expect(claim(90_000)).toBe(7_000);
+});

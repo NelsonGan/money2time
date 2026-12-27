@@ -176,6 +176,15 @@ describe('a country with its own arithmetic', () => {
     expect(overviewEntries(rich.lines, rich.groups, activity).main.map(({ key }) => key)).toEqual([
       'credit',
     ]);
+    // Nor does a claim with no room at this income, until something is on it.
+    const closed = country([expense('care', 'x', 8_000, { capOf: () => 0 })]);
+    const shown = (items: number) => {
+      const { lines, groups } = estimateTax(closed, new Map(), income({ salary: 80_000 }));
+      const entries = overviewEntries(lines, groups, { ...activity, items: () => items });
+      return [entries.main, entries.more].map((rows) => rows.map(({ key }) => key));
+    };
+    expect(shown(0)).toEqual([[], ['care']]);
+    expect(shown(1)).toEqual([['care'], []]);
     // Credits are not deductions.
     expect(estimateTax(rules, new Map(), income({ salary: 20_000 })).automaticReliefs).toBe(3_000);
   });

@@ -41,8 +41,9 @@ export interface TaxLineActivity {
 
 /**
  * The overview's rows by section: lines sharing a limit become one group row
- * (where the group's first line is), and rarely claimed lines (`more`) with
- * no claim wait under "More reliefs". Pure.
+ * (where the group's first line is). With no claim, rarely claimed lines
+ * (`more`) and those the law gives this person nothing for (a limit of zero)
+ * wait under "More reliefs". Pure.
  */
 export function overviewEntries(
   results: readonly TaxLineResult[],
@@ -117,7 +118,7 @@ export function overviewEntries(
   const isMore = (entry: TaxOverviewEntry) =>
     entry.items === 0 &&
     !entry.assumed &&
-    entry.lineKeys.every((key) => resultByKey.get(key)?.line.more === true);
+    (entry.cap === 0 || entry.lineKeys.every((key) => resultByKey.get(key)?.line.more === true));
   const ordered = OVERVIEW_SECTIONS.flatMap((section) =>
     entries.filter((entry) => entry.section === section),
   );
