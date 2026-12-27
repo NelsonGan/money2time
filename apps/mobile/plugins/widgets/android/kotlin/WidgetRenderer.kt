@@ -298,7 +298,7 @@ private class WidgetDrawing(
 
   private fun link(): String {
     val figures = snapshot ?: return "money2time://calendar"
-    return if (isLocked) figures.unlockUrl(kind.id) else from(kind.link(figures))
+    return if (isLocked) "money2time://pro?source=widget_${kind.id}" else from(kind.link(figures))
   }
 
   /** Names this widget on its links, so the app knows what was tapped. */
@@ -326,8 +326,7 @@ private class WidgetDrawing(
 
 /** Marks a Pro widget in the picker, before anyone adds it. */
 private fun WidgetFace.proMark(kind: WidgetKind) {
-  // A strip one cell high is drawn small, its mark as large as on any other.
-  val grown = max(1f, 0.9f / scale)
+  val grown = growthOnStrip(38f)
   val (top, end) =
     when (kind) {
       // Beside the button it has in that corner.

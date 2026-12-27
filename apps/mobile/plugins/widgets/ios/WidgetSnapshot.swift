@@ -4,6 +4,9 @@ import Foundation
 /// services/widgetSnapshot.ts. Every label arrives translated and formatted, so
 /// a widget only lays it out. Artwork (category icons, logos, a goal's photo)
 /// comes as files beside it, named in the JSON.
+///
+/// After an update the widgets stand on the older app's snapshot until the app
+/// is opened, so what that one did not write yet is optional here.
 
 // MARK: - Sections
 
@@ -19,9 +22,6 @@ struct MonthChartData: Decodable {
 struct MonthlySpendData: Decodable {
   let expenseLabel: String
   let timeEquivalentLabel: String
-  let incomeUrl: String
-  let expenseUrl: String
-  // Missing from a snapshot an app before the widget refresh wrote.
   let monthLabel: String?
   /// "RM66 less than Nov"; empty without a last month to compare with.
   let deltaLabel: String?
@@ -40,8 +40,6 @@ struct QuickCategoryData: Decodable {
 struct QuickAddData: Decodable {
   let expenseLabel: String
   let timeEquivalentLabel: String
-  let incomeUrl: String
-  let expenseUrl: String
   let monthLabel: String?
   let categories: [QuickCategoryData]?
 }
@@ -60,11 +58,10 @@ struct TodayData: Decodable {
 }
 
 struct WeeklyDayData: Decodable {
-  let dayKey: String?
+  let dayKey: String
   let weekdayLabel: String
   let amount: Double
   let barLabel: String
-  let isToday: Bool
 }
 
 struct WeeklyExpenseData: Decodable {
@@ -87,12 +84,13 @@ struct CalendarDayData: Decodable {
 }
 
 struct CalendarMonthData: Decodable {
-  let monthLabel: String
   let weekdayLabels: [String]
   let leadingSpacers: Int
   let expenseLabel: String
   let days: [CalendarDayData]
   let monthName: String?
+  /// What an older app wrote instead: with the year.
+  let monthLabel: String?
 }
 
 struct SavingsRateData: Decodable {
@@ -132,11 +130,12 @@ struct BudgetRingData: Decodable {
   /// Most of it gone, and sooner than most of the month.
   let isRunningOut: Bool?
   let remainingLabel: String
-  let captionLabel: String
   let paceRatio: Double
   let setupLabel: String
-  let budgetUrl: String
+  /// "left for 4 days".
   let leftWord: String?
+  /// What an older app wrote instead: "left of RM600".
+  let captionLabel: String?
 }
 
 struct BudgetLineData: Decodable {
@@ -146,9 +145,11 @@ struct BudgetLineData: Decodable {
   let usageRatio: Double
   let isOver: Bool
   let isRunningOut: Bool?
+  /// "RM120 left".
   let leftLabel: String?
-  let spentLabel: String
-  let budgetedLabel: String
+  /// What an older app wrote instead.
+  let spentLabel: String?
+  let budgetedLabel: String?
 }
 
 struct BudgetBreakdownData: Decodable {
@@ -161,7 +162,6 @@ struct BudgetBreakdownData: Decodable {
   let paceRatio: Double
   let categories: [BudgetLineData]
   let setupLabel: String
-  let budgetUrl: String
   let detailLabel: String?
 }
 
@@ -199,7 +199,6 @@ struct UpcomingBillsData: Decodable {
   let leadingSpacers: Int
   let month: [BillDayData]
   let setupLabel: String
-  let url: String
 }
 
 struct CategoryShareData: Decodable {
@@ -259,7 +258,6 @@ struct PriceInHoursData: Decodable {
   let titleLabel: String
   let rows: [PriceRowData]
   let setupLabel: String
-  let url: String
 }
 
 struct WorkDaysData: Decodable {
@@ -272,7 +270,6 @@ struct WorkDaysData: Decodable {
   let used: Double
   let total: Int
   let setupLabel: String
-  let url: String
 }
 
 struct MoneyChickData: Decodable {
@@ -297,7 +294,7 @@ struct WidgetStrings: Decodable {
 
 struct WidgetSnapshot: Decodable {
   let isPro: Bool
-  /// The day it stands on. Missing from one an app before the widget refresh wrote.
+  /// The day it stands on.
   private(set) var dayKey: String?
   let accentLight: String?
   let accentDark: String?
@@ -305,7 +302,6 @@ struct WidgetSnapshot: Decodable {
   let theme: String?
   let hideAmounts: Bool?
   let strings: WidgetStrings?
-  let proUnlockUrlByWidgetId: [String: String]
   /// Later days, each holding only the sections that change by then if nothing
   /// more is logged. They are what turns "Today" back to nothing at midnight
   /// and December into January while the app stays closed.
@@ -329,8 +325,7 @@ struct WidgetSnapshot: Decodable {
   let moneyChick: MoneyChickData?
 
   private enum CodingKeys: String, CodingKey {
-    case isPro, dayKey, accentLight, accentDark, theme, hideAmounts, strings
-    case proUnlockUrlByWidgetId, frames
+    case isPro, dayKey, accentLight, accentDark, theme, hideAmounts, strings, frames
     case monthly = "monthlyExpenseQuickLog"
     case quickAdd = "quickAddSmall"
     case today
@@ -354,7 +349,6 @@ struct WidgetSnapshot: Decodable {
     theme = read(.theme)
     hideAmounts = read(.hideAmounts)
     strings = read(.strings)
-    proUnlockUrlByWidgetId = read(.proUnlockUrlByWidgetId) ?? [:]
     frames = read(.frames) ?? []
     monthly = read(.monthly)
     quickAdd = read(.quickAdd)
@@ -383,7 +377,6 @@ struct WidgetSnapshot: Decodable {
     theme = base.theme
     hideAmounts = base.hideAmounts
     strings = base.strings
-    proUnlockUrlByWidgetId = base.proUnlockUrlByWidgetId
     frames = []
     monthly = frame.monthly ?? base.monthly
     quickAdd = frame.quickAdd ?? base.quickAdd

@@ -169,13 +169,9 @@ struct Money2TimeEarningsTick: Decodable {
 struct Money2TimeEarningsFeed: Decodable {
   /// False when no session is running; the widget then shows 'idleText'.
   let active: Bool
-  let startedAt: Double
-  let endsAt: Double
   let rateText: String
-  let totalText: String
   let endsText: String
   let idleText: String
-  let openUrl: String
   let ticks: [Money2TimeEarningsTick]
 
   /// The frame in force at 'date': the last tick that has already begun.
@@ -322,37 +318,24 @@ function stringCatalog() {
 }
 
 function patchMainApplication(androidRoot) {
-  const candidates = [
-    path.join(androidRoot, 'app/src/main/java/com/nelsongan/money2time/MainApplication.kt'),
-    path.join(androidRoot, 'app/src/main/java/com/nelsongan/money2time/MainApplication.java'),
-  ];
-  const filePath = candidates.find((candidate) => fs.existsSync(candidate));
-  if (!filePath) return;
-
-  let source = fs.readFileSync(filePath, 'utf8');
+  const filePath = path.join(
+    androidRoot,
+    'app/src/main/java/com/nelsongan/money2time/MainApplication.kt',
+  );
+  const source = fs.readFileSync(filePath, 'utf8');
   if (source.includes('Money2TimeWidgetPackage')) return;
-
-  if (filePath.endsWith('.kt')) {
-    source = source.replace(
-      /package com\.nelsongan\.money2time\n/,
-      'package com.nelsongan.money2time\n\nimport com.nelsongan.money2time.widgets.Money2TimeWidgetPackage\n',
-    );
-    source = source.replace(
-      /(PackageList\(this\)\.packages\s*)/,
-      '$1\n          .also { packages -> packages.add(Money2TimeWidgetPackage()) }',
-    );
-  } else {
-    source = source.replace(
-      /package com\.nelsongan\.money2time;\n/,
-      'package com.nelsongan.money2time;\n\nimport com.nelsongan.money2time.widgets.Money2TimeWidgetPackage;\n',
-    );
-    source = source.replace(
-      /(List<ReactPackage> packages = new PackageList\(this\)\.getPackages\(\);)/,
-      '$1\n          packages.add(new Money2TimeWidgetPackage());',
-    );
-  }
-
-  fs.writeFileSync(filePath, source);
+  fs.writeFileSync(
+    filePath,
+    source
+      .replace(
+        /package com\.nelsongan\.money2time\n/,
+        'package com.nelsongan.money2time\n\nimport com.nelsongan.money2time.widgets.Money2TimeWidgetPackage\n',
+      )
+      .replace(
+        /(PackageList\(this\)\.packages\s*)/,
+        '$1\n          .also { packages -> packages.add(Money2TimeWidgetPackage()) }',
+      ),
+  );
 }
 
 /**
@@ -659,17 +642,23 @@ class Money2TimeWidget: NSObject {
     false
   }
 
+  /// What the app and its widgets share. Without it, as in a build that lacks
+  /// the App Group, the call is turned down.
+  private func shared(_ reject: RCTPromiseRejectBlock) -> UserDefaults? {
+    let defaults = UserDefaults(suiteName: "${APP_GROUP}")
+    if defaults == nil {
+      reject("widget_app_group_unavailable", "Money2Time widget App Group is unavailable.", nil)
+    }
+    return defaults
+  }
+
   @objc(writeSnapshot:resolver:rejecter:)
   func writeSnapshot(
     _ json: String,
     resolver resolve: RCTPromiseResolveBlock,
     rejecter reject: RCTPromiseRejectBlock
   ) {
-    guard let defaults = UserDefaults(suiteName: "${APP_GROUP}") else {
-      reject("widget_app_group_unavailable", "Money2Time widget App Group is unavailable.", nil)
-      return
-    }
-
+    guard let defaults = shared(reject) else { return }
     defaults.set(json, forKey: "${SNAPSHOT_KEY}")
     defaults.synchronize()
     WidgetCenter.shared.reloadAllTimelines()
@@ -684,11 +673,7 @@ class Money2TimeWidget: NSObject {
     resolver resolve: RCTPromiseResolveBlock,
     rejecter reject: RCTPromiseRejectBlock
   ) {
-    guard let defaults = UserDefaults(suiteName: "${APP_GROUP}") else {
-      reject("widget_app_group_unavailable", "Money2Time widget App Group is unavailable.", nil)
-      return
-    }
-
+    guard let defaults = shared(reject) else { return }
     defaults.set(json, forKey: "${GALLERY_KEY}")
     resolve(true)
   }
@@ -703,11 +688,7 @@ class Money2TimeWidget: NSObject {
     resolver resolve: RCTPromiseResolveBlock,
     rejecter reject: RCTPromiseRejectBlock
   ) {
-    guard let defaults = UserDefaults(suiteName: "${APP_GROUP}") else {
-      reject("widget_app_group_unavailable", "Money2Time widget App Group is unavailable.", nil)
-      return
-    }
-
+    guard let defaults = shared(reject) else { return }
     defaults.set(json, forKey: "${LIVE_EARNINGS_KEY}")
     defaults.synchronize()
     WidgetCenter.shared.reloadTimelines(ofKind: "${LIVE_EARNINGS_WIDGET_KIND}")
@@ -793,28 +774,10 @@ ${LIVE_EARNINGS_FEED_SWIFT}
 // on. Everything else is '.primary' / '.secondary', which are the only colours
 // that stay legible both over the Lock Screen and in light contexts.
 
-private extension Color {
-  init(liveHex: UInt32) {
-    self.init(
-      .sRGB,
-      red: Double((liveHex >> 16) & 0xFF) / 255,
-      green: Double((liveHex >> 8) & 0xFF) / 255,
-      blue: Double(liveHex & 0xFF) / 255,
-      opacity: 1)
-  }
-
-  static func liveAdaptive(light: UInt32, dark: UInt32) -> Color {
-    Color(
-      UIColor { traits in
-        traits.userInterfaceStyle == .dark
-          ? UIColor(Color(liveHex: dark))
-          : UIColor(Color(liveHex: light))
-      })
-  }
-}
-
 private func liveAccent(_ attributes: Money2TimeEarningsAttributes) -> Color {
-  Color.liveAdaptive(light: attributes.accentLightHex, dark: attributes.accentDarkHex)
+  let light = UIColor(Color(hex: attributes.accentLightHex))
+  let dark = UIColor(Color(hex: attributes.accentDarkHex))
+  return Color(UIColor { $0.userInterfaceStyle == .dark ? dark : light })
 }
 
 private func liveRange(_ attributes: Money2TimeEarningsAttributes) -> ClosedRange<Date> {
@@ -911,7 +874,6 @@ private struct SessionFooter: View {
 /// runs in the app's process (that is what 'LiveActivityIntent' buys) and
 /// pushes the current amount, all without leaving the Lock Screen or waking
 /// the app to the foreground.
-@available(iOS 17.0, *)
 private struct RefreshEarningsButton: View {
   let accent: Color
   let label: String
@@ -995,11 +957,9 @@ private struct LiveEarningsLockScreenView: View {
 
         Spacer(minLength: 4)
 
-        if #available(iOS 17.0, *) {
-          RefreshEarningsButton(
-            accent: accent,
-            label: context.attributes.refreshText)
-        }
+        RefreshEarningsButton(
+          accent: accent,
+          label: context.attributes.refreshText)
       }
 
       SessionBar(range: liveRange(context.attributes), accent: accent)
@@ -1103,8 +1063,8 @@ struct Money2TimeLiveEarningsWidget: Widget {
 // 'features/widgets/lib/liveEarningsWidget.ts') and the number climbs on its
 // own on the Lock Screen.
 
-/// Stands in only before the app has ever written a feed - the widget gallery
-/// on a fresh install. Everything else the widget says is localized in JS.
+/// Stands in only on a widget placed before the app has ever written a feed.
+/// Everything else the widget says is localized in JS.
 private let earningsTickerIdleFallback = "Not tracking"
 
 private struct EarningsTickerEntry: TimelineEntry {
@@ -1126,8 +1086,6 @@ private struct EarningsTickerEntry: TimelineEntry {
   }
   var footnoteText: String { isRunning ? (feed?.endsText ?? "") : "" }
   var progress: Double { min(max(tick?.progress ?? 0, 0), 1) }
-
-  var url: URL? { URL(string: feed?.openUrl ?? "money2time://live-earnings") }
 }
 
 private struct EarningsTickerProvider: TimelineProvider {
@@ -1148,8 +1106,7 @@ private struct EarningsTickerProvider: TimelineProvider {
       let hour = look.priceInHours
     else { return nil }
     let feed = Money2TimeEarningsFeed(
-      active: true, startedAt: 0, endsAt: 0, rateText: hour.titleLabel, totalText: "",
-      endsText: "", idleText: "", openUrl: "money2time://live-earnings", ticks: [])
+      active: true, rateText: hour.titleLabel, endsText: "", idleText: "", ticks: [])
     // An hour and a half into a day of eight.
     let tick = Money2TimeEarningsTick(at: 0, label: earned.amountLabel, value: 0, progress: 0.2)
     return EarningsTickerEntry(date: Date(), feed: feed, tick: tick, look: look)
@@ -1187,17 +1144,6 @@ private struct EarningsTickerProvider: TimelineProvider {
     let feed = Money2TimeEarningsFeedStore.load()
     let tick = feed?.active == true ? feed?.tick(at: date) : nil
     return EarningsTickerEntry(date: date, feed: feed, tick: tick, look: WidgetStore.snapshot())
-  }
-}
-
-private extension View {
-  @ViewBuilder
-  func earningsTickerBackground(_ color: Color) -> some View {
-    if #available(iOSApplicationExtension 17.0, *) {
-      self.containerBackground(color, for: .widget)
-    } else {
-      self.background(color)
-    }
   }
 }
 
@@ -1290,7 +1236,7 @@ private struct EarningsTickerSmall: View {
     }
     .padding(14)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    .earningsTickerBackground(style.ground)
+    .containerBackground(style.ground, for: .widget)
   }
 }
 
@@ -1300,7 +1246,7 @@ private struct EarningsTickerRoot: View {
 
   var body: some View {
     content
-      .widgetURL(entry.url)
+      .widgetURL(liveEarningsOpenUrl)
   }
 
   @ViewBuilder
@@ -1561,7 +1507,7 @@ class Money2TimeLiveActivity: NSObject {
     let attributes = Money2TimeEarningsAttributes(
       startedAtMillis: startedAt.timeIntervalSince1970 * 1000,
       endsAtMillis: endsAt.timeIntervalSince1970 * 1000,
-      hourlyRate: (payload["hourlyRate"] as? NSNumber)?.doubleValue ?? 0,
+      hourlyRate: Money2TimeLiveActivity.number(payload, "hourlyRate"),
       titleText: Money2TimeLiveActivity.text(payload, "titleText"),
       rateText: Money2TimeLiveActivity.text(payload, "rateText"),
       endsText: Money2TimeLiveActivity.text(payload, "endsText"),
@@ -1730,39 +1676,27 @@ function findNativeTargetByName(project, name) {
   return { uuid: entry[0], ...entry[1] };
 }
 
-function ensureSourceFile(project, filePath, targetUuid, groupKey) {
+/** Whether a file is in the project already. One that is gets its path set again. */
+function isInProject(project, filePath) {
   const basename = path.basename(filePath);
-  const existingFileReference = Object.values(project.pbxFileReferenceSection()).find(
+  const reference = Object.values(project.pbxFileReferenceSection()).find(
     (entry) => entry && entry.name === `"${basename}"`,
   );
-  if (existingFileReference) {
-    existingFileReference.path = `"${filePath}"`;
-  }
-
-  const fileExists = Object.values(project.pbxBuildFileSection()).some(
+  if (reference) reference.path = `"${filePath}"`;
+  return Object.values(project.pbxBuildFileSection()).some(
     (entry) => entry && entry.fileRef_comment === basename,
   );
-  if (fileExists) return;
+}
+
+function ensureSourceFile(project, filePath, targetUuid, groupKey) {
+  if (isInProject(project, filePath)) return;
   project.addSourceFile(filePath, { target: targetUuid }, groupKey);
 }
 
 function ensureResourceFile(project, filePath, targetUuid, groupKey, options = {}) {
-  if (!project.pbxGroupByName('Resources')) {
-    getOrCreateGroup(project, 'Resources', 'Resources');
-  }
-
-  const basename = path.basename(filePath);
-  const existingFileReference = Object.values(project.pbxFileReferenceSection()).find(
-    (entry) => entry && entry.name === `"${basename}"`,
-  );
-  if (existingFileReference) {
-    existingFileReference.path = `"${filePath}"`;
-  }
-
-  const fileExists = Object.values(project.pbxBuildFileSection()).some(
-    (entry) => entry && entry.fileRef_comment === basename,
-  );
-  if (fileExists) return;
+  // The library adds a resource only to a project with this group.
+  getOrCreateGroup(project, 'Resources', 'Resources');
+  if (isInProject(project, filePath)) return;
   project.addResourceFile(filePath, { ...options, target: targetUuid }, groupKey);
 }
 
@@ -1773,32 +1707,16 @@ function ensureIosWidgetXcodeTarget(config) {
     if (!appTarget) return cfg;
 
     const appGroupKey = getOrCreateGroup(project, IOS_APP_TARGET_NAME, IOS_APP_TARGET_NAME);
-    ensureSourceFile(
-      project,
-      'Money2Time/Money2TimeWidgetModule.swift',
-      appTarget.uuid,
-      appGroupKey,
-    );
-    ensureSourceFile(project, 'Money2Time/Money2TimeWidgetModule.m', appTarget.uuid, appGroupKey);
-    ensureSourceFile(
-      project,
-      'Money2Time/Money2TimeLiveActivityModule.swift',
-      appTarget.uuid,
-      appGroupKey,
-    );
-    ensureSourceFile(
-      project,
-      'Money2Time/Money2TimeLiveEarningsIntent.swift',
-      appTarget.uuid,
-      appGroupKey,
-    );
-    ensureSourceFile(
-      project,
-      'Money2Time/Money2TimeLiveActivityModule.m',
-      appTarget.uuid,
-      appGroupKey,
-    );
-    ensureSourceFile(project, `Money2Time/${APP_INTENTS_FILE}`, appTarget.uuid, appGroupKey);
+    for (const file of [
+      'Money2TimeWidgetModule.swift',
+      'Money2TimeWidgetModule.m',
+      'Money2TimeLiveActivityModule.swift',
+      'Money2TimeLiveActivityModule.m',
+      'Money2TimeLiveEarningsIntent.swift',
+      APP_INTENTS_FILE,
+    ]) {
+      ensureSourceFile(project, `Money2Time/${file}`, appTarget.uuid, appGroupKey);
+    }
 
     let widgetTarget = findNativeTargetByName(project, IOS_WIDGET_TARGET_NAME);
     if (!widgetTarget) {
@@ -1876,7 +1794,6 @@ function addIosEntitlements(config) {
 
 function addIosInfoPlist(config) {
   return withInfoPlist(config, (cfg) => {
-    cfg.modResults.CFBundleURLTypes = cfg.modResults.CFBundleURLTypes ?? [];
     // The only thing Apple asks for before an app may run a Live Activity.
     // There is no entitlement and no review step; without this key
     // ActivityKit refuses every request at runtime.

@@ -126,11 +126,13 @@ describe('the days ahead', () => {
 
   it('starts tomorrow with nothing spent, and drops the oldest of the seven days', () => {
     const { today, weeklyExpense, frames } = build({ transactions });
-    expect(today.amount).toBe(20);
-    expect(weeklyExpense.totalAmount).toBe(27);
-    expect(frames[0].dayKey).toBe('2026-12-24');
-    expect(frames[0].today?.amount).toBe(0);
-    expect(frames[0].weeklyExpense?.totalAmount).toBe(20);
+    expect(today.amountLabel).toBe('$20');
+    expect(weeklyExpense.totalLabel).toBe('$27');
+    expect(frames[0]).toMatchObject({
+      dayKey: '2026-12-24',
+      today: { amountLabel: '$0' },
+      weeklyExpense: { totalLabel: '$20' },
+    });
   });
 
   it('are left out while the app is open', () => {
@@ -346,7 +348,8 @@ describe('Budget', () => {
       }).frames.at(-1);
     expect(january([template])).toMatchObject({
       dayKey: '2027-01-01',
-      budgetRing: { hasBudget: true, monthKey: '2027-01', usageRatio: 0, remainingLabel: '$1,200' },
+      budgetRing: { hasBudget: true, usageRatio: 0, remainingLabel: '$1,200' },
+      budgetBreakdown: { monthLabel: 'January' },
     });
     expect(january([])?.budgetRing).toMatchObject({ hasBudget: false });
     // A budget deleted this month is not made again: neither is its widget's.

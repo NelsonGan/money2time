@@ -4,7 +4,6 @@ import {
   buildSavingsIncludePredicate,
   filterModeOf,
   parseInsightsFilterModes,
-  type SavingsIncludePredicate,
 } from '~/features/insights/insightsFilterModes';
 import type { InstalmentProgress } from '~/features/instalments/lib/instalmentPlan';
 import { filterSpendingTransactions } from '~/features/reimbursements/lib/reimbursementMath';
@@ -35,15 +34,6 @@ import { addDaysToDayKey } from '~/utils/recurringRules';
 import { DEFAULT_SELECTION_FILTER_MODE, type SelectionFilterMode } from '~/utils/selectionFilter';
 import { toSpendingRows } from '~/utils/spending';
 
-import {
-  buildBudgetWidgetUrl,
-  buildGoalWidgetUrl,
-  buildHourlyValueWidgetUrl,
-  buildQuickAddWidgetUrl,
-  buildRecurringWidgetUrl,
-  buildWidgetProUrl,
-  WIDGET_DEFINITIONS,
-} from './widgetRegistry';
 import { type WidgetArtwork, WidgetArtworkList } from './widgets/artwork';
 import {
   billSource,
@@ -78,22 +68,16 @@ import {
 } from './widgets/spending';
 import { sumWidgetRows } from './widgets/sums';
 
-export { buildSavingsIncludePredicate, type SavingsIncludePredicate };
-
 /**
  * Everything the home screen widgets show, worked out here because a widget
  * runs without the app: its database, its translations and its currency are
  * all out of reach. Read by plugins/widgets/ios/WidgetSnapshot.swift and
  * plugins/widgets/android/kotlin/WidgetSnapshot.kt.
  */
-export type WidgetSections = ReturnType<ReturnType<typeof widgetSections>>;
+type WidgetSections = ReturnType<ReturnType<typeof widgetSections>>;
 
 export interface Money2TimeWidgetSnapshot extends WidgetSections {
-  schemaVersion: 3;
-  generatedAt: string;
   isPro: boolean;
-  locale: string;
-  currencySymbol: string;
   /** The day the sections below stand on. */
   dayKey: string;
   /** The widgets' color, for the light and dark ones. */
@@ -105,7 +89,6 @@ export interface Money2TimeWidgetSnapshot extends WidgetSections {
   hideAmounts: boolean;
   /** The words a widget draws itself: its buttons, and its locked state. */
   strings: ReturnType<typeof widgetStrings>;
-  proUnlockUrlByWidgetId: Record<string, string>;
   /**
    * The coming days, each with only the sections that change by then if nothing
    * more is logged. Without them "Today" would keep yesterday's spending, and a
@@ -283,7 +266,12 @@ function widgetSections(
     albumIdByTransaction,
     usedSince: addDaysToDayKey(todayKey, -USUAL_DAYS_BACK),
   });
-  const book: CategoryBook = { categories, albums, artwork };
+  const book: CategoryBook = {
+    categories,
+    categoryById: new Map(categories.map((category) => [category.id, category])),
+    albums,
+    artwork,
+  };
   const budgets = budgetSource({
     periodBudgets,
     templates: budgetTemplates,
@@ -303,15 +291,7 @@ function widgetSections(
     todayKey,
   );
   const balances = new Map(accountBalances.map(({ accountId, balance }) => [accountId, balance]));
-  const incomeUrl = buildQuickAddWidgetUrl('income');
-  const expenseUrl = buildQuickAddWidgetUrl('expense');
-  const hourlyUrl = buildHourlyValueWidgetUrl();
-  const quickAddCategories = quickCategories(
-    sums.categoryUses,
-    book,
-    (categoryId) => buildQuickAddWidgetUrl('expense', categoryId),
-    prefs.categoryIds,
-  );
+  const quickAddCategories = quickCategories(sums.categoryUses, book, prefs.categoryIds);
   const goal = buildGoal(
     accounts,
     prefs.goalId,
@@ -319,16 +299,13 @@ function widgetSections(
     // is the right value until they catch up.
     (account) => balances.get(account.id) ?? account.startingBalance,
     book,
-    {
-      moneyOf: (currency) => ({
-        symbol:
-          currency === settings.currencyCode
-            ? settings.currencySymbol
-            : currencySymbolForCode(currency),
-        isHidden: prefs.hideAmounts,
-      }),
-      urlOf: buildGoalWidgetUrl,
-    },
+    (currency) => ({
+      symbol:
+        currency === settings.currencyCode
+          ? settings.currencySymbol
+          : currencySymbolForCode(currency),
+      isHidden: prefs.hideAmounts,
+    }),
   );
 
   // Sections that stay the same all month are built once for it.
@@ -337,8 +314,8 @@ function widgetSections(
     topCategories: buildTopCategories(month, book),
     savingsRate: buildSavingsRate(month),
     savingsHistory: buildSavingsHistory(month),
-    priceInHours: buildPriceInHours(month, hourlyUrl),
-    workDays: buildWorkDays(month, wage, hourlyUrl),
+    priceInHours: buildPriceInHours(month),
+    workDays: buildWorkDays(month, wage),
   });
   const months = new Map<string, { month: WidgetMonth; sections: ReturnType<typeof buildMonth> }>();
   const monthOf = (dayKey: string) => {
@@ -359,17 +336,17 @@ function widgetSections(
   return (dayKey: string) => {
     const { month, sections } = monthOf(dayKey);
     const day = widgetDay(dayKey, month);
-    const entry = { ...monthHeadline(day), incomeUrl, expenseUrl };
+    const headline = monthHeadline(day);
     return {
       ...sections,
-      monthlyExpenseQuickLog: { ...entry, ...monthChart(day) },
-      quickAddSmall: { ...entry, categories: quickAddCategories },
+      monthlyExpenseQuickLog: { ...headline, ...monthChart(day) },
+      quickAddSmall: { ...headline, categories: quickAddCategories },
       today: buildToday(day),
       weeklyExpense: buildWeeklyExpense(day),
       monthOverview: buildMonthOverview(day),
       moneyChick: buildMoneyChick(day),
-      upcomingBills: buildUpcomingBills(day, bills, book, buildRecurringWidgetUrl()),
-      ...buildBudgets(day, budgets, book, buildBudgetWidgetUrl()),
+      upcomingBills: buildUpcomingBills(day, bills, book),
+      ...buildBudgets(day, budgets, book),
       goal,
     };
   };
@@ -415,11 +392,7 @@ export function buildMoney2TimeWidgetSnapshot(
   const { theme, color, hideAmounts } = widgetPrefsOf(settings);
   const accent = color ?? settings.themeColor;
   return {
-    schemaVersion: 3,
-    generatedAt: new Date().toISOString(),
     isPro,
-    locale: settings.locale,
-    currencySymbol: settings.currencySymbol,
     dayKey: todayKey,
     accentLight: getThemeColorSwatch(accent, 'light'),
     accentDark: getThemeColorSwatch(accent, 'dark'),
@@ -428,12 +401,6 @@ export function buildMoney2TimeWidgetSnapshot(
     strings: widgetStrings(),
     ...today,
     frames,
-    proUnlockUrlByWidgetId: Object.fromEntries(
-      WIDGET_DEFINITIONS.filter(({ access }) => access === 'pro').map(({ id }) => [
-        id,
-        buildWidgetProUrl(id),
-      ]),
-    ),
     artwork: artwork.all(),
   };
 }

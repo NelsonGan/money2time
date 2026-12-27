@@ -240,9 +240,8 @@ describe('the widgets', () => {
           : [];
     // Symbols, and "1.2K", hours or days of work.
     const tells = /\$|\d+(\.\d+)?K\b|\d+h|\d work/;
-    const { currencySymbol: _symbol, ...shown } = build({});
-    const { currencySymbol: _same, ...hidden } = build({ hideAmounts: true });
-    expect(texts(shown, '').filter(([, text]) => tells.test(text)).length).toBeGreaterThan(30);
+    const hidden = build({ hideAmounts: true });
+    expect(texts(build({}), '').filter(([, text]) => tells.test(text)).length).toBeGreaterThan(30);
     expect(
       texts(hidden, '').filter(
         // How long a working day is is not the user's money.
@@ -275,16 +274,14 @@ describe('the widgets', () => {
     expect(build({ goalId: 'car' }).goal.name).toBe('car');
     expect(build({ goalId: 'gone' }).goal.name).toBe('japan');
 
-    expect(build({}).budgetRing).toMatchObject({ monthKey: '2026-12', remainingLabel: '$459' });
-    expect(build({ budget: 'week' }).budgetRing).toMatchObject({
-      monthKey: '2026-12-21',
-      remainingLabel: '$42',
-    });
+    const budgetOf = (prefs: Partial<WidgetPrefs>) => {
+      const { budgetRing, budgetBreakdown } = build(prefs);
+      return [budgetBreakdown.monthLabel, budgetRing.remainingLabel];
+    };
+    expect(budgetOf({})).toEqual(['December', '$459']);
+    expect(budgetOf({ budget: 'week' })).toEqual(['Dec 21 – Dec 27', '$42']);
     // The whole year's spending counts, also what is older than any other widget reads.
-    expect(build({ budget: 'year' }).budgetRing).toMatchObject({
-      monthKey: '2026',
-      remainingLabel: '$7,504',
-    });
+    expect(budgetOf({ budget: 'year' })).toEqual(['2026', '$7,504']);
   });
 
   it('list the user’s own prices, also when amounts are hidden', () => {

@@ -117,7 +117,7 @@ struct WidgetLabel: View {
       .font(.system(size: 13.5, weight: .semibold, design: .rounded))
       .foregroundStyle(style.soft)
       .lineLimit(1)
-      .minimumScaleFactor(0.75)
+      .minimumScaleFactor(0.5)
   }
 }
 
@@ -180,10 +180,8 @@ enum WidgetText {
 
   /// The one size for the names on a row of buttons: the largest, up to `most`,
   /// at which the longest of them fits.
-  static func nameSize(
-    _ names: [String], room: CGFloat, weight: PlatformFont.Weight, most: CGFloat = 11.5
-  ) -> CGFloat {
-    let longest = names.map { width($0, size: most, weight: weight) }.max()
+  static func nameSize(_ names: [String], room: CGFloat, most: CGFloat) -> CGFloat {
+    let longest = names.map { width($0, size: most, weight: .semibold) }.max()
     return min(most, most * room / max(longest ?? 1, 1))
   }
 }

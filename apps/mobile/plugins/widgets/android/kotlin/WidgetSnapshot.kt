@@ -31,11 +31,6 @@ internal class WidgetSnapshot(private val base: JSONObject, day: String) {
 
   fun string(name: String, fallback: String): String =
     base.optJSONObject("strings")?.optString(name).orEmpty().ifEmpty { fallback }
-
-  fun unlockUrl(id: String): String =
-    base.optJSONObject("proUnlockUrlByWidgetId")?.optString(id).orEmpty().ifEmpty {
-      "money2time://pro?source=widget_$id"
-    }
 }
 
 /** An array's objects, or none for a missing array. */
@@ -49,7 +44,7 @@ internal fun JSONArray?.numbers(): List<Float> =
 internal fun JSONArray?.strings(): List<String> =
   this?.let { array -> (0 until array.length()).map { array.optString(it) } }.orEmpty()
 
-/** A value that may be missing or null: `optString` turns both into the word "null". */
+/** A value that may be null, which `optString` turns into the word "null". */
 internal fun JSONObject.text(name: String): String = if (isNull(name)) "" else optString(name)
 
 internal fun JSONObject.number(name: String): Float = optDouble(name, 0.0).toFloat()

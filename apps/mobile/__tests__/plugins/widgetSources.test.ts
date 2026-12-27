@@ -9,6 +9,10 @@ import type { UserSettings } from '~/types';
 /**
  * The native widgets are compiled only by a store build, long after CI, and
  * read the app's JSON by name. These hold the two sides together.
+ *
+ * Four fields the widgets read are no longer sent. After an update the widgets
+ * stand on what the older app wrote until this one is opened, and that one named
+ * these instead.
  */
 const widgetsDir = path.resolve(__dirname, '../../plugins/widgets');
 const read = (...parts: string[]) => readFileSync(path.join(widgetsDir, ...parts), 'utf8');
@@ -43,7 +47,7 @@ it('calls a widget the same in Settings as in the gallery', () => {
 
 describe('the sample baked into the widgets', () => {
   const samplePath = path.join(widgetsDir, 'sample.json');
-  const { artwork, ...sample } = buildSampleWidgetSnapshot(
+  const { artwork, ...current } = buildSampleWidgetSnapshot(
     {
       locale: 'en',
       currencyCode: 'USD',
@@ -58,10 +62,11 @@ describe('the sample baked into the widgets', () => {
     } as UserSettings,
     new Date('2026-12-23T12:00:00'),
   );
-  const current = { ...sample, generatedAt: '2026-12-23T12:00:00.000Z' };
 
   it('is the one the app builds (UPDATE_WIDGET_SAMPLE=1 writes it again)', () => {
-    if (process.env.UPDATE_WIDGET_SAMPLE) writeFileSync(samplePath, JSON.stringify(current));
+    if (process.env.UPDATE_WIDGET_SAMPLE) {
+      writeFileSync(samplePath, `${JSON.stringify(current, null, 2)}\n`);
+    }
     expect(JSON.parse(readFileSync(samplePath, 'utf8'))).toEqual(
       JSON.parse(JSON.stringify(current)),
     );
@@ -97,42 +102,47 @@ describe('the iPhone widgets', () => {
     );
   });
 
-  it('read only what the app sends', () => {
+  it('read all that the app sends, and nothing else', () => {
     // Swift reads a section whole: one field it wants and does not find, and
     // the widget has nothing to show. So a missing one fails here instead.
+    const keys = /private enum CodingKeys: String, CodingKey \{([\s\S]*?)\n {2}\}/.exec(swift)![1]!;
+    const keyOf = new Map(
+      [...keys.matchAll(/(\w+) = "(\w+)"/g)].map(([, name, key]) => [name!, key!]),
+    );
     const structs = new Map(
       [...swift.matchAll(/struct (\w+): Decodable \{([\s\S]*?)\n\}/g)].map(([, name, body]) => [
         name!,
-        [...body!.matchAll(/^ {2}(?:let|private\(set\) var) (\w+): (.+)$/gm)].map(
-          ([, field, type]) => ({
-            field: field!,
-            type: type!.replace(/\W/g, ''),
-          }),
+        new Map(
+          [...body!.matchAll(/^ {2}(?:let|private\(set\) var) (\w+): (.+)$/gm)].map(
+            ([, field, type]) => [keyOf.get(field!) ?? field!, type!.replace(/\W/g, '')],
+          ),
         ),
       ]),
     );
-    const missing: string[] = [];
+    expect(structs.get('WidgetSnapshot')!.size).toBeGreaterThan(20);
+
+    const missing = new Set<string>();
+    const unread = new Set<string>();
     const check = (struct: string, value: unknown, where: string) => {
       if (Array.isArray(value)) return value.forEach((item) => check(struct, item, where));
-      if (!isObject(value)) return;
-      for (const { field, type } of structs.get(struct) ?? []) {
-        if (field in value) check(type, value[field], `${where}.${field}`);
-        else missing.push(`${where}.${field}`);
+      const fields = structs.get(struct);
+      if (!fields || !isObject(value)) return;
+      for (const [field, type] of fields) {
+        if (field in value) check(type, value[field], `${where}${field}.`);
+        else missing.add(`${where}${field}`);
+      }
+      for (const field of Object.keys(value)) {
+        if (!fields.has(field)) unread.add(`${where}${field}`);
       }
     };
-
-    const keys = /private enum CodingKeys: String, CodingKey \{([\s\S]*?)\n {2}\}/.exec(swift)![1]!;
-    const keyOf = new Map(
-      [...keys.matchAll(/(\w+) = "(\w+)"/g)].map(([, name, key]) => [name, key]),
-    );
-    const sections = structs.get('WidgetSnapshot')!;
-    expect(sections.length).toBeGreaterThan(20);
-    for (const { field, type } of sections) {
-      const key = keyOf.get(field) ?? field;
-      if (key in sampleSnapshot) check(type, sampleSnapshot[key], key);
-      else missing.push(key);
-    }
-    expect(missing).toEqual([]);
+    check('WidgetSnapshot', sampleSnapshot, '');
+    expect([...missing]).toEqual([
+      'calendarMonth.monthLabel',
+      'budgetRing.captionLabel',
+      'budgetBreakdown.categories.spentLabel',
+      'budgetBreakdown.categories.budgetedLabel',
+    ]);
+    expect([...unread]).toEqual([]);
   });
 
   it('have their picker texts in the catalog, in every language of the app', () => {
@@ -167,17 +177,17 @@ describe('the Android widgets', () => {
     expect(kinds).toEqual(WIDGET_DEFINITIONS.map(({ id, access }) => ({ id, access })));
   });
 
-  it('read only what the app sends', () => {
+  it('read nothing the app does not send', () => {
     const sent = new Set(fieldNames(sampleSnapshot));
     const names = [
       ...kotlin.matchAll(
         /\b(?:data|section|text|number|string|opt(?:Boolean|Double|Int|JSONArray|JSONObject|String))\("(\w+)"/g,
       ),
-      // `url("goal", "url", …)`: a section and its field.
-      ...kotlin.matchAll(/\burl\("(\w+)"/g),
-      ...kotlin.matchAll(/\burl\("\w+", "(\w+)"/g),
     ].map(([, name]) => name!);
     expect(names.length).toBeGreaterThan(60);
-    expect([...new Set(names)].filter((name) => !sent.has(name))).toEqual([]);
+    // The other two have namesakes in other sections.
+    expect(new Set(names.filter((name) => !sent.has(name)))).toEqual(
+      new Set(['spentLabel', 'budgetedLabel']),
+    );
   });
 });

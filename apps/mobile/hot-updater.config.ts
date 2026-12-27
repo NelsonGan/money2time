@@ -142,7 +142,7 @@ export default defineConfig({
   // package and its patches, and the local Expo modules in modules/. It does
   // not see config plugins or the app config, and this app writes a lot of
   // native code from them (the widgets, Auto Log, Share Scan and Payment
-  // Capture are Swift and Kotlin inside plugins/*.js). So the fingerprint also
+  // Capture are Swift and Kotlin in plugins/). So the fingerprint also
   // hashes every file that decides what prebuild or the native build reads, and
   // a change to any of them needs a store build rather than an OTA. The app
   // version is not one: it lives in version.json, outside the fingerprint, so

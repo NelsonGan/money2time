@@ -184,19 +184,20 @@ describe('widget snapshot totals', () => {
     });
 
   it('counts the reimbursable expense by default', () => {
-    expect(build(true).monthlyExpenseQuickLog.expenseAmount).toBe(100);
+    expect(build(true).monthlyExpenseQuickLog.expenseLabel).toBe('$100');
   });
 
   it('leaves it out when reimbursements do not count', () => {
-    expect(build(false).monthlyExpenseQuickLog.expenseAmount).toBe(20);
+    expect(build(false).monthlyExpenseQuickLog.expenseLabel).toBe('$20');
   });
 
   it('leaves the refund out of the savings widget too, so income never inflates', () => {
-    const counted = build(true).savingsRate;
-    const excluded = build(false).savingsRate;
-    expect(counted.income).toBe(80);
-    expect(excluded.income).toBe(0);
+    const counted = build(true);
+    const excluded = build(false);
+    expect(counted.savingsRate).toMatchObject({ hasIncome: true, expenseLabel: '$100' });
+    expect(excluded.savingsRate).toMatchObject({ hasIncome: false, expenseLabel: '$20' });
     // Net is unchanged either way: the two halves cancel.
-    expect(counted.income - counted.expense).toBe(excluded.income - excluded.expense);
+    expect(counted.savingsHistory.months[0]!.saved).toBe(-20);
+    expect(excluded.savingsHistory.months[0]!.saved).toBe(-20);
   });
 });

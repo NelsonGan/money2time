@@ -41,7 +41,7 @@ internal class WidgetStyle(val isDark: Boolean, accentText: String) {
   val nearlyOver = color(0xE59A2E, 0xE8AD4A)
   val accent =
     runCatching { Color.parseColor(accentText) }.getOrDefault(color(0xB1525F, 0xDF8693))
-  val onAccent = if (isDark) color(0, 0x121A24) else Color.WHITE
+  val onAccent = color(0xFFFFFF, 0x121A24)
 
   private fun color(light: Int, dark: Int) = (if (isDark) dark else light) or (0xFF shl 24)
 
@@ -72,6 +72,10 @@ internal class WidgetStyle(val isDark: Boolean, accentText: String) {
       )
   }
 }
+
+/** A box around a point, a square one unless given a height. */
+internal fun centred(x: Float, y: Float, width: Float, height: Float = width) =
+  RectF(x - width / 2, y - height / 2, x + width / 2, y + height / 2)
 
 internal fun Int.fade(share: Float): Int =
   Color.argb(
@@ -156,12 +160,12 @@ internal class WidgetFace(
     canvas.drawRoundRect(area, radius, radius, fill)
   }
 
-  fun outline(area: RectF, radius: Float, color: Int, width: Float = 2f) {
+  fun outline(area: RectF, radius: Float, color: Int) {
     stroke.pathEffect = null
     stroke.color = color
-    stroke.strokeWidth = width
-    val inside = RectF(area).apply { inset(width / 2, width / 2) }
-    canvas.drawRoundRect(inside, radius - width / 2, radius - width / 2, stroke)
+    stroke.strokeWidth = 2f
+    val inside = RectF(area).apply { inset(1f, 1f) }
+    canvas.drawRoundRect(inside, radius - 1, radius - 1, stroke)
   }
 
   fun dot(x: Float, y: Float, radius: Float, color: Int) {
@@ -202,7 +206,6 @@ internal class WidgetFace(
     writing.textSize = size
     writing.color = color
     writing.letterSpacing = if (isBold && size >= 18) -0.02f else 0f
-    writing.textAlign = Paint.Align.LEFT
   }
 
   fun measure(text: String, size: Float, isBold: Boolean = true): Float {
@@ -254,10 +257,8 @@ internal class WidgetFace(
    * which the longest of them fits. Each shrunk on its own would leave them all
    * different.
    */
-  fun nameSize(
-    names: List<String>, room: Float, isBold: Boolean, most: Float = 11.5f,
-  ): Float {
-    val longest = names.maxOfOrNull { measure(it, most, isBold) } ?: return most
+  fun nameSize(names: List<String>, room: Float, most: Float): Float {
+    val longest = names.maxOfOrNull { measure(it, most, isBold = false) } ?: return most
     return min(most, most * room / max(longest, 1f) * 0.98f)
   }
 
@@ -300,23 +301,15 @@ internal class WidgetFace(
 
   // Pictures
 
-  fun image(bitmap: Bitmap, area: RectF, radius: Float = 0f, share: Float = 1f) {
+  private fun image(bitmap: Bitmap, area: RectF, radius: Float, share: Float = 1f) {
     picture.alpha = (255 * share).toInt()
-    if (radius <= 0) {
-      canvas.drawBitmap(bitmap, null, area, picture)
-      return
-    }
-    canvas.save()
-    canvas.clipPath(Path().apply { addRoundRect(area, radius, radius, Path.Direction.CW) })
-    canvas.drawBitmap(bitmap, null, area, picture)
-    canvas.restore()
+    if (radius > 0) clipped(area, radius) { canvas.drawBitmap(bitmap, null, area, picture) }
+    else canvas.drawBitmap(bitmap, null, area, picture)
   }
 
   /** A shipped picture, whole, in a square of [size] centred on a point. */
-  fun picture(name: String, x: Float, y: Float, size: Float, radius: Float = 0f): Boolean {
-    val bitmap = assets.picture(name) ?: return false
-    image(bitmap, square(x, y, size), radius)
-    return true
+  fun picture(name: String, x: Float, y: Float, size: Float, radius: Float = 0f) {
+    assets.picture(name)?.let { image(it, centred(x, y, size), radius) }
   }
 
   /** A photo filling the widget, darkened where the words go. False without one. */
@@ -351,10 +344,18 @@ internal class WidgetFace(
   }
 
   /** A category's or a bill's picture, its emoji when there is none, or a dot. */
-  fun icon(name: String, emoji: String, x: Float, y: Float, size: Float, radius: Float = 0f, share: Float = 1f) {
+  fun icon(
+    name: String,
+    emoji: String,
+    x: Float,
+    y: Float,
+    size: Float,
+    radius: Float = 0f,
+    share: Float = 1f,
+  ) {
     val bitmap = assets.picture(name)
     if (bitmap != null) {
-      image(bitmap, square(x, y, size), radius, share)
+      image(bitmap, centred(x, y, size), radius, share)
     } else if (emoji.isNotEmpty()) {
       prepare(size * 0.76f, false, style.ink.fade(share))
       val length = writing.measureText(emoji)
@@ -365,15 +366,12 @@ internal class WidgetFace(
     }
   }
 
-  private fun square(x: Float, y: Float, size: Float) =
-    RectF(x - size / 2, y - size / 2, x + size / 2, y + size / 2)
-
   // Charts
 
   /** A bar filled from the left, with an optional mark for where the month is. */
-  fun bar(area: RectF, ratio: Float, color: Int, pace: Float? = null) {
+  fun bar(area: RectF, ratio: Float, color: Int, pace: Float? = null, track: Int = style.track) {
     val radius = area.height() / 2
-    box(area, radius, style.track)
+    box(area, radius, track)
     val share = ratio.coerceIn(0f, 1f)
     if (share > 0) {
       val end = area.left + max(area.height(), area.width() * share)
@@ -385,9 +383,9 @@ internal class WidgetFace(
     }
   }
 
-  fun ring(x: Float, y: Float, size: Float, ratio: Float, color: Int, pace: Float? = null) {
+  fun ring(x: Float, y: Float, size: Float, ratio: Float, color: Int, pace: Float?) {
     val thickness = 13f * size / 130f
-    val area = square(x, y, size - thickness)
+    val area = centred(x, y, size - thickness)
     stroke.pathEffect = null
     stroke.strokeWidth = thickness
     stroke.color = style.track
@@ -454,10 +452,13 @@ internal class WidgetFace(
     val end = Pair(last.first.coerceIn(area.left + 12, area.right - 8), last.second)
     val before = logged.dropLast(1).map { (x, y) -> Pair(min(x, end.first), y) }
     val line = before.ifEmpty { logged } + end
-    val under = smooth(line)
-    under.lineTo(end.first, area.bottom)
-    under.lineTo(area.left, area.bottom)
-    under.close()
+    val curve = smooth(line)
+    val under =
+      Path(curve).apply {
+        lineTo(end.first, area.bottom)
+        lineTo(area.left, area.bottom)
+        close()
+      }
     fill.color = Color.BLACK
     fill.shader =
       LinearGradient(
@@ -473,7 +474,7 @@ internal class WidgetFace(
     fill.shader = null
     stroke.color = color
     stroke.strokeWidth = lineWidth
-    canvas.drawPath(smooth(line), stroke)
+    canvas.drawPath(curve, stroke)
     dot(end.first, end.second, 6f, style.ground)
     dot(end.first, end.second, 4f, color)
     // Left out in the rare month so low that its line runs through there.
@@ -531,7 +532,7 @@ internal class WidgetFace(
     stroke.pathEffect = null
   }
 
-  /** Draws with a rounded clip, for a block that fills from the bottom. */
+  /** Draws with a rounded clip. */
   fun clipped(area: RectF, radius: Float, draw: () -> Unit) {
     canvas.save()
     canvas.clipPath(Path().apply { addRoundRect(area, radius, radius, Path.Direction.CW) })

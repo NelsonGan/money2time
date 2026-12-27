@@ -40,7 +40,7 @@ import {
   computeHourlyRates,
   dateFromDayKeyLocal,
   dayKeyFromIsoLocal,
-  formatCompactCurrency,
+  formatCompactNumber,
   formatHours,
   normalizeMoneyAmount,
 } from '~/utils/formatters';
@@ -85,13 +85,8 @@ export function buildSavingsRate(month: WidgetMonth) {
   // Without an hourly value: what the percentage is of. Overspending is of nothing.
   const share = isPositive ? I18n.t('widgets.of_income_saved') : '';
   return {
-    monthKey,
     titleLabel: I18n.t('widgets.saved_this_month'),
-    income,
-    expense,
-    /** income − expense; negative when the month is overspent. */
-    saved,
-    /** saved / income as a fraction; 0 when there is no income. */
+    /** Kept of the income, as a fraction; 0 when there is no income. */
     savingsRate,
     /** "68%", "−24%", or "—" when there is no income yet. */
     rateLabel: hasIncome ? `${percent < 0 ? '−' : ''}${Math.abs(percent)}%` : '—',
@@ -114,6 +109,7 @@ export const SAVINGS_HISTORY_MONTHS = 6;
 export function buildSavingsHistory(month: WidgetMonth) {
   const { sums, settings, money, monthDays, monthCycle } = month;
   const anchor = dateFromDayKeyLocal(monthDays[0]!);
+  const rates: number[] = [];
   const months = Array.from({ length: SAVINGS_HISTORY_MONTHS }, (_, index) => {
     const monthKey = financialMonthKeyForDate(
       addFinancialMonths(anchor, -index, monthCycle),
@@ -123,19 +119,15 @@ export function buildSavingsHistory(month: WidgetMonth) {
     const expense = sums.savingsExpenseIn(monthKey);
     const saved = normalizeMoneyAmount(income - expense);
     const hasActivity = income > 0 || expense > 0;
+    if (income > 0) rates.push(saved / income);
     return {
-      monthKey,
       monthLabel: monthName(monthKey, settings.locale, 'short'),
-      income,
-      expense,
       saved,
       /** Without a sign or symbol: the column's side of the line says which. */
-      savedLabel: hasActivity && !money.isHidden ? formatCompactCurrency(Math.abs(saved), '') : '',
-      hasIncome: income > 0,
+      savedLabel: hasActivity && !money.isHidden ? formatCompactNumber(Math.abs(saved)) : '',
       hasActivity,
     };
   });
-  const rates = months.filter(({ hasIncome }) => hasIncome).map((m) => m.saved / m.income);
   const average = rates.length
     ? Math.round((rates.reduce((sum, rate) => sum + rate, 0) / rates.length) * 100)
     : null;
@@ -188,7 +180,7 @@ export function budgetPeriodsOn(
   return BUDGET_PERIODS.filter((period) => budgetCoveringDay(live, period, dayKey, monthCycle));
 }
 
-export interface BudgetSource {
+interface BudgetSource {
   running: (day: WidgetDay) => PeriodBudget | null;
   summaryOf: (budget: PeriodBudget | null) => BudgetSummary | null;
 }
@@ -273,12 +265,7 @@ export function budgetSource({
   };
 }
 
-export function buildBudgets(
-  day: WidgetDay,
-  source: BudgetSource,
-  book: CategoryBook,
-  url: string,
-) {
+export function buildBudgets(day: WidgetDay, source: BudgetSource, book: CategoryBook) {
   const { settings, monthCycle, dayKey } = day;
   const { locale } = settings;
   const budget = source.running(day);
@@ -298,7 +285,6 @@ export function buildBudgets(
   const paceRatio = Math.max(0, Math.min(elapsed / length, 1));
   // Today included, as the budget page counts them (on the last day: 1 day left).
   const daysLeft = budgetDaysLeft(range, now);
-  const daysLeftLabel = counted('widgets.budget_days_left', daysLeft, locale);
   // Most of it is gone sooner than most of the period is. Late in a month a
   // budget is meant to be nearly used up, and says nothing by being so.
   const isRunningOut = (usageRatio: number) => usageRatio >= NEARLY_USED && usageRatio > paceRatio;
@@ -307,9 +293,7 @@ export function buildBudgets(
     isOver ? (summary?.exceededBy ?? 0) : (summary?.remaining ?? 0),
     money,
   );
-  const totalLabel = figureMoney(summary?.totalBudget ?? 0, money);
   const shared = {
-    monthKey,
     hasBudget: summary != null,
     /** Spent / budget; past 1 when over. */
     usageRatio: summary?.usageRatio ?? 0,
@@ -318,10 +302,8 @@ export function buildBudgets(
     /** How far through the period today is, 0 to 1. */
     paceRatio,
     setupLabel: I18n.t('widgets.budget_setup'),
-    budgetUrl: url,
   };
 
-  const categoryById = new Map(book.categories.map((category) => [category.id, category]));
   // What needs watching first: the ones over, then the closest to it. One spent
   // to the cent, as a rent is all month, is settled, and comes last.
   const place = ({ isOver: isLineOver, remaining: left }: BudgetCategoryProgress) =>
@@ -334,9 +316,6 @@ export function buildBudgets(
     budgetRing: {
       ...shared,
       remainingLabel: remaining,
-      captionLabel: isOver
-        ? I18n.t('widgets.budget_over')
-        : I18n.t('widgets.budget_left_of', { total: totalLabel }),
       leftWord: isOver
         ? I18n.t('widgets.budget_over')
         : counted('widgets.budget_left_for', daysLeft, locale),
@@ -356,12 +335,14 @@ export function buildBudgets(
       remainingLabel: I18n.t(isOver ? 'widgets.budget_over_line' : 'widgets.budget_left', {
         amount: remaining,
       }),
-      detailLabel: `${I18n.t('widgets.live.of_total', { total: totalLabel })} · ${daysLeftLabel}`,
+      detailLabel: [
+        I18n.t('widgets.live.of_total', { total: figureMoney(summary?.totalBudget ?? 0, money) }),
+        counted('widgets.budget_days_left', daysLeft, locale),
+      ].join(' · '),
       categories: lines.map((line) => {
-        const category = categoryById.get(line.categoryId);
+        const category = book.categoryById.get(line.categoryId);
         const left = figureMoney(line.isOver ? line.spent - line.budgeted : line.remaining, money);
         return {
-          categoryId: line.categoryId,
           name: category?.name ?? '',
           emoji: categoryIconToEmoji(category?.icon),
           icon: book.artwork.icon(category?.icon),
@@ -371,8 +352,6 @@ export function buildBudgets(
           leftLabel: I18n.t(line.isOver ? 'widgets.budget_over_line' : 'widgets.budget_left', {
             amount: left,
           }),
-          spentLabel: figureMoney(line.spent, money),
-          budgetedLabel: figureMoney(line.budgeted, money),
         };
       }),
     },
@@ -393,7 +372,7 @@ interface Bill extends Charge {
   name: string;
 }
 
-export interface BillSource {
+interface BillSource {
   /** Charged already, by a rule or as a plan's payment. */
   paid: Charge[];
   /** Still to come, soonest first. */
@@ -493,16 +472,10 @@ export function billSource(
 const DAYS_IN_STRIP = 7;
 const NEXT_BILLS = 4;
 
-export function buildUpcomingBills(
-  day: WidgetDay,
-  source: BillSource,
-  book: CategoryBook,
-  url: string,
-) {
+export function buildUpcomingBills(day: WidgetDay, source: BillSource, book: CategoryBook) {
   const { settings, money, dayKey, monthKey, monthDays } = day;
-  const categoryById = new Map(book.categories.map((category) => [category.id, category]));
   const artOf = (bill: Charge) => {
-    const icon = categoryById.get(bill.categoryId ?? '')?.icon;
+    const icon = book.categoryById.get(bill.categoryId ?? '')?.icon;
     return {
       icon: book.artwork.logo(bill.logoId) ?? book.artwork.icon(icon),
       emoji: categoryIconToEmoji(icon) || '🧾',
@@ -556,7 +529,6 @@ export function buildUpcomingBills(
     leadingSpacers: weekdayColumnIndex(firstDay, settings.weekStartsOn ?? 1),
     month: monthDays.map((key) => dayOf(key, inMonth)),
     setupLabel: I18n.t('widgets.bills_setup'),
-    url,
   };
 }
 
@@ -578,7 +550,7 @@ export function buildGoal(
   pickedId: string | null,
   balanceOf: (account: Account) => number,
   book: CategoryBook,
-  { moneyOf, urlOf }: { moneyOf: (currency: string) => MoneyStyle; urlOf: (id?: string) => string },
+  moneyOf: (currency: string) => MoneyStyle,
 ) {
   const goals = shownGoals(accounts);
   const isReached = (account: Account) =>
@@ -602,7 +574,7 @@ export function buildGoal(
       ratio: 0,
       leftLabel: '',
       setupLabel,
-      url: urlOf(),
+      url: 'money2time://goals',
     };
   }
   const target = goal.goalTargetAmount ?? 0;
@@ -622,7 +594,7 @@ export function buildGoal(
           amount: figureMoney(target - balance, moneyOf(goal.currency)),
         }),
     setupLabel,
-    url: urlOf(goal.id),
+    url: `money2time://goals?id=${encodeURIComponent(goal.id)}`,
   };
 }
 
@@ -643,28 +615,23 @@ export const usualPrices = (hourlyRate: number): number[] => [
   ...new Set(PRICE_HOURS.map((hours) => shelfPrice(hours * hourlyRate))),
 ];
 
-export function buildPriceInHours(month: WidgetMonth, url: string) {
+export function buildPriceInHours(month: WidgetMonth) {
   const { settings, prefs, money, hourlyRate } = month;
-  const prices = prefs.prices.length > 0 ? prefs.prices : usualPrices(hourlyRate);
+  const hasRate = hourlyRate > 0;
+  const isTyped = prefs.prices.length > 0;
+  const prices = !hasRate ? [] : isTyped ? prefs.prices : usualPrices(hourlyRate);
   return {
-    hasRate: hourlyRate > 0,
+    hasRate,
     titleLabel: I18n.t('onboarding.welcome.rate_key', {
       rate: figureMoney(hourlyRate, money),
     }),
-    rows:
-      hourlyRate > 0
-        ? prices.map((price) => ({
-            // The user's own prices say nothing about them, but the usual ones
-            // follow the hourly value, and the hours beside a price give it away.
-            price: figureMoney(price, {
-              ...money,
-              isHidden: money.isHidden && prefs.prices.length === 0,
-            }),
-            time: money.isHidden ? MASKED_AMOUNT : hoursOf(price, hourlyRate, settings),
-          }))
-        : [],
+    rows: prices.map((price) => ({
+      // The user's own prices say nothing about them, but the usual ones follow
+      // the hourly value, and the hours beside a price give it away.
+      price: figureMoney(price, { ...money, isHidden: money.isHidden && !isTyped }),
+      time: money.isHidden ? MASKED_AMOUNT : hoursOf(price, hourlyRate, settings),
+    })),
     setupLabel: I18n.t('widgets.live.wage_action'),
-    url,
   };
 }
 
@@ -675,7 +642,7 @@ const MOST_WORK_DAYS = 31;
  * day is as long as the app's own working days (`workingHoursPerDay`), so the
  * month's hours, commute included, are counted in the same ones.
  */
-export function buildWorkDays(month: WidgetMonth, wage: WageConfig | null, url: string) {
+export function buildWorkDays(month: WidgetMonth, wage: WageConfig | null) {
   const { sums, settings, money, monthKey, monthDays, hourlyRate } = month;
   const hoursPerDay = settings.workingHoursPerDay > 0 ? settings.workingHoursPerDay : 8;
   const hoursPerWeek = wage ? computeHourlyRates(wage).trueHoursPerWeek : 0;
@@ -696,6 +663,5 @@ export function buildWorkDays(month: WidgetMonth, wage: WageConfig | null, url: 
     used,
     total: Math.min(MOST_WORK_DAYS, Math.max(1, total)),
     setupLabel: I18n.t('widgets.live.wage_action'),
-    url,
   };
 }

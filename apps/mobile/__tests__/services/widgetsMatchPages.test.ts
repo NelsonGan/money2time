@@ -3,7 +3,7 @@ import { budgetPeriodKeyForDate } from '~/features/budget/lib/budgetPeriods';
 import { buildCalendarMonthFromGrouped } from '~/features/calendar/lib/calendarBuild';
 import { NO_REIMBURSEMENT } from '~/features/reimbursements/lib/reimbursementMath';
 import { buildRecurringMonth, collectRecurringRuns } from '~/features/settings/lib/recurringMonth';
-import { figureMoney } from '~/services/widgets/labels';
+import { figureMoney, shortAmount } from '~/services/widgets/labels';
 import { buildMoney2TimeWidgetSnapshot } from '~/services/widgetSnapshot.shared';
 import type {
   Category,
@@ -14,6 +14,7 @@ import type {
   UserSettings,
 } from '~/types';
 import { financialMonthKeyForDate, monthCycleOf } from '~/utils/financialMonth';
+import { normalizeMoneyAmount } from '~/utils/formatters';
 import { addDaysToDayKey } from '~/utils/recurringRules';
 
 // A small deterministic generator, so a failure reproduces.
@@ -26,6 +27,10 @@ function seededRandom(seed: number) {
 }
 
 const DOLLARS = { symbol: '$', isHidden: false };
+/** What a page added up, as a widget writes it. */
+const written = (amount: number) => figureMoney(amount, DOLLARS);
+const inItsCell = (amount: number) => shortAmount(normalizeMoneyAmount(amount), DOLLARS);
+
 const CATEGORIES = [
   { id: 'food', parentId: null, name: 'Food', icon: null, type: 'expense' },
   { id: 'coffee', parentId: 'food', name: 'Coffee', icon: null, type: 'expense' },
@@ -157,13 +162,17 @@ describe.each(Array.from({ length: 40 }, (_, index) => index + 1))(
       const cells = page.cells.flatMap((cell) => (cell.kind === 'day' ? [cell] : []));
       expect(leadingSpacers).toBe(page.cells.findIndex((cell) => cell.kind === 'day'));
       expect(days.map(({ dayKey }) => dayKey)).toEqual(cells.map(({ dayKey }) => dayKey));
-      cells.forEach((cell, index) => {
-        expect(days[index]!.expense).toBeCloseTo(cell.expense);
-        expect(days[index]!.income).toBeCloseTo(cell.income);
-      });
-      expect(snapshot.monthlyExpenseQuickLog.expenseAmount).toBeCloseTo(page.totalExpense);
-      expect(snapshot.calendarMonth.totalIncome).toBeCloseTo(page.totalIncome);
-      expect(snapshot.today.amount).toBeCloseTo(page.dailyByDayKey.get(todayKey)?.expense ?? 0);
+      expect(days.map(({ expenseLabel, incomeLabel }) => [expenseLabel, incomeLabel])).toEqual(
+        cells.map(({ expense, income }) => [inItsCell(expense), inItsCell(income)]),
+      );
+      expect(snapshot.calendarMonth.expenseLabel).toBe(written(page.totalExpense));
+      expect(snapshot.monthlyExpenseQuickLog.expenseLabel).toBe(written(page.totalExpense));
+      expect(snapshot.monthOverview.tiles.find(({ key }) => key === 'income')?.value).toBe(
+        written(page.totalIncome),
+      );
+      expect(snapshot.today.amountLabel).toBe(
+        written(page.dailyByDayKey.get(todayKey)?.expense ?? 0),
+      );
     });
 
     it('says what the Budget page says', () => {
@@ -178,13 +187,13 @@ describe.each(Array.from({ length: 40 }, (_, index) => index + 1))(
       }).summaryFor(budget)!;
       expect(snapshot.budgetRing.usageRatio).toBeCloseTo(summary.usageRatio);
       expect(snapshot.budgetRing.remainingLabel).toBe(
-        figureMoney(summary.exceededBy || summary.remaining, DOLLARS),
+        written(summary.exceededBy || summary.remaining),
       );
-      for (const line of summary.categories) {
+      for (const { categoryId, spent, budgeted, remaining, isOver } of summary.categories) {
         expect(snapshot.budgetBreakdown.categories).toContainEqual(
           expect.objectContaining({
-            categoryId: line.categoryId,
-            spentLabel: figureMoney(line.spent, DOLLARS),
+            name: CATEGORIES.find(({ id }) => id === categoryId)!.name,
+            leftLabel: isOver ? `${written(spent - budgeted)} over` : `${written(remaining)} left`,
           }),
         );
       }

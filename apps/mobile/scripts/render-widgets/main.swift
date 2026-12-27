@@ -100,6 +100,7 @@ struct Sheet: View {
     }
     return all + [
       Card(name: "locked", widget: .weekly, family: .systemMedium, isLocked: true, style: style),
+      Card(name: "locked", widget: .waysToAdd, family: .systemSmall, isLocked: true, style: style),
       Card(name: "gallery", widget: .today, family: .systemSmall, isMarked: true, style: style),
       Card(name: "gallery", widget: .waysToAdd, family: .systemSmall, isMarked: true, style: style),
       Card(name: "gallery", widget: .waysToAdd, family: .systemMedium, isMarked: true, style: style),

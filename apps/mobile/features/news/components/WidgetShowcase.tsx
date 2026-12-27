@@ -8,7 +8,10 @@ import { getThemePalette } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
 import { usePhoneTheme } from '~/context/ThemeContext';
 import { widgetPrefsOf } from '~/services/widgets/prefs';
-import { buildSampleWidgetSnapshot } from '~/services/widgetSnapshot.shared';
+import {
+  buildSampleWidgetSnapshot,
+  type Money2TimeWidgetSnapshot,
+} from '~/services/widgetSnapshot.shared';
 import { withColorAlpha } from '~/utils/color';
 import { FONT } from '~/utils/fonts';
 
@@ -20,13 +23,11 @@ export type WidgetShowcaseKind =
   | 'savings'
   | 'savingsHistory';
 
-type Snapshot = ReturnType<typeof buildSampleWidgetSnapshot>;
-
 /** The widgets' own colors, which need not be the app's. */
 const WidgetColors = createContext(getThemePalette('rosewood', 'light'));
 
 interface WidgetFaceProps {
-  snapshot: Snapshot;
+  snapshot: Money2TimeWidgetSnapshot;
   /** What a title row leaves at its end for the Pro mark. */
   markRoom: number;
 }
@@ -120,7 +121,7 @@ function EntryButtons({ height }: { height: number }) {
 function MonthLine({
   data: { chart, previousMonthLabel },
 }: {
-  data: Snapshot['monthlyExpenseQuickLog'];
+  data: Money2TimeWidgetSnapshot['monthlyExpenseQuickLog'];
 }) {
   const themeColors = useContext(WidgetColors);
   const high = Math.max(...chart.current, ...chart.previous, 1);
@@ -177,7 +178,7 @@ function MonthLine({
   );
 }
 
-function Monthly({ snapshot: { monthlyExpenseQuickLog: data } }: { snapshot: Snapshot }) {
+function Monthly({ snapshot: { monthlyExpenseQuickLog: data } }: WidgetFaceProps) {
   return (
     <>
       <MonthLine data={data} />
@@ -197,7 +198,7 @@ function Monthly({ snapshot: { monthlyExpenseQuickLog: data } }: { snapshot: Sna
   );
 }
 
-function QuickAdd({ snapshot: { quickAddSmall: data } }: { snapshot: Snapshot }) {
+function QuickAdd({ snapshot: { quickAddSmall: data } }: WidgetFaceProps) {
   return (
     <View style={[styles.pad, styles.apart]}>
       <Headline
@@ -211,7 +212,7 @@ function QuickAdd({ snapshot: { quickAddSmall: data } }: { snapshot: Snapshot })
   );
 }
 
-function Weekly({ snapshot: { weeklyExpense: data } }: { snapshot: Snapshot }) {
+function Weekly({ snapshot: { weeklyExpense: data, dayKey: today } }: WidgetFaceProps) {
   const themeColors = useContext(WidgetColors);
   return (
     <View style={[styles.pad, styles.row, { gap: 16 }]}>
@@ -220,29 +221,32 @@ function Weekly({ snapshot: { weeklyExpense: data } }: { snapshot: Snapshot }) {
         <Label>{data.averageLabel}</Label>
       </View>
       <View style={styles.bars}>
-        {data.days.map(({ dayKey, amount, barLabel, weekdayLabel, isToday }) => (
-          <View key={dayKey} style={styles.column}>
-            {isToday || amount >= data.maxAmount ? (
-              <Label size={11} color={themeColors.text} isBold>
-                {barLabel}
-              </Label>
-            ) : null}
-            <View
-              style={{
-                height: `${Math.max(4, (amount / data.maxAmount) * 72)}%`,
-                borderRadius: 7,
-                backgroundColor: isToday
-                  ? themeColors.primary
-                  : withColorAlpha(themeColors.primary, amount > 0 ? 0.32 : 0.1),
-              }}
-            />
-            <View style={styles.weekday}>
-              <Label size={11} color={isToday ? themeColors.text : undefined}>
-                {weekdayLabel}
-              </Label>
+        {data.days.map(({ dayKey, amount, barLabel, weekdayLabel }) => {
+          const isToday = dayKey === today;
+          return (
+            <View key={dayKey} style={styles.column}>
+              {isToday || amount >= data.maxAmount ? (
+                <Label size={11} color={themeColors.text} isBold>
+                  {barLabel}
+                </Label>
+              ) : null}
+              <View
+                style={{
+                  height: `${Math.max(4, (amount / data.maxAmount) * 72)}%`,
+                  borderRadius: 7,
+                  backgroundColor: isToday
+                    ? themeColors.primary
+                    : withColorAlpha(themeColors.primary, amount > 0 ? 0.32 : 0.1),
+                }}
+              />
+              <View style={styles.weekday}>
+                <Label size={11} color={isToday ? themeColors.text : undefined}>
+                  {weekdayLabel}
+                </Label>
+              </View>
             </View>
-          </View>
-        ))}
+          );
+        })}
       </View>
     </View>
   );
@@ -316,7 +320,7 @@ function Calendar({ snapshot: { calendarMonth: data, dayKey: today }, markRoom }
   );
 }
 
-function Savings({ snapshot: { savingsRate: data } }: { snapshot: Snapshot }) {
+function Savings({ snapshot: { savingsRate: data } }: WidgetFaceProps) {
   const themeColors = useContext(WidgetColors);
   return (
     <View style={[styles.pad, styles.apart]}>
@@ -351,7 +355,7 @@ function Savings({ snapshot: { savingsRate: data } }: { snapshot: Snapshot }) {
   );
 }
 
-function SavingsHistory({ snapshot: { savingsHistory: data } }: { snapshot: Snapshot }) {
+function SavingsHistory({ snapshot: { savingsHistory: data } }: WidgetFaceProps) {
   const themeColors = useContext(WidgetColors);
   const months = [...data.months].reverse();
   const high = Math.max(...months.map(({ saved }) => saved), 1);
@@ -365,10 +369,10 @@ function SavingsHistory({ snapshot: { savingsHistory: data } }: { snapshot: Snap
         size={34}
       />
       <View style={[styles.row, styles.fill, { gap: 10, marginTop: 10 }]}>
-        {months.map(({ monthKey, monthLabel, saved, savedLabel }, index) => {
+        {months.map(({ monthLabel, saved, savedLabel }, index) => {
           const isLast = index === months.length - 1;
           return (
-            <View key={monthKey} style={styles.fill}>
+            <View key={monthLabel} style={styles.fill}>
               <View style={[styles.above, { flex: high }]}>
                 {saved >= 0 ? (
                   <>
@@ -430,18 +434,17 @@ const WIDGETS: Record<WidgetShowcaseKind, React.ComponentType<WidgetFaceProps>> 
 };
 
 /**
- * The home screen widgets, drawn for the announcement about them from the same
- * sample the widget gallery shows. After the native ones in plugins/widgets.
+ * A home screen widget, drawn after the native one in plugins/widgets from the
+ * same sample the widget gallery shows: for the announcement about them, and at
+ * the top of Settings > Widgets.
  */
 export function WidgetShowcase({
   kind,
   width,
-  maxHeight,
   hidePro = false,
 }: {
   kind: WidgetShowcaseKind;
   width: number;
-  maxHeight?: number;
   hidePro?: boolean;
 }) {
   const { settings } = useApp();
@@ -457,12 +460,7 @@ export function WidgetShowcase({
 
   // The small widget is a 158pt square on-device; cap it so it doesn't blow up
   // to the full panel width like the medium/large showcases.
-  let frameWidth = kind === 'quickAdd' ? Math.min(width, 168) : width;
-  let frameHeight = frameWidth / RATIO[kind];
-  if (maxHeight && frameHeight > maxHeight) {
-    frameHeight = maxHeight;
-    frameWidth = Math.round(frameHeight * RATIO[kind]);
-  }
+  const frameWidth = kind === 'quickAdd' ? Math.min(width, 168) : width;
 
   return (
     <View
@@ -470,7 +468,7 @@ export function WidgetShowcase({
         styles.frame,
         {
           width: frameWidth,
-          height: frameHeight,
+          height: frameWidth / RATIO[kind],
           backgroundColor: themeColors.background,
           borderColor: withColorAlpha(themeColors.text, 0.06),
         },

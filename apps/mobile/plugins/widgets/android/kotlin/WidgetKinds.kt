@@ -57,22 +57,20 @@ internal enum class WidgetKind(
     const val TALL = 270f
   }
 
+  fun component(context: Context) = ComponentName(context, provider)
+
   /** Where a tap that is not on a button goes. */
-  fun link(snapshot: WidgetSnapshot): String {
-    fun url(section: String, name: String, fallback: String) =
-      snapshot.section(section)?.text(name).orEmpty().ifEmpty { fallback }
-    return when (this) {
+  fun link(snapshot: WidgetSnapshot): String =
+    when (this) {
       MONTHLY_SPEND, QUICK_ADD, TODAY, CALENDAR, MONEY_CHICK -> "money2time://calendar"
       WAYS_TO_ADD -> "money2time://add?action=quick"
       PRICE_IN_HOURS, WORK_DAYS -> "money2time://hourly-value"
       WEEKLY, TOP_CATEGORIES, MONTH_OVERVIEW -> "money2time://insights?focus=expense_breakdown"
       SAVINGS_RATE, SAVINGS_HISTORY -> "money2time://insights?focus=savings_rate"
-      BUDGET -> url("budgetRing", "budgetUrl", "money2time://budget")
-      BUDGET_BREAKDOWN -> url("budgetBreakdown", "budgetUrl", "money2time://budget")
-      UPCOMING_BILLS -> url("upcomingBills", "url", "money2time://recurring")
-      GOAL -> url("goal", "url", "money2time://goals")
+      BUDGET, BUDGET_BREAKDOWN -> "money2time://budget"
+      UPCOMING_BILLS -> "money2time://recurring"
+      GOAL -> snapshot.section("goal")?.text("url") ?: "money2time://goals"
     }
-  }
 }
 
 /** One provider for every widget: each only says which it is. */
@@ -145,5 +143,3 @@ class Money2TimeSavingsHistoryWidgetProvider : WidgetProvider(WidgetKind.SAVINGS
 class Money2TimeBudgetRingWidgetProvider : WidgetProvider(WidgetKind.BUDGET)
 
 class Money2TimeBudgetBreakdownWidgetProvider : WidgetProvider(WidgetKind.BUDGET_BREAKDOWN)
-
-internal fun WidgetKind.component(context: Context) = ComponentName(context, provider)

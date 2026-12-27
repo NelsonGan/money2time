@@ -1,5 +1,6 @@
 package com.nelsongan.money2time.widgets
 
+import android.graphics.Color
 import android.graphics.RectF
 import androidx.core.graphics.ColorUtils
 import com.nelsongan.money2time.widgets.WidgetFace.Align
@@ -11,11 +12,15 @@ import kotlin.math.max
 import kotlin.math.min
 import org.json.JSONObject
 
+private const val INCOME_URL = "money2time://quick-add?type=income"
 private const val EXPENSE_URL = "money2time://quick-add?type=expense"
 
 /**
  * What each widget shows, the same as the views in plugins/widgets/ios. False
  * when the snapshot has nothing for it, which then asks for the app to be opened.
+ *
+ * After an update the widgets stand on the older app's snapshot until the app is
+ * opened. Where that one wrote something else, they fall back to it.
  */
 internal fun WidgetFace.draw(kind: WidgetKind, snapshot: WidgetSnapshot, tile: String?): Boolean {
   val data = { name: String -> snapshot.section(name) }
@@ -26,7 +31,7 @@ internal fun WidgetFace.draw(kind: WidgetKind, snapshot: WidgetSnapshot, tile: S
       val section = data("quickAddSmall") ?: return false
       val tiles = section.optJSONArray("categories").objects()
       if (design == 'S' || tiles.isEmpty()) quickAdd(section, snapshot)
-      else quickCategories(section, tiles, snapshot)
+      else quickCategories(tiles, snapshot)
     }
     WidgetKind.TODAY -> today(data("today") ?: return false, snapshot)
     WidgetKind.WAYS_TO_ADD -> waysToAdd(snapshot)
@@ -88,10 +93,9 @@ internal fun WidgetFace.setup(art: String, label: String) {
 
 /** The way in to Pro, over the widget it opens. */
 internal fun WidgetFace.unlock(label: String) {
-  // A strip one cell high is drawn small, but this is to be read like on any other.
-  val grown = max(1f, 0.9f / scale)
-  val length = min(measure(label, 14f * grown), width - 70 * grown)
-  val pill = square(width / 2, height / 2, length + 46 * grown, 38f * grown)
+  val grown = growthOnStrip(measure(label, 14f) + 46)
+  val length = min(measure(label, 14f * grown), width - 24 - 46 * grown)
+  val pill = centred(width / 2, height / 2, length + 46 * grown, 38f * grown)
   box(pill, 19f * grown, style.accent)
   lock(pill.left + 21 * grown, pill.centerY(), 13f * grown, style.onAccent)
   text(
@@ -99,21 +103,20 @@ internal fun WidgetFace.unlock(label: String) {
     isBold = true, room = length + 1)
 }
 
-private fun square(x: Float, y: Float, width: Float, height: Float) =
-  RectF(x - width / 2, y - height / 2, x + width / 2, y + height / 2)
-
 // Buttons
 
 /**
  * Add an income or an expense: a plus and a minus, in the colors the app gives the
  * two. The expense, which people come for, is the one filled in.
  */
-private fun WidgetFace.entryButton(area: RectF, isIncome: Boolean, name: String, url: String) {
+private fun WidgetFace.entryButton(area: RectF, isIncome: Boolean, snapshot: WidgetSnapshot) {
   box(area, area.height() / 2, if (isIncome) style.wash(style.good) else style.accent)
   plus(
     area.centerX(), area.centerY(), 15f, if (isIncome) style.good else style.onAccent,
     isMinus = !isIncome)
-  taps += Tap(area, name, url = url)
+  taps +=
+    if (isIncome) Tap(area, snapshot.string("income", "Income"), url = INCOME_URL)
+    else Tap(area, snapshot.string("expense", "Expense"), url = EXPENSE_URL)
 }
 
 private fun WidgetFace.monthlySpend(data: JSONObject, snapshot: WidgetSnapshot) {
@@ -130,12 +133,9 @@ private fun WidgetFace.monthlySpend(data: JSONObject, snapshot: WidgetSnapshot) 
   headline(
     data.text("monthLabel"), data.text("expenseLabel"), data.text("timeEquivalentLabel"),
     room = left - PADDING - 12)
+  entryButton(RectF(left, PADDING, left + size, PADDING + size), isIncome = true, snapshot)
   entryButton(
-    RectF(left, PADDING, left + size, PADDING + size), true, snapshot.string("income", "Income"),
-    data.text("incomeUrl"))
-  entryButton(
-    RectF(left + size + 8, PADDING, width - PADDING, PADDING + size), false,
-    snapshot.string("expense", "Expense"), data.text("expenseUrl"))
+    RectF(left + size + 8, PADDING, width - PADDING, PADDING + size), isIncome = false, snapshot)
 }
 
 private fun WidgetFace.quickAdd(data: JSONObject, snapshot: WidgetSnapshot) {
@@ -144,41 +144,39 @@ private fun WidgetFace.quickAdd(data: JSONObject, snapshot: WidgetSnapshot) {
   headline(
     data.text("monthLabel"), data.text("expenseLabel"), data.text("timeEquivalentLabel"), size = 28f)
   val half = (width - PADDING * 2 - 8) / 2
+  entryButton(RectF(PADDING, top, PADDING + half, top + high), isIncome = true, snapshot)
   entryButton(
-    RectF(PADDING, top, PADDING + half, top + high), true, snapshot.string("income", "Income"),
-    data.text("incomeUrl"))
-  entryButton(
-    RectF(width - PADDING - half, top, width - PADDING, top + high), false,
-    snapshot.string("expense", "Expense"), data.text("expenseUrl"))
+    RectF(width - PADDING - half, top, width - PADDING, top + high), isIncome = false, snapshot)
 }
+
+/** How far tiles stand from the widget's edge, and from each other. */
+private const val TILE_EDGE = 12f
+private const val TILE_GAP = 8f
+
+/** What each of [count] tiles in a row or a column takes of the widget's [side]. */
+private fun tileSide(side: Float, count: Int) = (side - TILE_EDGE * 2 - TILE_GAP * (count - 1)) / count
 
 /** Rounded tiles filling the widget, [columns] to a row, or wider in a last row with fewer. */
 private fun WidgetFace.tiles(count: Int, columns: Int, tile: (Int, RectF) -> Unit) {
-  val gap = 8f
-  val edge = 12f
-  val rows = ceil(count / columns.toFloat()).toInt()
-  val down = (height - edge * 2 - gap * (rows - 1)) / rows
+  val down = tileSide(height, ceil(count / columns.toFloat()).toInt())
   repeat(count) { index ->
-    val inRow = min(columns, count - index / columns * columns)
-    val across = (width - edge * 2 - gap * (inRow - 1)) / inRow
-    val left = edge + (index % columns) * (across + gap)
-    val top = edge + (index / columns) * (down + gap)
+    val across = tileSide(width, min(columns, count - index / columns * columns))
+    val left = TILE_EDGE + (index % columns) * (across + TILE_GAP)
+    val top = TILE_EDGE + (index / columns) * (down + TILE_GAP)
     tile(index, RectF(left, top, left + across, top + down))
   }
 }
 
-private fun WidgetFace.quickCategories(
-  data: JSONObject, categories: List<JSONObject>, snapshot: WidgetSnapshot,
-) {
+private fun WidgetFace.quickCategories(categories: List<JSONObject>, snapshot: WidgetSnapshot) {
   val shown = categories.take(7)
   // One more tile than there are categories: the last adds to any of them. They
   // fill the widget however few they are, in two rows from the fifth on.
   val count = shown.size + 1
   val isRow = count <= 4
   val columns = if (isRow) count else (count + 1) / 2
-  val room = (width - 24 - 8 * (columns - 1)) / columns - 6
+  val room = tileSide(width, columns) - 6
   val names =
-    max(10f, nameSize(shown.map { it.text("name") }, room, isBold = false, most = if (isRow) 13f else 11.5f))
+    max(10f, nameSize(shown.map { it.text("name") }, room, most = if (isRow) 13f else 11.5f))
   val size = if (isRow) 38f else 28f
   tiles(count, columns) { index, area ->
     when {
@@ -195,7 +193,7 @@ private fun WidgetFace.quickCategories(
       else -> {
         box(area, 15f, style.accent)
         plus(area.centerX(), area.centerY(), 17f, style.onAccent)
-        taps += Tap(area, snapshot.string("expense", "Expense"), url = data.text("expenseUrl"))
+        taps += Tap(area, snapshot.string("expense", "Expense"), url = EXPENSE_URL)
       }
     }
   }
@@ -204,6 +202,13 @@ private fun WidgetFace.quickCategories(
 /** Its tiles are side by side where it is a strip, whatever its size: down to one cell high. */
 internal val WidgetFace.isStrip
   get() = width > height * 1.6f
+
+/**
+ * How much larger something [length] long is drawn on a strip: one a cell high is
+ * drawn small, and this is to be read like on any other widget, if it has the room.
+ */
+internal fun WidgetFace.growthOnStrip(length: Float): Float =
+  if (isStrip) (0.9f / scale).coerceIn(1f, max(1f, (width - 24) / length)) else 1f
 
 private fun WidgetFace.waysToAdd(snapshot: WidgetSnapshot) {
   val ways =
@@ -214,17 +219,16 @@ private fun WidgetFace.waysToAdd(snapshot: WidgetSnapshot) {
       Triple(snapshot.string("split", "Split"), "add-split-notes.png", "split"),
     )
   val columns = if (isStrip) 4 else 2
-  val room = (width - 24 - 8 * (columns - 1)) / columns - 8
+  val across = tileSide(width, columns)
+  val down = tileSide(height, 4 / columns)
+  val size = min(across * 0.64f, down * 0.5f)
+  // A strip one cell high is drawn small, so its words are larger to be read: as
+  // large as a tile has room for under its picture.
+  val most = if (isStrip || down > 90) max(14f, 13f / scale) else 11.5f
+  val words =
+    nameSize(ways.map { it.first }, across - 8, most = min(most, (down - size - 9) / line(1f)))
   tiles(4, columns) { index, area ->
     val (name, art, action) = ways[index]
-    val size = min(area.width() * 0.64f, area.height() * 0.5f)
-    // A strip one cell high is drawn small, so its words are larger to be read:
-    // as large as the tile has room for under its picture.
-    val most = if (columns == 4 || area.height() > 90) max(14f, 13f / scale) else 11.5f
-    val words =
-      nameSize(
-        ways.map { it.first }, room, isBold = false,
-        most = min(most, (area.height() - size - 9) / line(1f)))
     val top = area.centerY() - (size + line(words) + 3) / 2
     box(area, 17f, style.tile)
     picture(art, area.centerX(), top + size / 2, size)
@@ -242,7 +246,7 @@ private fun WidgetFace.today(data: JSONObject, snapshot: WidgetSnapshot) {
   headline(
     data.text("title"), data.text("amountLabel"), data.text("timeLabel"),
     labelRoom = width - PADDING * 2 - 30 - markRoom, gap = 6f)
-  val button = square(width - 25, 25f, 30f, 30f)
+  val button = centred(width - 25, 25f, 30f)
   box(button, 15f, style.accent)
   plus(button.centerX(), button.centerY(), 11f, style.onAccent)
   // Up to the corner, so that it is as easy to hit as any button.
@@ -255,10 +259,6 @@ private fun WidgetFace.today(data: JSONObject, snapshot: WidgetSnapshot) {
     if (data.optBoolean("isOver")) style.over else style.accent)
   text(usual, PADDING, top, 12f, style.soft)
 }
-
-/** Whether a day of the week is today: an older app only marked the one it was then. */
-private fun JSONObject.isOn(today: String) =
-  if (text("dayKey").isEmpty()) optBoolean("isToday") else text("dayKey") == today
 
 private fun WidgetFace.weekly(data: JSONObject, today: String) {
   val column = 108f
@@ -274,7 +274,7 @@ private fun WidgetFace.weekly(data: JSONObject, today: String) {
   val reach = foot - PADDING - 17
   // Today's bar carries its amount, and so does the highest one, unless its
   // amount would run into today's beside it.
-  val current = days.indexOfFirst { it.isOn(today) }
+  val current = days.indexOfFirst { it.text("dayKey") == today }
   val peak = amounts.indexOf(most)
   val isPeakClear =
     current < 0 || abs(peak - current) > 1 || reach * (most - amounts[current]) / most > 14
@@ -332,7 +332,6 @@ private fun WidgetFace.monthTitle(name: String, total: String) {
 }
 
 private fun WidgetFace.calendar(data: JSONObject, today: String) {
-  // An older app wrote no month without its year, and no levels.
   monthTitle(data.text("monthName").ifEmpty { data.text("monthLabel") }, data.text("expenseLabel"))
   val days = data.optJSONArray("days").objects()
   monthGrid(
@@ -397,8 +396,7 @@ private fun WidgetFace.topCategories(data: JSONObject) {
   val gap = 3f
   val widths = blockWidths(items.map { it.number("share") }, width - PADDING * 2 - gap * (items.size - 1))
   val top = if (isLarge) 88f else height - PADDING - 64 - max(0f, (height - 170) * 0.3f)
-  val high = height - PADDING - 20 - top
-  val bottom = if (isLarge) top + 44 else top + high
+  val bottom = if (isLarge) top + 44 else height - PADDING - 20
   var x = PADDING
   items.forEachIndexed { index, item ->
     val across = widths[index]
@@ -553,8 +551,12 @@ private fun WidgetFace.savingsHistory(data: JSONObject) {
     val left = PADDING + index * (across + gap)
     if (month.optBoolean("hasActivity")) {
       val tall = max(least, room * abs(value) / span)
-      val area = if (value >= 0) RectF(left, zero - tall, left + across, zero) else RectF(left, zero, left + across, zero + tall)
-      box(area, min(9f, tall / 2), if (value < 0) style.over else if (isLast) style.good else style.good.fade(0.38f))
+      val area =
+        if (value >= 0) RectF(left, zero - tall, left + across, zero)
+        else RectF(left, zero, left + across, zero + tall)
+      val color =
+        if (value < 0) style.over else if (isLast) style.good else style.good.fade(0.38f)
+      box(area, min(9f, tall / 2), color)
       text(
         month.text("savedLabel"), left, if (value >= 0) area.top - 17 else area.bottom + 3, 11.5f,
         if (isLast) style.ink else style.soft, isBold = true, room = across, align = Align.CENTER,
@@ -608,7 +610,9 @@ private fun WidgetFace.budgetBreakdown(data: JSONObject) {
       item.text("leftLabel").ifEmpty { "${item.text("spentLabel")} / ${item.text("budgetedLabel")}" }
     val length = min(measure(label, 12.5f, isBold = false) + 1, 130f)
     text(item.text("name"), left, y - 17, 14f, style.ink, room = width - PADDING - left - length - 8)
-    text(label, width - PADDING - length, y - 16, 12.5f, if (isOver) style.over else style.soft, room = length)
+    text(
+      label, width - PADDING - length, y - 16, 12.5f, if (isOver) style.over else style.soft,
+      room = length, align = Align.END)
     // One with nothing budgeted has no ratio to be over by.
     bar(
       RectF(left, y + 5, width - PADDING, y + 14), if (isOver) 1f else item.number("usageRatio"),
@@ -721,7 +725,7 @@ private fun WidgetFace.billsMonth(data: JSONObject, today: String) {
 
 private fun WidgetFace.goal(data: JSONObject) {
   val onPhoto = photo(data.text("cover"))
-  val ink = if (onPhoto) -1 else style.ink
+  val ink = if (onPhoto) Color.WHITE else style.ink
   val isSmall = design == 'S'
   if (!onPhoto) {
     val size = if (isSmall) 40f else 46f
@@ -729,12 +733,9 @@ private fun WidgetFace.goal(data: JSONObject) {
       data.text("icon"), data.text("emoji").ifEmpty { "🎯" }, PADDING + size / 2, PADDING + size / 2, size)
   }
   val area = RectF(PADDING, height - PADDING - 9, width - PADDING, height - PADDING)
-  box(area, 4.5f, if (onPhoto) (-1).fade(0.34f) else style.track)
-  val share = data.number("ratio").coerceIn(0f, 1f)
-  if (share > 0) {
-    val end = area.left + max(9f, area.width() * share)
-    box(RectF(area.left, area.top, end, area.bottom), 4.5f, if (onPhoto) -1 else style.accent)
-  }
+  bar(
+    area, data.number("ratio"), if (onPhoto) Color.WHITE else style.accent,
+    track = if (onPhoto) Color.WHITE.fade(0.34f) else style.track)
   val left = data.text("leftLabel")
   if (isSmall) {
     val under = area.top - 8 - line(13.5f)
@@ -745,12 +746,15 @@ private fun WidgetFace.goal(data: JSONObject) {
     text(
       data.text("name"), PADDING, area.top - 8 - line(24f), 24f, ink, isBold = true,
       room = width - PADDING * 2 - length - 10)
-    text(left, width - PADDING - length - 1, area.top - 6 - line(18f), 16f, ink, isBold = true, room = length + 1)
+    text(
+      left, width - PADDING - length - 1, area.top - 6 - line(18f), 16f, ink, isBold = true,
+      room = length + 1, align = Align.END)
   }
 }
 
 private fun WidgetFace.priceInHours(data: JSONObject) {
-  text(data.text("titleLabel"), PADDING, PADDING, 13.5f, style.soft)
+  text(
+    data.text("titleLabel"), PADDING, PADDING, 13.5f, style.soft, room = width - PADDING * 2 - markRoom)
   val rows = data.optJSONArray("rows").objects().take(4)
   val top = PADDING + 22
   val step = (height - PADDING + 2 - top) / max(rows.size, 1)

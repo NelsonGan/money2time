@@ -141,21 +141,17 @@ enum SnapshotWidget: String {
   /// Where a tap that is not on a button goes.
   func link(_ snapshot: WidgetSnapshot, family: WidgetFamily) -> String {
     // The round Lock Screen one is a single button.
-    if case .accessoryCircular = family, self == .quickAdd {
-      return "money2time://quick-add?type=expense"
-    }
+    if case .accessoryCircular = family, self == .quickAdd { return EntryLink.expense }
     switch self {
     case .scanReceipt: return "money2time://add?action=scan"
     case .monthlySpend, .quickAdd, .today, .calendar, .moneyChick: return "money2time://calendar"
     case .waysToAdd: return "money2time://add?action=quick"
-    case .priceInHours: return snapshot.priceInHours?.url ?? "money2time://hourly-value"
-    case .workDays: return snapshot.workDays?.url ?? "money2time://hourly-value"
+    case .priceInHours, .workDays: return "money2time://hourly-value"
     case .weekly, .topCategories, .monthOverview:
       return "money2time://insights?focus=expense_breakdown"
     case .savingsRate, .savingsHistory: return "money2time://insights?focus=savings_rate"
-    case .budget: return snapshot.budgetRing?.budgetUrl ?? "money2time://budget"
-    case .budgetBreakdown: return snapshot.budgetBreakdown?.budgetUrl ?? "money2time://budget"
-    case .upcomingBills: return snapshot.upcomingBills?.url ?? "money2time://recurring"
+    case .budget, .budgetBreakdown: return "money2time://budget"
+    case .upcomingBills: return "money2time://recurring"
     case .goal: return snapshot.goal?.url ?? "money2time://goals"
     }
   }
@@ -170,13 +166,11 @@ struct WidgetFace: View {
   let snapshot: WidgetSnapshot
   let family: WidgetFamily
   var tile: String?
-  var isInteractive = true
   let style: WidgetStyle
 
   var body: some View {
     let isSmall = family == .systemSmall
     let isLarge = family == .systemLarge
-    let expenseUrl = snapshot.quickAdd?.expenseUrl ?? "money2time://quick-add?type=expense"
     switch widget {
     case .monthlySpend:
       if let data = snapshot.monthly {
@@ -197,7 +191,7 @@ struct WidgetFace: View {
       }
     case .today:
       if let data = snapshot.today {
-        TodayView(data: data, expenseUrl: expenseUrl, strings: snapshot.strings, style: style)
+        TodayView(data: data, strings: snapshot.strings, style: style)
       } else {
         needsApp
       }
@@ -283,8 +277,7 @@ struct WidgetFace: View {
       }
     case .monthOverview:
       if let data = snapshot.monthOverview {
-        MonthOverviewView(
-          data: data, selected: tile, isInteractive: isInteractive, style: style)
+        MonthOverviewView(data: data, selected: tile, style: style)
       } else {
         needsApp
       }
@@ -357,19 +350,19 @@ struct LockedView<Preview: View>: View {
 
   var body: some View {
     ZStack {
-      preview.blur(radius: 7).opacity(0.55).accessibilityHidden(true)
+      preview.disabled(true).blur(radius: 7).opacity(0.55).accessibilityHidden(true)
       HStack(spacing: 6) {
         Image(systemName: "lock.fill").font(.system(size: 12, weight: .bold))
         Text(label)
           .font(.system(size: 14, weight: .bold, design: .rounded))
           .lineLimit(1)
-          .minimumScaleFactor(0.7)
+          .minimumScaleFactor(0.6)
       }
       .foregroundStyle(style.onButton)
       .padding(.horizontal, 14)
       .frame(height: 38)
       .background(style.button, in: Capsule())
-      .padding(.horizontal, 12)
+      .padding(.horizontal, 8)
     }
   }
 }
@@ -421,11 +414,7 @@ struct SnapshotWidgetScene: View {
 
   private var link: URL? {
     guard let snapshot = entry.snapshot else { return nil }
-    if isLocked {
-      return URL(
-        string: snapshot.proUnlockUrlByWidgetId[widget.id]
-          ?? "money2time://pro?source=widget_\(widget.id)")
-    }
+    if isLocked { return URL(string: "money2time://pro?source=widget_\(widget.id)") }
     return URL(string: widgetLink(widget.link(snapshot, family: family), from: widget.id))
   }
 
@@ -449,7 +438,7 @@ struct SnapshotWidgetScene: View {
           LockedView(label: snapshot.strings?.unlock ?? "Unlock Pro", style: style) {
             WidgetFace(
               widget: widget, snapshot: WidgetStore.gallerySnapshot() ?? snapshot, family: family,
-              isInteractive: false, style: style)
+              style: style)
           }
         } else {
           WidgetFace(

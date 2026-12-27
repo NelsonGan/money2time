@@ -159,7 +159,7 @@ struct BudgetRingView: View {
         WidgetFigure(
           text: data.remainingLabel, size: 25, color: data.isOver ? style.over : nil,
           style: style)
-        WidgetCaption(text: data.leftWord ?? data.captionLabel, size: 12, style: style)
+        WidgetCaption(text: data.leftWord ?? data.captionLabel ?? "", size: 12, style: style)
       }
     }
     .padding(14)
@@ -171,6 +171,11 @@ struct BudgetLine: View {
   let line: BudgetLineData
   let style: WidgetStyle
 
+  private var label: String {
+    line.leftLabel
+      ?? [line.spentLabel, line.budgetedLabel].compactMap { $0 }.joined(separator: " / ")
+  }
+
   var body: some View {
     HStack(spacing: 10) {
       WidgetIcon(icon: line.icon, emoji: line.emoji, size: 32, style: style)
@@ -180,7 +185,7 @@ struct BudgetLine: View {
             .font(.system(size: 14, weight: .semibold, design: .rounded))
             .foregroundStyle(style.ink)
           Spacer(minLength: 0)
-          Text(line.leftLabel ?? "\(line.spentLabel) / \(line.budgetedLabel)")
+          Text(label)
             .font(.system(size: 12.5, weight: .semibold, design: .rounded))
             .foregroundStyle(line.isOver ? style.over : style.soft)
             .layoutPriority(1)
@@ -505,7 +510,7 @@ struct TopCategoriesView: View {
 
   /// Each block by its share, none too narrow for its picture: those that
   /// would be take the least there is, and the rest share what is left.
-  static func widths(_ shares: [Double], in total: CGFloat) -> [CGFloat] {
+  private static func widths(_ shares: [Double], in total: CGFloat) -> [CGFloat] {
     let least = min(34, total / CGFloat(max(shares.count, 1)))
     var isNarrow = shares.map { _ in false }
     var perShare: CGFloat = 0
@@ -546,9 +551,9 @@ struct ShowOverviewTileIntent: AppIntent {
 struct MonthOverviewView: View {
   let data: MonthOverviewData
   let selected: String?
-  /// False behind the Pro lock, where a tap opens the paywall instead.
-  var isInteractive = true
   let style: WidgetStyle
+  /// False behind the Pro lock, as for `WidgetTap`.
+  @Environment(\.isEnabled) private var isEnabled
 
   private func color(_ key: String) -> Color {
     switch key {
@@ -567,7 +572,7 @@ struct MonthOverviewView: View {
               _, tile in
               let face = OverviewTile(
                 tile: tile, isOn: tile.key == current?.key, color: color(tile.key), style: style)
-              if isInteractive {
+              if isEnabled {
                 Button(intent: ShowOverviewTileIntent(tile.key)) { face }.buttonStyle(.plain)
               } else {
                 face
@@ -653,18 +658,10 @@ struct GoalView: View {
           WidgetFigure(text: data.leftLabel, size: 16, color: text, style: style)
         }
       }
-      GeometryReader { geo in
-        ZStack(alignment: .leading) {
-          Capsule().fill(onPhoto ? .white.opacity(0.34) : style.track)
-          if data.ratio > 0 {
-            Capsule().fill(onPhoto ? .white : style.accent)
-              .frame(width: max(9, geo.size.width * CGFloat(min(data.ratio, 1))))
-              .widgetAccentable()
-          }
-        }
-      }
-      .frame(height: 9)
-      .padding(.top, 8)
+      WidgetBar(
+        ratio: data.ratio, color: onPhoto ? .white : style.accent, height: 9,
+        track: onPhoto ? .white.opacity(0.34) : nil, style: style)
+        .padding(.top, 8)
     }
     .padding(16)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -677,6 +674,7 @@ struct GoalView: View {
 struct PriceInHoursView: View {
   let data: PriceInHoursData
   let style: WidgetStyle
+  @Environment(\.markRoom) private var markRoom
 
   /// One size for every row, small enough for the longest of them.
   private func scale(in room: CGFloat) -> CGFloat {
@@ -691,7 +689,7 @@ struct PriceInHoursView: View {
     GeometryReader { geo in
       let scale = scale(in: geo.size.width)
       VStack(alignment: .leading, spacing: 0) {
-        WidgetLabel(text: data.titleLabel, style: style)
+        WidgetLabel(text: data.titleLabel, style: style).padding(.trailing, markRoom)
         Spacer(minLength: 4)
         ForEach(Array(data.rows.enumerated()), id: \.offset) { index, row in
           if index > 0 { Spacer(minLength: 0) }

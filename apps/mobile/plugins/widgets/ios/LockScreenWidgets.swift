@@ -1,4 +1,3 @@
-import AppIntents
 import SwiftUI
 import WidgetKit
 
@@ -15,7 +14,7 @@ struct TodayAccessoryView: View {
   var body: some View {
     switch family {
     case .accessoryInline:
-      Text("\(data.title) \(data.amountLabel)").privacySensitive()
+      Text("\(data.title) \(data.amountLabel)\(isMarked ? " · PRO" : "")").privacySensitive()
     case .accessoryCircular:
       ZStack {
         AccessoryWidgetBackground()
@@ -133,9 +132,7 @@ struct GlyphAccessoryView: View {
 struct AddExpenseControl: ControlWidget {
   var body: some ControlWidgetConfiguration {
     StaticControlConfiguration(kind: "Money2TimeAddExpenseControl") {
-      ControlWidgetButton(
-        action: OpenMoney2TimeIntent("money2time://quick-add?type=expense&from=control")
-      ) {
+      ControlWidgetButton(action: OpenMoney2TimeIntent("\(EntryLink.expense)&from=control")) {
         Label("Add Expense", systemImage: "plus")
       }
     }

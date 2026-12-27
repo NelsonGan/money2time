@@ -1015,7 +1015,6 @@ struct LogCardPaymentIntent: AppIntent {
 
 const NEW_TRANSACTION_INTENT_SWIFT = `import AppIntents
 import Foundation
-import UIKit
 
 /// Mode B: opens whichever entry flow the user chose in Auto-log settings, by
 /// deep link — so the app's existing add-action dispatcher does the work and no

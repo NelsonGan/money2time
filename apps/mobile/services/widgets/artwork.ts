@@ -3,7 +3,7 @@ import { classifyCategoryIcon } from '~/constants/categoryIcons';
 /**
  * The pictures a snapshot names. A widget draws files, not the app's own
  * components, so the app writes each one it needs beside the snapshot
- * (services/widgetArtwork.ts), under the name given here.
+ * (services/widgetArtwork.native.ts), under the name given here.
  */
 export interface WidgetArtwork {
   /** The file's name, e.g. `icon-meal.png`. The same picture always has the same name. */

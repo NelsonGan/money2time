@@ -4,18 +4,14 @@ import { weekdayColumnIndex } from '~/features/calendar/lib/calendarBuild';
 import { I18n } from '~/lib/i18n';
 import type { Album, Category, MonthCycleInput, UserSettings } from '~/types';
 import { MASKED_AMOUNT } from '~/utils/amountMask';
-import { dateFormat } from '~/utils/dateFormat';
+import { resolveCategoryIcon } from '~/utils/categoryIcons';
 import {
   addFinancialMonths,
   financialMonthDayKeys,
   financialMonthKeyForDate,
   financialMonthStartDate,
 } from '~/utils/financialMonth';
-import {
-  dateFromDayKeyLocal,
-  formatCompactCurrency,
-  normalizeMoneyAmount,
-} from '~/utils/formatters';
+import { formatCompactCurrency, normalizeMoneyAmount } from '~/utils/formatters';
 import { addDaysToDayKey } from '~/utils/recurringRules';
 
 import type { WidgetArtworkList } from './artwork';
@@ -160,15 +156,12 @@ function monthCaption(amount: number, day: WidgetDay): string {
 
 /** The month's own figure, which Monthly Spend and Quick Add both open with. */
 export function monthHeadline(day: WidgetDay) {
-  const { sums, settings, money, monthKey, hourlyRate } = day;
-  const expenseAmount = sums.expenseIn(monthKey);
+  const { sums, settings, money, monthKey } = day;
+  const spent = sums.expenseIn(monthKey);
   return {
-    monthKey,
     monthLabel: monthName(monthKey, settings.locale),
-    expenseAmount,
-    expenseLabel: figureMoney(expenseAmount, money),
-    timeEquivalentLabel: monthCaption(expenseAmount, day),
-    hasHourlyRate: hourlyRate > 0,
+    expenseLabel: figureMoney(spent, money),
+    timeEquivalentLabel: monthCaption(spent, day),
   };
 }
 
@@ -197,7 +190,7 @@ export const USUAL_DAYS_BACK = 60;
  * not over empty days, which mean nothing was logged more often than nothing
  * was spent. Null until there are enough of them.
  */
-export function usualDay({ sums, dayKey }: WidgetDay): number | null {
+function usualDay({ sums, dayKey }: WidgetDay): number | null {
   const from = addDaysToDayKey(dayKey, -USUAL_DAYS_BACK);
   const amounts = [...sums.expenseDays()]
     .filter(([day, amount]) => amount > 0 && day >= from && day < dayKey)
@@ -217,7 +210,6 @@ export function buildToday(day: WidgetDay) {
   const hours = hoursUnder(amount, day);
   return {
     title: I18n.t('common.today'),
-    amount,
     amountLabel: figureMoney(amount, money),
     /** "RM42", for the ring on the Lock Screen. */
     shortLabel: money.isHidden
@@ -247,16 +239,14 @@ export function buildWeeklyExpense({ sums, settings, money, dayKey }: WidgetDay)
       amount,
       /** Compact and without a symbol, to fit over a bar ("42", "1.2K"). */
       barLabel: shortAmount(amount, money),
-      isToday: key === dayKey,
     };
   });
-  const totalAmount = normalizeMoneyAmount(days.reduce((sum, { amount }) => sum + amount, 0));
-  const averageAmount = normalizeMoneyAmount(totalAmount / 7);
+  const total = days.reduce((sum, { amount }) => sum + amount, 0);
+  const averageAmount = normalizeMoneyAmount(total / 7);
   return {
     titleLabel: I18n.t('news.showcase.past_7_days'),
     days,
-    totalAmount,
-    totalLabel: figureMoney(totalAmount, money),
+    totalLabel: figureMoney(total, money),
     maxAmount: Math.max(0, ...days.map(({ amount }) => amount)),
     averageAmount,
     averageLabel: I18n.t('widgets.a_day', {
@@ -287,13 +277,7 @@ export function buildCalendarMonth(month: WidgetMonth) {
     .sort((a, b) => a - b);
   const levelOf = (amount: number) =>
     amount > 0 ? Math.ceil(((amounts.indexOf(amount) + 1) / amounts.length) * 4) : 0;
-  const totalExpense = sums.expenseIn(monthKey);
-  const totalIncome = sums.incomeIn(monthKey);
   return {
-    monthKey,
-    monthLabel: dateFormat({ month: 'long', year: 'numeric' }, settings.locale).format(
-      dateFromDayKeyLocal(monthDays[0]!),
-    ),
     monthName: monthName(monthKey, settings.locale),
     weekdayLabels: weekdayLetters(month),
     leadingSpacers: weekdayColumnIndex(monthDays[0]!, settings.weekStartsOn ?? 1),
@@ -303,17 +287,13 @@ export function buildCalendarMonth(month: WidgetMonth) {
       return {
         dayKey: key,
         dayNumber: Number(key.slice(8, 10)),
-        income,
-        expense,
         /** Only whether there is any: a widget marks the day with a dot. */
         incomeLabel: income > 0 ? shortAmount(income, money) || MASKED_AMOUNT : '',
         expenseLabel: shortAmount(expense, money),
         level: levelOf(expense),
       };
     }),
-    totalIncome,
-    totalExpense,
-    expenseLabel: figureMoney(totalExpense, money),
+    expenseLabel: figureMoney(sums.expenseIn(monthKey), money),
   };
 }
 
@@ -324,6 +304,7 @@ type WidgetCategory = Pick<Category, 'id' | 'parentId' | 'name' | 'icon'> &
 
 export interface CategoryBook {
   categories: readonly WidgetCategory[];
+  categoryById: ReadonlyMap<string, WidgetCategory>;
   albums: readonly Pick<Album, 'id' | 'name' | 'icon'>[];
   artwork: WidgetArtworkList;
 }
@@ -335,7 +316,6 @@ const MOST_LINES = 6;
 export function buildTopCategories(month: WidgetMonth, book: CategoryBook) {
   const { sums, settings, money, monthKey } = month;
   const total = sums.expenseIn(monthKey);
-  const categoryById = new Map(book.categories.map((category) => [category.id, category]));
   const albumById = new Map(book.albums.map((album) => [album.id, album]));
   const lines = [...sums.linesIn(monthKey)]
     .filter(([, amount]) => amount > 0)
@@ -346,7 +326,7 @@ export function buildTopCategories(month: WidgetMonth, book: CategoryBook) {
         const emoji = categoryIconToEmoji(album.icon) || albumInitial(album.name);
         return { name: album.name, iconValue: album.icon, emoji, amount };
       }
-      const category = categoryById.get(id);
+      const category = book.categoryById.get(id);
       if (!category) return { name: '', iconValue: null, emoji: '', amount };
       const emoji = categoryIconToEmoji(category.icon);
       return { name: category.name, iconValue: category.icon, emoji, amount };
@@ -386,7 +366,6 @@ export function buildTopCategories(month: WidgetMonth, book: CategoryBook) {
 export function quickCategories(
   uses: ReadonlyMap<string, number>,
   book: CategoryBook,
-  urlOf: (categoryId: string) => string,
   pickedIds: readonly string[],
 ) {
   const picked = pickedCategories(book.categories, pickedIds);
@@ -399,13 +378,12 @@ export function quickCategories(
           // A sort keeps the order of those used as often: the user's own.
           .sort((a, b) => usesOf(b.id) - usesOf(a.id));
   return shown.slice(0, MOST_QUICK_CATEGORIES).map(({ id, name, icon, parentId }) => {
-    // One inside another shows that one's icon until it has its own.
-    const ownIcon = icon || book.categories.find((parent) => parent.id === parentId)?.icon;
+    const shownIcon = resolveCategoryIcon(icon, book.categoryById.get(parentId ?? '')?.icon);
     return {
       name,
-      emoji: categoryIconToEmoji(ownIcon),
-      icon: book.artwork.icon(ownIcon),
-      url: urlOf(id),
+      emoji: categoryIconToEmoji(shownIcon),
+      icon: book.artwork.icon(shownIcon),
+      url: `money2time://quick-add?type=expense&category=${encodeURIComponent(id)}`,
     };
   });
 }

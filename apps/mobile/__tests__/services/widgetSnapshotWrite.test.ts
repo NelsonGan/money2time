@@ -4,10 +4,10 @@ import { writeWidgetArtwork } from '~/services/widgetArtwork';
 import {
   handedOver,
   isHandedOver,
-  type Money2TimeWidgetSnapshot,
   writeMoney2TimeWidgetSnapshot,
   writeWidgetGallery,
 } from '~/services/widgetSnapshot';
+import type { Money2TimeWidgetSnapshot } from '~/services/widgetSnapshot.shared';
 import type { UserSettings } from '~/types';
 
 const mockStored = new Map<string, string>();
@@ -21,7 +21,6 @@ jest.mock('react-native', () => ({
       reloadAll: jest.fn(async () => {}),
     },
   },
-  Platform: { OS: 'ios' },
 }));
 jest.mock('@react-native-async-storage/async-storage', () => ({
   getItem: async (key: string) => mockStored.get(key) ?? null,
@@ -37,7 +36,7 @@ jest.mock('~/services/otaUpdates', () => ({
 }));
 jest.mock('~/services/widgetArtwork', () => ({ writeWidgetArtwork: jest.fn(async () => false) }));
 jest.mock('~/services/widgetSnapshot.shared', () => ({
-  buildSampleWidgetSnapshot: () => ({ schemaVersion: 3, artwork: [] }),
+  buildSampleWidgetSnapshot: () => ({ artwork: [] }),
 }));
 
 const { writeSnapshot, writeGallery, reloadAll } = NativeModules.Money2TimeWidget;
@@ -50,12 +49,12 @@ beforeEach(() => {
 
 describe('writeMoney2TimeWidgetSnapshot', () => {
   const artwork = [{ name: 'icon-meal.png', kind: 'icon', ref: 'meal' }];
-  const snapshot = { schemaVersion: 3, frames: [], artwork } as unknown as Money2TimeWidgetSnapshot;
+  const snapshot = { isPro: true, frames: [], artwork } as unknown as Money2TimeWidgetSnapshot;
 
   it('hands over the figures without waiting for a picture that never comes', async () => {
     pictures.mockReturnValueOnce(new Promise(() => {}));
     void writeMoney2TimeWidgetSnapshot(snapshot);
-    expect(writeSnapshot).toHaveBeenCalledWith('{"schemaVersion":3,"frames":[]}');
+    expect(writeSnapshot).toHaveBeenCalledWith('{"isPro":true,"frames":[]}');
     await Promise.resolve();
     expect(pictures).toHaveBeenCalledTimes(1);
   });
@@ -78,9 +77,8 @@ describe('writeMoney2TimeWidgetSnapshot', () => {
 });
 
 describe('isHandedOver', () => {
-  const snapshot = (spent: string, frames: string[], generatedAt = '') =>
+  const snapshot = (spent: string, frames: string[]) =>
     ({
-      generatedAt,
       today: { amountLabel: spent },
       frames: frames.map((dayKey) => ({ dayKey })),
       artwork: frames.map((name) => ({ name })),
@@ -88,7 +86,7 @@ describe('isHandedOver', () => {
   const left = handedOver(snapshot('$20', ['2026-12-28']), 0);
 
   it('leaves the widgets the coming days while the app is open and nothing has changed', () => {
-    expect(isHandedOver(left, handedOver(snapshot('$20', [], 'later'), 1), false)).toBe(true);
+    expect(isHandedOver(left, handedOver(snapshot('$20', []), 1), false)).toBe(true);
     expect(isHandedOver(left, handedOver(snapshot('$25', []), 1), false)).toBe(false);
     expect(isHandedOver(null, left, true)).toBe(false);
     // However long it stays open.

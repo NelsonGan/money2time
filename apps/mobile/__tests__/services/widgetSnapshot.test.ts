@@ -1,8 +1,7 @@
+import { buildSavingsIncludePredicate } from '~/features/insights/insightsFilterModes';
 import { NO_REIMBURSEMENT } from '~/features/reimbursements/lib/reimbursementMath';
-import { WIDGET_IDS } from '~/services/widgetRegistry';
 import {
   buildMoney2TimeWidgetSnapshot,
-  buildSavingsIncludePredicate,
   parseSavingsExclusions,
 } from '~/services/widgetSnapshot.shared';
 import type { PeriodBudget, TransactionWithRelations, UserSettings } from '~/types';
@@ -140,14 +139,9 @@ describe('buildMoney2TimeWidgetSnapshot', () => {
     });
 
     expect(snapshot.monthlyExpenseQuickLog).toMatchObject({
-      monthKey: '2026-06',
       monthLabel: 'June',
-      expenseAmount: 75.5,
       expenseLabel: '$75.50',
       timeEquivalentLabel: '5h 2m of work',
-      hasHourlyRate: true,
-      incomeUrl: 'money2time://quick-add?type=income',
-      expenseUrl: 'money2time://quick-add?type=expense',
     });
   });
 
@@ -166,7 +160,7 @@ describe('buildMoney2TimeWidgetSnapshot', () => {
     expect(snapshot.monthlyExpenseQuickLog.timeEquivalentLabel).toBe('3d of work');
   });
 
-  it('includes pro-only widget unlock urls while marking the current user tier', () => {
+  it('marks the current user tier, and asks for an hourly value until there is one', () => {
     const snapshot = buildMoney2TimeWidgetSnapshot({
       transactions: [],
       settings: baseSettings,
@@ -175,12 +169,6 @@ describe('buildMoney2TimeWidgetSnapshot', () => {
     });
 
     expect(snapshot.isPro).toBe(false);
-    expect(snapshot.proUnlockUrlByWidgetId[WIDGET_IDS.weeklyExpense]).toBe(
-      'money2time://pro?source=widget_weekly_expense',
-    );
-    expect(snapshot.proUnlockUrlByWidgetId[WIDGET_IDS.calendarMonth]).toBe(
-      'money2time://pro?source=widget_calendar_month',
-    );
     expect(snapshot.monthlyExpenseQuickLog.timeEquivalentLabel).toBe('Set hourly value in app');
   });
 
@@ -207,10 +195,8 @@ describe('buildMoney2TimeWidgetSnapshot', () => {
     const weekly = snapshot.weeklyExpense;
     expect(weekly.days).toHaveLength(7);
     expect(weekly.days[6].dayKey).toBe('2026-06-03');
-    expect(weekly.days[6].isToday).toBe(true);
     expect(weekly.days[6].amount).toBe(25);
     expect(weekly.days[4].amount).toBe(60);
-    expect(weekly.totalAmount).toBe(85);
     expect(weekly.maxAmount).toBe(60);
     expect(weekly.totalLabel).toBe('$85');
   });
@@ -228,22 +214,21 @@ describe('buildMoney2TimeWidgetSnapshot', () => {
     });
 
     const calendar = snapshot.calendarMonth;
-    expect(calendar.monthKey).toBe('2026-06');
+    expect(calendar.monthName).toBe('June');
     expect(calendar.days).toHaveLength(30);
     // June 1 2026 is a Monday; weekStartsOn Monday -> no leading spacers.
     expect(calendar.leadingSpacers).toBe(0);
     expect(calendar.weekdayLabels).toHaveLength(7);
 
     const june3 = calendar.days.find((day) => day.dayNumber === 3);
-    expect(june3?.expense).toBe(30);
+    expect(june3?.expenseLabel).toBe('30');
     expect(june3?.dayKey).toBe(snapshot.dayKey);
 
     const june10 = calendar.days.find((day) => day.dayNumber === 10);
-    expect(june10?.income).toBe(200);
+    expect(june10?.incomeLabel).toBe('200');
     expect(june10?.expenseLabel).toBe('');
 
-    expect(calendar.totalIncome).toBe(200);
-    expect(calendar.totalExpense).toBe(30);
+    expect(calendar.expenseLabel).toBe('$30');
   });
 
   it.each([
@@ -288,9 +273,10 @@ describe('buildMoney2TimeWidgetSnapshot', () => {
       });
 
       expect(calendarMonth.leadingSpacers).toBe(weekStartsOn === 1 ? 3 : 4);
-      expect(calendarMonth.days.slice(0, 3).map((day) => day.expense)).toEqual([10, 20, 30]);
+      const spent = calendarMonth.days.slice(0, 3).map((day) => day.expenseLabel);
+      expect(spent).toEqual(['10', '20', '30']);
       expect(calendarMonth.days[0].dayKey).toBe(dayKey);
-      expect(calendarMonth.totalExpense).toBe(60);
+      expect(calendarMonth.expenseLabel).toBe('$60');
     }
   });
 
@@ -330,10 +316,6 @@ describe('buildMoney2TimeWidgetSnapshot', () => {
     });
 
     expect(snapshot.savingsRate).toMatchObject({
-      monthKey: '2026-06',
-      income: 1000,
-      expense: 320,
-      saved: 680,
       rateLabel: '68%',
       savedCaption: 'Saved',
       savedLabel: '$680',
@@ -341,9 +323,6 @@ describe('buildMoney2TimeWidgetSnapshot', () => {
       isPositive: true,
       hasIncome: true,
     });
-    expect(snapshot.proUnlockUrlByWidgetId[WIDGET_IDS.savingsRate]).toBe(
-      'money2time://pro?source=widget_savings_rate',
-    );
   });
 
   it('marks the savings-rate snapshot as overspent when expenses exceed income', () => {
@@ -358,7 +337,6 @@ describe('buildMoney2TimeWidgetSnapshot', () => {
     });
 
     expect(snapshot.savingsRate).toMatchObject({
-      saved: -24,
       rateLabel: '−24%',
       savedCaption: 'Overspent',
       savedLabel: '$24',
@@ -402,9 +380,12 @@ describe('buildMoney2TimeWidgetSnapshot', () => {
     });
 
     // Only the $300 food expense counts → saved 700, rate 70%.
-    expect(snapshot.savingsRate).toMatchObject({ income: 1000, expense: 300, saved: 700 });
-    const currentMonth = snapshot.savingsHistory.months[0];
-    expect(currentMonth).toMatchObject({ income: 1000, expense: 300, saved: 700 });
+    expect(snapshot.savingsRate).toMatchObject({
+      rateLabel: '70%',
+      expenseLabel: '$300',
+      savedLabel: '$700',
+    });
+    expect(snapshot.savingsHistory.months[0]!.saved).toBe(700);
   });
 
   it('totals foreign-currency transactions in the reporting currency, not the entered one', () => {
@@ -451,17 +432,16 @@ describe('buildMoney2TimeWidgetSnapshot', () => {
       getTrueHourlyRateForDate: () => 0,
     });
 
-    expect(snapshot.monthlyExpenseQuickLog.expenseAmount).toBe(2433.25);
-    expect(snapshot.quickAddSmall.expenseAmount).toBe(2433.25);
-    expect(snapshot.weeklyExpense.totalAmount).toBe(2433.25);
-    expect(snapshot.weeklyExpense.days[6].amount).toBe(2254.04);
-    expect(snapshot.calendarMonth.totalExpense).toBe(2433.25);
-    expect(snapshot.calendarMonth.totalIncome).toBe(7791);
-    expect(snapshot.savingsRate).toMatchObject({ income: 7791, expense: 2433.25 });
-    expect(snapshot.savingsHistory.months[0]).toMatchObject({
-      income: 7791,
-      expense: 2433.25,
+    // 2,433.25 in all, out of 7,791.
+    expect(snapshot).toMatchObject({
+      monthlyExpenseQuickLog: { expenseLabel: '$2,433' },
+      quickAddSmall: { expenseLabel: '$2,433' },
+      weeklyExpense: { totalLabel: '$2,433' },
+      calendarMonth: { expenseLabel: '$2,433' },
+      savingsRate: { expenseLabel: '$2,433', savedLabel: '$5,358' },
     });
+    expect(snapshot.weeklyExpense.days[6].amount).toBe(2254.04);
+    expect(snapshot.savingsHistory.months[0]!.saved).toBe(5357.75);
   });
 
   it('builds the calendar grid over the financial month when the cycle starts mid-month', () => {
@@ -486,8 +466,7 @@ describe('buildMoney2TimeWidgetSnapshot', () => {
     });
 
     const calendar = snapshot.calendarMonth;
-    expect(calendar.monthKey).toBe('2026-05');
-    expect(calendar.monthLabel).toBe('May 2026');
+    expect(calendar.monthName).toBe('May');
     expect(calendar.days).toHaveLength(31);
     expect(calendar.days[0].dayKey).toBe('2026-05-25');
     expect(calendar.days[0].dayNumber).toBe(25);
@@ -495,13 +474,14 @@ describe('buildMoney2TimeWidgetSnapshot', () => {
     // 2026-05-25 is a Monday; with Sunday as the first column that is index 1.
     expect(calendar.leadingSpacers).toBe(1);
 
-    expect(calendar.totalExpense).toBe(42);
-    expect(calendar.totalIncome).toBe(200);
+    expect(calendar.expenseLabel).toBe('$42');
     expect(calendar.days.find((day) => day.dayKey === '2026-05-20')).toBeUndefined();
 
     // The month total widgets read the same financial month.
-    expect(snapshot.monthlyExpenseQuickLog.monthKey).toBe('2026-05');
-    expect(snapshot.monthlyExpenseQuickLog.expenseAmount).toBe(42);
+    expect(snapshot.monthlyExpenseQuickLog).toMatchObject({
+      monthLabel: 'May',
+      expenseLabel: '$42',
+    });
   });
 
   it('falls back to the entered amount when a row has no reporting snapshot', () => {
@@ -516,8 +496,8 @@ describe('buildMoney2TimeWidgetSnapshot', () => {
       getTrueHourlyRateForDate: () => 0,
     });
 
-    expect(snapshot.monthlyExpenseQuickLog.expenseAmount).toBe(40);
-    expect(snapshot.savingsRate).toMatchObject({ income: 500, expense: 40 });
+    expect(snapshot.monthlyExpenseQuickLog.expenseLabel).toBe('$40');
+    expect(snapshot.savingsRate).toMatchObject({ expenseLabel: '$40', savedLabel: '$460' });
   });
 });
 
@@ -562,11 +542,11 @@ describe('budget widgets', () => {
     });
 
   it('shows the running month first, counting today in the days left', () => {
-    const { budgetRing } = build([
+    const { budgetRing, budgetBreakdown } = build([
       periodBudget({ id: 'w', period: 'week', periodKey: '2026-10-26', totalAmount: 60 }),
       periodBudget({ id: 'm', totalAmount: 1000 }),
     ]);
-    expect(budgetRing).toMatchObject({ hasBudget: true, monthKey: '2026-10' });
+    expect(budgetBreakdown).toMatchObject({ hasBudget: true, monthLabel: 'October' });
     expect(budgetRing.leftWord).toBe('left for 4 days'); // 28–31 Oct
   });
 
@@ -575,16 +555,14 @@ describe('budget widgets', () => {
       periodBudget({ id: 'w', period: 'week', periodKey: '2026-10-26', totalAmount: 60 }),
       periodBudget({ id: 'y', period: 'year', periodKey: '2026', totalAmount: 5000 }),
     ]);
-    expect(budgetRing).toMatchObject({ hasBudget: true, monthKey: '2026-10-26' });
     expect(budgetRing.usageRatio).toBeCloseTo(0.5);
     expect(budgetRing.leftWord).toBe('left for 5 days'); // Wed–Sun
-    expect(budgetBreakdown.monthLabel).toBe('Oct 26 – Nov 1');
+    expect(budgetBreakdown).toMatchObject({ hasBudget: true, monthLabel: 'Oct 26 – Nov 1' });
   });
 
   it('falls back to the running year, then to the set-up state', () => {
-    expect(build([periodBudget({ period: 'year', periodKey: '2026' })]).budgetRing.monthKey).toBe(
-      '2026',
-    );
+    const year = build([periodBudget({ period: 'year', periodKey: '2026' })]);
+    expect(year.budgetBreakdown.monthLabel).toBe('2026');
     expect(build([periodBudget({ periodKey: '2026-09' })]).budgetRing.hasBudget).toBe(false);
   });
 });
@@ -613,7 +591,6 @@ describe('the rows the widgets read', () => {
       getTrueHourlyRateForDate: () => 0,
       periodBudgets,
     });
-  const withoutStamp = (snapshot: ReturnType<typeof build>) => ({ ...snapshot, generatedAt: '' });
 
   it('gives the same snapshot with years of older history added', () => {
     const history = Array.from({ length: 400 }, (_, index) =>
@@ -625,9 +602,7 @@ describe('the rows the widgets read', () => {
       }),
     );
     const budgets = [periodBudget({ totalAmount: 1000 })];
-    expect(withoutStamp(build([...recent, ...history], budgets))).toEqual(
-      withoutStamp(build(recent, budgets)),
-    );
+    expect(build([...recent, ...history], budgets)).toEqual(build(recent, budgets));
   });
 
   it('counts the whole of the oldest month in the savings history, and nothing before it', () => {
@@ -637,8 +612,7 @@ describe('the rows the widgets read', () => {
       transaction({ id: 'may-first', amount: 70, date: '2026-05-01' }),
       transaction({ id: 'april-last', amount: 900, date: '2026-04-30T23:00:00' }),
     ]).savingsHistory.months;
-    expect(months.find((month) => month.monthKey === '2026-05')?.expense).toBe(70);
-    expect(months.some((month) => month.monthKey === '2026-04')).toBe(false);
+    expect(months.at(-1)).toMatchObject({ monthLabel: 'May', saved: -70 });
   });
 
   it('counts spending from the start of a running year budget', () => {

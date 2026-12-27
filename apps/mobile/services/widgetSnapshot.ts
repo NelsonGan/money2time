@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { nativeBuildVersion } from 'expo-application';
-import { NativeModules, Platform } from 'react-native';
+import { NativeModules } from 'react-native';
 
 import { getOtaContext } from '~/services/otaUpdates';
 import type { UserSettings } from '~/types';
@@ -10,13 +10,8 @@ import { writeWidgetArtwork } from './widgetArtwork';
 import { widgetLookJson } from './widgets/prefs';
 import { buildSampleWidgetSnapshot, type Money2TimeWidgetSnapshot } from './widgetSnapshot.shared';
 
-export {
-  buildMoney2TimeWidgetSnapshot,
-  type Money2TimeWidgetSnapshot,
-  parseSavingsExclusions,
-} from './widgetSnapshot.shared';
+export { buildMoney2TimeWidgetSnapshot, parseSavingsExclusions } from './widgetSnapshot.shared';
 
-export const WIDGET_SNAPSHOT_STORAGE_KEY = '@m2t/widget_snapshot/v1';
 /** What the gallery's sample was last written for (`widgetGalleryKey`). */
 const WIDGET_GALLERY_STORAGE_KEY = '@m2t/widget_gallery/v1';
 
@@ -38,7 +33,7 @@ export interface HandedOver {
 
 /** A snapshot as handed over: not its pictures, which its figures name. */
 export function handedOver(
-  { generatedAt: _generatedAt, artwork: _artwork, frames, ...today }: Money2TimeWidgetSnapshot,
+  { artwork: _artwork, frames, ...today }: Money2TimeWidgetSnapshot,
   at = Date.now(),
 ): HandedOver {
   return { today: JSON.stringify(today), frames: JSON.stringify(frames), at };
@@ -64,18 +59,14 @@ function toJson({ artwork: _artwork, ...data }: Money2TimeWidgetSnapshot): strin
 
 /** Hands the widgets their figures, and redraws them. */
 export async function writeMoney2TimeWidgetSnapshot(snapshot: Money2TimeWidgetSnapshot) {
-  if (nativeWidgetModule?.writeSnapshot && (Platform.OS === 'ios' || Platform.OS === 'android')) {
-    // The figures never wait for a picture: until one is there, its emoji is.
-    await nativeWidgetModule.writeSnapshot(toJson(snapshot));
-    // Without the coming days, the pictures only they show are not among these.
-    const isAll = snapshot.frames.length > 0;
-    if (await writeWidgetArtwork(snapshot.artwork, { isAll })) {
-      await nativeWidgetModule.reloadAll?.();
-    }
-    return;
+  if (!nativeWidgetModule?.writeSnapshot) return;
+  // The figures never wait for a picture: until one is there, its emoji is.
+  await nativeWidgetModule.writeSnapshot(toJson(snapshot));
+  // Without the coming days, the pictures only they show are not among these.
+  const isAll = snapshot.frames.length > 0;
+  if (await writeWidgetArtwork(snapshot.artwork, { isAll })) {
+    await nativeWidgetModule.reloadAll?.();
   }
-
-  await AsyncStorage.setItem(WIDGET_SNAPSHOT_STORAGE_KEY, toJson(snapshot));
 }
 
 /**

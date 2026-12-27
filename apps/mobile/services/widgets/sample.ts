@@ -1,4 +1,3 @@
-import type { InstalmentProgress } from '~/features/instalments/lib/instalmentPlan';
 import { NO_REIMBURSEMENT } from '~/features/reimbursements/lib/reimbursementMath';
 import { I18n } from '~/lib/i18n';
 import type {
@@ -254,7 +253,6 @@ export function sampleWidgetInput(
     categories,
     periodBudgets: [budget],
     recurringRules,
-    instalmentPlans: [] as InstalmentProgress[],
     accounts: [goal],
     accountBalances: [{ accountId: goal.id, balance: money(1860) }],
     now: dateFromDayKeyLocal(dayAt(SAMPLE_DAY)),

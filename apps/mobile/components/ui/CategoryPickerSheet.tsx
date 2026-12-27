@@ -71,9 +71,7 @@ interface CategoryPickerSheetMultiProps extends CategoryPickerSheetBaseProps {
   onSelect?: never;
 }
 
-export type CategoryPickerSheetProps =
-  | CategoryPickerSheetSingleProps
-  | CategoryPickerSheetMultiProps;
+type CategoryPickerSheetProps = CategoryPickerSheetSingleProps | CategoryPickerSheetMultiProps;
 
 const styles = StyleSheet.create({
   backdrop: {

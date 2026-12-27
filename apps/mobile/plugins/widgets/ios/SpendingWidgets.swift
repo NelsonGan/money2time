@@ -26,20 +26,30 @@ extension EnvironmentValues {
   }
 }
 
+/// Where the buttons that add an entry go.
+enum EntryLink {
+  static let income = "money2time://quick-add?type=income"
+  static let expense = "money2time://quick-add?type=expense"
+}
+
 func widgetLink(_ url: String, from origin: String) -> String {
   origin.isEmpty ? url : "\(url)\(url.contains("?") ? "&" : "?")from=\(origin)"
 }
 
-/// Opens a link from a widget of any size: small ones take buttons only.
+/// Opens a link from a widget of any size: small ones take buttons only. Behind
+/// the Pro lock it opens nothing, so that a tap anywhere is the paywall's.
 struct WidgetTap<Content: View>: View {
   let url: String
   var isSmall = false
   @Environment(\.widgetOrigin) private var origin
+  @Environment(\.isEnabled) private var isEnabled
   @ViewBuilder let content: Content
 
   var body: some View {
     let link = widgetLink(url, from: origin)
-    if isSmall {
+    if !isEnabled {
+      content
+    } else if isSmall {
       Button(intent: OpenMoney2TimeIntent(link)) { content }.buttonStyle(.plain)
     } else {
       Link(destination: URL(string: link) ?? URL(string: "money2time://")!) { content }
@@ -51,22 +61,22 @@ struct WidgetTap<Content: View>: View {
 /// the two. The expense is the one people come for, so it alone is filled in.
 struct EntryButton: View {
   let isIncome: Bool
-  /// Only spoken: the sign says as much, in any language.
-  let name: String
-  let url: String
+  /// Its name is only spoken: the sign says as much, in any language.
+  let strings: WidgetStrings?
   /// In a small widget, which takes another kind of link.
   var isSmall = false
   let style: WidgetStyle
 
   var body: some View {
-    WidgetTap(url: url, isSmall: isSmall) {
+    WidgetTap(url: isIncome ? EntryLink.income : EntryLink.expense, isSmall: isSmall) {
       Image(systemName: isIncome ? "plus" : "minus")
         .font(.system(size: 17, weight: .heavy))
         .foregroundStyle(isIncome ? style.good : style.onButton)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(isIncome ? style.wash(style.good) : style.button, in: Capsule())
     }
-    .accessibilityLabel(name)
+    .accessibilityLabel(
+      isIncome ? strings?.income ?? "Income" : strings?.expense ?? "Expense")
   }
 }
 
@@ -92,11 +102,8 @@ struct MonthlySpendView: View {
           caption: data.timeEquivalentLabel, style: style)
         Spacer(minLength: 0)
         HStack(spacing: 8) {
-          EntryButton(
-            isIncome: true, name: strings?.income ?? "Income", url: data.incomeUrl, style: style)
-          EntryButton(
-            isIncome: false, name: strings?.expense ?? "Expense", url: data.expenseUrl,
-            style: style)
+          EntryButton(isIncome: true, strings: strings, style: style)
+          EntryButton(isIncome: false, strings: strings, style: style)
         }
         .frame(width: 92, height: 42)
       }
@@ -112,7 +119,7 @@ struct QuickAddSmallView: View {
   let data: QuickAddData
   let strings: WidgetStrings?
   /// False in the medium size, which falls back to this without categories.
-  var isSmall = true
+  let isSmall: Bool
   let style: WidgetStyle
 
   var body: some View {
@@ -123,12 +130,8 @@ struct QuickAddSmallView: View {
         .layoutPriority(1)
       Spacer(minLength: 6)
       HStack(spacing: 8) {
-        EntryButton(
-          isIncome: true, name: strings?.income ?? "Income", url: data.incomeUrl,
-          isSmall: isSmall, style: style)
-        EntryButton(
-          isIncome: false, name: strings?.expense ?? "Expense", url: data.expenseUrl,
-          isSmall: isSmall, style: style)
+        EntryButton(isIncome: true, strings: strings, isSmall: isSmall, style: style)
+        EntryButton(isIncome: false, strings: strings, isSmall: isSmall, style: style)
       }
       .frame(minHeight: 36, maxHeight: 44)
     }
@@ -156,8 +159,7 @@ struct QuickCategoriesView: View {
       let room = (geo.size.width - gap * CGFloat(across - 1)) / CGFloat(across) - 6
       let nameSize = max(
         10,
-        WidgetText.nameSize(
-          tiles.map(\.name), room: room, weight: .semibold, most: isRow ? 13 : 11.5))
+        WidgetText.nameSize(tiles.map(\.name), room: room, most: isRow ? 13 : 11.5))
       VStack(spacing: gap) {
         ForEach(Array(stride(from: 0, to: count, by: across)), id: \.self) { first in
           HStack(spacing: gap) {
@@ -176,9 +178,7 @@ struct QuickCategoriesView: View {
     }
     .padding(12)
   }
-}
 
-extension QuickCategoriesView {
   private func category(
     _ item: QuickCategoryData, iconSize: CGFloat, nameSize: CGFloat, hue: Color
   ) -> some View {
@@ -198,7 +198,7 @@ extension QuickCategoriesView {
   }
 
   private var anyCategory: some View {
-    WidgetTap(url: data.expenseUrl) {
+    WidgetTap(url: EntryLink.expense) {
       Image(systemName: "plus")
         .font(.system(size: 21, weight: .heavy))
         .foregroundStyle(style.onButton)
@@ -213,7 +213,6 @@ extension QuickCategoriesView {
 
 struct TodayView: View {
   let data: TodayData
-  let expenseUrl: String
   let strings: WidgetStrings?
   let style: WidgetStyle
   @Environment(\.markRoom) private var markRoom
@@ -234,7 +233,7 @@ struct TodayView: View {
     .padding(16)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     .overlay(alignment: .topTrailing) {
-      WidgetTap(url: expenseUrl, isSmall: true) {
+      WidgetTap(url: EntryLink.expense, isSmall: true) {
         Image(systemName: "plus")
           .font(.system(size: 13, weight: .heavy))
           .foregroundStyle(style.onButton)
@@ -256,19 +255,14 @@ struct WeeklyExpenseView: View {
   let today: String?
   let style: WidgetStyle
 
-  private func isToday(_ day: WeeklyDayData) -> Bool {
-    guard let key = day.dayKey, let today else { return day.isToday }
-    return key == today
-  }
-
   /// The bars that carry their amount: today's, and the highest unless its
   /// amount would run into today's beside it.
   private func labelled(room: CGFloat, high: Double) -> [Int] {
     let days = data.days
-    let today = days.firstIndex(where: isToday)
-    var bars = today.map { [$0] } ?? []
-    if let peak = days.indices.max(by: { days[$0].amount < days[$1].amount }), peak != today {
-      let isClear = today.map {
+    let current = days.firstIndex { $0.dayKey == today }
+    var bars = current.map { [$0] } ?? []
+    if let peak = days.indices.max(by: { days[$0].amount < days[$1].amount }), peak != current {
+      let isClear = current.map {
         abs($0 - peak) > 1 || room * CGFloat((high - days[$0].amount) / high) > 14
       }
       if isClear ?? true { bars.append(peak) }
@@ -292,7 +286,7 @@ struct WeeklyExpenseView: View {
         ZStack(alignment: .bottom) {
           HStack(alignment: .bottom, spacing: 7) {
             ForEach(Array(data.days.enumerated()), id: \.offset) { index, day in
-              let current = isToday(day)
+              let current = day.dayKey == today
               let share = CGFloat(day.amount / high)
               VStack(spacing: 5) {
                 if labelled.contains(index) {
@@ -356,7 +350,7 @@ struct CalendarView: View {
     let columns = Array(repeating: GridItem(.flexible(), spacing: 5), count: 7)
     VStack(spacing: 0) {
       HStack(alignment: .firstTextBaseline) {
-        WidgetFigure(text: data.monthName ?? data.monthLabel, size: 20, style: style)
+        WidgetFigure(text: data.monthName ?? data.monthLabel ?? "", size: 20, style: style)
         Spacer(minLength: 8)
         WidgetFigure(text: data.expenseLabel, size: 20, style: style)
       }

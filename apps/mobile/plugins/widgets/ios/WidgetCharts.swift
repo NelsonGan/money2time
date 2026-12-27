@@ -1,4 +1,5 @@
 import SwiftUI
+import WidgetKit
 
 /// Points joined by a curve that never overshoots them, so a running total
 /// that stands still is drawn standing still.
@@ -141,13 +142,15 @@ struct WidgetBar: View {
   let color: Color
   var height: CGFloat = 10
   var pace: Double?
+  /// The empty part, where it is not the widget's usual one.
+  var track: Color?
   let style: WidgetStyle
 
   var body: some View {
     GeometryReader { geo in
       let fill = CGFloat(min(max(ratio, 0), 1))
       ZStack(alignment: .leading) {
-        Capsule().fill(style.track)
+        Capsule().fill(track ?? style.track)
         if fill > 0 {
           Capsule().fill(color)
             .frame(width: max(height, geo.size.width * fill))
@@ -168,10 +171,11 @@ struct WidgetBar: View {
 struct WidgetRing<Center: View>: View {
   let ratio: Double
   let color: Color
-  var width: CGFloat = 13
   var pace: Double?
   let style: WidgetStyle
   @ViewBuilder let center: Center
+
+  private let width: CGFloat = 13
 
   var body: some View {
     ZStack {
