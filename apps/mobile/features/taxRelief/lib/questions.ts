@@ -26,6 +26,8 @@ export interface TaxCountRow {
   copy?: string;
   params?: Readonly<Record<string, string | number>>;
   max?: number;
+  /** Shown only while the answers and rows before it call for it; none counted until then. */
+  when?: (answers: TaxAnswers) => boolean;
 }
 
 export type TaxQuestion = QuestionBase &
@@ -101,7 +103,7 @@ export function readAnswers<const Steps extends readonly TaxQuestionStep[]>(
     const asked = question.when?.(answers) ?? true;
     if (question.type === 'counts') {
       for (const row of question.rows) {
-        const value = asked ? raw[row.key] : 0;
+        const value = asked && (row.when?.(answers) ?? true) ? raw[row.key] : 0;
         const count = typeof value === 'number' && Number.isFinite(value) ? Math.floor(value) : 0;
         answers[row.key] = Math.min(Math.max(count, 0), row.max ?? MAX_COUNT);
       }

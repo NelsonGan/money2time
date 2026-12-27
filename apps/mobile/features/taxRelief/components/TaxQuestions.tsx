@@ -167,8 +167,9 @@ function Question({
       );
       break;
     }
-    case 'counts':
-      control = question.rows.map((row) => (
+    case 'counts': {
+      const rows = question.rows.filter((row) => row.when?.(answers) ?? true);
+      control = rows.map((row) => (
         <CounterRow
           key={row.key}
           label={taxText(`counts.${row.copy ?? row.key}`, row.params)}
@@ -178,6 +179,7 @@ function Question({
         />
       ));
       break;
+    }
     case 'number':
       control = (
         <NumberField

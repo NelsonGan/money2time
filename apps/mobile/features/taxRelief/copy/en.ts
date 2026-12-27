@@ -180,6 +180,7 @@ const en = {
     estimated: 'Estimated from your pay until you add the real figure.',
     group: 'These share one {{cap}} limit.',
     on_return: 'On your return: {{name}}',
+    cn_repairs: 'Comes off the rent before its tax.',
     gb_pension:
       'Your provider claims the basic rate and adds it itself. What you pay above that rate comes back here.',
     gb_gift_aid:
@@ -376,7 +377,7 @@ const en = {
     },
     kr_small_firm: {
       title: 'Small-firm income tax relief',
-      info: 'Only if you applied for it through your employer. Youth: 15 to 34 when you joined. Other: 60 or older, disabled, or back from a career break.',
+      info: 'Only if you applied for it through your employer. Youth: 15 to 34 when you joined. Other: 60 or older, disabled, or back from a career break. From 2027 some regions give the others up to 90%, not counted here.',
       options: {
         none: 'None',
         youth: 'Youth (90%)',
@@ -396,9 +397,10 @@ const en = {
       info: 'Rent, deposit loan and housing savings count only when your household owns no home on 31 December.',
       options: {
         rent: 'Monthly rent',
-        jeonse: 'Jeonse loan',
+        jeonse: 'Jeonse, with a loan',
+        free: 'No home, rent or loan',
         own: 'Own, with a mortgage',
-        other: 'None of these',
+        paid: 'Own, without a mortgage',
       },
     },
     kr_mortgage_kind: {
@@ -449,14 +451,14 @@ const en = {
     },
     jp_spouse_pay: {
       title: 'Your spouse’s pay for the year',
-      info: 'Before tax; 0 for none. The deduction shrinks above ¥1.36 million and ends at ¥2.07 million.',
+      info: 'Before tax; 0 for none. The deduction shrinks above ¥1.69 million and ends at ¥2.07 million.',
     },
     jp_spouse_70: {
       title: 'Is your spouse 70 or older?',
     },
     jp_blue: {
       title: 'How do you keep your books?',
-      info: 'Blue returns need approval from the tax office by 15 March of the year. For rent from fewer than about ten rooms or five houses, pick the simple books.',
+      info: 'Blue returns need approval from the tax office by 15 March of the year. For rent from fewer than about ten rooms or five houses, pick the simple books. From 2027 simple books give nothing to a business that took in over ¥10 million two years before.',
       options: {
         white: 'White return',
         simple: 'Blue, simple books',
@@ -470,7 +472,8 @@ const en = {
       info: 'It sets how much you may pay into iDeCo.',
       options: {
         employee: 'Employee',
-        companyPension: 'Employee with a company pension, or civil servant',
+        companyPension: 'Employee with a company pension',
+        civilServant: 'Civil servant',
         selfEmployed: 'Self-employed',
         spouse: 'Dependent spouse',
       },
@@ -481,13 +484,13 @@ const en = {
     },
     jp_student_pay: {
       title: 'Pay of a child aged 19 to 22 who earns more than that',
-      info: 'Between ¥1.36 and ¥1.97 million a smaller amount still counts. Leave 0 if none.',
+      info: 'The full amount counts up to ¥1.59 million, and less up to ¥1.97 million. Leave 0 if none.',
     },
     jp_disability: {
       title: 'Disabilities, you and family together',
     },
     jp_widow: {
-      title: 'Are you a woman living alone after a death or divorce?',
+      title: 'Are you a woman without a partner after a death or divorce?',
       info: 'After a divorce, only with someone you support.',
     },
     jp_working_student: {
@@ -495,7 +498,7 @@ const en = {
     },
     jp_home_loan: {
       title: 'Do you get the housing loan credit?',
-      info: 'For a loan of ten years or longer on the home you live in.',
+      info: 'For a loan of ten years or longer on the home you live in, moved into in the last ten years, or 13 for some.',
       options: {
         none: 'No',
         since2022: 'Moved in from 2022',
@@ -1375,10 +1378,10 @@ const en = {
     },
     cn_trade: {
       title: 'What kind of business income?',
-      info: 'Fees for services (劳务报酬) are settled with your pay. A sole trader (个体工商户) has a return of its own, at half the tax for now.',
+      info: 'Fees for services (劳务报酬) are settled with your pay. A sole trader (个体工商户) has a return of its own, at half the tax for now; a partner or the owner of a sole-owner firm pays twice what is shown.',
       options: {
         fees: 'Fees for services',
-        trader: 'A registered business',
+        trader: 'A sole trader (个体工商户)',
       },
     },
     cn_rent: {
@@ -1387,7 +1390,7 @@ const en = {
       options: {
         none: 'No',
         big: 'Municipality, provincial capital or Shenzhen-type city',
-        middle: 'Other city with over a million residents',
+        middle: 'Other city with over a million registered residents',
         small: 'Smaller city',
       },
     },
@@ -1410,9 +1413,17 @@ const en = {
         both: 'Both',
       },
     },
+    cn_let: {
+      title: 'What do you let?',
+      options: { home: 'A home', shop: 'A shop, office or parking space' },
+    },
+    cn_months: {
+      title: 'Months that do not count in {{year}}',
+      info: 'Each amount runs by the month: rent from the start of the lease, a loan from the first repayment, a child from birth, a parent from the month of turning 60. Leave 0 for a whole year.',
+    },
     cn_children: {
-      title: 'Children under 3, or in full-time study',
-      info: 'From birth to the end of full-time study, a doctorate included. One parent claims all of it, or each half.',
+      title: 'Children, from birth to the end of full-time study',
+      info: 'A doctorate included. One parent claims all of it, or each half.',
     },
     cn_elders: {
       title: 'Is one of your parents 60 or older?',
@@ -1581,10 +1592,10 @@ const en = {
     kr_children_older: 'Born by 2016',
     kr_children_younger: 'Born from 2017',
     kr_newborns: 'Born or adopted this tax year',
-    kr_parents: 'Parents 60 or older',
+    kr_parents: 'Parents, brothers or sisters, 60 or older',
     kr_seniors: 'Of all these and you, 70 or older',
     kr_disabled: 'Of all these and you, with a disability or serious illness',
-    kr_university: 'Children in university',
+    kr_university: 'Family in university, whatever they earn',
     th_children_first: 'Children',
     th_children_later: 'Second child or later, born from 2018',
     th_parents: 'Parents',
@@ -1650,6 +1661,10 @@ const en = {
     cn_whole: 'Claimed by me in full',
     cn_shared: 'Shared half and half',
     cn_siblings: 'Brothers and sisters',
+    cn_months_home: 'Without the rent or loan',
+    cn_months_study: 'Without the degree course',
+    cn_months_child: 'Before a child was born',
+    cn_months_elder: 'Before your parent turned 60',
     ca_infirm:
       'Grown relatives on a low income who depend on you because of an illness or disability',
   },
@@ -1858,13 +1873,14 @@ const en = {
     kr_credit_card: {
       title: 'Credit card',
       allowed:
-        'Everyday spending above a quarter of your pay\nYour spouse’s, parents’ and children’s cards, if they earn little',
+        'Everyday spending above a quarter of your pay\nYour spouse’s, parents’ and children’s cards, if they earn little\nFrom 2027, bus and train fares too',
       not_allowed:
         'Utilities, taxes and new cars\nSchool fees, spending abroad, or a brother’s or sister’s card',
     },
     kr_debit_card: {
       title: 'Debit card & cash receipts',
-      allowed: 'Debit cards and cash with a cash receipt (현금영수증)',
+      allowed:
+        'Debit cards and cash with a cash receipt (현금영수증)\nFrom 2027, bus and train fares too',
       not_allowed: 'Utilities, taxes and new cars\nWhat you already count as rent or insurance',
     },
     kr_culture: {
@@ -1897,14 +1913,15 @@ const en = {
     kr_mortgage: {
       title: 'Mortgage interest',
       allowed: 'Interest on your own loan for your only home',
-      not_allowed: 'Repayments of the loan itself\nA second home, or a home above the price limit',
+      not_allowed:
+        'Repayments of the loan itself\nA second home, or a home above the price limit\nFrom 2027, a new loan on a home you do not live in',
     },
     kr_rent: {
       title: 'Monthly rent',
       allowed:
         'Rent for a flat, officetel or goshiwon where you are registered\nTransfers and the lease as proof\nFrom 2027 young employees get 17%, not counted here',
       not_allowed:
-        'The deposit\nPay above ₩80 million, or income of every kind above ₩70 million\nRent counted as card spending',
+        'The deposit\nPay above ₩80 million, or income of every kind above ₩70 million\nA home above 85 m² with an official price above ₩400 million\nRent counted as card spending',
     },
     kr_umbrella: {
       title: 'Yellow Umbrella',
@@ -1914,7 +1931,8 @@ const en = {
     kr_growth_fund: {
       title: 'National growth fund',
       allowed: 'Payments into the 국민성장펀드 account since May 2026',
-      not_allowed: 'Money taken out within three years',
+      not_allowed:
+        'Money taken out within three years\nAnyone with over ₩20 million of interest and dividends in one of the last three years',
     },
     kr_medical_self: {
       title: 'Medical: you, 65+, small children',
@@ -1945,9 +1963,10 @@ const en = {
       not_allowed: 'Private academies for pupils',
     },
     kr_education_university: {
-      title: 'University fees for children',
-      allowed: 'Tuition for a child you support',
-      not_allowed: 'Graduate school for the family\nWhat a scholarship paid',
+      title: 'University fees for family',
+      allowed: 'Tuition for a child, spouse, brother or sister, whatever they earn',
+      not_allowed:
+        'Graduate school for the family\nWhat a scholarship or the student’s own loan paid',
     },
     kr_insurance: {
       title: 'Insurance',
@@ -1972,7 +1991,8 @@ const en = {
     },
     kr_hometown: {
       title: 'Hometown donation',
-      allowed: 'Your own gift to a town other than where you live',
+      allowed:
+        'Your own gift to a town other than where you live\nFrom 2027 gifts to some regions give more, not counted here',
       not_allowed: 'A gift in someone else’s name',
     },
     kr_political: {
@@ -2127,7 +2147,8 @@ const en = {
     },
     jp_disability: {
       title: 'Disability',
-      allowed: 'You, your spouse or a dependant of any age, with a disability certificate',
+      allowed:
+        'You, or a spouse or relative you support who earns up to ¥1.36 million\nA disability certificate, or the municipality’s recognition from 65',
     },
     jp_alone: {
       title: 'Single parent or widow',
@@ -4424,7 +4445,7 @@ const en = {
     },
     cn_children: {
       title: 'Children',
-      allowed: 'Each child under 3 or in full-time study, by the month',
+      allowed: 'Each child from birth to the end of full-time study, by the month',
     },
     cn_elders: {
       title: 'Parents of 60 or older',
@@ -4661,6 +4682,16 @@ const en = {
       title: 'Rental income',
       allowed: 'Rent received in the year',
       not_allowed: 'Refundable deposits\nMoney from selling the property',
+    },
+    cn_rental_income: {
+      title: 'Rental income',
+      allowed: 'Rent received in the year, less the taxes you paid on it',
+      not_allowed: 'Refundable deposits\nMoney from selling the property',
+    },
+    cn_repairs: {
+      title: 'Repairs to what you let',
+      allowed: 'Repairs with an invoice, up to ¥800 a month',
+      not_allowed: 'Improvements and furniture',
     },
     ie_rental_expense: {
       title: 'Rental costs',

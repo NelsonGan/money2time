@@ -172,3 +172,16 @@ it('counts clearing up after a disaster above ¥50,000', () => {
   });
   expect(both.line('jp_casualty').value + both.line('jp_disaster').value).toBe(444_000);
 });
+
+it('limits a civil servant’s iDeCo by the pension of the job from 2027', () => {
+  const estimate = jp(
+    {
+      answers: { pension: 'civilServant' },
+      income: { salary: 7_000_000 },
+      claims: { jp_social: 1_000_000, jp_ideco: 744_000 },
+    },
+    2027,
+  );
+  expect(estimate.line('jp_ideco').allowed).toBe(648_000);
+  expect(estimate.taxPayable).toBe(194_704);
+});

@@ -226,3 +226,30 @@ it('holds the Yellow Umbrella to what the business earns', () => {
   });
   expect(estimate.taxPayable).toBe(8_183_774);
 });
+
+it('offers the growth fund to the self-employed', () => {
+  const estimate = kr({
+    answers: { incomeTypes: ['business'], expenseRate: 0 },
+    claims: {
+      business_income: 80_000_000,
+      business_expense: 20_000_000,
+      kr_growth_fund: 30_000_000,
+    },
+  });
+  expect(estimate.taxPayable).toBe(6_209_500);
+});
+
+it('offers housing savings to anyone without a home, rent or not', () => {
+  const lines = (home: string) =>
+    kr({ answers: { home }, income: { salary: 50_000_000 } }).lines.map(({ line }) => line.key);
+  for (const home of ['rent', 'jeonse', 'free'])
+    expect(lines(home)).toContain('kr_housing_savings');
+  for (const home of ['own', 'paid']) expect(lines(home)).not.toContain('kr_housing_savings');
+});
+
+it('counts older and disabled people among those there are', () => {
+  const people = (answers: Record<string, unknown>) =>
+    kr({ answers, income: { salary: 60_000_000 } }).line('kr_people').allowed;
+  expect(people({ seniors: 3 })).toBe(people({ seniors: 1 }));
+  expect(people({ disabledPeople: 2 })).toBe(people({ disabledPeople: 1 }));
+});

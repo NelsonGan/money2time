@@ -9,7 +9,7 @@ export interface JapanFigures extends TaxYearFigures {
   basic: Steps;
   singleParent: number;
   /** Yearly iDeCo limits, by pension status (所法75). */
-  ideco: { selfEmployed: number; employee: number; companyPension: number; spouse: number };
+  ideco: Record<'selfEmployed' | 'employee' | 'companyPension' | 'civilServant' | 'spouse', number>;
   /** 青色申告特別控除 (措法25の2). */
   blue: { simple: number; books: number; full: number; ebooks: number };
   /** Whether part of the 2.1% on top is for defence. */
@@ -41,6 +41,7 @@ const Y2026: JapanFigures = {
     selfEmployed: 816_000,
     employee: 276_000,
     companyPension: 240_000,
+    civilServant: 240_000,
     spouse: 276_000,
   },
   blue: { simple: 100_000, books: 550_000, full: 650_000, ebooks: 650_000 },
@@ -62,6 +63,8 @@ const Y2027: JapanFigures = {
     selfEmployed: 900_000,
     employee: 744_000,
     companyPension: 744_000,
+    // 62,000 a month less the 8,000 their own pension counts for.
+    civilServant: 648_000,
     spouse: 276_000,
   },
   // Double entry on paper drops to the simple amount.

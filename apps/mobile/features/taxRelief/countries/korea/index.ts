@@ -48,12 +48,11 @@ function cardDeduction(
 ): number {
   const high = salary > 70_000_000;
   const specialCulture = y.cards.cultureAtAnyPay || !high;
-  // Culture at high pay is card spending like any other (at a credit card's
-  // rate here), and so is transport once it is no longer special.
+  // Culture at high pay is card spending like any other, at a credit card's rate here.
   const credit = spent.credit + (specialCulture ? 0 : spent.culture);
-  const debit = spent.debit + (y.cards.transport ? 0 : spent.transport);
+  const { debit } = spent;
   const culture = specialCulture ? spent.culture : 0;
-  const top = spent.market + (y.cards.transport ? spent.transport : 0);
+  const top = spent.market + spent.transport;
   const floor = salary / 4;
   if (credit + debit + culture + top <= floor) return 0;
   const middle = debit + culture;
@@ -138,6 +137,8 @@ export const korea = defineCountry({
           type: 'yes_no',
           initial: false,
           when: (a) => a.marital === 'married',
+          // The credit ends with 2026.
+          years: [2026],
         },
         { key: 'woman', copy: 'kr_woman', type: 'yes_no', initial: false },
         incomeQuestion(['salary', 'business']),
@@ -192,7 +193,7 @@ export const korea = defineCountry({
           key: 'home',
           copy: 'kr_home',
           type: 'choice',
-          options: ['rent', 'jeonse', 'own', 'other'],
+          options: ['rent', 'jeonse', 'free', 'own', 'paid'],
           initial: 'rent',
         },
         {
@@ -213,8 +214,8 @@ export const korea = defineCountry({
     const singleParent = a.marital !== 'married' && children > 0;
     const personal =
       people * y.person +
-      a.seniors * y.senior +
-      a.disabledPeople * y.disabled +
+      Math.min(a.seniors, people) * y.senior +
+      Math.min(a.disabledPeople, people) * y.disabled +
       (singleParent ? y.singleParent : 0);
     const pay = (c: TaxContext) => c.income.salary;
     const incomeFromPay = (c: TaxContext) => pay(c) - employmentDeduction(pay(c));
@@ -241,6 +242,7 @@ export const korea = defineCountry({
     };
 
     // Card spending counts together: each line shows what it adds to the ones before it.
+    // Fares have no line of their own from 2027: they go in with the card that paid them.
     const cardKinds = (Object.keys(CARD_KEYS) as (keyof CardSpending)[]).filter(
       (kind) => kind !== 'transport' || y.cards.transport,
     );
@@ -290,7 +292,7 @@ export const korea = defineCountry({
               law: '소득세법 52조⑤',
             }),
           ]
-        : a.home === 'other'
+        : a.home === 'paid'
           ? []
           : [
               statement('kr_housing_savings', 'savings-jar', 3_000_000, {
@@ -567,7 +569,7 @@ export const korea = defineCountry({
         ...(employed ? [social] : []),
         ...savings,
         ...(a.incomeTypes.includes('business') ? [umbrella] : []),
-        ...(employed ? [fund] : []),
+        fund,
         ...(employed ? gifts : []),
         ...alwaysGifts,
         ...fromPay,

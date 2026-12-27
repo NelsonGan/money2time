@@ -1,8 +1,8 @@
+import type { TaxAnswers } from '../../lib/questions';
 import type { TaxContext, TaxLine } from '../../lib/rules';
 import {
   auto,
   type Bands,
-  between,
   defineCountry,
   donation,
   expense,
@@ -16,6 +16,7 @@ import {
   sum,
   type TaxYearFigures,
   throughBands,
+  workday,
 } from '../../lib/standard';
 
 const Y2026: TaxYearFigures = {
@@ -38,7 +39,6 @@ const Y2027: TaxYearFigures = {
   due: '2028-06-30',
 };
 
-const YUAN = 12;
 /** Wages, service fees, author's fees and royalties (综合所得), a year. */
 const SCALE: Bands = [
   [36_000, 0.03],
@@ -70,7 +70,15 @@ const TRADER: Bands = [
 const BASIC = 60_000;
 const RENT = { none: 0, big: 1_500, middle: 1_100, small: 800 };
 const LOAN = { none: 0, full: 1_000, half: 500 };
-const STUDY = { none: 0, degree: 400 * YUAN, certificate: 3_600, both: 400 * YUAN + 3_600 };
+const DEGREE = 400;
+const CERTIFICATE = 3_600;
+/** Monthly returns due in 2026 months with long holidays (税务总局办公厅 2026 征期日历). */
+const MOVED: Partial<Record<string, string>> = {
+  '2026-02-16': '2026-02-24',
+  '2026-04-15': '2026-04-20',
+  '2026-05-15': '2026-05-22',
+  '2026-10-15': '2026-10-26',
+};
 const cents = (amount: number) => Math.round(amount * 100 + 1e-6) / 100;
 
 const bonusApart = (bonus: number) => {
@@ -78,13 +86,18 @@ const bonusApart = (bonus: number) => {
   return Math.max(0, cents(bonus * rate - quick));
 };
 
+const hasHomeCost = (a: TaxAnswers) => a.rent !== 'none' || a.loan !== 'none';
+const takesDegree = (a: TaxAnswers) => a.study === 'degree' || a.study === 'both';
+const hasChildren = (a: TaxAnswers) => Number(a.whole) + Number(a.shared) > 0;
+
 /** Mainland China (国家税务总局): the yearly settlement of pay and fees. */
 export const china = defineCountry({
   code: 'CN',
   currency: 'CNY',
   terms: {
     authority: '税务局',
-    portal: '个人所得税 App',
+    // Its name since 26 December 2026; 个人所得税 before.
+    portal: '个人税费 App',
     login: '实名账号',
     document: '收入纳税明细',
     salary: '工资薪金收入',
@@ -122,6 +135,14 @@ export const china = defineCountry({
           when: (a) => a.rent === 'none',
         },
         {
+          key: 'let',
+          copy: 'cn_let',
+          type: 'choice',
+          options: ['home', 'shop'],
+          initial: 'home',
+          when: (a) => Array.isArray(a.incomeTypes) && a.incomeTypes.includes('rental'),
+        },
+        {
           key: 'study',
           copy: 'cn_study',
           type: 'choice',
@@ -150,6 +171,18 @@ export const china = defineCountry({
           rows: [{ key: 'siblings', copy: 'cn_siblings' }],
           when: (a) => a.elders === true,
         },
+        {
+          key: 'months',
+          copy: 'cn_months',
+          type: 'counts',
+          rows: [
+            { key: 'homeOff', copy: 'cn_months_home', max: 11, when: hasHomeCost },
+            { key: 'studyOff', copy: 'cn_months_study', max: 11, when: takesDegree },
+            { key: 'childOff', copy: 'cn_months_child', max: 11, when: hasChildren },
+            { key: 'elderOff', copy: 'cn_months_elder', max: 11, when: (a) => a.elders === true },
+          ],
+          when: (a) => hasHomeCost(a) || takesDegree(a) || hasChildren(a) || a.elders === true,
+        },
       ],
     },
   ],
@@ -158,22 +191,27 @@ export const china = defineCountry({
     const trader = a.incomeTypes.includes('business') && a.trade === 'trader';
     const fees = a.incomeTypes.includes('business') && a.trade === 'fees';
 
-    // Special deductions: flat amounts by month, whatever was spent.
-    const child = 2_000 * YUAN * (a.whole + a.shared / 2);
-    const elder = !a.elders
-      ? 0
-      : a.siblings === 0
-        ? 3_000 * YUAN
-        : Math.min(1_500, 3_000 / (a.siblings + 1)) * YUAN;
+    // Rent alone is taxed by the month, with none of the deductions below.
+    const onlyLets = a.incomeTypes.length === 1 && a.incomeTypes[0] === 'rental';
+
+    // Special deductions: flat amounts by month, whatever was spent. The months
+    // before a birth are those of one child, claimed in full or by half.
+    const child = 2_000 * (12 * (a.whole + a.shared / 2) - a.childOff * (a.whole > 0 ? 1 : 0.5));
+    const elderMonth = a.siblings === 0 ? 3_000 : Math.min(1_500, 3_000 / (a.siblings + 1));
+    const elder = a.elders ? elderMonth * (12 - a.elderOff) : 0;
+    const homeMonths = 12 - a.homeOff;
+    const study =
+      (takesDegree(a) ? DEGREE * (12 - a.studyOff) : 0) +
+      (a.study === 'certificate' || a.study === 'both' ? CERTIFICATE : 0);
     const special: TaxLine[] = [];
     const give = (key: string, icon: string, amount: number, law: string) => {
       if (amount > 0) special.push(auto(key, icon, amount, { law }));
     };
     give('cn_children', 'children', child, '国发〔2023〕13号');
     give('cn_elders', 'elderly', elder, '国发〔2023〕13号');
-    give('cn_rent', 'apartment', RENT[a.rent] * YUAN, '国发〔2018〕41号 第17-20条');
-    give('cn_loan', 'house', LOAN[a.loan] * YUAN, '国发〔2018〕41号 第14-16条');
-    give('cn_study', 'online-course', STUDY[a.study], '国发〔2018〕41号 第8-10条');
+    give('cn_rent', 'apartment', RENT[a.rent] * homeMonths, '国发〔2018〕41号 第17-20条');
+    give('cn_loan', 'house', LOAN[a.loan] * homeMonths, '国发〔2018〕41号 第14-16条');
+    give('cn_study', 'online-course', study, '国发〔2018〕41号 第8-10条');
 
     const claims: TaxLine[] = [
       statement('cn_contributions', 'globe-shield', null, {
@@ -210,6 +248,12 @@ export const china = defineCountry({
           ]
         : []),
     ];
+    const repairs = expense('cn_repairs', 'hammer', 9_600, {
+      rule: 'cn_repairs',
+      official: '财产租赁所得：修缮费用',
+      law: '个人所得税法实施条例 第十四条',
+      more: true,
+    });
     const deductions = (c: TaxContext) =>
       BASIC + sum([...claims, ...special].map((line) => c.value(line.key)));
 
@@ -259,14 +303,21 @@ export const china = defineCountry({
 
     return {
       lines: [
-        ...incomeLines(a.incomeTypes).filter(
-          ({ key }) => key !== 'rental_expense' && !(key === 'business_expense' && !trader),
-        ),
+        ...incomeLines(a.incomeTypes)
+          .filter(({ key }) => key !== 'rental_expense' && !(key === 'business_expense' && !trader))
+          .map((line) =>
+            line.key === 'rental_income' ? { ...line, copyKey: 'cn_rental_income' } : line,
+          ),
         ...(employed ? [investment('cn_bonus', 'bonus')] : []),
-        ...claims,
-        ...special,
-        gifts,
-        auto('cn_basic', 'taxes', BASIC, { law: '个人所得税法 第六条' }),
+        ...(a.incomeTypes.includes('rental') ? [repairs] : []),
+        ...(onlyLets
+          ? []
+          : [
+              ...claims,
+              ...special,
+              gifts,
+              auto('cn_basic', 'taxes', BASIC, { law: '个人所得税法 第六条' }),
+            ]),
       ],
       base,
       compute: (c) => {
@@ -282,16 +333,16 @@ export const china = defineCountry({
         // Only for the yearly settlement, not for a bonus or a business taxed apart.
         const owed = tax - Math.max(0, paid - apart);
         const waived = paid > 0 && owed > 0 && (gross <= 120_000 || owed <= 400);
+        // By the month: repairs of up to 800, then 800 or a fifth. A home pays half the rate.
         const month = c.claimed('rental_income') / 12;
+        const afterRepairs = Math.max(0, month - c.value('cn_repairs') / 12);
+        const letTax =
+          (a.let === 'home' ? 0.1 : 0.2) *
+          (month <= 4_000 ? Math.max(0, afterRepairs - 800) : 0.8 * afterRepairs);
         const extras = [
           { key: 'cn_bonus', amount: apart },
           { key: 'business_tax', amount: business },
-          {
-            key: 'rental_tax',
-            amount: cents(
-              12 * 0.1 * (month <= 4_000 ? between(0, month - 800, month) : 0.8 * month),
-            ),
-          },
+          { key: 'rental_tax', amount: cents(12 * letTax) },
         ];
         return {
           apart:
@@ -322,19 +373,24 @@ export const china = defineCountry({
           ? '经营所得纳税申报表（B表）'
           : '财产租赁所得申报',
       url: 'https://etax.chinatax.gov.cn',
-      due: settles ? undefined : trader ? `${next}-03-31` : `${next}-01-15`,
+      due: settles ? undefined : trader ? `${next}-03-31` : workday(`${next}-01-15`),
       keep: 5,
       schedule: [
         // A trader prepays within 15 days of each quarter, and settles by March.
         ...(trader
           ? [
               ...[`${y.year}-04-15`, `${y.year}-07-15`, `${y.year}-10-15`, `${next}-01-15`].map(
-                (date, index) => instalment(date, index + 1, 4),
+                (date, index) => instalment(MOVED[date] ?? date, index + 1, 4),
               ),
               { date: `${next}-03-31`, copy: { key: 'tax_country.cn_business_return' } },
             ]
           : []),
-        ...(onlyRent ? monthlyPayments(y.year, 15) : []),
+        ...(onlyRent
+          ? monthlyPayments(y.year, 15).map((payment) => ({
+              ...payment,
+              date: MOVED[payment.date] ?? payment.date,
+            }))
+          : []),
       ],
       guide:
         lets && !onlyRent

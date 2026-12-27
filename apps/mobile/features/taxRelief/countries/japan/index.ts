@@ -113,7 +113,7 @@ export const japan = defineCountry({
           key: 'pension',
           copy: 'jp_pension',
           type: 'choice',
-          options: ['employee', 'companyPension', 'selfEmployed', 'spouse'],
+          options: ['employee', 'companyPension', 'civilServant', 'selfEmployed', 'spouse'],
           initial: 'employee',
         },
       ],
@@ -347,8 +347,8 @@ export const japan = defineCountry({
       rate: 0.4,
       floorOf: (c) => Math.max(0, 2_000 - c.claimed('jp_donations')),
       capOf: (c) => Math.max(0, 0.4 * total(c) - c.claimed('jp_donations')),
-      official: '認定NPO法人等寄附金特別控除 ㊲',
-      law: '措法41の18の2',
+      official: '認定NPO法人等・公益社団法人等寄附金特別控除 ㊲㊳',
+      law: '措法41の18の2, 41の18の3',
       more: true,
     });
     const loanRate = a.homeLoan === 'before2022' ? 0.01 : 0.007;
@@ -424,11 +424,7 @@ export const japan = defineCountry({
     url: 'https://www.keisan.nta.go.jp',
     keep: a.incomeTypes.some((type) => type !== 'salary') ? 7 : 5,
     schedule: a.incomeTypes.some((type) => type !== 'salary')
-      ? [
-          // 31 July 2027 is a Saturday.
-          instalment(y.year === 2027 ? '2027-08-02' : `${y.year}-07-31`, 1, 2),
-          instalment(`${y.year}-11-30`, 2, 2),
-        ]
+      ? [instalment(`${y.year}-07-31`, 1, 2), instalment(`${y.year}-11-30`, 2, 2)]
       : [],
   }),
 });

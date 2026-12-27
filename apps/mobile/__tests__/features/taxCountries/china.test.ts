@@ -141,3 +141,32 @@ it('keeps a trader’s prepayments apart from the waiver on pay', () => {
   });
   expect(estimate.balance).toBe(0);
 });
+
+it('counts the flat amounts for the months they run', () => {
+  const tax = (answers: Record<string, unknown>) =>
+    cn({ answers, income: { salary: 200_000 }, claims: { cn_contributions: 35_000 } }).taxPayable;
+  expect(tax({ rent: 'big', homeOff: 6 })).toBe(7_080);
+  expect(tax({ elders: true, elderOff: 11 })).toBe(7_680);
+  expect(tax({ whole: 1, childOff: 11 })).toBe(7_780);
+  // Months left from an answer no longer given count for nothing.
+  expect(tax({ rent: 'none', homeOff: 6 })).toBe(tax({}));
+});
+
+it('taxes a home let at 10% and a shop at 20%, after repairs, with nothing else to claim', () => {
+  const rent = (answers: Record<string, unknown>, claims = {}) =>
+    cn({
+      answers: { incomeTypes: ['rental'], ...answers },
+      claims: { rental_income: 60_000, ...claims },
+    });
+  expect(rent({}).taxPayable).toBe(4_800);
+  expect(rent({ let: 'shop' }).taxPayable).toBe(9_600);
+  expect(rent({}, { cn_repairs: 9_600 }).taxPayable).toBe(4_032);
+  expect(rent({}).lines.map(({ line }) => line.key)).toEqual(['rental_income', 'cn_repairs']);
+});
+
+it('moves the monthly dates of long holidays', () => {
+  const dates = china.filing(2026, { incomeTypes: ['rental'] }).schedule.map(({ date }) => date);
+  expect(dates[0]).toBe('2026-02-24');
+  expect(dates).toContain('2026-10-26');
+  expect(china.filing(2027, { incomeTypes: ['rental'] }).dueDate).toBe('2028-01-17');
+});
