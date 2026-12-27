@@ -235,13 +235,12 @@ export const indonesia = defineCountry({
     };
 
     /** What the State pays: the tax an employer worked out on your own pay alone (PMK 105/2025). */
-    const borneTax = (c: TaxContext) =>
-      taxOn(
-        c.income.salary -
-          ownJobCosts(c) -
-          Math.min(c.value('id_pension'), ofWages(c.income.salary)) -
-          ownFree,
-      ).tax;
+    const borneTax = (c: TaxContext) => {
+      const paid = c.value('id_pension');
+      // Of a couple's contributions, what your own pay comes to.
+      const mine = twoJobs ? Math.min(paid, ofWages(c.income.salary)) : paid;
+      return taxOn(c.income.salary - ownJobCosts(c) - mine - ownFree).tax;
+    };
 
     return {
       lines: [

@@ -125,3 +125,12 @@ it('offers deductions from pay to nobody without pay', () => {
   expect(lines(['salary', 'business'])).toEqual(expect.arrayContaining(['vn_self', 'vn_medical']));
   expect(vietnam.filing(2026, { incomeTypes: ['business'] }).form).toBe('02/CNKD-TNCN-QTT');
 });
+
+it('takes the personal deduction off a landlord’s other wages', () => {
+  const estimate = vn({
+    answers: { incomeTypes: ['rental'] },
+    income: { other: 180 * M },
+    claims: { rental_income: 1_200 * M },
+  });
+  expect(estimate.taxPayable).toBe(7_000_000);
+});

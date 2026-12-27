@@ -122,3 +122,13 @@ it('shares one tax between a couple who each file, as in the tax office’s exam
   expect(share(200_000_000, 300_000_000)).toBe(25_900_000);
   expect(share(300_000_000, 200_000_000)).toBe(38_850_000);
 });
+
+it('works the State’s part out from the contributions on the pay certificate', () => {
+  const estimate = id({
+    answers: { borne: true },
+    income: { salary: 120_000_000, other: 60_000_000 },
+    claims: { id_pension: 6_000_000 },
+  });
+  // 5% of 120 million less 6 million twice and 54 million.
+  expect(estimate.line('id_borne').value).toBe(2_700_000);
+});

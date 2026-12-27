@@ -222,7 +222,10 @@ export const vietnam = defineCountry({
         ...(paid ? reliefs : []),
       ],
       compute: (c) => {
-        const deductions = paid ? sum([...claims, ...reliefs].map((line) => c.value(line.key))) : 0;
+        // Other income on this scale is wages too, so the two allowances still come off it.
+        const deductions = paid
+          ? sum([...claims, ...reliefs].map((line) => c.value(line.key)))
+          : y.self + a.dependants * y.dependant;
         const chargeable = Math.max(0, c.income.salary + c.income.other - deductions);
         const tax = throughBands(chargeable, y.bands);
 

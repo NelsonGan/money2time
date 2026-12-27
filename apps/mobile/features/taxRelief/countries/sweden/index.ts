@@ -1,6 +1,7 @@
 import type { TaxContext, TaxLine } from '../../lib/rules';
 import {
   auto,
+  between,
   defineCountry,
   donation,
   expense,
@@ -217,8 +218,10 @@ export const sweden = defineCountry({
     /** What pay leaves room to save for a pension: nothing beside an employer's (IL 59:4). */
     const payRoom = (c: TaxContext) =>
       a.workPension ? 0 : Math.min(10 * p, 0.35 * c.income.salary);
+    /** And the profit, before the share for contributions (IL 59:5). */
+    const profitRoom = (c: TaxContext) => Math.min(10 * p, 0.35 * Math.max(0, c.businessNet));
     /** Pension savings from the profit, which come off it with their payroll tax (IL 59:13). */
-    const saved = (c: TaxContext) => Math.max(0, c.value('se_pension') - payRoom(c));
+    const saved = (c: TaxContext) => between(0, c.value('se_pension') - payRoom(c), profitRoom(c));
     /** Profit less those savings, and the flat share for the contributions of one's own. */
     const net = (c: TaxContext) =>
       Math.max(0, c.businessNet - (1 + PENSION_TAX) * saved(c)) * (lightFees ? 0.9 : 0.75);
@@ -227,8 +230,7 @@ export const sweden = defineCountry({
         ? []
         : [
             statement('se_pension', 'retirement', null, {
-              // The profit counts before the share for contributions (IL 59:5).
-              capOf: (c) => payRoom(c) + Math.min(10 * p, 0.35 * Math.max(0, c.businessNet)),
+              capOf: (c) => payRoom(c) + profitRoom(c),
               official: business ? 'Eget pensionssparande (bilaga NE)' : 'Pensionssparande (3.1)',
               law: 'IL 59 kap.',
             }),

@@ -172,3 +172,13 @@ it('charges the lower burial fee in Stockholm', () => {
   expect(fees('elsewhere')).toBe(2_885);
   expect(fees('stockholm')).toBe(1_591);
 });
+
+it('charges no payroll tax on pension savings before there is a profit', () => {
+  const claims = { se_pension: 7_200 };
+  expect(se({ answers: { incomeTypes: ['business'] }, claims }).taxPayable).toBe(0);
+  expect(
+    se({ answers: { incomeTypes: ['business'] }, income: { other: 300_000 }, claims }).extras.some(
+      ({ key }) => key === 'se_pension_tax',
+    ),
+  ).toBe(false);
+});
