@@ -2,11 +2,12 @@
 # Draws the iPhone widgets on this Mac from their real sources, in light, dark
 # and tinted, in a few seconds: to see a change without a build or a simulator.
 #
-#   scripts/render-widgets/render-widgets.sh [out folder] [snapshot.json] [--small]
+#   scripts/render-widgets/render-widgets.sh [out folder] [snapshot.json] [--small|--ipad]
 #
 # It shows plugins/widgets/sample.json unless given a snapshot of your own, such
 # as the "snapshot" value in the App Group's settings. --small draws them at an
-# iPhone SE's sizes, where a layout runs out of room first.
+# iPhone SE's sizes and --ipad at an iPad mini's, where a layout runs out of room
+# first.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 out=${1:-/tmp/money2time-widgets}

@@ -285,6 +285,8 @@ struct BillsWeekView: View {
         WidgetFigure(text: data.totalLabel, size: 20, style: style)
       }
       .padding(.trailing, markRoom)
+      // On the smallest iPad the days give way, not the words over them.
+      .layoutPriority(2)
       Spacer(minLength: 8)
       HStack(spacing: 6) {
         ForEach(Array(data.week.enumerated()), id: \.offset) { index, day in
@@ -308,7 +310,8 @@ struct BillsWeekView: View {
             in: RoundedRectangle(cornerRadius: 13, style: .continuous))
         }
       }
-      .frame(height: 88)
+      .frame(maxHeight: 88)
+      .layoutPriority(1)
     }
     .padding(16)
   }
@@ -412,6 +415,7 @@ struct BillsMonthView: View {
               .font(.system(size: 14, weight: .semibold, design: .rounded))
               .foregroundStyle(style.ink)
               .lineLimit(1)
+              .minimumScaleFactor(0.7)
             WidgetCaption(text: bill.whenLabel, style: style)
             Spacer(minLength: 4)
             WidgetFigure(text: bill.amountLabel, size: 14, style: style)
@@ -438,6 +442,7 @@ struct TopCategoriesView: View {
     VStack(alignment: .leading, spacing: 0) {
       WidgetHeadline(
         label: data.titleLabel, figure: data.totalLabel, size: isLarge ? 34 : 28, style: style)
+        .layoutPriority(2)
       Spacer(minLength: 8)
       if data.items.isEmpty {
         WidgetCaption(text: data.emptyLabel, style: style)
@@ -460,7 +465,7 @@ struct TopCategoriesView: View {
                   .widgetAccentable()
                   WidgetIcon(icon: item.icon, emoji: item.emoji, size: 26, style: style)
                 }
-                .frame(height: 44)
+                .frame(height: max(28, geo.size.height - 20))
                 Text(item.percentLabel)
                   .font(.system(size: 12, weight: .bold, design: .rounded))
                   .foregroundStyle(index == 0 ? style.ink : style.soft)
@@ -473,7 +478,8 @@ struct TopCategoriesView: View {
             }
           }
         }
-        .frame(height: 64)
+        .frame(maxHeight: 64)
+        .layoutPriority(1)
         if isLarge {
           ForEach(Array(data.items.enumerated()), id: \.offset) { index, item in
             Spacer(minLength: 4)

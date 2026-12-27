@@ -38,9 +38,9 @@ internal object WidgetRenderer {
   private const val SMALL = 158f
   private const val WIDTH = 338f
   private const val LARGE = 354f
-  /** A launcher's cell on a usual phone, for the picker's previews. */
-  private const val CELL_WIDTH = 90f
-  private const val CELL_HEIGHT = 112f
+  /** A launcher's cell, for the picker's previews: a phone's, and a tablet's either way up. */
+  private val PHONE_CELL = SizeF(90f, 112f)
+  private val TABLET_CELLS = listOf(SizeF(112f, 154f), SizeF(160f, 116f))
 
   /** False when none of them is on the home screen. */
   fun updateAll(
@@ -85,16 +85,22 @@ internal object WidgetRenderer {
       val info = providers[component] ?: return@map true
       // The picker shows it over the cells it will take. Launchers differ in
       // theirs, so the preview's layout crops to fit instead of stretching.
-      val size = SizeF(info.targetCellWidth * CELL_WIDTH, info.targetCellHeight * CELL_HEIGHT)
+      val sizes =
+        (if (isTablet(context)) TABLET_CELLS else listOf(PHONE_CELL)).map {
+          SizeF(info.targetCellWidth * it.width, info.targetCellHeight * it.height)
+        }
       runCatching {
         manager.setWidgetPreview(
           component,
           AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN,
-          WidgetDrawing(context, kind, gallery, assets, isGallery = true).forSizes(listOf(size)),
+          WidgetDrawing(context, kind, gallery, assets, isGallery = true).forSizes(sizes),
         )
       }.getOrDefault(true)
     }.all { it }
   }
+
+  private fun isTablet(context: Context) =
+    context.resources.configuration.smallestScreenWidthDp >= 600
 
   /** The sizes the launcher may show a widget at: upright, and on its side. */
   private fun sizes(context: Context, manager: AppWidgetManager, id: Int): List<SizeF> {
@@ -117,19 +123,22 @@ internal object WidgetRenderer {
       return listOf(SizeF(info.minWidth / density, info.minHeight / density))
     }
     // A phone's home screen stays upright, a tablet's turns.
-    if (context.resources.configuration.smallestScreenWidthDp < 600) return listOf(upright)
+    if (!isTablet(context)) return listOf(upright)
     val onItsSide =
       size(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
     return listOf(upright, onItsSide).distinct().filter { it.width > 0 && it.height > 0 }
   }
 
-  /** How much larger than the design a widget of this size is drawn. */
-  fun scaleFor(size: SizeF): Float {
+  /** How much larger than its design a widget is drawn: than the largest it has that fits. */
+  fun scaleFor(kind: WidgetKind, size: SizeF): Float {
+    val isWide = size.width >= WIDE
     val scale =
       when {
-        size.width < WIDE -> min(size.width, size.height) / SMALL
-        size.height < TALL -> min(size.width / WIDTH, size.height / SMALL)
-        else -> min(size.width / WIDTH, size.height / LARGE)
+        'L' in kind.designs && (isWide && size.height >= TALL || kind.designs == "L") ->
+          min(size.width / WIDTH, size.height / LARGE)
+        'M' in kind.designs && (isWide || 'S' !in kind.designs) ->
+          min(size.width / WIDTH, size.height / SMALL)
+        else -> min(size.width, size.height) / SMALL
       }
     return scale.coerceIn(0.6f, 1.3f)
   }
@@ -157,9 +166,10 @@ private class WidgetDrawing(
     val views = sizes.map { views(it, metrics.density * shrink) }
     return when {
       views.size == 1 -> views[0]
-      Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> RemoteViews(sizes.zip(views).toMap())
-      // On its side first.
-      else -> RemoteViews(views[1], views[0])
+      // By which way up the screen is, the one on its side first. Newer launchers
+      // give a placed widget's exact sizes, but never a preview's.
+      isGallery || Build.VERSION.SDK_INT < Build.VERSION_CODES.S -> RemoteViews(views[1], views[0])
+      else -> RemoteViews(sizes.zip(views).toMap())
     }
   }
 
@@ -178,7 +188,7 @@ private class WidgetDrawing(
     views.removeAllViews(R.id.m2t_taps)
     if (isLocked) return views
 
-    val scale = WidgetRenderer.scaleFor(size) * metrics.density
+    val scale = scaleFor(size) * metrics.density
     for (tap in face.taps) {
       val area = RemoteViews(context.packageName, R.layout.m2t_tap)
       // Padding places the area: moving a view needs Android 12.
@@ -197,8 +207,10 @@ private class WidgetDrawing(
     return views
   }
 
+  private fun scaleFor(size: SizeF) = WidgetRenderer.scaleFor(kind, size)
+
   private fun face(canvas: Canvas, size: SizeF, isDark: Boolean): WidgetFace {
-    val scale = WidgetRenderer.scaleFor(size)
+    val scale = scaleFor(size)
     val accent = if (isDark) snapshot?.accentDark else snapshot?.accentLight
     return WidgetFace(
       canvas, WidgetStyle(isDark, accent.orEmpty()), assets, size.width / scale, size.height / scale)
@@ -208,7 +220,7 @@ private class WidgetDrawing(
     val width = max(1, (size.width * pixelsPerDp).toInt())
     val height = max(1, (size.height * pixelsPerDp).toInt())
     val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-    val scale = WidgetRenderer.scaleFor(size) * pixelsPerDp
+    val scale = scaleFor(size) * pixelsPerDp
     val canvas = Canvas(bitmap)
     if (isLocked) preview(canvas, size, width, height, isDark)
     canvas.scale(scale, scale)
@@ -252,7 +264,7 @@ private class WidgetDrawing(
     val small =
       Bitmap.createBitmap(max(4, width / 5), max(4, height / 5), Bitmap.Config.ARGB_8888)
     val smallCanvas = Canvas(small)
-    val scale = small.width / size.width * WidgetRenderer.scaleFor(size)
+    val scale = small.width / size.width * scaleFor(size)
     smallCanvas.scale(scale, scale)
     paint(face(smallCanvas, size, isDark))
     var soft = small

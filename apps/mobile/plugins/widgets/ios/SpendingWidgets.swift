@@ -57,10 +57,10 @@ struct EntryButton: View {
   /// languages it is too long for.
   var isSmall = false
   var nameSize: CGFloat = 13.5
+  var height: CGFloat = 36
   let style: WidgetStyle
 
   var body: some View {
-    let height: CGFloat = isSmall ? 48 : 36
     let hasName = nameSize >= 9
     let layout =
       isSmall ? AnyLayout(VStackLayout(spacing: 3)) : AnyLayout(HStackLayout(spacing: 6))
@@ -138,6 +138,7 @@ struct QuickAddSmallView: View {
       WidgetHeadline(
         label: data.monthLabel ?? "", figure: data.expenseLabel,
         caption: data.timeEquivalentLabel, size: 28, style: style)
+        .layoutPriority(1)
       Spacer(minLength: 6)
       let income = strings?.income ?? "Income"
       let expense = strings?.expense ?? "Expense"
@@ -147,13 +148,13 @@ struct QuickAddSmallView: View {
         HStack(spacing: 8) {
           EntryButton(
             isIncome: true, name: income, url: data.incomeUrl, isSmall: isSmall,
-            nameSize: nameSize, style: style)
+            nameSize: nameSize, height: geo.size.height, style: style)
           EntryButton(
             isIncome: false, name: expense, url: data.expenseUrl, isSmall: isSmall,
-            nameSize: nameSize, style: style)
+            nameSize: nameSize, height: geo.size.height, style: style)
         }
       }
-      .frame(height: isSmall ? 48 : 36)
+      .frame(minHeight: isSmall ? 41 : 36, maxHeight: isSmall ? 48 : 36)
     }
     .padding(16)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -206,7 +207,7 @@ extension QuickCategoriesView {
           .font(.system(size: nameSize, weight: .semibold, design: .rounded))
           .foregroundStyle(style.ink)
           .lineLimit(1)
-          .minimumScaleFactor(0.85)
+          .minimumScaleFactor(0.75)
           .padding(.horizontal, 3)
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity)

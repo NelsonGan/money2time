@@ -1,7 +1,7 @@
 {
   "ios": {
     "engine": "hot-updater/interface@1",
-    "hash": "4b9a03efab60bb528c18c3680cc62639e79e6ddc8e5c7686105796f3e8e498e1",
+    "hash": "a3b3da3a71c12749d5023d2a569a27f88cc0b81a582d951d251cb6f46e77d960",
     "sources": [
       {
         "type": "contents",
@@ -1299,13 +1299,13 @@
         "type": "file",
         "filePath": "plugins/widgets/android/kotlin/WidgetKinds.kt",
         "reasons": ["extra-source"],
-        "hash": "d146a3423e450ece35e7548f60222daa292dc65d958534ccd2c6aa1246edbb7e"
+        "hash": "b9945659aa8f5dc4ff9255001840b7662a2d027f6a6a928c3944af98a0142d19"
       },
       {
         "type": "file",
         "filePath": "plugins/widgets/android/kotlin/WidgetRenderer.kt",
         "reasons": ["extra-source"],
-        "hash": "f3ac28a8ab6b430567dad7a41b44a160f0977e414dbcb1657600385ae1e15876"
+        "hash": "27145f8db4079d3135a56e6fa1e09b5de2c50179b2afa69b9eed8ea2f1b9721d"
       },
       {
         "type": "file",
@@ -1485,13 +1485,13 @@
         "type": "file",
         "filePath": "plugins/widgets/ios/PlanningWidgets.swift",
         "reasons": ["extra-source"],
-        "hash": "18f8971adc2e0ecd027c554167be47cb5b58a49c7f0cbee5dd17e81b0e394f30"
+        "hash": "a7543066f942aeff65f4321bf8d3889ccc4902786c27c49d7e1a0b18edca091d"
       },
       {
         "type": "file",
         "filePath": "plugins/widgets/ios/SpendingWidgets.swift",
         "reasons": ["extra-source"],
-        "hash": "a2e07d527dc9c006365de057f118676f40d06eeee0e6a306c80b1b9d84c56f35"
+        "hash": "c53459b6fd5368e000d047a4434cfabc01ce7281448ac08608910f6c4c24360b"
       },
       {
         "type": "file",
@@ -1593,7 +1593,7 @@
   },
   "android": {
     "engine": "hot-updater/interface@1",
-    "hash": "d57d70f06e47d39bf4bf83d139964b37da392fb59126385b093d7aecd61750c4",
+    "hash": "5936efcfc7068cff222dfe2517e09c438a1677390c3d9bc7cb06cda8657bf81b",
     "sources": [
       {
         "type": "contents",
@@ -2858,13 +2858,13 @@
         "type": "file",
         "filePath": "plugins/widgets/android/kotlin/WidgetKinds.kt",
         "reasons": ["extra-source"],
-        "hash": "d146a3423e450ece35e7548f60222daa292dc65d958534ccd2c6aa1246edbb7e"
+        "hash": "b9945659aa8f5dc4ff9255001840b7662a2d027f6a6a928c3944af98a0142d19"
       },
       {
         "type": "file",
         "filePath": "plugins/widgets/android/kotlin/WidgetRenderer.kt",
         "reasons": ["extra-source"],
-        "hash": "f3ac28a8ab6b430567dad7a41b44a160f0977e414dbcb1657600385ae1e15876"
+        "hash": "27145f8db4079d3135a56e6fa1e09b5de2c50179b2afa69b9eed8ea2f1b9721d"
       },
       {
         "type": "file",
@@ -3044,13 +3044,13 @@
         "type": "file",
         "filePath": "plugins/widgets/ios/PlanningWidgets.swift",
         "reasons": ["extra-source"],
-        "hash": "18f8971adc2e0ecd027c554167be47cb5b58a49c7f0cbee5dd17e81b0e394f30"
+        "hash": "a7543066f942aeff65f4321bf8d3889ccc4902786c27c49d7e1a0b18edca091d"
       },
       {
         "type": "file",
         "filePath": "plugins/widgets/ios/SpendingWidgets.swift",
         "reasons": ["extra-source"],
-        "hash": "a2e07d527dc9c006365de057f118676f40d06eeee0e6a306c80b1b9d84c56f35"
+        "hash": "c53459b6fd5368e000d047a4434cfabc01ce7281448ac08608910f6c4c24360b"
       },
       {
         "type": "file",

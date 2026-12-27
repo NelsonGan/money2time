@@ -14,25 +14,28 @@ import android.os.Bundle
 internal enum class WidgetKind(
   val id: String,
   val isPro: Boolean,
+  /** Which of the small, medium and large designs it has. */
+  val designs: String,
   val provider: Class<out WidgetProvider>,
 ) {
-  MONTHLY_SPEND("monthly_expense_quick_log", false, Money2TimeWidgetProvider::class.java),
-  QUICK_ADD("quick_add_small", false, Money2TimeQuickAddWidgetProvider::class.java),
-  TODAY("today", false, Money2TimeTodayWidgetProvider::class.java),
-  WAYS_TO_ADD("ways_to_add", false, Money2TimeWaysToAddWidgetProvider::class.java),
-  PRICE_IN_HOURS("price_in_hours", false, Money2TimePriceInHoursWidgetProvider::class.java),
-  MONTH_OVERVIEW("month_overview", true, Money2TimeMonthOverviewWidgetProvider::class.java),
-  UPCOMING_BILLS("upcoming_bills", true, Money2TimeUpcomingBillsWidgetProvider::class.java),
-  TOP_CATEGORIES("top_categories", true, Money2TimeTopCategoriesWidgetProvider::class.java),
-  WEEKLY("weekly_expense", true, Money2TimeWeeklyExpenseWidgetProvider::class.java),
-  CALENDAR("calendar_month", true, Money2TimeCalendarWidgetProvider::class.java),
-  GOAL("goal", true, Money2TimeGoalWidgetProvider::class.java),
-  WORK_DAYS("work_days", true, Money2TimeWorkDaysWidgetProvider::class.java),
-  MONEY_CHICK("money_chick", true, Money2TimeMoneyChickWidgetProvider::class.java),
-  SAVINGS_RATE("savings_rate", true, Money2TimeSavingsRateWidgetProvider::class.java),
-  SAVINGS_HISTORY("savings_history", true, Money2TimeSavingsHistoryWidgetProvider::class.java),
-  BUDGET("budget_ring", true, Money2TimeBudgetRingWidgetProvider::class.java),
-  BUDGET_BREAKDOWN("budget_breakdown", true, Money2TimeBudgetBreakdownWidgetProvider::class.java);
+  MONTHLY_SPEND("monthly_expense_quick_log", false, "M", Money2TimeWidgetProvider::class.java),
+  QUICK_ADD("quick_add_small", false, "SM", Money2TimeQuickAddWidgetProvider::class.java),
+  TODAY("today", false, "S", Money2TimeTodayWidgetProvider::class.java),
+  WAYS_TO_ADD("ways_to_add", false, "SM", Money2TimeWaysToAddWidgetProvider::class.java),
+  PRICE_IN_HOURS("price_in_hours", false, "S", Money2TimePriceInHoursWidgetProvider::class.java),
+  MONTH_OVERVIEW("month_overview", true, "L", Money2TimeMonthOverviewWidgetProvider::class.java),
+  UPCOMING_BILLS("upcoming_bills", true, "SML", Money2TimeUpcomingBillsWidgetProvider::class.java),
+  TOP_CATEGORIES("top_categories", true, "ML", Money2TimeTopCategoriesWidgetProvider::class.java),
+  WEEKLY("weekly_expense", true, "M", Money2TimeWeeklyExpenseWidgetProvider::class.java),
+  CALENDAR("calendar_month", true, "L", Money2TimeCalendarWidgetProvider::class.java),
+  GOAL("goal", true, "SM", Money2TimeGoalWidgetProvider::class.java),
+  WORK_DAYS("work_days", true, "M", Money2TimeWorkDaysWidgetProvider::class.java),
+  MONEY_CHICK("money_chick", true, "S", Money2TimeMoneyChickWidgetProvider::class.java),
+  SAVINGS_RATE("savings_rate", true, "SM", Money2TimeSavingsRateWidgetProvider::class.java),
+  SAVINGS_HISTORY("savings_history", true, "L", Money2TimeSavingsHistoryWidgetProvider::class.java),
+  BUDGET("budget_ring", true, "S", Money2TimeBudgetRingWidgetProvider::class.java),
+  BUDGET_BREAKDOWN(
+    "budget_breakdown", true, "ML", Money2TimeBudgetBreakdownWidgetProvider::class.java);
 
   /** Where a tap that is not on a button goes. */
   fun link(snapshot: WidgetSnapshot): String {

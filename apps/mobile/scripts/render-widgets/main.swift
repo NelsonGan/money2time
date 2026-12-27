@@ -9,13 +9,24 @@ let snapshot = WidgetStore.decode(try! String(contentsOfFile: arguments[1], enco
 WidgetArtwork.folder = URL(fileURLWithPath: arguments[2])
 let out = arguments[3]
 
-/// Points of an iPhone 18 Pro's widgets, or an iPhone SE's with --small.
-let isSmallPhone = arguments.contains("--small")
-let sizes: [WidgetFamily: CGSize] = [
-  .systemSmall: isSmallPhone ? CGSize(width: 148, height: 148) : CGSize(width: 158, height: 158),
-  .systemMedium: isSmallPhone ? CGSize(width: 321, height: 148) : CGSize(width: 338, height: 158),
-  .systemLarge: isSmallPhone ? CGSize(width: 321, height: 324) : CGSize(width: 338, height: 354),
-]
+/// Points of a small widget, and of a medium and a large one's sides.
+func points(_ small: CGFloat, _ wide: CGFloat, _ tall: CGFloat) -> [WidgetFamily: CGSize] {
+  [
+    .systemSmall: CGSize(width: small, height: small),
+    .systemMedium: CGSize(width: wide, height: small),
+    .systemLarge: CGSize(width: wide, height: tall),
+  ]
+}
+
+/// An iPhone 18 Pro's, or the smallest there are: an iPhone SE's and an iPad mini's.
+let sizes: [WidgetFamily: CGSize] =
+  if arguments.contains("--small") {
+    points(148, 321, 324)
+  } else if arguments.contains("--ipad") {
+    points(141, 305.5, 305.5)
+  } else {
+    points(158, 338, 354)
+  }
 
 /// What WidgetBundle.swift offers of each.
 let families: [(SnapshotWidget, [WidgetFamily])] = [
