@@ -740,6 +740,32 @@ describe('money paid back in parts', () => {
     expectSameAsReload();
   });
 
+  it('leaves what came back alone when only the rate changes', () => {
+    const worth = { currency: 'EUR', reportingCurrency: 'MYR', reportingAmount: 400, fxRate: 4 };
+    const id = claim(100, worth);
+    pay([{ id, amount: 40 }]);
+    pay([{ id, amount: 60 }]);
+    app().updateTransaction(refundsOf(id).find((tx) => tx.amount === 60)!.id, { amount: 70 });
+    settle();
+    app().updateTransaction(id, { reportingAmount: 450, fxRate: 4.5 });
+    settle();
+    expect(paidOf(id)).toBe(110);
+    expectSameAsReload();
+  });
+
+  it('keeps the rate a payment was given', () => {
+    const worth = { currency: 'EUR', reportingCurrency: 'MYR', reportingAmount: 4000, fxRate: 4 };
+    const id = claim(1000, worth);
+    pay([{ id, amount: 500 }]);
+    const part = refundsOf(id)[0].id;
+    app().updateTransaction(part, { reportingAmount: 2001.5, fxRate: 4.003 });
+    settle();
+    app().updateTransaction(id, { reportingAmount: 4500, fxRate: 4.5 });
+    settle();
+    expect(row(part)).toMatchObject({ amount: 500, reportingAmount: 2001.5, fxRate: 4.003 });
+    expectSameAsReload();
+  });
+
   it('undoes the payment named, or nothing once it is gone', () => {
     const id = claim(100);
     pay([{ id, amount: 40 }]);

@@ -5366,7 +5366,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             if (counted.length === 0 || (paidBack && counted.length < refunds.length)) return;
             // One that went with its account is not made up for by the others.
             if (paidBack && before && !covered) return;
-            const fitted = refitRefunds(current.amount, counted, paidBack);
+            // Worth something else in the main currency, but the same money: what
+            // came back stays as it was recorded.
+            const sameMoney =
+              before?.amount === current.amount && currencyBefore === current.currency;
+            const fitted = sameMoney
+              ? {
+                  kept: counted.map(({ id: partId, amount }) => ({ id: partId, amount })),
+                  droppedIds: [],
+                  settled: paidBack,
+                }
+              : refitRefunds(current.amount, counted, paidBack);
             const values: (number | null)[] = [];
             fitted.kept.forEach((part, index) => {
               const settles = fitted.settled && index === fitted.kept.length - 1;
@@ -5378,7 +5388,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                 share !== null &&
                 refund.reportingAmount !== null &&
                 refund.amount > 0 &&
-                !isSameValue(refund.reportingAmount, share)
+                // Told by its rate, or by its value where there is none.
+                (refund.fxRate !== null && before?.fxRate != null
+                  ? refund.fxRate !== before.fxRate
+                  : !isSameValue(refund.reportingAmount, share))
                   ? refund.reportingAmount / refund.amount
                   : null;
               const reportingAmount =

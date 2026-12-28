@@ -893,23 +893,28 @@ class TransactionsRepository {
     accountId: string | null;
     accountAmount: number | null;
     reportingAmount: number | null;
+    fxRate: number | null;
     createdAt: string;
   }[] {
     return rawRows(
-      `SELECT id, amount, currency, account_id, account_amount, reporting_amount, created_at
+      `SELECT id, amount, currency, account_id, account_amount, reporting_amount, fx_rate,
+          created_at
         FROM transactions
         WHERE type = 'income' AND reimbursement_of_id = ? AND deleted_at IS NULL
         ORDER BY created_at, id`,
       [expenseId],
-    ).map(([id, amount, currency, accountId, accountAmount, reportingAmount, createdAt]) => ({
-      id: id as string,
-      amount: amount as number,
-      currency: currency as string,
-      accountId: (accountId as string | null) ?? null,
-      accountAmount: (accountAmount as number | null) ?? null,
-      reportingAmount: (reportingAmount as number | null) ?? null,
-      createdAt: createdAt as string,
-    }));
+    ).map(
+      ([id, amount, currency, accountId, accountAmount, reportingAmount, fxRate, createdAt]) => ({
+        id: id as string,
+        amount: amount as number,
+        currency: currency as string,
+        accountId: (accountId as string | null) ?? null,
+        accountAmount: (accountAmount as number | null) ?? null,
+        reportingAmount: (reportingAmount as number | null) ?? null,
+        fxRate: (fxRate as number | null) ?? null,
+        createdAt: createdAt as string,
+      }),
+    );
   }
 
   /** The live fee rows charged on `ids`, which {@link softDeleteMany} deletes with them. */
