@@ -410,6 +410,48 @@ describe('live-earnings push window', () => {
     warn.mockRestore();
   });
 
+  /** D1 dropping the window's closing batch `failures` times, then taking it. */
+  function droppingStore(rows: Row[], failures: number) {
+    const { store, statements } = fakeStore(rows);
+    let batches = 0;
+    const dropping: SessionStore = {
+      ...store,
+      async batch(bound) {
+        batches += 1;
+        if (batches <= failures) throw new Error('D1_ERROR: Network connection lost.');
+        return store.batch(bound);
+      },
+    };
+    return { store: dropping, statements, batches: () => batches };
+  }
+
+  it("makes the window's writes again when D1 drops them", async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const sent = stubApns();
+    const { store, statements, batches } = droppingStore([row()], 1);
+
+    await runWindow(store, credentials());
+
+    expect(batches()).toBe(2);
+    const updates = statements.filter((s) => s.sql.includes('SET last_pushed_text'));
+    expect(updates.map((s) => s.args[0])).toEqual(['RM45.63']);
+    expect(statements.filter((s) => s.sql.includes('DELETE'))).toHaveLength(1);
+    // Only the write is made again, never the pushes.
+    expect(sent.filter((push) => push.priority === '10')).toHaveLength(1);
+    warn.mockRestore();
+  });
+
+  it('fails when D1 keeps dropping the writes', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    stubApns();
+    const { store, batches } = droppingStore([row()], Infinity);
+
+    await expect(runWindow(store, credentials())).rejects.toThrow('Network connection lost');
+
+    expect(batches()).toBe(3);
+    warn.mockRestore();
+  });
+
   // --- cost and blast radius ------------------------------------------------
   //
   // A Worker invocation is capped on external subrequests (10,000 paid, 50

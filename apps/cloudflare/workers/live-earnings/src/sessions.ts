@@ -107,6 +107,10 @@ export const REAP_GRACE_MS = 2 * 60 * 1000;
  */
 export const CRON_BATCH_SIZE = MAX_PUSHES_PER_WINDOW;
 
+/** Tries at the window's closing writes, and the pause between them. */
+const WRITE_ATTEMPTS = 3;
+const WRITE_RETRY_MS = 1_000;
+
 export interface SessionRow {
   push_token: string;
   app_user_id: string;
@@ -223,10 +227,32 @@ export async function runPushWindow(deps: PushWindowDeps): Promise<void> {
   // one for the prune: each D1 call is a subrequest from the budget the
   // pushes share.
   const at = now();
-  await store.batch([
+  await writeWindow(deps, [
     ...persist(store, rows, pushedText, doomed, at),
     prune(store, at, [...doomed]),
   ]);
+}
+
+/**
+ * The window's writes, made again when D1 drops them: without them a finished
+ * or dead card keeps its row, and the next window pushes to it once more.
+ * Each write sets or deletes by push token, so a batch that did land before the
+ * connection went is safe to repeat.
+ */
+async function writeWindow(
+  { store, sleep }: PushWindowDeps,
+  statements: BoundStatement[],
+): Promise<void> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await store.batch(statements);
+      return;
+    } catch (error) {
+      if (attempt >= WRITE_ATTEMPTS) throw error;
+      console.warn("live-earnings: could not save the window's pushes; trying again", error);
+      await sleep(WRITE_RETRY_MS);
+    }
+  }
 }
 
 /**
