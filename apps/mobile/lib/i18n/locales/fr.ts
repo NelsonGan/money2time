@@ -4052,8 +4052,6 @@ const fr = {
     settings_title: 'Réglages des remboursements',
     empty_title: 'Rien à réclamer',
     empty_message: 'Cochez « Remboursement en attente » sur une dépense pour la voir ici.',
-    mark_reimbursed: 'Réclamer',
-    paid_into: 'Sur {{account}}',
     undo_title: 'Annuler ce remboursement ?',
     undo_message: "L'entrée d'argent est supprimée.",
     undo_action: 'Annuler',

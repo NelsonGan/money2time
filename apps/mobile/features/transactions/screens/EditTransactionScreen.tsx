@@ -716,6 +716,7 @@ function TransactionEditor({
           sentiment: transaction.sentiment ?? 'neutral',
           reimbursable: transaction.reimbursable,
           reimbursedAt: transaction.reimbursedAt,
+          partReimbursed: !transaction.reimbursedAt && !!transaction.reimbursementTransactionId,
           countsAsExpense: transaction.countsAsExpense,
           countsAsIncome: transaction.countsAsIncome,
           createdBy: transaction.createdBy,

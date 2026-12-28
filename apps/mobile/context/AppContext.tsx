@@ -165,7 +165,14 @@ import { computeItemStats } from '~/features/items/utils';
 import { type StarterAccountSeed } from '~/features/onboarding/lib/starterAccounts';
 import { requestAutomationTag } from '~/features/places/lib/automationTag';
 import { asksForLocationsOffer, requestLocationsOffer } from '~/features/places/lib/locationsOffer';
-import { buildRefundNote, NO_REIMBURSEMENT } from '~/features/reimbursements/lib/reimbursementMath';
+import {
+  buildRefundNote,
+  claimLeft,
+  type ClaimPart,
+  newestRefundOf,
+  NO_REIMBURSEMENT,
+  refitRefunds,
+} from '~/features/reimbursements/lib/reimbursementMath';
 import {
   cancelLedgerBillDueReminders,
   forgetScheduledBillDueReminders,
@@ -1129,11 +1136,17 @@ interface AppContextValue extends Omit<AppState, 'transactions'> {
     currency?: string,
   ) => void;
 
-  /** Reimbursements: an expense someone else pays back. */
+  /** Reimbursements: an expense someone else pays back. Records all that is left of it. */
   markTransactionReimbursed: (
     id: string,
     options?: { accountId?: string | null; date?: string },
   ) => void;
+  /** One payment for several claims, each with how much of it came back. */
+  recordReimbursements: (
+    parts: readonly ClaimPart[],
+    options?: { accountId?: string | null; date?: string },
+  ) => void;
+  /** Takes back the newest payment recorded on a claim. */
   unmarkTransactionReimbursed: (id: string) => void;
 
   editSplitPresets: (
@@ -5264,10 +5277,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           normalizedUpdates.forEach(({ id, input }) => {
             if (!refunded.has(id)) return;
             const current = transactionsRepository.getById(id);
-            const refundId = current?.reimbursementTransactionId;
-            if (!refundId) return;
+            if (!current?.reimbursementTransactionId) return;
+            const refunds = transactionsRepository.refundsOf(id);
             if (input.reimbursable === false) {
-              transactionsRepository.softDelete(refundId);
+              transactionsRepository.softDeleteMany(refunds.map((refund) => refund.id));
               transactionsRepository.update(id, {
                 reimbursedAt: null,
                 reimbursementAccountId: null,
@@ -5277,14 +5290,42 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               return;
             }
             if (input.amount === undefined && input.currency === undefined) return;
-            transactionsRepository.update(refundId, {
-              amount: current.amount,
-              currency: current.currency,
-              reportingCurrency: current.reportingCurrency,
-              reportingAmount: current.reportingAmount,
-              fxRate: current.fxRate,
+            const fitted = refitRefunds(current.amount, refunds, !!current.reimbursedAt);
+            // The newest part takes what the others leave of the frozen value,
+            // so the pair still cancels to the cent.
+            let reportingLeft = current.reportingAmount;
+            fitted.kept.forEach((part, index) => {
+              const last = fitted.settled && index === fitted.kept.length - 1;
+              const reportingAmount =
+                last || current.fxRate === null || reportingLeft === null
+                  ? reportingLeft
+                  : part.amount * current.fxRate;
+              if (reportingLeft !== null && reportingAmount !== null) {
+                reportingLeft -= reportingAmount;
+              }
+              transactionsRepository.update(part.id, {
+                amount: part.amount,
+                currency: current.currency,
+                reportingCurrency: current.reportingCurrency,
+                reportingAmount,
+                fxRate: current.fxRate,
+              });
+              writtenIds.push(part.id);
             });
-            writtenIds.push(refundId);
+            if (fitted.droppedIds.length > 0) {
+              transactionsRepository.softDeleteMany(fitted.droppedIds);
+              reload = true;
+            }
+            const newestId = fitted.kept[fitted.kept.length - 1]?.id ?? null;
+            if (
+              newestId !== current.reimbursementTransactionId ||
+              fitted.settled !== !!current.reimbursedAt
+            ) {
+              transactionsRepository.update(id, {
+                reimbursedAt: fitted.settled ? (current.reimbursedAt ?? nowIso()) : null,
+                reimbursementTransactionId: newestId,
+              });
+            }
           });
         } catch (error) {
           // rollback on failure
@@ -6412,16 +6453,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       });
       const reopenExpenseIds: string[] = [];
       linkedRef.current.reimbursements.forEach((tx) => {
-        if (reimbursementIdSet.has(tx.id) && tx.reimbursementTransactionId) {
-          if (!reimbursementIdSet.has(tx.reimbursementTransactionId)) {
-            uniqueIds.push(tx.reimbursementTransactionId);
-          }
-        }
-        if (tx.reimbursementOfId && reimbursementIdSet.has(tx.id)) {
-          if (!reimbursementIdSet.has(tx.reimbursementOfId)) {
-            reopenExpenseIds.push(tx.reimbursementOfId);
-          }
-        }
+        if (!tx.reimbursementOfId) return;
+        const expenseGoes = reimbursementIdSet.has(tx.reimbursementOfId);
+        const refundGoes = reimbursementIdSet.has(tx.id);
+        if (expenseGoes && !refundGoes) uniqueIds.push(tx.id);
+        if (refundGoes && !expenseGoes) reopenExpenseIds.push(tx.reimbursementOfId);
       });
 
       const idSet = new Set(uniqueIds);
@@ -6484,20 +6520,31 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         groupTaken.size > 0 ||
         linkedRef.current.bills.some((tx) => tx.albumGroupId && restoredBillIds.has(tx.id));
 
-      const reopenExpenseIdSet = new Set(reopenExpenseIds);
+      // A claim that loses a part is open again, on the newest part it keeps.
+      const reopenedClaims = new Map(
+        [...new Set(reopenExpenseIds)].map((expenseId) => {
+          const newest = newestRefundOf(
+            linkedRef.current.reimbursements.filter(
+              (tx) => tx.reimbursementOfId === expenseId && !idSet.has(tx.id),
+            ),
+          );
+          return [
+            expenseId,
+            {
+              reimbursedAt: null,
+              reimbursementAccountId: newest?.accountId ?? null,
+              reimbursementTransactionId: newest?.id ?? null,
+            },
+          ] as const;
+        }),
+      );
       setTransactions((prev) =>
         updateTransactionsByDateDesc(prev, (tx) => {
           if (idSet.has(tx.id)) return null;
           // An expense can need both treatments in one bulk delete (its
           // refund row and a paid split's transfer both going), so reopening
           // is merged in rather than returned early.
-          const reopened = reopenExpenseIdSet.has(tx.id)
-            ? {
-                reimbursedAt: null,
-                reimbursementAccountId: null,
-                reimbursementTransactionId: null,
-              }
-            : null;
+          const reopened = reopenedClaims.get(tx.id) ?? null;
           if (
             !tx.splits?.some(
               (split) =>
@@ -6624,12 +6671,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             // A part payment whose transfer went folds back into what is owed.
             reverseSplitMap.forEach((splitId) => foldReopenedSplitInDb(splitId));
           });
-          reopenExpenseIds.forEach((expenseId) => {
-            transactionsRepository.update(expenseId, {
-              reimbursedAt: null,
-              reimbursementAccountId: null,
-              reimbursementTransactionId: null,
-            });
+          reopenedClaims.forEach((claim, expenseId) => {
+            transactionsRepository.update(expenseId, claim);
           });
           // Reclaim the now-orphaned receipt file(s) once the rows are gone.
           if (deletedHadReceipt) runUserAssetGc();
@@ -6834,141 +6877,176 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
    * `reimbursementOfId`, which is what makes `countsTowardSpending` drop it
    * alongside its expense when reimbursements are set not to count.
    */
-  const markTransactionReimbursed = useCallback(
-    (id: string, options?: { accountId?: string | null; date?: string }) => {
-      const expense = transactionsRef.current.find((tx) => tx.id === id);
-      if (!expense || !expense.reimbursable || expense.reimbursedAt) return;
-
-      const accountId =
-        options?.accountId ?? expense.reimbursementAccountId ?? expense.accountId ?? null;
-      if (!accountId) return;
-
-      const refundId = newId();
+  const recordReimbursements = useCallback(
+    (parts: readonly ClaimPart[], options?: { accountId?: string | null; date?: string }) => {
       const now = nowIso();
       const date = options?.date ?? dayKeyFromDateLocal(new Date());
-      const amount = normalizeMoneyAmount(expense.amount);
-      const currency = expense.currency;
-      // The refund is the same money coming back, so it is valued at the rate
-      // the expense froze rather than today's. Re-snapshotting would leave the
-      // pair not cancelling in the reporting currency: a EUR 100 expense frozen
-      // at 1.05 against a refund taken at 1.15 invents ten reporting units of
-      // income the user never received.
-      const snapshot =
-        expense.reportingCurrency !== null && expense.fxRate !== null
-          ? {
-              reportingCurrency: expense.reportingCurrency,
-              reportingAmount: expense.reportingAmount ?? amount * expense.fxRate,
-              fxRate: expense.fxRate,
-            }
-          : buildSnapshot('income', amount, currency);
-      const accountCurrency =
-        accounts.find((account) => account.id === accountId)?.currency ??
-        reportingCurrencyRef.current;
-      const accountAmount =
-        currency === accountCurrency
-          ? null
-          : convert(amount, currency, accountCurrency, rateTableRef.current).value;
-      const note = buildRefundNote(I18n.t('reimbursements.refund_note_prefix'), expense.note);
+      const recorded: {
+        expense: TransactionWithRelations;
+        accountId: string;
+        settled: boolean;
+        input: CreateTransactionInput;
+        refund: TransactionWithRelations;
+      }[] = [];
+      parts.forEach((part) => {
+        const expense = transactionsRef.current.find((tx) => tx.id === part.id);
+        if (!expense || !expense.reimbursable || expense.reimbursedAt) return;
+        const accountId =
+          options?.accountId ?? expense.reimbursementAccountId ?? expense.accountId ?? null;
+        if (!accountId) return;
 
-      // The money comes back to whoever the expense belongs to.
-      const refundInput = withEntryStamp<CreateTransactionInput>(
-        {
+        const refunds = transactionsRef.current.filter((tx) => tx.reimbursementOfId === expense.id);
+        const left = claimLeft(expense, refunds);
+        const amount = Math.min(left, normalizeMoneyAmount(part.amount));
+        if (!(amount > 0)) return;
+        const settled = normalizeMoneyAmount(left - amount) <= 0;
+        const refundId = newId();
+        const currency = expense.currency;
+        // The refund is the same money coming back, so it is valued at the rate
+        // the expense froze rather than today's. Re-snapshotting would leave the
+        // pair not cancelling in the reporting currency: a EUR 100 expense frozen
+        // at 1.05 against a refund taken at 1.15 invents ten reporting units of
+        // income the user never received. The part that settles the claim takes
+        // whatever the earlier ones left of that value.
+        const earlier = refunds.reduce((total, tx) => total + (tx.reportingAmount ?? 0), 0);
+        const snapshot =
+          expense.reportingCurrency !== null && expense.fxRate !== null
+            ? {
+                reportingCurrency: expense.reportingCurrency,
+                reportingAmount: settled
+                  ? (expense.reportingAmount ?? expense.amount * expense.fxRate) - earlier
+                  : amount * expense.fxRate,
+                fxRate: expense.fxRate,
+              }
+            : buildSnapshot('income', amount, currency);
+        const accountCurrency =
+          accounts.find((account) => account.id === accountId)?.currency ??
+          reportingCurrencyRef.current;
+        const accountAmount =
+          currency === accountCurrency
+            ? null
+            : convert(amount, currency, accountCurrency, rateTableRef.current).value;
+        const note = buildRefundNote(I18n.t('reimbursements.refund_note_prefix'), expense.note);
+
+        // The money comes back to whoever the expense belongs to.
+        const refundInput = withEntryStamp<CreateTransactionInput>(
+          {
+            type: 'income',
+            amount,
+            currency,
+            reportingCurrency: snapshot.reportingCurrency,
+            reportingAmount: snapshot.reportingAmount,
+            fxRate: snapshot.fxRate,
+            accountAmount,
+            date,
+            accountId,
+            categoryId: null,
+            fromAccountId: null,
+            toAccountId: null,
+            note,
+            sentiment: 'neutral',
+            reimbursementOfId: expense.id,
+            memberId: expense.memberId,
+          },
+          getActiveLedgerId(),
+        );
+
+        const optimisticRefund: TransactionWithRelations = {
+          id: refundId,
+          instalmentRuleId: null,
+          instalmentNumber: null,
+          dayOrder: null,
           type: 'income',
           amount,
           currency,
           reportingCurrency: snapshot.reportingCurrency,
           reportingAmount: snapshot.reportingAmount,
           fxRate: snapshot.fxRate,
+          toAmount: null,
           accountAmount,
           date,
           accountId,
-          categoryId: null,
           fromAccountId: null,
           toAccountId: null,
+          categoryId: null,
           note,
+          details: null,
+          receiptUri: null,
+          extraReceiptUris: [],
           sentiment: 'neutral',
-          reimbursementOfId: id,
-          memberId: expense.memberId,
-        },
-        getActiveLedgerId(),
+          ...NO_REIMBURSEMENT,
+          reimbursementOfId: expense.id,
+          countsAsExpense: false,
+          feeOfId: null,
+          createdBy: refundInput.createdBy,
+          memberId: refundInput.memberId,
+          albumGroupId: null,
+          albumCategory: null,
+          albumCategoryName: null,
+          albumCategoryIcon: null,
+          ...NO_TRANSACTION_LOCATION,
+          recurrencePattern: 'none',
+          recurrenceInterval: 1,
+          recurrenceEndDate: null,
+          recurrenceParentId: null,
+          createdAt: now,
+          updatedAt: now,
+          deletedAt: null,
+          ...resolveRelationNames(refundInput),
+        };
+        recorded.push({
+          expense,
+          accountId,
+          settled,
+          input: refundInput,
+          refund: optimisticRefund,
+        });
+      });
+      if (recorded.length === 0) return;
+
+      const claimAfter = new Map(
+        recorded.map(({ expense, accountId, settled, refund }) => [
+          expense.id,
+          {
+            reimbursedAt: settled ? now : null,
+            reimbursementAccountId: accountId,
+            reimbursementTransactionId: refund.id,
+          },
+        ]),
       );
-
-      const optimisticRefund: TransactionWithRelations = {
-        id: refundId,
-        instalmentRuleId: null,
-        instalmentNumber: null,
-        dayOrder: null,
-        type: 'income',
-        amount,
-        currency,
-        reportingCurrency: snapshot.reportingCurrency,
-        reportingAmount: snapshot.reportingAmount,
-        fxRate: snapshot.fxRate,
-        toAmount: null,
-        accountAmount,
-        date,
-        accountId,
-        fromAccountId: null,
-        toAccountId: null,
-        categoryId: null,
-        note,
-        details: null,
-        receiptUri: null,
-        extraReceiptUris: [],
-        sentiment: 'neutral',
-        ...NO_REIMBURSEMENT,
-        reimbursementOfId: id,
-        countsAsExpense: false,
-        feeOfId: null,
-        createdBy: refundInput.createdBy,
-        memberId: refundInput.memberId,
-        albumGroupId: null,
-        albumCategory: null,
-        albumCategoryName: null,
-        albumCategoryIcon: null,
-        ...NO_TRANSACTION_LOCATION,
-        recurrencePattern: 'none',
-        recurrenceInterval: 1,
-        recurrenceEndDate: null,
-        recurrenceParentId: null,
-        createdAt: now,
-        updatedAt: now,
-        deletedAt: null,
-        ...resolveRelationNames(refundInput),
-      };
-
       setTransactions((prev) =>
         insertTransactionsByDateDesc(
-          prev.map((tx) =>
-            tx.id === id
-              ? {
-                  ...tx,
-                  reimbursedAt: now,
-                  reimbursementAccountId: accountId,
-                  reimbursementTransactionId: refundId,
-                  updatedAt: now,
-                }
-              : tx,
-          ),
-          [optimisticRefund],
+          prev.map((tx) => {
+            const claim = claimAfter.get(tx.id);
+            return claim ? { ...tx, ...claim, updatedAt: now } : tx;
+          }),
+          recorded.map(({ refund }) => refund),
         ),
       );
 
       runDeferredWrite(() => {
         try {
-          transactionsRepository.createWithId(refundId, refundInput);
-          transactionsRepository.update(id, {
-            reimbursedAt: now,
-            reimbursementAccountId: accountId,
-            reimbursementTransactionId: refundId,
+          // One payment: every claim it covers is saved, or none is.
+          getSQLite().withTransactionSync(() => {
+            recorded.forEach(({ refund, input }) =>
+              transactionsRepository.createWithId(refund.id, input),
+            );
+            claimAfter.forEach((claim, id) => transactionsRepository.update(id, claim));
           });
           void trackEvent(AnalyticsEvents.REIMBURSEMENT_MARKED_PAID, {
-            same_account: accountId === expense.accountId,
+            same_account: recorded.every(
+              ({ expense, accountId }) => accountId === expense.accountId,
+            ),
+            count: recorded.length,
+            partial: recorded.some(({ settled }) => !settled),
           });
         } catch {
           scheduleRefreshTransactions();
         }
-        reconcileStoredTransactions([id, refundId]);
+        reconcileStoredTransactions([
+          ...claimAfter.keys(),
+          ...recorded.map(({ refund }) => refund.id),
+        ]);
       });
     },
     [
@@ -6980,38 +7058,38 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     ],
   );
 
-  /** Undoes a mark-as-reimbursed: the refund row goes, the expense goes pending. */
+  const markTransactionReimbursed = useCallback(
+    (id: string, options?: { accountId?: string | null; date?: string }) =>
+      // All that is left: more than is owed is brought down to it.
+      recordReimbursements([{ id, amount: Number.MAX_SAFE_INTEGER / 1000 }], options),
+    [recordReimbursements],
+  );
+
+  /** Takes back a claim's newest payment: its row goes, and what it paid is owed again. */
   const unmarkTransactionReimbursed = useCallback(
     (id: string) => {
       const expense = transactionsRef.current.find((tx) => tx.id === id);
-      if (!expense || !expense.reimbursedAt) return;
-      const refundId = expense.reimbursementTransactionId;
+      if (!expense || (!expense.reimbursedAt && !expense.reimbursementTransactionId)) return;
+      const refunds = transactionsRef.current.filter((tx) => tx.reimbursementOfId === id);
+      const refundId = expense.reimbursementTransactionId ?? newestRefundOf(refunds)?.id ?? null;
+      const newest = newestRefundOf(refunds.filter((tx) => tx.id !== refundId));
+      const claim = {
+        reimbursedAt: null,
+        reimbursementAccountId: newest?.accountId ?? null,
+        reimbursementTransactionId: newest?.id ?? null,
+      };
       const now = nowIso();
 
       setTransactions((prev) =>
         prev
           .filter((tx) => !refundId || tx.id !== refundId)
-          .map((tx) =>
-            tx.id === id
-              ? {
-                  ...tx,
-                  reimbursedAt: null,
-                  reimbursementAccountId: null,
-                  reimbursementTransactionId: null,
-                  updatedAt: now,
-                }
-              : tx,
-          ),
+          .map((tx) => (tx.id === id ? { ...tx, ...claim, updatedAt: now } : tx)),
       );
 
       runDeferredWrite(() => {
         try {
           if (refundId) transactionsRepository.softDelete(refundId);
-          transactionsRepository.update(id, {
-            reimbursedAt: null,
-            reimbursementAccountId: null,
-            reimbursementTransactionId: null,
-          });
+          transactionsRepository.update(id, claim);
           void trackEvent(AnalyticsEvents.REIMBURSEMENT_REOPENED);
         } catch {
           scheduleRefreshTransactions();
@@ -9985,6 +10063,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             undoPayBackPart,
             settleUpWithPerson,
             markTransactionReimbursed,
+            recordReimbursements,
             unmarkTransactionReimbursed,
             updateSettings,
             editSplitPresets,
@@ -10171,6 +10250,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       undoPayBackPart,
       settleUpWithPerson,
       markTransactionReimbursed,
+      recordReimbursements,
       unmarkTransactionReimbursed,
       updateSettings,
       editSplitPresets,

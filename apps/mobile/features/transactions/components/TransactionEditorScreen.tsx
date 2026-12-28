@@ -395,6 +395,8 @@ interface TransactionEditorInitialValues {
   reimbursable: boolean;
   /** Set once the money came back; the tick is then read-only here. */
   reimbursedAt: string | null;
+  /** Some of it has come back, not all. */
+  partReimbursed?: boolean;
   /** Whether a transfer is counted as spending (a loan repayment, say). */
   countsAsExpense: boolean;
   countsAsIncome?: boolean;
@@ -935,6 +937,7 @@ export function TransactionEditorScreen({
   // money-in entry too, which is the Reimbursements page's job.
   const [reimbursable, setReimbursable] = useState(initialValues?.reimbursable ?? false);
   const isReimbursed = !!initialValues?.reimbursedAt;
+  const partReimbursed = !!initialValues?.partReimbursed;
   const [transferReporting, setTransferReporting] = useState<TransferReportingChoice>(
     initialValues?.type !== 'transfer'
       ? 'none'
@@ -1085,13 +1088,13 @@ export function TransactionEditorScreen({
   // Reimbursements page itself stays open to everyone, and unticking is never
   // gated, so a lapsed subscriber can always clear a flag they already set.
   const handleToggleReimbursable = useCallback(() => {
-    if (isReimbursed) return;
+    if (isReimbursed || partReimbursed) return;
     const next = !reimbursable;
     if (next && !requirePro('reimbursements')) return;
     void triggerHaptic('selection');
     setReimbursable(next);
     void trackEvent(AnalyticsEvents.REIMBURSEMENT_FLAGGED, { reimbursable: next });
-  }, [isReimbursed, reimbursable, requirePro]);
+  }, [isReimbursed, partReimbursed, reimbursable, requirePro]);
   const handleTransferReporting = useCallback((choice: TransferReportingChoice) => {
     setTransferReporting(choice);
     setTransferCategoryId(null);
@@ -4543,6 +4546,7 @@ export function TransactionEditorScreen({
                         onSelectMember={handleSelectMember}
                         reimbursable={reimbursable}
                         isReimbursed={isReimbursed}
+                        partReimbursed={partReimbursed}
                         onToggleReimbursable={handleToggleReimbursable}
                         reporting={transferReporting}
                         onPickReporting={() => setTransferPicker('reporting')}

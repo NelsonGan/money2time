@@ -52,6 +52,7 @@ export function othersBillTxs(group: AlbumGroup, entryIds: ReadonlySet<string>):
       details: "",
       reimbursable: false,
       reimbursed: false,
+      paidBack: 0,
       countsAsExpense: false,
       toAmount: null,
       amountLocked: true,

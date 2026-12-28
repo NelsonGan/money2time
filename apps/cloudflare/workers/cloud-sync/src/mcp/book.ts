@@ -97,6 +97,8 @@ export interface Tx {
   earning: boolean;
   reimbursable: boolean;
   reimbursed: boolean;
+  /** What has come back so far, in its own currency. */
+  paidBack: number;
   recurring: boolean;
   /** An old one-account transfer: shown as an adjustment, moves no balance. */
   legacy: boolean;
@@ -447,6 +449,13 @@ export async function loadBook(
   );
 
   const plans = new Set(planRows.map((row) => String(row.row_id)));
+  // A claim can come back in parts, each an income that points at the expense.
+  const paidBack = new Map<string, number>();
+  for (const row of rawTxs) {
+    if (!row.reimbursement_of_id) continue;
+    const key = `${row.reimbursement_of_id}:${row.currency || currency}`;
+    paidBack.set(key, (paidBack.get(key) ?? 0) + num(row.amount));
+  }
   const txs: Tx[] = [];
   for (const row of rawTxs) {
     const date = String(row.date ?? '');
@@ -507,6 +516,7 @@ export async function loadBook(
         !excluded,
       reimbursable: type === 'expense' && !!num(row.reimbursable),
       reimbursed: row.reimbursed_at != null,
+      paidBack: type === 'expense' ? (paidBack.get(`${row.id}:${code}`) ?? 0) : 0,
       recurring,
       legacy,
     });

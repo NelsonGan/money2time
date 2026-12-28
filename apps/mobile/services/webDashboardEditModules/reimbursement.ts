@@ -3,8 +3,8 @@
  * (ReimbursementsScreen). Planned on the phone like the app's own page;
  * applied by features/settings/lib/webDashboardApply/reimbursement.ts.
  *
- *   mark   { id, at, accountId?, date? }   the money came back, into accountId
- *   unmark { id, at }                      undo: the refund entry goes
+ *   mark   { id, at, accountId?, date? }   all that is left came back, into accountId
+ *   unmark { id, at }                      undo: the newest refund entry goes
  *
  * `at` is the expense's `updated_at`. Without `accountId` the refund lands where
  * the page's chip points: the account picked for it, else the expense's own.
@@ -63,8 +63,9 @@ export const reimbursementModule: EditModule = {
       return tools.refuse('conflict');
     }
     if (op.op === 'unmark') {
-      // The page's Paid back list: anything marked, kept reachable for undo.
-      if (!expense.reimbursedAt) return tools.refuse('invalid');
+      // Anything paid back, in full or in part, can be undone.
+      if (!expense.reimbursedAt && !expense.reimbursementTransactionId)
+        return tools.refuse('invalid');
       steps.push({
         kind: 'module',
         entity: 'module:reimbursement',

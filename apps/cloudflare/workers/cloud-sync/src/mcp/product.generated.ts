@@ -1559,8 +1559,8 @@ export const tutorials: Tutorial[] = [
         "Settings, then Claim back. The badge counts everything still waiting."
       ],
       [
-        "Claim it when it lands",
-        "Tap Claim and the money is recorded back into the account you choose."
+        "Mark it paid when it lands",
+        "Tick one claim or several, then tap Mark paid. Lower the amount if only part came back, and choose the account and the day."
       ],
       [
         "Send your claims",

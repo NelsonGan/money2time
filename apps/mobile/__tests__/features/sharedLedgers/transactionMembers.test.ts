@@ -732,16 +732,19 @@ describe('giving an entry to someone else', () => {
           ${extra || 'NULL'}, '${NOW}', '${NOW}');`);
     insert('dinner', "'refund'");
     insert('refund');
+    insert('earlier part');
     insert('payback');
     insert('other');
     harness.connection.exec(`
       INSERT INTO transaction_splits (id, transaction_id, person_name, amount, paid_transaction_id, created_at, updated_at)
         VALUES ('s1', 'dinner', 'Sam', 5, 'payback', '${NOW}', '${NOW}');
       UPDATE transactions SET member_id = 'user-ana' WHERE id = 'dinner';
+      UPDATE transactions SET reimbursement_of_id = 'dinner' WHERE id IN ('refund', 'earlier part');
     `);
     transactionsRepository.reassignLinked('dinner', 'user-ana');
     expect(harness.all('SELECT id, created_by, member_id FROM transactions ORDER BY id')).toEqual([
       { id: 'dinner', created_by: 'user-mei', member_id: 'user-ana' },
+      { id: 'earlier part', created_by: 'user-mei', member_id: 'user-ana' },
       { id: 'other', created_by: 'user-mei', member_id: 'user-mei' },
       { id: 'payback', created_by: 'user-mei', member_id: 'user-ana' },
       { id: 'refund', created_by: 'user-mei', member_id: 'user-ana' },

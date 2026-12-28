@@ -4014,8 +4014,6 @@ const ru = {
     settings_title: 'Настройки возмещений',
     empty_title: 'Нечего возвращать',
     empty_message: 'Отметьте у расхода «Ожидает возмещения», и он появится здесь.',
-    mark_reimbursed: 'Получено',
-    paid_into: 'На {{account}}',
     undo_title: 'Отменить это возмещение?',
     undo_message: 'Запись о поступлении удаляется.',
     undo_action: 'Отменить',

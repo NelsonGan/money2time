@@ -505,6 +505,9 @@ function view(book: Book, tx: Tx) {
     ...(tx.place ? { place: tx.place } : {}),
     ...(album ? { trip: album.name } : {}),
     ...(tx.reimbursable ? { reimbursable: true, reimbursed: tx.reimbursed } : {}),
+    ...(tx.reimbursable && !tx.reimbursed && tx.paidBack > 0
+      ? { paid_back: cents(tx.paidBack), still_owed: cents(Math.max(0, tx.amount - tx.paidBack)) }
+      : {}),
     ...(tx.type === 'transfer' && tx.spending ? { counts_as_spending: true } : {}),
     ...(tx.type === 'transfer' && tx.earning ? { counts_as_income: true } : {}),
   };

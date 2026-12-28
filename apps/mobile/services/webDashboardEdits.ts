@@ -653,8 +653,13 @@ function transactionPayload(
       : null;
   const reimbursable =
     type === 'expense' ? (pick('reimbursable', current?.reimbursable ?? false) ?? false) : false;
-  // A paid-back expense stays reimbursable: the app makes the tick read only.
-  if (current?.reimbursedAt && current.reimbursable && !reimbursable && type === 'expense') {
+  // An expense paid back, even in part, stays reimbursable: the app makes the tick read only.
+  if (
+    (current?.reimbursedAt || current?.reimbursementTransactionId) &&
+    current.reimbursable &&
+    !reimbursable &&
+    type === 'expense'
+  ) {
     return refuse('invalid');
   }
   // Pending reimbursement is Pro; clearing it never is.

@@ -5,6 +5,12 @@ import { Alert, Pressable, View } from 'react-native';
 import { AccountLogo, AccountPickerSheet, Text } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
 import {
+  OwedAmount,
+  PaidBar,
+  PaymentLines,
+  SettledDisc,
+} from '~/features/transactions/components/PartPayments';
+import {
   SplitPaymentSheet,
   type SplitPaymentTarget,
 } from '~/features/transactions/components/SplitPaymentSheet';
@@ -152,26 +158,15 @@ export function SettleUpShareList<T extends SettleUpShare>({
   );
 
   const renderPayments = (payments: T[]) => (
-    <View className="mt-1.5">
-      {payments.map((payment, index) => (
-        <View
-          key={payment.splitId}
-          className={
-            index > 0
-              ? 'flex-row items-center gap-2 border-t border-border/15 py-1.5'
-              : 'flex-row items-center gap-2 py-1.5'
-          }
-        >
-          <Check size={13} color={themeColors.success} />
-          <Text variant="caption" tone="muted" className="flex-1" numberOfLines={1}>
-            {payment.paidAt ? dayLabel(payment.paidAt) : ''}
-          </Text>
-          <Text variant="caption" tone="muted">
-            {formatCurrency(payment.amount, currencySymbolForCode(payment.currency))}
-          </Text>
-        </View>
-      ))}
-    </View>
+    <PaymentLines
+      locale={locale}
+      payments={payments.map((payment) => ({
+        id: payment.splitId,
+        date: payment.paidAt,
+        amount: payment.amount,
+        currency: payment.currency,
+      }))}
+    />
   );
 
   const renderOwedCard = ({ share, payments }: SettleUpShareCard<T>) => {
@@ -180,10 +175,7 @@ export function SettleUpShareList<T extends SettleUpShare>({
     // Progress only on the card that lists the share's payments: a second
     // card for the same share (an older app left it owing on two rows), or a
     // row renamed apart from its payments, shows just what it owes.
-    const paidRatio =
-      payments.length > 0 && share.sharePaid > 0 && share.shareTotal > 0
-        ? Math.min(1, share.sharePaid / share.shareTotal)
-        : null;
+    const partPaid = payments.length > 0 && share.sharePaid > 0 && share.shareTotal > 0;
     return (
       <View
         key={share.splitId}
@@ -222,31 +214,17 @@ export function SettleUpShareList<T extends SettleUpShare>({
               </Pressable>
             )}
           </View>
-          <View className="items-end">
-            <Text variant="bodyStrong">{formatCurrency(share.amount, symbol)}</Text>
-            {paidRatio !== null ? (
-              <Text variant="caption" tone="muted">
-                {I18n.t('transactions.settleUp.share_of_total', {
-                  total: formatCurrency(share.shareTotal, symbol),
-                })}
-              </Text>
-            ) : null}
-          </View>
+          <OwedAmount
+            owed={share.amount}
+            total={share.shareTotal}
+            currency={share.currency}
+            partPaid={partPaid}
+          />
         </View>
 
-        {paidRatio !== null ? (
+        {partPaid ? (
           <View className="mt-3 pl-[52px]">
-            <View
-              className="h-1.5 overflow-hidden rounded-full bg-secondary/60"
-              accessibilityLabel={I18n.t('transactions.settleUp.share_paid', {
-                paid: formatCurrency(share.sharePaid, symbol),
-              })}
-            >
-              <View
-                className="h-full rounded-full bg-success"
-                style={{ width: `${Math.max(4, paidRatio * 100)}%` }}
-              />
-            </View>
+            <PaidBar paid={share.sharePaid} total={share.shareTotal} currency={share.currency} />
             {renderPayments(payments)}
           </View>
         ) : null}
@@ -324,12 +302,7 @@ export function SettleUpShareList<T extends SettleUpShare>({
         className="rounded-2xl border border-border/15 bg-secondary/20 px-4 py-3 active:opacity-80"
       >
         <View className="flex-row items-center gap-3">
-          <View className="h-10 w-10 items-center justify-center rounded-full bg-secondary/50">
-            {renderLeading(share)}
-            <View className="absolute -bottom-1 -right-1 h-4 w-4 items-center justify-center rounded-full border-2 border-background bg-success">
-              <Check size={8} strokeWidth={3.5} color={themeColors.background} />
-            </View>
-          </View>
+          <SettledDisc>{renderLeading(share)}</SettledDisc>
           <View className="flex-1">
             <Text variant="bodyStrong" numberOfLines={1}>
               {label(share)}

@@ -3857,8 +3857,6 @@ const zhHant = {
     settings_title: '報銷設定',
     empty_title: '沒有要報銷的',
     empty_message: '在支出上勾選「待報銷」，就會出現在這裡。',
-    mark_reimbursed: '已收到',
-    paid_into: '存入{{account}}',
     undo_title: '復原這筆報銷？',
     undo_message: '收入記錄會被刪除。',
     undo_action: '復原',

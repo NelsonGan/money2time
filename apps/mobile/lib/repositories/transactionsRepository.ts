@@ -845,6 +845,16 @@ class TransactionsRepository {
     return found;
   }
 
+  /** The live money-back rows of an expense, oldest first. */
+  refundsOf(expenseId: string): { id: string; amount: number }[] {
+    return rawRows(
+      `SELECT id, amount FROM transactions
+        WHERE type = 'income' AND reimbursement_of_id = ? AND deleted_at IS NULL
+        ORDER BY created_at, rowid`,
+      [expenseId],
+    ).map(([id, amount]) => ({ id: id as string, amount: amount as number }));
+  }
+
   /** The live fee rows charged on `ids`, which {@link softDeleteMany} deletes with them. */
   feeIdsOf(ids: readonly string[]): string[] {
     const found: string[] = [];
@@ -973,7 +983,7 @@ class TransactionsRepository {
 
   /**
    * Shared ledgers: gives the rows written from an entry (its reimbursement
-   * refund, its split payback transfers, a transfer's fee) to the same person as the entry,
+   * refunds, its split payback transfers, a transfer's fee) to the same person as the entry,
    * after `member_id` changed on it. Who added them stays as it was.
    */
   reassignLinked(id: string, memberId: string | null) {
@@ -981,11 +991,12 @@ class TransactionsRepository {
       `UPDATE transactions SET member_id = ?, updated_at = ?
        WHERE deleted_at IS NULL AND member_id IS NOT ? AND (
          id = (SELECT reimbursement_transaction_id FROM transactions WHERE id = ?)
+         OR reimbursement_of_id = ?
          OR id IN (SELECT paid_transaction_id FROM transaction_splits
                    WHERE transaction_id = ? AND deleted_at IS NULL
                      AND paid_transaction_id IS NOT NULL)
          OR fee_of_id = ?)`,
-      [memberId, nowIso(), memberId, id, id, id],
+      [memberId, nowIso(), memberId, id, id, id, id],
     );
   }
 

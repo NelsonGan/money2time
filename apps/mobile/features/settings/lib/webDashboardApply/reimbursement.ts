@@ -21,8 +21,16 @@ export const reimbursementApply: ApplyModule = {
       app.markTransactionReimbursed(id, date ? { accountId, date } : { accountId });
       checks.push(() => !!transactionsRepository.getById(id)?.reimbursedAt);
     } else if (step.action === 'unmark') {
+      // Undo takes the newest payment, so an earlier one may still be there.
+      const undone = transactionsRepository.getById(id)?.reimbursementTransactionId ?? null;
       app.unmarkTransactionReimbursed(id);
-      checks.push(() => !transactionsRepository.getById(id)?.reimbursedAt);
+      checks.push(() => {
+        const expense = transactionsRepository.getById(id);
+        return (
+          !expense?.reimbursedAt &&
+          (undone === null || expense?.reimbursementTransactionId !== undone)
+        );
+      });
     } else {
       throw new Error(`unknown reimbursement step ${step.action}`);
     }

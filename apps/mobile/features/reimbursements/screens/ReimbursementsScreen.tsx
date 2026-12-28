@@ -1,22 +1,32 @@
-import { ChevronDown, RotateCcw, Settings2, Share2 } from 'lucide-react-native';
+import { Check, ChevronDown, ChevronUp, RotateCcw, Settings2, Share2 } from 'lucide-react-native';
 import React, { useCallback, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { EmptyState } from '~/components/feedback/EmptyState';
-import {
-  AccountLogo,
-  AccountPickerSheet,
-  CategoryEmoji,
-  SettingsHeader,
-  SettingsPageLayout,
-  Text,
-} from '~/components/ui';
+import { CategoryEmoji, SettingsHeader, SettingsPageLayout, Text } from '~/components/ui';
+import { FatButton } from '~/components/ui/fat-button';
 import { useSettingsBottomNavInset } from '~/components/ui/settings';
 import { useApp, useTransactions } from '~/context/AppContext';
 import {
   bucketReimbursements,
+  owedByCurrency,
   pendingReimbursementTotal,
+  refundsByExpense,
+  shareOutPayment,
+  withAmountLeft,
 } from '~/features/reimbursements/lib/reimbursementMath';
+import {
+  OwedAmount,
+  PaidBar,
+  type PaymentLine,
+  PaymentLines,
+  SettledDisc,
+} from '~/features/transactions/components/PartPayments';
+import {
+  type PaymentResult,
+  PaymentSheet,
+  type PaymentTarget,
+} from '~/features/transactions/components/PaymentSheet';
 import { pickPaybackAccountId } from '~/features/transactions/lib/entryDefaults';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -24,8 +34,10 @@ import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
 import { exportPendingReimbursements } from '~/services/reimbursementExportService';
 import type { TransactionWithRelations } from '~/types';
+import { cn } from '~/utils';
 import { currencySymbolForCode } from '~/utils/currency';
-import { formatCurrency, formatRelativeDate } from '~/utils/formatters';
+import { formatDayHeaderParts } from '~/utils/dayHeader';
+import { dayKeyFromIsoLocal, formatCurrency, formatRelativeDate } from '~/utils/formatters';
 
 interface ReimbursementsScreenProps {
   /** Omitted when the page sits in the bottom bar, which hides the back button. */
@@ -38,16 +50,37 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 4,
   },
+  actionBar: {
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: 16,
+  },
 });
+
+const formatNative = (value: number, currency: string) =>
+  formatCurrency(value, currencySymbolForCode(currency));
+
+const rowTitle = (transaction: TransactionWithRelations): string =>
+  transaction.note?.trim() || transaction.categoryName || String(I18n.t('reimbursements.untitled'));
+
+/** Where a claim's money lands unless told otherwise: the account it was paid from. */
+const accountOf = (transaction: TransactionWithRelations) =>
+  transaction.reimbursementAccountId ?? transaction.accountId ?? null;
+
+const flip = (ids: ReadonlySet<string>, id: string): ReadonlySet<string> => {
+  const next = new Set(ids);
+  if (!next.delete(id)) next.add(id);
+  return next;
+};
 
 /**
  * The checklist of expenses waiting to be paid back, and the ones that have
  * been. Reached from the Settings grid.
  *
- * A pending row carries its own destination-account chip and a mark-paid
- * button, the same shape Settle Up uses for a split payback, so the two read as
- * one gesture. The count-as-spending preference sits behind the header gear
- * rather than on the page, again mirroring Settle Up.
+ * Tick one claim or several, then Mark paid records one payment for all of
+ * them, in full or in part, on the same sheet Balances uses (PaymentSheet). The
+ * count-as-spending preference sits behind the header gear rather than on the
+ * page, mirroring Settle Up.
  *
  * The page opens for everyone. Flagging an expense in the first place is the
  * Pro gate (see the editor's options panel), so a free user who has never
@@ -56,26 +89,44 @@ const styles = StyleSheet.create({
 export function ReimbursementsScreen({ onBack, onOpenSettings }: ReimbursementsScreenProps) {
   const themeColors = useThemeColors();
   const bottomNavInset = useSettingsBottomNavInset();
-  const {
-    settings,
-    accounts,
-    accountGroups,
-    getAccountById,
-    updateTransaction,
-    markTransactionReimbursed,
-    unmarkTransactionReimbursed,
-  } = useApp();
+  const { settings, accounts, getAccountById, recordReimbursements, unmarkTransactionReimbursed } =
+    useApp();
   const { transactions } = useTransactions();
 
-  // The row whose destination account is being picked.
-  const [pickerForId, setPickerForId] = useState<string | null>(null);
-
-  const { pending, settled } = useMemo(() => bucketReimbursements(transactions), [transactions]);
+  const { waiting, settled, refunds } = useMemo(() => {
+    const buckets = bucketReimbursements(transactions);
+    return {
+      waiting: buckets.pending,
+      settled: buckets.settled,
+      refunds: refundsByExpense(transactions),
+    };
+  }, [transactions]);
+  // What the page adds up, exports and marks paid: only what is still owed.
+  const pending = useMemo(
+    () => waiting.map((transaction) => withAmountLeft(transaction, refunds.get(transaction.id))),
+    [refunds, waiting],
+  );
   const pendingTotal = useMemo(
     () => pendingReimbursementTotal(pending, settings.currencyCode),
     [pending, settings.currencyCode],
   );
+
   const [isExporting, setIsExporting] = useState(false);
+  const [tickedIds, setTickedIds] = useState<ReadonlySet<string>>(() => new Set());
+  // Claims paid in parts whose payments are shown.
+  const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [paying, setPaying] = useState<PaymentTarget | null>(null);
+
+  // Read from what is pending, so a claim settled or deleted elsewhere
+  // (another phone, the dashboard) stops counting.
+  const ticked = pending.filter((transaction) => tickedIds.has(transaction.id));
+  const allTicked = pending.length > 0 && ticked.length === pending.length;
+  const tickedTotals = owedByCurrency(
+    ticked.map(({ amount, currency }) => ({ left: amount, currency })),
+  );
+  const tickedText = tickedTotals
+    .map(({ left, currency }) => formatNative(left, currency))
+    .join(' + ');
 
   const handleExport = useCallback(async () => {
     if (isExporting || pending.length === 0) return;
@@ -98,43 +149,40 @@ export function ReimbursementsScreen({ onBack, onOpenSettings }: ReimbursementsS
     }
   }, [isExporting, pending]);
 
-  const formatNative = useCallback(
-    (value: number, currency: string) => formatCurrency(value, currencySymbolForCode(currency)),
-    [],
-  );
+  const openPayment = () => {
+    if (accounts.length === 0) {
+      Alert.alert(I18n.t('reimbursements.no_account'));
+      return;
+    }
+    // Claims that share an account go back to it, otherwise where paybacks
+    // usually go.
+    const first = accountOf(ticked[0]);
+    const shared = ticked.every((transaction) => accountOf(transaction) === first) ? first : null;
+    const oneCurrency = tickedTotals.length === 1;
+    const { left, currency } = tickedTotals[0];
+    setPaying({
+      label: ticked.map(rowTitle).join(', '),
+      owed: left,
+      total: oneCurrency
+        ? waiting.reduce((sum, { id, amount }) => (tickedIds.has(id) ? sum + amount : sum), 0)
+        : left,
+      currency,
+      accountId: shared ?? pickPaybackAccountId(accounts, settings.defaultPaybackAccountId),
+      pickDate: true,
+      wholeAmountText: oneCurrency ? undefined : tickedText,
+    });
+  };
 
-  // Where the money will land. Falls back to the account the expense came out
-  // of, which is also what `markTransactionReimbursed` assumes when nothing was
-  // picked, so the chip never shows one account and the refund lands in another.
-  const destinationAccountId = useCallback(
-    (transaction: TransactionWithRelations) =>
-      transaction.reimbursementAccountId ?? transaction.accountId ?? null,
-    [],
-  );
-
-  const handlePickAccount = useCallback(
-    (accountId: string) => {
-      const transactionId = pickerForId;
-      setPickerForId(null);
-      if (!transactionId) return;
-      void triggerHaptic('selection');
-      updateTransaction(transactionId, { reimbursementAccountId: accountId });
-    },
-    [pickerForId, updateTransaction],
-  );
-
-  const handleMarkPaid = useCallback(
-    (transaction: TransactionWithRelations) => {
-      const accountId = destinationAccountId(transaction);
-      if (!accountId) {
-        Alert.alert(I18n.t('reimbursements.no_account'));
-        return;
-      }
-      void triggerHaptic('success');
-      markTransactionReimbursed(transaction.id, { accountId });
-    },
-    [destinationAccountId, markTransactionReimbursed],
-  );
+  const handleRecord = ({ amount, accountId, date }: PaymentResult) => {
+    const claims = ticked.map((claim) => ({ id: claim.id, date: claim.date, left: claim.amount }));
+    const parts =
+      tickedTotals.length === 1
+        ? shareOutPayment(claims, amount)
+        : claims.map(({ id, left }) => ({ id, amount: left }));
+    setPaying(null);
+    setTickedIds(new Set());
+    if (parts) recordReimbursements(parts, { accountId, date });
+  };
 
   const handleUndo = useCallback(
     (transaction: TransactionWithRelations) => {
@@ -151,85 +199,75 @@ export function ReimbursementsScreen({ onBack, onOpenSettings }: ReimbursementsS
     [unmarkTransactionReimbursed],
   );
 
-  const pickerTransaction = pickerForId
-    ? (transactions.find((transaction) => transaction.id === pickerForId) ?? null)
-    : null;
+  /** A claim's payments, oldest first. */
+  const paymentsOf = (transaction: TransactionWithRelations): PaymentLine[] =>
+    [...(refunds.get(transaction.id) ?? [])]
+      .sort((a, b) => (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0))
+      .map(({ id, date, amount, currency }) => ({ id, date, amount, currency }));
 
-  const rowTitle = (transaction: TransactionWithRelations) =>
-    transaction.note?.trim() || transaction.categoryName || I18n.t('reimbursements.untitled');
-
-  /** Icon, title, date and amount: the top half of every card, in both states. */
-  const renderSummary = (transaction: TransactionWithRelations, isSettled: boolean) => (
-    <View className="flex-row items-center gap-3">
-      <View className="h-10 w-10 items-center justify-center rounded-full bg-secondary/50">
-        <CategoryEmoji icon={transaction.categoryIcon} size={22} className="text-[19px]" />
-      </View>
-      <View className="flex-1">
-        <Text variant="bodyStrong" numberOfLines={1}>
-          {rowTitle(transaction)}
-        </Text>
-        <Text variant="caption" tone="muted">
-          {formatRelativeDate(transaction.date)}
-        </Text>
-      </View>
-      <Text variant="bodyStrong" className={isSettled ? 'text-success' : undefined}>
-        {formatNative(transaction.amount, transaction.currency)}
-      </Text>
-    </View>
+  /** Takes back the newest payment. */
+  const renderUndo = (transaction: TransactionWithRelations) => (
+    <Pressable
+      onPress={() => handleUndo(transaction)}
+      hitSlop={8}
+      accessibilityRole="button"
+      accessibilityLabel={`${I18n.t('reimbursements.undo_action')} · ${rowTitle(transaction)}`}
+      className="h-8 w-8 items-center justify-center rounded-full bg-secondary/60 active:opacity-70"
+    >
+      <RotateCcw size={15} color={themeColors.textMuted} />
+    </Pressable>
   );
 
-  const renderPending = (transaction: TransactionWithRelations) => {
-    const accountId = destinationAccountId(transaction);
-    const account = accountId ? getAccountById(accountId) : null;
+  const renderIcon = (transaction: TransactionWithRelations) => (
+    <CategoryEmoji icon={transaction.categoryIcon} size={22} className="text-[19px]" />
+  );
+
+  /** `claim.amount` is what is still owed; `waiting` has the whole of it. */
+  const renderPending = (claim: TransactionWithRelations, index: number) => {
+    const checked = tickedIds.has(claim.id);
+    const total = waiting[index].amount;
+    const payments = paymentsOf(claim);
+    const partPaid = payments.length > 0;
+    if (partPaid) payments[payments.length - 1].action = renderUndo(claim);
     return (
       <View
-        key={transaction.id}
-        className="rounded-2xl border border-border/25 bg-card/60 px-4 py-3.5"
+        key={claim.id}
+        className={cn(checked && 'bg-primary/10', index > 0 && 'border-t border-border/20')}
       >
-        {renderSummary(transaction, false)}
-
-        <View className="my-3 h-px bg-border/15" />
-
-        <View className="flex-row items-center gap-2">
-          <Pressable
-            onPress={() => {
-              void triggerHaptic('selection');
-              setPickerForId(transaction.id);
-            }}
-            accessibilityRole="button"
-            accessibilityLabel={`${rowTitle(transaction)} · ${
-              account?.name ?? I18n.t('common.no_account')
-            }`}
-            className="min-w-0 flex-shrink flex-row items-center gap-1.5 rounded-full bg-secondary/50 py-1.5 pl-2 pr-2.5 active:opacity-70"
-          >
-            {account ? (
-              <AccountLogo
-                logoId={account.logoId}
-                type={account.type}
-                goalEmoji={account.goalEmoji}
-                size={16}
-              />
-            ) : null}
-            <Text variant="caption" tone="muted" numberOfLines={1} className="max-w-[150px]">
-              {account?.name ?? I18n.t('common.no_account')}
+        <Pressable
+          onPress={() => {
+            void triggerHaptic('selection');
+            setTickedIds((ids) => flip(ids, claim.id));
+          }}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked }}
+          className="flex-row items-center gap-3 px-4 py-3 active:opacity-70"
+        >
+          <CheckMark checked={checked} />
+          <View className="h-10 w-10 items-center justify-center rounded-full bg-secondary/50">
+            {renderIcon(claim)}
+          </View>
+          <View className="min-w-0 flex-1">
+            <Text variant="bodyStrong" numberOfLines={1}>
+              {rowTitle(claim)}
             </Text>
-            <ChevronDown size={12} color={themeColors.textMuted} />
-          </Pressable>
-          <View className="flex-1" />
-          <Pressable
-            onPress={() => handleMarkPaid(transaction)}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={`${I18n.t('reimbursements.mark_reimbursed')} · ${rowTitle(
-              transaction,
-            )}`}
-            className="rounded-full bg-success/15 px-3.5 py-2 active:opacity-70"
-          >
-            <Text variant="caption" className="text-success font-medium">
-              {I18n.t('reimbursements.mark_reimbursed')}
+            <Text variant="caption" tone="muted" numberOfLines={1}>
+              {formatRelativeDate(claim.date)}
             </Text>
-          </Pressable>
-        </View>
+          </View>
+          <OwedAmount
+            owed={claim.amount}
+            total={total}
+            currency={claim.currency}
+            partPaid={partPaid}
+          />
+        </Pressable>
+        {partPaid ? (
+          <View className="pb-2 pl-[92px] pr-4">
+            <PaidBar paid={total - claim.amount} total={total} currency={claim.currency} />
+            <PaymentLines payments={payments} locale={settings.locale} />
+          </View>
+        ) : null}
       </View>
     );
   };
@@ -238,50 +276,81 @@ export function ReimbursementsScreen({ onBack, onOpenSettings }: ReimbursementsS
     const account = transaction.reimbursementAccountId
       ? getAccountById(transaction.reimbursementAccountId)
       : null;
+    const payments = paymentsOf(transaction);
+    const inParts = payments.length > 1;
+    const open = inParts && expandedIds.has(transaction.id);
+    const Chevron = open ? ChevronUp : ChevronDown;
+    const lastPaid = formatDayHeaderParts(
+      dayKeyFromIsoLocal(payments[payments.length - 1]?.date ?? transaction.date),
+      settings.locale,
+    ).dateLabel;
+    const caption = inParts
+      ? I18n.t('transactions.settleUp.paid_in_payments', { count: payments.length, date: lastPaid })
+      : [I18n.t('transactions.settleUp.paid_on', { date: lastPaid }), account?.name]
+          .filter(Boolean)
+          .join(' · ');
+    if (inParts) payments[payments.length - 1].action = renderUndo(transaction);
+    // Undo stays out of the pressable header, where VoiceOver could not reach it.
     return (
       <View
         key={transaction.id}
-        className="rounded-2xl border border-border/25 bg-card/60 px-4 py-3.5"
+        className="rounded-2xl border border-border/15 bg-secondary/20 px-4 py-3"
       >
-        {renderSummary(transaction, true)}
-
-        <View className="my-3 h-px bg-border/15" />
-
-        <View className="flex-row items-center gap-2">
-          <View className="min-w-0 flex-shrink flex-row items-center gap-1.5 rounded-full bg-secondary/50 py-1.5 pl-2 pr-2.5">
-            {account ? (
-              <AccountLogo
-                logoId={account.logoId}
-                type={account.type}
-                goalEmoji={account.goalEmoji}
-                size={16}
-              />
-            ) : null}
-            <Text variant="caption" tone="muted" numberOfLines={1} className="max-w-[180px]">
-              {account
-                ? I18n.t('reimbursements.paid_into', { account: account.name })
-                : I18n.t('common.no_account')}
-            </Text>
-          </View>
-          <View className="flex-1" />
+        <View className="flex-row items-center gap-3">
           <Pressable
-            onPress={() => handleUndo(transaction)}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={`${I18n.t('reimbursements.undo_action')} · ${rowTitle(
-              transaction,
-            )}`}
-            className="h-8 w-8 items-center justify-center rounded-full bg-secondary/60 active:opacity-70"
+            disabled={!inParts}
+            onPress={() => {
+              void triggerHaptic('selection');
+              setExpandedIds((ids) => flip(ids, transaction.id));
+            }}
+            accessibilityRole={inParts ? 'button' : undefined}
+            accessibilityState={inParts ? { expanded: open } : undefined}
+            className="min-w-0 flex-1 flex-row items-center gap-3 active:opacity-80"
           >
-            <RotateCcw size={15} color={themeColors.textMuted} />
+            <SettledDisc>{renderIcon(transaction)}</SettledDisc>
+            <View className="min-w-0 flex-1">
+              <Text variant="bodyStrong" numberOfLines={1}>
+                {rowTitle(transaction)}
+              </Text>
+              <Text variant="caption" tone="muted" numberOfLines={1}>
+                {caption}
+              </Text>
+            </View>
+            <Text variant="bodyStrong" tone="muted">
+              {formatNative(transaction.amount, transaction.currency)}
+            </Text>
+            {inParts ? <Chevron size={14} color={themeColors.textMuted} /> : null}
           </Pressable>
+          {inParts ? null : renderUndo(transaction)}
         </View>
+        {open ? (
+          <View className="pl-[52px]">
+            <PaymentLines payments={payments} locale={settings.locale} />
+          </View>
+        ) : null}
       </View>
     );
   };
 
   return (
-    <SettingsPageLayout>
+    <SettingsPageLayout
+      actionBar={
+        ticked.length > 0 ? (
+          <View style={[styles.actionBar, bottomNavInset]}>
+            <FatButton
+              // Amounts in several currencies do not fit a long language; the sheet has them.
+              label={[
+                I18n.t('transactions.editor.split.mark_paid'),
+                tickedTotals.length === 1 ? tickedText : null,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+              onPress={openPayment}
+            />
+          </View>
+        ) : null
+      }
+    >
       <SettingsHeader
         className="px-5 pt-5 pb-3"
         onBack={onBack}
@@ -318,7 +387,10 @@ export function ReimbursementsScreen({ onBack, onOpenSettings }: ReimbursementsS
         }
       />
 
-      <ScrollView className="flex-1" contentContainerStyle={[styles.scrollContent, bottomNavInset]}>
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={[styles.scrollContent, ticked.length > 0 ? null : bottomNavInset]}
+      >
         {pending.length === 0 && settled.length === 0 ? (
           <View className="mt-6">
             <EmptyState
@@ -331,7 +403,22 @@ export function ReimbursementsScreen({ onBack, onOpenSettings }: ReimbursementsS
 
         {pending.length > 0 ? (
           <View className="mt-4">
-            <View className="flex-row items-center gap-2">
+            <View className="flex-row items-center gap-3">
+              {pending.length > 1 ? (
+                <Pressable
+                  onPress={() => {
+                    void triggerHaptic('selection');
+                    setTickedIds(allTicked ? new Set() : new Set(pending.map(({ id }) => id)));
+                  }}
+                  hitSlop={12}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: allTicked }}
+                  accessibilityLabel={I18n.t('reimbursements.pending_title')}
+                  className="ml-[15px] active:opacity-70"
+                >
+                  <CheckMark checked={allTicked} />
+                </Pressable>
+              ) : null}
               <Text variant="bodyStrong" numberOfLines={1} className="flex-1">
                 {I18n.t('reimbursements.pending_title')}
               </Text>
@@ -341,31 +428,34 @@ export function ReimbursementsScreen({ onBack, onOpenSettings }: ReimbursementsS
                 </Text>
               ) : null}
             </View>
-            <View className="mt-3 gap-2">{pending.map(renderPending)}</View>
+            <View className="mt-3 overflow-hidden rounded-2xl border border-border/25 bg-card/60">
+              {pending.map(renderPending)}
+            </View>
           </View>
         ) : null}
 
         {settled.length > 0 ? (
-          <View className="mt-6">
+          <View className="mb-4 mt-6">
             <Text variant="bodyStrong">{I18n.t('reimbursements.settled_title')}</Text>
             <View className="mt-3 gap-2">{settled.map(renderSettled)}</View>
           </View>
         ) : null}
       </ScrollView>
 
-      <AccountPickerSheet
-        visible={!!pickerTransaction}
-        onClose={() => setPickerForId(null)}
-        accounts={accounts}
-        accountGroups={accountGroups}
-        selectedAccountId={
-          pickerTransaction
-            ? (destinationAccountId(pickerTransaction) ??
-              pickPaybackAccountId(accounts, settings.defaultPaybackAccountId))
-            : null
-        }
-        onSelect={handlePickAccount}
-      />
+      <PaymentSheet target={paying} onClose={() => setPaying(null)} onRecord={handleRecord} />
     </SettingsPageLayout>
+  );
+}
+
+function CheckMark({ checked }: { checked: boolean }) {
+  return (
+    <View
+      className={cn(
+        'h-[22px] w-[22px] items-center justify-center rounded-full border',
+        checked ? 'border-primary bg-primary' : 'border-muted-foreground/40 bg-card',
+      )}
+    >
+      {checked ? <Check size={14} strokeWidth={3} color="#fff" /> : null}
+    </View>
   );
 }
