@@ -20,9 +20,11 @@ import { reportError } from '~/services/errorReporting';
 import {
   hasRedundantSubscription,
   isRevenueCatCustomerStateActive,
+  isRevenueCatCustomerStateLifetime,
   isRevenueCatCustomerStateSubscriber,
 } from '~/services/revenueCat';
 import { recordProPurchase } from '~/services/reviewPrompt';
+import { cn } from '~/utils';
 import { darkenColor } from '~/utils/color';
 import { FONT } from '~/utils/fonts';
 import { formatMonthDayLong } from '~/utils/formatters';
@@ -210,10 +212,14 @@ export function LifetimeSaleScreen({
       }
       const found = isRevenueCatCustomerStateActive(result.customerState);
       void trackEvent(AnalyticsEvents.PRO_RESTORE_COMPLETED, { source, found });
-      Alert.alert(I18n.t(found ? 'pro.restore_success' : 'pro.restore_none'));
-      if (found) onClose();
+      // Their own subscription coming back leaves Lifetime still to buy.
+      if (found && (!isSubscriber || isRevenueCatCustomerStateLifetime(result.customerState))) {
+        onClose();
+      }
+      if (hasRedundantSubscription(result.customerState)) promptToCancelRedundantSubscription();
+      else Alert.alert(I18n.t(found ? 'pro.restore_success' : 'pro.restore_none'));
     });
-  }, [onClose, restorePurchases, run, source]);
+  }, [isSubscriber, onClose, restorePurchases, run, source]);
 
   // Until Pro status is known, a Lifetime owner could buy on top of it.
   const canBuy = !!offer && isStatusKnown && !nothingToSell && busy === null;
@@ -288,7 +294,12 @@ export function LifetimeSaleScreen({
               </Text>
             </Pressable>
           )}
-          <View className="mt-1 flex-row flex-wrap items-center justify-center gap-x-6 gap-y-1">
+          <View
+            className={cn(
+              'flex-row flex-wrap items-center justify-center gap-x-6 gap-y-1',
+              isSubscriber ? 'mt-5' : 'mt-1',
+            )}
+          >
             <Pressable
               onPress={restore}
               disabled={busy !== null}

@@ -68,6 +68,7 @@ import { getPermissionState } from '~/services/notifications';
 import {
   hasRedundantSubscription,
   isRevenueCatCustomerStateActive,
+  isRevenueCatCustomerStateLifetime,
   isRevenueCatCustomerStateSubscriber,
   type RevenueCatCustomerState,
   type RevenueCatPackage,
@@ -844,7 +845,7 @@ export function ProPaywallScreen({
     if (!saleUnknown) return undefined;
     const load = () => void loadLifetimeSaleOffer(appUserId).catch(reportError);
     load();
-    // Until the store answers, a subscriber sees no Lifetime price to buy.
+    // Until the store answers, no Lifetime price is there to buy.
     const retry = setInterval(load, SALE_RETRY_MS);
     return () => clearInterval(retry);
   }, [appUserId, saleUnknown]);
@@ -858,6 +859,14 @@ export function ProPaywallScreen({
   const [isPurchasing, setIsPurchasing] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
   const storeActionInFlightRef = useRef(false);
+  /** A Lifetime purchase waits for the store; it can arrive at any time. */
+  const lifetimePendingRef = useRef(false);
+  useEffect(() => {
+    if (!lifetimePendingRef.current || isPurchasing || isRestoring) return;
+    if (!isRevenueCatCustomerStateLifetime(customerState)) return;
+    lifetimePendingRef.current = false;
+    if (hasRedundantSubscription(customerState)) promptToCancelRedundantSubscription();
+  }, [customerState, isPurchasing, isRestoring]);
   const [voiceSupported, setVoiceSupported] = useState(false);
   const [visibleFlashMessage, setVisibleFlashMessage] = useState<string | null>(
     flashMessage ?? null,
@@ -1035,7 +1044,10 @@ export function ProPaywallScreen({
       });
 
     if (slots.length > 0) {
-      return getOfferedPaywallPlans(slots, subscriptionsOnly || saleReplacesLifetime);
+      return getOfferedPaywallPlans(
+        slots,
+        subscriptionsOnly || saleReplacesLifetime || saleUnknown,
+      );
     }
 
     // Loaded offering with only non-standard package types: list them as-is.
@@ -1057,6 +1069,7 @@ export function ProPaywallScreen({
     packages.lifetime,
     packages.monthly,
     saleReplacesLifetime,
+    saleUnknown,
     subscriptionsOnly,
   ]);
 
@@ -1129,6 +1142,7 @@ export function ProPaywallScreen({
           onClose();
           if (hasRedundantSubscription(result.customerState)) promptToCancelRedundantSubscription();
         } else if (result.status === 'pending') {
+          lifetimePendingRef.current = normalizePackageType(pkg.packageType) === 'LIFETIME';
           void trackEvent(AnalyticsEvents.PRO_PURCHASE_PENDING, purchaseAnalytics);
           Alert.alert(
             I18n.t('pro.purchase_pending_title'),
@@ -1189,7 +1203,9 @@ export function ProPaywallScreen({
           source: paywallSource,
           found: true,
         });
-        Alert.alert(I18n.t('pro.restore_success'));
+        lifetimePendingRef.current = false;
+        if (hasRedundantSubscription(result.customerState)) promptToCancelRedundantSubscription();
+        else Alert.alert(I18n.t('pro.restore_success'));
         onClose();
       } else if (result.status === 'success') {
         void trackEvent(AnalyticsEvents.PRO_RESTORE_COMPLETED, {
