@@ -255,6 +255,8 @@ import { matchCategoryByKeywords } from '~/features/transactions/utils/categoryK
 import { TutorialDetailScreen, TutorialsScreen } from '~/features/tutorials';
 import { LiveEarningsScreen } from '~/features/widgets/screens/LiveEarningsScreen';
 import { useLiveEarningsSync } from '~/features/widgets/useLiveEarningsSync';
+import { INK } from '~/features/wrapped/lib/palette';
+import { WrappedScreen } from '~/features/wrapped/screens/WrappedScreen';
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { useNewAccountGate } from '~/hooks/useNewAccountGate';
 import { useProGate } from '~/hooks/useProGate';
@@ -443,6 +445,8 @@ const WIDE_TABS: ReadonlySet<MainTab> = new Set<MainTab>([
  * keeps its content in a column itself, on a colour that fills the window.
  */
 const WIDE_ROUTES: ReadonlySet<string> = new Set(['AlbumDetail', 'LifetimeSale']);
+/** Root routes that draw edge to edge themselves, the Duo's side strip included. */
+const FULL_BLEED_ROUTES: ReadonlySet<string> = new Set(['YearWrapped']);
 
 function MountedTab({
   name,
@@ -518,7 +522,13 @@ function rootScreenLayout({
   options: { presentation?: string };
   children: React.ReactElement;
 }) {
-  if (route.name === 'Main' || options.presentation === 'transparentModal') return children;
+  if (
+    route.name === 'Main' ||
+    FULL_BLEED_ROUTES.has(route.name) ||
+    options.presentation === 'transparentModal'
+  ) {
+    return children;
+  }
   return <SideStripSafeArea ownsWidth={WIDE_ROUTES.has(route.name)}>{children}</SideStripSafeArea>;
 }
 
@@ -2665,6 +2675,10 @@ function SpendingMapRouteScreen({ navigation }: RootStackRouteProps<'SpendingMap
   );
 }
 
+function YearWrappedRouteScreen({ route, navigation }: RootStackRouteProps<'YearWrapped'>) {
+  return <WrappedScreen year={route.params.year} onClose={() => navigation.goBack()} />;
+}
+
 function TutorialDetailRouteScreen({ route, navigation }: RootStackRouteProps<'TutorialDetail'>) {
   return <TutorialDetailScreen id={route.params.id} onBack={() => navigation.goBack()} />;
 }
@@ -3888,6 +3902,16 @@ function AppContent() {
             <RootStack.Screen name="Tutorials" component={TutorialsRouteScreen} />
             <RootStack.Screen name="TutorialDetail" component={TutorialDetailRouteScreen} />
             <RootStack.Screen name="SpendingMap" component={SpendingMapRouteScreen} />
+            <RootStack.Screen
+              name="YearWrapped"
+              component={YearWrappedRouteScreen}
+              options={{
+                animation: 'fade',
+                // The story has its own pull down to close.
+                gestureEnabled: false,
+                contentStyle: { backgroundColor: INK.black },
+              }}
+            />
             <RootStack.Screen
               name="NotificationHistory"
               component={NotificationHistoryRouteScreen}

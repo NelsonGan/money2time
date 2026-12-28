@@ -1,4 +1,5 @@
 import type { RevenueCatFreeTrial } from '~/services/revenueCat';
+import { pluralityOf } from '~/utils/plurality';
 
 export type PaywallPlanKind = 'monthly' | 'annual' | 'lifetime';
 
@@ -19,27 +20,8 @@ export interface PaywallPlanPresentation {
   detailLabel: string;
 }
 
-function getTrialPlurality(count: number, locale: string) {
-  const language = locale.split('-')[0];
-  if (language === 'pl' || language === 'ru' || language === 'uk') {
-    const lastDigit = count % 10;
-    const lastTwoDigits = count % 100;
-    if (
-      (language === 'pl' && count === 1) ||
-      (language !== 'pl' && lastDigit === 1 && lastTwoDigits !== 11)
-    ) {
-      return 'one';
-    }
-    if (lastDigit >= 2 && lastDigit <= 4 && (lastTwoDigits < 12 || lastTwoDigits > 14)) {
-      return 'few';
-    }
-    return 'many';
-  }
-  return count === 1 ? 'one' : 'other';
-}
-
 function formatTrialDuration(trial: RevenueCatFreeTrial, translate: Translate, locale: string) {
-  const plurality = getTrialPlurality(trial.durationCount, locale);
+  const plurality = pluralityOf(trial.durationCount, locale);
   return translate(`pro.trial_duration_${trial.durationUnit}_${plurality}`, {
     count: trial.durationCount,
   });

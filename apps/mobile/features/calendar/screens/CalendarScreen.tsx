@@ -64,6 +64,7 @@ import {
   toggleTag,
   visibleTagOptions,
 } from '~/features/transactions/lib/tags';
+import { HomeGift } from '~/features/wrapped/components/HomeGift';
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import {
   useIndexedNotifyingHandlerRefs,
@@ -209,12 +210,6 @@ export function CalendarScreen({
     [paybackRows, storedTransactions],
   );
   const rootNavigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  // The spending map's button: with Locations on, or once any entry
-  // has a place.
-  const hasLocatedTransaction = useMemo(
-    () => storedTransactions.some((tx) => tx.latitude !== null && !tx.deletedAt),
-    [storedTransactions],
-  );
   const {
     settings,
     isLoading,
@@ -1621,7 +1616,6 @@ export function CalendarScreen({
   // (month already beside the list) the year.
   // The tags and spending map buttons take the header room a long month name needs,
   // so the phone header uses a short date ("Nov 2026").
-  const showSpendingMapButton = settings.transactionLocationsEnabled || hasLocatedTransaction;
   const shortMonthLabel = useMemo(() => {
     const date = headerFollowsList ? activeListMonthDate : activeMonthDate;
     try {
@@ -1713,24 +1707,6 @@ export function CalendarScreen({
                 <>
                   <View className="flex-row items-center gap-2 flex-1">{BackButton}</View>
                   <View className="flex-row items-center gap-2">
-                    {showSpendingMapButton ? (
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={I18n.t('locations.map_title')}
-                        onPress={() => {
-                          void triggerHaptic('selection');
-                          rootNavigation.navigate('SpendingMap');
-                        }}
-                        className="h-10 w-10 items-center justify-center rounded-full border border-border/30 bg-card active:opacity-85"
-                      >
-                        <ClayIcon
-                          name="ui/map"
-                          size={24}
-                          flatSize={16}
-                          flatColor={themeColors.textMuted}
-                        />
-                      </Pressable>
-                    ) : null}
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={I18n.t('transactions.filters.search')}
@@ -1760,9 +1736,14 @@ export function CalendarScreen({
               {/* Background activity (receipt and screenshot scans, payment
                   alerts to review): a bell with a red count, which opens the
                   Activity sheet. Hidden, not unmounted, while selecting, so
-                  leaving selection does not reset its count and ring it again. */}
-              <View style={isSelectionMode ? { display: 'none' } : undefined}>
+                  leaving selection does not reset its count and ring it again.
+                  Beside it in season, the gift that opens the year's Wrapped. */}
+              <View
+                className="flex-row items-center gap-2"
+                style={isSelectionMode ? { display: 'none' } : undefined}
+              >
                 <HomeActivity />
+                <HomeGift />
               </View>
             </View>
 

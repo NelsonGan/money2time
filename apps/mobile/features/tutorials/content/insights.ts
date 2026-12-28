@@ -119,7 +119,7 @@ export const INSIGHTS_TUTORIALS: Tutorial[] = [
       {
         image: 'spending-map-3',
         title: 'Open the Spending map',
-        body: 'The map button at the top of the Calendar, or Settings, then Spending map.',
+        body: 'In Settings, under Trips & sharing, tap Spending map.',
       },
       {
         image: 'spending-map-4',
