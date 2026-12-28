@@ -1203,9 +1203,16 @@ export function ProPaywallScreen({
           source: paywallSource,
           found: true,
         });
-        lifetimePendingRef.current = false;
         if (hasRedundantSubscription(result.customerState)) promptToCancelRedundantSubscription();
         else Alert.alert(I18n.t('pro.restore_success'));
+        // Only their subscription came back: stay for the Lifetime still on its way.
+        if (
+          lifetimePendingRef.current &&
+          !isRevenueCatCustomerStateLifetime(result.customerState)
+        ) {
+          return;
+        }
+        lifetimePendingRef.current = false;
         onClose();
       } else if (result.status === 'success') {
         void trackEvent(AnalyticsEvents.PRO_RESTORE_COMPLETED, {
