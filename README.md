@@ -562,49 +562,31 @@ what it gates and what off means.
 
 Every Pro product, in both stores and RevenueCat, is named by what it is, so a
 new price never reuses or renames an old one. Product IDs can never change, and
-a used one can never be taken again.
+a used one can never be taken again. This repository is public: prices, price
+tests and who gets an offer stay in RevenueCat and the stores, not here.
 
-| Price set                        | RevenueCat offering       | Monthly                   | Annual                      | Lifetime                               |
-| -------------------------------- | ------------------------- | ------------------------- | --------------------------- | -------------------------------------- |
-| v1 (default)                     | `pro`                     | `m2t_pro_monthly` RM14.90 | `m2t_pro_annual` RM74.90    | `m2t_pro_lifetime` RM169.90            |
-| v2 (price test, from 2026-12-04) | `pro_v2`                  | v1                        | `m2t_pro_annual_v2` RM99.90 | `m2t_pro_lifetime_v2` RM299.90         |
-| v3 (price test)                  | `pro_v3`                  | v1                        | v2                          | `m2t_pro_lifetime_v3` RM239.90         |
-| Lifetime sale                    | `pro_sale_lifetime_rm129` |                           |                             | `m2t_pro_lifetime_sale_rm129` RM129.90 |
-
-- **Regular price:** `m2t_pro_<plan>_v<N>`, sold from the offering `pro_v<N>`. On
-  Google Play a subscription is a base plan of `m2t_pro`: `m2t_pro:<plan>-v<N>`.
-- **Sale price:** `m2t_pro_<plan>_sale_rm<price>`, sold from
-  `pro_sale_<plan>_rm<price>`. Reuse it for any later sale at that price; a
-  different price is a new product.
-- **RevenueCat name:** the plan, the tier and the Malaysian price, such as "Pro
-  Lifetime v3 (RM239.90)" or "Pro Lifetime sale (RM129.90)".
-- **Other countries:** each country's v1 price times the Malaysian ratio,
-  rounded to a price the store allows. Check every country before submitting.
+- **Google Play:** a subscription is a base plan of `m2t_pro`:
+  `m2t_pro:<plan>-v<N>`.
 - **RevenueCat:** attach the product to the `pro` entitlement, and make a Google
   Play one-time product non-consumable (it is created as consumable).
+- **Other countries:** check the price in every country before submitting.
 
 ### Lifetime sale
 
-A cheaper Lifetime for long-time free members, for a few days. All of it is set
-in [lifetimeSale](apps/mobile/features/settings/lib/lifetimeSale.ts); the first
-one runs from 28 December 2026 to 3 January 2027, in the phone's time zone.
+A Lifetime offer for a few days, set in
+[lifetimeSale](apps/mobile/features/settings/lib/lifetimeSale.ts).
 
-- **Who:** free, installed 60 or more days ago and before the price tests started
-  (`installedBefore`: their control group is served the v1 prices too), never had
-  a trial or a purchase, and served the v1 prices.
-- **Where:** it opens once, about two seconds after the member opens the app
-  (later if another prompt is up or they are doing something), then stays on the
-  Settings upgrade card until it ends. The three-day paywall waits meanwhile.
-  An open sale closes itself when the member becomes Pro some other way (a
-  pending payment, another phone).
+- **Where:** it opens once by itself, then stays on the Settings upgrade card
+  until it ends. The three-day paywall waits meanwhile. An open sale closes
+  itself when the member becomes Pro some other way (a pending payment, another
+  phone).
 - **Other plans:** "See monthly and annual plans" opens the ordinary paywall
-  without Lifetime, whose regular price would contradict the sale. A paywall
-  opened any other way (a free limit, a link) lists the sale in Lifetime's place;
-  opened from there it keeps that paywall's source, with variant `lifetime_sale`.
-- **On and off:** between its dates, everyone who qualifies gets it. Archive the
-  offering `pro_sale_lifetime_rm129` in RevenueCat to pause it and unarchive it to
-  resume: the app checks each time it is opened, once RevenueCat's copy on the
-  phone has refreshed. Other dates need an app update.
+  without Lifetime. A paywall opened any other way (a free limit, a link) lists
+  the sale in Lifetime's place; opened from there it keeps that paywall's source,
+  with variant `lifetime_sale`.
+- **On and off:** archive the sale's offering in RevenueCat to pause it and
+  unarchive it to resume: the app checks each time it is opened, once
+  RevenueCat's copy on the phone has refreshed. Other dates need an app update.
 - **Not sold yet:** until the store sells the product (Apple reviews it first), it
   neither opens nor shows in Settings, and the three-day paywall carries on.
 - **Next sale:** change `id` (each sale opens itself once), the dates and, for
