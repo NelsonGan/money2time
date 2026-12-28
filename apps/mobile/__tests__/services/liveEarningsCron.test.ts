@@ -1,3 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
+
 import {
   APNS_TIMEOUT_MS,
   invalidateProviderToken,
@@ -34,6 +38,7 @@ interface Row {
   hourly_rate: number;
   currency_symbol: string;
   last_pushed_text: string | null;
+  updated_at: number;
 }
 
 const NOW = 1_700_003_600_000; // one hour into the sessions below
@@ -50,6 +55,7 @@ function row(over: Partial<Row> = {}): Row {
     hourly_rate: 45,
     currency_symbol: 'RM',
     last_pushed_text: null,
+    updated_at: START,
     ...over,
   };
 }
@@ -408,6 +414,155 @@ describe('live-earnings push window', () => {
     expect(reads()).toBe(5);
     expect(sent).toHaveLength(0);
     warn.mockRestore();
+  });
+
+  /** D1 dropping the window's closing batch `failures` times, then taking it. */
+  function droppingStore(rows: Row[], failures: number) {
+    const { store, statements } = fakeStore(rows);
+    let batches = 0;
+    const dropping: SessionStore = {
+      ...store,
+      async batch(bound) {
+        batches += 1;
+        if (batches <= failures) throw new Error('D1_ERROR: Network connection lost.');
+        return store.batch(bound);
+      },
+    };
+    return { store: dropping, statements, batches: () => batches };
+  }
+
+  it("makes the window's writes again when D1 drops them", async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const sent = stubApns();
+    const { store, statements, batches } = droppingStore([row()], 1);
+
+    await runWindow(store, credentials());
+
+    expect(batches()).toBe(2);
+    const updates = statements.filter((s) => s.sql.includes('SET last_pushed_text'));
+    expect(updates.map((s) => s.args[0])).toEqual(['RM45.63']);
+    expect(statements.filter((s) => s.sql.includes('DELETE'))).toHaveLength(1);
+    // Only the write is made again, never the pushes.
+    expect(sent).toHaveLength(TICKS_PER_WINDOW);
+    warn.mockRestore();
+  });
+
+  it('fails when D1 keeps dropping the writes', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    stubApns();
+    const { store, batches } = droppingStore([row()], Infinity);
+
+    await expect(runWindow(store, credentials())).rejects.toThrow('Network connection lost');
+
+    expect(batches()).toBe(3);
+    warn.mockRestore();
+  });
+
+  /**
+   * A window over a real database. Its first closing batch is kept, or dropped
+   * before or after it lands. `during` runs in the first pause after `from`
+   * batches: 0 is inside the window, 1 is before the batch is made again.
+   */
+  async function runOnDatabase(
+    first: 'kept' | 'landed' | 'lost',
+    during: (db: DatabaseSync) => void = () => {},
+    from = 1,
+  ) {
+    const db = new DatabaseSync(':memory:');
+    db.exec(
+      readFileSync(join(__dirname, '../../../cloudflare/d1/live-earnings/schema.sql'), 'utf8'),
+    );
+    register(db, START);
+    const retryPauses: number[] = [];
+    let done = false;
+    let batches = 0;
+    let clock = NOW;
+    const store: SessionStore = {
+      prepare: (sql) => ({
+        bind: (...args) => ({
+          all: async <T>() => ({
+            results: db.prepare(sql).all(...(args as SQLInputValue[])) as T[],
+          }),
+          run: async () => db.prepare(sql).run(...(args as SQLInputValue[])),
+        }),
+      }),
+      async batch(bound) {
+        batches += 1;
+        if (batches > 1 || first !== 'lost') for (const statement of bound) await statement.run();
+        if (batches === 1 && first !== 'kept')
+          throw new Error('D1_ERROR: Network connection lost.');
+      },
+    };
+    await runPushWindow({
+      store,
+      credentials: credentials(),
+      startedAt: NOW,
+      now: () => clock,
+      sleep: async (ms) => {
+        clock += ms;
+        if (batches > 0) retryPauses.push(ms);
+        if (batches !== from || done) return;
+        done = true;
+        during(db);
+      },
+    });
+    expect(retryPauses).toEqual(first === 'kept' ? [] : [1_000]);
+    return db.prepare('SELECT hourly_rate, last_pushed_text FROM live_activity_sessions').all();
+  }
+
+  /** What `/register` writes, stamped `at` however late it lands. */
+  function register(db: DatabaseSync, at: number, hourlyRate = 45) {
+    const { push_token, app_user_id, environment, started_at, ends_at } = row();
+    db.prepare(
+      `INSERT INTO live_activity_sessions VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'RM', NULL, ?7, ?7)
+         ON CONFLICT(push_token) DO UPDATE SET
+           hourly_rate = excluded.hourly_rate, updated_at = excluded.updated_at`,
+    ).run(push_token, app_user_id, environment, started_at, ends_at, hourlyRate, at);
+  }
+
+  it('saves over a card the app registered again during the window', async () => {
+    stubApns();
+    const again = (db: DatabaseSync) => register(db, NOW + 1);
+    expect(await runOnDatabase('kept', again, 0)).toEqual([
+      { hourly_rate: 45, last_pushed_text: 'RM45.63' },
+    ]);
+    stubApns(400, 'BadDeviceToken');
+    expect(await runOnDatabase('kept', again, 0)).toEqual([]);
+  });
+
+  describe.each(['landed', 'lost'] as const)('when the first batch is dropped: %s', (first) => {
+    let warn: jest.SpyInstance;
+    beforeEach(() => {
+      warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    });
+    afterEach(() => warn.mockRestore());
+
+    it('saves the figure, or forgets a dead card', async () => {
+      stubApns();
+      expect(await runOnDatabase(first)).toEqual([
+        { hourly_rate: 45, last_pushed_text: 'RM45.63' },
+      ]);
+      stubApns(400, 'BadDeviceToken');
+      expect(await runOnDatabase(first)).toEqual([]);
+    });
+
+    it('keeps a card registered again, though stamped before the batch', async () => {
+      stubApns(400, 'BadDeviceToken');
+      const rows = await runOnDatabase(first, (db) => register(db, NOW + 1, 60));
+
+      expect(rows).toEqual([{ hourly_rate: 60, last_pushed_text: null }]);
+    });
+
+    it('keeps what a newer window saved, though it closed earlier', async () => {
+      stubApns();
+      const rows = await runOnDatabase(first, (db) => {
+        db.prepare(
+          "UPDATE live_activity_sessions SET last_pushed_text = 'newer', updated_at = ?",
+        ).run(NOW + 1);
+      });
+
+      expect(rows).toEqual([{ hourly_rate: 45, last_pushed_text: 'newer' }]);
+    });
   });
 
   // --- cost and blast radius ------------------------------------------------

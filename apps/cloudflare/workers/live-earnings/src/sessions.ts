@@ -107,6 +107,10 @@ export const REAP_GRACE_MS = 2 * 60 * 1000;
  */
 export const CRON_BATCH_SIZE = MAX_PUSHES_PER_WINDOW;
 
+/** Tries at the window's closing writes, and the pause between them. */
+const WRITE_ATTEMPTS = 3;
+const WRITE_RETRY_MS = 1_000;
+
 export interface SessionRow {
   push_token: string;
   app_user_id: string;
@@ -116,6 +120,8 @@ export interface SessionRow {
   hourly_rate: number;
   currency_symbol: string;
   last_pushed_text: string | null;
+  /** When the row was last written: a repeated save uses it to spot a newer write. */
+  updated_at: number;
 }
 
 /** The slice of D1 this module uses. */
@@ -223,10 +229,35 @@ export async function runPushWindow(deps: PushWindowDeps): Promise<void> {
   // one for the prune: each D1 call is a subrequest from the budget the
   // pushes share.
   const at = now();
-  await store.batch([
-    ...persist(store, rows, pushedText, doomed, at),
-    prune(store, at, [...doomed]),
+  const dead = rows.filter((row) => doomed.has(row.push_token));
+  await writeWindow(deps, (asRead) => [
+    ...persist(store, rows, pushedText, doomed, at, asRead),
+    prune(store, at, dead, asRead),
   ]);
+}
+
+/**
+ * The window's writes, made again when D1 drops them: without them a finished
+ * or dead card keeps its row, and the next window pushes to it once more.
+ *
+ * A dropped batch may have landed, and its rows may have been written since. So
+ * a repeat takes a row only with the write time this window read (`asRead`): a
+ * card registered again, or a newer window's text, stays. Expired rows always go.
+ */
+async function writeWindow(
+  { store, sleep }: PushWindowDeps,
+  writes: (asRead: boolean) => BoundStatement[],
+): Promise<void> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await store.batch(writes(attempt > 1));
+      return;
+    } catch (error) {
+      if (attempt >= WRITE_ATTEMPTS) throw error;
+      console.warn("live-earnings: could not save the window's pushes; trying again", error);
+      await sleep(WRITE_RETRY_MS);
+    }
+  }
 }
 
 /**
@@ -245,7 +276,7 @@ async function readSessions({
       const { results } = await store
         .prepare(
           `SELECT push_token, app_user_id, environment, started_at, ends_at, hourly_rate,
-                  currency_symbol, last_pushed_text
+                  currency_symbol, last_pushed_text, updated_at
              FROM live_activity_sessions
             WHERE ends_at > ?1
             ORDER BY ends_at ASC
@@ -344,6 +375,7 @@ function persist(
   pushedText: Map<string, string | null>,
   doomed: Set<string>,
   at: number,
+  asRead: boolean,
 ): BoundStatement[] {
   return rows
     .filter((row) => !doomed.has(row.push_token))
@@ -351,9 +383,10 @@ function persist(
     .map((row) =>
       store
         .prepare(
-          'UPDATE live_activity_sessions SET last_pushed_text = ?1, updated_at = ?2 WHERE push_token = ?3',
+          `UPDATE live_activity_sessions SET last_pushed_text = ?1, updated_at = ?2
+            WHERE push_token = ?3 AND updated_at = COALESCE(?4, updated_at)`,
         )
-        .bind(pushedText.get(row.push_token), at, row.push_token),
+        .bind(pushedText.get(row.push_token), at, row.push_token, asRead ? row.updated_at : null),
     );
 }
 
@@ -361,12 +394,24 @@ function persist(
  * Everything finished or unreachable, plus anything that slipped past the grace
  * window without a tick ever seeing it run (app deleted mid-session).
  */
-function prune(store: SessionStore, at: number, doomed: string[]): BoundStatement {
+function prune(
+  store: SessionStore,
+  at: number,
+  doomed: SessionRow[],
+  asRead = false,
+): BoundStatement {
   return store
     .prepare(
       `DELETE FROM live_activity_sessions
         WHERE ends_at <= ?1
-           OR push_token IN (SELECT value FROM json_each(?2))`,
+           OR ${
+             asRead
+               ? '(push_token, updated_at) IN (SELECT value ->> 0, value ->> 1 FROM json_each(?2))'
+               : 'push_token IN (SELECT value ->> 0 FROM json_each(?2))'
+           }`,
     )
-    .bind(at - REAP_GRACE_MS, JSON.stringify(doomed));
+    .bind(
+      at - REAP_GRACE_MS,
+      JSON.stringify(doomed.map((row) => [row.push_token, row.updated_at])),
+    );
 }
