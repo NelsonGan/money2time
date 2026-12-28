@@ -336,7 +336,7 @@ export function ReimbursementsScreen({ onBack, onOpenSettings }: ReimbursementsS
           {inParts ? null : renderUndo(transaction)}
         </View>
         {open ? (
-          <View className="pl-[52px]">
+          <View className="pl-[46px]">
             <PaymentLines payments={payments} locale={settings.locale} />
           </View>
         ) : null}
