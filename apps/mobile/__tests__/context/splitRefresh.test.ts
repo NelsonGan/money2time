@@ -487,6 +487,22 @@ describe('money paid back in parts', () => {
     expectSameAsReload();
   });
 
+  it('undoes the newest payment even when the claim points at an older one', () => {
+    const id = claim(100);
+    pay([{ id, amount: 40 }]);
+    const older = refundsOf(id)[0].id;
+    pay([{ id, amount: 60 }]);
+    // As a sync can leave it when two phones each recorded a part.
+    transactionsRepository.update(id, { reimbursedAt: null, reimbursementTransactionId: older });
+    app().refreshAll();
+    settle();
+    app().unmarkTransactionReimbursed(id);
+    settle();
+    expect(refundsOf(id).map((tx) => tx.amount)).toEqual([40]);
+    expect(row(id)?.reimbursementTransactionId).toBe(older);
+    expectSameAsReload();
+  });
+
   it('reopens on the part that is kept when one is deleted, and takes them all with the expense', () => {
     const id = claim(100);
     pay([{ id, amount: 40 }]);

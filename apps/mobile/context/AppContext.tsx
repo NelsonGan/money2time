@@ -7099,7 +7099,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const expense = transactionsRef.current.find((tx) => tx.id === id);
       if (!expense) return;
       const refunds = transactionsRef.current.filter((tx) => tx.reimbursementOfId === id);
-      const refundId = expense.reimbursementTransactionId ?? newestRefundOf(refunds)?.id ?? null;
+      // The newest itself, not the one the claim points at: after two phones
+      // each recorded a part, that can be either.
+      const refundId = newestRefundOf(refunds)?.id ?? expense.reimbursementTransactionId ?? null;
       if (!expense.reimbursedAt && !refundId) return;
       const newest = newestRefundOf(refunds.filter((tx) => tx.id !== refundId));
       const claim = {
