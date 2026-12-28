@@ -89,6 +89,8 @@ const flip = (ids: ReadonlySet<string>, id: string): ReadonlySet<string> => {
 export function ReimbursementsScreen({ onBack, onOpenSettings }: ReimbursementsScreenProps) {
   const themeColors = useThemeColors();
   const bottomNavInset = useSettingsBottomNavInset();
+  // Mark paid sits just above the tab bar, whose inset has a gap of its own.
+  const actionBarInset = useSettingsBottomNavInset(0);
   const { settings, accounts, getAccountById, recordReimbursements, unmarkTransactionReimbursed } =
     useApp();
   const { transactions } = useTransactions();
@@ -346,7 +348,7 @@ export function ReimbursementsScreen({ onBack, onOpenSettings }: ReimbursementsS
     <SettingsPageLayout
       actionBar={
         ticked.length > 0 ? (
-          <View style={[styles.actionBar, bottomNavInset]}>
+          <View style={[styles.actionBar, actionBarInset]}>
             <FatButton
               // Amounts in several currencies do not fit a long language; the sheet has them.
               label={[
