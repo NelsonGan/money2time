@@ -321,7 +321,7 @@ const id = {
       title: 'Tandai transaksi dengan lokasi',
       locations: {
         title: 'Tandai transaksi dengan lokasi',
-        body: 'Aktifkan Lokasi di Pengaturan > Tampilan untuk menambahkan tempat pada pengeluaran dan pemasukan. Pengeluaran baru dapat otomatis menandai lokasi saat ini, atau pilih tempat dari pencarian maupun lokasi terakhir. Buka Peta pengeluaran dari Kalender untuk melihat ke mana uang Anda pergi.',
+        body: 'Aktifkan Lokasi di Pengaturan > Tampilan untuk menambahkan tempat pada pengeluaran dan pemasukan. Pengeluaran baru dapat otomatis menandai lokasi saat ini, atau pilih tempat dari pencarian maupun lokasi terakhir. Buka Peta pengeluaran dari Pengaturan untuk melihat ke mana uang Anda pergi.',
       },
     },
     split_bills_album_icons: {
@@ -5576,7 +5576,7 @@ const id = {
   },
   wrapped: {
     title: 'Wrapped {{year}} Anda',
-    total_intro: 'Tahun ini Anda membelanjakan',
+    total_intro: 'Pada {{year}} Anda membelanjakan',
     total_per_day: '{{value}} per hari',
     hours_of_work_one: '{{number}} jam kerja',
     hours_of_work_few: '{{number}} jam kerja',

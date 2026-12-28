@@ -19,7 +19,8 @@ const LOOK_STEP = 95;
 
 /** Twelve columns to the edges of the sheet. A finger along them reads any month. */
 export function MonthsSlide() {
-  const { stage, stats, settings, still, hold, release, claimTouch, haptic } = useWrappedStory();
+  const { stage, stats, settings, still, hold, release, claimTouch, holdRef, haptic } =
+    useWrappedStory();
   const { u, left, measure, width, height } = stage;
   const { months, peakMonth } = stats;
   const { locale } = settings;
@@ -69,20 +70,24 @@ export function MonthsSlide() {
       claimTouch();
       release();
     }
-    return Gesture.Pan()
-      .activeOffsetX([-6, 6])
-      .failOffsetY([-24, 24])
-      .onStart((event) => {
-        scheduleOnRN(start);
-        scheduleOnRN(read, event.x);
-      })
-      .onUpdate((event) => {
-        scheduleOnRN(read, event.x);
-      })
-      .onFinalize(() => {
-        scheduleOnRN(end);
-      });
-  }, [claimTouch, hold, read, release]);
+    return (
+      Gesture.Pan()
+        .activeOffsetX([-6, 6])
+        .failOffsetY([-24, 24])
+        // A finger that rests on a month first has started the story's hold.
+        .simultaneousWithExternalGesture(holdRef)
+        .onStart((event) => {
+          scheduleOnRN(start);
+          scheduleOnRN(read, event.x);
+        })
+        .onUpdate((event) => {
+          scheduleOnRN(read, event.x);
+        })
+        .onFinalize(() => {
+          scheduleOnRN(end);
+        })
+    );
+  }, [claimTouch, hold, holdRef, read, release]);
 
   const name = layOutPoster(monthName(month, locale), { width: measure, max: 112 * u });
   // Every month is set as big as the longest one allows, so the name does not jump.

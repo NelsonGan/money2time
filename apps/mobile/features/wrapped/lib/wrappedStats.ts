@@ -55,6 +55,8 @@ export interface WrappedStats {
   dayFlags: boolean[];
   /** Days of the year that have passed, so days still to come are not "missed". */
   elapsedDays: number;
+  /** First day of the year with an entry: before it, days were not missed, just not kept yet. */
+  firstDay: number;
   loggedDays: number;
   /** Days logged in each month. */
   monthDays: number[];
@@ -116,17 +118,23 @@ export function longestRun(flags: readonly boolean[]): { length: number; start: 
   return best;
 }
 
-/** Whether a year holds enough to be told. Cheap: it only counts. */
-export function hasWrapped(
-  rows: readonly Pick<TransactionWithRelations, 'id' | 'date' | 'type' | 'deletedAt'>[],
+/**
+ * Whether a year holds enough to be told. Home asks on every change, so it reads
+ * the entries as they are and stops as soon as there are enough.
+ */
+export function hasWrapped<
+  Row extends Pick<TransactionWithRelations, 'id' | 'date' | 'type' | 'deletedAt'>,
+>(
+  rows: readonly Row[],
   year: number,
   today: Date,
+  counts: (row: Row) => boolean = () => true,
 ): boolean {
   const period = wrappedPeriod(year, today);
   const days = new Set<string>();
   let expenses = 0;
   for (const row of rows) {
-    if (row.deletedAt || row.type !== 'expense' || !isTypedIn(row)) continue;
+    if (row.deletedAt || row.type !== 'expense' || !isTypedIn(row) || !counts(row)) continue;
     const dayKey = dayKeyFromIsoLocal(row.date);
     if (!periodContains(period, dayKey)) continue;
     expenses += 1;
@@ -233,6 +241,10 @@ function tell(
     biggest,
     dayFlags,
     elapsedDays,
+    firstDay: rows.reduce(
+      (first, row) => Math.min(first, dayIndexOf(dayKeyFromIsoLocal(row.date))),
+      elapsedDays - 1,
+    ),
     loggedDays,
     monthDays,
     longestStreak: streak.length,

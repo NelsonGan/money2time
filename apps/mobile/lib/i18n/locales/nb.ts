@@ -323,7 +323,7 @@ const nb = {
       title: 'Merk transaksjoner med steder',
       locations: {
         title: 'Merk transaksjoner med steder',
-        body: 'Slå på Steder under Innstillinger > Visning for å merke utgifter og inntekter med hvor de skjedde. Nye utgifter kan merkes automatisk med stedet du er på, eller du kan søke eller velge nylige steder. Åpne Forbrukskart fra Kalender for å se hvor pengene dine går.',
+        body: 'Slå på Steder under Innstillinger > Visning for å merke utgifter og inntekter med hvor de skjedde. Nye utgifter kan merkes automatisk med stedet du er på, eller du kan søke eller velge nylige steder. Åpne Forbrukskart fra Innstillinger for å se hvor pengene dine går.',
       },
     },
     split_bills_album_icons: {
@@ -5557,7 +5557,7 @@ const nb = {
   },
   wrapped: {
     title: 'Ditt {{year}} Wrapped',
-    total_intro: 'I år brukte du',
+    total_intro: 'I {{year}} brukte du',
     total_per_day: '{{value}} om dagen',
     hours_of_work_one: '{{number}} times arbeid',
     hours_of_work_few: '{{number}} timers arbeid',

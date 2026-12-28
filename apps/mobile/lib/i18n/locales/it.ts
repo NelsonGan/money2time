@@ -324,7 +324,7 @@ const it = {
       title: 'Aggiungi un luogo alle transazioni',
       locations: {
         title: 'Aggiungi un luogo alle transazioni',
-        body: 'Attiva Luoghi in Impostazioni > Visualizzazione per associare un luogo a spese ed entrate. Le nuove spese possono usare automaticamente la tua posizione attuale, oppure scegli un luogo dalla ricerca o dai luoghi recenti. Apri la Mappa delle spese dal Calendario per vedere dove spendi.',
+        body: 'Attiva Luoghi in Impostazioni > Visualizzazione per associare un luogo a spese ed entrate. Le nuove spese possono usare automaticamente la tua posizione attuale, oppure scegli un luogo dalla ricerca o dai luoghi recenti. Apri la Mappa delle spese dalle Impostazioni per vedere dove spendi.',
       },
     },
     split_bills_album_icons: {
@@ -5591,7 +5591,7 @@ const it = {
   },
   wrapped: {
     title: 'Il tuo Wrapped {{year}}',
-    total_intro: 'Quest’anno hai speso',
+    total_intro: 'Nel {{year}} hai speso',
     total_per_day: '{{value}} al giorno',
     hours_of_work_one: '{{number}} ora di lavoro',
     hours_of_work_few: '{{number}} ore di lavoro',

@@ -324,7 +324,7 @@ const fr = {
       title: 'Ajoutez un lieu aux transactions',
       locations: {
         title: 'Ajoutez un lieu aux transactions',
-        body: 'Activez Lieux dans Réglages > Affichage pour associer un lieu à vos dépenses et revenus. Les nouvelles dépenses peuvent enregistrer automatiquement votre position actuelle, ou choisissez un lieu via la recherche ou vos lieux récents. Ouvrez la Carte des dépenses depuis le Calendrier pour voir où part votre argent.',
+        body: 'Activez Lieux dans Réglages > Affichage pour associer un lieu à vos dépenses et revenus. Les nouvelles dépenses peuvent enregistrer automatiquement votre position actuelle, ou choisissez un lieu via la recherche ou vos lieux récents. Ouvrez la Carte des dépenses depuis les Réglages pour voir où part votre argent.',
       },
     },
     split_bills_album_icons: {
@@ -5624,7 +5624,7 @@ const fr = {
   },
   wrapped: {
     title: 'Votre Wrapped {{year}}',
-    total_intro: 'Cette année, vous avez dépensé',
+    total_intro: 'En {{year}}, vous avez dépensé',
     total_per_day: '{{value}} par jour',
     hours_of_work_one: '{{number}} heure de travail',
     hours_of_work_few: '{{number}} heures de travail',

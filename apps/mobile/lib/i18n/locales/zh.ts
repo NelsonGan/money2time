@@ -295,7 +295,7 @@ const zh = {
       title: '为交易标记消费地点',
       locations: {
         title: '为交易标记消费地点',
-        body: '在设置 > 显示中开启位置，即可为支出和收入记录消费地点。新增支出时可自动标记当前位置，也可搜索或选择最近地点。在日历中打开消费地图，一眼看清钱都花在哪里。',
+        body: '在设置 > 显示中开启位置，即可为支出和收入记录消费地点。新增支出时可自动标记当前位置，也可搜索或选择最近地点。在设置中打开消费地图，一眼看清钱都花在哪里。',
       },
     },
     split_bills_album_icons: {
@@ -5243,7 +5243,7 @@ const zh = {
   },
   wrapped: {
     title: '你的 {{year}} Wrapped',
-    total_intro: '今年\u200b你花了',
+    total_intro: '{{year}} 年\u200b你花了',
     total_per_day: '平均每天 {{value}}',
     hours_of_work_one: '{{number}} 小时的工作',
     hours_of_work_few: '{{number}} 小时的工作',

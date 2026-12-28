@@ -9,7 +9,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { Gesture, GestureDetector, type GestureType } from 'react-native-gesture-handler';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -29,6 +29,7 @@ import { useStableSafeAreaInsets } from '~/hooks/useStableSafeAreaInsets';
 import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { type HapticKind, triggerHaptic } from '~/services/haptics';
+import { markWrappedOpened } from '~/services/wrappedOpened';
 
 import { StoryHeader } from '../components/StoryHeader';
 import { SETTLE } from '../hooks/useEntrance';
@@ -273,6 +274,8 @@ export function WrappedScreen({ year, onClose }: WrappedScreenProps) {
   useEffect(() => {
     trackEvent(AnalyticsEvents.YEAR_WRAPPED_OPENED);
   }, []);
+  const { appUserId } = settings;
+  useEffect(() => markWrappedOpened(appUserId, year), [appUserId, year]);
   const finishedRef = useRef(false);
   useEffect(() => {
     if (slide !== 'card' || finishedRef.current) return;
@@ -302,6 +305,7 @@ export function WrappedScreen({ year, onClose }: WrappedScreenProps) {
   }, [onClose]);
 
   const pulled = useSharedValue(0);
+  const holdRef = useRef<GestureType | undefined>(undefined);
   const gesture = useMemo(() => {
     // A screen reader's own taps are not the story's: it has Previous and Next.
     const tap = Gesture.Tap()
@@ -311,8 +315,11 @@ export function WrappedScreen({ year, onClose }: WrappedScreenProps) {
       .onEnd((event, success) => {
         if (success) scheduleOnRN(handleTap, event.x);
       });
+    // Not on the last slide: it has no clock to stop, and a recognised hold takes
+    // the touch away from its buttons.
     const press = Gesture.LongPress()
-      .enabled(!reading)
+      .withRef(holdRef)
+      .enabled(!reading && slideMs !== null)
       .minDuration(260)
       .maxDistance(30)
       .onStart(() => {
@@ -358,7 +365,7 @@ export function WrappedScreen({ year, onClose }: WrappedScreenProps) {
       release();
     }
     return Gesture.Race(pull, press, tap);
-  }, [close, handleTap, hold, pulled, reading, release]);
+  }, [close, handleTap, hold, pulled, reading, release, slideMs]);
   const pullStyle = useAnimatedStyle(() => ({
     borderRadius: Math.max(0, Math.min(44, pulled.value * 0.5)),
     transform: [
@@ -379,6 +386,7 @@ export function WrappedScreen({ year, onClose }: WrappedScreenProps) {
       hold,
       release,
       claimTouch,
+      holdRef,
       haptic,
     }),
     [claimTouch, haptic, hold, other, release, replay, settings, stage, stats, still],

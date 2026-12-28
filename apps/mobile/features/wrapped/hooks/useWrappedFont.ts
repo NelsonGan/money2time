@@ -1,6 +1,6 @@
 import { useFonts } from 'expo-font';
 
-import { DISPLAY_FONT } from '../lib/posterText';
+import { DISPLAY_FONT, setWithoutDisplayFont } from '../lib/posterText';
 
 /**
  * Loads the poster lettering, which only Wrapped uses, when Wrapped is about to
@@ -11,5 +11,7 @@ export function useWrappedFont(): boolean {
   const [loaded, error] = useFonts({
     [DISPLAY_FONT]: require('~/assets/fonts/SofiaSansXC-Black.ttf'),
   });
+  // Before anything is laid out: the phone's font is far wider than the lettering.
+  if (error !== null) setWithoutDisplayFont();
   return loaded || error !== null;
 }

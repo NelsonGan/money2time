@@ -76,4 +76,19 @@ describe('poster lettering', () => {
   it('survives an empty label', () => {
     expect(layOutPoster('', { width: 100, max: 40 }).lines).toEqual(['']);
   });
+
+  it("sets everything in the phone's font when the lettering could not be loaded", () => {
+    jest.isolateModules(() => {
+      const poster = jest.requireActual<typeof import('~/features/wrapped/lib/posterText')>(
+        '~/features/wrapped/lib/posterText',
+      );
+      const lettered = poster.layOutPoster('RM29,289', { width: 350, max: 150 });
+      poster.setWithoutDisplayFont();
+      const plain = poster.layOutPoster('RM29,289', { width: 350, max: 150 });
+      expect(plain.face.display).toBe(false);
+      expect(plain.size).toBeLessThan(lettered.size);
+      expect(poster.textEms('RM29,289') * plain.size).toBeLessThanOrEqual(350);
+    });
+    expect(faceOf('RM29,289').display).toBe(true);
+  });
 });

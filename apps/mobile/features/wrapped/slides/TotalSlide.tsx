@@ -24,7 +24,7 @@ export function TotalSlide() {
   const { u, left, measure } = stage;
   useBeats([[1900, 'light']]);
 
-  const perDay = stats.spent / stats.elapsedDays;
+  const perDay = stats.spent / (stats.elapsedDays - stats.firstDay);
   const rowHeight = 50 * u;
   const perRow = Math.ceil(stats.days.length / ROWS);
   const pitch = measure / perRow;
@@ -41,7 +41,7 @@ export function TotalSlide() {
 
   return (
     <View style={[StyleSheet.absoluteFill, { paddingTop: stage.top, left, width: measure }]}>
-      <Note color={INK.white}>{I18n.t('wrapped.total_intro')}</Note>
+      <Note color={INK.white}>{I18n.t('wrapped.total_intro', { year: stats.year })}</Note>
       <View style={{ height: 26 * u }} />
       <RollingFigure
         text={wholeValue(stats.spent, stats.unit, settings)}

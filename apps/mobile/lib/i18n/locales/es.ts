@@ -324,7 +324,7 @@ const es = {
       title: 'Etiqueta transacciones con lugares',
       locations: {
         title: 'Etiqueta transacciones con lugares',
-        body: 'Activa Ubicaciones en Ajustes > Pantalla para añadir el lugar a tus gastos e ingresos. Los gastos nuevos pueden etiquetar automáticamente tu ubicación actual, o puedes buscar o elegir lugares recientes. Abre el Mapa de gastos desde el Calendario para ver dónde gastas.',
+        body: 'Activa Ubicaciones en Ajustes > Pantalla para añadir el lugar a tus gastos e ingresos. Los gastos nuevos pueden etiquetar automáticamente tu ubicación actual, o puedes buscar o elegir lugares recientes. Abre el Mapa de gastos desde Ajustes para ver dónde gastas.',
       },
     },
     split_bills_album_icons: {
@@ -5594,7 +5594,7 @@ const es = {
   },
   wrapped: {
     title: 'Tu Wrapped {{year}}',
-    total_intro: 'Este año gastaste',
+    total_intro: 'En {{year}} gastaste',
     total_per_day: '{{value}} al día',
     hours_of_work_one: '{{number}} hora de trabajo',
     hours_of_work_few: '{{number}} horas de trabajo',

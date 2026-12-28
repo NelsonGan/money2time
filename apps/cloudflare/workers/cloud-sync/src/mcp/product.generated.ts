@@ -1697,7 +1697,7 @@ export const tutorials: Tutorial[] = [
       ],
       [
         "Open the Spending map",
-        "The map button at the top of the Calendar, or Settings, then Spending map."
+        "In Settings, under Trips & sharing, tap Spending map."
       ],
       [
         "Read it by month, year, or all time",

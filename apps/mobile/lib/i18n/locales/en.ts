@@ -299,7 +299,7 @@ const en = {
       title: 'Tag transactions with places',
       locations: {
         title: 'Tag transactions with places',
-        body: 'Turn on Locations in Settings > Display to tag expenses and income with where they happened. New expenses can auto-tag your current spot, or pick any place from search or recent spots. Open the Spending map from Calendar to see where your money goes.',
+        body: 'Turn on Locations in Settings > Display to tag expenses and income with where they happened. New expenses can auto-tag your current spot, or pick any place from search or recent spots. Open the Spending map from Settings to see where your money goes.',
       },
     },
     split_bills_album_icons: {
@@ -5532,7 +5532,7 @@ const en = {
   },
   wrapped: {
     title: 'Your {{year}} Wrapped',
-    total_intro: 'This year you spent',
+    total_intro: 'In {{year}} you spent',
     total_per_day: '{{value}} a day',
     hours_of_work_one: '{{number}} hour of work',
     hours_of_work_few: '{{number}} hours of work',

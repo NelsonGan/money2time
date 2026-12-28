@@ -1,4 +1,5 @@
-import { createContext, useContext } from 'react';
+import { createContext, type RefObject, useContext } from 'react';
+import type { GestureType } from 'react-native-gesture-handler';
 
 import type { HapticKind } from '~/services/haptics';
 import type { UserSettings } from '~/types';
@@ -39,6 +40,8 @@ export interface WrappedStory {
   release: () => void;
   /** The touch now on screen belongs to a control, so it is not a tap to move on. */
   claimTouch: () => void;
+  /** The story's hold to pause, for a drag that has to work after one. */
+  holdRef: RefObject<GestureType | undefined>;
   /** A touch of haptics that goes with the story, silent while nobody is watching. */
   haptic: (kind: HapticKind) => void;
 }

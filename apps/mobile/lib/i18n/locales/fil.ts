@@ -323,7 +323,7 @@ const fil = {
       title: 'I-tag ang mga transaksyon ng lugar',
       locations: {
         title: 'I-tag ang mga transaksyon ng lugar',
-        body: 'I-on ang Mga lokasyon sa Mga setting > Display para malagyan ng lugar ang mga gastos at kita. Puwedeng awtomatikong i-tag ang kasalukuyan mong lokasyon sa bagong gastos, o pumili sa paghahanap at mga kamakailang lugar. Buksan ang Mapa ng gastos sa Kalendaryo para makita kung saan napupunta ang pera mo.',
+        body: 'I-on ang Mga lokasyon sa Mga setting > Display para malagyan ng lugar ang mga gastos at kita. Puwedeng awtomatikong i-tag ang kasalukuyan mong lokasyon sa bagong gastos, o pumili sa paghahanap at mga kamakailang lugar. Buksan ang Mapa ng gastos sa Mga setting para makita kung saan napupunta ang pera mo.',
       },
     },
     split_bills_album_icons: {
@@ -5632,7 +5632,7 @@ const fil = {
   },
   wrapped: {
     title: 'Ang {{year}} Wrapped mo',
-    total_intro: 'Ngayong taon, gumastos ka ng',
+    total_intro: 'Sa {{year}}, gumastos ka ng',
     total_per_day: '{{value}} kada araw',
     hours_of_work_one: '{{number}} oras ng trabaho',
     hours_of_work_few: '{{number}} oras ng trabaho',

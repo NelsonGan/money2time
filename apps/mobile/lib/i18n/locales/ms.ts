@@ -322,7 +322,7 @@ const ms = {
       title: 'Tag transaksi dengan lokasi',
       locations: {
         title: 'Tag transaksi dengan lokasi',
-        body: 'Hidupkan Lokasi di Tetapan > Paparan untuk menambah tempat pada perbelanjaan dan pendapatan. Perbelanjaan baharu boleh ditag dengan lokasi semasa anda secara automatik, atau pilih tempat daripada carian dan lokasi terkini. Buka Peta perbelanjaan dari Kalendar untuk melihat ke mana wang anda dibelanjakan.',
+        body: 'Hidupkan Lokasi di Tetapan > Paparan untuk menambah tempat pada perbelanjaan dan pendapatan. Perbelanjaan baharu boleh ditag dengan lokasi semasa anda secara automatik, atau pilih tempat daripada carian dan lokasi terkini. Buka Peta perbelanjaan dari Tetapan untuk melihat ke mana wang anda dibelanjakan.',
       },
     },
     split_bills_album_icons: {
@@ -5596,7 +5596,7 @@ const ms = {
   },
   wrapped: {
     title: 'Wrapped {{year}} anda',
-    total_intro: 'Tahun ini anda berbelanja',
+    total_intro: 'Pada {{year}} anda berbelanja',
     total_per_day: '{{value}} sehari',
     hours_of_work_one: '{{number}} jam bekerja',
     hours_of_work_few: '{{number}} jam bekerja',

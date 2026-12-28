@@ -322,7 +322,7 @@ const vi = {
       title: 'Gắn địa điểm cho giao dịch',
       locations: {
         title: 'Gắn địa điểm cho giao dịch',
-        body: 'Bật Vị trí trong Cài đặt > Hiển thị để gắn nơi phát sinh chi tiêu và thu nhập. Chi tiêu mới có thể tự gắn vị trí hiện tại, hoặc chọn từ tìm kiếm và địa điểm gần đây. Mở Bản đồ chi tiêu từ Lịch để xem tiền của bạn đi đâu.',
+        body: 'Bật Vị trí trong Cài đặt > Hiển thị để gắn nơi phát sinh chi tiêu và thu nhập. Chi tiêu mới có thể tự gắn vị trí hiện tại, hoặc chọn từ tìm kiếm và địa điểm gần đây. Mở Bản đồ chi tiêu từ Cài đặt để xem tiền của bạn đi đâu.',
       },
     },
     split_bills_album_icons: {
@@ -5529,7 +5529,7 @@ const vi = {
   },
   wrapped: {
     title: 'Wrapped {{year}} của bạn',
-    total_intro: 'Năm nay bạn đã chi',
+    total_intro: 'Năm {{year}} bạn đã chi',
     total_per_day: '{{value}} mỗi ngày',
     hours_of_work_one: '{{number}} giờ làm việc',
     hours_of_work_few: '{{number}} giờ làm việc',

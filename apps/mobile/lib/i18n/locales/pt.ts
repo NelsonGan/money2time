@@ -323,7 +323,7 @@ const pt = {
       title: 'Adicione locais às transações',
       locations: {
         title: 'Adicione locais às transações',
-        body: 'Ative Locais em Configurações > Exibição para marcar onde aconteceram suas despesas e receitas. Novas despesas podem marcar automaticamente sua localização atual, ou escolha um local na busca ou entre os recentes. Abra o Mapa de gastos no Calendário para ver para onde vai o seu dinheiro.',
+        body: 'Ative Locais em Configurações > Exibição para marcar onde aconteceram suas despesas e receitas. Novas despesas podem marcar automaticamente sua localização atual, ou escolha um local na busca ou entre os recentes. Abra o Mapa de gastos nas Configurações para ver para onde vai o seu dinheiro.',
       },
     },
     split_bills_album_icons: {
@@ -5581,7 +5581,7 @@ const pt = {
   },
   wrapped: {
     title: 'Seu Wrapped {{year}}',
-    total_intro: 'Este ano você gastou',
+    total_intro: 'Em {{year}} você gastou',
     total_per_day: '{{value}} por dia',
     hours_of_work_one: '{{number}} hora de trabalho',
     hours_of_work_few: '{{number}} horas de trabalho',

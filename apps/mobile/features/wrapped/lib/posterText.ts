@@ -22,6 +22,13 @@ const SIGN = /[\u0e3f\u20a0-\u20bf]/;
 export const SIGN_SCALE = 0.9;
 const isSign = (char: string) => SIGN.test(char) && !DISPLAY_WIDTHS.has(char);
 
+let displayFontMissing = false;
+
+/** The lettering could not be loaded: from here on all type is measured and set in the phone's font. */
+export function setWithoutDisplayFont(): void {
+  displayFontMissing = true;
+}
+
 /** A line in the pieces that share a font. */
 export function signRuns(line: string): { text: string; sign: boolean }[] {
   const runs: { text: string; sign: boolean }[] = [];
@@ -53,7 +60,7 @@ export interface Face {
 }
 
 export function faceOf(text: string): Face {
-  let display = true;
+  let display = !displayFontMissing;
   for (const char of text) {
     if (!/[\n\u200b]/.test(char) && !DISPLAY_WIDTHS.has(char) && !isSign(char)) display = false;
   }

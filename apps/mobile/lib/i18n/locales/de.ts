@@ -325,7 +325,7 @@ const de = {
       title: 'Transaktionen mit Orten versehen',
       locations: {
         title: 'Transaktionen mit Orten versehen',
-        body: 'Aktiviere Orte unter Einstellungen > Anzeige, um Ausgaben und Einnahmen mit ihrem Ort zu versehen. Neue Ausgaben können automatisch deinen aktuellen Standort übernehmen, oder du wählst einen Ort über die Suche oder letzte Orte. Öffne die Ausgabenkarte im Kalender, um zu sehen, wo dein Geld bleibt.',
+        body: 'Aktiviere Orte unter Einstellungen > Anzeige, um Ausgaben und Einnahmen mit ihrem Ort zu versehen. Neue Ausgaben können automatisch deinen aktuellen Standort übernehmen, oder du wählst einen Ort über die Suche oder letzte Orte. Öffne die Ausgabenkarte in den Einstellungen, um zu sehen, wo dein Geld bleibt.',
       },
     },
     split_bills_album_icons: {
@@ -5631,7 +5631,7 @@ const de = {
   },
   wrapped: {
     title: 'Dein {{year}} Wrapped',
-    total_intro: 'Dieses Jahr hast du ausgegeben',
+    total_intro: '{{year}} hast du ausgegeben',
     total_per_day: '{{value}} pro Tag',
     hours_of_work_one: '{{number}} Stunde Arbeit',
     hours_of_work_few: '{{number}} Stunden Arbeit',

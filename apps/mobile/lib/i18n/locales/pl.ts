@@ -323,7 +323,7 @@ const pl = {
       title: 'Oznaczaj transakcje miejscami',
       locations: {
         title: 'Oznaczaj transakcje miejscami',
-        body: 'Włącz Lokalizacje w Ustawienia > Wyświetlanie, aby dodawać miejsca do wydatków i przychodów. Nowe wydatki mogą automatycznie zapisywać Twoją bieżącą lokalizację, możesz też wyszukać miejsce lub wybrać z ostatnich. Otwórz opcję Mapa wydatków w Kalendarzu, aby zobaczyć, gdzie wydajesz pieniądze.',
+        body: 'Włącz Lokalizacje w Ustawienia > Wyświetlanie, aby dodawać miejsca do wydatków i przychodów. Nowe wydatki mogą automatycznie zapisywać Twoją bieżącą lokalizację, możesz też wyszukać miejsce lub wybrać z ostatnich. Otwórz opcję Mapa wydatków w Ustawieniach, aby zobaczyć, gdzie wydajesz pieniądze.',
       },
     },
     split_bills_album_icons: {
@@ -5568,7 +5568,7 @@ const pl = {
   },
   wrapped: {
     title: 'Twój Wrapped {{year}}',
-    total_intro: 'W tym roku Twoje wydatki to',
+    total_intro: 'W {{year}} roku Twoje wydatki to',
     total_per_day: '{{value}} dziennie',
     hours_of_work_one: '{{number}} godzina pracy',
     hours_of_work_few: '{{number}} godziny pracy',

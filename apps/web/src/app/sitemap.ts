@@ -55,7 +55,7 @@ const TUTORIAL_UPDATED_DATES: Record<string, string> = {
   'scan-a-receipt': '2026-12-24',
   'see-prices-in-hours': '2026-12-24',
   'settle-up': '2026-12-23',
-  'spending-map': '2026-12-23',
+  'spending-map': '2026-12-28',
   'split-a-bill': '2026-12-23',
   'split-a-trip': '2026-12-16',
   'split-costs-in-a-group': '2026-12-16',

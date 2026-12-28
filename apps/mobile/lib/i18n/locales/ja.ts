@@ -323,7 +323,7 @@ const ja = {
       title: '取引に場所をタグ付け',
       locations: {
         title: '取引に場所をタグ付け',
-        body: '設定 > 表示で場所をオンにすると、支出や収入に場所を記録できます。新しい支出は現在地を自動追加でき、検索や最近の場所からも選べます。カレンダーから支出マップを開いて、どこで使ったか確認できます。',
+        body: '設定 > 表示で場所をオンにすると、支出や収入に場所を記録できます。新しい支出は現在地を自動追加でき、検索や最近の場所からも選べます。設定から支出マップを開いて、どこで使ったか確認できます。',
       },
     },
     split_bills_album_icons: {
@@ -5466,7 +5466,7 @@ const ja = {
   },
   wrapped: {
     title: '{{year}}年の\u200bWrapped',
-    total_intro: '今年\u200b使ったのは',
+    total_intro: '{{year}}年に\u200b使ったのは',
     total_per_day: '1日あたり{{value}}',
     hours_of_work_one: '{{number}}時間分の仕事',
     hours_of_work_few: '{{number}}時間分の仕事',

@@ -324,7 +324,7 @@ const nl = {
       title: 'Tag transacties met plaatsen',
       locations: {
         title: 'Tag transacties met plaatsen',
-        body: 'Zet Locaties aan via Instellingen > Weergave om een plaats aan uitgaven en inkomsten toe te voegen. Nieuwe uitgaven kunnen automatisch je huidige locatie krijgen, of kies een plek via zoeken of recente plaatsen. Open de Uitgavenkaart vanuit Agenda om te zien waar je geld naartoe gaat.',
+        body: 'Zet Locaties aan via Instellingen > Weergave om een plaats aan uitgaven en inkomsten toe te voegen. Nieuwe uitgaven kunnen automatisch je huidige locatie krijgen, of kies een plek via zoeken of recente plaatsen. Open de Uitgavenkaart vanuit Instellingen om te zien waar je geld naartoe gaat.',
       },
     },
     split_bills_album_icons: {
@@ -5599,7 +5599,7 @@ const nl = {
   },
   wrapped: {
     title: 'Jouw {{year}} Wrapped',
-    total_intro: 'Dit jaar gaf je uit',
+    total_intro: 'In {{year}} gaf je uit',
     total_per_day: '{{value}} per dag',
     hours_of_work_one: '{{number}} uur werk',
     hours_of_work_few: '{{number}} uur werk',

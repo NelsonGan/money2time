@@ -323,7 +323,7 @@ const da = {
       title: 'Mærk transaktioner med steder',
       locations: {
         title: 'Mærk transaktioner med steder',
-        body: 'Slå Steder til under Indstillinger > Visning for at mærke udgifter og indtægter med, hvor de fandt sted. Nye udgifter kan automatisk bruge din aktuelle placering, eller du kan søge eller vælge seneste steder. Åbn Forbrugskort fra Kalender for at se, hvor dine penge går hen.',
+        body: 'Slå Steder til under Indstillinger > Visning for at mærke udgifter og indtægter med, hvor de fandt sted. Nye udgifter kan automatisk bruge din aktuelle placering, eller du kan søge eller vælge seneste steder. Åbn Forbrugskort fra Indstillinger for at se, hvor dine penge går hen.',
       },
     },
     split_bills_album_icons: {
@@ -5564,7 +5564,7 @@ const da = {
   },
   wrapped: {
     title: 'Dit {{year}} Wrapped',
-    total_intro: 'I år brugte du',
+    total_intro: 'I {{year}} brugte du',
     total_per_day: '{{value}} om dagen',
     hours_of_work_one: '{{number}} times arbejde',
     hours_of_work_few: '{{number}} timers arbejde',

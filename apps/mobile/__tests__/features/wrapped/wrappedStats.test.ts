@@ -102,6 +102,12 @@ describe('hasWrapped', () => {
     expect(hasWrapped(byRule, YEAR, NEW_YEAR)).toBe(false);
   });
 
+  it('leaves out what does not count as spending', () => {
+    const enough = days(10, 2);
+    expect(hasWrapped(enough, YEAR, NEW_YEAR, () => true)).toBe(true);
+    expect(hasWrapped(enough, YEAR, NEW_YEAR, ({ id }) => id !== enough[0].id)).toBe(false);
+  });
+
   it('ignores other years, deleted rows, income and entries dated ahead', () => {
     const enough = days(10, 2);
     expect(hasWrapped(enough, 2025, NEW_YEAR)).toBe(false);
@@ -251,6 +257,13 @@ describe('buildWrappedYear', () => {
     expect(running.dayFlags).toHaveLength(365);
     expect(stats(rows).spent).toBe(710);
     expect(stats(rows).elapsedDays).toBe(365);
+  });
+
+  it('knows when someone started, so the days before are not held against them', () => {
+    const result = stats([row({ date: '2026-11-01' }), row({ date: '2026-12-05' })]);
+    expect(result.firstDay).toBe(304);
+    expect(result.elapsedDays - result.firstDay).toBe(61);
+    expect(stats([]).firstDay).toBe(364);
   });
 
   it('has a day for 29 February in a leap year', () => {

@@ -321,7 +321,7 @@ const ko = {
       title: '거래에 위치 태그 추가',
       locations: {
         title: '거래에 위치 태그 추가',
-        body: '설정 > 화면에서 위치를 켜면 지출과 수입에 장소를 기록할 수 있습니다. 새 지출에 현재 위치를 자동으로 태그하거나 검색과 최근 장소에서 선택할 수 있습니다. 캘린더에서 지출 지도를 열어 어디서 돈을 썼는지 확인해 보세요.',
+        body: '설정 > 화면에서 위치를 켜면 지출과 수입에 장소를 기록할 수 있습니다. 새 지출에 현재 위치를 자동으로 태그하거나 검색과 최근 장소에서 선택할 수 있습니다. 설정에서 지출 지도를 열어 어디서 돈을 썼는지 확인해 보세요.',
       },
     },
     split_bills_album_icons: {
@@ -5427,7 +5427,7 @@ const ko = {
   },
   wrapped: {
     title: '나의 {{year}} Wrapped',
-    total_intro: '올해 쓴 건',
+    total_intro: '{{year}}년에 쓴 건',
     total_per_day: '하루 {{value}}',
     hours_of_work_one: '{{number}}시간 일한 만큼',
     hours_of_work_few: '{{number}}시간 일한 만큼',

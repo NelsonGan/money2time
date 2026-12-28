@@ -21,7 +21,7 @@ export function DaysSlide() {
   const { stage, stats, settings, still } = useWrappedStory();
   const { u, left, measure } = stage;
   const { locale } = settings;
-  const { year, dayFlags, elapsedDays, streakStart, longestStreak } = stats;
+  const { year, dayFlags, elapsedDays, firstDay, streakStart, longestStreak } = stats;
   const streak = longestStreak >= MIN_STREAK;
   useBeats([
     [DOTS_AT + 300, 'light'],
@@ -60,12 +60,13 @@ export function DaysSlide() {
         const inRun = streak && index >= streakStart && index < streakStart + longestStreak;
         if (inRun) paths.run += dot(cell / 2, y, radius);
         else if (dayFlags[index]) paths.on += dot(cell / 2, y, radius);
-        else if (index < elapsedDays) paths.off += dot(cell / 2, y, radius * 0.3);
+        else if (index >= firstDay && index < elapsedDays)
+          paths.off += dot(cell / 2, y, radius * 0.3);
         else paths.ahead += dot(cell / 2, y, radius * 0.3);
       }
       return { mark, ...paths };
     });
-  }, [cell, dayFlags, elapsedDays, longestStreak, marks, row, streak, streakStart, year]);
+  }, [cell, dayFlags, elapsedDays, firstDay, longestStreak, marks, row, streak, streakStart, year]);
 
   return (
     <View style={[StyleSheet.absoluteFill, { paddingTop: stage.top, left, width: measure }]}>

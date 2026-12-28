@@ -324,7 +324,7 @@ const sv = {
       title: 'Tagga transaktioner med platser',
       locations: {
         title: 'Tagga transaktioner med platser',
-        body: 'Slå på Platser under Inställningar > Visning för att tagga utgifter och inkomster med var de skedde. Nya utgifter kan taggas automatiskt med din nuvarande plats, eller välj en plats via sökning eller senaste platser. Öppna Utgiftskarta från Kalendern för att se vart pengarna tar vägen.',
+        body: 'Slå på Platser under Inställningar > Visning för att tagga utgifter och inkomster med var de skedde. Nya utgifter kan taggas automatiskt med din nuvarande plats, eller välj en plats via sökning eller senaste platser. Öppna Utgiftskarta från Inställningar för att se vart pengarna tar vägen.',
       },
     },
     split_bills_album_icons: {
@@ -5560,7 +5560,7 @@ const sv = {
   },
   wrapped: {
     title: 'Ditt {{year}} Wrapped',
-    total_intro: 'I år spenderade du',
+    total_intro: '{{year}} spenderade du',
     total_per_day: '{{value}} om dagen',
     hours_of_work_one: '{{number}} timmes arbete',
     hours_of_work_few: '{{number}} timmars arbete',

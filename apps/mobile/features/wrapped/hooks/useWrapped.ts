@@ -2,7 +2,10 @@ import { useMemo } from 'react';
 
 import { useApp, useTransactions } from '~/context/AppContext';
 import { useAlbumLines } from '~/features/albums/hooks/useAlbumLines';
-import { filterSpendingTransactions } from '~/features/reimbursements/lib/reimbursementMath';
+import {
+  countsTowardSpending,
+  filterSpendingTransactions,
+} from '~/features/reimbursements/lib/reimbursementMath';
 import { useOpenLedgerPeople } from '~/features/sharedLedgers/lib/ledgerPeople';
 import type { TransactionWithRelations } from '~/types';
 import { dateFromDayKeyLocal, dayKeyFromDateLocal } from '~/utils/formatters';
@@ -52,8 +55,9 @@ export function useWrappedYear(): number | null {
     const today = dateFromDayKeyLocal(todayKey);
     const year = wrappedYearOn(today);
     if (year === null) return null;
-    const rows = wrappedRows(transactions, year, today, countReimbursements);
-    return hasWrapped(rows, year, today) ? year : null;
+    const counts = (row: TransactionWithRelations) =>
+      countsTowardSpending(row, countReimbursements);
+    return hasWrapped(transactions, year, today, counts) ? year : null;
   }, [countReimbursements, todayKey, transactions]);
 }
 

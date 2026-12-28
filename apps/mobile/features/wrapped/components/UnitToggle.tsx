@@ -31,6 +31,14 @@ export function UnitToggle() {
       <Animated.View style={[styles.thumb, cell, slide]} />
       {UNITS.map(({ unit, Icon, label }) => {
         const on = stats.unit === unit;
+        const pick = () => {
+          if (on) return;
+          haptic('selection');
+          setUnit(unit);
+          // A few seconds more to see it before the story moves on.
+          hold();
+          release();
+        };
         return (
           <Pressable
             key={unit}
@@ -38,14 +46,10 @@ export function UnitToggle() {
             accessibilityState={{ checked: on }}
             accessibilityLabel={I18n.t(label)}
             hitSlop={{ top: 8, bottom: 8 }}
-            onPress={() => {
-              if (on) return;
-              haptic('selection');
-              setUnit(unit);
-              // A few seconds more to see it before the story moves on.
-              hold();
-              release();
-            }}
+            // As the finger lands: a slower press becomes the story's hold, which
+            // cancels `onPress`. That one is for screen readers.
+            onPressIn={pick}
+            onPress={pick}
             style={[styles.cell, cell]}
           >
             <Icon size={20 * u} color={on ? INK.red : INK.white} strokeWidth={2.6} />

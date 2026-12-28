@@ -323,7 +323,7 @@ const tr = {
       title: 'İşlemleri yerlerle etiketleyin',
       locations: {
         title: 'İşlemleri yerlerle etiketleyin',
-        body: 'Harcama ve gelirlere nerede yapıldığını eklemek için Ayarlar > Görünüm altında Konumlar’ı açın. Yeni harcamalar mevcut konumunuzla otomatik etiketlenebilir ya da aramadan ve son yerlerden seçim yapabilirsiniz. Paranızın nereye gittiğini görmek için Takvim’den Harcama haritası’nı açın.',
+        body: 'Harcama ve gelirlere nerede yapıldığını eklemek için Ayarlar > Görünüm altında Konumlar’ı açın. Yeni harcamalar mevcut konumunuzla otomatik etiketlenebilir ya da aramadan ve son yerlerden seçim yapabilirsiniz. Paranızın nereye gittiğini görmek için Ayarlar’dan Harcama haritası’nı açın.',
       },
     },
     split_bills_album_icons: {
@@ -5562,7 +5562,7 @@ const tr = {
   },
   wrapped: {
     title: '{{year}} Wrapped’iniz',
-    total_intro: 'Bu yıl harcadığınız',
+    total_intro: '{{year}} yılında harcadığınız',
     total_per_day: 'Günde {{value}}',
     hours_of_work_one: '{{number}} saat çalışma',
     hours_of_work_few: '{{number}} saat çalışma',
