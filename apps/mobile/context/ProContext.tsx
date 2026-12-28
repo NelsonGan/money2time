@@ -388,13 +388,16 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
     const result = await restoreRevenueCatPurchases();
 
     if (result.customerState) {
+      void noteLifetimeUpgrade(appUserId, result.customerState, { restored: true }).catch(
+        reportError,
+      );
       applyCustomerState(result.customerState);
     }
 
     // The SDK response already contains the restored CustomerInfo. A second
     // cached read is unnecessary and can overwrite the successful restore.
     return result;
-  }, [applyCustomerState]);
+  }, [appUserId, applyCustomerState]);
 
   const effectiveIsPro = __DEV__ && devProOverride !== null ? devProOverride : isPro || accountPro;
   const value = useMemo<ProContextValue>(

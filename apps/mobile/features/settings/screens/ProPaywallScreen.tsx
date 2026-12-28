@@ -82,8 +82,8 @@ import { FONT } from '~/utils/fonts';
 
 /** How RevenueCat names this paywall in its impressions (one paywall, every entry point). */
 const REVENUECAT_PAYWALL_ID = 'm2t_pro_paywall';
-/** After a sale lookup that failed (offline). */
-const SALE_RETRY_MS = 5000;
+/** After a read of the store that failed (offline). */
+const STORE_RETRY_MS = 5000;
 
 interface ProPaywallScreenProps {
   onClose: () => void;
@@ -844,15 +844,18 @@ export function ProPaywallScreen({
     if (!saleUnknown) return undefined;
     const load = () => void loadLifetimeSaleOffer(appUserId).catch(reportError);
     load();
-    // Until the store answers, no Lifetime price is there to buy. The plans
-    // failed with it, so they are read again too.
-    const retry = setInterval(() => {
-      load();
-      void refresh().catch(reportError);
-    }, SALE_RETRY_MS);
+    // Until the store answers, no Lifetime price is there to buy.
+    const retry = setInterval(load, STORE_RETRY_MS);
     return () => clearInterval(retry);
-  }, [appUserId, refresh, saleUnknown]);
+  }, [appUserId, saleUnknown]);
   const isSubscriber = isRevenueCatCustomerStateSubscriber(customerState);
+  // Without the offering a subscriber sees no upgrade, and no button to retry.
+  const missesUpgrade = isSubscriber && !offering;
+  useEffect(() => {
+    if (!missesUpgrade) return undefined;
+    const retry = setInterval(() => void refresh().catch(reportError), STORE_RETRY_MS);
+    return () => clearInterval(retry);
+  }, [missesUpgrade, refresh]);
   // A subscriber can still move to Lifetime — but only if the offering exposes it.
   const lifetimePackage = packages.lifetime;
   const canOfferLifetimeUpgrade = isSubscriber && !!lifetimePackage;

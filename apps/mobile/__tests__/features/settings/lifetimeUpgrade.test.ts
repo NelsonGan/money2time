@@ -81,6 +81,39 @@ describe('noteLifetimeUpgrade', () => {
   });
 });
 
+describe('a restore and the lock', () => {
+  it('prompts once for a restore, also when nothing was known before it', async () => {
+    const app = launch();
+    await app.noteLifetimeUpgrade('a', lifetime, { restored: true });
+    await app.noteLifetimeUpgrade('a', { ...lifetime });
+    expect(mockPrompt).toHaveBeenCalledTimes(1);
+  });
+
+  it('prompts once when an update from the store beats the restore', async () => {
+    const app = launch();
+    await app.noteLifetimeUpgrade('a', subscriber);
+    await Promise.all([
+      app.noteLifetimeUpgrade('a', lifetime),
+      app.noteLifetimeUpgrade('a', { ...lifetime }, { restored: true }),
+    ]);
+    expect(mockPrompt).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits for the app to be unlocked', async () => {
+    const app = launch();
+    const { setAppLocked } =
+      require('~/features/settings/lib/appLockState') as typeof import('~/features/settings/lib/appLockState');
+    setAppLocked(true);
+    await app.noteLifetimeUpgrade('a', subscriber);
+    const noted = app.noteLifetimeUpgrade('a', lifetime);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(mockPrompt).not.toHaveBeenCalled();
+    setAppLocked(false);
+    await noted;
+    expect(mockPrompt).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('isLifetimeUpgradePending', () => {
   it('is true for a subscriber until Lifetime arrives', async () => {
     const app = launch();
