@@ -90,6 +90,7 @@ import {
 import { useSharedLedgers } from '~/features/sharedLedgers/hooks/useSharedLedgers';
 import { DisplayModeToggle } from '~/features/transactions/components';
 import { SettleUpTileBadge } from '~/features/transactions/components/SettleUpTileBadge';
+import { WrappedBanner } from '~/features/wrapped/components/WrappedBanner';
 import { useAppVersionLabel } from '~/hooks/useAppVersionLabel';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { useTotalsCurrency } from '~/hooks/useTotalsCurrency';
@@ -801,6 +802,8 @@ export function SettingsScreen({
 
               <ProfileAccountRow onOpenAccount={onOpenAccount} />
             </View>
+
+            <WrappedBanner className="mt-2" />
 
             {!isPro ? (
               <Pressable

@@ -224,6 +224,8 @@ export type RootStackParamList = {
   TutorialDetail: { id: string };
   /** Tagged transactions on a map. */
   SpendingMap: undefined;
+  /** The year in review, in season (features/wrapped). */
+  YearWrapped: { year: number };
   // Android notification capture setup.
   PaymentAlertsSetup: { step?: 'apps' } | undefined;
   NotificationHistory: undefined;
