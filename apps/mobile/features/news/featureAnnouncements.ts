@@ -2,7 +2,7 @@ import { PRO_LIMITS } from '~/constants/proLimits';
 import { RECURRING_CALENDAR_DESIGNS } from '~/constants/recurringCalendarDesigns';
 import { MAX_RECEIPT_BATCH } from '~/features/transactions/lib/receiptScanBatch';
 import { I18n } from '~/lib/i18n';
-import { FREE_WIDGET_COUNT, WIDGET_COUNT } from '~/services/widgetRegistry';
+import { WIDGET_COUNT } from '~/services/widgetRegistry';
 
 import { FEATURE_ANNOUNCEMENTS } from './announcements';
 
@@ -237,7 +237,7 @@ export function announcementPageBody(
     return I18n.t(key, { count: RECURRING_CALENDAR_DESIGNS.length });
   }
   if (announcement.i18nKey === 'widgets_your_way' && page.key === 'more') {
-    return I18n.t(key, { count: WIDGET_COUNT, free: FREE_WIDGET_COUNT });
+    return I18n.t(key, { count: WIDGET_COUNT });
   }
   return I18n.t(key);
 }

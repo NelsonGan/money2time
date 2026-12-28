@@ -191,7 +191,7 @@ const sv = {
       title: 'Nya widgetar på ditt sätt',
       more: {
         title: 'Massor av nya widgetar',
-        body: 'Se dagens utgifter, nästa räkning eller ditt sparmål med en blick. Det finns {{count}} widgetar att välja på, och {{free}} av dem är gratis.',
+        body: 'Se dagens utgifter, nästa räkning eller ditt sparmål med en blick. Det finns {{count}} widgetar att välja på.',
       },
       quickAdd: {
         title: 'Dina kategorier med ett tryck',

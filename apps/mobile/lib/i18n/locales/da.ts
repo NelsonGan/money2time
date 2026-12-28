@@ -190,7 +190,7 @@ const da = {
       title: 'Nye widgets på din måde',
       more: {
         title: 'Masser af nye widgets',
-        body: 'Se dagens forbrug, din næste regning eller dit opsparingsmål med et blik. Der er {{count}} widgets at vælge imellem, og {{free}} af dem er gratis.',
+        body: 'Se dagens forbrug, din næste regning eller dit opsparingsmål med et blik. Der er {{count}} widgets at vælge imellem.',
       },
       quickAdd: {
         title: 'Dine kategorier med ét tryk',

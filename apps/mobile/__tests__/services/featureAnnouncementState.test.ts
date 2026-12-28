@@ -72,7 +72,7 @@ describe('feature announcement state', () => {
           expect([locale, text]).toEqual([locale, expect.stringContaining(name)]);
         }
       };
-      expectNames(more.body, ['{{count}}', '{{free}}']);
+      expectNames(more.body, ['{{count}}']);
       expectNames(quickAdd.body, [widgets.quick_add]);
       expectNames(customize.body, [
         `${nav.tab_settings} > ${widgets.settings_title}`,

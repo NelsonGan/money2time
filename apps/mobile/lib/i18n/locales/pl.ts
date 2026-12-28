@@ -190,7 +190,7 @@ const pl = {
       title: 'Nowe widżety po twojemu',
       more: {
         title: 'Mnóstwo nowych widżetów',
-        body: 'Zobacz od razu dzisiejsze wydatki, następny rachunek lub cel oszczędzania. Do wyboru masz {{count}} widżetów, w tym {{free}} bezpłatne.',
+        body: 'Zobacz od razu dzisiejsze wydatki, następny rachunek lub cel oszczędzania. Do wyboru masz {{count}} widżetów.',
       },
       quickAdd: {
         title: 'Twoje kategorie pod ręką',

@@ -191,7 +191,7 @@ const es = {
       title: 'Nuevos widgets, a tu manera',
       more: {
         title: 'Muchos widgets nuevos',
-        body: 'Mira de un vistazo lo que has gastado hoy, tu próxima factura o tu meta de ahorro. Hay {{count}} widgets para elegir, {{free}} de ellos gratis.',
+        body: 'Mira de un vistazo lo que has gastado hoy, tu próxima factura o tu meta de ahorro. Hay {{count}} widgets para elegir.',
       },
       quickAdd: {
         title: 'Tus categorías, a un toque',

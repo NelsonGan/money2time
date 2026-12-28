@@ -166,7 +166,7 @@ const en = {
       title: 'New widgets, your way',
       more: {
         title: 'Lots of new widgets',
-        body: "See today's spending, your next bill or your savings goal at a glance. There are {{count}} widgets to choose from, {{free}} of them free.",
+        body: "See today's spending, your next bill or your savings goal at a glance. There are {{count}} widgets to choose from.",
       },
       quickAdd: {
         title: 'Your categories, one tap away',

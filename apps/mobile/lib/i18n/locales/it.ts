@@ -191,7 +191,7 @@ const it = {
       title: 'Nuovi widget, a modo tuo',
       more: {
         title: 'Tanti nuovi widget',
-        body: "Guarda a colpo d'occhio quanto hai speso oggi, la prossima bolletta o il tuo obiettivo di risparmio. Ci sono {{count}} widget tra cui scegliere, {{free}} dei quali gratuiti.",
+        body: "Guarda a colpo d'occhio quanto hai speso oggi, la prossima bolletta o il tuo obiettivo di risparmio. Ci sono {{count}} widget tra cui scegliere.",
       },
       quickAdd: {
         title: 'Le tue categorie, a un tocco',

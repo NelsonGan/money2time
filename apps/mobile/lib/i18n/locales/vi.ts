@@ -189,7 +189,7 @@ const vi = {
       title: 'Tiện ích mới, theo ý bạn',
       more: {
         title: 'Thật nhiều tiện ích mới',
-        body: 'Xem nhanh chi tiêu hôm nay, hóa đơn sắp tới hoặc mục tiêu tiết kiệm của bạn. Có {{count}} tiện ích để chọn, trong đó {{free}} tiện ích miễn phí.',
+        body: 'Xem nhanh chi tiêu hôm nay, hóa đơn sắp tới hoặc mục tiêu tiết kiệm của bạn. Có {{count}} tiện ích để chọn.',
       },
       quickAdd: {
         title: 'Danh mục của bạn, chỉ một chạm',

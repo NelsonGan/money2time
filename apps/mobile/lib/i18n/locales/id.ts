@@ -188,7 +188,7 @@ const id = {
       title: 'Widget baru, sesuai selera Anda',
       more: {
         title: 'Banyak widget baru',
-        body: 'Lihat pengeluaran hari ini, tagihan berikutnya, atau target tabungan Anda sekilas. Ada {{count}} widget untuk dipilih, {{free}} di antaranya gratis.',
+        body: 'Lihat pengeluaran hari ini, tagihan berikutnya, atau target tabungan Anda sekilas. Ada {{count}} widget untuk dipilih.',
       },
       quickAdd: {
         title: 'Kategori Anda, sekali ketuk',

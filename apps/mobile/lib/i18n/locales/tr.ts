@@ -190,7 +190,7 @@ const tr = {
       title: 'Yeni widget’lar, senin tarzında',
       more: {
         title: 'Bir sürü yeni widget',
-        body: 'Bugünkü harcamanı, sıradaki faturanı veya birikim hedefini bir bakışta gör. Seçebileceğin {{count}} widget var, {{free}} tanesi ücretsiz.',
+        body: 'Bugünkü harcamanı, sıradaki faturanı veya birikim hedefini bir bakışta gör. Seçebileceğin {{count}} widget var.',
       },
       quickAdd: {
         title: 'Kategorilerin tek dokunuşta',

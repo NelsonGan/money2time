@@ -190,7 +190,7 @@ const nb = {
       title: 'Nye widgeter på din måte',
       more: {
         title: 'Mange nye widgeter',
-        body: 'Se dagens forbruk, neste regning eller sparemålet ditt med et blikk. Det er {{count}} widgeter å velge mellom, og {{free}} av dem er gratis.',
+        body: 'Se dagens forbruk, neste regning eller sparemålet ditt med et blikk. Det er {{count}} widgeter å velge mellom.',
       },
       quickAdd: {
         title: 'Kategoriene dine med ett trykk',

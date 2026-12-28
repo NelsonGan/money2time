@@ -190,7 +190,7 @@ const pt = {
       title: 'Novos widgets, do seu jeito',
       more: {
         title: 'Muitos widgets novos',
-        body: 'Veja num relance os gastos de hoje, a próxima conta ou a sua meta de economia. São {{count}} widgets para escolher, {{free}} deles grátis.',
+        body: 'Veja num relance os gastos de hoje, a próxima conta ou a sua meta de economia. São {{count}} widgets para escolher.',
       },
       quickAdd: {
         title: 'Suas categorias a um toque',

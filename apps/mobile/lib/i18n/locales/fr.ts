@@ -191,7 +191,7 @@ const fr = {
       title: 'De nouveaux widgets, à votre façon',
       more: {
         title: 'Plein de nouveaux widgets',
-        body: "Voyez d'un coup d'œil vos dépenses du jour, votre prochaine facture ou votre objectif d'épargne. Il y a {{count}} widgets au choix, dont {{free}} gratuits.",
+        body: "Voyez d'un coup d'œil vos dépenses du jour, votre prochaine facture ou votre objectif d'épargne. Il y a {{count}} widgets au choix.",
       },
       quickAdd: {
         title: 'Vos catégories en un geste',

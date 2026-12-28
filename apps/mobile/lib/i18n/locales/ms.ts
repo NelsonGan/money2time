@@ -189,7 +189,7 @@ const ms = {
       title: 'Widget baharu, ikut cara anda',
       more: {
         title: 'Banyak widget baharu',
-        body: 'Lihat perbelanjaan hari ini, bil seterusnya atau matlamat simpanan anda sepintas lalu. Ada {{count}} widget untuk dipilih, {{free}} daripadanya percuma.',
+        body: 'Lihat perbelanjaan hari ini, bil seterusnya atau matlamat simpanan anda sepintas lalu. Ada {{count}} widget untuk dipilih.',
       },
       quickAdd: {
         title: 'Kategori anda, sekali ketik',

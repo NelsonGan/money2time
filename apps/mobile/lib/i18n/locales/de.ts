@@ -192,7 +192,7 @@ const de = {
       title: 'Neue Widgets, ganz nach dir',
       more: {
         title: 'Viele neue Widgets',
-        body: 'Sieh auf einen Blick, was du heute ausgegeben hast, welche Rechnung als Nächstes kommt oder wie weit dein Sparziel ist. Du hast die Wahl aus {{count}} Widgets, {{free}} davon sind kostenlos.',
+        body: 'Sieh auf einen Blick, was du heute ausgegeben hast, welche Rechnung als Nächstes kommt oder wie weit dein Sparziel ist. Du hast die Wahl aus {{count}} Widgets.',
       },
       quickAdd: {
         title: 'Deine Kategorien, ein Tipp genügt',

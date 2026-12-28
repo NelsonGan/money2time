@@ -190,7 +190,7 @@ const fil = {
       title: 'Mga bagong widget, ayon sa gusto mo',
       more: {
         title: 'Maraming bagong widget',
-        body: 'Tingnan agad ang gastos mo ngayon, ang susunod na bayarin o ang goal mo sa pag-iipon. May {{count}} widget na mapagpipilian, at libre ang {{free}} sa mga ito.',
+        body: 'Tingnan agad ang gastos mo ngayon, ang susunod na bayarin o ang goal mo sa pag-iipon. May {{count}} widget na mapagpipilian.',
       },
       quickAdd: {
         title: 'Mga kategorya mo, isang tap lang',

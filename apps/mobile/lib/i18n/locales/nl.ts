@@ -191,7 +191,7 @@ const nl = {
       title: 'Nieuwe widgets, op jouw manier',
       more: {
         title: 'Volop nieuwe widgets',
-        body: 'Zie in één oogopslag wat je vandaag uitgeeft, je volgende rekening of je spaardoel. Je kiest uit {{count}} widgets, waarvan {{free}} gratis.',
+        body: 'Zie in één oogopslag wat je vandaag uitgeeft, je volgende rekening of je spaardoel. Je kiest uit {{count}} widgets.',
       },
       quickAdd: {
         title: 'Je categorieën, één tik ver',
