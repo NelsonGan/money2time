@@ -120,7 +120,7 @@ export interface SessionRow {
   hourly_rate: number;
   currency_symbol: string;
   last_pushed_text: string | null;
-  /** Changes with every write, so it tells whether the row is still as read. */
+  /** When the row was last written: a repeated save uses it to spot a newer write. */
   updated_at: number;
 }
 
@@ -241,8 +241,8 @@ export async function runPushWindow(deps: PushWindowDeps): Promise<void> {
  * or dead card keeps its row, and the next window pushes to it once more.
  *
  * A dropped batch may have landed, and its rows may have been written since. So
- * a repeat takes a row only as this window read it (`asRead`): a card registered
- * again, or a newer window's text, stays.
+ * a repeat takes a row only with the write time this window read (`asRead`): a
+ * card registered again, or a newer window's text, stays. Expired rows always go.
  */
 async function writeWindow(
   { store, sleep }: PushWindowDeps,
@@ -404,11 +404,14 @@ function prune(
     .prepare(
       `DELETE FROM live_activity_sessions
         WHERE ends_at <= ?1
-           OR (push_token, updated_at) IN
-              (SELECT value ->> 0, COALESCE(value ->> 1, updated_at) FROM json_each(?2))`,
+           OR ${
+             asRead
+               ? '(push_token, updated_at) IN (SELECT value ->> 0, value ->> 1 FROM json_each(?2))'
+               : 'push_token IN (SELECT value ->> 0 FROM json_each(?2))'
+           }`,
     )
     .bind(
       at - REAP_GRACE_MS,
-      JSON.stringify(doomed.map((row) => [row.push_token, asRead ? row.updated_at : null])),
+      JSON.stringify(doomed.map((row) => [row.push_token, row.updated_at])),
     );
 }
