@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CategoryGrid, type CategoryPickerOption } from '~/components/ui/CategoryGrid';
+import { SheetTitleAction } from '~/components/ui/sheet-title-action';
 import { Text } from '~/components/ui/text';
 import { ThemeModal } from '~/components/ui/theme-modal';
 import { useSheetColumnStyle } from '~/hooks/useSheetColumnStyle';
@@ -62,15 +63,15 @@ interface CategoryPickerSheetSingleProps extends CategoryPickerSheetBaseProps {
 interface CategoryPickerSheetMultiProps extends CategoryPickerSheetBaseProps {
   selectedCategoryIds: string[];
   onToggleSelect: (categoryId: string) => void;
+  /** The most that can be selected, counted in the header. */
+  limit?: number;
   /** Optional handler — when provided, renders a "Clear" button in the header while there are selections. */
   onClear?: () => void;
   selectedCategoryId?: never;
   onSelect?: never;
 }
 
-export type CategoryPickerSheetProps =
-  | CategoryPickerSheetSingleProps
-  | CategoryPickerSheetMultiProps;
+type CategoryPickerSheetProps = CategoryPickerSheetSingleProps | CategoryPickerSheetMultiProps;
 
 const styles = StyleSheet.create({
   backdrop: {
@@ -119,6 +120,16 @@ export function CategoryPickerSheet(props: CategoryPickerSheetProps) {
     [insets.bottom],
   );
 
+  const { limit } = isMultiSelect ? props : {};
+  const handleToggle = (categoryId: string) => {
+    if (!isMultiSelect) return;
+    if (limit && selectionCount >= limit && !props.selectedCategoryIds.includes(categoryId)) {
+      void triggerHaptic('warning');
+      return;
+    }
+    props.onToggleSelect(categoryId);
+  };
+
   const grid = isMultiSelect ? (
     <CategoryGrid
       className="flex-1 px-4"
@@ -127,7 +138,7 @@ export function CategoryPickerSheet(props: CategoryPickerSheetProps) {
       childByParent={childByParent}
       allowParentSelection={allowParentSelection}
       selectedCategoryIds={props.selectedCategoryIds}
-      onToggleSelect={props.onToggleSelect}
+      onToggleSelect={handleToggle}
     />
   ) : (
     <CategoryGrid
@@ -154,20 +165,11 @@ export function CategoryPickerSheet(props: CategoryPickerSheetProps) {
             <Text variant="subheading" numberOfLines={1} className="shrink">
               {I18n.t('categories.title')}
             </Text>
+            {limit ? (
+              <Text variant="caption" tone="muted">{`${selectionCount}/${limit}`}</Text>
+            ) : null}
             {isMultiSelect && props.onClear && selectionCount > 0 ? (
-              <Pressable
-                onPress={() => {
-                  void triggerHaptic('selection');
-                  props.onClear!();
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={I18n.t('common.clear')}
-                className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 active:opacity-85"
-              >
-                <Text variant="caption" className="text-primary font-medium">
-                  {I18n.t('common.clear')}
-                </Text>
-              </Pressable>
+              <SheetTitleAction label={I18n.t('common.clear')} onPress={props.onClear} />
             ) : null}
             <View className="flex-1" />
             <Pressable

@@ -83,6 +83,7 @@ import {
 } from '~/services/revenueCat';
 import { recordProPurchase } from '~/services/reviewPrompt';
 import { isSpeechRecognitionAvailable } from '~/services/speechRecognition';
+import { FREE_WIDGET_COUNT, WIDGET_COUNT } from '~/services/widgetRegistry';
 import { cn } from '~/utils';
 import { withColorAlpha } from '~/utils/color';
 import { FONT } from '~/utils/fonts';
@@ -638,7 +639,11 @@ function useCompareRows(voiceSupported: boolean): CompareRow[] {
         : []),
       { label: I18n.t('pro.biometric_label'), free: false, pro: true },
       { label: I18n.t('pro.trends_label'), free: false, pro: true },
-      { label: I18n.t('pro.widgets_label'), free: '2', pro: '8' },
+      {
+        label: I18n.t('pro.widgets_label'),
+        free: String(FREE_WIDGET_COUNT),
+        pro: String(WIDGET_COUNT),
+      },
     ],
     [cloudSyncEnabled, voiceSupported],
   );

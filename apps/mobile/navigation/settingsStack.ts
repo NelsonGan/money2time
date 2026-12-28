@@ -76,7 +76,6 @@ export type SettingsStackParamList = {
   ReimbursementSettings: undefined;
   Widgets: undefined;
   LiveEarnings: undefined;
-  WidgetPreviews: undefined;
   PaymentAlerts: undefined;
   PaymentAlertSource: { channel: PaymentAlertChannel; sourceKey: string };
   Ledgers: undefined;

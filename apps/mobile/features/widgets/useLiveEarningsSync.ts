@@ -93,19 +93,14 @@ export function useLiveEarningsSync() {
 
   // The widget needs a feed to render, and the first foreground transition can
   // be a long way off. Writing one as soon as the app knows the currency (and
-  // again if the currency or theme changes, since both are baked into the
-  // precomputed labels) means the widget is never blank and never stale in the
-  // wrong currency.
+  // again if it changes, since it is baked into the precomputed labels) means
+  // the widget is never blank and never stale in the wrong currency.
   const currencySymbol = settings?.currencySymbol;
   const appUserId = settings?.appUserId;
   useEffect(() => {
     if (!isLiveActivityAvailable || !currencySymbol) return;
-    void refreshLiveEarningsActivity({
-      currencySymbol,
-      accent: liveEarningsAccent(themeColor),
-      appUserId: appUserId ?? '',
-    });
-  }, [appUserId, currencySymbol, themeColor]);
+    void refreshLiveEarningsActivity({ currencySymbol, appUserId: appUserId ?? '' });
+  }, [appUserId, currencySymbol]);
 
   // The shift schedule, armed wherever it can start the card by itself and
   // fallen back to a reminder where it cannot. Re-run on every change to the
@@ -161,7 +156,6 @@ export function useLiveEarningsSync() {
       if (next === 'active' || previous === 'active') {
         void refreshLiveEarningsActivity({
           currencySymbol: symbolRef.current,
-          accent: accentRef.current,
           appUserId: appUserIdRef.current,
         });
       }

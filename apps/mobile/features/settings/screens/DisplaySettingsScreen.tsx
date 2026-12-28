@@ -4,13 +4,11 @@ import {
   CalendarDays,
   Clock,
   Globe,
-  Moon,
   Palette,
   PanelBottom,
   PanelLeft,
   PanelRight,
   Shapes,
-  Smartphone,
   Sun,
   Users,
   Vibrate,
@@ -37,15 +35,15 @@ import {
   type HomeSummaryMetric,
   updateHomeSummaryPreference,
 } from '~/features/calendar/lib/calendarPreferences';
-import { Segments } from '~/features/investments/components/Segments';
 import { IconStylePreview } from '~/features/settings/components/IconStylePreview';
 import { LocationSettingsRows } from '~/features/settings/components/LocationSettingsRows';
+import { ThemeSegments } from '~/features/settings/components/ThemeSegments';
 import { TotalsCurrencyRow } from '~/features/settings/components/TotalsCurrencyRow';
 import { useSharedLedgers } from '~/features/sharedLedgers/hooks/useSharedLedgers';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { getLocaleLabel, I18n, SUPPORTED_LOCALES } from '~/lib/i18n';
 import { requestOpenLanguageSheet } from '~/services/languageSheet';
-import type { IconStyle, ThemeMode, WeekStartsOn } from '~/types';
+import type { IconStyle, WeekStartsOn } from '~/types';
 import { monthCycleDefaultDay, monthCycleOf } from '~/utils/financialMonth';
 
 interface DisplaySettingsScreenProps {
@@ -70,11 +68,6 @@ export function DisplaySettingsScreen({
     ? settings.locale
     : 'en';
 
-  const themeOptions = [
-    { value: 'system' as const, label: I18n.t('settings.theme_system'), icon: Smartphone },
-    { value: 'light' as const, label: I18n.t('settings.theme_light'), icon: Sun },
-    { value: 'dark' as const, label: I18n.t('settings.theme_dark'), icon: Moon },
-  ] satisfies { value: ThemeMode; label: string; icon: typeof Sun }[];
   const iconStyleOptions = useMemo(
     () =>
       [
@@ -155,8 +148,7 @@ export function DisplaySettingsScreen({
     <SettingsRowsPage title={I18n.t('settings.display')} onBack={onBack}>
       <SettingsRowGroup title={I18n.t('settings.display_section_appearance')}>
         <SettingsRow icon={Sun} label={I18n.t('settings.theme')}>
-          <Segments
-            options={themeOptions}
+          <ThemeSegments
             value={settings.themeMode}
             onChange={(themeMode) => updateSettings({ themeMode })}
           />

@@ -1,3 +1,5 @@
+import { NativeModules } from 'react-native';
+
 import { sharedAlbumFor } from '~/features/cloudSync/services/sharedLedgerStore';
 import { setAppLocked } from '~/features/settings/lib/appLockState';
 import { LIVE_EARNINGS_MIN_HOURS } from '~/features/widgets/lib/liveEarnings';
@@ -5,7 +7,7 @@ import { getActiveLedgerId } from '~/lib/db/ledgerScope';
 import { requestRunAddAction } from '~/services/addActionNavigation';
 import { requestOpenAlbumsTab } from '~/services/albumsNavigation';
 import { trackEvent } from '~/services/analytics';
-import { handleMoney2TimeDeepLink } from '~/services/deepLinks';
+import { handleMoney2TimeDeepLink, subscribeMoney2TimeDeepLinks } from '~/services/deepLinks';
 import { requestFocusInsight } from '~/services/insightsNavigation';
 import { requestOpenLedger } from '~/services/ledgerNavigation';
 import { consumePendingLiveEarningsStart } from '~/services/liveEarningsNavigation';
@@ -15,13 +17,19 @@ import { requestOpenSettingsScreen } from '~/services/settingsNavigation';
 import { requestOpenTab } from '~/services/tabNavigation';
 
 jest.mock('react-native', () => ({
-  Linking: { addEventListener: jest.fn(), getInitialURL: jest.fn() },
+  Linking: {
+    addEventListener: jest.fn(() => ({ remove: jest.fn() })),
+    getInitialURL: jest.fn(async () => null),
+  },
   Keyboard: { dismiss: jest.fn() },
+  NativeModules: { Money2TimeWidget: { takeWaitingLink: jest.fn(async () => null) } },
 }));
 
+const mockInteractions = { areDeferred: false };
 jest.mock('~/utils/interactions', () => ({
   runAfterInteractions: (cb: () => void) => {
-    cb();
+    if (mockInteractions.areDeferred) setImmediate(cb);
+    else cb();
     return { cancel: jest.fn() };
   },
 }));
@@ -93,13 +101,13 @@ function resetMock(ref: unknown) {
   return (ref as { reset: jest.Mock }).reset;
 }
 
+// An entry waits for `whenAppUnlocked()`, which resolves on a later tick.
+const settle = () => new Promise((resolve) => setImmediate(resolve));
+
 describe('handleMoney2TimeDeepLink', () => {
   beforeEach(() => jest.clearAllMocks());
 
   describe('Back Tap (money2time://add)', () => {
-    // The action waits for `whenAppUnlocked()`, which resolves on a later tick.
-    const settle = () => new Promise((resolve) => setImmediate(resolve));
-
     it('runs the configured entry action', async () => {
       for (const action of ['quick', 'full', 'scan', 'voice', 'split', 'splitScan']) {
         jest.clearAllMocks();
@@ -149,6 +157,25 @@ describe('handleMoney2TimeDeepLink', () => {
         expect(requestRunAddAction).toHaveBeenCalledWith('scan');
       } finally {
         setAppLocked(false);
+      }
+    });
+
+    it('drops a Back Tap made while locked once a later link leads elsewhere', async () => {
+      // As in the app, where two links can come before either has moved anything.
+      mockInteractions.areDeferred = true;
+      setAppLocked(true);
+      try {
+        handleMoney2TimeDeepLink('money2time://add?action=scan', makeNavigationRef());
+        handleMoney2TimeDeepLink('money2time://calendar', makeNavigationRef());
+        await settle();
+        setAppLocked(false);
+        await settle();
+        await settle();
+        expect(requestRunAddAction).not.toHaveBeenCalled();
+        expect(requestOpenTab).toHaveBeenCalledWith('calendar');
+      } finally {
+        setAppLocked(false);
+        mockInteractions.areDeferred = false;
       }
     });
 
@@ -287,9 +314,95 @@ describe('handleMoney2TimeDeepLink', () => {
     expect(requestOpenTab).not.toHaveBeenCalled();
   });
 
-  it('replaces an open modal with a single fresh quick-add modal', () => {
+  it('opens an expense already filed from a category tile, saying which widget it was', async () => {
+    const ref = makeNavigationRef();
+    handleMoney2TimeDeepLink(
+      'money2time://quick-add?type=expense&category=cat%201&from=quick_add_small',
+      ref,
+    );
+    await settle();
+    expect(resetMock(ref).mock.calls[0][0].routes.at(-1)).toEqual({
+      name: 'AddTransaction',
+      params: { initialValues: { type: 'expense', categoryId: 'cat 1' } },
+    });
+    expect(trackEvent).toHaveBeenCalledWith('widget_opened', {
+      widget: 'quick_add',
+      type: 'expense',
+      focus: 'category',
+      from: 'quick_add_small',
+    });
+  });
+
+  it('opens the entry sheet, and its keyboard, only once the app is unlocked', async () => {
+    const ref = makeNavigationRef();
+    setAppLocked(true);
+    try {
+      handleMoney2TimeDeepLink('money2time://quick-add?type=expense&from=control', ref);
+      await settle();
+      expect(resetMock(ref)).not.toHaveBeenCalled();
+      setAppLocked(false);
+      await settle();
+      expect(resetMock(ref)).toHaveBeenCalledTimes(1);
+    } finally {
+      setAppLocked(false);
+    }
+  });
+
+  it('counts a Ways to Add tap as a widget, not as a Back Tap', () => {
+    handleMoney2TimeDeepLink('money2time://add?action=scan&from=ways_to_add', makeNavigationRef());
+    expect(trackEvent).toHaveBeenCalledTimes(1);
+    expect(trackEvent).toHaveBeenCalledWith('widget_opened', {
+      widget: 'add',
+      type: 'scan',
+      from: 'ways_to_add',
+    });
+  });
+
+  it('opens each newer widget on its own page', () => {
+    handleMoney2TimeDeepLink('money2time://recurring', makeNavigationRef());
+    expect(consumeMoneyPageRequest()).toBe('recurring');
+
+    handleMoney2TimeDeepLink('money2time://goals', makeNavigationRef());
+    expect(consumeMoneyPageRequest()).toBe('goals');
+
+    const goal = makeNavigationRef();
+    handleMoney2TimeDeepLink('money2time://goals?id=acc1', goal);
+    expect(resetMock(goal).mock.calls[0][0].routes.at(-1)).toEqual({
+      name: 'GoalDetail',
+      params: { accountId: 'acc1' },
+    });
+    // Behind it, where a goal deleted since leads back to.
+    expect(consumeMoneyPageRequest()).toBe('goals');
+
+    const wage = makeNavigationRef();
+    handleMoney2TimeDeepLink('money2time://hourly-value', wage);
+    expect(resetMock(wage).mock.calls[0][0].routes.at(-1)).toEqual({
+      name: 'SettingsHourlyValue',
+      params: undefined,
+    });
+  });
+
+  it('follows the link whose tap started the app, once', async () => {
+    jest
+      .mocked(NativeModules.Money2TimeWidget.takeWaitingLink)
+      .mockResolvedValueOnce('money2time://quick-add?type=income&from=quick_add_small');
+    const ref = makeNavigationRef();
+    subscribeMoney2TimeDeepLinks(ref);
+    await settle();
+    expect(resetMock(ref)).toHaveBeenCalledTimes(1);
+    expect(resetMock(ref).mock.calls[0][0].routes.at(-1).params).toEqual({
+      initialValues: { type: 'income' },
+    });
+
+    subscribeMoney2TimeDeepLinks(ref);
+    await settle();
+    expect(resetMock(ref)).toHaveBeenCalledTimes(1);
+  });
+
+  it('replaces an open modal with a single fresh quick-add modal', async () => {
     const ref = makeNavigationRef(true);
     handleMoney2TimeDeepLink('money2time://quick-add?type=expense', ref);
+    await settle();
     // Exactly [Main, AddTransaction] — the prior modal is dropped, not stacked.
     expect(resetMock(ref)).toHaveBeenCalledWith({
       index: 1,
@@ -347,11 +460,12 @@ describe('handleMoney2TimeDeepLink', () => {
     // contract between the reminder tap and the screen.
     afterEach(() => consumePendingLiveEarningsStart());
 
-    it('opens the screen and leaves a pending start', () => {
+    it('opens the screen and leaves a pending start', async () => {
       const ref = makeNavigationRef();
       expect(handleMoney2TimeDeepLink('money2time://live-earnings?start=1&hours=6', ref)).toBe(
         true,
       );
+      await settle();
       expect(resetMock(ref)).toHaveBeenCalledWith({
         index: 1,
         routes: [
@@ -362,21 +476,24 @@ describe('handleMoney2TimeDeepLink', () => {
       expect(consumePendingLiveEarningsStart()).toEqual({ hours: 6 });
     });
 
-    it('clamps an out-of-range duration to the 24-hour maximum', () => {
+    it('clamps an out-of-range duration to the 24-hour maximum', async () => {
       handleMoney2TimeDeepLink('money2time://live-earnings?start=1&hours=99', makeNavigationRef());
+      await settle();
       expect(consumePendingLiveEarningsStart()).toEqual({ hours: 24 });
     });
 
-    it('preserves a scheduled duration over 8 hours with minute precision', () => {
+    it('preserves a scheduled duration over 8 hours with minute precision', async () => {
       handleMoney2TimeDeepLink(
         'money2time://live-earnings?start=1&hours=12.5',
         makeNavigationRef(),
       );
+      await settle();
       expect(consumePendingLiveEarningsStart()).toEqual({ hours: 12.5 });
     });
 
-    it('falls back to the minimum when the duration is missing or junk', () => {
+    it('falls back to the minimum when the duration is missing or junk', async () => {
       handleMoney2TimeDeepLink('money2time://live-earnings?start=1', makeNavigationRef());
+      await settle();
       expect(consumePendingLiveEarningsStart()).toEqual({ hours: LIVE_EARNINGS_MIN_HOURS });
     });
 
@@ -386,14 +503,33 @@ describe('handleMoney2TimeDeepLink', () => {
       expect(consumePendingLiveEarningsStart()).toBeNull();
     });
 
-    it('a plain open clears a start left pending by an earlier tap', () => {
+    it('a plain open clears a start left pending by an earlier tap', async () => {
       handleMoney2TimeDeepLink('money2time://live-earnings?start=1&hours=4', makeNavigationRef());
       handleMoney2TimeDeepLink('money2time://live-earnings', makeNavigationRef());
+      await settle();
       expect(consumePendingLiveEarningsStart()).toBeNull();
     });
 
-    it('hands the pending start over exactly once', () => {
+    it('starts nothing behind the app lock until the person unlocks', async () => {
+      const ref = makeNavigationRef();
+      setAppLocked(true);
+      try {
+        handleMoney2TimeDeepLink('money2time://live-earnings?start=1&hours=4', ref);
+        await settle();
+        expect(resetMock(ref)).not.toHaveBeenCalled();
+        expect(consumePendingLiveEarningsStart()).toBeNull();
+        setAppLocked(false);
+        await settle();
+        expect(resetMock(ref)).toHaveBeenCalled();
+        expect(consumePendingLiveEarningsStart()).toEqual({ hours: 4 });
+      } finally {
+        setAppLocked(false);
+      }
+    });
+
+    it('hands the pending start over exactly once', async () => {
       handleMoney2TimeDeepLink('money2time://live-earnings?start=1&hours=3', makeNavigationRef());
+      await settle();
       expect(consumePendingLiveEarningsStart()).toEqual({ hours: 3 });
       expect(consumePendingLiveEarningsStart()).toBeNull();
     });

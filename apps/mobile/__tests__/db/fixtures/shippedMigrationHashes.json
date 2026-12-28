@@ -117,5 +117,6 @@
   "119_recurring_calendar_design.ts": "6a805155bf66a85c7cbc85b1f7bc8b07006b93dca47c33c2ef7a6e07f2ea0fc2",
   "120_totals_currency.ts": "f1b47173ec1c2060ecc5d36f032cae8cd75261539dd251be29666b1a8ecd569e",
   "121_money_pages.ts": "88273ffbe34572043ea801d47b2d4c7b16a5e7db94573d5c949d4252e986737c",
-  "122_album_member_private_spending.ts": "071e9a4c0d814db10ea83ac802232869d290e13dfe3c7739a1a533f846983065"
+  "122_album_member_private_spending.ts": "071e9a4c0d814db10ea83ac802232869d290e13dfe3c7739a1a533f846983065",
+  "123_widget_prefs.ts": "a4c88b246754350c37fd75a07451eb0e5a4150374d6e63e150900cdf3327843e"
 }

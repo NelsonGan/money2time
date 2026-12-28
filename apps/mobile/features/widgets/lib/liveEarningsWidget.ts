@@ -20,7 +20,6 @@ import {
   MS_PER_MINUTE,
   sessionProgress,
 } from './liveEarnings';
-import type { LiveEarningsAccent } from './liveEarningsAccent';
 
 /** One precomputed frame of the widget's timeline. */
 export interface LiveEarningsTick {
@@ -34,22 +33,19 @@ export interface LiveEarningsTick {
   progress: number;
 }
 
-export interface LiveEarningsWidgetPayload extends LiveEarningsAccent {
-  /** False when no session is running: the widget then shows `idleText`. */
-  active: boolean;
-  /** Epoch ms. Both are 0 when idle. */
-  startedAt: number;
-  endsAt: number;
+/** What the widget says beside the amounts, translated. */
+interface LiveEarningsWidgetCopy {
   /** "RM45.00/hr". */
   rateText: string;
-  /** "RM180.00": what the session is worth if it runs to the end. */
-  totalText: string;
   /** "Ends 1:10 PM". */
   endsText: string;
   /** Stands in for the amount when nothing is running. */
   idleText: string;
-  /** Deep link the widget opens on tap. */
-  openUrl: string;
+}
+
+export interface LiveEarningsWidgetPayload extends LiveEarningsWidgetCopy {
+  /** False when no session is running: the widget then shows `idleText`. */
+  active: boolean;
   ticks: LiveEarningsTick[];
 }
 
@@ -117,15 +113,6 @@ export function buildLiveEarningsTicks(
   return ticks;
 }
 
-export interface LiveEarningsWidgetCopy {
-  rateText: string;
-  endsText: string;
-  idleText: string;
-}
-
-/** Opens the Live earnings screen; a plain open never starts a session. */
-export const LIVE_EARNINGS_WIDGET_URL = 'money2time://live-earnings';
-
 /**
  * The whole widget payload. `session` is null when nothing is running, which
  * is written just as deliberately as an active one: the widget has to be told
@@ -134,42 +121,17 @@ export const LIVE_EARNINGS_WIDGET_URL = 'money2time://live-earnings';
 export function buildLiveEarningsWidgetPayload({
   session,
   copy,
-  accent,
   formatAmount,
   now,
 }: {
   session: LiveEarningsSession | null;
   copy: LiveEarningsWidgetCopy;
-  accent: LiveEarningsAccent;
   formatAmount: (value: number) => string;
   now: number;
 }): LiveEarningsWidgetPayload {
-  if (!session) {
-    return {
-      active: false,
-      startedAt: 0,
-      endsAt: 0,
-      rateText: '',
-      totalText: '',
-      endsText: '',
-      idleText: copy.idleText,
-      openUrl: LIVE_EARNINGS_WIDGET_URL,
-      ...accent,
-      ticks: [],
-    };
-  }
-
-  const ticks = buildLiveEarningsTicks(session, formatAmount, now);
   return {
-    active: true,
-    startedAt: session.startedAt,
-    endsAt: session.endsAt,
-    rateText: copy.rateText,
-    totalText: formatAmount(earnedByNow(session, session.endsAt)),
-    endsText: copy.endsText,
-    idleText: copy.idleText,
-    openUrl: LIVE_EARNINGS_WIDGET_URL,
-    ...accent,
-    ticks,
+    active: session !== null,
+    ...copy,
+    ticks: session ? buildLiveEarningsTicks(session, formatAmount, now) : [],
   };
 }

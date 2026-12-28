@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The corners every widget on this phone has. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+  <solid android:color="@color/m2t_widget_ground" />
+  <corners android:radius="@android:dimen/system_app_widget_background_radius" />
+</shape>

@@ -60,8 +60,15 @@ const EN: Aliases = {
   appLock:
     'face id, touch id, fingerprint, passcode, password, pin, privacy, private, security, secure, biometrics, lock app',
   'settings.app_lock.toggle_label': 'auto lock, lock after, lock timeout',
-  widgets:
-    'widget, lock screen, live activity, live activities, dynamic island, live earnings, home screen widget',
+  widgets: 'widget, lock screen, home screen widget, customize widgets, widget settings',
+  'widgets.hide_amounts': 'hide money on widgets, private widgets, blur widgets, mask amounts',
+  'widgets.hours_of_work': 'hide hours on widgets, work time on widgets',
+  'widgets.quick_add': 'widget categories, quick add widget, category buttons',
+  'widgets.price_in_hours': 'price widget, prices on the widget',
+  'widgets.goal': 'goal widget',
+  'widgets.budget': 'budget widget',
+  'widgets.live.title':
+    'live activity, live activities, dynamic island, earnings on the lock screen',
   accounts:
     'bank, wallet, cash, credit card, debit card, loan, mortgage, savings, add account, balance, archive account, e-wallet, ewallet',
   investments:

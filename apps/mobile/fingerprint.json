@@ -1,7 +1,7 @@
 {
   "ios": {
     "engine": "hot-updater/interface@1",
-    "hash": "53e939b55f77992276d0ac835aabe4188c0fa83431f31955d3c3e6eb8aef2e2a",
+    "hash": "7c02e17cdcdaf393428e0ab01d2a8af7125c38199bfc2ce9670ef1e9dba64c51",
     "sources": [
       {
         "type": "contents",
@@ -1039,15 +1039,165 @@
       },
       {
         "type": "file",
+        "filePath": "assets/clay-icons/entry/keypad.png",
+        "reasons": ["extra-source"],
+        "hash": "59443b82f14b86055f2dd4c1ccf573ff102223741e71f1f3027aa0d9bbad9d88"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/clay-icons/entry/mic.png",
+        "reasons": ["extra-source"],
+        "hash": "c9081b28cb81e201f10b2ca08ab6cf187c48af4c0095dfb0d30df3be6a84c90d"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/clay-icons/entry/scan-receipt.png",
+        "reasons": ["extra-source"],
+        "hash": "66b8eacac125a5600de32fa039bf83525384a5c07ff1232dc1fcbf30716950da"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/clay-icons/entry/split-notes.png",
+        "reasons": ["extra-source"],
+        "hash": "355efa7132325be264f925d3eb0b92cf2915d5c7a6e0c1eec59bce8266d65094"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/clay-icons/settings/budget.png",
+        "reasons": ["extra-source"],
+        "hash": "9402c9d8c057bcfeb34754dbf9d1d404c3b96869a2cbf14f397453537f4fdcb3"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/clay-icons/settings/hourly-value.png",
+        "reasons": ["extra-source"],
+        "hash": "34f391c355af65256ff31284da3d1481d4c27f42f7b3d635a5fbb393a2ec14d1"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/clay-icons/settings/recurring.png",
+        "reasons": ["extra-source"],
+        "hash": "f29d803103d0edee92ea977d0822cf5522b258f14140d9551ec8896edb6a9176"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/clay-icons/status/goal-target.png",
+        "reasons": ["extra-source"],
+        "hash": "ba48b48777bbddb2491dd58311f4c2610eb77086db11d4bd6df9cb994e34c7a8"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/icon-packs/default/Food and drink/coffee.png",
+        "reasons": ["extra-source"],
+        "hash": "7e86b09f7b86d1835da4aee8c5a4f446b68a8a4a5ec44308104e9d27989ede1d"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/icon-packs/default/Food and drink/grocery-basket.png",
+        "reasons": ["extra-source"],
+        "hash": "e646755e07ac96cda8a423d339e5ca8f8c0a07c9ebc2f2c1ef5915565c573d33"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/icon-packs/default/Food and drink/meal.png",
+        "reasons": ["extra-source"],
+        "hash": "1222df507e54e36d055508d704dc876f719c6a5c8c3cffa3114c701db3da79a5"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/icon-packs/default/Health/pills.png",
+        "reasons": ["extra-source"],
+        "hash": "6381d188abd2c7b6255ddf7cdb88cdf706e355205470c9e29287c2144900f28a"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/icon-packs/default/Leisure/cinema.png",
+        "reasons": ["extra-source"],
+        "hash": "20b721b0d85a0e9c7d2e20f5ce1a09e3af9dd8a9c9acf9604da7fd14b71c3d25"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/icon-packs/default/Shopping/shopping-bag.png",
+        "reasons": ["extra-source"],
+        "hash": "a64c9d359a17c527acddc9d78e9bdade55962b18cd9f6633300d7f2d921b9924"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/icon-packs/default/Transport/car.png",
+        "reasons": ["extra-source"],
+        "hash": "797f25811839a6a6efc807cef8c39e1e98625e48e81ca10c1c5b8649d4fea958"
+      },
+      {
+        "type": "file",
         "filePath": "assets/ios/AppIcon~ios-marketing.png",
         "reasons": ["extra-source"],
         "hash": "645b11843b8b0b17706a111db64e3893f28ae0734871f89662195baa5f197a90"
       },
       {
         "type": "file",
+        "filePath": "assets/mascots/happy.png",
+        "reasons": ["extra-source"],
+        "hash": "c7e73695bf104c382366f838f989a7b6d321ee1d80a45cc9819989d0de955f51"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/mascots/relaxing.png",
+        "reasons": ["extra-source"],
+        "hash": "4f3f26dc0aa55b6f0756f06a740970ee8c8df353a9c8af9b94da95f052fde322"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/mascots/shocked.png",
+        "reasons": ["extra-source"],
+        "hash": "a17f35c24217f46b0ad6589858347382eca8d61ecd2eeeda39e5a10e11ba1122"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/mascots/sleeping.png",
+        "reasons": ["extra-source"],
+        "hash": "8a2eda595d87d00355d1a5486faf129d6d05d6f8d8adf015c5c09a13199b5e80"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/news/goal-cover-japan.jpg",
+        "reasons": ["extra-source"],
+        "hash": "c756a3af3febfec7f9907d098fbbbdc2e0fb7fc7f92182b33943bffb27cec86c"
+      },
+      {
+        "type": "file",
         "filePath": "assets/splash.png",
         "reasons": ["extra-source"],
         "hash": "ef35067beb2f4fd273cafc4b92fae66c0eff9ce1fec519817fa3b99cae9f2fb3"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/subscription-logos/global/duolingo.png",
+        "reasons": ["extra-source"],
+        "hash": "99822e33037dcc7f057eb7d28b16f0bf22cbcac0dc8ede8976d72d90b00b69b0"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/subscription-logos/global/icloud.png",
+        "reasons": ["extra-source"],
+        "hash": "9c99e85de35f05dabff576e8da4a82fa2cdf878a2595fe43ab8cd8f3bfa26a39"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/subscription-logos/global/netflix.png",
+        "reasons": ["extra-source"],
+        "hash": "9f2fcbd0dd250930aae5043e30904273c47eaf1aa170beac2e0b47dd049df416"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/subscription-logos/global/spotify.png",
+        "reasons": ["extra-source"],
+        "hash": "7ee153570bc09f3ffc74f67e8548b31d75b6a6c3ff137b7284286e56d59184f9"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/subscription-logos/global/youtube-premium.png",
+        "reasons": ["extra-source"],
+        "hash": "e309037326f43f0436014904e2a92ff7b8f9ca8cdec571ece7be8a626fdcfe3e"
       },
       {
         "type": "file",
@@ -1129,6 +1279,258 @@
       },
       {
         "type": "file",
+        "filePath": "plugins/widgets/android/kotlin/Money2TimeWidgetModule.kt",
+        "reasons": ["extra-source"],
+        "hash": "a5b7eb93ad25416431702f0c14d1da04d8648669c6272d7b9bed4dbeb6598dca"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/kotlin/WidgetFace.kt",
+        "reasons": ["extra-source"],
+        "hash": "4afac846c94a3f5c6221eb94608f1df7f047fd0f4ec690d2820bdc4e45f21796"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/kotlin/WidgetFaces.kt",
+        "reasons": ["extra-source"],
+        "hash": "cefff2407bc40f35f03e3c147e9bbcaecb6e4b06fa8992809d6a8c4c7c3054ce"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/kotlin/WidgetKinds.kt",
+        "reasons": ["extra-source"],
+        "hash": "5f742ba49bbef0efd4f74fe8ca4e4535a1b6aca170be112deff6fd1e16243fec"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/kotlin/WidgetRenderer.kt",
+        "reasons": ["extra-source"],
+        "hash": "532c619e456b27afb25d61c9f9d8fbcab0ad1d09e4f64738dfb711830507de62"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/kotlin/WidgetSnapshot.kt",
+        "reasons": ["extra-source"],
+        "hash": "8322e13399d108515c387b58de3639eb0f4e3158430c04307c454e3e7c8b5cf3"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/budget.webp",
+        "reasons": ["extra-source"],
+        "hash": "f2d866459f0ac2a593fc621bbfb67998515e915c699d92c6677d6b10c653f2a3"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/budget_breakdown.webp",
+        "reasons": ["extra-source"],
+        "hash": "bb8f1169a2f0bb69062da74d9bd29d598cba2743ce2710e46b27697dfdd7fb46"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/calendar.webp",
+        "reasons": ["extra-source"],
+        "hash": "ec611998eb1fb0b02c5bcfc3eb0a56503866012bf6603b4cb213c1a70ca30210"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/goal.webp",
+        "reasons": ["extra-source"],
+        "hash": "b7d062479964b8a618688f6521cf53374f7825d8467ce8d2a9d9698e4b25e838"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/money_chick.webp",
+        "reasons": ["extra-source"],
+        "hash": "2635304e8235454b004d85706da741983e2cd6bb45543ca0395a2d58d2a55903"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/month_overview.webp",
+        "reasons": ["extra-source"],
+        "hash": "3c381440b5aa0fe77f89b3bd2fb0022de03e51f0a66c0734aaae81197c8f87f9"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/monthly_spend.webp",
+        "reasons": ["extra-source"],
+        "hash": "31a1f78302ca89c8c7c42d4d417519641958e17e12f59a1280439020141f8a77"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/past_7_days.webp",
+        "reasons": ["extra-source"],
+        "hash": "415c12ae4a4561de1713d85d2353ca90aa546171177fe421be69d56eb1b4ec28"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/price_in_hours.webp",
+        "reasons": ["extra-source"],
+        "hash": "8ac0010a3cedc81877dc26fa7a954592c4d9636fddfa21188f3bd90c41d71fc1"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/quick_add.webp",
+        "reasons": ["extra-source"],
+        "hash": "5cfc68fca7aeeed49a7b4e2ae2c657548b1d7a520c3b41efa7f0a95ffad0e5f4"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/savings_history.webp",
+        "reasons": ["extra-source"],
+        "hash": "a31c10c2dfd5ae38d8e30cab92847cbf00176eb30d3247859a78a0ad94ba8d4b"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/savings_rate.webp",
+        "reasons": ["extra-source"],
+        "hash": "f61283339032a9f33fa76dacb71e11b4e7cfa40afaabdc3e24e2f31e9f9c60e8"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/today.webp",
+        "reasons": ["extra-source"],
+        "hash": "0b91dfb4e499eb2b7456572a114e2dab058a832816ac036b4760e40db4b33d59"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/top_categories.webp",
+        "reasons": ["extra-source"],
+        "hash": "665573c6733c4d00d3d73f2215799d29813647e3f406fda3ab17e85ebbf0b150"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/upcoming_bills.webp",
+        "reasons": ["extra-source"],
+        "hash": "678cfa48fb671666cdb61e2792ad0096118e1f608174438824c0531a6dac5444"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/ways_to_add.webp",
+        "reasons": ["extra-source"],
+        "hash": "5ea626488281ccaebaef27da55c9b1790a64b586e21af079c3869d2992f4ded2"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/work_days.webp",
+        "reasons": ["extra-source"],
+        "hash": "a6232062a395d343ee8db5620a7197d8e293f627bacec573eab0cbfbfe3c2c3a"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/res/drawable-v31/m2t_widget_ground.xml",
+        "reasons": ["extra-source"],
+        "hash": "f330dabc68c4e1b72a3e88e5540cd83388a58a8397c8c14d190398fcd66d2be8"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/res/drawable/m2t_widget_ground.xml",
+        "reasons": ["extra-source"],
+        "hash": "d3e6a4d1ca0c7417d5daf02d5467b4e309744affaccc449aa649e91386f9e905"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/res/layout/m2t_tap.xml",
+        "reasons": ["extra-source"],
+        "hash": "265c025084b2044af5445cc959bbbcda90bcb8da615a49151eeff7f2b5482bf0"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/res/layout/m2t_widget.xml",
+        "reasons": ["extra-source"],
+        "hash": "c471bb2cab33c6925a447bf7e124e47cbdb3dd175e79df4de0ad97747d8253a5"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/res/layout/m2t_widget_preview.xml",
+        "reasons": ["extra-source"],
+        "hash": "00c45fffd2b6f59671848afdff08f651d78817c14a575ae1c65ae0116070a7c3"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/res/values-night/m2t_widget_styles.xml",
+        "reasons": ["extra-source"],
+        "hash": "f2732348d439b5813495c669ffc860dd062f9301b055635675187d5809e0d601"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/res/values/m2t_widget_styles.xml",
+        "reasons": ["extra-source"],
+        "hash": "dccfda5877da094d854c35ac0063b1886ae0faff741e62cf8f4294ba980f28cb"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/gallery.json",
+        "reasons": ["extra-source"],
+        "hash": "75c6d3587d928d34d1ae56c0215958326122c2f064f4f76636701e69990f9458"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/images.js",
+        "reasons": ["extra-source"],
+        "hash": "82b477c5ae98302cdc5bd3bde8965e37bd2a62578fcf9e4d1c876f737cac4d60"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/ios/LockScreenWidgets.swift",
+        "reasons": ["extra-source"],
+        "hash": "b694c621f8a1c18d9d15b6106928f004b908e9153bdbfa838f15e6b66e6b8d52"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/ios/Money2TimeWidget.swift",
+        "reasons": ["extra-source"],
+        "hash": "662fa17fcf6be05752f906b323769b918d45f5f250c23fbf6e5792632e41e644"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/ios/PlanningWidgets.swift",
+        "reasons": ["extra-source"],
+        "hash": "e522de574137460a0284e64c5ea6a62def48593c236587818be14e608ec2e7b5"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/ios/SpendingWidgets.swift",
+        "reasons": ["extra-source"],
+        "hash": "59d3adc2d5c61571edd0c25fb7c777cae832ce3f07ed4ee9dcbedf15e1bc0c6a"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/ios/WidgetBundle.swift",
+        "reasons": ["extra-source"],
+        "hash": "ddddfabd5e3b1ccdb6ebe10fee9b21290dd1f1347ea53cb89ce328b49d9ae961"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/ios/WidgetCharts.swift",
+        "reasons": ["extra-source"],
+        "hash": "45be602b655ae2a91d00516635df84d48f7dde58838596b4b94dca3b71972aa4"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/ios/WidgetIntents.swift",
+        "reasons": ["extra-source"],
+        "hash": "96e38fd951122da9bec73194a5b3aed2dd1e43da3617b81e17e0866acdb5ddb1"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/ios/WidgetSnapshot.swift",
+        "reasons": ["extra-source"],
+        "hash": "4c13ff813f9e156cdf4c025c3c0d42d208a9fb4deeed88f79e022d8fd02f64aa"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/ios/WidgetStyle.swift",
+        "reasons": ["extra-source"],
+        "hash": "8af159d8d938058411e885d016cc708a1bdbbba89fe9ac76a04db34ed2555576"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/sample.json",
+        "reasons": ["extra-source"],
+        "hash": "ffa0a133ac9dff3cd9bb001b0645a2299ec3d30d36a42de694f13a52aa02680d"
+      },
+      {
+        "type": "file",
         "filePath": "plugins/withAndroidAlternateIcons.js",
         "reasons": ["extra-source"],
         "hash": "b05e2f8cda83580071f7443565599772a143714e02c142b1efd5f72afee3466f"
@@ -1155,7 +1557,7 @@
         "type": "file",
         "filePath": "plugins/withMoney2TimeAutoLog.js",
         "reasons": ["extra-source"],
-        "hash": "814ecb1138cdd10f59f46b6dbe5118ec8dcf6027a2ecf7dde57121d37f85e148"
+        "hash": "a43b2b61e6933e739771e3e1c4256e9a3445259e176496511f0d8fffbee18f94"
       },
       {
         "type": "file",
@@ -1173,7 +1575,7 @@
         "type": "file",
         "filePath": "plugins/withMoney2TimeWidgets.js",
         "reasons": ["extra-source"],
-        "hash": "1d7fcb0a92d0cf5b2160390819d22a60f1705ba410d1592c0b23ab55044f6e25"
+        "hash": "fc76932b6268190d2ebbabc076c3500deb4a2ecfa5a35b7ea9577219b43fc490"
       },
       {
         "type": "file",
@@ -1191,7 +1593,7 @@
   },
   "android": {
     "engine": "hot-updater/interface@1",
-    "hash": "00823f221abab951a4b3385612ac1144765c24dc909ade9b4c749647fd97588d",
+    "hash": "33bd24f9d4babab540aef0839d61c41ffcf723669fbd6c266a430415aec4f0ac",
     "sources": [
       {
         "type": "contents",
@@ -2208,15 +2610,165 @@
       },
       {
         "type": "file",
+        "filePath": "assets/clay-icons/entry/keypad.png",
+        "reasons": ["extra-source"],
+        "hash": "59443b82f14b86055f2dd4c1ccf573ff102223741e71f1f3027aa0d9bbad9d88"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/clay-icons/entry/mic.png",
+        "reasons": ["extra-source"],
+        "hash": "c9081b28cb81e201f10b2ca08ab6cf187c48af4c0095dfb0d30df3be6a84c90d"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/clay-icons/entry/scan-receipt.png",
+        "reasons": ["extra-source"],
+        "hash": "66b8eacac125a5600de32fa039bf83525384a5c07ff1232dc1fcbf30716950da"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/clay-icons/entry/split-notes.png",
+        "reasons": ["extra-source"],
+        "hash": "355efa7132325be264f925d3eb0b92cf2915d5c7a6e0c1eec59bce8266d65094"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/clay-icons/settings/budget.png",
+        "reasons": ["extra-source"],
+        "hash": "9402c9d8c057bcfeb34754dbf9d1d404c3b96869a2cbf14f397453537f4fdcb3"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/clay-icons/settings/hourly-value.png",
+        "reasons": ["extra-source"],
+        "hash": "34f391c355af65256ff31284da3d1481d4c27f42f7b3d635a5fbb393a2ec14d1"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/clay-icons/settings/recurring.png",
+        "reasons": ["extra-source"],
+        "hash": "f29d803103d0edee92ea977d0822cf5522b258f14140d9551ec8896edb6a9176"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/clay-icons/status/goal-target.png",
+        "reasons": ["extra-source"],
+        "hash": "ba48b48777bbddb2491dd58311f4c2610eb77086db11d4bd6df9cb994e34c7a8"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/icon-packs/default/Food and drink/coffee.png",
+        "reasons": ["extra-source"],
+        "hash": "7e86b09f7b86d1835da4aee8c5a4f446b68a8a4a5ec44308104e9d27989ede1d"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/icon-packs/default/Food and drink/grocery-basket.png",
+        "reasons": ["extra-source"],
+        "hash": "e646755e07ac96cda8a423d339e5ca8f8c0a07c9ebc2f2c1ef5915565c573d33"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/icon-packs/default/Food and drink/meal.png",
+        "reasons": ["extra-source"],
+        "hash": "1222df507e54e36d055508d704dc876f719c6a5c8c3cffa3114c701db3da79a5"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/icon-packs/default/Health/pills.png",
+        "reasons": ["extra-source"],
+        "hash": "6381d188abd2c7b6255ddf7cdb88cdf706e355205470c9e29287c2144900f28a"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/icon-packs/default/Leisure/cinema.png",
+        "reasons": ["extra-source"],
+        "hash": "20b721b0d85a0e9c7d2e20f5ce1a09e3af9dd8a9c9acf9604da7fd14b71c3d25"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/icon-packs/default/Shopping/shopping-bag.png",
+        "reasons": ["extra-source"],
+        "hash": "a64c9d359a17c527acddc9d78e9bdade55962b18cd9f6633300d7f2d921b9924"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/icon-packs/default/Transport/car.png",
+        "reasons": ["extra-source"],
+        "hash": "797f25811839a6a6efc807cef8c39e1e98625e48e81ca10c1c5b8649d4fea958"
+      },
+      {
+        "type": "file",
         "filePath": "assets/ios/AppIcon~ios-marketing.png",
         "reasons": ["extra-source"],
         "hash": "645b11843b8b0b17706a111db64e3893f28ae0734871f89662195baa5f197a90"
       },
       {
         "type": "file",
+        "filePath": "assets/mascots/happy.png",
+        "reasons": ["extra-source"],
+        "hash": "c7e73695bf104c382366f838f989a7b6d321ee1d80a45cc9819989d0de955f51"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/mascots/relaxing.png",
+        "reasons": ["extra-source"],
+        "hash": "4f3f26dc0aa55b6f0756f06a740970ee8c8df353a9c8af9b94da95f052fde322"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/mascots/shocked.png",
+        "reasons": ["extra-source"],
+        "hash": "a17f35c24217f46b0ad6589858347382eca8d61ecd2eeeda39e5a10e11ba1122"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/mascots/sleeping.png",
+        "reasons": ["extra-source"],
+        "hash": "8a2eda595d87d00355d1a5486faf129d6d05d6f8d8adf015c5c09a13199b5e80"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/news/goal-cover-japan.jpg",
+        "reasons": ["extra-source"],
+        "hash": "c756a3af3febfec7f9907d098fbbbdc2e0fb7fc7f92182b33943bffb27cec86c"
+      },
+      {
+        "type": "file",
         "filePath": "assets/splash.png",
         "reasons": ["extra-source"],
         "hash": "ef35067beb2f4fd273cafc4b92fae66c0eff9ce1fec519817fa3b99cae9f2fb3"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/subscription-logos/global/duolingo.png",
+        "reasons": ["extra-source"],
+        "hash": "99822e33037dcc7f057eb7d28b16f0bf22cbcac0dc8ede8976d72d90b00b69b0"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/subscription-logos/global/icloud.png",
+        "reasons": ["extra-source"],
+        "hash": "9c99e85de35f05dabff576e8da4a82fa2cdf878a2595fe43ab8cd8f3bfa26a39"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/subscription-logos/global/netflix.png",
+        "reasons": ["extra-source"],
+        "hash": "9f2fcbd0dd250930aae5043e30904273c47eaf1aa170beac2e0b47dd049df416"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/subscription-logos/global/spotify.png",
+        "reasons": ["extra-source"],
+        "hash": "7ee153570bc09f3ffc74f67e8548b31d75b6a6c3ff137b7284286e56d59184f9"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/subscription-logos/global/youtube-premium.png",
+        "reasons": ["extra-source"],
+        "hash": "e309037326f43f0436014904e2a92ff7b8f9ca8cdec571ece7be8a626fdcfe3e"
       },
       {
         "type": "file",
@@ -2286,6 +2838,258 @@
       },
       {
         "type": "file",
+        "filePath": "plugins/widgets/android/kotlin/Money2TimeWidgetModule.kt",
+        "reasons": ["extra-source"],
+        "hash": "a5b7eb93ad25416431702f0c14d1da04d8648669c6272d7b9bed4dbeb6598dca"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/kotlin/WidgetFace.kt",
+        "reasons": ["extra-source"],
+        "hash": "4afac846c94a3f5c6221eb94608f1df7f047fd0f4ec690d2820bdc4e45f21796"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/kotlin/WidgetFaces.kt",
+        "reasons": ["extra-source"],
+        "hash": "cefff2407bc40f35f03e3c147e9bbcaecb6e4b06fa8992809d6a8c4c7c3054ce"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/kotlin/WidgetKinds.kt",
+        "reasons": ["extra-source"],
+        "hash": "5f742ba49bbef0efd4f74fe8ca4e4535a1b6aca170be112deff6fd1e16243fec"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/kotlin/WidgetRenderer.kt",
+        "reasons": ["extra-source"],
+        "hash": "532c619e456b27afb25d61c9f9d8fbcab0ad1d09e4f64738dfb711830507de62"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/kotlin/WidgetSnapshot.kt",
+        "reasons": ["extra-source"],
+        "hash": "8322e13399d108515c387b58de3639eb0f4e3158430c04307c454e3e7c8b5cf3"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/budget.webp",
+        "reasons": ["extra-source"],
+        "hash": "f2d866459f0ac2a593fc621bbfb67998515e915c699d92c6677d6b10c653f2a3"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/budget_breakdown.webp",
+        "reasons": ["extra-source"],
+        "hash": "bb8f1169a2f0bb69062da74d9bd29d598cba2743ce2710e46b27697dfdd7fb46"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/calendar.webp",
+        "reasons": ["extra-source"],
+        "hash": "ec611998eb1fb0b02c5bcfc3eb0a56503866012bf6603b4cb213c1a70ca30210"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/goal.webp",
+        "reasons": ["extra-source"],
+        "hash": "b7d062479964b8a618688f6521cf53374f7825d8467ce8d2a9d9698e4b25e838"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/money_chick.webp",
+        "reasons": ["extra-source"],
+        "hash": "2635304e8235454b004d85706da741983e2cd6bb45543ca0395a2d58d2a55903"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/month_overview.webp",
+        "reasons": ["extra-source"],
+        "hash": "3c381440b5aa0fe77f89b3bd2fb0022de03e51f0a66c0734aaae81197c8f87f9"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/monthly_spend.webp",
+        "reasons": ["extra-source"],
+        "hash": "31a1f78302ca89c8c7c42d4d417519641958e17e12f59a1280439020141f8a77"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/past_7_days.webp",
+        "reasons": ["extra-source"],
+        "hash": "415c12ae4a4561de1713d85d2353ca90aa546171177fe421be69d56eb1b4ec28"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/price_in_hours.webp",
+        "reasons": ["extra-source"],
+        "hash": "8ac0010a3cedc81877dc26fa7a954592c4d9636fddfa21188f3bd90c41d71fc1"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/quick_add.webp",
+        "reasons": ["extra-source"],
+        "hash": "5cfc68fca7aeeed49a7b4e2ae2c657548b1d7a520c3b41efa7f0a95ffad0e5f4"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/savings_history.webp",
+        "reasons": ["extra-source"],
+        "hash": "a31c10c2dfd5ae38d8e30cab92847cbf00176eb30d3247859a78a0ad94ba8d4b"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/savings_rate.webp",
+        "reasons": ["extra-source"],
+        "hash": "f61283339032a9f33fa76dacb71e11b4e7cfa40afaabdc3e24e2f31e9f9c60e8"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/today.webp",
+        "reasons": ["extra-source"],
+        "hash": "0b91dfb4e499eb2b7456572a114e2dab058a832816ac036b4760e40db4b33d59"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/top_categories.webp",
+        "reasons": ["extra-source"],
+        "hash": "665573c6733c4d00d3d73f2215799d29813647e3f406fda3ab17e85ebbf0b150"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/upcoming_bills.webp",
+        "reasons": ["extra-source"],
+        "hash": "678cfa48fb671666cdb61e2792ad0096118e1f608174438824c0531a6dac5444"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/ways_to_add.webp",
+        "reasons": ["extra-source"],
+        "hash": "5ea626488281ccaebaef27da55c9b1790a64b586e21af079c3869d2992f4ded2"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/previews/work_days.webp",
+        "reasons": ["extra-source"],
+        "hash": "a6232062a395d343ee8db5620a7197d8e293f627bacec573eab0cbfbfe3c2c3a"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/res/drawable-v31/m2t_widget_ground.xml",
+        "reasons": ["extra-source"],
+        "hash": "f330dabc68c4e1b72a3e88e5540cd83388a58a8397c8c14d190398fcd66d2be8"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/res/drawable/m2t_widget_ground.xml",
+        "reasons": ["extra-source"],
+        "hash": "d3e6a4d1ca0c7417d5daf02d5467b4e309744affaccc449aa649e91386f9e905"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/res/layout/m2t_tap.xml",
+        "reasons": ["extra-source"],
+        "hash": "265c025084b2044af5445cc959bbbcda90bcb8da615a49151eeff7f2b5482bf0"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/res/layout/m2t_widget.xml",
+        "reasons": ["extra-source"],
+        "hash": "c471bb2cab33c6925a447bf7e124e47cbdb3dd175e79df4de0ad97747d8253a5"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/res/layout/m2t_widget_preview.xml",
+        "reasons": ["extra-source"],
+        "hash": "00c45fffd2b6f59671848afdff08f651d78817c14a575ae1c65ae0116070a7c3"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/res/values-night/m2t_widget_styles.xml",
+        "reasons": ["extra-source"],
+        "hash": "f2732348d439b5813495c669ffc860dd062f9301b055635675187d5809e0d601"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/android/res/values/m2t_widget_styles.xml",
+        "reasons": ["extra-source"],
+        "hash": "dccfda5877da094d854c35ac0063b1886ae0faff741e62cf8f4294ba980f28cb"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/gallery.json",
+        "reasons": ["extra-source"],
+        "hash": "75c6d3587d928d34d1ae56c0215958326122c2f064f4f76636701e69990f9458"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/images.js",
+        "reasons": ["extra-source"],
+        "hash": "82b477c5ae98302cdc5bd3bde8965e37bd2a62578fcf9e4d1c876f737cac4d60"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/ios/LockScreenWidgets.swift",
+        "reasons": ["extra-source"],
+        "hash": "b694c621f8a1c18d9d15b6106928f004b908e9153bdbfa838f15e6b66e6b8d52"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/ios/Money2TimeWidget.swift",
+        "reasons": ["extra-source"],
+        "hash": "662fa17fcf6be05752f906b323769b918d45f5f250c23fbf6e5792632e41e644"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/ios/PlanningWidgets.swift",
+        "reasons": ["extra-source"],
+        "hash": "e522de574137460a0284e64c5ea6a62def48593c236587818be14e608ec2e7b5"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/ios/SpendingWidgets.swift",
+        "reasons": ["extra-source"],
+        "hash": "59d3adc2d5c61571edd0c25fb7c777cae832ce3f07ed4ee9dcbedf15e1bc0c6a"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/ios/WidgetBundle.swift",
+        "reasons": ["extra-source"],
+        "hash": "ddddfabd5e3b1ccdb6ebe10fee9b21290dd1f1347ea53cb89ce328b49d9ae961"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/ios/WidgetCharts.swift",
+        "reasons": ["extra-source"],
+        "hash": "45be602b655ae2a91d00516635df84d48f7dde58838596b4b94dca3b71972aa4"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/ios/WidgetIntents.swift",
+        "reasons": ["extra-source"],
+        "hash": "96e38fd951122da9bec73194a5b3aed2dd1e43da3617b81e17e0866acdb5ddb1"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/ios/WidgetSnapshot.swift",
+        "reasons": ["extra-source"],
+        "hash": "4c13ff813f9e156cdf4c025c3c0d42d208a9fb4deeed88f79e022d8fd02f64aa"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/ios/WidgetStyle.swift",
+        "reasons": ["extra-source"],
+        "hash": "8af159d8d938058411e885d016cc708a1bdbbba89fe9ac76a04db34ed2555576"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/widgets/sample.json",
+        "reasons": ["extra-source"],
+        "hash": "ffa0a133ac9dff3cd9bb001b0645a2299ec3d30d36a42de694f13a52aa02680d"
+      },
+      {
+        "type": "file",
         "filePath": "plugins/withAndroidAlternateIcons.js",
         "reasons": ["extra-source"],
         "hash": "b05e2f8cda83580071f7443565599772a143714e02c142b1efd5f72afee3466f"
@@ -2312,7 +3116,7 @@
         "type": "file",
         "filePath": "plugins/withMoney2TimeAutoLog.js",
         "reasons": ["extra-source"],
-        "hash": "814ecb1138cdd10f59f46b6dbe5118ec8dcf6027a2ecf7dde57121d37f85e148"
+        "hash": "a43b2b61e6933e739771e3e1c4256e9a3445259e176496511f0d8fffbee18f94"
       },
       {
         "type": "file",
@@ -2330,7 +3134,7 @@
         "type": "file",
         "filePath": "plugins/withMoney2TimeWidgets.js",
         "reasons": ["extra-source"],
-        "hash": "1d7fcb0a92d0cf5b2160390819d22a60f1705ba410d1592c0b23ab55044f6e25"
+        "hash": "fc76932b6268190d2ebbabc076c3500deb4a2ecfa5a35b7ea9577219b43fc490"
       },
       {
         "type": "file",
@@ -2360,6 +3164,32 @@
       "GoogleService-Info.plist",
       "google-services.json",
       "features/autoLog/lib/paymentApps.ts",
+      "assets/app-icons/classic/icon-light.png",
+      "assets/clay-icons/entry/keypad.png",
+      "assets/clay-icons/entry/scan-receipt.png",
+      "assets/clay-icons/entry/mic.png",
+      "assets/clay-icons/entry/split-notes.png",
+      "assets/clay-icons/settings/budget.png",
+      "assets/clay-icons/status/goal-target.png",
+      "assets/clay-icons/settings/hourly-value.png",
+      "assets/clay-icons/settings/recurring.png",
+      "assets/mascots/relaxing.png",
+      "assets/mascots/happy.png",
+      "assets/mascots/shocked.png",
+      "assets/mascots/sleeping.png",
+      "assets/icon-packs/default/Food and drink/meal.png",
+      "assets/icon-packs/default/Food and drink/grocery-basket.png",
+      "assets/icon-packs/default/Food and drink/coffee.png",
+      "assets/icon-packs/default/Transport/car.png",
+      "assets/icon-packs/default/Shopping/shopping-bag.png",
+      "assets/icon-packs/default/Leisure/cinema.png",
+      "assets/icon-packs/default/Health/pills.png",
+      "assets/subscription-logos/global/spotify.png",
+      "assets/subscription-logos/global/icloud.png",
+      "assets/subscription-logos/global/netflix.png",
+      "assets/subscription-logos/global/youtube-premium.png",
+      "assets/subscription-logos/global/duolingo.png",
+      "assets/news/goal-cover-japan.jpg",
       "assets/app-icons/",
       "assets/ios/",
       "assets/splash.png",

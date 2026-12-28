@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A widget: its light and dark pictures, one of them shown, and its buttons' tap areas. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@android:id/background"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:background="@drawable/m2t_widget_ground"
+  android:clipToOutline="true">
+
+  <ImageView
+    android:id="@+id/m2t_day"
+    style="@style/M2TWidgetDay"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:importantForAccessibility="no"
+    android:scaleType="fitXY" />
+
+  <ImageView
+    android:id="@+id/m2t_night"
+    style="@style/M2TWidgetNight"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:importantForAccessibility="no"
+    android:scaleType="fitXY" />
+
+  <FrameLayout
+    android:id="@+id/m2t_taps"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent" />
+</FrameLayout>

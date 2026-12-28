@@ -134,7 +134,17 @@ export const INSIGHTS_TUTORIALS: Tutorial[] = [
     title: 'Add a home screen widget',
     summary: 'Log from your home screen and check daily income and spending.',
     platform: 'ios',
-    keywords: ['widget', 'home screen', 'lock screen', 'shortcut', 'ios', 'monthly spend'],
+    keywords: [
+      'widget',
+      'home screen',
+      'lock screen',
+      'shortcut',
+      'ios',
+      'monthly spend',
+      'customize',
+      'dark widget',
+      'hide amounts',
+    ],
     steps: [
       {
         image: 'widgets-1',
@@ -144,17 +154,27 @@ export const INSIGHTS_TUTORIALS: Tutorial[] = [
       {
         image: 'widgets-2',
         title: 'Find Money2Time',
-        body: 'Search for Money2Time and swipe through the choices. Choose Monthly Spend and tap Add Widget to put the Income and Expense buttons on your home screen.',
+        body: 'Search for Money2Time and swipe through the choices. Choose Monthly Spend and tap Add Widget to log from your home screen in one tap.',
       },
       {
         image: 'widgets-3',
         title: 'Log straight from it',
-        body: 'The Income and Expense buttons open the entry screen. The rest of the widget updates as you log.',
+        body: 'Tap the minus to add an expense, or the plus to add income. The rest of the widget updates as you log.',
       },
       {
         image: 'widgets-4',
         title: 'Add the calendar',
-        body: 'Repeat the same steps and choose Calendar to see daily income and spending for the month. Calendar and other widgets with a Pro badge require Pro.',
+        body: 'Repeat the same steps and choose Calendar to see what each day of the month cost: the darker the day, the more you spent. Widgets marked PRO require Pro.',
+      },
+      {
+        image: 'widgets-5',
+        title: 'Put one on your Lock Screen',
+        body: 'Hold your Lock Screen, tap Customize, then Add Widgets, and choose Money2Time. Tap one to add it: this month, a button to add an expense, or one to scan a receipt. Today requires Pro.',
+      },
+      {
+        image: 'widgets-6',
+        title: 'Make them yours',
+        body: 'In Money2Time, open Settings and tap Widgets. Swipe the cards at the top to see your widgets as you change them. Pick a theme and a color, hide your amounts, and choose the categories on Quick Add. With Pro, also the prices, goal and budget your widgets show.',
       },
     ],
   },

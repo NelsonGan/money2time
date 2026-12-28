@@ -4,7 +4,6 @@ import {
   CalendarDays,
   Camera,
   ChevronRight,
-  Code2,
   Crown,
   Pencil,
   ReceiptText,
@@ -90,6 +89,7 @@ import {
 import { useSharedLedgers } from '~/features/sharedLedgers/hooks/useSharedLedgers';
 import { DisplayModeToggle } from '~/features/transactions/components';
 import { SettleUpTileBadge } from '~/features/transactions/components/SettleUpTileBadge';
+import { useWidgetChoices } from '~/features/widgets/hooks/useWidgetChoices';
 import { WrappedBanner } from '~/features/wrapped/components/WrappedBanner';
 import { useAppVersionLabel } from '~/hooks/useAppVersionLabel';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -100,7 +100,6 @@ import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { resetCloudBackupPromptState } from '~/services/cloudBackupPrompt';
 import { triggerHaptic } from '~/services/haptics';
 import { pickLibraryImage } from '~/services/libraryImagePicker';
-import { isLiveActivityAvailable } from '~/services/liveActivity';
 import { useOtaStatus } from '~/services/otaStatus';
 import { requestOpenLifetimeSale } from '~/services/paywallNavigation';
 import { openStoreReviewManually } from '~/services/reviewPrompt';
@@ -161,7 +160,6 @@ interface SettingsScreenProps {
   onOpenSettleUp: () => void;
   onOpenReimbursements: () => void;
   onOpenWidgets: () => void;
-  onOpenWidgetPreviews?: () => void;
   onCreateLedger: () => void;
   onManageLedgers: () => void;
 }
@@ -213,7 +211,6 @@ export function SettingsScreen({
   onOpenSettleUp,
   onOpenReimbursements,
   onOpenWidgets,
-  onOpenWidgetPreviews,
   onCreateLedger,
   onManageLedgers,
 }: SettingsScreenProps) {
@@ -287,6 +284,7 @@ export function SettingsScreen({
   const [search, setSearch] = useState('');
   const { options: currencyOptions } = useTotalsCurrency();
   const hasSharedLedger = useSharedLedgers().length > 0;
+  const widgetChoices = useWidgetChoices();
   const entryCurrencyCount = useMemo(
     () =>
       enabledEntryCurrencies(
@@ -436,11 +434,7 @@ export function SettingsScreen({
           isPro ? onOpenAppLock : () => onOpenProPaywall('app_lock'),
           { pro: !isPro },
         ),
-        // The hub holds nothing but the Live Activity today, so on Android it
-        // would open an empty page.
-        ...(isLiveActivityAvailable
-          ? [tile('widgets', 'nav/grid', 'widgets.settings_title', onOpenWidgets)]
-          : []),
+        tile('widgets', 'nav/grid', 'widgets.settings_title', onOpenWidgets),
       ],
     },
     {
@@ -564,6 +558,10 @@ export function SettingsScreen({
             people: hasSharedLedger,
             groups: listAlbumShares().length > 0,
             voice: voiceSupported,
+            hourlyValue: widgetChoices.hourlyRate > 0,
+            prices: widgetChoices.hasPrices,
+            goals: widgetChoices.goals.length > 1,
+            budgets: widgetChoices.budgetPeriods.length > 1,
           },
           (key) => String(I18n.t(key)),
           settings.locale,
@@ -920,13 +918,6 @@ export function SettingsScreen({
                     label={isPro ? 'Pro: ON' : 'Pro: OFF'}
                     onPress={() => setDevProOverride(!isPro)}
                   />
-                  {onOpenWidgetPreviews ? (
-                    <SettingsGridTile
-                      icon={<Code2 size={20} color={themeColors.primary} />}
-                      label="Widget previews"
-                      onPress={onOpenWidgetPreviews}
-                    />
-                  ) : null}
                   <SettingsGridTile
                     icon={<RefreshCcw size={20} color={themeColors.primary} />}
                     label="Reset cloud prompt"

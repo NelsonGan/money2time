@@ -10,7 +10,6 @@ import {
   LIVE_EARNINGS_FINE_STEP_MINUTES,
   LIVE_EARNINGS_FINE_WINDOW_MINUTES,
   LIVE_EARNINGS_MAX_TICKS,
-  LIVE_EARNINGS_WIDGET_URL,
 } from '~/features/widgets/lib/liveEarningsWidget';
 
 const NOW = new Date(2023, 10, 14, 9, 0, 0).getTime();
@@ -21,8 +20,6 @@ function sessionOf(hours: number, startedAt = NOW): LiveEarningsSession {
 }
 
 const money = (value: number) => `$${value.toFixed(2)}`;
-
-const accent = { accentLightHex: 0x1f8a6f, accentDarkHex: 0x34c99a };
 
 describe('buildLiveEarningsTicks', () => {
   it('opens on the moment it was built, so the widget is right immediately', () => {
@@ -110,46 +107,27 @@ describe('buildLiveEarningsWidgetPayload', () => {
     idleText: 'Not tracking',
   };
 
-  it('carries the session total, which is what the progress bar is scaled to', () => {
+  it('carries every figure of a running session', () => {
     const payload = buildLiveEarningsWidgetPayload({
       session: sessionOf(4),
       copy,
-      accent,
       formatAmount: money,
       now: NOW,
     });
-    expect(payload.active).toBe(true);
-    expect(payload.totalText).toBe('$240.00');
-    expect(payload.ticks.length).toBeGreaterThan(1);
+    expect(payload).toMatchObject({ active: true, ...copy });
+    expect(payload.ticks.at(-1)).toMatchObject({ label: '$240.00', progress: 1 });
   });
 
   it('writes an idle payload rather than nothing when no session runs', () => {
     const payload = buildLiveEarningsWidgetPayload({
       session: null,
       copy,
-      accent,
       formatAmount: money,
       now: NOW,
     });
     // The widget has to be told a session ended, or it goes on rendering a
     // timeline that is no longer true.
-    expect(payload.active).toBe(false);
-    expect(payload.ticks).toEqual([]);
-    expect(payload.idleText).toBe('Not tracking');
-    expect(payload.accentLightHex).toBe(accent.accentLightHex);
-  });
-
-  it('always names a deep link, so a tap has somewhere to go', () => {
-    for (const session of [sessionOf(2), null]) {
-      const payload = buildLiveEarningsWidgetPayload({
-        session,
-        copy,
-        accent,
-        formatAmount: money,
-        now: NOW,
-      });
-      expect(payload.openUrl).toMatch(/^money2time:\/\//);
-    }
+    expect(payload).toMatchObject({ active: false, idleText: 'Not tracking', ticks: [] });
   });
 });
 
@@ -166,9 +144,11 @@ describe('the live-earnings Live Activity as a tap target', () => {
   const PLUGIN = path.resolve(__dirname, '../../plugins/withMoney2TimeWidgets.js');
   const source = readFileSync(PLUGIN, 'utf8');
 
-  it('opens the same route the ticker widget does', () => {
+  it('opens the Live earnings screen, and so does the ticker widget', () => {
     const declared = source.match(/let liveEarningsOpenUrl = URL\(string: "([^"]+)"\)/);
-    expect(declared?.[1]).toBe(LIVE_EARNINGS_WIDGET_URL);
+    expect(declared?.[1]).toBe('money2time://live-earnings');
+    const ticker = source.slice(source.indexOf('struct EarningsTickerRoot'));
+    expect(ticker).toContain('.widgetURL(liveEarningsOpenUrl)');
   });
 
   it('carries the link on the Lock Screen and in the Dynamic Island', () => {

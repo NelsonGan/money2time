@@ -63,6 +63,7 @@ export function BiometricLockGate({
   // avoids re-locking the instant a successful unlock returns to `active`.
   const wentToBackgroundRef = useRef(false);
   const backgroundedAtRef = useRef(0);
+  const visibleRef = useRef(false);
   // One prompt request at a time; an Unlock tap replaces a request that never
   // reached the screen.
   const [prompter] = useState(() =>
@@ -112,6 +113,10 @@ export function BiometricLockGate({
       if (next === 'background') {
         wentToBackgroundRef.current = true;
         backgroundedAtRef.current = Date.now();
+        // A link or a widget's button that brings the app back is heard before
+        // the return is, so what it starts must find the lock already on. The
+        // return below settles whether it stays on.
+        if (enabled) setAppLocked(true);
         return;
       }
       if (next === 'active' && promptPendingRef.current) {
@@ -123,12 +128,13 @@ export function BiometricLockGate({
         // Skip the foreground event produced by the auth sheet itself (belt and
         // suspenders for platforms where the prompt briefly backgrounds the app).
         if (prompter.isAuthenticating) return;
-        if (!enabled) return;
         const awayMs = Date.now() - backgroundedAtRef.current;
-        const shouldLock = delayMsRef.current <= 0 || awayMs >= delayMsRef.current;
+        const shouldLock = enabled && (delayMsRef.current <= 0 || awayMs >= delayMsRef.current);
         if (shouldLock) {
           setLocked(true);
           setPromptToken((token) => token + 1);
+        } else if (!visibleRef.current) {
+          setAppLocked(false);
         }
       }
     });
@@ -152,6 +158,7 @@ export function BiometricLockGate({
   // Surface the overlay's presented state so the root can avoid co-presenting
   // another native modal on top of it.
   useEffect(() => {
+    visibleRef.current = visible;
     setAppLocked(visible);
     onLockStateChange?.(visible);
     // The keyboard is above everything, and would type into a field behind the lock.

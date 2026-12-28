@@ -77,7 +77,18 @@ function entriesOf(locale: string) {
       label: id === 'mcp' ? 'MCP' : t(PAGES[id]),
       section: '',
     })),
-    { ios: true, currencies: true, entryCurrencies: true, people: true, groups: true, voice: true },
+    {
+      ios: true,
+      currencies: true,
+      entryCurrencies: true,
+      people: true,
+      groups: true,
+      voice: true,
+      hourlyValue: true,
+      prices: true,
+      goals: true,
+      budgets: true,
+    },
     t,
     locale,
   );
@@ -95,11 +106,13 @@ describe.each(LOCALES)('%s', (locale) => {
     searchSettings(entries, query).findIndex((entry) => entry.id === id);
 
   it('finds everything by its own name', () => {
+    // Names that differ only in their capitals are the same to someone typing.
+    const nameOf = (label: string) => label.toLocaleLowerCase(locale);
     const names = new Map<string, number>();
-    entries.forEach(({ label }) => names.set(label, (names.get(label) ?? 0) + 1));
+    entries.forEach(({ label }) => names.set(nameOf(label), (names.get(nameOf(label)) ?? 0) + 1));
     const missed = entries.filter(({ id, label }) => {
       const at = place(label, id);
-      return at < 0 || at >= names.get(label)!;
+      return at < 0 || at >= names.get(nameOf(label))!;
     });
     expect(missed.map(({ label }) => label)).toEqual([]);
   });

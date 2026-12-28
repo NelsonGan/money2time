@@ -1,103 +1,31 @@
-export type WidgetAccess = 'free' | 'pro';
-export type WidgetSize = 'small' | 'medium' | 'large';
-
-export const WIDGET_DEEP_LINK_SCHEME = 'money2time';
-
-export const WIDGET_IDS = {
-  monthlyExpenseQuickLog: 'monthly_expense_quick_log',
-  quickAddSmall: 'quick_add_small',
-  weeklyExpense: 'weekly_expense',
-  calendarMonth: 'calendar_month',
-  savingsRate: 'savings_rate',
-  savingsHistory: 'savings_history',
-  budgetRing: 'budget_ring',
-  budgetBreakdown: 'budget_breakdown',
-} as const;
-
-export type WidgetId = (typeof WIDGET_IDS)[keyof typeof WIDGET_IDS];
-
-export interface WidgetDefinition {
-  id: WidgetId;
-  title: string;
-  access: WidgetAccess;
-  supportedSizes: WidgetSize[];
-  snapshotKey: string;
-  proSource?: string;
-}
-
-export const WIDGET_DEFINITIONS: WidgetDefinition[] = [
-  {
-    id: WIDGET_IDS.monthlyExpenseQuickLog,
-    title: 'Monthly Spend',
-    access: 'free',
-    supportedSizes: ['medium'],
-    snapshotKey: 'monthlyExpenseQuickLog',
-  },
-  {
-    id: WIDGET_IDS.quickAddSmall,
-    title: 'Quick Add',
-    access: 'free',
-    supportedSizes: ['small'],
-    snapshotKey: 'quickAddSmall',
-  },
-  {
-    id: WIDGET_IDS.weeklyExpense,
-    title: 'Past 7 Days',
-    access: 'pro',
-    supportedSizes: ['medium'],
-    snapshotKey: 'weeklyExpense',
-    proSource: 'widget_weekly_expense',
-  },
-  {
-    id: WIDGET_IDS.calendarMonth,
-    title: 'Calendar',
-    access: 'pro',
-    supportedSizes: ['large'],
-    snapshotKey: 'calendarMonth',
-    proSource: 'widget_calendar_month',
-  },
-  {
-    id: WIDGET_IDS.savingsRate,
-    title: 'Savings Rate',
-    access: 'pro',
-    supportedSizes: ['medium'],
-    snapshotKey: 'savingsRate',
-    proSource: 'widget_savings_rate',
-  },
-  {
-    id: WIDGET_IDS.savingsHistory,
-    title: 'Savings History',
-    access: 'pro',
-    supportedSizes: ['large'],
-    snapshotKey: 'savingsHistory',
-    proSource: 'widget_savings_history',
-  },
-  {
-    id: WIDGET_IDS.budgetRing,
-    title: 'Budget',
-    access: 'pro',
-    supportedSizes: ['small'],
-    snapshotKey: 'budgetRing',
-    proSource: 'widget_budget_ring',
-  },
-  {
-    id: WIDGET_IDS.budgetBreakdown,
-    title: 'Budget Breakdown',
-    access: 'pro',
-    supportedSizes: ['large'],
-    snapshotKey: 'budgetBreakdown',
-    proSource: 'widget_budget_breakdown',
-  },
+/**
+ * Every home screen widget, on both platforms, in the order the gallery lists
+ * them. The native half keeps its own list with these ids, and which are behind
+ * Pro: `SnapshotWidget` in plugins/widgets/ios/Money2TimeWidget.swift and
+ * `WidgetKind` in plugins/widgets/android/kotlin/WidgetKinds.kt.
+ */
+export const WIDGET_DEFINITIONS: readonly { id: string; access: 'free' | 'pro' }[] = [
+  { id: 'monthly_expense_quick_log', access: 'free' },
+  { id: 'quick_add_small', access: 'free' },
+  { id: 'today', access: 'pro' },
+  { id: 'ways_to_add', access: 'pro' },
+  { id: 'price_in_hours', access: 'pro' },
+  { id: 'month_overview', access: 'pro' },
+  { id: 'upcoming_bills', access: 'pro' },
+  { id: 'top_categories', access: 'pro' },
+  { id: 'weekly_expense', access: 'pro' },
+  { id: 'calendar_month', access: 'pro' },
+  { id: 'goal', access: 'pro' },
+  { id: 'work_days', access: 'pro' },
+  { id: 'money_chick', access: 'pro' },
+  { id: 'savings_rate', access: 'pro' },
+  { id: 'savings_history', access: 'pro' },
+  { id: 'budget_ring', access: 'pro' },
+  { id: 'budget_breakdown', access: 'pro' },
 ];
 
-export function buildQuickAddWidgetUrl(type: 'income' | 'expense') {
-  return `${WIDGET_DEEP_LINK_SCHEME}://quick-add?type=${type}`;
-}
-
-export function buildWidgetProUrl(widgetId: WidgetId) {
-  return `${WIDGET_DEEP_LINK_SCHEME}://pro?source=widget_${widgetId}`;
-}
-
-export function buildBudgetWidgetUrl() {
-  return `${WIDGET_DEEP_LINK_SCHEME}://budget`;
-}
+/** What the paywall's comparison says: how many widgets each plan has. */
+export const FREE_WIDGET_COUNT = WIDGET_DEFINITIONS.filter(
+  ({ access }) => access === 'free',
+).length;
+export const WIDGET_COUNT = WIDGET_DEFINITIONS.length;

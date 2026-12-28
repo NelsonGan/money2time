@@ -192,6 +192,7 @@ class SettingsRepository {
         | 'navTabsJson'
         | 'moneyPagesJson'
         | 'stayOnMoneyPage'
+        | 'widgetPrefsJson'
         | 'splitPresetsJson'
       >
     >,
@@ -502,6 +503,7 @@ class SettingsRepository {
         navTabsJson: null,
         moneyPagesJson: null,
         stayOnMoneyPage: false,
+        widgetPrefsJson: null,
         splitPresetsJson: null,
         activeLedgerId: null,
         updatedAt: now,

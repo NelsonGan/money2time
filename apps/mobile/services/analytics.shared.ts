@@ -188,6 +188,8 @@ export const POSTHOG_EVENTS = {
 export const GA4_ONLY_EVENTS = {
   // Home-screen widget deep-link opens
   WIDGET_OPENED: 'Widget Opened',
+  // Which of the widgets' settings people use
+  WIDGETS_CUSTOMIZED: 'Widgets Customized',
 
   // Live-earnings Live Activity (Lock Screen / Dynamic Island)
   LIVE_EARNINGS_STARTED: 'Live Earnings Started',

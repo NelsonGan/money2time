@@ -9,7 +9,6 @@ import { writeLiveEarningsWidget } from '~/services/liveEarningsWidget';
 import { formatCurrency, formatTimeOfDay } from '~/utils/formatters';
 
 import { earnedByNow, isSessionOver, type LiveEarningsSession } from './liveEarnings';
-import type { LiveEarningsAccent } from './liveEarningsAccent';
 import { buildLiveEarningsWidgetPayload } from './liveEarningsWidget';
 
 /**
@@ -24,13 +23,11 @@ import { buildLiveEarningsWidgetPayload } from './liveEarningsWidget';
 export async function syncLiveEarningsWidget(
   session: LiveEarningsSession | null,
   currencySymbol: string,
-  accent: LiveEarningsAccent,
 ): Promise<void> {
   const endsAtDate = session ? new Date(session.endsAt) : null;
   await writeLiveEarningsWidget(
     buildLiveEarningsWidgetPayload({
       session,
-      accent,
       now: Date.now(),
       formatAmount: (value) => formatCurrency(value, currencySymbol),
       copy: {
@@ -76,7 +73,6 @@ async function readActivityWithPushToken() {
 
 export interface RefreshLiveEarningsArgs {
   currencySymbol: string;
-  accent: LiveEarningsAccent;
   /** Identifies the account to the push Worker. */
   appUserId: string;
 }
@@ -98,12 +94,11 @@ export interface RefreshLiveEarningsArgs {
  */
 export async function refreshLiveEarningsActivity({
   currencySymbol,
-  accent,
   appUserId,
 }: RefreshLiveEarningsArgs): Promise<void> {
   const current = await readActivityWithPushToken();
   if (!current) {
-    await syncLiveEarningsWidget(null, currencySymbol, accent);
+    await syncLiveEarningsWidget(null, currencySymbol);
     // Nothing on the Lock Screen to push to. Clears any row the Worker still
     // holds for this account, e.g. after the user swiped the card away.
     await unregisterLiveEarningsPush(appUserId);
@@ -124,13 +119,13 @@ export async function refreshLiveEarningsActivity({
     // the shift is over, and what it came to is the answer worth leaving up.
     // It holds until the app next opens and finds nothing running, which is
     // when "Not tracking" becomes the truthful thing to say.
-    await syncLiveEarningsWidget(session, currencySymbol, accent);
+    await syncLiveEarningsWidget(session, currencySymbol);
     return;
   }
 
   const earned = earnedByNow(session, now);
   await updateLiveActivity(formatCurrency(earned, currencySymbol), earned);
-  await syncLiveEarningsWidget(session, currencySymbol, accent);
+  await syncLiveEarningsWidget(session, currencySymbol);
   // Upsert rather than register-once: this runs on launch and on every
   // foreground, so it doubles as the repair path for a registration that
   // failed while offline and for a rotated push token.

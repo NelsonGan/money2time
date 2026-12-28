@@ -98,7 +98,7 @@ export function useLiveEarningsActivity(hourlyRate: number): LiveEarningsActivit
         setSession(null);
         // The widget keeps the finished session's total rather than going
         // blank: the shift is over, and what it came to is the answer.
-        void syncLiveEarningsWidget(restored, currencySymbol, accent);
+        void syncLiveEarningsWidget(restored, currencySymbol);
         return;
       }
       // The widget's own feed is written by `useLiveEarningsSync`, which is
@@ -108,7 +108,7 @@ export function useLiveEarningsActivity(hourlyRate: number): LiveEarningsActivit
     } finally {
       setHydrated(true);
     }
-  }, [accent, appUserId, currencySymbol]);
+  }, [appUserId, currencySymbol]);
 
   useEffect(() => {
     void syncFromSystem();
@@ -185,7 +185,7 @@ export function useLiveEarningsActivity(hourlyRate: number): LiveEarningsActivit
         }
         // The widget's whole timeline is precomputed here, which is what makes
         // its figure tick up on its own while the activity's cannot.
-        void syncLiveEarningsWidget(started, currencySymbol, accent);
+        void syncLiveEarningsWidget(started, currencySymbol);
         setEnabled(true);
         void trackEvent(AnalyticsEvents.LIVE_EARNINGS_STARTED, {
           hours: requestedHours,
@@ -214,7 +214,7 @@ export function useLiveEarningsActivity(hourlyRate: number): LiveEarningsActivit
       // Stopping by hand clears the widget, where a session that simply ran out
       // keeps its final total: one is the user saying they are done with it,
       // the other is a shift that finished and is worth reading.
-      void syncLiveEarningsWidget(null, currencySymbol, accent);
+      void syncLiveEarningsWidget(null, currencySymbol);
       void trackEvent(AnalyticsEvents.LIVE_EARNINGS_STOPPED);
       return true;
     } catch {
@@ -225,7 +225,7 @@ export function useLiveEarningsActivity(hourlyRate: number): LiveEarningsActivit
     } finally {
       setBusy(false);
     }
-  }, [accent, appUserId, currencySymbol, syncFromSystem]);
+  }, [appUserId, currencySymbol, syncFromSystem]);
 
   return useMemo(
     () => ({ available: isLiveActivityAvailable, hydrated, enabled, session, busy, start, stop }),

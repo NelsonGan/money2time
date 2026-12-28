@@ -1015,7 +1015,6 @@ struct LogCardPaymentIntent: AppIntent {
 
 const NEW_TRANSACTION_INTENT_SWIFT = `import AppIntents
 import Foundation
-import UIKit
 
 /// Mode B: opens whichever entry flow the user chose in Auto-log settings, by
 /// deep link — so the app's existing add-action dispatcher does the work and no
@@ -1047,9 +1046,8 @@ struct NewTransactionIntent: AppIntent {
     // No catalog yet (app never opened) still opens quick entry rather than
     // doing nothing — a gesture that silently no-ops reads as broken.
     let action = AutoLogStore.loadCatalog()?.backTapAction ?? "${DEFAULT_BACK_TAP_ACTION}"
-    if let url = URL(string: "${ADD_URL_PREFIX}\\(action)") {
-      await UIApplication.shared.open(url)
-    }
+    // Waits when this is what started the app: see AppLinks (plugins/widgets/ios/WidgetIntents.swift).
+    await AppLinks.open("${ADD_URL_PREFIX}\\(action)")
     return .result()
   }
 }

@@ -1,6 +1,5 @@
 import { buildCalendarMonthFromGrouped } from '~/features/calendar/lib/calendarBuild';
 import { NO_REIMBURSEMENT } from '~/features/reimbursements/lib/reimbursementMath';
-import { WIDGET_IDS } from '~/services/widgetRegistry';
 import { buildMoney2TimeWidgetSnapshot } from '~/services/widgetSnapshot.shared';
 import type { TransactionWithRelations, UserSettings } from '~/types';
 
@@ -61,6 +60,7 @@ const baseSettings: UserSettings = {
   recurringCalendarDesign: 'poster',
   navTabsJson: null,
   moneyPagesJson: null,
+  widgetPrefsJson: null,
   stayOnMoneyPage: false,
   activeLedgerId: 'default',
   createdAt: '2026-06-01T00:00:00.000Z',
@@ -184,23 +184,20 @@ describe('widget snapshot totals', () => {
     });
 
   it('counts the reimbursable expense by default', () => {
-    expect(build(true).monthlyExpenseQuickLog.expenseAmount).toBe(100);
+    expect(build(true).monthlyExpenseQuickLog.expenseLabel).toBe('$100');
   });
 
   it('leaves it out when reimbursements do not count', () => {
-    expect(build(false).monthlyExpenseQuickLog.expenseAmount).toBe(20);
+    expect(build(false).monthlyExpenseQuickLog.expenseLabel).toBe('$20');
   });
 
   it('leaves the refund out of the savings widget too, so income never inflates', () => {
-    const counted = build(true).savingsRate;
-    const excluded = build(false).savingsRate;
-    expect(counted.income).toBe(80);
-    expect(excluded.income).toBe(0);
+    const counted = build(true);
+    const excluded = build(false);
+    expect(counted.savingsRate).toMatchObject({ hasIncome: true, expenseLabel: '$100' });
+    expect(excluded.savingsRate).toMatchObject({ hasIncome: false, expenseLabel: '$20' });
     // Net is unchanged either way: the two halves cancel.
-    expect(counted.income - counted.expense).toBe(excluded.income - excluded.expense);
-  });
-
-  it('keeps the widget registry ids stable', () => {
-    expect(build(false).monthlyExpenseQuickLog.widgetId).toBe(WIDGET_IDS.monthlyExpenseQuickLog);
+    expect(counted.savingsHistory.months[0]!.saved).toBe(-20);
+    expect(excluded.savingsHistory.months[0]!.saved).toBe(-20);
   });
 });

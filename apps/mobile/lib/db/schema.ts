@@ -385,6 +385,9 @@ export const settingsTable = sqliteTable('settings', {
   moneyPagesJson: text('money_pages_json'),
   /** The Money tab opens on the page it was left on, not the first one. Off by default. */
   stayOnMoneyPage: integer('stay_on_money_page', { mode: 'boolean' }).notNull().default(false),
+  // How the home screen widgets look and what they show (migration 123). Null
+  // means the usual; parse with widgetPrefsOf.
+  widgetPrefsJson: text('widget_prefs_json'),
   // Saved offline split-bill friend group presets (`[{ id, name, members }]`).
   splitPresetsJson: text('split_presets_json'),
   // Payment alerts: Android apps, selected accounts and capture preferences.

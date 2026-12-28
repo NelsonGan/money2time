@@ -101,7 +101,7 @@ export function SettingsSearchResults({
     <SettingsRowGroup>
       {results.map((entry) => (
         <Pressable
-          key={entry.id}
+          key={`${entry.page} ${entry.id}`}
           accessibilityRole="button"
           accessibilityLabel={`${entry.label}, ${entry.path}`}
           onPress={() => {

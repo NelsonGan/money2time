@@ -1,5 +1,5 @@
 import type { NavigationContainerRefWithCurrent } from '@react-navigation/native';
-import { Keyboard, Linking } from 'react-native';
+import { Keyboard, Linking, NativeModules } from 'react-native';
 
 import { sharedAlbumFor } from '~/features/cloudSync/services/sharedLedgerStore';
 import { whenAppUnlocked } from '~/features/settings/lib/appLockState';
@@ -28,6 +28,13 @@ import { runAfterInteractions } from '~/utils/interactions';
 type RootNavigationRef = NavigationContainerRefWithCurrent<RootStackParamList>;
 
 let handledInitialUrl: string | null = null;
+/** Counts the links handled, so that an entry can tell a later one has come. */
+let latestLink = 0;
+
+interface NativeWidgetLinks {
+  takeWaitingLink?: () => Promise<string | null>;
+}
+const nativeWidgets = NativeModules.Money2TimeWidget as NativeWidgetLinks | undefined;
 
 interface ParsedDeepLink {
   action: string;
@@ -85,18 +92,31 @@ function normalizeBackTapAction(value: string | undefined): AddButtonAction | nu
 export function handleMoney2TimeDeepLink(url: string, navigationRef: RootNavigationRef): boolean {
   const parsed = parseMoney2TimeUrl(url);
   if (!parsed) return false;
+  // The latest link wins over an entry still waiting for the app lock.
+  latestLink += 1;
+  const link = latestLink;
 
   if (parsed.action === 'quick-add') {
     const type = normalizeQuickEntryType(parsed.params.type);
     if (!type) return false;
 
-    runDeepLinkNavigation(navigationRef, {
-      name: 'AddTransaction',
-      params: { initialValues: { type } },
+    // A category tile on the Quick Add widget names its category. One deleted
+    // since the widget was drawn is simply not found, and none is chosen.
+    const categoryId = parsed.params.category;
+    noteDeepLinkNavigation();
+    // The entry sheet raises the keyboard, which would come up over the app lock.
+    runAfterInteractions(() => {
+      runWhenUnlocked(link, () => {
+        runDeepLinkNavigation(navigationRef, {
+          name: 'AddTransaction',
+          params: { initialValues: categoryId ? { type, categoryId } : { type } },
+        });
+      });
     });
-    void trackEvent(AnalyticsEvents.WIDGET_OPENED, {
+    trackWidgetOpened(parsed, {
       widget: 'quick_add',
       type,
+      ...(categoryId ? { focus: 'category' } : {}),
     });
     return true;
   }
@@ -111,9 +131,15 @@ export function handleMoney2TimeDeepLink(url: string, navigationRef: RootNavigat
     // Any app or page can open this URL, and voice and scan start the
     // microphone or camera at once, so nothing runs behind the app lock.
     runDeepLinkNavigation(navigationRef, null, () => {
-      runAddActionWhenUnlocked(action);
+      runWhenUnlocked(link, () => {
+        // The sheet, camera or voice capture reports itself a render later.
+        noteDeepLinkNavigation();
+        requestRunAddAction(action);
+      });
     });
-    void trackEvent(AnalyticsEvents.BACK_TAP_TRIGGERED, { action });
+    // The Ways to Add widget opens the same link, naming itself.
+    if (parsed.params.from) trackWidgetOpened(parsed, { widget: 'add', type: action });
+    else void trackEvent(AnalyticsEvents.BACK_TAP_TRIGGERED, { action });
     return true;
   }
 
@@ -124,7 +150,34 @@ export function handleMoney2TimeDeepLink(url: string, navigationRef: RootNavigat
     (parsed.action === 'insights' && parsed.params.focus === 'budget')
   ) {
     runDeepLinkNavigation(navigationRef, null, () => openMoneyPageFromWidget('budget'));
-    void trackEvent(AnalyticsEvents.WIDGET_OPENED, { widget: 'budget' });
+    trackWidgetOpened(parsed, { widget: 'budget' });
+    return true;
+  }
+
+  // `money2time://recurring` — the Upcoming Bills widget.
+  if (parsed.action === 'recurring') {
+    runDeepLinkNavigation(navigationRef, null, () => openMoneyPageFromWidget('recurring'));
+    trackWidgetOpened(parsed, { widget: 'recurring' });
+    return true;
+  }
+
+  // `money2time://goals?id=<accountId>` — the Goal widget, on the goal it
+  // shows. The list of goals is behind it, where one since deleted leads.
+  if (parsed.action === 'goals') {
+    const accountId = parsed.params.id;
+    runDeepLinkNavigation(
+      navigationRef,
+      accountId ? { name: 'GoalDetail', params: { accountId } } : null,
+      () => openMoneyPageFromWidget('goals'),
+    );
+    trackWidgetOpened(parsed, { widget: 'goals' });
+    return true;
+  }
+
+  // `money2time://hourly-value` — the Price in Hours and Work Days widgets.
+  if (parsed.action === 'hourly-value') {
+    runDeepLinkNavigation(navigationRef, { name: 'SettingsHourlyValue' });
+    trackWidgetOpened(parsed, { widget: 'hourly_value' });
     return true;
   }
 
@@ -152,16 +205,20 @@ export function handleMoney2TimeDeepLink(url: string, navigationRef: RootNavigat
   // `money2time://live-earnings?start=1&hours=<n>` — the auto-start reminder,
   // which is the fallback for a device the Worker cannot push a start to
   // (iOS below 17.2). It brings the user here and the screen starts the clock
-  // on arrival. Without `start=1` the link only opens the screen.
+  // on arrival, so it waits out the app lock: the running clock shows on the
+  // phone's Lock Screen. Without `start=1` the link only opens the screen.
   if (parsed.action === 'live-earnings') {
     if (parsed.params.start === '1') {
-      const hours = Number(parsed.params.hours);
-      requestStartLiveEarnings(clampSessionHours(hours));
+      const hours = clampSessionHours(Number(parsed.params.hours));
+      runWhenUnlocked(link, () => {
+        requestStartLiveEarnings(hours);
+        runDeepLinkNavigation(navigationRef, { name: 'SettingsLiveEarnings' });
+      });
     } else {
       // A plain open must not inherit a start left pending by an earlier tap.
       clearPendingLiveEarningsStart();
+      runDeepLinkNavigation(navigationRef, { name: 'SettingsLiveEarnings' });
     }
-    runDeepLinkNavigation(navigationRef, { name: 'SettingsLiveEarnings' });
     void trackEvent(AnalyticsEvents.WIDGET_OPENED, {
       widget: 'live_earnings',
       ...(parsed.params.start === '1' ? { source: 'schedule' } : {}),
@@ -248,7 +305,7 @@ export function handleMoney2TimeDeepLink(url: string, navigationRef: RootNavigat
         }
       }
     });
-    void trackEvent(AnalyticsEvents.WIDGET_OPENED, {
+    trackWidgetOpened(parsed, {
       widget: parsed.action,
       ...(parsed.params.focus ? { focus: parsed.params.focus } : {}),
     });
@@ -256,6 +313,17 @@ export function handleMoney2TimeDeepLink(url: string, navigationRef: RootNavigat
   }
 
   return false;
+}
+
+/** `widget` is where the link goes; `from`, which widget it was tapped on. */
+function trackWidgetOpened(
+  { params }: ParsedDeepLink,
+  properties: { widget: string; type?: string; focus?: string },
+) {
+  void trackEvent(AnalyticsEvents.WIDGET_OPENED, {
+    ...properties,
+    ...(params.from ? { from: params.from } : {}),
+  });
 }
 
 type DeepLinkModal = { name: keyof RootStackParamList; params?: object };
@@ -304,25 +372,19 @@ function runDeepLinkNavigation(
   });
 }
 
-// A Back Tap made while locked runs once the person unlocks, but only the
-// latest one, and only soon after: an unlock much later, for some other reason,
-// must not start the microphone or camera out of nowhere.
-const LOCKED_ADD_ACTION_TTL_MS = 60_000;
-let lockedAddActionSeq = 0;
+// An entry asked for while locked opens once the person unlocks, but only if no
+// other link has come since, and only soon after: an unlock much later, for some
+// other reason, must not start the microphone or camera out of nowhere.
+const LOCKED_ENTRY_TTL_MS = 60_000;
 
-function runAddActionWhenUnlocked(action: AddButtonAction) {
-  const seq = ++lockedAddActionSeq;
+function runWhenUnlocked(link: number, run: () => void) {
   const requestedAt = Date.now();
   void whenAppUnlocked().then(() => {
-    if (seq !== lockedAddActionSeq) return;
-    if (Date.now() - requestedAt > LOCKED_ADD_ACTION_TTL_MS) return;
+    if (link !== latestLink) return;
+    if (Date.now() - requestedAt > LOCKED_ENTRY_TTL_MS) return;
     // After the lock overlay's own modal has gone, so two native modals never
     // overlap (that freezes touch input on iOS).
-    runAfterInteractions(() => {
-      // The sheet, camera or voice capture reports itself a render later.
-      noteDeepLinkNavigation();
-      requestRunAddAction(action);
-    });
+    runAfterInteractions(run);
   });
 }
 
@@ -336,6 +398,12 @@ export function subscribeMoney2TimeDeepLinks(navigationRef: RootNavigationRef) {
     if (handledInitialUrl === url) return;
     handledInitialUrl = url;
     handleMoney2TimeDeepLink(url, navigationRef);
+  });
+
+  // An iPhone button that opens the app runs before it listens here, so its
+  // link waits natively to be asked for (AppLinks, plugins/widgets/ios).
+  void nativeWidgets?.takeWaitingLink?.().then((url) => {
+    if (url) handleMoney2TimeDeepLink(url, navigationRef);
   });
 
   return () => subscription.remove();

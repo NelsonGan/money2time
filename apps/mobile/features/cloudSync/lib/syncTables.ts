@@ -78,6 +78,7 @@ export function isSyncTable(name: string): name is SyncTable {
  * - app_user_id: the install's RevenueCat identity.
  * - app lock, app icon, notification and payment-alert setup, backup target:
  *   tied to this device's hardware, OS permissions or files.
+ * - widgets: each phone has its own on its home screen.
  * - onboarding, first open, FX fetch status, timestamps: this install's history.
  * - active_ledger_id: the ledger open on this phone (each phone opens its own).
  */
@@ -91,6 +92,7 @@ export const DEVICE_LOCAL_SETTINGS_COLUMNS: ReadonlySet<string> = new Set([
   'transaction_location_auto_tag',
   'notification_prefs_json',
   'auto_log_prefs_json',
+  'widget_prefs_json',
   'auto_backup_enabled',
   'auto_backup_target',
   'last_auto_backup_at',
