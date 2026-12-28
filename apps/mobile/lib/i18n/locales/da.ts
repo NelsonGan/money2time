@@ -3734,6 +3734,10 @@ const da = {
       row: 'Forenkl gruppens gæld',
       info: 'Samler gælden i gruppen, så der skal laves færre betalinger. Ingen betaler mere eller får mere tilbage i alt.',
     },
+    own_spending: {
+      row: 'Del mine egne udgifter',
+      info: 'Dine egne udgifter er dem, du har betalt, hvor ingen andre er med. Slå fra for at holde dem private: Du ser dem stadig her, men de andre gør ikke, og deres totaler udelader dem. Hvem der skylder hvem, er det samme. De andre skal have den nyeste version af appen.',
+    },
     rates: {
       title: 'Valutakurser',
       info: 'Dine poster for gruppens regninger omregnes til {{currency}} med disse kurser. Angiv din egen, fx den kurs du vekslede til; kun du ser den. Det, nogen skylder, forbliver i hver regnings egen valuta.',

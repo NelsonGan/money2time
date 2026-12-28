@@ -2988,6 +2988,28 @@ export const topics: Topic[] = [
     tutorials: ['split-costs-in-a-group'],
   },
   {
+    id: 'groups-private-spending',
+    title: 'Keep my own spending private in a group',
+    where: 'Albums tab > Groups > open a group > People > Share my own spending',
+    keywords: [
+      'own spending',
+      'private',
+      'only me',
+      'just for me',
+      'hide my expenses from others',
+      'personal expenses in a group',
+      'who can see my bills',
+    ],
+    facts: [
+      'Share my own spending is on by default. Turned off, the bills you paid with nobody else on them are private: you still see them in the group and in your totals, the other members do not see them in the list, Insights, totals or activity log.',
+      'So one group can hold both the shared bills and your personal spending on a trip.',
+      'Each member chooses for themselves, per group, in the app or at group.money2time.com. The others are not told. It covers bills added before too.',
+      'A bill with anyone else on it always shows, and who owes whom never changes.',
+      'Members on an app version from before this setting still see those bills until they update. The bills are hidden on their screens, not kept off their phones.',
+    ],
+    tutorials: ['split-costs-in-a-group'],
+  },
+  {
     id: 'groups-activity-and-edits',
     title: 'Group activity, editing and deleting bills',
     where: 'Albums tab > Groups > open a group',
@@ -3044,7 +3066,7 @@ export const topics: Topic[] = [
     facts: [
       'Friends without the app can open your invite link in any browser at group.money2time.com and join the group there.',
       'They sign in with Google, Apple or a 6-digit code sent by email. It is free.',
-      'On the web they can add and edit bills (amount, currency, what it was for, category, date, who paid, how it is split), see Balances and Insights, record payments, rename themselves, turn Simplify group debts on or off, and leave the group.',
+      'On the web they can add and edit bills (amount, currency, what it was for, category, date, who paid, how it is split), see Balances and Insights, record payments, rename themselves, turn Simplify group debts on or off, choose whether to share their own spending, and leave the group.',
       'Groups can only be started in the app, not on the web.',
       'If they later sign in to the app with the same account, their groups come with them.',
       'The web page is for groups only. Shared ledgers can be joined only in the app.',

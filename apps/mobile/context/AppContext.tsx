@@ -72,6 +72,7 @@ import {
   categoryRow,
   deletedBillRow,
   type GroupRowWrite,
+  hideOwnSpendingRow,
   paymentRow,
   renameRow,
   settingsRow,
@@ -764,6 +765,8 @@ interface AppContextValue extends Omit<AppState, 'transactions'> {
   ) => Promise<PeopleEditError | null>;
   /** Turns "Simplify group debts" on or off for everyone in a shared album. */
   setAlbumSimplifyDebts: (groupId: string, simplify: boolean) => Promise<void>;
+  /** Shows the others the bills in a shared album only the user is on, or keeps them private. */
+  setAlbumOwnSpendingShared: (groupId: string, shared: boolean) => Promise<void>;
   /**
    * Sets the user's own rate for a currency in a shared album (1 main
    * currency = `rate`), or puts the app's back with null; the user's entries
@@ -5583,6 +5586,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [afterGroupWrite, groupEnvFor, sendGroupWrite, settleEvenGroup],
   );
 
+  const setAlbumOwnSpendingShared = useCallback(
+    async (groupId: string, shared: boolean) => {
+      const env = groupEnvFor(groupId);
+      const self = env ? groupSelf(groupId, env) : null;
+      if (self && (await sendGroupWrite(groupId, [hideOwnSpendingRow(self.id, !shared)]))) {
+        void trackEvent(AnalyticsEvents.ALBUM_OWN_SPENDING_SET, { shared });
+      }
+      afterGroupWrite();
+    },
+    [afterGroupWrite, groupEnvFor, groupSelf, sendGroupWrite],
+  );
+
   const setAlbumExchangeRate = useCallback<AppContextValue['setAlbumExchangeRate']>(
     (albumId, currency, rate) => {
       const album = albumsRepository.getById(albumId);
@@ -9889,6 +9904,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             editAlbumPeople,
             renameAlbumMember,
             setAlbumSimplifyDebts,
+            setAlbumOwnSpendingShared,
             setAlbumExchangeRate,
             changeAlbumCategories,
             settleGroupDebt,
@@ -10074,6 +10090,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       editAlbumPeople,
       renameAlbumMember,
       setAlbumSimplifyDebts,
+      setAlbumOwnSpendingShared,
       setAlbumExchangeRate,
       changeAlbumCategories,
       settleGroupDebt,

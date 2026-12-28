@@ -2531,6 +2531,8 @@
       "newLink": "Nuovo link",
       "simplify": "Semplifica i debiti del gruppo",
       "simplifyInfo": "Unisce i debiti del gruppo così ci sono meno pagamenti da fare. Nessuno paga o riceve di più in totale.",
+      "ownSpending": "Condividi le mie spese personali",
+      "ownSpendingInfo": "Le tue spese personali sono quelle che hai pagato senza coinvolgere nessun altro. Disattiva per tenerle private: tu le vedi ancora qui, gli altri no, e i loro totali non le contano. Chi deve a chi non cambia. Gli altri devono avere l’ultima versione dell’app.",
       "leave": "Lascia il gruppo",
       "leaveTitle": "Lasciare {name}?",
       "leaveBody": "I tuoi conti restano nel gruppo per gli altri, e non potrai più modificarlo.",

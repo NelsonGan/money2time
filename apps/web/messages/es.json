@@ -2531,6 +2531,8 @@
       "newLink": "Nuevo enlace",
       "simplify": "Simplificar deudas del grupo",
       "simplifyInfo": "Combina las deudas del grupo para que haya menos pagos que hacer. Nadie paga ni recibe más en total.",
+      "ownSpending": "Compartir mis gastos propios",
+      "ownSpendingInfo": "Tus gastos propios son los que pagaste sin que participe nadie más. Desactívalo para que sean privados: tú los sigues viendo aquí, pero los demás no, y sus totales no los incluyen. Quién debe a quién no cambia. Los demás necesitan la última versión de la app.",
       "leave": "Salir del grupo",
       "leaveTitle": "¿Salir de {name}?",
       "leaveBody": "Tus cuentas se quedan en el grupo para los demás, y ya no podrás cambiarlo.",

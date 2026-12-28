@@ -1,5 +1,3 @@
-import { readdirSync } from 'node:fs';
-import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
 import type { SQLiteDatabase } from 'expo-sqlite';
@@ -25,15 +23,25 @@ import {
   billRow,
   categoryRow,
   deletedBillRow,
+  hideOwnSpendingRow,
   paymentRow,
   renameRow,
   undonePaymentsRows,
 } from '~/features/albums/lib/groupRows';
+import {
+  listGroupActivity,
+  listGroupBills,
+  listGroupSettlements,
+  myGroupsCurrencies,
+  notifyAlbumGroups,
+} from '~/features/albums/services/albumGroupStore';
 import { followProfileName, writeGroup } from '~/features/albums/services/albumGroupWrites';
 import { saveSharedLedger } from '~/features/cloudSync/services/sharedLedgerStore';
 import { enableCapture, SyncEngine } from '~/features/cloudSync/services/syncEngine';
-import { getSQLite } from '~/lib/db/client';
-import { applyMigrations } from '~/lib/db/migrations/runner';
+import { getDb, getSQLite } from '~/lib/db/client';
+import privateSpendingMigration from '~/lib/db/migrations/122_album_member_private_spending';
+
+import { openAppDatabase } from '../../helpers/appDatabase';
 
 // A shared album synced both ways: two phones, each with the app's real
 // database, its real sync engine and its real writer for the group, on one
@@ -42,7 +50,14 @@ import { applyMigrations } from '~/lib/db/migrations/runner';
 // changing one bill both log it, and the later push stands, as with any
 // synced row.
 
-jest.mock('~/lib/db/client', () => ({ getSQLite: jest.fn() }));
+jest.mock('~/lib/db/client', () => ({ getSQLite: jest.fn(), getDb: jest.fn() }));
+// The real Drizzle, where other tests use a stub (jest.config.js): the group's
+// store runs its queries here.
+jest.mock('drizzle-orm', () => ({
+  ...jest.requireActual('../../../node_modules/drizzle-orm/index.cjs'),
+  ...jest.requireActual('../../../node_modules/drizzle-orm/sqlite-core/index.cjs'),
+}));
+jest.mock('expo-sqlite', () => ({ addDatabaseChangeListener: jest.fn() }));
 jest.mock('expo-file-system', () => ({
   Paths: { document: {} },
   File: class {
@@ -85,6 +100,7 @@ interface Phone {
   userId: string;
   app: DatabaseSync;
   db: SQLiteDatabase;
+  orm: ReturnType<typeof openAppDatabase>['orm'];
   engine: SyncEngine;
   /** The cloud's version this phone last pulled. */
   pulled: number;
@@ -96,29 +112,10 @@ let cloud: DatabaseSync;
 let cloudVersion: number;
 let phones: Record<'a' | 'b', Phone>;
 
-function sqliteOf(app: DatabaseSync): SQLiteDatabase {
-  const flat = (args: unknown[]) => args.flat() as (string | number | null)[];
-  return {
-    execSync: (sql: string) => app.exec(sql),
-    getAllSync: (sql: string, ...args: unknown[]) => app.prepare(sql).all(...flat(args)),
-    getFirstSync: (sql: string, ...args: unknown[]) => app.prepare(sql).get(...flat(args)) ?? null,
-    runSync: (sql: string, ...args: unknown[]) => app.prepare(sql).run(...flat(args)),
-    withTransactionSync: (fn: () => void) => {
-      app.exec('BEGIN');
-      try {
-        fn();
-        app.exec('COMMIT');
-      } catch (error) {
-        app.exec('ROLLBACK');
-        throw error;
-      }
-    },
-  } as unknown as SQLiteDatabase;
-}
-
 /** Works on `phone` from now on: its database, and its account in the album. */
 function on(phone: Phone): Phone {
   (getSQLite as jest.Mock).mockReturnValue(phone.db);
+  (getDb as jest.Mock).mockReturnValue(phone.orm);
   // Also clears the store's in-memory list, which the other phone filled.
   saveSharedLedger({
     ledgerId: GROUP,
@@ -136,26 +133,17 @@ function on(phone: Phone): Phone {
 }
 
 function makePhone(name: string, userId: string): Phone {
-  const app = new DatabaseSync(':memory:');
-  const db = sqliteOf(app);
+  const { connection: app, db, orm } = openAppDatabase();
   const phone: Phone = {
     name,
     userId,
     app,
     db,
+    orm,
     engine: null as unknown as SyncEngine,
     pulled: 0,
     pushedRows: 0,
   };
-  (getSQLite as jest.Mock).mockReturnValue(db);
-  const dir = join(__dirname, '../../../lib/db/migrations');
-  applyMigrations(
-    db,
-    readdirSync(dir)
-      .filter((file) => /^\d{3}_.+\.ts$/.test(file))
-      .sort()
-      .map((file) => require(join(dir, file)).default),
-  );
   app.exec(
     `INSERT INTO settings (id, app_user_id, created_at, updated_at) VALUES ('primary', 'rc-${name}', '${NOW}', '${NOW}');
      INSERT OR IGNORE INTO ledgers (id, sort_order, created_at, updated_at) VALUES ('default', 0, '${NOW}', '${NOW}');
@@ -732,4 +720,156 @@ it('a big even group closes in parts on one phone, and the other sees it closed'
   await sync(phones.a);
   await sync(phones.b);
   expect(groupOn(phones.b)).toEqual([]);
+});
+
+describe('own spending kept private', () => {
+  const bill = (id: string, paidBy: string, shares: Record<string, number>, currency = 'MYR') =>
+    billRow({
+      id,
+      date: '2026-11-15',
+      note: id,
+      currency,
+      category: 'food',
+      paidBy,
+      shares: Object.entries(shares).map(([memberId, amount]) => ({ memberId, amount })),
+    });
+  /** The bills a phone's screens read, and those its Activity names. */
+  const seen = (phone: Phone) => {
+    on(phone);
+    notifyAlbumGroups();
+    return {
+      bills: listGroupBills(GROUP)
+        .map((item) => item.id)
+        .sort(),
+      log: [...new Set(listGroupActivity(GROUP).flatMap((entry) => entry.expenseId ?? []))].sort(),
+    };
+  };
+  const both = (ids: string[]) => ({ bills: ids, log: ids });
+  const hide = (hidden: boolean) => {
+    on(phones.a);
+    writeGroup(GROUP, [hideOwnSpendingRow(A, hidden)]);
+  };
+  const exchange = async () => {
+    await sync(phones.a);
+    await sync(phones.b);
+  };
+  const all = ['beer', 'dinner', 'shirt', 'treat'];
+  const shared = ['beer', 'dinner', 'treat'];
+
+  beforeEach(async () => {
+    on(phones.a);
+    writeGroup(GROUP, [
+      // Ann's alone, in a currency nothing else uses.
+      bill('shirt', A, { [A]: 1000 }, 'JPY'),
+      bill('dinner', A, { [A]: 30, [B]: 30 }),
+      bill('treat', A, { [B]: 12 }),
+      // Ben's alone, which he shares.
+      bill('beer', B, { [B]: 9 }),
+    ]);
+    await exchange();
+  });
+
+  it('is everyone’s to see until its member hides it, then only theirs', async () => {
+    expect(seen(phones.b)).toEqual(both(all));
+    expect(myGroupsCurrencies()).toContain('JPY');
+    const logged = kinds(phones.a).length;
+    hide(true);
+    await exchange();
+    expect(seen(phones.a)).toEqual(both(all));
+    expect(seen(phones.b)).toEqual(both(shared));
+    expect(myGroupsCurrencies()).not.toContain('JPY');
+    // The choice itself is not in the log.
+    expect(kinds(phones.b)).toHaveLength(logged);
+
+    hide(false);
+    await exchange();
+    expect(seen(phones.b)).toEqual(both(all));
+  });
+
+  it('never changes what is owed, also on a bill left to one person after a payment', async () => {
+    on(phones.b);
+    writeGroup(GROUP, [
+      paymentRow({
+        id: 'pay-1',
+        expenseId: 'dinner',
+        from: B,
+        to: A,
+        amount: 30,
+        currency: 'MYR',
+        date: '2026-11-15',
+      }),
+    ]);
+    await sync(phones.b);
+    await sync(phones.a);
+    hide(true);
+    // Ben comes off the dinner he had paid his part of: it is owed back to him.
+    writeGroup(GROUP, [bill('dinner', A, { [A]: 60 })]);
+    await exchange();
+    expect(seen(phones.b).bills).toEqual(shared);
+    const owed = (phone: Phone) => {
+      on(phone);
+      notifyAlbumGroups();
+      return openShares(listGroupBills(GROUP), listGroupSettlements(GROUP)).map(
+        (share) => `${share.from === A ? 'Ann' : 'Ben'} owes ${share.amount} on ${share.expenseId}`,
+      );
+    };
+    expect(owed(phones.a).sort()).toEqual(['Ann owes 30 on dinner', 'Ben owes 12 on treat']);
+    expect(owed(phones.b)).toEqual(owed(phones.a));
+  });
+
+  it('holds on a phone that updates after the choice was made', async () => {
+    hide(true);
+    await exchange();
+    // As the app before the column left it: pulled, with nowhere to keep it.
+    phones.b.app.exec(`
+      UPDATE sync_state SET value = '1' WHERE key = 'applying';
+      UPDATE album_members SET hide_own_spending = NULL;
+      UPDATE sync_state SET value = '0' WHERE key = 'applying';
+    `);
+    await sync(phones.b);
+    expect(seen(phones.b)).toEqual(both(all));
+    privateSpendingMigration.up(phones.b.db);
+    await sync(phones.b);
+    expect(seen(phones.b)).toEqual(both(shared));
+    expect(outbox(phones.b)).toEqual([]);
+  });
+
+  it('says a shared bill changed as it becomes private, not what it is now', async () => {
+    hide(true);
+    writeGroup(GROUP, [bill('dinner', A, { [A]: 250 })]);
+    await exchange();
+    expect(seen(phones.b).bills).toEqual(['beer', 'treat']);
+    const edit = listGroupActivity(GROUP).find((entry) => entry.kind === 'bill_edited');
+    expect(edit?.bill).toMatchObject({ before: { amount: 60 }, after: null });
+    seen(phones.a);
+    const own = listGroupActivity(GROUP).find((entry) => entry.kind === 'bill_edited');
+    expect(own?.bill).toMatchObject({ before: { amount: 60 }, after: { amount: 250 } });
+  });
+
+  it('survives a rename from the member’s own phone that has not heard of the choice', async () => {
+    // Chosen elsewhere (the website, another phone of Ann's).
+    const stored = () =>
+      JSON.parse(
+        String(
+          cloud
+            .prepare("SELECT data FROM sync_rows WHERE table_name = 'album_members' AND row_id = ?")
+            .get(A)?.data,
+        ),
+      ) as Record<string, unknown>;
+    cloud
+      .prepare("UPDATE sync_rows SET data = ?, rev = 'w-hide' WHERE row_id = ?")
+      .run(JSON.stringify({ ...stored(), hide_own_spending: 1 }), A);
+    cloudVersion += 1;
+    on(phones.a);
+    writeGroup(GROUP, [renameRow(A, 'Annie')]);
+    await exchange();
+    expect(stored()).toMatchObject({ name: 'Annie', hide_own_spending: 1 });
+    // Her phone takes the choice too, so its switch says so.
+    expect(rows(phones.a, 'album_members').find((row) => row.id === A)).toMatchObject({
+      name: 'Annie',
+      hide_own_spending: 1,
+    });
+    expect(outbox(phones.a)).toEqual([]);
+    expect(seen(phones.b)).toEqual(both(shared));
+  });
 });

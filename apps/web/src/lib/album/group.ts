@@ -50,6 +50,8 @@ export type Member = {
   name: string;
   /** The account that joined; null once they left (or were taken out). */
   userId: string | null;
+  /** Their own spending (bills only they are on) is theirs alone to see: the Worker leaves it out for the others. */
+  hidesOwnSpending?: boolean;
   sortOrder: number;
 };
 
@@ -179,6 +181,7 @@ function toMember(row: Row): Member | null {
     name,
     // A deleted row is someone out of the album, as a left one is.
     userId: isText(row.user_id) && row.deleted_at == null ? row.user_id : null,
+    hidesOwnSpending: row.hide_own_spending === 1,
     sortOrder: typeof row.sort_order === "number" && Number.isFinite(row.sort_order) ? row.sort_order : 0,
   };
 }

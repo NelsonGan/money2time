@@ -3733,6 +3733,10 @@ const sv = {
       row: 'Förenkla gruppens skulder',
       info: 'Slår ihop skulderna i gruppen så att det blir färre betalningar. Ingen betalar eller får mer totalt.',
     },
+    own_spending: {
+      row: 'Dela mina egna utgifter',
+      info: 'Egna utgifter är de du har betalat där ingen annan är med. Stäng av för att hålla dem privata: Du ser dem fortfarande här, men inte de andra, och deras totaler utelämnar dem. Vem som är skyldig vem är detsamma. De andra behöver den senaste versionen av appen.',
+    },
     rates: {
       title: 'Växelkurser',
       info: 'Dina poster för gruppens notor räknas om till {{currency}} med dessa kurser. Ange din egen, till exempel kursen du växlade till; bara du ser den. Det någon är skyldig stannar i varje notas egen valuta.',

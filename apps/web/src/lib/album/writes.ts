@@ -121,6 +121,11 @@ export function renameRow(memberId: string, name: string): GroupRowWrite {
   return { table: "album_members", row: { id: memberId, name } };
 }
 
+/** Whether the user keeps their own spending in the album to themselves. */
+export function hideOwnSpendingRow(memberId: string, hide: boolean): GroupRowWrite {
+  return { table: "album_members", row: { id: memberId, hide_own_spending: hide ? 1 : 0 } };
+}
+
 /** The group's Simplify group debts setting, changed from the settings as read. */
 export function simplifyRow(group: Pick<Group, "album" | "settingsRev">, on: boolean): GroupRowWrite {
   return withBase({ table: "album_groups", row: { id: group.album.ledgerId, simplify_debts: on ? 1 : 0 } }, group.settingsRev);

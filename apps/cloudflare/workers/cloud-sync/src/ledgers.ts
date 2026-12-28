@@ -985,7 +985,10 @@ async function albumRead(
   if (since === stamp) return json({ unchanged: true, stamp });
   try {
     const db = hranaDb(ledger.db_url, await writerToken(env, ledger));
-    const [album, { rows, moneyRev }] = await Promise.all([view(env, ledger, role), readGroup(db)]);
+    const [album, { rows, moneyRev }] = await Promise.all([
+      view(env, ledger, role),
+      readGroup(db, user.id),
+    ]);
     return json({ album, userId: user.id, rows, moneyRev, stamp });
   } catch (error) {
     if (error instanceof Error && error.message.startsWith('ledger_access_chang')) {

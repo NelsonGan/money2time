@@ -2531,6 +2531,8 @@
       "newLink": "Ny lenke",
       "simplify": "Forenkle gruppens gjeld",
       "simplifyInfo": "Slår sammen gjelden i gruppen, så det blir færre betalinger. Ingen betaler eller får mer totalt.",
+      "ownSpending": "Del mine egne utgifter",
+      "ownSpendingInfo": "Dine egne utgifter er de du har betalt der ingen andre er med. Slå av for å holde dem private: Du ser dem fortsatt her, men de andre gjør det ikke, og totalene deres utelater dem. Hvem som skylder hvem, er det samme. De andre trenger nyeste versjon av appen.",
       "leave": "Forlat gruppe",
       "leaveTitle": "Forlate {name}?",
       "leaveBody": "Regningene dine blir værende i gruppen for de andre, og du kan ikke lenger endre den.",

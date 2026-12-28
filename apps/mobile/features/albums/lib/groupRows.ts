@@ -139,6 +139,11 @@ export function renameRow(memberId: string, name: string): GroupRowWrite {
   return { table: 'album_members', row: { id: memberId, name } };
 }
 
+/** Whether the user keeps their own spending in the album to themselves. */
+export function hideOwnSpendingRow(memberId: string, hide: boolean): GroupRowWrite {
+  return { table: 'album_members', row: { id: memberId, hide_own_spending: hide ? 1 : 0 } };
+}
+
 /** The group's settings: Simplify, the cover (null: removed). */
 export function settingsRow(
   groupId: string,

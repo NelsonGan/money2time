@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState, type FormEvent } from "react";
 
 import { cleanName, MAX_NAME, type Group, type Member } from "@/lib/album/group";
-import { renameRow, simplifyRow } from "@/lib/album/writes";
+import { hideOwnSpendingRow, renameRow, simplifyRow } from "@/lib/album/writes";
 
 import { useSite } from "./site";
 import { writeErrorKey, type AlbumActions } from "./album-screen";
@@ -14,7 +14,7 @@ import { Avatar, Button, Confirm, Icon, InfoTip, Sheet, Switch, personColor } fr
 /**
  * The album's People, as the app's page: the user (whose name the others see,
  * theirs to change), everyone who joined, Joined or Left; the owner's invite
- * link; Simplify group debts; and Leave. The owner can take someone out.
+ * link; Simplify group debts; Share my own spending; and Leave. The owner can take someone out.
  */
 export function PeopleSheet({ group, actions, onClose, onLeft }: { group: Group; actions: AlbumActions; onClose: () => void; onLeft: () => void }) {
   const t = useTranslations("album");
@@ -29,6 +29,15 @@ export function PeopleSheet({ group, actions, onClose, onLeft }: { group: Group;
     setBusy(true);
     try {
       await actions.write([simplifyRow(group, on)], "simplify");
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function shareOwnSpending(share: boolean) {
+    if (!self) return;
+    setBusy(true);
+    try {
+      await actions.write([hideOwnSpendingRow(self.id, !share)], "own_spending");
     } finally {
       setBusy(false);
     }
@@ -115,6 +124,16 @@ export function PeopleSheet({ group, actions, onClose, onLeft }: { group: Group;
           </span>
           <Switch checked={group.simplify} disabled={!group.selfId || busy} label={t("people.simplify")} onChange={(on) => void toggleSimplify(on)} />
         </div>
+
+        {self ? (
+          <div className="flex items-center justify-between gap-3 rounded-[22px] border border-border bg-card px-4 py-3">
+            <span className="flex items-center gap-1 text-[15px] font-bold">
+              {t("people.ownSpending")}
+              <InfoTip label={t("people.ownSpending")} text={t("people.ownSpendingInfo")} />
+            </span>
+            <Switch checked={!self.hidesOwnSpending} disabled={busy} label={t("people.ownSpending")} onChange={(on) => void shareOwnSpending(on)} />
+          </div>
+        ) : null}
 
         {!owner && group.selfId ? (
           <Button tone="danger" className="w-full" onClick={() => setConfirm({ kind: "leave" })}>

@@ -3740,6 +3740,10 @@ const tr = {
       row: 'Grup borçlarını sadeleştir',
       info: 'Gruptaki borçları birleştirir, böylece daha az ödeme yapılır. Kimse toplamda daha fazla ödemez veya almaz.',
     },
+    own_spending: {
+      row: 'Kendi harcamalarımı paylaş',
+      info: 'Kendi harcamaların, senin ödediğin ve başka kimsenin dahil olmadığı harcamalardır. Gizli tutmak için kapat: Sen burada görmeye devam edersin, diğerleri görmez ve onların toplamlarına dahil olmaz. Kimin kime borçlu olduğu değişmez. Diğerlerinde uygulamanın en son sürümü olmalı.',
+    },
     rates: {
       title: 'Döviz kurları',
       info: 'Bu grubun faturalarına ait kayıtların bu kurlarla {{currency}} cinsine çevrilir. Para bozdurduğun kur gibi kendi kurunu belirle; yalnızca sen görürsün. Kimin ne kadar borçlu olduğu her faturanın kendi para biriminde kalır.',

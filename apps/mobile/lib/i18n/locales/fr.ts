@@ -3772,6 +3772,10 @@ const fr = {
       row: 'Simplifier les dettes du groupe',
       info: 'Regroupe les dettes du groupe pour qu’il y ait moins de paiements à faire. Personne ne paie ni ne reçoit plus au total.',
     },
+    own_spending: {
+      row: 'Partager mes propres dépenses',
+      info: 'Vos propres dépenses sont celles que vous avez payées sans que personne d’autre y participe. Désactivez pour les garder privées : vous les voyez toujours ici, mais pas les autres, et leurs totaux ne les comptent pas. Qui doit à qui ne change pas. Les autres ont besoin de la dernière version de l’app.',
+    },
     rates: {
       title: 'Taux de change',
       info: "Vos entrées pour les dépenses de ce groupe sont converties en {{currency}} à ces taux. Fixez le vôtre, comme le taux auquel vous avez changé de l'argent ; vous seul le voyez. Ce que chacun doit reste dans la devise de chaque dépense.",

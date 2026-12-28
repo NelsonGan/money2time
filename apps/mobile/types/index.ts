@@ -953,6 +953,8 @@ export interface AlbumMember {
   name: string;
   /** The Cloud Sync account of someone who joined; null is a placeholder. */
   userId: string | null;
+  /** Their own spending (bills only they are on) is theirs alone to see (`privateSpending`). */
+  hidesOwnSpending?: boolean;
   sortOrder: number;
   createdAt: string;
   updatedAt: string;

@@ -30,6 +30,7 @@ import {
   type Row,
   selfOf,
   type StoredRow,
+  visibleRows,
   type WriteRequest,
 } from './groupPlan.generated';
 import { json } from './http';
@@ -181,9 +182,14 @@ interface GroupRow {
  * the stamp read first (a change landing meanwhile makes a payment stale,
  * never let through). The website checks every row again, as a phone does
  * (`toAlbumMember` and the rest): a member can write anything the rules
- * allow, so nothing here is trusted for more than its shape.
+ * allow, so nothing here is trusted for more than its shape. What another
+ * member keeps to themselves (`visibleRows`) never leaves the Worker; the money
+ * stamp still counts it, as every write is checked against all of the rows.
  */
-export async function readGroup(db: GroupDb): Promise<{ rows: GroupRow[]; moneyRev: string }> {
+export async function readGroup(
+  db: GroupDb,
+  userId: string,
+): Promise<{ rows: GroupRow[]; moneyRev: string }> {
   const groupRowsSql = `SELECT table_name, row_id, data, rev FROM sync_rows
             WHERE table_name IN ('album_members', 'album_expenses', 'album_settlements', 'album_groups',
               'album_categories')
@@ -248,7 +254,7 @@ export async function readGroup(db: GroupDb): Promise<{ rows: GroupRow[]; moneyR
       // A row that is not JSON is passed over, as a phone passes it over.
     }
   }
-  return { rows: out, moneyRev: await moneyRevOf(stamp) };
+  return { rows: visibleRows(out, userId), moneyRev: await moneyRevOf(stamp) };
 }
 
 /** The name the account goes by in the group, while it is in it; null when it is not. */

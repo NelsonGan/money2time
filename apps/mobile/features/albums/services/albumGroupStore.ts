@@ -3,7 +3,11 @@
 // React here: Cloud Sync calls it between syncs.
 
 import { deleteGroupRowsLocally } from '~/features/cloudSync/services/ledgerChannels';
-import { listAlbumShares, sharedLedgerFor } from '~/features/cloudSync/services/sharedLedgerStore';
+import {
+  listAlbumShares,
+  sharedAlbumFor,
+  sharedLedgerFor,
+} from '~/features/cloudSync/services/sharedLedgerStore';
 import { getSQLite } from '~/lib/db/client';
 import { DEFAULT_LEDGER_ID } from '~/lib/db/ledgerScope';
 import { I18n } from '~/lib/i18n';
@@ -16,7 +20,7 @@ import { nowIso } from '~/utils/id';
 import { DEFAULT_ALBUM_CATEGORY_LIST } from '../lib/albumCategories';
 import { cleanPersonName, selfMember } from '../lib/albumPeople';
 import { groupCurrenciesInUse } from '../lib/groupCurrencies';
-import { type AlbumCategoryDef, GROUP_COVER_PATH } from '../lib/groupPlan';
+import { type AlbumCategoryDef, GROUP_COVER_PATH, privateSpending } from '../lib/groupPlan';
 
 const cache = new Map<string, AlbumMember[]>();
 const expenseCache = new Map<string, AlbumExpense[]>();
@@ -86,15 +90,34 @@ export function listGroupMembers(groupId: string | null): AlbumMember[] {
   return members;
 }
 
+/** What the other members keep to themselves in a group (`privateSpending`), for this reader. */
+function hiddenHere(groupId: string) {
+  const members = albumGroupsRepository.listAllMembers(groupId);
+  const hiders = members.filter((member) => member.hidesOwnSpending).map((member) => member.id);
+  const paidOn = hiders.length
+    ? albumGroupsRepository
+        .listSettlements(groupId)
+        .flatMap((item) => (!item.deletedAt && item.expenseId ? [item.expenseId] : []))
+    : [];
+  const self = selfMember(members, sharedAlbumFor(groupId)?.userId);
+  return privateSpending(hiders, self?.id ?? null, new Set(paidOn));
+}
+
 /**
- * Every bill of a group, deleted ones too: a deleted bill's payments still
- * count in Balances (owed back). The same array until something changes.
+ * Every bill of a group the user may see, deleted ones too: a deleted bill's
+ * payments still count in Balances (owed back). What another member keeps to
+ * themselves is left out here, so no screen shows or counts it. The same array
+ * until something changes.
  */
 export function listGroupBills(groupId: string | null): AlbumExpense[] {
   if (!groupId) return NO_EXPENSES;
   const known = allBillsCache.get(groupId);
   if (known) return known;
-  const bills = unchanged(`bills:${groupId}`, albumGroupsRepository.listExpenses(groupId));
+  const hidden = hiddenHere(groupId);
+  const bills = unchanged(
+    `bills:${groupId}`,
+    albumGroupsRepository.listExpenses(groupId).filter((bill) => !hidden.hidesBill(bill)),
+  );
   allBillsCache.set(groupId, bills);
   return bills;
 }
@@ -125,12 +148,20 @@ export function listGroupSettlements(groupId: string | null): AlbumSettlement[] 
   return settlements;
 }
 
-/** A group's activity log, newest first. The same array until something changes. */
+/** A group's activity log, newest first, less what is private to others. The same array until something changes. */
 export function listGroupActivity(groupId: string | null): AlbumActivity[] {
   if (!groupId) return NO_ACTIVITY;
   const known = activityCache.get(groupId);
   if (known) return known;
-  const activity = unchanged(`activity:${groupId}`, albumGroupsRepository.listActivity(groupId));
+  const hidden = hiddenHere(groupId);
+  const activity = unchanged(
+    `activity:${groupId}`,
+    albumGroupsRepository.listActivity(groupId).flatMap((entry) => {
+      if (!entry.bill) return [entry];
+      const bill = hidden.shownCopies(entry.expenseId, entry.bill);
+      return bill ? [{ ...entry, bill }] : [];
+    }),
+  );
   activityCache.set(groupId, activity);
   return activity;
 }
@@ -358,8 +389,11 @@ export function myGroupsCurrencies(groupIds?: readonly string[]): string[] {
     const members = albumGroupsRepository.listAllMembers(share.ledgerId);
     if (!selfMember(members, share.userId)) continue;
     const memberIds = new Set(members.map((member) => member.id));
+    const hidden = hiddenHere(share.ledgerId);
     for (const code of groupCurrenciesInUse(
-      albumGroupsRepository.listExpenses(share.ledgerId, memberIds),
+      albumGroupsRepository
+        .listExpenses(share.ledgerId, memberIds)
+        .filter((bill) => !hidden.hidesBill(bill)),
       albumGroupsRepository.listSettlements(share.ledgerId, memberIds),
     )) {
       used.add(code);

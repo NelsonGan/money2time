@@ -3746,6 +3746,10 @@ const id = {
       row: 'Sederhanakan utang grup',
       info: 'Menggabungkan utang di grup agar pembayarannya lebih sedikit. Total yang dibayar atau diterima tiap orang tetap sama.',
     },
+    own_spending: {
+      row: 'Bagikan pengeluaran sendiri',
+      info: 'Pengeluaran sendiri adalah yang kamu bayar tanpa melibatkan orang lain. Matikan agar tetap pribadi: kamu masih melihatnya di sini, tetapi yang lain tidak, dan total mereka tidak menghitungnya. Siapa berutang kepada siapa tetap sama. Yang lain perlu versi terbaru aplikasi.',
+    },
     rates: {
       title: 'Kurs',
       info: 'Entri kamu untuk tagihan grup ini dikonversi ke {{currency}} dengan kurs ini. Atur kursmu sendiri, misalnya kurs saat kamu menukar uang; hanya kamu yang melihatnya. Utang siapa pun tetap dalam mata uang tiap tagihan.',
