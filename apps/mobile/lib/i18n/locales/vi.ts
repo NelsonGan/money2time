@@ -2279,7 +2279,6 @@ const vi = {
     week_strip_label: '7 ngày tới',
     this_month: 'Tháng này',
     calendar_design: 'Kiểu lịch',
-    design_spiral: 'Gáy xoắn',
     design_kuda: 'Kalendar Kuda',
     design_journal: 'Sổ tay',
     design_poster: 'Khối màu',

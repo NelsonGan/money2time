@@ -2281,7 +2281,6 @@ const ja = {
     week_strip_label: '今後7日間',
     this_month: '今月',
     calendar_design: 'カレンダーのデザイン',
-    design_spiral: 'リング',
     design_kuda: 'カレンダー・クダ',
     design_journal: 'ジャーナル',
     design_poster: 'カラーブロック',

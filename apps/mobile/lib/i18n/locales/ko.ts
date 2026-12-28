@@ -2265,7 +2265,6 @@ const ko = {
     week_strip_label: '다음 7일',
     this_month: '이번 달',
     calendar_design: '캘린더 디자인',
-    design_spiral: '스프링',
     design_kuda: '칼렌다르 쿠다',
     design_journal: '저널',
     design_poster: '컬러 블록',

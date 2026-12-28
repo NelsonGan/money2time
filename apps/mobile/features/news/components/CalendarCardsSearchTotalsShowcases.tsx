@@ -64,7 +64,7 @@ export function RecurringCalendarShowcase({ width }: ShowcaseProps) {
         />
       </View>
       <CalendarPreview
-        design="spiral"
+        design="poster"
         width={front}
         weekStartsOn={settings.weekStartsOn}
         isPrinted

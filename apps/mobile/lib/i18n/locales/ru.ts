@@ -2300,7 +2300,6 @@ const ru = {
     week_strip_label: 'Следующие 7 дней',
     this_month: 'В этом месяце',
     calendar_design: 'Вид календаря',
-    design_spiral: 'Спираль',
     design_kuda: 'Календар Куда',
     design_journal: 'Дневник',
     design_poster: 'Цветной блок',

@@ -2294,7 +2294,6 @@ const nb = {
     week_strip_label: 'Neste 7 dager',
     this_month: 'Denne måneden',
     calendar_design: 'Kalenderdesign',
-    design_spiral: 'Spiral',
     design_kuda: 'Kalendar Kuda',
     design_journal: 'Dagbok',
     design_poster: 'Fargeblokk',

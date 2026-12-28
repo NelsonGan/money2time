@@ -2261,7 +2261,6 @@ const th = {
     week_strip_label: '7 วันข้างหน้า',
     this_month: 'เดือนนี้',
     calendar_design: 'ดีไซน์ปฏิทิน',
-    design_spiral: 'ห่วงสปริง',
     design_kuda: 'ปฏิทินม้า',
     design_journal: 'สมุดบันทึก',
     design_poster: 'แถบสี',

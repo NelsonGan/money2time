@@ -2298,7 +2298,6 @@ const da = {
     week_strip_label: 'Næste 7 dage',
     this_month: 'Denne måned',
     calendar_design: 'Kalenderdesign',
-    design_spiral: 'Spiral',
     design_kuda: 'Kalendar Kuda',
     design_journal: 'Dagbog',
     design_poster: 'Farveblok',

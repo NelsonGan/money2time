@@ -2305,7 +2305,6 @@ const ms = {
     week_strip_label: '7 hari akan datang',
     this_month: 'Bulan ini',
     calendar_design: 'Reka bentuk kalendar',
-    design_spiral: 'Lingkaran',
     design_kuda: 'Kalendar Kuda',
     design_journal: 'Jurnal',
     design_poster: 'Blok warna',

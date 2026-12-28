@@ -2264,7 +2264,6 @@ const en = {
     week_strip_label: 'Next 7 days',
     this_month: 'This month',
     calendar_design: 'Calendar design',
-    design_spiral: 'Spiral',
     design_kuda: 'Kalendar Kuda',
     design_journal: 'Journal',
     design_poster: 'Color block',

@@ -195,10 +195,9 @@ export const INDEXED_SETTINGS: readonly IndexedSetting[] = [
     page: 'money',
     label: 'recurring.calendar_design',
     words: [
-      'recurring.design_spiral',
+      'recurring.design_poster',
       'recurring.design_kuda',
       'recurring.design_journal',
-      'recurring.design_poster',
       'recurring.design_graph',
       'recurring.design_midnight',
     ],

@@ -58,7 +58,7 @@ const baseSettings: UserSettings = {
   hideAccountBalances: false,
   hideNetAssets: false,
   highlightRecurringTransactions: false,
-  recurringCalendarDesign: 'spiral',
+  recurringCalendarDesign: 'poster',
   navTabsJson: null,
   moneyPagesJson: null,
   stayOnMoneyPage: false,

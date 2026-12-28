@@ -3026,6 +3026,35 @@ test('a sale the phone sends while an approved one is being saved is not sold tw
   cloud.close();
 });
 
+test('a calendar design the app no longer has reads as the one it shows instead', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  const table = 'settings';
+  const { recurring_calendar_design: design } = (await call('describe_data', { table })).fields;
+  assert.equal(design.default, 'poster');
+  assert.ok(!design.choices.includes('spiral'));
+
+  const read = async (input: object) =>
+    (await call('read_rows', { table, ...input })).rows.map(
+      (row: { data: Record<string, unknown> }) => row.data.recurring_calendar_design,
+    );
+  const fields = ['recurring_calendar_design'];
+  const where = (value: string) => ({ fields, where: { recurring_calendar_design: value } });
+  // Never set, still the removed one, and one the app has.
+  for (const [stored, shown] of [
+    [{}, 'poster'],
+    [{ recurring_calendar_design: 'spiral' }, 'poster'],
+    [{ recurring_calendar_design: 'kuda' }, 'kuda'],
+  ] as const) {
+    f.seed(table, 'primary', { currency_code: 'MYR', ...stored });
+    assert.deepEqual(await read({ fields }), [shown]);
+    assert.deepEqual(await read(where(shown)), [shown]);
+    assert.deepEqual(await read(where(shown === 'kuda' ? 'poster' : 'kuda')), []);
+    if ('recurring_calendar_design' in stored) assert.deepEqual(await read({}), [shown]);
+  }
+});
+
 test('an automatic price is only for what has one, and a wrong name is told the right one', async (t) => {
   const f = fixture();
   t.after(f.close);

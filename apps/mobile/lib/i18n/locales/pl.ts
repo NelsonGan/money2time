@@ -2303,7 +2303,6 @@ const pl = {
     week_strip_label: 'Następne 7 dni',
     this_month: 'W tym miesiącu',
     calendar_design: 'Wygląd kalendarza',
-    design_spiral: 'Spirala',
     design_kuda: 'Kalendar Kuda',
     design_journal: 'Dziennik',
     design_poster: 'Kolorowy pas',

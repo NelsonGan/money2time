@@ -8,15 +8,6 @@ export const SAMPLE_DAYS = [2, 6, 9, 14, 17, 22, 27] as const;
  * its own for every design, picked to read well at the size of a sticker.
  */
 export const SAMPLE_LOGOS: Record<RecurringCalendarDesign, readonly string[]> = {
-  spiral: [
-    'global/duolingo',
-    'global/youtube-premium',
-    'global/icloud',
-    'global/spotify',
-    'global/canva',
-    'global/netflix',
-    'global/strava',
-  ],
   // What a Malaysian home pays for.
   kuda: [
     'malaysia/astro',

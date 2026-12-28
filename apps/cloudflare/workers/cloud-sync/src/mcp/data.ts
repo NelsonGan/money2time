@@ -38,9 +38,19 @@ export function tableOf(value: unknown): Table {
   return value as Table;
 }
 const fieldsOf = (table: Table): Fields => schema[table].fields;
+/** Values the app no longer has, still stored on phones, and what it shows for them. */
+const replaced: Record<string, readonly [from: Value, to: Value]> = {
+  recurring_calendar_design: ['spiral', 'poster'],
+};
+function current<T>(field: string, value: T): T | Value {
+  const [from, to] = replaced[field] ?? [];
+  return to !== undefined && value === from ? to : value;
+}
 function visible(table: Table, data: Row): Row {
   return Object.fromEntries(
-    Object.entries(data).filter(([k]) => Object.hasOwn(fieldsOf(table), k)),
+    Object.entries(data)
+      .filter(([k]) => Object.hasOwn(fieldsOf(table), k))
+      .map(([k, value]) => [k, current(k, value)]),
   );
 }
 
@@ -80,7 +90,7 @@ export async function readRows(db: GroupDb, input: Input) {
   // A phone leaves out what was never set, so a field asked for by name says so:
   // null, or what the phone takes it as.
   const unset = (field: string, data: Row) =>
-    data[field] === undefined ? (fieldsOf(table)[field][2] ?? null) : data[field];
+    data[field] === undefined ? current(field, fieldsOf(table)[field][2] ?? null) : data[field];
   // Only the requested columns, plus id so each row can still be addressed.
   const pick = fields && new Set<string>(['id', ...(fields as string[])]);
   let sql = 'SELECT row_id,data,rev FROM sync_rows WHERE table_name=? AND row_id>?';
@@ -99,8 +109,13 @@ export async function readRows(db: GroupDb, input: Input) {
     );
     // As it reads: a phone leaves out what was never set.
     const fallback = fieldsOf(table)[column][2] ?? null;
-    sql += ' AND COALESCE(json_extract(data,?),?) IS ?';
-    args.push('$.' + column, fallback, value);
+    const stored = 'COALESCE(json_extract(data,?),?)';
+    args.push('$.' + column, fallback);
+    if (replaced[column]) {
+      sql += ` AND COALESCE(NULLIF(${stored},?),?) IS ?`;
+      args.push(...replaced[column]);
+    } else sql += ` AND ${stored} IS ?`;
+    args.push(value);
   }
   for (const [op, date] of [
     ['>=', fromDate],
@@ -180,7 +195,7 @@ const choices: Record<string, readonly Value[]> = {
   display_mode: ['money', 'time'],
   theme_mode: ['system', 'light', 'dark'],
   icon_style: ['clay', 'flat'],
-  recurring_calendar_design: ['spiral', 'kuda', 'journal', 'poster', 'graph', 'midnight'],
+  recurring_calendar_design: ['poster', 'kuda', 'journal', 'graph', 'midnight'],
   week_starts_on: [0, 1, 2, 3, 4, 5, 6],
   'exchange_rates.source': ['manual'],
 };
@@ -251,7 +266,8 @@ export function describe(table: Table) {
         {
           type,
           required,
-          default: table === 'exchange_rates' && name === 'source' ? 'manual' : fallback,
+          default:
+            table === 'exchange_rates' && name === 'source' ? 'manual' : current(name, fallback),
           managed: reserved.has(name),
           choices: options(table, name),
           references: references[name],

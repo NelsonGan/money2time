@@ -2205,7 +2205,6 @@ const zh = {
     week_strip_label: '未来 7 天',
     this_month: '本月',
     calendar_design: '日历样式',
-    design_spiral: '线圈',
     design_kuda: '跑马日历',
     design_journal: '手账',
     design_poster: '色块',
