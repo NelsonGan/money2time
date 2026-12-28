@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import {
   APNS_TIMEOUT_MS,
   invalidateProviderToken,
@@ -437,7 +440,7 @@ describe('live-earnings push window', () => {
     expect(updates.map((s) => s.args[0])).toEqual(['RM45.63']);
     expect(statements.filter((s) => s.sql.includes('DELETE'))).toHaveLength(1);
     // Only the write is made again, never the pushes.
-    expect(sent.filter((push) => push.priority === '10')).toHaveLength(1);
+    expect(sent).toHaveLength(TICKS_PER_WINDOW);
     warn.mockRestore();
   });
 
@@ -449,6 +452,91 @@ describe('live-earnings push window', () => {
     await expect(runWindow(store, credentials())).rejects.toThrow('Network connection lost');
 
     expect(batches()).toBe(3);
+    warn.mockRestore();
+  });
+
+  /**
+   * A window over a real database whose first closing batch lands but loses its
+   * answer. `beforeRetry` runs in the pause before the batch is made again.
+   */
+  async function runWithLostAnswer(beforeRetry: (db: DatabaseSync, at: number) => void) {
+    const db = new DatabaseSync(':memory:');
+    db.exec(
+      readFileSync(join(__dirname, '../../../cloudflare/d1/live-earnings/schema.sql'), 'utf8'),
+    );
+    register(db, START);
+    const store: SessionStore = {
+      prepare: (sql) => ({
+        bind: (...args) => ({
+          all: async <T>() => ({
+            results: db.prepare(sql).all(...(args as SQLInputValue[])) as T[],
+          }),
+          run: async () => db.prepare(sql).run(...(args as SQLInputValue[])),
+        }),
+      }),
+      async batch(bound) {
+        for (const statement of bound) await statement.run();
+        batches += 1;
+        if (batches === 1) throw new Error('D1_ERROR: Network connection lost.');
+      },
+    };
+    let batches = 0;
+    let clock = NOW;
+    const pauses: number[] = [];
+    await runPushWindow({
+      store,
+      credentials: credentials(),
+      startedAt: NOW,
+      now: () => clock,
+      sleep: async (ms) => {
+        clock += ms;
+        if (batches === 0) return;
+        pauses.push(ms);
+        beforeRetry(db, clock);
+      },
+    });
+    expect(batches).toBe(2);
+    expect(pauses).toEqual([1_000]);
+    return db.prepare('SELECT last_pushed_text, updated_at FROM live_activity_sessions').all();
+  }
+
+  function register(db: DatabaseSync, at: number) {
+    const { push_token, app_user_id, environment, started_at, ends_at } = row();
+    db.prepare('INSERT INTO live_activity_sessions VALUES (?, ?, ?, ?, ?, 45, ?, NULL, ?, ?)').run(
+      push_token,
+      app_user_id,
+      environment,
+      started_at,
+      ends_at,
+      'RM',
+      at,
+      at,
+    );
+  }
+
+  it('leaves a card registered again before the retry alone', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    stubApns(400, 'BadDeviceToken');
+    let registeredAt = 0;
+    const rows = await runWithLostAnswer((db, at) => {
+      registeredAt = at;
+      register(db, at);
+    });
+
+    expect(rows).toEqual([{ last_pushed_text: null, updated_at: registeredAt }]);
+    warn.mockRestore();
+  });
+
+  it('leaves what a newer window saved before the retry alone', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    stubApns();
+    const rows = await runWithLostAnswer((db, at) => {
+      db.prepare(
+        "UPDATE live_activity_sessions SET last_pushed_text = 'newer', updated_at = ?",
+      ).run(at);
+    });
+
+    expect(rows).toEqual([expect.objectContaining({ last_pushed_text: 'newer' })]);
     warn.mockRestore();
   });
 

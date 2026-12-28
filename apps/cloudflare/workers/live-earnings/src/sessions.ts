@@ -236,8 +236,8 @@ export async function runPushWindow(deps: PushWindowDeps): Promise<void> {
 /**
  * The window's writes, made again when D1 drops them: without them a finished
  * or dead card keeps its row, and the next window pushes to it once more.
- * Each write sets or deletes by push token, so a batch that did land before the
- * connection went is safe to repeat.
+ * The batch may have landed before the connection went, so its writes leave
+ * alone any row written since: a card registered again, or a newer window's text.
  */
 async function writeWindow(
   { store, sleep }: PushWindowDeps,
@@ -377,7 +377,8 @@ function persist(
     .map((row) =>
       store
         .prepare(
-          'UPDATE live_activity_sessions SET last_pushed_text = ?1, updated_at = ?2 WHERE push_token = ?3',
+          `UPDATE live_activity_sessions SET last_pushed_text = ?1, updated_at = ?2
+            WHERE push_token = ?3 AND updated_at < ?2`,
         )
         .bind(pushedText.get(row.push_token), at, row.push_token),
     );
@@ -392,7 +393,7 @@ function prune(store: SessionStore, at: number, doomed: string[]): BoundStatemen
     .prepare(
       `DELETE FROM live_activity_sessions
         WHERE ends_at <= ?1
-           OR push_token IN (SELECT value FROM json_each(?2))`,
+           OR (updated_at < ?3 AND push_token IN (SELECT value FROM json_each(?2)))`,
     )
-    .bind(at - REAP_GRACE_MS, JSON.stringify(doomed));
+    .bind(at - REAP_GRACE_MS, JSON.stringify(doomed), at);
 }
