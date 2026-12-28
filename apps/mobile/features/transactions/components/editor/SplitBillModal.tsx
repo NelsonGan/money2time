@@ -2205,6 +2205,7 @@ export function SplitBillModal({
       </ThemeModal>
 
       <AccountPickerSheet
+        forTransfer={!groupMembers}
         visible={accountPickerSplit !== null}
         onClose={() => setAccountPickerForKey(null)}
         accounts={accounts}

@@ -1,4 +1,5 @@
 import type { SplitDraftInput } from '~/context/AppContext';
+import { withoutBillAmount } from '~/features/transactions/lib/splitPayments';
 import { I18n } from '~/lib/i18n';
 import type { CreateTransactionInput } from '~/lib/repositories/transactionsRepository';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
@@ -63,8 +64,11 @@ export const splitApply: ApplyModule = {
         for (const paid of markPaid) {
           app.markSplitPaid(paid.id, { paybackAccountId: paid.paybackAccountId });
         }
-        for (const splitId of payload.markUnpaid as string[]) app.markSplitUnpaid(splitId);
-        const input = payload.input as Partial<CreateTransactionInput>;
+        const undone = (payload.markUnpaid as string[]).map((splitId) =>
+          app.markSplitUnpaid(splitId),
+        );
+        const saved = payload.input as Partial<CreateTransactionInput>;
+        const input = undone.includes(false) ? withoutBillAmount(saved) : saved;
         if (Object.keys(input).length) app.updateTransaction(id, input);
         trackReimbursable(input as Record<string, unknown>);
         return;

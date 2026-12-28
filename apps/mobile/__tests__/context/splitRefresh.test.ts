@@ -1,8 +1,10 @@
 import type * as AppContextModule from '~/context/AppContext';
+import { holdingPosition } from '~/features/investments/lib/investmentMath';
 import { getDb, getSQLite } from '~/lib/db/client';
 import { accountsRepository } from '~/lib/repositories/accountsRepository';
 import { albumsRepository } from '~/lib/repositories/albumsRepository';
 import { exchangeRatesRepository } from '~/lib/repositories/exchangeRatesRepository';
+import { investmentsRepository } from '~/lib/repositories/investmentsRepository';
 import { transactionSplitsRepository } from '~/lib/repositories/transactionSplitsRepository';
 import {
   type CreateTransactionInput,
@@ -739,4 +741,122 @@ it.each(SEEDS)('any sequence of taps ends as a reload would show it (seed %i)', 
   }
   settle();
   expectSameAsReload();
+});
+
+describe('a payback into an investment tracked by its worth', () => {
+  /** TNG GO+, holding 1,000. */
+  const addFund = () => {
+    const accountId = accountsRepository.create({
+      name: 'GO+',
+      type: 'investment',
+      currency: 'MYR',
+      includeInTotals: true,
+      startingBalance: 0,
+    });
+    getSQLite().withTransactionSync(() => {
+      investmentsRepository.insertHolding(
+        {
+          accountId,
+          kind: 'savings',
+          name: 'GO+',
+          symbol: null,
+          logoId: null,
+          unit: 'value',
+          currency: 'MYR',
+          assetId: null,
+          priceSource: 'manual',
+        },
+        true,
+        {
+          trade: {
+            type: 'buy',
+            date: '2026-12-01',
+            quantity: 1000,
+            price: 1,
+            fee: 0,
+            cashAmount: null,
+            transfer: null,
+          },
+          price: null,
+          priceDate: '2026-12-01',
+        },
+      );
+    });
+    return accountId;
+  };
+  /** What the fund holds and the cash beside it, as stored; and what is on screen of it. */
+  const fund = (accountId: string) => {
+    const holding = investmentsRepository.listHoldings().find((h) => h.accountId === accountId)!;
+    const stored = investmentsRepository.listEntries([holding]);
+    const shown = app().investmentEntries.filter((entry) => entry.holdingId === holding.id);
+    expect(shown.map(({ id }) => id).sort()).toEqual(stored.map(({ id }) => id).sort());
+    const { balance } = accountsRepository.getBalances().find((b) => b.accountId === accountId)!;
+    return {
+      value: holdingPosition(holding, stored).value,
+      cash: balance + investmentsRepository.cashDelta(accountId),
+    };
+  };
+
+  it('adds the whole share, and takes it back out on undo', () => {
+    const go = addFund();
+    const bill = addBill();
+    const { id } = friendRow(bill);
+    app().markSplitPaid(id, { paybackAccountId: go });
+    settle();
+    expect(fund(go)).toEqual({ value: 1030, cash: 0 });
+    app().markSplitUnpaid(id);
+    settle();
+    expect(fund(go)).toEqual({ value: 1000, cash: 0 });
+    expectSameAsReload();
+  });
+
+  it('adds a part payment, and takes it out when the share is removed', () => {
+    const go = addFund();
+    const bill = addBill();
+    app().recordSplitPayment(friendRow(bill).id, 12.5, { paybackAccountId: go });
+    settle();
+    expect(fund(go)).toEqual({ value: 1012.5, cash: 0 });
+    app().deleteSplit(splitsOf(bill).find((split) => split.paidAt)!.id);
+    settle();
+    expect(fund(go)).toEqual({ value: 1000, cash: 0 });
+  });
+
+  it('adds what a friend had already paid when the bill was saved', () => {
+    const go = addFund();
+    addBill([
+      friend('Ana', 30, {
+        paybackAccountId: go,
+        paid: { paidAt: '2026-12-10T00:00:00.000Z', paidTransactionId: null },
+      }),
+      friend('Ben', 30),
+    ]);
+    expect(fund(go)).toEqual({ value: 1030, cash: 0 });
+  });
+
+  it('keeps the payback when its money was taken out since, and says why', () => {
+    const go = addFund();
+    const bill = addBill();
+    const { id } = friendRow(bill);
+    app().markSplitPaid(id, { paybackAccountId: go });
+    settle();
+    app().createTransaction(
+      expense(1020, {
+        // The day the payback came in, after it.
+        date: '2026-12-25',
+        type: 'transfer',
+        accountId: null,
+        fromAccountId: go,
+        toAccountId: 'cash',
+      }),
+    );
+    settle();
+    expect(fund(go)).toEqual({ value: 10, cash: 0 });
+    // As saving a bill does: told of the refusal, it leaves the amount alone.
+    expect(app().markSplitUnpaid(id)).toBe(false);
+    settle();
+    expect(row(bill)?.amount).toBe(60);
+    expectSameAsReload();
+    expect(fund(go)).toEqual({ value: 10, cash: 0 });
+    expect(splitsOf(bill).find((split) => split.id === id)?.paidAt).toBeTruthy();
+  });
 });

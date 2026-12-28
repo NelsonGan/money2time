@@ -41,6 +41,8 @@ export interface SettleUpConfirmContent {
   /** A muted line under the amount (how a net came about, or the bill); null to omit. */
   detail?: string | null;
   confirmLabel: string;
+  /** Money only comes in, on the user's own bills: it can go to an investment too. */
+  canInvest?: boolean;
 }
 
 interface SettleUpConfirmSheetProps {
@@ -118,6 +120,7 @@ export function SettleUpConfirmSheet({ content, onClose, onConfirm }: SettleUpCo
       overlay={
         <AccountPickerSheet
           overlay
+          forTransfer={content?.canInvest}
           visible={pickerOpen}
           onClose={() => setPickerOpen(false)}
           accounts={accounts}

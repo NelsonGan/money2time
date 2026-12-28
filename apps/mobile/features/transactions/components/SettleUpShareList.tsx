@@ -267,6 +267,7 @@ export function SettleUpShareList<T extends SettleUpShare>({
                   currency: share.currency,
                   paybackAccountId: share.paybackAccountId,
                   billHasAccount: share.billHasAccount !== false,
+                  canInvest: canRemove,
                 });
               }}
               hitSlop={8}
@@ -340,6 +341,8 @@ export function SettleUpShareList<T extends SettleUpShare>({
       </View>
 
       <AccountPickerSheet
+        // The user's own bill, not a shared album's.
+        forTransfer={canRemove}
         visible={pickerShare !== null}
         onClose={() => setPickerShare(null)}
         accounts={accounts}

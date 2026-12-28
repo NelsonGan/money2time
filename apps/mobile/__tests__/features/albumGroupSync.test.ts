@@ -41,8 +41,10 @@ import { aggregateSettleUpByPerson } from '~/features/transactions/lib/settleUp'
 import { owedToPayer } from '~/features/transactions/lib/splitPayer';
 import { getDb, getSQLite } from '~/lib/db/client';
 import { DEFAULT_LEDGER_ID, setActiveLedgerId } from '~/lib/db/ledgerScope';
+import { accountsRepository } from '~/lib/repositories/accountsRepository';
 import { albumGroupsRepository } from '~/lib/repositories/albumGroupsRepository';
 import { albumsRepository } from '~/lib/repositories/albumsRepository';
+import { investmentsRepository } from '~/lib/repositories/investmentsRepository';
 import { transactionSplitsRepository } from '~/lib/repositories/transactionSplitsRepository';
 import { transactionsRepository } from '~/lib/repositories/transactionsRepository';
 
@@ -539,6 +541,63 @@ describe('a bill the user paid', () => {
     // Projected again without the hint, the row's own account stands.
     expect(projectGroup(GROUP, env)).toBe(false);
   });
+});
+
+it('a payback into an investment tracked by its worth is money added to it, until undone', () => {
+  const go = accountsRepository.create({
+    name: 'GO+',
+    type: 'investment',
+    currency: 'MYR',
+    includeInTotals: true,
+    startingBalance: 0,
+  });
+  getSQLite().withTransactionSync(() => {
+    investmentsRepository.insertHolding(
+      {
+        accountId: go,
+        kind: 'savings',
+        name: 'GO+',
+        symbol: null,
+        logoId: null,
+        unit: 'value',
+        currency: 'MYR',
+        assetId: null,
+        priceSource: 'manual',
+      },
+      true,
+      {
+        trade: {
+          type: 'buy',
+          date: '2026-11-01',
+          quantity: 1000,
+          price: 1,
+          fee: 0,
+          cashAmount: null,
+          transfer: null,
+        },
+        price: null,
+        priceDate: '2026-11-01',
+      },
+    );
+  });
+  const added = () =>
+    investmentsRepository
+      .listEntries(investmentsRepository.listHoldings())
+      .filter(({ transactionId }) => transactionId)
+      .map(({ type, quantity, transactionId }) => [type, quantity, transactionId]);
+  addBill('dinner', 'me');
+  pay('s1', 'dinner', 'aisha', 'me', 10, '2026-11-13T08:00:00.000Z');
+  projectGroup(GROUP, env, { hints: { accounts: new Map([['s1', go]]) } });
+  expect(added()).toEqual([['buy', 10, 'dinner:t:s1']]);
+  // The account's own currency is another: what really arrived is set by hand.
+  const dollars = { ...env, currencyOf: (id: string) => (id === 'cash' ? 'USD' : 'MYR') };
+  projectGroup(GROUP, dollars);
+  expect(setPaymentAccountAmount(GROUP, 'me', ['s1'], 12)).toBe(true);
+  expect(added()).toEqual([['buy', 12, 'dinner:t:s1']]);
+
+  groupRows.softDeleteSettlement(GROUP, 's1');
+  projectGroup(GROUP, env);
+  expect(added()).toEqual([]);
 });
 
 describe('a payback in another currency than "paid to"', () => {

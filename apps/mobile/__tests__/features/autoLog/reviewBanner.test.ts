@@ -1,24 +1,26 @@
-import { isReviewBannerVisible } from '~/features/autoLog/lib/presentation';
+import { sortedSummary } from '~/features/autoLog/lib/presentation';
+import type { NotificationScanHistoryEntry } from '~/services/notificationScanHistory';
 
-describe('isReviewBannerVisible', () => {
-  it('hides with nothing to show', () => {
-    expect(isReviewBannerVisible(0, [], [], null)).toBe(false);
+const entry = (id: string, more: Partial<NotificationScanHistoryEntry> = {}) =>
+  ({ id, text: '', result: 'expense', ...more }) as NotificationScanHistoryEntry;
+const half = (id: string, withId: string) =>
+  entry(id, { transactionId: 't', transfer: { withId, pairedAt: '2026-12-28T00:00:00.000Z' } });
+
+// Translations are stubbed: a label reads as its key.
+const LOGGED = 'payment_alerts.ai_logged_count';
+const IGNORED = 'payment_alerts.ai_ignored_count';
+
+describe('sortedSummary', () => {
+  it('says what was logged and ignored, and leaves out what did not happen', () => {
+    expect(sortedSummary([entry('a'), entry('b', { result: 'income' })])).toBe(LOGGED);
+    expect(sortedSummary([entry('a'), entry('b', { result: 'none' })])).toBe(
+      `${LOGGED} · ${IGNORED}`,
+    );
   });
 
-  it('shows pending items and auto-review results', () => {
-    expect(isReviewBannerVisible(0, ['a'], [], null)).toBe(true);
-    expect(isReviewBannerVisible(0, [], ['b'], null)).toBe(true);
-  });
-
-  it('stays hidden for what X cleared', () => {
-    expect(isReviewBannerVisible(0, ['a'], ['b'], new Set(['a', 'b']))).toBe(false);
-  });
-
-  it('comes back for a notification that arrived after X', () => {
-    expect(isReviewBannerVisible(0, ['a', 'c'], [], new Set(['a']))).toBe(true);
-  });
-
-  it('always shows a review run in progress', () => {
-    expect(isReviewBannerVisible(2, [], [], new Set(['a']))).toBe(true);
+  it('counts the two notifications of a transfer as one', () => {
+    expect(sortedSummary([half('a', 'b'), half('b', 'a')])).toBe(
+      'payment_alerts.ai_transfer_count_one',
+    );
   });
 });

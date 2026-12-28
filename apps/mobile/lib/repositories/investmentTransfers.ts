@@ -140,6 +140,32 @@ export function changeTransfers(transactionIds: readonly string[], change: () =>
 }
 
 /**
+ * Deletes transfers and what they did to investments, whatever is left there:
+ * a shared group's payment undone on another phone cannot be refused here.
+ */
+export function deleteTransfers(ids: string[]): void {
+  const linked = holdingsLinkedTo(ids);
+  transactionsRepository.softDeleteMany(ids);
+  if (linked.length > 0) investmentsRepository.settleMoves(linked, nowIso());
+}
+
+/** Why a transfer cannot be deleted now (its money was taken out since), else null. Changes nothing. */
+export function deleteRefusal(id: string): InvestmentRefusedError | null {
+  if (holdingsLinkedTo([id]).length === 0) return null;
+  const fits = new Error('fits');
+  try {
+    getSQLite().withTransactionSync(() => {
+      changeTransfers([id], () => transactionsRepository.softDelete(id));
+      throw fits;
+    });
+  } catch (error) {
+    if (error instanceof InvestmentRefusedError) return error;
+    if (error !== fits) throw error;
+  }
+  return null;
+}
+
+/**
  * Makes the investments on either side of a transfer follow it. One that takes
  * out more than there is is refused; a recurring one, with nobody to tell,
  * takes what there is (`capped`) and the rest shows as cash owed. Returns

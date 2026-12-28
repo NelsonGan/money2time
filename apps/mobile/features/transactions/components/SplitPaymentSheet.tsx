@@ -21,6 +21,8 @@ export interface SplitPaymentTarget {
    * user back by default.
    */
   direction?: 'receive' | 'pay';
+  /** A friend's payback on the user's own bill: it can go to an investment too. */
+  canInvest?: boolean;
 }
 
 interface SplitPaymentSheetProps {
@@ -44,6 +46,7 @@ export function SplitPaymentSheet({ target, onClose, onRecord }: SplitPaymentShe
         accountId: target.paybackAccountId,
         hasAccount: target.billHasAccount !== false,
         direction: target.direction,
+        canInvest: target.canInvest,
       },
     [target],
   );

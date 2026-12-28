@@ -5,6 +5,8 @@ import { accountsRepository } from '~/lib/repositories/accountsRepository';
 import { investmentsRepository } from '~/lib/repositories/investmentsRepository';
 import {
   changeTransfers,
+  deleteRefusal,
+  deleteTransfers,
   mostToTransferOut,
   restoreLostTransferLines,
   settleInvestmentTransfer,
@@ -614,6 +616,23 @@ it.each([0, 9])('catches up on a withdrawal after its deposits, with %i more due
   monthly(bank, kdi, '2026-10-05');
   recurringRulesRepository.runDueTransactions('2026-12-10');
   recurringRulesRepository.runDueTransactions('2026-12-10');
+  expect(state(kdi)).toEqual({ value: 1000, invested: 1000, gain: 0, cash: 0 });
+  expect(bankBalance()).toBe(5000);
+});
+
+it('says a transfer cannot go when its money was taken out since, and changes nothing', () => {
+  move(bank, kdi, 200);
+  expect(deleteRefusal('t1')).toBeNull();
+  expect(state(kdi).value).toBe(1200);
+  move(kdi, bank, 1100, 't2');
+  expect(deleteRefusal('t1')).toBeInstanceOf(Error);
+  expect(state(kdi)).toMatchObject({ value: 100, cash: 0 });
+  expect(transactionsRepository.getById('t1')).toBeTruthy();
+});
+
+it('takes what a deleted transfer added with it', () => {
+  move(bank, kdi, 200);
+  getSQLite().withTransactionSync(() => deleteTransfers(['t1']));
   expect(state(kdi)).toEqual({ value: 1000, invested: 1000, gain: 0, cash: 0 });
   expect(bankBalance()).toBe(5000);
 });

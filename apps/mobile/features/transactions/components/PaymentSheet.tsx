@@ -41,6 +41,8 @@ export interface PaymentTarget {
   hasAccount?: boolean;
   /** `pay` when the money leaves the user's account. Coming in by default. */
   direction?: 'receive' | 'pay';
+  /** The money can go to an investment account too. */
+  canInvest?: boolean;
   /** Offers the day it was paid, today at first. */
   pickDate?: boolean;
   /**
@@ -137,6 +139,7 @@ export function PaymentSheet({ target, onClose, onRecord }: PaymentSheetProps) {
         <>
           <AccountPickerSheet
             overlay
+            forTransfer={target?.canInvest}
             visible={picker === 'account'}
             onClose={() => setPicker(null)}
             accounts={accounts}
