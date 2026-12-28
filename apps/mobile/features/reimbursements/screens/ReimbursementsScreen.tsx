@@ -115,7 +115,11 @@ export function ReimbursementsScreen({ onBack, onOpenSettings }: ReimbursementsS
   const [tickedIds, setTickedIds] = useState<ReadonlySet<string>>(() => new Set());
   // Claims paid in parts whose payments are shown.
   const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(() => new Set());
-  const [paying, setPaying] = useState<PaymentTarget | null>(null);
+  // The claims are kept as the sheet opened on them: one settled elsewhere
+  // meanwhile is skipped when the payment is recorded.
+  const [paying, setPaying] = useState<
+    (PaymentTarget & { claims: { id: string; date: string; left: number }[] }) | null
+  >(null);
 
   // Read from what is pending, so a claim settled or deleted elsewhere
   // (another phone, the dashboard) stops counting.
@@ -170,15 +174,19 @@ export function ReimbursementsScreen({ onBack, onOpenSettings }: ReimbursementsS
       accountId: shared ?? pickPaybackAccountId(accounts, settings.defaultPaybackAccountId),
       pickDate: true,
       wholeAmountText: oneCurrency ? undefined : tickedText,
+      claims: ticked.map((claim) => ({ id: claim.id, date: claim.date, left: claim.amount })),
     });
   };
 
   const handleRecord = ({ amount, accountId, date }: PaymentResult) => {
-    const claims = ticked.map((claim) => ({ id: claim.id, date: claim.date, left: claim.amount }));
-    const parts =
-      tickedTotals.length === 1
-        ? shareOutPayment(claims, amount)
-        : claims.map(({ id, left }) => ({ id, amount: left }));
+    if (!paying) return;
+    if (!accountId) {
+      Alert.alert(I18n.t('reimbursements.no_account'));
+      return;
+    }
+    const parts = paying.wholeAmountText
+      ? paying.claims.map(({ id, left }) => ({ id, amount: left }))
+      : shareOutPayment(paying.claims, amount);
     setPaying(null);
     setTickedIds(new Set());
     if (parts) recordReimbursements(parts, { accountId, date });
@@ -281,7 +289,9 @@ export function ReimbursementsScreen({ onBack, onOpenSettings }: ReimbursementsS
     const open = inParts && expandedIds.has(transaction.id);
     const Chevron = open ? ChevronUp : ChevronDown;
     const lastPaid = formatDayHeaderParts(
-      dayKeyFromIsoLocal(payments[payments.length - 1]?.date ?? transaction.date),
+      dayKeyFromIsoLocal(
+        payments[payments.length - 1]?.date ?? transaction.reimbursedAt ?? transaction.date,
+      ),
       settings.locale,
     ).dateLabel;
     const caption = inParts

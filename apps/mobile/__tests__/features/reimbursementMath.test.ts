@@ -20,6 +20,7 @@ function expense(overrides: Partial<Row> = {}): Row {
     type: 'expense',
     date: '2026-08-01T00:00:00.000Z',
     amount: 100,
+    currency: 'MYR',
     reportingAmount: 100,
     ...NO_REIMBURSEMENT,
     deletedAt: null,
@@ -32,6 +33,7 @@ interface Row {
   type: string;
   date: string;
   amount: number;
+  currency: string;
   reportingAmount: number | null;
   reimbursable: boolean;
   reimbursedAt: string | null;
@@ -284,6 +286,19 @@ describe('money paid back in parts', () => {
     expect(amounts(30, true)).toEqual([[30], ['b'], true]);
     expect(amounts(120, false)).toEqual([[40, 60], [], false]);
     expect(amounts(100, false)).toEqual([[40, 60], [], true]);
+  });
+
+  // Two phones that each recorded a part offline never stamp `reimbursedAt`.
+  it('lists a claim its parts cover as paid back', () => {
+    const part = (id: string, amount: number) =>
+      expense({ id, type: 'income', amount, reimbursementOfId: 'claim' });
+    const claim = expense({ id: 'claim', reimbursable: true, reimbursementTransactionId: 'b' });
+    const covered = [claim, part('a', 60), part('b', 40)];
+    expect(bucketReimbursements(covered)).toEqual({ pending: [], settled: [claim] });
+    expect(countPendingReimbursements(covered)).toBe(0);
+    const open = [claim, part('a', 60)];
+    expect(bucketReimbursements(open)).toEqual({ pending: [claim], settled: [] });
+    expect(countPendingReimbursements(open)).toBe(1);
   });
 
   it('leaves what is still owed on a pending claim', () => {

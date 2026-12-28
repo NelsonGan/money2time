@@ -846,13 +846,25 @@ class TransactionsRepository {
   }
 
   /** The live money-back rows of an expense, oldest first. */
-  refundsOf(expenseId: string): { id: string; amount: number }[] {
+  refundsOf(expenseId: string): {
+    id: string;
+    amount: number;
+    currency: string;
+    accountId: string | null;
+    accountAmount: number | null;
+  }[] {
     return rawRows(
-      `SELECT id, amount FROM transactions
+      `SELECT id, amount, currency, account_id, account_amount FROM transactions
         WHERE type = 'income' AND reimbursement_of_id = ? AND deleted_at IS NULL
         ORDER BY created_at, rowid`,
       [expenseId],
-    ).map(([id, amount]) => ({ id: id as string, amount: amount as number }));
+    ).map(([id, amount, currency, accountId, accountAmount]) => ({
+      id: id as string,
+      amount: amount as number,
+      currency: currency as string,
+      accountId: (accountId as string | null) ?? null,
+      accountAmount: (accountAmount as number | null) ?? null,
+    }));
   }
 
   /** The live fee rows charged on `ids`, which {@link softDeleteMany} deletes with them. */

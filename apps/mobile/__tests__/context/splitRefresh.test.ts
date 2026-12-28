@@ -503,6 +503,43 @@ describe('money paid back in parts', () => {
     expectSameAsReload();
   });
 
+  it('leaves a part moved to another currency alone when the expense is saved again', () => {
+    const id = claim(100);
+    pay([{ id, amount: 40 }]);
+    app().updateTransaction(refundsOf(id)[0].id, { amount: 10, currency: 'USD' });
+    settle();
+    app().updateTransaction(id, { amount: 90, currency: 'MYR' });
+    settle();
+    expect(refundsOf(id)).toEqual([expect.objectContaining({ amount: 10, currency: 'USD' })]);
+    app().markTransactionReimbursed(id, { accountId: 'cash' });
+    settle();
+    const last = refundsOf(id).find((tx) => tx.currency === 'MYR');
+    expect([last?.amount, last?.reportingAmount]).toEqual([90, 90]);
+    expectSameAsReload();
+  });
+
+  it('moves what a payment put into its account with the expense', () => {
+    const id = claim(100);
+    app().recordReimbursements([{ id, amount: 100 }], { accountId: 'usd' });
+    settle();
+    const before = refundsOf(id)[0].accountAmount!;
+    app().updateTransaction(id, { amount: 50 });
+    settle();
+    expect(refundsOf(id)[0].accountAmount).toBeCloseTo(before / 2, 2);
+    expectSameAsReload();
+  });
+
+  it('names the account of the payment it keeps when the expense shrinks', () => {
+    const id = claim(100);
+    pay([{ id, amount: 40 }]);
+    app().recordReimbursements([{ id, amount: 60 }], { accountId: 'bank' });
+    settle();
+    app().updateTransaction(id, { amount: 30 });
+    settle();
+    expect(row(id)?.reimbursementAccountId).toBe('cash');
+    expectSameAsReload();
+  });
+
   it('keeps step when the expense changes', () => {
     const id = claim(100);
     pay([{ id, amount: 40 }]);

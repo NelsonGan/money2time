@@ -45,6 +45,7 @@ export interface ReimbursementEntryFields extends ReimbursementFields {
   id: string;
   date: string;
   amount: number;
+  currency: string;
   reimbursedAt: string | null;
   reimbursementAccountId: string | null;
   reimbursementTransactionId: string | null;
@@ -108,31 +109,57 @@ function isReimbursableRow(transaction: ReimbursementEntryFields): boolean {
   return transaction.type === 'expense' && transaction.reimbursable && !transaction.deletedAt;
 }
 
-/** An expense the user ticked but has not been paid back for yet. */
-export function isPendingReimbursement(transaction: ReimbursementEntryFields): boolean {
-  return isReimbursableRow(transaction) && transaction.amount > 0 && !transaction.reimbursedAt;
+/**
+ * Whether the parts that came back cover the expense. A claim can get there
+ * without `reimbursedAt`: two phones each recorded a part while offline, a part
+ * was edited, or a friend's payback made the expense smaller.
+ */
+function isCovered(
+  transaction: ReimbursementEntryFields,
+  refunds: readonly Pick<MoneyRow, 'amount' | 'currency'>[] | undefined,
+): boolean {
+  return (
+    isReimbursableRow(transaction) && !!refunds?.length && claimLeft(transaction, refunds) === 0
+  );
+}
+
+/** An expense the user ticked that still has something to come back. */
+export function isPendingReimbursement(
+  transaction: ReimbursementEntryFields,
+  refunds?: readonly Pick<MoneyRow, 'amount' | 'currency'>[],
+): boolean {
+  return (
+    isReimbursableRow(transaction) &&
+    transaction.amount > 0 &&
+    !transaction.reimbursedAt &&
+    !isCovered(transaction, refunds)
+  );
 }
 
 /**
- * An expense the user ticked and has since marked as paid back.
+ * An expense the user ticked and has since been paid back for in full.
  *
  * Deliberately looser than the pending check: a settled row keeps its refund
  * entry, so it has to stay reachable here for undo even if it somehow lost the
  * flag or stopped being an expense.
  */
-export function isSettledReimbursement(transaction: ReimbursementEntryFields): boolean {
-  return !!transaction.reimbursedAt && !transaction.deletedAt;
+export function isSettledReimbursement(
+  transaction: ReimbursementEntryFields,
+  refunds?: readonly Pick<MoneyRow, 'amount' | 'currency'>[],
+): boolean {
+  return !transaction.deletedAt && (!!transaction.reimbursedAt || isCovered(transaction, refunds));
 }
 
 /**
  * How many expenses are waiting to be claimed. The Settings tile badge only
- * needs the number, so this counts in one pass rather than going through
+ * needs the number, so this only counts rather than going through
  * `bucketReimbursements`, which also allocates and sorts two arrays.
  */
 export function countPendingReimbursements(transactions: ReimbursementEntryFields[]): number {
+  const refunds = refundsByExpense(transactions);
   let count = 0;
   for (const transaction of transactions) {
-    if (isPendingReimbursement(transaction)) count += 1;
+    if (isPendingReimbursement(transaction, refunds.get(transaction.id))) count += 1;
   }
   return count;
 }
@@ -288,9 +315,11 @@ export function bucketReimbursements<T extends ReimbursementEntryFields>(
 ): ReimbursementBuckets<T> {
   const pending: T[] = [];
   const settled: T[] = [];
+  const refunds = refundsByExpense(transactions);
   transactions.forEach((transaction) => {
-    if (isPendingReimbursement(transaction)) pending.push(transaction);
-    else if (isSettledReimbursement(transaction)) settled.push(transaction);
+    const parts = refunds.get(transaction.id);
+    if (isPendingReimbursement(transaction, parts)) pending.push(transaction);
+    else if (isSettledReimbursement(transaction, parts)) settled.push(transaction);
   });
   pending.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   settled.sort((a, b) => {

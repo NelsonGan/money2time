@@ -5290,7 +5290,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               return;
             }
             if (input.amount === undefined && input.currency === undefined) return;
-            const fitted = refitRefunds(current.amount, refunds, !!current.reimbursedAt);
+            // A part the user moved to another currency does not count towards
+            // the claim (`claimLeft`), so it is left as it is.
+            const currencyBefore = transactionById.get(id)?.currency ?? current.currency;
+            const counted = refunds.filter((refund) => refund.currency === currencyBefore);
+            const fitted = refitRefunds(
+              current.amount,
+              counted.length > 0 || !current.reimbursedAt ? counted : refunds,
+              !!current.reimbursedAt,
+            );
             // The newest part takes what the others leave of the frozen value,
             // so the pair still cancels to the cent.
             let reportingLeft = current.reportingAmount;
@@ -5303,9 +5311,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               if (reportingLeft !== null && reportingAmount !== null) {
                 reportingLeft -= reportingAmount;
               }
+              // What it put into its account follows, at the rate it was saved with.
+              const before = refunds.find((refund) => refund.id === part.id);
+              const refundCurrency =
+                (before?.accountId ? accountCurrencyOf(before.accountId) : null) ??
+                reportingCurrencyRef.current;
+              const accountAmount =
+                current.currency === refundCurrency
+                  ? null
+                  : before?.accountAmount != null &&
+                      before.currency === current.currency &&
+                      before.amount > 0
+                    ? normalizeMoneyAmount((before.accountAmount * part.amount) / before.amount)
+                    : convert(part.amount, current.currency, refundCurrency, rateTableRef.current)
+                        .value;
               transactionsRepository.update(part.id, {
                 amount: part.amount,
                 currency: current.currency,
+                accountAmount,
                 reportingCurrency: current.reportingCurrency,
                 reportingAmount,
                 fxRate: current.fxRate,
@@ -5316,13 +5339,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               transactionsRepository.softDeleteMany(fitted.droppedIds);
               reload = true;
             }
-            const newestId = fitted.kept[fitted.kept.length - 1]?.id ?? null;
+            const newest = refunds.filter((refund) => !fitted.droppedIds.includes(refund.id)).pop();
+            const newestId = newest?.id ?? null;
             if (
               newestId !== current.reimbursementTransactionId ||
               fitted.settled !== !!current.reimbursedAt
             ) {
               transactionsRepository.update(id, {
                 reimbursedAt: fitted.settled ? (current.reimbursedAt ?? nowIso()) : null,
+                reimbursementAccountId: newest?.accountId ?? null,
                 reimbursementTransactionId: newestId,
               });
             }
@@ -6908,7 +6933,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         // at 1.05 against a refund taken at 1.15 invents ten reporting units of
         // income the user never received. The part that settles the claim takes
         // whatever the earlier ones left of that value.
-        const earlier = refunds.reduce((total, tx) => total + (tx.reportingAmount ?? 0), 0);
+        const earlier = refunds.reduce(
+          (total, tx) => (tx.currency === currency ? total + (tx.reportingAmount ?? 0) : total),
+          0,
+        );
         const snapshot =
           expense.reportingCurrency !== null && expense.fxRate !== null
             ? {
@@ -7069,9 +7097,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const unmarkTransactionReimbursed = useCallback(
     (id: string) => {
       const expense = transactionsRef.current.find((tx) => tx.id === id);
-      if (!expense || (!expense.reimbursedAt && !expense.reimbursementTransactionId)) return;
+      if (!expense) return;
       const refunds = transactionsRef.current.filter((tx) => tx.reimbursementOfId === id);
       const refundId = expense.reimbursementTransactionId ?? newestRefundOf(refunds)?.id ?? null;
+      if (!expense.reimbursedAt && !refundId) return;
       const newest = newestRefundOf(refunds.filter((tx) => tx.id !== refundId));
       const claim = {
         reimbursedAt: null,
