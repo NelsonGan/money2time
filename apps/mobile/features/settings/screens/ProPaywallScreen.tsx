@@ -66,6 +66,7 @@ import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { reportError } from '~/services/errorReporting';
 import { getPermissionState } from '~/services/notifications';
 import {
+  hasRedundantSubscription,
   isRevenueCatCustomerStateActive,
   isRevenueCatCustomerStateSubscriber,
   type RevenueCatCustomerState,
@@ -81,6 +82,8 @@ import { FONT } from '~/utils/fonts';
 
 /** How RevenueCat names this paywall in its impressions (one paywall, every entry point). */
 const REVENUECAT_PAYWALL_ID = 'm2t_pro_paywall';
+/** After a sale lookup that failed (offline). */
+const SALE_RETRY_MS = 5000;
 
 interface ProPaywallScreenProps {
   onClose: () => void;
@@ -838,7 +841,12 @@ export function ProPaywallScreen({
   // Opened before `LifetimeSaleHost` has asked the store.
   const saleUnknown = sale.eligible && sale.availability === 'unknown';
   useEffect(() => {
-    if (saleUnknown) void loadLifetimeSaleOffer(appUserId).catch(reportError);
+    if (!saleUnknown) return undefined;
+    const load = () => void loadLifetimeSaleOffer(appUserId).catch(reportError);
+    load();
+    // Until the store answers, a subscriber sees no Lifetime price to buy.
+    const retry = setInterval(load, SALE_RETRY_MS);
+    return () => clearInterval(retry);
   }, [appUserId, saleUnknown]);
   const isSubscriber = isRevenueCatCustomerStateSubscriber(customerState);
   // A subscriber can still move to Lifetime — but only if the offering exposes it.
@@ -1074,10 +1082,6 @@ export function ProPaywallScreen({
       if (storeActionInFlightRef.current) return;
       storeActionInFlightRef.current = true;
       const pkgId = pkg.identifier;
-      // Capture upgrade context before the purchase mutates customer state, so
-      // we know whether to prompt the user to cancel their now-redundant sub.
-      const wasSubscriber = isRevenueCatCustomerStateSubscriber(customerState);
-      const boughtLifetime = normalizePackageType(pkg.packageType) === 'LIFETIME';
       const purchaseAnalytics = buildPurchaseAnalytics({
         source: paywallSource,
         pkg,
@@ -1097,7 +1101,7 @@ export function ProPaywallScreen({
             found: true,
           });
           onClose();
-          if (wasSubscriber && boughtLifetime) {
+          if (hasRedundantSubscription(result.customerState)) {
             // They own Lifetime and are still billed for the subscription.
             promptToCancelRedundantSubscription();
           } else {
@@ -1123,7 +1127,7 @@ export function ProPaywallScreen({
             requestCloudSyncPrompt();
           }
           onClose();
-          if (wasSubscriber && boughtLifetime) promptToCancelRedundantSubscription();
+          if (hasRedundantSubscription(result.customerState)) promptToCancelRedundantSubscription();
         } else if (result.status === 'pending') {
           void trackEvent(AnalyticsEvents.PRO_PURCHASE_PENDING, purchaseAnalytics);
           Alert.alert(
@@ -1255,7 +1259,7 @@ export function ProPaywallScreen({
                     {I18n.t('pro.lifetime')}
                   </Text>
                   <Text style={[s.upsellPrice, { color: colors.primary }]}>
-                    {lifetimePackage.localizedPriceString}
+                    {saleUnknown ? '…' : lifetimePackage.localizedPriceString}
                   </Text>
                 </View>
                 <Text style={[s.upsellPlanDesc, { color: colors.textMuted }]}>
@@ -1300,7 +1304,7 @@ export function ProPaywallScreen({
                   ? onOpenLifetimeSale
                   : () => void handlePurchasePackage(lifetimePackage)
               }
-              disabled={isPurchasing}
+              disabled={isPurchasing || isRestoring || saleUnknown}
               variant="warm"
               size="default"
               className="h-[46px] w-full shadow-warm-lg"

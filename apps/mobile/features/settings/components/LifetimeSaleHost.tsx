@@ -72,7 +72,8 @@ export function LifetimeSaleHost({ allowed }: { allowed: boolean }) {
 
   useEffect(() => {
     if (!ready) return undefined;
-    const canOpen = () => readyRef.current && isScreenFreeForAppLevelPrompt();
+    // A subscriber finds it where they would upgrade.
+    const canOpen = () => readyRef.current && !isProRef.current && isScreenFreeForAppLevelPrompt();
     let failedLoadTimer: ReturnType<typeof setTimeout> | undefined;
     let ended = false;
     const timer = setTimeout(() => {
@@ -90,7 +91,6 @@ export function LifetimeSaleHost({ allowed }: { allowed: boolean }) {
           }
           return;
         }
-        // A subscriber finds it where they would upgrade.
         if (isProRef.current || (await hasLifetimeSaleBeenShown())) return;
         // Checked right before the push: the member can open something while
         // the price loads.

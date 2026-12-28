@@ -18,6 +18,7 @@ import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { reportError } from '~/services/errorReporting';
 import {
+  hasRedundantSubscription,
   isRevenueCatCustomerStateActive,
   isRevenueCatCustomerStateSubscriber,
 } from '~/services/revenueCat';
@@ -90,8 +91,10 @@ export function LifetimeSaleScreen({
   // Pro arrived some other way (a pending payment, another phone, the account).
   // A purchase or restore under way closes it itself.
   useEffect(() => {
-    if (nothingToSell && busy === null) onClose();
-  }, [busy, nothingToSell, onClose]);
+    if (!nothingToSell || busy !== null || closedRef.current) return;
+    onClose();
+    if (hasRedundantSubscription(customerState)) promptToCancelRedundantSubscription();
+  }, [busy, customerState, nothingToSell, onClose]);
 
   useEffect(() => {
     void trackEvent(AnalyticsEvents.PRO_PAYWALL_VIEWED, { source, variant: VARIANT });
@@ -151,7 +154,7 @@ export function LifetimeSaleScreen({
       if (result.reason === 'restored_owned_product') {
         void trackEvent(AnalyticsEvents.PRO_RESTORE_COMPLETED, { source, found: true });
         onClose();
-        if (isSubscriber) promptToCancelRedundantSubscription();
+        if (hasRedundantSubscription(result.customerState)) promptToCancelRedundantSubscription();
         else Alert.alert(I18n.t('pro.restore_success'));
       } else if (result.status === 'success') {
         void trackEvent(AnalyticsEvents.PRO_PURCHASE_COMPLETED, {
@@ -162,7 +165,7 @@ export function LifetimeSaleScreen({
         requestCloudSyncPrompt();
         onClose();
         // The old subscription keeps renewing until they cancel it.
-        if (isSubscriber) promptToCancelRedundantSubscription();
+        if (hasRedundantSubscription(result.customerState)) promptToCancelRedundantSubscription();
       } else if (result.status === 'pending') {
         void trackEvent(AnalyticsEvents.PRO_PURCHASE_PENDING, analytics);
         Alert.alert(
@@ -187,17 +190,7 @@ export function LifetimeSaleScreen({
         );
       }
     });
-  }, [
-    customerState,
-    isStatusKnown,
-    isSubscriber,
-    nothingToSell,
-    offer,
-    onClose,
-    purchasePackage,
-    run,
-    source,
-  ]);
+  }, [customerState, isStatusKnown, nothingToSell, offer, onClose, purchasePackage, run, source]);
 
   const restore = useCallback(() => {
     void run('restore', async () => {
@@ -280,19 +273,21 @@ export function LifetimeSaleScreen({
               </Text>
             )}
           </Pressable>
-          <Pressable
-            onPress={onOtherPlans}
-            disabled={busy !== null}
-            accessibilityRole="button"
-            className="mt-1 min-h-[44px] items-center justify-center active:opacity-70"
-          >
-            <Text
-              className="text-center text-[15px] leading-6 text-white"
-              style={{ fontFamily: FONT.bold, fontWeight: '700' }}
+          {isSubscriber ? null : (
+            <Pressable
+              onPress={onOtherPlans}
+              disabled={busy !== null}
+              accessibilityRole="button"
+              className="mt-1 min-h-[44px] items-center justify-center active:opacity-70"
             >
-              {I18n.t('pro.lifetime_sale_other_plans')}
-            </Text>
-          </Pressable>
+              <Text
+                className="text-center text-[15px] leading-6 text-white"
+                style={{ fontFamily: FONT.bold, fontWeight: '700' }}
+              >
+                {I18n.t('pro.lifetime_sale_other_plans')}
+              </Text>
+            </Pressable>
+          )}
           <View className="mt-1 flex-row flex-wrap items-center justify-center gap-x-6 gap-y-1">
             <Pressable
               onPress={restore}

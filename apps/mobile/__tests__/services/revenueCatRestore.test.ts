@@ -1037,6 +1037,23 @@ describe('native Pro restore', () => {
     expect(result.status).toBe('success');
   });
 
+  it('needs Lifetime itself, not a subscription, to call a Lifetime purchase done', async () => {
+    const { sdk, service } = setup();
+    const lifetime = { identifier: 'lifetime', packageType: 'LIFETIME', product: {} };
+    sdk.getOfferings.mockResolvedValue({ current: { availablePackages: [lifetime] } });
+    const subscribed = customerInfo({ expirationDate: '2099-01-01T00:00:00Z' });
+
+    sdk.purchasePackage.mockResolvedValue({ customerInfo: subscribed });
+    expect((await service.purchaseRevenueCatPackage('lifetime')).status).toBe('pending');
+
+    sdk.purchasePackage.mockRejectedValue({ code: '6', message: 'Already owned' });
+    sdk.restorePurchases.mockResolvedValue(subscribed);
+    expect(await service.purchaseRevenueCatPackage('lifetime')).toMatchObject({
+      status: 'error',
+      reason: 'owned_product_not_restored',
+    });
+  });
+
   it('explains an already-owned purchase the restore could not apply', async () => {
     const { sdk, service } = setup();
     sdk.getOfferings.mockResolvedValue({
