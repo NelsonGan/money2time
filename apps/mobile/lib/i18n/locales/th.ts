@@ -2892,6 +2892,7 @@ const th = {
     pro_title: 'Pro',
     accounts_label: 'บัญชี',
     investment_accounts_label: 'บัญชีลงทุน',
+    portfolio_holdings_label: 'สินทรัพย์ต่อพอร์ต',
     categories_label: 'หมวดหมู่',
     recurring_label: 'รายการประจำ',
     instalments_label: 'แผนผ่อนชำระ',
@@ -2982,6 +2983,8 @@ const th = {
     limit_reached_title: 'ถึงขีดจำกัดแผนฟรีแล้ว',
     limit_investment_accounts:
       'แผนฟรีมีบัญชีลงทุนได้สูงสุด {{count}} บัญชี อัปเกรดเป็น Pro เพื่อไม่จำกัด',
+    limit_portfolio_holdings:
+      'แผนฟรีมีสินทรัพย์ที่ถือได้สูงสุด {{count}} รายการต่อพอร์ตการลงทุน อัปเกรดเป็น Pro เพื่อไม่จำกัด',
     limit_accounts: 'แผนฟรีมีได้สูงสุด {{count}} บัญชี อัปเกรดเป็น Pro เพื่อไม่จำกัด',
     limit_categories: 'แผนฟรีมีได้สูงสุด {{count}} หมวดหมู่ อัปเกรดเป็น Pro เพื่อไม่จำกัด',
     limit_recurring: 'แผนฟรีมีกฎรายการประจำได้สูงสุด {{count}} กฎ อัปเกรดเป็น Pro เพื่อไม่จำกัด',

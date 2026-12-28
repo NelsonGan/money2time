@@ -23,6 +23,7 @@ import {
   KEYBOARD_FOOTER_OFFSET,
   KeyboardFooter,
 } from '~/features/investments/components/KeyboardFooter';
+import { useHoldingGate } from '~/features/investments/hooks/useHoldingGate';
 import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMoney';
 import { useMarketSnapshot } from '~/features/investments/hooks/useMarketPrices';
 import {
@@ -116,6 +117,7 @@ function EditorForm({
     deleteInvestment,
   } = useApp();
   const canAddAccount = useNewAccountGate();
+  const canAddHolding = useHoldingGate();
   const themeColors = useThemeColors();
   const { money } = useInvestmentMoney();
   const form = useFormValidation();
@@ -249,7 +251,7 @@ function EditorForm({
       return;
     }
     if (typedWorth === null || typedCost === null) return;
-    if (!account && !canAddAccount('investment')) return;
+    if (!(account ? canAddHolding(account.id) : canAddAccount('investment'))) return;
     // Tracked by its worth, it holds the money put in, then what that came to.
     const trade = byValue
       ? { quantity: typedCost, price: 1 }

@@ -2955,6 +2955,7 @@ const nl = {
     pro_title: 'Pro',
     accounts_label: 'Rekeningen',
     investment_accounts_label: 'Beleggingsrekeningen',
+    portfolio_holdings_label: 'Posities per portefeuille',
     categories_label: 'Categorieën',
     recurring_label: 'Terugkerend',
     instalments_label: 'Termijnbetalingen',
@@ -3048,6 +3049,8 @@ const nl = {
     limit_reached_title: 'Limiet gratis abonnement bereikt',
     limit_investment_accounts:
       'Je kunt maximaal {{count}} beleggingsrekeningen hebben in het gratis abonnement. Upgrade naar Pro voor onbeperkt.',
+    limit_portfolio_holdings:
+      'Je kunt maximaal {{count}} posities per portefeuille hebben in het gratis abonnement. Upgrade naar Pro voor onbeperkt.',
     limit_accounts:
       'Je kunt maximaal {{count}} rekeningen hebben in het gratis abonnement. Upgrade naar Pro voor onbeperkt.',
     limit_categories:

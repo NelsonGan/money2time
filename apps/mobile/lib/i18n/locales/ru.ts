@@ -2937,6 +2937,7 @@ const ru = {
     pro_title: 'Pro',
     accounts_label: 'Счета',
     investment_accounts_label: 'Инвестиционные счета',
+    portfolio_holdings_label: 'Активы в портфеле',
     categories_label: 'Категории',
     recurring_label: 'Регулярные',
     instalments_label: 'Рассрочки',
@@ -3028,6 +3029,8 @@ const ru = {
     limit_reached_title: 'Достигнут лимит бесплатного плана',
     limit_investment_accounts:
       'В бесплатном плане доступно до {{count}} инвестиционных счетов. Обновитесь до Pro для безлимита.',
+    limit_portfolio_holdings:
+      'В бесплатном плане доступно до {{count}} активов в каждом портфеле. Обновитесь до Pro для безлимита.',
     limit_accounts:
       'В бесплатном плане доступно до {{count}} счетов. Обновитесь до Pro для безлимита.',
     limit_categories:
