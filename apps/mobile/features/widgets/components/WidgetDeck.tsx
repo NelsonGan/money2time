@@ -28,7 +28,7 @@ export interface WidgetDeckHandle {
 }
 
 const SPRING = { mass: 1, stiffness: 210, damping: 22 };
-/** How far each card behind the first two reaches below the one before it. */
+/** How far each card reaches below the one on top of it. */
 const PEEK = 10;
 const SHRINK = 0.06;
 /** Cards seen behind the top one. */
@@ -114,6 +114,8 @@ export function WidgetDeck({
   const last = cards.length - 1;
   /** The card on top, with fractions between two. */
   const position = useSharedValue(0);
+  /** Where it is headed, which a swipe before it gets there counts from. */
+  const target = useSharedValue(0);
   const from = useSharedValue(0);
   const spread = useSharedValue(0);
   const [top, setTop] = useState(0);
@@ -122,17 +124,21 @@ export function WidgetDeck({
     spread.set(withSpring(1, { mass: 1, stiffness: 120, damping: 14 }));
   }, [spread]);
   useEffect(() => {
-    if (position.get() > last) position.set(last);
-  }, [last, position]);
+    if (target.get() <= last) return;
+    target.set(last);
+    position.set(last);
+  }, [last, position, target]);
   useAnimatedReaction(
-    () => Math.round(position.get()),
+    () => Math.min(Math.max(Math.round(position.get()), 0), last),
     (now, before) => {
       if (before !== null && now !== before) scheduleOnRN(setTop, now);
     },
   );
 
   const goTo = (index: number) => {
-    position.set(withSpring(Math.min(Math.max(index, 0), last), SPRING));
+    const next = Math.min(Math.max(index, 0), last);
+    target.set(next);
+    position.set(withSpring(next, SPRING));
   };
   useImperativeHandle(ref, () => ({
     show: (key) => {
@@ -157,28 +163,35 @@ export function WidgetDeck({
       // Past either end it gives a little, and comes back.
       position.set(inside + (to - inside) * 0.22);
     })
-    .onEnd(({ velocityX }) => {
-      const start = Math.round(from.get());
-      const aim = Math.round(position.get() - (velocityX / width) * 0.22);
-      const target = Math.min(Math.max(aim, start - 1, 0), start + 1, last);
-      if (target !== start) scheduleOnRN(triggerHaptic, 'selection');
-      position.set(withSpring(target, { ...SPRING, velocity: -velocityX / width }));
+    .onEnd(({ velocityX }, isDone) => {
+      const start = target.get();
+      // One the system took away counts for nothing.
+      const moved = isDone ? position.get() - from.get() - (velocityX / width) * 0.22 : 0;
+      const next = Math.min(Math.max(start + Math.sign(Math.round(moved)), 0), last);
+      if (next !== start) scheduleOnRN(triggerHaptic, 'selection');
+      target.set(next);
+      position.set(withSpring(next, { ...SPRING, velocity: -velocityX / width }));
     });
 
+  const shown = Math.min(top, last);
   return (
     <View
       accessible
       accessibilityRole="adjustable"
-      accessibilityLabel={cards[Math.min(top, last)]?.label}
-      accessibilityValue={{ min: 1, max: last + 1, now: top + 1 }}
+      accessibilityLabel={cards[shown]?.label}
+      accessibilityValue={{ min: 1, max: last + 1, now: shown + 1 }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={({ nativeEvent }) =>
-        goTo(top + (nativeEvent.actionName === 'increment' ? 1 : -1))
+        goTo(target.get() + (nativeEvent.actionName === 'increment' ? 1 : -1))
       }
       style={{ width, alignSelf: 'center' }}
     >
       <GestureDetector gesture={pan}>
-        <View style={{ height: height + Math.min(last, BEHIND) * PEEK }}>
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{ height: height + Math.min(last, BEHIND) * PEEK }}
+        >
           {cards.map(({ key, face }, index) => (
             <Card
               key={key}

@@ -195,7 +195,7 @@ const fr = {
       },
       quickAdd: {
         title: 'Vos catégories en un geste',
-        body: 'Le grand widget Saisie rapide affiche vos propres catégories. Touchez-en une et la dépense y est déjà classée.',
+        body: 'Le widget large Saisie rapide affiche vos propres catégories. Touchez-en une et la dépense y est déjà classée.',
       },
       customize: {
         title: 'À vous de les personnaliser',

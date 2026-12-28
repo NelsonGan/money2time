@@ -460,11 +460,12 @@ describe('handleMoney2TimeDeepLink', () => {
     // contract between the reminder tap and the screen.
     afterEach(() => consumePendingLiveEarningsStart());
 
-    it('opens the screen and leaves a pending start', () => {
+    it('opens the screen and leaves a pending start', async () => {
       const ref = makeNavigationRef();
       expect(handleMoney2TimeDeepLink('money2time://live-earnings?start=1&hours=6', ref)).toBe(
         true,
       );
+      await settle();
       expect(resetMock(ref)).toHaveBeenCalledWith({
         index: 1,
         routes: [
@@ -475,21 +476,24 @@ describe('handleMoney2TimeDeepLink', () => {
       expect(consumePendingLiveEarningsStart()).toEqual({ hours: 6 });
     });
 
-    it('clamps an out-of-range duration to the 24-hour maximum', () => {
+    it('clamps an out-of-range duration to the 24-hour maximum', async () => {
       handleMoney2TimeDeepLink('money2time://live-earnings?start=1&hours=99', makeNavigationRef());
+      await settle();
       expect(consumePendingLiveEarningsStart()).toEqual({ hours: 24 });
     });
 
-    it('preserves a scheduled duration over 8 hours with minute precision', () => {
+    it('preserves a scheduled duration over 8 hours with minute precision', async () => {
       handleMoney2TimeDeepLink(
         'money2time://live-earnings?start=1&hours=12.5',
         makeNavigationRef(),
       );
+      await settle();
       expect(consumePendingLiveEarningsStart()).toEqual({ hours: 12.5 });
     });
 
-    it('falls back to the minimum when the duration is missing or junk', () => {
+    it('falls back to the minimum when the duration is missing or junk', async () => {
       handleMoney2TimeDeepLink('money2time://live-earnings?start=1', makeNavigationRef());
+      await settle();
       expect(consumePendingLiveEarningsStart()).toEqual({ hours: LIVE_EARNINGS_MIN_HOURS });
     });
 
@@ -499,14 +503,33 @@ describe('handleMoney2TimeDeepLink', () => {
       expect(consumePendingLiveEarningsStart()).toBeNull();
     });
 
-    it('a plain open clears a start left pending by an earlier tap', () => {
+    it('a plain open clears a start left pending by an earlier tap', async () => {
       handleMoney2TimeDeepLink('money2time://live-earnings?start=1&hours=4', makeNavigationRef());
       handleMoney2TimeDeepLink('money2time://live-earnings', makeNavigationRef());
+      await settle();
       expect(consumePendingLiveEarningsStart()).toBeNull();
     });
 
-    it('hands the pending start over exactly once', () => {
+    it('starts nothing behind the app lock until the person unlocks', async () => {
+      const ref = makeNavigationRef();
+      setAppLocked(true);
+      try {
+        handleMoney2TimeDeepLink('money2time://live-earnings?start=1&hours=4', ref);
+        await settle();
+        expect(resetMock(ref)).not.toHaveBeenCalled();
+        expect(consumePendingLiveEarningsStart()).toBeNull();
+        setAppLocked(false);
+        await settle();
+        expect(resetMock(ref)).toHaveBeenCalled();
+        expect(consumePendingLiveEarningsStart()).toEqual({ hours: 4 });
+      } finally {
+        setAppLocked(false);
+      }
+    });
+
+    it('hands the pending start over exactly once', async () => {
       handleMoney2TimeDeepLink('money2time://live-earnings?start=1&hours=3', makeNavigationRef());
+      await settle();
       expect(consumePendingLiveEarningsStart()).toEqual({ hours: 3 });
       expect(consumePendingLiveEarningsStart()).toBeNull();
     });

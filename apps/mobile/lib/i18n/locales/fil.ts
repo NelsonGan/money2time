@@ -198,7 +198,7 @@ const fil = {
       },
       customize: {
         title: 'Gawin itong sa iyo',
-        body: 'Pumili ng kulay, light o dark, at mga kategorya sa Idagdag agad, o itago ang mga halaga. Nasa Mga setting > Mga widget ang lahat.',
+        body: 'Pumili ng kulay, maliwanag o madilim, at mga kategorya sa Idagdag agad, o itago ang mga halaga. Nasa Mga setting > Mga widget ang lahat.',
       },
     },
     money_in_one_tab: {

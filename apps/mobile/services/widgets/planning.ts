@@ -653,7 +653,8 @@ export function buildWorkDays(month: WidgetMonth, wage: WageConfig | null) {
   return {
     hasRate,
     titleLabel: I18n.t('widgets.spent_this_month'),
-    figureLabel: counted('widgets.work_days', used, settings.locale, {
+    // Hidden, the word must not give away a single day.
+    figureLabel: counted('widgets.work_days', money.isHidden ? 2 : used, settings.locale, {
       days: money.isHidden ? MASKED_AMOUNT : oneDecimal(used, settings.locale),
     }),
     captionLabel: I18n.t('widgets.work_days_basis', {

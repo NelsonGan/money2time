@@ -156,7 +156,11 @@ function MonthLine({
     points(values)
       .map(({ x, y }, index) => `${index === 0 ? 'M' : 'L'}${x} ${y}`)
       .join('');
-  const end = points(chart.current).at(-1) ?? { x: 0, y: 96 };
+  const last = points(chart.current).at(-1) ?? { x: 0, y: 96 };
+  // Its dot is whole on the first and the last day of a month too.
+  const end = { x: Math.min(Math.max(last.x, 3.5), 97.5), y: last.y };
+  const hasPrevious = chart.previous.length > 1;
+  if (!hasPrevious && !chart.current.some((spent) => spent > 0)) return null;
   const dashes = {
     stroke: withColorAlpha(themeColors.textMuted, 0.6),
     strokeWidth: 1.5,
@@ -165,9 +169,16 @@ function MonthLine({
   return (
     <View style={styles.monthLine}>
       <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
-        <Path {...dashes} d={line(chart.previous)} vectorEffect="non-scaling-stroke" fill="none" />
+        {hasPrevious ? (
+          <Path
+            {...dashes}
+            d={line(chart.previous)}
+            vectorEffect="non-scaling-stroke"
+            fill="none"
+          />
+        ) : null}
         <Path
-          d={`${line(chart.current)}L${end.x} 100L0 100Z`}
+          d={`${line(chart.current)}L${last.x} 100L0 100Z`}
           fill={withColorAlpha(themeColors.primary, 0.13)}
         />
         <Path
@@ -190,12 +201,15 @@ function MonthLine({
           },
         ]}
       />
-      <View style={styles.lineKey}>
-        <Svg width={18} height={2}>
-          <Path {...dashes} d="M0 1H18" />
-        </Svg>
-        <Label size={11}>{previousMonthLabel}</Label>
-      </View>
+      {/* Left out, as on the widget, when this month's line runs through there. */}
+      {hasPrevious && (end.x < 73 || end.y < 52) ? (
+        <View style={styles.lineKey}>
+          <Svg width={18} height={2}>
+            <Path {...dashes} d="M0 1H18" />
+          </Svg>
+          <Label size={11}>{previousMonthLabel}</Label>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -455,9 +469,10 @@ const pictureOf = (
 /** The hues categories take by their place, as on the widget. */
 const TILE_HUES = ['#E58A7B', '#E9B45C', '#7DB69B', '#86A9D6', '#B197D4', '#D98BAE', '#74B6BE'];
 
-function QuickCategories({ snapshot }: WidgetFaceProps) {
+function QuickCategories({ snapshot, markRoom }: WidgetFaceProps) {
   const themeColors = useContext(WidgetColors);
   const tiles = snapshot.quickAddSmall.categories;
+  if (tiles.length === 0) return <QuickAdd snapshot={snapshot} markRoom={markRoom} />;
   // One more tile than there are categories; two rows from the fifth on.
   const across = tiles.length < 4 ? tiles.length + 1 : Math.ceil((tiles.length + 1) / 2);
   const isRow = across > tiles.length;
@@ -468,7 +483,7 @@ function QuickCategories({ snapshot }: WidgetFaceProps) {
         <View key={index} style={[styles.row, styles.fill, { gap: 8 }]}>
           {row.map((category, column) => (
             <View
-              key={column}
+              key={category.url}
               style={[
                 styles.tile,
                 { backgroundColor: withColorAlpha(TILE_HUES[index * across + column]!, 0.16) },
@@ -495,7 +510,16 @@ function Today({ snapshot: { today: data } }: WidgetFaceProps) {
   const themeColors = useContext(WidgetColors);
   return (
     <View style={[styles.pad, styles.apart]}>
-      <Headline label={data.title} figure={data.amountLabel} caption={data.timeLabel} />
+      <View>
+        {/* Clear of the button beside it, which the figure then runs under. */}
+        <View style={{ paddingRight: 30, paddingBottom: 5 }}>
+          <Label size={13.5}>{data.title}</Label>
+        </View>
+        <Label size={32} color={themeColors.text} isBold>
+          {data.amountLabel}
+        </Label>
+        {data.timeLabel ? <Label>{data.timeLabel}</Label> : null}
+      </View>
       <View style={{ gap: 6 }}>
         <View style={[styles.bar, { backgroundColor: themeColors.surfaceMuted }]}>
           <View
@@ -538,7 +562,7 @@ function Goal({ snapshot }: WidgetFaceProps) {
   const themeColors = useContext(WidgetColors);
   const data = snapshot.goal;
   const cover = snapshot.artwork.find(({ name }) => name === data.cover)?.ref;
-  const uri = getGoalCoverUri(cover);
+  const uri = cover === GOAL_COVER ? null : getGoalCoverUri(cover);
   const photo = cover === GOAL_COVER ? SAMPLE_COVER : uri ? { uri } : null;
   const ink = photo ? '#FFFFFF' : themeColors.text;
   return (
@@ -605,7 +629,9 @@ function PriceInHours({ snapshot: { priceInHours: data } }: WidgetFaceProps) {
       <Label>{data.titleLabel}</Label>
       {data.rows.map(({ price, time }, index) => (
         <View key={index} style={[styles.titleRow, { alignItems: 'center' }]}>
-          <Label size={13}>{price}</Label>
+          <View style={{ flexShrink: 1 }}>
+            <Label size={13}>{price}</Label>
+          </View>
           <View style={{ flexShrink: 1 }}>
             <Label size={14} color={themeColors.primary} isBold>
               {time}
@@ -642,12 +668,14 @@ function Budget({ snapshot: { budgetRing: data } }: WidgetFaceProps) {
     <View style={[styles.fill, styles.center, { padding: 12 }]}>
       <Svg style={StyleSheet.absoluteFill} viewBox={`-9 -9 ${RING + 18} ${RING + 18}`}>
         <Circle {...ring} stroke={themeColors.surfaceMuted} />
-        <Circle
-          {...ring}
-          stroke={color}
-          strokeLinecap="round"
-          strokeDasharray={[Math.min(data.usageRatio, 1) * RING_LENGTH, RING_LENGTH]}
-        />
+        {data.usageRatio > 0 ? (
+          <Circle
+            {...ring}
+            stroke={color}
+            strokeLinecap="round"
+            strokeDasharray={[Math.min(data.usageRatio, 1) * RING_LENGTH, RING_LENGTH]}
+          />
+        ) : null}
         {/* Where the period is by now. */}
         <Path
           d={`M${RING / 2} -2V${RING_WIDTH + 2}`}

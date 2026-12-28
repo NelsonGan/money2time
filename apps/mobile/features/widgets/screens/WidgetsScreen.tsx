@@ -55,6 +55,7 @@ const AUTOMATIC = 'automatic';
 const PREVIEW_MAX_WIDTH = 400;
 /** The card that shows what each choice does. The others are on all of them. */
 const CARD_OF: Partial<Record<keyof WidgetPrefs, string>> = {
+  showHours: 'monthly',
   categoryIds: 'quickAdd',
   goalId: 'goal',
   prices: 'small',
