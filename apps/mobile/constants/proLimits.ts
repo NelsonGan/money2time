@@ -2,6 +2,8 @@ export const PRO_LIMITS = {
   FREE_MAX_ACCOUNTS: 6,
   /** Free users can have this many investment accounts, on top of the accounts above. */
   FREE_MAX_INVESTMENT_ACCOUNTS: 3,
+  /** Free users can own this many investments at once in each portfolio; sold ones do not count. */
+  FREE_MAX_PORTFOLIO_HOLDINGS: 3,
   FREE_MAX_CATEGORIES: 9,
   FREE_MAX_RECURRING_RULES: 5,
   FREE_MAX_WAGE_ENTRIES: 5,

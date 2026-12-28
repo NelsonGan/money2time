@@ -5,6 +5,7 @@ import type { Tutorial } from './help';
 export const limits = {
   "FREE_MAX_ACCOUNTS": 6,
   "FREE_MAX_INVESTMENT_ACCOUNTS": 3,
+  "FREE_MAX_PORTFOLIO_HOLDINGS": 3,
   "FREE_MAX_CATEGORIES": 9,
   "FREE_MAX_RECURRING_RULES": 5,
   "FREE_MAX_WAGE_ENTRIES": 5,
@@ -1091,7 +1092,7 @@ export const tutorials: Tutorial[] = [
       ],
       [
         "Pick what it is",
-        "Portfolio is a broker or exchange that holds many investments. Single investment is one kept by itself, such as gold or a fund. The free plan includes 3."
+        "Portfolio is a broker or exchange that holds many investments. Single investment is one kept by itself, such as gold or a fund. The free plan includes 3, with up to 3 holdings in each portfolio."
       ],
       [
         "Find it in the list",

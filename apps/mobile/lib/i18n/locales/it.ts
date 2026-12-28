@@ -2940,6 +2940,7 @@ const it = {
     pro_title: 'Pro',
     accounts_label: 'Conti',
     investment_accounts_label: 'Conti di investimento',
+    portfolio_holdings_label: 'Posizioni per portafoglio',
     categories_label: 'Categorie',
     recurring_label: 'Ricorrenti',
     instalments_label: 'Piani a rate',
@@ -3031,6 +3032,8 @@ const it = {
     limit_reached_title: 'Limite piano gratuito raggiunto',
     limit_investment_accounts:
       'Puoi avere fino a {{count}} conti di investimento nel piano gratuito. Passa a Pro per averne illimitati.',
+    limit_portfolio_holdings:
+      'Puoi avere fino a {{count}} posizioni in ogni portafoglio nel piano gratuito. Passa a Pro per averne illimitate.',
     limit_accounts:
       'Puoi avere fino a {{count}} conti nel piano gratuito. Passa a Pro per averne illimitati.',
     limit_categories:

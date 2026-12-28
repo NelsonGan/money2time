@@ -2941,6 +2941,7 @@ const pl = {
     pro_title: 'Pro',
     accounts_label: 'Konta',
     investment_accounts_label: 'Konta inwestycyjne',
+    portfolio_holdings_label: 'Pozycje w portfelu',
     categories_label: 'Kategorie',
     recurring_label: 'Cykliczne',
     instalments_label: 'Plany ratalne',
@@ -3032,6 +3033,8 @@ const pl = {
     limit_reached_title: 'Osiągnięto limit planu darmowego',
     limit_investment_accounts:
       'W planie darmowym możesz mieć do {{count}} kont inwestycyjnych. Przejdź na Pro, by uzyskać nieograniczony dostęp.',
+    limit_portfolio_holdings:
+      'W planie darmowym możesz mieć do {{count}} pozycji w każdym portfelu inwestycyjnym. Przejdź na Pro, by uzyskać nieograniczony dostęp.',
     limit_accounts:
       'W planie darmowym możesz mieć do {{count}} kont. Przejdź na Pro, by uzyskać nieograniczony dostęp.',
     limit_categories:

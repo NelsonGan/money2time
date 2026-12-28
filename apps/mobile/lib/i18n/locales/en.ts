@@ -2899,6 +2899,7 @@ const en = {
     pro_title: 'Pro',
     accounts_label: 'Accounts',
     investment_accounts_label: 'Investment accounts',
+    portfolio_holdings_label: 'Holdings per portfolio',
     categories_label: 'Categories',
     recurring_label: 'Recurring',
     instalments_label: 'Instalment plans',
@@ -2990,6 +2991,8 @@ const en = {
     limit_reached_title: 'Free plan limit reached',
     limit_investment_accounts:
       'You can have up to {{count}} investment accounts on the free plan. Upgrade to Pro for unlimited.',
+    limit_portfolio_holdings:
+      'You can have up to {{count}} holdings in each portfolio on the free plan. Upgrade to Pro for unlimited.',
     limit_accounts:
       'You can have up to {{count}} accounts on the free plan. Upgrade to Pro for unlimited.',
     limit_categories:

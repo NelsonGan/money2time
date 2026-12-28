@@ -2914,6 +2914,7 @@ const vi = {
     pro_title: 'Pro',
     accounts_label: 'Tài khoản',
     investment_accounts_label: 'Tài khoản đầu tư',
+    portfolio_holdings_label: 'Khoản nắm giữ mỗi danh mục',
     categories_label: 'Danh mục',
     recurring_label: 'Định kỳ',
     instalments_label: 'Kế hoạch trả góp',
@@ -3006,6 +3007,8 @@ const vi = {
     limit_reached_title: 'Đã đạt giới hạn gói miễn phí',
     limit_investment_accounts:
       'Gói miễn phí tối đa {{count}} tài khoản đầu tư. Nâng cấp lên Pro để không giới hạn.',
+    limit_portfolio_holdings:
+      'Gói miễn phí tối đa {{count}} khoản nắm giữ trong mỗi danh mục đầu tư. Nâng cấp lên Pro để không giới hạn.',
     limit_accounts: 'Gói miễn phí tối đa {{count}} tài khoản. Nâng cấp lên Pro để không giới hạn.',
     limit_categories: 'Gói miễn phí tối đa {{count}} danh mục. Nâng cấp lên Pro để không giới hạn.',
     limit_recurring:

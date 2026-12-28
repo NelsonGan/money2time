@@ -2916,6 +2916,7 @@ const ja = {
     pro_title: 'Pro',
     accounts_label: '口座',
     investment_accounts_label: '投資口座',
+    portfolio_holdings_label: 'ポートフォリオごとの保有資産',
     categories_label: 'カテゴリ',
     recurring_label: '定期取引',
     instalments_label: '分割払い',
@@ -3006,6 +3007,8 @@ const ja = {
     limit_reached_title: '無料プランの上限に達しました',
     limit_investment_accounts:
       '無料プランでは投資口座は最大 {{count}} 口座まで。無制限は Pro にアップグレードしてください。',
+    limit_portfolio_holdings:
+      '無料プランでは保有資産は各ポートフォリオにつき最大 {{count}} 件まで。無制限は Pro にアップグレードしてください。',
     limit_accounts:
       '無料プランでは最大 {{count}} 口座まで。無制限は Pro にアップグレードしてください。',
     limit_categories:

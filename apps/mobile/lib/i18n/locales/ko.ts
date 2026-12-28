@@ -2899,6 +2899,7 @@ const ko = {
     pro_title: 'Pro',
     accounts_label: '계좌',
     investment_accounts_label: '투자 계좌',
+    portfolio_holdings_label: '포트폴리오당 보유 자산',
     categories_label: '카테고리',
     recurring_label: '반복',
     instalments_label: '할부 플랜',
@@ -2988,6 +2989,8 @@ const ko = {
     limit_reached_title: '무료 플랜 한도 초과',
     limit_investment_accounts:
       '무료 플랜에서는 투자 계좌를 최대 {{count}}개 만들 수 있습니다. Pro로 업그레이드하면 무제한입니다.',
+    limit_portfolio_holdings:
+      '무료 플랜에서는 포트폴리오마다 보유 자산을 최대 {{count}}개 둘 수 있습니다. Pro로 업그레이드하면 무제한입니다.',
     limit_accounts:
       '무료 플랜에서는 계좌를 최대 {{count}}개 만들 수 있습니다. Pro로 업그레이드하면 무제한입니다.',
     limit_categories:

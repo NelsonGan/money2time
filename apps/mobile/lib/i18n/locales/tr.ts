@@ -2941,6 +2941,7 @@ const tr = {
     pro_title: 'Pro',
     accounts_label: 'Hesaplar',
     investment_accounts_label: 'Yatırım hesapları',
+    portfolio_holdings_label: 'Portföy başına varlık',
     categories_label: 'Kategoriler',
     recurring_label: 'Tekrarlayan',
     instalments_label: 'Taksit planları',
@@ -3032,6 +3033,8 @@ const tr = {
     limit_reached_title: 'Ücretsiz plan sınırına ulaşıldı',
     limit_investment_accounts:
       "Ücretsiz planda en fazla {{count}} yatırım hesabı oluşturabilirsiniz. Sınırsız için Pro'ya yükseltin.",
+    limit_portfolio_holdings:
+      "Ücretsiz planda her portföyde en fazla {{count}} varlık bulundurabilirsiniz. Sınırsız için Pro'ya yükseltin.",
     limit_accounts:
       "Ücretsiz planda en fazla {{count}} hesap oluşturabilirsiniz. Sınırsız için Pro'ya yükseltin.",
     limit_categories:

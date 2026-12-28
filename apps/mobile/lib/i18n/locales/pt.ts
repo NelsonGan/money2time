@@ -2942,6 +2942,7 @@ const pt = {
     pro_title: 'Pro',
     accounts_label: 'Contas',
     investment_accounts_label: 'Contas de investimento',
+    portfolio_holdings_label: 'Posições por portfólio',
     categories_label: 'Categorias',
     recurring_label: 'Recorrentes',
     instalments_label: 'Parcelamentos',
@@ -3033,6 +3034,8 @@ const pt = {
     limit_reached_title: 'Limite do plano gratuito atingido',
     limit_investment_accounts:
       'Você pode ter até {{count}} contas de investimento no plano gratuito. Assine o Pro para ilimitado.',
+    limit_portfolio_holdings:
+      'Você pode ter até {{count}} posições em cada portfólio no plano gratuito. Assine o Pro para ilimitado.',
     limit_accounts:
       'Você pode ter até {{count}} contas no plano gratuito. Assine o Pro para ilimitado.',
     limit_categories:

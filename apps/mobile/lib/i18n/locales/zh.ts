@@ -2819,6 +2819,7 @@ const zh = {
     pro_title: 'Pro',
     accounts_label: '账户',
     investment_accounts_label: '投资账户',
+    portfolio_holdings_label: '每个投资组合的持仓',
     categories_label: '分类',
     recurring_label: '定期交易',
     instalments_label: '分期付款',
@@ -2903,6 +2904,8 @@ const zh = {
     cancel_subscription_note: '如需取消订阅，你将跳转到设备的订阅设置。',
     limit_reached_title: '已达到免费版上限',
     limit_investment_accounts: '免费版最多可创建 {{count}} 个投资账户。升级到 Pro 即可不限数量。',
+    limit_portfolio_holdings:
+      '免费版每个投资组合最多可有 {{count}} 项持仓。升级到 Pro 即可不限数量。',
     limit_accounts: '免费版最多可创建 {{count}} 个账户。升级到 Pro 即可不限数量。',
     limit_categories: '免费版最多可创建 {{count}} 个分类。升级到 Pro 即可不限数量。',
     limit_recurring: '免费版最多可创建 {{count}} 条定期规则。升级到 Pro 即可不限数量。',

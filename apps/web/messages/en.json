@@ -587,7 +587,7 @@
   },
   "terms": {
     "title": "Terms of Use",
-    "lastUpdated": "Last updated: December 22, 2026",
+    "lastUpdated": "Last updated: December 28, 2026",
     "privacyPolicyLabel": "Privacy Policy",
     "sections": [
       {
@@ -630,6 +630,7 @@
               [
                 "Up to 6 accounts",
                 "Up to 3 investment accounts",
+                "Up to 3 holdings in each portfolio",
                 "Up to 9 expense/income categories",
                 "Up to 5 recurring transaction rules",
                 "Up to 5 hourly rate entries",

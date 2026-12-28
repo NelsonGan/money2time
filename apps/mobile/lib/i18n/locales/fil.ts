@@ -2961,6 +2961,7 @@ const fil = {
     pro_title: 'Pro',
     accounts_label: 'Mga Account',
     investment_accounts_label: 'Mga investment account',
+    portfolio_holdings_label: 'Mga hawak bawat portfolio',
     categories_label: 'Mga Kategorya',
     recurring_label: 'Paulit-ulit',
     instalments_label: 'Mga hulugan',
@@ -3054,6 +3055,8 @@ const fil = {
     limit_reached_title: 'Naabot na ang limitasyon ng libreng plano',
     limit_investment_accounts:
       'Maaari kang magkaroon ng hanggang {{count}} investment account sa libreng plano. Mag-upgrade sa Pro para walang limitasyon.',
+    limit_portfolio_holdings:
+      'Maaari kang magkaroon ng hanggang {{count}} hawak sa bawat portfolio sa libreng plano. Mag-upgrade sa Pro para walang limitasyon.',
     limit_accounts:
       'Maaari kang magkaroon ng hanggang {{count}} account sa libreng plano. Mag-upgrade sa Pro para walang limitasyon.',
     limit_categories:

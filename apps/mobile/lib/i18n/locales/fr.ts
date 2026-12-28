@@ -2956,6 +2956,7 @@ const fr = {
     pro_title: 'Pro',
     accounts_label: 'Comptes',
     investment_accounts_label: 'Comptes de placement',
+    portfolio_holdings_label: 'Positions par portefeuille',
     categories_label: 'Catégories',
     recurring_label: 'Récurrents',
     instalments_label: 'Paiements échelonnés',
@@ -3049,6 +3050,8 @@ const fr = {
     limit_reached_title: "Limite de l'offre gratuite atteinte",
     limit_investment_accounts:
       "Vous pouvez avoir jusqu'à {{count}} comptes de placement avec l'offre gratuite. Passez à Pro pour un accès illimité.",
+    limit_portfolio_holdings:
+      "Vous pouvez avoir jusqu'à {{count}} positions dans chaque portefeuille avec l'offre gratuite. Passez à Pro pour un accès illimité.",
     limit_accounts:
       "Vous pouvez avoir jusqu'à {{count}} comptes avec l'offre gratuite. Passez à Pro pour un accès illimité.",
     limit_categories:

@@ -2934,6 +2934,7 @@ const sv = {
     pro_title: 'Pro',
     accounts_label: 'Konton',
     investment_accounts_label: 'Investeringskonton',
+    portfolio_holdings_label: 'Innehav per portfölj',
     categories_label: 'Kategorier',
     recurring_label: 'Återkommande',
     instalments_label: 'Avbetalningsplaner',
@@ -3025,6 +3026,8 @@ const sv = {
     limit_reached_title: 'Gratisplanens gräns nådd',
     limit_investment_accounts:
       'Du kan ha upp till {{count}} investeringskonton på gratisplanen. Uppgradera till Pro för obegränsat.',
+    limit_portfolio_holdings:
+      'Du kan ha upp till {{count}} innehav i varje portfölj på gratisplanen. Uppgradera till Pro för obegränsat.',
     limit_accounts:
       'Du kan ha upp till {{count}} konton på gratisplanen. Uppgradera till Pro för obegränsat.',
     limit_categories:

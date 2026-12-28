@@ -2931,6 +2931,7 @@ const nb = {
     pro_title: 'Pro',
     accounts_label: 'Kontoer',
     investment_accounts_label: 'Investeringskontoer',
+    portfolio_holdings_label: 'Beholdninger per portefølje',
     categories_label: 'Kategorier',
     recurring_label: 'Gjentakende',
     instalments_label: 'Avdragsplaner',
@@ -3022,6 +3023,8 @@ const nb = {
     limit_reached_title: 'Grensen i gratisplanen er nådd',
     limit_investment_accounts:
       'Du kan ha opptil {{count}} investeringskontoer på gratisplanen. Oppgrader til Pro for ubegrenset.',
+    limit_portfolio_holdings:
+      'Du kan ha opptil {{count}} beholdninger i hver portefølje på gratisplanen. Oppgrader til Pro for ubegrenset.',
     limit_accounts:
       'Du kan ha opptil {{count}} kontoer på gratisplanen. Oppgrader til Pro for ubegrenset.',
     limit_categories:

@@ -587,7 +587,7 @@
   },
   "terms": {
     "title": "Mga Tuntunin ng Paggamit",
-    "lastUpdated": "Huling na-update: Disyembre 22, 2026",
+    "lastUpdated": "Huling na-update: Disyembre 28, 2026",
     "privacyPolicyLabel": "Patakaran sa Privacy",
     "sections": [
       {
@@ -630,6 +630,7 @@
               [
                 "Hanggang 6 account",
                 "Hanggang 3 investment account",
+                "Hanggang 3 hawak sa bawat portfolio",
                 "Hanggang 9 na expense/income categories",
                 "Hanggang 5 recurring transaction rules",
                 "Hanggang 5 hourly rate entries",
