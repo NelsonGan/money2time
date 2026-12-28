@@ -35,6 +35,7 @@ import {
   DEV_MOCK_OFFERING,
   DEV_MOCK_SALE_OFFERING,
   isRevenueCatCustomerStateActive,
+  isRevenueCatCustomerStateLifetime,
 } from './revenueCat.shared';
 import { getTikTokAttribution, reportTikTokPurchase, type TikTokPurchase } from './tiktokAppEvents';
 
@@ -473,7 +474,10 @@ function toRevenueCatCustomerState(customerInfo: CustomerInfo): RevenueCatCustom
   // detected unsubscribe as "not renewing" to avoid nagging a user who already
   // cancelled.
   const hasRenewingSubscription = customerInfo.activeSubscriptions.some((productIdentifier) => {
-    const subscription = customerInfo.subscriptionsByProductIdentifier?.[productIdentifier];
+    // On Play the active list names the base plan (`pro:yearly`), this record does not.
+    const subscriptions = customerInfo.subscriptionsByProductIdentifier;
+    const subscription =
+      subscriptions?.[productIdentifier] ?? subscriptions?.[baseProductId(productIdentifier)];
     return !!subscription?.willRenew && !subscription.unsubscribeDetectedAt;
   });
 
@@ -1209,6 +1213,8 @@ export async function purchaseRevenueCatPackage(
     };
   }
 
+  // A subscriber is Pro already, so only Lifetime itself proves they got it.
+  let isGranted = isRevenueCatCustomerStateActive;
   try {
     await ensureRevenueCatConfigured();
     const appUserId = activeRevenueCatAppUserId;
@@ -1235,14 +1241,14 @@ export async function purchaseRevenueCatPackage(
       };
     }
 
+    if (String(pkg.packageType) === 'LIFETIME') isGranted = isRevenueCatCustomerStateLifetime;
     const { customerInfo, transaction } = await Purchases.purchasePackage(pkg);
     const customerState = toRevenueCatCustomerState(customerInfo);
 
-    if (!isRevenueCatCustomerStateActive(customerState)) {
+    if (!isGranted(customerState)) {
       return {
         customerState,
-        message:
-          'Your purchase completed, but Pro access is not active yet. Please wait a moment or tap Restore Purchases.',
+        message: null,
         status: 'pending',
       };
     }
@@ -1281,8 +1287,8 @@ export async function purchaseRevenueCatPackage(
       return {
         ...restoreResult,
         message: null,
-        status: isRevenueCatCustomerStateActive(restoreResult.customerState) ? 'success' : 'error',
-        reason: isRevenueCatCustomerStateActive(restoreResult.customerState)
+        status: isGranted(restoreResult.customerState) ? 'success' : 'error',
+        reason: isGranted(restoreResult.customerState)
           ? 'restored_owned_product'
           : 'owned_product_not_restored',
         errorCode: getRevenueCatErrorCode(purchasesError),

@@ -1037,6 +1037,40 @@ describe('native Pro restore', () => {
     expect(result.status).toBe('success');
   });
 
+  it.each([
+    ['App Store', 'ios', 'pro_monthly', 'pro_monthly'],
+    ['Play, whose active list adds the base plan', 'android', 'pro:monthly', 'pro'],
+  ])('sees a subscription that still renews on %s', async (_store, platform, active, record) => {
+    const { sdk, service } = setup(platform);
+    const read = async (willRenew: boolean) => {
+      sdk.getCustomerInfo.mockResolvedValue({
+        ...customerInfo(),
+        activeSubscriptions: [active],
+        subscriptionsByProductIdentifier: { [record]: { willRenew, unsubscribeDetectedAt: null } },
+      });
+      return (await service.fetchRevenueCatCustomerState())?.hasRenewingSubscription;
+    };
+    expect(await read(true)).toBe(true);
+    expect(await read(false)).toBe(false);
+  });
+
+  it('needs Lifetime itself, not a subscription, to call a Lifetime purchase done', async () => {
+    const { sdk, service } = setup();
+    const lifetime = { identifier: 'lifetime', packageType: 'LIFETIME', product: {} };
+    sdk.getOfferings.mockResolvedValue({ current: { availablePackages: [lifetime] } });
+    const subscribed = customerInfo({ expirationDate: '2099-01-01T00:00:00Z' });
+
+    sdk.purchasePackage.mockResolvedValue({ customerInfo: subscribed });
+    expect((await service.purchaseRevenueCatPackage('lifetime')).status).toBe('pending');
+
+    sdk.purchasePackage.mockRejectedValue({ code: '6', message: 'Already owned' });
+    sdk.restorePurchases.mockResolvedValue(subscribed);
+    expect(await service.purchaseRevenueCatPackage('lifetime')).toMatchObject({
+      status: 'error',
+      reason: 'owned_product_not_restored',
+    });
+  });
+
   it('explains an already-owned purchase the restore could not apply', async () => {
     const { sdk, service } = setup();
     sdk.getOfferings.mockResolvedValue({

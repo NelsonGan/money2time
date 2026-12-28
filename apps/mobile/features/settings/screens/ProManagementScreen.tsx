@@ -21,9 +21,13 @@ import {
 import { FONT } from '~/utils/fonts';
 import { openStoreSubscriptions } from '~/utils/subscriptionSettings';
 
+import { LifetimeSaleRow } from '../components/LifetimeSaleRow';
+import { useLifetimeSale } from '../hooks/useLifetimeSale';
+
 interface ProManagementScreenProps {
   onBack: () => void;
   onOpenPaywall: () => void;
+  onOpenLifetimeSale: () => void;
 }
 
 function formatDate(isoDate: string, locale: string): string {
@@ -44,8 +48,13 @@ function getPlanLabel(productIdentifier: string | null): string {
   return productIdentifier;
 }
 
-export function ProManagementScreen({ onBack, onOpenPaywall }: ProManagementScreenProps) {
+export function ProManagementScreen({
+  onBack,
+  onOpenPaywall,
+  onOpenLifetimeSale,
+}: ProManagementScreenProps) {
   const { isPro, customerState } = usePro();
+  const { active: saleActive } = useLifetimeSale();
   const themeColors = useThemeColors();
   const activeLocale = I18n.locale ?? I18n.defaultLocale ?? 'en';
 
@@ -243,7 +252,9 @@ export function ProManagementScreen({ onBack, onOpenPaywall }: ProManagementScre
           )
         ) : (
           <View className="mt-6 gap-3">
-            {isSubscriber ? (
+            {saleActive ? (
+              <LifetimeSaleRow onPress={onOpenLifetimeSale} />
+            ) : isSubscriber ? (
               <Pressable
                 onPress={onOpenPaywall}
                 className="flex-row items-center justify-center gap-2 rounded-xl px-4 py-3.5"

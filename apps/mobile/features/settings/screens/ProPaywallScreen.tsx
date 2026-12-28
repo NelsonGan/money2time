@@ -1,14 +1,4 @@
-import {
-  ArrowUpCircle,
-  Check,
-  ChevronRight,
-  Crown,
-  Gift,
-  Minus,
-  Quote,
-  Star,
-  X,
-} from 'lucide-react-native';
+import { ArrowUpCircle, Check, Crown, Gift, Minus, Quote, Star, X } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
@@ -40,9 +30,9 @@ import { usePackagesByType, usePro } from '~/context/ProContext';
 import { useResolvedTheme } from '~/context/ThemeContext';
 import { useCloudSyncEnabled } from '~/features/cloudSync/CloudSyncContext';
 import { requestCloudSyncPrompt } from '~/features/cloudSync/lib/promptRequest';
+import { LifetimeSaleRow } from '~/features/settings/components/LifetimeSaleRow';
 import { TrialTimeline } from '~/features/settings/components/TrialTimeline';
 import { useLifetimeSale } from '~/features/settings/hooks/useLifetimeSale';
-import { lifetimeSaleLastDay } from '~/features/settings/lib/lifetimeSale';
 import {
   buildPurchaseAnalytics,
   resolvePaywallVariant,
@@ -66,6 +56,7 @@ import {
   trialReminderPermissionStep,
 } from '~/features/settings/lib/trialTimeline';
 import { loadLifetimeSaleOffer } from '~/features/settings/lifetimeSale';
+import { isLifetimeUpgradePending } from '~/features/settings/lifetimeUpgrade';
 import { markPaywallShown } from '~/features/settings/paywallReprompt';
 import { refreshTrialReminder, rememberTrialPrice } from '~/features/settings/trialReminder';
 import { ensureTrialReminderPermission } from '~/features/settings/trialReminderPermission';
@@ -75,6 +66,7 @@ import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { reportError } from '~/services/errorReporting';
 import { getPermissionState } from '~/services/notifications';
 import {
+  hasRedundantSubscription,
   isRevenueCatCustomerStateActive,
   isRevenueCatCustomerStateSubscriber,
   type RevenueCatCustomerState,
@@ -87,11 +79,11 @@ import { FREE_WIDGET_COUNT, WIDGET_COUNT } from '~/services/widgetRegistry';
 import { cn } from '~/utils';
 import { withColorAlpha } from '~/utils/color';
 import { FONT } from '~/utils/fonts';
-import { formatMonthDayLong } from '~/utils/formatters';
-import { openStoreSubscriptions } from '~/utils/subscriptionSettings';
 
 /** How RevenueCat names this paywall in its impressions (one paywall, every entry point). */
 const REVENUECAT_PAYWALL_ID = 'm2t_pro_paywall';
+/** After a read of the store that failed (offline). */
+const STORE_RETRY_MS = 5000;
 
 interface ProPaywallScreenProps {
   onClose: () => void;
@@ -823,28 +815,6 @@ function getPlanKind(pkg: RevenueCatPackage): PaywallPlanKind {
   }
 }
 
-/**
- * Lifetime is a separate one-time product; an old subscription keeps renewing
- * until cancelled. Nudge the user to stop the double charge.
- */
-function promptToCancelRedundantSubscription() {
-  Alert.alert(I18n.t('pro.lifetime_purchased_title'), I18n.t('pro.lifetime_purchased_body'), [
-    {
-      text: I18n.t('pro.cancel_subscription'),
-      onPress: () => {
-        void trackEvent(AnalyticsEvents.PRO_CANCEL_SUB_PROMPT_ACTIONED, { choice: 'cancel' });
-        openStoreSubscriptions();
-      },
-    },
-    {
-      text: I18n.t('pro.not_now'),
-      style: 'cancel',
-      onPress: () =>
-        void trackEvent(AnalyticsEvents.PRO_CANCEL_SUB_PROMPT_ACTIONED, { choice: 'not_now' }),
-    },
-  ]);
-}
-
 export function ProPaywallScreen({
   onClose,
   source,
@@ -871,9 +841,21 @@ export function ProPaywallScreen({
   // Opened before `LifetimeSaleHost` has asked the store.
   const saleUnknown = sale.eligible && sale.availability === 'unknown';
   useEffect(() => {
-    if (saleUnknown) void loadLifetimeSaleOffer(appUserId).catch(reportError);
+    if (!saleUnknown) return undefined;
+    const load = () => void loadLifetimeSaleOffer(appUserId).catch(reportError);
+    load();
+    // Until the store answers, no Lifetime price is there to buy.
+    const retry = setInterval(load, STORE_RETRY_MS);
+    return () => clearInterval(retry);
   }, [appUserId, saleUnknown]);
   const isSubscriber = isRevenueCatCustomerStateSubscriber(customerState);
+  // Without the offering a subscriber sees no upgrade, and no button to retry.
+  const missesUpgrade = isSubscriber && !offering;
+  useEffect(() => {
+    if (!missesUpgrade) return undefined;
+    const retry = setInterval(() => void refresh().catch(reportError), STORE_RETRY_MS);
+    return () => clearInterval(retry);
+  }, [missesUpgrade, refresh]);
   // A subscriber can still move to Lifetime — but only if the offering exposes it.
   const lifetimePackage = packages.lifetime;
   const canOfferLifetimeUpgrade = isSubscriber && !!lifetimePackage;
@@ -1060,7 +1042,10 @@ export function ProPaywallScreen({
       });
 
     if (slots.length > 0) {
-      return getOfferedPaywallPlans(slots, subscriptionsOnly || saleReplacesLifetime);
+      return getOfferedPaywallPlans(
+        slots,
+        subscriptionsOnly || saleReplacesLifetime || saleUnknown,
+      );
     }
 
     // Loaded offering with only non-standard package types: list them as-is.
@@ -1082,6 +1067,7 @@ export function ProPaywallScreen({
     packages.lifetime,
     packages.monthly,
     saleReplacesLifetime,
+    saleUnknown,
     subscriptionsOnly,
   ]);
 
@@ -1107,10 +1093,6 @@ export function ProPaywallScreen({
       if (storeActionInFlightRef.current) return;
       storeActionInFlightRef.current = true;
       const pkgId = pkg.identifier;
-      // Capture upgrade context before the purchase mutates customer state, so
-      // we know whether to prompt the user to cancel their now-redundant sub.
-      const wasSubscriber = isRevenueCatCustomerStateSubscriber(customerState);
-      const boughtLifetime = normalizePackageType(pkg.packageType) === 'LIFETIME';
       const purchaseAnalytics = buildPurchaseAnalytics({
         source: paywallSource,
         pkg,
@@ -1130,10 +1112,8 @@ export function ProPaywallScreen({
             found: true,
           });
           onClose();
-          if (wasSubscriber && boughtLifetime) {
-            // They own Lifetime and are still billed for the subscription.
-            promptToCancelRedundantSubscription();
-          } else {
+          // Else `noteLifetimeUpgrade` says more.
+          if (!hasRedundantSubscription(result.customerState)) {
             Alert.alert(I18n.t('pro.restore_success'));
           }
         } else if (result.status === 'success') {
@@ -1156,7 +1136,6 @@ export function ProPaywallScreen({
             requestCloudSyncPrompt();
           }
           onClose();
-          if (wasSubscriber && boughtLifetime) promptToCancelRedundantSubscription();
         } else if (result.status === 'pending') {
           void trackEvent(AnalyticsEvents.PRO_PURCHASE_PENDING, purchaseAnalytics);
           Alert.alert(
@@ -1218,7 +1197,13 @@ export function ProPaywallScreen({
           source: paywallSource,
           found: true,
         });
-        Alert.alert(I18n.t('pro.restore_success'));
+        if (await isLifetimeUpgradePending(appUserId, result.customerState)) {
+          Alert.alert(I18n.t('pro.purchase_pending_title'), I18n.t('pro.purchase_pending_message'));
+          return;
+        }
+        if (!hasRedundantSubscription(result.customerState)) {
+          Alert.alert(I18n.t('pro.restore_success'));
+        }
         onClose();
       } else if (result.status === 'success') {
         void trackEvent(AnalyticsEvents.PRO_RESTORE_COMPLETED, {
@@ -1241,7 +1226,7 @@ export function ProPaywallScreen({
       storeActionInFlightRef.current = false;
       setIsRestoring(false);
     }
-  }, [onClose, paywallSource, restorePurchases]);
+  }, [appUserId, onClose, paywallSource, restorePurchases]);
 
   // Active subscribers can still own Pro forever — surface a focused Lifetime
   // upgrade instead of the "you're all set" wall (which would otherwise force
@@ -1271,24 +1256,31 @@ export function ProPaywallScreen({
               </Text>
             </Animated.View>
 
-            <View
-              style={[
-                s.upsellCard,
-                { backgroundColor: colors.cardBg, borderColor: colors.primary },
-              ]}
-            >
-              <View style={s.upsellCardRow}>
-                <Text style={[s.upsellPlanName, { color: colors.text }]}>
-                  {I18n.t('pro.lifetime')}
-                </Text>
-                <Text style={[s.upsellPrice, { color: colors.primary }]}>
-                  {lifetimePackage.localizedPriceString}
+            {saleReplacesLifetime ? (
+              <LifetimeSaleRow
+                onPress={onOpenLifetimeSale}
+                disabled={isPurchasing || isRestoring}
+              />
+            ) : (
+              <View
+                style={[
+                  s.upsellCard,
+                  { backgroundColor: colors.cardBg, borderColor: colors.primary },
+                ]}
+              >
+                <View style={s.upsellCardRow}>
+                  <Text style={[s.upsellPlanName, { color: colors.text }]}>
+                    {I18n.t('pro.lifetime')}
+                  </Text>
+                  <Text style={[s.upsellPrice, { color: colors.primary }]}>
+                    {saleUnknown ? '…' : lifetimePackage.localizedPriceString}
+                  </Text>
+                </View>
+                <Text style={[s.upsellPlanDesc, { color: colors.textMuted }]}>
+                  {I18n.t('pro.lifetime_desc')}
                 </Text>
               </View>
-              <Text style={[s.upsellPlanDesc, { color: colors.textMuted }]}>
-                {I18n.t('pro.lifetime_desc')}
-              </Text>
-            </View>
+            )}
 
             <PaywallFaq
               keys={LIFETIME_UPGRADE_FAQ_KEYS}
@@ -1321,8 +1313,12 @@ export function ProPaywallScreen({
             </Text>
 
             <Button
-              onPress={() => void handlePurchasePackage(lifetimePackage)}
-              disabled={isPurchasing}
+              onPress={
+                saleReplacesLifetime
+                  ? onOpenLifetimeSale
+                  : () => void handlePurchasePackage(lifetimePackage)
+              }
+              disabled={isPurchasing || isRestoring || saleUnknown}
               variant="warm"
               size="default"
               className="h-[46px] w-full shadow-warm-lg"
@@ -1434,7 +1430,6 @@ export function ProPaywallScreen({
                 <LifetimeSaleRow
                   onPress={onOpenLifetimeSale}
                   disabled={isPurchasing || isRestoring}
-                  colors={colors}
                 />
               ) : null}
             </View>
@@ -1666,45 +1661,6 @@ function PlanRow({
           </View>
         ) : null}
       </View>
-    </Pressable>
-  );
-}
-
-/** In Lifetime's place: its regular price would contradict the sale. */
-function LifetimeSaleRow({
-  onPress,
-  disabled,
-  colors,
-}: {
-  onPress?: () => void;
-  disabled: boolean;
-  colors: PaywallColors;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      className={cn(
-        'flex-row items-center gap-3 rounded-[20px] border border-border/50 bg-card px-4 py-4 active:opacity-90',
-        disabled && 'opacity-60',
-      )}
-    >
-      {/* Lines up with the plans' radio buttons and chicks above. */}
-      <View className="w-6 items-center">
-        <Gift size={20} color={colors.primary} />
-      </View>
-      <Mascot size={40} name="premium-lifetime" />
-      <View className="flex-1 gap-1">
-        <Text className="text-base font-extrabold text-foreground">
-          {I18n.t('pro.lifetime')} · {I18n.t('pro.lifetime_sale_title')}
-        </Text>
-        <Text className="text-xs font-medium text-muted-foreground">
-          {I18n.t('pro.lifetime_sale_ends', { date: formatMonthDayLong(lifetimeSaleLastDay()) })}
-        </Text>
-      </View>
-      <ChevronRight size={20} color={colors.textMuted} />
     </Pressable>
   );
 }

@@ -27,6 +27,7 @@ import { requestOpenAlbumsTab } from '~/services/albumsNavigation';
 import { requestFocusInsight } from '~/services/insightsNavigation';
 import { requestOpenMoneyPage } from '~/services/moneyNavigation';
 import { requestOpenPaymentAlerts } from '~/services/paymentAlertsNavigation';
+import { requestOpenLifetimeSale } from '~/services/paywallNavigation';
 import { subscribeOpenSettingsScreenRequest } from '~/services/settingsNavigation';
 import { setSettingToShow } from '~/services/settingToShow';
 import { requestOpenTab } from '~/services/tabNavigation';
@@ -514,6 +515,7 @@ export function SettingsStack({
             <ProManagementScreen
               onBack={() => props.navigation.goBack()}
               onOpenPaywall={() => onOpenProPaywall('pro_management')}
+              onOpenLifetimeSale={() => requestOpenLifetimeSale('pro_management')}
             />
           );
         }}

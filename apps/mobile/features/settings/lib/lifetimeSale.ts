@@ -1,5 +1,6 @@
 import {
   DEV_MOCK_OFFERING,
+  isRevenueCatCustomerStateSubscriber,
   type RevenueCatCustomerState,
   type RevenueCatOffering,
   type RevenueCatPackage,
@@ -53,26 +54,30 @@ export function isLifetimeSaleOpen(now: Date): boolean {
 }
 
 /**
- * Whether this member may be offered the sale: free, never had a trial or a
- * purchase, and installed long enough ago. Anything not known yet (Pro status,
- * purchase history, install date) is a no.
+ * Whether this member may be offered the sale: installed long enough ago and
+ * without Lifetime. A trial or a subscription, running or over, keeps it.
+ * Anything not known yet (Pro status, purchase history, install date) is a no.
  */
 export function isEligibleForLifetimeSale(input: {
   isPro: boolean;
   isStatusKnown: boolean;
   onboardingCompleted: boolean;
-  customerState: Pick<
-    RevenueCatCustomerState,
-    'activatedAt' | 'latestPurchaseDate' | 'hasRenewingSubscription'
-  > | null;
+  customerState: RevenueCatCustomerState | null;
   firstAppOpen: string | null;
   now: Date;
 }): boolean {
   if (!isLifetimeSaleOpen(input.now)) return false;
-  if (!input.isStatusKnown || input.isPro || !input.onboardingCompleted) return false;
   const { customerState } = input;
-  if (!customerState || customerState.hasRenewingSubscription) return false;
-  if (customerState.activatedAt || customerState.latestPurchaseDate) return false;
+  if (!input.isStatusKnown || !input.onboardingCompleted || !customerState) return false;
+  if (input.isPro) {
+    // The rest have Lifetime, or Pro through their account.
+    if (!isRevenueCatCustomerStateSubscriber(customerState)) return false;
+  } else {
+    // Still billed without Pro: the store has yet to sort that out.
+    if (customerState.hasRenewingSubscription) return false;
+    // A purchase that never expires was a Lifetime, since refunded.
+    if (customerState.latestPurchaseDate && !customerState.expirationDate) return false;
+  }
   const installedAt = input.firstAppOpen ? new Date(input.firstAppOpen).getTime() : Number.NaN;
   if (!Number.isFinite(installedAt)) return false;
   if (installedAt >= new Date(LIFETIME_SALE.installedBefore).getTime()) return false;

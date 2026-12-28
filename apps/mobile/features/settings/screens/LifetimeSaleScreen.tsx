@@ -17,8 +17,14 @@ import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { reportError } from '~/services/errorReporting';
-import { isRevenueCatCustomerStateActive } from '~/services/revenueCat';
+import {
+  hasRedundantSubscription,
+  isRevenueCatCustomerStateActive,
+  isRevenueCatCustomerStateLifetime,
+  isRevenueCatCustomerStateSubscriber,
+} from '~/services/revenueCat';
 import { recordProPurchase } from '~/services/reviewPrompt';
+import { cn } from '~/utils';
 import { darkenColor } from '~/utils/color';
 import { FONT } from '~/utils/fonts';
 import { formatMonthDayLong } from '~/utils/formatters';
@@ -31,6 +37,7 @@ import {
 } from '../lib/lifetimeSale';
 import { buildPurchaseAnalytics } from '../lib/paywallAnalytics';
 import { loadLifetimeSaleOffer } from '../lifetimeSale';
+import { isLifetimeUpgradePending } from '../lifetimeUpgrade';
 import { markPaywallShown } from '../paywallReprompt';
 
 const PRIVACY_POLICY_URL = 'https://www.money2time.com/privacy';
@@ -56,6 +63,10 @@ export function LifetimeSaleScreen({
   const { settings } = useApp();
   const appUserId = settings.appUserId ?? null;
   const { isPro, isStatusKnown, customerState, purchasePackage, restorePurchases } = usePro();
+  const isSubscriber = isRevenueCatCustomerStateSubscriber(customerState);
+  const [openedAsPro] = useState(isPro);
+  // Someone who came with a subscription can still move to Lifetime.
+  const nothingToSell = isPro && !(openedAsPro && isSubscriber);
   // The same in light and dark: white text and paper need the deeper accent.
   const accent = getThemePalette(useThemeColor(), 'light').primary;
   // The iPhone Duo's clock sits in a strip beside the screen, on the app's own
@@ -79,11 +90,11 @@ export function LifetimeSaleScreen({
     closeScreen();
   }, [closeScreen]);
 
-  // Pro arrived some other way (a pending payment, another phone, the account):
-  // nothing is left to sell. A purchase or restore under way closes it itself.
+  // Pro arrived some other way (a pending payment, another phone, the account).
+  // A purchase or restore under way closes it itself.
   useEffect(() => {
-    if (isPro && busy === null) onClose();
-  }, [busy, isPro, onClose]);
+    if (nothingToSell && busy === null) onClose();
+  }, [busy, nothingToSell, onClose]);
 
   useEffect(() => {
     void trackEvent(AnalyticsEvents.PRO_PAYWALL_VIEWED, { source, variant: VARIANT });
@@ -125,7 +136,7 @@ export function LifetimeSaleScreen({
   }, []);
 
   const buy = useCallback(() => {
-    if (!offer || isPro || !isStatusKnown) return;
+    if (!offer || nothingToSell || !isStatusKnown) return;
     // Left open past the last day.
     if (!isLifetimeSaleOpen(new Date())) {
       onUnavailableRef.current();
@@ -143,7 +154,10 @@ export function LifetimeSaleScreen({
       if (result.reason === 'restored_owned_product') {
         void trackEvent(AnalyticsEvents.PRO_RESTORE_COMPLETED, { source, found: true });
         onClose();
-        Alert.alert(I18n.t('pro.restore_success'));
+        // Else `noteLifetimeUpgrade` says more.
+        if (!hasRedundantSubscription(result.customerState)) {
+          Alert.alert(I18n.t('pro.restore_success'));
+        }
       } else if (result.status === 'success') {
         void trackEvent(AnalyticsEvents.PRO_PURCHASE_COMPLETED, {
           ...analytics,
@@ -176,7 +190,7 @@ export function LifetimeSaleScreen({
         );
       }
     });
-  }, [customerState, isPro, isStatusKnown, offer, onClose, purchasePackage, run, source]);
+  }, [customerState, isStatusKnown, nothingToSell, offer, onClose, purchasePackage, run, source]);
 
   const restore = useCallback(() => {
     void run('restore', async () => {
@@ -196,13 +210,22 @@ export function LifetimeSaleScreen({
       }
       const found = isRevenueCatCustomerStateActive(result.customerState);
       void trackEvent(AnalyticsEvents.PRO_RESTORE_COMPLETED, { source, found });
-      Alert.alert(I18n.t(found ? 'pro.restore_success' : 'pro.restore_none'));
-      if (found) onClose();
+      if (await isLifetimeUpgradePending(appUserId, result.customerState)) {
+        Alert.alert(I18n.t('pro.purchase_pending_title'), I18n.t('pro.purchase_pending_message'));
+        return;
+      }
+      // Their own subscription coming back leaves Lifetime still to buy.
+      if (found && (!isSubscriber || isRevenueCatCustomerStateLifetime(result.customerState))) {
+        onClose();
+      }
+      if (!hasRedundantSubscription(result.customerState)) {
+        Alert.alert(I18n.t(found ? 'pro.restore_success' : 'pro.restore_none'));
+      }
     });
-  }, [onClose, restorePurchases, run, source]);
+  }, [appUserId, isSubscriber, onClose, restorePurchases, run, source]);
 
-  // Until Pro status is known, a Pro member could buy on top of it.
-  const canBuy = !!offer && isStatusKnown && !isPro && busy === null;
+  // Until Pro status is known, a Lifetime owner could buy on top of it.
+  const canBuy = !!offer && isStatusKnown && !nothingToSell && busy === null;
   const ground = [darkenColor(accent, 0.06), darkenColor(accent, 0.42)] as const;
 
   return (
@@ -259,20 +282,27 @@ export function LifetimeSaleScreen({
               </Text>
             )}
           </Pressable>
-          <Pressable
-            onPress={onOtherPlans}
-            disabled={busy !== null}
-            accessibilityRole="button"
-            className="mt-1 min-h-[44px] items-center justify-center active:opacity-70"
-          >
-            <Text
-              className="text-center text-[15px] leading-6 text-white"
-              style={{ fontFamily: FONT.bold, fontWeight: '700' }}
+          {isSubscriber ? null : (
+            <Pressable
+              onPress={onOtherPlans}
+              disabled={busy !== null}
+              accessibilityRole="button"
+              className="mt-1 min-h-[44px] items-center justify-center active:opacity-70"
             >
-              {I18n.t('pro.lifetime_sale_other_plans')}
-            </Text>
-          </Pressable>
-          <View className="mt-1 flex-row flex-wrap items-center justify-center gap-x-6 gap-y-1">
+              <Text
+                className="text-center text-[15px] leading-6 text-white"
+                style={{ fontFamily: FONT.bold, fontWeight: '700' }}
+              >
+                {I18n.t('pro.lifetime_sale_other_plans')}
+              </Text>
+            </Pressable>
+          )}
+          <View
+            className={cn(
+              'flex-row flex-wrap items-center justify-center gap-x-6 gap-y-1',
+              isSubscriber ? 'mt-5' : 'mt-1',
+            )}
+          >
             <Pressable
               onPress={restore}
               disabled={busy !== null}
