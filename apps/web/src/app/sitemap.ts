@@ -46,7 +46,7 @@ const TUTORIAL_UPDATED_DATES: Record<string, string> = {
   'log-from-bank-notifications': '2026-12-12',
   'multi-currency': '2026-12-24',
   notifications: '2026-12-23',
-  recurring: '2026-12-23',
+  recurring: '2026-12-28',
   reimbursements: '2026-12-23',
   'pro-on-iphone-and-android': '2026-12-26',
   'restore-pro-on-android': '2026-12-23',

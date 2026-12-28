@@ -24,10 +24,9 @@ const SLIDE_MS = 320;
 const NEXT_PRINT_MS = 50;
 
 export const CALENDAR_DESIGN_NAME_KEYS: Record<RecurringCalendarDesign, string> = {
-  spiral: 'recurring.design_spiral',
+  poster: 'recurring.design_poster',
   kuda: 'recurring.design_kuda',
   journal: 'recurring.design_journal',
-  poster: 'recurring.design_poster',
   graph: 'recurring.design_graph',
   midnight: 'recurring.design_midnight',
 };
@@ -51,7 +50,7 @@ export function CalendarDesignPicker({
   onChange: (design: RecurringCalendarDesign) => void;
 }) {
   const colors = useThemeColors();
-  // Six whole calendars would hold up the page as it slides in, so it arrives
+  // All the calendars at once would hold up the page as it slides in, so it arrives
   // with their paper blank and they are printed on it one at a time.
   const [printed, setPrinted] = useState(0);
   useEffect(() => {

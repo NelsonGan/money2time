@@ -2299,7 +2299,6 @@ const uk = {
     week_strip_label: 'Наступні 7 днів',
     this_month: 'Цього місяця',
     calendar_design: 'Вигляд календаря',
-    design_spiral: 'Спіраль',
     design_kuda: 'Календар Куда',
     design_journal: 'Щоденник',
     design_poster: 'Кольоровий блок',

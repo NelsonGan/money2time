@@ -2315,7 +2315,6 @@ const nl = {
     week_strip_label: 'Komende 7 dagen',
     this_month: 'Deze maand',
     calendar_design: 'Kalenderontwerp',
-    design_spiral: 'Spiraal',
     design_kuda: 'Kalendar Kuda',
     design_journal: 'Dagboek',
     design_poster: 'Kleurblok',

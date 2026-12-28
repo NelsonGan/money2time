@@ -2304,7 +2304,6 @@ const id = {
     week_strip_label: '7 hari ke depan',
     this_month: 'Bulan ini',
     calendar_design: 'Desain kalender',
-    design_spiral: 'Spiral',
     design_kuda: 'Kalendar Kuda',
     design_journal: 'Jurnal',
     design_poster: 'Blok warna',

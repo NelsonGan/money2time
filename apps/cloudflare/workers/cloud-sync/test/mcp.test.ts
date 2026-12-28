@@ -3064,6 +3064,11 @@ test('an automatic price is only for what has one, and a wrong name is told the 
   const { market_assets } = await call('describe_data', { table: 'investment_holdings' });
   assert.ok(market_assets.includes('stock/apple (AAPL)'));
   assert.equal((await call('describe_data', { table: 'accounts' })).market_assets, undefined);
+  // The column still starts as a design the app no longer has.
+  const { recurring_calendar_design: design } = (await call('describe_data', { table: 'settings' }))
+    .fields;
+  assert.equal(design.default, 'poster');
+  assert.ok(!design.choices.includes('spiral'));
 
   // One the list has lost since can still be renamed.
   f.seed('investment_holdings', 'gone', { ...holding, asset_id: 'stock/delisted' });

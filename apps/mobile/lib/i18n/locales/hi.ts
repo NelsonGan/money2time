@@ -2283,7 +2283,6 @@ const hi = {
     week_strip_label: 'अगले 7 दिन',
     this_month: 'इस महीने',
     calendar_design: 'कैलेंडर का डिज़ाइन',
-    design_spiral: 'स्पाइरल',
     design_kuda: 'कलेंडर कुडा',
     design_journal: 'जर्नल',
     design_poster: 'रंगीन पट्टी',

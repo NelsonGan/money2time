@@ -180,7 +180,7 @@ const choices: Record<string, readonly Value[]> = {
   display_mode: ['money', 'time'],
   theme_mode: ['system', 'light', 'dark'],
   icon_style: ['clay', 'flat'],
-  recurring_calendar_design: ['spiral', 'kuda', 'journal', 'poster', 'graph', 'midnight'],
+  recurring_calendar_design: ['poster', 'kuda', 'journal', 'graph', 'midnight'],
   week_starts_on: [0, 1, 2, 3, 4, 5, 6],
   'exchange_rates.source': ['manual'],
 };
@@ -217,6 +217,11 @@ function options(table: Table, field: string) {
   if (flags.has(field)) return [0, 1];
   return choices[table + '.' + field] ?? choices[field];
 }
+/** The column's own default, or the first choice where that is no longer one (a removed design). */
+function defaultOf(table: Table, field: string, fallback: Value | undefined) {
+  const allowed = options(table, field);
+  return fallback == null || !allowed || allowed.includes(fallback) ? fallback : allowed[0];
+}
 const guidance: Partial<Record<Table, string>> = {
   accounts: `When changing currency, convert the starting balance, goal or loan amounts, every affected transaction and the cash_amount of every investment entry of the account in the same batch. For a large history use the app currency editor. logo_id is the logo of its bank or broker, and for an investment on its own that of what it is: look it up with find_icons, as for card_design (the art on its card) and goal_emoji (the icon of a goal). For a photo of a goal, ${ADD_PICTURE} gives a path for goal_cover_uri.`,
   categories: `icon is an id from find_icons (kind category_icon), an emoji such as emoji:🍜, or a picture from ${ADD_PICTURE}. Choose one that fits the name; an empty text is no icon.`,
@@ -251,7 +256,7 @@ export function describe(table: Table) {
         {
           type,
           required,
-          default: table === 'exchange_rates' && name === 'source' ? 'manual' : fallback,
+          default: defaultOf(table, name, fallback),
           managed: reserved.has(name),
           choices: options(table, name),
           references: references[name],

@@ -69,14 +69,9 @@ const FONTS = {
   poster: Platform.select({ ios: 'BodoniSvtyTwoITCTT-Bold', default: 'serif' }),
 };
 
-const STEEL = ['#7F8086', '#F7F7FA', '#A3A4AA', '#66676D'];
-const STEEL_DARK = ['#6F737C', '#D9DCE3', '#8B8F99', '#4D515A'];
 const BRASS = ['#8A6A2B', '#F6E3A6', '#C69B45', '#7A5A20'];
 const GOLD = ['#9A7430', '#FFE9AE', '#D9AE58', '#8A6424'];
 const WHITE_WIRE = ['#C9CCD3', '#FFFFFF', '#E9EBEF', '#B4B8C1'];
-
-const HOLE = { size: 7, top: 5 };
-const RINGS = { kind: 'rings', count: 12, inset: 26, width: 4.4, top: -8, height: 17 } as const;
 
 function channels(hex: string): [number, number, number] {
   const value = Number.parseInt(hex.slice(1), 16);
@@ -92,33 +87,24 @@ export function calendarPaper(
   colors: ColorPalette,
   isDark: boolean,
 ): CalendarPaper {
-  const plain: CalendarPaper = {
+  const plain: Omit<CalendarPaper, 'back' | 'sunday' | 'binding'> = {
     design,
     isDark,
     tile: isDark ? DARK_TILE : WHITE_TILE,
     corner: 22,
     page: colors.card,
     edge: colors.border,
-    back: isDark ? [0.157, 0.176, 0.216] : [1, 1, 0.995],
     ink: colors.text,
     soft: colors.mutedForeground,
-    sunday: colors.text,
     accent: colors.primary,
     onAccent: isDark ? '#1B1417' : '#FFFFFF',
     paid: colors.success,
     band: null,
     pattern: null,
     font: undefined,
-    binding: {
-      ...RINGS,
-      hole: { ...HOLE, color: isDark ? 'rgba(0,0,0,0.6)' : 'rgba(60,58,54,0.42)' },
-      metal: isDark ? STEEL_DARK : STEEL,
-    },
   };
 
   switch (design) {
-    case 'spiral':
-      return plain;
     case 'kuda':
       // Printed on white paper whatever the theme; dimmed so it does not glare.
       return {
@@ -183,7 +169,7 @@ export function calendarPaper(
           soft: isDark ? 'rgba(27,20,23,0.62)' : 'rgba(255,255,255,0.72)',
         },
         binding: {
-          ...RINGS,
+          kind: 'rings',
           count: 9,
           inset: 32,
           width: 2.6,
@@ -233,8 +219,13 @@ export function calendarPaper(
         pattern: { kind: 'stars', color: '#FFFFFF' },
         font: FONTS.engraved,
         binding: {
-          ...RINGS,
-          hole: { ...HOLE, color: 'rgba(0,0,0,0.6)' },
+          kind: 'rings',
+          count: 12,
+          inset: 26,
+          width: 4.4,
+          top: -8,
+          height: 17,
+          hole: { size: 7, top: 5, color: 'rgba(0,0,0,0.6)' },
           metal: GOLD,
         },
       };

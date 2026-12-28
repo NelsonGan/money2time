@@ -53,7 +53,7 @@ const VALID_ROW = {
   showAccountPickerBalances: true,
   hideAccountBalances: false,
   highlightRecurringTransactions: false,
-  recurringCalendarDesign: 'spiral',
+  recurringCalendarDesign: 'poster',
   navTabsJson: null,
   moneyPagesJson: null,
   stayOnMoneyPage: false,

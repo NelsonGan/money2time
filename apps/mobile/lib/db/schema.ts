@@ -375,7 +375,7 @@ export const settingsTable = sqliteTable('settings', {
     .notNull()
     .default(false),
   // The look of the Recurring page's calendar (migration 119). See
-  // constants/recurringCalendarDesigns.ts.
+  // constants/recurringCalendarDesigns.ts, which reads the removed `spiral`.
   recurringCalendarDesign: text('recurring_calendar_design').notNull().default('spiral'),
   // The bottom bar's tabs, in order. Null means the default set; parse with
   // parseNavTabs.

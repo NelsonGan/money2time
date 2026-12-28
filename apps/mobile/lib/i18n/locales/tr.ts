@@ -2305,7 +2305,6 @@ const tr = {
     week_strip_label: 'Sonraki 7 gün',
     this_month: 'Bu ay',
     calendar_design: 'Takvim tasarımı',
-    design_spiral: 'Spiral',
     design_kuda: 'Kalendar Kuda',
     design_journal: 'Günlük',
     design_poster: 'Renk bloğu',

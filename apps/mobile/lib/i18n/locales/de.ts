@@ -2321,7 +2321,6 @@ const de = {
     week_strip_label: 'Nächste 7 Tage',
     this_month: 'Diesen Monat',
     calendar_design: 'Kalenderdesign',
-    design_spiral: 'Spirale',
     design_kuda: 'Kalendar Kuda',
     design_journal: 'Tagebuch',
     design_poster: 'Farbblock',

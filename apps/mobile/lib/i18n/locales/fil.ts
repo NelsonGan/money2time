@@ -2321,7 +2321,6 @@ const fil = {
     week_strip_label: 'Susunod na 7 araw',
     this_month: 'Ngayong buwan',
     calendar_design: 'Disenyo ng kalendaryo',
-    design_spiral: 'Spiral',
     design_kuda: 'Kalendar Kuda',
     design_journal: 'Journal',
     design_poster: 'Color block',

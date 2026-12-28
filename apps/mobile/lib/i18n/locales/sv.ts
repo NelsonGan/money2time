@@ -2295,7 +2295,6 @@ const sv = {
     week_strip_label: 'Nästa 7 dagar',
     this_month: 'Denna månad',
     calendar_design: 'Kalenderdesign',
-    design_spiral: 'Spiral',
     design_kuda: 'Kalendar Kuda',
     design_journal: 'Dagbok',
     design_poster: 'Färgblock',

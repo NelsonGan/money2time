@@ -2298,7 +2298,6 @@ const it = {
     week_strip_label: 'Prossimi 7 giorni',
     this_month: 'Questo mese',
     calendar_design: 'Stile del calendario',
-    design_spiral: 'Spirale',
     design_kuda: 'Kalendar Kuda',
     design_journal: 'Diario',
     design_poster: 'Blocco di colore',

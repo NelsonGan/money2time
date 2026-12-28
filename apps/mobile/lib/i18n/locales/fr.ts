@@ -2313,7 +2313,6 @@ const fr = {
     week_strip_label: '7 prochains jours',
     this_month: 'Ce mois-ci',
     calendar_design: 'Style du calendrier',
-    design_spiral: 'Spirale',
     design_kuda: 'Kalendar Kuda',
     design_journal: 'Carnet',
     design_poster: 'Bloc de couleur',
