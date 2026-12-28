@@ -587,7 +587,7 @@
   },
   "terms": {
     "title": "Användarvillkor",
-    "lastUpdated": "Senast uppdaterad: 22 december 2026",
+    "lastUpdated": "Senast uppdaterad: 28 december 2026",
     "privacyPolicyLabel": "Integritetspolicy",
     "sections": [
       {
@@ -630,6 +630,7 @@
               [
                 "Upp till 6 konton",
                 "Upp till 3 investeringskonton",
+                "Upp till 3 innehav i varje portfölj",
                 "Upp till 9 utgifts-/inkomstkategorier",
                 "Upp till 5 regler för återkommande transaktioner",
                 "Upp till 5 poster för timlön",

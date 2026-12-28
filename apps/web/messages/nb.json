@@ -587,7 +587,7 @@
   },
   "terms": {
     "title": "Bruksvilkår",
-    "lastUpdated": "Sist oppdatert: 22. desember 2026",
+    "lastUpdated": "Sist oppdatert: 28. desember 2026",
     "privacyPolicyLabel": "Personvernerklæring",
     "sections": [
       {
@@ -630,6 +630,7 @@
               [
                 "Opptil 6 kontoer",
                 "Opptil 3 investeringskontoer",
+                "Opptil 3 beholdninger i hver portefølje",
                 "Opptil 9 utgifts-/inntektskategorier",
                 "Opptil 5 regler for faste transaksjoner",
                 "Opptil 5 oppføringer for timelønn",

@@ -587,7 +587,7 @@
   },
   "terms": {
     "title": "Gebruiksvoorwaarden",
-    "lastUpdated": "Laatst bijgewerkt: 22 december 2026",
+    "lastUpdated": "Laatst bijgewerkt: 28 december 2026",
     "privacyPolicyLabel": "Privacybeleid",
     "sections": [
       {
@@ -630,6 +630,7 @@
               [
                 "Maximaal 6 rekeningen",
                 "Maximaal 3 beleggingsrekeningen",
+                "Maximaal 3 posities per portefeuille",
                 "Maximaal 9 uitgaven-/inkomstencategorieën",
                 "Maximaal 5 regels voor terugkerende transacties",
                 "Maximaal 5 uurtariefvermeldingen",

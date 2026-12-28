@@ -20,6 +20,7 @@ import { CashRow } from '~/features/investments/components/CashRow';
 import { GainPill } from '~/features/investments/components/GainPill';
 import { InvestmentLogo } from '~/features/investments/components/InvestmentLogo';
 import { InvestmentSummary } from '~/features/investments/components/InvestmentSummary';
+import { useHoldingGate } from '~/features/investments/hooks/useHoldingGate';
 import {
   type HoldingView,
   useInvestmentAccounts,
@@ -65,6 +66,7 @@ export function InvestmentAccountScreen({
   const today = useToday();
   const investmentMoney = useInvestmentMoney();
   const view = useInvestmentAccounts().get(accountId) ?? null;
+  const canAddHolding = useHoldingGate();
   const themeColors = useThemeColors();
   const insets = useSafeAreaInsets();
 
@@ -156,7 +158,7 @@ export function InvestmentAccountScreen({
               <Pressable
                 onPress={() => {
                   void triggerHaptic('selection');
-                  onAddInvestment();
+                  if (canAddHolding(accountId)) onAddInvestment();
                 }}
                 hitSlop={8}
                 accessibilityRole="button"

@@ -1203,7 +1203,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "investments-2",
           "title": "Pick what it is",
-          "body": "Portfolio is a broker or exchange that holds many investments. Single investment is one kept by itself, such as gold or a fund. The free plan includes 3."
+          "body": "Portfolio is a broker or exchange that holds many investments. Single investment is one kept by itself, such as gold or a fund. The free plan includes 3, with up to 3 holdings in each portfolio."
         },
         {
           "image": "investments-3",
@@ -1893,7 +1893,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "spending-map-3",
           "title": "Open the Spending map",
-          "body": "The map button at the top of the Calendar, or Settings, then Spending map."
+          "body": "In Settings, under Trips & sharing, tap Spending map."
         },
         {
           "image": "spending-map-4",

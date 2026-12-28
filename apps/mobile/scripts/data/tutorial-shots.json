@@ -2783,14 +2783,15 @@
     ]
   },
   "spending-map-3": {
-    "source": "RAW/map-home.png",
+    "source": "RAW/map-settings.png",
     "marks": [
       {
-        "type": "circle",
-        "x": 0.5564,
-        "y": 0.0843,
-        "w": 0.0871,
-        "h": 0.04,
+        "type": "rect",
+        "x": 0.6667,
+        "y": 0.5847,
+        "w": 0.2786,
+        "h": 0.1327,
+        "radius": 0.05,
         "pad": 0.006
       }
     ]

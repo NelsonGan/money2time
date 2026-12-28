@@ -163,6 +163,12 @@ export const POSTHOG_EVENTS = {
   REVIEW_PREPROMPT_FEEDBACK_OPENED: 'Review Preprompt Feedback Opened',
   REVIEW_PREPROMPT_FEEDBACK_DECLINED: 'Review Preprompt Feedback Declined',
 
+  // Wrapped (15 December to 31 January): do people play it, stay to the end and
+  // share it. Nothing it says about them is ever a property.
+  YEAR_WRAPPED_OPENED: 'Year Wrapped Opened',
+  YEAR_WRAPPED_FINISHED: 'Year Wrapped Finished',
+  YEAR_WRAPPED_SHARED: 'Year Wrapped Shared',
+
   // Help-seeking: which tutorials people need, and from where.
   TUTORIAL_OPENED: 'Tutorial Opened',
 

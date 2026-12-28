@@ -587,7 +587,7 @@
   },
   "terms": {
     "title": "Conditions d'utilisation",
-    "lastUpdated": "Dernière mise à jour : 22 décembre 2026",
+    "lastUpdated": "Dernière mise à jour : 28 décembre 2026",
     "privacyPolicyLabel": "Politique de confidentialité",
     "sections": [
       {
@@ -630,6 +630,7 @@
               [
                 "Jusqu'à 6 comptes",
                 "Jusqu'à 3 comptes de placement",
+                "Jusqu'à 3 positions dans chaque portefeuille",
                 "Jusqu'à 9 catégories de dépenses/revenus",
                 "Jusqu'à 5 règles de transactions récurrentes",
                 "Jusqu'à 5 entrées de taux horaire",

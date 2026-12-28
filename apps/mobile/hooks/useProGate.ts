@@ -8,6 +8,7 @@ import { requestOpenPaywall } from '~/services/paywallNavigation';
 type LimitType =
   | 'accounts'
   | 'investment_accounts'
+  | 'portfolio_holdings'
   | 'categories'
   | 'recurring'
   | 'wage_entries'
@@ -29,6 +30,7 @@ type LimitType =
 const LIMIT_MAP: Record<LimitType, number> = {
   accounts: PRO_LIMITS.FREE_MAX_ACCOUNTS,
   investment_accounts: PRO_LIMITS.FREE_MAX_INVESTMENT_ACCOUNTS,
+  portfolio_holdings: PRO_LIMITS.FREE_MAX_PORTFOLIO_HOLDINGS,
   categories: PRO_LIMITS.FREE_MAX_CATEGORIES,
   recurring: PRO_LIMITS.FREE_MAX_RECURRING_RULES,
   wage_entries: PRO_LIMITS.FREE_MAX_WAGE_ENTRIES,

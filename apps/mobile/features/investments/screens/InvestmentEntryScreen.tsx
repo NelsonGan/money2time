@@ -8,6 +8,7 @@ import { DayField, MoneyAccountField } from '~/features/investments/components/I
 import { PriceInput } from '~/features/investments/components/PriceInput';
 import { useDeleteEntry } from '~/features/investments/hooks/useDeleteEntry';
 import { useHoldingEntry } from '~/features/investments/hooks/useHoldingEntry';
+import { useHoldingGate } from '~/features/investments/hooks/useHoldingGate';
 import type {
   HoldingView,
   InvestmentAccountView,
@@ -88,6 +89,7 @@ function EntryForm({
   const { money } = useInvestmentMoney();
   const form = useFormValidation();
   const confirmDelete = useDeleteEntry();
+  const canAddHolding = useHoldingGate();
   const { account, cash, solo } = view;
   const { holding, entries } = item;
   const byValue = holding.unit === 'value';
@@ -208,6 +210,10 @@ function EntryForm({
       // An amount is passed on as it was typed, so that is what the bank pays.
       const units = byValue ? typedAmount : typedQuantity;
       if (units === null) return;
+      // Buying back what was sold owns one more; correcting a line is never stopped.
+      if (type === 'buy' && !entry && item.position.quantity <= 0 && !canAddHolding(account.id)) {
+        return;
+      }
       saveInvestmentTrade(
         holding.id,
         {
