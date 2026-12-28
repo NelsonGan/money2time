@@ -833,4 +833,43 @@ describe('own spending kept private', () => {
     expect(seen(phones.b)).toEqual(both(shared));
     expect(outbox(phones.b)).toEqual([]);
   });
+
+  it('says a shared bill changed as it becomes private, not what it is now', async () => {
+    hide(true);
+    writeGroup(GROUP, [bill('dinner', A, { [A]: 250 })]);
+    await exchange();
+    expect(seen(phones.b).bills).toEqual(['beer', 'treat']);
+    const edit = listGroupActivity(GROUP).find((entry) => entry.kind === 'bill_edited');
+    expect(edit?.bill).toMatchObject({ before: { amount: 60 }, after: null });
+    seen(phones.a);
+    const own = listGroupActivity(GROUP).find((entry) => entry.kind === 'bill_edited');
+    expect(own?.bill).toMatchObject({ before: { amount: 60 }, after: { amount: 250 } });
+  });
+
+  it('survives a rename from the member’s own phone that has not heard of the choice', async () => {
+    // Chosen elsewhere (the website, another phone of Ann's).
+    const stored = () =>
+      JSON.parse(
+        String(
+          cloud
+            .prepare("SELECT data FROM sync_rows WHERE table_name = 'album_members' AND row_id = ?")
+            .get(A)?.data,
+        ),
+      ) as Record<string, unknown>;
+    cloud
+      .prepare("UPDATE sync_rows SET data = ?, rev = 'w-hide' WHERE row_id = ?")
+      .run(JSON.stringify({ ...stored(), hide_own_spending: 1 }), A);
+    cloudVersion += 1;
+    on(phones.a);
+    writeGroup(GROUP, [renameRow(A, 'Annie')]);
+    await exchange();
+    expect(stored()).toMatchObject({ name: 'Annie', hide_own_spending: 1 });
+    // Her phone takes the choice too, so its switch says so.
+    expect(rows(phones.a, 'album_members').find((row) => row.id === A)).toMatchObject({
+      name: 'Annie',
+      hide_own_spending: 1,
+    });
+    expect(outbox(phones.a)).toEqual([]);
+    expect(seen(phones.b)).toEqual(both(shared));
+  });
 });

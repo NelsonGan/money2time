@@ -861,6 +861,18 @@ function mergeJsonKeys(base: RowValue | undefined, local: RowValue, cloud: RowVa
   return JSON.stringify(there);
 }
 
+/**
+ * A group member's row whose choice to keep their own spending private
+ * (`hide_own_spending`) was made elsewhere, on the website or another phone,
+ * and has not reached this one, where it is still null: a rename sent from
+ * here keeps it, and this phone takes it. Null when there is nothing to keep.
+ */
+function keepSpendingChoice(table: string, before: StoredRow, local: Row): Row | null {
+  if (table !== 'album_members' || local.hide_own_spending != null) return null;
+  const chosen = parseStored(before.data).hide_own_spending;
+  return chosen == null ? null : { ...local, hide_own_spending: chosen };
+}
+
 /** Each column's default, for the plain values settings use (`0`, `'spiral'`). */
 function columnDefaults(table: string): Map<string, RowValue> {
   return new Map(
@@ -2028,7 +2040,10 @@ export class SyncEngine {
           }
           const merged =
             groupEntry ??
-            (before && !restoring ? mergeMigratedSettings(table, seen, before, local) : null);
+            (before && !restoring
+              ? (mergeMigratedSettings(table, seen, before, local) ??
+                keepSpendingChoice(table, before, local))
+              : null);
           const data = encodeRow(table, merged ?? local, before?.data ?? null, !this.isPersonal);
           if (merged) adopted.push({ table, id, data, from: local });
           // Only device-local columns changed (a backup timestamp, say), with

@@ -403,13 +403,19 @@ export function privateSpending(
   return {
     hidesBill: (bill: PrivateBill & { id: string }): boolean =>
       isPrivate(bill) && !paidOn.has(bill.id),
-    /** A log entry about a bill, by its copies before and after: private in each it has. */
-    hidesEntry: (
+    /**
+     * The bill's copies a log entry keeps, less the private ones: an edit that
+     * made a bill private says it changed, not what it is now. Null when none
+     * is left, for an entry not to be shown.
+     */
+    shownCopies: <T extends PrivateBill>(
       expenseId: string | null,
-      copies: readonly (PrivateBill | null | undefined)[],
-    ): boolean => {
-      const known = copies.filter((copy): copy is PrivateBill => !!copy);
-      return known.length > 0 && known.every(isPrivate) && !(expenseId && paidOn.has(expenseId));
+      copies: { before: T | null; after: T | null },
+    ): { before: T | null; after: T | null } | null => {
+      if (expenseId && paidOn.has(expenseId)) return copies;
+      const shown = (copy: T | null) => (copy && !isPrivate(copy) ? copy : null);
+      const [before, after] = [shown(copies.before), shown(copies.after)];
+      return before || after ? { before, after } : null;
     },
   };
 }
@@ -428,28 +434,30 @@ export function visibleRows<T extends StoredRow>(rows: readonly T[], userId: str
     ),
   );
   const hidden = privateSpending(hiders, reader?.id ?? null, paidOn);
-  return rows.filter((row) => {
+  return rows.flatMap((row) => {
     if (row.table === 'album_expenses') {
-      return !hidden.hidesBill({ id: row.id, ...billFields(row.data) });
+      return hidden.hidesBill({ id: row.id, ...billFields(row.data) }) ? [] : [row];
     }
-    if (row.table !== 'album_activity' || !String(row.data.kind).startsWith('bill_')) return true;
-    const copies = loggedBills(row.data.data_json);
+    if (row.table !== 'album_activity' || !String(row.data.kind).startsWith('bill_')) return [row];
     const expenseId = isText(row.data.expense_id) ? row.data.expense_id : null;
-    return !hidden.hidesEntry(expenseId, copies);
+    const shown = hidden.shownCopies(expenseId, loggedCopies(row.data.data_json));
+    return shown ? [{ ...row, data: { ...row.data, data_json: JSON.stringify(shown) } }] : [];
   });
 }
 
 /** The copies of a bill a log entry keeps, before and after. */
-function loggedBills(json: unknown): PrivateBill[] {
+function loggedCopies(json: unknown): { before: PrivateBill | null; after: PrivateBill | null } {
+  const copyOf = (value: unknown): PrivateBill | null => {
+    const copy = value as Row | null | undefined;
+    return copy && isText(copy.paidBy)
+      ? { ...copy, paidBy: copy.paidBy, shares: parseShares(copy.shares) ?? [] }
+      : null;
+  };
   try {
-    const data = JSON.parse(String(json)) as { before?: Row | null; after?: Row | null } | null;
-    return [data?.before, data?.after].flatMap((copy) =>
-      copy && isText(copy.paidBy)
-        ? [{ paidBy: copy.paidBy, shares: parseShares(copy.shares) ?? [] }]
-        : [],
-    );
+    const data = JSON.parse(String(json)) as Row | null;
+    return { before: copyOf(data?.before), after: copyOf(data?.after) };
   } catch {
-    return [];
+    return { before: null, after: null };
   }
 }
 

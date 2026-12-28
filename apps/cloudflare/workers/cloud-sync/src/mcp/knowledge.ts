@@ -3066,7 +3066,7 @@ export const topics: Topic[] = [
     facts: [
       'Friends without the app can open your invite link in any browser at group.money2time.com and join the group there.',
       'They sign in with Google, Apple or a 6-digit code sent by email. It is free.',
-      'On the web they can add and edit bills (amount, currency, what it was for, category, date, who paid, how it is split), see Balances and Insights, record payments, rename themselves, turn Simplify group debts on or off, and leave the group.',
+      'On the web they can add and edit bills (amount, currency, what it was for, category, date, who paid, how it is split), see Balances and Insights, record payments, rename themselves, turn Simplify group debts on or off, choose whether to share their own spending, and leave the group.',
       'Groups can only be started in the app, not on the web.',
       'If they later sign in to the app with the same account, their groups come with them.',
       'The web page is for groups only. Shared ledgers can be joined only in the app.',

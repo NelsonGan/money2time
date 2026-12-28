@@ -156,11 +156,11 @@ export function listGroupActivity(groupId: string | null): AlbumActivity[] {
   const hidden = hiddenHere(groupId);
   const activity = unchanged(
     `activity:${groupId}`,
-    albumGroupsRepository
-      .listActivity(groupId)
-      .filter(
-        (entry) => !hidden.hidesEntry(entry.expenseId, [entry.bill?.before, entry.bill?.after]),
-      ),
+    albumGroupsRepository.listActivity(groupId).flatMap((entry) => {
+      if (!entry.bill) return [entry];
+      const bill = hidden.shownCopies(entry.expenseId, entry.bill);
+      return bill ? [{ ...entry, bill }] : [];
+    }),
   );
   activityCache.set(groupId, activity);
   return activity;

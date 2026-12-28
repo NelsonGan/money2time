@@ -1099,6 +1099,20 @@ test('own spending a member keeps private never reaches the website for anyone e
   await assert.rejects(write(group, 'owner', hide(0)), (error: GroupWriteError) => error.code === 'forbidden');
   await write(group, 'tess', { rows: [{ table: 'album_members', row: { id: tess, name: 'Tessa' } }] });
   assert.deepEqual((await seen('ben')).bills, ['taxi']);
+  // A shared bill made private: the others learn that it changed, not to what.
+  await write(group, 'tess', {
+    rows: [bill(tess, { [tess]: 250 }, { id: 'taxi', note: 'Private taxi' })],
+  });
+  const edit = async (user: string) =>
+    JSON.parse(
+      String(
+        (await readGroup(group, user)).rows.find((row) => row.data.kind === 'bill_edited')?.data
+          .data_json,
+      ),
+    );
+  assert.equal((await edit('owner')).after, null);
+  assert.equal((await edit('owner')).before.note, 'Taxi');
+  assert.equal((await edit('tess')).after.amount, 250);
   await write(group, 'tess', hide(0));
-  assert.deepEqual(await seen('owner'), all);
+  assert.deepEqual((await seen('owner')).bills, all.bills);
 });
