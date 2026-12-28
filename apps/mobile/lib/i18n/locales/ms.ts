@@ -2946,6 +2946,7 @@ const ms = {
     pro_title: 'Pro',
     accounts_label: 'Akaun',
     investment_accounts_label: 'Akaun pelaburan',
+    portfolio_holdings_label: 'Pegangan setiap portfolio',
     categories_label: 'Kategori',
     recurring_label: 'Berulang',
     instalments_label: 'Pelan ansuran',
@@ -3039,6 +3040,8 @@ const ms = {
     limit_reached_title: 'Had pelan percuma dicapai',
     limit_investment_accounts:
       'Anda boleh mempunyai sehingga {{count}} akaun pelaburan dalam pelan percuma. Naik taraf ke Pro untuk tanpa had.',
+    limit_portfolio_holdings:
+      'Anda boleh mempunyai sehingga {{count}} pegangan dalam setiap portfolio dalam pelan percuma. Naik taraf ke Pro untuk tanpa had.',
     limit_accounts:
       'Anda boleh mempunyai sehingga {{count}} akaun dalam pelan percuma. Naik taraf ke Pro untuk tanpa had.',
     limit_categories:

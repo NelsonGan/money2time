@@ -2935,6 +2935,7 @@ const uk = {
     pro_title: 'Pro',
     accounts_label: 'Рахунки',
     investment_accounts_label: 'Інвестиційні рахунки',
+    portfolio_holdings_label: 'Активи в портфелі',
     categories_label: 'Категорії',
     recurring_label: 'Регулярні',
     instalments_label: 'Розстрочки',
@@ -3026,6 +3027,8 @@ const uk = {
     limit_reached_title: 'Досягнуто ліміт безкоштовного плану',
     limit_investment_accounts:
       'У безкоштовному плані можна мати до {{count}} інвестиційних рахунків. Перейдіть на Pro для необмеженої кількості.',
+    limit_portfolio_holdings:
+      'У безкоштовному плані можна мати до {{count}} активів у кожному портфелі. Перейдіть на Pro для необмеженої кількості.',
     limit_accounts:
       'У безкоштовному плані можна мати до {{count}} рахунків. Перейдіть на Pro для необмеженої кількості.',
     limit_categories:

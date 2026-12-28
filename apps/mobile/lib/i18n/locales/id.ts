@@ -2943,6 +2943,7 @@ const id = {
     pro_title: 'Pro',
     accounts_label: 'Akun',
     investment_accounts_label: 'Akun investasi',
+    portfolio_holdings_label: 'Kepemilikan per portofolio',
     categories_label: 'Kategori',
     recurring_label: 'Berulang',
     instalments_label: 'Rencana cicilan',
@@ -3035,6 +3036,8 @@ const id = {
     limit_reached_title: 'Batas paket gratis tercapai',
     limit_investment_accounts:
       'Kamu bisa memiliki hingga {{count}} akun investasi di paket gratis. Upgrade ke Pro untuk tanpa batas.',
+    limit_portfolio_holdings:
+      'Kamu bisa memiliki hingga {{count}} kepemilikan di setiap portofolio di paket gratis. Upgrade ke Pro untuk tanpa batas.',
     limit_accounts:
       'Kamu bisa memiliki hingga {{count}} akun di paket gratis. Upgrade ke Pro untuk tanpa batas.',
     limit_categories:

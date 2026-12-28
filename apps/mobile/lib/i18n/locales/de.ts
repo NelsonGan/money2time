@@ -2964,6 +2964,7 @@ const de = {
     pro_title: 'Pro',
     accounts_label: 'Konten',
     investment_accounts_label: 'Anlagekonten',
+    portfolio_holdings_label: 'Bestände pro Portfolio',
     categories_label: 'Kategorien',
     recurring_label: 'Wiederkehrend',
     instalments_label: 'Ratenpläne',
@@ -3055,6 +3056,8 @@ const de = {
     limit_reached_title: 'Limit des kostenlosen Plans erreicht',
     limit_investment_accounts:
       'Im kostenlosen Plan sind bis zu {{count}} Anlagekonten möglich. Upgrade auf Pro für unbegrenzte Anlagekonten.',
+    limit_portfolio_holdings:
+      'Im kostenlosen Plan sind bis zu {{count}} Bestände pro Portfolio möglich. Mit Pro unbegrenzt.',
     limit_accounts:
       'Im kostenlosen Plan sind bis zu {{count}} Konten möglich. Upgrade auf Pro für unbegrenzte Konten.',
     limit_categories:

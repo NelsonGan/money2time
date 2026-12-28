@@ -81,7 +81,7 @@ export const PLAN_TUTORIALS: Tutorial[] = [
       {
         image: 'investments-2',
         title: 'Pick what it is',
-        body: `Portfolio is a broker or exchange that holds many investments. Single investment is one kept by itself, such as gold or a fund. The free plan includes ${PRO_LIMITS.FREE_MAX_INVESTMENT_ACCOUNTS}.`,
+        body: `Portfolio is a broker or exchange that holds many investments. Single investment is one kept by itself, such as gold or a fund. The free plan includes ${PRO_LIMITS.FREE_MAX_INVESTMENT_ACCOUNTS}, with up to ${PRO_LIMITS.FREE_MAX_PORTFOLIO_HOLDINGS} holdings in each portfolio.`,
       },
       {
         image: 'investments-3',

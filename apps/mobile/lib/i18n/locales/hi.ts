@@ -2919,6 +2919,7 @@ const hi = {
     pro_title: 'Pro',
     accounts_label: 'खाते',
     investment_accounts_label: 'निवेश खाते',
+    portfolio_holdings_label: 'प्रति पोर्टफ़ोलियो होल्डिंग्स',
     categories_label: 'श्रेणियां',
     recurring_label: 'आवर्ती',
     instalments_label: 'किस्त प्लान',
@@ -3010,6 +3011,8 @@ const hi = {
     limit_reached_title: 'मुफ़्त प्लान की सीमा पूरी हो गई',
     limit_investment_accounts:
       'मुफ़्त प्लान में अधिकतम {{count}} निवेश खाते हो सकते हैं। असीमित के लिए Pro में अपग्रेड करें।',
+    limit_portfolio_holdings:
+      'मुफ़्त प्लान में हर पोर्टफ़ोलियो में अधिकतम {{count}} होल्डिंग्स हो सकती हैं। असीमित के लिए Pro में अपग्रेड करें।',
     limit_accounts:
       'मुफ़्त प्लान में अधिकतम {{count}} खाते हो सकते हैं। असीमित के लिए Pro में अपग्रेड करें।',
     limit_categories:

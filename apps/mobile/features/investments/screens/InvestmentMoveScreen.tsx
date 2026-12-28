@@ -5,6 +5,7 @@ import { useApp } from '~/context/AppContext';
 import { EntryFormLayout } from '~/features/investments/components/EntryFormLayout';
 import { InvestmentLogo } from '~/features/investments/components/InvestmentLogo';
 import { useHoldingEntry } from '~/features/investments/hooks/useHoldingEntry';
+import { useHoldingGate } from '~/features/investments/hooks/useHoldingGate';
 import type {
   HoldingView,
   InvestmentAccountView,
@@ -58,6 +59,7 @@ function MoveForm({
 }) {
   const { settings, moveInvestment } = useApp();
   const canAddAccount = useNewAccountGate();
+  const canAddHolding = useHoldingGate();
   const form = useFormValidation();
   const { portfolios, canBeSingle } = useMoveTargets(view, holding);
   const byValue = holding.unit === 'value';
@@ -91,7 +93,7 @@ function MoveForm({
   const handleSave = () => {
     if (!form.validate(errors) || typed === null) return;
     const single = target === SINGLE;
-    if (single && !canAddAccount('investment')) return;
+    if (!(single ? canAddAccount('investment') : canAddHolding(target, holding))) return;
     const units = unitsToTake(position.quantity, typed);
     moveInvestment(holding.id, { quantity: units, accountId: single ? null : target });
     void triggerHaptic('success');

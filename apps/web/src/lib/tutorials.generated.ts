@@ -1203,7 +1203,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "investments-2",
           "title": "Pick what it is",
-          "body": "Portfolio is a broker or exchange that holds many investments. Single investment is one kept by itself, such as gold or a fund. The free plan includes 3."
+          "body": "Portfolio is a broker or exchange that holds many investments. Single investment is one kept by itself, such as gold or a fund. The free plan includes 3, with up to 3 holdings in each portfolio."
         },
         {
           "image": "investments-3",
