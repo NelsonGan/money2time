@@ -51,12 +51,12 @@ import {
   type PaywallPlanKind,
   resolveSelectedPaywallPlan,
 } from '~/features/settings/lib/paywallPresentation';
-import { promptToCancelRedundantSubscription } from '~/features/settings/lib/redundantSubscription';
 import {
   buildTrialTimeline,
   trialReminderPermissionStep,
 } from '~/features/settings/lib/trialTimeline';
 import { loadLifetimeSaleOffer } from '~/features/settings/lifetimeSale';
+import { isLifetimeUpgradePending } from '~/features/settings/lifetimeUpgrade';
 import { markPaywallShown } from '~/features/settings/paywallReprompt';
 import { refreshTrialReminder, rememberTrialPrice } from '~/features/settings/trialReminder';
 import { ensureTrialReminderPermission } from '~/features/settings/trialReminderPermission';
@@ -68,7 +68,6 @@ import { getPermissionState } from '~/services/notifications';
 import {
   hasRedundantSubscription,
   isRevenueCatCustomerStateActive,
-  isRevenueCatCustomerStateLifetime,
   isRevenueCatCustomerStateSubscriber,
   type RevenueCatCustomerState,
   type RevenueCatPackage,
@@ -845,10 +844,14 @@ export function ProPaywallScreen({
     if (!saleUnknown) return undefined;
     const load = () => void loadLifetimeSaleOffer(appUserId).catch(reportError);
     load();
-    // Until the store answers, no Lifetime price is there to buy.
-    const retry = setInterval(load, SALE_RETRY_MS);
+    // Until the store answers, no Lifetime price is there to buy. The plans
+    // failed with it, so they are read again too.
+    const retry = setInterval(() => {
+      load();
+      void refresh().catch(reportError);
+    }, SALE_RETRY_MS);
     return () => clearInterval(retry);
-  }, [appUserId, saleUnknown]);
+  }, [appUserId, refresh, saleUnknown]);
   const isSubscriber = isRevenueCatCustomerStateSubscriber(customerState);
   // A subscriber can still move to Lifetime — but only if the offering exposes it.
   const lifetimePackage = packages.lifetime;
@@ -859,14 +862,6 @@ export function ProPaywallScreen({
   const [isPurchasing, setIsPurchasing] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
   const storeActionInFlightRef = useRef(false);
-  /** A Lifetime purchase waits for the store; it can arrive at any time. */
-  const lifetimePendingRef = useRef(false);
-  useEffect(() => {
-    if (!lifetimePendingRef.current || isPurchasing || isRestoring) return;
-    if (!isRevenueCatCustomerStateLifetime(customerState)) return;
-    lifetimePendingRef.current = false;
-    if (hasRedundantSubscription(customerState)) promptToCancelRedundantSubscription();
-  }, [customerState, isPurchasing, isRestoring]);
   const [voiceSupported, setVoiceSupported] = useState(false);
   const [visibleFlashMessage, setVisibleFlashMessage] = useState<string | null>(
     flashMessage ?? null,
@@ -1114,10 +1109,8 @@ export function ProPaywallScreen({
             found: true,
           });
           onClose();
-          if (hasRedundantSubscription(result.customerState)) {
-            // They own Lifetime and are still billed for the subscription.
-            promptToCancelRedundantSubscription();
-          } else {
+          // Else `noteLifetimeUpgrade` says more.
+          if (!hasRedundantSubscription(result.customerState)) {
             Alert.alert(I18n.t('pro.restore_success'));
           }
         } else if (result.status === 'success') {
@@ -1140,9 +1133,7 @@ export function ProPaywallScreen({
             requestCloudSyncPrompt();
           }
           onClose();
-          if (hasRedundantSubscription(result.customerState)) promptToCancelRedundantSubscription();
         } else if (result.status === 'pending') {
-          lifetimePendingRef.current = normalizePackageType(pkg.packageType) === 'LIFETIME';
           void trackEvent(AnalyticsEvents.PRO_PURCHASE_PENDING, purchaseAnalytics);
           Alert.alert(
             I18n.t('pro.purchase_pending_title'),
@@ -1203,16 +1194,13 @@ export function ProPaywallScreen({
           source: paywallSource,
           found: true,
         });
-        if (hasRedundantSubscription(result.customerState)) promptToCancelRedundantSubscription();
-        else Alert.alert(I18n.t('pro.restore_success'));
-        // Only their subscription came back: stay for the Lifetime still on its way.
-        if (
-          lifetimePendingRef.current &&
-          !isRevenueCatCustomerStateLifetime(result.customerState)
-        ) {
+        if (await isLifetimeUpgradePending(appUserId, result.customerState)) {
+          Alert.alert(I18n.t('pro.purchase_pending_title'), I18n.t('pro.purchase_pending_message'));
           return;
         }
-        lifetimePendingRef.current = false;
+        if (!hasRedundantSubscription(result.customerState)) {
+          Alert.alert(I18n.t('pro.restore_success'));
+        }
         onClose();
       } else if (result.status === 'success') {
         void trackEvent(AnalyticsEvents.PRO_RESTORE_COMPLETED, {
@@ -1235,7 +1223,7 @@ export function ProPaywallScreen({
       storeActionInFlightRef.current = false;
       setIsRestoring(false);
     }
-  }, [onClose, paywallSource, restorePurchases]);
+  }, [appUserId, onClose, paywallSource, restorePurchases]);
 
   // Active subscribers can still own Pro forever — surface a focused Lifetime
   // upgrade instead of the "you're all set" wall (which would otherwise force

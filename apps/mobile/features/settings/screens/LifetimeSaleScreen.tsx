@@ -36,8 +36,8 @@ import {
   type LifetimeSaleOffer,
 } from '../lib/lifetimeSale';
 import { buildPurchaseAnalytics } from '../lib/paywallAnalytics';
-import { promptToCancelRedundantSubscription } from '../lib/redundantSubscription';
 import { loadLifetimeSaleOffer } from '../lifetimeSale';
+import { isLifetimeUpgradePending } from '../lifetimeUpgrade';
 import { markPaywallShown } from '../paywallReprompt';
 
 const PRIVACY_POLICY_URL = 'https://www.money2time.com/privacy';
@@ -93,10 +93,8 @@ export function LifetimeSaleScreen({
   // Pro arrived some other way (a pending payment, another phone, the account).
   // A purchase or restore under way closes it itself.
   useEffect(() => {
-    if (!nothingToSell || busy !== null || closedRef.current) return;
-    onClose();
-    if (hasRedundantSubscription(customerState)) promptToCancelRedundantSubscription();
-  }, [busy, customerState, nothingToSell, onClose]);
+    if (nothingToSell && busy === null) onClose();
+  }, [busy, nothingToSell, onClose]);
 
   useEffect(() => {
     void trackEvent(AnalyticsEvents.PRO_PAYWALL_VIEWED, { source, variant: VARIANT });
@@ -156,8 +154,10 @@ export function LifetimeSaleScreen({
       if (result.reason === 'restored_owned_product') {
         void trackEvent(AnalyticsEvents.PRO_RESTORE_COMPLETED, { source, found: true });
         onClose();
-        if (hasRedundantSubscription(result.customerState)) promptToCancelRedundantSubscription();
-        else Alert.alert(I18n.t('pro.restore_success'));
+        // Else `noteLifetimeUpgrade` says more.
+        if (!hasRedundantSubscription(result.customerState)) {
+          Alert.alert(I18n.t('pro.restore_success'));
+        }
       } else if (result.status === 'success') {
         void trackEvent(AnalyticsEvents.PRO_PURCHASE_COMPLETED, {
           ...analytics,
@@ -166,8 +166,6 @@ export function LifetimeSaleScreen({
         recordProPurchase();
         requestCloudSyncPrompt();
         onClose();
-        // The old subscription keeps renewing until they cancel it.
-        if (hasRedundantSubscription(result.customerState)) promptToCancelRedundantSubscription();
       } else if (result.status === 'pending') {
         void trackEvent(AnalyticsEvents.PRO_PURCHASE_PENDING, analytics);
         Alert.alert(
@@ -212,14 +210,19 @@ export function LifetimeSaleScreen({
       }
       const found = isRevenueCatCustomerStateActive(result.customerState);
       void trackEvent(AnalyticsEvents.PRO_RESTORE_COMPLETED, { source, found });
+      if (await isLifetimeUpgradePending(appUserId, result.customerState)) {
+        Alert.alert(I18n.t('pro.purchase_pending_title'), I18n.t('pro.purchase_pending_message'));
+        return;
+      }
       // Their own subscription coming back leaves Lifetime still to buy.
       if (found && (!isSubscriber || isRevenueCatCustomerStateLifetime(result.customerState))) {
         onClose();
       }
-      if (hasRedundantSubscription(result.customerState)) promptToCancelRedundantSubscription();
-      else Alert.alert(I18n.t(found ? 'pro.restore_success' : 'pro.restore_none'));
+      if (!hasRedundantSubscription(result.customerState)) {
+        Alert.alert(I18n.t(found ? 'pro.restore_success' : 'pro.restore_none'));
+      }
     });
-  }, [isSubscriber, onClose, restorePurchases, run, source]);
+  }, [appUserId, isSubscriber, onClose, restorePurchases, run, source]);
 
   // Until Pro status is known, a Lifetime owner could buy on top of it.
   const canBuy = !!offer && isStatusKnown && !nothingToSell && busy === null;

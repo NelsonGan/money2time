@@ -474,7 +474,10 @@ function toRevenueCatCustomerState(customerInfo: CustomerInfo): RevenueCatCustom
   // detected unsubscribe as "not renewing" to avoid nagging a user who already
   // cancelled.
   const hasRenewingSubscription = customerInfo.activeSubscriptions.some((productIdentifier) => {
-    const subscription = customerInfo.subscriptionsByProductIdentifier?.[productIdentifier];
+    // On Play the active list names the base plan (`pro:yearly`), this record does not.
+    const subscriptions = customerInfo.subscriptionsByProductIdentifier;
+    const subscription =
+      subscriptions?.[productIdentifier] ?? subscriptions?.[baseProductId(productIdentifier)];
     return !!subscription?.willRenew && !subscription.unsubscribeDetectedAt;
   });
 
@@ -1245,8 +1248,7 @@ export async function purchaseRevenueCatPackage(
     if (!isGranted(customerState)) {
       return {
         customerState,
-        message:
-          'Your purchase completed, but Pro access is not active yet. Please wait a moment or tap Restore Purchases.',
+        message: null,
         status: 'pending',
       };
     }

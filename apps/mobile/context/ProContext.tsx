@@ -11,6 +11,10 @@ import React, {
 import { AppState } from 'react-native';
 
 import { useApp } from '~/context/AppContext';
+import {
+  noteLifetimeUpgrade,
+  noteLifetimeUpgradePending,
+} from '~/features/settings/lifetimeUpgrade';
 import { syncTrialReminder } from '~/features/settings/trialReminder';
 import { isAccountPro, isAccountProLoaded, subscribeAccountPro } from '~/services/accountPro';
 import {
@@ -290,6 +294,12 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
     );
   }, [customerState, isStatusKnown, locale]);
 
+  useEffect(() => {
+    // In the commit that changes the user, the state is still the previous one's.
+    if (statusUserId !== appUserId) return;
+    void noteLifetimeUpgrade(appUserId, customerState).catch(reportError);
+  }, [appUserId, customerState, statusUserId]);
+
   // Mirror Pro state onto the PostHog person profile and super-properties, so
   // "is this user Pro" is answerable both per-user and per-event.
   //
@@ -365,12 +375,13 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
       }
 
       if (result.status === 'pending') {
+        void noteLifetimeUpgradePending(appUserId).catch(reportError);
         void refreshStatus();
       }
 
       return result;
     },
-    [applyCustomerState, offering?.identifier, refreshStatus],
+    [appUserId, applyCustomerState, offering?.identifier, refreshStatus],
   );
 
   const restorePurchases = useCallback(async (): Promise<RevenueCatActionResult> => {

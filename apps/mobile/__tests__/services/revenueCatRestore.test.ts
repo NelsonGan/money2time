@@ -1037,6 +1037,23 @@ describe('native Pro restore', () => {
     expect(result.status).toBe('success');
   });
 
+  it.each([
+    ['App Store', 'ios', 'pro_monthly', 'pro_monthly'],
+    ['Play, whose active list adds the base plan', 'android', 'pro:monthly', 'pro'],
+  ])('sees a subscription that still renews on %s', async (_store, platform, active, record) => {
+    const { sdk, service } = setup(platform);
+    const read = async (willRenew: boolean) => {
+      sdk.getCustomerInfo.mockResolvedValue({
+        ...customerInfo(),
+        activeSubscriptions: [active],
+        subscriptionsByProductIdentifier: { [record]: { willRenew, unsubscribeDetectedAt: null } },
+      });
+      return (await service.fetchRevenueCatCustomerState())?.hasRenewingSubscription;
+    };
+    expect(await read(true)).toBe(true);
+    expect(await read(false)).toBe(false);
+  });
+
   it('needs Lifetime itself, not a subscription, to call a Lifetime purchase done', async () => {
     const { sdk, service } = setup();
     const lifetime = { identifier: 'lifetime', packageType: 'LIFETIME', product: {} };
