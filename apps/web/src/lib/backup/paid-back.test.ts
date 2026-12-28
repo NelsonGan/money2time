@@ -5,15 +5,15 @@ import { foldableRefunds, paidBackByExpense, refundTitles } from "./paid-back.ts
 import { foldPaybackDay } from "./paybacks.ts";
 
 test("parts of a claim add up in the expense's own currency only", () => {
-  const hotel = { id: "hotel", amount: 400, currency: "MYR", reimbursement_of_id: null };
-  const lunch = { id: "lunch", amount: 60, currency: "MYR", reimbursement_of_id: null };
+  const hotel = { id: "hotel", type: "expense" as const, amount: 400, currency: "MYR", reimbursement_of_id: null };
+  const lunch = { id: "lunch", type: "expense" as const, amount: 60, currency: "MYR", reimbursement_of_id: null };
   const paidBack = paidBackByExpense(
     [
       hotel,
       lunch,
-      { id: "a", amount: 100, currency: "MYR", reimbursement_of_id: "hotel" },
-      { id: "b", amount: 140, currency: "MYR", reimbursement_of_id: "hotel" },
-      { id: "c", amount: 20, currency: "USD", reimbursement_of_id: "hotel" },
+      { id: "a", type: "income" as const, amount: 100, currency: "MYR", reimbursement_of_id: "hotel" },
+      { id: "b", type: "income" as const, amount: 140, currency: "MYR", reimbursement_of_id: "hotel" },
+      { id: "c", type: "income" as const, amount: 20, currency: "USD", reimbursement_of_id: "hotel" },
     ],
     "MYR",
   );

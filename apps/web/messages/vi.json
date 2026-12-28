@@ -2133,6 +2133,7 @@
       "reimbursement": {
         "pendingTitle": "Đang chờ hoàn",
         "settledTitle": "Đã hoàn",
+        "cardTitle": "Đã hoàn",
         "claim": "Đòi lại",
         "paidInto": "Vào {account}",
         "noAccount": "Không có tài khoản",

@@ -146,7 +146,7 @@ describe('module:reimbursement', () => {
   });
 
   it('undoes a part payment, and claims the rest', () => {
-    const data = lookup([tx('a', { reimbursementTransactionId: 'part' })]);
+    const data = lookup([tx('a')], { refundedIds: new Set(['a']) });
     expect(payloadOf(plan([{ op: 'unmark', id: 'a', at: AT }], data))).toEqual({ id: 'a' });
     expect(payloadOf(plan([{ op: 'mark', id: 'a', at: AT }], data))).toMatchObject({ id: 'a' });
   });

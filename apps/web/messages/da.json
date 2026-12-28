@@ -2133,6 +2133,7 @@
       "reimbursement": {
         "pendingTitle": "Venter på at komme tilbage",
         "settledTitle": "Betalt tilbage",
+        "cardTitle": "Refunderet",
         "claim": "Kræv",
         "paidInto": "Til {account}",
         "noAccount": "Ingen konto",

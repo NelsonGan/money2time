@@ -559,6 +559,8 @@ class RecurringRulesRepository {
   convertTransactionToInstalmentPlan(input: ConvertToInstalmentPlanInput): string | null {
     const transaction = transactionsRepository.getById(input.transactionId);
     if (!transaction || !canConvertToInstalmentPlan(transaction)) return null;
+    // Part of it came back: those payments are for the whole purchase.
+    if (transactionsRepository.refundsOf(transaction.id).length > 0) return null;
     const { accountId, categoryId } = transaction;
     if (!accountId || !categoryId) return null;
     const total = transaction.amount;

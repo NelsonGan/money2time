@@ -83,13 +83,13 @@ export function PaymentSheet({ target, onClose, onRecord }: PaymentSheetProps) {
   const [picker, setPicker] = useState<'account' | 'date' | null>(null);
 
   // Where the sheet opens paid to: the target's own account, unless the user
-  // has archived it since, then where money is paid to now, so a payback never
+  // has archived or deleted it since, then where money is paid to now, so a payback never
   // lands in an account they put away. A ref, so the sheet re-seeds only when
   // it opens, not on every account change while it is open.
   const openingAccountId = useRef<(saved: string | null) => string | null>(() => null);
   openingAccountId.current = (saved) => {
     const account = saved ? getAccountById(saved) : null;
-    return account && isAccountArchived(account)
+    return saved && (!account || isAccountArchived(account))
       ? pickPaybackAccountId(accounts, settings.defaultPaybackAccountId)
       : saved;
   };
@@ -187,7 +187,7 @@ export function PaymentSheet({ target, onClose, onRecord }: PaymentSheetProps) {
                     tone={tooMuch ? 'error' : 'default'}
                     numberOfLines={1}
                     adjustsFontSizeToFit
-                    accessibilityLabel={I18n.t('transactions.settleUp.payment_amount')}
+                    accessibilityLabel={`${I18n.t('transactions.settleUp.payment_amount')}, ${symbol}${expression || '0'}`}
                   >
                     {expression || '0'}
                   </Text>

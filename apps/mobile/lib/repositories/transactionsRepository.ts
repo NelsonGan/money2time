@@ -1,5 +1,6 @@
 import { and, eq, getTableColumns, gte, inArray, isNull, lte, or, sql } from 'drizzle-orm';
 
+import { claimStateOf } from '~/features/reimbursements/lib/reimbursementMath';
 import type { AlbumCategoryKey } from '~/features/albums/lib/groupPlan';
 import { withEntryStamp } from '~/features/sharedLedgers/lib/entryStamp';
 import { owedToPayer } from '~/features/transactions/lib/splitPayer';
@@ -825,24 +826,55 @@ class TransactionsRepository {
   }
 
   /**
-   * Which of `ids` are expenses with a refund row written for them. One query
-   * for a whole edit, so the edit only has to look closer at those.
+   * Which of `ids` are expenses with money back recorded. One query for a whole
+   * edit, over the few rows that are money back, so the edit only has to look
+   * closer at those.
    */
   idsWithRefund(ids: string[]): string[] {
-    const found: string[] = [];
-    for (let start = 0; start < ids.length; start += ID_LOOKUP_CHUNK) {
-      const chunk = ids.slice(start, start + ID_LOOKUP_CHUNK);
-      const placeholders = chunk.map(() => '?').join(',');
-      for (const [id] of rawRows(
-        `SELECT id FROM transactions
-          WHERE id IN (${placeholders}) AND deleted_at IS NULL
-            AND reimbursement_transaction_id IS NOT NULL`,
-        chunk,
-      )) {
-        found.push(id as string);
-      }
+    const wanted = new Set(ids);
+    if (wanted.size === 0) return [];
+    return rawRows(
+      `SELECT DISTINCT reimbursement_of_id FROM transactions
+        WHERE type = 'income' AND reimbursement_of_id IS NOT NULL AND deleted_at IS NULL`,
+      [],
+    )
+      .map(([id]) => id as string)
+      .filter((id) => wanted.has(id));
+  }
+
+  /** The expenses with money back recorded into an account. */
+  claimsPaidInto(accountId: string): string[] {
+    return rawRows(
+      `SELECT DISTINCT reimbursement_of_id FROM transactions
+        WHERE type = 'income' AND account_id = ? AND reimbursement_of_id IS NOT NULL
+          AND deleted_at IS NULL`,
+      [accountId],
+    ).map(([id]) => id as string);
+  }
+
+  /**
+   * Brings an expense's reimbursement columns in step with the money-back rows
+   * it has now. `reopened` after one was taken back; `kept` when what
+   * changed (their account was deleted, a note) does not make a paid back claim
+   * owed again.
+   */
+  settleClaim(expenseId: string, change?: 'reopened' | 'kept'): void {
+    const expense = this.getById(expenseId);
+    if (!expense) return;
+    const claim = claimStateOf(
+      { ...expense, reimbursedAt: change === 'reopened' ? null : expense.reimbursedAt },
+      this.refundsOf(expenseId),
+      nowIso(),
+    );
+    if (change === 'kept' && expense.reimbursedAt) claim.reimbursedAt = expense.reimbursedAt;
+    if (
+      claim.reimbursedAt === expense.reimbursedAt &&
+      claim.reimbursementAccountId === expense.reimbursementAccountId &&
+      claim.reimbursementTransactionId === expense.reimbursementTransactionId
+    ) {
+      return;
     }
-    return found;
+    this.update(expenseId, claim);
   }
 
   /** The live money-back rows of an expense, oldest first. */
@@ -852,18 +884,23 @@ class TransactionsRepository {
     currency: string;
     accountId: string | null;
     accountAmount: number | null;
+    reportingAmount: number | null;
+    createdAt: string;
   }[] {
     return rawRows(
-      `SELECT id, amount, currency, account_id, account_amount FROM transactions
+      `SELECT id, amount, currency, account_id, account_amount, reporting_amount, created_at
+        FROM transactions
         WHERE type = 'income' AND reimbursement_of_id = ? AND deleted_at IS NULL
-        ORDER BY created_at, rowid`,
+        ORDER BY created_at, id`,
       [expenseId],
-    ).map(([id, amount, currency, accountId, accountAmount]) => ({
+    ).map(([id, amount, currency, accountId, accountAmount, reportingAmount, createdAt]) => ({
       id: id as string,
       amount: amount as number,
       currency: currency as string,
       accountId: (accountId as string | null) ?? null,
       accountAmount: (accountAmount as number | null) ?? null,
+      reportingAmount: (reportingAmount as number | null) ?? null,
+      createdAt: createdAt as string,
     }));
   }
 

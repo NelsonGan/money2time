@@ -2133,6 +2133,7 @@
       "reimbursement": {
         "pendingTitle": "Waiting to come back",
         "settledTitle": "Paid back",
+        "cardTitle": "Reimbursed",
         "claim": "Claim",
         "paidInto": "Into {account}",
         "noAccount": "No account",

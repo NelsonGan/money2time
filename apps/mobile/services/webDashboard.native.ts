@@ -717,6 +717,7 @@ export class WebDashboardConnections {
       result = planEdit(read.request, {
         ...editor.lookup(read.request.ops.map((op) => op.entity)),
         transactions: ids.length ? transactionsRepository.listByIds(ids) : [],
+        refundedIds: new Set(transactionsRepository.idsWithRefund(ids)),
       });
     } catch {
       return refuse('failed');

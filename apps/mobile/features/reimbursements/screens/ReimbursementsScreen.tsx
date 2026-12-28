@@ -9,6 +9,7 @@ import { useSettingsBottomNavInset } from '~/components/ui/settings';
 import { useApp, useTransactions } from '~/context/AppContext';
 import {
   bucketReimbursements,
+  byRecorded,
   owedByCurrency,
   pendingReimbursementTotal,
   refundsByExpense,
@@ -117,10 +118,13 @@ export function ReimbursementsScreen({ onBack, onOpenSettings }: ReimbursementsS
   const [tickedIds, setTickedIds] = useState<ReadonlySet<string>>(() => new Set());
   // Claims paid in parts whose payments are shown.
   const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(() => new Set());
-  // The claims are kept as the sheet opened on them: one settled elsewhere
-  // meanwhile is skipped when the payment is recorded.
+  // The claims are kept as the sheet opened on them: when one changed elsewhere
+  // meanwhile, nothing is recorded and the page shows how they stand now.
   const [paying, setPaying] = useState<
-    (PaymentTarget & { claims: { id: string; date: string; left: number }[] }) | null
+    | (PaymentTarget & {
+        claims: { id: string; date: string; left: number; currency: string }[];
+      })
+    | null
   >(null);
 
   // Read from what is pending, so a claim settled or deleted elsewhere
@@ -176,7 +180,12 @@ export function ReimbursementsScreen({ onBack, onOpenSettings }: ReimbursementsS
       accountId: shared ?? pickPaybackAccountId(accounts, settings.defaultPaybackAccountId),
       pickDate: true,
       wholeAmountText: oneCurrency ? undefined : tickedText,
-      claims: ticked.map((claim) => ({ id: claim.id, date: claim.date, left: claim.amount })),
+      claims: ticked.map((claim) => ({
+        id: claim.id,
+        date: claim.date,
+        left: claim.amount,
+        currency: claim.currency,
+      })),
     });
   };
 
@@ -186,23 +195,26 @@ export function ReimbursementsScreen({ onBack, onOpenSettings }: ReimbursementsS
       Alert.alert(I18n.t('reimbursements.no_account'));
       return;
     }
-    const parts = paying.wholeAmountText
-      ? paying.claims.map(({ id, left }) => ({ id, amount: left }))
-      : shareOutPayment(paying.claims, amount);
+    const currencyOf = new Map(paying.claims.map(({ id, currency }) => [id, currency]));
+    const parts = (
+      paying.wholeAmountText
+        ? paying.claims.map(({ id, left }) => ({ id, amount: left }))
+        : (shareOutPayment(paying.claims, amount) ?? [])
+    ).map((part) => ({ ...part, currency: currencyOf.get(part.id) }));
     setPaying(null);
-    setTickedIds(new Set());
-    if (parts) recordReimbursements(parts, { accountId, date });
+    if (recordReimbursements(parts, { accountId, date })) setTickedIds(new Set());
+    else Alert.alert(I18n.t('errors.generic_operation_failed'));
   };
 
   const handleUndo = useCallback(
-    (transaction: TransactionWithRelations) => {
+    (transaction: TransactionWithRelations, paymentId?: string) => {
       void triggerHaptic('warning');
       Alert.alert(I18n.t('reimbursements.undo_title'), I18n.t('reimbursements.undo_message'), [
         { text: I18n.t('common.cancel'), style: 'cancel' },
         {
           text: I18n.t('reimbursements.undo_action'),
           style: 'destructive',
-          onPress: () => unmarkTransactionReimbursed(transaction.id),
+          onPress: () => unmarkTransactionReimbursed(transaction.id, paymentId),
         },
       ]);
     },
@@ -212,13 +224,13 @@ export function ReimbursementsScreen({ onBack, onOpenSettings }: ReimbursementsS
   /** A claim's payments, oldest first. */
   const paymentsOf = (transaction: TransactionWithRelations): PaymentLine[] =>
     [...(refunds.get(transaction.id) ?? [])]
-      .sort((a, b) => (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0))
+      .sort(byRecorded)
       .map(({ id, date, amount, currency }) => ({ id, date, amount, currency }));
 
-  /** Takes back the newest payment. */
-  const renderUndo = (transaction: TransactionWithRelations) => (
+  /** Takes back the payment it is drawn beside, the newest. */
+  const renderUndo = (transaction: TransactionWithRelations, paymentId?: string) => (
     <Pressable
-      onPress={() => handleUndo(transaction)}
+      onPress={() => handleUndo(transaction, paymentId)}
       hitSlop={8}
       accessibilityRole="button"
       accessibilityLabel={`${I18n.t('reimbursements.undo_action')} · ${rowTitle(transaction)}`}
@@ -238,7 +250,8 @@ export function ReimbursementsScreen({ onBack, onOpenSettings }: ReimbursementsS
     const total = waiting[index].amount;
     const payments = paymentsOf(claim);
     const partPaid = payments.length > 0;
-    if (partPaid) payments[payments.length - 1].action = renderUndo(claim);
+    const newest = payments[payments.length - 1];
+    if (newest) newest.action = renderUndo(claim, newest.id);
     return (
       <View
         key={claim.id}
@@ -301,7 +314,8 @@ export function ReimbursementsScreen({ onBack, onOpenSettings }: ReimbursementsS
       : [I18n.t('transactions.settleUp.paid_on', { date: lastPaid }), account?.name]
           .filter(Boolean)
           .join(' · ');
-    if (inParts) payments[payments.length - 1].action = renderUndo(transaction);
+    const newest = payments[payments.length - 1];
+    if (inParts) newest!.action = renderUndo(transaction, newest!.id);
     // Undo stays out of the pressable header, where VoiceOver could not reach it.
     return (
       <View
@@ -333,7 +347,7 @@ export function ReimbursementsScreen({ onBack, onOpenSettings }: ReimbursementsS
             </Text>
             {inParts ? <Chevron size={14} color={themeColors.textMuted} /> : null}
           </Pressable>
-          {inParts ? null : renderUndo(transaction)}
+          {inParts ? null : renderUndo(transaction, newest?.id)}
         </View>
         {open ? (
           <View className="pl-[46px]">

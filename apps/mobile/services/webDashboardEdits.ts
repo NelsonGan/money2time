@@ -257,6 +257,8 @@ export type EditPlan = { steps: EditStep[]; count: number; kinds: string[] };
 export type EditLookup = {
   /** The live transactions the batch names (missing or deleted ones left out). */
   transactions: TransactionWithRelations[];
+  /** Those of them with money back recorded, in full or in part. */
+  refundedIds?: ReadonlySet<string>;
   accounts: Account[];
   accountGroups: AccountGroup[];
   categories: Category[];
@@ -655,7 +657,8 @@ function transactionPayload(
     type === 'expense' ? (pick('reimbursable', current?.reimbursable ?? false) ?? false) : false;
   // An expense paid back, even in part, stays reimbursable: the app makes the tick read only.
   if (
-    (current?.reimbursedAt || current?.reimbursementTransactionId) &&
+    current &&
+    (current.reimbursedAt || ctx.refundedIds?.has(current.id)) &&
     current.reimbursable &&
     !reimbursable &&
     type === 'expense'

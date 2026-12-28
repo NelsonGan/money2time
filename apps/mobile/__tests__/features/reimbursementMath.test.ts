@@ -11,6 +11,7 @@ import {
   pendingReimbursementTotal,
   refitRefunds,
   refundTitles,
+  refundValue,
   shareOutPayment,
   withAmountLeft,
 } from '~/features/reimbursements/lib/reimbursementMath';
@@ -318,4 +319,26 @@ it('names the claims a card covers from the notes written for them', () => {
     note: buildRefundNote('Reimbursed', note),
   }));
   expect(refundTitles(notes)).toEqual(['Hotel', 'Taxi: airport']);
+});
+
+describe('refundValue', () => {
+  const expense = { amount: 100, reportingAmount: 450, fxRate: 4.5 };
+
+  it('shares out the value the expense froze', () => {
+    expect(refundValue(expense, 40, null)).toBe(180);
+    expect(refundValue(expense, 60, [180])).toBe(270);
+    expect(refundValue(expense, 100, [])).toBe(450);
+    // A cent of rounding goes to the last part.
+    expect(refundValue({ ...expense, reportingAmount: 450.01 }, 60, [180])).toBeCloseTo(270.01);
+  });
+
+  it('works without a rate, and has no value without either', () => {
+    const frozen = { amount: 120, reportingAmount: 240, fxRate: null };
+    expect(refundValue(frozen, 40, null)).toBe(80);
+    expect(refundValue({ ...frozen, reportingAmount: null }, 40, null)).toBeNull();
+  });
+
+  it('does not make up for an earlier part given a value of its own', () => {
+    expect(refundValue(expense, 20, [900])).toBe(90);
+  });
 });

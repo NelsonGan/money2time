@@ -64,7 +64,7 @@ export const reimbursementModule: EditModule = {
     }
     if (op.op === 'unmark') {
       // Anything paid back, in full or in part, can be undone.
-      if (!expense.reimbursedAt && !expense.reimbursementTransactionId)
+      if (!expense.reimbursedAt && !tools.lookup.refundedIds?.has(expense.id))
         return tools.refuse('invalid');
       steps.push({
         kind: 'module',

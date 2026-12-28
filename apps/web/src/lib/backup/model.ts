@@ -609,6 +609,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
     const original = Number(row.amount ?? 0) || 0;
     const raw = Number(row.reporting_amount ?? toBase(original, row.currency || currency) ?? original) || 0;
     const amount = type === "transfer" ? Math.abs(raw) : raw;
+    const back = type === "expense" ? paidBack(row) : 0;
     const countsTransfer = type === "transfer" && row.counts_as_expense === 1;
     // Only an expense can be reimbursable; the flag on anything else means nothing.
     const reimbursementSide = (type === "expense" && !!row.reimbursable) || !!row.reimbursement_of_id;
@@ -655,9 +656,10 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
       details: String(row.details ?? "").trim(),
       tags: tagsOf(row.tags),
       reimbursable: row.reimbursable === 1,
-      reimbursed: !!row.reimbursed_at,
+      // Two phones can each record a part offline, which covers it unstamped.
+      reimbursed: !!row.reimbursed_at || (back > 0 && row.amount - back < 0.005),
       ...(row.reimbursement_of_id ? { reimbursementOfId: row.reimbursement_of_id, refundMemberId: row.member_id ?? null } : null),
-      paidBack: type === "expense" ? paidBack(row) : 0,
+      paidBack: back,
       countsAsExpense: row.counts_as_expense === 1,
       toAmount: row.to_amount ?? null,
       accountAmount: row.account_amount ?? null,

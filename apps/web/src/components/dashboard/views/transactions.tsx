@@ -282,7 +282,7 @@ export function TxList({ txs, pageSize = 30, selection, onPage }: { txs: Tx[]; p
   const tc = useTranslations("dashboard.common");
   const tb = useTranslations("album.bill");
   const sliceName = useSliceName();
-  const { model } = useDashboard();
+  const { model, mode } = useDashboard();
   const f = useFormat();
   // Pages run on to a day's end, so a lump sum is not split across two.
   const pageStarts = useMemo(() => dayPageStarts(txs, pageSize), [txs, pageSize]);
@@ -512,7 +512,7 @@ export function TxList({ txs, pageSize = 30, selection, onPage }: { txs: Tx[]; p
               entry.kind === "settlement"
                 ? entry.personNames.join(", ") || te("split.someone")
                 : entry.kind === "reimbursements"
-                  ? te("reimbursement.settledTitle")
+                  ? te("reimbursement.cardTitle")
                   : entry.billTitle || te("split.untitledBill");
             const subtitle =
               entry.kind === "settlement"
@@ -522,7 +522,12 @@ export function TxList({ txs, pageSize = 30, selection, onPage }: { txs: Tx[]; p
                 : entry.kind === "reimbursements"
                   ? refundTitles(entry.txs).join(", ")
                   : [te("split.paybackGroup", { count: entry.txs.length }), entry.personNames.join(", ")].filter(Boolean).join(" · ");
-            const { primary, secondary } = sumGroupTotals(entry.txs);
+            const sums = sumGroupTotals(entry.txs);
+            // Money back shows as time like its own rows; a friend's payback is always money.
+            const { primary, secondary } =
+              refunds && mode === "hours"
+                ? { primary: f.value({ money: entry.txs.reduce((sum, tx) => sum + tx.amount, 0), hours: entry.txs.reduce((sum, tx) => sum + tx.hours, 0) }), secondary: null }
+                : sums;
             const refundAccount = refunds && entry.txs[0].accountId ? (model.accountById.get(entry.txs[0].accountId) ?? null) : null;
             const flow = refunds ? { fromAccount: refundAccount, text: refundAccount?.name ?? te("split.noAccount") } : flowLabelFor(entry.txs);
             const badgeCount = entry.kind === "settlement" ? entry.billCount : entry.txs.length;

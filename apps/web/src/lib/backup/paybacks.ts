@@ -181,7 +181,7 @@ export function dayPageStarts(rows: readonly { dayKey: string }[], pageSize: num
  * 4. Everything else stays a plain row in its original order.
  */
 export function foldPaybackDay<
-  T extends { id: string; paybackMeta?: PaybackMeta; accountId?: string | null; refundMemberId?: string | null; reimbursementOfId?: string },
+  T extends { id: string; type?: string; paybackMeta?: PaybackMeta; accountId?: string | null; refundMemberId?: string | null; reimbursementOfId?: string },
 >(
   txs: readonly T[],
 ): PaybackDayEntry<T>[] {

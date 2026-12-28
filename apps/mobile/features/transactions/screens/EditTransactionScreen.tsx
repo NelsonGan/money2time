@@ -9,6 +9,7 @@ import {
   useTransactions,
   useTransferFeeIndex,
 } from '~/context/AppContext';
+import { claimLeft, refundsByExpense } from '~/features/reimbursements/lib/reimbursementMath';
 import { TransactionAlbumSheet } from '~/features/albums/components/TransactionAlbumSheet';
 import { albumBillRows, useAlbumBillTarget } from '~/features/albums/hooks/useAlbumBillTarget';
 import { useAlbumCategories } from '~/features/albums/hooks/useAlbumCategories';
@@ -310,8 +311,14 @@ function TransactionEditor({
   // Nothing in a shared album becomes a plan, as nothing added there starts
   // one: not its bills, an entry of the user's own in it, or the expense a
   // payment on a bill made (which follows its payment).
+  // Money already back for it, in full or in part (Reimbursements page).
+  const refunds = useMemo(
+    () => refundsByExpense(transactions).get(transaction.id),
+    [transaction.id, transactions],
+  );
+  const claimCovered = !!refunds && claimLeft(transaction, refunds) === 0;
   const canConvertToPlan =
-    canConvertToInstalmentPlan(transaction) && !albumTarget && !isGroupPayment;
+    canConvertToInstalmentPlan(transaction) && !refunds && !albumTarget && !isGroupPayment;
   const instalmentOptions = useMemo(
     () =>
       canConvertToPlan
@@ -713,8 +720,8 @@ function TransactionEditor({
           extraReceiptUris: transaction.extraReceiptUris ?? [],
           sentiment: transaction.sentiment ?? 'neutral',
           reimbursable: transaction.reimbursable,
-          reimbursedAt: transaction.reimbursedAt,
-          partReimbursed: !transaction.reimbursedAt && !!transaction.reimbursementTransactionId,
+          reimbursedAt: transaction.reimbursedAt ?? (claimCovered ? refunds[0]!.createdAt : null),
+          partReimbursed: !transaction.reimbursedAt && !!refunds && !claimCovered,
           countsAsExpense: transaction.countsAsExpense,
           countsAsIncome: transaction.countsAsIncome,
           createdBy: transaction.createdBy,

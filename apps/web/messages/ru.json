@@ -2133,6 +2133,7 @@
       "reimbursement": {
         "pendingTitle": "Ждёт возврата",
         "settledTitle": "Возвращено",
+        "cardTitle": "Возмещение",
         "claim": "Заявить",
         "paidInto": "На {account}",
         "noAccount": "Нет счёта",

@@ -2133,6 +2133,7 @@
       "reimbursement": {
         "pendingTitle": "返金待ち",
         "settledTitle": "返金済み",
+        "cardTitle": "立て替え返金",
         "claim": "受け取る",
         "paidInto": "{account} へ",
         "noAccount": "口座なし",

@@ -2133,6 +2133,7 @@
       "reimbursement": {
         "pendingTitle": "Czeka na zwrot",
         "settledTitle": "Zwrócone",
+        "cardTitle": "Zwrot",
         "claim": "Odzyskaj",
         "paidInto": "Na {account}",
         "noAccount": "Brak konta",

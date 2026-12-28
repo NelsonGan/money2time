@@ -2133,6 +2133,7 @@
       "reimbursement": {
         "pendingTitle": "Menunggu kembali",
         "settledTitle": "Sudah diganti",
+        "cardTitle": "Diganti",
         "claim": "Tagih",
         "paidInto": "Ke {account}",
         "noAccount": "Tanpa Akun",

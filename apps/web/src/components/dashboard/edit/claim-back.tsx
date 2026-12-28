@@ -54,10 +54,7 @@ export function ClaimBack({ tx, onDone, hidden, blocked }: { tx: Tx; onDone: () 
     if (await run([{ entity: "module:reimbursement", op: "unmark", id: tx.id, at: tx.updatedAt }], "reimbursement_unmark")) onDone();
   };
 
-  // Parts can cover a claim nothing marked paid back (two phones, each offline):
-  // there is nothing left to claim then, as on the phone's page.
-  const settled = tx.reimbursed || (tx.paidBack > 0 && tx.originalAmount - tx.paidBack < 0.005);
-  const partPaid = !settled && tx.paidBack > 0;
+  const partPaid = !tx.reimbursed && tx.paidBack > 0;
   const undoButton = (
     <button
       type="button"
@@ -73,7 +70,7 @@ export function ClaimBack({ tx, onDone, hidden, blocked }: { tx: Tx; onDone: () 
 
   return (
     <div className="space-y-2 rounded-2xl bg-background-subtle/70 p-3">
-      <p className="px-1 text-[11.5px] font-extrabold uppercase tracking-[0.08em] text-foreground-muted">{settled ? t("settledTitle") : t("pendingTitle")}</p>
+      <p className="px-1 text-[11.5px] font-extrabold uppercase tracking-[0.08em] text-foreground-muted">{tx.reimbursed ? t("settledTitle") : t("pendingTitle")}</p>
       {partPaid ? (
         <div className="space-y-1.5 px-1 pb-1">
           <div className="flex items-center gap-2 text-[12.5px] font-semibold text-foreground-soft">
@@ -87,7 +84,7 @@ export function ClaimBack({ tx, onDone, hidden, blocked }: { tx: Tx; onDone: () 
           </div>
         </div>
       ) : null}
-      {settled ? (
+      {tx.reimbursed ? (
         <div className="flex items-center gap-2">
           <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-card px-2.5 py-1.5 text-[12.5px] font-semibold text-foreground-soft">
             {into ? <AccountLogo logoId={into.logoId} name={into.name} size={16} /> : null}

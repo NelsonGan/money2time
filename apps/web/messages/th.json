@@ -2133,6 +2133,7 @@
       "reimbursement": {
         "pendingTitle": "รอเงินคืน",
         "settledTitle": "ได้คืนแล้ว",
+        "cardTitle": "เบิกคืน",
         "claim": "เบิก",
         "paidInto": "เข้า {account}",
         "noAccount": "ไม่มีบัญชี",

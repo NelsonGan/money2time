@@ -5,9 +5,11 @@ import { normalizeMoneyAmount } from '~/utils/formatters';
  *
  * Money can come back in parts. Every part is an income row of its own that
  * points at the expense (`reimbursementOfId`), so what is still owed is the
- * expense less its parts. The expense points at the newest part
- * (`reimbursementTransactionId`), and `reimbursedAt` is stamped once nothing
- * is left.
+ * expense less its parts, and `reimbursedAt` is stamped once nothing is
+ * left. The expense points at its refund (`reimbursementTransactionId`) only
+ * when one payment settled it whole: an app from before parts gives the row it
+ * points at the expense's full amount on every edit, so a part must never be
+ * pointed at. Read the parts from their rows instead.
  *
  * Everything here is pure so the spending filter can be tested on its own, and
  * so the aggregation modules that consume it (insights, budget, review, the
@@ -174,17 +176,21 @@ const HALF_CENT = 0.005;
 
 interface MoneyRow {
   id: string;
+  type: string;
   amount: number;
   currency: string;
   reimbursementOfId: string | null;
   deletedAt?: string | null;
 }
 
-/** The live money-back rows of every expense that has any, in list order. */
+/**
+ * The live money-back rows of every expense that has any, in list order. One
+ * the user turned into something other than income brings nothing back.
+ */
 export function refundsByExpense<T extends MoneyRow>(transactions: readonly T[]): Map<string, T[]> {
   const found = new Map<string, T[]>();
   for (const row of transactions) {
-    if (!row.reimbursementOfId || row.deletedAt) continue;
+    if (!row.reimbursementOfId || row.type !== 'income' || row.deletedAt) continue;
     const rows = found.get(row.reimbursementOfId);
     if (rows) rows.push(row);
     else found.set(row.reimbursementOfId, [row]);
@@ -192,13 +198,22 @@ export function refundsByExpense<T extends MoneyRow>(transactions: readonly T[])
   return found;
 }
 
+/** Payments in the order they were recorded. */
+export function byRecorded(
+  a: { id: string; createdAt: string },
+  b: { id: string; createdAt: string },
+): number {
+  if (a.createdAt !== b.createdAt) return a.createdAt < b.createdAt ? -1 : 1;
+  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+}
+
 /** The payment recorded last, which Undo takes back. */
-export function newestRefundOf<T extends { createdAt: string }>(
+export function newestRefundOf<T extends { id: string; createdAt: string }>(
   refunds: readonly T[],
 ): T | undefined {
   let newest: T | undefined;
   for (const refund of refunds) {
-    if (!newest || refund.createdAt > newest.createdAt) newest = refund;
+    if (!newest || byRecorded(newest, refund) < 0) newest = refund;
   }
   return newest;
 }
@@ -233,6 +248,67 @@ export interface ClaimPart {
   id: string;
   /** How much of it came back, in the expense's currency. */
   amount: number;
+  /** The currency that amount was entered in: a claim changed since is refused. */
+  currency?: string;
+}
+
+interface ClaimState {
+  reimbursedAt: string | null;
+  reimbursementAccountId: string | null;
+  reimbursementTransactionId: string | null;
+}
+
+/**
+ * What the expense's own columns say, given the money-back rows it has now.
+ * A paid back claim with a part the user moved to another currency stays paid
+ * back: what that part is worth here is not known.
+ */
+export function claimStateOf(
+  expense: Pick<MoneyRow, 'amount' | 'currency'> & { reimbursedAt: string | null },
+  refunds: readonly {
+    id: string;
+    amount: number;
+    currency: string;
+    accountId: string | null;
+    createdAt: string;
+  }[],
+  now: string,
+): ClaimState {
+  const settled =
+    refunds.length > 0 &&
+    (claimLeft(expense, refunds) === 0 ||
+      (!!expense.reimbursedAt && refunds.some((refund) => refund.currency !== expense.currency)));
+  return {
+    reimbursedAt: settled ? (expense.reimbursedAt ?? now) : null,
+    reimbursementAccountId: newestRefundOf(refunds)?.accountId ?? null,
+    reimbursementTransactionId: settled && refunds.length === 1 ? refunds[0]!.id : null,
+  };
+}
+
+/**
+ * What a part is worth in the main currency: its share of the value the
+ * expense froze, so the pair cancels. The part that settles the claim takes
+ * what `earlier` parts left, to the cent, unless one of them was given a value
+ * of its own, which this part must not make up for. Null without a value.
+ */
+export function refundValue(
+  expense: { amount: number; reportingAmount: number | null; fxRate: number | null },
+  amount: number,
+  earlier: readonly (number | null)[] | null,
+): number | null {
+  const rate =
+    expense.fxRate ??
+    (expense.reportingAmount !== null && expense.amount > 0
+      ? expense.reportingAmount / expense.amount
+      : null);
+  if (rate === null) return null;
+  const own = amount * rate;
+  if (earlier === null) return own;
+  const whole = expense.reportingAmount ?? expense.amount * rate;
+  const rest = whole - earlier.reduce<number>((total, value) => total + (value ?? 0), 0);
+  return earlier.length === 0 || Math.abs(rest - own) <= Math.max(0.05, Math.abs(own) * 0.001)
+    ? rest
+    : own;
 }
 
 /**
@@ -332,6 +408,7 @@ export function bucketReimbursements<T extends ReimbursementEntryFields>(
 
 interface MoneyBackRow {
   id: string;
+  type?: string;
   accountId?: string | null;
   memberId?: string | null;
   reimbursementOfId?: string | null;
@@ -345,7 +422,7 @@ interface MoneyBackRow {
 export function foldableRefunds(rows: readonly MoneyBackRow[]): Map<string, string> {
   const groups = new Map<string, MoneyBackRow[]>();
   for (const row of rows) {
-    if (!row.reimbursementOfId) continue;
+    if (!row.reimbursementOfId || (row.type && row.type !== 'income')) continue;
     const key = `reimbursed:${row.accountId ?? ''}:${row.memberId ?? ''}`;
     const group = groups.get(key);
     if (group) group.push(row);

@@ -261,7 +261,10 @@ function planUpdate(
   const { set } = op;
   // A refund and its expense stay in step, as the core planner keeps them.
   const moves = 'amount' in set || 'currency' in set || 'type' in set || 'accountId' in set;
-  if (moves && (current.reimbursementOfId || current.reimbursementTransactionId)) {
+  if (
+    moves &&
+    (current.reimbursementOfId || current.reimbursedAt || tools.lookup.refundedIds?.has(current.id))
+  ) {
     return tools.refuse('amount_locked');
   }
   const payload = tools.transactionPayload(set, current);

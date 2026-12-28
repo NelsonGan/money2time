@@ -1415,7 +1415,6 @@ test('question tools answer from the whole history in one call, as the app count
     note: 'Hotel claim',
     amount: 400,
     reimbursable: 1,
-    reimbursement_transaction_id: 'part-2',
     date: '2026-12-20',
   });
   for (const [id, amount] of [
@@ -1434,6 +1433,17 @@ test('question tools answer from the whole history in one call, as the app count
   assert.equal(claim.reimbursed, false);
   assert.equal(claim.paid_back, 240);
   assert.equal(claim.still_owed, 160);
+  // Covered by parts from two phones, before either stamped it paid back.
+  tx('part-3', {
+    type: 'income',
+    account_id: 'cash',
+    amount: 160,
+    reimbursement_of_id: 'hotel',
+    date: '2026-12-25',
+  });
+  const [covered] = (await call('find_transactions', { search: 'hotel claim' })).transactions;
+  assert.equal(covered.reimbursed, true);
+  assert.equal(covered.still_owed, undefined);
 });
 
 test('balances in another currency use a manual rate, else the day’s live rate', async (t) => {

@@ -2,6 +2,7 @@ import type { TransactionRow } from "./types";
 
 interface MoneyBack {
   id: string;
+  type?: string;
   accountId?: string | null;
   refundMemberId?: string | null;
   reimbursementOfId?: string;
@@ -15,7 +16,7 @@ interface MoneyBack {
 export function foldableRefunds(rows: readonly MoneyBack[]): Map<string, string> {
   const groups = new Map<string, MoneyBack[]>();
   for (const row of rows) {
-    if (!row.reimbursementOfId) continue;
+    if (!row.reimbursementOfId || (row.type && row.type !== "income")) continue;
     const key = `reimbursed:${row.accountId ?? ""}:${row.refundMemberId ?? ""}`;
     groups.set(key, [...(groups.get(key) ?? []), row]);
   }
@@ -33,7 +34,7 @@ export function refundTitles(rows: readonly { note: string }[]): string[] {
   return [...new Set(titles.filter(Boolean))];
 }
 
-type Row = Pick<TransactionRow, "id" | "amount" | "currency" | "reimbursement_of_id">;
+type Row = Pick<TransactionRow, "id" | "type" | "amount" | "currency" | "reimbursement_of_id">;
 
 /**
  * How much of an expense has come back so far. A claim can be paid in parts,
@@ -44,7 +45,7 @@ export function paidBackByExpense(rows: readonly Row[], fallbackCurrency: string
   const totals = new Map<string, number>();
   const keyOf = (id: string, row: Row) => `${id}:${row.currency || fallbackCurrency}`;
   for (const row of rows) {
-    if (!row.reimbursement_of_id) continue;
+    if (!row.reimbursement_of_id || row.type !== "income") continue;
     const key = keyOf(row.reimbursement_of_id, row);
     totals.set(key, (totals.get(key) ?? 0) + (Number(row.amount) || 0));
   }

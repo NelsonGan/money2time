@@ -452,7 +452,7 @@ export async function loadBook(
   // A claim can come back in parts, each an income that points at the expense.
   const paidBack = new Map<string, number>();
   for (const row of rawTxs) {
-    if (!row.reimbursement_of_id) continue;
+    if (!row.reimbursement_of_id || row.type !== 'income') continue;
     const key = `${row.reimbursement_of_id}:${row.currency || currency}`;
     paidBack.set(key, (paidBack.get(key) ?? 0) + num(row.amount));
   }
@@ -468,6 +468,7 @@ export async function loadBook(
     if (!['income', 'expense', 'transfer', 'balance_adjustment'].includes(type)) type = 'expense';
     const amount = num(row.amount);
     const code = String(row.currency || currency);
+    const back = type === 'expense' ? (paidBack.get(`${row.id}:${code}`) ?? 0) : 0;
     const reported =
       row.reporting_amount != null ? num(row.reporting_amount) : toBase(amount, code);
     const raw = reported ?? amount;
@@ -515,8 +516,9 @@ export async function loadBook(
             num(row.counts_as_income) === 1)) &&
         !excluded,
       reimbursable: type === 'expense' && !!num(row.reimbursable),
-      reimbursed: row.reimbursed_at != null,
-      paidBack: type === 'expense' ? (paidBack.get(`${row.id}:${code}`) ?? 0) : 0,
+      // Two phones can each record a part offline, which covers it unstamped.
+      reimbursed: row.reimbursed_at != null || (back > 0 && amount - back < 0.005),
+      paidBack: back,
       recurring,
       legacy,
     });
