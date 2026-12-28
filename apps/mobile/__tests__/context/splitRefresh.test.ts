@@ -424,6 +424,379 @@ it.each(['marking a refund', 'undoing a refund'])(
   },
 );
 
+describe('money paid back in parts', () => {
+  const claim = (amount: number, extra: Partial<CreateTransactionInput> = {}) => {
+    const id = app().createTransaction(expense(amount, { reimbursable: true, ...extra }));
+    settle();
+    return id;
+  };
+  const refundsOf = (id: string) => rows().filter((tx) => tx.reimbursementOfId === id);
+  const paidOf = (id: string) => refundsOf(id).reduce((sum, tx) => sum + tx.amount, 0);
+  const pay = (parts: { id: string; amount: number }[], date = '2026-12-24') => {
+    app().recordReimbursements(parts, { accountId: 'cash', date });
+    settle();
+    // Each payment is newer than the last.
+    jest.setSystemTime(Date.now() + 1000);
+  };
+
+  it('stays pending until the parts add up, then settles', () => {
+    const id = claim(100);
+    pay([{ id, amount: 40 }]);
+    expect(row(id)?.reimbursedAt).toBeNull();
+    expect(refundsOf(id).map((tx) => [tx.amount, tx.date.slice(0, 10), tx.accountId])).toEqual([
+      [40, '2026-12-24', 'cash'],
+    ]);
+    expectSameAsReload();
+    pay([{ id, amount: 60 }]);
+    expect(row(id)?.reimbursedAt).toBeTruthy();
+    expect(paidOf(id)).toBe(100);
+    expectSameAsReload();
+  });
+
+  it('records one payment over several claims', () => {
+    const [a, b] = [claim(60), claim(400)];
+    pay([
+      { id: a, amount: 60 },
+      { id: b, amount: 240 },
+    ]);
+    expect([row(a)?.reimbursedAt, row(b)?.reimbursedAt]).toEqual([expect.any(String), null]);
+    expect([paidOf(a), paidOf(b)]).toEqual([60, 240]);
+    expectSameAsReload();
+  });
+
+  it('never takes more than is left', () => {
+    const id = claim(100);
+    pay([{ id, amount: 70 }]);
+    app().markTransactionReimbursed(id, { accountId: 'cash' });
+    settle();
+    expect(paidOf(id)).toBe(100);
+    expect(row(id)?.reimbursedAt).toBeTruthy();
+  });
+
+  it('undoes the newest payment first', () => {
+    const id = claim(100);
+    pay([{ id, amount: 40 }]);
+    pay([{ id, amount: 60 }]);
+    app().unmarkTransactionReimbursed(id);
+    settle();
+    expect(row(id)?.reimbursedAt).toBeNull();
+    expect(refundsOf(id).map((tx) => tx.amount)).toEqual([40]);
+    expectSameAsReload();
+    app().unmarkTransactionReimbursed(id);
+    settle();
+    expect(refundsOf(id)).toEqual([]);
+    expect(row(id)?.reimbursementTransactionId).toBeNull();
+    expectSameAsReload();
+  });
+
+  it('undoes the newest payment even when the claim points at an older one', () => {
+    const id = claim(100);
+    pay([{ id, amount: 40 }]);
+    const older = refundsOf(id)[0].id;
+    pay([{ id, amount: 60 }]);
+    // As a sync can leave it when two phones each recorded a part.
+    transactionsRepository.update(id, { reimbursedAt: null, reimbursementTransactionId: older });
+    app().refreshAll();
+    settle();
+    app().unmarkTransactionReimbursed(id);
+    settle();
+    expect(refundsOf(id).map((tx) => tx.amount)).toEqual([40]);
+    expect(row(id)?.reimbursementTransactionId).toBeNull();
+    expectSameAsReload();
+  });
+
+  it('reopens on the part that is kept when one is deleted, and takes them all with the expense', () => {
+    const id = claim(100);
+    pay([{ id, amount: 40 }]);
+    pay([{ id, amount: 60 }]);
+    const [first] = refundsOf(id).filter((tx) => tx.amount === 40);
+    app().deleteTransaction(refundsOf(id).find((tx) => tx.amount === 60)!.id);
+    settle();
+    expect(row(id)).toMatchObject({ reimbursedAt: null, reimbursementTransactionId: null });
+    expect(refundsOf(id)).toEqual([first]);
+    expectSameAsReload();
+    pay([{ id, amount: 10 }]);
+    app().deleteTransaction(id);
+    settle();
+    expect(rows()).toEqual([]);
+    expectSameAsReload();
+  });
+
+  it('leaves a part moved to another currency alone when the expense is saved again', () => {
+    const id = claim(100);
+    pay([{ id, amount: 40 }]);
+    app().updateTransaction(refundsOf(id)[0].id, { amount: 10, currency: 'USD' });
+    settle();
+    app().updateTransaction(id, { amount: 90, currency: 'MYR' });
+    settle();
+    expect(refundsOf(id)).toEqual([expect.objectContaining({ amount: 10, currency: 'USD' })]);
+    app().markTransactionReimbursed(id, { accountId: 'cash' });
+    settle();
+    const last = refundsOf(id).find((tx) => tx.currency === 'MYR');
+    expect([last?.amount, last?.reportingAmount]).toEqual([90, 90]);
+    expectSameAsReload();
+  });
+
+  it('moves what a payment put into its account with the expense', () => {
+    const id = claim(100);
+    app().recordReimbursements([{ id, amount: 100 }], { accountId: 'usd' });
+    settle();
+    const before = refundsOf(id)[0].accountAmount!;
+    app().updateTransaction(id, { amount: 50 });
+    settle();
+    expect(refundsOf(id)[0].accountAmount).toBeCloseTo(before / 2, 2);
+    expectSameAsReload();
+  });
+
+  it('names the account of the payment it keeps when the expense shrinks', () => {
+    const id = claim(100);
+    pay([{ id, amount: 40 }]);
+    app().recordReimbursements([{ id, amount: 60 }], { accountId: 'bank' });
+    settle();
+    app().updateTransaction(id, { amount: 30 });
+    settle();
+    expect(row(id)?.reimbursementAccountId).toBe('cash');
+    expectSameAsReload();
+  });
+
+  it('points at a payment only when it settled the claim alone', () => {
+    // An app from before parts gives the row pointed at the expense's full
+    // amount on every edit, so it must find nothing to overwrite.
+    const id = claim(100);
+    pay([{ id, amount: 40 }]);
+    expect(row(id)?.reimbursementTransactionId).toBeNull();
+    pay([{ id, amount: 60 }]);
+    expect(row(id)).toMatchObject({
+      reimbursedAt: expect.any(String),
+      reimbursementTransactionId: null,
+    });
+    const whole = claim(50);
+    pay([{ id: whole, amount: 50 }]);
+    expect(row(whole)?.reimbursementTransactionId).toBe(refundsOf(whole)[0].id);
+    expectSameAsReload();
+  });
+
+  it('records nothing when a claim changed since the sheet opened', () => {
+    const [a, b] = [claim(100), claim(100)];
+    const parts = [
+      { id: a, amount: 100, currency: 'MYR' },
+      { id: b, amount: 100, currency: 'MYR' },
+    ];
+    pay([{ id: b, amount: 50 }]);
+    expect(app().recordReimbursements(parts, { accountId: 'cash' })).toBe(false);
+    // Raised since: what was typed was meant to settle it.
+    app().updateTransaction(a, { amount: 120 });
+    settle();
+    expect(
+      app().recordReimbursements([{ id: a, amount: 100, left: 100 }], { accountId: 'cash' }),
+    ).toBe(false);
+    expect(
+      app().recordReimbursements([{ id: a, amount: 100, currency: 'EUR' }], { accountId: 'cash' }),
+    ).toBe(false);
+    expect(
+      app().recordReimbursements([{ id: a, amount: 100 }], { accountId: 'deleted-account' }),
+    ).toBe(false);
+    settle();
+    expect([paidOf(a), paidOf(b)]).toEqual([0, 50]);
+    expectSameAsReload();
+  });
+
+  it('records a payment once when it is sent twice, and none for a claim just deleted', () => {
+    const id = claim(100);
+    app().recordReimbursements([{ id, amount: 40 }], { accountId: 'cash' });
+    app().recordReimbursements([{ id, amount: 40 }], { accountId: 'cash' });
+    settle();
+    expect(paidOf(id)).toBe(40);
+    expectSameAsReload();
+    const gone = claim(100);
+    transactionsRepository.softDelete(gone);
+    app().recordReimbursements([{ id: gone, amount: 100 }], { accountId: 'cash' });
+    settle();
+    expect(refundsOf(gone)).toEqual([]);
+    expectSameAsReload();
+  });
+
+  it('follows a payment that is itself edited', () => {
+    const id = claim(100);
+    pay([{ id, amount: 40 }]);
+    pay([{ id, amount: 60 }]);
+    const last = refundsOf(id).find((tx) => tx.amount === 60)!.id;
+    app().updateTransaction(last, { amount: 10 });
+    settle();
+    expect(row(id)?.reimbursedAt).toBeNull();
+    expectSameAsReload();
+    app().updateTransaction(last, { amount: 60, accountId: 'bank' });
+    settle();
+    expect(row(id)).toMatchObject({
+      reimbursedAt: expect.any(String),
+      reimbursementAccountId: 'bank',
+    });
+    // No longer money in, so it pays nothing back.
+    app().updateTransaction(last, { type: 'expense', categoryId: 'food' });
+    settle();
+    expect(row(id)?.reimbursedAt).toBeNull();
+    pay([{ id, amount: 60 }]);
+    expect(row(id)?.reimbursedAt).toBeTruthy();
+    expectSameAsReload();
+  });
+
+  it('keeps a claim paid back when only the note of its payment changes', () => {
+    const id = claim(100);
+    pay([{ id, amount: 100 }]);
+    // Lowered on an app from before parts, which left the claim paid back.
+    transactionsRepository.update(refundsOf(id)[0].id, { amount: 90 });
+    app().refreshAll();
+    settle();
+    app().updateTransaction(refundsOf(id)[0].id, { note: 'From work', amount: 90 });
+    settle();
+    expect(row(id)?.reimbursedAt).toBeTruthy();
+    expectSameAsReload();
+  });
+
+  it('forgets an account that is deleted, without owing a paid back claim again', () => {
+    const [part, whole] = [claim(100), claim(50)];
+    pay([
+      { id: part, amount: 40 },
+      { id: whole, amount: 50 },
+    ]);
+    app().deleteAccount('cash');
+    settle();
+    const cleared = { reimbursementAccountId: null, reimbursementTransactionId: null };
+    expect(row(part)).toMatchObject({ reimbursedAt: null, ...cleared });
+    expect(row(whole)).toMatchObject({ reimbursedAt: expect.any(String), ...cleared });
+    expectSameAsReload();
+  });
+
+  it('does not make up for a payment that went with its account', () => {
+    const id = claim(100);
+    pay([{ id, amount: 40 }]);
+    app().recordReimbursements([{ id, amount: 60 }], { accountId: 'bank' });
+    settle();
+    app().deleteAccount('cash');
+    settle();
+    app().updateTransaction(id, { amount: 101 });
+    settle();
+    expect(paidOf(id)).toBe(60);
+    expect(row(id)?.reimbursedAt).toBeTruthy();
+    expectSameAsReload();
+  });
+
+  it('treats a claim covered by two phones as paid back when it changes', () => {
+    const [id, other] = [claim(100), claim(100)];
+    for (const each of [id, other]) {
+      pay([{ id: each, amount: 40 }]);
+      pay([{ id: each, amount: 60 }]);
+      transactionsRepository.update(each, { reimbursedAt: null });
+    }
+    app().refreshAll();
+    settle();
+    app().updateTransaction(id, { amount: 120 });
+    settle();
+    expect([paidOf(id), !!row(id)?.reimbursedAt]).toEqual([120, true]);
+    app().deleteAccount('cash');
+    settle();
+    expect(row(other)?.reimbursedAt).toBeTruthy();
+    expectSameAsReload();
+  });
+
+  it('takes a payment recorded a moment ago with a deleted claim', () => {
+    const id = claim(100);
+    app().recordReimbursements([{ id, amount: 40 }], { accountId: 'cash' });
+    app().deleteTransaction(id);
+    settle();
+    expect(rows()).toEqual([]);
+    expectSameAsReload();
+  });
+
+  it('lets go of a payment turned into an expense', () => {
+    const id = claim(100);
+    pay([{ id, amount: 40 }]);
+    const part = refundsOf(id)[0].id;
+    app().updateTransaction(part, { type: 'expense', categoryId: 'food' });
+    settle();
+    expect(row(part)?.reimbursementOfId).toBeNull();
+    app().deleteTransaction(id);
+    settle();
+    expect(rows().map((tx) => tx.id)).toEqual([part]);
+    expectSameAsReload();
+  });
+
+  it('tells a dashboard showing the earlier payments that there is a new one', () => {
+    const id = claim(100);
+    pay([{ id, amount: 20 }]);
+    const shown = row(id)?.updatedAt;
+    pay([{ id, amount: 30 }]);
+    expect(row(id)?.updatedAt).not.toBe(shown);
+  });
+
+  it('keeps the payments worth their share when only the rate changes', () => {
+    const id = claim(100, { reportingCurrency: 'MYR', reportingAmount: 400, fxRate: 4 });
+    pay([{ id, amount: 40 }]);
+    app().updateTransaction(id, { reportingAmount: 450, fxRate: 4.5 });
+    settle();
+    pay([{ id, amount: 60 }]);
+    const worth = refundsOf(id).reduce((sum, tx) => sum + (tx.reportingAmount ?? 0), 0);
+    expect(worth).toBeCloseTo(row(id)!.reportingAmount!, 5);
+    expectSameAsReload();
+  });
+
+  it('leaves what came back alone when only the rate changes', () => {
+    const worth = { currency: 'EUR', reportingCurrency: 'MYR', reportingAmount: 400, fxRate: 4 };
+    const id = claim(100, worth);
+    pay([{ id, amount: 40 }]);
+    pay([{ id, amount: 60 }]);
+    app().updateTransaction(refundsOf(id).find((tx) => tx.amount === 60)!.id, { amount: 70 });
+    settle();
+    app().updateTransaction(id, { reportingAmount: 450, fxRate: 4.5 });
+    settle();
+    expect(paidOf(id)).toBe(110);
+    expectSameAsReload();
+  });
+
+  it('keeps the rate a payment was given', () => {
+    const worth = { currency: 'EUR', reportingCurrency: 'MYR', reportingAmount: 4000, fxRate: 4 };
+    const id = claim(1000, worth);
+    pay([{ id, amount: 500 }]);
+    const part = refundsOf(id)[0].id;
+    app().updateTransaction(part, { reportingAmount: 2001.5, fxRate: 4.003 });
+    settle();
+    app().updateTransaction(id, { reportingAmount: 4500, fxRate: 4.5 });
+    settle();
+    expect(row(part)).toMatchObject({ amount: 500, reportingAmount: 2001.5, fxRate: 4.003 });
+    expectSameAsReload();
+  });
+
+  it('undoes the payment named, or nothing once it is gone', () => {
+    const id = claim(100);
+    pay([{ id, amount: 40 }]);
+    pay([{ id, amount: 30 }]);
+    const first = refundsOf(id).find((tx) => tx.amount === 40)!.id;
+    app().unmarkTransactionReimbursed(id, first);
+    settle();
+    app().unmarkTransactionReimbursed(id, first);
+    settle();
+    expect(refundsOf(id).map((tx) => tx.amount)).toEqual([30]);
+    expectSameAsReload();
+  });
+
+  it('keeps step when the expense changes', () => {
+    const id = claim(100);
+    pay([{ id, amount: 40 }]);
+    app().updateTransaction(id, { amount: 120 });
+    settle();
+    expect([row(id)?.reimbursedAt, paidOf(id)]).toEqual([null, 40]);
+    app().updateTransaction(id, { amount: 30 });
+    settle();
+    expect(row(id)?.reimbursedAt).toBeTruthy();
+    expect(paidOf(id)).toBe(30);
+    expectSameAsReload();
+    app().updateTransaction(id, { reimbursable: false });
+    settle();
+    expect(refundsOf(id)).toEqual([]);
+    expectSameAsReload();
+  });
+});
+
 it('a delete too big to read back row by row holds when a sync reloads before its write', () => {
   const ids = Array.from({ length: 501 }, (_, index) => `plain-${index}`);
   ids.forEach((id) => transactionsRepository.createWithId(id, expense(1)));

@@ -41,6 +41,7 @@ interface TransactionOptionsCardProps {
   /** Expenses: the reimbursement switch, read-only once the money came back. */
   reimbursable: boolean;
   isReimbursed: boolean;
+  partReimbursed: boolean;
   onToggleReimbursable: () => void;
   reporting: TransferReportingChoice;
   onPickReporting: () => void;
@@ -73,6 +74,7 @@ export function TransactionOptionsCard({
   onSelectMember,
   reimbursable,
   isReimbursed,
+  partReimbursed,
   onToggleReimbursable,
   reporting,
   onPickReporting,
@@ -116,13 +118,15 @@ export function TransactionOptionsCard({
           label={
             isReimbursed
               ? I18n.t('reimbursements.editor_reimbursed_label')
-              : I18n.t('reimbursements.editor_label')
+              : partReimbursed
+                ? I18n.t('transactions.settleUp.part_paid')
+                : I18n.t('reimbursements.editor_label')
           }
           info={{
             title: I18n.t('reimbursements.editor_label'),
             tooltip: I18n.t('reimbursements.editor_tooltip'),
           }}
-          disabled={isReimbursed}
+          disabled={isReimbursed || partReimbursed}
           switchValue={reimbursable}
           onToggle={onToggleReimbursable}
         />

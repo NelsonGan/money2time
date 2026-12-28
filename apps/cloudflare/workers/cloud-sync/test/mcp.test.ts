@@ -1407,6 +1407,43 @@ test('question tools answer from the whole history in one call, as the app count
     'type',
   ]);
   assert.equal(staged.changes[0].before.category_id, undefined);
+
+  // A claim paid back in part says how much came back and what is still owed.
+  tx('hotel', {
+    type: 'expense',
+    account_id: 'card',
+    note: 'Hotel claim',
+    amount: 400,
+    reimbursable: 1,
+    date: '2026-12-20',
+  });
+  for (const [id, amount] of [
+    ['part-1', 100],
+    ['part-2', 140],
+  ] as const) {
+    tx(id, {
+      type: 'income',
+      account_id: 'cash',
+      amount,
+      reimbursement_of_id: 'hotel',
+      date: '2026-12-24',
+    });
+  }
+  const [claim] = (await call('find_transactions', { search: 'hotel claim' })).transactions;
+  assert.equal(claim.reimbursed, false);
+  assert.equal(claim.paid_back, 240);
+  assert.equal(claim.still_owed, 160);
+  // Covered by parts from two phones, before either stamped it paid back.
+  tx('part-3', {
+    type: 'income',
+    account_id: 'cash',
+    amount: 160,
+    reimbursement_of_id: 'hotel',
+    date: '2026-12-25',
+  });
+  const [covered] = (await call('find_transactions', { search: 'hotel claim' })).transactions;
+  assert.equal(covered.reimbursed, true);
+  assert.equal(covered.still_owed, undefined);
 });
 
 test('balances in another currency use a manual rate, else the day’s live rate', async (t) => {

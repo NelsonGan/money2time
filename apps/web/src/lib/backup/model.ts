@@ -33,6 +33,7 @@ import { tagsOf } from "./tags";
 import { placeOf, type TxPlace } from "./place";
 import { taxBook, type TaxBookEntry } from "../tax/model";
 import { isPayBackPart, owedToPayers, partyKey } from "./split-payer";
+import { paidBackByExpense } from "./paid-back";
 import { peopleOf, personKeyOf, type Person } from "./people";
 import { highlightsRecurringRuns, isRecurringRun, planRuleIdsOf, recurringRuleFee } from "./recurring-run";
 import {
@@ -101,6 +102,12 @@ export type Tx = {
   tags?: string[];
   reimbursable: boolean;
   reimbursed: boolean;
+  /** The expense this income paid back, for a reimbursement's money back. */
+  reimbursementOfId?: string;
+  /** Shared ledgers: whose money back it is. */
+  refundMemberId?: string | null;
+  /** What has come back of a reimbursable expense so far, in its own currency. */
+  paidBack: number;
   countsAsExpense: boolean;
   toAmount: number | null;
   /** The value saved in the account's currency, for a row entered in another one. */
@@ -581,6 +588,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
   // Instalment plans, whose payments are runs but not tinted (`isRecurringRun`).
   const planRuleIds = planRuleIdsOf(t.recurring_rules);
   const people = peopleOf(t.web_ledger_people);
+  const paidBack = paidBackByExpense(txRows, currency);
   const txs: Tx[] = [];
   for (const row of txRows) {
     const date = parseLocalDate(row.date);
@@ -601,6 +609,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
     const original = Number(row.amount ?? 0) || 0;
     const raw = Number(row.reporting_amount ?? toBase(original, row.currency || currency) ?? original) || 0;
     const amount = type === "transfer" ? Math.abs(raw) : raw;
+    const back = type === "expense" ? paidBack(row) : 0;
     const countsTransfer = type === "transfer" && row.counts_as_expense === 1;
     // Only an expense can be reimbursable; the flag on anything else means nothing.
     const reimbursementSide = (type === "expense" && !!row.reimbursable) || !!row.reimbursement_of_id;
@@ -647,7 +656,10 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
       details: String(row.details ?? "").trim(),
       tags: tagsOf(row.tags),
       reimbursable: row.reimbursable === 1,
-      reimbursed: !!row.reimbursed_at,
+      // Two phones can each record a part offline, which covers it unstamped.
+      reimbursed: !!row.reimbursed_at || (back > 0 && row.amount - back < 0.005),
+      ...(row.reimbursement_of_id ? { reimbursementOfId: row.reimbursement_of_id, refundMemberId: row.member_id ?? null } : null),
+      paidBack: back,
       countsAsExpense: row.counts_as_expense === 1,
       toAmount: row.to_amount ?? null,
       accountAmount: row.account_amount ?? null,
@@ -1146,6 +1158,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
       details: "",
       reimbursable: false,
       reimbursed: false,
+      paidBack: 0,
       countsAsExpense: false,
       toAmount: null,
       payback: "row",

@@ -2134,6 +2134,7 @@
       "reimbursement": {
         "pendingTitle": "वापसी का इंतज़ार",
         "settledTitle": "वापस मिल गया",
+        "cardTitle": "प्रतिपूर्ति",
         "claim": "माँगें",
         "paidInto": "{account} में",
         "noAccount": "कोई खाता नहीं",

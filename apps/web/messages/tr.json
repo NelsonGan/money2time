@@ -2134,6 +2134,7 @@
       "reimbursement": {
         "pendingTitle": "Geri gelmesi bekleniyor",
         "settledTitle": "Geri ödendi",
+        "cardTitle": "Geri ödendi",
         "claim": "İste",
         "paidInto": "{account} hesabına",
         "noAccount": "Hesap yok",

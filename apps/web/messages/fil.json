@@ -2134,6 +2134,7 @@
       "reimbursement": {
         "pendingTitle": "Hinihintay pang bumalik",
         "settledTitle": "Nabayaran na",
+        "cardTitle": "Na-reimburse",
         "claim": "Singilin",
         "paidInto": "Sa {account}",
         "noAccount": "Walang account",

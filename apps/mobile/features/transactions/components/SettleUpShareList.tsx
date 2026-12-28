@@ -2,8 +2,14 @@ import { Check, ChevronDown, ChevronUp, Trash2 } from 'lucide-react-native';
 import React, { type ReactNode, useCallback, useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 
-import { AccountLogo, AccountPickerSheet, Text } from '~/components/ui';
+import { Text } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
+import {
+  OwedAmount,
+  PaidBar,
+  PaymentLines,
+  SettledDisc,
+} from '~/features/transactions/components/PartPayments';
 import {
   SplitPaymentSheet,
   type SplitPaymentTarget,
@@ -78,10 +84,9 @@ export function SettleUpSectionHeader({ title }: { title: string }) {
 
 /**
  * The share cards on the Settle Up person and bill pages, one card per share
- * with its payments in it. A share still owed carries its payback account
- * (opens the account picker), its payments under a progress bar, Remove, and
- * Mark paid, which opens `SplitPaymentSheet` on the full amount (less records
- * a part payment). A share paid back in full is a compact muted card; one
+ * with its payments in it. A share still owed carries its payments under a
+ * progress bar, Remove, and Mark paid, which opens `SplitPaymentSheet` on the
+ * full amount (less records a part payment) and asks which account it went to. A share paid back in full is a compact muted card; one
  * paid in parts opens to list them.
  */
 export function SettleUpShareList<T extends SettleUpShare>({
@@ -93,15 +98,7 @@ export function SettleUpShareList<T extends SettleUpShare>({
   canRemove = true,
 }: SettleUpShareListProps<T>) {
   const themeColors = useThemeColors();
-  const {
-    accounts,
-    accountGroups,
-    getAccountById,
-    recordSplitPayment,
-    updateSplitPaybackAccount,
-    deleteSplit,
-  } = useApp();
-  const [pickerShare, setPickerShare] = useState<T | null>(null);
+  const { recordSplitPayment, deleteSplit } = useApp();
   const [paymentTarget, setPaymentTarget] = useState<SplitPaymentTarget | null>(null);
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
 
@@ -152,44 +149,29 @@ export function SettleUpShareList<T extends SettleUpShare>({
   );
 
   const renderPayments = (payments: T[]) => (
-    <View className="mt-1.5">
-      {payments.map((payment, index) => (
-        <View
-          key={payment.splitId}
-          className={
-            index > 0
-              ? 'flex-row items-center gap-2 border-t border-border/15 py-1.5'
-              : 'flex-row items-center gap-2 py-1.5'
-          }
-        >
-          <Check size={13} color={themeColors.success} />
-          <Text variant="caption" tone="muted" className="flex-1" numberOfLines={1}>
-            {payment.paidAt ? dayLabel(payment.paidAt) : ''}
-          </Text>
-          <Text variant="caption" tone="muted">
-            {formatCurrency(payment.amount, currencySymbolForCode(payment.currency))}
-          </Text>
-        </View>
-      ))}
-    </View>
+    <PaymentLines
+      locale={locale}
+      payments={payments.map((payment) => ({
+        id: payment.splitId,
+        date: payment.paidAt,
+        amount: payment.amount,
+        currency: payment.currency,
+      }))}
+    />
   );
 
   const renderOwedCard = ({ share, payments }: SettleUpShareCard<T>) => {
-    const account = share.paybackAccountId ? getAccountById(share.paybackAccountId) : null;
     const symbol = currencySymbolForCode(share.currency);
     // Progress only on the card that lists the share's payments: a second
     // card for the same share (an older app left it owing on two rows), or a
     // row renamed apart from its payments, shows just what it owes.
-    const paidRatio =
-      payments.length > 0 && share.sharePaid > 0 && share.shareTotal > 0
-        ? Math.min(1, share.sharePaid / share.shareTotal)
-        : null;
+    const partPaid = payments.length > 0 && share.sharePaid > 0 && share.shareTotal > 0;
     return (
       <View
         key={share.splitId}
         className="rounded-2xl border border-border/25 bg-card/60 px-4 pt-3.5 pb-2.5"
       >
-        <View className="flex-row items-start gap-3">
+        <View className="flex-row items-center gap-3">
           <View className="h-10 w-10 items-center justify-center rounded-full bg-secondary/50">
             {renderLeading(share)}
           </View>
@@ -197,56 +179,18 @@ export function SettleUpShareList<T extends SettleUpShare>({
             <Text variant="bodyStrong" numberOfLines={1}>
               {label(share)}
             </Text>
-            {/* A bill paid from no account moves no money on payback: no account to pick. */}
-            {share.billHasAccount === false ? null : (
-              <Pressable
-                onPress={() => {
-                  void triggerHaptic('selection');
-                  setPickerShare(share);
-                }}
-                accessibilityRole="button"
-                className="mt-1 max-w-full flex-row items-center gap-1.5 self-start rounded-full bg-secondary/50 py-1 pl-2 pr-2.5 active:opacity-70"
-              >
-                {account ? (
-                  <AccountLogo
-                    logoId={account.logoId}
-                    type={account.type}
-                    goalEmoji={account.goalEmoji}
-                    size={16}
-                  />
-                ) : null}
-                <Text variant="caption" tone="muted" numberOfLines={1} className="flex-shrink">
-                  {account?.name ?? I18n.t('common.no_account')}
-                </Text>
-                <ChevronDown size={12} color={themeColors.textMuted} />
-              </Pressable>
-            )}
           </View>
-          <View className="items-end">
-            <Text variant="bodyStrong">{formatCurrency(share.amount, symbol)}</Text>
-            {paidRatio !== null ? (
-              <Text variant="caption" tone="muted">
-                {I18n.t('transactions.settleUp.share_of_total', {
-                  total: formatCurrency(share.shareTotal, symbol),
-                })}
-              </Text>
-            ) : null}
-          </View>
+          <OwedAmount
+            owed={share.amount}
+            total={share.shareTotal}
+            currency={share.currency}
+            partPaid={partPaid}
+          />
         </View>
 
-        {paidRatio !== null ? (
-          <View className="mt-3 pl-[52px]">
-            <View
-              className="h-1.5 overflow-hidden rounded-full bg-secondary/60"
-              accessibilityLabel={I18n.t('transactions.settleUp.share_paid', {
-                paid: formatCurrency(share.sharePaid, symbol),
-              })}
-            >
-              <View
-                className="h-full rounded-full bg-success"
-                style={{ width: `${Math.max(4, paidRatio * 100)}%` }}
-              />
-            </View>
+        {partPaid ? (
+          <View className="mt-3 pl-[46px]">
+            <PaidBar paid={share.sharePaid} total={share.shareTotal} currency={share.currency} />
             {renderPayments(payments)}
           </View>
         ) : null}
@@ -325,12 +269,7 @@ export function SettleUpShareList<T extends SettleUpShare>({
         className="rounded-2xl border border-border/15 bg-secondary/20 px-4 py-3 active:opacity-80"
       >
         <View className="flex-row items-center gap-3">
-          <View className="h-10 w-10 items-center justify-center rounded-full bg-secondary/50">
-            {renderLeading(share)}
-            <View className="absolute -bottom-1 -right-1 h-4 w-4 items-center justify-center rounded-full border-2 border-background bg-success">
-              <Check size={8} strokeWidth={3.5} color={themeColors.background} />
-            </View>
-          </View>
+          <SettledDisc>{renderLeading(share)}</SettledDisc>
           <View className="flex-1">
             <Text variant="bodyStrong" numberOfLines={1}>
               {label(share)}
@@ -349,7 +288,7 @@ export function SettleUpShareList<T extends SettleUpShare>({
           </Text>
           {inParts ? <Chevron size={14} color={themeColors.textMuted} /> : null}
         </View>
-        {open ? <View className="pl-[52px]">{renderPayments(payments)}</View> : null}
+        {open ? <View className="pl-[46px]">{renderPayments(payments)}</View> : null}
       </Pressable>
     );
   };
@@ -366,20 +305,6 @@ export function SettleUpShareList<T extends SettleUpShare>({
           </View>
         ))}
       </View>
-
-      <AccountPickerSheet
-        // The user's own bill, not a shared album's.
-        forTransfer={canRemove}
-        visible={pickerShare !== null}
-        onClose={() => setPickerShare(null)}
-        accounts={accounts}
-        accountGroups={accountGroups}
-        selectedAccountId={pickerShare?.paybackAccountId ?? null}
-        onSelect={(accountId) => {
-          if (pickerShare) updateSplitPaybackAccount(pickerShare.splitId, accountId);
-          setPickerShare(null);
-        }}
-      />
 
       <SplitPaymentSheet
         target={paymentTarget}

@@ -638,7 +638,7 @@ function TxForm({ tx, onClose }: { tx: Tx | null; onClose: () => void }) {
               {type === "expense" ? (
                 <CheckRow
                   checked={draft.reimbursable}
-                  disabled={tx?.reimbursed}
+                  disabled={tx?.reimbursed || (tx?.paidBack ?? 0) > 0}
                   onChange={(reimbursable) => {
                     // Flagging an expense to claim back is the Pro feature, gated
                     // at the tick as the app's editor does; one already flagged

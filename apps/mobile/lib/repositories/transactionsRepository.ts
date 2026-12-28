@@ -1,6 +1,7 @@
 import { and, eq, getTableColumns, gte, inArray, isNull, lte, or, sql } from 'drizzle-orm';
 
 import type { AlbumCategoryKey } from '~/features/albums/lib/groupPlan';
+import { claimStateOf } from '~/features/reimbursements/lib/reimbursementMath';
 import { withEntryStamp } from '~/features/sharedLedgers/lib/entryStamp';
 import { owedToPayer } from '~/features/transactions/lib/splitPayer';
 import { getDb, getSQLite } from '~/lib/db/client';
@@ -825,24 +826,95 @@ class TransactionsRepository {
   }
 
   /**
-   * Which of `ids` are expenses with a refund row written for them. One query
-   * for a whole edit, so the edit only has to look closer at those.
+   * Which of `ids` are expenses with money back recorded. One query for a whole
+   * edit, over the few rows that are money back, so the edit only has to look
+   * closer at those.
    */
   idsWithRefund(ids: string[]): string[] {
-    const found: string[] = [];
-    for (let start = 0; start < ids.length; start += ID_LOOKUP_CHUNK) {
-      const chunk = ids.slice(start, start + ID_LOOKUP_CHUNK);
-      const placeholders = chunk.map(() => '?').join(',');
-      for (const [id] of rawRows(
-        `SELECT id FROM transactions
-          WHERE id IN (${placeholders}) AND deleted_at IS NULL
-            AND reimbursement_transaction_id IS NOT NULL`,
-        chunk,
-      )) {
-        found.push(id as string);
-      }
-    }
-    return found;
+    const wanted = new Set(ids);
+    if (wanted.size === 0) return [];
+    return rawRows(
+      `SELECT DISTINCT reimbursement_of_id FROM transactions
+        WHERE type = 'income' AND reimbursement_of_id IS NOT NULL AND deleted_at IS NULL`,
+      [],
+    )
+      .map(([id]) => id as string)
+      .filter((id) => wanted.has(id));
+  }
+
+  /** The live money-back rows of any of `expenseIds`. */
+  refundIdsOf(expenseIds: readonly string[]): string[] {
+    const wanted = new Set(expenseIds);
+    return rawRows(
+      `SELECT id, reimbursement_of_id FROM transactions
+        WHERE type = 'income' AND reimbursement_of_id IS NOT NULL AND deleted_at IS NULL`,
+      [],
+    )
+      .filter(([, expenseId]) => wanted.has(expenseId as string))
+      .map(([id]) => id as string);
+  }
+
+  /** The expenses with money back recorded into an account. */
+  claimsPaidInto(accountId: string): string[] {
+    return rawRows(
+      `SELECT DISTINCT reimbursement_of_id FROM transactions
+        WHERE type = 'income' AND account_id = ? AND reimbursement_of_id IS NOT NULL
+          AND deleted_at IS NULL`,
+      [accountId],
+    ).map(([id]) => id as string);
+  }
+
+  /**
+   * Brings an expense's reimbursement columns in step with the money-back rows
+   * it has now. `reopened` after one was taken back; `kept` when what
+   * changed (their account was deleted, a note) does not make a paid back claim
+   * owed again.
+   */
+  settleClaim(expenseId: string, change?: 'reopened' | 'kept'): void {
+    const expense = this.getById(expenseId);
+    if (!expense) return;
+    const claim = claimStateOf(
+      { ...expense, reimbursedAt: change === 'reopened' ? null : expense.reimbursedAt },
+      this.refundsOf(expenseId),
+      nowIso(),
+    );
+    if (change === 'kept' && expense.reimbursedAt) claim.reimbursedAt = expense.reimbursedAt;
+    // Written even when the columns stay as they are: the expense's new
+    // `updated_at` tells a dashboard showing the earlier payments it is out of
+    // date, so its Undo cannot take one it never showed.
+    this.update(expenseId, claim);
+  }
+
+  /** The live money-back rows of an expense, oldest first. */
+  refundsOf(expenseId: string): {
+    id: string;
+    amount: number;
+    currency: string;
+    accountId: string | null;
+    accountAmount: number | null;
+    reportingAmount: number | null;
+    fxRate: number | null;
+    createdAt: string;
+  }[] {
+    return rawRows(
+      `SELECT id, amount, currency, account_id, account_amount, reporting_amount, fx_rate,
+          created_at
+        FROM transactions
+        WHERE type = 'income' AND reimbursement_of_id = ? AND deleted_at IS NULL
+        ORDER BY created_at, id`,
+      [expenseId],
+    ).map(
+      ([id, amount, currency, accountId, accountAmount, reportingAmount, fxRate, createdAt]) => ({
+        id: id as string,
+        amount: amount as number,
+        currency: currency as string,
+        accountId: (accountId as string | null) ?? null,
+        accountAmount: (accountAmount as number | null) ?? null,
+        reportingAmount: (reportingAmount as number | null) ?? null,
+        fxRate: (fxRate as number | null) ?? null,
+        createdAt: createdAt as string,
+      }),
+    );
   }
 
   /** The live fee rows charged on `ids`, which {@link softDeleteMany} deletes with them. */
@@ -973,7 +1045,7 @@ class TransactionsRepository {
 
   /**
    * Shared ledgers: gives the rows written from an entry (its reimbursement
-   * refund, its split payback transfers, a transfer's fee) to the same person as the entry,
+   * refunds, its split payback transfers, a transfer's fee) to the same person as the entry,
    * after `member_id` changed on it. Who added them stays as it was.
    */
   reassignLinked(id: string, memberId: string | null) {
@@ -981,11 +1053,12 @@ class TransactionsRepository {
       `UPDATE transactions SET member_id = ?, updated_at = ?
        WHERE deleted_at IS NULL AND member_id IS NOT ? AND (
          id = (SELECT reimbursement_transaction_id FROM transactions WHERE id = ?)
+         OR reimbursement_of_id = ?
          OR id IN (SELECT paid_transaction_id FROM transaction_splits
                    WHERE transaction_id = ? AND deleted_at IS NULL
                      AND paid_transaction_id IS NOT NULL)
          OR fee_of_id = ?)`,
-      [memberId, nowIso(), memberId, id, id, id],
+      [memberId, nowIso(), memberId, id, id, id, id],
     );
   }
 

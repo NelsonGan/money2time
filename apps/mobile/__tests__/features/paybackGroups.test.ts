@@ -168,6 +168,36 @@ describe('samePaybackIndex', () => {
 });
 
 describe('foldPaybackRows', () => {
+  it('folds the reimbursements of several claims into one account', () => {
+    const back = (
+      id: string,
+      claim: string,
+      accountId = 'bank',
+      memberId: string | null = null,
+    ) => ({
+      id,
+      accountId,
+      memberId,
+      reimbursementOfId: claim,
+    });
+    const fold = (rows: { id: string }[]) =>
+      foldPaybackRows(rows, new Map()).map((entry) =>
+        entry.kind === 'row' ? entry.transaction.id : entry.transactions.map((tx) => tx.id),
+      );
+    expect(
+      fold([
+        { id: 'coffee' },
+        back('r1', 'hotel'),
+        { id: 'lunch' },
+        back('r2', 'taxi'),
+        back('r3', 'paper', 'cash'),
+        back('r4', 'pens', 'bank', 'aisha'),
+      ]),
+    ).toEqual(['coffee', ['r1', 'r2'], 'lunch', 'r3', 'r4']);
+    // Two parts of one claim are not several claims.
+    expect(fold([back('a', 'hotel'), back('b', 'hotel')])).toEqual(['a', 'b']);
+  });
+
   const rows = (...ids: string[]) => ids.map((id) => ({ id }));
 
   it("folds a single bill's paybacks into one paybacks entry where the first one was", () => {
@@ -196,7 +226,7 @@ describe('foldPaybackRows', () => {
           ? entry.transaction.id
           : entry.kind === 'paybacks'
             ? [entry.billId, entry.transactions.map((tx) => tx.id), entry.personNames]
-            : ['settlement', entry.personNames.join(', ')],
+            : [entry.kind],
       ),
     ).toEqual(['coffee', ['flight', ['p1', 'p2', 'p3'], ['Aisha', 'Ben']], 'q1', 'lunch']);
   });

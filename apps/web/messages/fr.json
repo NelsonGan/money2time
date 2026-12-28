@@ -2134,6 +2134,7 @@
       "reimbursement": {
         "pendingTitle": "En attente de retour",
         "settledTitle": "Remboursé",
+        "cardTitle": "Remboursé",
         "claim": "Réclamer",
         "paidInto": "Sur {account}",
         "noAccount": "Sans compte",

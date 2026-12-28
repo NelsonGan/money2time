@@ -2134,6 +2134,7 @@
       "reimbursement": {
         "pendingTitle": "Menunggu pulang",
         "settledTitle": "Sudah dibayar balik",
+        "cardTitle": "Dibayar balik",
         "claim": "Tuntut",
         "paidInto": "Ke {account}",
         "noAccount": "Tiada akaun",

@@ -15,6 +15,7 @@ import {
   setOffReceipts,
   settlementBatchOf,
 } from '~/features/albums/lib/albumGroup';
+import { foldableRefunds } from '~/features/reimbursements/lib/reimbursementMath';
 import { debtPartyKey, UNNAMED_PERSON_KEY } from '~/features/transactions/lib/debtParty';
 import { buildPaybackTransferNote } from '~/features/transactions/lib/settleUp';
 import { isPayBackPart } from '~/features/transactions/lib/splitPayer';
@@ -358,6 +359,13 @@ export type PaybackDayEntry<T> =
       billCount: number;
       /** The day's paybacks in this lump sum, in the day's order. */
       transactions: T[];
+    }
+  | {
+      kind: 'reimbursements';
+      /** Stable within a day: the account it went into. */
+      groupKey: string;
+      /** The money back for each claim, in the day's order. */
+      transactions: T[];
     };
 
 /**
@@ -369,12 +377,18 @@ export type PaybackDayEntry<T> =
  *    the same person in the same group / outside groups.
  * 2. Remaining paybacks for the same bill (two or more that day) become one
  *    `paybacks` entry where its first payback was.
- * 3. A lone payback and everything else keep their place as rows.
+ * 3. Reimbursements of two or more claims into one account become one
+ *    `reimbursements` entry where the first was (`foldableRefunds`).
+ * 4. A lone payback and everything else keep their place as rows.
  */
-export function foldPaybackRows<T extends { id: string }>(
-  transactions: readonly T[],
-  index: ReadonlyMap<string, PaybackLink>,
-): PaybackDayEntry<T>[] {
+export function foldPaybackRows<
+  T extends {
+    id: string;
+    accountId?: string | null;
+    memberId?: string | null;
+    reimbursementOfId?: string | null;
+  },
+>(transactions: readonly T[], index: ReadonlyMap<string, PaybackLink>): PaybackDayEntry<T>[] {
   // Pass 1A: batched multi-bill settlements (e.g. shared album Settle up / Record a payment).
   const batchBills = new Map<string, Set<string>>();
   const batchTxs = new Map<string, string[]>();
@@ -441,8 +455,22 @@ export function foldPaybackRows<T extends { id: string }>(
 
   const settlements = new Map<string, Extract<PaybackDayEntry<T>, { kind: 'settlement' }>>();
   const groups = new Map<string, Extract<PaybackDayEntry<T>, { kind: 'paybacks' }>>();
+  const refundKeyById = foldableRefunds(transactions);
+  const refundGroups = new Map<string, T[]>();
   const entries: PaybackDayEntry<T>[] = [];
   for (const tx of transactions) {
+    const refundKey = refundKeyById.get(tx.id);
+    if (refundKey) {
+      const group = refundGroups.get(refundKey);
+      if (group) {
+        group.push(tx);
+      } else {
+        const first = [tx];
+        refundGroups.set(refundKey, first);
+        entries.push({ kind: 'reimbursements', groupKey: refundKey, transactions: first });
+      }
+      continue;
+    }
     const link = index.get(tx.id);
     const settlementKey = settlementKeyByTxId.get(tx.id);
     if (link && settlementKey) {

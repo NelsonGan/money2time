@@ -1977,15 +1977,15 @@
     ]
   },
   "reimbursements-4": {
-    "source": "RAW/rb-4.png",
+    "source": "RAW/reimbursements-4.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.765,
-        "y": 0.292,
-        "w": 0.148,
-        "h": 0.037,
-        "radius": 0.03,
+        "x": 0.05,
+        "y": 0.833,
+        "w": 0.9,
+        "h": 0.06,
+        "radius": 0.05,
         "pad": 0.006
       }
     ]
@@ -2757,7 +2757,7 @@
     ]
   },
   "reimbursements-5": {
-    "source": "RAW/rb-4.png",
+    "source": "RAW/reimbursements-5.png",
     "marks": [
       {
         "type": "circle",

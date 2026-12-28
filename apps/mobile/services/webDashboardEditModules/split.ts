@@ -261,7 +261,10 @@ function planUpdate(
   const { set } = op;
   // A refund and its expense stay in step, as the core planner keeps them.
   const moves = 'amount' in set || 'currency' in set || 'type' in set || 'accountId' in set;
-  if (moves && (current.reimbursementOfId || current.reimbursementTransactionId)) {
+  if (
+    moves &&
+    (current.reimbursementOfId || current.reimbursedAt || tools.lookup.refundedIds?.has(current.id))
+  ) {
     return tools.refuse('amount_locked');
   }
   const payload = tools.transactionPayload(set, current);
@@ -401,7 +404,7 @@ function planSettle(
   if (parent.albumGroupId) return tools.refuse('invalid');
   if (op.op === 'remove' || op.op === 'payback') {
     // Settle Up offers these on a share still owed: the bin (deleteSplit, after
-    // "Remove this request?") and the account chip (updateSplitPaybackAccount).
+    // "Remove this request?"). The account chip (updateSplitPaybackAccount) is the dashboard's own.
     if (split.paidAt) return tools.refuse('invalid');
     if (op.op === 'payback' && !tools.findAccount(op.paybackAccountId)) {
       return tools.refuse('invalid');

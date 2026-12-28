@@ -257,6 +257,8 @@ export type EditPlan = { steps: EditStep[]; count: number; kinds: string[] };
 export type EditLookup = {
   /** The live transactions the batch names (missing or deleted ones left out). */
   transactions: TransactionWithRelations[];
+  /** Those of them with money back recorded, in full or in part. */
+  refundedIds?: ReadonlySet<string>;
   accounts: Account[];
   accountGroups: AccountGroup[];
   categories: Category[];
@@ -653,8 +655,14 @@ function transactionPayload(
       : null;
   const reimbursable =
     type === 'expense' ? (pick('reimbursable', current?.reimbursable ?? false) ?? false) : false;
-  // A paid-back expense stays reimbursable: the app makes the tick read only.
-  if (current?.reimbursedAt && current.reimbursable && !reimbursable && type === 'expense') {
+  // An expense paid back, even in part, stays reimbursable: the app makes the tick read only.
+  if (
+    current &&
+    (current.reimbursedAt || ctx.refundedIds?.has(current.id)) &&
+    current.reimbursable &&
+    !reimbursable &&
+    type === 'expense'
+  ) {
     return refuse('invalid');
   }
   // Pending reimbursement is Pro; clearing it never is.

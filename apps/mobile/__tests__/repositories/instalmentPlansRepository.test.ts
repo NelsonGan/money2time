@@ -11,6 +11,7 @@ jest.mock('~/lib/repositories/transactionsRepository', () => ({
     createWithId: jest.fn(),
     softDelete: jest.fn(),
     getById: jest.fn(),
+    refundsOf: jest.fn(() => []),
     update: jest.fn(),
   },
 }));
@@ -427,6 +428,14 @@ describe('convertTransactionToInstalmentPlan', () => {
     expect(recurringRulesRepository.convertTransactionToInstalmentPlan(CONVERT_INPUT)).toBeNull();
     expect(state.inserted).toBe(0);
     expect(transactionsRepository.update).not.toHaveBeenCalled();
+  });
+
+  it('refuses an expense part of which came back', () => {
+    const state = useFakeDb();
+    (transactionsRepository.getById as jest.Mock).mockReturnValue(savedExpense());
+    (transactionsRepository.refundsOf as jest.Mock).mockReturnValueOnce([{ id: 'part' }]);
+    expect(recurringRulesRepository.convertTransactionToInstalmentPlan(CONVERT_INPUT)).toBeNull();
+    expect(state.inserted).toBe(0);
   });
 
   it('refuses a deleted expense and a payment amount that does not fit', () => {

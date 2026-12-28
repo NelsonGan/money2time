@@ -145,6 +145,12 @@ describe('module:reimbursement', () => {
     expect(plan([{ op: 'unmark', id: 'b', at: AT }], data)).toMatchObject({ error: 'invalid' });
   });
 
+  it('undoes a part payment, and claims the rest', () => {
+    const data = lookup([tx('a')], { refundedIds: new Set(['a']) });
+    expect(payloadOf(plan([{ op: 'unmark', id: 'a', at: AT }], data))).toEqual({ id: 'a' });
+    expect(payloadOf(plan([{ op: 'mark', id: 'a', at: AT }], data))).toMatchObject({ id: 'a' });
+  });
+
   it('refuses a stale copy, a gone row, and one named twice', () => {
     const data = lookup([tx('a')]);
     expect(plan([{ op: 'mark', id: 'a', at: 'older' }], data)).toMatchObject({ error: 'conflict' });

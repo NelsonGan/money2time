@@ -1,12 +1,19 @@
 import {
   bucketReimbursements,
   buildRefundNote,
+  claimLeft,
   countPendingReimbursements,
   countsTowardSpending,
   filterSpendingTransactions,
   isReimbursementLinked,
   NO_REIMBURSEMENT,
+  owedByCurrency,
   pendingReimbursementTotal,
+  refitRefunds,
+  refundTitles,
+  refundValue,
+  shareOutPayment,
+  withAmountLeft,
 } from '~/features/reimbursements/lib/reimbursementMath';
 
 function expense(overrides: Partial<Row> = {}): Row {
@@ -15,6 +22,7 @@ function expense(overrides: Partial<Row> = {}): Row {
     type: 'expense',
     date: '2026-08-01T00:00:00.000Z',
     amount: 100,
+    currency: 'MYR',
     reportingAmount: 100,
     ...NO_REIMBURSEMENT,
     deletedAt: null,
@@ -27,6 +35,7 @@ interface Row {
   type: string;
   date: string;
   amount: number;
+  currency: string;
   reportingAmount: number | null;
   reimbursable: boolean;
   reimbursedAt: string | null;
@@ -219,5 +228,121 @@ describe('pendingReimbursementTotal', () => {
 
   it('is zero with nothing pending', () => {
     expect(pendingReimbursementTotal([], 'MYR')).toBe(0);
+  });
+});
+
+describe('money paid back in parts', () => {
+  const claims = [
+    { id: 'new', date: '2026-12-20', left: 400 },
+    { id: 'old', date: '2026-12-18', left: 60 },
+  ];
+
+  it('counts only parts in the currency of the expense', () => {
+    const claim = { amount: 100, currency: 'MYR' };
+    expect(claimLeft(claim)).toBe(100);
+    expect(
+      claimLeft(claim, [
+        { amount: 40.1, currency: 'MYR' },
+        { amount: 10, currency: 'USD' },
+      ]),
+    ).toBe(59.9);
+  });
+
+  it('pays the oldest claims first', () => {
+    expect(shareOutPayment(claims, 300)).toEqual([
+      { id: 'old', amount: 60 },
+      { id: 'new', amount: 240 },
+    ]);
+    expect(shareOutPayment(claims, 50)).toEqual([{ id: 'old', amount: 50 }]);
+    expect(shareOutPayment(claims, 460)?.map(({ amount }) => amount)).toEqual([60, 400]);
+  });
+
+  it('refuses nothing, and more than is owed', () => {
+    expect(shareOutPayment(claims, 0)).toBeNull();
+    expect(shareOutPayment(claims, 460.01)).toBeNull();
+  });
+
+  it('adds up each currency apart', () => {
+    expect(
+      owedByCurrency([
+        { left: 0.1, currency: 'MYR' },
+        { left: 50, currency: 'USD' },
+        { left: 0.2, currency: 'MYR' },
+      ]),
+    ).toEqual([
+      { currency: 'MYR', left: 0.3 },
+      { currency: 'USD', left: 50 },
+    ]);
+  });
+
+  it('refits the parts to a changed amount', () => {
+    const parts = [
+      { id: 'a', amount: 40 },
+      { id: 'b', amount: 60 },
+    ];
+    const amounts = (amount: number, settled: boolean) => {
+      const fitted = refitRefunds(amount, parts, settled);
+      return [fitted.kept.map((part) => part.amount), fitted.droppedIds, fitted.settled];
+    };
+    expect(amounts(120, true)).toEqual([[40, 80], [], true]);
+    expect(amounts(30, true)).toEqual([[30], ['b'], true]);
+    expect(amounts(120, false)).toEqual([[40, 60], [], false]);
+    expect(amounts(100, false)).toEqual([[40, 60], [], true]);
+  });
+
+  // Two phones that each recorded a part offline never stamp `reimbursedAt`.
+  it('lists a claim its parts cover as paid back', () => {
+    const part = (id: string, amount: number) =>
+      expense({ id, type: 'income', amount, reimbursementOfId: 'claim' });
+    const claim = expense({ id: 'claim', reimbursable: true, reimbursementTransactionId: 'b' });
+    const covered = [claim, part('a', 60), part('b', 40)];
+    expect(bucketReimbursements(covered)).toEqual({ pending: [], settled: [claim] });
+    expect(countPendingReimbursements(covered)).toBe(0);
+    const open = [claim, part('a', 60)];
+    expect(bucketReimbursements(open)).toEqual({ pending: [claim], settled: [] });
+    expect(countPendingReimbursements(open)).toBe(1);
+  });
+
+  it('leaves what is still owed on a pending claim', () => {
+    const claim = { amount: 100, currency: 'USD', reportingAmount: 400 };
+    expect(withAmountLeft(claim, undefined)).toBe(claim);
+    expect(withAmountLeft(claim, [{ amount: 25, currency: 'USD' }])).toEqual({
+      amount: 75,
+      currency: 'USD',
+      reportingAmount: 300,
+    });
+  });
+});
+
+it('names the claims a card covers from the notes written for them', () => {
+  const notes = ['Hotel', 'Hotel', 'Taxi: airport', null].map((note) => ({
+    note: buildRefundNote('Reimbursed', note),
+  }));
+  expect(refundTitles(notes)).toEqual(['Hotel', 'Taxi: airport']);
+});
+
+describe('refundValue', () => {
+  const claim = { amount: 100, reportingAmount: 450, fxRate: 4.5 };
+
+  it('shares out the value the expense froze', () => {
+    expect(refundValue(claim, 40, null)).toBe(180);
+    expect(refundValue(claim, 60, [180])).toBe(270);
+    expect(refundValue(claim, 100, [])).toBe(450);
+    // A cent of rounding goes to the last part.
+    expect(refundValue({ ...claim, reportingAmount: 450.01 }, 60, [180])).toBeCloseTo(270.01);
+  });
+
+  it('works without a rate, and has no value without either', () => {
+    const frozen = { amount: 120, reportingAmount: 240, fxRate: null };
+    expect(refundValue(frozen, 40, null)).toBe(80);
+    expect(refundValue({ ...frozen, reportingAmount: null }, 40, null)).toBeNull();
+  });
+
+  it('does not make up for an earlier part given a value of its own', () => {
+    expect(refundValue(claim, 20, [900])).toBe(90);
+    // Never less than nothing, however small the part.
+    expect(refundValue({ amount: 300, reportingAmount: 300, fxRate: 1 }, 0.01, [300.01])).toBe(
+      0.01,
+    );
   });
 });

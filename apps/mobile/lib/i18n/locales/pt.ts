@@ -4031,8 +4031,6 @@ const pt = {
     settings_title: 'Configurações de reembolsos',
     empty_title: 'Nada a receber de volta',
     empty_message: 'Marque "Reembolso pendente" em uma despesa para vê-la aqui.',
-    mark_reimbursed: 'Receber',
-    paid_into: 'Para {{account}}',
     undo_title: 'Desfazer este reembolso?',
     undo_message: 'A entrada de dinheiro é removida.',
     undo_action: 'Desfazer',

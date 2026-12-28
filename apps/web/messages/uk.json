@@ -2134,6 +2134,7 @@
       "reimbursement": {
         "pendingTitle": "Чекає на повернення",
         "settledTitle": "Повернено",
+        "cardTitle": "Відшкодування",
         "claim": "Заявити",
         "paidInto": "На {account}",
         "noAccount": "Без рахунку",

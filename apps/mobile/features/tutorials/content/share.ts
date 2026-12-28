@@ -300,8 +300,8 @@ export const SHARE_TUTORIALS: Tutorial[] = [
       },
       {
         image: 'reimbursements-4',
-        title: 'Claim it when it lands',
-        body: 'Tap Claim and the money is recorded back into the account you choose.',
+        title: 'Mark it paid when it lands',
+        body: 'Tick one claim or several, then tap Mark paid. Lower the amount if only part came back, and choose the account and the day.',
       },
       {
         image: 'reimbursements-5',

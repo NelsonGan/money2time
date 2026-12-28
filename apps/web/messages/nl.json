@@ -2134,6 +2134,7 @@
       "reimbursement": {
         "pendingTitle": "Wacht op terugbetaling",
         "settledTitle": "Terugbetaald",
+        "cardTitle": "Vergoed",
         "claim": "Vorderen",
         "paidInto": "Naar {account}",
         "noAccount": "Geen rekening",

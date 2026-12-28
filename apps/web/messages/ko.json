@@ -2134,6 +2134,7 @@
       "reimbursement": {
         "pendingTitle": "돌려받기 대기",
         "settledTitle": "돌려받음",
+        "cardTitle": "환급",
         "claim": "받음",
         "paidInto": "{account}(으)로",
         "noAccount": "계좌 없음",

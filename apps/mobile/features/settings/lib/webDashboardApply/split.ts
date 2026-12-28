@@ -74,7 +74,7 @@ export const splitApply: ApplyModule = {
         return;
       }
       case 'settle': {
-        // SettleUpShareList: the share's payback account (picked on its chip), then Mark paid.
+        // The share's payback account (picked on the dashboard), then Mark paid as in SettleUpShareList.
         const splitId = payload.splitId as string;
         if (typeof payload.paybackAccountId === 'string') {
           app.markSplitPaid(splitId, { paybackAccountId: payload.paybackAccountId });
@@ -91,7 +91,7 @@ export const splitApply: ApplyModule = {
         app.deleteSplit(payload.splitId as string);
         return;
       case 'payback':
-        // SettleUpShareList's account chip.
+        // The dashboard's account chip.
         app.updateSplitPaybackAccount(
           payload.splitId as string,
           payload.paybackAccountId as string,

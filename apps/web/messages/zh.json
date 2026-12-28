@@ -2134,6 +2134,7 @@
       "reimbursement": {
         "pendingTitle": "等待返还",
         "settledTitle": "已返还",
+        "cardTitle": "报销",
         "claim": "已收到",
         "paidInto": "存入{account}",
         "noAccount": "无账户",
