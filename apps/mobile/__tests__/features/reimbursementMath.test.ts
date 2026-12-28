@@ -257,6 +257,18 @@ describe('money paid back in parts', () => {
     expect(shareOutPayment(claims, 460)?.map(({ amount }) => amount)).toEqual([60, 400]);
   });
 
+  it('pays the one recorded first when claims share a day', () => {
+    // Listed newest first, as the page lists them.
+    const sameDay = [
+      { id: 'second', date: '2026-08-01', left: 400 },
+      { id: 'first', date: '2026-08-01', left: 60 },
+    ];
+    expect(shareOutPayment(sameDay, 100)).toEqual([
+      { id: 'first', amount: 60 },
+      { id: 'second', amount: 40 },
+    ]);
+  });
+
   it('refuses nothing, and more than is owed', () => {
     expect(shareOutPayment(claims, 0)).toBeNull();
     expect(shareOutPayment(claims, 460.01)).toBeNull();

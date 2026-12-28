@@ -332,7 +332,10 @@ export function shareOutPayment(
   if (!(received > 0) || received > owed + HALF_CENT) return null;
   let rest = received;
   const parts: ClaimPart[] = [];
-  const oldestFirst = [...claims].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  // Turned round first: claims come newest first, which tells those of one day apart.
+  const oldestFirst = [...claims]
+    .reverse()
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   for (const claim of oldestFirst) {
     const amount = normalizeMoneyAmount(Math.min(claim.left, rest));
     if (amount <= 0) continue;

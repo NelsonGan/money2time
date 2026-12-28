@@ -149,13 +149,20 @@ export function deleteTransfers(ids: string[]): void {
   if (linked.length > 0) investmentsRepository.settleMoves(linked, nowIso());
 }
 
-/** Why a transfer cannot be deleted now (its money was taken out since), else null. Changes nothing. */
-export function deleteRefusal(id: string): InvestmentRefusedError | null {
+/**
+ * Why a transfer cannot be deleted now (its money was taken out since), else null. Changes nothing.
+ * `going` are transfers whose own delete is not written yet, which leaves less to take it from.
+ */
+export function deleteRefusal(
+  id: string,
+  going: readonly string[] = [],
+): InvestmentRefusedError | null {
   if (holdingsLinkedTo([id]).length === 0) return null;
+  const ids = [...going, id];
   const fits = new Error('fits');
   try {
     getSQLite().withTransactionSync(() => {
-      changeTransfers([id], () => transactionsRepository.softDelete(id));
+      changeTransfers(ids, () => transactionsRepository.softDeleteMany(ids));
       throw fits;
     });
   } catch (error) {

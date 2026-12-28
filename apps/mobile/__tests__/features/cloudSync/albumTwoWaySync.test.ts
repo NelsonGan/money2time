@@ -872,4 +872,42 @@ describe('own spending kept private', () => {
     expect(outbox(phones.a)).toEqual([]);
     expect(seen(phones.b)).toEqual(both(shared));
   });
+
+  it('keeps the newest choice when a phone holding an older one sends a rename', async () => {
+    const chosen = () =>
+      rows(phones.b, 'album_members').find((row) => row.id === A)?.hide_own_spending;
+    const chooseElsewhere = (hidden: number) => {
+      const member = cloud.prepare('SELECT data FROM sync_rows WHERE row_id = ?').get(A)!;
+      cloud
+        .prepare('UPDATE sync_rows SET data = ?, rev = ? WHERE row_id = ?')
+        .run(
+          JSON.stringify({ ...JSON.parse(String(member.data)), hide_own_spending: hidden }),
+          `w-choice-${hidden}`,
+          A,
+        );
+      cloudVersion += 1;
+    };
+    // Used once before, so her phone holds "shared" and not an empty column.
+    hide(true);
+    hide(false);
+    await exchange();
+    chooseElsewhere(1);
+    on(phones.a);
+    writeGroup(GROUP, [renameRow(A, 'Annie')]);
+    await exchange();
+    expect(chosen()).toBe(1);
+    expect(seen(phones.b)).toEqual(both(shared));
+    expect(rows(phones.b, 'album_members').find((row) => row.id === A)?.name).toBe('Annie');
+
+    // One made on this phone still goes up, also with a rename after it.
+    hide(false);
+    writeGroup(GROUP, [renameRow(A, 'Ann')]);
+    await exchange();
+    expect(chosen()).toBe(0);
+    chooseElsewhere(1);
+    on(phones.a);
+    writeGroup(GROUP, [renameRow(A, 'Annie')]);
+    await exchange();
+    expect(chosen()).toBe(1);
+  });
 });

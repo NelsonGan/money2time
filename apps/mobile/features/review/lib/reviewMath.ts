@@ -123,9 +123,10 @@ function isLive(transaction: TransactionWithRelations): boolean {
 function dayKeysBetween(start: string, end: string): string[] {
   const keys: string[] = [];
   const cursor = dateFromDayKeyLocal(start);
-  const last = dateFromDayKeyLocal(end);
-  while (cursor.getTime() <= last.getTime()) {
-    keys.push(dayKeyFromDateLocal(cursor));
+  // By day, not by time: where clocks change at midnight, that day starts at
+  // 01:00 and every one after it here would too, past the last day's 00:00.
+  for (let key = start; key <= end; key = dayKeyFromDateLocal(cursor)) {
+    keys.push(key);
     cursor.setDate(cursor.getDate() + 1);
   }
   return keys;

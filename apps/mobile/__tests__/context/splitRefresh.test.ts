@@ -548,6 +548,33 @@ describe('money paid back in parts', () => {
     expectSameAsReload();
   });
 
+  it('keeps the share that came back when the expense moves to another currency', () => {
+    const [part, whole] = [claim(100), claim(100)];
+    pay([{ id: part, amount: 40 }]);
+    app().recordReimbursements([{ id: whole, amount: 40 }], { accountId: 'cash' });
+    settle();
+    jest.setSystemTime(Date.now() + 1000);
+    app().recordReimbursements([{ id: whole, amount: 60 }], { accountId: 'bank' });
+    settle();
+    // The same money in dollars: what is in each account stays, to the cent.
+    for (const id of [part, whole]) app().updateTransaction(id, { amount: 23, currency: 'USD' });
+    settle();
+    expect(row(part)?.reimbursedAt).toBeNull();
+    expect(refundsOf(part)).toEqual([
+      expect.objectContaining({ amount: 9.2, currency: 'USD', accountAmount: 40 }),
+    ]);
+    expect(row(whole)?.reimbursedAt).toBeTruthy();
+    expect(
+      refundsOf(whole)
+        .map((tx) => [tx.accountId, tx.amount, tx.accountAmount])
+        .sort(),
+    ).toEqual([
+      ['bank', 13.8, 60],
+      ['cash', 9.2, 40],
+    ]);
+    expectSameAsReload();
+  });
+
   it('names the account of the payment it keeps when the expense shrinks', () => {
     const id = claim(100);
     pay([{ id, amount: 40 }]);
@@ -1079,5 +1106,33 @@ describe('a payback into an investment tracked by its worth', () => {
     expectSameAsReload();
     expect(fund(go)).toEqual({ value: 10, cash: 0 });
     expect(splitsOf(bill).find((split) => split.id === id)?.paidAt).toBeTruthy();
+  });
+
+  it('refuses the second of two paybacks undone together when only one still fits', () => {
+    const go = addFund();
+    const bill = addBill();
+    for (const name of ['Ana', 'Ben']) {
+      app().markSplitPaid(friendRow(bill, name).id, { paybackAccountId: go });
+      settle();
+    }
+    app().createTransaction(
+      expense(1030, {
+        date: '2026-12-25',
+        type: 'transfer',
+        accountId: null,
+        fromAccountId: go,
+        toAccountId: 'cash',
+      }),
+    );
+    settle();
+    expect(fund(go)).toEqual({ value: 30, cash: 0 });
+    // Before either is written, as saving the bill's editor undoes them.
+    const paid = splitsOf(bill).filter((split) => split.paidAt);
+    expect(paid.map(({ id }) => app().markSplitUnpaid(id))).toEqual([true, false]);
+    settle();
+    expect(row(bill)?.amount).toBe(60);
+    expect(splitsOf(bill).filter((split) => split.paidAt)).toHaveLength(1);
+    expect(fund(go)).toEqual({ value: 0, cash: 0 });
+    expectSameAsReload();
   });
 });

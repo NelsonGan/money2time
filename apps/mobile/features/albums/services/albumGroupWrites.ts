@@ -9,6 +9,7 @@
 // (`projectGroup`).
 
 import { notifyLocalDataChanged } from '~/features/cloudSync/lib/outboxWake';
+import { spendingChoiceKey } from '~/features/cloudSync/lib/spendingChoice';
 import { CloudSyncApiError } from '~/features/cloudSync/services/cloudSyncApi';
 import {
   listAlbumShares,
@@ -109,11 +110,17 @@ function toValue(value: unknown): Value {
  * Cloud Sync sends them. A row id held by another group's row is never taken
  * over: the whole change is refused (`bad_row`), log entries included.
  */
-function applyPlanLocally(groupId: string, plan: Plan): void {
+function applyPlanLocally(groupId: string, plan: Plan, request: WriteRequest): void {
   if (!plan.writes.length) return;
   const db = getSQLite();
   db.withTransactionSync(() => {
     for (const write of plan.writes) writeRow(groupId, write);
+    for (const { table, row } of request.rows) {
+      if (table !== 'album_members' || !('hide_own_spending' in row)) continue;
+      db.runSync("INSERT OR REPLACE INTO sync_state (key, value) VALUES (?, '1')", [
+        spendingChoiceKey(String(row.id)),
+      ]);
+    }
   });
   notifyLocalDataChanged();
 }
@@ -168,7 +175,7 @@ function planAndWrite(
     request,
     share.ownerUserId ?? (share.role === 'owner' ? (share.userId ?? '') : ''),
   );
-  applyPlanLocally(groupId, plan);
+  applyPlanLocally(groupId, plan, request);
 }
 
 /**

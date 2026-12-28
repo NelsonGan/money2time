@@ -5377,7 +5377,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                   droppedIds: [],
                   settled: paidBack,
                 }
-              : refitRefunds(current.amount, counted, paidBack);
+              : refitRefunds(
+                  current.amount,
+                  // In another currency, each is still the same share of the expense.
+                  currencyBefore !== current.currency && before && before.amount > 0
+                    ? counted.map(({ id: partId, amount }) => ({
+                        id: partId,
+                        amount: Math.max(
+                          0.01,
+                          normalizeMoneyAmount((amount * current.amount) / before.amount),
+                        ),
+                      }))
+                    : counted,
+                  paidBack,
+                );
             const values: (number | null)[] = [];
             fitted.kept.forEach((part, index) => {
               const settles = fitted.settled && index === fitted.kept.length - 1;
@@ -7976,11 +7989,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     ],
   );
 
+  // Transfers of paybacks undone but not written yet: the next undo counts on them being gone.
+  const undoingTransferIds = useRef(new Set<string>());
   const markSplitUnpaid = useCallback(
     (splitId: string) => {
       const undone = undonePaybackOf(splitId);
+      const transferId = undone?.transfer?.id;
       // Before anything is changed, so a caller saving more than this can tell.
-      const refusal = undone?.transfer ? deleteRefusal(undone.transfer.id) : null;
+      const refusal = transferId
+        ? deleteRefusal(transferId, [...undoingTransferIds.current])
+        : null;
       if (refusal) {
         explainRefusal(refusal);
         return false;
@@ -7990,6 +8008,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         undoGroupPayment(groupBill, groupBill.split.settlementId);
         return true;
       }
+      if (transferId) undoingTransferIds.current.add(transferId);
       const now = nowIso();
 
       // Optimistic state update.
@@ -8063,6 +8082,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           // the refresh below restores truth
           explainRefusal(error);
         } finally {
+          if (transferId) undoingTransferIds.current.delete(transferId);
           refreshBillRows(writtenBillId, otherIds);
         }
       });

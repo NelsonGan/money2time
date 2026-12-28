@@ -68,6 +68,7 @@ import {
   sameExceptUpdatedAt,
   withOwnFields,
 } from '../lib/rowCodec';
+import { spendingChoiceKey } from '../lib/spendingChoice';
 import {
   ASSET_COLUMNS,
   CURRENT_SYNCED_SHAPE,
@@ -862,15 +863,19 @@ function mergeJsonKeys(base: RowValue | undefined, local: RowValue, cloud: RowVa
 }
 
 /**
- * A group member's row whose choice to keep their own spending private
- * (`hide_own_spending`) was made elsewhere, on the website or another phone,
- * and has not reached this one, where it is still null: a rename sent from
- * here keeps it, and this phone takes it. Null when there is nothing to keep.
+ * A group member's row, sent for another change (a rename), with the choice to
+ * keep their own spending private (`hide_own_spending`) as the cloud has it: it
+ * may have been made on the website or another phone and not have reached this
+ * one. Null when it was made here (`spendingChoiceKey`) or is the same.
  */
 function keepSpendingChoice(table: string, before: StoredRow, local: Row): Row | null {
-  if (table !== 'album_members' || local.hide_own_spending != null) return null;
+  if (table !== 'album_members' || getState(spendingChoiceKey(String(local.id))) === '1') {
+    return null;
+  }
   const chosen = parseStored(before.data).hide_own_spending;
-  return chosen == null ? null : { ...local, hide_own_spending: chosen };
+  return chosen == null || chosen === local.hide_own_spending
+    ? null
+    : { ...local, hide_own_spending: chosen };
 }
 
 /** Each column's default, for the plain values settings use (`0`, `'spiral'`). */
@@ -2091,6 +2096,14 @@ export class SyncEngine {
             r.seq,
           ]);
           recordRev(r.table, r.id, r.rev, this.channel);
+          // The choice went up, unless it was changed again meanwhile.
+          if (r.table === 'album_members') {
+            db.runSync(
+              `DELETE FROM sync_state WHERE key = ? AND NOT EXISTS
+                 (SELECT 1 FROM sync_outbox WHERE table_name = ? AND row_id = ?)`,
+              [spendingChoiceKey(r.id), r.table, r.id],
+            );
+          }
           // A later user edit supersedes this row's recovery operation too.
           if ((restoreIntent[rowKey(r.table, r.id)] ?? Infinity) <= r.seq)
             delete restoreIntent[rowKey(r.table, r.id)];
