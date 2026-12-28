@@ -265,6 +265,7 @@ export function AlbumDetailScreen({
     billSides,
     othersBills,
     othersBillById,
+    hiddenBillIds,
     billShares,
     othersBillsCounted,
     breakdownRow,
@@ -274,6 +275,15 @@ export function AlbumDetailScreen({
     subtotalNet,
     rateTable: albumRateTable,
   } = albumBills;
+  // What the list and Insights show: without the user's own bills when they
+  // turned them off in the group's settings.
+  const shownEntries = useMemo(
+    () =>
+      hiddenBillIds.size > 0
+        ? albumTransactions.filter((t) => !hiddenBillIds.has(t.id))
+        : albumTransactions,
+    [albumTransactions, hiddenBillIds],
+  );
   // What the bill rows and day totals show, from the toggle beside the tabs.
   const [billView, setBillView] = useState<AlbumBillView>('owed');
   const [tab, setTab] = useState<DetailTab>('transactions');
@@ -502,7 +512,7 @@ export function AlbumDetailScreen({
   // in its shares. A group bill counts whatever the user's own reimbursement
   // setting says of their entry: the other phones count it too.
   const breakdownCandidates = useMemo(() => {
-    const own = albumTransactions.filter((t) =>
+    const own = shownEntries.filter((t) =>
       countsInAlbumBreakdown(
         t,
         billShares ? { isBill: billShares.has(t.id) } : null,
@@ -510,7 +520,7 @@ export function AlbumDetailScreen({
       ),
     );
     return othersBillsCounted.length > 0 ? [...own, ...othersBillsCounted] : own;
-  }, [albumTransactions, billShares, othersBillsCounted, settings.reimbursementsCountAsExpense]);
+  }, [billShares, othersBillsCounted, settings.reimbursementsCountAsExpense, shownEntries]);
   // With a split bill in the album, the Insights tab can show one person's share.
   const memberOptions = useMemo(
     () =>
@@ -615,14 +625,14 @@ export function AlbumDetailScreen({
       group.share
         ? sortTransactions(
             [
-              ...albumTransactions.filter((t) => !isBillPaymentEntry(t.id)),
+              ...shownEntries.filter((t) => !isBillPaymentEntry(t.id)),
               ...othersBills,
               ...paymentRows,
             ],
             'date_desc',
           )
-        : albumTransactions,
-    [albumTransactions, group.share, othersBills, paymentRows],
+        : shownEntries,
+    [group.share, othersBills, paymentRows, shownEntries],
   );
   // The ledger entry may hold just the unpaid part. Display the same full
   // share as Insights without changing the entry used for edits or debts.
@@ -1000,13 +1010,14 @@ export function AlbumDetailScreen({
   );
   // A selected entry can go while selecting (a sync takes the user off the
   // bill, and its id comes back as a read-only row): it leaves the selection,
-  // so a bulk edit or removal never reaches a bill that is not the user's.
+  // so a bulk edit or removal never reaches a bill that is not the user's,
+  // or one no longer shown.
   useEffect(() => {
     setSelectedTransactionIds((prev) => {
-      const kept = prev.filter((id) => transactionById.has(id));
+      const kept = prev.filter((id) => transactionById.has(id) && !hiddenBillIds.has(id));
       return kept.length === prev.length ? prev : kept;
     });
-  }, [transactionById]);
+  }, [hiddenBillIds, transactionById]);
   const handleTransactionPress = useCallback(
     (transaction: TransactionWithRelations) => {
       const othersBill = othersBillById.get(transaction.id);

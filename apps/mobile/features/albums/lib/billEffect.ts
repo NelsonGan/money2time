@@ -28,3 +28,18 @@ export function billEffect(
   if (side.kind === 'owes') return { kind: 'borrowed', amount: side.selfShare };
   return { kind: 'none' };
 }
+
+/**
+ * The bills that are the user's alone: they paid and nobody else has a share.
+ * What the user leaves out of a shared album with "Show my own spending" off
+ * (`Album.hideOwnSpending`). None of them holds a debt, so who owes whom
+ * never changes.
+ */
+export function ownBillIds(
+  bills: readonly Pick<AlbumExpense, 'id' | 'amount' | 'paidBy' | 'shares'>[],
+  selfId: string | null,
+): ReadonlySet<string> {
+  return new Set(
+    bills.filter((bill) => billEffect(bill, selfId).kind === 'paid').map((bill) => bill.id),
+  );
+}

@@ -3732,6 +3732,10 @@ const nb = {
       row: 'Forenkle gruppens gjeld',
       info: 'Slår sammen gjelden i gruppen, så det blir færre betalinger. Ingen betaler eller får tilbake mer totalt.',
     },
+    own_spending: {
+      row: 'Vis mine egne utgifter',
+      info: 'Dine egne utgifter er de du har betalt der ingen andre er med. Slå av for å utelate dem fra listen, Innsikt og totalene. Hvem som skylder hvem, er det samme, og bare du ser endringen.',
+    },
     rates: {
       title: 'Valutakurser',
       info: 'Oppføringene dine for gruppens regninger regnes om til {{currency}} med disse kursene. Angi din egen, for eksempel kursen du vekslet til; bare du ser den. Det noen skylder, blir stående i hver regnings egen valuta.',

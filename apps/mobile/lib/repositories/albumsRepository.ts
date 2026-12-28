@@ -22,6 +22,7 @@ interface CreateAlbumInput {
   countryCode?: string | null;
   splitWithJson?: string | null;
   fxRatesJson?: string | null;
+  hideOwnSpending?: boolean;
   sortOrder?: number;
   deletedAt?: string | null;
 }

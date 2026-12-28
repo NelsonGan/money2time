@@ -3709,6 +3709,10 @@ const vi = {
       row: 'Đơn giản hóa nợ nhóm',
       info: 'Gộp các khoản nợ trong nhóm để phải trả ít lần hơn. Tổng số mỗi người trả hoặc nhận vẫn như cũ.',
     },
+    own_spending: {
+      row: 'Hiện chi tiêu riêng của tôi',
+      info: 'Chi tiêu riêng là khoản bạn đã trả mà không có ai khác tham gia. Tắt để bỏ chúng khỏi danh sách, Thống kê và tổng. Ai nợ ai vẫn không đổi, và chỉ bạn thấy thay đổi này.',
+    },
     rates: {
       title: 'Tỷ giá',
       info: 'Các mục của bạn cho hóa đơn của nhóm này được quy đổi sang {{currency}} theo các tỷ giá này. Đặt tỷ giá của riêng bạn, như tỷ giá bạn đã đổi tiền; chỉ bạn thấy. Số tiền mỗi người nợ vẫn theo đơn vị tiền của từng hóa đơn.',

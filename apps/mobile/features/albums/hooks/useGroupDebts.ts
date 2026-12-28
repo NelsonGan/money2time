@@ -1,6 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react';
 
 import { type GroupSpending, groupTotals } from '../lib/albumGroup';
+import { ownBillIds } from '../lib/billEffect';
 import { type GroupDebt, openShares, pairwiseDebts, simplifyDebts } from '../lib/groupDebts';
 import {
   groupSimplifiesDebts,
@@ -20,8 +21,16 @@ interface GroupDebts {
   spending: Map<string, GroupSpending>;
 }
 
-/** A shared album's debts and spending, kept current as its group changes; null when not shared. */
-export function useGroupDebts(groupId: string | null, selfId: string | null): GroupDebts | null {
+/**
+ * A shared album's debts and spending, kept current as its group changes; null
+ * when not shared. `hideOwn` leaves the user's own bills out of the spending;
+ * they hold no debt.
+ */
+export function useGroupDebts(
+  groupId: string | null,
+  selfId: string | null,
+  hideOwn: boolean,
+): GroupDebts | null {
   // Deleted bills too: payments made on one stand, owed back (`openShares`).
   const expenses = useSyncExternalStore(subscribeAlbumGroups, () => listGroupBills(groupId));
   const settlements = useSyncExternalStore(subscribeAlbumGroups, () =>
@@ -33,11 +42,15 @@ export function useGroupDebts(groupId: string | null, selfId: string | null): Gr
   return useMemo(() => {
     if (!groupId) return null;
     const open = openShares(expenses, settlements);
+    const hidden = hideOwn ? ownBillIds(expenses, selfId) : null;
     return {
       debts: simplified ? simplifyDebts(open) : pairwiseDebts(open),
       open,
       simplified,
-      spending: groupTotals(expenses, selfId),
+      spending: groupTotals(
+        hidden ? expenses.filter((bill) => !hidden.has(bill.id)) : expenses,
+        selfId,
+      ),
     };
-  }, [expenses, groupId, selfId, settlements, simplified]);
+  }, [expenses, groupId, hideOwn, selfId, settlements, simplified]);
 }

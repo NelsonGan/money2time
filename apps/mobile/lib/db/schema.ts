@@ -469,6 +469,8 @@ export const albumsTable = sqliteTable('albums', {
   // Migration 106: a shared album's own exchange rates, over the app's
   // (features/albums/lib/albumRates.ts).
   fxRatesJson: text('fx_rates_json'),
+  // Migration 122: the user's own bills left out of a shared album's page.
+  hideOwnSpending: integer('hide_own_spending', { mode: 'boolean' }).notNull().default(false),
   sortOrder: integer('sort_order').notNull().default(0),
   createdAt: text('created_at').notNull(),
   updatedAt: text('updated_at').notNull(),

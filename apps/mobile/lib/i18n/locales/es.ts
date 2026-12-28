@@ -3750,6 +3750,10 @@ const es = {
       row: 'Simplificar deudas del grupo',
       info: 'Combina las deudas del grupo para que haya menos pagos que hacer. Nadie paga ni recibe más en total.',
     },
+    own_spending: {
+      row: 'Mostrar mis gastos propios',
+      info: 'Tus gastos propios son los que pagaste sin que participe nadie más. Desactívalo para dejarlos fuera de la lista, de Análisis y de los totales. Quién debe a quién no cambia y solo tú ves la diferencia.',
+    },
     rates: {
       title: 'Tipos de cambio',
       info: 'Tus entradas de las cuentas de este grupo se convierten a {{currency}} con estos tipos. Pon el tuyo, como el tipo al que cambiaste dinero; solo lo ves tú. Lo que cada uno debe sigue en la moneda de cada cuenta.',

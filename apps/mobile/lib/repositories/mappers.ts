@@ -400,6 +400,7 @@ export function toAlbum(row: AlbumRow): Album {
     shareEndedAt: row.shareEndedAt ?? null,
     splitWith: parseSplitWithJson(row.splitWithJson),
     fxRates: parseAlbumRates(row.fxRatesJson),
+    hideOwnSpending: row.hideOwnSpending ?? false,
     sortOrder: row.sortOrder ?? 0,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,

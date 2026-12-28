@@ -3749,6 +3749,10 @@ const it = {
       row: 'Semplifica i debiti del gruppo',
       info: 'Unisce i debiti del gruppo così ci sono meno pagamenti da fare. Nessuno paga o riceve di più in totale.',
     },
+    own_spending: {
+      row: 'Mostra le mie spese personali',
+      info: 'Le tue spese personali sono quelle che hai pagato senza coinvolgere nessun altro. Disattiva per escluderle dall’elenco, da Analisi e dai totali. Chi deve a chi non cambia e solo tu vedi la differenza.',
+    },
     rates: {
       title: 'Tassi di cambio',
       info: 'Le tue voci per le spese di questo gruppo vengono convertite in {{currency}} a questi tassi. Imposta il tuo, come il tasso a cui hai cambiato i soldi; lo vedi solo tu. Quanto ciascuno deve resta nella valuta di ogni spesa.',

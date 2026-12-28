@@ -15,6 +15,8 @@ interface Toggle {
 interface AlbumSharingCardProps {
   /** "Simplify group debts"; null while the album is not shared. */
   simplify: Toggle | null;
+  /** "Show my own spending", the user's alone; left out while there is no group yet. */
+  ownSpending?: Toggle | null;
   /** The invite link, for the owner of a shared album; `url` null while it loads. */
   link?: {
     url: string | null;
@@ -29,12 +31,13 @@ interface AlbumSharingCardProps {
 }
 
 /**
- * A group's sharing in one card: the Simplify switch, then the invite link.
- * What the switch does is behind its info button.
+ * A group's settings in one card: the Simplify switch (everyone's), Show my
+ * own spending (the user's alone), then the invite link. What a switch does is
+ * behind its info button.
  */
-export function AlbumSharingCard({ simplify, link }: AlbumSharingCardProps) {
+export function AlbumSharingCard({ simplify, ownSpending = null, link }: AlbumSharingCardProps) {
   const colors = useThemeColors();
-  if (!simplify && !link) return null;
+  if (!simplify && !ownSpending && !link) return null;
 
   const row = (key: string, title: string, info: string, toggle: Toggle, testID: string) => (
     <View key={key}>
@@ -61,6 +64,15 @@ export function AlbumSharingCard({ simplify, link }: AlbumSharingCardProps) {
           I18n.t('albums.simplify.info'),
           simplify,
           'album-simplify-switch',
+        )
+      : null,
+    ownSpending
+      ? row(
+          'ownSpending',
+          I18n.t('albums.own_spending.row'),
+          I18n.t('albums.own_spending.info'),
+          ownSpending,
+          'album-own-spending-switch',
         )
       : null,
     link ? (

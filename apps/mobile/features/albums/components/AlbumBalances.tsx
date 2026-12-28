@@ -125,7 +125,8 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
   const { settleGroupDebt, rateTable, albums, settings } = useApp();
   // The rates the album prices its entries at, for a payment into an account
   // of another currency.
-  const fxRates = albums.find((album) => album.id === albumId)?.fxRates;
+  const album = albums.find((item) => item.id === albumId);
+  const fxRates = album?.fxRates;
   const albumRateTable = useMemo(
     () =>
       rateTableWithAlbumRates(rateTable, {
@@ -140,7 +141,7 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
   const summary = useSettleUpSummary(albumId);
   const groupId = group.share?.ledgerId ?? null;
   const selfId = group.self?.id ?? null;
-  const shared = useGroupDebts(groupId, selfId);
+  const shared = useGroupDebts(groupId, selfId, album?.hideOwnSpending ?? false);
   /** Payment sheet state: null when closed; `prefill` is set when opened from a balance row. */
   const [paymentSheet, setPaymentSheet] = useState<{ prefill: GroupDebt | null } | null>(null);
 

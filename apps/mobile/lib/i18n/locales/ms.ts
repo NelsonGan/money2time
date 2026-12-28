@@ -3753,6 +3753,10 @@ const ms = {
       row: 'Ringkaskan hutang kumpulan',
       info: 'Menggabungkan hutang dalam kumpulan supaya bayaran lebih sedikit. Jumlah yang dibayar atau diterima setiap orang tidak berubah.',
     },
+    own_spending: {
+      row: 'Tunjukkan perbelanjaan sendiri',
+      info: 'Perbelanjaan sendiri ialah yang anda bayar tanpa melibatkan orang lain. Matikan untuk mengeluarkannya daripada senarai, Wawasan dan jumlah. Siapa berhutang dengan siapa tidak berubah, dan hanya anda yang melihat perubahan ini.',
+    },
     rates: {
       title: 'Kadar pertukaran',
       info: 'Entri anda untuk bil kumpulan ini ditukar kepada {{currency}} pada kadar ini. Tetapkan kadar anda sendiri, seperti kadar semasa anda menukar wang; hanya anda yang melihatnya. Hutang sesiapa kekal dalam mata wang setiap bil.',

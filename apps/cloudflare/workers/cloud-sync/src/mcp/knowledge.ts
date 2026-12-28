@@ -2988,6 +2988,26 @@ export const topics: Topic[] = [
     tutorials: ['split-costs-in-a-group'],
   },
   {
+    id: 'groups-own-spending',
+    title: 'Hide my own spending in a group',
+    where: 'Albums tab > Groups > open a group > People > Show my own spending',
+    keywords: [
+      'own spending',
+      'only me',
+      'just for me',
+      'hide my expenses',
+      'personal bills in group',
+      'shared spending only',
+    ],
+    facts: [
+      'Show my own spending is on by default. Turned off, the bills you paid with nobody else on them leave the Transactions list, Insights and the totals of that group.',
+      'It is your own setting for that group: the others keep seeing what they saw, and each member can set theirs in the app.',
+      'Nothing is deleted: the bills stay in your accounts and in your spending outside the group, and who owes whom does not change.',
+      'A bill someone else paid for you, or one you paid for someone else, always shows.',
+    ],
+    tutorials: ['split-costs-in-a-group'],
+  },
+  {
     id: 'groups-activity-and-edits',
     title: 'Group activity, editing and deleting bills',
     where: 'Albums tab > Groups > open a group',

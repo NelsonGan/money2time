@@ -3773,6 +3773,10 @@ const fil = {
       row: 'Pasimplehin ang utang ng grupo',
       info: 'Pinagsasama ang mga utang sa grupo para mas kaunti ang babayaran. Walang magbabayad o makakatanggap ng mas malaki sa kabuuan.',
     },
+    own_spending: {
+      row: 'Ipakita ang sarili kong gastos',
+      info: 'Ang sarili mong gastos ay ang binayaran mo na walang ibang kasali. I-off ito para hindi isama sa listahan, Insights at mga kabuuan. Hindi nagbabago kung sino ang may utang kanino, at ikaw lang ang makakakita ng pagbabago.',
+    },
     rates: {
       title: 'Mga exchange rate',
       info: 'Kino-convert sa {{currency}} ang mga entry mo para sa mga bill ng grupong ito gamit ang mga rate na ito. Maglagay ng sarili mo, gaya ng rate kung saan ka nagpapalit ng pera; ikaw lang ang nakakakita nito. Ang utang ng sinuman ay nananatili sa sariling currency ng bawat bill.',

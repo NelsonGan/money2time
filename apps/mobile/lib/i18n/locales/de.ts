@@ -3780,6 +3780,10 @@ const de = {
       row: 'Gruppenschulden vereinfachen',
       info: 'Fasst Schulden in der Gruppe zusammen, damit weniger Zahlungen nötig sind. Insgesamt zahlt oder bekommt niemand mehr.',
     },
+    own_spending: {
+      row: 'Eigene Ausgaben anzeigen',
+      info: 'Eigene Ausgaben hast du bezahlt, ohne dass jemand anderes beteiligt ist. Schalte dies aus, um sie aus der Liste, den Einblicken und den Summen wegzulassen. Wer wem etwas schuldet, bleibt gleich, und nur du siehst die Änderung.',
+    },
     rates: {
       title: 'Wechselkurse',
       info: 'Deine Einträge für die Rechnungen dieser Gruppe werden zu diesen Kursen in {{currency}} umgerechnet. Lege deinen eigenen fest, etwa den Kurs, zu dem du getauscht hast; nur du siehst ihn. Was jemand schuldet, bleibt in der Währung der jeweiligen Rechnung.',

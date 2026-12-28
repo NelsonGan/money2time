@@ -10,7 +10,7 @@ import type { Model, Trip, Tx } from "@/lib/backup/model";
 import { breakdownKey, groupBillConverter, groupBreakdownTransactions, memberTransactions, personKey, type TripMember, tripPeople } from "@/lib/backup/member-share";
 import { albumGroupOf } from "@/lib/backup/album-group";
 import { albumGroupNet, groupAlbumIds } from "@/lib/backup/album-group-net";
-import { countedOthersBillTxs, othersBillTxs } from "@/lib/backup/others-bills";
+import { countedOthersBillTxs, othersBillTxs, ownBillIds } from "@/lib/backup/others-bills";
 import { compareNewestFirst } from "@/lib/backup/order";
 import { balancesByAlbum, sharedAlbumIds, type PayerSplit } from "@/lib/backup/split-payer";
 
@@ -239,10 +239,12 @@ export function TripsView() {
     const grouped = groupAlbumIds(model.raw);
     const shared = new Set([...sharedAlbumIds(model.txs), ...grouped]);
     return model.trips.map((trip) => {
-      const txs = trip.txIds.map((id) => model.txById.get(id)!).filter((tx): tx is Tx => !!tx);
+      const group = grouped.has(trip.id) ? albumGroupOf(model.raw, trip.id) : null;
+      // The user's own bills, when they turned them off in the group's settings.
+      const hidden = group && trip.hideOwnSpending ? ownBillIds(group) : null;
+      const txs = trip.txIds.map((id) => model.txById.get(id)!).filter((tx): tx is Tx => !!tx && !hidden?.has(tx.id));
       // The user's share, as the trip's breakdown shows it for them: a shared
       // album keeps the saved cost when the entries cover exactly that share.
-      const group = grouped.has(trip.id) ? albumGroupOf(model.raw, trip.id) : null;
       const convert = group?.selfId ? groupConversion(model, trip) : null;
       const own =
         group?.selfId && convert

@@ -16,6 +16,7 @@ import {
 } from '../lib/albumBillSides';
 import type { AlbumCategoryDef } from '../lib/albumCategories';
 import { albumRatesInto, rateTableWithAlbumRates } from '../lib/albumRates';
+import { ownBillIds } from '../lib/billEffect';
 import { openShares } from '../lib/groupDebts';
 import {
   albumBreakdownRow,
@@ -32,6 +33,8 @@ import {
   subscribeAlbumGroups,
 } from '../services/albumGroupStore';
 import type { AlbumGroup } from './useAlbumGroup';
+
+const NO_BILLS: ReadonlySet<string> = new Set();
 
 /**
  * A shared album's bills as its lists and Breakdown read them: each bill's
@@ -98,6 +101,12 @@ export function useSharedAlbumBills(
   const othersBillById = useMemo(
     () => new Map(othersBills.map((row) => [row.id, row])),
     [othersBills],
+  );
+  // The user's own bills, while they keep them out of the album's page.
+  const hideOwn = album?.hideOwnSpending ?? false;
+  const hiddenBillIds = useMemo(
+    () => (hideOwn && selfId ? ownBillIds(bills, selfId) : NO_BILLS),
+    [bills, hideOwn, selfId],
   );
   // All phones use the same shares in the bill's original currency.
   const billShares = useMemo(
@@ -203,6 +212,7 @@ export function useSharedAlbumBills(
     billSides,
     othersBills,
     othersBillById,
+    hiddenBillIds,
     billShares,
     othersBillsCounted,
     breakdownRow,

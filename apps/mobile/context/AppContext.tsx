@@ -50,6 +50,7 @@ import {
   withAlbumRate,
 } from '~/features/albums/lib/albumRates';
 import { planAlbumRemoval } from '~/features/albums/lib/albumRemoval';
+import { ownBillIds } from '~/features/albums/lib/billEffect';
 import { groupCurrenciesToAdd } from '~/features/albums/lib/groupCurrencies';
 import {
   type GroupDebt,
@@ -764,6 +765,8 @@ interface AppContextValue extends Omit<AppState, 'transactions'> {
   ) => Promise<PeopleEditError | null>;
   /** Turns "Simplify group debts" on or off for everyone in a shared album. */
   setAlbumSimplifyDebts: (groupId: string, simplify: boolean) => Promise<void>;
+  /** Shows or leaves out the user's own bills in a shared album, for them alone. */
+  setAlbumHideOwnSpending: (albumId: string, hide: boolean) => void;
   /**
    * Sets the user's own rate for a currency in a shared album (1 main
    * currency = `rate`), or puts the app's back with null; the user's entries
@@ -1346,14 +1349,13 @@ function computeAlbumStats(
     const selfId = share
       ? (selfMember(listGroupMembers(share.ledgerId), share.userId)?.id ?? null)
       : null;
-    const bills =
-      share && selfId
-        ? new Map(
-            listGroupExpenses(share.ledgerId)
-              .filter((bill) => !bill.deletedAt)
-              .map((bill) => [bill.id, groupBillShareEntry(bill, selfId, () => '')]),
-          )
-        : null;
+    const groupBills =
+      share && selfId ? listGroupExpenses(share.ledgerId).filter((bill) => !bill.deletedAt) : null;
+    const bills = groupBills
+      ? new Map(groupBills.map((bill) => [bill.id, groupBillShareEntry(bill, selfId, () => '')]))
+      : null;
+    // The user's own bills, left out of the card's figures as of its page.
+    const hidden = groupBills && album.hideOwnSpending ? ownBillIds(groupBills, selfId) : null;
     const table = share
       ? rateTableWithAlbumRates(rateTable, { base, rates: albumRatesInto(album.fxRates, base) })
       : rateTable;
@@ -1376,11 +1378,13 @@ function computeAlbumStats(
       // the join on live rows the stats used to be read with.
       const row = transactionById.get(id);
       if (!row) continue;
-      transactionCount += 1;
+      const shown = !hidden?.has(row.id);
+      if (shown) transactionCount += 1;
       // Only the spend is filtered. The transaction count and the trip's
       // first/last dates describe the album itself, so a reimbursable
       // expense must not shorten the trip or make the card under-count.
       if (
+        shown &&
         countsInAlbumBreakdown(
           row,
           bills ? { isBill: bills.has(row.id) } : null,
@@ -5582,6 +5586,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     },
     [afterGroupWrite, groupEnvFor, sendGroupWrite, settleEvenGroup],
   );
+
+  const setAlbumHideOwnSpending = useCallback((albumId: string, hide: boolean) => {
+    albumsRepository.update(albumId, { hideOwnSpending: hide });
+    setAlbums(albumsRepository.list());
+    void trackEvent(AnalyticsEvents.ALBUM_OWN_SPENDING_SET, { shown: !hide });
+  }, []);
 
   const setAlbumExchangeRate = useCallback<AppContextValue['setAlbumExchangeRate']>(
     (albumId, currency, rate) => {
@@ -9889,6 +9899,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             editAlbumPeople,
             renameAlbumMember,
             setAlbumSimplifyDebts,
+            setAlbumHideOwnSpending,
             setAlbumExchangeRate,
             changeAlbumCategories,
             settleGroupDebt,
@@ -10074,6 +10085,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       editAlbumPeople,
       renameAlbumMember,
       setAlbumSimplifyDebts,
+      setAlbumHideOwnSpending,
       setAlbumExchangeRate,
       changeAlbumCategories,
       settleGroupDebt,

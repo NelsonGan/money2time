@@ -3746,6 +3746,10 @@ const pl = {
       row: 'Uprość długi grupy',
       info: 'Łączy długi w grupie, żeby było mniej płatności. Nikt nie płaci ani nie dostaje łącznie więcej.',
     },
+    own_spending: {
+      row: 'Pokaż moje własne wydatki',
+      info: 'Własne wydatki to te, za które płacisz i w których nikt inny nie ma udziału. Wyłącz, aby pominąć je na liście, w Analizach i w sumach. To, kto komu ile jest winien, się nie zmienia, a zmianę widzisz tylko ty.',
+    },
     rates: {
       title: 'Kursy walut',
       info: 'Twoje wpisy za rachunki tej grupy są przeliczane na {{currency}} po tych kursach. Ustaw własny, np. kurs, po jakim wymieniłeś pieniądze; widzisz go tylko ty. To, kto ile jest winien, zostaje w walucie każdego rachunku.',
