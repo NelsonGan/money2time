@@ -3752,6 +3752,7 @@ const it = {
     own_spending: {
       row: 'Mostra le mie spese personali',
       info: 'Le tue spese personali sono quelle che hai pagato senza coinvolgere nessun altro. Disattiva per escluderle dall’elenco, da Analisi e dai totali. Chi deve a chi non cambia e solo tu vedi la differenza.',
+      hidden: 'Le tue spese personali sono nascoste. Riattivale in Persone.',
     },
     rates: {
       title: 'Tassi di cambio',

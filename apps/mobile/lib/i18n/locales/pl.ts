@@ -3749,6 +3749,7 @@ const pl = {
     own_spending: {
       row: 'Pokaż moje własne wydatki',
       info: 'Własne wydatki to te, za które płacisz i w których nikt inny nie ma udziału. Wyłącz, aby pominąć je na liście, w Analizach i w sumach. To, kto komu ile jest winien, się nie zmienia, a zmianę widzisz tylko ty.',
+      hidden: 'Twoje własne wydatki są ukryte. Włącz je ponownie w sekcji Osoby.',
     },
     rates: {
       title: 'Kursy walut',

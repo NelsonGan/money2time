@@ -3753,6 +3753,7 @@ const es = {
     own_spending: {
       row: 'Mostrar mis gastos propios',
       info: 'Tus gastos propios son los que pagaste sin que participe nadie más. Desactívalo para dejarlos fuera de la lista, de Análisis y de los totales. Quién debe a quién no cambia y solo tú ves la diferencia.',
+      hidden: 'Tus gastos propios están ocultos. Vuelve a activarlos en Personas.',
     },
     rates: {
       title: 'Tipos de cambio',

@@ -3720,6 +3720,7 @@ const en = {
     own_spending: {
       row: 'Show my own spending',
       info: 'Your own spending is what you paid with nobody else on it. Turn this off to leave it out of the list, Insights and the totals. Who owes whom stays the same, and only you see the change.',
+      hidden: 'Your own spending is hidden. Turn it back on in People.',
     },
     rates: {
       title: 'Exchange rates',

@@ -3735,6 +3735,7 @@ const nb = {
     own_spending: {
       row: 'Vis mine egne utgifter',
       info: 'Dine egne utgifter er de du har betalt der ingen andre er med. Slå av for å utelate dem fra listen, Innsikt og totalene. Hvem som skylder hvem, er det samme, og bare du ser endringen.',
+      hidden: 'Dine egne utgifter er skjult. Slå dem på igjen under Personer.',
     },
     rates: {
       title: 'Valutakurser',

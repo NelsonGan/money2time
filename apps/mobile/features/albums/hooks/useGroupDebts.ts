@@ -19,6 +19,8 @@ interface GroupDebts {
   simplified: boolean;
   /** What the group spent, and `selfId`'s part in it, per currency. */
   spending: Map<string, GroupSpending>;
+  /** The currency of every live bill, the ones left out of `spending` too. */
+  billCurrencies: string[];
 }
 
 /**
@@ -51,6 +53,9 @@ export function useGroupDebts(
         hidden ? expenses.filter((bill) => !hidden.has(bill.id)) : expenses,
         selfId,
       ),
+      billCurrencies: [
+        ...new Set(expenses.filter((bill) => !bill.deletedAt).map((bill) => bill.currency)),
+      ],
     };
   }, [expenses, groupId, hideOwn, selfId, settlements, simplified]);
 }

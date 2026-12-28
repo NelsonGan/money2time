@@ -3775,6 +3775,7 @@ const fr = {
     own_spending: {
       row: 'Afficher mes propres dépenses',
       info: 'Vos propres dépenses sont celles que vous avez payées sans que personne d’autre y participe. Désactivez pour les retirer de la liste, des Analyses et des totaux. Qui doit à qui ne change pas, et vous seul voyez la différence.',
+      hidden: 'Vos propres dépenses sont masquées. Réactivez-les dans Personnes.',
     },
     rates: {
       title: 'Taux de change',

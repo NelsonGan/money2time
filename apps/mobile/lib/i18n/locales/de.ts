@@ -3783,6 +3783,7 @@ const de = {
     own_spending: {
       row: 'Eigene Ausgaben anzeigen',
       info: 'Eigene Ausgaben hast du bezahlt, ohne dass jemand anderes beteiligt ist. Schalte dies aus, um sie aus der Liste, den Einblicken und den Summen wegzulassen. Wer wem etwas schuldet, bleibt gleich, und nur du siehst die Änderung.',
+      hidden: 'Deine eigenen Ausgaben sind ausgeblendet. Schalte sie unter Personen wieder ein.',
     },
     rates: {
       title: 'Wechselkurse',

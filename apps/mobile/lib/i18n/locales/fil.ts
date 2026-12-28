@@ -3776,6 +3776,7 @@ const fil = {
     own_spending: {
       row: 'Ipakita ang sarili kong gastos',
       info: 'Ang sarili mong gastos ay ang binayaran mo na walang ibang kasali. I-off ito para hindi isama sa listahan, Insights at mga kabuuan. Hindi nagbabago kung sino ang may utang kanino, at ikaw lang ang makakakita ng pagbabago.',
+      hidden: 'Nakatago ang sarili mong gastos. I-on itong muli sa Mga tao.',
     },
     rates: {
       title: 'Mga exchange rate',

@@ -3770,6 +3770,7 @@ const nl = {
     own_spending: {
       row: 'Mijn eigen uitgaven tonen',
       info: 'Eigen uitgaven heb je zelf betaald zonder dat iemand anders meedoet. Zet dit uit om ze weg te laten uit de lijst, Inzichten en de totalen. Wie wat aan wie schuldig is, blijft gelijk en alleen jij ziet de wijziging.',
+      hidden: 'Je eigen uitgaven zijn verborgen. Zet ze weer aan bij Personen.',
     },
     rates: {
       title: 'Wisselkoersen',

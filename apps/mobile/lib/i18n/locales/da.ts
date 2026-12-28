@@ -3737,6 +3737,7 @@ const da = {
     own_spending: {
       row: 'Vis mine egne udgifter',
       info: 'Dine egne udgifter er dem, du har betalt, hvor ingen andre er med. Slå fra for at udelade dem fra listen, Indsigt og totalerne. Hvem der skylder hvem, er det samme, og kun du ser ændringen.',
+      hidden: 'Dine egne udgifter er skjult. Slå dem til igen under Personer.',
     },
     rates: {
       title: 'Valutakurser',

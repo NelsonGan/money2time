@@ -3752,6 +3752,7 @@ const pt = {
     own_spending: {
       row: 'Mostrar meus próprios gastos',
       info: 'Seus próprios gastos são os que você pagou sem mais ninguém na divisão. Desative para tirá-los da lista, de Análises e dos totais. Quem deve a quem não muda, e só você vê a diferença.',
+      hidden: 'Seus próprios gastos estão ocultos. Reative em Pessoas.',
     },
     rates: {
       title: 'Taxas de câmbio',

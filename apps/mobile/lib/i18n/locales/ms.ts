@@ -3756,6 +3756,7 @@ const ms = {
     own_spending: {
       row: 'Tunjukkan perbelanjaan sendiri',
       info: 'Perbelanjaan sendiri ialah yang anda bayar tanpa melibatkan orang lain. Matikan untuk mengeluarkannya daripada senarai, Wawasan dan jumlah. Siapa berhutang dengan siapa tidak berubah, dan hanya anda yang melihat perubahan ini.',
+      hidden: 'Perbelanjaan sendiri disembunyikan. Hidupkan semula di Orang.',
     },
     rates: {
       title: 'Kadar pertukaran',

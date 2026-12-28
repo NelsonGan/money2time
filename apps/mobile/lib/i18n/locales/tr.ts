@@ -3743,6 +3743,7 @@ const tr = {
     own_spending: {
       row: 'Kendi harcamalarımı göster',
       info: 'Kendi harcamaların, senin ödediğin ve başka kimsenin dahil olmadığı harcamalardır. Listeden, Analizler’den ve toplamlardan çıkarmak için kapat. Kimin kime borçlu olduğu değişmez ve değişikliği yalnızca sen görürsün.',
+      hidden: 'Kendi harcamaların gizli. Kişiler bölümünden yeniden aç.',
     },
     rates: {
       title: 'Döviz kurları',

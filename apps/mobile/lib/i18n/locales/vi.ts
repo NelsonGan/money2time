@@ -3712,6 +3712,7 @@ const vi = {
     own_spending: {
       row: 'Hiện chi tiêu riêng của tôi',
       info: 'Chi tiêu riêng là khoản bạn đã trả mà không có ai khác tham gia. Tắt để bỏ chúng khỏi danh sách, Thống kê và tổng. Ai nợ ai vẫn không đổi, và chỉ bạn thấy thay đổi này.',
+      hidden: 'Chi tiêu riêng của bạn đang ẩn. Bật lại trong Mọi người.',
     },
     rates: {
       title: 'Tỷ giá',

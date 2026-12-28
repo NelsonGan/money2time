@@ -1381,6 +1381,10 @@ export function AlbumDetailScreen({
     ) : null,
   ].filter(Boolean);
 
+  // A group with nothing but the user's own bills, hidden, is not an empty one.
+  const emptyMessage = I18n.t(
+    hiddenBillIds.size > 0 ? 'albums.own_spending.hidden' : 'albums.no_transactions_message',
+  );
   // The line choosing whose spending shows, the category ring, then the charts.
   const insightsBody =
     !hasPersonRows && groupInsights.total === 0 ? (
@@ -1388,7 +1392,7 @@ export function AlbumDetailScreen({
         {memberFilter}
         <EmptyState
           title={I18n.t('albums.no_transactions_title')}
-          message={I18n.t('albums.no_transactions_message')}
+          message={emptyMessage}
           mascotMood="curious"
           animateIn={false}
         />
@@ -1465,7 +1469,7 @@ export function AlbumDetailScreen({
             selectedTransactionIds={selectedTransactionIds}
             selectionMode={isSelectionMode}
             emptyTitle={I18n.t('albums.no_transactions_title')}
-            emptyMessage={I18n.t('albums.no_transactions_message')}
+            emptyMessage={emptyMessage}
             contentPaddingTop={paddingTop}
             contentPaddingBottom={listBottomPadding}
             disableItemAnimations
