@@ -68,7 +68,7 @@ import {
   sameExceptUpdatedAt,
   withOwnFields,
 } from '../lib/rowCodec';
-import { spendingChoiceKey } from '../lib/spendingChoice';
+import { SPENDING_CHOICE_PREFIX, spendingChoiceKey } from '../lib/spendingChoice';
 import {
   ASSET_COLUMNS,
   CURRENT_SYNCED_SHAPE,
@@ -145,6 +145,8 @@ const TAKEN_SETTINGS_KEY = 'settings_taken';
 const MONEY_SETTINGS_KEY = 'settings_121_checked';
 /** What migration 121 added. */
 const MONEY_SETTINGS = ['money_pages_json', 'stay_on_money_page'];
+/** Looked once for a private spending choice an app from before its marker left unsent. */
+const SPENDING_CHOICE_CHECKED_KEY = 'spending_choice_checked';
 /** A replica WAL past this is checkpointed after a sync. */
 const CHECKPOINT_WAL_BYTES = 4 * 1024 * 1024;
 /** Images that failed to download are tried again at most this often. */
@@ -734,6 +736,19 @@ export function enableCapture(): void {
       queueAddedSettings(MONEY_SETTINGS);
     }
     setState(MONEY_SETTINGS_KEY, '1');
+  }
+  if (getState(SPENDING_CHOICE_CHECKED_KEY) === null) {
+    // Only one that hides: whether a choice or a rename queued the row is not
+    // known, and hidden is the side to be wrong on.
+    if (localColumns('album_members').has('hide_own_spending')) {
+      db.runSync(
+        `INSERT OR REPLACE INTO sync_state (key, value)
+           SELECT ? || id, '1' FROM album_members WHERE hide_own_spending = 1
+             AND id IN (SELECT row_id FROM sync_outbox WHERE table_name = 'album_members')`,
+        [SPENDING_CHOICE_PREFIX],
+      );
+    }
+    setState(SPENDING_CHOICE_CHECKED_KEY, '1');
   }
   if (previous === signature) {
     create();
