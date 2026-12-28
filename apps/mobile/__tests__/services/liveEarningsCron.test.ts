@@ -459,16 +459,22 @@ describe('live-earnings push window', () => {
   });
 
   /**
-   * A window over a real database that drops the first closing batch, before or
-   * after it lands. `beforeRetry` runs in the pause before the batch is made again.
+   * A window over a real database. Its first closing batch is kept, or dropped
+   * before or after it lands. `during` runs in the first pause after `from`
+   * batches: 0 is inside the window, 1 is before the batch is made again.
    */
-  async function runWithDroppedBatch(landed: boolean, beforeRetry: (db: DatabaseSync) => void) {
+  async function runOnDatabase(
+    first: 'kept' | 'landed' | 'lost',
+    during: (db: DatabaseSync) => void = () => {},
+    from = 1,
+  ) {
     const db = new DatabaseSync(':memory:');
     db.exec(
       readFileSync(join(__dirname, '../../../cloudflare/d1/live-earnings/schema.sql'), 'utf8'),
     );
     register(db, START);
-    const pauses: number[] = [];
+    const retryPauses: number[] = [];
+    let done = false;
     let batches = 0;
     let clock = NOW;
     const store: SessionStore = {
@@ -482,8 +488,9 @@ describe('live-earnings push window', () => {
       }),
       async batch(bound) {
         batches += 1;
-        if (batches > 1 || landed) for (const statement of bound) await statement.run();
-        if (batches === 1) throw new Error('D1_ERROR: Network connection lost.');
+        if (batches > 1 || first !== 'lost') for (const statement of bound) await statement.run();
+        if (batches === 1 && first !== 'kept')
+          throw new Error('D1_ERROR: Network connection lost.');
       },
     };
     await runPushWindow({
@@ -493,13 +500,13 @@ describe('live-earnings push window', () => {
       now: () => clock,
       sleep: async (ms) => {
         clock += ms;
-        if (batches === 0) return;
-        pauses.push(ms);
-        beforeRetry(db);
+        if (batches > 0) retryPauses.push(ms);
+        if (batches !== from || done) return;
+        done = true;
+        during(db);
       },
     });
-    expect(batches).toBe(2);
-    expect(pauses).toEqual([1_000]);
+    expect(retryPauses).toEqual(first === 'kept' ? [] : [1_000]);
     return db.prepare('SELECT hourly_rate, last_pushed_text FROM live_activity_sessions').all();
   }
 
@@ -513,10 +520,17 @@ describe('live-earnings push window', () => {
     ).run(push_token, app_user_id, environment, started_at, ends_at, hourlyRate, at);
   }
 
-  describe.each([
-    ['landed', true],
-    ['did not land', false],
-  ])('when the dropped batch %s', (_, landed) => {
+  it('saves over a card the app registered again during the window', async () => {
+    stubApns();
+    const again = (db: DatabaseSync) => register(db, NOW + 1);
+    expect(await runOnDatabase('kept', again, 0)).toEqual([
+      { hourly_rate: 45, last_pushed_text: 'RM45.63' },
+    ]);
+    stubApns(400, 'BadDeviceToken');
+    expect(await runOnDatabase('kept', again, 0)).toEqual([]);
+  });
+
+  describe.each(['landed', 'lost'] as const)('when the first batch is dropped: %s', (first) => {
     let warn: jest.SpyInstance;
     beforeEach(() => {
       warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
@@ -525,23 +539,23 @@ describe('live-earnings push window', () => {
 
     it('saves the figure, or forgets a dead card', async () => {
       stubApns();
-      expect(await runWithDroppedBatch(landed, () => {})).toEqual([
+      expect(await runOnDatabase(first)).toEqual([
         { hourly_rate: 45, last_pushed_text: 'RM45.63' },
       ]);
       stubApns(400, 'BadDeviceToken');
-      expect(await runWithDroppedBatch(landed, () => {})).toEqual([]);
+      expect(await runOnDatabase(first)).toEqual([]);
     });
 
     it('keeps a card registered again, though stamped before the batch', async () => {
       stubApns(400, 'BadDeviceToken');
-      const rows = await runWithDroppedBatch(landed, (db) => register(db, NOW + 1, 60));
+      const rows = await runOnDatabase(first, (db) => register(db, NOW + 1, 60));
 
       expect(rows).toEqual([{ hourly_rate: 60, last_pushed_text: null }]);
     });
 
     it('keeps what a newer window saved, though it closed earlier', async () => {
       stubApns();
-      const rows = await runWithDroppedBatch(landed, (db) => {
+      const rows = await runOnDatabase(first, (db) => {
         db.prepare(
           "UPDATE live_activity_sessions SET last_pushed_text = 'newer', updated_at = ?",
         ).run(NOW + 1);

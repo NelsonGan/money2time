@@ -229,30 +229,28 @@ export async function runPushWindow(deps: PushWindowDeps): Promise<void> {
   // one for the prune: each D1 call is a subrequest from the budget the
   // pushes share.
   const at = now();
-  await writeWindow(deps, [
-    ...persist(store, rows, pushedText, doomed, at),
-    prune(
-      store,
-      at,
-      rows.filter((row) => doomed.has(row.push_token)),
-    ),
+  const dead = rows.filter((row) => doomed.has(row.push_token));
+  await writeWindow(deps, (asRead) => [
+    ...persist(store, rows, pushedText, doomed, at, asRead),
+    prune(store, at, dead, asRead),
   ]);
 }
 
 /**
  * The window's writes, made again when D1 drops them: without them a finished
  * or dead card keeps its row, and the next window pushes to it once more.
- * The batch may have landed before the connection went, and the row may have
- * been written since, so a write only takes a row as this window read it: a card
- * registered again, or a newer window's text, stays.
+ *
+ * A dropped batch may have landed, and its rows may have been written since. So
+ * a repeat takes a row only as this window read it (`asRead`): a card registered
+ * again, or a newer window's text, stays.
  */
 async function writeWindow(
   { store, sleep }: PushWindowDeps,
-  statements: BoundStatement[],
+  writes: (asRead: boolean) => BoundStatement[],
 ): Promise<void> {
   for (let attempt = 1; ; attempt += 1) {
     try {
-      await store.batch(statements);
+      await store.batch(writes(attempt > 1));
       return;
     } catch (error) {
       if (attempt >= WRITE_ATTEMPTS) throw error;
@@ -377,6 +375,7 @@ function persist(
   pushedText: Map<string, string | null>,
   doomed: Set<string>,
   at: number,
+  asRead: boolean,
 ): BoundStatement[] {
   return rows
     .filter((row) => !doomed.has(row.push_token))
@@ -385,9 +384,9 @@ function persist(
       store
         .prepare(
           `UPDATE live_activity_sessions SET last_pushed_text = ?1, updated_at = ?2
-            WHERE push_token = ?3 AND updated_at = ?4`,
+            WHERE push_token = ?3 AND updated_at = COALESCE(?4, updated_at)`,
         )
-        .bind(pushedText.get(row.push_token), at, row.push_token, row.updated_at),
+        .bind(pushedText.get(row.push_token), at, row.push_token, asRead ? row.updated_at : null),
     );
 }
 
@@ -395,15 +394,21 @@ function persist(
  * Everything finished or unreachable, plus anything that slipped past the grace
  * window without a tick ever seeing it run (app deleted mid-session).
  */
-function prune(store: SessionStore, at: number, doomed: SessionRow[]): BoundStatement {
+function prune(
+  store: SessionStore,
+  at: number,
+  doomed: SessionRow[],
+  asRead = false,
+): BoundStatement {
   return store
     .prepare(
       `DELETE FROM live_activity_sessions
         WHERE ends_at <= ?1
-           OR (push_token, updated_at) IN (SELECT value ->> 0, value ->> 1 FROM json_each(?2))`,
+           OR (push_token, updated_at) IN
+              (SELECT value ->> 0, COALESCE(value ->> 1, updated_at) FROM json_each(?2))`,
     )
     .bind(
       at - REAP_GRACE_MS,
-      JSON.stringify(doomed.map((row) => [row.push_token, row.updated_at])),
+      JSON.stringify(doomed.map((row) => [row.push_token, asRead ? row.updated_at : null])),
     );
 }
