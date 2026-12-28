@@ -120,6 +120,8 @@ export interface SessionRow {
   hourly_rate: number;
   currency_symbol: string;
   last_pushed_text: string | null;
+  /** Changes with every write, so it tells whether the row is still as read. */
+  updated_at: number;
 }
 
 /** The slice of D1 this module uses. */
@@ -229,15 +231,20 @@ export async function runPushWindow(deps: PushWindowDeps): Promise<void> {
   const at = now();
   await writeWindow(deps, [
     ...persist(store, rows, pushedText, doomed, at),
-    prune(store, at, [...doomed]),
+    prune(
+      store,
+      at,
+      rows.filter((row) => doomed.has(row.push_token)),
+    ),
   ]);
 }
 
 /**
  * The window's writes, made again when D1 drops them: without them a finished
  * or dead card keeps its row, and the next window pushes to it once more.
- * The batch may have landed before the connection went, so its writes leave
- * alone any row written since: a card registered again, or a newer window's text.
+ * The batch may have landed before the connection went, and the row may have
+ * been written since, so a write only takes a row as this window read it: a card
+ * registered again, or a newer window's text, stays.
  */
 async function writeWindow(
   { store, sleep }: PushWindowDeps,
@@ -271,7 +278,7 @@ async function readSessions({
       const { results } = await store
         .prepare(
           `SELECT push_token, app_user_id, environment, started_at, ends_at, hourly_rate,
-                  currency_symbol, last_pushed_text
+                  currency_symbol, last_pushed_text, updated_at
              FROM live_activity_sessions
             WHERE ends_at > ?1
             ORDER BY ends_at ASC
@@ -378,9 +385,9 @@ function persist(
       store
         .prepare(
           `UPDATE live_activity_sessions SET last_pushed_text = ?1, updated_at = ?2
-            WHERE push_token = ?3 AND updated_at < ?2`,
+            WHERE push_token = ?3 AND updated_at = ?4`,
         )
-        .bind(pushedText.get(row.push_token), at, row.push_token),
+        .bind(pushedText.get(row.push_token), at, row.push_token, row.updated_at),
     );
 }
 
@@ -388,12 +395,15 @@ function persist(
  * Everything finished or unreachable, plus anything that slipped past the grace
  * window without a tick ever seeing it run (app deleted mid-session).
  */
-function prune(store: SessionStore, at: number, doomed: string[]): BoundStatement {
+function prune(store: SessionStore, at: number, doomed: SessionRow[]): BoundStatement {
   return store
     .prepare(
       `DELETE FROM live_activity_sessions
         WHERE ends_at <= ?1
-           OR (updated_at < ?3 AND push_token IN (SELECT value FROM json_each(?2)))`,
+           OR (push_token, updated_at) IN (SELECT value ->> 0, value ->> 1 FROM json_each(?2))`,
     )
-    .bind(at - REAP_GRACE_MS, JSON.stringify(doomed), at);
+    .bind(
+      at - REAP_GRACE_MS,
+      JSON.stringify(doomed.map((row) => [row.push_token, row.updated_at])),
+    );
 }

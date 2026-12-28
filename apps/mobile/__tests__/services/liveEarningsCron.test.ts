@@ -38,6 +38,7 @@ interface Row {
   hourly_rate: number;
   currency_symbol: string;
   last_pushed_text: string | null;
+  updated_at: number;
 }
 
 const NOW = 1_700_003_600_000; // one hour into the sessions below
@@ -54,6 +55,7 @@ function row(over: Partial<Row> = {}): Row {
     hourly_rate: 45,
     currency_symbol: 'RM',
     last_pushed_text: null,
+    updated_at: START,
     ...over,
   };
 }
@@ -457,15 +459,18 @@ describe('live-earnings push window', () => {
   });
 
   /**
-   * A window over a real database whose first closing batch lands but loses its
-   * answer. `beforeRetry` runs in the pause before the batch is made again.
+   * A window over a real database that drops the first closing batch, before or
+   * after it lands. `beforeRetry` runs in the pause before the batch is made again.
    */
-  async function runWithLostAnswer(beforeRetry: (db: DatabaseSync, at: number) => void) {
+  async function runWithDroppedBatch(landed: boolean, beforeRetry: (db: DatabaseSync) => void) {
     const db = new DatabaseSync(':memory:');
     db.exec(
       readFileSync(join(__dirname, '../../../cloudflare/d1/live-earnings/schema.sql'), 'utf8'),
     );
     register(db, START);
+    const pauses: number[] = [];
+    let batches = 0;
+    let clock = NOW;
     const store: SessionStore = {
       prepare: (sql) => ({
         bind: (...args) => ({
@@ -476,14 +481,11 @@ describe('live-earnings push window', () => {
         }),
       }),
       async batch(bound) {
-        for (const statement of bound) await statement.run();
         batches += 1;
+        if (batches > 1 || landed) for (const statement of bound) await statement.run();
         if (batches === 1) throw new Error('D1_ERROR: Network connection lost.');
       },
     };
-    let batches = 0;
-    let clock = NOW;
-    const pauses: number[] = [];
     await runPushWindow({
       store,
       credentials: credentials(),
@@ -493,52 +495,60 @@ describe('live-earnings push window', () => {
         clock += ms;
         if (batches === 0) return;
         pauses.push(ms);
-        beforeRetry(db, clock);
+        beforeRetry(db);
       },
     });
     expect(batches).toBe(2);
     expect(pauses).toEqual([1_000]);
-    return db.prepare('SELECT last_pushed_text, updated_at FROM live_activity_sessions').all();
+    return db.prepare('SELECT hourly_rate, last_pushed_text FROM live_activity_sessions').all();
   }
 
-  function register(db: DatabaseSync, at: number) {
+  /** What `/register` writes, stamped `at` however late it lands. */
+  function register(db: DatabaseSync, at: number, hourlyRate = 45) {
     const { push_token, app_user_id, environment, started_at, ends_at } = row();
-    db.prepare('INSERT INTO live_activity_sessions VALUES (?, ?, ?, ?, ?, 45, ?, NULL, ?, ?)').run(
-      push_token,
-      app_user_id,
-      environment,
-      started_at,
-      ends_at,
-      'RM',
-      at,
-      at,
-    );
+    db.prepare(
+      `INSERT INTO live_activity_sessions VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'RM', NULL, ?7, ?7)
+         ON CONFLICT(push_token) DO UPDATE SET
+           hourly_rate = excluded.hourly_rate, updated_at = excluded.updated_at`,
+    ).run(push_token, app_user_id, environment, started_at, ends_at, hourlyRate, at);
   }
 
-  it('leaves a card registered again before the retry alone', async () => {
-    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
-    stubApns(400, 'BadDeviceToken');
-    let registeredAt = 0;
-    const rows = await runWithLostAnswer((db, at) => {
-      registeredAt = at;
-      register(db, at);
+  describe.each([
+    ['landed', true],
+    ['did not land', false],
+  ])('when the dropped batch %s', (_, landed) => {
+    let warn: jest.SpyInstance;
+    beforeEach(() => {
+      warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    });
+    afterEach(() => warn.mockRestore());
+
+    it('saves the figure, or forgets a dead card', async () => {
+      stubApns();
+      expect(await runWithDroppedBatch(landed, () => {})).toEqual([
+        { hourly_rate: 45, last_pushed_text: 'RM45.63' },
+      ]);
+      stubApns(400, 'BadDeviceToken');
+      expect(await runWithDroppedBatch(landed, () => {})).toEqual([]);
     });
 
-    expect(rows).toEqual([{ last_pushed_text: null, updated_at: registeredAt }]);
-    warn.mockRestore();
-  });
+    it('keeps a card registered again, though stamped before the batch', async () => {
+      stubApns(400, 'BadDeviceToken');
+      const rows = await runWithDroppedBatch(landed, (db) => register(db, NOW + 1, 60));
 
-  it('leaves what a newer window saved before the retry alone', async () => {
-    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
-    stubApns();
-    const rows = await runWithLostAnswer((db, at) => {
-      db.prepare(
-        "UPDATE live_activity_sessions SET last_pushed_text = 'newer', updated_at = ?",
-      ).run(at);
+      expect(rows).toEqual([{ hourly_rate: 60, last_pushed_text: null }]);
     });
 
-    expect(rows).toEqual([expect.objectContaining({ last_pushed_text: 'newer' })]);
-    warn.mockRestore();
+    it('keeps what a newer window saved, though it closed earlier', async () => {
+      stubApns();
+      const rows = await runWithDroppedBatch(landed, (db) => {
+        db.prepare(
+          "UPDATE live_activity_sessions SET last_pushed_text = 'newer', updated_at = ?",
+        ).run(NOW + 1);
+      });
+
+      expect(rows).toEqual([{ hourly_rate: 45, last_pushed_text: 'newer' }]);
+    });
   });
 
   // --- cost and blast radius ------------------------------------------------
