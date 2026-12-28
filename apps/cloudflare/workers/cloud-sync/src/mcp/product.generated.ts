@@ -1746,7 +1746,7 @@ export const tutorials: Tutorial[] = [
       ],
       [
         "Make them yours",
-        "In Money2Time, open Settings and tap Widgets. Pick a theme and a color, hide your amounts, and choose the categories on Quick Add. With Pro, also the prices, goal and budget your widgets show."
+        "In Money2Time, open Settings and tap Widgets. Swipe the cards at the top to see your widgets as you change them. Pick a theme and a color, hide your amounts, and choose the categories on Quick Add. With Pro, also the prices, goal and budget your widgets show."
       ]
     ]
   },

@@ -69,7 +69,7 @@ import {
   useApp,
   useTransactions,
 } from '~/context/AppContext';
-import { ProProvider, useIsPro, usePro } from '~/context/ProContext';
+import { ProProvider, usePro } from '~/context/ProContext';
 import {
   ReceiptScanProvider,
   type ScanOutcome,
@@ -253,6 +253,7 @@ import {
 } from '~/features/transactions/screens';
 import { matchCategoryByKeywords } from '~/features/transactions/utils/categoryKeywords';
 import { TutorialDetailScreen, TutorialsScreen } from '~/features/tutorials';
+import { useWidgetInput } from '~/features/widgets/hooks/useWidgetInput';
 import { LiveEarningsScreen } from '~/features/widgets/screens/LiveEarningsScreen';
 import { useLiveEarningsSync } from '~/features/widgets/useLiveEarningsSync';
 import { INK } from '~/features/wrapped/lib/palette';
@@ -336,7 +337,6 @@ import {
   type HandedOver,
   handedOver,
   isHandedOver,
-  parseSavingsExclusions,
   widgetGalleryKey,
   writeMoney2TimeWidgetSnapshot,
   writeWidgetGallery,
@@ -1705,23 +1705,8 @@ function PaymentAlertsSetupRouteScreen({
 const WIDGET_SNAPSHOT_DELAY_MS = 1000;
 
 function WidgetSnapshotSync() {
-  const {
-    settings,
-    accounts,
-    albums,
-    budgetTemplates,
-    categories,
-    currentMonthWage,
-    instalmentPlans,
-    periodBudgets,
-    rateTable,
-    recurringRules,
-    insightsPreferencesJson,
-    getTrueHourlyRateForDate,
-    getAlbumIdByTransaction,
-  } = useApp();
-  const { transactions, accountBalances } = useTransactions();
-  const isPro = useIsPro();
+  const { settings } = useApp();
+  const widgetInput = useWidgetInput();
   const lastWrittenRef = useRef<HandedOver | null>(null);
   // Run as the app is left. The widgets are then on their own for a while, so
   // they get the coming days too, and any save still waiting out its delay.
@@ -1751,30 +1736,8 @@ function WidgetSnapshotSync() {
     const buildSnapshot = (daysAhead: boolean) => {
       if (cancelled) return;
       perfMark('widget_snapshot_start');
-      const savingsExclusions = parseSavingsExclusions(insightsPreferencesJson);
       const snapshot = perfSpan('widget_snapshot', () =>
-        buildMoney2TimeWidgetSnapshot({
-          transactions,
-          settings,
-          isPro,
-          getTrueHourlyRateForDate,
-          wage: currentMonthWage,
-          accounts,
-          accountBalances,
-          albums,
-          categories,
-          periodBudgets,
-          budgetTemplates,
-          recurringRules,
-          instalmentPlans,
-          rateTable,
-          albumIdByTransaction: getAlbumIdByTransaction(),
-          excludedSavingsIncomeCategoryIds: savingsExclusions.income,
-          excludedSavingsExpenseCategoryIds: savingsExclusions.expense,
-          savingsIncomeMode: savingsExclusions.incomeMode,
-          savingsExpenseMode: savingsExclusions.expenseMode,
-          daysAhead,
-        }),
+        buildMoney2TimeWidgetSnapshot({ ...widgetInput(), daysAhead }),
       );
       perfMark('widget_snapshot_built');
       const written = handedOver(snapshot);
@@ -1818,24 +1781,7 @@ function WidgetSnapshotSync() {
       if (buildOnLeavingRef.current === buildOnLeaving) buildOnLeavingRef.current = null;
       handle?.cancel();
     };
-  }, [
-    accountBalances,
-    accounts,
-    albums,
-    budgetTemplates,
-    categories,
-    currentMonthWage,
-    getAlbumIdByTransaction,
-    getTrueHourlyRateForDate,
-    insightsPreferencesJson,
-    instalmentPlans,
-    isPro,
-    periodBudgets,
-    rateTable,
-    recurringRules,
-    settings,
-    transactions,
-  ]);
+  }, [widgetInput]);
 
   const galleryKey = widgetGalleryKey(settings);
   const settingsRef = useRef(settings);

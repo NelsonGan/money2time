@@ -10,7 +10,7 @@ import { writeWidgetArtwork } from './widgetArtwork';
 import { widgetLookJson } from './widgets/prefs';
 import { buildSampleWidgetSnapshot, type Money2TimeWidgetSnapshot } from './widgetSnapshot.shared';
 
-export { buildMoney2TimeWidgetSnapshot, parseSavingsExclusions } from './widgetSnapshot.shared';
+export { buildMoney2TimeWidgetSnapshot } from './widgetSnapshot.shared';
 
 /** What the gallery's sample was last written for (`widgetGalleryKey`). */
 const WIDGET_GALLERY_STORAGE_KEY = '@m2t/widget_gallery/v1';

@@ -91,7 +91,7 @@ const SUBSCRIPTIONS = [
 ];
 
 /** Like every picture here, one that ships inside the widgets (plugins/widgets/images.js). */
-const GOAL_COVER = 'sample/goal-japan.jpg';
+export const GOAL_COVER = 'sample/goal-japan.jpg';
 
 /** How many times larger everyday prices are written in a currency than in dollars. */
 const CURRENCY_SCALE: Record<string, number> = {

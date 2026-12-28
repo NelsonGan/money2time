@@ -3,14 +3,17 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Minus, Plus } from 'lucide-react-native';
 import React, { createContext, useContext, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 
 import { CategoryEmoji, SubscriptionLogo, Text } from '~/components/ui';
+import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { getThemePalette } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
 import { usePhoneTheme } from '~/context/ThemeContext';
 import { roomy } from '~/features/taxRelief/components/TaxUi';
+import { getGoalCoverUri } from '~/services/userAssets';
 import { changedWidgetPrefs, type WidgetPrefs, widgetPrefsOf } from '~/services/widgets/prefs';
+import { GOAL_COVER } from '~/services/widgets/sample';
 import {
   buildSampleWidgetSnapshot,
   type Money2TimeWidgetSnapshot,
@@ -28,7 +31,11 @@ export type WidgetShowcaseKind =
   | 'quickCategories'
   | 'today'
   | 'nextBill'
-  | 'goal';
+  | 'goal'
+  | 'priceInHours'
+  | 'budget';
+
+const SAMPLE_COVER = require('../../../assets/news/goal-cover-japan.jpg');
 
 /** The widgets' own colors, which need not be the app's. */
 const WidgetColors = createContext(getThemePalette('rosewood', 'light'));
@@ -40,7 +47,8 @@ interface WidgetFaceProps {
 }
 
 const FREE: readonly WidgetShowcaseKind[] = ['monthly', 'quickAdd', 'quickCategories'];
-const MEDIUM = 338 / 158;
+/** How wide a medium widget is for its height. */
+export const MEDIUM = 338 / 158;
 const LARGE = 338 / 354;
 const RATIO: Record<WidgetShowcaseKind, number> = {
   monthly: MEDIUM,
@@ -53,6 +61,8 @@ const RATIO: Record<WidgetShowcaseKind, number> = {
   today: 1,
   nextBill: 1,
   goal: MEDIUM,
+  priceInHours: 1,
+  budget: 1,
 };
 
 /** Fixed sizes, as on the widget itself, which does not follow the text size either. */
@@ -436,9 +446,11 @@ function SavingsHistory({ snapshot: { savingsHistory: data } }: WidgetFaceProps)
   );
 }
 
-/** What the app stores for a picture the snapshot names. */
-const pictureOf = ({ artwork }: Money2TimeWidgetSnapshot, name?: string | null) =>
-  artwork.find((picture) => picture.name === name)?.ref;
+/** What the app stores for a picture the snapshot names, or the emoji it has instead. */
+const pictureOf = (
+  { artwork }: Money2TimeWidgetSnapshot,
+  { icon, emoji }: { icon: string | null; emoji: string },
+) => artwork.find(({ name }) => name === icon)?.ref ?? emoji;
 
 /** The hues categories take by their place, as on the widget. */
 const TILE_HUES = ['#E58A7B', '#E9B45C', '#7DB69B', '#86A9D6', '#B197D4', '#D98BAE', '#74B6BE'];
@@ -446,25 +458,29 @@ const TILE_HUES = ['#E58A7B', '#E9B45C', '#7DB69B', '#86A9D6', '#B197D4', '#D98B
 function QuickCategories({ snapshot }: WidgetFaceProps) {
   const themeColors = useContext(WidgetColors);
   const tiles = snapshot.quickAddSmall.categories;
+  // One more tile than there are categories; two rows from the fifth on.
+  const across = tiles.length < 4 ? tiles.length + 1 : Math.ceil((tiles.length + 1) / 2);
+  const isRow = across > tiles.length;
+  const rows = isRow ? [tiles] : [tiles.slice(0, across), tiles.slice(across)];
   return (
     <View style={styles.tiles}>
-      {[tiles.slice(0, 4), tiles.slice(4)].map((row, index) => (
+      {rows.map((row, index) => (
         <View key={index} style={[styles.row, styles.fill, { gap: 8 }]}>
-          {row.map(({ name, icon }, column) => (
+          {row.map((category, column) => (
             <View
-              key={name}
+              key={column}
               style={[
                 styles.tile,
-                { backgroundColor: withColorAlpha(TILE_HUES[index * 4 + column]!, 0.16) },
+                { backgroundColor: withColorAlpha(TILE_HUES[index * across + column]!, 0.16) },
               ]}
             >
-              <CategoryEmoji icon={pictureOf(snapshot, icon)} size={27} />
+              <CategoryEmoji icon={pictureOf(snapshot, category)} size={isRow ? 38 : 27} />
               <Label size={11.5} color={themeColors.text}>
-                {name}
+                {category.name}
               </Label>
             </View>
           ))}
-          {index === 1 ? (
+          {index === rows.length - 1 ? (
             <View style={[styles.tile, { backgroundColor: themeColors.primary }]}>
               <Plus size={24} color={themeColors.background} strokeWidth={3.4} />
             </View>
@@ -504,7 +520,7 @@ function NextBill({ snapshot }: WidgetFaceProps) {
   if (!bill) return null;
   return (
     <View style={[styles.pad, styles.apart]}>
-      <SubscriptionLogo logoId={pictureOf(snapshot, bill.icon)} size={44} />
+      <SubscriptionLogo logoId={pictureOf(snapshot, bill)} size={44} />
       <View>
         <Label size={22} color={themeColors.text} isBold>
           {bill.whenLabel}
@@ -518,37 +534,135 @@ function NextBill({ snapshot }: WidgetFaceProps) {
   );
 }
 
-function Goal({ snapshot: { goal: data } }: WidgetFaceProps) {
+function Goal({ snapshot }: WidgetFaceProps) {
+  const themeColors = useContext(WidgetColors);
+  const data = snapshot.goal;
+  const cover = snapshot.artwork.find(({ name }) => name === data.cover)?.ref;
+  const uri = getGoalCoverUri(cover);
+  const photo = cover === GOAL_COVER ? SAMPLE_COVER : uri ? { uri } : null;
+  const ink = photo ? '#FFFFFF' : themeColors.text;
   return (
     <View style={styles.fill}>
-      <Image
-        source={require('../../../assets/news/goal-cover-japan.jpg')}
-        style={StyleSheet.absoluteFill}
-        contentFit="cover"
-      />
-      <LinearGradient
-        colors={['transparent', 'rgba(0,0,0,0.6)']}
-        locations={[0.3, 1]}
-        style={StyleSheet.absoluteFill}
-      />
+      {photo ? (
+        <>
+          <Image
+            {...REPLAY_PRIVATE}
+            source={photo}
+            style={StyleSheet.absoluteFill}
+            contentFit="cover"
+          />
+          <LinearGradient
+            colors={['transparent', 'rgba(0,0,0,0.6)']}
+            locations={[0.3, 1]}
+            style={StyleSheet.absoluteFill}
+          />
+        </>
+      ) : null}
       <View style={[styles.pad, { justifyContent: 'flex-end', gap: 8 }]}>
+        {photo ? null : (
+          <>
+            <CategoryEmoji icon={pictureOf(snapshot, data) || '🎯'} size={44} />
+            <View style={styles.fill} />
+          </>
+        )}
         <View style={[styles.titleRow, { alignItems: 'flex-end' }]}>
           <View style={{ flexShrink: 1 }}>
-            <Label size={23} color="#FFFFFF" isBold>
+            <Label size={23} color={ink} isBold>
               {data.name}
             </Label>
           </View>
           <View style={{ flexShrink: 1 }}>
-            <Label size={15} color="#FFFFFF" isBold>
+            <Label size={15} color={ink} isBold>
               {data.leftLabel}
             </Label>
           </View>
         </View>
-        <View style={[styles.bar, { backgroundColor: 'rgba(255,255,255,0.34)' }]}>
+        <View
+          style={[
+            styles.bar,
+            { backgroundColor: photo ? 'rgba(255,255,255,0.34)' : themeColors.surfaceMuted },
+          ]}
+        >
           <View
-            style={[styles.bar, { width: `${data.ratio * 100}%`, backgroundColor: '#FFFFFF' }]}
+            style={[
+              styles.bar,
+              {
+                width: `${data.ratio * 100}%`,
+                backgroundColor: photo ? '#FFFFFF' : themeColors.primary,
+              },
+            ]}
           />
         </View>
+      </View>
+    </View>
+  );
+}
+
+function PriceInHours({ snapshot: { priceInHours: data } }: WidgetFaceProps) {
+  const themeColors = useContext(WidgetColors);
+  return (
+    <View style={[styles.pad, styles.apart, { padding: 14 }]}>
+      <Label>{data.titleLabel}</Label>
+      {data.rows.map(({ price, time }, index) => (
+        <View key={index} style={[styles.titleRow, { alignItems: 'center' }]}>
+          <Label size={13}>{price}</Label>
+          <View style={{ flexShrink: 1 }}>
+            <Label size={14} color={themeColors.primary} isBold>
+              {time}
+            </Label>
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+const RING = 100;
+const RING_WIDTH = 9;
+const RING_RADIUS = (RING - RING_WIDTH) / 2;
+const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
+
+function Budget({ snapshot: { budgetRing: data } }: WidgetFaceProps) {
+  const themeColors = useContext(WidgetColors);
+  const color = data.isOver
+    ? themeColors.error
+    : data.isRunningOut
+      ? themeColors.accent
+      : themeColors.primary;
+  const ring = {
+    cx: RING / 2,
+    cy: RING / 2,
+    r: RING_RADIUS,
+    fill: 'none',
+    strokeWidth: RING_WIDTH,
+    rotation: -90,
+    origin: RING / 2,
+  };
+  return (
+    <View style={[styles.fill, styles.center, { padding: 12 }]}>
+      <Svg style={StyleSheet.absoluteFill} viewBox={`-9 -9 ${RING + 18} ${RING + 18}`}>
+        <Circle {...ring} stroke={themeColors.surfaceMuted} />
+        <Circle
+          {...ring}
+          stroke={color}
+          strokeLinecap="round"
+          strokeDasharray={[Math.min(data.usageRatio, 1) * RING_LENGTH, RING_LENGTH]}
+        />
+        {/* Where the period is by now. */}
+        <Path
+          d={`M${RING / 2} -2V${RING_WIDTH + 2}`}
+          stroke={themeColors.text}
+          strokeWidth={1.8}
+          strokeLinecap="round"
+          rotation={data.paceRatio * 360}
+          origin={RING / 2}
+        />
+      </Svg>
+      <View style={[styles.center, { width: '66%' }]}>
+        <Label size={21} color={data.isOver ? themeColors.error : themeColors.text} isBold>
+          {data.remainingLabel}
+        </Label>
+        <Label size={11}>{data.leftWord}</Label>
       </View>
     </View>
   );
@@ -565,24 +679,29 @@ const WIDGETS: Record<WidgetShowcaseKind, React.ComponentType<WidgetFaceProps>> 
   today: Today,
   nextBill: NextBill,
   goal: Goal,
+  priceInHours: PriceInHours,
+  budget: Budget,
 };
 
 /**
  * A home screen widget, drawn after the native one in plugins/widgets from the
- * same sample the widget gallery shows: for the announcements about them, and at
- * the top of Settings > Widgets.
+ * same sample the widget gallery shows, for the announcements about them, or from
+ * the user's own figures at the top of Settings > Widgets.
  */
 export function WidgetShowcase({
   kind,
   width,
   hidePro = false,
   look,
+  snapshot: own,
 }: {
   kind: WidgetShowcaseKind;
   width: number;
   hidePro?: boolean;
   /** Shown in place of the look the user set. */
   look?: Partial<Pick<WidgetPrefs, 'theme' | 'color' | 'hideAmounts'>>;
+  /** In place of the made-up month. */
+  snapshot?: Money2TimeWidgetSnapshot;
 }) {
   const { settings: saved } = useApp();
   const phoneTheme = usePhoneTheme();
@@ -590,7 +709,7 @@ export function WidgetShowcase({
     () => (look ? { ...saved, widgetPrefsJson: changedWidgetPrefs(saved, look) } : saved),
     [saved, look],
   );
-  const snapshot = useMemo(() => buildSampleWidgetSnapshot(settings), [settings]);
+  const snapshot = useMemo(() => own ?? buildSampleWidgetSnapshot(settings), [own, settings]);
   const { theme, color } = widgetPrefsOf(settings);
   const themeColors = getThemePalette(
     color ?? settings.themeColor,

@@ -25,7 +25,6 @@ import {
 import { ThemeColorSwatches } from '~/components/ui/theme-color-swatches';
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
-import { WidgetShowcase } from '~/features/news/components/WidgetShowcase';
 import { ThemeSegments } from '~/features/settings/components/ThemeSegments';
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { I18n } from '~/lib/i18n';
@@ -41,6 +40,8 @@ import {
 import type { BudgetPeriod } from '~/types';
 
 import { PricesRow } from '../components/PricesRow';
+import type { WidgetDeckHandle } from '../components/WidgetDeck';
+import { WidgetPreviews } from '../components/WidgetPreviews';
 import { useWidgetChoices } from '../hooks/useWidgetChoices';
 
 interface WidgetsScreenProps {
@@ -52,6 +53,13 @@ interface WidgetsScreenProps {
 const AUTOMATIC = 'automatic';
 /** Wider than a phone's column the widget would not look like itself. */
 const PREVIEW_MAX_WIDTH = 400;
+/** The card that shows what each choice does. The others are on all of them. */
+const CARD_OF: Partial<Record<keyof WidgetPrefs, string>> = {
+  categoryIds: 'quickAdd',
+  goalId: 'goal',
+  prices: 'small',
+  budget: 'small',
+};
 const QUICK_ICON = 20;
 
 /** How the home screen widgets look, and what they show. Every change is on the home screen at once. */
@@ -65,12 +73,15 @@ export function WidgetsScreen({ onBack, onOpenLiveEarnings }: WidgetsScreenProps
   // What is saved, also between a change and the render that shows it: a second
   // one that quick must not undo the first.
   const saved = useRef(settings);
+  const previews = useRef<WidgetDeckHandle>(null);
   saved.current = settings;
   const change = <K extends keyof WidgetPrefs>(key: K, value: WidgetPrefs[K]) => {
     if (JSON.stringify(value) === JSON.stringify(widgetPrefsOf(saved.current)[key])) return;
     const widgetPrefsJson = changedWidgetPrefs(saved.current, { [key]: value });
     saved.current = { ...saved.current, widgetPrefsJson };
     updateSettings({ widgetPrefsJson });
+    const card = CARD_OF[key];
+    if (card) previews.current?.show(card);
     void trackEvent(AnalyticsEvents.WIDGETS_CUSTOMIZED, { setting: key });
   };
 
@@ -123,13 +134,10 @@ export function WidgetsScreen({ onBack, onOpenLiveEarnings }: WidgetsScreenProps
         />
       }
     >
-      {/* Made-up figures: only the look is what the user set. */}
-      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <WidgetShowcase
-          kind="monthly"
-          width={Math.min(contentWidth - 2 * spacing.screenHorizontal, PREVIEW_MAX_WIDTH)}
-        />
-      </View>
+      <WidgetPreviews
+        ref={previews}
+        width={Math.min(contentWidth - 2 * spacing.screenHorizontal, PREVIEW_MAX_WIDTH)}
+      />
 
       <SettingsRowGroup title={I18n.t('settings.display_section_appearance')}>
         <SettingsRow icon={Sun} label={I18n.t('settings.theme')}>

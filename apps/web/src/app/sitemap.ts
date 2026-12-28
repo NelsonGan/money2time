@@ -65,7 +65,7 @@ const TUTORIAL_UPDATED_DATES: Record<string, string> = {
   transfers: '2026-12-23',
   'update-your-pay': '2026-12-24',
   'web-dashboard': '2026-12-23',
-  widgets: '2026-12-27',
+  widgets: '2026-12-28',
   goals: '2026-12-23',
   items: '2026-12-23',
   sentiment: '2026-12-23',
