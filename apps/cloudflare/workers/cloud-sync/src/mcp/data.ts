@@ -38,9 +38,19 @@ export function tableOf(value: unknown): Table {
   return value as Table;
 }
 const fieldsOf = (table: Table): Fields => schema[table].fields;
+/** Values the app no longer has, still stored on phones, and what it shows for them. */
+const replaced: Record<string, readonly [from: Value, to: Value]> = {
+  recurring_calendar_design: ['spiral', 'poster'],
+};
+function current<T>(field: string, value: T): T | Value {
+  const [from, to] = replaced[field] ?? [];
+  return to !== undefined && value === from ? to : value;
+}
 function visible(table: Table, data: Row): Row {
   return Object.fromEntries(
-    Object.entries(data).filter(([k]) => Object.hasOwn(fieldsOf(table), k)),
+    Object.entries(data)
+      .filter(([k]) => Object.hasOwn(fieldsOf(table), k))
+      .map(([k, value]) => [k, current(k, value)]),
   );
 }
 
@@ -80,7 +90,7 @@ export async function readRows(db: GroupDb, input: Input) {
   // A phone leaves out what was never set, so a field asked for by name says so:
   // null, or what the phone takes it as.
   const unset = (field: string, data: Row) =>
-    data[field] === undefined ? (fieldsOf(table)[field][2] ?? null) : data[field];
+    data[field] === undefined ? current(field, fieldsOf(table)[field][2] ?? null) : data[field];
   // Only the requested columns, plus id so each row can still be addressed.
   const pick = fields && new Set<string>(['id', ...(fields as string[])]);
   let sql = 'SELECT row_id,data,rev FROM sync_rows WHERE table_name=? AND row_id>?';
@@ -99,8 +109,13 @@ export async function readRows(db: GroupDb, input: Input) {
     );
     // As it reads: a phone leaves out what was never set.
     const fallback = fieldsOf(table)[column][2] ?? null;
-    sql += ' AND COALESCE(json_extract(data,?),?) IS ?';
-    args.push('$.' + column, fallback, value);
+    const stored = 'COALESCE(json_extract(data,?),?)';
+    args.push('$.' + column, fallback);
+    if (replaced[column]) {
+      sql += ` AND COALESCE(NULLIF(${stored},?),?) IS ?`;
+      args.push(...replaced[column]);
+    } else sql += ` AND ${stored} IS ?`;
+    args.push(value);
   }
   for (const [op, date] of [
     ['>=', fromDate],
@@ -217,11 +232,6 @@ function options(table: Table, field: string) {
   if (flags.has(field)) return [0, 1];
   return choices[table + '.' + field] ?? choices[field];
 }
-/** The column's own default, or the first choice where that is no longer one (a removed design). */
-function defaultOf(table: Table, field: string, fallback: Value | undefined) {
-  const allowed = options(table, field);
-  return fallback == null || !allowed || allowed.includes(fallback) ? fallback : allowed[0];
-}
 const guidance: Partial<Record<Table, string>> = {
   accounts: `When changing currency, convert the starting balance, goal or loan amounts, every affected transaction and the cash_amount of every investment entry of the account in the same batch. For a large history use the app currency editor. logo_id is the logo of its bank or broker, and for an investment on its own that of what it is: look it up with find_icons, as for card_design (the art on its card) and goal_emoji (the icon of a goal). For a photo of a goal, ${ADD_PICTURE} gives a path for goal_cover_uri.`,
   categories: `icon is an id from find_icons (kind category_icon), an emoji such as emoji:🍜, or a picture from ${ADD_PICTURE}. Choose one that fits the name; an empty text is no icon.`,
@@ -256,7 +266,8 @@ export function describe(table: Table) {
         {
           type,
           required,
-          default: defaultOf(table, name, fallback),
+          default:
+            table === 'exchange_rates' && name === 'source' ? 'manual' : current(name, fallback),
           managed: reserved.has(name),
           choices: options(table, name),
           references: references[name],
