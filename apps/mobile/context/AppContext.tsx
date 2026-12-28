@@ -279,6 +279,7 @@ import {
 } from '~/lib/repositories/investmentsRepository';
 import {
   changeTransfers,
+  deleteRefusal,
   settleInvestmentTransfer,
   transfersAsStored,
   worthAccountIds,
@@ -1097,7 +1098,8 @@ interface AppContextValue extends Omit<AppState, 'transactions'> {
     amount: number,
     options?: { paybackAccountId?: string | null; date?: string },
   ) => void;
-  markSplitUnpaid: (splitId: string) => void;
+  /** False when it was refused (the money was taken out of an investment since). */
+  markSplitUnpaid: (splitId: string) => boolean;
   updateSplitPaybackAccount: (splitId: string, paybackAccountId: string | null) => void;
   deleteSplit: (splitId: string) => void;
   /** Undoes paying a friend back in full: the user owes the share again. */
@@ -2822,7 +2824,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   /** After paybacks were written or undone: one can put money in an investment. */
   const refreshPaidInvestments = useCallback(() => {
-    if (worthAccountIds().size > 0) refreshInvestments();
+    if (investmentsRepository.listHoldings().length > 0) refreshInvestments();
   }, [refreshInvestments]);
 
   const refreshTaxRelief = useCallback(() => {
@@ -7762,13 +7764,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const markSplitUnpaid = useCallback(
     (splitId: string) => {
+      const undone = undonePaybackOf(splitId);
+      // Before anything is changed, so a caller saving more than this can tell.
+      const refusal = undone?.transfer ? deleteRefusal(undone.transfer.id) : null;
+      if (refusal) {
+        explainRefusal(refusal);
+        return false;
+      }
       const groupBill = groupBillOf(splitId);
       if (groupBill) {
         undoGroupPayment(groupBill, groupBill.split.settlementId);
-        return;
+        return true;
       }
       const now = nowIso();
-      const undone = undonePaybackOf(splitId);
 
       // Optimistic state update.
       setTransactions((prev) => {
@@ -7844,6 +7852,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           refreshBillRows(writtenBillId, otherIds);
         }
       });
+      return true;
     },
     [accountCurrencyOf, groupBillOf, refreshBillRows, undoGroupPayment, undonePaybackOf],
   );

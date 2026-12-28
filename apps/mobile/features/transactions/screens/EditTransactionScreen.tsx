@@ -44,7 +44,7 @@ import {
   isPayBackPart,
   paidBackInParts,
 } from '~/features/transactions/lib/splitPayer';
-import { splitShareKey } from '~/features/transactions/lib/splitPayments';
+import { splitShareKey, withoutBillAmount } from '~/features/transactions/lib/splitPayments';
 import {
   transferFeeAccountAmount,
   type TransferFeeDraft,
@@ -520,15 +520,13 @@ function TransactionEditor({
       pendingMarkPaid.forEach(({ id, paybackAccountId }) => {
         markSplitPaid(id, { paybackAccountId });
       });
-      pendingMarkUnpaid.forEach((id) => {
-        markSplitUnpaid(id);
-      });
+      const undone = pendingMarkUnpaid.map((id) => markSplitUnpaid(id));
 
       // Finally write parent fields. The editor's amount already accounts for
       // all the user's paid/unpaid toggles (handleSplitMarkPaidLocal mutates
       // it in lockstep), so input.amount is the intended final value — this
       // overwrites the cumulative reductions from markSplitPaid above.
-      updateTransaction(transaction.id, input);
+      updateTransaction(transaction.id, undone.includes(false) ? withoutBillAmount(input) : input);
       saveFeeFor(input, extras?.transferFee ?? null);
     },
     [

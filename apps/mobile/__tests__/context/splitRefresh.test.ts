@@ -699,8 +699,11 @@ describe('a payback into an investment tracked by its worth', () => {
     );
     settle();
     expect(fund(go)).toEqual({ value: 10, cash: 0 });
-    app().markSplitUnpaid(id);
+    // As saving a bill does: told of the refusal, it leaves the amount alone.
+    expect(app().markSplitUnpaid(id)).toBe(false);
     settle();
+    expect(row(bill)?.amount).toBe(60);
+    expectSameAsReload();
     expect(fund(go)).toEqual({ value: 10, cash: 0 });
     expect(splitsOf(bill).find((split) => split.id === id)?.paidAt).toBeTruthy();
   });

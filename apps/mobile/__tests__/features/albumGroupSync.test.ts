@@ -589,6 +589,12 @@ it('a payback into an investment tracked by its worth is money added to it, unti
   pay('s1', 'dinner', 'aisha', 'me', 10, '2026-11-13T08:00:00.000Z');
   projectGroup(GROUP, env, { hints: { accounts: new Map([['s1', go]]) } });
   expect(added()).toEqual([['buy', 10, 'dinner:t:s1']]);
+  // The account's own currency is another: what really arrived is set by hand.
+  const dollars = { ...env, currencyOf: (id: string) => (id === 'cash' ? 'USD' : 'MYR') };
+  projectGroup(GROUP, dollars);
+  expect(setPaymentAccountAmount(GROUP, 'me', ['s1'], 12)).toBe(true);
+  expect(added()).toEqual([['buy', 12, 'dinner:t:s1']]);
+
   groupRows.softDeleteSettlement(GROUP, 's1');
   projectGroup(GROUP, env);
   expect(added()).toEqual([]);

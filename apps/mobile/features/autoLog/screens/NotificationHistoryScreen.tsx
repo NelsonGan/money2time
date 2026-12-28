@@ -62,7 +62,7 @@ import { minutesOfStoredDate } from '~/utils/transactionDate';
 
 import { NotificationAiCard } from '../components/NotificationAiCard';
 import { isPayableAccount } from '../lib/binding';
-import { countKey } from '../lib/presentation';
+import { sortedSummary } from '../lib/presentation';
 import {
   leavePromptButtons,
   rememberedReviewSelections,
@@ -879,21 +879,8 @@ function SortedGroup({
 }) {
   const colors = useThemeColors();
   const [open, setOpen] = useState(false);
-  const paired = entries.filter((entry) => entry.result !== 'none' && entry.transfer);
-  // Both halves of a transfer are one entry: count it once.
-  const transfers = new Set(paired.map((entry) => entry.transactionId ?? entry.id)).size;
-  const logged = entries.filter((entry) => entry.result !== 'none' && !entry.transfer).length;
-  const ignored = entries.length - logged - paired.length;
   const Chevron = open ? ChevronUp : ChevronDown;
-  const summary = [
-    logged > 0 ? I18n.t('payment_alerts.ai_logged_count', { count: logged }) : null,
-    transfers > 0
-      ? I18n.t(countKey('payment_alerts.ai_transfer_count', transfers), { count: transfers })
-      : null,
-    ignored > 0 ? I18n.t('payment_alerts.ai_ignored_count', { count: ignored }) : null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  const summary = sortedSummary(entries);
   return (
     <View className="mx-auto mb-3 w-full max-w-[640px] overflow-hidden rounded-2xl bg-card">
       <Pressable

@@ -354,3 +354,11 @@ export function paybackTransferAmounts(input: {
   }
   return { amount, currency: fromCurrency, toAmount };
 }
+
+/** A bill's edit without its amount, for when undoing a payback it counted on was refused. */
+export function withoutBillAmount<T extends { amount?: unknown; accountAmount?: unknown }>(
+  input: T,
+): Omit<T, 'amount' | 'accountAmount'> {
+  const { amount: _amount, accountAmount: _accountAmount, ...rest } = input;
+  return rest;
+}

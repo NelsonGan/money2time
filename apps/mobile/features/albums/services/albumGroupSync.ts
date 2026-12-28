@@ -16,7 +16,7 @@ import {
 import { getSQLite } from '~/lib/db/client';
 import { DEFAULT_LEDGER_ID, getActiveLedgerId } from '~/lib/db/ledgerScope';
 import { albumGroupsRepository } from '~/lib/repositories/albumGroupsRepository';
-import { settleInvestmentTransfer } from '~/lib/repositories/investmentTransfers';
+import { deleteTransfers, settleInvestmentTransfer } from '~/lib/repositories/investmentTransfers';
 import { transactionSplitsRepository } from '~/lib/repositories/transactionSplitsRepository';
 import {
   type CreateTransactionInput,
@@ -563,7 +563,7 @@ function removeLocalBill(
     split.paidTransactionId ? [split.paidTransactionId] : [],
   );
   transactionSplitsRepository.softDeleteByTransactionId(tx.id);
-  transactionsRepository.softDeleteMany([...new Set([tx.id, ...linked, ...made])]);
+  deleteTransfers([...new Set([tx.id, ...linked, ...made])]);
 }
 
 /**
@@ -828,7 +828,7 @@ function projectExpense(
     if (!live) {
       // Gone already, but another phone's copy of a payment's entry came since.
       const left = madeNow();
-      transactionsRepository.softDeleteMany(left);
+      deleteTransfers(left);
       return left.length > 0;
     }
     removeLocalBill(live, splits, madeNow());
@@ -1314,7 +1314,7 @@ function projectExpense(
   );
   const stale = [...new Set([...named, ...madeNow()])].filter((id) => !linked.has(id));
   if (stale.length) {
-    transactionsRepository.softDeleteMany(stale);
+    deleteTransfers(stale);
     changed = true;
   }
   // A payback that needs no transfer now (it is on the bill's own account) had
@@ -1496,6 +1496,7 @@ export function setPaymentAccountAmount(
       counted += part.cents;
       const upTo = Math.round((counted * cents(total)) / Math.abs(net));
       transactionsRepository.update(part.id, { [part.field]: (upTo - given) / 100 });
+      if (part.field === 'toAmount') settleInvestmentTransfer(part.id, true);
       given = upTo;
     }
   }

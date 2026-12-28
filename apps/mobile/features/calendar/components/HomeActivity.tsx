@@ -22,7 +22,7 @@ import { ClayIcon } from '~/components/ui/ClayIcon';
 import { springPresets } from '~/constants/motion';
 import { type ScanJob, useReceiptScans } from '~/context/ReceiptScanContext';
 import {
-  NotificationReviewCard,
+  NotificationReviewRows,
   useNotificationReviewState,
 } from '~/features/autoLog/components/NotificationReviewBanner';
 import { ScanStatusBanner } from '~/features/transactions/components/ScanStatusBanner';
@@ -66,7 +66,7 @@ export function HomeActivity() {
   ).length;
   // Each payment alert counts: those waiting and those AI just sorted, which
   // the review page lists together.
-  const reviewCount = review.reviewing > 0 ? 0 : review.pendingCount + review.sortedCount;
+  const reviewCount = review.reviewing > 0 ? 0 : review.pendingCount + review.sorted.length;
   const count = settledScans + reviewCount;
   const hasActivity = jobs.length > 0 || review.visible;
 
@@ -297,7 +297,7 @@ function ActivitySheet({
       ) : (
         <View className="gap-2 px-4">
           <ScanStatusBanner onNavigate={onLeaveForRow} />
-          <NotificationReviewCard review={review} onOpen={onLeaveForRow} />
+          <NotificationReviewRows review={review} onOpen={onLeaveForRow} />
         </View>
       )}
     </BottomSheetModal>
