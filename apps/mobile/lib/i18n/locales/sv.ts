@@ -3734,9 +3734,8 @@ const sv = {
       info: 'Slår ihop skulderna i gruppen så att det blir färre betalningar. Ingen betalar eller får mer totalt.',
     },
     own_spending: {
-      row: 'Visa mina egna utgifter',
-      info: 'Egna utgifter är de du har betalat där ingen annan är med. Stäng av för att utelämna dem från listan, Insikter och totalerna. Vem som är skyldig vem är detsamma, och bara du ser ändringen.',
-      hidden: 'Dina egna utgifter är dolda. Slå på dem igen under Personer.',
+      row: 'Dela mina egna utgifter',
+      info: 'Egna utgifter är de du har betalat där ingen annan är med. Stäng av för att hålla dem privata: Du ser dem fortfarande här, men inte de andra, och deras totaler utelämnar dem. Vem som är skyldig vem är detsamma. De andra behöver den senaste versionen av appen.',
     },
     rates: {
       title: 'Växelkurser',

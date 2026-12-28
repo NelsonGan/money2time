@@ -378,6 +378,84 @@ function sameBill(a: BillFields, b: BillFields): boolean {
 
 const live = (row: Row | undefined): row is Row => !!row && row.deleted_at == null;
 
+/** What a private-spending check reads of a bill, or of the log's copy of one. */
+interface PrivateBill {
+  paidBy: string;
+  shares: readonly Share[];
+}
+
+/**
+ * What one reader of a group is not shown: a member can keep their own
+ * spending to themselves (`album_members.hide_own_spending`), the bills they
+ * paid with nobody else on them. `hiders`: the members who do; `readerId`: the
+ * reader's own member, who always sees theirs; `paidOn`: the bills with a
+ * payment that stands, which are between people whatever their shares say, so
+ * leaving them out would change what is owed. Every app and the website read
+ * a group through this, so no debt depends on what it leaves out.
+ */
+export function privateSpending(
+  hiders: readonly string[],
+  readerId: string | null,
+  paidOn: ReadonlySet<string>,
+) {
+  const hidden = new Set(hiders.filter((id) => id !== readerId));
+  const isPrivate = (bill: PrivateBill) =>
+    hidden.has(bill.paidBy) &&
+    bill.shares.length > 0 &&
+    bill.shares.every((share) => share.memberId === bill.paidBy || !(share.amount > 0));
+  return {
+    hidesBill: (bill: PrivateBill & { id: string }): boolean =>
+      isPrivate(bill) && !paidOn.has(bill.id),
+    /** A log entry about a bill, by its copies before and after: private in each it has. */
+    hidesEntry: (
+      expenseId: string | null,
+      copies: readonly (PrivateBill | null | undefined)[],
+    ): boolean => {
+      const known = copies.filter((copy): copy is PrivateBill => !!copy);
+      return known.length > 0 && known.every(isPrivate) && !(expenseId && paidOn.has(expenseId));
+    },
+  };
+}
+
+/** A group's rows without what the reader is not shown (`privateSpending`), for the website. */
+export function visibleRows<T extends StoredRow>(rows: readonly T[], userId: string): T[] {
+  const members = rows.filter((row) => row.table === 'album_members');
+  const hiders = members.filter((row) => row.data.hide_own_spending === 1).map((row) => row.id);
+  if (!hiders.length) return [...rows];
+  const reader = selfOf(membersOf({ members, rows: new Map() }), userId);
+  const paidOn = new Set(
+    rows.flatMap((row) =>
+      row.table === 'album_settlements' && live(row.data) && isText(row.data.expense_id)
+        ? [row.data.expense_id]
+        : [],
+    ),
+  );
+  const hidden = privateSpending(hiders, reader?.id ?? null, paidOn);
+  return rows.filter((row) => {
+    if (row.table === 'album_expenses') {
+      return !hidden.hidesBill({ id: row.id, ...billFields(row.data) });
+    }
+    if (row.table !== 'album_activity' || !String(row.data.kind).startsWith('bill_')) return true;
+    const copies = loggedBills(row.data.data_json);
+    const expenseId = isText(row.data.expense_id) ? row.data.expense_id : null;
+    return !hidden.hidesEntry(expenseId, copies);
+  });
+}
+
+/** The copies of a bill a log entry keeps, before and after. */
+function loggedBills(json: unknown): PrivateBill[] {
+  try {
+    const data = JSON.parse(String(json)) as { before?: Row | null; after?: Row | null } | null;
+    return [data?.before, data?.after].flatMap((copy) =>
+      copy && isText(copy.paidBy)
+        ? [{ paidBy: copy.paidBy, shares: parseShares(copy.shares) ?? [] }]
+        : [],
+    );
+  } catch {
+    return [];
+  }
+}
+
 /** A name nobody else in the group goes by: "Ben", else "Ben 2", "Ben 3"… */
 function uniqueName(name: string, members: readonly Member[], selfId?: string): string {
   const taken = new Set(
@@ -623,7 +701,8 @@ export function planLeave(state: GroupState, ctx: PlanContext, leaverUserId: str
  *   the group, or undoes one. A payment is never changed otherwise. One in
  *   another currency than its bill's (the bill's currency changed after it)
  *   is owed back in its own (`openShares`), and paid back the same way.
- * - Members: the writer renames themselves, to a name nobody else has.
+ * - Members: the writer renames themselves, to a name nobody else has, or
+ *   keeps their own spending to themselves (which the log never mentions).
  * - Settings: Simplify and the cover.
  * - `created_by` is always the writer (`authorStamp`).
  */
@@ -807,8 +886,16 @@ export function planWrite(
     }
 
     if (table === 'album_members') {
-      // Only a rename of the writer's own row.
+      // Only the writer's own row: their name, and who sees their own spending.
       if (row.id !== self.id) throw new GroupWriteError('forbidden', 403);
+      if ('hide_own_spending' in row) {
+        const own = now(table, self.id)!;
+        const hide = row.hide_own_spending === 1 ? 1 : 0;
+        if ((own.hide_own_spending === 1 ? 1 : 0) !== hide) {
+          put(table, self.id, { ...own, hide_own_spending: hide, updated_at: ctx.now });
+        }
+        if (!('name' in row)) continue;
+      }
       const name = cleanMemberName(row.name);
       if (!name) throw new GroupWriteError('bad_row');
       if (name === self.name) continue;

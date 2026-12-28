@@ -2531,6 +2531,8 @@
       "newLink": "Nieuwe link",
       "simplify": "Groepsschulden vereenvoudigen",
       "simplifyInfo": "Voegt schulden in de groep samen, zodat er minder betalingen nodig zijn. Niemand betaalt of krijgt in totaal meer.",
+      "ownSpending": "Mijn eigen uitgaven delen",
+      "ownSpendingInfo": "Eigen uitgaven heb je zelf betaald zonder dat iemand anders meedoet. Zet dit uit om ze privé te houden: jij ziet ze hier nog, de anderen niet, en hun totalen tellen ze niet mee. Wie wat aan wie schuldig is, blijft gelijk. De anderen hebben de nieuwste versie van de app nodig.",
       "leave": "Groep verlaten",
       "leaveTitle": "{name} verlaten?",
       "leaveBody": "Je rekeningen blijven in de groep voor de anderen, en je kunt de groep niet meer wijzigen.",

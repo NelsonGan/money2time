@@ -3747,9 +3747,8 @@ const pl = {
       info: 'Łączy długi w grupie, żeby było mniej płatności. Nikt nie płaci ani nie dostaje łącznie więcej.',
     },
     own_spending: {
-      row: 'Pokaż moje własne wydatki',
-      info: 'Własne wydatki to te, za które płacisz i w których nikt inny nie ma udziału. Wyłącz, aby pominąć je na liście, w Analizach i w sumach. To, kto komu ile jest winien, się nie zmienia, a zmianę widzisz tylko ty.',
-      hidden: 'Twoje własne wydatki są ukryte. Włącz je ponownie w sekcji Osoby.',
+      row: 'Udostępniaj moje własne wydatki',
+      info: 'Własne wydatki to te, za które płacisz i w których nikt inny nie ma udziału. Wyłącz, aby były prywatne: ty nadal je tu widzisz, inni nie, a ich sumy ich nie obejmują. To, kto komu ile jest winien, się nie zmienia. Inni potrzebują najnowszej wersji aplikacji.',
     },
     rates: {
       title: 'Kursy walut',

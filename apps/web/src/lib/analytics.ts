@@ -135,7 +135,7 @@ type DashboardView =
  * describe what a visitor did, never what is in the group: no names, amounts,
  * titles, invite codes or album ids.
  */
-export type AlbumEditAction = "bill_add" | "bill_edit" | "bill_delete" | "payment_record" | "payment_undo" | "rename" | "simplify";
+export type AlbumEditAction = "bill_add" | "bill_edit" | "bill_delete" | "payment_record" | "payment_undo" | "rename" | "simplify" | "own_spending";
 type AlbumTab = "transactions" | "insights" | "balances";
 
 type AnalyticsPlan = {

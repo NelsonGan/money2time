@@ -14,14 +14,6 @@ import type { AlbumGroup } from "./album-group.ts";
 import { dayKeyOf, parseLocalDate } from "./dates.ts";
 import type { Tx } from "./model";
 
-/**
- * The bills that are the user's alone (they paid, nobody else has a share),
- * which the app's "Show my own spending" leaves out of a shared album.
- */
-export function ownBillIds(group: AlbumGroup): Set<string> {
-  return new Set([...group.bills.values()].filter((bill) => !bill.deleted && billEffect(bill, group.selfId).kind === "paid").map((bill) => bill.id));
-}
-
 /** One row for each live bill the user is not on and has no entry for, newest first. */
 export function othersBillTxs(group: AlbumGroup, entryIds: ReadonlySet<string>): Tx[] {
   if (!group.selfId) return [];

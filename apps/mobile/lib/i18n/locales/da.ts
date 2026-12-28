@@ -3735,9 +3735,8 @@ const da = {
       info: 'Samler gælden i gruppen, så der skal laves færre betalinger. Ingen betaler mere eller får mere tilbage i alt.',
     },
     own_spending: {
-      row: 'Vis mine egne udgifter',
-      info: 'Dine egne udgifter er dem, du har betalt, hvor ingen andre er med. Slå fra for at udelade dem fra listen, Indsigt og totalerne. Hvem der skylder hvem, er det samme, og kun du ser ændringen.',
-      hidden: 'Dine egne udgifter er skjult. Slå dem til igen under Personer.',
+      row: 'Del mine egne udgifter',
+      info: 'Dine egne udgifter er dem, du har betalt, hvor ingen andre er med. Slå fra for at holde dem private: Du ser dem stadig her, men de andre gør ikke, og deres totaler udelader dem. Hvem der skylder hvem, er det samme. De andre skal have den nyeste version af appen.',
     },
     rates: {
       title: 'Valutakurser',

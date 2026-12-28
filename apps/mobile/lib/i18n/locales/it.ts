@@ -3750,9 +3750,8 @@ const it = {
       info: 'Unisce i debiti del gruppo così ci sono meno pagamenti da fare. Nessuno paga o riceve di più in totale.',
     },
     own_spending: {
-      row: 'Mostra le mie spese personali',
-      info: 'Le tue spese personali sono quelle che hai pagato senza coinvolgere nessun altro. Disattiva per escluderle dall’elenco, da Analisi e dai totali. Chi deve a chi non cambia e solo tu vedi la differenza.',
-      hidden: 'Le tue spese personali sono nascoste. Riattivale in Persone.',
+      row: 'Condividi le mie spese personali',
+      info: 'Le tue spese personali sono quelle che hai pagato senza coinvolgere nessun altro. Disattiva per tenerle private: tu le vedi ancora qui, gli altri no, e i loro totali non le contano. Chi deve a chi non cambia. Gli altri devono avere l’ultima versione dell’app.',
     },
     rates: {
       title: 'Tassi di cambio',

@@ -15,7 +15,7 @@ interface Toggle {
 interface AlbumSharingCardProps {
   /** "Simplify group debts"; null while the album is not shared. */
   simplify: Toggle | null;
-  /** "Show my own spending", the user's alone; left out while there is no group yet. */
+  /** "Share my own spending", the user's alone; left out while there is no group yet. */
   ownSpending?: Toggle | null;
   /** The invite link, for the owner of a shared album; `url` null while it loads. */
   link?: {
@@ -31,7 +31,7 @@ interface AlbumSharingCardProps {
 }
 
 /**
- * A group's settings in one card: the Simplify switch (everyone's), Show my
+ * A group's sharing in one card: the Simplify switch (everyone's), Share my
  * own spending (the user's alone), then the invite link. What a switch does is
  * behind its info button.
  */

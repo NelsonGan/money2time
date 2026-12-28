@@ -3754,9 +3754,8 @@ const ms = {
       info: 'Menggabungkan hutang dalam kumpulan supaya bayaran lebih sedikit. Jumlah yang dibayar atau diterima setiap orang tidak berubah.',
     },
     own_spending: {
-      row: 'Tunjukkan perbelanjaan sendiri',
-      info: 'Perbelanjaan sendiri ialah yang anda bayar tanpa melibatkan orang lain. Matikan untuk mengeluarkannya daripada senarai, Wawasan dan jumlah. Siapa berhutang dengan siapa tidak berubah, dan hanya anda yang melihat perubahan ini.',
-      hidden: 'Perbelanjaan sendiri disembunyikan. Hidupkan semula di Orang.',
+      row: 'Kongsi perbelanjaan sendiri',
+      info: 'Perbelanjaan sendiri ialah yang anda bayar tanpa melibatkan orang lain. Matikan untuk merahsiakannya: anda masih melihatnya di sini, tetapi yang lain tidak, dan jumlah mereka tidak mengiranya. Siapa berhutang dengan siapa tidak berubah. Yang lain perlukan versi terkini aplikasi.',
     },
     rates: {
       title: 'Kadar pertukaran',

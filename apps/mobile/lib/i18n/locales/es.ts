@@ -3751,9 +3751,8 @@ const es = {
       info: 'Combina las deudas del grupo para que haya menos pagos que hacer. Nadie paga ni recibe más en total.',
     },
     own_spending: {
-      row: 'Mostrar mis gastos propios',
-      info: 'Tus gastos propios son los que pagaste sin que participe nadie más. Desactívalo para dejarlos fuera de la lista, de Análisis y de los totales. Quién debe a quién no cambia y solo tú ves la diferencia.',
-      hidden: 'Tus gastos propios están ocultos. Vuelve a activarlos en Personas.',
+      row: 'Compartir mis gastos propios',
+      info: 'Tus gastos propios son los que pagaste sin que participe nadie más. Desactívalo para que sean privados: tú los sigues viendo aquí, pero los demás no, y sus totales no los incluyen. Quién debe a quién no cambia. Los demás necesitan la última versión de la app.',
     },
     rates: {
       title: 'Tipos de cambio',

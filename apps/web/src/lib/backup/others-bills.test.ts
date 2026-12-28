@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { albumGroupOf } from "./album-group.ts";
-import { countedOthersBillTxs, othersBillTxs, ownBillIds } from "./others-bills.ts";
+import { countedOthersBillTxs, othersBillTxs } from "./others-bills.ts";
 
 const tables = {
   web_album_members: [
@@ -50,18 +50,4 @@ test("countedOthersBillTxs gives each bill its whole amount in the main currency
     ],
   );
   assert.deepEqual(countedOthersBillTxs(group, new Set(["mine"]), () => null, () => 0), []);
-});
-
-test("ownBillIds is only the bills the user paid with nobody else on them", () => {
-  const bill = { album_id: "bali", date: "2026-12-08", currency: "MYR" };
-  const bills = [
-    ...tables.web_album_bills,
-    { ...bill, id: "coffee", amount: 12, paid_by: "me", shares: [{ memberId: "me", amount: 12 }] },
-    { ...bill, id: "treat", amount: 40, paid_by: "me", shares: [{ memberId: "dan", amount: 40 }] },
-    { ...bill, id: "covered", amount: 15, paid_by: "dan", shares: [{ memberId: "me", amount: 15 }] },
-    { ...bill, id: "old", amount: 8, paid_by: "me", shares: [{ memberId: "me", amount: 8 }], deleted: 1 },
-  ];
-  const group = albumGroupOf({ ...tables, web_album_bills: bills }, "bali")!;
-  assert.deepEqual([...ownBillIds(group)], ["coffee"]);
-  assert.deepEqual([...ownBillIds({ ...group, selfId: null })], []);
 });

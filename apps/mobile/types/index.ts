@@ -918,11 +918,6 @@ export interface Album {
    * of each currency (features/albums/lib/albumRates.ts). Null when none.
    */
   fxRates?: AlbumRates | null;
-  /**
-   * The user's choice for a shared album: the bills that are only theirs are
-   * left out of its list, Insights and totals (`ownBillIds`). Theirs alone.
-   */
-  hideOwnSpending: boolean;
   sortOrder?: number;
   createdAt: string;
   updatedAt: string;
@@ -958,6 +953,8 @@ export interface AlbumMember {
   name: string;
   /** The Cloud Sync account of someone who joined; null is a placeholder. */
   userId: string | null;
+  /** Their own spending (bills only they are on) is theirs alone to see (`privateSpending`). */
+  hidesOwnSpending?: boolean;
   sortOrder: number;
   createdAt: string;
   updatedAt: string;

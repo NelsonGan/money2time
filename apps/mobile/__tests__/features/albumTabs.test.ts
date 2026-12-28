@@ -22,7 +22,6 @@ const album = (id: string, extra: Partial<Album> = {}): Album => ({
   countryCode: null,
   archivedAt: null,
   shareEndedAt: null,
-  hideOwnSpending: false,
   createdAt: '2026-12-01T00:00:00.000Z',
   updatedAt: '2026-12-01T00:00:00.000Z',
   deletedAt: null,

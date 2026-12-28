@@ -265,7 +265,6 @@ export function AlbumDetailScreen({
     billSides,
     othersBills,
     othersBillById,
-    hiddenBillIds,
     billShares,
     othersBillsCounted,
     breakdownRow,
@@ -275,15 +274,6 @@ export function AlbumDetailScreen({
     subtotalNet,
     rateTable: albumRateTable,
   } = albumBills;
-  // What the list and Insights show: without the user's own bills when they
-  // turned them off in the group's settings.
-  const shownEntries = useMemo(
-    () =>
-      hiddenBillIds.size > 0
-        ? albumTransactions.filter((t) => !hiddenBillIds.has(t.id))
-        : albumTransactions,
-    [albumTransactions, hiddenBillIds],
-  );
   // What the bill rows and day totals show, from the toggle beside the tabs.
   const [billView, setBillView] = useState<AlbumBillView>('owed');
   const [tab, setTab] = useState<DetailTab>('transactions');
@@ -512,7 +502,7 @@ export function AlbumDetailScreen({
   // in its shares. A group bill counts whatever the user's own reimbursement
   // setting says of their entry: the other phones count it too.
   const breakdownCandidates = useMemo(() => {
-    const own = shownEntries.filter((t) =>
+    const own = albumTransactions.filter((t) =>
       countsInAlbumBreakdown(
         t,
         billShares ? { isBill: billShares.has(t.id) } : null,
@@ -520,7 +510,7 @@ export function AlbumDetailScreen({
       ),
     );
     return othersBillsCounted.length > 0 ? [...own, ...othersBillsCounted] : own;
-  }, [billShares, othersBillsCounted, settings.reimbursementsCountAsExpense, shownEntries]);
+  }, [albumTransactions, billShares, othersBillsCounted, settings.reimbursementsCountAsExpense]);
   // With a split bill in the album, the Insights tab can show one person's share.
   const memberOptions = useMemo(
     () =>
@@ -625,14 +615,14 @@ export function AlbumDetailScreen({
       group.share
         ? sortTransactions(
             [
-              ...shownEntries.filter((t) => !isBillPaymentEntry(t.id)),
+              ...albumTransactions.filter((t) => !isBillPaymentEntry(t.id)),
               ...othersBills,
               ...paymentRows,
             ],
             'date_desc',
           )
-        : shownEntries,
-    [group.share, othersBills, paymentRows, shownEntries],
+        : albumTransactions,
+    [albumTransactions, group.share, othersBills, paymentRows],
   );
   // The ledger entry may hold just the unpaid part. Display the same full
   // share as Insights without changing the entry used for edits or debts.
@@ -1010,14 +1000,13 @@ export function AlbumDetailScreen({
   );
   // A selected entry can go while selecting (a sync takes the user off the
   // bill, and its id comes back as a read-only row): it leaves the selection,
-  // so a bulk edit or removal never reaches a bill that is not the user's,
-  // or one no longer shown.
+  // so a bulk edit or removal never reaches a bill that is not the user's.
   useEffect(() => {
     setSelectedTransactionIds((prev) => {
-      const kept = prev.filter((id) => transactionById.has(id) && !hiddenBillIds.has(id));
+      const kept = prev.filter((id) => transactionById.has(id));
       return kept.length === prev.length ? prev : kept;
     });
-  }, [hiddenBillIds, transactionById]);
+  }, [transactionById]);
   const handleTransactionPress = useCallback(
     (transaction: TransactionWithRelations) => {
       const othersBill = othersBillById.get(transaction.id);
@@ -1381,10 +1370,6 @@ export function AlbumDetailScreen({
     ) : null,
   ].filter(Boolean);
 
-  // A group with nothing but the user's own bills, hidden, is not an empty one.
-  const emptyMessage = I18n.t(
-    hiddenBillIds.size > 0 ? 'albums.own_spending.hidden' : 'albums.no_transactions_message',
-  );
   // The line choosing whose spending shows, the category ring, then the charts.
   const insightsBody =
     !hasPersonRows && groupInsights.total === 0 ? (
@@ -1392,7 +1377,7 @@ export function AlbumDetailScreen({
         {memberFilter}
         <EmptyState
           title={I18n.t('albums.no_transactions_title')}
-          message={emptyMessage}
+          message={I18n.t('albums.no_transactions_message')}
           mascotMood="curious"
           animateIn={false}
         />
@@ -1469,7 +1454,7 @@ export function AlbumDetailScreen({
             selectedTransactionIds={selectedTransactionIds}
             selectionMode={isSelectionMode}
             emptyTitle={I18n.t('albums.no_transactions_title')}
-            emptyMessage={emptyMessage}
+            emptyMessage={I18n.t('albums.no_transactions_message')}
             contentPaddingTop={paddingTop}
             contentPaddingBottom={listBottomPadding}
             disableItemAnimations

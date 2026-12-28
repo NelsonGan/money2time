@@ -3750,9 +3750,8 @@ const pt = {
       info: 'Junta as dívidas do grupo para que haja menos pagamentos a fazer. Ninguém paga nem recebe mais no total.',
     },
     own_spending: {
-      row: 'Mostrar meus próprios gastos',
-      info: 'Seus próprios gastos são os que você pagou sem mais ninguém na divisão. Desative para tirá-los da lista, de Análises e dos totais. Quem deve a quem não muda, e só você vê a diferença.',
-      hidden: 'Seus próprios gastos estão ocultos. Reative em Pessoas.',
+      row: 'Compartilhar meus próprios gastos',
+      info: 'Seus próprios gastos são os que você pagou sem mais ninguém na divisão. Desative para mantê-los privados: você ainda os vê aqui, mas os outros não, e os totais deles não os incluem. Quem deve a quem não muda. Os outros precisam da versão mais recente do app.',
     },
     rates: {
       title: 'Taxas de câmbio',

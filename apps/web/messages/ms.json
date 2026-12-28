@@ -2531,6 +2531,8 @@
       "newLink": "Pautan baharu",
       "simplify": "Ringkaskan hutang kumpulan",
       "simplifyInfo": "Menggabungkan hutang dalam kumpulan supaya bayaran lebih sedikit. Jumlah yang dibayar atau diterima setiap orang tidak berubah.",
+      "ownSpending": "Kongsi perbelanjaan sendiri",
+      "ownSpendingInfo": "Perbelanjaan sendiri ialah yang anda bayar tanpa melibatkan orang lain. Matikan untuk merahsiakannya: anda masih melihatnya di sini, tetapi yang lain tidak, dan jumlah mereka tidak mengiranya. Siapa berhutang dengan siapa tidak berubah. Yang lain perlukan versi terkini aplikasi.",
       "leave": "Keluar kumpulan",
       "leaveTitle": "Keluar daripada {name}?",
       "leaveBody": "Bil anda kekal dalam kumpulan untuk orang lain, dan anda tidak boleh mengubahnya lagi.",

@@ -338,8 +338,7 @@ export function InsightsDrilldownScreen({
     albumEntries ?? NO_ENTRIES,
     groupCategories,
   );
-  const { billSides, hiddenBillIds, othersBillById, othersBillsCounted, ownShareOf, subtotalNet } =
-    groupBills;
+  const { billSides, othersBillById, othersBillsCounted, ownShareOf, subtotalNet } = groupBills;
   const { billPreview, showBillPreview, showOthersBill, closeBillPreview } = useAlbumBillPreview(
     albumGroup,
     groupBills,
@@ -410,9 +409,6 @@ export function InsightsDrilldownScreen({
     transactions.forEach((transaction) => {
       if (!requestedTransactionIds.has(transaction.id)) return;
       if (albumEntries && !albumEntries.has(transaction.id)) return;
-      // Opened from the album's own Insights: a bill that became the user's
-      // alone leaves, as it does there. The app's Insights still count it.
-      if (member !== undefined && hiddenBillIds.has(transaction.id)) return;
       // When scoped to a category, drop transactions whose category was changed
       // away from this root (e.g. via bulk edit) so they disappear immediately
       // instead of lingering until the next reload.
@@ -445,7 +441,6 @@ export function InsightsDrilldownScreen({
   }, [
     albumEntries,
     breakdownRow,
-    hiddenBillIds,
     showingBreakdown,
     member,
     othersBillById,

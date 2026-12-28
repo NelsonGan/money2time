@@ -319,8 +319,7 @@ export const schema = {
       "archived_at": [ "text", false ],
       "share_ended_at": [ "text", false ],
       "icon": [ "text", false ],
-      "fx_rates_json": [ "text", false ],
-      "hide_own_spending": [ "integer", true, 0 ]
+      "fx_rates_json": [ "text", false ]
     },
     "unique": []
   },

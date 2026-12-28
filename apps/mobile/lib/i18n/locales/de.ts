@@ -3781,9 +3781,8 @@ const de = {
       info: 'Fasst Schulden in der Gruppe zusammen, damit weniger Zahlungen nötig sind. Insgesamt zahlt oder bekommt niemand mehr.',
     },
     own_spending: {
-      row: 'Eigene Ausgaben anzeigen',
-      info: 'Eigene Ausgaben hast du bezahlt, ohne dass jemand anderes beteiligt ist. Schalte dies aus, um sie aus der Liste, den Einblicken und den Summen wegzulassen. Wer wem etwas schuldet, bleibt gleich, und nur du siehst die Änderung.',
-      hidden: 'Deine eigenen Ausgaben sind ausgeblendet. Schalte sie unter Personen wieder ein.',
+      row: 'Eigene Ausgaben teilen',
+      info: 'Eigene Ausgaben hast du bezahlt, ohne dass jemand anderes beteiligt ist. Schalte dies aus, um sie privat zu halten: Du siehst sie hier weiterhin, die anderen nicht, und in deren Summen fehlen sie. Wer wem etwas schuldet, bleibt gleich. Die anderen brauchen die neueste Version der App.',
     },
     rates: {
       title: 'Wechselkurse',

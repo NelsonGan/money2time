@@ -293,6 +293,7 @@ describe('a group row read from its database', () => {
     ledgerId: 'bali',
     name: 'Aisha',
     userId: null,
+    hideOwnSpending: null,
     sortOrder: 0,
     createdAt: at,
     updatedAt: at,

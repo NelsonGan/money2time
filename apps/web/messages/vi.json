@@ -2531,6 +2531,8 @@
       "newLink": "Liên kết mới",
       "simplify": "Đơn giản hóa nợ nhóm",
       "simplifyInfo": "Gộp các khoản nợ trong nhóm để phải trả ít lần hơn. Tổng số mỗi người trả hoặc nhận vẫn như cũ.",
+      "ownSpending": "Chia sẻ chi tiêu riêng của tôi",
+      "ownSpendingInfo": "Chi tiêu riêng là khoản bạn đã trả mà không có ai khác tham gia. Tắt để giữ riêng tư: bạn vẫn thấy ở đây, nhưng người khác thì không, và tổng của họ không tính khoản này. Ai nợ ai vẫn không đổi. Người khác cần phiên bản mới nhất của ứng dụng.",
       "leave": "Rời nhóm",
       "leaveTitle": "Rời {name}?",
       "leaveBody": "Hóa đơn của bạn vẫn ở lại trong nhóm cho những người khác, và bạn không thể thay đổi nhóm nữa.",

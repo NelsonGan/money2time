@@ -3741,9 +3741,8 @@ const tr = {
       info: 'Gruptaki borçları birleştirir, böylece daha az ödeme yapılır. Kimse toplamda daha fazla ödemez veya almaz.',
     },
     own_spending: {
-      row: 'Kendi harcamalarımı göster',
-      info: 'Kendi harcamaların, senin ödediğin ve başka kimsenin dahil olmadığı harcamalardır. Listeden, Analizler’den ve toplamlardan çıkarmak için kapat. Kimin kime borçlu olduğu değişmez ve değişikliği yalnızca sen görürsün.',
-      hidden: 'Kendi harcamaların gizli. Kişiler bölümünden yeniden aç.',
+      row: 'Kendi harcamalarımı paylaş',
+      info: 'Kendi harcamaların, senin ödediğin ve başka kimsenin dahil olmadığı harcamalardır. Gizli tutmak için kapat: Sen burada görmeye devam edersin, diğerleri görmez ve onların toplamlarına dahil olmaz. Kimin kime borçlu olduğu değişmez. Diğerlerinde uygulamanın en son sürümü olmalı.',
     },
     rates: {
       title: 'Döviz kurları',

@@ -125,8 +125,7 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
   const { settleGroupDebt, rateTable, albums, settings } = useApp();
   // The rates the album prices its entries at, for a payment into an account
   // of another currency.
-  const album = albums.find((item) => item.id === albumId);
-  const fxRates = album?.fxRates;
+  const fxRates = albums.find((album) => album.id === albumId)?.fxRates;
   const albumRateTable = useMemo(
     () =>
       rateTableWithAlbumRates(rateTable, {
@@ -141,7 +140,7 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
   const summary = useSettleUpSummary(albumId);
   const groupId = group.share?.ledgerId ?? null;
   const selfId = group.self?.id ?? null;
-  const shared = useGroupDebts(groupId, selfId, album?.hideOwnSpending ?? false);
+  const shared = useGroupDebts(groupId, selfId);
   /** Payment sheet state: null when closed; `prefill` is set when opened from a balance row. */
   const [paymentSheet, setPaymentSheet] = useState<{ prefill: GroupDebt | null } | null>(null);
 
@@ -181,7 +180,6 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
         .sort(byRow);
       return {
         currencies,
-        paymentCurrencies: currencies,
         byCurrency,
         nets,
         open: summary.billCount > 0 || nets.length > 0,
@@ -243,11 +241,6 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
     const openWith = withSelf(shared.open);
     return {
       currencies,
-      // A payment can be in any of the group's currencies, also one only the
-      // user's own hidden bills are in.
-      paymentCurrencies: [...new Set([...currencies, ...shared.billCurrencies])].sort(
-        currencyOrder(summary.reportingCurrency),
-      ),
       byCurrency,
       nets,
       open: openWith.size > 0,
@@ -259,9 +252,8 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
         (person, currency) => openWith.has(`${person.key}:${currency}`),
       ),
       spending: shared.spending,
-      // Before the album's first bill there is no balance to state. Hiding the
-      // user's own bills does not make it empty: Record a payment stays.
-      empty: rows.length === 0 && summary.people.length === 0 && shared.billCurrencies.length === 0,
+      // Before the album's first split bill there is no balance to state.
+      empty: rows.length === 0 && summary.people.length === 0 && shared.spending.size === 0,
     };
   }, [group.members, group.share, onOpenPerson, selfId, shared, summary]);
 
@@ -274,17 +266,7 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
       </View>
     );
   }
-  const {
-    currencies,
-    paymentCurrencies,
-    byCurrency,
-    nets,
-    open,
-    rows,
-    settledRows,
-    spending,
-    empty,
-  } = view;
+  const { currencies, byCurrency, nets, open, rows, settledRows, spending, empty } = view;
 
   const avatar = (name: string | null, isSelf: boolean) => (
     <PersonAvatar
@@ -561,7 +543,7 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
           selfId={selfId}
           open={shared?.open ?? []}
           simplified={shared?.simplified ?? false}
-          currencies={paymentCurrencies.length ? paymentCurrencies : [summary.reportingCurrency]}
+          currencies={currencies.length ? currencies : [summary.reportingCurrency]}
           prefill={paymentSheet?.prefill ?? null}
           rateTable={albumRateTable}
           onClose={() => setPaymentSheet(null)}

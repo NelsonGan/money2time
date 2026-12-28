@@ -309,8 +309,6 @@ export type Trip = {
    * or null. Its entries' main-currency amounts were converted at them already.
    */
   fxRates: { base: string; rates: Record<string, number> } | null;
-  /** A shared album without the bills that are only the user's (`ownBillIds`), as set on the phone. */
-  hideOwnSpending: boolean;
   txIds: string[];
   /** Its fixed chart colour as a line in the category lists. */
   color: string;
@@ -985,7 +983,6 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
         ended: !!row.share_ended_at,
         splitWith: parseSplitWithJson(row.split_with_json),
         fxRates: parseAlbumRates(row.fx_rates_json),
-        hideOwnSpending: row.hide_own_spending === 1,
         txIds: ids,
         color: OTHER_COLOR,
       };

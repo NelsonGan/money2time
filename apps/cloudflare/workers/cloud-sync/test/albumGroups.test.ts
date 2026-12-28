@@ -617,7 +617,7 @@ test('the website reads the whole group, the newest log entries first', async ()
   await write(group, 'tess', {
     rows: [bill('u-bali-tess', { 'u-bali-tess': 50, 'u-bali-owner': 50 })],
   });
-  const { rows: read, moneyRev } = await readGroup(group);
+  const { rows: read, moneyRev } = await readGroup(group, 'owner');
   assert.match(moneyRev, /^[0-9a-f]{32}$/);
   assert.ok(read.every((row) => typeof row.rev === 'string' && row.rev.length > 0));
   const count = (table: string) => read.filter((row) => row.table === table).length;
@@ -687,7 +687,7 @@ test("a bill's category is one of the album's, the same for everyone, and changi
 test('the website reads the group in one round trip, and a write reads what it needs in one', async () => {
   const fixture = await trip();
   const before = fixture.trips();
-  await readGroup(fixture.group);
+  await readGroup(fixture.group, 'owner');
   assert.equal(fixture.trips() - before, 1);
   await write(fixture.group, 'tess', {
     rows: [bill('u-bali-tess', { 'u-bali-tess': 50, 'u-bali-owner': 50 })],
@@ -720,7 +720,7 @@ test('readGroup JS moneyRev matches SQL MONEY_STAMP_SQL across bills, payments a
       },
     ],
   });
-  const { moneyRev } = await readGroup(group);
+  const { moneyRev } = await readGroup(group, 'owner');
   const sqlStamp = (
     db
       .prepare(
@@ -825,13 +825,13 @@ test('a website payment is refused as stale once any bill or payment changed sin
       date: '2026-11-14',
     },
   });
-  const { moneyRev } = await readGroup(group);
+  const { moneyRev } = await readGroup(group, 'owner');
   // Tess's phone records her payment; the page, on its read, records it again.
   await write(group, 'tess', { rows: [pay('phone.0')] });
   await assert.rejects(webWrite(group, 'owner', [pay('web.0')], moneyRev), stale);
   assert.equal(rows('album_settlements').length, 1);
   // Read again, a payment goes (and the page's own debts say none is owed now).
-  const fresh = await readGroup(group);
+  const fresh = await readGroup(group, 'owner');
   assert.notEqual(fresh.moneyRev, moneyRev);
   await webWrite(group, 'owner', [pay('web.1')], fresh.moneyRev);
   assert.equal(rows('album_settlements').length, 2);
@@ -842,7 +842,7 @@ test("a payment landing between the website's check and its write still makes it
   await write(group, 'owner', {
     rows: [bill('u-bali-owner', { 'u-bali-owner': 30, 'u-bali-tess': 30 })],
   });
-  const { moneyRev } = await readGroup(group);
+  const { moneyRev } = await readGroup(group, 'owner');
   interleave(() => {
     db.prepare('INSERT INTO sync_rows VALUES (?, ?, ?, ?, ?, ?)').run(
       'album_settlements',
@@ -1063,4 +1063,42 @@ test("an album's categories refuse what the rules do not allow", async () => {
       .slice(-1),
     [['other', 'Misc']],
   );
+});
+
+test('own spending a member keeps private never reaches the website for anyone else', async () => {
+  const { group, rows } = await trip();
+  const [owner, tess] = ['owner', 'tess'].map((user) => memberRowId('bali', user));
+  await write(group, 'tess', {
+    rows: [
+      bill(tess, { [tess]: 100 }, { id: 'shirt', note: 'Shirt' }),
+      bill(tess, { [tess]: 30, [owner]: 30 }, { id: 'taxi', note: 'Taxi' }),
+    ],
+  });
+  const seen = async (user: string) => {
+    const read = (await readGroup(group, user)).rows;
+    const ids = (table: string) => read.filter((row) => row.table === table);
+    return {
+      bills: ids('album_expenses').map((row) => row.id).sort(),
+      log: ids('album_activity').flatMap((row) => (row.data.expense_id ? [row.data.expense_id] : [])).sort(),
+    };
+  };
+  const all = { bills: ['shirt', 'taxi'], log: ['shirt', 'taxi'] };
+  assert.deepEqual(await seen('owner'), all);
+
+  const logged = rows('album_activity').length;
+  const hide = (hidden: number) => ({
+    rows: [{ table: 'album_members', row: { id: tess, hide_own_spending: hidden } }],
+  });
+  await write(group, 'tess', hide(1));
+  // Nobody is told of the choice.
+  assert.equal(rows('album_activity').length, logged);
+  assert.deepEqual(await seen('owner'), { bills: ['taxi'], log: ['taxi'] });
+  assert.deepEqual(await seen('tess'), all);
+  assert.equal((await readGroup(group, 'owner')).moneyRev, (await readGroup(group, 'tess')).moneyRev);
+  // Hers to choose alone, and a rename keeps it.
+  await assert.rejects(write(group, 'owner', hide(0)), (error: GroupWriteError) => error.code === 'forbidden');
+  await write(group, 'tess', { rows: [{ table: 'album_members', row: { id: tess, name: 'Tessa' } }] });
+  assert.deepEqual((await seen('ben')).bills, ['taxi']);
+  await write(group, 'tess', hide(0));
+  assert.deepEqual(await seen('owner'), all);
 });

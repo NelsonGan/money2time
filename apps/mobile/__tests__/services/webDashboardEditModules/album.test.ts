@@ -23,7 +23,6 @@ const album = (id: string, patch: Partial<Album> = {}): Album => ({
   placeId: null,
   archivedAt: null,
   shareEndedAt: null,
-  hideOwnSpending: false,
   placeName: null,
   placeAdmin: null,
   countryCode: null,

@@ -328,8 +328,6 @@ export type AlbumRow = Row & {
   split_with_json?: string | null;
   /** A shared album's own exchange rates (`{ base, rates }`, the app's migration 106); absent from older apps. */
   fx_rates_json?: string | null;
-  /** The user leaves their own bills out of this shared album (the app's migration 122); absent from older apps: shown. */
-  hide_own_spending?: number | null;
 };
 
 export type AlbumTransactionRow = Row & {

@@ -3710,9 +3710,8 @@ const vi = {
       info: 'Gộp các khoản nợ trong nhóm để phải trả ít lần hơn. Tổng số mỗi người trả hoặc nhận vẫn như cũ.',
     },
     own_spending: {
-      row: 'Hiện chi tiêu riêng của tôi',
-      info: 'Chi tiêu riêng là khoản bạn đã trả mà không có ai khác tham gia. Tắt để bỏ chúng khỏi danh sách, Thống kê và tổng. Ai nợ ai vẫn không đổi, và chỉ bạn thấy thay đổi này.',
-      hidden: 'Chi tiêu riêng của bạn đang ẩn. Bật lại trong Mọi người.',
+      row: 'Chia sẻ chi tiêu riêng của tôi',
+      info: 'Chi tiêu riêng là khoản bạn đã trả mà không có ai khác tham gia. Tắt để giữ riêng tư: bạn vẫn thấy ở đây, nhưng người khác thì không, và tổng của họ không tính khoản này. Ai nợ ai vẫn không đổi. Người khác cần phiên bản mới nhất của ứng dụng.',
     },
     rates: {
       title: 'Tỷ giá',

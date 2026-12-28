@@ -69,7 +69,7 @@ interface AlbumPeopleScreenProps {
  * Who an album is split with.
  *
  * - For a shared album (Group): everyone who joined with its link, plus the
- *   invite link, the Simplify group debts and Show my own spending switches,
+ *   invite link, the Simplify group debts and Share my own spending switches,
  *   and Leave/End controls.
  * - For an offline album: typed friends saved on the album itself
  *   (`Album.splitWith`), with inline add/rename/remove and one-tap quick-add
@@ -82,7 +82,7 @@ export function AlbumPeopleScreen({ albumId, onBack, onOpenFriendGroups }: Album
     editAlbumPeople,
     renameAlbumMember,
     setAlbumSimplifyDebts,
-    setAlbumHideOwnSpending,
+    setAlbumOwnSpendingShared,
   } = useApp();
   const navigation = useNavigation();
   const sync = useCloudSync();
@@ -582,10 +582,10 @@ export function AlbumPeopleScreen({ albumId, onBack, onOpenFriendGroups }: Album
               ownSpending={
                 group.self
                   ? {
-                      value: !album.hideOwnSpending,
+                      value: !group.self.hidesOwnSpending,
                       onChange: (next) => {
                         void triggerHaptic('selection');
-                        setAlbumHideOwnSpending(album.id, !next);
+                        void setAlbumOwnSpendingShared(album.id, next);
                       },
                     }
                   : null

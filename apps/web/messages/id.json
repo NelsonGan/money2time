@@ -2531,6 +2531,8 @@
       "newLink": "Tautan baru",
       "simplify": "Sederhanakan utang grup",
       "simplifyInfo": "Menggabungkan utang di grup agar pembayarannya lebih sedikit. Total yang dibayar atau diterima tiap orang tetap sama.",
+      "ownSpending": "Bagikan pengeluaran sendiri",
+      "ownSpendingInfo": "Pengeluaran sendiri adalah yang kamu bayar tanpa melibatkan orang lain. Matikan agar tetap pribadi: kamu masih melihatnya di sini, tetapi yang lain tidak, dan total mereka tidak menghitungnya. Siapa berutang kepada siapa tetap sama. Yang lain perlu versi terbaru aplikasi.",
       "leave": "Keluar dari grup",
       "leaveTitle": "Keluar dari {name}?",
       "leaveBody": "Tagihanmu tetap ada di grup untuk yang lain, dan kamu tidak bisa mengubahnya lagi.",
