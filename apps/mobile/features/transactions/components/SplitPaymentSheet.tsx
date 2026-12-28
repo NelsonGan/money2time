@@ -38,6 +38,8 @@ export interface SplitPaymentTarget {
    * user back by default.
    */
   direction?: 'receive' | 'pay';
+  /** A friend's payback on the user's own bill: it can go to an investment too. */
+  canInvest?: boolean;
 }
 
 interface SplitPaymentSheetProps {
@@ -112,6 +114,7 @@ export function SplitPaymentSheet({ target, onClose, onRecord }: SplitPaymentShe
       overlay={
         <AccountPickerSheet
           overlay
+          forTransfer={target?.canInvest}
           visible={pickerOpen}
           onClose={() => setPickerOpen(false)}
           accounts={accounts}

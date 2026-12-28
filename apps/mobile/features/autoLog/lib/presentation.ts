@@ -1,19 +1,25 @@
+import { I18n } from '~/lib/i18n';
+import type { NotificationScanHistoryEntry } from '~/services/notificationScanHistory';
+
 /** Locale catalogue plural convention. */
 export function countKey(base: string, count: number): string {
   return count === 1 ? `${base}_one` : `${base}_other`;
 }
 
-/**
- * The home review banner shows while a review runs, or while it has a pending
- * item or auto-review result that its X has not cleared. X clears the ids it
- * counted, so a notification arriving later brings the banner back.
- */
-export function isReviewBannerVisible(
-  reviewing: number,
-  pendingIds: readonly string[],
-  aiIds: readonly string[],
-  dismissed: ReadonlySet<string> | null,
-): boolean {
-  const cleared = (id: string) => dismissed?.has(id) ?? false;
-  return reviewing > 0 || pendingIds.some((id) => !cleared(id)) || aiIds.some((id) => !cleared(id));
+/** What AI did with the notifications it sorted: "2 logged · 1 transfer · 1 ignored". */
+export function sortedSummary(entries: readonly NotificationScanHistoryEntry[]): string {
+  const paired = entries.filter((entry) => entry.result !== 'none' && entry.transfer);
+  // Both halves of a transfer are one entry: count it once.
+  const transfers = new Set(paired.map((entry) => entry.transactionId ?? entry.id)).size;
+  const logged = entries.filter((entry) => entry.result !== 'none' && !entry.transfer).length;
+  const ignored = entries.length - logged - paired.length;
+  return [
+    logged > 0 ? I18n.t('payment_alerts.ai_logged_count', { count: logged }) : null,
+    transfers > 0
+      ? I18n.t(countKey('payment_alerts.ai_transfer_count', transfers), { count: transfers })
+      : null,
+    ignored > 0 ? I18n.t('payment_alerts.ai_ignored_count', { count: ignored }) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }

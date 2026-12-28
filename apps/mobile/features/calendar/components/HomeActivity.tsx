@@ -22,7 +22,7 @@ import { ClayIcon } from '~/components/ui/ClayIcon';
 import { springPresets } from '~/constants/motion';
 import { type ScanJob, useReceiptScans } from '~/context/ReceiptScanContext';
 import {
-  NotificationReviewCard,
+  NotificationReviewRows,
   useNotificationReviewState,
 } from '~/features/autoLog/components/NotificationReviewBanner';
 import { ScanStatusBanner } from '~/features/transactions/components/ScanStatusBanner';
@@ -64,16 +64,9 @@ export function HomeActivity() {
   const settledScans = entries.filter((entry) =>
     entry.kind === 'batch' ? entry.jobs.every(isSettled) : isSettled(entry.job),
   ).length;
-  // Each payment alert waiting counts; AI's results with nothing left for the
-  // user count as one, like their row in the sheet.
-  const reviewCount =
-    review.reviewing > 0
-      ? 0
-      : review.pendingCount > 0
-        ? review.pendingCount
-        : review.visible
-          ? 1
-          : 0;
+  // Each payment alert counts: those waiting and those AI just sorted, which
+  // the review page lists together.
+  const reviewCount = review.reviewing > 0 ? 0 : review.pendingCount + review.sorted.length;
   const count = settledScans + reviewCount;
   const hasActivity = jobs.length > 0 || review.visible;
 
@@ -289,10 +282,26 @@ function ActivitySheet({
       <View className="items-center pt-2.5">
         <View className="h-1 w-10 rounded-full bg-border/60" />
       </View>
-      <View className="px-5 pb-3 pt-4">
+      <View className="flex-row items-center justify-between gap-3 px-5 pb-3 pt-4">
         <Text variant="headingSm" className="text-foreground" accessibilityRole="header">
           {I18n.t('common.activity')}
         </Text>
+        {review.reviewing === 0 && review.pendingCount > 0 ? (
+          <Pressable
+            accessibilityRole="button"
+            testID="activity-ignore-all"
+            hitSlop={12}
+            onPress={() => {
+              void triggerHaptic('selection');
+              review.ignoreAll();
+            }}
+            className="shrink active:opacity-60"
+          >
+            <Text variant="caption" tone="primary" numberOfLines={1}>
+              {I18n.t('payment_alerts.review_ignore_all')}
+            </Text>
+          </Pressable>
+        ) : null}
       </View>
       {empty ? (
         <View className="items-center gap-2 px-5 pb-4 pt-2">
@@ -304,7 +313,7 @@ function ActivitySheet({
       ) : (
         <View className="gap-2 px-4">
           <ScanStatusBanner onNavigate={onLeaveForRow} />
-          <NotificationReviewCard review={review} onOpen={onLeaveForRow} />
+          <NotificationReviewRows review={review} onOpen={onLeaveForRow} />
         </View>
       )}
     </BottomSheetModal>

@@ -34,7 +34,7 @@ interface AccountPickerSheetBaseProps {
   /**
    * For either end of a transfer: also lists an investment on its own that is
    * tracked by its worth, as moving money in or out of one is all there is to
-   * record. One counted in units still takes money only through its own Buy.
+   * record. A friend's payback into an account is one too. One counted in units still takes money only through its own Buy.
    */
   forTransfer?: boolean;
   /** Render as an absolute-fill View instead of a native Modal (for use inside another modal). */

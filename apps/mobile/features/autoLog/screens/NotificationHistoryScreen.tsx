@@ -50,6 +50,7 @@ import {
   readNotificationScanHistory,
   subscribeNotificationScanHistory,
 } from '~/services/notificationScanHistory';
+import { cn } from '~/utils';
 import {
   dayKeyFromIsoLocal,
   formatAmount,
@@ -61,7 +62,7 @@ import { minutesOfStoredDate } from '~/utils/transactionDate';
 
 import { NotificationAiCard } from '../components/NotificationAiCard';
 import { isPayableAccount } from '../lib/binding';
-import { countKey } from '../lib/presentation';
+import { sortedSummary } from '../lib/presentation';
 import {
   leavePromptButtons,
   rememberedReviewSelections,
@@ -401,26 +402,29 @@ export function NotificationHistoryScreen({ onBack }: { onBack: () => void }) {
                 }}
                 className="h-11 flex-1 items-center justify-center"
               >
-                <View className="flex-row items-center gap-1.5">
-                  <Text
-                    variant="bodyStrong"
-                    className={selected ? 'text-foreground' : 'text-muted-foreground'}
-                  >
-                    {I18n.t(
-                      item === 'pending'
-                        ? 'payment_alerts.review_pending'
-                        : 'payment_alerts.history',
-                    )}
-                  </Text>
+                {/* As wide as the tab: a box that hugs its own text can come
+                    out a sliver too narrow and cut "To review" to "To". */}
+                <Text
+                  variant="bodyStrong"
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  className={cn(
+                    'w-full px-1 text-center',
+                    selected ? 'text-foreground' : 'text-muted-foreground',
+                  )}
+                >
+                  {I18n.t(
+                    item === 'pending' ? 'payment_alerts.review_pending' : 'payment_alerts.history',
+                  )}
                   {item === 'pending' && pending.length > 0 ? (
                     <Text
                       variant="bodyStrong"
                       className={selected ? 'text-primary' : 'text-muted-foreground'}
                     >
-                      {pending.length}
+                      {`  ${pending.length}`}
                     </Text>
                   ) : null}
-                </View>
+                </Text>
                 <View
                   className={`absolute -bottom-px left-6 right-6 h-0.5 rounded-full ${
                     selected ? 'bg-primary' : 'bg-transparent'
@@ -875,21 +879,8 @@ function SortedGroup({
 }) {
   const colors = useThemeColors();
   const [open, setOpen] = useState(false);
-  const paired = entries.filter((entry) => entry.result !== 'none' && entry.transfer);
-  // Both halves of a transfer are one entry: count it once.
-  const transfers = new Set(paired.map((entry) => entry.transactionId ?? entry.id)).size;
-  const logged = entries.filter((entry) => entry.result !== 'none' && !entry.transfer).length;
-  const ignored = entries.length - logged - paired.length;
   const Chevron = open ? ChevronUp : ChevronDown;
-  const summary = [
-    logged > 0 ? I18n.t('payment_alerts.ai_logged_count', { count: logged }) : null,
-    transfers > 0
-      ? I18n.t(countKey('payment_alerts.ai_transfer_count', transfers), { count: transfers })
-      : null,
-    ignored > 0 ? I18n.t('payment_alerts.ai_ignored_count', { count: ignored }) : null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  const summary = sortedSummary(entries);
   return (
     <View className="mx-auto mb-3 w-full max-w-[640px] overflow-hidden rounded-2xl bg-card">
       <Pressable

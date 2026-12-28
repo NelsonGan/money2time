@@ -45,7 +45,7 @@ function stageMessageForPct(pct: number): string {
 /**
  * The receipt-scan rows of Home's activity sheet. A snapped receipt is parsed
  * by the Worker while the user keeps using the app. A normal or screenshot
- * scan becomes a "logged" row whose View opens the saved expense (dismissing
+ * scan becomes a "logged" row that opens the saved expense (dismissing
  * the sheet clears these). A split scan opens the split editor for
  * review. A failed scan stays as a dismissible error. Renders nothing when
  * idle.
@@ -82,26 +82,6 @@ export function ScanStatusBanner({ onNavigate }: { onNavigate?: () => void } = {
         ),
       )}
     </View>
-  );
-}
-
-/**
- * The tinted action button on an activity row (View, Review). No haptic of its
- * own: the actions it runs play one.
- */
-export function ActivityPill({ label, onPress }: { label: string; onPress: () => void }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      hitSlop={6}
-      onPress={onPress}
-      style={({ pressed }) => ({ opacity: pressed ? 0.75 : 1 })}
-      className="rounded-full bg-primary/15 px-3.5 py-1.5"
-    >
-      <Text variant="caption" className="font-semibold text-primary" numberOfLines={1}>
-        {label}
-      </Text>
-    </Pressable>
   );
 }
 
@@ -199,7 +179,9 @@ function ScanJobCard({
               {createdSubtitle(job)}
             </Text>
           </View>
-          <ActivityPill label={I18n.t('common.view')} onPress={onOpenCreated} />
+          <View className="h-7 w-7 items-center justify-center rounded-full bg-primary/15">
+            <ChevronRight size={16} color={themeColors.primary} />
+          </View>
         </>
       ) : isReady ? (
         <>
