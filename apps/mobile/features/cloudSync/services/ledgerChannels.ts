@@ -14,6 +14,7 @@ import {
   PERSONAL_CHANNEL,
 } from '../lib/ledgerRows';
 import type { Row } from '../lib/rowCodec';
+import { SPENDING_CHOICE_PREFIX } from '../lib/spendingChoice';
 import { GROUP_SYNC_TABLES, isGroupTable, SYNC_TABLES, type SyncTable } from '../lib/syncTables';
 import {
   getDeferredLedgerDeletes,
@@ -221,6 +222,11 @@ export function deleteLedgerLocally(ledgerId: string): void {
  */
 export function deleteGroupRowsLocally(groupId: string): void {
   withoutCapture(() => {
+    // A choice not sent goes with its row: back in the group, it is an old one.
+    getSQLite().runSync(
+      'DELETE FROM sync_state WHERE key IN (SELECT ? || id FROM album_members WHERE ledger_id = ?)',
+      [SPENDING_CHOICE_PREFIX, groupId],
+    );
     for (const table of GROUP_SYNC_TABLES) deleteUnrecorded(table, inLedgersSql(table, [groupId]));
   });
 }

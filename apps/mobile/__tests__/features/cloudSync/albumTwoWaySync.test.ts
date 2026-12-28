@@ -36,6 +36,7 @@ import {
   notifyAlbumGroups,
 } from '~/features/albums/services/albumGroupStore';
 import { followProfileName, writeGroup } from '~/features/albums/services/albumGroupWrites';
+import { deleteGroupRowsLocally } from '~/features/cloudSync/services/ledgerChannels';
 import { saveSharedLedger } from '~/features/cloudSync/services/sharedLedgerStore';
 import { enableCapture, SyncEngine } from '~/features/cloudSync/services/syncEngine';
 import { getDb, getSQLite } from '~/lib/db/client';
@@ -871,5 +872,66 @@ describe('own spending kept private', () => {
     });
     expect(outbox(phones.a)).toEqual([]);
     expect(seen(phones.b)).toEqual(both(shared));
+  });
+
+  const chosen = () =>
+    rows(phones.b, 'album_members').find((row) => row.id === A)?.hide_own_spending;
+  const chooseElsewhere = (hidden: number) => {
+    const member = cloud.prepare('SELECT data FROM sync_rows WHERE row_id = ?').get(A)!;
+    cloud
+      .prepare('UPDATE sync_rows SET data = ?, rev = ? WHERE row_id = ?')
+      .run(
+        JSON.stringify({ ...JSON.parse(String(member.data)), hide_own_spending: hidden }),
+        `w-choice-${hidden}`,
+        A,
+      );
+    cloudVersion += 1;
+  };
+
+  it('keeps the newest choice when a phone holding an older one sends a rename', async () => {
+    // Used once before, so her phone holds "shared" and not an empty column.
+    hide(true);
+    hide(false);
+    await exchange();
+    chooseElsewhere(1);
+    on(phones.a);
+    writeGroup(GROUP, [renameRow(A, 'Annie')]);
+    await exchange();
+    expect(chosen()).toBe(1);
+    expect(seen(phones.b)).toEqual(both(shared));
+    expect(rows(phones.b, 'album_members').find((row) => row.id === A)?.name).toBe('Annie');
+
+    // One made on this phone still goes up, also with a rename after it.
+    hide(false);
+    writeGroup(GROUP, [renameRow(A, 'Ann')]);
+    await exchange();
+    expect(chosen()).toBe(0);
+    chooseElsewhere(1);
+    on(phones.a);
+    writeGroup(GROUP, [renameRow(A, 'Annie')]);
+    await exchange();
+    expect(chosen()).toBe(1);
+  });
+
+  it('sends a choice to hide that an app from before the marker left waiting', async () => {
+    hide(true);
+    hide(false);
+    await exchange();
+    // Offline on that app: nothing marks the choice, and nothing was looked for yet.
+    hide(true);
+    phones.a.app.exec("DELETE FROM sync_state WHERE key LIKE 'spending_choice%'");
+    enableCapture();
+    await exchange();
+    expect(chosen()).toBe(1);
+    expect(seen(phones.b)).toEqual(both(shared));
+  });
+
+  it('forgets a choice not sent when the group leaves the phone', () => {
+    hide(true);
+    const marked = () =>
+      phones.a.app.prepare("SELECT key FROM sync_state WHERE key LIKE 'spending_choice:%'").all();
+    expect(marked()).toHaveLength(1);
+    deleteGroupRowsLocally(GROUP);
+    expect(marked()).toEqual([]);
   });
 });
