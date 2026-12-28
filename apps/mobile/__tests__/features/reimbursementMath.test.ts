@@ -322,14 +322,14 @@ it('names the claims a card covers from the notes written for them', () => {
 });
 
 describe('refundValue', () => {
-  const expense = { amount: 100, reportingAmount: 450, fxRate: 4.5 };
+  const claim = { amount: 100, reportingAmount: 450, fxRate: 4.5 };
 
   it('shares out the value the expense froze', () => {
-    expect(refundValue(expense, 40, null)).toBe(180);
-    expect(refundValue(expense, 60, [180])).toBe(270);
-    expect(refundValue(expense, 100, [])).toBe(450);
+    expect(refundValue(claim, 40, null)).toBe(180);
+    expect(refundValue(claim, 60, [180])).toBe(270);
+    expect(refundValue(claim, 100, [])).toBe(450);
     // A cent of rounding goes to the last part.
-    expect(refundValue({ ...expense, reportingAmount: 450.01 }, 60, [180])).toBeCloseTo(270.01);
+    expect(refundValue({ ...claim, reportingAmount: 450.01 }, 60, [180])).toBeCloseTo(270.01);
   });
 
   it('works without a rate, and has no value without either', () => {
@@ -339,7 +339,7 @@ describe('refundValue', () => {
   });
 
   it('does not make up for an earlier part given a value of its own', () => {
-    expect(refundValue(expense, 20, [900])).toBe(90);
+    expect(refundValue(claim, 20, [900])).toBe(90);
     // Never less than nothing, however small the part.
     expect(refundValue({ amount: 300, reportingAmount: 300, fxRate: 1 }, 0.01, [300.01])).toBe(
       0.01,
