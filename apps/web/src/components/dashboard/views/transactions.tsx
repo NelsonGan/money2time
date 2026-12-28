@@ -6,6 +6,7 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { hasTags, transactionSearchText } from "@/lib/backup/tags";
 import type { Tx } from "@/lib/backup/model";
 import { albumCategory } from "@/lib/album/categories";
+import { refundTitles } from "@/lib/backup/paid-back";
 import { dayPageStarts, foldPaybackDay, withPaybackRows } from "@/lib/backup/paybacks";
 
 import { accountOptions, categoryOptions, Dropdown, type MenuOption } from "../dropdown";
@@ -503,21 +504,27 @@ export function TxList({ txs, pageSize = 30, selection, onPage }: { txs: Tx[]; p
                 </li>
               );
             }
-            const groupId = entry.kind === "settlement" ? `settlement:${dayKey}:${entry.groupKey}` : `paybacks:${dayKey}:${entry.billId}`;
+            const refunds = entry.kind === "reimbursements";
+            const groupId = entry.kind === "paybacks" ? `paybacks:${dayKey}:${entry.billId}` : `${entry.kind}:${dayKey}:${entry.groupKey}`;
             const hasPicked = Boolean(selection && entry.txs.some((tx) => selection.picked.has(tx.id)));
             const expanded = openGroups.has(groupId) || hasPicked;
             const title =
               entry.kind === "settlement"
                 ? entry.personNames.join(", ") || te("split.someone")
-                : entry.billTitle || te("split.untitledBill");
+                : entry.kind === "reimbursements"
+                  ? te("reimbursement.settledTitle")
+                  : entry.billTitle || te("split.untitledBill");
             const subtitle =
               entry.kind === "settlement"
                 ? entry.albumName
                   ? `${entry.albumName} · ${te("split.paybackBills", { count: entry.billCount })}`
                   : `${te("split.paidTitle")} · ${te("split.paybackBills", { count: entry.billCount })}`
-                : [te("split.paybackGroup", { count: entry.txs.length }), entry.personNames.join(", ")].filter(Boolean).join(" · ");
+                : entry.kind === "reimbursements"
+                  ? refundTitles(entry.txs).join(", ")
+                  : [te("split.paybackGroup", { count: entry.txs.length }), entry.personNames.join(", ")].filter(Boolean).join(" · ");
             const { primary, secondary } = sumGroupTotals(entry.txs);
-            const flow = flowLabelFor(entry.txs);
+            const refundAccount = refunds && entry.txs[0].accountId ? (model.accountById.get(entry.txs[0].accountId) ?? null) : null;
+            const flow = refunds ? { fromAccount: refundAccount, text: refundAccount?.name ?? te("split.noAccount") } : flowLabelFor(entry.txs);
             const badgeCount = entry.kind === "settlement" ? entry.billCount : entry.txs.length;
             const initial = (title.trim()[0] ?? "?").toLocaleUpperCase();
             return (
@@ -533,7 +540,7 @@ export function TxList({ txs, pageSize = 30, selection, onPage }: { txs: Tx[]; p
                 >
                   {selection ? <span aria-hidden className="h-4 w-4 shrink-0" /> : null}
                   <span className="relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-success/15 text-[13px] font-extrabold text-success">
-                    {entry.kind === "settlement" ? initial : <ClayImg name="money-time/transfer" size={24} />}
+                    {entry.kind === "settlement" ? initial : <ClayImg name={refunds ? "ui/undo" : "money-time/transfer"} size={refunds ? 18 : 24} />}
                     <span className="absolute -bottom-1 -right-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-success px-1 text-[10px] font-bold leading-none text-white">
                       {badgeCount}
                     </span>
@@ -552,7 +559,7 @@ export function TxList({ txs, pageSize = 30, selection, onPage }: { txs: Tx[]; p
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="tabular text-[14px] font-extrabold text-foreground">{primary}</p>
+                    <p className={`tabular text-[14px] font-extrabold ${refunds ? "text-success" : "text-foreground"}`}>{primary}</p>
                     {secondary ? <p className="tabular text-[12px] text-foreground-muted">{secondary}</p> : null}
                   </div>
                   <span aria-hidden className="shrink-0 text-[12px] font-bold text-foreground-muted">

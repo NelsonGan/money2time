@@ -1,5 +1,38 @@
 import type { TransactionRow } from "./types";
 
+interface MoneyBack {
+  id: string;
+  accountId?: string | null;
+  refundMemberId?: string | null;
+  reimbursementOfId?: string;
+}
+
+/**
+ * Of one day's rows, the money back for two or more claims into one account:
+ * each such row's id, with the key of the card it folds into, as in the app
+ * (`foldableRefunds`). A claim paid back on its own keeps its row.
+ */
+export function foldableRefunds(rows: readonly MoneyBack[]): Map<string, string> {
+  const groups = new Map<string, MoneyBack[]>();
+  for (const row of rows) {
+    if (!row.reimbursementOfId) continue;
+    const key = `reimbursed:${row.accountId ?? ""}:${row.refundMemberId ?? ""}`;
+    groups.set(key, [...(groups.get(key) ?? []), row]);
+  }
+  const keyById = new Map<string, string>();
+  for (const [key, group] of groups) {
+    if (new Set(group.map((row) => row.reimbursementOfId)).size < 2) continue;
+    for (const row of group) keyById.set(row.id, key);
+  }
+  return keyById;
+}
+
+/** The claims a card covers, read from the notes the app writes ("Reimbursed: Taxi"). */
+export function refundTitles(rows: readonly { note: string }[]): string[] {
+  const titles = rows.map(({ note }) => (note.includes(": ") ? note.slice(note.indexOf(": ") + 2).trim() : ""));
+  return [...new Set(titles.filter(Boolean))];
+}
+
 type Row = Pick<TransactionRow, "id" | "amount" | "currency" | "reimbursement_of_id">;
 
 /**

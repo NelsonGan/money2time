@@ -3118,6 +3118,7 @@ export const topics: Topic[] = [
       'On the Reimbursements page, tick one claim or several (the circle beside Waiting to come back ticks all), then tap Mark paid. One payment can cover many claims.',
       'The Mark paid sheet sets the amount, the account it was paid to (by default the account the expense was paid from) and the date, today unless changed.',
       'Each claim gets its own money-in entry noted "Reimbursed", and moves to Paid back once nothing is left on it.',
+      'In the transaction list, money back for two or more claims into the same account on one day shows as one Reimbursed card. Tap it to see each entry.',
       'The undo button beside a payment removes its money-in entry, and that amount is waiting to come back again. With several payments, the newest is undone first.',
       'You can put Reimbursements on the bottom bar from Settings > Preferences > Display > Bottom bar.',
     ],

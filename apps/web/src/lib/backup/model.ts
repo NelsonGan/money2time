@@ -102,6 +102,10 @@ export type Tx = {
   tags?: string[];
   reimbursable: boolean;
   reimbursed: boolean;
+  /** The expense this income paid back, for a reimbursement's money back. */
+  reimbursementOfId?: string;
+  /** Shared ledgers: whose money back it is. */
+  refundMemberId?: string | null;
   /** What has come back of a reimbursable expense so far, in its own currency. */
   paidBack: number;
   countsAsExpense: boolean;
@@ -652,6 +656,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
       tags: tagsOf(row.tags),
       reimbursable: row.reimbursable === 1,
       reimbursed: !!row.reimbursed_at,
+      ...(row.reimbursement_of_id ? { reimbursementOfId: row.reimbursement_of_id, refundMemberId: row.member_id ?? null } : null),
       paidBack: type === "expense" ? paidBack(row) : 0,
       countsAsExpense: row.counts_as_expense === 1,
       toAmount: row.to_amount ?? null,

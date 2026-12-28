@@ -330,6 +330,46 @@ export function bucketReimbursements<T extends ReimbursementEntryFields>(
   return { pending, settled };
 }
 
+interface MoneyBackRow {
+  id: string;
+  accountId?: string | null;
+  memberId?: string | null;
+  reimbursementOfId?: string | null;
+}
+
+/**
+ * Of one day's rows, the money back for two or more claims into one account:
+ * each such row's id, with the key of the card the activity list folds it
+ * into. A claim paid back on its own keeps its row.
+ */
+export function foldableRefunds(rows: readonly MoneyBackRow[]): Map<string, string> {
+  const groups = new Map<string, MoneyBackRow[]>();
+  for (const row of rows) {
+    if (!row.reimbursementOfId) continue;
+    const key = `reimbursed:${row.accountId ?? ''}:${row.memberId ?? ''}`;
+    const group = groups.get(key);
+    if (group) group.push(row);
+    else groups.set(key, [row]);
+  }
+  const keyById = new Map<string, string>();
+  for (const [key, group] of groups) {
+    if (new Set(group.map((row) => row.reimbursementOfId)).size < 2) continue;
+    for (const row of group) keyById.set(row.id, key);
+  }
+  return keyById;
+}
+
+/** The claims a card covers, read back from the notes `buildRefundNote` wrote. */
+export function refundTitles(rows: readonly { note?: string | null }[]): string[] {
+  const titles = new Set<string>();
+  for (const { note } of rows) {
+    const at = note?.indexOf(': ') ?? -1;
+    const title = at >= 0 ? note!.slice(at + 2).trim() : '';
+    if (title) titles.add(title);
+  }
+  return [...titles];
+}
+
 /** Keeps the refund row's note readable when the expense note is long. */
 const REFUND_NOTE_MAX_CHARS = 40;
 

@@ -10,6 +10,7 @@ import {
   owedByCurrency,
   pendingReimbursementTotal,
   refitRefunds,
+  refundTitles,
   shareOutPayment,
   withAmountLeft,
 } from '~/features/reimbursements/lib/reimbursementMath';
@@ -310,4 +311,11 @@ describe('money paid back in parts', () => {
       reportingAmount: 300,
     });
   });
+});
+
+it('names the claims a card covers from the notes written for them', () => {
+  const notes = ['Hotel', 'Hotel', 'Taxi: airport', null].map((note) => ({
+    note: buildRefundNote('Reimbursed', note),
+  }));
+  expect(refundTitles(notes)).toEqual(['Hotel', 'Taxi: airport']);
 });

@@ -158,7 +158,7 @@ test("foldPaybackDay folds group lump sums per person/batch and falls back to pe
         ? ["row", entry.tx.id]
         : entry.kind === "settlement"
           ? ["settlement", entry.personNames.join(", "), entry.billCount, entry.txs.map((t) => t.id)]
-          : ["paybacks", entry.billId, entry.txs.map((t) => t.id)],
+          : [entry.kind, "billId" in entry && entry.billId, entry.txs.map((t) => t.id)],
     ),
     [
       ["row", "coffee"],

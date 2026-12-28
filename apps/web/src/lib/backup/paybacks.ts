@@ -4,11 +4,12 @@
  * share points at (`paid_transaction_id`); one into the bill's own account, or
  * on a bill with no account, writes nothing but the paid share, and the
  * transaction lists show it as a row of its own (`Model.paybackRows`), as the
- * app's `buildPaybackRows` does. It imports only `order.ts`, which imports
- * nothing, so the tests can load it.
+ * app's `buildPaybackRows` does. It imports only `order.ts` and
+ * `paid-back.ts`, which import nothing at run time, so the tests can load it.
  */
 
 import { compareNewestFirst, type Orderable } from "./order.ts";
+import { foldableRefunds } from "./paid-back.ts";
 
 /** Context attached to a payback row or transfer so lists can fold lump sums. */
 export type PaybackMeta = {
@@ -148,7 +149,8 @@ export type PaybackDayEntry<T> =
       albumName: string | null;
       billCount: number;
       txs: T[];
-    };
+    }
+  | { kind: "reimbursements"; groupKey: string; txs: T[] };
 
 /**
  * Where each page of a list sorted by day starts: about `pageSize` rows a
@@ -175,9 +177,12 @@ export function dayPageStarts(rows: readonly { dayKey: string }[], pageSize: num
  *    settlement: a settlement batch, whoever's bills it went along, then what
  *    is left by scope + person.
  * 2. Remaining paybacks (2+) for the same bill fold into one per-bill group.
- * 3. Everything else stays a plain row in its original order.
+ * 3. Reimbursements of 2+ claims into one account fold into one entry.
+ * 4. Everything else stays a plain row in its original order.
  */
-export function foldPaybackDay<T extends { id: string; paybackMeta?: PaybackMeta }>(
+export function foldPaybackDay<
+  T extends { id: string; paybackMeta?: PaybackMeta; accountId?: string | null; refundMemberId?: string | null; reimbursementOfId?: string },
+>(
   txs: readonly T[],
 ): PaybackDayEntry<T>[] {
   const batchBills = new Map<string, Set<string>>();
@@ -242,8 +247,21 @@ export function foldPaybackDay<T extends { id: string; paybackMeta?: PaybackMeta
 
   const settlements = new Map<string, Extract<PaybackDayEntry<T>, { kind: "settlement" }>>();
   const groups = new Map<string, Extract<PaybackDayEntry<T>, { kind: "paybacks" }>>();
+  const refundKeyById = foldableRefunds(txs);
+  const refundGroups = new Map<string, T[]>();
   const entries: PaybackDayEntry<T>[] = [];
   for (const tx of txs) {
+    const refundKey = refundKeyById.get(tx.id);
+    if (refundKey) {
+      const group = refundGroups.get(refundKey);
+      if (group) group.push(tx);
+      else {
+        const first = [tx];
+        refundGroups.set(refundKey, first);
+        entries.push({ kind: "reimbursements", groupKey: refundKey, txs: first });
+      }
+      continue;
+    }
     const meta = tx.paybackMeta;
     const settlementKey = settlementKeyByTxId.get(tx.id);
     if (meta && settlementKey) {

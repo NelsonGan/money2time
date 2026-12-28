@@ -881,7 +881,7 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
                 onToggleSelectAll={onToggleDaySelection}
               />
             </ReorderShiftView>
-            {/* A bill's paybacks on this day fold into one row, except while
+            {/* A bill's paybacks on this day, and its reimbursements, fold into one row, except while
                 selecting or reordering, where every row must be reachable. */}
             {(selectionMode || reorderRequested
               ? item.transactions.map(
@@ -953,11 +953,25 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
                   />
                 );
               }
+              const group =
+                entry.kind === 'reimbursements'
+                  ? {
+                      key: entry.groupKey,
+                      reimbursed: {
+                        hourlyRate: getTrueHourlyRateForDate(entry.transactions[0]!.date),
+                      },
+                    }
+                  : {
+                      key: `paybacks:${entry.billId}`,
+                      billTitle: entry.billTitle,
+                      personNames: entry.personNames,
+                    };
               return (
                 <PaybackGroupRow
-                  key={`paybacks:${item.dayKey}:${entry.billId}`}
-                  billTitle={entry.billTitle}
-                  personNames={entry.personNames}
+                  key={`${item.dayKey}:${group.key}`}
+                  billTitle={group.billTitle}
+                  personNames={group.personNames}
+                  reimbursed={group.reimbursed}
                   transactions={entry.transactions}
                   forceOpen={
                     highlightedId != null &&
