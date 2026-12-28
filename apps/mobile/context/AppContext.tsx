@@ -170,6 +170,7 @@ import {
   claimLeft,
   type ClaimPart,
   claimStateOf,
+  isSameValue,
   newestRefundOf,
   NO_REIMBURSEMENT,
   refitRefunds,
@@ -1554,7 +1555,7 @@ function undoPaybackTransferInDb(id: string): void {
 /** A claim or its account changed before the payment for it was saved. */
 class ClaimChangedError extends Error {}
 
-/** Whether a claim is still open for this much. */
+/** Whether a claim is still open, and owes `left` as it did when `amount` was entered. */
 function canTakePart(
   expense: Pick<
     TransactionWithRelations,
@@ -1562,13 +1563,15 @@ function canTakePart(
   >,
   refunds: readonly { amount: number; currency: string }[],
   amount: number,
+  left: number,
 ): boolean {
   return (
     expense.type === 'expense' &&
     expense.reimbursable &&
     !expense.reimbursedAt &&
     amount > 0 &&
-    amount <= claimLeft(expense, refunds) + 0.005
+    amount <= left + 0.005 &&
+    Math.abs(claimLeft(expense, refunds) - left) < 0.005
   );
 }
 
@@ -3238,6 +3241,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       runMutation(
         () => {
           const claims = transactionsRepository.claimsPaidInto(id);
+          // One covered by parts from two phones is not stamped yet: it is paid
+          // back all the same, before its payments go.
+          claims.forEach((expenseId) => transactionsRepository.settleClaim(expenseId, 'kept'));
           accountsRepository.softDelete(id);
           claims.forEach((expenseId) => transactionsRepository.settleClaim(expenseId, 'kept'));
         },
@@ -5199,6 +5205,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         // The place as the row will store it (cleared on a change to a
         // transfer, never half), so the list matches the database.
         normalizedInput = withNormalizedLocation(normalizedInput);
+        // Money back turned into something else is an entry of its own now: it
+        // no longer goes with the claim, or hides with it.
+        if (currentTransaction?.reimbursementOfId && effectiveType !== 'income') {
+          normalizedInput = { ...normalizedInput, reimbursementOfId: null };
+        }
         normalizedUpdates.push({ id, input: normalizedInput });
         const hasRelationChange =
           'accountId' in normalizedInput ||
@@ -5334,25 +5345,48 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               return;
             }
             // The editor sends the amount with every save: only one that
-            // changed moves money.
+            // changed, or is worth something else, moves money.
             const before = transactionById.get(id);
             const currencyBefore = before?.currency ?? current.currency;
-            if (before?.amount === current.amount && currencyBefore === current.currency) return;
+            if (
+              before?.amount === current.amount &&
+              currencyBefore === current.currency &&
+              before.reportingAmount === current.reportingAmount &&
+              before.fxRate === current.fxRate
+            ) {
+              return;
+            }
             // A part the user moved to another currency does not count towards
             // the claim (`claimLeft`), so it is left as it is, and so is the
             // rest of a paid back claim that has one.
             const counted = refunds.filter((refund) => refund.currency === currencyBefore);
-            if (counted.length === 0 || (current.reimbursedAt && counted.length < refunds.length)) {
-              return;
-            }
-            const fitted = refitRefunds(current.amount, counted, !!current.reimbursedAt);
+            // Covered by parts from two phones, it is paid back before the stamp.
+            const covered = !!before && claimLeft(before, refunds) === 0;
+            const paidBack = !!current.reimbursedAt || covered;
+            if (counted.length === 0 || (paidBack && counted.length < refunds.length)) return;
+            // One that went with its account is not made up for by the others.
+            if (paidBack && before && !covered) return;
+            const fitted = refitRefunds(current.amount, counted, paidBack);
             const values: (number | null)[] = [];
             fitted.kept.forEach((part, index) => {
               const settles = fitted.settled && index === fitted.kept.length - 1;
-              const reportingAmount = refundValue(current, part.amount, settles ? values : null);
+              const refund = counted.find((row) => row.id === part.id)!;
+              // A value the user gave this payment keeps its own rate.
+              const share = before ? refundValue(before, refund.amount, null) : null;
+              const ownRate =
+                currencyBefore === current.currency &&
+                share !== null &&
+                refund.reportingAmount !== null &&
+                refund.amount > 0 &&
+                !isSameValue(refund.reportingAmount, share)
+                  ? refund.reportingAmount / refund.amount
+                  : null;
+              const reportingAmount =
+                ownRate !== null
+                  ? part.amount * ownRate
+                  : refundValue(current, part.amount, settles ? values : null);
               values.push(reportingAmount);
               // What it put into its account follows, at the rate it was saved with.
-              const refund = counted.find((row) => row.id === part.id)!;
               const refundCurrency =
                 (refund.accountId ? accountCurrencyOf(refund.accountId) : null) ??
                 reportingCurrencyRef.current;
@@ -5369,9 +5403,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                 amount: part.amount,
                 currency: current.currency,
                 accountAmount,
-                reportingCurrency: current.reportingCurrency,
                 reportingAmount,
-                fxRate: current.fxRate,
+                ...(ownRate === null
+                  ? { reportingCurrency: current.reportingCurrency, fxRate: current.fxRate }
+                  : null),
               });
               writtenIds.push(part.id);
             });
@@ -6674,7 +6709,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         try {
           writtenIds.push(...transactionsRepository.feeIdsOf(uniqueIds));
           getSQLite().withTransactionSync(() =>
-            changeTransfers(uniqueIds, () => transactionsRepository.softDeleteMany(uniqueIds)),
+            changeTransfers(uniqueIds, () => {
+              // Money back recorded or synced since the list was read goes with
+              // its claim too.
+              const refundIds = transactionsRepository.refundIdsOf(uniqueIds);
+              writtenIds.push(...refundIds);
+              transactionsRepository.softDeleteMany([...new Set([...uniqueIds, ...refundIds])]);
+            }),
           );
           // A trade it paid for is not paid for from anywhere any more.
           if (investmentEntriesRef.current.some((entry) => idSet.has(entry.transactionId ?? ''))) {
@@ -6951,6 +6992,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const recorded: {
         expense: TransactionWithRelations;
         accountId: string;
+        left: number;
         refunds: TransactionWithRelations[];
         settled: boolean;
         input: CreateTransactionInput;
@@ -6963,16 +7005,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           options?.accountId ?? expense?.reimbursementAccountId ?? expense?.accountId ?? null;
         const refunds = refundsOf.get(part.id) ?? [];
         const amount = normalizeMoneyAmount(part.amount);
+        const left = part.left ?? (expense ? claimLeft(expense, refunds) : 0);
         if (
           !expense ||
           !accountId ||
           !accounts.some((account) => account.id === accountId) ||
           (part.currency && part.currency !== expense.currency) ||
-          !canTakePart(expense, refunds, amount)
+          !canTakePart(expense, refunds, amount, left)
         ) {
           return false;
         }
-        const settled = claimLeft(expense, refunds) - amount < 0.005;
+        const settled = left - amount < 0.005;
         const refundId = newId();
         const currency = expense.currency;
         // The refund is the same money coming back, so it is valued at the rate
@@ -6983,11 +7026,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const earlier = refunds
           .filter((tx) => tx.currency === currency)
           .map((tx) => tx.reportingAmount);
+        const value = refundValue(expense, amount, settled ? earlier : null);
         const snapshot =
-          expense.reportingCurrency !== null && expense.fxRate !== null
+          expense.reportingCurrency !== null && value !== null
             ? {
                 reportingCurrency: expense.reportingCurrency,
-                reportingAmount: refundValue(expense, amount, settled ? earlier : null),
+                reportingAmount: value,
                 fxRate: expense.fxRate,
               }
             : buildSnapshot('income', amount, currency);
@@ -7069,6 +7113,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         recorded.push({
           expense,
           accountId,
+          left,
           refunds,
           settled,
           input: refundInput,
@@ -7097,13 +7142,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         try {
           // One payment: every claim it covers is saved, or none is.
           getSQLite().withTransactionSync(() => {
-            recorded.forEach(({ expense, accountId, refund, input }) => {
+            recorded.forEach(({ expense, accountId, left, refund, input }) => {
               const stored = transactionsRepository.getById(expense.id);
               if (
                 !stored ||
                 stored.currency !== expense.currency ||
                 !accountsRepository.getById(accountId) ||
-                !canTakePart(stored, transactionsRepository.refundsOf(expense.id), refund.amount)
+                !canTakePart(
+                  stored,
+                  transactionsRepository.refundsOf(expense.id),
+                  refund.amount,
+                  left,
+                )
               ) {
                 throw new ClaimChangedError();
               }

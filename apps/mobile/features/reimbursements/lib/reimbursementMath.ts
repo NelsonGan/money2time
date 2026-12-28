@@ -248,7 +248,11 @@ export interface ClaimPart {
   id: string;
   /** How much of it came back, in the expense's currency. */
   amount: number;
-  /** The currency that amount was entered in: a claim changed since is refused. */
+  /**
+   * What was owed on it, and in which currency, when the amount was entered: a
+   * claim changed since, by another phone or the same tap twice, is refused.
+   */
+  left?: number;
   currency?: string;
 }
 
@@ -306,9 +310,12 @@ export function refundValue(
   if (earlier === null) return own;
   const whole = expense.reportingAmount ?? expense.amount * rate;
   const rest = whole - earlier.reduce<number>((total, value) => total + (value ?? 0), 0);
-  return earlier.length === 0 || Math.abs(rest - own) <= Math.max(0.05, Math.abs(own) * 0.001)
-    ? rest
-    : own;
+  return earlier.length === 0 || (rest > 0 && isSameValue(rest, own)) ? rest : own;
+}
+
+/** Whether two main-currency values differ by rounding only. */
+export function isSameValue(value: number, share: number): boolean {
+  return Math.abs(value - share) <= Math.max(0.05, Math.abs(share) * 0.001);
 }
 
 /**

@@ -195,12 +195,15 @@ export function ReimbursementsScreen({ onBack, onOpenSettings }: ReimbursementsS
       Alert.alert(I18n.t('reimbursements.no_account'));
       return;
     }
-    const currencyOf = new Map(paying.claims.map(({ id, currency }) => [id, currency]));
+    const claimOf = new Map(paying.claims.map((claim) => [claim.id, claim]));
     const parts = (
       paying.wholeAmountText
         ? paying.claims.map(({ id, left }) => ({ id, amount: left }))
         : (shareOutPayment(paying.claims, amount) ?? [])
-    ).map((part) => ({ ...part, currency: currencyOf.get(part.id) }));
+    ).map((part) => {
+      const { left, currency } = claimOf.get(part.id)!;
+      return { ...part, left, currency };
+    });
     setPaying(null);
     if (recordReimbursements(parts, { accountId, date })) setTickedIds(new Set());
     else Alert.alert(I18n.t('errors.generic_operation_failed'));

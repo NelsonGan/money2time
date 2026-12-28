@@ -340,5 +340,9 @@ describe('refundValue', () => {
 
   it('does not make up for an earlier part given a value of its own', () => {
     expect(refundValue(expense, 20, [900])).toBe(90);
+    // Never less than nothing, however small the part.
+    expect(refundValue({ amount: 300, reportingAmount: 300, fxRate: 1 }, 0.01, [300.01])).toBe(
+      0.01,
+    );
   });
 });

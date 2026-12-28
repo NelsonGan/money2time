@@ -842,6 +842,18 @@ class TransactionsRepository {
       .filter((id) => wanted.has(id));
   }
 
+  /** The live money-back rows of any of `expenseIds`. */
+  refundIdsOf(expenseIds: readonly string[]): string[] {
+    const wanted = new Set(expenseIds);
+    return rawRows(
+      `SELECT id, reimbursement_of_id FROM transactions
+        WHERE type = 'income' AND reimbursement_of_id IS NOT NULL AND deleted_at IS NULL`,
+      [],
+    )
+      .filter(([, expenseId]) => wanted.has(expenseId as string))
+      .map(([id]) => id as string);
+  }
+
   /** The expenses with money back recorded into an account. */
   claimsPaidInto(accountId: string): string[] {
     return rawRows(
@@ -867,13 +879,9 @@ class TransactionsRepository {
       nowIso(),
     );
     if (change === 'kept' && expense.reimbursedAt) claim.reimbursedAt = expense.reimbursedAt;
-    if (
-      claim.reimbursedAt === expense.reimbursedAt &&
-      claim.reimbursementAccountId === expense.reimbursementAccountId &&
-      claim.reimbursementTransactionId === expense.reimbursementTransactionId
-    ) {
-      return;
-    }
+    // Written even when the columns stay as they are: the expense's new
+    // `updated_at` tells a dashboard showing the earlier payments it is out of
+    // date, so its Undo cannot take one it never showed.
     this.update(expenseId, claim);
   }
 
