@@ -584,7 +584,8 @@ A Lifetime offer for a few days, set in
 [lifetimeSale](apps/mobile/features/settings/lib/lifetimeSale.ts).
 
 - **Where:** it opens once by itself, then stays on the Settings upgrade card
-  until it ends. The three-day paywall waits meanwhile. An open sale closes
+  until it ends. The three-day paywall waits meanwhile. Wherever the app offers
+  an upgrade to Lifetime, it takes the regular price's place. An open sale closes
   itself when the member becomes Pro some other way (a pending payment, another
   phone).
 - **Other plans:** "See monthly and annual plans" opens the ordinary paywall

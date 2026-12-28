@@ -1,14 +1,4 @@
-import {
-  ArrowUpCircle,
-  Check,
-  ChevronRight,
-  Crown,
-  Gift,
-  Minus,
-  Quote,
-  Star,
-  X,
-} from 'lucide-react-native';
+import { ArrowUpCircle, Check, Crown, Gift, Minus, Quote, Star, X } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
@@ -40,9 +30,9 @@ import { usePackagesByType, usePro } from '~/context/ProContext';
 import { useResolvedTheme } from '~/context/ThemeContext';
 import { useCloudSyncEnabled } from '~/features/cloudSync/CloudSyncContext';
 import { requestCloudSyncPrompt } from '~/features/cloudSync/lib/promptRequest';
+import { LifetimeSaleRow } from '~/features/settings/components/LifetimeSaleRow';
 import { TrialTimeline } from '~/features/settings/components/TrialTimeline';
 import { useLifetimeSale } from '~/features/settings/hooks/useLifetimeSale';
-import { lifetimeSaleLastDay } from '~/features/settings/lib/lifetimeSale';
 import {
   buildPurchaseAnalytics,
   resolvePaywallVariant,
@@ -61,6 +51,7 @@ import {
   type PaywallPlanKind,
   resolveSelectedPaywallPlan,
 } from '~/features/settings/lib/paywallPresentation';
+import { promptToCancelRedundantSubscription } from '~/features/settings/lib/redundantSubscription';
 import {
   buildTrialTimeline,
   trialReminderPermissionStep,
@@ -87,8 +78,6 @@ import { FREE_WIDGET_COUNT, WIDGET_COUNT } from '~/services/widgetRegistry';
 import { cn } from '~/utils';
 import { withColorAlpha } from '~/utils/color';
 import { FONT } from '~/utils/fonts';
-import { formatMonthDayLong } from '~/utils/formatters';
-import { openStoreSubscriptions } from '~/utils/subscriptionSettings';
 
 /** How RevenueCat names this paywall in its impressions (one paywall, every entry point). */
 const REVENUECAT_PAYWALL_ID = 'm2t_pro_paywall';
@@ -823,28 +812,6 @@ function getPlanKind(pkg: RevenueCatPackage): PaywallPlanKind {
   }
 }
 
-/**
- * Lifetime is a separate one-time product; an old subscription keeps renewing
- * until cancelled. Nudge the user to stop the double charge.
- */
-function promptToCancelRedundantSubscription() {
-  Alert.alert(I18n.t('pro.lifetime_purchased_title'), I18n.t('pro.lifetime_purchased_body'), [
-    {
-      text: I18n.t('pro.cancel_subscription'),
-      onPress: () => {
-        void trackEvent(AnalyticsEvents.PRO_CANCEL_SUB_PROMPT_ACTIONED, { choice: 'cancel' });
-        openStoreSubscriptions();
-      },
-    },
-    {
-      text: I18n.t('pro.not_now'),
-      style: 'cancel',
-      onPress: () =>
-        void trackEvent(AnalyticsEvents.PRO_CANCEL_SUB_PROMPT_ACTIONED, { choice: 'not_now' }),
-    },
-  ]);
-}
-
 export function ProPaywallScreen({
   onClose,
   source,
@@ -1271,24 +1238,31 @@ export function ProPaywallScreen({
               </Text>
             </Animated.View>
 
-            <View
-              style={[
-                s.upsellCard,
-                { backgroundColor: colors.cardBg, borderColor: colors.primary },
-              ]}
-            >
-              <View style={s.upsellCardRow}>
-                <Text style={[s.upsellPlanName, { color: colors.text }]}>
-                  {I18n.t('pro.lifetime')}
-                </Text>
-                <Text style={[s.upsellPrice, { color: colors.primary }]}>
-                  {lifetimePackage.localizedPriceString}
+            {saleReplacesLifetime ? (
+              <LifetimeSaleRow
+                onPress={onOpenLifetimeSale}
+                disabled={isPurchasing || isRestoring}
+              />
+            ) : (
+              <View
+                style={[
+                  s.upsellCard,
+                  { backgroundColor: colors.cardBg, borderColor: colors.primary },
+                ]}
+              >
+                <View style={s.upsellCardRow}>
+                  <Text style={[s.upsellPlanName, { color: colors.text }]}>
+                    {I18n.t('pro.lifetime')}
+                  </Text>
+                  <Text style={[s.upsellPrice, { color: colors.primary }]}>
+                    {lifetimePackage.localizedPriceString}
+                  </Text>
+                </View>
+                <Text style={[s.upsellPlanDesc, { color: colors.textMuted }]}>
+                  {I18n.t('pro.lifetime_desc')}
                 </Text>
               </View>
-              <Text style={[s.upsellPlanDesc, { color: colors.textMuted }]}>
-                {I18n.t('pro.lifetime_desc')}
-              </Text>
-            </View>
+            )}
 
             <PaywallFaq
               keys={LIFETIME_UPGRADE_FAQ_KEYS}
@@ -1321,7 +1295,11 @@ export function ProPaywallScreen({
             </Text>
 
             <Button
-              onPress={() => void handlePurchasePackage(lifetimePackage)}
+              onPress={
+                saleReplacesLifetime
+                  ? onOpenLifetimeSale
+                  : () => void handlePurchasePackage(lifetimePackage)
+              }
               disabled={isPurchasing}
               variant="warm"
               size="default"
@@ -1434,7 +1412,6 @@ export function ProPaywallScreen({
                 <LifetimeSaleRow
                   onPress={onOpenLifetimeSale}
                   disabled={isPurchasing || isRestoring}
-                  colors={colors}
                 />
               ) : null}
             </View>
@@ -1666,45 +1643,6 @@ function PlanRow({
           </View>
         ) : null}
       </View>
-    </Pressable>
-  );
-}
-
-/** In Lifetime's place: its regular price would contradict the sale. */
-function LifetimeSaleRow({
-  onPress,
-  disabled,
-  colors,
-}: {
-  onPress?: () => void;
-  disabled: boolean;
-  colors: PaywallColors;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      className={cn(
-        'flex-row items-center gap-3 rounded-[20px] border border-border/50 bg-card px-4 py-4 active:opacity-90',
-        disabled && 'opacity-60',
-      )}
-    >
-      {/* Lines up with the plans' radio buttons and chicks above. */}
-      <View className="w-6 items-center">
-        <Gift size={20} color={colors.primary} />
-      </View>
-      <Mascot size={40} name="premium-lifetime" />
-      <View className="flex-1 gap-1">
-        <Text className="text-base font-extrabold text-foreground">
-          {I18n.t('pro.lifetime')} · {I18n.t('pro.lifetime_sale_title')}
-        </Text>
-        <Text className="text-xs font-medium text-muted-foreground">
-          {I18n.t('pro.lifetime_sale_ends', { date: formatMonthDayLong(lifetimeSaleLastDay()) })}
-        </Text>
-      </View>
-      <ChevronRight size={20} color={colors.textMuted} />
     </Pressable>
   );
 }

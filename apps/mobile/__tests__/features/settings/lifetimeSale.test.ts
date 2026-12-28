@@ -5,13 +5,31 @@ import {
   LIFETIME_SALE,
   lifetimeSaleLastDay,
 } from '~/features/settings/lib/lifetimeSale';
-import type { RevenueCatOffering } from '~/services/revenueCat.shared';
+import type { RevenueCatCustomerState, RevenueCatOffering } from '~/services/revenueCat.shared';
 
 const DURING = new Date(2026, 11, 30, 12);
-const neverPurchased = {
+const neverPurchased: RevenueCatCustomerState = {
   activatedAt: null,
+  activeProductIdentifier: null,
+  expirationDate: null,
+  periodType: null,
   latestPurchaseDate: null,
   hasRenewingSubscription: false,
+};
+const subscriber: RevenueCatCustomerState = {
+  activatedAt: '2026-12-28T00:00:00Z',
+  activeProductIdentifier: 'annual',
+  expirationDate: '2099-01-01T00:00:00Z',
+  latestPurchaseDate: '2026-12-28T00:00:00Z',
+  hasRenewingSubscription: true,
+  periodType: 'normal',
+};
+const lapsed: RevenueCatCustomerState = {
+  ...subscriber,
+  activeProductIdentifier: null,
+  expirationDate: '2026-12-29T00:00:00Z',
+  hasRenewingSubscription: false,
+  periodType: null,
 };
 const member = {
   isPro: false,
@@ -40,6 +58,16 @@ describe('isEligibleForLifetimeSale', () => {
     expect(isEligibleForLifetimeSale(member)).toBe(true);
   });
 
+  it.each([
+    ['a free trial', true, { ...subscriber, periodType: 'trial' as const }],
+    ['a monthly plan', true, { ...subscriber, activeProductIdentifier: 'monthly' }],
+    ['an annual plan', true, subscriber],
+    ['a cancelled plan still running', true, { ...subscriber, hasRenewingSubscription: false }],
+    ['a trial or plan that ended', false, lapsed],
+  ])('keeps it for %s', (_label, isPro, customerState) => {
+    expect(isEligibleForLifetimeSale({ ...member, isPro, customerState })).toBe(true);
+  });
+
   it('needs the full 60 days', () => {
     const installed = (days: number) =>
       new Date(DURING.getTime() - days * 24 * 60 * 60 * 1000).toISOString();
@@ -63,16 +91,15 @@ describe('isEligibleForLifetimeSale', () => {
   });
 
   it.each([
-    ['Pro', { isPro: true }],
+    ['Pro through the account', { isPro: true }],
+    ['Pro through the account after a plan ended', { isPro: true, customerState: lapsed }],
+    ['a Lifetime owner', { isPro: true, customerState: { ...subscriber, expirationDate: null } }],
+    ['a refunded Lifetime', { customerState: { ...lapsed, expirationDate: null } }],
     ['a status not known yet', { isStatusKnown: false }],
     ['an unfinished onboarding', { onboardingCompleted: false }],
     ['a failed status read', { customerState: null }],
     [
-      'a past trial or purchase',
-      { customerState: { ...neverPurchased, latestPurchaseDate: '2026-10-01T00:00:00Z' } },
-    ],
-    [
-      'a renewing subscription',
+      'a renewing subscription without Pro',
       { customerState: { ...neverPurchased, hasRenewingSubscription: true } },
     ],
     ['no install date', { firstAppOpen: null }],

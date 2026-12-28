@@ -17,7 +17,10 @@ import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { reportError } from '~/services/errorReporting';
-import { isRevenueCatCustomerStateActive } from '~/services/revenueCat';
+import {
+  isRevenueCatCustomerStateActive,
+  isRevenueCatCustomerStateSubscriber,
+} from '~/services/revenueCat';
 import { recordProPurchase } from '~/services/reviewPrompt';
 import { darkenColor } from '~/utils/color';
 import { FONT } from '~/utils/fonts';
@@ -30,6 +33,7 @@ import {
   type LifetimeSaleOffer,
 } from '../lib/lifetimeSale';
 import { buildPurchaseAnalytics } from '../lib/paywallAnalytics';
+import { promptToCancelRedundantSubscription } from '../lib/redundantSubscription';
 import { loadLifetimeSaleOffer } from '../lifetimeSale';
 import { markPaywallShown } from '../paywallReprompt';
 
@@ -56,6 +60,10 @@ export function LifetimeSaleScreen({
   const { settings } = useApp();
   const appUserId = settings.appUserId ?? null;
   const { isPro, isStatusKnown, customerState, purchasePackage, restorePurchases } = usePro();
+  const isSubscriber = isRevenueCatCustomerStateSubscriber(customerState);
+  const [openedAsPro] = useState(isPro);
+  // Someone who came with a subscription can still move to Lifetime.
+  const nothingToSell = isPro && !(openedAsPro && isSubscriber);
   // The same in light and dark: white text and paper need the deeper accent.
   const accent = getThemePalette(useThemeColor(), 'light').primary;
   // The iPhone Duo's clock sits in a strip beside the screen, on the app's own
@@ -79,11 +87,11 @@ export function LifetimeSaleScreen({
     closeScreen();
   }, [closeScreen]);
 
-  // Pro arrived some other way (a pending payment, another phone, the account):
-  // nothing is left to sell. A purchase or restore under way closes it itself.
+  // Pro arrived some other way (a pending payment, another phone, the account).
+  // A purchase or restore under way closes it itself.
   useEffect(() => {
-    if (isPro && busy === null) onClose();
-  }, [busy, isPro, onClose]);
+    if (nothingToSell && busy === null) onClose();
+  }, [busy, nothingToSell, onClose]);
 
   useEffect(() => {
     void trackEvent(AnalyticsEvents.PRO_PAYWALL_VIEWED, { source, variant: VARIANT });
@@ -125,7 +133,7 @@ export function LifetimeSaleScreen({
   }, []);
 
   const buy = useCallback(() => {
-    if (!offer || isPro || !isStatusKnown) return;
+    if (!offer || nothingToSell || !isStatusKnown) return;
     // Left open past the last day.
     if (!isLifetimeSaleOpen(new Date())) {
       onUnavailableRef.current();
@@ -143,7 +151,8 @@ export function LifetimeSaleScreen({
       if (result.reason === 'restored_owned_product') {
         void trackEvent(AnalyticsEvents.PRO_RESTORE_COMPLETED, { source, found: true });
         onClose();
-        Alert.alert(I18n.t('pro.restore_success'));
+        if (isSubscriber) promptToCancelRedundantSubscription();
+        else Alert.alert(I18n.t('pro.restore_success'));
       } else if (result.status === 'success') {
         void trackEvent(AnalyticsEvents.PRO_PURCHASE_COMPLETED, {
           ...analytics,
@@ -152,6 +161,8 @@ export function LifetimeSaleScreen({
         recordProPurchase();
         requestCloudSyncPrompt();
         onClose();
+        // The old subscription keeps renewing until they cancel it.
+        if (isSubscriber) promptToCancelRedundantSubscription();
       } else if (result.status === 'pending') {
         void trackEvent(AnalyticsEvents.PRO_PURCHASE_PENDING, analytics);
         Alert.alert(
@@ -176,7 +187,17 @@ export function LifetimeSaleScreen({
         );
       }
     });
-  }, [customerState, isPro, isStatusKnown, offer, onClose, purchasePackage, run, source]);
+  }, [
+    customerState,
+    isStatusKnown,
+    isSubscriber,
+    nothingToSell,
+    offer,
+    onClose,
+    purchasePackage,
+    run,
+    source,
+  ]);
 
   const restore = useCallback(() => {
     void run('restore', async () => {
@@ -201,8 +222,8 @@ export function LifetimeSaleScreen({
     });
   }, [onClose, restorePurchases, run, source]);
 
-  // Until Pro status is known, a Pro member could buy on top of it.
-  const canBuy = !!offer && isStatusKnown && !isPro && busy === null;
+  // Until Pro status is known, a Lifetime owner could buy on top of it.
+  const canBuy = !!offer && isStatusKnown && !nothingToSell && busy === null;
   const ground = [darkenColor(accent, 0.06), darkenColor(accent, 0.42)] as const;
 
   return (
