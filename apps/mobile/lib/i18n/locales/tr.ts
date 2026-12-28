@@ -186,6 +186,21 @@ const tr = {
       'Bu kur önceki kurlardan farklı olabilir. Hesaplar, kayıtlar ve bütçeler ilk tutarlarını ve para birimlerini koruyacak.',
   },
   news: {
+    widgets_your_way: {
+      title: 'Yeni widget’lar, senin tarzında',
+      more: {
+        title: 'Bir sürü yeni widget',
+        body: 'Bugünkü harcamanı, sıradaki faturanı veya birikim hedefini bir bakışta gör. Seçebileceğin {{count}} widget var, {{free}} tanesi ücretsiz.',
+      },
+      quickAdd: {
+        title: 'Kategorilerin tek dokunuşta',
+        body: 'Geniş Hızlı giriş widget’ı kendi kategorilerini gösterir. Birine dokun, gider doğrudan o kategoriye eklensin.',
+      },
+      customize: {
+        title: 'Kendine göre ayarla',
+        body: 'Renk, açık veya koyu görünüm ve Hızlı giriş kategorilerini seç ya da tutarları gizle. Hepsi Ayarlar > Widget’lar bölümünde.',
+      },
+    },
     money_in_one_tab: {
       title: 'Tüm paran için tek sekme',
       oneTab: {
@@ -667,6 +682,7 @@ const tr = {
       open_receipts: 'Fişler’i aç',
       open_investments: 'Yatırımlar sayfasını aç',
       open_notifications: 'Bildirimler sayfasını aç',
+      open_widgets: 'Widget’ları özelleştir',
       open_share_earn: 'Pro’yu ücretsiz al',
       open_quick_entry_settings: 'Hızlı Giriş ayarlarını aç',
       open_auto_log: 'Otomasyonları kur',

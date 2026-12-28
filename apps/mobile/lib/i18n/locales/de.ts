@@ -188,6 +188,21 @@ const de = {
       'Dieser Kurs kann von den ursprünglichen Kursen abweichen. Konten, Buchungen und Budgets behalten ihre Beträge und Währungen.',
   },
   news: {
+    widgets_your_way: {
+      title: 'Neue Widgets, ganz nach dir',
+      more: {
+        title: 'Viele neue Widgets',
+        body: 'Sieh auf einen Blick, was du heute ausgegeben hast, welche Rechnung als Nächstes kommt oder wie weit dein Sparziel ist. Du hast die Wahl aus {{count}} Widgets, {{free}} davon sind kostenlos.',
+      },
+      quickAdd: {
+        title: 'Deine Kategorien, ein Tipp genügt',
+        body: 'Die breite Schnelleingabe zeigt deine eigenen Kategorien. Tippe auf eine, und die Ausgabe ist schon richtig einsortiert.',
+      },
+      customize: {
+        title: 'Gestalte sie, wie du magst',
+        body: 'Wähle eine Farbe, hell oder dunkel und die Kategorien der Schnelleingabe, oder blende deine Beträge aus. Alles unter Einstellungen > Widgets.',
+      },
+    },
     money_in_one_tab: {
       title: 'Ein Tab für alle deine Finanzen',
       oneTab: {
@@ -669,6 +684,7 @@ const de = {
       open_receipts: 'Belege öffnen',
       open_investments: 'Anlagen öffnen',
       open_notifications: 'Benachrichtigungen öffnen',
+      open_widgets: 'Widgets anpassen',
       open_share_earn: 'Pro gratis sichern',
       open_quick_entry_settings: 'Schnelleingabe-Einstellungen öffnen',
       open_auto_log: 'Automatisierungen einrichten',

@@ -127,6 +127,7 @@ import { MascotsShowcase } from './MascotsShowcase';
 import { BarDefaultShowcase, MoneyOrderShowcase, MoneyTabShowcase } from './MoneyInOneTabShowcases';
 import { MonthCycleShowcase } from './MonthCycleShowcase';
 import { MultiCurrencyShowcase } from './MultiCurrencyShowcase';
+import { CustomizeWidgetsShowcase, NewWidgetsShowcase } from './NewWidgetsShowcases';
 import { ReceiptSplitShowcase } from './ReceiptSplitShowcase';
 import { RecurringForecastShowcase } from './RecurringForecastShowcase';
 import { RedesignShowcase } from './RedesignShowcase';
@@ -218,6 +219,8 @@ export interface FeatureAnnouncementCtaHandlers {
   onOpenReceipts?: () => void;
   /** Open Settings > Notifications, where card bill reminders are set. */
   onOpenNotifications?: () => void;
+  /** Open Settings > Widgets, where their look and content are chosen. */
+  onOpenWidgets?: () => void;
 }
 
 interface FeatureAnnouncementModalProps extends FeatureAnnouncementCtaHandlers {
@@ -262,6 +265,8 @@ function visualToKind(visual: FeatureAnnouncementPage['visual']): WidgetShowcase
       return 'savings';
     case 'savingsHistory':
       return 'savingsHistory';
+    case 'quickCategories':
+      return 'quickCategories';
     case 'monthly':
     default:
       return 'monthly';
@@ -303,6 +308,7 @@ export function FeatureAnnouncementModal({
   onOpenMcp,
   onOpenReceipts,
   onOpenNotifications,
+  onOpenWidgets,
 }: FeatureAnnouncementModalProps) {
   const colors = useThemeColors();
   const { settings, paymentAlertPrefs } = useApp();
@@ -398,6 +404,7 @@ export function FeatureAnnouncementModal({
     openMcp: onOpenMcp,
     openReceipts: onOpenReceipts,
     openNotifications: onOpenNotifications,
+    openWidgets: onOpenWidgets,
     // Pages of the Accounts tab, reached through its bridge.
     openInvestments: () => requestOpenMoneyPage('investments'),
     openBudget: () => requestOpenMoneyPage('budget'),
@@ -567,7 +574,11 @@ export function FeatureAnnouncementModal({
                 </View>
               ) : null}
               <View style={styles.showcaseSlot}>
-                {page.visual === 'recurringCalendar' ? (
+                {page.visual === 'newWidgets' ? (
+                  <NewWidgetsShowcase width={showcaseWidth} />
+                ) : page.visual === 'customizeWidgets' ? (
+                  <CustomizeWidgetsShowcase width={showcaseWidth} />
+                ) : page.visual === 'recurringCalendar' ? (
                   <RecurringCalendarShowcase width={showcaseWidth} />
                 ) : page.visual === 'paymentCard' ? (
                   <PaymentCardShowcase

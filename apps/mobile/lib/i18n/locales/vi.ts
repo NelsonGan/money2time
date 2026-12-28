@@ -185,6 +185,21 @@ const vi = {
       'Tỷ giá này có thể khác với tỷ giá ban đầu. Tài khoản, giao dịch và ngân sách giữ nguyên số tiền và loại tiền.',
   },
   news: {
+    widgets_your_way: {
+      title: 'Tiện ích mới, theo ý bạn',
+      more: {
+        title: 'Thật nhiều tiện ích mới',
+        body: 'Xem nhanh chi tiêu hôm nay, hóa đơn sắp tới hoặc mục tiêu tiết kiệm của bạn. Có {{count}} tiện ích để chọn, trong đó {{free}} tiện ích miễn phí.',
+      },
+      quickAdd: {
+        title: 'Danh mục của bạn, chỉ một chạm',
+        body: 'Tiện ích Thêm nhanh cỡ rộng hiển thị các danh mục của riêng bạn. Chạm vào một danh mục, khoản chi sẽ vào đúng chỗ.',
+      },
+      customize: {
+        title: 'Tùy chỉnh theo ý bạn',
+        body: 'Chọn màu, sáng hoặc tối và các danh mục trên Thêm nhanh, hoặc ẩn số tiền. Tất cả nằm trong Cài đặt > Tiện ích.',
+      },
+    },
     money_in_one_tab: {
       title: 'Một thẻ cho mọi khoản tiền',
       oneTab: {
@@ -666,6 +681,7 @@ const vi = {
       open_receipts: 'Mở Biên lai',
       open_investments: 'Mở Đầu tư',
       open_notifications: 'Mở Thông báo',
+      open_widgets: 'Tùy chỉnh tiện ích',
       open_share_earn: 'Nhận Pro miễn phí',
       open_quick_entry_settings: 'Mở cài đặt Nhập nhanh',
       open_auto_log: 'Thiết lập tự động hóa',

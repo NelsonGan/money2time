@@ -46,8 +46,47 @@ describe('feature announcement state', () => {
     storage.clear();
   });
 
-  it('announces the pages of the Accounts tab, their order and the bottom bar on both platforms', () => {
+  it('announces the new widgets and their settings on both platforms', () => {
     const latest = getLatestFeatureAnnouncement()!;
+    expect(latest).toMatchObject({
+      id: 'widgets_your_way_2026_12',
+      i18nKey: 'widgets_your_way',
+      announcementNumber: 35,
+      pages: [
+        { key: 'more', visual: 'newWidgets' },
+        { key: 'quickAdd', visual: 'quickCategories' },
+        { key: 'customize', visual: 'customizeWidgets', cta: 'openWidgets' },
+      ],
+    });
+    expect(latest.requiresCapability).toBeUndefined();
+    expect(announcementPagesForPlatform(latest, 'ios')).toHaveLength(3);
+    expect(announcementPagesForPlatform(latest, 'android')).toHaveLength(3);
+  });
+
+  it('uses the real feature labels in every language for announcement 35', () => {
+    for (const locale of SUPPORTED_LOCALE_FILES) {
+      const { news, nav, widgets } = loadLocale(locale);
+      const { more, quickAdd, customize } = news.widgets_your_way;
+      const expectNames = (text: string, names: string[]) => {
+        for (const name of names) {
+          expect([locale, text]).toEqual([locale, expect.stringContaining(name)]);
+        }
+      };
+      expectNames(more.body, ['{{count}}', '{{free}}']);
+      expectNames(quickAdd.body, [widgets.quick_add]);
+      expectNames(customize.body, [
+        `${nav.tab_settings} > ${widgets.settings_title}`,
+        widgets.quick_add,
+      ]);
+      expect([locale, JSON.stringify(news.widgets_your_way)]).toEqual([
+        locale,
+        expect.not.stringMatching(/[–—]/),
+      ]);
+    }
+  });
+
+  it('announces the pages of the Accounts tab, their order and the bottom bar on both platforms', () => {
+    const latest = getFeatureAnnouncementById('money_in_one_tab_2026_12')!;
     expect(latest).toMatchObject({
       id: 'money_in_one_tab_2026_12',
       i18nKey: 'money_in_one_tab',

@@ -187,6 +187,21 @@ const nl = {
       'Deze koers kan afwijken van de oorspronkelijke koersen. Rekeningen, transacties en budgetten behouden hun bedragen en valuta.',
   },
   news: {
+    widgets_your_way: {
+      title: 'Nieuwe widgets, op jouw manier',
+      more: {
+        title: 'Volop nieuwe widgets',
+        body: 'Zie in één oogopslag wat je vandaag uitgeeft, je volgende rekening of je spaardoel. Je kiest uit {{count}} widgets, waarvan {{free}} gratis.',
+      },
+      quickAdd: {
+        title: 'Je categorieën, één tik ver',
+        body: 'De brede widget Snelle invoer toont je eigen categorieën. Tik er een aan en de uitgave staat meteen goed.',
+      },
+      customize: {
+        title: 'Maak ze van jou',
+        body: 'Kies een kleur, licht of donker en de categorieën in Snelle invoer, of verberg je bedragen. Je vindt alles in Instellingen > Widgets.',
+      },
+    },
     money_in_one_tab: {
       title: 'Eén tab voor al je geld',
       oneTab: {
@@ -668,6 +683,7 @@ const nl = {
       open_receipts: 'Bonnen openen',
       open_investments: 'Beleggingen openen',
       open_notifications: 'Meldingen openen',
+      open_widgets: 'Widgets aanpassen',
       open_share_earn: 'Pro gratis krijgen',
       open_quick_entry_settings: 'Instellingen voor Snelle invoer openen',
       open_auto_log: 'Automatiseringen instellen',

@@ -184,6 +184,21 @@ const id = {
       'Kurs ini mungkin berbeda dari kurs awal. Jumlah dan mata uang asli rekening, transaksi, dan anggaran tetap sama.',
   },
   news: {
+    widgets_your_way: {
+      title: 'Widget baru, sesuai selera Anda',
+      more: {
+        title: 'Banyak widget baru',
+        body: 'Lihat pengeluaran hari ini, tagihan berikutnya, atau target tabungan Anda sekilas. Ada {{count}} widget untuk dipilih, {{free}} di antaranya gratis.',
+      },
+      quickAdd: {
+        title: 'Kategori Anda, sekali ketuk',
+        body: 'Widget Tambah cepat yang lebar menampilkan kategori Anda sendiri. Ketuk salah satunya, dan pengeluaran langsung masuk ke kategori itu.',
+      },
+      customize: {
+        title: 'Atur sesuka Anda',
+        body: 'Pilih warna, terang atau gelap, dan kategori di Tambah cepat, atau sembunyikan jumlah. Semuanya ada di Pengaturan > Widget.',
+      },
+    },
     money_in_one_tab: {
       title: 'Satu tab untuk semua keuangan Anda',
       oneTab: {
@@ -665,6 +680,7 @@ const id = {
       open_receipts: 'Buka Struk',
       open_investments: 'Buka Investasi',
       open_notifications: 'Buka Notifikasi',
+      open_widgets: 'Sesuaikan widget',
       open_share_earn: 'Dapatkan Pro gratis',
       open_quick_entry_settings: 'Buka pengaturan Entri Cepat',
       open_auto_log: 'Atur otomatisasi',

@@ -186,6 +186,21 @@ const pt = {
       'Esta taxa pode ser diferente das taxas originais. Contas, transações e orçamentos manterão os valores e moedas originais.',
   },
   news: {
+    widgets_your_way: {
+      title: 'Novos widgets, do seu jeito',
+      more: {
+        title: 'Muitos widgets novos',
+        body: 'Veja num relance os gastos de hoje, a próxima conta ou a sua meta de economia. São {{count}} widgets para escolher, {{free}} deles grátis.',
+      },
+      quickAdd: {
+        title: 'Suas categorias a um toque',
+        body: 'O widget largo Entrada rápida mostra as suas próprias categorias. Toque em uma e a despesa já fica no lugar certo.',
+      },
+      customize: {
+        title: 'Deixe com a sua cara',
+        body: 'Escolha uma cor, claro ou escuro e as categorias da Entrada rápida, ou oculte os valores. Está tudo em Configurações > Widgets.',
+      },
+    },
     money_in_one_tab: {
       title: 'Uma aba para todo o seu dinheiro',
       oneTab: {
@@ -667,6 +682,7 @@ const pt = {
       open_receipts: 'Abrir Recibos',
       open_investments: 'Abrir Investimentos',
       open_notifications: 'Abrir Notificações',
+      open_widgets: 'Personalizar widgets',
       open_share_earn: 'Ganhe o Pro grátis',
       open_quick_entry_settings: 'Abrir configurações de Lançamento rápido',
       open_auto_log: 'Configurar automações',

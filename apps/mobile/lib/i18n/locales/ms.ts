@@ -185,6 +185,21 @@ const ms = {
       'Kadar ini mungkin berbeza daripada kadar asal. Amaun dan mata wang asal akaun, transaksi dan bajet dikekalkan.',
   },
   news: {
+    widgets_your_way: {
+      title: 'Widget baharu, ikut cara anda',
+      more: {
+        title: 'Banyak widget baharu',
+        body: 'Lihat perbelanjaan hari ini, bil seterusnya atau matlamat simpanan anda sepintas lalu. Ada {{count}} widget untuk dipilih, {{free}} daripadanya percuma.',
+      },
+      quickAdd: {
+        title: 'Kategori anda, sekali ketik',
+        body: 'Widget Tambah cepat yang lebar memaparkan kategori anda sendiri. Ketik satu, dan perbelanjaan terus masuk ke kategori itu.',
+      },
+      customize: {
+        title: 'Ubah ikut cita rasa anda',
+        body: 'Pilih warna, cerah atau gelap, dan kategori pada Tambah cepat, atau sembunyikan jumlah. Semuanya ada di Tetapan > Widget.',
+      },
+    },
     money_in_one_tab: {
       title: 'Satu tab untuk semua wang anda',
       oneTab: {
@@ -666,6 +681,7 @@ const ms = {
       open_receipts: 'Buka Resit',
       open_investments: 'Buka Pelaburan',
       open_notifications: 'Buka Pemberitahuan',
+      open_widgets: 'Ubah suai widget',
       open_share_earn: 'Dapatkan Pro percuma',
       open_quick_entry_settings: 'Buka tetapan Kemasukan Pantas',
       open_auto_log: 'Sediakan automasi',

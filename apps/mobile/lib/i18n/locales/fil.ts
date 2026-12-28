@@ -186,6 +186,21 @@ const fil = {
       'Maaaring iba ang rate na ito sa mga dating rate. Mananatili ang halaga at pera ng mga account, tala at badyet.',
   },
   news: {
+    widgets_your_way: {
+      title: 'Mga bagong widget, ayon sa gusto mo',
+      more: {
+        title: 'Maraming bagong widget',
+        body: 'Tingnan agad ang gastos mo ngayon, ang susunod na bayarin o ang goal mo sa pag-iipon. May {{count}} widget na mapagpipilian, at libre ang {{free}} sa mga ito.',
+      },
+      quickAdd: {
+        title: 'Mga kategorya mo, isang tap lang',
+        body: 'Ipinapakita ng malapad na Idagdag agad ang sarili mong mga kategorya. I-tap ang isa at nakalagay na roon ang gastos.',
+      },
+      customize: {
+        title: 'Gawin itong sa iyo',
+        body: 'Pumili ng kulay, light o dark, at mga kategorya sa Idagdag agad, o itago ang mga halaga. Nasa Mga setting > Mga widget ang lahat.',
+      },
+    },
     money_in_one_tab: {
       title: 'Isang tab para sa lahat ng pera mo',
       oneTab: {
@@ -667,6 +682,7 @@ const fil = {
       open_receipts: 'Buksan ang Mga Resibo',
       open_investments: 'Buksan ang Mga investment',
       open_notifications: 'Buksan ang Mga notification',
+      open_widgets: 'I-customize ang mga widget',
       open_share_earn: 'Kunin ang Pro nang libre',
       open_quick_entry_settings: 'Buksan ang mga setting ng Mabilis na paglagay',
       open_auto_log: 'I-set up ang mga automation',

@@ -187,6 +187,21 @@ const sv = {
       'Den här kursen kan skilja sig från de ursprungliga kurserna. Konton, poster och budgetar behåller sina belopp och valutor.',
   },
   news: {
+    widgets_your_way: {
+      title: 'Nya widgetar på ditt sätt',
+      more: {
+        title: 'Massor av nya widgetar',
+        body: 'Se dagens utgifter, nästa räkning eller ditt sparmål med en blick. Det finns {{count}} widgetar att välja på, och {{free}} av dem är gratis.',
+      },
+      quickAdd: {
+        title: 'Dina kategorier med ett tryck',
+        body: 'Den breda Snabbinmatning visar dina egna kategorier. Tryck på en, så hamnar utgiften rätt direkt.',
+      },
+      customize: {
+        title: 'Gör dem till dina egna',
+        body: 'Välj färg, ljust eller mörkt och kategorierna i Snabbinmatning, eller dölj dina belopp. Allt finns i Inställningar > Widgetar.',
+      },
+    },
     money_in_one_tab: {
       title: 'En flik för all din ekonomi',
       oneTab: {
@@ -668,6 +683,7 @@ const sv = {
       open_receipts: 'Öppna Kvitton',
       open_investments: 'Öppna Investeringar',
       open_notifications: 'Öppna Notiser',
+      open_widgets: 'Anpassa widgetar',
       open_share_earn: 'Få Pro gratis',
       open_quick_entry_settings: 'Öppna inställningar för Snabbinmatning',
       open_auto_log: 'Ställ in automatiseringar',

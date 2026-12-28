@@ -158,6 +158,21 @@ const zhHant = {
     },
   },
   news: {
+    widgets_your_way: {
+      title: '全新小元件，隨你搭配',
+      more: {
+        title: '多款全新小元件',
+        body: '今天的支出、下一筆帳單、儲蓄目標，一眼就能看到。共有 {{count}} 款小元件可選，其中 {{free}} 款免費。',
+      },
+      quickAdd: {
+        title: '你的類別，一點就記',
+        body: '寬版「快速新增」會顯示你自己的類別。點一下，支出就直接記在該類別。',
+      },
+      customize: {
+        title: '換成你喜歡的樣子',
+        body: '選擇顏色、淺色或深色，以及「快速新增」上的類別，也可以隱藏金額。全部都在「設定 > 小元件」。',
+      },
+    },
     money_in_one_tab: {
       title: '一個分頁管理所有資金',
       oneTab: {
@@ -639,6 +654,7 @@ const zhHant = {
       open_receipts: '開啟收據',
       open_investments: '開啟投資',
       open_notifications: '開啟通知',
+      open_widgets: '自訂小元件',
       open_share_earn: '免費取得 Pro',
       open_quick_entry_settings: '開啟快速記帳設定',
       open_auto_log: '設定自動化',

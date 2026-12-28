@@ -186,6 +186,21 @@ const ja = {
       'このレートは当時のレートと異なることがあります。口座、取引、予算の元の金額と通貨は変わりません。',
   },
   news: {
+    widgets_your_way: {
+      title: '新しいウィジェットを、あなた好みに',
+      more: {
+        title: '新しいウィジェットが続々',
+        body: '今日の支出、次の請求、貯金の目標がひと目でわかります。ウィジェットは全{{count}}種類、うち{{free}}種類は無料です。',
+      },
+      quickAdd: {
+        title: 'カテゴリをワンタップで',
+        body: '横長の「クイック入力」には、自分のカテゴリが並びます。タップすれば、そのカテゴリで支出を入力できます。',
+      },
+      customize: {
+        title: '自分好みに',
+        body: '色、ライトかダーク、「クイック入力」のカテゴリを選んだり、金額を隠したりできます。すべて「設定 > ウィジェット」にあります。',
+      },
+    },
     money_in_one_tab: {
       title: 'お金のことをひとつのタブに',
       oneTab: {
@@ -667,6 +682,7 @@ const ja = {
       open_receipts: 'レシートを開く',
       open_investments: '投資を開く',
       open_notifications: '通知を開く',
+      open_widgets: 'ウィジェットを設定',
       open_share_earn: 'Proを無料で手に入れる',
       open_quick_entry_settings: 'クイック入力の設定を開く',
       open_auto_log: '自動化を設定',

@@ -184,6 +184,21 @@ const ko = {
       '이 환율은 당시 환율과 다를 수 있습니다. 계좌, 거래 및 예산의 원래 금액과 통화는 유지됩니다.',
   },
   news: {
+    widgets_your_way: {
+      title: '내 취향대로 쓰는 새 위젯',
+      more: {
+        title: '새 위젯이 가득',
+        body: '오늘 지출, 다음 청구, 저축 목표를 한눈에 확인하세요. 위젯은 모두 {{count}}가지이고, 그중 {{free}}가지는 무료예요.',
+      },
+      quickAdd: {
+        title: '내 카테고리를 탭 한 번에',
+        body: '넓은 빠른 입력 위젯에 내 카테고리가 표시돼요. 하나를 탭하면 그 카테고리로 바로 지출을 추가할 수 있어요.',
+      },
+      customize: {
+        title: '내 마음대로 꾸미기',
+        body: '색상, 라이트나 다크, 빠른 입력의 카테고리를 고르거나 금액을 숨기세요. 모두 설정 > 위젯에 있어요.',
+      },
+    },
     money_in_one_tab: {
       title: '모든 돈 관리를 탭 하나에서',
       oneTab: {
@@ -665,6 +680,7 @@ const ko = {
       open_receipts: '영수증 열기',
       open_investments: '투자 열기',
       open_notifications: '알림 열기',
+      open_widgets: '위젯 꾸미기',
       open_share_earn: 'Pro 무료로 받기',
       open_quick_entry_settings: '빠른 입력 설정 열기',
       open_auto_log: '자동화 설정하기',

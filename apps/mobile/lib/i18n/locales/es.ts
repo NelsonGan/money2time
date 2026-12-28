@@ -187,6 +187,21 @@ const es = {
       'Este tipo de cambio puede ser distinto al original. Las cuentas, los movimientos y los presupuestos conservarán sus importes y monedas.',
   },
   news: {
+    widgets_your_way: {
+      title: 'Nuevos widgets, a tu manera',
+      more: {
+        title: 'Muchos widgets nuevos',
+        body: 'Mira de un vistazo lo que has gastado hoy, tu próxima factura o tu meta de ahorro. Hay {{count}} widgets para elegir, {{free}} de ellos gratis.',
+      },
+      quickAdd: {
+        title: 'Tus categorías, a un toque',
+        body: 'El widget ancho de Entrada rápida muestra tus propias categorías. Toca una y el gasto ya queda clasificado.',
+      },
+      customize: {
+        title: 'Hazlos tuyos',
+        body: 'Elige un color, claro u oscuro y las categorías de Entrada rápida, u oculta tus importes. Todo está en Ajustes > Widgets.',
+      },
+    },
     money_in_one_tab: {
       title: 'Una pestaña para todo tu dinero',
       oneTab: {
@@ -668,6 +683,7 @@ const es = {
       open_receipts: 'Abrir Recibos',
       open_investments: 'Abrir Inversiones',
       open_notifications: 'Abrir Notificaciones',
+      open_widgets: 'Personalizar widgets',
       open_share_earn: 'Consigue Pro gratis',
       open_quick_entry_settings: 'Abrir ajustes de Entrada rápida',
       open_auto_log: 'Configurar automatizaciones',

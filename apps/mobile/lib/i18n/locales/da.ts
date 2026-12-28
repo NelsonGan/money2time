@@ -186,6 +186,21 @@ const da = {
       'Denne kurs kan afvige fra de oprindelige kurser. Konti, poster og budgetter beholder deres beløb og valuta.',
   },
   news: {
+    widgets_your_way: {
+      title: 'Nye widgets på din måde',
+      more: {
+        title: 'Masser af nye widgets',
+        body: 'Se dagens forbrug, din næste regning eller dit opsparingsmål med et blik. Der er {{count}} widgets at vælge imellem, og {{free}} af dem er gratis.',
+      },
+      quickAdd: {
+        title: 'Dine kategorier med ét tryk',
+        body: 'Den brede Hurtig indtastning viser dine egne kategorier. Tryk på en, så er udgiften allerede i den rigtige kategori.',
+      },
+      customize: {
+        title: 'Gør dem til dine egne',
+        body: 'Vælg farve, lys eller mørk og kategorierne i Hurtig indtastning, eller skjul dine beløb. Det hele ligger i Indstillinger > Widgets.',
+      },
+    },
     money_in_one_tab: {
       title: 'Én fane til hele din økonomi',
       oneTab: {
@@ -667,6 +682,7 @@ const da = {
       open_receipts: 'Åbn Kvitteringer',
       open_investments: 'Åbn Investeringer',
       open_notifications: 'Åbn Notifikationer',
+      open_widgets: 'Tilpas widgets',
       open_share_earn: 'Få Pro gratis',
       open_quick_entry_settings: 'Åbn indstillinger for Hurtig indtastning',
       open_auto_log: 'Opsæt automatiseringer',

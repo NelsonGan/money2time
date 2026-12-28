@@ -1,13 +1,16 @@
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Minus, Plus } from 'lucide-react-native';
 import React, { createContext, useContext, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { Text } from '~/components/ui';
+import { CategoryEmoji, SubscriptionLogo, Text } from '~/components/ui';
 import { getThemePalette } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
 import { usePhoneTheme } from '~/context/ThemeContext';
-import { widgetPrefsOf } from '~/services/widgets/prefs';
+import { roomy } from '~/features/taxRelief/components/TaxUi';
+import { changedWidgetPrefs, type WidgetPrefs, widgetPrefsOf } from '~/services/widgets/prefs';
 import {
   buildSampleWidgetSnapshot,
   type Money2TimeWidgetSnapshot,
@@ -21,7 +24,11 @@ export type WidgetShowcaseKind =
   | 'weekly'
   | 'calendar'
   | 'savings'
-  | 'savingsHistory';
+  | 'savingsHistory'
+  | 'quickCategories'
+  | 'today'
+  | 'nextBill'
+  | 'goal';
 
 /** The widgets' own colors, which need not be the app's. */
 const WidgetColors = createContext(getThemePalette('rosewood', 'light'));
@@ -32,6 +39,7 @@ interface WidgetFaceProps {
   markRoom: number;
 }
 
+const FREE: readonly WidgetShowcaseKind[] = ['monthly', 'quickAdd', 'quickCategories'];
 const MEDIUM = 338 / 158;
 const LARGE = 338 / 354;
 const RATIO: Record<WidgetShowcaseKind, number> = {
@@ -41,6 +49,10 @@ const RATIO: Record<WidgetShowcaseKind, number> = {
   calendar: LARGE,
   savings: MEDIUM,
   savingsHistory: LARGE,
+  quickCategories: MEDIUM,
+  today: 1,
+  nextBill: 1,
+  goal: MEDIUM,
 };
 
 /** Fixed sizes, as on the widget itself, which does not follow the text size either. */
@@ -70,7 +82,7 @@ function Label({
         color: color ?? themeColors.textSoft,
       }}
     >
-      {children}
+      {roomy(children)}
     </Text>
   );
 }
@@ -424,6 +436,124 @@ function SavingsHistory({ snapshot: { savingsHistory: data } }: WidgetFaceProps)
   );
 }
 
+/** What the app stores for a picture the snapshot names. */
+const pictureOf = ({ artwork }: Money2TimeWidgetSnapshot, name?: string | null) =>
+  artwork.find((picture) => picture.name === name)?.ref;
+
+/** The hues categories take by their place, as on the widget. */
+const TILE_HUES = ['#E58A7B', '#E9B45C', '#7DB69B', '#86A9D6', '#B197D4', '#D98BAE', '#74B6BE'];
+
+function QuickCategories({ snapshot }: WidgetFaceProps) {
+  const themeColors = useContext(WidgetColors);
+  const tiles = snapshot.quickAddSmall.categories;
+  return (
+    <View style={styles.tiles}>
+      {[tiles.slice(0, 4), tiles.slice(4)].map((row, index) => (
+        <View key={index} style={[styles.row, styles.fill, { gap: 8 }]}>
+          {row.map(({ name, icon }, column) => (
+            <View
+              key={name}
+              style={[
+                styles.tile,
+                { backgroundColor: withColorAlpha(TILE_HUES[index * 4 + column]!, 0.16) },
+              ]}
+            >
+              <CategoryEmoji icon={pictureOf(snapshot, icon)} size={27} />
+              <Label size={11.5} color={themeColors.text}>
+                {name}
+              </Label>
+            </View>
+          ))}
+          {index === 1 ? (
+            <View style={[styles.tile, { backgroundColor: themeColors.primary }]}>
+              <Plus size={24} color={themeColors.background} strokeWidth={3.4} />
+            </View>
+          ) : null}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function Today({ snapshot: { today: data } }: WidgetFaceProps) {
+  const themeColors = useContext(WidgetColors);
+  return (
+    <View style={[styles.pad, styles.apart]}>
+      <Headline label={data.title} figure={data.amountLabel} caption={data.timeLabel} />
+      <View style={{ gap: 6 }}>
+        <View style={[styles.bar, { backgroundColor: themeColors.surfaceMuted }]}>
+          <View
+            style={[
+              styles.bar,
+              { width: `${data.ratio * 100}%`, backgroundColor: themeColors.primary },
+            ]}
+          />
+        </View>
+        <Label size={12}>{data.usualLabel}</Label>
+      </View>
+      <View style={[styles.corner, styles.center, { backgroundColor: themeColors.primary }]}>
+        <Plus size={16} color={themeColors.background} strokeWidth={3.4} />
+      </View>
+    </View>
+  );
+}
+
+function NextBill({ snapshot }: WidgetFaceProps) {
+  const themeColors = useContext(WidgetColors);
+  const bill = snapshot.upcomingBills.next[0];
+  if (!bill) return null;
+  return (
+    <View style={[styles.pad, styles.apart]}>
+      <SubscriptionLogo logoId={pictureOf(snapshot, bill.icon)} size={44} />
+      <View>
+        <Label size={22} color={themeColors.text} isBold>
+          {bill.whenLabel}
+        </Label>
+        <Label size={13}>{bill.name}</Label>
+        <Label size={15} color={themeColors.text} isBold>
+          {bill.amountLabel}
+        </Label>
+      </View>
+    </View>
+  );
+}
+
+function Goal({ snapshot: { goal: data } }: WidgetFaceProps) {
+  return (
+    <View style={styles.fill}>
+      <Image
+        source={require('../../../assets/news/goal-cover-japan.jpg')}
+        style={StyleSheet.absoluteFill}
+        contentFit="cover"
+      />
+      <LinearGradient
+        colors={['transparent', 'rgba(0,0,0,0.6)']}
+        locations={[0.3, 1]}
+        style={StyleSheet.absoluteFill}
+      />
+      <View style={[styles.pad, { justifyContent: 'flex-end', gap: 8 }]}>
+        <View style={[styles.titleRow, { alignItems: 'flex-end' }]}>
+          <View style={{ flexShrink: 1 }}>
+            <Label size={23} color="#FFFFFF" isBold>
+              {data.name}
+            </Label>
+          </View>
+          <View style={{ flexShrink: 1 }}>
+            <Label size={15} color="#FFFFFF" isBold>
+              {data.leftLabel}
+            </Label>
+          </View>
+        </View>
+        <View style={[styles.bar, { backgroundColor: 'rgba(255,255,255,0.34)' }]}>
+          <View
+            style={[styles.bar, { width: `${data.ratio * 100}%`, backgroundColor: '#FFFFFF' }]}
+          />
+        </View>
+      </View>
+    </View>
+  );
+}
+
 const WIDGETS: Record<WidgetShowcaseKind, React.ComponentType<WidgetFaceProps>> = {
   monthly: Monthly,
   quickAdd: QuickAdd,
@@ -431,31 +561,42 @@ const WIDGETS: Record<WidgetShowcaseKind, React.ComponentType<WidgetFaceProps>> 
   calendar: Calendar,
   savings: Savings,
   savingsHistory: SavingsHistory,
+  quickCategories: QuickCategories,
+  today: Today,
+  nextBill: NextBill,
+  goal: Goal,
 };
 
 /**
  * A home screen widget, drawn after the native one in plugins/widgets from the
- * same sample the widget gallery shows: for the announcement about them, and at
+ * same sample the widget gallery shows: for the announcements about them, and at
  * the top of Settings > Widgets.
  */
 export function WidgetShowcase({
   kind,
   width,
   hidePro = false,
+  look,
 }: {
   kind: WidgetShowcaseKind;
   width: number;
   hidePro?: boolean;
+  /** Shown in place of the look the user set. */
+  look?: Partial<Pick<WidgetPrefs, 'theme' | 'color' | 'hideAmounts'>>;
 }) {
-  const { settings } = useApp();
+  const { settings: saved } = useApp();
   const phoneTheme = usePhoneTheme();
+  const settings = useMemo(
+    () => (look ? { ...saved, widgetPrefsJson: changedWidgetPrefs(saved, look) } : saved),
+    [saved, look],
+  );
   const snapshot = useMemo(() => buildSampleWidgetSnapshot(settings), [settings]);
   const { theme, color } = widgetPrefsOf(settings);
   const themeColors = getThemePalette(
     color ?? settings.themeColor,
     theme === 'system' ? phoneTheme : theme,
   );
-  const isPro = !hidePro && kind !== 'monthly' && kind !== 'quickAdd';
+  const isPro = !hidePro && !FREE.includes(kind);
   const Widget = WIDGETS[kind];
 
   // The small widget is a 158pt square on-device; cap it so it doesn't blow up
@@ -514,6 +655,18 @@ const styles = StyleSheet.create({
     paddingVertical: 2.5,
     borderRadius: 999,
     backgroundColor: '#F6B750',
+  },
+  corner: { position: 'absolute', top: 11, right: 11, width: 30, height: 30, borderRadius: 15 },
+  bar: { height: 9, borderRadius: 5 },
+  tiles: { flex: 1, padding: 12, gap: 8 },
+  tile: {
+    flex: 1,
+    minWidth: 0,
+    paddingHorizontal: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+    borderRadius: 15,
   },
   button: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 999 },
   buttonRow: { flexDirection: 'row', gap: 8 },

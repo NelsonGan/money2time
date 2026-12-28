@@ -186,6 +186,21 @@ const nb = {
       'Denne kursen kan avvike fra de opprinnelige kursene. Kontoer, poster og budsjetter beholder beløp og valuta.',
   },
   news: {
+    widgets_your_way: {
+      title: 'Nye widgeter på din måte',
+      more: {
+        title: 'Mange nye widgeter',
+        body: 'Se dagens forbruk, neste regning eller sparemålet ditt med et blikk. Det er {{count}} widgeter å velge mellom, og {{free}} av dem er gratis.',
+      },
+      quickAdd: {
+        title: 'Kategoriene dine med ett trykk',
+        body: 'Den brede Hurtigregistrering viser dine egne kategorier. Trykk på en, så ligger utgiften allerede i riktig kategori.',
+      },
+      customize: {
+        title: 'Gjør dem til dine egne',
+        body: 'Velg farge, lys eller mørk og kategoriene i Hurtigregistrering, eller skjul beløpene. Alt ligger i Innstillinger > Widgeter.',
+      },
+    },
     money_in_one_tab: {
       title: 'Én fane for all økonomien din',
       oneTab: {
@@ -667,6 +682,7 @@ const nb = {
       open_receipts: 'Åpne Kvitteringer',
       open_investments: 'Åpne Investeringer',
       open_notifications: 'Åpne Varsler',
+      open_widgets: 'Tilpass widgeter',
       open_share_earn: 'Få Pro gratis',
       open_quick_entry_settings: 'Åpne innstillinger for Hurtigregistrering',
       open_auto_log: 'Sett opp automatiseringer',

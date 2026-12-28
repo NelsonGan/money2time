@@ -187,6 +187,21 @@ const fr = {
       'Ce taux peut différer des taux d’origine. Les comptes, opérations et budgets gardent leurs montants et devises.',
   },
   news: {
+    widgets_your_way: {
+      title: 'De nouveaux widgets, à votre façon',
+      more: {
+        title: 'Plein de nouveaux widgets',
+        body: "Voyez d'un coup d'œil vos dépenses du jour, votre prochaine facture ou votre objectif d'épargne. Il y a {{count}} widgets au choix, dont {{free}} gratuits.",
+      },
+      quickAdd: {
+        title: 'Vos catégories en un geste',
+        body: 'Le grand widget Saisie rapide affiche vos propres catégories. Touchez-en une et la dépense y est déjà classée.',
+      },
+      customize: {
+        title: 'À vous de les personnaliser',
+        body: 'Choisissez une couleur, clair ou sombre et les catégories de Saisie rapide, ou masquez vos montants. Tout se trouve dans Réglages > Widgets.',
+      },
+    },
     money_in_one_tab: {
       title: 'Un onglet pour toutes vos finances',
       oneTab: {
@@ -668,6 +683,7 @@ const fr = {
       open_receipts: 'Ouvrir Reçus',
       open_investments: 'Ouvrir Placements',
       open_notifications: 'Ouvrir Notifications',
+      open_widgets: 'Personnaliser les widgets',
       open_share_earn: 'Obtenir Pro gratuitement',
       open_quick_entry_settings: 'Ouvrir les réglages de la Saisie rapide',
       open_auto_log: 'Configurer les automatisations',

@@ -162,6 +162,21 @@ const en = {
     },
   },
   news: {
+    widgets_your_way: {
+      title: 'New widgets, your way',
+      more: {
+        title: 'Lots of new widgets',
+        body: "See today's spending, your next bill or your savings goal at a glance. There are {{count}} widgets to choose from, {{free}} of them free.",
+      },
+      quickAdd: {
+        title: 'Your categories, one tap away',
+        body: 'The wide Quick Add shows your own categories. Tap one, and the expense is already filed there.',
+      },
+      customize: {
+        title: 'Make them yours',
+        body: 'Choose a color, light or dark, and the categories on Quick Add, or hide your amounts. It is all in Settings > Widgets.',
+      },
+    },
     money_in_one_tab: {
       title: 'One tab for all your money',
       oneTab: {
@@ -654,6 +669,7 @@ const en = {
       open_receipts: 'Open Receipts',
       open_investments: 'Open Investments',
       open_notifications: 'Open Notifications',
+      open_widgets: 'Customize widgets',
     },
     showcase: {
       account_note_joint: 'Joint household card',

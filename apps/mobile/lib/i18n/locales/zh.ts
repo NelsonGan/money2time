@@ -158,6 +158,21 @@ const zh = {
     },
   },
   news: {
+    widgets_your_way: {
+      title: '全新小组件，随你搭配',
+      more: {
+        title: '多款全新小组件',
+        body: '今天的支出、下一笔账单、储蓄目标，一眼就能看到。共有 {{count}} 款小组件可选，其中 {{free}} 款免费。',
+      },
+      quickAdd: {
+        title: '你的类别，一点就记',
+        body: '宽版“快速添加”会显示你自己的类别。点一下，支出就直接记在该类别。',
+      },
+      customize: {
+        title: '换成你喜欢的样子',
+        body: '选择颜色、浅色或深色，以及“快速添加”上的类别，也可以隐藏金额。全部都在“设置 > 小组件”。',
+      },
+    },
     money_in_one_tab: {
       title: '一个标签页管理所有资金',
       oneTab: {
@@ -639,6 +654,7 @@ const zh = {
       open_receipts: '打开收据',
       open_investments: '打开投资',
       open_notifications: '打开通知',
+      open_widgets: '自定义小组件',
       open_share_earn: '免费获取 Pro',
       open_quick_entry_settings: '打开快速记账设置',
       open_auto_log: '设置自动化',

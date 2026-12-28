@@ -4092,6 +4092,10 @@ function AppContent() {
           requestOpenTab('settings');
           requestOpenSettingsScreen('Notifications');
         }}
+        onOpenWidgets={() => {
+          requestOpenTab('settings');
+          requestOpenSettingsScreen('Widgets');
+        }}
       />
       <LanguageSheetHost appReady={navigationReady} onRebuilt={handleLanguageRebuilt} />
       <CloudBackupPromptModal

@@ -186,6 +186,21 @@ const pl = {
       'Ten kurs może różnić się od pierwotnych kursów. Konta, wpisy i budżety zachowają pierwotne kwoty i waluty.',
   },
   news: {
+    widgets_your_way: {
+      title: 'Nowe widżety po twojemu',
+      more: {
+        title: 'Mnóstwo nowych widżetów',
+        body: 'Zobacz od razu dzisiejsze wydatki, następny rachunek lub cel oszczędzania. Do wyboru masz {{count}} widżetów, w tym {{free}} bezpłatne.',
+      },
+      quickAdd: {
+        title: 'Twoje kategorie pod ręką',
+        body: 'Szeroki widżet Szybki wpis pokazuje twoje kategorie. Dotknij jednej, a wydatek od razu do niej trafi.',
+      },
+      customize: {
+        title: 'Ustaw je po swojemu',
+        body: 'Wybierz kolor, jasny lub ciemny wygląd i kategorie w widżecie Szybki wpis albo ukryj kwoty. Wszystko jest w Ustawienia > Widżety.',
+      },
+    },
     money_in_one_tab: {
       title: 'Jedna zakładka na wszystkie finanse',
       oneTab: {
@@ -667,6 +682,7 @@ const pl = {
       open_receipts: 'Otwórz Paragony',
       open_investments: 'Otwórz Inwestycje',
       open_notifications: 'Otwórz Powiadomienia',
+      open_widgets: 'Dostosuj widżety',
       open_share_earn: 'Zdobądź Pro za darmo',
       open_quick_entry_settings: 'Otwórz ustawienia Szybkiego dodawania',
       open_auto_log: 'Skonfiguruj automatyzacje',

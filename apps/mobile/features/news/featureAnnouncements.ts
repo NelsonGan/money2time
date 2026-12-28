@@ -2,6 +2,7 @@ import { PRO_LIMITS } from '~/constants/proLimits';
 import { RECURRING_CALENDAR_DESIGNS } from '~/constants/recurringCalendarDesigns';
 import { MAX_RECEIPT_BATCH } from '~/features/transactions/lib/receiptScanBatch';
 import { I18n } from '~/lib/i18n';
+import { FREE_WIDGET_COUNT, WIDGET_COUNT } from '~/services/widgetRegistry';
 
 import { FEATURE_ANNOUNCEMENTS } from './announcements';
 
@@ -103,7 +104,10 @@ export interface FeatureAnnouncementPage {
     | 'displayCurrency'
     | 'moneyTab'
     | 'moneyOrder'
-    | 'barDefault';
+    | 'barDefault'
+    | 'newWidgets'
+    | 'quickCategories'
+    | 'customizeWidgets';
   /**
    * Optional call-to-action for this page. On the last page it replaces the
    * primary button; on earlier pages it sits above the Back/Next row so the
@@ -149,7 +153,8 @@ export interface FeatureAnnouncementPage {
     | 'openMcp'
     | 'openReceipts'
     | 'openInvestments'
-    | 'openNotifications';
+    | 'openNotifications'
+    | 'openWidgets';
   /** Mark sponsored or promotional content clearly in the announcement panel. */
   badge?: 'ad';
   /**
@@ -230,6 +235,9 @@ export function announcementPageBody(
   }
   if (announcement.i18nKey === 'calendar_cards_search_totals' && page.key === 'calendar') {
     return I18n.t(key, { count: RECURRING_CALENDAR_DESIGNS.length });
+  }
+  if (announcement.i18nKey === 'widgets_your_way' && page.key === 'more') {
+    return I18n.t(key, { count: WIDGET_COUNT, free: FREE_WIDGET_COUNT });
   }
   return I18n.t(key);
 }
@@ -367,6 +375,8 @@ export function announcementCtaLabel(cta: NonNullable<FeatureAnnouncementPage['c
       return I18n.t('news.cta.open_investments');
     case 'openNotifications':
       return I18n.t('news.cta.open_notifications');
+    case 'openWidgets':
+      return I18n.t('news.cta.open_widgets');
     case 'openShareEarn':
     default:
       return I18n.t('news.cta.open_share_earn');

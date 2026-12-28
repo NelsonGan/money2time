@@ -187,6 +187,21 @@ const it = {
       'Questo tasso può differire da quelli originali. Conti, movimenti e budget manterranno importi e valute originali.',
   },
   news: {
+    widgets_your_way: {
+      title: 'Nuovi widget, a modo tuo',
+      more: {
+        title: 'Tanti nuovi widget',
+        body: "Guarda a colpo d'occhio quanto hai speso oggi, la prossima bolletta o il tuo obiettivo di risparmio. Ci sono {{count}} widget tra cui scegliere, {{free}} dei quali gratuiti.",
+      },
+      quickAdd: {
+        title: 'Le tue categorie, a un tocco',
+        body: 'Il widget largo Inserimento rapido mostra le tue categorie. Toccane una e la spesa è già al posto giusto.',
+      },
+      customize: {
+        title: 'Rendili tuoi',
+        body: 'Scegli un colore, chiaro o scuro e le categorie di Inserimento rapido, oppure nascondi gli importi. Trovi tutto in Impostazioni > Widget.',
+      },
+    },
     money_in_one_tab: {
       title: 'Una scheda per tutti i tuoi soldi',
       oneTab: {
@@ -668,6 +683,7 @@ const it = {
       open_receipts: 'Apri Ricevute',
       open_investments: 'Apri Investimenti',
       open_notifications: 'Apri Notifiche',
+      open_widgets: 'Personalizza i widget',
       open_share_earn: 'Ottieni Pro gratis',
       open_quick_entry_settings: 'Apri le impostazioni di Inserimento rapido',
       open_auto_log: 'Configura le automazioni',
