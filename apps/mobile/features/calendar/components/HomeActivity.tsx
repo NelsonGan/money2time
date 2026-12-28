@@ -282,10 +282,26 @@ function ActivitySheet({
       <View className="items-center pt-2.5">
         <View className="h-1 w-10 rounded-full bg-border/60" />
       </View>
-      <View className="px-5 pb-3 pt-4">
+      <View className="flex-row items-center justify-between gap-3 px-5 pb-3 pt-4">
         <Text variant="headingSm" className="text-foreground" accessibilityRole="header">
           {I18n.t('common.activity')}
         </Text>
+        {review.reviewing === 0 && review.pendingCount > 0 ? (
+          <Pressable
+            accessibilityRole="button"
+            testID="activity-ignore-all"
+            hitSlop={12}
+            onPress={() => {
+              void triggerHaptic('selection');
+              review.ignoreAll();
+            }}
+            className="shrink active:opacity-60"
+          >
+            <Text variant="caption" tone="primary" numberOfLines={1}>
+              {I18n.t('payment_alerts.review_ignore_all')}
+            </Text>
+          </Pressable>
+        ) : null}
       </View>
       {empty ? (
         <View className="items-center gap-2 px-5 pb-4 pt-2">
