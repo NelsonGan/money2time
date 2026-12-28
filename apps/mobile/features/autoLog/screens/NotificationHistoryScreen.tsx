@@ -50,6 +50,7 @@ import {
   readNotificationScanHistory,
   subscribeNotificationScanHistory,
 } from '~/services/notificationScanHistory';
+import { cn } from '~/utils';
 import {
   dayKeyFromIsoLocal,
   formatAmount,
@@ -401,26 +402,29 @@ export function NotificationHistoryScreen({ onBack }: { onBack: () => void }) {
                 }}
                 className="h-11 flex-1 items-center justify-center"
               >
-                <View className="flex-row items-center gap-1.5">
-                  <Text
-                    variant="bodyStrong"
-                    className={selected ? 'text-foreground' : 'text-muted-foreground'}
-                  >
-                    {I18n.t(
-                      item === 'pending'
-                        ? 'payment_alerts.review_pending'
-                        : 'payment_alerts.history',
-                    )}
-                  </Text>
+                {/* As wide as the tab: a box that hugs its own text can come
+                    out a sliver too narrow and cut "To review" to "To". */}
+                <Text
+                  variant="bodyStrong"
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  className={cn(
+                    'w-full px-1 text-center',
+                    selected ? 'text-foreground' : 'text-muted-foreground',
+                  )}
+                >
+                  {I18n.t(
+                    item === 'pending' ? 'payment_alerts.review_pending' : 'payment_alerts.history',
+                  )}
                   {item === 'pending' && pending.length > 0 ? (
                     <Text
                       variant="bodyStrong"
                       className={selected ? 'text-primary' : 'text-muted-foreground'}
                     >
-                      {pending.length}
+                      {`  ${pending.length}`}
                     </Text>
                   ) : null}
-                </View>
+                </Text>
                 <View
                   className={`absolute -bottom-px left-6 right-6 h-0.5 rounded-full ${
                     selected ? 'bg-primary' : 'bg-transparent'

@@ -64,16 +64,9 @@ export function HomeActivity() {
   const settledScans = entries.filter((entry) =>
     entry.kind === 'batch' ? entry.jobs.every(isSettled) : isSettled(entry.job),
   ).length;
-  // Each payment alert waiting counts; AI's results with nothing left for the
-  // user count as one, like their row in the sheet.
-  const reviewCount =
-    review.reviewing > 0
-      ? 0
-      : review.pendingCount > 0
-        ? review.pendingCount
-        : review.visible
-          ? 1
-          : 0;
+  // Each payment alert counts: those waiting and those AI just sorted, which
+  // the review page lists together.
+  const reviewCount = review.reviewing > 0 ? 0 : review.pendingCount + review.sortedCount;
   const count = settledScans + reviewCount;
   const hasActivity = jobs.length > 0 || review.visible;
 

@@ -28,6 +28,8 @@ export interface NotificationReviewState {
   reviewing: number;
   /** How many are waiting for the user. */
   pendingCount: number;
+  /** How many AI sorted that the user has not seen yet. */
+  sortedCount: number;
   title: string;
   subtitle: string | null;
   /** Ignore what is waiting (like Ignore All) and mark AI's results seen. */
@@ -150,6 +152,7 @@ export function useNotificationReviewState(): NotificationReviewState {
     visible,
     reviewing,
     pendingCount: shownIds.length,
+    sortedCount: shownAiIds.length,
     title,
     subtitle,
     ignoreAll,

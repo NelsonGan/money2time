@@ -206,8 +206,19 @@ export function SettleUpPersonScreen({
             })
           : null,
       confirmLabel: I18n.t('transactions.settleUp.settle_up'),
+      // What the user owes is an expense, which an investment cannot pay.
+      canInvest: !inSharedAlbum && person.owedReporting === 0,
     };
-  }, [person, settleVisible, title, state, formatNative, formatReporting, settings.currencySymbol]);
+  }, [
+    person,
+    settleVisible,
+    title,
+    state,
+    inSharedAlbum,
+    formatNative,
+    formatReporting,
+    settings.currencySymbol,
+  ]);
 
   // Receipt: title is the person's name, one line per bill with its date. A
   // bill saved through Split by Item lists the person's items as bullets, and

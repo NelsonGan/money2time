@@ -16,6 +16,7 @@ import {
 import { getSQLite } from '~/lib/db/client';
 import { DEFAULT_LEDGER_ID, getActiveLedgerId } from '~/lib/db/ledgerScope';
 import { albumGroupsRepository } from '~/lib/repositories/albumGroupsRepository';
+import { settleInvestmentTransfer } from '~/lib/repositories/investmentTransfers';
 import { transactionSplitsRepository } from '~/lib/repositories/transactionSplitsRepository';
 import {
   type CreateTransactionInput,
@@ -1241,12 +1242,16 @@ function projectExpense(
         categoryId: null,
         note,
       };
+      // Into an investment tracked by its worth, it is money added to it.
+      const settle = () => settleInvestmentTransfer(entry.id, true);
       if (!found) {
         transactionsRepository.createWithId(entry.id, input);
+        settle();
         changed = true;
       } else if (!before) {
         reviveTx(entry.id);
         transactionsRepository.update(entry.id, input);
+        settle();
         changed = true;
       } else {
         if (before.deleted_at) reviveTx(entry.id);
@@ -1260,7 +1265,10 @@ function projectExpense(
           before.note !== input.note ||
           before.from_account_id !== input.fromAccountId ||
           before.to_account_id !== input.toAccountId;
-        if (differs) transactionsRepository.update(entry.id, input);
+        if (differs) {
+          transactionsRepository.update(entry.id, input);
+          settle();
+        }
         changed = changed || differs;
       }
     } else {

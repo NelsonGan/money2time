@@ -94,6 +94,8 @@ const styles = StyleSheet.create({
   // extra points run into the title column's right padding (\`pr-1\`, 4 points):
   // keep this no wider than that padding.
   timeOverlay: { position: 'absolute', top: 0, left: 0, right: -4 },
+  // And for the converted amount, right-aligned: its extra points run left.
+  secondaryValueOverlay: { position: 'absolute', top: 0, left: -4, right: 0 },
   // Same trick for the account badge's label, run into the badge's own
   // right padding rather than past its edge.
   accountLabelOverlay: { position: 'absolute', top: 0, left: 0, right: -3 },
@@ -990,14 +992,31 @@ const TransactionItemBody = memo(
                 numberOfLines={1}
               />
             ) : (
-              <Text
-                variant="label"
-                tone="muted"
+              // Sized from a hidden copy, like the time: "RM84.24" came out
+              // as "RM84.…" in a box that hugs its own text.
+              <View
                 className={compact ? '' : 'mt-0.5'}
-                numberOfLines={1}
+                collapsable={false}
+                accessibilityLabel={secondaryValue}
               >
-                {secondaryValue}
-              </Text>
+                <Text
+                  variant="label"
+                  className="opacity-0"
+                  numberOfLines={1}
+                  importantForAccessibility="no"
+                >
+                  {secondaryValue}
+                </Text>
+                <Text
+                  variant="label"
+                  tone="muted"
+                  className="text-right"
+                  style={styles.secondaryValueOverlay}
+                  numberOfLines={1}
+                >
+                  {secondaryValue}
+                </Text>
+              </View>
             )
           ) : null}
         </View>

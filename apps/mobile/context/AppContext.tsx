@@ -1521,6 +1521,13 @@ function createPaybackTransferInDb(
     ...(input.createdBy !== undefined ? { createdBy: input.createdBy } : null),
     memberId: input.memberId,
   });
+  // Into an investment tracked by its worth, it is money added to it.
+  settleInvestmentTransfer(id, true);
+}
+
+/** Deletes a payback's transfer, and what it put in an investment with it. */
+function undoPaybackTransferInDb(id: string): void {
+  changeTransfers([id], () => transactionsRepository.softDelete(id));
 }
 
 /** Says why an investment could not take a change that was undone; other errors are not for the user. */
@@ -2813,6 +2820,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setInvestmentEntries(investmentsRepository.listEntries(holdings));
   }, []);
 
+  /** After paybacks were written or undone: one can put money in an investment. */
+  const refreshPaidInvestments = useCallback(() => {
+    if (worthAccountIds().size > 0) refreshInvestments();
+  }, [refreshInvestments]);
+
   const refreshTaxRelief = useCallback(() => {
     setTaxProfiles(taxReliefRepository.listProfiles());
     setTaxClaims(taxReliefRepository.listClaims());
@@ -2896,6 +2908,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const refreshBillRows = useCallback(
     (billId: string | null, otherIds: readonly string[] = []) => {
       try {
+        if (otherIds.length > 0) refreshPaidInvestments();
         const bill = billId ? transactionsRepository.getStored(billId) : null;
         if (bill && !bill.albumGroupId) {
           reconcileStoredTransactions([bill.id, ...otherIds]);
@@ -2906,7 +2919,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
       scheduleRefreshTransactions();
     },
-    [reconcileStoredTransactions, scheduleRefreshTransactions],
+    [reconcileStoredTransactions, refreshPaidInvestments, scheduleRefreshTransactions],
   );
 
   useEffect(() => {
@@ -5397,8 +5410,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
     notifyAlbumGroups();
     setAlbums(albumsRepository.list());
+    refreshPaidInvestments();
     scheduleRefreshTransactions();
-  }, [adoptGroupCurrencies, scheduleRefreshTransactions]);
+  }, [adoptGroupCurrencies, refreshPaidInvestments, scheduleRefreshTransactions]);
 
   /**
    * Makes a change to a shared album's group on this phone, which Cloud Sync
@@ -7816,15 +7830,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                 split.paidTransactionId,
                 ...transactionsRepository.feeIdsOf([split.paidTransactionId]),
               );
-              transactionsRepository.softDelete(split.paidTransactionId);
+              undoPaybackTransferInDb(split.paidTransactionId);
             }
             transactionSplitsRepository.markUnpaid(splitId);
             foldReopenedSplitInDb(splitId);
           });
           void trackEvent(AnalyticsEvents.SPLIT_MARKED_UNPAID, {});
           writtenBillId = split.transactionId;
-        } catch {
+        } catch (error) {
           // the refresh below restores truth
+          explainRefusal(error);
         } finally {
           refreshBillRows(writtenBillId, otherIds);
         }
@@ -7922,14 +7937,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                   split.paidTransactionId,
                   ...transactionsRepository.feeIdsOf([split.paidTransactionId]),
                 );
-                transactionsRepository.softDelete(split.paidTransactionId);
+                undoPaybackTransferInDb(split.paidTransactionId);
               }
             }
             softDeleteSplitInDb(split);
           });
           writtenBillId = split.transactionId;
-        } catch {
+        } catch (error) {
           // the refresh below restores truth
+          explainRefusal(error);
         } finally {
           refreshBillRows(writtenBillId, otherIds);
         }
