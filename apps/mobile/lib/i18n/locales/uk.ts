@@ -2976,6 +2976,7 @@ const uk = {
     lifetime_subtitle: 'Одноразова покупка',
     lifetime_desc: 'Платите раз, і це ваше назавжди',
     lifetime_sale_title: 'Новорічний розпродаж',
+    lifetime_sale_title_new_year: 'Новорічний розпродаж',
     lifetime_sale_terms: 'Один платіж. Без підписки.',
     lifetime_sale_stamp: 'Один платіж',
     lifetime_sale_ends: 'Пропозиція діє до {{date}} включно',

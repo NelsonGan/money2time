@@ -2973,6 +2973,7 @@ const nb = {
     lifetime_subtitle: 'Engangskjøp',
     lifetime_desc: 'Betal én gang, din for alltid',
     lifetime_sale_title: 'Nyttårssalg',
+    lifetime_sale_title_new_year: 'Nyttårstilbud',
     lifetime_sale_terms: 'Betal én gang. Ingen abonnement.',
     lifetime_sale_stamp: 'Betalt én gang',
     lifetime_sale_ends: 'Tilbudet slutter {{date}}',

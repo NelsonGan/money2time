@@ -2960,6 +2960,7 @@ const hi = {
     lifetime_subtitle: 'एकमुश्त खरीदारी',
     lifetime_desc: 'एक बार भुगतान करें, हमेशा के लिए',
     lifetime_sale_title: 'साल के अंत की सेल',
+    lifetime_sale_title_new_year: 'नए साल की सेल',
     lifetime_sale_terms: 'एक बार भुगतान करें। कोई सदस्यता नहीं।',
     lifetime_sale_stamp: 'एक बार भुगतान',
     lifetime_sale_ends: 'ऑफ़र {{date}} को समाप्त होगा',

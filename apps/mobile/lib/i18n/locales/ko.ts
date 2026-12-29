@@ -2939,6 +2939,7 @@ const ko = {
     lifetime_subtitle: '일회성 구매',
     lifetime_desc: '한 번 결제, 영원히 사용',
     lifetime_sale_title: '연말 세일',
+    lifetime_sale_title_new_year: '새해 세일',
     lifetime_sale_terms: '한 번만 결제. 구독 없음.',
     lifetime_sale_stamp: '한 번 결제',
     lifetime_sale_ends: '{{date}}까지',

@@ -837,7 +837,8 @@ export function ProPaywallScreen({
   const { settings } = useApp();
   const appUserId = settings.appUserId ?? null;
   const sale = useLifetimeSale();
-  const saleReplacesLifetime = sale.active && !!onOpenLifetimeSale;
+  const saleInPlace = onOpenLifetimeSale ? sale.activeSale : null;
+  const saleReplacesLifetime = saleInPlace !== null;
   // Opened before `LifetimeSaleHost` has asked the store.
   const saleUnknown = sale.eligible && sale.availability === 'unknown';
   useEffect(() => {
@@ -1256,8 +1257,9 @@ export function ProPaywallScreen({
               </Text>
             </Animated.View>
 
-            {saleReplacesLifetime ? (
+            {saleInPlace ? (
               <LifetimeSaleRow
+                sale={saleInPlace}
                 onPress={onOpenLifetimeSale}
                 disabled={isPurchasing || isRestoring}
               />
@@ -1426,8 +1428,9 @@ export function ProPaywallScreen({
                   colors={colors}
                 />
               ))}
-              {saleReplacesLifetime && !subscriptionsOnly ? (
+              {saleInPlace && !subscriptionsOnly ? (
                 <LifetimeSaleRow
+                  sale={saleInPlace}
                   onPress={onOpenLifetimeSale}
                   disabled={isPurchasing || isRestoring}
                 />

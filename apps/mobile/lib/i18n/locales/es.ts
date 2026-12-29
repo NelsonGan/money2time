@@ -2986,6 +2986,7 @@ const es = {
     lifetime_subtitle: 'Pago único',
     lifetime_desc: 'Paga una vez, tuyo para siempre',
     lifetime_sale_title: 'Rebajas de fin de año',
+    lifetime_sale_title_new_year: 'Rebajas de Año Nuevo',
     lifetime_sale_terms: 'Paga una vez. Sin suscripción.',
     lifetime_sale_stamp: 'Pago único',
     lifetime_sale_ends: 'La oferta termina el {{date}}',

@@ -2983,6 +2983,7 @@ const tr = {
     lifetime_subtitle: 'Tek seferlik satın alma',
     lifetime_desc: 'Bir kez ödeyin, sonsuza kadar kullanın',
     lifetime_sale_title: 'Yıl sonu indirimi',
+    lifetime_sale_title_new_year: 'Yeni yıl indirimi',
     lifetime_sale_terms: 'Bir kez ödeyin. Abonelik yok.',
     lifetime_sale_stamp: 'Tek ödeme',
     lifetime_sale_ends: 'Teklifin son günü: {{date}}',

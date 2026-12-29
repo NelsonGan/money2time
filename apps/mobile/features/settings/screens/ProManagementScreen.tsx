@@ -54,7 +54,7 @@ export function ProManagementScreen({
   onOpenLifetimeSale,
 }: ProManagementScreenProps) {
   const { isPro, customerState } = usePro();
-  const { active: saleActive } = useLifetimeSale();
+  const { activeSale } = useLifetimeSale();
   const themeColors = useThemeColors();
   const activeLocale = I18n.locale ?? I18n.defaultLocale ?? 'en';
 
@@ -252,8 +252,8 @@ export function ProManagementScreen({
           )
         ) : (
           <View className="mt-6 gap-3">
-            {saleActive ? (
-              <LifetimeSaleRow onPress={onOpenLifetimeSale} />
+            {activeSale ? (
+              <LifetimeSaleRow sale={activeSale} onPress={onOpenLifetimeSale} />
             ) : isSubscriber ? (
               <Pressable
                 onPress={onOpenPaywall}

@@ -3005,6 +3005,31 @@ function ProPaywallRouteScreen(props: RootStackRouteProps<'ProPaywall'>) {
   );
 }
 
+/** The paywall after onboarding, before there is a navigator to open the sale on. */
+function IntroPaywall({ onClose }: { onClose: () => void }) {
+  const [page, setPage] = useState<'paywall' | 'sale' | 'plans'>('paywall');
+  if (page === 'sale') {
+    return (
+      <LifetimeSaleScreen
+        source="onboarding"
+        onClose={onClose}
+        onOtherPlans={() => setPage('plans')}
+        onUnavailable={() => setPage('paywall')}
+      />
+    );
+  }
+  // Keyed, so each page opens as its own paywall, as the routes do.
+  return (
+    <ProPaywallScreen
+      key={page}
+      source={page === 'plans' ? LIFETIME_SALE_OTHER_PLANS_SOURCE : 'onboarding'}
+      subscriptionsOnly={page === 'plans'}
+      onClose={onClose}
+      onOpenLifetimeSale={() => setPage('sale')}
+    />
+  );
+}
+
 function LifetimeSaleRouteScreen(props: RootStackRouteProps<'LifetimeSale'>) {
   const { route, navigation } = props;
   const { source } = route.params;
@@ -3747,7 +3772,7 @@ function AppContent() {
       <View className="flex-1 bg-background" style={themeStyle} onLayout={handleContentLayout}>
         <StatusBar style={resolvedTheme === 'dark' ? 'light' : 'dark'} />
         <SideStripSafeArea>
-          <ProPaywallScreen source="onboarding" onClose={() => setIntroPaywallPending(false)} />
+          <IntroPaywall onClose={() => setIntroPaywallPending(false)} />
         </SideStripSafeArea>
       </View>
     );

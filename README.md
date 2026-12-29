@@ -580,7 +580,7 @@ tests and who gets an offer stay in RevenueCat and the stores, not here.
 
 ### Lifetime sale
 
-A Lifetime offer for a few days, set in
+A Lifetime offer for a few days. Each one is an entry of `LIFETIME_SALES` in
 [lifetimeSale](apps/mobile/features/settings/lib/lifetimeSale.ts).
 
 - **Where:** it opens once by itself, then stays on the Settings upgrade card
@@ -597,9 +597,9 @@ A Lifetime offer for a few days, set in
   RevenueCat's copy on the phone has refreshed. Other dates need an app update.
 - **Not sold yet:** until the store sells the product (Apple reviews it first), it
   neither opens nor shows in Settings, and the three-day paywall carries on.
-- **Next sale:** change `id` (each sale opens itself once), the dates and, for
-  another price, `offeringIdentifier`; also the "Year-End Sale" copy
-  (`pro.lifetime_sale_title`).
+- **Next sale:** add an entry with its own `id` (each sale opens itself once),
+  days that overlap no other sale, its offering and a title in every language
+  (`titleKey`).
 
 ### Paywall sources
 

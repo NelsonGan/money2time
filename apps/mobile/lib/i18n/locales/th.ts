@@ -2933,6 +2933,7 @@ const th = {
     lifetime_subtitle: 'ซื้อครั้งเดียว',
     lifetime_desc: 'จ่ายครั้งเดียว ใช้ตลอดไป',
     lifetime_sale_title: 'ลดราคาส่งท้ายปี',
+    lifetime_sale_title_new_year: 'ลดราคาต้อนรับปีใหม่',
     lifetime_sale_terms: 'จ่ายครั้งเดียว ไม่ต้องสมัครสมาชิก',
     lifetime_sale_stamp: 'จ่ายครั้งเดียว',
     lifetime_sale_ends: 'ข้อเสนอถึงวันที่ {{date}}',
