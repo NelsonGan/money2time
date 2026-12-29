@@ -18,6 +18,7 @@ import {
   Alert,
   Appearance,
   AppState,
+  BackHandler,
   Image,
   Platform,
   StyleSheet,
@@ -3008,6 +3009,16 @@ function ProPaywallRouteScreen(props: RootStackRouteProps<'ProPaywall'>) {
 /** The paywall after onboarding, before there is a navigator to open the sale on. */
 function IntroPaywall({ onClose }: { onClose: () => void }) {
   const [page, setPage] = useState<'paywall' | 'sale' | 'plans'>('paywall');
+  // Android's Back returns to the paywall, as it would between routes, instead
+  // of leaving the app.
+  useEffect(() => {
+    if (page === 'paywall') return undefined;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      setPage('paywall');
+      return true;
+    });
+    return () => subscription.remove();
+  }, [page]);
   if (page === 'sale') {
     return (
       <LifetimeSaleScreen
