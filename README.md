@@ -1698,12 +1698,13 @@ reaches it (the receipt scanner's `CLOUD_SYNC_PRO`).
 | Limit                                                         | Value                | Where                     |
 | ------------------------------------------------------------- | -------------------- | ------------------------- |
 | Sign-in requests, per client address (IPv6: per /64)          | 30 a minute          | `AUTH_LIMITER`            |
-| Codes sent to one email address                               | 3 a minute, 10 a day | `OTP_LIMITER`, `authGate` |
+| Codes sent to one email address                               | 3 a minute, 10 a day | `OTP_LIMITER`, `sendCode` |
 | Wrong codes entered for one email address, over all its codes | 20 a day             | `signInWithCode`          |
 
 Past one, the answer is `429 { "error": "rate_limited" }`; Apple and Google
 sign-in still work. A day begins with the first use and is counted in
-`daily_counts` (`src/dailyLimit.ts`), under a hash of the address. Do not count
+`daily_counts` (`src/dailyLimit.ts`), under a hash of the address. Only a code
+handed to the mailer, or one compared and found wrong, is counted. Do not count
 anything of ours in Better Auth's `rateLimit` table: it deletes rows older than
 its own longest window, a minute.
 

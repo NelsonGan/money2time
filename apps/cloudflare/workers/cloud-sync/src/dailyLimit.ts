@@ -8,9 +8,9 @@ import type { Env } from './env';
 export const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
- * Counts one more use of `key` today and says whether it is still within
- * `max`. The day begins with the first use. One statement, so two requests at
- * once are both counted.
+ * Counts one more use of `key` today, or says that `max` are used. The day
+ * begins with the first use. One statement, so requests at once cannot share
+ * the last use, and one that is refused is not counted.
  */
 export async function underDailyLimit(env: Env, key: string, max: number): Promise<boolean> {
   const now = Date.now();
@@ -19,11 +19,12 @@ export async function underDailyLimit(env: Env, key: string, max: number): Promi
      ON CONFLICT (key) DO UPDATE SET
        count = CASE WHEN started_at <= ?3 THEN 1 ELSE count + 1 END,
        started_at = CASE WHEN started_at <= ?3 THEN ?2 ELSE started_at END
+       WHERE started_at <= ?3 OR count < ?4
      RETURNING count`,
   )
-    .bind(key, now, now - DAY_MS)
+    .bind(key, now, now - DAY_MS, max)
     .first<{ count: number }>();
-  return (row?.count ?? 1) <= max;
+  return row !== null;
 }
 
 /** Takes back one use `underDailyLimit` counted, for one that turned out not to count. */

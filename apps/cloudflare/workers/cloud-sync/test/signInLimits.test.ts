@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { test, type TestContext } from 'node:test';
 
-import { DAY_MS, underDailyLimit } from '../src/dailyLimit.ts';
+import { DAY_MS, giveBackDailyUse, underDailyLimit } from '../src/dailyLimit.ts';
 import type { Env } from '../src/env.ts';
 import worker from '../src/index.ts';
 
@@ -79,7 +79,8 @@ function fixture(t: TestContext) {
     send: (email = EMAIL) => post('/email-otp/send-verification-otp', { email, type: 'sign-in' }),
     enter: (otp: string, email = EMAIL) => post('/sign-in/email-otp', { email, otp }),
     /** Moves every running day back, as time passing would. */
-    later: (ms: number) => db.prepare('UPDATE daily_counts SET started_at = started_at - ?').run(ms),
+    later: (ms: number) =>
+      db.prepare('UPDATE daily_counts SET started_at = started_at - ?').run(ms),
   };
 }
 
@@ -156,4 +157,33 @@ test('the nightly cleanup and Better Auth’s own leave a running day alone', as
   later(60_000);
   await worker.scheduled!({} as ScheduledController, { ...env, MEDIA: {} } as Env).catch(() => {});
   assert.equal(db.prepare('SELECT 1 FROM daily_counts WHERE key = ?').get(EVENT), undefined);
+});
+
+const counted = (db: DatabaseSync, what: string) =>
+  (db.prepare(`SELECT count FROM daily_counts WHERE key LIKE ?`).get(`${what}:%`)?.count ??
+    0) as number;
+
+test('a code the mailer refused is not counted', async (t) => {
+  const { env, send, db } = fixture(t);
+  env.EMAIL = { send: async () => Promise.reject(new Error('down')) } as unknown as Env['EMAIL'];
+  await send();
+  assert.equal(counted(db, 'code-sent'), 0);
+});
+
+test('only a code that was compared and was wrong is counted', async (t) => {
+  const { send, enter, codes, db } = fixture(t);
+  await send();
+  for (let i = 0; i < 5; i += 1) await enter(wrong(codes[0]!));
+  assert.equal(counted(db, 'code-wrong'), 5);
+  // The code has had its five tries, so this one is not looked at.
+  assert.equal((await enter(codes[0]!)).status, 403);
+  assert.equal(counted(db, 'code-wrong'), 5);
+});
+
+test('a refused use is not counted, so giving one back frees one', async (t) => {
+  const { env } = fixture(t);
+  assert.equal(await underDailyLimit(env, 'k', 1), true);
+  assert.equal(await underDailyLimit(env, 'k', 1), false);
+  await giveBackDailyUse(env, 'k');
+  assert.equal(await underDailyLimit(env, 'k', 1), true);
 });

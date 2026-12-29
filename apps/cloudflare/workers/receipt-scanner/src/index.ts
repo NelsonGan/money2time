@@ -408,13 +408,10 @@ async function handleNotifications(
 ): Promise<Response> {
   const reqId = crypto.randomUUID();
   const startedAt = Date.now();
-  if (Number(request.headers.get('content-length') ?? 0) > MAX_NOTIFICATION_BODY_BYTES) {
-    return json({ error: 'too_large' }, 413);
-  }
   let raw: unknown;
   try {
-    const text = await request.text();
-    if (text.length > MAX_NOTIFICATION_BODY_BYTES) return json({ error: 'too_large' }, 413);
+    const text = await readText(request, MAX_NOTIFICATION_BODY_BYTES);
+    if (text === null) return json({ error: 'too_large' }, 413);
     raw = JSON.parse(text);
   } catch {
     return json({ error: 'invalid_json' }, 400);
@@ -561,6 +558,25 @@ async function handleNotifications(
 
 // How long a charged notification id is remembered (D1 notification_review_charged).
 const CHARGED_TTL_MS = 24 * 60 * 60 * 1000;
+
+/** The body as text, or null once it passes `limit` bytes, whatever its header says. */
+async function readText(request: Request, limit: number): Promise<string | null> {
+  const reader = request.body?.getReader();
+  const decoder = new TextDecoder();
+  let bytes = 0;
+  let text = '';
+  while (reader) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    bytes += value.byteLength;
+    if (bytes > limit) {
+      await reader.cancel();
+      return null;
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+  return text + decoder.decode();
+}
 
 async function chargedNotificationIds(
   env: Env,

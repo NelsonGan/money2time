@@ -48,7 +48,7 @@ import { metadata, oauth } from './mcp/oauth';
 import { mcp } from './mcp/server';
 import { decide } from './mcp/reviews';
 import { sweepUploads, uploadRoute } from './mcp/uploads';
-import { getAuth } from './auth';
+import { getAuth, mailed } from './auth';
 import { clientIp } from './clientIp';
 import { emailKey, endedDaysStatement, giveBackDailyUse, underDailyLimit } from './dailyLimit';
 import { csv, type Env } from './env';
@@ -202,6 +202,7 @@ export default {
         if (AUTH_ROUTES[url.pathname] !== request.method) return json({ error: 'not_found' }, 404);
         const refused = await authGate(request, url, env);
         if (refused) return refused;
+        if (url.pathname === SEND_CODE_PATH) return await sendCode(request, env);
         if (url.pathname === CODE_PATH) return await signInWithCode(request, env);
         return await getAuth(env).handler(request);
       }
@@ -294,17 +295,36 @@ async function authGate(request: Request, url: URL, env: Env): Promise<Response 
   if (env.OTP_LIMITER && !(await env.OTP_LIMITER.limit({ key: email })).success) {
     return json({ error: 'rate_limited' }, 429);
   }
-  if (!(await underDailyLimit(env, await emailKey(env, 'code-sent', email), MAX_CODES_A_DAY))) {
+  return null;
+}
+
+/** Sending a code, after authGate. Only one handed to the mailer counts towards the day. */
+async function sendCode(request: Request, env: Env): Promise<Response> {
+  const body = await readJson<{ email: string }>(request.clone());
+  const key = await emailKey(env, 'code-sent', (body?.email ?? '').trim().toLowerCase());
+  if (!(await underDailyLimit(env, key, MAX_CODES_A_DAY))) {
     return json({ error: 'rate_limited' }, 429);
   }
-  return null;
+  const response = await getAuth(env).handler(request);
+  if (!mailed.has(request)) await giveBackDailyUse(env, key);
+  return response;
+}
+
+/** Whether a code was compared and was wrong, rather than late, malformed or not looked at. */
+async function wasWrongCode(response: Response): Promise<boolean> {
+  if (response.status !== 400) return false;
+  const body = (await response
+    .clone()
+    .json()
+    .catch(() => null)) as { code?: unknown } | null;
+  return body?.code === 'INVALID_OTP';
 }
 
 /**
  * Signing in with an emailed code, with a limit on wrong codes per address in
  * a day, over all the codes sent to it. The attempt is counted before Better
  * Auth checks the code, so attempts at once cannot pass the limit together, and
- * given back unless the code was refused.
+ * given back unless the code was wrong.
  */
 async function signInWithCode(request: Request, env: Env): Promise<Response> {
   const body = await readJson<{ email: unknown }>(request.clone());
@@ -315,8 +335,7 @@ async function signInWithCode(request: Request, env: Env): Promise<Response> {
     return json({ error: 'rate_limited' }, 429);
   }
   const response = await getAuth(env).handler(request);
-  // 400: a wrong or expired code. 403: too many tries at this one.
-  if (response.status !== 400 && response.status !== 403) await giveBackDailyUse(env, key);
+  if (!(await wasWrongCode(response))) await giveBackDailyUse(env, key);
   return response;
 }
 

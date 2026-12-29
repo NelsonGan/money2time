@@ -41,7 +41,7 @@ runs:
 
     - name: Save the compiler cache
       if: steps.decide.outputs.save == 'true'
-      uses: actions/cache/save@v5
+      uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
       with:
         path: ~/.ccache
         key: ccache-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'patches/**') }}-${{ github.run_id }}-${{ github.run_attempt }}

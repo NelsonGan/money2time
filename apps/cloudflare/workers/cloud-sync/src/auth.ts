@@ -22,6 +22,12 @@ import { SESSION_EXPIRES_IN_SECONDS, SESSION_UPDATE_AGE_SECONDS } from './sessio
 
 const OTP_TTL_SECONDS = 10 * 60;
 
+/**
+ * Requests whose code was handed to the mailer. Better Auth answers 200 even
+ * when it was not.
+ */
+export const mailed = new WeakSet<Request>();
+
 let cached: { env: Env; auth: Auth } | null = null;
 
 /** One Better Auth instance per isolate: `env` is the same object for every request in it. */
@@ -100,11 +106,12 @@ function createAuth(env: Env) {
         expiresIn: OTP_TTL_SECONDS,
         allowedAttempts: 5,
         storeOTP: 'hashed',
-        async sendVerificationOTP({ email, otp, type }) {
+        async sendVerificationOTP({ email, otp, type }, ctx) {
           // Only sign-in codes exist here (index.ts refuses other requests);
           // never email a code for another purpose.
           if (type !== 'sign-in') return;
           await sendCodeEmail(env, email, otp);
+          if (ctx?.request) mailed.add(ctx.request);
         },
       }),
     ],
