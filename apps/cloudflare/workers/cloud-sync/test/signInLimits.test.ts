@@ -1,6 +1,7 @@
 // The daily limits on emailed sign-in codes, through Better Auth itself on the
 // real schema.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { test, type TestContext } from 'node:test';
@@ -135,6 +136,30 @@ test('attempts at once cannot pass the limit together', async (t) => {
   assert.equal(counted(db, 'code-wrong'), 20);
 });
 
+test('uses counted at once cannot share the last one', async (t) => {
+  const { env } = fixture(t);
+  const allowed = await Promise.all(
+    Array.from({ length: 30 }, () => underDailyLimit(env, 'k', 20)),
+  );
+  assert.equal(allowed.filter(Boolean).length, 20);
+});
+
+test('only the guess that was compared counts among several at once', async (t) => {
+  const { send, enter, codes, db } = fixture(t);
+  await send();
+  await Promise.all(Array.from({ length: 15 }, () => enter(wrong(codes[0]!))));
+  const { value } = db.prepare('SELECT value FROM verification').get() as { value: string };
+  assert.equal(counted(db, 'code-wrong'), Number(value.split(':').at(-1)));
+});
+
+test('a code is stored the way Better Auth stores a hashed one', async (t) => {
+  const { send, codes, db } = fixture(t);
+  await send();
+  const { value } = db.prepare('SELECT value FROM verification').get() as { value: string };
+  const hash = createHash('sha256').update(codes[0]!).digest('base64url');
+  assert.equal(value, `${hash}:0`);
+});
+
 test('signing in does not use up the allowance', async (t) => {
   const { send, enter, codes, db } = fixture(t);
   await send();
@@ -197,11 +222,15 @@ test('guesses with no code waiting do not lock the owner out', async (t) => {
   // Used, so sending it again compares nothing.
   assert.equal((await enter(codes[0]!)).status, 400);
   assert.equal(counted(db, 'code-wrong'), 0);
+  // Better Auth looks for a code under the address as written, spaces included.
+  await send();
+  for (let i = 0; i < 25; i += 1) await enter('000000', ` ${EMAIL}`);
+  assert.equal(counted(db, 'code-wrong'), 0);
   // Out of tries, so gone: the next guess compares nothing either.
   await send();
-  for (let i = 0; i < 5; i += 1) await enter(wrong(codes[1]!));
-  assert.equal((await enter(codes[1]!)).status, 403);
-  assert.equal((await enter(codes[1]!)).status, 400);
+  for (let i = 0; i < 5; i += 1) await enter(wrong(codes[2]!));
+  assert.equal((await enter(codes[2]!)).status, 403);
+  assert.equal((await enter(codes[2]!)).status, 400);
   assert.equal(counted(db, 'code-wrong'), 5);
 });
 

@@ -1,3 +1,5 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
+
 import { betterAuth } from 'better-auth';
 import { bearer, emailOTP } from 'better-auth/plugins';
 
@@ -27,6 +29,28 @@ const OTP_TTL_SECONDS = 10 * 60;
  * when it was not.
  */
 export const mailed = new WeakSet<Request>();
+
+/**
+ * Whether the sign-in running in it had its code compared with one waiting for
+ * the address. Better Auth's answer does not say: with no code to compare, it
+ * is the same as for a wrong one.
+ */
+export const comparison = new AsyncLocalStorage<{ compared: boolean }>();
+
+/**
+ * How a code is stored: SHA-256 in base64url, as `storeOTP: 'hashed'` does.
+ * Better Auth calls it to store a new code and to compare an entered one, so
+ * within a sign-in it marks the comparison.
+ */
+async function hashCode(code: string): Promise<string> {
+  const signIn = comparison.getStore();
+  if (signIn) signIn.compared = true;
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code));
+  return btoa(String.fromCharCode(...new Uint8Array(digest)))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+}
 
 let cached: { env: Env; auth: Auth } | null = null;
 
@@ -105,7 +129,7 @@ function createAuth(env: Env) {
         otpLength: 6,
         expiresIn: OTP_TTL_SECONDS,
         allowedAttempts: 5,
-        storeOTP: 'hashed',
+        storeOTP: { hash: hashCode },
         async sendVerificationOTP({ email, otp, type }, ctx) {
           // Only sign-in codes exist here (index.ts refuses other requests);
           // never email a code for another purpose.

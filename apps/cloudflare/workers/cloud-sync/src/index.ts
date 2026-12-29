@@ -48,7 +48,7 @@ import { metadata, oauth } from './mcp/oauth';
 import { mcp } from './mcp/server';
 import { decide } from './mcp/reviews';
 import { sweepUploads, uploadRoute } from './mcp/uploads';
-import { getAuth, mailed } from './auth';
+import { comparison, getAuth, mailed } from './auth';
 import { clientIp } from './clientIp';
 import { emailKey, endedDaysStatement, giveBackDailyUse, underDailyLimit } from './dailyLimit';
 import { csv, type Env } from './env';
@@ -312,20 +312,6 @@ async function sendCode(request: Request, env: Env): Promise<Response> {
   }
 }
 
-/**
- * Whether an address has a sign-in code waiting. Better Auth answers a guess
- * with no code to compare it to just as it answers a wrong one, but after a
- * wrong one it puts the code back for the tries that are left.
- */
-async function hasCodeWaiting(env: Env, email: string): Promise<boolean> {
-  const row = await env.AUTH_DB.prepare(
-    'SELECT 1 FROM "verification" WHERE "identifier" = ?1 LIMIT 1',
-  )
-    .bind(`sign-in-otp-${email}`)
-    .first();
-  return row !== null;
-}
-
 /** Whether Better Auth refused the code as wrong, rather than late, malformed or out of tries. */
 async function wasWrongCode(response: Response): Promise<boolean> {
   if (response.status !== 400) return false;
@@ -340,8 +326,9 @@ async function wasWrongCode(response: Response): Promise<boolean> {
  * Signing in with an emailed code, with a limit on wrong codes per address in
  * a day, over all the codes sent to it. The attempt is counted before Better
  * Auth checks the code, so attempts at once cannot pass the limit together, and
- * given back unless a code was waiting and this one was wrong: otherwise anyone
- * could use up an address's day, and lock its owner out, with no code ever sent.
+ * given back unless the code was compared with one waiting and was wrong:
+ * otherwise anyone could use up an address's day, and lock its owner out, with
+ * no code to match.
  */
 async function signInWithCode(request: Request, env: Env): Promise<Response> {
   const body = await readJson<{ email: unknown }>(request.clone());
@@ -353,8 +340,9 @@ async function signInWithCode(request: Request, env: Env): Promise<Response> {
   }
   let wrong = false;
   try {
-    const response = await getAuth(env).handler(request);
-    wrong = (await wasWrongCode(response)) && (await hasCodeWaiting(env, email));
+    const signIn = { compared: false };
+    const response = await comparison.run(signIn, () => getAuth(env).handler(request));
+    wrong = signIn.compared && (await wasWrongCode(response));
     return response;
   } finally {
     if (!wrong) await giveBackDailyUse(env, key);
