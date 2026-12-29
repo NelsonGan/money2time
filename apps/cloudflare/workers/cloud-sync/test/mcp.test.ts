@@ -3840,3 +3840,22 @@ test('tags are written as the app reads them, and anything it would not show is 
   assert.equal(await tag(''), null);
   assert.equal(await tag(null), null);
 });
+
+test('a momentary database failure is asked again by a tool, and costs a refresh nothing', async (t) => {
+  const f = fixture();
+  t.after(() => f.close());
+  t.mock.method(console, 'warn', () => undefined);
+  t.mock.method(console, 'error', () => undefined);
+  const { call, token, tokens } = await connected(f);
+  const inner = globalThis.fetch;
+  let failures = 0;
+  globalThis.fetch = async (url, init) =>
+    failures-- > 0 ? new Response('', { status: 522 }) : inner(url, init);
+  failures = 1;
+  assert.equal((await call('read_rows', { table: 'settings' })).rows.length, 1);
+  // A refresh fails at once, and the token the client holds still works.
+  const refresh = { grant_type: 'refresh_token', refresh_token: tokens.refresh_token };
+  failures = 1;
+  assert.equal((await token(refresh)).status, 500);
+  assert.equal((await token(refresh)).status, 200);
+});

@@ -620,7 +620,7 @@ export async function mcp(request: Request, env: Env) {
     return new Response(null, { status: 405, headers: { Allow: 'POST' } });
   if (!request.headers.get('content-type')?.startsWith('application/json'))
     return json({ error: 'expected_json' }, 415);
-  const cloud = await existingCloud(env, grant.user_id);
+  const cloud = await existingCloud(env, grant.user_id, { retryReads: true });
   if (!cloud) return json({ error: 'sync_required' }, 403);
   const rpc = protocol(request.headers, await readJson<Input>(request, 65536));
   if (rpc instanceof Response) return rpc;

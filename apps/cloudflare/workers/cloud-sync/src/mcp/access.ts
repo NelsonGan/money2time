@@ -12,7 +12,9 @@ export const activeSession = `(CASE WHEN typeof(s.expiresAt) IN ('integer','real
 // Use the same linked-install record and entitlement check as the app.
 // Never call getSyncDatabase without a pre-existing database: an MCP
 // connection must not provision one or count as a phone.
-export async function existingCloud(env: Env, user: string) {
+// `retryReads` is for tool calls only: a token refresh that succeeds after its
+// client stopped waiting would replace the token the client still holds.
+export async function existingCloud(env: Env, user: string, options?: { retryReads: boolean }) {
   const row = await env.AUTH_DB.prepare(
     `SELECT * FROM sync_databases WHERE user_id = ?
     AND EXISTS (SELECT 1 FROM sync_linked_phones p JOIN session s ON p.session_id=s.id
@@ -22,7 +24,7 @@ export async function existingCloud(env: Env, user: string) {
     .first<SyncDatabaseRow>();
   if (!row || !(await isAccountPro(env, user))) return null;
   const { url, token } = await getSyncDatabase(env, user, row);
-  const db = hranaDb(url, token);
+  const db = hranaDb(url, token, options);
   const [settings] = await db.queryAll([
     {
       sql: "SELECT 1 FROM sync_rows WHERE table_name='settings' AND row_id='primary' AND json_extract(data,'$.deleted_at') IS NULL",
