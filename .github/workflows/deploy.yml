@@ -117,7 +117,7 @@ jobs:
       # commits come without their blobs (the app's artwork and the store
       # screenshots are hundreds of MB) and only .github/ is written to disk.
       - name: Check out repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           # Depth 2 so the diff below has a parent commit to compare against.
           fetch-depth: 2
@@ -221,7 +221,7 @@ jobs:
       # The typecheck follows the tests' imports into the Workers and the
       # website; the format check reads .github/ and the root docs.
       - name: Check out repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           sparse-checkout: |
             .agents
@@ -264,7 +264,7 @@ jobs:
         working-directory: apps/mobile
     steps:
       - name: Check out repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           sparse-checkout: |
             .github
@@ -311,7 +311,7 @@ jobs:
       # another app fails here with a missing file: add that directory to the
       # list.
       - name: Check out repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           sparse-checkout: |
             .agents
@@ -329,7 +329,7 @@ jobs:
       # the Jest config, so a restored copy only skips files that did not
       # change. Saved once per set of dependencies, like the Metro cache below.
       - name: Restore Jest's cache
-        uses: actions/cache@v5
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: ${{ runner.temp }}/jest-cache
           key: jest-${{ runner.os }}-${{ matrix.shard }}-${{ hashFiles('pnpm-lock.yaml', 'patches/**', 'apps/mobile/jest.config.js') }}
@@ -357,7 +357,7 @@ jobs:
       # import/no-unresolved rule follows the tests' imports into the Workers
       # and reports each one it cannot find.
       - name: Check out repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           sparse-checkout: |
             .github
@@ -422,7 +422,7 @@ jobs:
     steps:
       # Metro only bundles the app (metro.config.js blocks the other apps).
       - name: Check out repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           sparse-checkout: |
             .github
@@ -446,7 +446,7 @@ jobs:
       # push only looks the cache up (see above), it does not download it.
       - name: Restore Metro cache
         id: metro
-        uses: actions/cache@v5
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: ${{ runner.temp }}/metro-cache
           key: metro-dev-${{ runner.os }}-${{ matrix.platform }}-${{ hashFiles('pnpm-lock.yaml', 'patches/**', 'apps/mobile/babel.config.js', 'apps/mobile/metro.config.js', 'apps/mobile/tailwind.config.js', 'apps/mobile/global.css', 'apps/mobile/scripts/babel/**', 'apps/mobile/scripts/metro/**') }}
@@ -562,7 +562,7 @@ jobs:
       # lists, and the HotUpdater CLI. The whole history without blobs, for
       # `ota-pending.sh`, which compares commits.
       - name: Check out repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           fetch-depth: 0
           filter: blob:none
@@ -652,7 +652,7 @@ jobs:
       store: ${{ steps.plan.outputs.store }}
       version: ${{ steps.plan.outputs.version }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           sparse-checkout: apps/mobile/version.json
           sparse-checkout-cone-mode: false
@@ -704,7 +704,7 @@ jobs:
           exit 1
 
       - name: Check out repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       # The Android build needs about 40 GB of disk: the Gradle cache, the NDK
       # (downloaded on every build), node_modules and EAS's working copy of the
@@ -733,13 +733,13 @@ jobs:
 
       - name: Select Xcode
         if: matrix.platform == 'ios'
-        uses: maxim-lobanov/setup-xcode@v1
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
         with:
           xcode-version: '27.1'
 
       - name: Set up Java
         if: matrix.platform == 'android'
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: temurin
           java-version: 17
@@ -765,7 +765,7 @@ jobs:
       - name: Restore the Gradle cache
         id: gradle
         if: matrix.platform == 'android'
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: |
             ~/.gradle/caches
@@ -778,7 +778,7 @@ jobs:
       - name: Restore the CocoaPods downloads
         id: cocoapods
         if: matrix.platform == 'ios'
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: ~/Library/Caches/CocoaPods
           key: cocoapods-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'patches/**') }}
@@ -834,7 +834,7 @@ jobs:
       - name: Restore the Swift compilation cache
         id: swift-cache
         if: matrix.platform == 'ios' && steps.swift-setup.outputs.xcode != ''
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: ~/.cache/xcode-compilation-cache
           key: swift-cache-${{ runner.os }}-xcode-${{ steps.swift-setup.outputs.xcode }}-${{ hashFiles('pnpm-lock.yaml', 'patches/**') }}
@@ -855,7 +855,7 @@ jobs:
       # caches the CLI it installs (v8's cache stopped working when GitHub
       # retired the cache service it used).
       - name: Set up EAS CLI
-        uses: expo/expo-github-action@v9
+        uses: expo/expo-github-action@fff17c9d151baaa36bea7a3c408ba2345fd38b7e # v9
         with:
           eas-version: ${{ env.EAS_CLI_VERSION }}
           token: ${{ secrets.EXPO_TOKEN }}
@@ -869,7 +869,7 @@ jobs:
       # plugin's always equals; a CLI bump starts a new one.
       - name: Restore the local build plugin
         id: npx-cache
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: ~/.npm/_npx
           key: eas-local-build-plugin-${{ runner.os }}-${{ runner.arch }}-${{ env.EAS_CLI_VERSION }}
@@ -942,7 +942,7 @@ jobs:
 
       - name: Save the Gradle cache
         if: matrix.platform == 'android' && steps.gradle.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: |
             ~/.gradle/caches
@@ -951,7 +951,7 @@ jobs:
 
       - name: Save the CocoaPods downloads
         if: matrix.platform == 'ios' && steps.cocoapods.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: ~/Library/Caches/CocoaPods
           key: ${{ steps.cocoapods.outputs.cache-primary-key }}
@@ -967,7 +967,7 @@ jobs:
       - name: Save the Swift compilation cache
         if: steps.build.outcome == 'success' && steps.swift-cache.outcome == 'success' && steps.swift-cache.outputs.cache-hit != 'true'
         continue-on-error: true
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: ~/.cache/xcode-compilation-cache
           key: ${{ steps.swift-cache.outputs.cache-primary-key }}
@@ -975,7 +975,7 @@ jobs:
       - name: Save the local build plugin
         if: steps.build.outcome == 'success' && steps.npx-cache.outputs.cache-hit != 'true'
         continue-on-error: true
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: ~/.npm/_npx
           key: ${{ steps.npx-cache.outputs.cache-primary-key }}
@@ -1035,7 +1035,7 @@ jobs:
 
       - name: Keep the sealed build for registration
         if: env.WILL_SUBMIT == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: store-build-${{ matrix.platform }}
           path: ${{ runner.temp }}/handoff
@@ -1091,7 +1091,7 @@ jobs:
         working-directory: apps/mobile
     steps:
       - name: Check out repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           sparse-checkout: |
             .github
@@ -1260,7 +1260,7 @@ jobs:
     steps:
       # The whole history, without blobs, for `ota-pending.sh`.
       - name: Check out repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           fetch-depth: 0
           filter: blob:none
@@ -1276,7 +1276,7 @@ jobs:
           node-version: 24
 
       - name: Set up EAS CLI
-        uses: expo/expo-github-action@v9
+        uses: expo/expo-github-action@fff17c9d151baaa36bea7a3c408ba2345fd38b7e # v9
         with:
           eas-version: ${{ env.EAS_CLI_VERSION }}
           token: ${{ secrets.EXPO_TOKEN }}
@@ -1361,7 +1361,7 @@ jobs:
       # Only Metro transforms, never .env files, signed bundles or source maps.
       - name: Restore OTA Metro cache
         if: steps.pending.outputs.platforms != ''
-        uses: actions/cache@v5
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: ${{ runner.temp }}/ota-metro
           key: ota-metro-v1-${{ runner.os }}-${{ steps.production-env.outputs.public }}-${{ hashFiles('pnpm-lock.yaml', 'patches/**', 'apps/mobile/babel.config.*', 'apps/mobile/metro.config.*', 'apps/mobile/tailwind.config.*', 'apps/mobile/global.css', 'apps/mobile/scripts/babel/**', 'apps/mobile/scripts/metro/**') }}
@@ -1452,7 +1452,7 @@ jobs:
     steps:
       # The whole history, without blobs, to compare this commit with main.
       - name: Check out repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           fetch-depth: 0
           filter: blob:none
@@ -1487,7 +1487,7 @@ jobs:
         working-directory: apps/mobile
     steps:
       - name: Check out repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Set up dependencies
         uses: ./.github/actions/node-deps
@@ -1496,7 +1496,7 @@ jobs:
           node-version: 24
 
       - name: Set up EAS CLI
-        uses: expo/expo-github-action@v9
+        uses: expo/expo-github-action@fff17c9d151baaa36bea7a3c408ba2345fd38b7e # v9
         with:
           eas-version: ${{ env.EAS_CLI_VERSION }}
           token: ${{ secrets.EXPO_TOKEN }}
