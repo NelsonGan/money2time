@@ -155,13 +155,6 @@ export interface CloudSyncChoice {
 
 export type CloudSyncErrorKind = 'offline' | 'session_expired' | 'server' | 'unknown';
 
-/**
- * How turning Cloud Sync on went. `needsPro`: the account is not Pro.
- * `purchaseAccount`: this phone's own purchase is linked to another account,
- * which signs in that way. In both it stays off.
- */
-export type TurnOnResult = 'started' | 'needsPro' | { purchaseAccount: PurchaseAccount };
-
 type LinkMode = 'uploaded' | 'downloaded' | 'kept_cloud' | 'kept_phone';
 
 export interface CloudSyncContextValue {
@@ -185,9 +178,17 @@ export interface CloudSyncContextValue {
   resolveChoice: (keep: 'cloud' | 'phone') => Promise<void>;
   /**
    * Turns Cloud Sync on after a sign-in left it off: links this phone and the
-   * cloud copy.
+   * cloud copy. `needsPro` when Get Pro is what is missing: it stays off. A
+   * phone with its own purchase never gets that answer; why it was refused is
+   * in `purchaseAccounts` or `lastError`.
    */
-  turnOnSync: () => Promise<TurnOnResult>;
+  turnOnSync: () => Promise<'started' | 'needsPro'>;
+  /**
+   * Turning on was refused because this phone's own purchase is linked to
+   * another account, which signs in these ways. Kept until shown.
+   */
+  purchaseAccounts: PurchaseAccount[] | null;
+  clearPurchaseAccounts: () => void;
   /** Cancel on the keep-which-data choice: stays signed in, Cloud Sync off, nothing changed. */
   cancelTurnOn: () => Promise<void>;
   syncNow: () => Promise<void>;
@@ -294,6 +295,13 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
   const [linked, setLinked] = useState(false);
   /** The account is Pro, but this phone is past the 5 phones its Pro reaches. */
   const [phoneLimited, setPhoneLimited] = useState(false);
+  const [purchaseAccounts, setPurchaseAccounts] = useState<PurchaseAccount[] | null>(null);
+  const clearPurchaseAccounts = useCallback(() => setPurchaseAccounts(null), []);
+  /**
+   * The user was sent to sign in to another account: Google asks which one,
+   * instead of silently signing in to the remembered one again.
+   */
+  const chooseAccountRef = useRef(false);
 
   const sessionRef = useRef<StoredSession | null>(null);
   const engineRef = useRef<SyncEngine | null>(null);
@@ -656,6 +664,7 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
       retryRef.current = false;
       reportedRef.current = false;
       hasOtherPhonesRef.current = true;
+      setPurchaseAccounts(null);
       accountCheckedAtRef.current = 0;
       proAnswerRef.current = null;
       if (pausedCheckRef.current) clearTimeout(pausedCheckRef.current.timer);
@@ -953,17 +962,17 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
   /**
    * Brings this phone and the cloud copy together after a sign-in. `asked`:
    * the caller has just asked the account status (even if it got no answer),
-   * so it is not asked twice. Returns the account this phone's purchase is
-   * linked to when that is why the Worker refused.
+   * so it is not asked twice. Returns whether Get Pro is what is missing.
    */
   const link = useCallback(
-    async (asked?: { answer: AccountStatus | null }): Promise<PurchaseAccount | undefined> => {
-      if (linkingRef.current) return;
+    async (asked?: { answer: AccountStatus | null }): Promise<boolean> => {
+      if (linkingRef.current) return false;
       linkingRef.current = true;
       const generation = generationRef.current;
       setStatus('linking');
       // A retry after going offline is setting up again, not offline.
       setLastError(null);
+      setPurchaseAccounts(null);
       try {
         // A free account stops at notPro without a credentials request:
         // `fetchCredentials` holds back the one this answer says is refused.
@@ -972,7 +981,7 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
         await engine.pullLatest();
         const cloud = await engine.summarizeCloud();
         const local = summarizeLocal();
-        if (generation !== generationRef.current) return;
+        if (generation !== generationRef.current) return false;
         const decision = decideLink(cloud, local);
         if (decision === 'upload') {
           await engine.uploadAllReplacingCloud();
@@ -985,26 +994,35 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
           setChoice({ local, cloud });
           setStatus('needsChoice');
         }
+        return false;
       } catch (error) {
-        if (generation !== generationRef.current) return;
+        if (generation !== generationRef.current) return false;
         if (isNotPro(error)) {
           closeEngine();
           const session = sessionRef.current;
-          if (session && !session.linked && !isPhoneLimit(error)) {
+          const elsewhere = error instanceof CloudSyncApiError && error.purchaseAccounts;
+          if (session && !session.linked && (elsewhere || !isPhoneLimit(error))) {
             // Never synced and no Pro: Cloud Sync is simply off, not paused.
             await keepSyncOff(session);
-            return error instanceof CloudSyncApiError ? error.purchaseAccount : undefined;
+            if (elsewhere) {
+              chooseAccountRef.current = true;
+              setPurchaseAccounts(elsewhere);
+              return false;
+            }
+            // Get Pro would only tell a phone with its own purchase it is on Pro.
+            if (isStoreProRef.current) setLastError('unknown');
+            return !isStoreProRef.current;
           }
           setPhoneLimited(isPhoneLimit(error));
           setStatus('notPro');
-          return;
+          return false;
         }
         const kind = errorKind(error);
         if (kind === 'offline') {
           // Keep the sign-in: linking starts again once the phone is online.
           closeEngine();
           setLastError(kind);
-          return;
+          return false;
         }
         report(error, 'link', kind);
         const session = sessionRef.current;
@@ -1017,6 +1035,7 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
           await keepSyncOff(session);
         }
         setLastError(kind);
+        return false;
       } finally {
         linkingRef.current = false;
       }
@@ -1074,6 +1093,7 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
         await setLastLinkedUser(null);
       }
       closingRef.current = false;
+      chooseAccountRef.current = false;
       retryRef.current = false;
       reportedRef.current = false;
       hasOtherPhonesRef.current = true;
@@ -1115,7 +1135,7 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
     [bindShared, refreshAccountPro, runSharedSync, runSync],
   );
 
-  const turnOnSync = useCallback(async (): Promise<TurnOnResult> => {
+  const turnOnSync = useCallback(async (): Promise<'started' | 'needsPro'> => {
     const session = sessionRef.current;
     if (!session?.syncOff) return 'started';
     // The account's Pro (any of its phones) first, so a free account goes to
@@ -1127,9 +1147,7 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
     const next: StoredSession = { ...session, syncOff: false };
     sessionRef.current = next;
     await saveSession(next);
-    const purchaseAccount = await link({ answer });
-    if (!sessionRef.current?.syncOff) return 'started';
-    return purchaseAccount ? { purchaseAccount } : 'needsPro';
+    return (await link({ answer })) ? 'needsPro' : 'started';
   }, [link, mayHoldPurchase, refreshAccountPro]);
 
   const cancelTurnOn = useCallback(async () => {
@@ -1143,7 +1161,11 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
 
   const signInWithNative = useCallback(
     async (provider: NativeProvider): Promise<'ok' | 'cancelled'> => {
-      const outcome = await authenticateWithNativeProvider(provider);
+      const outcome = await authenticateWithNativeProvider(
+        provider,
+        {},
+        { interactive: chooseAccountRef.current },
+      );
       if (!outcome.ok) return 'cancelled';
       if (outcome.authorizationCode) {
         // Apple only, best effort: without it, deleting the account cannot
@@ -1743,6 +1765,8 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
       choice,
       linked,
       phoneLimited,
+      purchaseAccounts,
+      clearPurchaseAccounts,
       signInWithNative,
       sendEmailCode,
       verifyEmailCode,
@@ -1771,6 +1795,8 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
       choice,
       linked,
       phoneLimited,
+      purchaseAccounts,
+      clearPurchaseAccounts,
       signInWithNative,
       sendEmailCode,
       verifyEmailCode,

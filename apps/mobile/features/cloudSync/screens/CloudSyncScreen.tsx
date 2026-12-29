@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import {
@@ -12,6 +12,7 @@ import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 
 import { type CloudSyncStatus, useCloudSync } from '../CloudSyncContext';
+import { useConfirmSignOut } from '../components/AccountActions';
 import { CloudSyncFaq } from '../components/CloudSyncFaq';
 import { KeepDataChoice } from '../components/KeepDataChoice';
 import { LinkingView } from '../components/LinkingView';
@@ -20,6 +21,8 @@ import { SyncLoader } from '../components/SyncLoader';
 import { SyncOffView } from '../components/SyncOffView';
 import { SyncPausedView } from '../components/SyncPausedView';
 import { SyncStatusView } from '../components/SyncStatusView';
+import { purchaseAccountMessage } from '../lib/messages';
+import { NATIVE_PROVIDERS } from '../services/nativeSignIn';
 
 const VIEWED_KEY = 'm2t.cloudSync.screenViewed.v1';
 
@@ -53,6 +56,37 @@ function useTrackFirstView(status: CloudSyncStatus) {
   }, [viewedStatus]);
 }
 
+/**
+ * Says that this phone's Pro is linked to another account, and offers to sign
+ * out to get back to it. Here rather than in the off view, which leaves the
+ * screen while Cloud Sync sets up. Returns whether that sign-out is running.
+ */
+function useExplainPurchaseElsewhere(): boolean {
+  const { status, purchaseAccounts, clearPurchaseAccounts } = useCloudSync();
+  const { confirmBecause, busy } = useConfirmSignOut();
+  const confirmRef = useRef(confirmBecause);
+  confirmRef.current = confirmBecause;
+  useEffect(() => {
+    if (!purchaseAccounts || status !== 'syncOff') return;
+    let cancelled = false;
+    void Promise.all([
+      NATIVE_PROVIDERS.apple.isAvailable(),
+      NATIVE_PROVIDERS.google.isAvailable(),
+    ]).then(([apple, google]) => {
+      if (cancelled) return;
+      clearPurchaseAccounts();
+      confirmRef.current(
+        I18n.t('cloud_sync.pro_elsewhere_title'),
+        purchaseAccountMessage(purchaseAccounts, { apple, google }),
+      );
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [purchaseAccounts, status, clearPurchaseAccounts]);
+  return busy;
+}
+
 interface CloudSyncScreenProps {
   onBack: () => void;
   onOpenProPaywall: (source: string) => void;
@@ -63,6 +97,7 @@ export function CloudSyncScreen({ onBack, onOpenProPaywall }: CloudSyncScreenPro
   const sync = useCloudSync();
   const bottomNavInset = useSettingsBottomNavInset();
   useTrackFirstView(sync.status);
+  const signingOut = useExplainPurchaseElsewhere();
 
   let content: React.ReactNode;
   switch (sync.status) {
@@ -93,7 +128,7 @@ export function CloudSyncScreen({ onBack, onOpenProPaywall }: CloudSyncScreenPro
       content = <SignedOutView />;
       break;
     case 'syncOff':
-      content = <SyncOffView onOpenProPaywall={onOpenProPaywall} />;
+      content = <SyncOffView signingOut={signingOut} onOpenProPaywall={onOpenProPaywall} />;
       break;
   }
 

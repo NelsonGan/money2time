@@ -196,10 +196,12 @@ export interface NativeAuthDeps {
  * Runs native sign-in and exchanges the ID token with the Worker.
  * If a silently restored Google token is rejected (400/401), falls back once
  * to an interactive Google sign-in before surfacing and reporting an error.
+ * `interactive` asks which Google account from the start.
  */
 export async function authenticateWithNativeProvider(
   provider: NativeProvider,
   deps: NativeAuthDeps = {},
+  { interactive }: NativeSignInOptions = {},
 ): Promise<NativeAuthOutcome> {
   const signIn = deps.signIn ?? ((p, opts) => NATIVE_PROVIDERS[p].signIn(opts));
   const exchangeIdToken = deps.exchangeIdToken ?? signInWithIdToken;
@@ -223,7 +225,7 @@ export async function authenticateWithNativeProvider(
     return error;
   };
 
-  const result = await signIn(provider);
+  const result = await (interactive ? signIn(provider, { interactive }) : signIn(provider));
   if (!result.ok) {
     if (result.reason === 'cancelled') return { ok: false, cancelled: true };
     throw reportNativeFailure(result, 'native_token');

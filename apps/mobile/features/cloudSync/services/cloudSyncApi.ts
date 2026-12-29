@@ -55,8 +55,8 @@ export class CloudSyncApiError extends Error {
     readonly code: CloudSyncErrorCode,
     readonly status: number,
     detail?: string,
-    /** `not_pro` only: this phone's purchase is linked to another account. */
-    readonly purchaseAccount?: PurchaseAccount,
+    /** Refused Pro only: this phone's purchase is linked to another account, which signs in so. */
+    readonly purchaseAccounts?: PurchaseAccount[],
   ) {
     super(detail ? `${code}: ${detail}` : code);
     this.name = 'CloudSyncApiError';
@@ -123,26 +123,34 @@ export async function request<T>(
   return json as T;
 }
 
+function toPurchaseAccounts(value: unknown): PurchaseAccount[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const known = value.filter(
+    (account): account is PurchaseAccount =>
+      account === 'apple' || account === 'google' || account === 'email',
+  );
+  return known.length ? known : undefined;
+}
+
 function toError(status: number, body: unknown): CloudSyncApiError {
   const record = (body && typeof body === 'object' ? body : {}) as {
     error?: unknown;
     code?: unknown;
     message?: unknown;
-    purchaseAccount?: unknown;
+    purchaseAccounts?: unknown;
   };
   const code = String(record.code ?? record.error ?? '');
   if (status === 401) return new CloudSyncApiError('unauthorized', status, code);
-  if (status === 403 && code === 'not_pro') {
-    const held = record.purchaseAccount;
-    const purchaseAccount =
-      held === 'apple' || held === 'google' || held === 'email' ? held : undefined;
-    return new CloudSyncApiError('not_pro', status, undefined, purchaseAccount);
+  if (status === 403 && (code === 'not_pro' || code === 'phone_limit')) {
+    return new CloudSyncApiError(
+      code,
+      status,
+      undefined,
+      toPurchaseAccounts(record.purchaseAccounts),
+    );
   }
   if (status === 403 && code === 'captcha_failed') {
     return new CloudSyncApiError('captcha_failed', status);
-  }
-  if (status === 403 && code === 'phone_limit') {
-    return new CloudSyncApiError('phone_limit', status);
   }
   // `owner_not_pro`: the Worker before a member's Pro could keep a ledger going.
   if (status === 403 && (code === 'ledger_paused' || code === 'owner_not_pro')) {
