@@ -3486,6 +3486,11 @@ const ko = {
     not_pro_title: '동기화 일시 중지됨',
     not_pro_body: 'Pro가 만료됐어요. 데이터는 안전하고, 갱신하면 다시 동기화돼요.',
     renew_pro: 'Pro 갱신',
+    pro_elsewhere_title: 'Pro가 다른 계정에 있어요',
+    pro_elsewhere_body:
+      '이 기기의 Pro는 %{provider} 로그인으로 사용한 계정에 연결돼 있어요. 로그아웃한 다음 %{provider} 계정으로 로그인하세요. 데이터는 이 기기에 남아요.',
+    pro_elsewhere_body_email:
+      '이 기기의 Pro는 이메일 코드로 로그인한 계정에 연결돼 있어요. 로그아웃한 다음 그 이메일로 로그인하세요. 데이터는 이 기기에 남아요.',
     phone_limit_title: 'Pro가 다른 휴대폰 5대에서 사용 중이에요',
     phone_limit_body:
       '계정의 Pro는 휴대폰 최대 5대까지 적용되며, 5자리가 모두 찼어요. 더 이상 쓰지 않는 휴대폰에서 Cloud Sync에서 로그아웃하세요(30일 동안 사용하지 않은 휴대폰도 자리가 비워져요). 또는 이 휴대폰에서 Pro를 구매하세요.',

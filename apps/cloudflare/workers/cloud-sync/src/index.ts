@@ -93,6 +93,7 @@ import {
   preloadedCheckInFromBatch,
   type ProLinkRow,
   proLinksStatement,
+  purchaseLinkedElsewhere,
   unlinkAppUserId,
 } from './revenuecat';
 import { authenticateBatch, SESSION_USER_SUBQUERY } from './session';
@@ -370,7 +371,15 @@ async function routeAuthenticated(
     if (pro.joinedAsAdditionalPhone) {
       await runBackground(notifyUsers(env, [auth.user.id], 'personal', null, 'data'));
     }
-    if (!pro.isPro) return json({ error: pro.limited ? 'phone_limit' : 'not_pro' }, 403);
+    if (!pro.isPro) {
+      if (pro.limited) return json({ error: 'phone_limit' }, 403);
+      // Still `not_pro`, which every app version knows; newer ones read the reason.
+      const purchaseAccount =
+        appUserId && storePro !== false
+          ? await purchaseLinkedElsewhere(env, auth.user.id, appUserId).catch(() => null)
+          : null;
+      return json({ error: 'not_pro', ...(purchaseAccount ? { purchaseAccount } : {}) }, 403);
+    }
     // A concurrent DELETE /v1/account makes the database insert fail on the
     // user's foreign key, and getSyncDatabase removes what it made.
     const db = await getSyncDatabase(env, auth.user.id, preloadedDb);

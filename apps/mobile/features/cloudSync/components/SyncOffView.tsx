@@ -2,21 +2,26 @@ import React, { useState } from 'react';
 import { Alert, Image, StyleSheet, View } from 'react-native';
 
 import { Card, FatButton, Text } from '~/components/ui';
+import { usePro } from '~/context/ProContext';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 
 import { useCloudSync } from '../CloudSyncContext';
-import { errorMessage, kindMessage } from '../lib/messages';
+import { errorMessage, kindMessage, purchaseAccountMessage } from '../lib/messages';
+import { useConfirmSignOut } from './AccountActions';
 import { CLOUD_SYNC_ART } from './art';
 import { EmailPill } from './EmailPill';
 
 /**
  * Signed in, Cloud Sync off: a sign-in never starts syncing by itself. Turn on
- * links this phone and the cloud copy; a free account gets Get Pro instead.
+ * links this phone and the cloud copy; a free account gets Get Pro instead. A
+ * phone with its own purchase never does: Get Pro would only say it is on Pro.
  */
 export function SyncOffView({ onOpenProPaywall }: { onOpenProPaywall: (source: string) => void }) {
   const sync = useCloudSync();
+  const { isStorePro } = usePro();
+  const signOut = useConfirmSignOut();
   const colors = useThemeColors();
   const [busy, setBusy] = useState(false);
 
@@ -26,7 +31,17 @@ export function SyncOffView({ onOpenProPaywall }: { onOpenProPaywall: (source: s
     sync
       .turnOnSync()
       .then((result) => {
-        if (result === 'needsPro') onOpenProPaywall('cloud_sync');
+        if (result === 'started') return;
+        if (result !== 'needsPro') {
+          signOut.confirmBecause(
+            I18n.t('cloud_sync.pro_elsewhere_title'),
+            purchaseAccountMessage(result.purchaseAccount),
+          );
+        } else if (isStorePro) {
+          Alert.alert(I18n.t('cloud_sync.title'), I18n.t('cloud_sync.errors.unknown'));
+        } else {
+          onOpenProPaywall('cloud_sync');
+        }
       })
       .catch((e: unknown) => Alert.alert(I18n.t('cloud_sync.title'), errorMessage(e)))
       .finally(() => setBusy(false));
@@ -52,8 +67,8 @@ export function SyncOffView({ onOpenProPaywall }: { onOpenProPaywall: (source: s
       <FatButton
         color={colors.primary}
         label={I18n.t('cloud_sync.turn_on')}
-        loading={busy}
-        disabled={busy}
+        loading={busy || signOut.busy}
+        disabled={busy || signOut.busy}
         onPress={turnOn}
       />
     </View>

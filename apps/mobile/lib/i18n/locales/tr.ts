@@ -3541,6 +3541,11 @@ const tr = {
     not_pro_title: 'Senkronizasyon duraklatıldı',
     not_pro_body: 'Pro sona erdi. Verilerin güvende ve yenilediğinde yeniden eşitlenir.',
     renew_pro: "Pro'yu yenile",
+    pro_elsewhere_title: "Pro'nuz başka bir hesapta",
+    pro_elsewhere_body:
+      'Bu telefondaki Pro, %{provider} ile giriş yaptığınız hesaba bağlı. Çıkış yapın, ardından %{provider} ile giriş yapın. Verileriniz bu telefonda kalır.',
+    pro_elsewhere_body_email:
+      'Bu telefondaki Pro, e-posta koduyla giriş yaptığınız bir hesaba bağlı. Çıkış yapın, ardından o e-posta ile giriş yapın. Verileriniz bu telefonda kalır.',
     phone_limit_title: 'Pro 5 başka telefonda',
     phone_limit_body:
       "Hesabının Pro'su en fazla 5 telefona ulaşır ve 5 yerin hepsi dolu. Artık kullanmadığın bir telefonda Cloud Sync'ten çıkış yap (30 gün kullanılmayan bir telefon da yerini boşaltır). Ya da bu telefonda Pro al.",

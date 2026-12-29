@@ -3572,6 +3572,11 @@ const fil = {
     not_pro_title: 'Naka-pause ang sync',
     not_pro_body: 'Natapos na ang Pro. Ligtas ang data mo at magsi-sync ulit kapag nag-renew ka.',
     renew_pro: 'I-renew ang Pro',
+    pro_elsewhere_title: 'Nasa ibang account ang Pro mo',
+    pro_elsewhere_body:
+      'Naka-link ang Pro ng teleponong ito sa account na sinign in mo gamit ang %{provider}. Mag-sign out, tapos mag-sign in gamit ang %{provider}. Mananatili ang data mo sa teleponong ito.',
+    pro_elsewhere_body_email:
+      'Naka-link ang Pro ng teleponong ito sa account na sinign in mo gamit ang email code. Mag-sign out, tapos mag-sign in gamit ang email na iyon. Mananatili ang data mo sa teleponong ito.',
     phone_limit_title: 'Nasa 5 ibang telepono ang Pro',
     phone_limit_body:
       'Hanggang 5 telepono ang naaabot ng Pro ng account mo, at puno na ang lahat ng 5 puwesto. Mag-sign out sa Cloud Sync sa teleponong hindi mo na ginagamit (nababakante rin ang puwesto ng teleponong 30 araw nang hindi ginagamit). O kumuha ng Pro sa teleponong ito.',

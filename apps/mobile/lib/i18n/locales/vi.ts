@@ -3510,6 +3510,11 @@ const vi = {
     not_pro_title: 'Đã tạm dừng đồng bộ',
     not_pro_body: 'Pro đã hết hạn. Dữ liệu của bạn vẫn an toàn và sẽ đồng bộ lại khi bạn gia hạn.',
     renew_pro: 'Gia hạn Pro',
+    pro_elsewhere_title: 'Pro của bạn ở tài khoản khác',
+    pro_elsewhere_body:
+      'Pro của điện thoại này được liên kết với tài khoản bạn đã đăng nhập bằng %{provider}. Hãy đăng xuất, rồi đăng nhập bằng %{provider}. Dữ liệu của bạn vẫn ở trên điện thoại này.',
+    pro_elsewhere_body_email:
+      'Pro của điện thoại này được liên kết với tài khoản bạn đã đăng nhập bằng mã email. Hãy đăng xuất, rồi đăng nhập bằng email đó. Dữ liệu của bạn vẫn ở trên điện thoại này.',
     phone_limit_title: 'Pro đang ở trên 5 điện thoại khác',
     phone_limit_body:
       'Pro của tài khoản bạn áp dụng cho tối đa 5 điện thoại, và cả 5 chỗ đều đã được dùng. Hãy đăng xuất Cloud Sync trên điện thoại bạn không còn dùng (điện thoại không được dùng trong 30 ngày cũng sẽ nhường lại chỗ). Hoặc mua Pro trên điện thoại này.',

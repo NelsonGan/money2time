@@ -3401,6 +3401,11 @@ const zhHant = {
     not_pro_title: '同步已暫停',
     not_pro_body: 'Pro 已到期。你的資料安全無虞，續訂後會再次同步。',
     renew_pro: '續訂 Pro',
+    pro_elsewhere_title: '你的 Pro 在另一個帳號上',
+    pro_elsewhere_body:
+      '這支手機的 Pro 已連結到你用 %{provider} 登入的帳號。請登出，再用 %{provider} 登入。資料會保留在這支手機上。',
+    pro_elsewhere_body_email:
+      '這支手機的 Pro 已連結到你用電子郵件驗證碼登入的帳號。請登出，再用那個電子郵件登入。資料會保留在這支手機上。',
     phone_limit_title: 'Pro 已在其他 5 支手機上',
     phone_limit_body:
       '你帳號的 Pro 最多適用於 5 支手機，而 5 個名額都已用完。請在不再使用的手機上登出 Cloud Sync（30 天未使用的手機也會釋出名額）。或者在這支手機上取得 Pro。',

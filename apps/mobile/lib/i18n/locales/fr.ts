@@ -3571,6 +3571,11 @@ const fr = {
     not_pro_body:
       'Pro a expiré. Vos données sont en sécurité et se synchronisent à nouveau dès que vous renouvelez.',
     renew_pro: 'Renouveler Pro',
+    pro_elsewhere_title: 'Votre Pro est sur un autre compte',
+    pro_elsewhere_body:
+      'Le Pro de ce téléphone est lié au compte auquel vous vous êtes connecté avec %{provider}. Déconnectez-vous, puis reconnectez-vous avec %{provider}. Vos données restent sur ce téléphone.',
+    pro_elsewhere_body_email:
+      'Le Pro de ce téléphone est lié à un compte auquel vous vous êtes connecté avec un code reçu par e-mail. Déconnectez-vous, puis reconnectez-vous avec cet e-mail. Vos données restent sur ce téléphone.',
     phone_limit_title: 'Pro est sur 5 autres téléphones',
     phone_limit_body:
       'Le Pro de votre compte couvre jusqu’à 5 téléphones, et les 5 places sont prises. Déconnectez-vous de Cloud Sync sur un téléphone que vous n’utilisez plus (un téléphone inutilisé pendant 30 jours libère aussi sa place). Ou prenez Pro sur ce téléphone.',

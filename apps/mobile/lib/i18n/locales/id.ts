@@ -3544,6 +3544,11 @@ const id = {
     not_pro_body:
       'Pro sudah berakhir. Datamu aman dan akan tersinkron lagi saat kamu memperpanjang.',
     renew_pro: 'Perpanjang Pro',
+    pro_elsewhere_title: 'Pro kamu ada di akun lain',
+    pro_elsewhere_body:
+      'Pro di ponsel ini tertaut ke akun yang kamu masuki dengan %{provider}. Keluar, lalu masuk dengan %{provider}. Datamu tetap di ponsel ini.',
+    pro_elsewhere_body_email:
+      'Pro di ponsel ini tertaut ke akun yang kamu masuki dengan kode email. Keluar, lalu masuk dengan email itu. Datamu tetap di ponsel ini.',
     phone_limit_title: 'Pro ada di 5 ponsel lain',
     phone_limit_body:
       'Pro di akunmu berlaku hingga 5 ponsel, dan kelima tempatnya sudah terisi. Keluar dari Cloud Sync di ponsel yang sudah tidak kamu pakai (ponsel yang tidak dipakai selama 30 hari juga mengosongkan tempatnya). Atau dapatkan Pro di ponsel ini.',

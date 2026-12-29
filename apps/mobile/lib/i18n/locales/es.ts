@@ -3550,6 +3550,11 @@ const es = {
     not_pro_body:
       'Pro ha terminado. Tus datos están a salvo y se sincronizan de nuevo cuando renueves.',
     renew_pro: 'Renovar Pro',
+    pro_elsewhere_title: 'Tu Pro está en otra cuenta',
+    pro_elsewhere_body:
+      'El Pro de este teléfono está vinculado a la cuenta en la que iniciaste sesión con %{provider}. Cierra sesión y vuelve a iniciarla con %{provider}. Tus datos se quedan en este teléfono.',
+    pro_elsewhere_body_email:
+      'El Pro de este teléfono está vinculado a una cuenta en la que iniciaste sesión con un código por correo. Cierra sesión y vuelve a iniciarla con ese correo. Tus datos se quedan en este teléfono.',
     phone_limit_title: 'Pro está en otros 5 teléfonos',
     phone_limit_body:
       'El Pro de tu cuenta llega a un máximo de 5 teléfonos, y los 5 lugares están ocupados. Cierra sesión de Cloud Sync en un teléfono que ya no uses (un teléfono sin usar durante 30 días también libera su lugar). O consigue Pro en este teléfono.',

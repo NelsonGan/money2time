@@ -3575,6 +3575,11 @@ const de = {
     not_pro_body:
       'Pro ist abgelaufen. Deine Daten sind sicher und werden wieder synchronisiert, sobald du verlängerst.',
     renew_pro: 'Pro verlängern',
+    pro_elsewhere_title: 'Dein Pro gehört zu einem anderen Konto',
+    pro_elsewhere_body:
+      'Das Pro dieses Handys ist mit dem Konto verknüpft, bei dem du dich mit %{provider} angemeldet hast. Melde dich ab und dann mit %{provider} wieder an. Deine Daten bleiben auf diesem Handy.',
+    pro_elsewhere_body_email:
+      'Das Pro dieses Handys ist mit einem Konto verknüpft, bei dem du dich mit einem E-Mail-Code angemeldet hast. Melde dich ab und dann mit dieser E-Mail wieder an. Deine Daten bleiben auf diesem Handy.',
     phone_limit_title: 'Pro ist auf 5 anderen Handys',
     phone_limit_body:
       'Das Pro deines Kontos gilt für bis zu 5 Handys, und alle 5 Plätze sind belegt. Melde dich auf einem Handy, das du nicht mehr nutzt, von Cloud Sync ab (ein Handy, das 30 Tage lang nicht genutzt wird, gibt seinen Platz ebenfalls frei). Oder hol dir Pro auf diesem Handy.',

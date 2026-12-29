@@ -77,6 +77,7 @@ import {
   getSyncCredentials,
   notifyChanged,
   PERSONAL_MEDIA_PATH,
+  type PurchaseAccount,
   sendAppleAuthorization,
   sendEmailCode as apiSendEmailCode,
   signInWithEmailCode,
@@ -154,6 +155,13 @@ export interface CloudSyncChoice {
 
 export type CloudSyncErrorKind = 'offline' | 'session_expired' | 'server' | 'unknown';
 
+/**
+ * How turning Cloud Sync on went. `needsPro`: the account is not Pro.
+ * `purchaseAccount`: this phone's own purchase is linked to another account,
+ * which signs in that way. In both it stays off.
+ */
+export type TurnOnResult = 'started' | 'needsPro' | { purchaseAccount: PurchaseAccount };
+
 type LinkMode = 'uploaded' | 'downloaded' | 'kept_cloud' | 'kept_phone';
 
 export interface CloudSyncContextValue {
@@ -177,9 +185,9 @@ export interface CloudSyncContextValue {
   resolveChoice: (keep: 'cloud' | 'phone') => Promise<void>;
   /**
    * Turns Cloud Sync on after a sign-in left it off: links this phone and the
-   * cloud copy. `needsPro` when the account is not Pro: it stays off.
+   * cloud copy.
    */
-  turnOnSync: () => Promise<'started' | 'needsPro'>;
+  turnOnSync: () => Promise<TurnOnResult>;
   /** Cancel on the keep-which-data choice: stays signed in, Cloud Sync off, nothing changed. */
   cancelTurnOn: () => Promise<void>;
   syncNow: () => Promise<void>;
@@ -945,10 +953,11 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
   /**
    * Brings this phone and the cloud copy together after a sign-in. `asked`:
    * the caller has just asked the account status (even if it got no answer),
-   * so it is not asked twice.
+   * so it is not asked twice. Returns the account this phone's purchase is
+   * linked to when that is why the Worker refused.
    */
   const link = useCallback(
-    async (asked?: { answer: AccountStatus | null }) => {
+    async (asked?: { answer: AccountStatus | null }): Promise<PurchaseAccount | undefined> => {
       if (linkingRef.current) return;
       linkingRef.current = true;
       const generation = generationRef.current;
@@ -984,7 +993,7 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
           if (session && !session.linked && !isPhoneLimit(error)) {
             // Never synced and no Pro: Cloud Sync is simply off, not paused.
             await keepSyncOff(session);
-            return;
+            return error instanceof CloudSyncApiError ? error.purchaseAccount : undefined;
           }
           setPhoneLimited(isPhoneLimit(error));
           setStatus('notPro');
@@ -1106,7 +1115,7 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
     [bindShared, refreshAccountPro, runSharedSync, runSync],
   );
 
-  const turnOnSync = useCallback(async (): Promise<'started' | 'needsPro'> => {
+  const turnOnSync = useCallback(async (): Promise<TurnOnResult> => {
     const session = sessionRef.current;
     if (!session?.syncOff) return 'started';
     // The account's Pro (any of its phones) first, so a free account goes to
@@ -1118,8 +1127,9 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
     const next: StoredSession = { ...session, syncOff: false };
     sessionRef.current = next;
     await saveSession(next);
-    await link({ answer });
-    return sessionRef.current?.syncOff ? 'needsPro' : 'started';
+    const purchaseAccount = await link({ answer });
+    if (!sessionRef.current?.syncOff) return 'started';
+    return purchaseAccount ? { purchaseAccount } : 'needsPro';
   }, [link, mayHoldPurchase, refreshAccountPro]);
 
   const cancelTurnOn = useCallback(async () => {

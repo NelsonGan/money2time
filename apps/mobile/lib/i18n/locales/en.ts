@@ -3519,6 +3519,11 @@ const en = {
     not_pro_title: 'Sync paused',
     not_pro_body: 'Pro has ended. Your data is safe and syncs again when you renew.',
     renew_pro: 'Renew Pro',
+    pro_elsewhere_title: 'Your Pro is on another account',
+    pro_elsewhere_body:
+      "This phone's Pro is linked to the account you signed in to with %{provider}. Sign out, then sign in with %{provider}. Your data stays on this phone.",
+    pro_elsewhere_body_email:
+      "This phone's Pro is linked to an account you signed in to with an email code. Sign out, then sign in with that email. Your data stays on this phone.",
     phone_limit_title: 'Pro is on 5 other phones',
     phone_limit_body:
       "Your account's Pro reaches up to 5 phones, and all 5 places are taken. Sign out of Cloud Sync on a phone you no longer use (a phone left unused for 30 days frees its place too). Or get Pro on this phone.",

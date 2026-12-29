@@ -30,18 +30,21 @@ export function signOutAskingFirst(
  * Sign out behind its confirmation, for every place that offers it (the Cloud
  * Sync screen, the Settings profile card). `busy` is true while it runs.
  */
-export function useConfirmSignOut(): { confirm: () => void; busy: boolean } {
+export function useConfirmSignOut(): {
+  confirm: () => void;
+  /** The same confirmation, saying why signing out is what to do next. */
+  confirmBecause: (title: string, body: string) => void;
+  busy: boolean;
+} {
   const sync = useCloudSync();
   const sharedLedgers = useSharedLedgers();
   const joinedShared = sharedLedgers.some((ledger) => ledger.role === 'member');
   const [busy, setBusy] = useState(false);
 
-  const confirm = () =>
+  const confirmBecause = (title: string, body: string) =>
     Alert.alert(
-      I18n.t('cloud_sync.sign_out_confirm_title'),
-      joinedShared
-        ? `${I18n.t('cloud_sync.sign_out_confirm_body')}\n\n${I18n.t('shared_ledgers.sign_out_joined_note')}`
-        : I18n.t('cloud_sync.sign_out_confirm_body'),
+      title,
+      joinedShared ? `${body}\n\n${I18n.t('shared_ledgers.sign_out_joined_note')}` : body,
       [
         { text: I18n.t('common.cancel'), style: 'cancel' },
         {
@@ -56,7 +59,13 @@ export function useConfirmSignOut(): { confirm: () => void; busy: boolean } {
       ],
     );
 
-  return { confirm, busy };
+  const confirm = () =>
+    confirmBecause(
+      I18n.t('cloud_sync.sign_out_confirm_title'),
+      I18n.t('cloud_sync.sign_out_confirm_body'),
+    );
+
+  return { confirm, confirmBecause, busy };
 }
 
 /** Sign out and Delete account, each behind a confirmation. Shown whenever signed in. */

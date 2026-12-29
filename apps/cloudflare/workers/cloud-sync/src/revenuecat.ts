@@ -175,6 +175,35 @@ export function preloadedCheckInFromBatch(
   };
 }
 
+/** How the account that holds an install's purchase signs in. */
+export type PurchaseAccount = 'apple' | 'google' | 'email';
+
+/**
+ * Why a phone that shows Pro is refused: its purchase is linked to an account
+ * other than `userId`. Says only how that account signs in, never whose it is,
+ * so the user can find their way back to it. Null when it is not linked
+ * elsewhere, or the linked purchase has ended. An account made with an emailed
+ * code has no row in `account`.
+ */
+export async function purchaseLinkedElsewhere(
+  env: Env,
+  userId: string,
+  appUserId: string,
+): Promise<PurchaseAccount | null> {
+  const { results } = await env.AUTH_DB.prepare(
+    `SELECT a."providerId" AS provider FROM pro_links p
+     LEFT JOIN "account" a ON a."userId" = p.user_id
+     WHERE p.app_user_id = ?1 AND p.user_id <> ?2 AND p.is_pro = 1`,
+  )
+    .bind(appUserId, userId)
+    .all<{ provider: string | null }>();
+  if (!results.length) return null;
+  const providers = results.map((row) => row.provider);
+  if (providers.includes('apple')) return 'apple';
+  if (providers.includes('google')) return 'google';
+  return 'email';
+}
+
 /** Sign-out: the phone no longer lends the account its Pro, nor gets it. */
 export async function unlinkAppUserId(env: Env, userId: string, appUserId: string): Promise<void> {
   await env.AUTH_DB.batch([

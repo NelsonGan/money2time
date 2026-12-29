@@ -47,11 +47,16 @@ type CloudSyncErrorCode =
   | 'captcha_failed'
   | 'server';
 
+/** How the account that holds this phone's purchase signs in. */
+export type PurchaseAccount = 'apple' | 'google' | 'email';
+
 export class CloudSyncApiError extends Error {
   constructor(
     readonly code: CloudSyncErrorCode,
     readonly status: number,
     detail?: string,
+    /** `not_pro` only: this phone's purchase is linked to another account. */
+    readonly purchaseAccount?: PurchaseAccount,
   ) {
     super(detail ? `${code}: ${detail}` : code);
     this.name = 'CloudSyncApiError';
@@ -123,10 +128,16 @@ function toError(status: number, body: unknown): CloudSyncApiError {
     error?: unknown;
     code?: unknown;
     message?: unknown;
+    purchaseAccount?: unknown;
   };
   const code = String(record.code ?? record.error ?? '');
   if (status === 401) return new CloudSyncApiError('unauthorized', status, code);
-  if (status === 403 && code === 'not_pro') return new CloudSyncApiError('not_pro', status);
+  if (status === 403 && code === 'not_pro') {
+    const held = record.purchaseAccount;
+    const purchaseAccount =
+      held === 'apple' || held === 'google' || held === 'email' ? held : undefined;
+    return new CloudSyncApiError('not_pro', status, undefined, purchaseAccount);
+  }
   if (status === 403 && code === 'captcha_failed') {
     return new CloudSyncApiError('captcha_failed', status);
   }
