@@ -305,9 +305,11 @@ async function sendCode(request: Request, env: Env): Promise<Response> {
   if (!(await underDailyLimit(env, key, MAX_CODES_A_DAY))) {
     return json({ error: 'rate_limited' }, 429);
   }
-  const response = await getAuth(env).handler(request);
-  if (!mailed.has(request)) await giveBackDailyUse(env, key);
-  return response;
+  try {
+    return await getAuth(env).handler(request);
+  } finally {
+    if (!mailed.has(request)) await giveBackDailyUse(env, key);
+  }
 }
 
 /** Whether a code was compared and was wrong, rather than late, malformed or not looked at. */
@@ -334,9 +336,14 @@ async function signInWithCode(request: Request, env: Env): Promise<Response> {
   if (!(await underDailyLimit(env, key, MAX_WRONG_CODES_A_DAY))) {
     return json({ error: 'rate_limited' }, 429);
   }
-  const response = await getAuth(env).handler(request);
-  if (!(await wasWrongCode(response))) await giveBackDailyUse(env, key);
-  return response;
+  let wrong = false;
+  try {
+    const response = await getAuth(env).handler(request);
+    wrong = await wasWrongCode(response);
+    return response;
+  } finally {
+    if (!wrong) await giveBackDailyUse(env, key);
+  }
 }
 
 /**

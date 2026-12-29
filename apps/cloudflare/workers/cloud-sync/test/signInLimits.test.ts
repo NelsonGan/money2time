@@ -187,3 +187,16 @@ test('a refused use is not counted, so giving one back frees one', async (t) => 
   await giveBackDailyUse(env, 'k');
   assert.equal(await underDailyLimit(env, 'k', 1), true);
 });
+
+test('a sign-in that breaks off is not counted', async (t) => {
+  const { env, send, enter, db } = fixture(t);
+  const { prepare } = env.AUTH_DB;
+  env.AUTH_DB.prepare = (sql: string) => {
+    if (/"rateLimit"/i.test(sql)) throw new Error('down');
+    return prepare(sql);
+  };
+  await send();
+  await enter('000000');
+  assert.equal(counted(db, 'code-sent'), 0);
+  assert.equal(counted(db, 'code-wrong'), 0);
+});
