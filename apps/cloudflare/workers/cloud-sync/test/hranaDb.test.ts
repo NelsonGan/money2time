@@ -49,7 +49,9 @@ for (const [what, first] of [
     const { db, asked, limits } = turso(t, first, good);
     assert.deepEqual(await db.queryAll(READ), [[{ data: 'row' }]]);
     assert.equal(asked(), 2);
-    assert.deepEqual(limits, [20_000, 20_000]);
+    // The second try may take longer, for a read that is only slow.
+    assert.equal(limits[0], 20_000);
+    assert.ok(limits[1]! > 50_000 && limits[1]! <= 60_000);
   });
 
 test('a read that fails twice fails, without quoting the answer', async (t) => {
@@ -57,6 +59,19 @@ test('a read that fails twice fails, without quoting the answer', async (t) => {
   await assert.rejects(db.queryAll(READ), { message: 'turso_answer_incomplete' });
   assert.equal(asked(), 2);
   assert.deepEqual(logged, ['[cloud-sync] asking Turso again: turso_answer_incomplete']);
+});
+
+test('second tries stop a minute after the call began, and first tries do not', async (t) => {
+  let now = 0;
+  t.mock.method(Date, 'now', () => now);
+  const { db, asked, limits } = turso(t, failed(522), good, failed(522), good);
+  now = 45_000;
+  await db.queryAll(READ);
+  assert.deepEqual(limits, [20_000, 15_000]);
+  now = 60_000;
+  await assert.rejects(db.queryAll(READ), { message: 'turso_pipeline_failed_522' });
+  assert.equal(asked(), 3);
+  await db.queryAll(READ);
 });
 
 test('a refused read is not tried again', async (t) => {

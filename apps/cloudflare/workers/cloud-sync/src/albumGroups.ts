@@ -434,14 +434,20 @@ interface HranaResult {
  * caller for minutes before it failed.
  */
 const READ_TIMEOUT_MS = 20_000;
+/**
+ * Second tries end this long after the database was opened, however many reads
+ * stall. Longer than a first try, so a read that is only slow can finish.
+ */
+const RETRY_UNTIL_MS = 60_000;
 
 /**
  * A database over Turso's HTTP API, with the Worker's own token. `retryReads`
- * gives each read a time limit and a second try. It is for the assistant's
- * tools: a phone stops waiting after 20 s itself, so it gains nothing.
+ * gives each read a time limit and a second try; open it once per request. It
+ * is for the assistant's tools: a phone stops waiting after 20 s itself.
  */
 export function hranaDb(url: string, token: string, { retryReads = false } = {}): GroupDb {
   const endpoint = `${url.replace(/^libsql:\/\//, 'https://').replace(/\/+$/, '')}/v2/pipeline`;
+  const opened = Date.now();
   const post = async (requests: unknown[], signal?: AbortSignal) => {
     const res = await fetch(endpoint, {
       method: 'POST',
@@ -469,15 +475,16 @@ export function hranaDb(url: string, token: string, { retryReads = false } = {})
   /** Asks once more when Turso stalls or drops the connection, as it does for a moment at times. */
   const read = async (requests: unknown[]) => {
     if (!retryReads) return post(requests);
-    const ask = () => post(requests, AbortSignal.timeout(READ_TIMEOUT_MS));
     try {
-      return await ask();
+      return await post(requests, AbortSignal.timeout(READ_TIMEOUT_MS));
     } catch (error) {
       const reason = error instanceof Error ? error.message : 'unknown';
       // Turso refused it (a bad token, a bad request), and would again.
       if (/^turso_pipeline_failed_4/.test(reason)) throw error;
+      const left = opened + RETRY_UNTIL_MS - Date.now();
+      if (left <= 0) throw error;
       console.warn('[cloud-sync] asking Turso again:', reason);
-      return ask();
+      return post(requests, AbortSignal.timeout(left));
     }
   };
   const stmt = (statement: Statement) => ({
