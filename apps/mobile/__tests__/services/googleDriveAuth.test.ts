@@ -230,8 +230,7 @@ describe('signOutFromGoogle', () => {
  * Google's consent screen lets people untick "See, edit, create and delete
  * the Google Drive files you use with this app". Sign-in still succeeds, but
  * the token cannot reach Drive: every backup then failed with 403
- * `insufficientPermissions` (19 users in the first days of 1.7.4, all of that
- * build's Drive failures) and nothing was written anywhere.
+ * `insufficientPermissions` and nothing was written anywhere.
  */
 describe('Drive access left out at sign-in', () => {
   const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';

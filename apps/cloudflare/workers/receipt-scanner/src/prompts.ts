@@ -44,8 +44,8 @@ const DEFAULT_APP_HOST = 'https://us.posthog.com';
 const PROMPT_LABEL = 'production';
 /**
  * A label move reaches the Worker within 30 minutes. Every fetch is a billable
- * `$llm_prompt_fetched` event, and at 5 minutes the edge cache still logged
- * ~37,000 a month (about one per prompt per Cloudflare location per refresh).
+ * `$llm_prompt_fetched` event, about one per prompt per Cloudflare location per
+ * refresh, so a shorter time here spends the event budget (README).
  */
 const CACHE_TTL_MS = 30 * 60 * 1000;
 /** After a failed refresh, keep serving what we have for a minute before retrying. */

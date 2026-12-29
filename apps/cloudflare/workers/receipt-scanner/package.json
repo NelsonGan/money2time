@@ -4,7 +4,7 @@
   "private": true,
   "description": "Cloudflare Worker proxy for money2time receipt scanning (via OpenRouter, with automatic model failover).",
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "wrangler dev --var ALLOW_UNSIGNED_REQUESTS:true",
     "deploy": "wrangler deploy --tsconfig tsconfig.json",
     "typecheck": "tsc --noEmit"
   },

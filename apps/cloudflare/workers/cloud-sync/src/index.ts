@@ -48,7 +48,9 @@ import { metadata, oauth } from './mcp/oauth';
 import { mcp } from './mcp/server';
 import { decide } from './mcp/reviews';
 import { sweepUploads, uploadRoute } from './mcp/uploads';
-import { getAuth } from './auth';
+import { getAuth, mailed } from './auth';
+import { clientIp } from './clientIp';
+import { emailKey, endedDaysStatement, giveBackDailyUse, underDailyLimit } from './dailyLimit';
 import { csv, type Env } from './env';
 import { json, readJson } from './http';
 import { CLAIM_TTL_MS, eventIdsOf } from './albumPush';
@@ -110,7 +112,12 @@ export { SyncHub } from './live';
 export { AccountPro } from './accountProEntrypoint';
 
 const SEND_CODE_PATH = '/api/auth/email-otp/send-verification-otp';
+const CODE_PATH = '/api/auth/sign-in/email-otp';
 const PASSWORD_PATH = '/api/auth/sign-in/email';
+/** Sign-in codes sent to one address in a day. */
+const MAX_CODES_A_DAY = 10;
+/** Wrong codes entered for one address in a day. */
+const MAX_WRONG_CODES_A_DAY = 20;
 
 /**
  * The only Better Auth routes the app uses. Everything else Better Auth
@@ -121,7 +128,7 @@ const PASSWORD_PATH = '/api/auth/sign-in/email';
 const AUTH_ROUTES: Readonly<Record<string, 'GET' | 'POST'>> = {
   '/api/auth/sign-in/social': 'POST',
   [SEND_CODE_PATH]: 'POST',
-  '/api/auth/sign-in/email-otp': 'POST',
+  [CODE_PATH]: 'POST',
   // Directory reviewers' sample account only (authGate).
   [PASSWORD_PATH]: 'POST',
   '/api/auth/sign-out': 'POST',
@@ -180,7 +187,7 @@ export default {
             origin !== 'https://chatgpt.com'
           )
             return json({ error: 'forbidden' }, 403);
-          const key = 'mcp:' + (request.headers.get('cf-connecting-ip') ?? 'unknown');
+          const key = 'mcp:' + clientIp(request);
           if (env.MCP_LIMITER && !(await env.MCP_LIMITER.limit({ key })).success)
             return json({ error: 'rate_limited' }, 429);
           return url.pathname === '/mcp' ? await mcp(request, env) : await oauth(request, url, env);
@@ -194,7 +201,10 @@ export default {
       if (url.pathname.startsWith('/api/auth/')) {
         if (AUTH_ROUTES[url.pathname] !== request.method) return json({ error: 'not_found' }, 404);
         const refused = await authGate(request, url, env);
-        return refused ?? (await getAuth(env).handler(request));
+        if (refused) return refused;
+        if (url.pathname === SEND_CODE_PATH) return await sendCode(request, env);
+        if (url.pathname === CODE_PATH) return await signInWithCode(request, env);
+        return await getAuth(env).handler(request);
       }
       // Invite links open on the invite host alone: links on any other host
       // (the API's, once) are gone.
@@ -206,8 +216,7 @@ export default {
       const preview = /^\/v1\/invites\/([^/]+)$/.exec(url.pathname);
       if (preview && request.method === 'GET') {
         // Open to anyone holding a link, so rate limited like sign-in.
-        const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
-        if (env.AUTH_LIMITER && !(await env.AUTH_LIMITER.limit({ key: ip })).success) {
+        if (env.AUTH_LIMITER && !(await env.AUTH_LIMITER.limit({ key: clientIp(request) })).success) {
           return json({ error: 'rate_limited' }, 429);
         }
         return await previewInvite(env, preview[1]);
@@ -234,6 +243,7 @@ export default {
         Date.now() - RATE_LIMIT_ROW_TTL_MS,
       ),
       expiredInvitesStatement(env),
+      endedDaysStatement(env),
       ...['mcp_reviews', 'mcp_grants', 'mcp_clients'].map((table) =>
         env.AUTH_DB.prepare('DELETE FROM ' + table + ' WHERE expires_at < ?').bind(Date.now()),
       ),
@@ -248,15 +258,14 @@ export default {
 } satisfies ExportedHandler<Env>;
 
 /**
- * In front of Better Auth: rate limits (every POST per client IP, code
- * requests also per recipient, so many IPs cannot flood one inbox), code
- * requests only for signing in, and only with a Turnstile token that verifies
+ * In front of Better Auth: rate limits (every POST per client address, code
+ * requests also per recipient, by the minute and the day), code requests only
+ * for signing in, and only with a Turnstile token that verifies
  * (src/turnstile.ts, which also covers the rollout).
  */
 async function authGate(request: Request, url: URL, env: Env): Promise<Response | null> {
   if (request.method !== 'POST') return null;
-  const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
-  if (env.AUTH_LIMITER && !(await env.AUTH_LIMITER.limit({ key: ip })).success) {
+  if (env.AUTH_LIMITER && !(await env.AUTH_LIMITER.limit({ key: clientIp(request) })).success) {
     return json({ error: 'rate_limited' }, 429);
   }
   if (url.pathname === PASSWORD_PATH) {
@@ -282,10 +291,59 @@ async function authGate(request: Request, url: URL, env: Env): Promise<Response 
     return json({ error: 'captcha_failed' }, 403);
   }
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
-  if (email && env.OTP_LIMITER && !(await env.OTP_LIMITER.limit({ key: email })).success) {
+  if (!email) return json({ error: 'bad_request' }, 400);
+  if (env.OTP_LIMITER && !(await env.OTP_LIMITER.limit({ key: email })).success) {
     return json({ error: 'rate_limited' }, 429);
   }
   return null;
+}
+
+/** Sending a code, after authGate. Only one handed to the mailer counts towards the day. */
+async function sendCode(request: Request, env: Env): Promise<Response> {
+  const body = await readJson<{ email: string }>(request.clone());
+  const key = await emailKey(env, 'code-sent', (body?.email ?? '').trim().toLowerCase());
+  if (!(await underDailyLimit(env, key, MAX_CODES_A_DAY))) {
+    return json({ error: 'rate_limited' }, 429);
+  }
+  try {
+    return await getAuth(env).handler(request);
+  } finally {
+    if (!mailed.has(request)) await giveBackDailyUse(env, key);
+  }
+}
+
+/** Whether a code was compared and was wrong, rather than late, malformed or not looked at. */
+async function wasWrongCode(response: Response): Promise<boolean> {
+  if (response.status !== 400) return false;
+  const body = (await response
+    .clone()
+    .json()
+    .catch(() => null)) as { code?: unknown } | null;
+  return body?.code === 'INVALID_OTP';
+}
+
+/**
+ * Signing in with an emailed code, with a limit on wrong codes per address in
+ * a day, over all the codes sent to it. The attempt is counted before Better
+ * Auth checks the code, so attempts at once cannot pass the limit together, and
+ * given back unless the code was wrong.
+ */
+async function signInWithCode(request: Request, env: Env): Promise<Response> {
+  const body = await readJson<{ email: unknown }>(request.clone());
+  const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
+  if (!email) return json({ error: 'bad_request' }, 400);
+  const key = await emailKey(env, 'code-wrong', email);
+  if (!(await underDailyLimit(env, key, MAX_WRONG_CODES_A_DAY))) {
+    return json({ error: 'rate_limited' }, 429);
+  }
+  let wrong = false;
+  try {
+    const response = await getAuth(env).handler(request);
+    wrong = await wasWrongCode(response);
+    return response;
+  } finally {
+    if (!wrong) await giveBackDailyUse(env, key);
+  }
 }
 
 /**

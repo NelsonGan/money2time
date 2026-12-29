@@ -549,3 +549,37 @@ test('history takes only the asset’s own days, and asks again when they are cu
     ['2026-12-20', '2026-12-21'],
   );
 });
+
+test('without a signing key every request is refused, outside local development', async () => {
+  const ask = (more: Partial<Env>) =>
+    worker.fetch!(
+      new Request('https://x/v1/latest') as never,
+      envWith(more).env,
+      { waitUntil() {} } as never,
+    );
+  assert.equal((await ask({})).status, 401);
+  assert.equal((await ask({ ALLOW_UNSIGNED_REQUESTS: 'true' })).status, 200);
+  assert.equal(
+    (await ask({ ALLOW_UNSIGNED_REQUESTS: 'true', MONEY2TIME_REQUEST_SIGNING_KEY: 'k' })).status,
+    401,
+  );
+});
+
+test('the per-minute limit counts an IPv6 client by its /64', async () => {
+  const keys: string[] = [];
+  const LIMITER = {
+    limit: async ({ key }: { key: string }) => {
+      keys.push(key);
+      return { success: false };
+    },
+  };
+  const response = await worker.fetch!(
+    new Request('https://x/v1/latest', {
+      headers: { 'cf-connecting-ip': '2a01:4f8:c17:1a2b::1' },
+    }) as never,
+    envWith({ LIMITER }).env,
+    { waitUntil() {} } as never,
+  );
+  assert.equal(response.status, 429);
+  assert.deepEqual(keys, ['2a01:4f8:c17:1a2b::/64']);
+});

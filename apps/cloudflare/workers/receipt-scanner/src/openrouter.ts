@@ -12,13 +12,11 @@ export const ANTHROPIC_FIRST = { order: ['anthropic'], allow_fallbacks: true };
 // a hit is a tenth of the input price, a write 1.25x it for 5 minutes or 2x for
 // an hour. The templates end with the user's settings (USER_SETTINGS_HEADING),
 // so the text above them is the same for every user and is cached once for
-// all: any user's scan keeps it warm. A scan follows another of its mode
-// within an hour 100% (screenshot), 99% (quick) and 74% (itemized) of the time
-// but within 5 minutes only 98%, 75% and 35%, which makes the hour the cheaper
-// of the two for every mode. A hosted template from before the settings moved
-// to the end has no shared part, so the whole prompt is cached per user, where
-// the same user repeats within 5 minutes 36-40% of the time and barely more
-// within an hour: 5 minutes is the cheaper there (22% hits to repay against
+// all: any user's scan keeps it warm. Scans of every mode follow each other
+// within an hour often enough to make the hour the cheaper of the two. A hosted
+// template from before the settings moved to the end has no shared part, so the
+// whole prompt is cached per user, where one user who scans again mostly does
+// so within minutes: 5 minutes is the cheaper there (22% hits to repay against
 // over 52%).
 export const SHARED_PROMPT_CACHE = { type: 'ephemeral', ttl: '1h' };
 

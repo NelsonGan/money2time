@@ -115,7 +115,7 @@ export const IOS_KEYWORDS = {
   // Malaysia's App Store indexes only English (U.K.) and Malay, so this field is
   // where Chinese searches in Malaysia (记账, 记账本 …) can find the app at all:
   // the zh-Hans keywords never reach that storefront. Almost nobody's phone is
-  // set to Malay (under 0.2% of Malaysian users), so the field is spent mostly on
+  // set to Malay, so the field is spent mostly on
   // Chinese, with the Malay terms people do type kept at the end.
   ms: '记账,记账本,记账软件,账本,花销,开销,支出,消费,存钱,攒钱,省钱,预算,理财,时薪,工资,收据,小票,储蓄,自动记账,拍照记账,bajet,belanja,duit,resit,kewangan',
 };

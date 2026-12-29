@@ -6,10 +6,11 @@
 // https://money2time.com and sends the token in the `x-turnstile-token`
 // header. Rollout, so builds made before the app sent a token keep working:
 //
-//   no TURNSTILE_SECRET_KEY          no check at all
-//   secret, TURNSTILE_ENFORCE unset  a missing token passes; a token that is
-//                                    present must verify
-//   secret, TURNSTILE_ENFORCE=true   every request needs a token that verifies
+//   no secret, TURNSTILE_ENFORCE unset  no check at all
+//   no secret, TURNSTILE_ENFORCE=true   every request is refused
+//   secret, TURNSTILE_ENFORCE unset     a missing token passes; a token that is
+//                                       present must verify
+//   secret, TURNSTILE_ENFORCE=true      every request needs a token that verifies
 //
 // Siteverify being unreachable counts as no token: let through unless enforced.
 
@@ -36,7 +37,7 @@ export interface TurnstileCheck {
 
 type TurnstileResult =
   | { ok: true; reason: 'not_configured' | 'no_token' | 'unreachable' | 'verified' }
-  | { ok: false; reason: 'missing' | 'invalid' | 'hostname' | 'unreachable'; codes?: string[] };
+  | { ok: false; reason: 'not_configured' | 'missing' | 'invalid' | 'hostname' | 'unreachable'; codes?: string[] };
 
 interface SiteverifyResponse {
   success?: boolean;
@@ -47,7 +48,7 @@ interface SiteverifyResponse {
 /** Whether the code request may go on, and why (for logs and tests). */
 export async function checkTurnstile(check: TurnstileCheck): Promise<TurnstileResult> {
   const { secret, enforce, hostnames } = check;
-  if (!secret) return { ok: true, reason: 'not_configured' };
+  if (!secret) return { ok: !enforce, reason: 'not_configured' };
   const token = check.token?.trim() ?? '';
   if (!token) return enforce ? { ok: false, reason: 'missing' } : { ok: true, reason: 'no_token' };
   if (token.length > MAX_TOKEN_LENGTH) return { ok: false, reason: 'invalid', codes: ['too_long'] };

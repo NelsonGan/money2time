@@ -4,6 +4,7 @@ jest.mock('../../../cloudflare/workers/receipt-scanner/src/revenuecat', () => ({
   getEntitlement: jest.fn(async () => ({ isPro: false })),
 }));
 jest.mock('../../../cloudflare/workers/receipt-scanner/src/ratelimit', () => ({
+  takeAddressAttempt: jest.fn(async () => true),
   checkQuota: jest.fn(async () => ({ allowed: true, used: 0, limit: 20, interval: 'month' })),
   consumeQuota: jest.fn(async () => 1),
 }));
@@ -22,7 +23,7 @@ const HEIC = Buffer.from([0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0x68, 0x65, 0x6
   'base64',
 );
 const body = {
-  appUserId: 'm2t_receipt_user',
+  appUserId: 'm2t_00000000-0000-4000-8000-000000000001',
   image: JPEG,
   mime: 'image/jpeg',
   currency: 'CNY',

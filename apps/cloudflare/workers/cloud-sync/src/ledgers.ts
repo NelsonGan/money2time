@@ -46,6 +46,7 @@ import {
   writeGroup,
 } from './albumGroups';
 import { announceAlbumNews } from './albumPush';
+import { DAY_MS, underDailyLimit } from './dailyLimit';
 import { csv, type Env } from './env';
 import { json, readJson } from './http';
 import { isValidDeviceId, markLedgerChanged, notifyUsers } from './live';
@@ -76,7 +77,6 @@ const MAX_ALBUM_MEMBERS = 20;
  * more than one.
  */
 const MAX_ALBUM_SHARES_A_DAY = 20;
-const DAY_MS = 24 * 60 * 60 * 1000;
 /** An invite link lasts a day; asking again within it returns the same link. */
 const INVITE_TTL_MS = DAY_MS;
 /** A link this close to expiring is replaced rather than handed out again. */
@@ -768,26 +768,6 @@ async function shareLedger(env: Env, user: SessionUser, request: Request): Promi
   const row = await getLedger(env, id);
   if (!row) return json({ error: 'server_error' }, 500);
   return json({ ledger: await view(env, row, 'owner') });
-}
-
-/**
- * Counts one more use of `key` today and says whether it is still within
- * `max`. Kept in Better Auth's rate-limit table (`lastRequest` is when the
- * day began), which the daily cron clears; one statement, so two requests at
- * once are both counted.
- */
-async function underDailyLimit(env: Env, key: string, max: number): Promise<boolean> {
-  const now = Date.now();
-  const row = await env.AUTH_DB.prepare(
-    `INSERT INTO "rateLimit" ("id", "key", "count", "lastRequest") VALUES (?1, ?1, 1, ?2)
-     ON CONFLICT("key") DO UPDATE SET
-       "count" = CASE WHEN "lastRequest" < ?3 THEN 1 ELSE "count" + 1 END,
-       "lastRequest" = CASE WHEN "lastRequest" < ?3 THEN ?2 ELSE "lastRequest" END
-     RETURNING "count"`,
-  )
-    .bind(key, now, now - DAY_MS)
-    .first<{ count: number }>();
-  return (row?.count ?? 1) <= max;
 }
 
 /** Local development: the first sync server no shared ledger uses yet. */

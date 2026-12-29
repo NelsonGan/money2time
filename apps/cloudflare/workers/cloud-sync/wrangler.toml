@@ -71,7 +71,7 @@ service = "money2time-workers-web"
 name = "EMAIL"
 remote = true
 
-# POSTs to /api/auth per client IP per minute, on top of Better Auth's own limits.
+# POSTs to /api/auth per client address (IPv6: per /64) per minute, on top of Better Auth's own limits.
 [[ratelimits]]
 name = "AUTH_LIMITER"
 namespace_id = "2402"
@@ -93,7 +93,8 @@ name = "MEDIA_LIMITER"
 namespace_id = "2407"
 simple = { limit = 1200, period = 60 }
 
-# Sign-in codes per recipient address per minute, whatever the IP.
+# Sign-in codes per recipient address per minute, whoever asks. The Worker also
+# counts them by the day (src/dailyLimit.ts).
 [[ratelimits]]
 name = "OTP_LIMITER"
 namespace_id = "2403"
@@ -148,8 +149,8 @@ TURNSTILE_HOSTNAMES = "money2time.com,group.money2time.com,mcp.money2time.com"
 #   TURSO_API_TOKEN        Turso Platform API token for the organization above
 #   APPLE_PRIVATE_KEY      the Sign in with Apple key's .p8 contents
 #   REVENUECAT_SECRET_KEY  optional, sk_… (otherwise the public keys above)
-#   TURNSTILE_SECRET_KEY   optional, the money2time.com Turnstile widget's secret
-#                          (unset: sign-in codes are sent without a Turnstile check)
+#   TURNSTILE_SECRET_KEY   the money2time.com Turnstile widget's secret
+#                          (unset: no sign-in code is sent while TURNSTILE_ENFORCE is "true")
 
 [[ratelimits]]
 name = "MCP_LIMITER"

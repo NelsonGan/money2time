@@ -107,6 +107,15 @@ export const REAP_GRACE_MS = 2 * 60 * 1000;
  */
 export const CRON_BATCH_SIZE = MAX_PUSHES_PER_WINDOW;
 
+/**
+ * Places in a full batch kept for cards that have never had a push land.
+ *
+ * Past CRON_BATCH_SIZE, a card already being updated keeps its place ahead of
+ * one that has never taken a push. These places, given out oldest registration
+ * first, are what still lets a new card in.
+ */
+export const NEW_SESSION_PLACES = 100;
+
 /** Tries at the window's closing writes, and the pause between them. */
 const WRITE_ATTEMPTS = 3;
 const WRITE_RETRY_MS = 1_000;
@@ -277,12 +286,17 @@ async function readSessions({
         .prepare(
           `SELECT push_token, app_user_id, environment, started_at, ends_at, hourly_rate,
                   currency_symbol, last_pushed_text, updated_at
-             FROM live_activity_sessions
-            WHERE ends_at > ?1
-            ORDER BY ends_at ASC
+             FROM (SELECT *, last_pushed_text IS NULL AS is_new,
+                          ROW_NUMBER() OVER (
+                            PARTITION BY last_pushed_text IS NULL
+                            ORDER BY CASE WHEN last_pushed_text IS NULL THEN created_at ELSE ends_at END
+                          ) AS place
+                     FROM live_activity_sessions
+                    WHERE ends_at > ?1)
+            ORDER BY CASE WHEN NOT is_new THEN 1 WHEN place <= ?3 THEN 0 ELSE 2 END, place
             LIMIT ?2`,
         )
-        .bind(startedAt - REAP_GRACE_MS, CRON_BATCH_SIZE)
+        .bind(startedAt - REAP_GRACE_MS, CRON_BATCH_SIZE, NEW_SESSION_PLACES)
         .all<SessionRow>();
       return results ?? [];
     } catch (error) {
