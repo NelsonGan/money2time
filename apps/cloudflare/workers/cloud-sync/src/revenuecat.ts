@@ -175,6 +175,41 @@ export function preloadedCheckInFromBatch(
   };
 }
 
+/** How the account that holds an install's purchase signs in. */
+export type PurchaseAccount = 'apple' | 'google' | 'email';
+
+/**
+ * Why a phone that shows Pro is refused: its purchase is linked to an account
+ * other than `userId`. Says only how that account signs in (every way it has),
+ * never whose it is, so the user can find their way back to it. Null when it is
+ * not linked elsewhere, or the linked purchase has ended. An account made with
+ * an emailed code has no row in `account`.
+ */
+export async function purchaseLinkedElsewhere(
+  env: Env,
+  userId: string,
+  appUserId: string,
+): Promise<PurchaseAccount[] | null> {
+  const { results } = await env.AUTH_DB.prepare(
+    `SELECT p.is_pro, p.checked_at, a."providerId" AS provider FROM pro_links p
+     LEFT JOIN "account" a ON a."userId" = p.user_id
+     WHERE p.app_user_id = ?1 AND p.user_id <> ?2`,
+  )
+    .bind(appUserId, userId)
+    .all<{ is_pro: number; checked_at: number; provider: string | null }>();
+  if (!results.length) return null;
+  // Only the other account's own checks refresh its link, so what it says may
+  // be long out of date either way: ended since, or renewed.
+  const { is_pro: isPro, checked_at: checkedAt } = results[0];
+  if (isPro !== 1 || Date.now() - checkedAt >= PRO_CACHE_MS) {
+    if (!((await fetchEntitlement(env, appUserId)) ?? isPro === 1)) return null;
+  }
+  const accounts = (['apple', 'google'] as const).filter((provider) =>
+    results.some((row) => row.provider === provider),
+  );
+  return accounts.length ? accounts : ['email'];
+}
+
 /** Sign-out: the phone no longer lends the account its Pro, nor gets it. */
 export async function unlinkAppUserId(env: Env, userId: string, appUserId: string): Promise<void> {
   await env.AUTH_DB.batch([

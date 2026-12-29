@@ -8,6 +8,7 @@ import {
   checkInPhone,
   installHasAccountPro,
   MAX_PRO_PHONES,
+  purchaseLinkedElsewhere,
   SLOT_IDLE_MS,
 } from '../src/revenuecat.ts';
 
@@ -171,6 +172,53 @@ test('a phone claimed by another account neither links nor takes a place', async
     db.prepare("SELECT COUNT(*) AS n FROM pro_links WHERE user_id = 'user'").get()?.n,
     0,
   );
+});
+
+test('a purchase on another account names only how that account signs in', async (t) => {
+  const proPhones = [phone(1)];
+  const { db, env } = fixture(t, proPhones);
+  db.prepare('INSERT INTO user VALUES (?, ?, ?, 1, NULL, ?, ?)').run(
+    'other',
+    'Other',
+    'other@example.test',
+    '2026-10-31',
+    '2026-10-31',
+  );
+  assert.equal(await purchaseLinkedElsewhere(env, 'user', phone(1)), null);
+  await checkInPhone(env, 'other', phone(1));
+  // Signed up with an emailed code: no row in `account`.
+  assert.deepEqual(await purchaseLinkedElsewhere(env, 'user', phone(1)), ['email']);
+  const addProvider = (provider: string) =>
+    db
+      .prepare(
+        'INSERT INTO account (id, accountId, providerId, userId, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?)',
+      )
+      .run(provider, provider, provider, 'other', '2026-10-31', '2026-10-31');
+  addProvider('google');
+  assert.deepEqual(await purchaseLinkedElsewhere(env, 'user', phone(1)), ['google']);
+  addProvider('apple');
+  assert.deepEqual(await purchaseLinkedElsewhere(env, 'user', phone(1)), ['apple', 'google']);
+  // Its own account is not "elsewhere".
+  assert.equal(await purchaseLinkedElsewhere(env, 'other', phone(1)), null);
+  // So it is when this account is Pro through another phone, which alone
+  // would read as past the phone limit.
+  proPhones.push(phone(2));
+  await checkInPhone(env, 'user', phone(2));
+  assert.deepEqual(await checkInPhone(env, 'user', phone(1)), { isPro: false, limited: true });
+  assert.deepEqual(await purchaseLinkedElsewhere(env, 'user', phone(1)), ['apple', 'google']);
+  // Renewed since the other account last checked: RevenueCat is asked.
+  db.prepare('UPDATE pro_links SET is_pro = 0 WHERE app_user_id = ?').run(phone(1));
+  assert.deepEqual(await purchaseLinkedElsewhere(env, 'user', phone(1)), ['apple', 'google']);
+  // Really ended: it explains nothing.
+  proPhones.length = 0;
+  assert.equal(await purchaseLinkedElsewhere(env, 'user', phone(1)), null);
+  // Also when the other account last checked before it ended.
+  db.prepare('UPDATE pro_links SET is_pro = 1, checked_at = 1 WHERE app_user_id = ?').run(phone(1));
+  assert.equal(await purchaseLinkedElsewhere(env, 'user', phone(1)), null);
+  proPhones.push(phone(1));
+  // Signing out there frees the purchase for this account.
+  db.prepare('DELETE FROM pro_links').run();
+  assert.deepEqual(await checkInPhone(env, 'user', phone(1)), { isPro: true, limited: false });
 });
 
 test('two accounts racing to claim the same Pro App User ID only grant Pro to the winner', async (t) => {

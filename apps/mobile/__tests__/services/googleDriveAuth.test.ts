@@ -49,6 +49,9 @@ jest.mock('@react-native-google-signin/google-signin', () => ({
   },
 }));
 
+const mockPlatform = { OS: 'ios' };
+jest.mock('react-native', () => ({ Platform: mockPlatform }));
+
 type AuthModule = typeof import('~/services/autoBackupProviders/googleDriveAuth');
 
 // The module caches the in-flight restore, so each test gets a fresh copy.
@@ -795,6 +798,48 @@ describe('getGoogleIdToken', () => {
     });
     expect(googleSignin.signInSilently).not.toHaveBeenCalled();
     expect(googleSignin.signOut).toHaveBeenCalledTimes(1);
+  });
+
+  describe('asked which account to use', () => {
+    const signedInAs = (email: string) => {
+      googleSignin.hasPreviousSignIn.mockReturnValue(true);
+      googleSignin.getCurrentUser.mockReturnValue(WITH_DRIVE);
+      googleSignin.hasPlayServices.mockResolvedValue(true);
+      googleSignin.signOut.mockResolvedValue(null);
+      googleSignin.signIn.mockResolvedValue({
+        type: 'success',
+        data: { ...WITH_DRIVE, user: { email }, idToken: 'chosen-token' },
+      });
+    };
+
+    it('never leaves another account signed in for Drive backups', async () => {
+      signedInAs('another@example.com');
+      const auth = loadConfiguredAuth();
+      await expect(auth.getGoogleIdToken({ chooseAccount: true })).resolves.toMatchObject({
+        ok: true,
+        idToken: 'chosen-token',
+      });
+      const [signedInAt] = googleSignin.signIn.mock.invocationCallOrder;
+      expect(googleSignin.signOut.mock.invocationCallOrder.at(-1)).toBeGreaterThan(signedInAt);
+    });
+
+    it('keeps the Drive session when the same account is chosen', async () => {
+      signedInAs(WITH_DRIVE.user.email);
+      const auth = loadConfiguredAuth();
+      await auth.getGoogleIdToken({ chooseAccount: true });
+      expect(googleSignin.signOut).not.toHaveBeenCalled();
+    });
+
+    it('signs the remembered account out first on Android, which would not ask', async () => {
+      signedInAs(WITH_DRIVE.user.email);
+      mockPlatform.OS = 'android';
+      const auth = loadConfiguredAuth();
+      await auth.getGoogleIdToken({ chooseAccount: true });
+      mockPlatform.OS = 'ios';
+      expect(googleSignin.signOut).toHaveBeenCalledTimes(1);
+      const [signedInAt] = googleSignin.signIn.mock.invocationCallOrder;
+      expect(googleSignin.signOut.mock.invocationCallOrder[0]).toBeLessThan(signedInAt);
+    });
   });
 
   it('skips silent restore when interactive mode is explicitly requested', async () => {

@@ -3,7 +3,7 @@
 import { I18n } from '~/lib/i18n';
 
 import type { CloudSyncErrorKind } from '../CloudSyncContext';
-import { CloudSyncApiError } from '../services/cloudSyncApi';
+import { CloudSyncApiError, type PurchaseAccount } from '../services/cloudSyncApi';
 
 /** The message for an error thrown by a sign-in, choice or account action. */
 export function errorMessage(error: unknown): string {
@@ -17,6 +17,21 @@ export function errorMessage(error: unknown): string {
     return I18n.t('cloud_sync.errors.backup_failed');
   }
   return I18n.t('cloud_sync.errors.unknown');
+}
+
+/**
+ * Where this phone's Pro is, and how to get back to it: with the first way
+ * that account signs in that this phone offers.
+ */
+export function purchaseAccountMessage(
+  accounts: readonly PurchaseAccount[],
+  available: { apple: boolean; google: boolean },
+): string {
+  const account = accounts.find((way) => way !== 'email' && available[way]) ?? 'email';
+  if (account === 'email') return I18n.t('cloud_sync.pro_elsewhere_body_email');
+  return I18n.t('cloud_sync.pro_elsewhere_body', {
+    provider: account === 'apple' ? 'Apple' : 'Google',
+  });
 }
 
 /** The message for the last background failure the provider recorded. */

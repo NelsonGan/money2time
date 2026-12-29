@@ -15,7 +15,13 @@ import { EmailPill } from './EmailPill';
  * Signed in, Cloud Sync off: a sign-in never starts syncing by itself. Turn on
  * links this phone and the cloud copy; a free account gets Get Pro instead.
  */
-export function SyncOffView({ onOpenProPaywall }: { onOpenProPaywall: (source: string) => void }) {
+export function SyncOffView({
+  signingOut,
+  onOpenProPaywall,
+}: {
+  signingOut: boolean;
+  onOpenProPaywall: (source: string) => void;
+}) {
   const sync = useCloudSync();
   const colors = useThemeColors();
   const [busy, setBusy] = useState(false);
@@ -52,8 +58,8 @@ export function SyncOffView({ onOpenProPaywall }: { onOpenProPaywall: (source: s
       <FatButton
         color={colors.primary}
         label={I18n.t('cloud_sync.turn_on')}
-        loading={busy}
-        disabled={busy}
+        loading={busy || signingOut}
+        disabled={busy || signingOut}
         onPress={turnOn}
       />
     </View>

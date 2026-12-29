@@ -3565,6 +3565,11 @@ const nl = {
     not_pro_body:
       'Pro is verlopen. Je gegevens zijn veilig en worden weer gesynchroniseerd zodra je verlengt.',
     renew_pro: 'Pro verlengen',
+    pro_elsewhere_title: 'Je Pro staat op een ander account',
+    pro_elsewhere_body:
+      'De Pro van deze telefoon is gekoppeld aan het account waarbij je je hebt aangemeld met %{provider}. Meld je af en meld je daarna aan met %{provider}. Je gegevens blijven op deze telefoon.',
+    pro_elsewhere_body_email:
+      'De Pro van deze telefoon is gekoppeld aan een account waarbij je je hebt aangemeld met een e-mailcode. Meld je af en meld je daarna aan met dat e-mailadres. Je gegevens blijven op deze telefoon.',
     phone_limit_title: 'Pro staat op 5 andere telefoons',
     phone_limit_body:
       'Het Pro van je account geldt voor maximaal 5 telefoons, en alle 5 plekken zijn bezet. Meld je af bij Cloud Sync op een telefoon die je niet meer gebruikt (een telefoon die 30 dagen niet is gebruikt, maakt zijn plek ook vrij). Of neem Pro op deze telefoon.',

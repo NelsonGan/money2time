@@ -3534,6 +3534,11 @@ const sv = {
     not_pro_title: 'Synk pausad',
     not_pro_body: 'Pro har gått ut. Dina data är säkra och synkas igen när du förnyar.',
     renew_pro: 'Förnya Pro',
+    pro_elsewhere_title: 'Ditt Pro finns på ett annat konto',
+    pro_elsewhere_body:
+      'Den här telefonens Pro är kopplat till kontot du loggade in på med %{provider}. Logga ut och logga sedan in med %{provider}. Din data stannar på den här telefonen.',
+    pro_elsewhere_body_email:
+      'Den här telefonens Pro är kopplat till ett konto du loggade in på med en e-postkod. Logga ut och logga sedan in med den e-postadressen. Din data stannar på den här telefonen.',
     phone_limit_title: 'Pro finns på 5 andra telefoner',
     phone_limit_body:
       'Kontots Pro gäller för upp till 5 telefoner, och alla 5 platser är upptagna. Logga ut från Cloud Sync på en telefon du inte använder längre (en telefon som inte använts på 30 dagar frigör också sin plats). Eller skaffa Pro på den här telefonen.',

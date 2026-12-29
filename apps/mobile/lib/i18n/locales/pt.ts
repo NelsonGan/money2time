@@ -3549,6 +3549,11 @@ const pt = {
     not_pro_body:
       'O Pro terminou. Seus dados estão seguros e voltam a sincronizar quando você renovar.',
     renew_pro: 'Renovar Pro',
+    pro_elsewhere_title: 'Seu Pro está em outra conta',
+    pro_elsewhere_body:
+      'O Pro deste celular está vinculado à conta em que você entrou com %{provider}. Saia e depois entre com %{provider}. Seus dados ficam neste celular.',
+    pro_elsewhere_body_email:
+      'O Pro deste celular está vinculado a uma conta em que você entrou com um código por e-mail. Saia e depois entre com esse e-mail. Seus dados ficam neste celular.',
     phone_limit_title: 'O Pro está em outros 5 celulares',
     phone_limit_body:
       'O Pro da sua conta vale para até 5 celulares, e as 5 vagas estão ocupadas. Saia do Cloud Sync em um celular que você não usa mais (um celular sem uso por 30 dias também libera a vaga). Ou obtenha o Pro neste celular.',

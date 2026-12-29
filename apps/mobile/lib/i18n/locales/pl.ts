@@ -3543,6 +3543,11 @@ const pl = {
     not_pro_title: 'Synchronizacja wstrzymana',
     not_pro_body: 'Pro wygasło. Twoje dane są bezpieczne i znów się zsynchronizują po odnowieniu.',
     renew_pro: 'Odnów Pro',
+    pro_elsewhere_title: 'Twoje Pro jest na innym koncie',
+    pro_elsewhere_body:
+      'Pro na tym telefonie jest połączone z kontem, na które logujesz się przez %{provider}. Wyloguj się, a potem zaloguj przez %{provider}. Twoje dane zostają na tym telefonie.',
+    pro_elsewhere_body_email:
+      'Pro na tym telefonie jest połączone z kontem, na które logujesz się kodem z e-maila. Wyloguj się, a potem zaloguj tym adresem e-mail. Twoje dane zostają na tym telefonie.',
     phone_limit_title: 'Pro jest na 5 innych telefonach',
     phone_limit_body:
       'Pro na Twoim koncie obejmuje maksymalnie 5 telefonów i wszystkie 5 miejsc jest zajętych. Wyloguj się z Cloud Sync na telefonie, którego już nie używasz (telefon nieużywany przez 30 dni też zwalnia swoje miejsce). Albo kup Pro na tym telefonie.',

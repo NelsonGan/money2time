@@ -3547,6 +3547,11 @@ const it = {
     not_pro_body:
       'Pro è scaduto. I tuoi dati sono al sicuro e si sincronizzano di nuovo quando rinnovi.',
     renew_pro: 'Rinnova Pro',
+    pro_elsewhere_title: 'Il tuo Pro è su un altro account',
+    pro_elsewhere_body:
+      "Il Pro di questo telefono è collegato all'account a cui hai effettuato l'accesso con %{provider}. Esci, poi accedi con %{provider}. I tuoi dati restano su questo telefono.",
+    pro_elsewhere_body_email:
+      "Il Pro di questo telefono è collegato a un account a cui hai effettuato l'accesso con un codice via email. Esci, poi accedi con quell'email. I tuoi dati restano su questo telefono.",
     phone_limit_title: 'Pro è su altri 5 telefoni',
     phone_limit_body:
       'Il Pro del tuo account arriva fino a 5 telefoni, e tutti e 5 i posti sono occupati. Esci da Cloud Sync su un telefono che non usi più (anche un telefono inutilizzato per 30 giorni libera il suo posto). Oppure prendi Pro su questo telefono.',

@@ -177,6 +177,12 @@ describe('authenticateWithNativeProvider', () => {
     expect(mockReportError).not.toHaveBeenCalled();
   });
 
+  it('asks which Google account from the start when told to', async () => {
+    const signIn = jest.fn(async () => ({ ok: false, reason: 'cancelled' }) as NativeSignInResult);
+    await authenticateWithNativeProvider('google', { signIn }, { chooseAccount: true });
+    expect(signIn).toHaveBeenCalledWith('google', { chooseAccount: true });
+  });
+
   it('returns cancelled without reporting if the user cancels the interactive retry', async () => {
     const signIn = jest
       .fn<Promise<NativeSignInResult>, [unknown, unknown]>()

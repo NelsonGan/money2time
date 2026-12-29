@@ -3549,6 +3549,11 @@ const ms = {
     not_pro_body:
       'Pro telah tamat. Data anda selamat dan akan disegerakkan semula apabila anda memperbaharui.',
     renew_pro: 'Perbaharui Pro',
+    pro_elsewhere_title: 'Pro anda ada pada akaun lain',
+    pro_elsewhere_body:
+      'Pro telefon ini dipautkan kepada akaun yang anda log masuk dengan %{provider}. Log keluar, kemudian log masuk dengan %{provider}. Data anda kekal pada telefon ini.',
+    pro_elsewhere_body_email:
+      'Pro telefon ini dipautkan kepada akaun yang anda log masuk dengan kod e-mel. Log keluar, kemudian log masuk dengan e-mel itu. Data anda kekal pada telefon ini.',
     phone_limit_title: 'Pro ada pada 5 telefon lain',
     phone_limit_body:
       'Pro akaun anda meliputi sehingga 5 telefon, dan kesemua 5 tempat sudah diisi. Log keluar dari Cloud Sync pada telefon yang anda tidak gunakan lagi (telefon yang tidak digunakan selama 30 hari juga mengosongkan tempatnya). Atau dapatkan Pro pada telefon ini.',

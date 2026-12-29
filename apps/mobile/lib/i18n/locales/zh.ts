@@ -3400,6 +3400,11 @@ const zh = {
     not_pro_title: '同步已暂停',
     not_pro_body: 'Pro 已到期。你的数据安全无虞，续订后会再次同步。',
     renew_pro: '续订 Pro',
+    pro_elsewhere_title: '你的 Pro 在另一个账号上',
+    pro_elsewhere_body:
+      '这部手机的 Pro 已关联到你用 %{provider} 登录的账号。请退出登录，再用 %{provider} 登录。数据会保留在这部手机上。',
+    pro_elsewhere_body_email:
+      '这部手机的 Pro 已关联到你用邮箱验证码登录的账号。请退出登录，再用那个邮箱登录。数据会保留在这部手机上。',
     phone_limit_title: 'Pro 已在其他 5 部手机上',
     phone_limit_body:
       '你账号的 Pro 最多适用于 5 部手机，而 5 个名额都已用完。请在不再使用的手机上退出 Cloud Sync（30 天未使用的手机也会释放名额）。或者在这部手机上获取 Pro。',
