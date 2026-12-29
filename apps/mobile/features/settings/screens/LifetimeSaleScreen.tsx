@@ -30,6 +30,7 @@ import { FONT } from '~/utils/fonts';
 import { formatMonthDayLong } from '~/utils/formatters';
 
 import { SaleReceipt } from '../components/SaleReceipt';
+import { usePaywallBack } from '../hooks/usePaywallBack';
 import {
   getOpenLifetimeSale,
   isLifetimeSaleOpen,
@@ -55,12 +56,15 @@ export function LifetimeSaleScreen({
   onClose: closeScreen,
   onOtherPlans,
   onUnavailable,
+  onHardwareBack,
 }: {
   source: string;
   onClose: () => void;
   /** The monthly and annual plans, on the ordinary paywall. */
   onOtherPlans: () => void;
   onUnavailable: () => void;
+  /** Android's Back, where no route handles it. */
+  onHardwareBack?: () => void;
 }) {
   const { settings } = useApp();
   const appUserId = settings.appUserId ?? null;
@@ -84,6 +88,7 @@ export function LifetimeSaleScreen({
   const [busy, setBusy] = useState<'purchase' | 'restore' | null>(null);
   // Set before React re-renders, so a double tap cannot start two purchases.
   const busyRef = useRef(false);
+  usePaywallBack(onHardwareBack, busyRef);
   const onUnavailableRef = useRef(onUnavailable);
   onUnavailableRef.current = onUnavailable;
   // A purchase both closes the screen and makes the member Pro, which closes it

@@ -33,6 +33,7 @@ import { requestCloudSyncPrompt } from '~/features/cloudSync/lib/promptRequest';
 import { LifetimeSaleRow } from '~/features/settings/components/LifetimeSaleRow';
 import { TrialTimeline } from '~/features/settings/components/TrialTimeline';
 import { useLifetimeSale } from '~/features/settings/hooks/useLifetimeSale';
+import { usePaywallBack } from '~/features/settings/hooks/usePaywallBack';
 import {
   buildPurchaseAnalytics,
   resolvePaywallVariant,
@@ -95,6 +96,8 @@ interface ProPaywallScreenProps {
   onOpenTutorial?: (id: string) => void;
   /** Opens the Lifetime sale, listed instead of Lifetime while the member has it. */
   onOpenLifetimeSale?: () => void;
+  /** Android's Back, where no route handles it. */
+  onHardwareBack?: () => void;
 }
 
 const FLASH_MESSAGE_DURATION_MS = 3200;
@@ -822,6 +825,7 @@ export function ProPaywallScreen({
   subscriptionsOnly = false,
   onOpenLifetimeSale,
   onOpenTutorial,
+  onHardwareBack,
 }: ProPaywallScreenProps) {
   const {
     isLoading,
@@ -866,6 +870,7 @@ export function ProPaywallScreen({
   const [isPurchasing, setIsPurchasing] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
   const storeActionInFlightRef = useRef(false);
+  usePaywallBack(onHardwareBack, storeActionInFlightRef);
   const [voiceSupported, setVoiceSupported] = useState(false);
   const [visibleFlashMessage, setVisibleFlashMessage] = useState<string | null>(
     flashMessage ?? null,

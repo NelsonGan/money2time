@@ -3008,13 +3008,16 @@ function ProPaywallRouteScreen(props: RootStackRouteProps<'ProPaywall'>) {
 /** The paywall after onboarding, before there is a navigator to open the sale on. */
 function IntroPaywall({ onClose }: { onClose: () => void }) {
   const [page, setPage] = useState<'paywall' | 'sale' | 'plans'>('paywall');
+  // Android's Back would otherwise leave the app from these pages.
+  const backToPaywall = () => setPage('paywall');
   if (page === 'sale') {
     return (
       <LifetimeSaleScreen
         source="onboarding"
         onClose={onClose}
         onOtherPlans={() => setPage('plans')}
-        onUnavailable={() => setPage('paywall')}
+        onUnavailable={backToPaywall}
+        onHardwareBack={backToPaywall}
       />
     );
   }
@@ -3026,6 +3029,7 @@ function IntroPaywall({ onClose }: { onClose: () => void }) {
       subscriptionsOnly={page === 'plans'}
       onClose={onClose}
       onOpenLifetimeSale={() => setPage('sale')}
+      onHardwareBack={page === 'plans' ? backToPaywall : undefined}
     />
   );
 }
