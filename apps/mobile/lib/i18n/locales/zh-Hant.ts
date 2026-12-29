@@ -2859,6 +2859,7 @@ const zhHant = {
     lifetime_subtitle: '一次性購買',
     lifetime_desc: '只需支付一次，永久使用',
     lifetime_sale_title: '年末特惠',
+    lifetime_sale_title_new_year: '新年特惠',
     lifetime_sale_terms: '一次付費，無需訂閱。',
     lifetime_sale_stamp: '一次付清',
     lifetime_sale_ends: '優惠截止到{{date}}',

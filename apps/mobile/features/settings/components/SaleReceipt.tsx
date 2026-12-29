@@ -98,7 +98,7 @@ function Paper({ offer, accent }: { offer: LifetimeSaleOffer; accent: string }) 
   const measured = height > 0;
   const textWidth = size ? size.width - 2 * PAPER_PADDING : 0;
   const priceSize = fitFontSize(offer.salePackage.localizedPriceString, textWidth, 44);
-  const title = I18n.t('pro.lifetime_sale_title');
+  const title = I18n.t(offer.sale.titleKey);
   // A very long name wraps rather than becoming too small to be a headline.
   const titleSize = Math.max(18, fitFontSize(title, textWidth, 25));
 
@@ -173,7 +173,7 @@ function Paper({ offer, accent }: { offer: LifetimeSaleOffer; accent: string }) 
           struck
         />
         <Row
-          label={I18n.t('pro.lifetime_sale_title')}
+          label={title}
           value={`−${offer.percentOff}%`}
           accessibilityLabel={I18n.t('pro.save_percent', { percent: offer.percentOff })}
         />

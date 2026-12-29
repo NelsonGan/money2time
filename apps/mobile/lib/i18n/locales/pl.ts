@@ -2983,6 +2983,7 @@ const pl = {
     lifetime_subtitle: 'Jednorazowy zakup',
     lifetime_desc: 'Zapłać raz, miej na zawsze',
     lifetime_sale_title: 'Wyprzedaż na koniec roku',
+    lifetime_sale_title_new_year: 'Wyprzedaż noworoczna',
     lifetime_sale_terms: 'Płacisz raz. Bez subskrypcji.',
     lifetime_sale_stamp: 'Płacisz raz',
     lifetime_sale_ends: 'Oferta kończy się {{date}}',

@@ -2988,6 +2988,7 @@ const ms = {
     lifetime_subtitle: 'Pembelian sekali sahaja',
     lifetime_desc: 'Bayar sekali, milik anda selama-lamanya',
     lifetime_sale_title: 'Jualan akhir tahun',
+    lifetime_sale_title_new_year: 'Jualan tahun baharu',
     lifetime_sale_terms: 'Bayar sekali. Tiada langganan.',
     lifetime_sale_stamp: 'Bayar sekali',
     lifetime_sale_ends: 'Tawaran tamat pada {{date}}',

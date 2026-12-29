@@ -2985,6 +2985,7 @@ const id = {
     lifetime_subtitle: 'Pembelian sekali bayar',
     lifetime_desc: 'Bayar sekali, milikmu selamanya',
     lifetime_sale_title: 'Promo akhir tahun',
+    lifetime_sale_title_new_year: 'Promo tahun baru',
     lifetime_sale_terms: 'Bayar sekali. Tanpa langganan.',
     lifetime_sale_stamp: 'Bayar sekali',
     lifetime_sale_ends: 'Penawaran berakhir {{date}}',

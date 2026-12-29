@@ -2956,6 +2956,7 @@ const vi = {
     lifetime_subtitle: 'Mua một lần',
     lifetime_desc: 'Trả một lần, dùng mãi mãi',
     lifetime_sale_title: 'Khuyến mãi cuối năm',
+    lifetime_sale_title_new_year: 'Khuyến mãi năm mới',
     lifetime_sale_terms: 'Trả một lần. Không cần đăng ký.',
     lifetime_sale_stamp: 'Trả một lần',
     lifetime_sale_ends: 'Ưu đãi kết thúc vào {{date}}',

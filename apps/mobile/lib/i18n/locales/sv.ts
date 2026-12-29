@@ -2976,6 +2976,7 @@ const sv = {
     lifetime_subtitle: 'Engångsköp',
     lifetime_desc: 'Betala en gång, äg för alltid',
     lifetime_sale_title: 'Nyårsrea',
+    lifetime_sale_title_new_year: 'Nyårserbjudande',
     lifetime_sale_terms: 'Betala en gång. Ingen prenumeration.',
     lifetime_sale_stamp: 'Betalt en gång',
     lifetime_sale_ends: 'Erbjudandet slutar {{date}}',

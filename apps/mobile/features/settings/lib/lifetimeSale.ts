@@ -6,31 +6,52 @@ import {
   type RevenueCatPackage,
 } from '~/services/revenueCat.shared';
 
-/**
- * The Lifetime sale (README › Lifetime sale): a cheaper Lifetime product shown
- * to long-time free members for a few days. To run another one, change `id`
- * (each sale shows itself once), the dates and, for a new price, the offering.
- */
-export const LIFETIME_SALE = {
-  id: 'year_end_2026',
+interface SaleDay {
+  year: number;
+  /** 1-12. */
+  month: number;
+  day: number;
+}
+
+/** One Lifetime sale: a cheaper Lifetime product, shown to some members for a few days. */
+export interface LifetimeSale {
+  /** Each sale opens itself once per phone, remembered under this id. */
+  id: string;
   /** The RevenueCat offering that holds the sale product (README › Price tiers). */
-  offeringIdentifier: 'pro_sale_lifetime_rm129',
+  offeringIdentifier: string;
   /**
-   * The price set the crossed-out price must come from. A customer in a price
-   * test is served another one: they get no sale, so the test stays clean.
+   * The price set the crossed-out price must come from. A member served another
+   * one gets no sale: this is what keeps each sale to its own members.
    */
-  regularOfferingIdentifier: 'pro',
-  /** First and last day, in the phone's own time zone (month is 1-12). */
-  firstDay: { year: 2026, month: 12, day: 28 },
-  lastDay: { year: 2027, month: 1, day: 3 },
-  minimumDaysSinceInstall: 60,
-  /**
-   * When the price tests started. They enrol new customers only, and their
-   * control group is served the regular prices too, so the install date is what
-   * keeps every enrolled customer out.
-   */
-  installedBefore: '2026-12-04T00:00:00.000Z',
-} as const;
+  regularOfferingIdentifier: string;
+  titleKey: 'pro.lifetime_sale_title' | 'pro.lifetime_sale_title_new_year';
+  /** First and last day, in the phone's own time zone. */
+  firstDay: SaleDay;
+  lastDay: SaleDay;
+  /** Only members who installed before this moment, and at least this long ago. */
+  installed?: { before: string; minimumDaysAgo: number };
+}
+
+/** Every Lifetime sale (README › Lifetime sale). Their days must never overlap. */
+export const LIFETIME_SALES: readonly LifetimeSale[] = [
+  {
+    id: 'year_end_2026',
+    offeringIdentifier: 'pro_sale_lifetime_rm129',
+    regularOfferingIdentifier: 'pro',
+    titleKey: 'pro.lifetime_sale_title',
+    firstDay: { year: 2026, month: 12, day: 28 },
+    lastDay: { year: 2027, month: 1, day: 3 },
+    installed: { before: '2026-12-04T00:00:00.000Z', minimumDaysAgo: 60 },
+  },
+  {
+    id: 'new_year_2027',
+    offeringIdentifier: 'pro_sale_lifetime_v3',
+    regularOfferingIdentifier: 'pro_v2',
+    titleKey: 'pro.lifetime_sale_title_new_year',
+    firstDay: { year: 2027, month: 1, day: 12 },
+    lastDay: { year: 2027, month: 1, day: 18 },
+  },
+];
 
 /** Paywall sources of the sale screen (README › Paywall sources). */
 export const LIFETIME_SALE_PROMPT_SOURCE = 'lifetime_sale';
@@ -41,21 +62,25 @@ export const LIFETIME_SALE_OTHER_PLANS_SOURCE = 'lifetime_sale_plans';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** The sale's last day, to show as "Offer ends …". */
-export function lifetimeSaleLastDay(): Date {
-  const { year, month, day } = LIFETIME_SALE.lastDay;
-  return new Date(year, month - 1, day);
+export function lifetimeSaleLastDay({ lastDay }: LifetimeSale): Date {
+  return new Date(lastDay.year, lastDay.month - 1, lastDay.day);
 }
 
-export function isLifetimeSaleOpen(now: Date): boolean {
-  const { firstDay, lastDay } = LIFETIME_SALE;
+export function isLifetimeSaleOpen({ firstDay, lastDay }: LifetimeSale, now: Date): boolean {
   const opens = new Date(firstDay.year, firstDay.month - 1, firstDay.day);
   const closes = new Date(lastDay.year, lastDay.month - 1, lastDay.day + 1);
   return now >= opens && now < closes;
 }
 
+/** The sale running now, whoever it is for. */
+export function getOpenLifetimeSale(now: Date): LifetimeSale | null {
+  return LIFETIME_SALES.find((sale) => isLifetimeSaleOpen(sale, now)) ?? null;
+}
+
 /**
- * Whether this member may be offered the sale: installed long enough ago and
- * without Lifetime. A trial or a subscription, running or over, keeps it.
+ * Whether this member may be offered the sale running now: without Lifetime, and
+ * installed when that sale asks for. Which prices they are served is checked with
+ * the store (`buildLifetimeSaleOffer`). A trial or a subscription, running or over, keeps it.
  * Anything not known yet (Pro status, purchase history, install date) is a no.
  */
 export function isEligibleForLifetimeSale(input: {
@@ -66,7 +91,8 @@ export function isEligibleForLifetimeSale(input: {
   firstAppOpen: string | null;
   now: Date;
 }): boolean {
-  if (!isLifetimeSaleOpen(input.now)) return false;
+  const sale = getOpenLifetimeSale(input.now);
+  if (!sale) return false;
   const { customerState } = input;
   if (!input.isStatusKnown || !input.onboardingCompleted || !customerState) return false;
   if (input.isPro) {
@@ -78,13 +104,15 @@ export function isEligibleForLifetimeSale(input: {
     // A purchase that never expires was a Lifetime, since refunded.
     if (customerState.latestPurchaseDate && !customerState.expirationDate) return false;
   }
+  if (!sale.installed) return true;
   const installedAt = input.firstAppOpen ? new Date(input.firstAppOpen).getTime() : Number.NaN;
   if (!Number.isFinite(installedAt)) return false;
-  if (installedAt >= new Date(LIFETIME_SALE.installedBefore).getTime()) return false;
-  return input.now.getTime() - installedAt >= LIFETIME_SALE.minimumDaysSinceInstall * DAY_MS;
+  if (installedAt >= new Date(sale.installed.before).getTime()) return false;
+  return input.now.getTime() - installedAt >= sale.installed.minimumDaysAgo * DAY_MS;
 }
 
 export interface LifetimeSaleOffer {
+  sale: LifetimeSale;
   offeringIdentifier: string;
   salePackage: RevenueCatPackage;
   regularPriceLabel: string;
@@ -100,15 +128,16 @@ const lifetimeOf = (offering: RevenueCatOffering | null) =>
  * product the store does not sell yet).
  */
 export function buildLifetimeSaleOffer(
+  sale: LifetimeSale,
   regular: RevenueCatOffering | null,
-  sale: RevenueCatOffering | null,
+  saleOffering: RevenueCatOffering | null,
 ): LifetimeSaleOffer | null {
   const regularPackage = lifetimeOf(regular);
-  const salePackage = lifetimeOf(sale);
-  if (!regular || !sale || !regularPackage || !salePackage) return null;
+  const salePackage = lifetimeOf(saleOffering);
+  if (!regular || !saleOffering || !regularPackage || !salePackage) return null;
   // The mock is only ever loaded in development.
   const isRegularPriceSet =
-    regular.identifier === LIFETIME_SALE.regularOfferingIdentifier ||
+    regular.identifier === sale.regularOfferingIdentifier ||
     regular.identifier === DEV_MOCK_OFFERING.identifier;
   if (!isRegularPriceSet) return null;
   if (regularPackage.currencyCode !== salePackage.currencyCode) return null;
@@ -119,7 +148,8 @@ export function buildLifetimeSaleOffer(
   const percentOff = Math.floor(saved * 100 + 1e-6);
   if (percentOff < 1) return null;
   return {
-    offeringIdentifier: sale.identifier,
+    sale,
+    offeringIdentifier: saleOffering.identifier,
     salePackage,
     regularPriceLabel: regularPackage.localizedPriceString,
     percentOff,

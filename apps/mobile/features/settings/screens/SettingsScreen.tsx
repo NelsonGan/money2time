@@ -221,7 +221,7 @@ export function SettingsScreen({
   const monthCycle = monthCycleOf(settings);
   const { transactions } = useTransactions();
   const { isPro, setDevProOverride } = usePro();
-  const { active: lifetimeSaleActive } = useLifetimeSale();
+  const { activeSale } = useLifetimeSale();
   const [ledgerSheetVisible, setLedgerSheetVisible] = useState(false);
   // Read when the switcher opens, not on every render, and kept while it
   // fades out so its rows do not flash to zero.
@@ -807,7 +807,7 @@ export function SettingsScreen({
               <Pressable
                 onPress={() => {
                   void triggerHaptic('selection');
-                  if (lifetimeSaleActive) requestOpenLifetimeSale(LIFETIME_SALE_SETTINGS_SOURCE);
+                  if (activeSale) requestOpenLifetimeSale(LIFETIME_SALE_SETTINGS_SOURCE);
                   else onOpenProPaywall('settings_banner');
                 }}
                 className="mt-2 min-h-[48px] flex-row items-center gap-2.5 rounded-2xl px-3.5 active:scale-[0.98] active:opacity-95"
@@ -826,16 +826,16 @@ export function SettingsScreen({
                   className="max-w-[60%] shrink-0 text-[15px]"
                   style={{ color: '#fff', fontFamily: FONT.extrabold, fontWeight: '800' }}
                 >
-                  {I18n.t(lifetimeSaleActive ? 'pro.lifetime_sale_title' : 'pro.upgrade')}
+                  {I18n.t(activeSale ? activeSale.titleKey : 'pro.upgrade')}
                 </Text>
                 <Text
                   numberOfLines={1}
                   className="min-w-0 flex-1 text-right text-xs"
                   style={{ color: 'rgba(255,255,255,0.85)' }}
                 >
-                  {lifetimeSaleActive
+                  {activeSale
                     ? I18n.t('pro.lifetime_sale_ends', {
-                        date: formatMonthDayLong(lifetimeSaleLastDay()),
+                        date: formatMonthDayLong(lifetimeSaleLastDay(activeSale)),
                       })
                     : I18n.t('pro.upgrade_subtitle')}
                 </Text>

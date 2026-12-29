@@ -91,14 +91,14 @@ export function LifetimeSaleHost({ allowed }: { allowed: boolean }) {
           }
           return;
         }
-        if (isProRef.current || (await hasLifetimeSaleBeenShown())) return;
+        if (isProRef.current || (await hasLifetimeSaleBeenShown(offer.sale))) return;
         // Checked right before the push: the member can open something while
         // the price loads.
         if (!canOpen() || !requestOpenLifetimeSale(LIFETIME_SALE_PROMPT_SOURCE)) {
           blockedRef.current = true;
           return;
         }
-        await markLifetimeSaleShown();
+        await markLifetimeSaleShown(offer.sale);
       })()
         .catch(reportError)
         .finally(() => {

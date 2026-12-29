@@ -2,7 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { X } from 'lucide-react-native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Linking, Pressable, ScrollView, View } from 'react-native';
+import { Alert, AppState, Linking, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LoadingDots } from '~/components/feedback/LoadingDots';
@@ -31,6 +31,7 @@ import { formatMonthDayLong } from '~/utils/formatters';
 
 import { SaleReceipt } from '../components/SaleReceipt';
 import {
+  getOpenLifetimeSale,
   isLifetimeSaleOpen,
   lifetimeSaleLastDay,
   type LifetimeSaleOffer,
@@ -76,6 +77,9 @@ export function LifetimeSaleScreen({
   const isDark = useResolvedTheme() === 'dark';
   const insets = useSafeAreaInsets();
   const [offer, setOffer] = useState<LifetimeSaleOffer | null>(null);
+  // The day it ends shows while the price loads.
+  const [openedDuring] = useState(() => getOpenLifetimeSale(new Date()));
+  const sale = offer?.sale ?? openedDuring;
   const [busy, setBusy] = useState<'purchase' | 'restore' | null>(null);
   // Set before React re-renders, so a double tap cannot start two purchases.
   const busyRef = useRef(false);
@@ -111,7 +115,7 @@ export function LifetimeSaleScreen({
       })
       .then((loaded) => {
         if (cancelled) return;
-        if (loaded && isLifetimeSaleOpen(new Date())) {
+        if (loaded && isLifetimeSaleOpen(loaded.sale, new Date())) {
           setOffer(loaded);
           return;
         }
@@ -122,6 +126,16 @@ export function LifetimeSaleScreen({
       cancelled = true;
     };
   }, [appUserId, source]);
+
+  // Left open past the last day: the receipt's price is gone.
+  useEffect(() => {
+    if (!offer) return undefined;
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'active' || busyRef.current || closedRef.current) return;
+      if (!isLifetimeSaleOpen(offer.sale, new Date())) onUnavailableRef.current();
+    });
+    return () => subscription.remove();
+  }, [offer]);
 
   const run = useCallback(async (kind: 'purchase' | 'restore', action: () => Promise<void>) => {
     if (busyRef.current) return;
@@ -138,7 +152,7 @@ export function LifetimeSaleScreen({
   const buy = useCallback(() => {
     if (!offer || nothingToSell || !isStatusKnown) return;
     // Left open past the last day.
-    if (!isLifetimeSaleOpen(new Date())) {
+    if (!isLifetimeSaleOpen(offer.sale, new Date())) {
       onUnavailableRef.current();
       return;
     }
@@ -261,7 +275,11 @@ export function LifetimeSaleScreen({
             className="mb-3 text-center text-[15px] leading-6 text-white"
             style={{ fontFamily: FONT.bold, fontWeight: '700' }}
           >
-            {I18n.t('pro.lifetime_sale_ends', { date: formatMonthDayLong(lifetimeSaleLastDay()) })}
+            {sale
+              ? I18n.t('pro.lifetime_sale_ends', {
+                  date: formatMonthDayLong(lifetimeSaleLastDay(sale)),
+                })
+              : null}
           </Text>
           <Pressable
             onPress={buy}

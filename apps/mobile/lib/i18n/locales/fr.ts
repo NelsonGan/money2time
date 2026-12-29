@@ -2999,6 +2999,7 @@ const fr = {
     lifetime_subtitle: 'Achat unique',
     lifetime_desc: 'Payez une fois, à vous pour toujours',
     lifetime_sale_title: 'Promo de fin d’année',
+    lifetime_sale_title_new_year: 'Promo du Nouvel An',
     lifetime_sale_terms: 'Un seul paiement. Sans abonnement.',
     lifetime_sale_stamp: 'Payé une fois',
     lifetime_sale_ends: 'L’offre se termine le {{date}}',

@@ -2957,6 +2957,7 @@ const ja = {
     lifetime_subtitle: '一回払い',
     lifetime_desc: '一度支払えば永久に使える',
     lifetime_sale_title: '年末セール',
+    lifetime_sale_title_new_year: '新年セール',
     lifetime_sale_terms: '一度のお支払い。サブスクなし。',
     lifetime_sale_stamp: '買い切り',
     lifetime_sale_ends: '{{date}}まで',

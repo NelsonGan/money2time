@@ -9,13 +9,15 @@ import { I18n } from '~/lib/i18n';
 import { cn } from '~/utils';
 import { formatMonthDayLong } from '~/utils/formatters';
 
-import { lifetimeSaleLastDay } from '../lib/lifetimeSale';
+import { type LifetimeSale, lifetimeSaleLastDay } from '../lib/lifetimeSale';
 
 /** In Lifetime's place: its regular price would contradict the sale. */
 export function LifetimeSaleRow({
+  sale,
   onPress,
   disabled = false,
 }: {
+  sale: LifetimeSale;
   onPress?: () => void;
   disabled?: boolean;
 }) {
@@ -38,10 +40,12 @@ export function LifetimeSaleRow({
       <Mascot size={40} name="premium-lifetime" />
       <View className="flex-1 gap-1">
         <Text className="text-base font-extrabold text-foreground">
-          {I18n.t('pro.lifetime')} · {I18n.t('pro.lifetime_sale_title')}
+          {I18n.t('pro.lifetime')} · {I18n.t(sale.titleKey)}
         </Text>
         <Text className="text-xs font-medium text-muted-foreground">
-          {I18n.t('pro.lifetime_sale_ends', { date: formatMonthDayLong(lifetimeSaleLastDay()) })}
+          {I18n.t('pro.lifetime_sale_ends', {
+            date: formatMonthDayLong(lifetimeSaleLastDay(sale)),
+          })}
         </Text>
       </View>
       <ChevronRight size={20} color={colors.textMuted} />

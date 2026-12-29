@@ -3,7 +3,11 @@ import { useSyncExternalStore } from 'react';
 import { useApp } from '~/context/AppContext';
 import { usePro } from '~/context/ProContext';
 
-import { isEligibleForLifetimeSale } from '../lib/lifetimeSale';
+import {
+  getOpenLifetimeSale,
+  isEligibleForLifetimeSale,
+  type LifetimeSale,
+} from '../lib/lifetimeSale';
 import {
   getLifetimeSaleAvailability,
   type LifetimeSaleAvailability,
@@ -17,8 +21,8 @@ import {
 export function useLifetimeSale(): {
   eligible: boolean;
   availability: LifetimeSaleAvailability;
-  /** Both: every place that sells Lifetime points at the sale. */
-  active: boolean;
+  /** The sale when both hold: every place that sells Lifetime points at it. */
+  activeSale: LifetimeSale | null;
 } {
   const { settings } = useApp();
   const { isPro, isStatusKnown, customerState } = usePro();
@@ -26,13 +30,15 @@ export function useLifetimeSale(): {
   const availability = useSyncExternalStore(subscribeLifetimeSaleAvailability, () =>
     getLifetimeSaleAvailability(appUserId),
   );
+  const now = new Date();
   const eligible = isEligibleForLifetimeSale({
     isPro,
     isStatusKnown,
     onboardingCompleted: !!settings.onboardingCompleted,
     customerState,
     firstAppOpen: settings.firstAppOpen,
-    now: new Date(),
+    now,
   });
-  return { eligible, availability, active: eligible && availability === 'available' };
+  const activeSale = eligible && availability === 'available' ? getOpenLifetimeSale(now) : null;
+  return { eligible, availability, activeSale };
 }

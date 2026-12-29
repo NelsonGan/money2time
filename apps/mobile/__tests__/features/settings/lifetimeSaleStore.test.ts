@@ -16,6 +16,7 @@ jest.mock('~/services/revenueCat', () => ({
   fetchRevenueCatOfferingByIdentifier: (id: string) => mockSale(id),
 }));
 
+import { LIFETIME_SALES, type LifetimeSale } from '~/features/settings/lib/lifetimeSale';
 import {
   getLifetimeSaleAvailability,
   hasLifetimeSaleBeenShown,
@@ -23,6 +24,11 @@ import {
   markLifetimeSaleShown,
   subscribeLifetimeSaleAvailability,
 } from '~/features/settings/lifetimeSale';
+
+const [YEAR_END, NEW_YEAR] = LIFETIME_SALES as [LifetimeSale, LifetimeSale];
+const setNow = (now: Date) => jest.useFakeTimers({ now, doNotFake: ['nextTick', 'setImmediate'] });
+beforeEach(() => setNow(new Date(2026, 11, 30, 12)));
+afterAll(() => jest.useRealTimers());
 
 const lifetime = (identifier: string, price: number) => ({
   identifier,
@@ -95,10 +101,61 @@ describe('the sale availability', () => {
     expect(await loadLifetimeSaleOffer('a')).toBeNull();
     expect(getLifetimeSaleAvailability('a')).toBe('available');
   });
+
+  it('drops a late answer for a sale that ended or for the customer before', async () => {
+    const answer = () => {
+      let resolve!: (value: unknown) => void;
+      const promise = new Promise((done) => (resolve = done));
+      return { promise, resolve };
+    };
+    mockSale.mockResolvedValue(lifetime(YEAR_END.offeringIdentifier, 80));
+    const old = answer();
+    mockRegular.mockReturnValueOnce(old.promise);
+    const oldCustomer = loadLifetimeSaleOffer('d');
+    mockRegular.mockResolvedValue(lifetime('pro', 100));
+    await loadLifetimeSaleOffer('e');
+    old.resolve(lifetime('pro', 100));
+    await oldCustomer;
+    expect(getLifetimeSaleAvailability('e')).toBe('available');
+
+    const late = answer();
+    mockRegular.mockReturnValueOnce(late.promise);
+    const crossing = loadLifetimeSaleOffer('e');
+    setNow(new Date(2027, 0, 12));
+    mockRegular.mockResolvedValue(lifetime('pro_v2', 100));
+    mockSale.mockResolvedValue(lifetime(NEW_YEAR.offeringIdentifier, 80));
+    await loadLifetimeSaleOffer('e');
+    late.resolve(lifetime('pro', 100));
+    expect(await crossing).toBeNull();
+    expect(getLifetimeSaleAvailability('e')).toBe('available');
+  });
+
+  it('asks again for the next sale, and sells nothing between two', async () => {
+    mockRegular.mockResolvedValue(lifetime('pro', 100));
+    mockSale.mockResolvedValue(lifetime(YEAR_END.offeringIdentifier, 80));
+    await loadLifetimeSaleOffer('a');
+    expect(getLifetimeSaleAvailability('a')).toBe('available');
+
+    setNow(new Date(2027, 0, 8));
+    mockSale.mockClear();
+    expect(await loadLifetimeSaleOffer('a')).toBeNull();
+    expect(mockSale).not.toHaveBeenCalled();
+
+    setNow(new Date(2027, 0, 12));
+    expect(getLifetimeSaleAvailability('a')).toBe('unknown');
+    mockRegular.mockResolvedValue(lifetime('pro_v2', 100));
+    mockSale.mockResolvedValue(lifetime(NEW_YEAR.offeringIdentifier, 80));
+    expect((await loadLifetimeSaleOffer('a'))?.sale).toBe(NEW_YEAR);
+    expect(mockSale).toHaveBeenCalledWith(NEW_YEAR.offeringIdentifier);
+    expect(getLifetimeSaleAvailability('a')).toBe('available');
+  });
 });
 
-it('remembers that the sale was shown', async () => {
-  expect(await hasLifetimeSaleBeenShown()).toBe(false);
-  await markLifetimeSaleShown();
-  expect(await hasLifetimeSaleBeenShown()).toBe(true);
+it('remembers that a sale was shown, each on its own', async () => {
+  expect(await hasLifetimeSaleBeenShown(YEAR_END)).toBe(false);
+  await markLifetimeSaleShown(YEAR_END);
+  expect(await hasLifetimeSaleBeenShown(YEAR_END)).toBe(true);
+  // The key phones already hold.
+  expect(mockStore.has('m2t.lifetimeSale.shown.year_end_2026')).toBe(true);
+  expect(await hasLifetimeSaleBeenShown(NEW_YEAR)).toBe(false);
 });

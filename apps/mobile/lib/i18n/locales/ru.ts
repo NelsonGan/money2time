@@ -2978,6 +2978,7 @@ const ru = {
     lifetime_subtitle: 'Единоразовая покупка',
     lifetime_desc: 'Платите один раз, пользуйтесь вечно',
     lifetime_sale_title: 'Новогодняя распродажа',
+    lifetime_sale_title_new_year: 'Новогодняя распродажа',
     lifetime_sale_terms: 'Один платёж. Без подписки.',
     lifetime_sale_stamp: 'Один платёж',
     lifetime_sale_ends: 'Предложение действует до {{date}} включительно',

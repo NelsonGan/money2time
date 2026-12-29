@@ -2997,6 +2997,7 @@ const nl = {
     lifetime_subtitle: 'Eenmalige aankoop',
     lifetime_desc: 'Eén keer betalen, voor altijd van jou',
     lifetime_sale_title: 'Eindejaarsactie',
+    lifetime_sale_title_new_year: 'Nieuwjaarsactie',
     lifetime_sale_terms: 'Eén keer betalen. Geen abonnement.',
     lifetime_sale_stamp: 'Eén keer betaald',
     lifetime_sale_ends: 'Aanbieding eindigt op {{date}}',

@@ -3006,6 +3006,7 @@ const de = {
     lifetime_subtitle: 'Einmalige Zahlung',
     lifetime_desc: 'Einmal zahlen, für immer nutzen',
     lifetime_sale_title: 'Sale zum Jahresende',
+    lifetime_sale_title_new_year: 'Neujahrs-Sale',
     lifetime_sale_terms: 'Einmal zahlen. Kein Abo.',
     lifetime_sale_stamp: 'Einmal bezahlt',
     lifetime_sale_ends: 'Angebot endet am {{date}}',

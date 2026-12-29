@@ -2982,6 +2982,7 @@ const it = {
     lifetime_subtitle: 'Acquisto una tantum',
     lifetime_desc: 'Paghi una volta, è tuo per sempre',
     lifetime_sale_title: 'Promo di fine anno',
+    lifetime_sale_title_new_year: 'Promo di inizio anno',
     lifetime_sale_terms: 'Paghi una volta. Nessun abbonamento.',
     lifetime_sale_stamp: 'Paghi una volta',
     lifetime_sale_ends: 'L’offerta termina il {{date}}',
