@@ -12,6 +12,7 @@
 
 import { WorkerEntrypoint } from 'cloudflare:workers';
 
+import { clientIp } from './clientIp';
 import { readDaily, readLatest } from './store';
 import { syncHistory, syncLatest } from './sync';
 import type { DailyPrice, Env } from './types';
@@ -41,8 +42,7 @@ export default {
     if (request.method !== 'GET' || !['/v1/latest', '/v1/daily'].includes(url.pathname)) {
       return json({ error: 'not_found' }, 404);
     }
-    const address = request.headers.get('cf-connecting-ip') ?? 'unknown';
-    if (env.LIMITER && !(await env.LIMITER.limit({ key: address })).success) {
+    if (env.LIMITER && !(await env.LIMITER.limit({ key: clientIp(request) })).success) {
       return json({ error: 'rate_limited' }, 429);
     }
     if (!(await verifySignature(request, url.pathname, env))) {
@@ -101,7 +101,11 @@ async function daily(url: URL, env: Env): Promise<Response> {
 // check it, but over the path: there is no user in these requests to sign for.
 async function verifySignature(request: Request, path: string, env: Env): Promise<boolean> {
   const secret = env.MONEY2TIME_REQUEST_SIGNING_KEY?.trim();
-  if (!secret) return true;
+  if (!secret) {
+    if (env.ALLOW_UNSIGNED_REQUESTS === 'true') return true;
+    log('signing_key_missing', {});
+    return false;
+  }
   const signature = request.headers.get('X-Signature') ?? '';
   const timestamp = request.headers.get('X-Timestamp') ?? '';
   const at = Number(timestamp);

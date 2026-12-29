@@ -4,6 +4,7 @@ jest.mock('../../../cloudflare/workers/receipt-scanner/src/revenuecat', () => ({
   getEntitlement: jest.fn(async () => ({ isPro: false })),
 }));
 jest.mock('../../../cloudflare/workers/receipt-scanner/src/ratelimit', () => ({
+  takeAddressAttempt: jest.fn(async () => true),
   checkQuota: jest.fn(),
   consumeQuota: jest.fn(async () => 4),
 }));
@@ -19,7 +20,7 @@ const {
 } = require('../../../cloudflare/workers/receipt-scanner/src/ratelimit');
 const { getEntitlement } = require('../../../cloudflare/workers/receipt-scanner/src/revenuecat');
 const args = {
-  appUserId: 'receipt-user',
+  appUserId: 'm2t_00000000-0000-4000-8000-000000000001',
   image: 'aW1hZ2U=',
   mime: 'image/png',
   currency: 'MYR',

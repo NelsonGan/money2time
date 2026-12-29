@@ -23,7 +23,7 @@ binding = "DB"
 database_name = "money2time-d1-market-data"
 database_id = "c26079a3-1cd2-4454-90ea-5b8da99ef7e2"
 
-# Requests per client address per minute. An app asks about twice an hour.
+# Requests per client address (IPv6: per /64) per minute. An app asks about twice an hour.
 [[ratelimits]]
 name = "LIMITER"
 namespace_id = "2412"

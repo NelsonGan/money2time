@@ -30,6 +30,7 @@
  */
 
 import type { ApnsCredentials } from './apns';
+import { clientIp } from './clientIp';
 import { MAX_SESSION_MS, MAX_SHIFT_MINUTES, MIN_SHIFT_MINUTES } from './limits';
 import { armedStartAt } from './schedule';
 import { runPushWindow } from './sessions';
@@ -42,7 +43,15 @@ export interface Env {
   APNS_KEY_ID?: string;
   APNS_TEAM_ID?: string;
   APNS_PRIVATE_KEY?: string;
+  /** What the app signs requests with; unset, every request is refused. */
   MONEY2TIME_REQUEST_SIGNING_KEY?: string;
+  /**
+   * Local development only (`pnpm run dev` sets it): 'true' accepts unsigned
+   * requests while no signing key is set. Never in wrangler.toml.
+   */
+  ALLOW_UNSIGNED_REQUESTS?: string;
+  /** Requests per client address per minute, over all four endpoints (wrangler.toml). */
+  LIVE_EARNINGS_LIMITER?: RateLimit;
 }
 
 const SIGNATURE_MAX_SKEW_MS = 5 * 60 * 1000;
@@ -55,13 +64,10 @@ const MAX_CURRENCY_SYMBOL_CHARS = 8;
  * Live sessions kept per account. One per device the person is running the
  * card on; the oldest is evicted past that.
  *
- * This is an abuse bound, not a product limit. The request signature is a
- * shared secret shipped inside the app bundle (`EXPO_PUBLIC_...`), so it is
- * extractable by anyone who unpacks the IPA - it raises the cost of casual
- * abuse, it is not authentication. Without a cap, one extracted key could
- * register unbounded rows under a single id and make every cron window do
- * unbounded work. Rows are self-limiting in time (a session is at most 24 hours
- * and the reaper drops it), so bounding them in number closes the other axis.
+ * This is an abuse bound, not a product limit: the request signature is not
+ * authentication. Rows are self-limiting in time (a session is at most 24 hours
+ * and the reaper drops it), so this bounds them in number, beside the
+ * per-address limit (LIVE_EARNINGS_LIMITER).
  */
 const MAX_SESSIONS_PER_USER = 3;
 
@@ -80,6 +86,10 @@ export default {
       return json({ ok: true, configured: apnsCredentials(env) !== null });
     }
     if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+    const limiter = env.LIVE_EARNINGS_LIMITER;
+    if (limiter && !(await limiter.limit({ key: clientIp(request) })).success) {
+      return json({ error: 'rate_limited' }, 429);
+    }
 
     if (url.pathname === '/live-earnings/register') return handleRegister(request, env);
     if (url.pathname === '/live-earnings/unregister') return handleUnregister(request, env);
@@ -507,11 +517,16 @@ function json(body: unknown, status = 200): Response {
 }
 
 // Verify HMAC-SHA256(`<timestamp>.<appUserId>`) in X-Signature, with X-Timestamp
-// within skew. Passes through when no signing key is configured (preview/dev).
+// within skew. Refuses everything when no signing key is configured, unless
+// ALLOW_UNSIGNED_REQUESTS says this is local development.
 // Same scheme and same shared secret as the receipt-scanner Worker.
 async function verifySignature(request: Request, appUserId: string, env: Env): Promise<boolean> {
   const secret = env.MONEY2TIME_REQUEST_SIGNING_KEY?.trim();
-  if (!secret) return true;
+  if (!secret) {
+    if (env.ALLOW_UNSIGNED_REQUESTS === 'true') return true;
+    console.error('live-earnings: no signing key is configured; refusing requests');
+    return false;
+  }
 
   const signature = request.headers.get('X-Signature');
   const timestamp = request.headers.get('X-Timestamp');

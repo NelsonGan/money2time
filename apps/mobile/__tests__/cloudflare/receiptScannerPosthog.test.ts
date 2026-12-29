@@ -4,6 +4,7 @@ jest.mock('../../../cloudflare/workers/receipt-scanner/src/revenuecat', () => ({
   getEntitlement: jest.fn(async () => ({ isPro: false })),
 }));
 jest.mock('../../../cloudflare/workers/receipt-scanner/src/ratelimit', () => ({
+  takeAddressAttempt: jest.fn(async () => true),
   checkQuota: jest.fn(async () => ({ allowed: true, used: 0, limit: 20, interval: '100year' })),
   consumeQuota: jest.fn(async () => 1),
 }));
@@ -24,7 +25,7 @@ const baseEnv = {
   PRO_INTERVAL: 'month',
 };
 const body = {
-  appUserId: 'm2t_receipt_user',
+  appUserId: 'm2t_00000000-0000-4000-8000-000000000001',
   image: 'aW1hZ2U=',
   mime: 'image/png',
   currency: 'MYR',

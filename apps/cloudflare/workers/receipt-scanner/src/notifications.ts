@@ -65,6 +65,11 @@ export interface NotificationReviewResult {
   reason?: IgnoreReason;
 }
 
+/** The app's own id for an install: every version makes it as `m2t_` and a UUID. */
+export function isAppUserId(value: unknown): value is string {
+  return typeof value === 'string' && /^m2t_[0-9a-f-]{36}$/i.test(value);
+}
+
 function isCurrency(value: unknown): value is string {
   return typeof value === 'string' && /^[A-Za-z]{3}$/.test(value.trim());
 }
@@ -90,6 +95,7 @@ export function parseNotificationRequest(
   if (typeof body.appUserId !== 'string' || !body.appUserId) {
     return { error: 'missing_app_user_id' };
   }
+  if (!isAppUserId(body.appUserId)) return { error: 'invalid_app_user_id' };
   if (!Array.isArray(body.notifications)) return { error: 'missing_notifications' };
   if (body.notifications.length > MAX_NOTIFICATIONS_PER_REQUEST) {
     return { error: 'too_many_notifications' };

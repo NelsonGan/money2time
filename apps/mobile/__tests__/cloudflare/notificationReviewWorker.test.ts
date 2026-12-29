@@ -4,6 +4,7 @@ jest.mock('../../../cloudflare/workers/receipt-scanner/src/revenuecat', () => ({
   getEntitlement: jest.fn(async () => ({ isPro: false })),
 }));
 jest.mock('../../../cloudflare/workers/receipt-scanner/src/ratelimit', () => ({
+  takeAddressAttempt: jest.fn(async () => true),
   checkQuota: jest.fn(),
   consumeQuota: jest.fn(async () => 1),
   // The notification path counts inside the batch that remembers the ids.
@@ -23,7 +24,7 @@ const {
 
 const SECRET = 'notification-test-secret';
 const CLAUDE = 'anthropic/claude-haiku-5.5';
-const USER = 'm2t_notification_user';
+const USER = 'm2t_00000000-0000-4000-8000-000000000001';
 // The charged-id table (notification_review_charged), in memory.
 const charged = new Set<string>();
 /** The size of each D1 batch the Worker sent. */

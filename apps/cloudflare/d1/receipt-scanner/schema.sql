@@ -1,7 +1,8 @@
 -- D1 schema for the receipt-scanner Worker.
 --
 -- Tables:
---   1. scan_usage                  — per-user scan counter for the current metering window
+--   1. scan_usage                  — per-user scan counter for the current metering window,
+--                                    and each client address's AI requests today
 --   2. entitlement_cache           — short-lived RevenueCat Pro/free cache
 --   3. notification_review_usage   — the same counter for AI notification reviews
 --   4. notification_review_charged — notification ids charged in the last day
@@ -38,7 +39,7 @@
 -- One row per user per metering window, identified by two typed columns — no
 -- opaque composite string — so lookups and the upsert hit real, indexed columns.
 CREATE TABLE IF NOT EXISTS scan_usage (
-  app_user_id   TEXT    NOT NULL,           -- the app's App User ID (m2t_…)
+  app_user_id   TEXT    NOT NULL,           -- the app's App User ID (m2t_…), or 'ip:' and a hashed address
   interval_unit TEXT    NOT NULL            -- the tier's cadence for this window
                 CHECK (interval_unit IN ('day', 'week', 'month', 'year')),
   window_start  INTEGER NOT NULL,           -- epoch-ms at 00:00 UTC of the window start

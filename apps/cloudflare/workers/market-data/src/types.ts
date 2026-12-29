@@ -4,8 +4,13 @@ export interface Env extends ProviderSecrets {
   DB: D1Database;
   /** Requests per client address per minute; optional so tests run without it. */
   LIMITER?: RateLimit;
-  /** What the app signs requests with; unset, signatures are not checked (local runs). */
+  /** What the app signs requests with; unset, every request is refused. */
   MONEY2TIME_REQUEST_SIGNING_KEY?: string;
+  /**
+   * Local development only (`pnpm run dev` sets it): 'true' accepts unsigned
+   * requests while no signing key is set. Never in wrangler.toml.
+   */
+  ALLOW_UNSIGNED_REQUESTS?: string;
   /** Assets whose history is fetched per run; "0" leaves history alone. */
   HISTORY_PER_RUN?: string;
   /** Credits a month a provider may use; past it, nothing is asked for. */

@@ -65,6 +65,16 @@ CREATE TABLE IF NOT EXISTS "rateLimit" (
   "lastRequest" BIGINT NOT NULL
 );
 
+-- How often something happened in a day that began at started_at (ms), for the
+-- Worker's own daily limits (src/dailyLimit.ts): sign-in codes per address
+-- (hashed) and albums shared per account. Not in "rateLimit", whose old rows
+-- Better Auth deletes by its own, much shorter windows. The daily cron clears it.
+CREATE TABLE IF NOT EXISTS daily_counts (
+  key TEXT NOT NULL PRIMARY KEY,
+  count INTEGER NOT NULL,
+  started_at INTEGER NOT NULL
+);
+
 -- One Turso database per user, made the first time they turn on sync.
 -- The newest token is kept (sealed, see src/secretBox.ts) so phones share it
 -- until a day before it expires.

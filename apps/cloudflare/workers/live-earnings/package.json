@@ -4,7 +4,7 @@
   "private": true,
   "description": "Cloudflare Worker that pushes live-earnings Live Activity updates to iOS via APNs, so the amount on the Lock Screen ticks without the app running.",
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "wrangler dev --var ALLOW_UNSIGNED_REQUESTS:true",
     "deploy": "wrangler deploy --tsconfig tsconfig.json",
     "typecheck": "tsc --noEmit"
   },

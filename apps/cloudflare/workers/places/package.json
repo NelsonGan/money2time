@@ -4,7 +4,7 @@
   "private": true,
   "description": "Cloudflare Worker for place search (Apple Maps Server API) behind transaction locations.",
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "wrangler dev --var ALLOW_UNSIGNED_REQUESTS:true",
     "deploy": "wrangler deploy --tsconfig tsconfig.json",
     "typecheck": "tsc --noEmit"
   },
