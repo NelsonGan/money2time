@@ -312,7 +312,21 @@ async function sendCode(request: Request, env: Env): Promise<Response> {
   }
 }
 
-/** Whether a code was compared and was wrong, rather than late, malformed or not looked at. */
+/**
+ * Whether an address has a sign-in code waiting. Better Auth answers a guess
+ * with no code to compare it to just as it answers a wrong one, but after a
+ * wrong one it puts the code back for the tries that are left.
+ */
+async function hasCodeWaiting(env: Env, email: string): Promise<boolean> {
+  const row = await env.AUTH_DB.prepare(
+    'SELECT 1 FROM "verification" WHERE "identifier" = ?1 LIMIT 1',
+  )
+    .bind(`sign-in-otp-${email}`)
+    .first();
+  return row !== null;
+}
+
+/** Whether Better Auth refused the code as wrong, rather than late, malformed or out of tries. */
 async function wasWrongCode(response: Response): Promise<boolean> {
   if (response.status !== 400) return false;
   const body = (await response
@@ -326,7 +340,8 @@ async function wasWrongCode(response: Response): Promise<boolean> {
  * Signing in with an emailed code, with a limit on wrong codes per address in
  * a day, over all the codes sent to it. The attempt is counted before Better
  * Auth checks the code, so attempts at once cannot pass the limit together, and
- * given back unless the code was wrong.
+ * given back unless a code was waiting and this one was wrong: otherwise anyone
+ * could use up an address's day, and lock its owner out, with no code ever sent.
  */
 async function signInWithCode(request: Request, env: Env): Promise<Response> {
   const body = await readJson<{ email: unknown }>(request.clone());
@@ -339,7 +354,7 @@ async function signInWithCode(request: Request, env: Env): Promise<Response> {
   let wrong = false;
   try {
     const response = await getAuth(env).handler(request);
-    wrong = await wasWrongCode(response);
+    wrong = (await wasWrongCode(response)) && (await hasCodeWaiting(env, email));
     return response;
   } finally {
     if (!wrong) await giveBackDailyUse(env, key);
