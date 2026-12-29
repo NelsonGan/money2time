@@ -68,6 +68,7 @@ import { PERSONAL_CHANNEL } from './lib/ledgerRows';
 import { decideLink } from './lib/linking';
 import { isOfflineMessage } from './lib/offlineError';
 import { credentialsWouldBeRefused, type KnownProAnswer } from './lib/pausedCheck';
+import { turnOnRefusal } from './lib/turnOnRefusal';
 import {
   type AccountStatus,
   CloudSyncApiError,
@@ -1000,18 +1001,23 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
         if (isNotPro(error)) {
           closeEngine();
           const session = sessionRef.current;
-          const elsewhere = error instanceof CloudSyncApiError && error.purchaseAccounts;
-          if (session && !session.linked && (elsewhere || !isPhoneLimit(error))) {
+          const accounts = error instanceof CloudSyncApiError ? error.purchaseAccounts : undefined;
+          const refusal = turnOnRefusal({
+            purchaseAccounts: accounts,
+            phoneLimited: isPhoneLimit(error),
+            storePro: isStoreProRef.current,
+            storeKnown: isStatusKnownRef.current,
+          });
+          if (session && !session.linked && refusal !== 'limited') {
             // Never synced and no Pro: Cloud Sync is simply off, not paused.
             await keepSyncOff(session);
-            if (elsewhere) {
-              chooseAccountRef.current = true;
-              setPurchaseAccounts(elsewhere);
-              return false;
+            if (refusal === 'elsewhere' && accounts) {
+              chooseAccountRef.current = accounts.includes('google');
+              setPurchaseAccounts(accounts);
+            } else if (refusal === 'error') {
+              setLastError('unknown');
             }
-            // Get Pro would only tell a phone with its own purchase it is on Pro.
-            if (isStoreProRef.current) setLastError('unknown');
-            return !isStoreProRef.current;
+            return refusal === 'needsPro';
           }
           setPhoneLimited(isPhoneLimit(error));
           setStatus('notPro');
@@ -1137,12 +1143,13 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
 
   const turnOnSync = useCallback(async (): Promise<'started' | 'needsPro'> => {
     const session = sessionRef.current;
-    if (!session?.syncOff) return 'started';
+    // Signing out: there is nothing to turn on any more.
+    if (!session?.syncOff || closingRef.current) return 'started';
     // The account's Pro (any of its phones) first, so a free account goes to
     // Get Pro without a setting-up screen. This install's own purchase only
     // counts once linking asks for credentials (`mayHoldPurchase`).
     const answer = await refreshAccountPro(true);
-    if (sessionRef.current?.user.id !== session.user.id) return 'started';
+    if (sessionRef.current?.user.id !== session.user.id || closingRef.current) return 'started';
     if (answer && !answer.isPro && !mayHoldPurchase()) return 'needsPro';
     const next: StoredSession = { ...session, syncOff: false };
     sessionRef.current = next;
@@ -1164,7 +1171,7 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
       const outcome = await authenticateWithNativeProvider(
         provider,
         {},
-        { interactive: chooseAccountRef.current },
+        { chooseAccount: chooseAccountRef.current },
       );
       if (!outcome.ok) return 'cancelled';
       if (outcome.authorizationCode) {

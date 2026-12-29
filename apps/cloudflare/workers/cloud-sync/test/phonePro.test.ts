@@ -212,6 +212,9 @@ test('a purchase on another account names only how that account signs in', async
   // Really ended: it explains nothing.
   proPhones.length = 0;
   assert.equal(await purchaseLinkedElsewhere(env, 'user', phone(1)), null);
+  // Also when the other account last checked before it ended.
+  db.prepare('UPDATE pro_links SET is_pro = 1, checked_at = 1 WHERE app_user_id = ?').run(phone(1));
+  assert.equal(await purchaseLinkedElsewhere(env, 'user', phone(1)), null);
   proPhones.push(phone(1));
   // Signing out there frees the purchase for this account.
   db.prepare('DELETE FROM pro_links').run();

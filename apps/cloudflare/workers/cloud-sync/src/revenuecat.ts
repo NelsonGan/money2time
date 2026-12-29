@@ -191,16 +191,19 @@ export async function purchaseLinkedElsewhere(
   appUserId: string,
 ): Promise<PurchaseAccount[] | null> {
   const { results } = await env.AUTH_DB.prepare(
-    `SELECT p.is_pro, a."providerId" AS provider FROM pro_links p
+    `SELECT p.is_pro, p.checked_at, a."providerId" AS provider FROM pro_links p
      LEFT JOIN "account" a ON a."userId" = p.user_id
      WHERE p.app_user_id = ?1 AND p.user_id <> ?2`,
   )
     .bind(appUserId, userId)
-    .all<{ is_pro: number; provider: string | null }>();
+    .all<{ is_pro: number; checked_at: number; provider: string | null }>();
   if (!results.length) return null;
-  // Only the other account's own checks refresh its link, so a purchase
-  // renewed since the last one still reads as ended.
-  if (results[0].is_pro !== 1 && (await fetchEntitlement(env, appUserId)) !== true) return null;
+  // Only the other account's own checks refresh its link, so what it says may
+  // be long out of date either way: ended since, or renewed.
+  const { is_pro: isPro, checked_at: checkedAt } = results[0];
+  if (isPro !== 1 || Date.now() - checkedAt >= PRO_CACHE_MS) {
+    if (!((await fetchEntitlement(env, appUserId)) ?? isPro === 1)) return null;
+  }
   const accounts = (['apple', 'google'] as const).filter((provider) =>
     results.some((row) => row.provider === provider),
   );

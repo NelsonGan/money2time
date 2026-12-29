@@ -31,6 +31,7 @@ const googleSignin: GoogleSigninMock = {
   clearCachedAccessToken: jest.fn(async () => undefined),
 };
 
+jest.mock('react-native', () => ({ Platform: { OS: 'ios' } }));
 jest.mock('@react-native-google-signin/google-signin', () => ({
   GoogleSignin: googleSignin,
   statusCodes: {

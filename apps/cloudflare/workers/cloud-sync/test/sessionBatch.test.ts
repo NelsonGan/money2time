@@ -252,6 +252,35 @@ test('extractBearerToken accepts raw and valid signed tokens and rejects forged 
   );
 });
 
+test('refused credentials say when the purchase is linked to another account', async (t) => {
+  const f = await fixture(t);
+  const refused = async (body: object) => {
+    const res = await f.call('/v1/sync/credentials', {
+      method: 'POST',
+      body: JSON.stringify({ appUserId: PHONE_2, ...body }),
+    });
+    assert.equal(res.status, 403);
+    return res.json();
+  };
+  const now = Date.now();
+  f.db
+    .prepare('INSERT INTO user VALUES (?, ?, ?, 1, NULL, ?, ?)')
+    .run('holder', 'Holder', 'holder@example.test', '2026-10-31', '2026-10-31');
+  f.db.prepare('INSERT INTO pro_links VALUES (?, ?, 1, ?)').run('holder', PHONE_2, now);
+  // This account is Pro through PHONE_1, so older apps read the phone limit.
+  assert.deepEqual(await refused({ storePro: true }), {
+    error: 'phone_limit',
+    purchaseAccounts: ['email'],
+  });
+  // A phone that knows it has no purchase is not told of any account.
+  assert.deepEqual(await refused({ storePro: false }), { error: 'phone_limit' });
+  f.db.prepare('DELETE FROM pro_links WHERE app_user_id = ?').run(PHONE_1);
+  assert.deepEqual(await refused({ storePro: true }), {
+    error: 'not_pro',
+    purchaseAccounts: ['email'],
+  });
+});
+
 test('hot /v1 endpoints complete in a single D1 round trip including bearer auth', async (t) => {
   const f = await fixture(t);
 

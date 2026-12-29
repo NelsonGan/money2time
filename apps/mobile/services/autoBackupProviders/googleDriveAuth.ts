@@ -1,4 +1,5 @@
 import { GoogleSignin, statusCodes } from '@react-native-google-signin/google-signin';
+import { Platform } from 'react-native';
 
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 const SCOPES = [DRIVE_SCOPE];
@@ -362,9 +363,15 @@ function isJwtExpired(token: string, now = Date.now()): boolean {
  * - Otherwise: sign in interactively without the Drive scope (no Drive consent
  *   screen), take the token, and sign out again so Drive backup still asks for
  *   its own access when the user turns it on.
+ *
+ * `chooseAccount` asks which account, even with one remembered. Whenever the
+ * account signed in to is not the remembered one, Google is signed out again:
+ * Drive backups must never move to another person's or another account's Drive
+ * by themselves, so they stay on the phone until the user reconnects Drive.
  */
 export async function getGoogleIdToken(opts?: {
   interactive?: boolean;
+  chooseAccount?: boolean;
 }): Promise<GoogleIdTokenResult> {
   if (!WEB_CLIENT_ID) {
     return { ok: false, reason: 'unavailable', code: 'NOT_CONFIGURED', message: 'not configured' };
@@ -379,7 +386,7 @@ export async function getGoogleIdToken(opts?: {
   const purpose = hasDriveAccess(GoogleSignin.getCurrentUser()) ? 'drive' : 'sign_in';
   let silentFailure: GoogleSilentFailure | undefined;
 
-  if (hadGoogleAccount && !opts?.interactive) {
+  if (hadGoogleAccount && !opts?.interactive && !opts?.chooseAccount) {
     const restored = await restoreGoogleSessionDetailed({ force: true, purpose });
     if (restored.status === 'restored') {
       if (restored.idToken && !isJwtExpired(restored.idToken)) {
@@ -403,6 +410,13 @@ export async function getGoogleIdToken(opts?: {
     }
   }
 
+  // Who is remembered, read before the sign-in below replaces it.
+  if (hadGoogleAccount && opts?.chooseAccount && !GoogleSignin.getCurrentUser()) {
+    await restoreGoogleSessionDetailed({ purpose });
+  }
+  const remembered = GoogleSignin.getCurrentUser()?.user.email ?? null;
+  let otherAccount = false;
+
   // Keep Drive scope when a remembered account already has it so interactive
   // re-auth does not strip Drive access from Auto Backup. Re-check after
   // silent restore in case cold-start restore populated the account's scopes.
@@ -411,8 +425,16 @@ export async function getGoogleIdToken(opts?: {
   configureOnce(interactivePurpose);
   try {
     await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+    // Android signs in to the remembered account without asking until it is
+    // signed out; iOS always asks.
+    if (hadGoogleAccount && opts?.chooseAccount && Platform.OS === 'android') {
+      await GoogleSignin.signOut();
+    }
     const result = await GoogleSignin.signIn();
     if (result.type !== 'success') return { ok: false, reason: 'cancelled' };
+    otherAccount = remembered
+      ? result.data.user.email !== remembered
+      : opts?.chooseAccount === true;
     let idToken = result.data.idToken ?? null;
     if (!idToken) {
       try {
@@ -456,7 +478,7 @@ export async function getGoogleIdToken(opts?: {
     };
   } finally {
     sharedTokenRead = null;
-    if (!hadGoogleAccount) {
+    if (!hadGoogleAccount || otherAccount) {
       await GoogleSignin.signOut().catch(() => undefined);
     }
     restorePromise = null;
