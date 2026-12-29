@@ -8,6 +8,7 @@ import { DatabaseSync } from 'node:sqlite';
 const {
   checkQuota,
   consumeQuota,
+  takeAddressAttempt,
 } = require('../../../cloudflare/workers/receipt-scanner/src/ratelimit');
 
 const SCHEMA = join(__dirname, '../../../cloudflare/d1/receipt-scanner/schema.sql');
@@ -118,4 +119,33 @@ it('can also lower a ceiling', async () => {
 it('refuses a meter or a ceiling the Worker cannot use', () => {
   expect(() => override('receipts', 1500)).toThrow(/CHECK/);
   expect(() => override('scan', -1)).toThrow(/CHECK/);
+});
+
+describe('AI requests per address per day', () => {
+  const take = (address: string, now = NOW, limit = '2') =>
+    takeAddressAttempt(address, { ...(env as object), AI_ADDRESS_DAILY_LIMIT: limit }, now);
+
+  it('allows the limit, then refuses until the next UTC day', async () => {
+    expect([await take('203.0.113.9'), await take('203.0.113.9')]).toEqual([true, true]);
+    expect(await take('203.0.113.9')).toBe(false);
+    expect(await take('203.0.113.10')).toBe(true);
+    expect(await take('203.0.113.9', new Date('2026-11-30T00:00:00Z'))).toBe(true);
+  });
+
+  it('counts requests at once, and keeps the hashed address only until the day ends', async () => {
+    const answers = await Promise.all([1, 2, 3, 4].map(() => take('2a01:4f8:c17:1a2b::/64')));
+    expect(answers.filter(Boolean)).toHaveLength(2);
+    const rows = db.prepare('SELECT app_user_id, count, expires_at FROM scan_usage').all();
+    expect(rows).toEqual([
+      {
+        app_user_id: expect.stringMatching(/^ip:[0-9a-f]{32}$/),
+        count: 4,
+        expires_at: Date.parse('2026-11-30T00:00:00Z'),
+      },
+    ]);
+  });
+
+  it('falls back to a limit when the setting is not a number', async () => {
+    expect(await take('203.0.113.9', NOW, 'none')).toBe(true);
+  });
 });

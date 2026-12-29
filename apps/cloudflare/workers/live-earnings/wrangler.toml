@@ -13,6 +13,14 @@ routes = [
 workers_dev = false
 preview_urls = true
 
+# Requests per client address (IPv6: per /64) per minute, over the four POST
+# endpoints. The app sends a couple when it comes to the foreground; a mobile
+# carrier puts many people behind one address, so this is well above that.
+[[ratelimits]]
+name = "LIVE_EARNINGS_LIMITER"
+namespace_id = "2413"
+simple = { limit = 120, period = 60 }
+
 # Registered sessions (schema: apps/cloudflare/d1/live-earnings/schema.sql).
 [[d1_databases]]
 binding = "MONEY2TIME_D1_LIVE_EARNINGS"

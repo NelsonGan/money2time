@@ -13,8 +13,7 @@ export const BACKUP_STALENESS_HOURS = 24;
 export const BACKGROUND_INTERVAL_MINUTES = 60 * 12; // 12h hint to the OS scheduler
 // After an automatic run fails, wait this long before the next automatic one.
 // A failed run leaves the backup due, so without it every foreground rebuilt the
-// whole database export, failed the same way and reported it again: up to 15
-// times a day for one Google Drive user in the week of 2026-10-12.
+// whole database export, failed the same way and reported it again.
 export const AUTO_BACKUP_FAILURE_BACKOFF_MS = 6 * 60 * 60 * 1000;
 
 export const ICLOUD_FOLDER = 'Money2Time';

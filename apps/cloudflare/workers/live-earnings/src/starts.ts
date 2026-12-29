@@ -39,6 +39,13 @@ export const START_GRACE_MS = 5 * 60 * 1000;
 /** Rows examined per minute. Far above any real load; a bound, not a limit. */
 export const MAX_STARTS_PER_WINDOW = 500;
 
+/**
+ * Places in a full window kept for schedules that have never raised a card.
+ * Past MAX_STARTS_PER_WINDOW, one that has raised a card before goes first;
+ * these places, earliest start first, still let a new schedule in.
+ */
+export const NEW_SCHEDULE_PLACES = 100;
+
 /** Devices started at once, so a busy minute does not run into the next one. */
 export const START_CONCURRENCY = 25;
 
@@ -101,12 +108,16 @@ export async function runScheduledStarts(deps: StartsPassDeps): Promise<void> {
               duration_minutes, hourly_rate, currency_symbol, title_text, rate_text, ends_text,
               total_text, refresh_text, zero_text, alert_title, alert_body, accent_light,
               accent_dark, next_start_at
-         FROM live_activity_schedules
-        WHERE next_start_at > 0 AND next_start_at <= ?1
-        ORDER BY next_start_at ASC
+         FROM (SELECT *, last_started_at IS NULL AS is_new,
+                      ROW_NUMBER() OVER (
+                        PARTITION BY last_started_at IS NULL ORDER BY next_start_at, created_at
+                      ) AS place
+                 FROM live_activity_schedules
+                WHERE next_start_at > 0 AND next_start_at <= ?1)
+        ORDER BY CASE WHEN NOT is_new THEN 1 WHEN place <= ?3 THEN 0 ELSE 2 END, place
         LIMIT ?2`,
     )
-    .bind(at, MAX_STARTS_PER_WINDOW)
+    .bind(at, MAX_STARTS_PER_WINDOW, NEW_SCHEDULE_PLACES)
     .all<ScheduleRow>();
 
   const due = results ?? [];
@@ -253,8 +264,9 @@ async function usersWithRunningSessions(
  * state while the user is choosing).
  *
  * `startedAt` is the instant a card was actually raised, or null for an
- * occurrence that was skipped. The column is diagnostic only - nothing reads
- * it to make a decision - so it must never record a start that did not happen.
+ * occurrence that was skipped. The column says a schedule has raised a card
+ * before, which gives it its place in a full window, so it must never record a
+ * start that did not happen.
  */
 async function rearm(
   store: SessionStore,

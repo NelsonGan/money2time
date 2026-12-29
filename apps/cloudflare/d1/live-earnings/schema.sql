@@ -96,8 +96,9 @@ CREATE TABLE IF NOT EXISTS live_activity_schedules (
   -- query is a range scan on this column, so a schedule with no days selected
   -- costs nothing to keep. Recomputed on every register and after every pass.
   next_start_at INTEGER NOT NULL DEFAULT 0,
-  -- Diagnostic only. Nothing reads it to decide anything; it records the last
-  -- card this schedule actually raised.
+  -- The last card this schedule actually raised. One that has raised a card
+  -- goes ahead of one that never has when a window is full, and a
+  -- re-registration around a start reads it so the start is not sent twice.
   last_started_at INTEGER,
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL

@@ -10,6 +10,7 @@ import {
   buildNotificationInput,
   NOTIFICATION_PROMPT,
   NOTIFICATION_PROMPT_NAME,
+  isAppUserId,
   isNotificationAnswer,
   normalizeNotificationResults,
   notificationMaxTokens,
@@ -17,7 +18,8 @@ import {
   stringList,
   type NotificationReviewRequest,
 } from './notifications';
-import { checkQuota, consumeQuota, consumeQuotaStatement } from './ratelimit';
+import { clientIp } from './clientIp';
+import { checkQuota, consumeQuota, consumeQuotaStatement, takeAddressAttempt } from './ratelimit';
 import { type AccountProService, getEntitlement } from './revenuecat';
 import { runWorkersAi, type WorkersAiBinding } from './workersAi';
 import {
@@ -46,8 +48,11 @@ export interface Env extends PostHogEnv, PromptEnv {
   // runs and tests without the binding still work (then: its own Pro only).
   CLOUD_SYNC_PRO?: AccountProService;
   // Shared secret the app signs requests with (X-Signature / X-Timestamp).
-  // When unset, signature checking is skipped so local builds still work.
+  // When unset, every request is refused.
   MONEY2TIME_REQUEST_SIGNING_KEY?: string;
+  // Local development only (`pnpm run dev` sets it): 'true' accepts unsigned
+  // requests while no signing key is set. Never in wrangler.toml.
+  ALLOW_UNSIGNED_REQUESTS?: string;
   ENTITLEMENT_ID: string;
   // Claude prefers our Anthropic key and can use OpenRouter credits.
   MODEL: string;
@@ -73,7 +78,11 @@ export interface Env extends PostHogEnv, PromptEnv {
   NOTIFICATION_FREE_INTERVAL?: string;
   NOTIFICATION_PRO_LIMIT?: string;
   NOTIFICATION_PRO_INTERVAL?: string;
-  // Requests per client IP per minute on /scan and /notifications (wrangler.toml).
+  // AI requests per client address per UTC day, scans and notification reviews
+  // together, whatever they find (ratelimit.ts).
+  AI_ADDRESS_DAILY_LIMIT?: string;
+  // Requests per client address per minute on /scan, /notifications and
+  // /notifications/quota (wrangler.toml).
   // Optional so tests and local runs without the binding still work.
   SCAN_LIMITER?: RateLimit;
   NOTIFICATION_LIMITER?: RateLimit;
@@ -109,9 +118,8 @@ const SCAN_BUDGET_MS = 70000;
 // empty transactions array for a receipt they read perfectly well on a second
 // pass. One empty result therefore buys exactly one more attempt, for photos.
 // Screenshots get none: most empty ones are screens with no payment on them,
-// and in the week of 2026-10-12 the second pass found a transaction in 46 of
-// 5,101 empty screenshots (0.9%), while adding ~2 s to each and a quarter of
-// all AI observability events. Photos still recover often enough to keep it.
+// and a second pass rarely found a transaction, while adding ~2 s to each and an
+// AI observability event. Photos still recover often enough to keep it.
 function emptyResultRetries(mode: ScanMode): number {
   return mode === 'screenshot' ? 0 : 1;
 }
@@ -129,6 +137,8 @@ const RETRY_TEMPERATURE = 0.2;
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 // Room for the rest of a scan request (currency, mode, the two lists) beside the image.
 const MAX_EXTRA_BODY_BYTES = 256 * 1024;
+// A full batch of notifications with every category is far below this.
+const MAX_NOTIFICATION_BODY_BYTES = 256 * 1024;
 // Category and account names sent with a scan: at most this many, and this long.
 // The app matches the model's answer to a name exactly, so the length is generous.
 const MAX_PROMPT_LIST = 200;
@@ -192,6 +202,9 @@ export default {
       return handleNotifications(request, env, ctx, false);
     }
     if (request.method === 'POST' && url.pathname === '/notifications/quota') {
+      // Counted apart from reviews, so showing the allowance never uses it up.
+      if (await overLimit(env.NOTIFICATION_LIMITER, request, 'quota:'))
+        return json({ error: 'rate_limited' }, 429);
       return handleNotifications(request, env, ctx, true);
     }
     // The in-app Assistant is gone. App builds from before its removal still
@@ -294,6 +307,12 @@ export default {
       );
     }
 
+    // Counted before the model is asked, so a scan that finds nothing counts too.
+    if (!(await takeAddressAttempt(clientIp(request), env, now))) {
+      logError('address_limit_reached', { reqId });
+      return json({ error: 'rate_limited' }, 429);
+    }
+
     // One PostHog AI trace per scan; sent after the response via waitUntil.
     const trace = new AiTrace(
       reqId,
@@ -389,9 +408,14 @@ async function handleNotifications(
 ): Promise<Response> {
   const reqId = crypto.randomUUID();
   const startedAt = Date.now();
+  if (Number(request.headers.get('content-length') ?? 0) > MAX_NOTIFICATION_BODY_BYTES) {
+    return json({ error: 'too_large' }, 413);
+  }
   let raw: unknown;
   try {
-    raw = await request.json();
+    const text = await request.text();
+    if (text.length > MAX_NOTIFICATION_BODY_BYTES) return json({ error: 'too_large' }, 413);
+    raw = JSON.parse(text);
   } catch {
     return json({ error: 'invalid_json' }, 400);
   }
@@ -441,6 +465,10 @@ async function handleNotifications(
       isPro,
     });
     return json({ error: 'limit_reached', ...quotaOut }, 402);
+  }
+  if (!(await takeAddressAttempt(clientIp(request), env, now))) {
+    logError('address_limit_reached', { reqId, route: 'notifications' });
+    return json({ error: 'rate_limited' }, 429);
   }
   log('notification_review_request', {
     reqId,
@@ -584,6 +612,7 @@ async function pruneExpired(env: Env): Promise<void> {
 function validate(body: ScanRequest): string | null {
   if (!body || typeof body !== 'object') return 'invalid_body';
   if (!body.appUserId || typeof body.appUserId !== 'string') return 'missing_app_user_id';
+  if (!isAppUserId(body.appUserId)) return 'invalid_app_user_id';
   // Retired text-only endpoint must never forward notification content to AI.
   if (body.mode === 'notification') return 'notification_scanning_removed';
   if (!body.image || typeof body.image !== 'string') return 'missing_image';
@@ -610,15 +639,19 @@ function requestCountry(request: Request): string | null {
   return typeof country === 'string' && country ? country : null;
 }
 
-/** True when this client IP is over its per-minute limit. No binding, no limit. */
-async function overLimit(limiter: RateLimit | undefined, request: Request): Promise<boolean> {
+/** True when this client address is over its per-minute limit. No binding, no limit. */
+async function overLimit(
+  limiter: RateLimit | undefined,
+  request: Request,
+  prefix = '',
+): Promise<boolean> {
   if (!limiter) return false;
-  const key = request.headers.get('cf-connecting-ip') ?? 'unknown';
-  return !(await limiter.limit({ key })).success;
+  return !(await limiter.limit({ key: prefix + clientIp(request) })).success;
 }
 
 // Verify HMAC-SHA256(`<timestamp>.<appUserId>`) in X-Signature, with X-Timestamp
-// within skew. Passes through when no signing key is configured (preview/dev).
+// within skew. Refuses everything when no signing key is configured, unless
+// ALLOW_UNSIGNED_REQUESTS says this is local development.
 /**
  * The scan request, from either body the app sends. Apps since 1.10.0 upload
  * the image as a binary multipart part (`image`) beside a JSON `meta` field
@@ -677,7 +710,11 @@ export async function verifyAppUser(
   // Trim to match the client; a stray trailing newline would otherwise reject
   // every request. A whitespace-only secret counts as unset.
   const secret = env.MONEY2TIME_REQUEST_SIGNING_KEY?.trim();
-  if (!secret) return true;
+  if (!secret) {
+    if (env.ALLOW_UNSIGNED_REQUESTS === 'true') return true;
+    logError('signing_key_missing', {});
+    return false;
+  }
 
   const signature = request.headers.get('X-Signature');
   const timestamp = request.headers.get('X-Timestamp');

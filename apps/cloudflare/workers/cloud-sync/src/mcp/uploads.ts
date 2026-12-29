@@ -14,6 +14,7 @@
 // file it can no longer be replaced, and a file no write named is deleted by
 // the daily sweep after its link expires.
 import type { GroupDb } from '../albumGroups';
+import { clientIp } from '../clientIp';
 import type { Env } from '../env';
 import { type FileType, startsAs } from '../fileTypes';
 import { json } from '../http';
@@ -468,7 +469,7 @@ const cors = {
  */
 export async function uploadRoute(request: Request, url: URL, env: Env): Promise<Response> {
   // Limited here, not in index.ts, so the box can read a 429 like any refusal.
-  const key = 'mcp:' + (request.headers.get('cf-connecting-ip') ?? 'unknown');
+  const key = 'mcp:' + clientIp(request);
   const limited = env.MCP_LIMITER && !(await env.MCP_LIMITER.limit({ key })).success;
   const response = limited
     ? refuse(429, 'rate_limited', 'Too many uploads at once. Wait a minute and try again.')

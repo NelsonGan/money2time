@@ -46,9 +46,8 @@ export function ledgerSpace(sharedLedgerId: string, ownerId: string): MediaSpace
 
 const GB = 1024 * 1024 * 1024;
 /**
- * What one account may store, with the ledgers and albums it owns. On
- * 2026-12-24 the largest held 470 files, a few hundred MB of the app's
- * re-encoded photos.
+ * What one account may store, with the ledgers and albums it owns: far more
+ * than years of the app's re-encoded photos take.
  */
 export const MAX_ACCOUNT_BYTES = 5 * GB;
 /**

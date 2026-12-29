@@ -7,6 +7,9 @@
 // A Pro member can be given their own ceiling for one meter (quota_overrides,
 // set by hand when someone asks for more): it replaces the tier's limit while
 // they are Pro and the override has not expired, on the same window.
+//
+// Each client address also has a daily allowance of AI requests
+// (takeAddressAttempt), kept in scan_usage as a 'day' row under a hashed address.
 
 import type { Env } from './index';
 import { formatInterval, type Interval, toInterval, windowEnd, windowStart } from './interval';
@@ -125,4 +128,35 @@ export async function consumeQuota(
     count: number;
   }>();
   return row?.count ?? amount;
+}
+
+const DEFAULT_ADDRESS_DAILY_LIMIT = 1000;
+
+/**
+ * Counts one AI request against the address today and says whether it is within
+ * AI_ADDRESS_DAILY_LIMIT. Taken before the model is asked, in one statement, so
+ * requests at once are all counted. The row is `ip:` and a hash salted with the
+ * day, so no address is stored and a hash says nothing tomorrow; an app user id
+ * is always `m2t_…`, so the two never share a row. The daily cron prunes it.
+ */
+export async function takeAddressAttempt(address: string, env: Env, now: Date): Promise<boolean> {
+  const day: Interval = { count: 1, unit: 'day' };
+  const start = windowStart(day, now);
+  const bytes = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(`${start}:${address}`),
+  );
+  const hex = [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const configured = Number(env.AI_ADDRESS_DAILY_LIMIT);
+  const limit =
+    Number.isInteger(configured) && configured > 0 ? configured : DEFAULT_ADDRESS_DAILY_LIMIT;
+  const row = await env.MONEY2TIME_D1_RECEIPT_SCANNER.prepare(
+    `INSERT INTO scan_usage (app_user_id, interval_unit, window_start, count, expires_at)
+       VALUES (?1, 'day', ?2, 1, ?3)
+       ON CONFLICT(app_user_id, interval_unit, window_start) DO UPDATE SET count = count + 1
+       RETURNING count`,
+  )
+    .bind(`ip:${hex.slice(0, 32)}`, start, windowEnd(day, now))
+    .first<{ count: number }>();
+  return (row?.count ?? 1) <= limit;
 }

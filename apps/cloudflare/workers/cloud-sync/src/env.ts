@@ -70,7 +70,8 @@ export interface Env {
 
   /**
    * Cloudflare Turnstile secret for the widget the app shows before sending a
-   * sign-in code. Secret. Unset: no Turnstile check at all.
+   * sign-in code. Secret. Unset: no code is sent while TURNSTILE_ENFORCE is
+   * `true`, and no Turnstile check is made otherwise.
    */
   TURNSTILE_SECRET_KEY?: string;
   /**

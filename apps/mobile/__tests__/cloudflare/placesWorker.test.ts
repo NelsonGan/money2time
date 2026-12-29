@@ -326,6 +326,7 @@ describe('POST /search and /reverse', () => {
       'verify',
     ])) as CryptoKeyPair;
     env = {
+      ALLOW_UNSIGNED_REQUESTS: 'true',
       APPLE_MAPS_PRIVATE_KEY: pemFromPkcs8(await crypto.subtle.exportKey('pkcs8', pair.privateKey)),
       APPLE_MAPS_KEY_ID: 'KEY1234567',
       APPLE_TEAM_ID: 'TEAM123456',
@@ -618,6 +619,21 @@ describe('POST /search and /reverse', () => {
         '/search',
         { appUserId: 'm2t_a', query: 'cafe' },
         { MONEY2TIME_REQUEST_SIGNING_KEY: 'secret' },
+      );
+      expect(response.status).toBe(401);
+      expect(fetchMock).not.toHaveBeenCalled();
+    } finally {
+      error.mockRestore();
+    }
+  });
+
+  it('refuses requests when no signing key is set, outside local development', async () => {
+    const error = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      const response = await post(
+        '/search',
+        { appUserId: 'm2t_a', query: 'cafe' },
+        { ALLOW_UNSIGNED_REQUESTS: undefined },
       );
       expect(response.status).toBe(401);
       expect(fetchMock).not.toHaveBeenCalled();

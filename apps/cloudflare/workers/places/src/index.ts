@@ -41,8 +41,11 @@ import {
 
 export interface Env extends PlacesEnv, QuotaEnv {
   // Shared secret the app signs requests with (X-Signature / X-Timestamp).
-  // When unset, signature checking is skipped so local runs still work.
+  // When unset, every request is refused.
   MONEY2TIME_REQUEST_SIGNING_KEY?: string;
+  // Local development only (`pnpm run dev` sets it): 'true' accepts unsigned
+  // requests while no signing key is set. Never in wrangler.toml.
+  ALLOW_UNSIGNED_REQUESTS?: string;
   // Requests per client IP per minute (wrangler.toml). Optional so tests and
   // local runs without the binding still work.
   PLACES_LIMITER?: RateLimit;
@@ -215,11 +218,16 @@ async function overLimit(limiter: RateLimit | undefined, request: Request): Prom
 }
 
 // HMAC-SHA256(`<timestamp>.<appUserId>`) in X-Signature, with X-Timestamp
-// within skew: the same scheme as the receipt-scanner Worker. Passes through
-// when no signing key is configured (local runs).
+// within skew: the same scheme as the receipt-scanner Worker. Refuses
+// everything when no signing key is configured, unless ALLOW_UNSIGNED_REQUESTS
+// says this is local development.
 async function verifySignature(request: Request, appUserId: string, env: Env): Promise<boolean> {
   const secret = env.MONEY2TIME_REQUEST_SIGNING_KEY?.trim();
-  if (!secret) return true;
+  if (!secret) {
+    if (env.ALLOW_UNSIGNED_REQUESTS === 'true') return true;
+    logError('signing_key_missing', {});
+    return false;
+  }
   const signature = request.headers.get('X-Signature');
   const timestamp = request.headers.get('X-Timestamp');
   if (!signature || !timestamp) return false;

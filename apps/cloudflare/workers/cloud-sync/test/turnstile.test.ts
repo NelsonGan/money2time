@@ -24,12 +24,12 @@ const base: TurnstileCheck = {
   hostnames: ['money2time.com'],
 };
 
-test('no secret: nothing is checked, token or not', async () => {
-  const { calls, fetcher } = siteverify({ success: false });
+test('no secret: refused when enforced, else nothing is checked', async () => {
+  const { calls, fetcher } = siteverify({ success: true });
   for (const enforce of [false, true]) {
     for (const token of [null, 'tok']) {
       const result = await checkTurnstile({ ...base, secret: undefined, enforce, token, fetcher });
-      assert.deepEqual(result, { ok: true, reason: 'not_configured' });
+      assert.deepEqual(result, { ok: !enforce, reason: 'not_configured' });
     }
   }
   assert.equal(calls.length, 0);
