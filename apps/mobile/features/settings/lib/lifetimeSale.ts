@@ -66,10 +66,15 @@ export function lifetimeSaleLastDay({ lastDay }: LifetimeSale): Date {
   return new Date(lastDay.year, lastDay.month - 1, lastDay.day);
 }
 
-export function isLifetimeSaleOpen({ firstDay, lastDay }: LifetimeSale, now: Date): boolean {
+/** Midnight after the last day. */
+export function lifetimeSaleClosesAt({ lastDay }: LifetimeSale): Date {
+  return new Date(lastDay.year, lastDay.month - 1, lastDay.day + 1);
+}
+
+export function isLifetimeSaleOpen(sale: LifetimeSale, now: Date): boolean {
+  const { firstDay } = sale;
   const opens = new Date(firstDay.year, firstDay.month - 1, firstDay.day);
-  const closes = new Date(lastDay.year, lastDay.month - 1, lastDay.day + 1);
-  return now >= opens && now < closes;
+  return now >= opens && now < lifetimeSaleClosesAt(sale);
 }
 
 /** The sale running now, whoever it is for. */

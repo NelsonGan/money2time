@@ -48,6 +48,9 @@ let availability: {
 };
 /** Whose sale was asked for last: an older customer's late answer is dropped. */
 let lastAskedFor: string | null = null;
+/** Loads are numbered, so an older answer never replaces a newer one. */
+let loadsStarted = 0;
+let newestAnswered = 0;
 const availabilityListeners = new Set<Listener>();
 
 export function getLifetimeSaleAvailability(appUserId: string | null): LifetimeSaleAvailability {
@@ -77,6 +80,8 @@ export async function loadLifetimeSaleOffer(
   const sale = getOpenLifetimeSale(new Date());
   if (!sale) return null;
   lastAskedFor = appUserId;
+  loadsStarted += 1;
+  const load = loadsStarted;
   let offer: LifetimeSaleOffer | null = null;
   let failed = true;
   try {
@@ -97,7 +102,8 @@ export async function loadLifetimeSaleOffer(
     offer = buildLifetimeSaleOffer(sale, regular, saleOffering ?? null);
     return offer;
   } finally {
-    if (!failed && lastAskedFor === appUserId) {
+    if (!failed && lastAskedFor === appUserId && load > newestAnswered) {
+      newestAnswered = load;
       availability = { appUserId, saleId: sale.id, state: offer ? 'available' : 'unavailable' };
       availabilityListeners.forEach((listener) => listener());
     }

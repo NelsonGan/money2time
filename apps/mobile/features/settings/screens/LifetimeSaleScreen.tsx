@@ -33,11 +33,12 @@ import { SaleReceipt } from '../components/SaleReceipt';
 import {
   getOpenLifetimeSale,
   isLifetimeSaleOpen,
+  lifetimeSaleClosesAt,
   lifetimeSaleLastDay,
   type LifetimeSaleOffer,
 } from '../lib/lifetimeSale';
 import { buildPurchaseAnalytics } from '../lib/paywallAnalytics';
-import { loadLifetimeSaleOffer } from '../lifetimeSale';
+import { loadLifetimeSaleOffer, markLifetimeSaleShown } from '../lifetimeSale';
 import { isLifetimeUpgradePending } from '../lifetimeUpgrade';
 import { markPaywallShown } from '../paywallReprompt';
 
@@ -117,6 +118,8 @@ export function LifetimeSaleScreen({
         if (cancelled) return;
         if (loaded && isLifetimeSaleOpen(loaded.sale, new Date())) {
           setOffer(loaded);
+          // However it was opened, it need not open itself later.
+          void markLifetimeSaleShown(loaded.sale);
           return;
         }
         void trackEvent(AnalyticsEvents.PRO_PLANS_UNAVAILABLE, { source, variant: VARIANT });
@@ -127,15 +130,26 @@ export function LifetimeSaleScreen({
     };
   }, [appUserId, source]);
 
-  // Left open past the last day: the receipt's price is gone.
+  // Left open past the last day: the receipt's price is gone. A purchase or
+  // restore under way finishes first, and this looks again once it has.
   useEffect(() => {
-    if (!offer) return undefined;
+    if (!offer || busy !== null) return undefined;
+    const leaveIfOver = () => {
+      if (busyRef.current || closedRef.current) return;
+      if (isLifetimeSaleOpen(offer.sale, new Date())) return;
+      closedRef.current = true;
+      onUnavailableRef.current();
+    };
+    leaveIfOver();
+    const timer = setTimeout(leaveIfOver, lifetimeSaleClosesAt(offer.sale).getTime() - Date.now());
     const subscription = AppState.addEventListener('change', (state) => {
-      if (state !== 'active' || busyRef.current || closedRef.current) return;
-      if (!isLifetimeSaleOpen(offer.sale, new Date())) onUnavailableRef.current();
+      if (state === 'active') leaveIfOver();
     });
-    return () => subscription.remove();
-  }, [offer]);
+    return () => {
+      clearTimeout(timer);
+      subscription.remove();
+    };
+  }, [busy, offer]);
 
   const run = useCallback(async (kind: 'purchase' | 'restore', action: () => Promise<void>) => {
     if (busyRef.current) return;

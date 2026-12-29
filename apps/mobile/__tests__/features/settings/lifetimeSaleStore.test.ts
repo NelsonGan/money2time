@@ -130,6 +130,19 @@ describe('the sale availability', () => {
     expect(getLifetimeSaleAvailability('e')).toBe('available');
   });
 
+  it('keeps the newest answer when loads for one customer overlap', async () => {
+    mockSale.mockResolvedValue(lifetime(YEAR_END.offeringIdentifier, 80));
+    let answerFirst!: (value: unknown) => void;
+    mockRegular.mockReturnValueOnce(new Promise((resolve) => (answerFirst = resolve)));
+    const first = loadLifetimeSaleOffer('f');
+    mockRegular.mockResolvedValue(lifetime('pro', 100));
+    await loadLifetimeSaleOffer('f');
+    expect(getLifetimeSaleAvailability('f')).toBe('available');
+    answerFirst(lifetime('pro_v2', 100));
+    expect(await first).toBeNull();
+    expect(getLifetimeSaleAvailability('f')).toBe('available');
+  });
+
   it('asks again for the next sale, and sells nothing between two', async () => {
     mockRegular.mockResolvedValue(lifetime('pro', 100));
     mockSale.mockResolvedValue(lifetime(YEAR_END.offeringIdentifier, 80));
