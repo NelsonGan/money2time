@@ -84,6 +84,9 @@ jobs:
           # Promotion only changes the database: the bundle's files are reused.
           HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.HOT_UPDATER_CLOUDFLARE_API_TOKEN }}
         run: |
+          # The scripts find the update by the commit's first seven characters, so
+          # a branch name or a short hash could name one commit and promote another.
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::commit must be a full 40-character commit hash."; exit 1; }
           # The commit to promote, not the newer main this run may be on.
           GITHUB_SHA=$COMMIT
           NON_APP_PATHS=$(sed -n "s/^  NON_APP_PATHS: '\(.*\)'\$/\1/p" ../../.github/workflows/deploy.yml)

@@ -48,7 +48,7 @@ on:
         type: string
         default: '100'
 
-# A promote queues with deploy.yml's automatic promotion (`ota-production`),
+# A promote queues with ota-promote.yml's automatic promotion (`ota-production`),
 # so neither can check what production has while the other changes it. Every
 # other action has a queue of its own, so a disable never waits behind one.
 concurrency:
@@ -130,7 +130,7 @@ jobs:
               ;;
             disable) hu bundle disable "$BUNDLE" "${scope[@]}" -y ;;
             enable) hu bundle enable "$BUNDLE" "${scope[@]}" -y ;;
-            # A copy: the beta bundle stays, and deploy.yml's own promotion of
+            # A copy: the beta bundle stays, and ota-promote.yml's promotion of
             # it later finds production already has it and sends nothing. The
             # same check as that promotion first (ota-pending.sh), so a promote
             # never sends production older code than it has, nor this bundle
