@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict';
+import test, { type TestContext } from 'node:test';
+import { hranaDb } from '../src/albumGroups.ts';
+
+const READ = [{ sql: 'SELECT data FROM sync_rows', args: [] }];
+const answer = JSON.stringify({
+  results: [
+    {
+      type: 'ok',
+      response: { result: { cols: [{ name: 'data' }], rows: [[{ type: 'text', value: 'row' }]] } },
+    },
+  ],
+});
+const good = () => new Response(answer);
+const cutOff = () => new Response(answer.slice(0, -20));
+const failed = (status: number) => () => new Response('', { status });
+/** Turso takes the request and never answers. */
+const stalled = (signal?: AbortSignal | null) =>
+  new Promise<Response>((_, reject) =>
+    signal?.addEventListener('abort', () => reject(signal.reason)),
+  );
+
+/** Answers each request with the next reply; time limits run out at once. */
+function turso(t: TestContext, ...replies: ((signal?: AbortSignal | null) => unknown)[]) {
+  const limits: number[] = [];
+  let asked = 0;
+  t.mock.method(AbortSignal, 'timeout', (ms: number) => {
+    limits.push(ms);
+    const limit = new AbortController();
+    setTimeout(() => limit.abort(new DOMException('timed out', 'TimeoutError')), 5);
+    return limit.signal;
+  });
+  t.mock.method(console, 'warn', () => undefined);
+  t.mock.method(globalThis, 'fetch', async (_: string, init: RequestInit) =>
+    replies[asked++]!(init.signal),
+  );
+  return { db: hranaDb('libsql://album.example', 'token'), asked: () => asked, limits };
+}
+
+for (const [what, first] of [
+  ['never answers', stalled],
+  ['cannot be reached', failed(522)],
+  ['cuts its answer off', cutOff],
+  ['drops the connection', () => Promise.reject(new TypeError('Network connection lost.'))],
+] as const)
+  test(`a read is tried once more when Turso ${what}`, { timeout: 2000 }, async (t) => {
+    const { db, asked, limits } = turso(t, first, good);
+    assert.deepEqual(await db.queryAll(READ), [[{ data: 'row' }]]);
+    assert.equal(asked(), 2);
+    assert.deepEqual(limits, [20_000, 20_000]);
+  });
+
+test('a read that fails twice fails, without quoting the answer', async (t) => {
+  const { db, asked } = turso(t, cutOff, cutOff);
+  await assert.rejects(db.queryAll(READ), { message: 'turso_answer_incomplete' });
+  assert.equal(asked(), 2);
+});
+
+test('a refused read is not tried again', async (t) => {
+  const { db, asked } = turso(t, failed(401), good);
+  await assert.rejects(db.queryAll(READ), { message: 'turso_pipeline_failed_401' });
+  assert.equal(asked(), 1);
+});
+
+test("a query's failure names Turso's code", async (t) => {
+  const error = { message: 'about a row', code: 'SQLITE_BUSY' };
+  const { db } = turso(t, () => Response.json({ results: [{ type: 'error', error }] }));
+  await assert.rejects(db.queryAll(READ), { message: 'turso_query_failed: SQLITE_BUSY' });
+});
+
+test('a write is never sent twice: the first may have been saved', async (t) => {
+  const { db, asked } = turso(t, failed(522), good);
+  await assert.rejects(db.transaction(READ), { message: 'turso_pipeline_failed_522' });
+  assert.equal(asked(), 1);
+});

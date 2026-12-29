@@ -761,7 +761,11 @@ test('ten slow chat files share one deadline, and the ones that came are kept', 
       file('https://files.oaiusercontent.com/a', `r${i}.pdf`),
     ),
   });
-  assert.deepEqual(timeouts, [40_000]);
+  // Reads of the user's data have their own limit of 20 s.
+  assert.deepEqual(
+    timeouts.filter((ms) => ms !== 20_000),
+    [40_000],
+  );
   assert.equal(result.files.length, 2);
   assert.equal(result.failed.length, 8);
   assert.match(result.failed[0].error, /in time/);

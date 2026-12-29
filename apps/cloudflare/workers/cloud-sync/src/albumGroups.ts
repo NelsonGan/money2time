@@ -47,7 +47,10 @@ interface Statement {
 
 /** What the Worker needs of an album's database. */
 export interface GroupDb {
-  /** Runs the statements in order, in one round trip, and returns each one's rows. */
+  /**
+   * Runs the statements in order, in one round trip, and returns each one's
+   * rows. For reads only: it may run them twice.
+   */
   queryAll(statements: Statement[]): Promise<Row[][]>;
   /** Runs the statements as one transaction; false when one failed (another write won). */
   transaction(statements: Statement[]): Promise<boolean>;
@@ -425,23 +428,48 @@ interface HranaResult {
   rows: HranaValue[][];
 }
 
+/**
+ * How long Turso may take to answer a read. Nearly every one takes a few
+ * seconds at most; past this the connection has stalled, and would hold the
+ * caller for minutes before it failed.
+ */
+const READ_TIMEOUT_MS = 20_000;
+
 /** An album's database over Turso's HTTP API, with the Worker's own token. */
 export function hranaDb(url: string, token: string): GroupDb {
   const endpoint = `${url.replace(/^libsql:\/\//, 'https://').replace(/\/+$/, '')}/v2/pipeline`;
-  const post = async (requests: unknown[]) => {
+  const post = async (requests: unknown[], signal?: AbortSignal) => {
     const res = await fetch(endpoint, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ requests: [...requests, { type: 'close' }] }),
+      signal,
     });
     if (!res.ok) throw new Error(`turso_pipeline_failed_${res.status}`);
-    const body = (await res.json()) as {
+    const body = (await res.json().catch((error: unknown) => {
+      // The connection closed mid-answer. The parser's own message can quote
+      // the user's rows, so it stays out of the logs.
+      throw error instanceof SyntaxError ? new Error('turso_answer_incomplete') : error;
+    })) as {
       results: (
         | { type: 'ok'; response: Record<string, unknown> }
-        | { type: 'error'; error: { message: string } }
+        | { type: 'error'; error: { message: string; code?: string } }
       )[];
     };
     return body.results;
+  };
+  /** Asks once more when Turso stalls or drops the connection, as it does for a moment at times. */
+  const read = async (requests: unknown[]) => {
+    const ask = () => post(requests, AbortSignal.timeout(READ_TIMEOUT_MS));
+    try {
+      return await ask();
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : 'unknown';
+      // Turso refused it (a bad token, a bad request), and would again.
+      if (/^turso_pipeline_failed_4/.test(reason)) throw error;
+      console.warn('[cloud-sync] asking Turso again:', reason);
+      return ask();
+    }
   };
   const stmt = (statement: Statement) => ({
     sql: statement.sql,
@@ -450,12 +478,14 @@ export function hranaDb(url: string, token: string): GroupDb {
   return {
     async queryAll(statements) {
       if (!statements.length) return [];
-      const results = await post(
+      const results = await read(
         statements.map((statement) => ({ type: 'execute', stmt: stmt(statement) })),
       );
       return statements.map((_, index) => {
         const result = results[index];
-        if (result?.type !== 'ok') throw new Error('turso_query_failed');
+        if (result?.type !== 'ok') {
+          throw new Error(`turso_query_failed: ${result?.error.code ?? 'no code'}`);
+        }
         const { cols, rows } = (result.response as { result: HranaResult }).result;
         return rows.map((values) =>
           Object.fromEntries(
@@ -479,6 +509,7 @@ export function hranaDb(url: string, token: string): GroupDb {
         stmt: { sql: 'ROLLBACK' },
         condition: { type: 'not', cond: { type: 'ok', step: commit } },
       });
+      // Never sent twice, and with no time limit: a write that got no answer may have been saved.
       const [result] = await post([{ type: 'batch', batch: { steps } }]);
       if (result?.type !== 'ok') throw new Error('turso_batch_failed');
       const outcome = (
