@@ -747,12 +747,12 @@ The app's JavaScript updates over the air through [HotUpdater](https://hot-updat
 
 Every push to `main` that changes the app builds both platforms and follows the independent update process below. A push that only touches the website, the Workers, App Studio, `.github/` or docs (`NON_APP_PATHS` in `deploy.yml`) does neither: its store build would be the same app under a new build number. A push that only touches the app's tests does both, because it may repair the test that held an earlier merge back. A repair in one of the paths above ships nothing: ask for `deploy.yml` with `profile: production`, and with `profile: ota`.
 
-| When                                    | What ships                                                                 | Who it reaches                        |
-| --------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------- |
-| A merge to `main` that changes the app  | An update on the `beta` channel, minutes after the merge (`beta`)          | TestFlight installs                   |
-| An hour later                           | The same bundle, promoted to `production` at 100% (`ota-promote.yml`)      | Every App Store and Play install      |
-| A push to `main` that changes the app   | Upload iOS to TestFlight and Android to Google Play production review      | TestFlight testers and Play reviewers |
-| `deploy.yml` with `profile: production` | Build the selected platforms                                               | Same                                  |
+| When                                    | What ships                                                            | Who it reaches                        |
+| --------------------------------------- | --------------------------------------------------------------------- | ------------------------------------- |
+| A merge to `main` that changes the app  | An update on the `beta` channel, minutes after the merge (`beta`)     | TestFlight installs                   |
+| An hour later                           | The same bundle, promoted to `production` at 100% (`ota-promote.yml`) | Every App Store and Play install      |
+| A push to `main` that changes the app   | Upload iOS to TestFlight and Android to Google Play production review | TestFlight testers and Play reviewers |
+| `deploy.yml` with `profile: production` | Build the selected platforms                                          | Same                                  |
 
 ```sh
 gh workflow run deploy.yml -f profile=production -f platform=all   # request both store builds
