@@ -435,8 +435,12 @@ interface HranaResult {
  */
 const READ_TIMEOUT_MS = 20_000;
 
-/** An album's database over Turso's HTTP API, with the Worker's own token. */
-export function hranaDb(url: string, token: string): GroupDb {
+/**
+ * A database over Turso's HTTP API, with the Worker's own token. `retryReads`
+ * gives each read a time limit and a second try. It is for the assistant's
+ * tools: a phone stops waiting after 20 s itself, so it gains nothing.
+ */
+export function hranaDb(url: string, token: string, { retryReads = false } = {}): GroupDb {
   const endpoint = `${url.replace(/^libsql:\/\//, 'https://').replace(/\/+$/, '')}/v2/pipeline`;
   const post = async (requests: unknown[], signal?: AbortSignal) => {
     const res = await fetch(endpoint, {
@@ -445,7 +449,11 @@ export function hranaDb(url: string, token: string): GroupDb {
       body: JSON.stringify({ requests: [...requests, { type: 'close' }] }),
       signal,
     });
-    if (!res.ok) throw new Error(`turso_pipeline_failed_${res.status}`);
+    if (!res.ok) {
+      // An unread body would hold one of the request's few connections.
+      await res.body?.cancel().catch(() => undefined);
+      throw new Error(`turso_pipeline_failed_${res.status}`);
+    }
     const body = (await res.json().catch((error: unknown) => {
       // The connection closed mid-answer. The parser's own message can quote
       // the user's rows, so it stays out of the logs.
@@ -460,6 +468,7 @@ export function hranaDb(url: string, token: string): GroupDb {
   };
   /** Asks once more when Turso stalls or drops the connection, as it does for a moment at times. */
   const read = async (requests: unknown[]) => {
+    if (!retryReads) return post(requests);
     const ask = () => post(requests, AbortSignal.timeout(READ_TIMEOUT_MS));
     try {
       return await ask();
@@ -484,7 +493,7 @@ export function hranaDb(url: string, token: string): GroupDb {
       return statements.map((_, index) => {
         const result = results[index];
         if (result?.type !== 'ok') {
-          throw new Error(`turso_query_failed: ${result?.error.code ?? 'no code'}`);
+          throw new Error(`turso_query_failed: ${result?.error?.code ?? 'no code'}`);
         }
         const { cols, rows } = (result.response as { result: HranaResult }).result;
         return rows.map((values) =>

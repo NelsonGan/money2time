@@ -22,7 +22,7 @@ export async function existingCloud(env: Env, user: string) {
     .first<SyncDatabaseRow>();
   if (!row || !(await isAccountPro(env, user))) return null;
   const { url, token } = await getSyncDatabase(env, user, row);
-  const db = hranaDb(url, token);
+  const db = hranaDb(url, token, { retryReads: true });
   const [settings] = await db.queryAll([
     {
       sql: "SELECT 1 FROM sync_rows WHERE table_name='settings' AND row_id='primary' AND json_extract(data,'$.deleted_at') IS NULL",
