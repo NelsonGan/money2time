@@ -16,7 +16,8 @@
 set -euo pipefail
 run=${1:?usage: retry-unstarted-builds.sh <run id>}
 repo="repos/$GITHUB_REPOSITORY"
-max_attempts=3
+# Each try waits 15 minutes or more for a machine, so this is about two hours.
+max_attempts=8
 
 read -r sha event attempt < <(gh api "$repo/actions/runs/$run" --jq '[.head_sha, .event, .run_attempt] | @tsv')
 if [ "$event" != push ]; then echo "Run $run is not a push to main ($event)."; exit 0; fi
