@@ -3,7 +3,7 @@ name: Retry unstarted store builds
 # When GitHub has no free machine for a store build within 15 minutes, it drops
 # the job and the whole CI / CD run fails, although nothing is wrong with the
 # commit. This starts that one job again once the run has finished (GitHub
-# cannot re-run a job of a run that is still going), at most twice, and only
+# cannot re-run a job of a run that is still going), up to seven times, and only
 # while no later commit on main changes the app
 # (.github/scripts/retry-unstarted-builds.sh).
 run-name: 'Retry unstarted store builds · ${{ github.event.workflow_run.head_sha }}'

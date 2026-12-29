@@ -1,0 +1,94 @@
+name: Promote update
+
+# The second half of an over-the-air update: an hour on beta, then the same
+# bundle to production at 100% (README: OTA updates). deploy.yml's `handoff`
+# starts this once the update is on beta.
+#
+# A workflow of its own because GitHub cannot re-run a job of a run that is
+# still going. While the hour was part of the CI / CD run, a store build that
+# got no machine waited it out before retry-unstarted-builds.yml could start
+# the build again.
+#
+# The hour is the `ota-soak` environment's wait timer (60 minutes), so no
+# runner is held. To send an update sooner, promote it with ota.yml; this then
+# finds production already has it. Cancelling this run, or disabling the update
+# on beta (ota.yml), keeps it from production.
+#
+# Both environments accept only main. Agents never dispatch this unasked, like
+# ota.yml (AGENTS.md).
+run-name: 'Promote · ${{ inputs.platforms }} · ${{ inputs.commit }}'
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: The full commit on main whose beta update to promote
+        required: true
+        type: string
+      platforms:
+        description: Platforms to promote
+        required: true
+        type: choice
+        options: [ios android, ios, android]
+
+permissions:
+  contents: read
+
+jobs:
+  soak:
+    name: Beta · Soak an hour
+    environment: ota-soak
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Hour on beta done
+        run: echo "Promoting the beta update to production."
+
+  # ota-promote.sh decides whether the update still belongs on production.
+  promote:
+    name: Production · Promote (${{ inputs.platforms }})
+    needs: soak
+    environment: ota
+    # Shared with ota.yml's `promote`. Eligibility is checked after the queue.
+    concurrency:
+      group: ota-production
+      queue: max
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      # The whole history, without blobs, to compare the commit with main.
+      - name: Check out repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: |
+            .github
+            apps/mobile
+            patches
+
+      - name: Set up dependencies
+        uses: ./.github/actions/node-deps
+        with:
+          directory: apps/mobile
+          node-version: 24
+
+      - name: Promote to production
+        env:
+          PLATFORMS: ${{ inputs.platforms }}
+          COMMIT: ${{ inputs.commit }}
+          # Promotion only changes the database: the bundle's files are reused.
+          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.HOT_UPDATER_CLOUDFLARE_API_TOKEN }}
+        run: |
+          # The scripts find the update by the commit's first seven characters, so
+          # a branch name or a short hash could name one commit and promote another.
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::commit must be a full 40-character commit hash."; exit 1; }
+          # The commit to promote, not the newer main this run may be on.
+          GITHUB_SHA=$COMMIT
+          NON_APP_PATHS=$(sed -n "s/^  NON_APP_PATHS: '\(.*\)'\$/\1/p" ../../.github/workflows/deploy.yml)
+          export GITHUB_SHA NON_APP_PATHS
+          ../../.github/scripts/ota-promote.sh "$PLATFORMS"

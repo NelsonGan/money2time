@@ -13,8 +13,8 @@ description: "Release the money2time app via the GitHub Actions pipeline, where 
 
 1. `plan`: each platform whose uploaded store build has the commit's fingerprint (`.github/scripts/ota-decide.sh`) gets an update; one without (a native change) waits for the next store build.
 2. `beta`: deploys a signed bundle to the `beta` channel, which TestFlight installs follow, after the checks and the Workers it calls.
-3. `soak`: waits an hour (the `ota-soak` environment's wait timer).
-4. `promote`: copies the same bundle to `production` at 100% (`.github/scripts/ota-promote.sh`), unless it was disabled on beta, a newer merge on the same fingerprint replaces it (so a reverted merge never reaches production, and two merges in an hour send one update), production already has it or something newer, or production was rolled back (its newest release is disabled), which stops promotion until a fix is promoted by hand.
+3. `handoff`: starts `ota-promote.yml`, whose `soak` waits an hour (the `ota-soak` environment's wait timer).
+4. Its `promote`: copies the same bundle to `production` at 100% (`.github/scripts/ota-promote.sh`), unless it was disabled on beta, a newer merge on the same fingerprint replaces it (so a reverted merge never reaches production, and two merges in an hour send one update), production already has it or something newer, or production was rolled back (its newest release is disabled), which stops promotion until a fix is promoted by hand.
 
 Every step is safe to re-run.
 

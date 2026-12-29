@@ -747,12 +747,12 @@ The app's JavaScript updates over the air through [HotUpdater](https://hot-updat
 
 Every push to `main` that changes the app builds both platforms and follows the independent update process below. A push that only touches the website, the Workers, App Studio, `.github/` or docs (`NON_APP_PATHS` in `deploy.yml`) does neither: its store build would be the same app under a new build number. A push that only touches the app's tests does both, because it may repair the test that held an earlier merge back. A repair in one of the paths above ships nothing: ask for `deploy.yml` with `profile: production`, and with `profile: ota`.
 
-| When                                    | What ships                                                                 | Who it reaches                        |
-| --------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------- |
-| A merge to `main` that changes the app  | An update on the `beta` channel, minutes after the merge (`beta`)          | TestFlight installs                   |
-| An hour later                           | The same bundle, promoted to `production` at 100% (`soak`, then `promote`) | Every App Store and Play install      |
-| A push to `main` that changes the app   | Upload iOS to TestFlight and Android to Google Play production review      | TestFlight testers and Play reviewers |
-| `deploy.yml` with `profile: production` | Build the selected platforms                                               | Same                                  |
+| When                                    | What ships                                                            | Who it reaches                        |
+| --------------------------------------- | --------------------------------------------------------------------- | ------------------------------------- |
+| A merge to `main` that changes the app  | An update on the `beta` channel, minutes after the merge (`beta`)     | TestFlight installs                   |
+| An hour later                           | The same bundle, promoted to `production` at 100% (`ota-promote.yml`) | Every App Store and Play install      |
+| A push to `main` that changes the app   | Upload iOS to TestFlight and Android to Google Play production review | TestFlight testers and Play reviewers |
+| `deploy.yml` with `profile: production` | Build the selected platforms                                          | Same                                  |
 
 ```sh
 gh workflow run deploy.yml -f profile=production -f platform=all   # request both store builds
@@ -763,8 +763,8 @@ gh workflow run deploy.yml -f profile=ota                          # send main a
 
 1. `plan` checks that an uploaded store build has the commit's fingerprint, per platform (`.github/scripts/ota-decide.sh`, reading the `money2time_store_builds` table). A platform without one gets no update: the commit changed native code, and ships with the next store build. It then compares the commit with the newest enabled bundle on `beta` (`.github/scripts/ota-pending.sh`, table below).
 2. `beta`, one job for both platforms, checks that the server accepts the production client key (`.github/scripts/check-ota-env.sh`, which the store build runs too: a binary or bundle that cannot reach the update server could only be fixed by another store release) and that PostHog's credentials are there, waits for `Checks`, `Fingerprint`, `Tests` and `Lint`, waits for the Workers this commit ships with (`.github/scripts/wait-for-backend.sh`: a successful `cloudflare.yml` push run on `main` that includes the newest change to `apps/cloudflare`, since a bundle is out in minutes and must not call code that is not deployed yet), makes step 1's comparison again right before uploading, then deploys a signed bundle of every platform in one `hot-updater deploy` (published together or not at all) to `beta` and runs `hot-updater doctor`. It uses the checked `eas env:pull production` snapshot, so it inlines the store build's `EXPO_PUBLIC_*` values. Each platform's Hermes source map goes to PostHog as it is built, before anything is published (`hot-updater.config.ts`), and a failed upload stops the deploy. The bundle's message ends in its commit, `(<sha7>)`, which is how the scripts read it back.
-3. `soak` waits an hour: the wait timer (60 minutes) of the GitHub environment `ota-soak`, so no runner is held.
-4. `promote` copies the beta bundle to `production` at 100% (`hot-updater bundle promote`: the same files, no new build), through `.github/scripts/ota-promote.sh`. It skips, with a notice, when:
+3. `handoff` starts `ota-promote.yml`, whose `soak` waits an hour: the wait timer (60 minutes) of the GitHub environment `ota-soak`, so no runner is held. It is a run of its own because GitHub cannot re-run a job of a run that is still going, and a dropped store build (below) should not wait out the hour.
+4. Its `promote` copies the beta bundle to `production` at 100% (`hot-updater bundle promote`: the same files, no new build), through `.github/scripts/ota-promote.sh`. It skips, with a notice, when:
    - production already had this commit's bundle (a re-run, or a rollback that stands);
    - the bundle was disabled on beta during the hour (how to stop it);
    - `main` has a newer app change on the same fingerprint. That merge's own run promotes an hour after it reaches beta, with this commit's code in it, or without it if it reverted this commit. So **two merges within an hour** send production one update, the newer one, an hour after it; **a merge reverted within the hour** never reaches production; and merges every few minutes all day hold production until an hour after the last. A newer native change does not count: it cannot reach these store builds;
@@ -791,7 +791,7 @@ Create the iOS release in App Store Connect. Android goes to Google Play's produ
 
 The beta deploy preloads `ota-store-base.mjs` for HotUpdater 1.2.5. The CLI normally looks for an imported store binary on the channel it deploys to. Only that lookup switches from beta to production, matching the same platform and fingerprint. Older OTA patch bases still come from beta. HotUpdater picks one eligible store build, preferring the one marked as live and otherwise using the newest registration. A newly uploaded build may still be in review. Phones on other builds can download the full entry file. Promotion reuses the same patches. On a CLI upgrade, check both the lookup and the import against the installed CLI before releasing.
 
-When GitHub has no machine for a store build within 15 minutes, it drops the job ("not acquired by Runner") and the run fails. `retry-unstarted-builds.yml` starts that job again after the run ends, up to twice, only while no later commit on `main` changes the app: an older commit's build would take a higher build number than a newer one's.
+When GitHub has no machine for a store build within 15 minutes, it drops the job ("not acquired by Runner") and the run fails. `retry-unstarted-builds.yml` starts that job again after the run ends, up to seven times, only while no later commit on `main` changes the app: an older commit's build would take a higher build number than a newer one's.
 
 A build counts once it is uploaded, not once it is released: until you release it nobody runs it, and updates to its fingerprint wait for it. If a store rejects it, cut a new one (`profile: production`).
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Copies this commit's beta bundle to production, an hour after the merge
-# sent it to beta (deploy.yml's `promote`, after `soak`; README: OTA
+# sent it to beta (ota-promote.yml; README: OTA
 # updates). RiceCal's is the same.
 # Production gets the same signed bundle TestFlight has been running, at 100%,
 # not a new build.
@@ -68,7 +68,7 @@ releases() { # <channel> <platform>
 }
 
 # How long a beta bundle runs before production gets it, less a few minutes
-# for the clock and the deploy's own length (deploy.yml's `soak` waits 60).
+# for the clock and the deploy's own length (ota-promote.yml's `soak` waits 60).
 SOAK_MINUTES=${SOAK_MINUTES:-55}
 
 # Minutes since a release was made, from its UUIDv7 id (the first 48 bits are
