@@ -1,4 +1,4 @@
-name = "money2time-workers-receipt-scanner"
+name = "money2time-receipt-scanner"
 main = "src/index.ts"
 compatibility_date = "2024-11-01"
 
@@ -11,7 +11,7 @@ routes = [
 # Production is reached only through the custom domain above, so we don't expose a
 # public *.workers.dev route (workers_dev = false). But keep versioned Preview URLs
 # on, so a version uploaded by hand with `wrangler versions upload --preview-alias <name>`
-# gets a resolvable <name>-money2time-workers-receipt-scanner.<subdomain>.workers.dev
+# gets a resolvable <name>-money2time-receipt-scanner.<subdomain>.workers.dev
 # URL to test against. CI uploads no preview versions.
 # Without these two lines both default to disabled, which silently breaks preview URLs.
 workers_dev = false
@@ -43,7 +43,7 @@ database_id = "1409fa69-bbe8-4251-94b0-c96f653849e8"
 # which has no public route). See src/revenuecat.ts.
 [[services]]
 binding = "CLOUD_SYNC_PRO"
-service = "money2time-workers-cloud-sync"
+service = "money2time-cloud-sync"
 entrypoint = "AccountPro"
 
 # Workers AI, the last model in the scan chain (WORKERS_AI_MODEL): billed to

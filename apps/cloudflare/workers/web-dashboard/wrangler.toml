@@ -1,4 +1,4 @@
-name = "money2time-workers-web-dashboard"
+name = "money2time-web-dashboard"
 main = "src/index.ts"
 compatibility_date = "2026-10-15"
 

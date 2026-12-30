@@ -1,4 +1,4 @@
-name = "money2time-workers-notifications"
+name = "money2time-notifications"
 main = "src/index.ts"
 compatibility_date = "2026-10-15"
 

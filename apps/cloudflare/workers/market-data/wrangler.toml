@@ -1,4 +1,4 @@
-name = "money2time-workers-market-data"
+name = "money2time-market-data"
 main = "src/index.ts"
 compatibility_date = "2026-10-15"
 

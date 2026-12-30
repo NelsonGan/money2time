@@ -9,7 +9,7 @@ import { bindings, defineConfig, defineWorker, triggers } from "cf/config";
 export default defineConfig({
   accountId: "1807480618facf8aedfbbe714a0707b7",
   worker: defineWorker({
-    name: "money2time-workers-web",
+    name: "money2time-web",
     entrypoint: "./src/worker.ts",
     compatibilityDate: "2026-10-27",
 
@@ -70,7 +70,7 @@ export default defineConfig({
        * A binding rather than a fetch, so it runs in the same place and the
        * visitor's address reaches the Worker's rate limits.
        */
-      CLOUD_SYNC: bindings.worker({ worker: "money2time-workers-cloud-sync" }),
+      CLOUD_SYNC: bindings.worker({ worker: "money2time-cloud-sync" }),
     },
   }),
 });

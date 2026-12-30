@@ -1100,7 +1100,7 @@ live-earnings Workers' `dev` scripts do. That variable never goes in
 `wrangler.toml`.
 
 One-time: add the secrets in the Cloudflare dashboard — Workers & Pages →
-money2time-workers-receipt-scanner → Settings → Variables and Secrets → add each
+money2time-receipt-scanner → Settings → Variables and Secrets → add each
 as a "Secret" (encrypted): `OPENROUTER_API_KEY`, `REVENUECAT_SECRET_KEY`, and
 `MONEY2TIME_REQUEST_SIGNING_KEY` (the same value as the app's
 `EXPO_PUBLIC_REQUEST_SIGNING_KEY`; without it every request is refused),
@@ -1138,7 +1138,7 @@ Its suggested-questions Worker (`money2time-workers-assistant-suggestions`, on
 
 What stocks, ETFs, coins and metals are worth, for investments with an
 automatic price. `apps/cloudflare/workers/market-data`
-(`money2time-workers-market-data`), at `workers-market-data.money2time.com`,
+(`money2time-market-data`), at `workers-market-data.money2time.com`,
 with the D1 database `money2time-d1-market-data`
 (`apps/cloudflare/d1/market-data/schema.sql`).
 
@@ -1714,7 +1714,7 @@ Made for this feature on 2026-10-28, all new (nothing existing is shared):
 
 | Resource                 | Name / id                                                                                                                                                                                                   | Remove with                                                                                      |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Worker + custom domains  | `money2time-workers-cloud-sync`, hosts `workers-cloud-sync.money2time.com`, `ledger.money2time.com` and `mcp.money2time.com`, cron `17 3 * * *` (the website serves `group.money2time.com`)                 | `pnpm exec wrangler delete` in `workers/cloud-sync` (removes the domain route and cron too)      |
+| Worker + custom domains  | `money2time-cloud-sync`, hosts `workers-cloud-sync.money2time.com`, `ledger.money2time.com` and `mcp.money2time.com`, cron `17 3 * * *` (the website serves `group.money2time.com`)                         | `pnpm exec wrangler delete` in `workers/cloud-sync` (removes the domain route and cron too)      |
 | D1 database              | `money2time-cloud-sync-auth`, `2154e310-6fce-49eb-aa4b-565e343c9eb7`                                                                                                                                        | `pnpm exec wrangler d1 delete money2time-cloud-sync-auth`                                        |
 | R2 bucket (private)      | `money2time-cloud-sync-media-apac` (APAC, added 2026-11-10)                                                                                                                                                 | empty it, then `pnpm exec wrangler r2 bucket delete money2time-cloud-sync-media-apac`            |
 | Rate limit namespaces    | `2402` (`AUTH_LIMITER`), `2403` (`OTP_LIMITER`), `2404` (`NOTIFY_LIMITER`), `2405` (`MCP_LIMITER`), `2407` (`MEDIA_LIMITER`)                                                                                | go with the Worker                                                                               |
@@ -1739,7 +1739,7 @@ the Turso databases listed in D1 (`SELECT db_name FROM sync_databases` and
 
 Sends the app's push notifications: news for someone who is not looking at the
 app. `apps/cloudflare/workers/notifications`
-(`money2time-workers-notifications`). It has no public route: other Workers on
+(`money2time-notifications`). It has no public route: other Workers on
 the account reach its RPC entrypoint, `Notifications`, through a service
 binding (today the cloud-sync Worker's `NOTIFICATIONS`), typed with the
 Worker's `src/contract.ts` so a caller that falls out of step fails its
@@ -1825,7 +1825,7 @@ simulator or emulator. Settings › Notifications › Groups has a dev-only
 
 | Resource             | Name / id                                                                                                              | Remove with                                                                                |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Worker               | `money2time-workers-notifications` (no route, `workers_dev` off), cron `*/15 * * * *`                                  | `pnpm exec wrangler delete` in `workers/notifications`, after cloud-sync's binding is gone |
+| Worker               | `money2time-notifications` (no route, `workers_dev` off), cron `*/15 * * * *`                                          | `pnpm exec wrangler delete` in `workers/notifications`, after cloud-sync's binding is gone |
 | D1 database          | `money2time-d1-notifications`, `de2f06b7-5aaa-4ff3-9904-54880faed2d3` (schema `apps/cloudflare/d1/notifications`)      | `pnpm exec wrangler d1 delete money2time-d1-notifications`                                 |
 | Rate limit namespace | `2411` (`RECIPIENT_LIMITER`, 20 notifications per account and topic a minute)                                          | goes with the Worker                                                                       |
 | D1 table             | `album_push_events` in `money2time-cloud-sync-auth` (claims, pruned by cloud-sync's daily cron after a week)           | goes with that database                                                                    |
@@ -1843,7 +1843,7 @@ integration but none for TikTok. **It only matters once TikTok enables Events
 API app events for the ad account**, which is allowlist-only; until then
 TikTok refuses its requests, and the app's events are the whole picture
 except for conversions after a trial. `apps/cloudflare/workers/ad-conversions`
-(`money2time-workers-ad-conversions`), served at
+(`money2time-ad-conversions`), served at
 `workers-ad-conversions.money2time.com`. No database, no state: a RevenueCat
 webhook in, a TikTok Events API request out.
 

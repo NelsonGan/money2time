@@ -1,4 +1,4 @@
-name = "money2time-workers-ad-conversions"
+name = "money2time-ad-conversions"
 main = "src/index.ts"
 compatibility_date = "2026-10-15"
 
