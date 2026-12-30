@@ -3092,6 +3092,26 @@ test('a calendar design the app no longer has reads as the one it shows instead'
   }
 });
 
+test('the order of the Items page can be read and changed', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  const table = 'settings';
+  const field = (await call('describe_data', { table })).fields.items_sort;
+  assert.deepEqual(field.choices, ['date', 'custom']);
+
+  const change = async (values: object) => {
+    const { rev } = (await call('read_rows', { table, fields: ['items_sort'] })).rows[0];
+    return call('write_changes', {
+      changes: [{ table, op: 'update', id: 'primary', rev, values }],
+    });
+  };
+  const { id } = await change({ items_sort: 'date' });
+  await call('confirm_changes', { id, decision: 'approve' });
+  assert.equal((await call('read_rows', { table })).rows[0].data.items_sort, 'date');
+  await assert.rejects(change({ items_sort: 'price' }), /Choose date, custom/);
+});
+
 test('an automatic price is only for what has one, and a wrong name is told the right one', async (t) => {
   const f = fixture();
   t.after(f.close);

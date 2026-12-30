@@ -1510,7 +1510,9 @@ conflict rolls back the batch. The daily cleanup removes expired records.
 
 After a synced schema change, regenerate the field list from the mobile
 migrations in a full checkout. From `apps/cloudflare/workers/cloud-sync`,
-run `node --import ./test/resolve-ts.mjs test/mcpSchema.mjs` and `pnpm test`.
+run `node --import ./test/resolve-ts.mjs test/mcpSchema.mjs` and `pnpm test`. The
+app's jest fails when the list is stale. Give a column with a fixed set of values
+its `choices` in `src/mcp/data.ts`.
 
 ##### Listing the connector in directories
 

@@ -45,7 +45,8 @@ export const schema = {
       "recurring_calendar_design": [ "text", true, "spiral" ],
       "totals_currency": [ "text", false ],
       "money_pages_json": [ "text", false ],
-      "stay_on_money_page": [ "integer", true, 0 ]
+      "stay_on_money_page": [ "integer", true, 0 ],
+      "items_sort": [ "text", false ]
     },
     "unique": []
   },

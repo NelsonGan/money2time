@@ -1,9 +1,11 @@
 // Run with node --import ./test/resolve-ts.mjs test/mcpSchema.mjs
 // Build the MCP allowlist from the phone's migrated SQLite database. Skip
 // data-only backfills that load React Native (there are no old rows here).
+// With --check it only exits 1 when the list is stale: the app's jest runs
+// that (__tests__/scripts/mcpSchemaCopy.test.ts), as for mcpProduct.mjs.
 import { registerHooks } from 'node:module';
 import { DatabaseSync } from 'node:sqlite';
-import { readdirSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const mobile = new URL('../../../../mobile/', import.meta.url);
@@ -92,5 +94,13 @@ export async function generate() {
   });
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  writeFileSync(new URL('../src/mcp/schema.generated.ts', import.meta.url), await generate());
+  const file = new URL('../src/mcp/schema.generated.ts', import.meta.url);
+  const copy = await generate();
+  if (!process.argv.includes('--check')) writeFileSync(file, copy);
+  else if (readFileSync(file, 'utf8') !== copy) {
+    console.error(
+      'schema.generated.ts is stale. In apps/cloudflare/workers/cloud-sync run: node --import ./test/resolve-ts.mjs test/mcpSchema.mjs',
+    );
+    process.exitCode = 1;
+  }
 }

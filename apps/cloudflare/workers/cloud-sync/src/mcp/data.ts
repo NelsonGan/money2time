@@ -196,6 +196,7 @@ const choices: Record<string, readonly Value[]> = {
   theme_mode: ['system', 'light', 'dark'],
   icon_style: ['clay', 'flat'],
   recurring_calendar_design: ['poster', 'kuda', 'journal', 'graph', 'midnight'],
+  items_sort: ['date', 'custom'],
   week_starts_on: [0, 1, 2, 3, 4, 5, 6],
   'exchange_rates.source': ['manual'],
 };
