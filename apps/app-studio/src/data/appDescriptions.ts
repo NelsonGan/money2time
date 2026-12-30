@@ -26,17 +26,13 @@ Hopefully you'll always have control of your money and your life.
 Terms of Use: https://money2time.com/terms
 Privacy Policy: https://money2time.com/privacy
 Contact: https://www.money2time.com/contact`,
-    whatsNew: `- Added transfers to and from investments
-- Revamped the Accounts tab to hold all money pages
-- Revamped Multi currency with a banknote for every currency
-- Revamped Hourly value with a pair of scales
-- Added a calendar for recurring payments
-- Added payment cards for instalment plans
-- Added search in Settings
-- Fixed amounts typed with commas being saved wrong
-- Fixed slowness on some devices
+    whatsNew: `- Added Your 2026 Wrapped
+- Revamped home screen widgets and added new ones
+- Added Tax Relief for 30 more countries
+- Added the ability to mark several reimbursements as paid together
+- Added the ability to keep your own spending private in groups
 
-Cut your coat according to your cloth.`,
+The years teach much which the days never know.`,
   },
 
   zh: {
@@ -53,17 +49,13 @@ Cut your coat according to your cloth.`,
 使用条款：https://money2time.com/terms
 隐私政策：https://money2time.com/privacy
 联系我们：https://www.money2time.com/contact`,
-    whatsNew: `- 新增了与投资账户互相转账的功能
-- 全新改版“账户”标签页，集中所有资金页面
-- 全新改版“多币种”，每种货币都有专属钞票
-- 全新改版“时薪”，用天平展示时间与金钱
-- 新增了定期付款日历
-- 新增了分期付款的缴款卡
-- 新增了设置搜索功能
-- 修复了输入带逗号的金额时保存错误的问题
-- 修复了部分设备上的卡顿问题
+    whatsNew: `- 新增了你的 2026 Wrapped 年度回顾
+- 全新改版主屏幕小组件，并新增多款
+- 新增了 30 个国家和地区的税务减免
+- 新增了将多笔报销一起标记为已付的功能
+- 新增了在群组中隐藏个人支出的功能
 
-量入为出，细水长流。`,
+岁月教会我们的，往往是日子里看不见的。`,
   },
 
   de: {
@@ -80,17 +72,13 @@ Ich hoffe, du hast immer die Kontrolle über dein Geld und dein Leben.
 Nutzungsbedingungen: https://money2time.com/terms
 Datenschutzrichtlinie: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Umbuchungen auf und von Anlagen hinzugefügt
-- Tab „Konten“ überarbeitet, der nun alle Geldseiten enthält
-- „Mehrere Währungen“ mit einem Geldschein für jede Währung überarbeitet
-- „Stundenwert“ mit einer Waage überarbeitet
-- Kalender für wiederkehrende Zahlungen hinzugefügt
-- Zahlungskarten für Ratenpläne hinzugefügt
-- Suche in den Einstellungen hinzugefügt
-- Falsch gespeicherte Beträge mit Komma behoben
-- Langsamkeit auf einigen Geräten behoben
+    whatsNew: `- Dein 2026 Wrapped hinzugefügt
+- Startbildschirm-Widgets überarbeitet und neue hinzugefügt
+- Steuervorteile für 30 weitere Länder hinzugefügt
+- Möglichkeit hinzugefügt, mehrere Erstattungen zusammen als bezahlt zu markieren
+- Möglichkeit hinzugefügt, eigene Ausgaben in Gruppen privat zu halten
 
-Man muss sich nach der Decke strecken.`,
+Die Jahre lehren vieles, was die Tage niemals wissen.`,
   },
 
   fr: {
@@ -107,17 +95,13 @@ J'espère que vous aurez toujours le contrôle de votre argent et de votre vie.
 Conditions d'utilisation : https://money2time.com/terms
 Politique de confidentialité : https://money2time.com/privacy
 Contact : https://www.money2time.com/contact`,
-    whatsNew: `- Ajout des virements vers et depuis les placements
-- Refonte de l'onglet « Comptes » avec toutes les pages d'argent
-- Refonte de « Multidevise » avec un billet par devise
-- Refonte de « Valeur horaire » avec une balance
-- Ajout d'un calendrier des paiements récurrents
-- Ajout de cartes pour les paiements échelonnés
-- Ajout d'une recherche dans les paramètres
-- Correction des montants à virgule mal enregistrés
-- Correction de la lenteur sur certains appareils
+    whatsNew: `- Ajout de votre Wrapped 2026
+- Refonte des widgets de l'écran d'accueil et ajout de nouveaux
+- Ajout des allègements fiscaux pour 30 pays de plus
+- Ajout de la possibilité de marquer plusieurs remboursements comme payés ensemble
+- Ajout de la possibilité de garder ses propres dépenses privées dans les groupes
 
-Il faut vivre selon ses moyens.`,
+Les années enseignent bien des choses que les jours ignorent.`,
   },
 
   es: {
@@ -134,17 +118,13 @@ Ojalá siempre tengas el control de tu dinero y de tu vida.
 Condiciones de uso: https://money2time.com/terms
 Política de privacidad: https://money2time.com/privacy
 Contacto: https://www.money2time.com/contact`,
-    whatsNew: `- Se añadieron transferencias a y desde inversiones
-- Se renovó la pestaña «Cuentas» con todas las páginas de dinero
-- Se renovó «Multidivisa» con un billete por moneda
-- Se renovó «Valor por hora» con una balanza
-- Se añadió un calendario de pagos recurrentes
-- Se añadieron tarjetas para los planes de cuotas
-- Se añadió búsqueda en los ajustes
-- Se corrigieron importes con comas mal guardados
-- Se corrigió la lentitud en algunos dispositivos
+    whatsNew: `- Se añadió tu Wrapped 2026
+- Se renovaron los widgets de la pantalla de inicio y se añadieron nuevos
+- Se añadieron desgravaciones para 30 países más
+- Se añadió la posibilidad de marcar varios reembolsos como pagados a la vez
+- Se añadió la posibilidad de mantener privados tus gastos propios en los grupos
 
-No estires los pies más de lo que da la sábana.`,
+Los años enseñan muchas cosas que los días jamás llegan a conocer.`,
   },
 
   pt: {
@@ -161,17 +141,13 @@ Que você sempre tenha controle do seu dinheiro e da sua vida.
 Termos de Uso: https://money2time.com/terms
 Política de Privacidade: https://money2time.com/privacy
 Contato: https://www.money2time.com/contact`,
-    whatsNew: `- Adicionadas transferências de e para investimentos
-- Reformulada a aba "Contas" com todas as páginas de dinheiro
-- Reformulada a página "Multimoeda" com uma cédula por moeda
-- Reformulada a página "Valor/hora" com uma balança
-- Adicionado um calendário de pagamentos recorrentes
-- Adicionados cartões para os parcelamentos
-- Adicionada a busca nas configurações
-- Corrigidos valores com vírgula salvos errados
-- Corrigida a lentidão em alguns dispositivos
+    whatsNew: `- Adicionado o seu Wrapped 2026
+- Reformulados os widgets da tela inicial e adicionados novos
+- Adicionadas deduções fiscais para mais 30 países
+- Adicionada a possibilidade de marcar vários reembolsos como pagos de uma vez
+- Adicionada a possibilidade de manter seus próprios gastos privados nos grupos
 
-Não dê um passo maior que a perna.`,
+Os anos ensinam muitas coisas que os dias desconhecem.`,
   },
 
   it: {
@@ -188,17 +164,13 @@ Spero che tu possa sempre avere il controllo del tuo denaro e della tua vita.
 Termini di utilizzo: https://money2time.com/terms
 Informativa sulla privacy: https://money2time.com/privacy
 Contatto: https://www.money2time.com/contact`,
-    whatsNew: `- Aggiunti i trasferimenti da e verso gli investimenti
-- Rinnovata la scheda "Conti" con tutte le pagine sul denaro
-- Rinnovata "Multivaluta" con una banconota per ogni valuta
-- Rinnovato "Valore orario" con una bilancia
-- Aggiunto un calendario dei pagamenti ricorrenti
-- Aggiunte le schede dei pagamenti per i piani a rate
-- Aggiunta la ricerca nelle impostazioni
-- Risolti gli importi con virgole salvati male
-- Risolta la lentezza su alcuni dispositivi
+    whatsNew: `- Aggiunto il tuo Wrapped 2026
+- Rinnovati i widget della schermata Home e aggiunti di nuovi
+- Aggiunte le detrazioni fiscali per altri 30 Paesi
+- Aggiunta la possibilità di segnare più rimborsi come pagati insieme
+- Aggiunta la possibilità di tenere private le proprie spese nei gruppi
 
-Non fare il passo più lungo della gamba.`,
+Gli anni insegnano molte cose che i giorni non sanno.`,
   },
 
   nl: {
@@ -215,17 +187,13 @@ Hopelijk heb je altijd de controle over je geld en je leven.
 Gebruiksvoorwaarden: https://money2time.com/terms
 Privacybeleid: https://money2time.com/privacy
 Contact: https://www.money2time.com/contact`,
-    whatsNew: `- Overboekingen van en naar beleggingen toegevoegd
-- Tabblad 'Rekeningen' vernieuwd met alle geldpagina's bij elkaar
-- 'Meerdere valuta's' vernieuwd met een bankbiljet voor elke valuta
-- 'Uurtarief' vernieuwd met een weegschaal
-- Kalender voor terugkerende betalingen toegevoegd
-- Betaalkaarten voor termijnbetalingen toegevoegd
-- Zoeken in instellingen toegevoegd
-- Verkeerd opgeslagen bedragen met komma's opgelost
-- Traagheid op sommige apparaten opgelost
+    whatsNew: `- Jouw 2026 Wrapped toegevoegd
+- Widgets op het beginscherm vernieuwd en nieuwe toegevoegd
+- Belastingaftrek voor 30 extra landen toegevoegd
+- Mogelijkheid toegevoegd om meerdere vergoedingen samen als betaald te markeren
+- Mogelijkheid toegevoegd om je eigen uitgaven privé te houden in groepen
 
-Zet de tering naar de nering.`,
+De jaren leren ons veel wat de dagen niet weten.`,
   },
 
   ru: {
@@ -242,17 +210,13 @@ Zet de tering naar de nering.`,
 Условия использования: https://money2time.com/terms
 Политика конфиденциальности: https://money2time.com/privacy
 Контакты: https://www.money2time.com/contact`,
-    whatsNew: `- Добавлены переводы в инвестиции и обратно
-- Обновлена вкладка «Счета»: теперь в ней все денежные страницы
-- Обновлена «Мультивалютность» с банкнотой для каждой валюты
-- Обновлена «Почасовая ставка» с чашечными весами
-- Добавлен календарь регулярных платежей
-- Добавлены карточки платежей для рассрочек
-- Добавлен поиск в настройках
-- Исправлено неверное сохранение сумм, введённых с запятой
-- Исправлены подтормаживания на некоторых устройствах
+    whatsNew: `- Добавлен ваш Wrapped 2026
+- Обновлены виджеты на главном экране и добавлены новые
+- Добавлены налоговые вычеты ещё для 30 стран
+- Добавлена возможность отмечать несколько возмещений оплаченными сразу
+- Добавлена возможность скрывать личные расходы в группах
 
-По одёжке протягивай ножки.`,
+Годы учат многому, о чём дни и не подозревают.`,
   },
 
   ja: {
@@ -269,17 +233,13 @@ Zet de tering naar de nering.`,
 利用規約: https://money2time.com/terms
 プライバシーポリシー: https://money2time.com/privacy
 お問い合わせ: https://www.money2time.com/contact`,
-    whatsNew: `- 投資との間の振替を追加しました
-- 「口座」タブを刷新し、お金のページをすべてまとめました
-- 「多通貨」を刷新し、通貨ごとの紙幣を追加しました
-- 「時給」を天秤のデザインに刷新しました
-- 定期的な支払いのカレンダーを追加しました
-- 分割払いの支払いカードを追加しました
-- 設定に検索機能を追加しました
-- カンマ付きで入力した金額が正しく保存されない問題を修正しました
-- 一部のデバイスでの動作の遅さを修正しました
+    whatsNew: `- 2026年のWrappedを追加しました
+- ホーム画面ウィジェットを刷新し、新しい種類を追加しました
+- 税金の控除に30の国と地域を追加しました
+- 複数の立て替えをまとめて支払い済みにできる機能を追加しました
+- グループで自分だけの支出を非公開にできる機能を追加しました
 
-入るを量りて出ずるを為す。`,
+歳月は、日々が知らない多くのことを教えてくれる。`,
   },
 
   ko: {
@@ -296,17 +256,13 @@ Zet de tering naar de nering.`,
 이용 약관: https://money2time.com/terms
 개인정보 처리방침: https://money2time.com/privacy
 문의: https://www.money2time.com/contact`,
-    whatsNew: `- 투자 계좌와의 이체 기능을 추가했습니다
-- '계좌' 탭을 개편해 모든 돈 관리 페이지를 모았습니다
-- '다중 통화'를 통화별 지폐로 새롭게 개편했습니다
-- '시급'을 저울 디자인으로 새롭게 개편했습니다
-- 반복 결제 달력을 추가했습니다
-- 할부 플랜에 납부 카드를 추가했습니다
-- 설정에 검색 기능을 추가했습니다
-- 쉼표를 넣어 입력한 금액이 잘못 저장되던 문제를 수정했습니다
-- 일부 기기에서 발생하던 느려짐 현상을 수정했습니다
+    whatsNew: `- 나의 2026 Wrapped를 추가했습니다
+- 홈 화면 위젯을 개편하고 새 위젯을 추가했습니다
+- 세금 공제에 30개 국가 및 지역을 추가했습니다
+- 여러 환급을 한 번에 지급 완료로 표시하는 기능을 추가했습니다
+- 그룹에서 나만의 지출을 비공개로 유지하는 기능을 추가했습니다
 
-누울 자리 봐 가며 발을 뻗어라.`,
+세월은 하루하루가 알지 못하는 많은 것을 가르쳐 준다.`,
   },
 
   hi: {
@@ -323,17 +279,13 @@ Zet de tering naar de nering.`,
 उपयोग की शर्तें: https://money2time.com/terms
 गोपनीयता नीति: https://money2time.com/privacy
 संपर्क: https://www.money2time.com/contact`,
-    whatsNew: `- निवेश में और निवेश से ट्रांसफ़र की सुविधा जोड़ी गई
-- "खाते" टैब को नया रूप देकर पैसों के सभी पेज एक साथ लाए गए
-- "मल्टी-करेंसी" को हर मुद्रा के नोट के साथ नया रूप दिया गया
-- "प्रति घंटा मूल्य" को तराज़ू के साथ नया रूप दिया गया
-- आवर्ती भुगतानों का कैलेंडर जोड़ा गया
-- किस्त प्लान के लिए भुगतान कार्ड जोड़े गए
-- सेटिंग्स में खोज जोड़ी गई
-- कॉमा वाली राशियाँ गलत सेव होने की समस्या ठीक की गई
-- कुछ डिवाइस पर धीमेपन की समस्या ठीक की
+    whatsNew: `- आपका 2026 Wrapped जोड़ा गया
+- होम स्क्रीन विजेट को नया रूप दिया गया और नए विजेट जोड़े गए
+- 30 और देशों के लिए टैक्स रिलीफ जोड़ा गया
+- कई प्रतिपूर्तियों को एक साथ चुकाया हुआ मार्क करने की सुविधा जोड़ी गई
+- ग्रुप में अपना खर्च निजी रखने की सुविधा जोड़ी गई
 
-जितनी चादर हो, उतने ही पैर पसारिए।`,
+साल वह बहुत कुछ सिखा जाते हैं जो दिन कभी नहीं जान पाते।`,
   },
 
   id: {
@@ -350,17 +302,13 @@ Semoga Anda selalu punya kendali atas uang dan hidup Anda.
 Syarat Penggunaan: https://money2time.com/terms
 Kebijakan Privasi: https://money2time.com/privacy
 Kontak: https://www.money2time.com/contact`,
-    whatsNew: `- Menambahkan transfer ke dan dari investasi
-- Memperbarui tab "Akun" dengan semua halaman keuangan
-- Memperbarui "Multi-mata uang" dengan uang kertas untuk setiap mata uang
-- Memperbarui "Nilai per jam" dengan timbangan
-- Menambahkan kalender pembayaran berulang
-- Menambahkan kartu pembayaran untuk rencana cicilan
-- Menambahkan pencarian di Pengaturan
-- Memperbaiki jumlah dengan koma yang tersimpan salah
-- Memperbaiki kelambatan di beberapa perangkat
+    whatsNew: `- Menambahkan Wrapped 2026 Anda
+- Memperbarui widget layar beranda dan menambahkan yang baru
+- Menambahkan Keringanan Pajak untuk 30 negara lagi
+- Menambahkan kemampuan untuk menandai beberapa penggantian lunas sekaligus
+- Menambahkan kemampuan untuk merahasiakan pengeluaran sendiri di grup
 
-Jangan sampai besar pasak daripada tiang.`,
+Tahun-tahun mengajarkan banyak hal yang tak pernah diketahui hari-hari.`,
   },
 
   tr: {
@@ -377,17 +325,13 @@ Umarım paranızın ve hayatınızın kontrolü her zaman sizde olur.
 Kullanım Koşulları: https://money2time.com/terms
 Gizlilik Politikası: https://money2time.com/privacy
 İletişim: https://www.money2time.com/contact`,
-    whatsNew: `- Yatırımlara ve yatırımlardan transfer özelliği eklendi
-- "Hesaplar" sekmesi tüm para sayfalarını içerecek şekilde yenilendi
-- "Çoklu para birimi" her para birimi için bir banknotla yenilendi
-- "Saatlik değer" bir teraziyle yenilendi
-- Tekrarlayan ödemeler için takvim eklendi
-- Taksit planları için ödeme kartları eklendi
-- Ayarlara arama eklendi
-- Virgülle yazılan tutarların yanlış kaydedilmesi sorunu giderildi
-- Bazı cihazlardaki yavaşlık giderildi
+    whatsNew: `- 2026 Wrapped'iniz eklendi
+- Ana ekran widget'ları yenilendi ve yenileri eklendi
+- 30 ülke daha için Vergi İndirimi eklendi
+- Birden fazla geri ödemeyi birlikte ödendi olarak işaretleme özelliği eklendi
+- Gruplarda kendi harcamalarını gizli tutma özelliği eklendi
 
-Ayağını yorganına göre uzat.`,
+Yıllar, günlerin hiç bilmediği pek çok şeyi öğretir.`,
   },
 
   vi: {
@@ -404,17 +348,13 @@ Hy vọng bạn luôn làm chủ được tiền bạc và cuộc sống của m
 Điều khoản sử dụng: https://money2time.com/terms
 Chính sách bảo mật: https://money2time.com/privacy
 Liên hệ: https://www.money2time.com/contact`,
-    whatsNew: `- Thêm chuyển khoản đến và đi từ khoản đầu tư
-- Làm mới tab "Tài khoản" để gom mọi trang về tiền
-- Làm mới "Đa tiền tệ" với tờ tiền cho từng loại tiền
-- Làm mới "Giá trị giờ" với chiếc cân
-- Thêm lịch thanh toán định kỳ
-- Thêm thẻ thanh toán cho kế hoạch trả góp
-- Thêm tìm kiếm trong Cài đặt
-- Khắc phục lỗi lưu sai số tiền nhập có dấu phẩy
-- Khắc phục tình trạng chậm trên một số thiết bị
+    whatsNew: `- Thêm Wrapped 2026 của bạn
+- Làm mới tiện ích trên màn hình chính và thêm tiện ích mới
+- Thêm Giảm trừ thuế cho 30 quốc gia và vùng lãnh thổ nữa
+- Thêm khả năng đánh dấu nhiều khoản hoàn tiền đã trả cùng lúc
+- Thêm khả năng giữ riêng tư chi tiêu của bạn trong nhóm
 
-Liệu cơm gắp mắm.`,
+Năm tháng dạy ta nhiều điều mà từng ngày chẳng hề hay biết.`,
   },
 
   th: {
@@ -431,17 +371,13 @@ Liệu cơm gắp mắm.`,
 เงื่อนไขการใช้งาน: https://money2time.com/terms
 นโยบายความเป็นส่วนตัว: https://money2time.com/privacy
 ติดต่อ: https://www.money2time.com/contact`,
-    whatsNew: `- เพิ่มการโอนเงินเข้าและออกจากการลงทุน
-- ปรับโฉมแท็บ "บัญชี" ให้รวมทุกหน้าเรื่องเงินไว้ด้วยกัน
-- ปรับโฉม "หลายสกุลเงิน" พร้อมธนบัตรสำหรับทุกสกุลเงิน
-- ปรับโฉม "มูลค่าต่อชั่วโมง" ด้วยตาชั่ง
-- เพิ่มปฏิทินรายการจ่ายประจำ
-- เพิ่มการ์ดบันทึกการจ่ายสำหรับแผนผ่อนชำระ
-- เพิ่มการค้นหาในการตั้งค่า
-- แก้ไขปัญหาจำนวนเงินที่พิมพ์มีจุลภาคถูกบันทึกผิด
-- แก้ไขปัญหาความช้าบนบางอุปกรณ์
+    whatsNew: `- เพิ่ม Wrapped 2026 ของคุณ
+- ปรับโฉมวิดเจ็ตบนหน้าจอหลักและเพิ่มวิดเจ็ตใหม่
+- เพิ่มลดหย่อนภาษีสำหรับอีก 30 ประเทศและดินแดน
+- เพิ่มความสามารถในการทำเครื่องหมายว่าจ่ายแล้วให้การเบิกคืนหลายรายการพร้อมกัน
+- เพิ่มความสามารถในการเก็บรายจ่ายของตัวเองเป็นส่วนตัวในกลุ่ม
 
-นกน้อยทำรังแต่พอตัว`,
+ปีที่ผ่านไปสอนหลายสิ่งที่แต่ละวันไม่เคยรู้`,
   },
 
   pl: {
@@ -458,17 +394,13 @@ Mam nadzieję, że zawsze będziesz mieć kontrolę nad swoimi pieniędzmi i swo
 Warunki korzystania: https://money2time.com/terms
 Polityka prywatności: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Dodano przelewy do i z inwestycji
-- Odświeżono kartę „Konta”, która zawiera teraz wszystkie strony o pieniądzach
-- Odświeżono „Wiele walut” z banknotem dla każdej waluty
-- Odświeżono „Stawkę godzinową” z wagą szalkową
-- Dodano kalendarz płatności cyklicznych
-- Dodano karty wpłat dla planów ratalnych
-- Dodano wyszukiwanie w ustawieniach
-- Naprawiono błędne zapisywanie kwot z przecinkiem
-- Naprawiono spowolnienia na niektórych urządzeniach
+    whatsNew: `- Dodano Twój Wrapped 2026
+- Odświeżono widżety na ekranie głównym i dodano nowe
+- Dodano ulgi podatkowe dla 30 kolejnych krajów
+- Dodano możliwość oznaczania kilku zwrotów kosztów naraz jako opłacone
+- Dodano możliwość ukrywania własnych wydatków w grupach
 
-Tak krawiec kraje, jak mu materii staje.`,
+Lata uczą wielu rzeczy, o których dni nie mają pojęcia.`,
   },
 
   uk: {
@@ -485,17 +417,13 @@ Tak krawiec kraje, jak mu materii staje.`,
 Умови використання: https://money2time.com/terms
 Політика конфіденційності: https://money2time.com/privacy
 Контакт: https://www.money2time.com/contact`,
-    whatsNew: `- Додано перекази в інвестиції та з них
-- Оновлено вкладку «Рахунки»: тепер у ній усі грошові сторінки
-- Оновлено «Мультивалютність» із банкнотою для кожної валюти
-- Оновлено «Погодинну ставку» з шальковими терезами
-- Додано календар регулярних платежів
-- Додано картки платежів для розстрочок
-- Додано пошук у налаштуваннях
-- Виправлено хибне збереження сум, введених із комою
-- Виправлено сповільнення на деяких пристроях
+    whatsNew: `- Додано ваш Wrapped 2026
+- Оновлено віджети на головному екрані й додано нові
+- Додано податкові пільги ще для 30 країн
+- Додано можливість позначати кілька відшкодувань оплаченими разом
+- Додано можливість приховувати власні витрати в групах
 
-По своєму ліжку простягай ніжку.`,
+Роки вчать багато чого, про що дні й не здогадуються.`,
   },
 
   sv: {
@@ -512,17 +440,13 @@ Förhoppningsvis har du alltid kontroll över dina pengar och ditt liv.
 Användarvillkor: https://money2time.com/terms
 Integritetspolicy: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Lade till överföringar till och från investeringar
-- Gjorde om fliken "Konton" så att den rymmer alla pengasidor
-- Gjorde om "Flera valutor" med en sedel för varje valuta
-- Gjorde om "Timvärde" med en balansvåg
-- Lade till en kalender för återkommande betalningar
-- Lade till betalningskort för avbetalningsplaner
-- Lade till sökning i inställningarna
-- Åtgärdade belopp med kommatecken som sparades fel
-- Åtgärdade långsamhet på vissa enheter
+    whatsNew: `- Lade till ditt 2026 Wrapped
+- Gjorde om widgetarna på hemskärmen och lade till nya
+- Lade till skatteavdrag för 30 länder till
+- Lade till möjligheten att markera flera ersättningar som betalda samtidigt
+- Lade till möjligheten att hålla egna utgifter privata i grupper
 
-Rätta munnen efter matsäcken.`,
+Åren lär oss mycket som dagarna aldrig vet.`,
   },
 
   nb: {
@@ -539,17 +463,13 @@ Forhåpentligvis vil du alltid ha kontroll over pengene dine og livet ditt.
 Vilkår for bruk: https://money2time.com/terms
 Personvernerklæring: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- La til overføringer til og fra investeringer
-- Fornyet "Kontoer"-fanen slik at den samler alle pengesidene
-- Fornyet "Flere valutaer" med en seddel for hver valuta
-- Fornyet "Timeverdi" med en skålvekt
-- La til en kalender for gjentakende betalinger
-- La til betalingskort for avdragsplaner
-- La til søk i innstillingene
-- Rettet beløp med komma som ble lagret feil
-- Rettet treghet på enkelte enheter
+    whatsNew: `- La til ditt 2026 Wrapped
+- Fornyet widgetene på startskjermen og la til nye
+- La til skattefradrag for 30 land til
+- La til mulighet for å markere flere refusjoner som betalt samtidig
+- La til mulighet for å holde egne utgifter private i grupper
 
-Sett tæring etter næring.`,
+Årene lærer oss mye som dagene aldri vet.`,
   },
 
   da: {
@@ -566,17 +486,13 @@ Forhåbentlig har du altid kontrol over dine penge og dit liv.
 Brugsbetingelser: https://money2time.com/terms
 Privatlivspolitik: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Tilføjede overførsler til og fra investeringer
-- Fornyede fanen "Konti", så den samler alle pengesider
-- Fornyede "Flere valutaer" med en pengeseddel for hver valuta
-- Fornyede "Timeværdi" med en skålvægt
-- Tilføjede en kalender til tilbagevendende betalinger
-- Tilføjede betalingskort til afdragsplaner
-- Tilføjede søgning i indstillingerne
-- Rettede beløb med komma, der blev gemt forkert
-- Rettede langsommelighed på nogle enheder
+    whatsNew: `- Tilføjede dit 2026 Wrapped
+- Fornyede widgets på startskærmen og tilføjede nye
+- Tilføjede skattefradrag for 30 lande mere
+- Tilføjede mulighed for at markere flere refusioner som betalt på én gang
+- Tilføjede mulighed for at holde egne udgifter private i grupper
 
-Man må sætte tæring efter næring.`,
+Årene lærer os meget, som dagene aldrig ved.`,
   },
 
   ms: {
@@ -593,17 +509,13 @@ Semoga anda sentiasa memiliki kawalan ke atas wang dan kehidupan anda.
 Terma Penggunaan: https://money2time.com/terms
 Dasar Privasi: https://money2time.com/privacy
 Hubungi Kami: https://www.money2time.com/contact`,
-    whatsNew: `- Menambah pemindahan ke dan dari pelaburan
-- Merombak tab "Akaun" untuk memuatkan semua halaman wang
-- Merombak "Berbilang mata wang" dengan wang kertas bagi setiap mata wang
-- Merombak "Nilai jam" dengan penimbang
-- Menambah kalendar bayaran berulang
-- Menambah kad bayaran untuk pelan ansuran
-- Menambah carian dalam Tetapan
-- Membaiki jumlah dengan koma yang tersimpan salah
-- Membaiki masalah prestasi perlahan pada sesetengah peranti
+    whatsNew: `- Menambah Wrapped 2026 anda
+- Merombak widget skrin utama dan menambah yang baharu
+- Menambah Pelepasan Cukai untuk 30 negara lagi
+- Menambah keupayaan untuk menandakan beberapa bayaran balik sebagai dibayar serentak
+- Menambah keupayaan untuk merahsiakan perbelanjaan sendiri dalam kumpulan
 
-Ukur baju di badan sendiri.`,
+Tahun mengajar banyak perkara yang tidak pernah diketahui oleh hari.`,
   },
 
   fil: {
@@ -620,17 +532,13 @@ Sana lagi kang may kontrol sa iyong pera at sa iyong buhay.
 Mga Tuntunin ng Paggamit: https://money2time.com/terms
 Patakaran sa Privacy: https://money2time.com/privacy
 Makipag-ugnayan: https://www.money2time.com/contact`,
-    whatsNew: `- Nagdagdag ng paglilipat sa at mula sa investment
-- Binago ang tab na "Mga account" para sa lahat ng pahina ng pera
-- Binago ang "Multi-currency" na may perang papel bawat currency
-- Binago ang "Hourly value" na may timbangan
-- Nagdagdag ng kalendaryo ng paulit-ulit na bayarin
-- Nagdagdag ng payment card para sa hulugan
-- Nagdagdag ng paghahanap sa Settings
-- Inayos ang mga halagang may kuwit na maling na-save
-- Inayos ang kabagalan sa ilang device
+    whatsNew: `- Idinagdag ang 2026 Wrapped mo
+- Binago ang mga widget sa home screen at nagdagdag ng mga bago
+- Nagdagdag ng Tax Relief para sa 30 pang bansa
+- Nagdagdag ng kakayahang markahang bayad ang ilang reimbursement nang sabay
+- Nagdagdag ng kakayahang gawing pribado ang sariling gastos sa mga grupo
 
-Kung maikli ang kumot, matutong mamaluktot.`,
+Maraming itinuturo ang mga taon na hindi kailanman nalalaman ng mga araw.`,
   },
 
 };
