@@ -41,8 +41,8 @@ const styles = StyleSheet.create({
 /**
  * Who makes Money2Time, and their other apps, on the Version page. RiceCal and
  * Kete have the same card, each in its own look: here it takes the user's theme
- * colour, and the studio's peeker sits in a clock. The name is a drawing (`assets/studio`) because no
- * font has the two towers in it.
+ * colour, and the studio's peeker sits in a clock. The name is a drawing
+ * (`assets/studio`) because no font has the two towers in it.
  */
 export function StudioCard(): React.ReactElement {
   const colors = useThemeColors();
@@ -52,7 +52,7 @@ export function StudioCard(): React.ReactElement {
     <SettingsLedgeCard className="mt-4 px-0">
       <Pressable
         accessibilityRole="link"
-        accessibilityLabel={`${madeBy} Hello Tinkers. ${about}`}
+        accessibilityLabel={`${madeBy} Hello Tinkers. ${about}. hellotinkers.com`}
         onPress={() => {
           void triggerHaptic('selection');
           void Linking.openURL(STUDIO_URL).catch(() => undefined);
@@ -71,6 +71,9 @@ export function StudioCard(): React.ReactElement {
           />
           <Text variant="caption" style={{ color: colors.text }}>
             {about}
+          </Text>
+          <Text variant="caption" className="underline" style={{ color: colors.text }}>
+            hellotinkers.com
           </Text>
         </View>
         <View style={styles.art}>
