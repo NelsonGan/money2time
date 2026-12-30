@@ -1,4 +1,4 @@
-name = "money2time-workers-places"
+name = "money2time-places"
 main = "src/index.ts"
 compatibility_date = "2024-11-01"
 

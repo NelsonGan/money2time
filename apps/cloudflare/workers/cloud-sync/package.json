@@ -1,5 +1,5 @@
 {
-  "name": "money2time-workers-cloud-sync",
+  "name": "money2time-cloud-sync",
   "version": "1.0.0",
   "private": true,
   "type": "module",

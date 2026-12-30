@@ -4,7 +4,7 @@
 //
 //   [[services]]
 //   binding = "NOTIFICATIONS"
-//   service = "money2time-workers-notifications"
+//   service = "money2time-notifications"
 //   entrypoint = "Notifications"
 //
 // and types the binding with `NotificationsRpc`, importing types only (its

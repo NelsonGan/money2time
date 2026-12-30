@@ -1,5 +1,5 @@
 {
-  "name": "money2time-workers-places",
+  "name": "money2time-places",
   "version": "1.0.0",
   "private": true,
   "description": "Cloudflare Worker for place search (Apple Maps Server API) behind transaction locations.",

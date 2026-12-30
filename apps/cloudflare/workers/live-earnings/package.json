@@ -1,5 +1,5 @@
 {
-  "name": "money2time-workers-live-earnings",
+  "name": "money2time-live-earnings",
   "version": "1.0.0",
   "private": true,
   "description": "Cloudflare Worker that pushes live-earnings Live Activity updates to iOS via APNs, so the amount on the Lock Screen ticks without the app running.",
