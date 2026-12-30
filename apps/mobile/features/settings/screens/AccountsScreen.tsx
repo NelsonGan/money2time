@@ -1705,9 +1705,9 @@ function AccountEditorSheet({
                       variant="numeric"
                       value={creditStatementDay}
                       onChangeText={setCreditStatementDay}
-                      // A new card's days give way to what is typed, as Next lands here:
-                      // 15 typed after the 25 is 2515, which saves no day at all.
-                      selectTextOnFocus={!isEdit}
+                      // The days give way to what is typed, as the keyboard's Next lands
+                      // here: 15 typed after a 25 is 2515, which saves no day at all.
+                      selectTextOnFocus
                       placeholder="25"
                       invalid={dueDaysAfterNeedsStatement}
                     />
@@ -1720,7 +1720,7 @@ function AccountEditorSheet({
                         variant="numeric"
                         value={creditDueDaysAfter}
                         onChangeText={setCreditDueDaysAfter}
-                        selectTextOnFocus={!isEdit}
+                        selectTextOnFocus
                         placeholder={String(DEFAULT_DUE_DAYS_AFTER_STATEMENT)}
                         invalid={!hasValidDueDaysAfter}
                       />
@@ -1730,7 +1730,7 @@ function AccountEditorSheet({
                         variant="numeric"
                         value={creditDueDay}
                         onChangeText={setCreditDueDay}
-                        selectTextOnFocus={!isEdit}
+                        selectTextOnFocus
                         placeholder="1"
                       />
                     )}
