@@ -58,13 +58,13 @@ export interface NotificationReviewResult {
   decision: NotificationDecision;
   amount?: number;
   currency?: string;
-  /** An exact name from the matching category list, or "". */
   /**
    * On an ignored "own_transfer" only, with the amount: whether the money left
    * ("out") or reached ("in") the account this notification is about. The app
    * joins the two halves into one transfer; older apps just ignore it.
    */
   direction?: 'out' | 'in';
+  /** An exact name from the matching category list, or "". */
   category?: string;
   /** Merchant, payer or payee; "" when none. */
   note?: string;
