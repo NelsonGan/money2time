@@ -16,8 +16,8 @@ import { useConfirmSignOut } from './AccountActions';
 /**
  * The account line at the foot of the Settings profile card: who is signed in
  * (tap for the Account page, where the account is managed) with a quiet Sign
- * out, or a Sign in link to the same page. Hidden in builds without Cloud Sync
- * and while the session loads, so it never flashes the wrong state.
+ * out, or a Sign in link to the same page. Hidden in builds without Cloud Sync,
+ * and an empty row until the session is read, so it never flashes the wrong state.
  */
 export function ProfileAccountRow({ onOpenAccount }: { onOpenAccount: () => void }) {
   const enabled = useCloudSyncEnabled();
@@ -25,7 +25,11 @@ export function ProfileAccountRow({ onOpenAccount }: { onOpenAccount: () => void
   const signOut = useConfirmSignOut();
   const colors = useThemeColors();
 
-  if (!enabled || status === 'unavailable' || status === 'loading') return null;
+  if (!enabled || status === 'unavailable') return null;
+  // `loading` lasts until the first sync ends, but the account is known as soon
+  // as the saved session is read: only before that is the row empty, keeping
+  // its space so the page does not move down when it fills in.
+  if (status === 'loading' && !user) return <Footer />;
 
   if (status === 'signedOut') {
     return (
@@ -110,12 +114,12 @@ export function ProfileAccountRow({ onOpenAccount }: { onOpenAccount: () => void
   );
 }
 
-/** A hairline, then the row, closing the card. */
-function Footer({ children }: { children: React.ReactNode }) {
+/** A hairline, then the row, closing the card. The same height in every state. */
+function Footer({ children }: { children?: React.ReactNode }) {
   return (
     <>
       <View className="mt-4 h-px bg-border/40" />
-      <View className="-mb-1 mt-3.5 flex-row items-center">{children}</View>
+      <View className="-mb-1 mt-3.5 min-h-[20px] flex-row items-center">{children}</View>
     </>
   );
 }

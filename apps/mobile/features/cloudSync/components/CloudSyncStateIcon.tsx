@@ -38,8 +38,17 @@ export function useCloudSyncState(): CloudSyncStateView | null {
   };
 }
 
-/** A cloud with a check when synced, turning arrows while busy, a crossed cloud on a problem. */
-export function CloudSyncStateIcon({ tone, tint }: { tone: ProfileSyncTone; tint: string }) {
+/** A cloud with a check when synced, turning arrows while busy, a crossed cloud on a problem.
+ *  Every state fills the same box, so what sits beside it never moves. */
+export function CloudSyncStateIcon(props: { tone: ProfileSyncTone; tint: string }) {
+  return (
+    <View className="h-[15px] w-[15px] items-center justify-center">
+      <StateGlyph {...props} />
+    </View>
+  );
+}
+
+function StateGlyph({ tone, tint }: { tone: ProfileSyncTone; tint: string }) {
   const colors = useThemeColors();
   if (tone === 'busy') {
     return (
