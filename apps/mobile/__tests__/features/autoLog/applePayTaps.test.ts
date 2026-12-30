@@ -55,6 +55,7 @@ let skipDuplicates: boolean;
 const accounts = [
   account({ id: 'maybank', name: 'Maybank' }),
   account({ id: 'amex', name: 'Maybank 2 Gold Amex' }),
+  account({ id: 'tng', name: "Touch 'n Go eWallet" }),
 ];
 const at = (minute: number) => new Date(Date.UTC(2026, 11, 22, 4, minute)).toISOString();
 
@@ -359,7 +360,6 @@ describe('a wallet topped up with a card tap', () => {
     ...deps(),
     getCurrent: () => ({
       ...deps().getCurrent(),
-      accounts: [...accounts, account({ id: 'tng', name: 'TnG' })],
       saveTransactionEdit: async (id, input) => !!Object.assign(transactions.get(id)!, input),
     }),
   });
@@ -424,6 +424,17 @@ describe('a wallet topped up with a card tap', () => {
     expect(types()).toEqual(['transfer']);
     // A shop neither notification names is another payment.
     expect(tap('2', 3, { accountId: 'maybank' }).action).toBe('log');
+  });
+
+  it('skips a tap only the account the money arrived in names', async () => {
+    notify('bank', 1, 'RM22.00 was charged to your card');
+    wallet(2);
+    history.get('wallet')!.text = 'Reload of RM22.00 successful';
+    await own('bank', 'out');
+    expect(await own('wallet', 'in')).toMatchObject({ transfers: 1 });
+    expect(topUp()).toMatchObject({ action: 'skip', loggedAccountId: 'maybank' });
+    expect(types()).toEqual(['transfer']);
+    expect(tap('2', 3, { accountId: 'maybank', merchant: 'Touch Cafe' }).action).toBe('log');
   });
 
   it.each(['Touch Cafe', 'Auto Wash', 'Card Factory', 'You & Me Cafe'])(

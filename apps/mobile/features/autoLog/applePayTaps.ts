@@ -91,12 +91,13 @@ export function matchedNotifications(
  * Notifications logged as expenses, as their transactions now read, and the
  * sending half of a transfer (a wallet topped up with the tapped card). The
  * bank and the wallet word its name their own way, so a transfer counts as the
- * tap's shop when either notification names it.
+ * tap's shop when either notification, or the wallet's account, names it.
  */
 function loggedNotificationPayments(
   captures: readonly PaymentAlertCapture[],
   tapShop: string | null,
   history: readonly NotificationScanHistoryEntry[],
+  accounts: readonly Account[],
 ) {
   const matched = matchedNotifications(captures);
   return captures.flatMap((capture) => {
@@ -109,7 +110,11 @@ function loggedNotificationPayments(
         ? history.find((row) => row.id === capture.id && row.result === 'expense' && row.transfer)
         : undefined;
     if (saved && half) {
-      const texts = [half.text, history.find((row) => row.id === half.transfer?.withId)?.text];
+      const texts = [
+        half.text,
+        history.find((row) => row.id === half.transfer?.withId)?.text,
+        accounts.find((account) => account.id === saved.toAccountId)?.name,
+      ];
       // Only on its whole name: a skipped tap has no Undo.
       if (!texts.some((text) => !!text && textHoldsShopName(text, tapShop))) return [];
       return [
@@ -207,6 +212,7 @@ export function checkApplePayTap(
         paymentAlertCapturesRepository.listSince(since),
         entry.merchant?.trim() || null,
         options.history,
+        options.accounts,
       ),
       { incomingIs: 'tap' },
     );
