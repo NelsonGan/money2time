@@ -231,7 +231,7 @@ it('keeps the payee AI read on a notification it left for the user', async () =>
   expect(second.ai).not.toHaveProperty('amountRead');
 });
 it('keeps a waiting half of an own transfer as it was read', async () => {
-  const ai = {
+  const read = {
     decision: 'income' as const,
     reason: 'own_transfer' as const,
     applied: false,
@@ -239,6 +239,6 @@ it('keeps a waiting half of an own transfer as it was read', async () => {
     amountRead: true,
     reviewedAt: '2026-10-08T10:03:00.000Z',
   };
-  await recordNotificationScan('own', { ...entry(1), result: 'pending', ai });
-  expect((await readNotificationScanHistory('own'))[0].ai).toEqual(ai);
+  await recordNotificationScan('own', { ...entry(1), result: 'pending', ai: read });
+  expect((await readNotificationScanHistory('own'))[0].ai).toEqual(read);
 });
