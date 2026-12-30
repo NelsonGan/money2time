@@ -120,13 +120,13 @@ const routes: Route[] = [
   {
     path: '/privacy',
     changeFrequency: 'yearly',
-    lastModified: '2026-12-17',
+    lastModified: '2026-12-30',
     priority: 0.3,
   },
   {
     path: '/terms',
     changeFrequency: 'yearly',
-    lastModified: '2026-12-28',
+    lastModified: '2026-12-30',
     priority: 0.3,
   },
   {

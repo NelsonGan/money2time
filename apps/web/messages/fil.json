@@ -276,7 +276,7 @@
   },
   "privacy": {
     "title": "Patakaran sa Privacy",
-    "lastUpdated": "Huling na-update: Disyembre 16, 2026",
+    "lastUpdated": "Huling na-update: Disyembre 30, 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -286,7 +286,7 @@
       {
         "title": "Pangkalahatang-ideya",
         "paragraphs": [
-          "Ang Money2Time (ang App) ay isang personal finance app na ginagawang katumbas na oras ang iyong paggastos batay sa iyong hourly wage. Pinapatakbo ito ng Money2Time team (kami). Ipinapaliwanag ng patakarang ito kung anong data ang kinokolekta ng App, ng money2time.com, ng Web Dashboard (app.money2time.com) at ng mga shared na album sa web (group.money2time.com), kung paano ito ginagamit, iniimbak at ibinabahagi, at ang iyong mga pagpipilian at karapatan kaugnay ng data na iyon.",
+          "Ang Money2Time (ang App) ay isang personal finance app na ginagawang katumbas na oras ang iyong paggastos batay sa iyong hourly wage. Pinapatakbo ito ng HelloTinkers PLT 202604003425 (LLP0048678-LGN) (kami), na nakarehistro sa Malaysia. Ipinapaliwanag ng patakarang ito kung anong data ang kinokolekta ng App, ng money2time.com, ng Web Dashboard (app.money2time.com) at ng mga shared na album sa web (group.money2time.com), kung paano ito ginagamit, iniimbak at ibinabahagi, at ang iyong mga pagpipilian at karapatan kaugnay ng data na iyon.",
           "Hindi namin ibinebenta ang iyong personal o financial data, at hindi kami nagpapakita ng advertisement. Ang tanging paraan ng paggamit namin ng data para sa advertising ay ang pagsukat sa sarili naming mga ad sa Facebook, Instagram at TikTok, gaya ng inilalarawan sa Pagsukat ng Ad sa ibaba, at hindi kailanman kasama rito ang mga transaksyon o iba pang financial record na itinatago mo sa App."
         ]
       },
@@ -589,13 +589,13 @@
   },
   "terms": {
     "title": "Mga Tuntunin ng Paggamit",
-    "lastUpdated": "Huling na-update: Disyembre 28, 2026",
+    "lastUpdated": "Huling na-update: Disyembre 30, 2026",
     "privacyPolicyLabel": "Patakaran sa Privacy",
     "sections": [
       {
         "title": "Pangkalahatang-ideya",
         "paragraphs": [
-          "Pinamamahalaan ng Mga Tuntunin ng Paggamit na ito (Mga Tuntunin) ang iyong paggamit ng Money2Time mobile application (ang App), na binuo at pinapatakbo ni Nelson Gan. Sa pag-download o paggamit ng App, sumasang-ayon kang masaklaw ng Mga Tuntuning ito. Kung hindi ka sumasang-ayon, huwag gamitin ang App."
+          "Pinamamahalaan ng Mga Tuntunin ng Paggamit na ito (Mga Tuntunin) ang iyong paggamit ng Money2Time mobile application (ang App), na binuo at pinapatakbo ng HelloTinkers PLT 202604003425 (LLP0048678-LGN). Sa pag-download o paggamit ng App, sumasang-ayon kang masaklaw ng Mga Tuntuning ito. Kung hindi ka sumasang-ayon, huwag gamitin ang App."
         ]
       },
       {
@@ -685,7 +685,7 @@
       {
         "title": "7. Ari-ariang Intelektwal",
         "paragraphs": [
-          "Ang App, kabilang ang disenyo, code, graphics, at content nito, ay pagmamay-ari ni Nelson Gan at protektado ng copyright at iba pang intellectual property laws. Hindi nagbibigay sa iyo ang Mga Tuntuning ito ng anumang karapatang gamitin ang aming trademarks, logos, o brand elements.",
+          "Ang App, kabilang ang disenyo, code, graphics, at content nito, ay pagmamay-ari ng HelloTinkers PLT at protektado ng copyright at iba pang intellectual property laws. Hindi nagbibigay sa iyo ang Mga Tuntuning ito ng anumang karapatang gamitin ang aming trademarks, logos, o brand elements.",
           "Sa iyo ang iyong financial data. Sa paggamit ng App, wala kang ibinibigay sa amin na karapatan sa iyong personal data."
         ]
       },
