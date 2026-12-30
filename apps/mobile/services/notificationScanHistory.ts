@@ -71,6 +71,8 @@ export interface NotificationTransferLink {
   note?: string | null;
   /** The other half's category before pairing, for Undo to give it back. */
   otherCategoryId?: string | null;
+  /** AI read the other half as an own transfer: Undo never leaves it logged alone. */
+  otherOwnTransfer?: boolean;
 }
 function parseTransfer(raw: unknown): NotificationTransferLink | null {
   if (!raw || typeof raw !== 'object') return null;
@@ -88,6 +90,7 @@ function parseTransfer(raw: unknown): NotificationTransferLink | null {
         ...(typeof row.otherCategoryId === 'string' && row.otherCategoryId
           ? { otherCategoryId: row.otherCategoryId }
           : {}),
+        ...(row.otherOwnTransfer === true ? { otherOwnTransfer: true } : {}),
       }
     : null;
 }

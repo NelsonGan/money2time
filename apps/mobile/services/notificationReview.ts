@@ -3,10 +3,13 @@ import { cardTapPayments, matchedNotifications } from '~/features/autoLog/appleP
 import { isPayableAccount } from '~/features/autoLog/lib/binding';
 import { resolveAlertCategory } from '~/features/autoLog/lib/categorize';
 import {
+  CARD_PAYMENT_CLOSE_WINDOW,
   CARD_PAYMENT_WINDOW,
+  type CardPaymentRef,
   findCardPaymentMatch,
   findLoggedNotificationTwin,
   findTransferCounterpart,
+  merchantOf,
   NOTIFICATION_REPOST_WINDOW,
   type NotificationLogRef,
   shopIsAccount,
@@ -307,6 +310,7 @@ export interface NotificationAiApplySummary {
 interface TransferHalf {
   type: 'expense' | 'income';
   note: string | null;
+  ownTransfer: boolean;
 }
 
 /**
@@ -369,7 +373,13 @@ function loggedNotificationsNear(
       // Each notification repeats only its own half, with the payee it named.
       // One no longer in history could be either: it stands for both.
       const halves = half
-        ? [{ ...(half.type === 'expense' ? out : into), note: half.note }]
+        ? [
+            {
+              ...(half.type === 'expense' ? out : into),
+              note: half.note,
+              ownTransfer: half.ownTransfer,
+            },
+          ]
         : [
             { ...out, note: null },
             { ...into, note: null },
@@ -408,6 +418,29 @@ function cardTapsNear(capturedAt: string) {
   // Twice the window: what a tap near its edge was matched to can be older still.
   return cardTapPayments(
     paymentAlertCapturesRepository.listSince(new Date(at - 2 * CARD_PAYMENT_WINDOW).toISOString()),
+  );
+}
+
+/**
+ * The card tap that already logged the payment a notification announces. One
+ * read as an own transfer that names no one could match any tap of its amount,
+ * so it only matches one made just then.
+ */
+function cardTapOf(
+  payment: Omit<CardPaymentRef, 'merchant'> & { note: string | null; sourceLabel: string | null },
+  ownTransfer: boolean,
+) {
+  const merchant = merchantOf(payment) ? payment.note : null;
+  const at = Date.parse(payment.capturedAt);
+  return findCardPaymentMatch(
+    { ...payment, merchant },
+    cardTapsNear(payment.capturedAt).filter(
+      (tap) =>
+        !ownTransfer ||
+        !!merchant ||
+        Math.abs(Date.parse(tap.capturedAt) - at) <= CARD_PAYMENT_CLOSE_WINDOW,
+    ),
+    { incomingIs: 'notification' },
   );
 }
 
@@ -559,6 +592,34 @@ export function applyNotificationAiResults(
       latest.set(next.id, next);
       await recordNotificationScan(deps.appUserId, next, deps.generation);
     };
+    /** Shown under "Sorted for you" as already logged; Undo brings it back to review. */
+    const skipDuplicate = async (
+      entry: NotificationScanHistoryEntry,
+      amount: NotificationAmount,
+      accountId: string,
+      duplicateOf: string,
+    ) => {
+      paymentAlertCapturesRepository.update(entry.id, {
+        status: 'duplicate',
+        reason: 'duplicate',
+        duplicateOf,
+        title: null,
+        body: null,
+      });
+      await save({
+        ...entry,
+        result: 'none',
+        selectedAmount: amount,
+        accountId,
+        ai: {
+          decision: 'ignore',
+          reason: 'duplicate',
+          applied: true,
+          seen: false,
+          reviewedAt: now().toISOString(),
+        },
+      });
+    };
     const pairing = deps.getCurrent().paymentAlertPrefs?.aiReview.pairTransfers !== false;
     // Halves still in To review that AI read as an expense or income but did
     // not log (the type is not set to log): a transfer's other half finishes them.
@@ -571,7 +632,11 @@ export function applyNotificationAiResults(
     const halfOf = (id: string): TransferHalf | null => {
       const row = latest.get(id);
       return row?.transfer && (row.result === 'expense' || row.result === 'income')
-        ? { type: row.result, note: row.transfer.note ?? null }
+        ? {
+            type: row.result,
+            note: row.transfer.note ?? null,
+            ownTransfer: row.ai?.reason === 'own_transfer',
+          }
         : null;
     };
     // Only a half AI logged itself, still in history, is rewritten into a
@@ -614,6 +679,27 @@ export function applyNotificationAiResults(
           live.paymentAlertPrefs,
         );
         if (!account) continue;
+        // A card tap logged this payment while it waited: pairing it now would
+        // take the money out twice.
+        const tap =
+          decision === 'expense' && live.paymentAlertPrefs?.aiReview.skipDuplicates !== false
+            ? cardTapOf(
+                {
+                  captureId: row.id,
+                  capturedAt: row.capturedAt,
+                  ...row.selectedAmount,
+                  accountId: account.id,
+                  note: row.ai.note ?? notificationNote(row),
+                  sourceLabel: stored.sourceLabel ?? row.sourceLabel,
+                },
+                row.ai.reason === 'own_transfer',
+              )
+            : null;
+        if (tap) {
+          await skipDuplicate(row, row.selectedAmount, account.id, tap.captureId);
+          summary.duplicates++;
+          continue;
+        }
         open.set(row.id, {
           captureId: row.id,
           sourceKey: transferSourceOf(stored),
@@ -738,22 +824,23 @@ export function applyNotificationAiResults(
       const note = result.note?.trim() || notificationNote(entry);
       const near = loggedNotificationsNear(entry.capturedAt, halfOf);
       const skipsDuplicates = live.paymentAlertPrefs?.aiReview.skipDuplicates !== false;
+      const sourceLabel = stored.sourceLabel ?? entry.sourceLabel;
       // An own transfer that names no one could match any payment of its amount,
       // and would then vanish: it is only checked against transfer halves.
-      const namedHalf = !ownHalf || !!result.note?.trim();
+      const namedHalf = !ownHalf || !!merchantOf({ note, sourceLabel });
       const cardTap =
-        skipsDuplicates && namedHalf && type === 'expense'
-          ? findCardPaymentMatch(
+        skipsDuplicates && type === 'expense'
+          ? cardTapOf(
               {
                 captureId: entry.id,
                 capturedAt: entry.capturedAt,
                 amount: amount.amount,
                 currency: amount.currency,
                 accountId: account.id,
-                merchant: note === (stored.sourceLabel ?? entry.sourceLabel) ? null : note,
+                note,
+                sourceLabel,
               },
-              cardTapsNear(entry.capturedAt),
-              { incomingIs: 'notification' },
+              !!ownHalf,
             )
           : null;
       const twin = !skipsDuplicates
@@ -763,7 +850,7 @@ export function applyNotificationAiResults(
             {
               captureId: entry.id,
               sourceKey: stored.sourceKey,
-              sourceLabel: stored.sourceLabel ?? entry.sourceLabel,
+              sourceLabel,
               capturedAt: entry.capturedAt,
               dedupeKey: stored.dedupeKey,
               nativeKey: stored.nativeKey,
@@ -772,27 +859,14 @@ export function applyNotificationAiResults(
               currency: amount.currency,
               accountId: account.id,
               note,
+              ownTransfer: !!ownHalf,
             },
             // A type the user has not set to log is only checked against
             // transfer halves; any other repeat stays theirs to decide.
             logsType && namedHalf ? near.twins : near.transferTwins,
           ));
       if (twin) {
-        // Shown under "Sorted for you" as a duplicate; Undo brings it back to review.
-        paymentAlertCapturesRepository.update(entry.id, {
-          status: 'duplicate',
-          reason: 'duplicate',
-          duplicateOf: twin.captureId,
-          title: null,
-          body: null,
-        });
-        await save({
-          ...entry,
-          result: 'none',
-          selectedAmount: amount,
-          accountId: account.id,
-          ai: { decision: 'ignore', reason: 'duplicate', applied: true, seen: false, reviewedAt },
-        });
+        await skipDuplicate(entry, amount, account.id, twin.captureId);
         summary.duplicates++;
         continue;
       }
@@ -919,6 +993,7 @@ export function applyNotificationAiResults(
             pairedAt: reviewedAt,
             note,
             otherCategoryId,
+            ...(other?.ai?.reason === 'own_transfer' ? { otherOwnTransfer: true } : {}),
           },
           ai: { decision: type, ...ownReason, applied: true, seen: false, reviewedAt },
         });
@@ -934,6 +1009,7 @@ export function applyNotificationAiResults(
               pairedAt: reviewedAt,
               note: otherNote,
               otherCategoryId: categoryId,
+              ...(ownHalf ? { otherOwnTransfer: true } : {}),
             },
             // Back under "Sorted for you", beside the half that completed it.
             ...(other.ai ? { ai: { ...other.ai, applied: true, seen: false, reviewedAt } } : {}),
@@ -1034,6 +1110,7 @@ export function undoNotificationAiReview(
     // (incomes not set to log) was never the user's to keep alone.
     const logTypes = deps.getCurrent().paymentAlertPrefs?.aiReview.logTypes;
     const keepPartner =
+      !entry.transfer?.otherOwnTransfer &&
       (logTypes === undefined || logTypes === 'both' || logTypes === partnerType) &&
       partnerLinked &&
       !partnerEntry &&

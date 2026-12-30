@@ -943,6 +943,76 @@ describe('applyNotificationAiResults: wallet top-ups AI calls an own transfer', 
     });
   });
 
+  it.each(['MAE', '-'])('nor when the name AI gave is only %s', async (note) => {
+    sentAlert();
+    await apply([{ ...SENT, note: 'IKEA' }]);
+    notification('topup', {
+      sourceKey: MAE,
+      label: 'MAE',
+      accountId: 'maybank',
+      at: '2026-12-16T09:04:00.000Z',
+      text: 'RM250.00 wallet reload.',
+    });
+    expect(await apply([{ ...OUT, id: 'topup', note }])).toMatchObject({ duplicates: 0, kept: 1 });
+  });
+
+  it('does not hide real payments of the same amount after an unnamed top-up', async () => {
+    sentAlert();
+    receivedAlert();
+    await apply([{ ...OUT, note: '' }, IN]);
+    const at = '2026-12-16T09:05:00.000Z';
+    notification('shop', {
+      sourceKey: MAE,
+      label: 'MAE',
+      accountId: 'maybank',
+      at,
+      text: 'RM250.00 at UNIQLO',
+    });
+    notification('alice', {
+      sourceKey: OCTO,
+      label: 'CIMB OCTO',
+      accountId: 'cimb',
+      at,
+      text: 'RM250.00 from ALICE TAN',
+    });
+    expect(await apply([{ ...SENT, id: 'shop', note: 'UNIQLO' }])).toMatchObject({
+      expense: 1,
+      duplicates: 0,
+    });
+    expect(await apply([{ ...RECEIVED, id: 'alice', note: 'ALICE TAN' }], 'income')).toMatchObject({
+      duplicates: 0,
+    });
+  });
+
+  it.each([
+    ['sent', 'received'],
+    ['received', 'sent'],
+  ])('undo never leaves %s logged alone once it left history', async (gone, left) => {
+    sentAlert();
+    receivedAlert();
+    await apply([OUT, IN]);
+    history.delete(gone);
+    await undoNotificationAiReview(left, { ...deps(), deleteTransaction });
+    expect(transactions.size).toBe(0);
+    expect(history.get(left)).toMatchObject({ result: 'pending' });
+  });
+
+  it.each<[NotificationAiLogTypes]>([['none'], ['income'], ['both']])(
+    'pairs with %s set to log',
+    async (logTypes) => {
+      sentAlert();
+      receivedAlert();
+      expect(await apply([OUT, IN], logTypes)).toMatchObject({ transfers: 1, kept: 0 });
+    },
+  );
+
+  it.each([null, 'wise'])('waits for the user in account %s', async (accountId) => {
+    sentAlert();
+    receivedAlert({ accountId });
+    expect(await apply([OUT, IN])).toMatchObject({ transfers: 0, kept: 2, ignored: 0 });
+    expect(transactions.size).toBe(0);
+  });
+
   it('skips the bank announcing a top-up twice once it is a transfer', async () => {
     sentAlert();
     receivedAlert();

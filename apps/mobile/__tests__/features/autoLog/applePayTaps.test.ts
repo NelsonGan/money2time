@@ -354,6 +354,79 @@ describe('a card purchase the bank also notifies about', () => {
   });
 });
 
+describe('a wallet topped up with a card tap', () => {
+  const live = (): NotificationReviewDeps => ({
+    ...deps(),
+    getCurrent: () => ({
+      ...deps().getCurrent(),
+      accounts: [...accounts, account({ id: 'tng', name: 'TnG' })],
+      saveTransactionEdit: async (id, input) => !!Object.assign(transactions.get(id)!, input),
+    }),
+  });
+  const own = (id: string, direction: 'out' | 'in', note = '') =>
+    applyNotificationAiResults(
+      [
+        {
+          id,
+          decision: 'ignore',
+          reason: 'own_transfer',
+          direction,
+          amount: 22,
+          currency: 'MYR',
+          note,
+        },
+      ],
+      'expense',
+      live(),
+    );
+  const bank = (minute: number) => notify('bank', minute, 'RM22.00 charged at TNG-EWALLET');
+  const wallet = (minute: number) => {
+    notify('wallet', minute, "Reloaded RM22.00 to your Touch 'n Go eWallet");
+    history.get('wallet')!.accountId = 'tng';
+  };
+  const topUp = () => tap('1', 0, { accountId: 'maybank', merchant: "Touch 'n Go" });
+  const types = () => [...transactions.values()].map((saved) => saved.type);
+
+  it('logs once when the bank is reviewed before the tap', async () => {
+    bank(1);
+    expect(await own('bank', 'out', 'TNG-EWALLET')).toMatchObject({ kept: 1 });
+    expect(topUp().action).toBe('log');
+    wallet(2);
+    expect(await own('wallet', 'in')).toMatchObject({ transfers: 0, duplicates: 1, kept: 1 });
+    expect(types()).toEqual(['expense']);
+    expect(captures.get('bank')).toMatchObject({
+      status: 'duplicate',
+      duplicateOf: 'apple_pay-1',
+    });
+  });
+
+  it('logs once when the tap comes first and the bank names no one', async () => {
+    topUp();
+    bank(1);
+    expect(await own('bank', 'out')).toMatchObject({ duplicates: 1, kept: 0 });
+    wallet(2);
+    expect(await own('wallet', 'in')).toMatchObject({ transfers: 0, kept: 1 });
+    expect(types()).toEqual(['expense']);
+  });
+
+  it('keeps an unnamed top-up apart from a tap minutes earlier', async () => {
+    tap('1', 0, { accountId: 'maybank' });
+    bank(8);
+    expect(await own('bank', 'out')).toMatchObject({ duplicates: 0, kept: 1 });
+  });
+
+  it('skips a tap whose two notifications are already a transfer', async () => {
+    bank(1);
+    wallet(2);
+    await own('bank', 'out', 'TNG-EWALLET');
+    expect(await own('wallet', 'in')).toMatchObject({ transfers: 1 });
+    expect(topUp()).toMatchObject({ action: 'skip', loggedAccountId: 'maybank', edit: null });
+    expect(types()).toEqual(['transfer']);
+    // A shop neither notification names is another payment.
+    expect(tap('2', 3, { accountId: 'maybank' }).action).toBe('log');
+  });
+});
+
 describe('settleNotificationsOfCardTaps', () => {
   it('settles a waiting notification for a logged tap, and Undo keeps it waiting', async () => {
     notify('alert', 1);
