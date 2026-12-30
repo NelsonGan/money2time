@@ -65,7 +65,9 @@
       "privacy": "Política de privacidad",
       "dataDeletion": "Eliminación de datos",
       "terms": "Términos de uso",
-      "copyright": "© {year} Money2Time. Todos los derechos reservados.",
+      "copyright": "© {year} {company}. Todos los derechos reservados.",
+      "madeBy": "Creado por",
+      "alsoByUs": "También hacemos",
       "costInHours": "Precio en horas",
       "tutorials": "Tutoriales",
       "dashboard": "Panel web",
@@ -274,7 +276,7 @@
   },
   "privacy": {
     "title": "Política de privacidad",
-    "lastUpdated": "Última actualización: 16 de diciembre de 2026",
+    "lastUpdated": "Última actualización: 30 de diciembre de 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -284,7 +286,7 @@
       {
         "title": "Resumen",
         "paragraphs": [
-          "Money2Time (la App) es una app de finanzas personales que convierte tus gastos en equivalentes de tiempo según tu salario por hora. La gestiona el equipo de Money2Time (nosotros). Esta política explica qué datos recopilan la App, money2time.com, el Panel web (app.money2time.com) y los álbumes compartidos en la web (group.money2time.com), cómo se usan, almacenan y comparten, y tus opciones y derechos respecto de esos datos.",
+          "Money2Time (la App) es una app de finanzas personales que convierte tus gastos en equivalentes de tiempo según tu salario por hora. La gestiona HelloTinkers PLT 202604003425 (LLP0048678-LGN) (nosotros), registrada en Malasia. Esta política explica qué datos recopilan la App, money2time.com, el Panel web (app.money2time.com) y los álbumes compartidos en la web (group.money2time.com), cómo se usan, almacenan y comparten, y tus opciones y derechos respecto de esos datos.",
           "No vendemos tus datos personales ni financieros, y no mostramos anuncios. La única forma en que usamos datos con fines publicitarios es para medir nuestros propios anuncios en Facebook, Instagram y TikTok, como se describe más abajo en Medición de anuncios, y eso nunca incluye las transacciones ni otros registros financieros que guardas en la App."
         ]
       },
@@ -587,13 +589,13 @@
   },
   "terms": {
     "title": "Términos de uso",
-    "lastUpdated": "Última actualización: 28 de diciembre de 2026",
+    "lastUpdated": "Última actualización: 30 de diciembre de 2026",
     "privacyPolicyLabel": "Política de privacidad",
     "sections": [
       {
         "title": "Resumen",
         "paragraphs": [
-          "Estos Términos de uso (Términos) rigen tu uso de la aplicación móvil Money2Time (la App), desarrollada y operada por Nelson Gan. Al descargar o usar la App, aceptas quedar sujeto a estos Términos. Si no estás de acuerdo, no uses la App."
+          "Estos Términos de uso (Términos) rigen tu uso de la aplicación móvil Money2Time (la App), desarrollada y operada por HelloTinkers PLT 202604003425 (LLP0048678-LGN). Al descargar o usar la App, aceptas quedar sujeto a estos Términos. Si no estás de acuerdo, no uses la App."
         ]
       },
       {
@@ -683,7 +685,7 @@
       {
         "title": "7. Propiedad intelectual",
         "paragraphs": [
-          "La App, incluido su diseño, código, gráficos y contenido, es propiedad de Nelson Gan y está protegida por derechos de autor y otras leyes de propiedad intelectual. Estos Términos no te conceden ningún derecho a usar nuestras marcas comerciales, logotipos ni elementos de marca.",
+          "La App, incluido su diseño, código, gráficos y contenido, es propiedad de HelloTinkers PLT y está protegida por derechos de autor y otras leyes de propiedad intelectual. Estos Términos no te conceden ningún derecho a usar nuestras marcas comerciales, logotipos ni elementos de marca.",
           "Tus datos financieros te pertenecen. Al usar la App, no nos concedes ningún derecho sobre tus datos personales."
         ]
       },

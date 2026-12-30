@@ -65,7 +65,9 @@
       "privacy": "隐私政策",
       "dataDeletion": "删除数据",
       "terms": "使用条款",
-      "copyright": "© {year} Money2Time。保留所有权利。",
+      "copyright": "© {year} {company}。保留所有权利。",
+      "madeBy": "制作方",
+      "alsoByUs": "我们的其他应用",
       "costInHours": "用小时看价格",
       "tutorials": "使用教程",
       "dashboard": "网页看板",
@@ -274,7 +276,7 @@
   },
   "privacy": {
     "title": "隐私政策",
-    "lastUpdated": "最后更新：2026 年 12 月 16 日",
+    "lastUpdated": "最后更新：2026 年 12 月 30 日",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -284,7 +286,7 @@
       {
         "title": "概览",
         "paragraphs": [
-          "Money2Time（以下简称“本应用”）是一款个人理财应用，会根据你的时薪把消费换算成时间。本应用由 Money2Time 团队（以下简称“我们”）运营。本政策说明本应用、money2time.com、网页仪表盘（app.money2time.com）以及网页版共享相册（group.money2time.com）会收集哪些数据，这些数据如何被使用、存储和共享，以及你对这些数据拥有的选择和权利。",
+          "Money2Time（以下简称“本应用”）是一款个人理财应用，会根据你的时薪把消费换算成时间。本应用由在马来西亚注册的 HelloTinkers PLT 202604003425 (LLP0048678-LGN)（以下简称“我们”）运营。本政策说明本应用、money2time.com、网页仪表盘（app.money2time.com）以及网页版共享相册（group.money2time.com）会收集哪些数据，这些数据如何被使用、存储和共享，以及你对这些数据拥有的选择和权利。",
           "我们不会出售你的个人数据或财务数据，也不展示广告。我们将数据用于广告的唯一方式，是衡量我们自己在 Facebook、Instagram 和 TikTok 上投放的广告的效果（详见下文“广告效果衡量”），且绝不涉及你在本应用中记录的交易或其他财务记录。"
         ]
       },
@@ -587,13 +589,13 @@
   },
   "terms": {
     "title": "使用条款",
-    "lastUpdated": "最后更新：2026 年 12 月 28 日",
+    "lastUpdated": "最后更新：2026 年 12 月 30 日",
     "privacyPolicyLabel": "隐私政策",
     "sections": [
       {
         "title": "概览",
         "paragraphs": [
-          "本使用条款（以下简称“条款”）适用于你对 Money2Time 移动应用（以下简称“本应用”）的使用。本应用由 Nelson Gan 开发和运营。下载或使用本应用，即表示你同意受本条款约束。如果你不同意，请不要使用本应用。"
+          "本使用条款（以下简称“条款”）适用于你对 Money2Time 移动应用（以下简称“本应用”）的使用。本应用由 HelloTinkers PLT 202604003425 (LLP0048678-LGN) 开发和运营。下载或使用本应用，即表示你同意受本条款约束。如果你不同意，请不要使用本应用。"
         ]
       },
       {
@@ -683,7 +685,7 @@
       {
         "title": "7. 知识产权",
         "paragraphs": [
-          "本应用，包括其设计、代码、图形和内容，归 Nelson Gan 所有，并受版权和其他知识产权法律保护。本条款不会授予你使用我们的商标、标志或品牌元素的权利。",
+          "本应用，包括其设计、代码、图形和内容，归 HelloTinkers PLT 所有，并受版权和其他知识产权法律保护。本条款不会授予你使用我们的商标、标志或品牌元素的权利。",
           "你的财务数据属于你。使用本应用不会授予我们对你个人数据的任何权利。"
         ]
       },

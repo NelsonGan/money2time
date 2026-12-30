@@ -177,6 +177,7 @@ export default defineConfig({
       'assets/app-icons/',
       'assets/ios/',
       'assets/splash.png',
+      'assets/studio/splash.png',
     ],
   },
 });

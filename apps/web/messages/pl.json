@@ -65,7 +65,9 @@
       "privacy": "Polityka prywatności",
       "dataDeletion": "Usuwanie danych",
       "terms": "Warunki korzystania",
-      "copyright": "© {year} Money2Time. Wszelkie prawa zastrzeżone.",
+      "copyright": "© {year} {company}. Wszelkie prawa zastrzeżone.",
+      "madeBy": "Twórcy:",
+      "alsoByUs": "Nasze inne aplikacje",
       "costInHours": "Cena w godzinach",
       "tutorials": "Poradniki",
       "dashboard": "Panel WWW",
@@ -274,7 +276,7 @@
   },
   "privacy": {
     "title": "Polityka prywatności",
-    "lastUpdated": "Ostatnia aktualizacja: 16 grudnia 2026 r.",
+    "lastUpdated": "Ostatnia aktualizacja: 30 grudnia 2026 r.",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -284,7 +286,7 @@
       {
         "title": "Przegląd",
         "paragraphs": [
-          "Money2Time (Aplikacja) to aplikacja do finansów osobistych, która przelicza Twoje wydatki na ekwiwalent czasu na podstawie Twojej stawki godzinowej. Prowadzi ją zespół Money2Time (my, nas). Niniejsza polityka wyjaśnia, jakie dane zbierają Aplikacja, money2time.com, Panel webowy (app.money2time.com) i udostępnione albumy w sieci (group.money2time.com), jak są one wykorzystywane, przechowywane i udostępniane oraz jakie masz wybory i prawa w odniesieniu do tych danych.",
+          "Money2Time (Aplikacja) to aplikacja do finansów osobistych, która przelicza Twoje wydatki na ekwiwalent czasu na podstawie Twojej stawki godzinowej. Prowadzi ją HelloTinkers PLT 202604003425 (LLP0048678-LGN) (my, nas), podmiot zarejestrowany w Malezji. Niniejsza polityka wyjaśnia, jakie dane zbierają Aplikacja, money2time.com, Panel webowy (app.money2time.com) i udostępnione albumy w sieci (group.money2time.com), jak są one wykorzystywane, przechowywane i udostępniane oraz jakie masz wybory i prawa w odniesieniu do tych danych.",
           "Nie sprzedajemy Twoich danych osobowych ani finansowych i nie wyświetlamy reklam. Jedynym sposobem, w jaki wykorzystujemy dane do celów reklamowych, jest pomiar naszych własnych reklam na Facebooku, Instagramie i TikToku, opisany poniżej w części Pomiar reklam, i nigdy nie obejmuje on transakcji ani innych danych finansowych, które przechowujesz w Aplikacji."
         ]
       },
@@ -587,13 +589,13 @@
   },
   "terms": {
     "title": "Warunki korzystania",
-    "lastUpdated": "Ostatnia aktualizacja: 28 grudnia 2026 r.",
+    "lastUpdated": "Ostatnia aktualizacja: 30 grudnia 2026 r.",
     "privacyPolicyLabel": "Polityka prywatności",
     "sections": [
       {
         "title": "Przegląd",
         "paragraphs": [
-          "Niniejsze Warunki korzystania (Warunki) regulują korzystanie z aplikacji mobilnej Money2Time (Aplikacja), opracowanej i obsługiwanej przez Nelsona Gana. Pobierając Aplikację lub korzystając z niej, zgadzasz się przestrzegać niniejszych Warunków. Jeśli się nie zgadzasz, nie korzystaj z Aplikacji."
+          "Niniejsze Warunki korzystania (Warunki) regulują korzystanie z aplikacji mobilnej Money2Time (Aplikacja), opracowanej i obsługiwanej przez HelloTinkers PLT 202604003425 (LLP0048678-LGN). Pobierając Aplikację lub korzystając z niej, zgadzasz się przestrzegać niniejszych Warunków. Jeśli się nie zgadzasz, nie korzystaj z Aplikacji."
         ]
       },
       {
@@ -683,7 +685,7 @@
       {
         "title": "7. Własność intelektualna",
         "paragraphs": [
-          "Aplikacja, w tym jej projekt, kod, grafiki i treści, należy do Nelsona Gana i jest chroniona prawem autorskim oraz innymi przepisami dotyczącymi własności intelektualnej. Niniejsze Warunki nie przyznają Ci żadnych praw do używania naszych znaków towarowych, logo ani elementów marki.",
+          "Aplikacja, w tym jej projekt, kod, grafiki i treści, należy do HelloTinkers PLT i jest chroniona prawem autorskim oraz innymi przepisami dotyczącymi własności intelektualnej. Niniejsze Warunki nie przyznają Ci żadnych praw do używania naszych znaków towarowych, logo ani elementów marki.",
           "Twoje dane finansowe należą do Ciebie. Korzystając z Aplikacji, nie przyznajesz nam żadnych praw do swoich danych osobowych."
         ]
       },

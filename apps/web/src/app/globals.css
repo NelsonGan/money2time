@@ -166,6 +166,80 @@ html {
   animation: indeterminate 1.4s ease-in-out infinite;
 }
 
+/* The studio's other apps, in the footer: a stack of icons, each ringed in the page's
+   colour, that a pointer or the keyboard spreads to show the names. The names stay in the
+   page for a screen reader. Only where the spread row still fits on one line, at any text
+   size: wrapping would take it from under the pointer. Elsewhere it is always spread. */
+.studio-apps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+}
+
+.studio-apps a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.studio-apps b {
+  font-weight: inherit;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .studio-apps > span {
+    flex-basis: 100%;
+  }
+}
+
+@media (hover: hover) and (min-width: 54em) {
+  .studio-apps {
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+
+  .studio-apps > span {
+    margin-right: 14px;
+  }
+
+  .studio-apps a {
+    gap: 0;
+    transition:
+      margin 0.25s ease-out,
+      opacity 0.15s;
+  }
+
+  .studio-apps img {
+    box-shadow: 0 0 0 3px var(--background);
+  }
+
+  .studio-apps b {
+    max-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition:
+      max-width 0.25s ease-out,
+      margin 0.25s ease-out,
+      opacity 0.2s;
+  }
+
+  .studio-apps:not(:hover, :focus-within) a + a {
+    margin-left: -6px;
+  }
+
+  .studio-apps:is(:hover, :focus-within) a + a {
+    margin-left: 18px;
+  }
+
+  .studio-apps:is(:hover, :focus-within) b {
+    max-width: 10em;
+    margin-left: 8px;
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -179,5 +253,9 @@ html {
 
   .card-lift:hover {
     transform: none;
+  }
+
+  .studio-apps :is(a, b) {
+    transition: none;
   }
 }

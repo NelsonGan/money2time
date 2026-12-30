@@ -1,7 +1,7 @@
 {
   "ios": {
     "engine": "hot-updater/interface@1",
-    "hash": "7c02e17cdcdaf393428e0ab01d2a8af7125c38199bfc2ce9670ef1e9dba64c51",
+    "hash": "b446154bf8484427ef9d0c7062afec866aa3a31d72b89d5fae49eb806f3286db",
     "sources": [
       {
         "type": "contents",
@@ -615,7 +615,7 @@
         "type": "file",
         "filePath": "app.json",
         "reasons": ["extra-source"],
-        "hash": "8df1a5647b78f3dd25639f12fbab8ea1af1ad2f122ff5141141a4cdf3aedadde"
+        "hash": "c836b8c9f69fa01e99e9f20b122f9df6e1dd222f32672a29931461c34a9cc6f2"
       },
       {
         "type": "file",
@@ -1171,6 +1171,12 @@
       },
       {
         "type": "file",
+        "filePath": "assets/studio/splash.png",
+        "reasons": ["extra-source"],
+        "hash": "dd61485913bb117c613e2bd583796a992fb019de2aee76eace543de8e75d985a"
+      },
+      {
+        "type": "file",
         "filePath": "assets/subscription-logos/global/duolingo.png",
         "reasons": ["extra-source"],
         "hash": "99822e33037dcc7f057eb7d28b16f0bf22cbcac0dc8ede8976d72d90b00b69b0"
@@ -1549,6 +1555,12 @@
       },
       {
         "type": "file",
+        "filePath": "plugins/withMadeBy.js",
+        "reasons": ["extra-source"],
+        "hash": "a4123dcaacfa71c6657abfe1e98e2e8f3288fb3581a120c6cdbe772190d8c3d2"
+      },
+      {
+        "type": "file",
         "filePath": "plugins/withMetaAppEvents.js",
         "reasons": ["extra-source"],
         "hash": "7e8846535922c50e273f851d2e74569b17013c962993a91c2df111d898b6e86b"
@@ -1593,7 +1605,7 @@
   },
   "android": {
     "engine": "hot-updater/interface@1",
-    "hash": "33bd24f9d4babab540aef0839d61c41ffcf723669fbd6c266a430415aec4f0ac",
+    "hash": "c76fdb8afd9690ffb56013ed1981476161e6397c34d6b9cbfd20a5f43d699f37",
     "sources": [
       {
         "type": "contents",
@@ -2186,7 +2198,7 @@
         "type": "file",
         "filePath": "app.json",
         "reasons": ["extra-source"],
-        "hash": "8df1a5647b78f3dd25639f12fbab8ea1af1ad2f122ff5141141a4cdf3aedadde"
+        "hash": "c836b8c9f69fa01e99e9f20b122f9df6e1dd222f32672a29931461c34a9cc6f2"
       },
       {
         "type": "file",
@@ -2742,6 +2754,12 @@
       },
       {
         "type": "file",
+        "filePath": "assets/studio/splash.png",
+        "reasons": ["extra-source"],
+        "hash": "dd61485913bb117c613e2bd583796a992fb019de2aee76eace543de8e75d985a"
+      },
+      {
+        "type": "file",
         "filePath": "assets/subscription-logos/global/duolingo.png",
         "reasons": ["extra-source"],
         "hash": "99822e33037dcc7f057eb7d28b16f0bf22cbcac0dc8ede8976d72d90b00b69b0"
@@ -3108,6 +3126,12 @@
       },
       {
         "type": "file",
+        "filePath": "plugins/withMadeBy.js",
+        "reasons": ["extra-source"],
+        "hash": "a4123dcaacfa71c6657abfe1e98e2e8f3288fb3581a120c6cdbe772190d8c3d2"
+      },
+      {
+        "type": "file",
         "filePath": "plugins/withMetaAppEvents.js",
         "reasons": ["extra-source"],
         "hash": "7e8846535922c50e273f851d2e74569b17013c962993a91c2df111d898b6e86b"
@@ -3193,6 +3217,7 @@
       "assets/app-icons/",
       "assets/ios/",
       "assets/splash.png",
+      "assets/studio/splash.png",
       "./keys/hot-updater-public-key.pem"
     ]
   }

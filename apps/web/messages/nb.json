@@ -65,7 +65,9 @@
       "privacy": "Personvernerklæring",
       "dataDeletion": "Sletting av data",
       "terms": "Bruksvilkår",
-      "copyright": "© {year} Money2Time. Alle rettigheter forbeholdt.",
+      "copyright": "© {year} {company}. Alle rettigheter forbeholdt.",
+      "madeBy": "Laget av",
+      "alsoByUs": "Også fra oss",
       "costInHours": "Pris i timer",
       "tutorials": "Veiledninger",
       "dashboard": "Nettdashbord",
@@ -274,7 +276,7 @@
   },
   "privacy": {
     "title": "Personvernerklæring",
-    "lastUpdated": "Sist oppdatert: 16. desember 2026",
+    "lastUpdated": "Sist oppdatert: 30. desember 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -284,7 +286,7 @@
       {
         "title": "Oversikt",
         "paragraphs": [
-          "Money2Time (appen) er en app for personlig økonomi som gjør forbruket ditt om til tidsekvivalenter basert på timelønnen din. Den drives av Money2Time-teamet (vi, oss). Denne erklæringen forklarer hvilke data appen, money2time.com, Web-dashbordet (app.money2time.com) og delte album på nettet (group.money2time.com) samler inn, hvordan de brukes, lagres og deles, og hvilke valg og rettigheter du har knyttet til disse dataene.",
+          "Money2Time (appen) er en app for personlig økonomi som gjør forbruket ditt om til tidsekvivalenter basert på timelønnen din. Den drives av HelloTinkers PLT 202604003425 (LLP0048678-LGN) (vi, oss), registrert i Malaysia. Denne erklæringen forklarer hvilke data appen, money2time.com, Web-dashbordet (app.money2time.com) og delte album på nettet (group.money2time.com) samler inn, hvordan de brukes, lagres og deles, og hvilke valg og rettigheter du har knyttet til disse dataene.",
           "Vi selger ikke dine personlige eller økonomiske data, og vi viser ikke annonser. Den eneste måten vi bruker data til annonsering på, er å måle våre egne annonser på Facebook, Instagram og TikTok, som beskrevet under Annonsemåling nedenfor, og det omfatter aldri transaksjonene eller andre økonomiske opplysninger du registrerer i appen."
         ]
       },
@@ -587,13 +589,13 @@
   },
   "terms": {
     "title": "Bruksvilkår",
-    "lastUpdated": "Sist oppdatert: 28. desember 2026",
+    "lastUpdated": "Sist oppdatert: 30. desember 2026",
     "privacyPolicyLabel": "Personvernerklæring",
     "sections": [
       {
         "title": "Oversikt",
         "paragraphs": [
-          "Disse bruksvilkårene (vilkårene) regulerer din bruk av Money2Time-mobilappen (appen), utviklet og drevet av Nelson Gan. Ved å laste ned eller bruke appen samtykker du i å være bundet av disse vilkårene. Hvis du ikke samtykker, skal du ikke bruke appen."
+          "Disse bruksvilkårene (vilkårene) regulerer din bruk av Money2Time-mobilappen (appen), utviklet og drevet av HelloTinkers PLT 202604003425 (LLP0048678-LGN). Ved å laste ned eller bruke appen samtykker du i å være bundet av disse vilkårene. Hvis du ikke samtykker, skal du ikke bruke appen."
         ]
       },
       {
@@ -683,7 +685,7 @@
       {
         "title": "7. Immaterielle rettigheter",
         "paragraphs": [
-          "Appen, inkludert design, kode, grafikk og innhold, eies av Nelson Gan og er beskyttet av opphavsrett og andre lover om immaterielle rettigheter. Disse vilkårene gir deg ingen rettigheter til å bruke våre varemerker, logoer eller merkeelementer.",
+          "Appen, inkludert design, kode, grafikk og innhold, eies av HelloTinkers PLT og er beskyttet av opphavsrett og andre lover om immaterielle rettigheter. Disse vilkårene gir deg ingen rettigheter til å bruke våre varemerker, logoer eller merkeelementer.",
           "Dine økonomiske data tilhører deg. Ved å bruke appen gir du oss ingen rettigheter til dine personopplysninger."
         ]
       },

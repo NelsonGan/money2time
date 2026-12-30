@@ -65,7 +65,9 @@
       "privacy": "Politique de confidentialité",
       "dataDeletion": "Suppression des données",
       "terms": "Conditions d'utilisation",
-      "copyright": "© {year} Money2Time. Tous droits réservés.",
+      "copyright": "© {year} {company}. Tous droits réservés.",
+      "madeBy": "Créé par",
+      "alsoByUs": "Aussi par nous",
       "costInHours": "Prix en heures",
       "tutorials": "Tutoriels",
       "dashboard": "Tableau de bord web",
@@ -274,7 +276,7 @@
   },
   "privacy": {
     "title": "Politique de confidentialité",
-    "lastUpdated": "Dernière mise à jour : 16 décembre 2026",
+    "lastUpdated": "Dernière mise à jour : 30 décembre 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -284,7 +286,7 @@
       {
         "title": "Vue d'ensemble",
         "paragraphs": [
-          "Money2Time (l'App) est une app de finances personnelles qui convertit vos dépenses en équivalents de temps selon votre salaire horaire. Elle est exploitée par l'équipe Money2Time (nous). Cette politique explique quelles données l'App, money2time.com, le Tableau de bord web (app.money2time.com) et les albums partagés sur le web (group.money2time.com) collectent, comment elles sont utilisées, stockées et partagées, ainsi que vos choix et vos droits concernant ces données.",
+          "Money2Time (l'App) est une app de finances personnelles qui convertit vos dépenses en équivalents de temps selon votre salaire horaire. Elle est exploitée par HelloTinkers PLT 202604003425 (LLP0048678-LGN) (nous), immatriculée en Malaisie. Cette politique explique quelles données l'App, money2time.com, le Tableau de bord web (app.money2time.com) et les albums partagés sur le web (group.money2time.com) collectent, comment elles sont utilisées, stockées et partagées, ainsi que vos choix et vos droits concernant ces données.",
           "Nous ne vendons pas vos données personnelles ou financières, et nous n'affichons pas de publicités. La seule utilisation publicitaire que nous faisons des données consiste à mesurer nos propres publicités sur Facebook, Instagram et TikTok, comme décrit ci-dessous dans Mesure publicitaire, et elle n'inclut jamais les transactions ni les autres données financières que vous enregistrez dans l'App."
         ]
       },
@@ -587,13 +589,13 @@
   },
   "terms": {
     "title": "Conditions d'utilisation",
-    "lastUpdated": "Dernière mise à jour : 28 décembre 2026",
+    "lastUpdated": "Dernière mise à jour : 30 décembre 2026",
     "privacyPolicyLabel": "Politique de confidentialité",
     "sections": [
       {
         "title": "Vue d'ensemble",
         "paragraphs": [
-          "Les présentes Conditions d'utilisation (Conditions) régissent votre utilisation de l'application mobile Money2Time (l'App), développée et exploitée par Nelson Gan. En téléchargeant ou en utilisant l'App, vous acceptez d'être lié par ces Conditions. Si vous n'êtes pas d'accord, n'utilisez pas l'App."
+          "Les présentes Conditions d'utilisation (Conditions) régissent votre utilisation de l'application mobile Money2Time (l'App), développée et exploitée par HelloTinkers PLT 202604003425 (LLP0048678-LGN). En téléchargeant ou en utilisant l'App, vous acceptez d'être lié par ces Conditions. Si vous n'êtes pas d'accord, n'utilisez pas l'App."
         ]
       },
       {
@@ -683,7 +685,7 @@
       {
         "title": "7. Propriété intellectuelle",
         "paragraphs": [
-          "L'App, y compris sa conception, son code, ses graphismes et son contenu, appartient à Nelson Gan et est protégée par le droit d'auteur et les autres lois relatives à la propriété intellectuelle. Ces Conditions ne vous accordent aucun droit d'utiliser nos marques, logos ou éléments de marque.",
+          "L'App, y compris sa conception, son code, ses graphismes et son contenu, appartient à HelloTinkers PLT et est protégée par le droit d'auteur et les autres lois relatives à la propriété intellectuelle. Ces Conditions ne vous accordent aucun droit d'utiliser nos marques, logos ou éléments de marque.",
           "Vos données financières vous appartiennent. En utilisant l'App, vous ne nous accordez aucun droit sur vos données personnelles."
         ]
       },

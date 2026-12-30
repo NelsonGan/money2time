@@ -14,6 +14,7 @@ import { SettingsLedgeCard } from '~/components/ui/settings';
 import { APP_ICON_RADIUS, appIconById } from '~/constants/appIcons';
 import { useApp } from '~/context/AppContext';
 import { useResolvedTheme } from '~/context/ThemeContext';
+import { StudioCard } from '~/features/settings/components/StudioCard';
 import { UserIdRow } from '~/features/settings/components/UserIdRow';
 import { useAppVersionLabel } from '~/hooks/useAppVersionLabel';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -49,7 +50,7 @@ interface VersionScreenProps {
  * from the version pill at the bottom of Settings. Updates still download by
  * themselves (services/otaUpdates.native.ts); this page only shows them, and
  * lets the user restart into one that is ready instead of waiting for the next
- * launch.
+ * launch. The studio that makes the app signs it at the end.
  */
 export function VersionScreen({ onBack }: VersionScreenProps) {
   const { settings } = useApp();
@@ -82,6 +83,7 @@ export function VersionScreen({ onBack }: VersionScreenProps) {
       <SettingsRowGroup>
         <UserIdRow />
       </SettingsRowGroup>
+      <StudioCard />
     </SettingsRowsPage>
   );
 }

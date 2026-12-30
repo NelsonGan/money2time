@@ -65,7 +65,9 @@
       "privacy": "Dasar Privasi",
       "dataDeletion": "Pemadaman Data",
       "terms": "Terma Penggunaan",
-      "copyright": "© {year} Money2Time. Hak cipta terpelihara.",
+      "copyright": "© {year} {company}. Hak cipta terpelihara.",
+      "madeBy": "Dibuat oleh",
+      "alsoByUs": "Apl kami yang lain",
       "costInHours": "Harga dalam jam",
       "tutorials": "Tutorial",
       "dashboard": "Papan pemuka web",
@@ -274,7 +276,7 @@
   },
   "privacy": {
     "title": "Dasar Privasi",
-    "lastUpdated": "Kemas kini terakhir: 16 Disember 2026",
+    "lastUpdated": "Kemas kini terakhir: 30 Disember 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -284,7 +286,7 @@
       {
         "title": "Gambaran Keseluruhan",
         "paragraphs": [
-          "Money2Time (Aplikasi) ialah aplikasi kewangan peribadi yang menukar perbelanjaan anda kepada padanan masa berdasarkan gaji sejam anda. Aplikasi ini dikendalikan oleh pasukan Money2Time (kami). Dasar ini menerangkan data yang dikumpulkan oleh Aplikasi, money2time.com, Papan Pemuka Web (app.money2time.com) dan album dikongsi di web (group.money2time.com), cara data itu digunakan, disimpan dan dikongsi, serta pilihan dan hak anda berkaitan data tersebut.",
+          "Money2Time (Aplikasi) ialah aplikasi kewangan peribadi yang menukar perbelanjaan anda kepada padanan masa berdasarkan gaji sejam anda. Aplikasi ini dikendalikan oleh HelloTinkers PLT 202604003425 (LLP0048678-LGN) (kami), sebuah perkongsian liabiliti terhad yang berdaftar di Malaysia. Dasar ini menerangkan data yang dikumpulkan oleh Aplikasi, money2time.com, Papan Pemuka Web (app.money2time.com) dan album dikongsi di web (group.money2time.com), cara data itu digunakan, disimpan dan dikongsi, serta pilihan dan hak anda berkaitan data tersebut.",
           "Kami tidak menjual data peribadi atau kewangan anda, dan kami tidak memaparkan iklan. Satu-satunya cara kami menggunakan data untuk pengiklanan adalah untuk mengukur iklan kami sendiri di Facebook, Instagram dan TikTok, seperti yang diterangkan dalam Pengukuran Iklan di bawah, dan ini tidak pernah termasuk transaksi atau rekod kewangan lain yang anda simpan dalam Aplikasi."
         ]
       },
@@ -587,13 +589,13 @@
   },
   "terms": {
     "title": "Terma Penggunaan",
-    "lastUpdated": "Kemas kini terakhir: 28 Disember 2026",
+    "lastUpdated": "Kemas kini terakhir: 30 Disember 2026",
     "privacyPolicyLabel": "Dasar Privasi",
     "sections": [
       {
         "title": "Gambaran Keseluruhan",
         "paragraphs": [
-          "Terma Penggunaan ini (Terma) mengawal penggunaan aplikasi mudah alih Money2Time (Aplikasi), yang dibangunkan dan dikendalikan oleh Nelson Gan. Dengan memuat turun atau menggunakan Aplikasi, anda bersetuju untuk terikat dengan Terma ini. Jika anda tidak bersetuju, jangan gunakan Aplikasi."
+          "Terma Penggunaan ini (Terma) mengawal penggunaan aplikasi mudah alih Money2Time (Aplikasi), yang dibangunkan dan dikendalikan oleh HelloTinkers PLT 202604003425 (LLP0048678-LGN). Dengan memuat turun atau menggunakan Aplikasi, anda bersetuju untuk terikat dengan Terma ini. Jika anda tidak bersetuju, jangan gunakan Aplikasi."
         ]
       },
       {
@@ -683,7 +685,7 @@
       {
         "title": "7. Harta Intelek",
         "paragraphs": [
-          "Aplikasi, termasuk reka bentuk, kod, grafik, dan kandungannya, dimiliki oleh Nelson Gan dan dilindungi oleh hak cipta serta undang-undang harta intelek lain. Terma ini tidak memberi anda sebarang hak untuk menggunakan tanda dagangan, logo, atau elemen jenama kami.",
+          "Aplikasi, termasuk reka bentuk, kod, grafik, dan kandungannya, dimiliki oleh HelloTinkers PLT dan dilindungi oleh hak cipta serta undang-undang harta intelek lain. Terma ini tidak memberi anda sebarang hak untuk menggunakan tanda dagangan, logo, atau elemen jenama kami.",
           "Data kewangan anda milik anda. Dengan menggunakan Aplikasi, anda tidak memberikan kami sebarang hak ke atas data peribadi anda."
         ]
       },
