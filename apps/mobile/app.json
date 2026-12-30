@@ -255,6 +255,12 @@
         }
       ],
       [
+        "./plugins/withMadeBy",
+        {
+          "image": "./assets/studio/splash.png"
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/splash.png",
