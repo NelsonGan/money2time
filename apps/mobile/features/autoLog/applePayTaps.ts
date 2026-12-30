@@ -28,7 +28,7 @@ import {
   CARD_PAYMENT_WINDOW,
   type CardPaymentRef,
   findCardPaymentMatch,
-  textNamesShop,
+  textHoldsShopName,
 } from './lib/dedupe';
 import { NOTIFICATION_PARSER_VERSION } from './lib/notification';
 
@@ -110,8 +110,8 @@ function loggedNotificationPayments(
         : undefined;
     if (saved && half) {
       const texts = [half.text, history.find((row) => row.id === half.transfer?.withId)?.text];
-      // Only on its name: a skipped tap has no Undo.
-      if (!texts.some((text) => !!text && textNamesShop(text, tapShop))) return [];
+      // Only on its whole name: a skipped tap has no Undo.
+      if (!texts.some((text) => !!text && textHoldsShopName(text, tapShop))) return [];
       return [
         {
           captureId: capture.id,

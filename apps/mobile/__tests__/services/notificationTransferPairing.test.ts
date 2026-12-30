@@ -956,6 +956,54 @@ describe('applyNotificationAiResults: wallet top-ups AI calls an own transfer', 
     expect(await apply([{ ...OUT, id: 'topup', note }])).toMatchObject({ duplicates: 0, kept: 1 });
   });
 
+  it.each([true, false])(
+    'settles both bank copies with one transfer (one batch: %s)',
+    async (batch) => {
+      sentAlert();
+      notification('copy', {
+        sourceKey: MAE,
+        label: 'MAE',
+        accountId: 'maybank',
+        at: '2026-12-16T09:00:30.000Z',
+        text: 'RM250.00 charged at TNG-EWALLET',
+      });
+      receivedAlert();
+      const COPY = { ...OUT, id: 'copy' };
+      if (batch) {
+        expect(await apply([OUT, COPY, IN])).toMatchObject({
+          transfers: 1,
+          kept: 0,
+          duplicates: 1,
+        });
+      } else {
+        expect(await apply([OUT, COPY])).toMatchObject({ kept: 2 });
+        expect(await apply([IN])).toMatchObject({ transfers: 1, kept: 0, duplicates: 1 });
+      }
+      expect(captures.get('sent')).toMatchObject({ status: 'duplicate', duplicateOf: 'copy' });
+      // A friend's money is an income, not the leftover copy's other half.
+      notification('alice', {
+        sourceKey: OCTO,
+        label: 'CIMB OCTO',
+        accountId: 'cimb',
+        at: '2026-12-16T09:05:00.000Z',
+        text: 'RM250.00 from ALICE TAN',
+      });
+      expect(await apply([{ ...RECEIVED, id: 'alice', note: 'ALICE TAN' }])).toMatchObject({
+        income: 1,
+        transfers: 0,
+      });
+    },
+  );
+
+  it('changes nothing once the history was cleared', async () => {
+    sentAlert();
+    await apply([OUT]);
+    const other = deps();
+    const summary = await apply([IN], 'expense', { ...other, generation: 1 });
+    expect(summary).toMatchObject({ transfers: 0, duplicates: 0 });
+    expect(captures.get('sent')).toMatchObject({ status: 'pending' });
+  });
+
   it('does not hide real payments of the same amount after an unnamed top-up', async () => {
     sentAlert();
     receivedAlert();

@@ -199,11 +199,22 @@ const UNSPACED_SCRIPT =
   /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}]/u;
 
 /** Whether a notification's text names the shop of a card tap. */
-export function textNamesShop(text: string, merchant: string | null): boolean {
+function textNamesShop(text: string, merchant: string | null): boolean {
   const brand = brandOf(merchant);
   if (!brand) return false;
   const words = normalizedName(text);
   return UNSPACED_SCRIPT.test(brand) ? words.includes(brand) : ` ${words} `.includes(` ${brand} `);
+}
+
+/**
+ * Whether a text holds a shop's whole name, not only its first word: "Auto
+ * Wash" is not in "Auto-reload of RM50 to your Touch 'n Go eWallet".
+ */
+export function textHoldsShopName(text: string, merchant: string | null): boolean {
+  const name = normalizedName(merchant);
+  if (name.length < 2) return false;
+  const words = normalizedName(text);
+  return UNSPACED_SCRIPT.test(name) ? words.includes(name) : ` ${words} `.includes(` ${name} `);
 }
 
 /**

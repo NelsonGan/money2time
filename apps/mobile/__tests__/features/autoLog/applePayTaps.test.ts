@@ -425,6 +425,19 @@ describe('a wallet topped up with a card tap', () => {
     // A shop neither notification names is another payment.
     expect(tap('2', 3, { accountId: 'maybank' }).action).toBe('log');
   });
+
+  it.each(['Touch Cafe', 'Auto Wash', 'Card Factory', 'You & Me Cafe'])(
+    'logs a tap at %s, which only shares a word with the notifications',
+    async (merchant) => {
+      notify('bank', 1, 'RM22.00 was charged to your card at TNG-EWALLET');
+      wallet(2);
+      history.get('wallet')!.text = "Auto-reload of RM22.00 to your Touch 'n Go eWallet";
+      await own('bank', 'out', 'TNG-EWALLET');
+      expect(await own('wallet', 'in')).toMatchObject({ transfers: 1 });
+      expect(tap('1', 5, { accountId: 'maybank', merchant }).action).toBe('log');
+      expect(types()).toEqual(['transfer', 'expense']);
+    },
+  );
 });
 
 describe('settleNotificationsOfCardTaps', () => {

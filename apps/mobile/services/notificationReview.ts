@@ -659,6 +659,7 @@ export function applyNotificationAiResults(
     if (pairing) {
       const live = deps.getCurrent();
       for (const row of rows) {
+        if (!isCurrent()) return summary;
         const decision = row.ai?.decision;
         if (
           row.result !== 'pending' ||
@@ -712,6 +713,45 @@ export function applyNotificationAiResults(
         });
       }
     }
+    // A bank may announce one transfer twice before its other half arrives. Once
+    // one copy is paired, the copies still waiting are done too: left open, the
+    // next payment of that amount would complete them as a second transfer.
+    const settleRepeats = async () => {
+      if (deps.getCurrent().paymentAlertPrefs?.aiReview.skipDuplicates === false) return;
+      for (const [id, side] of [...open]) {
+        if (!isCurrent()) return;
+        const row = latest.get(id);
+        const stored = paymentAlertCapturesRepository.getById(id);
+        if (!row || stored?.status !== 'pending') continue;
+        const twin = findLoggedNotificationTwin(
+          {
+            captureId: id,
+            sourceKey: stored.sourceKey,
+            sourceLabel: stored.sourceLabel ?? row.sourceLabel,
+            capturedAt: row.capturedAt,
+            dedupeKey: stored.dedupeKey,
+            nativeKey: stored.nativeKey,
+            type: side.type,
+            amount: side.amount,
+            currency: side.currency,
+            accountId: side.accountId,
+            note: row.ai?.note ?? notificationNote(row),
+            ownTransfer: row.ai?.reason === 'own_transfer',
+          },
+          loggedNotificationsNear(row.capturedAt, halfOf).transferTwins,
+        );
+        if (!twin) continue;
+        open.delete(id);
+        if (keptNow.delete(id)) summary.kept--;
+        summary.duplicates++;
+        await skipDuplicate(
+          row,
+          { amount: side.amount, currency: side.currency },
+          side.accountId,
+          twin.captureId,
+        );
+      }
+    };
     // Oldest first, so of two alerts for one payment in this batch the first is
     // the one logged. Across batches (sent newest first) the later one may be.
     const capturedAt = new Map(rows.map((row) => [row.id, Date.parse(row.capturedAt)]));
@@ -1016,6 +1056,7 @@ export function applyNotificationAiResults(
           });
         }
         summary.transfers++;
+        await settleRepeats();
         continue;
       }
       // A top-up alone is not spending: it waits for its other half, or the user.
