@@ -3092,6 +3092,74 @@ test('a calendar design the app no longer has reads as the one it shows instead'
   }
 });
 
+test('the order of the Items page can be read and changed', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  const table = 'settings';
+  const field = (await call('describe_data', { table })).fields.items_sort;
+  assert.deepEqual(field.choices, ['date', 'custom']);
+
+  const change = async (values: object) => {
+    const { rev } = (await call('read_rows', { table, fields: ['items_sort'] })).rows[0];
+    return call('write_changes', {
+      changes: [{ table, op: 'update', id: 'primary', rev, values }],
+    });
+  };
+  const { id } = await change({ items_sort: 'date' });
+  await call('confirm_changes', { id, decision: 'approve' });
+  assert.equal((await call('read_rows', { table })).rows[0].data.items_sort, 'date');
+  await assert.rejects(change({ items_sort: 'price' }), /Choose date, custom/);
+  await assert.rejects(change({ stay_on_money_page: 2 }), /Choose 0, 1/);
+});
+
+test('a new item goes on top, and does not read as dragged there', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  const add = async (...added: object[]) => {
+    const changes = added.map((values) => ({
+      table: 'items',
+      op: 'create',
+      values: {
+        name: 'Kettle',
+        purchase_price: 50,
+        currency: 'MYR',
+        purchase_date: '2026-12-01',
+        ...values,
+      },
+    }));
+    const { id } = await call('write_changes', { changes });
+    assert.equal((await call('confirm_changes', { id, decision: 'approve' })).status, 'applied');
+  };
+  const orders = (ledger: string) =>
+    f.cloud
+      .prepare(
+        `SELECT json_extract(data,'$.sort_order') AS n FROM sync_rows WHERE table_name='items'
+         AND json_extract(data,'$.ledger_id')=? ORDER BY n`,
+      )
+      .all(ledger)
+      .map((row) => row.n);
+
+  // Two in one batch, then below what the phone has, and not counting a deleted one.
+  await add({}, {});
+  assert.deepEqual(orders('default'), [-2, -1]);
+  f.seed('items', 'phone', { ledger_id: 'default', name: 'Phone', sort_order: -7 });
+  f.seed('items', 'sold', { ledger_id: 'default', sort_order: -20, deleted_at: '2026-12-01' });
+  await add({});
+  assert.deepEqual(orders('default'), [-20, -8, -7, -2, -1]);
+  // Another ledger has its own order, and a place that was asked for is kept.
+  f.seed('ledgers', 'trip', {});
+  await add({ ledger_id: 'trip' }, { ledger_id: 'trip', sort_order: 4 });
+  assert.deepEqual(orders('trip'), [-1, 4]);
+  // Below a place asked for in the same batch, and below a row with no ledger, which is the default one.
+  await add({ ledger_id: 'trip', sort_order: -5 }, { ledger_id: 'trip' });
+  assert.deepEqual(orders('trip'), [-6, -5, -1, 4]);
+  f.seed('items', 'old', { name: 'Old', sort_order: -30 });
+  await add({});
+  assert.equal(orders('default')[0], -31);
+});
+
 test('an automatic price is only for what has one, and a wrong name is told the right one', async (t) => {
   const f = fixture();
   t.after(f.close);

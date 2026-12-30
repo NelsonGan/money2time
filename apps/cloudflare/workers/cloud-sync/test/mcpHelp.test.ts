@@ -39,6 +39,7 @@ const EXPECTED: [string, string][] = [
   ['how do I split dinner with 3 friends', 'split-a-bill'],
   ['how do I set a budget for groceries', 'budgets'],
   ['how do I track a subscription like Netflix', 'recurring'],
+  ['why can I not drag my items into another order', 'items-cost-per-day-details'],
   ['how do I set up Face ID lock', 'app-lock'],
   ['buy now pay later instalments', 'instalment-plans'],
   ['can I see my data on my computer', 'web-dashboard'],
