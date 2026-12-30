@@ -11,6 +11,6 @@ it("keeps the MCP server's list of synced columns up to date with the migrations
     ['--import', './test/resolve-ts.mjs', 'test/mcpSchema.mjs', '--check'],
     { cwd: worker, encoding: 'utf8' },
   );
-  expect(result.stderr.split('\n').filter((line) => line.includes('stale'))).toEqual([]);
-  expect(result.status).toBe(0);
+  // What it printed says which command to run, or which import a migration needs stubbed.
+  expect(result.status === 0 ? '' : result.stderr).toBe('');
 });

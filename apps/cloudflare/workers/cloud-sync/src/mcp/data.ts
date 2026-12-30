@@ -214,6 +214,7 @@ const flags = new Set([
   'show_transaction_person',
   'show_investments_in_accounts',
   'include_investments_in_totals',
+  'stay_on_money_page',
   'include_in_totals',
   'loan_count_as_expense',
   'is_default',
@@ -237,7 +238,9 @@ const guidance: Partial<Record<Table, string>> = {
   accounts: `When changing currency, convert the starting balance, goal or loan amounts, every affected transaction and the cash_amount of every investment entry of the account in the same batch. For a large history use the app currency editor. logo_id is the logo of its bank or broker, and for an investment on its own that of what it is: look it up with find_icons, as for card_design (the art on its card) and goal_emoji (the icon of a goal). For a photo of a goal, ${ADD_PICTURE} gives a path for goal_cover_uri.`,
   categories: `icon is an id from find_icons (kind category_icon), an emoji such as emoji:🍜, or a picture from ${ADD_PICTURE}. Choose one that fits the name; an empty text is no icon.`,
   albums: `A trip. icon takes what a category icon does, and cover_photo_uri a picture from ${ADD_PICTURE} (use trip_cover).`,
-  items: `icon_id is an id from find_icons (kind item_icon) or a picture from ${ADD_PICTURE}.`,
+  items: `icon_id is an id from find_icons (kind item_icon) or a picture from ${ADD_PICTURE}. sort_order is the place on the Items page, lowest first, and only shows while items_sort in settings is custom: to reorder, number the items from 0 and set items_sort to custom in the same batch. Leave sort_order out of a new item, which then goes on top.`,
+  settings:
+    'items_sort is how the Items page is sorted: date (newest purchase first) or custom (by sort_order). While it is null the user has not chosen: the page is by date, or custom once an item has a sort_order of 0 or more.',
   transactions:
     'Use local dates and major currency units. Income and expenses use account_id. For a different account currency supply account_amount. For a different ledger currency supply reporting_amount or fx_rate. When the currencies match, one conversion suffices. Transfers use from_account_id and to_account_id with the source currency and to_amount for a different destination currency. tags are hashtags separated by spaces, such as #work #trip. To attach receipt files, call upload_receipts, then set receipt_uri and extra_receipt_uris (a JSON array) to the paths it returns. A bill with an album_group_id, and the payments of its shares, belong to a trip shared with others: the app writes their amount, date, note, category and shares from the trip, so change those in the trip in the app.',
   tax_claims:
@@ -568,6 +571,32 @@ function validateRow(table: Table, row: Row, before: Row | null) {
   }
 }
 
+/**
+ * A new item goes above the others, as itemsRepository.create numbers it. One at
+ * the column's default of 0 would read as dragged there, and turn a page the
+ * user never sorted from date order to custom (the app's itemOrder.ts).
+ */
+async function putNewItemsOnTop(db: GroupDb, changes: Change[], items: { values: Input }[]) {
+  const added = changes.filter(
+    ({ table, op }, index) =>
+      table === 'items' && op === 'create' && !Object.hasOwn(items[index].values, 'sort_order'),
+  );
+  if (added.length === 0) return;
+  const [rows] = await db.queryAll([
+    {
+      sql: `SELECT json_extract(data,'$.ledger_id') AS ledger, MIN(json_extract(data,'$.sort_order')) AS lowest
+        FROM sync_rows WHERE table_name='items' AND ${live} GROUP BY ledger`,
+      args: [],
+    },
+  ]);
+  const lowest = new Map(rows.map((row) => [row.ledger, Number(row.lowest ?? 0)]));
+  for (const { after } of added) {
+    const next = (lowest.get(after!.ledger_id) ?? 0) - 1;
+    lowest.set(after!.ledger_id, next);
+    after!.sort_order = next;
+  }
+}
+
 export async function plan(db: GroupDb, input: unknown): Promise<Plan> {
   check(
     Array.isArray(input) && input.length > 0 && input.length <= 20,
@@ -718,6 +747,7 @@ export async function plan(db: GroupDb, input: unknown): Promise<Plan> {
     return { table, id, op, rev, before, after };
   };
   const changes = items.map((item, index) => naming(recordOf(item), () => readChange(item, index)));
+  await putNewItemsOnTop(db, changes, items);
   await refuseGroupEdits(db, changes, (change, run) => naming(recordOf(change), run));
   const { short, miscounted } = await investmentHistory(db, changes);
   check(

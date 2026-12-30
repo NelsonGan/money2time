@@ -1637,7 +1637,7 @@ export const topics: Topic[] = [
       'Cost per day is purchase price minus any sale price, divided by the days you owned it (at least 1 day).',
       'Mark as inactive stops the day count at an End date. Turn on I sold it and enter a Sale price to take it off the cost.',
       'The summary shows Total value and Cost / day for active items, converted to your main currency. Each item can have its own currency.',
-      'Sort items in Settings > Money (also the gear on the Items page) is Purchase date, newest first, or Custom. Custom shows a handle on each item to drag it into your own order; by date there is none.',
+      'Sort items in Settings > Money (also the gear on the Items page) is Purchase date, newest first, or Custom. Custom shows a handle on each item to drag it into your own order; by date there is none. Until you choose, it is by date, or Custom if you have dragged your items before.',
       'Items are separate from transactions: adding an item does not log an expense, and logging an expense does not create an item.',
       "When the app shows amounts as time (hours of work) and you have set an hourly value, an item's daily cost shows in hours instead.",
     ],
