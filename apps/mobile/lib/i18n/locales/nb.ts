@@ -5176,7 +5176,7 @@ const nb = {
     status_inactive: 'Inaktiv',
     status_active: 'Aktiv',
     days_count: '{{count}} dager',
-    sort_label: 'Sorter ting',
+    sort_label: 'Sorter gjenstander',
     sort_custom: 'Egendefinert',
     summary_total_value: 'Total verdi',
     per_day: '/ dag',

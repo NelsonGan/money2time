@@ -5084,7 +5084,7 @@ const th = {
     status_inactive: 'เลิกใช้',
     status_active: 'ใช้งาน',
     days_count: '{{count}} วัน',
-    sort_label: 'เรียงสิ่งของ',
+    sort_label: 'เรียงของใช้',
     sort_custom: 'กำหนดเอง',
     summary_total_value: 'มูลค่ารวม',
     per_day: '/ วัน',

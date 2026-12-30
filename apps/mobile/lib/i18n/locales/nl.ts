@@ -5215,7 +5215,7 @@ const nl = {
     status_inactive: 'Inactief',
     status_active: 'Actief',
     days_count: '{{count}} dagen',
-    sort_label: 'Spullen sorteren',
+    sort_label: 'Items sorteren',
     sort_custom: 'Aangepast',
     summary_total_value: 'Totale waarde',
     per_day: '/ dag',

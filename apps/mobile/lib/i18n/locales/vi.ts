@@ -5147,7 +5147,7 @@ const vi = {
     status_inactive: 'Ngừng',
     status_active: 'Đang dùng',
     days_count: '{{count}} ngày',
-    sort_label: 'Sắp xếp món đồ',
+    sort_label: 'Sắp xếp vật dụng',
     sort_custom: 'Tùy chỉnh',
     summary_total_value: 'Tổng giá trị',
     per_day: '/ ngày',

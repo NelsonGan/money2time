@@ -2131,8 +2131,8 @@ function AccountEditorSheet({
                   setBalanceInput(next);
                   setBalanceEdited(true);
                 }}
-                // A new account's 0 gives way to what is typed.
-                selectTextOnFocus={!isEdit}
+                // A new account's 0 gives way to what is typed; what was typed stays.
+                selectTextOnFocus={!isEdit && !balanceEdited}
                 helperText={editedType === 'loan' ? loanBalanceHint : undefined}
               />
             )}

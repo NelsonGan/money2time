@@ -5182,7 +5182,7 @@ const uk = {
     status_active: 'Активно',
     days_count: '{{count}} дн.',
     sort_label: 'Сортування речей',
-    sort_custom: 'Власний',
+    sort_custom: 'Власний порядок',
     summary_total_value: 'Загальна вартість',
     per_day: '/ день',
     delete_title: 'Видалити річ?',

@@ -214,7 +214,7 @@ export const INDEXED_SETTINGS: readonly IndexedSetting[] = [
   {
     page: 'money',
     label: 'items.sort_label',
-    words: ['items.purchase_date_label', 'items.sort_custom'],
+    words: ['items.title', 'items.purchase_date_label', 'items.sort_custom'],
   },
   { page: 'money', label: 'budget.templates_title' },
   { page: 'money', label: 'recurring.highlight_label' },

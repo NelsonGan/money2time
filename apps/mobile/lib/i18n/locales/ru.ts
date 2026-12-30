@@ -5181,7 +5181,7 @@ const ru = {
     status_active: 'Активно',
     days_count: '{{count}} дн.',
     sort_label: 'Сортировка вещей',
-    sort_custom: 'Свой',
+    sort_custom: 'Свой порядок',
     summary_total_value: 'Общая стоимость',
     per_day: '/ день',
     delete_title: 'Удалить вещь?',

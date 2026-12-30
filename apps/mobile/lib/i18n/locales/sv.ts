@@ -5179,7 +5179,7 @@ const sv = {
     status_inactive: 'Inaktiv',
     status_active: 'Aktiv',
     days_count: '{{count}} dagar',
-    sort_label: 'Sortera saker',
+    sort_label: 'Sortera föremål',
     sort_custom: 'Anpassad',
     summary_total_value: 'Totalt värde',
     per_day: '/ dag',

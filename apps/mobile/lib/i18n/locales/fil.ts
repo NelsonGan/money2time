@@ -5243,7 +5243,7 @@ const fil = {
     status_inactive: 'Hindi aktibo',
     status_active: 'Aktibo',
     days_count: '{{count}} araw',
-    sort_label: 'Ayusin ang mga gamit',
+    sort_label: 'Ayusin ang mga item',
     sort_custom: 'Custom',
     summary_total_value: 'Kabuuang halaga',
     per_day: '/ araw',

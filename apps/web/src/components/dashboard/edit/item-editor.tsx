@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useDeferredValue, useId, useMemo, useState, type FormEvent } from "react";
 
 import type { Model } from "@/lib/backup/model";
+import { orderItemRows } from "@/lib/backup/item-order";
 import type { ItemRow } from "@/lib/backup/types";
 
 import { usePaywall } from "../paywall";
@@ -64,9 +65,8 @@ type ItemOp =
 
 /** The items as stored, with their `updated_at`, in the app's list order. */
 export function itemRows(model: Model): ItemRow[] {
-  return (model.raw.items ?? [])
-    .filter((row) => !row.deleted_at)
-    .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || a.name.localeCompare(b.name));
+  const settings = (model.raw.settings ?? []).find((row) => !row.deleted_at) ?? model.raw.settings?.[0];
+  return orderItemRows((model.raw.items ?? []).filter((row) => !row.deleted_at), settings);
 }
 
 /**

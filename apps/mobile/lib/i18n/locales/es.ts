@@ -5202,7 +5202,7 @@ const es = {
     status_inactive: 'Inactivo',
     status_active: 'Activo',
     days_count: '{{count}} días',
-    sort_label: 'Ordenar artículos',
+    sort_label: 'Ordenar objetos',
     sort_custom: 'Personalizado',
     summary_total_value: 'Valor total',
     per_day: '/ día',

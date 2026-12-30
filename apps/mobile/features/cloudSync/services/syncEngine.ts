@@ -145,6 +145,8 @@ const TAKEN_SETTINGS_KEY = 'settings_taken';
 const MONEY_SETTINGS_KEY = 'settings_121_checked';
 /** What migration 121 added. */
 const MONEY_SETTINGS = ['money_pages_json', 'stay_on_money_page'];
+/** Synced settings newer than the apps that kept no list of their columns. */
+const SETTINGS_SINCE_LIST = [...MONEY_SETTINGS, 'items_sort'];
 /** Looked once for a private spending choice an app from before its marker left unsent. */
 const SPENDING_CHOICE_CHECKED_KEY = 'spending_choice_checked';
 /** A replica WAL past this is checkpointed after a sync. */
@@ -774,6 +776,8 @@ export function enableCapture(): void {
           .split(',')
           .filter((column) => !hasColumnNamed(previous, column)),
       );
+    } else {
+      queueAddedSettings(SETTINGS_SINCE_LIST);
     }
   });
 }
@@ -822,11 +826,11 @@ function mergeMigratedSettings(
   const cloudIsNewer = String(cloud.updated_at ?? '') >= String(local.updated_at ?? '');
   // Without the copy last synced, all there is to go by is when each was saved.
   if (!base && !cloudIsNewer) return null;
-  // An app that kept no list of them is older than the money settings.
+  // An app that kept no list of them is older than these.
   const had = new Set(
     known
       ? known.split(',')
-      : Object.keys(base ?? {}).filter((column) => !MONEY_SETTINGS.includes(column)),
+      : Object.keys(base ?? {}).filter((column) => !SETTINGS_SINCE_LIST.includes(column)),
   );
   const defaults = columnDefaults('settings');
   const changed = (column: string): boolean => {

@@ -5207,7 +5207,7 @@ const ms = {
     status_inactive: 'Tidak aktif',
     status_active: 'Aktif',
     days_count: '{{count}} hari',
-    sort_label: 'Susun barang',
+    sort_label: 'Susun item',
     sort_custom: 'Tersuai',
     summary_total_value: 'Jumlah nilai',
     per_day: '/ hari',
