@@ -385,6 +385,9 @@ export const settingsTable = sqliteTable('settings', {
   moneyPagesJson: text('money_pages_json'),
   /** The Money tab opens on the page it was left on, not the first one. Off by default. */
   stayOnMoneyPage: integer('stay_on_money_page', { mode: 'boolean' }).notNull().default(false),
+  // How the Items page is sorted (migration 124). Null means not chosen; read with
+  // itemsSortOf.
+  itemsSort: text('items_sort'),
   // How the home screen widgets look and what they show (migration 123). Null
   // means the usual; parse with widgetPrefsOf.
   widgetPrefsJson: text('widget_prefs_json'),

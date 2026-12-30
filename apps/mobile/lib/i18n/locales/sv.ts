@@ -2294,6 +2294,8 @@ const sv = {
     last_payment: 'Sista betalningen',
     pay_early_title: 'Betala {{amount}} nu?',
     pay_early_message: 'Betalningen läggs till i dag och planen går vidare till nästa.',
+    pay_early_message_account:
+      'Lägger till en utgift på {{account}} i dag, och planen går vidare till nästa betalning.',
     pay_now: 'Betala nu',
     pay_off: 'Betala av',
     pay_off_title: 'Betala resten?',
@@ -5177,6 +5179,8 @@ const sv = {
     status_inactive: 'Inaktiv',
     status_active: 'Aktiv',
     days_count: '{{count}} dagar',
+    sort_label: 'Sortera saker',
+    sort_custom: 'Anpassad',
     summary_total_value: 'Totalt värde',
     per_day: '/ dag',
     delete_title: 'Ta bort föremål?',

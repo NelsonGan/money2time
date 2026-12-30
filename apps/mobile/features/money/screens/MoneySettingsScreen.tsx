@@ -1,4 +1,5 @@
 import {
+  ArrowDownUp,
   ArrowUpDown,
   CalendarHeart,
   Check,
@@ -22,12 +23,14 @@ import {
   SettingsRow,
   SettingsRowGroup,
   SettingsRowsPage,
+  SettingsSelectRow,
   SettingsSwitchRow,
   Text,
 } from '~/components/ui';
 import { SETTINGS_HORIZONTAL_PADDING } from '~/components/ui/settings';
 import { useApp } from '~/context/AppContext';
 import { countRepeating } from '~/features/investments/lib/contributions';
+import { itemsSortOf } from '~/features/items/lib/itemOrder';
 import {
   MONEY_PAGE_META,
   type MoneyPage,
@@ -41,6 +44,7 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
+import type { ItemsSort } from '~/types';
 import { isAccountArchived } from '~/utils/accountArchive';
 
 const ORDER_ROW_HEIGHT = 56;
@@ -153,7 +157,7 @@ function usePageCounts(): Partial<Record<MoneyPage, number>> {
   }, [accounts, instalmentPlans, investmentHoldings, items, recurringRules, taxProfiles]);
 }
 
-/** The settings of one page. Goals, Items, Instalments and Tax Relief have none. */
+/** The settings of one page. Goals, Instalments and Tax Relief have none. */
 function SectionRows({
   page,
   onOpenAccountGroups,
@@ -163,7 +167,7 @@ function SectionRows({
   MoneySettingsScreenProps,
   'onOpenAccountGroups' | 'onOpenBudgetTemplates' | 'onOpenCalendarDesign'
 >) {
-  const { settings, updateSettings, accountGroups, budgetTemplates } = useApp();
+  const { settings, updateSettings, accountGroups, budgetTemplates, items } = useApp();
   switch (page) {
     case 'accounts':
       return (
@@ -201,6 +205,19 @@ function SectionRows({
           label={I18n.t('budget.templates_title')}
           value={String(budgetTemplates.length)}
           onPress={onOpenBudgetTemplates}
+        />
+      );
+    case 'items':
+      return (
+        <SettingsSelectRow
+          icon={ArrowDownUp}
+          label={I18n.t('items.sort_label')}
+          value={itemsSortOf(settings.itemsSort, items)}
+          options={[
+            { value: 'date', label: I18n.t('items.purchase_date_label') },
+            { value: 'custom', label: I18n.t('items.sort_custom') },
+          ]}
+          onChange={(value) => updateSettings({ itemsSort: value as ItemsSort })}
         />
       );
     case 'recurring':

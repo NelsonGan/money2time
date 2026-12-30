@@ -1477,6 +1477,17 @@ function AccountEditorSheet({
     ]);
   };
 
+  // Where the keyboard's Next goes from the note: the first number the type
+  // asks for. An investment on its own asks for none.
+  const fieldAfterNote =
+    editedType === 'credit'
+      ? 'statementDay'
+      : editedType === 'loan'
+        ? 'loanPrincipal'
+        : isSoloInvestment
+          ? null
+          : 'balance';
+
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
       <View className="flex-1">
@@ -1569,13 +1580,20 @@ function AccountEditorSheet({
               value={name}
               onChangeText={setName}
               placeholder={I18n.t('accounts.account_name_placeholder')}
+              returnKeyType="next"
+              submitBehavior="submit"
+              onSubmitEditing={() => form.focus('note')}
             />
             <Input
+              ref={form.field('note')}
               label={I18n.t('accounts.note_label')}
               value={note}
               onChangeText={setNote}
               placeholder={I18n.t('accounts.note_placeholder')}
               maxLength={ACCOUNT_NOTE_MAX_LENGTH}
+              returnKeyType={fieldAfterNote ? 'next' : 'done'}
+              submitBehavior={fieldAfterNote ? 'submit' : 'blurAndSubmit'}
+              onSubmitEditing={fieldAfterNote ? () => form.focus(fieldAfterNote) : undefined}
             />
             <View>
               <Text variant="label" tone="muted" className="mb-2">

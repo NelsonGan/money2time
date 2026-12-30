@@ -18,6 +18,7 @@ import {
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
 import { AssetsHeader } from '~/features/items/components/AssetsHeader';
+import { itemsSortOf, sortItems } from '~/features/items/lib/itemOrder';
 import { MONEY_PAGE_META } from '~/features/money/lib/moneyPages';
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -133,6 +134,7 @@ function ItemCard({
   hidden,
   themeColors,
   width,
+  draggable,
   onPress,
 }: {
   item: ItemWithStats;
@@ -141,6 +143,8 @@ function ItemCard({
   hidden: boolean;
   themeColors: ReturnType<typeof useThemeColors>;
   width: number;
+  /** Only in the custom order: by date, a drag would not stay. */
+  draggable: boolean;
   onPress: () => void;
 }) {
   const purchaseLabel = formatShortMonthYearLabel(
@@ -161,7 +165,7 @@ function ItemCard({
           void triggerHaptic('selection');
           onPress();
         }}
-        className="flex-1 flex-row items-center gap-3.5 py-3.5 pl-3.5"
+        className={cn('flex-1 flex-row items-center gap-3.5 py-3.5 pl-3.5', !draggable && 'pr-3.5')}
         accessibilityRole="button"
         accessibilityLabel={item.name}
       >
@@ -217,23 +221,27 @@ function ItemCard({
 
       {/* Triple-line drag handle — only this area starts a reorder drag, so the
           rest of the card stays tappable. Stretched full-height for an easy grab. */}
-      <Sortable.Handle style={HANDLE_STRETCH_STYLE}>
-        <View
-          accessible
-          accessibilityRole="button"
-          accessibilityLabel={`${I18n.t('common.reorder')} ${item.name}`}
-          className="flex-1 items-center justify-center pl-1 pr-3"
-        >
-          <GripVertical size={18} color={withColorAlpha(themeColors.textMuted, 0.55)} />
-        </View>
-      </Sortable.Handle>
+      {draggable ? (
+        <Sortable.Handle style={HANDLE_STRETCH_STYLE}>
+          <View
+            accessible
+            accessibilityRole="button"
+            accessibilityLabel={`${I18n.t('common.reorder')} ${item.name}`}
+            className="flex-1 items-center justify-center pl-1 pr-3"
+          >
+            <GripVertical size={18} color={withColorAlpha(themeColors.textMuted, 0.55)} />
+          </View>
+        </Sortable.Handle>
+      ) : null}
     </View>
   );
 }
 
 /** The Items pane of the Money tab, which gives it its buttons and tabs. */
 export function ItemsScreen({ onOpenItem }: ItemsScreenProps) {
-  const { items, settings, rateTable, reorderItems } = useApp();
+  const { items: storedItems, settings, rateTable, reorderItems } = useApp();
+  const sort = itemsSortOf(settings.itemsSort, storedItems);
+  const items = useMemo(() => sortItems(storedItems, sort), [storedItems, sort]);
   const mask = amountMaskOf(settings);
   const hideTotals = mask !== 'none';
   const themeColors = useThemeColors();
@@ -338,6 +346,7 @@ export function ItemsScreen({ onOpenItem }: ItemsScreenProps) {
                 hidden={mask === 'all'}
                 themeColors={themeColors}
                 width={cardWidth}
+                draggable={sort === 'custom'}
                 onPress={() => onOpenItem(item.id)}
               />
             ))}

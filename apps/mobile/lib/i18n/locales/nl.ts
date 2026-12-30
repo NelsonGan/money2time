@@ -2313,6 +2313,8 @@ const nl = {
     pay_early_title: '{{amount}} nu betalen?',
     pay_early_message:
       'Deze termijn wordt vandaag toegevoegd en het plan gaat door naar de volgende.',
+    pay_early_message_account:
+      'Voegt vandaag een uitgave toe op {{account}}, en het plan gaat door naar de volgende betaling.',
     pay_now: 'Nu betalen',
     pay_off: 'Afbetalen',
     pay_off_title: 'De rest afbetalen?',
@@ -5213,6 +5215,8 @@ const nl = {
     status_inactive: 'Inactief',
     status_active: 'Actief',
     days_count: '{{count}} dagen',
+    sort_label: 'Spullen sorteren',
+    sort_custom: 'Aangepast',
     summary_total_value: 'Totale waarde',
     per_day: '/ dag',
     delete_title: 'Item verwijderen?',

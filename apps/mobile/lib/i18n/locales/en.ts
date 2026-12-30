@@ -2262,6 +2262,8 @@ const en = {
     last_payment: 'Last payment',
     pay_early_title: 'Pay {{amount}} now?',
     pay_early_message: 'This payment is added today, and the plan moves on to the next one.',
+    pay_early_message_account:
+      'Adds an expense on {{account}} today, and the plan moves on to the next payment.',
     pay_now: 'Pay now',
     pay_off: 'Pay off',
     pay_off_title: 'Pay off the rest?',
@@ -5152,6 +5154,8 @@ const en = {
     status_inactive: 'Inactive',
     status_active: 'Active',
     days_count: '{{count}} days',
+    sort_label: 'Sort items',
+    sort_custom: 'Custom',
     summary_total_value: 'Total value',
     per_day: '/ day',
     delete_title: 'Delete item?',

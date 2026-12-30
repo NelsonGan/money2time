@@ -2281,6 +2281,8 @@ const hi = {
     last_payment: 'आख़िरी भुगतान',
     pay_early_title: 'अभी {{amount}} चुकाएँ?',
     pay_early_message: 'यह किस्त आज जोड़ी जाएगी, और प्लान अगली किस्त पर चला जाएगा।',
+    pay_early_message_account:
+      'आज {{account}} पर एक खर्च जुड़ेगा, और प्लान अगली किस्त पर चला जाएगा।',
     pay_now: 'अभी चुकाएँ',
     pay_off: 'चुकता करें',
     pay_off_title: 'बाकी सब चुकाएँ?',
@@ -5145,6 +5147,8 @@ const hi = {
     status_inactive: 'निष्क्रिय',
     status_active: 'सक्रिय',
     days_count: '{{count}} दिन',
+    sort_label: 'चीज़ों का क्रम',
+    sort_custom: 'कस्टम',
     summary_total_value: 'कुल मूल्य',
     per_day: '/ दिन',
     delete_title: 'चीज़ हटाएं?',

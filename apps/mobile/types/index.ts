@@ -397,6 +397,8 @@ export interface UserSettings {
   moneyPagesJson: string | null;
   /** The Money tab opens on the page it was left on, not the first one. Off by default. */
   stayOnMoneyPage: boolean;
+  /** How the Items page is sorted. Null until the user picks; read with itemsSortOf. */
+  itemsSort: ItemsSort | null;
   /** How the home screen widgets look and what they show, as stored. Null means the usual; read with widgetPrefsOf. */
   widgetPrefsJson: string | null;
   /** Saved offline split-bill friend presets as stored JSON. Null means none. */
@@ -1120,6 +1122,9 @@ export interface AlbumStats {
  * A tracked possession whose effective daily cost (price ÷ days owned) shrinks
  * the longer it is kept. Standalone — items never create transactions.
  */
+/** Newest purchase first, or the order the items were dragged into. */
+export type ItemsSort = 'date' | 'custom';
+
 export interface Item {
   id: string;
   name: string;

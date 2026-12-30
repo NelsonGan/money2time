@@ -2298,6 +2298,8 @@ const it = {
     last_payment: 'Ultimo pagamento',
     pay_early_title: 'Pagare {{amount}} ora?',
     pay_early_message: 'Questa rata viene aggiunta oggi e il piano passa alla successiva.',
+    pay_early_message_account:
+      'Aggiunge oggi una spesa su {{account}} e il piano passa alla rata successiva.',
     pay_now: 'Paga ora',
     pay_off: 'Salda',
     pay_off_title: 'Saldare il resto?',
@@ -5200,6 +5202,8 @@ const it = {
     status_inactive: 'Inattivo',
     status_active: 'Attivo',
     days_count: '{{count}} giorni',
+    sort_label: 'Ordina oggetti',
+    sort_custom: 'Personalizzato',
     summary_total_value: 'Valore totale',
     per_day: '/ giorno',
     delete_title: 'Eliminare oggetto?',

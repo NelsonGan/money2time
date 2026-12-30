@@ -2303,6 +2303,8 @@ const ms = {
     last_payment: 'Bayaran terakhir',
     pay_early_title: 'Bayar {{amount}} sekarang?',
     pay_early_message: 'Bayaran ini ditambah hari ini, dan pelan beralih ke bayaran seterusnya.',
+    pay_early_message_account:
+      'Menambah perbelanjaan pada {{account}} hari ini, dan pelan beralih ke bayaran seterusnya.',
     pay_now: 'Bayar sekarang',
     pay_off: 'Langsaikan',
     pay_off_title: 'Langsaikan baki?',
@@ -5205,6 +5207,8 @@ const ms = {
     status_inactive: 'Tidak aktif',
     status_active: 'Aktif',
     days_count: '{{count}} hari',
+    sort_label: 'Susun barang',
+    sort_custom: 'Tersuai',
     summary_total_value: 'Jumlah nilai',
     per_day: '/ hari',
     delete_title: 'Padam item?',

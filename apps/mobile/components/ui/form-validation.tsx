@@ -11,6 +11,8 @@ export interface MeasurableField {
   measureInWindow: (
     callback: (x: number, y: number, width: number, height: number) => void,
   ) => void;
+  /** An Input's TextInput has it; a View does not. */
+  focus?: () => void;
 }
 
 /** What a form's scroll view offers the validator: scroll a field into view. */
@@ -32,6 +34,8 @@ export interface FormValidation {
   errorFor: (error: FieldError) => string | undefined;
   /** A ref for the field `key`, so a failed save can scroll to it. */
   field: (key: string) => (node: MeasurableField | null) => void;
+  /** Moves to the field `key`, for the keyboard's Next key. */
+  focus: (key: string) => void;
   /**
    * Call from Save with every field's error, keyed like {@link field}. Returns
    * true when there are none. Otherwise it turns the errors on, closes the
@@ -75,6 +79,8 @@ export function useFormValidation(): FormValidation {
     }
     return callback;
   }, []);
+
+  const focus = useCallback((key: string) => fieldsRef.current.get(key)?.focus?.(), []);
 
   const validate = useCallback((errors: Record<string, FieldError>) => {
     const failing = Object.keys(errors).filter((key) => !!errors[key]);
@@ -137,8 +143,8 @@ export function useFormValidation(): FormValidation {
   );
 
   return useMemo(
-    () => ({ showErrors, errorFor, field, validate, reset, scrollerRef }),
-    [errorFor, field, reset, showErrors, validate],
+    () => ({ showErrors, errorFor, field, focus, validate, reset, scrollerRef }),
+    [errorFor, field, focus, reset, showErrors, validate],
   );
 }
 

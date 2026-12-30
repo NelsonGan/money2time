@@ -1207,6 +1207,7 @@ interface AppContextValue extends Omit<AppState, 'transactions'> {
         | 'navTabsJson'
         | 'moneyPagesJson'
         | 'stayOnMoneyPage'
+        | 'itemsSort'
         | 'widgetPrefsJson'
         | 'splitPresetsJson'
       >
@@ -8609,6 +8610,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           | 'navTabsJson'
           | 'moneyPagesJson'
           | 'stayOnMoneyPage'
+          | 'itemsSort'
           | 'widgetPrefsJson'
           | 'splitPresetsJson'
         >
@@ -9447,10 +9449,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (hadCustomIcon) runDeferredWrite(() => runUserAssetGc());
   }, []);
 
-  const reorderItems = useCallback((ids: string[]) => {
-    itemsRepository.reorder(ids);
-    setItems(itemsRepository.list());
-  }, []);
+  const reorderItems = useCallback(
+    (ids: string[]) => {
+      itemsRepository.reorder(ids);
+      setItems(itemsRepository.list());
+      // Reordered on the Web Dashboard while the page was by date: show that order.
+      if (settingsRepository.get().itemsSort === 'date') updateSettings({ itemsSort: 'custom' });
+    },
+    [updateSettings],
+  );
 
   const createBudgetTemplate = useCallback(
     (input: CreateBudgetTemplateInput) => {

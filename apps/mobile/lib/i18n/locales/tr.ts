@@ -2304,6 +2304,8 @@ const tr = {
     last_payment: 'Son ödeme',
     pay_early_title: '{{amount}} şimdi ödensin mi?',
     pay_early_message: 'Bu taksit bugün eklenir ve plan bir sonrakine geçer.',
+    pay_early_message_account:
+      'Bugün {{account}} hesabına bir gider eklenir ve plan bir sonraki taksite geçer.',
     pay_now: 'Şimdi öde',
     pay_off: 'Kapat',
     pay_off_title: 'Kalan borç kapatılsın mı?',
@@ -5177,6 +5179,8 @@ const tr = {
     status_inactive: 'Pasif',
     status_active: 'Aktif',
     days_count: '{{count}} gün',
+    sort_label: 'Eşyaları sırala',
+    sort_custom: 'Özel',
     summary_total_value: 'Toplam değer',
     per_day: '/ gün',
     delete_title: 'Eşya silinsin mi?',
