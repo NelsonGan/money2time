@@ -83,10 +83,12 @@ export interface NotificationLogRef {
   accountId: string;
   /** The saved note: the merchant, or the app's name when none was read. */
   note: string | null;
+  /** AI read it as half of the user's own transfer (a wallet top-up). */
+  ownTransfer?: boolean;
 }
 
 /** A merchant name that says something: not empty, and not just the app's name. */
-function merchantOf(ref: NotificationLogRef): string {
+export function merchantOf(ref: Pick<NotificationLogRef, 'note' | 'sourceLabel'>): string {
   const note = normalizedName(ref.note);
   return note && note !== normalizedName(ref.sourceLabel) ? note : '';
 }
@@ -123,7 +125,16 @@ export function findLoggedNotificationTwin(
       !!ref.nativeKey &&
       ref.nativeKey === incoming.nativeKey &&
       gap <= NOTIFICATION_REPOST_WINDOW;
-    const twin = gap <= NOTIFICATION_TWIN_WINDOW && relatedMerchants(merchant, merchantOf(ref));
+    // A top-up that names no one is not the payment to a shop minutes later,
+    // unless that is the very same text again.
+    const unrelated =
+      !!ref.ownTransfer &&
+      !incoming.ownTransfer &&
+      !!merchant &&
+      !merchantOf(ref) &&
+      !(ref.dedupeKey && ref.dedupeKey === incoming.dedupeKey);
+    const twin =
+      gap <= NOTIFICATION_TWIN_WINDOW && !unrelated && relatedMerchants(merchant, merchantOf(ref));
     if ((repost || twin) && (!best || gap < best.gap)) best = { ref, gap };
   }
   return best?.ref ?? null;
@@ -138,7 +149,7 @@ export function findLoggedNotificationTwin(
 /** A bank's notification about a card tap arrives within this long. */
 export const CARD_PAYMENT_WINDOW = 15 * MINUTE;
 /** Closer still when the shop names differ and only account and amount agree. */
-const CARD_PAYMENT_CLOSE_WINDOW = 3 * MINUTE;
+export const CARD_PAYMENT_CLOSE_WINDOW = 3 * MINUTE;
 
 /** One report of a card purchase: a tap, or a notification logged as an expense. */
 export interface CardPaymentRef {
@@ -193,6 +204,17 @@ function textNamesShop(text: string, merchant: string | null): boolean {
   if (!brand) return false;
   const words = normalizedName(text);
   return UNSPACED_SCRIPT.test(brand) ? words.includes(brand) : ` ${words} `.includes(` ${brand} `);
+}
+
+/**
+ * Whether a text holds a shop's whole name, not only its first word: "Auto
+ * Wash" is not in "Auto-reload of RM50 to your Touch 'n Go eWallet".
+ */
+export function textHoldsShopName(text: string, merchant: string | null): boolean {
+  const name = normalizedName(merchant);
+  if (name.length < 2) return false;
+  const words = normalizedName(text);
+  return UNSPACED_SCRIPT.test(name) ? words.includes(name) : ` ${words} `.includes(` ${name} `);
 }
 
 /**

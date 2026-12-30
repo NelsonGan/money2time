@@ -738,7 +738,11 @@ function NotificationReviewCard({
         : 'muted';
   // AI's guess on one it left for the user: shown by the filled choice.
   const decision = entry.ai && !entry.ai.undone ? entry.ai.decision : null;
-  const suggested = decision === 'income' || decision === 'expense' ? decision : null;
+  // Half of an own transfer is neither, so it suggests nothing.
+  const suggested =
+    entry.ai?.reason !== 'own_transfer' && (decision === 'income' || decision === 'expense')
+      ? decision
+      : null;
   return (
     <View className="mx-auto mb-2.5 w-full max-w-[640px] gap-1 rounded-2xl bg-card px-4 py-3">
       <View className="flex-row items-center gap-3">

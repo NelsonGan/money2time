@@ -28,6 +28,7 @@ const AI_REASONS: readonly NotificationAiIgnoreReason[] = [
 /** What AI auto-review said about a notification. Its presence means it was sent once. */
 export interface NotificationAiReview {
   decision: NotificationAiDecision;
+  /** Why it was ignored; `own_transfer` also marks half of a transfer that waits for, or found, the other. */
   reason?: NotificationAiIgnoreReason;
   /** AI's decision was carried out (logged or ignored) rather than left for the user. */
   applied: boolean;
@@ -70,6 +71,8 @@ export interface NotificationTransferLink {
   note?: string | null;
   /** The other half's category before pairing, for Undo to give it back. */
   otherCategoryId?: string | null;
+  /** AI read the other half as an own transfer: Undo never leaves it logged alone. */
+  otherOwnTransfer?: boolean;
 }
 function parseTransfer(raw: unknown): NotificationTransferLink | null {
   if (!raw || typeof raw !== 'object') return null;
@@ -87,6 +90,7 @@ function parseTransfer(raw: unknown): NotificationTransferLink | null {
         ...(typeof row.otherCategoryId === 'string' && row.otherCategoryId
           ? { otherCategoryId: row.otherCategoryId }
           : {}),
+        ...(row.otherOwnTransfer === true ? { otherOwnTransfer: true } : {}),
       }
     : null;
 }

@@ -28,6 +28,7 @@ import {
   CARD_PAYMENT_WINDOW,
   type CardPaymentRef,
   findCardPaymentMatch,
+  textHoldsShopName,
 } from './lib/dedupe';
 import { NOTIFICATION_PARSER_VERSION } from './lib/notification';
 
@@ -86,14 +87,45 @@ export function matchedNotifications(
   );
 }
 
-/** Notifications logged as expenses, as their transactions now read. */
-function loggedNotificationPayments(captures: readonly PaymentAlertCapture[]) {
+/**
+ * Notifications logged as expenses, as their transactions now read, and the
+ * sending half of a transfer (a wallet topped up with the tapped card). The
+ * bank and the wallet word its name their own way, so a transfer counts as the
+ * tap's shop when either notification names it.
+ */
+function loggedNotificationPayments(
+  captures: readonly PaymentAlertCapture[],
+  tapShop: string | null,
+  history: readonly NotificationScanHistoryEntry[],
+) {
   const matched = matchedNotifications(captures);
   return captures.flatMap((capture) => {
     if (capture.channel === 'apple_pay' || capture.status !== 'logged' || !capture.transactionId) {
       return [];
     }
     const saved = transactionsRepository.getStored(capture.transactionId);
+    const half =
+      saved?.type === 'transfer' && capture.reason === 'transfer'
+        ? history.find((row) => row.id === capture.id && row.result === 'expense' && row.transfer)
+        : undefined;
+    if (saved && half) {
+      const texts = [half.text, history.find((row) => row.id === half.transfer?.withId)?.text];
+      // Only on its whole name: a skipped tap has no Undo.
+      if (!texts.some((text) => !!text && textHoldsShopName(text, tapShop))) return [];
+      return [
+        {
+          captureId: capture.id,
+          capturedAt: capture.capturedAt,
+          amount: saved.amount,
+          currency: saved.currency,
+          accountId: saved.fromAccountId,
+          merchant: tapShop,
+          taken: matched.has(capture.id),
+          capture,
+          saved,
+        },
+      ];
+    }
     if (saved?.type !== 'expense') return [];
     return [
       {
@@ -171,7 +203,11 @@ export function checkApplePayTap(
         accountId: input.accountId ?? null,
         merchant: entry.merchant?.trim() || null,
       },
-      loggedNotificationPayments(paymentAlertCapturesRepository.listSince(since)),
+      loggedNotificationPayments(
+        paymentAlertCapturesRepository.listSince(since),
+        entry.merchant?.trim() || null,
+        options.history,
+      ),
       { incomingIs: 'tap' },
     );
     if (!twin) return { action: 'log' };
@@ -179,6 +215,15 @@ export function checkApplePayTap(
     // had the bank app's account and a guess. What the user confirmed or has
     // changed since stays theirs.
     const { capture, saved } = twin;
+    if (saved.type === 'transfer') {
+      return {
+        action: 'skip',
+        twinCaptureId: capture.id,
+        transactionId: saved.id,
+        loggedAccountId: saved.fromAccountId,
+        edit: null,
+      };
+    }
     const reviewed = options.history.find((row) => row.id === capture.id && row.ai?.applied);
     const currencyOf = (accountId: string | null | undefined) =>
       options.accounts.find((account) => account.id === accountId)?.currency;
