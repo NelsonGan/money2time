@@ -238,7 +238,7 @@ const guidance: Partial<Record<Table, string>> = {
   accounts: `When changing currency, convert the starting balance, goal or loan amounts, every affected transaction and the cash_amount of every investment entry of the account in the same batch. For a large history use the app currency editor. logo_id is the logo of its bank or broker, and for an investment on its own that of what it is: look it up with find_icons, as for card_design (the art on its card) and goal_emoji (the icon of a goal). For a photo of a goal, ${ADD_PICTURE} gives a path for goal_cover_uri.`,
   categories: `icon is an id from find_icons (kind category_icon), an emoji such as emoji:🍜, or a picture from ${ADD_PICTURE}. Choose one that fits the name; an empty text is no icon.`,
   albums: `A trip. icon takes what a category icon does, and cover_photo_uri a picture from ${ADD_PICTURE} (use trip_cover).`,
-  items: `icon_id is an id from find_icons (kind item_icon) or a picture from ${ADD_PICTURE}. sort_order is the place on the Items page, lowest first, and only shows while items_sort in settings is custom: to reorder, number the items from 0 and set items_sort to custom in the same batch. Leave sort_order out of a new item, which then goes on top.`,
+  items: `icon_id is an id from find_icons (kind item_icon) or a picture from ${ADD_PICTURE}. sort_order is the place in the custom order of the Items page, lowest first. By date it only orders items bought on the same day, so to reorder, number the items from 0 and set items_sort to custom in the same batch. Leave sort_order out of a new item, which then goes first in that order.`,
   settings:
     'items_sort is how the Items page is sorted: date (newest purchase first) or custom (by sort_order). While it is null the user has not chosen: the page is by date, or custom once an item has a sort_order of 0 or more.',
   transactions:
@@ -577,23 +577,26 @@ function validateRow(table: Table, row: Row, before: Row | null) {
  * user never sorted from date order to custom (the app's itemOrder.ts).
  */
 async function putNewItemsOnTop(db: GroupDb, changes: Change[], items: { values: Input }[]) {
-  const added = changes.filter(
-    ({ table, op }, index) =>
-      table === 'items' && op === 'create' && !Object.hasOwn(items[index].values, 'sort_order'),
+  const added = changes.flatMap(({ table, op, after }, index) =>
+    table === 'items' && op === 'create' && after
+      ? [{ after, placed: Object.hasOwn(items[index].values, 'sort_order') }]
+      : [],
   );
-  if (added.length === 0) return;
+  if (added.every(({ placed }) => placed)) return;
   const [rows] = await db.queryAll([
     {
-      sql: `SELECT json_extract(data,'$.ledger_id') AS ledger, MIN(json_extract(data,'$.sort_order')) AS lowest
-        FROM sync_rows WHERE table_name='items' AND ${live} GROUP BY ledger`,
+      sql: `SELECT COALESCE(json_extract(data,'$.ledger_id'),'default') AS ledger,
+        MIN(json_extract(data,'$.sort_order')) AS lowest
+        FROM sync_rows WHERE table_name='items' AND ${live} GROUP BY 1`,
       args: [],
     },
   ]);
   const lowest = new Map(rows.map((row) => [row.ledger, Number(row.lowest ?? 0)]));
-  for (const { after } of added) {
-    const next = (lowest.get(after!.ledger_id) ?? 0) - 1;
-    lowest.set(after!.ledger_id, next);
-    after!.sort_order = next;
+  for (const { after, placed } of added) {
+    const least = lowest.get(after.ledger_id);
+    if (!placed) after.sort_order = (least ?? 0) - 1;
+    const own = Number(after.sort_order);
+    lowest.set(after.ledger_id, least === undefined ? own : Math.min(least, own));
   }
 }
 

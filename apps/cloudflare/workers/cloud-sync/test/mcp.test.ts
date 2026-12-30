@@ -3152,6 +3152,12 @@ test('a new item goes on top, and does not read as dragged there', async (t) => 
   f.seed('ledgers', 'trip', {});
   await add({ ledger_id: 'trip' }, { ledger_id: 'trip', sort_order: 4 });
   assert.deepEqual(orders('trip'), [-1, 4]);
+  // Below a place asked for in the same batch, and below a row with no ledger, which is the default one.
+  await add({ ledger_id: 'trip', sort_order: -5 }, { ledger_id: 'trip' });
+  assert.deepEqual(orders('trip'), [-6, -5, -1, 4]);
+  f.seed('items', 'old', { name: 'Old', sort_order: -30 });
+  await add({});
+  assert.equal(orders('default')[0], -31);
 });
 
 test('an automatic price is only for what has one, and a wrong name is told the right one', async (t) => {
