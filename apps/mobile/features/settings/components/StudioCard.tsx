@@ -4,6 +4,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 import { SettingsRow, Text } from '~/components/ui';
 import { SettingsLedgeCard } from '~/components/ui/settings';
+import { useResolvedTheme } from '~/context/ThemeContext';
 import { riceCalStoreUrl } from '~/features/news/riceCalLinks';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -46,6 +47,8 @@ const styles = StyleSheet.create({
  */
 export function StudioCard(): React.ReactElement {
   const colors = useThemeColors();
+  // At night the theme's colour is light, and a white peeker would be lost on a disc of it.
+  const night = useResolvedTheme() === 'dark';
   const madeBy = I18n.t('settings.version_page.made_by');
   const about = I18n.t('settings.version_page.studio_about');
   return (
@@ -78,8 +81,13 @@ export function StudioCard(): React.ReactElement {
         </View>
         <View style={styles.art}>
           <Svg {...ART}>
-            <Circle cx={70} cy={112} r={68} fill={colors.primary} />
-            <Path d={TICKS} stroke={colors.primarySoft} strokeWidth={2.6} strokeLinecap="round" />
+            <Circle cx={70} cy={112} r={68} fill={night ? colors.primaryMuted : colors.primary} />
+            <Path
+              d={TICKS}
+              stroke={night ? colors.primary : colors.primarySoft}
+              strokeWidth={2.6}
+              strokeLinecap="round"
+            />
           </Svg>
           <Image source={require('~/assets/studio/peeker.png')} style={styles.peeker} />
         </View>
