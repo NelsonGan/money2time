@@ -11,7 +11,7 @@ import { FONT } from '~/utils/fonts';
 
 import { CloudSyncStateIcon, useCloudSyncState } from './CloudSyncStateIcon';
 
-/** The statuses every sync passes through; the pill is always wide enough for them. */
+/** The statuses every sync passes through; the pill is wide enough for them unless it is off. */
 const RESERVED_STATUSES = ['status_syncing', 'status_on'] as const;
 
 /**
@@ -27,6 +27,8 @@ export function CloudSyncProfilePill({ onPress }: { onPress: () => void }) {
 
   const title = I18n.t('cloud_sync.tile_label');
   const { statusText, tint } = state;
+  // Off is where the pill stays, so it fits its text; before that no status is known.
+  const settledOff = state.tone === 'off' && statusText !== null;
   const background = withColorAlpha(tint, tint === colors.primary ? 0.1 : 0.12);
 
   return (
@@ -56,9 +58,11 @@ export function CloudSyncProfilePill({ onPress }: { onPress: () => void }) {
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >
-          {RESERVED_STATUSES.map((key) => (
-            <PillLabel key={key} title={title} statusText={I18n.t(`cloud_sync.${key}`)} />
-          ))}
+          {settledOff
+            ? null
+            : RESERVED_STATUSES.map((key) => (
+                <PillLabel key={key} title={title} statusText={I18n.t(`cloud_sync.${key}`)} />
+              ))}
         </View>
       </View>
       <ChevronRight size={14} color={colors.textMuted} />

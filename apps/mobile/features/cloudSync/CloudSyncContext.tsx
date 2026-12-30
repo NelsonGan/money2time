@@ -321,6 +321,8 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
   const linkingRef = useRef(false);
   /** Signing out or deleting the account: no new sync may start. */
   const closingRef = useRef(false);
+  /** The latest sign-out or account deletion, which can still be refused or fail. */
+  const closeWorkRef = useRef<Promise<void> | null>(null);
   /** The personal sync in flight, and whether another was asked for meanwhile. */
   const syncingRef = useRef<Promise<void> | null>(null);
   const syncAgainRef = useRef(false);
@@ -1302,7 +1304,7 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
     [],
   );
 
-  const signOut = useCallback(
+  const runSignOut = useCallback(
     async (opts: { force?: boolean } = {}) => {
       const wasLinked = sessionRef.current?.linked ?? false;
       // Let work in flight finish, then push what is waiting, before the
@@ -1337,7 +1339,12 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
     [forgetSession],
   );
 
-  const deleteAccount = useCallback(async () => {
+  const signOut = useCallback(
+    (opts?: { force?: boolean }) => (closeWorkRef.current = runSignOut(opts)),
+    [runSignOut],
+  );
+
+  const runDeleteAccount = useCallback(async () => {
     const token = await sessionToken();
     // Nothing may start while the account goes: a list read in flight would
     // otherwise write the deleted account's shared ledgers back afterwards.
@@ -1360,6 +1367,10 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
     }
     void trackEvent(AnalyticsEvents.CLOUD_SYNC_ACCOUNT_DELETED);
   }, [forgetSession, sessionToken]);
+  const deleteAccount = useCallback(
+    () => (closeWorkRef.current = runDeleteAccount()),
+    [runDeleteAccount],
+  );
 
   // Restore the session at launch; stop capturing changes on a build that cannot sync.
   useEffect(() => {
@@ -1391,6 +1402,13 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
       if (getAccountProAnswer() && getAccountProAnswer()?.userId !== session.user.id) {
         clearAccountPro();
       }
+      // Settings offers Sign out and Delete account from here on, while the
+      // status still loads. Launch waits for one to end before it goes on:
+      // done, there is nothing left to start; cancelled or failed, it carries on.
+      const stillSignedIn = async () => {
+        await closeWorkRef.current?.catch(() => undefined);
+        return !cancelled && sessionRef.current === session;
+      };
       if (session.linked) void setLastLinkedUser(session.user.id);
       setUser(session.user);
       setLinked(session.linked);
@@ -1406,6 +1424,7 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
       // status, and leaves Cloud Sync off without Pro).
       if (!session.linked) {
         await sharedLedgerSync.refreshList(true).catch(() => 0);
+        if (!(await stillSignedIn())) return;
         await link();
         void runSharedSync({ forceList: true });
         return;
@@ -1423,7 +1442,7 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
           // still paused stops at notPro without a credentials request
           // (`fetchCredentials` holds back the one it would refuse).
           await refreshAccountPro(true);
-          if (cancelled) return;
+          if (!(await stillSignedIn())) return;
         }
       }
       await runSync();
