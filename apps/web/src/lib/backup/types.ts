@@ -295,6 +295,8 @@ export type SettingsRow = Row & {
   include_investments_in_totals?: number | null;
   /** The currency account totals show in; null for the main one. Absent from older apps. */
   totals_currency?: string | null;
+  /** How the Items page is sorted (the app's migration 124); null until chosen, absent from older apps. */
+  items_sort?: string | null;
   /** Saved offline split-bill friend group presets (the app's migration 103); absent from older apps. */
   split_presets_json?: string | null;
 };

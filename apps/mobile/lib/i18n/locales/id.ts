@@ -2302,6 +2302,8 @@ const id = {
     pay_early_title: 'Bayar {{amount}} sekarang?',
     pay_early_message:
       'Pembayaran ini dicatat hari ini, dan cicilan lanjut ke pembayaran berikutnya.',
+    pay_early_message_account:
+      'Menambahkan pengeluaran di {{account}} hari ini, dan cicilan lanjut ke pembayaran berikutnya.',
     pay_now: 'Bayar sekarang',
     pay_off: 'Lunasi',
     pay_off_title: 'Lunasi sisanya?',
@@ -5188,6 +5190,8 @@ const id = {
     status_inactive: 'Tidak aktif',
     status_active: 'Aktif',
     days_count: '{{count}} hari',
+    sort_label: 'Urutkan barang',
+    sort_custom: 'Kustom',
     summary_total_value: 'Total nilai',
     per_day: '/ hari',
     delete_title: 'Hapus barang?',

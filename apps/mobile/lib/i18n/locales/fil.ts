@@ -2319,6 +2319,8 @@ const fil = {
     pay_early_title: 'Bayaran ang {{amount}} ngayon?',
     pay_early_message:
       'Idadagdag ang hulog na ito ngayong araw, at lilipat ang hulugan sa susunod.',
+    pay_early_message_account:
+      'Magdaragdag ng gastos sa {{account}} ngayon, at lilipat ang plano sa susunod na bayad.',
     pay_now: 'Bayaran ngayon',
     pay_off: 'Bayaran lahat',
     pay_off_title: 'Bayaran ang natitira?',
@@ -5241,6 +5243,8 @@ const fil = {
     status_inactive: 'Hindi aktibo',
     status_active: 'Aktibo',
     days_count: '{{count}} araw',
+    sort_label: 'Ayusin ang mga item',
+    sort_custom: 'Custom',
     summary_total_value: 'Kabuuang halaga',
     per_day: '/ araw',
     delete_title: 'Burahin ang item?',

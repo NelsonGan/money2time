@@ -2302,6 +2302,8 @@ const pt = {
     last_payment: 'Último pagamento',
     pay_early_title: 'Pagar {{amount}} agora?',
     pay_early_message: 'Esta parcela é lançada hoje e o parcelamento passa para a próxima.',
+    pay_early_message_account:
+      'Lança hoje uma despesa em {{account}}, e o parcelamento passa para a próxima parcela.',
     pay_now: 'Pagar agora',
     pay_off: 'Quitar',
     pay_off_title: 'Quitar o restante?',
@@ -5191,6 +5193,8 @@ const pt = {
     status_inactive: 'Inativo',
     status_active: 'Ativo',
     days_count: '{{count}} dias',
+    sort_label: 'Ordenar itens',
+    sort_custom: 'Personalizado',
     summary_total_value: 'Valor total',
     per_day: '/ dia',
     delete_title: 'Excluir item?',

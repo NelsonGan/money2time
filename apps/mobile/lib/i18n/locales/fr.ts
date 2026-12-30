@@ -2312,6 +2312,8 @@ const fr = {
     last_payment: 'Dernier paiement',
     pay_early_title: 'Payer {{amount}} maintenant ?',
     pay_early_message: "Cette échéance est ajoutée aujourd'hui, et le plan passe à la suivante.",
+    pay_early_message_account:
+      "Ajoute une dépense sur {{account}} aujourd'hui, et le plan passe à l'échéance suivante.",
     pay_now: 'Payer maintenant',
     pay_off: 'Solder',
     pay_off_title: 'Solder le reste ?',
@@ -5230,6 +5232,8 @@ const fr = {
     status_inactive: 'Inactif',
     status_active: 'Actif',
     days_count: '{{count}} jours',
+    sort_label: 'Trier les objets',
+    sort_custom: 'Personnalisé',
     summary_total_value: 'Valeur totale',
     per_day: '/ jour',
     delete_title: "Supprimer l'objet ?",

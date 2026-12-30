@@ -2280,6 +2280,8 @@ const ja = {
     last_payment: '最後の支払い',
     pay_early_title: '{{amount}} を今支払いますか？',
     pay_early_message: 'この支払いは今日の日付で追加され、プランは次の回へ進みます。',
+    pay_early_message_account:
+      '今日の日付で{{account}}に支出が追加され、プランは次の回へ進みます。',
     pay_now: '今すぐ支払う',
     pay_off: '完済する',
     pay_off_title: '残りを一括で支払いますか？',
@@ -5083,6 +5085,8 @@ const ja = {
     status_inactive: '停止',
     status_active: '使用中',
     days_count: '{{count}}日',
+    sort_label: 'アイテムの並び順',
+    sort_custom: 'カスタム',
     summary_total_value: '合計価値',
     per_day: '/ 日',
     delete_title: 'アイテムを削除しますか？',

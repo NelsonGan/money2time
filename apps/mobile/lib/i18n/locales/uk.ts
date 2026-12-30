@@ -2297,6 +2297,8 @@ const uk = {
     last_payment: 'Останній платіж',
     pay_early_title: 'Сплатити {{amount}} зараз?',
     pay_early_message: 'Платіж буде додано сьогодні, і розстрочка перейде до наступного.',
+    pay_early_message_account:
+      'Сьогодні на рахунок «{{account}}» буде записано витрату, і розстрочка перейде до наступного платежу.',
     pay_now: 'Сплатити',
     pay_off: 'Погасити',
     pay_off_title: 'Погасити залишок?',
@@ -5179,6 +5181,8 @@ const uk = {
     status_inactive: 'Неактивно',
     status_active: 'Активно',
     days_count: '{{count}} дн.',
+    sort_label: 'Сортування речей',
+    sort_custom: 'Власний порядок',
     summary_total_value: 'Загальна вартість',
     per_day: '/ день',
     delete_title: 'Видалити річ?',

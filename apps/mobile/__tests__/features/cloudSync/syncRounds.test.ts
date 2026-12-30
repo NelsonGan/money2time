@@ -646,6 +646,21 @@ describe('settings a later update adds', () => {
     expect(cloudRow('primary')).toMatchObject({ locale: 'fr', money_pages_json: ORDER });
   });
 
+  it.each([null, '1'])(
+    'include the items order, from an app that kept no columns (%s)',
+    async (version) => {
+      const { rev, ...settings } = cloudRow('primary')!;
+      cloud
+        .prepare("UPDATE sync_rows SET data = ? WHERE row_id = 'primary' AND rev = ?")
+        .run(JSON.stringify({ ...settings, items_sort: 'date' }), String(rev));
+      app.prepare("UPDATE sync_state SET value = ? WHERE key = 'capture_version'").run(version);
+      app.exec("UPDATE settings SET locale = 'fr', updated_at = '2026-11-08T08:00:00Z'");
+      await engine.syncNow();
+      expect(app.prepare('SELECT items_sort FROM settings').get()).toEqual({ items_sort: 'date' });
+      expect(cloudRow('primary')).toMatchObject({ locale: 'fr', items_sort: 'date' });
+    },
+  );
+
   it('are shown by the next sync when the one that took them failed', async () => {
     app.exec("UPDATE settings SET locale = 'fr'");
     pushError = new Error('offline');

@@ -2319,6 +2319,8 @@ const de = {
     last_payment: 'Letzte Zahlung',
     pay_early_title: '{{amount}} jetzt zahlen?',
     pay_early_message: 'Diese Rate wird heute eingetragen, und der Plan geht zur nächsten über.',
+    pay_early_message_account:
+      'Trägt heute eine Ausgabe auf {{account}} ein, und der Plan geht zur nächsten Rate über.',
     pay_now: 'Jetzt zahlen',
     pay_off: 'Abbezahlen',
     pay_off_title: 'Rest abbezahlen?',
@@ -5241,6 +5243,8 @@ const de = {
     status_inactive: 'Inaktiv',
     status_active: 'Aktiv',
     days_count: '{{count}} Tage',
+    sort_label: 'Artikel sortieren',
+    sort_custom: 'Eigene Reihenfolge',
     summary_total_value: 'Gesamtwert',
     per_day: '/ Tag',
     delete_title: 'Artikel löschen?',

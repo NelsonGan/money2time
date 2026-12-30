@@ -2302,6 +2302,8 @@ const pl = {
     last_payment: 'Ostatnia płatność',
     pay_early_title: 'Zapłacić {{amount}} teraz?',
     pay_early_message: 'Ta rata zostanie dodana dzisiaj, a plan przejdzie do następnej.',
+    pay_early_message_account:
+      'Dodaje dzisiaj wydatek na koncie {{account}}, a plan przechodzi do następnej raty.',
     pay_now: 'Zapłać teraz',
     pay_off: 'Spłać',
     pay_off_title: 'Spłacić resztę?',
@@ -5181,6 +5183,8 @@ const pl = {
     status_inactive: 'Nieaktywny',
     status_active: 'Aktywny',
     days_count: 'Dni: {{count}}',
+    sort_label: 'Sortuj przedmioty',
+    sort_custom: 'Własna kolejność',
     summary_total_value: 'Wartość łączna',
     per_day: '/ dzień',
     delete_title: 'Usunąć przedmiot?',

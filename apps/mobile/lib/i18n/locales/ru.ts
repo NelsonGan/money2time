@@ -2298,6 +2298,8 @@ const ru = {
     last_payment: 'Последний платёж',
     pay_early_title: 'Оплатить {{amount}} сейчас?',
     pay_early_message: 'Платёж будет добавлен сегодня, и рассрочка перейдёт к следующему.',
+    pay_early_message_account:
+      'Сегодня на счёт «{{account}}» будет записан расход, и рассрочка перейдёт к следующему платежу.',
     pay_now: 'Оплатить',
     pay_off: 'Погасить',
     pay_off_title: 'Погасить остаток?',
@@ -5178,6 +5180,8 @@ const ru = {
     status_inactive: 'Неактивно',
     status_active: 'Активно',
     days_count: '{{count}} дн.',
+    sort_label: 'Сортировка вещей',
+    sort_custom: 'Свой порядок',
     summary_total_value: 'Общая стоимость',
     per_day: '/ день',
     delete_title: 'Удалить вещь?',

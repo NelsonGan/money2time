@@ -2278,6 +2278,8 @@ const vi = {
     last_payment: 'Kỳ thanh toán cuối',
     pay_early_title: 'Trả {{amount}} ngay?',
     pay_early_message: 'Kỳ này được ghi hôm nay, và khoản trả góp chuyển sang kỳ tiếp theo.',
+    pay_early_message_account:
+      'Ghi một khoản chi vào {{account}} hôm nay, và khoản trả góp chuyển sang kỳ tiếp theo.',
     pay_now: 'Trả ngay',
     pay_off: 'Tất toán',
     pay_off_title: 'Tất toán phần còn lại?',
@@ -5145,6 +5147,8 @@ const vi = {
     status_inactive: 'Ngừng',
     status_active: 'Đang dùng',
     days_count: '{{count}} ngày',
+    sort_label: 'Sắp xếp vật dụng',
+    sort_custom: 'Tùy chỉnh',
     summary_total_value: 'Tổng giá trị',
     per_day: '/ ngày',
     delete_title: 'Xóa vật dụng?',

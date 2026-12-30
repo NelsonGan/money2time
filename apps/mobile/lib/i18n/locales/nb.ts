@@ -2293,6 +2293,8 @@ const nb = {
     last_payment: 'Siste betaling',
     pay_early_title: 'Betale {{amount}} nå?',
     pay_early_message: 'Dette avdraget legges til i dag, og planen går videre til det neste.',
+    pay_early_message_account:
+      'Legger til en utgift på {{account}} i dag, og planen går videre til neste avdrag.',
     pay_now: 'Betal nå',
     pay_off: 'Innfri',
     pay_off_title: 'Betale resten?',
@@ -5174,6 +5176,8 @@ const nb = {
     status_inactive: 'Inaktiv',
     status_active: 'Aktiv',
     days_count: '{{count}} dager',
+    sort_label: 'Sorter gjenstander',
+    sort_custom: 'Egendefinert',
     summary_total_value: 'Total verdi',
     per_day: '/ dag',
     delete_title: 'Slette gjenstand?',

@@ -211,6 +211,11 @@ export const INDEXED_SETTINGS: readonly IndexedSetting[] = [
   { page: 'money', label: 'accounts.groups_title' },
   { page: 'money', label: 'investments.show_in_accounts' },
   { page: 'money', label: 'investments.include_in_net_assets' },
+  {
+    page: 'money',
+    label: 'items.sort_label',
+    words: ['items.title', 'items.purchase_date_label', 'items.sort_custom'],
+  },
   { page: 'money', label: 'budget.templates_title' },
   { page: 'money', label: 'recurring.highlight_label' },
   {

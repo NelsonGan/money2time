@@ -2302,6 +2302,8 @@ const es = {
     last_payment: 'Último pago',
     pay_early_title: '¿Pagar {{amount}} ahora?',
     pay_early_message: 'Esta cuota se añade hoy y el plan pasa a la siguiente.',
+    pay_early_message_account:
+      'Añade hoy un gasto en {{account}} y el plan pasa a la siguiente cuota.',
     pay_now: 'Pagar ahora',
     pay_off: 'Liquidar',
     pay_off_title: '¿Liquidar el resto?',
@@ -5200,6 +5202,8 @@ const es = {
     status_inactive: 'Inactivo',
     status_active: 'Activo',
     days_count: '{{count}} días',
+    sort_label: 'Ordenar objetos',
+    sort_custom: 'Personalizado',
     summary_total_value: 'Valor total',
     per_day: '/ día',
     delete_title: '¿Eliminar objeto?',

@@ -2296,6 +2296,8 @@ const da = {
     last_payment: 'Sidste betaling',
     pay_early_title: 'Betal {{amount}} nu?',
     pay_early_message: 'Dette afdrag tilføjes i dag, og planen går videre til det næste.',
+    pay_early_message_account:
+      'Tilføjer i dag en udgift på {{account}}, og planen går videre til det næste afdrag.',
     pay_now: 'Betal nu',
     pay_off: 'Indfri',
     pay_off_title: 'Betal resten?',
@@ -5180,6 +5182,8 @@ const da = {
     status_inactive: 'Inaktiv',
     status_active: 'Aktiv',
     days_count: '{{count}} dage',
+    sort_label: 'Sorter ting',
+    sort_custom: 'Tilpasset',
     summary_total_value: 'Samlet værdi',
     per_day: '/ dag',
     delete_title: 'Slet ting?',
