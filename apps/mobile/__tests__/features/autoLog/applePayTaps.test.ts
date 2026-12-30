@@ -52,6 +52,8 @@ let history: Map<string, NotificationScanHistoryEntry>;
 let captures: Map<string, Row>;
 let transactions: Map<string, Row>;
 let skipDuplicates: boolean;
+/** Accounts the tap's shop could be, beside the cards. */
+let wallets: ReturnType<typeof account>[];
 const accounts = [
   account({ id: 'maybank', name: 'Maybank' }),
   account({ id: 'amex', name: 'Maybank 2 Gold Amex' }),
@@ -110,7 +112,7 @@ function tap(id: string, minute: number, overrides: Partial<AutoLogPendingEntry>
   } as CreateTransactionInput;
   const check = checkApplePayTap(entry, input, {
     skipDuplicates,
-    accounts,
+    accounts: [...accounts, ...wallets],
     history: [...history.values()],
   });
   if (check.action === 'skip') {
@@ -168,6 +170,7 @@ beforeEach(() => {
   captures = new Map();
   transactions = new Map();
   skipDuplicates = true;
+  wallets = [];
   const repo = jest.mocked(paymentAlertCapturesRepository);
   const get = (id: string) => (captures.get(id) ?? null) as never;
   repo.getById.mockImplementation(get);
@@ -424,6 +427,29 @@ describe('a wallet topped up with a card tap', () => {
     expect(types()).toEqual(['transfer']);
     // A shop neither notification names is another payment.
     expect(tap('2', 3, { accountId: 'maybank' }).action).toBe('log');
+  });
+
+  it.each([
+    ["Touch 'n Go eWallet", "Touch 'n Go"],
+    ['TNG', 'TNG-EWALLET'],
+  ])('skips a tap only the account %s names, on the same card just then', async (name, shop) => {
+    wallets = [account({ id: 'tng', name })];
+    notify('bank', 1, 'RM22.00 was charged to your card');
+    wallet(2);
+    history.get('wallet')!.text = 'Reload of RM22.00 successful';
+    await own('bank', 'out');
+    expect(await own('wallet', 'in')).toMatchObject({ transfers: 1 });
+    // Another card, a later purchase, and another shop are payments of their own.
+    for (const [id, minute, accountId, merchant] of [
+      ['1', 0, 'amex', shop],
+      ['2', 9, 'maybank', shop],
+      ['3', 0, 'maybank', 'Touch Cafe'],
+    ] as const)
+      expect(tap(id, minute, { accountId, merchant }).action).toBe('log');
+    expect(tap('4', 0, { accountId: 'maybank', merchant: shop })).toMatchObject({
+      action: 'skip',
+      loggedAccountId: 'maybank',
+    });
   });
 
   it.each(['Touch Cafe', 'Auto Wash', 'Card Factory', 'You & Me Cafe'])(

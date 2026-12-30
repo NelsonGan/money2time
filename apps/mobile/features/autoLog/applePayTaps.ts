@@ -25,9 +25,11 @@ import type {
 
 import {
   alertDedupeKey,
+  CARD_PAYMENT_CLOSE_WINDOW,
   CARD_PAYMENT_WINDOW,
   type CardPaymentRef,
   findCardPaymentMatch,
+  shopIsAccount,
   textHoldsShopName,
 } from './lib/dedupe';
 import { NOTIFICATION_PARSER_VERSION } from './lib/notification';
@@ -91,13 +93,16 @@ export function matchedNotifications(
  * Notifications logged as expenses, as their transactions now read, and the
  * sending half of a transfer (a wallet topped up with the tapped card). The
  * bank and the wallet word its name their own way, so a transfer counts as the
- * tap's shop when either notification names it.
+ * tap's shop when either notification names it, or when the money left the
+ * tapped card just then for an account of that name.
  */
 function loggedNotificationPayments(
   captures: readonly PaymentAlertCapture[],
-  tapShop: string | null,
+  tap: Pick<CardPaymentRef, 'capturedAt' | 'accountId' | 'merchant'>,
   history: readonly NotificationScanHistoryEntry[],
+  accounts: readonly Account[],
 ) {
+  const tapShop = tap.merchant;
   const matched = matchedNotifications(captures);
   return captures.flatMap((capture) => {
     if (capture.channel === 'apple_pay' || capture.status !== 'logged' || !capture.transactionId) {
@@ -110,8 +115,20 @@ function loggedNotificationPayments(
         : undefined;
     if (saved && half) {
       const texts = [half.text, history.find((row) => row.id === half.transfer?.withId)?.text];
-      // Only on its whole name: a skipped tap has no Undo.
-      if (!texts.some((text) => !!text && textHoldsShopName(text, tapShop))) return [];
+      const wallet = accounts.find((account) => account.id === saved.toAccountId);
+      const gap = Math.abs(Date.parse(capture.capturedAt) - Date.parse(tap.capturedAt));
+      // Only on its whole name: a skipped tap has no Undo. An account's name
+      // says less than a notification (a ride with Grab is no top-up of Grab).
+      if (
+        !texts.some((text) => !!text && textHoldsShopName(text, tapShop)) &&
+        !(
+          wallet &&
+          shopIsAccount(tapShop, wallet.name) &&
+          tap.accountId === saved.fromAccountId &&
+          gap <= CARD_PAYMENT_CLOSE_WINDOW
+        )
+      )
+        return [];
       return [
         {
           captureId: capture.id,
@@ -194,19 +211,21 @@ export function checkApplePayTap(
     // Twice the window: a notification near its edge may already be matched to
     // an earlier tap, and only that tap's record says so.
     const since = new Date(Date.parse(capturedAt) - 2 * CARD_PAYMENT_WINDOW).toISOString();
+    const tap: CardPaymentRef = {
+      captureId: id,
+      capturedAt,
+      amount: input.amount,
+      currency: input.currency ?? null,
+      accountId: input.accountId ?? null,
+      merchant: entry.merchant?.trim() || null,
+    };
     const twin = findCardPaymentMatch(
-      {
-        captureId: id,
-        capturedAt,
-        amount: input.amount,
-        currency: input.currency ?? null,
-        accountId: input.accountId ?? null,
-        merchant: entry.merchant?.trim() || null,
-      },
+      tap,
       loggedNotificationPayments(
         paymentAlertCapturesRepository.listSince(since),
-        entry.merchant?.trim() || null,
+        tap,
         options.history,
+        options.accounts,
       ),
       { incomingIs: 'tap' },
     );
