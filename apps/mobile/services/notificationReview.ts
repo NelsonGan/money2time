@@ -512,12 +512,25 @@ export function matchAiAmount(
 }
 
 /**
+ * The half of a transfer between the user's own accounts (a wallet top-up, a
+ * move to their other bank) that AI read in a notification it would otherwise
+ * ignore; null when it is not one, or AI could not tell which side it is.
+ */
+function ownTransferHalf(result: NotificationAiResult): 'expense' | 'income' | null {
+  if (result.decision !== 'ignore' || result.reason !== 'own_transfer' || !result.direction)
+    return null;
+  return result.direction === 'out' ? 'expense' : 'income';
+}
+
+/**
  * Carry out AI auto-review results: log the clear expenses and incomes the user
  * allows, ignore the clear non-payments, and leave the rest pending with AI's
  * opinion attached so they are never sent again. An expense and an income of
  * the same amount, from two apps into two accounts minutes apart, are logged
- * as one transfer between those accounts. Shares the decision queue and
- * capture guard with manual review.
+ * as one transfer between those accounts. A notification that names its own
+ * transfer (a wallet top-up) is one half of such a pair: never logged alone, it
+ * waits in To review for the other half. Shares the decision queue and capture
+ * guard with manual review.
  */
 export function applyNotificationAiResults(
   results: readonly NotificationAiResult[],
@@ -625,6 +638,10 @@ export function applyNotificationAiResults(
       if (!entry || entry.result !== 'pending' || entry.ai) continue;
       const reviewedAt = now().toISOString();
       const stored = paymentAlertCapturesRepository.getById(entry.id);
+      const matched = result.decision === 'unsure' ? null : matchAiAmount(entry, result);
+      // With transfers off, or no amount to pair on, it is ignored as before.
+      const ownHalf = pairing && matched ? ownTransferHalf(result) : null;
+      const ownReason = ownHalf ? { reason: 'own_transfer' as const } : {};
       const keep = async (amount: NotificationAmount | null, categoryId?: string) => {
         summary.kept++;
         keptNow.add(entry.id);
@@ -633,7 +650,8 @@ export function applyNotificationAiResults(
           ...(amount ? { selectedAmount: amount } : {}),
           ...(categoryId && !entry.categoryId ? { categoryId } : {}),
           ai: {
-            decision: result.decision,
+            decision: ownHalf ?? result.decision,
+            ...ownReason,
             applied: false,
             seen: true,
             ...(amount ? { amountRead: true } : {}),
@@ -666,7 +684,7 @@ export function applyNotificationAiResults(
         await keep(null);
         continue;
       }
-      if (result.decision === 'ignore') {
+      if (result.decision === 'ignore' && !ownHalf) {
         paymentAlertCapturesRepository.update(entry.id, {
           status: 'ignored',
           reason: 'auto',
@@ -687,8 +705,8 @@ export function applyNotificationAiResults(
         summary.ignored++;
         continue;
       }
-      const amount = result.decision === 'unsure' ? null : matchAiAmount(entry, result);
-      const type = result.decision;
+      const amount = matched;
+      const type = ownHalf ?? (result.decision === 'ignore' ? 'unsure' : result.decision);
       const live = deps.getCurrent();
       const named =
         result.category && type !== 'unsure'
@@ -720,8 +738,11 @@ export function applyNotificationAiResults(
       const note = result.note?.trim() || notificationNote(entry);
       const near = loggedNotificationsNear(entry.capturedAt, halfOf);
       const skipsDuplicates = live.paymentAlertPrefs?.aiReview.skipDuplicates !== false;
+      // An own transfer that names no one could match any payment of its amount,
+      // and would then vanish: it is only checked against transfer halves.
+      const namedHalf = !ownHalf || !!result.note?.trim();
       const cardTap =
-        skipsDuplicates && type === 'expense'
+        skipsDuplicates && namedHalf && type === 'expense'
           ? findCardPaymentMatch(
               {
                 captureId: entry.id,
@@ -754,7 +775,7 @@ export function applyNotificationAiResults(
             },
             // A type the user has not set to log is only checked against
             // transfer halves; any other repeat stays theirs to decide.
-            logsType ? near.twins : near.transferTwins,
+            logsType && namedHalf ? near.twins : near.transferTwins,
           ));
       if (twin) {
         // Shown under "Sorted for you" as a duplicate; Undo brings it back to review.
@@ -899,7 +920,7 @@ export function applyNotificationAiResults(
             note,
             otherCategoryId,
           },
-          ai: { decision: type, applied: true, seen: false, reviewedAt },
+          ai: { decision: type, ...ownReason, applied: true, seen: false, reviewedAt },
         });
         if (other) {
           await save({
@@ -921,7 +942,8 @@ export function applyNotificationAiResults(
         summary.transfers++;
         continue;
       }
-      if (!logsType) {
+      // A top-up alone is not spending: it waits for its other half, or the user.
+      if (!logsType || ownHalf) {
         await keep(amount, named?.id);
         if (pairing) open.set(entry.id, side);
         continue;

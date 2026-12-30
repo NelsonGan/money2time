@@ -833,3 +833,127 @@ describe('undoNotificationAiReview: paired transfers', () => {
     expect(history.get('sent')).toMatchObject({ result: 'expense' });
   });
 });
+
+describe('applyNotificationAiResults: wallet top-ups AI calls an own transfer', () => {
+  const OUT: NotificationAiResult = {
+    id: 'sent',
+    decision: 'ignore',
+    reason: 'own_transfer',
+    direction: 'out',
+    amount: 250,
+    currency: 'MYR',
+    note: 'TNG-EWALLET',
+  };
+  const IN: NotificationAiResult = { ...OUT, id: 'received', direction: 'in', note: '' };
+
+  it.each<[string, NotificationAiResult[]]>([
+    ['both halves', [OUT, IN]],
+    ['the bank read as an expense', [{ ...SENT, note: 'TNG-EWALLET ECOM' }, IN]],
+    ['the wallet read as an income', [OUT, RECEIVED]],
+  ])('logs one transfer from %s', async (_name, results) => {
+    sentAlert();
+    receivedAlert();
+    expect(await apply(results, 'expense')).toEqual({
+      expense: 0,
+      income: 0,
+      ignored: 0,
+      kept: 0,
+      duplicates: 0,
+      transfers: 1,
+    });
+    expect(transactions.size).toBe(1);
+    expect(transactions.get('tx1')).toMatchObject(TRANSFER);
+  });
+
+  it.each([
+    ['money out first', OUT, IN],
+    ['money in first', IN, OUT],
+  ])('pairs halves that arrive in separate runs, %s', async (_name, first, second) => {
+    sentAlert();
+    receivedAlert();
+    expect(await apply([first])).toMatchObject({ kept: 1, expense: 0, income: 0 });
+    // Waits unlogged, even with every type set to log.
+    expect(transactions.size).toBe(0);
+    expect(history.get(first.id)).toMatchObject({
+      result: 'pending',
+      ai: { reason: 'own_transfer', applied: false, amountRead: true },
+    });
+    expect(await apply([second])).toMatchObject({ transfers: 1, kept: 0 });
+    expect(transactions.get('tx1')).toMatchObject(TRANSFER);
+  });
+
+  it('pairs two iPhone notifications, which never name their app', async () => {
+    const ios = { channel: 'ios_alert' as const };
+    const base = { sourceKey: 'ios', label: null };
+    notification(
+      'sent',
+      { ...base, accountId: 'maybank', at: '2026-12-16T09:00:00.000Z', text: 'RM250.00 TNG' },
+      ios,
+    );
+    notification(
+      'received',
+      { ...base, accountId: 'cimb', at: '2026-12-16T09:01:00.000Z', text: 'Reloaded RM250.00' },
+      ios,
+    );
+    expect(await apply([OUT, IN], 'expense')).toMatchObject({ transfers: 1, ignored: 0 });
+  });
+
+  it('puts both halves back in To review on undo, as own transfers', async () => {
+    sentAlert();
+    receivedAlert();
+    await apply([OUT, IN]);
+    await undoNotificationAiReview('received', { ...deps(), deleteTransaction });
+    expect(transactions.size).toBe(0);
+    for (const id of ['sent', 'received'])
+      expect(history.get(id)).toMatchObject({
+        result: 'pending',
+        ai: { reason: 'own_transfer', undone: true },
+      });
+  });
+
+  it.each<[string, Partial<NotificationAiResult>, Partial<PaymentAlertPrefs['aiReview']>]>([
+    ['transfers are off', {}, { pairTransfers: false }],
+    ['AI gave no side (a cash withdrawal)', { direction: undefined }, {}],
+    ['the amount is not in the text', { amount: 300 }, {}],
+  ])('still ignores it when %s', async (_name, result, aiReview) => {
+    sentAlert();
+    expect(await apply([{ ...OUT, ...result }], 'expense', deps(aiReview))).toMatchObject({
+      ignored: 1,
+      kept: 0,
+    });
+    expect(history.get('sent')).toMatchObject({
+      result: 'none',
+      ai: { decision: 'ignore', reason: 'own_transfer', applied: true },
+    });
+  });
+
+  it('is not taken for a payment of the same amount when it names no one', async () => {
+    sentAlert();
+    await apply([{ ...SENT, note: 'IKEA' }]);
+    notification('topup', {
+      sourceKey: MAE,
+      label: 'MAE',
+      accountId: 'maybank',
+      at: '2026-12-16T09:04:00.000Z',
+      text: 'RM250.00 wallet reload.',
+    });
+    expect(await apply([{ ...OUT, id: 'topup', note: '' }])).toMatchObject({
+      duplicates: 0,
+      kept: 1,
+    });
+  });
+
+  it('skips the bank announcing a top-up twice once it is a transfer', async () => {
+    sentAlert();
+    receivedAlert();
+    await apply([OUT, IN]);
+    notification('again', {
+      sourceKey: MAE,
+      label: 'MAE',
+      accountId: 'maybank',
+      at: '2026-12-16T09:03:00.000Z',
+      text: 'RM250.00 charged at TNG-EWALLET.',
+    });
+    expect(await apply([{ ...OUT, id: 'again' }])).toMatchObject({ duplicates: 1, kept: 0 });
+  });
+});

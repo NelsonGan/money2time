@@ -40,6 +40,8 @@ export interface NotificationAiResult {
   category?: string;
   note?: string;
   reason?: NotificationAiIgnoreReason;
+  /** On an ignored own transfer: money left ("out") or reached ("in") this account. */
+  direction?: 'out' | 'in';
 }
 
 export interface NotificationAiResponse {
@@ -109,6 +111,9 @@ export function parseNotificationAiResponse(
         ...(typeof result.note === 'string' ? { note: result.note } : {}),
         ...(typeof result.reason === 'string'
           ? { reason: result.reason as NotificationAiIgnoreReason }
+          : {}),
+        ...(result.direction === 'out' || result.direction === 'in'
+          ? { direction: result.direction }
           : {}),
       },
     ];

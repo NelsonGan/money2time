@@ -59,6 +59,12 @@ export interface NotificationReviewResult {
   amount?: number;
   currency?: string;
   /** An exact name from the matching category list, or "". */
+  /**
+   * On an ignored "own_transfer" only, with the amount: whether the money left
+   * ("out") or reached ("in") the account this notification is about. The app
+   * joins the two halves into one transfer; older apps just ignore it.
+   */
+  direction?: 'out' | 'in';
   category?: string;
   /** Merchant, payer or payee; "" when none. */
   note?: string;
@@ -142,8 +148,10 @@ Read each message completely, in any language. Decide in this order:
 
 Decisions:
 - "expense" / "income": one completed movement with a clear direction and amount.
-- "ignore": clearly not a completed payment. Give a reason: "otp" (codes, login, device or security messages), "promotion" (offers, ads, cashback to earn), "balance" (balance, statement, bill due or reminder only), "not_completed" (pending, scheduled, declined, failed, reversed, cancelled, or an approval request), "own_transfer" (explicitly between the user's own accounts, a wallet top-up or reload, or a cash withdrawal), "not_money" (anything else unrelated to money).
+- "ignore": clearly not a completed payment. Give a reason: "otp" (codes, login, device or security messages), "promotion" (offers, ads, cashback to earn), "balance" (balance, statement, bill due or reminder only), "not_completed" (pending, scheduled, declined, failed, reversed, cancelled, or an approval request), "own_transfer" (explicitly between the user's own accounts, a wallet top-up or reload, or a cash withdrawal; see own transfers below), "not_money" (anything else unrelated to money).
 - "unsure": it may be a payment but the direction, completion or amount is unclear, or it has several movements. Prefer "unsure" over guessing. "Transfer successful: RM 0.20." is unsure (no direction).
+
+Own transfers: a completed one is still "ignore" with reason "own_transfer", plus "direction", "amount", "currency" and "note" (amount, currency and note as below). direction is for the account the notification is about, usually its source's: "out" when money left it (a bank or card charged for a wallet top-up, a wallet cashing out to a bank), "in" when money arrived (the wallet saying it was reloaded). Leave direction out for a cash withdrawal, when it did not complete, or when the side or amount is unclear.
 
 Fields for expense and income:
 - amount: the movement's positive magnitude as a JSON number. Respect regional separators and 0- or 3-decimal currencies ("1.234,56" is 1234.56; RM0.20 is 0.2). Never a balance, limit, points, reference number, OTP or offered savings. A leading Malaysian SMS "RM0.00" is a message-charge prefix, not the amount.
@@ -155,7 +163,8 @@ Output: {"results":[...]} with exactly one object per notification, in the same 
 {"i":0,"decision":"expense","amount":14.5,"currency":"MYR","category":"Food","note":"STARBUCKS"}
 {"i":1,"decision":"income","amount":250,"currency":null,"category":"","note":"ALEX TAN"}
 {"i":2,"decision":"ignore","reason":"otp"}
-{"i":3,"decision":"unsure"}`;
+{"i":3,"decision":"unsure"}
+{"i":4,"decision":"ignore","reason":"own_transfer","direction":"in","amount":50,"currency":"MYR","note":""}`;
 
 /** The per-request part: this user's categories and the numbered notifications. */
 export function buildNotificationInput(request: NotificationReviewRequest): string {
@@ -235,7 +244,19 @@ function normalizeRow(
     const unsure: NotificationReviewResult = { id: item.id, decision: 'unsure' };
     if (row.decision === 'ignore') {
       const reason = IGNORE_REASONS.find((value) => value === row.reason) ?? 'not_money';
-      return { id: item.id, decision: 'ignore', reason };
+      const moved = positiveAmount(row.amount);
+      const direction = row.direction === 'out' || row.direction === 'in' ? row.direction : null;
+      if (reason !== 'own_transfer' || !direction || moved === null)
+        return { id: item.id, decision: 'ignore', reason };
+      return {
+        id: item.id,
+        decision: 'ignore',
+        reason,
+        direction,
+        amount: moved,
+        currency: isCurrency(row.currency) ? row.currency.trim().toUpperCase() : item.currency,
+        note: typeof row.note === 'string' ? row.note.trim().slice(0, 120) : '',
+      };
     }
     if (row.decision !== 'expense' && row.decision !== 'income') return unsure;
     const amount = positiveAmount(row.amount);

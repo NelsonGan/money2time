@@ -28,6 +28,7 @@ const AI_REASONS: readonly NotificationAiIgnoreReason[] = [
 /** What AI auto-review said about a notification. Its presence means it was sent once. */
 export interface NotificationAiReview {
   decision: NotificationAiDecision;
+  /** Why it was ignored; `own_transfer` also marks half of a transfer that waits for, or found, the other. */
   reason?: NotificationAiIgnoreReason;
   /** AI's decision was carried out (logged or ignored) rather than left for the user. */
   applied: boolean;

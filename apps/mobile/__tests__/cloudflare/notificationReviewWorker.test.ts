@@ -405,6 +405,31 @@ describe('notification review parsing', () => {
     });
   });
 
+  it('says which half of an own transfer an alert is, and only then its amount', () => {
+    const own = { decision: 'ignore', reason: 'own_transfer', amount: 50, currency: null };
+    const read = (row: object) =>
+      normalizeNotificationResults({ results: [{ i: 0, ...row }] }, parsed)[0];
+    expect(read({ ...own, direction: 'in', note: ' TNG ' })).toEqual({
+      id: 'n1',
+      decision: 'ignore',
+      reason: 'own_transfer',
+      direction: 'in',
+      amount: 50,
+      currency: 'MYR',
+      note: 'TNG',
+    });
+    // No side, no amount, or another reason: plainly ignored.
+    const plain = { id: 'n1', decision: 'ignore', reason: 'own_transfer' };
+    expect(read(own)).toEqual(plain);
+    expect(read({ ...own, direction: 'sideways' })).toEqual(plain);
+    expect(read({ ...own, direction: 'out', amount: 0 })).toEqual(plain);
+    expect(read({ ...own, direction: 'out', reason: 'balance' })).toEqual({
+      id: 'n1',
+      decision: 'ignore',
+      reason: 'balance',
+    });
+  });
+
   it('caps each notification and rejects duplicate ids', () => {
     const long = parseNotificationRequest({
       ...body,
