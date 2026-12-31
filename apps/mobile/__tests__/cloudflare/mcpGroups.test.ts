@@ -781,9 +781,9 @@ it('does not take back a bill someone has paid on as it was changed', async () =
   const [bill] = (await details()).bills;
   const { rev } = clouds
     .get('u-lee')!
-    .prepare("SELECT rev FROM sync_rows WHERE row_id = 'laksa'")
+    .prepare("SELECT rev FROM sync_rows WHERE row_id = 'link-laksa'")
     .get() as { rev: string };
-  failOwnHalf('laksa', async () => {
+  failOwnHalf('link-laksa', async () => {
     await round(sams);
     writeGroup(GROUP, [
       paymentRow({
@@ -801,11 +801,27 @@ it('does not take back a bill someone has paid on as it was changed', async () =
   expect(
     await propose(
       group('group_bills', 'update', bill.id, bill.rev, { amount: 120, shares: 'equal' }),
-      { table: 'transactions', op: 'update', id: 'laksa', rev, values: { details: 'x' } },
+      { table: 'album_transactions', op: 'delete', id: 'link-laksa', rev },
     ),
   ).toBe('unknown');
   expect((await details()).bills[0].amount).toBe(120);
   expect((await details()).balances).toMatchObject([{ from: MIA, to: LEE, amount: 40 }]);
+});
+
+it('keeps the account of a payment through a bill deleted and restored before a sync', async () => {
+  await assistant(newBill('dinner-bali0001', { amount: 60, account_id: 'card' }));
+  await settle();
+  await assistant(
+    payment('p1-bali0001', { from: 'Sam', to: 'me', amount: 20, account_id: 'cash' }),
+  );
+  const read = async () =>
+    (await groupDetails(env, cloudOfLee(), 'u-lee', { group: GROUP, includeDeleted: true }))
+      .bills[0].rev;
+  await assistant(group('group_bills', 'delete', 'dinner-bali0001', await read()));
+  await settle();
+  await assistant(group('group_bills', 'restore', 'dinner-bali0001', await read()));
+  await settle();
+  expect(balances(phones[0])).toEqual({ ...MOVED, cash: -10, card: -69.5 });
 });
 
 it('asks for the phone before a payment on a bill it has yet to bring back', async () => {
@@ -818,8 +834,8 @@ it('asks for the phone before a payment on a bill it has yet to bring back', asy
   await settle();
   const restore = group('group_bills', 'restore', 'dinner-bali0001', await rev());
   const paid = payment('p1-bali0001', { from: 'Sam', to: 'me', amount: 20, account_id: 'cash' });
-  await expect(propose(restore, paid)).rejects.toThrow(/open Money2Time, then record the payment/);
   await assistant(restore);
+  await expect(propose(paid)).rejects.toThrow(/open Money2Time, then record the payment/);
   await settle();
   await assistant(paid);
   await settle();

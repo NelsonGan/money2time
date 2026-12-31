@@ -394,10 +394,10 @@ async function commitPlan(
     return { table, id, data, rev, before: before ? JSON.stringify(before.data) : null };
   });
   if (read.groupStamp !== undefined) {
-    const ours = written.map(({ table, id }) => `${table}:${id}:`);
+    const ours = new Set(written.map(({ table, id, expect }) => `${table}:${id}:${expect}`));
     rows.rest = read.groupStamp
       .split(',')
-      .filter((row) => !ours.some((start) => row.startsWith(start)))
+      .filter((row) => !ours.has(row))
       .join(',');
   }
   return rows;

@@ -157,6 +157,8 @@ const reserved = new Set([
   'album_group_id',
   'album_member_id',
   'settlement_id',
+  // When a group ended for the user: the app's to say.
+  'share_ended_at',
   'repeat_id',
   'repeat_move_id',
 ]);

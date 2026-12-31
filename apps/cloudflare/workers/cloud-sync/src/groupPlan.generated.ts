@@ -1090,12 +1090,15 @@ export function planWrite(
     }
   };
   // Each act has its own lines: two payments made at once are not one between
-  // the first payer and the last receiver. Rows without a batch are one act.
+  // the first payer and the last receiver. Rows without a batch are of the act
+  // that wrote them, by one maker at one time (`actOf` in groupRecordings.ts).
   const acts = (rows: Row[]) => {
     const byBatch = new Map<string, Row[]>();
     for (const row of rows) {
       const id = String(row.id);
-      const batch = id.includes('.') ? id.slice(0, id.indexOf('.')) : '';
+      const batch = id.includes('.')
+        ? id.slice(0, id.indexOf('.'))
+        : `write:${String(row.created_by)}|${String(row.created_at)}`;
       byBatch.set(batch, [...(byBatch.get(batch) ?? []), row]);
     }
     return [...byBatch.values()];

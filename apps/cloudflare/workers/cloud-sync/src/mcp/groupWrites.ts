@@ -147,7 +147,7 @@ export const GROUP_TABLES = {
   group_payments: {
     operations: ['create', 'delete'],
     guidance:
-      'Payments between two members of a group, to settle what balances in group_details says. Recording one moves no money. It pays the bills between the two, the oldest first; anything past what is owed is then owed back. A payment cannot be edited: delete it and record it again, in one batch if you like. Deleting takes id and rev from payments in group_details, and undoes it for everyone. To mark a share of a bill as paid, record a payment of that amount.',
+      'Payments between two members of a group, to settle what balances in group_details says. Recording one moves no money. It pays the bills between the two, the oldest first; anything past what is owed is then owed back. A payment cannot be edited: delete it and record it again, in one batch if you like. Otherwise send each payment by itself. Deleting takes id and rev from payments in group_details, and undoes it for everyone. To mark a share of a bill as paid, record a payment of that amount.',
     fields: {
       group_id: GROUP_ID,
       from: ['text', 'create', 'Who paid: member id or name, or me.'],
@@ -267,8 +267,6 @@ interface Draft {
   foreign: boolean;
   shown: GroupChange[];
   notes: Set<string>;
-  /** What a payment comes to for the user: worked out last, on the bills as the batch leaves them. */
-  later: (() => Promise<void>)[];
   /** The user's own entries for new bills, as rows `plan` checks and prices. */
   entries: {
     change: Input;
@@ -530,7 +528,11 @@ async function ownAlbum(draft: Draft): Promise<Row | null> {
   if (!album || (album.row.ledger_id ?? 'default') !== 'default') return null;
   // Its own exchange rates price a bill in another currency.
   if (draft.foreign) {
-    draft.read.set(draft.book.id, { table: 'albums', id: draft.book.id, rev: album.rev });
+    draft.read.set(`albums:${draft.book.id}`, {
+      table: 'albums',
+      id: draft.book.id,
+      rev: album.rev,
+    });
   }
   return album.row;
 }
@@ -772,7 +774,7 @@ async function requireAccount(draft: Draft, id: unknown): Promise<Row> {
     account && (account.row.ledger_id ?? 'default') === 'default',
     'account_id is not an account of the main ledger. describe_data lists them',
   );
-  draft.read.set(String(id), { table: 'accounts', id: String(id), rev: account.rev });
+  draft.read.set(`accounts:${String(id)}`, { table: 'accounts', id: String(id), rev: account.rev });
   return account.row;
 }
 
@@ -1199,39 +1201,37 @@ async function recordPayment(draft: Draft, item: Item) {
   };
   draft.shown.push({ table: item.table, id: rows[0].id, op: 'create', before: null, after: shown });
   if (!account) return;
-  draft.later.push(async () => {
-    // What the phone will show of it on the user's own bills, and so on an account:
-    // not what is on no bill, nor money given back on a deleted or lowered one.
-    const sides = [...new Set(rows.map((row) => row.expense_id))].flatMap((billId) => {
-      const bill = book.bills.find((item) => item.id === billId && !item.deletedAt);
-      const side = bill && localBill(bill, book.payments, self.id);
-      return side ? [{ bill, side }] : [];
-    });
-    const onBills = new Set(sides.map(({ bill }) => bill.id));
-    // On each of them, also with no room for it now: it has once another payment is undone.
-    const waiting = await placePayment(
-      draft,
-      rows.filter((row) => row.expense_id && onBills.has(row.expense_id)),
-      String(values.account_id),
-    );
-    const ours = new Set(rows.map((row) => row.id));
-    const parts = sides.flatMap(({ bill, side }) =>
-      side.payments.flatMap((part) =>
-        // Money paid back on a bill waits for an account as long as the bill does.
-        !ours.has(part.settlementId) || (part.kind === 'received' && waiting.has(bill.id))
-          ? []
-          : [cents(part.kind === 'received' ? part.amount : -part.amount)],
-      ),
-    );
-    const moves = parts.reduce((sum, part) => sum + part, 0) / 100;
-    if (parts.length) Object.assign(shown, { account: account.name, account_moves_by: moves });
-    const signed = (value: number) => `${value > 0 ? '+' : ''}${value.toFixed(2)}`;
-    const expected = paying ? -debt.amount : debt.amount;
-    if (cents(moves) !== cents(expected))
-      draft.notes.add(
-        `The app counts ${signed(moves)} ${debt.currency} for this on ${String(account.name)}, not ${signed(expected)}: it counts what pays an open share of one of the user’s bills, not money on no bill, on one that has no account yet, or given back on a deleted or lowered one. Tell the user before they approve.`,
-      );
+  // What the phone will show of it on the user's own bills, and so on an account:
+  // not what is on no bill, nor money given back on a deleted or lowered one.
+  const sides = [...new Set(rows.map((row) => row.expense_id))].flatMap((billId) => {
+    const bill = book.bills.find((item) => item.id === billId && !item.deletedAt);
+    const side = bill && localBill(bill, book.payments, self.id);
+    return side ? [{ bill, side }] : [];
   });
+  const onBills = new Set(sides.map(({ bill }) => bill.id));
+  // On each of them, also with no room for it now: it has once another payment is undone.
+  const waiting = await placePayment(
+    draft,
+    rows.filter((row) => row.expense_id && onBills.has(row.expense_id)),
+    String(values.account_id),
+  );
+  const ours = new Set(rows.map((row) => row.id));
+  const parts = sides.flatMap(({ bill, side }) =>
+    side.payments.flatMap((part) =>
+      // Money paid back on a bill waits for an account as long as the bill does.
+      !ours.has(part.settlementId) || (part.kind === 'received' && waiting.has(bill.id))
+        ? []
+        : [cents(part.kind === 'received' ? part.amount : -part.amount)],
+    ),
+  );
+  const moves = parts.reduce((sum, part) => sum + part, 0) / 100;
+  if (parts.length) Object.assign(shown, { account: account.name, account_moves_by: moves });
+  const signed = (value: number) => `${value > 0 ? '+' : ''}${value.toFixed(2)}`;
+  const expected = paying ? -debt.amount : debt.amount;
+  if (cents(moves) !== cents(expected))
+    draft.notes.add(
+      `The app counts ${signed(moves)} ${debt.currency} for this on ${String(account.name)}, not ${signed(expected)}: it counts what pays an open share of one of the user’s bills, not money on no bill, on one that has no account yet, or given back on a deleted or lowered one. Tell the user before they approve.`,
+    );
 }
 
 /**
@@ -1262,7 +1262,7 @@ async function placePayment(
   const list = bills.map(() => '?').join(',');
   const [entries, splits] = await cloud.queryAll([
     {
-      sql: `SELECT row_id,json_extract(data,'$.account_id') AS account FROM sync_rows
+      sql: `SELECT row_id,rev,json_extract(data,'$.account_id') AS account FROM sync_rows
         WHERE table_name='transactions' AND ${live}
         AND json_extract(data,'$.album_group_id')=? AND row_id IN (${list})`,
       args: [book.id, ...bills],
@@ -1279,7 +1279,12 @@ async function placePayment(
     ...draft.follows.flatMap((change) => (change.table === 'transactions' ? [change.id] : [])),
     ...draft.entries.map((entry) => entry.bill.id),
   ]);
-  for (const entry of entries) if (entry.account == null) waiting.add(String(entry.row_id));
+  for (const entry of entries) {
+    const id = String(entry.row_id);
+    // The account the bill is on decides what the payment moves.
+    draft.read.set(`transactions:${id}`, { table: 'transactions', id, rev: String(entry.rev) });
+    if (entry.account == null) waiting.add(id);
+  }
   for (const row of own) {
     const billId = row.expense_id!;
     const bill = book.bills.find((item) => item.id === billId)!;
@@ -1504,17 +1509,19 @@ function changeSettings(draft: Draft, item: Item) {
   });
 }
 
-/** What a batch says of the user's own records that its changes to a group already do. */
-function withoutHandled(own: Input[], follows: Change[]): Input[] {
-  const handled = new Set(follows.map(({ table, id }) => `${table}:${id}`));
-  return own.filter((change) => {
-    if (!handled.has(`${String(change.table)}:${String(change.id)}`)) return true;
-    // Taken out of its old album to move it: it leaves by moving.
-    if (change.table === 'album_transactions' && change.op === 'delete') return false;
-    throw new InputError(
-      `${String(change.table)} ${String(change.id)} becomes the bill of the group in this batch. Leave it out: do not delete or change it here`,
-    );
-  });
+/** The user's albums that are groups now, and those that were and ended for them. */
+async function groupAlbums(cloud: GroupDb, albums: readonly SharedLedgerRow[]): Promise<Groups> {
+  const [ended] = await cloud.queryAll([
+    {
+      sql: `SELECT row_id,json_extract(data,'$.name') AS name FROM sync_rows WHERE table_name='albums'
+        AND json_extract(data,'$.share_ended_at') IS NOT NULL`,
+      args: [],
+    },
+  ]);
+  return new Map([
+    ...ended.map((row) => [String(row.row_id), { name: String(row.name), ended: true }] as const),
+    ...albums.map((album) => [album.ledger_id, { name: album.name }] as const),
+  ]);
 }
 
 /** `write_changes`, with what it changes in a group planned beside the rest. */
@@ -1535,17 +1542,7 @@ export async function planChanges(
   if (!touchesAlbums) return plan(cloud, input);
   check(changes.length <= 20, 'Propose between 1 and 20 changes');
   const albums = await groupsOf(env, cloud, userId);
-  const [ended] = await cloud.queryAll([
-    {
-      sql: `SELECT row_id,json_extract(data,'$.name') AS name FROM sync_rows WHERE table_name='albums'
-        AND json_extract(data,'$.share_ended_at') IS NOT NULL`,
-      args: [],
-    },
-  ]);
-  const groups: Groups = new Map([
-    ...ended.map((row) => [String(row.row_id), { name: String(row.name), ended: true }] as const),
-    ...albums.map((album) => [album.ledger_id, { name: album.name }] as const),
-  ]);
+  const groups = await groupAlbums(cloud, albums);
   const items = changes.flatMap((change, index) =>
     object(change) && isGroupTable(change.table) ? [readItem(change, index)] : [],
   );
@@ -1561,6 +1558,22 @@ export async function planChanges(
   check(
     others.every((other) => other.id === album.id),
     'Change one group at a time: send a batch for each',
+  );
+  const payments = items.filter((item) => item.table === 'group_payments');
+  check(
+    payments.length === 0 ||
+      (payments.length === items.length &&
+        ['create', 'delete'].every((op) => payments.filter((item) => item.op === op).length <= 1)),
+    'Send a payment by itself, one at a time: what it pays depends on every other change. Only deleting one and recording it again go together',
+  );
+  check(
+    own.every(
+      (change) =>
+        object(change) &&
+        change.op === 'delete' &&
+        (change.table === 'albums' || change.table === 'album_transactions'),
+    ),
+    'With changes to a group, send only the delete of the album the expenses came from. Send other changes to the user’s own records separately',
   );
   const seen = new Set<string>();
   for (const item of items) {
@@ -1579,7 +1592,6 @@ export async function planChanges(
     foreign: false,
     shown: [],
     notes: new Set(),
-    later: [],
     entries: [],
     follows: [],
     read: new Map(),
@@ -1597,7 +1609,6 @@ export async function planChanges(
       throw error;
     }
   }
-  for (const work of draft.later) await work();
   const request: WriteRequest = { rows: draft.rows };
   check(draft.rows.length <= MAX_WRITE_ROWS, 'Batch too large. Propose fewer changes.');
   // Planned once now, so what the group would refuse is said before anyone is asked.
@@ -1620,10 +1631,13 @@ export async function planChanges(
     'The group already is as these changes would make it',
   );
 
-  const rest = withoutHandled(own as Input[], [
-    ...draft.follows,
-    ...draft.entries.map(({ bill }) => ({ table: 'transactions', id: bill.id }) as Change),
-  ]);
+  // An expense taken out of its old album to move it: it leaves by moving.
+  const links = new Set(
+    draft.follows.flatMap(({ table, id }) => (table === 'album_transactions' ? [id] : [])),
+  );
+  const rest = (own as Input[]).filter(
+    ({ table, id }) => !(table === 'album_transactions' && links.has(String(id))),
+  );
   const entries = draft.entries.map((entry) => entry.change);
   const personal: Plan =
     rest.length + entries.length
@@ -1734,11 +1748,7 @@ export async function applyPlan(
   if (touched.length) {
     // An album may have become a group since this was proposed.
     try {
-      const albums = await albumsOf(env, userId);
-      refuseGroupAlbums(
-        touched,
-        new Map(albums.map((album) => [album.ledger_id, { name: album.name }])),
-      );
+      refuseGroupAlbums(touched, await groupAlbums(cloud, await albumsOf(env, userId)));
     } catch {
       return 'conflict';
     }

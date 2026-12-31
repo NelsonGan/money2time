@@ -333,7 +333,7 @@ const filters = {
   ledgerId: ledger,
 };
 const WRITE_CHANGES =
-  'Write one atomic batch of up to 20 records. Only applied means saved. For conflict, check references and revisions. If unknown, read back before retrying. Use describe_data first. To change a group (a trip shared with friends) use the group_ tables, after group_details: everyone in it sees the change. For edits, deletes and restores send id and current rev from read_rows. Send only changed values. Money uses major units. Use local YYYY-MM-DD dates.';
+  'Write one atomic batch of up to 20 records. Only applied means saved. For conflict, check references and revisions. If unknown, read back before retrying. Use describe_data first. To change a group (a trip shared with friends) use the group_ tables, after group_details: everyone in it sees the change. Send those apart from other records, and each payment by itself. For edits, deletes and restores send id and current rev from read_rows. Send only changed values. Money uses major units. Use local YYYY-MM-DD dates.';
 // How a write is confirmed depends on the connection, so its description only
 // names what that connection has.
 const CONFIRMING = {

@@ -1436,7 +1436,10 @@ the activity log and its notification. What only the user knows goes in their
 own copy beside it, in the shape their phone writes it: the entry of a bill they
 paid, on its account, and the account a payment went through. An expense the
 user already has moves into a group under the same ID (`transaction_id`), so it
-keeps its account and receipts; its album can be deleted in the same batch. The
+keeps its account and receipts; its album can be deleted in the same batch. A
+proposal holds changes to one group, with nothing personal beside them but that
+delete, and a payment goes by itself, so a preview never depends on another
+change. The
 user's half is rehearsed first, then the group's half is saved, then theirs. If
 theirs fails after all, the group's is taken back, unless anyone changed the
 group by then. A proposal is only for the group as it was read: any change to it
