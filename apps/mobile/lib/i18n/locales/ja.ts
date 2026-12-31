@@ -2320,6 +2320,11 @@ const ja = {
     },
     title: '定期取引',
     delete_rule: 'ルールを削除',
+    paid_on: '{{date}} 支払済み',
+    pay_early: '前払い',
+    pay_early_title: '「{{name}}」を支払い済みにしますか？',
+    pay_early_message:
+      '{{date}} が期限の請求分として、今日 {{account}} から {{amount}} の支払いを記録します。',
     edit_rule: '定期ルールを編集',
     new_rule: '新規定期ルール',
     starts: '開始日',

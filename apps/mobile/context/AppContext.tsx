@@ -691,6 +691,7 @@ interface AppContextValue extends Omit<AppState, 'transactions'> {
   deleteAccountGroup: (id: string) => void;
   reorderAccountGroups: (ids: string[]) => void;
   createRecurringRule: (input: CreateRecurringRuleInput) => void;
+  payBillEarly: (rule: RecurringTransactionRule) => boolean;
   updateRecurringRule: (id: string, updates: Partial<CreateRecurringRuleInput>) => void;
   deleteRecurringRule: (id: string) => void;
   /** Every instalment plan with its progress: active ones first, by next payment. */
@@ -3989,6 +3990,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         // A transfer rule that also writes a fee on every run.
         has_fee: input.type === 'transfer' && (input.feeAmount ?? 0) > 0,
       });
+    },
+    [runMutation],
+  );
+
+  const payBillEarly = useCallback(
+    (rule: RecurringTransactionRule) => {
+      const paid = runMutation(() => recurringRulesRepository.payBillEarly(rule));
+      if (paid) void trackEvent(AnalyticsEvents.RECURRING_RULE_UPDATED, { paid_early: true });
+      return paid;
     },
     [runMutation],
   );
@@ -10158,6 +10168,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             deleteAccountGroup,
             reorderAccountGroups,
             createRecurringRule,
+            payBillEarly,
             updateRecurringRule,
             deleteRecurringRule,
             instalmentPlans,
@@ -10347,6 +10358,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       deleteAccountGroup,
       reorderAccountGroups,
       createRecurringRule,
+      payBillEarly,
       updateRecurringRule,
       deleteRecurringRule,
       instalmentPlans,

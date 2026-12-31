@@ -2343,6 +2343,11 @@ const es = {
     },
     title: 'Compromisos recurrentes',
     delete_rule: 'Eliminar regla',
+    paid_on: 'Pagado el {{date}}',
+    pay_early: 'Pagar por adelantado',
+    pay_early_title: '¿Marcar {{name}} como pagado?',
+    pay_early_message:
+      'Registra hoy un pago de {{amount}} desde {{account}} para la factura que vence el {{date}}.',
     edit_rule: 'Editar regla recurrente',
     new_rule: 'Nueva regla recurrente',
     starts: 'Empieza',

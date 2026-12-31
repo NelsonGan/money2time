@@ -2339,6 +2339,11 @@ const it = {
     },
     title: 'Impegni ricorrenti',
     delete_rule: 'Elimina regola',
+    paid_on: 'Pagato il {{date}}',
+    pay_early: 'Paga in anticipo',
+    pay_early_title: 'Segnare {{name}} come pagato?',
+    pay_early_message:
+      'Registra oggi un pagamento di {{amount}} da {{account}} per la scadenza del {{date}}.',
     edit_rule: 'Modifica regola ricorrente',
     new_rule: 'Nuova regola ricorrente',
     starts: 'Inizio',

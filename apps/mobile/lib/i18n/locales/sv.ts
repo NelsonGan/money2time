@@ -2335,6 +2335,11 @@ const sv = {
     },
     title: 'Återkommande åtaganden',
     delete_rule: 'Ta bort regel',
+    paid_on: 'Betald {{date}}',
+    pay_early: 'Betala i förväg',
+    pay_early_title: 'Markera {{name}} som betald?',
+    pay_early_message:
+      'Registrera {{amount}} från {{account}} i dag för räkningen som förfaller {{date}}.',
     edit_rule: 'Redigera återkommande regel',
     new_rule: 'Ny återkommande regel',
     starts: 'Startar',

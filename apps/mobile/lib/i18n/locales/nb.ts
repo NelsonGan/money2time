@@ -2335,6 +2335,11 @@ const nb = {
     },
     title: 'Faste forpliktelser',
     delete_rule: 'Slett regel',
+    paid_on: 'Betalt {{date}}',
+    pay_early: 'Betal før tiden',
+    pay_early_title: 'Merke {{name}} som betalt?',
+    pay_early_message:
+      'Registrer {{amount}} fra {{account}} i dag for regningen som forfaller {{date}}.',
     edit_rule: 'Rediger gjentakelsesregel',
     new_rule: 'Ny gjentakelsesregel',
     starts: 'Starter',

@@ -2345,6 +2345,11 @@ const ms = {
     },
     title: 'Komitmen berulang',
     delete_rule: 'Padam peraturan',
+    paid_on: 'Dibayar {{date}}',
+    pay_early: 'Bayar awal',
+    pay_early_title: 'Tandakan {{name}} sebagai dibayar?',
+    pay_early_message:
+      'Catat {{amount}} daripada {{account}} hari ini untuk bil yang perlu dibayar pada {{date}}.',
     edit_rule: 'Edit peraturan berulang',
     new_rule: 'Peraturan berulang baharu',
     starts: 'Bermula',

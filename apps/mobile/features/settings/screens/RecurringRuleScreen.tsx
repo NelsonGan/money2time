@@ -2,6 +2,7 @@ import {
   ArrowRight,
   CalendarClock,
   CalendarOff,
+  CircleCheck,
   Pencil,
   Power,
   Repeat,
@@ -9,7 +10,7 @@ import {
   Trash2,
 } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DatePickerModal } from '~/components/datePicker';
@@ -84,6 +85,7 @@ interface RecurringRuleScreenProps {
   onEditTransaction: () => void;
   onOpenLogoPicker: (session: SubscriptionLogoPickerSession) => void;
   onSave: (fallbackName: string) => void;
+  onPayEarly?: () => void;
   onDelete?: () => void;
   /**
    * The money comes from no account. What it goes into keeps it then, under its
@@ -102,6 +104,7 @@ export function RecurringRuleScreen({
   onEditTransaction,
   onOpenLogoPicker,
   onSave,
+  onPayEarly,
   onDelete,
   untracked = false,
 }: RecurringRuleScreenProps) {
@@ -286,6 +289,30 @@ export function RecurringRuleScreen({
                 <Pencil size={15} color={themeColors.primary} />
               </View>
             </Pressable>
+            {onPayEarly && from && category ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="mx-3 mb-3 h-11 gap-2 bg-primary/10 active:bg-primary/20"
+                onPress={() =>
+                  Alert.alert(
+                    I18n.t('recurring.pay_early_title', { name: details.name }),
+                    I18n.t('recurring.pay_early_message', {
+                      amount: money(transaction.amount, transaction.currency),
+                      account: from.name,
+                      date: formatDay(details.nextRunDate),
+                    }),
+                    [
+                      { text: I18n.t('common.cancel'), style: 'cancel' },
+                      { text: I18n.t('transactions.editor.split.mark_paid'), onPress: onPayEarly },
+                    ],
+                  )
+                }
+              >
+                <CircleCheck size={18} color={themeColors.primary} />
+                <Text className="text-primary">{I18n.t('recurring.pay_early')}</Text>
+              </Button>
+            ) : null}
           </View>
 
           <View>

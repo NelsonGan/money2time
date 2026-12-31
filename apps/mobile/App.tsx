@@ -360,6 +360,7 @@ import { financialMonthKeyForDate, monthCycleOf } from '~/utils/financialMonth';
 import { dayKeyFromDateLocal } from '~/utils/formatters';
 import { runAfterInteractions } from '~/utils/interactions';
 import { perfInteraction, perfMark, perfSpan, perfStartupDone } from '~/utils/perfTrace';
+import { earlyPaymentDueDay } from '~/utils/recurringRules';
 import { markSplashHidden, whenSplashHidden } from '~/utils/splashState';
 // PostHog starts before anything renders so error autocapture (uncaught
 // JavaScript errors, unhandled rejections and native crashes) covers startup.
@@ -3378,6 +3379,7 @@ function RecurringRuleRouteScreen({ route, navigation }: RootStackRouteProps<'Re
     accounts,
     recurringRules,
     createRecurringRule,
+    payBillEarly,
     updateRecurringRule,
     deleteRecurringRule,
     investmentHoldings,
@@ -3396,6 +3398,7 @@ function RecurringRuleRouteScreen({ route, navigation }: RootStackRouteProps<'Re
   const convertAmount = (amount: number, from: string, to: string) =>
     convert(amount, from, to, rateTable).value;
 
+  const [openedRule] = useState(rule);
   const [opened] = useState(() => (rule ? recurringDetailsOf(rule) : null));
   const [details, setDetails] = useState(() => session?.details ?? opened);
   const [openedTemplate] = useState(() =>
@@ -3503,6 +3506,31 @@ function RecurringRuleRouteScreen({ route, navigation }: RootStackRouteProps<'Re
     );
   };
 
+  // Pay only the saved bill the user opened. Never discard a draft or use a synced replacement.
+  const canPayEarly =
+    openedRule &&
+    rule?.updatedAt === openedRule.updatedAt &&
+    details === opened &&
+    template === openedTemplate &&
+    earlyPaymentDueDay(openedRule, dayKeyFromDateLocal(new Date())) === details.nextRunDate;
+
+  const payEarly = () => {
+    if (!openedRule || !navigation.isFocused()) return;
+    try {
+      if (payBillEarly(openedRule)) {
+        void triggerHaptic('success');
+        close();
+        return;
+      }
+      // The bill changed while the confirmation was open. Return to the refreshed list.
+      close();
+    } catch {
+      // A failed write rolls back and leaves the bill open for another try.
+    }
+    void triggerHaptic('error');
+    Alert.alert(I18n.t('errors.generic_operation_failed'));
+  };
+
   return (
     <RecurringRuleScreen
       template={template}
@@ -3516,6 +3544,7 @@ function RecurringRuleRouteScreen({ route, navigation }: RootStackRouteProps<'Re
         navigation.navigate('SubscriptionLogoPicker');
       }}
       onSave={save}
+      onPayEarly={canPayEarly ? payEarly : undefined}
       onDelete={rule ? () => confirmDelete(rule) : undefined}
       untracked={untracked}
     />

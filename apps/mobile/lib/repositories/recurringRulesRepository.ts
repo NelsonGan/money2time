@@ -35,6 +35,7 @@ import { newId, nowIso } from '~/utils/id';
 // Shared with the screen's forecast so the dates it projects are the dates this
 // runner will actually write.
 import {
+  earlyPaymentDueDay,
   effectiveAnchorDay,
   firstRunOnWeekdays,
   isAfterRecurringEndDate,
@@ -678,6 +679,45 @@ class RecurringRulesRepository {
       instalmentTotal: plan.total,
       instalmentStartDate: firstDate,
     });
+  }
+
+  /** Date the expense today, but claim the same run id the automatic charge would use. */
+  payBillEarly(expected: RecurringTransactionRule, now = storedDateNow()): boolean {
+    let paid = false;
+    getSQLite().withTransactionSync(() => {
+      // A sync, ledger switch or second confirmation must never pay a different bill.
+      const rule = this.list().find(({ id }) => id === expected.id);
+      if (
+        !rule ||
+        rule.updatedAt !== expected.updatedAt ||
+        rule.nextRunDate !== expected.nextRunDate
+      ) {
+        return;
+      }
+      const due = earlyPaymentDueDay(rule, dayKeyFromIsoLocal(now));
+      if (!due || !rule.accountId) return;
+      const anchorDay = effectiveAnchorDay(runDayOf(due)!, rule.anchorDay);
+      const next = nextRunAfter(
+        due,
+        rule.recurrencePattern,
+        rule.recurrenceInterval,
+        anchorDay,
+        rule.recurrenceWeekdays,
+      );
+      if (!next) return;
+
+      const context = buildRunContext();
+      if (!context.accountTypeById.has(rule.accountId)) return;
+      const id = recurringRunTransactionId(rule.id, due);
+      if (!writeRunOnce(id, categorizedRunInput(rule, context, now, rule.amount))) return;
+      this.update(rule.id, {
+        nextRunDate: next,
+        anchorDay,
+        isActive: !isAfterRecurringEndDate(next, rule.endDate),
+      });
+      paid = true;
+    });
+    return paid;
   }
 
   /**

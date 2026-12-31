@@ -467,6 +467,21 @@ export function isAfterRecurringEndDate(dateIso: string, endDate: string | null)
   return timeFromDateLocal(dateIso) > timeFromDateLocal(endDate);
 }
 
+/** Only the next future bill can be marked paid. Plans have their own payment flow. */
+export function earlyPaymentDueDay(rule: RecurringTransactionRule, today: string): string | null {
+  if (
+    !rule.isActive ||
+    rule.type !== 'expense' ||
+    rule.instalmentCount != null ||
+    !rule.accountId ||
+    !rule.categoryId
+  ) {
+    return null;
+  }
+  const due = runDayKeyOf(rule.nextRunDate);
+  return due && due > today && !isAfterRecurringEndDate(due, rule.endDate) ? due : null;
+}
+
 export interface RecurringOccurrence {
   rule: RecurringTransactionRule;
   /** ISO instant this occurrence is scheduled for. */
