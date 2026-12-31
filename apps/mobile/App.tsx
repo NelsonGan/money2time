@@ -2831,7 +2831,11 @@ function AlbumDetailRouteScreen({ route, navigation }: RootStackRouteProps<'Albu
       onDeleted={() => navigation.goBack()}
       onAddTransactions={(albumId) => navigation.navigate('AddAlbumTransactions', { albumId })}
       onEditDetails={(albumId) => navigation.navigate('AlbumSettings', { albumId })}
-      onOpenPeople={(albumId) => navigation.navigate('AlbumSettings', { albumId, tab: 'people' })}
+      onOpenPeople={(albumId) => {
+        // The same page, at its people.
+        setSettingToShow(String(I18n.t('albums.people.title')));
+        navigation.navigate('AlbumSettings', { albumId });
+      }}
       onAddExpense={(albumId) =>
         // Back on the album afterwards, where the new bill shows.
         navigation.navigate('AddTransactionDetailed', {
@@ -2873,7 +2877,6 @@ function AlbumSettingsRouteScreen({ route, navigation }: RootStackRouteProps<'Al
   return (
     <AlbumSettingsScreen
       albumId={route.params.albumId}
-      initialTab={route.params.tab}
       onBack={() => navigation.goBack()}
       onGone={() => {
         // It can end from afar, with another page open over this one.

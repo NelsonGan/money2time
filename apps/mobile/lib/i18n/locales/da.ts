@@ -3811,8 +3811,6 @@ const da = {
       info: 'Samler gælden i gruppen, så der skal laves færre betalinger. Ingen betaler mere eller får mere tilbage i alt.',
     },
     settings: {
-      details: 'Detaljer',
-      members: 'Medlemmer',
       only_you: 'Kun dig',
     },
     own_spending: {

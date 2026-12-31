@@ -3809,8 +3809,6 @@ const nb = {
       info: 'Slår sammen gjelden i gruppen, så det blir færre betalinger. Ingen betaler eller får tilbake mer totalt.',
     },
     settings: {
-      details: 'Detaljer',
-      members: 'Medlemmer',
       only_you: 'Bare du',
     },
     own_spending: {

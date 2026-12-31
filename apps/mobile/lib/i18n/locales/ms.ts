@@ -3830,8 +3830,6 @@ const ms = {
       info: 'Menggabungkan hutang dalam kumpulan supaya bayaran lebih sedikit. Jumlah yang dibayar atau diterima setiap orang tidak berubah.',
     },
     settings: {
-      details: 'Butiran',
-      members: 'Ahli',
       only_you: 'Anda sahaja',
     },
     own_spending: {

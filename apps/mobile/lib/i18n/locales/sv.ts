@@ -3810,8 +3810,6 @@ const sv = {
       info: 'Slår ihop skulderna i gruppen så att det blir färre betalningar. Ingen betalar eller får mer totalt.',
     },
     settings: {
-      details: 'Detaljer',
-      members: 'Medlemmar',
       only_you: 'Bara du',
     },
     own_spending: {

@@ -11,13 +11,7 @@ import React, {
 } from 'react';
 import { Alert, Pressable, ScrollView, View } from 'react-native';
 
-import {
-  Button,
-  FormScrollView,
-  SETTINGS_HORIZONTAL_PADDING,
-  Text,
-  useSettingsBottomNavInset,
-} from '~/components/ui';
+import { ClayIcon, SettingsRow, SettingsRowGroup, SettingsSwitchRow, Text } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
 import { useCloudSync } from '~/features/cloudSync/CloudSyncContext';
 import {
@@ -51,10 +45,9 @@ import {
 import { groupSimplifiesDebts, subscribeAlbumGroups } from '../services/albumGroupStore';
 import { letGoOfSharedAlbum } from '../services/letGoOfSharedAlbum';
 import { AlbumInviteRow } from './AlbumInviteRow';
-import { AlbumSwitchCard } from './AlbumSwitchCard';
 import { SplitWithCard, type SplitWithCardHandle, type SplitWithRow } from './SplitWithCard';
 
-interface AlbumPeoplePanelProps {
+interface AlbumPeopleSectionProps {
   album: Album;
   /** The user left or ended the group: back to its page. */
   onBack: () => void;
@@ -74,12 +67,12 @@ interface AlbumPeoplePanelProps {
  *   (`Album.splitWith`), with inline add/rename/remove and one-tap quick-add
  *   from saved Split Bill friend presets — no sign-in or invite required.
  */
-export function AlbumPeoplePanel({
+export function AlbumPeopleSection({
   album,
   onBack,
   isLeaving,
   onOpenFriendGroups,
-}: AlbumPeoplePanelProps) {
+}: AlbumPeopleSectionProps) {
   const {
     settings,
     editAlbumPeople,
@@ -90,7 +83,6 @@ export function AlbumPeoplePanel({
   const navigation = useNavigation();
   const sync = useCloudSync();
   const colors = useThemeColors();
-  const bottomInset = useSettingsBottomNavInset();
   const albumId = album.id;
   const group = useAlbumGroup(album);
   const { share } = group;
@@ -449,26 +441,27 @@ export function AlbumPeoplePanel({
       );
 
   return (
-    <FormScrollView
-      className="flex-1"
-      keyboardDismissMode="on-drag"
-      contentContainerStyle={[
-        { paddingHorizontal: SETTINGS_HORIZONTAL_PADDING, gap: 16 },
-        bottomInset,
-      ]}
-    >
-      {!share ? (
-        <Text variant="body" tone="muted" className="px-1">
-          {I18n.t('albums.people.offline_intro', { name: album.name })}
-        </Text>
-      ) : null}
-
-      <View>
-        <Text variant="label" tone="muted" className="mb-2.5 px-1">
-          {I18n.t(share ? 'albums.settings.members' : 'albums.people.split_with')}
-        </Text>
+    <>
+      <SettingsRowGroup>
+        <SettingsRow
+          heading
+          // Centred over the small icons of its rows, so the labels line up.
+          leading={
+            <View className="-mx-1.5">
+              <ClayIcon name="settings/groups" size={30} flatSize={20} />
+            </View>
+          }
+          label={I18n.t('albums.people.title')}
+          info={
+            share
+              ? undefined
+              : `${I18n.t('albums.people.offline_intro', { name: album.name })} ${I18n.t('albums.people.offline_note')}`
+          }
+          value={String(group.people.length)}
+        />
         <SplitWithCard
           ref={splitCardRef}
+          inGroup
           rows={rows}
           canAdd={!share && offlinePeople.length < MAX_ALBUM_PEOPLE}
           onAdd={share ? undefined : handleAddOfflinePerson}
@@ -497,7 +490,27 @@ export function AlbumPeoplePanel({
             ) : null
           }
         />
-      </View>
+        {share && group.self ? (
+          <>
+            <SettingsSwitchRow
+              icon={EyeOff}
+              label={I18n.t('albums.own_spending.row')}
+              info={I18n.t('albums.own_spending.info')}
+              detail={I18n.t('albums.settings.only_you')}
+              value={group.self.hidesOwnSpending ?? false}
+              onValueChange={(hide) => void setAlbumOwnSpendingShared(album.id, !hide)}
+            />
+            <SettingsSwitchRow
+              icon={Shuffle}
+              label={I18n.t('albums.simplify.row')}
+              info={I18n.t('albums.simplify.info')}
+              detail={I18n.t('albums.breakdown_everyone')}
+              value={simplifies}
+              onValueChange={(next) => void setAlbumSimplifyDebts(album.id, next)}
+            />
+          </>
+        ) : null}
+      </SettingsRowGroup>
 
       {!share && splitPresets.length > 0 ? (
         <View>
@@ -558,65 +571,17 @@ export function AlbumPeoplePanel({
         </View>
       ) : null}
 
-      {!share ? (
-        <Text variant="caption" tone="muted" className="px-1">
-          {I18n.t('albums.people.offline_note')}
-        </Text>
-      ) : null}
-
       {share ? (
-        <>
-          {group.self ? (
-            <>
-              <View>
-                <Text variant="label" tone="muted" className="mb-2.5 px-1">
-                  {I18n.t('albums.settings.only_you')}
-                </Text>
-                <AlbumSwitchCard
-                  icon={EyeOff}
-                  title={I18n.t('albums.own_spending.row')}
-                  info={I18n.t('albums.own_spending.info')}
-                  value={group.self.hidesOwnSpending ?? false}
-                  onChange={(hide) => {
-                    void triggerHaptic('selection');
-                    void setAlbumOwnSpendingShared(album.id, !hide);
-                  }}
-                  testID="album-own-spending-switch"
-                />
-              </View>
-              <View>
-                <Text variant="label" tone="muted" className="mb-2.5 px-1">
-                  {I18n.t('albums.breakdown_everyone')}
-                </Text>
-                <AlbumSwitchCard
-                  icon={Shuffle}
-                  title={I18n.t('albums.simplify.row')}
-                  info={I18n.t('albums.simplify.info')}
-                  value={simplifies}
-                  onChange={(next) => {
-                    void triggerHaptic('selection');
-                    void setAlbumSimplifyDebts(album.id, next);
-                  }}
-                  testID="album-simplify-switch"
-                />
-              </View>
-            </>
-          ) : null}
-
-          <Button
-            variant="ghost"
-            onPress={isOwner ? confirmEnd : confirmLeave}
+        <SettingsRowGroup>
+          <SettingsRow
+            danger
+            icon={LogOut}
+            label={I18n.t(isOwner ? 'albums.share.end' : 'albums.share.leave')}
             disabled={busy !== null}
-          >
-            <View className="flex-row items-center gap-2">
-              <LogOut size={16} color={colors.error} />
-              <Text className="text-destructive">
-                {I18n.t(isOwner ? 'albums.share.end' : 'albums.share.leave')}
-              </Text>
-            </View>
-          </Button>
-        </>
+            onPress={isOwner ? confirmEnd : confirmLeave}
+          />
+        </SettingsRowGroup>
       ) : null}
-    </FormScrollView>
+    </>
   );
 }

@@ -3666,8 +3666,6 @@ const zhHant = {
       info: '合併群組內的欠款，減少需要付款的次數。每個人應付或應收的總額不變。',
     },
     settings: {
-      details: '詳細資料',
-      members: '成員',
       only_you: '僅限你',
     },
     own_spending: {

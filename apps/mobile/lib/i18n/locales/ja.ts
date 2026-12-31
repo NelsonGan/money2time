@@ -3786,8 +3786,6 @@ const ja = {
       info: 'グループ内の貸し借りをまとめて、支払いの回数を減らします。合計で払う額やもらう額は変わりません。',
     },
     settings: {
-      details: '詳細',
-      members: 'メンバー',
       only_you: '自分のみ',
     },
     own_spending: {

@@ -1,21 +1,31 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Keyboard, View } from 'react-native';
+import { Trash2 } from 'lucide-react-native';
+import React, { useCallback, useEffect, useRef } from 'react';
+import type { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 
 import { ImportingOverlay } from '~/components/feedback/ImportingOverlay';
-import { SettingsHeader, SettingsPageLayout, Text } from '~/components/ui';
+import {
+  FormScrollView,
+  SETTINGS_FORM_BOTTOM_PADDING,
+  SETTINGS_HORIZONTAL_PADDING,
+  SettingsHeader,
+  SettingsPageLayout,
+  SettingsRow,
+  SettingsRowGroup,
+  ShownSettingScope,
+  Text,
+} from '~/components/ui';
 import { useApp } from '~/context/AppContext';
 import type { CategoryIconPickerSession } from '~/features/settings/lib/categoryIconPickerBridge';
+import { useStableSafeAreaInsets } from '~/hooks/useStableSafeAreaInsets';
 import { I18n } from '~/lib/i18n';
 
-import { AlbumDetailsPanel } from '../components/AlbumDetailsPanel';
-import { AlbumPeoplePanel } from '../components/AlbumPeoplePanel';
-import { type AlbumSettingsTab, AlbumSettingsTabs } from '../components/AlbumSettingsTabs';
+import { AlbumDetailsSection } from '../components/AlbumDetailsSection';
+import { AlbumPeopleSection } from '../components/AlbumPeopleSection';
 import { useAlbumGroup } from '../hooks/useAlbumGroup';
 import { useDeleteAlbum } from '../hooks/useDeleteAlbum';
 
 interface AlbumSettingsScreenProps {
   albumId: string;
-  initialTab?: AlbumSettingsTab;
   onBack: () => void;
   /** The group was left or ended: closes this page, and any opened over it. */
   onGone: () => void;
@@ -30,14 +40,13 @@ interface AlbumSettingsScreenProps {
 }
 
 /**
- * An album's settings, each change saved as it is made: Details (what it is
- * called, when, where, its categories and rates) and People (who is in it,
- * and what they share). The album's pencil opens the first, its people the
- * second.
+ * One page for an album's settings, each change saved as it is made: what it
+ * is called, when and where, then who is in it and what they share. The
+ * album's pencil opens it at the top, its people at their section
+ * (`setSettingToShow`), as the gears of the Accounts tab do.
  */
 export function AlbumSettingsScreen({
   albumId,
-  initialTab = 'details',
   onBack,
   onGone,
   onEditTransactions,
@@ -49,10 +58,8 @@ export function AlbumSettingsScreen({
   const { albums } = useApp();
   const album = albums.find((item) => item.id === albumId) ?? null;
   const group = useAlbumGroup(album);
-  const [tab, setTab] = useState(initialTab);
-  // A tab stays mounted once opened, so what is typed in it is kept. People
-  // waits for its first visit: it fetches the invite link.
-  const [opened, setOpened] = useState<ReadonlySet<AlbumSettingsTab>>(() => new Set([initialTab]));
+  const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
+  const insets = useStableSafeAreaInsets();
 
   // Back once, whatever asks first: leaving, ending and deleting all end the
   // share too, which the effect below would answer with a second Back.
@@ -86,20 +93,6 @@ export function AlbumSettingsScreen({
 
   const isLeaving = useCallback(() => leftRef.current, []);
 
-  const openTab = (next: AlbumSettingsTab) => {
-    // Ends a name being typed, which saves it.
-    Keyboard.dismiss();
-    setOpened((current) => new Set([...current, next]));
-    setTab(next);
-  };
-
-  const panel = (key: AlbumSettingsTab, content: React.ReactNode) =>
-    opened.has(key) ? (
-      <View key={key} className="flex-1" style={tab === key ? undefined : { display: 'none' }}>
-        {content}
-      </View>
-    ) : null;
-
   return (
     <SettingsPageLayout>
       <SettingsHeader
@@ -115,32 +108,42 @@ export function AlbumSettingsScreen({
         }
       />
       {gone || !album ? null : (
-        <>
-          {/* An album in a shared ledger is not split with people: Details alone. */}
-          {group.available ? (
-            <AlbumSettingsTabs value={tab} onChange={openTab} peopleCount={group.people.length} />
-          ) : null}
-          {panel(
-            'details',
-            <AlbumDetailsPanel
+        <FormScrollView
+          ref={scrollRef}
+          className="flex-1"
+          keyboardDismissMode="on-drag"
+          contentContainerStyle={{
+            paddingHorizontal: SETTINGS_HORIZONTAL_PADDING,
+            paddingBottom: SETTINGS_FORM_BOTTOM_PADDING + insets.bottom,
+          }}
+        >
+          <ShownSettingScope scrollRef={scrollRef} style={{ gap: 20 }}>
+            <AlbumDetailsSection
               album={album}
               shared={group.share !== null}
               onEditTransactions={onEditTransactions}
               onOpenIconPicker={onOpenIconPicker}
               onOpenCategories={onOpenCategories}
-              onDelete={requestDelete}
-            />,
-          )}
-          {panel(
-            'people',
-            <AlbumPeoplePanel
-              album={album}
-              onBack={goBack}
-              isLeaving={isLeaving}
-              onOpenFriendGroups={onOpenFriendGroups}
-            />,
-          )}
-        </>
+            />
+            {/* An album in a shared ledger is not split with people. */}
+            {group.available ? (
+              <AlbumPeopleSection
+                album={album}
+                onBack={goBack}
+                isLeaving={isLeaving}
+                onOpenFriendGroups={onOpenFriendGroups}
+              />
+            ) : null}
+            <SettingsRowGroup>
+              <SettingsRow
+                danger
+                icon={Trash2}
+                label={I18n.t('common.delete')}
+                onPress={requestDelete}
+              />
+            </SettingsRowGroup>
+          </ShownSettingScope>
+        </FormScrollView>
       )}
       <ImportingOverlay
         visible={deleting}

@@ -3665,8 +3665,6 @@ const zh = {
       info: '合并群组内的欠款，减少需要付款的次数。每个人应付或应收的总额不变。',
     },
     settings: {
-      details: '详细信息',
-      members: '成员',
       only_you: '仅限你',
     },
     own_spending: {

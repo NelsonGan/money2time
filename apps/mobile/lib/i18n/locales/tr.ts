@@ -3816,8 +3816,6 @@ const tr = {
       info: 'Gruptaki borçları birleştirir, böylece daha az ödeme yapılır. Kimse toplamda daha fazla ödemez veya almaz.',
     },
     settings: {
-      details: 'Ayrıntılar',
-      members: 'Üyeler',
       only_you: 'Yalnızca sen',
     },
     own_spending: {

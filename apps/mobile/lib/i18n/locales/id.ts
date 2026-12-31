@@ -3823,8 +3823,6 @@ const id = {
       info: 'Menggabungkan utang di grup agar pembayarannya lebih sedikit. Total yang dibayar atau diterima tiap orang tetap sama.',
     },
     settings: {
-      details: 'Detail',
-      members: 'Anggota',
       only_you: 'Hanya kamu',
     },
     own_spending: {

@@ -1,16 +1,8 @@
-import { ChevronRight, Lock, Pencil, Trash2 } from 'lucide-react-native';
+import { LayoutGrid, Lock, Pencil } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
-import {
-  Button,
-  CategoryEmoji,
-  FormScrollView,
-  Input,
-  SETTINGS_HORIZONTAL_PADDING,
-  Text,
-  useSettingsBottomNavInset,
-} from '~/components/ui';
+import { CategoryEmoji, Input, SettingsRow, SettingsRowGroup, Text } from '~/components/ui';
 import { CategoryIconField } from '~/components/ui/CategoryIconField';
 import { useApp } from '~/context/AppContext';
 import type { CategoryIconPickerSession } from '~/features/settings/lib/categoryIconPickerBridge';
@@ -26,32 +18,29 @@ import { AlbumDateRangeFields } from './AlbumDateRangeFields';
 import { AlbumLocationField } from './AlbumLocationField';
 import { AlbumRatesCard } from './AlbumRatesCard';
 
-interface AlbumDetailsPanelProps {
+interface AlbumDetailsSectionProps {
   album: Album;
   shared: boolean;
   onEditTransactions: (albumId: string) => void;
   onOpenIconPicker: (session: CategoryIconPickerSession) => void;
   /** A shared album's categories, the same for everyone in it. */
   onOpenCategories: (albumId: string) => void;
-  onDelete: () => void;
 }
 
 /** What an album is: its icon, name, dates and place, its entries, and a group's categories and rates. */
-export function AlbumDetailsPanel({
+export function AlbumDetailsSection({
   album,
   shared,
   onEditTransactions,
   onOpenIconPicker,
   onOpenCategories,
-  onDelete,
-}: AlbumDetailsPanelProps) {
+}: AlbumDetailsSectionProps) {
   const { updateAlbum, setAlbumLocation } = useApp();
   const { isPro, requirePro } = useProGate();
   const albumId = album.id;
   // A shared album's categories are everyone's: changing them is Pro.
   const groupCategories = useAlbumCategories(shared ? albumId : null);
   const themeColors = useThemeColors();
-  const bottomInset = useSettingsBottomNavInset();
 
   // The name while it is typed. Saved once typing ends: on blur, or when the
   // page closes first, which can skip the blur. A blank one is not saved.
@@ -94,11 +83,7 @@ export function AlbumDetailsPanel({
   };
 
   return (
-    <FormScrollView
-      className="flex-1"
-      keyboardDismissMode="on-drag"
-      contentContainerStyle={[{ paddingHorizontal: SETTINGS_HORIZONTAL_PADDING }, bottomInset]}
-    >
+    <View>
       {/* Icon and name share a row, as in the category and goal editors:
               the icon is the album's line in the category lists. */}
       <View className="flex-row items-end gap-3">
@@ -140,67 +125,37 @@ export function AlbumDetailsPanel({
 
       <AlbumLocationField location={location} onChange={changeLocation} />
 
-      <Text variant="label" tone="muted" className="mb-2 mt-5 px-1">
-        {I18n.t('albums.tab_transactions')}
-      </Text>
-      <Pressable
-        onPress={() => onEditTransactions(albumId)}
-        accessibilityRole="button"
-        accessibilityLabel={I18n.t('albums.edit_transactions_title')}
-        style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
-        className="flex-row items-center gap-3 rounded-2xl border border-border/30 bg-card px-4 py-3.5"
-      >
-        <Pencil size={18} color={themeColors.textMuted} />
-        <Text variant="body" numberOfLines={1} className="flex-1">
-          {I18n.t('albums.edit_transactions_title')}
-        </Text>
-        <ChevronRight size={18} color={themeColors.textMuted} />
-      </Pressable>
-
-      {shared ? (
-        <>
-          <Text variant="label" tone="muted" className="mb-2 mt-5 px-1">
-            {I18n.t('albums.category_list.title')}
-          </Text>
-          <Pressable
-            onPress={() => {
-              if (!requirePro('album_categories')) return;
-              onOpenCategories(albumId);
-            }}
-            accessibilityRole="button"
-            accessibilityLabel={I18n.t('albums.category_list.edit')}
-            style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
-            className="flex-row items-center gap-3 rounded-2xl border border-border/30 bg-card px-4 py-3.5"
-          >
-            <View className="flex-row">
-              {groupCategories.slice(0, 4).map((category) => (
-                <CategoryEmoji
-                  key={category.key}
-                  icon={albumCategoryIconOf(category)}
-                  size={18}
-                  style={{ marginRight: 2 }}
-                />
-              ))}
-            </View>
-            <Text variant="body" numberOfLines={1} className="flex-1">
-              {I18n.t('albums.category_list.edit')}
-            </Text>
-            {isPro ? (
-              <ChevronRight size={18} color={themeColors.textMuted} />
-            ) : (
-              <Lock size={16} color={themeColors.primary} />
-            )}
-          </Pressable>
-          <AlbumRatesCard albumId={albumId} />
-        </>
-      ) : null}
-
-      <Button variant="ghost" onPress={onDelete} testID="album-delete" className="mt-6">
-        <View className="flex-row items-center gap-2">
-          <Trash2 size={16} color={themeColors.error} />
-          <Text className="text-destructive">{I18n.t('common.delete')}</Text>
-        </View>
-      </Button>
-    </FormScrollView>
+      <View className="mt-5">
+        <SettingsRowGroup>
+          <SettingsRow
+            icon={Pencil}
+            label={I18n.t('albums.edit_transactions_title')}
+            onPress={() => onEditTransactions(albumId)}
+          />
+          {shared ? (
+            <SettingsRow
+              icon={LayoutGrid}
+              label={I18n.t('albums.category_list.title')}
+              onPress={() => {
+                if (requirePro('album_categories')) onOpenCategories(albumId);
+              }}
+            >
+              <View className="flex-row">
+                {groupCategories.slice(0, 4).map((category) => (
+                  <CategoryEmoji
+                    key={category.key}
+                    icon={albumCategoryIconOf(category)}
+                    size={18}
+                    style={{ marginRight: 2 }}
+                  />
+                ))}
+              </View>
+              {isPro ? null : <Lock size={15} color={themeColors.primary} />}
+            </SettingsRow>
+          ) : null}
+        </SettingsRowGroup>
+      </View>
+      {shared ? <AlbumRatesCard albumId={albumId} /> : null}
+    </View>
   );
 }

@@ -3823,8 +3823,6 @@ const pl = {
       info: 'Łączy długi w grupie, żeby było mniej płatności. Nikt nie płaci ani nie dostaje łącznie więcej.',
     },
     settings: {
-      details: 'Szczegóły',
-      members: 'Członkowie',
       only_you: 'Tylko ty',
     },
     own_spending: {

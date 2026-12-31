@@ -3793,8 +3793,6 @@ const en = {
       info: 'Combines debts in the group so there are fewer payments to make. Nobody pays or gets back more in total.',
     },
     settings: {
-      details: 'Details',
-      members: 'Members',
       only_you: 'Only you',
     },
     own_spending: {

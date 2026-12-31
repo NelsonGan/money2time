@@ -3844,8 +3844,6 @@ const nl = {
       info: 'Voegt schulden in de groep samen, zodat er minder betalingen nodig zijn. Niemand betaalt of krijgt in totaal meer.',
     },
     settings: {
-      details: 'Details',
-      members: 'Leden',
       only_you: 'Alleen jij',
     },
     own_spending: {

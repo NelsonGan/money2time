@@ -3785,8 +3785,6 @@ const vi = {
       info: 'Gộp các khoản nợ trong nhóm để phải trả ít lần hơn. Tổng số mỗi người trả hoặc nhận vẫn như cũ.',
     },
     settings: {
-      details: 'Chi tiết',
-      members: 'Thành viên',
       only_you: 'Chỉ mình bạn',
     },
     own_spending: {

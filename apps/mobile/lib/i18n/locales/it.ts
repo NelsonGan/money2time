@@ -3826,8 +3826,6 @@ const it = {
       info: 'Unisce i debiti del gruppo così ci sono meno pagamenti da fare. Nessuno paga o riceve di più in totale.',
     },
     settings: {
-      details: 'Dettagli',
-      members: 'Membri',
       only_you: 'Solo tu',
     },
     own_spending: {

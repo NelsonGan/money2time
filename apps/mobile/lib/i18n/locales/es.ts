@@ -3827,8 +3827,6 @@ const es = {
       info: 'Combina las deudas del grupo para que haya menos pagos que hacer. Nadie paga ni recibe más en total.',
     },
     settings: {
-      details: 'Detalles',
-      members: 'Miembros',
       only_you: 'Solo tú',
     },
     own_spending: {

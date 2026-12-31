@@ -3759,8 +3759,6 @@ const ko = {
       info: '그룹 안의 빚을 합쳐 송금 횟수를 줄여요. 각자 내거나 받는 총액은 그대로예요.',
     },
     settings: {
-      details: '상세',
-      members: '멤버',
       only_you: '나만',
     },
     own_spending: {

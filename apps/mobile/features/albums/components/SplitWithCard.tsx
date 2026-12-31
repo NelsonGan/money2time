@@ -40,6 +40,8 @@ interface SplitWithCardProps {
   onRenameDraftChange?: (draft: { id: string; name: string } | null) => void;
   /** The name typed into the add row and not yet added, for the same reason. */
   onAddDraftChange?: (name: string) => void;
+  /** Rows of a SettingsRowGroup, under its others, instead of a card of their own. */
+  inGroup?: boolean;
   /** A last row under the people, such as the invite link. */
   footer?: React.ReactNode;
 }
@@ -65,6 +67,7 @@ export const SplitWithCard = forwardRef<SplitWithCardHandle, SplitWithCardProps>
       onRenameDraftChange,
       onAddDraftChange,
       footer,
+      inGroup = false,
     },
     ref,
   ) {
@@ -109,14 +112,14 @@ export const SplitWithCard = forwardRef<SplitWithCardHandle, SplitWithCardProps>
       if (name && name !== current) onRename(active.id, name);
     };
 
-    return (
-      <Card className="overflow-hidden p-0">
+    const content = (
+      <>
         {rows.map((row, index) => {
           const editing = renaming !== null && renaming.id === row.id;
           return (
             <View
               key={row.id ?? 'me'}
-              className={`flex-row items-center gap-3 px-4 py-3 ${index > 0 ? 'border-t border-border/15' : ''}`}
+              className={`flex-row items-center gap-3 px-4 py-3 ${index > 0 || inGroup ? 'border-t border-border/15' : ''}`}
             >
               <PersonAvatar
                 name={row.name}
@@ -219,7 +222,12 @@ export const SplitWithCard = forwardRef<SplitWithCardHandle, SplitWithCardProps>
           </View>
         ) : null}
         {footer}
-      </Card>
+      </>
+    );
+    return inGroup ? (
+      <View className="-mx-4">{content}</View>
+    ) : (
+      <Card className="overflow-hidden p-0">{content}</Card>
     );
   },
 );

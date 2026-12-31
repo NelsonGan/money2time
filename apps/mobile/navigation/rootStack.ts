@@ -188,7 +188,7 @@ export type RootStackParamList = {
   EditAlbumTransactions: { albumId: string };
   AddAlbumTransactions: { albumId: string };
   /** An album's details, and who it is split with. */
-  AlbumSettings: { albumId: string; tab?: 'details' | 'people' };
+  AlbumSettings: { albumId: string };
   /** A shared album's categories, the same for everyone in it. */
   AlbumCategories: { albumId: string };
   /** One of a shared album's categories, or (no key) a new one. */

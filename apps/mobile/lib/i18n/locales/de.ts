@@ -3857,8 +3857,6 @@ const de = {
       info: 'Fasst Schulden in der Gruppe zusammen, damit weniger Zahlungen nötig sind. Insgesamt zahlt oder bekommt niemand mehr.',
     },
     settings: {
-      details: 'Details',
-      members: 'Mitglieder',
       only_you: 'Nur du',
     },
     own_spending: {

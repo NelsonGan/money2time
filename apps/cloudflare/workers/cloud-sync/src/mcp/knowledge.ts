@@ -2886,7 +2886,7 @@ export const topics: Topic[] = [
   {
     id: 'album-icon-dates-place',
     title: 'Album cover, icon, dates and place',
-    where: 'Albums tab > open an album > Settings (pencil) > Details',
+    where: 'Albums tab > open an album > Settings (pencil)',
     keywords: [
       'album photo',
       'album emoji',
@@ -2995,7 +2995,7 @@ export const topics: Topic[] = [
   {
     id: 'groups-currencies-rates',
     title: 'Foreign currencies and exchange rates in a group',
-    where: 'Albums tab > Groups > open a group > Settings (pencil) > Details > Exchange rates',
+    where: 'Albums tab > Groups > open a group > Settings (pencil) > Exchange rates',
     keywords: [
       'foreign currency',
       'multi currency trip',
@@ -3022,7 +3022,7 @@ export const topics: Topic[] = [
   {
     id: 'groups-categories',
     title: 'Group categories',
-    where: 'Albums tab > Groups > open a group > Settings (pencil) > Details > Categories',
+    where: 'Albums tab > Groups > open a group > Settings (pencil) > Categories',
     keywords: [
       'group category',
       'rename category in group',

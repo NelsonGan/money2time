@@ -3850,8 +3850,6 @@ const fr = {
       info: 'Regroupe les dettes du groupe pour qu’il y ait moins de paiements à faire. Personne ne paie ni ne reçoit plus au total.',
     },
     settings: {
-      details: 'Détails',
-      members: 'Membres',
       only_you: 'Vous seul',
     },
     own_spending: {

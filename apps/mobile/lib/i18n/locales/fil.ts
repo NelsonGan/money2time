@@ -3851,8 +3851,6 @@ const fil = {
       info: 'Pinagsasama ang mga utang sa grupo para mas kaunti ang babayaran. Walang magbabayad o makakatanggap ng mas malaki sa kabuuan.',
     },
     settings: {
-      details: 'Mga detalye',
-      members: 'Mga miyembro',
       only_you: 'Ikaw lang',
     },
     own_spending: {
