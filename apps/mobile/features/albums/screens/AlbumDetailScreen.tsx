@@ -928,7 +928,7 @@ export function AlbumDetailScreen({
   // An album is deleted from its Edit page, away from the selection's own
   // delete (which only takes entries out). One no longer shared has no Edit
   // page: it is deleted from here.
-  const { requestDelete: handleDelete } = useDeleteAlbum(albumId, onDeleted);
+  const handleDelete = useDeleteAlbum(albumId, onDeleted);
 
   const changeCover = useCallback(async () => {
     void triggerHaptic('selection');

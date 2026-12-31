@@ -3759,10 +3759,6 @@ const fil = {
     delete_title: 'Burahin ang album?',
     delete_body:
       'Mananatili ang mga transaksyon mo at babalik sa sarili nilang mga kategorya. Para panatilihin ang album kung ano ito, i-archive na lang ito.',
-    delete_body_member:
-      'Aalis ka sa grupo at mabubura ito sa phone na ito. Mananatili ang mga transaksyon mo sa sarili mong mga kategorya, at mananatili sa iba ang grupo at ang mga bill nito. Mabubura sa Mga Balanse ang anumang utang pa sa mga bill nito. Para manatili rito, i-archive na lang ito.',
-    delete_body_owner:
-      'Matatapos din ito para sa lahat: mananatili ito sa iba sa Naka-archive kung ano ito ngayon, at wala nang makakapagbago ng mga bill nito. Mananatili ang mga transaksyon mo sa sarili mong mga kategorya. Mabubura sa Mga Balanse ang anumang utang pa sa mga bill nito. Para magpatuloy ito, i-archive na lang ito.',
     delete_body_ended:
       'Mabubura ito sa phone na ito, at babalik ang mga transaksyon mo sa sarili nilang mga kategorya. Mananatili sa iba ang grupo. Mabubura sa Mga Balanse ang anumang utang pa sa mga bill nito.',
     cover_permission_title: 'Kailangan ng access sa photos',
@@ -3809,9 +3805,6 @@ const fil = {
         'Hatiin ang biyahe sa mga kaibigan. Lahat ay nagdadagdag ng bill at nakikita kung sino ang may utang kanino.',
       sign_in: 'Mag-sign in para gumawa ng grupo.',
       delete_title: 'Burahin ang grupo?',
-      delete_body:
-        'Mananatili ang mga transaksyon mo at babalik sa sarili nilang mga kategorya. Para panatilihin ang grupo kung ano ito, i-archive na lang ito.',
-      deleting: 'Binubura ang grupo…',
     },
     archive: {
       action: 'I-archive',

@@ -3735,10 +3735,6 @@ const es = {
     delete_title: '¿Eliminar álbum?',
     delete_body:
       'Tus transacciones se conservan y vuelven a sus propias categorías. Para conservar el álbum tal como está, archívalo en su lugar.',
-    delete_body_member:
-      'Sales del grupo y se elimina de este teléfono. Tus transacciones se conservan en tus propias categorías, y los demás conservan el grupo y sus cuentas. Lo que aún se debe en sus cuentas se borra de Saldos. Para seguir en él, archívalo en su lugar.',
-    delete_body_owner:
-      'Esto también lo termina para todos: los demás lo conservan en Archivados tal como está ahora, y nadie puede cambiar sus cuentas. Tus transacciones se conservan en tus propias categorías. Lo que aún se debe en sus cuentas se borra de Saldos. Para que siga, archívalo en su lugar.',
     delete_body_ended:
       'Se elimina de este teléfono y tus transacciones vuelven a sus propias categorías. Los demás conservan el grupo. Lo que aún se debe en sus cuentas se borra de Saldos.',
     cover_permission_title: 'Se necesita acceso a fotos',
@@ -3785,9 +3781,6 @@ const es = {
       empty_message: 'Divide un viaje con amigos. Todos añaden gastos y ven quién debe a quién.',
       sign_in: 'Inicia sesión para crear un grupo.',
       delete_title: '¿Eliminar grupo?',
-      delete_body:
-        'Tus transacciones se conservan y vuelven a sus propias categorías. Para conservar el grupo tal como está, archívalo en su lugar.',
-      deleting: 'Eliminando grupo…',
     },
     archive: {
       action: 'Archivar',

@@ -3758,10 +3758,6 @@ const fr = {
     delete_title: "Supprimer l'album ?",
     delete_body:
       'Vos transactions sont conservées et retournent dans leurs propres catégories. Pour garder l’album tel quel, archivez-le plutôt.',
-    delete_body_member:
-      'Vous quittez le groupe et il est supprimé de ce téléphone. Vos transactions sont conservées, dans vos propres catégories, et les autres gardent le groupe et ses dépenses. Ce qui reste dû sur ses dépenses disparaît des Soldes. Pour y rester, archivez-le plutôt.',
-    delete_body_owner:
-      'L’album prend aussi fin pour tout le monde : les autres le gardent dans Archivés tel qu’il est, et plus personne ne peut modifier ses dépenses. Vos transactions sont conservées, dans vos propres catégories. Ce qui reste dû sur ses dépenses disparaît des Soldes. Pour qu’il continue, archivez-le plutôt.',
     delete_body_ended:
       'Il est supprimé de ce téléphone, et vos transactions retournent dans leurs propres catégories. Les autres gardent le groupe. Ce qui reste dû sur ses dépenses disparaît des Soldes.',
     cover_permission_title: 'Accès aux photos requis',
@@ -3808,9 +3804,6 @@ const fr = {
         "Partagez les frais d'un voyage entre amis. Chacun ajoute des dépenses et voit qui doit quoi à qui.",
       sign_in: 'Connectez-vous pour créer un groupe.',
       delete_title: 'Supprimer le groupe ?',
-      delete_body:
-        'Vos transactions sont conservées et retournent dans leurs propres catégories. Pour garder le groupe tel quel, archivez-le plutôt.',
-      deleting: 'Suppression du groupe…',
     },
     archive: {
       action: 'Archiver',

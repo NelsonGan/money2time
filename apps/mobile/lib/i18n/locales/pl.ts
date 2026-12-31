@@ -3730,10 +3730,6 @@ const pl = {
     delete_title: 'Usunąć album?',
     delete_body:
       'Twoje transakcje zostaną zachowane i wrócą do swoich kategorii. Aby zachować album bez zmian, zarchiwizuj go zamiast tego.',
-    delete_body_member:
-      'Opuszczasz grupę i zostanie ona usunięta z tego telefonu. Twoje transakcje zostaną zachowane w Twoich kategoriach, a pozostali zachowują grupę i jej rachunki. Niespłacone kwoty z rachunków znikną z Rozliczeń. Aby w niej zostać, zarchiwizuj ją zamiast tego.',
-    delete_body_owner:
-      'To zakończy album także dla wszystkich: pozostali zachowają go w sekcji Zarchiwizowane w obecnym stanie i nikt nie będzie mógł zmieniać rachunków. Twoje transakcje zostaną zachowane w Twoich kategoriach. Niespłacone kwoty z rachunków znikną z Rozliczeń. Aby album trwał dalej, zarchiwizuj go zamiast tego.',
     delete_body_ended:
       'Grupa zostanie usunięta z tego telefonu, a Twoje transakcje wrócą do swoich kategorii. Pozostali zachowują grupę. Niespłacone kwoty z rachunków znikną z Rozliczeń.',
     cover_permission_title: 'Wymagany dostęp do zdjęć',
@@ -3781,9 +3777,6 @@ const pl = {
         'Podziel koszty wyjazdu ze znajomymi. Każdy dodaje rachunki i widzi, kto ile komu jest winien.',
       sign_in: 'Zaloguj się, aby utworzyć grupę.',
       delete_title: 'Usunąć grupę?',
-      delete_body:
-        'Twoje transakcje zostaną zachowane i wrócą do swoich kategorii. Aby zachować grupę bez zmian, zarchiwizuj ją zamiast tego.',
-      deleting: 'Usuwanie grupy…',
     },
     archive: {
       action: 'Archiwizuj',

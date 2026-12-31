@@ -2847,9 +2847,9 @@ export const topics: Topic[] = [
     ],
     facts: [
       `Free plan: ${limits.FREE_MAX_ALBUMS} albums. Albums and groups both count, but only the ones not archived. Pro has no limit.`,
-      'Archive an album to keep it as it is and move it to the Archived section; it frees a place for a new one. Unarchive brings it back.',
+      'Archive an album or group in its Settings to keep it as it is and move it to the Archived section, for you alone; it frees a place for a new one. Unarchive brings it back.',
       'Delete album keeps your transactions; they just go back under their own categories.',
-      'Deleting a group you joined makes you leave it; deleting a group you started ends it for everyone, who keep it in Archived as it was.',
+      'A group is ended (if you started it) or left (if you joined it) in its Settings first. It then sits in Archived, and the bin on its page deletes it from your phone.',
       'Drag albums to reorder them on the list.',
     ],
     tutorials: ['albums'],

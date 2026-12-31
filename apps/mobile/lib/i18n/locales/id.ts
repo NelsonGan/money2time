@@ -3730,10 +3730,6 @@ const id = {
     delete_title: 'Hapus album?',
     delete_body:
       'Transaksimu tetap disimpan dan kembali ke kategorinya masing-masing. Untuk menyimpan album apa adanya, arsipkan saja.',
-    delete_body_member:
-      'Kamu keluar dari grup dan grup dihapus dari ponsel ini. Transaksimu tetap disimpan di kategorimu sendiri, dan yang lain tetap punya grup dan tagihannya. Sisa utang di tagihannya dihapus dari Utang piutang. Untuk tetap di dalamnya, arsipkan saja.',
-    delete_body_owner:
-      'Album juga berakhir untuk semua orang: yang lain tetap punya album ini di Diarsipkan seperti sekarang, dan tidak ada yang bisa mengubah tagihannya. Transaksimu tetap disimpan di kategorimu sendiri. Sisa utang di tagihannya dihapus dari Utang piutang. Agar tetap berjalan, arsipkan saja.',
     delete_body_ended:
       'Grup dihapus dari ponsel ini, dan transaksimu kembali ke kategorinya masing-masing. Yang lain tetap punya grup ini. Sisa utang di tagihannya dihapus dari Utang piutang.',
     cover_permission_title: 'Perlu akses foto',
@@ -3781,9 +3777,6 @@ const id = {
         'Bagi biaya perjalanan dengan teman. Semua orang menambah tagihan dan melihat siapa berutang kepada siapa.',
       sign_in: 'Masuk untuk membuat grup.',
       delete_title: 'Hapus grup?',
-      delete_body:
-        'Transaksimu tetap disimpan dan kembali ke kategorinya masing-masing. Untuk menyimpan grup apa adanya, arsipkan saja.',
-      deleting: 'Menghapus grup…',
     },
     archive: {
       action: 'Arsipkan',

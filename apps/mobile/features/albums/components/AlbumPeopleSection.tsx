@@ -44,6 +44,7 @@ import {
 } from '../lib/albumPeople';
 import { groupSimplifiesDebts, subscribeAlbumGroups } from '../services/albumGroupStore';
 import { letGoOfSharedAlbum } from '../services/letGoOfSharedAlbum';
+import { AlbumArchiveRow } from './AlbumArchiveRow';
 import { AlbumInviteRow } from './AlbumInviteRow';
 import { SplitWithCard, type SplitWithCardHandle, type SplitWithRow } from './SplitWithCard';
 
@@ -573,10 +574,13 @@ export function AlbumPeopleSection({
 
       {share ? (
         <SettingsRowGroup>
+          <AlbumArchiveRow album={album} detail={I18n.t('albums.settings.only_you')} />
           <SettingsRow
             danger
             icon={LogOut}
             label={I18n.t(isOwner ? 'albums.share.end' : 'albums.share.leave')}
+            detail={I18n.t(isOwner ? 'albums.breakdown_everyone' : 'albums.settings.only_you')}
+            busy={busy === 'leave'}
             disabled={busy !== null}
             onPress={isOwner ? confirmEnd : confirmLeave}
           />

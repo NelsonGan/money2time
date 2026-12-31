@@ -2,7 +2,6 @@ import { Trash2 } from 'lucide-react-native';
 import React, { useCallback, useEffect, useRef } from 'react';
 import type { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 
-import { ImportingOverlay } from '~/components/feedback/ImportingOverlay';
 import {
   FormScrollView,
   SETTINGS_FORM_BOTTOM_PADDING,
@@ -19,6 +18,7 @@ import type { CategoryIconPickerSession } from '~/features/settings/lib/category
 import { useStableSafeAreaInsets } from '~/hooks/useStableSafeAreaInsets';
 import { I18n } from '~/lib/i18n';
 
+import { AlbumArchiveRow } from '../components/AlbumArchiveRow';
 import { AlbumDetailsSection } from '../components/AlbumDetailsSection';
 import { AlbumPeopleSection } from '../components/AlbumPeopleSection';
 import { useAlbumGroup } from '../hooks/useAlbumGroup';
@@ -61,8 +61,8 @@ export function AlbumSettingsScreen({
   const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
   const insets = useStableSafeAreaInsets();
 
-  // Back once, whatever asks first: leaving, ending and deleting all end the
-  // share too, which the effect below would answer with a second Back.
+  // Back once, whatever asks first: leaving, ending and deleting are
+  // each noticed by the effect below too, which would go back a second time.
   const leftRef = useRef(false);
   useEffect(
     () => () => {
@@ -76,7 +76,7 @@ export function AlbumSettingsScreen({
     go();
   }, []);
   const goBack = useCallback(() => leaveOnce(onGone), [leaveOnce, onGone]);
-  const { requestDelete, deleting } = useDeleteAlbum(
+  const requestDelete = useDeleteAlbum(
     albumId,
     useCallback(() => leaveOnce(onDeleted), [leaveOnce, onDeleted]),
   );
@@ -88,8 +88,8 @@ export function AlbumSettingsScreen({
   if (group.share) everSharedRef.current = true;
   const gone = !album || (!group.share && (!!album.shareEndedAt || everSharedRef.current));
   useEffect(() => {
-    if (gone && !deleting) goBack();
-  }, [deleting, goBack, gone]);
+    if (gone) goBack();
+  }, [goBack, gone]);
 
   const isLeaving = useCallback(() => leftRef.current, []);
 
@@ -134,22 +134,21 @@ export function AlbumSettingsScreen({
                 onOpenFriendGroups={onOpenFriendGroups}
               />
             ) : null}
-            <SettingsRowGroup>
-              <SettingsRow
-                danger
-                icon={Trash2}
-                label={I18n.t('common.delete')}
-                onPress={requestDelete}
-              />
-            </SettingsRowGroup>
+            {/* A group is ended or left first, beside its people; its page then deletes it. */}
+            {group.share ? null : (
+              <SettingsRowGroup>
+                <AlbumArchiveRow album={album} />
+                <SettingsRow
+                  danger
+                  icon={Trash2}
+                  label={I18n.t('common.delete')}
+                  onPress={requestDelete}
+                />
+              </SettingsRowGroup>
+            )}
           </ShownSettingScope>
         </FormScrollView>
       )}
-      <ImportingOverlay
-        visible={deleting}
-        title={I18n.t('albums.groups.deleting')}
-        mascot="thinking"
-      />
     </SettingsPageLayout>
   );
 }

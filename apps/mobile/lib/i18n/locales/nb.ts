@@ -3717,10 +3717,6 @@ const nb = {
     delete_title: 'Slette album?',
     delete_body:
       'Transaksjonene dine beholdes og går tilbake til sine egne kategorier. Vil du beholde albumet som det er, kan du arkivere det i stedet.',
-    delete_body_member:
-      'Du forlater gruppen, og den slettes fra denne telefonen. Transaksjonene dine beholdes under dine egne kategorier, og de andre beholder gruppen og regningene. Det som fortsatt skyldes på regningene, fjernes fra Mellomværender. Vil du bli i den, kan du arkivere den i stedet.',
-    delete_body_owner:
-      'Det avslutter også albumet for alle: De andre beholder det under Arkivert slik det er nå, og ingen kan endre regningene. Transaksjonene dine beholdes under dine egne kategorier. Det som fortsatt skyldes på regningene, fjernes fra Mellomværender. Skal det fortsette, kan du arkivere det i stedet.',
     delete_body_ended:
       'Den slettes fra denne telefonen, og transaksjonene dine går tilbake til sine egne kategorier. De andre beholder gruppen. Det som fortsatt skyldes på regningene, fjernes fra Mellomværender.',
     cover_permission_title: 'Trenger tilgang til bilder',
@@ -3767,9 +3763,6 @@ const nb = {
         'Del en tur med venner. Alle legger til regninger og ser hvem som skylder hvem.',
       sign_in: 'Logg inn for å opprette en gruppe.',
       delete_title: 'Slette gruppe?',
-      delete_body:
-        'Transaksjonene dine beholdes og går tilbake til sine egne kategorier. Vil du beholde gruppen som den er, kan du arkivere den i stedet.',
-      deleting: 'Sletter gruppe…',
     },
     archive: {
       action: 'Arkiver',
