@@ -34,6 +34,7 @@
 // (src/albumPush.ts), as are the website's.
 
 import {
+  type GroupDb,
   groupWriteErrorResponse,
   hranaDb,
   joinGroup,
@@ -617,6 +618,48 @@ export function audienceStatements(
   ];
 }
 
+/** The shared albums an account is in, for its assistant (src/mcp/groups.ts). */
+export async function albumsOf(env: Env, userId: string): Promise<SharedLedgerRow[]> {
+  const { results } = await env.AUTH_DB.prepare(
+    `SELECT ${LEDGER_COLUMNS} FROM shared_ledgers l
+     WHERE ${IS_ALBUM_SQL} AND (l.owner_user_id = ?1
+       OR EXISTS (SELECT 1 FROM ledger_members m WHERE m.ledger_id = l.id AND m.user_id = ?1))
+     ORDER BY l.created_at`,
+  )
+    .bind(userId)
+    .all<SharedLedgerRow>();
+  return results;
+}
+
+/** An album's database, with the Worker's own token. The caller has checked the account is in it. */
+export async function openAlbum(
+  env: Env,
+  ledger: SharedLedgerRow,
+  options?: { retryReads: boolean },
+): Promise<GroupDb> {
+  return hranaDb(ledger.db_url, await writerToken(env, ledger), options);
+}
+
+/**
+ * Tells everyone in an album that the Worker wrote `rows` in it for one of
+ * them: their phones sync it, and a new bill or payment is news for the others
+ * on it, as a phone's is once it has pushed.
+ */
+export async function announceAlbumWrite(
+  env: Env,
+  ledger: SharedLedgerRow,
+  userId: string,
+  rows: readonly { table: string; id: string }[],
+  device: string | null = null,
+  news = true,
+): Promise<void> {
+  if (!rows.length) return;
+  const audience = await ledgerAudience(env, ledger);
+  await notifyUsers(env, audience, ledger.id, device);
+  const logged = rows.filter((row) => row.table === 'album_activity').map((row) => row.id);
+  if (news && logged.length) await announceAlbumEvents(env, ledger, userId, audience, logged);
+}
+
 /** Who to tell when the user changed a shared ledger, or null if it is not theirs. */
 export async function audienceIfAllowed(
   env: Env,
@@ -933,7 +976,7 @@ async function writerToken(env: Env, ledger: SharedLedgerRow): Promise<string> {
  * `via: 'web'`: written on the website, where nobody has accounts, so the
  * rows it writes name the writer as `web:<user>` (`authorStamp`).
  */
-function groupContext(ledger: SharedLedgerRow, userId: string, via?: 'web') {
+export function groupContext(ledger: SharedLedgerRow, userId: string, via?: 'web') {
   return {
     groupId: ledger.ledger_id,
     userId,
@@ -1031,17 +1074,8 @@ async function albumWrite(
     } else {
       return json({ error: 'bad_request' }, 400);
     }
-    if (rows.length) {
-      const device = isValidDeviceId(body.device) ? body.device : null;
-      const audience = await ledgerAudience(env, ledger);
-      await notifyUsers(env, audience, ledger.id, device);
-      // A bill or payment written here is news for the others in it, as a
-      // phone's is once it has pushed.
-      const logged = rows.filter((row) => row.table === 'album_activity').map((row) => row.id);
-      if (body.action === 'write' && logged.length) {
-        await announceAlbumEvents(env, ledger, user.id, audience, logged);
-      }
-    }
+    const device = isValidDeviceId(body.device) ? body.device : null;
+    await announceAlbumWrite(env, ledger, user.id, rows, device, body.action === 'write');
     return json({ ok: true });
   } catch (error) {
     const refused = groupWriteErrorResponse(error);

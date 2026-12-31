@@ -16,6 +16,8 @@
 // as `stale` when they moved since, since the page's read may be minutes old.
 
 import {
+  ALBUM_CATEGORY_OTHER,
+  albumCategoryColumns,
   type GroupState,
   GROUP_TABLES,
   type GroupTable,
@@ -52,8 +54,11 @@ export interface GroupDb {
    * rows. For reads only: it may run them twice.
    */
   queryAll(statements: Statement[]): Promise<Row[][]>;
-  /** Runs the statements as one transaction; false when one failed (another write won). */
-  transaction(statements: Statement[]): Promise<boolean>;
+  /**
+   * Runs the statements as one transaction; false when one failed (another
+   * write won). `rehearse` always rolls it back: whether it would have gone.
+   */
+  transaction(statements: Statement[], options?: { rehearse?: boolean }): Promise<boolean>;
 }
 
 /** What the Worker read, with each row's revision (`rowKey` to `rev`) for its guard. */
@@ -63,6 +68,8 @@ interface LoadedState extends GroupState {
   membersStamp: string;
   /** Every bill and payment and its revision, as read, when the write records payments. */
   moneyStamp?: string;
+  /** Everything but the log and its revision, as read, when nothing may have changed. */
+  groupStamp?: string;
 }
 
 /** The member rows and their revisions, in one value, so a write can tell they changed. */
@@ -77,6 +84,13 @@ const MEMBERS_STAMP_SQL = `COALESCE((SELECT group_concat(row_id || ':' || rev, '
 const MONEY_STAMP_SQL = `COALESCE((SELECT group_concat(table_name || ':' || row_id || ':' || rev, ',') FROM
   (SELECT table_name, row_id, rev FROM sync_rows
    WHERE table_name IN ('album_expenses', 'album_settlements') ORDER BY table_name, row_id)), '')`;
+
+/** As `MONEY_STAMP_SQL`, of everything in the group but its log: whether anyone changed anything. */
+const GROUP_STAMP_SQL = `COALESCE((SELECT group_concat(table_name || ':' || row_id || ':' || rev, ',') FROM
+  (SELECT table_name, row_id, rev FROM sync_rows
+   WHERE table_name IN (${GROUP_TABLES.filter((table) => table !== 'album_activity')
+     .map((table) => `'${table}'`)
+     .join(', ')}) ORDER BY table_name, row_id)), '')`;
 
 /**
  * The money stamp as the website is given it and sends it back (`moneyRev`,
@@ -117,6 +131,7 @@ async function loadState(
   db: GroupDb,
   request: WriteRequest | null,
   money = false,
+  whole = false,
 ): Promise<LoadedState> {
   const keys: { table: string; id: string }[] = [];
   for (const item of request?.rows ?? []) {
@@ -129,7 +144,9 @@ async function loadState(
   }
   const statements: Statement[] = [
     {
-      sql: `SELECT ${MEMBERS_STAMP_SQL} AS stamp${money ? `, ${MONEY_STAMP_SQL} AS money` : ''}`,
+      sql: `SELECT ${MEMBERS_STAMP_SQL} AS stamp${money ? `, ${MONEY_STAMP_SQL} AS money` : ''}${
+        whole ? `, ${GROUP_STAMP_SQL} AS whole` : ''
+      }`,
       args: [],
     },
     { sql: MEMBER_ROWS_SQL, args: [] },
@@ -160,6 +177,7 @@ async function loadState(
     revs,
     membersStamp: String(stamps[0]?.stamp ?? ''),
     ...(money ? { moneyStamp: String(stamps[0]?.money ?? '') } : null),
+    ...(whole ? { groupStamp: String(stamps[0]?.whole ?? '') } : null),
   };
 }
 
@@ -169,7 +187,7 @@ const MAX_READ_ACTIVITY = 1000;
 const MAX_READ_ROWS = 20000;
 
 /** One stored row of a group, as the website reads it, with its revision. */
-interface GroupRow {
+export interface StoredGroupRow {
   table: GroupTable;
   id: string;
   data: Row;
@@ -192,7 +210,7 @@ interface GroupRow {
 export async function readGroup(
   db: GroupDb,
   userId: string,
-): Promise<{ rows: GroupRow[]; moneyRev: string }> {
+): Promise<{ rows: StoredGroupRow[]; moneyRev: string; groupRev: string }> {
   const groupRowsSql = `SELECT table_name, row_id, data, rev FROM sync_rows
             WHERE table_name IN ('album_members', 'album_expenses', 'album_settlements', 'album_groups',
               'album_categories')
@@ -210,41 +228,41 @@ export async function readGroup(
   // Compute the money stamp from the rows already read instead of scanning
   // sync_rows a second time (identical to MONEY_STAMP_SQL unless capped).
   let stamp: string;
+  let whole: string;
   if (rows.length < MAX_READ_ROWS) {
-    const moneyRows = rows
-      .filter(
-        (raw) => raw.table_name === 'album_expenses' || raw.table_name === 'album_settlements',
-      )
-      .map((raw) => ({
-        table: String(raw.table_name),
-        id: String(raw.row_id),
-        rev: String(raw.rev),
-      }))
-      .sort((a, b) =>
-        a.table !== b.table
-          ? a.table < b.table
-            ? -1
-            : 1
-          : a.id !== b.id
-            ? a.id < b.id
+    const stampOf = (tables: readonly string[]) =>
+      rows
+        .filter((raw) => tables.includes(String(raw.table_name)))
+        .map((raw) => ({ table: String(raw.table_name), id: String(raw.row_id), rev: raw.rev }))
+        .sort((a, b) =>
+          a.table !== b.table
+            ? a.table < b.table
               ? -1
               : 1
-            : 0,
-      );
-    stamp = moneyRows.map((row) => `${row.table}:${row.id}:${row.rev}`).join(',');
+            : a.id < b.id
+              ? -1
+              : a.id > b.id
+                ? 1
+                : 0,
+        )
+        .map((row) => `${row.table}:${row.id}:${String(row.rev)}`)
+        .join(',');
+    stamp = stampOf(['album_expenses', 'album_settlements']);
+    whole = stampOf(GROUP_TABLES);
   } else {
-    // Past the cap: re-read the whole group with MONEY_STAMP_SQL first in one
+    // Past the cap: re-read the whole group with the stamps first in one
     // round trip so a change landing meanwhile fails safe as stale.
     const [stampRow, freshRows, freshActivity] = await db.queryAll([
-      { sql: `SELECT ${MONEY_STAMP_SQL} AS money`, args: [] },
+      { sql: `SELECT ${MONEY_STAMP_SQL} AS money, ${GROUP_STAMP_SQL} AS whole`, args: [] },
       { sql: groupRowsSql, args: [] },
       { sql: activitySql, args: [] },
     ]);
     rows = freshRows;
     activity = freshActivity;
     stamp = String(stampRow[0]?.money ?? '');
+    whole = String(stampRow[0]?.whole ?? '');
   }
-  const out: GroupRow[] = [];
+  const out: StoredGroupRow[] = [];
   for (const raw of [...rows, ...activity]) {
     const table = String(raw.table_name) as GroupTable;
     if (!(GROUP_TABLES as readonly string[]).includes(table)) continue;
@@ -257,7 +275,11 @@ export async function readGroup(
       // A row that is not JSON is passed over, as a phone passes it over.
     }
   }
-  return { rows: visibleRows(out, userId), moneyRev: await moneyRevOf(stamp) };
+  return {
+    rows: visibleRows(out, userId),
+    moneyRev: await moneyRevOf(stamp),
+    groupRev: await moneyRevOf(whole),
+  };
 }
 
 /** The name the account goes by in the group, while it is in it; null when it is not. */
@@ -274,6 +296,25 @@ function workerRev(index: number, nowMs: number, salt: string): string {
   return `${nowMs.toString(36)}.${index.toString(36)}.w${salt}`;
 }
 
+/** What `writeGroup` wrote; `rest`: the group stamp of everything else, when it was asked to read it. */
+export type Written = WrittenRow[] & { rest?: string };
+
+/** A row the Worker wrote, and what it was before (null: it was not there). */
+export interface WrittenRow {
+  table: string;
+  id: string;
+  data: string;
+  rev: string;
+  before: string | null;
+}
+
+/** Fails the transaction (integer overflow) unless the row still has this revision (null: is not there). */
+const rowIsAt = (table: string, id: string, rev: string | null): Statement => ({
+  sql: `SELECT CASE WHEN (SELECT rev FROM sync_rows WHERE table_name = ? AND row_id = ?) IS ?
+             THEN 1 ELSE abs(-9223372036854775807 - 1) END`,
+  args: [table, id, rev],
+});
+
 /**
  * Writes a plan as one transaction. Each row is written only if it still has
  * the revision it was read at (`revs`; a row not read must not exist), and
@@ -285,9 +326,9 @@ function workerRev(index: number, nowMs: number, salt: string): string {
 async function commitPlan(
   db: GroupDb,
   plan: Plan,
-  read: Pick<LoadedState, 'revs' | 'membersStamp' | 'moneyStamp'>,
+  read: LoadedState,
   nowMs = Date.now(),
-): Promise<{ table: string; id: string; data: string; rev: string }[] | null> {
+): Promise<Written | null> {
   if (!plan.writes.length) return [];
   const salt = crypto.getRandomValues(new Uint32Array(1))[0].toString(36);
   const written = plan.writes.map((write, index) => ({
@@ -304,6 +345,12 @@ async function commitPlan(
       args: [read.membersStamp],
     },
   ];
+  if (read.groupStamp !== undefined) {
+    statements.push({
+      sql: `SELECT CASE WHEN ${GROUP_STAMP_SQL} IS ? THEN 1 ELSE abs(-9223372036854775807 - 1) END`,
+      args: [read.groupStamp],
+    });
+  }
   if (read.moneyStamp !== undefined) {
     statements.push({
       sql: `SELECT CASE WHEN ${MONEY_STAMP_SQL} IS ? THEN 1 ELSE abs(-9223372036854775807 - 1) END`,
@@ -311,11 +358,7 @@ async function commitPlan(
     });
   }
   for (const { table, id, data, rev, expect } of written) {
-    statements.push({
-      sql: `SELECT CASE WHEN (SELECT rev FROM sync_rows WHERE table_name = ? AND row_id = ?) IS ?
-             THEN 1 ELSE abs(-9223372036854775807 - 1) END`,
-      args: [table, id, expect],
-    });
+    statements.push(rowIsAt(table, id, expect));
     statements.push(
       expect === null
         ? {
@@ -330,8 +373,95 @@ async function commitPlan(
           },
     );
   }
-  if (!(await db.transaction(statements))) return null;
-  return written.map(({ table, id, data, rev }) => ({ table, id, data, rev }));
+  let saved: boolean;
+  try {
+    saved = await db.transaction(statements);
+  } catch (error) {
+    // The answer was lost, not always the write: its revisions say which.
+    const [first] = written;
+    const [[row]] = await db.queryAll([
+      {
+        sql: 'SELECT rev FROM sync_rows WHERE table_name = ? AND row_id = ?',
+        args: [first.table, first.id],
+      },
+    ]);
+    if (row?.rev !== first.rev) throw error;
+    saved = true;
+  }
+  if (!saved) return null;
+  const rows: Written = written.map(({ table, id, data, rev }) => {
+    const before = read.rows.get(rowKey(table, id));
+    return { table, id, data, rev, before: before ? JSON.stringify(before.data) : null };
+  });
+  if (read.groupStamp !== undefined) {
+    const ours = new Set(written.map(({ table, id, expect }) => `${table}:${id}:${expect}`));
+    rows.rest = read.groupStamp
+      .split(',')
+      .filter((row) => !ours.has(row))
+      .join(',');
+  }
+  return rows;
+}
+
+/**
+ * What is left of a new row that is taken back. Phones made entries for a bill
+ * or a payment, and follow it being deleted; nothing of what it said stays for
+ * the others to read. Null for the rest, which nothing hangs on: its log line,
+ * or a category or settings row, whose absence means the album's default.
+ */
+function emptied(table: string, data: string, now: string): string | null {
+  if (table !== 'album_expenses' && table !== 'album_settlements') return null;
+  const row = JSON.parse(data) as Row;
+  const blank: Row =
+    table === 'album_settlements'
+      ? { amount: 0 }
+      : {
+          note: null,
+          amount: 0,
+          // Its payer's alone, so one they keep to themselves stays so (`privateSpending`).
+          shares_json: JSON.stringify([{ memberId: row.paid_by, amount: 0.01 }]),
+          ...albumCategoryColumns(ALBUM_CATEGORY_OTHER),
+        };
+  return JSON.stringify({ ...row, ...blank, deleted_at: now, updated_at: now });
+}
+
+/**
+ * Takes back what `writeGroup` just wrote, for a change whose other half, in
+ * the user's own copy, could not be saved. A phone may have synced it by now,
+ * so a new bill or payment is left deleted and empty (`emptied`), which phones
+ * follow, rather than gone, which would leave them the entries they made for
+ * it. False, with nothing taken back, once anyone changed anything else in the
+ * group: they may have paid on what it says now.
+ */
+export async function takeBack(
+  db: GroupDb,
+  written: Written,
+  nowMs = Date.now(),
+): Promise<boolean> {
+  if (!written.length) return true;
+  const salt = crypto.getRandomValues(new Uint32Array(1))[0].toString(36);
+  const now = new Date(nowMs).toISOString();
+  const others = GROUP_STAMP_SQL.replace(
+    'ORDER BY',
+    `AND table_name || ':' || row_id NOT IN (${written.map(() => '?').join(',')}) ORDER BY`,
+  );
+  return db.transaction([
+    ...written.map(({ table, id, rev }) => rowIsAt(table, id, rev)),
+    {
+      sql: `SELECT CASE WHEN ${others} IS ? THEN 1 ELSE abs(-9223372036854775807 - 1) END`,
+      args: [...written.map(({ table, id }) => `${table}:${id}`), written.rest ?? null],
+    },
+    ...written.map(({ table, id, before, data }, index) => {
+      const left = before ?? emptied(table, data, now);
+      return left === null
+        ? { sql: 'DELETE FROM sync_rows WHERE table_name = ? AND row_id = ?', args: [table, id] }
+        : {
+            sql: `UPDATE sync_rows SET data = ?, rev = ?, origin = 'worker', updated_at = ?
+                  WHERE table_name = ? AND row_id = ?`,
+            args: [left, workerRev(index, nowMs, salt), nowMs, table, id],
+          };
+    }),
+  ]);
 }
 
 /**
@@ -346,6 +476,8 @@ async function commitPlan(
 export interface WriteBase {
   rows: { table: string; id: string; base: string | null }[];
   moneyBase?: string;
+  /** The read's `groupRev`: refused once anything in the group but its log changed. */
+  groupBase?: string;
 }
 
 /**
@@ -358,9 +490,14 @@ export async function writeGroup(
   request: WriteRequest | null,
   plan: (state: GroupState) => Plan,
   base?: WriteBase,
-): Promise<{ table: string; id: string; data: string; rev: string }[]> {
+): Promise<Written> {
   for (let attempt = 0; attempt < 4; attempt += 1) {
-    const state = await loadState(db, request, base?.moneyBase !== undefined);
+    const state = await loadState(
+      db,
+      request,
+      base?.moneyBase !== undefined,
+      base?.groupBase !== undefined,
+    );
     if (base) await assertBase(state, base);
     const written = await commitPlan(db, plan(state), state);
     if (written) return written;
@@ -375,8 +512,9 @@ async function assertBase(state: LoadedState, base: WriteBase): Promise<void> {
     }
   }
   if (
-    base.moneyBase !== undefined &&
-    (await moneyRevOf(state.moneyStamp ?? '')) !== base.moneyBase
+    (base.moneyBase !== undefined &&
+      (await moneyRevOf(state.moneyStamp ?? '')) !== base.moneyBase) ||
+    (base.groupBase !== undefined && (await moneyRevOf(state.groupStamp ?? '')) !== base.groupBase)
   ) {
     throw new GroupWriteError('stale', 409);
   }
@@ -510,7 +648,7 @@ export function hranaDb(url: string, token: string, { retryReads = false } = {})
         );
       });
     },
-    async transaction(statements) {
+    async transaction(statements, { rehearse = false } = {}) {
       // BEGIN, each statement only if everything before it went, COMMIT only
       // if all did, else ROLLBACK: one round trip.
       const steps: { stmt: unknown; condition?: unknown }[] = [
@@ -519,11 +657,15 @@ export function hranaDb(url: string, token: string, { retryReads = false } = {})
       for (const statement of statements) {
         steps.push({ stmt: stmt(statement), condition: { type: 'ok', step: steps.length - 1 } });
       }
-      const commit = steps.length;
-      steps.push({ stmt: { sql: 'COMMIT' }, condition: { type: 'ok', step: commit - 1 } });
+      // The step that ran only if everything went: the commit, or the last statement.
+      const done = rehearse ? steps.length - 1 : steps.length;
+      if (!rehearse)
+        steps.push({ stmt: { sql: 'COMMIT' }, condition: { type: 'ok', step: done - 1 } });
       steps.push({
         stmt: { sql: 'ROLLBACK' },
-        condition: { type: 'not', cond: { type: 'ok', step: commit } },
+        condition: rehearse
+          ? { type: 'ok', step: 0 }
+          : { type: 'not', cond: { type: 'ok', step: done } },
       });
       // Never sent twice, and with no time limit: a write that got no answer may have been saved.
       const [result] = await post([{ type: 'batch', batch: { steps } }]);
@@ -531,7 +673,7 @@ export function hranaDb(url: string, token: string, { retryReads = false } = {})
       const outcome = (
         result.response as { result: { step_results: unknown[]; step_errors: unknown[] } }
       ).result;
-      if (outcome.step_results[commit] != null) return true;
+      if (outcome.step_results[done] != null) return true;
       // A failed check is another write that landed first; anything else is not.
       const failed = outcome.step_errors.find((error) => error != null) as
         | { message?: string }

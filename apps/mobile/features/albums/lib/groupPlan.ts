@@ -14,6 +14,14 @@
 // ---------------------------------------------------------------------------
 // Shapes (the app reads them back through lib/repositories/mappers.ts)
 
+/**
+ * Creation stamp of a private payment split with an explicit account. The
+ * Worker and the phone give it precedence over a copy made independently
+ * from the group, even on devices with different clocks (groupEntryStands).
+ * The payment date itself is paidAt.
+ */
+export const PAYMENT_ACCOUNT_STAMP = '2000-01-01T00:00:00.000Z';
+
 /** A member's id, and the account id of someone who joined. */
 export const GROUP_ROW_ID = /^[A-Za-z0-9_-]{1,64}$/;
 /** A bill's id is its payer's entry id, which may be a recurring run's (`rr:<rule>:<day>`). */
@@ -334,7 +342,7 @@ function toMember(row: Row): Member | null {
 }
 
 /** A bill's fields the log keeps a before and after of. */
-interface BillFields {
+export interface BillFields {
   note: string | null;
   amount: number;
   currency: string;
@@ -344,7 +352,7 @@ interface BillFields {
   category: AlbumCategoryKey;
 }
 
-function billFields(row: Row): BillFields {
+export function billFields(row: Row): BillFields {
   return {
     category: albumCategoryOf(row),
     note: isText(row.note) ? row.note : null,
@@ -812,7 +820,8 @@ export function planWrite(
         deleted_at: null,
       };
       const after = billFields(data);
-      if (!before) {
+      // One with no amount was taken back as it was saved (`takeBack` in the Worker): new again.
+      if (!before || (!live(before) && !(beforeFields!.amount > 0))) {
         activities.push({ kind: 'bill_added', expenseId: id, data: { after } });
       } else if (!live(before)) {
         activities.push({
@@ -1086,8 +1095,22 @@ export function planWrite(
       }
     }
   };
-  paymentLines(recorded, 'payment_recorded');
-  paymentLines(undone, 'payment_undone');
+  // Each act has its own lines: two payments made at once are not one between
+  // the first payer and the last receiver. Rows without a batch are of the act
+  // that wrote them, by one maker at one time (`actOf` in groupRecordings.ts).
+  const acts = (rows: Row[]) => {
+    const byBatch = new Map<string, Row[]>();
+    for (const row of rows) {
+      const id = String(row.id);
+      const batch = id.includes('.')
+        ? id.slice(0, id.indexOf('.'))
+        : `write:${String(row.created_by)}|${String(row.created_at)}`;
+      byBatch.set(batch, [...(byBatch.get(batch) ?? []), row]);
+    }
+    return [...byBatch.values()];
+  };
+  for (const act of acts(recorded)) paymentLines(act, 'payment_recorded');
+  for (const act of acts(undone)) paymentLines(act, 'payment_undone');
 
   const log = activities.map((activity, index) => activityRow(ctx, self, activity, index));
   return { writes: [...writes.values(), ...log] };

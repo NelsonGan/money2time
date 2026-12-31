@@ -11,7 +11,7 @@ import { Button, Spinner } from "./ui";
 const options = {
   read: { title: "Read only", detail: "Your assistant can answer questions without changing records." },
   confirm: { title: "Confirm in agent", detail: "Review changes in your assistant. Turn off automatic approvals there if you want to confirm every edit." },
-  full: { title: "Full allow", detail: "Your assistant can add, edit and delete records immediately, without asking you." },
+  full: { title: "Full allow", detail: "Your assistant can add, edit and delete records immediately, without asking you. In a group, everyone sees the change." },
 };
 type Mode = keyof typeof options;
 type Connection = { id: string; destination: string; mode: Mode };
@@ -110,7 +110,7 @@ function SignedIn({ route: { kind, id }, user }: { route: McpRoute; user: Sessio
           <>
             <section className="space-y-4 rounded-[24px] border border-border bg-card p-5 shadow-[var(--shadow-soft)]">
               <p><strong className="block text-[17px]">{answer.destination}</strong>
-                will be able to read all your personal Cloud Sync records, including financial details, notes and locations.
+                will be able to read all your personal Cloud Sync records, including financial details, notes and locations, and the groups you share with friends.
               </p>
               {answer.mode === "read" ? <strong className="block">Read only</strong> : <Choices mode={mode} onChange={setMode} busy={busy} />}
               <p className="text-sm text-foreground-soft">Only connect if you started this request and trust this destination. You can disconnect at any time.</p>

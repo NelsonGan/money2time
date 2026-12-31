@@ -49,6 +49,7 @@ const READ_TOOLS: [string, string][] = [
   ["budget_status", "This month's budget line by line, with what's left and your pace."],
   ["list_recurring", "Subscriptions, bills and salary, with the next date and the monthly cost."],
   ["split_balances", "Who owes you, and whom you owe, from split bills."],
+  ["group_details", "The groups you share with friends: members, bills, payments and who owes whom."],
   ["find_icons", "The app's logos, icons and card designs, and the pictures you added, to set on an account, category, subscription or investment."],
   ["app_help", "How to do something in the app, where a setting is, and whether a feature exists."],
   ["describe_data", "Your access mode, and the accounts, categories and trips to refer to."],
@@ -57,7 +58,7 @@ const READ_TOOLS: [string, string][] = [
   ["change_status", "Whether a proposed change was saved."],
 ];
 const WRITE_TOOLS: [string, string][] = [
-  ["write_changes", "Adds, edits, deletes or restores up to 20 records at once. In Confirm in agent, nothing is saved until you approve it."],
+  ["write_changes", "Adds, edits, deletes or restores up to 20 records at once, bills and payments of your groups included, where everyone sees the change. In Confirm in agent, nothing is saved until you approve it."],
   ["upload_receipts", "Takes receipt PDFs and photos (up to 15 MB each) from the assistant, or from you through an upload box in the chat or a one-hour link, for write_changes to attach to transactions or tax claims. With Full allow, receipts for a transaction you name attach as they arrive."],
   ["upload_images", "The same upload for your own picture, as a logo, an icon, or the cover of a trip or goal."],
   ["upload_chat_files", "In ChatGPT, saves files you attached to the chat, with no upload box needed."],
@@ -71,6 +72,7 @@ const EXAMPLES = [
   "What subscriptions do I pay for, and what do they cost a year?",
   "How many hours of work did my Grab rides cost this year?",
   "How do I split a dinner bill with friends in Money2Time?",
+  "Move my Penang food album into our Penang group, split equally.",
   "Log a RM 18.50 lunch at ZUS Coffee today, paid with TNG.",
 ];
 
@@ -166,7 +168,7 @@ export default async function Assistants({ params }: PageProps<"/[locale]/assist
             <p>Tools that change your data, only with Confirm in agent or Full allow:</p>
             <ToolTable rows={WRITE_TOOLS} />
             <p>
-              The connector can&apos;t move money, pay bills or make trades: it only records entries in Money2Time. It can&apos;t read your sign-in details, images, device preferences or other people&apos;s shared ledgers and albums.
+              The connector can&apos;t move money, pay bills or make trades: it only records entries in Money2Time. It can&apos;t read your sign-in details, images, device preferences, shared ledgers or groups you are not in. Starting, leaving or ending a group, and inviting people, stay in the app.
             </p>
           </Section>
 

@@ -1353,7 +1353,8 @@ a password), is under [Listing the connector in directories](#listing-the-connec
 3. Sign in with the same Apple, Google or email account as Cloud Sync. Check
    the destination before allowing access. The assistant can read your
    **entire personal cloud copy**, including sensitive financial records,
-   locations and notes. Only connect assistants you trust.
+   locations and notes, and the groups you share with friends. Only connect
+   assistants you trust.
 4. Choose **Read only**, **Confirm in agent** (the default for write access)
    or **Full allow**. Try “Show my spending last week” or “Change yesterday’s
    lunch to MYR 14.” In confirmation mode, check the preview and approve or
@@ -1379,10 +1380,11 @@ client to review edits. Choose read-only access to prevent writes entirely.
 | `budget_status`          | A month's budget against spending, line by line, as the Budget screen shows it, with days left and pace.                                                                                                                                                                |
 | `list_recurring`         | Subscriptions, bills, salary and repeating transfers, with the next date and the cost per month.                                                                                                                                                                        |
 | `split_balances`         | Who owes whom from split bills, per person, with the open bills.                                                                                                                                                                                                        |
+| `group_details`          | Groups shared with friends: members, categories, who owes whom, and bills and payments with the revisions `write_changes` needs.                                                                                                                                        |
 | `app_help`               | How to use the app: where a screen or setting is, the steps for a task, whether a feature exists, free limits against Pro, and iPhone or Android differences. Answers from the in-app tutorials and a written guide, not from your data.                                |
 | `read_rows`              | Returns rows and revisions. Use exact `where` matches, inclusive transaction dates, `includeDeleted`, `after` pagination (up to 100 rows) and `fields` to return only some columns.                                                                                     |
 | `find_icons`             | Finds the app's logos, icons and card designs by brand or by what they show, and the pictures you added before, to set with `write_changes`.                                                                                                                            |
-| `write_changes`          | Creates, updates, deletes or restores up to 20 records together. Supply the current `rev` for existing rows. Full allow requires a stable ID on creates to make retries safe.                                                                                           |
+| `write_changes`          | Creates, updates, deletes or restores up to 20 records together, in the user's data or in one of their groups. Supply the current `rev` for existing rows. Full allow requires a stable ID on creates to make retries safe.                                             |
 | `upload_receipts`        | Reserves a one-hour upload link for PDF or photo receipts (pdf, jpg, png, webp, heic, 15 MB each) and shows an upload box in the chat, to attach to transactions or tax claims with `write_changes`. With a `transaction_id` and Full allow they attach as they arrive. |
 | `upload_images`          | The same upload for your own picture (jpg, png, webp) as a logo, an icon, or the cover of a trip or goal.                                                                                                                                                               |
 | `upload_chat_files`      | ChatGPT only: saves up to 10 files attached to the chat, without a link or a box, for either use.                                                                                                                                                                       |
@@ -1424,6 +1426,32 @@ app writes the user's entries for them again after every sync
 an edit of what it writes, which would be undone; the account, details and
 receipts of a bill the user paid are their own and can be changed. When that
 sync starts or stops writing a field, change it there too.
+
+The group itself is changed through the `group_bills`, `group_payments`,
+`group_categories` and `group_settings` tables of `write_changes`
+(`src/mcp/groupWrites.ts`), after `group_details` (`src/mcp/groupBook.ts`). They
+are not rows of the user's copy: a change is planned by the app's own rules and
+written to the group's database, like one made on the website, with its line in
+the activity log and its notification. What only the user knows goes in their
+own copy beside it, in the shape their phone writes it: the entry of a bill they
+paid, on its account, and the account a payment went through. An expense the
+user already has moves into a group under the same ID (`transaction_id`), so it
+keeps its account and receipts; its album can be deleted in the same batch. A
+proposal holds changes to one group, with nothing personal beside them but that
+delete, and a payment goes by itself, so a preview never depends on another
+change. The
+user's half is rehearsed first, then the group's half is saved, then theirs. If
+theirs fails after all, the group's is taken back, unless anyone changed the
+group by then. A proposal is only for the group as it was read: any change to it
+since, by anyone, refuses it. Other fields of the user's
+entries (after an edit or a delete, say) follow when their phone syncs.
+
+The Worker's copies of the rules (`src/*.generated.ts` from
+`features/albums/lib`) are written by `pnpm run sync:group-plan` in
+`apps/mobile`. `apps/mobile/__tests__/cloudflare/mcpGroups.test.ts` runs the
+Worker's code against several phones with the app's real database, sync and
+projection; after a change to either side, raise `GROUP_SEEDS` to 1,000 or more,
+split over a few runs at once with `GROUP_FIRST_SEED`.
 
 Logos and icons are checked too: a field that draws one (`icon_kind` in
 `describe_data`) takes an ID the app has, an emoji where the app takes one, or
@@ -1484,7 +1512,7 @@ only way out of an error an older chat can get.
 Transaction dates are local. Recurring income and expenses need both an account
 and a category. Use the first day of the week, month key or year for the budget
 period (`YYYY-MM-DD`, `YYYY-MM` or `YYYY`). Settings are update-only, the default ledger stays in place
-and only manual exchange rates sync. Shared databases, device preferences,
+and only manual exchange rates sync. Shared ledgers, device preferences,
 images other than receipts, account administration, raw SQL and database tokens are outside
 this interface. The connection pages are on the MCP host too: the Worker
 answers MCP and OAuth there and passes every other path to the website's

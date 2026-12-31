@@ -9,6 +9,7 @@
 // preferences) never leave the phone and are never overwritten by another
 // phone's values. `shared`: the row syncs with a shared ledger's database.
 
+import { PAYMENT_ACCOUNT_STAMP } from '../../albums/lib/groupPlan';
 import { isDeviceLocalColumn } from './syncTables';
 
 export type RowValue = string | number | null;
@@ -165,18 +166,23 @@ export function groupEntryAccount(table: string, row: Row): string | null {
 
 /**
  * Whether `kept` stands over `other`, two copies of one group entry that were
- * made apart: a phone without the user's entry made it again. When it was
- * made tells them apart, since no edit changes `created_at`. The copy with an
- * account stands over one waiting for it, and else the one made first, which
- * is the one the user has been keeping. False for two versions of one copy:
- * an ordinary edit, where the later one wins.
+ * made independently. The copy with an account stands over one waiting
+ * for it. An explicit account choice for a payment takes priority, then
+ * the earlier copy. Two versions of one copy are ordinary edits.
  */
 export function groupEntryStands(table: string, kept: Row, other: Row): boolean {
   if (!isGroupEntry(table, kept) && !isGroupEntry(table, other)) return false;
   const [mine, theirs] = [String(kept.created_at ?? ''), String(other.created_at ?? '')];
   if (!mine || !theirs || mine === theirs) return false;
+  const explicit =
+    table === 'transaction_splits' &&
+    (mine === PAYMENT_ACCOUNT_STAMP || theirs === PAYMENT_ACCOUNT_STAMP);
+  // The member's row is reused when a payment is undone or replaced. A
+  // choice for one payment must never hold that row against the next one.
+  if (explicit && kept.settlement_id !== other.settlement_id) return false;
   const placed = groupEntryAccount(table, kept) !== null;
   if (placed !== (groupEntryAccount(table, other) !== null)) return placed;
+  if (explicit) return mine === PAYMENT_ACCOUNT_STAMP;
   return mine < theirs;
 }
 

@@ -276,7 +276,7 @@
   },
   "privacy": {
     "title": "Privatlivspolitik",
-    "lastUpdated": "Sidst opdateret: 30. december 2026",
+    "lastUpdated": "Sidst opdateret: 31. december 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -566,7 +566,7 @@
         "title": "13. AI-assistenter (MCP-connector)",
         "paragraphs": [
           "MCP-connectoren er valgfri. Den lader en AI-assistent, du vælger, f.eks. Claude, ChatGPT eller Gemini, læse dine Money2Time-data og, hvis du tillader det, ændre dem. Den virker kun, når Cloud Sync er slået til, og du har et aktivt Pro-abonnement, og kun efter at du har logget ind på mcp.money2time.com og godkendt den pågældende assistent.",
-          "Når du opretter forbindelsen, vælger du assistentens adgang: Kun læsning (Read only); Bekræft i agenten (Confirm in agent), hvor hver ændring vises for dig i assistenten, før den gemmes; eller Fuld tilladelse (Full allow), hvor ændringer gemmes med det samme. Assistenten kan derefter læse dine Cloud Sync-data, såsom transaktioner, konti, kategorier, budgetter, tilbagevendende regler, delte regninger og lønindstillinger, samt de totaler, vores server beregner ud fra dem, såsom saldi, forbrugsoversigter og budgetfremskridt. Den modtager aldrig dine loginoplysninger, enhedspræferencer, billeder eller andres delte regnskaber og albums.",
+          "Når du opretter forbindelsen, vælger du assistentens adgang: Kun læsning (Read only); Bekræft i agenten (Confirm in agent), hvor hver ændring vises for dig i assistenten, før den gemmes; eller Fuld tilladelse (Full allow), hvor ændringer gemmes med det samme. Assistenten kan derefter læse dine Cloud Sync-data, såsom transaktioner, konti, kategorier, budgetter, tilbagevendende regler, delte regninger og lønindstillinger, samt de totaler, vores server beregner ud fra dem, såsom saldi, forbrugsoversigter og budgetfremskridt. Den kan også læse de grupper, du er med i, som appen viser dig dem: medlemmernes navne, regninger, betalinger og saldi. Det, den ændrer i en gruppe, gemmes for alle i gruppen. Den modtager aldrig dine loginoplysninger, enhedspræferencer, billeder, delte regnskaber eller grupper, du ikke er med i.",
           "Det, assistenten læser, sendes til den virksomhed, der driver den, og behandles efter den virksomheds egne vilkår og privatlivspolitik, ikke vores. Forbind kun assistenter, du har tillid til, og tjek, om din assistent godkender ændringer automatisk.",
           "For hver forbundet assistent gemmer vi dens registrering og callback-adresse, den adgang, du valgte, samt dens adgangs- og opdateringstokens, som kun opbevares som hashværdier. Adgangstokens gælder i én time, og en forbindelse gælder i 30 dage og fornyes, mens assistenten bruger den. En ændring, der venter på din bekræftelse, opbevares krypteret i op til ti minutter. For at lægge beløb i andre valutaer sammen kan vores server bede Frankfurter om dagens valutakurser og sender da kun valutakoder. Forbindelsessiderne anvender ikke analyseværktøjer.",
           "Du kan til enhver tid se dine assistenter og afbryde forbindelsen til dem på mcp.money2time.com, og hvis du ændrer en assistents adgang, annulleres dens ventende ændringer. Hvis du slår Cloud Sync fra, mister Pro eller logger ud af din sidste telefon, stopper al adgang, og hvis du sletter din konto, fjernes alle forbindelser."

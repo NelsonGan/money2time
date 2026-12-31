@@ -52,8 +52,8 @@ import {
   settlementsByBill,
 } from '../lib/albumGroup';
 import { selfMember } from '../lib/albumPeople';
-import { evenPayments, openShares, simplifyDebts } from '../lib/groupDebts';
-import { MAX_WRITE_ROWS } from '../lib/groupPlan';
+import { evenBatchId, evenPayments, openShares, simplifyDebts } from '../lib/groupDebts';
+import { MAX_WRITE_ROWS, PAYMENT_ACCOUNT_STAMP } from '../lib/groupPlan';
 import { type GroupRowWrite, paymentRow } from '../lib/groupRows';
 
 /** What the open ledger and the user's settings give the group's entries. */
@@ -496,6 +496,8 @@ interface DesiredSplit {
   paybackAccountId: string | null;
   paidTransactionId: string | null;
   sortOrder: number;
+  /** This payment carries an explicit account choice, even on a member's row. */
+  placed: boolean;
 }
 
 function writeSplit(transactionId: string, row: DesiredSplit, existing: TransactionSplit | null) {
@@ -512,7 +514,8 @@ function writeSplit(transactionId: string, row: DesiredSplit, existing: Transact
       (existing.settlementId ?? null) === row.settlementId &&
       (existing.paybackAccountId ?? null) === row.paybackAccountId &&
       (existing.paidTransactionId ?? null) === row.paidTransactionId &&
-      existing.sortOrder === row.sortOrder;
+      existing.sortOrder === row.sortOrder &&
+      (!row.placed || existing.createdAt === PAYMENT_ACCOUNT_STAMP);
     if (same) return false;
   }
   const now = nowIso();
@@ -530,6 +533,9 @@ function writeSplit(transactionId: string, row: DesiredSplit, existing: Transact
        part_of_split_id = excluded.part_of_split_id, is_payer = excluded.is_payer,
        share_amount = excluded.share_amount, album_member_id = excluded.album_member_id,
        settlement_id = excluded.settlement_id, sort_order = excluded.sort_order,
+       created_at = CASE WHEN excluded.created_at = ? OR
+         (transaction_splits.created_at = ? AND transaction_splits.settlement_id IS NOT excluded.settlement_id)
+         THEN excluded.created_at ELSE transaction_splits.created_at END,
        updated_at = excluded.updated_at, deleted_at = NULL`,
     [
       row.id,
@@ -546,8 +552,10 @@ function writeSplit(transactionId: string, row: DesiredSplit, existing: Transact
       row.albumMemberId,
       row.settlementId,
       row.sortOrder,
+      row.placed ? PAYMENT_ACCOUNT_STAMP : now,
       now,
-      now,
+      PAYMENT_ACCOUNT_STAMP,
+      PAYMENT_ACCOUNT_STAMP,
     ],
   );
   return true;
@@ -741,6 +749,19 @@ function deletedShares(billId: string): TransactionSplit[] {
 }
 
 /**
+ * A payment can be on the member's row at the default account when the
+ * explicit choice arrives on a separate row. Take that choice in either
+ * order. Among the deleted copies of a payment keep the latest as usual.
+ */
+function preferSplit(next: TransactionSplit, prior: TransactionSplit): boolean {
+  return (
+    !!next.deletedAt ||
+    next.createdAt === PAYMENT_ACCOUNT_STAMP ||
+    prior.createdAt !== PAYMENT_ACCOUNT_STAMP
+  );
+}
+
+/**
  * The shares a bill had, by its entry: the live ones, or, for one deleted in
  * the group, those that went with it. They still say where each payment went,
  * so a bill that is restored finds its money where it was. The latest row of
@@ -859,7 +880,11 @@ function projectExpense(
   // What this phone chose for a payment it already holds: the account, and
   // the entry it made for it.
   const prior = new Map<string, TransactionSplit>();
-  for (const split of known) if (split.settlementId) prior.set(split.settlementId, split);
+  for (const split of known) {
+    if (!split.settlementId) continue;
+    const other = prior.get(split.settlementId);
+    if (!other || preferSplit(split, other)) prior.set(split.settlementId, split);
+  }
   // One the bill had no room for a while (it was lowered) went with its share,
   // and comes back as it was.
   if (live && bill.payments.some((payment) => !prior.has(payment.settlementId))) {
@@ -994,11 +1019,16 @@ function projectExpense(
   // it: what the share's own row says, else the user's "paid to" account,
   // else the bill's own. Kept as written, so a bill moved later to another
   // account leaves no earlier one behind on its unpaid shares.
-  const expected = (memberId: string) =>
-    rootOf(memberId)?.paybackAccountId ??
-    known.find((split) => !split.isSelf && !split.partOfSplitId && split.albumMemberId === memberId)
-      ?.paybackAccountId ??
-    null;
+  const expected = (memberId: string) => {
+    const root =
+      rootOf(memberId) ??
+      known.find(
+        (split) => !split.isSelf && !split.partOfSplitId && split.albumMemberId === memberId,
+      );
+    // An account chosen for the last payment belongs to that payment
+    // alone. Undoing it leaves the open share on the usual default.
+    return root?.settlementId ? null : (root?.paybackAccountId ?? null);
+  };
   const shareAccount = (memberId: string) =>
     expected(memberId) ?? (tx.account_id ? (env.defaultPaybackAccountId ?? tx.account_id) : null);
   // Where a payment that came in goes when nobody chose: that, unless it is
@@ -1061,6 +1091,12 @@ function projectExpense(
       partOfSplitId: row.partOf ? rootId(row.partOf) : null,
       paidAt: row.paidAt,
       settlementId: row.settlementId,
+      // The last payment goes on the member's row. Carry its priority
+      // across too, so another phone cannot sync a guess over it.
+      placed:
+        !!payment &&
+        (hints.accounts?.get(payment.settlementId) != null ||
+          prior.get(payment.settlementId)?.createdAt === PAYMENT_ACCOUNT_STAMP),
       paybackAccountId,
       paidTransactionId,
       sortOrder: row.role === 'self' ? 0 : (order.get(row.memberId!) ?? expense.shares.length + 1),
@@ -1092,6 +1128,7 @@ function projectExpense(
       {
         ...split,
         id,
+        placed: split.createdAt === PAYMENT_ACCOUNT_STAMP,
         albumMemberId: split.albumMemberId ?? null,
         isPayer: !!split.isPayer,
         shareAmount: split.shareAmount ?? null,
@@ -1639,10 +1676,18 @@ function setOffAccounts(
   // A bill's shares as this phone holds them (or held them, for one being
   // restored): none before its entry is written.
   const splitsOf = (billId: string) => sharesOf(read.entryOf(billId), read.splitsOf);
-  const priorOf = (id: string) =>
-    splitsOf(legs.get(id)!.expense.id)
-      .filter((split) => split.settlementId === id)
-      .pop();
+  // One the bill had no room for a while (paid twice, then one undone) comes
+  // back as it was, from its deleted share, as in `projectExpense`.
+  const priorOf = (id: string) => {
+    const billId = legs.get(id)!.expense.id;
+    const of = (splits: readonly TransactionSplit[]) => {
+      let chosen: TransactionSplit | undefined;
+      for (const split of splits)
+        if (split.settlementId === id && (!chosen || preferSplit(split, chosen))) chosen = split;
+      return chosen;
+    };
+    return of(splitsOf(billId)) ?? (read.entryOf(billId) ? of(deletedShares(billId)) : undefined);
+  };
   // Where a payment is already: what its share says, or its own entry when the
   // share is gone, or a copy written again on a guess.
   const placeOf = (id: string): string | null => {
@@ -1670,7 +1715,12 @@ function setOffAccounts(
     );
     const root =
       roots.find((split) => split.id === `${expense.id}:${payment.memberId}`) ?? roots[0];
-    return paybackAccountFor(env, expense.currency, billAccount(id), root?.paybackAccountId);
+    return paybackAccountFor(
+      env,
+      expense.currency,
+      billAccount(id),
+      root?.settlementId ? null : root?.paybackAccountId,
+    );
   };
   // The account most of `payments` goes through; an account over none on a tie.
   const most = (payments: readonly OwnPayment[], accountOf: (id: string) => string | null) => {
@@ -1715,19 +1765,6 @@ function setOffAccounts(
   return { received, sent };
 }
 
-/** A short id-safe hash (FNV-1a, two seeds) of a group's state. */
-function stateHash(groupId: string, parts: readonly string[]): string {
-  const text = [groupId, ...parts].join('\n');
-  let a = 0x811c9dc5;
-  let b = 0x01000193 ^ 0x5bd1e995;
-  for (let index = 0; index < text.length; index += 1) {
-    const code = text.charCodeAt(index);
-    a = Math.imul(a ^ code, 0x01000193) >>> 0;
-    b = Math.imul(b ^ code, 0x5bd1e995) >>> 0;
-  }
-  return a.toString(36) + b.toString(36);
-}
-
 /**
  * With "Simplify group debts" on, a group where nobody owes anything on
  * balance has nothing left to pay: whatever is still open on its bills goes
@@ -1746,14 +1783,7 @@ export function evenGroupPayments(groupId: string): GroupRowWrite[] {
     albumGroupsRepository.listSettlements(groupId, memberIds),
   );
   if (open.length === 0 || simplifyDebts(open).length > 0) return [];
-  // Named after what they close: two phones closing the same even group
-  // write the same rows, so the group is never paid twice.
-  const batch = `even-${stateHash(
-    groupId,
-    open.map(
-      (share) => `${share.expenseId}|${share.from}|${share.to}|${share.currency}|${share.amount}`,
-    ),
-  )}`;
+  const batch = evenBatchId(groupId, open);
   const closing = evenPayments(open, MAX_WRITE_ROWS);
   const ids = closing.map((_, index) => `${batch}.${index}`);
   const today = dayKeyFromDateLocal(new Date());

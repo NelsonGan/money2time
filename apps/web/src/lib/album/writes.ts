@@ -15,7 +15,7 @@
  */
 
 import { cents } from "../backup/album-group.ts";
-import { evenPayments, openShares, pairwiseDebts, settleDebt, simplifyDebts, type GroupDebt, type OpenShare } from "./debts.ts";
+import { evenBatchId, evenPayments, openShares, pairwiseDebts, settleDebt, simplifyDebts, type GroupDebt, type OpenShare } from "./debts.ts";
 import { albumCategoryColumns, type AlbumCategoryDef, type AlbumCategoryKey } from "./categories.ts";
 import type { Bill, Group, Payment, Share } from "./group";
 
@@ -159,19 +159,6 @@ export function settleRows(group: Pick<Group, "bills" | "payments" | "simplify">
   return payments.length ? paymentRows(payments, debt.currency, date) : [];
 }
 
-/** A short id-safe hash (FNV-1a, two seeds) of a group's state: the app's `stateHash`, exactly. */
-function stateHash(groupId: string, parts: readonly string[]): string {
-  const text = [groupId, ...parts].join("\n");
-  let a = 0x811c9dc5;
-  let b = 0x01000193 ^ 0x5bd1e995;
-  for (let index = 0; index < text.length; index += 1) {
-    const code = text.charCodeAt(index);
-    a = Math.imul(a ^ code, 0x01000193) >>> 0;
-    b = Math.imul(b ^ code, 0x5bd1e995) >>> 0;
-  }
-  return a.toString(36) + b.toString(36);
-}
-
 /**
  * With Simplify on, a group where nobody owes anything on balance has its
  * open shares closed as one act, after a change made here (the app's
@@ -185,10 +172,7 @@ export function evenGroupRows(group: Pick<Group, "bills" | "payments" | "simplif
   if (!group.simplify) return [];
   const open = openShares(group.bills, group.payments);
   if (open.length === 0 || simplifyDebts(open).length > 0) return [];
-  const batch = `even-${stateHash(
-    group.album.ledgerId,
-    open.map((share) => `${share.expenseId}|${share.from}|${share.to}|${share.currency}|${share.amount}`),
-  )}`;
+  const batch = evenBatchId(group.album.ledgerId, open);
   // A big album closes in parts of whole circles, the rest by the next call.
   return evenPayments(open, MAX_WRITE_ROWS).map((share, index) => ({
     table: "album_settlements",

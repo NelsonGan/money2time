@@ -1,13 +1,16 @@
 /**
- * Copies the shared album planner into the cloud-sync Worker, so the app and
- * the Worker write a shared album's group by one set of rules.
+ * Copies the rules of a shared album into the cloud-sync Worker, so the app
+ * and the Worker (someone joining, the website, a connected assistant) write
+ * and count a shared album's group by one set of rules.
  *
- *   features/albums/lib/groupPlan.ts
- *     -> ../cloudflare/workers/cloud-sync/src/groupPlan.generated.ts
+ *   features/albums/lib/<file>.ts
+ *     -> ../cloudflare/workers/cloud-sync/src/<file>.generated.ts
  *
- * The app's file is the source; never edit the Worker's copy. The Worker's CI
- * checks out apps/cloudflare alone, hence a copy rather than an import.
- * `__tests__/scripts/syncGroupPlan.test.ts` fails while the two differ.
+ * The app's files are the source; never edit the Worker's copies. The Worker's
+ * CI checks out apps/cloudflare alone, hence copies rather than imports: what
+ * these files take from the rest of the app is in the Worker's
+ * `src/groupTypes.ts`. `__tests__/scripts/syncGroupPlan.test.ts` fails while
+ * they differ.
  *
  *   pnpm run sync:group-plan
  */
@@ -16,20 +19,29 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const SOURCE = path.join(ROOT, 'features/albums/lib/groupPlan.ts');
-export const TARGET = path.join(
-  ROOT,
-  '../cloudflare/workers/cloud-sync/src/groupPlan.generated.ts',
-);
-export const HEADER =
-  '// Generated from apps/mobile/features/albums/lib/groupPlan.ts by\n' +
+export const FILES = ['groupPlan', 'albumGroup', 'groupDebts', 'groupRecordings'];
+export const source = (name) => path.join(ROOT, `features/albums/lib/${name}.ts`);
+export const target = (name) =>
+  path.join(ROOT, `../cloudflare/workers/cloud-sync/src/${name}.generated.ts`);
+const header = (name) =>
+  `// Generated from apps/mobile/features/albums/lib/${name}.ts by\n` +
   '// `pnpm run sync:group-plan` in apps/mobile. Do not edit: change the app file.\n\n';
 
-export async function generated() {
-  return HEADER + (await fs.readFile(SOURCE, 'utf8'));
+export async function generated(name) {
+  const code = (await fs.readFile(source(name), 'utf8')).replace(
+    /( from )'([^']+)';/g,
+    (_, from, module) => {
+      if (module.startsWith('~/')) return `${from}'./groupTypes';`;
+      if (FILES.includes(module.slice(2))) return `${from}'${module}.generated';`;
+      throw new Error(`${name}.ts imports ${module}, which the Worker does not have`);
+    },
+  );
+  return header(name) + code;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  await fs.writeFile(TARGET, await generated());
-  console.log(`Wrote ${path.relative(process.cwd(), TARGET)}`);
+  for (const name of FILES) {
+    await fs.writeFile(target(name), await generated(name));
+    console.log(`Wrote ${path.relative(process.cwd(), target(name))}`);
+  }
 }

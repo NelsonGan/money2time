@@ -99,7 +99,12 @@ import {
   sharedLedgerIds,
   unpushedKey,
 } from './ledgerChannels';
-import { listAlbumShares, listLedgerShares, listSharedLedgers } from './sharedLedgerStore';
+import {
+  listAlbumShares,
+  listLedgerShares,
+  listSharedLedgers,
+  sharedAlbumFor,
+} from './sharedLedgerStore';
 
 type TursoModule = typeof import('@tursodatabase/sync-react-native');
 type Replica = InstanceType<TursoModule['Database']>;
@@ -896,6 +901,39 @@ function keepSpendingChoice(table: string, before: StoredRow, local: Row): Row |
   return chosen == null || chosen === local.hide_own_spending
     ? null
     : { ...local, hide_own_spending: chosen };
+}
+
+/**
+ * An expense changed here while it was moved into a group elsewhere (by a
+ * connected assistant): the change goes up with the move, or it would undo it
+ * for the user alone, and the group's bill would have no entry of theirs. The
+ * entry then follows its bill, a delete here too: a bill is deleted in its
+ * group. Null when there is no such move, the group has ended here, or its bill
+ * was deleted: the expense may then have been made the user's own again.
+ */
+function keepMoveIntoGroup(
+  table: string,
+  seen: string | null | undefined,
+  before: StoredRow,
+  local: Row,
+): Row | null {
+  if (table !== 'transactions' || before.rev === seen) return null;
+  if (local.album_group_id != null || local.album_category != null) return null;
+  const cloud = parseStored(before.data);
+  if (cloud.album_group_id == null || !sharedAlbumFor(String(cloud.album_group_id))) return null;
+  const bill = getSQLite().getFirstSync<{ deleted_at: string | null; amount: number }>(
+    'SELECT deleted_at, amount FROM album_expenses WHERE id = ?',
+    [String(local.id)],
+  );
+  // One with no amount was never deleted: a first try to move it was taken back.
+  if (bill?.deleted_at != null && bill.amount > 0) return null;
+  return {
+    ...local,
+    album_group_id: cloud.album_group_id,
+    album_category: cloud.album_category ?? null,
+    album_category_name: cloud.album_category_name ?? null,
+    album_category_icon: cloud.album_category_icon ?? null,
+  };
 }
 
 /**
@@ -2101,6 +2139,8 @@ export class SyncEngine {
             (before && !restoring
               ? (mergeMigratedSettings(table, seen, before, local) ??
                 keepSpendingChoice(table, before, local) ??
+                // With this phone's data to be the cloud's, it goes up as it is.
+                (replacing ? null : keepMoveIntoGroup(table, seen, before, local)) ??
                 (refreshes ? keepAddedColumns(table, before, local) : null))
               : null);
           const data = encodeRow(table, merged ?? local, before?.data ?? null, !this.isPersonal);

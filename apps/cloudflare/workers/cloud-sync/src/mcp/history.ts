@@ -744,7 +744,7 @@ export async function summarizeTransactions(db: GroupDb, input: Input, clock: Cl
 // ------------------------------------------------------------- directory --
 
 /** Ids and names to refer to, for filters and writes, in one small read. */
-export async function directory(db: GroupDb) {
+export async function directory(db: GroupDb, groups: ReadonlySet<string> = new Set()) {
   const live = "json_extract(data,'$.deleted_at') IS NULL";
   const read = (table: string) => ({
     sql: `SELECT data FROM sync_rows WHERE table_name='${table}' AND ${live}`,
@@ -794,6 +794,8 @@ export async function directory(db: GroupDb) {
     trips: albums.sort(order).map((a) => ({
       id: a.id,
       name: a.name,
+      // Shared with friends: group_details reads it.
+      ...(groups.has(String(a.id)) ? { group: true } : {}),
       ...(a.start_date ? { start: a.start_date } : {}),
       ...(a.end_date ? { end: a.end_date } : {}),
       ...ledger(a),
@@ -928,7 +930,7 @@ export async function splitBalances(db: GroupDb, input: Input, clock: Clock = {}
     owed_to_you: cents(list.reduce((s, p) => s + p.owes_you, 0)),
     you_owe: cents(list.reduce((s, p) => s + p.you_owe, 0)),
     people: list,
-    notes: `Unpaid shares from split bills, in ${book.currency}; net is positive when the person owes you. To mark a share paid, update its transaction_splits row (split_id, rev) with paid_at. Shared trip groups settle in their own albums and are not included.`,
+    notes: `Unpaid shares from split bills, in ${book.currency}; net is positive when the person owes you. To mark a share paid, update its transaction_splits row (split_id, rev) with paid_at. Groups (trips shared with friends) are not included: group_details has their balances.`,
   };
 }
 

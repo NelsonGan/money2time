@@ -757,3 +757,30 @@ export function evenPayments(open: readonly OpenShare[], maxRows = Infinity): Op
   }
   return closing;
 }
+
+/** A short id-safe hash (FNV-1a, two seeds) of a group's state. */
+function stateHash(groupId: string, parts: readonly string[]): string {
+  const text = [groupId, ...parts].join('\n');
+  let a = 0x811c9dc5;
+  let b = 0x01000193 ^ 0x5bd1e995;
+  for (let index = 0; index < text.length; index += 1) {
+    const code = text.charCodeAt(index);
+    a = Math.imul(a ^ code, 0x01000193) >>> 0;
+    b = Math.imul(b ^ code, 0x5bd1e995) >>> 0;
+  }
+  return a.toString(36) + b.toString(36);
+}
+
+/**
+ * The act that closes an even group (`evenPayments`), named after what it
+ * closes: two writers closing the same even group (two phones, a phone and the
+ * Worker) write the same rows, so the group is never paid twice.
+ */
+export function evenBatchId(groupId: string, open: readonly OpenShare[]): string {
+  return `even-${stateHash(
+    groupId,
+    open.map(
+      (share) => `${share.expenseId}|${share.from}|${share.to}|${share.currency}|${share.amount}`,
+    ),
+  )}`;
+}

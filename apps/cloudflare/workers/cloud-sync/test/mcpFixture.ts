@@ -14,7 +14,7 @@ export function fixture() {
   const cloud = new DatabaseSync(':memory:');
   CLOUD_SCHEMA_SQL.forEach((sql) => cloud.exec(sql));
   const now = Date.now();
-  for (const user of ['lee', 'sam']) {
+  for (const user of ['lee', 'sam', 'mia']) {
     auth
       .prepare('INSERT INTO user VALUES(?,?,?,1,NULL,?,?)')
       .run(user, user, user + '@example.com', now, now);
@@ -45,6 +45,12 @@ export function fixture() {
     recurrence_interval: 1,
     newer_column: 'preserved',
   });
+  /** The databases of shared albums, by their address (`share`). */
+  const groups = new Map<string, DatabaseSync>();
+  /** Runs before a transaction on a database is saved: another write landing first. */
+  const before: { group?: () => void; personal?: () => void } = {};
+  /** What the notifications Worker was asked to send. */
+  const pushes: any[] = [];
   const notices: string[] = [];
   const media = new Map<string, { bytes: Uint8Array; contentType?: string }>();
   const env = {
@@ -77,6 +83,7 @@ export function fixture() {
     BETTER_AUTH_SECRET: 'fixture-secret-for-the-cloud-sync-worker',
     LOCAL_SYNC_URL: 'http://local',
     DEV_ASSUME_PRO: 'cached',
+    NOTIFICATIONS: { send: async (requests: any[]) => void pushes.push(...requests) },
     AUTH_DB: {
       prepare(sql: string) {
         const stmt = auth.prepare(sql.replace(/\?(\d+)/g, ':p$1'));
@@ -95,11 +102,15 @@ export function fixture() {
             return { results: stmt.all(...values) };
           },
           async run() {
-            return { meta: stmt.run(...values) };
+            return { results: [], meta: stmt.run(...values) };
+          },
+          /** As `batch` runs it: its rows, or for a plain write how many it changed. */
+          batched() {
+            return /^\s*select|\breturning\b/i.test(sql) ? this.all() : this.run();
           },
         };
       },
-      batch: (stmts: any[]) => Promise.all(stmts.map((s) => s.all())),
+      batch: (stmts: any[]) => Promise.all(stmts.map((s) => s.batched())),
     },
     SYNC_HUB: {
       idFromName: (user: string) => user,
@@ -115,9 +126,18 @@ export function fixture() {
   // databases. Replace only the network hop to Turso.
   const original = globalThis.fetch;
   globalThis.fetch = async (url, init) => {
-    assert.equal(String(url), 'http://local/v2/pipeline');
+    const host = String(url).replace(/\/v2\/pipeline$/, '');
+    const database = host === 'http://local' ? cloud : groups.get(host)!;
+    assert.ok(database, String(url));
+    const requests = JSON.parse(String(init?.body)).requests;
+    if (requests.some((r: any) => r.batch?.steps.some((step: any) => step.stmt.sql === 'COMMIT'))) {
+      const which = database === cloud ? 'personal' : 'group';
+      const meanwhile = before[which];
+      delete before[which];
+      meanwhile?.();
+    }
     const execute = (stmt: any) => {
-      const query = cloud.prepare(stmt.sql);
+      const query = database.prepare(stmt.sql);
       const values = (stmt.args ?? []).map((a: any) =>
         a.type === 'integer' ? Number(a.value) : (a.value ?? null),
       );
@@ -127,7 +147,7 @@ export function fixture() {
         rows: rows.map((row) => Object.values(row).map((value) => ({ type: 'text', value }))),
       };
     };
-    const results = JSON.parse(String(init?.body)).requests.map((r: any) => {
+    const results = requests.map((r: any) => {
       if (r.type === 'close') return { type: 'ok' };
       let result;
       if (r.stmt) result = execute(r.stmt);
@@ -154,6 +174,30 @@ export function fixture() {
     });
     return Response.json({ results });
   };
+  /** Shares the album `id` from `owner` with `members`, in a database of its own. */
+  async function share(id: string, name: string, owner = 'lee', members = ['sam']) {
+    const url = 'http://group-' + id;
+    const group = new DatabaseSync(':memory:');
+    CLOUD_SCHEMA_SQL.forEach((sql) => group.exec(sql));
+    groups.set(url, group);
+    auth
+      .prepare(
+        'INSERT INTO shared_ledgers(id,ledger_id,owner_user_id,name,db_name,db_url,created_at) VALUES(?,?,?,?,?,?,?)',
+      )
+      .run('share-' + id, id, owner, name, 'group-' + id, url, now);
+    auth.prepare('INSERT INTO shared_albums(ledger_id) VALUES(?)').run('share-' + id);
+    for (const member of members)
+      auth.prepare('INSERT INTO ledger_members VALUES(?,?,?)').run('share-' + id, member, now);
+    for (const member of [owner, ...members]) {
+      const joined = await send(`/v1/ledgers/share-${id}/album`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: 'Bearer session-' + member },
+        body: JSON.stringify({ action: 'join', name: member[0].toUpperCase() + member.slice(1) }),
+      });
+      assert.equal(joined.status, 200);
+    }
+    return group;
+  }
   const send = (path: string, init: RequestInit = {}) =>
     worker.fetch(
       new Request((path.startsWith('/v1/') ? env.BETTER_AUTH_URL : origin) + path, init),
@@ -183,9 +227,13 @@ export function fixture() {
     decide,
     link,
     notices,
+    pushes,
+    before,
+    share,
     media,
     close() {
       globalThis.fetch = original;
+      for (const group of groups.values()) group.close();
       auth.close();
       cloud.close();
     },
