@@ -1400,6 +1400,7 @@ export function toRecurringRule(row: RecurringRuleRow): RecurringTransactionRule
     recurrenceInterval: Math.max(1, Math.trunc(row.recurrenceInterval ?? 1)),
     recurrenceWeekdays:
       row.recurrencePattern === 'weekly' ? parseWeekdays(row.recurrenceWeekdays) : null,
+    weekdayNextRun: row.weekdayNextRun ?? null,
     nextRunDate: row.nextRunDate,
     anchorDay: isAnchorDay(row.anchorDay) ? row.anchorDay : null,
     endDate: row.endDate,

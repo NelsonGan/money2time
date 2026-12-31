@@ -106,12 +106,12 @@ describe('a rule on several weekdays', () => {
       .all()
       .map((row) => (row as { date: string }).date);
   /** An app from before weekdays runs the rule: one entry, a week on, the anchor as it was. */
-  const runByOlderApp = (day: string, next: string, active = 1) => {
+  const runByOlderApp = (day: string, next: string) => {
     const { id } = saved();
     app.connection.exec(`
       INSERT INTO transactions (id, ledger_id, type, amount, currency, date, created_at, updated_at)
         VALUES ('rr:${id}:${day}', 'default', 'expense', 10, 'MYR', '${day}', '${NOW}', '${NOW}');
-      UPDATE recurring_rules SET next_run_date = '${next}', is_active = ${active};
+      UPDATE recurring_rules SET next_run_date = '${next}';
     `);
   };
 
@@ -125,14 +125,29 @@ describe('a rule on several weekdays', () => {
     expect(runDates()).toHaveLength(4);
   });
 
-  it('finishes the last week of a rule an older app ended early', () => {
-    recurringRulesRepository.create({ ...parking, endDate: '2027-01-06' });
-    runByOlderApp('2027-01-04', '2027-01-11', 0);
+  it('makes them all after an older app ran it more than once', () => {
+    recurringRulesRepository.create(parking);
+    runByOlderApp('2027-01-04', '2027-01-11');
+    runByOlderApp('2027-01-11', '2027-01-18');
+    recurringRulesRepository.runDueTransactions('2027-01-12');
+    expect(runDates()).toEqual([
+      '2027-01-04',
+      '2027-01-05',
+      '2027-01-06',
+      '2027-01-07',
+      '2027-01-08',
+      '2027-01-11',
+      '2027-01-12',
+    ]);
+  });
+
+  it('keeps a next run an older app or an assistant moved a week, with no entry made', () => {
+    recurringRulesRepository.create(parking);
+    app.connection.exec("UPDATE recurring_rules SET next_run_date = '2027-01-11'");
     recurringRulesRepository.runDueTransactions('2027-01-08');
-    expect(runDates()).toEqual(['2027-01-04', '2027-01-05', '2027-01-06']);
-    expect(saved().isActive).toBe(false);
-    recurringRulesRepository.runDueTransactions('2027-01-08');
-    expect(runDates()).toHaveLength(3);
+    expect(runDates()).toEqual([]);
+    recurringRulesRepository.runDueTransactions('2027-01-11');
+    expect(runDates()).toEqual(['2027-01-11']);
   });
 
   it('leaves a paused rule, and a next run the user moved, alone', () => {

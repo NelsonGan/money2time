@@ -2173,6 +2173,28 @@ describe('the weekdays migration 125 adds to recurring rules', () => {
     expect(ruleRow()).toEqual({ amount: 10, days: '1,2,3,4,5' });
   });
 
+  it('do not bring back a rule deleted elsewhere over a change still waiting here', async () => {
+    await updateAfterPull(true);
+    const { rev: _rev, ...row } = cloudRow('parking')!;
+    cloud
+      .prepare("UPDATE sync_rows SET data = ?, rev = 'rev-other' WHERE row_id = 'parking'")
+      .run(JSON.stringify({ ...row, deleted_at: now }));
+    await engine.syncNow();
+    expect(cloudRow('parking')?.deleted_at).toBe(now);
+    expect(
+      app.prepare("SELECT deleted_at FROM recurring_rules WHERE id = 'parking'").get()?.deleted_at,
+    ).toBe(now);
+  });
+
+  it('stay off when the copy here replaces the one in the cloud', async () => {
+    await updateAfterPull(false);
+    await engine.syncNow();
+    app.exec("UPDATE recurring_rules SET recurrence_weekdays = NULL WHERE id = 'parking'");
+    await engine.uploadAllReplacingCloud();
+    expect(cloudRow('parking')?.recurrence_weekdays ?? null).toBeNull();
+    expect(ruleRow()).toEqual({ amount: 10, days: null });
+  });
+
   it('are not cleared by a change that was still waiting to go up', async () => {
     await updateAfterPull(true);
     await engine.syncNow();

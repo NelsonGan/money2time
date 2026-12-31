@@ -230,6 +230,9 @@ export const recurringRulesTable = sqliteTable('recurring_rules', {
   // The days of the week a weekly rule runs on, "1,2,3,4,5" with 0 for Sunday
   // (migration 125). Null is the run date's own weekday.
   recurrenceWeekdays: text('recurrence_weekdays'),
+  // Such a rule's next run as an app that knows weekdays last set it (migration
+  // 125): see `weekdayRunToResume` in utils/recurringRules.ts.
+  weekdayNextRun: text('weekday_next_run'),
   nextRunDate: text('next_run_date').notNull(),
   // The day of the month (1 to 31) a monthly or yearly rule keeps returning to
   // (migration 077). Null until set; see utils/recurringRules.ts `nextRunAfter`.

@@ -1809,6 +1809,8 @@ export interface RecurringTransactionRule {
    * utils/recurringRules.ts.
    */
   recurrenceWeekdays: number[] | null;
+  /** The next run as an app that knows weekdays last set it: see `weekdayRunToResume`. */
+  weekdayNextRun?: string | null;
   nextRunDate: string;
   /**
    * The day of the month (1 to 31) a monthly or yearly rule returns to after a

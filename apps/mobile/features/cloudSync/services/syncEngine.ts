@@ -61,6 +61,7 @@ import {
   groupEntryStands,
   makeRev,
   parseStored,
+  REFRESH_REV,
   type RevEntry,
   type Row,
   rowKey,
@@ -899,17 +900,11 @@ function keepSpendingChoice(table: string, before: StoredRow, local: Row): Row |
 
 /**
  * A row changed here before this app knew a column the cloud has a value in
- * (migration 125 forgets the revisions of these tables, so none is recorded):
- * the change goes up with the cloud's value, rather than the empty one the
- * column was added with. Null when there is nothing to keep.
+ * (migration 125, `REFRESH_REV`): the change goes up with the cloud's value,
+ * rather than the empty one the column was added with. Null when there is
+ * nothing to keep.
  */
-function keepAddedColumns(
-  table: string,
-  seenRev: string | undefined,
-  before: StoredRow,
-  local: Row,
-): Row | null {
-  if (seenRev) return null;
+function keepAddedColumns(table: string, before: StoredRow, local: Row): Row | null {
   const cloud = parseStored(before.data);
   if (table === 'recurring_rules') {
     const days = cloud.recurrence_weekdays;
@@ -917,7 +912,11 @@ function keepAddedColumns(
       local.recurrence_weekdays == null &&
       local.recurrence_pattern === 'weekly' &&
       cloud.recurrence_pattern === 'weekly'
-      ? { ...local, recurrence_weekdays: days }
+      ? {
+          ...local,
+          recurrence_weekdays: days,
+          weekday_next_run: cloud.weekday_next_run ?? null,
+        }
       : null;
   }
   return table === 'receipt_split_items' && cloud.is_fee === 1 && local.is_fee !== 1
@@ -2064,10 +2063,12 @@ export class SyncEngine {
             results.push({ table, id, seq: entry.seq, rev: null });
             continue;
           }
-          const seen = db.getFirstSync<{ rev: string }>(
+          const recorded = db.getFirstSync<{ rev: string }>(
             'SELECT rev FROM sync_row_meta WHERE table_name = ? AND row_id = ? AND channel = ?',
             [table, id, this.channel],
           )?.rev;
+          const refreshes = !!recorded?.startsWith(REFRESH_REV);
+          const seen = refreshes ? recorded?.slice(REFRESH_REV.length) : recorded;
           if (
             !restoring &&
             before &&
@@ -2095,7 +2096,7 @@ export class SyncEngine {
             (before && !restoring
               ? (mergeMigratedSettings(table, seen, before, local) ??
                 keepSpendingChoice(table, before, local) ??
-                keepAddedColumns(table, seen, before, local))
+                (refreshes ? keepAddedColumns(table, before, local) : null))
               : null);
           const data = encodeRow(table, merged ?? local, before?.data ?? null, !this.isPersonal);
           if (merged) adopted.push({ table, id, data, from: local });

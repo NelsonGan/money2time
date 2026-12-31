@@ -1,4 +1,4 @@
-import { and, eq, gte, isNotNull, isNull, lt, or, type SQL } from 'drizzle-orm';
+import { and, eq, gte, isNull, lt, or, type SQL } from 'drizzle-orm';
 
 import {
   buildInstalmentProgress,
@@ -43,10 +43,10 @@ import {
   nextRunAfter,
   normalizeWeekdays,
   parseWeekdays,
-  runBeforeWeeklySteps,
   runDayKeyOf,
   runDayOf,
   storedWeekdaysOf,
+  weekdayRunToResume,
 } from '~/utils/recurringRules';
 import { repairRecurringSchedule } from '~/utils/recurringScheduleRepair';
 import { storedDateNow, toStoredDate, toStoredDateOrNull } from '~/utils/transactionDate';
@@ -300,14 +300,18 @@ function categorizedRunInput(
   };
 }
 
-/** Writes a run once: an id that exists (even deleted) is never written again. */
-function writeRunOnce(id: string, input: CreateTransactionInput, now?: string): boolean {
-  const exists = getDb()
+/** Whether a run was made, even one deleted since. */
+function runExists(id: string): boolean {
+  return !!getDb()
     .select({ id: transactionsTable.id })
     .from(transactionsTable)
     .where(eq(transactionsTable.id, id))
     .get();
-  if (exists) return false;
+}
+
+/** Writes a run once: an id that exists (even deleted) is never written again. */
+function writeRunOnce(id: string, input: CreateTransactionInput, now?: string): boolean {
+  if (runExists(id)) return false;
   // `now` when the caller needs the stamp (a fee is placed under its transfer).
   if (now) transactionsRepository.createWithId(id, input, now);
   else transactionsRepository.createWithId(id, input);
@@ -471,6 +475,7 @@ class RecurringRulesRepository {
     const id = newId();
     const ledgerId = getActiveLedgerId();
     const nextRunDate = firstRunOf(input);
+    const recurrenceWeekdays = storedWeekdaysOf(input.recurrencePattern, input.recurrenceWeekdays);
     db.insert(recurringRulesTable)
       .values({
         id,
@@ -487,7 +492,8 @@ class RecurringRulesRepository {
         logoId: input.logoId ?? null,
         recurrencePattern: input.recurrencePattern,
         recurrenceInterval: normalizeInterval(input.recurrenceInterval),
-        recurrenceWeekdays: storedWeekdaysOf(input.recurrencePattern, input.recurrenceWeekdays),
+        recurrenceWeekdays,
+        weekdayNextRun: recurrenceWeekdays ? nextRunDate : null,
         nextRunDate,
         anchorDay: anchorDayFor(nextRunDate, input.anchorDay),
         endDate: toStoredDateOrNull(input.endDate),
@@ -798,7 +804,10 @@ class RecurringRulesRepository {
         ...updates,
         ...(updates.nextRunDate !== undefined ? { nextRunDate: ruleDay(updates.nextRunDate) } : {}),
         ...(recurrenceWeekdays !== undefined
-          ? { recurrenceWeekdays: recurrenceWeekdays?.join(',') ?? null }
+          ? {
+              recurrenceWeekdays: recurrenceWeekdays?.join(',') ?? null,
+              weekdayNextRun: recurrenceWeekdays ? (updates.nextRunDate ?? null) : null,
+            }
           : {}),
         ...(updates.endDate !== undefined ? { endDate: toStoredDateOrNull(updates.endDate) } : {}),
         ...(updates.instalmentStartDate
@@ -818,8 +827,7 @@ class RecurringRulesRepository {
   /**
    * A change to a rule, with what it means for a rule on several weekdays: the
    * change may name only its days or only its next run, and the run has to be
-   * on one of the days. Such a rule's anchor is always its next run's own day
-   * (see `runBeforeWeeklySteps`). A rule that stops being weekly drops them.
+   * on one of the days. A rule that stops being weekly drops them.
    */
   private withWeekdays(
     id: string,
@@ -848,7 +856,6 @@ class RecurringRulesRepository {
       ...changes,
       recurrenceWeekdays: weekdays,
       nextRunDate: day,
-      anchorDay: runDayOf(day)?.day,
     };
   }
 
@@ -1021,25 +1028,19 @@ class RecurringRulesRepository {
           // Only the open ledger's rules: the transactions they write land in
           // it. Another ledger's rules catch up when that ledger is opened.
           inActiveLedger(recurringRulesTable),
-          // One with weekdays may have been ended early: see below.
-          or(
-            eq(recurringRulesTable.isActive, true),
-            isNotNull(recurringRulesTable.recurrenceWeekdays),
-          ),
+          eq(recurringRulesTable.isActive, true),
         ),
       )
       .all()
       .map(toRecurringRule)
       .map((rule) => ({ ...rule, nextRunDate: ruleDay(rule.nextRunDate) }))
-      // Back to the days an app that does not know weekdays stepped over. It
-      // also ended a rule whose next week is past its last day.
+      // Back to the days an app that does not know weekdays stepped over.
       .map((rule) => {
-        const back = runBeforeWeeklySteps(rule);
-        if (!back) return rule;
-        const endedByStep = isAfterRecurringEndDate(rule.nextRunDate, rule.endDate);
-        return rule.isActive || endedByStep ? { ...rule, nextRunDate: back, isActive: true } : rule;
+        const resume = weekdayRunToResume(rule, (day) =>
+          runExists(recurringRunTransactionId(rule.id, day)),
+        );
+        return resume ? { ...rule, nextRunDate: resume } : rule;
       })
-      .filter((rule) => rule.isActive)
       .filter((rule) => rule.nextRunDate <= todayIso)
       .sort((a, b) => (a.nextRunDate < b.nextRunDate ? -1 : a.nextRunDate > b.nextRunDate ? 1 : 0));
 
@@ -1168,11 +1169,10 @@ class RecurringRulesRepository {
       db.update(recurringRulesTable)
         .set({
           nextRunDate: cursor,
+          ...(rule.recurrenceWeekdays ? { weekdayNextRun: cursor } : {}),
           // A rule still without one waits for `repairLegacySchedules`, which
           // can only read its history while the anchor is missing.
-          ...(rule.anchorDay != null
-            ? { anchorDay: rule.recurrenceWeekdays ? runDayOf(cursor)?.day : anchorDay }
-            : {}),
+          ...(rule.anchorDay != null ? { anchorDay } : {}),
           isActive: shouldDeactivate ? false : rule.isActive,
           updatedAt: nowIso(),
         })

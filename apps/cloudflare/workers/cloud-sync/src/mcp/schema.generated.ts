@@ -216,7 +216,8 @@ export const schema = {
       "fee_side": [ "text", false ],
       "fee_category_id": [ "text", false ],
       "counts_as_income": [ "integer", true, 0 ],
-      "recurrence_weekdays": [ "text", false ]
+      "recurrence_weekdays": [ "text", false ],
+      "weekday_next_run": [ "text", false ]
     },
     "unique": []
   },
