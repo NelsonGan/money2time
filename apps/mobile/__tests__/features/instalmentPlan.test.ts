@@ -46,6 +46,7 @@ function makePlan(
     logoId: null,
     recurrencePattern: 'monthly',
     recurrenceInterval: 1,
+    recurrenceWeekdays: null,
     nextRunDate: noon('2026-12-02'),
     anchorDay: null,
     endDate: noon('2027-10-02'),

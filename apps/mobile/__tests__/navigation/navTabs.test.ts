@@ -6,6 +6,7 @@ import {
   DEFAULT_NAV_TABS,
   homeNavTab,
   MAX_NAV_TABS,
+  MONEY_NAV_TABS,
   mountedTabKey,
   navTabIcon,
   parseNavTabs,
@@ -13,6 +14,7 @@ import {
   serializeNavTabs,
   showsTransactionFab,
 } from '~/components/navigation/navTabs';
+import { MONEY_PAGES } from '~/features/money/lib/moneyPages';
 
 describe('transaction entry button', () => {
   it('is on Calendar but not Accounts in the default bar', () => {
@@ -79,13 +81,25 @@ describe('parseNavTabs', () => {
     expect(parseNavTabs(stored)).toEqual(['calendar', 'receipts', 'settings']);
   });
 
-  it.each(['goals', 'recurring', 'instalments', 'taxRelief'])(
-    'is the default bar when the stored one has %s, now only in the Accounts tab',
-    (page) => {
-      const stored = JSON.stringify([page, 'receipts', 'settings']);
-      expect(parseNavTabs(stored)).toEqual(DEFAULT_NAV_TABS);
-    },
-  );
+  it('reads a bar with pages of the Accounts tab, as one stored before they left it', () => {
+    const stored = JSON.stringify(['recurring', 'instalments', 'budget', 'goals', 'settings']);
+    expect(parseNavTabs(stored)).toEqual([
+      'recurring',
+      'instalments',
+      'budget',
+      'goals',
+      'settings',
+    ]);
+  });
+});
+
+describe('pages of the Accounts tab', () => {
+  it('can all have a place of their own in the bar, except the accounts themselves', () => {
+    expect([...MONEY_NAV_TABS].sort()).toEqual(
+      MONEY_PAGES.filter((page) => page !== 'accounts').sort(),
+    );
+    for (const page of MONEY_NAV_TABS) expect(ALL_NAV_TABS).toContain(page);
+  });
 });
 
 describe('serializeNavTabs', () => {
@@ -156,7 +170,12 @@ describe('editing the bar', () => {
   });
 
   it('lists the pages not in the bar', () => {
-    expect(availableNavTabs(DEFAULT_NAV_TABS)).toEqual(['reimbursements', 'receipts', 'settleUp']);
+    expect(availableNavTabs(DEFAULT_NAV_TABS)).toEqual([
+      ...MONEY_NAV_TABS,
+      'reimbursements',
+      'receipts',
+      'settleUp',
+    ]);
   });
 });
 

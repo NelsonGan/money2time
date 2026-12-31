@@ -98,8 +98,7 @@ function inTransaction(work: () => void) {
 
 /**
  * Tax profiles (a ledger's root rows) and their claims (children that follow
- * the profile). An entry counts toward one line of a profile at most: claiming
- * it for another line moves it there.
+ * the profile). An entry is tagged to one amount of a profile at most.
  */
 class TaxReliefRepository {
   listProfiles(): TaxProfile[] {
@@ -204,8 +203,8 @@ class TaxReliefRepository {
   /**
    * Makes an amount from each entry for one line, filled in from it once
    * (`amount`, `label`, `date`; the amount then no longer follows the entry).
-   * An entry already on another line of this profile moves to this one,
-   * keeping its amount.
+   * An entry tagged to an amount on another line loses that tag, and the amount
+   * stays as it was, as when a single amount is tagged (`tagClaim`).
    */
   claimTransactions(profileId: string, reliefKey: string, entries: TaxClaimFromEntry[]) {
     const wanted = [...new Map(entries.map((entry) => [entry.transactionId, entry])).values()];
@@ -235,10 +234,9 @@ class TaxReliefRepository {
         if (current) {
           if (current.reliefKey === reliefKey) continue;
           db.update(taxClaimsTable)
-            .set({ reliefKey, amount: current.amount ?? entry.amount, updatedAt: now })
+            .set({ transactionId: null, updatedAt: now })
             .where(eq(taxClaimsTable.id, current.id))
             .run();
-          continue;
         }
         db.insert(taxClaimsTable)
           .values({

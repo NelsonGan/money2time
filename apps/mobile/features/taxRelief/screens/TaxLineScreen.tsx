@@ -36,6 +36,13 @@ interface TaxLineScreenProps {
   onClose: () => void;
 }
 
+/** What the amount sheet held when it stepped aside for the paywall. */
+interface ParkedSheet {
+  draft: TaxAmountDraft;
+  picked: string[];
+  tickedIds?: string[];
+}
+
 type AmountSheet = { mode: 'new' } | { mode: 'edit'; claim: TaxClaimView } | null;
 
 /**
@@ -48,7 +55,8 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const insets = useSafeAreaInsets();
   const isPro = useIsPro();
-  const { addManualTaxClaim, updateTaxClaim, removeTaxClaims, tagTaxClaim } = useApp();
+  const { addManualTaxClaim, claimTaxEntries, updateTaxClaim, removeTaxClaims, tagTaxClaim } =
+    useApp();
   const { transactions } = useTransactions();
   const view = useTaxProfileView(profileId);
   const snapReceipt = useSnapReceipt(view?.rules.currency ?? '');
@@ -57,17 +65,15 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
   const claimCount = useTaxClaimCount();
   // The sheet stepped aside for the paywall (a free limit): what it held,
   // opened again when this page is back on top.
-  const parkedRef = useRef<{ sheet: AmountSheet; draft: TaxAmountDraft; picked: string[] } | null>(
-    null,
-  );
-  const [resumed, setResumed] = useState<{ draft: TaxAmountDraft; picked: string[] } | null>(null);
+  const parkedRef = useRef<(ParkedSheet & { sheet: AmountSheet }) | null>(null);
+  const [resumed, setResumed] = useState<ParkedSheet | null>(null);
   useEffect(
     () =>
       navigation.addListener('focus', () => {
         const parked = parkedRef.current;
         if (!parked) return;
         parkedRef.current = null;
-        setResumed({ draft: parked.draft, picked: parked.picked });
+        setResumed(parked);
         setAmountSheet(parked.sheet);
       }),
     [navigation],
@@ -306,19 +312,46 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
         taxSaving={amountSaving}
         initialPicked={resumed?.picked}
         onClose={closeSheet}
-        onPark={(draft, picked) => {
-          parkedRef.current = { sheet: amountSheet, draft, picked };
+        initialTickedIds={resumed?.tickedIds}
+        onPark={(draft, picked, tickedIds) => {
+          parkedRef.current = { sheet: amountSheet, draft, picked, tickedIds };
           setAmountSheet(null);
           setResumed(null);
         }}
         // A first tag on an amount adds to the free claim count (the one it
         // had, if any, is already in it).
-        canTag={() =>
+        canTag={(count = 1) =>
           isPro ||
           checkLimit(
             'tax_claims',
-            claimCount - (amountSheet?.mode === 'edit' && amountSheet.claim.transaction ? 1 : 0),
+            claimCount +
+              (count - 1) -
+              (amountSheet?.mode === 'edit' && amountSheet.claim.transaction ? 1 : 0),
           )
+        }
+        onAddEntries={
+          amountSheet?.mode === 'new'
+            ? (entryIds) => {
+                closeSheet();
+                const byId = new Map(taggable.map((entry) => [entry.id, entry]));
+                const entries = entryIds.flatMap((id) => byId.get(id) ?? []);
+                claimTaxEntries(
+                  profileId,
+                  line.key,
+                  entries.map((entry) => ({
+                    transactionId: entry.id,
+                    amount: view.entryValue(entry.id) ?? null,
+                    label: entryClaimLabel(entry),
+                    date: dayKeyFromIsoLocal(entry.date),
+                  })),
+                );
+                void trackEvent(AnalyticsEvents.TAX_CLAIMS_ADDED, {
+                  line: line.key,
+                  count: entries.length,
+                  source: 'picker',
+                });
+              }
+            : undefined
         }
         onRemove={
           amountSheet?.mode === 'edit'

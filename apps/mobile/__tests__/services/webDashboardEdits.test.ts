@@ -859,6 +859,20 @@ describe('recurring rules', () => {
     expect(step).toMatchObject({ input: { countsAsExpense: true, categoryId: 'food' } });
   });
 
+  it('takes the weekdays of a rule, and keeps them when the page says nothing', () => {
+    const parking = rule('r1', {
+      recurrencePattern: 'weekly',
+      recurrenceWeekdays: [1, 2, 3, 4, 5],
+    });
+    const edit = (set: Record<string, unknown>) => [
+      { entity: 'recurring', op: 'update', id: 'r1', at: AT, set },
+    ];
+    const [renamed] = steps(edit({ name: 'Parking' }), { recurringRules: [parking] });
+    expect(renamed).toMatchObject({ input: { recurrenceWeekdays: [1, 2, 3, 4, 5] } });
+    const [weekend] = steps(edit({ weekdays: [0, 6] }), { recurringRules: [parking] });
+    expect(weekend).toMatchObject({ input: { recurrenceWeekdays: [0, 6] } });
+  });
+
   // The page's Count as expense switch (`counted-transfer-rules`), and a rule
   // counted from the app keeping its setting through an edit that leaves it out.
   it('counts a transfer rule as the page says, and keeps it when the page says nothing', () => {

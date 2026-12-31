@@ -34,6 +34,7 @@ function rule(overrides: Partial<RecurringTransactionRule>): RecurringTransactio
     logoId: null,
     recurrencePattern: 'monthly',
     recurrenceInterval: 1,
+    recurrenceWeekdays: null,
     nextRunDate: '2026-08-01',
     anchorDay: null,
     endDate: null,

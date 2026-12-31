@@ -181,6 +181,7 @@ class SettingsRepository {
         | 'showTransactionAccount'
         | 'showTransactionTime'
         | 'showTransactionPerson'
+        | 'showTransactionDetails'
         | 'showInvestmentsInAccounts'
         | 'includeInvestmentsInTotals'
         | 'totalsCurrency'
@@ -493,6 +494,7 @@ class SettingsRepository {
         showTransactionAccount: true,
         showTransactionTime: false,
         showTransactionPerson: true,
+        showTransactionDetails: false,
         showInvestmentsInAccounts: false,
         includeInvestmentsInTotals: false,
         totalsCurrency: null,

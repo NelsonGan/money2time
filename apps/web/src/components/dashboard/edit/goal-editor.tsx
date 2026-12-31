@@ -7,6 +7,7 @@ import { useId, useMemo, useState, type FormEvent } from "react";
 
 import { dayKeyOf } from "@/lib/backup/dates";
 import type { Account, Model } from "@/lib/backup/model";
+import { parseWeekdays } from "@/lib/backup/recurrence";
 
 import { usePaywall } from "../paywall";
 import { useDashboard, useFormat } from "../state";
@@ -85,6 +86,7 @@ function goalAutoSave(model: Model, account: Account): { rule: RuleRow; inline: 
     matches.length === 1 &&
     (rule.recurrence_pattern === "monthly" || rule.recurrence_pattern === "weekly") &&
     Math.max(1, rule.recurrence_interval ?? 1) === 1 &&
+    !parseWeekdays(rule.recurrence_pattern, rule.recurrence_weekdays) &&
     rule.to_amount == null &&
     (rule.currency || model.currency) === account.currency;
   return { rule, inline };

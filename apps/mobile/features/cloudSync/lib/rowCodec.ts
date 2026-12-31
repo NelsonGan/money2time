@@ -114,6 +114,13 @@ export function parseStored(json: string | null): Row {
 }
 
 /**
+ * In front of a recorded revision whose row has to be taken from the cloud
+ * again, since this app has columns now that the one that took it did not
+ * (migration 125). It differs from every revision, so the next apply takes it.
+ */
+export const REFRESH_REV = 'refresh:';
+
+/**
  * Whether the cloud's copy is a tombstone made after this phone last saw the
  * row (`seenRev`), while this phone changed its older, live copy: a phone that
  * was offline running a recurring rule deleted elsewhere, say. The delete

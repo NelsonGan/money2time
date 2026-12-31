@@ -40,6 +40,8 @@ export interface DraftItem {
   /** Editing string, 2-decimal once committed. Tax is baked in on Apply. */
   lineTotal: string;
   lowConfidence?: boolean;
+  /** A delivery or packing fee: a fixed amount, shared by everyone until the user changes it. */
+  isFee: boolean;
   shares: DraftShare[];
 }
 
@@ -69,6 +71,7 @@ export function newDraftItem(overrides: Partial<DraftItem> = {}): DraftItem {
     name: '',
     quantity: 1,
     lineTotal: '',
+    isFee: false,
     shares: [],
     ...overrides,
   };
@@ -84,17 +87,78 @@ export function draftItemsSubtotal(draft: ReceiptSplitDraft): number {
   return itemsSubtotal(draft.items.map((item) => ({ lineTotal: toAmountNumber(item.lineTotal) })));
 }
 
+/** Whether everyone on the bill has an equal part of the item. */
+export function isSharedEqually(item: DraftItem, people: readonly DraftPerson[]): boolean {
+  return (
+    item.shares.length === people.length &&
+    item.shares.every((share) => share.weight === item.shares[0]!.weight)
+  );
+}
+
+const shareOf = (person: DraftPerson): DraftShare => ({ personId: person.id, weight: 1 });
+
+/** Adds a fee of `name`, shared equally by everyone. */
+export function addFee(draft: ReceiptSplitDraft, name: string): ReceiptSplitDraft {
+  const fee = newDraftItem({ name, isFee: true, shares: draft.people.map(shareOf) });
+  return { ...draft, items: [...draft.items, fee] };
+}
+
+/** Leaves out the fees never given an amount, so one added by mistake asks nothing. */
+export function withoutEmptyFees(draft: ReceiptSplitDraft): ReceiptSplitDraft {
+  const items = draft.items.filter((item) => !item.isFee || toAmountNumber(item.lineTotal) !== 0);
+  return items.length === draft.items.length ? draft : { ...draft, items };
+}
+
+/**
+ * The bill between `count` people, the user included. Friends are added and
+ * taken off at the end. One taken off leaves the items they shared; one added
+ * joins the fees everyone shares equally.
+ */
+export function withPeopleCount(draft: ReceiptSplitDraft, count: number): ReceiptSplitDraft {
+  const friends = draft.people.filter((person) => !person.isSelf);
+  const wanted = count - 1;
+  if (wanted > friends.length) {
+    const added = Array.from({ length: wanted - friends.length }, newFriend);
+    return {
+      ...draft,
+      people: [...draft.people, ...added],
+      items: draft.items.map((item) =>
+        item.isFee && isSharedEqually(item, draft.people)
+          ? {
+              ...item,
+              shares: [
+                ...item.shares,
+                ...added.map((person) => ({ ...shareOf(person), weight: item.shares[0]!.weight })),
+              ],
+            }
+          : item,
+      ),
+    };
+  }
+  if (wanted === friends.length) return draft;
+  const removedIds = new Set(friends.slice(wanted).map((person) => person.id));
+  return {
+    ...draft,
+    people: draft.people.filter((person) => !removedIds.has(person.id)),
+    items: draft.items.map((item) => ({
+      ...item,
+      shares: item.shares.filter((share) => !removedIds.has(share.personId)),
+    })),
+  };
+}
+
 /**
  * Scale every item's line total by `percent` (10 → +10%). Applying tax simply
- * multiplies the amounts in place — there is no separate tax field. Returns
- * fresh items with 2-decimal strings.
+ * multiplies the amounts in place — there is no separate tax field. A fee is a
+ * fixed amount, so it stays. Returns fresh items with 2-decimal strings.
  */
 export function applyPercentToItems(items: DraftItem[], percent: number): DraftItem[] {
   const factor = 1 + percent / 100;
-  return items.map((item) => ({
-    ...item,
-    lineTotal: formatDraftAmount(toAmountNumber(item.lineTotal) * factor),
-  }));
+  return items.map((item) =>
+    item.isFee
+      ? item
+      : { ...item, lineTotal: formatDraftAmount(toAmountNumber(item.lineTotal) * factor) },
+  );
 }
 
 /**
@@ -173,6 +237,7 @@ export function buildDraftFromPersisted(
       name: item.name,
       quantity: item.quantity,
       lineTotal: formatDraftAmount(item.lineTotal),
+      isFee: item.isFee,
       shares: item.shares.map((share) => ({
         personId: personIdFor(share.personName, share.isSelf),
         weight: share.weight,
@@ -237,6 +302,7 @@ export function draftToRepositoryInput(
       name: item.name.trim(),
       quantity: item.quantity,
       lineTotal: toAmountNumber(item.lineTotal),
+      isFee: item.isFee,
       shares: item.shares
         .map((share) => {
           const person = draft.people.find((p) => p.id === share.personId);

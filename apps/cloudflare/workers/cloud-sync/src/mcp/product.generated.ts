@@ -215,7 +215,7 @@ export const tutorials: Tutorial[] = [
       ],
       [
         "Add a page",
-        "More pages lists the rest: Reimbursements, Receipts, and Balances. Tap the plus on the one you want."
+        "More pages lists the rest, such as Recurring, Instalments, Goals, Budget, and Receipts. Tap the plus on the one you want."
       ],
       [
         "It is in the bar",
@@ -1280,7 +1280,7 @@ export const tutorials: Tutorial[] = [
       ],
       [
         "Type it in or tag the expense",
-        "Add a short description, type the amount on the pad, and add receipts to keep the proof. Tag a transaction links an expense you already logged and fills both in. The free plan tags up to 10 transactions across your profiles; amounts you type in do not count."
+        "Add a short description, type the amount on the pad, and add receipts to keep the proof. Tag transactions links an expense you already logged and fills both in, or tick several to add them all at once. The free plan tags up to 10 transactions across your profiles; amounts you type in do not count."
       ],
       [
         "Watch your estimate",
@@ -1361,7 +1361,7 @@ export const tutorials: Tutorial[] = [
       ],
       [
         "List the items",
-        "One line per thing, with its price. The total adds itself up at the top."
+        "One line per thing, with its price. Add fee is for delivery or packing, shared equally by everyone. The total adds itself up at the top."
       ],
       [
         "Fold in tax and service",

@@ -14,6 +14,7 @@ import { navTabIcon, type TabName } from '~/components/navigation/navTabs';
 import { ClayIcon, type ClayIconName } from '~/components/ui/ClayIcon';
 import { FLAT_CLAIM_BACK, type FlatIconSpec } from '~/constants/flatIcons';
 import { useIsFlatIcons, useResolvedTheme } from '~/context/ThemeContext';
+import { MONEY_PAGE_META, type MoneyPage } from '~/features/money/lib/moneyPages';
 import { usePressScale } from '~/hooks/usePressScale';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -72,6 +73,12 @@ interface NavTabMeta {
   labelKey: string;
 }
 
+/** A page of the Accounts tab, drawn as that tab draws it. */
+function moneyTabMeta(page: MoneyPage): NavTabMeta {
+  const { icon, labelKey } = MONEY_PAGE_META[page];
+  return { icon, activeIcon: icon, labelKey };
+}
+
 /**
  * Tab glyphs in both icon styles.
  *
@@ -112,6 +119,13 @@ export const NAV_TAB_META: Record<TabName, NavTabMeta> = {
     flatIcon: SettingsIcon,
     labelKey: 'nav.tab_settings',
   },
+  recurring: moneyTabMeta('recurring'),
+  instalments: moneyTabMeta('instalments'),
+  goals: moneyTabMeta('goals'),
+  budget: moneyTabMeta('budget'),
+  investments: moneyTabMeta('investments'),
+  taxRelief: moneyTabMeta('taxRelief'),
+  items: moneyTabMeta('items'),
   reimbursements: {
     icon: 'money-time/wallet-in',
     activeIcon: 'money-time/wallet-in',

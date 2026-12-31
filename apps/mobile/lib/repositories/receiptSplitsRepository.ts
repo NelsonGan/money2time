@@ -23,6 +23,8 @@ export interface ReceiptSplitItemInput {
   quantity?: number;
   /** Tax-inclusive line total. */
   lineTotal: number;
+  /** A delivery or packing fee rather than something bought. */
+  isFee?: boolean;
   shares?: ReceiptSplitShareInput[];
 }
 
@@ -154,6 +156,7 @@ class ReceiptSplitsRepository {
         name: item.name.trim(),
         quantity: Number.isFinite(item.quantity) ? (item.quantity as number) : 1,
         lineTotal: normalizeMoneyAmount(item.lineTotal),
+        isFee: item.isFee ?? false,
         sortOrder: index,
         createdAt: now,
         updatedAt: now,

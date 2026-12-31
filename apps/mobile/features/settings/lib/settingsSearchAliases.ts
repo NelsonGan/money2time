@@ -30,6 +30,8 @@ const EN: Aliases = {
     'show account on transactions, hide account name, account on entries, transaction account',
   'settings.show_transaction_time':
     'show time on transactions, time of transaction, hide time, timestamp, transaction time',
+  'settings.show_transaction_details':
+    'show details, show notes on transactions, long note, description, remarks, memo',
   'settings.haptics': 'vibration, vibrate, haptic feedback, touch feedback, buzz',
   'locations.settings_title':
     'location, gps, place, geotag, auto tag, where i spent, location permission',

@@ -44,6 +44,7 @@ import type {
 } from '~/types';
 import { flowTypeForBalanceDelta } from '~/utils/accountBalances';
 import { dateForNewTransaction } from '~/utils/formatters';
+import { normalizeWeekdays } from '~/utils/recurringRules';
 import { creditDueColumns, isDueDaysAfterStatement } from '~/utils/statementPeriods';
 import { storedDateNow } from '~/utils/transactionDate';
 
@@ -152,6 +153,12 @@ export type RuleFields = {
   logoId?: string | null;
   pattern?: Pattern;
   interval?: number;
+  /**
+   * The days of the week a weekly rule runs on (0 for Sunday), or null for the
+   * next run's own. Sent only to a phone naming `rule-weekdays`. Absent, a rule
+   * that stays weekly keeps its own.
+   */
+  weekdays?: number[] | null;
   /** The next run, `YYYY-MM-DD`. */
   nextRunDate?: string;
   /** The last day it may run, `YYYY-MM-DD`, or null for never ending. */
@@ -381,6 +388,7 @@ const RULE_KEYS: Checks = {
   currency: isCurrency,
   pattern: (v) => PATTERNS.includes(v as Pattern),
   interval: (v) => Number.isInteger(v) && Number(v) >= 1 && Number(v) <= 999,
+  weekdays: (v) => v === null || (Array.isArray(v) && normalizeWeekdays(v)?.length === v.length),
   nextRunDate: isDayKey,
   endDate: (v) => v === null || isDayKey(v),
   isActive: (v) => typeof v === 'boolean',
@@ -1116,6 +1124,7 @@ function rulePayload(
     logoId,
     recurrencePattern: pick('pattern', current?.recurrencePattern) ?? 'monthly',
     recurrenceInterval: pick('interval', current?.recurrenceInterval) ?? 1,
+    recurrenceWeekdays: pick('weekdays', current?.recurrenceWeekdays) ?? null,
     nextRunDate,
     endDate,
     isActive: pick('isActive', current?.isActive ?? true) ?? true,

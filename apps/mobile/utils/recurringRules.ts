@@ -15,6 +15,7 @@ const AVERAGE_DAYS_PER_MONTH = AVERAGE_DAYS_PER_YEAR / 12;
 function recurringMonthlyFactor(
   pattern: RecurringTransactionRule['recurrencePattern'],
   interval: number,
+  weekdays?: readonly number[] | null,
 ): number {
   const safeInterval = Math.max(1, interval);
 
@@ -22,7 +23,7 @@ function recurringMonthlyFactor(
     case 'daily':
       return AVERAGE_DAYS_PER_MONTH / safeInterval;
     case 'weekly':
-      return AVERAGE_DAYS_PER_MONTH / (7 * safeInterval);
+      return (AVERAGE_DAYS_PER_MONTH / (7 * safeInterval)) * (weekdays?.length || 1);
     case 'yearly':
       return 1 / (12 * safeInterval);
     case 'monthly':
@@ -35,8 +36,9 @@ export function recurringAmountPerMonth(
   amount: number,
   pattern: RecurringTransactionRule['recurrencePattern'],
   interval: number,
+  weekdays?: readonly number[] | null,
 ): number {
-  return amount * recurringMonthlyFactor(pattern, interval);
+  return amount * recurringMonthlyFactor(pattern, interval, weekdays);
 }
 
 /**
@@ -64,7 +66,15 @@ export function recurringMonthlyExpenseTotal(
     if (!rule.isActive) return total;
     const spend = recurringRunSpend(rule, convertToReporting);
     if (spend === 0) return total;
-    return total + recurringAmountPerMonth(spend, rule.recurrencePattern, rule.recurrenceInterval);
+    return (
+      total +
+      recurringAmountPerMonth(
+        spend,
+        rule.recurrencePattern,
+        rule.recurrenceInterval,
+        rule.recurrenceWeekdays,
+      )
+    );
   }, 0);
 }
 
@@ -154,6 +164,102 @@ export function recurrenceFrequencyOf(
     }
   }
   return { frequency: pattern, interval };
+}
+
+/* ------------------------------------------------------------------ *
+ * Weekdays
+ *
+ * A weekly rule can run on several days of its week (Monday to Friday, to skip
+ * weekends). They are `Date.getDay()` numbers, 0 for Sunday, stored as
+ * "1,2,3,4,5" (`recurring_rules.recurrence_weekdays`, migration 125). Null means
+ * the run date's own weekday, as every weekly rule did before. "Every 2 weeks"
+ * counts weeks from Monday, whatever day the user's calendar starts on, so
+ * every phone steps a synced rule the same way.
+ * ------------------------------------------------------------------ */
+
+const DAYS_IN_WEEK = 7;
+const ALL_WEEKDAYS: readonly number[] = [0, 1, 2, 3, 4, 5, 6];
+
+/** Two or more distinct weekdays in order, or null: a single day is the run date's own. */
+export function normalizeWeekdays(days: readonly unknown[] | null | undefined): number[] | null {
+  const known = ALL_WEEKDAYS.filter((day) => days?.includes(day));
+  return known.length > 1 ? known : null;
+}
+
+/** Reads the stored form; anything else in it is dropped. */
+export function parseWeekdays(stored: string | null | undefined): number[] | null {
+  return stored
+    ? normalizeWeekdays(stored.split(',').map((day) => Number(day.trim() || NaN)))
+    : null;
+}
+
+/** What to store for a rule: only a weekly one keeps its weekdays. */
+export function storedWeekdaysOf(
+  pattern: RecurrencePattern,
+  days: readonly number[] | null | undefined,
+): string | null {
+  return pattern === 'weekly' ? (normalizeWeekdays(days)?.join(',') ?? null) : null;
+}
+
+/** The weekday (0 for Sunday) a stored run date falls on, or null when it is not a date. */
+export function weekdayOf(dateText: string): number | null {
+  const day = runDayOf(dateText);
+  return day ? new Date(day.year, day.month, day.day).getDay() : null;
+}
+
+/** `dateText`, or the first of `weekdays` after it when it falls on none of them. */
+export function firstRunOnWeekdays(
+  dateText: string,
+  weekdays: readonly number[] | null | undefined,
+): string {
+  const from = runDayOf(dateText);
+  const weekday = weekdayOf(dateText);
+  if (!from || weekday === null || !weekdays?.length) return dateText;
+  const wait = ALL_WEEKDAYS.find((days) => weekdays.includes((weekday + days) % DAYS_IN_WEEK));
+  return wait ? calendarDayKey(from.year, from.month, from.day + wait) : dateText;
+}
+
+/** How many days after a run on `weekday` the next one is. */
+function daysToNextWeekday(
+  weekday: number,
+  weekdays: readonly number[],
+  weekInterval: number,
+): number {
+  const daysLeftInWeek = (DAYS_IN_WEEK - weekday) % DAYS_IN_WEEK;
+  for (let days = 1; days <= DAYS_IN_WEEK; days += 1) {
+    if (!weekdays.includes((weekday + days) % DAYS_IN_WEEK)) continue;
+    // Past Sunday it is another week: skip the ones in between.
+    return days <= daysLeftInWeek ? days : days + (weekInterval - 1) * DAYS_IN_WEEK;
+  }
+  return weekInterval * DAYS_IN_WEEK;
+}
+
+/**
+ * The run a rule with weekdays goes back to, when an app that does not know
+ * them ran it: that app steps whole weeks from the run it makes, past the other
+ * days, and leaves `weekdayNextRun` at the run this one expected next. `wasMade`
+ * says whether a day's entry exists: every one of its steps has to have one,
+ * which tells its runs from a next date someone picked. Runs keep their ids, so
+ * going back makes only the missed ones. Null when there is nothing to go back for.
+ */
+export function weekdayRunToResume(
+  rule: Pick<
+    RecurringTransactionRule,
+    'nextRunDate' | 'recurrenceInterval' | 'recurrenceWeekdays' | 'weekdayNextRun'
+  >,
+  wasMade: (dayKey: string) => boolean,
+): string | null {
+  if (!rule.recurrenceWeekdays || !rule.weekdayNextRun) return null;
+  const expected = runDayKeyOf(rule.weekdayNextRun);
+  const next = runDayOf(rule.nextRunDate);
+  if (!expected || !next || runDayKey(next) <= expected) return null;
+  const step = Math.max(1, rule.recurrenceInterval) * DAYS_IN_WEEK;
+  for (let back = step; ; back += step) {
+    const day = calendarDayKey(next.year, next.month, next.day - back);
+    if (!wasMade(day)) return null;
+    // Its first run: the one expected, or one both apps made (this one then went on a day).
+    if (day <= expected) return expected;
+  }
 }
 
 /* ------------------------------------------------------------------ *
@@ -309,12 +415,14 @@ function calendarDayKey(year: number, month: number, day: number): string {
  * the pattern does not repeat (or the date is unparseable). `anchorDay` is the
  * day of the month a monthly or yearly rule was set for (see
  * `effectiveAnchorDay`); without one the step keeps `dateText`'s own day.
+ * `weekdays` are the days of the week a weekly rule runs on (see Weekdays above).
  */
 export function nextRunAfter(
   dateText: string,
   pattern: RecurrencePattern,
   interval: number,
   anchorDay?: number | null,
+  weekdays?: readonly number[] | null,
 ): string | null {
   const from = runDayOf(dateText);
   if (!from) return null;
@@ -322,8 +430,16 @@ export function nextRunAfter(
   switch (pattern) {
     case 'daily':
       return calendarDayKey(from.year, from.month, from.day + safeInterval);
-    case 'weekly':
-      return calendarDayKey(from.year, from.month, from.day + safeInterval * 7);
+    case 'weekly': {
+      const days = weekdays?.length
+        ? daysToNextWeekday(
+            new Date(from.year, from.month, from.day).getDay(),
+            weekdays,
+            safeInterval,
+          )
+        : safeInterval * DAYS_IN_WEEK;
+      return calendarDayKey(from.year, from.month, from.day + days);
+    }
     case 'monthly':
     case 'yearly': {
       const months = pattern === 'monthly' ? safeInterval : safeInterval * 12;
@@ -421,6 +537,7 @@ export function projectRecurringOccurrences(
         rule.recurrencePattern,
         rule.recurrenceInterval,
         rule.anchorDay,
+        rule.recurrenceWeekdays,
       );
     }
   });

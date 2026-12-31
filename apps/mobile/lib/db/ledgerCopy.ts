@@ -24,7 +24,12 @@ import { contributionFrom } from '~/features/investments/lib/contributions';
 import { lastLoanRestOnOrBefore, loanLedgerAnchor } from '~/features/loans/lib/loanMath';
 import type { InvestmentContribution, RecurrencePattern } from '~/types';
 import { dayKeyFromDateLocal } from '~/utils/formatters';
-import { isAfterRecurringEndDate, nextRunAfter, runDayKeyOf } from '~/utils/recurringRules';
+import {
+  isAfterRecurringEndDate,
+  nextRunAfter,
+  parseWeekdays,
+  runDayKeyOf,
+} from '~/utils/recurringRules';
 import { toStoredDate } from '~/utils/transactionDate';
 
 type Row = Record<string, unknown>;
@@ -491,6 +496,7 @@ export function copiedRuleNextRun(
     nextRunDate: string;
     recurrencePattern: RecurrencePattern;
     recurrenceInterval: number;
+    recurrenceWeekdays?: readonly number[] | null;
     anchorDay?: number | null;
     endDate: string | null;
   },
@@ -502,7 +508,13 @@ export function copiedRuleNextRun(
   const now = toStoredDate(nowIso);
   let cursor: string | null = runDayKeyOf(rule.nextRunDate) ?? rule.nextRunDate;
   for (let guard = 0; cursor && cursor <= now && guard < 5000; guard += 1) {
-    cursor = nextRunAfter(cursor, rule.recurrencePattern, rule.recurrenceInterval, rule.anchorDay);
+    cursor = nextRunAfter(
+      cursor,
+      rule.recurrencePattern,
+      rule.recurrenceInterval,
+      rule.anchorDay,
+      rule.recurrenceWeekdays,
+    );
   }
   if (!cursor || cursor <= now || isAfterRecurringEndDate(cursor, rule.endDate)) return null;
   return cursor;
@@ -636,6 +648,7 @@ export function ledgerPartsCopySpecs(copy: LedgerPartsCopy): TableSpec[] {
         row.instalment_count == null && copiedRuleNextRun(ruleOf(row), copy.nowIso) !== null,
       adjust: fresh((rule) => {
         rule.next_run_date = copiedRuleNextRun(ruleOf(rule), copy.nowIso);
+        if (rule.recurrence_weekdays) rule.weekday_next_run = rule.next_run_date;
       }),
     });
   }
@@ -668,6 +681,7 @@ function ruleOf(row: Row) {
     nextRunDate: String(row.next_run_date),
     recurrencePattern: row.recurrence_pattern as RecurrencePattern,
     recurrenceInterval: Number(row.recurrence_interval) || 1,
+    recurrenceWeekdays: parseWeekdays(textOrNull(row.recurrence_weekdays)),
     anchorDay: typeof row.anchor_day === 'number' ? row.anchor_day : null,
     endDate: textOrNull(row.end_date),
   };

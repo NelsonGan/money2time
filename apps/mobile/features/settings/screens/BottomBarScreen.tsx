@@ -186,9 +186,15 @@ export function BottomBarScreen({ onBack }: BottomBarScreenProps) {
 
         {morePages.length > 0 ? (
           <View className="mt-6">
-            <Text variant="caption" tone="muted" className="mb-2 px-1 uppercase">
-              {I18n.t('settings.bottom_bar.more_pages')}
-            </Text>
+            <View className="mb-2 flex-row justify-between px-1">
+              <Text variant="caption" tone="muted" className="uppercase">
+                {I18n.t('settings.bottom_bar.more_pages')}
+              </Text>
+              {/* Says why the pages under it are greyed out: the bar is full. */}
+              <Text variant="caption" tone={isFull ? 'primary' : 'muted'}>
+                {`${tabs.length}/${MAX_NAV_TABS}`}
+              </Text>
+            </View>
             <Card>
               {morePages.map((tab, index) => {
                 const meta = NAV_TAB_META[tab];
@@ -201,13 +207,14 @@ export function BottomBarScreen({ onBack }: BottomBarScreenProps) {
                     accessibilityRole="button"
                     accessibilityState={{ disabled: isFull }}
                     accessibilityLabel={I18n.t('settings.bottom_bar.add', { page: label })}
-                    style={({ pressed }) => ({ opacity: isFull ? 0.45 : pressed ? 0.6 : 1 })}
+                    className="active:opacity-60"
                   >
-                    {/* The row layout sits on a plain View: on a Pressable's
-                        style callback the flex direction did not apply. */}
+                    {/* The layout and the fade sit on a plain View: on a
+                        Pressable's style callback they did not apply. */}
                     <View
                       style={[
                         styles.moreRow,
+                        isFull && styles.moreRowOff,
                         index > 0 && {
                           borderTopWidth: StyleSheet.hairlineWidth,
                           borderTopColor: themeColors.border,
@@ -296,6 +303,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: 24,
   },
+  moreRowOff: { opacity: 0.4 },
   moreRow: {
     alignItems: 'center',
     flexDirection: 'row',

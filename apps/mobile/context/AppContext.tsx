@@ -315,6 +315,7 @@ import {
 import { settingsRepository } from '~/lib/repositories/settingsRepository';
 import {
   type ManualTaxClaimInput,
+  type TaxClaimFromEntry,
   taxReliefRepository,
 } from '~/lib/repositories/taxReliefRepository';
 import { transactionSplitsRepository } from '~/lib/repositories/transactionSplitsRepository';
@@ -453,7 +454,7 @@ import { runAfterInteractions, runAfterInteractionsCapped } from '~/utils/intera
 import { syncLocalDaysWithTimeZone } from '~/utils/localDate';
 import { perfMark, perfSpan } from '~/utils/perfTrace';
 import { allReceipts, receiptListColumnValue } from '~/utils/receiptList';
-import { recurrenceFrequencyOf } from '~/utils/recurringRules';
+import { normalizeWeekdays, recurrenceFrequencyOf } from '~/utils/recurringRules';
 import { storedDateNow } from '~/utils/transactionDate';
 import {
   createTransactionDisplayValue,
@@ -994,6 +995,8 @@ interface AppContextValue extends Omit<AppState, 'transactions'> {
   /** Tags an entry to a claim, or (null) takes its tag off; the entry leaves any other claim. */
   tagTaxClaim: (claimId: string, transactionId: string | null) => void;
   addManualTaxClaim: (profileId: string, input: ManualTaxClaimInput) => string;
+  /** Makes an amount of each entry on one line, in one go. */
+  claimTaxEntries: (profileId: string, reliefKey: string, entries: TaxClaimFromEntry[]) => void;
   updateTaxClaim: (
     id: string,
     patch: {
@@ -1198,6 +1201,7 @@ interface AppContextValue extends Omit<AppState, 'transactions'> {
         | 'showTransactionAccount'
         | 'showTransactionTime'
         | 'showTransactionPerson'
+        | 'showTransactionDetails'
         | 'showInvestmentsInAccounts'
         | 'includeInvestmentsInTotals'
         | 'totalsCurrency'
@@ -3978,6 +3982,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         // The original picker choice is not persisted (quarterly x2 is semi-annual).
         pattern: recurrenceFrequencyOf(input.recurrencePattern, input.recurrenceInterval ?? 1)
           .frequency,
+        // How many days of the week it runs on: 1 unless several were picked.
+        weekday_count:
+          input.recurrencePattern === 'weekly'
+            ? (normalizeWeekdays(input.recurrenceWeekdays)?.length ?? 1)
+            : undefined,
         // A transfer rule that also writes a fee on every run.
         has_fee: input.type === 'transfer' && (input.feeAmount ?? 0) > 0,
       });
@@ -4299,6 +4308,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const addManualTaxClaim = useCallback<AppContextValue['addManualTaxClaim']>(
     (profileId, input) =>
       runMutation(() => taxReliefRepository.addManualClaim(profileId, input), {
+        refresh: refreshTaxRelief,
+      }),
+    [refreshTaxRelief, runMutation],
+  );
+
+  const claimTaxEntries = useCallback<AppContextValue['claimTaxEntries']>(
+    (profileId, reliefKey, entries) =>
+      runMutation(() => taxReliefRepository.claimTransactions(profileId, reliefKey, entries), {
         refresh: refreshTaxRelief,
       }),
     [refreshTaxRelief, runMutation],
@@ -8601,6 +8618,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           | 'showTransactionAccount'
           | 'showTransactionTime'
           | 'showTransactionPerson'
+          | 'showTransactionDetails'
           | 'showInvestmentsInAccounts'
           | 'includeInvestmentsInTotals'
           | 'totalsCurrency'
@@ -10214,6 +10232,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             deleteTaxProfile,
             tagTaxClaim,
             addManualTaxClaim,
+            claimTaxEntries,
             updateTaxClaim,
             removeTaxClaims,
             items: itemsWithStats,
@@ -10401,6 +10420,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       deleteTaxProfile,
       tagTaxClaim,
       addManualTaxClaim,
+      claimTaxEntries,
       updateTaxClaim,
       removeTaxClaims,
       itemsWithStats,

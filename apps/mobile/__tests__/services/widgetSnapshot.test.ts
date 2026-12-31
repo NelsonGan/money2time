@@ -47,6 +47,7 @@ const baseSettings: UserSettings = {
   showTransactionAccount: true,
   showTransactionTime: false,
   showTransactionPerson: true,
+  showTransactionDetails: false,
   showInvestmentsInAccounts: false,
   includeInvestmentsInTotals: false,
   totalsCurrency: null,

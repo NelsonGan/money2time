@@ -406,6 +406,7 @@ export function TxList({ txs, pageSize = 30, selection, onPage }: { txs: Tx[]; p
             {tx.sentiment !== "neutral" ? <Pill tone={tx.sentiment === "happy" ? "good" : "bad"}>{t(`feelings.${tx.sentiment}`)}</Pill> : null}
             {tx.currency !== model.currency && !othersBill ? <Pill>{f.foreign(tx.originalAmount, tx.currency)}</Pill> : null}
           </p>
+          {model.showDetails && tx.details ? <p className="line-clamp-2 text-[12px] text-foreground-muted">{tx.details}</p> : null}
         </div>
         {othersBill ? (
           <p className="shrink-0 text-[12px] font-semibold text-foreground-muted">{tb("notInvolvedTag")}</p>

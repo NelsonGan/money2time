@@ -459,6 +459,7 @@ export function RecurringScreen({ onOpenEditor }: RecurringScreenProps) {
                     reportingAmount,
                     rule.recurrencePattern,
                     rule.recurrenceInterval,
+                    rule.recurrenceWeekdays,
                   ),
                 ),
               })
@@ -471,7 +472,7 @@ export function RecurringScreen({ onOpenEditor }: RecurringScreenProps) {
         art: artOf(rule.type, rule.logoId, rule.categoryId),
         meta: [
           !rule.isActive ? I18n.t('recurring.paused') : showsDay && formatRunDay(runDay, todayKey),
-          formatCadence(rule.recurrencePattern, rule.recurrenceInterval),
+          formatCadence(rule.recurrencePattern, rule.recurrenceInterval, rule.recurrenceWeekdays),
           fee,
         ]
           .filter(Boolean)
@@ -503,7 +504,12 @@ export function RecurringScreen({ onOpenEditor }: RecurringScreenProps) {
         art: artFor(last),
         meta: [
           showsDay && formatRunDay(last.dayKey, todayKey),
-          last.rule && formatCadence(last.rule.recurrencePattern, last.rule.recurrenceInterval),
+          last.rule &&
+            formatCadence(
+              last.rule.recurrencePattern,
+              last.rule.recurrenceInterval,
+              last.rule.recurrenceWeekdays,
+            ),
         ]
           .filter(Boolean)
           .join(' · '),

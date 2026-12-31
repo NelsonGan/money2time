@@ -1133,7 +1133,15 @@ export async function listRecurring(db: GroupDb, input: Input, clock: Clock = {}
       // As the app's Plans page (apps/web dashboard/views/plans.tsx).
       const every = Math.max(1, Number(r.recurrence_interval) || 1);
       const pattern = String(r.recurrence_pattern ?? 'monthly');
-      const perMonth = (PER_MONTH[pattern] ?? 1) / every;
+      // The app's `parseWeekdays`: several days of the week, or the run date's own.
+      const weekdays =
+        pattern === 'weekly' && typeof r.recurrence_weekdays === 'string'
+          ? WEEKDAYS.filter((_, day) =>
+              String(r.recurrence_weekdays).split(',').includes(String(day)),
+            )
+          : [];
+      const runsPerWeek = Math.max(1, weekdays.length);
+      const perMonth = ((PER_MONTH[pattern] ?? 1) * runsPerWeek) / every;
       const amount = Number(r.amount) || 0;
       const currency = String(r.currency || book.currency);
       const base = book.toBase(amount, currency) ?? amount;
@@ -1169,6 +1177,7 @@ export async function listRecurring(db: GroupDb, input: Input, clock: Clock = {}
           every === 1
             ? pattern.replace(/ly$/, '').replace('dai', 'day')
             : `${every} ${pattern.replace(/ly$/, '').replace('dai', 'day')}s`,
+        ...(weekdays.length > 1 ? { on: weekdays } : {}),
         per_month: cents(monthly),
         next: r.next_run_date ? String(r.next_run_date).slice(0, 10) : null,
         ...(r.end_date ? { ends: String(r.end_date).slice(0, 10) } : {}),

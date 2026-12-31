@@ -124,6 +124,7 @@ function rule(overrides: Partial<RecurringTransactionRule> = {}): RecurringTrans
     logoId: null,
     recurrencePattern: 'monthly',
     recurrenceInterval: 1,
+    recurrenceWeekdays: null,
     nextRunDate: '2024-06-01',
     anchorDay: null,
     endDate: null,

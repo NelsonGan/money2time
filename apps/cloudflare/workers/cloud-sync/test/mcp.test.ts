@@ -919,6 +919,14 @@ test('a recurring expense needs a schedule and a category that can actually post
     propose({ ...rule, category_id: 'rent', end_date: '2026-12-01' }),
     /end_date/,
   );
+  // 1 January 2027 is a Friday.
+  const weekly = { ...rule, category_id: 'rent', recurrence_pattern: 'weekly' };
+  await assert.rejects(propose({ ...weekly, recurrence_weekdays: '1,2' }), /recurrence_weekdays/);
+  await assert.rejects(propose({ ...weekly, recurrence_weekdays: '5' }), /recurrence_weekdays/);
+  await assert.rejects(
+    propose({ ...rule, category_id: 'rent', recurrence_weekdays: '1,5' }),
+    /recurrence_weekdays/,
+  );
   assert.deepEqual(f.notices, []);
 });
 
@@ -1365,6 +1373,24 @@ test('question tools answer from the whole history in one call, as the app count
     (r: { id: string }) => r.id === 'parking',
   );
   assert.equal(parking.per_month, 3043.69);
+  // Monday to Friday is five runs a week.
+  f.seed('recurring_rules', 'workdays', {
+    ledger_id: 'default',
+    type: 'expense',
+    name: 'Office parking',
+    amount: 100,
+    currency: 'MYR',
+    account_id: 'cash',
+    recurrence_pattern: 'weekly',
+    recurrence_interval: 1,
+    recurrence_weekdays: '1,2,3,4,5',
+    is_active: 1,
+  });
+  const workdays = (await call('list_recurring')).rules.find(
+    (r: { id: string }) => r.id === 'workdays',
+  );
+  assert.equal(workdays.per_month, 2174.06);
+  assert.deepEqual(workdays.on, ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']);
 
   // A found entry carries its revision, ready for an edit.
   const [snack] = (await call('find_transactions', { search: 'snack' })).transactions;
@@ -2463,20 +2489,21 @@ test('a deposit an assistant adds earns interest by itself, as in the app', asyn
     line(id, 'pocket', { type: 'sell', date: ago(0), quantity, price: 1 });
   assert.equal(await apply(out('all', 10_010)), 'applied');
   assert.equal(await refused(out('more', 50)), true);
-  // Paid once a month instead, that money would not have been there.
+  // With half of it withheld, that money would not have been there. Not another
+  // schedule: a yearly one pays on 31 December, so it depends on today's date.
   const { rows } = await call('read_rows', {
     table: 'investment_holdings',
     where: { id: 'pocket' },
   });
-  const monthly = (interest_every: string) => ({
+  const taxed = (interest_tax: number) => ({
     table: 'investment_holdings',
     op: 'update',
     id: 'pocket',
     rev: rows[0].rev,
-    values: { interest_every },
+    values: { interest_tax },
   });
-  assert.equal(await refused(monthly('yearly')), true);
-  assert.equal(await refused({ ...monthly('daily'), values: { interest_tax: 0 } }), false);
+  assert.equal(await refused(taxed(50)), true);
+  assert.equal(await refused(taxed(0)), false);
 });
 
 test('a payout kept in needs something tracked by its worth, and a contribution all its fields', async (t) => {

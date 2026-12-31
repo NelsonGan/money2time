@@ -1,9 +1,10 @@
-import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
 import { useBottomNavMinimize } from '~/components/navigation/BottomNavMinimize';
 import { TabActiveContext } from '~/components/navigation/TabActiveContext';
+import { SettingsHeader, SettingsPageLayout } from '~/components/ui';
 import { Button } from '~/components/ui/button';
 import { ClayIcon } from '~/components/ui/ClayIcon';
 import { TransactionsWhileVisible } from '~/context/AppContext';
@@ -12,7 +13,7 @@ import {
   AssetsPaneProvider,
 } from '~/features/items/components/AssetsHeader';
 import { MoneyTabStrip } from '~/features/money/components/MoneyTabStrip';
-import type { MoneyPage } from '~/features/money/lib/moneyPages';
+import { MONEY_PAGE_META, type MoneyPage } from '~/features/money/lib/moneyPages';
 import { useStableSafeAreaInsets } from '~/hooks/useStableSafeAreaInsets';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
@@ -91,6 +92,56 @@ function MountedPane({
   );
 }
 
+/** The buttons beside a page's figure. */
+function chromeOf(
+  page: MoneyPage,
+  add: React.ReactNode,
+  onOpenSettings: (page: MoneyPage) => void,
+): AssetsPaneChrome {
+  return {
+    settings: (
+      <Button
+        size="icon"
+        variant="secondary"
+        haptic="selection"
+        className="h-10 w-10 rounded-full border border-border/30 bg-card shadow-soft"
+        accessibilityLabel={I18n.t('settings.title')}
+        onPress={() => onOpenSettings(page)}
+      >
+        <ClayIcon name="ui/settings" size={24} flatSize={18} />
+      </Button>
+    ),
+    add,
+  };
+}
+
+/** One page of the Money tab with a place of its own in the bottom bar. */
+export function MoneyPageTab({
+  page,
+  render,
+  addButton,
+  onOpenSettings,
+}: {
+  page: MoneyPage;
+  render: () => React.ReactNode;
+  addButton: React.ReactNode;
+  onOpenSettings: (page: MoneyPage) => void;
+}) {
+  const { maxWidth } = useWideTabColumns();
+  const chrome = useMemo(
+    () => chromeOf(page, addButton, onOpenSettings),
+    [addButton, onOpenSettings, page],
+  );
+  return (
+    <SettingsPageLayout contentMaxWidth={maxWidth}>
+      <SettingsHeader className="px-5 pb-1 pt-5" title={I18n.t(MONEY_PAGE_META[page].labelKey)} />
+      <AssetsPaneProvider value={chrome}>
+        <PaneBody render={render} />
+      </AssetsPaneProvider>
+    </SettingsPageLayout>
+  );
+}
+
 /**
  * Host for the Money tab (Accounts in the bottom bar): what the user has,
  * saves, plans and owes, a page each, under one row of tabs. Every pane draws
@@ -159,22 +210,6 @@ export function AssetsTab({
     rememberMoneyPage(firstPage);
   }, [firstPage, isTabActive, stayOnPage]);
 
-  const chromeFor = (pane: MoneyPage): AssetsPaneChrome => ({
-    settings: (
-      <Button
-        size="icon"
-        variant="secondary"
-        haptic="selection"
-        className="h-10 w-10 rounded-full border border-border/30 bg-card shadow-soft"
-        accessibilityLabel={I18n.t('settings.title')}
-        onPress={() => onOpenSettings(pane)}
-      >
-        <ClayIcon name="ui/settings" size={24} flatSize={18} />
-      </Button>
-    ),
-    add: addButtons[pane],
-  });
-
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
       <TabletContentContainer maxWidth={maxWidth}>
@@ -193,7 +228,7 @@ export function AssetsTab({
           <MountedPane
             key={pane}
             active={pane === shownPage}
-            chrome={chromeFor(pane)}
+            chrome={chromeOf(pane, addButtons[pane], onOpenSettings)}
             render={render[pane]}
           />
         ))}

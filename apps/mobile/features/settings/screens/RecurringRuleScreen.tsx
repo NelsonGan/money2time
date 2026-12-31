@@ -36,13 +36,17 @@ import {
 } from '~/features/investments/components/KeyboardFooter';
 import { IntervalStepper } from '~/features/settings/components/IntervalStepper';
 import { ChargeTile } from '~/features/settings/components/recurringCalendar/ChargeSticker';
+import { WeekdayPicker } from '~/features/settings/components/WeekdayPicker';
 import { formatCadence } from '~/features/settings/lib/recurringCadence';
 import {
   endsBeforeNextRun,
+  pickNextRun,
   type RecurringDetails,
   type RecurringTemplate,
   ruleLogoOf,
   ruleNameOf,
+  shownWeekdays,
+  toggleWeekday,
 } from '~/features/settings/lib/recurringRuleDraft';
 import type { SubscriptionLogoPickerSession } from '~/features/settings/lib/subscriptionLogoPickerBridge';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -126,6 +130,8 @@ export function RecurringRuleScreen({
   const feeAccount = transferFee?.side === 'to' ? to : from;
 
   const stored = storedRecurrenceOf(details.frequency, details.interval);
+  // Money from no account is the investment's own to add, which has no weekdays.
+  const weekdays = untracked ? null : shownWeekdays(details);
   const frequencies = useMemo(
     () =>
       RECURRENCE_FREQUENCIES.map((value) => ({
@@ -284,18 +290,31 @@ export function RecurringRuleScreen({
 
           <View>
             <SettingsRowGroup>
-              <SettingsSelectRow
-                icon={Repeat}
-                label={I18n.t('transactions.editor.repeat')}
-                value={details.frequency}
-                options={frequencies}
-                optionsLayout="list"
-                onChange={(next) => {
-                  // The sheet reports the frequency already picked too, which keeps its interval.
-                  if (next === details.frequency) return;
-                  onDetailsChange({ frequency: next as RecurrenceFrequency, interval: 1 });
-                }}
-              />
+              <View>
+                <SettingsSelectRow
+                  icon={Repeat}
+                  label={I18n.t('transactions.editor.repeat')}
+                  value={details.frequency}
+                  options={frequencies}
+                  optionsLayout="list"
+                  onChange={(next) => {
+                    // The sheet reports the frequency already picked too, which keeps its interval.
+                    if (next === details.frequency) return;
+                    onDetailsChange({
+                      frequency: next as RecurrenceFrequency,
+                      interval: 1,
+                      weekdays: null,
+                    });
+                  }}
+                />
+                {weekdays ? (
+                  <WeekdayPicker
+                    selected={weekdays}
+                    weekStartsOn={settings.weekStartsOn}
+                    onToggle={(day) => onDetailsChange(toggleWeekday(details, day))}
+                  />
+                ) : null}
+              </View>
               <SettingsRow
                 icon={Timer}
                 label={I18n.t('transactions.editor.every_interval')}
@@ -363,7 +382,7 @@ export function RecurringRuleScreen({
             : I18n.t(opened ? 'recurring.next_run' : 'recurring.starts')
         }
         onSelect={(day) => {
-          onDetailsChange(datePicker === 'end' ? { endDate: day } : { nextRunDate: day });
+          onDetailsChange(datePicker === 'end' ? { endDate: day } : pickNextRun(details, day));
           setDatePicker(null);
         }}
         onClose={() => setDatePicker(null)}

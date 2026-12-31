@@ -66,7 +66,8 @@ export function monthlyEquivalentRate(
         perMonth = (perRun * DAYS_PER_MONTH) / interval;
         break;
       case 'weekly':
-        perMonth = (perRun * DAYS_PER_MONTH) / (7 * interval);
+        perMonth =
+          ((perRun * DAYS_PER_MONTH) / (7 * interval)) * (rule.recurrenceWeekdays?.length ?? 1);
         break;
       case 'monthly':
         perMonth = perRun / interval;
@@ -116,6 +117,8 @@ export function findGoalAutoSaveRule(
     matches.length === 1 &&
     (rule.recurrencePattern === 'monthly' || rule.recurrencePattern === 'weekly') &&
     Math.max(1, rule.recurrenceInterval) === 1 &&
+    // The goal's own editor has no weekdays to show.
+    !rule.recurrenceWeekdays &&
     rule.toAmount == null &&
     rule.currency === goalCurrency;
   return { rule, inlineEditable };
