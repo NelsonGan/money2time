@@ -48,7 +48,7 @@ import { metadata, oauth } from './mcp/oauth';
 import { mcp } from './mcp/server';
 import { decide } from './mcp/reviews';
 import { sweepUploads, uploadRoute } from './mcp/uploads';
-import { getAuth, mailed } from './auth';
+import { comparison, getAuth, mailed } from './auth';
 import { clientIp } from './clientIp';
 import { emailKey, endedDaysStatement, giveBackDailyUse, underDailyLimit } from './dailyLimit';
 import { csv, type Env } from './env';
@@ -312,7 +312,7 @@ async function sendCode(request: Request, env: Env): Promise<Response> {
   }
 }
 
-/** Whether a code was compared and was wrong, rather than late, malformed or not looked at. */
+/** Whether Better Auth refused the code as wrong, rather than late, malformed or out of tries. */
 async function wasWrongCode(response: Response): Promise<boolean> {
   if (response.status !== 400) return false;
   const body = (await response
@@ -326,7 +326,9 @@ async function wasWrongCode(response: Response): Promise<boolean> {
  * Signing in with an emailed code, with a limit on wrong codes per address in
  * a day, over all the codes sent to it. The attempt is counted before Better
  * Auth checks the code, so attempts at once cannot pass the limit together, and
- * given back unless the code was wrong.
+ * given back unless the code was compared with one waiting and was wrong:
+ * otherwise anyone could use up an address's day, and lock its owner out, with
+ * no code to match.
  */
 async function signInWithCode(request: Request, env: Env): Promise<Response> {
   const body = await readJson<{ email: unknown }>(request.clone());
@@ -338,8 +340,9 @@ async function signInWithCode(request: Request, env: Env): Promise<Response> {
   }
   let wrong = false;
   try {
-    const response = await getAuth(env).handler(request);
-    wrong = await wasWrongCode(response);
+    const signIn = { compared: false };
+    const response = await comparison.run(signIn, () => getAuth(env).handler(request));
+    wrong = signIn.compared && (await wasWrongCode(response));
     return response;
   } finally {
     if (!wrong) await giveBackDailyUse(env, key);

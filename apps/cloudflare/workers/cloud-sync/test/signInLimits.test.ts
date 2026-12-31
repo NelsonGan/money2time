@@ -1,6 +1,7 @@
 // The daily limits on emailed sign-in codes, through Better Auth itself on the
 // real schema.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { test, type TestContext } from 'node:test';
@@ -120,12 +121,43 @@ test('wrong codes for an address are limited over the day, across codes', async 
 });
 
 test('attempts at once cannot pass the limit together', async (t) => {
-  const { send, enter, codes } = fixture(t);
+  const { send, enter, codes, db } = fixture(t);
   await send();
-  const statuses = await Promise.all(
-    Array.from({ length: 30 }, () => enter(wrong(codes[0]!)).then((response) => response.status)),
+  await enter(wrong(codes[0]!));
+  // Two wrong codes left today, and four tries left on this code.
+  db.prepare(`UPDATE daily_counts SET count = 18 WHERE key LIKE 'code-wrong:%'`).run();
+  // In bursts: of the guesses in one, only the first finds the code to compare.
+  for (let burst = 0; burst < 6; burst += 1) {
+    await Promise.all(Array.from({ length: 5 }, () => enter(wrong(codes[0]!))));
+  }
+  // Better Auth keeps the tries used at the end of the code's row.
+  const { value } = db.prepare('SELECT value FROM verification').get() as { value: string };
+  assert.equal(value.split(':').at(-1), '3');
+  assert.equal(counted(db, 'code-wrong'), 20);
+});
+
+test('uses counted at once cannot share the last one', async (t) => {
+  const { env } = fixture(t);
+  const allowed = await Promise.all(
+    Array.from({ length: 30 }, () => underDailyLimit(env, 'k', 20)),
   );
-  assert.equal(statuses.filter((status) => status === 429).length, 10);
+  assert.equal(allowed.filter(Boolean).length, 20);
+});
+
+test('only the guess that was compared counts among several at once', async (t) => {
+  const { send, enter, codes, db } = fixture(t);
+  await send();
+  await Promise.all(Array.from({ length: 15 }, () => enter(wrong(codes[0]!))));
+  const { value } = db.prepare('SELECT value FROM verification').get() as { value: string };
+  assert.equal(counted(db, 'code-wrong'), Number(value.split(':').at(-1)));
+});
+
+test('a code is stored the way Better Auth stores a hashed one', async (t) => {
+  const { send, codes, db } = fixture(t);
+  await send();
+  const { value } = db.prepare('SELECT value FROM verification').get() as { value: string };
+  const hash = createHash('sha256').update(codes[0]!).digest('base64url');
+  assert.equal(value, `${hash}:0`);
 });
 
 test('signing in does not use up the allowance', async (t) => {
@@ -177,6 +209,28 @@ test('only a code that was compared and was wrong is counted', async (t) => {
   assert.equal(counted(db, 'code-wrong'), 5);
   // The code has had its five tries, so this one is not looked at.
   assert.equal((await enter(codes[0]!)).status, 403);
+  assert.equal(counted(db, 'code-wrong'), 5);
+});
+
+test('guesses with no code waiting do not lock the owner out', async (t) => {
+  const { send, enter, codes, db } = fixture(t);
+  // Nothing was ever sent to this address.
+  for (let i = 0; i < 25; i += 1) assert.equal((await enter('000000')).status, 400);
+  assert.equal(counted(db, 'code-wrong'), 0);
+  await send();
+  assert.equal((await enter(codes[0]!)).status, 200);
+  // Used, so sending it again compares nothing.
+  assert.equal((await enter(codes[0]!)).status, 400);
+  assert.equal(counted(db, 'code-wrong'), 0);
+  // Better Auth looks for a code under the address as written, spaces included.
+  await send();
+  for (let i = 0; i < 25; i += 1) await enter('000000', ` ${EMAIL}`);
+  assert.equal(counted(db, 'code-wrong'), 0);
+  // Out of tries, so gone: the next guess compares nothing either.
+  await send();
+  for (let i = 0; i < 5; i += 1) await enter(wrong(codes[2]!));
+  assert.equal((await enter(codes[2]!)).status, 403);
+  assert.equal((await enter(codes[2]!)).status, 400);
   assert.equal(counted(db, 'code-wrong'), 5);
 });
 
