@@ -20,10 +20,10 @@ export interface LifetimeSale {
   /** The RevenueCat offering that holds the sale product (README › Price tiers). */
   offeringIdentifier: string;
   /**
-   * The price set the crossed-out price must come from. A member served another
+   * The price sets the crossed-out price may come from. A member served another
    * one gets no sale: this is what keeps each sale to its own members.
    */
-  regularOfferingIdentifier: string;
+  regularOfferingIdentifiers: readonly string[];
   titleKey: 'pro.lifetime_sale_title' | 'pro.lifetime_sale_title_new_year';
   /** First and last day, in the phone's own time zone. */
   firstDay: SaleDay;
@@ -37,7 +37,7 @@ export const LIFETIME_SALES: readonly LifetimeSale[] = [
   {
     id: 'year_end_2026',
     offeringIdentifier: 'pro_sale_lifetime_rm129',
-    regularOfferingIdentifier: 'pro',
+    regularOfferingIdentifiers: ['pro'],
     titleKey: 'pro.lifetime_sale_title',
     firstDay: { year: 2026, month: 12, day: 28 },
     lastDay: { year: 2027, month: 1, day: 3 },
@@ -45,8 +45,8 @@ export const LIFETIME_SALES: readonly LifetimeSale[] = [
   },
   {
     id: 'new_year_2027',
-    offeringIdentifier: 'pro_sale_lifetime_v3',
-    regularOfferingIdentifier: 'pro_v2',
+    offeringIdentifier: 'pro_sale_lifetime_v1',
+    regularOfferingIdentifiers: ['pro_v2', 'pro_v3'],
     titleKey: 'pro.lifetime_sale_title_new_year',
     firstDay: { year: 2027, month: 1, day: 12 },
     lastDay: { year: 2027, month: 1, day: 18 },
@@ -142,7 +142,7 @@ export function buildLifetimeSaleOffer(
   if (!regular || !saleOffering || !regularPackage || !salePackage) return null;
   // The mock is only ever loaded in development.
   const isRegularPriceSet =
-    regular.identifier === sale.regularOfferingIdentifier ||
+    sale.regularOfferingIdentifiers.includes(regular.identifier) ||
     regular.identifier === DEV_MOCK_OFFERING.identifier;
   if (!isRegularPriceSet) return null;
   if (regularPackage.currencyCode !== salePackage.currencyCode) return null;
