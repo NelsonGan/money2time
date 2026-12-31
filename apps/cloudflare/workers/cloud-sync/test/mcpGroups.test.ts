@@ -333,6 +333,40 @@ test('what cannot become a bill of a group is refused, with the reason', async (
   assert.deepEqual(f.notices, []);
 });
 
+test('custom shares cannot silently round a bill or bypass its amount limit', async (t) => {
+  const { write, details, dump, f } = await trip(t);
+  const before = dump();
+  // The shares add up to 10, but rounding each one would charge 9.99.
+  const shares = { me: 3.333, Sam: 3.333, Mia: 3.334 };
+  await assert.rejects(write(dinner({ amount: undefined, shares })), /two decimals/);
+  await assert.rejects(
+    write(dinner({ amount: 10, shares: { Sam: 0.004, me: 9.996 } })),
+    /two decimals/,
+  );
+  await assert.rejects(
+    write(dinner({ amount: undefined, shares: { me: 1e12, Sam: 1 } })),
+    /too large/,
+  );
+  assert.deepEqual(dump(), before);
+  assert.deepEqual(f.notices, []);
+
+  await write(dinner({ amount: undefined, shares: { me: 3.33, Sam: 6.67, Mia: 0 } }));
+  const [bill] = (await details()).bills;
+  assert.equal(bill.amount, 10);
+  const saved = dump();
+  await assert.rejects(
+    write({
+      table: 'group_bills',
+      op: 'update',
+      id: bill.id,
+      rev: bill.rev,
+      values: { group_id: 'bali-0001', shares: JSON.stringify(shares) },
+    }),
+    /two decimals/,
+  );
+  assert.deepEqual(dump(), saved);
+});
+
 test('a new bill the user paid is in the group and on their account at once', async (t) => {
   const { call, write, details, mine, all } = await trip(t);
   assert.equal((await write(dinner())).status, 'applied');

@@ -128,7 +128,7 @@ export const GROUP_TABLES = {
       shares: [
         'text',
         'create, update',
-        'Who it is split between. "equal" for everyone in the group now, "me" for the user alone, or a JSON object of member id or name to amount that adds up to the bill, such as {"Aisha":20,"me":10}.',
+        'Who it is split between. "equal" for everyone in the group now, "me" for the user alone, or a JSON object of member id or name to amount that adds up to the bill, such as {"Aisha":20,"me":10}. Give each share to at most two decimals.',
       ],
       account_id: [
         'text',
@@ -396,7 +396,10 @@ function readShares(
       `Invalid share for ${JSON.stringify(ref)}`,
     );
     check(!byMember.has(id), `${memberName(book, id)} is in shares twice`);
-    byMember.set(id, cents(share));
+    // Only an equal split lets us decide where a leftover cent goes.
+    const amount =
+      share === 0 ? 0 : naming(`Share for ${JSON.stringify(ref)}`, () => readAmount(share));
+    byMember.set(id, cents(amount));
   }
   const total = [...byMember.values()].reduce((sum, share) => sum + share, 0);
   check(total > 0, 'Shares must be above zero');
@@ -408,7 +411,7 @@ function readShares(
     shares: [...byMember].flatMap(([id, share]) =>
       share > 0 ? [{ memberId: id, amount: share / 100 }] : [],
     ),
-    amount: total / 100,
+    amount: readAmount(total / 100),
   };
 }
 
@@ -425,8 +428,11 @@ function readDay(value: unknown): string {
   return value;
 }
 function readAmount(value: unknown): number {
-  check(typeof value === 'number' && cents(value) > 0, 'Supply an amount above zero');
-  check(Math.abs(value - money(value)) < 1e-6, 'An amount has at most two decimals');
+  check(typeof value === 'number' && value > 0, 'Supply an amount above zero');
+  check(
+    cents(value) > 0 && Math.abs(value - money(value)) < 1e-6,
+    'An amount has at most two decimals',
+  );
   check(value <= 1e12, 'That amount is too large');
   return money(value);
 }
