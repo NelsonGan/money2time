@@ -571,7 +571,7 @@ function validateRow(table: Table, row: Row, before: Row | null) {
               String(row.recurrence_weekdays).split(',').length &&
             String(row.recurrence_weekdays)
               .split(',')
-              .includes(String(new Date(String(row.next_run_date).slice(0, 10)).getUTCDay())) ,
+              .includes(String(new Date(String(row.next_run_date).slice(0, 10)).getUTCDay())),
           'recurrence_weekdays needs a weekly rule, two or more different days from 0 (Sunday) to 6, and next_run_date on one of them',
         );
       if (row.type !== 'transfer')
@@ -617,11 +617,7 @@ async function putNewItemsOnTop(db: GroupDb, changes: Change[], items: { values:
 }
 
 /** `groups`: the albums that are groups, where the caller looked them up. */
-export async function plan(
-  db: GroupDb,
-  input: unknown,
-  groups: Groups = new Map(),
-): Promise<Plan> {
+export async function plan(db: GroupDb, input: unknown, groups: Groups = new Map()): Promise<Plan> {
   check(
     Array.isArray(input) && input.length > 0 && input.length <= 20,
     'Propose between 1 and 20 changes',
@@ -1162,6 +1158,8 @@ function constraints(change: Change): Statement[] {
     });
   }
   for (const [column, target] of Object.entries(references)) {
+    // A member's share the phone has yet to make, under the id it will have.
+    if (change.follows && column === 'part_of_split_id') continue;
     const value = after[column];
     if (value == null || !Object.hasOwn(fieldsOf(table), column)) continue;
     if (before && before[column] === value && op === 'update' && column !== 'ledger_id') continue;
@@ -1192,7 +1190,7 @@ function constraints(change: Change): Statement[] {
   }
   if (
     table === 'receipt_split_item_shares' ||
-    (table === 'transaction_splits' && after.part_of_split_id)
+    (table === 'transaction_splits' && after.part_of_split_id && !change.follows)
   ) {
     const receipt = table === 'receipt_split_item_shares';
     checks.push({

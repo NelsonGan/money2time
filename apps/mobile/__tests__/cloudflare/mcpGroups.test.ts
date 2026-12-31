@@ -10,7 +10,12 @@ import {
   simplifyDebts,
 } from '~/features/albums/lib/groupDebts';
 import { memberRowId, planJoin } from '~/features/albums/lib/groupPlan';
-import { batchPaymentIds, billRow, paymentRow } from '~/features/albums/lib/groupRows';
+import {
+  batchPaymentIds,
+  billRow,
+  deletedBillRow,
+  paymentRow,
+} from '~/features/albums/lib/groupRows';
 import { type GroupEnv, projectGroup } from '~/features/albums/services/albumGroupSync';
 import { writeGroup } from '~/features/albums/services/albumGroupWrites';
 import { saveSharedLedger } from '~/features/cloudSync/services/sharedLedgerStore';
@@ -535,6 +540,77 @@ it('does not lose an edit the phone had not sent yet', async () => {
   });
   expect(balances(phone)).toEqual(MOVED);
   expect((await details()).bills.map((bill) => bill.id)).toEqual(['laksa']);
+});
+
+it.each([
+  [
+    'edited',
+    "UPDATE transactions SET details = 'offline', updated_at = '2027-01-01' WHERE id = 'laksa'",
+  ],
+  [
+    'deleted',
+    "UPDATE transactions SET deleted_at = '2027-01-01', updated_at = '2027-01-01' WHERE id = 'laksa'",
+  ],
+])('keeps a move into a group over a phone that %s the expense offline', async (_, sql) => {
+  const [phone] = phones;
+  const tablet = openPhone('u-lee', 'lee-tablet');
+  await settle();
+  pointAt(phone);
+  phone.app.connection.exec(`${sql};
+    INSERT INTO albums (id, ledger_id, name, is_active, sort_order, created_at, updated_at)
+      VALUES ('other', 'default', 'Other', 0, 2, '${START}', '${START}');
+    UPDATE album_transactions SET album_id = 'other', updated_at = '2027-01-01' WHERE id = 'link-laksa';`);
+  await assistant(move('laksa'));
+  await settle();
+  const [bill] = (await details()).bills;
+  await assistant(
+    group('group_bills', 'update', 'laksa', bill.rev, { amount: 60, shares: 'equal' }),
+  );
+  await settle();
+  for (const mine of [phone, tablet]) {
+    expect(entry(mine, 'laksa')).toMatchObject({
+      amount: 60,
+      account_id: 'cash',
+      album_group_id: GROUP,
+    });
+    expect(balances(mine)).toEqual({ ...MOVED, cash: -60 });
+  }
+});
+
+it('leaves an expense alone that was made the user’s own again', async () => {
+  const [phone] = phones;
+  const tablet = openPhone('u-lee', 'lee-tablet');
+  await assistant(move('laksa'));
+  await settle();
+  // Taken out of the group on the phone, while the tablet changes its note.
+  pointAt(phone);
+  writeGroup(GROUP, [deletedBillRow('laksa')]);
+  phone.app.connection.exec(`
+    UPDATE transactions SET album_group_id = NULL, album_category = NULL, updated_at = '2027-01-01' WHERE id = 'laksa';
+    UPDATE album_transactions SET deleted_at = '2027-01-01', updated_at = '2027-01-01' WHERE transaction_id = 'laksa';
+    UPDATE transaction_splits SET deleted_at = '2027-01-01', updated_at = '2027-01-01' WHERE transaction_id = 'laksa';`);
+  pointAt(tablet);
+  tablet.app.connection.exec(
+    "UPDATE transactions SET details = 'tablet', updated_at = '2026-12-31' WHERE id = 'laksa'",
+  );
+  await tablet.personal.syncNow();
+  pointAt(phone);
+  await phone.personal.syncNow();
+  expect(entry(phone, 'laksa')).toMatchObject({ album_group_id: null, account_id: 'cash' });
+  await phone.group.syncNow();
+  project(phone);
+  expect(entry(phone, 'laksa')).toMatchObject({ album_group_id: null, account_id: 'cash' });
+});
+
+it('puts a payment with nothing said where paybacks go, after one that said', async () => {
+  const [phone] = phones;
+  await assistant(newBill('dinner-bali0001', { amount: 90, account_id: 'card' }));
+  await assistant(
+    payment('p1-bali0001', { from: 'Sam', to: 'me', amount: 10, account_id: 'cash' }),
+  );
+  await assistant(payment('p2-bali0001', { from: 'Sam', to: 'me', amount: 20 }));
+  await settle();
+  expect(balances(phone)).toEqual({ cash: -20, bank: 10, card: -99.5 });
 });
 
 it('puts each payment on the account it was said to go through, whatever its shape', async () => {

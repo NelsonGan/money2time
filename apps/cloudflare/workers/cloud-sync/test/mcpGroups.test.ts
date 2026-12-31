@@ -1432,3 +1432,60 @@ test('an old transaction in UTC is moved on the day the user says', async (t) =>
   await write(move({ date: DAY }));
   assert.equal((await details()).bills[0].date, DAY);
 });
+
+test('what was taken back can be sent again under its id, and is news then', async (t) => {
+  const { f, write, details, all } = await trip(t);
+  f.before.personal = () => f.cloud.exec("UPDATE sync_rows SET rev='pushed' WHERE row_id='cash'");
+  assert.equal((await write(dinner())).status, 'conflict');
+  assert.deepEqual(f.pushes, []);
+  assert.equal((await write(dinner())).status, 'applied');
+  assert.equal((await details()).matched, 1);
+  assert.equal(f.pushes.length, 2);
+  assert.deepEqual(
+    all('album_activity')
+      .map((row) => row.kind)
+      .filter((kind) => kind.startsWith('bill_')),
+    ['bill_added'],
+  );
+});
+
+test('a payment put right counts the same whichever way round it is sent', async (t) => {
+  const { write, details } = await trip(t);
+  await write(dinner());
+  await write(pay({ from: 'Sam', to: 'me', amount: 30, account_id: 'cash' }));
+  const [wrong] = (await details()).payments;
+  const undo = {
+    table: 'group_payments',
+    op: 'delete',
+    id: wrong.id,
+    rev: wrong.rev,
+    values: { group_id: 'bali-0001' },
+  };
+  const result = await write(
+    pay({ from: 'Sam', to: 'me', amount: 20, account_id: 'cash' }, 'right'),
+    undo,
+  );
+  assert.doesNotMatch(result.notes.join(), /not \+20\.00/);
+  assert.equal((await details()).balances.find((b: any) => b.from_name === 'Sam').amount, 10);
+  // Nothing of the user's own goes with a payment.
+  await assert.rejects(
+    write(pay({ from: 'Mia', to: 'me', amount: 5 }, 'other'), {
+      table: 'album_transactions',
+      op: 'delete',
+      id: 'link-laksa',
+      rev: 'old',
+    }),
+    /by itself/,
+  );
+});
+
+test('two new categories whose ids are cut to the same one are not made one', async (t) => {
+  const { write } = await trip(t);
+  const make = (id: string, name: string) => ({
+    table: 'group_categories',
+    op: 'create',
+    id: 'a'.repeat(32) + id,
+    values: { group_id: 'bali-0001', name, icon: 'car' },
+  });
+  await assert.rejects(write(make('1', 'Boats'), make('2', 'Vans')), /already added/);
+});

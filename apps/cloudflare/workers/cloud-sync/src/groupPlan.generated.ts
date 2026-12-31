@@ -815,7 +815,8 @@ export function planWrite(
         deleted_at: null,
       };
       const after = billFields(data);
-      if (!before) {
+      // One with no amount was taken back as it was saved (`takeBack` in the Worker): new again.
+      if (!before || (!live(before) && !(beforeFields!.amount > 0))) {
         activities.push({ kind: 'bill_added', expenseId: id, data: { after } });
       } else if (!live(before)) {
         activities.push({

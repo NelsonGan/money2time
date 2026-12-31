@@ -801,7 +801,10 @@ async function createBill(draft: Draft, item: Item) {
   const moving = values.transaction_id != null;
   const id = moving ? String(values.transaction_id) : scopedId(book, item.id);
   check(item.rev === null, 'A new bill has no rev');
-  const before = draft.book.bills.find((bill) => bill.id === id) ?? null;
+  const there = draft.book.bills.find((bill) => bill.id === id) ?? null;
+  // One with no amount was taken back as it was saved: it can be sent again.
+  const takenBack = !!there?.deletedAt && !(there.amount > 0);
+  const before = takenBack && there.paidBy === book.self.id ? null : there;
   const rev = book.revs.get(rowKey('album_expenses', id)) ?? null;
   const paidBy = values.paid_by == null ? book.self.id : memberId(book, values.paid_by, 'paid_by');
   const mine = paidBy === book.self.id;
@@ -928,7 +931,7 @@ async function createBill(draft: Draft, item: Item) {
       'A transaction has this id. To move it into the group, give transaction_id',
     );
     check(
-      !before?.deletedAt && (before || rev === null),
+      !before?.deletedAt && (before || takenBack || rev === null),
       'A bill with this id was in the group and deleted. Restore it, or use a new id',
     );
     bill = {
@@ -1323,7 +1326,8 @@ async function placePayment(
         paid_at: new Date().toISOString(),
         created_at: SAID_AT,
         paid_transaction_id: null,
-        part_of_split_id: root?.id ?? null,
+        // A part of the member's share, never taken for the share itself.
+        part_of_split_id: root?.id ?? `${billId}:${other}`,
         is_payer: null,
         album_member_id: other,
         settlement_id: row.id,
@@ -1394,8 +1398,9 @@ function changeCategory(draft: Draft, item: Item) {
     key = made.slice(0, 34);
     check(CUSTOM_ALBUM_CATEGORY_KEY.test(key), 'Invalid new id: use 6 letters or digits or more');
     check(
-      !book.rows.has(rowKey('album_categories', categoryRowId(book.id, key))),
-      'A category with this id was already added',
+      !book.rows.has(rowKey('album_categories', categoryRowId(book.id, key))) &&
+        !book.categories.some((category) => category.key === key),
+      'A category with this id was already added. Only the first 32 letters and digits of an id count',
     );
     check(
       book.categories.length < MAX_ALBUM_CATEGORIES,
@@ -1562,7 +1567,7 @@ export async function planChanges(
   const payments = items.filter((item) => item.table === 'group_payments');
   check(
     payments.length === 0 ||
-      (payments.length === items.length &&
+      (payments.length === changes.length &&
         ['create', 'delete'].every((op) => payments.filter((item) => item.op === op).length <= 1)),
     'Send a payment by itself, one at a time: what it pays depends on every other change. Only deleting one and recording it again go together',
   );
@@ -1596,6 +1601,8 @@ export async function planChanges(
     follows: [],
     read: new Map(),
   };
+  // A payment recorded again is for what is owed once the wrong one is gone.
+  if (payments.length) items.sort((a, b) => Number(a.op === 'create') - Number(b.op === 'create'));
   for (const item of items) {
     try {
       if (item.table === 'group_bills')
