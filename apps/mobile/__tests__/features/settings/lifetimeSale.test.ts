@@ -201,7 +201,7 @@ describe('buildLifetimeSaleOffer', () => {
     const build = (identifier: string) =>
       buildLifetimeSaleOffer(NEW_YEAR, offering(identifier, 100), newYear);
     expect(build('pro_v2')).toMatchObject({ sale: NEW_YEAR, percentOff: 20 });
+    expect(build('pro_v3')).toMatchObject({ sale: NEW_YEAR, percentOff: 20 });
     expect(build('pro')).toBeNull();
-    expect(build('pro_v3')).toBeNull();
   });
 });
