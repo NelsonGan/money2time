@@ -52,6 +52,8 @@ import {
 import { repairRecurringSchedule } from '~/utils/recurringScheduleRepair';
 import { storedDateNow, toStoredDate, toStoredDateOrNull } from '~/utils/transactionDate';
 
+import { accountsRepository } from './accountsRepository';
+import { categoriesRepository } from './categoriesRepository';
 import { exchangeRatesRepository } from './exchangeRatesRepository';
 import { investmentsRepository } from './investmentsRepository';
 import { settleInvestmentTransfer, worthAccountIds } from './investmentTransfers';
@@ -521,7 +523,13 @@ class RecurringRulesRepository {
     const row = getDb()
       .select()
       .from(recurringRulesTable)
-      .where(and(eq(recurringRulesTable.id, id), isNull(recurringRulesTable.deletedAt)))
+      .where(
+        and(
+          eq(recurringRulesTable.id, id),
+          inActiveLedger(recurringRulesTable),
+          isNull(recurringRulesTable.deletedAt),
+        ),
+      )
       .get();
     return row ? toRecurringRule(row) : null;
   }
@@ -686,16 +694,28 @@ class RecurringRulesRepository {
     let paid = false;
     getSQLite().withTransactionSync(() => {
       // A sync, ledger switch or second confirmation must never pay a different bill.
-      const rule = this.list().find(({ id }) => id === expected.id);
+      const rule = this.get(expected.id);
       if (
         !rule ||
         rule.updatedAt !== expected.updatedAt ||
-        rule.nextRunDate !== expected.nextRunDate
+        rule.nextRunDate !== expected.nextRunDate ||
+        rule.amount !== expected.amount ||
+        rule.currency !== expected.currency ||
+        rule.accountId !== expected.accountId ||
+        rule.categoryId !== expected.categoryId ||
+        rule.memberId !== expected.memberId
       ) {
         return;
       }
       const due = earlyPaymentDueDay(rule, dayKeyFromIsoLocal(now));
-      if (!due || !rule.accountId) return;
+      if (!due || !rule.accountId || !rule.categoryId) return;
+      // The account or category can disappear independently while the alert is open.
+      if (
+        !accountsRepository.getById(rule.accountId) ||
+        categoriesRepository.getById(rule.categoryId)?.type !== 'expense'
+      ) {
+        return;
+      }
       const anchorDay = effectiveAnchorDay(runDayOf(due)!, rule.anchorDay);
       const next = nextRunAfter(
         due,
@@ -706,10 +726,8 @@ class RecurringRulesRepository {
       );
       if (!next) return;
 
-      const context = buildRunContext();
-      if (!context.accountTypeById.has(rule.accountId)) return;
       const id = recurringRunTransactionId(rule.id, due);
-      if (!writeRunOnce(id, categorizedRunInput(rule, context, now, rule.amount))) return;
+      if (!writeRunOnce(id, categorizedRunInput(rule, buildRunContext(), now, rule.amount))) return;
       this.update(rule.id, {
         nextRunDate: next,
         anchorDay,
@@ -1059,7 +1077,7 @@ class RecurringRulesRepository {
     // an older version wrote (or synced in) holds an instant (`…Z`), whose
     // text is a different day from the one it stands for. A ledger has few
     // rules, so reading them all is cheap.
-    const dueRules = db
+    const activeRules = db
       .select()
       .from(recurringRulesTable)
       .where(
@@ -1079,10 +1097,28 @@ class RecurringRulesRepository {
         const resume = weekdayRunToResume(rule, (day) =>
           runExists(recurringRunTransactionId(rule.id, day)),
         );
-        return resume ? { ...rule, nextRunDate: resume, resumed: true } : rule;
-      })
-      .filter((rule) => rule.nextRunDate <= todayIso)
-      .sort((a, b) => (a.nextRunDate < b.nextRunDate ? -1 : a.nextRunDate > b.nextRunDate ? 1 : 0));
+        return resume ? { ...rule, nextRunDate: resume } : rule;
+      });
+
+    const dueRules = activeRules.filter((rule) => rule.nextRunDate <= todayIso);
+    // A sync or edit can put a rule back on a prepaid date. Check those ids
+    // together so future bills don't each cost a query on every refresh.
+    const futureBills = new Map<string, RecurringTransactionRule>();
+    for (const rule of activeRules) {
+      if (rule.type === 'expense' && !isInstalmentPlan(rule) && rule.nextRunDate > todayIso) {
+        futureBills.set(recurringRunTransactionId(rule.id, rule.nextRunDate), rule);
+      }
+    }
+    if (futureBills.size) {
+      const paid = getSQLite().getAllSync<{ id: string }>(
+        'SELECT id FROM transactions WHERE id IN (SELECT value FROM json_each(?))',
+        [JSON.stringify([...futureBills.keys()])],
+      );
+      for (const { id } of paid) dueRules.push(futureBills.get(id)!);
+    }
+    dueRules.sort((a, b) =>
+      a.nextRunDate < b.nextRunDate ? -1 : a.nextRunDate > b.nextRunDate ? 1 : 0,
+    );
 
     // Each rule catches up on all its days at once. What goes into an investment
     // is there first, then between two, then what comes out: a withdrawal only
@@ -1144,8 +1180,13 @@ class RecurringRulesRepository {
       const start = runDayOf(cursor);
       const anchorDay = start ? effectiveAnchorDay(start, rule.anchorDay) : rule.anchorDay;
       let guard = 0;
-      while (cursor <= todayIso && guard < 500) {
-        if (!isAfterRecurringEndDate(cursor, rule.endDate)) {
+      while (guard < 500) {
+        if (cursor > todayIso) {
+          // Walk past prepaid dates, without writing a future transaction.
+          if (rule.type !== 'expense' || !runExists(recurringRunTransactionId(rule.id, cursor))) {
+            break;
+          }
+        } else if (!isAfterRecurringEndDate(cursor, rule.endDate)) {
           if (rule.type === 'transfer') {
             if (rule.fromAccountId && rule.toAccountId && rule.fromAccountId !== rule.toAccountId) {
               const toCurrency = accountCurrencyById.get(rule.toAccountId) ?? rule.currency;
@@ -1224,7 +1265,7 @@ class RecurringRulesRepository {
         .run();
 
       // Gone back over runs that were all made already: there is nothing to tell.
-      if ('resumed' in rule && made === 0) return;
+      if (made === 0) return;
       processed.push({
         name: rule.name,
         type: rule.type,
