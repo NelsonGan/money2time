@@ -58,6 +58,8 @@ interface AlbumPeoplePanelProps {
   album: Album;
   /** The user left or ended the group: back to its page. */
   onBack: () => void;
+  /** Whether the page is closing for good (the album deleted): nothing typed holds it back. */
+  isLeaving: () => boolean;
   /** Opens the saved friend groups, to change them. */
   onOpenFriendGroups: () => void;
 }
@@ -72,7 +74,12 @@ interface AlbumPeoplePanelProps {
  *   (`Album.splitWith`), with inline add/rename/remove and one-tap quick-add
  *   from saved Split Bill friend presets — no sign-in or invite required.
  */
-export function AlbumPeoplePanel({ album, onBack, onOpenFriendGroups }: AlbumPeoplePanelProps) {
+export function AlbumPeoplePanel({
+  album,
+  onBack,
+  isLeaving,
+  onOpenFriendGroups,
+}: AlbumPeoplePanelProps) {
   const {
     settings,
     editAlbumPeople,
@@ -222,7 +229,10 @@ export function AlbumPeoplePanel({ album, onBack, onOpenFriendGroups }: AlbumPeo
   const preventRemove = !leavingAction && (hasRenameChange || hasAddChange);
 
   usePreventRemove(preventRemove, ({ data }) => {
-    if (goneRef.current) return;
+    if (goneRef.current || isLeaving()) {
+      navigation.dispatch(data.action);
+      return;
+    }
     if (!share) {
       const error = editAlbumPeople(album.id, (people) => {
         let next = [...people];

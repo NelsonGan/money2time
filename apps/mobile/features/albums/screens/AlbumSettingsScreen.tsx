@@ -17,6 +17,8 @@ interface AlbumSettingsScreenProps {
   albumId: string;
   initialTab?: AlbumSettingsTab;
   onBack: () => void;
+  /** The group was left or ended: closes this page, and any opened over it. */
+  onGone: () => void;
   onEditTransactions: (albumId: string) => void;
   onOpenIconPicker: (session: CategoryIconPickerSession) => void;
   /** A shared album's categories, the same for everyone in it. */
@@ -37,6 +39,7 @@ export function AlbumSettingsScreen({
   albumId,
   initialTab = 'details',
   onBack,
+  onGone,
   onEditTransactions,
   onOpenIconPicker,
   onOpenCategories,
@@ -65,7 +68,7 @@ export function AlbumSettingsScreen({
     leftRef.current = true;
     go();
   }, []);
-  const goBack = useCallback(() => leaveOnce(onBack), [leaveOnce, onBack]);
+  const goBack = useCallback(() => leaveOnce(onGone), [leaveOnce, onGone]);
   const { requestDelete, deleting } = useDeleteAlbum(
     albumId,
     useCallback(() => leaveOnce(onDeleted), [leaveOnce, onDeleted]),
@@ -80,6 +83,8 @@ export function AlbumSettingsScreen({
   useEffect(() => {
     if (gone && !deleting) goBack();
   }, [deleting, goBack, gone]);
+
+  const isLeaving = useCallback(() => leftRef.current, []);
 
   const openTab = (next: AlbumSettingsTab) => {
     // Ends a name being typed, which saves it.
@@ -111,7 +116,10 @@ export function AlbumSettingsScreen({
       />
       {gone || !album ? null : (
         <>
-          <AlbumSettingsTabs value={tab} onChange={openTab} peopleCount={group.people.length} />
+          {/* An album in a shared ledger is not split with people: Details alone. */}
+          {group.available ? (
+            <AlbumSettingsTabs value={tab} onChange={openTab} peopleCount={group.people.length} />
+          ) : null}
           {panel(
             'details',
             <AlbumDetailsPanel
@@ -128,6 +136,7 @@ export function AlbumSettingsScreen({
             <AlbumPeoplePanel
               album={album}
               onBack={goBack}
+              isLeaving={isLeaving}
               onOpenFriendGroups={onOpenFriendGroups}
             />,
           )}

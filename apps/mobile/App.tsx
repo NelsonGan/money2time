@@ -2875,6 +2875,12 @@ function AlbumSettingsRouteScreen({ route, navigation }: RootStackRouteProps<'Al
       albumId={route.params.albumId}
       initialTab={route.params.tab}
       onBack={() => navigation.goBack()}
+      onGone={() => {
+        // It can end from afar, with another page open over this one.
+        const { routes } = navigation.getState();
+        const index = routes.findIndex((item) => item.key === route.key);
+        if (index > 0) navigation.pop(routes.length - index);
+      }}
       onOpenFriendGroups={() => navigation.navigate('FriendGroups')}
       onOpenIconPicker={(session) => {
         setPendingCategoryIconPicker(session);
