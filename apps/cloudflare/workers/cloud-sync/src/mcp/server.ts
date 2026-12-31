@@ -5,7 +5,9 @@ import { json, readJson } from '../http';
 import { digest, existingCloud } from './access';
 import { isChatGpt, MAX_CHAT_FILES, saveChatFiles } from './chatFiles';
 import { appHelp } from './help';
-import { agentPreview, describe, plan, readRows, tableOf } from './data';
+import { agentPreview, describe, readRows, tableOf } from './data';
+import { groupDetails, groupsOf } from './groupBook';
+import { describeGroupTable, GROUP_TABLES, isGroupTable, planChanges } from './groupWrites';
 import {
   accountBalances,
   balanceHistory,
@@ -33,6 +35,8 @@ import {
 
 const text = { type: 'string' };
 const table = { ...text, enum: Object.keys(schema) };
+/** With what is kept for everyone in a group (groupWrites.ts). */
+const anyTable = { ...text, enum: [...table.enum, ...Object.keys(GROUP_TABLES)] };
 const fields = { type: 'object', additionalProperties: { type: ['string', 'number', 'null'] } };
 /** The write_changes arguments that attach the files, ready to send. */
 const attach = {
@@ -67,7 +71,7 @@ const outputs = {
     properties: {
       access: { type: 'string', enum: ['read', 'confirm', 'full'] },
       guidance: text,
-      tables: { type: 'array', items: table },
+      tables: { type: 'array', items: anyTable },
       operations: { type: 'array', items: text },
       fields: { type: 'object' },
       unique: { type: 'array' },
@@ -173,6 +177,21 @@ const outputs = {
     },
     required: ['currency', 'people'],
   },
+  group_details: {
+    properties: {
+      groups: { type: 'array', items: { type: 'object' } },
+      group: { type: 'object' },
+      you: text,
+      members: { type: 'array', items: { type: 'object' } },
+      categories: { type: 'array', items: { type: 'object' } },
+      balances: { type: 'array', items: { type: 'object' } },
+      matched: { type: 'integer' },
+      bills: { type: 'array', items: { type: 'object' } },
+      next_offset: { type: ['integer', 'null'] },
+      payments: { type: 'array', items: { type: 'object' } },
+      notes: text,
+    },
+  },
   find_transactions: {
     properties: {
       currency: text,
@@ -188,6 +207,8 @@ const outputs = {
       id: text,
       changes: { type: 'array', items: { type: 'object' } },
       expiresAt: text,
+      group_ids: { type: 'array', items: text },
+      notes: { type: 'array', items: text },
       instructions: text,
     },
     required: ['status', 'id'],
@@ -231,7 +252,8 @@ const outputs = {
       notes: text,
     },
   },
-  confirm_changes: { properties: { status: text, id: text }, required: ['status', 'id'] },
+  confirm_changes: {
+    properties: { status: text, id: text, group_ids: { type: 'array', items: text } }, required: ['status', 'id'] },
   change_status: { properties: { status: text }, required: ['status'] },
 };
 const uploadTools = new Set(['upload_receipts', 'upload_images']);
@@ -311,7 +333,7 @@ const filters = {
   ledgerId: ledger,
 };
 const WRITE_CHANGES =
-  'Write one atomic batch of up to 20 records. Only applied means saved. For conflict, check references and revisions. If unknown, read back before retrying. Use describe_data first. For edits, deletes and restores send id and current rev from read_rows. Send only changed values. Money uses major units. Use local YYYY-MM-DD dates.';
+  'Write one atomic batch of up to 20 records. Only applied means saved. For conflict, check references and revisions. If unknown, read back before retrying. Use describe_data first. To change a group (a trip shared with friends) use the group_ tables, after group_details: everyone in it sees the change. For edits, deletes and restores send id and current rev from read_rows. Send only changed values. Money uses major units. Use local YYYY-MM-DD dates.';
 // How a write is confirmed depends on the connection, so its description only
 // names what that connection has.
 const CONFIRMING = {
@@ -328,8 +350,8 @@ const tools = [
   ),
   tool(
     'describe_data',
-    'Start here. Without a table: the access mode (read, confirm, full), the tables, and a directory of ledgers, accounts, categories and trips with their ids and names. With a table: its fields, defaults and operations. Money uses major currency units, flags use 0/1. Managed fields are automatic.',
-    { table },
+    'Start here. Without a table: the access mode (read, confirm, full), the tables, and a directory of ledgers, accounts, categories and trips with their ids and names, and which trips are groups. With a table: its fields, defaults and operations. Money uses major currency units, flags use 0/1. Managed fields are automatic. The group_ tables change a group the user shares with friends.',
+    { table: anyTable },
     [],
   ),
   tool(
@@ -458,8 +480,25 @@ const tools = [
   ),
   tool(
     'split_balances',
-    "Who owes whom from split bills, per person, as the app's Settle Up: what friends still owe you and what you owe friends who paid, with the open bills. includePaid also lists settled shares.",
+    "Who owes whom from split bills, per person, as the app's Settle Up: what friends still owe you and what you owe friends who paid, with the open bills. includePaid also lists settled shares. Groups are not in it: use group_details.",
     { includePaid: { type: 'boolean' }, ledgerId: ledger },
+    [],
+  ),
+  tool(
+    'group_details',
+    'Groups: trips shared with friends, where everyone adds bills and sees the same balances. Without group: the groups the user is in. With one: its members, categories, who owes whom, bills with who paid and each share, and payments, with the ids and revs write_changes needs for group_bills and group_payments. search and the dates narrow the bills only.',
+    {
+      group: { ...text, description: 'Group id or name.' },
+      search: {
+        ...text,
+        description: 'Text in the note of a bill. Separate alternatives with |.',
+      },
+      fromDate: { ...day, description: 'Inclusive local date YYYY-MM-DD.' },
+      toDate: { ...day, description: 'Inclusive local date YYYY-MM-DD.' },
+      limit: { type: 'integer', minimum: 1, maximum: 200, description: 'Bills. Defaults to 50.' },
+      offset: { type: 'integer', minimum: 0 },
+      includeDeleted: { type: 'boolean', description: 'Also list deleted bills, to restore one.' },
+    },
     [],
   ),
   tool(
@@ -512,7 +551,7 @@ const tools = [
         items: {
           type: 'object',
           properties: {
-            table,
+            table: anyTable,
             op: { enum: ['create', 'update', 'delete', 'restore'], type: 'string' },
             id: text,
             rev: text,
@@ -679,11 +718,23 @@ export async function mcp(request: Request, env: Env) {
         value = {
           access: grant.mode,
           ...(args.table === undefined
-            ? { tables: table.enum, directory: await directory(cloud) }
-            : describe(tableOf(args.table))),
+            ? {
+                tables: anyTable.enum,
+                directory: await directory(
+                  cloud,
+                  new Set((await groupsOf(env, cloud, grant.user_id)).map((g) => g.ledger_id)),
+                ),
+              }
+            : isGroupTable(args.table)
+              ? describeGroupTable(args.table)
+              : describe(tableOf(args.table))),
         };
         break;
+      case 'group_details':
+        value = await groupDetails(env, cloud, grant.user_id, args);
+        break;
       case 'read_rows':
+        check(!isGroupTable(args.table), 'Read a group with group_details');
         value = await readRows(cloud, args);
         break;
       case 'account_balances':
@@ -718,12 +769,18 @@ export async function mcp(request: Request, env: Env) {
         }
         if (channel === 'full' && Array.isArray(args.changes)) {
           check(
-            args.changes.every((c) => c?.op !== 'create' || typeof c.id === 'string'),
+            args.changes.every(
+              (c) =>
+                c?.op !== 'create' ||
+                typeof c.id === 'string' ||
+                // The transaction moved into a group is what a retry finds.
+                (c.table === 'group_bills' && typeof c.values?.transaction_id === 'string'),
+            ),
             'Full allow requires a stable unique id for each create. Reuse that id on retries.',
           );
         }
         const named = await receiptPictures(env, grant.user_id, args.changes);
-        const batch = await plan(cloud, named.changes);
+        const batch = await planChanges(env, cloud, grant.user_id, named.changes);
         await copyPictures(env, grant, named.copies);
         const { changes } = batch;
         batch.locked = await requireStored(env, grant.user_id, changes);
@@ -731,13 +788,15 @@ export async function mcp(request: Request, env: Env) {
           await releaseUploads(env, grant.user_id, batch.locked).catch(() => undefined);
           throw error;
         });
-        if (channel === 'form') return result(askInAgent(pending.id, changes));
+        const notes = batch.group?.notes.length ? { notes: batch.group.notes } : {};
+        if (channel === 'form') return result(askInAgent(pending.id, batch));
         value =
           channel === 'full'
-            ? await finish(env, cloud, grant, pending.id, 'full', true)
+            ? { ...(await finish(env, cloud, grant, pending.id, 'full', true)), ...notes }
             : {
                 ...pending,
-                changes: agentPreview(changes),
+                changes: agentPreview(batch),
+                ...notes,
                 instructions:
                   'Nothing saved. Show the changes, ask the user in this conversation and wait for an explicit answer. Then call confirm_changes with this id and their decision.',
               };

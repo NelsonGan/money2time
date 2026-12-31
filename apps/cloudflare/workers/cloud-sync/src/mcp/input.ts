@@ -1,3 +1,4 @@
+import type { WriteBase, WriteRequest } from '../albumGroups';
 import type { schema } from './schema.generated';
 
 export type Input = Record<string, unknown>;
@@ -30,6 +31,31 @@ export interface Change {
   rev: string | null;
   before: Row | null;
   after: Row | null;
+  /**
+   * The user's own side of a change to a group in the same proposal (GroupPlan):
+   * its preview tells it there, and it is not theirs to undo by itself.
+   */
+  follows?: true;
+}
+/** A change to a group as it is shown before approval, with names instead of ids. */
+export interface GroupChange {
+  table: string;
+  id: string;
+  op: string;
+  before: Row | null;
+  after: Row | null;
+}
+/** What a proposal writes to a shared album's own database, for everyone in it. */
+export interface GroupPlan {
+  /** The album's id, which is its group's, and the share it was proposed for. */
+  album: string;
+  share: string;
+  request: WriteRequest;
+  /** What it was planned from: anything of it changed since refuses the write. */
+  base: WriteBase;
+  shown: GroupChange[];
+  /** What the user should know before approving, and after. */
+  notes: string[];
 }
 export const recordOf = ({ table, id }: Pick<Change, 'table' | 'id'>) => `${table} ${id}`;
 export interface Plan {
@@ -40,4 +66,5 @@ export interface Plan {
    * still locked at `at` are released if it saves nothing.
    */
   locked?: { paths: string[]; at: number };
+  group?: GroupPlan;
 }

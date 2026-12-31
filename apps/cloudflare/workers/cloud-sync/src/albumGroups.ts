@@ -16,6 +16,8 @@
 // as `stale` when they moved since, since the page's read may be minutes old.
 
 import {
+  ALBUM_CATEGORY_OTHER,
+  albumCategoryColumns,
   type GroupState,
   GROUP_TABLES,
   type GroupTable,
@@ -52,8 +54,11 @@ export interface GroupDb {
    * rows. For reads only: it may run them twice.
    */
   queryAll(statements: Statement[]): Promise<Row[][]>;
-  /** Runs the statements as one transaction; false when one failed (another write won). */
-  transaction(statements: Statement[]): Promise<boolean>;
+  /**
+   * Runs the statements as one transaction; false when one failed (another
+   * write won). `rehearse` always rolls it back: whether it would have gone.
+   */
+  transaction(statements: Statement[], options?: { rehearse?: boolean }): Promise<boolean>;
 }
 
 /** What the Worker read, with each row's revision (`rowKey` to `rev`) for its guard. */
@@ -169,7 +174,7 @@ const MAX_READ_ACTIVITY = 1000;
 const MAX_READ_ROWS = 20000;
 
 /** One stored row of a group, as the website reads it, with its revision. */
-interface GroupRow {
+export interface StoredGroupRow {
   table: GroupTable;
   id: string;
   data: Row;
@@ -192,7 +197,7 @@ interface GroupRow {
 export async function readGroup(
   db: GroupDb,
   userId: string,
-): Promise<{ rows: GroupRow[]; moneyRev: string }> {
+): Promise<{ rows: StoredGroupRow[]; moneyRev: string }> {
   const groupRowsSql = `SELECT table_name, row_id, data, rev FROM sync_rows
             WHERE table_name IN ('album_members', 'album_expenses', 'album_settlements', 'album_groups',
               'album_categories')
@@ -244,7 +249,7 @@ export async function readGroup(
     activity = freshActivity;
     stamp = String(stampRow[0]?.money ?? '');
   }
-  const out: GroupRow[] = [];
+  const out: StoredGroupRow[] = [];
   for (const raw of [...rows, ...activity]) {
     const table = String(raw.table_name) as GroupTable;
     if (!(GROUP_TABLES as readonly string[]).includes(table)) continue;
@@ -274,6 +279,22 @@ function workerRev(index: number, nowMs: number, salt: string): string {
   return `${nowMs.toString(36)}.${index.toString(36)}.w${salt}`;
 }
 
+/** A row the Worker wrote, and what it was before (null: it was not there). */
+export interface WrittenRow {
+  table: string;
+  id: string;
+  data: string;
+  rev: string;
+  before: string | null;
+}
+
+/** Fails the transaction (integer overflow) unless the row still has this revision (null: is not there). */
+const rowIsAt = (table: string, id: string, rev: string | null): Statement => ({
+  sql: `SELECT CASE WHEN (SELECT rev FROM sync_rows WHERE table_name = ? AND row_id = ?) IS ?
+             THEN 1 ELSE abs(-9223372036854775807 - 1) END`,
+  args: [table, id, rev],
+});
+
 /**
  * Writes a plan as one transaction. Each row is written only if it still has
  * the revision it was read at (`revs`; a row not read must not exist), and
@@ -285,9 +306,9 @@ function workerRev(index: number, nowMs: number, salt: string): string {
 async function commitPlan(
   db: GroupDb,
   plan: Plan,
-  read: Pick<LoadedState, 'revs' | 'membersStamp' | 'moneyStamp'>,
+  read: LoadedState,
   nowMs = Date.now(),
-): Promise<{ table: string; id: string; data: string; rev: string }[] | null> {
+): Promise<WrittenRow[] | null> {
   if (!plan.writes.length) return [];
   const salt = crypto.getRandomValues(new Uint32Array(1))[0].toString(36);
   const written = plan.writes.map((write, index) => ({
@@ -311,11 +332,7 @@ async function commitPlan(
     });
   }
   for (const { table, id, data, rev, expect } of written) {
-    statements.push({
-      sql: `SELECT CASE WHEN (SELECT rev FROM sync_rows WHERE table_name = ? AND row_id = ?) IS ?
-             THEN 1 ELSE abs(-9223372036854775807 - 1) END`,
-      args: [table, id, expect],
-    });
+    statements.push(rowIsAt(table, id, expect));
     statements.push(
       expect === null
         ? {
@@ -330,8 +347,98 @@ async function commitPlan(
           },
     );
   }
-  if (!(await db.transaction(statements))) return null;
-  return written.map(({ table, id, data, rev }) => ({ table, id, data, rev }));
+  let saved: boolean;
+  try {
+    saved = await db.transaction(statements);
+  } catch (error) {
+    // The answer was lost, not always the write: its revisions say which.
+    const [first] = written;
+    const [[row]] = await db.queryAll([
+      {
+        sql: 'SELECT rev FROM sync_rows WHERE table_name = ? AND row_id = ?',
+        args: [first.table, first.id],
+      },
+    ]);
+    if (row?.rev !== first.rev) throw error;
+    saved = true;
+  }
+  if (!saved) return null;
+  return written.map(({ table, id, data, rev }) => {
+    const before = read.rows.get(rowKey(table, id));
+    return { table, id, data, rev, before: before ? JSON.stringify(before.data) : null };
+  });
+}
+
+/**
+ * What is left of a new row that is taken back. Phones made entries for a bill
+ * or a payment, and follow it being deleted; nothing of what it said stays for
+ * the others to read. Null for the rest, which nothing hangs on: its log line,
+ * or a category or settings row, whose absence means the album's default.
+ */
+function emptied(table: string, data: string, now: string): string | null {
+  const blank: Row | null =
+    table === 'album_expenses'
+      ? { note: null, amount: 0, shares_json: '[]', ...albumCategoryColumns(ALBUM_CATEGORY_OTHER) }
+      : table === 'album_settlements'
+        ? { amount: 0 }
+        : null;
+  return (
+    blank &&
+    JSON.stringify({ ...(JSON.parse(data) as Row), ...blank, deleted_at: now, updated_at: now })
+  );
+}
+
+/**
+ * Takes back what `writeGroup` just wrote, for a change whose other half, in
+ * the user's own copy, could not be saved. A phone may have synced it by now,
+ * so a new bill or payment is left deleted and empty (`emptied`), which phones
+ * follow, rather than gone, which would leave them the entries they made for
+ * it. False, with nothing taken back, when someone changed one of the
+ * rows since, or paid on a new bill.
+ */
+export async function takeBack(
+  db: GroupDb,
+  written: readonly WrittenRow[],
+  nowMs = Date.now(),
+): Promise<boolean> {
+  if (!written.length) return true;
+  const salt = crypto.getRandomValues(new Uint32Array(1))[0].toString(36);
+  const now = new Date(nowMs).toISOString();
+  // Bills that were not there before, or were deleted: taken back, a payment on one is left over.
+  const bills = written.filter(
+    ({ table, before, data }) =>
+      table === 'album_expenses' &&
+      (JSON.parse(data) as Row).deleted_at == null &&
+      (before === null || (JSON.parse(before) as Row).deleted_at != null),
+  );
+  // Never empty, which not every engine takes in a list.
+  const payments = ['', ...written.flatMap((row) => (row.table === 'album_settlements' ? [row.id] : []))];
+  const marks = (rows: readonly unknown[]) => rows.map(() => '?').join(',');
+  return db.transaction([
+    ...written.map(({ table, id, rev }) => rowIsAt(table, id, rev)),
+    ...(bills.length
+      ? [
+          {
+            sql: `SELECT CASE WHEN NOT EXISTS (SELECT 1 FROM sync_rows WHERE table_name = 'album_settlements'
+                    AND json_extract(data, '$.deleted_at') IS NULL
+                    AND json_extract(data, '$.expense_id') IN (${marks(bills)})
+                    AND row_id NOT IN (${marks(payments)}))
+                  THEN 1 ELSE abs(-9223372036854775807 - 1) END`,
+            args: [...bills.map((row) => row.id), ...payments],
+          },
+        ]
+      : []),
+    ...written.map(({ table, id, before, data }, index) => {
+      const left = before ?? emptied(table, data, now);
+      return left === null
+        ? { sql: 'DELETE FROM sync_rows WHERE table_name = ? AND row_id = ?', args: [table, id] }
+        : {
+            sql: `UPDATE sync_rows SET data = ?, rev = ?, origin = 'worker', updated_at = ?
+                  WHERE table_name = ? AND row_id = ?`,
+            args: [left, workerRev(index, nowMs, salt), nowMs, table, id],
+          };
+    }),
+  ]);
 }
 
 /**
@@ -358,7 +465,7 @@ export async function writeGroup(
   request: WriteRequest | null,
   plan: (state: GroupState) => Plan,
   base?: WriteBase,
-): Promise<{ table: string; id: string; data: string; rev: string }[]> {
+): Promise<WrittenRow[]> {
   for (let attempt = 0; attempt < 4; attempt += 1) {
     const state = await loadState(db, request, base?.moneyBase !== undefined);
     if (base) await assertBase(state, base);
@@ -510,7 +617,7 @@ export function hranaDb(url: string, token: string, { retryReads = false } = {})
         );
       });
     },
-    async transaction(statements) {
+    async transaction(statements, { rehearse = false } = {}) {
       // BEGIN, each statement only if everything before it went, COMMIT only
       // if all did, else ROLLBACK: one round trip.
       const steps: { stmt: unknown; condition?: unknown }[] = [
@@ -519,11 +626,15 @@ export function hranaDb(url: string, token: string, { retryReads = false } = {})
       for (const statement of statements) {
         steps.push({ stmt: stmt(statement), condition: { type: 'ok', step: steps.length - 1 } });
       }
-      const commit = steps.length;
-      steps.push({ stmt: { sql: 'COMMIT' }, condition: { type: 'ok', step: commit - 1 } });
+      // The step that ran only if everything went: the commit, or the last statement.
+      const done = rehearse ? steps.length - 1 : steps.length;
+      if (!rehearse)
+        steps.push({ stmt: { sql: 'COMMIT' }, condition: { type: 'ok', step: done - 1 } });
       steps.push({
         stmt: { sql: 'ROLLBACK' },
-        condition: { type: 'not', cond: { type: 'ok', step: commit } },
+        condition: rehearse
+          ? { type: 'ok', step: 0 }
+          : { type: 'not', cond: { type: 'ok', step: done } },
       });
       // Never sent twice, and with no time limit: a write that got no answer may have been saved.
       const [result] = await post([{ type: 'batch', batch: { steps } }]);
@@ -531,7 +642,7 @@ export function hranaDb(url: string, token: string, { retryReads = false } = {})
       const outcome = (
         result.response as { result: { step_results: unknown[]; step_errors: unknown[] } }
       ).result;
-      if (outcome.step_results[commit] != null) return true;
+      if (outcome.step_results[done] != null) return true;
       // A failed check is another write that landed first; anything else is not.
       const failed = outcome.step_errors.find((error) => error != null) as
         | { message?: string }

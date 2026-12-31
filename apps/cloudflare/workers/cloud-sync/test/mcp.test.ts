@@ -87,8 +87,8 @@ test('MCP bearer cannot change permissions, switch account, access other tables 
   const { rpc, call, tokens } = await connected(f);
   assert.equal((await rpc('initialize', {}, 'session-lee')).status, 401);
   assert.equal((await (await rpc('initialize')).json()).result.protocolVersion, '2025-11-25');
-  assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 17);
-  assert.equal((await call('describe_data')).tables.length, 25);
+  assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 18);
+  assert.equal((await call('describe_data')).tables.length, 29);
   assert.equal(
     (await call('read_rows', { table: 'settings' })).rows[0].data.app_user_id,
     undefined,
@@ -414,7 +414,7 @@ test('user-selected read-only access limits discovery, calls and refresh', async
   const rpc = (method: string, params = {}) =>
     f.post('/mcp', { jsonrpc: '2.0', id: 1, method, params }, rotated.access_token);
   const { result } = await (await rpc('tools/list')).json();
-  assert.equal(result.tools.length, 13);
+  assert.equal(result.tools.length, 14);
   assert.ok(result.tools.every((tool: any) => tool.annotations.readOnlyHint));
   // A read-only connection can still ask how the app works.
   const help = await (
@@ -748,7 +748,10 @@ test(
         cash_amount: -800,
       },
     };
-    const tables = (await call('describe_data')).tables;
+    // The group_ tables are kept in the groups, not in the user's own copy.
+    const tables = (await call('describe_data')).tables.filter(
+      (table: string) => !table.startsWith('group_'),
+    );
     assert.deepEqual(Object.keys(values), tables);
     const changes = tables.map((table: string) => ({
       table,
@@ -866,7 +869,7 @@ test('only the account owner can opt into Full allow and read-only is a permanen
   assert.equal((await setMode('other')).status, 400);
   assert.equal((await setMode('full')).status, 200);
   assert.equal((await call('change_status', { id: proposal.id })).status, 'expired_or_unknown');
-  assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 16);
+  assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 17);
   assert.deepEqual(f.notices, []);
   await assert.rejects(
     call('write_changes', {
@@ -3682,7 +3685,7 @@ test('an edit the app would undo from a shared trip is refused, and what is the 
     });
   await assert.rejects(
     propose('transactions', 'dinner:t:s1', { date: '2026-12-09' }),
-    /transactions dinner:t:s1: Kept by the shared trip "Bali trip".*\(date\).*undone and recorded again/,
+    /transactions dinner:t:s1: Kept by the shared trip "Bali trip".*\(date\).*deleted and recorded again/,
   );
   await assert.rejects(propose('transactions', 'dinner', { amount: 50 }), /this bill again/);
   await assert.rejects(propose('transactions', 'theirs', { account_id: 'cash' }), /account_id/);

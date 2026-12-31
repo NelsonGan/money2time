@@ -52,7 +52,7 @@ import {
   settlementsByBill,
 } from '../lib/albumGroup';
 import { selfMember } from '../lib/albumPeople';
-import { evenPayments, openShares, simplifyDebts } from '../lib/groupDebts';
+import { evenBatchId, evenPayments, openShares, simplifyDebts } from '../lib/groupDebts';
 import { MAX_WRITE_ROWS } from '../lib/groupPlan';
 import { type GroupRowWrite, paymentRow } from '../lib/groupRows';
 
@@ -1639,10 +1639,14 @@ function setOffAccounts(
   // A bill's shares as this phone holds them (or held them, for one being
   // restored): none before its entry is written.
   const splitsOf = (billId: string) => sharesOf(read.entryOf(billId), read.splitsOf);
-  const priorOf = (id: string) =>
-    splitsOf(legs.get(id)!.expense.id)
-      .filter((split) => split.settlementId === id)
-      .pop();
+  // One the bill had no room for a while (paid twice, then one undone) comes
+  // back as it was, from its deleted share, as in `projectExpense`.
+  const priorOf = (id: string) => {
+    const billId = legs.get(id)!.expense.id;
+    const of = (splits: readonly TransactionSplit[]) =>
+      splits.filter((split) => split.settlementId === id).pop();
+    return of(splitsOf(billId)) ?? (read.entryOf(billId) ? of(deletedShares(billId)) : undefined);
+  };
   // Where a payment is already: what its share says, or its own entry when the
   // share is gone, or a copy written again on a guess.
   const placeOf = (id: string): string | null => {
@@ -1715,19 +1719,6 @@ function setOffAccounts(
   return { received, sent };
 }
 
-/** A short id-safe hash (FNV-1a, two seeds) of a group's state. */
-function stateHash(groupId: string, parts: readonly string[]): string {
-  const text = [groupId, ...parts].join('\n');
-  let a = 0x811c9dc5;
-  let b = 0x01000193 ^ 0x5bd1e995;
-  for (let index = 0; index < text.length; index += 1) {
-    const code = text.charCodeAt(index);
-    a = Math.imul(a ^ code, 0x01000193) >>> 0;
-    b = Math.imul(b ^ code, 0x5bd1e995) >>> 0;
-  }
-  return a.toString(36) + b.toString(36);
-}
-
 /**
  * With "Simplify group debts" on, a group where nobody owes anything on
  * balance has nothing left to pay: whatever is still open on its bills goes
@@ -1746,14 +1737,7 @@ export function evenGroupPayments(groupId: string): GroupRowWrite[] {
     albumGroupsRepository.listSettlements(groupId, memberIds),
   );
   if (open.length === 0 || simplifyDebts(open).length > 0) return [];
-  // Named after what they close: two phones closing the same even group
-  // write the same rows, so the group is never paid twice.
-  const batch = `even-${stateHash(
-    groupId,
-    open.map(
-      (share) => `${share.expenseId}|${share.from}|${share.to}|${share.currency}|${share.amount}`,
-    ),
-  )}`;
+  const batch = evenBatchId(groupId, open);
   const closing = evenPayments(open, MAX_WRITE_ROWS);
   const ids = closing.map((_, index) => `${batch}.${index}`);
   const today = dayKeyFromDateLocal(new Date());

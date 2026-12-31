@@ -334,7 +334,7 @@ function toMember(row: Row): Member | null {
 }
 
 /** A bill's fields the log keeps a before and after of. */
-interface BillFields {
+export interface BillFields {
   note: string | null;
   amount: number;
   currency: string;
@@ -344,7 +344,7 @@ interface BillFields {
   category: AlbumCategoryKey;
 }
 
-function billFields(row: Row): BillFields {
+export function billFields(row: Row): BillFields {
   return {
     category: albumCategoryOf(row),
     note: isText(row.note) ? row.note : null,

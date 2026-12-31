@@ -22,6 +22,7 @@
           "Shows account balances, net worth and its history month by month",
           "Checks this month's budget, subscriptions, upcoming bills and split-bill balances",
           "Searches transactions by text, date, amount, category, account or trip",
+          "Reads the groups you share with friends, and adds bills and payments to them",
           "Adds, edits and deletes entries after you confirm each change"
         ],
         "websiteURL": "https://money2time.com/assistants",
