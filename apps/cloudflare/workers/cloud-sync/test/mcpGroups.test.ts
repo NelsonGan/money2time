@@ -845,6 +845,41 @@ test('only groups the user is in can be read or changed', async (t) => {
   );
 });
 
+test('what an assistant sends by habit is taken, or answered with what to do', async (t) => {
+  const { call, write } = await trip(t);
+  // Shares as an object, not as its text.
+  await write(dinner({ shares: { Sam: 20, me: 10 }, amount: 30 }, 'taxi'));
+  const [taxi] = (await call('group_details', { group: 'bali-0001' })).bills;
+  assert.deepEqual(
+    Object.fromEntries(taxi.shares.map((share: any) => [share.name, share.amount])),
+    { Lee: 10, Sam: 20 },
+  );
+  await assert.rejects(
+    write(dinner({ shares: [{ member: 'Sam', amount: 30 }], amount: 30 }, 'list')),
+    /shares is "equal", "me", or a JSON object of member to amount/,
+  );
+  const values = {
+    group_id: 'bali-0001',
+    from: 'Sam',
+    to: 'me',
+    amount: 20,
+    currency: 'MYR',
+    date: '2026-12-22',
+  };
+  await assert.rejects(
+    write({ table: 'group_payments', op: 'create', id: 'pay.fix', values }),
+    /up to 47 letters, digits, - and _/,
+  );
+  await assert.rejects(
+    write({ table: 'group_payments', op: 'update', id: 'pay', rev: 'r', values: { amount: 5 } }),
+    /To correct one, delete it and record it again/,
+  );
+  await assert.rejects(
+    write({ table: 'group_bills', op: 'delete', id: taxi.id, rev: taxi.rev }),
+    /group_id in values/,
+  );
+});
+
 test('a read-only connection reads groups and changes none', async (t) => {
   const { rpc, setMode, call } = await trip(t, 'confirm');
   assert.equal((await setMode('read')).status, 200);

@@ -218,7 +218,8 @@ export function describeGroupTable(table: GroupTable) {
 }
 
 /** An edit reaches the group at once; what is worked out from it waits for the user's phone. */
-const LATER = 'The user’s own entries follow the change once their phone syncs.';
+const LATER =
+  'The user’s own entries, and so their account balances, follow the change once their phone syncs. Until then they read as before: do not correct or delete them.';
 
 /**
  * When the row that says where a payment went was made (`placePayment`): before
@@ -283,7 +284,7 @@ interface Draft {
 }
 
 function readItem(input: Input, index: number): Item {
-  const { table, op, id = null, rev = null, values = {} } = input;
+  const { table, op, id = null, rev = null, values: sent = {} } = input;
   const label = `Change ${index + 1} (${String(table)}${typeof id === 'string' ? ` ${id}` : ''})`;
   return naming(label, () => {
     check(isGroupTable(table));
@@ -294,11 +295,17 @@ function readItem(input: Input, index: number): Item {
     );
     check(
       typeof op === 'string' && (spec.operations as readonly string[]).includes(op),
-      `Unsupported operation. ${table} takes ${spec.operations.join(', ')}`,
+      `Unsupported operation. ${table} takes ${spec.operations.join(', ')}` +
+        (table === 'group_payments' ? '. To correct one, delete it and record it again' : ''),
     );
-    check(object(values), 'values must be an object');
+    check(object(sent), 'values must be an object');
     check(id === null || (typeof id === 'string' && id.length <= 256), 'Invalid id');
     const fields: Record<string, Field> = spec.fields;
+    // The amounts of members may come as the object itself, not as its text.
+    const values =
+      sent.shares && typeof sent.shares === 'object'
+        ? { ...sent, shares: JSON.stringify(sent.shares) }
+        : sent;
     for (const [field, value] of Object.entries(values)) {
       check(
         Object.hasOwn(fields, field),
@@ -1138,8 +1145,8 @@ async function recordPayment(draft: Draft, item: Item) {
   const date = readDay(values.date);
   // Room for the app's own prefix in the 64 characters a payment's id has.
   check(
-    (item.id ?? '').length <= 47 && !item.id?.includes('.'),
-    'Invalid new id: up to 47 characters',
+    item.id === null || /^[a-zA-Z0-9_-]{1,47}$/.test(item.id),
+    'Invalid new id: up to 47 letters, digits, - and _',
   );
   const act = scopedId(book, item.id);
   const known = book.payments.filter(({ id }) =>

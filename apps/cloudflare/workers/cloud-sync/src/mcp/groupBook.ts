@@ -204,7 +204,7 @@ export async function groupsOf(
 export function findGroup(albums: readonly SharedLedgerRow[], ref: unknown): SharedLedgerRow {
   const listed = albums.map((a) => `${JSON.stringify(a.name)} (${a.ledger_id})`).join(', ');
   check(albums.length > 0, 'The user is in no group. Groups are started and joined in the app');
-  check(typeof ref === 'string' && ref, `Say which group. The user is in: ${listed}`);
+  check(typeof ref === 'string' && ref, `Say which group (group_id in values). The user is in: ${listed}`);
   const byId = albums.filter((album) => album.ledger_id === ref);
   const wanted = ref.trim().toLocaleLowerCase();
   const found = byId.length
