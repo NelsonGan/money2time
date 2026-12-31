@@ -835,6 +835,90 @@ it('never takes back a bill a friend has paid on', async () => {
   expect(entry(phones[0], 'laksa')).toMatchObject({ account_id: 'cash', amount: 20 });
 });
 
+it.each([10, 20])(
+  'keeps the chosen account when a tablet sees a payment of %i between saves',
+  async (amount) => {
+    const [phone] = phones;
+    const tablet = openPhone('u-lee', 'lee-tablet');
+    tablet.clock = -30 * 3_600_000;
+    await assistant(
+      newBill('one-bali0001', { amount: 40, account_id: 'card', shares: '{"Sam":20,"me":20}' }),
+    );
+    await settle();
+    // The tablet has the group's payment before the Worker writes its private account.
+    onWrite['u-lee'] = async () => {
+      await round(tablet);
+    };
+    await assistant(payment('p1-bali0001', { from: 'Sam', to: 'me', amount, account_id: 'cash' }));
+    expect(onWrite['u-lee']).toBeUndefined();
+    // The phone has already applied and uploaded the account by the time the tablet catches up.
+    await round(phone);
+    await round(phone);
+    await settle();
+    for (const mine of [phone, tablet]) {
+      expect(balances(mine)).toEqual({ ...MOVED, cash: -30 + amount, card: -49.5 });
+      expect(project(mine)).toBe(false);
+    }
+
+    // A deliberate change on the tablet must still reach the phone.
+    pointAt(tablet);
+    const [paid] = (await details()).payments;
+    projectGroup(GROUP, groupEnv(tablet), { hints: { accounts: new Map([[paid.id, 'card']]) } });
+    await settle();
+    for (const mine of [phone, tablet])
+      expect(balances(mine)).toEqual({ ...MOVED, card: -49.5 + amount });
+
+    // This member's next payment has no account choice. It uses the default.
+    await assistant(group('group_payments', 'delete', paid.id, paid.rev));
+    await settle();
+    const storedPayment = clouds
+      .get('u-lee')!
+      .prepare(
+        "SELECT row_id FROM sync_rows WHERE table_name='transaction_splits' AND json_extract(data,'$.settlement_id')=? AND json_extract(data,'$.deleted_at') IS NULL",
+      )
+      .all(paid.id);
+    expect(storedPayment).toEqual([]);
+    for (const mine of [phone, tablet]) {
+      expect(balances(mine)).toEqual({ ...MOVED, card: -49.5 });
+      expect(project(mine)).toBe(false);
+    }
+    await assistant(payment('p2-bali0001', { from: 'Sam', to: 'me', amount: 20 }));
+    await settle();
+    for (const mine of [phone, tablet])
+      expect(balances(mine)).toEqual({ ...MOVED, bank: 10, card: -49.5 });
+  },
+);
+
+it('also keeps an account chosen on a phone when the group syncs first', async () => {
+  const [phone] = phones;
+  const tablet = openPhone('u-lee', 'lee-tablet');
+  await assistant(
+    newBill('one-bali0001', { amount: 40, account_id: 'card', shares: '{"Sam":20,"me":20}' }),
+  );
+  await settle();
+  pointAt(phone);
+  writeGroup(GROUP, [
+    paymentRow({
+      id: 'paid-on-phone',
+      expenseId: 'one-bali0001',
+      from: SAM,
+      to: LEE,
+      amount: 20,
+      currency: 'MYR',
+      date: DAY,
+    }),
+  ]);
+  projectGroup(GROUP, groupEnv(phone), {
+    hints: { accounts: new Map([['paid-on-phone', 'cash']]) },
+  });
+  await phone.group.syncNow();
+  await round(tablet);
+  await round(phone);
+  await settle();
+  for (const mine of [phone, tablet])
+    expect(balances(mine)).toEqual({ ...MOVED, cash: -10, card: -49.5 });
+});
+
 it('keeps the account said for a payment over a guess of a device whose clock is behind', async () => {
   const [phone] = phones;
   const tablet = openPhone('u-lee', 'lee-tablet');
@@ -1173,6 +1257,15 @@ it.each(Array.from({ length: SEEDS }, (_, index) => FIRST_SEED + index))(
         });
       }
       if (next() < 0.6) await round(pick(phones));
+      // A group change can reach a device before the user's own data does.
+      else if (next() < 0.4) {
+        const first = pick(phones);
+        await onClockOf(first, async () => {
+          pointAt(first);
+          await first.group.syncNow();
+          project(first);
+        });
+      }
     }
     await settle();
 

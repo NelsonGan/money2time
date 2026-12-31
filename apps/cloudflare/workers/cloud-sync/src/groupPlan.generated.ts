@@ -17,6 +17,14 @@
 // ---------------------------------------------------------------------------
 // Shapes (the app reads them back through lib/repositories/mappers.ts)
 
+/**
+ * Creation stamp of a private payment split with an explicit account. The
+ * Worker and the phone give it precedence over a copy made independently
+ * from the group, even on devices with different clocks (groupEntryStands).
+ * The payment date itself is paidAt.
+ */
+export const PAYMENT_ACCOUNT_STAMP = '2000-01-01T00:00:00.000Z';
+
 /** A member's id, and the account id of someone who joined. */
 export const GROUP_ROW_ID = /^[A-Za-z0-9_-]{1,64}$/;
 /** A bill's id is its payer's entry id, which may be a recurring run's (`rr:<rule>:<day>`). */

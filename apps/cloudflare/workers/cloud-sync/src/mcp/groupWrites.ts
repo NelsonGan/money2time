@@ -52,6 +52,7 @@ import {
   isDefaultAlbumCategoryKey,
   MAX_ALBUM_CATEGORIES,
   MAX_WRITE_ROWS,
+  PAYMENT_ACCOUNT_STAMP,
   type Row as GroupRow,
   rowKey,
 } from '../groupPlan.generated';
@@ -220,13 +221,6 @@ export function describeGroupTable(table: GroupTable) {
 /** An edit reaches the group at once; what is worked out from it waits for the user's phone. */
 const LATER =
   'The user’s own entries, and so their account balances, follow the change once their phone syncs. Until then they read as before: do not correct or delete them.';
-
-/**
- * When the row that says where a payment went was made (`placePayment`): before
- * anything a phone makes, whatever its clock, so it stands over the copy a
- * phone made with a guess (`groupEntryStands` in the app's rowCodec.ts).
- */
-const SAID_AT = '2000-01-01T00:00:00.000Z';
 
 /** A group's rows in one proposal at most: a payment writes one for each bill it runs along. */
 const MAX_PAYMENT_ROWS = 100;
@@ -1347,7 +1341,7 @@ async function placePayment(
         is_self: 0,
         payback_account_id: accountId,
         paid_at: new Date().toISOString(),
-        created_at: SAID_AT,
+        created_at: PAYMENT_ACCOUNT_STAMP,
         paid_transaction_id: null,
         // A part of the member's share, never taken for the share itself.
         part_of_split_id: root?.id ?? `${billId}:${other}`,
