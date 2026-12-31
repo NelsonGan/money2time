@@ -2489,20 +2489,21 @@ test('a deposit an assistant adds earns interest by itself, as in the app', asyn
     line(id, 'pocket', { type: 'sell', date: ago(0), quantity, price: 1 });
   assert.equal(await apply(out('all', 10_010)), 'applied');
   assert.equal(await refused(out('more', 50)), true);
-  // Paid once a month instead, that money would not have been there.
+  // With half of it withheld, that money would not have been there. Not another
+  // schedule: a yearly one pays on 31 December, so it depends on today's date.
   const { rows } = await call('read_rows', {
     table: 'investment_holdings',
     where: { id: 'pocket' },
   });
-  const monthly = (interest_every: string) => ({
+  const taxed = (interest_tax: number) => ({
     table: 'investment_holdings',
     op: 'update',
     id: 'pocket',
     rev: rows[0].rev,
-    values: { interest_every },
+    values: { interest_tax },
   });
-  assert.equal(await refused(monthly('yearly')), true);
-  assert.equal(await refused({ ...monthly('daily'), values: { interest_tax: 0 } }), false);
+  assert.equal(await refused(taxed(50)), true);
+  assert.equal(await refused(taxed(0)), false);
 });
 
 test('a payout kept in needs something tracked by its worth, and a contribution all its fields', async (t) => {
