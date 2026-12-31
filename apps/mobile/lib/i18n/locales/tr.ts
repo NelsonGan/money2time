@@ -2344,6 +2344,11 @@ const tr = {
     },
     title: 'Düzenli taahhütler',
     delete_rule: 'Kuralı sil',
+    paid_on: '{{date}} ödendi',
+    pay_early: 'Erken öde',
+    pay_early_title: '{{name}} ödendi olarak işaretlensin mi?',
+    pay_early_message:
+      'Son ödeme tarihi {{date}} olan fatura için bugün {{account}} hesabından {{amount}} tutarında ödeme kaydet.',
     edit_rule: 'Tekrarlayan kuralı düzenle',
     new_rule: 'Yeni tekrarlayan kural',
     starts: 'Başlangıç',

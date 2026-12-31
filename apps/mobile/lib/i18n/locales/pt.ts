@@ -2343,6 +2343,11 @@ const pt = {
     },
     title: 'Compromissos recorrentes',
     delete_rule: 'Excluir regra',
+    paid_on: 'Pago em {{date}}',
+    pay_early: 'Pagar antecipado',
+    pay_early_title: 'Marcar {{name}} como pago?',
+    pay_early_message:
+      'Registre hoje o pagamento de {{amount}} pela conta {{account}} para a fatura que vence em {{date}}.',
     edit_rule: 'Editar regra recorrente',
     new_rule: 'Nova regra recorrente',
     starts: 'Início',

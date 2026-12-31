@@ -2299,6 +2299,11 @@ const th = {
     },
     title: 'รายการประจำ',
     delete_rule: 'ลบกฎ',
+    paid_on: 'จ่ายแล้ว {{date}}',
+    pay_early: 'จ่ายล่วงหน้า',
+    pay_early_title: 'ทำเครื่องหมายว่าจ่าย {{name}} แล้วหรือไม่',
+    pay_early_message:
+      'บันทึกการจ่าย {{amount}} จาก {{account}} วันนี้สำหรับบิลที่ครบกำหนด {{date}}',
     edit_rule: 'แก้ไขกฎรายการประจำ',
     new_rule: 'กฎรายการประจำใหม่',
     starts: 'เริ่ม',

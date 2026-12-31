@@ -88,9 +88,17 @@ export function collectRecurringRuns(
       fees.push({ transferId: transaction.feeOfId, spend });
       return;
     }
+    // A bill paid ahead keeps its tick on the scheduled day. Spending and
+    // balances still use the actual payment date. Older run ids can name the
+    // previous UTC day, so never move a charge back to the date in its id.
+    const paidDay = dayKeyFromIsoLocal(transaction.date);
+    const due =
+      transaction.type === 'expense'
+        ? /^rr:[^:]+:(\d{4}-\d{2}-\d{2})$/.exec(transaction.id)?.[1]
+        : null;
     runs.set(transaction.id, {
       ruleId: recurringRunRuleId(transaction.id)!,
-      dayKey: dayKeyFromIsoLocal(transaction.date),
+      dayKey: due && due > paidDay ? due : paidDay,
       transaction,
       spend,
     });

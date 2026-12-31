@@ -2302,6 +2302,11 @@ const ko = {
     },
     title: '반복 내역',
     delete_rule: '규칙 삭제',
+    paid_on: '{{date}} 납부 완료',
+    pay_early: '미리 납부',
+    pay_early_title: '{{name}} 항목을 납부 완료로 표시할까요?',
+    pay_early_message:
+      '납부 기한이 {{date}}인 청구서에 대해 오늘 {{account}}에서 {{amount}}을 지출한 것으로 기록합니다.',
     edit_rule: '반복 규칙 편집',
     new_rule: '새 반복 규칙',
     starts: '시작일',

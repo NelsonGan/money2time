@@ -2323,6 +2323,11 @@ const hi = {
     },
     title: 'आवर्ती प्रतिबद्धताएं',
     delete_rule: 'नियम हटाएं',
+    paid_on: '{{date}} को भुगतान किया',
+    pay_early: 'पहले भुगतान करें',
+    pay_early_title: '{{name}} को चुकाया हुआ मानें?',
+    pay_early_message:
+      '{{date}} को देय बिल के लिए आज {{account}} से {{amount}} का भुगतान दर्ज करें।',
     edit_rule: 'आवर्ती नियम संपादित करें',
     new_rule: 'नया आवर्ती नियम',
     starts: 'शुरुआत',

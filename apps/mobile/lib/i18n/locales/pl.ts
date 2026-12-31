@@ -2343,6 +2343,11 @@ const pl = {
     },
     title: 'Stałe zobowiązania',
     delete_rule: 'Usuń regułę',
+    paid_on: 'Zapłacono {{date}}',
+    pay_early: 'Zapłać wcześniej',
+    pay_early_title: 'Oznaczyć {{name}} jako opłacone?',
+    pay_early_message:
+      'Zapisz dziś płatność {{amount}} z konta {{account}} za rachunek z terminem {{date}}.',
     edit_rule: 'Edytuj regułę cykliczną',
     new_rule: 'Nowa reguła cykliczna',
     starts: 'Początek',

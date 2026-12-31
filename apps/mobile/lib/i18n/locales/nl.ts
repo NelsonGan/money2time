@@ -2355,6 +2355,11 @@ const nl = {
     },
     title: 'Vaste verplichtingen',
     delete_rule: 'Regel verwijderen',
+    paid_on: 'Betaald op {{date}}',
+    pay_early: 'Eerder betalen',
+    pay_early_title: '{{name}} als betaald markeren?',
+    pay_early_message:
+      'Boek vandaag {{amount}} van {{account}} voor de rekening die op {{date}} vervalt.',
     edit_rule: 'Terugkerende regel bewerken',
     new_rule: 'Nieuwe terugkerende regel',
     starts: 'Begint',

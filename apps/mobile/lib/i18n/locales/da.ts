@@ -2338,6 +2338,11 @@ const da = {
     },
     title: 'Tilbagevendende forpligtelser',
     delete_rule: 'Slet regel',
+    paid_on: 'Betalt {{date}}',
+    pay_early: 'Betal før tid',
+    pay_early_title: 'Markér {{name}} som betalt?',
+    pay_early_message:
+      'Registrer {{amount}} fra {{account}} i dag for regningen med forfald {{date}}.',
     edit_rule: 'Rediger tilbagevendende regel',
     new_rule: 'Ny tilbagevendende regel',
     starts: 'Starter',

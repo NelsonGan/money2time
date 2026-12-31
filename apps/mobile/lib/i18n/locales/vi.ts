@@ -2318,6 +2318,11 @@ const vi = {
     },
     title: 'Khoản định kỳ',
     delete_rule: 'Xóa quy tắc',
+    paid_on: 'Đã trả {{date}}',
+    pay_early: 'Thanh toán sớm',
+    pay_early_title: 'Đánh dấu {{name}} là đã thanh toán?',
+    pay_early_message:
+      'Ghi nhận khoản thanh toán {{amount}} từ {{account}} hôm nay cho hóa đơn đến hạn {{date}}.',
     edit_rule: 'Sửa quy tắc định kỳ',
     new_rule: 'Quy tắc định kỳ mới',
     starts: 'Bắt đầu',

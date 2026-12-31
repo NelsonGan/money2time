@@ -2344,6 +2344,11 @@ const id = {
     },
     title: 'Komitmen berulang',
     delete_rule: 'Hapus aturan',
+    paid_on: 'Dibayar {{date}}',
+    pay_early: 'Bayar lebih awal',
+    pay_early_title: 'Tandai {{name}} sudah dibayar?',
+    pay_early_message:
+      'Catat pembayaran {{amount}} dari {{account}} hari ini untuk tagihan yang jatuh tempo pada {{date}}.',
     edit_rule: 'Edit aturan berulang',
     new_rule: 'Aturan berulang baru',
     starts: 'Mulai',

@@ -125,6 +125,26 @@ describe('collectRecurringRuns', () => {
 });
 
 describe('buildRecurringMonth', () => {
+  it('ticks an early bill on its due date and leaves the expense on its actual day', () => {
+    const paid = entry({ id: 'rr:netflix:2027-01-11', date: '2026-12-23T12:00:00.000' });
+    const rules = [rule({ nextRunDate: '2027-02-11' })];
+    expect(month('2026-12', rules, [paid]).charges).toEqual([]);
+    const january = month('2027-01', rules, [paid]);
+    expect(january.charges).toMatchObject([
+      { dayKey: '2027-01-11', status: 'paid', transaction: { date: paid.date } },
+    ]);
+    expect(january.dueSpend).toBe(0);
+    expect(january.paidSpend).toBe(55);
+    expect(month('2027-02', rules, [paid]).charges).toMatchObject([
+      { dayKey: '2027-02-11', status: 'due' },
+    ]);
+  });
+
+  it('keeps a legacy run named for the previous UTC day on its local day', () => {
+    const old = entry({ id: 'rr:netflix:2026-11-30', date: '2026-12-01' });
+    expect(month('2026-12', [], [old]).charges).toMatchObject([{ dayKey: '2026-12-01' }]);
+  });
+
   it('splits the current month into what was paid and what is left', () => {
     const built = month(
       '2026-12',

@@ -2354,6 +2354,11 @@ const fr = {
     },
     title: 'Engagements récurrents',
     delete_rule: 'Supprimer la règle',
+    paid_on: 'Payé le {{date}}',
+    pay_early: 'Payer en avance',
+    pay_early_title: 'Marquer {{name}} comme payé ?',
+    pay_early_message:
+      'Enregistrer aujourd’hui un paiement de {{amount}} depuis {{account}} pour la facture du {{date}}.',
     edit_rule: 'Modifier la règle récurrente',
     new_rule: 'Nouvelle règle récurrente',
     starts: 'Début',

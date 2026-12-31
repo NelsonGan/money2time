@@ -2362,6 +2362,11 @@ const fil = {
     },
     title: 'Mga paulit-ulit na commitment',
     delete_rule: 'Burahin ang rule',
+    paid_on: 'Binayaran {{date}}',
+    pay_early: 'Magbayad nang maaga',
+    pay_early_title: 'Markahang bayad na ang {{name}}?',
+    pay_early_message:
+      'Itala ngayong araw ang bayad na {{amount}} mula sa {{account}} para sa bayaring dapat bayaran sa {{date}}.',
     edit_rule: 'I-edit ang paulit-ulit na rule',
     new_rule: 'Bagong paulit-ulit na rule',
     starts: 'Simula',

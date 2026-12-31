@@ -495,7 +495,8 @@ export function RecurringScreen({ onOpenEditor }: RecurringScreenProps) {
       const entry = last.transaction!;
       const total = paidTotalOf(group, reportingCurrency, toReporting);
       // In hours, by the wage of the month it was charged in.
-      const rate = getTrueHourlyRateForDate(last.dayKey);
+      const paidDay = dayKeyFromIsoLocal(entry.date);
+      const rate = getTrueHourlyRateForDate(paidDay);
       return {
         ruleId,
         name:
@@ -504,12 +505,18 @@ export function RecurringScreen({ onOpenEditor }: RecurringScreenProps) {
         art: artFor(last),
         meta: [
           showsDay && formatRunDay(last.dayKey, todayKey),
-          last.rule &&
-            formatCadence(
-              last.rule.recurrencePattern,
-              last.rule.recurrenceInterval,
-              last.rule.recurrenceWeekdays,
-            ),
+          paidDay < last.dayKey
+            ? I18n.t('recurring.paid_on', {
+                date: dateFormat({ month: 'short', day: 'numeric' }).format(
+                  dateFromDayKeyLocal(paidDay),
+                ),
+              })
+            : last.rule &&
+              formatCadence(
+                last.rule.recurrencePattern,
+                last.rule.recurrenceInterval,
+                last.rule.recurrenceWeekdays,
+              ),
         ]
           .filter(Boolean)
           .join(' · '),
@@ -564,14 +571,6 @@ export function RecurringScreen({ onOpenEditor }: RecurringScreenProps) {
         ],
       };
     }
-    if (month.phase !== 'current') {
-      const isPast = month.phase === 'past';
-      return {
-        listTitle: I18n.t(isPast ? 'recurring.paid_section' : 'recurring.upcoming_section'),
-        rows: inOrder(groupChargesByRule(isPast ? paid : due)).map((group) => chargeRow(group)),
-      };
-    }
-
     // This month's page also lists every rule with nothing left to charge in
     // it, so each one can be found and edited without turning a page.
     const upcoming = inOrder(groupChargesByRule(due)).map((group) => chargeRow(group));
@@ -587,12 +586,26 @@ export function RecurringScreen({ onOpenEditor }: RecurringScreenProps) {
         .map((rule) => ({ kind: 'rule', key: rule.id, row: rowFor(rule, [], true) }));
     const sections = [
       { id: 'upcoming', label: I18n.t('recurring.upcoming_section'), items: upcoming },
-      { id: 'later', label: I18n.t('recurring.later_section'), items: restOf(true) },
-      { id: 'paused', label: I18n.t('recurring.paused_section'), items: restOf(false) },
-    ].filter(({ items }) => items.length > 0);
+    ];
+    if (month.phase === 'current') {
+      sections.push(
+        { id: 'later', label: I18n.t('recurring.later_section'), items: restOf(true) },
+        { id: 'paused', label: I18n.t('recurring.paused_section'), items: restOf(false) },
+      );
+    } else {
+      // Future months can already contain paid bills alongside upcoming ones.
+      sections.push({
+        id: 'paid',
+        label: I18n.t('recurring.paid_section'),
+        items: inOrder(groupChargesByRule(paid)).map((group) => chargeRow(group, 'paid-')),
+      });
+    }
+    const visible = sections.filter(({ items }) => items.length > 0);
     return {
-      listTitle: sections[0]?.label ?? '',
-      rows: sections.flatMap(({ id, label, items }, index): ListRow[] =>
+      listTitle:
+        visible[0]?.label ??
+        I18n.t(month.phase === 'past' ? 'recurring.paid_section' : 'recurring.upcoming_section'),
+      rows: visible.flatMap(({ id, label, items }, index): ListRow[] =>
         index === 0 ? items : [{ kind: 'section', key: `section-${id}`, label }, ...items],
       ),
     };

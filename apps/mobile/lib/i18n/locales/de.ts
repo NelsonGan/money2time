@@ -2361,6 +2361,11 @@ const de = {
     },
     title: 'Wiederkehrende Verpflichtungen',
     delete_rule: 'Regel löschen',
+    paid_on: 'Bezahlt {{date}}',
+    pay_early: 'Vorzeitig bezahlen',
+    pay_early_title: '{{name}} als bezahlt markieren?',
+    pay_early_message:
+      'Buche heute {{amount}} von {{account}} für die Rechnung mit Fälligkeit am {{date}}.',
     edit_rule: 'Wiederholungsregel bearbeiten',
     new_rule: 'Neue Wiederholungsregel',
     starts: 'Beginnt',
