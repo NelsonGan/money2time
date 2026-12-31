@@ -3648,7 +3648,6 @@ const en = {
     active_badge: 'Active',
     synced_badge: 'Group',
     change_cover: 'Change cover',
-    edit_details_title: 'Edit trip',
     start_date: 'Start date',
     end_date: 'End date',
     dates_optional: 'Dates (optional)',
@@ -3692,10 +3691,6 @@ const en = {
     delete_title: 'Delete album?',
     delete_body:
       'Your transactions are kept and go back under their own categories. To keep the album as it is, archive it instead.',
-    delete_body_member:
-      "You leave the group and it's deleted from this phone. Your transactions are kept, under your own categories, and the others keep the group and its bills. Anything still owed on its bills is cleared from Balances. To stay in it, archive it instead.",
-    delete_body_owner:
-      'This ends it for everyone too: the others keep it in Archived as it is now, and nobody can change its bills. Your transactions are kept, under your own categories. Anything still owed on its bills is cleared from Balances. To keep it going, archive it instead.',
     delete_body_ended:
       "It's deleted from this phone, and your transactions go back under their own categories. The others keep the group. Anything still owed on its bills is cleared from Balances.",
     cover_permission_title: 'Photo access needed',
@@ -3752,9 +3747,6 @@ const en = {
       empty_message: 'Split a trip with friends. Everyone adds bills and sees who owes whom.',
       sign_in: 'Sign in to create a group.',
       delete_title: 'Delete group?',
-      delete_body:
-        'Your transactions are kept and go back under their own categories. To keep the group as it is, archive it instead.',
-      deleting: 'Deleting group…',
     },
     archive: {
       action: 'Archive',
@@ -3793,9 +3785,12 @@ const en = {
       row: 'Simplify group debts',
       info: 'Combines debts in the group so there are fewer payments to make. Nobody pays or gets back more in total.',
     },
+    settings: {
+      only_you: 'Only you',
+    },
     own_spending: {
-      row: 'Share my own spending',
-      info: 'Your own spending is what you paid with nobody else on it. Turn this off to keep it private: you still see it here, but the others don’t, and their totals leave it out. Who owes whom stays the same. Others need the latest version of the app.',
+      row: 'Hide my own spending',
+      info: 'Your own spending is what you paid with nobody else on it. Turn this on to hide it: you still see it here, but the others don’t, and their totals leave it out. Who owes whom stays the same.',
     },
     rates: {
       title: 'Exchange rates',

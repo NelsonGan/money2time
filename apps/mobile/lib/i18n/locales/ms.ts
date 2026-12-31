@@ -3693,7 +3693,6 @@ const ms = {
     active_badge: 'Aktif',
     synced_badge: 'Kumpulan',
     change_cover: 'Tukar kulit',
-    edit_details_title: 'Edit perjalanan',
     start_date: 'Tarikh mula',
     end_date: 'Tarikh tamat',
     dates_optional: 'Tarikh (pilihan)',
@@ -3738,10 +3737,6 @@ const ms = {
     delete_title: 'Padam album?',
     delete_body:
       'Transaksi anda dikekalkan dan kembali ke kategori masing-masing. Untuk mengekalkan album seperti sedia ada, arkibkannya sahaja.',
-    delete_body_member:
-      'Anda keluar daripada kumpulan dan ia dipadamkan daripada telefon ini. Transaksi anda dikekalkan dalam kategori anda sendiri, dan yang lain menyimpan kumpulan dan bilnya. Baki hutang pada bilnya dikosongkan daripada Hutang piutang. Untuk kekal di dalamnya, arkibkannya sahaja.',
-    delete_body_owner:
-      'Album ini juga tamat untuk semua orang: yang lain menyimpannya dalam Diarkibkan seperti sekarang, dan tiada sesiapa boleh mengubah bilnya. Transaksi anda dikekalkan dalam kategori anda sendiri. Baki hutang pada bilnya dikosongkan daripada Hutang piutang. Untuk meneruskannya, arkibkannya sahaja.',
     delete_body_ended:
       'Ia dipadamkan daripada telefon ini, dan transaksi anda kembali ke kategori masing-masing. Yang lain menyimpan kumpulan ini. Baki hutang pada bilnya dikosongkan daripada Hutang piutang.',
     cover_permission_title: 'Akses foto diperlukan',
@@ -3789,9 +3784,6 @@ const ms = {
         'Bahagi kos percutian dengan rakan. Semua orang menambah bil dan nampak siapa berhutang dengan siapa.',
       sign_in: 'Log masuk untuk mencipta kumpulan.',
       delete_title: 'Padam kumpulan?',
-      delete_body:
-        'Transaksi anda dikekalkan dan kembali ke kategori masing-masing. Untuk mengekalkan kumpulan seperti sedia ada, arkibkannya sahaja.',
-      deleting: 'Memadamkan kumpulan…',
     },
     archive: {
       action: 'Arkibkan',
@@ -3830,9 +3822,12 @@ const ms = {
       row: 'Ringkaskan hutang kumpulan',
       info: 'Menggabungkan hutang dalam kumpulan supaya bayaran lebih sedikit. Jumlah yang dibayar atau diterima setiap orang tidak berubah.',
     },
+    settings: {
+      only_you: 'Anda sahaja',
+    },
     own_spending: {
-      row: 'Kongsi perbelanjaan sendiri',
-      info: 'Perbelanjaan sendiri ialah yang anda bayar tanpa melibatkan orang lain. Matikan untuk merahsiakannya: anda masih melihatnya di sini, tetapi yang lain tidak, dan jumlah mereka tidak mengiranya. Siapa berhutang dengan siapa tidak berubah. Yang lain perlukan versi terkini aplikasi.',
+      row: 'Sembunyikan perbelanjaan sendiri',
+      info: 'Perbelanjaan sendiri ialah yang anda bayar tanpa melibatkan orang lain. Hidupkan untuk menyembunyikannya: anda masih melihatnya di sini, tetapi yang lain tidak, dan jumlah mereka tidak mengiranya. Siapa berhutang dengan siapa tidak berubah.',
     },
     rates: {
       title: 'Kadar pertukaran',

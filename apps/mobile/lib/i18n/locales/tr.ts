@@ -3681,7 +3681,6 @@ const tr = {
     active_badge: 'Etkin',
     synced_badge: 'Grup',
     change_cover: 'Kapağı değiştir',
-    edit_details_title: 'Geziyi düzenle',
     start_date: 'Başlangıç tarihi',
     end_date: 'Bitiş tarihi',
     dates_optional: 'Tarihler (isteğe bağlı)',
@@ -3725,10 +3724,6 @@ const tr = {
     delete_title: 'Albüm silinsin mi?',
     delete_body:
       'İşlemlerin korunur ve kendi kategorilerine geri döner. Albümü olduğu gibi tutmak için bunun yerine arşivle.',
-    delete_body_member:
-      "Gruptan ayrılırsın ve grup bu telefondan silinir. İşlemlerin kendi kategorilerinde korunur, diğerleri de grubu ve harcamalarını tutar. Harcamalarda hâlâ ödenmemiş tutarlar Bakiyeler'den silinir. Grupta kalmak için bunun yerine arşivle.",
-    delete_body_owner:
-      "Bu, albümü herkes için de bitirir: diğerleri albümü şu anki haliyle Arşivlenenler'de tutar ve kimse harcamalarını değiştiremez. İşlemlerin kendi kategorilerinde korunur. Harcamalarda hâlâ ödenmemiş tutarlar Bakiyeler'den silinir. Devam etmesi için bunun yerine arşivle.",
     delete_body_ended:
       "Bu telefondan silinir ve işlemlerin kendi kategorilerine geri döner. Diğerleri grubu tutar. Harcamalarda hâlâ ödenmemiş tutarlar Bakiyeler'den silinir.",
     cover_permission_title: 'Fotoğraf erişimi gerekli',
@@ -3775,9 +3770,6 @@ const tr = {
         'Bir seyahati arkadaşlarınla böl. Herkes hesap ekler ve kimin kime borçlu olduğunu görür.',
       sign_in: 'Grup oluşturmak için giriş yap.',
       delete_title: 'Grup silinsin mi?',
-      delete_body:
-        'İşlemlerin korunur ve kendi kategorilerine geri döner. Grubu olduğu gibi tutmak için bunun yerine arşivle.',
-      deleting: 'Grup siliniyor…',
     },
     archive: {
       action: 'Arşivle',
@@ -3816,9 +3808,12 @@ const tr = {
       row: 'Grup borçlarını sadeleştir',
       info: 'Gruptaki borçları birleştirir, böylece daha az ödeme yapılır. Kimse toplamda daha fazla ödemez veya almaz.',
     },
+    settings: {
+      only_you: 'Yalnızca sen',
+    },
     own_spending: {
-      row: 'Kendi harcamalarımı paylaş',
-      info: 'Kendi harcamaların, senin ödediğin ve başka kimsenin dahil olmadığı harcamalardır. Gizli tutmak için kapat: Sen burada görmeye devam edersin, diğerleri görmez ve onların toplamlarına dahil olmaz. Kimin kime borçlu olduğu değişmez. Diğerlerinde uygulamanın en son sürümü olmalı.',
+      row: 'Kendi harcamalarımı gizle',
+      info: 'Kendi harcamaların, senin ödediğin ve başka kimsenin dahil olmadığı harcamalardır. Gizlemek için aç: Sen burada görmeye devam edersin, diğerleri görmez ve onların toplamlarına dahil olmaz. Kimin kime borçlu olduğu değişmez.',
     },
     rates: {
       title: 'Döviz kurları',

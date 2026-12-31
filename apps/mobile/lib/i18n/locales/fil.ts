@@ -3715,7 +3715,6 @@ const fil = {
     active_badge: 'Aktibo',
     synced_badge: 'Grupo',
     change_cover: 'Palitan ang cover',
-    edit_details_title: 'I-edit ang biyahe',
     start_date: 'Petsa ng simula',
     end_date: 'Petsa ng pagtatapos',
     dates_optional: 'Mga petsa (opsyonal)',
@@ -3760,10 +3759,6 @@ const fil = {
     delete_title: 'Burahin ang album?',
     delete_body:
       'Mananatili ang mga transaksyon mo at babalik sa sarili nilang mga kategorya. Para panatilihin ang album kung ano ito, i-archive na lang ito.',
-    delete_body_member:
-      'Aalis ka sa grupo at mabubura ito sa phone na ito. Mananatili ang mga transaksyon mo sa sarili mong mga kategorya, at mananatili sa iba ang grupo at ang mga bill nito. Mabubura sa Mga Balanse ang anumang utang pa sa mga bill nito. Para manatili rito, i-archive na lang ito.',
-    delete_body_owner:
-      'Matatapos din ito para sa lahat: mananatili ito sa iba sa Naka-archive kung ano ito ngayon, at wala nang makakapagbago ng mga bill nito. Mananatili ang mga transaksyon mo sa sarili mong mga kategorya. Mabubura sa Mga Balanse ang anumang utang pa sa mga bill nito. Para magpatuloy ito, i-archive na lang ito.',
     delete_body_ended:
       'Mabubura ito sa phone na ito, at babalik ang mga transaksyon mo sa sarili nilang mga kategorya. Mananatili sa iba ang grupo. Mabubura sa Mga Balanse ang anumang utang pa sa mga bill nito.',
     cover_permission_title: 'Kailangan ng access sa photos',
@@ -3810,9 +3805,6 @@ const fil = {
         'Hatiin ang biyahe sa mga kaibigan. Lahat ay nagdadagdag ng bill at nakikita kung sino ang may utang kanino.',
       sign_in: 'Mag-sign in para gumawa ng grupo.',
       delete_title: 'Burahin ang grupo?',
-      delete_body:
-        'Mananatili ang mga transaksyon mo at babalik sa sarili nilang mga kategorya. Para panatilihin ang grupo kung ano ito, i-archive na lang ito.',
-      deleting: 'Binubura ang grupo…',
     },
     archive: {
       action: 'I-archive',
@@ -3851,9 +3843,12 @@ const fil = {
       row: 'Pasimplehin ang utang ng grupo',
       info: 'Pinagsasama ang mga utang sa grupo para mas kaunti ang babayaran. Walang magbabayad o makakatanggap ng mas malaki sa kabuuan.',
     },
+    settings: {
+      only_you: 'Ikaw lang',
+    },
     own_spending: {
-      row: 'Ibahagi ang sarili kong gastos',
-      info: 'Ang sarili mong gastos ay ang binayaran mo na walang ibang kasali. I-off ito para manatiling pribado: makikita mo pa rin dito, pero hindi ng iba, at hindi ito kasama sa mga kabuuan nila. Hindi nagbabago kung sino ang may utang kanino. Kailangan ng iba ang pinakabagong bersyon ng app.',
+      row: 'Itago ang sarili kong gastos',
+      info: 'Ang sarili mong gastos ay ang binayaran mo na walang ibang kasali. I-on ito para itago: makikita mo pa rin dito, pero hindi ng iba, at hindi ito kasama sa mga kabuuan nila. Hindi nagbabago kung sino ang may utang kanino.',
     },
     rates: {
       title: 'Mga exchange rate',

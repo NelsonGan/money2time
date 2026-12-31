@@ -3707,7 +3707,6 @@ const nl = {
     active_badge: 'Actief',
     synced_badge: 'Groep',
     change_cover: 'Omslag wijzigen',
-    edit_details_title: 'Reis bewerken',
     start_date: 'Startdatum',
     end_date: 'Einddatum',
     dates_optional: 'Datums (optioneel)',
@@ -3752,10 +3751,6 @@ const nl = {
     delete_title: 'Album verwijderen?',
     delete_body:
       'Je transacties blijven bewaard en gaan terug naar hun eigen categorieën. Wil je het album houden zoals het is, archiveer het dan.',
-    delete_body_member:
-      'Je verlaat de groep en die wordt van deze telefoon verwijderd. Je transacties blijven bewaard onder je eigen categorieën, en de anderen houden de groep en de rekeningen. Wat er op de rekeningen nog openstaat, verdwijnt uit Saldi. Wil je erin blijven, archiveer de groep dan.',
-    delete_body_owner:
-      'Daarmee stopt het ook voor iedereen: de anderen houden het onder Gearchiveerd zoals het nu is, en niemand kan de rekeningen nog wijzigen. Je transacties blijven bewaard onder je eigen categorieën. Wat er op de rekeningen nog openstaat, verdwijnt uit Saldi. Wil je het laten doorgaan, archiveer het dan.',
     delete_body_ended:
       'Hij wordt van deze telefoon verwijderd, en je transacties gaan terug naar hun eigen categorieën. De anderen houden de groep. Wat er op de rekeningen nog openstaat, verdwijnt uit Saldi.',
     cover_permission_title: "Toegang tot foto's nodig",
@@ -3803,9 +3798,6 @@ const nl = {
         'Verdeel een reis met vrienden. Iedereen voegt rekeningen toe en ziet wie wie wat schuldig is.',
       sign_in: 'Log in om een groep te maken.',
       delete_title: 'Groep verwijderen?',
-      delete_body:
-        'Je transacties blijven bewaard en gaan terug naar hun eigen categorieën. Wil je de groep houden zoals die is, archiveer hem dan.',
-      deleting: 'Groep verwijderen…',
     },
     archive: {
       action: 'Archiveren',
@@ -3844,9 +3836,12 @@ const nl = {
       row: 'Groepsschulden vereenvoudigen',
       info: 'Voegt schulden in de groep samen, zodat er minder betalingen nodig zijn. Niemand betaalt of krijgt in totaal meer.',
     },
+    settings: {
+      only_you: 'Alleen jij',
+    },
     own_spending: {
-      row: 'Mijn eigen uitgaven delen',
-      info: 'Eigen uitgaven heb je zelf betaald zonder dat iemand anders meedoet. Zet dit uit om ze privé te houden: jij ziet ze hier nog, de anderen niet, en hun totalen tellen ze niet mee. Wie wat aan wie schuldig is, blijft gelijk. De anderen hebben de nieuwste versie van de app nodig.',
+      row: 'Mijn eigen uitgaven verbergen',
+      info: 'Eigen uitgaven heb je zelf betaald zonder dat iemand anders meedoet. Zet dit aan om ze te verbergen: jij ziet ze hier nog, de anderen niet, en hun totalen tellen ze niet mee. Wie wat aan wie schuldig is, blijft gelijk.',
     },
     rates: {
       title: 'Wisselkoersen',

@@ -3650,7 +3650,6 @@ const vi = {
     active_badge: 'Đang hoạt động',
     synced_badge: 'Nhóm',
     change_cover: 'Đổi ảnh bìa',
-    edit_details_title: 'Sửa chuyến đi',
     start_date: 'Ngày bắt đầu',
     end_date: 'Ngày kết thúc',
     dates_optional: 'Ngày (tùy chọn)',
@@ -3694,10 +3693,6 @@ const vi = {
     delete_title: 'Xóa album?',
     delete_body:
       'Giao dịch của bạn được giữ lại và trở về danh mục của chúng. Để giữ nguyên album, hãy lưu trữ thay vì xóa.',
-    delete_body_member:
-      'Bạn sẽ rời nhóm và nhóm bị xóa khỏi điện thoại này. Giao dịch của bạn được giữ lại trong danh mục của bạn, còn những người khác giữ nhóm và các hóa đơn. Khoản còn nợ trên các hóa đơn sẽ bị xóa khỏi Công nợ. Để ở lại, hãy lưu trữ thay vì xóa.',
-    delete_body_owner:
-      'Album cũng kết thúc với mọi người: những người khác giữ album trong mục Đã lưu trữ như hiện tại, và không ai sửa được hóa đơn nữa. Giao dịch của bạn được giữ lại trong danh mục của bạn. Khoản còn nợ trên các hóa đơn sẽ bị xóa khỏi Công nợ. Để album tiếp tục, hãy lưu trữ thay vì xóa.',
     delete_body_ended:
       'Nhóm bị xóa khỏi điện thoại này, và giao dịch của bạn trở về danh mục của chúng. Những người khác vẫn giữ nhóm. Khoản còn nợ trên các hóa đơn sẽ bị xóa khỏi Công nợ.',
     cover_permission_title: 'Cần quyền truy cập ảnh',
@@ -3744,9 +3739,6 @@ const vi = {
       empty_message: 'Chia chi phí chuyến đi với bạn bè. Ai cũng thêm hóa đơn và thấy ai nợ ai.',
       sign_in: 'Đăng nhập để tạo nhóm.',
       delete_title: 'Xóa nhóm?',
-      delete_body:
-        'Giao dịch của bạn được giữ lại và trở về danh mục của chúng. Để giữ nguyên nhóm, hãy lưu trữ thay vì xóa.',
-      deleting: 'Đang xóa nhóm…',
     },
     archive: {
       action: 'Lưu trữ',
@@ -3785,9 +3777,12 @@ const vi = {
       row: 'Đơn giản hóa nợ nhóm',
       info: 'Gộp các khoản nợ trong nhóm để phải trả ít lần hơn. Tổng số mỗi người trả hoặc nhận vẫn như cũ.',
     },
+    settings: {
+      only_you: 'Chỉ mình bạn',
+    },
     own_spending: {
-      row: 'Chia sẻ chi tiêu riêng của tôi',
-      info: 'Chi tiêu riêng là khoản bạn đã trả mà không có ai khác tham gia. Tắt để giữ riêng tư: bạn vẫn thấy ở đây, nhưng người khác thì không, và tổng của họ không tính khoản này. Ai nợ ai vẫn không đổi. Người khác cần phiên bản mới nhất của ứng dụng.',
+      row: 'Ẩn chi tiêu riêng của tôi',
+      info: 'Chi tiêu riêng là khoản bạn đã trả mà không có ai khác tham gia. Bật để ẩn: bạn vẫn thấy ở đây, nhưng người khác thì không, và tổng của họ không tính khoản này. Ai nợ ai vẫn không đổi.',
     },
     rates: {
       title: 'Tỷ giá',

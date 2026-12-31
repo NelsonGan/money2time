@@ -35,7 +35,7 @@ export const albumApply: ApplyModule = {
         });
         return;
       case 'update':
-        // EditAlbumDetailsScreen with the location untouched.
+        // AlbumSettingsScreen with the location untouched.
         app.updateAlbum(p.id!, {
           name: p.name ?? '',
           startDate: p.startDate ?? null,

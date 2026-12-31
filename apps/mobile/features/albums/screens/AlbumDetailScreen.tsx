@@ -928,7 +928,7 @@ export function AlbumDetailScreen({
   // An album is deleted from its Edit page, away from the selection's own
   // delete (which only takes entries out). One no longer shared has no Edit
   // page: it is deleted from here.
-  const { requestDelete: handleDelete } = useDeleteAlbum(albumId, onDeleted);
+  const handleDelete = useDeleteAlbum(albumId, onDeleted);
 
   const changeCover = useCallback(async () => {
     void triggerHaptic('selection');
@@ -1638,7 +1638,7 @@ export function AlbumDetailScreen({
                         void triggerHaptic('selection');
                         onEditDetails(albumId);
                       },
-                      I18n.t('albums.edit_details_title'),
+                      I18n.t('settings.title'),
                       <Pencil size={17} color={themeColors.textMuted} />,
                     )}
                 {addsExisting
@@ -1937,7 +1937,7 @@ export function AlbumDetailScreen({
                   void triggerHaptic('selection');
                   onEditDetails(albumId);
                 }}
-                accessibilityLabel={I18n.t('albums.edit_details_title')}
+                accessibilityLabel={I18n.t('settings.title')}
                 floatingStyle={floatingChromeStyle}
                 solidStyle={solidHeaderStyle}
                 renderIcon={(overPhoto) => (

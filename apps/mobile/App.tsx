@@ -84,10 +84,9 @@ import {
   AlbumCategoriesScreen,
   AlbumCategoryEditorScreen,
   AlbumDetailScreen,
-  AlbumPeopleScreen,
+  AlbumSettingsScreen,
   AlbumsScreen,
   CreateAlbumScreen,
-  EditAlbumDetailsScreen,
   EditAlbumTransactionsScreen,
 } from '~/features/albums/screens';
 import { checkApplePayTap, recordApplePayTap } from '~/features/autoLog/applePayTaps';
@@ -2831,8 +2830,12 @@ function AlbumDetailRouteScreen({ route, navigation }: RootStackRouteProps<'Albu
       onClose={() => navigation.goBack()}
       onDeleted={() => navigation.goBack()}
       onAddTransactions={(albumId) => navigation.navigate('AddAlbumTransactions', { albumId })}
-      onEditDetails={(albumId) => navigation.navigate('EditAlbumDetails', { albumId })}
-      onOpenPeople={(albumId) => navigation.navigate('AlbumPeople', { albumId })}
+      onEditDetails={(albumId) => navigation.navigate('AlbumSettings', { albumId })}
+      onOpenPeople={(albumId) => {
+        // The same page, at its people.
+        setSettingToShow(String(I18n.t('albums.people.title')));
+        navigation.navigate('AlbumSettings', { albumId });
+      }}
       onAddExpense={(albumId) =>
         // Back on the album afterwards, where the new bill shows.
         navigation.navigate('AddTransactionDetailed', {
@@ -2849,16 +2852,6 @@ function AlbumDetailRouteScreen({ route, navigation }: RootStackRouteProps<'Albu
         })
       }
       onOpenBreakdown={(payload) => navigation.navigate('InsightsDrilldown', payload)}
-    />
-  );
-}
-
-function AlbumPeopleRouteScreen({ route, navigation }: RootStackRouteProps<'AlbumPeople'>) {
-  return (
-    <AlbumPeopleScreen
-      albumId={route.params.albumId}
-      onBack={() => navigation.goBack()}
-      onOpenFriendGroups={() => navigation.navigate('FriendGroups')}
     />
   );
 }
@@ -2880,14 +2873,18 @@ function FriendGroupEditorRouteScreen({
   return <FriendGroupEditorScreen presetId={route.params?.presetId} onBack={onBack} />;
 }
 
-function EditAlbumDetailsRouteScreen({
-  route,
-  navigation,
-}: RootStackRouteProps<'EditAlbumDetails'>) {
+function AlbumSettingsRouteScreen({ route, navigation }: RootStackRouteProps<'AlbumSettings'>) {
   return (
-    <EditAlbumDetailsScreen
+    <AlbumSettingsScreen
       albumId={route.params.albumId}
-      onClose={() => navigation.goBack()}
+      onBack={() => navigation.goBack()}
+      onGone={() => {
+        // It can end from afar, with another page open over this one.
+        const { routes } = navigation.getState();
+        const index = routes.findIndex((item) => item.key === route.key);
+        if (index > 0) navigation.pop(routes.length - index);
+      }}
+      onOpenFriendGroups={() => navigation.navigate('FriendGroups')}
       onOpenIconPicker={(session) => {
         setPendingCategoryIconPicker(session);
         navigation.navigate('CategoryIconPicker');
@@ -3984,8 +3981,7 @@ function AppContent() {
               name="AddAlbumTransactions"
               component={AddAlbumTransactionsRouteScreen}
             />
-            <RootStack.Screen name="EditAlbumDetails" component={EditAlbumDetailsRouteScreen} />
-            <RootStack.Screen name="AlbumPeople" component={AlbumPeopleRouteScreen} />
+            <RootStack.Screen name="AlbumSettings" component={AlbumSettingsRouteScreen} />
             <RootStack.Screen name="FriendGroups" component={FriendGroupsRouteScreen} />
             <RootStack.Screen name="FriendGroupEditor" component={FriendGroupEditorRouteScreen} />
             <RootStack.Screen name="AlbumCategories" component={AlbumCategoriesRouteScreen} />

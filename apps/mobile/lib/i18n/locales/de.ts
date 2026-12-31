@@ -3719,7 +3719,6 @@ const de = {
     active_badge: 'Aktiv',
     synced_badge: 'Gruppe',
     change_cover: 'Titelbild ändern',
-    edit_details_title: 'Reise bearbeiten',
     start_date: 'Startdatum',
     end_date: 'Enddatum',
     dates_optional: 'Daten (optional)',
@@ -3765,10 +3764,6 @@ const de = {
     delete_title: 'Album löschen?',
     delete_body:
       'Deine Transaktionen bleiben erhalten und kommen zurück in ihre eigenen Kategorien. Um das Album so zu behalten, wie es ist, archiviere es stattdessen.',
-    delete_body_member:
-      'Du verlässt die Gruppe, und sie wird von diesem Telefon gelöscht. Deine Transaktionen bleiben in deinen eigenen Kategorien erhalten, und die anderen behalten die Gruppe und ihre Rechnungen. Was auf den Rechnungen noch offen ist, verschwindet aus den Salden. Um dabeizubleiben, archiviere sie stattdessen.',
-    delete_body_owner:
-      'Damit endet es auch für alle: Die anderen behalten es unter „Archiviert“, so wie es jetzt ist, und niemand kann seine Rechnungen ändern. Deine Transaktionen bleiben in deinen eigenen Kategorien erhalten. Was auf den Rechnungen noch offen ist, verschwindet aus den Salden. Damit es weitergeht, archiviere es stattdessen.',
     delete_body_ended:
       'Sie wird von diesem Telefon gelöscht, und deine Transaktionen kommen zurück in ihre eigenen Kategorien. Die anderen behalten die Gruppe. Was auf den Rechnungen noch offen ist, verschwindet aus den Salden.',
     cover_permission_title: 'Fotozugriff erforderlich',
@@ -3816,9 +3811,6 @@ const de = {
         'Teile eine Reise mit Freunden auf. Alle fügen Rechnungen hinzu und sehen, wer wem etwas schuldet.',
       sign_in: 'Melde dich an, um eine Gruppe zu erstellen.',
       delete_title: 'Gruppe löschen?',
-      delete_body:
-        'Deine Transaktionen bleiben erhalten und kommen zurück in ihre eigenen Kategorien. Um die Gruppe so zu behalten, wie sie ist, archiviere sie stattdessen.',
-      deleting: 'Gruppe wird gelöscht…',
     },
     archive: {
       action: 'Archivieren',
@@ -3857,9 +3849,12 @@ const de = {
       row: 'Gruppenschulden vereinfachen',
       info: 'Fasst Schulden in der Gruppe zusammen, damit weniger Zahlungen nötig sind. Insgesamt zahlt oder bekommt niemand mehr.',
     },
+    settings: {
+      only_you: 'Nur du',
+    },
     own_spending: {
-      row: 'Eigene Ausgaben teilen',
-      info: 'Eigene Ausgaben hast du bezahlt, ohne dass jemand anderes beteiligt ist. Schalte dies aus, um sie privat zu halten: Du siehst sie hier weiterhin, die anderen nicht, und in deren Summen fehlen sie. Wer wem etwas schuldet, bleibt gleich. Die anderen brauchen die neueste Version der App.',
+      row: 'Eigene Ausgaben ausblenden',
+      info: 'Eigene Ausgaben hast du bezahlt, ohne dass jemand anderes beteiligt ist. Schalte dies ein, um sie auszublenden: Du siehst sie hier weiterhin, die anderen nicht, und in deren Summen fehlen sie. Wer wem etwas schuldet, bleibt gleich.',
     },
     rates: {
       title: 'Wechselkurse',

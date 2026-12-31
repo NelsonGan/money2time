@@ -3691,7 +3691,6 @@ const pt = {
     active_badge: 'Ativo',
     synced_badge: 'Grupo',
     change_cover: 'Alterar capa',
-    edit_details_title: 'Editar viagem',
     start_date: 'Data de início',
     end_date: 'Data de término',
     dates_optional: 'Datas (opcional)',
@@ -3735,10 +3734,6 @@ const pt = {
     delete_title: 'Excluir álbum?',
     delete_body:
       'Suas transações são mantidas e voltam para as próprias categorias. Para manter o álbum como está, arquive-o.',
-    delete_body_member:
-      'Você sai do grupo e ele é excluído deste celular. Suas transações são mantidas nas suas próprias categorias, e os outros mantêm o grupo e as contas. O que ainda se deve nas contas é removido de Saldos. Para continuar nele, arquive-o.',
-    delete_body_owner:
-      'Isso também encerra o álbum para todos: os outros o mantêm em Arquivados como está agora, e ninguém pode alterar as contas. Suas transações são mantidas nas suas próprias categorias. O que ainda se deve nas contas é removido de Saldos. Para que continue, arquive-o.',
     delete_body_ended:
       'Ele é excluído deste celular, e suas transações voltam para as próprias categorias. Os outros mantêm o grupo. O que ainda se deve nas contas é removido de Saldos.',
     cover_permission_title: 'Acesso a fotos necessário',
@@ -3785,9 +3780,6 @@ const pt = {
         'Divida uma viagem com amigos. Todos adicionam contas e veem quem deve a quem.',
       sign_in: 'Entre para criar um grupo.',
       delete_title: 'Excluir grupo?',
-      delete_body:
-        'Suas transações são mantidas e voltam para as próprias categorias. Para manter o grupo como está, arquive-o.',
-      deleting: 'Excluindo grupo…',
     },
     archive: {
       action: 'Arquivar',
@@ -3826,9 +3818,12 @@ const pt = {
       row: 'Simplificar dívidas do grupo',
       info: 'Junta as dívidas do grupo para que haja menos pagamentos a fazer. Ninguém paga nem recebe mais no total.',
     },
+    settings: {
+      only_you: 'Só você',
+    },
     own_spending: {
-      row: 'Compartilhar meus próprios gastos',
-      info: 'Seus próprios gastos são os que você pagou sem mais ninguém na divisão. Desative para mantê-los privados: você ainda os vê aqui, mas os outros não, e os totais deles não os incluem. Quem deve a quem não muda. Os outros precisam da versão mais recente do app.',
+      row: 'Ocultar meus próprios gastos',
+      info: 'Seus próprios gastos são os que você pagou sem mais ninguém na divisão. Ative para ocultá-los: você ainda os vê aqui, mas os outros não, e os totais deles não os incluem. Quem deve a quem não muda.',
     },
     rates: {
       title: 'Taxas de câmbio',

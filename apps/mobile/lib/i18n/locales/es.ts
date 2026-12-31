@@ -3692,7 +3692,6 @@ const es = {
     active_badge: 'Activo',
     synced_badge: 'Grupo',
     change_cover: 'Cambiar portada',
-    edit_details_title: 'Editar viaje',
     start_date: 'Fecha de inicio',
     end_date: 'Fecha de fin',
     dates_optional: 'Fechas (opcional)',
@@ -3736,10 +3735,6 @@ const es = {
     delete_title: '¿Eliminar álbum?',
     delete_body:
       'Tus transacciones se conservan y vuelven a sus propias categorías. Para conservar el álbum tal como está, archívalo en su lugar.',
-    delete_body_member:
-      'Sales del grupo y se elimina de este teléfono. Tus transacciones se conservan en tus propias categorías, y los demás conservan el grupo y sus cuentas. Lo que aún se debe en sus cuentas se borra de Saldos. Para seguir en él, archívalo en su lugar.',
-    delete_body_owner:
-      'Esto también lo termina para todos: los demás lo conservan en Archivados tal como está ahora, y nadie puede cambiar sus cuentas. Tus transacciones se conservan en tus propias categorías. Lo que aún se debe en sus cuentas se borra de Saldos. Para que siga, archívalo en su lugar.',
     delete_body_ended:
       'Se elimina de este teléfono y tus transacciones vuelven a sus propias categorías. Los demás conservan el grupo. Lo que aún se debe en sus cuentas se borra de Saldos.',
     cover_permission_title: 'Se necesita acceso a fotos',
@@ -3786,9 +3781,6 @@ const es = {
       empty_message: 'Divide un viaje con amigos. Todos añaden gastos y ven quién debe a quién.',
       sign_in: 'Inicia sesión para crear un grupo.',
       delete_title: '¿Eliminar grupo?',
-      delete_body:
-        'Tus transacciones se conservan y vuelven a sus propias categorías. Para conservar el grupo tal como está, archívalo en su lugar.',
-      deleting: 'Eliminando grupo…',
     },
     archive: {
       action: 'Archivar',
@@ -3827,9 +3819,12 @@ const es = {
       row: 'Simplificar deudas del grupo',
       info: 'Combina las deudas del grupo para que haya menos pagos que hacer. Nadie paga ni recibe más en total.',
     },
+    settings: {
+      only_you: 'Solo tú',
+    },
     own_spending: {
-      row: 'Compartir mis gastos propios',
-      info: 'Tus gastos propios son los que pagaste sin que participe nadie más. Desactívalo para que sean privados: tú los sigues viendo aquí, pero los demás no, y sus totales no los incluyen. Quién debe a quién no cambia. Los demás necesitan la última versión de la app.',
+      row: 'Ocultar mis gastos propios',
+      info: 'Tus gastos propios son los que pagaste sin que participe nadie más. Actívalo para ocultarlos: tú los sigues viendo aquí, pero los demás no, y sus totales no los incluyen. Quién debe a quién no cambia.',
     },
     rates: {
       title: 'Tipos de cambio',

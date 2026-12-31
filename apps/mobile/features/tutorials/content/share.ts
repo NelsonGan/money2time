@@ -134,7 +134,7 @@ export const SHARE_TUTORIALS: Tutorial[] = [
       {
         image: 'split-a-trip-6',
         title: 'Create it and invite them',
-        body: 'Sign in, name the group, and share the invite link from People. Friends join in the app or at group.money2time.com. Split costs in a group shows the rest.',
+        body: 'Sign in, name the group, and share the invite link from Settings, under People. Friends join in the app or at group.money2time.com. Split costs in a group shows the rest.',
       },
     ],
   },
@@ -198,7 +198,7 @@ export const SHARE_TUTORIALS: Tutorial[] = [
       {
         image: 'split-costs-in-a-group-8',
         title: 'Simplify, leave or end it',
-        body: 'People turns Simplify group debts on or off for everyone. It is also where you leave the group, or end it if you started it: settle up first, as your copy stops updating.',
+        body: 'Tap the faces on the cover for People, in the group\u2019s Settings. It turns Simplify group debts on or off for everyone. It is also where you leave the group, or end it if you started it: settle up first, as your copy stops updating.',
       },
       {
         image: 'split-costs-in-a-group-9',

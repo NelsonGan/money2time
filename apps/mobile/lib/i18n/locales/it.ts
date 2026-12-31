@@ -3689,7 +3689,6 @@ const it = {
     active_badge: 'Attivo',
     synced_badge: 'Gruppo',
     change_cover: 'Cambia copertina',
-    edit_details_title: 'Modifica viaggio',
     start_date: 'Data di inizio',
     end_date: 'Data di fine',
     dates_optional: 'Date (facoltative)',
@@ -3734,10 +3733,6 @@ const it = {
     delete_title: "Eliminare l'album?",
     delete_body:
       'Le tue transazioni restano e tornano nelle loro categorie. Per tenere l’album così com’è, archivialo invece.',
-    delete_body_member:
-      'Esci dal gruppo e viene eliminato da questo telefono. Le tue transazioni restano, nelle tue categorie, e gli altri tengono il gruppo e le sue spese. Quanto resta da pagare sulle sue spese sparisce dai Saldi. Per restarci, archivialo invece.',
-    delete_body_owner:
-      'L’album finisce anche per tutti: gli altri lo tengono in Archiviati così com’è ora, e nessuno può più modificarne le spese. Le tue transazioni restano, nelle tue categorie. Quanto resta da pagare sulle sue spese sparisce dai Saldi. Per farlo continuare, archivialo invece.',
     delete_body_ended:
       'Viene eliminato da questo telefono e le tue transazioni tornano nelle loro categorie. Gli altri tengono il gruppo. Quanto resta da pagare sulle sue spese sparisce dai Saldi.',
     cover_permission_title: 'Accesso alle foto necessario',
@@ -3785,9 +3780,6 @@ const it = {
         'Dividi un viaggio con gli amici. Tutti aggiungono spese e vedono chi deve a chi.',
       sign_in: 'Accedi per creare un gruppo.',
       delete_title: 'Eliminare il gruppo?',
-      delete_body:
-        'Le tue transazioni restano e tornano nelle loro categorie. Per tenere il gruppo così com’è, archivialo invece.',
-      deleting: 'Eliminazione del gruppo…',
     },
     archive: {
       action: 'Archivia',
@@ -3826,9 +3818,12 @@ const it = {
       row: 'Semplifica i debiti del gruppo',
       info: 'Unisce i debiti del gruppo così ci sono meno pagamenti da fare. Nessuno paga o riceve di più in totale.',
     },
+    settings: {
+      only_you: 'Solo tu',
+    },
     own_spending: {
-      row: 'Condividi le mie spese personali',
-      info: 'Le tue spese personali sono quelle che hai pagato senza coinvolgere nessun altro. Disattiva per tenerle private: tu le vedi ancora qui, gli altri no, e i loro totali non le contano. Chi deve a chi non cambia. Gli altri devono avere l’ultima versione dell’app.',
+      row: 'Nascondi le mie spese personali',
+      info: 'Le tue spese personali sono quelle che hai pagato senza coinvolgere nessun altro. Attiva per nasconderle: tu le vedi ancora qui, gli altri no, e i loro totali non le contano. Chi deve a chi non cambia.',
     },
     rates: {
       title: 'Tassi di cambio',

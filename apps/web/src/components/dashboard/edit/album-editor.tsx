@@ -18,7 +18,7 @@ import { OptionMenu } from "../dropdown";
 import { OrderSheet } from "./order-sheet";
 
 /*
- * The app's albums (trips) on the web: CreateAlbumScreen, EditAlbumDetailsScreen,
+ * The app's albums (trips) on the web: CreateAlbumScreen, AlbumSettingsScreen,
  * the month-by-month "Add transactions" picker and the album's delete. Cover
  * photos and places stay in the app: the web has no photo upload and no offline
  * place search, so a new album gets neither and an edit keeps both. The app's
@@ -95,7 +95,7 @@ function ReloadableAlbum({ trip, children }: { trip: Trip | null; children: (tri
 
 /**
  * A new album (CreateAlbumScreen: name, optional dates, transactions) or an
- * album's details (EditAlbumDetailsScreen: name and dates). `trip` null means
+ * album's details (AlbumSettingsScreen: name and dates). `trip` null means
  * a new one.
  */
 export function AlbumEditor({ trip, onClose }: { trip: Trip | null; onClose: () => void }) {

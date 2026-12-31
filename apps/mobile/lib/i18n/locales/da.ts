@@ -3676,7 +3676,6 @@ const da = {
     active_badge: 'Aktiv',
     synced_badge: 'Gruppe',
     change_cover: 'Skift forsidebillede',
-    edit_details_title: 'Rediger rejse',
     start_date: 'Startdato',
     end_date: 'Slutdato',
     dates_optional: 'Datoer (valgfrit)',
@@ -3720,10 +3719,6 @@ const da = {
     delete_title: 'Slet album?',
     delete_body:
       'Dine transaktioner bevares og kommer tilbage under deres egne kategorier. Arkivér albummet i stedet, hvis du vil beholde det, som det er.',
-    delete_body_member:
-      'Du forlader gruppen, og den slettes fra denne telefon. Dine transaktioner bevares under dine egne kategorier, og de andre beholder gruppen og regningerne. Det, der stadig skyldes på regningerne, ryddes fra Mellemværender. Arkivér den i stedet, hvis du vil blive i den.',
-    delete_body_owner:
-      'Det afslutter også albummet for alle: De andre beholder det under Arkiveret, som det er nu, og ingen kan ændre regningerne. Dine transaktioner bevares under dine egne kategorier. Det, der stadig skyldes på regningerne, ryddes fra Mellemværender. Arkivér det i stedet, hvis det skal fortsætte.',
     delete_body_ended:
       'Den slettes fra denne telefon, og dine transaktioner kommer tilbage under deres egne kategorier. De andre beholder gruppen. Det, der stadig skyldes på regningerne, ryddes fra Mellemværender.',
     cover_permission_title: 'Adgang til fotos kræves',
@@ -3770,9 +3765,6 @@ const da = {
         'Del en rejse med venner. Alle tilføjer regninger og ser, hvem der skylder hvem.',
       sign_in: 'Log ind for at oprette en gruppe.',
       delete_title: 'Slet gruppe?',
-      delete_body:
-        'Dine transaktioner bevares og kommer tilbage under deres egne kategorier. Arkivér gruppen i stedet, hvis du vil beholde den, som den er.',
-      deleting: 'Sletter gruppe…',
     },
     archive: {
       action: 'Arkivér',
@@ -3811,9 +3803,12 @@ const da = {
       row: 'Forenkl gruppens gæld',
       info: 'Samler gælden i gruppen, så der skal laves færre betalinger. Ingen betaler mere eller får mere tilbage i alt.',
     },
+    settings: {
+      only_you: 'Kun dig',
+    },
     own_spending: {
-      row: 'Del mine egne udgifter',
-      info: 'Dine egne udgifter er dem, du har betalt, hvor ingen andre er med. Slå fra for at holde dem private: Du ser dem stadig her, men de andre gør ikke, og deres totaler udelader dem. Hvem der skylder hvem, er det samme. De andre skal have den nyeste version af appen.',
+      row: 'Skjul mine egne udgifter',
+      info: 'Dine egne udgifter er dem, du har betalt, hvor ingen andre er med. Slå til for at skjule dem: Du ser dem stadig her, men de andre gør ikke, og deres totaler udelader dem. Hvem der skylder hvem, er det samme.',
     },
     rates: {
       title: 'Valutakurser',

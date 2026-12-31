@@ -1,4 +1,4 @@
-import { Plus, X } from 'lucide-react-native';
+import { Pencil, Plus, X } from 'lucide-react-native';
 import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -40,6 +40,10 @@ interface SplitWithCardProps {
   onRenameDraftChange?: (draft: { id: string; name: string } | null) => void;
   /** The name typed into the add row and not yet added, for the same reason. */
   onAddDraftChange?: (name: string) => void;
+  /** Rows of a SettingsRowGroup, under its others, instead of a card of their own. */
+  inGroup?: boolean;
+  /** A last row under the people, such as the invite link. */
+  footer?: React.ReactNode;
 }
 
 export interface SplitWithCardHandle {
@@ -54,7 +58,17 @@ export interface SplitWithCardHandle {
  */
 export const SplitWithCard = forwardRef<SplitWithCardHandle, SplitWithCardProps>(
   function SplitWithCardImpl(
-    { rows, canAdd = false, onAdd, onRename, onRemove, onRenameDraftChange, onAddDraftChange },
+    {
+      rows,
+      canAdd = false,
+      onAdd,
+      onRename,
+      onRemove,
+      onRenameDraftChange,
+      onAddDraftChange,
+      footer,
+      inGroup = false,
+    },
     ref,
   ) {
     const colors = useThemeColors();
@@ -98,14 +112,14 @@ export const SplitWithCard = forwardRef<SplitWithCardHandle, SplitWithCardProps>
       if (name && name !== current) onRename(active.id, name);
     };
 
-    return (
-      <Card className="overflow-hidden p-0">
+    const content = (
+      <>
         {rows.map((row, index) => {
           const editing = renaming !== null && renaming.id === row.id;
           return (
             <View
               key={row.id ?? 'me'}
-              className={`flex-row items-center gap-3 px-4 py-3 ${index > 0 ? 'border-t border-border/15' : ''}`}
+              className={`flex-row items-center gap-3 px-4 py-3 ${index > 0 || inGroup ? 'border-t border-border/15' : ''}`}
             >
               <PersonAvatar
                 name={row.name}
@@ -145,6 +159,17 @@ export const SplitWithCard = forwardRef<SplitWithCardHandle, SplitWithCardProps>
                   ) : null}
                 </Pressable>
               )}
+              {row.id && row.renamable && !row.removable && !editing ? (
+                <Pressable
+                  onPress={() => row.id && setRenaming({ id: row.id, name: row.name })}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${I18n.t('common.edit')} ${row.name}`}
+                  hitSlop={8}
+                  className="h-8 w-8 items-center justify-center active:opacity-70"
+                >
+                  <Pencil size={16} color={colors.textMuted} />
+                </Pressable>
+              ) : null}
               {row.removable && !editing ? (
                 <Pressable
                   onPress={() => {
@@ -196,7 +221,13 @@ export const SplitWithCard = forwardRef<SplitWithCardHandle, SplitWithCardProps>
             ) : null}
           </View>
         ) : null}
-      </Card>
+        {footer}
+      </>
+    );
+    return inGroup ? (
+      <View className="-mx-4">{content}</View>
+    ) : (
+      <Card className="overflow-hidden p-0">{content}</Card>
     );
   },
 );

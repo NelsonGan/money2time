@@ -2672,7 +2672,7 @@ export const topics: Topic[] = [
       'Make one from Friend groups (New group), or tap Save group on the Split page to save the people already on the bill.',
       'Each group needs a name and at least one person, and holds up to 20 people. Group names must be unique.',
       'On the Split page, long press a saved group to delete it. Deleting a group does not change any existing split bills.',
-      "On an album's People page, Quick add from groups adds a saved group to the album.",
+      "In an album's Settings > People, Quick add from groups adds a saved group to the album.",
       `Free plan: ${limits.FREE_MAX_FRIEND_GROUPS} friend groups. Pro has no limit.`,
     ],
     tutorials: ['settle-up', 'split-a-bill'],
@@ -2847,9 +2847,9 @@ export const topics: Topic[] = [
     ],
     facts: [
       `Free plan: ${limits.FREE_MAX_ALBUMS} albums. Albums and groups both count, but only the ones not archived. Pro has no limit.`,
-      'Archive an album to keep it as it is and move it to the Archived section; it frees a place for a new one. Unarchive brings it back.',
+      'Archive an album or group in its Settings to keep it as it is and move it to the Archived section, for you alone; it frees a place for a new one. Unarchive brings it back.',
       'Delete album keeps your transactions; they just go back under their own categories.',
-      'Deleting a group you joined makes you leave it; deleting a group you started ends it for everyone, who keep it in Archived as it was.',
+      'A group is ended (if you started it) or left (if you joined it) in its Settings first. It then sits in Archived, and the bin on its page deletes it from your phone.',
       'Drag albums to reorder them on the list.',
     ],
     tutorials: ['albums'],
@@ -2886,7 +2886,7 @@ export const topics: Topic[] = [
   {
     id: 'album-icon-dates-place',
     title: 'Album cover, icon, dates and place',
-    where: 'Albums tab > open an album > Edit trip (pencil)',
+    where: 'Albums tab > open an album > Settings (pencil)',
     keywords: [
       'album photo',
       'album emoji',
@@ -2899,14 +2899,14 @@ export const topics: Topic[] = [
       'Each album has a name, an optional cover photo, an icon or any emoji, optional start and end dates, and an optional place.',
       "Picking a place gives the album its country's flag as its icon, unless you chose another icon.",
       'The icon marks the album on its card and in your spending breakdowns. Uploading your own image as the icon is part of Pro.',
-      "Change these later with the pencil (Edit trip) on the album's page; Change cover swaps the photo.",
+      "Change these later in Settings (the pencil on the album's page); Change cover swaps the photo.",
     ],
     tutorials: ['albums'],
   },
   {
     id: 'album-people-offline',
     title: 'Split an album with people (no invite needed)',
-    where: 'Albums tab > open an album > People',
+    where: 'Albums tab > open an album > Settings > People',
     keywords: ['split with', 'trip people', 'album members', 'offline split', 'friends on trip'],
     facts: [
       'Split with on a regular album adds the people on the trip. New expenses in that album start split with them.',
@@ -2971,7 +2971,7 @@ export const topics: Topic[] = [
   {
     id: 'groups-invite-and-members',
     title: 'Invite, remove or leave people in a group',
-    where: 'Albums tab > Groups > open a group > People',
+    where: 'Albums tab > Groups > open a group > Settings > People',
     keywords: [
       'invite link',
       'share link',
@@ -2983,7 +2983,7 @@ export const topics: Topic[] = [
       'expired link',
     ],
     facts: [
-      'Only the person who started the group can share the invite link, from People. Copy or share it.',
+      'Only the person who started the group can share the invite link, from Settings > People. Copy or share it.',
       'An invite link works for 24 hours and anyone with it can join. New link stops the old one at once.',
       'Up to 20 people besides the owner can be in a group.',
       "The owner can remove someone; they stop getting the group's bills, and the bills they are on stay.",
@@ -2995,7 +2995,7 @@ export const topics: Topic[] = [
   {
     id: 'groups-currencies-rates',
     title: 'Foreign currencies and exchange rates in a group',
-    where: 'Albums tab > Groups > open a group > Edit trip (pencil) > Exchange rates',
+    where: 'Albums tab > Groups > open a group > Settings (pencil) > Exchange rates',
     keywords: [
       'foreign currency',
       'multi currency trip',
@@ -3022,7 +3022,7 @@ export const topics: Topic[] = [
   {
     id: 'groups-categories',
     title: 'Group categories',
-    where: 'Albums tab > Groups > open a group > Edit trip (pencil) > Categories',
+    where: 'Albums tab > Groups > open a group > Settings (pencil) > Categories',
     keywords: [
       'group category',
       'rename category in group',
@@ -3039,7 +3039,7 @@ export const topics: Topic[] = [
   {
     id: 'groups-private-spending',
     title: 'Keep my own spending private in a group',
-    where: 'Albums tab > Groups > open a group > People > Share my own spending',
+    where: 'Albums tab > Groups > open a group > Settings > People > Hide my own spending',
     keywords: [
       'own spending',
       'private',
@@ -3050,11 +3050,11 @@ export const topics: Topic[] = [
       'who can see my bills',
     ],
     facts: [
-      'Share my own spending is on by default. Turned off, the bills you paid with nobody else on them are private: you still see them in the group and in your totals, the other members do not see them in the list, Insights, totals or activity log.',
+      'Hide my own spending is off by default. Turned on, the bills you paid with nobody else on them are private: you still see them in the group and in your totals, the other members do not see them in the list, Insights, totals or activity log.',
       'So one group can hold both the shared bills and your personal spending on a trip.',
       'Each member chooses for themselves, per group, in the app or at group.money2time.com. The others are not told. It covers bills added before too.',
       'A bill with anyone else on it always shows, and who owes whom never changes.',
-      'Members on an app version from before this setting still see those bills until they update. The bills are hidden on their screens, not kept off their phones.',
+      'The bills are hidden on their screens, not kept off their phones.',
     ],
     tutorials: ['split-costs-in-a-group'],
   },

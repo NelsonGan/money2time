@@ -3714,7 +3714,6 @@ const fr = {
     active_badge: 'Actif',
     synced_badge: 'Groupe',
     change_cover: 'Changer la couverture',
-    edit_details_title: 'Modifier le voyage',
     start_date: 'Date de début',
     end_date: 'Date de fin',
     dates_optional: 'Dates (facultatif)',
@@ -3759,10 +3758,6 @@ const fr = {
     delete_title: "Supprimer l'album ?",
     delete_body:
       'Vos transactions sont conservées et retournent dans leurs propres catégories. Pour garder l’album tel quel, archivez-le plutôt.',
-    delete_body_member:
-      'Vous quittez le groupe et il est supprimé de ce téléphone. Vos transactions sont conservées, dans vos propres catégories, et les autres gardent le groupe et ses dépenses. Ce qui reste dû sur ses dépenses disparaît des Soldes. Pour y rester, archivez-le plutôt.',
-    delete_body_owner:
-      'L’album prend aussi fin pour tout le monde : les autres le gardent dans Archivés tel qu’il est, et plus personne ne peut modifier ses dépenses. Vos transactions sont conservées, dans vos propres catégories. Ce qui reste dû sur ses dépenses disparaît des Soldes. Pour qu’il continue, archivez-le plutôt.',
     delete_body_ended:
       'Il est supprimé de ce téléphone, et vos transactions retournent dans leurs propres catégories. Les autres gardent le groupe. Ce qui reste dû sur ses dépenses disparaît des Soldes.',
     cover_permission_title: 'Accès aux photos requis',
@@ -3809,9 +3804,6 @@ const fr = {
         "Partagez les frais d'un voyage entre amis. Chacun ajoute des dépenses et voit qui doit quoi à qui.",
       sign_in: 'Connectez-vous pour créer un groupe.',
       delete_title: 'Supprimer le groupe ?',
-      delete_body:
-        'Vos transactions sont conservées et retournent dans leurs propres catégories. Pour garder le groupe tel quel, archivez-le plutôt.',
-      deleting: 'Suppression du groupe…',
     },
     archive: {
       action: 'Archiver',
@@ -3850,9 +3842,12 @@ const fr = {
       row: 'Simplifier les dettes du groupe',
       info: 'Regroupe les dettes du groupe pour qu’il y ait moins de paiements à faire. Personne ne paie ni ne reçoit plus au total.',
     },
+    settings: {
+      only_you: 'Vous seul',
+    },
     own_spending: {
-      row: 'Partager mes propres dépenses',
-      info: 'Vos propres dépenses sont celles que vous avez payées sans que personne d’autre y participe. Désactivez pour les garder privées : vous les voyez toujours ici, mais pas les autres, et leurs totaux ne les comptent pas. Qui doit à qui ne change pas. Les autres ont besoin de la dernière version de l’app.',
+      row: 'Masquer mes propres dépenses',
+      info: 'Vos propres dépenses sont celles que vous avez payées sans que personne d’autre y participe. Activez pour les masquer : vous les voyez toujours ici, mais pas les autres, et leurs totaux ne les comptent pas. Qui doit à qui ne change pas.',
     },
     rates: {
       title: 'Taux de change',

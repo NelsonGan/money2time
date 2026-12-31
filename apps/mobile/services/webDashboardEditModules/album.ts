@@ -4,7 +4,7 @@
  * features/settings/lib/webDashboardApply/album.ts.
  *
  *   create        { album: { name, startDate, endDate, transactionIds } }   (CreateAlbumScreen)
- *   update        { id, at, album: { name, startDate, endDate } }          (EditAlbumDetailsScreen)
+ *   update        { id, at, album: { name, startDate, endDate } }          (AlbumSettingsScreen)
  *   delete        { id, at }                                               (AlbumDetailScreen)
  *   transactions  { id, at, add, remove }                                  (AddAlbumTransactionsScreen)
  *   reorder       { ids }  every album, in the new order                   (AlbumsScreen drag)

@@ -3675,7 +3675,6 @@ const sv = {
     active_badge: 'Aktiv',
     synced_badge: 'Grupp',
     change_cover: 'Byt omslag',
-    edit_details_title: 'Redigera resa',
     start_date: 'Startdatum',
     end_date: 'Slutdatum',
     dates_optional: 'Datum (valfritt)',
@@ -3719,10 +3718,6 @@ const sv = {
     delete_title: 'Radera album?',
     delete_body:
       'Dina transaktioner sparas och går tillbaka till sina egna kategorier. Vill du behålla albumet som det är kan du arkivera det i stället.',
-    delete_body_member:
-      'Du lämnar gruppen och den raderas från den här telefonen. Dina transaktioner sparas under dina egna kategorier, och de andra behåller gruppen och dess notor. Det som fortfarande är skyldigt på notorna tas bort från Mellanhavanden. Vill du stanna kvar kan du arkivera den i stället.',
-    delete_body_owner:
-      'Det avslutar också albumet för alla: de andra behåller det under Arkiverade som det är nu, och ingen kan ändra dess notor. Dina transaktioner sparas under dina egna kategorier. Det som fortfarande är skyldigt på notorna tas bort från Mellanhavanden. Ska det fortsätta kan du arkivera det i stället.',
     delete_body_ended:
       'Den raderas från den här telefonen, och dina transaktioner går tillbaka till sina egna kategorier. De andra behåller gruppen. Det som fortfarande är skyldigt på notorna tas bort från Mellanhavanden.',
     cover_permission_title: 'Åtkomst till foton krävs',
@@ -3769,9 +3764,6 @@ const sv = {
         'Dela upp en resa med vänner. Alla lägger till notor och ser vem som är skyldig vem.',
       sign_in: 'Logga in för att skapa en grupp.',
       delete_title: 'Radera grupp?',
-      delete_body:
-        'Dina transaktioner sparas och går tillbaka till sina egna kategorier. Vill du behålla gruppen som den är kan du arkivera den i stället.',
-      deleting: 'Raderar grupp…',
     },
     archive: {
       action: 'Arkivera',
@@ -3810,9 +3802,12 @@ const sv = {
       row: 'Förenkla gruppens skulder',
       info: 'Slår ihop skulderna i gruppen så att det blir färre betalningar. Ingen betalar eller får mer totalt.',
     },
+    settings: {
+      only_you: 'Bara du',
+    },
     own_spending: {
-      row: 'Dela mina egna utgifter',
-      info: 'Egna utgifter är de du har betalat där ingen annan är med. Stäng av för att hålla dem privata: Du ser dem fortfarande här, men inte de andra, och deras totaler utelämnar dem. Vem som är skyldig vem är detsamma. De andra behöver den senaste versionen av appen.',
+      row: 'Dölj mina egna utgifter',
+      info: 'Egna utgifter är de du har betalat där ingen annan är med. Slå på för att dölja dem: Du ser dem fortfarande här, men inte de andra, och deras totaler utelämnar dem. Vem som är skyldig vem är detsamma.',
     },
     rates: {
       title: 'Växelkurser',

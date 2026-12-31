@@ -751,11 +751,10 @@ interface AppContextValue extends Omit<AppState, 'transactions'> {
   /** Sets or clears an album's real-world location. */
   setAlbumLocation: (id: string, location: AlbumLocation | null) => void;
   /**
-   * Deletes an album; returns whether it did. A shared album is let go first
-   * (`letGoOfSharedAlbum`), then deleted with `leftShare`; without it, one
-   * still shared is left alone.
+   * Deletes an album, its entries kept. A group still shared is ended or left
+   * first (`letGoOfSharedAlbum`): until then this returns false.
    */
-  deleteAlbum: (id: string, opts?: { leftShare?: boolean }) => boolean;
+  deleteAlbum: (id: string) => boolean;
   /** Archives an album or brings it back. */
   archiveAlbum: (id: string, archived: boolean) => void;
   reorderAlbums: (ids: string[]) => void;
@@ -4205,15 +4204,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const deleteAlbum = useCallback(
-    (id: string, opts?: { leftShare?: boolean }) => {
-      // A shared album is let go first: left, or ended by its owner
-      // (AlbumDetailScreen). Until then it is not deleted. Once it is, a
-      // list read in flight may have saved its share again: the next read
-      // lets it go.
-      if (sharedAlbumFor(id) && !opts?.leftShare) return false;
+    (id: string) => {
+      // A shared album is let go first: left, or ended by its owner.
+      if (sharedAlbumFor(id)) return false;
       // One the user is no longer in: a shared album's, which keeps its cover
       // until it goes, and whose entries go back under their own categories.
-      const wasShared = albumsRepository.isFrozen(id) || !!opts?.leftShare;
+      const wasShared = albumsRepository.isFrozen(id);
       // An album's cover is uniquely owned (each pick writes a fresh file), so
       // it can be deleted outright — no other album references it. A shared
       // album's cover is the group's image, and the group has gone from here.

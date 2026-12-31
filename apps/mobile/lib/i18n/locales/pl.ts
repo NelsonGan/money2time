@@ -3686,7 +3686,6 @@ const pl = {
     active_badge: 'Aktywne',
     synced_badge: 'Grupa',
     change_cover: 'Zmień okładkę',
-    edit_details_title: 'Edytuj podróż',
     start_date: 'Data początkowa',
     end_date: 'Data końcowa',
     dates_optional: 'Daty (opcjonalnie)',
@@ -3731,10 +3730,6 @@ const pl = {
     delete_title: 'Usunąć album?',
     delete_body:
       'Twoje transakcje zostaną zachowane i wrócą do swoich kategorii. Aby zachować album bez zmian, zarchiwizuj go zamiast tego.',
-    delete_body_member:
-      'Opuszczasz grupę i zostanie ona usunięta z tego telefonu. Twoje transakcje zostaną zachowane w Twoich kategoriach, a pozostali zachowują grupę i jej rachunki. Niespłacone kwoty z rachunków znikną z Rozliczeń. Aby w niej zostać, zarchiwizuj ją zamiast tego.',
-    delete_body_owner:
-      'To zakończy album także dla wszystkich: pozostali zachowają go w sekcji Zarchiwizowane w obecnym stanie i nikt nie będzie mógł zmieniać rachunków. Twoje transakcje zostaną zachowane w Twoich kategoriach. Niespłacone kwoty z rachunków znikną z Rozliczeń. Aby album trwał dalej, zarchiwizuj go zamiast tego.',
     delete_body_ended:
       'Grupa zostanie usunięta z tego telefonu, a Twoje transakcje wrócą do swoich kategorii. Pozostali zachowują grupę. Niespłacone kwoty z rachunków znikną z Rozliczeń.',
     cover_permission_title: 'Wymagany dostęp do zdjęć',
@@ -3782,9 +3777,6 @@ const pl = {
         'Podziel koszty wyjazdu ze znajomymi. Każdy dodaje rachunki i widzi, kto ile komu jest winien.',
       sign_in: 'Zaloguj się, aby utworzyć grupę.',
       delete_title: 'Usunąć grupę?',
-      delete_body:
-        'Twoje transakcje zostaną zachowane i wrócą do swoich kategorii. Aby zachować grupę bez zmian, zarchiwizuj ją zamiast tego.',
-      deleting: 'Usuwanie grupy…',
     },
     archive: {
       action: 'Archiwizuj',
@@ -3823,9 +3815,12 @@ const pl = {
       row: 'Uprość długi grupy',
       info: 'Łączy długi w grupie, żeby było mniej płatności. Nikt nie płaci ani nie dostaje łącznie więcej.',
     },
+    settings: {
+      only_you: 'Tylko ty',
+    },
     own_spending: {
-      row: 'Udostępniaj moje własne wydatki',
-      info: 'Własne wydatki to te, za które płacisz i w których nikt inny nie ma udziału. Wyłącz, aby były prywatne: ty nadal je tu widzisz, inni nie, a ich sumy ich nie obejmują. To, kto komu ile jest winien, się nie zmienia. Inni potrzebują najnowszej wersji aplikacji.',
+      row: 'Ukryj moje własne wydatki',
+      info: 'Własne wydatki to te, za które płacisz i w których nikt inny nie ma udziału. Włącz, aby je ukryć: ty nadal je tu widzisz, inni nie, a ich sumy ich nie obejmują. To, kto komu ile jest winien, się nie zmienia.',
     },
     rates: {
       title: 'Kursy walut',
