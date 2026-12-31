@@ -1489,3 +1489,20 @@ test('two new categories whose ids are cut to the same one are not made one', as
   });
   await assert.rejects(write(make('1', 'Boats'), make('2', 'Vans')), /already added/);
 });
+
+test('a batch taken back can be sent again, also with a bill someone else paid', async (t) => {
+  const { f, write, details } = await trip(t);
+  const both = () => write(dinner(), dinner({ paid_by: 'Sam', account_id: undefined }, 'taxi'));
+  const fail = () => {
+    f.before.personal = () => f.cloud.exec("UPDATE sync_rows SET rev='x'||rev WHERE row_id='cash'");
+  };
+  fail();
+  assert.equal((await both()).status, 'conflict');
+  assert.equal((await both()).status, 'applied');
+  assert.equal((await details()).matched, 2);
+  // A phone synced it in between, and has it deleted under that id.
+  fail();
+  assert.equal((await write(dinner({}, 'late'))).status, 'conflict');
+  f.seed('transactions', 'late-bali0001', { album_group_id: 'bali-0001', deleted_at: DAY });
+  await assert.rejects(write(dinner({}, 'late')), /with a new id/);
+});

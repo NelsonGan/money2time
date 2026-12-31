@@ -577,6 +577,33 @@ it.each([
   }
 });
 
+it('takes this phone’s data as it is when it is to replace the cloud’s', async () => {
+  const [phone] = phones;
+  await assistant(move('laksa'));
+  pointAt(phone);
+  phone.app.connection.exec(
+    "UPDATE transactions SET amount = 77, updated_at = '2027-01-01' WHERE id = 'laksa'",
+  );
+  await phone.personal.uploadAllReplacingCloud();
+  expect(entry(phone, 'laksa')).toMatchObject({ amount: 77, album_group_id: null });
+});
+
+it('keeps a move that was taken back once and then made, over an offline edit', async () => {
+  const [phone] = phones;
+  await settle();
+  failOwnHalf('laksa', async () => undefined);
+  expect(await propose(move('laksa'))).toBe('conflict');
+  await settle();
+  pointAt(phone);
+  phone.app.connection.exec(`
+    UPDATE transactions SET details = 'offline', updated_at = '2027-01-01' WHERE id = 'laksa';
+    UPDATE album_transactions SET deleted_at = '2027-01-01', updated_at = '2027-01-01' WHERE id = 'link-laksa';`);
+  await assistant(move('laksa'));
+  await settle();
+  expect(entry(phone, 'laksa')).toMatchObject({ details: 'offline', album_group_id: GROUP });
+  expect(balances(phone)).toEqual(MOVED);
+});
+
 it('leaves an expense alone that was made the user’s own again', async () => {
   const [phone] = phones;
   const tablet = openPhone('u-lee', 'lee-tablet');

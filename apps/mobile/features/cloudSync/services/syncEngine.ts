@@ -921,11 +921,12 @@ function keepMoveIntoGroup(
   if (local.album_group_id != null || local.album_category != null) return null;
   const cloud = parseStored(before.data);
   if (cloud.album_group_id == null || !sharedAlbumFor(String(cloud.album_group_id))) return null;
-  const bill = getSQLite().getFirstSync<{ deleted_at: string | null }>(
-    'SELECT deleted_at FROM album_expenses WHERE id = ?',
+  const bill = getSQLite().getFirstSync<{ deleted_at: string | null; amount: number }>(
+    'SELECT deleted_at, amount FROM album_expenses WHERE id = ?',
     [String(local.id)],
   );
-  if (bill?.deleted_at != null) return null;
+  // One with no amount was never deleted: a first try to move it was taken back.
+  if (bill?.deleted_at != null && bill.amount > 0) return null;
   return {
     ...local,
     album_group_id: cloud.album_group_id,
@@ -2138,7 +2139,8 @@ export class SyncEngine {
             (before && !restoring
               ? (mergeMigratedSettings(table, seen, before, local) ??
                 keepSpendingChoice(table, before, local) ??
-                keepMoveIntoGroup(table, seen, before, local) ??
+                // With this phone's data to be the cloud's, it goes up as it is.
+                (replacing ? null : keepMoveIntoGroup(table, seen, before, local)) ??
                 (refreshes ? keepAddedColumns(table, before, local) : null))
               : null);
           const data = encodeRow(table, merged ?? local, before?.data ?? null, !this.isPersonal);

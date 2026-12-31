@@ -804,7 +804,7 @@ async function createBill(draft: Draft, item: Item) {
   const there = draft.book.bills.find((bill) => bill.id === id) ?? null;
   // One with no amount was taken back as it was saved: it can be sent again.
   const takenBack = !!there?.deletedAt && !(there.amount > 0);
-  const before = takenBack && there.paidBy === book.self.id ? null : there;
+  const before = takenBack ? null : there;
   const rev = book.revs.get(rowKey('album_expenses', id)) ?? null;
   const paidBy = values.paid_by == null ? book.self.id : memberId(book, values.paid_by, 'paid_by');
   const mine = paidBy === book.self.id;
@@ -930,6 +930,16 @@ async function createBill(draft: Draft, item: Item) {
       !taken.length,
       'A transaction has this id. To move it into the group, give transaction_id',
     );
+    if (takenBack) {
+      // A phone that synced before it was taken back keeps its deleted entry under this id.
+      const [entries] = await draft.cloud.queryAll([
+        {
+          sql: "SELECT 1 FROM sync_rows WHERE table_name='transactions' AND row_id=?",
+          args: [id],
+        },
+      ]);
+      check(!entries.length, 'This was tried before and taken back. Send it again with a new id');
+    }
     check(
       !before?.deletedAt && (before || takenBack || rev === null),
       'A bill with this id was in the group and deleted. Restore it, or use a new id',
