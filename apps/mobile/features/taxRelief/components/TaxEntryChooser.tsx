@@ -196,6 +196,7 @@ export function TaxEntryChooser({
               className="flex-1"
               data={shown}
               extraData={ticked}
+              keyboardDismissMode="on-drag"
               keyExtractor={(entry) => entry.id}
               keyboardShouldPersistTaps="handled"
               contentContainerStyle={{ paddingBottom: many ? 8 : Math.max(insets.bottom, 16) + 8 }}

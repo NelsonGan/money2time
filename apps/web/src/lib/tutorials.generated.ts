@@ -217,7 +217,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "bottom-bar-4",
           "title": "Add a page",
-          "body": "More pages lists the rest: Reimbursements, Receipts, and Balances. Tap the plus on the one you want."
+          "body": "More pages lists the rest, such as Recurring, Instalments, Goals, Budget, and Receipts. Tap the plus on the one you want."
         },
         {
           "image": "bottom-bar-5",
@@ -1419,7 +1419,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "tax-relief-6",
           "title": "Type it in or tag the expense",
-          "body": "Add a short description, type the amount on the pad, and add receipts to keep the proof. Tag a transaction links an expense you already logged and fills both in. The free plan tags up to 10 transactions across your profiles; amounts you type in do not count."
+          "body": "Add a short description, type the amount on the pad, and add receipts to keep the proof. Tag transactions links an expense you already logged and fills both in, or tick several to add them all at once. The free plan tags up to 10 transactions across your profiles; amounts you type in do not count."
         },
         {
           "image": "tax-relief-7",
@@ -1511,7 +1511,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "split-by-item-2",
           "title": "List the items",
-          "body": "One line per thing, with its price. The total adds itself up at the top."
+          "body": "One line per thing, with its price. Add fee is for delivery or packing, shared equally by everyone. The total adds itself up at the top."
         },
         {
           "image": "split-by-item-3",

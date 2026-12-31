@@ -147,7 +147,7 @@ export const START_TUTORIALS: Tutorial[] = [
       {
         image: 'bottom-bar-4',
         title: 'Add a page',
-        body: 'More pages lists the rest: Reimbursements, Receipts, and Balances. Tap the plus on the one you want.',
+        body: 'More pages lists the rest, such as Recurring, Instalments, Goals, Budget, and Receipts. Tap the plus on the one you want.',
       },
       {
         image: 'bottom-bar-5',

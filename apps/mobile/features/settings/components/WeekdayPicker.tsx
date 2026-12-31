@@ -18,7 +18,7 @@ export function WeekdayPicker({
   onToggle: (day: number) => void;
 }) {
   return (
-    <View className="flex-row justify-between px-4 pb-3">
+    <View className="flex-row justify-between pb-3">
       {[0, 1, 2, 3, 4, 5, 6].map((offset) => {
         const day = (weekStartsOn + offset) % 7;
         const isSelected = selected.includes(day);

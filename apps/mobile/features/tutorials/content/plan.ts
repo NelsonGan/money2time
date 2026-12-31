@@ -290,7 +290,7 @@ export const PLAN_TUTORIALS: Tutorial[] = [
       {
         image: 'tax-relief-6',
         title: 'Type it in or tag the expense',
-        body: `Add a short description, type the amount on the pad, and add receipts to keep the proof. Tag a transaction links an expense you already logged and fills both in. The free plan tags up to ${PRO_LIMITS.FREE_MAX_TAX_CLAIMS} transactions across your profiles; amounts you type in do not count.`,
+        body: `Add a short description, type the amount on the pad, and add receipts to keep the proof. Tag transactions links an expense you already logged and fills both in, or tick several to add them all at once. The free plan tags up to ${PRO_LIMITS.FREE_MAX_TAX_CLAIMS} transactions across your profiles; amounts you type in do not count.`,
       },
       {
         image: 'tax-relief-7',

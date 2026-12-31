@@ -30,7 +30,7 @@ const TUTORIAL_UPDATED_DATES: Record<string, string> = {
   calendar: '2026-12-23',
   categories: '2026-12-23',
   'change-how-it-looks': '2026-12-23',
-  'change-the-bottom-bar': '2026-12-23',
+  'change-the-bottom-bar': '2026-12-31',
   'credit-cards': '2026-12-23',
   'financial-month': '2026-12-23',
   'find-a-transaction': '2026-12-23',
@@ -60,7 +60,7 @@ const TUTORIAL_UPDATED_DATES: Record<string, string> = {
   'split-a-bill': '2026-12-23',
   'split-a-trip': '2026-12-16',
   'split-costs-in-a-group': '2026-12-16',
-  'tax-relief': '2026-12-27',
+  'tax-relief': '2026-12-31',
   'the-add-button': '2026-12-23',
   transfers: '2026-12-23',
   'update-your-pay': '2026-12-24',
@@ -69,7 +69,7 @@ const TUTORIAL_UPDATED_DATES: Record<string, string> = {
   goals: '2026-12-23',
   items: '2026-12-23',
   sentiment: '2026-12-23',
-  'split-by-item': '2026-12-23',
+  'split-by-item': '2026-12-31',
 };
 
 const routes: Route[] = [

@@ -69,7 +69,7 @@ export const SHARE_TUTORIALS: Tutorial[] = [
       {
         image: 'split-by-item-2',
         title: 'List the items',
-        body: 'One line per thing, with its price. The total adds itself up at the top.',
+        body: 'One line per thing, with its price. Add fee is for delivery or packing, shared equally by everyone. The total adds itself up at the top.',
       },
       {
         image: 'split-by-item-3',

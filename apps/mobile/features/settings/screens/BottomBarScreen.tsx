@@ -207,13 +207,14 @@ export function BottomBarScreen({ onBack }: BottomBarScreenProps) {
                     accessibilityRole="button"
                     accessibilityState={{ disabled: isFull }}
                     accessibilityLabel={I18n.t('settings.bottom_bar.add', { page: label })}
-                    style={({ pressed }) => ({ opacity: isFull ? 0.45 : pressed ? 0.6 : 1 })}
+                    className="active:opacity-60"
                   >
-                    {/* The row layout sits on a plain View: on a Pressable's
-                        style callback the flex direction did not apply. */}
+                    {/* The layout and the fade sit on a plain View: on a
+                        Pressable's style callback they did not apply. */}
                     <View
                       style={[
                         styles.moreRow,
+                        isFull && styles.moreRowOff,
                         index > 0 && {
                           borderTopWidth: StyleSheet.hairlineWidth,
                           borderTopColor: themeColors.border,
@@ -302,6 +303,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: 24,
   },
+  moreRowOff: { opacity: 0.4 },
   moreRow: {
     alignItems: 'center',
     flexDirection: 'row',

@@ -96,6 +96,8 @@ const MAX_TAX_PERCENT = 100;
 // scrolls a low row up (react-native-keyboard-controller's `bottomOffset`).
 const KEYBOARD_BOTTOM_OFFSET = 28;
 const STEP_SCROLL_STYLE = { flex: 1 } as const;
+// Android pads a text field at the sides, which would set the name off its caption.
+const ITEM_NAME_STYLE = [SINGLE_LINE_TEXT_INPUT_STYLE, { paddingHorizontal: 0 }];
 // px-5 pb-6 with the step's row gap (2 → 8px on items, 3 → 12px on summary).
 const ITEMS_CONTENT_STYLE = { paddingHorizontal: 20, paddingBottom: 24, gap: 8 } as const;
 const SUMMARY_CONTENT_STYLE = { paddingHorizontal: 20, paddingBottom: 24, gap: 12 } as const;
@@ -664,7 +666,14 @@ export function ReceiptSplitScreen() {
       onPress={onPress}
     >
       <Plus size={16} color={themeColors.primary} />
-      <Text variant="bodyStrong" tone="primary" numberOfLines={1} className="shrink">
+      <Text
+        variant="bodyStrong"
+        tone="primary"
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.75}
+        className="shrink"
+      >
         {label}
       </Text>
     </Pressable>
@@ -699,7 +708,7 @@ export function ReceiptSplitScreen() {
               placeholder={itemPlaceholder(item)}
               placeholderTextColor={themeColors.mutedForeground}
               className="text-[15px] text-foreground"
-              style={SINGLE_LINE_TEXT_INPUT_STYLE}
+              style={ITEM_NAME_STYLE}
               onFocus={() => setNumpadItemId(null)}
             />
             {item.isFee && isSharedEqually(item, draft.people) ? (
