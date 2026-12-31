@@ -97,7 +97,7 @@ import {
 } from '~/types';
 import { clampFirstDayOfMonth } from '~/utils/financialMonth';
 import { assetRefsInColumnValue } from '~/utils/receiptList';
-import { isAnchorDay } from '~/utils/recurringRules';
+import { isAnchorDay, parseWeekdays } from '~/utils/recurringRules';
 
 function asAccountType(value: string): Account['type'] {
   switch (value) {
@@ -1338,6 +1338,7 @@ export function toReceiptSplitItem(
     name: row.name,
     quantity: row.quantity ?? 1,
     lineTotal: row.lineTotal ?? 0,
+    isFee: !!row.isFee,
     sortOrder: row.sortOrder ?? 0,
     shares,
   };
@@ -1397,6 +1398,8 @@ export function toRecurringRule(row: RecurringRuleRow): RecurringTransactionRule
             ? 'yearly'
             : 'monthly',
     recurrenceInterval: Math.max(1, Math.trunc(row.recurrenceInterval ?? 1)),
+    recurrenceWeekdays:
+      row.recurrencePattern === 'weekly' ? parseWeekdays(row.recurrenceWeekdays) : null,
     nextRunDate: row.nextRunDate,
     anchorDay: isAnchorDay(row.anchorDay) ? row.anchorDay : null,
     endDate: row.endDate,
@@ -1464,6 +1467,7 @@ export function toSettings(row: SettingsRow): UserSettings {
     showTransactionAccount: row.showTransactionAccount ?? true,
     showTransactionTime: row.showTransactionTime ?? false,
     showTransactionPerson: row.showTransactionPerson ?? true,
+    showTransactionDetails: row.showTransactionDetails ?? false,
     showInvestmentsInAccounts: row.showInvestmentsInAccounts ?? false,
     includeInvestmentsInTotals: row.includeInvestmentsInTotals ?? false,
     totalsCurrency: row.totalsCurrency ?? null,

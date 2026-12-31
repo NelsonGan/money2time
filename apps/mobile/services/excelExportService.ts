@@ -3,6 +3,7 @@ import * as Sharing from 'expo-sharing';
 
 import { categoryIconToEmoji } from '~/constants/categoryIcons';
 import { isInstalmentPlan } from '~/features/instalments/lib/instalmentPlan';
+import { formatWeekdays } from '~/features/settings/lib/recurringCadence';
 import { accountsRepository } from '~/lib/repositories/accountsRepository';
 import { categoriesRepository } from '~/lib/repositories/categoriesRepository';
 import { recurringRulesRepository } from '~/lib/repositories/recurringRulesRepository';
@@ -140,7 +141,9 @@ function buildRecurringSheet(data: ExcelExportData): XlsxSheet {
       nameOf(accountNameById, rule.fromAccountId),
       nameOf(accountNameById, rule.toAccountId),
       nameOf(categoryNameById, rule.categoryId),
-      rule.recurrencePattern,
+      rule.recurrenceWeekdays
+        ? `${rule.recurrencePattern} (${formatWeekdays(rule.recurrenceWeekdays)})`
+        : rule.recurrencePattern,
       rule.recurrenceInterval,
       xlsxDate(rule.nextRunDate),
       xlsxDate(rule.endDate),

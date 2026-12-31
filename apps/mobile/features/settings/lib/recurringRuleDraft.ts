@@ -11,9 +11,12 @@ import type { CreateTransactionInput } from '~/lib/repositories/transactionsRepo
 import type { Account, RecurringTransactionRule } from '~/types';
 import { dayKeyFromIsoLocal } from '~/utils/formatters';
 import {
+  firstRunOnWeekdays,
+  normalizeWeekdays,
   type RecurrenceFrequency,
   recurrenceFrequencyOf,
   storedRecurrenceOf,
+  weekdayOf,
 } from '~/utils/recurringRules';
 
 /** What each run writes, as the transaction editor hands it over. Its date is not used. */
@@ -30,6 +33,8 @@ export interface RecurringDetails {
   logoId: string | null | undefined;
   frequency: RecurrenceFrequency;
   interval: number;
+  /** The days a weekly rule runs on, when more than one; null for the next run's own weekday. */
+  weekdays: number[] | null;
   /** The next run's day, `YYYY-MM-DD`. */
   nextRunDate: string;
   /** The last day it can run on, or null for no end. */
@@ -46,6 +51,7 @@ export function newRecurringDetails(nextRunDate: string): RecurringDetails {
     logoId: undefined,
     frequency: 'monthly',
     interval: 1,
+    weekdays: null,
     nextRunDate,
     endDate: null,
     isActive: true,
@@ -58,9 +64,53 @@ export function recurringDetailsOf(rule: RecurringTransactionRule): RecurringDet
     // A rule never given a logo still gets one suggested from its name.
     logoId: rule.logoId ?? undefined,
     ...recurrenceFrequencyOf(rule.recurrencePattern, rule.recurrenceInterval),
+    weekdays: rule.recurrenceWeekdays,
     nextRunDate: dayKeyFromIsoLocal(rule.nextRunDate),
     endDate: rule.endDate ? dayKeyFromIsoLocal(rule.endDate) : null,
     isActive: rule.isActive,
+  };
+}
+
+type Schedule = Pick<RecurringDetails, 'frequency' | 'interval' | 'weekdays' | 'nextRunDate'>;
+
+const EVERY_WEEKDAY: readonly number[] = [0, 1, 2, 3, 4, 5, 6];
+
+/**
+ * The weekdays the page shows as picked, or null when it shows none: only a
+ * weekly rule has them, and an every-day one, whose days off are turned off.
+ */
+export function shownWeekdays(details: Schedule): readonly number[] | null {
+  if (details.frequency === 'daily') return details.interval === 1 ? EVERY_WEEKDAY : null;
+  if (details.frequency !== 'weekly') return null;
+  const own = weekdayOf(details.nextRunDate);
+  return details.weekdays ?? (own === null ? null : [own]);
+}
+
+/**
+ * What a tap on a weekday changes. A day off turns an every-day rule into a
+ * weekly one on the rest, and the last day back on turns it back. The next run
+ * moves on to a picked day; the only day left cannot be turned off.
+ */
+export function toggleWeekday(details: Schedule, day: number): Partial<Schedule> {
+  const shown = shownWeekdays(details);
+  if (!shown) return {};
+  const next = shown.includes(day) ? shown.filter((item) => item !== day) : [...shown, day];
+  if (next.length === 0) return {};
+  if (next.length === EVERY_WEEKDAY.length && details.interval === 1) {
+    return { frequency: 'daily', weekdays: null };
+  }
+  return {
+    frequency: 'weekly',
+    weekdays: normalizeWeekdays(next),
+    nextRunDate: firstRunOnWeekdays(details.nextRunDate, next),
+  };
+}
+
+/** The next run picked on a calendar: on one of the rule's weekdays, when it has several. */
+export function pickNextRun(details: Schedule, dayKey: string): Partial<Schedule> {
+  return {
+    nextRunDate:
+      details.frequency === 'weekly' ? firstRunOnWeekdays(dayKey, details.weekdays) : dayKey,
   };
 }
 
@@ -158,6 +208,7 @@ export function recurringRuleInputOf({
     note: transaction.note ?? null,
     recurrencePattern: pattern,
     recurrenceInterval: interval,
+    recurrenceWeekdays: pattern === 'weekly' ? details.weekdays : null,
     nextRunDate: details.nextRunDate,
     endDate: details.endDate,
     isActive: details.isActive,

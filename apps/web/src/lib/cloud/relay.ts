@@ -109,7 +109,8 @@ export type TransferMeta = {
    * `ended-album-delete` that it deletes an album no longer shared;
    * `counted-transfer-rules` that a recurring transfer rule may carry
    * `countsAsExpense` and its category; `issuer-cards` that account edits
-   * may set a bank or wallet design; `investment-transfers` that a transfer
+   * may set a bank or wallet design; `rule-weekdays` that a recurring rule may
+   * carry `weekdays`; `investment-transfers` that a transfer
    * to an investment on its own adds to it. Absent
    * from an older app, which refuses a field or module it does not know.
    *
@@ -143,6 +144,11 @@ export function phoneTakesEndedAlbumDelete(meta: { features?: unknown } | null |
 /** Whether the phone that sent `meta` takes a transfer rule counted as spending (`countsAsExpense` in a recurring edit). */
 export function phoneTakesCountedTransferRules(meta: { features?: unknown } | null | undefined): boolean {
   return Array.isArray(meta?.features) && meta.features.includes("counted-transfer-rules");
+}
+
+/** Whether the phone that sent `meta` takes the weekdays a recurring rule runs on (`weekdays` in a recurring edit). */
+export function phoneTakesRuleWeekdays(meta: { features?: unknown } | null | undefined): boolean {
+  return Array.isArray(meta?.features) && meta.features.includes("rule-weekdays");
 }
 
 /** Whether the phone that sent `meta` takes a budget's currency in an edit. */

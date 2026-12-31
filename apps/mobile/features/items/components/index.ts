@@ -1,1 +1,1 @@
-export { AssetsTab } from './AssetsTab';
+export { AssetsTab, MoneyPageTab } from './AssetsTab';

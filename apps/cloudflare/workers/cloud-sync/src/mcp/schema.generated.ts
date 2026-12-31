@@ -46,7 +46,8 @@ export const schema = {
       "totals_currency": [ "text", false ],
       "money_pages_json": [ "text", false ],
       "stay_on_money_page": [ "integer", true, 0 ],
-      "items_sort": [ "text", false ]
+      "items_sort": [ "text", false ],
+      "show_transaction_details": [ "integer", true, 0 ]
     },
     "unique": []
   },
@@ -214,7 +215,8 @@ export const schema = {
       "fee_currency": [ "text", false ],
       "fee_side": [ "text", false ],
       "fee_category_id": [ "text", false ],
-      "counts_as_income": [ "integer", true, 0 ]
+      "counts_as_income": [ "integer", true, 0 ],
+      "recurrence_weekdays": [ "text", false ]
     },
     "unique": []
   },
@@ -466,7 +468,8 @@ export const schema = {
       "sort_order": [ "integer", true, 0 ],
       "created_at": [ "text", true ],
       "updated_at": [ "text", true ],
-      "deleted_at": [ "text", false ]
+      "deleted_at": [ "text", false ],
+      "is_fee": [ "integer", true, 0 ]
     },
     "unique": []
   },

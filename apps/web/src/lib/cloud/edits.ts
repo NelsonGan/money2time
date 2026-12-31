@@ -79,6 +79,11 @@ export type RuleFields = {
   logoId?: string | null;
   pattern?: "daily" | "weekly" | "monthly" | "yearly";
   interval?: number;
+  /**
+   * The weekdays a weekly rule runs on (0 for Sunday), or null for the next run's
+   * own. Sent only to a phone that names `rule-weekdays` (an older app refuses it).
+   */
+  weekdays?: number[] | null;
   nextRunDate?: string;
   endDate?: string | null;
   isActive?: boolean;

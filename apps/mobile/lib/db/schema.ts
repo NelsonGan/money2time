@@ -227,6 +227,9 @@ export const recurringRulesTable = sqliteTable('recurring_rules', {
   logoId: text('logo_id'),
   recurrencePattern: text('recurrence_pattern').notNull(),
   recurrenceInterval: integer('recurrence_interval').notNull().default(1),
+  // The days of the week a weekly rule runs on, "1,2,3,4,5" with 0 for Sunday
+  // (migration 125). Null is the run date's own weekday.
+  recurrenceWeekdays: text('recurrence_weekdays'),
   nextRunDate: text('next_run_date').notNull(),
   // The day of the month (1 to 31) a monthly or yearly rule keeps returning to
   // (migration 077). Null until set; see utils/recurringRules.ts `nextRunAfter`.
@@ -345,6 +348,10 @@ export const settingsTable = sqliteTable('settings', {
   showTransactionPerson: integer('show_transaction_person', { mode: 'boolean' })
     .notNull()
     .default(true),
+  // Migration 125: whether transaction rows show their longer note. Off by default.
+  showTransactionDetails: integer('show_transaction_details', { mode: 'boolean' })
+    .notNull()
+    .default(false),
   // Whether the Accounts page lists investments too, besides their own tab. Off
   // by default since migration 118 (the column itself was made with 1).
   showInvestmentsInAccounts: integer('show_investments_in_accounts', { mode: 'boolean' })
@@ -709,6 +716,8 @@ export const receiptSplitItemsTable = sqliteTable('receipt_split_items', {
   name: text('name').notNull(),
   quantity: real('quantity').notNull().default(1),
   lineTotal: real('line_total').notNull().default(0),
+  // Migration 125: a delivery or packing fee rather than something bought.
+  isFee: integer('is_fee', { mode: 'boolean' }).notNull().default(false),
   sortOrder: integer('sort_order').notNull().default(0),
   createdAt: text('created_at').notNull(),
   updatedAt: text('updated_at').notNull(),

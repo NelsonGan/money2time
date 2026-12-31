@@ -54,6 +54,7 @@ function makeLoanRule(overrides: Partial<RecurringTransactionRule> = {}): Recurr
     logoId: null,
     recurrencePattern: 'monthly',
     recurrenceInterval: 1,
+    recurrenceWeekdays: null,
     nextRunDate: '2026-07-30',
     anchorDay: null,
     endDate: '2026-09-30',

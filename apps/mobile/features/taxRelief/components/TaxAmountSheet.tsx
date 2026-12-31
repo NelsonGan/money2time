@@ -78,11 +78,15 @@ interface TaxAmountSheetProps {
    * `initialPicked` for the receipts picked and not saved yet). Without it the
    * sheet just closes.
    */
-  onPark?: (draft: TaxAmountDraft, picked: string[]) => void;
+  onPark?: (draft: TaxAmountDraft, picked: string[], tickedIds?: string[]) => void;
   /** Receipts in `initial` picked in an earlier open and not saved yet. */
   initialPicked?: string[];
-  /** Whether one more entry may be tagged (the free claim limit); false opens the paywall. */
-  canTag?: () => boolean;
+  /** Whether `count` more entries (one by default) may be tagged (the free claim limit); false opens the paywall. */
+  canTag?: (count?: number) => boolean;
+  /** Makes an amount of each of several entries at once. Only for a new amount. */
+  onAddEntries?: (entryIds: string[]) => void;
+  /** Entries ticked before the sheet stepped aside: it opens on them again. */
+  initialTickedIds?: string[];
 }
 
 /** Which receipt the viewer shows: one of the amount's own, or one on its tagged entry. */
@@ -110,6 +114,8 @@ export function TaxAmountSheet({
   onPark,
   initialPicked,
   canTag,
+  onAddEntries,
+  initialTickedIds,
 }: TaxAmountSheetProps) {
   const themeColors = useThemeColors();
   const { updateTransaction } = useApp();
@@ -174,7 +180,7 @@ export function TaxAmountSheet({
     setLabel(initial?.label ?? '');
     setReceipts(initial?.receiptUris ?? []);
     setTransactionId(initial?.transactionId ?? null);
-    setChooserOpen(false);
+    setChooserOpen(!!initialTickedIds?.length);
     setOpenReceipt(null);
     pickedRef.current = (initialPicked ?? []).filter((path) =>
       (initial?.receiptUris ?? []).includes(path),
@@ -240,7 +246,7 @@ export function TaxAmountSheet({
   };
 
   /** Steps aside for the paywall, keeping what is typed (see `onPark`). */
-  const park = () => {
+  const park = (tickedIds?: string[]) => {
     if (!onPark) {
       close();
       return;
@@ -256,6 +262,7 @@ export function TaxAmountSheet({
         transactionId,
       },
       picked,
+      tickedIds,
     );
   };
 
@@ -310,7 +317,7 @@ export function TaxAmountSheet({
         sourceRef.current = source;
         setReceipts((current) => [...current, ...paths]);
       },
-      onBlocked: park,
+      onBlocked: () => park(),
     });
 
   /** Swaps one of the amount's own receipts (a pick not saved is deleted now; a kept one on save). */
@@ -389,6 +396,19 @@ export function TaxAmountSheet({
     ]);
   };
 
+  // What is typed is about one entry, so several can only be ticked before.
+  const canTagMany =
+    !!onAddEntries && !transactionId && !label.trim() && parsed <= 0 && receipts.length === 0;
+  const addEntries = (entryIds: string[]) => {
+    if (canTag && !canTag(entryIds.length)) {
+      park(entryIds);
+      return;
+    }
+    Keyboard.dismiss();
+    void triggerHaptic('success');
+    onAddEntries?.(entryIds);
+  };
+
   const showTagSection = entries.length > 0 || !!transactionId;
 
   return (
@@ -403,6 +423,16 @@ export function TaxAmountSheet({
             entries={entries}
             selectedId={transactionId}
             onSelect={tagEntry}
+            many={
+              canTagMany
+                ? {
+                    initialIds: initialTickedIds ?? [],
+                    valueOf: entryValue,
+                    currency,
+                    onAdd: addEntries,
+                  }
+                : undefined
+            }
             onClear={() => {
               closeChooser();
               setTransactionId(null);
@@ -606,7 +636,9 @@ export function TaxAmountSheet({
                 >
                   <Link2 size={18} color={themeColors.primary} />
                   <Text variant="bodyStrong" tone="primary" className="flex-1">
-                    {I18n.t('tax_relief.line.tag_title')}
+                    {I18n.t(
+                      canTagMany ? 'tax_relief.line.tag_many_title' : 'tax_relief.line.tag_title',
+                    )}
                   </Text>
                   <ChevronRight size={16} color={themeColors.textMuted} />
                 </Pressable>

@@ -9,7 +9,7 @@ import { formatFxRate } from "@/lib/backup/budget-currency";
 import { budgetSummary, expensesByMonth } from "@/lib/backup/budget-summary";
 import { DAYS_PER_MONTH, daysBetween, financialMonthRange, parseLocalDate } from "@/lib/backup/dates";
 import type { Account, RecurringRule } from "@/lib/backup/model";
-import { isRepeatingPattern, recurrenceFrequencyOf } from "@/lib/backup/recurrence";
+import { formatWeekdays, isRepeatingPattern, recurrenceFrequencyOf } from "@/lib/backup/recurrence";
 
 import { upcomingRules, workdayLength as workdayLengthOf } from "../aggregate";
 import { BarChart } from "../charts/bar-chart";
@@ -263,12 +263,15 @@ export function RecurringView() {
   clock.setMinutes(clock.getMinutes() + Math.round(perWorkday * 60));
   const clockText = f.time(clock);
 
-  const cadence = (pattern: string, interval: number) => {
+  const weekdayName = (day: number) =>
+    new Intl.DateTimeFormat(f.locale, { weekday: "short", timeZone: "UTC" }).format(new Date(Date.UTC(2026, 0, 4 + day)));
+  const cadence = ({ pattern, interval, weekdays }: RecurringRule) => {
     if (!isRepeatingPattern(pattern)) return pattern;
     const choice = recurrenceFrequencyOf(pattern, interval);
-    return choice.frequency === "quarterly" || choice.frequency === "semiannually"
+    const every = choice.frequency === "quarterly" || choice.frequency === "semiannually"
       ? tr(choice.frequency)
       : t(`cadence.${pattern}`, { count: interval });
+    return weekdays ? `${every} · ${formatWeekdays(weekdays, weekdayName)}` : every;
   };
 
   const toggle = (rule: RecurringRule) => {
@@ -373,7 +376,7 @@ export function RecurringView() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[14px] font-bold text-foreground">{rule.name}</p>
                     <p className="flex flex-wrap items-center gap-1.5 text-[12px] text-foreground-soft">
-                      {cadence(rule.pattern, rule.interval)}
+                      {cadence(rule)}
                       {rule.nextRun ? <span>· {t("next", { date: f.date(rule.nextRun) })}</span> : null}
                       {account ? <span className="inline-flex items-center gap-1">· <AccountLogo logoId={account.logoId} name={account.name} size={14} />{account.name}</span> : null}
                       {!rule.counts ? <Pill>{t("transfer")}</Pill> : null}

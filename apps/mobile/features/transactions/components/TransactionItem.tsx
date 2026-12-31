@@ -370,6 +370,8 @@ const TransactionItemBody = memo(
       title,
     } = describeTransaction(transaction);
     const isTimeMode = settings.displayMode === 'time';
+    // The longer note, when the user asked to see it (Display settings).
+    const longerNote = appSettings.showTransactionDetails ? transaction.details?.trim() : null;
 
     // The clock time it happened, when it has one and the user asked to see
     // it (Display settings): quiet, right after the title.
@@ -812,6 +814,16 @@ const TransactionItemBody = memo(
                   {transaction.tags}
                 </Text>
               ) : null}
+            </Text>
+          ) : null}
+          {longerNote ? (
+            <Text
+              variant="caption"
+              tone="muted"
+              className={cn(captionSizeClass, 'mt-0.5')}
+              numberOfLines={2}
+            >
+              {longerNote}
             </Text>
           ) : null}
           {paybackRow ? (
@@ -1455,6 +1467,7 @@ export const TransactionItem = memo(
     prev.transaction.reportingAmount === next.transaction.reportingAmount &&
     prev.transaction.fxRate === next.transaction.fxRate &&
     prev.transaction.note === next.transaction.note &&
+    prev.transaction.details === next.transaction.details &&
     prev.transaction.tags === next.transaction.tags &&
     // A plan's payment count arrives by join, like the relation names below.
     prev.transaction.instalmentNumber === next.transaction.instalmentNumber &&

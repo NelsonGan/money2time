@@ -48,6 +48,7 @@ const VALID_ROW = {
   showTransactionAccount: true,
   showTransactionTime: false,
   showTransactionPerson: true,
+  showTransactionDetails: false,
   showInvestmentsInAccounts: false,
   includeInvestmentsInTotals: false,
   showAccountPickerBalances: true,

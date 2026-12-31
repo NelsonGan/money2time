@@ -36,12 +36,15 @@ import { newId, nowIso } from '~/utils/id';
 // runner will actually write.
 import {
   effectiveAnchorDay,
+  firstRunOnWeekdays,
   isAfterRecurringEndDate,
   isAnchorDay,
   isSameRunDay,
   nextRunAfter,
+  parseWeekdays,
   runDayKeyOf,
   runDayOf,
+  storedWeekdaysOf,
 } from '~/utils/recurringRules';
 import { repairRecurringSchedule } from '~/utils/recurringScheduleRepair';
 import { storedDateNow, toStoredDate, toStoredDateOrNull } from '~/utils/transactionDate';
@@ -71,6 +74,12 @@ export interface CreateRecurringRuleInput {
   logoId?: string | null;
   recurrencePattern: Exclude<RecurrencePattern, 'none'>;
   recurrenceInterval?: number;
+  /**
+   * The days of the week a weekly rule runs on (0 for Sunday). A run date on
+   * none of them moves to the first one after it. Left out, it is the run
+   * date's own weekday.
+   */
+  recurrenceWeekdays?: number[] | null;
   nextRunDate: string;
   /**
    * The day of the month a monthly or yearly rule is for, when `nextRunDate`
@@ -430,6 +439,17 @@ function instalmentPlanSchedule(input: {
   };
 }
 
+/** A rule's run date as a day, on one of its weekdays when it has several. */
+function firstRunOf(
+  input: Pick<CreateRecurringRuleInput, 'nextRunDate' | 'recurrencePattern' | 'recurrenceWeekdays'>,
+): string {
+  const day = ruleDay(input.nextRunDate);
+  return firstRunOnWeekdays(
+    day,
+    parseWeekdays(storedWeekdaysOf(input.recurrencePattern, input.recurrenceWeekdays)),
+  );
+}
+
 class RecurringRulesRepository {
   list(): RecurringTransactionRule[] {
     const db = getDb();
@@ -448,6 +468,7 @@ class RecurringRulesRepository {
     const now = nowIso();
     const id = newId();
     const ledgerId = getActiveLedgerId();
+    const nextRunDate = firstRunOf(input);
     db.insert(recurringRulesTable)
       .values({
         id,
@@ -464,8 +485,9 @@ class RecurringRulesRepository {
         logoId: input.logoId ?? null,
         recurrencePattern: input.recurrencePattern,
         recurrenceInterval: normalizeInterval(input.recurrenceInterval),
-        nextRunDate: ruleDay(input.nextRunDate),
-        anchorDay: anchorDayFor(input.nextRunDate, input.anchorDay),
+        recurrenceWeekdays: storedWeekdaysOf(input.recurrencePattern, input.recurrenceWeekdays),
+        nextRunDate,
+        anchorDay: anchorDayFor(nextRunDate, input.anchorDay),
         endDate: toStoredDateOrNull(input.endDate),
         isActive: input.isActive ?? true,
         countsAsExpense: input.countsAsExpense ?? false,
@@ -766,12 +788,28 @@ class RecurringRulesRepository {
       .run();
   }
 
-  update(id: string, updates: Partial<CreateRecurringRuleInput>) {
+  update(id: string, { recurrenceWeekdays, ...changes }: Partial<CreateRecurringRuleInput>) {
     const db = getDb();
+    const pattern = changes.recurrencePattern;
+    const updates = {
+      ...changes,
+      ...(changes.nextRunDate !== undefined
+        ? {
+            nextRunDate: firstRunOf({
+              nextRunDate: changes.nextRunDate,
+              recurrencePattern: pattern ?? 'weekly',
+              recurrenceWeekdays,
+            }),
+          }
+        : {}),
+    };
     db.update(recurringRulesTable)
       .set({
         ...updates,
-        ...(updates.nextRunDate !== undefined ? { nextRunDate: ruleDay(updates.nextRunDate) } : {}),
+        // A rule that stops being weekly has no weekdays to keep.
+        ...(recurrenceWeekdays !== undefined || (pattern && pattern !== 'weekly')
+          ? { recurrenceWeekdays: storedWeekdaysOf(pattern ?? 'weekly', recurrenceWeekdays) }
+          : {}),
         ...(updates.endDate !== undefined ? { endDate: toStoredDateOrNull(updates.endDate) } : {}),
         ...(updates.instalmentStartDate
           ? { instalmentStartDate: ruleDay(updates.instalmentStartDate) }
@@ -1079,6 +1117,7 @@ class RecurringRulesRepository {
           rule.recurrencePattern,
           rule.recurrenceInterval,
           anchorDay,
+          rule.recurrenceWeekdays,
         );
         if (!next) break;
         cursor = next;

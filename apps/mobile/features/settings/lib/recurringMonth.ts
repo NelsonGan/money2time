@@ -232,7 +232,9 @@ export function groupChargesByRule(charges: readonly RecurringCharge[]): Recurri
  * coffee would bury the month under one brand. The calendar marks it with a dot.
  */
 export function runsMostDays(rule: RecurringTransactionRule | null): boolean {
-  return rule?.recurrencePattern === 'daily' && rule.recurrenceInterval <= 3;
+  if (!rule) return false;
+  if (rule.recurrencePattern === 'daily') return rule.recurrenceInterval <= 3;
+  return rule.recurrenceInterval === 1 && (rule.recurrenceWeekdays?.length ?? 0) >= 3;
 }
 
 /** The day a group's row shows: the last one charged, or the next one due. */

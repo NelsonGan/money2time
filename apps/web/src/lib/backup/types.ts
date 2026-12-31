@@ -260,6 +260,8 @@ export type RecurringRuleRow = Row & {
   note?: string | null;
   recurrence_pattern?: string | null;
   recurrence_interval?: number | null;
+  /** The weekdays a weekly rule runs on, "1,2,3,4,5" (the app's migration 125). Absent from older apps. */
+  recurrence_weekdays?: string | null;
   next_run_date?: string | null;
   end_date?: string | null;
   is_active?: number | null;

@@ -199,6 +199,8 @@ export type LinkState = {
   endedAlbumDelete: boolean;
   /** The phone saves a recurring transfer counted as spending (`phoneTakesCountedTransferRules`). */
   countedTransferRules: boolean;
+  /** Whether the phone takes the weekdays a recurring rule runs on. */
+  ruleWeekdays: boolean;
   incomeTransfers: boolean;
   /** A transfer to an investment on its own adds to it (`investment-transfers`); an older phone leaves it as cash. */
   investmentTransfers: boolean;

@@ -134,6 +134,7 @@ export const INDEXED_SETTINGS: readonly IndexedSetting[] = [
   display('settings.home_summary_right', homeCards),
   display('settings.show_transaction_account'),
   display('settings.show_transaction_time'),
+  display('settings.show_transaction_details'),
   display('settings.show_transaction_person', undefined, 'people'),
   display('settings.haptics', ['settings.haptics_subtitle']),
   display('locations.settings_title', ['locations.settings_subtitle', 'locations.auto_tag']),

@@ -1,3 +1,5 @@
+import type { MoneyPage } from '~/features/money/lib/moneyPages';
+
 /**
  * Which pages sit in the bottom bar, and in what order. Stored as a JSON array
  * of tab names in `settings.nav_tabs_json`; null (or anything that does not
@@ -11,8 +13,9 @@
  * has its own + for that account).
  */
 export type TabName =
+  // The pages of the Accounts tab can each have a place of their own too.
+  | MoneyPage
   | 'calendar'
-  | 'accounts'
   | 'insights'
   | 'albums'
   | 'settings'
@@ -27,16 +30,28 @@ export const ALL_NAV_TABS: readonly TabName[] = [
   'insights',
   'albums',
   'settings',
+  'recurring',
+  'instalments',
+  'goals',
+  'budget',
+  'investments',
+  'taxRelief',
+  'items',
   'reimbursements',
   'receipts',
   'settleUp',
 ];
 
-/**
- * Pages of the Money tab that could once sit in the bar too. A stored bar with
- * one of them reads as the default bar, which has that tab (Accounts).
- */
-const RETIRED_NAV_TABS: readonly unknown[] = ['goals', 'recurring', 'instalments', 'taxRelief'];
+/** The pages of the Accounts tab that can have a place of their own in the bar. */
+export const MONEY_NAV_TABS = [
+  'recurring',
+  'instalments',
+  'goals',
+  'budget',
+  'investments',
+  'taxRelief',
+  'items',
+] as const satisfies readonly MoneyPage[];
 
 export const DEFAULT_NAV_TABS: readonly TabName[] = [
   'calendar',
@@ -75,7 +90,6 @@ export function parseNavTabs(rawValue: string | null | undefined): TabName[] {
   try {
     const parsed: unknown = JSON.parse(rawValue);
     if (!Array.isArray(parsed)) return [...DEFAULT_NAV_TABS];
-    if (parsed.some((tab) => RETIRED_NAV_TABS.includes(tab))) return [...DEFAULT_NAV_TABS];
     // A page a later version added and this one does not know is dropped
     // rather than throwing the whole bar away.
     const tabs = parsed.filter(isNavTab);

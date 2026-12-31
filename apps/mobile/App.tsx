@@ -47,6 +47,7 @@ import {
 } from '~/components/navigation/BottomNavMinimize';
 import {
   homeNavTab,
+  MONEY_NAV_TABS,
   mountedTabKey,
   parseNavTabs,
   showsTransactionFab,
@@ -135,7 +136,7 @@ import {
   PastPricesScreen,
   UpdatePricesScreen,
 } from '~/features/investments/screens';
-import { AssetsTab } from '~/features/items/components';
+import { AssetsTab, MoneyPageTab } from '~/features/items/components';
 import {
   consumePendingItemIconPicker,
   setPendingItemIconPicker,
@@ -182,6 +183,7 @@ import {
 } from '~/features/settings/lib/recurringRuleBridge';
 import {
   type AccountOf,
+  pickNextRun,
   type RecurringDetails,
   recurringDetailsOf,
   recurringRuleInputOf,
@@ -307,7 +309,11 @@ import { triggerHaptic } from '~/services/haptics';
 import { subscribeOpenHourlyValueRequest } from '~/services/hourlyValueNavigation';
 import { requestFocusInsight } from '~/services/insightsNavigation';
 import { startMetaAppEvents } from '~/services/metaAppEvents';
-import { requestOpenMoneyPage } from '~/services/moneyNavigation';
+import {
+  consumeMoneyPageRequest,
+  pendingMoneyPageRequest,
+  requestOpenMoneyPage,
+} from '~/services/moneyNavigation';
 import { subscribeNotificationResponses } from '~/services/notifications';
 import { readNotificationScanHistory } from '~/services/notificationScanHistory';
 import { startOtaUpdates } from '~/services/otaUpdates';
@@ -418,6 +424,7 @@ const MemoInsightsScreen = React.memo(InsightsScreen);
 const MemoAlbumsScreen = React.memo(AlbumsScreen);
 const MemoSettingsStack = React.memo(SettingsStack);
 const MemoAssetsTab = React.memo(AssetsTab);
+const MemoMoneyPageTab = React.memo(MoneyPageTab);
 const MemoReimbursementsScreen = React.memo(ReimbursementsScreen);
 const MemoReceiptsScreen = React.memo(ReceiptsScreen);
 const MemoSettleUpScreen = React.memo(SettleUpScreen);
@@ -440,6 +447,7 @@ const TWO_PANE_TABS: ReadonlySet<MainTab> = new Set<MainTab>(['calendar', 'insig
  */
 const WIDE_TABS: ReadonlySet<MainTab> = new Set<MainTab>([
   'accounts',
+  ...MONEY_NAV_TABS,
   'albums',
   'receipts',
   'settings',
@@ -831,6 +839,8 @@ function MainShellScreen({
   // Read by the open-transactions listener, which subscribes once.
   const activeTabRef = useRef(activeTab);
   activeTabRef.current = activeTab;
+  const navTabsRef = useRef(navTabs);
+  navTabsRef.current = navTabs;
   useEffect(() => {
     return subscribeOpenTransactionsRequest((request) => {
       // A background scan only scrolls Home when Home is what the user sees.
@@ -854,6 +864,13 @@ function MainShellScreen({
 
   useEffect(() => {
     return subscribeOpenTabRequest(({ tab }) => {
+      // A page of the Accounts tab opens in its own place in the bar when it has one.
+      const page = tab === 'accounts' ? pendingMoneyPageRequest() : null;
+      if (page && page !== 'accounts' && navTabsRef.current.includes(page)) {
+        consumeMoneyPageRequest();
+        setActiveTab(page);
+        return;
+      }
       if (tab === 'accounts') {
         setAccountsResetToken((prev) => prev + 1);
       }
@@ -1528,6 +1545,21 @@ function MainShellScreen({
             onScreenChange={handleSettingsScreenChange}
           />
         </MountedTab>
+        {MONEY_NAV_TABS.filter(hostsTab).map((page) => (
+          <MountedTab
+            key={page}
+            name={page}
+            resetKey={settings.activeLedgerId}
+            active={activeTab === page}
+          >
+            <MemoMoneyPageTab
+              page={page}
+              render={renderMoneyPage[page]}
+              addButton={moneyAddButtons[page]}
+              onOpenSettings={openMoneySection}
+            />
+          </MountedTab>
+        ))}
         {hostsTab('reimbursements') ? (
           <MountedTab
             name="reimbursements"
@@ -3410,7 +3442,7 @@ function RecurringRuleRouteScreen({ route, navigation }: RootStackRouteProps<'Re
       nextRunDate: details.nextRunDate,
       onDone: (next) => {
         setTemplate(next);
-        changeDetails({ nextRunDate: next.transaction.date });
+        changeDetails(pickNextRun(details, next.transaction.date));
       },
     });
     navigation.navigate('RecurringEditor');

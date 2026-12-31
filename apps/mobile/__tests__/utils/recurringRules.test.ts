@@ -1,8 +1,11 @@
 import type { RecurringTransactionRule } from '~/types';
 import {
   addDaysToDayKey,
+  firstRunOnWeekdays,
   isRecurringRunTransaction,
   nextRunAfter,
+  normalizeWeekdays,
+  parseWeekdays,
   projectRecurringOccurrences,
   recurrenceFrequencyOf,
   recurringAmountPerMonth,
@@ -11,6 +14,7 @@ import {
   recurringRunRuleId,
   recurringRunSpend,
   storedRecurrenceOf,
+  storedWeekdaysOf,
 } from '~/utils/recurringRules';
 
 const AVERAGE_DAYS_PER_MONTH = 365.2425 / 12;
@@ -31,6 +35,7 @@ function makeRule(overrides: Partial<RecurringTransactionRule>): RecurringTransa
     logoId: null,
     recurrencePattern: 'monthly',
     recurrenceInterval: 1,
+    recurrenceWeekdays: null,
     nextRunDate: '2026-06-01T00:00:00.000Z',
     anchorDay: null,
     endDate: null,
@@ -544,5 +549,91 @@ describe('recurringRunRuleId', () => {
     expect(recurringRunRuleId('rr:plan-1:2026-11-01:abc')).toBe('plan-1');
     expect(recurringRunRuleId('5f0c2c1e')).toBeNull();
     expect(recurringRunRuleId('rr::x')).toBeNull();
+  });
+});
+
+describe('weekdays', () => {
+  const WORKDAYS = [1, 2, 3, 4, 5];
+  /** `count` runs from `start` (included). */
+  const runs = (start: string, interval: number, weekdays: number[], count: number) => {
+    const days = [start];
+    while (days.length < count) {
+      days.push(nextRunAfter(days[days.length - 1]!, 'weekly', interval, null, weekdays)!);
+    }
+    return days;
+  };
+
+  it('skips the weekend', () => {
+    // 1 January 2027 is a Friday.
+    expect(runs('2026-12-30', 1, WORKDAYS, 5)).toEqual([
+      '2026-12-30',
+      '2026-12-31',
+      '2027-01-01',
+      '2027-01-04',
+      '2027-01-05',
+    ]);
+  });
+
+  it('runs every picked day of every second week, counted from Monday', () => {
+    // Monday, Wednesday and Sunday: the Sunday ends its week.
+    expect(runs('2027-01-04', 2, [0, 1, 3], 5)).toEqual([
+      '2027-01-04',
+      '2027-01-06',
+      '2027-01-10',
+      '2027-01-18',
+      '2027-01-20',
+    ]);
+  });
+
+  it('steps a week from the run date without any, as before', () => {
+    expect(nextRunAfter('2027-01-06', 'weekly', 1)).toBe('2027-01-13');
+    expect(nextRunAfter('2027-01-06', 'weekly', 2, null, null)).toBe('2027-01-20');
+  });
+
+  it('gets back on a picked day from a date an older app moved it to', () => {
+    expect(nextRunAfter('2027-01-09', 'weekly', 1, null, WORKDAYS)).toBe('2027-01-11');
+  });
+
+  it('starts on the first picked day', () => {
+    expect(firstRunOnWeekdays('2027-01-02', WORKDAYS)).toBe('2027-01-04');
+    expect(firstRunOnWeekdays('2027-01-04', WORKDAYS)).toBe('2027-01-04');
+    expect(firstRunOnWeekdays('2027-01-02', null)).toBe('2027-01-02');
+  });
+
+  it('stores two or more days, of a weekly rule only', () => {
+    expect(storedWeekdaysOf('weekly', [5, 1, 1])).toBe('1,5');
+    expect(storedWeekdaysOf('weekly', [3])).toBeNull();
+    expect(storedWeekdaysOf('daily', WORKDAYS)).toBeNull();
+    expect(parseWeekdays('0,6')).toEqual([0, 6]);
+    expect(parseWeekdays('1, x,,9')).toBeNull();
+    expect(parseWeekdays(null)).toBeNull();
+    expect(normalizeWeekdays(['1', 2, 3])).toEqual([2, 3]);
+  });
+
+  it('counts every day in what the rule costs a month', () => {
+    expect(recurringAmountPerMonth(10, 'weekly', 1, WORKDAYS)).toBeCloseTo(
+      5 * recurringAmountPerMonth(10, 'weekly', 1),
+    );
+    const parking = makeRule({
+      amount: 10,
+      recurrencePattern: 'weekly',
+      recurrenceWeekdays: WORKDAYS,
+    });
+    expect(recurringMonthlyExpenseTotal([parking], (amount) => amount)).toBeCloseTo(
+      (5 * 10 * AVERAGE_DAYS_PER_MONTH) / 7,
+    );
+  });
+
+  it('forecasts every picked day', () => {
+    const parking = makeRule({
+      recurrencePattern: 'weekly',
+      recurrenceWeekdays: WORKDAYS,
+      nextRunDate: '2027-01-01',
+    });
+    expect(
+      projectRecurringOccurrences([parking], { fromDayKey: '2027-01-01', days: 7 }).map(
+        ({ dayKey }) => dayKey,
+      ),
+    ).toEqual(['2027-01-01', '2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07']);
   });
 });

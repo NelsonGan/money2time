@@ -372,6 +372,8 @@ export interface UserSettings {
   showTransactionTime: boolean;
   /** Whether rows in a shared ledger name whose entry it is (the photo on the icon stays). */
   showTransactionPerson: boolean;
+  /** Whether transaction rows show their longer note (`details`). Off by default. */
+  showTransactionDetails: boolean;
   /** The Accounts page lists investments too, besides their own tab. Off by default. */
   showInvestmentsInAccounts: boolean;
   /** Investments count in Net Assets, those left out of totals one by one aside. Off by default. */
@@ -1552,6 +1554,8 @@ export interface ReceiptSplitItem {
   name: string;
   quantity: number;
   lineTotal: number;
+  /** A delivery or packing fee rather than something bought. */
+  isFee: boolean;
   sortOrder: number;
   shares: ReceiptSplitItemShare[];
 }
@@ -1799,6 +1803,12 @@ export interface RecurringTransactionRule {
   logoId: string | null;
   recurrencePattern: Exclude<RecurrencePattern, 'none'>;
   recurrenceInterval: number;
+  /**
+   * The days of the week a weekly rule runs on (0 for Sunday), when it is more
+   * than one. Null means the next run date's own weekday. See Weekdays in
+   * utils/recurringRules.ts.
+   */
+  recurrenceWeekdays: number[] | null;
   nextRunDate: string;
   /**
    * The day of the month (1 to 31) a monthly or yearly rule returns to after a

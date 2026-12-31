@@ -9,6 +9,7 @@ import {
   PanelLeft,
   PanelRight,
   Shapes,
+  StickyNote,
   Sun,
   Users,
   Vibrate,
@@ -251,6 +252,13 @@ export function DisplaySettingsScreen({
           info={I18n.t('settings.show_transaction_time_help')}
           value={settings.showTransactionTime}
           onValueChange={(value) => updateSettings({ showTransactionTime: value })}
+        />
+        <SettingsSwitchRow
+          icon={StickyNote}
+          label={I18n.t('settings.show_transaction_details')}
+          info={I18n.t('settings.show_transaction_details_help')}
+          value={settings.showTransactionDetails}
+          onValueChange={(value) => updateSettings({ showTransactionDetails: value })}
         />
         {/* Only a shared ledger's rows name a person. */}
         {hasSharedLedger ? (

@@ -67,6 +67,7 @@ export function contributionRules(
         logoId: null,
         recurrencePattern: contribution.pattern,
         recurrenceInterval: contribution.interval,
+        recurrenceWeekdays: null,
         nextRunDate: contribution.startDate,
         anchorDay: contribution.anchorDay,
         endDate: null,

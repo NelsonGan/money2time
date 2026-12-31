@@ -919,6 +919,14 @@ test('a recurring expense needs a schedule and a category that can actually post
     propose({ ...rule, category_id: 'rent', end_date: '2026-12-01' }),
     /end_date/,
   );
+  // 1 January 2027 is a Friday.
+  const weekly = { ...rule, category_id: 'rent', recurrence_pattern: 'weekly' };
+  await assert.rejects(propose({ ...weekly, recurrence_weekdays: '1,2' }), /recurrence_weekdays/);
+  await assert.rejects(propose({ ...weekly, recurrence_weekdays: '5' }), /recurrence_weekdays/);
+  await assert.rejects(
+    propose({ ...rule, category_id: 'rent', recurrence_weekdays: '1,5' }),
+    /recurrence_weekdays/,
+  );
   assert.deepEqual(f.notices, []);
 });
 
@@ -1365,6 +1373,24 @@ test('question tools answer from the whole history in one call, as the app count
     (r: { id: string }) => r.id === 'parking',
   );
   assert.equal(parking.per_month, 3043.69);
+  // Monday to Friday is five runs a week.
+  f.seed('recurring_rules', 'workdays', {
+    ledger_id: 'default',
+    type: 'expense',
+    name: 'Office parking',
+    amount: 100,
+    currency: 'MYR',
+    account_id: 'cash',
+    recurrence_pattern: 'weekly',
+    recurrence_interval: 1,
+    recurrence_weekdays: '1,2,3,4,5',
+    is_active: 1,
+  });
+  const workdays = (await call('list_recurring')).rules.find(
+    (r: { id: string }) => r.id === 'workdays',
+  );
+  assert.equal(workdays.per_month, 2174.06);
+  assert.deepEqual(workdays.on, ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']);
 
   // A found entry carries its revision, ready for an edit.
   const [snack] = (await call('find_transactions', { search: 'snack' })).transactions;

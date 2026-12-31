@@ -2,11 +2,14 @@ import {
   type AccountOf,
   endsBeforeNextRun,
   newRecurringDetails,
+  pickNextRun,
   recurringDetailsOf,
   recurringRuleInputOf,
   recurringTemplateOf,
   ruleLogoOf,
   ruleNameOf,
+  shownWeekdays,
+  toggleWeekday,
 } from '~/features/settings/lib/recurringRuleDraft';
 import type { Account, RecurringTransactionRule } from '~/types';
 
@@ -217,5 +220,45 @@ describe('endsBeforeNextRun', () => {
   it('stops turning a rule that ran its course back on without a run left', () => {
     expect(endsBeforeNextRun({ ...ended, isActive: true }, ended)).toBe(true);
     expect(endsBeforeNextRun({ ...ended, isActive: true, endDate: null }, ended)).toBe(false);
+  });
+});
+
+describe('weekdays of a rule', () => {
+  // A Friday.
+  const daily = { ...newRecurringDetails('2027-01-01'), frequency: 'daily' as const };
+  const weekly = { ...daily, frequency: 'weekly' as const };
+
+  it('shows them for an every-day and a weekly rule only', () => {
+    expect(shownWeekdays(daily)).toHaveLength(7);
+    expect(shownWeekdays({ ...daily, interval: 2 })).toBeNull();
+    expect(shownWeekdays(weekly)).toEqual([5]);
+    expect(shownWeekdays({ ...weekly, frequency: 'monthly' })).toBeNull();
+  });
+
+  it('skips weekends from an every-day rule in two taps, and goes back', () => {
+    const noSaturday = { ...daily, ...toggleWeekday(daily, 6) };
+    const workdays = { ...noSaturday, ...toggleWeekday(noSaturday, 0) };
+    expect(workdays).toMatchObject({
+      frequency: 'weekly',
+      weekdays: [1, 2, 3, 4, 5],
+      nextRunDate: '2027-01-01',
+    });
+    const withSaturday = { ...workdays, ...toggleWeekday(workdays, 6) };
+    expect(toggleWeekday(withSaturday, 0)).toEqual({ frequency: 'daily', weekdays: null });
+  });
+
+  it('moves the next run on when its day is turned off, and keeps the last day', () => {
+    const both = { ...weekly, ...toggleWeekday(weekly, 1) };
+    expect(both).toMatchObject({ weekdays: [1, 5], nextRunDate: '2027-01-01' });
+    const monday = { ...both, ...toggleWeekday(both, 5) };
+    expect(monday).toMatchObject({ weekdays: null, nextRunDate: '2027-01-04' });
+    expect(shownWeekdays(monday)).toEqual([1]);
+    expect(toggleWeekday(monday, 1)).toEqual({});
+  });
+
+  it('puts a picked next run on one of several days; a single day follows the date', () => {
+    const both = { ...weekly, weekdays: [1, 5] };
+    expect(pickNextRun(both, '2027-01-02')).toEqual({ nextRunDate: '2027-01-04' });
+    expect(pickNextRun(weekly, '2027-01-02')).toEqual({ nextRunDate: '2027-01-02' });
   });
 });

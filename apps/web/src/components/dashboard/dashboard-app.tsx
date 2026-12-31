@@ -24,7 +24,7 @@ import {
 import { browserSupported, gunzipText, sealForCache } from "@/lib/cloud/crypto";
 import { editCount, type EditOp, type EditResult } from "@/lib/cloud/edits";
 import { applyPatch } from "@/lib/cloud/patch";
-import { BrowserSession, CHUNK_BYTES, phoneTakesAlbumCategories, phoneTakesBudgetCurrencies, phoneTakesCountedTransferRules, phoneTakesCreditDueDaysAfter, phoneTakesEndedAlbumDelete, phoneTakesSharedAlbums, reopen, type BrowserState, type LinkedPhone, type Received } from "@/lib/cloud/relay";
+import { BrowserSession, CHUNK_BYTES, phoneTakesAlbumCategories, phoneTakesBudgetCurrencies, phoneTakesCountedTransferRules, phoneTakesRuleWeekdays, phoneTakesCreditDueDaysAfter, phoneTakesEndedAlbumDelete, phoneTakesSharedAlbums, reopen, type BrowserState, type LinkedPhone, type Received } from "@/lib/cloud/relay";
 
 import { LinkScreen } from "./link-screen";
 import { isViewId, PERSON_VIEWS, type ViewId } from "./nav";
@@ -727,6 +727,7 @@ export function DashboardApp() {
       incomeTransfers: Array.isArray(cached.meta?.features) && cached.meta.features.includes("income-transfers"),
       investmentTransfers: Array.isArray(cached.meta?.features) && cached.meta.features.includes("investment-transfers"),
       countedTransferRules: phoneTakesCountedTransferRules(cached.meta),
+      ruleWeekdays: phoneTakesRuleWeekdays(cached.meta),
       error,
       needsPhone,
       refresh,

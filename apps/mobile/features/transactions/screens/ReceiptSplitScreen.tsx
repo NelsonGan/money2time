@@ -1,9 +1,20 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { AlertTriangle, ChevronLeft, ChevronRight, Minus, Plus, X } from 'lucide-react-native';
+import {
+  AlertTriangle,
+  ChevronLeft,
+  ChevronRight,
+  Minus,
+  Plus,
+  UsersRound,
+  X,
+} from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Keyboard, Pressable, ScrollView, TextInput, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import {
+  KeyboardAwareScrollView,
+  type KeyboardAwareScrollViewRef,
+} from 'react-native-keyboard-controller';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -39,6 +50,7 @@ import {
 } from '../components/editor/calculatorEngine';
 import { MiniNumpad } from '../components/editor/MiniNumpad';
 import {
+  addFee,
   applyPercentToItems,
   buildDraftFromPersisted,
   buildDraftFromSeed,
@@ -49,12 +61,14 @@ import {
   draftToRepositoryInput,
   draftToSplitInputs,
   formatDraftAmount,
+  isSharedEqually,
   ME_PERSON_ID,
   newDraftItem,
-  newFriend,
   paidConflicts,
   type ReceiptSplitDraft,
   toAmountNumber,
+  withoutEmptyFees,
+  withPeopleCount,
 } from '../components/receiptSplit/receiptSplitDraft';
 import { pickDefaultAccountId, pickPaybackAccountId } from '../lib/entryDefaults';
 import { consumeReceiptSplitLaunch, type ReceiptSplitLaunch } from '../lib/receiptSplitBridge';
@@ -62,6 +76,16 @@ import { friendLetter, splitQuantityLine } from '../lib/receiptSplitMath';
 import { recentSplitPersonNames } from '../lib/settleUp';
 
 type Step = 1 | 2 | 3;
+
+/** What an item with no name typed reads as. */
+const itemPlaceholder = (item: DraftItem): string =>
+  String(
+    I18n.t(
+      item.isFee
+        ? 'transactions.receiptSplit.fee_name_placeholder'
+        : 'transactions.receiptSplit.item_name_placeholder',
+    ),
+  );
 
 const MIN_PEOPLE = 2;
 const MAX_PEOPLE = 12;
@@ -158,6 +182,7 @@ export function ReceiptSplitScreen() {
   // Tax/service percentage stepper — pending until "Apply" scales the items.
   const [taxPending, setTaxPending] = useState<number>(DEFAULT_TAX_PERCENT);
 
+  const itemsScrollRef = useRef<KeyboardAwareScrollViewRef>(null);
   const savedRef = useRef(false);
   const dirtyRef = useRef(false);
   const scanOwnedReceiptRef = useRef<string | null>(null);
@@ -310,6 +335,23 @@ export function ReceiptSplitScreen() {
     updateDraft((prev) => ({ ...prev, items: [...prev.items, newDraftItem()] }));
   }, [updateDraft]);
 
+  const handleAddFee = useCallback(() => {
+    void triggerHaptic('selection');
+    Keyboard.dismiss();
+    // The two a delivery order has; any more are named by the user.
+    const used = new Set(draft.items.filter((item) => item.isFee).map((item) => item.name));
+    const name = [
+      String(I18n.t('transactions.receiptSplit.delivery_fee')),
+      String(I18n.t('transactions.receiptSplit.packing_fee')),
+    ].find((candidate) => !used.has(candidate));
+    const next = addFee(draft, name ?? '');
+    updateDraft(() => next);
+    setNumpadExpression('');
+    setNumpadItemId(next.items[next.items.length - 1]!.id);
+    // The pad takes the bottom of the page, where the new fee is.
+    setTimeout(() => itemsScrollRef.current?.scrollToEnd({ animated: true }), 80);
+  }, [draft, updateDraft]);
+
   const handleDeleteItem = useCallback(
     (itemId: string) => {
       void triggerHaptic('selection');
@@ -356,7 +398,7 @@ export function ReceiptSplitScreen() {
     [updateDraft],
   );
 
-  const canApplyTax = draft.items.length > 0 && taxPending !== 0;
+  const canApplyTax = draft.items.some((item) => !item.isFee) && taxPending !== 0;
   const handleApplyTax = useCallback(() => {
     if (!canApplyTax) return;
     void triggerHaptic('selection');
@@ -371,29 +413,7 @@ export function ReceiptSplitScreen() {
     (nextCount: number) => {
       const clamped = Math.max(MIN_PEOPLE, Math.min(MAX_PEOPLE, nextCount));
       void triggerHaptic('selection');
-      updateDraft((prev) => {
-        const currentFriends = prev.people.filter((person) => !person.isSelf);
-        const wantFriends = clamped - 1; // people count includes Me
-        if (wantFriends > currentFriends.length) {
-          const added = Array.from({ length: wantFriends - currentFriends.length }, () =>
-            newFriend(),
-          );
-          return { ...prev, people: [...prev.people, ...added] };
-        }
-        if (wantFriends < currentFriends.length) {
-          const removed = currentFriends.slice(wantFriends);
-          const removedIds = new Set(removed.map((person) => person.id));
-          return {
-            ...prev,
-            people: prev.people.filter((person) => !removedIds.has(person.id)),
-            items: prev.items.map((item) => ({
-              ...item,
-              shares: item.shares.filter((share) => !removedIds.has(share.personId)),
-            })),
-          };
-        }
-        return prev;
-      });
+      updateDraft((prev) => withPeopleCount(prev, clamped));
       setSelectedPersonId((current) => {
         if (current === ME_PERSON_ID) return current;
         const stillThere = friends.slice(0, clamped - 1).some((person) => person.id === current);
@@ -533,6 +553,7 @@ export function ReceiptSplitScreen() {
       itemCount: draft.items.length,
       personCount: computation.perPerson.length,
       sharedItemCount: draft.items.filter((item) => item.shares.length > 1).length,
+      feeCount: draft.items.filter((item) => item.isFee).length,
       mode: launch.mode,
     });
 
@@ -636,12 +657,105 @@ export function ReceiptSplitScreen() {
     </View>
   );
 
+  const renderAddButton = (label: string, onPress: () => void) => (
+    <Pressable
+      accessibilityRole="button"
+      className="flex-1 flex-row items-center justify-center gap-1.5 rounded-2xl border border-dashed border-border px-2 py-3 active:opacity-70"
+      onPress={onPress}
+    >
+      <Plus size={16} color={themeColors.primary} />
+      <Text variant="bodyStrong" tone="primary" numberOfLines={1} className="shrink">
+        {label}
+      </Text>
+    </Pressable>
+  );
+
+  const renderItemRow = (item: DraftItem) => {
+    const focused = numpadItemId === item.id;
+    const singles = Number.isInteger(item.quantity) && item.quantity >= 2;
+    return (
+      <View
+        key={item.id}
+        className={`rounded-2xl border px-4 py-3 ${
+          item.lowConfidence
+            ? 'border-warning/40 bg-warning/5'
+            : focused
+              ? 'border-primary/50 bg-secondary/40'
+              : item.isFee
+                ? 'border-primary/20 bg-primary/5'
+                : 'border-border/40 bg-secondary/30'
+        }`}
+      >
+        <View className="flex-row items-center gap-3">
+          {item.isFee ? (
+            <View className="h-9 w-9 items-center justify-center rounded-full bg-primary/10">
+              <UsersRound size={17} color={themeColors.primary} />
+            </View>
+          ) : null}
+          <View className="min-w-0 flex-1">
+            <TextInput
+              value={item.name}
+              onChangeText={(name) => handleRenameItem(item.id, name)}
+              placeholder={itemPlaceholder(item)}
+              placeholderTextColor={themeColors.mutedForeground}
+              className="text-[15px] text-foreground"
+              style={SINGLE_LINE_TEXT_INPUT_STYLE}
+              onFocus={() => setNumpadItemId(null)}
+            />
+            {item.isFee && isSharedEqually(item, draft.people) ? (
+              <Text variant="caption" tone="muted">
+                {I18n.t('transactions.receiptSplit.split_equally')}
+              </Text>
+            ) : null}
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => openNumpad(item.id)}
+            className={`rounded-xl px-3 py-1.5 ${focused ? 'bg-primary/15' : 'bg-secondary'}`}
+          >
+            <Text variant="mono" tone={focused ? 'primary' : 'default'}>
+              {item.lineTotal || '0.00'}
+            </Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            className="h-7 w-7 items-center justify-center rounded-full bg-secondary"
+            onPress={() => handleDeleteItem(item.id)}
+          >
+            <X size={14} color={themeColors.mutedForeground} />
+          </Pressable>
+        </View>
+        {item.quantity !== 1 ? (
+          <View className="mt-2 flex-row items-center gap-2">
+            <Text variant="caption" tone="muted">
+              {I18n.t('transactions.receiptSplit.quantity_prefix', {
+                count: item.quantity,
+              })}
+            </Text>
+            {singles ? (
+              <Pressable
+                accessibilityRole="button"
+                className="rounded-full bg-secondary px-3 py-1"
+                onPress={() => handleSplitSingles(item)}
+              >
+                <Text variant="caption" tone="secondary">
+                  {I18n.t('transactions.receiptSplit.split_singles')}
+                </Text>
+              </Pressable>
+            ) : null}
+          </View>
+        ) : null}
+      </View>
+    );
+  };
+
   const renderItemsStep = () => (
     <Animated.View key="step-1" entering={FadeIn.duration(250)} className="flex-1">
       {/* Lift a low item-name field above the keyboard (with a gap) when the list
           is long, so the keyboard never covers the tapped row. Amounts use the
           MiniNumpad, not the system keyboard, so they're unaffected. */}
       <KeyboardAwareScrollView
+        ref={itemsScrollRef}
         style={STEP_SCROLL_STYLE}
         contentContainerStyle={ITEMS_CONTENT_STYLE}
         keyboardShouldPersistTaps="handled"
@@ -666,80 +780,12 @@ export function ReceiptSplitScreen() {
             </Text>
           </View>
         ) : null}
-        {draft.items.map((item) => {
-          const focused = numpadItemId === item.id;
-          const singles = Number.isInteger(item.quantity) && item.quantity >= 2;
-          return (
-            <View
-              key={item.id}
-              className={`rounded-2xl border px-4 py-3 ${
-                item.lowConfidence
-                  ? 'border-warning/40 bg-warning/5'
-                  : focused
-                    ? 'border-primary/50 bg-secondary/40'
-                    : 'border-border/40 bg-secondary/30'
-              }`}
-            >
-              <View className="flex-row items-center gap-3">
-                <TextInput
-                  value={item.name}
-                  onChangeText={(name) => handleRenameItem(item.id, name)}
-                  placeholder={I18n.t('transactions.receiptSplit.item_name_placeholder')}
-                  placeholderTextColor={themeColors.mutedForeground}
-                  className="flex-1 text-[15px] text-foreground"
-                  style={SINGLE_LINE_TEXT_INPUT_STYLE}
-                  onFocus={() => setNumpadItemId(null)}
-                />
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => openNumpad(item.id)}
-                  className={`rounded-xl px-3 py-1.5 ${focused ? 'bg-primary/15' : 'bg-secondary'}`}
-                >
-                  <Text variant="mono" tone={focused ? 'primary' : 'default'}>
-                    {item.lineTotal || '0.00'}
-                  </Text>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  className="h-7 w-7 items-center justify-center rounded-full bg-secondary"
-                  onPress={() => handleDeleteItem(item.id)}
-                >
-                  <X size={14} color={themeColors.mutedForeground} />
-                </Pressable>
-              </View>
-              {item.quantity !== 1 ? (
-                <View className="mt-2 flex-row items-center gap-2">
-                  <Text variant="caption" tone="muted">
-                    {I18n.t('transactions.receiptSplit.quantity_prefix', {
-                      count: item.quantity,
-                    })}
-                  </Text>
-                  {singles ? (
-                    <Pressable
-                      accessibilityRole="button"
-                      className="rounded-full bg-secondary px-3 py-1"
-                      onPress={() => handleSplitSingles(item)}
-                    >
-                      <Text variant="caption" tone="secondary">
-                        {I18n.t('transactions.receiptSplit.split_singles')}
-                      </Text>
-                    </Pressable>
-                  ) : null}
-                </View>
-              ) : null}
-            </View>
-          );
-        })}
-        <Pressable
-          accessibilityRole="button"
-          className="mt-1 flex-row items-center justify-center gap-1.5 rounded-2xl border border-dashed border-border py-3"
-          onPress={handleAddItem}
-        >
-          <Plus size={16} color={themeColors.primary} />
-          <Text variant="bodyStrong" tone="primary">
-            {I18n.t('transactions.receiptSplit.add_item')}
-          </Text>
-        </Pressable>
+        {draft.items.filter((item) => !item.isFee).map(renderItemRow)}
+        <View className="mt-1 flex-row gap-2">
+          {renderAddButton(I18n.t('transactions.receiptSplit.add_item'), handleAddItem)}
+          {renderAddButton(I18n.t('transactions.receiptSplit.add_fee'), handleAddFee)}
+        </View>
+        {draft.items.filter((item) => item.isFee).map(renderItemRow)}
 
         {renderTaxCard()}
       </KeyboardAwareScrollView>
@@ -952,7 +998,7 @@ export function ReceiptSplitScreen() {
               >
                 <View className="flex-1">
                   <Text variant="body" numberOfLines={1}>
-                    {item.name || I18n.t('transactions.receiptSplit.item_name_placeholder')}
+                    {item.name || itemPlaceholder(item)}
                   </Text>
                   <Text variant="caption" tone="muted">
                     {formatDraftMoney(toAmountNumber(item.lineTotal))}
@@ -1000,7 +1046,9 @@ export function ReceiptSplitScreen() {
   };
 
   const renderSummaryStep = () => {
-    const itemNameById = new Map(draft.items.map((item) => [item.id, item.name]));
+    const itemNameById = new Map(
+      draft.items.map((item) => [item.id, item.name || itemPlaceholder(item)]),
+    );
     return (
       <Animated.View key="step-3" entering={FadeIn.duration(250)} className="flex-1">
         {/* Keep the merchant-note field (bottom of the summary) above the
@@ -1032,8 +1080,7 @@ export function ReceiptSplitScreen() {
                     className="flex-row items-center justify-between"
                   >
                     <Text variant="caption" tone="muted" className="flex-1 pr-3" numberOfLines={1}>
-                      {itemNameById.get(line.itemId) ||
-                        I18n.t('transactions.receiptSplit.item_name_placeholder')}
+                      {itemNameById.get(line.itemId)}
                     </Text>
                     <Text variant="caption" tone="muted">
                       {formatDraftMoney(line.amount)}
@@ -1136,6 +1183,7 @@ export function ReceiptSplitScreen() {
             color={themeColors.primary}
             onPress={() => {
               void triggerHaptic('selection');
+              setDraft(withoutEmptyFees);
               setStep(2);
             }}
           />

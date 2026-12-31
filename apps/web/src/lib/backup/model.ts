@@ -35,6 +35,7 @@ import { taxBook, type TaxBookEntry } from "../tax/model";
 import { isPayBackPart, owedToPayers, partyKey } from "./split-payer";
 import { paidBackByExpense } from "./paid-back";
 import { peopleOf, personKeyOf, type Person } from "./people";
+import { parseWeekdays } from "./recurrence";
 import { highlightsRecurringRuns, isRecurringRun, planRuleIdsOf, recurringRuleFee } from "./recurring-run";
 import {
   accrueReducingBalance,
@@ -259,6 +260,8 @@ export type RecurringRule = {
   feeMonthlyBase: number;
   pattern: string;
   interval: number;
+  /** The weekdays a weekly rule runs on (0 for Sunday), when more than one. */
+  weekdays: number[] | null;
   nextRun: Date | null;
   endDate: string | null;
   active: boolean;
@@ -894,11 +897,12 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
   const recurring: RecurringRule[] = live(t.recurring_rules).map((row: RecurringRuleRow) => {
     const interval = Math.max(1, row.recurrence_interval ?? 1);
     const pattern = row.recurrence_pattern ?? "monthly";
+    const weekdays = parseWeekdays(pattern, row.recurrence_weekdays);
     const perMonth =
       pattern === "daily"
         ? DAYS_PER_MONTH / interval
         : pattern === "weekly"
-          ? DAYS_PER_MONTH / (7 * interval)
+          ? (DAYS_PER_MONTH / (7 * interval)) * (weekdays?.length ?? 1)
           : pattern === "yearly"
             ? 1 / (12 * interval)
             : 1 / interval;
@@ -917,6 +921,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
       feeMonthlyBase: feeBase * perMonth,
       pattern,
       interval,
+      weekdays,
       nextRun: parseLocalDate(row.next_run_date ?? null),
       endDate: row.end_date ?? null,
       active: row.is_active !== 0,

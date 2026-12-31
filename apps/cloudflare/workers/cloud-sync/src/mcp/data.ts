@@ -211,6 +211,7 @@ const flags = new Set([
   'highlight_recurring_transactions',
   'hide_net_assets',
   'show_transaction_time',
+  'show_transaction_details',
   'show_transaction_person',
   'show_investments_in_accounts',
   'include_investments_in_totals',
@@ -223,6 +224,7 @@ const flags = new Set([
   'counts_as_expense',
   'counts_as_income',
   'is_self',
+  'is_fee',
   'is_payer',
   'count_unbudgeted',
   'solo',
@@ -249,7 +251,7 @@ const guidance: Partial<Record<Table, string>> = {
     'One thing an account of type investment owns, priced in its own currency. Units, cost and worth come from its investment_entries. unit value means it has no units and is tracked by its total worth: see investment_entries. solo 1 means it is the account rather than one of several in a broker: the account then holds nothing else, and its own name and logo are the ones shown, so rename the account and set logo_id on it too. logo_id is filled in for an asset_id of the list in the app; for anything else find one with find_icons (kind investment_logo), or leave it out for the icon of its kind. To take it to another account, record a move instead of changing account_id. price_source auto has its price follow the market: asset_id is then one of market_assets below, such as stock/apple (the ticker beside it is not part of the id), with the same kind, and a unit other than value. Anything not listed there has no market price: use manual and record price rows. The market price is converted to the currency of the holding. For auto, do not record price rows; when changing it to manual, also create a price row with its current price. The repeat_ fields add money by themselves to one with unit value, such as a monthly EPF contribution: repeat_amount in the currency of the holding, repeat_pattern and repeat_interval (monthly and 1), repeat_start_date for the first one, from which the rest follow (the app never moves it, and adds those already past), repeat_anchor_day for its day of the month, and repeat_account_id for the account that pays, null when the money is not tracked. The app adds each as a buy when it is due. The interest_ fields are for one with unit value that earns interest by itself: a fixed deposit, a savings or digital bank account, a money market fund (kind savings). interest_every is how often it is added, interest_effective 1 when the rate is an APY or AER, interest_tax the percent withheld, interest_paid_out 1 when it is paid elsewhere instead of staying in, and interest_start_date and interest_matures_on a fixed term, which starts again with interest_renews 1. It also needs its rate: an investment_entries row of type rate on the day it was opened. The app works the interest out from these and never saves it, so do not record it as dividends or prices.',
   investment_entries:
     'A dated buy or sell (quantity, price per unit, fee) or a price (quantity 0), in the currency of the holding. To record a new price, create a price row for that day. When the unit of the holding is value, a buy or sell has the amount of money as quantity and 1 as price, and the price of a price row is the total worth that day. cash_amount is the signed change to the cash of the account in its currency: negative for a buy (quantity times price, plus the fee), positive for a sell (less the fee), null when the money is not tracked. A sell or move cannot take more than is held on its day, and a purchase cannot be deleted, reduced or dated later while a later sell or move needs its units: change those in the same batch. transaction_id is the transfer that moved the money, into this account for a negative cash_amount and out of it for a positive one: change the two together, delete both or neither, and use a transaction for one entry only. A dividend is money paid out (interest and rent too): price is all of it, quantity 0, and transaction_id the income entry it was recorded as, if any, which needs a category_id. When the unit of the holding is value and the money stayed in it, as EPF, ASB or a fixed deposit credits it, quantity is the same amount as price and there is no transaction_id: that makes the holding worth that much more, so do not record a price row for it too, and when a price row of that same day has it in already, delete one of the two. A rate is the yearly rate in percent it earns from that date on, as price, with quantity 0: add a new one when the rate changes, and leave the old ones, which the interest before it is worked out from. On a holding that earns interest by itself, a dividend with source interest is what was really paid on a day interest was due, in place of the amount worked out for it; any other comes on top, such as a bonus. A split turns every price units into quantity: 10 for 1 is quantity 10, price 1. A move takes units to another account at what they cost: one row with a quantity below zero, and one above zero in the other holding, which has the same unit and currency, on the same date, both with the cost per unit as price, what those units had paid out as move_income, and one new move_id of your own. A price row for the units that arrived can carry the move_id too. Create, change or delete them together, and when you correct what was bought or paid out before a move, correct its price and move_income too.',
-  recurring_rules: `Income and expenses require both account_id and category_id. Transfers use from_account_id and to_account_id. Set the first occurrence in next_run_date. logo_id is the logo of a subscription such as Netflix, from find_icons (kind subscription_logo) or ${ADD_PICTURE}.`,
+  recurring_rules: `Income and expenses require both account_id and category_id. Transfers use from_account_id and to_account_id. Set the first occurrence in next_run_date. A weekly rule that runs on several days lists them in recurrence_weekdays, 0 for Sunday: "1,2,3,4,5" skips weekends; null is next_run_date's own weekday. logo_id is the logo of a subscription such as Netflix, from find_icons (kind subscription_logo) or ${ADD_PICTURE}.`,
   monthly_budgets:
     'Use month for the period key: YYYY-MM-DD for a week start, YYYY-MM for a month, YYYY for a year.',
   monthly_wage_settings: 'Use YYYY-MM for month. Provide both base and true hourly rates.',
@@ -558,6 +560,17 @@ function validateRow(table: Table, row: Row, before: Row | null) {
     }
     check(Number(row.recurrence_interval) > 0, 'Invalid recurrence');
     if (table === 'recurring_rules') {
+      if (row.recurrence_weekdays != null)
+        check(
+          row.recurrence_pattern === 'weekly' &&
+            /^[0-6](,[0-6]){1,6}$/.test(String(row.recurrence_weekdays)) &&
+            new Set(String(row.recurrence_weekdays).split(',')).size ===
+              String(row.recurrence_weekdays).split(',').length &&
+            String(row.recurrence_weekdays)
+              .split(',')
+              .includes(String(new Date(String(row.next_run_date).slice(0, 10)).getUTCDay())),
+          'recurrence_weekdays needs a weekly rule, two or more different days from 0 (Sunday) to 6, and next_run_date on one of them',
+        );
       if (row.type !== 'transfer')
         check(row.category_id, 'Supply category_id for recurring income or expense');
       if (row.anchor_day != null)

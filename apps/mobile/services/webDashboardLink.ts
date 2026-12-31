@@ -415,6 +415,8 @@ type SessionEvents = {
  * - `counted-transfer-rules`: changes nothing in what is sent; named so the
  *   phone's `meta.features` tells a page that a recurring transfer rule may
  *   carry `countsAsExpense` and its category.
+ * - `rule-weekdays`: accepts the days of the week a recurring rule runs on
+ *   (`weekdays`).
  * - `issuer-cards`: accepts bank and wallet design ids in account edits.
  * - `income-transfers`: accepts `countsAsIncome` on transfers and their rules.
  * - `investment-transfers`: a transfer to or from an investment on its own
@@ -430,6 +432,7 @@ export const WANT_FEATURES = [
   'issuer-cards',
   'credit-due-days-after',
   'ended-album-delete',
+  'rule-weekdays',
   'shared-albums',
 ] as const;
 export type WantFeature = (typeof WANT_FEATURES)[number];
