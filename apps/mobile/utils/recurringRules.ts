@@ -236,23 +236,30 @@ function daysToNextWeekday(
 
 /**
  * The run a rule with weekdays goes back to, when an app that does not know
- * them ran it: that app steps whole weeks, past the other days, and leaves
- * `weekdayNextRun` at the run this one expected next. `wasMade` says whether
- * that run's entry exists, which tells a run from a next date someone picked.
- * Runs keep their ids, so going back makes only the missed ones. Null when
- * there is nothing to go back for.
+ * them ran it: that app steps whole weeks from the run it makes, past the other
+ * days, and leaves `weekdayNextRun` at the run this one expected next. `wasMade`
+ * says whether a day's entry exists: every one of its steps has to have one,
+ * which tells its runs from a next date someone picked. Runs keep their ids, so
+ * going back makes only the missed ones. Null when there is nothing to go back for.
  */
 export function weekdayRunToResume(
-  rule: Pick<RecurringTransactionRule, 'nextRunDate' | 'recurrenceWeekdays' | 'weekdayNextRun'>,
+  rule: Pick<
+    RecurringTransactionRule,
+    'nextRunDate' | 'recurrenceInterval' | 'recurrenceWeekdays' | 'weekdayNextRun'
+  >,
   wasMade: (dayKey: string) => boolean,
 ): string | null {
   if (!rule.recurrenceWeekdays || !rule.weekdayNextRun) return null;
   const expected = runDayKeyOf(rule.weekdayNextRun);
-  const next = runDayKeyOf(rule.nextRunDate);
-  if (!expected || !next || next <= expected) return null;
-  const days =
-    (dateFromDayKeyLocal(next).getTime() - dateFromDayKeyLocal(expected).getTime()) / MS_PER_DAY;
-  return Math.round(days) % DAYS_IN_WEEK === 0 && wasMade(expected) ? expected : null;
+  const next = runDayOf(rule.nextRunDate);
+  if (!expected || !next || runDayKey(next) <= expected) return null;
+  const step = Math.max(1, rule.recurrenceInterval) * DAYS_IN_WEEK;
+  for (let back = step; ; back += step) {
+    const day = calendarDayKey(next.year, next.month, next.day - back);
+    if (!wasMade(day)) return null;
+    // Its first run: the one expected, or one both apps made (this one then went on a day).
+    if (day <= expected) return expected;
+  }
 }
 
 /* ------------------------------------------------------------------ *

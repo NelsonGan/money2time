@@ -141,6 +141,30 @@ describe('a rule on several weekdays', () => {
     ]);
   });
 
+  it('leaves a next run postponed in the older app after it ran', () => {
+    recurringRulesRepository.create(parking);
+    runByOlderApp('2027-01-04', '2027-01-11');
+    app.connection.exec("UPDATE recurring_rules SET next_run_date = '2027-01-18'");
+    recurringRulesRepository.runDueTransactions('2027-01-12');
+    expect(runDates()).toEqual(['2027-01-04']);
+  });
+
+  it('goes on when both apps made the same run and the older one synced last', () => {
+    recurringRulesRepository.create(parking);
+    recurringRulesRepository.runDueTransactions('2027-01-04');
+    app.connection.exec("UPDATE recurring_rules SET next_run_date = '2027-01-11'");
+    recurringRulesRepository.runDueTransactions('2027-01-06');
+    expect(runDates()).toEqual(['2027-01-04', '2027-01-05', '2027-01-06']);
+  });
+
+  it('says nothing when the older app already made all that was due', () => {
+    recurringRulesRepository.create(parking);
+    runByOlderApp('2027-01-04', '2027-01-11');
+    expect(recurringRulesRepository.runDueTransactions('2027-01-04')).toEqual([]);
+    expect(saved().nextRunDate).toBe('2027-01-05');
+    expect(recurringRulesRepository.runDueTransactions('2027-01-05')).toHaveLength(1);
+  });
+
   it('keeps a next run an older app or an assistant moved a week, with no entry made', () => {
     recurringRulesRepository.create(parking);
     app.connection.exec("UPDATE recurring_rules SET next_run_date = '2027-01-11'");

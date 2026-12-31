@@ -1039,7 +1039,7 @@ class RecurringRulesRepository {
         const resume = weekdayRunToResume(rule, (day) =>
           runExists(recurringRunTransactionId(rule.id, day)),
         );
-        return resume ? { ...rule, nextRunDate: resume } : rule;
+        return resume ? { ...rule, nextRunDate: resume, resumed: true } : rule;
       })
       .filter((rule) => rule.nextRunDate <= todayIso)
       .sort((a, b) => (a.nextRunDate < b.nextRunDate ? -1 : a.nextRunDate > b.nextRunDate ? 1 : 0));
@@ -1087,13 +1087,17 @@ class RecurringRulesRepository {
       // One id per rule and run date: two phones that both run a due rule
       // (Cloud Sync) make the same row instead of two, and a run that already
       // happened (even if since deleted) is never made again.
-      const createRun = (input: CreateTransactionInput, now?: string): boolean =>
+      let made = 0;
+      const createRun = (input: CreateTransactionInput, now?: string): boolean => {
         // The rule's person, the same on every phone that runs it.
-        writeRunOnce(
+        const created = writeRunOnce(
           recurringRunTransactionId(rule.id, input.date),
           { ...input, createdBy: rule.memberId, memberId: rule.memberId },
           now,
         );
+        if (created) made += 1;
+        return created;
+      };
       let cursor = rule.nextRunDate;
       // The day of the month this run keeps; a stored anchor the run date has
       // moved off (an older phone moved it) gives way to the run date's day.
@@ -1179,6 +1183,8 @@ class RecurringRulesRepository {
         .where(and(eq(recurringRulesTable.id, rule.id), isNull(recurringRulesTable.deletedAt)))
         .run();
 
+      // Gone back over runs that were all made already: there is nothing to tell.
+      if ('resumed' in rule && made === 0) return;
       processed.push({
         name: rule.name,
         type: rule.type,

@@ -733,6 +733,15 @@ export async function plan(db: GroupDb, input: unknown): Promise<Plan> {
         after.repeat_id = crypto.randomUUID();
         after.repeat_move_id = null;
       }
+      // The app's own record of a weekday rule's next run follows one set here, or
+      // it would read the change as weeks an older app stepped over.
+      if (
+        table === 'recurring_rules' &&
+        (after.next_run_date !== before?.next_run_date ||
+          after.recurrence_weekdays !== before?.recurrence_weekdays)
+      ) {
+        after.weekday_next_run = after.recurrence_weekdays == null ? null : after.next_run_date;
+      }
       validateRow(table, after, before);
       // From its old start, another rhythm would add days long past.
       check(

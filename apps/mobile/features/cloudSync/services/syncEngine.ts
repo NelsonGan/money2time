@@ -914,8 +914,13 @@ function keepAddedColumns(table: string, before: StoredRow, local: Row): Row | n
       cloud.recurrence_pattern === 'weekly'
       ? {
           ...local,
+          // The whole schedule, which goes together: days picked elsewhere may
+          // start later than the next run here.
           recurrence_weekdays: days,
           weekday_next_run: cloud.weekday_next_run ?? null,
+          recurrence_interval: cloud.recurrence_interval ?? local.recurrence_interval,
+          next_run_date: cloud.next_run_date ?? local.next_run_date,
+          anchor_day: cloud.anchor_day ?? null,
         }
       : null;
   }

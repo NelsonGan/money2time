@@ -2173,6 +2173,24 @@ describe('the weekdays migration 125 adds to recurring rules', () => {
     expect(ruleRow()).toEqual({ amount: 10, days: '1,2,3,4,5' });
   });
 
+  it('come with the day they start on, over a change still waiting here', async () => {
+    await updateAfterPull(true);
+    const { rev, ...row } = cloudRow('parking')!;
+    cloud
+      .prepare("UPDATE sync_rows SET data = ?, rev = ? WHERE row_id = 'parking'")
+      .run(
+        JSON.stringify({ ...row, next_run_date: '2027-01-18', weekday_next_run: '2027-01-18' }),
+        String(rev),
+      );
+    await engine.syncNow();
+    expect(cloudRow('parking')).toMatchObject({
+      amount: 12,
+      recurrence_weekdays: '1,2,3,4,5',
+      next_run_date: '2027-01-18',
+      weekday_next_run: '2027-01-18',
+    });
+  });
+
   it('do not bring back a rule deleted elsewhere over a change still waiting here', async () => {
     await updateAfterPull(true);
     const { rev: _rev, ...row } = cloudRow('parking')!;
