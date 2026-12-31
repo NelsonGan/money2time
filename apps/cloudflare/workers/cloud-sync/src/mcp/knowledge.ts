@@ -3927,7 +3927,7 @@ export const topics: Topic[] = [
       'It can read the groups you are in as you see them: members, bills, payments, categories and who owes whom. What a member keeps private is not shown to it either.',
       'With write access it can add, edit, delete and restore bills, record or delete payments, change the categories, turn Simplify group debts on or off, and set your name in the group. Everyone in the group sees the change, and people on a new bill or payment are notified.',
       'It can move expenses you already have into a group. Each keeps its account, receipts and details, which only you see, and leaves the album it was in. An expense already split with others, or a payment of an instalment plan, cannot be moved.',
-      'For a bill or payment of yours, tell it which account the money went through; otherwise the app asks you to pick one.',
+      'For a bill or payment of yours, tell it which account the money went through. Otherwise the app asks you to pick one, and money paid back to you goes where your paybacks go by default.',
       'Starting, leaving or ending a group, its cover, inviting people and removing someone are done in the app.',
     ],
   },

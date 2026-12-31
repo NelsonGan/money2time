@@ -1086,8 +1086,19 @@ export function planWrite(
       }
     }
   };
-  paymentLines(recorded, 'payment_recorded');
-  paymentLines(undone, 'payment_undone');
+  // Each act has its own lines: two payments made at once are not one between
+  // the first payer and the last receiver. Rows without a batch are one act.
+  const acts = (rows: Row[]) => {
+    const byBatch = new Map<string, Row[]>();
+    for (const row of rows) {
+      const id = String(row.id);
+      const batch = id.includes('.') ? id.slice(0, id.indexOf('.')) : '';
+      byBatch.set(batch, [...(byBatch.get(batch) ?? []), row]);
+    }
+    return [...byBatch.values()];
+  };
+  for (const act of acts(recorded)) paymentLines(act, 'payment_recorded');
+  for (const act of acts(undone)) paymentLines(act, 'payment_undone');
 
   const log = activities.map((activity, index) => activityRow(ctx, self, activity, index));
   return { writes: [...writes.values(), ...log] };

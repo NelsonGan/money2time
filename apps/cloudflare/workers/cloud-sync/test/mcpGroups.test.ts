@@ -17,7 +17,12 @@ async function trip(t: TestContext, mode: 'confirm' | 'full' = 'full') {
   const group = await f.share('bali-0001', 'Bali', 'lee', ['sam', 'mia']);
   f.seed('albums', 'bali-0001', { ledger_id: 'default', name: 'Bali trip', sort_order: 0 });
   f.seed('albums', 'food', { ledger_id: 'default', name: 'Penang food', sort_order: 1 });
-  f.seed('accounts', 'bank', { ledger_id: 'default', type: 'debit', currency: 'MYR', name: 'Bank' });
+  f.seed('accounts', 'bank', {
+    ledger_id: 'default',
+    type: 'debit',
+    currency: 'MYR',
+    name: 'Bank',
+  });
   f.seed('accounts', 'yen', { ledger_id: 'default', type: 'debit', currency: 'JPY', name: 'Yen' });
   f.seed('categories', 'cat-food', {
     ledger_id: 'default',
@@ -161,13 +166,10 @@ test('moving three transactions of an album into a group, then deleting the albu
     ],
   );
   // 10, 3.33 and 3.17 (9.50 is 3.17, 3.17 and 3.16, the user first).
-  assert.deepEqual(
-    balances.map((b: any) => [b.from_name, b.to_name, b.amount]).sort(),
-    [
-      ['Mia', 'Lee', 16.49],
-      ['Sam', 'Lee', 16.5],
-    ],
-  );
+  assert.deepEqual(balances.map((b: any) => [b.from_name, b.to_name, b.amount]).sort(), [
+    ['Mia', 'Lee', 16.49],
+    ['Sam', 'Lee', 16.5],
+  ]);
   // The entries are the same ones, on the accounts they were paid from.
   for (const [id, account] of [
     ['laksa', 'cash'],
@@ -258,7 +260,11 @@ test('what cannot become a bill of a group is refused, with the reason', async (
   f.seed('transactions', 'split', { ...laksa, id: 'split' });
   f.seed('transaction_splits', 's', { transaction_id: 'split', amount: 5, person_name: 'Ben' });
   f.seed('transactions', 'part', { ...laksa, id: 'part' });
-  f.seed('transaction_splits', 'p', { transaction_id: 'x-bali0001', paid_transaction_id: 'part', amount: 5 });
+  f.seed('transaction_splits', 'p', {
+    transaction_id: 'x-bali0001',
+    paid_transaction_id: 'part',
+    amount: 5,
+  });
   f.seed('transactions', 'items', { ...laksa, id: 'items' });
   f.seed('receipt_splits', 'r', { transaction_id: 'items' });
   f.seed('transactions', 'odd', { ...laksa, id: 'odd', category_id: null });
@@ -289,12 +295,22 @@ test('what cannot become a bill of a group is refused, with the reason', async (
   await assert.rejects(move('laksa', { account_id: 'bank' }), /account_id comes from/);
   await assert.rejects(move('laksa', { paid_by: 'Sam' }), /they are its payer/);
   await assert.rejects(move('laksa', { shares: undefined }), /how the bill is split/);
-  await assert.rejects(move('laksa', { shares: '{"Sam":10}' }), /add up to the bill: they come to 10/);
+  await assert.rejects(
+    move('laksa', { shares: '{"Sam":10}' }),
+    /add up to the bill: they come to 10/,
+  );
   await assert.rejects(move('laksa', { shares: '{"Ben":30}' }), /Nobody in this group is "Ben"/);
-  await assert.rejects(move('laksa', { group_id: 'food' }), /in no group "food", only in: "Bali trip"/);
+  await assert.rejects(
+    move('laksa', { group_id: 'food' }),
+    /in no group "food", only in: "Bali trip"/,
+  );
   await assert.rejects(
     write(
-      { table: 'group_bills', op: 'create', values: { group_id: 'bali-0001', transaction_id: 'laksa', shares: 'me' } },
+      {
+        table: 'group_bills',
+        op: 'create',
+        values: { group_id: 'bali-0001', transaction_id: 'laksa', shares: 'me' },
+      },
       { table: 'transactions', op: 'delete', id: 'laksa', rev: 'old' },
     ),
     /becomes the bill of the group/,
@@ -303,7 +319,11 @@ test('what cannot become a bill of a group is refused, with the reason', async (
   assert.equal(
     (
       await write(
-        { table: 'group_bills', op: 'create', values: { group_id: 'bali-0001', transaction_id: 'laksa', shares: 'me' } },
+        {
+          table: 'group_bills',
+          op: 'create',
+          values: { group_id: 'bali-0001', transaction_id: 'laksa', shares: 'me' },
+        },
         { table: 'albums', op: 'delete', id: 'food', rev: 'old' },
       )
     ).status,
@@ -321,14 +341,29 @@ test('a new bill the user paid is in the group and on their account at once', as
   assert.equal(saved.amount, 90);
   const entry = mine('transactions', 'dinner-bali0001');
   assert.deepEqual(
-    [entry.account_id, entry.amount, entry.reporting_amount, entry.album_group_id, entry.category_id],
+    [
+      entry.account_id,
+      entry.amount,
+      entry.reporting_amount,
+      entry.album_group_id,
+      entry.category_id,
+    ],
     ['cash', 90, 90, 'bali-0001', 'cat-food'],
   );
-  assert.equal(mine('album_transactions', 'bali-0001:dinner-bali0001').transaction_id, 'dinner-bali0001');
+  assert.equal(
+    mine('album_transactions', 'bali-0001:dinner-bali0001').transaction_id,
+    'dinner-bali0001',
+  );
   // Sent again after an answer that was lost, it is not there twice.
-  await assert.rejects(write(dinner()), /already in the group. If you sent this before, it was saved/);
+  await assert.rejects(
+    write(dinner()),
+    /already in the group. If you sent this before, it was saved/,
+  );
   await assert.rejects(write(dinner({ account_id: undefined }, 'x-bali0001')), /Say which account/);
-  await assert.rejects(write(dinner({ account_id: 'nope' }, 'x-bali0001')), /not an account of the main/);
+  await assert.rejects(
+    write(dinner({ account_id: 'nope' }, 'x-bali0001')),
+    /not an account of the main/,
+  );
   await assert.rejects(write(dinner({}, 'lunch')), /A transaction has this id/);
   await assert.rejects(write(dinner({ category: 'pets' }, 'x-bali0001')), /Choose a category/);
   await assert.rejects(write(dinner({ date: '2026-02-31' }, 'x-bali0001')), /YYYY-MM-DD/);
@@ -341,23 +376,26 @@ test('a new bill the user paid is in the group and on their account at once', as
   );
   const share = mine('transactions', 'taxi-bali0001');
   assert.deepEqual([share.amount, share.account_id, share.album_group_id], [30, null, 'bali-0001']);
-  await assert.rejects(write(dinner({ paid_by: 'Sam' }, 'x-bali0001')), /only for a bill the user paid/);
+  await assert.rejects(
+    write(dinner({ paid_by: 'Sam' }, 'x-bali0001')),
+    /only for a bill the user paid/,
+  );
   // Left for the user to pick: nothing is guessed.
   assert.equal((await write(dinner({ account_id: null }, 'open-bali0001'))).status, 'applied');
   assert.deepEqual(
-    [mine('transactions', 'open-bali0001').amount, mine('transactions', 'open-bali0001').account_id],
+    [
+      mine('transactions', 'open-bali0001').amount,
+      mine('transactions', 'open-bali0001').account_id,
+    ],
     [90, null],
   );
   // The question tools count it in the trip at once.
   const found = await call('find_transactions', { trip: 'Bali trip' });
-  assert.deepEqual(
-    found.transactions.map((tx: any) => [tx.id, tx.amount, tx.account]).sort(),
-    [
-      ['dinner-bali0001', 90, 'Cash'],
-      ['open-bali0001', 90, null],
-      ['taxi-bali0001', 30, null],
-    ],
-  );
+  assert.deepEqual(found.transactions.map((tx: any) => [tx.id, tx.amount, tx.account]).sort(), [
+    ['dinner-bali0001', 90, 'Cash'],
+    ['open-bali0001', 90, null],
+    ['taxi-bali0001', 30, null],
+  ]);
   assert.equal((await details()).matched, 3);
 });
 
@@ -369,7 +407,10 @@ test('a bill in another currency needs its rate, and the trip’s own rate stand
   );
   await write(dinner({ currency: 'JPY', amount: 3000, account_amount: 90 }, 'sushi-bali0001'));
   assert.deepEqual(
-    [mine('transactions', 'sushi-bali0001').account_amount, mine('transactions', 'sushi-bali0001').reporting_amount],
+    [
+      mine('transactions', 'sushi-bali0001').account_amount,
+      mine('transactions', 'sushi-bali0001').reporting_amount,
+    ],
     [90, 90],
   );
   f.seed('albums', 'bali-0001', {
@@ -383,7 +424,10 @@ test('a bill in another currency needs its rate, and the trip’s own rate stand
   );
   assert.match(result.notes.join(), /rate the user set for this trip/);
   const ramen = mine('transactions', 'ramen-bali0001');
-  assert.deepEqual([ramen.fx_rate, ramen.reporting_amount, ramen.account_amount], [0.025, 100, 100]);
+  assert.deepEqual(
+    [ramen.fx_rate, ramen.reporting_amount, ramen.account_amount],
+    [0.025, 100, 100],
+  );
   // From a yen account, what left it is yen.
   await write(dinner({ currency: 'JPY', amount: 4000, account_id: 'yen' }, 'udon-bali0001'));
   const udon = mine('transactions', 'udon-bali0001');
@@ -411,7 +455,8 @@ test('bills can be edited, deleted and restored for everyone, from the revision 
   await assert.rejects(change('restore', rev), /not deleted/);
   await assert.rejects(change('update', 'old', { note: 'x-bali0001' }), /Stale revision/);
   assert.equal(
-    (await change('update', rev, { note: 'Seafood', shares: '{"Sam":25,"Mia":25,"me":10}' })).status,
+    (await change('update', rev, { note: 'Seafood', shares: '{"Sam":25,"Mia":25,"me":10}' }))
+      .status,
     'applied',
   );
   const edited = await read();
@@ -490,16 +535,14 @@ test('a proposal someone overtakes while it waits saves nothing at all', async (
 
   // Someone on it left the group.
   const withSam = await write(dinner({ shares: '{"Sam":90}' }, 'late-bali0001'));
-  assert.equal(
-    (
-      await f.post('/v1/ledgers/share-bali-0001/leave', {}, 'session-sam')
-    ).status,
-    200,
-  );
+  assert.equal((await f.post('/v1/ledgers/share-bali-0001/leave', {}, 'session-sam')).status, 200);
   before = dump();
   await approve(withSam, 'conflict');
   assert.deepEqual(dump(), before);
-  await assert.rejects(write(dinner({ shares: '{"Sam":90}' }, 'late-bali0001')), /no longer in this group/);
+  await assert.rejects(
+    write(dinner({ shares: '{"Sam":90}' }, 'late-bali0001')),
+    /no longer in this group/,
+  );
   assert.equal((await details()).members.find((m: any) => m.name === 'Sam').left, true);
 
   // The user themselves was taken out.
@@ -509,7 +552,7 @@ test('a proposal someone overtakes while it waits saves nothing at all', async (
 });
 
 test('when the user’s own half cannot be saved, the group’s half is taken back', async (t) => {
-  const { f, group, write, dump, all, mine } = await trip(t);
+  const { f, group, write, dump, all, mine, details } = await trip(t);
   await write(dinner());
   const move = (transaction_id: string) => bill({ transaction_id, shares: 'equal' });
   // A phone's push lands in the moment between the two.
@@ -530,7 +573,11 @@ test('when the user’s own half cannot be saved, the group’s half is taken ba
   const left = all('album_expenses').find((row) => row.id === 'laksa');
   assert.ok(left.deleted_at);
   // Nothing of what it was is left for the others to read.
-  assert.deepEqual([left.note, left.amount, left.shares_json], [null, 0, '[]']);
+  assert.deepEqual(
+    [left.note, left.amount, JSON.parse(left.shares_json)],
+    [null, 0, [{ memberId: left.paid_by, amount: 0.01 }]],
+  );
+  assert.equal((await details({ includeDeleted: true })).matched, 1);
   assert.deepEqual(
     after.personal.map((row: any) => ({ ...row, rev: 0 })),
     before.personal.map((row: any) => ({ ...row, rev: 0 })),
@@ -565,7 +612,10 @@ test('when the user’s own half cannot be saved, the group’s half is taken ba
 
 test('payments settle debts along the bills, say where the user’s money went, and can be undone', async (t) => {
   const { write, details, all, mine } = await trip(t);
-  await write(dinner(), dinner({ paid_by: 'Sam', account_id: undefined, amount: 30, note: 'Taxi' }, 'taxi-bali0001'));
+  await write(
+    dinner(),
+    dinner({ paid_by: 'Sam', account_id: undefined, amount: 30, note: 'Taxi' }, 'taxi-bali0001'),
+  );
   // Sam owes 30 for dinner less 10 for the taxi; Mia owes 30 and 10.
   assert.deepEqual(
     (await details()).balances.map((b: any) => [b.from_name, b.to_name, b.amount]).sort(),
@@ -606,7 +656,12 @@ test('payments settle debts along the bills, say where the user’s money went, 
   const payment = even.payments.find((p: any) => p.from_name === 'Mia');
   assert.deepEqual([payment.amount, payment.to_name], [40, 'Lee']);
   await assert.rejects(
-    write({ table: 'group_payments', op: 'delete', id: payment.id, values: { group_id: 'bali-0001' } }),
+    write({
+      table: 'group_payments',
+      op: 'delete',
+      id: payment.id,
+      values: { group_id: 'bali-0001' },
+    }),
     /supply its rev/,
   );
   const undo = {
@@ -648,14 +703,14 @@ test('a payment can be put right in one batch: deleted and recorded again', asyn
     pay({ from: 'Sam', to: 'me', amount: 20, account_id: 'cash' }, 'pay-right'),
   );
   const { payments, balances } = await details();
-  assert.deepEqual(payments.map((p: any) => p.amount), [20]);
   assert.deepEqual(
-    balances.map((b: any) => [b.from_name, b.amount]).sort(),
-    [
-      ['Mia', 30],
-      ['Sam', 10],
-    ],
+    payments.map((p: any) => p.amount),
+    [20],
   );
+  assert.deepEqual(balances.map((b: any) => [b.from_name, b.amount]).sort(), [
+    ['Mia', 30],
+    ['Sam', 10],
+  ]);
 });
 
 test('categories and settings of a group', async (t) => {
@@ -672,7 +727,12 @@ test('categories and settings of a group', async (t) => {
   await write(dinner({ category: 'Diving' }));
   assert.equal(all('album_expenses')[0].category_name, 'Diving');
   await assert.rejects(
-    write({ table: 'group_categories', op: 'create', id: 'food22', values: values({ name: 'food' }) }),
+    write({
+      table: 'group_categories',
+      op: 'create',
+      id: 'food22',
+      values: values({ name: 'food' }),
+    }),
     /has a category with that name/,
   );
   await assert.rejects(
@@ -764,7 +824,10 @@ test('only groups the user is in can be read or changed', async (t) => {
   await assert.rejects(write(bill({ group_id: undefined })), /Say which group/);
   await f.share('tokyo-001', 'Tokyo', 'sam', ['lee']);
   await assert.rejects(
-    write(dinner(), dinner({ group_id: 'tokyo-001', paid_by: 'Sam', account_id: undefined }, 'y-bali0001')),
+    write(
+      dinner(),
+      dinner({ group_id: 'tokyo-001', paid_by: 'Sam', account_id: undefined }, 'y-bali0001'),
+    ),
     /Change one group at a time/,
   );
   // The user's phone has not made its album yet, which their own entry goes in.
@@ -773,7 +836,11 @@ test('only groups the user is in can be read or changed', async (t) => {
     /has not reached the user’s Cloud Sync copy/,
   );
   assert.equal(
-    (await write(dinner({ group_id: 'tokyo-001', paid_by: 'Sam', account_id: undefined }, 'z-bali0001'))).status,
+    (
+      await write(
+        dinner({ group_id: 'tokyo-001', paid_by: 'Sam', account_id: undefined }, 'z-bali0001'),
+      )
+    ).status,
     'applied',
   );
 });
@@ -858,9 +925,15 @@ test('a bill of someone else’s is never written over by a move', async (t) => 
     },
   });
   await friend('sam', [sams(people.Sam, 60)]);
-  await assert.rejects(write(bill({ transaction_id: 'laksa', shares: 'me' })), /Someone else’s bill/);
+  await assert.rejects(
+    write(bill({ transaction_id: 'laksa', shares: 'me' })),
+    /Someone else’s bill/,
+  );
   await friend('sam', [sams(people.Lee, 60)]);
-  await assert.rejects(write(bill({ transaction_id: 'laksa', shares: 'me' })), /for another amount/);
+  await assert.rejects(
+    write(bill({ transaction_id: 'laksa', shares: 'me' })),
+    /for another amount/,
+  );
   assert.equal(all('album_expenses')[0].amount, 60);
   assert.equal((await details()).matched, 1);
 });
@@ -907,9 +980,7 @@ test('what changed while a proposal waited is checked again before it is saved',
     rev,
     values: { group_id: 'bali-0001', shares: 'equal' },
   });
-  await friend('mia', [
-    { table: 'album_members', row: { id: people.Mia, hide_own_spending: 1 } },
-  ]);
+  await friend('mia', [{ table: 'album_members', row: { id: people.Mia, hide_own_spending: 1 } }]);
   await refused(edit);
 
   // A personal album became a group.
@@ -983,8 +1054,7 @@ test('ten moves with long details fit in one proposal', async (t) => {
 test('a renamed category of the app’s own is there again when the change is taken back', async (t) => {
   const { f, write, details } = await trip(t);
   const categories = (await details()).categories;
-  f.before.personal = () =>
-    f.cloud.exec("UPDATE sync_rows SET rev='pushed' WHERE row_id='lunch'");
+  f.before.personal = () => f.cloud.exec("UPDATE sync_rows SET rev='pushed' WHERE row_id='lunch'");
   const result = await write(
     {
       table: 'group_categories',
@@ -1081,4 +1151,189 @@ test('settings take the group as their id, and a cent is split as it is saved', 
   assert.equal((await details()).group.simplify_debts, false);
   await write(dinner({ amount: 0.01 }));
   assert.equal((await details()).bills[0].shares.length, 1);
+});
+
+test('a proposal is only for the group as it was when it was shown', async (t) => {
+  const { f, call, write, friend, people, details, dump } = await trip(t, 'confirm');
+  const approve = async (proposal: any, status: string) =>
+    assert.equal(
+      (await call('confirm_changes', { id: proposal.id, decision: 'approve' })).status,
+      status,
+    );
+  const refused = async (proposal: any, meanwhile: () => Promise<unknown>) => {
+    await meanwhile();
+    const before = dump();
+    await approve(proposal, 'conflict');
+    assert.deepEqual(dump(), before);
+  };
+  const lees = (rows: object[]) => friend('lee', rows);
+  await approve(await write(dinner()), 'applied');
+  const bills = async () => (await details()).bills;
+  const on = (table: string, op: string, id: string, values: object, rev?: string) =>
+    write({ table, op, id, ...(rev ? { rev } : {}), values: { group_id: 'bali-0001', ...values } });
+
+  // A rename that also says what privacy was then, once the user has turned it on.
+  await refused(
+    await on('group_settings', 'update', 'bali-0001', { my_name: 'Lee K', hide_own_spending: 0 }),
+    () => lees([{ table: 'album_members', row: { id: people.Lee, hide_own_spending: 1 } }]),
+  );
+  // An unpaid bill to delete, which Sam pays on.
+  await refused(
+    await on('group_bills', 'delete', 'dinner-bali0001', {}, (await bills())[0].rev),
+    () =>
+      friend(
+        'sam',
+        [
+          {
+            table: 'album_settlements',
+            row: {
+              id: 'sams',
+              expense_id: 'dinner-bali0001',
+              from_member: people.Sam,
+              to_member: people.Lee,
+              amount: 30,
+              currency: 'MYR',
+              date: DAY,
+            },
+          },
+        ],
+        true,
+      ),
+  );
+  // A category that is gone, and one a friend made under the same id.
+  const category = (key: string, more: object) => ({
+    table: 'album_categories',
+    row: { id: `ac-bali0001-${key}`, key, ...more },
+  });
+  await refused(await write(dinner({}, 'lunch2')), () =>
+    friend('sam', [category('food', { deleted_at: 'removed' })]),
+  );
+  await refused(
+    await on('group_categories', 'create', 'diving1', { name: 'Diving', icon: '🤿' }),
+    () => friend('sam', [category('c-diving1', { name: 'Boats', icon: 'car' })]),
+  );
+  // The user's own rate for the trip prices the bill, and is not in the group.
+  const yen = await write(
+    dinner({ currency: 'JPY', amount: 4000, account_amount: 100, category: 'other' }, 'sushi'),
+  );
+  await refused(yen, async () =>
+    f.cloud.exec(
+      `UPDATE sync_rows SET rev='rate',data=json_set(data,'$.fx_rates_json','{"base":"MYR","rates":{"JPY":20}}') WHERE table_name='albums' AND row_id='bali-0001'`,
+    ),
+  );
+});
+
+test('two payments in one batch are two in the log and to the friends', async (t) => {
+  const { f, write, all } = await trip(t);
+  await write(
+    pay({ from: 'Sam', to: 'me', amount: 10 }, 'one'),
+    pay({ from: 'me', to: 'Mia', amount: 10, account_id: null }, 'two'),
+  );
+  assert.deepEqual(
+    all('album_activity')
+      .filter((row) => row.kind === 'payment_recorded')
+      .map((row) => JSON.parse(row.data_json))
+      .map(({ from, to, amount }) => [from.slice(-3), to.slice(-3), amount])
+      .sort(),
+    [
+      ['lee', 'mia', 10],
+      ['sam', 'lee', 10],
+    ],
+  );
+  assert.doesNotMatch(JSON.stringify(f.pushes.filter((p) => p.userId === 'mia')), /Sam/);
+});
+
+test('a payment’s preview knows of bills on no account, and of what the batch deletes', async (t) => {
+  const { write, details, call } = await trip(t, 'confirm');
+  const save = async (...changes: object[]) =>
+    call('confirm_changes', { id: (await write(...changes)).id, decision: 'approve' });
+  await save(dinner({ account_id: null }));
+  const paid = pay({ from: 'Sam', to: 'me', amount: 30, account_id: 'cash' });
+  const waiting = await write(paid);
+  assert.equal(waiting.changes[0].after.account_moves_by, undefined);
+  assert.match(waiting.notes.join(), /counts 0\.00 MYR .* no account yet/);
+  await save(dinner({}, 'second'));
+  const second = (await details()).bills.find((b: any) => b.id === 'second-bali0001');
+  const both = await write(pay({ from: 'Sam', to: 'me', amount: 60, account_id: 'cash' }), {
+    table: 'group_bills',
+    op: 'delete',
+    id: second.id,
+    rev: second.rev,
+    values: { group_id: 'bali-0001' },
+  });
+  assert.equal(both.changes[0].after.account_moves_by, undefined);
+  // Nothing said of where money they got goes: said so.
+  const left = await write(pay({ from: 'Sam', to: 'me', amount: 5, account_id: null }));
+  assert.match(left.notes.join(), /paybacks go to by default/);
+});
+
+test('a share someone else paid for cannot be put on an account before it is paid', async (t) => {
+  const { write, mine } = await trip(t);
+  await write(dinner({ paid_by: 'Sam', account_id: undefined }));
+  const { __rev } = mine('transactions', 'dinner-bali0001');
+  await assert.rejects(
+    write({
+      table: 'transactions',
+      op: 'update',
+      id: 'dinner-bali0001',
+      rev: __rev,
+      values: { account_id: 'cash' },
+    }),
+    /undone \(account_id/,
+  );
+});
+
+test('a bill of the user’s alone stays theirs when it is taken back', async (t) => {
+  const { f, write } = await trip(t);
+  await write({
+    table: 'group_settings',
+    op: 'update',
+    id: 'bali-0001',
+    values: { hide_own_spending: 1 },
+  });
+  f.before.personal = () => f.cloud.exec("UPDATE sync_rows SET rev='pushed' WHERE row_id='laksa'");
+  assert.equal((await write(bill({ transaction_id: 'laksa', shares: 'me' }))).status, 'conflict');
+  const seen = await (
+    await f.send('/v1/ledgers/share-bali-0001/album', {
+      headers: { authorization: 'Bearer session-sam' },
+    })
+  ).json();
+  assert.doesNotMatch(JSON.stringify(seen.rows), /laksa/);
+});
+
+test('entries are not swapped into a group, nor put in one that ended', async (t) => {
+  const { f, write } = await trip(t);
+  f.seed('album_transactions', 'own', { album_id: 'bali-0001', transaction_id: 'lunch' });
+  f.seed('albums', 'old-trip', {
+    ledger_id: 'default',
+    name: 'Old trip',
+    share_ended_at: '2026-01-01T00:00:00.000Z',
+  });
+  const link = (id: string, values: object, op = 'update') =>
+    write({
+      table: 'album_transactions',
+      op,
+      id,
+      ...(op === 'update' ? { rev: 'old' } : {}),
+      values,
+    });
+  await assert.rejects(link('own', { transaction_id: 'laksa' }), /friends, who would not see/);
+  await assert.rejects(link('own', { album_id: 'food' }), /friends, who would not see/);
+  await assert.rejects(link('link-laksa', { album_id: 'old-trip' }), /was a group, and stays/);
+  f.seed('album_transactions', 'link-laksa', { album_id: 'old-trip', transaction_id: 'laksa' });
+  await assert.rejects(
+    write(bill({ transaction_id: 'laksa', shares: 'me' })),
+    /in a group that ended/,
+  );
+});
+
+test('an old transaction in UTC is moved on the day the user says', async (t) => {
+  const { f, write, details } = await trip(t);
+  f.cloud.exec(
+    "UPDATE sync_rows SET data=json_set(data,'$.date','2026-12-19T17:00:00.000Z') WHERE row_id='laksa'",
+  );
+  const move = (more = {}) => bill({ transaction_id: 'laksa', shares: 'me', ...more });
+  await assert.rejects(write(move()), /Give the day it shows in the app/);
+  await write(move({ date: DAY }));
+  assert.equal((await details()).bills[0].date, DAY);
 });

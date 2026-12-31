@@ -11,6 +11,9 @@ const REWRITTEN = ['type', 'amount', 'currency', 'date', 'note'];
 const CATEGORY = ['category_id', 'album_category', 'album_category_name', 'album_category_icon'];
 const ACCOUNTS = ['account_id', 'from_account_id', 'to_account_id'];
 
+/** The albums that are groups, by id; `ended`: one the user is no longer in, kept as it was. */
+export type Groups = ReadonlyMap<string, { name: string; ended?: boolean }>;
+
 interface Kept {
   trip: string;
   /** The entry a payment made: a transfer for money received, an expense for a part paid. */
@@ -130,17 +133,27 @@ export async function refuseGroupEdits(
  * user's own put in its album is a bill nobody else sees, and an album deleted
  * here leaves the group, or ends it for everyone, once a phone syncs.
  */
-export function refuseGroupAlbums(changes: Change[], groups: ReadonlyMap<string, string>) {
+export function refuseGroupAlbums(changes: Change[], groups: Groups) {
   for (const { table, id, op, before, after } of changes) {
-    const group = groups.get(table === 'albums' ? id : String(after?.album_id));
-    if (group === undefined) continue;
-    const name = JSON.stringify(group);
-    if (table === 'album_transactions')
-      check(
-        op === 'delete' || (op === 'update' && before?.album_id === after?.album_id),
-        `album_transactions ${id}: ${name} is a group shared with friends, who would not see this entry. Create a group_bills row with its transaction_id instead`,
-      );
-    if (table !== 'albums') continue;
+    if (table === 'album_transactions') {
+      const moved =
+        op !== 'update' ||
+        before?.album_id !== after?.album_id ||
+        before?.transaction_id !== after?.transaction_id;
+      if (op === 'delete' || !moved) continue;
+      for (const album of [before?.album_id, after?.album_id]) {
+        const group = groups.get(String(album));
+        check(
+          !group,
+          group?.ended
+            ? `album_transactions ${id}: ${JSON.stringify(group.name)} was a group, and stays as it is`
+            : `album_transactions ${id}: ${JSON.stringify(group?.name)} is a group shared with friends, who would not see this entry. Create a group_bills row with its transaction_id instead`,
+        );
+      }
+    }
+    const group = groups.get(id);
+    if (table !== 'albums' || !group || group.ended) continue;
+    const name = JSON.stringify(group.name);
     check(
       op !== 'delete',
       `albums ${id}: ${name} is a group shared with friends. Deleting it would leave it, or end it for everyone. Only the user can do that, in the Settings of the group in the app`,

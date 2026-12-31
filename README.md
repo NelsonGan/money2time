@@ -1438,8 +1438,9 @@ paid, on its account, and the account a payment went through. An expense the
 user already has moves into a group under the same ID (`transaction_id`), so it
 keeps its account and receipts; its album can be deleted in the same batch. The
 user's half is rehearsed first, then the group's half is saved, then theirs. If
-theirs fails after all, the group's is taken back, unless a friend has paid on
-it by then. Other fields of the user's
+theirs fails after all, the group's is taken back, unless anyone changed the
+group by then. A proposal is only for the group as it was read: any change to it
+since, by anyone, refuses it. Other fields of the user's
 entries (after an edit or a delete, say) follow when their phone syncs.
 
 The Worker's copies of the rules (`src/*.generated.ts` from

@@ -29,7 +29,7 @@ import {
   type Change,
   type GroupChange,
 } from './input';
-import { refuseGroupAlbums, refuseGroupEdits } from './groupRows';
+import { type Groups, refuseGroupAlbums, refuseGroupEdits } from './groupRows';
 import { schema } from './schema.generated';
 
 type Statement = Parameters<GroupDb['transaction']>[0][number];
@@ -614,11 +614,11 @@ async function putNewItemsOnTop(db: GroupDb, changes: Change[], items: { values:
   }
 }
 
-/** `groups`: the albums the user shares with friends, id to name, where the caller looked them up. */
+/** `groups`: the albums that are groups, where the caller looked them up. */
 export async function plan(
   db: GroupDb,
   input: unknown,
-  groups: ReadonlyMap<string, string> = new Map(),
+  groups: Groups = new Map(),
 ): Promise<Plan> {
   check(
     Array.isArray(input) && input.length > 0 && input.length <= 20,
@@ -1344,12 +1344,16 @@ export async function apply(
   }
   const order = savingOrder(changes);
   const save = `.${crypto.randomUUID().slice(0, 8)}.mcp`;
-  for (const { table, id, after, op } of changes) {
+  for (const change of changes) {
+    const { table, id, after, op } = change;
     if (after) {
       const row: Row = { ...after, updated_at: stamp };
       if (op === 'create' && fieldsOf(table).created_at)
         row.created_at =
-          table === 'investment_entries' ? new Date(now + order.indexOf(id)).toISOString() : stamp;
+          table === 'investment_entries'
+            ? new Date(now + order.indexOf(id)).toISOString()
+            : // What the user said of a payment is dated by its plan (`SAID_AT`).
+              ((change.follows && after.created_at) ?? stamp);
       if (op === 'delete') row.deleted_at = stamp;
       const values = [
         JSON.stringify(row),

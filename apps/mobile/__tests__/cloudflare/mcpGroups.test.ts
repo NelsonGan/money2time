@@ -85,6 +85,8 @@ interface Phone {
   app: ReturnType<typeof openAppDatabase>;
   personal: SyncEngine;
   group: SyncEngine;
+  /** How far this phone's clock is off, in milliseconds. */
+  clock: number;
 }
 
 /** Each cloud database by its address: people's own copies, and the group. */
@@ -148,6 +150,7 @@ function openPhone(user: string, device: string): Phone {
     app,
     personal: engine('personal'),
     group: engine(SHARE, GROUP),
+    clock: 0,
   };
   phones.push(phone);
   pointAt(phone);
@@ -168,7 +171,8 @@ function openPhone(user: string, device: string): Phone {
   return phone;
 }
 
-const RATES = { base: 'MYR', rates: { MYR: 1, JPY: 40 }, asOfDate: null };
+/** What one ringgit is in yen today; a test can move it on. */
+let yen = 40;
 /** As AppContext builds it (`groupEnvFor`). */
 function groupEnv(phone: Phone): GroupEnv {
   const currencies = accountsRepository.currencies();
@@ -177,7 +181,7 @@ function groupEnv(phone: Phone): GroupEnv {
   return {
     userId: phone.user,
     meLabel: 'Me',
-    rateTable: RATES,
+    rateTable: { base: 'MYR', rates: { MYR: 1, JPY: yen }, asOfDate: null },
     reportingCurrency: 'MYR',
     fixedRateFor: () => null,
     currencyOf: (id) => currencies.get(id) ?? null,
@@ -190,8 +194,28 @@ function project(phone: Phone): boolean {
   pointAt(phone);
   return projectGroup(GROUP, groupEnv(phone));
 }
+/** The time as a phone with a wrong clock has it, while `run` runs there. */
+async function onClockOf<T>(phone: Phone, run: () => Promise<T>): Promise<T> {
+  const RealDate = Date;
+  const { clock } = phone;
+  if (!clock) return run();
+  globalThis.Date = class extends RealDate {
+    constructor(...args: [] | [string | number]) {
+      super(args.length ? args[0] : RealDate.now() + clock);
+    }
+    static now() {
+      return RealDate.now() + clock;
+    }
+  } as DateConstructor;
+  try {
+    return await run();
+  } finally {
+    globalThis.Date = RealDate;
+  }
+}
 /** One round as the app runs it: the user's own data, their entries, the groups, their entries. */
-async function round(phone: Phone) {
+const round = (phone: Phone) => onClockOf(phone, () => sync(phone));
+async function sync(phone: Phone) {
   pointAt(phone);
   expect((await phone.personal.syncNow()).applyError ?? null).toBeNull();
   project(phone);
@@ -275,6 +299,7 @@ beforeEach(async () => {
   );
   phones = [];
   onWrite = {};
+  yen = 40;
   auth = new DatabaseSync(':memory:');
   auth.exec(
     readFileSync(path.resolve(__dirname, '../../../cloudflare/d1/cloud-sync/schema.sql'), 'utf8'),
@@ -707,6 +732,100 @@ it('never takes back a bill a friend has paid on', async () => {
   expect(entry(phones[0], 'laksa')).toMatchObject({ account_id: 'cash', amount: 20 });
 });
 
+it('keeps the account said for a payment over a guess of a device whose clock is behind', async () => {
+  const [phone] = phones;
+  const tablet = openPhone('u-lee', 'lee-tablet');
+  tablet.clock = -30 * 3_600_000;
+  await assistant(
+    newBill('one-bali0001', { amount: 40, account_id: 'card', shares: '{"Sam":20,"me":20}' }),
+    newBill('two-bali0001', { amount: 40, account_id: 'card', shares: '{"Sam":20,"me":20}' }),
+  );
+  await settle();
+  await assistant(
+    payment('p1-bali0001', { from: 'Sam', to: 'me', amount: 30, account_id: 'cash' }),
+  );
+  // The tablet hears of the payment before it hears which account it was.
+  await onClockOf(tablet, async () => {
+    pointAt(tablet);
+    await tablet.group.syncNow();
+    project(tablet);
+  });
+  await settle();
+  for (const mine of [phone, tablet])
+    expect(balances(mine)).toEqual({ ...MOVED, cash: 0, card: -89.5 });
+});
+
+it('finds the account again after an older app threw it away', async () => {
+  const [phone] = phones;
+  await assistant(newBill('boat-bali0001', { amount: 90, paid_by: 'Sam' }));
+  await settle();
+  await assistant(
+    payment('p1-bali0001', { from: 'me', to: 'Sam', amount: 10, account_id: 'cash' }),
+  );
+  // Before #1102 the app removed it, not knowing the payment, and made its own with no account.
+  const cloud = clouds.get('u-lee')!;
+  const [said] = cloud
+    .prepare("SELECT row_id, data FROM sync_rows WHERE row_id LIKE '%:p1-bali0001.0'")
+    .all() as { row_id: string; data: string }[];
+  cloud
+    .prepare("UPDATE sync_rows SET rev = 'older', data = ? WHERE row_id = ?")
+    .run(JSON.stringify({ ...JSON.parse(said.data), deleted_at: START }), said.row_id);
+  await settle();
+  expect(balances(phone)).toEqual({ ...MOVED, cash: -40, none: -20 });
+});
+
+it('does not take back a bill someone has paid on as it was changed', async () => {
+  const sams = openPhone('u-sam', 'sam-phone');
+  await assistant(newBill('dinner-bali0001', { amount: 60, account_id: 'cash' }));
+  await settle();
+  const [bill] = (await details()).bills;
+  const { rev } = clouds
+    .get('u-lee')!
+    .prepare("SELECT rev FROM sync_rows WHERE row_id = 'laksa'")
+    .get() as { rev: string };
+  failOwnHalf('laksa', async () => {
+    await round(sams);
+    writeGroup(GROUP, [
+      paymentRow({
+        id: 'sams',
+        expenseId: bill.id,
+        from: SAM,
+        to: LEE,
+        amount: 40,
+        currency: 'MYR',
+        date: DAY,
+      }),
+    ]);
+    await round(sams);
+  });
+  expect(
+    await propose(
+      group('group_bills', 'update', bill.id, bill.rev, { amount: 120, shares: 'equal' }),
+      { table: 'transactions', op: 'update', id: 'laksa', rev, values: { details: 'x' } },
+    ),
+  ).toBe('unknown');
+  expect((await details()).bills[0].amount).toBe(120);
+  expect((await details()).balances).toMatchObject([{ from: MIA, to: LEE, amount: 40 }]);
+});
+
+it('asks for the phone before a payment on a bill it has yet to bring back', async () => {
+  await assistant(newBill('dinner-bali0001', { amount: 60, account_id: 'card' }));
+  await settle();
+  const rev = async () =>
+    (await groupDetails(env, cloudOfLee(), 'u-lee', { group: GROUP, includeDeleted: true }))
+      .bills[0].rev;
+  await assistant(group('group_bills', 'delete', 'dinner-bali0001', await rev()));
+  await settle();
+  const restore = group('group_bills', 'restore', 'dinner-bali0001', await rev());
+  const paid = payment('p1-bali0001', { from: 'Sam', to: 'me', amount: 20, account_id: 'cash' });
+  await expect(propose(restore, paid)).rejects.toThrow(/open Money2Time, then record the payment/);
+  await assistant(restore);
+  await settle();
+  await assistant(paid);
+  await settle();
+  expect(balances(phones[0])).toEqual({ ...MOVED, cash: -10, card: -69.5 });
+});
+
 it('says of a payment only what then moves on the account', async () => {
   const [phone] = phones;
   openPhone('u-sam', 'sam-phone');
@@ -823,6 +942,8 @@ it.each(Array.from({ length: SEEDS }, (_, index) => FIRST_SEED + index))(
     const [phone] = phones;
     const tablet = openPhone('u-lee', 'lee-tablet');
     const sams = openPhone('u-sam', 'sam-phone');
+    const hours = () => Math.round((next() - 0.5) * 60 * 3_600_000);
+    if (next() < 0.3) for (const each of phones) each.clock = hours();
     await settle();
     /** Where each bill Lee paid was said to be paid from. */
     const paidFrom = new Map<string, string>();
@@ -963,6 +1084,93 @@ it.each(Array.from({ length: SEEDS }, (_, index) => FIRST_SEED + index))(
         .replace(/^rec-/, '');
       const said = through.get(act);
       if (said) expect([act, split.payback_account_id]).toEqual([act, said]);
+    }
+  },
+);
+
+// What syncs once did to money already paid back (#1082, #1102): moved it to
+// another account, deleted it, or converted it again at a later day's rate.
+it.each(Array.from({ length: Math.ceil(SEEDS / 2) }, (_, index) => FIRST_SEED + index))(
+  'never moves or reprices money of bills an assistant did not change (%i)',
+  async (seed) => {
+    const next = random(seed * 7919);
+    const pick = <T>(list: readonly T[]) => list[Math.floor(next() * list.length)];
+    const [phone] = phones;
+    const tablet = openPhone('u-lee', 'lee-tablet');
+    const hours = (count: number) => Math.round((next() - 0.5) * 2 * count * 3_600_000);
+    if (next() < 0.5) [phone.clock, tablet.clock] = [hours(30), hours(30)];
+    openPhone('u-sam', 'sam-phone');
+    /** Every entry of a group's bill or payment on a phone: where its money is, and how much. */
+    const settled = (mine: Phone) =>
+      new Map(
+        live(mine, 'transactions')
+          .filter((row) => row.account_id ?? row.from_account_id)
+          .map((row) => [
+            String(row.id),
+            [
+              row.account_id,
+              row.from_account_id,
+              row.to_account_id,
+              // A bill gets smaller as it is paid back; what its payments came to never changes.
+              ...(/:[tx]:/.test(String(row.id))
+                ? [row.amount, row.to_amount, row.account_amount]
+                : []),
+            ],
+          ]),
+      );
+    for (let step = 0; step < 9; step += 1) {
+      await settle();
+      const before = settled(phone);
+      yen = 30 + Math.floor(next() * 20);
+      const now = await details();
+      const changed = new Set<string>();
+      const id = `s${step}-bali0001`;
+      const roll = next();
+      if (roll < 0.45 || !now.balances.length) {
+        const foreign = next() < 0.5;
+        const total = foreign ? 1000 + Math.floor(next() * 5000) : 30 + Math.floor(next() * 200);
+        const account = foreign ? pick(['yen', 'card']) : pick(['cash', 'bank', 'card']);
+        await assistant(
+          newBill(id, {
+            amount: total,
+            ...(foreign ? { currency: 'JPY' } : null),
+            ...(next() < 0.65
+              ? {
+                  account_id: account,
+                  ...(foreign ? { fx_rate: 1 / yen } : null),
+                }
+              : { paid_by: pick(['Sam', 'Mia']) }),
+          }),
+        );
+      } else if (roll < 0.85) {
+        const debt = pick(now.balances);
+        const mine = debt.from === LEE || debt.to === LEE;
+        await assistant(
+          payment(id, {
+            from: debt.from,
+            to: debt.to,
+            currency: debt.currency,
+            amount: next() < 0.5 ? debt.amount : Math.ceil(debt.amount * 50) / 100,
+            ...(mine ? { account_id: pick(['cash', 'bank', 'card', 'yen']) } : null),
+          }),
+        );
+      } else if (now.bills.length) {
+        const bill = pick(now.bills);
+        changed.add(bill.id);
+        await assistant(
+          group('group_bills', 'update', bill.id, bill.rev, {
+            // Raised or lowered, never the same.
+            amount: Math.round(bill.amount) + (bill.amount > 20 ? pick([-9.5, 14.5]) : 14.5),
+            shares: 'equal',
+          }),
+        );
+      }
+      await settle();
+      const after = settled(phone);
+      for (const [entryId, was] of before)
+        if (!changed.has(entryId.replace(/:[tx]:.*$/, '')))
+          expect([entryId, after.get(entryId)]).toEqual([entryId, was]);
+      expect(balances(tablet)).toEqual(balances(phone));
     }
   },
 );
