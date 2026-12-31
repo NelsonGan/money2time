@@ -23,7 +23,7 @@ interface AlbumRatesCardProps {
 }
 
 /**
- * A shared album's exchange rates, in Edit album: one row for each currency
+ * A shared album's exchange rates, in its Settings: one row for each currency
  * its bills use besides the main one, at the app's rate ("Default") or the
  * user's own for this album. Tapping a row sets the rate or puts the app's
  * back (`setAlbumExchangeRate`). Nothing shows while every bill is in the

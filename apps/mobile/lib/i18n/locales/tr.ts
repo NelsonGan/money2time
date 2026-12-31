@@ -3681,7 +3681,6 @@ const tr = {
     active_badge: 'Etkin',
     synced_badge: 'Grup',
     change_cover: 'Kapağı değiştir',
-    edit_details_title: 'Geziyi düzenle',
     start_date: 'Başlangıç tarihi',
     end_date: 'Bitiş tarihi',
     dates_optional: 'Tarihler (isteğe bağlı)',
@@ -3816,9 +3815,14 @@ const tr = {
       row: 'Grup borçlarını sadeleştir',
       info: 'Gruptaki borçları birleştirir, böylece daha az ödeme yapılır. Kimse toplamda daha fazla ödemez veya almaz.',
     },
+    settings: {
+      details: 'Ayrıntılar',
+      members: 'Üyeler',
+      only_you: 'Yalnızca sen',
+    },
     own_spending: {
-      row: 'Kendi harcamalarımı paylaş',
-      info: 'Kendi harcamaların, senin ödediğin ve başka kimsenin dahil olmadığı harcamalardır. Gizli tutmak için kapat: Sen burada görmeye devam edersin, diğerleri görmez ve onların toplamlarına dahil olmaz. Kimin kime borçlu olduğu değişmez. Diğerlerinde uygulamanın en son sürümü olmalı.',
+      row: 'Kendi harcamalarımı gizle',
+      info: 'Kendi harcamaların, senin ödediğin ve başka kimsenin dahil olmadığı harcamalardır. Gizlemek için aç: Sen burada görmeye devam edersin, diğerleri görmez ve onların toplamlarına dahil olmaz. Kimin kime borçlu olduğu değişmez.',
     },
     rates: {
       title: 'Döviz kurları',

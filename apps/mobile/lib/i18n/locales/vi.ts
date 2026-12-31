@@ -3650,7 +3650,6 @@ const vi = {
     active_badge: 'Đang hoạt động',
     synced_badge: 'Nhóm',
     change_cover: 'Đổi ảnh bìa',
-    edit_details_title: 'Sửa chuyến đi',
     start_date: 'Ngày bắt đầu',
     end_date: 'Ngày kết thúc',
     dates_optional: 'Ngày (tùy chọn)',
@@ -3785,9 +3784,14 @@ const vi = {
       row: 'Đơn giản hóa nợ nhóm',
       info: 'Gộp các khoản nợ trong nhóm để phải trả ít lần hơn. Tổng số mỗi người trả hoặc nhận vẫn như cũ.',
     },
+    settings: {
+      details: 'Chi tiết',
+      members: 'Thành viên',
+      only_you: 'Chỉ mình bạn',
+    },
     own_spending: {
-      row: 'Chia sẻ chi tiêu riêng của tôi',
-      info: 'Chi tiêu riêng là khoản bạn đã trả mà không có ai khác tham gia. Tắt để giữ riêng tư: bạn vẫn thấy ở đây, nhưng người khác thì không, và tổng của họ không tính khoản này. Ai nợ ai vẫn không đổi. Người khác cần phiên bản mới nhất của ứng dụng.',
+      row: 'Ẩn chi tiêu riêng của tôi',
+      info: 'Chi tiêu riêng là khoản bạn đã trả mà không có ai khác tham gia. Bật để ẩn: bạn vẫn thấy ở đây, nhưng người khác thì không, và tổng của họ không tính khoản này. Ai nợ ai vẫn không đổi.',
     },
     rates: {
       title: 'Tỷ giá',

@@ -3674,7 +3674,6 @@ const nb = {
     active_badge: 'Aktiv',
     synced_badge: 'Gruppe',
     change_cover: 'Endre omslagsbilde',
-    edit_details_title: 'Rediger reise',
     start_date: 'Startdato',
     end_date: 'Sluttdato',
     dates_optional: 'Datoer (valgfritt)',
@@ -3809,9 +3808,14 @@ const nb = {
       row: 'Forenkle gruppens gjeld',
       info: 'Slår sammen gjelden i gruppen, så det blir færre betalinger. Ingen betaler eller får tilbake mer totalt.',
     },
+    settings: {
+      details: 'Detaljer',
+      members: 'Medlemmer',
+      only_you: 'Bare du',
+    },
     own_spending: {
-      row: 'Del mine egne utgifter',
-      info: 'Dine egne utgifter er de du har betalt der ingen andre er med. Slå av for å holde dem private: Du ser dem fortsatt her, men de andre gjør det ikke, og totalene deres utelater dem. Hvem som skylder hvem, er det samme. De andre trenger nyeste versjon av appen.',
+      row: 'Skjul mine egne utgifter',
+      info: 'Dine egne utgifter er de du har betalt der ingen andre er med. Slå på for å skjule dem: Du ser dem fortsatt her, men de andre gjør det ikke, og totalene deres utelater dem. Hvem som skylder hvem, er det samme.',
     },
     rates: {
       title: 'Valutakurser',

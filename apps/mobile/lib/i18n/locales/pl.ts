@@ -3686,7 +3686,6 @@ const pl = {
     active_badge: 'Aktywne',
     synced_badge: 'Grupa',
     change_cover: 'Zmień okładkę',
-    edit_details_title: 'Edytuj podróż',
     start_date: 'Data początkowa',
     end_date: 'Data końcowa',
     dates_optional: 'Daty (opcjonalnie)',
@@ -3823,9 +3822,14 @@ const pl = {
       row: 'Uprość długi grupy',
       info: 'Łączy długi w grupie, żeby było mniej płatności. Nikt nie płaci ani nie dostaje łącznie więcej.',
     },
+    settings: {
+      details: 'Szczegóły',
+      members: 'Członkowie',
+      only_you: 'Tylko ty',
+    },
     own_spending: {
-      row: 'Udostępniaj moje własne wydatki',
-      info: 'Własne wydatki to te, za które płacisz i w których nikt inny nie ma udziału. Wyłącz, aby były prywatne: ty nadal je tu widzisz, inni nie, a ich sumy ich nie obejmują. To, kto komu ile jest winien, się nie zmienia. Inni potrzebują najnowszej wersji aplikacji.',
+      row: 'Ukryj moje własne wydatki',
+      info: 'Własne wydatki to te, za które płacisz i w których nikt inny nie ma udziału. Włącz, aby je ukryć: ty nadal je tu widzisz, inni nie, a ich sumy ich nie obejmują. To, kto komu ile jest winien, się nie zmienia.',
     },
     rates: {
       title: 'Kursy walut',

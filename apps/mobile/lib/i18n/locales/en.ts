@@ -3648,7 +3648,6 @@ const en = {
     active_badge: 'Active',
     synced_badge: 'Group',
     change_cover: 'Change cover',
-    edit_details_title: 'Edit trip',
     start_date: 'Start date',
     end_date: 'End date',
     dates_optional: 'Dates (optional)',
@@ -3793,9 +3792,14 @@ const en = {
       row: 'Simplify group debts',
       info: 'Combines debts in the group so there are fewer payments to make. Nobody pays or gets back more in total.',
     },
+    settings: {
+      details: 'Details',
+      members: 'Members',
+      only_you: 'Only you',
+    },
     own_spending: {
-      row: 'Share my own spending',
-      info: 'Your own spending is what you paid with nobody else on it. Turn this off to keep it private: you still see it here, but the others don’t, and their totals leave it out. Who owes whom stays the same. Others need the latest version of the app.',
+      row: 'Hide my own spending',
+      info: 'Your own spending is what you paid with nobody else on it. Turn this on to hide it: you still see it here, but the others don’t, and their totals leave it out. Who owes whom stays the same.',
     },
     rates: {
       title: 'Exchange rates',

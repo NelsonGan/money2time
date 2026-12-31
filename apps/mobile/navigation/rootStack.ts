@@ -187,9 +187,8 @@ export type RootStackParamList = {
   TaxChecklist: { profileId: string };
   EditAlbumTransactions: { albumId: string };
   AddAlbumTransactions: { albumId: string };
-  EditAlbumDetails: { albumId: string };
-  /** Who an album is split with, and its sharing. */
-  AlbumPeople: { albumId: string };
+  /** An album's details, and who it is split with. */
+  AlbumSettings: { albumId: string; tab?: 'details' | 'people' };
   /** A shared album's categories, the same for everyone in it. */
   AlbumCategories: { albumId: string };
   /** One of a shared album's categories, or (no key) a new one. */

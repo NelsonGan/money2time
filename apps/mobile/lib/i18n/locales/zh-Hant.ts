@@ -3537,7 +3537,6 @@ const zhHant = {
     active_badge: '進行中',
     synced_badge: '群組',
     change_cover: '更換封面',
-    edit_details_title: '編輯行程',
     start_date: '開始日期',
     end_date: '結束日期',
     dates_optional: '日期（選填）',
@@ -3666,9 +3665,14 @@ const zhHant = {
       row: '簡化群組欠款',
       info: '合併群組內的欠款，減少需要付款的次數。每個人應付或應收的總額不變。',
     },
+    settings: {
+      details: '詳細資料',
+      members: '成員',
+      only_you: '僅限你',
+    },
     own_spending: {
-      row: '分享我自己的支出',
-      info: '自己的支出是由你付款、沒有其他人分攤的支出。關閉後就會保密：你在這裡仍然看得到，但其他人看不到，他們的總額也不會包含。誰欠誰多少不變。其他人需要使用最新版本的 App。',
+      row: '隱藏我自己的支出',
+      info: '自己的支出是由你付款、沒有其他人分攤的支出。開啟後就會隱藏：你在這裡仍然看得到，但其他人看不到，他們的總額也不會包含。誰欠誰多少不變。',
     },
     rates: {
       title: '匯率',

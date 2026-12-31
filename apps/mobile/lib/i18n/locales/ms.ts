@@ -3693,7 +3693,6 @@ const ms = {
     active_badge: 'Aktif',
     synced_badge: 'Kumpulan',
     change_cover: 'Tukar kulit',
-    edit_details_title: 'Edit perjalanan',
     start_date: 'Tarikh mula',
     end_date: 'Tarikh tamat',
     dates_optional: 'Tarikh (pilihan)',
@@ -3830,9 +3829,14 @@ const ms = {
       row: 'Ringkaskan hutang kumpulan',
       info: 'Menggabungkan hutang dalam kumpulan supaya bayaran lebih sedikit. Jumlah yang dibayar atau diterima setiap orang tidak berubah.',
     },
+    settings: {
+      details: 'Butiran',
+      members: 'Ahli',
+      only_you: 'Anda sahaja',
+    },
     own_spending: {
-      row: 'Kongsi perbelanjaan sendiri',
-      info: 'Perbelanjaan sendiri ialah yang anda bayar tanpa melibatkan orang lain. Matikan untuk merahsiakannya: anda masih melihatnya di sini, tetapi yang lain tidak, dan jumlah mereka tidak mengiranya. Siapa berhutang dengan siapa tidak berubah. Yang lain perlukan versi terkini aplikasi.',
+      row: 'Sembunyikan perbelanjaan sendiri',
+      info: 'Perbelanjaan sendiri ialah yang anda bayar tanpa melibatkan orang lain. Hidupkan untuk menyembunyikannya: anda masih melihatnya di sini, tetapi yang lain tidak, dan jumlah mereka tidak mengiranya. Siapa berhutang dengan siapa tidak berubah.',
     },
     rates: {
       title: 'Kadar pertukaran',

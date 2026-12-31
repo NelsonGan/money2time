@@ -1638,7 +1638,7 @@ export function AlbumDetailScreen({
                         void triggerHaptic('selection');
                         onEditDetails(albumId);
                       },
-                      I18n.t('albums.edit_details_title'),
+                      I18n.t('settings.title'),
                       <Pencil size={17} color={themeColors.textMuted} />,
                     )}
                 {addsExisting
@@ -1937,7 +1937,7 @@ export function AlbumDetailScreen({
                   void triggerHaptic('selection');
                   onEditDetails(albumId);
                 }}
-                accessibilityLabel={I18n.t('albums.edit_details_title')}
+                accessibilityLabel={I18n.t('settings.title')}
                 floatingStyle={floatingChromeStyle}
                 solidStyle={solidHeaderStyle}
                 renderIcon={(overPhoto) => (

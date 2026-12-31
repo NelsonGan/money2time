@@ -1416,7 +1416,7 @@ export const tutorials: Tutorial[] = [
       ],
       [
         "Create it and invite them",
-        "Sign in, name the group, and share the invite link from People. Friends join in the app or at group.money2time.com. Split costs in a group shows the rest."
+        "Sign in, name the group, and share the invite link from Settings, under People. Friends join in the app or at group.money2time.com. Split costs in a group shows the rest."
       ]
     ]
   },
@@ -1471,7 +1471,7 @@ export const tutorials: Tutorial[] = [
       ],
       [
         "Simplify, leave or end it",
-        "People turns Simplify group debts on or off for everyone. It is also where you leave the group, or end it if you started it: settle up first, as your copy stops updating."
+        "Tap the faces on the cover for People, in the group’s Settings. It turns Simplify group debts on or off for everyone. It is also where you leave the group, or end it if you started it: settle up first, as your copy stops updating."
       ],
       [
         "See your share in Insights",

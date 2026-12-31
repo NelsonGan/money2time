@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { ChevronRight, ImageIcon, Users, X } from 'lucide-react-native';
+import { ChevronRight, ImageIcon, Shuffle, Users, X } from 'lucide-react-native';
 import { type ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -35,7 +35,7 @@ import { newId } from '~/utils/id';
 import { AlbumDateRangeFields } from '../components/AlbumDateRangeFields';
 import { AlbumLocationField } from '../components/AlbumLocationField';
 import { AlbumMonthPicker } from '../components/AlbumMonthPicker';
-import { AlbumSharingCard } from '../components/AlbumSharingCard';
+import { AlbumSwitchCard } from '../components/AlbumSwitchCard';
 import { SplitWithCard, type SplitWithRow } from '../components/SplitWithCard';
 import { useAlbumScope } from '../hooks/useAlbumGroup';
 import { albumSharingMessage, peopleEditMessage } from '../lib/albumMessages';
@@ -435,7 +435,7 @@ export function CreateAlbumScreen({
                               onPress={() => {
                                 if (applied) return;
                                 void triggerHaptic('selection');
-                                // All or nothing, as on the album's People page.
+                                // All or nothing, as in the album's Settings › People.
                                 const result = withPresetPeopleAdded(
                                   offlinePeople,
                                   missing.map((memberName) => ({ id: newId(), name: memberName })),
@@ -482,14 +482,16 @@ export function CreateAlbumScreen({
 
             {group ? (
               <View className="mt-5 gap-5">
-                <AlbumSharingCard
-                  simplify={{
-                    value: simplify,
-                    onChange: (next) => {
-                      void triggerHaptic('selection');
-                      setSimplify(next);
-                    },
+                <AlbumSwitchCard
+                  icon={Shuffle}
+                  title={I18n.t('albums.simplify.row')}
+                  info={I18n.t('albums.simplify.info')}
+                  value={simplify}
+                  onChange={(next) => {
+                    void triggerHaptic('selection');
+                    setSimplify(next);
                   }}
+                  testID="album-simplify-switch"
                 />
                 {/* A group needs an account: the sign-in, until there is one. */}
                 {signedIn ? null : (

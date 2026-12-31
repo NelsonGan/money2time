@@ -3692,7 +3692,6 @@ const es = {
     active_badge: 'Activo',
     synced_badge: 'Grupo',
     change_cover: 'Cambiar portada',
-    edit_details_title: 'Editar viaje',
     start_date: 'Fecha de inicio',
     end_date: 'Fecha de fin',
     dates_optional: 'Fechas (opcional)',
@@ -3827,9 +3826,14 @@ const es = {
       row: 'Simplificar deudas del grupo',
       info: 'Combina las deudas del grupo para que haya menos pagos que hacer. Nadie paga ni recibe más en total.',
     },
+    settings: {
+      details: 'Detalles',
+      members: 'Miembros',
+      only_you: 'Solo tú',
+    },
     own_spending: {
-      row: 'Compartir mis gastos propios',
-      info: 'Tus gastos propios son los que pagaste sin que participe nadie más. Desactívalo para que sean privados: tú los sigues viendo aquí, pero los demás no, y sus totales no los incluyen. Quién debe a quién no cambia. Los demás necesitan la última versión de la app.',
+      row: 'Ocultar mis gastos propios',
+      info: 'Tus gastos propios son los que pagaste sin que participe nadie más. Actívalo para ocultarlos: tú los sigues viendo aquí, pero los demás no, y sus totales no los incluyen. Quién debe a quién no cambia.',
     },
     rates: {
       title: 'Tipos de cambio',

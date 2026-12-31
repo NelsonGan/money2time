@@ -3691,7 +3691,6 @@ const pt = {
     active_badge: 'Ativo',
     synced_badge: 'Grupo',
     change_cover: 'Alterar capa',
-    edit_details_title: 'Editar viagem',
     start_date: 'Data de início',
     end_date: 'Data de término',
     dates_optional: 'Datas (opcional)',
@@ -3826,9 +3825,14 @@ const pt = {
       row: 'Simplificar dívidas do grupo',
       info: 'Junta as dívidas do grupo para que haja menos pagamentos a fazer. Ninguém paga nem recebe mais no total.',
     },
+    settings: {
+      details: 'Detalhes',
+      members: 'Membros',
+      only_you: 'Só você',
+    },
     own_spending: {
-      row: 'Compartilhar meus próprios gastos',
-      info: 'Seus próprios gastos são os que você pagou sem mais ninguém na divisão. Desative para mantê-los privados: você ainda os vê aqui, mas os outros não, e os totais deles não os incluem. Quem deve a quem não muda. Os outros precisam da versão mais recente do app.',
+      row: 'Ocultar meus próprios gastos',
+      info: 'Seus próprios gastos são os que você pagou sem mais ninguém na divisão. Ative para ocultá-los: você ainda os vê aqui, mas os outros não, e os totais deles não os incluem. Quem deve a quem não muda.',
     },
     rates: {
       title: 'Taxas de câmbio',

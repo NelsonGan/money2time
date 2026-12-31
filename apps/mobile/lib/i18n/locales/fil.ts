@@ -3715,7 +3715,6 @@ const fil = {
     active_badge: 'Aktibo',
     synced_badge: 'Grupo',
     change_cover: 'Palitan ang cover',
-    edit_details_title: 'I-edit ang biyahe',
     start_date: 'Petsa ng simula',
     end_date: 'Petsa ng pagtatapos',
     dates_optional: 'Mga petsa (opsyonal)',
@@ -3851,9 +3850,14 @@ const fil = {
       row: 'Pasimplehin ang utang ng grupo',
       info: 'Pinagsasama ang mga utang sa grupo para mas kaunti ang babayaran. Walang magbabayad o makakatanggap ng mas malaki sa kabuuan.',
     },
+    settings: {
+      details: 'Mga detalye',
+      members: 'Mga miyembro',
+      only_you: 'Ikaw lang',
+    },
     own_spending: {
-      row: 'Ibahagi ang sarili kong gastos',
-      info: 'Ang sarili mong gastos ay ang binayaran mo na walang ibang kasali. I-off ito para manatiling pribado: makikita mo pa rin dito, pero hindi ng iba, at hindi ito kasama sa mga kabuuan nila. Hindi nagbabago kung sino ang may utang kanino. Kailangan ng iba ang pinakabagong bersyon ng app.',
+      row: 'Itago ang sarili kong gastos',
+      info: 'Ang sarili mong gastos ay ang binayaran mo na walang ibang kasali. I-on ito para itago: makikita mo pa rin dito, pero hindi ng iba, at hindi ito kasama sa mga kabuuan nila. Hindi nagbabago kung sino ang may utang kanino.',
     },
     rates: {
       title: 'Mga exchange rate',

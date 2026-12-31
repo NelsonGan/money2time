@@ -3675,7 +3675,6 @@ const sv = {
     active_badge: 'Aktiv',
     synced_badge: 'Grupp',
     change_cover: 'Byt omslag',
-    edit_details_title: 'Redigera resa',
     start_date: 'Startdatum',
     end_date: 'Slutdatum',
     dates_optional: 'Datum (valfritt)',
@@ -3810,9 +3809,14 @@ const sv = {
       row: 'Förenkla gruppens skulder',
       info: 'Slår ihop skulderna i gruppen så att det blir färre betalningar. Ingen betalar eller får mer totalt.',
     },
+    settings: {
+      details: 'Detaljer',
+      members: 'Medlemmar',
+      only_you: 'Bara du',
+    },
     own_spending: {
-      row: 'Dela mina egna utgifter',
-      info: 'Egna utgifter är de du har betalat där ingen annan är med. Stäng av för att hålla dem privata: Du ser dem fortfarande här, men inte de andra, och deras totaler utelämnar dem. Vem som är skyldig vem är detsamma. De andra behöver den senaste versionen av appen.',
+      row: 'Dölj mina egna utgifter',
+      info: 'Egna utgifter är de du har betalat där ingen annan är med. Slå på för att dölja dem: Du ser dem fortfarande här, men inte de andra, och deras totaler utelämnar dem. Vem som är skyldig vem är detsamma.',
     },
     rates: {
       title: 'Växelkurser',

@@ -3707,7 +3707,6 @@ const nl = {
     active_badge: 'Actief',
     synced_badge: 'Groep',
     change_cover: 'Omslag wijzigen',
-    edit_details_title: 'Reis bewerken',
     start_date: 'Startdatum',
     end_date: 'Einddatum',
     dates_optional: 'Datums (optioneel)',
@@ -3844,9 +3843,14 @@ const nl = {
       row: 'Groepsschulden vereenvoudigen',
       info: 'Voegt schulden in de groep samen, zodat er minder betalingen nodig zijn. Niemand betaalt of krijgt in totaal meer.',
     },
+    settings: {
+      details: 'Details',
+      members: 'Leden',
+      only_you: 'Alleen jij',
+    },
     own_spending: {
-      row: 'Mijn eigen uitgaven delen',
-      info: 'Eigen uitgaven heb je zelf betaald zonder dat iemand anders meedoet. Zet dit uit om ze privé te houden: jij ziet ze hier nog, de anderen niet, en hun totalen tellen ze niet mee. Wie wat aan wie schuldig is, blijft gelijk. De anderen hebben de nieuwste versie van de app nodig.',
+      row: 'Mijn eigen uitgaven verbergen',
+      info: 'Eigen uitgaven heb je zelf betaald zonder dat iemand anders meedoet. Zet dit aan om ze te verbergen: jij ziet ze hier nog, de anderen niet, en hun totalen tellen ze niet mee. Wie wat aan wie schuldig is, blijft gelijk.',
     },
     rates: {
       title: 'Wisselkoersen',

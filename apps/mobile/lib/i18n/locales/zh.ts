@@ -3536,7 +3536,6 @@ const zh = {
     active_badge: '进行中',
     synced_badge: '群组',
     change_cover: '更换封面',
-    edit_details_title: '编辑行程',
     start_date: '开始日期',
     end_date: '结束日期',
     dates_optional: '日期（可选）',
@@ -3665,9 +3664,14 @@ const zh = {
       row: '简化群组欠款',
       info: '合并群组内的欠款，减少需要付款的次数。每个人应付或应收的总额不变。',
     },
+    settings: {
+      details: '详细信息',
+      members: '成员',
+      only_you: '仅限你',
+    },
     own_spending: {
-      row: '分享我自己的支出',
-      info: '自己的支出是由你付款、没有其他人分摊的支出。关闭后就会保密：你在这里仍然能看到，但其他人看不到，他们的总额也不会包含。谁欠谁多少不变。其他人需要使用最新版本的 App。',
+      row: '隐藏我自己的支出',
+      info: '自己的支出是由你付款、没有其他人分摊的支出。开启后就会隐藏：你在这里仍然能看到，但其他人看不到，他们的总额也不会包含。谁欠谁多少不变。',
     },
     rates: {
       title: '汇率',

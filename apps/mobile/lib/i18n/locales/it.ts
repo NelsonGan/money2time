@@ -3689,7 +3689,6 @@ const it = {
     active_badge: 'Attivo',
     synced_badge: 'Gruppo',
     change_cover: 'Cambia copertina',
-    edit_details_title: 'Modifica viaggio',
     start_date: 'Data di inizio',
     end_date: 'Data di fine',
     dates_optional: 'Date (facoltative)',
@@ -3826,9 +3825,14 @@ const it = {
       row: 'Semplifica i debiti del gruppo',
       info: 'Unisce i debiti del gruppo così ci sono meno pagamenti da fare. Nessuno paga o riceve di più in totale.',
     },
+    settings: {
+      details: 'Dettagli',
+      members: 'Membri',
+      only_you: 'Solo tu',
+    },
     own_spending: {
-      row: 'Condividi le mie spese personali',
-      info: 'Le tue spese personali sono quelle che hai pagato senza coinvolgere nessun altro. Disattiva per tenerle private: tu le vedi ancora qui, gli altri no, e i loro totali non le contano. Chi deve a chi non cambia. Gli altri devono avere l’ultima versione dell’app.',
+      row: 'Nascondi le mie spese personali',
+      info: 'Le tue spese personali sono quelle che hai pagato senza coinvolgere nessun altro. Attiva per nasconderle: tu le vedi ancora qui, gli altri no, e i loro totali non le contano. Chi deve a chi non cambia.',
     },
     rates: {
       title: 'Tassi di cambio',

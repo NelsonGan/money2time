@@ -3719,7 +3719,6 @@ const de = {
     active_badge: 'Aktiv',
     synced_badge: 'Gruppe',
     change_cover: 'Titelbild ändern',
-    edit_details_title: 'Reise bearbeiten',
     start_date: 'Startdatum',
     end_date: 'Enddatum',
     dates_optional: 'Daten (optional)',
@@ -3857,9 +3856,14 @@ const de = {
       row: 'Gruppenschulden vereinfachen',
       info: 'Fasst Schulden in der Gruppe zusammen, damit weniger Zahlungen nötig sind. Insgesamt zahlt oder bekommt niemand mehr.',
     },
+    settings: {
+      details: 'Details',
+      members: 'Mitglieder',
+      only_you: 'Nur du',
+    },
     own_spending: {
-      row: 'Eigene Ausgaben teilen',
-      info: 'Eigene Ausgaben hast du bezahlt, ohne dass jemand anderes beteiligt ist. Schalte dies aus, um sie privat zu halten: Du siehst sie hier weiterhin, die anderen nicht, und in deren Summen fehlen sie. Wer wem etwas schuldet, bleibt gleich. Die anderen brauchen die neueste Version der App.',
+      row: 'Eigene Ausgaben ausblenden',
+      info: 'Eigene Ausgaben hast du bezahlt, ohne dass jemand anderes beteiligt ist. Schalte dies ein, um sie auszublenden: Du siehst sie hier weiterhin, die anderen nicht, und in deren Summen fehlen sie. Wer wem etwas schuldet, bleibt gleich.',
     },
     rates: {
       title: 'Wechselkurse',

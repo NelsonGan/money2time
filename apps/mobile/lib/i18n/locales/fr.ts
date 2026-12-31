@@ -3714,7 +3714,6 @@ const fr = {
     active_badge: 'Actif',
     synced_badge: 'Groupe',
     change_cover: 'Changer la couverture',
-    edit_details_title: 'Modifier le voyage',
     start_date: 'Date de début',
     end_date: 'Date de fin',
     dates_optional: 'Dates (facultatif)',
@@ -3850,9 +3849,14 @@ const fr = {
       row: 'Simplifier les dettes du groupe',
       info: 'Regroupe les dettes du groupe pour qu’il y ait moins de paiements à faire. Personne ne paie ni ne reçoit plus au total.',
     },
+    settings: {
+      details: 'Détails',
+      members: 'Membres',
+      only_you: 'Vous seul',
+    },
     own_spending: {
-      row: 'Partager mes propres dépenses',
-      info: 'Vos propres dépenses sont celles que vous avez payées sans que personne d’autre y participe. Désactivez pour les garder privées : vous les voyez toujours ici, mais pas les autres, et leurs totaux ne les comptent pas. Qui doit à qui ne change pas. Les autres ont besoin de la dernière version de l’app.',
+      row: 'Masquer mes propres dépenses',
+      info: 'Vos propres dépenses sont celles que vous avez payées sans que personne d’autre y participe. Activez pour les masquer : vous les voyez toujours ici, mais pas les autres, et leurs totaux ne les comptent pas. Qui doit à qui ne change pas.',
     },
     rates: {
       title: 'Taux de change',

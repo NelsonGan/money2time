@@ -14,7 +14,7 @@ import { Avatar, Button, Confirm, Icon, InfoTip, Sheet, Switch, personColor } fr
 /**
  * The album's People, as the app's page: the user (whose name the others see,
  * theirs to change), everyone who joined, Joined or Left; the owner's invite
- * link; Simplify group debts; Share my own spending; and Leave. The owner can take someone out.
+ * link; Hide my own spending, theirs alone; Simplify group debts, everyone's; and Leave. The owner can take someone out.
  */
 export function PeopleSheet({ group, actions, onClose, onLeft }: { group: Group; actions: AlbumActions; onClose: () => void; onLeft: () => void }) {
   const t = useTranslations("album");
@@ -33,11 +33,11 @@ export function PeopleSheet({ group, actions, onClose, onLeft }: { group: Group;
       setBusy(false);
     }
   }
-  async function shareOwnSpending(share: boolean) {
+  async function hideOwnSpending(hide: boolean) {
     if (!self) return;
     setBusy(true);
     try {
-      await actions.write([hideOwnSpendingRow(self.id, !share)], "own_spending");
+      await actions.write([hideOwnSpendingRow(self.id, hide)], "own_spending");
     } finally {
       setBusy(false);
     }
@@ -117,23 +117,24 @@ export function PeopleSheet({ group, actions, onClose, onLeft }: { group: Group;
 
         {owner ? <InviteLink shareId={group.album.id} /> : null}
 
-        <div className="flex items-center justify-between gap-3 rounded-[22px] border border-border bg-card px-4 py-3">
-          <span className="flex items-center gap-1 text-[15px] font-bold">
-            {t("people.simplify")}
-            <InfoTip label={t("people.simplify")} text={t("people.simplifyInfo")} />
-          </span>
-          <Switch checked={group.simplify} disabled={!group.selfId || busy} label={t("people.simplify")} onChange={(on) => void toggleSimplify(on)} />
-        </div>
-
         {self ? (
-          <div className="flex items-center justify-between gap-3 rounded-[22px] border border-border bg-card px-4 py-3">
-            <span className="flex items-center gap-1 text-[15px] font-bold">
-              {t("people.ownSpending")}
-              <InfoTip label={t("people.ownSpending")} text={t("people.ownSpendingInfo")} />
-            </span>
-            <Switch checked={!self.hidesOwnSpending} disabled={busy} label={t("people.ownSpending")} onChange={(on) => void shareOwnSpending(on)} />
-          </div>
+          <SwitchGroup
+            heading={t("people.onlyYou")}
+            label={t("people.ownSpending")}
+            info={t("people.ownSpendingInfo")}
+            checked={self.hidesOwnSpending ?? false}
+            disabled={busy}
+            onChange={(on) => void hideOwnSpending(on)}
+          />
         ) : null}
+        <SwitchGroup
+          heading={t("people.everyone")}
+          label={t("people.simplify")}
+          info={t("people.simplifyInfo")}
+          checked={group.simplify}
+          disabled={!group.selfId || busy}
+          onChange={(on) => void toggleSimplify(on)}
+        />
 
         {!owner && group.selfId ? (
           <Button tone="danger" className="w-full" onClick={() => setConfirm({ kind: "leave" })}>
@@ -149,6 +150,22 @@ export function PeopleSheet({ group, actions, onClose, onLeft }: { group: Group;
         </p>
       </div>
     </Sheet>
+  );
+}
+
+/** A switch under whom it is for: the user alone, or everyone. */
+function SwitchGroup({ heading, label, info, checked, disabled, onChange }: { heading: string; label: string; info: string; checked: boolean; disabled: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <section>
+      <h3 className="mb-2 px-1 text-[13px] font-semibold text-foreground-muted">{heading}</h3>
+      <div className="flex items-center justify-between gap-3 rounded-[22px] border border-border bg-card px-4 py-3">
+        <span className="flex items-center gap-1 text-[15px] font-bold">
+          {label}
+          <InfoTip label={label} text={info} />
+        </span>
+        <Switch checked={checked} disabled={disabled} label={label} onChange={onChange} />
+      </div>
+    </section>
   );
 }
 

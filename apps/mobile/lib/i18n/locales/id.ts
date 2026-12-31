@@ -3685,7 +3685,6 @@ const id = {
     active_badge: 'Aktif',
     synced_badge: 'Grup',
     change_cover: 'Ganti sampul',
-    edit_details_title: 'Edit perjalanan',
     start_date: 'Tanggal mulai',
     end_date: 'Tanggal selesai',
     dates_optional: 'Tanggal (opsional)',
@@ -3823,9 +3822,14 @@ const id = {
       row: 'Sederhanakan utang grup',
       info: 'Menggabungkan utang di grup agar pembayarannya lebih sedikit. Total yang dibayar atau diterima tiap orang tetap sama.',
     },
+    settings: {
+      details: 'Detail',
+      members: 'Anggota',
+      only_you: 'Hanya kamu',
+    },
     own_spending: {
-      row: 'Bagikan pengeluaran sendiri',
-      info: 'Pengeluaran sendiri adalah yang kamu bayar tanpa melibatkan orang lain. Matikan agar tetap pribadi: kamu masih melihatnya di sini, tetapi yang lain tidak, dan total mereka tidak menghitungnya. Siapa berutang kepada siapa tetap sama. Yang lain perlu versi terbaru aplikasi.',
+      row: 'Sembunyikan pengeluaran sendiri',
+      info: 'Pengeluaran sendiri adalah yang kamu bayar tanpa melibatkan orang lain. Nyalakan untuk menyembunyikannya: kamu masih melihatnya di sini, tetapi yang lain tidak, dan total mereka tidak menghitungnya. Siapa berutang kepada siapa tetap sama.',
     },
     rates: {
       title: 'Kurs',
