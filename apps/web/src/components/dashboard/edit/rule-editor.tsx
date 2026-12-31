@@ -178,6 +178,8 @@ function RuleForm({ rule, onClose }: { rule: RecurringRule | null; onClose: () =
   // Offered only to a phone that saves them.
   const schedule = { pattern: draft.pattern, interval, weekdays: draft.weekdays, date: isDayKey(draft.date) ? draft.date : "" };
   const weekdays = link.ruleWeekdays ? shownWeekdays(schedule) : null;
+  // The day it first runs: on a picked weekday, as the phone moves it to.
+  const runDate = draft.pattern === "weekly" && isDayKey(draft.date) ? firstRunOnWeekdays(draft.date, draft.weekdays) : draft.date;
   const weekdayName = (day: number, weekday: "narrow" | "long") =>
     new Intl.DateTimeFormat(f.locale, { weekday, timeZone: "UTC" }).format(new Date(Date.UTC(2026, 0, 4 + day)));
   const currency = flow ? draft.currency : (from?.currency ?? model.currency);
@@ -200,7 +202,7 @@ function RuleForm({ rule, onClose }: { rule: RecurringRule | null; onClose: () =
     // As the phone checks: an ended rule can still be saved or resumed while its dates stay as they are.
     endDate:
       draft.ends === "on_date" &&
-      (!isDayKey(draft.endDate) || (draft.endDate < draft.date && (!rule || draft.date !== initial.date || draft.endDate !== initial.endDate || initial.ends !== "on_date"))),
+      (!isDayKey(draft.endDate) || (draft.endDate < runDate && (!rule || runDate !== initial.date || draft.endDate !== initial.endDate || initial.ends !== "on_date"))),
   };
   const invalid = Object.values(missing).some(Boolean);
 
@@ -228,8 +230,7 @@ function RuleForm({ rule, onClose }: { rule: RecurringRule | null; onClose: () =
     const out: RuleFields = {
       type,
       amount: amount ?? 0,
-      // The phone moves a run on to a picked weekday too.
-      nextRunDate: stored.pattern === "weekly" ? firstRunOnWeekdays(draft.date, draft.weekdays) : draft.date,
+      nextRunDate: runDate,
       note: draft.note.trim(),
       name: draft.name.trim(),
       logoId: logoId ?? null,

@@ -6,6 +6,7 @@ import {
 } from '~/features/settings/lib/recurringRuleBridge';
 import {
   newRecurringDetails,
+  pickNextRun,
   type RecurringDetails,
   type RecurringTemplate,
 } from '~/features/settings/lib/recurringRuleDraft';
@@ -47,7 +48,9 @@ export function RecurringTemplateScreen({
       return;
     }
     const nextRunDate = transaction.date;
-    const next = details ? { ...details, nextRunDate } : newRecurringDetails(nextRunDate);
+    const next = details
+      ? { ...details, ...pickNextRun(details, nextRunDate) }
+      : newRecurringDetails(nextRunDate);
     setDetails(next);
     newRecurringRuleBridge.set({ template, details: next, onDetailsChange: setDetails });
     onNext();

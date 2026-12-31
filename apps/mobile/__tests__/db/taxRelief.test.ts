@@ -70,7 +70,7 @@ describe('tax relief storage', () => {
     ]);
   });
 
-  it('keeps an entry on one line of a profile, moving it when claimed elsewhere', () => {
+  it('tags an entry to one line of a profile, leaving the amount it had elsewhere untagged', () => {
     const id = newProfile();
     taxReliefRepository.claimTransactions(id, 'lifestyle', [
       fromEntry('t1'),
@@ -83,11 +83,13 @@ describe('tax relief storage', () => {
       claims
         .map((claim) => [claim.transactionId, claim.reliefKey, claim.amount, claim.label])
         .sort(),
-    ).toEqual([
-      ['t1', 'lifestyle', 10, 'Entry t1'],
-      // Moved with the amount it was made with.
-      ['t2', 'sports', 10, 'Entry t2'],
-    ]);
+    ).toEqual(
+      [
+        ['t1', 'lifestyle', 10, 'Entry t1'],
+        ['t2', 'sports', 99, 'Entry t2'],
+        [null, 'lifestyle', 10, 'Entry t2'],
+      ].sort(),
+    );
   });
 
   it('tags an entry to one amount of a profile at most', () => {

@@ -234,6 +234,30 @@ function daysToNextWeekday(
   return weekInterval * DAYS_IN_WEEK;
 }
 
+/**
+ * Where a rule with weekdays goes on from when an app that does not know them
+ * ran it, or null when none did. That app steps whole weeks, past the other
+ * days, and leaves `anchorDay` at the day it stepped from; this one keeps it at
+ * the next run's own day. Runs already made have the same ids, so going back
+ * makes only the missed ones.
+ */
+export function runBeforeWeeklySteps(
+  rule: Pick<
+    RecurringTransactionRule,
+    'nextRunDate' | 'anchorDay' | 'recurrenceInterval' | 'recurrenceWeekdays'
+  >,
+): string | null {
+  const next = runDayOf(rule.nextRunDate);
+  if (!next || !rule.recurrenceWeekdays || !isAnchorDay(rule.anchorDay)) return null;
+  if (next.day === rule.anchorDay) return null;
+  const step = Math.max(1, rule.recurrenceInterval) * DAYS_IN_WEEK;
+  for (let back = step; back <= 366; back += step) {
+    const day = calendarDayKey(next.year, next.month, next.day - back);
+    if (runDayOf(day)?.day === rule.anchorDay) return day;
+  }
+  return null;
+}
+
 /* ------------------------------------------------------------------ *
  * Occurrence projection
  *

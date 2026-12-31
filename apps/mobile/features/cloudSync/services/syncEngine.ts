@@ -897,6 +897,34 @@ function keepSpendingChoice(table: string, before: StoredRow, local: Row): Row |
     : { ...local, hide_own_spending: chosen };
 }
 
+/**
+ * A row changed here before this app knew a column the cloud has a value in
+ * (migration 125 forgets the revisions of these tables, so none is recorded):
+ * the change goes up with the cloud's value, rather than the empty one the
+ * column was added with. Null when there is nothing to keep.
+ */
+function keepAddedColumns(
+  table: string,
+  seenRev: string | undefined,
+  before: StoredRow,
+  local: Row,
+): Row | null {
+  if (seenRev) return null;
+  const cloud = parseStored(before.data);
+  if (table === 'recurring_rules') {
+    const days = cloud.recurrence_weekdays;
+    return days != null &&
+      local.recurrence_weekdays == null &&
+      local.recurrence_pattern === 'weekly' &&
+      cloud.recurrence_pattern === 'weekly'
+      ? { ...local, recurrence_weekdays: days }
+      : null;
+  }
+  return table === 'receipt_split_items' && cloud.is_fee === 1 && local.is_fee !== 1
+    ? { ...local, is_fee: 1 }
+    : null;
+}
+
 /** Each column's default, for the plain values settings use (`0`, `'spiral'`). */
 function columnDefaults(table: string): Map<string, RowValue> {
   return new Map(
@@ -2066,7 +2094,8 @@ export class SyncEngine {
             groupEntry ??
             (before && !restoring
               ? (mergeMigratedSettings(table, seen, before, local) ??
-                keepSpendingChoice(table, before, local))
+                keepSpendingChoice(table, before, local) ??
+                keepAddedColumns(table, seen, before, local))
               : null);
           const data = encodeRow(table, merged ?? local, before?.data ?? null, !this.isPersonal);
           if (merged) adopted.push({ table, id, data, from: local });

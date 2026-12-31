@@ -19,6 +19,7 @@ import {
   SyncEngine,
 } from '~/features/cloudSync/services/syncEngine';
 import { getSQLite } from '~/lib/db/client';
+import weekdaysMigration from '~/lib/db/migrations/125_notes_weekdays_fees';
 import { applyMigrations } from '~/lib/db/migrations/runner';
 
 // What one sync round costs on the wire: one pull, a push only with
@@ -2137,5 +2138,49 @@ describe('media and channel routing optimizations', () => {
     } finally {
       removeSharedLedger('paused-ledger');
     }
+  });
+});
+
+describe('the weekdays migration 125 adds to recurring rules', () => {
+  const ruleRow = () =>
+    app
+      .prepare(
+        "SELECT amount, recurrence_weekdays AS days FROM recurring_rules WHERE id = 'parking'",
+      )
+      .get();
+
+  /** A rule pulled by an app that had no place for its weekdays, which then updates. */
+  const updateAfterPull = async (editedBefore: boolean) => {
+    app.exec(`
+      INSERT INTO recurring_rules (id, ledger_id, name, type, amount, currency, recurrence_pattern,
+        next_run_date, created_at, updated_at)
+        VALUES ('parking', 'default', 'Parking', 'expense', 10, 'USD', 'weekly', '2027-01-04', '${now}', '${now}');
+    `);
+    await engine.syncNow();
+    // Another phone picked Monday to Friday; this one took the revision without them.
+    const { rev, ...row } = cloudRow('parking')!;
+    cloud
+      .prepare("UPDATE sync_rows SET data = ? WHERE row_id = 'parking'")
+      .run(JSON.stringify({ ...row, recurrence_weekdays: '1,2,3,4,5' }));
+    expect(rev).toBeTruthy();
+    if (editedBefore) app.exec("UPDATE recurring_rules SET amount = 12 WHERE id = 'parking'");
+    weekdaysMigration.up(getSQLite());
+  };
+
+  it('are taken from the cloud by the first sync after the update', async () => {
+    await updateAfterPull(false);
+    await engine.syncNow();
+    expect(ruleRow()).toEqual({ amount: 10, days: '1,2,3,4,5' });
+  });
+
+  it('are not cleared by a change that was still waiting to go up', async () => {
+    await updateAfterPull(true);
+    await engine.syncNow();
+    expect(ruleRow()).toEqual({ amount: 12, days: '1,2,3,4,5' });
+    expect(cloudRow('parking')).toMatchObject({ amount: 12, recurrence_weekdays: '1,2,3,4,5' });
+    // Known now, so taking them off here goes up.
+    app.exec("UPDATE recurring_rules SET recurrence_weekdays = NULL WHERE id = 'parking'");
+    await engine.syncNow();
+    expect(cloudRow('parking')?.recurrence_weekdays).toBeNull();
   });
 });

@@ -405,6 +405,8 @@ export type Model = {
   paybackRows: Tx[];
   /** Whether the lists tint entries a recurring rule made: the phone's setting, off by default. */
   highlightRecurring: boolean;
+  /** Transaction rows show their longer note, as the app's Show longer note. */
+  showDetails: boolean;
   firstMonth: string;
   currentMonth: string;
   toBase: (amount: number, currency: string | null | undefined) => number | null;
@@ -1212,6 +1214,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
     splits,
     paybackRows,
     highlightRecurring: highlightsRecurringRuns(settings),
+    showDetails: settings.show_transaction_details === 1,
     firstMonth,
     currentMonth,
     toBase,

@@ -1,6 +1,12 @@
 import { addColumnIfMissing } from './helpers';
 import type { DbMigration } from './types';
 
+// An app from before this pulled rules and split receipts without the two
+// columns below, so the next sync takes those rows again: their recorded
+// revisions go, and each channel they came from is marked as having rows to
+// apply (as in migration 122). A change still waiting to go up does not clear
+// what the cloud has in them (`keepAddedColumns` in the sync engine).
+
 const migration: DbMigration = {
   version: 125,
   name: '125_notes_weekdays_fees',
@@ -13,6 +19,15 @@ const migration: DbMigration = {
     addColumnIfMissing(db, 'recurring_rules', 'recurrence_weekdays', 'TEXT');
     // A delivery or packing fee among a split receipt's items.
     addColumnIfMissing(db, 'receipt_split_items', 'is_fee', 'INTEGER NOT NULL DEFAULT 0');
+    db.execSync(`
+      INSERT OR REPLACE INTO sync_state (key, value)
+        SELECT DISTINCT
+          CASE channel WHEN 'personal' THEN 'apply_pending' ELSE 'apply_pending:' || channel END,
+          '1'
+        FROM sync_row_meta
+        WHERE table_name IN ('recurring_rules', 'receipt_split_items');
+      DELETE FROM sync_row_meta WHERE table_name IN ('recurring_rules', 'receipt_split_items');
+    `);
   },
 };
 

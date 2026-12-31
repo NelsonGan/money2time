@@ -29,6 +29,7 @@ import {
   nextRunAfter,
   parseWeekdays,
   runDayKeyOf,
+  runDayOf,
 } from '~/utils/recurringRules';
 import { toStoredDate } from '~/utils/transactionDate';
 
@@ -648,6 +649,10 @@ export function ledgerPartsCopySpecs(copy: LedgerPartsCopy): TableSpec[] {
         row.instalment_count == null && copiedRuleNextRun(ruleOf(row), copy.nowIso) !== null,
       adjust: fresh((rule) => {
         rule.next_run_date = copiedRuleNextRun(ruleOf(rule), copy.nowIso);
+        // A rule with weekdays keeps its next run's own day (`runBeforeWeeklySteps`).
+        if (rule.recurrence_weekdays) {
+          rule.anchor_day = runDayOf(String(rule.next_run_date))?.day ?? null;
+        }
       }),
     });
   }

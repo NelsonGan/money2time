@@ -293,6 +293,8 @@ export type SettingsRow = Row & {
   fx_currencies_json?: string | null;
   /** Tint entries a recurring rule made (the app's migration 086). Absent from older apps: off. */
   highlight_recurring_transactions?: number | null;
+  /** Show the longer note on transaction rows (the app's migration 125). Absent from older apps: off. */
+  show_transaction_details?: number | null;
   /** Whether investments count in net worth. Missing before the app asked, when they did. */
   include_investments_in_totals?: number | null;
   /** The currency account totals show in; null for the main one. Absent from older apps. */

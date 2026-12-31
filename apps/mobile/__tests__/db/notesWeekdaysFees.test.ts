@@ -92,6 +92,74 @@ describe('a rule on several weekdays', () => {
     ).toEqual({ days: null });
   });
 
+  it('takes only its days, or only its next run', () => {
+    recurringRulesRepository.create(parking);
+    recurringRulesRepository.update(saved().id, { recurrenceWeekdays: [0, 6] });
+    expect(saved()).toMatchObject({ recurrenceWeekdays: [0, 6], nextRunDate: '2027-01-09' });
+    recurringRulesRepository.update(saved().id, { nextRunDate: '2027-01-12' });
+    expect(saved()).toMatchObject({ recurrenceWeekdays: [0, 6], nextRunDate: '2027-01-16' });
+  });
+
+  const runDates = () =>
+    app.connection
+      .prepare('SELECT date FROM transactions ORDER BY date')
+      .all()
+      .map((row) => (row as { date: string }).date);
+  /** An app from before weekdays runs the rule: one entry, a week on, the anchor as it was. */
+  const runByOlderApp = (day: string, next: string, active = 1) => {
+    const { id } = saved();
+    app.connection.exec(`
+      INSERT INTO transactions (id, ledger_id, type, amount, currency, date, created_at, updated_at)
+        VALUES ('rr:${id}:${day}', 'default', 'expense', 10, 'MYR', '${day}', '${NOW}', '${NOW}');
+      UPDATE recurring_rules SET next_run_date = '${next}', is_active = ${active};
+    `);
+  };
+
+  it('makes the days an older app stepped over, and nothing twice', () => {
+    recurringRulesRepository.create(parking);
+    runByOlderApp('2027-01-04', '2027-01-11');
+    recurringRulesRepository.runDueTransactions('2027-01-07');
+    expect(runDates()).toEqual(['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07']);
+    expect(saved().nextRunDate).toBe('2027-01-08');
+    recurringRulesRepository.runDueTransactions('2027-01-07');
+    expect(runDates()).toHaveLength(4);
+  });
+
+  it('finishes the last week of a rule an older app ended early', () => {
+    recurringRulesRepository.create({ ...parking, endDate: '2027-01-06' });
+    runByOlderApp('2027-01-04', '2027-01-11', 0);
+    recurringRulesRepository.runDueTransactions('2027-01-08');
+    expect(runDates()).toEqual(['2027-01-04', '2027-01-05', '2027-01-06']);
+    expect(saved().isActive).toBe(false);
+    recurringRulesRepository.runDueTransactions('2027-01-08');
+    expect(runDates()).toHaveLength(3);
+  });
+
+  it('leaves a paused rule, and a next run the user moved, alone', () => {
+    recurringRulesRepository.create(parking);
+    recurringRulesRepository.runDueTransactions('2027-01-04');
+    recurringRulesRepository.update(saved().id, { nextRunDate: '2027-01-11' });
+    recurringRulesRepository.runDueTransactions('2027-01-08');
+    expect(runDates()).toEqual(['2027-01-04']);
+    recurringRulesRepository.update(saved().id, { isActive: false });
+    recurringRulesRepository.runDueTransactions('2027-01-15');
+    expect(runDates()).toEqual(['2027-01-04']);
+  });
+
+  it('does not backfill a weekly rule that has run for months and gains days', () => {
+    recurringRulesRepository.create({
+      ...parking,
+      recurrenceWeekdays: null,
+      nextRunDate: '2026-11-02',
+    });
+    recurringRulesRepository.runDueTransactions('2027-01-04');
+    const before = runDates().length;
+    recurringRulesRepository.update(saved().id, { recurrenceWeekdays: [1, 2] });
+    recurringRulesRepository.runDueTransactions('2027-01-08');
+    expect(runDates()).toHaveLength(before);
+    expect(saved().nextRunDate).toBe('2027-01-11');
+  });
+
   it('is a plain weekly rule without them', () => {
     recurringRulesRepository.create({ ...parking, recurrenceWeekdays: undefined });
     expect(saved()).toMatchObject({ recurrenceWeekdays: null, nextRunDate: '2027-01-02' });
