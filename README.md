@@ -1666,6 +1666,12 @@ prompts (the `defaultPrompt` list), and choose the Gemini app as the surface.
 
 #### Image storage and its limits
 
+On iOS, Cloud Sync uploads a temporary copy from the cache. Removing the
+original receipt or picture while the upload starts can otherwise crash the
+app. Each attempt cleans up its copy when it finishes. At launch the app
+removes leftover upload copies older than an hour, leaving recent copies
+for iOS background transfers.
+
 The app's uploads (`PUT /v1/media/…` and `/v1/ledgers/<id>/media/…`) and the
 assistants' share these rules:
 

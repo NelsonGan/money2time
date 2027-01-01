@@ -1,4 +1,10 @@
-import { CloudSyncApiError, uploadMedia } from '~/features/cloudSync/services/cloudSyncApi';
+import { File, Paths } from 'expo-file-system';
+
+import {
+  CloudSyncApiError,
+  sweepUploadCopies,
+  uploadMedia,
+} from '~/features/cloudSync/services/cloudSyncApi';
 
 // What an image upload's failure turns into. The sync engine tries a
 // `network` failure and a `server` one without a 4xx status again, and stops
@@ -7,12 +13,18 @@ import { CloudSyncApiError, uploadMedia } from '~/features/cloudSync/services/cl
 jest.mock('@react-native-async-storage/async-storage', () => ({
   getItem: jest.fn(async () => null),
 }));
-jest.mock('expo-file-system', () => ({ File: class {} }));
+const mockStaged = { exists: true, upload: jest.fn(), delete: jest.fn() };
+jest.mock('expo-file-system', () => ({
+  Paths: { cache: { list: jest.fn() } },
+  File: jest.fn(() => mockStaged),
+}));
 
 (globalThis as { __DEV__?: boolean }).__DEV__ = false;
 
 function fileThat(upload: jest.Mock) {
-  return { upload } as unknown as Parameters<typeof uploadMedia>[3];
+  return { exists: true, extension: '.jpg', upload } as unknown as Parameters<
+    typeof uploadMedia
+  >[3];
 }
 
 async function failure(upload: jest.Mock): Promise<CloudSyncApiError> {
@@ -87,4 +99,71 @@ it('succeeds on a 2xx answer', async () => {
       fileThat(jest.fn().mockResolvedValue({ status: 200, body: '{"ok":true}', headers: {} })),
     ),
   ).resolves.toBeUndefined();
+});
+
+it('does not start a native upload if the receipt vanished after the queue was checked', async () => {
+  const upload = jest.fn();
+  const file = Object.assign(fileThat(upload), { exists: false });
+  await uploadMedia('token', '/v1/media', 'receipts/r.jpg', file);
+  expect(upload).not.toHaveBeenCalled();
+});
+
+describe('iOS upload copy', () => {
+  beforeEach(() => {
+    jest.replaceProperty(process, 'env', { ...process.env, EXPO_OS: 'ios' });
+    jest.clearAllMocks();
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('skips a receipt removed as the copy starts, even without another retry', async () => {
+    const file = Object.assign(fileThat(jest.fn()), { copy: jest.fn() });
+    file.copy.mockImplementationOnce(async () => {
+      Object.assign(file, { exists: false });
+      throw new Error('gone');
+    });
+    await uploadMedia('token', '/v1/media', 'receipts/r.jpg', file);
+    expect(mockStaged.upload).not.toHaveBeenCalled();
+  });
+
+  it('sweeps only old upload copies, using the copy time rather than the receipt date', () => {
+    const entry = (name: string) =>
+      Object.assign(Object.create(File.prototype), {
+        name,
+        delete: jest.fn(),
+        modificationTime: 0,
+      });
+    const stale = entry(`m2t-upload-${Date.now() - 2 * 3600000}-0.5.jpg`);
+    const recent = entry(`m2t-upload-${Date.now()}-0.6.pdf`);
+    const other = entry('unrelated-123-0.5.jpg');
+    (Paths.cache.list as jest.Mock).mockReturnValueOnce([stale, recent, other]);
+    sweepUploadCopies();
+    expect(stale.delete).toHaveBeenCalledTimes(1);
+    expect(recent.delete).not.toHaveBeenCalled();
+    expect(other.delete).not.toHaveBeenCalled();
+  });
+
+  it('uploads the private copy even if the original is removed', async () => {
+    const file = Object.assign(fileThat(jest.fn()), { copy: jest.fn() });
+    mockStaged.upload.mockResolvedValueOnce({ status: 200, body: '{}' });
+    await uploadMedia('token', '/v1/media', 'receipts/r.jpg', file);
+    expect(File).toHaveBeenCalledWith(
+      Paths.cache,
+      expect.stringMatching(/^m2t-upload-\d+-.*\.jpg$/),
+    );
+    expect(file.copy).toHaveBeenCalledWith(mockStaged);
+    expect(file.upload).not.toHaveBeenCalled();
+    expect(mockStaged.upload).toHaveBeenCalledTimes(1);
+    expect(mockStaged.delete).toHaveBeenCalledTimes(1);
+  });
+
+  it('cleans up a failed attempt without hiding the network error', async () => {
+    const file = Object.assign(fileThat(jest.fn()), { copy: jest.fn() });
+    mockStaged.upload.mockRejectedValueOnce(new Error('offline'));
+    await expect(uploadMedia('token', '/v1/media', 'receipts/r.jpg', file)).rejects.toMatchObject({
+      code: 'network',
+    });
+    expect(mockStaged.delete).toHaveBeenCalledTimes(1);
+  });
 });
