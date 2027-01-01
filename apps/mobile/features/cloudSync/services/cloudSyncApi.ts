@@ -3,7 +3,7 @@
 // carries the session token as a bearer token.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { File } from 'expo-file-system';
+import { File, Paths } from 'expo-file-system';
 
 const DEFAULT_BASE_URL = 'https://workers-cloud-sync.money2time.com';
 /** Dev builds only: a URL saved here (e.g. a `wrangler dev` Worker) replaces the default. */
@@ -377,8 +377,17 @@ export async function uploadMedia(
 ): Promise<void> {
   const url = mediaUrl(await baseUrl(), mediaPath, path);
   let result: { status: number; body: string };
+  let staged: File | undefined;
   try {
-    result = await file.upload(url, {
+    // The queue check can predate a retry or a batch lookup. Like the queue,
+    // skip a file that's gone. On iOS, removing it even just after this check
+    // can make URLSession throw a fatal exception as it starts the upload.
+    if (!file.exists) return;
+    if (process.env.EXPO_OS === 'ios') {
+      staged = new File(Paths.cache, `sync-${Date.now()}-${Math.random()}${file.extension}`);
+      await file.copy(staged);
+    }
+    result = await (staged ?? file).upload(url, {
       httpMethod: 'PUT',
       headers: {
         Authorization: `Bearer ${token}`,
@@ -392,6 +401,12 @@ export async function uploadMedia(
     // The upload broke on the phone (connection lost, cancelled), as a failed
     // fetch does in `request`.
     throw new CloudSyncApiError('network', 0);
+  } finally {
+    try {
+      if (staged?.exists) staged.delete();
+    } catch {
+      // Cache cleanup must not turn a completed upload into a retry.
+    }
   }
   if (result.status >= 200 && result.status < 300) return;
   let json: unknown = null;

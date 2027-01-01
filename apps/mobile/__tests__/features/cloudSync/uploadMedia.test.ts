@@ -7,12 +7,16 @@ import { CloudSyncApiError, uploadMedia } from '~/features/cloudSync/services/cl
 jest.mock('@react-native-async-storage/async-storage', () => ({
   getItem: jest.fn(async () => null),
 }));
-jest.mock('expo-file-system', () => ({ File: class {} }));
+const mockStaged = { exists: true, upload: jest.fn(), delete: jest.fn() };
+jest.mock('expo-file-system', () => ({
+  Paths: { cache: 'cache' },
+  File: jest.fn(() => mockStaged),
+}));
 
 (globalThis as { __DEV__?: boolean }).__DEV__ = false;
 
 function fileThat(upload: jest.Mock) {
-  return { upload } as unknown as Parameters<typeof uploadMedia>[3];
+  return { exists: true, upload } as unknown as Parameters<typeof uploadMedia>[3];
 }
 
 async function failure(upload: jest.Mock): Promise<CloudSyncApiError> {
@@ -87,4 +91,40 @@ it('succeeds on a 2xx answer', async () => {
       fileThat(jest.fn().mockResolvedValue({ status: 200, body: '{"ok":true}', headers: {} })),
     ),
   ).resolves.toBeUndefined();
+});
+
+it('does not start a native upload if the receipt vanished after the queue was checked', async () => {
+  const upload = jest.fn();
+  const file = Object.assign(fileThat(upload), { exists: false });
+  await uploadMedia('token', '/v1/media', 'receipts/r.jpg', file);
+  expect(upload).not.toHaveBeenCalled();
+});
+
+describe('iOS upload copy', () => {
+  beforeEach(() => {
+    jest.replaceProperty(process, 'env', { ...process.env, EXPO_OS: 'ios' });
+    jest.clearAllMocks();
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('uploads the private copy even if the original is removed', async () => {
+    const file = Object.assign(fileThat(jest.fn()), { copy: jest.fn() });
+    mockStaged.upload.mockResolvedValueOnce({ status: 200, body: '{}' });
+    await uploadMedia('token', '/v1/media', 'receipts/r.jpg', file);
+    expect(file.copy).toHaveBeenCalledWith(mockStaged);
+    expect(file.upload).not.toHaveBeenCalled();
+    expect(mockStaged.upload).toHaveBeenCalledTimes(1);
+    expect(mockStaged.delete).toHaveBeenCalledTimes(1);
+  });
+
+  it('cleans up a failed attempt without hiding the network error', async () => {
+    const file = Object.assign(fileThat(jest.fn()), { copy: jest.fn() });
+    mockStaged.upload.mockRejectedValueOnce(new Error('offline'));
+    await expect(uploadMedia('token', '/v1/media', 'receipts/r.jpg', file)).rejects.toMatchObject({
+      code: 'network',
+    });
+    expect(mockStaged.delete).toHaveBeenCalledTimes(1);
+  });
 });
