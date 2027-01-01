@@ -369,6 +369,24 @@ function mediaUrl(base: string, mediaPath: string, path: string): string {
   return `${base}${mediaPath}/${path.split('/').map(encodeURIComponent).join('/')}`;
 }
 
+// A terminated app cannot run the upload's finally block. Leave recent
+// copies alone for iOS background transfers. File.copy preserves the original
+// receipt's modification time, so use the time in our cache filename.
+const uploadCutoff = Date.now() - 60 * 60 * 1000;
+
+export function sweepUploadCopies(): void {
+  if (process.env.EXPO_OS !== 'ios') return;
+  try {
+    for (const entry of Paths.cache.list()) {
+      if (!(entry instanceof File)) continue;
+      const match = /^m2t-upload-(\d+)-/.exec(entry.name);
+      if (match && Number(match[1]) < uploadCutoff) entry.delete();
+    }
+  } catch {
+    // Best effort. Try again on the next launch.
+  }
+}
+
 export async function uploadMedia(
   token: string,
   mediaPath: string,
@@ -384,7 +402,7 @@ export async function uploadMedia(
     // can make URLSession throw a fatal exception as it starts the upload.
     if (!file.exists) return;
     if (process.env.EXPO_OS === 'ios') {
-      staged = new File(Paths.cache, `sync-${Date.now()}-${Math.random()}${file.extension}`);
+      staged = new File(Paths.cache, `m2t-upload-${Date.now()}-${Math.random()}${file.extension}`);
       await file.copy(staged);
     }
     result = await (staged ?? file).upload(url, {
@@ -398,6 +416,8 @@ export async function uploadMedia(
       },
     });
   } catch {
+    // It can disappear while native code opens it, even on the last retry.
+    if (!file.exists) return;
     // The upload broke on the phone (connection lost, cancelled), as a failed
     // fetch does in `request`.
     throw new CloudSyncApiError('network', 0);

@@ -111,6 +111,7 @@ import {
 import { CalendarScreen } from '~/features/calendar/screens';
 import { CloudSyncProvider } from '~/features/cloudSync/CloudSyncContext';
 import { CloudSyncPromptHost } from '~/features/cloudSync/components/CloudSyncPromptHost';
+import { sweepUploadCopies } from '~/features/cloudSync/services/cloudSyncApi';
 import { AddGoalButton } from '~/features/goals/components/AddGoalButton';
 import { GoalCelebrationOverlay } from '~/features/goals/components/GoalCelebrationOverlay';
 import { GoalDetailScreen, GoalEditorScreen, GoalsScreen } from '~/features/goals/screens';
@@ -3627,6 +3628,10 @@ function AppContent() {
 
     void setCurrentScreen(visibleScreen);
   }, [isLoading, visibleScreen]);
+
+  useEffect(() => {
+    if (!isLoading) sweepUploadCopies();
+  }, [isLoading]);
 
   // Leftovers of the removed in-app Assistant, once the app has loaded.
   useEffect(() => {
