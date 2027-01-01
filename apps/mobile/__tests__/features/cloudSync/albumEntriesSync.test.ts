@@ -490,10 +490,12 @@ it('keeps what an older app’s copy added when this phone’s own copy stands',
   const row = cloud.prepare(`SELECT data FROM sync_rows WHERE row_id = 'pho'`).get() as {
     data: string;
   };
-  const again = { account_id: 'bank', details: 'late', created_at: '2027-01-01T00:00:00.000Z' };
+  const data = JSON.parse(row.data);
+  const made = new Date(Date.parse(data.created_at) + 1).toISOString();
+  const again = { account_id: 'bank', details: 'late', created_at: made };
   cloud
     .prepare(`UPDATE sync_rows SET data = ?, rev = 'older' WHERE row_id = 'pho'`)
-    .run(JSON.stringify({ ...JSON.parse(row.data), ...again }));
+    .run(JSON.stringify({ ...data, ...again }));
   await round(original);
   await round(original);
   expect(entryOf(original, 'pho')).toMatchObject({ account_id: 'dong', details: 'late' });
@@ -512,9 +514,9 @@ it('an entry deleted after the trip is no longer shared stays deleted', async ()
     .get() as {
     data: string;
   };
-  const made = '2027-01-01T00:00:00.000Z';
-  const gone = { created_at: made, updated_at: made, deleted_at: made };
   const data = JSON.parse(row.data);
+  const made = new Date(Date.parse(data.created_at) + 1).toISOString();
+  const gone = { created_at: made, updated_at: made, deleted_at: made };
   cloud
     .prepare(`UPDATE sync_rows SET data = ?, rev = 'gone' WHERE row_id = ?`)
     .run(JSON.stringify({ ...data, ...gone }), data.id);
