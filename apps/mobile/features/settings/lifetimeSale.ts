@@ -1,15 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import {
-  fetchRevenueCatOfferingByIdentifier,
-  fetchRevenueCatOfferings,
-} from '~/services/revenueCat';
+import { fetchRevenueCatAllOfferings, fetchRevenueCatOfferings } from '~/services/revenueCat';
 
 import {
-  buildLifetimeSaleOffer,
-  getOpenLifetimeSale,
+  isLifetimeSaleOpen,
   type LifetimeSale,
   type LifetimeSaleOffer,
+  resolveActiveLifetimeSaleOffer,
 } from './lib/lifetimeSale';
 
 /** Set once this sale has shown itself on this phone. */
@@ -31,34 +28,70 @@ export async function markLifetimeSaleShown(sale: LifetimeSale): Promise<void> {
 type Listener = () => void;
 
 /**
- * Whether the store sells the running sale to this customer: `unknown` until the store
- * first answers. The Settings card and the periodic paywall read it, so neither acts on
- * a sale that cannot be bought (Apple has not approved the product, or it is
- * for members served other prices).
+ * Whether the store sells an active remote sale to this customer: `unknown`
+ * until the store first answers. The Settings card and the periodic paywall
+ * read it, so neither acts on a sale that cannot be bought.
  */
 export type LifetimeSaleAvailability = 'unknown' | 'available' | 'unavailable';
-let availability: {
+
+export interface LifetimeSaleSnapshot {
+  availability: LifetimeSaleAvailability;
+  offer: LifetimeSaleOffer | null;
+}
+
+const UNKNOWN_SNAPSHOT: LifetimeSaleSnapshot = { availability: 'unknown', offer: null };
+const UNAVAILABLE_SNAPSHOT: LifetimeSaleSnapshot = { availability: 'unavailable', offer: null };
+
+let state: {
   appUserId: string | null;
-  saleId: string | null;
-  state: LifetimeSaleAvailability;
+  firstAppOpen: string | null;
+  snapshot: LifetimeSaleSnapshot;
 } = {
   appUserId: null,
-  saleId: null,
-  state: 'unknown',
+  firstAppOpen: null,
+  snapshot: UNKNOWN_SNAPSHOT,
 };
 /** Whose sale was asked for last: an older customer's late answer is dropped. */
-let lastAskedFor: string | null = null;
+let lastAsked: { appUserId: string | null; firstAppOpen: string | null } | null = null;
 /** Loads are numbered, so an older answer never replaces a newer one. */
 let loadsStarted = 0;
 let newestAnswered = 0;
 const availabilityListeners = new Set<Listener>();
 
-export function getLifetimeSaleAvailability(appUserId: string | null): LifetimeSaleAvailability {
-  // An app left open from one sale to the next must ask again.
-  const saleId = getOpenLifetimeSale(new Date())?.id;
-  return availability.appUserId === appUserId && availability.saleId === saleId
-    ? availability.state
-    : 'unknown';
+function sameScope(
+  a: { appUserId: string | null; firstAppOpen: string | null } | null,
+  appUserId: string | null,
+  firstAppOpen: string | null,
+): boolean {
+  return a !== null && a.appUserId === appUserId && a.firstAppOpen === firstAppOpen;
+}
+
+export function getLifetimeSaleSnapshot(
+  appUserId: string | null,
+  firstAppOpen: string | null = null,
+): LifetimeSaleSnapshot {
+  if (state.appUserId !== appUserId || state.firstAppOpen !== firstAppOpen) {
+    return UNKNOWN_SNAPSHOT;
+  }
+  const { offer } = state.snapshot;
+  if (offer && !isLifetimeSaleOpen(offer.sale, new Date())) {
+    return UNAVAILABLE_SNAPSHOT;
+  }
+  return state.snapshot;
+}
+
+export function getLifetimeSaleAvailability(
+  appUserId: string | null,
+  firstAppOpen: string | null = null,
+): LifetimeSaleAvailability {
+  return getLifetimeSaleSnapshot(appUserId, firstAppOpen).availability;
+}
+
+export function getLifetimeSaleOffer(
+  appUserId: string | null,
+  firstAppOpen: string | null = null,
+): LifetimeSaleOffer | null {
+  return getLifetimeSaleSnapshot(appUserId, firstAppOpen).offer;
 }
 
 export function subscribeLifetimeSaleAvailability(listener: Listener): () => void {
@@ -69,17 +102,18 @@ export function subscribeLifetimeSaleAvailability(listener: Listener): () => voi
 }
 
 /**
- * The sale price beside the member's regular one; null when it cannot be sold.
- * No regular prices, or a sale that could not be read, means the load failed
- * (offline, store down), which says nothing about the sale: what was known of
- * it, or not, stays. Else one failed read would list the regular Lifetime.
+ * Loads all unarchived RevenueCat offerings alongside the member's regular
+ * offering, parses remote `metadata.lifetime_sale` entries, and computes the
+ * best matching discount on the fly.
+ *
+ * A failed load (offline, store down) leaves what was previously known intact
+ * so one failed read never flashes the regular Lifetime price during a sale.
  */
 export async function loadLifetimeSaleOffer(
   appUserId: string | null,
+  firstAppOpen: string | null = null,
 ): Promise<LifetimeSaleOffer | null> {
-  const sale = getOpenLifetimeSale(new Date());
-  if (!sale) return null;
-  lastAskedFor = appUserId;
+  lastAsked = { appUserId, firstAppOpen };
   loadsStarted += 1;
   const load = loadsStarted;
   let offer: LifetimeSaleOffer | null = null;
@@ -87,24 +121,25 @@ export async function loadLifetimeSaleOffer(
   try {
     const [regular, firstRead] = await Promise.all([
       fetchRevenueCatOfferings(),
-      fetchRevenueCatOfferingByIdentifier(sale.offeringIdentifier),
+      fetchRevenueCatAllOfferings(),
     ]);
-    // Both prices come in one answer from the store, so once the regular one is
-    // in, the sale's is too. Without this, a member who has the sale would find
-    // neither price to buy: the paywall lists the sale in Lifetime's place.
-    const saleOffering =
-      regular && firstRead === undefined
-        ? await fetchRevenueCatOfferingByIdentifier(sale.offeringIdentifier)
-        : firstRead;
-    // It ended while the store was answering.
-    if (getOpenLifetimeSale(new Date()) !== sale) return null;
-    failed = !regular || saleOffering === undefined;
-    offer = buildLifetimeSaleOffer(sale, regular, saleOffering ?? null);
+    // Both come from the store, so once the regular offering is in, the full
+    // offering list usually is too. Retry once if only the list failed.
+    const allOfferings =
+      regular && firstRead === undefined ? await fetchRevenueCatAllOfferings() : firstRead;
+    failed = !regular || allOfferings === undefined;
+    if (failed || !allOfferings) return null;
+    if (!sameScope(lastAsked, appUserId, firstAppOpen) || load < newestAnswered) return null;
+    offer = resolveActiveLifetimeSaleOffer(allOfferings, regular, firstAppOpen, new Date());
     return offer;
   } finally {
-    if (!failed && lastAskedFor === appUserId && load > newestAnswered) {
+    if (!failed && sameScope(lastAsked, appUserId, firstAppOpen) && load > newestAnswered) {
       newestAnswered = load;
-      availability = { appUserId, saleId: sale.id, state: offer ? 'available' : 'unavailable' };
+      state = {
+        appUserId,
+        firstAppOpen,
+        snapshot: offer ? { availability: 'available', offer } : UNAVAILABLE_SNAPSHOT,
+      };
       availabilityListeners.forEach((listener) => listener());
     }
   }

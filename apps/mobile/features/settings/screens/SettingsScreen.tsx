@@ -77,6 +77,7 @@ import { useLifetimeSale } from '~/features/settings/hooks/useLifetimeSale';
 import {
   LIFETIME_SALE_SETTINGS_SOURCE,
   lifetimeSaleLastDay,
+  resolveLifetimeSaleTitle,
 } from '~/features/settings/lib/lifetimeSale';
 import { profileTransactions } from '~/features/settings/lib/profileTransactions';
 import {
@@ -826,7 +827,13 @@ export function SettingsScreen({
                   className="max-w-[60%] shrink-0 text-[15px]"
                   style={{ color: '#fff', fontFamily: FONT.extrabold, fontWeight: '800' }}
                 >
-                  {I18n.t(activeSale ? activeSale.titleKey : 'pro.upgrade')}
+                  {activeSale
+                    ? resolveLifetimeSaleTitle(
+                        activeSale,
+                        I18n.locale,
+                        I18n.t('pro.lifetime_sale_title'),
+                      )
+                    : I18n.t('pro.upgrade')}
                 </Text>
                 <Text
                   numberOfLines={1}

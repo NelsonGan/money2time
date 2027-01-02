@@ -584,26 +584,50 @@ tests and who gets an offer stay in RevenueCat and the stores, not here.
 
 ### Lifetime sale
 
-A Lifetime offer for a few days. Each one is an entry of `LIFETIME_SALES` in
-[lifetimeSale](apps/mobile/features/settings/lib/lifetimeSale.ts).
+A remote Lifetime offer configured in RevenueCat offering metadata — no app
+update is needed to add, change, reschedule or remove a sale.
 
-- **Where:** it opens once by itself, then stays on the Settings upgrade card
-  until it ends. The three-day paywall waits meanwhile. Wherever the app offers
-  an upgrade to Lifetime, it takes the regular price's place. An open sale closes
-  itself when the member becomes Pro some other way (a pending payment, another
-  phone).
+- **Configuration:** attach a `lifetime_sale` object to an unarchived
+  RevenueCat offering's `metadata`, alongside its Lifetime package:
+
+  ```json
+  {
+    "lifetime_sale": {
+      "id": "spring_sale_2027",
+      "firstDay": "2027-04-01",
+      "lastDay": "2027-04-07",
+      "regularOfferings": ["plan_a"],
+      "title": { "en": "Spring Sale", "zh": "春季特惠" },
+      "installedBefore": "2027-03-01T00:00:00.000Z",
+      "minimumDaysAgo": 30
+    }
+  }
+  ```
+
+  `id`, `firstDay`, and `lastDay` (`YYYY-MM-DD`, evaluated in the phone's local
+  time zone) are required. `regularOfferings` (omitted = any regular offering
+  with a higher Lifetime price), `title` (string or locale map; omitted =
+  generic localized fallback), `installedBefore` (ISO timestamp), and
+  `minimumDaysAgo` are optional. Malformed targeting or date fields fail closed
+  and ignore the sale. Discount percentages and crossed-out prices are
+  calculated on the fly against the member's own regular Lifetime price.
+
+- **Where:** each sale `id` opens once by itself for eligible free members,
+  then stays on the Settings upgrade card until it ends. The three-day paywall
+  waits meanwhile. Wherever the app offers an upgrade to Lifetime, it takes the
+  regular price's place. An open sale closes itself when the member becomes Pro
+  some other way (a pending payment, another phone) or when midnight passes
+  after `lastDay`.
 - **Other plans:** "See monthly and annual plans" opens the ordinary paywall
   without Lifetime. A paywall opened any other way (a free limit, a link) lists
-  the sale in Lifetime's place; opened from there it keeps that paywall's source,
-  with variant `lifetime_sale`.
-- **On and off:** archive the sale's offering in RevenueCat to pause it and
-  unarchive it to resume: the app checks each time it is opened, once
-  RevenueCat's copy on the phone has refreshed. Other dates need an app update.
-- **Not sold yet:** until the store sells the product (Apple reviews it first), it
-  neither opens nor shows in Settings, and the three-day paywall carries on.
-- **Next sale:** add an entry with its own `id` (each sale opens itself once),
-  days that overlap no other sale, its offering and a title in every language
-  (`titleKey`).
+  the sale in Lifetime's place; opened from there it keeps that paywall's
+  source, with variant `lifetime_sale`.
+- **Add, edit, or delete:** edit `metadata.lifetime_sale`, remove it, or
+  archive the offering in RevenueCat. The app refreshes offerings on launch and
+  every foreground. If multiple sales match one member, the highest discount
+  wins (then lowest price, earliest `lastDay`, and `id`).
+- **Not sold yet:** until the store sells the product (Apple reviews it first),
+  it neither opens nor shows in Settings, and the three-day paywall carries on.
 
 ### Paywall sources
 

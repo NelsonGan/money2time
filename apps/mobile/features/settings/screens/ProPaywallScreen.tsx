@@ -840,6 +840,7 @@ export function ProPaywallScreen({
   const packages = usePackagesByType(offering);
   const { settings } = useApp();
   const appUserId = settings.appUserId ?? null;
+  const firstAppOpen = settings.firstAppOpen ?? null;
   const sale = useLifetimeSale();
   const saleInPlace = onOpenLifetimeSale ? sale.activeSale : null;
   const saleReplacesLifetime = saleInPlace !== null;
@@ -847,12 +848,12 @@ export function ProPaywallScreen({
   const saleUnknown = sale.eligible && sale.availability === 'unknown';
   useEffect(() => {
     if (!saleUnknown) return undefined;
-    const load = () => void loadLifetimeSaleOffer(appUserId).catch(reportError);
+    const load = () => void loadLifetimeSaleOffer(appUserId, firstAppOpen).catch(reportError);
     load();
     // Until the store answers, no Lifetime price is there to buy.
     const retry = setInterval(load, STORE_RETRY_MS);
     return () => clearInterval(retry);
-  }, [appUserId, saleUnknown]);
+  }, [appUserId, firstAppOpen, saleUnknown]);
   const isSubscriber = isRevenueCatCustomerStateSubscriber(customerState);
   // Without the offering a subscriber sees no upgrade, and no button to retry.
   const missesUpgrade = isSubscriber && !offering;

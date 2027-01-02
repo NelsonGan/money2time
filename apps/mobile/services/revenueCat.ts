@@ -21,10 +21,8 @@ export async function fetchRevenueCatOfferings(): Promise<RevenueCatOffering | n
   return null;
 }
 
-export async function fetchRevenueCatOfferingByIdentifier(
-  _identifier: string,
-): Promise<RevenueCatOffering | null | undefined> {
-  return null;
+export async function fetchRevenueCatAllOfferings(): Promise<RevenueCatOffering[] | undefined> {
+  return [];
 }
 
 export function subscribeToRevenueCatCustomerStateUpdates(

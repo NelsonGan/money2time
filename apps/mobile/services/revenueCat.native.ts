@@ -33,7 +33,6 @@ import type {
 } from './revenueCat.shared';
 import {
   DEV_MOCK_OFFERING,
-  DEV_MOCK_SALE_OFFERING,
   isRevenueCatCustomerStateActive,
   isRevenueCatCustomerStateLifetime,
 } from './revenueCat.shared';
@@ -983,27 +982,27 @@ function toRevenueCatPackage(
 }
 
 /**
- * One named offering that is never anyone's default, such as a sale. Null when
- * it does not exist or the store sells nothing in it (a product Apple has not
- * approved yet), `undefined` when the load failed, which says neither. One-time
- * products only: it reads no free trials.
+ * Every unarchived offering the store currently sells, with its RevenueCat
+ * metadata, so remote Lifetime sales can be discovered without hardcoded IDs.
+ * Empty when RevenueCat is unavailable or sells no offerings; `undefined` when
+ * the load failed, which says neither. One-time products only: it reads no
+ * free trials.
  */
-export async function fetchRevenueCatOfferingByIdentifier(
-  identifier: string,
-): Promise<RevenueCatOffering | null | undefined> {
+export async function fetchRevenueCatAllOfferings(): Promise<RevenueCatOffering[] | undefined> {
   const environment = getRevenueCatEnvironment();
-  const unavailable = () => (__DEV__ ? DEV_MOCK_SALE_OFFERING : null);
-  if (!environment.isConfigured || !environment.canMakePurchases) return unavailable();
+  if (!environment.isConfigured || !environment.canMakePurchases) return [];
   try {
     await ensureRevenueCatConfigured();
-    const offering = (await Purchases.getOfferings()).all?.[identifier];
-    if (!offering?.availablePackages.length) return unavailable();
-    return {
-      identifier: offering.identifier,
-      packages: offering.availablePackages.map((pkg) => toRevenueCatPackage(pkg, null)),
-    };
+    const all = (await Purchases.getOfferings()).all ?? {};
+    return Object.values(all)
+      .filter((offering) => offering.availablePackages.length > 0)
+      .map((offering) => ({
+        identifier: offering.identifier,
+        packages: offering.availablePackages.map((pkg) => toRevenueCatPackage(pkg, null)),
+        metadata: offering.metadata ?? undefined,
+      }));
   } catch {
-    return unavailable() ?? undefined;
+    return undefined;
   }
 }
 
@@ -1062,6 +1061,7 @@ export async function fetchRevenueCatOfferings(): Promise<RevenueCatOffering | n
     return {
       identifier: offering.identifier,
       packages,
+      metadata: offering.metadata ?? undefined,
     };
   } catch (error) {
     return mockOfferingFallback(error instanceof Error ? error.message : 'getOfferings failed');

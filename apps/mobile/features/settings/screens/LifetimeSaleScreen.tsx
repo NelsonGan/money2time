@@ -32,14 +32,17 @@ import { formatMonthDayLong } from '~/utils/formatters';
 import { SaleReceipt } from '../components/SaleReceipt';
 import { usePaywallBack } from '../hooks/usePaywallBack';
 import {
-  getOpenLifetimeSale,
   isLifetimeSaleOpen,
   lifetimeSaleClosesAt,
   lifetimeSaleLastDay,
   type LifetimeSaleOffer,
 } from '../lib/lifetimeSale';
 import { buildPurchaseAnalytics } from '../lib/paywallAnalytics';
-import { loadLifetimeSaleOffer, markLifetimeSaleShown } from '../lifetimeSale';
+import {
+  getLifetimeSaleOffer,
+  loadLifetimeSaleOffer,
+  markLifetimeSaleShown,
+} from '../lifetimeSale';
 import { isLifetimeUpgradePending } from '../lifetimeUpgrade';
 import { markPaywallShown } from '../paywallReprompt';
 
@@ -68,6 +71,7 @@ export function LifetimeSaleScreen({
 }) {
   const { settings } = useApp();
   const appUserId = settings.appUserId ?? null;
+  const firstAppOpen = settings.firstAppOpen ?? null;
   const { isPro, isStatusKnown, customerState, purchasePackage, restorePurchases } = usePro();
   const isSubscriber = isRevenueCatCustomerStateSubscriber(customerState);
   const [openedAsPro] = useState(isPro);
@@ -81,10 +85,10 @@ export function LifetimeSaleScreen({
   const clockBesideScreen = navPlacement === 'side' && !wideTabs;
   const isDark = useResolvedTheme() === 'dark';
   const insets = useSafeAreaInsets();
-  const [offer, setOffer] = useState<LifetimeSaleOffer | null>(null);
-  // The day it ends shows while the price loads.
-  const [openedDuring] = useState(() => getOpenLifetimeSale(new Date()));
-  const sale = offer?.sale ?? openedDuring;
+  const [offer, setOffer] = useState<LifetimeSaleOffer | null>(() =>
+    getLifetimeSaleOffer(appUserId, firstAppOpen),
+  );
+  const sale = offer?.sale ?? null;
   const [busy, setBusy] = useState<'purchase' | 'restore' | null>(null);
   // Set before React re-renders, so a double tap cannot start two purchases.
   const busyRef = useRef(false);
@@ -114,7 +118,7 @@ export function LifetimeSaleScreen({
 
   useEffect(() => {
     let cancelled = false;
-    void loadLifetimeSaleOffer(appUserId)
+    void loadLifetimeSaleOffer(appUserId, firstAppOpen)
       .catch((error: unknown) => {
         reportError(error, { scope: 'lifetime_sale' });
         return null;
@@ -133,7 +137,7 @@ export function LifetimeSaleScreen({
     return () => {
       cancelled = true;
     };
-  }, [appUserId, source]);
+  }, [appUserId, firstAppOpen, source]);
 
   // Left open past the last day: the receipt's price is gone. A purchase or
   // restore under way finishes first, and this looks again once it has.

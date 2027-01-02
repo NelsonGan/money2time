@@ -10,7 +10,7 @@ import { subscribeOverlayClosed } from '~/services/overlayPresence';
 import { requestOpenLifetimeSale } from '~/services/paywallNavigation';
 
 import { useLifetimeSale } from '../hooks/useLifetimeSale';
-import { LIFETIME_SALE_PROMPT_SOURCE } from '../lib/lifetimeSale';
+import { isLifetimeSaleOpen, LIFETIME_SALE_PROMPT_SOURCE } from '../lib/lifetimeSale';
 import {
   getLifetimeSaleAvailability,
   hasLifetimeSaleBeenShown,
@@ -24,16 +24,17 @@ const OPEN_DELAY_MS = 2000;
 const FAILED_LOAD_RETRY_MS = 30_000;
 
 /**
- * Opens the Lifetime sale once, when an eligible free member opens the app, and
- * finds out whether the store sells it to them (the Settings card and the
- * Lifetime upgrade wait for that). It asks the store again on every foreground,
- * so a sale stopped or resumed in RevenueCat follows without an app update. When another prompt is
- * up, or the member is already doing something, it waits for the next free
- * moment: that prompt, a sheet or the keyboard closing. `allowed` is the same gate as `PaywallRepromptHost`'s. Renders nothing.
+ * Checks RevenueCat for active remote Lifetime sales on launch and every
+ * foreground (so sales added, edited or removed remotely take effect without
+ * an app update), and opens a new sale once for eligible free members. When
+ * another prompt is up, or the member is already doing something, it waits for
+ * the next free moment: that prompt, a sheet or the keyboard closing. `allowed`
+ * is the same gate as `PaywallRepromptHost`'s. Renders nothing.
  */
 export function LifetimeSaleHost({ allowed }: { allowed: boolean }) {
   const { settings } = useApp();
   const appUserId = settings.appUserId ?? null;
+  const firstAppOpen = settings.firstAppOpen ?? null;
   const { isPro } = usePro();
   const { eligible } = useLifetimeSale();
   const ready = allowed && eligible;
@@ -75,46 +76,60 @@ export function LifetimeSaleHost({ allowed }: { allowed: boolean }) {
     // A subscriber finds it where they would upgrade.
     const canOpen = () => readyRef.current && !isProRef.current && isScreenFreeForAppLevelPrompt();
     let failedLoadTimer: ReturnType<typeof setTimeout> | undefined;
+    let openTimer: ReturnType<typeof setTimeout> | undefined;
+    let resolveOpen: (() => void) | null = null;
     let ended = false;
-    const timer = setTimeout(() => {
-      if (runningRef.current) {
-        missedRef.current = true;
+    if (runningRef.current) {
+      missedRef.current = true;
+      return undefined;
+    }
+    runningRef.current = true;
+    blockedRef.current = false;
+    const openAt = Date.now() + OPEN_DELAY_MS;
+    void (async () => {
+      const offer = await loadLifetimeSaleOffer(appUserId, firstAppOpen);
+      if (ended) return;
+      if (!offer) {
+        if (getLifetimeSaleAvailability(appUserId, firstAppOpen) === 'unknown') {
+          failedLoadTimer = setTimeout(retry, FAILED_LOAD_RETRY_MS);
+        }
         return;
       }
-      runningRef.current = true;
-      blockedRef.current = false;
-      void (async () => {
-        const offer = await loadLifetimeSaleOffer(appUserId);
-        if (!offer) {
-          if (!ended && getLifetimeSaleAvailability(appUserId) === 'unknown') {
-            failedLoadTimer = setTimeout(retry, FAILED_LOAD_RETRY_MS);
-          }
-          return;
-        }
-        if (isProRef.current || (await hasLifetimeSaleBeenShown(offer.sale))) return;
-        // Checked right before the push: the member can open something while
-        // the price loads.
-        if (!canOpen() || !requestOpenLifetimeSale(LIFETIME_SALE_PROMPT_SOURCE)) {
-          blockedRef.current = true;
-          return;
-        }
-        await markLifetimeSaleShown(offer.sale);
-      })()
-        .catch(reportError)
-        .finally(() => {
-          runningRef.current = false;
-          if (missedRef.current) {
-            missedRef.current = false;
-            retry();
-          }
+      if (isProRef.current || (await hasLifetimeSaleBeenShown(offer.sale))) return;
+      const waitMs = Math.max(0, openAt - Date.now());
+      if (waitMs > 0) {
+        await new Promise<void>((resolve) => {
+          resolveOpen = resolve;
+          openTimer = setTimeout(() => {
+            resolveOpen = null;
+            resolve();
+          }, waitMs);
         });
-    }, OPEN_DELAY_MS);
+      }
+      if (ended || !isLifetimeSaleOpen(offer.sale, new Date())) return;
+      // Checked right before the push: the member can open something while
+      // the price loads.
+      if (!canOpen() || !requestOpenLifetimeSale(LIFETIME_SALE_PROMPT_SOURCE)) {
+        blockedRef.current = true;
+        return;
+      }
+      await markLifetimeSaleShown(offer.sale);
+    })()
+      .catch(reportError)
+      .finally(() => {
+        runningRef.current = false;
+        if (missedRef.current) {
+          missedRef.current = false;
+          retry();
+        }
+      });
     return () => {
       ended = true;
-      clearTimeout(timer);
+      clearTimeout(openTimer);
+      resolveOpen?.();
       clearTimeout(failedLoadTimer);
     };
-  }, [ready, attempt, appUserId, retry]);
+  }, [ready, attempt, appUserId, firstAppOpen, retry]);
 
   return null;
 }

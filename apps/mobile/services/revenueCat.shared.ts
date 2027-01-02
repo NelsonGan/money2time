@@ -93,6 +93,8 @@ export interface RevenueCatFreeTrial {
 export interface RevenueCatOffering {
   identifier: string;
   packages: RevenueCatPackage[];
+  /** Custom key-value metadata configured on the offering in RevenueCat. */
+  metadata?: Record<string, unknown>;
 }
 
 /**
@@ -135,23 +137,6 @@ export const DEV_MOCK_OFFERING: RevenueCatOffering = {
       price: 49.99,
       currencyCode: 'USD',
       localizedPriceString: '$49.99',
-      localizedPricePerMonthString: null,
-      subscriptionPeriod: null,
-      freeTrial: null,
-    },
-  ],
-};
-
-/** The Lifetime sale's stand-in for `DEV_MOCK_OFFERING`, for display only. */
-export const DEV_MOCK_SALE_OFFERING: RevenueCatOffering = {
-  identifier: 'dev-mock-sale',
-  packages: [
-    {
-      identifier: 'dev_lifetime_sale',
-      packageType: 'LIFETIME',
-      price: 37.99,
-      currencyCode: 'USD',
-      localizedPriceString: '$37.99',
       localizedPricePerMonthString: null,
       subscriptionPeriod: null,
       freeTrial: null,
