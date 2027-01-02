@@ -1,5 +1,4 @@
 import {
-  DEV_MOCK_OFFERING,
   isRevenueCatCustomerStateSubscriber,
   type RevenueCatCustomerState,
   type RevenueCatOffering,
@@ -55,9 +54,19 @@ export const LIFETIME_SALE_OTHER_PLANS_SOURCE = 'lifetime_sale_plans';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SALE_DAY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
+const ISO_TIMESTAMP_PATTERN =
+  /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?(Z|([+-])(\d{2}):(\d{2}))$/;
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isValidCalendarDate(year: number, month: number, day: number): boolean {
+  if (month < 1 || month > 12 || day < 1 || day > 31) return false;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+  );
 }
 
 /** Parses a `YYYY-MM-DD` calendar date, rejecting impossible dates like Feb 30. */
@@ -68,11 +77,33 @@ export function parseSaleDay(value: unknown): SaleDay | null {
   const year = Number(match[1]);
   const month = Number(match[2]);
   const day = Number(match[3]);
-  const date = new Date(year, month - 1, day);
-  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
-    return null;
-  }
+  if (!isValidCalendarDate(year, month, day)) return null;
   return { year, month, day };
+}
+
+/**
+ * Parses a complete ISO-8601 UTC/offset timestamp (e.g. `2027-03-01T00:00:00.000Z`),
+ * rejecting incomplete strings and impossible calendar dates like Feb 30.
+ */
+export function parseIsoTimestamp(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  const match = ISO_TIMESTAMP_PATTERN.exec(trimmed);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const hour = Number(match[4]);
+  const minute = Number(match[5]);
+  const second = Number(match[6]);
+  if (!isValidCalendarDate(year, month, day)) return null;
+  if (hour > 23 || minute > 59 || second > 59) return null;
+  if (match[8] !== 'Z') {
+    const tzHour = Number(match[10]);
+    const tzMinute = Number(match[11]);
+    if (tzHour > 23 || tzMinute > 59) return null;
+  }
+  return Number.isFinite(Date.parse(trimmed)) ? trimmed : null;
 }
 
 function compareSaleDays(a: SaleDay, b: SaleDay): number {
@@ -97,8 +128,8 @@ function parseTitle(value: unknown): LifetimeSaleTitle | null {
 
 /**
  * Parses `metadata.lifetime_sale` on a RevenueCat offering. Targeting and date
- * fields fail closed: a malformed constraint ignores the sale rather than
- * showing it to the wrong audience.
+ * fields fail closed: an explicitly supplied `null` or malformed constraint
+ * ignores the sale rather than exposing it to unintended members.
  */
 export function parseLifetimeSaleMetadata(
   offeringIdentifier: string,
@@ -116,7 +147,7 @@ export function parseLifetimeSaleMetadata(
   if (!firstDay || !lastDay || compareSaleDays(firstDay, lastDay) > 0) return null;
 
   let regularOfferingIdentifiers: readonly string[] | null = null;
-  if (raw.regularOfferings !== undefined && raw.regularOfferings !== null) {
+  if (raw.regularOfferings !== undefined) {
     if (!Array.isArray(raw.regularOfferings)) return null;
     const ids: string[] = [];
     for (const entry of raw.regularOfferings) {
@@ -129,15 +160,14 @@ export function parseLifetimeSaleMetadata(
   }
 
   let installedBefore: string | undefined;
-  if (raw.installedBefore !== undefined && raw.installedBefore !== null) {
-    if (typeof raw.installedBefore !== 'string') return null;
-    const trimmed = raw.installedBefore.trim();
-    if (!trimmed || !Number.isFinite(Date.parse(trimmed))) return null;
-    installedBefore = trimmed;
+  if (raw.installedBefore !== undefined) {
+    const parsed = parseIsoTimestamp(raw.installedBefore);
+    if (!parsed) return null;
+    installedBefore = parsed;
   }
 
   let minimumDaysAgo: number | undefined;
-  if (raw.minimumDaysAgo !== undefined && raw.minimumDaysAgo !== null) {
+  if (raw.minimumDaysAgo !== undefined) {
     if (
       typeof raw.minimumDaysAgo !== 'number' ||
       !Number.isFinite(raw.minimumDaysAgo) ||
@@ -201,6 +231,11 @@ export function resolveLifetimeSaleTitle(
   return byTag.get('en') ?? fallback;
 }
 
+/** Midnight when the sale opens, in the phone's local time zone. */
+export function lifetimeSaleOpensAt({ firstDay }: LifetimeSale): Date {
+  return new Date(firstDay.year, firstDay.month - 1, firstDay.day);
+}
+
 /** The sale's last day, to show as "Offer ends …". */
 export function lifetimeSaleLastDay({ lastDay }: LifetimeSale): Date {
   return new Date(lastDay.year, lastDay.month - 1, lastDay.day);
@@ -212,9 +247,31 @@ export function lifetimeSaleClosesAt({ lastDay }: LifetimeSale): Date {
 }
 
 export function isLifetimeSaleOpen(sale: LifetimeSale, now: Date): boolean {
-  const { firstDay } = sale;
-  const opens = new Date(firstDay.year, firstDay.month - 1, firstDay.day);
-  return now >= opens && now < lifetimeSaleClosesAt(sale);
+  return now >= lifetimeSaleOpensAt(sale) && now < lifetimeSaleClosesAt(sale);
+}
+
+/**
+ * Next local timestamp after `now` at which any remote sale in `allOfferings`
+ * opens or closes, so cached store state can refresh across midnight.
+ */
+export function nextLifetimeSaleBoundaryAt(
+  allOfferings: readonly RevenueCatOffering[],
+  now: Date,
+): number | null {
+  const nowMs = now.getTime();
+  let earliest: number | null = null;
+  for (const candidate of allOfferings) {
+    const sale = parseLifetimeSaleMetadata(candidate.identifier, candidate.metadata);
+    if (!sale) continue;
+    const opens = lifetimeSaleOpensAt(sale).getTime();
+    const closes = lifetimeSaleClosesAt(sale).getTime();
+    for (const boundary of [opens, closes]) {
+      if (boundary > nowMs && (earliest === null || boundary < earliest)) {
+        earliest = boundary;
+      }
+    }
+  }
+  return earliest;
 }
 
 /**
@@ -283,6 +340,8 @@ export function isEligibleForLifetimeSale(
 export interface LifetimeSaleOffer {
   sale: LifetimeSale;
   offeringIdentifier: string;
+  /** The regular offering this offer was calculated against. */
+  regularOfferingIdentifier: string;
   salePackage: RevenueCatPackage;
   regularPriceLabel: string;
   percentOff: number;
@@ -306,11 +365,9 @@ export function buildLifetimeSaleOffer(
   const salePackage = lifetimeOf(saleOffering);
   if (!regular || !saleOffering || !regularPackage || !salePackage) return null;
   if (regular.identifier === saleOffering.identifier) return null;
-  // The mock is only ever loaded in development.
   const isRegularPriceSet =
     sale.regularOfferingIdentifiers === null ||
-    sale.regularOfferingIdentifiers.includes(regular.identifier) ||
-    regular.identifier === DEV_MOCK_OFFERING.identifier;
+    sale.regularOfferingIdentifiers.includes(regular.identifier);
   if (!isRegularPriceSet) return null;
   if (regularPackage.currencyCode !== salePackage.currencyCode) return null;
   if (!(salePackage.price > 0) || !(regularPackage.price > salePackage.price)) return null;
@@ -322,6 +379,7 @@ export function buildLifetimeSaleOffer(
   return {
     sale,
     offeringIdentifier: saleOffering.identifier,
+    regularOfferingIdentifier: regular.identifier,
     salePackage,
     regularPriceLabel: regularPackage.localizedPriceString,
     percentOff,

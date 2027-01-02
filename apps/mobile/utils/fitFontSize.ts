@@ -17,7 +17,7 @@ function characterEms(character: string): number {
 
 /**
  * The largest size, up to `largest`, that keeps heavy text on one line:
- * "RM129.90" is short, "Rp 759,000.00" is not. Worked out here because
+ * "$40.00" is short, "Rp 759,000.00" is not. Worked out here because
  * Android's `adjustsFontSizeToFit` can drop the end of the text.
  */
 export function fitFontSize(label: string, width: number, largest: number): number {

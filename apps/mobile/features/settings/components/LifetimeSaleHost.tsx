@@ -12,50 +12,87 @@ import { requestOpenLifetimeSale } from '~/services/paywallNavigation';
 import { useLifetimeSale } from '../hooks/useLifetimeSale';
 import { isLifetimeSaleOpen, LIFETIME_SALE_PROMPT_SOURCE } from '../lib/lifetimeSale';
 import {
-  getLifetimeSaleAvailability,
   hasLifetimeSaleBeenShown,
-  loadLifetimeSaleOffer,
+  loadLifetimeSaleResult,
   markLifetimeSaleShown,
 } from '../lifetimeSale';
 
 /** Lets the first screen settle, and comes before `PaywallRepromptHost`'s 2.5 s. */
 const OPEN_DELAY_MS = 2000;
-/** After a load that failed (offline), which says nothing about the sale. */
+/** After a load that failed (offline), which retries discovery in the background. */
 const FAILED_LOAD_RETRY_MS = 30_000;
 
 /**
- * Checks RevenueCat for active remote Lifetime sales on launch and every
- * foreground (so sales added, edited or removed remotely take effect without
- * an app update), and opens a new sale once for eligible free members. When
- * another prompt is up, or the member is already doing something, it waits for
- * the next free moment: that prompt, a sheet or the keyboard closing. `allowed`
- * is the same gate as `PaywallRepromptHost`'s. Renders nothing.
+ * Discovers active remote Lifetime sales from RevenueCat on launch and every
+ * foreground — even while a paywall or modal is open so sale targeting never
+ * goes stale — and opens a newly discovered sale once for eligible free
+ * members when the screen is free. `allowed` gates only automatic presentation,
+ * matching `PaywallRepromptHost`. Renders nothing.
  */
 export function LifetimeSaleHost({ allowed }: { allowed: boolean }) {
   const { settings } = useApp();
   const appUserId = settings.appUserId ?? null;
   const firstAppOpen = settings.firstAppOpen ?? null;
   const { isPro } = usePro();
-  const { eligible } = useLifetimeSale();
-  const ready = allowed && eligible;
-  const readyRef = useRef(ready);
-  readyRef.current = ready;
-  const isProRef = useRef(isPro);
-  isProRef.current = isPro;
-  const runningRef = useRef(false);
-  /** The sale was due but the screen was not free. */
-  const blockedRef = useRef(false);
-  /** A retry came while a load was running. */
-  const missedRef = useRef(false);
-  const [attempt, setAttempt] = useState(0);
+  const { eligible, activeOffer } = useLifetimeSale();
 
-  // Another prompt closing, or the app coming back, tries again.
-  const retry = useCallback(() => setAttempt((n) => n + 1), []);
-  useEffect(() => subscribePromptChanges(retry), [retry]);
+  // Discovery runs whenever the member is eligible, independent of modal gates.
+  const [discoveryAttempt, setDiscoveryAttempt] = useState(0);
+  const discoveryRunningRef = useRef(false);
+  const discoveryMissedRef = useRef(false);
+  const refreshDiscovery = useCallback(() => setDiscoveryAttempt((n) => n + 1), []);
+
   useEffect(() => {
-    // These close all day long, so only a sale that is waiting listens.
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') refreshDiscovery();
+    });
+    return () => subscription.remove();
+  }, [refreshDiscovery]);
+
+  useEffect(() => {
+    if (!eligible) return undefined;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
+    let ended = false;
+    if (discoveryRunningRef.current) {
+      discoveryMissedRef.current = true;
+      return undefined;
+    }
+    discoveryRunningRef.current = true;
+    void loadLifetimeSaleResult(appUserId, firstAppOpen)
+      .then((result) => {
+        if (!ended && result.status === 'failed') {
+          retryTimer = setTimeout(refreshDiscovery, FAILED_LOAD_RETRY_MS);
+        }
+      })
+      .catch((error: unknown) => {
+        reportError(error);
+        if (!ended) retryTimer = setTimeout(refreshDiscovery, FAILED_LOAD_RETRY_MS);
+      })
+      .finally(() => {
+        discoveryRunningRef.current = false;
+        if (discoveryMissedRef.current) {
+          discoveryMissedRef.current = false;
+          refreshDiscovery();
+        }
+      });
+    return () => {
+      ended = true;
+      clearTimeout(retryTimer);
+    };
+  }, [eligible, appUserId, firstAppOpen, discoveryAttempt, refreshDiscovery]);
+
+  // Automatic presentation stays gated on `allowed`, free status, and a clear screen.
+  const canPresent = allowed && eligible && !isPro && activeOffer !== null;
+  const canPresentRef = useRef(canPresent);
+  canPresentRef.current = canPresent;
+  const blockedRef = useRef(false);
+  const [presentAttempt, setPresentAttempt] = useState(0);
+  const retryPresent = useCallback(() => setPresentAttempt((n) => n + 1), []);
+
+  useEffect(() => subscribePromptChanges(retryPresent), [retryPresent]);
+  useEffect(() => {
     const retryIfBlocked = () => {
-      if (blockedRef.current) retry();
+      if (blockedRef.current) retryPresent();
     };
     const stopOverlays = subscribeOverlayClosed(retryIfBlocked);
     const keyboard = Keyboard.addListener('keyboardDidHide', retryIfBlocked);
@@ -63,73 +100,39 @@ export function LifetimeSaleHost({ allowed }: { allowed: boolean }) {
       stopOverlays();
       keyboard.remove();
     };
-  }, [retry]);
+  }, [retryPresent]);
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') retry();
+      if (state === 'active' && blockedRef.current) retryPresent();
     });
     return () => subscription.remove();
-  }, [retry]);
+  }, [retryPresent]);
 
   useEffect(() => {
-    if (!ready) return undefined;
-    // A subscriber finds it where they would upgrade.
-    const canOpen = () => readyRef.current && !isProRef.current && isScreenFreeForAppLevelPrompt();
-    let failedLoadTimer: ReturnType<typeof setTimeout> | undefined;
-    let openTimer: ReturnType<typeof setTimeout> | undefined;
-    let resolveOpen: (() => void) | null = null;
+    if (!canPresent || !activeOffer) return undefined;
     let ended = false;
-    if (runningRef.current) {
-      missedRef.current = true;
-      return undefined;
-    }
-    runningRef.current = true;
     blockedRef.current = false;
-    const openAt = Date.now() + OPEN_DELAY_MS;
-    void (async () => {
-      const offer = await loadLifetimeSaleOffer(appUserId, firstAppOpen);
-      if (ended) return;
-      if (!offer) {
-        if (getLifetimeSaleAvailability(appUserId, firstAppOpen) === 'unknown') {
-          failedLoadTimer = setTimeout(retry, FAILED_LOAD_RETRY_MS);
+    const timer = setTimeout(() => {
+      void (async () => {
+        if (ended || !canPresentRef.current) return;
+        if (!isLifetimeSaleOpen(activeOffer.sale, new Date())) return;
+        if (await hasLifetimeSaleBeenShown(activeOffer.sale)) return;
+        if (ended || !canPresentRef.current) return;
+        if (
+          !isScreenFreeForAppLevelPrompt() ||
+          !requestOpenLifetimeSale(LIFETIME_SALE_PROMPT_SOURCE)
+        ) {
+          blockedRef.current = true;
+          return;
         }
-        return;
-      }
-      if (isProRef.current || (await hasLifetimeSaleBeenShown(offer.sale))) return;
-      const waitMs = Math.max(0, openAt - Date.now());
-      if (waitMs > 0) {
-        await new Promise<void>((resolve) => {
-          resolveOpen = resolve;
-          openTimer = setTimeout(() => {
-            resolveOpen = null;
-            resolve();
-          }, waitMs);
-        });
-      }
-      if (ended || !isLifetimeSaleOpen(offer.sale, new Date())) return;
-      // Checked right before the push: the member can open something while
-      // the price loads.
-      if (!canOpen() || !requestOpenLifetimeSale(LIFETIME_SALE_PROMPT_SOURCE)) {
-        blockedRef.current = true;
-        return;
-      }
-      await markLifetimeSaleShown(offer.sale);
-    })()
-      .catch(reportError)
-      .finally(() => {
-        runningRef.current = false;
-        if (missedRef.current) {
-          missedRef.current = false;
-          retry();
-        }
-      });
+        await markLifetimeSaleShown(activeOffer.sale);
+      })().catch(reportError);
+    }, OPEN_DELAY_MS);
     return () => {
       ended = true;
-      clearTimeout(openTimer);
-      resolveOpen?.();
-      clearTimeout(failedLoadTimer);
+      clearTimeout(timer);
     };
-  }, [ready, attempt, appUserId, firstAppOpen, retry]);
+  }, [canPresent, activeOffer, presentAttempt]);
 
   return null;
 }

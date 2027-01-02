@@ -26,17 +26,24 @@ import {
   getLifetimeSaleSnapshot,
   hasLifetimeSaleBeenShown,
   loadLifetimeSaleOffer,
+  loadLifetimeSaleResult,
   markLifetimeSaleShown,
+  resetLifetimeSaleStore,
   subscribeLifetimeSaleAvailability,
 } from '~/features/settings/lifetimeSale';
 
 const setNow = (now: Date) => jest.useFakeTimers({ now, doNotFake: ['nextTick', 'setImmediate'] });
 beforeEach(() => {
+  resetLifetimeSaleStore();
+  mockStore.clear();
   setNow(new Date(2027, 3, 4, 12));
   mockRegular.mockReset();
   mockAll.mockReset();
 });
-afterAll(() => jest.useRealTimers());
+afterAll(() => {
+  resetLifetimeSaleStore();
+  jest.useRealTimers();
+});
 
 const lifetime = (identifier: string, price: number, saleMetadata?: Record<string, unknown>) => ({
   identifier,
@@ -44,6 +51,7 @@ const lifetime = (identifier: string, price: number, saleMetadata?: Record<strin
   packages: [
     {
       identifier: '$rc_lifetime',
+      productIdentifier: `prod_${identifier}`,
       packageType: 'LIFETIME',
       price,
       currencyCode: 'USD',
@@ -80,17 +88,21 @@ describe('the dynamic sale store', () => {
 
     mockRegular.mockResolvedValue(lifetime('plan_a', 100));
     mockAll.mockResolvedValue([lifetime('plan_a', 100)]);
-    expect(await loadLifetimeSaleOffer('a')).toBeNull();
+    expect(await loadLifetimeSaleResult('a')).toEqual({ status: 'unavailable' });
     expect(getLifetimeSaleAvailability('a')).toBe('unavailable');
     expect(getLifetimeSaleOffer('a')).toBeNull();
 
     // Remote sale added in RevenueCat.
     mockAll.mockResolvedValue([lifetime('plan_a', 100), springSale()]);
-    const loaded = await loadLifetimeSaleOffer('a');
+    const loaded = await loadLifetimeSaleResult('a');
     expect(loaded).toMatchObject({
-      offeringIdentifier: 'sale_spring',
-      regularPriceLabel: '$100',
-      percentOff: 25,
+      status: 'available',
+      offer: {
+        offeringIdentifier: 'sale_spring',
+        regularOfferingIdentifier: 'plan_a',
+        regularPriceLabel: '$100',
+        percentOff: 25,
+      },
     });
     expect(getLifetimeSaleAvailability('a')).toBe('available');
     expect(getLifetimeSaleOffer('a')?.sale.id).toBe('spring_sale');
@@ -106,7 +118,7 @@ describe('the dynamic sale store', () => {
 
     // Remote sale deleted / archived.
     mockAll.mockResolvedValue([lifetime('plan_a', 100)]);
-    expect(await loadLifetimeSaleOffer('a')).toBeNull();
+    expect(await loadLifetimeSaleResult('a')).toEqual({ status: 'unavailable' });
     expect(getLifetimeSaleAvailability('a')).toBe('unavailable');
     expect(changed).toHaveBeenCalledTimes(4);
     stop();
@@ -121,22 +133,32 @@ describe('the dynamic sale store', () => {
     expect(getLifetimeSaleAvailability('a', '2027-01-01T00:00:00.000Z')).toBe('unknown');
   });
 
-  it('learns nothing from a failed load', async () => {
+  it('transitions initial unknown discovery to failed, while preserving previously confirmed sales', async () => {
+    const changed = jest.fn();
+    const stop = subscribeLifetimeSaleAvailability(changed);
+
+    // Initial discovery fails -> `failed` (not stuck in `unknown`).
+    mockRegular.mockResolvedValue(null);
+    mockAll.mockResolvedValue(undefined);
+    expect(await loadLifetimeSaleResult('fresh')).toEqual({ status: 'failed' });
+    expect(getLifetimeSaleAvailability('fresh')).toBe('failed');
+    expect(changed).toHaveBeenCalledTimes(1);
+
+    // Retry succeeds -> `available`.
     mockRegular.mockResolvedValue(lifetime('plan_a', 100));
     mockAll.mockResolvedValue([springSale()]);
-    await loadLifetimeSaleOffer('a');
-    expect(getLifetimeSaleAvailability('a')).toBe('available');
+    expect((await loadLifetimeSaleResult('fresh')).status).toBe('available');
+    expect(getLifetimeSaleAvailability('fresh')).toBe('available');
 
+    // Transient failure after confirmation preserves the active sale.
     mockRegular.mockResolvedValue(null);
-    expect(await loadLifetimeSaleOffer('a')).toBeNull();
-    expect(getLifetimeSaleAvailability('a')).toBe('available');
+    expect(await loadLifetimeSaleResult('fresh')).toEqual({ status: 'failed' });
+    expect(getLifetimeSaleAvailability('fresh')).toBe('available');
 
     mockRegular.mockRejectedValueOnce(new Error('offline'));
-    await expect(loadLifetimeSaleOffer('a')).rejects.toThrow('offline');
-    expect(getLifetimeSaleAvailability('a')).toBe('available');
-
-    expect(await loadLifetimeSaleOffer('b')).toBeNull();
-    expect(getLifetimeSaleAvailability('b')).toBe('unknown');
+    await expect(loadLifetimeSaleResult('fresh')).rejects.toThrow('offline');
+    expect(getLifetimeSaleAvailability('fresh')).toBe('available');
+    stop();
   });
 
   it('reads all offerings again when only the list failed to load', async () => {
@@ -151,20 +173,11 @@ describe('the dynamic sale store', () => {
     mockRegular.mockResolvedValue(null);
     mockAll.mockReset();
     mockAll.mockResolvedValue(undefined);
-    expect(await loadLifetimeSaleOffer('c')).toBeNull();
+    expect(await loadLifetimeSaleResult('c')).toEqual({ status: 'failed' });
     expect(mockAll).toHaveBeenCalledTimes(1);
   });
 
-  it('learns nothing when all offerings keep failing to load', async () => {
-    mockRegular.mockResolvedValue(lifetime('plan_a', 100));
-    mockAll.mockResolvedValue([springSale()]);
-    await loadLifetimeSaleOffer('a');
-    mockAll.mockResolvedValue(undefined);
-    expect(await loadLifetimeSaleOffer('a')).toBeNull();
-    expect(getLifetimeSaleAvailability('a')).toBe('available');
-  });
-
-  it('drops a late answer for a previous customer or older request', async () => {
+  it('drops a late answer for a previous customer or older request as superseded', async () => {
     const deferred = () => {
       let resolve!: (value: unknown) => void;
       const promise = new Promise((done) => (resolve = done));
@@ -174,41 +187,66 @@ describe('the dynamic sale store', () => {
 
     const old = deferred();
     mockRegular.mockReturnValueOnce(old.promise);
-    const oldCustomer = loadLifetimeSaleOffer('d');
+    const oldCustomer = loadLifetimeSaleResult('d');
     mockRegular.mockResolvedValue(lifetime('plan_a', 100));
-    await loadLifetimeSaleOffer('e');
+    await loadLifetimeSaleResult('e');
     old.resolve(lifetime('plan_a', 100));
-    expect(await oldCustomer).toBeNull();
+    expect(await oldCustomer).toEqual({ status: 'superseded' });
     expect(getLifetimeSaleAvailability('e')).toBe('available');
 
     const overlapping = deferred();
     mockRegular.mockReturnValueOnce(overlapping.promise);
-    const first = loadLifetimeSaleOffer('f');
+    const first = loadLifetimeSaleResult('f');
     mockRegular.mockResolvedValue(lifetime('plan_a', 100));
-    await loadLifetimeSaleOffer('f');
+    await loadLifetimeSaleResult('f');
     expect(getLifetimeSaleAvailability('f')).toBe('available');
     overlapping.resolve(lifetime('plan_other', 100));
-    expect(await first).toBeNull();
+    expect(await first).toEqual({ status: 'superseded' });
     expect(getLifetimeSaleAvailability('f')).toBe('available');
   });
 
-  it('drops an expired cached sale after midnight and loads the next remote sale', async () => {
-    mockRegular.mockResolvedValue(lifetime('plan_a', 100));
-    mockAll.mockResolvedValue([springSale(), summerSale()]);
-    await loadLifetimeSaleOffer('g');
-    expect(getLifetimeSaleSnapshot('g').availability).toBe('available');
+  it('notifies subscribers across midnight and promotes the next still-open eligible sale', async () => {
+    setNow(new Date(2027, 3, 5, 23, 59, 50));
+    const shortBiggerSale = lifetime('sale_short', 60, {
+      id: 'short_big',
+      firstDay: '2027-04-01',
+      lastDay: '2027-04-05',
+      regularOfferings: ['plan_a'],
+      title: 'Flash 40% Off',
+    });
+    const longerSale = springSale({ lastDay: '2027-04-07' });
 
-    // Past midnight after springSale's lastDay: immediately unavailable without a reload.
-    setNow(new Date(2027, 3, 8, 0, 0, 1));
+    const changed = jest.fn();
+    const stop = subscribeLifetimeSaleAvailability(changed);
+    mockRegular.mockResolvedValue(lifetime('plan_a', 100));
+    mockAll.mockResolvedValue([shortBiggerSale, longerSale]);
+
+    await loadLifetimeSaleOffer('g');
+    expect(getLifetimeSaleOffer('g')?.sale.id).toBe('short_big');
+    expect(changed).toHaveBeenCalledTimes(1);
+
+    // Cross midnight after April 5: timer fires, notifies React subscribers,
+    // and promotes the still-open `spring_sale` instead of dropping to unavailable.
+    jest.advanceTimersByTime(15_000);
+    expect(changed).toHaveBeenCalledTimes(2);
+    expect(getLifetimeSaleSnapshot('g')).toMatchObject({
+      availability: 'available',
+      offer: { sale: { id: 'spring_sale' }, percentOff: 25 },
+    });
+
+    // Cross midnight after April 7: timer fires again and flips to unavailable.
+    jest.advanceTimersByTime(2 * 24 * 60 * 60 * 1000);
+    expect(changed).toHaveBeenCalledTimes(3);
     expect(getLifetimeSaleSnapshot('g')).toEqual({ availability: 'unavailable', offer: null });
 
     // Next sale window opens remotely for plan_b.
     setNow(new Date(2027, 4, 2, 12));
     mockRegular.mockResolvedValue(lifetime('plan_b', 100));
+    mockAll.mockResolvedValue([summerSale()]);
     const next = await loadLifetimeSaleOffer('g');
     expect(next?.sale.id).toBe('summer_sale');
     expect(next?.percentOff).toBe(30);
-    expect(getLifetimeSaleAvailability('g')).toBe('available');
+    stop();
   });
 });
 

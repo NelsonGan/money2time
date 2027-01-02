@@ -29,6 +29,7 @@ import type {
   RevenueCatOffering,
   RevenueCatPackage,
   RevenueCatPeriodType,
+  RevenueCatPurchaseExpectation,
   RevenueCatTrialDurationUnit,
 } from './revenueCat.shared';
 import {
@@ -971,6 +972,7 @@ function toRevenueCatPackage(
 ): RevenueCatPackage {
   return {
     identifier: pkg.identifier,
+    productIdentifier: pkg.product.identifier,
     localizedPriceString: pkg.product.priceString,
     localizedPricePerMonthString: pkg.product.pricePerMonthString,
     price: pkg.product.price,
@@ -1192,7 +1194,10 @@ export function toTikTokPurchase(
 export async function purchaseRevenueCatPackage(
   packageIdentifier: string,
   offeringIdentifier?: string | null,
-  { exactOffering = false }: { exactOffering?: boolean } = {},
+  {
+    exactOffering = false,
+    expectedPackage,
+  }: { exactOffering?: boolean; expectedPackage?: RevenueCatPurchaseExpectation } = {},
 ): Promise<RevenueCatActionResult> {
   // Dev-only mock packages have no real store product to buy.
   if (__DEV__ && packageIdentifier.startsWith('dev_')) {
@@ -1233,12 +1238,34 @@ export async function purchaseRevenueCatPackage(
 
     const pkg = offering?.availablePackages.find((p) => p.identifier === packageIdentifier);
 
-    if (!pkg) {
+    if (!pkg || !offering) {
       return {
         customerState: null,
         message: 'Package not found.',
         status: 'not_found',
       };
+    }
+
+    if (expectedPackage) {
+      const productMismatch =
+        expectedPackage.productIdentifier !== undefined &&
+        pkg.product.identifier !== expectedPackage.productIdentifier;
+      const priceMismatch =
+        Math.abs(pkg.product.price - expectedPackage.price) > 1e-6 ||
+        pkg.product.currencyCode !== expectedPackage.currencyCode;
+      const offeringRejected =
+        expectedPackage.validateOffering !== undefined &&
+        !expectedPackage.validateOffering({
+          identifier: offering.identifier,
+          metadata: offering.metadata ?? undefined,
+        });
+      if (productMismatch || priceMismatch || offeringRejected) {
+        return {
+          customerState: null,
+          message: 'Package not found.',
+          status: 'not_found',
+        };
+      }
     }
 
     if (String(pkg.packageType) === 'LIFETIME') isGranted = isRevenueCatCustomerStateLifetime;

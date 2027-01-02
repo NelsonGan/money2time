@@ -2,6 +2,7 @@ import { ArrowUpCircle, Check, Crown, Gift, Minus, Quote, Star, X } from 'lucide
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
+  AppState,
   Linking,
   Platform,
   Pressable,
@@ -842,18 +843,42 @@ export function ProPaywallScreen({
   const appUserId = settings.appUserId ?? null;
   const firstAppOpen = settings.firstAppOpen ?? null;
   const sale = useLifetimeSale();
-  const saleInPlace = onOpenLifetimeSale ? sale.activeSale : null;
+  // Only replace Lifetime when the discovered sale was priced against the
+  // regular offering currently displayed on this paywall.
+  const saleInPlace =
+    onOpenLifetimeSale &&
+    sale.activeOffer &&
+    offering &&
+    sale.activeOffer.regularOfferingIdentifier === offering.identifier
+      ? sale.activeOffer.sale
+      : null;
   const saleReplacesLifetime = saleInPlace !== null;
-  // Opened before `LifetimeSaleHost` has asked the store.
-  const saleUnknown = sale.eligible && sale.availability === 'unknown';
+  // Bound how long the paywall hides regular Lifetime waiting on initial sale
+  // discovery, so a hung or failing discovery never traps regular Lifetime.
+  const salePending = sale.eligible && sale.availability === 'unknown';
+  const [saleWaitTimedOut, setSaleWaitTimedOut] = useState(false);
   useEffect(() => {
-    if (!saleUnknown) return undefined;
+    setSaleWaitTimedOut(false);
+    if (!salePending) return undefined;
+    const timer = setTimeout(() => setSaleWaitTimedOut(true), 3000);
+    return () => clearTimeout(timer);
+  }, [appUserId, firstAppOpen, salePending]);
+  const saleUnknown = salePending && !saleWaitTimedOut;
+  // Refresh on mount, offering changes, and foreground so a paywall left open
+  // stays reconciled with remote sale changes or new experiment assignments.
+  useEffect(() => {
+    if (!sale.eligible) return undefined;
     const load = () => void loadLifetimeSaleOffer(appUserId, firstAppOpen).catch(reportError);
     load();
-    // Until the store answers, no Lifetime price is there to buy.
-    const retry = setInterval(load, STORE_RETRY_MS);
-    return () => clearInterval(retry);
-  }, [appUserId, firstAppOpen, saleUnknown]);
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') load();
+    });
+    const retry = saleUnknown ? setInterval(load, STORE_RETRY_MS) : undefined;
+    return () => {
+      subscription.remove();
+      if (retry) clearInterval(retry);
+    };
+  }, [appUserId, firstAppOpen, offering?.identifier, sale.eligible, saleUnknown]);
   const isSubscriber = isRevenueCatCustomerStateSubscriber(customerState);
   // Without the offering a subscriber sees no upgrade, and no button to retry.
   const missesUpgrade = isSubscriber && !offering;

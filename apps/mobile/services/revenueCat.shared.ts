@@ -69,6 +69,8 @@ export interface RevenueCatActionResult {
 
 export interface RevenueCatPackage {
   identifier: string;
+  /** Store SKU identifier (e.g. App Store / Play product ID), when available. */
+  productIdentifier?: string;
   localizedPriceString: string;
   localizedPricePerMonthString: string | null;
   /** Numeric price in the store's local currency — used to compute the annual vs monthly saving. */
@@ -78,6 +80,20 @@ export interface RevenueCatPackage {
   subscriptionPeriod: string | null;
   /** A free trial that the current store account is eligible to redeem. */
   freeTrial: RevenueCatFreeTrial | null;
+}
+
+/**
+ * Guards a sale purchase so a swapped product, changed price, or retired remote
+ * offer under the same offering identifier is never submitted to the store.
+ */
+export interface RevenueCatPurchaseExpectation {
+  productIdentifier?: string;
+  price: number;
+  currencyCode: string;
+  validateOffering?: (offering: {
+    identifier: string;
+    metadata?: Record<string, unknown>;
+  }) => boolean;
 }
 
 export type RevenueCatTrialDurationUnit = 'day' | 'week' | 'month' | 'year';

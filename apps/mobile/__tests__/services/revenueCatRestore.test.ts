@@ -1668,6 +1668,56 @@ describe('the offering RevenueCat serves this customer', () => {
     expect(sdk.purchasePackage).not.toHaveBeenCalled();
   });
 
+  it('refuses a sale purchase when the live product, price, currency, or metadata changed', async () => {
+    const { sdk, service } = setup('ios');
+    const swapped = {
+      ...storeOffering('sale_offer', 'm2t_lifetime_expensive', 160),
+      metadata: {
+        lifetime_sale: { id: 'spring_sale', firstDay: '2027-04-01', lastDay: '2027-04-07' },
+      },
+    };
+    sdk.getOfferings.mockResolvedValue({ current: v1, all: { pro: v1, sale_offer: swapped } });
+
+    // Product identifier changed under the same offering & package identifier.
+    expect(
+      await service.purchaseRevenueCatPackage('$rc_annual', 'sale_offer', {
+        exactOffering: true,
+        expectedPackage: {
+          productIdentifier: 'm2t_lifetime_sale',
+          price: 80,
+          currencyCode: 'MYR',
+        },
+      }),
+    ).toMatchObject({ status: 'not_found' });
+
+    // Same product identifier, but price changed.
+    expect(
+      await service.purchaseRevenueCatPackage('$rc_annual', 'sale_offer', {
+        exactOffering: true,
+        expectedPackage: {
+          productIdentifier: 'm2t_lifetime_expensive',
+          price: 80,
+          currencyCode: 'MYR',
+        },
+      }),
+    ).toMatchObject({ status: 'not_found' });
+
+    // Same product & price, but offering metadata validator rejects (e.g. sale retired/changed).
+    expect(
+      await service.purchaseRevenueCatPackage('$rc_annual', 'sale_offer', {
+        exactOffering: true,
+        expectedPackage: {
+          productIdentifier: 'm2t_lifetime_expensive',
+          price: 160,
+          currencyCode: 'MYR',
+          validateOffering: () => false,
+        },
+      }),
+    ).toMatchObject({ status: 'not_found' });
+
+    expect(sdk.purchasePackage).not.toHaveBeenCalled();
+  });
+
   it('does not hold the paywall for a slow answer, and uses it on the next load', async () => {
     const { sdk, service } = setup('ios');
     sdk.checkTrialOrIntroductoryPriceEligibility.mockResolvedValue({});

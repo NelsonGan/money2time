@@ -3,6 +3,7 @@ import type {
   RevenueCatCustomerState,
   RevenueCatCustomerStateUpdateListener,
   RevenueCatOffering,
+  RevenueCatPurchaseExpectation,
 } from './revenueCat.shared';
 
 export * from './revenueCat.shared';
@@ -41,7 +42,7 @@ export async function trackRevenueCatPaywallImpression(
 export async function purchaseRevenueCatPackage(
   _packageIdentifier: string,
   _offeringIdentifier?: string | null,
-  _options?: { exactOffering?: boolean },
+  _options?: { exactOffering?: boolean; expectedPackage?: RevenueCatPurchaseExpectation },
 ): Promise<RevenueCatActionResult> {
   return {
     customerState: null,

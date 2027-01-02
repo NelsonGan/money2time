@@ -1,5 +1,5 @@
 import { AlertTriangle, ArrowUpCircle, Crown, ExternalLink } from 'lucide-react-native';
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Mascot } from '~/components/feedback/Mascot';
@@ -10,10 +10,12 @@ import {
   Text,
 } from '~/components/ui';
 import { spacing } from '~/constants/designSystem';
+import { useApp } from '~/context/AppContext';
 import { usePro } from '~/context/ProContext';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
+import { reportError } from '~/services/errorReporting';
 import {
   hasRedundantSubscription,
   isRevenueCatCustomerStateSubscriber,
@@ -23,6 +25,7 @@ import { openStoreSubscriptions } from '~/utils/subscriptionSettings';
 
 import { LifetimeSaleRow } from '../components/LifetimeSaleRow';
 import { useLifetimeSale } from '../hooks/useLifetimeSale';
+import { loadLifetimeSaleOffer } from '../lifetimeSale';
 
 interface ProManagementScreenProps {
   onBack: () => void;
@@ -54,7 +57,17 @@ export function ProManagementScreen({
   onOpenLifetimeSale,
 }: ProManagementScreenProps) {
   const { isPro, customerState } = usePro();
-  const { activeSale } = useLifetimeSale();
+  const { settings } = useApp();
+  const appUserId = settings.appUserId ?? null;
+  const firstAppOpen = settings.firstAppOpen ?? null;
+  const sale = useLifetimeSale();
+  const { activeSale } = sale;
+  useEffect(() => {
+    if (!sale.eligible) return;
+    if (sale.availability === 'unknown' || sale.availability === 'failed') {
+      void loadLifetimeSaleOffer(appUserId, firstAppOpen).catch(reportError);
+    }
+  }, [appUserId, firstAppOpen, sale.availability, sale.eligible]);
   const themeColors = useThemeColors();
   const activeLocale = I18n.locale ?? I18n.defaultLocale ?? 'en';
 

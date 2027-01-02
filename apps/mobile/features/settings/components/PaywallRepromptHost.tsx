@@ -36,7 +36,8 @@ export function PaywallRepromptHost({ allowed }: { allowed: boolean }) {
   const onboardingCompleted = !!settings.onboardingCompleted;
   const hasRenewingSubscription = !!customerState?.hasRenewingSubscription;
   const sale = useLifetimeSale();
-  const hasSale = sale.eligible && sale.availability !== 'unavailable';
+  const hasSale =
+    sale.eligible && (sale.availability === 'available' || sale.availability === 'unknown');
   const ready =
     allowed &&
     !hasSale &&

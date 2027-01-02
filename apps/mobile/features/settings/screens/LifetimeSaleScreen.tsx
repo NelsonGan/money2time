@@ -36,11 +36,12 @@ import {
   lifetimeSaleClosesAt,
   lifetimeSaleLastDay,
   type LifetimeSaleOffer,
+  parseLifetimeSaleMetadata,
 } from '../lib/lifetimeSale';
 import { buildPurchaseAnalytics } from '../lib/paywallAnalytics';
 import {
   getLifetimeSaleOffer,
-  loadLifetimeSaleOffer,
+  loadLifetimeSaleResult,
   markLifetimeSaleShown,
 } from '../lifetimeSale';
 import { isLifetimeUpgradePending } from '../lifetimeUpgrade';
@@ -88,6 +89,10 @@ export function LifetimeSaleScreen({
   const [offer, setOffer] = useState<LifetimeSaleOffer | null>(() =>
     getLifetimeSaleOffer(appUserId, firstAppOpen),
   );
+  // Purchase stays disabled until a fresh store read confirms the displayed offer.
+  const [verified, setVerified] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [refreshTick, setRefreshTick] = useState(0);
   const sale = offer?.sale ?? null;
   const [busy, setBusy] = useState<'purchase' | 'restore' | null>(null);
   // Set before React re-renders, so a double tap cannot start two purchases.
@@ -117,18 +122,34 @@ export function LifetimeSaleScreen({
   }, [source]);
 
   useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') setRefreshTick((n) => n + 1);
+    });
+    return () => subscription.remove();
+  }, []);
+
+  useEffect(() => {
     let cancelled = false;
-    void loadLifetimeSaleOffer(appUserId, firstAppOpen)
+    setVerified(false);
+    setLoadFailed(false);
+    void loadLifetimeSaleResult(appUserId, firstAppOpen)
       .catch((error: unknown) => {
         reportError(error, { scope: 'lifetime_sale' });
-        return null;
+        return { status: 'failed' as const };
       })
-      .then((loaded) => {
-        if (cancelled) return;
-        if (loaded && isLifetimeSaleOpen(loaded.sale, new Date())) {
-          setOffer(loaded);
+      .then((result) => {
+        if (cancelled || result.status === 'superseded') return;
+        if (result.status === 'available' && isLifetimeSaleOpen(result.offer.sale, new Date())) {
+          setOffer(result.offer);
+          setVerified(true);
+          setLoadFailed(false);
           // However it was opened, it need not open itself later.
-          void markLifetimeSaleShown(loaded.sale);
+          void markLifetimeSaleShown(result.offer.sale);
+          return;
+        }
+        if (result.status === 'failed') {
+          setVerified(false);
+          setLoadFailed(true);
           return;
         }
         void trackEvent(AnalyticsEvents.PRO_PLANS_UNAVAILABLE, { source, variant: VARIANT });
@@ -137,7 +158,7 @@ export function LifetimeSaleScreen({
     return () => {
       cancelled = true;
     };
-  }, [appUserId, firstAppOpen, source]);
+  }, [appUserId, firstAppOpen, refreshTick, source]);
 
   // Left open past the last day: the receipt's price is gone. A purchase or
   // restore under way finishes first, and this looks again once it has.
@@ -173,7 +194,7 @@ export function LifetimeSaleScreen({
   }, []);
 
   const buy = useCallback(() => {
-    if (!offer || nothingToSell || !isStatusKnown) return;
+    if (!offer || !verified || nothingToSell || !isStatusKnown) return;
     // Left open past the last day.
     if (!isLifetimeSaleOpen(offer.sale, new Date())) {
       onUnavailableRef.current();
@@ -187,7 +208,29 @@ export function LifetimeSaleScreen({
         customerState,
       });
       void trackEvent(AnalyticsEvents.PRO_PURCHASE_STARTED, analytics);
-      const result = await purchasePackage(offer.salePackage.identifier, offer.offeringIdentifier);
+      const result = await purchasePackage(offer.salePackage.identifier, offer.offeringIdentifier, {
+        productIdentifier: offer.salePackage.productIdentifier,
+        price: offer.salePackage.price,
+        currencyCode: offer.salePackage.currencyCode,
+        validateOffering: ({ identifier, metadata }) => {
+          const liveSale = parseLifetimeSaleMetadata(identifier, metadata);
+          return (
+            liveSale !== null &&
+            liveSale.id === offer.sale.id &&
+            isLifetimeSaleOpen(liveSale, new Date())
+          );
+        },
+      });
+      if (result.status === 'not_found') {
+        void trackEvent(AnalyticsEvents.PRO_PURCHASE_FAILED, {
+          ...analytics,
+          reason: result.status,
+          error_code: result.errorCode ?? null,
+        });
+        // The store's live product, price or metadata changed: revalidate immediately.
+        setRefreshTick((n) => n + 1);
+        return;
+      }
       if (result.reason === 'restored_owned_product') {
         void trackEvent(AnalyticsEvents.PRO_RESTORE_COMPLETED, { source, found: true });
         onClose();
@@ -227,7 +270,17 @@ export function LifetimeSaleScreen({
         );
       }
     });
-  }, [customerState, isStatusKnown, nothingToSell, offer, onClose, purchasePackage, run, source]);
+  }, [
+    customerState,
+    isStatusKnown,
+    nothingToSell,
+    offer,
+    onClose,
+    purchasePackage,
+    run,
+    source,
+    verified,
+  ]);
 
   const restore = useCallback(() => {
     void run('restore', async () => {
@@ -261,8 +314,8 @@ export function LifetimeSaleScreen({
     });
   }, [appUserId, isSubscriber, onClose, restorePurchases, run, source]);
 
-  // Until Pro status is known, a Lifetime owner could buy on top of it.
-  const canBuy = !!offer && isStatusKnown && !nothingToSell && busy === null;
+  // Until Pro status and the live store offer are confirmed, block purchase.
+  const canBuy = !!offer && verified && isStatusKnown && !nothingToSell && busy === null;
   const ground = [darkenColor(accent, 0.06), darkenColor(accent, 0.42)] as const;
 
   return (
@@ -305,12 +358,15 @@ export function LifetimeSaleScreen({
               : null}
           </Text>
           <Pressable
-            onPress={buy}
-            disabled={!canBuy}
+            onPress={loadFailed ? () => setRefreshTick((n) => n + 1) : buy}
+            disabled={loadFailed ? busy !== null : !canBuy}
             accessibilityRole="button"
-            accessibilityState={{ disabled: !canBuy, busy: busy === 'purchase' }}
+            accessibilityState={{
+              disabled: loadFailed ? busy !== null : !canBuy,
+              busy: busy === 'purchase',
+            }}
             className="min-h-[54px] items-center justify-center rounded-full bg-white px-6 py-3 active:opacity-90"
-            style={{ opacity: offer ? 1 : 0.6 }}
+            style={{ opacity: loadFailed || canBuy ? 1 : 0.6 }}
           >
             {busy === 'purchase' ? (
               <LoadingDots size="small" color={ground[1]} />
@@ -319,7 +375,7 @@ export function LifetimeSaleScreen({
                 className="text-center text-lg leading-7"
                 style={{ color: ground[1], fontFamily: FONT.extrabold, fontWeight: '800' }}
               >
-                {I18n.t('pro.lifetime_sale_cta')}
+                {I18n.t(loadFailed ? 'common.retry' : 'pro.lifetime_sale_cta')}
               </Text>
             )}
           </Pressable>
