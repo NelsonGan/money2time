@@ -70,6 +70,38 @@ describe('noteLifetimeUpgrade', () => {
     expect(mockPrompt).toHaveBeenCalledTimes(1);
   });
 
+  it('prompts once when a free-trial user buys Lifetime while their trial is still set to renew', async () => {
+    const app = launch();
+    const activeTrial: RevenueCatCustomerState = {
+      ...subscriber,
+      activeProductIdentifier: 'annual',
+      periodType: 'trial',
+      hasRenewingSubscription: true,
+    };
+    const lifetimeWithRenewingTrial: RevenueCatCustomerState = {
+      ...activeTrial,
+      activeProductIdentifier: 'lifetime',
+      expirationDate: null,
+      hasRenewingSubscription: true,
+    };
+    await app.noteLifetimeUpgrade('trial-user', activeTrial);
+    await app.noteLifetimeUpgrade('trial-user', lifetimeWithRenewingTrial);
+    expect(mockPrompt).toHaveBeenCalledTimes(1);
+
+    // If the user cancelled their trial before buying Lifetime, no cancel prompt fires.
+    mockPrompt.mockClear();
+    const cancelledTrial: RevenueCatCustomerState = {
+      ...activeTrial,
+      hasRenewingSubscription: false,
+    };
+    await app.noteLifetimeUpgrade('trial-cancelled', cancelledTrial);
+    await app.noteLifetimeUpgrade('trial-cancelled', {
+      ...lifetimeWithRenewingTrial,
+      hasRenewingSubscription: false,
+    });
+    expect(mockPrompt).not.toHaveBeenCalled();
+  });
+
   it('says nothing to an owner at launch, a cancelled plan or another customer', async () => {
     const app = launch();
     await app.noteLifetimeUpgrade('a', lifetime);

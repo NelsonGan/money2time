@@ -1,17 +1,47 @@
 import {
   buildLifetimeSaleOffer,
-  getOpenLifetimeSale,
+  canReceiveLifetimeSale,
   isEligibleForLifetimeSale,
   isLifetimeSaleOpen,
-  LIFETIME_SALES,
+  LIFETIME_SALE_METADATA_KEY,
   type LifetimeSale,
   lifetimeSaleLastDay,
+  nextLifetimeSaleBoundaryAt,
+  parseIsoTimestamp,
+  parseLifetimeSaleMetadata,
+  parseSaleDay,
+  resolveActiveLifetimeSaleOffer,
+  resolveLifetimeSaleTitle,
 } from '~/features/settings/lib/lifetimeSale';
-import type { RevenueCatCustomerState, RevenueCatOffering } from '~/services/revenueCat.shared';
+import {
+  DEV_MOCK_OFFERING,
+  hasRedundantSubscription,
+  type RevenueCatCustomerState,
+  type RevenueCatOffering,
+} from '~/services/revenueCat.shared';
 
-const [YEAR_END, NEW_YEAR] = LIFETIME_SALES as [LifetimeSale, LifetimeSale];
-const DURING = new Date(2026, 11, 30, 12);
-const DURING_NEW_YEAR = new Date(2027, 0, 15, 12);
+const SPRING_SALE: LifetimeSale = {
+  id: 'spring_sale',
+  offeringIdentifier: 'sale_spring',
+  regularOfferingIdentifiers: ['plan_a'],
+  title: { en: 'Spring Sale', zh: '春季特惠', 'zh-Hant': '春季特惠' },
+  firstDay: { year: 2027, month: 4, day: 1 },
+  lastDay: { year: 2027, month: 4, day: 7 },
+  installed: { before: '2027-03-01T00:00:00.000Z', minimumDaysAgo: 60 },
+};
+
+const OPEN_SALE: LifetimeSale = {
+  id: 'open_sale',
+  offeringIdentifier: 'sale_open',
+  regularOfferingIdentifiers: null,
+  title: 'Flash Sale',
+  firstDay: { year: 2027, month: 5, day: 10 },
+  lastDay: { year: 2027, month: 5, day: 15 },
+};
+
+const DURING_SPRING = new Date(2027, 3, 4, 12);
+const DURING_OPEN = new Date(2027, 4, 12, 12);
+
 const neverPurchased: RevenueCatCustomerState = {
   activatedAt: null,
   activeProductIdentifier: null,
@@ -21,17 +51,17 @@ const neverPurchased: RevenueCatCustomerState = {
   hasRenewingSubscription: false,
 };
 const subscriber: RevenueCatCustomerState = {
-  activatedAt: '2026-12-28T00:00:00Z',
+  activatedAt: '2027-01-01T00:00:00Z',
   activeProductIdentifier: 'annual',
   expirationDate: '2099-01-01T00:00:00Z',
-  latestPurchaseDate: '2026-12-28T00:00:00Z',
+  latestPurchaseDate: '2027-01-01T00:00:00Z',
   hasRenewingSubscription: true,
   periodType: 'normal',
 };
 const lapsed: RevenueCatCustomerState = {
   ...subscriber,
   activeProductIdentifier: null,
-  expirationDate: '2026-12-29T00:00:00Z',
+  expirationDate: '2027-01-02T00:00:00Z',
   hasRenewingSubscription: false,
   periodType: null,
 };
@@ -40,41 +70,264 @@ const member = {
   isStatusKnown: true,
   onboardingCompleted: true,
   customerState: neverPurchased,
-  firstAppOpen: new Date(2026, 5, 1).toISOString(),
-  now: DURING,
+  firstAppOpen: new Date(2026, 10, 1).toISOString(),
+  now: DURING_SPRING,
 };
 
-describe('getOpenLifetimeSale', () => {
-  it.each([
-    ['the year-end sale', YEAR_END, new Date(2026, 11, 28), new Date(2027, 0, 4)],
-    ['the New Year sale', NEW_YEAR, new Date(2027, 0, 12), new Date(2027, 0, 19)],
-  ])('runs %s from its first day to the end of its last, in local time', (_label, sale, a, b) => {
-    expect(getOpenLifetimeSale(new Date(a.getTime() - 1))).toBeNull();
-    expect(getOpenLifetimeSale(a)).toBe(sale);
-    expect(getOpenLifetimeSale(new Date(b.getTime() - 1))).toBe(sale);
-    expect(getOpenLifetimeSale(b)).toBeNull();
-  });
+const offering = (
+  identifier: string,
+  price: number,
+  options: {
+    currencyCode?: string;
+    packageType?: string;
+    metadata?: Record<string, unknown>;
+  } = {},
+): RevenueCatOffering => ({
+  identifier,
+  ...(options.metadata ? { metadata: options.metadata } : {}),
+  packages: [
+    {
+      identifier: '$rc_lifetime',
+      packageType: options.packageType ?? 'LIFETIME',
+      price,
+      currencyCode: options.currencyCode ?? 'USD',
+      localizedPriceString: `$${price.toFixed(2)}`,
+      localizedPricePerMonthString: null,
+      subscriptionPeriod: null,
+      freeTrial: null,
+    },
+  ],
+});
 
-  it.each(LIFETIME_SALES)('shows the last day $id is open', (sale) => {
-    expect(isLifetimeSaleOpen(sale, lifetimeSaleLastDay(sale))).toBe(true);
-  });
-
-  it('never has two sales on one day, or two under one id', () => {
-    for (const sale of LIFETIME_SALES) {
-      const { year, month, day } = sale.firstDay;
-      const days = [new Date(year, month - 1, day), lifetimeSaleLastDay(sale)];
-      expect(days[0]! <= days[1]!).toBe(true);
-      for (const now of days) {
-        expect(LIFETIME_SALES.filter((other) => isLifetimeSaleOpen(other, now))).toEqual([sale]);
-      }
-    }
-    expect(new Set(LIFETIME_SALES.map(({ id }) => id)).size).toBe(LIFETIME_SALES.length);
+describe('parseSaleDay', () => {
+  it('parses valid YYYY-MM-DD dates and rejects invalid calendar dates', () => {
+    expect(parseSaleDay('2027-04-01')).toEqual({ year: 2027, month: 4, day: 1 });
+    expect(parseSaleDay('2028-02-29')).toEqual({ year: 2028, month: 2, day: 29 });
+    expect(parseSaleDay('2027-02-29')).toBeNull();
+    expect(parseSaleDay('2027-04-31')).toBeNull();
+    expect(parseSaleDay('2027-13-01')).toBeNull();
+    expect(parseSaleDay('2027/04/01')).toBeNull();
+    expect(parseSaleDay(20270401)).toBeNull();
   });
 });
 
-describe('isEligibleForLifetimeSale', () => {
+describe('parseIsoTimestamp', () => {
+  it('accepts full ISO timestamps with timezone and rejects incomplete or impossible dates', () => {
+    expect(parseIsoTimestamp('2027-03-01T00:00:00.000Z')).toBe('2027-03-01T00:00:00.000Z');
+    expect(parseIsoTimestamp('2027-03-01T08:30:15+08:00')).toBe('2027-03-01T08:30:15+08:00');
+    expect(parseIsoTimestamp('2027-02-30T00:00:00.000Z')).toBeNull();
+    expect(parseIsoTimestamp('2027-03')).toBeNull();
+    expect(parseIsoTimestamp('2027-03-01')).toBeNull();
+    expect(parseIsoTimestamp('2027-03-01T24:00:00Z')).toBeNull();
+    expect(parseIsoTimestamp('2027-03-01T00:00:00+25:00')).toBeNull();
+    expect(parseIsoTimestamp(null)).toBeNull();
+  });
+});
+
+describe('parseLifetimeSaleMetadata', () => {
+  it('parses a full remote sale config', () => {
+    const parsed = parseLifetimeSaleMetadata('sale_spring', {
+      [LIFETIME_SALE_METADATA_KEY]: {
+        id: 'spring_sale',
+        firstDay: '2027-04-01',
+        lastDay: '2027-04-07',
+        regularOfferings: ['plan_a', 'plan_b'],
+        title: { en: 'Spring Sale', zh: '春季特惠' },
+        installedBefore: '2027-03-01T00:00:00.000Z',
+        minimumDaysAgo: 30,
+      },
+    });
+    expect(parsed).toEqual({
+      id: 'spring_sale',
+      offeringIdentifier: 'sale_spring',
+      regularOfferingIdentifiers: ['plan_a', 'plan_b'],
+      title: { en: 'Spring Sale', zh: '春季特惠' },
+      firstDay: { year: 2027, month: 4, day: 1 },
+      lastDay: { year: 2027, month: 4, day: 7 },
+      installed: { before: '2027-03-01T00:00:00.000Z', minimumDaysAgo: 30 },
+    });
+  });
+
+  it('accepts a minimal remote sale with optional targeting and title omitted', () => {
+    const parsed = parseLifetimeSaleMetadata('sale_flash', {
+      [LIFETIME_SALE_METADATA_KEY]: {
+        id: 'flash_1',
+        firstDay: '2027-05-10',
+        lastDay: '2027-05-10',
+      },
+    });
+    expect(parsed).toEqual({
+      id: 'flash_1',
+      offeringIdentifier: 'sale_flash',
+      regularOfferingIdentifiers: null,
+      title: null,
+      firstDay: { year: 2027, month: 5, day: 10 },
+      lastDay: { year: 2027, month: 5, day: 10 },
+    });
+  });
+
+  it.each([
+    ['no metadata', undefined],
+    ['missing lifetime_sale key', { other: true }],
+    [
+      'blank id',
+      { [LIFETIME_SALE_METADATA_KEY]: { id: '  ', firstDay: '2027-04-01', lastDay: '2027-04-07' } },
+    ],
+    [
+      'reversed dates',
+      { [LIFETIME_SALE_METADATA_KEY]: { id: 's', firstDay: '2027-04-08', lastDay: '2027-04-07' } },
+    ],
+    [
+      'impossible date',
+      { [LIFETIME_SALE_METADATA_KEY]: { id: 's', firstDay: '2027-02-30', lastDay: '2027-03-02' } },
+    ],
+    [
+      'explicit null regularOfferings',
+      {
+        [LIFETIME_SALE_METADATA_KEY]: {
+          id: 's',
+          firstDay: '2027-04-01',
+          lastDay: '2027-04-07',
+          regularOfferings: null,
+        },
+      },
+    ],
+    [
+      'explicit null installedBefore',
+      {
+        [LIFETIME_SALE_METADATA_KEY]: {
+          id: 's',
+          firstDay: '2027-04-01',
+          lastDay: '2027-04-07',
+          installedBefore: null,
+        },
+      },
+    ],
+    [
+      'incomplete installedBefore',
+      {
+        [LIFETIME_SALE_METADATA_KEY]: {
+          id: 's',
+          firstDay: '2027-04-01',
+          lastDay: '2027-04-07',
+          installedBefore: '2027-03',
+        },
+      },
+    ],
+    [
+      'impossible date installedBefore',
+      {
+        [LIFETIME_SALE_METADATA_KEY]: {
+          id: 's',
+          firstDay: '2027-04-01',
+          lastDay: '2027-04-07',
+          installedBefore: '2027-02-30T00:00:00.000Z',
+        },
+      },
+    ],
+    [
+      'explicit null minimumDaysAgo',
+      {
+        [LIFETIME_SALE_METADATA_KEY]: {
+          id: 's',
+          firstDay: '2027-04-01',
+          lastDay: '2027-04-07',
+          minimumDaysAgo: null,
+        },
+      },
+    ],
+    [
+      'non-array regularOfferings',
+      {
+        [LIFETIME_SALE_METADATA_KEY]: {
+          id: 's',
+          firstDay: '2027-04-01',
+          lastDay: '2027-04-07',
+          regularOfferings: 'plan_a',
+        },
+      },
+    ],
+    [
+      'bad regularOfferings item',
+      {
+        [LIFETIME_SALE_METADATA_KEY]: {
+          id: 's',
+          firstDay: '2027-04-01',
+          lastDay: '2027-04-07',
+          regularOfferings: ['plan_a', ''],
+        },
+      },
+    ],
+    [
+      'invalid installedBefore',
+      {
+        [LIFETIME_SALE_METADATA_KEY]: {
+          id: 's',
+          firstDay: '2027-04-01',
+          lastDay: '2027-04-07',
+          installedBefore: 'not-a-date',
+        },
+      },
+    ],
+    [
+      'negative minimumDaysAgo',
+      {
+        [LIFETIME_SALE_METADATA_KEY]: {
+          id: 's',
+          firstDay: '2027-04-01',
+          lastDay: '2027-04-07',
+          minimumDaysAgo: -1,
+        },
+      },
+    ],
+    [
+      'string minimumDaysAgo',
+      {
+        [LIFETIME_SALE_METADATA_KEY]: {
+          id: 's',
+          firstDay: '2027-04-01',
+          lastDay: '2027-04-07',
+          minimumDaysAgo: '30',
+        },
+      },
+    ],
+  ])('fails closed for %s', (_label, metadata) => {
+    expect(parseLifetimeSaleMetadata('sale_x', metadata)).toBeNull();
+  });
+});
+
+describe('resolveLifetimeSaleTitle', () => {
+  it('resolves exact locale, base language, English, and fallback', () => {
+    expect(resolveLifetimeSaleTitle(SPRING_SALE, 'zh-Hant', 'Special Offer')).toBe('春季特惠');
+    expect(resolveLifetimeSaleTitle(SPRING_SALE, 'zh_CN', 'Special Offer')).toBe('春季特惠');
+    expect(resolveLifetimeSaleTitle(SPRING_SALE, 'en-GB', 'Special Offer')).toBe('Spring Sale');
+    expect(resolveLifetimeSaleTitle(SPRING_SALE, 'ja', 'Special Offer')).toBe('Spring Sale');
+    expect(resolveLifetimeSaleTitle(OPEN_SALE, 'ms', 'Special Offer')).toBe('Flash Sale');
+    expect(resolveLifetimeSaleTitle({ ...OPEN_SALE, title: null }, 'ms', 'Tawaran Istimewa')).toBe(
+      'Tawaran Istimewa',
+    );
+    expect(
+      resolveLifetimeSaleTitle({ ...OPEN_SALE, title: { ms: 'Jualan' } }, 'ja', '特別オファー'),
+    ).toBe('特別オファー');
+  });
+});
+
+describe('isLifetimeSaleOpen', () => {
+  it('runs from firstDay 00:00 through the end of lastDay in local time', () => {
+    const start = new Date(2027, 3, 1);
+    const end = new Date(2027, 3, 8);
+    expect(isLifetimeSaleOpen(SPRING_SALE, new Date(start.getTime() - 1))).toBe(false);
+    expect(isLifetimeSaleOpen(SPRING_SALE, start)).toBe(true);
+    expect(isLifetimeSaleOpen(SPRING_SALE, lifetimeSaleLastDay(SPRING_SALE))).toBe(true);
+    expect(isLifetimeSaleOpen(SPRING_SALE, new Date(end.getTime() - 1))).toBe(true);
+    expect(isLifetimeSaleOpen(SPRING_SALE, end)).toBe(false);
+  });
+});
+
+describe('canReceiveLifetimeSale & isEligibleForLifetimeSale', () => {
   it('takes a free member of 60 days or more who never bought anything', () => {
-    expect(isEligibleForLifetimeSale(member)).toBe(true);
+    expect(canReceiveLifetimeSale(member)).toBe(true);
+    expect(isEligibleForLifetimeSale(SPRING_SALE, member)).toBe(true);
   });
 
   it.each([
@@ -84,27 +337,25 @@ describe('isEligibleForLifetimeSale', () => {
     ['a cancelled plan still running', true, { ...subscriber, hasRenewingSubscription: false }],
     ['a trial or plan that ended', false, lapsed],
   ])('keeps it for %s', (_label, isPro, customerState) => {
-    expect(isEligibleForLifetimeSale({ ...member, isPro, customerState })).toBe(true);
+    expect(isEligibleForLifetimeSale(SPRING_SALE, { ...member, isPro, customerState })).toBe(true);
   });
 
-  it('needs the full 60 days', () => {
+  it('enforces minimumDaysAgo and installedBefore when present', () => {
     const installed = (days: number) =>
-      new Date(DURING.getTime() - days * 24 * 60 * 60 * 1000).toISOString();
-    expect(isEligibleForLifetimeSale({ ...member, firstAppOpen: installed(60) })).toBe(true);
-    expect(isEligibleForLifetimeSale({ ...member, firstAppOpen: installed(59) })).toBe(false);
-  });
-
-  it('leaves out everyone who joined since the price tests started', () => {
-    // 4 December 2026, on the last moment of the sale.
+      new Date(DURING_SPRING.getTime() - days * 24 * 60 * 60 * 1000).toISOString();
+    expect(isEligibleForLifetimeSale(SPRING_SALE, { ...member, firstAppOpen: installed(60) })).toBe(
+      true,
+    );
+    expect(isEligibleForLifetimeSale(SPRING_SALE, { ...member, firstAppOpen: installed(59) })).toBe(
+      false,
+    );
     expect(
-      isEligibleForLifetimeSale({
+      isEligibleForLifetimeSale(SPRING_SALE, {
         ...member,
-        firstAppOpen: '2026-12-04T03:31:00.000Z',
-        now: new Date(2027, 0, 3, 23, 59),
+        firstAppOpen: '2027-03-01T00:00:00.000Z',
+        now: new Date(2027, 3, 7, 23, 59),
       }),
     ).toBe(false);
-    // Whatever the minimum age of a later sale.
-    expect(new Date(YEAR_END.installed!.before) <= new Date('2026-12-04T03:31:00.000Z')).toBe(true);
   });
 
   it.each([
@@ -121,52 +372,79 @@ describe('isEligibleForLifetimeSale', () => {
     ],
     ['no install date', { firstAppOpen: null }],
     ['an unreadable install date', { firstAppOpen: 'soon' }],
-    ['a day outside the sale', { now: new Date(2027, 0, 4) }],
+    ['a day outside the sale', { now: new Date(2027, 3, 8) }],
   ])('refuses %s', (_label, change) => {
-    expect(isEligibleForLifetimeSale({ ...member, ...change })).toBe(false);
+    expect(isEligibleForLifetimeSale(SPRING_SALE, { ...member, ...change })).toBe(false);
   });
 
-  it('takes any install date for a sale that asks for none', () => {
-    const now = DURING_NEW_YEAR;
-    expect(isEligibleForLifetimeSale({ ...member, now })).toBe(true);
-    expect(isEligibleForLifetimeSale({ ...member, now, firstAppOpen: null })).toBe(true);
-    const owner = { ...subscriber, expirationDate: null };
-    expect(isEligibleForLifetimeSale({ ...member, now, isPro: true, customerState: owner })).toBe(
-      false,
-    );
+  it('keeps the sale available when a member starts or cancels a free trial, and flags redundant trial renewal after Lifetime', () => {
+    const activeTrial: RevenueCatCustomerState = {
+      ...subscriber,
+      activeProductIdentifier: 'annual',
+      periodType: 'trial',
+      hasRenewingSubscription: true,
+    };
+    const cancelledTrial: RevenueCatCustomerState = {
+      ...activeTrial,
+      hasRenewingSubscription: false,
+    };
+    expect(
+      isEligibleForLifetimeSale(OPEN_SALE, {
+        ...member,
+        now: DURING_OPEN,
+        isPro: true,
+        customerState: activeTrial,
+      }),
+    ).toBe(true);
+    expect(
+      isEligibleForLifetimeSale(OPEN_SALE, {
+        ...member,
+        now: DURING_OPEN,
+        isPro: true,
+        customerState: cancelledTrial,
+      }),
+    ).toBe(true);
+
+    // After buying Lifetime during an active trial, they are no longer eligible
+    // for another sale and are flagged to cancel their still-renewing trial.
+    const lifetimeWithRenewingTrial: RevenueCatCustomerState = {
+      ...activeTrial,
+      activeProductIdentifier: 'lifetime',
+      expirationDate: null,
+      hasRenewingSubscription: true,
+    };
+    expect(
+      canReceiveLifetimeSale({ ...member, isPro: true, customerState: lifetimeWithRenewingTrial }),
+    ).toBe(false);
+    expect(hasRedundantSubscription(lifetimeWithRenewingTrial)).toBe(true);
+
+    // Once the trial is cancelled, the redundant-subscription warning clears.
+    const lifetimeAfterTrialCancelled: RevenueCatCustomerState = {
+      ...lifetimeWithRenewingTrial,
+      hasRenewingSubscription: false,
+    };
+    expect(hasRedundantSubscription(lifetimeAfterTrialCancelled)).toBe(false);
+  });
+
+  it('takes any install date when the remote sale sets no install gate', () => {
+    expect(isEligibleForLifetimeSale(OPEN_SALE, { ...member, now: DURING_OPEN })).toBe(true);
+    expect(
+      isEligibleForLifetimeSale(OPEN_SALE, { ...member, now: DURING_OPEN, firstAppOpen: null }),
+    ).toBe(true);
   });
 });
 
 describe('buildLifetimeSaleOffer', () => {
-  const offering = (
-    identifier: string,
-    price: number,
-    change: { currencyCode?: string; packageType?: string } = {},
-  ): RevenueCatOffering => ({
-    identifier,
-    packages: [
-      {
-        identifier: '$rc_lifetime',
-        packageType: 'LIFETIME',
-        price,
-        currencyCode: 'MYR',
-        localizedPriceString: `RM${price.toFixed(2)}`,
-        localizedPricePerMonthString: null,
-        subscriptionPeriod: null,
-        freeTrial: null,
-        ...change,
-      },
-    ],
-  });
-  const sale = offering(YEAR_END.offeringIdentifier, 129.9);
+  const saleOffering = offering(SPRING_SALE.offeringIdentifier, 75);
 
-  it('puts the sale price beside the regular one', () => {
-    expect(buildLifetimeSaleOffer(YEAR_END, offering('pro', 169.9), sale)).toEqual({
-      sale: YEAR_END,
-      offeringIdentifier: 'pro_sale_lifetime_rm129',
-      salePackage: sale.packages[0],
-      regularPriceLabel: 'RM169.90',
-      percentOff: 23,
+  it('calculates the discount on the fly next to the regular price', () => {
+    expect(buildLifetimeSaleOffer(SPRING_SALE, offering('plan_a', 100), saleOffering)).toEqual({
+      sale: SPRING_SALE,
+      offeringIdentifier: 'sale_spring',
+      regularOfferingIdentifier: 'plan_a',
+      salePackage: saleOffering.packages[0],
+      regularPriceLabel: '$100.00',
+      percentOff: 25,
     });
   });
 
@@ -177,33 +455,176 @@ describe('buildLifetimeSaleOffer', () => {
     [100, 80.01, 19],
   ])('says how much %d down to %d saves, rounded down', (regular, price, percentOff) => {
     const offer = buildLifetimeSaleOffer(
-      YEAR_END,
-      offering('pro', regular),
-      offering(YEAR_END.offeringIdentifier, price),
+      OPEN_SALE,
+      offering('plan_a', regular),
+      offering(OPEN_SALE.offeringIdentifier, price),
     );
     expect(offer?.percentOff).toBe(percentOff);
   });
 
   it.each([
-    ['a customer in a price test', offering('pro_v2', 299.9), sale],
-    ['no regular prices', null, sale],
-    ['no sale product in the store', offering('pro', 169.9), null],
-    ['a sale without Lifetime', offering('pro', 169.9), { ...sale, packages: [] }],
-    ['another currency', offering('pro', 169.9, { currencyCode: 'USD' }), sale],
-    ['a sale that saves nothing', offering('pro', 129.9), sale],
-    ['a saving under 1%', offering('pro', 130), sale],
-  ])('offers nothing for %s', (_label, regular, saleOffering) => {
-    expect(buildLifetimeSaleOffer(YEAR_END, regular, saleOffering)).toBeNull();
+    ['an untargeted regular offering', offering('plan_b', 100), saleOffering],
+    ['the same offering as regular', offering('sale_spring', 100), saleOffering],
+    ['no regular prices', null, saleOffering],
+    ['no sale product in the store', offering('plan_a', 100), null],
+    ['a sale without Lifetime', offering('plan_a', 100), { ...saleOffering, packages: [] }],
+    ['another currency', offering('plan_a', 100, { currencyCode: 'EUR' }), saleOffering],
+    ['a sale that saves nothing', offering('plan_a', 75), saleOffering],
+    ['a saving under 1%', offering('plan_a', 75.5), saleOffering],
+  ])('offers nothing for %s', (_label, regular, candidate) => {
+    expect(buildLifetimeSaleOffer(SPRING_SALE, regular, candidate)).toBeNull();
   });
 
-  it('sells each sale only against its own regular prices', () => {
-    const newYear = offering(NEW_YEAR.offeringIdentifier, 80);
-    const build = (identifier: string) =>
-      buildLifetimeSaleOffer(NEW_YEAR, offering(identifier, 100), newYear);
-    // Written out: another offering would sell another product.
-    expect(newYear.identifier).toBe('pro_sale_lifetime_v1');
-    expect(build('pro_v2')).toMatchObject({ sale: NEW_YEAR, percentOff: 20 });
-    expect(build('pro_v3')).toMatchObject({ sale: NEW_YEAR, percentOff: 20 });
-    expect(build('pro')).toBeNull();
+  it('treats empty regularOfferingIdentifiers as matching no one (even dev mock), and null as matching everyone', () => {
+    const emptyTarget: LifetimeSale = { ...OPEN_SALE, regularOfferingIdentifiers: [] };
+    expect(
+      buildLifetimeSaleOffer(emptyTarget, offering('plan_a', 100), offering('sale_open', 80)),
+    ).toBeNull();
+    expect(
+      buildLifetimeSaleOffer(emptyTarget, DEV_MOCK_OFFERING, offering('sale_open', 30)),
+    ).toBeNull();
+    expect(
+      buildLifetimeSaleOffer(SPRING_SALE, DEV_MOCK_OFFERING, offering('sale_spring', 30)),
+    ).toBeNull();
+    expect(
+      buildLifetimeSaleOffer(OPEN_SALE, offering('plan_any', 100), offering('sale_open', 80)),
+    ).toMatchObject({ percentOff: 20, regularOfferingIdentifier: 'plan_any' });
+  });
+});
+
+describe('resolveActiveLifetimeSaleOffer', () => {
+  it('picks the matching remote sale for the member and calculates savings on the fly', () => {
+    const allOfferings = [
+      offering('plan_a', 100),
+      offering('sale_a', 70, {
+        metadata: {
+          [LIFETIME_SALE_METADATA_KEY]: {
+            id: 'cohort_a',
+            firstDay: '2027-04-01',
+            lastDay: '2027-04-07',
+            regularOfferings: ['plan_a'],
+            title: 'Cohort A Sale',
+          },
+        },
+      }),
+      offering('sale_b', 60, {
+        metadata: {
+          [LIFETIME_SALE_METADATA_KEY]: {
+            id: 'cohort_b',
+            firstDay: '2027-04-01',
+            lastDay: '2027-04-07',
+            regularOfferings: ['plan_b'],
+            title: 'Cohort B Sale',
+          },
+        },
+      }),
+    ];
+
+    expect(
+      resolveActiveLifetimeSaleOffer(allOfferings, offering('plan_a', 100), null, DURING_SPRING),
+    ).toMatchObject({ offeringIdentifier: 'sale_a', percentOff: 30 });
+    expect(
+      resolveActiveLifetimeSaleOffer(allOfferings, offering('plan_b', 120), null, DURING_SPRING),
+    ).toMatchObject({ offeringIdentifier: 'sale_b', percentOff: 50 });
+  });
+
+  it('picks the best discount deterministically when multiple sales match one user', () => {
+    const allOfferings = [
+      offering('sale_small', 80, {
+        metadata: {
+          [LIFETIME_SALE_METADATA_KEY]: {
+            id: 'small',
+            firstDay: '2027-04-01',
+            lastDay: '2027-04-07',
+          },
+        },
+      }),
+      offering('sale_big', 70, {
+        metadata: {
+          [LIFETIME_SALE_METADATA_KEY]: {
+            id: 'big',
+            firstDay: '2027-04-01',
+            lastDay: '2027-04-10',
+          },
+        },
+      }),
+      offering('sale_big_sooner', 70, {
+        metadata: {
+          [LIFETIME_SALE_METADATA_KEY]: {
+            id: 'big_sooner',
+            firstDay: '2027-04-01',
+            lastDay: '2027-04-05',
+          },
+        },
+      }),
+    ];
+
+    expect(
+      resolveActiveLifetimeSaleOffer(allOfferings, offering('plan_a', 100), null, DURING_SPRING),
+    ).toMatchObject({
+      offeringIdentifier: 'sale_big_sooner',
+      percentOff: 30,
+      sale: expect.objectContaining({ id: 'big_sooner' }),
+    });
+  });
+
+  it('ignores expired, upcoming, or malformed remote sales', () => {
+    const allOfferings = [
+      offering('sale_past', 70, {
+        metadata: {
+          [LIFETIME_SALE_METADATA_KEY]: {
+            id: 'past',
+            firstDay: '2027-03-01',
+            lastDay: '2027-03-10',
+          },
+        },
+      }),
+      offering('sale_future', 70, {
+        metadata: {
+          [LIFETIME_SALE_METADATA_KEY]: {
+            id: 'future',
+            firstDay: '2027-05-01',
+            lastDay: '2027-05-10',
+          },
+        },
+      }),
+      offering('sale_broken', 70, {
+        metadata: { [LIFETIME_SALE_METADATA_KEY]: { id: 'broken', firstDay: 'nope' } },
+      }),
+    ];
+
+    expect(
+      resolveActiveLifetimeSaleOffer(allOfferings, offering('plan_a', 100), null, DURING_SPRING),
+    ).toBeNull();
+  });
+
+  it('finds the earliest open or close boundary across remote sales', () => {
+    const allOfferings = [
+      offering('sale_a', 80, {
+        metadata: {
+          [LIFETIME_SALE_METADATA_KEY]: {
+            id: 'a',
+            firstDay: '2027-04-01',
+            lastDay: '2027-04-05',
+          },
+        },
+      }),
+      offering('sale_b', 70, {
+        metadata: {
+          [LIFETIME_SALE_METADATA_KEY]: {
+            id: 'b',
+            firstDay: '2027-04-03',
+            lastDay: '2027-04-08',
+          },
+        },
+      }),
+    ];
+    expect(nextLifetimeSaleBoundaryAt(allOfferings, new Date(2027, 3, 2, 12))).toBe(
+      new Date(2027, 3, 3).getTime(),
+    );
+    expect(nextLifetimeSaleBoundaryAt(allOfferings, new Date(2027, 3, 4, 12))).toBe(
+      new Date(2027, 3, 6).getTime(),
+    );
+    expect(nextLifetimeSaleBoundaryAt(allOfferings, new Date(2027, 3, 9, 12))).toBeNull();
   });
 });

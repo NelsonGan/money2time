@@ -9,7 +9,11 @@ import { I18n } from '~/lib/i18n';
 import { cn } from '~/utils';
 import { formatMonthDayLong } from '~/utils/formatters';
 
-import { type LifetimeSale, lifetimeSaleLastDay } from '../lib/lifetimeSale';
+import {
+  type LifetimeSale,
+  lifetimeSaleLastDay,
+  resolveLifetimeSaleTitle,
+} from '../lib/lifetimeSale';
 
 /** In Lifetime's place: its regular price would contradict the sale. */
 export function LifetimeSaleRow({
@@ -40,7 +44,8 @@ export function LifetimeSaleRow({
       <Mascot size={40} name="premium-lifetime" />
       <View className="flex-1 gap-1">
         <Text className="text-base font-extrabold text-foreground">
-          {I18n.t('pro.lifetime')} · {I18n.t(sale.titleKey)}
+          {I18n.t('pro.lifetime')} ·{' '}
+          {resolveLifetimeSaleTitle(sale, I18n.locale, I18n.t('pro.lifetime_sale_title'))}
         </Text>
         <Text className="text-xs font-medium text-muted-foreground">
           {I18n.t('pro.lifetime_sale_ends', {

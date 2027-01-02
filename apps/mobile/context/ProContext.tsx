@@ -36,6 +36,7 @@ import {
   type RevenueCatCustomerState,
   type RevenueCatOffering,
   type RevenueCatPackage,
+  type RevenueCatPurchaseExpectation,
   setRevenueCatAppUserId,
   subscribeToRevenueCatCustomerStateUpdates,
   syncRevenueCatAnalyticsIdentifiers,
@@ -69,6 +70,7 @@ interface ProContextValue {
   purchasePackage: (
     packageIdentifier: string,
     offeringIdentifier?: string,
+    expectedPackage?: RevenueCatPurchaseExpectation,
   ) => Promise<RevenueCatActionResult>;
   restorePurchases: () => Promise<RevenueCatActionResult>;
   /** Refresh status and the offering; resolves to the offering it loaded. */
@@ -362,12 +364,13 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
     async (
       packageIdentifier: string,
       offeringIdentifier?: string,
+      expectedPackage?: RevenueCatPurchaseExpectation,
     ): Promise<RevenueCatActionResult> => {
       // From the offering on screen, so the price paid is the price shown.
       const result = await purchaseRevenueCatPackage(
         packageIdentifier,
         offeringIdentifier ?? offering?.identifier,
-        { exactOffering: offeringIdentifier !== undefined },
+        { exactOffering: offeringIdentifier !== undefined, expectedPackage },
       );
 
       if (result.customerState) {

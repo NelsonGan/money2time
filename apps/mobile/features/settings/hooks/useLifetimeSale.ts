@@ -4,41 +4,45 @@ import { useApp } from '~/context/AppContext';
 import { usePro } from '~/context/ProContext';
 
 import {
-  getOpenLifetimeSale,
-  isEligibleForLifetimeSale,
+  canReceiveLifetimeSale,
   type LifetimeSale,
+  type LifetimeSaleOffer,
 } from '../lib/lifetimeSale';
 import {
-  getLifetimeSaleAvailability,
+  getLifetimeSaleSnapshot,
   type LifetimeSaleAvailability,
   subscribeLifetimeSaleAvailability,
 } from '../lifetimeSale';
 
 /**
- * Whether this member gets the Lifetime sale now, and whether the store sells
- * it to them (`availability`, which `LifetimeSaleHost` finds out).
+ * Whether this member can receive a Lifetime sale, and the active remote sale
+ * currently offered by the store (if any).
  */
 export function useLifetimeSale(): {
   eligible: boolean;
   availability: LifetimeSaleAvailability;
   /** The sale when both hold: every place that sells Lifetime points at it. */
   activeSale: LifetimeSale | null;
+  activeOffer: LifetimeSaleOffer | null;
 } {
   const { settings } = useApp();
   const { isPro, isStatusKnown, customerState } = usePro();
   const appUserId = settings.appUserId ?? null;
-  const availability = useSyncExternalStore(subscribeLifetimeSaleAvailability, () =>
-    getLifetimeSaleAvailability(appUserId),
+  const firstAppOpen = settings.firstAppOpen ?? null;
+  const snapshot = useSyncExternalStore(subscribeLifetimeSaleAvailability, () =>
+    getLifetimeSaleSnapshot(appUserId, firstAppOpen),
   );
-  const now = new Date();
-  const eligible = isEligibleForLifetimeSale({
+  const eligible = canReceiveLifetimeSale({
     isPro,
     isStatusKnown,
     onboardingCompleted: !!settings.onboardingCompleted,
     customerState,
-    firstAppOpen: settings.firstAppOpen,
-    now,
   });
-  const activeSale = eligible && availability === 'available' ? getOpenLifetimeSale(now) : null;
-  return { eligible, availability, activeSale };
+  const activeOffer = eligible && snapshot.availability === 'available' ? snapshot.offer : null;
+  return {
+    eligible,
+    availability: snapshot.availability,
+    activeSale: activeOffer?.sale ?? null,
+    activeOffer,
+  };
 }

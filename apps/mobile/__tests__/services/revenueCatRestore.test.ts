@@ -1628,38 +1628,93 @@ describe('the offering RevenueCat serves this customer', () => {
     });
   });
 
-  it("loads a named offering that is nobody's default", async () => {
+  it('loads all unarchived offerings with their RevenueCat metadata', async () => {
     const { sdk, service } = setup('ios');
-    const sale = storeOffering('pro_sale_lifetime_rm129', 'm2t_pro_lifetime_sale_rm129', 129.9);
+    const sale = {
+      ...storeOffering('sale_offer', 'm2t_sale_lifetime', 80),
+      metadata: {
+        lifetime_sale: { id: 'spring_sale', firstDay: '2027-04-01', lastDay: '2027-04-07' },
+      },
+    };
     sdk.getOfferings.mockResolvedValue({ current: v1, all: { pro: v1, [sale.identifier]: sale } });
 
-    const loaded = await service.fetchRevenueCatOfferingByIdentifier(sale.identifier);
+    const loaded = await service.fetchRevenueCatAllOfferings();
 
-    expect(loaded?.identifier).toBe(sale.identifier);
-    expect(loaded?.packages[0]?.price).toBe(129.9);
+    expect(loaded).toHaveLength(2);
+    expect(loaded?.find((o) => o.identifier === sale.identifier)).toMatchObject({
+      identifier: 'sale_offer',
+      metadata: sale.metadata,
+      packages: [expect.objectContaining({ price: 80 })],
+    });
   });
 
-  it('tells a named offering that failed to load from one that is not sold', async () => {
+  it('tells an empty offering list from one that failed to load', async () => {
     const { sdk, service } = setup('ios');
-    sdk.getOfferings.mockResolvedValueOnce({ current: v1, all: { pro: v1 } });
-    expect(await service.fetchRevenueCatOfferingByIdentifier('pro_sale_lifetime_rm129')).toBeNull();
+    sdk.getOfferings.mockResolvedValueOnce({ current: v1, all: {} });
+    expect(await service.fetchRevenueCatAllOfferings()).toEqual([]);
     sdk.getOfferings.mockRejectedValueOnce(new Error('offline'));
-    expect(
-      await service.fetchRevenueCatOfferingByIdentifier('pro_sale_lifetime_rm129'),
-    ).toBeUndefined();
+    expect(await service.fetchRevenueCatAllOfferings()).toBeUndefined();
   });
 
   it('never sells the regular price when the sale is gone', async () => {
     const { sdk, service } = setup('ios');
     sdk.getOfferings.mockResolvedValue({ current: v1, all: { pro: v1 } });
 
-    const result = await service.purchaseRevenueCatPackage(
-      '$rc_annual',
-      'pro_sale_lifetime_rm129',
-      { exactOffering: true },
-    );
+    const result = await service.purchaseRevenueCatPackage('$rc_annual', 'sale_offer', {
+      exactOffering: true,
+    });
 
     expect(result.status).toBe('not_found');
+    expect(sdk.purchasePackage).not.toHaveBeenCalled();
+  });
+
+  it('refuses a sale purchase when the live product, price, currency, or metadata changed', async () => {
+    const { sdk, service } = setup('ios');
+    const swapped = {
+      ...storeOffering('sale_offer', 'm2t_lifetime_expensive', 160),
+      metadata: {
+        lifetime_sale: { id: 'spring_sale', firstDay: '2027-04-01', lastDay: '2027-04-07' },
+      },
+    };
+    sdk.getOfferings.mockResolvedValue({ current: v1, all: { pro: v1, sale_offer: swapped } });
+
+    // Product identifier changed under the same offering & package identifier.
+    expect(
+      await service.purchaseRevenueCatPackage('$rc_annual', 'sale_offer', {
+        exactOffering: true,
+        expectedPackage: {
+          productIdentifier: 'm2t_lifetime_sale',
+          price: 80,
+          currencyCode: 'MYR',
+        },
+      }),
+    ).toMatchObject({ status: 'not_found' });
+
+    // Same product identifier, but price changed.
+    expect(
+      await service.purchaseRevenueCatPackage('$rc_annual', 'sale_offer', {
+        exactOffering: true,
+        expectedPackage: {
+          productIdentifier: 'm2t_lifetime_expensive',
+          price: 80,
+          currencyCode: 'MYR',
+        },
+      }),
+    ).toMatchObject({ status: 'not_found' });
+
+    // Same product & price, but offering metadata validator rejects (e.g. sale retired/changed).
+    expect(
+      await service.purchaseRevenueCatPackage('$rc_annual', 'sale_offer', {
+        exactOffering: true,
+        expectedPackage: {
+          productIdentifier: 'm2t_lifetime_expensive',
+          price: 160,
+          currencyCode: 'MYR',
+          validateOffering: () => false,
+        },
+      }),
+    ).toMatchObject({ status: 'not_found' });
+
     expect(sdk.purchasePackage).not.toHaveBeenCalled();
   });
 

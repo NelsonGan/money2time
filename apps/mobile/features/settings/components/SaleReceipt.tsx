@@ -21,7 +21,7 @@ import { darkenColor } from '~/utils/color';
 import { fitFontSize } from '~/utils/fitFontSize';
 import { FONT } from '~/utils/fonts';
 
-import type { LifetimeSaleOffer } from '../lib/lifetimeSale';
+import { type LifetimeSaleOffer, resolveLifetimeSaleTitle } from '../lib/lifetimeSale';
 
 // Paper is paper in both themes, so its colours are fixed rather than tokens.
 const PAPER = '#FFFDF8';
@@ -98,7 +98,11 @@ function Paper({ offer, accent }: { offer: LifetimeSaleOffer; accent: string }) 
   const measured = height > 0;
   const textWidth = size ? size.width - 2 * PAPER_PADDING : 0;
   const priceSize = fitFontSize(offer.salePackage.localizedPriceString, textWidth, 44);
-  const title = I18n.t(offer.sale.titleKey);
+  const title = resolveLifetimeSaleTitle(
+    offer.sale,
+    I18n.locale,
+    I18n.t('pro.lifetime_sale_title'),
+  );
   // A very long name wraps rather than becoming too small to be a headline.
   const titleSize = Math.max(18, fitFontSize(title, textWidth, 25));
 
